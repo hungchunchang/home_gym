@@ -2,12 +2,10 @@
 //
 // 指令列工具新增的課表，要跟「另一台裝置在網頁上匯入」得到的資料一模一樣，才能照平常的同步送到每一台裝置。
 // 所以這裡不重寫規則：「page:名稱」標記中間的每一段，都是從網頁原封不動抄過來的
-//（網頁裡要等存檔的那三段：commitPlanImport、assignTraining、inboxDays，這裡只拿掉 async／await 這兩個字，其他一樣）。
+//（網頁裡要等存檔的那幾段：commitPlanImport、assignTraining、inboxDays、addPastLog，這裡只拿掉 async／await 這兩個字，其他一樣）。
 // cli/test/plan-format.test.mjs 會拿它們跟網頁逐字比對；網頁改了那幾段，測試就會指出是哪一段，
 // 用 UPDATE_PAGE_BLOCKS=1 node --test cli/test/*.test.mjs 可以把新的內容抄過來。
-// 這個檔案不連網路、不存檔：呼叫的人給資料，拿回要寫到雲端的整筆資料。
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// 這個檔案不連網路、不存檔、不用 Node 專有的東西（連接器放在別的環境也用它）：呼叫的人給資料，拿回要寫到雲端的整筆資料。
 
 /* ---------- 網頁那邊的環境，換成不碰瀏覽器、不存檔的版本 ---------- */
 /* S：網頁放資料的地方。抄過來的程式直接讀寫它，所以每次呼叫前把這一次要用的資料放進來，做完清掉 */
@@ -282,6 +280,27 @@ function assignTraining(date, plan, sess) { S.schedule.set(date, { planId: plan.
 /* <page:sessFor> */
 const sessFor = (plan, date) => plan.sessions.find(se => se.day === dayKeyOf(date)) || null;
 /* </page:sessFor> */
+/* <page:addPastLog> */
+function addPastLog(plan, sess, date) {
+  const at = new Date(parseYmd(date).getTime() + 12 * 3600 * 1000).toISOString();
+  const log = {
+    id: uid('log'), planId: plan.id, sessionId: sess.id, planTitle: plan.title, sessionTitle: sess.title,
+    date, startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true,
+    items: sess.items.map(it => {
+      const ex = S.exercises.get(it.exerciseId);
+      return {
+        exerciseId: it.exerciseId, name: ex ? ex.name : it.exerciseId, bodyParts: ex ? ex.bodyParts.slice() : [],
+        planned: { sets: it.sets, reps: it.reps, durationSec: it.durationSec, perSide: !!it.perSide, weightKg: it.weightKg, restSec: it.restSec, note: it.note || '' },
+        phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: at, endedAt: at, done: true, skipped: false,
+        sets: Array.from({ length: it.sets }, () => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: it.durationSec != null ? null : it.reps, durationSec: it.durationSec != null ? it.durationSec : null, weightKg: it.weightKg || 0 })),
+        note: '', videoIds: [],
+      };
+    }),
+  };
+  S.logs.set(log.id, log); persist('logs', log);
+  return log;
+}
+/* </page:addPastLog> */
 
 /* ---------- 給指令列工具用的 ---------- */
 const SCHEMA = APP.schema;
@@ -378,18 +397,28 @@ function promptText({ exercises, logs = [], days = 14, today = ymd(new Date()) }
   } finally { clear(); }
 }
 
-/* 抄過來的每一段的原文（名稱 → 原文），給測試拿去跟網頁比對 */
-const PAGE_BLOCKS = (() => {
-  const out = {};
+/* 補記：以前做過、但沒有用網頁記錄的訓練。days：[[日期, 第幾次訓練（從 0 算）], …]；logs：這個人現有的紀錄。
+   回傳要寫的紀錄（整筆，跟網頁「補記做過的日子」做出來的一樣）、補記了的 [[日期, 那一次訓練的名稱]]、沒補的 [[日期, 原因]]。
+   不補的：不存在的日期、還沒到的日子、課表沒有的那一次、那一次沒有動作、同一份課表的同一次訓練在那一天已經有紀錄（網頁自動補記時的規則） */
+function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date()), now = new Date() } = {}) {
+  S.exercises = toMap(exercises); S.logs = new Map(); SINK = []; NOW = now;
+  const have = new Set(toList(logs).filter(l => l && l.planId === plan.id).map(l => `${l.sessionId}|${l.date}`));
+  const out = [], recorded = [], skipped = [];
   try {
-    const src = readFileSync(fileURLToPath(import.meta.url), 'utf8');
-    for (const m of src.matchAll(/\/\* <page:([\w-]+)> \*\/\n([\s\S]*?)\n[ \t]*\/\* <\/page:\1> \*\//g)) out[m[1]] = m[2];
-  } catch (e) { /* 讀不到自己的原始檔（例如被打包過）：沒有原文可以比，其他功能不受影響 */ }
-  return out;
-})();
+    (Array.isArray(days) ? days : []).forEach((e, i) => {
+      const date = Array.isArray(e) ? e[0] : e, se = Array.isArray(e) ? plan.sessions[e[1]] : null;
+      const why = i >= 60 ? '一次最多補記 60 天' : !Array.isArray(e) || !isYmd(date) ? '不是 YYYY-MM-DD 的日期' : ymd(parseYmd(date)) !== date ? '沒有這一天'
+        : date > today ? '還沒到的日子' : !se ? '課表裡沒有這一次訓練' : !(se.items && se.items.length) ? '這一次訓練還沒有動作' : have.has(`${se.id}|${date}`) ? '這一天已經記過這一次訓練了' : '';
+      if (why) { skipped.push([date, why]); return; }
+      have.add(`${se.id}|${date}`);
+      out.push(addPastLog(plan, se, date)); recorded.push([date, se.title]);
+    });
+    return { logs: out, recorded, skipped };
+  } finally { clear(); }
+}
 
 export {
-  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, planToJsonWith as planToJson, logText, promptText, PAGE_BLOCKS,
+  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, logText, promptText,
   // 順便給指令列工具用的小工具（都是網頁那一份）
   DAYS, ymd, parseYmd, isYmd, mondayOf, addDays, sessFor, rxText, setsText, logHasWork,
 };

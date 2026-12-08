@@ -5,4 +5,6 @@ window.FB_CONFIG = {
   authDomain: '',
   projectId: '',
   appId: '',
+  // 有架 connector（connector/，讓 AI 應用程式連進來）才要填：它的網址，例如 'https://home-gym-connector.你的帳號.workers.dev'。沒有就留空
+  connector: '',
 };

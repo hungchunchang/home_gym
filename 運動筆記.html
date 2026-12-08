@@ -1641,7 +1641,7 @@ function cloudSoon(ms = 2000) { clearTimeout(cloud.pushT); cloud.pushT = setTime
 const cloudCanPaint = () => !modalStack.length && !document.body.classList.contains('in-train') && !/^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)
   && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
 /* 登入狀態有變之後：把跟它有關的畫面重畫一次 */
-function cloudPaint() { if (/^#\/(family|rooms|settings|stats)$|^#\/cli\b/.test(location.hash) && cloudCanPaint()) refresh(); }
+function cloudPaint() { if (/^#\/(family|rooms|settings|stats)$|^#\/(cli|connect)\b/.test(location.hash) && cloudCanPaint()) refresh(); }
 /* 我看得到的人（自己排第一個）。連線的那一兩秒照上次的樣子列 */
 const cloudFolks = () => { const v = cloudView(); return v ? v.people || [] : []; };
 const cloudMe = () => cloud.user ? cloud.user.uid : cloud.seen ? cloud.seen.uid : null;
@@ -2209,6 +2209,33 @@ function viewCli(root) {
     h('p', null, '它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號在教室裡看得到的人。'),
     h('div', { class: 'row' }, B('btn-line btn-lg', '不要', () => back('&error=denied')),
       B('btn-primary btn-lg', '允許', () => back(`&rt=${enc(u.refreshToken)}&uid=${enc(u.uid)}&email=${enc(u.email || '')}&name=${enc(cloudMyName())}`)))));
+}
+/* AI 應用程式的 connector（connector/ 那個小服務）要用這個帳號：AI 應用程式把人帶到 connector，connector 再帶到這一頁
+   「#/connect?to=…&req=…&app=…&host=…」；問過本人之後，把登入憑證用表單送給 connector（放在內容裡，不放在網址上）。
+   只送給「雲端設定.js」裡 connector 那個網址，別的網址一律不理 */
+function viewConnect(root) {
+  const q = new URLSearchParams(location.hash.split('?')[1] || ''), req = q.get('req') || '';
+  const org = t => { try { const u = new URL(t); return u.protocol === 'https:' || (u.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(u.hostname)) ? u.origin : ''; } catch (e) { return ''; } };
+  const mine = org((window.FB_CONFIG || {}).connector || ''), to = org(q.get('to') || '');
+  const host = /^[a-z0-9.-]{1,80}(:\d{1,5})?$/i.test(q.get('host') || '') ? q.get('host') : '', app = str(q.get('app')).slice(0, 60) || host;
+  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '連接 AI 應用程式'))));
+  if (cloudGate(root)) return;
+  if (cloud.state !== 'in') { addKids(root, h('p', { class: 'muted', role: 'status' }, '連線中…')); return; }
+  if (!mine || to !== mine || !host || !/^hgq_[A-Za-z0-9_-]{20,6000}$/.test(req) || window.top !== window) {
+    addKids(root, emptyState('這個連結不完整', '請回到 AI 應用程式，重新連接一次。')); return;
+  }
+  const u = cloud.user;
+  const allow = () => {
+    const f = h('form', { method: 'post', action: mine + '/callback', hidden: '' });
+    for (const [k, v] of [['req', req], ['rt', u.refreshToken], ['uid', u.uid], ['email', u.email || ''], ['name', cloudMyName()]]) f.appendChild(h('input', { type: 'hidden', name: k, value: v }));
+    document.body.appendChild(f); f.submit();
+  };
+  addKids(root, h('div', { class: 'card cli-card' }, h('h2', null, `讓「${app}」用這個帳號？`),
+    h('div', { class: 'muted' }, host),
+    h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloudMyName()), h('div', { class: 'muted' }, u.email)),
+    h('p', null, '它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號在教室裡看得到的人。'),
+    h('div', { class: 'row' }, B('btn-line btn-lg', '不要', () => { location.href = `${mine}/callback?req=${encodeURIComponent(req)}&error=denied`; }),
+      B('btn-primary btn-lg', '允許', allow))));
 }
 /* 家人（可以登入的名單）：只有建立名單的人看得到、可以改 */
 function viewFamily(root) {
@@ -5223,6 +5250,7 @@ const ROUTES = [
   [/^#\/family$/, 'family', viewFamily],
   [/^#\/rooms$/, 'rooms', viewRooms],
   [/^#\/cli(\?.*)?$/, 'cli', viewCli],
+  [/^#\/connect(\?.*)?$/, 'connect', viewConnect],
   [/^#\/settings$/, 'settings', viewSettings],
 ];
 let viewCleanup = null;

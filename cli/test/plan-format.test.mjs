@@ -33,6 +33,7 @@ const SPEC = {
   days: { at: 'const DAY_KEYS = ', lines: 4 },              // DAY_KEYS、isYmd、dayKeyOf、sessOf
   assignTraining: { at: 'async function assignTraining(', lines: 1, sync: true },
   sessFor: { at: 'const sessFor = ', lines: 1 },
+  addPastLog: { at: 'async function addPastLog(', until: '\n}', sync: true },   // 補記做過的訓練：一筆紀錄長什麼樣子
   // 下面三段是函式裡面的片段
   inboxDays: { at: '        for (const e of Array.isArray(raw.days) ? raw.days.slice(0, 60) : []) {', lines: 6, sync: true },   // 收下指派的課表時：哪些日子不排
   promptLog: { at: '      const head = `- ${l.date}（週', lines: 3 },                                                           // 一筆紀錄寫成文字
@@ -64,7 +65,13 @@ if (process.env.UPDATE_PAGE_BLOCKS === '1' && hasPage) {
   if (updated.length) { writeFileSync(MOD, src); console.log('已經照網頁更新：' + updated.join('、')); }
 }
 const PF = await import(pathToFileURL(MOD).href + (updated.length ? '?t=' + Date.now() : ''));
-const { SCHEMA, PROMPT_HEAD, extractJson, validatePlan, planWrites, scheduleWrites, planToJson, logText, promptText, PAGE_BLOCKS } = PF;
+const { SCHEMA, PROMPT_HEAD, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } = PF;
+/* 抄過來的每一段的原文（名稱 → 原文）：直接讀 plan-format.mjs 這個檔案，照標記切出來（那個檔案自己不讀檔，才能放到沒有檔案系統的環境） */
+const PAGE_BLOCKS = (() => {
+  const out = {};
+  for (const m of readFileSync(MOD, 'utf8').matchAll(/\/\* <page:([\w-]+)> \*\/\n([\s\S]*?)\n[ \t]*\/\* <\/page:\1> \*\//g)) out[m[1]] = m[2];
+  return out;
+})();
 
 /* ---------- 一、跟網頁比對 ---------- */
 test('抄過來的每一段都跟網頁一樣', { skip: hasPage ? false : '旁邊沒有 運動筆記.html，沒辦法比對' }, () => {
@@ -321,4 +328,44 @@ test('一次呼叫不會留東西給下一次', () => {
   assert.deepEqual(v.warnings, []);
   assert.equal(v.plan.sessions[0].items[0].exerciseId, 'sit-stand');
   assert.match(validatePlan({ title: 'x', weekOf: '2026-12-07', sessions: [{ items: [{ exerciseId: 'band-row', sets: 1, reps: 1 }] }] }, new Map()).errors[0], /找不到動作 "band-row"/);
+});
+
+test('pastLogWrites：補記做過的訓練——照課表上的組數記成做完的紀錄', () => {
+  const ex = lib(), v = validatePlan(RAW(), ex), w = planWrites(v, { exercises: ex, plans: [], now: NOW });
+  const all = new Map(ex); for (const e of [...w.exercisesNew, ...w.exercisesChanged]) all.set(e.id, e);
+  const r = pastLogWrites(w.plan, [['2026-12-05', 0], ['2026-12-02', 1]], { exercises: all, logs: [], today: '2026-12-08' });
+  assert.deepEqual(r.recorded, [['2026-12-05', 'A 下肢'], ['2026-12-02', 'B 上肢']]);
+  assert.deepEqual(r.skipped, []);
+  const [a, b] = r.logs, at = new Date(new Date(2026, 11, 5).getTime() + 12 * 3600 * 1000).toISOString();
+  assert.match(a.id, /^log_[a-z0-9]+$/); assert.notEqual(a.id, b.id);
+  assert.deepEqual({ ...a, id: 0, items: 0 }, { id: 0, planId: w.plan.id, sessionId: 's1', planTitle: '第一週', sessionTitle: 'A 下肢', date: '2026-12-05', startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true, items: 0 });
+  assert.deepEqual(a.items[0], { exerciseId: 'chair-squat', name: '椅子深蹲', bodyParts: ['大腿前側', '臀部'], planned: { sets: 3, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' },
+    phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: at, endedAt: at, done: true, skipped: false, sets: [0, 1, 2].map(() => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: 10, durationSec: null, weightKg: 0 })), note: '', videoIds: [] });
+  assert.deepEqual(a.items[1].planned, { sets: 2, reps: null, durationSec: 30, perSide: true, weightKg: null, restSec: 45, note: '扶好' });
+  assert.deepEqual(a.items[1].sets, [0, 1].map(() => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: null, durationSec: 30, weightKg: 0 })));   // 計時的動作記秒數
+  assert.deepEqual(b.items[0].sets.map(x => [x.reps, x.weightKg]), [[12, 2.5], [12, 2.5]]);
+  assert.equal(logText(a).split('\n')[1], '  - chair-squat 椅子深蹲：計畫 3 組 × 10 下；實際 3 組：10、10、10 下');
+  all.get('chair-squat').bodyParts.push('改到了嗎'); assert.deepEqual(a.items[0].bodyParts, ['大腿前側', '臀部']);   // 紀錄裡的是複製的那一份
+});
+
+test('pastLogWrites：哪些日子不補', () => {
+  const ex = lib(), v = validatePlan(RAW(), ex), w = planWrites(v, { exercises: ex, plans: [], now: NOW }), plan = w.plan;
+  const all = new Map(ex); for (const e of w.exercisesNew) all.set(e.id, e);
+  const have = [{ id: 'log_old', planId: plan.id, sessionId: 's1', date: '2026-12-05', status: 'done', items: [] }, { id: 'log_other', planId: 'another', sessionId: 's2', date: '2026-12-02', status: 'done', items: [] }];
+  const r = pastLogWrites(plan, [['2026-12-05', 0], ['2026-12-05', 1], ['2026-12-02', 1], ['2026-12-02', 1], ['2026-12-09', 0], ['2026-12-08', 0], ['2026-02-30', 0], ['12/05', 0], ['2026-12-01', 5], '2026-12-01'], { exercises: all, logs: have, today: '2026-12-08' });
+  assert.deepEqual(r.recorded, [['2026-12-05', 'B 上肢'], ['2026-12-02', 'B 上肢'], ['2026-12-08', 'A 下肢']]);   // 同一天的另一次訓練可以補；別份課表的紀錄不算；今天可以補
+  assert.deepEqual(r.skipped, [['2026-12-05', '這一天已經記過這一次訓練了'], ['2026-12-02', '這一天已經記過這一次訓練了'], ['2026-12-09', '還沒到的日子'], ['2026-02-30', '沒有這一天'], ['12/05', '不是 YYYY-MM-DD 的日期'], ['2026-12-01', '課表裡沒有這一次訓練'], ['2026-12-01', '不是 YYYY-MM-DD 的日期']]);
+  assert.equal(r.logs.length, 3);
+  assert.deepEqual(pastLogWrites({ ...plan, sessions: [{ id: 's1', title: '空的', items: [] }] }, [['2026-12-01', 0]], { exercises: all, today: '2026-12-08' }).skipped, [['2026-12-01', '這一次訓練還沒有動作']]);
+  assert.deepEqual(pastLogWrites(plan, [], { exercises: all, today: '2026-12-08' }), { logs: [], recorded: [], skipped: [] });
+  const many = pastLogWrites(plan, Array.from({ length: 62 }, (_, i) => [`2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + i % 28).padStart(2, '0')}`, 0]), { exercises: all, today: '2026-12-08' });
+  assert.equal(many.logs.length, 60); assert.deepEqual(many.skipped.map(x => x[1]), ['一次最多補記 60 天', '一次最多補記 60 天']);
+  // 動作庫裡沒有的動作：名字先用 id（跟網頁一樣），不會出錯
+  assert.equal(pastLogWrites(plan, [['2026-12-01', 1]], { exercises: [], today: '2026-12-08' }).logs[0].items[0].name, 'band-row');
+});
+
+test('plan-format.mjs 不用 Node 專有的東西（要能放到沒有檔案系統的環境）', () => {
+  const src = readFileSync(MOD, 'utf8');
+  assert.ok(!/['"]node:|\brequire\s*\(|\bprocess\s*\.|\bBuffer\b|import\.meta|^\s*import\s/m.test(src));
+  assert.equal(PF.PAGE_BLOCKS, undefined);
 });

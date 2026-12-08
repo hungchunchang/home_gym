@@ -29,3 +29,7 @@ _site/
 
 # Firebase 工具（init hosting:github）會自動寫出的 PR 預覽 workflow：用不到，而且裡面有專案 ID
 .github/workflows/firebase-hosting-pull-request.yml
+
+# connector（Cloudflare Workers）：wrangler 自己的暫存，和本機測試用的設定（裡面有金鑰）
+.wrangler/
+connector/.dev.vars

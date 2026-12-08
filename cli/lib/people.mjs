@@ -1,6 +1,6 @@
 // 教室和看得到的人。做法跟網頁的 cloudPeople 一樣：
 // 教室照規則允許的三種查法各查一次；我看得到誰、是靠哪個教室，記在自己的 users/{我}/sees 底下（雲端每次都會照教室現在的樣子再核對）。
-import { fail } from './api.mjs';
+import { fail } from './firestore.mjs';
 
 const zh = (a, b) => String(a).localeCompare(String(b), 'zh-Hant');
 /** 這個教室裡我看得到的人：教練看得到所有學生；「學生可以互相看進度」打開的話，大家互相看得到 */
