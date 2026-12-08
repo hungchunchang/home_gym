@@ -66,6 +66,9 @@ a { color: var(--primary); }
 nav.tabs { display: flex; gap: .2rem; flex-wrap: wrap; }
 .tab { display: flex; align-items: center; min-height: 2.35rem; padding: 0 .85rem; border-radius: .55rem; text-decoration: none; color: var(--ink); font-size: .92rem; }
 .tab:hover { background: var(--page); }
+.back-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.35rem; padding: 0 .8rem; border-radius: .55rem; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
+.back-btn:hover:not([disabled]) { border-color: var(--ink); }
+.back-btn[disabled] { opacity: .35; cursor: not-allowed; }
 .tab.on { background: var(--ink); color: #fff; font-weight: 700; }
 body.in-train #topbar { display: none; }
 body.in-train #main { max-width: none; padding: 0; }
@@ -107,6 +110,7 @@ body.rest-mode { background: var(--rest-bg); }
   nav.tabs { flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
   .tab { min-height: 3.1rem; padding: 0 .8rem; gap: .8rem; font-size: 1.08rem; border-radius: .7rem; }
   .tab .ic { display: block; }
+  .back-btn { min-height: 3.1rem; gap: .8rem; font-size: 1.08rem; border-radius: .7rem; }
   #main { max-width: 100rem; margin: 0 0 0 var(--side); padding: 1.7rem 2.4rem 4rem; }
   body.in-train #main { margin: 0; }
 }
@@ -482,10 +486,21 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 .rpanel-scroll > * { flex: 0 0 auto; }
 @media (min-width: 1180px) {
   .rsplit .rbig h1 { font-size: clamp(1.9rem, 3.2vw, 3.5rem); white-space: nowrap; }
+  .rsplit .rbig-sub { font-size: clamp(1rem, 1.75vw, 1.4rem); }
   .rsplit > .rpanel { position: sticky; top: 1rem; }
   .rsplit > .rpanel > .rpanel-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; margin-right: -.7rem; padding-right: .7rem; border-top: 1px solid var(--line); padding-top: .8rem; }
 }
-/* 今天：做過的動作是可以點的球；右邊是選到的那個動作 */
+/* 每日：最上面換日期的那一排；做過的動作是可以點的球；右邊是選到的那個動作 */
+.rday-nav { width: 100%; max-width: 44rem; }
+.rday-nav .wk-range { align-items: center; flex-wrap: nowrap; }
+.rday-nav .wk-range > :last-child { min-width: 5.2rem; text-align: left; white-space: nowrap; }   /* 「今天」和「回到今天」佔一樣寬，日期才不會左右移 */
+.rday-nav .btn { gap: .4rem; }
+.rday-date { width: 9.6rem; min-height: 2.7rem; padding: 0 .6rem; border: 1px solid var(--line-strong); border-radius: .65rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 一週、一個月右邊那一天的動作：整列可以點，連到那個動作 */
+a.rpitem { color: inherit; text-decoration: none; }
+a.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rpitem > div { flex: 1 1 auto; min-width: 0; }
+.rpitem > svg.ic { flex: 0 0 auto; align-self: center; color: var(--ink-2); }
 button.rdone-it { padding: .35rem 0; border: 0; border-radius: .9rem; background: none; color: inherit; font: inherit; cursor: pointer; }
 button.rdone-it:hover .rdot { filter: brightness(1.12); }
 .rdone-it.sel .rdot { outline: 4px solid var(--series-1); outline-offset: 3px; }
@@ -639,6 +654,7 @@ body.modal-open { overflow: hidden; }
 <header id="topbar">
   <div class="tb-in">
     <a class="brand" href="#/">運動筆記</a>
+    <button class="back-btn" id="back-btn" type="button" disabled>上一頁</button>
     <nav class="tabs" id="tabs">
       <a class="tab" data-tab="home" href="#/">訓練計劃</a>
       <a class="tab" data-tab="plans" href="#/plans">課表</a>
@@ -768,8 +784,8 @@ const DB = {
   all: st => idb(st, 'readonly', o => o.getAll()),
   get: (st, k) => idb(st, 'readonly', o => o.get(k)),
   has: (st, k) => idb(st, 'readonly', o => o.count(k)).then(n => n > 0),
-  put: (st, v, k) => idb(st, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k)),
-  del: (st, k) => idb(st, 'readwrite', o => o.delete(k)),
+  put: (st, v, k) => idb(st, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k)).then(r => { dbTouched(st, k); return r; }),
+  del: (st, k) => idb(st, 'readwrite', o => o.delete(k)).then(r => { dbTouched(st, k); return r; }),
   clear: st => idb(st, 'readwrite', o => o.clear()),
 };
 
@@ -1309,12 +1325,207 @@ function openPromptDialog() {
   });
 }
 /* =====================================================================
+   資料夾：在「設定」選一個電腦上的資料夾之後，影片存成裡面的檔案（一個動作一個子資料夾），
+   紀錄和課表也自動存一份在裡面（運動筆記資料.json）。只有 Chrome、Edge 這類瀏覽器做得到；
+   沒選資料夾、或瀏覽器不支援的時候，影片照舊存在瀏覽器裡。
+   影片的資料（S.videos）多一個 file：在資料夾裡的相對位置；沒有 file 的，檔案本體還在瀏覽器裡（blobs）
+   ===================================================================== */
+const FS_OK = typeof window.showDirectoryPicker === 'function';
+const FS_DATA = '運動筆記資料.json';
+const vdir = { h: null, state: 'none', savedAt: null, busy: null, saving: null, timer: null, dropped: new Set(), waiters: new Set() };   // state：none 沒選資料夾／ok 可以用／ask 要再按一次「允許」
+const fsSafe = name => (String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|[. ]+$/g, '') || '其他').slice(0, 80);
+async function fsFile(dir, path, create) {
+  const parts = path.split('/');
+  for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: !!create });
+  return dir.getFileHandle(parts[parts.length - 1], { create: !!create });
+}
+const fsRead = async (dir, path) => (await fsFile(dir, path)).getFile();
+const fsHas = (dir, path) => fsFile(dir, path).then(() => true, () => false);
+async function fsWrite(dir, path, blob) {
+  const fh = await fsFile(dir, path, true), w = await fh.createWritable();
+  try { await w.write(blob); await w.close(); } catch (e) { try { await w.abort(); } catch (e2) { /* ignore */ } throw e; }
+  if ((await fh.getFile()).size !== blob.size) throw new Error('檔案沒有完整寫進資料夾。');
+}
+async function fsRemove(dir, path) {
+  const parts = path.split('/'), dirs = [dir];
+  for (const p of parts.slice(0, -1)) dirs.push(await dirs[dirs.length - 1].getDirectoryHandle(p));
+  await dirs[dirs.length - 1].removeEntry(parts[parts.length - 1]);
+  for (let i = dirs.length - 1; i > 0; i--) { try { await dirs[i - 1].removeEntry(parts[i - 1]); } catch (e) { break; } }   // 子資料夾空了就一起拿掉；裡面還有東西的話拿不掉，就留著
+}
+/* 新影片要放的位置：動作名稱/日期 時間.副檔名；同一分鐘有兩段的話，後面加 -2、-3 */
+async function fsNewPath(dir, ex, iso, mime) {
+  const d = new Date(iso), base = `${fsSafe(ex && ex.name)}/${ymd(d)} ${pad(d.getHours())}${pad(d.getMinutes())}`;
+  for (let i = 1; ; i++) { const p = `${base}${i > 1 ? '-' + i : ''}.${extOf(mime)}`; if (!await fsHas(dir, p)) return p; }
+}
+async function fsPerm(dir, ask) {
+  try {
+    let p = await dir.queryPermission({ mode: 'readwrite' });
+    if (p !== 'granted' && ask) p = await dir.requestPermission({ mode: 'readwrite' });
+    return p === 'granted';
+  } catch (e) { return false; }
+}
+async function fsData(dir) {
+  try { const d = JSON.parse(await (await fsRead(dir, FS_DATA)).text()); return d && d.schema === APP.backupSchema ? d : null; } catch (e) { return null; }
+}
+let _dev = null;   // 這個瀏覽器的代號：資料夾裡那份紀錄是不是自己存的，靠它分辨
+async function deviceId() {
+  if (!_dev) { _dev = await DB.get('kv', 'deviceId').catch(() => null); if (!_dev) { _dev = uid('dev'); await DB.put('kv', _dev, 'deviceId'); } }
+  return _dev;
+}
+/* 打開網頁時：看看之前有沒有選過資料夾、這次還能不能直接用 */
+async function vdirLoad() {
+  if (!FS_OK) return;
+  const hd = await DB.get('kv', 'videoDir').catch(() => null);
+  if (!hd || typeof hd.getFileHandle !== 'function') return;
+  vdir.h = hd; vdir.state = await fsPerm(hd, false) ? 'ok' : 'ask';
+}
+/* 按「允許」：瀏覽器會問一次。允許之後把等著的影片放出來，再整理一次資料夾 */
+async function vdirAllow() {
+  if (!vdir.h) return false;
+  if (vdir.state !== 'ok') { if (!await fsPerm(vdir.h, true)) return false; vdir.state = 'ok'; }
+  const w = [...vdir.waiters]; vdir.waiters.clear();
+  for (const fn of w) { try { fn(); } catch (e) { console.error(e); } }
+  vdirSync().catch(e => console.error(e));
+  return true;
+}
+/* 要動到資料夾裡的影片（刪除、下載、打包備份）之前：還沒允許的話先問，不允許就不做 */
+async function vdirNeed(vids) {
+  if (!vdir.h || vdir.state === 'ok' || !vids.some(v => v.file)) return true;
+  if (await vdirAllow()) return true;
+  toast('要先允許讀取影片資料夾', 'err', 5000);
+  return false;
+}
+/* 一段影片的檔案本體：在資料夾裡的從資料夾讀，其他的從瀏覽器讀 */
+async function videoBlob(id) {
+  const v = S.videos.get(id);
+  if (v && v.file) { if (vdir.state !== 'ok') return null; try { return await fsRead(vdir.h, v.file); } catch (e) { return null; } }
+  return DB.get('blobs', id);
+}
+/* 影片放不出來的時候顯示的那一塊：資料夾還沒允許的話，給一個「允許」 */
+function videoGone(v, retry) {
+  if (v && v.file && vdir.h && vdir.state === 'ask') {
+    if (retry) vdir.waiters.add(retry);
+    return h('div', { class: 'vp-empty' }, h('strong', null, '還沒允許讀取影片資料夾'), B('btn-primary', '允許', () => vdirAllow()));
+  }
+  return h('div', { class: 'vp-empty' }, h('strong', null, '找不到這段影片的檔案'));
+}
+/* 整理資料夾：（一）資料夾裡有、這個瀏覽器還不認得的影片，認回來；（二）還在瀏覽器裡的影片，搬進資料夾；（三）把紀錄存一份 */
+function vdirSync(say) { return vdir.busy || (vdir.busy = vdirSyncRun(say).finally(() => { vdir.busy = null; })); }
+async function vdirSyncRun(say) {
+  const out = { adopted: 0, moved: 0 };
+  if (vdir.state !== 'ok') return out;
+  const dir = vdir.h, data = await fsData(dir), theirs = new Map(((data && data.videos) || []).filter(v => v && v.id && v.file).map(v => [v.id, v])), touched = new Set();
+  for (const v of theirs.values()) {
+    if (S.videos.has(v.id) || vdir.dropped.has(v.id) || !S.exercises.has(v.exerciseId) || !await fsHas(dir, v.file)) continue;
+    await DB.put('videos', v); S.videos.set(v.id, v); touched.add(v.exerciseId); out.adopted++;
+  }
+  for (const id of touched) {   // 認回來的影片：原本沒有主要影片的動作，照資料夾裡記的那一段
+    const ex = S.exercises.get(id), was = ((data.exercises || []).find(e => e && e.id === id) || {}).primaryVideoId;
+    if (ex.primaryVideoId && S.videos.has(ex.primaryVideoId)) continue;
+    ex.primaryVideoId = was && S.videos.has(was) ? was : videosOf(id)[0].id; await DB.put('exercises', ex);
+  }
+  const mine = [...S.videos.values()].filter(v => !v.file);
+  for (let i = 0; i < mine.length; i++) {
+    const v = mine[i], blob = await DB.get('blobs', v.id);
+    if (!blob) continue;
+    if (say) say(`正在把影片搬進資料夾… ${i + 1} / ${mine.length}`);
+    const same = theirs.get(v.id);
+    let file = same && same.size === blob.size && await fsHas(dir, same.file) ? same.file : null;   // 資料夾裡本來就有這一段：不用再寫一次
+    if (!file) { file = await fsNewPath(dir, S.exercises.get(v.exerciseId), v.recordedAt, v.mime); await fsWrite(dir, file, blob); }
+    v.file = file; await DB.put('videos', v); await DB.del('blobs', v.id); out.moved++;
+  }
+  await vdirSave();
+  return out;
+}
+/* 把紀錄存一份到資料夾。別的瀏覽器放進來、這裡還不認得的影片，在那份資料裡留著 */
+function vdirSave() { return vdir.saving = (vdir.saving || Promise.resolve()).then(vdirSaveRun, vdirSaveRun); }
+async function vdirSaveRun() {
+  clearTimeout(vdir.timer); vdir.timer = null;
+  if (vdir.state !== 'ok') return;
+  /* 內容直接從資料庫讀，不用這一頁記憶體裡的：同時開了兩個分頁的話，另一頁剛存的東西才不會被這一頁的舊資料蓋掉 */
+  const [ex, pl, lg, vd, st, sc] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule')]);
+  const dir = vdir.h, old = await fsData(dir), keep = [], known = new Set(vd.map(v => v.id));
+  for (const v of (old && old.videos) || []) if (v && v.id && v.file && !known.has(v.id) && !vdir.dropped.has(v.id) && await fsHas(dir, v.file)) keep.push(v);
+  const data = { schema: APP.backupSchema, exportedAt: nowISO(), exercises: ex, plans: pl, logs: lg, videos: [...vd, ...keep], settings: st || S.settings, schedule: sc || {}, device: await deviceId() };
+  const flat = d => JSON.stringify({ ...d, exportedAt: 0 });
+  if (old && flat(old) === flat(JSON.parse(JSON.stringify(data)))) { vdir.savedAt = old.exportedAt; return; }   // 內容沒變就不重寫
+  await fsWrite(dir, FS_DATA, jsonBlob(data));
+  vdir.savedAt = data.exportedAt;
+}
+/* 資料有改的時候（DB.put、DB.del 會叫到這裡）：過幾秒存一份到資料夾；網頁被切到背景時馬上存 */
+function dbTouched(st, k) {
+  if (st === 'blobs' || (st === 'kv' && (k === 'videoDir' || k === 'deviceId')) || vdir.state !== 'ok' || vdir.timer) return;
+  vdir.timer = setTimeout(() => { vdir.timer = null; vdirSave().catch(e => console.error(e)); }, 2500);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && vdir.timer) vdirSave().catch(e => console.error(e)); });
+/* 資料夾裡已經有別的瀏覽器存的紀錄：問要不要載入。回傳 'load'、'skip'，或 null（取消，不選這個資料夾） */
+function askLoadFolder(data) {
+  return new Promise(res => {
+    let ans = null;
+    const pick = v => () => { ans = v; m.close(); };
+    const m = openModal({
+      title: '資料夾裡已經有一份紀錄',
+      body: h('p', { class: 'modal-msg' }, `${fmtDateTime(data.exportedAt)} 存的：課表 ${(data.plans || []).length} 份、訓練紀錄 ${(data.logs || []).length} 筆、影片 ${(data.videos || []).length} 段。\n不載入的話，資料夾裡那一份會換成這個瀏覽器現在的紀錄。`),
+      onClose: () => res(ans),
+      actions: [B('btn-line btn-lg', '取消', pick(null)), B('btn-line btn-lg', '不載入', pick('skip')), B('btn-primary btn-lg', '載入', pick('load'))],
+    });
+  });
+}
+/* 按「選擇資料夾」／「換一個資料夾」。原本就有資料夾的話，裡面的影片跟著搬到新的資料夾 */
+async function vdirPick(say) {
+  let hd;
+  try { hd = await window.showDirectoryPicker({ id: 'exercise-notes', mode: 'readwrite' }); } catch (e) { if (e && e.name === 'AbortError') return false; throw e; }
+  if (!await fsPerm(hd, true)) return false;
+  const old = vdir.h && vdir.state === 'ok' && !await vdir.h.isSameEntry(hd).catch(() => false) ? vdir.h : null;
+  const data = await fsData(hd);
+  if (data && data.device !== await deviceId() && ((data.logs || []).length || (data.plans || []).length || (data.videos || []).length)) {
+    const ans = await askLoadFolder(data);
+    if (!ans) return false;
+    if (ans === 'load') await applyBackup(data, { dir: hd, say });
+  }
+  if (old) {
+    const vs = [...S.videos.values()].filter(v => v.file);
+    for (let i = 0; i < vs.length; i++) {
+      const v = vs[i];
+      if (await fsHas(hd, v.file)) continue;
+      let f; try { f = await fsRead(old, v.file); } catch (e) { continue; }
+      if (say) say(`正在把影片搬到新的資料夾… ${i + 1} / ${vs.length}`);
+      await fsWrite(hd, v.file, f); await fsRemove(old, v.file).catch(() => {});
+    }
+    await fsRemove(old, FS_DATA).catch(() => {});
+  }
+  vdir.h = hd; vdir.state = 'ok'; vdir.savedAt = null;
+  await DB.put('kv', hd, 'videoDir');
+  await vdirSync(say);
+  return true;
+}
+/* 按「改回存在瀏覽器裡」：影片搬回瀏覽器，資料夾裡的檔案拿掉，之後不再用這個資料夾 */
+async function vdirBack(say) {
+  if (!vdir.h || vdir.state !== 'ok') return false;
+  if (vdir.busy) await vdir.busy.catch(() => {});
+  const dir = vdir.h, vs = [...S.videos.values()].filter(v => v.file);
+  for (let i = 0; i < vs.length; i++) {
+    const v = vs[i];
+    let f; try { f = await fsRead(dir, v.file); } catch (e) { continue; }
+    if (say) say(`正在把影片搬回瀏覽器… ${i + 1} / ${vs.length}`);
+    await DB.put('blobs', new Blob([await f.arrayBuffer()], { type: v.mime || f.type || 'video/mp4' }), v.id);
+    const path = v.file; delete v.file; await DB.put('videos', v);
+    await fsRemove(dir, path).catch(() => {});
+  }
+  clearTimeout(vdir.timer); vdir.timer = null;
+  if (vdir.saving) await vdir.saving.catch(() => {});
+  vdir.state = 'none'; vdir.h = null; vdir.savedAt = null;
+  await fsRemove(dir, FS_DATA).catch(() => {});
+  await DB.del('kv', 'videoDir');
+  return true;
+}
+/* =====================================================================
    影片筆記：每次錄影都保留成一個「版本」，其中一個標成「主要影片」
    ===================================================================== */
 const urlCache = new Map();
 async function videoUrl(id) {
   if (urlCache.has(id)) return urlCache.get(id);
-  const blob = await DB.get('blobs', id);
+  const blob = await videoBlob(id);
   if (!blob) return null;
   const u = URL.createObjectURL(blob);
   urlCache.set(id, u);
@@ -1360,21 +1571,29 @@ function probeVideo(blob) {
   });
 }
 async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null } = {}) {
-  const id = uid('vid');
-  await DB.put('blobs', blob, id);
+  const id = uid('vid'), at = recordedAt || nowISO();
+  let file = null;
+  if (vdir.state === 'ok') {   // 有資料夾：直接存成裡面的檔案；寫不進去的話先存在瀏覽器裡，下次整理資料夾時再搬
+    let path = null;
+    try { path = await fsNewPath(vdir.h, ex, at, blob.type); await fsWrite(vdir.h, path, blob); file = path; }
+    catch (e) { console.error(e); if (path) await fsRemove(vdir.h, path).catch(() => {}); toast('沒辦法寫進影片資料夾，這一段先存在瀏覽器裡', 'err', 6000); }
+  }
+  if (!file) await DB.put('blobs', blob, id);
   if (!probe) probe = await probeVideo(blob);
   const meta = {
-    id, exerciseId: ex.id, recordedAt: recordedAt || nowISO(), source, mime: blob.type || 'video/mp4', size: blob.size,
+    id, exerciseId: ex.id, recordedAt: at, source, mime: blob.type || 'video/mp4', size: blob.size,
     durationSec: durationSec != null ? durationSec : (probe.duration ? Math.round(probe.duration) : null), logId, label: '', thumb: probe.thumb,
   };
-  try { await DB.put('videos', meta); } catch (e) { await DB.del('blobs', id).catch(() => {}); throw e; }
+  if (file) meta.file = file;
+  try { await DB.put('videos', meta); } catch (e) { if (file) await fsRemove(vdir.h, file).catch(() => {}); else await DB.del('blobs', id).catch(() => {}); throw e; }
   S.videos.set(id, meta);
   if (!ex.primaryVideoId || !S.videos.has(ex.primaryVideoId)) { ex.primaryVideoId = id; await persist('exercises', ex); }
   return meta;
 }
 async function deleteVideo(id) {
   const v = S.videos.get(id); if (!v) return;
-  await DB.del('blobs', id); await DB.del('videos', id); S.videos.delete(id);
+  if (v.file) { vdir.dropped.add(id); if (vdir.state === 'ok') await fsRemove(vdir.h, v.file).catch(() => {}); }
+  S.videos.delete(id); await DB.del('blobs', id); await DB.del('videos', id);
   const u = urlCache.get(id); if (u) { URL.revokeObjectURL(u); urlCache.delete(id); }
   const ex = S.exercises.get(v.exerciseId);
   if (ex && ex.primaryVideoId === id) { const rest = videosOf(ex.id); ex.primaryVideoId = rest[0] ? rest[0].id : null; await persist('exercises', ex); }
@@ -1467,7 +1686,7 @@ function VideoPanel(ex, opts = {}) {
     if (!v) { video.pause(); setKids(stage, empty); return; }
     const url = await videoUrl(v.id);
     if (destroyed || my !== token) return;
-    if (!url) { setKids(stage, h('div', { class: 'vp-empty' }, h('strong', null, '找不到這段影片的檔案'))); return; }
+    if (!url) { setKids(stage, videoGone(v, () => { if (!destroyed) select(curId, false); })); return; }
     if (video.getAttribute('src') !== url) video.src = url;
     if (video.parentNode !== stage) setKids(stage, video);
     if (autoplay || wantPlay) { wantPlay = false; video.play().catch(() => {}); }
@@ -1500,9 +1719,9 @@ async function openVideoModal(videoId) {
   const url = await videoUrl(videoId);
   const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true });
   if (url) video.src = url;
-  openModal({
+  const m = openModal({
     title: `${ex ? ex.name : '影片'}｜${fmtDateTime(v.recordedAt)}`, wide: true,
-    body: h('div', { class: 'vp-stage' }, url ? video : h('div', { class: 'vp-empty' }, '找不到這段影片的檔案')),
+    body: h('div', { class: 'vp-stage' }, url ? video : videoGone(v, () => { m.close(); openVideoModal(videoId); })),
     onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } },
   });
 }
@@ -2170,10 +2389,11 @@ function viewHome(root) {
       })));
   }
   addKids(wrap, nav, strip, detail, foot);
-  if (S.videos.size || S.logs.size) {
+  if (vdir.state === 'ask') addKids(wrap, h('p', { class: 'muted small' }, '影片資料夾還沒允許讀取。', ' ', h('button', { class: 'date-link', type: 'button', onclick: async () => { if (await vdirAllow()) refresh(); } }, '允許')));
+  else if (vdir.state !== 'ok' && (S.videos.size || S.logs.size)) {   // 有資料夾的話紀錄會自動存一份，不用提醒
     const last = S.settings.lastBackupAt, days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
     if (days == null || days >= 14) addKids(wrap, h('p', { class: 'muted small' },
-      days == null ? '提醒：影片和紀錄只存在這個瀏覽器裡，還沒有備份過。' : `提醒：已經 ${days} 天沒有備份了。`, ' ', h('a', { href: '#/settings' }, '前往備份')));
+      days == null ? `提醒：影片和紀錄存在瀏覽器的儲存區${location.protocol === 'file:' ? '，不在這個資料夾裡' : ''}，還沒有備份過。` : `提醒：已經 ${days} 天沒有備份了。`, ' ', h('a', { href: '#/settings' }, '前往備份')));
   }
   draw();
 }
@@ -2990,8 +3210,9 @@ function viewExercise(root, id) {
         h('div', { class: 'row' },
           B('btn-soft btn-sm', '播放', () => { vp.select(v.id, true); window.scrollTo({ top: 0, behavior: 'smooth' }); }),
           isPrim ? null : B('btn-line btn-sm', '★ 設為主要', async () => { await setPrimary(ex, v.id); vp.refresh(); drawList(); toast('已設為主要影片'); }),
-          B('btn-line btn-sm', '下載', async () => { const blob = await DB.get('blobs', v.id); if (blob) downloadBlob(blob, `${ex.name}_${ymd(new Date(v.recordedAt))}.${/webm/.test(v.mime) ? 'webm' : 'mp4'}`); else toast('找不到影片檔', 'err'); }),
+          B('btn-line btn-sm', '下載', async () => { if (!await vdirNeed([v])) return; const blob = await videoBlob(v.id); if (blob) downloadBlob(blob, `${ex.name}_${ymd(new Date(v.recordedAt))}.${/webm/.test(v.mime) ? 'webm' : 'mp4'}`); else toast('找不到影片檔', 'err'); }),
           B('btn-ghost danger btn-sm', '刪除', async () => {
+            if (!await vdirNeed([v])) return;
             if (!await confirmDialog({ title: '刪除這段影片？', message: `${fmtDateTime(v.recordedAt)} 錄的影片會永久刪除，無法復原。`, okText: '刪除', danger: true })) return;
             await deleteVideo(v.id); vp.refresh(); drawList(); toast('影片已刪除');
           })));
@@ -3020,6 +3241,7 @@ function viewExercise(root, id) {
   const usedIn = [...S.plans.values()].filter(p => p.sessions.some(se => se.items.some(i => i.exerciseId === ex.id)));
   addKids(root, h('div', { class: 'sec row' }, B('btn-ghost danger', '刪除這個動作', async () => {
     if (usedIn.length) { await confirmDialog({ title: '還不能刪除', message: `這個動作還在課表「${usedIn[0].title}」裡。請先刪除那份課表。`, okText: '知道了', cancelText: '關閉' }); return; }
+    if (!await vdirNeed(videosOf(ex.id))) return;
     const n = videosOf(ex.id).length;
     if (!await confirmDialog({ title: `刪除「${ex.name}」？`, message: `這個動作${n ? `和它的 ${n} 段影片` : ''}會永久刪除，無法復原。\n訓練紀錄會保留。`, okText: '刪除', danger: true })) return;
     for (const v of videosOf(ex.id)) await deleteVideo(v.id);
@@ -3396,7 +3618,7 @@ function viewTrain(root, logId) {
 /* =====================================================================
    紀錄：今天／這一週／這個月／各個動作，四個切換標籤；歷次紀錄可以展開修改
    ===================================================================== */
-const statsState = { tab: 'today', sub: null, week: null, month: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0 };
+const statsState = { tab: 'today', sub: null, week: null, month: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0, day: null };
 const workLogs = () => logsByNewest().filter(logHasWork);
 function niceTicks(min, max, count = 4) {
   if (max <= min) max = min + 1;
@@ -3745,7 +3967,7 @@ function viewStats(root) {
     return;
   }
   const st = statsState, today = new Date(), todayYmd = ymd(today);
-  const TABS = [['today', '今天'], ['week', '這一週'], ['month', '這個月'], ['exercise', '各個動作'], ['muscle', '肌群']];
+  const TABS = [['today', '每日'], ['week', '這一週'], ['month', '這個月'], ['exercise', '各個動作'], ['muscle', '肌群']];
   let vps = [];   // 畫面上的影片播放器，重畫或離開這一頁時要收掉
   const dropVps = () => { for (const v of vps) v.destroy(); vps = []; };
   const WK = ['一', '二', '三', '四', '五', '六', '日'];
@@ -3772,10 +3994,10 @@ function viewStats(root) {
 
   function draw() {
     setKids(tabsEl, ...TABS.map(([k, label]) => h('button', { class: 'rtab' + (st.tab === k ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(st.tab === k),
-      onclick: () => go({ tab: k, sub: null, week: null, month: null, list: false, pick: 0 }) }, label)));
+      onclick: () => go({ tab: k, sub: null, week: null, month: null, list: false, pick: 0, day: null }) }, label)));
     dropVps();
     setKids(body);
-    if (st.tab === 'today') drawDay(todayYmd);
+    if (st.tab === 'today') drawDay(isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd);
     else if (st.tab === 'week') drawWeek();
     else if (st.tab === 'month') drawMonth();
     else if (st.tab === 'muscle') drawMuscle();
@@ -3783,9 +4005,10 @@ function viewStats(root) {
     fitPanels();
   }
 
-  /* 今天：左邊是標題和做過的動作（一顆一顆球），右邊是選到的那個動作 —— 實際做了幾下、示範、自己的筆記、練到的部位 */
+  /* 每日：最上面一排換日期（前一天／日期／後一天，位置固定），左邊是標題和做過的動作（一顆一顆球），右邊是選到的那個動作 —— 實際做了幾下、示範、自己的筆記、練到的部位 */
   function drawDay(date) {
     const isToday = date === todayYmd, d = toDate(date), head = h('div'), pic = h('div', { class: 'stack' }), panel = h('aside', { class: 'rpanel' });
+    const setDay = v => go({ day: isYmd(v) && v < todayYmd ? v : null, pick: 0 });
     const dayLogs = () => logsByNewest().filter(l => l.date === date).reverse();
     const didOf = logs => logs.filter(logHasWork).flatMap(l => l.items).filter(i => i.sets.length);
     const had = didOf(dayLogs()).length > 0;
@@ -3793,18 +4016,15 @@ function viewStats(root) {
       const logs = dayLogs(), work = logs.filter(logHasWork), active = logs.some(l => l.status === 'active');
       const its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), rest = its.filter(i => !i.sets.length);
       if ((did.length > 0) !== had) { draw(); return; }
-      let title, sub = '';
-      if (!work.length) {
-        const last = workLogs()[0];
-        title = isToday ? '今天還沒運動' : '這一天沒有運動';
-        if (last) sub = `上一次運動是 ${fmtDate(last.date)}。`;
-      } else {
+      let title, sub = '\u00a0';   // 沒有運動的日子也留著這一行，換日期的時候下面的東西才不會上下跳
+      if (!work.length) title = isToday ? '今天還沒運動' : '這一天沒有運動';
+      else {
         const secs = sum(work.filter(l => l.endedAt).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
         const left = its.length - did.length;
         title = isToday ? (active ? '今天做到一半' : left ? '今天有運動' : '今天做完了') : (active ? '這一天做到一半' : '這一天有運動');
         sub = `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作、${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}`;
       }
-      setKids(head, big(`${d.getMonth() + 1} 月 ${d.getDate()} 日（${WD[d.getDay()]}）`, title, sub));
+      setKids(head, big('', title, sub));
       const at = Math.min(Math.max(0, st.pick || 0), did.length - 1), sel = did[at] || null;
       setKids(pic, did.length ? h('div', { class: 'rdone' }, did.map((i, n) => h('button', { class: 'rdone-it' + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at),
         onclick: () => { st.pick = n; st.jump = true; fill(); jumpTo(panel); } }, h('i', { class: 'rdot' }, icon('check', 30, 3)), h('b', null, i.name), h('span', null, `${i.sets.length} 組`)))) : null,
@@ -3813,15 +4033,23 @@ function viewStats(root) {
       setKids(panel, sel ? itemKids(sel) : null);
       if (sel) panel.setAttribute('aria-label', `${sel.name}做了什麼`);
     }
-    const logs = dayLogs(), work = logs.filter(logHasWork), last = workLogs()[0];
+    const logs = dayLogs(), work = logs.filter(logHasWork);
+    const dates = [...byDate().keys()].sort(), before = dates.filter(k => k < date).pop(), after = dates.find(k => k > date);
+    const pickDay = h('input', { class: 'rday-date', type: 'date', value: date, max: todayYmd, 'aria-label': '選日期', onchange: () => { if (isYmd(pickDay.value)) setDay(pickDay.value); } });
+    const nav = h('div', { class: 'wk-nav rday-nav' },
+      B('btn-line', [icon('left', 18, 2.5), '前一天'], () => setDay(ymd(addDays(d, -1)))),
+      h('div', { class: 'wk-range' }, pickDay, h('strong', null, `週${WD[d.getDay()]}`),
+        isToday ? h('span', { class: 'muted' }, '今天') : h('button', { class: 'date-link', type: 'button', onclick: () => setDay(null) }, '回到今天')),
+      B('btn-line', ['後一天', icon('right', 18, 2.5)], () => setDay(ymd(addDays(d, 1))), { disabled: isToday }));
     fill();
-    addKids(body, split([head, pic, h('div', { class: 'rlinks' },
+    addKids(body, split([nav, head, pic, h('div', { class: 'rlinks' },
       logs.length ? more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); }) : null,
       !work.length && isToday ? h('a', { class: 'rlink', href: '#/' }, '回到訓練計劃開始訓練') : null,
-      !work.length && isToday && last ? more(`看 ${fmtDate(last.date)} 做了什麼`, () => go({ tab: 'week', week: mondayOf(toDate(last.date)), month: null, sub: last.date, jump: true })) : null),
+      !work.length && before ? more(`上一次運動：${fmtDate(before)}`, () => setDay(before)) : null,
+      !work.length && after ? more(`下一次運動：${fmtDate(after)}`, () => setDay(after)) : null),
       st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { if (deleted) draw(); else fill(); } }))) : null], had ? panel : null));
   }
-  /* 選到的那個動作（今天那一頁的右邊） */
+  /* 選到的那個動作（每日那一頁的右邊） */
   function itemKids(it) {
     const ex = S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
     const timed = it.planned.durationSec != null, mu = musclesOf(it.exerciseId, it), srcs = illusSrcs(ex), nVid = videosOf(ex.id).length;
@@ -3853,15 +4081,17 @@ function viewStats(root) {
         h('h2', null, did.length ? `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作` : '這一天沒有運動'),
         did.length ? h('p', { class: 'muted' }, `一共 ${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}`) : null);
       setKids(sumBox,
-        h('div', { class: 'rplist' }, its.map(i => h('div', { class: 'rpitem' + (i.sets.length ? '' : ' off') },
-          h('span', { class: 'rpdot' }, i.sets.length ? icon('check', 15, 3.5) : null),
-          h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsText(i) : i.skipped ? '跳過' : '沒有做'))))));
+        h('div', { class: 'rplist' }, its.map(i => {
+          const cls = 'rpitem' + (i.sets.length ? '' : ' off'), kids = [h('span', { class: 'rpdot' }, i.sets.length ? icon('check', 15, 3.5) : null),
+            h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsText(i) : i.skipped ? '跳過' : '沒有做'))];
+          return S.exercises.has(i.exerciseId) ? h('a', { class: cls, href: '#/exercise/' + i.exerciseId, 'aria-label': `${i.name}的詳細資訊` }, kids, icon('right', 18, 2.5)) : h('div', { class: cls }, kids);
+        })));
     }
     drawSum();
     return h('aside', { class: 'rpanel', 'aria-label': `${d.getMonth() + 1} 月 ${d.getDate()} 日做了什麼` },
       h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WD[d.getDay()]}）`), sumTop),
       h('div', { class: 'rpanel-scroll' }, sumBox,
-        h('div', { class: 'rlinks' }, more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); })),
+        h('div', { class: 'rlinks' }, more('到每日看這一天', () => go({ tab: 'today', day: date, pick: 0 })), more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); })),
         st.detail ? h('div', { class: 'stack' }, dayLogs().map(l => LogCard(l, { open: true, onChange: deleted => { if (deleted) draw(); else drawSum(); } }))) : null));
   }
 
@@ -4087,9 +4317,12 @@ async function readZip(file) {
   };
 }
 const extOf = mime => /webm/.test(mime || '') ? 'webm' : 'mp4';
+/* 一份備份的內容（影片檔本體除外）：匯出備份、存在資料夾裡的那一份，都是這個 */
+function backupData() {
+  return { schema: APP.backupSchema, exportedAt: nowISO(), exercises: [...S.exercises.values()], plans: [...S.plans.values()], logs: [...S.logs.values()], videos: [...S.videos.values()], settings: S.settings, schedule: Object.fromEntries(S.schedule) };
+}
 async function exportBackup(statusEl) {
-  const vids = [...S.videos.values()];
-  const data = { schema: APP.backupSchema, exportedAt: nowISO(), exercises: [...S.exercises.values()], plans: [...S.plans.values()], logs: [...S.logs.values()], videos: vids, settings: S.settings, schedule: Object.fromEntries(S.schedule) };
+  const data = backupData(), vids = data.videos;
   const LIMIT = 1.5 * (1 << 30), groups = [[]];
   let acc = 0;
   for (const v of vids) {
@@ -4098,7 +4331,7 @@ async function exportBackup(statusEl) {
   }
   for (let gi = 0; gi < groups.length; gi++) {
     const files = [{ name: 'data.json', blob: jsonBlob({ ...data, part: gi + 1, parts: groups.length }) }];
-    for (const v of groups[gi]) { const blob = await DB.get('blobs', v.id); if (blob) files.push({ name: `videos/${v.id}.${extOf(v.mime)}`, blob }); }
+    for (const v of groups[gi]) { const blob = await videoBlob(v.id); if (blob) files.push({ name: `videos/${v.id}.${extOf(v.mime)}`, blob }); }
     const zip = await makeZip(files, (i, n) => { if (statusEl) statusEl.textContent = `正在打包… ${i} / ${n}${groups.length > 1 ? `（第 ${gi + 1} / ${groups.length} 個檔案）` : ''}`; });
     downloadBlob(zip, `運動筆記備份_${ymd()}${groups.length > 1 ? `_${gi + 1}of${groups.length}` : ''}.zip`);
     if (groups.length > 1) await new Promise(r => setTimeout(r, 1200));
@@ -4113,16 +4346,25 @@ async function importBackup(file, statusEl) {
   let data;
   try { data = JSON.parse(await dj.text()); } catch (e) { throw new Error('備份檔的 data.json 讀不出來。'); }
   if (data.schema !== APP.backupSchema) throw new Error('這不是「運動筆記」的備份檔。');
+  const r = await applyBackup(data, { say: t => { if (statusEl) statusEl.textContent = t; },
+    blobOf: v => { const name = zip.names.find(x => x.startsWith(`videos/${v.id}.`)); return name ? zip.get(name, v.mime || 'video/mp4') : null; } });
+  if (vdir.state === 'ok') await vdirSync(t => { if (statusEl) statusEl.textContent = t; });   // 有資料夾：還原進來的影片接著搬進去
+  return r;
+}
+/* 把一份備份的內容放進來。blobOf(v)：那段影片的檔案本體（備份檔裡的）；dir：影片資料夾，裡面本來就有的影片不用再放一次 */
+async function applyBackup(data, { blobOf = null, dir = vdir.state === 'ok' ? vdir.h : null, say = null } = {}) {
   for (const e of data.exercises || []) await DB.put('exercises', e);
   for (const p of data.plans || []) await DB.put('plans', p);
   for (const l of data.logs || []) await DB.put('logs', l);
   let nv = 0, missing = 0; const vids = data.videos || [];
   for (let i = 0; i < vids.length; i++) {
-    const v = vids[i], name = zip.names.find(x => x.startsWith(`videos/${v.id}.`));
-    if (statusEl) statusEl.textContent = `正在還原影片… ${i + 1} / ${vids.length}`;
-    if (name) { await DB.put('blobs', await zip.get(name, v.mime || 'video/mp4'), v.id); await DB.put('videos', v); nv++; }
-    else if (await DB.has('blobs', v.id)) await DB.put('videos', v);
-    else missing++;
+    const v = vids[i], cur = S.videos.get(v.id), file = (cur && cur.file) || v.file || null, { file: _f, ...meta } = v;
+    if (say) say(`正在還原影片… ${i + 1} / ${vids.length}`);
+    if (file && dir && await fsHas(dir, file)) { await DB.put('videos', { ...meta, file }); await DB.del('blobs', v.id); nv++; continue; }
+    const blob = blobOf ? await blobOf(v) : null;
+    if (blob) { await DB.put('blobs', blob, v.id); await DB.put('videos', meta); nv++; }
+    else if (await DB.has('blobs', v.id)) await DB.put('videos', meta);
+    else if (!(cur && cur.file)) missing++;
   }
   const keep = S.settings;
   await loadAll();
@@ -4154,6 +4396,7 @@ function viewSettings(root) {
   const last = S.settings.lastBackupAt;
   const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { console.error(e); status.textContent = ''; await confirmDialog({ title: '沒有成功', message: storageErrText(e), okText: '知道了', cancelText: '關閉' }); } btn.disabled = false; };
   const exportBtn = B('btn-primary btn-lg', '匯出完整備份（含影片）', () => busy(exportBtn, async () => {
+    if (!await vdirNeed([...S.videos.values()])) return;
     const n = await exportBackup(status);
     status.textContent = n > 1 ? `備份完成，分成 ${n} 個 zip 檔下載（瀏覽器可能會詢問是否允許下載多個檔案）。` : '備份完成，zip 檔已下載到「下載」資料夾。';
   }));
@@ -4164,8 +4407,30 @@ function viewSettings(root) {
     status.textContent = `還原完成：動作 ${r.exercises} 個、課表 ${r.plans} 份、訓練紀錄 ${r.logs} 筆、影片 ${r.videos} 段。${r.missing ? `另有 ${r.missing} 段影片不在這個檔案裡${r.parts > 1 ? '（備份有分成多個 zip，請把其他幾個也還原）' : ''}。` : ''}`;
     toast('還原完成');
   }); });
+  /* 影片資料夾 */
+  const fsStatus = h('div', { class: 'muted', role: 'status' }), fsSay = t => { fsStatus.textContent = t; };
+  const fsDo = (cls, label, fn, done) => { const b = B(cls, label, async () => {
+    b.disabled = true;
+    try { if (await fn() !== false && done) toast(done); }
+    catch (e) { console.error(e); await confirmDialog({ title: '沒有成功', message: storageErrText(e), okText: '知道了', cancelText: '關閉' }); }
+    if (/^#\/settings/.test(location.hash)) refresh();
+  }); return b; };
+  const fsBtns = !FS_OK ? null : !vdir.h ? fsDo('btn-primary', '選擇資料夾', () => vdirPick(fsSay), '影片改存在資料夾了')
+    : vdir.state === 'ask' ? fsDo('btn-primary', '允許', () => vdirAllow())
+    : [fsDo('btn-line', '換一個資料夾', () => vdirPick(fsSay), '已經換好資料夾'),
+      fsDo('btn-line', '改回存在瀏覽器裡', async () => {
+        const n = [...S.videos.values()].filter(v => v.file).length;
+        if (!await confirmDialog({ title: '改回存在瀏覽器裡？', message: `資料夾裡的 ${n} 段影片會搬回瀏覽器，資料夾裡的檔案會拿掉。`, okText: '改回' })) return false;
+        return vdirBack(fsSay);
+      }, '影片改回存在瀏覽器裡了')];
+  addKids(root, h('div', { class: 'card sec' }, h('h2', null, '影片資料夾'),
+    line('影片存在', null, h('div', { class: 'row' }, h('strong', { id: 'fs-where' }, vdir.h ? `「${vdir.h.name}」資料夾` : '瀏覽器裡'), vdir.state === 'ask' ? h('span', { class: 'muted' }, '還沒允許讀取') : null, fsBtns)),
+    vdir.state === 'ok' ? line('紀錄也存一份在資料夾', null, h('span', { class: 'muted', id: 'fs-saved' }, vdir.savedAt ? fmtDateTime(vdir.savedAt) : '還沒存過')) : null,
+    FS_OK ? null : h('p', { class: 'muted' }, '這個瀏覽器不能指定資料夾。'),
+    fsStatus));
+
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, '資料與備份'),
-    h('div', { class: 'note-box' }, '資料只存在這台電腦的這個瀏覽器裡，請定期匯出備份。'),
+    vdir.state === 'ok' ? null : h('div', { class: 'note-box' }, `資料存在這台電腦的瀏覽器儲存區${location.protocol === 'file:' ? '，不在這個資料夾裡' : ''}，請定期匯出備份。`),
     h('p', { style: 'margin-top:.8rem' }, `目前有：動作 ${S.exercises.size} 個、課表 ${S.plans.size} 份、訓練紀錄 ${S.logs.size} 筆、影片 ${S.videos.size} 段（${fmtSize(vBytes)}）`, quota),
     CAT.ok ? h('p', { class: 'muted small' }, catLocal ? '示意照片：本機的「圖示」資料夾' : '示意照片：從網路載入') : null,
     h('p', { class: 'muted small' }, last ? `上次備份：${fmtDateTime(last)}` : '還沒有備份過。'),
@@ -4173,13 +4438,19 @@ function viewSettings(root) {
     status));
 
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, '清除資料'),
-    h('div', { class: 'row', style: 'margin-top:.8rem' }, B('btn-ghost danger', '清除全部資料…', () => {
+    h('div', { class: 'row', style: 'margin-top:.8rem' }, B('btn-ghost danger', '清除全部資料…', async () => {
+      if (!await vdirNeed([...S.videos.values()])) return;
       const inp = h('input', { class: 'input', type: 'text', placeholder: '全部刪除', 'data-focus': '', 'aria-label': '請輸入「全部刪除」' });
       const m = openModal({
         title: '清除全部資料？',
-        body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, `會永久刪除 ${S.videos.size} 段影片、${S.logs.size} 筆訓練紀錄、${S.plans.size} 份課表和 ${S.exercises.size} 個動作，無法復原。\n確定的話，請在下面輸入「全部刪除」。`), inp),
+        body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, `會永久刪除 ${S.videos.size} 段影片、${S.logs.size} 筆訓練紀錄、${S.plans.size} 份課表和 ${S.exercises.size} 個動作，無法復原。${[...S.videos.values()].some(v => v.file) ? '\n影片資料夾裡的影片檔也會刪除。' : ''}\n確定的話，請在下面輸入「全部刪除」。`), inp),
         actions: [B('btn-line btn-lg', '取消', () => m.close()), B('btn-danger btn-lg', '永久刪除', async () => {
           if (inp.value.trim() !== '全部刪除') { toast('請輸入「全部刪除」四個字', 'err'); inp.focus(); return; }
+          clearTimeout(vdir.timer); vdir.timer = null;
+          if (vdir.busy) await vdir.busy.catch(() => {});
+          if (vdir.saving) await vdir.saving.catch(() => {});
+          if (vdir.state === 'ok') { for (const v of S.videos.values()) if (v.file) await fsRemove(vdir.h, v.file).catch(() => {}); await fsRemove(vdir.h, FS_DATA).catch(() => {}); }
+          vdir.h = null; vdir.state = 'none'; vdir.savedAt = null; _dev = null;
           for (const st of ['exercises', 'plans', 'logs', 'videos', 'blobs', 'kv']) await DB.clear(st);
           for (const u of urlCache.values()) URL.revokeObjectURL(u);
           urlCache.clear(); await loadAll(); applySettings(); m.close(); toast('已清除全部資料'); location.hash = '#/';
@@ -4231,7 +4502,23 @@ function route(keepScroll) {
   window.scrollTo(0, keepScroll ? y : 0);
 }
 const refresh = () => route(true);
-window.addEventListener('hashchange', () => route(false));
+/* 上一頁：回到剛才看的那個畫面。每一頁選到的標籤、日期本來就留著（各頁自己的狀態），這裡再把捲到的位置放回去。
+   每一頁在瀏覽器的歷史紀錄上記一個編號，才分得出是走回去還是到了新的一頁；編號 0 是打開網頁時的那一頁，沒有上一頁 */
+let navIdx = 0;
+const navScroll = new Map();
+const navTag = () => { try { const t = history.state; return t && typeof t.i === 'number' ? t.i : null; } catch (e) { return null; } };
+const navMark = i => { try { history.replaceState({ i }, ''); } catch (e) { /* 記不了的話，只是回去時不會捲回原位 */ } };
+const syncBack = () => { const b = $('#back-btn'); if (b) b.disabled = navIdx <= 0; };
+try { history.scrollRestoration = 'manual'; } catch (e) { /* 舊瀏覽器沒有 */ }
+window.addEventListener('hashchange', () => {
+  navScroll.set(navIdx, window.scrollY);
+  const tag = navTag();
+  if (tag == null) { navIdx++; navMark(navIdx); for (const k of [...navScroll.keys()]) if (k >= navIdx) navScroll.delete(k); }
+  else navIdx = tag;
+  route(false);
+  if (tag != null && navScroll.has(navIdx)) window.scrollTo(0, navScroll.get(navIdx));
+  syncBack();
+});
 (async function init() {
   try { _db = await openDB(); await loadAll(); }
   catch (e) {
@@ -4244,8 +4531,14 @@ window.addEventListener('hashchange', () => route(false));
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* ignore */ }
   const photos = checkCatPhotos().catch(() => {});
   try { await importInbox(); await importDoneInbox(); await importTrainInbox(); await migrateSchedule(); } catch (e) { console.error(e); }
+  try { await vdirLoad(); if (vdir.state === 'ok') await Promise.race([vdirSync(), new Promise(r => setTimeout(r, 1500))]); } catch (e) { console.error(e); }   // 有影片資料夾：先整理一下（太久就不等，在背景繼續）
   await photos;
+  const tag = navTag();
+  if (tag == null) navMark(0); else navIdx = tag;
+  $('#back-btn').prepend(icon('left', 18, 2.5));
+  $('#back-btn').addEventListener('click', () => { if (navIdx > 0) history.back(); });
   route(false);
+  syncBack();
 })();
 </script>
 </body>
