@@ -1,0 +1,8 @@
+{
+  "name": "home-gym",
+  "version": "0.1.0",
+  "private": true,
+  "description": "運動筆記的指令列工具（登入、讀動作／課表／訓練紀錄、新增和指派課表）",
+  "bin": { "home-gym": "cli/home-gym.mjs" },
+  "engines": { "node": ">=18" }
+}
