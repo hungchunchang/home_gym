@@ -1,0 +1,87 @@
+# 推到 main 就把網頁放上 Firebase Hosting。
+# 只放網頁（和 ./部署.sh --no-deploy 整理出來的 _site/ 一樣）；資料庫的存取規則仍然在電腦上用 ./部署.sh 放。
+# 需要兩個 secret：
+#   FB_CONFIG_JS                「雲端設定.js」整個檔案的內容
+#   FIREBASE_SERVICE_ACCOUNT_…  部署用的服務帳號金鑰（npx firebase-tools init hosting:github 建立的）
+# 這個檔案和執行紀錄都不寫出 Firebase 專案 ID：金鑰是從 secret 的「值」裡認出來的，不寫它的名稱。
+name: 部署到 Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 一次只放一份：後推的排在後面，不打斷正在放的那一次
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: 寫出雲端設定.js
+        env:
+          FB_CONFIG_JS: ${{ secrets.FB_CONFIG_JS }}
+        run: |
+          if [ -z "$FB_CONFIG_JS" ]; then
+            echo "::error::還沒有 FB_CONFIG_JS 這個 secret（內容是「雲端設定.js」整個檔案）。"
+            exit 1
+          fi
+          printf '%s\n' "$FB_CONFIG_JS" > 雲端設定.js
+
+      - name: 整理要放上去的檔案
+        run: ./部署.sh --no-deploy
+
+      # 只拿 secret 的值（不含名稱），挑出「服務帳號金鑰」那一個，而且要和雲端設定.js 是同一個專案
+      - name: 找出部署用的金鑰
+        env:
+          SECRET_VALUES: ${{ join(secrets.*, '@@NEXT-SECRET@@') }}
+        run: |
+          umask 077
+          node <<'JS'
+          const fs = require('fs'), path = require('path');
+          const fail = msg => { console.log('::error::' + msg); process.exit(1); };
+          const keys = [];
+          for (const part of (process.env.SECRET_VALUES || '').split('@@NEXT-SECRET@@')) {
+            const text = part.trim();
+            if (text[0] !== '{') continue;
+            try {
+              const j = JSON.parse(text);
+              if (j && j.type === 'service_account' && j.project_id && j.private_key) keys.push([j, text]);
+            } catch (e) { /* 不是 JSON */ }
+          }
+          if (!keys.length) fail('找不到部署用的服務帳號金鑰。請先在電腦上跑一次 npx firebase-tools init hosting:github。');
+          for (const [j] of keys) for (const v of [j.project_id, j.client_email, j.private_key_id, j.client_id]) if (v && String(v).length >= 6) console.log('::add-mask::' + v);
+          const m = /projectId["']?\s*:\s*["'`]([^"'`]+)["'`]/.exec(fs.readFileSync('雲端設定.js', 'utf8'));
+          if (!m) fail('「雲端設定.js」裡找不到 projectId。');
+          const hit = keys.find(([j]) => j.project_id === m[1]);
+          if (!hit) fail('服務帳號金鑰和「雲端設定.js」不是同一個 Firebase 專案。');
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'firebase-sa.json'), hit[1], { mode: 0o600 });
+          console.log('找到金鑰了。');
+          JS
+
+      - name: 部署
+        run: |
+          set -o pipefail
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          PROJECT=$(node -p 'require(process.env.GOOGLE_APPLICATION_CREDENTIALS).project_id')
+          echo "::add-mask::$PROJECT"
+          npx --yes firebase-tools@15.38.1 deploy --only hosting --project "$PROJECT" --non-interactive 2>&1 | sed -u "s/$PROJECT/***/g"
+
+      - name: 清掉金鑰
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

@@ -1,6 +1,7 @@
 rules_version = '2';
-// 運動筆記：只有「家人名單」（family/main 的 emails）裡的 Google 帳號可以進來。
-// 名單裡的人可以看每個人的紀錄，但只能改自己的；名單只有建立的人（owner）可以改。
+// 運動筆記：只有「名單」（family/main 的 emails）裡的 Google 帳號可以進來。
+// 誰看得到誰由「教室」（rooms）決定：教練看得到自己教室裡已經加入的學生；
+// 教室打開「學生可以互相看進度」的話，教室裡的人（含教練）互相看得到。每個人只能改自己的資料。
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -13,8 +14,9 @@ service cloud.firestore {
     function isOwner() {
       return signedIn() && exists(familyPath()) && get(familyPath()).data.owner == request.auth.uid;
     }
+    function myEmail() { return request.auth.token.email.lower(); }
 
-    // 家人名單：還沒有名單的時候，第一個登入的人建立它並成為 owner；之後只有 owner 能改，而且 owner 不能換人、不能把自己移出名單
+    // 名單：還沒有名單的時候，第一個登入的人建立它並成為 owner；之後只有 owner 能改，而且 owner 不能換人、不能把自己移出名單
     match /family/main {
       allow get: if signedIn() && (!exists(familyPath()) || isMember() || isOwner());
       allow create: if signedIn()
@@ -32,14 +34,110 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 每個人的資料：users/{uid}（名字和這陣子哪幾天有運動）和底下的紀錄、課表、動作
+    /* ---------- 教室 ----------
+       rooms/{roomId} = { name, coach（教練的 uid）, coachName, open（學生可以互相看進度）,
+                          invited（邀請了、還沒加入的 email，小寫）, members（已經加入的學生 uid）, _s } */
+    function roomPath(id) { return /databases/$(database)/documents/rooms/$(id); }
+    function okId(id) { return id is string && id.matches('^[A-Za-z0-9_-]{1,64}$'); }
+    function validRoom(d) {
+      return d.keys().hasOnly(['name', 'coach', 'coachName', 'open', 'invited', 'members', '_s'])
+        && d.keys().hasAll(['name', 'coach', 'coachName', 'open', 'invited', 'members'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.coach is string
+        && d.coachName is string && d.coachName.size() <= 60
+        && d.open is bool
+        && d.invited is list && d.invited.size() <= 60
+        && d.invited.join(',').size() <= 6000 && d.invited.join(',').lower() == d.invited.join(',')   // 都是小寫
+        && d.invited.join(',').matches('^([^,@ ]+@[^,@ ]+(,[^,@ ]+@[^,@ ]+)*)?$')                      // 每一個都長得像 email（規則裡沒有迴圈，接成一串來檢查）
+        && d.members is list && d.members.size() <= 60 && d.members.join(',').size() <= 6000
+        && (!('_s' in d) || d._s is timestamp);
+    }
+    // 這次修改只動到這幾個欄位
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // 教練：改名字、開關、邀請名單，或把學生移出去。不能換教練，也不能自己把人放進 members（加入一定要學生本人按）
+    function coachEdits() {
+      return resource.data.coach == request.auth.uid
+        && request.resource.data.coach == resource.data.coach
+        && resource.data.members.hasAll(request.resource.data.members);
+    }
+    // 被邀請的人加入：members 多自己一個、invited 少自己的 email，其他都不變
+    function joins() {
+      return myEmail() in resource.data.invited
+        && !(request.auth.uid in resource.data.members)
+        && onlyChanged(['members', 'invited', '_s'])
+        && request.resource.data.members.size() == resource.data.members.size() + 1
+        && request.resource.data.members.toSet() == resource.data.members.toSet().union([request.auth.uid].toSet())
+        && request.resource.data.invited.size() < resource.data.invited.size()
+        && request.resource.data.invited.toSet() == resource.data.invited.toSet().difference([myEmail()].toSet());
+    }
+    // 學生退出：members 少自己一個，其他都不變
+    function leaves() {
+      return request.auth.uid in resource.data.members
+        && onlyChanged(['members', '_s'])
+        && request.resource.data.members.size() < resource.data.members.size()
+        && request.resource.data.members.toSet() == resource.data.members.toSet().difference([request.auth.uid].toSet());
+    }
+    // 被邀請的人不加入：invited 少自己的 email，其他都不變
+    function declines() {
+      return myEmail() in resource.data.invited
+        && onlyChanged(['invited', '_s'])
+        && request.resource.data.invited.size() < resource.data.invited.size()
+        && request.resource.data.invited.toSet() == resource.data.invited.toSet().difference([myEmail()].toSet());
+    }
+    match /rooms/{roomId} {
+      // 看得到這個教室的人：教練、已經加入的學生、被邀請的人。列出來的時候要照這三種各查一次（where 條件要對得上）
+      allow read: if isMember()
+        && (resource.data.coach == request.auth.uid || request.auth.uid in resource.data.members || myEmail() in resource.data.invited);
+      allow get: if isMember() && resource == null;   // 還沒有這個教室：讓名單裡的人問得到「沒有」
+      // 開教室：自己當教練，一開始沒有學生。「family」這個教室（原本的家人）只有名單的 owner 能開
+      allow create: if isMember() && okId(roomId) && validRoom(request.resource.data)
+        && request.resource.data.coach == request.auth.uid
+        && request.resource.data.members.size() == 0
+        && (roomId != 'family' || isOwner());
+      allow update: if isMember() && validRoom(request.resource.data)
+        && (coachEdits() || joins() || leaves() || declines());
+      allow delete: if isMember() && resource.data.coach == request.auth.uid;
+    }
+
+    /* ---------- 每個人的資料 ----------
+       users/{uid}（名字和這陣子哪幾天有運動）和底下的紀錄、課表、動作。
+       別人要看，得先在自己這邊寫一張「我透過哪個教室看他」的字條 users/{我}/sees/{他} = { room }，
+       每次讀的時候都拿那個教室現在的內容來核對，所以字條亂寫沒有用，被移出教室或關掉開關就馬上看不到 */
+    function seesPath(b) { return /databases/$(database)/documents/users/$(request.auth.uid)/sees/$(b); }
+    function inRoom(r, u) { return r.coach == u || u in r.members; }
+    function roomShows(r, b) {
+      return inRoom(r, request.auth.uid) && inRoom(r, b) && (r.coach == request.auth.uid || r.open == true);
+    }
+    function roomLets(id, b) { return okId(id) && exists(roomPath(id)) && roomShows(get(roomPath(id)).data, b); }
+    function canSee(b) { return exists(seesPath(b)) && roomLets(get(seesPath(b)).data.get('room', ''), b); }
+    function canRead(uid) { return isMember() && (request.auth.uid == uid || canSee(uid)); }
+
     match /users/{uid} {
-      allow read: if isMember();
+      allow get: if canRead(uid);
       allow write: if isMember() && request.auth.uid == uid;
-      match /{rest=**} {
-        allow read: if isMember();
-        allow write: if isMember() && request.auth.uid == uid;
+
+      // 紀錄、課表、動作、排程、刪掉的記號、字條。其他名字的子集合一律不開
+      match /{coll}/{doc} {
+        allow read: if coll in ['exercises', 'plans', 'logs', 'kv', 'gone', 'sees'] && canRead(uid);
+        allow write: if coll in ['exercises', 'plans', 'logs', 'kv', 'gone', 'sees'] && isMember() && request.auth.uid == uid;
+      }
+
+      // 教練指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
+      // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」；學生本人和放的人看得到、刪得掉；不能改
+      match /inbox/{id} {
+        allow create: if isMember()
+          && request.resource.data.keys().hasOnly(['from', 'fromName', 'room', 'd', '_u', '_s'])
+          && request.resource.data.keys().hasAll(['from', 'fromName', 'room', 'd', '_u'])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 60
+          && request.resource.data.d is string && request.resource.data.d.size() <= 300000
+          && request.resource.data._u is number
+          && (!('_s' in request.resource.data) || request.resource.data._s is timestamp)
+          && okId(request.resource.data.room) && exists(roomPath(request.resource.data.room))
+          && coachOf(get(roomPath(request.resource.data.room)).data, uid);
+        allow get, list, delete: if isMember() && (request.auth.uid == uid || resource.data.from == request.auth.uid);
       }
     }
+    function coachOf(r, student) { return r.coach == request.auth.uid && student in r.members; }
   }
 }

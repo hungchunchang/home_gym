@@ -75,6 +75,20 @@ nav.tabs { display: flex; gap: .2rem; flex-wrap: wrap; }
 .back-btn:hover:not([disabled]) { border-color: var(--ink); }
 .back-btn[disabled] { opacity: .35; cursor: not-allowed; }
 .tab.on { background: var(--ink); color: #fff; font-weight: 700; }
+/* 右上角的帳號：還沒登入是「登入」，登入之後是名字。有雲端設定、用網址開的時候才有 */
+.acct { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; max-width: 13rem; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.acct > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct.out { background: var(--primary); border-color: var(--primary); color: #fff; }
+.acct:hover:not([disabled]) { border-color: var(--ink); }
+.acct[disabled] { cursor: default; }
+#acctbar, #acctbar[hidden], .acct-slot[hidden] { display: none; }
+/* 窄螢幕：按鈕在最上面那一排的右邊（佔掉那一排剩下的寬度、靠右；名字太長就截掉），分頁標籤排到下面 */
+.acct-slot { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; }
+.acct-slot > .acct { max-width: 100%; min-width: 0; padding: 0 .8rem; }
+.acct-slot > .acct > .ic { display: none; }
+body.has-acct .tb-in { column-gap: .7rem; }
+body.has-acct nav.tabs { flex: 1 1 100%; }
+body.in-train #acctbar { display: none; }
 body.in-train #topbar { display: none; }
 body.in-train #main { max-width: none; padding: 0; }
 body.rest-mode { background: var(--rest-bg); }
@@ -117,6 +131,11 @@ body.rest-mode { background: var(--rest-bg); }
   .tab .ic { display: block; }
   .back-btn { min-height: 3.1rem; gap: .8rem; font-size: 1.08rem; border-radius: .7rem; }
   #main { max-width: 100rem; margin: 0 0 0 var(--side); padding: 1.7rem 2.4rem 4rem; }
+  .acct-slot { display: none; }
+  body.has-acct .tb-in { column-gap: 1.5rem; }
+  #acctbar:not([hidden]) { display: flex; justify-content: flex-end; max-width: 100rem; margin-left: var(--side); padding: .8rem 2.4rem 0; }
+  body.has-acct #main { padding-top: .7rem; }
+  body.has-acct nav.tabs { flex: 0 0 auto; }
   body.in-train #main { margin: 0; }
 }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -673,6 +692,28 @@ body.modal-open { overflow: hidden; }
   .hm-name { flex-basis: 8rem; width: 8rem; }
 }
 @media print { #topbar, .btn, .filter-row { display: none !important; } body { background: #fff; } #main { margin: 0 auto; } }
+/* 教室：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」 */
+.room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
+.page-head + .room { margin-top: 0; }
+.room-head { display: flex; align-items: center; gap: .5rem .8rem; flex-wrap: wrap; }
+.room-invs > h2 { margin-bottom: .4rem; }
+.room-invs + p { margin-top: 1rem; }
+div.fam-card { display: flex; flex-direction: column; gap: .9rem; }
+div.fam-card > .btn { align-self: flex-start; }
+.fam-main { display: flex; flex-direction: column; gap: .9rem; width: 100%; padding: 0; border: 0; border-radius: .5rem; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
+.room-inv { display: flex; flex-direction: column; gap: .7rem; max-width: 44rem; }
+.room-chip { gap: .3rem; padding-right: .2rem; white-space: normal; word-break: break-all; font-weight: 500; }
+.chip-x { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: .8rem; cursor: pointer; }
+.chip-x:hover { background: rgba(0, 0, 0, .1); }
+.tab[data-n]::after { content: attr(data-n); margin-left: .45rem; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 999px; background: var(--primary); color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center; box-sizing: border-box; }
+/* 指派課表的視窗：給誰（人多的時候這一塊自己捲）、日期和「排進去」排一列 */
+.asg-who { display: flex; flex-direction: column; gap: .55rem; max-height: 13.5rem; overflow-y: auto; }
+.asg-who .check { align-items: center; }
+.asg-who .check input { margin: 0; }
+.asg-date { display: flex; align-items: center; gap: .6rem; }
+.asg-date .input { flex: 1 1 0; min-width: 0; }
+.asg-date .btn { flex: 0 0 auto; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -680,16 +721,19 @@ body.modal-open { overflow: hidden; }
   <div class="tb-in">
     <a class="brand" href="#/">運動筆記</a>
     <button class="back-btn" id="back-btn" type="button" disabled>上一頁</button>
+    <span class="acct-slot" id="acct-slot" hidden><button class="acct" id="acct-m" type="button"></button></span>
     <nav class="tabs" id="tabs">
       <a class="tab" data-tab="home" href="#/">訓練計劃</a>
       <a class="tab" data-tab="plans" href="#/plans">課表</a>
       <a class="tab" data-tab="library" href="#/library">動作影片</a>
       <a class="tab" data-tab="stats" href="#/stats">紀錄</a>
       <a class="tab" data-tab="family" href="#/family" hidden>家人</a>
+      <a class="tab" data-tab="rooms" href="#/rooms" hidden>教室</a>
       <a class="tab" data-tab="settings" href="#/settings">設定</a>
     </nav>
   </div>
 </header>
+<div id="acctbar" hidden><button class="acct" id="acct-d" type="button"></button></div>
 <main id="main"></main>
 <div id="modal-root"></div>
 <div id="toast-root"></div>
@@ -754,7 +798,9 @@ const ICONS = {
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
+  rooms: 'M4 5h16v10.5H4zM12 15.5v4M7.5 19.5h9M8 9h6M8 12h3.5',
   family: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14.6c2.2.5 3.6 2.2 3.6 4.9',
+  user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4.5 20c0-3.4 3.2-5.8 7.5-5.8s7.5 2.4 7.5 5.8',
   stats: 'M4 20h16M7 16v-4M12 16V7M17 16v-7', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
 };
 function icon(name, size = 22, sw = 2.5) {
@@ -1554,10 +1600,11 @@ async function vdirBack(say) {
   return true;
 }
 /* =====================================================================
-   雲端（Firebase）：用 Google 帳號登入之後，自己的紀錄、課表、動作、排好的日子會同步到雲端（影片不會），
-   家人名單裡的人可以互相看進度。旁邊有「雲端設定.js」（Firebase 專案的設定）而且是用網址打開的時候才會啟用；
+   雲端（Firebase）：用 Google 帳號登入之後，自己的紀錄、課表、動作、排好的日子會同步到雲端（影片不會）。
+   家人名單裡的帳號才能登入使用；誰看得到誰的進度看「教室」（教練看得到學生，教室可以開放學生互相看）。旁邊有「雲端設定.js」（Firebase 專案的設定）而且是用網址打開的時候才會啟用；
    沒有的話這一整段都不會動，網頁照舊只用這台裝置的資料。
-   雲端上的樣子：family/main 是家人名單（owner、emails）；users/{uid} 是一個人的名字和哪幾天有運動；
+   雲端上的樣子：family/main 是家人名單（owner、emails）；rooms/{id} 是一個教室（name、coach、coachName、open、invited、members）；
+   users/{uid} 是一個人的名字和哪幾天有運動；users/{uid}/sees 記我是靠哪個教室看得到誰；users/{uid}/inbox 是教練指派過來、還沒收下的課表；
    users/{uid}/logs、plans、exercises、kv 底下一筆資料一份文件（d：整筆資料的 JSON；_u：這台裝置改它的時間；_s：寫進雲端的時間）；
    users/{uid}/gone 記刪掉了哪些。兩邊都改過同一筆的話，留比較晚改的那一份。
    ===================================================================== */
@@ -1567,7 +1614,7 @@ const CLOUD_OK = !!FB_CONFIG && /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs'];
 /* state：off 沒有啟用／loading 連線中／fail 連不上／out 還沒登入／in 已登入。sync：這台裝置的紀錄要不要跟這個帳號同步 */
 const cloud = { state: CLOUD_OK ? 'loading' : 'off', fb: null, auth: null, db: null, user: null, fam: null, member: false, owner: false, sync: false, name: '',
-  people: [], peopleAt: 0, cache: new Map(), dirty: new Map(), cursor: {}, pushT: null, saveT: null, busy: null, lastSync: null, err: null, profiled: false, seen: null, tries: 0, retryT: null };
+  people: [], peopleAt: 0, rooms: [], invites: [], sees: null, loaded: false, roomsErr: null, auto: null, cache: new Map(), dirty: new Map(), cursor: {}, pushT: null, saveT: null, busy: null, lastSync: null, err: null, profiled: false, seen: null, tries: 0, retryT: null };
 let DS = S;   // 紀錄頁現在在看誰的資料：平常是自己的（S）；看家人的時候換成那個人的，離開紀錄頁就換回來
 const rawPut = (st, v, k) => idb(st, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k));   // 不經過 DB.put：同步進來的資料不用再標成「要上傳」
 const rawDel = (st, k) => idb(st, 'readwrite', o => o.delete(k));
@@ -1592,26 +1639,53 @@ function cloudSoon(ms = 2000) { clearTimeout(cloud.pushT); cloud.pushT = setTime
 const cloudCanPaint = () => !modalStack.length && !document.body.classList.contains('in-train') && !/^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)
   && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
 /* 登入狀態有變之後：把跟它有關的畫面重畫一次 */
-function cloudPaint() { if (/^#\/(family|settings|stats)$/.test(location.hash) && cloudCanPaint()) refresh(); }
-/* 畫面上要列出來的家人。連線要一兩秒，這段時間先照上次的樣子列（cloud.seen），連上之後版面才不會跳 */
-const cloudFolks = () => cloud.state === 'in' ? (cloud.member ? cloud.people : []) : cloud.state === 'loading' && cloud.seen && cloud.seen.member ? cloud.seen.people : [];
+function cloudPaint() { if (/^#\/(family|rooms|settings|stats)$/.test(location.hash) && cloudCanPaint()) refresh(); }
+/* 我看得到的人（自己排第一個）。連線的那一兩秒照上次的樣子列 */
+const cloudFolks = () => { const v = cloudView(); return v ? v.people || [] : []; };
 const cloudMe = () => cloud.user ? cloud.user.uid : cloud.seen ? cloud.seen.uid : null;
 function cloudRemember() {
   const u = cloud.user;
-  cloud.seen = u ? { uid: u.uid, email: u.email || '', name: cloud.name, member: cloud.member, people: cloud.member ? cloud.people.map(p => ({ uid: p.uid, name: p.name, email: p.email, days: p.days || [] })) : [] } : null;
+  cloud.seen = u ? { uid: u.uid, email: u.email || '', name: cloud.name, member: cloud.member, owner: cloud.owner, people: cloud.member ? cloud.people.map(p => ({ uid: p.uid, name: p.name, email: p.email, days: p.days || [] })) : [],
+    rooms: cloud.member ? cloud.rooms : [], invites: cloud.member ? cloud.invites : [] } : null;
+  cloudChip(); cloudTabs();
   return (cloud.seen ? rawPut('kv', cloud.seen, 'cloudSeen') : rawDel('kv', 'cloudSeen')).catch(e => console.error(e));
+}
+/* 右上角那顆帳號按鈕（電腦一顆、窄螢幕一顆，內容一樣）。連線的那一兩秒照上次的樣子畫，先不能按 */
+function cloudChip() {
+  if (!CLOUD_OK) return;
+  const live = cloud.state === 'in', was = cloud.state === 'loading' ? cloud.seen : null, u = cloud.user;
+  const name = live ? cloud.name || u.displayName || (u.email || '').split('@')[0] : was ? was.name || (was.email || '').split('@')[0] : null;
+  for (const b of document.querySelectorAll('.acct')) {
+    b.disabled = cloud.state === 'loading';
+    b.classList.toggle('out', name == null);
+    b.setAttribute('aria-label', name == null ? '用 Google 帳號登入' : `帳號：${name}`);
+    setKids(b, icon('user', 18, 2.3), h('span', null, name == null ? '登入' : name));
+    b.onclick = name == null ? () => { if (cloud.state === 'fail') { toast('連不上雲端', 'err'); return; } cloudSignIn(); } : cloudAccount;
+  }
+}
+/* 按名字：看是哪個帳號、登出 */
+function cloudAccount() {
+  if (cloud.state !== 'in') return;
+  const u = cloud.user, m = openModal({ title: '帳號',
+    body: h('div', { class: 'stack' }, h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloud.name || u.displayName || ''), h('div', { class: 'muted' }, u.email)),
+      cloud.member ? null : h('p', { class: 'muted', role: 'status' }, '這個帳號不在家人名單裡')),
+    actions: [B('btn-line', '設定', () => { m.close(); location.hash = '#/settings'; }), B('btn-line', '登出', () => { m.close(); cloudSignOut(); })] });
 }
 /* 打開網頁、畫第一個畫面之前：把上次存的狀態讀回來（要上傳的清單、同步到哪裡、上次登入的是誰和家人有誰） */
 async function cloudBoot() {
-  const tab = document.querySelector('#tabs [data-tab="family"]');
-  if (tab) tab.hidden = !CLOUD_OK;
+  cloudTabs();
   if (!CLOUD_OK) return;
   try {
-    const d = await DB.get('kv', 'cloudDirty'), c = await DB.get('kv', 'cloudCursor'), seen = await DB.get('kv', 'cloudSeen');
+    const d = await DB.get('kv', 'cloudDirty'), c = await DB.get('kv', 'cloudCursor'), seen = await DB.get('kv', 'cloudSeen'), auto = await DB.get('kv', 'roomsAuto');
     if (d && typeof d === 'object') for (const [k, v] of Object.entries(d)) if (!cloud.dirty.has(k)) cloud.dirty.set(k, v);
     if (c && typeof c === 'object') cloud.cursor = c;
     if (seen && seen.uid && Array.isArray(seen.people)) cloud.seen = seen;
+    /* 這台裝置是不是從還沒有教室的版本換過來的：是的話記下是哪個帳號，登入之後把「家人」教室接上（見 cloudPeople） */
+    if (auto == null) { cloud.auto = cloud.seen && cloud.seen.member && !Array.isArray(cloud.seen.rooms) ? cloud.seen.uid : null; await rawPut('kv', cloud.auto || 'no', 'roomsAuto'); }
+    else cloud.auto = auto === 'no' || auto === 'done' ? null : auto;
   } catch (e) { console.error(e); }
+  document.body.classList.add('has-acct'); document.querySelector('#acctbar').hidden = false; document.querySelector('#acct-slot').hidden = false;
+  cloudChip(); cloudTabs();
 }
 async function cloudStart() {
   if (!CLOUD_OK) return;
@@ -1624,21 +1698,22 @@ async function cloudStart() {
     const emu = window.FB_EMU;   // 開發時用的本機模擬器；只有在自己電腦上開（localhost）才會接
     if (emu && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { b.connectAuthEmulator(cloud.auth, emu.auth, { disableWarnings: true }); f.connectFirestoreEmulator(cloud.db, emu.fs[0], emu.fs[1]); }
     b.onAuthStateChanged(cloud.auth, cloudEnter);
-  } catch (e) { console.error(e); cloud.state = 'fail'; cloudPaint(); }
+  } catch (e) { console.error(e); cloud.state = 'fail'; cloudChip(); cloudPaint(); }
 }
 function cloudEnter(u) {
   clearTimeout(cloud.retryT);
   return cloudAuth(u).then(() => { if (!cloud.err) cloud.tries = 0; }, e => {
     console.error(e);
     if (cloud.user !== u) return;
-    cloud.err = e; cloudPaint(); cloudSyncText();
+    cloud.err = e; cloudChip(); cloudPaint(); cloudSyncText();
     if (u) cloudRetry(() => { if (cloud.user === u) cloudEnter(u); });
   });
 }
 /* 登入、登出之後 */
 async function cloudAuth(u) {
   const was = u && cloud.seen && cloud.seen.uid === u.uid ? cloud.seen : null;   // 同一個人：家人先沿用上次看到的，讀到新的再換
-  Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '' });
+  Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
+    rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null });
   cloud.cache.clear(); statsState.who = null;
   if (!u) { cloud.state = 'out'; await cloudRemember(); cloudPaint(); return; }
   const { doc, getDoc, setDoc } = cloud.fb, ref = doc(cloud.db, 'family', 'main'), email = (u.email || '').toLowerCase();
@@ -1649,7 +1724,7 @@ async function cloudAuth(u) {
   } catch (e) { if (e.code !== 'permission-denied') { cloud.state = 'in'; throw e; } snap = null; }   // 不在名單裡的人讀不到名單
   if (cloud.user !== u) return;
   if (snap && snap.exists()) { cloud.fam = snap.data(); cloud.owner = cloud.fam.owner === u.uid; cloud.member = (cloud.fam.emails || []).includes(email); }
-  cloud.state = 'in';
+  cloud.state = 'in'; cloudChip(); cloudTabs();
   if (!cloud.member) { await cloudRemember(); cloudPaint(); return; }
   /* 這台裝置上的紀錄跟哪個帳號走：第一個登入的那個。之後換別的帳號登入，只能看家人，不會把這裡的紀錄傳到那個帳號 */
   const bound = await DB.get('kv', 'cloudUser').catch(() => null);
@@ -1661,10 +1736,133 @@ async function cloudAuth(u) {
   }
   cloud.sync = !bound || bound === u.uid;
   cloud.name = '';
-  await cloudPeople();
+  try { await cloudPeople(); }   // 教室讀不到的話：自己的紀錄照常同步，教室那一頁顯示連不上
+  catch (e) { console.error(e); if (cloud.user !== u) return; cloud.roomsErr = e; if (!cloud.name) cloud.name = u.displayName || (u.email || '').split('@')[0]; cloudChip(); }
   cloudPaint();
   await cloudSync();
   if (!cloud.profiled && await cloudProfile()) cloudPaint();
+}
+/* ---------- 教室：教練指派課表給學生 ----------
+   指派＝把課表（和要排的日子）放進學生的收件匣 users/{學生}/inbox；學生那邊同步的時候收進自己的課表、排到日期，收完就把那一份刪掉。
+   同名、同一週的課表再指派一次，會換掉學生原本那一份（教練改了課表就是這樣更新的）。影片和示意照片不會跟著過去 */
+const asgHash = t => { let a = 0, b = 0; for (let i = 0; i < t.length; i++) { a = (a * 31 + t.charCodeAt(i)) | 0; b = (b * 131 + t.charCodeAt(t.length - 1 - i)) | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const cloudMyName = () => cloud.name || (cloud.user ? cloud.user.displayName || (cloud.user.email || '').split('@')[0] : '');
+/* 教練這邊：每個學生一份。days 是 [日期, 第幾次訓練（從 0 算）]，可以是空的 */
+async function cloudAssign(room, uids, plan, days) {
+  const { collection, doc, setDoc, serverTimestamp } = cloud.fb, me = cloud.user;
+  const d = JSON.stringify({ plan: planToJson(plan), days: (days || []).map(x => [x[0], x[1]]) });
+  await cloudWait(Promise.all(uids.map(u => setDoc(doc(collection(cloud.db, 'users', u, 'inbox')),
+    { from: me.uid, fromName: cloudMyName(), room: room.id, d, _u: Date.now(), _s: serverTimestamp() }))));
+}
+/* 學生這邊：把收件匣裡的課表收進來。同步的時候叫；同時叫兩次只會跑一次。回傳收了幾份 */
+let cloudInboxBusy = null;
+function cloudInbox() { return cloudInboxBusy || (cloudInboxBusy = cloudInboxRun().finally(() => { cloudInboxBusy = null; })); }
+async function cloudInboxRun() {
+  // 訓練進行中、正在編輯課表的時候先不收（課表會被換掉），下一次同步再收
+  if (cloud.state !== 'in' || !cloud.sync || document.body.classList.contains('in-train') || /^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)) return 0;
+  const { collection, getDocs, deleteDoc } = cloud.fb, u = cloud.user;
+  const snap = await cloudWait(getDocs(collection(cloud.db, 'users', u.uid, 'inbox')));
+  if (cloud.user !== u || snap.empty) return 0;
+  const docs = snap.docs.map(d => ({ id: d.id, ref: d.ref, x: d.data() })).sort((a, b) => (a.x._u || 0) - (b.x._u || 0));   // 舊的先收，後來的那一份蓋過去
+  let done = await DB.get('kv', 'cloudInboxDone').catch(() => null);   // 這台裝置已經收過的（收完卻沒刪成功的，下次只刪不再收）
+  if (!Array.isArray(done)) done = [];
+  const keep = S.settings.activePlanId, today = ymd(), got = [];
+  for (const { id, ref, x } of docs) {
+    if (cloud.user !== u) break;
+    if (!done.includes(id)) {
+      let raw = null;
+      try { raw = JSON.parse(x.d); } catch (e) { /* 下面當成格式不對 */ }
+      const v = raw && typeof raw === 'object' && raw.plan ? validatePlan(raw.plan) : { errors: ['不是指派的課表'] };
+      if (v.errors.length) console.warn('指派來的課表格式有問題，丟掉這一份', id, v.errors);
+      else {
+        const from = { uid: str(x.from), name: str(x.fromName).slice(0, 40) || '教練', room: str(x.room) };
+        /* 第一次收到的課表，id 由「誰指派的、課表名稱、哪一週」決定：同一個帳號的兩台裝置剛好同時收到，也只會是同一份 */
+        const pid = 'plan_as_' + asgHash(`${from.uid}|${v.plan.title}|${v.plan.weekOf}`);
+        const stub = !S.plans.has(pid) && ![...S.plans.values()].some(p => p.title === v.plan.title && p.weekOf === v.plan.weekOf);
+        if (stub) S.plans.set(pid, { id: pid, title: v.plan.title, weekOf: v.plan.weekOf, sessions: [] });
+        let plan;
+        try { plan = await commitPlanImport(v, { overwriteDefs: true }); }
+        catch (e) { if (stub && !(S.plans.get(pid) || {}).importedAt) S.plans.delete(pid); throw e; }
+        plan.from = from; await persist('plans', plan);
+        for (const e of Array.isArray(raw.days) ? raw.days.slice(0, 60) : []) {
+          const date = Array.isArray(e) ? e[0] : null, se = Array.isArray(e) ? plan.sessions[e[1]] : null;
+          if (!isYmd(date) || ymd(parseYmd(date)) !== date || date < today || !se) continue;   // 不存在的日期（例如 13 月）、過去的日子、沒有的那一次：不排
+          if ([...S.logs.values()].some(l => l.date === date && l.status === 'done' && logHasWork(l))) continue;   // 那一天已經做完了：不動
+          await assignTraining(date, plan, se);
+        }
+        got.push({ name: from.name, title: plan.title });
+      }
+      done.push(id); await rawPut('kv', done.slice(-200), 'cloudInboxDone').catch(e => console.error(e));
+    }
+    await cloudWait(deleteDoc(ref));
+  }
+  if (!got.length) return 0;
+  if (keep && S.plans.has(keep) && S.settings.activePlanId !== keep) { S.settings.activePlanId = keep; await saveSettings(); }
+  const names = [...new Set(got.map(g => g.name))];
+  toast(got.length === 1 ? `${got[0].name}指派了課表「${got[0].title}」` : names.length === 1 ? `${names[0]}指派了 ${got.length} 份課表` : `收到 ${got.length} 份指派的課表`, 'ok', 6000);
+  if (cloudCanPaint()) refresh();
+  return got.length;
+}
+/* 教練指派的課表：課表名稱旁邊的標記 */
+const planFromBadge = plan => plan && plan.from && plan.from.name ? h('span', { class: 'badge blue' }, `${plan.from.name}指派`) : null;
+/* 指派課表的視窗：哪一份課表、給誰、要不要順便排日子（跟「排到日期」一樣：選一天、選哪一次訓練、排進去）。
+   students 是這個教室已經加入的學生 [{ uid, name }]，pre 是一開始就勾起來的人 */
+function openRoomAssign(room, students, pre) {
+  const plans = [...S.plans.values()].filter(p => p.sessions.length).sort((a, b) => (b.weekOf + b.importedAt).localeCompare(a.weekOf + a.importedAt));
+  if (!students || !students.length) { toast('這個教室還沒有學生', 'err'); return; }
+  if (!plans.length) { toast('還沒有可以指派的課表', 'err'); return; }
+  const today = ymd(), picked = new Set((pre || []).filter(x => students.some(st => st.uid === x)));
+  const F = (label, node) => h('div', { class: 'field' }, h('label', null, label), node);
+  let plan = plans[0], sid = plan.sessions[0].id, sessTouched = false, days = [], busy = false;
+  const sel = h('select', { class: 'input', 'aria-label': '課表', 'data-focus': '', onchange: () => {
+    plan = plans.find(p => p.id === sel.value) || plans[0]; sid = plan.sessions[0].id; sessTouched = false; days = []; date.value = ''; draw();
+  } }, plans.map(p => h('option', { value: p.id }, p.title)));
+  const who = h('div', { class: 'asg-who' }, students.map(st => {
+    const ck = h('input', { type: 'checkbox', onchange: () => { if (ck.checked) picked.add(st.uid); else picked.delete(st.uid); } });
+    ck.checked = picked.has(st.uid);
+    return h('label', { class: 'check' }, ck, h('span', null, st.name));
+  }));
+  const date = h('input', { class: 'input', type: 'date', min: today, 'aria-label': '排在哪一天',
+    onchange: () => { if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) { sid = hit.id; draw(); } } } });
+  const segBox = h('div'), segField = F('哪一次訓練', segBox), list = h('div', { class: 'stack' });
+  function draw() {
+    segField.hidden = plan.sessions.length < 2;
+    setKids(segBox, plan.sessions.length > 1 ? Seg(plan.sessions.map(se => [se.id, se.title]), sid, v => { sid = v; sessTouched = true; }) : null);
+    setKids(list, h('div', { class: 'label' }, '要排的日子'), days.length
+      ? h('div', null, days.map(x => h('div', { class: 'assign-row' }, h('span', { class: 'grow' }, `${fmtDate(x.date)}　${sessOf(plan, x.sid).title}`),
+        B('btn-ghost btn-sm', '拿掉', () => { days = days.filter(y => y !== x); draw(); }))))
+      : h('div', { class: 'muted' }, '還沒有。'));
+  }
+  const add = () => {
+    const v = date.value;
+    if (!isYmd(v)) { toast('請選一個日期', 'err'); return false; }
+    if (v < today) { toast('已經過去的日子不能排', 'err'); return false; }
+    days = days.filter(x => x.date !== v).concat({ date: v, sid }).sort((a, b) => a.date.localeCompare(b.date));
+    // 接著排下一次：還有沒排日子的訓練，就換到那一次。日期清掉，留著的話按「指派」會被當成也要排
+    const rest = plan.sessions.find(x => !days.some(d => d.sid === x.id));
+    if (rest) sid = rest.id;
+    sessTouched = false; date.value = '';
+    draw(); return true;
+  };
+  const go = async () => {
+    if (busy) return;
+    if (isYmd(date.value) && !days.some(x => x.date === date.value) && !add()) return;   // 日期選了但還沒按「排進去」：一起算進去
+    const uids = students.filter(st => picked.has(st.uid)).map(st => st.uid);
+    if (!uids.length) { toast('請選要給誰', 'err'); return; }
+    busy = true; ok.disabled = true;
+    try { await cloudAssign(room, uids, plan, days.map(x => [x.date, plan.sessions.findIndex(se => se.id === x.sid)])); }
+    catch (e) {
+      console.error(e); busy = false; ok.disabled = false;
+      toast(e && e.code === 'permission-denied' ? '沒有指派成功：對方不在這個教室裡' : '沒有指派成功：' + (e && e.message || e), 'err', 6000);
+      return;
+    }
+    m.close(); toast(`已指派給 ${uids.length} 個人`);
+  };
+  const ok = B('btn-primary btn-lg', '指派', go);
+  const m = openModal({ title: '指派課表',
+    body: h('div', { class: 'stack' }, F('課表', sel), F('給誰', who), F('哪一天', h('div', { class: 'asg-date' }, date, B('btn-line', '排進去', add))), segField, list),
+    actions: [B('btn-line btn-lg', '取消', () => m.close()), ok] });
+  draw();
 }
 async function cloudSignIn() {
   const { GoogleAuthProvider, signInWithPopup } = cloud.fb, p = new GoogleAuthProvider();
@@ -1684,11 +1882,14 @@ async function cloudSyncRun() {
   clearTimeout(cloud.retryT);
   try {
     const training = document.body.classList.contains('in-train');
-    const changed = training ? false : await cloudPull();
+    if (!training && Date.now() - cloud.peopleAt > 300000) await cloudPeople().then(() => { cloud.roomsErr = null; cloudPaint(); }, e => console.error(e));   // 教室和邀請：五分鐘以上沒看就順便看一次
+    const pulled = training ? false : await cloudPull();
+    const got = training ? 0 : await cloudInbox().catch(e => { console.error(e); return 0; });   // 教練指派過來的課表
+    const changed = pulled || got > 0;
     const wrote = await cloudPush();
     cloud.lastSync = nowISO(); cloud.err = null; cloud.tries = 0;
     if (changed) folderSoon();
-    if ((changed || wrote.profile) && cloudCanPaint() && (changed || /^#\/family$/.test(location.hash))) refresh();
+    if ((changed || wrote.profile) && cloudCanPaint() && (changed || /^#\/(family|rooms)$/.test(location.hash))) refresh();
   } catch (e) { console.error(e); cloud.err = e; cloudRetry(() => { cloudSync().catch(() => {}); }); }
   cloudSyncText();
   if (cloud.dirty.size && !cloud.err) cloudSoon();
@@ -1755,24 +1956,15 @@ async function cloudProfile() {
   const { doc, setDoc, serverTimestamp } = cloud.fb, u = cloud.user;
   const mine = { name: cloud.name, email: (u.email || '').toLowerCase(), photo: u.photoURL || null };
   if (cloud.sync) mine.days = [...new Set([...S.logs.values()].filter(logHasWork).map(l => l.date))].sort().slice(-200);
-  const cur = cloud.people.find(p => p.uid === u.uid);
+  const at = cloud.people.find(p => p.uid === u.uid), cur = at && !at.fresh ? at : null;
   if (cur && Object.keys(mine).every(k => JSON.stringify(cur[k] === undefined ? null : cur[k]) === JSON.stringify(mine[k]))) { cloud.profiled = true; return false; }   // 跟雲端上的一樣：不用寫
   await cloudWait(setDoc(doc(cloud.db, 'users', u.uid), { ...mine, _s: serverTimestamp() }, { merge: true }));
   cloud.profiled = true;
-  if (cur) Object.assign(cur, mine); else cloud.people.unshift({ uid: u.uid, days: [], ...mine });
+  if (at) { Object.assign(at, mine); delete at.fresh; } else cloud.people.unshift({ uid: u.uid, days: [], ...mine });
   await cloudRemember();
   return true;   // 有寫：家人頁上自己那張卡片要跟著換
 }
-async function cloudPeople() {
-  const { collection, getDocs } = cloud.fb, me = cloud.user.uid, ok = new Set((cloud.fam && cloud.fam.emails) || []);
-  const snap = await cloudWait(getDocs(collection(cloud.db, 'users')));
-  cloud.people = snap.docs.map(d => ({ uid: d.id, name: '', days: [], ...d.data() })).filter(p => ok.has(p.email))
-    .sort((a, b) => (b.uid === me) - (a.uid === me) || String(a.name).localeCompare(String(b.name), 'zh-Hant'));
-  cloud.peopleAt = Date.now();
-  if (!cloud.name) { const mine = cloud.people.find(p => p.uid === me), u = cloud.user; cloud.name = (mine && mine.name) || u.displayName || (u.email || '').split('@')[0]; }
-  await cloudRemember();
-}
-/* 一個家人的紀錄和動作：點進去看的時候才讀，讀過的兩分鐘內不重讀 */
+/* 一個人的紀錄和動作：點進去看的時候才讀，讀過的兩分鐘內不重讀 */
 async function cloudPerson(uid) {
   const hit = cloud.cache.get(uid);
   if (hit && Date.now() - hit.at < 120000) return hit;
@@ -1808,25 +2000,202 @@ window.addEventListener('pagehide', () => { if (cloud.db) cloud.fb.disableNetwor
 window.addEventListener('pageshow', e => { if (e.persisted && cloud.db) cloud.fb.enableNetwork(cloud.db).then(() => { if (cloud.state === 'in' && cloud.sync) cloudSoon(300); }).catch(() => {}); });
 setInterval(() => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync && !cloud.busy) cloudSoon(0); }, 600000);   // 網頁一直開著的話，每十分鐘看一次別台裝置有沒有新的紀錄
 
-/* 家人：一人一張卡片（這週哪幾天有運動、上次運動、這個月幾天），點卡片到紀錄頁看那個人；名單由建立的人管理 */
-function viewFamily(root) {
-  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '家人'))));
-  if (cloud.state === 'off') { location.hash = '#/'; return; }
-  if (cloud.state === 'fail') { addKids(root, emptyState('連不上雲端', null, [B('btn-line btn-lg', '再試一次', () => location.reload())])); return; }
-  if (cloud.state === 'out') { addKids(root, emptyState('還沒登入', null, [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn)])); return; }
-  if (cloud.state === 'in' && !cloud.member) { addKids(root, emptyState(cloud.err ? '連不上雲端' : '這個帳號不在家人名單裡', cloud.user.email, [B('btn-line btn-lg', '登出', cloudSignOut)])); return; }
-  const folks = cloudFolks(), meUid = cloudMe();
-  if (!folks.length) { addKids(root, h('p', { class: 'muted', role: 'status' }, '連線中…')); return; }
-  if (cloud.state === 'in' && Date.now() - cloud.peopleAt > 30000) { cloud.peopleAt = Date.now(); cloudPeople().then(() => { if (/^#\/family$/.test(location.hash) && !modalStack.length) refresh(); }).catch(e => console.error(e)); }
+/* ---------- 教室 ----------
+   一個教室有一位教練（開教室的人）和教練邀請、自己按「加入」的學生。教練看得到每個學生的進度；
+   「學生可以互相看進度」打開的話，教室裡的人互相看得到。誰看得到誰由雲端的規則照教室現在的樣子決定 */
+/* 畫面上要列出來的教室、邀請、看得到的人。連線要一兩秒，這段時間先照上次的樣子列（cloud.seen），連上之後版面才不會跳 */
+const cloudView = () => cloud.state === 'in' ? (cloud.member ? cloud : null) : cloud.state === 'loading' && cloud.seen && cloud.seen.member ? cloud.seen : null;
+/* 這個教室裡我看得到的人 */
+const roomSees = (r, me) => r.coach === me ? r.members.slice() : r.open ? [r.coach, ...r.members].filter(x => x !== me) : [];
+/* 導航列：「教室」有邀請的時候帶數字；「家人」（可以登入的名單）只有管理名單的人看得到 */
+function cloudTabs() {
+  const q = k => document.querySelector(`#tabs [data-tab="${k}"]`), live = cloud.state === 'in', was = cloud.state === 'loading' ? cloud.seen : null;
+  const fam = q('family'), rooms = q('rooms');
+  if (fam) fam.hidden = !(live ? cloud.owner : was && was.owner);
+  if (!rooms) return;
+  rooms.hidden = !CLOUD_OK;
+  const n = live ? (cloud.member ? cloud.invites.length : 0) : was && was.member ? (was.invites || []).length : 0;
+  if (n) { rooms.dataset.n = n; rooms.setAttribute('aria-label', `教室（${n} 個邀請）`); } else { delete rooms.dataset.n; rooms.removeAttribute('aria-label'); }
+}
+const roomRef = id => cloud.fb.doc(cloud.db, 'rooms', id);
+const roomCreate = (name, open) => cloudWait(cloud.fb.addDoc(cloud.fb.collection(cloud.db, 'rooms'), { name, coach: cloud.user.uid, coachName: cloudMyName(), open: !!open, invited: [], members: [], _s: cloud.fb.serverTimestamp() }));
+const roomUpdate = (r, patch) => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { ...patch, _s: cloud.fb.serverTimestamp() }));   // 教練：改名、開關、邀請、把學生移出去
+const roomJoin = r => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { members: cloud.fb.arrayUnion(cloud.user.uid), invited: cloud.fb.arrayRemove((cloud.user.email || '').toLowerCase()), _s: cloud.fb.serverTimestamp() }));
+const roomLeave = r => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { members: cloud.fb.arrayRemove(cloud.user.uid), _s: cloud.fb.serverTimestamp() }));
+const roomDecline = r => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { invited: cloud.fb.arrayRemove((cloud.user.email || '').toLowerCase()), _s: cloud.fb.serverTimestamp() }));
+const roomDelete = r => cloudWait(cloud.fb.deleteDoc(roomRef(r.id)));
+/* 從名單拿掉一個帳號的時候：我當教練的教室裡也把這個人（和給這個帳號的邀請）拿掉，不然教室裡還留著看得到的舊資料 */
+async function roomsDrop(e) {
+  const p = cloud.people.find(x => x.email === e), me = cloud.user.uid;
+  for (const r of cloud.rooms) if (r.coach === me && (r.invited.includes(e) || (p && r.members.includes(p.uid)))) await roomUpdate(r, { invited: r.invited.filter(x => x !== e), members: p ? r.members.filter(x => x !== p.uid) : r.members });
+}
+/* 做一件跟教室有關的事，做完把教室重讀一次、畫面換新 */
+async function roomDo(fn, okMsg) {
+  try { await fn(); await cloudPeople(); }
+  catch (e) { console.error(e); toast(e && e.code === 'permission-denied' ? '沒有權限' : '沒有成功，請再試一次', 'err'); return false; }
+  if (okMsg) toast(okMsg);
+  if (/^#\/rooms$/.test(location.hash)) refresh();
+  return true;
+}
+/* 讀我的教室、邀請、看得到的人 */
+async function cloudPeople() {
+  const { collection, query, where, getDocs, getDoc, setDoc, doc, writeBatch, serverTimestamp } = cloud.fb, u = cloud.user, me = u.uid, email = (u.email || '').toLowerCase(), col = collection(cloud.db, 'rooms');
+  const profile = async x => { try { const sn = await cloudWait(getDoc(doc(cloud.db, 'users', x))); return sn.exists() ? { uid: x, name: '', days: [], ...sn.data() } : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } };
+  const [a, b, c, own] = await cloudWait(Promise.all([getDocs(query(col, where('coach', '==', me))), getDocs(query(col, where('members', 'array-contains', me))), getDocs(query(col, where('invited', 'array-contains', email))), profile(me)]));
+  if (cloud.user !== u) return;
+  if (!cloud.name) cloud.name = (own && own.name) || u.displayName || (u.email || '').split('@')[0];
+  const all = new Map();
+  for (const sn of [a, b, c]) for (const d of sn.docs) { const x = d.data(); all.set(d.id, { id: d.id, name: String(x.name || ''), coach: x.coach, coachName: String(x.coachName || ''), open: !!x.open, invited: Array.isArray(x.invited) ? x.invited : [], members: Array.isArray(x.members) ? x.members : [] }); }
+  /* 從舊的版本換過來（那時候名單上的人全部互相看得到）：管理名單的人開一個「家人」教室、把名單上的人都邀進來；
+     原本就在裡面的人下次打開網頁自動加入，不用再按一次 */
+  if (cloud.auto === me) {
+    let fam = all.get('family'), done = false;
+    if (cloud.owner) {
+      const others = (cloud.fam.emails || []).filter(e => e !== email);
+      if (!fam && others.length) { fam = { id: 'family', name: '家人', coach: me, coachName: cloudMyName(), open: true, invited: others, members: [] }; const { id, ...data } = fam; await cloudWait(setDoc(doc(col, 'family'), { ...data, _s: serverTimestamp() })); all.set('family', fam); }
+      done = true;
+    } else if (fam && fam.coach === cloud.fam.owner) {
+      if (fam.invited.includes(email) && !fam.members.includes(me)) { await roomJoin(fam); fam.members = [...fam.members, me]; fam.invited = fam.invited.filter(e => e !== email); }
+      done = true;
+    }
+    if (done) { cloud.auto = null; rawPut('kv', 'done', 'roomsAuto').catch(e => console.error(e)); }
+    if (cloud.user !== u) return;
+  }
+  const byName = (x, y) => x.name.localeCompare(y.name, 'zh-Hant');
+  const rooms = [...all.values()].filter(r => r.coach === me || r.members.includes(me)).sort((x, y) => (y.coach === me) - (x.coach === me) || byName(x, y));
+  const invites = [...all.values()].filter(r => r.coach !== me && !r.members.includes(me) && r.invited.includes(email)).sort(byName);
+  for (const r of rooms) if (r.coach === me && r.coachName !== cloudMyName()) { r.coachName = cloudMyName(); roomUpdate(r, { coachName: r.coachName }).catch(e => console.error(e)); }   // 我改過名字：教室上的教練名字跟著換
+  /* 我看得到誰、是靠哪一個教室：記在自己的 sees 底下；雲端的規則每次都照那個教室現在的樣子再檢查一次 */
+  const want = new Map();
+  for (const r of rooms) for (const x of roomSees(r, me)) if (!want.has(x)) want.set(x, r.id);
+  if (!cloud.sees) { const sn = await cloudWait(getDocs(collection(cloud.db, 'users', me, 'sees'))), m = new Map(); for (const d of sn.docs) m.set(d.id, d.data().room); if (cloud.user !== u) return; cloud.sees = m; }
+  const batch = writeBatch(cloud.db); let n = 0;
+  for (const [x, rid] of want) if (cloud.sees.get(x) !== rid) { batch.set(doc(cloud.db, 'users', me, 'sees', x), { room: rid }); n++; }
+  for (const x of cloud.sees.keys()) if (!want.has(x)) { batch.delete(doc(cloud.db, 'users', me, 'sees', x)); n++; }
+  if (n) { await cloudWait(batch.commit()); cloud.sees = new Map(want); }
+  const others = (await Promise.all([...want.keys()].map(profile))).filter(Boolean).sort((x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant'));
+  if (cloud.user !== u) return;
+  for (const uid of [...cloud.cache.keys()]) if (!want.has(uid)) cloud.cache.delete(uid);   // 看不到的人：讀過的紀錄不留
+  if (statsState.who && !want.has(statsState.who)) statsState.who = null;
+  cloud.rooms = rooms; cloud.invites = invites;
+  cloud.people = [own || { uid: me, name: cloud.name, email, days: [], fresh: true }, ...others];   // fresh：雲端上還沒有我的簡介（cloudProfile 會寫）
+  cloud.peopleAt = Date.now(); cloud.loaded = true;
+  await cloudRemember();
+}
+/* 一個人的卡片：這週哪幾天有運動、上次運動、這個月幾天；點上半部到紀錄頁看那個人 */
+function famCard(p, meUid, act) {
   const mon = mondayOf(new Date()), week = Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i))), today = ymd(), ym = today.slice(0, 7), WK = ['一', '二', '三', '四', '五', '六', '日'];
-  addKids(root, h('div', { class: 'fam-grid' }, folks.map(p => {
-    const days = new Set(p.days || []), n = week.filter(d => days.has(d)).length, last = [...days].sort().pop(), inMonth = [...days].filter(d => d.startsWith(ym)).length, me = p.uid === meUid;
-    return h('button', { class: 'card fam-card', type: 'button', 'aria-label': `看${p.name}的紀錄`, onclick: () => openPerson(p.uid) },
+  const days = new Set(p.days || []), n = week.filter(d => days.has(d)).length, last = [...days].sort().pop(), inMonth = [...days].filter(d => d.startsWith(ym)).length, me = p.uid === meUid;
+  return h('div', { class: 'card fam-card' },
+    h('button', { class: 'fam-main', type: 'button', 'aria-label': `看${p.name}的紀錄`, onclick: () => openPerson(p.uid) },
       h('div', { class: 'fam-top' }, h('strong', null, p.name, me ? h('span', { class: 'muted' }, '（我）') : null), h('span', { class: 'fam-n' }, `這週 ${n} 天`)),
       h('div', { class: 'fam-week' }, week.map((d, i) => h('div', { class: 'fam-day' + (days.has(d) ? ' on' : '') + (d === today ? ' today' : '') }, h('span', null, WK[i]), h('i', null, days.has(d) ? icon('check', 15, 3.5) : null)))),
-      h('div', { class: 'fam-foot' }, h('span', null, last ? `上次運動 ${fmtDate(last)}` : '還沒有紀錄'), h('span', null, `這個月 ${inMonth} 天`)));
-  })));
-  if (cloud.state !== 'in' || !cloud.owner) return;
+      h('div', { class: 'fam-foot' }, h('span', null, last ? `上次運動 ${fmtDate(last)}` : '還沒有紀錄'), h('span', null, `這個月 ${inMonth} 天`))),
+    act || null);
+}
+/* 沒辦法列東西的時候（沒連上、沒登入、不在名單裡）：畫出那個狀態，回傳 true */
+function cloudGate(root, rooms) {
+  if (cloud.state === 'off') { location.hash = '#/'; return true; }
+  if (cloud.state === 'fail') { addKids(root, emptyState('連不上雲端', null, [B('btn-line btn-lg', '再試一次', () => location.reload())])); return true; }
+  if (cloud.state === 'out') { addKids(root, emptyState('還沒登入', null, [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn)])); return true; }
+  if (cloud.state === 'in' && !cloud.member) { addKids(root, emptyState(cloud.err ? '連不上雲端' : '這個帳號不在家人名單裡', cloud.user.email, [B('btn-line btn-lg', '登出', cloudSignOut)])); return true; }
+  if (rooms && cloud.state === 'in' && !cloud.loaded && cloud.roomsErr) {
+    const again = () => { cloud.roomsErr = null; refresh(); cloudPeople().catch(e => { console.error(e); cloud.roomsErr = e; }).then(() => { if (/^#\/rooms$/.test(location.hash) && cloudCanPaint()) refresh(); }); };
+    addKids(root, emptyState('連不上雲端', null, [B('btn-line btn-lg', '再試一次', again)])); return true;
+  }
+  if (!cloudView() || (rooms && cloud.state === 'in' && !cloud.loaded)) { addKids(root, h('p', { class: 'muted', role: 'status' }, '連線中…')); return true; }
+  return false;
+}
+function viewRooms(root) {
+  const live = cloud.state === 'in' && cloud.member, v = cloudView();
+  addKids(root, h('div', { class: 'page-head', style: 'align-items:center' }, h('div', null, h('h1', null, '教室')), v ? B('btn-primary btn-lg', '＋ 開一個教室', openRoomNew) : null));
+  if (cloudGate(root, true)) return;
+  if (live && Date.now() - cloud.peopleAt > 30000) { cloud.peopleAt = Date.now(); cloudPeople().then(() => { if (/^#\/rooms$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); }
+  const meUid = cloudMe(), rooms = v.rooms || [], invites = v.invites || [], who = new Map((v.people || []).map(p => [p.uid, p]));
+  if (invites.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, '邀請'), invites.map(r => h('div', { class: 'set-line' },
+    h('div', null, h('div', { class: 'label', style: 'font-size:1.1rem' }, r.name), h('div', { class: 'muted small' }, `教練：${r.coachName}`)),
+    h('div', { class: 'row' }, B('btn-primary', '加入', () => roomDo(() => roomJoin(r), `已加入「${r.name}」`)), B('btn-ghost', '不要', () => roomDo(() => roomDecline(r))))))));
+  if (!rooms.length && !invites.length) addKids(root, h('p', { class: 'muted', role: 'status' }, '還沒有教室'));
+  for (const r of rooms) {
+    const mine = r.coach === meUid, students = r.members.map(x => who.get(x)).filter(Boolean).sort((x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant')).map(p => ({ uid: p.uid, name: p.name }));
+    const ids = r.open ? [meUid, ...[r.coach, ...r.members].filter(x => x !== meUid)] : mine ? r.members : [];
+    const cards = ids.map(x => who.get(x)).filter(Boolean).sort((x, y) => (y.uid === meUid) - (x.uid === meUid) || String(x.name).localeCompare(String(y.name), 'zh-Hant')).map(p => famCard(p, meUid, mine && p.uid !== meUid ? B('btn-line btn-sm', '指派課表', () => openRoomAssign(r, students, [p.uid])) : null));
+    const leave = async () => { if (await confirmDialog({ title: `退出「${r.name}」？`, message: '教室裡的人之後看不到你的紀錄。你自己的紀錄和課表都會保留。', okText: '退出', danger: true })) roomDo(() => roomLeave(r), `已退出「${r.name}」`); };
+    const sec = h('section', { class: 'room' }, h('div', { class: 'room-head' }, h('h2', null, r.name), h('span', { class: 'badge ' + (mine ? 'blue' : 'gray') }, mine ? '我是教練' : `教練：${r.coachName}`),
+      h('span', { class: 'badge gray' }, r.open ? '大家互相看得到進度' : '只有教練看得到進度'), h('span', { class: 'grow' }),
+      h('div', { class: 'row' }, mine ? [students.length ? B('btn-line btn-sm', '指派課表', () => openRoomAssign(r, students, students.map(x => x.uid))) : null, B('btn-line btn-sm', '設定', () => openRoomEdit(r))] : B('btn-ghost btn-sm', '退出', leave))),
+      cards.length ? h('div', { class: 'fam-grid' }, cards) : mine ? h('p', { class: 'muted' }, '還沒有學生') : null);
+    if (mine) {
+      const list = (live && cloud.fam.emails) || [], mine2 = (cloud.user && cloud.user.email || '').toLowerCase(), inRoom = new Set(r.members.map(x => (who.get(x) || {}).email).filter(Boolean));
+      const inp = h('input', { class: 'input', type: 'email', placeholder: 'Google 帳號的 email', autocomplete: 'off', 'aria-label': `要邀請到「${r.name}」的 email`, list: 'room-dl-' + r.id });
+      const add = async () => {
+        const e = inp.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { toast('請輸入完整的 email', 'err'); inp.focus(); return; }
+        if (e === mine2) { toast('這是你自己的帳號', 'err'); return; }
+        if (inRoom.has(e)) { toast('這個人已經在教室裡了', 'err'); return; }
+        if (r.invited.includes(e)) { toast('已經邀請過了', 'err'); return; }
+        if (r.invited.length + r.members.length >= 60) { toast('一個教室最多 60 個人', 'err'); return; }
+        if (!list.includes(e)) {
+          if (!cloud.owner) { toast('這個 email 不在家人名單裡', 'err'); return; }
+          if (list.length >= 30) { toast('名單最多 30 個帳號', 'err'); return; }
+          if (!await confirmDialog({ title: '一起加進家人名單？', message: `${e} 還不在家人名單裡。加進去之後才能登入。`, okText: '加進名單並邀請' })) return;
+          try { await cloudSetEmails([...list, e]); } catch (err) { console.error(err); toast('沒有存成功', 'err'); return; }
+        }
+        roomDo(() => roomUpdate(r, { invited: [...r.invited, e] }), `已邀請 ${e}`);
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+      addKids(sec, h('div', { class: 'room-inv' },
+        r.invited.length ? h('div', { class: 'chips' }, r.invited.map(e => h('span', { class: 'chip gray room-chip' }, h('span', null, `${e}・還沒加入`),
+          h('button', { class: 'chip-x', type: 'button', 'aria-label': `取消邀請 ${e}`, onclick: () => roomDo(() => roomUpdate(r, { invited: r.invited.filter(x => x !== e) })) }, '✕')))) : null,
+        h('div', { class: 'row' }, h('div', { class: 'grow' }, inp, h('datalist', { id: 'room-dl-' + r.id }, list.filter(e => e !== mine2 && !inRoom.has(e) && !r.invited.includes(e)).map(e => h('option', { value: e })))), B('btn-line', '邀請', add))));
+    }
+    addKids(root, sec);
+  }
+  if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開
+}
+function openRoomNew() {
+  if (cloud.state !== 'in' || !cloud.member) return;
+  const name = h('input', { class: 'input', maxlength: 40, 'data-focus': '', 'aria-label': '教室名稱' }), open = h('input', { type: 'checkbox' });
+  const go = async () => {
+    const v = name.value.trim();
+    if (!v) { toast('請輸入教室名稱', 'err'); name.focus(); return; }
+    ok.disabled = true;
+    if (await roomDo(() => roomCreate(v, open.checked), `已開了「${v}」`)) m.close(); else ok.disabled = false;
+  };
+  const ok = B('btn-primary btn-lg', '建立', go);
+  const m = openModal({ title: '開一個教室', body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, '名稱'), name), h('label', { class: 'check' }, open, h('span', null, '學生可以互相看進度'))),
+    actions: [B('btn-line btn-lg', '取消', () => m.close()), ok] });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+/* 教練：改名、開關「學生可以互相看進度」、把學生移出去、刪除教室 */
+function openRoomEdit(r) {
+  const who = new Map(cloud.people.map(p => [p.uid, p]));
+  const name = h('input', { class: 'input', maxlength: 40, value: r.name, 'aria-label': '教室名稱' }), open = h('input', { type: 'checkbox', checked: r.open });
+  const save = async () => {
+    const v = name.value.trim();
+    if (!v) { toast('請輸入教室名稱', 'err'); name.focus(); return; }
+    if (v === r.name && open.checked === r.open) { m.close(); return; }
+    if (await roomDo(() => roomUpdate(r, { name: v, open: open.checked }), '已儲存')) m.close();
+  };
+  const kick = uid => async () => {
+    const p = who.get(uid);
+    if (!await confirmDialog({ title: `把${p ? p.name : '這個人'}移出「${r.name}」？`, message: '之後就看不到這個人的紀錄了。這個人自己的紀錄和課表都會保留。', okText: '移出', danger: true })) return;
+    if (await roomDo(() => roomUpdate(r, { members: r.members.filter(x => x !== uid) }))) m.close();
+  };
+  const del = async () => {
+    if (!await confirmDialog({ title: `刪除「${r.name}」？`, message: '每個人自己的紀錄和課表都會保留。', okText: '刪除', danger: true })) return;
+    if (await roomDo(() => roomDelete(r), `已刪除「${r.name}」`)) m.close();
+  };
+  const m = openModal({ title: '教室設定', body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, '名稱'), name), h('label', { class: 'check' }, open, h('span', null, '學生可以互相看進度')),
+      r.members.length ? h('div', null, h('div', { class: 'label' }, '學生'), r.members.map(uid => h('div', { class: 'set-line' }, h('div', { class: 'label', style: 'font-size:1rem' }, (who.get(uid) || {}).name || '（讀不到名字）'), B('btn-ghost danger btn-sm', '移出', kick(uid))))) : null),
+    actions: [B('btn-ghost danger', '刪除教室', del), B('btn-line btn-lg', '取消', () => m.close()), B('btn-primary btn-lg', '儲存', save)] });
+}
+/* 家人（可以登入的名單）：只有建立名單的人看得到、可以改 */
+function viewFamily(root) {
+  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '家人'))));
+  if (cloudGate(root)) return;
+  if (cloud.state !== 'in') { if (!(cloud.seen && cloud.seen.owner)) location.hash = '#/rooms'; else addKids(root, h('p', { class: 'muted', role: 'status' }, '連線中…')); return; }
+  if (!cloud.owner) { location.hash = '#/rooms'; return; }
   const emails = (cloud.fam.emails || []).slice(), mine = (cloud.user.email || '').toLowerCase(), inp = h('input', { class: 'input', type: 'email', placeholder: 'Google 帳號的 email', autocomplete: 'off', 'aria-label': '要加入的 email' });
   const save = async list => { try { await cloudSetEmails(list); } catch (e) { console.error(e); toast('沒有存成功', 'err'); return; } refresh(); };
   const add = () => {
@@ -1837,10 +2206,10 @@ function viewFamily(root) {
     save([...emails, v]);
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
-  addKids(root, h('div', { class: 'card sec' }, h('h2', null, '家人名單'),
+  addKids(root, h('div', { class: 'card' }, h('h2', { style: 'margin-bottom:.75rem' }, '家人名單'),
     emails.map(e => { const who = cloud.people.find(p => p.email === e);
-      return h('div', { class: 'set-line' }, h('div', null, h('div', { class: 'label', style: 'font-size:1rem' }, e), h('div', { class: 'muted small' }, e === mine ? '我' : who ? who.name : '還沒登入過')),
-        e === mine ? null : B('btn-ghost danger btn-sm', '移除', async () => { if (await confirmDialog({ title: '從家人名單移除？', message: `${e} 之後就看不到大家的紀錄了。`, okText: '移除', danger: true })) save(emails.filter(x => x !== e)); })); }),
+      return h('div', { class: 'set-line' }, h('div', null, h('div', { class: 'label', style: 'font-size:1rem' }, e), e === mine || who ? h('div', { class: 'muted small' }, e === mine ? '我' : who.name) : null),
+        e === mine ? null : B('btn-ghost danger btn-sm', '移除', async () => { if (await confirmDialog({ title: '從家人名單移除？', message: `${e} 之後就不能登入同步，也進不了教室。`, okText: '移除', danger: true })) { try { await roomsDrop(e); } catch (err) { console.error(err); } save(emails.filter(x => x !== e)); } })); }),
     h('div', { class: 'row', style: 'margin-top:.9rem' }, h('div', { class: 'grow' }, inp), B('btn-primary', '加入', add))));
 }
 /* =====================================================================
@@ -2936,6 +3305,7 @@ function openAiPlan() {
 
 let pickDate = null;          // 正在幫哪一天選課表（#/plans/for/日期）；不是從日期過來的就是 null
 const planSel = new Set();    // 課表頁勾起來、準備一起刪掉的課表
+let planEdit = false;         // 課表頁是不是按了「編輯」（按了才看得到勾選框、全選和刪除；離開這一頁就收起來）
 const dateLinks = (dates, fn, max) => [dates.slice(0, max).map((d, i) => [i ? '、' : '', h('button', { type: 'button', class: 'date-link', onclick: () => fn(d) }, fmtDate(d))]), dates.length > max ? ` 等 ${dates.length} 天` : ''];
 /* 一份課表（或其中一次訓練）的日子：接下來排在哪幾天（點了到訓練計劃的那一天）、哪幾天做過（點了到那一天的紀錄） */
 function planDayLine(plan, se) {
@@ -3031,6 +3401,8 @@ function viewPlans(root, forDate) {
   if (!pickDate) root.lastElementChild.style.alignItems = 'center';
   const plans = [...S.plans.values()].sort((a, b) => (b.weekOf + b.importedAt).localeCompare(a.weekOf + a.importedAt));
   for (const id of [...planSel]) if (!S.plans.has(id)) planSel.delete(id);
+  if (!plans.length) planEdit = false;
+  const editing = planEdit && !pickDate;
   const cks = [];
   const delBtn = B('btn-ghost danger', '刪除勾選的課表', async () => {
     const list = plans.filter(p => planSel.has(p.id));
@@ -3056,15 +3428,17 @@ function viewPlans(root, forDate) {
   }
   const sec = h('div', null, h('div', { class: 'row', style: 'margin-bottom:.75rem' },
     h('h2', { class: 'grow' }, pickDate ? `選一份現有的課表（${plans.length}）` : `所有課表（${plans.length}）`),
-    pickDate || !plans.length ? null : [h('label', { class: 'check plan-all' }, all, h('span', null, '全選')), delBtn]));
+    pickDate || !plans.length ? null : editing
+      ? [h('label', { class: 'check plan-all' }, all, h('span', null, '全選')), delBtn, B('btn-line plan-edit', '完成', () => { planEdit = false; planSel.clear(); refresh(); })]
+      : B('btn-line plan-edit', '編輯', () => { planEdit = true; refresh(); })));
   if (!plans.length) addKids(sec, h('p', { class: 'muted' }, '還沒有任何課表。'));
   else addKids(sec, h('div', { class: 'card' }, plans.map(p => {
-    const ck = pickDate ? null : h('input', { type: 'checkbox', class: 'plan-ck', 'aria-label': `勾選「${p.title}」`, onchange: () => { if (ck.checked) planSel.add(p.id); else planSel.delete(p.id); sync(); } });
+    const ck = !editing ? null : h('input', { type: 'checkbox', class: 'plan-ck', 'aria-label': `勾選「${p.title}」`, onchange: () => { if (ck.checked) planSel.add(p.id); else planSel.delete(p.id); sync(); } });
     if (ck) cks.push([p.id, ck]);
     return h('div', { class: 'plan-row' }, ck,
       h('div', { class: 'grow' },
         h('div', { class: 'row' }, h('a', { href: '#/plan/' + p.id, style: 'font-weight:800;font-size:1.08rem' }, p.title),
-          p.aiDraft ? h('span', { class: 'badge warn' }, 'AI 草稿') : null, now && now.plan.id === p.id ? h('span', { class: 'badge good' }, '這一天現在排的') : null),
+          p.aiDraft ? h('span', { class: 'badge warn' }, 'AI 草稿') : null, planFromBadge(p), now && now.plan.id === p.id ? h('span', { class: 'badge good' }, '這一天現在排的') : null),
         h('div', { class: 'muted small' }, `${p.sessions.length} 次訓練・${new Set(p.sessions.flatMap(x => x.items.map(i => i.exerciseId))).size} 個動作`),
         planDayLine(p)),
       h('div', { class: 'row' }, pickDate
@@ -3073,6 +3447,7 @@ function viewPlans(root, forDate) {
   })));
   addKids(root, sec);
   sync();
+  return () => { if (!/^#\/plans$/.test(location.hash)) { planEdit = false; planSel.clear(); } };   // 換到別頁：收起編輯
 }
 
 /* ---------- 課表：查看、編輯、補記做過的訓練 ---------- */
@@ -3247,7 +3622,7 @@ function viewPlan(root, id) {
   if (!plan) { addKids(root, notFound('找不到這份課表。')); return; }
   const same = sessionsSame(plan), today = ymd(), pend = isYmd(plan.pendingDate) && plan.pendingDate >= today ? plan.pendingDate : null;
   addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('a', { href: '#/plans' }, '← 所有課表'), h('h1', null, plan.title), planDayLine(plan)),
+    h('div', null, h('a', { href: '#/plans' }, '← 所有課表'), h('h1', null, plan.title), plan.from && plan.from.name ? h('div', { class: 'row' }, planFromBadge(plan)) : null, planDayLine(plan)),
     h('div', { class: 'row' },
       h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), '編輯課表'),
       B('btn-line', '匯出 JSON', () => downloadBlob(jsonBlob(planToJson(plan)), `課表_${plan.weekOf}.json`)),
@@ -4826,6 +5201,7 @@ const ROUTES = [
   [/^#\/train\/([^/]+)$/, 'home', viewTrain],
   [/^#\/stats$/, 'stats', viewStats],
   [/^#\/family$/, 'family', viewFamily],
+  [/^#\/rooms$/, 'rooms', viewRooms],
   [/^#\/settings$/, 'settings', viewSettings],
 ];
 let viewCleanup = null;
