@@ -1,0 +1,45 @@
+rules_version = '2';
+// 運動筆記：只有「家人名單」（family/main 的 emails）裡的 Google 帳號可以進來。
+// 名單裡的人可以看每個人的紀錄，但只能改自己的；名單只有建立的人（owner）可以改。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+    function familyPath() { return /databases/$(database)/documents/family/main; }
+    function isMember() {
+      return signedIn() && exists(familyPath()) && request.auth.token.email.lower() in get(familyPath()).data.emails;
+    }
+    function isOwner() {
+      return signedIn() && exists(familyPath()) && get(familyPath()).data.owner == request.auth.uid;
+    }
+
+    // 家人名單：還沒有名單的時候，第一個登入的人建立它並成為 owner；之後只有 owner 能改，而且 owner 不能換人、不能把自己移出名單
+    match /family/main {
+      allow get: if signedIn() && (!exists(familyPath()) || isMember() || isOwner());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['owner', 'emails'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.emails is list
+        && request.resource.data.emails.size() >= 1 && request.resource.data.emails.size() <= 30
+        && request.auth.token.email.lower() in request.resource.data.emails;
+      allow update: if isOwner()
+        && request.resource.data.keys().hasOnly(['owner', 'emails'])
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.emails is list
+        && request.resource.data.emails.size() >= 1 && request.resource.data.emails.size() <= 30
+        && request.auth.token.email.lower() in request.resource.data.emails;
+      allow delete: if false;
+    }
+
+    // 每個人的資料：users/{uid}（名字和這陣子哪幾天有運動）和底下的紀錄、課表、動作
+    match /users/{uid} {
+      allow read: if isMember();
+      allow write: if isMember() && request.auth.uid == uid;
+      match /{rest=**} {
+        allow read: if isMember();
+        allow write: if isMember() && request.auth.uid == uid;
+      }
+    }
+  }
+}
