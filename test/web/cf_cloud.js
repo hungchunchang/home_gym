@@ -66,15 +66,16 @@ const HELP = () => {
   const chipIn = await A.ev(async () => { const d = document.querySelector('#acct-d'); const a = { text: d.textContent, out: d.classList.contains('out') }; d.click(); await __t.sleep(300); const m = __t.modal(); a.modal = m ? m.textContent : null; a.btns = m ? [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) : []; m.querySelector('.modal-x').click(); await __t.sleep(200); return a; });
   check('C1e after signing in the top-right button shows my name; clicking it shows which account this is, with "settings" and "sign out"', chipIn.text === '小安' && !chipIn.out && /小安/.test(chipIn.modal) && /an@example\.com/.test(chipIn.modal) && chipIn.btns.join('|') === '設定|登出', chipIn);
 
-  // ---------- C2 不在名單裡的人 ----------
+  // ---------- C2 不在家人名單裡的人：家人名單不再擋人（能不能登入只看 Google 登入），他是一般的使用者 ----------
   await B.ev(async t => { await loadSample(); await __t.sleep(300); const plan = [...S.plans.values()][0]; await addPastLog(plan, plan.sessions[0], t); await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -1))); }, TODAY);
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   cl = await B.ev(() => __cloud()); st = await B.ev(() => __fam());
   const uidB = cl.uid;
   let deny = await B.ev(uid => __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))), uidA);
   let deny2 = await B.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'family', 'main'), { owner: cloud.user.uid, emails: ['bao@example.com'] })));
-  let deny3 = await B.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'users', cloud.user.uid), { name: 'x', email: 'bao@example.com' })));
-  check('C2 someone who is not on the list: the page says so, nothing of theirs is uploaded, and the rules refuse reading others, writing their own data and taking over the list', cl.state === 'in' && !cl.member && !cl.sync && st.h.join('|') === '教室|這個帳號不在家人名單裡' && st.btns.join('|') === '登出' && (await admin(`users/${uidB}/logs`)).length === 0 && deny === 'permission-denied' && deny2 === 'permission-denied' && deny3 === 'permission-denied', { cl, st, deny, deny2, deny3 });
+  let deny3 = await B.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'users', cloud.user.uid), { name: '阿寶', email: 'bao@example.com' })));
+  check('C2 someone who is not on the family list is an ordinary user: no "not on the list" screen, their own records are uploaded and they write their own profile; the rules still refuse reading someone else\'s records and taking over the list',
+    cl.state === 'in' && cl.member && cl.sync && st.h[0] === '教室' && !st.h.some(x => /名單/.test(x)) && !st.btns.includes('登出') && (await admin(`users/${uidB}/logs`)).length === 2 && deny === 'permission-denied' && deny2 === 'permission-denied' && deny3 === 'allowed', { cl, st, deny, deny2, deny3 });
   await B.shot(path.join(OUT, 'cloud-family-notmember-1728.png'));
 
   // ---------- C3 加進名單 ----------
@@ -84,7 +85,7 @@ const HELP = () => {
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   cl = await B.ev(() => __cloud());
   const localB = await B.ev(() => ({ logs: S.logs.size, ex: S.exercises.size }));
-  check('C3b once on the list, the second person\'s records are uploaded too', cl.member && !cl.owner && cl.sync && (await admin(`users/${uidB}/logs`)).length === localB.logs && localB.logs === 2 && cl.people.length === 1, { cl, localB });
+  check('C3b on the list as well: nothing changes for them (their records were already uploaded)', cl.member && !cl.owner && cl.sync && (await admin(`users/${uidB}/logs`)).length === localB.logs && localB.logs === 2 && cl.people.length === 1, { cl, localB });
   // 開一個大家互相看得到的教室，把第二個人邀進來
   await A.ev(async () => { await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   await B.ev(async () => { await cloudPeople(); await roomJoin(cloud.invites[0]); await cloudPeople(); });
@@ -159,7 +160,7 @@ const HELP = () => {
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   const stB = await B.ev(() => __fam());
   deny = await B.ev(uid => __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))), uidA);
-  check('C8 removing someone from the list: they disappear from the family page and can no longer read anything', st.cards.length === 1 && st.list.length === 1 && stB.h.join('|') === '教室|這個帳號不在家人名單裡' && deny === 'permission-denied', { st, stB, deny });
+  check('C8 removing someone from the family list: they disappear from the family page and from the classrooms the owner coaches, so they no longer see the owner\'s records; they can still sign in and use their own account', st.cards.length === 1 && st.list.length === 1 && stB.h[0] === '教室' && !stB.h.some(x => /名單/.test(x)) && deny === 'permission-denied', { st, stB, deny });
 
   // ---------- C9 手機寬度 ----------
   await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入'); await __t.sleep(900); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });

@@ -588,7 +588,7 @@ async function e2e(D) {
   const refusedReg = await e.register(['https://evil.example/cb']);
   const A = await connect(an);
   const loc = A.a.loc, wrongProof = await e.exchange({ ...(await e.toCode(an)), pk: pkce() });
-  check('E1 a person on the family list goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
+  check('E1 a person goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
     refusedReg.status === 400 && loc.startsWith(O + '/#/connect?req=hgq_') && A.al.status === 200 && A.tok.status === 200 && /^hgt_/.test(A.access) && /^hgr_/.test(A.refresh) && wrongProof.status === 400, [A.al.status, A.tok.status, wrongProof.status]);
   const ini = await rpc(A.access, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), ready = await rpc(A.access, { jsonrpc: '2.0', method: 'notifications/initialized' }), tl = await rpc(A.access, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
   check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its sixteen tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 16 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
@@ -824,7 +824,12 @@ async function e2e(D) {
     [al.text, byAlias.text, taken.text, unknown.text, nothing.text, coach.text, al.n]);
   const Z = await connect(out);
   const zPlans = Z.access ? await run(Z.access, 'list_plans', {}) : null, zAdd = Z.access ? await run(Z.access, 'add_plan', { plan }) : null, zPpl = Z.access ? await run(Z.access, 'list_people', {}) : null;
-  check('E12 someone who is not on the family list can go through sign-in but the access rules refuse every read and write', Z.tok.status === 200 && zPlans.err && zAdd.err && zPpl.err && (await e.call('POST', '/api/read', { body: { ops: [{ list: `users/${out.uid}/plans` }] }, cookie: out.cookie, origin: O })).status === 403, [Z.tok.status, zPlans && zPlans.text, zAdd && zAdd.text]);
+  const zOwn = await e.call('POST', '/api/read', { body: { ops: [{ list: `users/${out.uid}/plans` }] }, cookie: out.cookie, origin: O }), zOther = await e.call('POST', '/api/read', { body: { ops: [{ list: `users/${an.uid}/plans` }] }, cookie: out.cookie, origin: O });
+  const zWho = Z.access ? await run(Z.access, 'list_plans', { who: '小安' }) : null;
+  check('E12 someone who is not on the family list (only Google sign-in decides who gets in) connects like anyone else and uses their own account: an empty list of plans, add_plan saves into their own account, list_people shows only them; someone else\'s plans stay closed to them (the tool and the raw read both refuse)',
+    Z.tok.status === 200 && !zPlans.err && zPlans.data.count === 0 && !zAdd.err && /now in the person's account/.test(zAdd.text) && !zPpl.err
+    && zOwn.status === 200 && zOwn.j.results[0].length === 1 && zOther.status === 403 && zWho && zWho.err,
+    [Z.tok.status, zPlans && zPlans.text.slice(0, 200), zAdd && zAdd.text.slice(0, 200), zPpl && zPpl.text.slice(0, 300), zOwn.status, zOther.status, zWho && zWho.text.slice(0, 200)]);
   const rf = await e.refresh(A);
   const again = rf.j && rf.j.access_token ? await run(rf.j.access_token, 'list_plans', {}) : null;
   check('E13 the long-term pass renews, comes back unchanged, and the new pass works', rf.status === 200 && rf.j.refresh_token === A.refresh && again && !again.err && JSON.stringify(again.data).includes(plan.title), [rf.status, rf.j && rf.j.error]);

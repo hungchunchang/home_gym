@@ -9,7 +9,7 @@ function fail(code, message) { const e = new Error(message); e.code = code; retu
 /* 我們的錯誤 → 指令列工具那邊的代號和說法（跟 cli/lib/store.mjs 的 apiError 一樣） */
 function translate(e) {
   if (!e || typeof e.code !== 'string' || !e.status) return e;
-  if (e.code === 'permission-denied') return fail('permission-denied', '沒有權限（不在名單裡、看不到這個人，或這件事不是你能做的）。');
+  if (e.code === 'permission-denied') return fail('permission-denied', '沒有權限（看不到這個人，或這件事不是你能做的）。');
   if (e.code === 'unauthenticated') return fail('unauthenticated', '登入已經失效，請重新登入。');
   if (e.code === 'not-found') return fail('not-found', '找不到這筆資料。');
   if (e.code === 'invalid-argument') return fail('invalid', `雲端不接受這個請求（${String(e.message).slice(0, 200)}）。`);

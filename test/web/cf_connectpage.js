@@ -110,7 +110,12 @@ const HELP = () => {
   const out = await A.ev(async () => ({ kv: (await DB.get('kv', 'cloudLinks')) || null, links: cloud.links }));
   await A.ev(() => __signIn('z9', 'stranger@example.com', '路人'));
   v = await A.ev(q => __cn(q), Q());
-  check('N8 an account that is not on the list cannot hand anything over (and signing out forgot the previous account\'s list)', v.h === '連接 AI 應用程式|這個帳號不在家人名單裡' && !/允許/.test(v.btns) && out.kv === null && out.links === null, { h: v.h, out });
+  const zUid = await A.ev(() => cloud.user.uid), zN = got.length;
+  await A.ev(() => { [...document.querySelectorAll('#main button')].find(b => b.textContent === '允許').click(); });
+  await waitGot(zN + 1);
+  const zAllow = calls.filter(c => c.path === '/api/connect/allow').pop();
+  check('N8 an account that is not on the family list (only Google sign-in decides who gets in) gets the usual question with its own account, and "allow" connects that account (and signing out forgot the previous account\'s list)', v.h === '連接 AI 應用程式|讓「Claude」用這個帳號？' && /stranger@example\.com/.test(v.text) && v.btns === '不要|允許'
+    && got.length === zN + 1 && /code=c0de/.test(got[zN].url) && zAllow && zAllow.uid === zUid && out.kv === null && out.links === null, { h: v.h, btns: v.btns, out, got: got.slice(zN), zAllow });
   const errs = A.errs.filter(e => !/permission-denied|invalid-argument|unavailable|403|404|400|Failed to load resource|ERR_EMPTY_RESPONSE/.test(e));
   check('NZ no unexpected page errors', errs.length === 0, errs);
   console.log(`\n${pass}/${pass + fail} checks passed`);

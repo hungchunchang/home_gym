@@ -72,7 +72,7 @@ function verdict(fn) {
   try { return fn() === true; }
   catch (e) { if (e === NEED) return undefined; if (e instanceof TypeError) return false; throw e; }
 }
-const denied = i => err('permission-denied', `第 ${i + 1} 項：沒有權限（不在名單裡、看不到這個人，或這件事不是你能做的）。`, { index: i });
+const denied = i => err('permission-denied', `第 ${i + 1} 項：沒有權限（看不到這個人，或這件事不是你能做的）。`, { index: i });
 
 /* ---------- 讀 ---------- */
 function matches(data, [f, op, v]) {

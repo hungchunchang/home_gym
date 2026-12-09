@@ -1,5 +1,6 @@
 // 存取規則：照原本的 firestore.rules 一條一條搬過來，每一種情況放行或擋下的結果都一樣。
-// 只有「名單」（family/main 的 emails）裡、email 驗證過的 Google 帳號可以進來。
+// 誰能登入只由 Google 登入決定（Google Cloud Console 的設定）：email 驗證過的 Google 帳號都可以進來，各自有自己的資料。
+// 家人名單（family/main 的 emails）不再擋人：只有管理名單的人和名單上的人讀得到它，「family」這個教室只有它的 owner 能開。
 // 誰看得到誰由「教室」（rooms）決定：教練看得到自己教室裡已經加入的學生；
 // 教室打開「學生可以互相看進度」的話，教室裡的人（含教練）互相看得到。每個人只能改自己的資料。
 //
@@ -69,7 +70,7 @@ export function makeRules(user, lookup) {
   const doc = path => { const d = lookup(path); if (d === undefined) { missing.add(path); throw NEED; } return d; };
 
   const family = () => doc('family/main');
-  const isMember = () => { if (!signedIn) return false; const f = family(); return !!f && inList(f.emails, email); };
+  const onList = () => { if (!signedIn) return false; const f = family(); return !!f && inList(f.emails, email); };   // 只用來決定讀不讀得到名單本身
   const isOwner = () => { if (!signedIn) return false; const f = family(); return !!f && f.owner === uid; };
 
   /* ---------- 名單 ---------- */
@@ -124,16 +125,16 @@ export function makeRules(user, lookup) {
     const r = doc(`rooms/${id}`);
     return !!r && inRoom(r, uid) && inRoom(r, b) && (r.coach === uid || r.open === true);
   }
-  const canRead = b => isMember() && (uid === b || canSee(b));
+  const canRead = b => signedIn && (uid === b || canSee(b));
 
   /** 讀一份文件 */
   function canGet(path) {
     const k = docKind(path);
     switch (k.kind) {
-      case 'family': return signedIn && (family() === null || isMember() || isOwner());
-      case 'room': { if (!isMember()) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓名單裡的人問得到「沒有」
+      case 'family': return signedIn && (family() === null || onList() || isOwner());
+      case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
       case 'profile': case 'store': return canRead(k.uid);
-      case 'inbox': { if (!isMember()) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
+      case 'inbox': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
       default: return false;
     }
   }
@@ -143,10 +144,10 @@ export function makeRules(user, lookup) {
     const asks = (f, op, v) => where.some(w => w[0] === f && w[1] === op && w[2] === v);
     switch (k.kind) {
       // 教室要照三種身分各查一次：我教的、我加入的、邀請我的
-      case 'rooms': return isMember() && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
+      case 'rooms': return signedIn && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
       case 'store': return canRead(k.uid);
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
-      case 'inbox': return isMember() && (uid === k.uid || asks('from', '==', uid));
+      case 'inbox': return signedIn && (uid === k.uid || asks('from', '==', uid));
       default: return false;
     }
   }
@@ -164,17 +165,17 @@ export function makeRules(user, lookup) {
         if (op === 'create') return signedIn && familyShape(neu) && neu.owner === uid;
         return isOwner() && familyShape(neu) && neu.owner === old.owner;
       case 'room':
-        if (!isMember()) return false;
+        if (!signedIn) return false;
         if (op === 'delete') return old !== null && old.coach === uid;
         // 開教室：自己當教練，一開始沒有學生。「family」這個教室（原本的家人）只有名單的 owner 能開
         if (op === 'create') return okId(k.id) && validRoom(neu, isTime) && neu.coach === uid && neu.members.length === 0 && (k.id !== 'family' || isOwner());
         return validRoom(neu, isTime) && (coachEdits(old, neu) || joins(old, neu) || leaves(old, neu) || declines(old, neu));
       case 'profile': case 'store':
-        return isMember() && uid === k.uid;
+        return signedIn && uid === k.uid;
       case 'inbox': {
         // 教練指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
         // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」；學生本人和放的人看得到、刪得掉；不能改
-        if (!isMember()) return false;
+        if (!signedIn) return false;
         if (op === 'update') return false;
         if (op === 'delete') return uid === k.uid || (old !== null && old.from === uid);
         if (!hasOnly(neu, INBOX_KEYS) || !hasAll(neu, INBOX_NEED)) return false;
@@ -195,8 +196,8 @@ export function makeRules(user, lookup) {
     const k = docKind(path);
     switch (k.kind) {
       case 'family': return signedIn;
-      case 'room': return isMember();
-      case 'profile': case 'store': case 'inbox': return isMember() && uid === k.uid;
+      case 'room': return signedIn;
+      case 'profile': case 'store': case 'inbox': return signedIn && uid === k.uid;
       default: return false;
     }
   }

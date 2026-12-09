@@ -91,7 +91,11 @@ const HELP = () => {
 
   await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __signIn('z9', 'stranger@example.com', '路人'); });
   v = await A.ev(q => __cli(q), Q);
-  check('K6 an account that is not on the list cannot hand anything over', v.h === '指令列工具登入|這個帳號不在家人名單裡' && !/允許/.test(v.btns) && await be.count('tokens') === 0, v);
+  const n6 = got.length, t6 = await be.count('tokens'), uidZ = await A.ev(() => cloud.user.uid);
+  await A.ev(() => __t.find('允許').click()); await waitGot(n6 + 1);
+  const pz = got.length > n6 ? new URLSearchParams(got[n6].body) : new URLSearchParams();
+  check('K6 an account that is not on the family list (only Google sign-in decides who gets in) is asked the same way and hands over a token for itself', v.h === '指令列工具登入|讓這台電腦上的指令列工具用這個帳號？' && /stranger@example\.com/.test(v.text) && v.btns === '不要|允許'
+    && pz.get('uid') === uidZ && pz.get('email') === 'stranger@example.com' && /^hgp_/.test(pz.get('token') || '') && await be.count('tokens') === t6 + 1, { v: { h: v.h, btns: v.btns }, keys: [...pz.keys()] });
   const errs = A.errs.filter(e => !/permission-denied|403|404|Failed to load resource/.test(e));
   check('KZ no unexpected page errors', errs.length === 0, errs);
   console.log(`\n${pass}/${pass + fail} checks passed`);

@@ -129,10 +129,12 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
   const RID = await idOf('週六班');
   check('V5a my own classroom with nobody invited: the button is in the invite row after "invite" and cannot be pressed; nothing else is written in that row',
     r0.row && eq(r0.row.items.map(i => i.what), ['input', '邀請', '分享邀請']) && r0.row.items[2].off === true && r0.row.items[2].cls === 'btn btn-line' && r0.row.items[2].share === 'room-' + RID && r0.row.text === '邀請分享邀請' && r0.shares.includes(`room-${RID}(x)`), r0);
-  let r1 = await A.ev(async () => { await __invite('週六班', 'bao@example.com'); await __t.sleep(1200); const one = __roomRow('週六班'); await __invite('週六班', 'qi@example.com'); await __t.sleep(400); const md = __t.modal(); const asked = md ? md.querySelector('h2').textContent : null; if (md) await __t.click('加進名單並邀請', md); await __t.sleep(1500);
+  let r1 = await A.ev(async () => { await __invite('週六班', 'bao@example.com'); await __t.sleep(1200); const one = __roomRow('週六班'); await __invite('週六班', 'qi@example.com'); await __t.sleep(400); const md = __t.modal(); const asked = md ? md.querySelector('h2').textContent : null; await __t.sleep(1500);
     return { one, row: __roomRow('週六班'), chips: [...__room('週六班').querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), asked }; });
-  check('V5b after inviting: the button can be pressed; every control in that row is where it was and the size it was (the row itself only moved down under the names)',
-    r1.one.items[2].off === false && r1.row.items[2].off === false && eq(r1.one.items.map(i => i.at), r0.row.items.map(i => i.at)) && eq(r1.row.items.map(i => i.at), r0.row.items.map(i => i.at)) && r1.row.w === r0.row.w && r1.row.h === r0.row.h && r1.chips.length === 2 && r1.asked === '一起加進家人名單？', { before: r0.row, one: r1.one, after: r1.row, chips: r1.chips });
+  check('V5b after inviting (an account not on the family list is invited straight away, no question): the button can be pressed; every control in that row is where it was and the size it was (the row itself only moved down under the names)',
+    r1.one.items[2].off === false && r1.row.items[2].off === false && eq(r1.one.items.map(i => i.at), r0.row.items.map(i => i.at)) && eq(r1.row.items.map(i => i.at), r0.row.items.map(i => i.at)) && r1.row.w === r0.row.w && r1.row.h === r0.row.h && r1.chips.length === 2 && r1.asked === null, { before: r0.row, one: r1.one, after: r1.row, chips: r1.chips });
+  // 小琪不在家人名單上也邀請得到；後面要看家人名單那封信，所以照樣自己把她加進家人名單（以前邀請時會一起加）
+  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'qi@example.com'; await __t.click('加入'); await __t.sleep(1200); await __goto('#/rooms'); });
   d = await A.ev(async () => { await __t.click('分享邀請', __room('週六班')); await __t.sleep(250); return __dlg(); });
   const rm = d && d.foot[2] ? mail(d.foot[2].href) : {};
   check('V5c the classroom dialog: titled with the classroom, the classroom wording with its name and the site address; LINE carries exactly that text; mail goes to the two who have not joined; no address in the text or the LINE link',

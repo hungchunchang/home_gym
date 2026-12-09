@@ -37,7 +37,7 @@ function apiError(status, body) {
   const err = body && typeof body === 'object' && body.error && typeof body.error === 'object' ? body.error : null;
   const code = err && typeof err.code === 'string' ? err.code : '';
   const said = err && typeof err.message === 'string' ? err.message.slice(0, 200) : '';
-  if (code === 'permission-denied' || (!code && status === 403)) return fail('permission-denied', '沒有權限（不在名單裡、看不到這個人，或這件事不是你能做的）。');
+  if (code === 'permission-denied' || (!code && status === 403)) return fail('permission-denied', '沒有權限（看不到這個人，或這件事不是你能做的）。');
   if (code === 'unauthenticated' || (!code && status === 401)) return fail('unauthenticated', '登入已經失效，請重新執行：home-gym login');
   if (code === 'not-found') return fail('not-found', '找不到這筆資料。');
   if (code === 'invalid-argument' || (!code && status === 400)) return fail('invalid', `雲端不接受這個請求（${said || 'HTTP ' + status}）。`);
