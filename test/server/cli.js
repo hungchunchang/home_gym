@@ -93,7 +93,7 @@ let srvLog = '';   // 伺服器自己印的東西（出事的時候印出來看�
   fs.rmSync(WORK, { recursive: true, force: true });
   for (const d of ['bin', 'home', 'files', 'site']) fs.mkdirSync(path.join(WORK, d), { recursive: true });
   const OPEN_LOG = path.join(WORK, 'open.log');
-  fs.writeFileSync(path.join(WORK, 'bin', 'open'), '#!/bin/sh\nprintf \'%s\\n\' "$1" >> "$OPEN_LOG"\n', { mode: 0o755 });
+  for (const opener of ['open', 'xdg-open']) fs.writeFileSync(path.join(WORK, 'bin', opener), '#!/bin/sh\nprintf \'%s\\n\' "$1" >> "$OPEN_LOG"\n', { mode: 0o755 });   // macOS 用 open，Linux（GitHub 上）用 xdg-open
   fs.writeFileSync(path.join(WORK, 'site', 'index.html'), '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>運動筆記（測試）</title></html>\n');
 
   /* 伺服器：全新的資料庫，開在 8821 */
@@ -109,7 +109,7 @@ let srvLog = '';   // 伺服器自己印的東西（出事的時候印出來看�
   await new Promise((ok, no) => { otherSrv.once('error', no); otherSrv.listen(OTHER_PORT, '127.0.0.1', ok); });
   const OTHER = `http://127.0.0.1:${OTHER_PORT}`;
   const P = await proxy(SRV, PROXY_PORT), SITE = `http://127.0.0.1:${PROXY_PORT}`;   // 指令列工具眼中的「運動筆記的網址」
-  const BASEENV = { PATH: path.join(WORK, 'bin') + ':' + process.env.PATH, HOME: path.join(WORK, 'home'), OPEN_LOG };
+  const BASEENV = { PATH: path.join(WORK, 'bin') + ':' + process.env.PATH, HOME: path.join(WORK, 'home'), OPEN_LOG, ...(process.env.TZ ? { TZ: process.env.TZ } : {}) };   // 時區跟著測試本身（GitHub 上的機器預設是 UTC）
 
   const outputs = [];   // 指令列工具印出來的每一段字，最後檢查裡面沒有不該出現的東西
   const dirOf = n => path.join(WORK, 'cfg-' + n);
