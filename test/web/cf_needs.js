@@ -188,7 +188,7 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
     priv.includes(`<h2>九、聯絡</h2> <p>對這份政策或你的資料有任何問題，請在 GitHub 上<a href="${ISSUE}">開一則 issue</a>。issue 是公開的，請不要寫個人或健康方面的資料。`)
     && terms.includes(`請在 GitHub 上<a href="${ISSUE}">開一則 issue</a>。issue 是公開的，請不要寫個人或健康方面的資料。`) && !priv.includes('支援電子郵件') && !terms.includes('支援電子郵件'));
   check('S20 privacy policy: notes on training records sync to the cloud and the linked family and coach can see them; what to know before planning can be changed or deleted in 設定; the typed body condition stays on the device',
-    priv.includes('它們跟著訓練紀錄存到雲端，你連結的家人和教練看得到') && priv.includes('課表、訓練紀錄（包括備註和筆記）') && priv.includes('你可以隨時在「設定」裡改掉或全部刪除')
+    priv.includes('它們跟著訓練紀錄存到雲端，你連結的家人和教練看得到') && priv.includes('課表、訓練紀錄（包括備註和文字筆記）') && priv.includes('以及你寫的備註和文字筆記') && priv.includes('你可以隨時在「設定」裡改掉或全部刪除')
     && priv.includes('「給 AI 的提示詞」表格裡自己打的身體狀況。</strong>只存在你自己的瀏覽器'));
 
   // ---------- 三種寬度：不會橫向捲動；分段按鈕不會一個字一行 ----------
