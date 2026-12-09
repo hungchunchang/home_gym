@@ -94,7 +94,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 </table></div>
 
 <h3>Redirect URIs</h3>
-<p>Registration only accepts redirect URIs on the connector's allow-list: <code>https://claude.ai</code>, <code>https://claude.com</code>, <code>https://chatgpt.com</code>, Google's OAuth redirect hosts (used by Gemini), and loopback addresses (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>, any port) for tools on the person's own computer. Any other redirect URI is refused with <code>invalid_redirect_uri</code>; another platform can be added to the allow-list by the site's administrator.</p>
+<p>Registration only accepts redirect URIs on the connector's allow-list: <code>https://claude.ai</code>, <code>https://claude.com</code>, <code>https://chatgpt.com</code>, Google's OAuth redirect hosts (used by Gemini), Meta Muse's callback <code>https://agent.meta.ai/api/hatch/oauth/callback</code>, and loopback addresses (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>, any port) for tools on the person's own computer. Any other redirect URI is refused with <code>invalid_redirect_uri</code>; another platform can be added to the allow-list by the site's administrator.</p>
 
 <h3>Consent</h3>
 <p><code>/authorize</code> sends the person to the HomeGym web app. After signing in with Google (if they are not signed in already), they see a page titled 「連接 AI 應用程式」 (Connect an AI app) that names the app and its address and says it will be able to read and write this account's plans and records and see the people this account can see in its classrooms. They press 「允許」 (Allow) or 「不要」 (Decline). The request has to be answered within 10 minutes, and the authorization code is valid for 2 minutes.</p>

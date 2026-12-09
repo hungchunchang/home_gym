@@ -143,7 +143,7 @@ async function unit(D) {
   check('M5 a HEAD request for a document, or its address with a trailing slash, is answered too', hd.status === 200 && hd2.status === 200, [hd.status, hd2.status]);
 
   /* ---------- 登記 ---------- */
-  const okUris = [CLAUDE, 'https://claude.com/api/mcp/auth_callback', 'https://chatgpt.com/connector_platform_oauth_redirect', 'https://chatgpt.com/connector/oauth/abc123', 'https://oauth-redirect.googleusercontent.com/r/some-app', 'https://oauth-redirect-sandbox.googleusercontent.com/a/x', 'http://127.0.0.1:53211/callback', 'http://localhost:7777/cb', 'http://[::1]:9000/cb'];
+  const okUris = [CLAUDE, 'https://claude.com/api/mcp/auth_callback', 'https://chatgpt.com/connector_platform_oauth_redirect', 'https://chatgpt.com/connector/oauth/abc123', 'https://oauth-redirect.googleusercontent.com/r/some-app', 'https://oauth-redirect-sandbox.googleusercontent.com/a/x', 'http://127.0.0.1:53211/callback', 'http://localhost:7777/cb', 'http://[::1]:9000/cb', 'https://agent.meta.ai/api/hatch/oauth/callback'];
   const before = tableRows(U, `SELECT count(*) AS n FROM sqlite_master WHERE name IN ('connect_codes','grants','grant_access')`)[0].n;
   const regs = []; for (const x of okUris) regs.push(await register([x]));
   r = regs[0];
@@ -153,7 +153,7 @@ async function unit(D) {
   const rowsNow = () => ['connect_codes', 'grants', 'grant_access'].map(t => tableRows(U, `SELECT count(*) AS n FROM ${t}`)[0].n);
   check('R1b registering stores nothing (anyone can do it): after nine registrations the only row is the signing key, and a registration costs no database query once the key is in memory',
     before === 3 && eq(rowsNow(), [0, 0, 0]) && tableRows(U, `SELECT count(*) AS n FROM connect_keys`)[0].n === 1 && regs[1].n === 0 && regs[8].n === 0, [before, rowsNow(), regs.map(x => x.n)]);
-  const badUris = ['https://evil.example/cb', 'https://claude.ai.evil.example/cb', 'https://evil.example/https://claude.ai/', 'http://claude.ai/cb', 'http://192.168.1.5:8000/cb', 'https://claude.ai/cb#frag', 'https://user:pw@claude.ai/cb', 'https://chatgpt.com.evil.example/x', 'javascript:alert(1)', 'not a url', 'http://127.0.0.1.evil.example/cb', 'https://oauth-redirect.googleusercontent.com.evil.example/r/x'];
+  const badUris = ['https://evil.example/cb', 'https://agent.meta.ai/other/callback', 'https://muse.ai/api/hatch/oauth/callback', 'https://claude.ai.evil.example/cb', 'https://evil.example/https://claude.ai/', 'http://claude.ai/cb', 'http://192.168.1.5:8000/cb', 'https://claude.ai/cb#frag', 'https://user:pw@claude.ai/cb', 'https://chatgpt.com.evil.example/x', 'javascript:alert(1)', 'not a url', 'http://127.0.0.1.evil.example/cb', 'https://oauth-redirect.googleusercontent.com.evil.example/r/x'];
   const refused = []; for (const x of badUris) refused.push(await register([x]));
   const mixed = await register([CLAUDE, 'https://evil.example/cb']), none = await register([]), notJson = await call('POST', '/register', { body: 'hello', headers: { 'content-type': 'application/json' } });
   check('R2 any other address is refused: other sites, look-alike hosts, plain http, fragments, user:password, one bad address among good ones, an empty list, a body that is not JSON',
