@@ -261,8 +261,7 @@ const TOOLS = () => {
 
   // ---------- B11 看別人的（教練看學生）：看得到、只能看 ----------
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
-  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入'); await __t.sleep(900);
-    await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.sleep(1500);
+  await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.sleep(1500);
     const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r); await __t.sleep(1500); });
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   await B.ev(async () => { location.hash = '#/settings'; await __t.sleep(200); cloud.peopleAt = 0; location.hash = '#/rooms'; await __t.sleep(400); for (let i = 0; i < 80 && cloud.peopleAt === 0; i++) await __t.sleep(50); await __t.sleep(900); await __t.click('加入'); await __t.sleep(1500); });

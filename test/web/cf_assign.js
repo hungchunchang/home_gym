@@ -30,9 +30,8 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   const SAT = nextDow(6), WED = nextDow(3), TODAY = await C.ev(() => ymd()), YEST = await C.ev(() => ymd(addDays(new Date(), -1)));
   const WEEK = await C.ev(() => ymd(mondayOf(new Date())));
 
-  // ---------- 準備：教練（也是名單的建立者）、學生、教室、教練的兩份課表 ----------
+  // ---------- 準備：教練、學生、教室、教練的兩份課表 ----------
   await C.ev(() => __signIn('c1', 'coach@example.com', '王教練'));
-  await C.ev(() => cloudSetEmails(['coach@example.com', 'bao@example.com']));
   await St.ev(() => __signIn('s1', 'bao@example.com', '阿寶'));
   const uidC = await C.ev(() => cloud.user.uid), uidS = await St.ev(() => cloud.user.uid);
   const ROOM = { id: 'r1', name: '週六班', coach: uidC, coachName: '王教練', open: false, invited: [], members: [uidS] };

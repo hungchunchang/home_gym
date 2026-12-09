@@ -48,10 +48,10 @@ const HELP = () => {
   await waitGot(1);
   const p = new URLSearchParams((got[0] || {}).body || ''), token = p.get('token') || '';
   const who = token ? await whoIs(token) : null;
-  const own = token ? await (await fetch(be.url + '/api/read', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ ops: [{ get: 'users/' + uid }, { get: 'family/main' }] }) })).json() : null;
+  const own = token ? await (await fetch(be.url + '/api/read', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ ops: [{ get: 'users/' + uid }] }) })).json() : null;
   check('K4 "allow" sends the browser to the tool on this computer (127.0.0.1) with the code, who it is, and a personal token made for it that really works for that account (and nothing else: no browser sign-in is handed over)',
     got.length === 1 && p.get('state') === STATE && p.get('uid') === uid && p.get('email') === 'an@example.com' && p.get('name') === '小安' && !p.get('error') && !p.get('rt') && /^hgp_/.test(token) && who && who.uid === uid
-    && own && own.results && own.results[0] && own.results[0].data.name === '小安' && own.results[1].data.owner === uid && [...p.keys()].sort().join() === 'email,name,state,token,uid' && await be.count('tokens') === 1, { keys: [...p.keys()], who, own: own && (own.results ? own.results.length : own) });
+    && own && own.results && own.results[0] && own.results[0].data.name === '小安' && [...p.keys()].sort().join() === 'email,name,state,token,uid' && await be.count('tokens') === 1, { keys: [...p.keys()], who, own: own && (own.results ? own.results.length : own) });
   await A.reload(); await help(A);
   await A.ev(async q => { await __cli(q); __t.find('不要').click(); }, Q);
   await waitGot(2);

@@ -1,5 +1,5 @@
 // 文件的讀和寫。資料長得跟原本放在 Firestore 的一樣：用路徑找的 JSON 文件
-//   family/main、rooms/{id}、users/{uid}、users/{uid}/{exercises|plans|logs|kv|gone|sees|inbox}/{id}
+//   family/main、rooms/{id}、faminv/{id}、users/{uid}、users/{uid}/{exercises|plans|logs|kv|gone|sees|inbox|fam}/{id}
 // 每一次讀、每一筆寫都先過存取規則（rules.mjs）。
 //
 // 一個請求用到的資料庫查詢次數是固定的幾次，不會隨著讀幾份、寫幾筆變多（免費方案一個請求最多 50 次）：
@@ -8,7 +8,7 @@
 
 import { all, batch } from './db.mjs';
 import { err, autoId, deepEqual, has, isMap, randomToken, sleep, utf8Length } from './util.mjs';
-import { makeRules, NEED, docKind, collKind, okId } from './rules.mjs';
+import { makeRules, NEED, docKind, collKind, okId, FAM_ROOM } from './rules.mjs';
 
 export const LIMITS = {
   ops: 60,          // 一次最多讀幾項
@@ -104,13 +104,13 @@ function readOp(op, i) {
 export async function read(env, user, ops) {
   if (!Array.isArray(ops) || ops.length > LIMITS.ops) throw err('invalid-argument', `ops 要是陣列，一次最多 ${LIMITS.ops} 項。`);
   const list = ops.map(readOp);
-  const snap = new Snapshot(env.DB), rules = makeRules(user, p => snap.get(p));
-  // 規則會用到的先一次讀進來：名單、要讀的文件、看別人的時候「我透過哪個教室看他」的字條
-  const seed = ['family/main'];
+  const snap = new Snapshot(env.DB), rules = makeRules(user, p => snap.get(p), Date.now());
+  // 規則會用到的先一次讀進來：要讀的文件；看別人的時候，兩個人的家人那兩邊和「我透過哪個教室看他」的字條
+  const seed = [];
   for (const op of list) {
     if (op.get) seed.push(op.get);
     const k = op.get ? docKind(op.get) : collKind(op.list);
-    if ((k.kind === 'profile' || k.kind === 'store') && rules.uid && k.uid !== rules.uid) seed.push(`users/${rules.uid}/sees/${k.uid}`);
+    if ((k.kind === 'profile' || k.kind === 'store') && rules.uid && k.uid !== rules.uid && okId(k.uid)) seed.push(`users/${rules.uid}/fam/${k.uid}`, `users/${k.uid}/fam/${rules.uid}`, `users/${rules.uid}/sees/${k.uid}`);
   }
   await snap.load(seed);
   const answers = await settle(snap, rules, () => {
@@ -178,20 +178,18 @@ function writeOp(w, i) {
   if (kind === 'add') { const id = autoId(); return { kind: 'set', path: `${collPath(w.add, what)}/${id}`, data: w.data, marks, merge: false, id }; }
   return { kind, path: docPath(w[kind], what), data: w.data, marks, merge: kind === 'set' && w.merge === true, id: null };
 }
-/** 照順序把每一筆寫入算出來、過規則。回傳 路徑 → 寫完的樣子（null 是刪掉）；中途缺文件的話回傳 undefined */
+/**
+ * 照順序把每一筆寫入算出來，再一筆一筆過規則（規則看得到「這一批全部寫完之後」的樣子：用掉的邀請要在同一批刪掉）。
+ * 回傳 路徑 → 寫完的樣子（null 是刪掉）；缺文件的話回傳 undefined（每一筆缺的一起記下來，下一輪一次讀進來）
+ */
 function plan(writes, snap, rules) {
-  const after = new Map();
-  for (const [i, w] of writes.entries()) {
+  const after = new Map(), steps = [];
+  for (const w of writes) {
     const old = after.has(w.path) ? after.get(w.path) : snap.get(w.path);
     const stamped = new Set();
     let neu = null;
     if (w.kind !== 'delete') {
-      if (w.kind === 'update' && old === null) {
-        // 要改的那份不存在：看得出來的人說「沒有這份文件」，其他人一律說沒有權限
-        const may = verdict(() => rules.mayKnowMissing(w.path));
-        if (may === undefined) return undefined;
-        throw may ? err('not-found', `第 ${i + 1} 筆：沒有這份文件，不能只改幾欄。`, { index: i }) : denied(i);
-      }
+      if (w.kind === 'update' && old === null) { steps.push({ w, gap: true }); continue; }   // 要改的那份不存在（下面再說是哪一種錯）
       const base = w.kind === 'set' && !w.merge ? {} : (old || {});
       neu = { ...base };
       for (const [f, v] of Object.entries(w.data)) {
@@ -204,14 +202,27 @@ function plan(writes, snap, rules) {
       }
     }
     const isTime = f => stamped.has(f) || (old !== null && neu !== null && has(old, f) && has(neu, f) && deepEqual(neu[f], old[f]));
-    const ok = verdict(() => rules.canWrite(w.path, old, neu, isTime));
-    if (ok === undefined) return undefined;
+    steps.push({ w, old, neu, isTime });
+    after.set(w.path, neu);
+  }
+  const final = p => (after.has(p) ? after.get(p) : undefined);
+  let wait = false;   // 前面有一筆還缺文件：後面的照樣問（把缺的一起記下來），但先不下結論
+  for (const [i, { w, gap, old, neu, isTime }] of steps.entries()) {
+    if (gap) {
+      // 要改的那份不存在：看得出來的人說「沒有這份文件」，其他人一律說沒有權限
+      const may = verdict(() => rules.mayKnowMissing(w.path));
+      if (may === undefined) { wait = true; continue; }
+      if (wait) continue;
+      throw may ? err('not-found', `第 ${i + 1} 筆：沒有這份文件，不能只改幾欄。`, { index: i }) : denied(i);
+    }
+    const ok = verdict(() => rules.canWrite(w.path, old, neu, isTime, final));
+    if (ok === undefined) { wait = true; continue; }
+    if (wait) continue;
     if (!ok) throw denied(i);
     // _s 一律是伺服器蓋的時間：同步靠它找「上次之後改過的」，所以不能自己填
     if (neu !== null && has(neu, '_s') && !isTime('_s')) throw err('invalid-argument', `第 ${i + 1} 筆：_s 是伺服器蓋的時間，不能自己填（請寫 { "$serverTime": true }）。`, { index: i });
-    after.set(w.path, neu);
   }
-  return after;
+  return wait ? undefined : after;
 }
 /**
  * 寫。writes 是 [{ set: 路徑, data, merge? } | { update: 路徑, data } | { delete: 路徑 } | { add: 集合路徑, data }]，全部成功或全部不算。
@@ -225,13 +236,24 @@ export async function commit(env, user, writes) {
   const list = writes.map(writeOp), ids = list.map(w => w.id);
   if (!list.length) return { ids, time: Date.now(), attempts: 0 };
   const mark = '$T$' + randomToken(18), markJson = JSON.stringify(mark);   // 「蓋時間」的地方先放這個別人猜不到的字，寫進資料庫的那一句再換成時間
-  const seed = ['family/main'];
+  // 規則會用到的先一次讀進來：要寫的文件；指派的課表要核對的教室（或兩個人的家人那兩邊）；家人那一邊要核對的對方那一邊、邀請、舊的「家人」教室
+  const seed = [], me = String((user && user.uid) || '');
   for (const w of list) {
     seed.push(w.path);
-    if (w.kind !== 'delete' && docKind(w.path).kind === 'inbox' && okId(w.data.room)) seed.push(`rooms/${w.data.room}`);
+    if (w.kind === 'delete') continue;
+    const k = docKind(w.path);
+    if (k.kind === 'inbox' && okId(w.data.room)) {
+      if (w.data.room !== FAM_ROOM) seed.push(`rooms/${w.data.room}`);
+      else if (okId(me) && okId(k.uid)) seed.push(`users/${me}/fam/${k.uid}`, `users/${k.uid}/fam/${me}`);
+    }
+    if (k.kind === 'fam') {
+      if (okId(k.id)) seed.push(`users/${k.id}/fam/${k.uid}`);
+      if (okId(w.data.inv)) seed.push(`faminv/${w.data.inv}`);
+      if (w.data.room === 'family') seed.push('rooms/family');
+    }
   }
   for (let attempt = 1; ; attempt++) {
-    const snap = new Snapshot(env.DB), rules = makeRules(user, p => snap.get(p));
+    const snap = new Snapshot(env.DB), rules = makeRules(user, p => snap.get(p), Date.now());
     await snap.load(seed);
     const after = await settle(snap, rules, () => plan(list, snap, rules));
     const gone = [], put = [];

@@ -19,7 +19,7 @@ const OUT = path.join(HERE, 'out');
 
 /* 大約要跑幾秒（用來分成幾份時讓每份差不多久；沒列到的當 60 秒） */
 const WEIGHT = {
-  main: 240, run: 240, cf_activities: 200, cf_activities_env: 200, cf_records: 120, cf_nav: 160, cf_about: 150, cf_records17: 120, cf_cloud: 110,
+  main: 240, run: 240, cf_family: 300, cf_activities: 200, cf_activities_env: 200, cf_records: 120, cf_nav: 160, cf_about: 150, cf_records17: 120, cf_cloud: 110,
   cf_bests: 100, cf_garmin: 70, cf_rooms: 90, cf_invite: 90, cf_boot: 80, cf_assign: 70, run_fs: 60, cf_clipage: 40,
   cf_connectpage: 40, cf_prompt: 40, cf_prompt16: 40, run_web: 25,
 };

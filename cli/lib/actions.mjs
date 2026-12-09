@@ -4,7 +4,7 @@
 // 「今天」一律問 session.today()（連接器跑在別的時區，會自己告訴我們今天是哪一天）。
 // 最後一個參數 { cli: true }：錯誤訊息用指令列的說法（--date、--to…）；不給的話用欄位的名字（dates、to…）。
 import { fail, docId, autoId } from './store.mjs';
-import { loadPeople, findPerson, findRoom } from './people.mjs';
+import { loadPeople, findPerson, findRoom, FAM_ROOM } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
 import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
@@ -33,7 +33,7 @@ function noPlan(ref, plans) {
 }
 
 /* ---------- 教室和人 ---------- */
-/** 我的教室、還沒回的邀請、我看得到的人（自己排第一個） */
+/** 我的教室、家人、還沒回的邀請、我看得到的人（自己排第一個） */
 export async function people(session) {
   const ctx = await loadPeople(session), today = session.today();
   const nameOf = uid => (ctx.people.find(p => p.uid === uid) || {}).name || null;
@@ -42,7 +42,9 @@ export async function people(session) {
     rooms: ctx.rooms.map(r => ({ id: r.id, name: r.name, role: r.mine ? '教練' : '學生', coach: r.mine ? ctx.me.name : r.coachName, open: r.open,
       students: r.mine || r.open ? r.members.map(nameOf).filter(Boolean) : undefined, ...(r.mine ? { invited: r.invited } : {}) })),
     invites: ctx.invites.map(r => ({ name: r.name, coach: r.coachName })),
-    people: ctx.people.map(p => ({ name: p.name, email: p.email, uid: p.uid, ...(p.me ? { me: true } : {}), rooms: p.rooms.map(id => (ctx.rooms.find(r => r.id === id) || {}).name).filter(Boolean),
+    family: ctx.people.filter(p => p.family).map(p => p.name),
+    familyInvites: ctx.famInvites,
+    people: ctx.people.map(p => ({ name: p.name, email: p.email, uid: p.uid, ...(p.me ? { me: true } : {}), ...(p.family ? { family: true } : {}), rooms: p.rooms.map(id => (ctx.rooms.find(r => r.id === id) || {}).name).filter(Boolean),
       daysThisWeek: p.days.filter(d => d >= weekStart && d <= today).length, lastTrained: p.days.slice().sort().pop() || null })),
   };
 }
@@ -250,20 +252,23 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
   const want = (Array.isArray(to) ? to : String(to == null ? '' : to).split(/[,，]/)).map(x => String(x).trim()).filter(Boolean);
   if (!want.length) throw fail('usage', cli ? '請用 --to 寫要給誰（名字用逗號分開，或 all）。' : '請寫要給誰（to：學生的名字，或 all）。');
   const ctx = await loadPeople(session);
-  if (!cli && !String(room == null ? '' : room).trim()) throw fail('invalid', `請寫是哪個教室（room）。你當教練的教室：${ctx.rooms.filter(r => r.mine).map(r => r.name).join('、') || '（沒有）'}`);
-  const rm = findRoom(ctx, room, { onlyMine: true });
-  const students = rm.members.map(uid => ctx.people.find(x => x.uid === uid)).filter(Boolean);
-  if (!students.length) throw fail('invalid', `「${rm.name}」還沒有已經加入的學生。`);
+  // 沒寫教室：給家人（家人可以互相指派）
+  const fam = !String(room == null ? '' : room).trim();
+  const rm = fam ? { id: FAM_ROOM, name: '家人' } : findRoom(ctx, room, { onlyMine: true });
+  const students = fam ? ctx.people.filter(x => x.family) : rm.members.map(uid => ctx.people.find(x => x.uid === uid)).filter(Boolean);
+  if (!students.length) throw fail('invalid', fam ? `還沒有家人。要給教室裡的學生的話，請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${ctx.rooms.filter(r => r.mine).map(r => r.name).join('、') || '（沒有）'}` : `「${rm.name}」還沒有已經加入的學生。`);
   const picked = want.some(x => x.toLowerCase() === 'all' || x === '全班') ? students : want.map(x => {
     try { return findPerson({ people: students }, x === 'me' || x === '我' ? '\u0000' : x); }
-    catch (e) { throw fail(e.code, `「${rm.name}」裡找不到學生「${x}」。這個教室的學生：${students.map(s => s.name).join('、')}`); }
+    catch (e) { throw fail(e.code, fam ? `家人裡找不到「${x}」。你的家人：${students.map(s => s.name).join('、')}` : `「${rm.name}」裡找不到學生「${x}」。這個教室的學生：${students.map(s => s.name).join('、')}`); }
   });
+  // 家人：兩邊都寫好的走 FAM_ROOM；還在舊的「家人」教室、兩邊還沒寫好的，我是那個教室的教練的話照舊透過教室放
+  const roomFor = uid => !fam ? rm.id : ctx.pairs.has(uid) || !(ctx.old && ctx.old.mine && ctx.old.members.includes(uid)) ? FAM_ROOM : ctx.old.id;
   const targets = [...new Map(picked.map(x => [x.uid, x])).values()];
   const payload = JSON.stringify({ plan: planToJson(p, lib2), days });
   if (payload.length > 300000) throw fail('invalid', '這份課表太大了，沒辦法指派。');
   const assigned = [], failed = [];
   for (const x of targets) {   // 一個人送一次（雲端的規則是一筆一筆核對的）
-    try { await session.commit([{ set: `users/${x.uid}/inbox/${autoId()}`, data: { from: me, fromName: String(ctx.me.name || session.name || '').slice(0, 60), room: rm.id, d: payload, _u: Date.now() }, serverTime: ['_s'] }]); assigned.push(x.name); }
+    try { await session.commit([{ set: `users/${x.uid}/inbox/${autoId()}`, data: { from: me, fromName: String(ctx.me.name || session.name || '').slice(0, 60), room: roomFor(x.uid), d: payload, _u: Date.now() }, serverTime: ['_s'] }]); assigned.push(x.name); }
     catch (e) { failed.push({ name: x.name, error: e.message }); }
   }
   if (failed.length && !assigned.length) throw fail('cloud', '沒有指派成功。', failed.map(f => `${f.name}：${f.error}`));

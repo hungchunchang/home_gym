@@ -94,11 +94,11 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     a.risk && a.risk.h === '風險提醒' && a.risk.icon && eq(a.risk.li, RISKS) && a.risk.bg === 'rgb(255, 241, 227)' && a.risk.border === '2px', a.risk);
   check('A6 at the bottom: "sign in with Google" and "use it without signing in"; the footer row has the purpose of signing in and the links to the privacy policy and the terms (new tab, noopener)',
     a.acts === TWO && a.foot === FOOT && /同步自己的紀錄/.test(a.footNote), { acts: a.acts, foot: a.foot, note: a.footNote });
-  check('A7 the nav has one more item "說明", last before settings; on this first screen the highlighted item is still the home one', a.tabs === '訓練計劃|課表|動作影片|紀錄|教室|說明|設定' && f.tabs === a.tabs && a.on === '訓練計劃' && f.on === '訓練計劃', { tabs: a.tabs, on: a.on, f });
+  check('A7 the nav has one more item "說明", last before settings; on this first screen the highlighted item is still the home one', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '訓練計劃' && f.on === '訓練計劃', { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
   let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .page-head p'), priv: __inView('.ab-foot a[href="/privacy"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .ab-risk'), steps: __inView('.ab-steps'), order: [...document.querySelectorAll('.about > *')].map(e => e.className.split(' ').pop()).join('|') }));
   check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav; the name, the sentence, the three steps, the risk notice, the sign-in button and the privacy link are all on the first screen without scrolling (the longer connector section comes after them)',
-    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.name && lay.lead && lay.steps && lay.risk && lay.priv && lay.btn && lay.chipFit && lay.rows === 7 && lay.order === 'page-head|card|ab-risk|ab-acts|ab-foot|ab-connect', lay);
+    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.name && lay.lead && lay.steps && lay.risk && lay.priv && lay.btn && lay.chipFit && lay.rows === 8 && lay.order === 'page-head|card|ab-risk|ab-acts|ab-foot|ab-connect', lay);
   await A.shot(path.join(OUT, 'about-1728.png'));
   await A.size(1280, 800); lay = await A.ev(() => __lay());
   check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.chipFit, lay);
