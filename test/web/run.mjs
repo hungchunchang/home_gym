@@ -49,7 +49,6 @@ if (shard) {
 if (has('list')) { console.log(picked.join('\n')); process.exit(0); }
 if (!picked.length) { console.log('這一份沒有要跑的測試。'); process.exit(0); }
 
-const BASE = +(process.env.WEB_PORT_BASE || 9100);
 const conc = Math.max(1, +opt('concurrency', process.env.WEB_TEST_CONCURRENCY || Math.min(4, Math.floor(os.cpus().length / 2))));
 const timeoutSec = +opt('timeout', process.env.WEB_TEST_TIMEOUT || 600);
 
