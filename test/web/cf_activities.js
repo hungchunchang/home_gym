@@ -16,18 +16,20 @@ const DONE_JS = FIX.DONE_INBOX ? '' : `window.DONE_INBOX = ${JSON.stringify(DONE
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* 整頁的截圖（不只看得到的那一塊） */
-const full = async (p, file) => { const s = await p.ev(() => { window.scrollTo(0, 0); return [document.documentElement.clientWidth, Math.max(document.documentElement.scrollHeight, innerHeight)]; }); await sleep(250);
+const full = async (p, file) => { const s = await p.ev(async () => { window.scrollTo(0, 0); await __calm(); return [document.documentElement.clientWidth, Math.max(document.documentElement.scrollHeight, innerHeight)]; });
   const r = await p.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: s[0], height: s[1], scale: 1 } }); fs.writeFileSync(file, Buffer.from(r.result.data, 'base64')); };
 /* 把其他運動的那幾顆球捲到看得到的地方再截圖 */
-const shotActs = async (p, file) => { await p.ev(async () => { const b = document.querySelector('.ract-it.sel') || document.querySelector('.ract-it'); if (b) b.scrollIntoView({ block: 'center' }); await __t.sleep(350); }); await p.shot(file); };
+const shotActs = async (p, file) => { await p.ev(async () => { const b = document.querySelector('.ract-it.sel') || document.querySelector('.ract-it'); if (b) b.scrollIntoView({ block: 'center' }); await __calm(); }); await p.shot(file); };
 const NO_VOICE = `try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak() {}, cancel() {}, pause() {}, resume() {}, getVoices: () => [], addEventListener() {}, removeEventListener() {}, speaking: false, pending: false } }); window.SpeechSynthesisUtterance = function () {}; } catch (e) {}`;
+/* 換了視窗大小之後：等網頁真的是那個寬度，而且版面連續兩個畫面都沒變（resize 之後的 fitPanels、重畫都做完了），最多等 2 秒 */
+const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;
+  for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
 const PRE = `(() => { ${NO_VOICE} })();`, PRE_A = `(() => { ${NO_VOICE} ${DONE_JS} })();`;
 /* 只在自己裝置上用的那一頁：用瀏覽器的沙箱資料夾（OPFS）頂替「選擇資料夾」選到的資料夾 */
 const PRE_L = `(() => { ${NO_VOICE} ${DONE_JS} if (location.protocol === 'http:') window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('ACT', { create: true }); })();`;
 
 /* 網頁裡用的小工具 */
 const TOOLS = () => {
-  const sl = ms => new Promise(r => setTimeout(r, ms));
   const txt = e => e ? e.textContent.trim() : null;
   /* 到紀錄頁的某一個畫面。week、month 給那一週、那個月裡的任何一天 */
   window.__stats = async (patch = {}) => {
@@ -35,8 +37,18 @@ const TOOLS = () => {
     if (typeof p.week === 'string') p.week = mondayOf(parseYmd(p.week));
     if (typeof p.month === 'string') { const d = parseYmd(p.month); p.month = new Date(d.getFullYear(), d.getMonth(), 1); }
     Object.assign(statsState, p);
-    if (location.hash !== '#/stats') { location.hash = '#/stats'; await sl(400); } else { refresh(); await sl(300); }
+    const old = document.querySelector('#main > *');
+    if (location.hash !== '#/stats') location.hash = '#/stats'; else refresh();
+    await __t.until(() => document.querySelector('#main > *') !== old);   // 換網址的話，等 hashchange 把畫面換掉
+    await __calm();
   };
+  /* 等網頁畫好（不是固定等幾百毫秒）：紀錄頁點下去是當場重畫，再等兩個畫面讓版面算好；窄螢幕選了東西會平順地捲到右邊那一欄，等捲動停下來 */
+  window.__calm = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
+  /* 刪除：按「刪除」等確認的視窗出來，按確認之後等「紀錄已刪除」的提示（刪完當場重畫） */
+  window.__del = async root => { await __t.click('刪除', root); await __t.until(() => __t.modal()); const n = window.__toasts.length; await __t.click('刪除', __t.modal()); await __t.until(() => window.__toasts.length > n && !__t.modal()); await __calm(); };
+  /* 從別的頁面到教室：教室那一頁一畫出來就會去讀一次教室和人（peopleAt 歸零就是叫它重讀），等讀好、重畫完 */
+  window.__rooms = async () => { const old = document.querySelector('#main > *'); if (location.hash !== '#/settings') { location.hash = '#/settings'; await __t.until(() => document.querySelector('#main > *') !== old); }
+    cloud.peopleAt = 0; const t0 = Date.now(); location.hash = '#/rooms'; await __t.until(() => cloud.peopleAt >= t0); await __t.until(() => !cloud.busy && cloud.loaded && document.querySelector('#main .room, #main .room-invs'), 10000); await __calm(); };
   window.__panel = () => {
     const p = document.querySelector('.rsplit > .rpanel'); if (!p) return null;
     return { h2: txt(p.querySelector('h2')), sub: txt(p.querySelector('.rpanel-top p')), eye: txt(p.querySelector('.rbig-eye')), back: txt(p.querySelector('.ract-back')),
@@ -53,7 +65,7 @@ const TOOLS = () => {
   window.__geom = (noPanelH) => { window.scrollTo({ top: 0, behavior: 'instant' }); const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top + scrollY), Math.round(b.width), Math.round(b.height)]; };
     const pr = r(document.querySelector('.rsplit > .rpanel')); if (pr && noPanelH) pr[3] = 0;
     return JSON.stringify({ tabs: r(document.querySelector('.rtabs')), box: r(document.querySelector('.rday-box')), big: r(document.querySelector('.rbig')), balls: [...document.querySelectorAll('.rdone-it')].map(r), nav: r(document.querySelector('.rnav')), links: r(document.querySelector('.rmain > .rlinks')), panel: pr }); };
-  window.__ball = async i => { document.querySelectorAll('.rdone-it')[i].click(); await sl(300); };
+  window.__ball = async i => { document.querySelectorAll('.rdone-it')[i].click(); await __calm(); };
   window.__week = () => ({ title: txt(document.querySelector('.rbig h1')), sub: (document.querySelector('.rbig-sub') || { textContent: '' }).textContent, eye: txt(document.querySelector('.rbig-eye')),
     dots: [...document.querySelectorAll('.rweek-d')].map(x => { const d = x.querySelector('.rwdot'); return { did: d.classList.contains('did'), sel: d.classList.contains('sel'), btn: d.tagName === 'BUTTON' }; }),
     links: [...document.querySelectorAll('.rmain > .rlinks > *')].map(txt), panel: window.__panel() });
@@ -218,16 +230,16 @@ const TOOLS = () => {
   const allAct = days.filter(x => x >= weekOf(D_ACT) && x <= add(weekOf(D_ACT), 6)).every(x => !logDates.includes(x));
   check('T5c the "sets per exercise this week" link is only offered when the week has a workout', wk.links.some(t => /每個動作做了幾組/.test(t)) === !allAct, { links: wk.links, allAct });
   const gw0 = await A.ev(() => __geom());
-  await A.ev(async () => { window.__aside = document.querySelector('.rsplit > .rpanel'); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); });
+  await A.ev(async () => { window.__aside = document.querySelector('.rsplit > .rpanel'); document.querySelector('.rpanel button.rpitem').click(); await __calm(); });
   pn = await A.ev(() => __panel());
   check('T5d opening it shows the same details in the same panel (the panel itself is not replaced and nothing moves), with a button back to the day', pn.h2 === '晚飯後散步' && pn.sub === '走路・19:30' && same(pn.rows.slice(0, 3), [['時間', '30 分鐘'], ['距離', '2.4 公里'], ['配速', '12:30／公里']]) && pn.back.startsWith(eye(D_ACT)) && same(pn.btns, [pn.back, '刪除']) && await A.ev(() => window.__aside === document.querySelector('.rsplit > .rpanel')) && await A.ev(() => __geom()) === gw0, pn);
-  await A.ev(async () => { document.querySelector('.ract-back').click(); await __t.sleep(300); });
+  await A.ev(async () => { document.querySelector('.ract-back').click(); await __calm(); });
   pn = await A.ev(() => __panel());
   check('T5e the back button returns to that day\'s list, again without anything moving', pn.h2 === '這一天有運動' && pn.items.length === 1 && pn.back === null && await A.ev(() => __geom()) === gw0, pn);
   wk = await A.ev(async x => { await __stats({ tab: 'week', week: x, sub: x }); return __week(); }, D_BOTH);
   const exItems = wk.panel.items.filter(i => !i.act), acItems = wk.panel.items.filter(i => i.act);
   check('T5f a day with both: the panel keeps its exercise count, adds the activities to the line, and lists them after the exercises', /^做了 \d+ 個動作$/.test(wk.panel.h2) && /；跑步 5\.01 公里、游泳 800 公尺、單車 25\.3 公里$/.test(wk.panel.sub) && exItems.length > 0 && acItems.map(i => i.act).join() === 'running,swimming,cycling' && same(wk.panel.items.slice(exItems.length), acItems) && wk.panel.btns.includes('修改這一天的紀錄'), wk.panel);
-  await A.ev(async () => { const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 1e6; await __t.sleep(200); });
+  await A.ev(async () => { const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 1e6; await __t.frames(2); });
   await A.shot(path.join(OUT, 'act-week-both-1728.png'));
   await A.ev(async x => { await __stats({ tab: 'week', week: x, sub: x }); }, D_ACT);
   await A.shot(path.join(OUT, 'act-week-1728.png'));
@@ -240,7 +252,7 @@ const TOOLS = () => {
     moSeen.push([d, cell, m.title]); if (!cell || cell.btn !== want || !new RegExp(`運動了 ${n} 天$`).test(m.title) || Object.values(m.days).filter(x => x.btn).length !== n) moOk = false;
   }
   check('T6a this month: the same days are coloured and counted', moOk, moSeen);
-  let mo = await A.ev(async x => { await __stats({ tab: 'month', month: x, sub: x }); const g = __geom(); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); return { m: __month(), still: __geom() === g }; }, D_ACT);
+  let mo = await A.ev(async x => { await __stats({ tab: 'month', month: x, sub: x }); const g = __geom(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return { m: __month(), still: __geom() === g }; }, D_ACT);
   check('T6b choosing the activity-only day in the month and opening its activity works the same way', mo.m.days[dayNo(D_ACT)].sel && mo.m.panel.h2 === '晚飯後散步' && mo.m.panel.back.startsWith(eye(D_ACT)) && mo.still, mo);
   await A.ev(async x => { await __stats({ tab: 'month', month: x, sub: x }); }, D_ACT);
   await A.shot(path.join(OUT, 'act-month-1728.png'));
@@ -251,26 +263,26 @@ const TOOLS = () => {
   // ---------- T7 三種寬度 ----------
   const wide = {};
   for (const [w, hh] of [[1728, 1000], [1280, 900], [390, 844]]) {
-    await A.size(w, hh); await sleep(200);
+    await A.size(w, hh); await steady(A, w);
     const o = {};
-    o.day = await A.ev(async (d, n) => { await __stats({ day: d }); const g = __geom(true); await __ball(n); await __t.sleep(500); const g2 = __geom(true); return { over: __t.overflow(), still: g === g2, panelH: Math.round(document.querySelector('.rsplit > .rpanel').getBoundingClientRect().height), ballW: Math.round(document.querySelector('.ract-it').getBoundingClientRect().width), rowOk: [...document.querySelectorAll('.ract-row')].every(r => r.scrollWidth <= r.clientWidth + 1) }; }, D_BOTH, nEx);
-    if (w !== 1728) { await A.ev(async (d, n) => { await __stats({ day: d, pick: n }); await __t.sleep(200); }, D_BOTH, nEx); await full(A, path.join(OUT, `act-day-${w}.png`)); }
-    else { await A.ev(async d => { await __stats({ day: d, pick: 3 }); await __t.sleep(200); }, D_TYPES); await shotActs(A, path.join(OUT, 'act-types-1728.png')); }
+    o.day = await A.ev(async (d, n) => { await __stats({ day: d }); const g = __geom(true); await __ball(n); const g2 = __geom(true); return { over: __t.overflow(), still: g === g2, panelH: Math.round(document.querySelector('.rsplit > .rpanel').getBoundingClientRect().height), ballW: Math.round(document.querySelector('.ract-it').getBoundingClientRect().width), rowOk: [...document.querySelectorAll('.ract-row')].every(r => r.scrollWidth <= r.clientWidth + 1) }; }, D_BOTH, nEx);
+    if (w !== 1728) { await A.ev(async (d, n) => { await __stats({ day: d, pick: n }); }, D_BOTH, nEx); await full(A, path.join(OUT, `act-day-${w}.png`)); }
+    else { await A.ev(async d => { await __stats({ day: d, pick: 3 }); }, D_TYPES); await shotActs(A, path.join(OUT, 'act-types-1728.png')); }
     o.types = await A.ev(async d => { await __stats({ day: d }); await __ball(5); return { over: __t.overflow(), n: document.querySelectorAll('.ract-it').length }; }, D_TYPES);
-    o.week = await A.ev(async d => { await __stats({ tab: 'week', week: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
-    o.month = await A.ev(async d => { await __stats({ tab: 'month', month: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
+    o.week = await A.ev(async d => { await __stats({ tab: 'week', week: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
+    o.month = await A.ev(async d => { await __stats({ tab: 'month', month: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
     wide[w] = o;
   }
   check('T7a 1728, 1280 and 390 wide: no sideways overflow in daily (both kinds, and all ten types), this week and this month, with an activity open', Object.values(wide).every(o => o.day.over <= 0 && o.types.over <= 0 && o.types.n === 10 && o.week.over <= 0 && o.month.over <= 0 && o.day.rowOk), wide);
   check('T7b at every width, choosing an activity leaves everything else in place; on the two wide layouts the panel keeps its fixed height', Object.values(wide).every(o => o.day.still) && wide[1728].day.panelH > 300 && wide[1280].day.panelH > 300, wide);
-  await A.size(1728, 1000); await sleep(200);
+  await A.size(1728, 1000); await steady(A, 1728);
 
   // ---------- T8 刪除 ----------
   const swimId = idOf(D_BOTH, 'swimming'), rideId = idOf(D_BOTH, 'cycling');
   let del = await A.ev(async (d, n) => { await __stats({ day: d }); await __ball(n); const g = __geom(); await __t.click('刪除', document.querySelector('.rsplit > .rpanel')); const m = __t.modal(), out = { title: m.querySelector('h2').textContent, msg: m.querySelector('.modal-msg').textContent, btns: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|') };
-    await __t.click('取消', m); await __t.sleep(300); out.kept = S.activities.size; out.still = __geom() === g; return out; }, D_BOTH, nEx + 1);
+    await __t.click('取消', m); await __t.until(() => !__t.modal()); await __calm(); out.kept = S.activities.size; out.still = __geom() === g; return out; }, D_BOTH, nEx + 1);
   check('T8a "delete" asks first with the page\'s own dialog, naming the day and the activity; cancelling keeps it', del.title === '刪除這筆運動紀錄？' && /「游泳」的紀錄會永久刪除/.test(del.msg) && del.btns === '取消|刪除' && del.kept === 15 && del.still, del);
-  del = await A.ev(async id => { const g = __geom(); await __t.click('刪除', document.querySelector('.rsplit > .rpanel')); await __t.click('刪除', __t.modal()); await __t.sleep(500); const out = { has: S.activities.has(id), db: await DB.has('activities', id), toast: __t.lastToast(), day: __day(), still: __geom() === g.replace(/,\[[^\]]*\]\],"nav"/, '],"nav"') }; await __settle(); return out; }, swimId);
+  del = await A.ev(async id => { const g = __geom(); await __del(document.querySelector('.rsplit > .rpanel')); const out = { has: S.activities.has(id), db: await DB.has('activities', id), toast: __t.lastToast(), day: __day(), still: __geom() === g.replace(/,\[[^\]]*\]\],"nav"/, '],"nav"') }; await __settle(); return out; }, swimId);
   srv = await admin(`users/${an.uid}/activities`);
   let gone = await admin(`users/${an.uid}/gone/activities_${docId(swimId)}`);
   check('T8b confirming removes it from this device at once: the ball is gone, the others stay, the line under the headline no longer mentions it', !del.has && !del.db && del.toast === '紀錄已刪除' && del.day.balls.filter(b => b.mine).map(b => b.act).join() === 'running,cycling' && /；跑步 5\.01 公里、單車 25\.3 公里$/.test(del.day.sub), del);
@@ -288,14 +300,17 @@ const TOOLS = () => {
   srv = await admin(`users/${an.uid}/activities`); gone = await admin(`users/${an.uid}/gone/activities_${docId(swimId)}`);
   await A.ev(() => __sync());
   check('T8g a record put back on one device (restored from a backup) is uploaded, its "gone" mark is cleared, and the other device gets it again', up.r === 1 && up.has && up.dirty === 0 && srv.length === 14 && same(JSON.parse(srv.find(d => d.data.id === swimId).data.d), swimRec) && gone.length === 0 && await A.ev(id => S.activities.has(id), swimId), { up, n: srv.length, gone });
-  del = await A.ev(async (d, id) => { await __stats({ tab: 'week', week: d, sub: d }); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); await __t.click('刪除', document.querySelector('.rsplit > .rpanel')); await __t.click('刪除', __t.modal()); await __t.sleep(500); const w = __week(); await __settle(); return { has: S.activities.has(id), w }; }, D_ACT, idOf(D_ACT, 'walking'));
+  del = await A.ev(async (d, id) => { await __stats({ tab: 'week', week: d, sub: d }); document.querySelector('.rpanel button.rpitem').click(); await __calm(); await __del(document.querySelector('.rsplit > .rpanel')); const w = __week(); await __settle(); return { has: S.activities.has(id), w }; }, D_ACT, idOf(D_ACT, 'walking'));
   check('T8f deleting the only activity of a day from the week view: that day is no longer a day with exercise', !del.has && del.w.dots[wdIdx(D_ACT)].did === false && (await admin(`users/${an.uid}/gone`)).filter(g => g.data.st === 'activities').length === 2 && !((await admin(`users/${an.uid}`))[0].data.days || []).includes(D_ACT), del.w);
 
   // ---------- T9 看別人的（教練看學生）：看得到、不能刪 ----------
-  await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.sleep(1500);
-    const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r); await __t.sleep(1500); });
+  await A.ev(async () => { await __t.go('#/rooms'); await __t.until(() => __t.find('＋ 開一個教室')); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md);
+    await __t.until(() => __t.lastToast() === '已開了「週六班」' && [...document.querySelectorAll('.room h2')].some(x => x.textContent === '週六班'), 10000);
+    const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r);
+    await __t.until(() => __t.lastToast() === '已邀請 bao@example.com', 10000); });
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
-  await B.ev(async () => { location.hash = '#/settings'; await __t.sleep(200); cloud.peopleAt = 0; location.hash = '#/rooms'; await __t.sleep(400); for (let i = 0; i < 80 && cloud.peopleAt === 0; i++) await __t.sleep(50); await __t.sleep(900); await __t.click('加入'); await __t.sleep(1500); });
+  await B.ev(async () => { await __rooms(); await __t.until(() => __t.find('加入', document.querySelector('.room-invs') || undefined), 10000); await __t.click('加入', document.querySelector('.room-invs'));
+    await __t.until(() => __t.lastToast() === '已加入「週六班」', 10000); });
   const bao = await person('b1', 'bao@example.com', '阿寶');
   let empty = await B.ev(async () => { await __stats({}); return __day(); });
   const bRecs = await seed(bao, [act(TODAY, '08:00', 'cardio', '有氧舞蹈', 2400, { avgHr: 131, calories: 280 }), act(add(TODAY, -1), '18:10', 'walking', '', 2700, { distanceM: 3100 })]);
@@ -306,12 +321,12 @@ const TOOLS = () => {
   check('T9b every tab still draws for that person (week, month, each exercise, muscles)', Object.values(bTabs).every(Boolean) && B.errs.length === 0, { bTabs, errs: B.errs });
   const bProf = (await admin(`users/${bao.uid}`))[0].data.days || [];
   check('T9c their summary lists the activity days, so the classroom card shows them', same(bProf, [add(TODAY, -1), TODAY]), bProf);
-  let peek = await A.ev(async uid => { cloud.cache.clear(); location.hash = '#/settings'; await __t.sleep(200); cloud.peopleAt = 0; location.hash = '#/rooms'; await __t.sleep(400); for (let i = 0; i < 80 && cloud.peopleAt === 0; i++) await __t.sleep(50); await __t.sleep(900);
-    await openPerson(uid); await __t.sleep(600); await __stats({ who: uid }); const d = __day(); const out = { who: [...document.querySelectorAll('.rwho-b.on')].map(b => b.textContent).join(), ds: DS !== S, day: d, toast: __t.lastToast(), people: cloud.people.map(p => p.name), card: [...document.querySelectorAll('.fam-card')].length };
-    await __stats({ tab: 'week', who: uid }); const w = __week(); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); out.week = w; out.opened = __panel(); return out; }, bao.uid);
+  let peek = await A.ev(async uid => { cloud.cache.clear(); await __rooms(); await __t.until(() => cloud.people.some(p => p.uid === uid), 10000);
+    await openPerson(uid); await __t.until(() => document.querySelector('.rtop'), 10000); await __stats({ who: uid }); const d = __day(); const out = { who: [...document.querySelectorAll('.rwho-b.on')].map(b => b.textContent).join(), ds: DS !== S, day: d, toast: __t.lastToast(), people: cloud.people.map(p => p.name), card: [...document.querySelectorAll('.fam-card')].length };
+    await __stats({ tab: 'week', who: uid }); const w = __week(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); out.week = w; out.opened = __panel(); return out; }, bao.uid);
   check('T9d the coach looking at the student sees the activities in daily and in the week, with their details', peek.who === '阿寶' && peek.ds && peek.day.title === '今天有運動' && peek.day.balls.length === 1 && peek.day.balls[0].act === 'cardio' && same(peek.day.panel.rows, [['時間', '40 分鐘'], ['平均心率', '131 下／分'], ['卡路里', '280 大卡'], ['來源', '手動輸入']]) && peek.week.dots.filter(d => d.did).length >= 1 && peek.opened.rows.length >= 2, peek);
   check('T9e …read-only: no delete button anywhere', !!peek.day.panel && !peek.day.panel.btns.includes('刪除') && !peek.opened.btns.includes('刪除') && peek.opened.btns.length === 1 && (await admin(`users/${bao.uid}/activities`)).length === bRecs.length, { day: peek.day.panel && peek.day.panel.btns, opened: peek.opened.btns });
-  await A.ev(async () => { await openPerson(cloud.user.uid); await __t.sleep(400); });
+  await A.ev(async () => { await openPerson(cloud.user.uid); await __calm(); });
 
   // ---------- T10 舊資料庫升級、備份、資料夾、清除（只在這台裝置上的那一頁，沒有雲端）----------
   const L = await open(srvL.url + '/' + encodeURIComponent('運動筆記.html'), 'actL', { pre: PRE_L });
@@ -319,7 +334,8 @@ const TOOLS = () => {
   /* 改版之前的資料庫（版本 1，沒有 activities）：把這台裝置的資料庫照原樣搬回版本 1 的格式，再放一段影片和它的檔案。
      在同一個網站的另一頁（找不到的那一頁）做，網頁本身先離開，資料庫才不會開著 */
   const DBN = await L.ev(() => APP.dbName);
-  await L.send('Page.navigate', { url: srvL.url + '/no-such-page' }); await sleep(800);
+  await L.send('Page.navigate', { url: srvL.url + '/no-such-page' });
+  for (let i = 0; i < 100 && !await L.ev(() => location.pathname === '/no-such-page' && document.readyState === 'complete').catch(() => false); i++) await sleep(50);   // 等那一頁開好（網頁本身已經離開、資料庫關了）
   const old = await L.ev(async name => {
     const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const done = t => new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
@@ -355,11 +371,11 @@ const TOOLS = () => {
     await __t.go('#/settings'); const line = [...document.querySelectorAll('#main p')].map(p => p.textContent).find(t => t.startsWith('目前有：'));
     return { err, r, acts: S.activities.size, db: (await DB.all('activities')).length, plans: S.plans.size, logs: S.logs.size, line }; });
   check('T10c a backup made before activities existed still restores, and leaves the activities on this device alone; settings count them', bk.err === null && bk.r.activities === 0 && bk.r.plans === 3 && bk.acts === 3 && bk.db === 3 && /訓練紀錄 \d+ 筆、其他運動 3 筆、影片 1 段/.test(bk.line), bk);
-  const fold = await L.ev(async () => { await __t.go('#/settings'); await __t.click('選擇資料夾'); await __t.sleep(1800); await vdirSave(); await __t.sleep(300);
+  const fold = await L.ev(async () => { await __t.go('#/settings'); await __t.click('選擇資料夾'); await __t.until(() => __toasts.includes('影片改存在資料夾了'), 10000); await vdirSave();
     let data = null; try { const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('ACT'); data = JSON.parse(await (await (await root.getFileHandle(FS_DATA)).getFile()).text()); } catch (e) { data = { err: String(e) }; }
     return { state: vdir.state, acts: (data.activities || []).map(a => a.id).sort(), logs: (data.logs || []).length, err: data.err || null }; });
   check('T10d with a video folder chosen, the copy of the records kept in the folder includes the activities', fold.state === 'ok' && same(fold.acts, three.map(a => a.id).sort()) && fold.logs >= 4, fold);
-  const clr = await L.ev(async () => { await __t.go('#/settings'); await __t.click('清除全部資料…'); await __t.sleep(400); const m = __t.modal(), msg = m.querySelector('.modal-msg').textContent; m.querySelector('input').value = '全部刪除'; await __t.click('永久刪除', m); await __t.sleep(1500);
+  const clr = await L.ev(async () => { await __t.go('#/settings'); await __t.click('清除全部資料…'); await __t.until(() => __t.modal()); const m = __t.modal(), msg = m.querySelector('.modal-msg').textContent; m.querySelector('input').value = '全部刪除'; await __t.click('永久刪除', m); await __t.until(() => __toasts.includes('已清除全部資料'), 10000);
     return { msg, acts: S.activities.size, db: (await DB.all('activities')).length, logs: (await DB.all('logs')).length, toast: __toasts.includes('已清除全部資料') }; });
   check('T10e "clear all data" says how many activities will go and clears them with everything else', /3 筆其他運動、/.test(clr.msg) && clr.acts === 0 && clr.db === 0 && clr.toast, clr);
 

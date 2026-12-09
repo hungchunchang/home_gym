@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const TMP = process.env.HOME_GYM_TEST_TMP || path.join(os.tmpdir(), 'home-gym-web');
 fs.mkdirSync(TMP, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.md': 'text/markdown; charset=utf-8' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.md': 'text/markdown; charset=utf-8' };
 
 async function backend(port, { site, env } = {}) {
   const dev = path.join(ROOT, 'server', 'dev.mjs');
@@ -18,13 +18,13 @@ async function backend(port, { site, env } = {}) {
   const log = [];
   const proc = spawn(process.execPath, [dev, '--port', String(port), '--site', site || empty, '--db', db], { cwd: ROOT, env: { ...process.env, DEV_LOGIN: '1', NODE_NO_WARNINGS: '1', ...(env || {}) }, stdio: ['ignore', 'pipe', 'pipe'] });
   proc.stdout.on('data', d => log.push(String(d))); proc.stderr.on('data', d => log.push(String(d)));
-  let dead = false; proc.on('exit', () => { dead = true; });
+  let dead = false; const exited = new Promise(r => proc.once('exit', () => { dead = true; r(); }));
   process.on('exit', () => { try { proc.kill(); } catch (e) {} });
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; ; i++) {
-    if (dead || i > 300) throw new Error('後端沒有開起來：\n' + log.join(''));
+    if (dead || i > 1200) throw new Error('後端沒有開起來：\n' + log.join(''));
     try { const r = await fetch(url + '/api/me'); if (r.ok) break; } catch (e) { /* 還沒好 */ }
-    await sleep(100);
+    await sleep(25);
   }
   /* 直接看資料庫裡的文件（跟模擬器的管理介面一樣的用途）：給集合的路徑回那個集合裡的全部，給文件的路徑回那一份（沒有就是空的） */
   const admin = async p => {
@@ -51,7 +51,8 @@ async function backend(port, { site, env } = {}) {
     const call = async (method, p, body) => { const x = await fetch(url + p, { method, headers: { cookie, ...(method === 'GET' ? {} : { 'content-type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); let j = null; try { j = await x.json(); } catch (e) {} return { status: x.status, json: j }; };
     return { cookie, call, read: ops => call('POST', '/api/read', { ops }), commit: writes => call('POST', '/api/commit', { writes }) };
   };
-  const close = async () => { try { proc.kill(); } catch (e) {} await sleep(200); for (const f of [db, db + '-wal', db + '-shm', db + '-journal']) { try { fs.rmSync(f, { force: true }); } catch (e) {} } };
+  // 等後端真的結束（資料庫檔案關好了，最多 2 秒）再刪暫存的資料庫
+  const close = async () => { try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(2000)]); for (const f of [db, db + '-wal', db + '-shm', db + '-journal']) { try { fs.rmSync(f, { force: true }); } catch (e) {} } };
   return { url, db, admin, put, count, as, close, log };
 }
 
@@ -81,16 +82,19 @@ function front(dir, api, hook) {
         });
       });
     });
-    const out = { seen, close: () => new Promise(r => { srv.closeAllConnections && srv.closeAllConnections(); srv.close(() => r()); }) };
+    const out = { seen, close: () => new Promise(r => { srv.closeAllConnections && srv.closeAllConnections(); srv.close(() => r()); setTimeout(r, 3000); }) };
     srv.listen(0, '127.0.0.1', () => { out.url = 'http://127.0.0.1:' + srv.address().port; out.port = srv.address().port; res(out); });
   });
 }
 
 /* 每個測試檔都要的：網頁裡等同步做完、用假帳號登入（後端的測試登入，登入完照開網頁時的做法重新問一次「我是誰」） */
 const HELP = () => {
-  window.__settle = async () => { await __t.sleep(700); for (let i = 0; i < 300; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(100); }
-    for (let i = 0; i < 700 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(100);
-    await __t.sleep(900); };
+  // 等同步做完：先等網頁靜下來（最多 0.7 秒），再看雲端：還在載入、還在忙、還有沒送出去的，就每 25 毫秒看一次（跟以前一樣最多 30 秒、70 秒），
+  // 最後再等網頁把同步回來的東西畫好、靜下來（最多 0.9 秒）。以前是固定等 0.7 秒和 0.9 秒。
+  window.__settle = async () => { const idle = (ms, q) => __t.idle ? __t.idle(ms, q) : __t.sleep(ms);
+    await idle(700, 100); for (let i = 0; i < 1200; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(25); }
+    for (let i = 0; i < 2800 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(25);
+    await idle(900, 100); };
   window.__signIn = async (sub, email, name) => {
     const r = await fetch('/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub, email, name }) });
     if (!r.ok) throw new Error('測試登入沒有成功：' + r.status);

@@ -3,22 +3,34 @@
 // 瀏覽器是靜音的無頭 Chrome，語音朗讀整個擋掉。網頁裡算出來的個人最佳，拿專案的 cli/lib/bests.mjs 在這裡算一次對答案。
 //   node test/web/cf_bests.js      CF_PORT=後端的埠（預設 9720）  DEPLOY_DIR=放網頁的資料夾（沒給就自己準備一份；這個測試不會改它）  OUT_DIR=截圖放哪裡
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
-const { open, sleep } = require('./lib/cdp.js'); const { backend, front, HELP, ROOT } = require('./lib/env.js');
+const { open } = require('./lib/cdp.js'); const { backend, front, HELP, ROOT } = require('./lib/env.js');
 const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = prepare(); const OUT = outDir('cf_bests');
 const PORT = +(process.env.CF_PORT || 9720), DEPLOY = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const NO_VOICE = `try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak() {}, cancel() {}, pause() {}, resume() {}, getVoices: () => [], addEventListener() {}, removeEventListener() {}, speaking: false, pending: false } }); window.SpeechSynthesisUtterance = function () {}; } catch (e) {}`;
 const PRE = `(() => { ${NO_VOICE} })();`;
+/* 換了視窗大小之後：等網頁真的是那個寬度，而且版面連續兩個畫面都沒變（resize 之後的 fitPanels、重畫都做完了），最多等 2 秒 */
+const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;
+  for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
 
 /* 網頁裡用的小工具 */
 const TOOLS = () => {
-  const sl = ms => new Promise(r => setTimeout(r, ms));
   const txt = e => e ? e.textContent.trim() : null;
+  /* 等網頁畫好（不是固定等幾百毫秒）：紀錄頁點下去是當場重畫，再等兩個畫面讓版面算好；有捲動的話，等它停下來 */
+  window.__calm = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
   window.__stats = async (patch = {}) => {
     Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, pick: 0, day: null, ...patch });
-    if (location.hash !== '#/stats') { location.hash = '#/stats'; await sl(400); } else { refresh(); await sl(300); }
+    const old = document.querySelector('#main > *');
+    if (location.hash !== '#/stats') location.hash = '#/stats'; else refresh();
+    await __t.until(() => document.querySelector('#main > *') !== old);   // 換網址的話，等 hashchange 把畫面換掉
+    await __calm();
   };
+  /* 刪除：按「刪除」等確認的視窗出來，按確認之後等「紀錄已刪除」的提示（刪完當場重畫） */
+  window.__del = async (root, btn = '刪除') => { await __t.click(btn, root); await __t.until(() => __t.modal()); const n = window.__toasts.length; await __t.click('刪除', __t.modal()); await __t.until(() => window.__toasts.length > n && !__t.modal()); await __calm(); };
+  /* 從別的頁面到教室：教室那一頁一畫出來就會去讀一次教室和人（peopleAt 歸零就是叫它重讀），等讀好、重畫完 */
+  window.__rooms = async () => { const old = document.querySelector('#main > *'); if (location.hash !== '#/settings') { location.hash = '#/settings'; await __t.until(() => document.querySelector('#main > *') !== old); }
+    cloud.peopleAt = 0; const t0 = Date.now(); location.hash = '#/rooms'; await __t.until(() => cloud.peopleAt >= t0); await __t.until(() => !cloud.busy && cloud.loaded && document.querySelector('#main .room, #main .room-invs'), 10000); await __calm(); };
   /* 把編好的資料放進這台裝置（跟網頁自己存的寫法一樣：記憶體裡一份、資料庫裡一份） */
   window.__seed = async ({ exercises = [], logs = [], activities = [] }) => {
     for (const e of exercises) { S.exercises.set(e.id, e); await DB.put('exercises', e); }
@@ -37,7 +49,7 @@ const TOOLS = () => {
     groups: [...document.querySelectorAll('.rbest-g')].map(g => ({ key: g.dataset.group, name: txt(g.querySelector('.rbest-h h2')), help: !!g.querySelector('.rbest-h .help-b'), dot: getComputedStyle(g.querySelector('.rbest-h > i')).backgroundColor, icon: !!g.querySelector('.rbest-h > i svg path'),
       rows: [...g.querySelectorAll('.rbest-row')].map(r => ({ k: r.dataset.best, tag: r.tagName, label: txt(r.querySelector('b')), text: txt(r.querySelector('.rbest-v')), date: txt(r.querySelector('.rbest-d')), sel: r.classList.contains('sel'), pressed: r.getAttribute('aria-pressed') })) })),
     panel: window.__panel(), empty: txt(document.querySelector('#main .empty h2')), ps: document.querySelectorAll('.rbest p').length });
-  window.__row = async k => { const r = document.querySelector(`.rbest-row[data-best="${k}"]`); if (!r) throw new Error('沒有這一列：' + k); r.click(); await sl(250); };
+  window.__row = async k => { const r = document.querySelector(`.rbest-row[data-best="${k}"]`); if (!r) throw new Error('沒有這一列：' + k); r.click(); await __calm(); };
   /* 畫面上每一塊在哪裡（整頁的座標）：點來點去之後要一模一樣 */
   window.__geom = () => { const y0 = scrollY; const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top + y0), Math.round(b.width), Math.round(b.height)]; };
     return JSON.stringify({ tabs: r(document.querySelector('.rtabs')), exp: r(document.querySelector('.rtop > .btn:last-child')), big: r(document.querySelector('.rbig')), list: r(document.querySelector('.rbest')), groups: [...document.querySelectorAll('.rbest-g')].map(r), rows: [...document.querySelectorAll('.rbest-row')].map(r), panel: r(document.querySelector('.rsplit > .rpanel')), doc: document.documentElement.scrollHeight }); };
@@ -123,7 +135,7 @@ const TOOLS = () => {
   await L.ev(() => __stats({}));
   let row = await L.ev(() => __tabsRow()), tabs = await L.ev(() => __best().tabs);
   check('B2 five time tabs, then 動作｜肌群 and 最佳, all in one row at 1728 with 匯出紀錄 at the right end of the same row', tabs === '日|週|月|年|全部' && row.n === 5 && row.rows === 1 && row.expSameRow && row.expRight && row.clipped === 0, { tabs, row });
-  const gTop = await L.ev(async () => { const a = __geom(); document.querySelector('.rtop .rbest-b').click(); await __t.sleep(300); const b = __geom(); return [JSON.parse(a).tabs, JSON.parse(b).tabs, JSON.parse(a).exp, JSON.parse(b).exp]; });
+  const gTop = await L.ev(async () => { const a = __geom(); document.querySelector('.rtop .rbest-b').click(); await __calm(); const b = __geom(); return [JSON.parse(a).tabs, JSON.parse(b).tabs, JSON.parse(a).exp, JSON.parse(b).exp]; });
   check('B2b switching to 最佳 leaves the tab row and 匯出紀錄 exactly where they were', same(gTop[0], gTop[1]) && same(gTop[2], gTop[3]), gTop);
 
   // ---------- B3 左邊：一種運動一段，再來是訓練動作；內容跟 bests.mjs 算的一樣 ----------
@@ -159,7 +171,7 @@ const TOOLS = () => {
   check('B5b picking an exercise shows its name, the best set, that day\'s sets with a star on the one that set the best, the note, and links to the day and to the exercise',
     p6.panel.eye === '椅子深蹲' && p6.panel.h2 === '7.5 公斤 × 8 下' && p6.panel.sub === `${dtxt(D(6))}・陪練` && same(p6.panel.secs, ['這一次的每一組', '筆記']) && same(p6.panel.sets.map(s => s.t), ['第 1 組|6 下|7.5 公斤', '第 2 組|8 下|7.5 公斤', '第 3 組|12 下|5 公斤'])
     && same(p6.panel.sets.map(s => s.star), [false, true, false]) && p6.panel.note === '最後一組膝蓋有點痠' && same(p6.panel.links, ['到每日看這一天', '看這個動作的影片筆記']) && same(p6.panel.hrefs, ['#/exercise/bx-squat']) && p6.panel.label === '椅子深蹲的個人最佳', p6.panel);
-  const rowH = await L.ev(async () => { document.querySelector('.rbest-row.sel').scrollIntoView({ block: 'center' }); await __t.sleep(300); const r = [...document.querySelectorAll('.rsplit > .rpanel .rset')].map(e => Math.round(e.getBoundingClientRect().height)); return r; });
+  const rowH = await L.ev(async () => { document.querySelector('.rbest-row.sel').scrollIntoView({ block: 'center' }); await __calm(); const r = [...document.querySelectorAll('.rsplit > .rpanel .rset')].map(e => Math.round(e.getBoundingClientRect().height)); return r; });
   await L.shot(path.join(OUT, 'bests-strength-1728.png'));
   await L.ev(() => window.scrollTo(0, 0));
   check('B5b2 the star sits on the same line as its set: every set row has the same height', new Set(rowH).size === 1 && rowH.length === 3, rowH);
@@ -173,27 +185,27 @@ const TOOLS = () => {
 
   // ---------- B6 「?」：怎麼估的收在這裡，畫面上沒有說明句 ----------
   const help = await L.ev(async () => { const out = { ps: document.querySelectorAll('.rbest p').length, which: [...document.querySelectorAll('.rbest-g')].filter(g => g.querySelector('.help-b')).map(g => g.dataset.group) };
-    const run = document.querySelector('.rbest-g[data-group=running]'), pop = run.querySelector('.help-pop'); out.hidden = getComputedStyle(pop).display; run.querySelector('.help-b').click(); await __t.sleep(100); out.shown = getComputedStyle(pop).display; out.text = pop.textContent; out.label = run.querySelector('.help-b').getAttribute('aria-label');
-    const r = pop.getBoundingClientRect(); out.inView = r.left >= 0 && r.right <= innerWidth; run.querySelector('.help-b').click(); await __t.sleep(100); out.again = getComputedStyle(pop).display;
+    const run = document.querySelector('.rbest-g[data-group=running]'), pop = run.querySelector('.help-pop'); out.hidden = getComputedStyle(pop).display; run.querySelector('.help-b').click(); await __t.frames(1); out.shown = getComputedStyle(pop).display; out.text = pop.textContent; out.label = run.querySelector('.help-b').getAttribute('aria-label');
+    const r = pop.getBoundingClientRect(); out.inView = r.left >= 0 && r.right <= innerWidth; run.querySelector('.help-b').click(); await __t.frames(1); out.again = getComputedStyle(pop).display;
     out.st = document.querySelector('.rbest-g[data-group=strength-sets] .help-pop').textContent; return out; });
   check('B6 the estimate caveat sits behind a "?" beside the heading (running, cycling, swimming, exercises), not as a sentence on the page', help.ps === 0 && same(help.which, ['running', 'cycling', 'swimming', 'strength-sets']) && help.hidden === 'none' && help.shown === 'flex' && help.again === 'none' && /估/.test(help.text) && /8%/.test(help.text) && help.inView && /單獨一組/.test(help.st) && help.label === '跑步的最佳怎麼算', help);
 
   // ---------- B7 到每日看這一天；每日那一頁的星 ----------
   await L.ev(() => __row('s:bx-squat'));
-  let day = await L.ev(async () => { await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); return { on: document.querySelector('.rtab.on').textContent, ...__day() }; });
+  let day = await L.ev(async () => { await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __calm(); return { on: document.querySelector('.rtab.on').textContent, ...__day() }; });
   const balls = day.balls, star = balls.filter(x => x.star);
   check('B7 "到每日看這一天" opens that day with that exercise selected; its panel names the best it holds', day.on === '日' && day.date === D(6) && balls.find(x => x.sel).name === '椅子深蹲' && day.panel.h2 === '椅子深蹲' && day.panel.best === '個人最佳：7.5 公斤 × 8 下', { date: day.date, sel: balls.find(x => x.sel), best: day.panel.best });
   check('B7b only the ball that holds a best has a star (the tie with the earlier day and the lower sets have none)', same(balls.map(x => [x.name, x.star]), [['椅子深蹲', true], ['原地踏步', false], ['棒式', false], ['坐姿划船', false], ['肩推', true]]) && star[0].label === '椅子深蹲，3 組，個人最佳' && balls[1].label === null, balls.map(x => [x.name, x.star, x.label]));
   check('B7c the star sits on the ball without changing it: every ball has the same size, the same dot at the same offset, at equal steps on the same grid', new Set(balls.map(x => [x.w, x.h, x.dw, x.dh, x.dx, x.dy].join())).size === 1 && balls[0].dw === 76 && new Set(balls.slice(1).map((x, i) => (x.y === balls[i].y ? x.x - balls[i].x : 'wrap')).filter(v => v !== 'wrap')).size === 1 && balls.filter(x => x.y !== balls[0].y).every(x => balls.some(q => q.y === balls[0].y && q.x === x.x)) && star[0].starPos === 'absolute' && star[0].sIn && star[0].sw >= 24 && star[0].sw <= 32 && star.every(x => x.sColor === 'rgb(23, 33, 29)') && same(balls.map(x => x.line1), ['3 組', '1 組', '1 組', '1 組', '2 組']), balls);
   await L.shot(path.join(OUT, 'bests-star-1728.png'));
-  const noStar = await L.ev(async () => { document.querySelectorAll('.rdone-it')[1].click(); await __t.sleep(250); const a = __panel(); document.querySelectorAll('.rdone-it')[0].click(); await __t.sleep(250); return { other: a.best, back: __panel().best }; });
+  const noStar = await L.ev(async () => { document.querySelectorAll('.rdone-it')[1].click(); await __calm(); const a = __panel(); document.querySelectorAll('.rdone-it')[0].click(); await __calm(); return { other: a.best, back: __panel().best }; });
   check('B7d a ball without a best has no such line in its panel', noStar.other === null && noStar.back === '個人最佳：7.5 公斤 × 8 下', noStar);
-  await L.ev(async () => { await __stats({ tab: 'best' }); await __row('a:running:fastest10k'); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); });
+  await L.ev(async () => { await __stats({ tab: 'best' }); await __row('a:running:fastest10k'); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __calm(); });
   day = await L.ev(() => __day());
   check('B7e an activity that holds bests: its ball has the star, is the one selected, and its panel lists every best it holds', day.date === D(3) && day.balls.length === 1 && day.balls[0].star && day.balls[0].sel && day.balls[0].act === 'running' && day.balls[0].label === '跑步：長跑，10.3 公里，個人最佳' && day.panel.best === '個人最佳：最長距離、最久、10 公里最快' && day.balls[0].dw === 76, { ball: day.balls[0], best: day.panel.best });
-  const wk = await L.ev(async d => { await __stats({ tab: 'week', week: mondayOf(parseYmd(d)), sub: d }); document.querySelector('.rpanel button.rpitem').click(); await __t.sleep(300); return __panel(); }, D(3));
+  const wk = await L.ev(async d => { await __stats({ tab: 'week', week: mondayOf(parseYmd(d)), sub: d }); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return __panel(); }, D(3));
   check('B7f the same line shows when that activity is opened from the week', wk.h2 === '長跑' && wk.best === '個人最佳：最長距離、最久、10 公里最快' && wk.btns.includes('刪除'), wk);
-  const twoDay = await L.ev(async d => { await __stats({ tab: 'best' }); await __row('a:cycling:longestDistance'); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); return __day(); }, null);
+  const twoDay = await L.ev(async d => { await __stats({ tab: 'best' }); await __row('a:cycling:longestDistance'); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __calm(); return __day(); }, null);
   check('B7g on the day of the 25 km ride that ball is selected and starred', twoDay.date === D(10) && twoDay.balls.find(x => x.sel).act === 'cycling' && twoDay.balls.find(x => x.sel).star && twoDay.panel.best === '個人最佳：最長距離、最久', { date: twoDay.date, balls: twoDay.balls.map(x => [x.name, x.sel, x.star]), best: twoDay.panel.best });
 
   // ---------- B8 只算一次；資料很多的時候點一列還是快 ----------
@@ -201,8 +213,8 @@ const TOOLS = () => {
     window.__n = 0; const orig = BESTS.bestsOf; BESTS.bestsOf = (...a) => { window.__n++; return orig(...a); };
     await __t.go('#/settings'); await __stats({ tab: 'best' }); const out = { mount: window.__n };
     for (const k of ['s:bx-row', 'a:running:fastest5k', 's:bx-squat']) await __row(k); out.rows = window.__n;
-    for (const b of [...document.querySelectorAll('.rtop .rspan .rtab'), ...document.querySelectorAll('.rtop .runit button'), document.querySelector('.rtop .rbest-b')]) { b.click(); await __t.sleep(200); } out.tabs = window.__n;
-    document.querySelectorAll('.rtab')[0].click(); await __t.sleep(200); for (let i = 0; i < 8; i++) { await __t.click('前一天'); } out.days = window.__n;
+    for (const b of [...document.querySelectorAll('.rtop .rspan .rtab'), ...document.querySelectorAll('.rtop .runit button'), document.querySelector('.rtop .rbest-b')]) { b.click(); await __calm(); } out.tabs = window.__n;
+    document.querySelectorAll('.rtab')[0].click(); await __calm(); for (let i = 0; i < 8; i++) { await __t.click('前一天'); } out.days = window.__n;
     return out; });
   check('B8 the bests are worked out once when the page opens; picking rows, switching every time tab, 動作/肌群 and 最佳, and paging through days reuse them', once.mount === 1 && once.rows === 1 && once.tabs === 1 && once.days === 1, once);
   const big = await L.ev(async (d0) => {
@@ -216,19 +228,19 @@ const TOOLS = () => {
 
   // ---------- B9 在這一頁改了紀錄：重算 ----------
   const del = await L.ev(async d => { await __stats({ tab: 'today', day: d }); const before = __day().balls.map(x => x.star); window.__n = 0;
-    await __t.click('刪除', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); await __t.click('刪除', __t.modal()); await __t.sleep(700);
+    await __del(document.querySelector('.rsplit > .rpanel'));
     const n = window.__n; await __stats({ tab: 'best' }); const b = __best(); return { before, n, run: b.groups.find(g => g.key === 'running').rows.map(r => [r.label, r.text, r.date]), acts: S.activities.size, title: b.title }; }, D(3));
   const afterDel = BM.bestsOf({ logs: LOGS, activities: ACTS.filter(a => a.id !== 'bx-r3'), exercises: EXS });
   check('B9 deleting the activity that held three bests recomputes them: the long-distance best falls back to the 5.2 km run and the 10 km row is gone', same(del.before, [true]) && del.acts === ACTS.length - 1 && same(del.run, afterDel.activities.find(g => g.type === 'running').rows.map(r => [r.label, r.text, dtxt(r.date)])) && !del.run.some(r => r[0] === '10 公里最快') && del.run[0][1] === '5.2 公里', del);
-  const setEdit = await L.ev(async d => { await __stats({ tab: 'today', day: d }); const s0 = __day(); await __t.click('修改這一天的紀錄'); await __t.sleep(400); window.__n = 0;
-    const plus = document.querySelector('.rdetail .log-item button[aria-label="第 1 組重量 增加"]'); for (let i = 0; i < 6; i++) { plus.click(); await __t.sleep(120); }   // 椅子深蹲第 1 組：5 公斤 → 8 公斤
+  const setEdit = await L.ev(async d => { await __stats({ tab: 'today', day: d }); const s0 = __day(); await __t.click('修改這一天的紀錄'); await __t.until(() => document.querySelector('.rdetail .log-item')); await __calm(); window.__n = 0;
+    const plus = document.querySelector('.rdetail .log-item button[aria-label="第 1 組重量 增加"]'); for (let i = 0; i < 6; i++) { plus.click(); await __t.frames(1); } await __calm();   // 椅子深蹲第 1 組：5 公斤 → 8 公斤
     const s1 = __day(), open = !!document.querySelector('.rdetail .logcard-body'), n = window.__n; await __stats({ tab: 'best' }); const b = __best(); const f = Object.fromEntries(b.groups.flatMap(g => g.rows.map(r => [r.k, [r.text, r.date]])));
     return { s0: s0.balls.map(x => [x.name, x.star, x.x, x.y, x.w, x.h]), s1: s1.balls.map(x => [x.name, x.star, x.x, x.y, x.w, x.h]), best0: s0.panel.best, best1: s1.panel.best, open, n, squat: f['s:bx-squat'], w: S.logs.get('bx-l1').items[0].sets[0].weightKg }; }, D(20));
   check('B9b changing a set in the record (the page\'s own +/- buttons) recomputes on the spot: the ball gets its star where it stands, the panel gains the line, and the list follows',
     setEdit.w === 8 && setEdit.open && setEdit.n >= 1 && same(setEdit.s0.map(x => [x[0], x[1]]), [['椅子深蹲', false], ['原地踏步', true], ['肩推', false]]) && same(setEdit.s1.map(x => [x[0], x[1]]), [['椅子深蹲', true], ['原地踏步', true], ['肩推', false]]) && same(setEdit.s0.map(x => x.slice(2)), setEdit.s1.map(x => x.slice(2)))
     && setEdit.best0 === null && setEdit.best1 === '個人最佳：8 公斤 × 8 下' && same(setEdit.squat, ['8 公斤 × 8 下', dtxt(D(20))]), setEdit);
-  const edit = await L.ev(async d => { await __stats({ tab: 'today', day: d }); await __t.click('修改這一天的紀錄'); await __t.sleep(400); window.__n = 0;
-    await __t.click('刪除這筆紀錄'); await __t.sleep(300); await __t.click('刪除', __t.modal()); await __t.sleep(700); const n = window.__n;
+  const edit = await L.ev(async d => { await __stats({ tab: 'today', day: d }); await __t.click('修改這一天的紀錄'); await __t.until(() => document.querySelector('.rdetail .log-item')); await __calm(); window.__n = 0;
+    await __del(undefined, '刪除這筆紀錄'); const n = window.__n;
     await __stats({ tab: 'best' }); const b = __best(); const f = Object.fromEntries(b.groups.flatMap(g => g.rows.map(r => [r.k, [r.text, r.date]]))); return { n, logs: S.logs.size, press: f['s:bx-press'] || null, row: f['s:bx-row'], plank: f['s:bx-plank'], count: Object.keys(f).filter(k => k.startsWith('s:')).length }; }, D(6));
   check('B9c deleting a training record recomputes too: the exercise that only had that day is gone from the list, the others keep their earlier bests', edit.logs === 3 && edit.press === null && edit.count === 4 && same(edit.row, ['4 公斤 × 10 下', dtxt(D(13))]) && same(edit.plank, ['45 秒', dtxt(D(13))]), edit);
 
@@ -236,47 +248,50 @@ const TOOLS = () => {
   await L.ev(async (d) => { await __seed(d); }, { logs: LOGS, activities: ACTS });   // 放回原本那一組編的資料（改過的那一組、刪掉的那兩筆）
   const widths = {};
   for (const [w, hh] of [[1728, 1000], [1280, 900], [390, 844]]) {
-    await L.size(w, hh);
-    widths[w] = await L.ev(async () => { await __stats({ tab: 'best' }); await __t.sleep(200); const out = { over: __t.overflow(), row: __tabsRow(), b: __best() };
+    await L.size(w, hh); await steady(L, w);
+    widths[w] = await L.ev(async () => { await __stats({ tab: 'best' }); const out = { over: __t.overflow(), row: __tabsRow(), b: __best() };
       out.cols = getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length;
       out.clip = [...document.querySelectorAll('.rbest-row, .rbest-row > *, .rbest-h')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
       const p = document.querySelector('.rsplit > .rpanel').getBoundingClientRect(), l = document.querySelector('.rbest').getBoundingClientRect(); out.panelBelow = p.top >= l.bottom - 1; out.panelRight = p.left >= l.right - 1;
       const rows = [...document.querySelectorAll('.rbest-row')]; out.minH = Math.round(Math.min(...rows.map(r => r.getBoundingClientRect().height)));
-      const g0 = __geom(); await __row('s:bx-squat'); const y1 = scrollY; await __row('a:running:longestDistance'); window.scrollTo(0, 0); await __t.sleep(100); out.still = __geom() === g0;
+      const g0 = __geom(); await __row('s:bx-squat'); const y1 = scrollY; await __row('a:running:longestDistance'); window.scrollTo(0, 0); await __calm(); out.still = __geom() === g0;
       await __stats({ tab: 'today', day: [...S.logs.values()].find(l => l.id === 'bx-l3').date }); out.dayOver = __t.overflow(); out.star = __day().balls.filter(x => x.star).map(x => [x.name, x.dw, x.sIn]); out.dayRow = __tabsRow();
       await __stats({ tab: 'best' }); return out; });
-    await L.ev(() => window.scrollTo(0, 0)); await sleep(200);
+    await L.ev(async () => { window.scrollTo(0, 0); await __calm(); });
     if (w !== 1728) { const s = await L.ev(() => [document.documentElement.clientWidth, Math.max(document.documentElement.scrollHeight, innerHeight)]);
       const r = await L.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: s[0], height: w === 390 ? s[1] : Math.min(s[1], 1400), scale: 1 } }); fs.writeFileSync(path.join(OUT, `bests-${w}.png`), Buffer.from(r.result.data, 'base64')); }
   }
-  await L.size(1728, 1000);
+  await L.size(1728, 1000); await steady(L, 1728);
   const W = widths;
   check('B10 no sideways overflow at 1728, 1280 and 390, on 最佳 and on the daily page with a star', [1728, 1280, 390].every(w => W[w].over <= 0 && W[w].dayOver <= 0 && W[w].clip === 0), Object.fromEntries(Object.entries(W).map(([w, v]) => [w, [v.over, v.dayOver, v.clip]])));
   check('B10b at 1280 the five time tabs still share one row with 匯出紀錄 beside them (on both pages); at 390 the five fill one row', W[1280].row.rows === 1 && W[1280].row.expSameRow && W[1280].row.clipped === 0 && W[1280].dayRow.rows === 1 && W[1728].row.rows === 1 && W[390].row.rows === 1 && W[390].row.perRow === 5 && W[390].row.clipped === 0, { 1728: W[1728].row, 1280: W[1280].row, 390: W[390].row });
   check('B10c two columns with the panel on the right at 1728 and 1280; at 390 one column with the panel under the list; rows stay tall enough to tap', W[1728].cols === 2 && W[1728].panelRight && W[1280].cols === 2 && W[1280].panelRight && W[390].cols === 1 && W[390].panelBelow && [1728, 1280, 390].every(w => W[w].minH >= 44), Object.fromEntries(Object.entries(W).map(([w, v]) => [w, [v.cols, v.panelRight, v.panelBelow, v.minH]])));
   check('B10d at every width picking rows leaves the layout as it was, and the star stays inside its ball', [1728, 1280, 390].every(w => W[w].still && W[w].star.length === 2 && W[w].star.every(x => x[2] && x[1] === (w === 390 ? W[390].star[0][1] : 76))), Object.fromEntries(Object.entries(W).map(([w, v]) => [w, [v.still, v.star]])));
-  const kept = await L.ev(async () => { await __stats({ tab: 'best' }); window.scrollTo(0, 0); const rows = [...document.querySelectorAll('.rbest-row')], last = rows[rows.length - 1]; last.scrollIntoView({ block: 'center' }); await __t.sleep(150); const y0 = scrollY, t0 = Math.round(last.getBoundingClientRect().top); last.click(); await __t.sleep(400);
+  const kept = await L.ev(async () => { await __stats({ tab: 'best' }); window.scrollTo(0, 0); const rows = [...document.querySelectorAll('.rbest-row')], last = rows[rows.length - 1]; last.scrollIntoView({ block: 'center' }); await __calm(); const y0 = scrollY, t0 = Math.round(last.getBoundingClientRect().top); last.click(); await __calm();
     return { y0, y1: scrollY, t1: Math.round(last.getBoundingClientRect().top), t0, sel: last.classList.contains('sel') }; });
   check('B10e picking a row far down the list does not scroll the page or move the row under the pointer (wide screen)', kept.sel && kept.y1 === kept.y0 && kept.t1 === kept.t0, kept);
 
   // ---------- B11 看別人的（教練看學生）：看得到、只能看 ----------
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
-  await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.sleep(1500);
-    const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r); await __t.sleep(1500); });
+  await A.ev(async () => { await __t.go('#/rooms'); await __t.until(() => __t.find('＋ 開一個教室')); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md);
+    await __t.until(() => __t.lastToast() === '已開了「週六班」' && [...document.querySelectorAll('.room h2')].some(x => x.textContent === '週六班'), 10000);
+    const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r);
+    await __t.until(() => __t.lastToast() === '已邀請 bao@example.com', 10000); });
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
-  await B.ev(async () => { location.hash = '#/settings'; await __t.sleep(200); cloud.peopleAt = 0; location.hash = '#/rooms'; await __t.sleep(400); for (let i = 0; i < 80 && cloud.peopleAt === 0; i++) await __t.sleep(50); await __t.sleep(900); await __t.click('加入'); await __t.sleep(1500); });
+  await B.ev(async () => { await __rooms(); await __t.until(() => __t.find('加入', document.querySelector('.room-invs') || undefined), 10000); await __t.click('加入', document.querySelector('.room-invs'));
+    await __t.until(() => __t.lastToast() === '已加入「週六班」', 10000); });
   await B.ev(async (d) => { await __seed(d); await __sync(); }, { exercises: EXS.slice(0, 3), logs: LOGS.slice(0, 3).map(l => ({ ...l, items: l.items.filter(i => ['bx-squat', 'bx-march', 'bx-plank'].includes(i.exerciseId)) })), activities: [ACTS[0], ACTS[3]] });
   const bUid = (await (await be.as('b1', 'bao@example.com', '阿寶')).call('GET', '/api/me')).json.user.uid;
   const stored = { logs: (await admin(`users/${bUid}/logs`)).length, acts: (await admin(`users/${bUid}/activities`)).length };
-  const peek = await A.ev(async uid => { cloud.cache.clear(); location.hash = '#/settings'; await __t.sleep(200); cloud.peopleAt = 0; location.hash = '#/rooms'; await __t.sleep(400); for (let i = 0; i < 80 && cloud.peopleAt === 0; i++) await __t.sleep(50); await __t.sleep(900);
-    await openPerson(uid); await __t.sleep(600); await __stats({ tab: 'best', who: uid }); const out = { who: [...document.querySelectorAll('.rwho-b.on')].map(x => x.textContent).join(), ds: DS !== S, mine: S.logs.size + S.activities.size, b: __best(), exp: getComputedStyle(document.querySelector('.rtop > .btn:last-child')).visibility };
-    await __row('s:bx-squat'); out.squat = __panel(); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); out.day = __day(); out.dayLinks = [...document.querySelectorAll('.rmain > .rlinks > *')].map(x => x.textContent);
+  const peek = await A.ev(async uid => { cloud.cache.clear(); await __rooms(); await __t.until(() => cloud.people.some(p => p.uid === uid), 10000);
+    await openPerson(uid); await __t.until(() => document.querySelector('.rtop'), 10000); await __stats({ tab: 'best', who: uid }); const out = { who: [...document.querySelectorAll('.rwho-b.on')].map(x => x.textContent).join(), ds: DS !== S, mine: S.logs.size + S.activities.size, b: __best(), exp: getComputedStyle(document.querySelector('.rtop > .btn:last-child')).visibility };
+    await __row('s:bx-squat'); out.squat = __panel(); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __calm(); out.day = __day(); out.dayLinks = [...document.querySelectorAll('.rmain > .rlinks > *')].map(x => x.textContent);
     await __stats({ tab: 'best', who: uid }); await __row('a:cycling:longestDistance'); out.ride = __panel(); return out; }, bUid);
   const pk = Object.fromEntries(peek.b.groups.flatMap(g => g.rows.map(r => [r.k, r.text])));
   check('B11 the coach looking at the student sees the student\'s bests (the coach has no records of their own)', stored.logs === 3 && stored.acts === 2 && peek.who === '阿寶' && peek.ds && peek.mine === 0 && peek.b.on === '最佳' && same(peek.b.groups.map(g => g.key), ['running', 'cycling', 'strength-sets']) && pk['s:bx-squat'] === '7.5 公斤 × 8 下' && pk['a:cycling:longestDistance'] === '25.3 公里' && peek.b.title === `${Object.keys(pk).length} 項個人最佳`, { stored, who: peek.who, groups: peek.b.groups.map(g => g.key), pk, title: peek.b.title });
   check('B11b …read-only: no link into the coach\'s own exercise pages, no delete, and 匯出紀錄 hidden in place', same(peek.squat.links, ['到每日看這一天']) && same(peek.squat.hrefs, []) && same(peek.ride.links, ['到每日看這一天']) && !peek.ride.btns.includes('刪除') && peek.exp === 'hidden' && peek.squat.sets.filter(s => s.star).length === 1, { squat: peek.squat.links, hrefs: peek.squat.hrefs, ride: peek.ride.btns, exp: peek.exp });
   check('B11c from there the student\'s day opens with the starred ball selected and its line in the panel; nothing to edit', peek.day.date === D(6) && peek.day.balls.find(x => x.sel).name === '椅子深蹲' && peek.day.balls.find(x => x.sel).star && peek.day.panel.best === '個人最佳：7.5 公斤 × 8 下' && !peek.dayLinks.includes('修改這一天的紀錄'), { day: peek.day.balls.map(x => [x.name, x.sel, x.star]), best: peek.day.panel.best, links: peek.dayLinks });
-  const back = await A.ev(async () => { await openPerson(cloud.user.uid); await __t.sleep(400); await __stats({ tab: 'best' }); return { ds: DS === S, empty: (document.querySelector('#main .empty h2') || {}).textContent || null }; });
+  const back = await A.ev(async () => { await openPerson(cloud.user.uid); await __stats({ tab: 'best' }); return { ds: DS === S, empty: (document.querySelector('#main .empty h2') || {}).textContent || null }; });
   check('B11d back on the coach\'s own records the page is theirs again (empty)', back.ds && back.empty === '還沒有訓練紀錄', back);
 
   // ---------- 收尾 ----------

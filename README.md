@@ -15,6 +15,7 @@ HomeGym家裡健身：給家人用的居家訓練網頁（`運動筆記.html`，
 | `wrangler.toml` | Cloudflare 的設定（裡面沒有帳號代號、資料庫代號或密碼） |
 | `部署.sh` | 整理要放上去的檔案（`_site/`）並部署 |
 | `icons/` | 網站圖示（`/favicon.ico` 等），部署時放在網站最上層 |
+| `示範/` | 說明頁的示範影片（五段，假帳號錄的）和每一段的第一個畫面；功能的畫面改了，要重錄那一段 |
 
 第一次：
 
@@ -110,5 +111,5 @@ https://<你的網址>/mcp
 | `npm run test:server` | 後端、權限規則、指令列工具、給 AI 應用程式的連接器（`test/server/`） | 開 PR 時的「伺服器測試」（約 1 分鐘，草稿也跑；沒改到伺服器、指令列就不跑） |
 
 - 帳號和資料都是假的，後端是在本機開的（`server/dev.mjs`），不會連到真的網站；課表用的是 `test/web/fixtures/` 裡的假課表。
-- 網頁測試要有 Chrome（找不到時用 `CHROME_PATH` 指定）。只跑其中幾個：`node test/web/run.mjs --only cf_boot,run_web`；在自己電腦上跑時，截圖和紀錄在 `test/web/out/`。
+- 網頁測試要有 Chrome（找不到時用 `CHROME_PATH` 指定）。只跑其中幾個：`node test/web/run.mjs --only cf_boot,run_web`；同一台電腦同時跑兩份時，用 `WEB_PORT_BASE=12100` 換另一段埠；在自己電腦上跑時，截圖和紀錄在 `test/web/out/`。
 - 平常不用在自己電腦上跑：開 PR 之後，GitHub 會自動跑這三種測試，沒過的話在 PR 上看得到，截圖放在那次執行的 Artifacts。

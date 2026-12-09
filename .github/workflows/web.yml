@@ -17,6 +17,7 @@ on:
       - '運動筆記.html'
       - '圖示/動作庫.js'
       - 'icons/**'
+      - '示範/**'
       - 'server/dev.mjs'
       - 'server/lib/**'
       - 'server/migrations/**'

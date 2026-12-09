@@ -7,9 +7,10 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 const PRE = `(() => { if (location.protocol !== 'http:') return; })();`;
 let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
 const HELP = () => {
-  window.__settle = async () => { await __t.sleep(700); for (let i = 0; i < 300; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(100); }
-    for (let i = 0; i < 700 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(100);
-    await __t.sleep(900); };
+  window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); await __t.frames(); return __t.modal(); };   // 等（另一個）視窗打開、畫好
+  window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
+    for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
+    await __t.quiet(); };
   window.__signIn = async (sub, email, name) => { const r = await fetch('/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub, email, name }) }); if (!r.ok) throw new Error('測試登入沒有成功：' + r.status);
     const me = await cloudHello(); await cloudEnter(cloudUserOf(me.user)); await window.__settle(); };   // 後端的測試登入；登入完照開網頁時的做法重新問一次「我是誰」
   window.__denied = async fn => { try { await fn(); return 'allowed'; } catch (e) { return e.code || String(e); } };
@@ -42,31 +43,31 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
     exercises: [{ id: 'as-chair-squat', name: '椅子深蹲（教練版）', bodyParts: ['大腿前側', '臀部'], description: '坐到椅子再站起來', cues: ['膝蓋對腳尖', '站起來吐氣'] }, { id: 'as-band-row', name: '彈力帶划船（教練版）', bodyParts: ['上背'], cues: ['肩膀放鬆'] }],
     sessions: [{ title: 'A 下肢', day: 'sat', items: [{ exerciseId: 'as-chair-squat', sets: 3, reps: 10, restSec: 60 }] }, { title: 'B 上肢', day: 'wed', items: [{ exerciseId: 'as-band-row', sets: 2, reps: 12, restSec: 45 }] }] };
   const P2 = { schema: 'workout-plan/v1', title: '每天伸展', weekOf: WEEK, exercises: [{ id: 'as-calf-stretch', name: '小腿伸展（教練版）', bodyParts: ['小腿'] }], sessions: [{ title: '伸展', items: [{ exerciseId: 'as-calf-stretch', sets: 2, durationSec: 30, restSec: 15 }] }] };
-  const idP1 = await C.ev(raw => __import(raw), P1); await sleep(30);
+  const idP1 = await C.ev(raw => __import(raw), P1); await sleep(30);   // 真的要隔一點時間：課表照匯入的時間排，兩份不能同一毫秒
   const idP2 = await C.ev(raw => __import(raw), P2);
   await C.ev(() => __settle());
   const pre = await St.ev(() => ({ member: cloud.member, sync: cloud.sync, plans: S.plans.size, active: S.settings.activePlanId, sched: S.schedule.size }));
   check('S0 setup: the student is on the list and syncing, with no plans yet', pre.member && pre.sync && pre.plans === 0, pre);
 
   // ---------- A1 指派的視窗 ----------
-  await C.ev(async (r, u) => { await __t.go('#/plans'); openRoomAssign(r, [{ uid: u, name: '阿寶' }, { uid: 'ghost', name: '阿明' }], [u]); await __t.sleep(300); }, ROOM, uidS);
+  await C.ev(async (r, u) => { await __t.go('#/plans'); openRoomAssign(r, [{ uid: u, name: '阿寶' }, { uid: 'ghost', name: '阿明' }], [u]); await __modal(); }, ROOM, uidS);
   let m = await C.ev(() => { const el = __t.modal(), sel = el.querySelector('select'); return { title: el.querySelector('h2').textContent, opts: [...sel.options].map(o => o.textContent), labels: [...el.querySelectorAll('.field > label, .label')].filter(x => x.offsetParent !== null).map(x => x.textContent),
     who: [...el.querySelectorAll('.asg-who label')].map(l => [l.textContent, l.querySelector('input').checked]), seg: !!el.querySelector('.seg') && el.querySelector('.seg').offsetParent !== null, date: el.querySelector('input[type=date]').value, list: el.querySelector('.modal-body .stack .stack').textContent, foot: [...el.querySelectorAll('.modal-foot button')].map(b => b.textContent), text: el.querySelector('.modal-body').textContent }; });
   check('A1 the "assign a plan" window: my plans newest first, the students with the chosen one ticked, an empty date, nothing scheduled yet, and 取消 / 指派', m.title === '指派課表' && m.opts.join('|') === '每天伸展|週六班：下肢和上肢' && JSON.stringify(m.who) === '[["阿寶",true],["阿明",false]]' && !m.seg && m.date === '' && m.list === '要排的日子還沒有。' && m.foot.join('|') === '取消|指派' && m.labels.join('|') === '課表|給誰|哪一天|要排的日子', m);
   // 換成有兩次訓練的那一份：多一列「哪一次訓練」；選星期六自動換到星期六那一次；排進去之後換到還沒排的那一次、日期清掉
-  m = await C.ev(async (id, sat, wed) => { const el = __t.modal(), sel = el.querySelector('select'), date = el.querySelector('input[type=date]'); sel.value = id; sel.dispatchEvent(new Event('change')); await __t.sleep(150);
+  m = await C.ev(async (id, sat, wed) => { const el = __t.modal(), sel = el.querySelector('select'), date = el.querySelector('input[type=date]'); sel.value = id; sel.dispatchEvent(new Event('change')); await __t.frames();
     const seg0 = [...el.querySelectorAll('.seg button')].map(b => [b.textContent, b.classList.contains('on')]);
     const on = () => [...el.querySelectorAll('.seg button')].map(b => b.classList.contains('on')).join();
-    const pick = async v => { date.value = v; date.dispatchEvent(new Event('change')); await __t.sleep(150); };
+    const pick = async v => { date.value = v; date.dispatchEvent(new Event('change')); await __t.frames(); };
     await pick(wed); const auto1 = on(); await pick(sat); const auto2 = on();                       // 還沒手動選過：照星期幾自動換
-    [...el.querySelectorAll('.seg button')][1].click(); await __t.sleep(100); await pick(wed); await pick(sat); const manual = on();   // 手動選過之後，換日期不再自動換
-    [...el.querySelectorAll('.seg button')][0].click(); await __t.sleep(100);
+    [...el.querySelectorAll('.seg button')][1].click(); await __t.frames(); await pick(wed); await pick(sat); const manual = on();   // 手動選過之後，換日期不再自動換
+    [...el.querySelectorAll('.seg button')][0].click(); await __t.frames();
     await __t.click('排進去', el);
     return { seg0, auto1, auto2, manual, rows: [...el.querySelectorAll('.assign-row')].map(r => r.querySelector('.grow').textContent), segAfter: [...el.querySelectorAll('.seg button')].map(b => b.classList.contains('on')), date: date.value, labels: [...el.querySelectorAll('.field > label, .label')].filter(x => x.offsetParent !== null).map(x => x.textContent) }; }, idP1, SAT, WED);
   const satLabel = await C.ev(d => fmtDate(d), SAT), wedLabel = await C.ev(d => fmtDate(d), WED);
   check('A2 a plan with two sessions shows "which session"; a chosen date goes into the list with its session, then the next unscheduled session is selected and the date is cleared', JSON.stringify(m.seg0) === '[["A 下肢",true],["B 上肢",false]]' && m.auto1 === 'false,true' && m.auto2 === 'true,false' && m.manual === 'false,true' && m.rows.length === 1 && m.rows[0] === `${satLabel}　A 下肢` && m.segAfter.join() === 'false,true' && m.date === '' && m.labels.join('|') === '課表|給誰|哪一天|哪一次訓練|要排的日子', m);
   await C.shot(path.join(OUT, 'roomassign-1728.png'));
-  await C.size(390, 844); await sleep(300);
+  await C.size(390, 844); await C.ev(() => __t.frames());
   const narrow = await C.ev(() => { const el = __t.modal(), b = el.querySelector('.modal-body'); return { page: __t.overflow(), body: b.scrollWidth - b.clientWidth, modal: el.scrollWidth - el.clientWidth, right: Math.round(el.getBoundingClientRect().right), row: Math.round(el.querySelector('.asg-date').getBoundingClientRect().height) }; });
   await C.shot(path.join(OUT, 'roomassign-390.png'));
   check('A3 at 390 px wide the window does not overflow sideways and the date stays on one row with its button', narrow.page === 0 && narrow.body === 0 && narrow.modal === 0 && narrow.right <= 390 && narrow.row < 70, narrow);
@@ -75,13 +76,13 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   let r = await C.ev(async () => { const el = __t.modal(), ck = el.querySelector('.asg-who input'); ck.click(); await __t.click('指派', el); const a = { open: !!__t.modal(), toast: __t.lastToast() }; ck.click(); return a; });
   check('A4 with nobody ticked it does not assign and says so', r.open && r.toast === '請選要給誰', r);
   // 星期三選了但沒按「排進去」，直接按指派：一起算進去
-  r = await C.ev(async wed => { const el = __t.modal(), date = el.querySelector('input[type=date]'); date.value = wed; date.dispatchEvent(new Event('change')); await __t.sleep(150); await __t.click('指派', el); for (let i = 0; i < 100 && __t.modal(); i++) await __t.sleep(100); return { open: !!__t.modal(), toast: __t.lastToast() }; }, WED);
+  r = await C.ev(async wed => { const el = __t.modal(), date = el.querySelector('input[type=date]'); date.value = wed; date.dispatchEvent(new Event('change')); await __t.frames(); await __t.click('指派', el); await __t.until(() => !__t.modal(), 10000); await __t.frames(); return { open: !!__t.modal(), toast: __t.lastToast() }; }, WED);
   let inbox = await admin(`users/${uidS}/inbox`);
   const f = inbox[0] ? inbox[0].data : {}, body = f.d ? JSON.parse(f.d) : {};
   check('A5 pressing 指派 closes the window, says how many people, and puts one item in the student\'s inbox: who sent it, which room, the plan and both dates with their sessions (a date picked but not yet added counts too)', !r.open && r.toast === '已指派給 1 個人' && inbox.length === 1 && Object.keys(f).sort().join() === '_s,_u,d,from,fromName,room' && f.from === uidC && f.fromName === '王教練' && f.room === 'r1' && body.plan.title === P1.title && body.plan.sessions.length === 2 && body.plan.exercises.length === 2 && JSON.stringify(body.days) === JSON.stringify([[SAT, 0], [WED, 1]].sort((a, b) => a[0].localeCompare(b[0]))), { r, n: inbox.length, keys: Object.keys(f), days: body.days });
 
   // ---------- B 學生收到 ----------
-  r = await St.ev(async () => { await __t.go('#/plans'); const before = S.settings.activePlanId; const n = await cloudInbox(); await __t.sleep(400);
+  r = await St.ev(async () => { await __t.go('#/plans'); const before = S.settings.activePlanId; const n = await cloudInbox(); await __t.quiet();
     return { n, plans: __plans(), sched: __sched(), toast: __t.lastToast(), ex: ['as-chair-squat', 'as-band-row'].map(id => { const e = S.exercises.get(id); return e ? [e.name, e.cues, e.description] : null; }), active: [before, S.settings.activePlanId], hash: location.hash,
       badge: [...document.querySelectorAll('.plan-row .badge')].map(b => [b.textContent, b.className]) }; });
   inbox = await admin(`users/${uidS}/inbox`);
@@ -97,12 +98,12 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
 
   // ---------- C 再收一次、同時叫兩次 ----------
   await C.ev(async (r, u, id) => { await cloudAssign(r, [u], S.plans.get(id), []); }, ROOM, uidS, idP2);
-  r = await St.ev(async () => { const t0 = __toasts.length; const [a, b] = await Promise.all([cloudInbox(), cloudInbox()]); const c = await cloudInbox(); await __t.sleep(300); return { a, b, c, plans: __plans().map(p => p.title).sort(), toasts: __toasts.slice(t0), sched: Object.keys(__sched()).length }; });
+  r = await St.ev(async () => { const t0 = __toasts.length; const [a, b] = await Promise.all([cloudInbox(), cloudInbox()]); const c = await cloudInbox(); await __t.quiet(); return { a, b, c, plans: __plans().map(p => p.title).sort(), toasts: __toasts.slice(t0), sched: Object.keys(__sched()).length }; });
   check('C1 calling the inbox twice at once takes the plan in once (one new plan, one message); calling it again finds nothing; a plan sent without dates schedules nothing', r.a === 1 && r.b === 1 && r.c === 0 && r.plans.length === 2 && r.toasts.length === 1 && r.toasts[0] === `王教練指派了課表「${P2.title}」` && r.sched === 2, r);
 
   // ---------- D 教練改了課表再指派：換掉原本那一份 ----------
   await C.ev(async (r, u, id) => { const p = S.plans.get(id); p.sessions[0].items[0].sets = 4; p.sessions[0].items[0].reps = 8; p.notes = '這週多一組'; await persist('plans', p); const e = S.exercises.get('as-chair-squat'); e.cues = ['膝蓋對腳尖', '站起來吐氣', '手可以扶桌子']; await persist('exercises', e); await cloudAssign(r, [u], p, []); }, ROOM, uidS, idP1);
-  r = await St.ev(async () => { const n = await cloudInbox(); await __t.sleep(300); return { n, plans: __plans(), sched: __sched(), cues: S.exercises.get('as-chair-squat').cues.length }; });
+  r = await St.ev(async () => { const n = await cloudInbox(); await __t.quiet(); return { n, plans: __plans(), sched: __sched(), cues: S.exercises.get('as-chair-squat').cues.length }; });
   const again = r.plans.find(p => p.title === P1.title) || {};
   check('D1 assigning the edited plan again replaces the student\'s copy (same plan, new numbers, coach\'s new cue) instead of adding a second one, and the days already scheduled stay', r.n === 1 && r.plans.length === 2 && again.id === got.id && again.sess[0][3][0].join() === 'as-chair-squat,4,8' && r.cues === 3 && JSON.stringify(r.sched[SAT]) === JSON.stringify([P1.title, again.sess[0][0]]) && !!r.sched[WED], r);
 
@@ -125,7 +126,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('F1 while editing a plan or in the middle of a training nothing is taken in; it arrives afterwards', r.a === 0 && r.b === 0 && r.c === 1, r);
   // 有視窗開著：收進來但不重畫
   await C.ev(async (r, u, id) => { const p = S.plans.get(id); p.notes = '再改一次'; await persist('plans', p); await cloudAssign(r, [u], p, []); }, ROOM, uidS, idP2);
-  r = await St.ev(async () => { await __t.go('#/plans'); const mm = openModal({ title: '測試', body: h('p', null, '開著') }); const row = document.querySelector('.plan-row'); row.dataset.keep = '1'; const n = await cloudInbox(); await __t.sleep(200); const kept = !!document.querySelector('.plan-row[data-keep]'); mm.close(); return { n, kept }; });
+  r = await St.ev(async () => { await __t.go('#/plans'); const mm = openModal({ title: '測試', body: h('p', null, '開著') }); const row = document.querySelector('.plan-row'); row.dataset.keep = '1'; const n = await cloudInbox(); await __t.quiet(); const kept = !!document.querySelector('.plan-row[data-keep]'); mm.close(); return { n, kept }; });
   check('F2 with a window open the plan is still taken in but the page behind is not redrawn', r.n === 1 && r.kept, r);
 
   // ---------- G 規則：不是教練、不是這個教室的學生 ----------
@@ -133,9 +134,9 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   const d2 = await C.ev((r, id) => __denied(() => cloudAssign(r, ['somebody-else'], S.plans.get(id), [])), ROOM, idP2);
   const d3 = await C.ev(u => __denied(async () => { const { collection, getDocs } = cloud.fb; await getDocs(collection(cloud.db, 'users', u, 'inbox')); }), uidS);
   check('G1 with strict rules: a student cannot assign to the coach, the coach cannot assign to someone who has not joined the room, and the coach cannot list a student\'s whole inbox', d1 === 'permission-denied' && d2 === 'permission-denied' && d3 === 'permission-denied', { d1, d2, d3 });
-  r = await C.ev(async (rm, id) => { openRoomAssign(rm, [{ uid: 'somebody-else', name: '外人' }], ['somebody-else']); await __t.sleep(300); const el = __t.modal(); await __t.click('指派', el); for (let i = 0; i < 60 && !/沒有指派成功/.test(__t.lastToast()); i++) await __t.sleep(100); const a = { open: !!__t.modal(), toast: __t.lastToast(), dis: __t.find('指派', el).disabled }; __t.modal().querySelector('.modal-x').click(); return a; }, ROOM, idP2);
+  r = await C.ev(async (rm, id) => { openRoomAssign(rm, [{ uid: 'somebody-else', name: '外人' }], ['somebody-else']); const el = await __modal(); await __t.click('指派', el); await __t.until(() => /沒有指派成功/.test(__t.lastToast()), 6000); await __t.frames(); const a = { open: !!__t.modal(), toast: __t.lastToast(), dis: __t.find('指派', el).disabled }; __t.modal().querySelector('.modal-x').click(); return a; }, ROOM, idP2);
   check('G2 when the cloud refuses, the window stays open with an error and the button works again', r.open && /^沒有指派成功/.test(r.toast) && !r.dis, r);
-  r = await C.ev(async rm => { const t0 = __toasts.length; openRoomAssign(rm, [], []); await __t.sleep(200); return { open: !!__t.modal(), toast: __toasts.slice(t0) }; }, ROOM);
+  r = await C.ev(async rm => { const t0 = __toasts.length; openRoomAssign(rm, [], []); await __t.until(() => __toasts.length > t0); await __t.frames(); return { open: !!__t.modal(), toast: __toasts.slice(t0) }; }, ROOM);
   check('G3 a room with no students yet: no window, just a message', !r.open && r.toast.join() === '這個教室還沒有學生', r);
 
   // ---------- H 同一個帳號的兩台裝置同時收到：只會是同一份 ----------

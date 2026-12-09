@@ -22,7 +22,7 @@ const fullShot = async (P, f) => { const [w, h] = await P.ev(() => [innerWidth, 
 /* 網頁裡用的小工具：到家人頁（先把家人和教室重讀一次），回傳畫面上的樣子 */
 const FAM = () => {
   window.__fam = async () => {
-    if (cloud.state === 'in') await cloudPeople(); location.hash = '#/settings'; await __t.sleep(150); location.hash = '#/family'; await __t.sleep(500);
+    if (cloud.state === 'in') await cloudPeople(); location.hash = '#/settings'; await __t.quiet(); location.hash = '#/family'; await __t.quiet();
     const tab = document.querySelector('#tabs [data-tab="family"]'), row = document.querySelector('.room-inv .row');
     return { tab: !tab.hidden, n: tab.dataset.n || null, h1: document.querySelector('#main h1').textContent, status: [...document.querySelectorAll('#main [role=status], #main .empty h2')].map(x => x.textContent).join('|'),
       invites: [...document.querySelectorAll('.room-invs .set-line')].map(l => ({ name: l.querySelector('.label').textContent, email: (l.querySelector('.muted') || {}).textContent || '', btns: [...l.querySelectorAll('button')].map(b => b.textContent).join('|') })),
@@ -32,7 +32,7 @@ const FAM = () => {
       rooms: [...document.querySelectorAll('#tabs [data-tab="rooms"]')].map(t => t.dataset.n || '').join() };
   };
   window.__see = async uid => { const r = await __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', uid))), l = await __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))); return r + '/' + l; };
-  window.__email = async e => { const i = document.querySelector('.room-inv input'); i.value = e; await __t.click('邀請'); await __t.sleep(900); return __t.lastToast(); };
+  window.__email = async e => { const i = document.querySelector('.room-inv input'); i.value = e; await __t.click('邀請'); await __t.quiet(); return __t.lastToast(); };
   /* 版面量一量：超出畫面多少、每一塊有沒有超出 #main、卡片是不是一樣寬 */
   window.__lay = (sel = '#main') => {
     const main = document.querySelector('#main').getBoundingClientRect(), out = el => { const r = el.getBoundingClientRect(); return r.left < main.left - 1 || r.right > main.right + 1; };
@@ -73,7 +73,7 @@ const FAM = () => {
   check('F2 inviting by email: a bad address and my own are refused; the invitation is sent and shows as "not accepted yet" with a ✕ to take it back; the same address twice is refused',
     t.bad === '請輸入完整的 email' && t.self === '這是你自己的帳號' && t.ok === '已邀請 mom@example.com' && t.again === '已經邀請過了' && eq(a.chips, ['mom@example.com・還沒接受|收回給 mom@example.com 的邀請'])
     && inv.length === 1 && inv[0].to === 'mom@example.com' && inv[0].from === 'a1' && inv[0].fromName === '小安' && inv[0].fromEmail === 'an@example.com' && !('exp' in inv[0]), { t, a, inv });
-  t = await A.ev(async () => { await __email('ken@example.com'); const before = document.querySelectorAll('.room-chip').length; [...document.querySelectorAll('.room-chip')].find(c => /ken@/.test(c.textContent)).querySelector('button').click(); await __t.sleep(1200); return { before, after: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), toast: __t.lastToast() }; });
+  t = await A.ev(async () => { await __email('ken@example.com'); const before = document.querySelectorAll('.room-chip').length; [...document.querySelectorAll('.room-chip')].find(c => /ken@/.test(c.textContent)).querySelector('button').click(); await __t.quiet(); return { before, after: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), toast: __t.lastToast() }; });
   check('F2b ✕ takes an invitation back', t.before === 2 && eq(t.after, ['mom@example.com・還沒接受']) && (await admin('faminv')).length === 1, t);
 
   // ---------- F3 媽媽登入：最上面看到邀請；還沒接受什麼都看不到 ----------
@@ -89,7 +89,7 @@ const FAM = () => {
     const st = [], mo = new MutationObserver(() => { for (const s of document.querySelectorAll('#main [role=status]')) st.push(s.textContent); }); mo.observe(document.querySelector('#main'), { childList: true, subtree: true, characterData: true });
     const pos = () => { const r = document.querySelector('.room-inv .row').getBoundingClientRect(), hh = document.querySelector('#main h1').getBoundingClientRect(); return { h1: Math.round(hh.top), rowL: Math.round(r.left), rowW: Math.round(r.width), y: scrollY }; };
     const btn = __t.find('接受'), box = () => { const r = btn.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), btn.textContent]; };
-    const before = pos(), b0 = box(); btn.click(); await __t.sleep(30); const b1 = btn.isConnected ? box() : 'done'; await __t.sleep(1500); mo.disconnect();
+    const before = pos(), b0 = box(); btn.click(); await __t.sleep(30); const b1 = btn.isConnected ? box() : 'done'; await __t.quiet(); mo.disconnect();
     return { before, after: pos(), btn: b1 === 'done' || eq(b0, b1), b0, b1, st: [...new Set(st)], toast: __t.lastToast(), first: (document.querySelector('.fam-card .fam-top strong') || {}).textContent };
     function eq(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
   });
@@ -105,7 +105,7 @@ const FAM = () => {
     den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+指派課表+移除']) && a.chips.length === 0, { den, denA, a });
 
   // ---------- F6 邀請連結 ----------
-  t = await A.ev(async () => { await __t.click('分享邀請連結'); await __t.sleep(900); const m = __t.modal(); const out = { title: m && m.querySelector('h2').textContent, text: m && m.querySelector('.share-text').textContent, btns: m && [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent).join('|'), mail: m && m.querySelector('a[href^="mailto:"]').getAttribute('href') }; m.querySelector('.modal-x').click(); await __t.sleep(200); return out; });
+  t = await A.ev(async () => { await __t.click('分享邀請連結'); await __t.quiet(); const m = __t.modal(); const out = { title: m && m.querySelector('h2').textContent, text: m && m.querySelector('.share-text').textContent, btns: m && [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent).join('|'), mail: m && m.querySelector('a[href^="mailto:"]').getAttribute('href') }; m.querySelector('.modal-x').click(); await __t.quiet(); return out; });
   const links = (await admin('faminv')).filter(d => typeof d.data.exp === 'number');
   const lid = links[0] && links[0].id, url = t.text && (t.text.match(/https?:\S+/) || [])[0];
   check('F6a "share an invite link" makes a single-use link valid 7 days and opens the share dialog with the link in the message (no email anywhere)',
@@ -117,12 +117,12 @@ const FAM = () => {
   for (let i = 0; i < 30 && !(await C.ev(() => document.querySelectorAll('.room-invs .set-line').length)); i++) await new Promise(r => setTimeout(r, 200));
   let c2 = await C.ev(() => ({ hash: location.hash, invites: [...document.querySelectorAll('.room-invs .set-line')].map(l => l.querySelector('.label').textContent + '|' + (l.querySelector('.muted') || {}).textContent) }));
   await C.shot(path.join(OUT, 'family-link-1728.png'));
-  t = await C.ev(async () => { await __t.click('接受'); await __t.sleep(1800); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
+  t = await C.ev(async () => { await __t.click('接受'); await __t.quiet(); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
   check('F6b opening the link: not signed in it asks to sign in; after signing in the invitation is at the top of the family page; accepting makes them family and lands on the family page',
     c.h1 === '家人' && c.status === '還沒登入' && eq(c2.invites, ['小安|an@example.com']) && t.hash === '#/family' && t.toast === '已和小安成為家人' && eq(t.cards, ['爸爸（我）', '小安']) && (await admin('faminv/' + lid)).length === 0, { c, c2, t });
   check('F6c not passed on: 媽媽 and 爸爸 are both family of 小安 but cannot see each other', (await B.ev(() => __see('c1'))) === 'permission-denied/permission-denied' && (await C.ev(() => __see('b1'))) === 'permission-denied/permission-denied');
   await B.ev(() => __signIn('d1', 'qi@example.com', '小琪'));   // 小琪（別台裝置）拿到同一個連結
-  const openLink = id => B.ev(async x => { window.__toasts = []; location.hash = '#/family/join/' + x; await __t.sleep(2000); return { hash: location.hash, toasts: window.__toasts.slice(), cards: document.querySelectorAll('.fam-card').length }; }, id);
+  const openLink = id => B.ev(async x => { window.__toasts = []; location.hash = '#/family/join/' + x; await __t.quiet(); return { hash: location.hash, toasts: window.__toasts.slice(), cards: document.querySelectorAll('.fam-card').length }; }, id);
   t = await openLink(lid);
   const exp = await be.as('a1', 'an@example.com', '小安'), oldLink = 'L' + 'x'.repeat(23);
   await exp.commit([{ set: 'faminv/' + oldLink, data: { from: 'a1', fromName: '小安', fromEmail: 'an@example.com', exp: Date.now() + 1500, _s: T } }]); await new Promise(r => setTimeout(r, 2000));
@@ -131,14 +131,14 @@ const FAM = () => {
   await B.ev(() => __signIn('b1', 'mom@example.com', '媽媽'));
 
   // ---------- F7 家人互相指派課表 ----------
-  t = await A.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent)); await __t.click('指派課表', card); await __t.sleep(300); const m = __t.modal();
-    const out = { title: m.querySelector('h2').textContent, who: [...m.querySelectorAll('.asg-who .check')].map(l => l.textContent + (l.querySelector('input').checked ? '✓' : '')) }; await __t.click('指派', m); await __t.sleep(1500); out.toast = __t.lastToast(); out.closed = !__t.modal(); return out; });
+  t = await A.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent)); await __t.click('指派課表', card); await __t.quiet(); const m = __t.modal();
+    const out = { title: m.querySelector('h2').textContent, who: [...m.querySelectorAll('.asg-who .check')].map(l => l.textContent + (l.querySelector('input').checked ? '✓' : '')) }; await __t.click('指派', m); await __t.quiet(); out.toast = __t.lastToast(); out.closed = !__t.modal(); return out; });
   const box = (await admin('users/b1/inbox')).map(d => d.data);
   check('F7a "assign a plan" on a family card opens the same dialog the coach uses, listing my family with that person ticked; it goes to their inbox marked as from family',
     t.title === '指派課表' && eq(t.who, zh(['媽媽', '爸爸']).map(x => x === '媽媽' ? '媽媽✓' : x)) && t.toast === '已指派給 1 個人' && t.closed && box.length === 1 && box[0].from === 'a1' && box[0].room === '_fam' && box[0].fromName === '小安', { t, box });
   t = await B.ev(async () => { await cloudSync(); await __settle(); const p = [...S.plans.values()].find(x => x.from && x.from.uid === 'a1'); return { got: !!p, from: p && p.from, toast: window.__toasts.find(x => /指派了課表/.test(x)) || '' }; });
   check('F7b the family member receives it like a student does: the plan is in their plans, marked "小安指派"', t.got && t.from.name === '小安' && t.from.room === '_fam' && /^小安指派了課表「/.test(t.toast) && (await admin('users/b1/inbox')).length === 0, t);
-  t = await B.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.textContent)); await __t.click('指派課表', card); await __t.sleep(300); await __t.click('指派', __t.modal()); await __t.sleep(1500); return __t.lastToast(); });
+  t = await B.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.textContent)); await __t.click('指派課表', card); await __t.quiet(); await __t.click('指派', __t.modal()); await __t.quiet(); return __t.lastToast(); });
   check('F7c and the other way round', t === '已指派給 1 個人' && (await admin('users/a1/inbox')).some(d => d.data.from === 'b1' && d.data.room === '_fam'), t);
   t = await C.ev(async () => __denied((fb, db) => fb.setDoc(fb.doc(fb.collection(db, 'users', 'b1', 'inbox')), { from: 'c1', fromName: '爸爸', room: '_fam', d: '{}', _u: 1, _s: fb.serverTimestamp() })));
   check('F7d someone who is not family (family of my family) cannot put a plan in', t === 'permission-denied', t);
@@ -148,14 +148,14 @@ const FAM = () => {
   await asA.commit([{ set: 'rooms/r1', data: { name: '週六班', coach: 'a1', coachName: '小安', open: true, invited: ['qi@example.com', 'mom@example.com'], members: [], _s: T } }]);
   for (const [x, e] of [[asD, 'qi@example.com'], [asB, 'mom@example.com']]) await x.commit([{ update: 'rooms/r1', data: { members: { $arrayUnion: [e === 'qi@example.com' ? 'd1' : 'b1'] }, invited: { $arrayRemove: [e] }, _s: T } }]);
   await asD.commit([{ set: 'users/d1', data: { name: '小琪', email: 'qi@example.com', photo: '', days: [], _s: T } }]);
-  t = await A.ev(async () => { await cloudPeople(); location.hash = '#/settings'; await __t.sleep(150); location.hash = '#/stats'; await __t.sleep(700);
+  t = await A.ev(async () => { await cloudPeople(); location.hash = '#/settings'; await __t.quiet(); location.hash = '#/stats'; await __t.quiet();
     const g = () => [...document.querySelectorAll('.rwho-g')].map(x => ((x.querySelector('.rwho-l') || {}).textContent || '') + ':' + [...x.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(','));
-    const before = g(); await __t.click('媽媽'); await __t.sleep(1500); return { before, after: g(), who: statsState.who }; });
+    const before = g(); await __t.click('媽媽'); await __t.quiet(); return { before, after: g(), who: statsState.who }; });
   check('F8a the records page groups who I can look at: me | family | each classroom; someone who is both family and in the classroom shows once, under family; picking one shows their records',
     eq(t.before, [':我*', '家人:' + zh(['媽媽', '爸爸']).join(','), '週六班:小琪']) && eq(t.after, [':我', '家人:' + zh(['媽媽', '爸爸']).join(',').replace('媽媽', '媽媽*'), '週六班:小琪']) && t.who === 'b1', t);
-  await A.ev(async () => { await __t.click('我'); await __t.sleep(800); });
+  await A.ev(async () => { await __t.click('我'); await __t.quiet(); });
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await A.size(w, h); await A.ev(async () => { location.hash = '#/settings'; await __t.sleep(150); location.hash = '#/stats'; await __t.sleep(700); });
+    await A.size(w, h); await A.ev(async () => { location.hash = '#/settings'; await __t.quiet(); location.hash = '#/stats'; await __t.quiet(); });
     const l = await A.ev(() => ({ ...__lay('.rwho'), rows: [...document.querySelectorAll('.rwho-g')].map(g => Math.round(g.getBoundingClientRect().top)) }));
     check(`F8b records switcher at ${w}: nothing sticks out; ${w === 390 ? 'each group on its own line' : 'the groups sit on one line'}`, l.over === 0 && !l.outside.length && !l.clipped.length && (w === 390 ? new Set(l.rows).size === 3 : new Set(l.rows).size === 1), l);
     if (w !== 1280) await A.shot(path.join(OUT, `records-who-${w}.png`));
@@ -173,12 +173,12 @@ const FAM = () => {
     if (w === 1728) await A.shot(path.join(OUT, `family-${w}.png`)); else if (w === 390) await fullShot(A, path.join(OUT, `family-${w}.png`));
   }
   await A.size(1728, 1000);
-  t = await A.ev(async () => { const l = [...document.querySelectorAll('.room-invs .set-line')].find(x => /小琪/.test(x.textContent)); await __t.click('不要', l); await __t.sleep(1200); return { n: document.querySelector('#tabs [data-tab="family"]').dataset.n || null, inv: document.querySelectorAll('.room-invs').length }; });
+  t = await A.ev(async () => { const l = [...document.querySelectorAll('.room-invs .set-line')].find(x => /小琪/.test(x.textContent)); await __t.click('不要', l); await __t.quiet(); return { n: document.querySelector('#tabs [data-tab="family"]').dataset.n || null, inv: document.querySelectorAll('.room-invs').length }; });
   check('F9b "no" turns an invitation down: it goes away and the tab count with it', !t.n && t.inv === 0 && (await admin('faminv/qinv1')).length === 0, t);
 
   // ---------- F10 移除：網頁自己的確認視窗；兩邊馬上看不到 ----------
-  t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /爸爸/.test(c.textContent)); await __t.click('移除', card); await __t.sleep(300); const m = __t.modal();
-    const out = { title: m.querySelector('h2').textContent, btns: [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent).join('|') }; await __t.click('移除', m); await __t.sleep(1500); out.toast = __t.lastToast();
+  t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /爸爸/.test(c.textContent)); await __t.click('移除', card); await __t.quiet(); const m = __t.modal();
+    const out = { title: m.querySelector('h2').textContent, btns: [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent).join('|') }; await __t.click('移除', m); await __t.quiet(); out.toast = __t.lastToast();
     out.cards = [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent); return out; });
   const denC = await C.ev(() => __see('a1')), denA2 = await A.ev(() => __see('c1'));
   check('F10 "remove" asks in the page\'s own dialog, then both sides go at once: neither can see the other any more', t.title === '把爸爸從家人移除？' && /移除/.test(t.btns) && t.toast === '已把爸爸從家人移除' && eq(t.cards, ['小安（我）', '媽媽'])
@@ -199,7 +199,7 @@ const FAM = () => {
   for (const k of ['e1', 'e2', 'e3']) await as[k].commit([{ set: `users/${k}`, data: { name: P[k][2], email: P[k][1], photo: '', days: [], _s: T } }, { set: `users/${k}/logs/old1`, data: { id: 'old1', d: JSON.stringify(LOG), _u: 1, _s: T } }]);
   const as2 = async k => { await E.ev((s, e, n) => __signIn(s, e, n), ...P[k]); return E.ev(() => __fam()); };
   let e = await as2('e2');
-  const roomsTab = await E.ev(async () => { location.hash = '#/rooms'; await __t.sleep(600); return [...document.querySelectorAll('.room h2')].map(h => h.textContent); });
+  const roomsTab = await E.ev(async () => { location.hash = '#/rooms'; await __t.quiet(); return [...document.querySelectorAll('.room h2')].map(h => h.textContent); });
   check('F11a someone in the old family classroom signs in: they write their own side toward everyone in it; on the page those people are family, and the old classroom is not listed as a classroom',
     eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq((await admin('users/e2/fam/e1'))[0].data.room, 'family') && eq(e.cards, ['阿美（我）', ...zh(['阿宏', '阿傑']).map(x => x + '+指派課表+移除')]) && eq(roomsTab, []) && (await admin('rooms/family')).length === 1, { e, roomsTab });
   e = await as2('e3');
