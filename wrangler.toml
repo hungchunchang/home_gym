@@ -24,6 +24,8 @@ migrations_dir = "server/migrations"
 
 [vars]
 TIMEZONE = "Asia/Taipei"
+# Muse（Meta）審核連接器時確認網站是我們的：/.well-known/muse-challenge/<代碼> 會回這個代碼。不是密碼，網址本來就公開；驗證過了可以拿掉
+MUSE_CHALLENGE = "4d61cf9cee1507cc7ac98821835d25d0a0612b587f266fe38d57a047b054567e"
 
 # 執行紀錄（Cloudflare 後台的 Logs）：每一次連線留一筆，保留 7 天，找問題用。
 # 寫在這裡，部署時才不會把後台開好的設定蓋掉。網址的 ? 後面（例如登入時的一次性代碼）不記。

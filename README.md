@@ -105,8 +105,8 @@ https://<你的網址>/mcp
 | 指令 | 測什麼 | 在哪裡跑 |
 |---|---|---|
 | `npm test` | 指令列工具和伺服器程式裡的小函式（`cli/test/`） | 開 PR 時的「檢查」，也可以在自己電腦上跑 |
-| `npm run test:web` | 網頁本身：無頭、靜音的 Chrome 打開網頁一頁一頁點（`test/web/`） | 開 PR 時的「網頁測試」，分三台同時跑 |
-| `npm run test:server` | 後端、權限規則、指令列工具、給 AI 應用程式的連接器（`test/server/`） | 開 PR 時的「網頁測試」裡的「伺服器測試」 |
+| `npm run test:web` | 網頁本身：無頭、靜音的 Chrome 打開網頁一頁一頁點（`test/web/`） | 開 PR 時的「網頁測試」，分三台同時跑；**草稿 PR 不跑**，按「Ready for review」才跑，只改說明文件這類檔案也不跑 |
+| `npm run test:server` | 後端、權限規則、指令列工具、給 AI 應用程式的連接器（`test/server/`） | 開 PR 時的「伺服器測試」（約 1 分鐘，草稿也跑；沒改到伺服器、指令列就不跑） |
 
 - 帳號和資料都是假的，後端是在本機開的（`server/dev.mjs`），不會連到真的網站；課表用的是 `test/web/fixtures/` 裡的假課表。
 - 網頁測試要有 Chrome（找不到時用 `CHROME_PATH` 指定）。只跑其中幾個：`node test/web/run.mjs --only cf_boot,run_web`；在自己電腦上跑時，截圖和紀錄在 `test/web/out/`。

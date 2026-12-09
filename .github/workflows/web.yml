@@ -1,13 +1,30 @@
-# 開 PR 時把網頁測試和伺服器測試放在 GitHub 上跑（不佔自己電腦的資源）。
-#   網頁測試：無頭、靜音的 Chrome 打開網頁一頁一頁點，後端是本機開的（server/dev.mjs），帳號和資料都是假的；分成三台同時跑。
-#   伺服器測試：後端、權限規則、指令列工具、給 AI 應用程式的連接器。
-# 不需要任何 secret，不會連到真的網站或真的資料。沒過的話，截圖和紀錄會放在這次執行的 Artifacts 裡（留 3 天）。
+# 開 PR 時把網頁測試放在 GitHub 上跑（不佔自己電腦的資源）：無頭、靜音的 Chrome 打開網頁一頁一頁點，
+# 後端是本機開的（server/dev.mjs），帳號和資料都是假的；分成三台同時跑。不需要任何 secret。
+# 省 GitHub 的分鐘數：
+#   - 草稿 PR 不跑。做完把 PR 按「Ready for review」才跑一次；之後再推才會再跑。
+#   - 只改到下面 paths 以外的檔案（說明文件、README…）不跑。
+#   - 要手動跑（例如改了這個檔案之後）：Actions › 網頁測試 › Run workflow。
+#   - server/worker.mjs 只在 Cloudflare 上用，網頁測試用的是 server/dev.mjs，所以只改 worker.mjs 不跑。
+# 沒過的話，截圖和紀錄會放在這次執行的 Artifacts 裡（留 3 天）。
 name: 網頁測試
 
 on:
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '運動筆記.html'
+      - '圖示/動作庫.js'
+      - 'icons/**'
+      - 'server/dev.mjs'
+      - 'server/lib/**'
+      - 'server/migrations/**'
+      - 'cli/lib/**'
+      - 'test/web/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '部署.sh'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +45,7 @@ env:
 jobs:
   web:
     name: 網頁測試 ${{ matrix.shard }}/3
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -65,34 +83,5 @@ jobs:
         with:
           name: web-out-${{ matrix.shard }}
           path: test/web/out/
-          retention-days: 3
-          if-no-files-found: ignore
-
-  server:
-    name: 伺服器測試
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: 裝套件
-        run: npm ci --no-audit --no-fund
-
-      - name: 伺服器測試
-        run: node test/server/run.mjs
-
-      - name: 留下紀錄
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-out
-          path: test/server/out/
           retention-days: 3
           if-no-files-found: ignore
