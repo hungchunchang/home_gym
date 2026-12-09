@@ -172,7 +172,7 @@ const HELP = () => {
   // ---------- F16 不支援的瀏覽器 ----------
   await ev(() => sessionStorage.setItem('noPicker', '1')); await p.reload(); await help();
   st = await ev(() => __settings());
-  const nv = await ev(async () => { if (!S.exercises.size) { await loadSample(); await __t.frames(); } const id = [...S.exercises.keys()][0]; const m = await __mkvid(id); return { file: m.file || null, blobs: await __blobs(), ok: FS_OK }; });
+  const nv = await ev(async () => { if (!S.exercises.size) { await commitPlanImport(validatePlan(samplePlan())); await __t.frames(); } const id = [...S.exercises.keys()][0]; const m = await __mkvid(id); return { file: m.file || null, blobs: await __blobs(), ok: FS_OK }; });
   check('F16 in a browser without this feature: settings say so, there is no button, and videos are kept in the browser as before', st.btns.length === 0 && /這個瀏覽器不能指定資料夾。/.test(st.text) && st.where === '瀏覽器裡' && nv.ok === false && nv.file === null && nv.blobs === 1, { st, nv });
   await p.size(390, 844); await ev(() => sessionStorage.removeItem('noPicker')); await p.reload(); await help();
   st = await ev(async () => { await __settings(); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '影片資料夾'); card.scrollIntoView(); return { overflow: __t.overflow() }; });

@@ -113,7 +113,7 @@ const same = (name, n, extra = true) => {
   check(name + (st.first ? '' : ' (and exactly where it was at this size before)'), order && n.docOver <= 0 && looks(n) && st.ok && extra, { order, docOver: n.docOver, looks: looks(n), stable: st.ok, shown: n.shown, pos: n.pos, tabs: n.tabs, sh: n.sh, ch: n.ch, main: n.main, topbar: n.topbar, was: st.was });
 };
 const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '家人', '教室', '說明', '設定'];
-const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_AI = '讓 AI 直接連進來=看說明', WAY_S = '範例課表=下載（.json）|載入試用';
+const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_AI = '讓 AI 直接連進來=看說明', WAY_B = '先試一個動作=呼吸 1 分鐘';
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
 /* 視窗裡一排一排由上往下、不重疊，每一排一樣寬、靠同一邊；視窗在畫面裡、左右置中 */
 const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d.vw / 2, 1) && d.rows.every((w, i) => w.at[0] === d.rows[0].at[0] && w.at[2] === d.rows[0].at[2] && (i === 0 || w.at[1] >= d.rows[i - 1].at[1] + d.rows[i - 1].at[3] - 0.6));
@@ -181,8 +181,8 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-192.png'))), [192, 192, 6]) && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-512.png'))), [512, 512, 6]) && eq(pngSize(iconFiles.touch), [180, 180, 2]), { ents: ents.map(e => [e.w, e.h, pngSize(e.data)]) });
   // 新增課表（沒有雲端：沒有連接器，所以沒有那一排）
   let dn = await NF.ev(() => __openAdd('#/plans'));
-  check('F10 file: "新增課表" has the three ways and the sample row; the third is called "匯入課表"; no connector row (a plain file has no connector to point to); no notes in the dialog',
-    eq(ways(dn), [...WAY3, WAY_S]) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));
+  check('F10 file: "新增課表" starts with "先試一個動作" (呼吸 1 分鐘), then the three ways; the last is called "匯入課表"; no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
+    eq(ways(dn), [WAY_B, ...WAY3]) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));
   check('F10b file: the dialog is centred and inside the window; its rows run top to bottom without overlapping, all the same width, and at this width the last button of every row on the same right edge', dialogOk(dn) && dn.rows.every(w => w.right === dn.rows[0].right), { box: dn.box, vw: dn.vw, rows: dn.rows.map(w => [w.at, w.right]) });
   let imp = await NF.ev(async () => { await __t.click('＋ 匯入課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 1000, 15); await __t.idle(200); return o; });
   check('F10c "＋ 匯入課表" opens the dialog with the same name, "匯入課表"', imp.title === '匯入課表' && imp.count === 1, imp);
@@ -213,13 +213,13 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('H3 not signed in: "說明" is an ordinary tab: pressing it goes to #/about, marks it as the current page, and the page has the "連接 AI" block', ab.hash === '#/about' && ab.on === 'about' && ab.cur === 'about=page' && ab.has && ab.login, { hash: ab.hash, on: ab.on, cur: ab.cur, has: ab.has });
 
   // ---------- 先不登入，直接用：新增課表 → 讓 AI 直接連進來〔看說明〕 ----------
-  await N.ev(async () => { await __t.go('#/'); await __t.click('先試試看'); await __t.idle(400); });
+  await N.ev(async () => { await __t.go('#/'); await __t.click('先試試看'); await __t.idle(400); await __t.until(() => __t.find('之後再說')); const tw = tour && tour.step; __t.find('之後再說').click(); await __t.frames(2); });
   n = await N.ev(() => __nav());
   check('H4 after "先試試看" on the landing page: the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, EIGHT), { intro: n.intro, shown: n.shown });
   pinned('H4b not signed in (using it without an account), 1728×1000', n);
   dn = await N.ev(() => __openAdd('#/plans'));
-  check('H5 not signed in: the dialog has a fourth way, "讓 AI 直接連進來" (the same words as the heading it leads to) with one button "看說明", after the three and before the sample row; the name "MCP" is not shown; still no notes',
-    eq(ways(dn), [...WAY3, WAY_AI, WAY_S]) && dn.rows[3].cls === 'btn btn-line' && dn.rows[3].kids === 2 && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0, ways(dn));
+  check('H5 not signed in: the dialog has another way, "讓 AI 直接連進來" (the same words as the heading it leads to) with one button "看說明", after the three (and "先試一個動作" first); the name "MCP" is not shown; still no notes',
+    eq(ways(dn), [WAY_B, ...WAY3, WAY_AI]) && dn.rows[4].cls === 'btn btn-line' && dn.rows[4].kids === 2 && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0, ways(dn));
   let j = await N.ev(() => __jump());
   const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.backOff === false;
@@ -246,10 +246,10 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await N.size(w, h);
     dn = await N.ev(() => __openAdd('#/plans'));
-    check(`A1 ${w}: four ways then the sample row, in that order, the new one in the same style (one outlined button, nothing else in the row)`, eq(ways(dn), [...WAY3, WAY_AI, WAY_S]) && dn.rows[3].cls === 'btn btn-line' && dn.rows[3].kids === 2 && dn.rows[3].text === '讓 AI 直接連進來看說明' && dn.notes === 0 && dn.title === '新增課表', ways(dn));
-    const rowH = dn.rows[3].at[3];
-    check(`A2 ${w}: the new row is laid out like the first one ("自己排", plus the 1px line every later row has above it): title and button on one line, button the same height and on the same edge; every row the same width, one under the other`,
-      near(rowH, dn.rows[0].at[3] + 1, 0.2) && near(dn.rows[3].bt[0][1], dn.rows[0].bt[0][1] + 1, 0.2) && dn.rows[3].bt[0][3] === dn.rows[0].bt[0][3] && dn.rows[3].right === dn.rows[0].right && dn.rows[3].at[0] === dn.rows[0].at[0] && dn.rows[3].at[2] === dn.rows[0].at[2] && dialogOk(dn),
+    check(`A1 ${w}: "先試一個動作", then the four ways, in that order, the connector one in the same style (one outlined button, nothing else in the row)`, eq(ways(dn), [WAY_B, ...WAY3, WAY_AI]) && dn.rows[4].cls === 'btn btn-line' && dn.rows[4].kids === 2 && dn.rows[4].text === '讓 AI 直接連進來看說明' && dn.notes === 0 && dn.title === '新增課表', ways(dn));
+    const rowH = dn.rows[4].at[3];
+    check(`A2 ${w}: the connector row is laid out like the first one ("先試一個動作", plus the 1px line every later row has above it): title and button on one line, button the same height and on the same edge; every row the same width, one under the other`,
+      near(rowH, dn.rows[0].at[3] + 1, 0.2) && near(dn.rows[4].bt[0][1], dn.rows[0].bt[0][1] + 1, 0.2) && dn.rows[4].bt[0][3] === dn.rows[0].bt[0][3] && dn.rows[4].right === dn.rows[0].right && dn.rows[4].at[0] === dn.rows[0].at[0] && dn.rows[4].at[2] === dn.rows[0].at[2] && dialogOk(dn),
       { rows: dn.rows.map(r => [r.title, r.at, r.bt, r.right]) });
     const capped = dn.inner > 0;   // 視窗最高到「畫面高度減掉上下各 1rem」，超過就在裡面捲
     check(`A3 ${w}: the dialog is centred and inside the window; ${capped ? `it is as tall as a dialog may be (${dn.maxH}px) and its list scrolls inside: the four ways and "關閉" are all visible without scrolling` : 'it fits the window with nothing to scroll inside'}`,
@@ -278,7 +278,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });
   dn = await N.ev(x => __openAdd('#/plans/for/' + x), day);
-  check('A8 picking a plan for a date: the three ways and the new one, which is the last row there (no sample row in that dialog)', eq(ways(dn), [...WAY3, WAY_AI]) && /^新增課表，排在 /.test(dn.title) && dn.notes === 0 && dn.fits, { n: ways(dn), title: dn.title });
+  check('A8 picking a plan for a date: "先試一個動作" (for that date), the three ways and the connector one, which is the last row there', eq(ways(dn), [WAY_B, ...WAY3, WAY_AI]) && /^新增課表，排在 /.test(dn.title) && dn.notes === 0 && dn.fits, { n: ways(dn), title: dn.title });
   j = await N.ev(() => __jump());
   check('A9 from there too: lands on the block in "說明"', landed(j), j);
   // 已經在說明頁的時候（視窗不會在那一頁開，但函式自己要撐得住）

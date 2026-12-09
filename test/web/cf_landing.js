@@ -113,10 +113,10 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('L16 pressing the name at the top left from any page opens the landing page (#/welcome) with no nav; the browser\'s back goes back to where you were', r.x.hash === '#/welcome' && r.x.view === 'landing' && r.x.body && eq(r.x.bar, [NAME, '登入']) && r.x.cta === '用 Google 帳號登入|先試試看' && r.back === '#/about', r);
 
   // ---------- 先試試看：首頁換成訓練計劃，這台裝置記住；名稱還是到介紹頁 ----------
-  r = await L.ev(async () => { await __to('#/'); await __t.click('先試試看'); await __t.until(() => document.querySelector('#main .home')); await __t.frames(2); const a1 = __land(); await __to('#/welcome'); const a2 = __land(); await __to('#/'); const a3 = __land();
-    return { a1: [a1.view, a1.hash, a1.body, a1.tabs, a1.skip], kv: await DB.get('kv', 'aboutSkip'), a2: [a2.view, a2.body, a2.cta && a2.cta.btns], a3: [a3.view, a3.body] }; });
-  check('L17 "先試試看" goes to the training page with the nav (the device remembers it); the name still opens the landing page (still offering to sign in), and the home address stays the training page',
-    eq(r.a1, ['home', '#/', false, true, true]) && r.kv === true && eq(r.a2, ['landing', true, '用 Google 帳號登入|先試試看']) && eq(r.a3, ['home', false]), r);
+  r = await L.ev(async () => { await __to('#/'); await __t.click('先試試看'); await __t.until(() => document.querySelector('#main .home')); await __t.until(() => __t.find('之後再說')); const tw = tour && tour.step; __t.find('之後再說').click(); await __t.frames(2); const a1 = __land(); await __to('#/welcome'); const a2 = __land(); await __to('#/'); const a3 = __land();
+    return { tw, a1: [a1.view, a1.hash, a1.body, a1.tabs, a1.skip], kv: await DB.get('kv', 'aboutSkip'), a2: [a2.view, a2.body, a2.cta && a2.cta.btns], a3: [a3.view, a3.body] }; });
+  check('L17 "先試試看" goes to the training page with the nav (the device remembers it) and starts the tutorial (its welcome); the name still opens the landing page (still offering to sign in), and the home address stays the training page',
+    r.tw === 'welcome' && eq(r.a1, ['home', '#/', false, true, true]) && r.kv === true && eq(r.a2, ['landing', true, '用 Google 帳號登入|先試試看']) && eq(r.a3, ['home', false]), r);
   await L.reload(''); await help(L); f = await L.ev(() => ({ ...window.__first }));
   check('L18 opening the site again on that device: the training page, the landing page is never painted', eq(f.views, ['home']), f);
 
