@@ -70,7 +70,7 @@ const HELP = () => {
   check('C1e after signing in the top-right button shows my name; clicking it shows which account this is, with "settings" and "sign out"', chipIn.text === '小安' && !chipIn.out && /小安/.test(chipIn.modal) && /an@example\.com/.test(chipIn.modal) && chipIn.btns.join('|') === '設定|登出', chipIn);
 
   // ---------- C2 不在家人名單裡的人：家人名單不再擋人（能不能登入只看 Google 登入），他是一般的使用者 ----------
-  await B.ev(async t => { await loadSample(); await __t.frames(); const plan = [...S.plans.values()][0]; await addPastLog(plan, plan.sessions[0], t); await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -1))); }, TODAY);
+  await B.ev(async t => { const plan = await commitPlanImport(validatePlan(samplePlan())); await assignComingWeek(plan); await __t.frames(); await addPastLog(plan, plan.sessions[0], t); await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -1))); }, TODAY);
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   cl = await B.ev(() => __cloud()); st = await B.ev(() => __fam());
   const uidB = cl.uid;

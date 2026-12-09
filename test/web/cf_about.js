@@ -115,7 +115,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const help = async p => { await p.ev(INJ); await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
   const first = p => p.ev(() => ({ ...window.__first }));
   const ab = p => p.ev(() => __ab());
-  const TWO = '用 Google 帳號登入|先不登入，直接用', LTWO = '用 Google 帳號登入|先試試看', ONE = '', FOOT = '隱私權政策,/privacy,_blank,noopener|服務條款,/terms,_blank,noopener';
+  const TWO = '用 Google 帳號登入|先不登入，直接用', LTWO = '用 Google 帳號登入|先試試看', ONE = '重新看新手教學', FOOT = '隱私權政策,/privacy,_blank,noopener|服務條款,/terms,_blank,noopener';
   const NINE = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|家人與教室|連接 AI|指令列|資料與隱私', SIXF = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|資料與隱私';
   const FEATS = [['train', '照課表訓練', '照課表訓練'], ['plans', '排課表', '排課表'], ['import', '匯入紀錄', '匯入以前的紀錄'], ['records', '紀錄', '紀錄'], ['activities', '其他運動', '跑步、單車、游泳'],
     ['rooms', '家人與教室', '家人與教室'], ['connect', '連接 AI', '連接 AI 應用程式'], ['cli', '指令列', '指令列工具'], ['data', '資料與隱私', '資料與隱私']];
@@ -336,9 +336,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r.fenceTail && r.leadFenceTail && r.plainFence && r.noFence && r.bare && /找不到 JSON/.test(r.none || ''), r);
 
   // 回到首頁：沒登入、也還沒按過「先試試看」→ 還是介紹頁；按了之後就是訓練計劃，重開也是
-  r = await A.ev(async () => { await __t.go('#/'); const a1 = __ab(); await __t.click('先試試看'); await __t.until(() => __ab().view === 'home'); await __t.frames(2); return { a1: { view: a1.view, acts: a1.acts }, a2: __ab(), kv: await DB.get('kv', 'aboutSkip'), y: scrollY }; });
-  check('A18 back at the home address the landing page is there again (still signed out); its "先試試看" switches to the training page on the spot and the device remembers it',
-    r.a1.view === 'landing' && r.a1.acts === LTWO && r.a2.view === 'home' && r.a2.hash === '#/' && r.a2.on === '訓練計劃' && r.kv === true && r.a2.skip === true && r.a2.state === 'out', r);
+  r = await A.ev(async () => { await __t.go('#/'); const a1 = __ab(); await __t.click('先試試看'); await __t.until(() => __ab().view === 'home'); await __t.until(() => __t.find('之後再說')); const tw = tour && tour.step; __t.find('之後再說').click(); await __t.frames(2); return { a1: { view: a1.view, acts: a1.acts }, a2: __ab(), kv: await DB.get('kv', 'aboutSkip'), y: scrollY, tw, after: !!tour }; });
+  check('A18 back at the home address the landing page is there again (still signed out); its "先試試看" switches to the training page on the spot, the device remembers it, and the tutorial starts with its welcome ("之後再說" closes it)',
+    r.a1.view === 'landing' && r.a1.acts === LTWO && r.tw === 'welcome' && !r.after && r.a2.view === 'home' && r.a2.hash === '#/' && r.a2.on === '訓練計劃' && r.kv === true && r.a2.skip === true && r.a2.state === 'out', r);
   await A.reload(''); await help(A); f = await first(A); a = await ab(A);
   check('A19 opening the site again on that device goes straight to the training page — the intro is not painted at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && a.view === 'home' && a.state === 'out' && eq(f.acts, []), { f, a: { view: a.view, state: a.state } });
   r = await A.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.until(() => __ab().view === 'home' && location.hash === '#/'); await __t.frames(2); return { a1, a2: __ab() }; });
@@ -378,14 +378,14 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await B.reload(''); f = await first(B); await help(B); a = await ab(B);
   check('B2 a signed-in person opening the site: the training page from the first paint, no intro at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && eq(f.acts, []) && a.view === 'home' && a.state === 'in', { f, a: { view: a.view, state: a.state } });
   r = await B.ev(async () => { await __t.click('說明'); const a1 = __ab(), note = !!document.querySelector('#main .sign-note'), hero = document.querySelectorAll('.ab-hero > *').length; await __feat('connect'); const w = __ways(); await __feat('train'); await __t.click('看今天的訓練', document.querySelector('#ab-f-train')); return { a1, note, hero, w, a2: __ab() }; });
-  check('B3 signed in, "說明" shows the same page without the sign-in buttons and their line (nothing else beside the name while there is no tour yet); the nine features, the connector address and the two links are still there, and "看今天的訓練" in the first panel goes home',
-    r.a1.view === 'about' && r.a1.on === '說明' && r.a1.acts === ONE && !r.note && r.hero === 1 && r.a1.foot === FOOT && r.a1.addr === be.url + '/mcp' && eq(r.a1.risk.li, RISKS) && r.a1.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && r.a1.feats === NINE && r.a2.view === 'home' && r.a2.hash === '#/' &&
+  check('B3 signed in, "說明" shows the same page without the sign-in buttons and their line (only "重新看新手教學" beside the name); the nine features, the connector address and the two links are still there, and "看今天的訓練" in the first panel goes home',
+    r.a1.view === 'about' && r.a1.on === '說明' && r.a1.acts === ONE && !r.note && r.hero === 2 && r.a1.foot === FOOT && r.a1.addr === be.url + '/mcp' && eq(r.a1.risk.li, RISKS) && r.a1.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && r.a1.feats === NINE && r.a2.view === 'home' && r.a2.hash === '#/' &&
     r.a1.direct === '連接 AI 應用程式' && r.w.tabs === 'Gemini|Claude|ChatGPT|指令列' && r.w.sel === 'Gemini' && r.w.shown === 1 && r.w.say.length === 3, { a1: { acts: r.a1.acts, foot: r.a1.foot, tabs: r.a1.tabs, feats: r.a1.feats, direct: r.a1.direct }, hero: r.hero, w: { tabs: r.w.tabs, sel: r.w.sel }, a2: r.a2.view });
-  r = await B.ev(async () => { await __t.go('#/about'); const calls = []; window.startTour = (...a) => calls.push(a.join(',') || 'all'); route(); await __t.sleep(150); const b = __t.find('重新看新手教學'), h1 = document.querySelector('#main h1').getBoundingClientRect(), br = b && b.getBoundingClientRect();
+  r = await B.ev(async () => { await __t.go('#/about'); const calls = [], real = window.startTour; window.startTour = (...a) => calls.push(a.join(',') || 'all'); route(); await __t.sleep(150); const b = __t.find('重新看新手教學'), h1 = document.querySelector('#main h1').getBoundingClientRect(), br = b && b.getBoundingClientRect();
     b && b.click(); await __feat('import'); const lk = __t.find('在新手教學裡做一次'); lk && lk.click(); const out = { btn: !!b, icon: !!(b && b.querySelector('svg')), side: !!br && br.left > h1.right && br.top < h1.bottom + 60, link: !!lk, calls: calls.slice() };
-    delete window.startTour; route(); await __t.sleep(150); out.after = [!!__t.find('重新看新手教學'), !!__t.find('在新手教學裡做一次')]; await __feat('train'); return out; });
-  check('B3b once the tour exists the page grows "重新看新手教學" (with its icon) beside the name and "在新手教學裡做一次" in the import panel, and they start it (the whole tour / its import step); without it neither shows',
-    r.btn && r.icon && r.side && r.link && eq(r.calls, ['all', 'import']) && eq(r.after, [false, false]), r);
+    window.startTour = real; route(); await __t.sleep(150); await __feat('train'); return out; });
+  check('B3b the page has "重新看新手教學" (with its icon) beside the name and "在新手教學裡做一次" in the import panel, and they start the tour (the whole tour / its import step)',
+    r.btn && r.icon && r.side && r.link && eq(r.calls, ['all', 'import']), r);
   await B.ev(() => __t.go('#/about'));
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await B.size(w, hh); await B.ev(async () => { await __feat('train'); window.scrollTo(0, 0); localStorage.removeItem('exercise-notes-about-warn'); route(); await __t.sleep(200); }); await B.shot(path.join(OUT, `about-in-open-${w}.png`));
@@ -398,7 +398,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('B4 390, the person who manages the family list (sees every tab, eight of them): the bar is still one row (☰, page name, the round initial), the eight tabs are in the menu with nothing cut, no sideways scrolling', lay.rows === 8 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.barH === 52 && lay.oneRow && lay.shut && Math.abs(lay.titleMid) <= 1, lay);
   await B.shot(path.join(OUT, 'about-in-390.png')); await B.size(1728, 1000); await steady(B, 1728);
   await B.reload('#/about'); f = await first(B); await help(B);
-  check('B5 a signed-in person reloading on "說明": the two signed-out buttons never show, not even for a moment', eq(f.views, ['about']) && eq(f.acts, []), f);
+  check('B5 a signed-in person reloading on "說明": the two signed-out buttons never show, not even for a moment (only "重新看新手教學")', eq(f.views, ['about']) && eq(f.acts, [ONE]), f);
   // 登出：在說明頁上，按鈕換成兩顆；在訓練計劃上，畫面不動，之後再回首頁才是說明
   r = await B.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); const a1 = __ab(); await __signIn('g-an', 'an@example.com', '小安'); const a2 = __ab(); await __t.go('#/'); const a3 = __ab(); await cloud.fb.signOut(cloud.auth); await __settle(); const a4 = __ab(); await __t.go('#/plans'); await __t.go('#/'); const a5 = __ab();
     await __signIn('g-an', 'an@example.com', '小安'); const a6 = __ab(); return { a1: a1.acts, a2: a2.acts, a3: a3.view, a4: [a4.view, a4.state, a4.chip], a5: [a5.view, a5.acts], a6: [a6.view, a6.state, a6.intro] }; });
@@ -431,7 +431,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await B.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await DB.del('kv', 'cloudSeen').catch(() => {}); await __t.go('#/about'); });
   await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });
   await landed(B); await help(B); f = await first(B); a = await ab(B);
-  check('B7 signing in from "說明" (opened from the nav) comes back to "說明", painted from the start as signed in (the sign-in buttons never show)', eq(f.views, ['about']) && eq(f.acts, []) && a.hash === '#/about' && a.state === 'in' && a.acts === ONE, { f, a: { hash: a.hash, state: a.state, acts: a.acts } });
+  check('B7 signing in from "說明" (opened from the nav) comes back to "說明", painted from the start as signed in (the sign-in buttons never show)', eq(f.views, ['about']) && eq(f.acts, [ONE]) && a.hash === '#/about' && a.state === 'in' && a.acts === ONE, { f, a: { hash: a.hash, state: a.state, acts: a.acts } });
 
   // =====================================================================
   // C　「現在是誰登入」回得慢的時候：該等的才等
@@ -445,7 +445,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   net.slow = 1200; await C.reload(''); await help(C); f = await first(C); a = await ab(C);
   check('C1 signed out, never pressed "先試試看", slow answer (1.2 s): the page waits for the answer and then paints the landing page once — nothing is painted first and replaced',
     c0 && eq(f.views, ['landing']) && eq(f.acts, [LTWO]) && f.meAtPaint >= 1100 && f.tFirst >= f.meAtPaint && a.state === 'out', f);
-  await C.ev(async () => { await __t.click('先試試看'); await __t.until(async () => (await DB.get('kv', 'aboutSkip')) === true); });   // 存好了才重開
+  await C.ev(async () => { await __t.click('先試試看'); await __t.until(async () => (await DB.get('kv', 'aboutSkip')) === true); await __t.until(() => __t.find('之後再說')); const tw = tour && tour.step; __t.find('之後再說').click(); await __t.frames(2); });   // 存好了才重開
   await C.reload(''); f = await first(C); await help(C);
   check('C2 the same device after "use it without signing in": the training page is painted without waiting for the slow answer', eq(f.views, ['home']) && f.meAtPaint == null && f.tFirst < 1100, f);
   await C.reload('#/about'); f = await first(C); await help(C);

@@ -1,6 +1,8 @@
 // 靜音的無頭 Chrome + DevTools 協定：開網頁（本機檔案或 http）、在網頁裡執行檢查、截圖。
 // Chrome 從哪裡來：環境變數 CHROME_PATH；沒有的話找 macOS 的 Google Chrome；再沒有就在 PATH 裡找 google-chrome、google-chrome-stable、chromium。
 // 一律靜音（--mute-audio），網頁裡的語音朗讀（speechSynthesis）也擋掉，不會發出任何聲音。
+// 相機和麥克風：要的話（media: true）用 Chrome 假的那一組（畫面是一格一格跑的圖、聲音是嗶聲，也是靜音的），不會問、也不會碰到真的相機。
+// 新手導覽：第一次登入會自動開始；測試一律先關掉（tour: true 才照常），免得蓋住別的測試要按的東西。
 const { spawn, execFileSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const os = require('os');
 const { BUSY } = require('./busy.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -21,10 +23,14 @@ const SILENT = `(() => { try { const s = window.speechSynthesis; if (s) { s.spea
 
 const ready = n => typeof S !== 'undefined' && S.plans && S.plans.size >= n && !!document.querySelector('#main > *') && !!document.querySelector('#menu-btn svg');
 
-async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式
+async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, media = false, tour = false } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-chrome-' + String(name).replace(/[^\w-]/g, '_') + '-'));
   const flags = ['--headless=new', '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', '--lang=zh-TW', `--window-size=${w},${h}`];
+  if (media) flags.push('--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream');
   if (process.env.CI) flags.push('--no-sandbox', '--disable-dev-shm-usage');
+  // Linux（GitHub 上）的捲軸佔 15px；網頁有 scrollbar-gutter: stable，就算下面把捲軸藏起來，那 15px 還是留著，量到的寬度和 Mac、手機不一樣。
+  // 改用浮在畫面上的捲軸（跟 Mac、手機一樣，不佔寬度、也不留位置）
+  if (process.platform === 'linux') flags.push('--enable-features=OverlayScrollbar');
   if (process.env.CHROME_FLAGS) flags.push(...process.env.CHROME_FLAGS.split(' ').filter(Boolean));
   const proc = spawn(chrome(), [...flags, 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANG: 'zh_TW.UTF-8' } });
   process.on('exit', () => { try { proc.kill(); } catch (e) {} });
@@ -47,6 +53,7 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = 
   await send('Emulation.setScrollbarsHidden', { hidden: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: SILENT });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: BUSY });
+  if (!tour) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('exercise-notes-tour-auto', 'off'); } catch (e) {}` });
   if (pre) await send('Page.addScriptToEvaluateOnNewDocument', { source: pre });
   const url = /^https?:/.test(file) ? file : 'file://' + encodeURI(file);
   // 等網頁開好：課表讀進來、畫面和導航列畫好（每 30 毫秒看一次，最多 30 秒），再等網頁靜下來（最多 400 毫秒）
