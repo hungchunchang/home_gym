@@ -4,7 +4,7 @@
 //   node test/web/run.mjs --only cf_boot,run_web
 //   node test/web/run.mjs --list             只列出要跑哪些
 // 其他：--concurrency N（同時跑幾個，預設 min(4, CPU 數/2)）、--timeout 秒（每個測試檔，預設 600）
-// 每個測試檔拿到：SITE_DIR、DEPLOY_DIR（先準備好的兩份網站）、OUT_DIR（test/web/out/<名稱>/）、CF_PORT（各自一段 20 個埠，從 9100 開始）、HOME_GYM_CONFIG_DIR（暫存的）。
+// 每個測試檔拿到：SITE_DIR、DEPLOY_DIR（先準備好的兩份網站）、OUT_DIR（test/web/out/<名稱>/）、CF_PORT（各自一段 20 個埠，從 9100 開始；同時跑好幾組時用 WEB_PORT_BASE 換起點）、HOME_GYM_CONFIG_DIR（暫存的）。
 // 測試檔印出的每一行 PASS / FAIL 就是一項檢查；有任何 FAIL、程式沒有正常結束、或一項檢查都沒有，就算沒過（結束碼 1）。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -62,7 +62,8 @@ function runOne(name) {
   return new Promise(resolve => {
     const out = path.join(OUT, name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
     const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-cfg-'));
-    const port = 9100 + 20 * all.indexOf(name);
+    const BASE = +(process.env.WEB_PORT_BASE || 9100);
+    const port = BASE + 20 * all.indexOf(name);
     const env = { ...process.env, ...dirs, OUT_DIR: out, CF_PORT: String(port), HOME_GYM_CONFIG_DIR: cfg, NODE_NO_WARNINGS: '1' };
     const start = Date.now(); const chunks = [];
     const proc = spawn(process.execPath, [path.join(HERE, name + '.js')], { cwd: path.resolve(HERE, '..', '..'), env, stdio: ['ignore', 'pipe', 'pipe'] });

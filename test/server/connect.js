@@ -561,6 +561,20 @@ async function unit(D) {
     !/workers\.dev|web\.app|firebaseapp|AIza[0-9A-Za-z_-]{10}|[0-9a-f]{32}|@gmail|SECRET\b/.test(texts) && !fs.existsSync(path.join(REPO, 'connector'))
     && !['server', 'cli'].some(d => fs.readdirSync(path.join(REPO, d), { recursive: true }).filter(f => /\.mjs$/.test(f)).some(f => /from\s+['"][^'"]*connector\//.test(fs.readFileSync(path.join(REPO, d, f), 'utf8')))), fs.existsSync(path.join(REPO, 'connector')));
 
+  /* ---------- 應用程式指定要連的帳號（login_hint） ---------- */
+  const hint = async v => { const r = await call('GET', authUrl(cid, pk, { params: v == null ? {} : { login_hint: v } })); return { r, q: reqOf(r.loc) }; };
+  const hA = await hint(' An@Example.com '), hB = await hint('bao@example.com'), hBad = await hint('user1'), hLong = await hint('a'.repeat(195) + '@b.com'), hNone = await hint(null);
+  check('H1 login_hint: an email is carried (trimmed, lower-case) inside the signed request and shown to the page as "hint"; a hint that is not an email, or is too long, is ignored like no hint',
+    [hA, hB, hBad, hLong, hNone].every(x => x.r.status === 302 && /^hgq_/.test(x.q.get('req') || '')) && hA.q.get('hint') === 'an@example.com' && hB.q.get('hint') === 'bao@example.com' && !hBad.q.has('hint') && !hLong.q.has('hint') && !hNone.q.has('hint')
+    && hA.q.get('req') !== hNone.q.get('req'), [hA.r.loc, hBad.r.loc].map(l => String(l).replace(/req=[^&]+/, 'req=…')));
+  const okA = await allow(hA.q.get('req'), ANN), noB = await allow(hB.q.get('req'), ANN), denyB = await deny(hB.q.get('req'), ANN), okB = await allow(hB.q.get('req'), BAO2), okBad = await allow(hBad.q.get('req'), ANN);
+  check('H2 "allow" works only for the account the app asked for (whatever the page shows): the signed-in matching account gets a code; another account is refused 403 with no address to go to; "no" still works for anyone; an ignored hint does not restrict',
+    okA.status === 200 && !!codeOf(okA) && noB.status === 403 && !(noB.j && noB.j.redirect) && /bao@example\.com/.test(noB.text) && denyB.status === 200 && /error=access_denied/.test(denyB.j.redirect)
+    && okB.status === 200 && !!codeOf(okB) && okBad.status === 200 && !!codeOf(okBad), [okA.status, noB.status, noB.text.slice(0, 120), denyB.status, okB.status, okBad.status]);
+  const tB = await exchange({ code: codeOf(okB), pk, cid, redirect: CLAUDE });
+  calls.length = 0; await tool(tB.j.access_token, 'list_plans', {});
+  check('H3 the pass from a hinted request belongs to that account', tB.status === 200 && calls.length === 1 && calls[0].session.uid === 'sub-bao', [tB.status, calls[0] && calls[0].session.uid]);
+
   await U.close(); await V.close();
 }
 
