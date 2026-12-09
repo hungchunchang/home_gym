@@ -1,0 +1,80 @@
+// 網址怎麼分派：/auth/*（登入、登出）和 /api/*（讀、寫、我是誰、個人通行碼）。
+// 其他網址不歸這裡管（回傳 null），worker.mjs 會交給靜態檔案。
+
+import { authenticate, openSession, closeSession, createToken, listTokens, deleteToken, SESSION_COOKIE } from './auth.mjs';
+import { googleStart, googleCallback } from './signin.mjs';
+import { read, commit, resultsText } from './store.mjs';
+import { HttpError, err, json, jsonText, errorResponse, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
+
+const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
+/** 一定要登入。用 cookie 登入的、不是 GET 的請求，還要過「是不是從自己的網頁送出來的」那一關 */
+async function signedIn(request, env) {
+  const user = await authenticate(request, env);
+  if (!user) throw err('unauthenticated', '還沒登入，或登入已經失效。');
+  if (user.via === 'cookie' && request.method !== 'GET' && request.method !== 'HEAD') checkSameSite(request);
+  return user;
+}
+const onlyCookie = user => { if (user.via !== 'cookie') throw err('permission-denied', '這件事要在網頁上登入之後才能做。'); };
+const notFound = () => err('not-found', '沒有這個網址。');
+
+async function dispatch(request, env, url) {
+  const path = url.pathname, method = request.method;
+  const is = (m, p) => method === m && path === p;
+
+  if (is('GET', '/auth/google/start')) return googleStart(request, env, url);
+  if (is('GET', '/auth/google/callback')) return googleCallback(request, env, url);
+  if (is('POST', '/auth/logout')) {
+    if (cookiesOf(request).has(SESSION_COOKIE)) checkSameSite(request);
+    return json({ ok: true }, 200, [['set-cookie', await closeSession(request, env, secureFor(url))]]);
+  }
+
+  if (is('GET', '/api/me')) { const user = await authenticate(request, env); return json({ user: user ? publicUser(user) : null }); }
+  if (is('POST', '/api/read')) {
+    const user = await signedIn(request, env), body = await readJson(request);
+    return jsonText(`{"results":${resultsText(await read(env, user, body.ops))}}`);
+  }
+  if (is('POST', '/api/commit')) {
+    const user = await signedIn(request, env), body = await readJson(request);
+    const done = await commit(env, user, body.writes);
+    return json({ ok: true, ids: done.ids, time: done.time }, 200, [['x-hg-attempts', String(done.attempts)]]);
+  }
+
+  if (path === '/api/tokens' && method === 'POST') {
+    const user = await signedIn(request, env); onlyCookie(user);
+    const body = await readJson(request);
+    if (body.label !== undefined && typeof body.label !== 'string') throw err('invalid-argument', 'label 要是文字。');
+    return json(await createToken(env, user, body.label));
+  }
+  if (path === '/api/tokens' && method === 'GET') { const user = await signedIn(request, env); onlyCookie(user); return json({ tokens: await listTokens(env, user) }); }
+  if (path.startsWith('/api/tokens/') && method === 'DELETE') {
+    const user = await signedIn(request, env);
+    let id = decodeURIComponent(path.slice('/api/tokens/'.length));
+    // 用個人通行碼來的只能刪掉自己這一組（指令列工具登出的時候用：DELETE /api/tokens/self）
+    if (user.via !== 'cookie') { if (id !== 'self' && id !== user.tokenId) throw err('permission-denied', '個人通行碼只能刪掉自己這一組。'); id = user.tokenId; }
+    if (!id) throw notFound();
+    await deleteToken(env, user, id);
+    return json({ ok: true });
+  }
+
+  // 測試用的登入：只有設了 DEV_LOGIN=1、而且是在這台電腦上（127.0.0.1、localhost）才有
+  if (is('POST', '/api/dev/login') && env.DEV_LOGIN === '1' && isLoopback(url.hostname)) {
+    const b = await readJson(request);
+    if (typeof b.sub !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(b.sub) || typeof b.email !== 'string' || !/^[^@\s]+@[^@\s]+$/.test(b.email)) throw err('invalid-argument', '要有 sub 和 email。');
+    const who = { uid: b.sub, email: b.email, name: typeof b.name === 'string' ? b.name.slice(0, 200) : '', photo: '', verified: b.verified !== false };
+    return json({ ok: true, user: publicUser(who) }, 200, [['set-cookie', await openSession(env, who, secureFor(url))]]);
+  }
+  throw notFound();
+}
+
+/** /auth/* 和 /api/* 的請求在這裡處理；其他的回傳 null */
+export async function route(request, env) {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/auth/')) return null;
+  try { return await dispatch(request, env, url); }
+  catch (e) {
+    if (e instanceof HttpError) return errorResponse(e);
+    if (e instanceof URIError) return errorResponse(err('invalid-argument', '網址不對。'));
+    console.error(e);
+    return json({ error: { code: 'internal', message: '伺服器出了問題，請稍後再試。' } }, 500);
+  }
+}

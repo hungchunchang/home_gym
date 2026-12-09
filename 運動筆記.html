@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>my-home-gym</title>
+<title>HomeGym家裡健身</title>
 <!-- 網站圖示：房子裡一支啞鈴。直接寫在這個檔案裡，不用另外帶圖檔。依序是：PNG（不吃 SVG 的瀏覽器用）、SVG、手機「加入主畫面」用的 -->
-<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB60lEQVR4nMyXP0gCURzHv2YENmRtbRnpkPRnsD9EDWcuIS1Rg1CBU4u1NQQNFhW0Brq0FEjkEm1OiQ5F0D8IoiUlbTIIUodqs/cOPQ68u3fvTO0DD9/5fo/vF9733bvXgibTgibTCoN0rvqEUglB2jeZsJ0PRZMwgBkGIOJbRPyIdG3l5reMD5h+bp6S4ITbQFk8qDAkGDHBZUBD3LAJk95Ca8CXoAI6y5OFcNStp5BpoBy2BAxAwulmhdPMEK+EzSjMcJoZ4lrrrRfNXJjrLM40UZUBzrDxUhVOyYDszSagzsjDKT8LBDRAnCJf3lalPxuAUOkwT0NLWxsu1neRD52KzeMcVq2d7h+S6ugcOpcF04Crx44RW5/0PGqzq9aO9TqkPp1D57JQPY4DHi+KX994/XhHLSxNuGFttyAcj0G3gSmHE3tzy2J/9mAHtRBaXBF/H98yuHx51mdAC/+kBzODLsWxbmsXeOE2QEWMCP2ZgVzhE7liXnFMNNfRCR64DRxfxbEfO1Mc2/DOk7YAHhQN0LBsnkdQILugVtZODtFBdoFSAFUNUCrbhu6IWohca3/LMF9E99kU7jJp6fk2k1KtlY/ROQ/ZNFhIpyE5hktoIORYFrWbfjP6Pwbo9QoNQq6l+15QL5q+BL8AAAD//6ygloMAAAAGSURBVAMAkwqqz0szK7AAAAAASUVORK5CYII=">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iIzBmNmI1OCIgc3Ryb2tlPSIjMGY2YjU4IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0zMiA3IDU3IDI4djI5SDdWMjh6Ii8+PGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTEuNSIgeT0iMzUiIHdpZHRoPSI0LjUiIGhlaWdodD0iMTIiIHJ4PSIyIi8+PHJlY3QgeD0iMTcuNSIgeT0iMzAiIHdpZHRoPSI3LjUiIGhlaWdodD0iMjIiIHJ4PSIyLjYiLz48cmVjdCB4PSIyNCIgeT0iMzguNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjUuMiIvPjxyZWN0IHg9IjM5IiB5PSIzMCIgd2lkdGg9IjcuNSIgaGVpZ2h0PSIyMiIgcng9IjIuNiIvPjxyZWN0IHg9IjQ4IiB5PSIzNSIgd2lkdGg9IjQuNSIgaGVpZ2h0PSIxMiIgcng9IjIiLz48L2c+PC9zdmc+">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFeElEQVR4nOzdQWtcVRiH8RNp8UuoYIQIUrHoKhtpIYOWFAXBRT+AiDsdkIB0kYWIoRK7k5IP0IVYaGlNywSM3biyJDgU2kXEqmsXuilZjEenDKHpf+6d9N5z3/ec57cI08uluXf6zJz3ToeZY3//81cAnuSZAAjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjHAkL4ae/++uDG+PbiSwvxZ39pORSv9DjGWcSfB7eMb9DHXMmfCRY7eP/S11N2+PbDTxbnF0Kpyo1jfevG+uB65W793tlin0IKXVZqlvHfnv/vVmYfJcYRl5KDQ0alYvsoblmZtYyJOHzEESSUpKA4KsfPOooaUUuJo/6QUamcEbWImaPBMkJJI0j+cTRbxqO/s4w+Ml9Wjjx+1pH9iJptHIdfF29JxiNqnnE0cmFSX64jaoYzRxtDRsVvzHQEyS2O9GU8+r059pHVstLq+FlHZiNqJnEkGz8rxT76veU8RtQc4kg8ftaRx4jqfuboasiYLo8RxHccNssYy6APx3F0Pn5W8t6Hy5nDzvhZh99LGH9xGBw/6/D4KruzOCwPGZXcXcJ4mjlclxEcjiBu4rA/ftbhqw8fy0oeZUx4GVGtx+F0/KzD/ohqOg7vQ0Yl4yOq3Zkj+zKC+RHEaBwllDFmuQ+Ly0pm42cdNkdUW3H4el28cdZGVENxZHxhUp+pEdXKzFHOkDGdqRHERByUcZCdPrpfVgocP+uwMKJ2GUfh42elzt+r3FkcjJ81dTiidjNzMGTU1+EI0kEclDGrrvpIHQfj59F00kfSmYMynlLiS5h0H4wfVxPKeEqJp/hEcTBnNCX2kewxxldq+DP5goe2JRpIedrwiO9b8YdlBd0jDkjEAcn3zLH0ymsfvPnWqZdPPHv8+MHtD/f3t+8PN368tXV3N7Rp2gHcG27cbv0AWpXoFdLnVj4KTfu4987qu+em77N69fLFwbXQjg4P4I+1b0L7vC4r8SFb+Q8TxX3inqEFnR9AAl7jiE/mje/p6wAS8DpzxGW+8T19HUACXuN4bABsZE9fB5AAl7KQiAMScUAiDkhGB9KTL8yvnHnv7ROvz83NjUajm8M7a5tXdh7sBf8On9qX33+3+/uvwR6LccS774dPP4/33fiP8caZV9+I9+bpC+e99+Hr1CwuK/GBNbn7JuKWuD045+vULD5zxEfSTNsd8XVqFuM4/Niavt0RX6fG1QqkIt5DevL5FwNmV0Qc2ytfBMyOZQUScUAiDkjEAYk4IBEHJOKARByQiANSEa+Qnlr7LDSthFddi4hjx+T7rOxjWYFkMY7RaDTTdkd8nZrFOG4O78y03RFfp2YxjrXNK4cfSXFL3B6c83VqFuPYebB3+sL5zV9+Ht+P8We8ncFbz4O3UzN6tRLvrHOXvgo5cnRqXK1AIg5IxAGJOCB5jePh/n7je/o6gAS8xrF9b9j4nr4OIAGvcWzcvtX4nr4OIAGvcWzd3V29erlyt7hPS58h3PkBJOD4v+wvDq4N//ytw0+X7vwA2ub4461Lxsdbo2PEAYk4IBEHJOKARByQiAMScUAiDkiJ4licXwjwhq8r96ffOxuSSPTM0e8tB3iTbllJ1nve4t3YX0r0SEu3rIxPaX1wPeCoUpYREs8ckxMjkZmMx/m4NCee6xO9nwMe8ToHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHpH8BAAD//w1J6yMAAAAGSURBVAMAiCS3WRj4yqkAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAAAAAAAAQCEeRdzAAABYUlEQVR4nO2XvRLBQBDHNzN63kHhATRoRKdWUdIyZjyB8wRmfLSUVGodFRoPoPAOPEHcIuYSOXuXT2b8q53c5v6/JLubxICElfpZgEynbloW9DE2DBhcJsttbADcnNnmKB6b/BhCsMgB3OYCRJ+vgS6EFoDMPAiEMgBl7hdCCSDdrm/wOavk2hD8nPJ1uqwEAhAqXdlckIngFIQU4Gm+8WHshrB4m1ZkbeoJEJL5S7iXrE3fAFSLzQeEZ3E6AKIy/wTxAojaXAaREheiNnd5OQGSEgkwa3ahli/e49VxB635WCN/z/NHwQDszR5xiQRw5hf9A6x7DArZHMVH6jJZwOF8guqQ6QGEYa6yl3YR4hWFqe/vgj+AW5lO4+O6bo1IAbB1wuoE3EsbwO7boFVP3THyEeD4xQn4iPekIeaIo5gSCYCjlxq/zvwROX49AfD3Kq5XMnq9ATw/EFgcAKISnwM3gm25KXxgpU4AAAAASUVORK5CYII=">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iIzBmNmI1OCIgc3Ryb2tlPSIjMGY2YjU4IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0zMiA3IDU3IDI5djI4SDdWMjl6Ii8+PGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTIiIHk9IjM2IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSIxNiIgeT0iMzIiIHdpZHRoPSI4IiBoZWlnaHQ9IjI0IiByeD0iMi41Ii8+PHJlY3QgeD0iMjMiIHk9IjQwIiB3aWR0aD0iMTgiIGhlaWdodD0iOCIvPjxyZWN0IHg9IjQwIiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iMjQiIHJ4PSIyLjUiLz48cmVjdCB4PSI0NyIgeT0iMzYiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjwvZz48L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAHA0lEQVR4nO3df2hVZRjA8W2KYFarSJk2saabP1DTxMbCFYlaummC2A8rIshMKMURKAhB/RFWsEhCUSvQahRTKFIRNjKxHFNKK83cdKZYDZV0+Hvq1qt3jOl8tnO3c+77Pu/5fhiC956d+9y7r3fnvV7uST9z9lQacCs9bQ8AdxEHRMQBEXFARBwQEQdExAERcUBEHBARB0TEARFxQEQcEBEHRMQBEXFARBwQEQdExAERcUBEHBARB0TEARFxQEQcEBEHRMQBEXFARBwQEQdExAERcUBEHBARB0TEARFxQEQcEBEHRMQBEXFcU1VXU1qxyfyZ+GvJ5OKSSUV2R3IBcaTNXvVhaxYJpRUbqw7VlM9bZGskR8Q6DtOEKUO6KnvxfNNHQU5eiqdyR3zj6KCMVmaDOP+KiWkcpZWbzO+OQFte3yyefcQxjuBltGwf1z5iF0eyZbR8Vyz7iFcc7RcmwcWwjxjF0Z0yEuK2xI1FHDe9xtXNXcVniet/HEGWrMkyO4xDH57H0bXDzyDi8BKIz3FEV0bL/n0/RPU2jqjLaLkVr/vwM47UlNFyW/724WEc3V+yJsvXJa5XcYS4ZO3CTV8/RC3yaQnjTxxRLFmTH6DGpyWuJ3FYL6OVT0tcH+JI5eFnEN4coqqPw7UyEvzoQ3ccbpaR4EEfiuNI/ZI1WdqXuFrjcL+MhMSRstI+9MXhzsIkIL3/y68sDnVltNK4xNUUh8uHn0GoO0RVE4f2MhJ09aEjDj/KSFDUh4I4tCxMgtPSh+tx+FdGgoqXQNyNw+L/v6eG+0tcR+PQu2RNlstvZHcxDp8OP4Nw9iUQ5+KIWxkJbh6iuhVHPMtIcLAPh+KIcxkJrvXhShy+LlmT5dQS134c3i9Zk+XOG9ktxxGfJWtSHHkju804KKNj1pe41uKgjCDMIUhBTq6t5w9rcZjjDFs3rYt5oMrnxSwOjkADMg+U+bLy5GEnjtJKnjYUsL+URaeq6mpj9MwBFYgDIuKAiDgg0h3HI0OGPzly7NCs7PQbL7/S3LT7yKENP1fVnaiPdICcvlmzxhWMHTS4Z3pG28ub09IO1B/bsnf3joP7Ix0gUorjWDCp+J2Zz0vXThs1bmnx0y+sKd34666IBih+cPwXc0uka58YOXbBpOlvffPl8kqt70PQGseE3BEdlNFqzUuvD1s6v+HC+dAHuKfP7WbnnW5mhtx99PD2mn2hD5ACWuMwTwxBNuvdq9eMMfmfV20NfYCi0ePNzoNsOXXkQ8SRUsMGZAfcMi/rvigGCL7b4KO6RmscwaWnd76NO7t1iv9xoMvUxDEn/7Gh/VueyQ/8+7fdYZJ10/Bl1dvszhOQgjiyMu8264LCvBFtL2y4cM7WPMkaN2jwxGGj217yXP6jc9d+XN9wytZIASmIY9GUGTeVYWT27mNlmC5oP6q5O+ZOLS5fa2We4BTE8UrhFNsjhM/cKeIIQY+MjM430kbFnVIQB2whDoj8j2PMwAfMSjL03Q7vPzD0fbrG/zgm5I4wX7anUMn/ONBlxAERcUBEHBARB0TEARFxQEQcEBEHRMQBEXFARBwQEQdE/sexbsfWN7/+LPTdvj1zzvzHp4a+W6f4H0dTc1Pj1Suh7/Zqc1Po+3SN/3Ggy4gDIgVx1Deczsq8q8vffvbSxRCHCYu5U7ZH6JyCOJZXfvfurBdtTxEyc6dsj9A5BXGs2Lr5zt63LZk2q+2Ff508fv+9/WyNlJT2oy7bvMHcKVvzBKcgjrRrj+b61du2DOk3IC392udtHTz+zycvv6EljrqT9RM/WNp2+P/OnbU9VCA64jDMA7rzsNaPS1c6vJo4kHpa47h0+XLALS9eboxigOC7DT6qa7TG8VPt/qnBPjPuhz/3RjFAdeBTgphRoxggBbTGUVa9beHk6X3vyOx4s2/3VP9Y+0cUA1Ts22N2/tSY/I43O3GmQcvn+LSnNQ5ziPfMyvc/mvPqqOxB0jZf7dy+ZH2En4GxsGzNhcbGZx8ulDb4/diRhWWrtaxN2tMah/HL0brCZUsmDh89uG9W+o0f7nel6ar5wew6XBvpAKfPn3tt3YpPt1eYQHtm9Gh7VXNz86ET9d/v/y3SAaKmOI4E8wOw+zMwCUZdoS124ijIybVyu0iKrTgsn2tZF1unlrX2a8X0wQkig7D4D8laHCWTi2avIo7OmQfK1k3bfOYon7eIk1J3zO7p7G2uVszdPvbeyusn1fXzaL87LJ6lvJX9pax5CKw/Crgl+3HAWcQBEXFARBwQEQdExAERcUBEHBARB0TEARFxQEQcEBEHRMQBEXFARBwQEQdExAERcUBEHBARB0TEARFxQEQcEBEHRMQBEXFARBwQEQdExAERcUBEHBARB0TEARFxQEQcEBEHRMQB0f9O/J18WCMjVAAAAABJRU5ErkJggg==">
 <style>
 :root {
   color-scheme: light;
@@ -66,7 +66,7 @@ a { color: var(--primary); }
 /* ---------- top bar ---------- */
 #topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tb-in { max-width: 1240px; margin: 0 auto; padding: .6rem 1.7rem; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
-.brand { font-weight: 900; font-size: 1.05rem; letter-spacing: .04em; text-decoration: none; color: var(--ink); }
+.brand { font-weight: 900; font-size: 1.05rem; letter-spacing: .04em; text-decoration: none; color: var(--ink); white-space: nowrap; }
 nav.tabs { display: flex; gap: .2rem; flex-wrap: wrap; }
 .tab { display: flex; align-items: center; min-height: 2.35rem; padding: 0 .85rem; border-radius: .55rem; text-decoration: none; color: var(--ink); font-size: .92rem; }
 .tab:hover { background: var(--page); }
@@ -75,7 +75,7 @@ nav.tabs { display: flex; gap: .2rem; flex-wrap: wrap; }
 .back-btn:hover:not([disabled]) { border-color: var(--ink); }
 .back-btn[disabled] { opacity: .35; cursor: not-allowed; }
 .tab.on { background: var(--ink); color: #fff; font-weight: 700; }
-/* 右上角的帳號：還沒登入是「登入」，登入之後是名字。有雲端設定、用網址開的時候才有 */
+/* 右上角的帳號：還沒登入是「登入」，登入之後是名字。這個網址後面有雲端的時候才有 */
 .acct { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; max-width: 13rem; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
 .acct > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acct.out { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -122,10 +122,15 @@ body.rest-mode { background: var(--rest-bg); }
 .ph-add[disabled] { opacity: .45; cursor: not-allowed; }
 .ph-slot > .row { min-height: 2.5rem; }
 /* 電腦：導航列在左側，內容從旁邊一路排到右邊，不再置中留兩側空白 */
+@media (max-width: 560px) {   /* 手機：名稱分兩行；分頁標籤靠近一點，多了「說明」之後還是排得進兩排 */
+  .brand { font-size: .835rem; line-height: 1.2; }
+  .brand > span { display: block; }
+  .tab { padding: 0 .6rem; }
+}
 @media (min-width: 900px) {
   #topbar { position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); border-bottom: 0; border-right: 1px solid var(--line); overflow-y: auto; }
   .tb-in { max-width: none; margin: 0; padding: 1.5rem .85rem; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 1.5rem; }
-  .brand { font-size: 1.3rem; padding: 0 .8rem; }
+  .brand { font-size: 1.05rem; letter-spacing: .02em; line-height: 2.015rem; padding: 0 .8rem; }
   nav.tabs { flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
   .tab { min-height: 3.1rem; padding: 0 .8rem; gap: .8rem; font-size: 1.08rem; border-radius: .7rem; }
   .tab .ic { display: block; }
@@ -138,6 +143,12 @@ body.rest-mode { background: var(--rest-bg); }
   body.has-acct nav.tabs { flex: 0 0 auto; }
   body.in-train #main { margin: 0; }
 }
+@media (min-width: 900px) {   /* 電腦：「說明」「設定」固定在左側欄的最下面 */
+  #topbar .tb-in { min-height: 100%; }
+  #topbar nav.tabs { flex: 1 1 auto; }
+  #topbar .tab[data-tab="about"], #topbar .tab[data-tab="about"][hidden] + .tab { margin-top: auto; }
+}
+.ab-connect > h2:focus { outline: 0; }   /* 從「新增課表」過來的時候焦點放在「讓 AI 直接連進來」的標題上（給報讀軟體知道到了哪裡）；標題不是按鈕，不畫框 */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ic { flex: 0 0 auto; display: block; }
 
@@ -556,6 +567,47 @@ button.rdone-it:hover .rdot { filter: brightness(1.12); }
 .rset { display: grid; grid-template-columns: 5rem 6rem minmax(0, 1fr); align-items: baseline; gap: .6rem; padding: .3rem 0; font-variant-numeric: tabular-nums; }
 .rset > span { color: var(--ink-2); }
 .rset > b { font-size: 1.2rem; }
+/* 課表以外的運動（跑步、單車、游泳…）：每日那一頁的球、那一天清單裡的那一列、右邊那一欄的每一列數字。
+   球是藍色的、裡面是那一種運動的圖示（課表裡的動作是綠色打勾） */
+.rdot.ract, .rpdot.ract { background: var(--seq-4); }
+.ract-it b { overflow-wrap: anywhere; }
+button.rpitem { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.racts { display: flex; flex-direction: column; }
+.ract-row { display: grid; grid-template-columns: 7.4rem minmax(0, 1fr); align-items: baseline; gap: .6rem; padding: .3rem 0; font-variant-numeric: tabular-nums; }
+.ract-row > span { color: var(--ink-2); }
+.ract-row > b { font-size: 1.2rem; overflow-wrap: anywhere; }
+.ract-back { align-self: flex-start; gap: .3rem; min-height: 2.2rem; }
+@media (max-width: 520px) { .ract-row { grid-template-columns: 6.3rem minmax(0, 1fr); gap: .4rem; } }
+/* 最佳（個人最佳）：左邊一種運動一段、訓練動作一段，一列是一項最佳；右邊是那一次的紀錄。
+   紀錄頁的標籤有六個：每個窄一點，1280 寬的時候才排得進同一排（手機照舊是兩個一排） */
+@media (min-width: 701px) { .rtop > .rtabs { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); } }
+.rbest { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; max-width: 44rem; }
+.rbest-g { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .8rem .4rem; }
+.rbest-h { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 2.6rem; padding: 0 .5rem .5rem; border-bottom: 2px solid var(--ink); }
+.rbest-h > i { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--seq-4); color: #fff; }
+.rbest-h > i.ex { background: var(--primary); }
+.rbest-h > h2 { font-size: 1.25rem; line-height: 1.2; }
+.rbest-h .help-b { width: 1.9rem; height: 1.9rem; border-width: 1.5px; font-size: 1.05rem; }
+.rbest-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.4rem; align-items: baseline; gap: .1rem 1rem; width: 100%; min-height: 3rem; padding: .6rem .5rem; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+.rbest-h + .rbest-row { border-top: 0; }
+.rbest-row:hover { background: var(--page); }
+.rbest-row.sel { background: var(--primary-soft); box-shadow: inset 4px 0 0 var(--ink); }
+.rbest-row > b { line-height: 1.3; overflow-wrap: anywhere; }
+.rbest-v { font-size: 1.1rem; font-weight: 700; white-space: nowrap; }
+.rbest-d { color: var(--ink-2); font-size: .92rem; text-align: right; white-space: nowrap; }
+@media (max-width: 520px) {
+  .rbest-g { padding: .6rem .5rem .3rem; }
+  .rbest-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rbest-row > b { grid-column: 1 / -1; }
+  .rbest-v { font-size: 1.05rem; }
+}
+/* 保持著個人最佳的記號：每日那一頁的球右上角一顆星（疊在球上，球的大小和位置都不變）；右邊那一欄的那一行；那一次裡的那一組 */
+.rdot { position: relative; }
+.rbest-star { position: absolute; top: -.3rem; right: -.3rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.rbest-line { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
+.rbest-line > svg { flex: 0 0 auto; color: var(--ink); }
+.rset .rbest-mark { display: inline-flex; vertical-align: -.12rem; margin-left: .45rem; color: var(--ink); }
 .rcues { margin: 0; padding-left: 1.2rem; }
 .rmus { display: flex; align-items: center; gap: .6rem 1.2rem; flex-wrap: wrap; }
 /* 人形圖 */
@@ -703,6 +755,8 @@ div.fam-card > .btn { align-self: flex-start; }
 .fam-main { display: flex; flex-direction: column; gap: .9rem; width: 100%; padding: 0; border: 0; border-radius: .5rem; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .room-inv { display: flex; flex-direction: column; gap: .7rem; max-width: 44rem; }
+.share-text { padding: .7rem .9rem; border: 2px solid var(--line-strong); border-radius: .7rem; background: var(--page); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+@media (max-width: 560px) { .share-foot > .btn { flex: 1 1 100%; } }   /* 手機：三個按鈕各佔一排，一樣寬 */
 .room-chip { gap: .3rem; padding-right: .2rem; white-space: normal; word-break: break-all; font-weight: 500; }
 .chip-x { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: .8rem; cursor: pointer; }
 .chip-x:hover { background: rgba(0, 0, 0, .1); }
@@ -716,12 +770,57 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .asg-date .btn { flex: 0 0 auto; white-space: nowrap; }
 /* 指令列工具登入 */
 .cli-card { display: flex; flex-direction: column; gap: 1rem; max-width: 40rem; }
+/* 說明頁 */
+.about { display: flex; flex-direction: column; gap: 1.05rem; }
+.about > .page-head { margin-bottom: 0; }
+.about > .page-head p { margin-top: .25rem; font-size: 1.08rem; }
+.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.ab-step { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding: .9rem 1rem; border-radius: .8rem; background: var(--page); }
+.ab-step > .btn { margin-top: auto; }
+.ab-step-h { display: flex; align-items: center; gap: .6rem; font-size: 1.08rem; }
+.ab-num { flex: 0 0 auto; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 900; font-size: 1rem; }
+/* 說明頁：讓 AI 直接連進來。四種做法疊在同一格裡（.ab-ways），那一格的高度就是最高的那一種：換一種看的時候，下面的東西不會動 */
+.ab-addr { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; max-width: 100%; margin-top: .7rem; }
+.ab-addr .cmd { font-size: 1rem; padding: .35rem .65rem; }
+.ab-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.1rem 2.2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.ab-how { flex: 1 1 34rem; min-width: 0; }
+.ab-say { flex: 1 1 20rem; min-width: 0; }
+.ab-seg { max-width: 100%; }
+.ab-seg button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.ab-ways { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: .8rem; }
+.ab-way { grid-area: 1 / 1; min-width: 0; }
+.ab-way[aria-hidden="true"] { visibility: hidden; }
+.ab-way li + li, .ab-say li + li { margin-top: .3rem; }
+.ab-way > p { margin-top: .6rem; }
+.ab-way a { overflow-wrap: anywhere; }
+.ab-cmds { list-style: none; padding: 0; }
+.ab-cmds li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) auto; align-items: center; gap: .4rem .8rem; }
+.ab-cmds li + li { margin-top: .6rem; }
+.ab-cmd-lines { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.ab-cmd-lines .cmd { max-width: 100%; white-space: nowrap; word-break: normal; overflow-x: auto; }   /* 指令不折行（網址長的時候在格子裡左右捲），這一格的高度才不會跟著網址的長短變 */
+.ab-say ul { margin-top: .4rem; }
+.ab-say p { margin-top: .7rem; }
+@media (max-width: 560px) {   /* 手機：四個選項排成兩排；指令的名稱和「複製」一排，指令在下面 */
+  .ab-cmds li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ab-cmd-lines { grid-row: 2; grid-column: 1 / -1; }
+  .ab-seg { display: grid; grid-template-columns: 1fr 1fr; }
+  .ab-seg button + button { border-left: 0; }
+  .ab-seg button:nth-child(even) { border-left: 2px solid var(--line-strong); }
+  .ab-seg button:nth-child(n+3) { border-top: 2px solid var(--line-strong); }
+}
+.ab-risk { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); padding: 1.15rem 1.25rem; color: var(--warn-ink); }
+.ab-risk h2 { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+.ab-risk li + li { margin-top: .3rem; }
+.ab-acts { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.ab-foot { display: flex; gap: .3rem 1.3rem; flex-wrap: wrap; font-size: .9rem; }
+.ab-foot a, .sign-note a { white-space: nowrap; }
+@media (max-width: 1100px) { .ab-steps { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
 <header id="topbar">
   <div class="tb-in">
-    <a class="brand" href="#/">運動筆記</a>
+    <a class="brand" href="#/"><span>HomeGym</span><span>家裡健身</span></a>
     <button class="back-btn" id="back-btn" type="button" disabled>上一頁</button>
     <span class="acct-slot" id="acct-slot" hidden><button class="acct" id="acct-m" type="button"></button></span>
     <nav class="tabs" id="tabs">
@@ -731,6 +830,7 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
       <a class="tab" data-tab="stats" href="#/stats">紀錄</a>
       <a class="tab" data-tab="family" href="#/family" hidden>家人</a>
       <a class="tab" data-tab="rooms" href="#/rooms" hidden>教室</a>
+      <a class="tab" data-tab="about" href="#/about">說明</a>
       <a class="tab" data-tab="settings" href="#/settings">設定</a>
     </nav>
   </div>
@@ -743,8 +843,6 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 <noscript>這個頁面需要開啟 JavaScript 才能使用。</noscript>
 <!-- 旁邊「課表」資料夾裡的自動匯入檔：有的話，打開網頁時會把還沒匯入過的課表帶進來；沒有這個檔案也不影響使用 -->
 <script src="課表/自動匯入.js"></script>
-<!-- 旁邊的「雲端設定.js」：Firebase 專案的設定。有這個檔案、而且是用網址打開的時候，才會有登入、同步和「家人」；沒有也不影響使用 -->
-<script src="雲端設定.js"></script>
 <!-- 旁邊「圖示」資料夾裡的動作庫（873 個動作的名稱和示意照片）。有這個資料夾就用它；沒有的話，名稱用下面內建的那一份，照片改從網路上原本的來源載入 -->
 <script src="圖示/動作庫.js"></script>
 <!-- 動作庫的內建備份，內容和 圖示/動作庫.js 相同（那個檔案有改的話，這裡要跟著換） -->
@@ -752,7 +850,7 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 <script>
 'use strict';
 /* =====================================================================
-   運動筆記 — 單一檔案、離線可用。
+   HomeGym家裡健身（運動筆記.html）— 單一檔案、離線可用。
    資料存在瀏覽器的 IndexedDB（含影片）；請定期到「設定與備份」匯出備份。
    ===================================================================== */
 const APP = { dbName: 'exercise-notes-v1', schema: 'workout-plan/v1', logSchema: 'workout-log/v1', backupSchema: 'exercise-notes-backup/v1' };
@@ -803,6 +901,7 @@ const ICONS = {
   rooms: 'M4 5h16v10.5H4zM12 15.5v4M7.5 19.5h9M8 9h6M8 12h3.5',
   family: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14.6c2.2.5 3.6 2.2 3.6 4.9',
   user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4.5 20c0-3.4 3.2-5.8 7.5-5.8s7.5 2.4 7.5 5.8',
+  about: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 11v5.5M12 7.6v.1', warn: 'M12 4.5L3 20h18zM12 10.5v4.5M12 17.4v.1',
   stats: 'M4 20h16M7 16v-4M12 16V7M17 16v-7', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
 };
 function icon(name, size = 22, sw = 2.5) {
@@ -838,14 +937,15 @@ let _db = null;
 function openDB() {
   return new Promise((res, rej) => {
     let r;
-    try { r = indexedDB.open(APP.dbName, 1); } catch (e) { rej(e); return; }
+    try { r = indexedDB.open(APP.dbName, 2); } catch (e) { rej(e); return; }   // 版本 2：多了 activities（課表以外的運動）
     r.onupgradeneeded = () => {
       const d = r.result;
-      for (const n of ['exercises', 'plans', 'logs', 'videos']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' });
+      for (const n of ['exercises', 'plans', 'logs', 'videos', 'activities']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' });
       for (const n of ['blobs', 'kv']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n);
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error || new Error('無法開啟資料庫'));
+    r.onblocked = () => setTimeout(() => rej(new Error('請先關掉其他開著這個網頁的分頁，再重新整理')), 4000);   // 別的分頁還開著舊版、沒有讓出資料庫：不要一直空白地等
   });
 }
 function idb(store, mode, fn) {
@@ -868,12 +968,13 @@ const DB = {
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
 const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, needs: null, ai: null };
-const S = { exercises: new Map(), plans: new Map(), logs: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS } };
+const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS } };   // activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
-  const [ex, pl, lg, vd, st, sc] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule')]);
+  const [ex, pl, lg, vd, st, sc, ac] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities')]);
   S.exercises = new Map(ex.map(x => [x.id, x]));
   S.plans = new Map(pl.map(x => [x.id, x]));
   S.logs = new Map(lg.map(x => [x.id, x]));
+  S.activities = new Map(ac.map(x => [x.id, x]));
   S.videos = new Map(vd.map(x => [x.id, x]));
   S.settings = { ...DEFAULT_SETTINGS, ...(st || {}) };
   S.schedule = new Map(Object.entries(sc && typeof sc === 'object' ? sc : {}).filter(([d, e]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && e && e.planId));   // 哪一天排了哪一份課表
@@ -1038,6 +1139,110 @@ function setsText(item) {
 }
 const logHasWork = l => l.items.some(i => i.sets.length);
 const logsByNewest = () => [...DS.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));   // DS：平常是自己的資料；在紀錄頁看家人的時候是那個人的
+
+/* ---------- 課表以外的運動（跑步、單車、游泳、划船、走路…）----------
+   一筆紀錄只記那一次運動的總結（多久、多遠、心率…），從指令列工具或連上的 AI 應用程式進來；網頁上只能看和刪。
+   存在 activities，跟訓練紀錄一樣會同步、會進備份。
+   下面到 distanceText 為止是從 cli/lib/activity-format.mjs 原樣抄過來的（那邊改了，這裡要跟著改）：
+   每一種運動有哪些數字、配速和時速怎麼算（算得出來的不存，要看的時候才算）、時間和距離怎麼寫 */
+const num = (label, unit, min, max, digits, en) => ({ label, unit, min, max, digits, en });
+const DIST = num('距離', '公尺', 0, 2000000, 0, 'Distance in metres (5 km = 5000).');
+const GAIN = num('爬升', '公尺', 0, 30000, 0, 'Total ascent in metres.');
+const LOSS = num('下降', '公尺', 0, 30000, 0, 'Total descent in metres.');
+const STEP_CADENCE = num('平均步頻', '步／分', 0, 400, 0, 'Average cadence in steps per minute.');
+const STEPS = num('步數', '步', 0, 1000000, 0, 'Number of steps.');
+const POWER = num('平均功率', '瓦', 0, 3000, 0, 'Average power in watts.');
+const STROKE_RATE = num('平均划頻', '下／分', 0, 200, 0, 'Average stroke rate in strokes per minute.');
+const ON_FOOT = { distanceM: DIST, elevGainM: GAIN, elevLossM: LOSS, avgCadence: STEP_CADENCE, steps: STEPS };
+const PACE_KM = { key: 'paceSecPerKm', kind: 'pace', perM: 1000, label: '配速', unit: '／公里', en: 'pace in seconds per kilometre' };
+const ACTIVITY_TABLE = {
+  common: {
+    movingSec: num('實際在動的時間', '秒', 0, 864000, 0, 'Moving time in seconds, when it differs from the total time.'),
+    avgHr: num('平均心率', '下／分', 20, 260, 0, 'Average heart rate in beats per minute.'),
+    maxHr: num('最高心率', '下／分', 20, 260, 0, 'Highest heart rate in beats per minute.'),
+    calories: num('熱量', '大卡', 0, 50000, 0, 'Energy burned in kilocalories.'),
+    aerobicTE: num('有氧訓練效果', '0–5', 0, 5, 1, 'Aerobic training effect, 0 to 5.'),
+    anaerobicTE: num('無氧訓練效果', '0–5', 0, 5, 1, 'Anaerobic training effect, 0 to 5.'),
+    trainingLoad: num('訓練負荷', '', 0, 10000, 0, 'Training load of the activity.'),
+    rpe: num('多累', '1–10', 1, 10, 0, 'How hard it felt, from 1 (very easy) to 10 (all out).'),
+    feel: num('感覺', '1–5', 1, 5, 0, 'How the person felt, from 1 (very weak) to 5 (very strong).'),
+  },
+  types: {
+    running: { label: '跑步', fields: ON_FOOT, derived: PACE_KM },
+    cycling: { label: '單車', fields: { distanceM: DIST, elevGainM: GAIN, elevLossM: LOSS, avgCadence: num('平均迴轉數', '轉／分', 0, 300, 0, 'Average cadence in revolutions per minute.'), avgPowerW: POWER },
+      derived: { key: 'speedKmh', kind: 'speed', label: '時速', unit: '公里／小時', en: 'average speed in km/h' } },
+    swimming: { label: '游泳', fields: { distanceM: DIST, poolLengthM: num('泳池長度', '公尺', 5, 200, 2, 'Length of the pool in metres.'), lengths: num('趟數', '趟', 0, 10000, 0, 'Number of pool lengths swum.'),
+      strokes: num('划水次數', '下', 0, 200000, 0, 'Total number of strokes.'), avgStrokeRate: STROKE_RATE, avgSwolf: num('平均 SWOLF', '', 0, 500, 0, 'Average SWOLF score.') },
+      derived: { key: 'paceSecPer100m', kind: 'pace', perM: 100, label: '配速', unit: '／100 公尺', en: 'pace in seconds per 100 metres' } },
+    rowing: { label: '划船', fields: { distanceM: DIST, strokes: num('划槳次數', '下', 0, 200000, 0, 'Total number of strokes.'), avgStrokeRate: STROKE_RATE, avgPowerW: POWER },
+      derived: { key: 'paceSecPer500m', kind: 'pace', perM: 500, label: '配速', unit: '／500 公尺', en: 'pace in seconds per 500 metres' } },
+    walking: { label: '走路', fields: ON_FOOT, derived: PACE_KM },
+    hiking: { label: '健行', fields: ON_FOOT, derived: PACE_KM },
+    strength: { label: '重訓', fields: {} },
+    cardio: { label: '有氧', fields: { distanceM: DIST } },
+    yoga: { label: '瑜伽', fields: {} },
+    other: { label: '其他', fields: { distanceM: DIST } },
+  },
+};
+const round = (n, d) => { const m = 10 ** d; return Math.round(n * m) / m; };
+function derivedOf(a) {
+  const d = (ACTIVITY_TABLE.types[a.type] || {}).derived, dist = Number(a.distanceM) || 0, sec = Number(a.durationSec) || 0;
+  if (!d || dist <= 0 || sec <= 0) return {};
+  return { [d.key]: d.kind === 'speed' ? round(dist / 1000 / (sec / 3600), 1) : Math.round(sec / (dist / d.perM)) };
+}
+function durationText(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), pad = n => String(n).padStart(2, '0');
+  return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+}
+function distanceText(m) {
+  const n = Number(m) || 0;
+  if (!n) return '';
+  return n >= 1000 ? `${String(Math.round(n / 10) / 100)} 公里` : `${Math.round(n)} 公尺`;
+}
+/* 每一種運動的圖示（跟其他圖示一樣是 24 格的線條） */
+Object.assign(ICONS, {
+  'act-running': 'M15.6 6a1.9 1.9 0 1 0 0-3.8a1.9 1.9 0 0 0 0 3.8M13 8.4l-2.4 5.4 3.6 2.8-.6 4.6M10.6 13.8l-2 3.8-4.4.4M13 8.4l-3.8.6-2 2.8M13 8.4l2.8 2.8 3.4-.8',
+  'act-cycling': 'M5.6 20.2a3.6 3.6 0 1 0 0-7.2a3.6 3.6 0 0 0 0 7.2M18.4 20.2a3.6 3.6 0 1 0 0-7.2a3.6 3.6 0 0 0 0 7.2M5.6 16.6l4-7.2h5l3.8 7.2M9.6 9.4l3 7.2M8.2 6.4h2.8M14.6 9.4l-1-3.4h2.8',
+  'act-swimming': 'M17.6 9a1.9 1.9 0 1 0 0-3.8a1.9 1.9 0 0 0 0 3.8M5 12.4l5.2-3.6 3.4 2.6M3 16.4c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 20.4c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0',
+  'act-rowing': 'M16 8L5 19M8 8l11 11M16 8c0-2.4 1.6-4 4-4c0 2.4-1.6 4-4 4zM8 8c0-2.4-1.6-4-4-4c0 2.4 1.6 4 4 4z',
+  'act-walking': 'M12.8 6a1.9 1.9 0 1 0 0-3.8a1.9 1.9 0 0 0 0 3.8M12 8.6l-.4 5.6 2.8 6.6M11.6 14.2l-3 6.6M12 9.4l-3 2.8M12 9.4l3.2 2.6',
+  'act-hiking': 'M2.8 19.5l6.4-11 3.8 6.4 2.4-3.6 5.8 8.2zM7.2 12l2 1.6 1.8-1.4',
+  'act-strength': 'M8 12h8M8 7v10M16 7v10M4.6 9.2v5.6M19.4 9.2v5.6',
+  'act-cardio': 'M12 20.2C7.2 16.4 3.6 13.6 3.6 9.9A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 8.4 1.9c0 3.7-3.6 6.5-8.4 10.3z',
+  'act-yoga': 'M12 6.4a1.9 1.9 0 1 0 0-3.8a1.9 1.9 0 0 0 0 3.8M12 8.8v5.4M12 10.2l-5 3M12 10.2l5 3M4.6 19.6l7.4-5.4 7.4 5.4M7.6 19.6h8.8',
+  'act-other': 'M12 21a7 7 0 1 0 0-14a7 7 0 0 0 0 14M12 14V10.4M9.8 3.4h4.4M12 3.4V7',
+});
+const actKind = a => ACTIVITY_TABLE.types[a.type] ? a.type : 'other';   // 不認得的種類當成「其他」
+const actLabel = a => ACTIVITY_TABLE.types[actKind(a)].label;
+const actName = a => String(a.title == null ? '' : a.title).trim() || actLabel(a);
+const actIcon = (a, size, sw) => icon('act-' + actKind(a), size, sw);
+/* 35 分 10 秒、30 分鐘、1 小時、1 小時 5 分 */
+const actSpan = sec => { const t = Math.max(0, Math.round(Number(sec) || 0)), hr = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), r = t % 60; return hr ? `${hr} 小時${m || r ? ` ${m} 分` : ''}${r ? ` ${r} 秒` : ''}` : m ? (r ? `${m} 分 ${r} 秒` : `${m} 分鐘`) : `${r} 秒`; };
+/* 球下面那一行、標題下面那一句：有距離寫距離，沒有就寫做了多久 */
+const actShort = a => distanceText(a.distanceM) || fmtSpan(Number(a.durationSec) || 0);
+const actsText = list => list.length > 3 ? `${actsText(list.slice(0, 2))}等 ${list.length} 項運動` : list.map(a => `${actLabel(a)} ${actShort(a)}`).join('、');   // 一天很多筆的時候只寫前兩筆，那一句才不會長到把下面的東西往下擠
+const actSource = a => { const v = String(a.source == null ? '' : a.source).trim(); return v ? ({ garmin: 'Garmin', strava: 'Strava', apple: 'Apple', manual: '手動輸入' })[v.toLowerCase()] || v : ''; };
+const actList = () => DS.activities ? [...DS.activities.values()].filter(a => a && a.id != null && isYmd(a.date)) : [];
+const actsOn = date => actList().filter(a => a.date === date).sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')) || String(a.id).localeCompare(String(b.id)));
+/* 一筆運動的每一列 [名稱, 內容]：紀錄裡有的才列，只列那一種運動會有的數字 */
+function actRows(a) {
+  const kind = actKind(a), all = { ...ACTIVITY_TABLE.common, ...ACTIVITY_TABLE.types[kind].fields }, d = ACTIVITY_TABLE.types[kind].derived, rows = [];
+  const val = k => { const v = a[k] == null || a[k] === '' ? NaN : Number(a[k]); return all[k] && isFinite(v) ? v : null; };
+  const put = (k, label, text) => { const v = val(k); if (v == null) return; const t = text ? text(v) : `${fmtNum(v)}${all[k].unit ? ' ' + all[k].unit : ''}`; if (t) rows.push([label || all[k].label, t]); };
+  rows.push(['時間', actSpan(a.durationSec)]);
+  if (val('movingSec') != null && Math.round(val('movingSec')) !== Math.round(Number(a.durationSec) || 0)) put('movingSec', null, actSpan);
+  put('distanceM', '距離', distanceText);
+  const dv = d ? derivedOf(a)[d.key] : undefined;
+  if (dv != null) rows.push([d.label, d.kind === 'speed' ? `${dv} ${d.unit}` : `${durationText(dv)}${d.unit}`]);
+  put('avgHr'); put('maxHr', '最大心率'); put('calories', '卡路里');
+  put('elevGainM'); put('elevLossM');
+  put('avgCadence', kind === 'cycling' ? '踏頻' : '步頻'); put('steps');
+  put('avgPowerW', '功率');
+  put('poolLengthM'); put('lengths'); put('strokes', '划數'); put('avgStrokeRate', '划頻'); put('avgSwolf', 'SWOLF');
+  put('aerobicTE', null, v => `${fmtNum(v)}／5`); put('anaerobicTE', null, v => `${fmtNum(v)}／5`); put('trainingLoad');
+  put('rpe', '自覺強度', v => `${fmtNum(v)}／10`); put('feel', null, v => `${fmtNum(v)}／5`);
+  return rows;
+}
 function lastRecord(exId, exceptLogId) {
   for (const l of logsByNewest()) {
     if (l.id === exceptLogId) continue;
@@ -1091,7 +1296,15 @@ function samplePlan() {
     ],
   };
 }
-const PROMPT_HEAD = `請幫我產生一份「一週運動課表」。你的回覆必須是「一個 JSON 物件」，放在 \`\`\`json 程式碼區塊裡，除此之外不要有其他文字。這份 JSON 會直接匯入「運動筆記」網頁，所以格式必須完全符合以下規格（schema：workout-plan/v1）。
+const PROMPT_HEAD = `請幫我產生一份「一週運動課表」。你的回覆必須是「一個 JSON 物件」，放在 \`\`\`json 程式碼區塊裡；程式碼區塊後面只加一句話，提醒我這份課表是 AI 產生的，可能有錯、也可能不適合我，開始之前要先請教醫師、物理治療師或合格的教練。除此之外不要有其他文字。這份 JSON 會直接匯入「HomeGym家裡健身」網頁，所以格式必須完全符合以下規格（schema：workout-plan/v1）。
+
+## 排課表的原則
+
+- 先看運動的人的身體狀況（需求裡寫的，或對話裡提到的）。只要提到下面任何一項，notes 的第一句就寫「開始之前，請先給醫師或物理治療師看過這份課表」，並且排得保守（強度低、動作穩、可以扶椅子或牆）：心臟病或高血壓；胸悶、胸痛；頭暈、昏倒或站不穩；可能因為運動變嚴重的骨頭或關節問題；正在吃慢性病的藥；最近開過刀、跌倒或住院；醫師說過要有人看著才能運動；平常沒有運動習慣又有心臟血管、糖尿病或腎臟方面的病。
+- 每個動作都要交代清楚：幾組、每組幾下或幾秒、組間休息多久；多費力用 weightKg 表示，沒有負重就在 note 寫做完該有多累（例如「做完還能再做兩三下」）。一週練幾次、哪幾天，用 sessions 和 day 表示。
+- notes 裡要寫：下一週怎麼往上加（一次只加一點），以及什麼時候要停下來（胸悶、胸痛、頭暈、喘不過氣、關節劇痛）。
+- 運動的人 65 歲以上、需求裡又沒有另外交代時：肌力和平衡都要排，時間夠再加輕鬆的心肺（走路、原地踏步）。大方向：肌力每週 2 到 3 天、每個動作 1 到 3 組、每組 8 到 12 下，從輕的開始慢慢加；平衡的動作慢慢加難度；心肺的強度是「有點喘但還能講話」。
+- 這些都用下面規格裡現有的欄位來寫，不要另外加欄位。
 
 ## JSON 範例
 
@@ -1346,7 +1559,7 @@ function openImportDialog(prefill) {
   const m = openModal({
     title: '匯入課表', wide: true,
     body: h('div', { class: 'stack' },
-      ta, file, result),
+      ta, file, riskLine(), result),
     actions: [
       h('button', { class: 'btn btn-line', type: 'button', onclick: () => file.click() }, '選擇 .json 檔案'),
       h('button', { class: 'btn btn-line', type: 'button', onclick: () => { ta.value = JSON.stringify(samplePlan(), null, 2); check(); } }, '填入範例課表'),
@@ -1520,10 +1733,10 @@ async function vdirSaveRun() {
   clearTimeout(vdir.timer); vdir.timer = null;
   if (vdir.state !== 'ok') return;
   /* 內容直接從資料庫讀，不用這一頁記憶體裡的：同時開了兩個分頁的話，另一頁剛存的東西才不會被這一頁的舊資料蓋掉 */
-  const [ex, pl, lg, vd, st, sc] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule')]);
+  const [ex, pl, lg, vd, st, sc, ac] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities')]);
   const dir = vdir.h, old = await fsData(dir), keep = [], known = new Set(vd.map(v => v.id));
   for (const v of (old && old.videos) || []) if (v && v.id && v.file && !known.has(v.id) && !vdir.dropped.has(v.id) && await fsHas(dir, v.file)) keep.push(v);
-  const data = { schema: APP.backupSchema, exportedAt: nowISO(), exercises: ex, plans: pl, logs: lg, videos: [...vd, ...keep], settings: st || S.settings, schedule: sc || {}, device: await deviceId() };
+  const data = { schema: APP.backupSchema, exportedAt: nowISO(), exercises: ex, plans: pl, logs: lg, activities: ac, videos: [...vd, ...keep], settings: st || S.settings, schedule: sc || {}, device: await deviceId() };
   const flat = d => JSON.stringify({ ...d, exportedAt: 0 });
   if (old && flat(old) === flat(JSON.parse(JSON.stringify(data)))) { vdir.savedAt = old.exportedAt; return; }   // 內容沒變就不重寫
   await fsWrite(dir, FS_DATA, jsonBlob(data));
@@ -1547,7 +1760,7 @@ function askLoadFolder(data) {
     const pick = v => () => { ans = v; m.close(); };
     const m = openModal({
       title: '資料夾裡已經有一份紀錄',
-      body: h('p', { class: 'modal-msg' }, `${fmtDateTime(data.exportedAt)} 存的：課表 ${(data.plans || []).length} 份、訓練紀錄 ${(data.logs || []).length} 筆、影片 ${(data.videos || []).length} 段。\n不載入的話，資料夾裡那一份會換成這個瀏覽器現在的紀錄。`),
+      body: h('p', { class: 'modal-msg' }, `${fmtDateTime(data.exportedAt)} 存的：課表 ${(data.plans || []).length} 份、訓練紀錄 ${(data.logs || []).length} 筆、${(data.activities || []).length ? `其他運動 ${data.activities.length} 筆、` : ''}影片 ${(data.videos || []).length} 段。\n不載入的話，資料夾裡那一份會換成這個瀏覽器現在的紀錄。`),
       onClose: () => res(ans),
       actions: [B('btn-line btn-lg', '取消', pick(null)), B('btn-line btn-lg', '不載入', pick('skip')), B('btn-primary btn-lg', '載入', pick('load'))],
     });
@@ -1560,7 +1773,7 @@ async function vdirPick(say) {
   if (!await fsPerm(hd, true)) return false;
   const old = vdir.h && vdir.state === 'ok' && !await vdir.h.isSameEntry(hd).catch(() => false) ? vdir.h : null;
   const data = await fsData(hd);
-  if (data && data.device !== await deviceId() && ((data.logs || []).length || (data.plans || []).length || (data.videos || []).length)) {
+  if (data && data.device !== await deviceId() && ((data.logs || []).length || (data.plans || []).length || (data.videos || []).length || (data.activities || []).length)) {
     const ans = await askLoadFolder(data);
     if (!ans) return false;
     if (ans === 'load') await applyBackup(data, { dir: hd, say });
@@ -1602,26 +1815,164 @@ async function vdirBack(say) {
   return true;
 }
 /* =====================================================================
-   雲端（Firebase）：用 Google 帳號登入之後，自己的紀錄、課表、動作、排好的日子會同步到雲端（影片不會）。
-   家人名單裡的帳號才能登入使用；誰看得到誰的進度看「教室」（教練看得到學生，教室可以開放學生互相看）。旁邊有「雲端設定.js」（Firebase 專案的設定）而且是用網址打開的時候才會啟用；
-   沒有的話這一整段都不會動，網頁照舊只用這台裝置的資料。
+   雲端：用 Google 帳號登入之後，自己的紀錄、課表、動作、排好的日子會同步到雲端（影片不會）。
+   家人名單裡的帳號才能登入使用；誰看得到誰的進度看「教室」（教練看得到學生，教室可以開放學生互相看）。雲端就在這個網站自己後面（同一個網址的 /api 和 /auth）；
+   直接打開檔案、或是放在只有檔案的網站上的話，這一整段都不會動，網頁照舊只用這台裝置的資料。
    雲端上的樣子：family/main 是家人名單（owner、emails）；rooms/{id} 是一個教室（name、coach、coachName、open、invited、members）；
    users/{uid} 是一個人的名字和哪幾天有運動；users/{uid}/sees 記我是靠哪個教室看得到誰；users/{uid}/inbox 是教練指派過來、還沒收下的課表；
    users/{uid}/logs、plans、exercises、kv 底下一筆資料一份文件（d：整筆資料的 JSON；_u：這台裝置改它的時間；_s：寫進雲端的時間）；
    users/{uid}/gone 記刪掉了哪些。兩邊都改過同一筆的話，留比較晚改的那一份。
    ===================================================================== */
-const FB_VER = '13.4.0';
-const FB_CONFIG = window.FB_CONFIG && window.FB_CONFIG.projectId ? window.FB_CONFIG : null;
-const CLOUD_OK = !!FB_CONFIG && /^https?:$/.test(location.protocol);
-const CLOUD_STORES = ['exercises', 'plans', 'logs'];
+/* 雲端有沒有在用。用網址打開的才有可能；那個網址後面到底有沒有雲端，要問過才知道（見 cloudBoot、cloudStart） */
+let CLOUD_OK = /^https?:$/.test(location.protocol);
+const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities'];
 /* state：off 沒有啟用／loading 連線中／fail 連不上／out 還沒登入／in 已登入。sync：這台裝置的紀錄要不要跟這個帳號同步 */
 const cloud = { state: CLOUD_OK ? 'loading' : 'off', fb: null, auth: null, db: null, user: null, fam: null, member: false, owner: false, sync: false, name: '',
-  people: [], peopleAt: 0, rooms: [], invites: [], sees: null, loaded: false, roomsErr: null, auto: null, cache: new Map(), dirty: new Map(), cursor: {}, pushT: null, saveT: null, busy: null, lastSync: null, err: null, profiled: false, seen: null, tries: 0, retryT: null };
+  people: [], peopleAt: 0, rooms: [], invites: [], sees: null, loaded: false, roomsErr: null, auto: null, cache: new Map(), dirty: new Map(), cursor: {}, pushT: null, saveT: null, busy: null, lastSync: null, err: null, profiled: false, seen: null, tries: 0, retryT: null, hello: null, host: null, down: false, links: null, linksAt: 0, peek: null, skip: false };
 let DS = S;   // 紀錄頁現在在看誰的資料：平常是自己的（S）；看家人的時候換成那個人的，離開紀錄頁就換回來
 const rawPut = (st, v, k) => idb(st, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k));   // 不經過 DB.put：同步進來的資料不用再標成「要上傳」
 const rawDel = (st, k) => idb(st, 'readwrite', o => o.delete(k));
 const cloudDocId = id => encodeURIComponent(String(id)).replace(/\./g, '%2E');
 const cloudWait = (p, ms = 20000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('連不上雲端')), ms))]);
+/* ---------- 跟雲端講話 ----------
+   雲端在這個網站自己後面：/api/read 讀、/api/commit 寫（一次送出的幾筆要嘛全部成功、要嘛全部不動）；登入之後瀏覽器自己會帶著登入的 cookie。
+   cloudClient 做出來的那一組函式，名字和用法照 Firebase 的（doc、getDocs、writeBatch…）：同步、教室那些程式是照那一套寫的，後面換了服務也不用跟著改 */
+const cloudErr = (code, msg, status) => Object.assign(new Error(msg && msg !== code ? `${msg}（${code}）` : code), { code, status: status || 0 });   // 訊息後面帶著代號，看記錄的時候知道是哪一種
+async function cloudApi(method, path, body) {
+  let res;
+  try { res = await fetch(path, { method, credentials: 'same-origin', cache: 'no-store', ...(method === 'GET' ? {} : { headers: { 'content-type': 'application/json' } }), ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
+  catch (e) { throw cloudErr('unavailable', '連不上雲端'); }
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* 回來的不是 JSON */ }
+  if (res.ok) return j && typeof j === 'object' ? j : {};
+  if (res.status === 401) cloudAsk();   // 登入過期了，或是在別的分頁登出了
+  const er = (j && j.error) || {};
+  throw cloudErr(er.code || { 400: 'invalid-argument', 401: 'unauthenticated', 403: 'permission-denied', 404: 'not-found', 409: 'aborted' }[res.status] || 'unavailable', er.message || `雲端回應 ${res.status}`, res.status);
+}
+function cloudClient() {
+  /* 寫進雲端的時間（_s）：雲端給的是一個數字（毫秒，後寫的一定比較大）；讀下來包成跟 Firebase 一樣的樣子（seconds、nanoseconds），同步記到哪裡的那一段照舊 */
+  class Timestamp {
+    constructor(seconds, nanoseconds) { this.seconds = seconds; this.nanoseconds = nanoseconds; }
+    toMillis() { return this.seconds * 1000 + Math.floor(this.nanoseconds / 1e6); }
+    static fromMillis(ms) { const sec = Math.floor(ms / 1000); return new Timestamp(sec, Math.round((ms - sec * 1000) * 1e6)); }
+  }
+  const TIME = { $serverTime: true };
+  const join = (root, segs) => [root && root.path, ...segs].filter(x => x != null && x !== '').join('/');
+  const newId = () => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return [...crypto.getRandomValues(new Uint8Array(20))].map(b => A[b % 62]).join(''); };
+  const ref = path => ({ kind: 'doc', path, id: path.slice(path.lastIndexOf('/') + 1) });
+  const collection = (root, ...segs) => ({ kind: 'col', path: join(root, segs) });
+  const doc = (root, ...segs) => ref(join(root, segs.length || !root || root.kind !== 'col' ? segs : [newId()]));   // doc(collection) 不給名字：自己取一個
+  const query = (c, ...where) => ({ kind: 'query', path: c.path, where: [...(c.where || []), ...where] });
+  const where = (field, op, value) => [field, op, value];
+  const view = data => { const x = { ...data }; if (typeof x._s === 'number') x._s = Timestamp.fromMillis(x._s); return x; };
+  const snap = (r, hit) => ({ id: r.id, ref: r, exists: () => !!hit, data: () => hit ? view(hit.data) : undefined });
+  const read = async op => ((await cloudApi('POST', '/api/read', { ops: [op] })).results || [])[0];
+  const getDoc = async r => snap(r, await read({ get: r.path }));
+  const getDocs = async q => {
+    const w = (q.where || []).map(([f, o, v]) => [f, o, v instanceof Timestamp ? v.toMillis() : v]);
+    const docs = ((await read(w.length ? { list: q.path, where: w } : { list: q.path })) || []).map(x => snap(ref(x.path || q.path + '/' + x.id), x));
+    return { docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn) };
+  };
+  /* 一次最多送 40 筆（後面的資料庫一次能做的事有上限）；超過就分幾次送，每一次各自全有或全無 */
+  /* 剛好撞到別的地方同時在改同一份（aborted，整批沒有寫進去）：等一下再送一次 */
+  const post = async part => { try { return await cloudApi('POST', '/api/commit', { writes: part }); } catch (e) { if (!e || e.code !== 'aborted') throw e; await new Promise(r => setTimeout(r, 250)); return cloudApi('POST', '/api/commit', { writes: part }); } };
+  const commit = async writes => { let out = {}; for (let i = 0; i < writes.length; i += 40) out = await post(writes.slice(i, i + 40)); return out; };
+  const wSet = (r, data, o) => ({ set: r.path, data, ...(o && o.merge ? { merge: true } : {}) });
+  const setDoc = async (r, data, o) => { await commit([wSet(r, data, o)]); };
+  const updateDoc = async (r, data) => { await commit([{ update: r.path, data }]); };
+  const deleteDoc = async r => { await commit([{ delete: r.path }]); };
+  const addDoc = async (c, data) => ref(c.path + '/' + ((await commit([{ add: c.path, data }])).ids || [])[0]);
+  const writeBatch = () => { const w = [], b = { set: (r, data, o) => { w.push(wSet(r, data, o)); return b; }, update: (r, data) => { w.push({ update: r.path, data }); return b; }, delete: r => { w.push({ delete: r.path }); return b; }, commit: async () => { await commit(w.splice(0)); } }; return b; };
+  const signOut = async () => { await cloudApi('POST', '/auth/logout', {}); cloud.links = null; rawDel('kv', 'cloudLinks').catch(() => {}); await cloudEnter(null); };
+  return { Timestamp, collection, doc, query, where, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, signOut,
+    serverTimestamp: () => TIME, arrayUnion: (...a) => ({ $arrayUnion: a }), arrayRemove: (...a) => ({ $arrayRemove: a }) };
+}
+cloud.fb = cloudClient(); cloud.db = {}; cloud.auth = {};
+/* 雲端說的「現在登入的是誰」，換成下面的程式用的樣子（欄位名字照 Firebase 的） */
+const cloudUserOf = m => m && m.uid ? { uid: String(m.uid), email: m.email || '', emailVerified: true, displayName: m.name || '', photoURL: m.photo || null } : null;
+/* 這個網址後面有沒有雲端：問它「現在登入的是誰」。有 → { user }（沒登入的話 user 是 null）；
+   沒有（只放檔案的網站：回 404，或是回來的不是預期的東西）→ null；連不上 → 丟出錯誤 */
+async function cloudHello() {
+  let res;
+  try { res = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' }); } catch (e) { throw cloudErr('unavailable', '連不上雲端'); }
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* 回來的不是 JSON */ }
+  if (res.ok && j && typeof j === 'object' && 'user' in j) return { user: j.user };
+  if (res.ok || [404, 405, 410].includes(res.status)) return null;
+  throw cloudErr('unavailable', `雲端回應 ${res.status}`);
+}
+if (CLOUD_OK) { cloud.hello = cloudHello(); cloud.hello.catch(() => {}); }   // 一打開網頁就先問，不等；答案在 cloudBoot、cloudStart 用
+/* 這個網址後面有沒有雲端，跟上次記的不一樣（很少見：網站換了地方放）：帳號按鈕和「教室」跟著出現或收起來 */
+function cloudSwitch(on) {
+  CLOUD_OK = on; cloud.state = on ? 'loading' : 'off';
+  document.body.classList.toggle('has-acct', on); document.querySelector('#acctbar').hidden = !on; document.querySelector('#acct-slot').hidden = !on;
+  cloudChip(); cloudTabs();
+  if (cloudCanPaint()) refresh();
+}
+/* 開網頁的時候沒連上：再問一次（cloudStart 排的；網路回來、回到這個分頁的時候也會） */
+function cloudAgain() { if (!cloud.down) return; clearTimeout(cloud.retryT); cloud.down = false; cloud.hello = cloudHello(); cloud.hello.catch(() => {}); cloudStart(); }
+window.addEventListener('online', cloudAgain);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloudAgain(); });
+/* 登入的人可能換了（雲端說沒有登入、或是瀏覽器把整個網頁留著又拿回來用）：再問一次現在是誰，不一樣的話畫面跟著換 */
+let cloudAskT = null;
+function cloudAsk() {
+  if (cloudAskT || !CLOUD_OK || (cloud.state !== 'in' && cloud.state !== 'out')) return;
+  cloudAskT = setTimeout(async () => {
+    try { const me = await cloudHello(), u = cloudUserOf(me && me.user); if ((u ? u.uid : null) !== (cloud.user ? cloud.user.uid : null)) await cloudEnter(u); }
+    catch (e) { console.error(e); }
+    cloudAskT = null;
+  }, 0);
+}
+/* 從 Google 登入回來（打開網頁、畫第一個畫面之前叫）。
+   沒有成功：網址上帶著 login=failed，說一聲，把網址清乾淨（重新整理才不會再說一次）。
+   成功但是雲端沒把人帶回原本那一頁（# 後面太長，它記不下來）：照按登入之前自己記的那一份接回去 */
+function cloudLoginBack() {
+  let want = null;
+  try { want = JSON.parse(sessionStorage.getItem('hgBack') || 'null'); sessionStorage.removeItem('hgBack'); } catch (e) { /* 沒有記到 */ }
+  const bad = /[?&]login=failed(&|$)/, clean = t => t.replace(/([?&])login=failed(&|$)/, (m, a, b) => b ? a : ''), put = to => { try { history.replaceState(history.state, '', to); } catch (e) { /* 換不了就算了 */ } };
+  if (bad.test(location.hash) || bad.test(location.search)) { put(location.pathname + clean(location.search) + clean(location.hash)); setTimeout(() => toast('登入沒有成功', 'err', 7000), 0); return; }
+  if (want && typeof want.h === 'string' && want.h.length > 2 && Date.now() - want.t < 600000 && /^(#\/?)?$/.test(location.hash)) put(location.pathname + location.search + want.h);
+}
+/* ---------- 連到這個帳號的東西：指令列工具的鑰匙、AI 應用程式的授權 ----------
+   設定的「帳號」那一格列出來，可以移除。上次讀到的記在這台裝置上，下次打開先照那個樣子畫，版面才不會跳 */
+const cloudLinksOf = () => { const id = cloud.state === 'in' ? cloud.user.uid : cloud.state === 'loading' && cloud.seen ? cloud.seen.uid : null, l = cloud.links; return id && l && l.uid === id && Array.isArray(l.tokens) && Array.isArray(l.grants) ? l : null; };
+const cloudLinksSave = l => { cloud.links = l; return rawPut('kv', l, 'cloudLinks').catch(e => console.error(e)); };
+let cloudLinksBusy = null;
+function cloudLinks() { return cloudLinksBusy || (cloudLinksBusy = cloudLinksRun().finally(() => { cloudLinksBusy = null; })); }
+/* 重讀一次。回傳跟畫面上的有沒有不一樣；讀不到的那一種照舊不動 */
+async function cloudLinksRun() {
+  if (cloud.state !== 'in') return false;
+  const u = cloud.user, old = cloudLinksOf();
+  const get = (path, key) => cloudWait(cloudApi('GET', path)).then(j => Array.isArray(j[key]) ? j[key] : [], e => { if (!e || e.code !== 'not-found') console.error(e); return null; });
+  const [t, g] = await Promise.all([get('/api/tokens', 'tokens'), get('/api/grants', 'grants')]);
+  if (cloud.user !== u) return false;
+  cloud.linksAt = Date.now();
+  const next = { uid: u.uid,
+    tokens: t ? t.filter(x => x && x.id != null).map(x => ({ id: String(x.id), label: str(x.label).slice(0, 60), created: x.created == null ? null : x.created })) : old ? old.tokens : [],
+    grants: g ? g.filter(x => x && x.id != null).map(x => ({ id: String(x.id), app: str(x.app).slice(0, 60), host: str(x.host).slice(0, 80), created: x.created == null ? null : x.created })) : old ? old.grants : [] };
+  if (JSON.stringify(old || { uid: u.uid, tokens: [], grants: [] }) === JSON.stringify(next)) return false;
+  await cloudLinksSave(next);
+  return true;
+}
+/* 設定的「帳號」那一格下面的那幾列（line、off 是設定頁畫一列、連線中先不能按的那兩個函式）。沒有就什麼都不畫 */
+function cloudLinkRows(line, off) {
+  if (cloud.state === 'in' && cloud.member && Date.now() - cloud.linksAt > 30000) { cloud.linksAt = Date.now(); cloudLinks().then(changed => { if (changed && /^#\/settings$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); }
+  const l = cloudLinksOf();
+  if (!l) return [];
+  const day = v => { const d = new Date(v); return v == null || isNaN(d) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 連接`; };
+  const drop = (kind, x, name) => async () => {
+    if (!await confirmDialog({ title: `移除「${name}」？`, message: '它之後就不能再用這個帳號。', okText: '移除', danger: true })) return;
+    try { await cloudWait(cloudApi('DELETE', `/api/${kind}/${encodeURIComponent(x.id)}`, {})); }
+    catch (e) { console.error(e); toast(e && e.code === 'permission-denied' ? '沒有權限' : '沒有成功，請再試一次', 'err'); return; }
+    const cur = cloudLinksOf();
+    if (cur) await cloudLinksSave({ ...cur, [kind]: cur[kind].filter(y => y.id !== x.id) });
+    toast('已移除');
+    if (/^#\/settings$/.test(location.hash)) refresh();
+  };
+  const row = (kind, x, name, hint) => line(name, hint || null, off(B('btn-ghost danger btn-sm', '移除', drop(kind, x, name))));
+  return [...l.tokens.map(x => row('tokens', x, x.label || '指令列工具', day(x.created))),
+    ...l.grants.map(x => row('grants', x, x.app || x.host || 'AI 應用程式', [x.app ? x.host : '', day(x.created)].filter(Boolean).join('・')))];
+}
 /* 沒連上的時候：過一下自己再試（5 秒、15 秒、45 秒，之後每兩分鐘） */
 function cloudRetry(fn) { clearTimeout(cloud.retryT); cloud.retryT = setTimeout(fn, [5000, 15000, 45000][cloud.tries++] || 120000); }
 const cloudSyncLabel = () => !cloud.sync ? '這台裝置的紀錄是另一個帳號的，不會同步' : cloud.err ? '沒有同步成功' : cloud.lastSync ? fmtDateTime(cloud.lastSync) : '同步中…';
@@ -1641,7 +1992,7 @@ function cloudSoon(ms = 2000) { clearTimeout(cloud.pushT); cloud.pushT = setTime
 const cloudCanPaint = () => !modalStack.length && !document.body.classList.contains('in-train') && !/^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)
   && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
 /* 登入狀態有變之後：把跟它有關的畫面重畫一次 */
-function cloudPaint() { if (/^#\/(family|rooms|settings|stats)$|^#\/(cli|connect)\b/.test(location.hash) && cloudCanPaint()) refresh(); }
+function cloudPaint() { if ((aboutShown ? aboutShown !== aboutMode() : /^#\/(family|rooms|settings|stats)$|^#\/(cli|connect)\b/.test(location.hash)) && cloudCanPaint()) refresh(); }
 /* 我看得到的人（自己排第一個）。連線的那一兩秒照上次的樣子列 */
 const cloudFolks = () => { const v = cloudView(); return v ? v.people || [] : []; };
 const cloudMe = () => cloud.user ? cloud.user.uid : cloud.seen ? cloud.seen.uid : null;
@@ -1675,32 +2026,52 @@ function cloudAccount() {
 }
 /* 打開網頁、畫第一個畫面之前：把上次存的狀態讀回來（要上傳的清單、同步到哪裡、上次登入的是誰和家人有誰） */
 async function cloudBoot() {
-  cloudTabs();
-  if (!CLOUD_OK) return;
+  if (!CLOUD_OK) { cloudTabs(); return; }
+  cloudLoginBack();
   try {
-    const d = await DB.get('kv', 'cloudDirty'), c = await DB.get('kv', 'cloudCursor'), seen = await DB.get('kv', 'cloudSeen'), auto = await DB.get('kv', 'roomsAuto');
+    const d = await DB.get('kv', 'cloudDirty'), c = await DB.get('kv', 'cloudCursor'), seen = await DB.get('kv', 'cloudSeen'), auto = await DB.get('kv', 'roomsAuto'), links = await DB.get('kv', 'cloudLinks');
+    cloud.host = await DB.get('kv', 'cloudHost');
+    cloud.skip = (await DB.get('kv', 'aboutSkip')) === true;   // 這台裝置按過「先不登入，直接用」
     if (d && typeof d === 'object') for (const [k, v] of Object.entries(d)) if (!cloud.dirty.has(k)) cloud.dirty.set(k, v);
     if (c && typeof c === 'object') cloud.cursor = c;
     if (seen && seen.uid && Array.isArray(seen.people)) cloud.seen = seen;
+    if (links && cloud.seen && links.uid === cloud.seen.uid) cloud.links = links;
     /* 這台裝置是不是從還沒有教室的版本換過來的：是的話記下是哪個帳號，登入之後把「家人」教室接上（見 cloudPeople） */
     if (auto == null) { cloud.auto = cloud.seen && cloud.seen.member && !Array.isArray(cloud.seen.rooms) ? cloud.seen.uid : null; await rawPut('kv', cloud.auto || 'no', 'roomsAuto'); }
     else cloud.auto = auto === 'no' || auto === 'done' ? null : auto;
   } catch (e) { console.error(e); }
+  /* 這個網址後面有沒有雲端：來過的照上次的答案先畫；第一次來的等答案（多半已經回來了，最多等三秒），帳號按鈕才不會先出現又收掉。
+     上次沒有人登入、而第一個畫面是說明（或是會先顯示說明的首頁）的時候也等：要知道現在有沒有人登入，才不會先畫出說明、馬上又換掉（剛登入完回來的時候就是這樣） */
+  let host = cloud.host, me;
+  const at = (ROUTES.find(r => r[0].test(location.hash || '#/')) || ROUTES[0])[2];
+  if ((host !== 'on' && host !== 'off') || (host === 'on' && !cloud.seen && (at === viewAbout || (at === viewHome && !cloud.skip))))
+    me = await Promise.race([cloud.hello.then(r => r || false, () => null), new Promise(r => setTimeout(r, 3000, null))]);
+  if (host !== 'on' && host !== 'off') host = me == null ? null : me ? 'on' : 'off';
+  if (host === 'off') { CLOUD_OK = false; cloud.state = 'off'; cloudTabs(); return; }   // 答案由 cloudStart 記下來
+  if (me) cloud.peek = me.user ? 'in' : 'out';
   document.body.classList.add('has-acct'); document.querySelector('#acctbar').hidden = false; document.querySelector('#acct-slot').hidden = false;
   cloudChip(); cloudTabs();
 }
+/* 第一個畫面畫好之後：聽這個網址後面的雲端怎麼說（一打開網頁就問了），知道現在登入的是誰（或是沒有人）就交給 cloudEnter */
 async function cloudStart() {
-  if (!CLOUD_OK) return;
-  try {
-    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/firebase-`;
-    const [a, b, f] = await Promise.all([import(base + 'app.js'), import(base + 'auth.js'), import(base + 'firestore.js')]);
-    cloud.fb = { ...a, ...b, ...f };
-    const app = a.initializeApp(FB_CONFIG);
-    cloud.auth = b.getAuth(app); cloud.db = f.getFirestore(app);
-    const emu = window.FB_EMU;   // 開發時用的本機模擬器；只有在自己電腦上開（localhost）才會接
-    if (emu && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { b.connectAuthEmulator(cloud.auth, emu.auth, { disableWarnings: true }); f.connectFirestoreEmulator(cloud.db, emu.fs[0], emu.fs[1]); }
-    b.onAuthStateChanged(cloud.auth, cloudEnter);
-  } catch (e) { console.error(e); cloud.state = 'fail'; cloudChip(); cloudPaint(); }
+  const hello = cloud.hello; cloud.hello = null;
+  if (!hello) return;   // 直接打開檔案
+  let me;
+  try { me = await hello; }
+  catch (e) {
+    if (!CLOUD_OK) return;   // 上次就知道這裡沒有雲端，這次又問不到：照舊
+    console.error(e);
+    /* 連不上：上次有登入的話，畫面照上次的樣子留著（按鈕先不能按）；沒有的話顯示連不上。過一下自己再問 */
+    cloud.down = true;
+    if (!cloud.seen && cloud.state === 'loading') { cloud.state = 'fail'; cloudChip(); cloudPaint(); }
+    cloudRetry(cloudAgain);
+    return;
+  }
+  const host = me ? 'on' : 'off';
+  if (cloud.host !== host) { cloud.host = host; rawPut('kv', host, 'cloudHost').catch(e => console.error(e)); }
+  if (!me) { if (CLOUD_OK) cloudSwitch(false); return; }
+  if (!CLOUD_OK) cloudSwitch(true);
+  cloudEnter(cloudUserOf(me.user));
 }
 function cloudEnter(u) {
   clearTimeout(cloud.retryT);
@@ -1866,17 +2237,14 @@ function openRoomAssign(room, students, pre) {
     actions: [B('btn-line btn-lg', '取消', () => m.close()), ok] });
   draw();
 }
-async function cloudSignIn() {
-  const { GoogleAuthProvider, signInWithPopup } = cloud.fb, p = new GoogleAuthProvider();
-  p.setCustomParameters({ prompt: 'select_account' });
-  try { await signInWithPopup(cloud.auth, p); }
-  catch (e) {
-    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-    console.error(e);
-    toast(e.code === 'auth/popup-blocked' ? '瀏覽器擋掉了登入視窗，請允許這個網站開新視窗' : '登入沒有成功' + (e.code ? `（${e.code}）` : ''), 'err', 7000);
-  }
+/* 登入：整頁帶到 Google，登入完回到原來這一頁（網址 # 後面的也一樣）。
+   # 後面很長的時候（AI 應用程式要連接的那一頁）雲端記不下來，所以在這個分頁裡自己也記一份，回來的時候接回去（見 cloudLoginBack） */
+function cloudSignIn() {
+  const here = location.pathname + location.search, full = here + location.hash;
+  try { sessionStorage.setItem('hgBack', JSON.stringify({ h: location.hash, t: Date.now() })); } catch (e) { /* 記不了就靠雲端帶回來 */ }
+  location.href = '/auth/google/start?back=' + encodeURIComponent(full.length <= 500 ? full : here);
 }
-const cloudSignOut = () => cloud.fb.signOut(cloud.auth).catch(e => console.error(e));
+const cloudSignOut = () => cloud.fb.signOut(cloud.auth).catch(e => { console.error(e); toast('沒有成功，請再試一次', 'err'); });
 /* 同步：先把雲端比較新的拿下來，再把這裡改過的傳上去。訓練進行中只傳不拿（拿下來會重畫畫面） */
 function cloudSync() { return cloud.busy || (cloud.busy = cloudSyncRun().finally(() => { cloud.busy = null; })); }
 async function cloudSyncRun() {
@@ -1921,6 +2289,7 @@ async function cloudPull() {
       } else {
         if (st === 'exercises' && x.nophoto && S.exercises.has(id) && S.exercises.get(id).photos) rec.photos = S.exercises.get(id).photos;   // 照片太大沒有上傳的：留這台裝置上的照片
         await rawPut(st, rec); S[st].set(id, rec);
+        if (st === 'activities') cloud.actsIn = true;
       }
       changed = true;
     }
@@ -1930,7 +2299,7 @@ async function cloudPull() {
     const key = x.st + '/' + x.id, mine = cloud.dirty.get(key);
     if (!CLOUD_STORES.includes(x.st) || (mine && !mine.del && mine.u > x._u)) continue;
     cloud.dirty.delete(key);
-    if (S[x.st].has(x.id)) { await rawDel(x.st, x.id); S[x.st].delete(x.id); changed = true; }
+    if (S[x.st].has(x.id)) { await rawDel(x.st, x.id); S[x.st].delete(x.id); changed = true; if (x.st === 'activities') cloud.actsIn = true; }
   }
   await cloudSaveState();
   return changed;
@@ -1947,17 +2316,18 @@ async function cloudPush() {
     else { b.set(ref, { id, d: JSON.stringify(rec), _u: m.u, _s: serverTimestamp(), ...(nophoto ? { nophoto: true } : {}) }); if (st !== 'kv') b.delete(gone); }
     await cloudWait(b.commit());
     if (cloud.dirty.get(key) === m) cloud.dirty.delete(key);
-    if (st === 'logs') logs = true;
+    if (st === 'logs' || st === 'activities') logs = true;
     n++;
   }
   if (n) await cloudSaveState();
+  if (cloud.actsIn) { logs = true; cloud.actsIn = false; }
   return { n, profile: logs || !cloud.profiled ? await cloudProfile() : false };
 }
 /* 自己那一份簡介：名字、最近哪幾天有運動（家人頁的卡片只讀這一份，不用把每個人的紀錄全部讀下來） */
 async function cloudProfile() {
   const { doc, setDoc, serverTimestamp } = cloud.fb, u = cloud.user;
   const mine = { name: cloud.name, email: (u.email || '').toLowerCase(), photo: u.photoURL || null };
-  if (cloud.sync) mine.days = [...new Set([...S.logs.values()].filter(logHasWork).map(l => l.date))].sort().slice(-200);
+  if (cloud.sync) mine.days = [...new Set([...[...S.logs.values()].filter(logHasWork).map(l => l.date), ...[...S.activities.values()].map(a => a && a.date).filter(isYmd)])].sort().slice(-200);   // 有做課表、或有其他運動的日子
   const at = cloud.people.find(p => p.uid === u.uid), cur = at && !at.fresh ? at : null;
   if (cur && Object.keys(mine).every(k => JSON.stringify(cur[k] === undefined ? null : cur[k]) === JSON.stringify(mine[k]))) { cloud.profiled = true; return false; }   // 跟雲端上的一樣：不用寫
   await cloudWait(setDoc(doc(cloud.db, 'users', u.uid), { ...mine, _s: serverTimestamp() }, { merge: true }));
@@ -1970,8 +2340,8 @@ async function cloudProfile() {
 async function cloudPerson(uid) {
   const hit = cloud.cache.get(uid);
   if (hit && Date.now() - hit.at < 120000) return hit;
-  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map() };
-  for (const st of ['exercises', 'logs']) {
+  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map() };
+  for (const st of ['exercises', 'logs', 'activities']) {
     const snap = await cloudWait(getDocs(collection(cloud.db, 'users', uid, st)));
     for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null) out[st].set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } }
   }
@@ -1997,9 +2367,8 @@ async function cloudSetEmails(list) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 window.addEventListener('online', () => { if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
-/* 離開這個網頁的時候把雲端的連線放掉（瀏覽器可能把整個網頁留著給「上一頁」用，連線不放的話會佔著），回來再接上 */
-window.addEventListener('pagehide', () => { if (cloud.db) cloud.fb.disableNetwork(cloud.db).catch(() => {}); });
-window.addEventListener('pageshow', e => { if (e.persisted && cloud.db) cloud.fb.enableNetwork(cloud.db).then(() => { if (cloud.state === 'in' && cloud.sync) cloudSoon(300); }).catch(() => {}); });
+/* 瀏覽器把整個網頁留著給「上一頁」用、後來又回到這一頁（例如按了登入又按上一頁回來）：登入的人可能換了，再問一次；有在同步的話順便同步 */
+window.addEventListener('pageshow', e => { if (!e.persisted || !CLOUD_OK) return; cloudAgain(); cloudAsk(); if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 setInterval(() => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync && !cloud.busy) cloudSoon(0); }, 600000);   // 網頁一直開著的話，每十分鐘看一次別台裝置有沒有新的紀錄
 
 /* ---------- 教室 ----------
@@ -2099,7 +2468,7 @@ function famCard(p, meUid, act) {
 function cloudGate(root, rooms) {
   if (cloud.state === 'off') { location.hash = '#/'; return true; }
   if (cloud.state === 'fail') { addKids(root, emptyState('連不上雲端', null, [B('btn-line btn-lg', '再試一次', () => location.reload())])); return true; }
-  if (cloud.state === 'out') { addKids(root, emptyState('還沒登入', null, [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn)])); return true; }
+  if (cloud.state === 'out') { addKids(root, addKids(emptyState('還沒登入', null, [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn)]), h('p', { class: 'muted small', style: 'margin-top:.9rem' }, signNote()))); return true; }
   if (cloud.state === 'in' && !cloud.member) { addKids(root, emptyState(cloud.err ? '連不上雲端' : '這個帳號不在家人名單裡', cloud.user.email, [B('btn-line btn-lg', '登出', cloudSignOut)])); return true; }
   if (rooms && cloud.state === 'in' && !cloud.loaded && cloud.roomsErr) {
     const again = () => { cloud.roomsErr = null; refresh(); cloudPeople().catch(e => { console.error(e); cloud.roomsErr = e; }).then(() => { if (/^#\/rooms$/.test(location.hash) && cloudCanPaint()) refresh(); }); };
@@ -2149,11 +2518,41 @@ function viewRooms(root) {
       addKids(sec, h('div', { class: 'room-inv' },
         r.invited.length ? h('div', { class: 'chips' }, r.invited.map(e => h('span', { class: 'chip gray room-chip' }, h('span', null, `${e}・還沒加入`),
           h('button', { class: 'chip-x', type: 'button', 'aria-label': `取消邀請 ${e}`, onclick: () => roomDo(() => roomUpdate(r, { invited: r.invited.filter(x => x !== e) })) }, '✕')))) : null,
-        h('div', { class: 'row' }, h('div', { class: 'grow' }, inp, h('datalist', { id: 'room-dl-' + r.id }, list.filter(e => e !== mine2 && !inRoom.has(e) && !r.invited.includes(e)).map(e => h('option', { value: e })))), B('btn-line', '邀請', add))));
+        h('div', { class: 'row' }, h('div', { class: 'grow' }, inp, h('datalist', { id: 'room-dl-' + r.id }, list.filter(e => e !== mine2 && !inRoom.has(e) && !r.invited.includes(e)).map(e => h('option', { value: e })))), B('btn-line', '邀請', add),
+          B('btn-line', '分享邀請', () => openInviteShare({ title: `分享「${r.name}」的邀請`, text: shareRoomText(r.name), subject: `邀請你加入「${r.name}」｜${SHARE_APP}`, to: r.invited.slice(), key: 'room-' + r.id }), { 'data-share': 'room-' + r.id, disabled: !r.invited.length }))));
     }
     addKids(root, sec);
   }
   if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開
+}
+/* 分享邀請：網站自己不寄信。把一段邀請的話交給教練（或管理名單的人），由他自己用 LINE、電子郵件或別的方式傳給對方。
+   邀請的話和 LINE 的網址裡都不放任何人的 email；只有「寄電子郵件」的收件人那一欄有 */
+const SHARE_APP = 'HomeGym家裡健身';
+const shareSite = () => location.origin + '/';
+const shareRoomText = name => `我在「${SHARE_APP}」開了教室「${name}」，邀請你一起運動。\n用我邀請的那個 Google 帳號登入，就會看到邀請：\n${shareSite()}`;
+const shareFamText = () => `我把你加進「${SHARE_APP}」的家人名單了。\n用你的 Google 帳號登入，就可以一起記錄運動：\n${shareSite()}`;
+const shareMailto = (to, subject, body) => 'mailto:' + to.map(e => encodeURIComponent(e).replace(/%40/g, '@')).join(',') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+/* key：畫面上哪一顆「分享邀請」開的（關掉之後游標回到那一顆；中間畫面重畫過也找得到） */
+function openInviteShare({ title, text, subject, to, key }) {
+  /* 邀請的話：只能看、可以選（點一下就整段選起來）；字多字少、螢幕寬窄它自己長高，不用捲 */
+  const box = h('div', { class: 'share-text', role: 'textbox', 'aria-readonly': 'true', 'aria-multiline': 'true', 'aria-label': '邀請訊息', tabindex: '0' }, text);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); toast('已複製'); return; } catch (e) { /* 這個瀏覽器不讓網頁直接寫剪貼簿：改成把字選起來 */ }
+    box.focus();
+    const range = document.createRange(), sel = getSelection();
+    range.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(range);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* 也不行：字已經選起來了，自己按複製就好 */ }
+    if (ok) toast('已複製');
+  };
+  /* 關掉之後游標回到那顆「分享邀請」。等一下再找：如果是畫面重畫才把視窗關掉的，要找的是重畫之後的那一顆 */
+  const m = openModal({ title, body: box,
+    onClose: () => setTimeout(() => { if (modalStack.length) return; const b = [...document.querySelectorAll('#main [data-share]')].find(x => x.dataset.share === key); if (b) b.focus(); }, 0),
+    actions: [B('btn-primary btn-lg', '複製訊息', copy, { 'data-focus': '' }),
+      h('a', { class: 'btn btn-line btn-lg', href: 'https://line.me/R/share?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, '用 LINE 傳'),
+      h('a', { class: 'btn btn-line btn-lg', href: shareMailto(to, subject, text) }, '寄電子郵件')] });
+  m.foot.classList.add('share-foot');
+  return m;
 }
 function openRoomNew() {
   if (cloud.state !== 'in' || !cloud.member) return;
@@ -2193,8 +2592,8 @@ function openRoomEdit(r) {
     actions: [B('btn-ghost danger', '刪除教室', del), B('btn-line btn-lg', '取消', () => m.close()), B('btn-primary btn-lg', '儲存', save)] });
 }
 /* 指令列工具（cli/home-gym.mjs）的登入：工具在這台電腦上開一個只有本機連得到的位址（127.0.0.1）等著，
-   用瀏覽器打開「#/cli?port=…&state=…」；這一頁問過本人之後，把這個帳號的登入憑證交給那個位址。
-   憑證放在網址的 # 後面（不會送到任何伺服器），只送到這台電腦自己 */
+   用瀏覽器打開「#/cli?port=…&state=…」；這一頁問過本人之後，跟雲端要一把只給這個工具用的鑰匙（之後可以在「設定」的帳號那一格移除），交給那個位址。
+   鑰匙放在網址的 # 後面（不會送到任何伺服器），只送到這台電腦自己 */
 function viewCli(root) {
   const q = new URLSearchParams(location.hash.split('?')[1] || ''), port = Number(q.get('port')), state = q.get('state') || '';
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '指令列工具登入'))));
@@ -2204,38 +2603,56 @@ function viewCli(root) {
     addKids(root, emptyState('這個連結不完整', '請回到終端機，重新執行一次登入的指令。')); return;
   }
   const u = cloud.user, enc = encodeURIComponent, back = rest => { location.href = `http://127.0.0.1:${port}/cb#state=${state}${rest}`; };
+  const allow = async () => {
+    ok.disabled = true;
+    let t = null;
+    try { t = await cloudWait(cloudApi('POST', '/api/tokens', { label: '指令列工具' })); } catch (e) { console.error(e); }
+    if (!t || !t.token) { ok.disabled = false; toast('沒有成功，請再試一次', 'err'); return; }
+    const l = cloudLinksOf() || { uid: u.uid, tokens: [], grants: [] };   // 設定裡的那一列先記下來，下次打開設定就在了
+    await cloudLinksSave({ ...l, tokens: [...l.tokens, { id: String(t.id), label: '指令列工具', created: Date.now() }] });
+    back(`&token=${enc(t.token)}&uid=${enc(u.uid)}&email=${enc(u.email || '')}&name=${enc(cloudMyName())}`);
+  };
+  const ok = B('btn-primary btn-lg', '允許', allow);
   addKids(root, h('div', { class: 'card cli-card' }, h('h2', null, '讓這台電腦上的指令列工具用這個帳號？'),
     h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloudMyName()), h('div', { class: 'muted' }, u.email)),
     h('p', null, '它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號在教室裡看得到的人。'),
-    h('div', { class: 'row' }, B('btn-line btn-lg', '不要', () => back('&error=denied')),
-      B('btn-primary btn-lg', '允許', () => back(`&rt=${enc(u.refreshToken)}&uid=${enc(u.uid)}&email=${enc(u.email || '')}&name=${enc(cloudMyName())}`)))));
+    h('div', { class: 'row' }, B('btn-line btn-lg', '不要', () => back('&error=denied')), ok)));
 }
-/* AI 應用程式的 connector（connector/ 那個小服務）要用這個帳號：AI 應用程式把人帶到 connector，connector 再帶到這一頁
-   「#/connect?to=…&req=…&app=…&host=…」；問過本人之後，把登入憑證用表單送給 connector（放在內容裡，不放在網址上）。
-   只送給「雲端設定.js」裡 connector 那個網址，別的網址一律不理 */
+/* AI 應用程式要用這個帳號（connector，在這個網站自己後面）：AI 應用程式把人帶到 connector，connector 再帶到這一頁
+   「#/connect?req=…&app=…&host=…」；問過本人之後，把答案（允許／不要）告訴 connector，再照它給的網址把人帶回 AI 應用程式 */
+let connectDead = null;   // 雲端不認的那一張連接單（過期了、用過了）：不再問第二次
 function viewConnect(root) {
   const q = new URLSearchParams(location.hash.split('?')[1] || ''), req = q.get('req') || '';
-  const org = t => { try { const u = new URL(t); return u.protocol === 'https:' || (u.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(u.hostname)) ? u.origin : ''; } catch (e) { return ''; } };
-  const mine = org((window.FB_CONFIG || {}).connector || ''), to = org(q.get('to') || '');
   const host = /^[a-z0-9.-]{1,80}(:\d{1,5})?$/i.test(q.get('host') || '') ? q.get('host') : '', app = str(q.get('app')).slice(0, 60) || host;
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '連接 AI 應用程式'))));
   if (cloudGate(root)) return;
   if (cloud.state !== 'in') { addKids(root, h('p', { class: 'muted', role: 'status' }, '連線中…')); return; }
-  if (!mine || to !== mine || !host || !/^hgq_[A-Za-z0-9_-]{20,6000}$/.test(req) || window.top !== window) {
+  if (!host || !/^hgq_[A-Za-z0-9_-]{20,6000}$/.test(req) || connectDead === req || window.top !== window) {
     addKids(root, emptyState('這個連結不完整', '請回到 AI 應用程式，重新連接一次。')); return;
   }
   const u = cloud.user;
-  const allow = () => {
-    const f = h('form', { method: 'post', action: mine + '/callback', hidden: '' });
-    for (const [k, v] of [['req', req], ['rt', u.refreshToken], ['uid', u.uid], ['email', u.email || ''], ['name', cloudMyName()]]) f.appendChild(h('input', { type: 'hidden', name: k, value: v }));
-    document.body.appendChild(f); f.submit();
+  const dead = () => { connectDead = req; if (/^#\/connect\b/.test(location.hash)) refresh(); };
+  const answer = what => async () => {
+    for (const b of btns) b.disabled = true;
+    let r = null, to = null;
+    try { r = await cloudWait(cloudApi('POST', '/api/connect/' + what, { req })); }
+    catch (e) {
+      console.error(e);
+      if (e && e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status)) { dead(); return; }   // 雲端不認這張連接單
+      for (const b of btns) b.disabled = false;
+      toast('沒有成功，請再試一次', 'err'); return;
+    }
+    try { to = new URL(r.redirect); } catch (e) { /* 下面當成不認 */ }
+    if (!to || /^(javascript|data|vbscript|blob|file|about):$/.test(to.protocol)) { dead(); return; }
+    cloud.linksAt = 0;
+    location.href = to.href;
   };
+  const btns = [B('btn-line btn-lg', '不要', answer('deny')), B('btn-primary btn-lg', '允許', answer('allow'))];
   addKids(root, h('div', { class: 'card cli-card' }, h('h2', null, `讓「${app}」用這個帳號？`),
     h('div', { class: 'muted' }, host),
     h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloudMyName()), h('div', { class: 'muted' }, u.email)),
     h('p', null, '它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號在教室裡看得到的人。'),
-    h('div', { class: 'row' }, B('btn-line btn-lg', '不要', () => { location.href = `${mine}/callback?req=${encodeURIComponent(req)}&error=denied`; }),
-      B('btn-primary btn-lg', '允許', allow))));
+    h('div', { class: 'row' }, btns)));
 }
 /* 家人（可以登入的名單）：只有建立名單的人看得到、可以改 */
 function viewFamily(root) {
@@ -2257,7 +2674,11 @@ function viewFamily(root) {
     emails.map(e => { const who = cloud.people.find(p => p.email === e);
       return h('div', { class: 'set-line' }, h('div', null, h('div', { class: 'label', style: 'font-size:1rem' }, e), e === mine || who ? h('div', { class: 'muted small' }, e === mine ? '我' : who.name) : null),
         e === mine ? null : B('btn-ghost danger btn-sm', '移除', async () => { if (await confirmDialog({ title: '從家人名單移除？', message: `${e} 之後就不能登入同步，也進不了教室。`, okText: '移除', danger: true })) { try { await roomsDrop(e); } catch (err) { console.error(err); } save(emails.filter(x => x !== e)); } })); }),
-    h('div', { class: 'row', style: 'margin-top:.9rem' }, h('div', { class: 'grow' }, inp), B('btn-primary', '加入', add))));
+    (() => {
+      const pending = emails.filter(e => e !== mine && !cloud.people.some(p => p.email === e));   // 名單上還沒登入過的人
+      return h('div', { class: 'row', style: 'margin-top:.9rem' }, h('div', { class: 'grow' }, inp), B('btn-primary', '加入', add),
+        B('btn-line', '分享邀請', () => openInviteShare({ title: '分享「家人」的邀請', text: shareFamText(), subject: `邀請你使用 ${SHARE_APP}`, to: pending, key: 'list' }), { 'data-share': 'list', disabled: !pending.length }));
+    })()));
 }
 /* =====================================================================
    影片筆記：每次錄影都保留成一個「版本」，其中一個標成「主要影片」
@@ -3231,7 +3652,8 @@ const AI_SYSTEM = `你是幫年長者排居家運動課表的教練助理。請�
 3. 安全第一：選穩定、可以扶椅子或牆的做法；不要排跳躍、趴在地上或需要憋氣用力的動作。
 4. 重量、組數和下數以參考課表為準，最多只能小幅增加；不確定就照舊，不要一次加很多。
 5. 每個動作要寫：sets（組數）、unit（"reps" 表示算下數，"seconds" 表示算秒數）、amount（每組幾下或幾秒）、perSide（左右兩邊各做一次寫 true）、weightKg（公斤，沒有負重寫 0）、restSec（組間休息幾秒；暖身和伸展寫 0）、note（給運動者的一句提醒，沒有就寫空字串）。
-6. title 是課表名稱（十個字左右）；notes 是整週的提醒（一到兩句）。`;
+6. title 是課表名稱（十個字左右）；notes 是整週的提醒（一到兩句）。
+7. 「運動的人和條件」如果提到心臟病或高血壓、胸悶胸痛、頭暈或站不穩、可能因為運動變嚴重的骨頭或關節問題、正在吃慢性病的藥、最近開過刀或跌倒或住院，或醫師說過要有人看著才能運動：notes 的第一句寫「開始之前，請先給醫師或物理治療師看過這份課表」，並且排得更保守。`;
 function aiMessages({ request, ref, withLogs, exList }) {
   const L = ['## 可以用的動作（格式：id｜名稱｜訓練部位｜器材）'];
   for (const e of exList) L.push(`- ${e.id}｜${e.name}｜${e.bodyParts.join('、') || '全身'}｜${e.equipment || '不用器材'}`);
@@ -3301,7 +3723,8 @@ function openAiPlan() {
         h('li', null, '回到這裡填 ', cmd('11434'), '，按「連線」。'),
         h('li', null, '這個網頁和顯示卡不在同一台電腦的話：顯示卡那一台再加一個變數 ', cmd('OLLAMA_HOST'), '，值填 ', cmd('0.0.0.0'), '；這裡改填那一台的位置，例如 ', cmd('192.168.1.20:11434'), '。')),
       h('p', { class: 'muted small' }, '也可以用 LM Studio：在 Developer → Server Settings 打開「Enable CORS」並啟動伺服器，這裡填 1234。llama.cpp 的 llama-server 填它啟動時顯示的 port。'),
-      h('p', { class: 'muted small' }, '這個功能只會連到你填的位置，課表和紀錄不會傳到別的地方。小模型排出來的課表不一定合適，請一定要先看過再用。')));
+      h('p', { class: 'muted small' }, '這個功能只會連到你填的位置，課表和紀錄不會傳到別的地方。小模型排出來的課表不一定合適，請一定要先看過再用。')),
+    riskLine());
   const clock = h('div', { class: 'ai-clock' }, '0:00'), waitMsg = h('div', { class: 'muted' });
   const wait = h('div', { class: 'ai-wait', hidden: true }, h('strong', null, 'AI 正在排課表'), clock, waitMsg);
   const formActs = [B('btn-line btn-lg', '取消', () => m.close()), goBtn];
@@ -3421,7 +3844,20 @@ function openAssign(plan, sess0, onDone) {
     onClose: () => { if (changed && onDone) onDone(); } });
   draw();
 }
-/* 新增課表：三種方式都收在這個視窗裡，選了一種就關掉這個視窗、打開那一種的視窗 */
+/* 到「說明」頁的「讓 AI 直接連進來」那一塊：換頁之後直接捲到那裡（手機上要讓開黏在最上面的導航列），焦點放在那一塊的標題上。
+   換頁是 hashchange 之後才畫的，所以等它畫完（我們這個是後來才掛上去的，排在網頁自己那個的後面）再捲；同一輪做完，中間不會先看到頁首 */
+function goAboutConnect() {
+  const jump = () => {
+    const c = document.querySelector('#main .ab-connect'); if (!c) return;
+    const tb = $('#topbar'), off = tb && getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0;
+    window.scrollTo(0, Math.max(0, Math.round(c.getBoundingClientRect().top + window.scrollY - off - 16)));
+    const hd = c.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); }
+  };
+  if (/^#\/about$/.test(location.hash)) { jump(); return; }
+  window.addEventListener('hashchange', jump, { once: true });
+  location.hash = '#/about';
+}
+/* 新增課表：幾種方式都收在這個視窗裡，選了一種就關掉這個視窗、打開那一種的視窗（「讓 AI 直接連進來」是到說明頁看做法） */
 function openAddPlan() {
   const pick = fn => () => { m.close(); fn(); };
   const way = (title, ...btns) => h('div', { class: 'way-row' }, h('strong', { class: 'grow' }, title), h('div', { class: 'row' }, btns));
@@ -3430,7 +3866,8 @@ function openAddPlan() {
     body: h('div', null,
       way('自己排', B('btn-line', '＋ 手動新增', pick(openNewPlan))),
       way('請自己電腦上的 AI 排', B('btn-line', '請 AI 排課表', pick(openAiPlan))),
-      way('匯入別的 AI 寫好的課表', B('btn-line', '給 AI 的提示詞', pick(openPromptDialog)), B('btn-line', '＋ 匯入課表', pick(() => openImportDialog()))),
+      way('匯入課表', B('btn-line', '給 AI 的提示詞', pick(openPromptDialog)), B('btn-line', '＋ 匯入課表', pick(() => openImportDialog()))),
+      CLOUD_OK ? way('讓 AI 直接連進來', B('btn-line', '看說明', pick(goAboutConnect))) : null,
       pickDate ? null : way('範例課表', B('btn-ghost', '下載（.json）', pick(() => downloadBlob(jsonBlob(samplePlan()), '範例課表.json'))), B('btn-ghost', '載入試用', pick(loadSample)))),
     actions: [B('btn-line btn-lg', '關閉', () => m.close())],
   });
@@ -4696,7 +5133,7 @@ function Help(label, ...lines) {
   const wrap = h('span', { class: 'help' }, btn, h('span', { class: 'help-pop', role: 'tooltip' }, lines.map(t => h('span', null, t))));
   return wrap;
 }
-/* 紀錄頁：上面一排是五個切換標籤和匯出；每一頁一句話和一張圖。
+/* 紀錄頁：上面一排是六個切換標籤和匯出；每一頁一句話和一張圖。
    版面固定成左右兩欄：左邊是標題和圖，右邊是選到的那一天、那個動作或每個部位。換一個選，只有右邊的內容換，其他東西都不動。
    右邊那一欄的頂端和左邊的標題對齊，高度固定到畫面底部，內容在裡面捲動（窄螢幕排在下面，照內容的高度） */
 function fitPanels() {
@@ -4707,6 +5144,166 @@ function fitPanels() {
   }
 }
 window.addEventListener('resize', fitPanels);
+/* ---------- 個人最佳 ----------
+   BESTS 裡面，從「// 個人最佳（PR／PB）」那一行到 bestsText 為止，是從 cli/lib/bests.mjs 原樣抄過來的
+   （只拿掉 import 那一行和 export；那邊改了，這裡要跟著改）。它要用的 ACTIVITY_TABLE、derivedOf、durationText、distanceText 網頁本來就有；
+   最前面兩行（ACTIVITY_TYPES、TYPE_NAMES）網頁原本沒有，是從 cli/lib/activity-format.mjs 抄的。
+   整段包在一個函式裡，裡面的名字（fmtNum、cmp、pos…）才不會和網頁其他地方的撞在一起 */
+const BESTS = (() => {
+const ACTIVITY_TYPES = Object.keys(ACTIVITY_TABLE.types);
+const TYPE_NAMES = Object.fromEntries(ACTIVITY_TYPES.map(t => [t, ACTIVITY_TABLE.types[t].label]));
+// 個人最佳（PR／PB）：每一種運動最遠、最久、最快的那一次，和每個訓練動作做得最好的那一組。
+//
+// 只從已經存著的紀錄算，不另外存：
+//   「其他運動」的紀錄（activity/v1）只有每一次的總結，沒有分段的數字，所以「5 公里最快」是估的：
+//     從距離差不多就是 5 公里的那幾次（5 公里到 5.4 公里：目標的 1 到 1.08 倍）裡，挑平均配速最快的，
+//     再用那個配速換算成剛好 5 公里要多久。沒有這樣的一次，就沒有那一列。
+//   訓練動作的最佳看「單獨一組」：有負重的看最重（一樣重看做比較多的），沒有負重的看一組最多幾下，計時的看撐最久幾秒。
+//     只算做完的訓練（status 是 done）裡真的有記到的組；跳過的動作不算；補記的也算。
+// 一樣好的時候，比較早的那一次是最佳（後來的只是平紀錄）。
+// 配速、時速的算法和 activity-format.mjs 的 derivedOf 一樣（用 durationSec）。
+// 這個檔案只算，不讀寫、不連網路、不用 Node 專有的東西；網頁要用的時候整個抄過去。
+
+/* ---------- 其他運動：每一種運動有哪幾列 ---------- */
+/** 跑步用整次活動去估的那幾個距離（公尺） */
+const RUN_DISTANCES = [
+  { key: 'fastest5k', label: '5 公里最快', m: 5000 },
+  { key: 'fastest10k', label: '10 公里最快', m: 10000 },
+  { key: 'fastestHalf', label: '半程馬拉松最快', m: 21097.5 },
+  { key: 'fastestFull', label: '全程馬拉松最快', m: 42195 },
+];
+/** 距離在目標的 1 到 1.08 倍之間，才算「差不多就是那個距離」（寫成整數的比，免得小數算不準） */
+const DISTANCE_WINDOW = 1.08;
+const inWindow = (m, target) => m >= target && m * 100 <= target * 108;
+
+const pos = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+const LONGEST = { key: 'longestDistance', label: '最長距離', of: a => { const m = pos(a.distanceM); return m == null ? null : Math.round(m); }, text: distanceText };
+const LONGEST_TIME = { key: 'longestTime', label: '最久', of: a => { const s = pos(a.durationSec); return s == null ? null : Math.round(s); }, text: durationText };
+const CLIMB = { key: 'mostClimb', label: '最多爬升', of: a => { const m = pos(a.elevGainM); return m == null ? null : Math.round(m); }, text: v => `${v} 公尺` };
+/** 剛好那個距離要多久（秒）：用整次的平均配速換算；越小越好 */
+const overDistance = d => ({ key: d.key, label: d.label, less: true, text: durationText,
+  of: a => { const m = pos(a.distanceM), s = pos(a.durationSec); return m != null && s != null && inWindow(m, d.m) ? Math.round(s / m * d.m) : null; } });
+/** derivedOf 算出來的那個數字（時速、每 100／500 公尺幾秒），距離至少要 minM 公尺才算 */
+const derivedRow = (type, key, label, minM, less) => {
+  const d = ACTIVITY_TABLE.types[type].derived;
+  return { key, label, less, text: v => (d.kind === 'speed' ? `${v} ${d.unit}` : durationText(v)),
+    of: a => { const m = pos(a.distanceM), v = m != null && m >= minM ? derivedOf(a)[d.key] : undefined; return v == null || !(v > 0) ? null : v; } };
+};
+const ROWS = {
+  running: [LONGEST, LONGEST_TIME, ...RUN_DISTANCES.map(overDistance)],
+  cycling: [LONGEST, LONGEST_TIME, derivedRow('cycling', 'fastestSpeed', '最快時速', 5000, false), CLIMB],
+  swimming: [LONGEST, LONGEST_TIME, derivedRow('swimming', 'fastest100m', '每 100 公尺最快', 200, true)],
+  rowing: [LONGEST, LONGEST_TIME, derivedRow('rowing', 'fastest500m', '每 500 公尺最快', 500, true)],
+  walking: [LONGEST, LONGEST_TIME],
+  hiking: [LONGEST, LONGEST_TIME, CLIMB],
+};
+/** 這一種運動會有哪幾列（照順序）：[{ key, label }]。表上沒有的運動（重訓、有氧、瑜伽、其他）只有「最久」 */
+const rowsOf = type => ROWS[type] || [LONGEST_TIME];
+const bestRowsOf = type => rowsOf(type).map(r => ({ key: r.key, label: r.label }));
+
+const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+const byWhen = (a, b) => cmp(String(a.date) + (a.startedAt || ''), String(b.date) + (b.startedAt || '')) || cmp(String(a.id), String(b.id));
+
+function activityBests(activities) {
+  const all = (activities || []).filter(a => a && a.id != null && a.date && ACTIVITY_TYPES.includes(a.type)).slice().sort(byWhen);
+  const out = [];
+  for (const type of ACTIVITY_TYPES) {
+    const list = all.filter(a => a.type === type), rows = [];
+    for (const r of rowsOf(type)) {
+      let best = null;
+      for (const a of list) {   // 舊的先看：一樣好的時候留比較早的那一次
+        const v = r.of(a);
+        if (v != null && (!best || (r.less ? v < best.value : v > best.value))) best = { value: v, a };
+      }
+      if (best) rows.push({ key: r.key, label: r.label, text: r.text(best.value), value: best.value, date: best.a.date, id: best.a.id });
+    }
+    if (rows.length) out.push({ type, name: TYPE_NAMES[type], rows });
+  }
+  return out;
+}
+
+/* ---------- 訓練動作：單獨一組最好的那一次 ---------- */
+const fmtNum = n => String(Math.round((Number(n) || 0) * 100) / 100);
+const nameIn = (exercises, id) => {
+  if (!exercises) return null;
+  const e = typeof exercises.get === 'function' ? exercises.get(id) : Array.isArray(exercises) ? exercises.find(x => x && x.id === id) : exercises[id];
+  return e && e.name ? String(e.name) : null;
+};
+function strengthBests(logs, exercises) {
+  const done = (logs || []).filter(l => l && l.id != null && l.date && l.status === 'done' && Array.isArray(l.items)).slice().sort(byWhen);
+  const per = new Map();   // 動作 id → 做過的每一組（舊的在前面）
+  for (const l of done) for (const it of l.items) {
+    if (!it || it.skipped || it.exerciseId == null || !Array.isArray(it.sets)) continue;
+    for (const x of it.sets) {
+      if (!x) continue;
+      const timed = x.durationSec != null, amount = pos(timed ? x.durationSec : x.reps);
+      if (amount == null) continue;   // 這一組沒有記到東西
+      if (!per.has(it.exerciseId)) per.set(it.exerciseId, []);
+      per.get(it.exerciseId).push({ timed, amount: Math.round(amount), w: pos(x.weightKg) || 0, date: l.date, logId: l.id, name: it.name });
+    }
+  }
+  const out = [];
+  for (const [exerciseId, sets] of per) {
+    const kind = sets.some(s => s.w > 0) ? 'weight' : sets.some(s => !s.timed) ? 'reps' : 'time';
+    const pool = kind === 'weight' ? sets.filter(s => s.w > 0) : kind === 'reps' ? sets.filter(s => !s.timed) : sets;
+    let best = null;
+    for (const s of pool) {
+      const better = !best || (kind === 'weight' ? s.w > best.w || (s.w === best.w && s.timed === best.timed && s.amount > best.amount) : s.amount > best.amount);
+      if (better) best = s;
+    }
+    const unit = best.timed ? '秒' : '下';
+    out.push({ exerciseId, name: (best.name && String(best.name)) || nameIn(exercises, exerciseId) || String(exerciseId), kind,
+      text: kind === 'weight' ? `${fmtNum(best.w)} 公斤 × ${best.amount} ${unit}` : `${best.amount} ${unit}`,
+      value: kind === 'weight' ? best.w : best.amount, ...(kind === 'weight' ? (best.timed ? { durationSec: best.amount } : { reps: best.amount }) : {}),
+      date: best.date, logId: best.logId });
+  }
+  return out.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-Hant') || cmp(String(a.exerciseId), String(b.exerciseId)));
+}
+
+/**
+ * 個人最佳。
+ *   logs        訓練紀錄（workout-log/v1 的整筆資料）
+ *   activities  其他運動的紀錄（activity/v1）
+ *   exercises   動作庫（Map、陣列或物件；只有在紀錄自己沒有動作名稱的時候拿來查名字，可以不給）
+ * 回傳：
+ *   activities  [{ type, name（運動的中文名字）, rows: [{ key, label, text（給人看的）, value（數字）, date, id（是哪一筆活動）}] }]
+ *               照 ACTIVITY_TYPES 的順序；有紀錄的運動才有，有數字的列才有
+ *               value 的單位：最長距離、最多爬升是公尺；最久和各種「最快」是秒；最快時速是公里／小時
+ *   strength    [{ exerciseId, name, kind（weight 最重／reps 最多下／time 撐最久）, text, value（公斤、下數或秒數）, date, logId（是哪一筆訓練紀錄）}]
+ *               kind 是 weight 的還會有那一組做了多少：reps（下）或 durationSec（秒）；照名字排
+ */
+function bestsOf({ logs, activities, exercises } = {}) {
+  return { activities: activityBests(activities), strength: strengthBests(logs, exercises) };
+}
+
+/** 訓練紀錄裡「哪一筆的哪個動作」寫成一個字串（bestHolders 用它當鑰匙） */
+const strengthKey = (logId, exerciseId) => `${logId}|${exerciseId}`;
+/**
+ * 現在是誰保持著最佳：網頁用來在那一天的圓球上做記號。
+ *   activities  Map（活動的 id → 它保持的那幾列的名稱，例如 ['最長距離', '5 公里最快']）
+ *   strength    Map（strengthKey(訓練紀錄的 id, 動作的 id) → 那一組的寫法，例如 '5 公斤 × 8 下'）
+ * 只要知道「是不是」的話用 .has()。
+ */
+function bestHolders(bests) {
+  const activities = new Map(), strength = new Map();
+  for (const g of (bests && bests.activities) || []) for (const r of g.rows) { if (!activities.has(r.id)) activities.set(r.id, []); activities.get(r.id).push(r.label); }
+  for (const s of (bests && bests.strength) || []) strength.set(strengthKey(s.logId, s.exerciseId), s.text);
+  return { activities, strength };
+}
+
+/** bestsOf 的結果寫成文字（一種運動一段，一列一行：名稱、數字、哪一天） */
+function bestsText(bests) {
+  const lines = [];
+  for (const g of (bests && bests.activities) || []) { lines.push(g.name); for (const r of g.rows) lines.push(`- ${r.label}　${r.text}　${r.date}`); }
+  const st = (bests && bests.strength) || [];
+  if (st.length) { lines.push('訓練動作（單獨一組最好的一次）'); for (const s of st) lines.push(`- ${s.name}　${s.text}　${s.date}`); }
+  return lines.length ? lines.join('\n') : '（還沒有可以算個人最佳的紀錄）';
+}
+return { bestsOf, bestHolders, strengthKey, bestRowsOf, bestsText, RUN_DISTANCES, DISTANCE_WINDOW };
+})();
+/* 個人最佳的記號：一顆實心的星（跟其他圖示一樣是 24 格） */
+ICONS.star = 'M12 3.4l2.7 5.5 6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.9z';
+const starIcon = (size = 16) => s('svg', { class: 'ic', viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: ICONS.star }));
 function viewStats(root) {
   /* 看家人的時候（peek）：資料換成那個人的，所有會改東西、會連到自己動作頁的地方都收起來 */
   const peek = statsState.who ? cloud.cache.get(statsState.who) || null : null, ro = !!peek;
@@ -4717,12 +5314,18 @@ function viewStats(root) {
     const me = p.uid === meUid, on = me ? !ro : statsState.who === p.uid;
     return h('button', { class: 'rwho-b' + (on ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(on), onclick: () => { if (!on) openPerson(p.uid); } }, me ? '我' : p.name);
   })));
-  if (!DS.logs.size) {
+  if (!DS.logs.size && !actList().length) {
     addKids(root, emptyState('還沒有訓練紀錄', null, ro ? null : [h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, '回到訓練計劃')]));
     return () => { DS = S; };
   }
   const st = statsState, today = new Date(), todayYmd = ymd(today);
-  const TABS = [['today', '每日'], ['week', '這一週'], ['month', '這個月'], ['exercise', '各個動作'], ['muscle', '肌群']];
+  const TABS = [['today', '每日'], ['week', '這一週'], ['month', '這個月'], ['exercise', '各個動作'], ['muscle', '肌群'], ['best', '最佳']];
+  /* 個人最佳：進這一頁（或同步進來新資料、整頁重畫）的時候算一次，之後換標籤、換日期、點來點去都用算好的；
+     只有在這一頁改了紀錄（改組數、刪紀錄、刪一筆運動）才丟掉重算。hold：現在是哪一筆保持著最佳 */
+  let bestMemo = null;
+  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: [...DS.logs.values()], activities: actList(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders(b) }; } return bestMemo; };
+  const bestsDrop = () => { bestMemo = null; };
+  const bestLine = text => h('p', { class: 'rbest-line' }, starIcon(16), `個人最佳：${text}`);
   let vps = [];   // 畫面上的影片播放器，重畫或離開這一頁時要收掉
   const dropVps = () => { for (const v of vps) v.destroy(); vps = []; };
   const WK = ['一', '二', '三', '四', '五', '六', '日'];
@@ -4734,6 +5337,7 @@ function viewStats(root) {
   const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
   const andList = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join('、') + '和' + a[a.length - 1];
   const byDate = () => { const m = new Map(); for (const l of workLogs()) { if (!m.has(l.date)) m.set(l.date, []); m.get(l.date).push(l); } return m; };
+  const byDay = () => { const m = byDate(); for (const a of actList()) if (!m.has(a.date)) m.set(a.date, []); return m; };   // 有運動的日子：做了課表的，加上只有其他運動（跑步、單車…）的（那幾天是空的清單）
   const navBtn = (dir, label, fn) => h('button', { class: 'rnav-b', type: 'button', 'aria-label': label, title: label, disabled: !fn, onclick: fn || (() => {}) }, icon(dir, 26, 3), h('span', null, label));
   // 左邊是圖，右邊（窄螢幕是下面）是選到的那一天或那個動作；右邊那一欄一直留著，所以左邊的圖不會被擠來擠去
   const jumpTo = panel => requestAnimationFrame(() => {
@@ -4756,6 +5360,7 @@ function viewStats(root) {
     else if (st.tab === 'week') drawWeek();
     else if (st.tab === 'month') drawMonth();
     else if (st.tab === 'muscle') drawMuscle();
+    else if (st.tab === 'best') drawBest();
     else drawExercise();
     fitPanels();
   }
@@ -4766,30 +5371,40 @@ function viewStats(root) {
     const setDay = v => go({ day: isYmd(v) && v < todayYmd ? v : null, pick: 0 });
     const dayLogs = () => logsByNewest().filter(l => l.date === date).reverse();
     const didOf = logs => logs.filter(logHasWork).flatMap(l => l.items).filter(i => i.sets.length);
-    const had = didOf(dayLogs()).length > 0;
+    const dayActs = () => actsOn(date);
+    const had = didOf(dayLogs()).length + dayActs().length > 0;
     function fill() {
       const logs = dayLogs(), work = logs.filter(logHasWork), active = logs.some(l => l.status === 'active');
-      const its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), rest = its.filter(i => !i.sets.length);
-      if ((did.length > 0) !== had) { draw(); return; }
+      const its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), rest = its.filter(i => !i.sets.length), acts = dayActs();
+      if ((did.length + acts.length > 0) !== had) { draw(); return; }
       let title, sub = '\u00a0';   // 沒有運動的日子也留著這一行，換日期的時候下面的東西才不會上下跳
-      if (!work.length) title = isToday ? '今天還沒運動' : '這一天沒有運動';
+      if (!work.length && !acts.length) title = isToday ? '今天還沒運動' : '這一天沒有運動';
+      else if (!work.length) { title = isToday ? '今天有運動' : '這一天有運動'; sub = actsText(acts); }
       else {
         const secs = sum(work.filter(l => l.endedAt).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
         const left = its.length - did.length;
         title = isToday ? (active ? '今天做到一半' : left ? '今天有運動' : '今天做完了') : (active ? '這一天做到一半' : '這一天有運動');
-        sub = `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作、${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}`;
+        sub = `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作、${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`;
       }
       setKids(head, big('', title, sub));
-      const at = Math.min(Math.max(0, st.pick || 0), did.length - 1), sel = did[at] || null;
-      setKids(pic, did.length ? h('div', { class: 'rdone' }, did.map((i, n) => h('button', { class: 'rdone-it' + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at),
-        onclick: () => { st.pick = n; st.jump = true; fill(); jumpTo(panel); } }, h('i', { class: 'rdot' }, icon('check', 30, 3)), h('b', null, i.name), h('span', null, `${i.sets.length} 組`)))) : null,
+      /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
+      const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
+      const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,
+        onclick: () => { st.pick = n; st.jump = true; fill(); jumpTo(panel); } }, dot, h('b', null, name), h('span', null, line));
+      /* 保持著個人最佳的球：右上角一顆星（疊在球上，球的大小和位置都不變） */
+      const hold = bests().hold, logOf = new Map(work.flatMap(l => l.items.map(i => [i, l.id])));
+      const heldBy = i => hold.strength.get(BESTS.strengthKey(logOf.get(i), i.exerciseId)) || null;
+      const star = on => on ? h('i', { class: 'rbest-star' }, starIcon(15)) : null;   // 用 i 不用 span：球下面那一行字是 span，樣式和別的程式都是找 span
+      setKids(pic, n0 + acts.length ? h('div', { class: 'rdone' }, did.map((i, n) => ball(n, heldBy(i) ? ' rbest-on' : '', heldBy(i) ? { 'aria-label': `${i.name}，${i.sets.length} 組，個人最佳` } : null, h('i', { class: 'rdot' }, icon('check', 30, 3), star(heldBy(i))), i.name, `${i.sets.length} 組`)),
+          acts.map((a, n) => ball(n0 + n, ' ract-it' + (hold.activities.has(a.id) ? ' rbest-on' : ''), { 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}${hold.activities.has(a.id) ? '，個人最佳' : ''}` }, h('i', { class: 'rdot ract' }, actIcon(a, 34, 2), star(hold.activities.has(a.id))), actName(a), actShort(a)))) : null,
         rest.length ? h('p', { class: 'rrest' }, `沒有做：${rest.map(i => i.name).join('、')}`) : null);
       dropVps();
-      setKids(panel, sel ? itemKids(sel) : null);
+      setKids(panel, sel ? itemKids(sel, heldBy(sel)) : selAct ? actKids(selAct, { gone: fill }) : null);
       if (sel) panel.setAttribute('aria-label', `${sel.name}做了什麼`);
+      else if (selAct) panel.setAttribute('aria-label', `${actName(selAct)}的紀錄`);
     }
-    const logs = dayLogs(), work = logs.filter(logHasWork);
-    const dates = [...byDate().keys()].sort(), before = dates.filter(k => k < date).pop(), after = dates.find(k => k > date);
+    const logs = dayLogs(), work = logs.filter(logHasWork), none = !work.length && !dayActs().length;
+    const dates = [...byDay().keys()].sort(), before = dates.filter(k => k < date).pop(), after = dates.find(k => k > date);
     const pickDay = h('input', { class: 'rday-date', type: 'date', value: date, max: todayYmd, 'aria-label': '選日期', onchange: () => { if (isYmd(pickDay.value)) setDay(pickDay.value); } });
     const nav = h('div', { class: 'wk-nav rday-nav' },
       B('btn-line', [icon('left', 18, 2.5), '前一天'], () => setDay(ymd(addDays(d, -1)))),
@@ -4800,19 +5415,19 @@ function viewStats(root) {
     addKids(body, split([h('div', { class: 'rday-box' }, nav), head, pic, h('div', { class: 'rlinks' },
       !ro && logs.length ? more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); }) : null,
       !ro && !work.length && isToday ? h('a', { class: 'rlink', href: '#/' }, '回到訓練計劃開始訓練') : null,
-      !work.length && before ? more(`上一次運動：${fmtDate(before)}`, () => setDay(before)) : null,
-      !work.length && after ? more(`下一次運動：${fmtDate(after)}`, () => setDay(after)) : null),
-      !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { if (deleted) draw(); else fill(); } }))) : null], had ? panel : null));
+      none && before ? more(`上一次運動：${fmtDate(before)}`, () => setDay(before)) : null,
+      none && after ? more(`下一次運動：${fmtDate(after)}`, () => setDay(after)) : null),
+      !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); } }))) : null], had ? panel : null));
   }
   /* 選到的那個動作（每日那一頁的右邊） */
-  function itemKids(it) {
+  function itemKids(it, best = null) {   // best：這個動作這一次保持著個人最佳的話，是那一組的寫法（例如「5 公斤 × 8 下」）
     const ex = DS.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
     const timed = it.planned.durationSec != null, mu = musclesOf(it.exerciseId, it), srcs = illusSrcs(ex), nVid = ro ? 0 : videosOf(ex.id).length;   // 影片只在各自的裝置上，看家人的時候沒有
     const sec = (title, ...kids) => h('section', { class: 'rsec' }, h('h3', null, title), kids);
     let vp = null;
     if (nVid) { vp = VideoPanel(ex, { simple: true }); vps.push(vp); }
     return [
-      h('div', { class: 'rpanel-top' }, h('h2', null, ex.name), h('p', { class: 'muted' }, `${it.sets.length} 組${ex.equipment ? `・${ex.equipment}` : ''}`)),
+      h('div', { class: 'rpanel-top' }, h('h2', null, ex.name), h('p', { class: 'muted' }, `${it.sets.length} 組${ex.equipment ? `・${ex.equipment}` : ''}`), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         sec('做了幾下', h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, `第 ${i + 1} 組`),
           h('b', null, timed ? `${fmtNum(x.durationSec)} 秒` : `${fmtNum(x.reps)} 下`), h('span', null, x.weightKg ? `${fmtNum(x.weightKg)} 公斤` : ''))))),
@@ -4825,6 +5440,26 @@ function viewStats(root) {
           : h('p', { class: 'muted' }, '沒有寫訓練部位')))];
   }
 
+  /* 選到的那一筆其他運動（跑步、單車、游泳…）：右邊那一欄。時間、距離、配速、心率…紀錄裡有什麼就列什麼；只能看和刪（看別人的時候只能看）。
+     back：{ label, fn }，回到那一天的清單（那一週、那個月的旁邊才有）；gone：刪掉之後要做的事 */
+  function actKids(a, { back = null, gone = null } = {}) {
+    const src = actSource(a), at = /T(\d{2}:\d{2})/.exec(String(a.startedAt || '')), held = bests().hold.activities.get(a.id);
+    const row = ([k, v]) => h('div', { class: 'ract-row' }, h('span', null, k), h('b', null, v));
+    const del = ro ? null : B('btn-ghost danger', '刪除', async () => {
+      if (!await confirmDialog({ title: '刪除這筆運動紀錄？', message: `${fmtDate(a.date)}「${actName(a)}」的紀錄會永久刪除。`, okText: '刪除', danger: true })) return;
+      S.activities.delete(a.id); await DB.del('activities', a.id); toast('紀錄已刪除');
+      bestsDrop();
+      if (gone) gone();
+    });
+    return [
+      h('div', { class: 'rpanel-top' }, back ? h('button', { class: 'rlink ract-back', type: 'button', onclick: back.fn }, icon('left', 18, 2.5), back.label) : null,
+        h('h2', null, actName(a)), h('p', { class: 'muted' }, `${actLabel(a)}${at ? `・${at[1]}` : ''}`), held ? bestLine(held.join('、')) : null),
+      h('div', { class: 'rpanel-scroll' },
+        h('section', { class: 'rsec' }, h('div', { class: 'racts' }, actRows(a).map(row))),
+        a.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, String(a.note))) : null,
+        src || del ? h('section', { class: 'rsec' }, src ? row(['來源', src]) : null, del ? h('div', { class: 'row' }, del) : null) : null)];
+  }
+
   /* 選到的那一天：顯示在那一週或那個月的旁邊 */
   function dayPanel(date) {
     const d = toDate(date), sumTop = h('div', { class: 'stack' }), sumBox = h('div');
@@ -4832,27 +5467,37 @@ function viewStats(root) {
     function drawSum() {
       const work = dayLogs().filter(logHasWork), its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), left = its.length - did.length;
       const secs = sum(work.filter(l => l.endedAt && !l.backfilled).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
+      const acts = actsOn(date);
       setKids(sumTop,
-        h('h2', null, did.length ? `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作` : '這一天沒有運動'),
-        did.length ? h('p', { class: 'muted' }, `一共 ${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}`) : null);
+        h('h2', null, did.length ? `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作` : acts.length ? '這一天有運動' : '這一天沒有運動'),
+        did.length ? h('p', { class: 'muted' }, `一共 ${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`)
+          : acts.length ? h('p', { class: 'muted' }, actsText(acts)) : null);
       setKids(sumBox,
         h('div', { class: 'rplist' }, its.map(i => {
           const cls = 'rpitem' + (i.sets.length ? '' : ' off'), kids = [h('span', { class: 'rpdot' }, i.sets.length ? icon('check', 15, 3.5) : null),
             h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsText(i) : i.skipped ? '跳過' : '沒有做'))];
           return !ro && S.exercises.has(i.exerciseId) ? h('a', { class: cls, href: '#/exercise/' + i.exerciseId, 'aria-label': `${i.name}的詳細資訊` }, kids, icon('right', 18, 2.5)) : h('div', { class: cls }, kids);
-        })));
+        }), acts.map(a => h('button', { class: 'rpitem', type: 'button', 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}，看這一筆的紀錄`, onclick: () => openAct(a.id) },
+          h('span', { class: 'rpdot ract' }, actIcon(a, 15, 2.6)), h('div', null, h('b', null, actName(a)), h('span', null, actShort(a))), icon('right', 18, 2.5)))));
     }
+    /* 點清單裡的其他運動：同一欄換成那一筆的紀錄（欄位本身不動），上面有一個按鈕回到這一天的清單 */
+    const dayText = `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WD[d.getDay()]}）`;
+    const openAct = id => {
+      const a = actsOn(date).find(x => x.id === id);
+      if (a) setKids(aside, actKids(a, { back: { label: dayText, fn: () => { setKids(aside, kids); drawSum(); } }, gone: draw }));
+    };
     drawSum();
-    return h('aside', { class: 'rpanel', 'aria-label': `${d.getMonth() + 1} 月 ${d.getDate()} 日做了什麼` },
-      h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WD[d.getDay()]}）`), sumTop),
+    const kids = [h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, dayText), sumTop),
       h('div', { class: 'rpanel-scroll' }, sumBox,
-        h('div', { class: 'rlinks' }, more('到每日看這一天', () => go({ tab: 'today', day: date, pick: 0 })), ro ? null : more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); })),
-        !ro && st.detail ? h('div', { class: 'stack' }, dayLogs().map(l => LogCard(l, { open: true, onChange: deleted => { if (deleted) draw(); else drawSum(); } }))) : null));
+        h('div', { class: 'rlinks' }, more('到每日看這一天', () => go({ tab: 'today', day: date, pick: 0 })), ro || !dayLogs().length ? null : more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); })),
+        !ro && st.detail ? h('div', { class: 'stack' }, dayLogs().map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else drawSum(); } }))) : null)];
+    const aside = h('aside', { class: 'rpanel', 'aria-label': `${d.getMonth() + 1} 月 ${d.getDate()} 日做了什麼` }, kids);
+    return aside;
   }
 
   /* 一週：七個圓圈，有運動的打勾；上一週、下一週在兩側。沒有另外選的話，右邊顯示這一週最近一次運動的那一天 */
   function drawWeek() {
-    const cur = mondayOf(today), ws = st.week || cur, isCur = ymd(ws) === ymd(cur), by = byDate(), wk = isCur ? '這週' : '這一週';
+    const cur = mondayOf(today), ws = st.week || cur, isCur = ymd(ws) === ymd(cur), by = byDay(), wk = isCur ? '這週' : '這一週';
     const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)), did = days.filter(x => by.has(ymd(x)));
     const sel = !did.length ? null : st.sub && did.some(x => ymd(x) === st.sub) ? st.sub : ymd(did[did.length - 1]);
     const title = did.length ? `${wk}運動了 ${did.length} 天` : (isCur ? '這週還沒運動' : '這一週沒有運動');
@@ -4877,14 +5522,14 @@ function viewStats(root) {
     }
     addKids(body, split([big(`${md(ws)} – ${md(addDays(ws, 6))}`, title, sub, did.length ? Help('這張圖怎麼看', '打勾的是有運動的日子。', '點一下，看那天做了什麼。') : null),
         h('div', { class: 'rnav' }, navBtn('left', '上一週', () => go({ week: addDays(ws, -7), sub: null })), row, navBtn('right', '下一週', isCur ? null : () => go({ week: addDays(ws, 7), sub: null }))),
-        did.length ? h('div', { class: 'rlinks' }, more(st.list ? '收起每個動作的組數' : `看${wk}每個動作做了幾組`, () => { st.list = !st.list; draw(); })) : null,
+        did.some(x => by.get(ymd(x)).length) ? h('div', { class: 'rlinks' }, more(st.list ? '收起每個動作的組數' : `看${wk}每個動作做了幾組`, () => { st.list = !st.list; draw(); })) : null,
         st.list ? list : null], sel ? dayPanel(sel) : null));
   }
 
   /* 一個月：月曆，有運動的日子塗綠色；上個月、下個月在兩側。沒有另外選的話，右邊顯示這個月最近一次運動的那一天 */
   function drawMonth() {
     const cur = new Date(today.getFullYear(), today.getMonth(), 1), m = st.month || cur, y = m.getFullYear(), mi = m.getMonth();
-    const isCur = y === cur.getFullYear() && mi === cur.getMonth(), by = byDate(), prev = new Date(y, mi - 1, 1), next = new Date(y, mi + 1, 1);
+    const isCur = y === cur.getFullYear() && mi === cur.getMonth(), by = byDay(), prev = new Date(y, mi - 1, 1), next = new Date(y, mi + 1, 1);
     const pre = `${y}-${pad(mi + 1)}-`;
     const daysOf = x => [...by.keys()].filter(k => k.startsWith(`${x.getFullYear()}-${pad(x.getMonth() + 1)}-`)).sort();
     const mine = daysOf(m), n = mine.length, nPrev = daysOf(prev).length;
@@ -4999,6 +5644,77 @@ function viewStats(root) {
       h('div', { class: 'bm-legend' }, h('span', null, '少'), h('span', { class: 'bm-ramp' }, [1, 2, 3, 4, 5].map(i => h('i', { style: `background:var(--seq-${i})` }))), h('span', null, '多'), h('span', { class: 'bm-none' }, h('i'), '沒練到'))], panel));
   }
 
+  /* 最佳：個人最佳。左邊一種運動一段（最長距離、最久、最快…），再來是訓練動作（每個動作做得最好的那一組，最近創下的排前面）；
+     一列是一項，點了只有右邊那一欄換成那一次的紀錄，左邊什麼都不動。沒有另外選的話是第一列。
+     「5 公里最快」那幾列是從整次活動估的，怎麼估收在每一段標題旁邊的「?」裡 */
+  function drawBest() {
+    const { b } = bests(), actBy = new Map(actList().map(a => [a.id, a]));
+    const thisYear = today.getFullYear(), dateText = v => { const d = toDate(v); return d.getFullYear() === thisYear ? fmtDate(v) : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+    const HOW = {
+      running: ['最長距離、最久：看單獨一次。', '「5 公里最快」這幾列是估的：從距離差不多就是那麼長的那幾次（最多長 8%）裡，挑平均配速最快的一次，換算成剛好那個距離要多久。'],
+      cycling: ['最長距離、最久、最多爬升：看單獨一次。', '最快時速是整次的平均，至少騎 5 公里才算。'],
+      swimming: ['最長距離、最久：看單獨一次。', '每 100 公尺最快是整次的平均，至少游 200 公尺才算。'],
+      rowing: ['最長距離、最久：看單獨一次。', '每 500 公尺最快是整次的平均，至少划 500 公尺才算。'],
+    };
+    const groups = b.activities.map(g => ({ type: g.type, name: g.name, how: HOW[g.type] || null,
+      rows: g.rows.filter(r => actBy.has(r.id)).map(r => ({ k: `a:${g.type}:${r.key}`, label: r.label, text: r.text, date: r.date, what: `${g.name} ${r.label}`, group: g.name, a: actBy.get(r.id) })) })).filter(g => g.rows.length);
+    const strength = b.strength.slice().sort((p, q) => String(q.date).localeCompare(String(p.date)) || String(p.name).localeCompare(String(q.name), 'zh-Hant'))
+      .map(x => ({ k: `s:${x.exerciseId}`, label: x.name, text: x.text, date: x.date, what: x.name, s: x }));
+    const all = [...groups.flatMap(g => g.rows), ...strength];
+    if (!all.length) { addKids(body, big('', '還沒有個人最佳', '')); return; }
+    const newest = all.reduce((p, q) => (String(q.date) > String(p.date) ? q : p));
+    const els = new Map(), panel = h('aside', { class: 'rpanel' });
+    const line = ([k, v]) => h('div', { class: 'ract-row' }, h('span', null, k), h('b', null, v));
+    /* 到每日看這一天：順便選到那一顆球（球的順序跟每日那一頁一樣：先是做過的動作，後面接其他運動） */
+    const dayLink = r => more('到每日看這一天', () => {
+      const did = logsByNewest().filter(l => l.date === r.date).reverse().filter(logHasWork).flatMap(l => l.items.filter(i => i.sets.length).map(i => [l.id, i.exerciseId]));
+      const n = r.a ? did.length + actsOn(r.date).findIndex(x => x.id === r.a.id) : did.findIndex(([lid, eid]) => lid === r.s.logId && eid === r.s.exerciseId);
+      go({ tab: 'today', day: r.date, pick: Math.max(0, n) });
+    });
+    function kidsOf(r) {
+      if (r.a) {
+        const a = r.a, src = actSource(a), at = /T(\d{2}:\d{2})/.exec(String(a.startedAt || ''));
+        return [
+          h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, `${r.group}・${r.label}`), h('h2', null, r.text), h('p', { class: 'muted' }, `${dateText(a.date)}・${actName(a)}${at ? `・${at[1]}` : ''}`)),
+          h('div', { class: 'rpanel-scroll' },
+            h('section', { class: 'rsec' }, h('div', { class: 'racts' }, actRows(a).map(line))),
+            a.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, String(a.note))) : null,
+            src ? h('section', { class: 'rsec' }, line(['來源', src])) : null,
+            h('div', { class: 'rlinks' }, dayLink(r)))];
+      }
+      /* 那一次的每一組；創下最佳的那一組（第一個符合的）後面一顆星 */
+      const x = r.s, log = DS.logs.get(x.logId), mine = log ? log.items.filter(i => i.exerciseId === x.exerciseId && !i.skipped && i.sets.length) : [];
+      const amt = t => (t.durationSec != null ? t.durationSec : t.reps), isBest = t => { const n = Math.round(Number(amt(t)) || 0), w = Number(t.weightKg) > 0 ? Number(t.weightKg) : 0;
+        return x.kind === 'weight' ? w === x.value && n === (x.reps != null ? x.reps : x.durationSec) && (t.durationSec != null) === (x.durationSec != null) : x.kind === 'reps' ? t.durationSec == null && n === x.value : n === x.value; };
+      const it = mine.find(i => i.sets.some(isBest)) || mine[0] || null, at = it ? it.sets.findIndex(isBest) : -1;
+      return [
+        h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, x.name), h('h2', null, x.text), h('p', { class: 'muted' }, `${dateText(x.date)}${log && log.sessionTitle ? `・${log.sessionTitle}` : ''}`)),
+        h('div', { class: 'rpanel-scroll' },
+          it ? h('section', { class: 'rsec' }, h('h3', null, '這一次的每一組'), h('div', { class: 'rsets' }, it.sets.map((t, i) => h('div', { class: 'rset' + (i === at ? ' best' : '') }, h('span', null, `第 ${i + 1} 組`),
+            h('b', null, t.durationSec != null ? `${fmtNum(t.durationSec)} 秒` : `${fmtNum(t.reps)} 下`), h('span', null, t.weightKg ? `${fmtNum(t.weightKg)} 公斤` : '', i === at ? h('span', { class: 'rbest-mark', role: 'img', 'aria-label': '個人最佳' }, starIcon(15)) : null))))) : null,
+          it && it.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, it.note)) : null,
+          h('div', { class: 'rlinks' }, dayLink(r), !ro && S.exercises.has(x.exerciseId) ? h('a', { class: 'rlink', href: '#/exercise/' + x.exerciseId }, '看這個動作的影片筆記') : null))];
+    }
+    const pick = (k, jump) => {
+      const r = all.find(q => q.k === k) || all[0];
+      st.best = r.k;
+      for (const [q, el] of els) { const on = q === r.k; el.classList.toggle('sel', on); el.setAttribute('aria-pressed', String(on)); }
+      dropVps();
+      setKids(panel, kidsOf(r));
+      panel.setAttribute('aria-label', `${r.what}的個人最佳`);
+      if (jump) jumpTo(panel);
+    };
+    const rowEl = r => { const el = h('button', { class: 'rbest-row', type: 'button', 'aria-pressed': 'false', 'data-best': r.k, onclick: () => pick(r.k, true) },
+      h('b', null, r.label), h('span', { class: 'rbest-v' }, r.text), h('span', { class: 'rbest-d' }, dateText(r.date))); els.set(r.k, el); return el; };
+    const group = (key, dot, name, how, rows) => h('section', { class: 'rbest-g', 'data-group': key, 'aria-label': `${name}的個人最佳` },
+      h('div', { class: 'rbest-h' }, dot, h('h2', null, name), how ? Help(`${name}的最佳怎麼算`, ...how) : null), rows.map(rowEl));
+    const list = h('div', { class: 'rbest' }, groups.map(g => group(g.type, h('i', null, icon('act-' + g.type, 20, 2.2)), g.name, g.how, g.rows)),
+      strength.length ? group('strength-sets', h('i', { class: 'ex' }, icon('check', 18, 3)), '訓練動作',
+        ['看單獨一組。', '有拿重量的看最重；一樣重，看做比較多的那一組。', '沒拿重量的看一組最多幾下；計時的看撐最久幾秒。', '一樣好的時候，算比較早的那一次。'], strength) : null);
+    pick(st.best, false);
+    addKids(body, split([big('', `${all.length} 項個人最佳`, `最近一次是 ${dateText(newest.date)}：${newest.what}。`), list], panel));
+  }
+
   const exp = B('btn-line', '匯出紀錄', exportLogs);
   if (ro) { exp.disabled = true; exp.style.visibility = 'hidden'; }   // 位置留著，上面那排標籤才不會變寬
   addKids(root, h('div', { class: 'rtop' }, tabsEl, exp), body);
@@ -5076,7 +5792,7 @@ async function readZip(file) {
 const extOf = mime => /webm/.test(mime || '') ? 'webm' : 'mp4';
 /* 一份備份的內容（影片檔本體除外）：匯出備份、存在資料夾裡的那一份，都是這個 */
 function backupData() {
-  return { schema: APP.backupSchema, exportedAt: nowISO(), exercises: [...S.exercises.values()], plans: [...S.plans.values()], logs: [...S.logs.values()], videos: [...S.videos.values()], settings: S.settings, schedule: Object.fromEntries(S.schedule) };
+  return { schema: APP.backupSchema, exportedAt: nowISO(), exercises: [...S.exercises.values()], plans: [...S.plans.values()], logs: [...S.logs.values()], activities: [...S.activities.values()], videos: [...S.videos.values()], settings: S.settings, schedule: Object.fromEntries(S.schedule) };
 }
 async function exportBackup(statusEl) {
   const data = backupData(), vids = data.videos;
@@ -5099,10 +5815,10 @@ async function exportBackup(statusEl) {
 async function importBackup(file, statusEl) {
   const zip = await readZip(file);
   const dj = await zip.get('data.json', 'application/json');
-  if (!dj) throw new Error('備份檔裡找不到 data.json，這可能不是「運動筆記」的備份。');
+  if (!dj) throw new Error('備份檔裡找不到 data.json，這可能不是「HomeGym家裡健身」的備份。');
   let data;
   try { data = JSON.parse(await dj.text()); } catch (e) { throw new Error('備份檔的 data.json 讀不出來。'); }
-  if (data.schema !== APP.backupSchema) throw new Error('這不是「運動筆記」的備份檔。');
+  if (data.schema !== APP.backupSchema) throw new Error('這不是「HomeGym家裡健身」的備份檔。');
   const r = await applyBackup(data, { say: t => { if (statusEl) statusEl.textContent = t; },
     blobOf: v => { const name = zip.names.find(x => x.startsWith(`videos/${v.id}.`)); return name ? zip.get(name, v.mime || 'video/mp4') : null; } });
   if (vdir.state === 'ok') await vdirSync(t => { if (statusEl) statusEl.textContent = t; });   // 有資料夾：還原進來的影片接著搬進去
@@ -5113,6 +5829,7 @@ async function applyBackup(data, { blobOf = null, dir = vdir.state === 'ok' ? vd
   for (const e of data.exercises || []) await DB.put('exercises', e);
   for (const p of data.plans || []) await DB.put('plans', p);
   for (const l of data.logs || []) await DB.put('logs', l);
+  for (const a of data.activities || []) if (a && a.id != null) await DB.put('activities', a);   // 比較舊的備份沒有這一項
   let nv = 0, missing = 0; const vids = data.videos || [];
   for (let i = 0; i < vids.length; i++) {
     const v = vids[i], cur = S.videos.get(v.id), file = (cur && cur.file) || v.file || null, { file: _f, ...meta } = v;
@@ -5131,7 +5848,108 @@ async function applyBackup(data, { blobOf = null, dir = vdir.state === 'ok' ? vd
   }
   S.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}), ...keep, activePlanId: keep.activePlanId && S.plans.has(keep.activePlanId) ? keep.activePlanId : (data.settings && data.settings.activePlanId) || null };
   await saveSettings();
-  return { exercises: (data.exercises || []).length, plans: (data.plans || []).length, logs: (data.logs || []).length, videos: nv, missing, parts: data.parts || 1 };
+  return { exercises: (data.exercises || []).length, plans: (data.plans || []).length, logs: (data.logs || []).length, activities: (data.activities || []).length, videos: nv, missing, parts: data.parts || 1 };
+}
+/* =====================================================================
+   說明：這個網頁是什麼、怎麼請 AI 排課表、風險提醒。導航列的「說明」隨時可以回來看。
+   放在網路上、沒有人登入、這台裝置也還沒按過「先不登入，直接用」的時候，首頁先顯示的是這一頁（homeIntro）
+   ===================================================================== */
+const RISKS = [
+  '生成式 AI 提供的課表可能有錯，也可能不適合你的年齡、病史和身體狀況。',
+  '開始新的訓練之前，請先請教醫師、物理治療師或合格的教練；有慢性病、最近受過傷或開過刀的人，一定要先問。',
+  '訓練中如果胸悶、胸痛、頭暈、喘不過氣或關節劇痛，請立刻停下來並就醫。',
+  '這個網頁只是安排和記錄訓練的工具，不提供醫療或訓練上的專業建議；照課表訓練的風險由使用者自己承擔。',
+];
+const riskList = () => h('ul', null, RISKS.map(t => h('li', null, t)));
+/* 視窗裡的「風險提醒」：就地打開來看，正在填的視窗不會被關掉 */
+function openRisk() {
+  const m = openModal({ title: '風險提醒', body: h('div', { class: 'ab-risk' }, riskList()), actions: [B('btn-primary btn-lg', '知道了', () => m.close())] });
+}
+/* AI 的課表進來的視窗（請 AI 排課表、匯入課表）都有的那一行 */
+function riskLine() {
+  return h('p', { class: 'muted small risk-line' }, 'AI 產生的課表可能有風險，開始前請先請教專業人員。',
+    h('a', { href: '#/about', onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openRisk(); } }, '風險提醒'));
+}
+/* 登入按鈕旁邊的那一行。隱私權政策和服務條款是網站上另外兩頁（/privacy、/terms），放在網路上才有 */
+const pageLink = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+function signNote() {
+  return h('span', { class: 'sign-note' }, '登入即表示你已閱讀', h('a', { href: '#/about' }, '風險提醒'), CLOUD_OK ? ['、', pageLink('/privacy', '隱私權政策'), '和', pageLink('/terms', '服務條款')] : null, '。');
+}
+/* 說明頁最下面給哪一種按鈕：out＝這裡可以登入、現在沒有人登入；in＝已經登入了，或是這裡沒有雲端、還連不上 */
+const aboutMode = () => CLOUD_OK && !cloud.user && (cloud.state === 'out' || (cloud.state === 'loading' && !cloud.seen && cloud.peek === 'out')) ? 'out' : 'in';
+const aboutFirst = () => !cloud.skip && aboutMode() === 'out';
+let homeIntro = false;   // 首頁現在是不是先顯示說明。開網頁、換頁的時候才決定（同一個畫面看到一半不會被換成說明）；登入了、按了「先不登入，直接用」就不再顯示（route）
+let aboutShown = null;   // 畫面上的說明頁畫的是哪一種按鈕；沒有在看說明頁就是 null。登入狀態變了要不要重畫看這個（cloudPaint）
+let aboutWay = 0;        // 「讓 AI 直接連進來」現在看的是哪一種（Gemini、Claude、ChatGPT、指令列）；離開再回來還是那一種
+/* 把連接器加到各個 AI 應用程式的做法（按鈕上的字照各個應用程式自己的寫法，不翻譯）。
+   上面一排選項（方向鍵可以換），下面一格：四種疊在同一格裡，沒選到的只是看不見，所以那一格永遠是最高那一種的高度 */
+function aboutWays(addr) {
+  const steps = (items, note) => [h('ol', null, items.map(x => h('li', null, x))), h('p', { class: 'muted small' }, note)];
+  const cmd = (name, lines) => h('li', null, h('strong', null, name), h('div', { class: 'ab-cmd-lines' }, lines.map(t => h('code', { class: 'cmd' }, t))),
+    B('btn-line btn-sm', '複製', async () => toast(await copyText(lines.join('\n')) ? '指令已經複製了' : '複製失敗，請手動選起來複製', 'ok'), { 'aria-label': `複製 ${name} 的指令` }));
+  const WAYS = [
+    ['gemini', 'Gemini', steps([['打開 ', pageLink('https://gemini.google.com/customize/connectors', 'gemini.google.com/customize/connectors')], '按「+ Custom」', '貼上上面的網址（Additional settings 不用填）', '按「Next」，登入後按「允許」，再按「Connect」'],
+      '沒有看到「+ Custom」，表示這個帳號還沒開放。')],
+    ['claude', 'Claude', steps([['打開 ', pageLink('https://claude.ai', 'claude.ai'), '，進「Customize」→「Connectors」'], '按「+ Add」→「Add custom connector」', '貼上上面的網址，按「Continue」', 'Sign-in method 選「OAuth」，按「Add」，登入後按「允許」'],
+      '免費方案只能加一個。聊天時按輸入框左下的「+」→「Connectors」把它打開。')],
+    ['chatgpt', 'ChatGPT', steps([['打開 ', pageLink('https://chatgpt.com/plugins', 'chatgpt.com/plugins')], '按「+」→「Add custom MCP server」', '取一個名稱，Server URL 貼上上面的網址，驗證選「OAuth」', '勾「I understand and want to continue」，按「Create as a plugin」，登入後按「允許」'],
+      '目前只有 Business、Enterprise、Edu 方案的網頁版可以加。聊天時打「@」選它。')],
+    ['cli', '指令列', h('ul', { class: 'ab-cmds' }, cmd('Codex', [`codex mcp add home-gym --url ${addr}`, 'codex mcp login home-gym']), cmd('Claude Code', [`claude mcp add --transport http home-gym ${addr}`]), cmd('Gemini CLI', [`gemini mcp add --transport http home-gym ${addr}`]))],
+  ];
+  const tabs = WAYS.map(([k, label], i) => h('button', { type: 'button', role: 'tab', id: 'ab-tab-' + k, 'aria-controls': 'ab-way-' + k, onclick: () => pick(i) }, label));
+  const panels = WAYS.map(([k, , body]) => h('div', { class: 'ab-way', role: 'tabpanel', id: 'ab-way-' + k, 'aria-labelledby': 'ab-tab-' + k }, body));
+  function pick(i, focus) {
+    aboutWay = i;
+    tabs.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+    panels.forEach((p, j) => { if (j === i) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
+    if (focus) tabs[i].focus();
+  }
+  const onKey = e => {
+    const n = WAYS.length, to = { ArrowRight: aboutWay + 1, ArrowDown: aboutWay + 1, ArrowLeft: aboutWay - 1, ArrowUp: aboutWay - 1, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); pick((to + n) % n, true);
+  };
+  pick(aboutWay < WAYS.length ? aboutWay : 0);
+  return [h('div', { class: 'seg ab-seg', role: 'tablist', 'aria-label': '用哪一個 AI', onkeydown: onKey }, tabs), h('div', { class: 'ab-ways' }, panels)];
+}
+function viewAbout(root) {
+  const mode = aboutShown = aboutMode();
+  const step = (n, title, text, btn) => h('li', { class: 'ab-step' },
+    h('div', { class: 'ab-step-h' }, h('span', { class: 'ab-num', 'aria-hidden': 'true' }, n), h('strong', null, title)), h('p', { class: 'muted' }, text), btn);
+  const copyPrompt = async () => {
+    const ok = await copyText(buildPrompt());
+    if (!ok) openPromptDialog();   // 複製不了：打開提示詞的視窗，可以自己選起來複製
+    toast(ok ? '整份提示詞已經複製了，可以貼給 AI' : '複製失敗，請打開「看完整的提示詞」手動全選複製', 'ok');
+  };
+  const addr = location.origin + '/mcp';
+  const skip = () => {
+    cloud.skip = true; homeIntro = false; rawPut('kv', true, 'aboutSkip').catch(e => console.error(e));
+    if (ROUTES[0][0].test(location.hash)) route(false); else location.hash = '#/';
+  };
+  addKids(root, h('div', { class: 'about' },
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'HomeGym家裡健身'), h('p', { class: 'muted' }, '居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。'))),
+    h('div', { class: 'card' }, h('h2', null, '用 AI 排課表'),
+      h('ol', { class: 'ab-steps' },
+        step('1', '複製提示詞', '課表的格式、動作庫裡的動作和你填過的需求，會整理成一段文字。', B('btn-line', '複製提示詞', copyPrompt)),
+        step('2', '貼給 AI', '貼到 ChatGPT、Claude、Gemini 這類 AI，補上運動的人、身體狀況和目標，請它排。'),
+        step('3', '把結果貼回來', '把 AI 的回覆整段貼進來，檢查沒問題就匯入。', B('btn-line', '貼上 AI 的回覆', () => openImportDialog())))),
+    h('section', { class: 'ab-risk', 'aria-labelledby': 'ab-risk-h' }, h('h2', { id: 'ab-risk-h' }, icon('warn', 26, 2.3), '風險提醒'), riskList()),
+    h('div', { class: 'ab-acts' }, mode === 'out'
+      ? [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn), B('btn-line btn-lg', '先不登入，直接用', skip)]
+      : h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, '看今天的訓練')),
+    CLOUD_OK ? h('p', { class: 'ab-foot' }, mode === 'out' ? h('span', { class: 'muted' }, '登入是用來同步自己的紀錄、和家人或教練互相看進度；影片不會上傳。') : null,
+      pageLink('/privacy', '隱私權政策'), pageLink('/terms', '服務條款')) : null,
+    /* 連接器的做法比較長，放在最下面：第一次打開網站的人，名稱、風險提醒、登入的按鈕和隱私權政策的連結都還在第一個畫面裡 */
+    CLOUD_OK ? h('div', { class: 'card ab-connect' }, h('h2', null, '讓 AI 直接連進來'),
+      h('p', { class: 'muted' }, '把這個網址加到 AI 應用程式裡當連接器，之後就能直接請它排課表、記訓練。'),
+      h('div', { class: 'ab-addr' }, h('code', { class: 'cmd' }, addr), B('btn-line', '複製網址', async () => toast(await copyText(addr) ? '網址已經複製了' : '複製失敗，請手動選起來複製', 'ok'))),
+      h('div', { class: 'ab-cols' },
+        h('div', { class: 'ab-how' }, aboutWays(addr)),
+        h('div', { class: 'ab-say' }, h('strong', null, '連上之後可以這樣說'),
+          h('ul', null, h('li', null, '「幫我排下週的課表」'), h('li', null, '「上週二和週五的訓練我都做了，幫我記起來」'), h('li', null, '「看一下我今天的訓練，幫我寫心得」'),
+            h('li', null, '「我今天跑了 5 公里 30 分鐘，幫我記下來」（也可以直接貼 Strava 或 Garmin 的截圖）')),
+          h('p', { class: 'small' }, h('a', { href: '#/settings' }, '連上的應用程式在設定裡可以移除'))))) : null));
+  return () => { aboutShown = null; };
 }
 function viewSettings(root) {
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '設定與備份'))));
@@ -5161,10 +5979,10 @@ function viewSettings(root) {
   const restoreBtn = B('btn-line btn-lg', '從備份檔還原', () => restoreInput.click());
   restoreInput.addEventListener('change', () => { const f = restoreInput.files[0]; restoreInput.value = ''; if (!f) return; busy(restoreBtn, async () => {
     const r = await importBackup(f, status);
-    status.textContent = `還原完成：動作 ${r.exercises} 個、課表 ${r.plans} 份、訓練紀錄 ${r.logs} 筆、影片 ${r.videos} 段。${r.missing ? `另有 ${r.missing} 段影片不在這個檔案裡${r.parts > 1 ? '（備份有分成多個 zip，請把其他幾個也還原）' : ''}。` : ''}`;
+    status.textContent = `還原完成：動作 ${r.exercises} 個、課表 ${r.plans} 份、訓練紀錄 ${r.logs} 筆、${r.activities ? `其他運動 ${r.activities} 筆、` : ''}影片 ${r.videos} 段。${r.missing ? `另有 ${r.missing} 段影片不在這個檔案裡${r.parts > 1 ? '（備份有分成多個 zip，請把其他幾個也還原）' : ''}。` : ''}`;
     toast('還原完成');
   }); });
-  /* 帳號（有「雲端設定.js」、用網址打開的時候才有）。還在連線的時候先照上次登入的樣子畫（按鈕先不能按），連上之後下面的卡片才不會移位 */
+  /* 帳號（這個網址後面有雲端的時候才有）。還在連線的時候先照上次登入的樣子畫（按鈕先不能按），連上之後下面的卡片才不會移位 */
   if (CLOUD_OK) {
     const live = cloud.state === 'in', acct = live ? { email: cloud.user.email, member: cloud.member, name: cloud.name } : cloud.state === 'loading' ? cloud.seen : null;
     const off = b => { b.disabled = !live && cloud.state === 'loading'; return b; };
@@ -5172,10 +5990,11 @@ function viewSettings(root) {
       onchange: async () => { const v = nameIn.value.trim(); if (!v) { nameIn.value = cloud.name; return; } cloud.name = v; try { await cloudProfile(); toast('名字改好了'); } catch (e) { console.error(e); toast('沒有存成功', 'err'); } } });
     addKids(root, h('div', { class: 'card sec' }, h('h2', null, '帳號'),
       cloud.state === 'fail' ? line('連不上雲端', null, B('btn-line', '再試一次', () => location.reload()))
-      : !acct ? line(h('span', { role: 'status' }, cloud.state === 'loading' ? '連線中…' : '還沒登入'), null, off(B('btn-primary', '用 Google 帳號登入', cloudSignIn)))
+      : !acct ? line(h('span', { role: 'status' }, cloud.state === 'loading' ? '連線中…' : '還沒登入'), signNote(), off(B('btn-primary', '用 Google 帳號登入', cloudSignIn)))
       : [line(acct.email, acct.member ? null : '這個帳號不在家人名單裡', off(B('btn-line', '登出', cloudSignOut))),
         acct.member ? line('家人看到的名字', null, off(nameIn)) : null,
-        acct.member ? line('紀錄同步到雲端', null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status' }, !live ? '連線中…' : cloudSyncLabel())) : null]));
+        acct.member ? line('紀錄同步到雲端', null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status' }, !live ? '連線中…' : cloudSyncLabel())) : null,
+        acct.member ? cloudLinkRows(line, off) : null]));
   }
   /* 影片資料夾 */
   const fsStatus = h('div', { class: 'muted', role: 'status' }), fsSay = t => { fsStatus.textContent = t; };
@@ -5201,7 +6020,7 @@ function viewSettings(root) {
 
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, '資料與備份'),
     vdir.state === 'ok' ? null : h('div', { class: 'note-box' }, `資料存在這台電腦的瀏覽器儲存區${location.protocol === 'file:' ? '，不在這個資料夾裡' : ''}，請定期匯出備份。`),
-    h('p', { style: 'margin-top:.8rem' }, `目前有：動作 ${S.exercises.size} 個、課表 ${S.plans.size} 份、訓練紀錄 ${S.logs.size} 筆、影片 ${S.videos.size} 段（${fmtSize(vBytes)}）`, quota),
+    h('p', { style: 'margin-top:.8rem' }, `目前有：動作 ${S.exercises.size} 個、課表 ${S.plans.size} 份、訓練紀錄 ${S.logs.size} 筆、其他運動 ${S.activities.size} 筆、影片 ${S.videos.size} 段（${fmtSize(vBytes)}）`, quota),
     CAT.ok ? h('p', { class: 'muted small' }, catLocal ? '示意照片：本機的「圖示」資料夾' : '示意照片：從網路載入') : null,
     h('p', { class: 'muted small' }, last ? `上次備份：${fmtDateTime(last)}` : '還沒有備份過。'),
     h('div', { class: 'row', style: 'margin-top:.9rem' }, exportBtn, restoreBtn, restoreInput, B('btn-line btn-lg', '只匯出訓練紀錄（JSON）', exportLogs)),
@@ -5213,7 +6032,7 @@ function viewSettings(root) {
       const inp = h('input', { class: 'input', type: 'text', placeholder: '全部刪除', 'data-focus': '', 'aria-label': '請輸入「全部刪除」' });
       const m = openModal({
         title: '清除全部資料？',
-        body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, `會永久刪除 ${S.videos.size} 段影片、${S.logs.size} 筆訓練紀錄、${S.plans.size} 份課表和 ${S.exercises.size} 個動作，無法復原。${[...S.videos.values()].some(v => v.file) ? '\n影片資料夾裡的影片檔也會刪除。' : ''}${cloud.state === 'in' ? '\n雲端上的紀錄不會刪除；這台裝置會登出。' : ''}\n確定的話，請在下面輸入「全部刪除」。`), inp),
+        body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, `會永久刪除 ${S.videos.size} 段影片、${S.logs.size} 筆訓練紀錄、${S.activities.size ? `${S.activities.size} 筆其他運動、` : ''}${S.plans.size} 份課表和 ${S.exercises.size} 個動作，無法復原。${[...S.videos.values()].some(v => v.file) ? '\n影片資料夾裡的影片檔也會刪除。' : ''}${cloud.state === 'in' ? '\n雲端上的紀錄不會刪除；這台裝置會登出。' : ''}\n確定的話，請在下面輸入「全部刪除」。`), inp),
         actions: [B('btn-line btn-lg', '取消', () => m.close()), B('btn-danger btn-lg', '永久刪除', async () => {
           if (inp.value.trim() !== '全部刪除') { toast('請輸入「全部刪除」四個字', 'err'); inp.focus(); return; }
           clearTimeout(vdir.timer); vdir.timer = null;
@@ -5223,7 +6042,7 @@ function viewSettings(root) {
           vdir.h = null; vdir.state = 'none'; vdir.savedAt = null; _dev = null;
           clearTimeout(cloud.pushT); cloud.sync = false;   // 先停掉同步，清到一半才不會又寫回來
           if (cloud.busy) await cloud.busy.catch(() => {});
-          for (const st of ['exercises', 'plans', 'logs', 'videos', 'blobs', 'kv']) await DB.clear(st);
+          for (const st of ['exercises', 'plans', 'logs', 'activities', 'videos', 'blobs', 'kv']) await DB.clear(st);
           clearTimeout(cloud.saveT); cloud.dirty.clear(); cloud.cursor = {};
           if (cloud.state === 'in') await cloudSignOut();   // 不登出的話，雲端的紀錄馬上又會同步回來
           for (const u of urlCache.values()) URL.revokeObjectURL(u);
@@ -5251,6 +6070,7 @@ const ROUTES = [
   [/^#\/rooms$/, 'rooms', viewRooms],
   [/^#\/cli(\?.*)?$/, 'cli', viewCli],
   [/^#\/connect(\?.*)?$/, 'connect', viewConnect],
+  [/^#\/about$/, 'about', viewAbout],
   [/^#\/settings$/, 'settings', viewSettings],
 ];
 let viewCleanup = null;
@@ -5267,12 +6087,14 @@ function route(keepScroll) {
   document.body.classList.remove('in-train', 'rest-mode');
   const hit = ROUTES.find(r => r[0].test(hash)) || ROUTES[0];
   const m = hash.match(hit[0]) || [];
+  if (homeIntro && aboutMode() !== 'out') homeIntro = false;   // 有人登入了（或是這裡其實沒有雲端）：首頁就是訓練計劃
+  const view = hit === ROUTES[0] && homeIntro ? viewAbout : hit[2];   // 還沒登入的人打開網站：首頁先顯示說明
   document.querySelectorAll('#tabs .tab').forEach(a => {
     const on = a.dataset.tab === hit[1];
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  try { viewCleanup = hit[2](main, ...m.slice(1)) || null; }
+  try { viewCleanup = view(main, ...m.slice(1)) || null; }
   catch (e) {
     console.error(e);
     setKids(main, emptyState('這個畫面出了點問題', String((e && e.message) || e), [h('a', { class: 'btn btn-primary', href: '#/' }, '回到訓練計劃')]));
@@ -5293,6 +6115,7 @@ window.addEventListener('hashchange', () => {
   const tag = navTag();
   if (tag == null) { navIdx++; navMark(navIdx); for (const k of [...navScroll.keys()]) if (k >= navIdx) navScroll.delete(k); }
   else navIdx = tag;
+  homeIntro = aboutFirst();
   route(false);
   if (tag != null && navScroll.has(navIdx)) window.scrollTo(0, navScroll.get(navIdx));
   syncBack();
@@ -5316,6 +6139,7 @@ window.addEventListener('hashchange', () => {
   $('#back-btn').prepend(icon('left', 18, 2.5));
   $('#back-btn').addEventListener('click', () => { if (navIdx > 0) history.back(); });
   await cloudBoot();
+  homeIntro = aboutFirst();
   route(false);
   syncBack();
   cloudStart();   // 登入、同步：在背景進行，不擋畫面

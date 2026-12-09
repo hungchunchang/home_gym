@@ -1,27 +1,29 @@
-// 指令列工具這一邊的事：登入資料放在這台電腦的哪裡、網站和專案設定從哪裡來、用存著的登入開始連雲端。
-// 這個工具等於「同一個帳號的另一台裝置」：用的是那個人自己的通行證，雲端的存取規則照常管著。
-// 真正連雲端的程式在 firestore.mjs（那一份不碰檔案，連接器也用它）。只用 Node 內建的東西，不用另外安裝套件。
+// 指令列工具這一邊的事：登入資料放在這台電腦的哪裡、運動筆記的網址從哪裡來、用存著的登入開始連雲端。
+// 這個工具等於「同一個帳號的另一台裝置」：用的是那個人在網頁上按「允許」拿到的個人通行碼，雲端的存取規則照常管著。
+// 真正連雲端的程式在 store.mjs（那一份不碰檔案，別的地方也能用）。只用 Node 內建的東西，不用另外安裝套件。
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import { fail, parseConfigJs, exchangeRefresh as exchange, makeSession } from './firestore.mjs';
+import { fail, makeSession } from './store.mjs';
 
-export { fail, parseConfigJs, jwtPayload, toValue, toFields, fromValue, fromFields, docId, autoId, makeSession } from './firestore.mjs';
+export { fail, docId, autoId, makeSession, fetchMe } from './store.mjs';
 
-if (!globalThis.crypto) globalThis.crypto = crypto.webcrypto;   // Node 18：firestore.mjs 產生隨機名字要用
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HERE, '..', '..');            // 專案資料夾（cli/ 的上一層）
-const CONFIG_FILE = '雲端設定.js';
+if (!globalThis.crypto) globalThis.crypto = crypto.webcrypto;   // Node 18：store.mjs 產生隨機名字要用
 
 /* ---------- 登入資料放哪裡 ---------- */
 export const configDir = () => process.env.HOME_GYM_CONFIG_DIR || path.join(os.homedir(), '.config', 'home-gym');
 export const authPath = () => path.join(configDir(), 'auth.json');
-export function readAuth() {
-  try { const a = JSON.parse(fs.readFileSync(authPath(), 'utf8')); return a && a.refreshToken && a.config && a.uid ? a : null; }
-  catch (e) { return null; }
+function loadAuth() { try { return JSON.parse(fs.readFileSync(authPath(), 'utf8')); } catch (e) { return null; } }
+const usable = a => !!(a && typeof a === 'object' && typeof a.site === 'string' && a.site && a.uid && typeof a.token === 'string' && a.token);
+/** 存著的登入：{ site, uid, email, name, token }。沒有、壞了，或是搬家以前那一種舊的，都當作沒登入（null） */
+export function readAuth() { const a = loadAuth(); return usable(a) ? a : null; }
+/** 沒登入的時候要丟的錯誤。存著的是搬家以前的舊登入資料的話，說清楚要帶新的網址重新登入 */
+export function notSignedIn() {
+  const a = loadAuth();
+  return a && typeof a === 'object' && a.refreshToken && !usable(a)
+    ? fail('not-signed-in', '網站搬家了，這台電腦上存的是舊的登入資料，不能用了。請重新登入：home-gym login --site 新的網址')
+    : fail('not-signed-in', '還沒登入。請先執行：home-gym login');
 }
 /** 存起來：資料夾只有自己進得去（700），檔案只有自己讀得到（600） */
 export function writeAuth(a) {
@@ -35,56 +37,28 @@ export function writeAuth(a) {
 }
 export function clearAuth() { try { fs.unlinkSync(authPath()); return true; } catch (e) { return false; } }
 
-/* ---------- Firebase 專案的設定（apiKey、projectId）從哪裡來 ---------- */
-function localConfig() {
-  try { return parseConfigJs(fs.readFileSync(path.join(REPO, CONFIG_FILE), 'utf8')); } catch (e) { return null; }
-}
+/* ---------- 運動筆記的網址從哪裡來 ---------- */
 const cleanSite = s => String(s || '').trim().replace(/#.*$/, '').replace(/\/+$/, '');
-/** 網站的網址和專案設定。順序：--site → 環境變數 HOME_GYM_SITE → 專案資料夾裡的「雲端設定.js」（網址就是 https://<專案>.web.app） */
+const isLocal = site => { try { return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(site).hostname); } catch (e) { return false; } };
+/** 網站的網址。順序：--site → 環境變數 HOME_GYM_SITE → 上次登入存下來的那一個。回傳 { site } */
 export async function resolveSite(siteArg) {
-  let site = cleanSite(siteArg || process.env.HOME_GYM_SITE);
-  let config = null;
-  if (process.env.HOME_GYM_FB_CONFIG) {
-    try { const j = JSON.parse(process.env.HOME_GYM_FB_CONFIG); if (j && j.apiKey && j.projectId) config = { apiKey: String(j.apiKey), projectId: String(j.projectId) }; } catch (e) { /* 下面會報錯 */ }
-    if (!config) throw fail('bad-config', 'HOME_GYM_FB_CONFIG 要是一段 JSON，裡面有 apiKey 和 projectId。');
-  }
-  if (!site) {
-    const local = config || localConfig();
-    if (!local) throw fail('bad-config', '不知道網站的網址。請用 --site 指定，例如：home-gym login --site https://你的網站');
-    config = config || local;
-    site = `https://${local.projectId}.web.app`;
-  }
+  const saved = readAuth();
+  const site = cleanSite(siteArg || process.env.HOME_GYM_SITE || (saved && saved.site));
+  if (!site) throw fail('bad-config', '不知道 HomeGym家裡健身 的網址。請用 --site 指定，例如：home-gym login --site https://你的網站');
   if (!/^https?:\/\/[^/\s]+/.test(site)) throw fail('bad-config', `網址要以 http:// 或 https:// 開頭（收到的是 ${site}）。`);
-  if (!config) {
-    let res;
-    try { res = await fetch(`${site}/${encodeURIComponent(CONFIG_FILE)}`, { redirect: 'follow' }); }
-    catch (e) { throw fail('network', `連不上 ${new URL(site).host}，請確認網址和網路。`); }
-    if (!res.ok) throw fail('bad-config', `在這個網址找不到「${CONFIG_FILE}」（HTTP ${res.status}）。請確認 --site 是運動筆記的網址。`);
-    config = parseConfigJs(await res.text());
-    if (!config) throw fail('bad-config', `「${CONFIG_FILE}」裡找不到 apiKey 和 projectId。`);
-  }
-  return { site, config };
+  if (/^http:/.test(site) && !isLocal(site)) throw fail('bad-config', `網址要用 https://（收到的是 ${site}）。沒有加密的 http:// 只能用在這台電腦自己（localhost）。`);
+  return { site };
 }
 
-/* ---------- 連到哪裡（平常是 Google；測試時用環境變數換成本機的模擬器） ---------- */
-/** 用長期的憑證換一張短期的通行證。回傳 { idToken, refreshToken, uid, expiresIn（秒）, exp（毫秒） } */
-export const exchangeRefresh = a => exchange({ ...a, emuAuth: a.emuAuth || process.env.HOME_GYM_EMU_AUTH || undefined });
-
-/** 用存在這台電腦上的登入開始連雲端（回傳的東西見 firestore.mjs 的 makeSession）。通行證快過期時自己換，換到的存回去 */
+/** 用存在這台電腦上的登入開始連雲端（回傳的東西見 store.mjs 的 makeSession） */
 export function openSession() {
-  const auth = readAuth();
-  if (!auth) throw fail('not-signed-in', '還沒登入。請先執行：home-gym login');
-  let state = auth;
-  async function getIdToken(force) {
-    if (!force && state.idToken && state.idTokenExp && state.idTokenExp - Date.now() > 120000) return state.idToken;
-    const fresh = readAuth();   // 別的指令可能剛換過
-    if (fresh && fresh.uid === state.uid) state = fresh;
-    if (!force && state.idToken && state.idTokenExp && state.idTokenExp - Date.now() > 120000) return state.idToken;
-    const t = await exchangeRefresh(state);
-    if (t.uid && t.uid !== state.uid) throw fail('not-signed-in', '登入資料對不上，請重新執行：home-gym login');
-    state = { ...state, refreshToken: t.refreshToken, idToken: t.idToken, idTokenExp: t.exp };
-    writeAuth(state);
-    return state.idToken;
-  }
-  return makeSession({ uid: auth.uid, email: auth.email, name: auth.name, site: auth.site, projectId: auth.config.projectId, apiKey: auth.config.apiKey, getIdToken, emuFs: process.env.HOME_GYM_EMU_FS || undefined });
+  const a = readAuth();
+  if (!a) throw notSignedIn();
+  const s = makeSession({ uid: a.uid, email: a.email, name: a.name, site: a.site, token: a.token });
+  /* 通行碼被撤銷了（或網站不認得了）：對這台電腦來說就是要重新登入 */
+  const again = f => async (...args) => {
+    try { return await f(...args); }
+    catch (e) { throw e && e.code === 'unauthenticated' ? fail('not-signed-in', '登入已經失效（通行碼被撤銷了，或網站不認得了）。請重新執行：home-gym login') : e; }
+  };
+  return { ...s, getDoc: again(s.getDoc), listDocs: again(s.listDocs), query: again(s.query), commit: again(s.commit) };
 }

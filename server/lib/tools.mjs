@@ -1,0 +1,424 @@
+// AI 應用程式看得到的工具：名稱、說明（給模型看的，用英文）、參數的格式，以及每個工具對到 cli/lib/actions.mjs 的哪個動作。
+// 這裡不碰網路、不碰資料庫；actions 由外面傳進來（測試時是假的）。connect.mjs 的 /mcp 會用到。
+import { ACTIVITY_TYPES, ACTIVITY_TABLE, fieldDocs } from '../../cli/lib/activity-format.mjs';
+
+const WHO = { type: 'string', description: 'Whose data to read: a name, email or id from list_people. Leave out for the signed-in person.' };
+const YMD = '^\\d{4}-\\d{2}-\\d{2}$';
+const dayItem = what => ({
+  type: 'object',
+  required: ['date'],
+  properties: {
+    date: { type: 'string', pattern: YMD, description: `${what}, as YYYY-MM-DD.` },
+    session: { type: 'integer', minimum: 1, description: 'Which session of the plan, counting from 1. Leave out when the plan has a single session or the weekday of the date matches a session\'s day.' },
+    session_title: { type: 'string', description: 'The session\'s title, as an alternative to its number.' },
+  },
+});
+const SCHEDULE = { type: 'array', description: 'Days still to come (today or later) to put on the calendar.', items: dayItem('A day today or later') };
+const DONE = { type: 'array', description: 'Days in the past (or today) on which the session was actually done. Each becomes a completed workout in the records, with the sets and reps written in the plan.', items: dayItem('A day already past, or today') };
+
+/* workout-plan/v1：和網頁「匯入課表」收的格式一樣（檢查也是同一套） */
+const PLAN = {
+  type: 'object',
+  description: 'The plan in workout-plan/v1 form. Text (titles, names, notes) goes in the user\'s language.',
+  required: ['title', 'sessions'],
+  properties: {
+    title: { type: 'string', description: 'Name of the plan, for example "第 3 週：下肢肌力與平衡". A plan with the same title and weekOf replaces the earlier one.' },
+    weekOf: { type: 'string', pattern: YMD, description: 'Monday of the week the plan belongs to, YYYY-MM-DD. Defaults to the current week.' },
+    notes: { type: 'string', description: 'Reminders for the whole week (optional).' },
+    exercises: {
+      type: 'array',
+      description: 'Definitions of the exercises this plan uses, each with its name. Nothing has to be looked up first: an exercise the person already has is recognised by its name, or by one of the other names they have recorded for it, and is reused instead of being added a second time.',
+      items: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string', pattern: '^[a-z0-9][a-z0-9_-]*$', description: 'An id in lowercase letters, digits and hyphens, for example "chair-sit-to-stand". It ties the items below to this definition. Any id will do for an exercise you have not looked up: when the name matches one in the library, that exercise and its own id are used.' },
+          name: { type: 'string', description: 'Name of the exercise in the user\'s language. Give it for every exercise: the name is how an exercise already in the library is recognised.' },
+          bodyParts: { type: 'array', items: { type: 'string' }, description: 'Body parts trained, for example ["大腿前側", "臀部"].' },
+          description: { type: 'string', description: 'How to do it, in two to four plain sentences.' },
+          cues: { type: 'array', items: { type: 'string' }, description: 'Short form cues, one sentence each (optional).' },
+          equipment: { type: 'string', description: 'Equipment needed (optional).' },
+        },
+      },
+    },
+    sessions: {
+      type: 'array',
+      minItems: 1,
+      description: 'The workouts of this plan, in order.',
+      items: {
+        type: 'object',
+        required: ['items'],
+        properties: {
+          title: { type: 'string', description: 'Name of this workout, for example "第一次：下肢肌力".' },
+          day: { type: 'string', enum: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], description: 'Suggested weekday (optional).' },
+          items: {
+            type: 'array',
+            minItems: 1,
+            description: 'Exercises of this workout, in order.',
+            items: {
+              type: 'object',
+              required: ['exerciseId', 'sets'],
+              properties: {
+                exerciseId: { type: 'string', description: 'Id of an exercise defined in exercises above, or of one already in the library. The name of the exercise is accepted as well.' },
+                sets: { type: 'integer', minimum: 1, maximum: 20, description: 'Number of sets.' },
+                reps: { type: 'integer', minimum: 1, maximum: 500, description: 'Repetitions per set. Give either reps or durationSec.' },
+                durationSec: { type: 'integer', minimum: 1, maximum: 3600, description: 'Seconds per set, for timed exercises such as a plank or a single-leg stand.' },
+                perSide: { type: 'boolean', description: 'True when each side is done separately.' },
+                weightKg: { type: 'number', minimum: 0, maximum: 500, description: 'Weight in kilograms; 0 or left out for bodyweight.' },
+                restSec: { type: 'integer', minimum: 0, maximum: 900, description: 'Rest between sets in seconds; 60 when left out.' },
+                note: { type: 'string', description: 'A reminder for this exercise (optional).' },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+const OAUTH = [{ type: 'oauth2', scopes: [] }];
+const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}) });
+
+/* 參數整理：日子的清單（session 可以是第幾次，也可以是名稱） */
+function days(list, name) {
+  if (list == null) return undefined;
+  if (!Array.isArray(list)) throw bad(`${name} should be a list of { date, session }.`);
+  return list.map((d, i) => {
+    if (typeof d === 'string') return { date: d };
+    if (!d || typeof d !== 'object' || !d.date) throw bad(`${name}[${i}] needs a date (YYYY-MM-DD).`);
+    let session = d.session != null && d.session !== '' ? d.session : d.session_title;
+    if (typeof session === 'string' && /^\d+$/.test(session.trim())) session = Number(session);
+    return session == null || session === '' ? { date: String(d.date) } : { date: String(d.date), session };
+  });
+}
+const bad = message => Object.assign(new Error(message), { code: 'usage' });
+/* 課表：物件的話補上 schema（少了它檢查會多一句提醒）；字串就原樣交給後面解析 */
+function planArg(plan) {
+  if (plan && typeof plan === 'object' && !Array.isArray(plan)) return plan.schema ? plan : { schema: 'workout-plan/v1', ...plan };
+  return plan;
+}
+const text = v => (v == null || v === '' ? undefined : String(v));
+const int = v => (v == null || v === '' ? undefined : Number(v));
+
+/* 課表以外的運動（activity/v1）：每一種運動收哪些數字，照 cli/lib/activity-format.mjs 的那張表列出來 */
+const ACTIVITY_KINDS = ACTIVITY_TYPES.map(t => `${t} (${ACTIVITY_TABLE.types[t].label})`).join(', ');
+const ACTIVITY = {
+  type: 'object',
+  required: ['type', 'durationSec'],
+  properties: {
+    type: { type: 'string', enum: ACTIVITY_TYPES, description: `The kind of activity: ${ACTIVITY_KINDS}.` },
+    date: { type: 'string', pattern: YMD, description: 'The local day it started, YYYY-MM-DD. Today when left out.' },
+    startedAt: { type: 'string', description: 'Local start time as YYYY-MM-DDTHH:MM:SS, without a time zone (optional).' },
+    durationSec: { type: 'number', description: 'Total time in seconds (30 minutes = 1800).' },
+    title: { type: 'string', description: 'A short name, for example "河濱慢跑". The kind of activity is used when left out.' },
+    ...Object.fromEntries(fieldDocs().map(f => [f.name, { type: 'number', description: f.types ? `${f.en} Only for ${f.types.join(', ')}.` : f.en }])),
+    note: { type: 'string', maxLength: 2000, description: 'A note in the person\'s own words (optional).' },
+    source: { type: 'string', description: 'Where the figures came from, as one short lowercase word: manual when the person told you, or the app a screenshot or export came from (strava, garmin, apple…). manual when left out.' },
+    sourceId: { type: 'string', description: 'The activity\'s id in that app, when it is known. The same id sent again replaces the earlier record.' },
+    sport: { type: 'string', description: 'The app\'s own finer label, for example trail_running or lap_swimming (optional).' },
+  },
+};
+const GARMIN = { type: 'array', description: 'Activities exactly as Garmin Connect returns them (activityId, activityName, startTimeLocal, activityType, distance, duration, averageHR…), passed through untouched. They are converted on the server.', items: { type: 'object' } };
+const MAX_ADD = 100;   // 一次工具呼叫最多收幾筆活動
+
+/* 排課表之前要先知道的八件事：跟網頁「給 AI 的提示詞」那張表的八格一樣（代號和字都一樣）。
+   現在什麼都沒有存，所以每一項都要 AI 自己問；以後要把「這個人已經填過的」帶出來，交給 intakeText 的 known 就好 */
+export const INTAKE = [
+  ['who', '運動的人（例如：78 歲，女性）'],
+  ['health', '身體狀況、要注意的地方'],
+  ['goal', '目標'],
+  ['freq', '一週練幾次、哪幾天'],
+  ['mins', '每次多久'],
+  ['gear', '手邊的器材'],
+  ['avoid', '要避開的動作'],
+  ['change', '這次想調整的地方'],
+];
+/* 開始之前先看這個人適不適合直接開始運動（運動前篩檢）。判斷的方式照 ACSM 2015 的運動前篩檢：
+   平常沒有在規律運動、又有心血管／代謝／腎臟的病，或有下面那些症狀 → 先請醫師或物理治療師看過。
+   這裡是用自己的話問，不是 PAR-Q+ 問卷（那份問卷只能整份原樣使用，不能節錄改寫）；要用問卷的話請本人去看官方的版本 */
+const SCREEN = [
+  'Before you design or change a plan, also check, in your own words, whether this person should see a professional before starting. Find out whether they have a heart condition or high blood pressure; get chest pain at rest or during activity; get dizzy, faint or lose their balance; have a bone, joint or soft-tissue problem that activity could make worse; take medicine for a long-term condition; had an operation, a fall or a hospital stay recently; or were told by a doctor to exercise only under supervision. Ask only about what they have not told you (their answer to item 2 may already cover it), in the same message as the other missing items. Do not diagnose.',
+  'When the person does not exercise regularly and has a known heart, metabolic (such as diabetes) or kidney disease, or reports any of those symptoms, say plainly that a doctor or physiotherapist should clear exercise first. You may still draft a cautious plan, clearly marked as waiting for that review; do not present it as safe. With none of these, go ahead.',
+  'This follows the ACSM 2015 preparticipation screening. The PAR-Q+ questionnaire covers the same ground: do not reproduce or reword it, and point the person to the official form at eparmedx.com if they want to fill it in.',
+];
+/** get_guide 最前面的那一段。known：{ who: '…', goal: '…' } 這樣的已知內容（沒有就整張都要問） */
+export function intakeText(known) {
+  const k = known && typeof known === 'object' ? known : {}, said = key => (typeof k[key] === 'string' ? k[key].trim() : '');
+  const have = INTAKE.filter(([key]) => said(key));
+  const lines = ['## Before you design or change a plan', '', 'Make sure you know these eight things about the person who will train:', '',
+    ...INTAKE.map(([, label], i) => `${i + 1}. ${label}`), '',
+    'Ask the person for whichever of them you do not know yet, all in one message and in their language. Do not ask again for what they have already told you, and do not make any of it up. When the person only wants their own notes or records turned into a plan as they wrote them, save it without these questions and without the check below.',
+    '', '## Is it safe to start', '', ...SCREEN.flatMap((p, i) => (i ? ['', p] : [p]))];
+  if (have.length) lines.push('', '## What this person has already said', '', ...have.map(([key, label]) => `- ${label}：${said(key).replace(/\s+/g, ' ')}`), '', 'Use these as they are and ask only for the rest; check with the person when something may have changed.');
+  return lines.join('\n');
+}
+
+/* 存課表的結果，最前面用一句白話說清楚「存了」還是「沒存」：有的 AI 應用程式拿到一包 JSON 之後，會跟本人說它沒辦法存 */
+const pairs = list => (Array.isArray(list) ? list : []).map(d => (Array.isArray(d) ? d.filter(x => x != null).join(' ') : String(d))).join(', ');
+function planSaid(r, x) {
+  const o = r && typeof r === 'object' ? r : {}, p = o.plan && typeof o.plan === 'object' ? o.plan : {};
+  const what = p.title ? `the plan "${p.title}"${p.weekOf ? ` (week of ${p.weekOf})` : ''}` : 'the plan';
+  if (x.dry_run === true || x.dry_run === 'true' || o.dryRun === true) return `Nothing was saved: this was only a check (dry_run), and ${what} has no mistakes. Call add_plan again without dry_run to save it.`;
+  const out = [`Saved: ${what} is now in the person's account${o.replaced ? ', in place of the earlier plan with the same title and week' : ''}.`];
+  if (Array.isArray(p.sessions) && p.sessions.length) out.push(`Sessions (${p.sessions.length}): ${p.sessions.map(se => (se && typeof se === 'object' ? se.title : se)).join('; ')}.`);
+  out.push(Array.isArray(o.scheduled) && o.scheduled.length ? `On the calendar: ${pairs(o.scheduled)}.` : 'No day was put on the calendar.');
+  if (Array.isArray(o.recorded) && o.recorded.length) out.push(`Recorded as done: ${pairs(o.recorded)}.`);
+  if (Array.isArray(o.skipped) && o.skipped.length) out.push(`Not put on the calendar: ${pairs(o.skipped)}.`);
+  if (Array.isArray(o.skippedDone) && o.skippedDone.length) out.push(`Not recorded as done: ${pairs(o.skippedDone)}.`);
+  if (Array.isArray(o.similar) && o.similar.length) out.push(`Possibly the same exercise as one the person already has: ${o.similar.map(s => `${s.given} and ${s.name}`).join(', ')}. Ask the person; when they say it is the same, call set_exercise_names with same_as.`);
+  return out.join(' ');
+}
+function namesSaid(r) {
+  const e = r && r.exercise ? r.exercise : null;
+  if (!e) return '';
+  if (!r.changed) return `Nothing changed: "${e.name}" already was that way.`;
+  const parts = [e.aliases && e.aliases.length ? `also goes by ${e.aliases.join(', ')}` : '', e.sameAs ? `counts as the same exercise as "${e.sameAs.name}"` : ''].filter(Boolean);
+  return `Saved: "${e.name}" ${parts.length ? parts.join(', and ') : 'has no other names and counts on its own'}.`;
+}
+
+/* AI 排的課表：存好、改好、指派之後，要 AI 跟本人說的話（跟網頁「說明」裡的風險提醒同一個意思） */
+const AI_PLAN_NOTE = 'Whenever a plan was written or changed by an AI, tell the person in their language that it is AI-generated and may be wrong or unsuitable for the age, medical history and condition of whoever will follow it, that a doctor, physical therapist or qualified coach should look at it before anyone starts, and that training should stop and medical care be sought on chest pain, dizziness, breathlessness or sharp joint pain.';
+
+export const TOOLS = [
+  {
+    name: 'get_guide',
+    title: 'Get the plan format and my exercise library',
+    description: 'Optional background for designing a plan from scratch; add_plan works without it. One call returns what to ask the person before designing, the workout-plan/v1 rules, the exercises already in their library with the other names they go by, and their recent workout records. It is not needed just to save a plan the person has already written out.',
+    inputSchema: obj({ who: WHO, days: { type: 'integer', minimum: 1, maximum: 365, description: 'How many days of recent records to include. 14 when left out.' } }),
+    annotations: READ,
+    run: (a, s, x) => a.guide(s, { who: text(x.who), days: int(x.days) }),
+  },
+  {
+    name: 'list_people',
+    title: 'List my classrooms and people',
+    description: 'Lists the classrooms the signed-in person coaches or belongs to, and the people whose progress they can see.',
+    inputSchema: obj({}),
+    annotations: READ,
+    run: (a, s) => a.people(s),
+  },
+  {
+    name: 'list_exercises',
+    title: 'List exercises',
+    description: 'Lists the exercise library: id, name, body parts and how each exercise is done, with the other names recorded for an exercise (aliases) and the entries the person has marked as the same exercise (same). It is not needed before add_plan, which matches exercises by name.',
+    inputSchema: obj({ who: WHO }),
+    annotations: READ,
+    run: (a, s, x) => a.exercises(s, { who: text(x.who) }),
+  },
+  {
+    name: 'list_plans',
+    title: 'List plans',
+    description: 'Lists the workout plans, with their sessions and the days they are scheduled on.',
+    inputSchema: obj({ who: WHO }),
+    annotations: READ,
+    run: (a, s, x) => a.plansList(s, { who: text(x.who) }),
+  },
+  {
+    name: 'get_plan',
+    title: 'Get one plan',
+    description: 'Returns one plan in full. Set as_v1 to get it in workout-plan/v1 form, which can be edited and sent back with add_plan.',
+    inputSchema: obj({ plan: { type: 'string', description: 'The plan\'s id or title (part of the title is enough when it is unique).' }, who: WHO, as_v1: { type: 'boolean', description: 'Return the importable workout-plan/v1 form.' } }, ['plan']),
+    annotations: READ,
+    run: (a, s, x) => a.planShow(s, { plan: text(x.plan), who: text(x.who), v1: x.as_v1 === true || x.as_v1 === 'true' }),
+  },
+  {
+    name: 'get_logs',
+    title: 'Get workout records',
+    description: 'Returns completed workout records: date, session, and the sets, reps and weights actually done. The last 30 days when no range is given.',
+    inputSchema: obj({
+      who: WHO,
+      since: { type: 'string', pattern: YMD, description: 'First day, YYYY-MM-DD.' },
+      until: { type: 'string', pattern: YMD, description: 'Last day, YYYY-MM-DD.' },
+      days: { type: 'integer', minimum: 1, maximum: 3650, description: 'Number of most recent days.' },
+      all: { type: 'boolean', description: 'Return every record.' },
+    }),
+    annotations: READ,
+    run: (a, s, x) => a.logs(s, { who: text(x.who), since: text(x.since), until: text(x.until), days: int(x.days), all: x.all === true || x.all === 'true' }),
+  },
+  {
+    name: 'get_summary',
+    title: 'Get a training summary',
+    description: 'Summarises recent weeks: which days were trained each week, and for each exercise how often it was done and the last sets.',
+    inputSchema: obj({ who: WHO, weeks: { type: 'integer', minimum: 1, maximum: 104, description: 'Number of weeks. 4 when left out.' } }),
+    annotations: READ,
+    run: (a, s, x) => a.summary(s, { who: text(x.who), weeks: int(x.weeks) }),
+  },
+  {
+    name: 'get_day',
+    title: 'Get one day: what was planned and what was done',
+    description: 'Returns one day, today when no date is given: which day today is, the session scheduled for that day, and that day\'s workout records with the sets actually done and the notes already written. Call this first when the person wants to talk about today\'s workout or reflect on it.',
+    inputSchema: obj({ date: { type: 'string', pattern: YMD, description: 'The day, YYYY-MM-DD. Today when left out.' }, who: WHO }),
+    annotations: READ,
+    run: (a, s, x) => a.day(s, { date: text(x.date), who: text(x.who) }),
+  },
+  {
+    name: 'get_activities',
+    title: 'Get other activities (runs, rides, swims…)',
+    description: 'Returns the activities recorded outside the workout plans, such as runs, rides, swims, rowing and walks: date, kind, duration, distance, heart rate, notes, and the pace or speed worked out from them. The last 30 days when no range is given.',
+    inputSchema: obj({
+      who: WHO,
+      since: { type: 'string', pattern: YMD, description: 'First day, YYYY-MM-DD.' },
+      until: { type: 'string', pattern: YMD, description: 'Last day, YYYY-MM-DD.' },
+      days: { type: 'integer', minimum: 1, maximum: 3650, description: 'Number of most recent days.' },
+      all: { type: 'boolean', description: 'Return every activity.' },
+      type: { type: 'string', enum: ACTIVITY_TYPES, description: 'Only this kind of activity.' },
+    }),
+    annotations: READ,
+    run: (a, s, x) => a.activities(s, { who: text(x.who), since: text(x.since), until: text(x.until), days: int(x.days), all: x.all === true || x.all === 'true', type: text(x.type) }),
+  },
+  {
+    name: 'get_bests',
+    title: 'Get personal bests',
+    description: 'Returns the person\'s personal bests. For each kind of activity: the longest distance, the longest time and the fastest effort, each with its date and the id of the activity that holds it. For each exercise of the workout plans: the best single set (the heaviest weight, the most repetitions, or the longest hold) with its date. Only a summary of each activity is stored, without splits, so a best over a set distance (for running: 5 km, 10 km, half marathon and marathon) is estimated from whole activities of about that distance, using their average pace.',
+    inputSchema: obj({ who: WHO, type: { type: 'string', enum: ACTIVITY_TYPES, description: 'Only this kind of activity. strength gives the bests of the exercises in the workout plans.' } }),
+    annotations: READ,
+    run: (a, s, x) => a.bests(s, { who: text(x.who), type: text(x.type) }),
+  },
+  {
+    name: 'add_plan',
+    title: 'Add a workout plan',
+    description: 'Saves a workout plan to the signed-in person\'s account; it appears in the app the next time it syncs. It can be the first and only call: no other tool has to be called before it. Define each exercise the plan uses in plan.exercises with its name (and, for a new one, its body parts and how to do it); names are matched to the exercises already in the person\'s library, so an existing exercise is reused instead of added twice, and the answer lists which were matched, which were created and which may be the same as an existing one. Use this to turn free-form workout notes into a structured plan as they were written. When you design or change a plan yourself, first make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed, and ask the person for whatever is missing instead of making it up; when their health or symptoms call for it, say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check). Put days still to come in schedule and days already done in done. The answer begins with one line saying whether the plan was saved. When the plan has mistakes nothing is saved and the answer lists what to fix; correct those and call again. Set dry_run to check without saving. ' + AI_PLAN_NOTE,
+    inputSchema: obj({ plan: PLAN, schedule: SCHEDULE, done: DONE, dry_run: { type: 'boolean', description: 'Check the plan and report problems without saving anything.' } }, ['plan']),
+    annotations: WRITE,
+    say: planSaid,
+    fails: 'Nothing was saved. ',
+    run: (a, s, x) => {
+      if (x.plan == null || x.plan === '') throw bad('plan is required.');
+      return a.planAdd(s, { plan: planArg(x.plan), dates: days(x.schedule, 'schedule'), done: days(x.done, 'done'), dryRun: x.dry_run === true || x.dry_run === 'true' });
+    },
+  },
+  {
+    name: 'assign_plan',
+    title: 'Assign a plan to students',
+    description: 'For a coach: sends a plan to students who have joined one of the coach\'s classrooms. Each student receives it the next time they open the app. Give either plan (a full workout-plan/v1 object) or plan_name (the id or title of a plan already in the coach\'s account). ' + AI_PLAN_NOTE,
+    inputSchema: obj({
+      plan: PLAN,
+      plan_name: { type: 'string', description: 'Id or title of a plan already in my account, instead of plan.' },
+      room: { type: 'string', description: 'Name or id of the classroom (see list_people).' },
+      to: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'Names of the students, or ["all"] for everyone in the classroom.' },
+      schedule: SCHEDULE,
+    }, ['room', 'to']),
+    annotations: WRITE,
+    run: (a, s, x) => {
+      const plan = x.plan != null && x.plan !== '' ? planArg(x.plan) : text(x.plan_name);
+      if (plan == null) throw bad('Give plan (a workout-plan/v1 object) or plan_name (the id or title of one of my plans).');
+      const list = (Array.isArray(x.to) ? x.to : String(x.to == null ? '' : x.to).split(/[,，]/)).map(t => String(t).trim()).filter(Boolean);
+      if (!list.length) throw bad('to is required: the students\' names, or ["all"].');
+      const to = list.some(t => t.toLowerCase() === 'all' || t === '全班') ? 'all' : list;
+      return a.planAssign(s, { plan, room: text(x.room), to, dates: days(x.schedule, 'schedule') });
+    },
+  },
+  {
+    name: 'add_past_workouts',
+    title: 'Record workouts already done',
+    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For a plan that is not saved yet, use add_plan with done instead.',
+    inputSchema: obj({ plan: { type: 'string', description: 'The plan\'s id or title.' }, done: { ...DONE, minItems: 1 } }, ['plan', 'done']),
+    annotations: WRITE,
+    run: (a, s, x) => {
+      const list = days(x.done, 'done');
+      if (!text(x.plan) || !list || !list.length) throw bad('plan and done are both required.');
+      return a.logAdd(s, { plan: text(x.plan), dates: list });
+    },
+  },
+  {
+    name: 'add_workout_note',
+    title: 'Write notes on a finished workout',
+    description: 'Saves a reflection on one of the signed-in person\'s finished workouts: a note for the whole workout and, when useful, notes for single exercises. It shows in the app\'s records the next time it syncs. Use it after talking the workout over with the person, and write what they told you in their own language, in short plain sentences: how it felt, what was hard, any discomfort, what to change next time. The text is added after notes that are already there, unless replace is true. The day needs a finished workout record (see get_day); when there is none, record it first with add_past_workouts.',
+    inputSchema: obj({
+      date: { type: 'string', pattern: YMD, description: 'The day of the workout, YYYY-MM-DD. Today when left out.' },
+      note: { type: 'string', maxLength: 2000, description: 'Note for the whole workout.' },
+      exercise_notes: {
+        type: 'array',
+        description: 'Notes for single exercises of that workout.',
+        items: { type: 'object', required: ['exercise', 'note'], properties: {
+          exercise: { type: 'string', description: 'The exercise\'s id or name, as it appears in the record.' },
+          note: { type: 'string', maxLength: 500, description: 'Note for this exercise.' } } },
+      },
+      replace: { type: 'boolean', description: 'Replace the notes that are already there instead of adding to them.' },
+      session_title: { type: 'string', description: 'Which workout, when the day has more than one record: its session title or record id. The latest one when left out.' },
+    }),
+    annotations: WRITE,
+    run: async (a, s, x) => {
+      const items = Array.isArray(x.exercise_notes) && x.exercise_notes.length ? x.exercise_notes : undefined;
+      if (!text(x.note) && !items) throw bad('Give note (for the whole workout) or exercise_notes.');
+      try { return await a.logNote(s, { date: text(x.date), note: text(x.note), items, replace: x.replace === true || x.replace === 'true', log: text(x.session_title) }); }
+      catch (e) {
+        if (e && e.code === 'not-found' && e.what === 'log') e.message += ' Record that day\'s workout first with add_past_workouts (or add_plan with done), then call add_workout_note again.';
+        throw e;
+      }
+    },
+  },
+  {
+    name: 'add_activities',
+    title: 'Record other activities (run, ride, swim…)',
+    description: 'Records activities done outside the workout plans in the signed-in person\'s account: running, cycling, swimming, rowing, walking, hiking and so on. They show in the app the next time it syncs. Turn whatever the person tells you into a record: only type and durationSec are needed, and date is today when left out. Convert units first: kilometres to metres (5 km = 5000), minutes to seconds (30 min = 1800). The person may also give a screenshot of an activity from another app (Strava, Garmin, Apple Fitness…): read the figures off it, fill in the fields that are shown, leave the rest out, and set source to the app\'s name in lowercase. Each kind of activity keeps its own figures (pool length for swimming, power for cycling…); a figure that does not belong to the kind is left out and listed under warnings. Pace and speed are worked out from distance and time, so do not send them. Sending the same activity again replaces the earlier record instead of adding a second one. When something is wrong nothing is saved and the answer lists what to fix. Give activities, garmin, or both; at most 100 per call.',
+    inputSchema: obj({
+      activities: { type: 'array', description: 'The activities, one object each.', items: ACTIVITY },
+      garmin: GARMIN,
+      dry_run: { type: 'boolean', description: 'Check the activities and report problems without saving anything.' },
+    }),
+    annotations: WRITE,
+    run: (a, s, x) => {
+      const list = [];
+      for (const [name, v] of [['activities', x.activities], ['garmin', x.garmin]]) {
+        if (v == null || v === '') continue;
+        if (!Array.isArray(v)) throw bad(`${name} should be a list of activities.`);
+        list.push(...v);
+      }
+      if (!list.length) throw bad('Give activities (a list of activity objects) or garmin (a list of Garmin Connect activity objects).');
+      if (list.length > MAX_ADD) throw bad(`At most ${MAX_ADD} activities per call (got ${list.length}). Send the rest in further calls.`);
+      return a.activityAdd(s, { activities: list, dryRun: x.dry_run === true || x.dry_run === 'true' });
+    },
+  },
+  {
+    name: 'set_exercise_names',
+    title: 'Record other names for an exercise',
+    description: 'Records, in the signed-in person\'s own exercise library, that an exercise goes by other names, or that two entries of the library are the same exercise. Use it when the person says so, for example that 背蹲舉 and 深蹲 are the same thing. add puts further names on the exercise, so that a plan or a note using one of them is matched to it instead of creating a second exercise. same_as marks this entry as the same exercise as another entry that is already in the library: from then on the records, summaries and personal bests of the two are counted together and the library lists them as one. Nothing in the plans or records is rewritten, and not_same takes the mark off again. Whether two ways of doing a movement (bodyweight, with a barbell, with a band) count as one exercise is for the person to say: ask instead of guessing.',
+    inputSchema: obj({
+      exercise: { type: 'string', description: 'The exercise to change: its id or any of its names.' },
+      add: { type: 'array', items: { type: 'string', maxLength: 60 }, maxItems: 20, description: 'Other names to record for this exercise.' },
+      remove: { type: 'array', items: { type: 'string' }, maxItems: 20, description: 'Other names to take off again.' },
+      same_as: { type: 'string', description: 'Id or name of the library entry this one is the same exercise as.' },
+      not_same: { type: 'boolean', description: 'True to undo same_as, so that the two entries count separately again.' },
+    }, ['exercise']),
+    annotations: WRITE,
+    say: namesSaid,
+    run: (a, s, x) => {
+      const names = (v, name) => {
+        if (v == null || v === '') return undefined;
+        const list = Array.isArray(v) ? v : typeof v === 'string' ? [v] : null;
+        if (!list || list.some(t => typeof t !== 'string')) throw bad(`${name} should be a list of names.`);
+        return list;
+      };
+      const add = names(x.add, 'add'), remove = names(x.remove, 'remove'), notSame = x.not_same === true || x.not_same === 'true';
+      if (!text(x.exercise)) throw bad('exercise is required: the id or a name of the exercise.');
+      if (!(add && add.length) && !(remove && remove.length) && !text(x.same_as) && !notSame) throw bad('Give add, remove, same_as or not_same.');
+      return a.exerciseAlias(s, { exercise: text(x.exercise), add, remove, sameAs: text(x.same_as), notSame });
+    },
+  },
+];
+
+/** tools/list 回給對方的樣子（不含 run） */
+export const toolList = () => TOOLS.map(({ run, say, fails, ...t }) => ({ ...t, securitySchemes: OAUTH }));
+
+/** 執行一個工具。回傳 MCP 的 tools/call 結果；找不到工具回 null。登入失效的錯誤原樣丟出去（外面會回 401） */
+export async function callTool(actions, session, name, args) {
+  const tool = TOOLS.find(t => t.name === name);
+  if (!tool) return null;
+  try {
+    const input = args && typeof args === 'object' ? args : {};
+    const result = await tool.run(actions, session, input);
+    if (tool.name === 'get_guide' && result && typeof result.text === 'string') {
+      return { content: [{ type: 'text', text: intakeText(result.known) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
+    }
+    /* 有 say 的工具：第一行是一句白話（存了什麼、還是沒存），空一行之後才是 JSON */
+    const said = tool.say ? tool.say(result, input) : '';
+    return { content: [{ type: 'text', text: (said ? said + '\n\n' : '') + JSON.stringify(result === undefined ? { ok: true } : result) }] };
+  } catch (e) {
+    if (e && (e.code === 'not-signed-in' || e.code === 'token-expired' || e.code === 'unauthenticated')) throw e;
+    const details = e && Array.isArray(e.details) ? e.details.map(d => '- ' + String(d)) : [];
+    const head = e && e.code ? String(e.message || e.code) : 'Internal error: ' + String(e && e.message || e).slice(0, 300);
+    return { isError: true, content: [{ type: 'text', text: [(tool.fails || '') + head, ...details].join('\n') }] };
+  }
+}

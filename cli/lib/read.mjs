@@ -1,5 +1,6 @@
 // 讀一個人的動作、課表、紀錄、排好的日子，整理成給人（和 AI）看的樣子。這個檔案只讀不寫。
 // 雲端上每一筆是 { id, d: 整筆資料的 JSON 字串, _u, _s }，跟網頁同步用的是同一份。
+import { libraryGroups, aliasesOf } from './exercise-names.mjs';
 
 const pad = n => String(n).padStart(2, '0');
 export const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -33,11 +34,13 @@ export async function loadSchedule(session, uid) {
 }
 
 /* ---------- 動作 ---------- */
-/** 動作庫：照名字排；照片、影片那些很大或只有本機才有的東西不列 */
+/** 動作庫：照名字排；照片、影片那些很大或只有本機才有的東西不列。
+    aliases 是這個動作的其他名稱；本人說「跟它是同一個」的動作不另外列，收在它的 same 裡（id、名稱、那個動作自己的其他名稱） */
 export function exercisesOut(records) {
   const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)));
-  return records.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-Hant'))
-    .map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId }));
+  return libraryGroups(records).sort((a, b) => String(a.exercise.name).localeCompare(String(b.exercise.name), 'zh-Hant'))
+    .map(({ exercise: e, aliases, same }) => clean({ id: e.id, name: e.name, aliases, same: same.map(x => clean({ id: x.id, name: x.name, aliases: aliasesOf(x) })),
+      bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId }));
 }
 
 /* ---------- 課表 ---------- */
@@ -110,7 +113,7 @@ export function pickLogs(logs, { since, until, days, work = true, today = ymd() 
 export function logOut(l) {
   return { id: l.id, date: l.date, weekday: '週' + WD[parseYmd(l.date).getDay()], planId: l.planId, planTitle: l.planTitle, sessionId: l.sessionId, sessionTitle: l.sessionTitle, status: l.status,
     startedAt: l.startedAt, endedAt: l.endedAt, ...(l.backfilled ? { backfilled: true } : {}), ...(l.note ? { note: l.note } : {}),
-    items: (l.items || []).map(it => ({ exerciseId: it.exerciseId, name: it.name, ...(it.bodyParts && it.bodyParts.length ? { bodyParts: it.bodyParts } : {}),
+    items: (l.items || []).map(it => ({ exerciseId: it.exerciseId, name: it.name, ...(it.loggedAs ? { loggedAs: it.loggedAs } : {}), ...(it.bodyParts && it.bodyParts.length ? { bodyParts: it.bodyParts } : {}),
       planned: it.planned ? { sets: it.planned.sets, ...(it.planned.durationSec != null ? { durationSec: it.planned.durationSec } : { reps: it.planned.reps }), ...(it.planned.perSide ? { perSide: true } : {}), ...(it.planned.weightKg ? { weightKg: it.planned.weightKg } : {}) } : null,
       sets: (it.sets || []).map(x => ({ ...(x.durationSec != null ? { durationSec: x.durationSec } : { reps: x.reps }), ...(x.weightKg ? { weightKg: x.weightKg } : {}), ...(x.elapsedSec ? { elapsedSec: x.elapsedSec } : {}) })),
       ...(it.skipped ? { skipped: true } : {}), ...(it.note ? { note: it.note } : {}) })) };

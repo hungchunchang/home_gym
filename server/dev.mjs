@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+// 在這台電腦上把整個伺服器跑起來（測試和開發用）。只要 Node 22 以上，不用裝任何東西：
+//   node server/dev.mjs --port 8800 --site _site [--db 檔案] [--no-migrations]
+// 跑的就是 server/worker.mjs 那一支；Cloudflare 給的兩樣東西在這裡用 Node 內建的代替：
+//   資料庫（D1）  → Node 內建的 SQLite（node:sqlite），包成 D1 的樣子（prepare().bind().first()/all()/run()、batch()）
+//   靜態檔案      → --site 那個資料夾（/ 給 index.html）
+// 只聽 127.0.0.1。設定從環境變數拿：GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、TIMEZONE、DEV_LOGIN（=1 開測試用的登入）、
+// GOOGLE_AUTH_URL、GOOGLE_TOKEN_URL（測試的時候把 Google 換成假的）。
+// --db 不給的話資料放在記憶體裡，關掉就沒了。每個回應會多一個 x-d1-statements：這個請求用了幾次資料庫查詢。
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { DatabaseSync } from 'node:sqlite';
+import worker from './worker.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const counter = new AsyncLocalStorage();   // 這個請求用了幾次查詢
+
+/** 把 Node 內建的 SQLite 包成 D1 的樣子（只包伺服器用到的那幾個）。file 是檔案路徑或 ':memory:' */
+export function openDb(file = ':memory:') {
+  const db = new DatabaseSync(file);
+  db.exec('PRAGMA busy_timeout = 5000');
+  if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
+  const pause = () => new Promise(r => setImmediate(r));   // 真的 D1 每一次查詢都要等網路；這裡也讓出去一下，同時進來的請求才會真的交錯
+  // D1 的參數寫成 ?1、?2（同一個可以用好幾次）；Node 內建的 SQLite 要用名字給（{ '?1': 值 }）才對得上
+  const params = (sql, args) => (/\?\d/.test(sql) ? [Object.fromEntries(args.map((v, i) => ['?' + (i + 1), v]))] : args);
+  const exec = (sql, args) => { const box = counter.getStore(); if (box) box.n++; return { results: db.prepare(sql).all(...params(sql, args)), success: true, meta: {} }; };
+  class Statement {
+    constructor(sql, args = []) { this.sql = sql; this.args = args; }
+    bind(...args) { return new Statement(this.sql, args); }
+    async all() { await pause(); return exec(this.sql, this.args); }
+    async run() { return this.all(); }
+    async first(column) { const row = (await this.all()).results[0]; return row === undefined ? null : column ? row[column] : row; }
+  }
+  return {
+    prepare: sql => new Statement(sql),
+    /** 幾句一起做：有一句失敗就全部不算 */
+    async batch(list) {
+      await pause();
+      db.exec('BEGIN IMMEDIATE');
+      try { const out = list.map(s => exec(s.sql, s.args)); db.exec('COMMIT'); return out; }
+      catch (e) { db.exec('ROLLBACK'); throw e; }
+    },
+    async exec(sql) { db.exec(sql); return { count: 0, duration: 0 }; },
+    close() { db.close(); },
+    raw: db,
+  };
+}
+/** 把 migrations 資料夾裡還沒跑過的 .sql 照檔名順序跑一遍（跑過的記在 d1_migrations，跟 wrangler 一樣） */
+export function migrate(d1, dir = path.join(HERE, 'migrations')) {
+  const db = d1.raw;
+  db.exec('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)');
+  const done = new Set(db.prepare('SELECT name FROM d1_migrations').all().map(r => r.name));
+  for (const name of fs.readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+    if (done.has(name)) continue;
+    db.exec('BEGIN');
+    try { db.exec(fs.readFileSync(path.join(dir, name), 'utf8')); db.prepare('INSERT INTO d1_migrations (name) VALUES (?)').run(name); db.exec('COMMIT'); }
+    catch (e) { db.exec('ROLLBACK'); throw e; }
+  }
+}
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.pdf': 'application/pdf',
+};
+/** 靜態檔案（env.ASSETS 的替身）：root 資料夾裡的檔案，/ 給 index.html；檔名可以是中文 */
+export function openAssets(root) {
+  const base = root ? path.resolve(root) : null;
+  const text = (status, body) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return {
+    async fetch(request) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return text(405, 'Method Not Allowed');
+      let name;
+      try { name = decodeURIComponent(new URL(request.url).pathname); } catch (e) { return text(400, 'Bad Request'); }
+      if (!base || name.includes('\0')) return text(404, 'Not Found');
+      let file = path.join(base, name);
+      if (file !== base && !file.startsWith(base + path.sep)) return text(404, 'Not Found');   // 不能跑到資料夾外面
+      try {
+        if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+        const body = fs.readFileSync(file);
+        return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers: { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': String(body.length), 'cache-control': 'no-cache' } });
+      } catch (e) { return text(404, 'Not Found'); }
+    },
+  };
+}
+
+/** 開始聽。回傳 { server, db, url, close() } */
+export function serve({ port, site, db: file = ':memory:', migrations = true, env: extra = {} } = {}) {
+  const db = openDb(file);
+  if (migrations) migrate(db);
+  const e = process.env;
+  const env = { DB: db, ASSETS: openAssets(site), GOOGLE_CLIENT_ID: e.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: e.GOOGLE_CLIENT_SECRET, TIMEZONE: e.TIMEZONE || 'Asia/Taipei',
+    DEV_LOGIN: e.DEV_LOGIN, GOOGLE_AUTH_URL: e.GOOGLE_AUTH_URL, GOOGLE_TOKEN_URL: e.GOOGLE_TOKEN_URL, ...extra };
+  const server = http.createServer(async (req, res) => {
+    try {
+      const host = req.headers.host || '';
+      if (!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) { res.writeHead(421, { 'content-type': 'text/plain' }).end('這個伺服器只給這台電腦自己用'); return; }
+      const chunks = []; let size = 0;
+      for await (const c of req) { size += c.length; if (size > 16 * 1024 * 1024) { res.writeHead(413).end(); return; } chunks.push(c); }
+      const headers = new Headers();
+      for (let i = 0; i < req.rawHeaders.length; i += 2) headers.append(req.rawHeaders[i], req.rawHeaders[i + 1]);
+      const init = { method: req.method, headers };
+      if (req.method !== 'GET' && req.method !== 'HEAD') init.body = Buffer.concat(chunks);
+      const box = { n: 0 }, later = [];
+      const ctx = { waitUntil: p => { later.push(Promise.resolve(p).catch(() => {})); }, passThroughOnException() {} };
+      const out = await counter.run(box, async () => { const r = await worker.fetch(new Request(`http://${host}${req.url}`, init), env, ctx); await Promise.all(later); return r; });
+      const body = Buffer.from(await out.arrayBuffer());
+      const head = {};
+      out.headers.forEach((v, k) => { if (k !== 'set-cookie') head[k] = v; });
+      const cookies = out.headers.getSetCookie();
+      if (cookies.length) head['set-cookie'] = cookies;
+      head['x-d1-statements'] = String(box.n);
+      res.writeHead(out.status, head);
+      res.end(req.method === 'HEAD' ? undefined : body);
+    } catch (err) {
+      console.error(err);
+      if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('本機伺服器出錯了');
+    }
+  });
+  server.listen(port, '127.0.0.1');
+  return { server, db, url: `http://127.0.0.1:${port}`, close: () => new Promise(r => { server.close(() => { db.close(); r(); }); server.closeAllConnections(); }) };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2), opt = name => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : undefined; };
+  const port = Number(opt('port') || 8800), site = opt('site'), file = opt('db') || ':memory:';
+  if (!Number.isInteger(port) || port < 1 || port > 65535) { console.error('用法：node server/dev.mjs --port 8800 --site _site [--db 檔案] [--no-migrations]'); process.exit(2); }
+  if (site && !fs.existsSync(site)) { console.error(`找不到資料夾：${site}`); process.exit(2); }
+  const s = serve({ port, site, db: file, migrations: !args.includes('--no-migrations') });
+  s.server.on('listening', () => console.log(`HomeGym家裡健身（本機）：${s.url}/　資料：${file === ':memory:' ? '記憶體（關掉就沒了）' : file}${site ? '' : '　（沒有給 --site，只有 /api 和 /auth）'}`));
+  s.server.on('error', err => { console.error(err.code === 'EADDRINUSE' ? `${port} 這個埠有別的程式在用。` : err); process.exit(1); });
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => s.close().then(() => process.exit(0)));
+}
