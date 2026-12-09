@@ -304,22 +304,22 @@ const TOOLS = () => {
   const two = await A.ev(async id => {
     const its = __mem(id).items.filter(i => i.exerciseId === 'gx-squat'), want = setsText({ ...its[0], sets: its.flatMap(i => i.sets) });
     await __t.go('#/exercise/gx-squat');
-    const head = (document.querySelector('#main .sec h2') ? [...document.querySelectorAll('#main .sec h2')].map(e => e.textContent).find(t => /訓練紀錄/.test(t)) : '') || '';
+    const tb = [...document.querySelectorAll('#main .ex-tabs .rtab')].find(b => b.firstChild.textContent === '紀錄'), head = tb ? `${tb.firstChild.textContent} ${tb.querySelector('small').textContent}` : '';
     const row = [...document.querySelectorAll('#main tbody tr')].map(r => [...r.children].map(c => c.textContent.trim())).find(r => r.includes('早上重訓（Garmin）'));
     await __stats({ tab: 'all', last: 'all', unit: 'ex', exId: 'gx-squat', detail: true });
     const p = __panel(), rows = [...document.querySelectorAll('.rsplit > .rpanel tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim());
     const tot = exerciseTotals().find(r => r.id === 'gx-squat');
     return { parts: its.length, n: its.reduce((k, i) => k + i.sets.length, 0), want, head, row, h2: document.querySelector('.rsplit > .rpanel h2').textContent, rows, sub: p.sub, tot: tot && { n: tot.n, count: tot.count }, bad: __bad() };
   }, L1id);
-  check('G8f both renamed segments count: the exercise page says "做過 2 次" and its Garmin row lists every set of both segments; the each-exercise panel says "做過 2 次" with the same row and the newest-time line counts both; totals count the Garmin day once',
-    two.parts === 2 && two.n === 5 && /^5 組：/.test(two.want) && two.head === '訓練紀錄（做過 2 次）' && two.row && two.row[2] === two.want
+  check('G8f both renamed segments count: the exercise page\'s 紀錄 tab says "2 次" and its Garmin row lists every set of both segments; the each-exercise panel says "做過 2 次" with the same row and the newest-time line counts both; totals count the Garmin day once',
+    two.parts === 2 && two.n === 5 && /^5 組：/.test(two.want) && two.head === '紀錄 2 次' && two.row && two.row[2] === two.want
     && two.h2 === '做過 2 次' && two.rows.some(r => r.includes(two.want)) && /5 組/.test(two.sub) && two.tot && two.tot.n === 2 && !two.bad.length, two);
   const wide2 = [];
   for (const [w, hh] of [[1728, 1000], [1280, 860], [390, 844]]) {
     await A.size(w, hh);
     const d = await A.ev(async x => { await __stats({ day: x, pick: 1 }); const o = { over: __t.overflow(), bad: __bad(), balls: __day().balls.map(b => b.name) }; __show(document.querySelector('.rsplit > .rpanel')); return o; }, D1);
     await sleep(200); await A.shot(path.join(OUT, `renamed-day-${w}.png`));
-    const h = await A.ev(async () => { await __t.go('#/exercise/gx-squat'); const t = [...document.querySelectorAll('#main .sec h2')].find(e => /訓練紀錄/.test(e.textContent)); if (t) t.scrollIntoView(); return { over: __t.overflow(), bad: __bad() }; });
+    const h = await A.ev(async () => { exTabNext = 'rec'; await __t.go('#/exercise/gx-squat'); const t = document.querySelector('#main #exp-rec .tbl'); if (t) t.scrollIntoView(); return { over: __t.overflow(), bad: __bad() }; });
     await sleep(200); await A.shot(path.join(OUT, `renamed-history-${w}.png`));
     wide2.push({ w, d, h });
   }
