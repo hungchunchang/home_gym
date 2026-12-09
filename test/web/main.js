@@ -276,6 +276,33 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     }
     const wk = await ev(async d => { homeSel.date = d; await __t.go('#/plans'); await __t.go('#/'); const bs = [...document.querySelectorAll('.wk-btn')]; return { rows: new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size, clipped: bs.filter(b => { const d0 = b.querySelector('.d'); return d0.scrollWidth > d0.clientWidth + 1; }).length, nav: [...document.querySelectorAll('.wk-nav > *')].map(x => Math.round(x.getBoundingClientRect().top)) }; }, TODAY);
     check(`J ${w}px: no sideways overflow on the training plan, plans, pick mode and a plan page; day labels are not cut off`, Object.values(res).every(v => v <= 0) && wk.clipped === 0, { res, wk });
+    if (w === 390) {
+      /* 手機的七天：一排七個小格子（星期、日期，有排訓練的日子下面一個點），不寫「休息」或課表名稱；選到的那一天是深色、點是白的 */
+      const cells = await ev(async d => { homeSel.date = d; await __t.go('#/plans'); await __t.go('#/'); const bs = [...document.querySelectorAll('.wk-btn')], vis = e => e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+        return { n: bs.length, rows: new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size, w: new Set(bs.map(b => Math.round(b.getBoundingClientRect().width))).size,
+          txt: bs.map(b => [b.querySelector('.w'), b.querySelector('.n')].filter(vis).map(x => x.textContent).join(' ')), dots: bs.map(b => vis(b.querySelector('.dot')) && getComputedStyle(b.querySelector('.dot')).backgroundColor !== 'rgba(0, 0, 0, 0)'),
+          words: bs.filter(b => vis(b.querySelector('.d')) || vis(b.querySelector('.t'))).length, dates: bs.map(b => b.dataset.date), onDot: getComputedStyle(document.querySelector('.wk-btn.on .dot')).backgroundColor, over: __t.overflow(),
+          range: getComputedStyle(document.querySelector('.wk-range .sh')).display !== 'none' ? document.querySelector('.wk-range .sh').textContent : null, navBtns: [...document.querySelectorAll('.wk-pin .wk-nav > .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), b.textContent.trim()]; }) }; }, WED);
+      const dExp = cells.dates.map(x => x === TODAY ? '今天 ' + +x.slice(8) : '一二三四五六日'[cells.dates.indexOf(x)] + ' ' + +x.slice(8));
+      const hasTrain = await ev(ds => ds.map(x => !!dayInfo(x)), cells.dates);
+      check('J2 390: the week is one row of seven equal small cells, each showing only the weekday (or 今天) and the date number, with a dot under the days that have training (white on the chosen day); no "休息" or session names; the week buttons are round arrows and the range is short (12/7 – 12/13)',
+        cells.n === 7 && cells.rows === 1 && cells.w === 1 && JSON.stringify(cells.txt) === JSON.stringify(dExp) && JSON.stringify(cells.dots) === JSON.stringify(hasTrain) && hasTrain.some(Boolean) && hasTrain.some(x => !x) && cells.words === 0 && cells.onDot === 'rgb(255, 255, 255)' && cells.over <= 0
+        && /^\d{1,2}\/\d{1,2} – \d{1,2}\/\d{1,2}$/.test(cells.range) && cells.navBtns.length === 2 && cells.navBtns.every(b => b[0] === b[1] && b[0] <= 44) && cells.navBtns[0][2] === '上一週' && cells.navBtns[1][2] === '下一週', { cells, dExp, hasTrain });
+      /* 捲動的時候只有課表在動：換週的那一排和七天黏在上面那一條的下面 */
+      const pin = await ev(async () => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; }, bar = document.querySelector('#topbar').getBoundingClientRect();
+        window.scrollTo(0, 0); await __t.frames(2); const a = { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), bar: Math.round(bar.bottom) };
+        window.scrollTo(0, 500); await __t.frames(2); const b = { y: Math.round(scrollY), nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), bar: Math.round(document.querySelector('#topbar').getBoundingClientRect().bottom), pin: r('.wk-pin') };
+        const hit = document.elementFromPoint(innerWidth / 2, b.strip[0] + b.strip[1] / 2), onTop = !!(hit && hit.closest('.wk'));
+        window.scrollTo(0, 0); await __t.frames(2); return { a, b, onTop }; });
+      await ev(async () => { window.scrollTo(0, 500); await __t.frames(2); }); await p.shot(path.join(OUT, 'home-scrolled-390.png')); await ev(async () => { window.scrollTo(0, 0); await __t.frames(2); });
+      check('J3 390: scrolling the training plan moves only the plan: the week row and the seven days stay put right under the top bar (and stay on top of the list), the title bar stays at the top',
+        pin.b.y === 500 && pin.a.bar === 52 && pin.b.bar === 52 && pin.b.pin[0] === 52 && pin.b.nav[0] === pin.a.nav[0] && pin.b.strip[0] === pin.a.strip[0] && pin.b.head[0] === pin.a.head[0] - 500 && pin.onTop, pin);
+    } else {
+      /* 電腦：七天跟以前一樣（星期・日期、下面寫課表名稱或休息），沒有點；換週那一排不黏在上面 */
+      const dk = await ev(async d => { homeSel.date = d; await __t.go('#/plans'); await __t.go('#/'); const bs = [...document.querySelectorAll('.wk-btn')], vis = e => e && getComputedStyle(e).display !== 'none'; window.scrollTo(0, 400); await __t.frames(2); const pos = getComputedStyle(document.querySelector('.wk-pin')).position, top = Math.round(document.querySelector('.wk-nav').getBoundingClientRect().top); window.scrollTo(0, 0); await __t.frames(2);
+        return { d: bs.every(b => vis(b.querySelector('.d')) && vis(b.querySelector('.t'))), small: bs.some(b => vis(b.querySelector('.w')) || vis(b.querySelector('.n')) || vis(b.querySelector('.dot'))), rest: bs.some(b => b.querySelector('.t').textContent === '休息'), long: getComputedStyle(document.querySelector('.wk-range .lg')).display !== 'none', pos, top }; }, WED);
+      check(`J2 ${w}px: the days look as before (weekday・date with the session name or 休息 under it, no dots) and the week row is not pinned`, dk.d && !dk.small && dk.rest && dk.long && dk.pos === 'static' && dk.top < 0, dk);
+    }
   }
   // ---------- K. 哨子聲（瀏覽器是靜音的，只檢查解得出來、放得出去） ----------
   st = await ev(async () => { S.settings.sound = true; whistle(); const buf = await _whistle; whistle(true); await __t.idle(200); return { dur: Math.round(buf.duration * 100) / 100, ch: buf.numberOfChannels, peak: Math.round(Math.max(...buf.getChannelData(0).slice(0, 30000).map(Math.abs)) * 100) / 100, calls: [viewTrain.toString().includes('whistle(true)'), !/beep\(|chime\(/.test(viewTrain.toString())], test: viewSettings.toString().includes('whistle()') }; });
@@ -450,10 +477,14 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('P1 in the day panel every exercise row (done or not) is a link to that exercise', st.n === 12 && st.links === 12 && st.arrows === 12 && /^#\/exercise\/.+/.test(st.href) && st.more.join('|') === '到每日看這一天|修改這一天的紀錄', st);
   const eyeBefore = st.eye;
   await ev(async () => { document.querySelector('.rsplit > .rpanel .rplist').scrollIntoView(); const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 0; document.querySelectorAll('.rplist a.rpitem')[2].click(); await __t.idle(500); });
-  st = await ev(() => ({ hash: location.hash, h1: document.querySelector('#main h1').textContent, back: document.querySelector('#back-btn').disabled, label: document.querySelector('#back-btn').textContent.trim(), tab: (document.querySelector('#tabs .tab.on') || {}).textContent }));
-  check('P2 clicking a row opens that exercise\'s page, and the "back" button is available', st.hash === '#/exercise/' + info.ids[2] && st.h1 === info.names[2] && st.back === false && st.label === '上一頁', st);
+  st = await ev(() => { const b = document.querySelector('#back-d'), cs = getComputedStyle(b), r = b.getBoundingClientRect(), bar = document.querySelector('#acctbar').getBoundingClientRect();
+    return { hash: location.hash, h1: document.querySelector('#main h1').textContent, shown: !b.hidden && r.width > 0, label: b.textContent.trim(), aria: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), tab: (document.querySelector('#tabs .tab.on') || {}).textContent,
+      border: cs.borderTopWidth, bg: cs.backgroundColor, small: parseFloat(cs.fontSize) < parseFloat(getComputedStyle(document.body).fontSize), oneLine: r.height <= parseFloat(cs.lineHeight || 0) * 1.5 || r.height <= 2.8 * parseFloat(getComputedStyle(document.documentElement).fontSize), inBar: r.top >= bar.top && r.bottom <= bar.bottom, left: Math.round(r.left - bar.left), mainTop: Math.round(document.querySelector('#main').getBoundingClientRect().top), phone: !document.querySelector('#back-m').hidden && document.querySelector('#back-m').getClientRects().length > 0 }; });
+  check('P2 clicking a row opens that exercise\'s page, and "‹ 紀錄" (the page it came from) shows at the top left of the content: one line of small link text, no box, no border', st.hash === '#/exercise/' + info.ids[2] && st.h1 === info.names[2] && st.shown && st.label === '紀錄' && st.aria === '回到紀錄' && st.svg && st.border === '0px' && st.bg === 'rgba(0, 0, 0, 0)' && st.small && st.oneLine && st.inBar && st.left <= 50 && !st.phone && st.tab === '動作影片', st);
+  const mainNoBack = await ev(async () => { await __t.go('#/library'); const o = { top: Math.round(document.querySelector('#main').getBoundingClientRect().top), back: !document.querySelector('#back-d').hidden }; history.back(); await __t.until(() => /^#\/exercise\//.test(location.hash), 2000, 15); await __t.idle(300); return o; });
+  check('P2b the back link takes no room of its own: the content starts at the same height on a menu page without it', !mainNoBack.back && mainNoBack.top === st.mainTop, { mainNoBack, withBack: st.mainTop });
   await p.shot(path.join(OUT, 'exercise-back-1728.png'));
-  await ev(async () => { document.querySelector('#back-btn').click(); await __t.idle(600); });
+  await ev(async () => { history.back(); await __t.until(() => location.hash === '#/stats', 2000, 15); await __t.idle(600); });
   st = await ev(() => ({ hash: location.hash, tab: statsState.tab, on: document.querySelector('.rtab.on').textContent.trim(), eye: (document.querySelector('.rsplit > .rpanel .rbig-eye') || {}).textContent }));
   check('P3 "back" returns to the records page exactly as it was (same view, same day in the panel)', st.hash === '#/stats' && st.tab === 'month' && st.on === '月' && st.eye === eyeBefore, st);
   await ev(async () => { await __t.click('到每日看這一天'); await __t.idle(400); });
@@ -463,22 +494,41 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   const yLib = await ev(() => window.scrollY);
   await ev(async () => { const a = [...document.querySelectorAll('#main a[href^="#/exercise/"], #main a[href^="#/catalog/"]')].find(x => x.getBoundingClientRect().top > 0); a.click(); await __t.idle(500); });
   const yAfter = await ev(() => [location.hash.slice(0, 5), window.scrollY]);
-  await ev(async () => { document.querySelector('#back-btn').click(); await __t.idle(700); });
-  st = await ev(() => ({ hash: location.hash, y: window.scrollY }));
-  check('P5 "back" also puts the page back at the place it was scrolled to (a new page starts at the top)', yLib > 300 && yAfter[1] === 0 && st.hash === '#/library' && Math.abs(st.y - yLib) <= 2, { yLib, yAfter, st });
+  const backLib = await ev(() => document.querySelector('#back-d').textContent.trim());
+  await ev(async () => { document.querySelector('#back-d').click(); await __t.idle(700); });
+  st = await ev(() => ({ hash: location.hash, y: window.scrollY, backLib: document.querySelector('#back-d').hidden }));
+  check('P5 from 動作影片 the link reads "‹ 動作影片"; pressing it puts the page back at the place it was scrolled to (a new page starts at the top), and on 動作影片 (a menu page) there is no back link', backLib === '動作影片' && yLib > 300 && yAfter[1] === 0 && st.hash === '#/library' && Math.abs(st.y - yLib) <= 2 && st.backLib, { backLib, yLib, yAfter, st });
   {
     const q = await open(FILE, 'fresh', { pre: PRE });
-    const a = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, !!document.querySelector('#back-btn svg')]);
+    const vis = () => [...document.querySelectorAll('.back-link')].filter(x => !x.hidden && x.getClientRects().length).map(x => x.id + '=' + x.textContent.trim()).join('|');
+    const a = await q.ev(v => [eval(v)(), navIdx, document.querySelectorAll('.back-link svg').length], vis.toString());
     await q.ev(async () => { await __t.go('#/plans'); });
-    const b = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, location.hash]);
-    await q.ev(async () => { document.querySelector('#back-btn').click(); await __t.idle(500); });
-    const c = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, location.hash, !!document.querySelector('.home')]);
-    await q.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings'); document.querySelector('#back-btn').click(); await __t.idle(500); });
-    const d = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, location.hash]);
+    const b = await q.ev(v => [eval(v)(), navIdx, location.hash], vis.toString());
+    const pid = await q.ev(() => [...S.plans.values()][0].id);
+    await q.ev(async id => { document.querySelector(`#main a[href="#/plan/${id}"]`).click(); await __t.until(() => location.hash === '#/plan/' + id, 2000, 15); await __t.idle(300); }, pid);
+    const b2 = await q.ev(v => [eval(v)(), navIdx, location.hash, document.querySelector('#back-d').getAttribute('aria-label')], vis.toString());
+    await q.ev(async () => { document.querySelector('#back-d').click(); await __t.until(() => location.hash === '#/plans', 2000, 15); await __t.idle(300); });
+    const c = await q.ev(v => [eval(v)(), navIdx, location.hash, !!document.querySelector('#main h1') && document.querySelector('#main h1').textContent], vis.toString());
+    await q.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings'); });
+    const d = await q.ev(v => [eval(v)(), navIdx, location.hash], vis.toString());
+    await q.ev(async () => { history.back(); await __t.until(() => location.hash === '#/stats', 2000, 15); await __t.idle(300); });
+    const d2 = await q.ev(v => [eval(v)(), navIdx, location.hash], vis.toString());
+    await q.reload('#/plan/' + pid); await q.ev(() => __t.until(() => document.querySelector('#main h1'), 4000, 15));
+    const e = await q.ev(v => [eval(v)(), navIdx, location.hash, document.querySelector('#tb-title').textContent], vis.toString());
+    await q.ev(async () => { await __t.go('#/'); });
     const banner = await q.ev(async () => { await __t.go('#/'); return document.querySelector('.home').textContent.includes('存在瀏覽器的儲存區，不在這個資料夾裡') && !document.querySelector('.home').textContent.includes('只存在這個瀏覽器裡'); });
-    await q.size(390, 844); await q.ev(async () => { await __t.go('#/stats'); await __t.idle(300); }); await q.shot(path.join(OUT, 'm-topbar-390.png'));
-    const ph = await q.ev(() => ({ overflow: __t.overflow(), back: Math.round(document.querySelector('#back-btn').getBoundingClientRect().width) > 40 }));
-    check('P6 freshly opened: "back" is off; after going to another page it is on; pressing it returns and turns it off again; it follows the browser history', a[0] === true && a[1] === 0 && a[2] && b[0] === false && b[1] === 1 && c[0] === true && c[1] === 0 && c[3] && d[0] === false && d[1] === 1 && d[2] === '#/stats' && q.errs.length === 0 && ph.overflow <= 0 && ph.back, { a, b, c, d, ph, errs: q.errs });
+    /* 手機：「‹ 課表」在 ☰ 右邊；出現、不出現，☰ 和這一頁的名稱都不動 */
+    await q.size(390, 844);
+    const bar = () => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, t = document.querySelector('#tb-title').getBoundingClientRect();
+      return { menu: r('#menu-btn'), mid: Math.round((t.left + t.right) / 2), tleft: Math.round(t.left), ttop: Math.round(t.top), title: document.querySelector('#tb-title').textContent, bar: r('.tb-in'), main: Math.round(document.querySelector('#main').getBoundingClientRect().top), back: document.querySelector('#back-m').hidden ? null : r('#back-m'), label: document.querySelector('#back-m').textContent.trim(), over: __t.overflow(), desk: getComputedStyle(document.querySelector('#acctbar')).display }; };
+    const ph0 = await q.ev(async (v) => { await __t.go('#/plans'); return eval(v)(); }, bar.toString());
+    const ph1 = await q.ev(async (v, id) => { document.querySelector(`#main a[href="#/plan/${id}"]`).click(); await __t.until(() => location.hash === '#/plan/' + id, 2000, 15); await __t.idle(300); return eval(v)(); }, bar.toString(), pid);
+    await q.shot(path.join(OUT, 'm-topbar-390.png'));
+    check('P6 freshly opened: no back link at all on the menu pages (訓練計劃, 課表, 紀錄, 設定); a plan opened from 課表 shows "‹ 課表", which goes back and disappears again; the browser\'s own back still works between menu pages; a plan page opened directly (nothing to go back to) has none',
+      a[0] === '' && a[1] === 0 && a[2] === 2 && b[0] === '' && b[1] === 1 && b2[0] === 'back-d=課表' && b2[1] === 2 && b2[3] === '回到課表' && c[0] === '' && c[1] === 1 && c[2] === '#/plans' && c[3] === '課表' && d[0] === '' && d[2] === '#/settings' && d2[0] === '' && d2[2] === '#/stats' && e[0] === '' && e[1] === 0 && e[3] === '課表內容' && q.errs.length === 0, { a, b, b2, c, d, d2, e, errs: q.errs });
+    check('P6b 390: the bar is one row of 52px; "‹ 課表" appears right of ☰ in that row; ☰, the page name (centred) and the content below do not move when it appears; nothing scrolls sideways; the desktop strip is not shown',
+      ph0.back === null && ph1.back && ph1.label === '課表' && ph1.title === '課表內容' && ph0.title === '課表' && JSON.stringify(ph0.menu) === JSON.stringify(ph1.menu) && ph0.mid === ph1.mid && ph0.ttop === ph1.ttop && ph0.bar[3] === 52 && JSON.stringify(ph0.bar) === JSON.stringify(ph1.bar) && ph0.main === ph1.main
+      && ph1.back[0] >= ph1.menu[0] + ph1.menu[2] - 1 && ph1.back[1] >= ph1.bar[1] && ph1.back[1] + ph1.back[3] <= ph1.bar[1] + ph1.bar[3] && ph1.back[0] + ph1.back[2] <= ph1.tleft && ph0.over <= 0 && ph1.over <= 0 && ph1.desk === 'none', { ph0, ph1 });
     check('R1 the backup reminder says where the data is (browser storage, not this folder)', banner === true);
     await q.close();
   }

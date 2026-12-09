@@ -27,12 +27,15 @@ const HELP = () => {
     risk: q('#main .wb') ? { h: q('#main .wb h2').textContent, icon: !!q('#main .wb h2 svg'), li: all('#main .wb-more li').map(x => x.textContent), short: q('#main .wb-short').textContent, open: q('#main .wb').classList.contains('open'), bg: getComputedStyle(q('#main .wb')).backgroundColor, border: getComputedStyle(q('#main .wb')).borderTopWidth } : null,
     acts: all('.ab-acts .btn, .lcta-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
     state: cloud.state, ok: CLOUD_OK, uid: cloud.user && cloud.user.uid, chip: (q('#acct-d') || {}).textContent, tabs: all('#tabs .tab').filter(a => !a.hidden).map(a => a.textContent).join('|'), skip: cloud.skip, intro: homeIntro }; };
-  /* 版面：有沒有橫向捲動、名稱那一格、上一頁、第一個分頁標籤、主要內容的位置；分頁標籤排了幾排；帳號按鈕的字有沒有被截掉 */
-  window.__lay = () => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, br = q('.brand'), sp = [...br.children].map(x => x.getBoundingClientRect()), vis = all('#tabs .tab').filter(a => !a.hidden);
-    const chip = [...document.querySelectorAll('.acct')].find(b => b.getClientRects().length), cs = chip && chip.querySelector('span');
-    return { w: innerWidth, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, brand: r(br), brandFit: br.scrollWidth <= br.clientWidth + 1, oneLine: sp.length === 2 && Math.abs(sp[0].top - sp[1].top) < 2, stacked: sp.length === 2 && sp[1].top >= sp[0].bottom - 1,
-      back: r(q('#back-btn')), tab1: r(vis[0]), main: r(q('#main')), tbH: Math.round(q('#topbar').getBoundingClientRect().height), rows: new Set(vis.map(a => Math.round(a.getBoundingClientRect().top))).size, tabsFit: vis.every(a => a.scrollWidth <= a.clientWidth + 1 && a.getBoundingClientRect().right <= innerWidth),
-      brandClear: br.getBoundingClientRect().right <= q('#back-btn').getBoundingClientRect().left + .5 || br.getBoundingClientRect().bottom <= q('#back-btn').getBoundingClientRect().top + .5, chipFit: cs ? cs.scrollWidth <= cs.clientWidth + 1 : null, chipIn: chip ? chip.getBoundingClientRect().right <= innerWidth : null }; };
+  /* 版面：有沒有橫向捲動、名稱那一格、第一個分頁標籤、主要內容的位置；分頁標籤排了幾排；帳號按鈕的字有沒有被截掉；手機上面那一條（☰、這一頁的名稱、帳號）是不是一排 */
+  window.__lay = () => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, br = q('#drawer .brand'), sp = [...br.children].map(x => x.getBoundingClientRect()), vis = all('#tabs .tab').filter(a => !a.hidden);
+    const chip = [...document.querySelectorAll('.acct')].find(b => b.getClientRects().length), cs = chip && chip.querySelector('.nm'), side = q('#drawer').getBoundingClientRect(), desk = innerWidth >= 900, cw = document.documentElement.clientWidth;
+    const mid = e => { const b = e.getBoundingClientRect(); return (b.top + b.bottom) / 2; }, menu = q('#menu-btn'), title = q('#tb-title');
+    return { w: innerWidth, desk, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, brand: r(br), brandFit: br.scrollWidth <= br.clientWidth + 1, oneLine: sp.length === 2 && Math.abs(sp[0].top - sp[1].top) < 2, brandIn: br.getBoundingClientRect().right <= side.right - 1,
+      tab1: r(vis[0]), main: r(q('#main')), rows: new Set(vis.map(a => Math.round(a.getBoundingClientRect().top))).size, tabsFit: vis.every(a => a.scrollWidth <= a.clientWidth + 1 && a.getBoundingClientRect().right <= side.right + .5),
+      chipFit: cs ? cs.scrollWidth <= cs.clientWidth + 1 : null, chipIn: chip ? chip.getBoundingClientRect().right <= innerWidth : null,
+      barH: desk ? null : Math.round(q('.tb-in').getBoundingClientRect().height), menu: desk ? null : r(menu), title: desk ? null : r(title), titleMid: desk ? null : Math.round((title.getBoundingClientRect().left + title.getBoundingClientRect().right) / 2 - cw / 2),
+      oneRow: desk ? null : Math.abs(mid(menu) - mid(title)) < 1 && (!chip || Math.abs(mid(chip) - mid(menu)) < 1), shut: getComputedStyle(q('#drawer')).visibility === 'hidden' }; };
   /* 「讓 AI 直接連進來」：四個選項、現在看的是哪一種、那一格的高度和它下面的東西的位置 */
   window.__ways = () => { const c = q('.ab-connect'); if (!c) return null; const tabs = all('.ab-seg [role=tab]'), vis = e => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0, r1 = n => Math.round(n * 10) / 10;
     const shown = all('.ab-way').filter(vis), p = shown[0], ways = q('.ab-ways').getBoundingClientRect(), say = c.querySelector('.fextra').getBoundingClientRect(), note = p && p.querySelector(':scope > p');
@@ -89,7 +92,7 @@ const INJ = () => { if (window.__t) return; window.__toasts = []; const t0 = win
     frames: (n = 2) => new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(n); }), find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text), click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); b.click(); await sl(300); },
     modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; }, go: async hash => { location.hash = hash; await sl(350); }, overflow: () => document.documentElement.scrollWidth - document.documentElement.clientWidth, lastToast: () => window.__toasts[window.__toasts.length - 1] || '' }; };
 /* 按了登入之後：等舊的那一頁離開（按之前在舊的那一頁記了 __stay），新的那一頁回到 / 而且開好了 */
-const landed = async p => { for (let i = 0; i < 300; i++) { if (await p.ev(() => !window.__stay && location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg')).catch(() => false)) break; await sleep(50); } };
+const landed = async p => { for (let i = 0; i < 300; i++) { if (await p.ev(() => !window.__stay && location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#menu-btn svg')).catch(() => false)) break; await sleep(50); } };
 /* 換了視窗大小之後：等網頁真的是那個寬度，而且版面連續兩個畫面都沒變（resize 之後的 fitPanels、重畫都做完了），最多等 2 秒 */
 const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;
   for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
@@ -143,23 +146,23 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
   let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'), priv: __inView('.ab-hero .sign-note a[href="/privacy"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
-  check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav; the name, the sentence, the sign-in button, the privacy link, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
-    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.name && lay.lead && lay.risk && lay.priv && lay.btn && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
+  check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav, beside ☰; the name, the sentence, the sign-in button, the privacy link, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
+    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.priv && lay.btn && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
   await A.shot(path.join(OUT, 'about-out-1728.png'));
   await A.size(1280, 800); lay = await A.ev(() => __lay());
-  check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.chipFit, lay);
+  check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.chipFit, lay);
   await A.shot(path.join(OUT, 'about-out-1280.png'));
   await A.size(390, 844); lay = await A.ev(() => __lay());
-  check('A10 390: no sideways scrolling; the brand (two short lines) sits in the top row left of the back button, the sign-in button is whole, and the tabs take two rows with nothing cut',
-    lay.over === 0 && lay.brandFit && lay.stacked && lay.brandClear && lay.brand[1] >= lay.back[1] && lay.brand[1] + lay.brand[3] <= lay.back[1] + lay.back[3] && lay.chipFit && lay.chipIn && lay.rows === 2 && lay.tabsFit, lay);
+  check('A10 390: no sideways scrolling; the top bar is one row 52px high: ☰ at the left, the page name in the middle, the sign-in button whole at the right; the brand and the tabs are in the menu, which is shut, with nothing cut',
+    lay.over === 0 && lay.barH === 52 && lay.oneRow && lay.menu[0] <= 8 && Math.abs(lay.titleMid) <= 1 && lay.chipFit && lay.chipIn && lay.shut && lay.brandFit && lay.oneLine && lay.tabsFit && lay.rows === 8, lay);
   await A.shot(path.join(OUT, 'about-out-390.png'));
   await A.ev(async () => { window.scrollTo(0, 99999); await __t.sleep(200); }); await A.shot(path.join(OUT, 'about-out-390-bottom.png'));
   // 字放到最大（設定裡的「特大」）
   const big = []; await A.ev(() => { S.settings.fontScale = 'xl'; applySettings(); window.scrollTo(0, 0); });
   for (const [w, hh] of [[390, 844], [1280, 800], [1728, 1000]]) { await A.size(w, hh); big.push({ ...(await A.ev(() => __lay())), pan: await A.ev(() => ({ over: __pan().over, cut: __pan().cut })) }); }
   await A.ev(() => { S.settings.fontScale = 'l'; applySettings(); });
-  check('A10b with the largest text size the brand still fits at the three widths (one line in the left nav, two short lines on the phone, never under the back button), nothing scrolls sideways and no feature tab label is cut (on the phone at this size the sign-in label was already cut before this change — same width as before)',
-    big.every(l => l.over === 0 && l.brandFit && l.brandClear && l.chipIn && l.tabsFit && l.pan.over === 0 && l.pan.cut === 0) && big[1].chipFit && big[2].chipFit && big[0].stacked && big[1].oneLine && big[2].oneLine && big[1].brand[0] + big[1].brand[2] <= big[1].main[0] && big[2].brand[0] + big[2].brand[2] <= big[2].main[0], big);
+  check('A10b with the largest text size the brand still fits at the three widths (one line beside ☰ in the left nav, one line in the phone menu), the phone bar is still one row (18px text: 59px), nothing scrolls sideways and no tab or feature tab label is cut',
+    big.every(l => l.over === 0 && l.brandFit && l.oneLine && l.chipIn && l.chipFit && l.tabsFit && l.pan.over === 0 && l.pan.cut === 0) && big[0].barH === 59 && big[0].oneRow && big[1].brandIn && big[2].brandIn && big[1].brand[0] + big[1].brand[2] <= big[1].main[0] && big[2].brand[0] + big[2].brand[2] <= big[2].main[0], big);
   await A.size(1728, 1000); await A.ev(() => window.scrollTo(0, 0));
 
   // ---------- 風險提醒：收起來、再打開；這台裝置記得 ----------
@@ -392,7 +395,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   }
   await B.size(1728, 1000); await B.ev(() => window.scrollTo(0, 0));
   await B.size(390, 844); lay = await B.ev(() => __lay());
-  check('B4 390, the person who manages the family list (sees every tab, eight of them): still two rows of tabs, nothing cut, the name button whole, no sideways scrolling', lay.rows === 2 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.stacked && lay.brandClear, lay);
+  check('B4 390, the person who manages the family list (sees every tab, eight of them): the bar is still one row (☰, page name, the round initial), the eight tabs are in the menu with nothing cut, no sideways scrolling', lay.rows === 8 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.barH === 52 && lay.oneRow && lay.shut && Math.abs(lay.titleMid) <= 1, lay);
   await B.shot(path.join(OUT, 'about-in-390.png')); await B.size(1728, 1000); await steady(B, 1728);
   await B.reload('#/about'); f = await first(B); await help(B);
   check('B5 a signed-in person reloading on "說明": the two signed-out buttons never show, not even for a moment', eq(f.views, ['about']) && eq(f.acts, []), f);
@@ -471,14 +474,14 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('E1 on a plain file host (no backend): the training page as before; "說明" is in the nav and shows the risk notice and the six features that work there (no family and classes, no AI connector, no command line), without the connector address, without the two links, with no button beside the name',
     eq(f.views, ['home']) && a.view === 'home' && a.ok === false && a.tabs === '訓練計劃|課表|動作影片|紀錄|說明|設定' && r.a1.view === 'about' && r.a1.feats === SIXF && r.a1.direct === null && r.a1.ways === 0 && r.a1.addr === undefined && r.a1.foot === '' && r.a1.acts === ONE && eq(r.a1.risk.li, RISKS) && !r.acct && !r.note, { f, tabs: a.tabs, a1: { feats: r.a1.feats, d: r.a1.direct, foot: r.a1.foot, acts: r.a1.acts }, acct: r.acct });
   // 名稱變長、多一個分頁之後，其他東西的位置沒有被擠動：跟同一頁換回舊的短名稱（運動筆記）、拿掉「說明」分頁的樣子比
-  const before = async () => { const br = document.querySelector('.brand'), ab = document.querySelector('#tabs [data-tab="about"]'), html = br.innerHTML, hid = ab.hidden; br.textContent = '運動筆記'; ab.hidden = true; await __t.frames(2); const o = __lay(); br.innerHTML = html; ab.hidden = hid; await __t.frames(2); return o; };
+  const before = async () => { const br = document.querySelector('#drawer .brand'), ab = document.querySelector('#tabs [data-tab="about"]'), html = br.innerHTML, hid = ab.hidden; br.textContent = '運動筆記'; ab.hidden = true; await __t.frames(2); const o = __lay(); br.innerHTML = html; ab.hidden = hid; await __t.frames(2); return o; };
   const moved = [];
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await steady(E, w); await E.ev(() => __t.go('#/')); const n = await E.ev(() => __lay()), o = await E.ev(before);
-    /* 手機上舊名字是一行、新名字是兩行，寬度跟著字型走：上一頁按鈕可以跟著名字左右挪，但高度、上下位置、分頁和內容都不能動，而且名字和上一頁都還在同一排、都在畫面裡（只放檔案的網站沒有帳號按鈕） */
-    moved.push({ w, same: (w === 390 ? n.back[1] === o.back[1] && n.back[3] === o.back[3] && n.back[2] === o.back[2] : eq(n.back, o.back)) && n.tab1[0] === o.tab1[0] && n.tab1[1] === o.tab1[1] && n.tab1[3] === o.tab1[3] && (w === 390 || n.tab1[2] === o.tab1[2]) && eq(n.main, o.main) && n.tbH === o.tbH && n.brand[0] === o.brand[0] && (w === 390 || eq(n.brand, o.brand)),
-      row: w !== 390 || (n.brandClear && n.stacked && n.chipFit !== false && n.chipIn !== false && n.back[0] + n.back[2] <= n.w && n.brand[1] >= n.back[1] && n.brand[1] + n.brand[3] <= n.back[1] + n.back[3]), over: n.over, fit: n.brandFit && n.tabsFit, rows: [o.rows, n.rows], n: { brand: n.brand, back: n.back, tab1: n.tab1, main: n.main, tbH: n.tbH }, o: { brand: o.brand, back: o.back, tab1: o.tab1, main: o.main, tbH: o.tbH } }); }
-  check('E2 compared with the same page carrying the old short name and no 說明 tab, at 1728, 1280 and 390: the back button, the first tab, the content area and the height of the bar are exactly where they were (the longer name pushed nothing; on the phone the back button may only slide sideways with the name, staying in the top row inside the screen), and nothing scrolls sideways',
-    moved.every(m => m.same && m.row && m.over === 0 && m.fit) && moved[2].rows[0] === 2 && moved[2].rows[1] === 2, moved);
+    /* 名字只在側欄（手機是在選單裡）：換成舊的短名字，第一個分頁、內容、手機上面那一條（☰、這一頁的名稱）都不能動（只放檔案的網站沒有帳號按鈕） */
+    moved.push({ w, same: eq(n.tab1, o.tab1) && eq(n.main, o.main) && n.brand[0] === o.brand[0] && n.brand[1] === o.brand[1] && (w !== 390 || (eq(n.menu, o.menu) && eq(n.title, o.title) && n.barH === o.barH)),
+      row: w !== 390 || (n.oneRow && n.barH === 52 && n.shut), over: n.over, fit: n.brandFit && n.tabsFit && (w === 390 || n.brandIn), n: { brand: n.brand, tab1: n.tab1, main: n.main, menu: n.menu, title: n.title, barH: n.barH }, o: { brand: o.brand, tab1: o.tab1, main: o.main, menu: o.menu, title: o.title, barH: o.barH } }); }
+  check('E2 compared with the same page carrying the old short name and no 說明 tab, at 1728, 1280 and 390: the first tab, the content area and (on the phone) ☰ and the page name in the bar are exactly where they were (the longer name pushed nothing), and nothing scrolls sideways',
+    moved.every(m => m.same && m.row && m.over === 0 && m.fit), moved);
   const e3 = [];
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await E.ev(() => __t.go('#/about')); e3.push({ w, over: (await E.ev(() => __lay())).over, pan: await E.ev(() => { const p = __pan(); return { rows: p.rows, cut: p.cut, out: p.out, tabs: !!p.row }; }) }); await E.shot(path.join(OUT, `about-plain-${w}.png`)); }
   check('E3 "說明" on a plain host: the six tabs on one row at 1728, two rows of three at 1280, a drop-down on the phone; nothing cut, nothing scrolls sideways', e3.every(x => x.over === 0 && x.pan.cut === 0 && x.pan.out === 0) && e3[0].pan.rows === 1 && e3[1].pan.rows === 2 && !e3[2].pan.tabs, e3);

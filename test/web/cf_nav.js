@@ -1,4 +1,5 @@
-// 導航列（「說明」「設定」固定在左側欄的最下面）、網站圖示、新增課表的「讓 AI 直接連進來」、「匯入課表」這個名字。
+// 導航列：電腦是左側欄（最上面 ☰ 和名稱，「說明」「設定」固定在最下面；按 ☰ 收成一排圖示、記在這台裝置上）；手機是上面一條（☰、這一頁的名稱、帳號），選單從左邊滑出來。
+// 「‹ 上一頁」只在點進去的頁面出現；字的大小（手機 15／16／18、電腦 17／19／22）；捲軸的位置一直留著。還有網站圖示、新增課表的「讓 AI 直接連進來」、「匯入課表」這個名字。
 // 位置都在這一頁自己量：同一種寬高、字級、分頁組合下，換頁、登入前後、開關視窗，導航列和內容那一欄都要在第一次量到的地方。
 // 兩種開法都看：直接開檔案（沒有雲端）、放在網站上（接本機的後端：專案的 server/dev.mjs；資料庫是這一次新開的暫存檔）。
 // 帳號和資料都是假的；只連 127.0.0.1；瀏覽器是無頭、靜音的，朗讀也擋掉。
@@ -11,29 +12,50 @@ const PORT = +(process.env.CF_PORT || 9740);
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const near = (a, b, d = 0.6) => Math.abs(a - b) <= d;
-const PRE = `(() => { try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak() {}, cancel() {}, pause() {}, resume() {}, getVoices() { return []; }, addEventListener() {}, removeEventListener() {}, speaking: false, pending: false, paused: false } }); } catch (e) {} })();`;
+const PRE = `(() => { try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak() {}, cancel() {}, pause() {}, resume() {}, getVoices() { return []; }, addEventListener() {}, removeEventListener() {}, speaking: false, pending: false, paused: false } }); } catch (e) {} })();
+  /* 第一個畫面（內容第一次畫出來）的時候：側欄是不是已經收起來、有多寬 */
+  (() => { const mo = new MutationObserver(() => { const m = document.querySelector('#main > *'); if (!m || window.__firstPaint) return; const t = document.querySelector('#topbar');
+    window.__firstPaint = { rail: document.body.classList.contains('rail'), side: Math.round(t.getBoundingClientRect().width), main: Math.round(document.querySelector('#main').getBoundingClientRect().left) }; mo.disconnect(); }); mo.observe(document, { childList: true, subtree: true }); })();`;
 
 /* 網頁裡用的小工具 */
 const NAVHELP = () => {
   const r = el => { if (!el) return null; const b = el.getBoundingClientRect(); return b.width || b.height ? [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10) : null; };
   /* 導航列、內容那一欄、帳號那一顆，現在各在哪裡 */
   window.__nav = () => {
-    const tb = document.querySelector('#topbar'), inn = tb.querySelector('.tb-in'), nav = document.querySelector('#tabs'), tabs = [...nav.querySelectorAll('.tab')];
+    const tb = document.querySelector('#topbar'), dr = document.querySelector('#drawer'), nav = document.querySelector('#tabs'), tabs = [...nav.querySelectorAll('.tab')], cw = document.documentElement.clientWidth;
+    const vis = s => { const e = document.querySelector(s); return e && !e.hidden && e.getClientRects().length ? r(e) : null; }, title = document.querySelector('#tb-title').getBoundingClientRect();
     return {
-      brand: r(document.querySelector('.brand')), back: r(document.querySelector('#back-btn')), tabs: Object.fromEntries(tabs.map(t => [t.dataset.tab, r(t)])),
+      brand: r(document.querySelector('#drawer .brand')), head: r(document.querySelector('.dr-head')), side: r(document.querySelector('#side-btn')), tabs: Object.fromEntries(tabs.map(t => [t.dataset.tab, r(t)])),
       shown: tabs.filter(t => t.getClientRects().length).map(t => t.textContent.trim()), dom: tabs.map(t => t.dataset.tab).join(','),
-      main: r(document.querySelector('#main')), acct: r(document.querySelector('#acctbar')), acctM: r(document.querySelector('#acct-slot')), topbar: r(tb),
+      main: r(document.querySelector('#main')), strip: r(document.querySelector('#acctbar')), acct: vis('#acct-d'), acctM: vis('#acct-m'), topbar: r(tb), bar: r(document.querySelector('.tb-in')), menu: r(document.querySelector('#menu-btn')),
+      title: [title.left, title.top, title.width, title.height].map(v => Math.round(v * 10) / 10), titleMid: Math.round(((title.left + title.right) / 2 - cw / 2) * 10) / 10, titleText: document.querySelector('#tb-title').textContent,
+      backM: vis('#back-m'), backD: vis('#back-d'), back: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden && b.getClientRects().length).map(b => b.textContent.trim()).join(''),
       sh: tb.scrollHeight, ch: tb.clientHeight, sw: tb.scrollWidth, cw: tb.clientWidth, navSh: nav.scrollHeight, navCh: nav.clientHeight, oy: getComputedStyle(tb).overflowY, navOy: getComputedStyle(nav).overflowY,
-      pos: getComputedStyle(tb).position, padB: parseFloat(getComputedStyle(inn).paddingBottom), gap: parseFloat(getComputedStyle(nav).rowGap) || 0,
+      pos: getComputedStyle(tb).position, padB: parseFloat(getComputedStyle(dr).paddingBottom), gap: parseFloat(getComputedStyle(nav).rowGap) || 0,
       docOver: document.documentElement.scrollWidth - document.documentElement.clientWidth, vh: innerHeight, vw: innerWidth, fs: getComputedStyle(document.documentElement).fontSize,
       on: tabs.filter(t => t.classList.contains('on')).map(t => t.dataset.tab).join(','), cur: tabs.filter(t => t.hasAttribute('aria-current')).map(t => t.dataset.tab + '=' + t.getAttribute('aria-current')).join(','),
       tabCss: tabs.filter(t => t.getClientRects().length).map(t => { const c = getComputedStyle(t); return [t.dataset.tab, c.fontSize, c.fontWeight, c.color, c.backgroundColor, c.borderRadius, c.padding, !!t.querySelector('svg')].join('|'); }),
+      rail: document.body.classList.contains('rail'), open: document.body.classList.contains('menu-open'), shut: getComputedStyle(dr).visibility === 'hidden', expanded: document.querySelector('#menu-btn').getAttribute('aria-expanded'),
       hash: location.hash, intro: !!document.querySelector('#main .about, #main .land'), landing: document.body.classList.contains('landing'), mode: typeof aboutMode === 'function' ? aboutMode() : null, cloud: typeof CLOUD_OK !== 'undefined' ? CLOUD_OK : null, state: cloud.state, owner: !!cloud.owner,
     };
   };
   window.__font = k => { S.settings.fontScale = k; applySettings(); };
-  window.__focusBrand = () => { document.querySelector('.brand').focus(); return document.activeElement === document.querySelector('.brand'); };
-  window.__active = () => { const a = document.activeElement; return a && a !== document.body ? { text: a.textContent.trim().slice(0, 30), tab: a.dataset ? a.dataset.tab || null : null, inBar: !!a.closest('#topbar'), top: Math.round(a.getBoundingClientRect().top), left: Math.round(a.getBoundingClientRect().left) } : null; };
+  window.__focusBrand = () => { document.querySelector('#drawer .brand').focus(); return document.activeElement === document.querySelector('#drawer .brand'); };
+  window.__focus = s => { document.querySelector(s).focus(); return document.activeElement === document.querySelector(s); };
+  window.__active = () => { const a = document.activeElement; return a && a !== document.body ? { text: a.textContent.trim().slice(0, 30), id: a.id || null, tab: a.dataset ? a.dataset.tab || null : null, inBar: !!a.closest('#topbar'), inDrawer: !!a.closest('#drawer'), top: Math.round(a.getBoundingClientRect().top), left: Math.round(a.getBoundingClientRect().left) } : null; };
+  /* 選單打開之後：抽屜在哪裡、灰色的那一層、後面的內容能不能按 */
+  window.__drawer = () => { const d = document.querySelector('#drawer').getBoundingClientRect(), sc = document.querySelector('#scrim').getBoundingClientRect(), tabs = [...document.querySelectorAll('#tabs .tab')].filter(t => t.getClientRects().length), sep = document.querySelector('.tabs-sep').getBoundingClientRect();
+    const x = document.querySelector('#drawer-x').getBoundingClientRect(), br = document.querySelector('#drawer .brand').getBoundingClientRect();
+    return { left: Math.round(d.left), w: Math.round(d.width), top: Math.round(d.top), h: Math.round(d.height), scrim: [Math.round(sc.left), Math.round(sc.top), Math.round(sc.width), Math.round(sc.height)], scrimOn: getComputedStyle(document.querySelector('#scrim')).visibility === 'visible',
+      vis: getComputedStyle(document.querySelector('#drawer')).visibility, inert: document.querySelector('#main').inert && document.querySelector('.tb-in').inert, names: tabs.map(t => t.textContent.trim()),
+      col: tabs.every((t, i) => i === 0 || t.getBoundingClientRect().top >= tabs[i - 1].getBoundingClientRect().bottom - .5) && new Set(tabs.map(t => Math.round(t.getBoundingClientRect().left))).size === 1,
+      sepAbove: (() => { const ab = tabs.find(t => t.dataset.tab === 'about'), up = tabs.filter(t => !['about', 'settings'].includes(t.dataset.tab)).pop(); return sep.top >= up.getBoundingClientRect().bottom && sep.bottom <= ab.getBoundingClientRect().top + .5 && sep.width > 200 && getComputedStyle(document.querySelector('.tabs-sep')).borderTopWidth === '1px'; })(),
+      bottom: Math.round(tabs[tabs.length - 1].getBoundingClientRect().bottom), head: { brandLeft: Math.round(br.left - d.left), xRight: Math.round(d.right - x.right), sameRow: Math.abs((br.top + br.bottom) / 2 - (x.top + x.bottom) / 2) < 1 },
+      y: Math.round(scrollY), overflow: getComputedStyle(document.body).overflow, expanded: document.querySelector('#menu-btn').getAttribute('aria-expanded') };
+  };
+  /* 側欄收起來的時候：滑鼠停在某一個圖示上，旁邊出現的名稱 */
+  window.__tip = async k => { const a = document.querySelector(`#tabs [data-tab="${k}"]`); a.dispatchEvent(new PointerEvent('pointerenter')); await __t.frames(1); const t = document.querySelector('.rail-tip'), ar = a.getBoundingClientRect(), tr = t && !t.hidden ? t.getBoundingClientRect() : null;
+    const o = tr ? { text: t.textContent, right: tr.left >= ar.right, mid: Math.abs((tr.top + tr.bottom) / 2 - (ar.top + ar.bottom) / 2) < 1 } : null; a.dispatchEvent(new PointerEvent('pointerleave')); await __t.frames(1); return { tip: o, gone: !t || t.hidden }; };
   /* 網站圖示：三個連結都要是寫在檔案裡的圖（不用另外帶圖檔）、解得開；畫成 64×64 看幾個點的顏色，和綠色、白色各佔多少 */
   window.__icons = async () => {
     const out = [];
@@ -75,43 +97,54 @@ const NAVHELP = () => {
     return { hash: location.hash, modal: !!__t.modal(), has: !!c, head: hd ? hd.textContent : null, focus: !!hd && document.activeElement === hd, tabindex: hd ? hd.getAttribute('tabindex') : null,
       hTop: hr ? Math.round(hr.top) : null, hBottom: hr ? Math.round(hr.bottom) : null, cTop: cr ? Math.round(cr.top) : null, bar: sticky ? Math.round(tb.getBoundingClientRect().bottom) : 0, sticky,
       vh: innerHeight, y: Math.round(scrollY), maxY: Math.round(document.documentElement.scrollHeight - innerHeight), on: [...document.querySelectorAll('#tabs .tab.on')].map(t => t.dataset.tab).join(','),
-      over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, backOff: document.querySelector('#back-btn').disabled };
+      over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, back: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length };
   };
 };
 const key = async (P, k, vk) => { const base = { key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }; await P.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(k === 'Enter' ? { text: '\r' } : {}) }); await P.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base }); await P.ev(() => __t.idle(120)); };
 const bottom = t => t[1] + t[3];
 const topKeys = m => Object.keys(m.tabs).filter(k => m.tabs[k] && k !== 'about' && k !== 'settings');
 
-/* 同一種寬高、字級、分頁組合，第一次量到的位置；之後再量（換了頁、登入了、關了視窗）要一模一樣 */
+/* 同一種寬高、字級、分頁組合（和側欄有沒有收起來），第一次量到的位置；之後再量（換了頁、登入了、關了視窗）要一模一樣 */
 const seen = new Map();
 const stable = n => {
-  const k = [n.vw, n.vh, n.fs, n.shown.join(' ')].join('|');
-  const v = JSON.stringify({ brand: n.brand, back: n.back, tabs: n.tabs, topbar: n.topbar, acct: n.acct, acctM: n.acctM, main: n.main && n.main.slice(0, 3), sh: n.sh, ch: n.ch, sw: n.sw, pos: n.pos });
+  const k = [n.vw, n.vh, n.fs, n.rail, n.shown.join(' ')].join('|');
+  /* 手機：看得到的那一條（☰、帳號的右邊和高度）和內容；關著的選單裡面（登入之後多了一張誰登入著的卡片）不算。電腦：整個側欄、內容上面那一條和內容 */
+  const v = JSON.stringify(n.bar ? { bar: n.bar, menu: n.menu, acctM: n.acctM && Math.round(n.acctM[1] + n.acctM[3] / 2), main: n.main && n.main.slice(0, 3), pos: n.pos }
+    : { brand: n.brand, head: n.head, tabs: n.tabs, topbar: n.topbar, strip: n.strip, acct: n.acct, main: n.main && n.main.slice(0, 3), sh: n.sh, ch: n.ch, sw: n.sw, pos: n.pos });
   if (!seen.has(k)) { seen.set(k, v); return { ok: true, first: true }; }
   return { ok: seen.get(k) === v, first: false, was: seen.get(k) };
 };
 /* 每一個分頁長得一樣（字的大小、粗細、顏色、底色、圓角、留白），只有現在這一頁的那一個顏色不同 */
 const looks = n => { const rows = n.tabCss.map(c => c.split('|')), cur = n.on.split(','), rest = rows.filter(r => !cur.includes(r[0])), all = rows.map(r => [r[1], r[5], r[6], r[7]].join('|'));
   return rest.every(r => r.slice(1).join('|') === rest[0].slice(1).join('|')) && new Set(all).size === 1; };
-/* 電腦版、放得下：每個分頁一樣寬一樣高、在同一欄；上面那幾個照順序排、間隔一樣；「說明」「設定」貼在最下面；左側欄沒有捲軸；內容那一欄在側欄的右邊 */
+/* 電腦版、放得下：最上面一排是 ☰ 和名稱；每個分頁一樣寬一樣高、在同一欄；上面那幾個照順序排、間隔一樣；「說明」「設定」貼在最下面；左側欄沒有捲軸；
+   內容那一欄、內容上面那一條（上一頁、帳號）都在側欄的右邊；沒有上一頁；手機上面那一條不出現 */
 const pinned = (name, n) => {
   const top = topKeys(n), lastTop = top[top.length - 1], T = n.tabs, col = [...top, 'about', 'settings'].map(k => T[k]);
   const column = col.every(t => t && t[0] === col[0][0] && t[2] === col[0][2] && t[3] === col[0][3]);
-  const stacked = top.every((k, i) => i === 0 || near(T[k][1], bottom(T[top[i - 1]]) + n.gap)) && T[top[0]][1] >= bottom(n.back || n.brand) - 0.6;
+  const stacked = top.every((k, i) => i === 0 || near(T[k][1], bottom(T[top[i - 1]]) + n.gap)) && T[top[0]][1] >= bottom(n.head) - 0.6;
   const atBottom = near(bottom(T.settings), n.vh - n.padB) && near(bottom(T.about) + n.gap, T.settings[1]) && T.about[1] >= bottom(T[lastTop]) + n.gap - 0.6;
   const noBar = n.sh <= n.ch && n.sw <= n.cw && n.navSh <= n.navCh && n.docOver === 0;
-  const side = n.pos === 'fixed' && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && looks(n), st = stable(n);
-  check(name + ': every tab the same size in one column, the upper ones in order at an even gap, "說明" and "設定" sit at the very bottom, no scrollbar in the sidebar, the content column to its right; ' + (st.first ? 'first measurement at this size' : 'sidebar, content column and account chip exactly where they were at this size before'),
-    column && stacked && atBottom && noBar && side && st.ok, { column, stacked, atBottom, noBar, side, stable: st.ok, shown: n.shown, fs: n.fs, vh: n.vh, padB: n.padB, tabs: n.tabs, sh: n.sh, ch: n.ch, main: n.main, acct: n.acct, was: st.was });
+  const headRow = n.rail ? !!n.side && !n.brand : !!n.side && !!n.brand && near(n.side[1] + n.side[3] / 2, n.brand[1] + n.brand[3] / 2, 1) && n.brand[0] >= n.side[0] + n.side[2] - 0.6 && n.brand[0] + n.brand[2] <= n.topbar[0] + n.topbar[2] - 1;
+  const right = n.topbar[0] + n.topbar[2];
+  const side = n.pos === 'fixed' && n.main[0] >= right - 0.6 && near(n.strip[0], right, 0.6) && !n.bar && !n.back && looks(n), st = stable(n);
+  check(name + ': ☰ and the name on the top row; every tab the same size in one column, the upper ones in order at an even gap, "說明" and "設定" sit at the very bottom, no scrollbar in the sidebar, the content column and the strip above it to its right; ' + (st.first ? 'first measurement at this size' : 'sidebar, content column and account chip exactly where they were at this size before'),
+    column && stacked && atBottom && noBar && headRow && side && st.ok, { column, stacked, atBottom, noBar, headRow, side, stable: st.ok, shown: n.shown, fs: n.fs, vh: n.vh, padB: n.padB, tabs: n.tabs, head: n.head, brand: n.brand, sideBtn: n.side, sh: n.sh, ch: n.ch, main: n.main, strip: n.strip, back: n.back, was: st.was });
   return { free: Math.round(T.about[1] - bottom(T[lastTop]) - n.gap), shown: n.shown.join(' ') };
 };
-/* 手機那一排；或電腦版放不下、整欄一起捲的時候：分頁照順序排（一排一排、由左到右）、不會重疊、整頁不會橫向溢出、跟這個大小第一次量到的一樣 */
+/* 手機和窄螢幕：上面一條是一排（☰ 在左、這一頁的名稱在正中間、帳號在右），高 3.25 個字；分頁都在關著的選單裡、一個接一個往下排；不會橫向溢出；跟這個大小第一次量到的一樣 */
+const barOk = n => { const fs = parseFloat(n.fs), mid = b => b[1] + b[3] / 2;
+  return n.pos === 'sticky' && near(n.bar[3], Math.round(3.25 * fs * 10) / 10, 1) && n.menu[0] <= 8 && near(mid(n.menu), mid(n.bar), 1) && near(mid(n.title), mid(n.bar), 1) && Math.abs(n.titleMid) <= 1
+    && (!n.acctM || (near(mid(n.acctM), mid(n.bar), 1) && n.acctM[0] + n.acctM[2] <= n.vw && n.acctM[0] >= n.title[0] + n.title[2])) && n.shut && !n.open && n.expanded === 'false' && n.strip === null; };
 const same = (name, n, extra = true) => {
   const t = n.shown.length ? Object.values(n.tabs).filter(Boolean) : [];
-  const order = t.every((b, i) => i === 0 || b[1] > t[i - 1][1] + 0.5 || (near(b[1], t[i - 1][1]) && b[0] >= t[i - 1][0] + t[i - 1][2] - 0.6));
-  const st = stable(n);
-  check(name + (st.first ? '' : ' (and exactly where it was at this size before)'), order && n.docOver <= 0 && looks(n) && st.ok && extra, { order, docOver: n.docOver, looks: looks(n), stable: st.ok, shown: n.shown, pos: n.pos, tabs: n.tabs, sh: n.sh, ch: n.ch, main: n.main, topbar: n.topbar, was: st.was });
+  const order = t.every((b, i) => i === 0 || b[1] >= t[i - 1][1] + t[i - 1][3] - 0.6);
+  const st = stable(n), bar = barOk(n);
+  check(name + (st.first ? '' : ' (and exactly where it was at this size before)'), order && bar && n.docOver <= 0 && looks(n) && st.ok && extra, { order, bar, docOver: n.docOver, looks: looks(n), stable: st.ok, shown: n.shown, pos: n.pos, fs: n.fs, barRect: n.bar, menu: n.menu, title: n.title, titleMid: n.titleMid, acctM: n.acctM, shut: n.shut, main: n.main, was: st.was });
 };
+/* 側欄的寬高、位置都量完之後，換頁前後：側欄收起來的時候，每一個分頁是一顆圖示（名字只給讀螢幕的人），在同一條中線上 */
+const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
+  return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
 const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '家人', '教室', '說明', '設定'];
 const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_AI = '讓 AI 直接連進來=看說明', WAY_S = '範例課表=下載（.json）|載入試用';
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
@@ -129,29 +162,92 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('F1b at 1728×1000 there is real empty space between "紀錄" and "說明" (the two are pushed down, not just reordered)', info.free > 200, info);
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F2 file, 1280×800', n);
   await NF.size(390, 844); n = await NF.ev(() => __nav());
-  same('F3 file, 390×844: one row at the top, tabs in order; "說明" and "設定" are its last two', n, n.pos === 'sticky' && eq(n.shown.slice(-2), ['說明', '設定']));
+  same('F3 file, 390×844: one row at the top (☰, the page name, nothing else here: no account on a plain file), 52px instead of the old 185px; the tabs wait in the closed menu, "說明" and "設定" last', n, n.bar[3] === 52 && n.titleText === '訓練計劃' && eq(n.shown.slice(-2), ['說明', '設定']) && !n.acctM && n.back === '');
   await NF.size(899, 800); n = await NF.ev(() => __nav());
-  same('F3b file, 899 wide (just under the sidebar width): still the row at the top', n, n.pos === 'sticky');
+  same('F3b file, 899 wide (just under the sidebar width): still the bar at the top', n, n.fs === '19px');
   await NF.size(900, 800); n = await NF.ev(() => __nav()); pinned('F3c file, 900×800 (narrowest sidebar)', n);
+  // 字的大小：手機 15／16／18（預設 16），電腦 17／19／22
+  const fsz = [];
+  for (const [w, hh] of [[390, 844], [1728, 1000]]) { await NF.size(w, hh); for (const k of ['m', 'l', 'xl']) fsz.push(await NF.ev(k => { __font(k); return getComputedStyle(document.documentElement).fontSize; }, k)); }
+  await NF.ev(() => __font('l'));
+  const defFs = await NF.ev(() => DEFAULT_SETTINGS.fontScale);
+  check('F3d text size: phone 15 / 16 / 18 px (standard / large / largest), desktop unchanged 17 / 19 / 22; the default is "large" (16 on the phone, 19 on the desktop)', eq(fsz, ['15px', '16px', '18px', '17px', '19px', '22px']) && defFs === 'l', { fsz, defFs });
   // 字放到最大
   await NF.ev(() => __font('xl'));
   await NF.size(1728, 1000); n = await NF.ev(() => __nav()); pinned('F4 file, largest text, 1728×1000', n);
   check('F4a the text really is at its largest (22px)', n.fs === '22px', n.fs);
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F4b file, largest text, 1280×800', n);
+  await NF.size(390, 844); n = await NF.ev(() => __nav());
+  same('F4c file, largest text, 390×844: the bar is still one row (59px at 18px text)', n, n.fs === '18px' && n.bar[3] === 58.5);
   await NF.ev(() => __font('l'));
   // 視窗不夠高：整欄一起捲
   await NF.size(1280, 420); n = await NF.ev(() => __nav());
-  same('F5 file, 1280×420 (sidebar taller than the window): nothing is pushed anywhere, the whole sidebar scrolls, the tab list has no scrollbar of its own', n, n.sh > n.ch && n.oy === 'auto' && n.navSh <= n.navCh && n.navOy === 'visible');
+  check('F5 file, 1280×420 (sidebar taller than the window): nothing is pushed anywhere, the whole sidebar scrolls, the tab list has no scrollbar of its own', n.pos === 'fixed' && n.sh > n.ch && n.oy === 'auto' && n.navSh <= n.navCh && n.navOy === 'visible' && n.docOver === 0, { sh: n.sh, ch: n.ch, oy: n.oy, navSh: n.navSh, navCh: n.navCh });
   let sc = await NF.ev(() => { const tb = document.querySelector('#topbar'); tb.scrollTop = 9999; const s = [...document.querySelectorAll('#tabs .tab')].pop().getBoundingClientRect(); const o = { top: tb.scrollTop, max: tb.scrollHeight - tb.clientHeight, bottom: Math.round(s.bottom), vh: innerHeight }; tb.scrollTop = 0; return o; });
   check('F5b scrolled to the end, "設定" is fully visible', sc.top === sc.max && sc.top > 0 && sc.bottom <= sc.vh, sc);
   await NF.size(1728, 1000);
   // 鍵盤
-  const tabOrder = async (P, max = 14) => { await P.ev(() => __focusBrand()); const seq = []; for (let i = 0; i < max; i++) { await key(P, 'Tab', 9); const a = await P.ev(() => __active()); if (!a || !a.inBar) break; seq.push(a); } return seq; };
+  const tabOrder = async (P, max = 14, from = null) => { if (from) await P.ev(s => __focus(s), from); else await P.ev(() => __focusBrand()); const seq = []; for (let i = 0; i < max; i++) { await key(P, 'Tab', 9); const a = await P.ev(() => __active()); if (!a || !a.inBar) break; seq.push(a); } return seq; };
   let seq = await tabOrder(NF);
   check('F6 keyboard at 1728: Tab goes through the tabs in the order they are on screen (top to bottom), ending with "說明" then "設定"', eq(seq.map(a => a.text), SIX) && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
-  await NF.size(390, 844); seq = await tabOrder(NF);
-  check('F6b keyboard at 390: same order, left to right and row by row', eq(seq.map(a => a.text), SIX) && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top || (a.top === seq[i - 1].top && a.left > seq[i - 1].left)), seq.map(a => a.text + '@' + a.left + ',' + a.top));
+  await NF.size(390, 844);
+  seq = await tabOrder(NF, 4, '#menu-btn');
+  check('F6b keyboard at 390, menu shut: from ☰ the Tab key goes straight on to the page (nothing hidden in the shut menu can be reached)', seq.length === 0 && (await NF.ev(() => __active())) !== null && !(await NF.ev(() => __active())).inDrawer, seq);
+  await NF.ev(() => __focus('#menu-btn')); await key(NF, 'Enter', 13); await NF.ev(() => __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15));
+  const kOpen = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded') }));
+  seq = []; for (let i = 0; i < 10; i++) { await key(NF, 'Tab', 9); const a = await NF.ev(() => __active()); if (!a || !a.inDrawer) break; seq.push(a); }
+  await key(NF, 'Escape', 27); await NF.ev(() => __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15));
+  const kShut = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded'), open: document.body.classList.contains('menu-open') }));
+  check('F6c keyboard at 390: Enter on ☰ opens the menu with the focus on the page you are on; Tab runs down the tabs in order and stays in the menu; Esc shuts it and puts the focus back on ☰',
+    kOpen.exp === 'true' && kOpen.act && kOpen.act.tab === 'home' && kOpen.act.inDrawer && seq.length === 10 && eq(seq.slice(0, 5).map(a => a.text), SIX.slice(1)) && seq.slice(0, 5).every((a, i) => i === 0 || a.top > seq[i - 1].top) && kShut.exp === 'false' && !kShut.open && kShut.act && kShut.act.id === 'menu-btn', { kOpen, seq: seq.map(a => a.text + '@' + a.top), kShut });
+  // 手機的選單：從左邊滑出來、灰色的那一層、按旁邊或選了一頁就收回去
+  const before = await NF.ev(async () => { await __t.go('#/'); await __t.go('#/settings'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
+  await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
+  let dw = await NF.ev(() => __drawer()), mid = await NF.ev(() => __nav());
+  await NF.shot(path.join(OUT, 'menu-390.png'));
+  check('M1 390: ☰ opens the menu from the left: full height, most of the width, over a grey layer that covers the page; the brand and ✕ on its top row; the six tabs one under the other, "說明" and "設定" at the bottom under a line; the page behind can not be used',
+    dw.left === 0 && dw.top === 0 && dw.h === 844 && dw.w >= 280 && dw.w <= 332 && eq(dw.scrim, [0, 0, 390, 844]) && dw.scrimOn && dw.vis === 'visible' && dw.inert && eq(dw.names, SIX) && dw.col && dw.sepAbove && dw.bottom <= 844 && dw.bottom >= 800 && dw.head.sameRow && dw.head.brandLeft <= 24 && dw.head.xRight <= 16 && dw.expanded === 'true', dw);
+  check('M1b opening the menu moves nothing on the page: the bar, the content and the scroll position stay where they were', dw.y === before.y && before.y === 300 && eq(mid.bar, before.bar) && eq(mid.main, before.main) && eq(mid.menu, before.menu) && eq(mid.title, before.title), { y: [before.y, dw.y], bar: [before.bar, mid.bar], main: [before.main, mid.main] });
+  let shutA = await NF.ev(async () => { document.querySelector('#scrim').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15); return { ...__nav(), y: Math.round(scrollY), hash: location.hash }; });
+  let shutB = await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15); document.querySelector('#tabs [data-tab="stats"]').click(); await __t.until(() => location.hash === '#/stats' && getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1500, 15); await __t.idle(200); return { ...__nav(), hash: location.hash }; });
+  let shutC = await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15); document.querySelector('#tabs [data-tab="stats"]').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15); return { ...__nav(), hash: location.hash }; });
+  let shutD = await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15); document.querySelector('#drawer-x').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15); return __nav(); });
+  check('M2 the menu shuts when you tap the grey layer (staying on the page, same scroll), when you choose a page (it goes there, the page name in the bar changes, no back link), when you choose the page you are already on, and with ✕',
+    shutA.shut && !shutA.open && shutA.hash === '#/settings' && shutA.y === 300 && shutA.expanded === 'false' && shutB.shut && shutB.hash === '#/stats' && shutB.titleText === '紀錄' && shutB.back === '' && shutB.on === 'stats' && shutC.shut && shutC.hash === '#/stats' && shutD.shut && !shutD.open,
+    { a: [shutA.shut, shutA.hash, shutA.y], b: [shutB.shut, shutB.hash, shutB.titleText, shutB.back], c: [shutC.shut, shutC.hash], d: shutD.shut });
   await NF.size(1728, 1000);
+  // 電腦：☰ 把側欄收成一排圖示，記在這台裝置上
+  const wide = await NF.ev(async () => { await __t.go('#/plans'); return __nav(); });
+  await NF.ev(async () => { document.querySelector('#side-btn').click(); await __t.frames(2); });
+  n = await NF.ev(() => __nav());
+  const railA = { ok: railOk(n), label: await NF.ev(() => [document.querySelector('#side-btn').getAttribute('aria-label'), document.querySelector('#side-btn').getAttribute('aria-expanded')]), names: n.shown, tip: await NF.ev(() => __tip('library')), over: n.docOver };
+  await NF.ev(() => document.querySelector('#tabs [data-tab="library"]').dispatchEvent(new PointerEvent('pointerenter'))); await NF.shot(path.join(OUT, 'rail-1728.png')); await NF.ev(() => document.querySelector('#tabs [data-tab="library"]').dispatchEvent(new PointerEvent('pointerleave')));
+  check('R1 1728: ☰ at the top of the sidebar folds it into a rail of icons (4.6 rem, 87px at this size), each tab one centred icon, the name only for screen readers; the content and the strip above it follow; hovering an icon shows its name beside it; the button now says "展開側欄"',
+    railA.ok && wide.topbar[2] > 250 && n.topbar[2] === 87.4 && eq(railA.label, ['展開側欄', 'false']) && eq(railA.names, SIX) && railA.tip.tip && railA.tip.tip.text === '動作影片' && railA.tip.tip.right && railA.tip.tip.mid && railA.tip.gone && railA.over === 0, { railA, side: n.topbar, tabs: n.tabs });
+  pinned('R1b rail, 1728×1000', n);
+  await NF.size(1280, 800); n = await NF.ev(() => __nav()); check('R1c rail at 1280×800 too', railOk(n) && n.docOver === 0, { side: n.topbar, main: n.main }); pinned('R1d rail, 1280×800', n);
+  await NF.size(390, 844); n = await NF.ev(() => __nav()); same('R1e with the sidebar folded, the phone bar is unchanged (the fold is a desktop thing)', n, n.bar[3] === 52 && !n.side);
+  await NF.size(1728, 1000);
+  await NF.reload('#/plans'); await NF.ev(NAVHELP);
+  let fp = await NF.ev(() => window.__firstPaint); n = await NF.ev(() => __nav());
+  check('R2 remembered on this device: opened again, the sidebar is already folded on the very first paint (no wide-then-narrow jump)', fp && fp.rail && fp.side === 87 && n.rail && railOk(n), { fp, rail: n.rail });
+  await NF.ev(async () => { document.querySelector('#side-btn').click(); await __t.frames(2); });
+  n = await NF.ev(() => __nav());
+  check('R3 ☰ again unfolds it, exactly as wide as before, and the button says "收起側欄"', !n.rail && eq(n.topbar, wide.topbar) && eq(n.tabs, wide.tabs) && eq(n.main, wide.main) && (await NF.ev(() => document.querySelector('#side-btn').getAttribute('aria-label'))) === '收起側欄', { side: n.topbar, was: wide.topbar });
+  await NF.reload('#/plans'); await NF.ev(NAVHELP); fp = await NF.ev(() => window.__firstPaint);
+  check('R3b and that too is remembered', fp && !fp.rail && fp.side > 250, fp);
+  // 上一頁：只在點進去的頁面
+  const bk0 = await NF.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); return __nav(); });
+  const pid = await NF.ev(() => [...S.plans.values()][0].id);
+  const bk1 = await NF.ev(async id => { document.querySelector(`#main a[href="#/plan/${id}"]`).click(); await __t.until(() => location.hash === '#/plan/' + id, 2000, 15); await __t.idle(300); return __nav(); }, pid);
+  await NF.shot(path.join(OUT, 'back-1728.png'));
+  const bk2 = await NF.ev(async () => { document.querySelector('#tabs [data-tab="stats"]').click(); await __t.until(() => location.hash === '#/stats', 1500, 15); await __t.idle(300); return __nav(); });
+  check('B1 1728: no back link on the menu pages; a plan opened from 課表 shows "‹ 課表" at the left of the strip above the content, which pushes nothing (the content starts at the same height); choosing a page from the menu shows none again',
+    bk0.back === '' && !bk0.backD && bk1.back === '課表' && !!bk1.backD && bk1.backD[0] <= bk1.strip[0] + 50 && bk1.backD[1] >= bk1.strip[1] && bk1.backD[1] + bk1.backD[3] <= bk1.strip[1] + bk1.strip[3] && eq(bk1.main.slice(0, 3), bk0.main.slice(0, 3)) && eq(bk1.strip, bk0.strip) && eq(bk1.tabs, bk0.tabs) && bk2.back === '' && eq(bk2.main.slice(0, 3), bk0.main.slice(0, 3)),
+    { bk0: [bk0.back, bk0.main, bk0.strip], bk1: [bk1.back, bk1.backD, bk1.main, bk1.strip], bk2: bk2.back });
+  // 捲軸的位置一直留著：短的頁面和長的頁面，內容一樣寬
+  const gut = await NF.ev(async () => { const w = () => [Math.round(document.querySelector('#main').getBoundingClientRect().width), document.documentElement.clientWidth, document.documentElement.scrollHeight > innerHeight]; await __t.go('#/settings'); const long = w(); const m = document.querySelector('#main'); m.style.display = 'none'; await __t.frames(2); const short = w(); m.style.display = ''; await __t.frames(2); return { css: getComputedStyle(document.documentElement).scrollbarGutter, long, short }; });
+  check('G1 the scrollbar\'s place is always kept (scrollbar-gutter: stable): the page is exactly as wide whether it scrolls or not, so nothing moves sideways between a long page and a short one', gut.css === 'stable' && gut.long[2] && !gut.short[2] && gut.long[1] === gut.short[1], gut);
   // 現在在哪一頁
   const act = []; for (const hsh of ['#/about', '#/settings', '#/plans']) { const a = await NF.ev(async x => { await __t.go(x); return __nav(); }, hsh); act.push([hsh, a.on, a.cur]); }
   check('F7 the tab of the page you are on is marked (class and aria-current="page"), also for the two at the bottom', eq(act, [['#/about', 'about', 'about=page'], ['#/settings', 'settings', 'settings=page'], ['#/plans', 'plans', 'plans=page']]), act);
@@ -200,13 +296,13 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   // ---------- 還沒登入，第一次打開（首頁是介紹頁：上面只有名稱和登入）；換到別的畫面，導航列才出來 ----------
   n = await N.ev(() => __nav());
   check('H1 not signed in, first visit: the page opens on the landing page — no tabs, no back button, no sidebar (the bar is a plain row across the top), only the name and the account button in that row',
-    n.cloud === true && n.state === 'out' && n.intro && n.landing && n.mode === 'out' && n.shown.length === 0 && n.back === null && n.acct === null && !!n.acctM && n.pos === 'sticky' && n.topbar[0] === 0 && n.topbar[2] === n.vw, { shown: n.shown, state: n.state, landing: n.landing, back: n.back, acct: n.acct, acctM: n.acctM, pos: n.pos, topbar: n.topbar });
+    n.cloud === true && n.state === 'out' && n.intro && n.landing && n.mode === 'out' && n.shown.length === 0 && n.back === '' && n.acct === null && !!n.acctM && n.pos === 'sticky' && n.topbar[0] === 0 && n.topbar[2] === n.vw, { shown: n.shown, state: n.state, landing: n.landing, back: n.back, acct: n.acct, acctM: n.acctM, pos: n.pos, topbar: n.topbar });
   n = await N.ev(async () => { await __t.go('#/plans'); return __nav(); });
   check('H1a …any other page has the usual nav again, all eight tabs shown (家人 and 教室 are there, each with its sign-in button)', !n.landing && eq(n.shown, EIGHT), { shown: n.shown, landing: n.landing });
   pinned('H1b not signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-out-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('H1c not signed in, 1280×800', n);
   await N.size(390, 844); n = await N.ev(() => __nav());
-  same('H1d not signed in, 390×844: one row at the top, tabs in order', n, n.pos === 'sticky' && eq(n.shown.slice(-2), ['說明', '設定'])); await N.shot(path.join(OUT, 'nav-out-390.png'));
+  same('H1d not signed in, 390×844: one row at the top (☰, the page name, the green "登入" whole at the right), the tabs in the closed menu', n, n.bar[3] === 52 && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM && (await N.ev(() => document.querySelector('#acct-m').textContent)) === '登入'); await N.shot(path.join(OUT, 'nav-out-390.png'));
   await N.size(1728, 1000);
   await iconCheck(N, 'H2 on the site:');
   let ab = await N.ev(async () => { await __t.click('說明', document.querySelector('#tabs')); return { ...__nav(), has: !!document.querySelector('#main .ab-connect'), login: !!__t.find('用 Google 帳號登入') }; });
@@ -222,7 +318,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     eq(ways(dn), [...WAY3, WAY_AI, WAY_S]) && dn.rows[3].cls === 'btn btn-line' && dn.rows[3].kids === 2 && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0, ways(dn));
   let j = await N.ev(() => __jump());
   const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
-    && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.backOff === false;
+    && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.back === 0;
   check('H6 not signed in, 1728: choosing it closes the dialog and lands on "說明" with its "連接 AI" tab chosen, at the "連接 AI 應用程式" block: heading in view and focused, already there in the first frame after the page change (no jump), no sideways overflow', landed(j), j);
 
   // ---------- 登入（八個分頁都在，跟還沒登入一樣） ----------
@@ -232,14 +328,19 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   info = pinned('S2 signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('S3 signed in, 1280×800', n); await N.shot(path.join(OUT, 'nav-1280.png'));
   await N.size(390, 844); n = await N.ev(() => __nav());
-  same('S4 signed in, 390×844: one row at the top (with the account chip), tabs in order', n, n.pos === 'sticky' && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM); await N.shot(path.join(OUT, 'nav-390.png'));
+  same('S4 signed in, 390×844: one row at the top (☰, the page name, the round initial of the account), the tabs in the closed menu', n, n.bar[3] === 52 && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM && near(n.acctM[2], n.acctM[3], 0.6));
+  await N.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
+  dw = await N.ev(() => ({ ...__drawer(), who: (() => { const w = document.querySelector('#dr-who'), r = w.getBoundingClientRect(), b = document.querySelector('.dr-head').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { shown: !w.hidden, text: w.textContent, ini: getComputedStyle(w.querySelector('.avatar'), '::before').content, between: r.top >= b.bottom - .5 && r.bottom <= t.top + .5 }; })() }));
+  await N.shot(path.join(OUT, 'menu-in-390.png'));
+  const whoClick = await N.ev(async () => { document.querySelector('#dr-who').click(); await __t.until(() => __t.modal(), 1000, 15); const o = { modal: __t.modal() && __t.modal().querySelector('h2').textContent, shut: !document.body.classList.contains('menu-open') && document.querySelector('#menu-btn').getAttribute('aria-expanded') === 'false' }; await __t.click('關閉', __t.modal()).catch(() => {}); while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.idle(200); return o; });
+  check('S4b signed in, the phone menu has who is signed in at the top (the initial in a circle, the name), between the brand row and the eight tabs; tapping it shuts the menu and opens the account dialog', dw.who.shown && dw.who.text === '小安已登入' && dw.who.ini === '"安"' && dw.who.between && eq(dw.names, EIGHT) && dw.col && dw.sepAbove && whoClick.modal === '帳號' && whoClick.shut, { who: dw.who, names: dw.names, whoClick }); await N.shot(path.join(OUT, 'nav-390.png'));
   await N.ev(() => __font('xl'));
   await N.size(1728, 1000); n = await N.ev(() => __nav()); pinned('S5 signed in, largest text, 1728×1000', n);
   await N.size(1280, 800); n = await N.ev(() => __nav());
-  same('S5b signed in, largest text, 1280×800: eight tabs do not fit: the whole sidebar scrolls, and the tab list has no scrollbar of its own', n, n.sh > n.ch && n.fs === '22px' && n.navSh <= n.navCh && n.navOy === 'visible');
+  pinned('S5b signed in, largest text, 1280×800 (with the old "上一頁" gone from the sidebar, all eight tabs now fit without scrolling)', n);
   await N.ev(() => __font('l')); await N.size(1728, 1000);
   seq = await tabOrder(N);
-  check('S6 keyboard, signed in at 1728: Tab runs top to bottom ("上一頁" first, then all eight tabs), "說明" and "設定" last', eq(seq.map(a => a.text).filter(t => t !== '上一頁'), EIGHT) && seq.findIndex(a => a.text === '上一頁') <= 0 && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
+  check('S6 keyboard, signed in at 1728: Tab runs top to bottom through all eight tabs, "說明" and "設定" last (no "上一頁" in the sidebar any more)', eq(seq.map(a => a.text), EIGHT) && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
   for (const hsh of ['#/settings', '#/about', '#/stats']) { n = await N.ev(async x => { await __t.go(x); await __t.idle(300); return __nav(); }, hsh); pinned('S7 signed in, on ' + hsh + ', 1728×1000', n); }
 
   // ---------- 新增課表（登入）：三種寬度 ----------
@@ -272,9 +373,9 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     else { same(`A5 ${w}: on "說明" (top of the page), the row at the top`, n); check(`A5b ${w}: while scrolled down to the block, the bar stays at the top with its tabs in the same places`, eq(stay.tabs, n.tabs) && eq(stay.topbar, n.topbar), { stay: stay.tabs, top: n.tabs }); }
   }
   await N.size(1728, 1000);
-  // 上一頁：從課表過去、再回來
-  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); await __openAdd(); const a = await __jump(); await __t.click('上一頁'); await __t.until(() => location.hash === '#/plans', 1000, 15); await __t.idle(300); return { there: a.hash, back: location.hash, modal: !!__t.modal() }; });
-  check('A7 "上一頁" right after landing returns to the 課表 page, with no dialog left open', bk.there === '#/about' && bk.back === '#/plans' && !bk.modal, bk);
+  // 從課表過去「說明」、再回來：說明是選單上的頁面，沒有「‹ 上一頁」；瀏覽器的上一頁照樣回得去
+  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); await __openAdd(); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/plans', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
+  check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to the 課表 page, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/plans' && !bk.modal && bk.now === 0, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });
   dn = await N.ev(x => __openAdd('#/plans/for/' + x), day);

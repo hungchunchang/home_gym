@@ -23,7 +23,7 @@ const HELP = () => {
     return {
       view: m && m.classList.contains('land') ? 'landing' : m && m.classList.contains('about') ? 'about' : m && m.classList.contains('home') ? 'home' : m && m.className, hash: location.hash, body: document.body.classList.contains('landing'),
       brand: q('.brand').textContent, brandHref: q('.brand').getAttribute('href'), brandCur: q('.brand').getAttribute('aria-current'),
-      bar: [...tb.querySelectorAll('a, button')].filter(shown).map(e => e.textContent.trim()), tabsOn: all('#tabs .tab.on').length, tabs: shown(q('#tabs')), back: shown(q('#back-btn')), side: shown(q('#acctbar')),
+      bar: [...tb.querySelectorAll('a, button')].filter(shown).map(e => e.textContent.trim()), tabsOn: all('#tabs .tab.on').length, tabs: shown(q('#tabs')), back: all('.back-link').some(shown), side: shown(q('#acctbar')),
       top: r(tb), pos: getComputedStyle(tb).position, brandR: r(q('.brand')), chip: shown(slot) ? { r: r(slot.querySelector('.acct')), text: slot.textContent.trim(), icon: shown(slot.querySelector('.acct .ic')) } : null,
       h1: (q('.land h1') || {}).textContent, line: (q('.land .lline') || {}).textContent,
       order: m ? [...m.children].map(e => ['lhero', 'wb', 'lsecs', 'lcta', 'lfoot'].find(c => e.classList.contains(c)) || e.className).join('|') : '',
@@ -108,7 +108,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     const x = __land(); return { hash: x.hash, view: x.view, body: x.body, tabs: x.tabs, about: x.about, panel: (document.querySelector('.bpanels > .fsec.on h2') || {}).textContent, brandCur: x.brandCur }; });
   check('L15 "在說明裡看" under "看成果" opens "說明" on its "紀錄" panel; there the usual nav is back and the name is no longer marked as the current page', r.hash === '#/about' && r.view === 'about' && !r.body && r.tabs && r.about === 'records' && r.panel === '紀錄' && r.brandCur === null, r);
   // 按左上角的名稱：回到介紹頁；瀏覽器的上一頁回到剛才那一頁
-  r = await L.ev(async () => { document.querySelector('.brand').click(); await __t.until(() => document.querySelector('#main .land')); await __t.frames(2); const x = __land(); history.back(); await __t.until(() => location.hash === '#/about' && document.querySelector('#main .about')); await __t.frames(2);
+  r = await L.ev(async () => { [...document.querySelectorAll('.brand')].find(b => b.getClientRects().length).click(); await __t.until(() => document.querySelector('#main .land')); await __t.frames(2); const x = __land(); history.back(); await __t.until(() => location.hash === '#/about' && document.querySelector('#main .about')); await __t.frames(2);
     return { x: { hash: x.hash, view: x.view, body: x.body, bar: x.bar, cta: x.cta && x.cta.btns }, back: location.hash }; });
   check('L16 pressing the name at the top left from any page opens the landing page (#/welcome) with no nav; the browser\'s back goes back to where you were', r.x.hash === '#/welcome' && r.x.view === 'landing' && r.x.body && eq(r.x.bar, [NAME, '登入']) && r.x.cta === '用 Google 帳號登入|先試試看' && r.back === '#/about', r);
 
