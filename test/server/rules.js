@@ -499,19 +499,19 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
 
   // ---------- P. 文字筆記（notes）：跟紀錄的備註一樣，家人、教練讀得到；只有本人寫得進，而且只收這幾欄 ----------
   const NOTE = { id: 'note_a1', exerciseId: 'ex_sq', date: '2026-12-09', at: '2026-12-09T02:18:00.000Z', text: '膝蓋對準腳尖' };
-  const nd = (d, extra) => ({ id: (d && d.id) || 'note_a1', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 3, ...(extra || {}) });
-  r = await Promise.all([set(S1, 'users/uS1/notes/note_a1', nd(NOTE)), set(S1, 'users/uS1/notes/note_a2', nd({ ...NOTE, id: 'note_a2', by: 'ai', editedAt: '2026-12-09T03:00:00.000Z', text: '右膝有一點緊。\n下次先不加重量' })),
+  const noteDoc = (d, extra) => ({ id: (d && d.id) || 'note_a1', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 3, ...(extra || {}) });
+  r = await Promise.all([set(S1, 'users/uS1/notes/note_a1', noteDoc(NOTE)), set(S1, 'users/uS1/notes/note_a2', noteDoc({ ...NOTE, id: 'note_a2', by: 'ai', editedAt: '2026-12-09T03:00:00.000Z', text: '右膝有一點緊。\n下次先不加重量' })),
     set(S1, 'users/uS1/gone/notes_note_a0', { st: 'notes', id: 'note_a0', _u: 3 })]);
   check('P1 a person writes their own text notes (one written by AI, one edited) and the delete mark of one', r.every(x => x.ok), r.map(x => x.st));
   r = [await list(O, 'users/uS1/notes'), await get(O, 'users/uS1/notes/note_a1'), await where(O, 'users/uS1', 'notes', '_s', 'GREATER_THAN', 0)];
   check('P2 family (who sees the other\'s records) lists, reads and queries them, like the notes in a record', await sees(O, 'uS1') && r.every(x => x.ok), r.map(x => x.st));
-  await set(X, 'users/uX/notes/note_x1', nd({ ...NOTE, id: 'note_x1' }));
+  await set(X, 'users/uX/notes/note_x1', noteDoc({ ...NOTE, id: 'note_x1' }));
   r = [await list(C, 'users/uX/notes'), await get(C, 'users/uX/notes/note_x1')];
   check('P3 the coach reads a student\'s text notes through the classroom', r.every(x => x.ok), r.map(x => x.st));
-  r = await Promise.all([set(O, 'users/uS1/notes/note_o', nd({ ...NOTE, id: 'note_o' })), del(O, 'users/uS1/notes/note_a1'), set(C, 'users/uX/notes/note_c', nd({ ...NOTE, id: 'note_c' })), list(F4, 'users/uS1/notes'), get(F4, 'users/uS1/notes/note_a1')]);
+  r = await Promise.all([set(O, 'users/uS1/notes/note_o', noteDoc({ ...NOTE, id: 'note_o' })), del(O, 'users/uS1/notes/note_a1'), set(C, 'users/uX/notes/note_c', noteDoc({ ...NOTE, id: 'note_c' })), list(F4, 'users/uS1/notes'), get(F4, 'users/uS1/notes/note_a1')]);
   check('P4 but they cannot write or delete one, and someone who does not see the person cannot read them', r.every(x => x.denied), r.map(x => x.st));
-  const bad = [nd({ ...NOTE, health: '高血壓' }), nd({ ...NOTE, text: '' }), nd({ ...NOTE, text: '   ' }), nd({ ...NOTE, text: '長'.repeat(2001) }), nd({ ...NOTE, date: '12/9' }), nd({ ...NOTE, at: 'yesterday' }), nd({ ...NOTE, by: 'coach' }),
-    nd({ ...NOTE, exerciseId: 3 }), nd({ ...NOTE, id: 'note_zz' }), nd(NOTE, { extra: 1 }), nd('not json'), nd('[1]'), { id: 'note_a1', d: JSON.stringify(NOTE) }, nd({ ...NOTE, editedAt: 5 })];
+  const bad = [noteDoc({ ...NOTE, health: '高血壓' }), noteDoc({ ...NOTE, text: '' }), noteDoc({ ...NOTE, text: '   ' }), noteDoc({ ...NOTE, text: '長'.repeat(2001) }), noteDoc({ ...NOTE, date: '12/9' }), noteDoc({ ...NOTE, at: 'yesterday' }), noteDoc({ ...NOTE, by: 'coach' }),
+    noteDoc({ ...NOTE, exerciseId: 3 }), noteDoc({ ...NOTE, id: 'note_zz' }), noteDoc(NOTE, { extra: 1 }), noteDoc('not json'), noteDoc('[1]'), { id: 'note_a1', d: JSON.stringify(NOTE) }, noteDoc({ ...NOTE, editedAt: 5 })];
   r = await Promise.all(bad.map(b => set(S1, 'users/uS1/notes/note_a1', b)));
   check('P5 a text note is refused with an unknown field (anything else that could carry other data), an empty or too long text, a date or time in another form, an unknown writer, a non-text exercise, an id that is not the document\'s, an extra field next to it, something that is not a note, or no time stamp',
     r.every(x => x.denied), r.map(x => x.st));
