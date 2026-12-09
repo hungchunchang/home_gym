@@ -3,6 +3,10 @@
 #   CLOUDFLARE_API_TOKEN    Cloudflare 的 API 通行碼（範本選「Edit Cloudflare Workers」，再加上 D1 的編輯權限）
 #   CLOUDFLARE_ACCOUNT_ID   Cloudflare 的帳號代號
 # 這個檔案和執行紀錄都不寫出網站的網址、帳號代號和資料庫代號：部署工具印出來的會先蓋掉。
+#
+# 連續合併只部署一次：推到 main 之後先等 10 分鐘（「等別的合併」）。這段時間裡又有新的合併，
+# 前一次的等待會被取消，由新的那次重新等；10 分鐘都沒有新的合併，才檢查、部署最後那一版。
+# 正在部署的那一次不會被打斷，後面的排隊。手動按 Run workflow 的話不等，直接部署。
 name: 部署到 Cloudflare
 
 on:
@@ -14,19 +18,34 @@ on:
 permissions:
   contents: read
 
-# 一次只放一份：後推的排在後面，不打斷正在放的那一次
-concurrency:
-  group: cloudflare-live
-  cancel-in-progress: false
-
 defaults:
   run:
     shell: bash
 
 jobs:
-  deploy:
+  settle:
+    name: 等別的合併
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # 新的合併進來就取消還在等的那一次
+    concurrency:
+      group: cloudflare-settle
+      cancel-in-progress: true
+    steps:
+      - name: 等 10 分鐘，看還有沒有別的合併
+        run: sleep 600
+
+  deploy:
+    needs: settle
+    # 手動執行時沒有等待這一步（skipped），照樣部署；等待被取消或失敗時不部署
+    if: ${{ !cancelled() && (needs.settle.result == 'success' || needs.settle.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 一次只放一份：後來的排在後面，不打斷正在放的那一次
+    concurrency:
+      group: cloudflare-live
+      cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
