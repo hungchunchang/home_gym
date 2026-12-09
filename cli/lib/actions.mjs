@@ -6,7 +6,7 @@
 import { fail, docId, autoId } from './store.mjs';
 import { loadPeople, findPerson, findRoom, FAM_ROOM } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
-import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } from './plan-format.mjs';
+import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf } from './bests.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
@@ -555,4 +555,48 @@ export async function exerciseAlias(session, { exercise, add, remove, sameAs, no
   const hints = similarTo(next.name, after).filter(s => s.id !== next.id && s.id !== top.id);
   return { ok: true, changed, exercise: { id: next.id, name: next.name, ...(aliasesOf(next).length ? { aliases: aliasesOf(next) } : {}), ...(top.id !== next.id ? { sameAs: { id: top.id, name: top.name } } : {}) },
     ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}), ...(hints.length ? { similar: hints } : {}) };
+}
+
+/* ---------- 動作的示範影片（YouTube） ---------- */
+/**
+ * 把我的動作庫裡一個動作的示範影片設成一支 YouTube 影片（可以只播其中一段，網頁上一直重播），或拿掉。只改那個動作自己那一筆。
+ * 網頁要按了播放才會載入 YouTube。
+ *   exercise  哪個動作：id 或名稱（其他名稱也可以）
+ *   url       YouTube 影片的網址（youtube.com/watch?v=…、youtu.be/…、/shorts/…），或影片代號；網址裡的 t= 當成從哪裡開始
+ *   from, to  只播這一段：從第幾秒、到第幾秒（也可以寫 1:30）
+ *   clear     true：拿掉示範影片
+ */
+export async function exerciseDemo(session, { exercise, url, from, to, clear } = {}, { cli = false } = {}) {
+  const me = session.uid, ref = String(exercise == null ? '' : exercise).trim(), u = String(url == null ? '' : url).trim();
+  if (!ref) throw fail('usage', cli ? '請寫是哪個動作：home-gym exercises demo <動作的 id 或名稱> <YouTube 網址>' : '請寫是哪個動作（exercise：動作的 id 或名稱）。');
+  if (clear && (u || from != null || to != null)) throw fail('usage', cli ? '--clear 不能和網址、--from、--to 一起寫。' : 'clear 不能和 url、from、to 一起給。');
+  if (!clear && !u) throw fail('usage', cli ? '請寫 YouTube 影片的網址，或用 --clear 拿掉示範影片。' : '請給 url（YouTube 影片的網址），或用 clear 拿掉示範影片。');
+  const sec = (v, name) => {
+    if (v == null || v === '') return null;
+    const n = typeof v === 'number' ? v : clockSec(v);
+    if (!Number.isInteger(n) || n < 0 || n > 86400) throw fail('usage', `${arg(cli, name)} 要是秒數（例如 12）或 1:30 這樣的時間。`);
+    return n;
+  };
+  let yt = null;
+  if (!clear) {
+    const p = ytParse(u);
+    if (!p) throw fail('invalid', `這不是一支 YouTube 影片的網址：${u.slice(0, 120)}`);
+    const f = sec(from, 'from') ?? p.from, t = sec(to, 'to');
+    if (t != null && t <= (f || 0)) throw fail('invalid', `${arg(cli, 'to')} 要比${f ? ` ${arg(cli, 'from')}（${f} 秒）` : '影片開頭'}晚。`);
+    yt = { id: p.id, ...(f ? { from: f } : {}), ...(t != null ? { to: t } : {}) };
+  }
+  const ex = await loadStore(session, me, 'exercises'), exMap = mapOf(ex.records);
+  const cur = exMap.get(ref) || exMap.get(ref.toLowerCase().replace(/\s+/g, '-')) || findByName(ref, exMap);
+  if (!cur) throw fail('not-found', `動作庫裡找不到「${ref}」。有的動作：${ex.records.filter(x => !x.follow).slice(0, 40).map(x => `${x.name}（${x.id}）`).join('、') || '（沒有）'}`);
+  if (cur.follow) throw fail('invalid', `「${cur.name}」是課表裡「跟著影片做」的影片，不是一個動作。`);
+  const next = { ...cur };
+  if (yt) next.yt = { ...yt, ...(cur.yt && cur.yt.id === yt.id && cur.yt.title ? { title: cur.yt.title } : {}) };   // 同一支影片：網頁上取的名稱留著
+  else delete next.yt;
+  const changed = JSON.stringify(next) !== JSON.stringify(cur);
+  if (changed) {
+    const m = ex.meta.get(cur.id);
+    await session.commit([{ set: `users/${me}/exercises/${docId(cur.id)}`, data: doc(next, m && m.nophoto ? { nophoto: true } : null), serverTime: ['_s'] }, { delete: `users/${me}/gone/exercises_${docId(cur.id)}` }]);
+  }
+  const y = next.yt;
+  return { ok: true, changed, exercise: { id: next.id, name: next.name, demo: y ? { url: ytWatch(y.id), ...(y.from ? { from: y.from } : {}), ...(y.to ? { to: y.to } : {}) } : null } };
 }

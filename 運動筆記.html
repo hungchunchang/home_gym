@@ -1202,6 +1202,68 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
   .lhero-btns { flex-direction: column; }
   .lcta-acts .btn { width: 100%; }
 }
+/* ---------- YouTube：示範影片、跟著影片做（按了播放才載入；不能在這裡播就換成「到 YouTube 看」，框的大小不變） ---------- */
+.yt { position: relative; aspect-ratio: 16 / 9; border-radius: 1.25rem; overflow: hidden; background: #1f2624; color: #fff; display: grid; min-width: 0; container-type: inline-size; }
+.vp-stage > .yt, .rs-two .yt { aspect-ratio: auto; border-radius: 0; min-height: 0; }   /* 在影片框裡：照框的大小 */
+.rs-two .yt { position: absolute; inset: 0; }
+.yt-poster { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; border: 0; padding: 0; margin: 0; background: transparent; color: #fff; cursor: pointer; font: inherit; }
+.yt-play { width: 4.4rem; height: 4.4rem; border-radius: 50%; border: 3px solid #fff; background: rgba(255,255,255,.12); display: grid; place-items: center; padding-left: .2rem; }
+.yt-poster:hover .yt-play, .yt-poster:focus-visible .yt-play { background: rgba(255,255,255,.26); }
+.yt-cap { position: absolute; left: 1rem; bottom: .8rem; font-size: .95rem; color: rgba(255,255,255,.92); }
+.yt-frame, .yt-wait { display: block; width: 100%; height: 100%; border: 0; background: #1f2624; }
+.yt.bad { background: #fff; color: var(--ink); grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.yt-bad { display: flex; align-items: center; gap: .6rem; margin: .8rem; padding: .5rem .6rem .5rem 1rem; border: 2px solid var(--warn); border-radius: .9rem; background: var(--warn-soft); color: var(--warn-ink); }
+.yt-bad b { flex: 1 1 auto; min-width: 0; }
+.yt-bad .btn { flex: none; }
+.yt-fb { min-height: 0; display: grid; }
+.yt-fb > .illus2 { align-content: center; padding: 0 .8rem .8rem; }
+.yt.bad.solo { background: #1f2624; color: #fff; grid-template-rows: none; place-items: center; }   /* 沒有示意照片可以換（跟著影片做）：框裡一句話和「到 YouTube 看」 */
+.yt.bad.solo .yt-bad { flex-direction: column; text-align: center; border: 0; background: none; color: #fff; gap: .9rem; font-size: 1.2rem; }
+.yt.bad.solo .yt-bad .btn { background: #fff; }
+.yt-title { display: flex; flex-wrap: wrap; gap: .2rem .7rem; align-items: baseline; }
+.yt-under { display: flex; justify-content: flex-end; }
+.yt-under .rlink { min-height: 2.2rem; font-size: 1rem; }
+.thumb.yt-th, .hx-thumb.yt-th { background: #1f2624; color: #fff; }
+.yt-box + div { margin-top: .2rem; }
+/* 連結的對話框 */
+.yt-err { display: flex; align-items: center; gap: .55rem; padding: .7rem 1rem; border: 2px solid var(--warn); border-radius: .9rem; background: var(--warn-soft); color: var(--warn-ink); font-weight: 700; }
+.yt-err[hidden] { display: none; }
+.input.bad { border-color: var(--warn); }
+.yt-segrow { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .7rem; }
+.yt-segrow .input.yt-t { width: 5.6rem; text-align: center; }
+.yt-segrow .input.yt-min { width: 7rem; }
+.yt-len.err { color: var(--warn-ink); font-weight: 700; }
+.input.yt-as { max-width: 16rem; }
+/* 訓練：有示範影片、也有自己錄的影片筆記，左右兩個（手機上下） */
+.tr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; align-items: start; }
+.tr-pane { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.tr-pane-h { font-weight: 700; font-size: .95rem; }
+.tr-two .vp-cap { display: none; }
+/* 休息時「和示範比」：左邊那一格的切換（示範／上次） */
+.rs-sw { position: absolute; left: .8rem; top: .8rem; z-index: 2; display: inline-flex; gap: .1rem; background: rgba(0,0,0,.62); border-radius: 999px; padding: .2rem; }
+.rs-sw button { border: 0; background: none; color: #fff; font: inherit; font-size: .95rem; font-weight: 700; padding: .1rem .75rem; border-radius: 999px; cursor: pointer; min-height: 2rem; }
+.rs-sw button.on { background: #fff; color: var(--ink); }
+@media (max-width: 700px) {
+  .tr-two { grid-template-columns: minmax(0, 1fr); }
+  .rs-sw { left: .45rem; top: .45rem; }
+  .rs-sw button { font-size: .8rem; padding: .05rem .5rem; min-height: 1.7rem; }
+}
+/* 框窄的時候（手機、動作頁旁邊那一欄）：上面那一條短一點（「不能在這裡播」），一行放得下，照片才不會被擠掉 */
+@container (max-width: 460px) {
+  .yt-long { display: none; }
+  .yt:not(.solo) .yt-bad { margin: .45rem; padding: .3rem .35rem .3rem .6rem; gap: .4rem; font-size: .9rem; }
+  .yt:not(.solo) .yt-bad b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yt:not(.solo) .yt-bad .btn { min-height: 2.1rem; padding: .15rem .6rem; font-size: .85rem; }
+  .yt.bad.solo .yt-bad { font-size: 1rem; gap: .5rem; padding: .4rem; }
+  .yt.bad.solo .yt-bad .btn { min-height: 2.4rem; padding: .2rem 1rem; font-size: 1rem; }
+  .yt-play { width: 3.4rem; height: 3.4rem; }
+  .yt-cap { left: .7rem; bottom: .55rem; font-size: .85rem; }
+}
+@container (max-width: 340px) {
+  .yt-bad > svg { display: none; }   /* 再窄：上面那一條只留字和按鈕（顏色已經看得出是警告） */
+  .yt:not(.solo) .yt-bad { margin: .4rem; padding: .25rem .25rem .25rem .55rem; gap: .3rem; font-size: .8rem; }
+  .yt:not(.solo) .yt-bad .btn { padding: .1rem .45rem; font-size: .8rem; min-height: 1.9rem; }
+}
 </style>
 </head>
 <body>
@@ -1325,6 +1387,26 @@ const nowISO = () => new Date().toISOString();
 const str = v => v == null ? '' : String(v).trim();
 const strList = v => Array.isArray(v) ? v.map(str).filter(Boolean) : str(v) ? str(v).split(/[,，、\n]/).map(str).filter(Boolean) : [];
 const intOf = v => { const n = Number(v); return (v === '' || v == null || typeof v === 'boolean' || !Number.isInteger(n)) ? NaN : n; };
+/* YouTube 的網址：時間（12、1:30、1:02:03；寫不成時間是 NaN、空的是 null）、看影片的網址、從網址認出是哪一支影片 */
+const clockSec = v => { const t = String(v == null ? '' : v).trim().replace(/：/g, ':'); if (!t) return null; if (/^\d+$/.test(t)) return Number(t); const m = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(t); return !m ? NaN : m[3] != null ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : Number(m[1]) * 60 + Number(m[2]); };
+const ytWatch = (id, from) => `https://www.youtube.com/watch?v=${id}${from ? `&t=${from}s` : ''}`;
+/* youtube.com/watch?v=…、youtu.be/…、/shorts/…、/embed/…、/live/…，或只有影片代號 → { id, from }（網址裡的 t= 是從哪裡開始）；不是一支影片的網址回 null */
+function ytParse(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return { id: s, from: null };
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ''), parts = u.pathname.split('/').filter(Boolean);
+  let id = '';
+  if (host === 'youtu.be') id = parts[0] || '';
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') id = parts[0] === 'watch' ? u.searchParams.get('v') || '' : ['embed', 'shorts', 'live', 'v', 'e'].includes(parts[0]) ? parts[1] || '' : '';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+  const t = u.searchParams.get('t') || u.searchParams.get('start') || (/(?:^|&)t=([^&]+)/.exec(u.hash.slice(1)) || [])[1] || '';
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);
+  const from = m ? Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0) : 0;
+  return { id, from: from || null };
+}
 
 /* ---------- IndexedDB ---------- */
 let _db = null;
@@ -1610,7 +1692,7 @@ function rxText(p) {
   return t;
 }
 function setsText(item) {
-  if (!item.sets.length) return item.skipped ? '跳過' : '沒有做';
+  if (!item.sets.length) return item.actId ? '跟著影片做完了' : item.skipped ? '跳過' : '沒有做';
   const timed = item.planned ? item.planned.durationSec != null : null;   // 沒有課表的（Garmin 匯入的）：每一組自己記著是幾下還是幾秒，先寫幾下的、再寫幾秒的
   const sec = x => x.reps == null && x.durationSec != null, reps = item.sets.filter(x => !sec(x)).map(x => x.reps), secs = item.sets.filter(sec).map(x => x.durationSec);
   const vals = timed != null ? item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? secs.join('、') + ' 秒' : ''].filter(Boolean).join('、');
@@ -1620,6 +1702,7 @@ function setsText(item) {
   return `${item.sets.length} 組：${vals}${w}`;
 }
 const logHasWork = l => l.items.some(i => i.sets.length);
+const logDone = l => logHasWork(l) || l.items.some(i => i.actId);   // 做了什麼：有做的組，或做完了「跟著影片做」（那一支記成一筆其他運動）
 const logsByNewest = () => [...DS.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));   // DS：平常是自己的資料；在紀錄頁看家人的時候是那個人的
 /* 沒有課表的紀錄（Garmin 手錶匯入的重訓）：動作沒有 planned，每一組自己記著是幾下（reps）還是幾秒（durationSec）；
    沒認出來的動作標著 unnamed（「未辨識的動作 1」），本人改名之前不算是一個動作（最佳、每個動作的紀錄都不算它） */
@@ -1718,7 +1801,7 @@ const actSpan = sec => { const t = Math.max(0, Math.round(Number(sec) || 0)), hr
 /* 球下面那一行、標題下面那一句：有距離寫距離，沒有就寫做了多久 */
 const actShort = a => distanceText(a.distanceM) || fmtSpan(Number(a.durationSec) || 0);
 const actsText = list => list.length > 3 ? `${actsText(list.slice(0, 2))}等 ${list.length} 項運動` : list.map(a => `${actLabel(a)} ${actShort(a)}`).join('、');   // 一天很多筆的時候只寫前兩筆，那一句才不會長到把下面的東西往下擠
-const actSource = a => { const v = String(a.source == null ? '' : a.source).trim(); return v ? ({ garmin: 'Garmin', strava: 'Strava', apple: 'Apple', manual: '手動輸入' })[v.toLowerCase()] || v : ''; };
+const actSource = a => { const v = String(a.source == null ? '' : a.source).trim(); return v ? ({ garmin: 'Garmin', strava: 'Strava', apple: 'Apple', manual: '手動輸入', youtube: '跟著影片做' })[v.toLowerCase()] || v : ''; };
 const actAll = () => DS.activities ? [...DS.activities.values()].filter(a => a && a.id != null && isYmd(a.date)) : [];
 /* Garmin 匯入的重訓：活動那一筆和訓練紀錄那一筆是同一次（活動的 logId 指著紀錄）。紀錄還在，活動就不另外畫一顆球、不另外算；
    它的時間、心率、熱量寫在紀錄那裡（logActText）。紀錄刪掉了，活動照原本的樣子出現。個人最佳照算（actAll） */
@@ -1892,7 +1975,7 @@ items 裡的每個項目
 - 文字內容使用繁體中文。`;
 function buildPrompt({ withLogs = false } = {}) {
   let t = PROMPT_HEAD;
-  const lib = [...S.exercises.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+  const lib = [...S.exercises.values()].filter(e => !e.follow).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
   if (lib.length) {
     t += '\n\n## 動作庫裡已有的動作\n\n同一個動作請沿用下面的 id（這樣才接得上以前的影片筆記）。沿用時，exercises 裡可以不必重複定義它；全新的動作才需要完整定義。\n\n';
     t += lib.map(e => `- ${e.id}｜${e.name}${e.bodyParts.length ? '｜' + e.bodyParts.join('、') : ''}`).join('\n');
@@ -1951,7 +2034,17 @@ function validatePlan(raw) {
     const existing = S.exercises.get(id);
     const name = str(e.name) || (existing ? existing.name : '');
     if (!name) { err(`${p}.name`, '必填，請寫動作名稱'); return; }
-    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: str(e.description), cues: strList(e.cues), equipment: str(e.equipment), catalogId: str(e.catalogId) });
+    /* youtube：示範影片（網址，或 { url 或 id, title, from, to }）；followAs：這一項是「跟著影片做」的那支影片，做完算成哪一種（hiit、yoga、stretch、other） */
+    let yt = null;
+    if (e.youtube != null && e.youtube !== '') {
+      const y = typeof e.youtube === 'object' && !Array.isArray(e.youtube) ? e.youtube : { url: e.youtube }, q = ytParse(y.id != null ? y.id : y.url);
+      const from = intOf(y.from) > 0 ? intOf(y.from) : q && q.from, to = intOf(y.to);
+      if (!q) warnings.push(`${p}.youtube 不是一支 YouTube 影片的網址，先忽略。`);
+      else yt = { id: q.id, ...(str(y.title) ? { title: str(y.title) } : {}), ...(from ? { from } : {}), ...(to > (from || 0) ? { to } : {}) };
+    }
+    const followAs = ['hiit', 'yoga', 'stretch', 'other'].includes(str(e.followAs)) && yt ? str(e.followAs) : '';
+    if (followAs && yt) { delete yt.from; delete yt.to; }
+    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: str(e.description), cues: strList(e.cues), equipment: str(e.equipment), catalogId: str(e.catalogId), ...(yt ? { yt } : {}), ...(followAs ? { follow: { as: followAs } } : {}) });
   });
   for (const d of defs.values()) {
     if (S.exercises.has(d.id)) { idMap.set(d.id, d.id); continue; }
@@ -2001,12 +2094,16 @@ async function commitPlanImport(v, { overwriteDefs = false } = {}) {
     if (!ex) {
       const n = { id, name: d.name, bodyParts: d.bodyParts, description: d.description, cues: d.cues, equipment: d.equipment, primaryVideoId: null, createdAt: nowISO() };
       if (d.catalogId) n.catalogId = d.catalogId;
+      if (d.yt) n.yt = d.yt;
+      if (d.follow) n.follow = d.follow;
       S.exercises.set(id, n); await persist('exercises', n);
     } else {
       let changed = false;
       for (const k of ['name', 'description', 'equipment']) if (d[k] && (overwriteDefs || !ex[k]) && ex[k] !== d[k]) { ex[k] = d[k]; changed = true; }
       for (const k of ['bodyParts', 'cues']) if (d[k].length && (overwriteDefs || !(ex[k] && ex[k].length))) { ex[k] = d[k]; changed = true; }
       if (d.catalogId && (overwriteDefs || ex.catalogId == null) && ex.catalogId !== d.catalogId) { ex.catalogId = d.catalogId; changed = true; }
+      if (d.yt && (overwriteDefs || !ex.yt) && JSON.stringify(ex.yt) !== JSON.stringify(d.yt)) { ex.yt = d.yt; changed = true; }
+      if (d.follow && !ex.follow) { ex.follow = d.follow; changed = true; }
       if (changed) await persist('exercises', ex);
     }
   }
@@ -2021,7 +2118,8 @@ function planToJson(plan) {
   const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && v !== false && !(Array.isArray(v) && !v.length)));
   return {
     schema: APP.schema, title: plan.title, weekOf: plan.weekOf, ...(plan.notes ? { notes: plan.notes } : {}),
-    exercises: ids.map(id => S.exercises.get(id)).filter(Boolean).map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId })),
+    exercises: ids.map(id => S.exercises.get(id)).filter(Boolean).map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId,
+      youtube: e.yt && e.yt.id ? clean({ url: ytWatch(e.yt.id), title: e.yt.title, from: e.yt.from, to: e.yt.to }) : null, followAs: e.follow && e.follow.as })),
     sessions: plan.sessions.map(se => clean({ title: se.title, day: se.day, items: se.items.map(i => clean({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, durationSec: i.durationSec, perSide: i.perSide, weightKg: i.weightKg, restSec: i.restSec, note: i.note })) })),
   };
 }
@@ -3538,9 +3636,12 @@ function VideoPanel(ex, opts = {}) {
   const simple = !!opts.simple;
   video.loop = simple || !!S.settings.loop;
   const illus = simple ? illusSrcs(ex) : [];
-  const empty = illus.length
-    ? h('div', { class: 'vp-illus' }, h('div', { class: 'vp-illus-imgs' + (illus.length === 1 ? ' one' : '') }, illus.map((src, i) => h('img', { src, alt: i ? '' : `${ex.name}的示意照片` }))),
-      h('div', { class: 'vp-illus-cap' }, h('strong', null, '示意照片'), '　還沒有自己的影片筆記'))
+  const illusImgsEl = () => h('div', { class: 'vp-illus-imgs' + (illus.length === 1 ? ' one' : '') }, illus.map((src, i) => h('img', { src, alt: i ? '' : `${ex.name}的示意照片` })));
+  /* 示範影片（YouTube）：沒有自己的影片筆記的時候，框裡放它（按了才播；有開「自動播放示範」也一樣要按）；不能在這裡播就換回示意照片 */
+  const demo = simple ? ytDemo(ex) : null;
+  const ytp = demo ? YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: illus.length ? illusImgsEl : null, onBad: () => queueMicrotask(() => { if (!destroyed) drawBar(); }) }) : null;
+  const empty = ytp ? ytp.el : illus.length
+    ? h('div', { class: 'vp-illus' }, illusImgsEl(), h('div', { class: 'vp-illus-cap' }, h('strong', null, '示意照片'), '　還沒有自己的影片筆記'))
     : h('div', { class: 'vp-empty' }, h('strong', null, '這個動作還沒有影片筆記'));
   const over = h('div', { class: 'vp-over' });   // 疊在畫面上的東西（訓練時錄影的重點和鏡頭畫面）：換影片也留著
   const stage = h('div', { class: 'vp-stage' }, empty, over);
@@ -3574,6 +3675,7 @@ function VideoPanel(ex, opts = {}) {
       moreBtn.hidden = all.length < 2;
       if (all.length < 2) versions.hidden = true;
       const d = cur ? new Date(cur.recordedAt) : null;
+      if (!d && ytp) { const bad = ytBad.has(demo.id) && illus.length; setKids(cap, h('strong', null, bad ? '示意照片' : '示範影片'), !bad && demo.title ? '　' + demo.title : ''); return; }
       cap.textContent = d ? `${d.getMonth() + 1} 月 ${d.getDate()} 日錄的筆記${prim && cur.id !== prim.id ? '（不是主要影片）' : ''}` : '';
       return;
     }
@@ -3591,7 +3693,7 @@ function VideoPanel(ex, opts = {}) {
     const v = all.find(x => x.id === id) || primaryVideo(ex);
     curId = v ? v.id : null;
     drawBar();
-    if (!v) { video.pause(); setKids(stage, empty, over); return; }
+    if (!v) { video.pause(); if (empty.parentNode !== stage) setKids(stage, empty, over); return; }   // 已經在框裡就不動（YouTube 的框拿下來再放回去會重新載入）
     const url = await videoUrl(v.id);
     if (destroyed || my !== token) return;
     if (!url) { setKids(stage, videoGone(v, () => { if (!destroyed) select(curId, false); }), over); return; }
@@ -3617,10 +3719,194 @@ function VideoPanel(ex, opts = {}) {
       try { video.currentTime = 0; } catch (e) { /* ignore */ }
       if (video.getAttribute('src')) video.play().catch(() => {}); else wantPlay = true;
     },
-    pause() { wantPlay = false; video.pause(); },
+    pause() { wantPlay = false; video.pause(); if (ytp) ytp.stop(); },
     get currentId() { return curId; },
-    destroy() { destroyed = true; try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) { /* ignore */ } },
+    destroy() { destroyed = true; if (ytp) ytp.destroy(); try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) { /* ignore */ } },
   };
+}
+/* =====================================================================
+   YouTube 影片：動作的示範影片（可以只播其中一段，一直重播）、課表裡的「跟著影片做」。
+   按了播放才載入 YouTube 的播放器（youtube-nocookie.com）；在那之前不會連到 Google，也不抓縮圖。
+   影片不能嵌在別的網頁裡播（擁有者不允許、或其他原因）：框的大小不變，最上面一條「到 YouTube 看」，示範影片的話下面換回示意照片
+   ===================================================================== */
+const YT_HOST = 'https://www.youtube-nocookie.com';
+const ytSeg = yt => !yt ? '' : yt.to ? `${fmtClock(yt.from || 0)}–${fmtClock(yt.to)}` : yt.from ? `從 ${fmtClock(yt.from)} 開始` : '';
+const ytCap = yt => 'YouTube' + (ytSeg(yt) ? '・' + ytSeg(yt) : '');
+const ytDemo = ex => ex && ex.yt && ex.yt.id && !ex.follow ? ex.yt : null;   // 動作的示範影片（「跟著影片做」本身就是影片，不算示範）
+const ytBad = new Set();   // 這次打開網頁以來，試過不能在這裡播的影片：再看到就直接是「到 YouTube 看」
+let ytApiP = null;
+/* YouTube 的播放器程式（用來知道影片能不能播、播完一段再從頭）：第一次按播放才載入 */
+function ytApi() {
+  if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(window.YT);
+  if (!ytApiP) ytApiP = new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') { try { prev(); } catch (e) { /* ignore */ } } res(window.YT); };
+    const sc = h('script', { src: 'https://www.youtube.com/iframe_api', async: true });
+    sc.onerror = () => { ytApiP = null; sc.remove(); rej(new Error('youtube')); };
+    document.head.append(sc);
+  });
+  return ytApiP;
+}
+const ytGo = (cls, text = '到 YouTube 看', id, from) => h('a', { class: cls, href: ytWatch(id, from), target: '_blank', rel: 'noopener noreferrer' }, text);
+/* 一個 YouTube 影片框。cap：還沒按播放時左下角那一行；loop：播完（或播到 to）從頭（from）再播；fallback：不能在這裡播的時候框裡換成什麼（示意照片），沒有就是一句話；
+   onBad：不能在這裡播的時候（例如把框下面那一行改成「示意照片」）。stop()：停下來，回到還沒按播放的樣子 */
+function YtPlayer(yt, { cap = '', loop = false, fallback = null, label = '', onBad = null } = {}) {
+  const el = h('div', { class: 'yt' });
+  let player = null, run = 0;
+  function drop() { run++; const p = player; player = null; if (p && typeof p.destroy === 'function') { try { p.destroy(); } catch (e) { /* ignore */ } } }
+  function poster() {
+    drop(); el.className = 'yt';
+    setKids(el, h('button', { class: 'yt-poster', type: 'button', 'aria-label': `播放 YouTube 影片${label ? `「${label}」` : ''}`, onclick: play },
+      h('span', { class: 'yt-play' }, playIcon(30)), cap ? h('span', { class: 'yt-cap' }, cap) : null));
+  }
+  function bad() {
+    drop(); ytBad.add(yt.id);
+    const fb = fallback ? fallback() : null;
+    el.className = 'yt bad' + (fb ? '' : ' solo');
+    setKids(el, h('div', { class: 'yt-bad', role: 'alert' }, icon('warn', 22, 2.4),
+      h('b', null, fb ? [h('span', { class: 'yt-long' }, '這支影片'), '不能在這裡播'] : '這部影片只能在 YouTube 上看'),
+      ytGo(fb ? 'btn btn-line btn-sm' : 'btn btn-line btn-lg', '到 YouTube 看', yt.id, yt.from)), fb ? h('div', { class: 'yt-fb' }, fb) : null);
+    if (onBad) onBad();
+  }
+  function play() {
+    if (ytBad.has(yt.id)) { bad(); return; }
+    drop(); const my = run, from = yt.from || 0;
+    el.className = 'yt on';
+    setKids(el, h('div', { class: 'yt-wait' }));
+    const mk = () => {
+      const q = new URLSearchParams({ enablejsapi: '1', autoplay: '1', playsinline: '1', rel: '0' });
+      if (from) q.set('start', String(from));
+      if (yt.to) q.set('end', String(yt.to));
+      if (/^https?:$/.test(location.protocol)) q.set('origin', location.origin);   // 播放器要知道是哪個網站嵌的（少了會是錯誤 153）
+      const fr = h('iframe', { class: 'yt-frame', src: `${YT_HOST}/embed/${encodeURIComponent(yt.id)}?${q}`, title: label || 'YouTube 影片',
+        allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
+      setKids(el, fr);
+      return fr;
+    };
+    ytApi().then(YT => {
+      if (my !== run) return;
+      const fr = mk();
+      player = new YT.Player(fr, { events: {
+        onStateChange: e => { if (loop && e && e.data === 0) { try { e.target.seekTo(from, true); e.target.playVideo(); } catch (x) { /* ignore */ } } },
+        onError: () => { if (my === run) bad(); },
+      } });
+    }, () => { if (my === run) mk(); });   // 播放器的程式載不到：影片照樣在框裡播（不能嵌入的話 YouTube 自己會說）
+  }
+  if (ytBad.has(yt.id)) bad(); else poster();
+  return { el, play, stop() { if (el.classList.contains('on')) poster(); }, destroy: drop };
+}
+
+/* 連結 YouTube 影片的對話框（動作的示範影片、課表裡的「跟著影片做」共用）。
+   init：{ url, title, from, to, min, as }；want：還要問哪些（seg 只播一段、min 多久、as 做完算成）。按確定把 { yt: { id, title?, from?, to? }, min, as } 交給 onSave */
+const FOLLOW_AS = [['hiit', 'HIIT'], ['yoga', '瑜伽'], ['stretch', '伸展'], ['other', '其他']];
+function openYtDialog({ title, okText, init = {}, want = {}, onSave }) {
+  const F = (label, ...kids) => h('div', { class: 'field' }, h('label', null, label), ...kids);
+  const url = h('input', { class: 'input', type: 'url', inputmode: 'url', value: init.url || '', 'aria-label': 'YouTube 網址', 'data-focus': '', autocomplete: 'off', oninput: () => { fromUrl(); check(); } });
+  const name = h('input', { class: 'input', type: 'text', value: init.title || '', 'aria-label': '名稱', maxlength: 80 });
+  const urlBad = h('div', { class: 'yt-err', role: 'alert', hidden: true }, icon('warn', 22, 2.4), '這不是一支影片的網址');
+  const tIn = (v, label) => h('input', { class: 'input yt-t', type: 'text', inputmode: 'numeric', value: v ? fmtClock(v) : '', 'aria-label': label, autocomplete: 'off', oninput: check });
+  const from = tIn(init.from, '從哪裡開始'), to = tIn(init.to, '播到哪裡'), segNote = h('span', { class: 'muted yt-len' });
+  const min = h('input', { class: 'input yt-min', type: 'number', min: 1, max: 60, step: 1, value: init.min || 20, 'aria-label': '多久（分鐘）', oninput: check });
+  const as = h('select', { class: 'input yt-as', 'aria-label': '做完算成' }, FOLLOW_AS.map(([k, t]) => h('option', { value: k }, t)));
+  as.value = init.as || 'hiit';
+  let fromTyped = !!init.from;
+  from.addEventListener('input', () => { fromTyped = true; });
+  /* 網址裡有 t=（從哪裡開始）：還沒自己填「從」的話先填好 */
+  const fromUrl = () => { const p = ytParse(url.value); if (want.seg && p && p.from && !fromTyped) from.value = fmtClock(p.from); };
+  const ok = h('button', { class: 'btn btn-primary btn-lg', type: 'button', disabled: true, onclick: save }, okText);
+  function read() {
+    const p = ytParse(url.value), f = want.seg ? clockSec(from.value) : null, t = want.seg ? clockSec(to.value) : null, m = Number(min.value);
+    const segOk = !want.seg || (!Number.isNaN(f) && !Number.isNaN(t) && (t == null || t > (f || 0)));
+    const minOk = !want.min || (Number.isInteger(m) && m >= 1 && m <= 60);
+    return { p, f, t, m, segOk, minOk };
+  }
+  function check() {
+    const r = read(), badUrl = !!url.value.trim() && !r.p;
+    urlBad.hidden = !badUrl; url.classList.toggle('bad', badUrl);
+    if (want.seg) {
+      const n = r.segOk && r.t != null ? r.t - (r.f || 0) : null;
+      segNote.textContent = n ? actSpan(n) : !r.segOk ? (Number.isNaN(r.f) || Number.isNaN(r.t) ? '時間寫成 0:12 這樣' : '「到」要比「從」晚') : '';
+      segNote.classList.toggle('err', !r.segOk);
+    }
+    ok.disabled = !(r.p && r.segOk && r.minOk);
+    return r;
+  }
+  async function save() {
+    const r = check();
+    if (ok.disabled) return;
+    const t = name.value.trim();
+    const yt = { id: r.p.id, ...(t ? { title: t } : {}), ...(want.seg && r.f ? { from: r.f } : {}), ...(want.seg && r.t != null ? { to: r.t } : {}) };
+    ok.disabled = true;
+    try { await onSave({ yt, min: want.min ? r.m : null, as: want.as ? as.value : null }); m.close(); }
+    finally { ok.disabled = false; }
+  }
+  const body = h('div', { class: 'stack' }, F('YouTube 網址', url), urlBad, F('名稱', name),
+    want.seg ? F('只播一段', h('div', { class: 'yt-segrow' }, h('span', null, '從'), from, h('span', null, '到'), to, segNote)) : null,
+    want.min ? F('多久', h('div', { class: 'yt-segrow' }, min, h('span', null, '分鐘'))) : null,
+    want.as ? F('做完算成', as) : null);
+  const m = openModal({ title, body, actions: [B('btn-line btn-lg', '取消', () => m.close()), ok] });
+  check();
+  return m;
+}
+
+/* ---------- 跟著影片做：課表裡的一項是一支 YouTube 影片（例如 20 分鐘的 HIIT）。
+   它也是動作庫裡的一個動作（id 是 yt- 開頭，follow 記著做完算成哪一種運動；動作清單、挑動作的地方不列它），
+   課表裡那一項是 1 組 × 影片長度。做完了記成一筆「其他運動」（來源：跟著影片做） ---------- */
+const followOf = id => { const e = S.exercises.get(id); return e && e.follow && e.yt && e.yt.id ? e : null; };
+const followLabel = as => (FOLLOW_AS.find(x => x[0] === as) || FOLLOW_AS[3])[1];
+const followMin = it => Math.max(1, Math.round((Number(it.durationSec) || 0) / 60));
+/* 做完算成哪一種運動、紀錄上的名稱（HIIT 先算有氧，名稱寫 HIIT） */
+const followKind = (as, name) => ({ hiit: { type: 'cardio', title: 'HIIT' }, yoga: { type: 'yoga', title: '' }, stretch: { type: 'other', title: '伸展' } })[as] || { type: 'other', title: name || '' };
+async function saveFollowEx({ yt, as }, prevId) {
+  const name = yt.title || `${followLabel(as)}影片`;
+  let ex = prevId ? followOf(prevId) : null;
+  if (!ex || ex.yt.id !== yt.id) ex = [...S.exercises.values()].find(e => e.follow && e.yt && e.yt.id === yt.id) || null;   // 換了一支影片：是另一個（有加過這支就沿用）
+  if (!ex) {
+    const base = 'yt-' + yt.id.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    let id = base; for (let n = 2; S.exercises.has(id); n++) id = `${base}-${n}`;
+    ex = { id, name, bodyParts: [], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: nowISO() };
+    S.exercises.set(id, ex);
+  }
+  ex.name = name; ex.yt = { id: yt.id, ...(yt.title ? { title: yt.title } : {}) }; ex.follow = { as: as || 'other' };
+  await persist('exercises', ex);
+  return ex;
+}
+/* 課表裡加一項／調整那一項：onSave 拿到新的那一項 */
+function openFollowDialog(it, onSave) {
+  const ex = it ? followOf(it.exerciseId) : null;
+  openYtDialog({
+    title: '跟著影片做', okText: ex ? '儲存' : '加進這次訓練', want: { min: true, as: true },
+    init: ex ? { url: ytWatch(ex.yt.id), title: ex.name, min: followMin(it), as: ex.follow.as } : {},
+    onSave: async r => {
+      const e = await saveFollowEx(r, ex && ex.id);
+      await onSave({ exerciseId: e.id, sets: 1, reps: null, durationSec: r.min * 60, perSide: false, weightKg: null, restSec: 0, note: it ? it.note || '' : '' });
+    },
+  });
+}
+const followThumb = (cls = 'thumb yt-th', size = 22) => h('div', { class: cls, 'aria-hidden': 'true' }, playIcon(size));
+/* 課表那一頁、編輯課表那一頁的一列 */
+function followRow(it, i, ex, ctl) {
+  return h('div', { class: 'item-row' }, followThumb(),
+    h('div', null,
+      h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. 跟著影片做：${ex.name}`), h('span', { class: 'chip' }, followLabel(ex.follow.as))),
+      h('div', { class: 'rx' }, `${followMin(it)} 分鐘`, h('span', { class: 'muted', style: 'font-weight:400' }, '・YouTube')),
+      it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, '提醒：' + it.note) : null),
+    ctl);
+}
+/* 動作頁的「示範影片」：連好了是影片框、名稱和那一段、「換一支」「拿掉」；還沒連是「連結 YouTube 影片」 */
+function ytDemoBox(ex) {
+  const yt = ytDemo(ex);
+  const edit = () => openYtDialog({
+    title: `連結 YouTube 影片｜${ex.name}`, okText: '連結', want: { seg: true },
+    init: yt ? { url: ytWatch(yt.id), title: yt.title, from: yt.from, to: yt.to } : {},
+    onSave: async r => { ex.yt = r.yt; await persist('exercises', ex); toast(yt ? '示範影片換好了' : '示範影片連好了'); refresh(); },
+  });
+  if (!yt) return h('div', { class: 'yt-box' }, h('h3', null, '示範影片'), h('div', { class: 'row', style: 'margin-top:.4rem' }, B('btn-line btn-sm', '連結 YouTube 影片', edit)));
+  const srcs = illusSrcs(ex), p = YtPlayer(yt, { cap: ytCap(yt), loop: true, label: yt.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, `${ex.name}的示意照片`) : null });
+  return h('div', { class: 'yt-box' }, h('h3', null, '示範影片'),
+    h('div', { class: 'stack', style: 'margin-top:.4rem' }, p.el,
+      yt.title || ytSeg(yt) ? h('div', { class: 'yt-title' }, yt.title ? h('b', null, yt.title) : null, ytSeg(yt) ? h('span', { class: 'muted' }, ytSeg(yt)) : null) : null,
+      h('div', { class: 'row' }, B('btn-line btn-sm', '換一支', edit), B('btn-ghost danger btn-sm', '拿掉', async () => { delete ex.yt; await persist('exercises', ex); toast('拿掉示範影片了'); refresh(); }))));
 }
 async function openVideoModal(videoId) {
   const v = S.videos.get(videoId); if (!v) return;
@@ -4171,7 +4457,7 @@ async function addBreath(date) {
   return plan;
 }
 async function endLog(log, endedAt) {
-  if (!logHasWork(log)) { S.logs.delete(log.id); await DB.del('logs', log.id).catch(() => {}); return 'deleted'; }
+  if (!logDone(log)) { S.logs.delete(log.id); await DB.del('logs', log.id).catch(() => {}); return 'deleted'; }
   let last = log.startedAt;
   for (const it of log.items) {
     for (const st of it.sets) if (st.endedAt && st.endedAt > last) last = st.endedAt;
@@ -4196,7 +4482,7 @@ function startSession(plan, sess) {
         exerciseId: it.exerciseId, name: ex ? ex.name : it.exerciseId, bodyParts: ex ? ex.bodyParts.slice() : [],
         planned: { sets: it.sets, reps: it.reps, durationSec: it.durationSec, perSide: !!it.perSide, weightKg: it.weightKg, restSec: it.restSec, note: it.note || '' },
         phase: 'ready', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: null, endedAt: null, done: false, skipped: false,
-        sets: [], note: '', videoIds: [],
+        sets: [], note: '', videoIds: [], ...(followOf(it.exerciseId) ? { follow: true } : {}),   // 跟著影片做：做完了記成一筆其他運動（actId），沒有組
       };
     }),
   };
@@ -4220,7 +4506,7 @@ function trainingOn(date) {
 }
 /* 那一天的訓練：排好的那一份（planned）；沒排但那天有做過的紀錄，就是做過的那一份。done 是那天做完的紀錄 */
 function dayInfo(date) {
-  const logs = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logHasWork(l));
+  const logs = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logDone(l));
   const t = trainingOn(date);
   if (t) return { ...t, planned: true, done: logs.find(l => l.planId === t.plan.id && l.sessionId === t.sess.id) || null };
   for (const l of logs) { const plan = S.plans.get(l.planId), sess = sessOf(plan, l.sessionId); if (sess) return { date, plan, sess, planned: false, done: l }; }
@@ -4400,7 +4686,15 @@ function viewHome(root) {
       h('div', { class: 'hx-list' }, se.items.map((it, i) => {
         const ex = S.exercises.get(it.exerciseId), pv = ex ? primaryVideo(ex) : null, nv = ex ? videosOf(ex.id).length : 0, ph = illusSrcs(ex)[0];
         const li = refLog ? (refLog.items[i] && refLog.items[i].exerciseId === it.exerciseId ? refLog.items[i] : refLog.items.find(x => x.exerciseId === it.exerciseId)) : null;
-        const did = li ? li.sets.length : 0, total = Math.min(8, Math.max(it.sets, did));
+        const did = li ? li.sets.length : 0, total = Math.min(8, Math.max(it.sets, did)), fx = followOf(it.exerciseId);
+        if (fx) {   // 跟著影片做：一顆點（做完了就打勾），右邊寫 YouTube
+          const ok = !!(li && li.actId);
+          return h('div', { class: 'hx-row' }, followThumb('hx-thumb yt-th', 20),
+            h('div', { class: 'hx-name' }, h('b', null, `跟著影片做：${fx.name}`), h('span', null, followLabel(fx.follow.as))),
+            h('div', { class: 'hx-rx' }, `${followMin(it)} 分鐘`),
+            h('div', { class: 'hx-dots', role: 'img', 'aria-label': ok ? '做完了' : '還沒做' }, h('span', { class: 'hx-dot' + (ok ? ' done' : '') }, ok ? icon('check', 16, 3.5) : null)),
+            h('div', { class: 'hx-vid' }, 'YouTube'));
+        }
         return h('a', { class: 'hx-row', href: '#/exercise/' + it.exerciseId },
           pv && pv.thumb ? h('div', { class: 'hx-thumb' }, h('img', { src: pv.thumb, alt: '', loading: 'lazy' })) : nv ? h('div', { class: 'hx-thumb' }, playIcon(20)) : ph ? h('div', { class: 'hx-thumb illus' }, h('img', { src: ph, alt: '', loading: 'lazy' })) : h('div', { class: 'hx-thumb none' }, '還沒錄'),
           h('div', { class: 'hx-name' }, h('b', null, exName(it.exerciseId)), ex && ex.bodyParts.length ? h('span', null, ex.bodyParts.join('、')) : null),
@@ -4801,7 +5095,7 @@ function viewPlans(root, forDate) {
 const itemsKey = se => JSON.stringify(se.items.map(i => [i.exerciseId, i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0, i.restSec, i.note || '']));
 /* 每一次訓練的動作是不是完全一樣（例如週六有人陪著練、週三自己照著做同一份） */
 const sessionsSame = plan => plan.sessions.length > 1 && plan.sessions.every(se => itemsKey(se) === itemsKey(plan.sessions[0]));
-const planDoneLogs = (plan, se) => [...S.logs.values()].filter(l => l.planId === plan.id && (!se || l.sessionId === se.id) && l.status === 'done' && logHasWork(l)).sort((a, b) => b.date.localeCompare(a.date));
+const planDoneLogs = (plan, se) => [...S.logs.values()].filter(l => l.planId === plan.id && (!se || l.sessionId === se.id) && l.status === 'done' && logDone(l)).sort((a, b) => b.date.localeCompare(a.date));
 
 /* 一個動作在課表裡的組數、下數或秒數、重量、休息和提醒。按儲存時把新的內容交給 onSave */
 function openItemEdit(it, onSave, { title, okText = '儲存' } = {}) {
@@ -4897,7 +5191,7 @@ function openExercisePicker(onPick, { inPlan = new Set() } = {}) {
   const choose = ex => { m.close(); onPick(ex); };
   function draw() {
     const q = search.value.trim().toLowerCase();
-    const mine = [...S.exercises.values()].filter(e => !q || e.name.toLowerCase().includes(q) || e.id.includes(q)).sort((a, b) => coll.compare(a.name, b.name));
+    const mine = [...S.exercises.values()].filter(e => !e.follow && (!q || e.name.toLowerCase().includes(q) || e.id.includes(q))).sort((a, b) => coll.compare(a.name, b.name));   // 「跟著影片做」的影片不是動作，不列
     const cat = CAT.items.filter(c => !used.has(c.id) && (!q || c.zh.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)));
     const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])), MAX = 48;
     info.textContent = !rows.length ? '找不到符合的動作。' : rows.length > MAX ? `符合的有 ${rows.length} 個，先顯示前 ${MAX} 個。` : `符合的有 ${rows.length} 個。`;
@@ -4994,7 +5288,10 @@ function viewPlan(root, id) {
     B('btn-ghost', '補記做過的日子', () => openPastLog(plan, se, refresh)),
     B('btn-primary', '開始訓練', () => startSession(plan, se)));
   const itemRows = (se, targets) => !se.items.length ? h('p', { class: 'muted' }, '還沒有動作。', h('a', { href: `#/plan/${plan.id}/edit` }, '去加動作')) : h('div', null, se.items.map((it, i) => {
-    const ex = S.exercises.get(it.exerciseId);
+    const ex = S.exercises.get(it.exerciseId), fx = followOf(it.exerciseId);
+    if (fx) return followRow(it, i, fx, h('div', { class: 'row' },
+      B('btn-line btn-sm', '調整', () => openFollowDialog(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast('已更新'); refresh(); })),
+      ytGo('btn btn-soft btn-sm', '到 YouTube 看', fx.yt.id)));
     return h('div', { class: 'item-row' },
       h('a', { href: '#/exercise/' + it.exerciseId, 'aria-label': `看「${exName(it.exerciseId)}」的影片` }, thumbOf(ex)),
       h('div', null,
@@ -5088,24 +5385,26 @@ function viewPlanEdit(root, id) {
       return h('div', { class: 'card' },
         h('div', { class: 'row' }, h('h2', { class: 'grow' }, `${g.label}（${items.length} 個）`), h('span', { class: 'muted small' }, `${g.sub}大約 ${estMinutes(g.se)} 分鐘`)),
         h('div', null, items.map((it, i) => {
-          const nm = exName(it.exerciseId);
+          const nm = exName(it.exerciseId), fx = followOf(it.exerciseId);
+          const moveBtns = [
+            h('button', { class: 'icon-btn', type: 'button', 'aria-label': `把「${nm}」往上移`, title: '往上移', disabled: i === 0, onclick: () => change(a => { [a[i - 1], a[i]] = [a[i], a[i - 1]]; }) }, icon('up', 20, 2.6)),
+            h('button', { class: 'icon-btn', type: 'button', 'aria-label': `把「${nm}」往下移`, title: '往下移', disabled: i === items.length - 1, onclick: () => change(a => { [a[i + 1], a[i]] = [a[i], a[i + 1]]; }) }, icon('down', 20, 2.6))];
+          const dropBtn = B('btn-ghost danger', '拿掉', async () => {
+            if (!await confirmDialog({ title: `從課表拿掉「${nm}」？`, message: fx ? '只是不排在這份課表裡。\n做過的紀錄都會保留。' : '只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。', okText: '拿掉', danger: true })) return;
+            change(a => { a.splice(i, 1); });
+          }, { 'aria-label': `從課表拿掉「${nm}」` });
+          if (fx) return followRow(it, i, fx, h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', '調整', () => openFollowDialog(it, out => change(a => { a[i] = { ...out }; }))), dropBtn));
           return h('div', { class: 'item-row' }, thumbOf(S.exercises.get(it.exerciseId)),
             h('div', null, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${nm}`),
               h('div', { class: 'rx' }, rxText(it), h('span', { class: 'muted', style: 'font-weight:400' }, `・組間休息 ${it.restSec} 秒`)),
               it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, '提醒：' + it.note) : null),
-            h('div', { class: 'row item-ctl' },
-              h('button', { class: 'icon-btn', type: 'button', 'aria-label': `把「${nm}」往上移`, title: '往上移', disabled: i === 0, onclick: () => change(a => { [a[i - 1], a[i]] = [a[i], a[i - 1]]; }) }, icon('up', 20, 2.6)),
-              h('button', { class: 'icon-btn', type: 'button', 'aria-label': `把「${nm}」往下移`, title: '往下移', disabled: i === items.length - 1, onclick: () => change(a => { [a[i + 1], a[i]] = [a[i], a[i + 1]]; }) }, icon('down', 20, 2.6)),
-              B('btn-line btn-sm', '調整', () => openItemEdit(it, out => change(a => { a[i] = { ...out }; }))),
-              B('btn-ghost danger', '拿掉', async () => {
-                if (!await confirmDialog({ title: `從課表拿掉「${nm}」？`, message: '只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。', okText: '拿掉', danger: true })) return;
-                change(a => { a.splice(i, 1); });
-              }, { 'aria-label': `從課表拿掉「${nm}」` })));
+            h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', '調整', () => openItemEdit(it, out => change(a => { a[i] = { ...out }; }))), dropBtn));
         })),
         items.length ? null : h('p', { class: 'muted' }, '還沒有動作。'),
         h('div', { class: 'row', style: 'margin-top:.9rem' }, B('btn-line btn-lg', '＋ 加入動作', () => openExercisePicker(ex => {
           openItemEdit(defaultRx(ex.id), async out => { await change(a => { a.push({ ...out }); }); toast(`已把「${ex.name}」加進課表`); }, { title: `加入課表｜${ex.name}`, okText: '加進課表' });
-        }, { inPlan }))));
+        }, { inPlan })),
+          B('btn-line btn-lg', '＋ 跟著影片做', () => openFollowDialog(null, async out => { await change(a => { a.push({ ...out }); }); toast(`已把「${exName(out.exerciseId)}」加進課表`); }))));
     }));
   }
 
@@ -5156,7 +5455,7 @@ function openRename(log, it, onDone) {
   };
   function draw() {
     const q = search.value.trim().toLowerCase(), has = t => String(t || '').toLowerCase().includes(q);
-    const mine = [...S.exercises.values()].filter(e => e.id !== it.exerciseId && (!q || has(e.name) || has(e.id) || (e.aliases || []).some(has))).sort((a, b) => coll.compare(a.name, b.name));
+    const mine = [...S.exercises.values()].filter(e => e.id !== it.exerciseId && !e.follow && (!q || has(e.name) || has(e.id) || (e.aliases || []).some(has))).sort((a, b) => coll.compare(a.name, b.name));
     const cat = CAT.items.filter(c => !used.has(c.id) && (!q || has(c.zh) || has(c.en)));
     const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])).slice(0, 48);
     setKids(grid, rows.length ? rows.map(([e, c]) => e
@@ -5182,6 +5481,7 @@ function libRows() {
   for (const v of S.videos.values()) nVid.set(v.exerciseId, (nVid.get(v.exerciseId) || 0) + 1);
   const eqLabels = Object.values(CAT.equipment).filter(t => t !== '徒手' && t !== '其他器材'), used = new Set(), rows = [];
   for (const e of S.exercises.values()) {
+    if (e.follow) continue;   // 「跟著影片做」的影片：在課表裡，不是動作庫裡的動作
     const c = catOf(e), d = done.get(e.id), eqs = eqLabels.filter(t => (e.equipment || '').includes(t));
     if (c) used.add(c.id);
     rows.push({ mine: e, cat: c, name: e.name, en: c ? c.en : '', href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
@@ -5268,6 +5568,7 @@ function viewExercise(root, id) {
       h('div', null, h('h3', null, '怎麼做'), h('p', { style: 'margin-top:.3rem;white-space:pre-line' }, ex.description || '（還沒有文字說明）')),
       ex.cues && ex.cues.length ? h('div', null, h('h3', null, '動作要點'), h('ul', { style: 'margin-top:.3rem' }, ex.cues.map(c => h('li', null, c)))) : null,
       ex.equipment ? h('div', null, h('h3', null, '器材'), h('p', { style: 'margin-top:.3rem' }, ex.equipment)) : null,
+      ex.follow ? null : ytDemoBox(ex),
       illusBox(ex))));
 
   const listSec = h('div', { class: 'sec' });
@@ -5383,6 +5684,8 @@ function viewTrain(root, logId) {
   if (!log) { addKids(root, notFound('找不到這次訓練。')); return null; }
   const save = () => persist('logs', log);
   let vp = null, vpFor = null, noteTimer = null, lastRemain = null;
+  let yp = null, ypFor = null;   // YouTube 的框：跟著影片做的那一支，或做動作時和自己的影片筆記並排的示範影片（換動作就換）
+  const dropYp = () => { if (yp) yp.destroy(); yp = null; ypFor = null; };
   let elTimer = null, elTimerSub = null, elRestNum = null, elRestBar = null, elRestBtn = null, elRestTitle = null, restShort = false;
   /* 錄這一組：cam 是這個動作的相機（換動作就關）；clip 是剛剛那一組錄的（休息、做完的時候重播）；pending 是做到一半關掉「錄這一組」時已經錄到的那一段；
      geo 是做的時候大按鈕上面那一塊的高度和右邊那一欄的高度（重播的時候右邊照這個排，大按鈕留在原來的位置） */
@@ -5417,10 +5720,11 @@ function viewTrain(root, logId) {
     document.body.classList.toggle('rest-mode', it.phase === 'rest');
     elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = null; lastRemain = null; restShort = false; paintRec = () => {};
     if (vp && vpFor !== it) { vp.destroy(); vp = null; vpFor = null; }
+    if (yp && ypFor !== it) dropYp();
     if (vp) vp.overlay();
     if (camFor && camFor !== it) dropCam();
     if (clip && clip.it !== it) dropClip();
-    if (it.phase === 'rest') drawRest(); else if (it.phase === 'wrap') drawWrap(); else drawDo();
+    if (it.follow) drawFollow(); else if (it.phase === 'rest') drawRest(); else if (it.phase === 'wrap') drawWrap(); else drawDo();
     tick();
   }
 
@@ -5464,6 +5768,15 @@ function viewTrain(root, logId) {
     const it = cur(), p = it.planned, ex = exOf(it), n = it.sets.length, doing = it.phase === 'set', timed = p.durationSec != null, w = weightOf(it);
     if (!vp) { vp = VideoPanel(ex, { simple: true }); vpFor = it; }
     else vp.refresh();
+    /* 有示範影片（YouTube）、也有自己錄的影片筆記：左邊示範、右邊自己錄的（只有示範影片的話，它就在原本的框裡） */
+    const demo = ytDemo(ex), mine = demo ? primaryVideo(ex) : null;
+    if (demo && mine && !yp) { yp = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: illusSrcs(ex).length ? () => illusImgs(illusSrcs(ex), `${ex.name}的示意照片`) : null }); ypFor = it; }
+    let media = vp.el;
+    if (demo && mine && yp) {
+      const d = new Date(mine.recordedAt), newest = videosOf(ex.id).every(v => v.recordedAt <= mine.recordedAt);
+      media = h('div', { class: 'tr-two' }, h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, '示範'), yp.el),
+        h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, `${newest ? '我上次錄的' : '我錄的'}・${d.getMonth() + 1} 月 ${d.getDate()} 日`), vp.el));
+    }
     let status, main, under;
     if (doing) {
       elTimer = h('span', { class: 'do-timer', role: 'timer' }, '0:00');
@@ -5479,7 +5792,7 @@ function viewTrain(root, logId) {
     const tog = canRec(it) ? recTog(it) : null;
     setKids(root, h('div', { class: 'tr' }, topBar(where()),
       h('div', { class: 'tr-split' },
-        h('div', { class: 'tr-media' }, vp.el, p.note ? h('div', { class: 'home-note' }, h('strong', null, '這週的提醒：'), p.note) : null),
+        h('div', { class: 'tr-media' }, media, p.note ? h('div', { class: 'home-note' }, h('strong', null, '這週的提醒：'), p.note) : null),
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' },
             h('div', { class: 'tr-kicker' }, it.name),
@@ -5511,6 +5824,39 @@ function viewTrain(root, logId) {
     wantCam(it);
     if (!modalStack.length) main.focus({ preventScroll: true });
   }
+  /* ---- 跟著影片做：左邊是那一支影片（按了才載入），右邊「做完了」，下面「跳過這個」。做完了記成一筆其他運動，接著下一個 ---- */
+  function drawFollow() {
+    const it = cur(), ex = exOf(it), fx = ex.yt && ex.yt.id ? ex : null, p = it.planned, min = followMin(p);
+    if (vp) { vp.destroy(); vp = null; vpFor = null; }
+    if (!it.startedAt) { it.startedAt = nowISO(); save(); }
+    if (!yp && fx) { yp = YtPlayer(fx.yt, { cap: `YouTube・${min} 分鐘`, label: ex.name }); ypFor = it; }
+    const main = h('button', { class: 'big-btn', type: 'button', onclick: () => followDone(it) }, '做完了');
+    setKids(root, h('div', { class: 'tr' }, topBar(where()),
+      h('div', { class: 'tr-split' },
+        h('div', { class: 'tr-media' }, yp ? yp.el : null, fx ? h('div', { class: 'yt-under' }, ytGo('rlink', '到 YouTube 看', fx.yt.id)) : null,
+          p.note ? h('div', { class: 'home-note' }, h('strong', null, '這週的提醒：'), p.note) : null),
+        h('div', { class: 'tr-panel' },
+          h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, '跟著影片做'), h('h1', { class: 'tr-set' }, `${min} 分鐘`), h('div', { class: 'tr-of' }, it.name)),
+          h('div', { class: 'do-status' }, ' '), main,
+          h('div', { class: 'tr-links' }, B('btn-ghost', '跳過這個', skipItem))))));
+    if (!modalStack.length) main.focus({ preventScroll: true });
+  }
+  async function followDone(it) {
+    const ex = exOf(it), p = it.planned, dur = Math.max(60, Number(p.durationSec) || 0);
+    if (!(it.actId && S.activities.has(it.actId)) && ex.yt && ex.yt.id) {   // 回頭再按一次不會多記一筆
+      const k = followKind(ex.follow ? ex.follow.as : 'other', ex.name), end = Date.now();
+      const t0 = new Date(Math.max(new Date(log.startedAt).getTime(), end - dur * 1000)), id = uid('act');
+      const a = { id, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: k.type, ...(k.title ? { title: k.title } : {}),
+        durationSec: dur, note: ex.name, source: 'youtube', sourceId: `${ex.yt.id}.${id}`, addedAt: nowISO() };   // sourceId：哪一支影片（點、之後是這一筆自己的代號，每做一次都是不同的一筆）
+      S.activities.set(a.id, a); await persist('activities', a);
+      it.actId = a.id;
+    }
+    Object.assign(it, { done: true, skipped: false, endedAt: nowISO() });
+    dropYp();
+    const nxt = nextIndex();
+    if (nxt >= 0) { log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
+    else { save(); finishSession(true); }
+  }
   /* 做的時候右邊那一欄：大按鈕上面那一塊多高、整欄多高 */
   function trGeo() {
     const panel = root.querySelector('.tr-panel'), btn = panel && panel.querySelector('.big-btn');
@@ -5538,7 +5884,7 @@ function viewTrain(root, logId) {
       body: h('div', { class: 'stack' },
         h('div', { class: 'fin-list' }, log.items.map((x, i) => h('div', { class: 'fin-row' },
           h('div', { class: 'grow' }, h('strong', null, `${i + 1}. ${x.name}`),
-            h('div', { class: 'muted small' }, x.sets.length ? '做了 ' + setsText(x) : x.skipped ? '跳過了' : '還沒做：' + rxText(x.planned))),
+            h('div', { class: 'muted small' }, x.sets.length ? '做了 ' + setsText(x) : x.actId ? '做完了' : x.skipped ? '跳過了' : '還沒做：' + (x.follow ? `跟著影片做 ${followMin(x.planned)} 分鐘` : rxText(x.planned)))),
           i === log.cursor ? h('span', { class: 'badge blue' }, '現在在這裡') : B('btn-line btn-sm', '換到這個動作', () => { m.close(); goTo(i); })))),
         h('div', { class: 'row' }, B('btn-line', '結束今天的訓練', () => { m.close(); finishSession(false); }))),
     });
@@ -5575,26 +5921,34 @@ function viewTrain(root, logId) {
       if (!vp) { vp = VideoPanel(exOf(it), { simple: true }); vpFor = it; } else vp.refresh();
       addKids(media, vp.el); return media;
     }
-    const stage = h('div', { class: 'vp-stage' }), cap = h('div', { class: 'vp-cap' }), prev = prevVid(it);
+    const stage = h('div', { class: 'vp-stage' }), cap = h('div', { class: 'vp-cap' }), prev = prevVid(it), ex = exOf(it), demo = ytDemo(ex);
     addKids(media, h('div', { class: 'vp vp-simple' }, stage, cap));
-    let vids = [];
+    let vids = [], yd = null;   // yd：左邊放示範影片（YouTube）的時候那個框
     const mk = () => { const v = h('video', { playsinline: true, autoplay: true, loop: true, preload: 'auto' }); v.muted = true; v.playbackRate = c.slow ? .5 : 1; vids.push(v); return v; };
     const play = (v, u) => { if (!u) return; if (v.getAttribute('src') !== u) v.src = u; v.playbackRate = c.slow ? .5 : 1; v.play().catch(() => {}); };
     const paintStage = async () => {
       vids.forEach(v => { try { v.pause(); } catch (e) { /* ignore */ } }); vids = [];
+      if (yd) { yd.destroy(); yd = null; }
       const now = mk(), prog = h('div', { class: 'rs-prog' }, h('i'));
       now.addEventListener('timeupdate', () => { if (now.duration && isFinite(now.duration)) prog.firstChild.style.width = (100 * now.currentTime / now.duration).toFixed(1) + '%'; });
-      const chip = h('span', { class: 'rs-chip' }, c.cmp && prev ? null : icon('loop', 18, 2.3), `剛剛・第 ${c.n} 組`);
-      if (c.cmp && prev) {
-        const old = mk();
-        setKids(stage, h('div', { class: 'rs-two' }, h('div', null, old, h('span', { class: 'rs-chip' }, '上次・' + mdOf(prev.recordedAt))), h('div', null, now, chip)), prog);
-        videoUrl(prev.id).then(u => play(old, u));
+      const two = c.cmp && (prev || demo);
+      const chip = h('span', { class: 'rs-chip' }, two ? null : icon('loop', 18, 2.3), `剛剛・第 ${c.n} 組`);
+      if (two) {
+        /* 左邊：示範影片（有的話先放它，按了才播）或上次錄的；兩個都有的話左上角可以切換 */
+        const left = demo && (c.left !== 'prev' || !prev) ? 'demo' : 'prev', prevT = prev ? '上次・' + mdOf(prev.recordedAt) : '';
+        const tag = demo && prev ? h('div', { class: 'rs-sw', role: 'group', 'aria-label': '左邊放什麼' }, [['demo', '示範'], ['prev', prevT]].map(([k, label]) =>
+          h('button', { type: 'button', class: k === left ? 'on' : '', 'aria-pressed': String(k === left), onclick: () => { if (c.left !== k) { c.left = k; paintStage(); } } }, label)))
+          : h('span', { class: 'rs-chip' }, left === 'demo' ? '示範' : prevT);
+        let leftEl;
+        if (left === 'demo') { yd = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: illusSrcs(ex).length ? () => illusImgs(illusSrcs(ex), `${ex.name}的示意照片`) : null }); leftEl = yd.el; }
+        else { leftEl = mk(); videoUrl(prev.id).then(u => play(leftEl, u)); }
+        setKids(stage, h('div', { class: 'rs-two' }, h('div', null, leftEl, tag), h('div', null, now, chip)), prog);
       } else setKids(stage, h('div', { class: 'rs-clip' }, now, chip, prog));
       play(now, c.url || (c.id ? await videoUrl(c.id) : null));
     };
     const paintActs = () => {
       const on = (b, v) => { b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', String(!!v)); return b; };
-      const cmpB = on(B('btn-line', [icon('cols', 20, 2.3), c.cmp ? '只看剛剛的' : '和上次比'], () => { c.cmp = !c.cmp; paintStage(); paintActs(); }, { disabled: !prev }), c.cmp);
+      const cmpB = on(B('btn-line', [icon('cols', 20, 2.3), c.cmp ? '只看剛剛的' : demo ? '和示範比' : '和上次比'], () => { c.cmp = !c.cmp; paintStage(); paintActs(); }, { disabled: !prev && !demo }), c.cmp);
       const slowB = on(B('btn-line', [icon('slow', 20, 2.3), '慢動作'], () => { c.slow = !c.slow; vids.forEach(v => { v.playbackRate = c.slow ? .5 : 1; }); on(slowB, c.slow); }), c.slow);
       const delB = B('btn-line', [icon('trash', 20, 2.3), '刪掉'], () => delClip(it, c), { disabled: !c.id });
       const keepB = on(B((c.kept ? 'btn-line' : 'btn-primary') + ' rs-keep', [icon('check', 20, 3), c.kept ? '留下了' : '留下'], () => { c.kept = true; paintActs(); }, { disabled: !c.id }), c.kept);
@@ -5619,6 +5973,7 @@ function viewTrain(root, logId) {
   function drawRest() {
     const it = cur(), n = it.sets.length, c = clipOf(it);
     if (vp) vp.pause();
+    if (yp) yp.stop();
     restShort = !!c;
     elRestTitle = h('div', { class: 'rest-title' }, `第 ${n} 組做完了，休息一下`);
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
@@ -5648,6 +6003,7 @@ function viewTrain(root, logId) {
   function drawWrap() {
     const it = cur(), nxt = nextIndex(), c = clipOf(it);
     if (vp) vp.pause();
+    if (yp) yp.stop();
     dropCam();
     const goNext = () => {
       it.done = true;
@@ -5778,11 +6134,11 @@ function viewTrain(root, logId) {
   }
   async function finishSession(auto) {
     if (log.items.some(i => i.phase === 'set')) { toast('請先按「做完這一組」', 'err'); return; }
-    if (!logHasWork(log)) {
+    if (!logDone(log)) {
       if (!await confirmDialog({ title: '還沒有做任何動作', message: '要取消這次訓練嗎？（不會留下紀錄）', okText: '取消這次訓練', cancelText: '繼續做' })) { if (cur().skipped) { cur().skipped = false; save(); drawItem(); } return; }
       await endLog(log); location.hash = '#/'; return;
     }
-    const pendingN = log.items.filter(i => !i.sets.length && !i.skipped).length;
+    const pendingN = log.items.filter(i => !i.sets.length && !i.skipped && !i.actId).length;
     if (!auto && pendingN && !await confirmDialog({ title: '要結束今天的訓練嗎？', message: `還有 ${pendingN} 個動作沒做。`, okText: '結束訓練', cancelText: '繼續做' })) return;
     await endLog(log, nowISO());
     whistle();
@@ -5791,10 +6147,11 @@ function viewTrain(root, logId) {
   /* 完成頁。「今天的心得」：左邊錄一段（前鏡頭，一次訓練一段；重錄的話新的存好了才換掉舊的），右邊照樣可以打字（AI 讀得到的是文字） */
   function renderFinish() {
     if (vp) { vp.destroy(); vp = null; vpFor = null; }
+    dropYp();
     dropCam(); dropClip();
     document.body.classList.remove('in-train', 'rest-mode'); releaseWake();
     const dur = (new Date(log.endedAt).getTime() - new Date(log.startedAt).getTime()) / 1000;
-    const did = log.items.filter(i => i.sets.length);
+    const did = log.items.filter(i => i.sets.length || i.actId);
     const ta = h('textarea', { class: 'input', 'aria-label': '今天的心得（文字）', placeholder: '例如：今天精神不錯、哪裡不舒服、下次想調整的地方…', oninput: () => { log.note = ta.value; clearTimeout(noteTimer); noteTimer = setTimeout(save, 500); }, onchange: () => { log.note = ta.value; save(); } });
     ta.value = log.note || '';
     const reflBox = h('div', { class: 'rs-refl-cam' }), reflMore = h('div');
@@ -5837,6 +6194,7 @@ function viewTrain(root, logId) {
   return () => {
     clearInterval(iv); clearTimeout(noteTimer);
     if (vp) vp.destroy();
+    dropYp();
     dropCam(); dropClip();
     document.removeEventListener('visibilitychange', onVis);
     document.body.classList.remove('in-train', 'rest-mode'); releaseWake();
@@ -6453,14 +6811,14 @@ function viewStats(root) {
     const had = didOf(dayLogs()).length + dayActs().length > 0;
     function fill() {
       const logs = dayLogs(), work = logs.filter(logHasWork), active = logs.some(l => l.status === 'active');
-      const its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), rest = its.filter(i => !i.sets.length), acts = dayActs();
+      const its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), rest = its.filter(i => !i.sets.length && !i.actId), acts = dayActs();
       if ((did.length + acts.length > 0) !== had) { draw(); return; }
       let title, sub = '\u00a0';   // 沒有運動的日子也留著這一行，換日期的時候下面的東西才不會上下跳
       if (!work.length && !acts.length) title = isToday ? '今天還沒運動' : '這一天沒有運動';
       else if (!work.length) { title = isToday ? '今天有運動' : '這一天有運動'; sub = actsText(acts); }
       else {
         const secs = sum(work.filter(l => l.endedAt).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
-        const left = its.length - did.length;
+        const left = rest.length;
         title = isToday ? (active ? '今天做到一半' : left ? '今天有運動' : '今天做完了') : (active ? '這一天做到一半' : '這一天有運動');
         sub = `做了 ${new Set(did.map(exKey)).size} 個動作、${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`;
       }
@@ -6540,17 +6898,20 @@ function viewStats(root) {
     const ex = DS.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
     const mu = musclesOf(it.exerciseId, it), srcs = illusSrcs(ex), nVid = ro || it.unnamed ? 0 : videosOf(ex.id).length;   // 影片只在各自的裝置上，看家人的時候沒有
     const sec = (title, ...kids) => h('section', { class: 'rsec' }, h('h3', null, title), kids);
-    let vp = null;
+    let vp = null, yd = null;
     if (nVid) { vp = VideoPanel(ex, { simple: true }); vps.push(vp); }
+    const demo = ytDemo(ex);   // 示範影片（YouTube）：有的話示範放它（按了才播），不能在這裡播就換回示意照片
+    if (demo) { yd = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, `${ex.name}的示意照片`) : null }); vps.push(yd); }
     return [
       h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameBtn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, ex.name),
         h('p', { class: 'muted' }, `${it.sets.length} 組${ex.equipment ? `・${ex.equipment}` : ''}`), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         sec('做了幾下', h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, `第 ${i + 1} 組`),
           h('b', null, setTimed(it, x) ? `${fmtNum(x.durationSec)} 秒` : `${fmtNum(x.reps)} 下`), h('span', null, x.weightKg ? `${fmtNum(x.weightKg)} 公斤` : ''))))),
-        sec('示範', srcs.length ? illusImgs(srcs, `${ex.name}的示意照片`) : null, ex.description ? h('p', null, ex.description) : null,
+        sec('示範', yd ? [yd.el, demo.title || ytSeg(demo) ? h('div', { class: 'yt-title' }, demo.title ? h('b', null, demo.title) : null, ytSeg(demo) ? h('span', { class: 'muted' }, ytSeg(demo)) : null) : null]
+          : srcs.length ? illusImgs(srcs, `${ex.name}的示意照片`) : null, ex.description ? h('p', null, ex.description) : null,
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
-          !srcs.length && !ex.description && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, '還沒有示範') : null),
+          !yd && !srcs.length && !ex.description && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, '還沒有示範') : null),
         sec(ro ? '筆記' : '自己的筆記', it.note ? h('div', { class: 'note-box' }, it.note) : null, vp ? vp.el : ro ? (it.note ? null : h('p', { class: 'muted' }, '沒有筆記')) : h('p', { class: 'muted' }, '還沒有影片筆記'),
           !ro && !it.unnamed && S.exercises.has(ex.id) ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id }, nVid ? '看這個動作的影片筆記' : '去錄影片筆記') : null),
         sec('訓練到的肌群', mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? '，有練到' : '') }).el, chipsOf(mu.labels))
@@ -6568,6 +6929,7 @@ function viewStats(root) {
      back：{ label, fn }，回到那一天的清單（那一週、那個月的旁邊才有）；gone：刪掉之後要做的事 */
   function actKids(a, { back = null, gone = null } = {}) {
     const src = actSource(a), at = /T(\d{2}:\d{2})/.exec(String(a.startedAt || '')), held = bests().hold.activities.get(a.id);
+    const yt = a.source === 'youtube' && a.sourceId ? (/^[A-Za-z0-9_-]{11}/.exec(String(a.sourceId)) || [])[0] : null;   // 跟著影片做的那一支
     const row = ([k, v]) => h('div', { class: 'ract-row' }, h('span', null, k), h('b', null, v));
     const del = ro ? null : B('btn-ghost danger', '刪除', async () => {
       if (!await confirmDialog({ title: '刪除這筆運動紀錄？', message: `${fmtDate(a.date)}「${actName(a)}」的紀錄會永久刪除。`, okText: '刪除', danger: true })) return;
@@ -6581,7 +6943,7 @@ function viewStats(root) {
       h('div', { class: 'rpanel-scroll' },
         h('section', { class: 'rsec' }, h('div', { class: 'racts' }, actRows(a).map(row))),
         a.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, String(a.note))) : null,
-        src || del ? h('section', { class: 'rsec' }, src ? row(['來源', src]) : null, del ? h('div', { class: 'row' }, del) : null) : null)];
+        src || del ? h('section', { class: 'rsec' }, src ? row(['來源', src]) : null, yt ? h('div', { class: 'row' }, ytGo('btn btn-line btn-sm', '到 YouTube 看', yt)) : null, del ? h('div', { class: 'row' }, del) : null) : null)];
   }
 
   /* 選到的那一天：顯示在那一週或那個月的旁邊 */
@@ -6589,7 +6951,7 @@ function viewStats(root) {
     const d = toDate(date), sumTop = h('div', { class: 'stack' }), sumBox = h('div');
     const dayLogs = () => logsByNewest().filter(l => l.date === date).reverse();
     function drawSum() {
-      const work = dayLogs().filter(logHasWork), its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), left = its.length - did.length;
+      const work = dayLogs().filter(logHasWork), its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), left = its.filter(i => !i.sets.length && !i.actId).length;
       const secs = sum(work.filter(l => l.endedAt && !l.backfilled).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
       const acts = actsOn(date), hold = bests().hold;
       setKids(sumTop,

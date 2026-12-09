@@ -192,7 +192,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   // ---------- G. 自己上傳示意照片 ----------
   const EX = await ev(() => { const pl = [...S.plans.values()].find(x => x.title === __T.T3); const withCat = pl.sessions[0].items.map(i => S.exercises.get(i.exerciseId)).find(e => catOf(e)); const noCat = pl.sessions[0].items.map(i => S.exercises.get(i.exerciseId)).find(e => !catOf(e)); return { a: withCat.id, an: withCat.name, b: noCat && noCat.id }; });
   await ev(async id => { await __t.go('#/exercise/' + id); }, EX.a);
-  pg = await ev(() => ({ btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 12)) }));
+  pg = await ev(() => ({ btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 12)) }));
   check('G1 the photo block offers "upload my own" next to the library choices', pg.btns.includes('上傳自己的照片') && pg.btns.includes('換一組照片') && pg.imgs.length === 2 && pg.imgs.every(s => s.startsWith(PHOTO)), pg);
   await ev(async () => {
     window.__mk = async (w, hh, type, name) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, w / 2, hh); g.fillStyle = '#36c'; g.fillRect(w / 2, hh / 3, w / 2, hh / 3); const b = await new Promise(r => c.toBlob(r, type, 0.9)); return new File([b], name, { type }); };
@@ -208,7 +208,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await p.shot(path.join(OUT, 'photo-dialog-1728.png'));
   check('G4 nothing is saved until "Save" is pressed', (await ev(id => !S.exercises.get(id).photos, EX.a)) === true);
   await ev(async () => { await __t.click('存起來', __t.modal()); await __t.idle(400); });
-  st = await ev(async id => { const ex = S.exercises.get(id), db = await DB.get('exercises', id); return { mem: (ex.photos || []).length, db: (db.photos || []).length, bytes: (db.photos || []).reduce((a, x) => a + x.length, 0), page: [...document.querySelectorAll('.illus2 img')].map(i => i.src.slice(0, 15)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent), toast: __t.lastToast(), cat: ex.catalogId, linked: !!catOf(ex) }; }, EX.a);
+  st = await ev(async id => { const ex = S.exercises.get(id), db = await DB.get('exercises', id); return { mem: (ex.photos || []).length, db: (db.photos || []).length, bytes: (db.photos || []).reduce((a, x) => a + x.length, 0), page: [...document.querySelectorAll('.illus2 img')].map(i => i.src.slice(0, 15)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent), toast: __t.lastToast(), cat: ex.catalogId, linked: !!catOf(ex) }; }, EX.a);
   check('G5 saved on the exercise (memory and storage); the page now shows the two own photos and one "change my photos" button', st.mem === 2 && st.db === 2 && st.page.length === 2 && st.page.every(s => s === 'data:image/jpeg') && st.btns.join('|') === '換自己的照片' && st.linked, { ...st, bytes: st.bytes });
   await p.shot(path.join(OUT, 'exercise-own-1728.png'));
   await ev(async () => { await __t.go('#/library'); });
@@ -225,11 +225,11 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   mt = await ev(() => ({ toast: __t.lastToast(), imgs: __t.modal().querySelectorAll('.ph-slot > img').length, save: __t.find('存起來', __t.modal()).disabled }));
   check('G9 a file that is not a real photo is refused with a message and the old photo stays', mt.toast.includes('讀不出來') && mt.imgs === 1 && mt.save === false, mt);
   await ev(async () => { await __t.click('拿掉', __t.modal()); await __t.click('存起來', __t.modal()); await __t.idle(300); });
-  pg = await ev(id => ({ has: 'photos' in S.exercises.get(id), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 3)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent) }), EX.a);
+  pg = await ev(id => ({ has: 'photos' in S.exercises.get(id), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 3)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent) }), EX.a);
   check('G10 removing all own photos goes back to the library photos', !pg.has && pg.imgs.length === 2 && pg.imgs.every(s => s === PHOTO.slice(0, 3)) && pg.btns.includes('上傳自己的照片'), pg);
   if (EX.b) {
     await ev(async id => { await __t.go('#/exercise/' + id); }, EX.b);
-    pg = await ev(() => ({ text: document.querySelector('.ex-detail .card').textContent.includes('這個動作還沒有示意照片'), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent) }));
+    pg = await ev(() => ({ text: document.querySelector('.ex-detail .card').textContent.includes('這個動作還沒有示意照片'), btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent) }));
     check('G11 an exercise with no library photo can also get its own photo', pg.text && pg.btns.includes('上傳自己的照片') && pg.btns.includes('從動作庫選一組'), pg);
     await ev(async () => { await __t.click('從動作庫選一組'); });
     mt = await ev(() => [...__t.modal().querySelectorAll('.modal-foot .btn')].map(b => b.textContent));

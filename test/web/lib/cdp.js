@@ -23,10 +23,11 @@ const SILENT = `(() => { try { const s = window.speechSynthesis; if (s) { s.spea
 
 const ready = n => typeof S !== 'undefined' && S.plans && S.plans.size >= n && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg');
 
-async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, media = false, tour = false } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式
+async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, media = false, tour = false, flags: more = [] } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式；flags：這一次另外加的 Chrome 參數
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-chrome-' + String(name).replace(/[^\w-]/g, '_') + '-'));
   const flags = ['--headless=new', '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', '--lang=zh-TW', `--window-size=${w},${h}`];
   if (media) flags.push('--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream');
+  flags.push(...more);
   if (process.env.CI) flags.push('--no-sandbox', '--disable-dev-shm-usage');
   if (process.env.CHROME_FLAGS) flags.push(...process.env.CHROME_FLAGS.split(' ').filter(Boolean));
   const proc = spawn(chrome(), [...flags, 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANG: 'zh_TW.UTF-8' } });

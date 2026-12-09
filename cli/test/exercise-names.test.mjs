@@ -361,3 +361,32 @@ test('這個檔案不用 Node 專有的東西，也不從別的檔案拿東西',
   assert.ok(!/\b(process|require|Buffer|__dirname)\b|node:/.test(src));
   assert.deepEqual(Object.keys(N).sort(), ['MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'canonId', 'canonLogs', 'canonPlan', 'findByName', 'hasName', 'idFromName', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'resolvePlanExercises', 'similarTo', 'synonymGroups', 'withAliases']);
 });
+
+/* ---------- 示範影片（YouTube） ---------- */
+test('exerciseDemo：設好一支影片（只播一段）、換一段、拿掉；只改那個動作那一筆；照片的記號留著；沒有變就不寫', async () => {
+  const s = fakeSession({ exercises: [...LIB(), ex('yt-zyxwvutsrqp', '坐著的 HIIT', { follow: { as: 'hiit' }, yt: { id: 'ZyXwVuTsRqP' } })] }, { meta: { squat: { nophoto: true } } });
+  let r = await A.exerciseDemo(s, { exercise: '背蹲舉', url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK&t=12', to: '0:47' });
+  assert.deepEqual(r, { ok: true, changed: true, exercise: { id: 'squat', name: '深蹲', demo: { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', from: 12, to: 47 } } });
+  assert.deepEqual(paths(s.commits[0]), ['set exercises/squat', 'del gone/exercises_squat']);
+  assert.equal(s.docs.get('users/U1/exercises/squat').nophoto, true);
+  assert.deepEqual(s.one('exercises', 'squat'), { ...LIB()[0], yt: { id: 'AbCdEfGhIjK', from: 12, to: 47 } });
+  r = await A.exerciseDemo(s, { exercise: 'squat', url: 'AbCdEfGhIjK', from: 12, to: 47 });
+  assert.deepEqual([r.changed, s.commits.length], [false, 1]);
+  r = await A.exerciseDemo(s, { exercise: 'squat', url: 'https://youtu.be/AbCdEfGhIjK' });
+  assert.deepEqual(r.exercise.demo, { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK' });
+  r = await A.exerciseDemo(s, { exercise: 'squat', clear: true });
+  assert.deepEqual([r.changed, r.exercise.demo], [true, null]);
+  assert.ok(!('yt' in s.one('exercises', 'squat')));
+  const n = s.commits.length;
+  await assert.rejects(A.exerciseDemo(s, { exercise: 'squat', url: 'https://www.youtube.com/@channel' }), e => e.code === 'invalid' && /不是一支 YouTube 影片的網址/.test(e.message));
+  await assert.rejects(A.exerciseDemo(s, { exercise: 'squat', url: 'AbCdEfGhIjK', from: 50, to: 40 }), e => e.code === 'invalid');
+  await assert.rejects(A.exerciseDemo(s, { exercise: 'squat', url: 'AbCdEfGhIjK', from: 'abc' }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseDemo(s, { exercise: 'squat' }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseDemo(s, { exercise: 'squat', url: 'AbCdEfGhIjK', clear: true }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseDemo(s, { exercise: '沒有的', url: 'AbCdEfGhIjK' }), e => e.code === 'not-found');
+  await assert.rejects(A.exerciseDemo(s, { exercise: '坐著的 HIIT', url: 'AbCdEfGhIjK' }), e => e.code === 'invalid' && /跟著影片做/.test(e.message));
+  assert.equal(s.commits.length, n, '不對的時候什麼都不寫');
+  // 動作清單：示範影片和「跟著影片做」都列出來
+  const out = (await A.exercises(fakeSession({ exercises: [ex('sit', '椅子坐站', { yt: { id: 'AbCdEfGhIjK', from: 12, to: 47, title: '正確姿勢' } }), ex('yt-zyxwvutsrqp', '坐著的 HIIT', { follow: { as: 'hiit' }, yt: { id: 'ZyXwVuTsRqP' } })] }))).exercises;
+  assert.deepEqual(out.map(e => [e.id, e.youtube, e.followAs]), [['yt-zyxwvutsrqp', { url: 'https://www.youtube.com/watch?v=ZyXwVuTsRqP' }, 'hiit'], ['sit', { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', title: '正確姿勢', from: 12, to: 47 }, undefined]]);
+});

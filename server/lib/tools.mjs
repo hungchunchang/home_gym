@@ -397,6 +397,26 @@ export const TOOLS = [
       return a.exerciseAlias(s, { exercise: text(x.exercise), add, remove, sameAs: text(x.same_as), notSame });
     },
   },
+  {
+    name: 'set_exercise_demo',
+    title: 'Link a demo video to an exercise',
+    description: 'Sets or clears the demonstration video of one exercise in the signed-in person\'s own exercise library: a YouTube video, or only a segment of it, which the app shows during training and in the records and plays in a loop once the person presses play. Use only a video address the person gave you or chose; never make one up. Give url (with from and to for a segment), or clear to take the demo video off.',
+    inputSchema: obj({
+      exercise: { type: 'string', description: 'The exercise to change: its id or any of its names.' },
+      url: { type: 'string', description: 'Address of the YouTube video: youtube.com/watch?v=…, youtu.be/… or youtube.com/shorts/…. A t= in it is taken as the start of the segment.' },
+      from: { type: 'integer', minimum: 0, maximum: 86400, description: 'Play only from this many seconds into the video (optional).' },
+      to: { type: 'integer', minimum: 1, maximum: 86400, description: 'Play only up to this many seconds into the video (optional); later than from.' },
+      clear: { type: 'boolean', description: 'True to take the demo video off the exercise.' },
+    }, ['exercise']),
+    annotations: WRITE,
+    say: r => { const e = r && r.exercise; if (!e) return ''; if (!r.changed) return `Nothing changed: "${e.name}" already was that way.`; return e.demo ? `Saved: "${e.name}" now has the demo video ${e.demo.url}${e.demo.from || e.demo.to ? ` (${e.demo.from || 0}s to ${e.demo.to ? e.demo.to + 's' : 'the end'})` : ''}.` : `Saved: "${e.name}" no longer has a demo video.`; },
+    run: (a, s, x) => {
+      const clear = x.clear === true || x.clear === 'true';
+      if (!text(x.exercise)) throw bad('exercise is required: the id or a name of the exercise.');
+      if (!clear && !text(x.url)) throw bad('Give url (the address of the YouTube video), or clear to take the demo video off.');
+      return a.exerciseDemo(s, { exercise: text(x.exercise), url: text(x.url), from: x.from === '' ? undefined : x.from, to: x.to === '' ? undefined : x.to, clear });
+    },
+  },
 ];
 
 /** tools/list 回給對方的樣子（不含 run） */
