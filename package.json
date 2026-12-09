@@ -2,7 +2,19 @@
   "name": "home-gym",
   "version": "0.1.0",
   "private": true,
-  "description": "運動筆記的指令列工具（登入、讀動作／課表／訓練紀錄、新增和指派課表）",
-  "bin": { "home-gym": "cli/home-gym.mjs" },
-  "engines": { "node": ">=18" }
+  "description": "HomeGym家裡健身：指令列工具（cli/）和放在 Cloudflare 上的伺服器（server/）",
+  "bin": {
+    "home-gym": "cli/home-gym.mjs"
+  },
+  "scripts": {
+    "test": "node --test cli/test/*.test.mjs",
+    "dev": "node server/dev.mjs --port 8787 --site _site",
+    "deploy": "./部署.sh"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
 }

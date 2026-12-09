@@ -19,17 +19,18 @@
 # 「影片資料夾」選在這個專案裡面的話：紀錄的那一份（個人的訓練內容）不放進 git；影片檔上面已經排除了
 運動筆記資料.json
 
-# 放上網（Firebase）：整理出來要部署的那一份、Firebase 工具自己的暫存和紀錄、指到哪個專案
+# 放上網（Cloudflare）：整理出來要部署的那一份、部署工具（npm install 裝的）和它自己的暫存
 _site/
+node_modules/
+.wrangler/
+# 本機測試用的設定（裡面可能有金鑰），和從 Google Cloud Console 下載的登入用戶端（裡面有密鑰）
+.dev.vars
+.env
+client_secret*.json
+
+# 以前放在 Firebase 時留在電腦上的東西（專案設定、工具的暫存和紀錄）：裡面有專案代號，不放進 git
 .firebase/
 .firebaserc
 *-debug.log
-# Firebase 專案的設定（照「雲端設定.範例.js」填的那一份）
 雲端設定.js
-
-# Firebase 工具（init hosting:github）會自動寫出的 PR 預覽 workflow：用不到，而且裡面有專案 ID
 .github/workflows/firebase-hosting-pull-request.yml
-
-# connector（Cloudflare Workers）：wrangler 自己的暫存，和本機測試用的設定（裡面有金鑰）
-.wrangler/
-connector/.dev.vars

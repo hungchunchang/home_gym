@@ -1,0 +1,204 @@
+// 存取規則：照原本的 firestore.rules 一條一條搬過來，每一種情況放行或擋下的結果都一樣。
+// 只有「名單」（family/main 的 emails）裡、email 驗證過的 Google 帳號可以進來。
+// 誰看得到誰由「教室」（rooms）決定：教練看得到自己教室裡已經加入的學生；
+// 教室打開「學生可以互相看進度」的話，教室裡的人（含教練）互相看得到。每個人只能改自己的資料。
+//
+// 和原本不一樣的只有三件事：
+//   _s 是伺服器蓋的時間（毫秒）：規則裡「_s 要是時間」變成「_s 是這次請伺服器蓋的，或是沒有動到原本那個」；
+//   「email 驗證過」是登入的時候就確認好、記在帳號上的；
+//   新增（add）的文件代號是伺服器給的。
+//
+// 規則要查別的文件（名單、教室、字條）的時候跟 doc(路徑) 要；還沒讀進來的會丟出 NEED，
+// 外面把缺的一次讀進來再問一次（見 store.mjs），所以這裡不碰資料庫。
+
+import { deepEqual, has, isMap } from './util.mjs';
+
+export const STORES = ['exercises', 'plans', 'logs', 'activities', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣
+export const NEED = Symbol('還有文件沒讀進來');
+export const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+
+/** 一份文件的路徑是哪一種 */
+export function docKind(path) {
+  const p = path.split('/');
+  if (p.length === 2 && p[0] === 'family' && p[1] === 'main') return { kind: 'family' };
+  if (p.length === 2 && p[0] === 'rooms') return { kind: 'room', id: p[1] };
+  if (p.length === 2 && p[0] === 'users') return { kind: 'profile', uid: p[1] };
+  if (p.length === 4 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1], id: p[3] };
+  return { kind: null };   // 其他名字的集合、更深的路徑：一律不開
+}
+/** 一個集合的路徑是哪一種 */
+export function collKind(path) {
+  const p = path.split('/');
+  if (p.length === 1 && p[0] === 'rooms') return { kind: 'rooms' };
+  if (p.length === 3 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1] };
+  return { kind: null };   // users（所有人的清單）、family、其他：不能列
+}
+
+const hasOnly = (d, keys) => Object.keys(d).every(k => keys.includes(k));
+const hasAll = (d, keys) => keys.every(k => has(d, k));
+const inList = (list, x) => Array.isArray(list) && list.includes(x);
+/** 字數（一個中文字、一個表情符號都算一個）在範圍裡 */
+const sizeIn = (s, min, max) => { if (s.length > max * 2) return false; const n = [...s].length; return n >= min && n <= max; };
+/** 用逗號接成一串（規則是接成一串來檢查的）；裡面有不是字串的就不行 */
+const joined = list => (list.every(x => typeof x === 'string') ? list.join(',') : null);
+const sameSet = (a, b) => { const x = new Set(a), y = new Set(b); return x.size === y.size && [...x].every(v => y.has(v)); };
+/** 這次修改只動到這幾個欄位 */
+function onlyChanged(old, neu, keys) {
+  for (const k of new Set([...Object.keys(old), ...Object.keys(neu)])) {
+    if (has(old, k) && has(neu, k) && deepEqual(old[k], neu[k])) continue;
+    if (!keys.includes(k)) return false;
+  }
+  return true;
+}
+
+const ROOM_KEYS = ['name', 'coach', 'coachName', 'open', 'invited', 'members', '_s'], ROOM_NEED = ROOM_KEYS.slice(0, 6);
+const INBOX_KEYS = ['from', 'fromName', 'room', 'd', '_u', '_s'], INBOX_NEED = INBOX_KEYS.slice(0, 5);
+
+/**
+ * 替某一個人準備好規則。
+ *   user    { uid, email, verified }（verified 要是 true 才算登入）
+ *   lookup  (路徑) => 那份文件的內容、null（沒有這份文件），或 undefined（還沒讀進來）
+ * 回傳 { missing, canGet, canList, canWrite, mayKnowMissing }；都回傳 true / false，或丟出 NEED（missing 裡是缺的路徑）。
+ */
+export function makeRules(user, lookup) {
+  const uid = String((user && user.uid) || ''), email = String((user && user.email) || '').toLowerCase();
+  const signedIn = !!uid && !!email && user.verified === true;
+  const missing = new Set();
+  const doc = path => { const d = lookup(path); if (d === undefined) { missing.add(path); throw NEED; } return d; };
+
+  const family = () => doc('family/main');
+  const isMember = () => { if (!signedIn) return false; const f = family(); return !!f && inList(f.emails, email); };
+  const isOwner = () => { if (!signedIn) return false; const f = family(); return !!f && f.owner === uid; };
+
+  /* ---------- 名單 ---------- */
+  // 還沒有名單的時候，第一個登入的人建立它並成為 owner；之後只有 owner 能改，而且 owner 不能換人、不能把自己移出名單
+  const familyShape = d => hasOnly(d, ['owner', 'emails']) && Array.isArray(d.emails) && d.emails.length >= 1 && d.emails.length <= 30 && d.emails.includes(email);
+
+  /* ---------- 教室 ----------
+     rooms/{id} = { name, coach（教練的 uid）, coachName, open（學生可以互相看進度）,
+                    invited（邀請了、還沒加入的 email，小寫）, members（已經加入的學生 uid）, _s } */
+  function validRoom(d, isTime) {
+    if (!hasOnly(d, ROOM_KEYS) || !hasAll(d, ROOM_NEED)) return false;
+    if (typeof d.name !== 'string' || !sizeIn(d.name, 1, 40)) return false;
+    if (typeof d.coach !== 'string') return false;
+    if (typeof d.coachName !== 'string' || !sizeIn(d.coachName, 0, 60)) return false;
+    if (typeof d.open !== 'boolean') return false;
+    if (!Array.isArray(d.invited) || d.invited.length > 60) return false;
+    const inv = joined(d.invited);
+    if (inv === null || inv.length > 6000 || inv.toLowerCase() !== inv) return false;                  // 都是小寫
+    if (!/^([^,@ ]+@[^,@ ]+(,[^,@ ]+@[^,@ ]+)*)?$/.test(inv)) return false;                            // 每一個都長得像 email
+    if (!Array.isArray(d.members) || d.members.length > 60) return false;
+    const mem = joined(d.members);
+    if (mem === null || mem.length > 6000) return false;
+    return !has(d, '_s') || isTime('_s');
+  }
+  // 教練：改名字、開關、邀請名單，或把學生移出去。不能換教練，也不能自己把人放進 members（加入一定要學生本人按）
+  const coachEdits = (old, neu) => old.coach === uid && neu.coach === old.coach && Array.isArray(old.members) && neu.members.every(m => old.members.includes(m));
+  // 被邀請的人加入：members 多自己一個、invited 少自己的 email，其他都不變
+  const joins = (old, neu) => inList(old.invited, email) && Array.isArray(old.members) && !old.members.includes(uid)
+    && onlyChanged(old, neu, ['members', 'invited', '_s'])
+    && neu.members.length === old.members.length + 1 && sameSet(neu.members, [...old.members, uid])
+    && neu.invited.length < old.invited.length && sameSet(neu.invited, old.invited.filter(x => x !== email));
+  // 學生退出：members 少自己一個，其他都不變
+  const leaves = (old, neu) => inList(old.members, uid)
+    && onlyChanged(old, neu, ['members', '_s'])
+    && neu.members.length < old.members.length && sameSet(neu.members, old.members.filter(x => x !== uid));
+  // 被邀請的人不加入：invited 少自己的 email，其他都不變
+  const declines = (old, neu) => inList(old.invited, email)
+    && onlyChanged(old, neu, ['invited', '_s'])
+    && neu.invited.length < old.invited.length && sameSet(neu.invited, old.invited.filter(x => x !== email));
+  // 看得到這個教室的人：教練、已經加入的學生、被邀請的人
+  const roomVisible = r => r.coach === uid || inList(r.members, uid) || inList(r.invited, email);
+
+  /* ---------- 每個人的資料 ----------
+     別人要看，得先在自己這邊寫一張「我透過哪個教室看他」的字條 users/{我}/sees/{他} = { room }，
+     每次讀的時候都拿那個教室現在的內容來核對，所以字條亂寫沒有用，被移出教室或關掉開關就馬上看不到 */
+  const inRoom = (r, u) => r.coach === u || inList(r.members, u);
+  function canSee(b) {
+    const note = doc(`users/${uid}/sees/${b}`);
+    if (!note) return false;
+    const id = has(note, 'room') ? note.room : '';
+    if (!okId(id)) return false;
+    const r = doc(`rooms/${id}`);
+    return !!r && inRoom(r, uid) && inRoom(r, b) && (r.coach === uid || r.open === true);
+  }
+  const canRead = b => isMember() && (uid === b || canSee(b));
+
+  /** 讀一份文件 */
+  function canGet(path) {
+    const k = docKind(path);
+    switch (k.kind) {
+      case 'family': return signedIn && (family() === null || isMember() || isOwner());
+      case 'room': { if (!isMember()) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓名單裡的人問得到「沒有」
+      case 'profile': case 'store': return canRead(k.uid);
+      case 'inbox': { if (!isMember()) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
+      default: return false;
+    }
+  }
+  /** 列出一個集合。where 是 [[欄位, 比較方式, 值], …]；條件要對得上規則，才保證列出來的每一筆都是這個人看得到的 */
+  function canList(path, where) {
+    const k = collKind(path);
+    const asks = (f, op, v) => where.some(w => w[0] === f && w[1] === op && w[2] === v);
+    switch (k.kind) {
+      // 教室要照三種身分各查一次：我教的、我加入的、邀請我的
+      case 'rooms': return isMember() && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
+      case 'store': return canRead(k.uid);
+      // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
+      case 'inbox': return isMember() && (uid === k.uid || asks('from', '==', uid));
+      default: return false;
+    }
+  }
+  /**
+   * 寫一份文件。old 是現在的內容（沒有就是 null），neu 是寫完之後的樣子（刪除就是 null）。
+   * isTime(欄位)：那個欄位是不是伺服器的時間（這次請伺服器蓋的，或原本就有、這次沒動到）。
+   */
+  function canWrite(path, old, neu, isTime) {
+    const k = docKind(path);
+    const op = neu === null ? 'delete' : old === null ? 'create' : 'update';
+    if (neu !== null && !isMap(neu)) return false;
+    switch (k.kind) {
+      case 'family':
+        if (op === 'delete') return false;
+        if (op === 'create') return signedIn && familyShape(neu) && neu.owner === uid;
+        return isOwner() && familyShape(neu) && neu.owner === old.owner;
+      case 'room':
+        if (!isMember()) return false;
+        if (op === 'delete') return old !== null && old.coach === uid;
+        // 開教室：自己當教練，一開始沒有學生。「family」這個教室（原本的家人）只有名單的 owner 能開
+        if (op === 'create') return okId(k.id) && validRoom(neu, isTime) && neu.coach === uid && neu.members.length === 0 && (k.id !== 'family' || isOwner());
+        return validRoom(neu, isTime) && (coachEdits(old, neu) || joins(old, neu) || leaves(old, neu) || declines(old, neu));
+      case 'profile': case 'store':
+        return isMember() && uid === k.uid;
+      case 'inbox': {
+        // 教練指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
+        // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」；學生本人和放的人看得到、刪得掉；不能改
+        if (!isMember()) return false;
+        if (op === 'update') return false;
+        if (op === 'delete') return uid === k.uid || (old !== null && old.from === uid);
+        if (!hasOnly(neu, INBOX_KEYS) || !hasAll(neu, INBOX_NEED)) return false;
+        if (neu.from !== uid) return false;
+        if (typeof neu.fromName !== 'string' || !sizeIn(neu.fromName, 0, 60)) return false;
+        if (typeof neu.d !== 'string' || neu.d.length > 300000) return false;
+        if (typeof neu._u !== 'number') return false;
+        if (has(neu, '_s') && !isTime('_s')) return false;
+        if (!okId(neu.room)) return false;
+        const r = doc(`rooms/${neu.room}`);
+        return !!r && r.coach === uid && inList(r.members, k.uid);
+      }
+      default: return false;
+    }
+  }
+  /** 要「只改幾欄」的那份文件不存在的時候，可不可以老實說「沒有這份文件」（不行的話一律說沒有權限，免得被拿來探別人有什麼） */
+  function mayKnowMissing(path) {
+    const k = docKind(path);
+    switch (k.kind) {
+      case 'family': return signedIn;
+      case 'room': return isMember();
+      case 'profile': case 'store': case 'inbox': return isMember() && uid === k.uid;
+      default: return false;
+    }
+  }
+  return { uid, email, signedIn, missing, canGet, canList, canWrite, mayKnowMissing };
+}

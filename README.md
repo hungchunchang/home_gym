@@ -1,6 +1,47 @@
 # home_gym
 
-運動筆記：給家人用的居家訓練網頁（`運動筆記.html`，單一檔案）。放上 Firebase 之後可以用 Google 帳號登入、同步紀錄、開教室指派課表。
+HomeGym家裡健身：給家人用的居家訓練網頁（`運動筆記.html`，單一檔案）。直接打開檔案就能用；放上 Cloudflare 之後可以用 Google 帳號登入、同步紀錄、開教室指派課表，也可以讓指令列工具和 AI 應用程式連進來。影片只留在自己的裝置上，不會上傳。
+
+## 放上網（Cloudflare）
+
+一支 Worker 管全部：網頁、Google 登入、資料（D1 資料庫）、給 AI 應用程式的連接器，都在同一個網址。免費方案就夠。
+
+| 位置 | 內容 |
+| --- | --- |
+| `運動筆記.html` | 網頁本身 |
+| `privacy.html`、`terms.html` | 隱私權政策和服務條款（網址是 `/privacy`、`/terms`；Google 登入的品牌頁要填這兩個連結）。網站處理資料的方式改了，`privacy.html` 要跟著改 |
+| `server/` | 放在 Cloudflare 上的程式：登入（`/auth`）、資料和存取規則（`/api`）、連接器（`/mcp`） |
+| `wrangler.toml` | Cloudflare 的設定（裡面沒有帳號代號、資料庫代號或密碼） |
+| `部署.sh` | 整理要放上去的檔案（`_site/`）並部署 |
+| `icons/` | 網站圖示（`/favicon.ico` 等），部署時放在網站最上層 |
+
+第一次：
+
+```sh
+npm install              # 裝部署工具 wrangler
+npx wrangler login       # 會開瀏覽器，按允許
+./部署.sh                # 會自動建立資料庫，最後印出網址：https://home-gym.<你的子網域>.workers.dev
+```
+
+接著設定 Google 登入：
+
+1. 在 Google Cloud Console 的「Google Auth Platform」建立品牌（目標對象選「外部」），再到「用戶端」建立一個「網頁應用程式」，「已授權的重新導向 URI」填 `https://<你的網址>/auth/google/callback`，建立後下載 JSON。
+2. `./部署.sh --google <下載的 JSON>`：把用戶端 ID 和密鑰存進 Cloudflare。這個檔案有密鑰，設定完就可以刪掉，不要放進 git。
+3. 在「目標對象」把應用程式發布成正式版，否則只有列在測試使用者裡的帳號能登入。
+
+之後改東西的流程：
+
+1. 在分支上改，推上 GitHub、開 PR。PR 會自動檢查（`.github/workflows/test.yml`）：跑測試、整理要放上去的檔案、試著打包，不會部署。
+2. 檢查過了再合併到 `main`。合併之後 `.github/workflows/deploy.yml` 會自動部署到 Cloudflare。
+
+自動部署需要在 GitHub 設兩個 secret：`CLOUDFLARE_API_TOKEN`（在 Cloudflare 建 API 通行碼，範本選「Edit Cloudflare Workers」，再加上 D1 的編輯權限）和 `CLOUDFLARE_ACCOUNT_ID`（`npx wrangler whoami` 看得到）。用 `gh secret set CLOUDFLARE_API_TOKEN` 設，執行後再貼上，通行碼不會留在指令紀錄裡。沒設的話，合併後不會部署（不算失敗）。`./部署.sh` 還是可以在電腦上直接部署，只在緊急的時候用。
+
+在自己電腦上試（不用 Cloudflare 帳號，Node 22 以上）：
+
+```sh
+./部署.sh --no-deploy
+DEV_LOGIN=1 npm run dev  # http://127.0.0.1:8787；DEV_LOGIN=1 是開測試用的登入，只在這台電腦上有效
+```
 
 ## 指令列工具（cli/）
 
@@ -20,40 +61,40 @@ node cli/home-gym.mjs --help                             # 所有指令
 | --- | --- |
 | `prompt [--who 名字]` | 印出課表的 JSON 格式、動作庫裡已有的動作、最近兩週的紀錄（給 AI 看的） |
 | `plans check 檔案` | 只檢查課表格式，不寫入 |
-| `plans add 檔案 [--date 2026-12-12=1] [--done 2026-12-02=1]` | 把課表加進自己的帳號。`--date` 順便排到那一天，`--done` 是那一天已經做過了、補成一筆做完的紀錄（`=1` 是課表裡的第一次訓練） |
+| `plans add 檔案 [--date 2026-12-12=1] [--done 2026-12-02=1]` | 把課表加進自己的帳號。`--date` 順便排到那一天，`--done` 是那一天已經做過了、補成一筆做完的紀錄（`=1` 是課表裡的第一次訓練）。動作照名稱對到動作庫裡已有的，不會多出重複的 |
 | `logs add 課表名稱 --date 2026-12-02=1` | 替已經有的課表補記做過的日子 |
 | `plans assign 檔案 --room 教室 --to 名字` | 教練把課表指派給教室裡的學生 |
 | `plans list`、`plans show 名稱` | 看課表 |
 | `logs [--who 名字] [--days 14]` | 運動紀錄 |
+| `day [--date 2026-12-09]` | 某一天（不寫就是今天）：排了哪一次訓練、做了什麼、寫了什麼筆記 |
+| `logs note --note 文字 [--item 動作=文字]` | 替那一天做完的訓練寫筆記（心得、哪裡不舒服、下次想調整的地方）；`--replace` 是取代原本的 |
 | `summary [--who 名字] [--weeks 8]` | 每週練了哪幾天、每個動作做了幾次 |
+| `activities [--who 名字] [--days 14] [--type running]` | 課表以外的運動（跑步、單車、游泳、划船、走路…）的紀錄 |
+| `activities add 檔案` | 把課表以外的運動記進自己的帳號。收 Garmin Connect 的活動原樣（JSON）、從 Garmin 抓下來存成的一列一列，或自己寫的 `{ "type": "running", "durationSec": 1800, "distanceM": 5000 }`；同一筆再上傳一次不會變兩筆。`activities check 檔案` 只檢查，`activities remove id` 刪掉一筆 |
+| `bests [--who 名字] [--type running]` | 個人最佳：每一種運動最遠、最久、最快的那一次，和每個訓練動作做得最好的那一組。活動只存每次的總結，所以「5 公里最快」是從距離差不多 5 公里的那幾次估的 |
+| `exercises`、`exercises alias 深蹲 --add 背蹲舉` | 動作庫；`alias` 記下一個動作的其他名稱，之後課表裡寫哪個名稱都是同一個動作。`--same-as 動作` 是說動作庫裡的兩個動作其實是同一個（紀錄和個人最佳算在一起，課表和紀錄不會被改，`--not-same` 可以改回來） |
 | `people` | 我的教室和看得到的人 |
 
 檔案的位置寫 `-` 就是從標準輸入讀。資料指令預設輸出 JSON，加 `--text` 是給人看的文字。
 
 新增的課表會在本人下次打開網頁（同步）的時候出現，就像從另一台裝置加的一樣。影片不會上傳，指令列工具也讀不到影片。
 
-登入的憑證存在 `~/.config/home-gym/auth.json`（只有自己讀得到）；`home-gym logout` 會刪掉它。
+登入之後，這台電腦拿到的是一組只給指令列工具用的通行碼，存在 `~/.config/home-gym/auth.json`（只有自己讀得到）。`home-gym logout` 會刪掉它；要讓通行碼失效，到網頁的「設定」把它移除。
 
-## 讓 AI 應用程式連進來（connector/）
+## 讓 AI 應用程式連進來
 
-`connector/` 是一個小服務（MCP server）：在 Claude、ChatGPT 這類 AI 應用程式裡加一個自訂 connector，登入自己的帳號之後，就可以把隨手寫的訓練筆記丟給 AI，請它整理成課表存進來、把做過的日子補成紀錄，或是查自己和學生的紀錄。權限和本人在網頁上一樣。
+網站本身就是一個 MCP 伺服器：在 Claude、ChatGPT 這類 AI 應用程式裡加一個自訂 connector，網址填
 
-它不存任何資料（登入憑證加密後放在發給 AI 應用程式的通行證裡），所以免費的 Cloudflare Workers 就夠，Firebase 不用升級。
-
-放上去（在 `connector/` 資料夾裡執行，需要一個 Cloudflare 帳號）：
-
-```sh
-cd connector
-npx wrangler login
-npx wrangler deploy                                  # 會印出網址：https://home-gym-connector.<你的子網域>.workers.dev
-npx wrangler secret put SITE                         # 貼上運動筆記的網址（https://…，結尾不要斜線）
-openssl rand -base64 48 | npx wrangler secret put SECRET
+```
+https://<你的網址>/mcp
 ```
 
-然後把 connector 的網址填進「雲端設定.js」的 `connector`，再把網頁重新放上去（`./部署.sh --project <專案 ID>`；有用 GitHub 自動部署的話也要更新 `FB_CONFIG_JS` 這個 secret）。網頁只會把登入憑證交給這個網址。
+它會開瀏覽器到網站，登入後按「允許」就連上了。之後可以把隨手寫的訓練筆記丟給 AI，請它整理成課表存進來、把做過的日子補成紀錄，跟它說「今天跑了 5 公里、30 分鐘」或貼一張別的 App 的活動截圖讓它記成一筆運動，或是查自己和學生的紀錄、個人最佳。權限和本人在網頁上一樣。
 
-在 AI 應用程式的「自訂 connector／自訂 app」填 `https://home-gym-connector.<你的子網域>.workers.dev/mcp`，它會開瀏覽器到運動筆記，按「允許」就連上了。
+- 存課表只要一個步驟：AI 不用先查動作庫，課表裡的動作會照名稱對到已經有的動作。名稱不一樣但其實是同一個動作的（背蹲舉和深蹲），跟 AI 說一聲，它會記成那個動作的其他名稱，之後就不會再多出一個。
+- 請 AI 從頭設計課表的時候，它會先問網頁「給 AI 的提示詞」那張表上的八件事（運動的人、身體狀況、目標、一週練幾次、每次多久、器材、要避開的動作、這次想調整的地方），你沒說的它不會自己編；也會先確認身體狀況適不適合直接開始（心臟、血壓、胸痛、頭暈、骨頭關節的問題、最近有沒有開刀或跌倒），有需要的話會直接說要先給醫師或物理治療師看過。這些回答只在你和 AI 的對話裡，網站不會存。
 
-- 預設只接受 Claude、ChatGPT、Gemini 和這台電腦上的工具連進來；要加別的，設定 `REDIRECTS`（見 `connector/wrangler.toml`）。
-- 換掉 `SECRET` 會讓所有已經連上的 AI 應用程式都要重新登入。
-- 在自己電腦上試：`SITE=… SECRET=… node connector/dev.mjs --port 8787`。
+- 連上的應用程式列在網頁的「設定」裡，隨時可以移除；移除之後它就連不進來了。
+- 指令列的 AI 工具也可以連：`codex mcp add home-gym --url https://<你的網址>/mcp` 再 `codex mcp login home-gym`；`claude mcp add --transport http home-gym https://<你的網址>/mcp`；`gemini mcp add --transport http home-gym https://<你的網址>/mcp`。
+- AI 排的課表可能有錯，也可能不適合本人的年齡、病史和身體狀況；照著做之前，請先給醫師、物理治療師或合格的教練看過。
+- 預設只接受 Claude、ChatGPT、Gemini 和自己電腦上的工具連進來；要加別的，在 Cloudflare 設定 `REDIRECTS`（允許的回傳網址開頭，用逗號分開）。

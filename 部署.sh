@@ -1,26 +1,42 @@
 #!/bin/sh
-# 把要放上網的檔案整理到 _site/，再部署到 Firebase（網頁＋資料庫的存取規則）。
-#   ./部署.sh --project <Firebase 專案 ID>     整理＋部署（第一次要先 firebase login）
-#   ./部署.sh --no-deploy                      只整理，不部署
-# 放上去的只有：網頁本身、找不到網頁時的那一頁、雲端設定.js、動作庫的名稱（圖示/動作庫.js）。
+# 把要放上網的檔案整理到 _site/，再部署到 Cloudflare（網頁、登入、資料庫、給 AI 應用程式的連接器，都在同一支 Worker）。
+#   ./部署.sh                    整理＋部署（第一次要先 npm install 和 npx wrangler login）
+#   ./部署.sh --no-deploy        只整理，不部署
+#   ./部署.sh --google <檔案>    把 Google 登入的用戶端設定到 Cloudflare
+#                                （檔案是在 Google Cloud Console 建立 OAuth 用戶端時下載的那份 JSON；內容不會顯示出來）
+# 放上去的只有：網頁本身、找不到網頁時的那一頁、隱私權政策和服務條款、動作庫的名稱（圖示/動作庫.js）、網站圖示（icons/，放在網站最上層，像 /favicon.ico），和 server/ 的程式。
 # 課表、影片、照片資料夾都不會放上去。
 set -e
 cd "$(dirname "$0")"
-if [ ! -f 雲端設定.js ]; then
-  echo "還沒有「雲端設定.js」：把「雲端設定.範例.js」複製成「雲端設定.js」，填上 Firebase 專案的設定。" >&2
-  exit 1
+
+if [ "$1" = "--google" ]; then
+  if [ ! -f "$2" ]; then
+    echo "找不到這個檔案：$2" >&2
+    exit 1
+  fi
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  (
+    umask 077
+    node -e '
+      const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+      const c = j.web || j.installed || j;
+      if (!c.client_id || !c.client_secret) { console.error("這個檔案裡沒有 client_id 和 client_secret。"); process.exit(1); }
+      process.stdout.write(JSON.stringify({ GOOGLE_CLIENT_ID: c.client_id, GOOGLE_CLIENT_SECRET: c.client_secret }));
+    ' "$2" > "$tmp/secrets.json"
+  )
+  npx wrangler secret bulk "$tmp/secrets.json"
+  exit 0
 fi
+
 rm -rf _site
 mkdir -p _site/圖示
 cp 運動筆記.html _site/index.html
-cp 404.html 雲端設定.js _site/
+cp 404.html privacy.html terms.html _site/
 cp 圖示/動作庫.js _site/圖示/
+cp icons/* _site/
 if [ "$1" = "--no-deploy" ]; then
   echo "整理好了：_site/"
   exit 0
 fi
-if command -v firebase >/dev/null 2>&1; then
-  firebase deploy --only hosting,firestore:rules "$@"
-else
-  npx firebase-tools deploy --only hosting,firestore:rules "$@"
-fi
+npx wrangler deploy "$@"

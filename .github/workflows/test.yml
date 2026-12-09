@@ -1,0 +1,53 @@
+# 開 PR（或往 PR 推新的 commit）時先檢查：測試要過、要放上去的檔案整理得出來、Cloudflare 的設定讀得懂。
+# 這裡不部署、不需要任何 secret；合併到 main 之後才由 deploy.yml 部署。
+name: 檢查
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 裝部署工具
+        run: npm ci --no-audit --no-fund
+
+      - name: 測試
+        run: npm test
+
+      - name: 整理要放上去的檔案
+        run: ./部署.sh --no-deploy
+
+      - name: 試著打包（不上傳）
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -o pipefail
+          npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker" 2>&1 | sed -E \
+            -e 's#[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev#（網址）#g' \
+            -e 's/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/（代號）/g' \
+            -e 's/[0-9a-f]{32}/（代號）/g'

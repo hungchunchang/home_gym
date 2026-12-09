@@ -1,0 +1,12 @@
+-- 運動筆記的資料表。和 server/lib/schema.mjs 是同一份（那邊改了，這裡要跟著改；測試會核對）。
+-- Worker 第一次用到資料庫的時候也會自己建這些表，所以這個檔案沒跑過也沒關係。
+CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, parent TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, v INTEGER NOT NULL, s GENERATED ALWAYS AS (json_extract(data, '$._s')) VIRTUAL);
+CREATE INDEX IF NOT EXISTS docs_parent ON docs (parent, s);
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL);
+INSERT OR IGNORE INTO meta (k, v) VALUES ('clock', 0);
+CREATE TABLE IF NOT EXISTS guard (ok INTEGER NOT NULL CONSTRAINT hg_guard CHECK (ok = 1));
+CREATE TABLE IF NOT EXISTS accounts (uid TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', photo TEXT NOT NULL DEFAULT '', verified INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, seen INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (h TEXT PRIMARY KEY, uid TEXT NOT NULL, created INTEGER NOT NULL, exp INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_uid ON sessions (uid);
+CREATE TABLE IF NOT EXISTS tokens (id TEXT PRIMARY KEY, h TEXT NOT NULL UNIQUE, uid TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, used INTEGER);
+CREATE INDEX IF NOT EXISTS tokens_uid ON tokens (uid);

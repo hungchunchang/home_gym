@@ -17,7 +17,7 @@ const SPEC = {
   APP: { at: 'const APP = ', lines: 1 },
   basics: { at: 'const uid = ', lines: 4 },                 // uid、pad、ymd、parseYmd
   WD: { at: 'const WD = ', lines: 1 },
-  fmtNum: { at: 'const fmtNum = ', lines: 1 },
+  fmtNum: { at: 'const fmtNum = n => { ', lines: 1 },   // 「最佳」那一段（bests.mjs 的副本）也有一個 fmtNum，這裡要的是網頁本身的那一個
   week: { at: 'const mondayOf = ', lines: 2 },              // mondayOf、addDays
   text: { at: 'const str = ', lines: 3 },                   // str、strList、intOf
   rxText: { at: 'function rxText(', until: '\n}' },

@@ -1,0 +1,35 @@
+# 運動筆記放在 Cloudflare Workers 上的設定：一支 Worker 管網頁（_site/）、登入和資料（D1）。
+# 這個檔案裡沒有任何帳號代號、資料庫代號或密碼：
+#   資料庫   第一次 wrangler deploy 的時候自動建立（名字是 home-gym），之後的部署會接回同一個；資料表 Worker 自己會建
+#   密碼     GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET 用 wrangler secret put 設
+name = "home-gym"
+main = "server/worker.mjs"
+compatibility_date = "2026-11-01"
+# 只用 <名稱>.<子網域>.workers.dev 這一個網址，不另外開每一版的預覽網址；部署工具不回報使用統計
+workers_dev = true
+preview_urls = false
+send_metrics = false
+
+# 網頁本身。平常直接給檔案（不會動到 Worker）；下面這幾種網址先交給 Worker
+[assets]
+directory = "_site"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/auth/*", "/mcp", "/mcp/*", "/authorize", "/token", "/register", "/.well-known/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "home-gym"
+migrations_dir = "server/migrations"
+
+[vars]
+TIMEZONE = "Asia/Taipei"
+
+# 執行紀錄（Cloudflare 後台的 Logs）：每一次連線留一筆，保留 7 天，找問題用。
+# 寫在這裡，部署時才不會把後台開好的設定蓋掉。網址的 ? 後面（例如登入時的一次性代碼）不記。
+[observability]
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true

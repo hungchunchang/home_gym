@@ -1,0 +1,148 @@
+// 個人最佳（PR／PB）：每一種運動最遠、最久、最快的那一次，和每個訓練動作做得最好的那一組。
+//
+// 只從已經存著的紀錄算，不另外存：
+//   「其他運動」的紀錄（activity/v1）只有每一次的總結，沒有分段的數字，所以「5 公里最快」是估的：
+//     從距離差不多就是 5 公里的那幾次（5 公里到 5.4 公里：目標的 1 到 1.08 倍）裡，挑平均配速最快的，
+//     再用那個配速換算成剛好 5 公里要多久。沒有這樣的一次，就沒有那一列。
+//   訓練動作的最佳看「單獨一組」：有負重的看最重（一樣重看做比較多的），沒有負重的看一組最多幾下，計時的看撐最久幾秒。
+//     只算做完的訓練（status 是 done）裡真的有記到的組；跳過的動作不算；補記的也算。
+// 一樣好的時候，比較早的那一次是最佳（後來的只是平紀錄）。
+// 配速、時速的算法和 activity-format.mjs 的 derivedOf 一樣（用 durationSec）。
+// 這個檔案只算，不讀寫、不連網路、不用 Node 專有的東西；網頁要用的時候整個抄過去。
+import { ACTIVITY_TABLE, ACTIVITY_TYPES, TYPE_NAMES, derivedOf, durationText, distanceText } from './activity-format.mjs';
+
+/* ---------- 其他運動：每一種運動有哪幾列 ---------- */
+/** 跑步用整次活動去估的那幾個距離（公尺） */
+export const RUN_DISTANCES = [
+  { key: 'fastest5k', label: '5 公里最快', m: 5000 },
+  { key: 'fastest10k', label: '10 公里最快', m: 10000 },
+  { key: 'fastestHalf', label: '半程馬拉松最快', m: 21097.5 },
+  { key: 'fastestFull', label: '全程馬拉松最快', m: 42195 },
+];
+/** 距離在目標的 1 到 1.08 倍之間，才算「差不多就是那個距離」（寫成整數的比，免得小數算不準） */
+export const DISTANCE_WINDOW = 1.08;
+const inWindow = (m, target) => m >= target && m * 100 <= target * 108;
+
+const pos = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+const LONGEST = { key: 'longestDistance', label: '最長距離', of: a => { const m = pos(a.distanceM); return m == null ? null : Math.round(m); }, text: distanceText };
+const LONGEST_TIME = { key: 'longestTime', label: '最久', of: a => { const s = pos(a.durationSec); return s == null ? null : Math.round(s); }, text: durationText };
+const CLIMB = { key: 'mostClimb', label: '最多爬升', of: a => { const m = pos(a.elevGainM); return m == null ? null : Math.round(m); }, text: v => `${v} 公尺` };
+/** 剛好那個距離要多久（秒）：用整次的平均配速換算；越小越好 */
+const overDistance = d => ({ key: d.key, label: d.label, less: true, text: durationText,
+  of: a => { const m = pos(a.distanceM), s = pos(a.durationSec); return m != null && s != null && inWindow(m, d.m) ? Math.round(s / m * d.m) : null; } });
+/** derivedOf 算出來的那個數字（時速、每 100／500 公尺幾秒），距離至少要 minM 公尺才算 */
+const derivedRow = (type, key, label, minM, less) => {
+  const d = ACTIVITY_TABLE.types[type].derived;
+  return { key, label, less, text: v => (d.kind === 'speed' ? `${v} ${d.unit}` : durationText(v)),
+    of: a => { const m = pos(a.distanceM), v = m != null && m >= minM ? derivedOf(a)[d.key] : undefined; return v == null || !(v > 0) ? null : v; } };
+};
+const ROWS = {
+  running: [LONGEST, LONGEST_TIME, ...RUN_DISTANCES.map(overDistance)],
+  cycling: [LONGEST, LONGEST_TIME, derivedRow('cycling', 'fastestSpeed', '最快時速', 5000, false), CLIMB],
+  swimming: [LONGEST, LONGEST_TIME, derivedRow('swimming', 'fastest100m', '每 100 公尺最快', 200, true)],
+  rowing: [LONGEST, LONGEST_TIME, derivedRow('rowing', 'fastest500m', '每 500 公尺最快', 500, true)],
+  walking: [LONGEST, LONGEST_TIME],
+  hiking: [LONGEST, LONGEST_TIME, CLIMB],
+};
+/** 這一種運動會有哪幾列（照順序）：[{ key, label }]。表上沒有的運動（重訓、有氧、瑜伽、其他）只有「最久」 */
+const rowsOf = type => ROWS[type] || [LONGEST_TIME];
+export const bestRowsOf = type => rowsOf(type).map(r => ({ key: r.key, label: r.label }));
+
+const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+const byWhen = (a, b) => cmp(String(a.date) + (a.startedAt || ''), String(b.date) + (b.startedAt || '')) || cmp(String(a.id), String(b.id));
+
+function activityBests(activities) {
+  const all = (activities || []).filter(a => a && a.id != null && a.date && ACTIVITY_TYPES.includes(a.type)).slice().sort(byWhen);
+  const out = [];
+  for (const type of ACTIVITY_TYPES) {
+    const list = all.filter(a => a.type === type), rows = [];
+    for (const r of rowsOf(type)) {
+      let best = null;
+      for (const a of list) {   // 舊的先看：一樣好的時候留比較早的那一次
+        const v = r.of(a);
+        if (v != null && (!best || (r.less ? v < best.value : v > best.value))) best = { value: v, a };
+      }
+      if (best) rows.push({ key: r.key, label: r.label, text: r.text(best.value), value: best.value, date: best.a.date, id: best.a.id });
+    }
+    if (rows.length) out.push({ type, name: TYPE_NAMES[type], rows });
+  }
+  return out;
+}
+
+/* ---------- 訓練動作：單獨一組最好的那一次 ---------- */
+const fmtNum = n => String(Math.round((Number(n) || 0) * 100) / 100);
+const nameIn = (exercises, id) => {
+  if (!exercises) return null;
+  const e = typeof exercises.get === 'function' ? exercises.get(id) : Array.isArray(exercises) ? exercises.find(x => x && x.id === id) : exercises[id];
+  return e && e.name ? String(e.name) : null;
+};
+function strengthBests(logs, exercises) {
+  const done = (logs || []).filter(l => l && l.id != null && l.date && l.status === 'done' && Array.isArray(l.items)).slice().sort(byWhen);
+  const per = new Map();   // 動作 id → 做過的每一組（舊的在前面）
+  for (const l of done) for (const it of l.items) {
+    if (!it || it.skipped || it.exerciseId == null || !Array.isArray(it.sets)) continue;
+    for (const x of it.sets) {
+      if (!x) continue;
+      const timed = x.durationSec != null, amount = pos(timed ? x.durationSec : x.reps);
+      if (amount == null) continue;   // 這一組沒有記到東西
+      if (!per.has(it.exerciseId)) per.set(it.exerciseId, []);
+      per.get(it.exerciseId).push({ timed, amount: Math.round(amount), w: pos(x.weightKg) || 0, date: l.date, logId: l.id, name: it.name });
+    }
+  }
+  const out = [];
+  for (const [exerciseId, sets] of per) {
+    const kind = sets.some(s => s.w > 0) ? 'weight' : sets.some(s => !s.timed) ? 'reps' : 'time';
+    const pool = kind === 'weight' ? sets.filter(s => s.w > 0) : kind === 'reps' ? sets.filter(s => !s.timed) : sets;
+    let best = null;
+    for (const s of pool) {
+      const better = !best || (kind === 'weight' ? s.w > best.w || (s.w === best.w && s.timed === best.timed && s.amount > best.amount) : s.amount > best.amount);
+      if (better) best = s;
+    }
+    const unit = best.timed ? '秒' : '下';
+    out.push({ exerciseId, name: (best.name && String(best.name)) || nameIn(exercises, exerciseId) || String(exerciseId), kind,
+      text: kind === 'weight' ? `${fmtNum(best.w)} 公斤 × ${best.amount} ${unit}` : `${best.amount} ${unit}`,
+      value: kind === 'weight' ? best.w : best.amount, ...(kind === 'weight' ? (best.timed ? { durationSec: best.amount } : { reps: best.amount }) : {}),
+      date: best.date, logId: best.logId });
+  }
+  return out.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-Hant') || cmp(String(a.exerciseId), String(b.exerciseId)));
+}
+
+/**
+ * 個人最佳。
+ *   logs        訓練紀錄（workout-log/v1 的整筆資料）
+ *   activities  其他運動的紀錄（activity/v1）
+ *   exercises   動作庫（Map、陣列或物件；只有在紀錄自己沒有動作名稱的時候拿來查名字，可以不給）
+ * 回傳：
+ *   activities  [{ type, name（運動的中文名字）, rows: [{ key, label, text（給人看的）, value（數字）, date, id（是哪一筆活動）}] }]
+ *               照 ACTIVITY_TYPES 的順序；有紀錄的運動才有，有數字的列才有
+ *               value 的單位：最長距離、最多爬升是公尺；最久和各種「最快」是秒；最快時速是公里／小時
+ *   strength    [{ exerciseId, name, kind（weight 最重／reps 最多下／time 撐最久）, text, value（公斤、下數或秒數）, date, logId（是哪一筆訓練紀錄）}]
+ *               kind 是 weight 的還會有那一組做了多少：reps（下）或 durationSec（秒）；照名字排
+ */
+export function bestsOf({ logs, activities, exercises } = {}) {
+  return { activities: activityBests(activities), strength: strengthBests(logs, exercises) };
+}
+
+/** 訓練紀錄裡「哪一筆的哪個動作」寫成一個字串（bestHolders 用它當鑰匙） */
+export const strengthKey = (logId, exerciseId) => `${logId}|${exerciseId}`;
+/**
+ * 現在是誰保持著最佳：網頁用來在那一天的圓球上做記號。
+ *   activities  Map（活動的 id → 它保持的那幾列的名稱，例如 ['最長距離', '5 公里最快']）
+ *   strength    Map（strengthKey(訓練紀錄的 id, 動作的 id) → 那一組的寫法，例如 '5 公斤 × 8 下'）
+ * 只要知道「是不是」的話用 .has()。
+ */
+export function bestHolders(bests) {
+  const activities = new Map(), strength = new Map();
+  for (const g of (bests && bests.activities) || []) for (const r of g.rows) { if (!activities.has(r.id)) activities.set(r.id, []); activities.get(r.id).push(r.label); }
+  for (const s of (bests && bests.strength) || []) strength.set(strengthKey(s.logId, s.exerciseId), s.text);
+  return { activities, strength };
+}
+
+/** bestsOf 的結果寫成文字（一種運動一段，一列一行：名稱、數字、哪一天） */
+export function bestsText(bests) {
+  const lines = [];
+  for (const g of (bests && bests.activities) || []) { lines.push(g.name); for (const r of g.rows) lines.push(`- ${r.label}　${r.text}　${r.date}`); }
+  const st = (bests && bests.strength) || [];
+  if (st.length) { lines.push('訓練動作（單獨一組最好的一次）'); for (const s of st) lines.push(`- ${s.name}　${s.text}　${s.date}`); }
+  return lines.length ? lines.join('\n') : '（還沒有可以算個人最佳的紀錄）';
+}

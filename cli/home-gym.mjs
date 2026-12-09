@@ -6,11 +6,13 @@ import fs from 'node:fs';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { fail, resolveSite, exchangeRefresh, jwtPayload, readAuth, writeAuth, clearAuth, openSession } from './lib/api.mjs';
+import { fail, resolveSite, fetchMe, readAuth, notSignedIn, writeAuth, clearAuth, openSession } from './lib/api.mjs';
 import { planText, summaryText } from './lib/read.mjs';
+import { activitySummaryText } from './lib/activity-format.mjs';
+import { bestsText } from './lib/bests.mjs';
 import * as A from './lib/actions.mjs';
 
-const HELP = `運動筆記 指令列工具（home-gym）
+const HELP = `HomeGym家裡健身 指令列工具（home-gym）
 
 用法：home-gym <指令> [選項]
 
@@ -21,11 +23,15 @@ const HELP = `運動筆記 指令列工具（home-gym）
 
 讀資料（預設印 JSON；加 --text 印成好讀的文字）
   people                            我的教室，和我看得到的人
-  exercises [--who 誰]              動作庫
+  exercises [--who 誰] [--text]     動作庫（每個動作的其他名稱也列出來）
   plans list [--who 誰]             課表清單
   plans show <id 或名稱> [--who 誰] [--v1] [--text]   一份課表的內容；--v1 印成可以再匯入的格式（workout-plan/v1）
   logs [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--text]   訓練紀錄（沒指定範圍就是最近 30 天）
   summary [--who 誰] [--weeks N] [--text]    最近幾週（預設 4 週）：每週哪幾天有運動、每個動作做了多少
+  day [--date 日期] [--who 誰]      某一天（不寫就是今天）：排了哪一次訓練、做了什麼、寫了什麼筆記
+  activities [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--type 種類] [--text]
+                                    課表以外的運動（跑步、單車、游泳、划船、走路…）的紀錄（沒指定範圍就是最近 30 天）
+  bests [--who 誰] [--type 種類] [--text]   個人最佳：每一種運動最遠、最久、最快的那一次，和每個訓練動作做得最好的那一組
   prompt [--who 誰] [--days 14]     排課表要用的說明：課表的格式、動作庫、最近的紀錄（純文字，給 AI 看的）
 
 寫資料
@@ -37,6 +43,13 @@ const HELP = `運動筆記 指令列工具（home-gym）
                                     教練把課表指派給教室裡的學生（學生下次打開網頁就會收到）
   logs add <我的課表 id 或名稱> --date 日期[=第幾次] ...
                                     補記：這份課表在那幾天已經做過了（照課表上的組數記成做完的紀錄）
+  logs note [--date 日期] [--note 文字] [--item 動作=文字 ...] [--replace]
+                                    替那一天（不寫就是今天）做完的訓練寫筆記；--item 是某個動作的筆記
+  exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
+                                    記下動作的其他名稱（背蹲舉也叫深蹲）；--same-as 是說它跟動作庫裡的另一個動作是同一個
+  activities check <檔案 或 ->      檢查活動資料（Garmin 的活動，或 activity/v1 的 JSON）有沒有寫對，不會存
+  activities add <檔案 或 ->        把課表以外的運動記進我的帳號（同一筆再上傳一次是蓋掉舊的，不會變兩筆）
+  activities remove <id>            刪掉我的一筆活動紀錄
 
 說明
   --who 誰        名字、email 或 uid；不寫或寫 me 就是自己。只能看教室讓你看得到的人
@@ -52,17 +65,18 @@ const HELP = `運動筆記 指令列工具（home-gym）
   home-gym plans add 下週課表.json --date 2026-12-12=1 --date 2026-12-16=2
   home-gym plans add 上週做的.json --done 2026-12-02=1 --done 2026-12-05=2
   home-gym plans assign 下週課表.json --room 家人 --to 媽媽,爸爸 --date 2026-12-12
+  python3 抓我的Garmin活動.py | home-gym activities add -
 `;
 const HELP_CMD = {
   login: `home-gym login [--site 網址] [--no-open]
 
 用瀏覽器登入。指令會印出一個網址並幫你打開；在網頁上登入（Google 帳號）後按「允許」，這台電腦就登入好了。
-登入資料存在 ~/.config/home-gym/auth.json（只有你自己讀得到）。等 5 分鐘沒有按就結束。
+按「允許」會給這台電腦一個專用的通行碼，存在 ~/.config/home-gym/auth.json（只有你自己讀得到）。等 5 分鐘沒有按就結束。
 
-  --site 網址   運動筆記的網址。不寫的話看環境變數 HOME_GYM_SITE，再不然用專案資料夾裡的「雲端設定.js」
+  --site 網址   HomeGym家裡健身 的網址。不寫的話看環境變數 HOME_GYM_SITE，再不然用上次登入的那個網址
   --no-open     不自動開瀏覽器，只印出網址（自己複製去開；要在同一台電腦上的瀏覽器）
 `,
-  logout: `home-gym logout\n\n登出：刪掉這台電腦上的登入資料。\n`,
+  logout: `home-gym logout\n\n登出：刪掉這台電腦上的登入資料。\n給這台電腦的通行碼還留在帳號裡；要讓它失效，到 HomeGym家裡健身 網頁的「設定」把它撤銷。\n`,
   whoami: `home-gym whoami\n\n印出現在登入的是誰：{ "signedIn": true, "name", "email", "uid" }。沒登入的話結束碼是 1。\n`,
   people: `home-gym people [--text]
 
@@ -71,9 +85,28 @@ const HELP_CMD = {
   invites  邀請了我、我還沒加入的教室（要到網頁上按「加入」）
   people   我看得到的人（自己排第一個）：名字、email、這週有運動的天數、上次運動的日期
 `,
-  exercises: `home-gym exercises [--who 誰]
+  exercises: `home-gym exercises [--who 誰] [--text]
+home-gym exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
 
-動作庫：每個動作的 id、名稱、訓練部位、器材、做法、提醒。排課表時同一個動作請沿用這裡的 id。
+動作庫：每個動作的 id、名稱、訓練部位、器材、做法、提醒。
+  aliases  這個動作的其他名稱
+  same     本人說「跟它是同一個」的動作（那些動作不另外列）
+
+課表裡的動作是照名稱對的：名稱（或其他名稱）跟動作庫裡的一樣，就是同一個動作，不會多出一個重複的。
+比名稱的時候不管全形半形、大小寫、空白和標點。
+
+alias   記下一個動作還有哪些名稱，或它跟另一個動作是同一個。只改動作庫裡那一筆，課表和紀錄都不動，隨時可以改回來。
+        --add 名稱             多一個名稱（可以寫好幾個 --add）；之後課表、筆記裡用這個名稱，都會對到這個動作
+        --remove 名稱          拿掉一個其他名稱
+        --same-as 動作         它跟動作庫裡的另一個動作是同一個（寫那個動作的 id 或名稱）：
+                               之後看紀錄、整理、個人最佳的時候，兩個算在一起，動作庫也只列那一個
+        --not-same             拿掉 --same-as，恢復成各算各的
+        徒手做的和扛槓鈴的要不要算同一個，自己決定：算在一起的話，個人最佳就會一起比
+
+例子
+  home-gym exercises alias 深蹲 --add 背蹲舉 --add "back squat"
+  home-gym exercises alias barbell-squat --same-as 深蹲
+  home-gym exercises alias barbell-squat --not-same
 `,
   plans: `home-gym plans list [--who 誰]
 home-gym plans show <id 或名稱> [--who 誰] [--v1] [--text]
@@ -85,6 +118,9 @@ list    課表清單（新的在前面）：幾次訓練、幾個動作、排在
 show    一份課表的內容。--v1 印成 workout-plan/v1（可以改一改再用 add 或 assign 放回去）
 check   檢查課表的 JSON 有沒有寫對（格式見 home-gym prompt），不會存。有錯的話列出每一個錯、結束碼 1
 add     加進我的帳號。課表裡新的動作會加進動作庫；同名同週的課表會取代舊的那一份。
+        動作是照名稱對的：名稱（或 home-gym exercises alias 記的其他名稱）跟動作庫裡的一樣，就用原本那個動作，不會多出重複的；
+        items 的 exerciseId 也可以直接寫動作的名稱。對到的列在 matched，新建的列在 created，
+        可能跟哪個已有的動作是同一個（例如背蹲舉和深蹲）列在 similar：是的話用 exercises alias 記下來
         --date 2026-12-12      把課表排到那一天（課表只有一次訓練，或那一天的星期對得上某一次訓練的 day）
         --date 2026-12-12=2    排第 2 次訓練到那一天；可以寫好幾個 --date
         過去的日子、那天已經做完訓練的，會跳過並列在 skipped
@@ -102,6 +138,7 @@ assign  教練用：指派給教室裡已經加入的學生。學生下次打開
 `,
   logs: `home-gym logs [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--text]
 home-gym logs add <我的課表 id 或名稱> --date 日期[=第幾次] ...
+home-gym logs note [--date 日期] [--note 文字] [--item 動作=文字 ...] [--replace] [--log 哪一筆]
 
 訓練紀錄，舊的在前面。每一筆：日期、哪份課表的哪一次訓練、每個動作計畫做多少和實際每一組做了多少、筆記。
   沒指定範圍：最近 30 天。--days N：最近 N 天；--since／--until：日期範圍；--all：全部
@@ -113,9 +150,65 @@ add     補記：以前做過、但當時沒有用網頁記錄的訓練。照那
         還沒到的日子、那一天已經記過這一次訓練的，會跳過並列在 skipped
         課表還不在帳號裡的話，用 plans add <檔案> --done 日期，一次加課表又補記
 
+note    替自己一筆做完的訓練寫筆記（心得、哪裡不舒服、下次想調整的地方）。之後可以在網頁的「紀錄」修改。
+        --date 2026-12-09      哪一天的訓練；不寫就是今天
+        --note 文字            整次訓練的筆記
+        --item 動作=文字       某個動作的筆記（動作寫 id 或名稱）；可以寫好幾個 --item
+        --replace              取代原本的筆記；不加的話是接在原本的後面
+        --log 哪一筆           那一天有好幾筆紀錄的時候，寫紀錄的 id 或那一次訓練的名稱；不寫就是最後做的那一筆
+        那一天沒有做完的紀錄就寫不了：先用 logs add 補記
+
 例子
   home-gym logs --who 媽媽 --days 14 --text
   home-gym logs add 本週課表 --date 2026-12-02=1 --date 2026-12-05=2
+  home-gym logs note --note 今天精神不錯，深蹲最後一組膝蓋有點緊 --item 椅子坐站=下次先不加重量
+`,
+  bests: `home-gym bests [--who 誰] [--type 種類] [--text]
+
+個人最佳（PR／PB）。從已經存著的紀錄算，每一列都帶著是哪一天、哪一筆紀錄。
+  其他運動（照種類分）：最長距離、最久；跑步另外有 5 公里、10 公里、半程馬拉松、全程馬拉松最快；
+        單車有最快時速（至少 5 公里的那幾次）和最多爬升；健行有最多爬升；
+        游泳有每 100 公尺最快（至少 200 公尺）；划船有每 500 公尺最快（至少 500 公尺）；重訓、有氧、瑜伽、其他只有最久
+  訓練動作：每個動作單獨一組最好的一次。有負重的看最重（一樣重看做比較多的）、沒有負重的看一組最多幾下、計時的看撐最久幾秒；
+        只算做完的訓練，跳過的動作不算，補記的也算
+  活動只存每一次的總結，沒有分段的數字，所以「5 公里最快」是估的：從距離在 5 到 5.4 公里（目標的 1 到 1.08 倍）的那幾次裡，
+        挑平均配速最快的，換算成剛好 5 公里要多久；沒有這樣的一次就沒有那一列
+  一樣好的時候，比較早的那一次是最佳
+  --type 種類：只看一種運動（running 跑步、cycling 單車、swimming 游泳、rowing 划船、walking 走路、hiking 健行…）；strength 是重訓：訓練動作的最佳
+  --text：印成文字（一種運動一段，一列一行：名稱、數字、哪一天）
+
+例子
+  home-gym bests --text
+  home-gym bests --type running
+  home-gym bests --who 媽媽 --type strength --text
+`,
+  activities: `home-gym activities [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--type 種類] [--text]
+home-gym activities check <檔案 或 ->
+home-gym activities add <檔案 或 ->
+home-gym activities remove <id>
+
+課表以外的運動（跑步、單車、游泳、划船、走路、健行…）的紀錄，舊的在前面。每一筆是那一次運動的總結：日期、種類、多久、多遠、心率…，不存路線。
+  沒指定範圍：最近 30 天。--days N：最近 N 天；--since／--until：日期範圍；--all：全部
+  --type 種類：只看一種（running 跑步、cycling 單車、swimming 游泳、rowing 划船、walking 走路、hiking 健行、strength 重訓、cardio 有氧、yoga 瑜伽、other 其他）
+  --text：印成文字（一行一筆：日期、種類、名稱、多久、多遠、配速或時速、平均心率）
+
+add     把活動記進我的帳號。檔案是 JSON：一筆活動、一個陣列，或 { "activities": [...] }；寫 - 是從標準輸入讀。三種寫法都收，可以混在一起：
+        1. Garmin Connect 的活動原樣（活動清單裡的每一筆，或單一活動的詳細資料）：activityId、activityName、startTimeLocal、activityType.typeKey、distance、duration、averageHR…
+        2. 底線寫法的一列：activity_id、date、start_local、type、name、distance_m、duration_s、avg_hr…（從 Garmin 抓下來存在自己資料庫的那種）
+        3. 自己寫的（activity/v1）：type、durationSec（秒）一定要有；date 不寫就是今天；其他有什麼寫什麼，例如
+           { "type": "running", "date": "2026-12-06", "durationSec": 1800, "distanceM": 5000, "avgHr": 142, "note": "河濱慢跑" }
+        每一種運動收的數字不一樣（游泳有泳池長度、趟數；單車有功率…）；不是那一種運動的數字不存，會列在 warnings。
+        同一筆再上傳一次（Garmin 的同一個活動；或同一天、同一種、一樣久、一樣遠）是蓋掉舊的，不會變兩筆，所以可以整批重複上傳。
+        有任何一筆寫錯就整批不存，並列出要改的地方。還沒到的日子不收。
+check   跟 add 一樣檢查，但是不存
+remove  刪掉我的一筆活動紀錄（id 用 home-gym activities 看）
+
+例子
+  home-gym activities --days 14 --text
+  home-gym activities --who 媽媽 --type walking --all
+  python3 抓我的Garmin活動.py | home-gym activities add -
+  home-gym activities check 這個月的活動.json
+  home-gym activities remove garmin-12345678901
 `,
   summary: `home-gym summary [--who 誰] [--weeks N] [--text]
 
@@ -124,15 +217,17 @@ add     補記：以前做過、但當時沒有用網頁記錄的訓練。照那
   prompt: `home-gym prompt [--who 誰] [--days 14]
 
 印出排課表要用的說明（純文字）：課表 JSON 的格式（workout-plan/v1）、那個人動作庫裡已有的動作（請沿用 id）、
-最近 N 天（預設 14）的訓練紀錄。把它交給 AI，請它照格式產生一份課表，再用 plans check／add／assign。
+最近 N 天（預設 14）的訓練紀錄，有記其他名稱的話最後列出哪些名稱是同一個動作。
+把它交給 AI，請它照格式產生一份課表，再用 plans check／add／assign。
 `,
 };
 
 /* ---------- 讀指令的選項 ---------- */
-const VALUE_FLAGS = new Set(['site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'date', 'done']);
-const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help']);
+const VALUE_FLAGS = new Set(['site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
+const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same']);
+const MANY_FLAGS = new Set(['date', 'done', 'item', 'add', 'remove']);   // 可以寫好幾次的
 function parseArgs(argv) {
-  const pos = [], flags = { date: [], done: [] };
+  const pos = [], flags = { date: [], done: [], item: [], add: [], remove: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h') { flags.help = true; continue; }
@@ -142,7 +237,7 @@ function parseArgs(argv) {
     if (!VALUE_FLAGS.has(k)) throw fail('usage', `看不懂的選項：--${k}。用 home-gym --help 看用法。`);
     const v = eq !== -1 ? a.slice(eq + 1) : argv[++i];
     if (v == null || v === '') throw fail('usage', `--${k} 後面要接一個值。`);
-    if (k === 'date' || k === 'done') flags[k].push(v); else flags[k] = v;
+    if (MANY_FLAGS.has(k)) flags[k].push(v); else flags[k] = v;
   }
   return { pos, flags };
 }
@@ -151,7 +246,7 @@ const text = t => process.stdout.write(String(t).replace(/\n*$/, '\n'));
 const CLI = { cli: true };   // 給 lib/actions.mjs：錯誤訊息用指令列的說法（--date、--to…）
 
 /* ---------- 登入 ---------- */
-const CB_PAGE = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>運動筆記 指令列登入</title>
+const CB_PAGE = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HomeGym家裡健身 指令列登入</title>
 <style>body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f2f2ee;color:#1a2420}main{background:#fff;border:1px solid #dcdcd4;border-radius:1rem;padding:2rem 2.4rem;font-size:1.3rem;max-width:28rem;text-align:center}</style></head>
 <body><main id="m" role="status">登入中…</main>
 <script>
@@ -173,7 +268,8 @@ function openBrowser(url) {
   } catch (e) { /* 開不了就請人自己複製網址 */ }
 }
 async function cmdLogin(flags) {
-  const { site, config } = await resolveSite(flags.site);
+  const { site } = await resolveSite(flags.site);
+  await fetchMe({ site });   // 先問一聲：這個網址真的是運動筆記嗎（不是的話現在就說，不要等開了瀏覽器才卡住）
   const state = crypto.randomBytes(16).toString('hex');
   const isLoop = a => a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
   let finish; const done = new Promise(res => { finish = res; });
@@ -195,13 +291,14 @@ async function cmdLogin(flags) {
       const got = Buffer.from(st), want = Buffer.from(state), same = got.length === want.length && crypto.timingSafeEqual(got, want);
       if (!same) { json(400, { ok: false, error: '這不是這一次登入的回應，請回到終端機再執行一次 home-gym login' }); return; }   // 不是這一次的：不理它，繼續等
       if (q.get('error')) { json(200, { ok: false, error: '已取消' }); finish({ code: 1, msg: '沒有登入：在網頁上取消了。' }); return; }
-      const rt = q.get('rt') || '', uid = q.get('uid') || '';
-      if (!rt || !uid) { json(400, { ok: false, error: '回應裡少了登入資料' }); finish({ code: 1, msg: '沒有登入：網頁傳回來的資料不完整。' }); return; }
+      const token = q.get('token') || '', uid = q.get('uid') || '';
+      if (!/^hgp_\S{1,500}$/.test(token) || !uid) { json(400, { ok: false, error: '回應裡少了登入資料' }); finish({ code: 1, msg: '沒有登入：網頁傳回來的資料不完整。' }); return; }
       try {
-        const t = await exchangeRefresh({ site, config, refreshToken: rt });   // 真的換一次通行證：確認這份登入資料能用，而且就是那個人的
-        if (t.uid !== uid) { json(400, { ok: false, error: '登入資料和帳號對不上' }); finish({ code: 1, msg: '沒有登入：登入資料和帳號對不上。' }); return; }
-        const claims = jwtPayload(t.idToken), email = String(claims.email || q.get('email') || '').toLowerCase(), name = q.get('name') || claims.name || email.split('@')[0];
-        writeAuth({ site, config, uid, email, name, refreshToken: t.refreshToken, idToken: t.idToken, idTokenExp: t.exp });
+        const me = await fetchMe({ site, token });   // 真的拿去問一次：確認這個通行碼能用，而且就是那個人的
+        if (!me) { json(400, { ok: false, error: '通行碼不能用' }); finish({ code: 1, msg: '沒有登入：網頁給的通行碼不能用。' }); return; }
+        if (me.uid !== uid) { json(400, { ok: false, error: '登入資料和帳號對不上' }); finish({ code: 1, msg: '沒有登入：登入資料和帳號對不上。' }); return; }
+        const email = me.email || String(q.get('email') || '').toLowerCase(), name = me.name || q.get('name') || email.split('@')[0];
+        writeAuth({ site, uid, email, name, token });
         json(200, { ok: true, name });
         finish({ code: 0, msg: `已登入：${name}（${email}）` });
       } catch (e) {
@@ -237,10 +334,18 @@ async function cmdPeople(flags) {
   for (const p of res.people) L.push(`- ${p.name}${p.me ? '（我）' : ''} ${p.email}：這週 ${p.daysThisWeek} 天${p.lastTrained ? `，上次運動 ${p.lastTrained}` : '，還沒有紀錄'}`);
   text(L.join('\n'));
 }
-async function cmdExercises(flags) {
+async function cmdExercises(pos, flags) {
+  if (pos[0] === 'alias') {
+    if (!pos[1]) throw fail('usage', '請寫是哪個動作：home-gym exercises alias <動作的 id 或名稱> --add 名稱');
+    if (flags.who != null) throw fail('usage', 'exercises alias 只改自己的動作庫，不能加 --who。');
+    out(await A.exerciseAlias(openSession(), { exercise: pos[1], add: flags.add, remove: flags.remove, sameAs: flags['same-as'], notSame: flags['not-same'] === true }, CLI));
+    return;
+  }
+  if (pos[0] != null) throw fail('usage', 'exercises 後面可以接 alias；不接就是看動作庫。用 home-gym help exercises 看用法。');
   const res = await A.exercises(openSession(), { who: flags.who });
   if (!flags.text) { out(res); return; }
-  text(res.exercises.length ? res.exercises.map(e => `- ${e.id}｜${e.name}${e.bodyParts ? '｜' + e.bodyParts.join('、') : ''}`).join('\n') : '（動作庫是空的）');
+  const also = e => [...(e.aliases || []), ...(e.same || []).flatMap(x => [x.name, ...(x.aliases || [])])];
+  text(res.exercises.length ? res.exercises.map(e => `- ${e.id}｜${e.name}${e.bodyParts ? '｜' + e.bodyParts.join('、') : ''}${also(e).length ? '｜也叫 ' + also(e).join('、') : ''}`).join('\n') : '（動作庫是空的）');
 }
 async function cmdPlans(pos, flags) {
   const sub = pos[0];
@@ -277,6 +382,12 @@ async function cmdPlans(pos, flags) {
   throw fail('usage', `plans 後面要接 list、show、check、add 或 assign。用 home-gym help plans 看用法。`);
 }
 async function cmdLogs(pos, flags) {
+  if (pos[0] === 'note') {
+    if (flags.date.length > 1) throw fail('usage', 'logs note 一次寫一天：--date 只能有一個。');
+    const items = flags.item.map(t => { const i = t.indexOf('='); return i === -1 ? { exercise: t, note: '' } : { exercise: t.slice(0, i), note: t.slice(i + 1) }; });
+    out(await A.logNote(openSession(), { date: flags.date[0], note: flags.note, items: items.length ? items : undefined, replace: flags.replace === true, log: flags.log }, CLI));
+    return;
+  }
   if (pos[0] === 'add') {
     if (!pos[1]) throw fail('usage', '請寫是哪一份課表：home-gym logs add <我的課表 id 或名稱> --date 日期');
     out(await A.logAdd(openSession(), { plan: { ref: pos[1] }, dates: flags.date }, CLI));
@@ -285,9 +396,32 @@ async function cmdLogs(pos, flags) {
   const opts = { who: flags.who, since: flags.since, until: flags.until, days: flags.days, all: flags.all };
   if (flags.text) text((await A.logsText(openSession(), opts, CLI)).text); else out(await A.logs(openSession(), opts, CLI));
 }
+async function cmdActivities(pos, flags) {
+  const sub = pos[0];
+  if (sub === 'check' || sub === 'add') {
+    if (!pos[1]) throw fail('usage', `請寫活動資料的檔案（或 - 從標準輸入讀）：home-gym activities ${sub} <檔案 或 ->`);
+    let src;
+    try { src = fs.readFileSync(pos[1] === '-' ? 0 : pos[1], 'utf8'); }
+    catch (e) { throw fail('not-found', pos[1] === '-' ? '標準輸入讀不到東西。' : `讀不到檔案 ${pos[1]}。`); }
+    out(await A.activityAdd(openSession(), { activities: A.activitiesFromTextOrFail(src), dryRun: sub === 'check' }, CLI));
+    return;
+  }
+  if (sub === 'remove') { out(await A.activityRemove(openSession(), { id: pos[1] }, CLI)); return; }
+  if (sub != null) throw fail('usage', 'activities 後面可以接 check、add 或 remove；不接就是看紀錄。用 home-gym help activities 看用法。');
+  const opts = { who: flags.who, since: flags.since, until: flags.until, days: flags.days, all: flags.all, type: flags.type };
+  if (flags.text) text((await A.activitiesText(openSession(), opts, CLI)).text); else out(await A.activities(openSession(), opts, CLI));
+}
+async function cmdBests(flags) {
+  const res = await A.bests(openSession(), { who: flags.who, type: flags.type }, CLI);
+  if (flags.text) text(bestsText(res)); else out(res);
+}
 async function cmdSummary(flags) {
   const res = await A.summary(openSession(), { who: flags.who, weeks: flags.weeks }, CLI);
-  if (flags.text) text(summaryText(res, res.who.me ? '' : res.who.name)); else out(res);
+  if (flags.text) text(summaryText(res, res.who.me ? '' : res.who.name) + (res.activities && res.activities.count ? '\n\n' + activitySummaryText(res.activities) : '')); else out(res);
+}
+async function cmdDay(flags) {
+  if (flags.date.length > 1) throw fail('usage', 'day 一次看一天：--date 只能有一個。');
+  out(await A.day(openSession(), { date: flags.date[0], who: flags.who }, CLI));
 }
 async function cmdPrompt(flags) {
   text((await A.guide(openSession(), { who: flags.who, days: flags.days }, CLI)).text);
@@ -304,13 +438,16 @@ async function main(argv) {
   }
   switch (cmd) {
     case 'login': return cmdLogin(flags);
-    case 'logout': text(clearAuth() ? '已登出。' : '本來就沒有登入。'); return;
-    case 'whoami': { const a = readAuth(); if (!a) throw fail('not-signed-in', '還沒登入。請先執行：home-gym login'); out({ signedIn: true, name: a.name || '', email: a.email || '', uid: a.uid }); return; }
+    case 'logout': text(clearAuth() ? '已登出：這台電腦上的登入資料刪掉了。\n給這台電腦的通行碼還留在帳號裡；要讓它失效，到 HomeGym家裡健身 網頁的「設定」把它撤銷。' : '本來就沒有登入。'); return;
+    case 'whoami': { const a = readAuth(); if (!a) throw notSignedIn(); out({ signedIn: true, name: a.name || '', email: a.email || '', uid: a.uid }); return; }
     case 'people': return cmdPeople(flags);
-    case 'exercises': return cmdExercises(flags);
+    case 'exercises': return cmdExercises(pos, flags);
     case 'plans': return cmdPlans(pos, flags);
     case 'logs': return cmdLogs(pos, flags);
     case 'summary': return cmdSummary(flags);
+    case 'day': return cmdDay(flags);
+    case 'activities': return cmdActivities(pos, flags);
+    case 'bests': return cmdBests(flags);
     case 'prompt': return cmdPrompt(flags);
     default: throw fail('usage', `沒有「${cmd}」這個指令。用 home-gym --help 看有哪些指令。`);
   }
