@@ -1,5 +1,5 @@
 // 導航列：電腦是左側欄（最上面 ☰ 和名稱，「說明」「設定」固定在最下面；按 ☰ 收成一排圖示、記在這台裝置上）；手機是上面一條（☰、這一頁的名稱、帳號），選單從左邊滑出來。
-// 「‹ 上一頁」只在點進去的頁面出現；字的大小（手機 15／16／18、電腦 17／19／22）；捲軸的位置一直留著。還有網站圖示、新增課表的「讓 AI 直接連進來」、「匯入課表」這個名字。
+// 「‹ 上一頁」只在點進去的頁面出現；字的大小（手機 15／16／18、電腦 17／19／22）；捲軸的位置一直留著。還有網站圖示、新增課表（放在網站上的那一份最上面是「請 AI 排課表」，其他方式在下面）、設定「連接的 AI」到說明頁的「看做法」、「匯入課表」這個名字。
 // 位置都在這一頁自己量：同一種寬高、字級、分頁組合下，換頁、登入前後、開關視窗，導航列和內容那一欄都要在第一次量到的地方。
 // 兩種開法都看：直接開檔案（沒有雲端）、放在網站上（接本機的後端：專案的 server/dev.mjs；資料庫是這一次新開的暫存檔）。
 // 帳號和資料都是假的；只連 127.0.0.1；瀏覽器是無頭、靜音的，朗讀也擋掉。
@@ -78,13 +78,15 @@ const NAVHELP = () => {
       seen: w.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 0.5 && w.getBoundingClientRect().top >= body.getBoundingClientRect().top - 0.5, at: rel(w, m), bt: [...w.querySelectorAll('button')].map(b => rel(b, w)), kids: w.children.length, text: w.textContent, right: Math.round((w.getBoundingClientRect().right - w.querySelector('button:last-of-type').getBoundingClientRect().right) * 10) / 10 }));
     return { title: m.querySelector('h2').textContent, rows, box: [mr.left, mr.top, mr.width, mr.height].map(v => Math.round(v * 10) / 10), mid: Math.round((mr.top + mr.height / 2) * 10) / 10, vw: innerWidth, vh: innerHeight,
       maxH: Math.round((innerHeight - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize)) * 10) / 10, footSeen: m.querySelector('.modal-foot').getBoundingClientRect().bottom <= innerHeight, fits: mr.left >= 0 && mr.right <= innerWidth + 0.5 && mr.top >= 0 && mr.bottom <= innerHeight + 0.5, inner: body.scrollHeight - body.clientHeight, innerX: body.scrollWidth - body.clientWidth,
-      foot: [...m.querySelectorAll('.modal-foot > *')].map(b => b.textContent), over: __t.overflow(), bodyText: body.textContent, notes: body.querySelectorAll('p, small, .muted, .small').length };
+      foot: [...m.querySelectorAll('.modal-foot > *')].map(b => b.textContent), over: __t.overflow(), bodyText: body.textContent, notes: (m.querySelector('.aip-other') || body).querySelectorAll('p, small, .muted, .small').length,
+      aip: (a => a ? { head: a.querySelector('.aip-h h2').textContent, btns: [...a.querySelectorAll('.aip-apps button, :scope > .btn')].map(b => b.textContent), seen: a.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 0.5 && a.getBoundingClientRect().top >= body.getBoundingClientRect().top - 0.5, at: rel(a, m) } : null)(m.querySelector('.aip')) };
   };
   window.__openAdd = async hash => { if (hash) await __t.go(hash, 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1000, 15); await __t.idle(300); return __ways(); };
   window.__closeModal = async () => { const m = __t.modal(); if (m) { await __t.click('關閉', m); } };
-  /* 按「看說明」，記下換頁後第一個畫面的捲動位置，和穩定之後的 */
+  /* 設定「連接的 AI」裡指令列工具的「看做法」：記下換頁後第一個畫面的捲動位置，和穩定之後的 */
+  window.__howBtn = () => { const c = [...document.querySelectorAll('#main .card')].find(c => (c.querySelector('h2') || {}).textContent === '連接的 AI'); return c ? __t.find('看做法', c) : null; };
   window.__jump = async () => {
-    const b = __t.find('看說明', __t.modal()); if (!b) throw new Error('找不到「看說明」');
+    const b = __howBtn(); if (!b) throw new Error('找不到「看做法」');
     const ys = [], from = location.hash, y0 = Math.round(scrollY);
     window.addEventListener('hashchange', () => requestAnimationFrame(() => ys.push(Math.round(scrollY))), { once: true });
     // 換頁後第一個畫面記過了，再等捲動和畫面都停下來（最多 0.8 秒），記穩定之後的位置
@@ -146,7 +148,8 @@ const same = (name, n, extra = true) => {
 const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
   return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
 const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '家人', '教室', '說明', '設定'];
-const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_AI = '讓 AI 直接連進來=看說明', WAY_B = '先試一個動作=呼吸 1 分鐘';
+const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_B = '先試一個動作=呼吸 1 分鐘';
+const WAY3C = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=本機 AI', '匯入課表=給 AI 的提示詞|＋ 匯入課表'];   // 放在網站上的：請本機 AI 排那一排的按鈕叫「本機 AI」（最上面那一塊才是「請 AI 排課表」）
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
 /* 視窗裡一排一排由上往下、不重疊，每一排一樣寬、靠同一邊；視窗在畫面裡、左右置中 */
 const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d.vw / 2, 1) && d.rows.every((w, i) => w.at[0] === d.rows[0].at[0] && w.at[2] === d.rows[0].at[2] && (i === 0 || w.at[1] >= d.rows[i - 1].at[1] + d.rows[i - 1].at[3] - 0.6));
@@ -308,18 +311,18 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   let ab = await N.ev(async () => { await __t.click('說明', document.querySelector('#tabs')); return { ...__nav(), has: !!document.querySelector('#main .ab-connect'), login: !!__t.find('用 Google 帳號登入') }; });
   check('H3 not signed in: "說明" is an ordinary tab: pressing it goes to #/about, marks it as the current page, and the page has the "連接 AI" block', ab.hash === '#/about' && ab.on === 'about' && ab.cur === 'about=page' && ab.has && ab.login, { hash: ab.hash, on: ab.on, cur: ab.cur, has: ab.has });
 
-  // ---------- 先不登入，直接用：新增課表 → 讓 AI 直接連進來〔看說明〕 ----------
+  // ---------- 先不登入，直接用：新增課表最上面的「請 AI 排課表」只有「先登入」 ----------
   await N.ev(async () => { await __t.go('#/'); await __t.click('先試試看'); await __t.idle(400); await __t.until(() => __t.find('之後再說')); const tw = tour && tour.step; __t.find('之後再說').click(); await __t.frames(2); });
   n = await N.ev(() => __nav());
   check('H4 after "先試試看" on the landing page: the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, EIGHT), { intro: n.intro, shown: n.shown });
   pinned('H4b not signed in (using it without an account), 1728×1000', n);
   dn = await N.ev(() => __openAdd('#/plans'));
-  check('H5 not signed in: the dialog has another way, "讓 AI 直接連進來" (the same words as the heading it leads to) with one button "看說明", after the three (and "先試一個動作" first); the name "MCP" is not shown; still no notes',
-    eq(ways(dn), [WAY_B, ...WAY3, WAY_AI]) && dn.rows[4].cls === 'btn btn-line' && dn.rows[4].kids === 2 && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0, ways(dn));
-  let j = await N.ev(() => __jump());
+  check('H5 not signed in: the dialog starts with "請 AI 排課表", which holds only "先登入"; under it the other ways — "先試一個動作" first, then the three (the local AI one is "本機 AI"); the name "MCP" is not shown; no notes among the ways',
+    !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['先登入']) && eq(ways(dn), [WAY_B, ...WAY3C]) && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0 && dialogOk(dn), { aip: dn.aip, ways: ways(dn) });
+  await N.ev(() => __closeModal());
   const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.back === 0;
-  check('H6 not signed in, 1728: choosing it closes the dialog and lands on "說明" with its "連接 AI" tab chosen, at the "連接 AI 應用程式" block: heading in view and focused, already there in the first frame after the page change (no jump), no sideways overflow', landed(j), j);
+  let j;
 
   // ---------- 登入（八個分頁都在，跟還沒登入一樣） ----------
   await N.ev(() => __signIn('n1', 'nav1@example.com', '小安'));
@@ -343,28 +346,26 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('S6 keyboard, signed in at 1728: Tab runs top to bottom through all eight tabs, "說明" and "設定" last (no "上一頁" in the sidebar any more)', eq(seq.map(a => a.text), EIGHT) && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
   for (const hsh of ['#/settings', '#/about', '#/stats']) { n = await N.ev(async x => { await __t.go(x); await __t.idle(300); return __nav(); }, hsh); pinned('S7 signed in, on ' + hsh + ', 1728×1000', n); }
 
-  // ---------- 新增課表（登入）：三種寬度 ----------
+  // ---------- 新增課表（登入）：三種寬度；設定「連接的 AI」的「看做法」到說明頁 ----------
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await N.size(w, h);
     dn = await N.ev(() => __openAdd('#/plans'));
-    check(`A1 ${w}: "先試一個動作", then the four ways, in that order, the connector one in the same style (one outlined button, nothing else in the row)`, eq(ways(dn), [WAY_B, ...WAY3, WAY_AI]) && dn.rows[4].cls === 'btn btn-line' && dn.rows[4].kids === 2 && dn.rows[4].text === '讓 AI 直接連進來看說明' && dn.notes === 0 && dn.title === '新增課表', ways(dn));
-    const rowH = dn.rows[4].at[3];
-    check(`A2 ${w}: the connector row is laid out like the first one ("先試一個動作", plus the 1px line every later row has above it): title and button on one line, button the same height and on the same edge; every row the same width, one under the other`,
-      near(rowH, dn.rows[0].at[3] + 1, 0.2) && near(dn.rows[4].bt[0][1], dn.rows[0].bt[0][1] + 1, 0.2) && dn.rows[4].bt[0][3] === dn.rows[0].bt[0][3] && dn.rows[4].right === dn.rows[0].right && dn.rows[4].at[0] === dn.rows[0].at[0] && dn.rows[4].at[2] === dn.rows[0].at[2] && dialogOk(dn),
-      { rows: dn.rows.map(r => [r.title, r.at, r.bt, r.right]) });
+    check(`A1 ${w}: "請 AI 排課表" on top (the three AI apps to pick from), then "先試一個動作" and the three ways, in that order; no connector row among them any more`, !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['Claude', 'ChatGPT', 'Gemini']) && eq(ways(dn), [WAY_B, ...WAY3C]) && dn.notes === 0 && dn.title === '新增課表', { aip: dn.aip, ways: ways(dn) });
+    check(`A2 ${w}: the ways are laid out alike, one under the other, every row the same width (buttons on one right edge; the import row may wrap its two on a phone); the AI block above them`, dialogOk(dn) && dn.rows.slice(0, 3).every(w2 => w2.right === dn.rows[0].right) && dn.aip.at[1] + dn.aip.at[3] <= dn.rows[0].at[1], { rows: dn.rows.map(r => [r.title, r.at, r.right]), aip: dn.aip.at });
     const capped = dn.inner > 0;   // 視窗最高到「畫面高度減掉上下各 1rem」，超過就在裡面捲
-    check(`A3 ${w}: the dialog is centred and inside the window; ${capped ? `it is as tall as a dialog may be (${dn.maxH}px) and its list scrolls inside: the four ways and "關閉" are all visible without scrolling` : 'it fits the window with nothing to scroll inside'}`,
-      near(dn.mid, dn.vh / 2, 1) && dn.fits && dn.innerX <= 0 && dn.over === 0 && dn.footSeen && dn.rows.slice(0, 4).every(r => r.seen)
-      && (capped ? near(dn.box[3], dn.maxH, 0.6) && w < 900 : dn.rows.every(r => r.seen)), { box: dn.box, maxH: dn.maxH, mid: dn.mid, vh: dn.vh, inner: dn.inner, fits: dn.fits, seen: dn.rows.map(r => r.seen) });
+    check(`A3 ${w}: the dialog is centred and inside the window; ${capped ? `it is as tall as a dialog may be (${dn.maxH}px) and scrolls inside: the AI block and "關閉" are visible without scrolling` : 'it fits the window with nothing to scroll inside'}`,
+      near(dn.mid, dn.vh / 2, 1) && dn.fits && dn.innerX <= 0 && dn.over === 0 && dn.footSeen && dn.aip.seen && (capped ? near(dn.box[3], dn.maxH, 0.6) : dn.rows.every(r => r.seen)), { box: dn.box, maxH: dn.maxH, mid: dn.mid, vh: dn.vh, inner: dn.inner, fits: dn.fits, aip: dn.aip.seen });
     if (w !== 1280) await N.shot(path.join(OUT, `addplan-ai-${w}.png`));
+    await N.ev(() => __closeModal());
+    await N.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings', 450); await __t.until(() => __howBtn(), 3000); __howBtn().scrollIntoView({ block: 'center' }); await __t.idle(300, 100); });
     if (w === 1280) {   // 用鍵盤選
-      const f = await N.ev(() => { const b = __t.find('看說明', __t.modal()); b.focus(); window.__ys = []; window.addEventListener('hashchange', () => requestAnimationFrame(() => window.__ys.push(Math.round(scrollY))), { once: true }); return document.activeElement === b; });
+      const f = await N.ev(() => { const b = __howBtn(); b.focus(); window.__ys = []; window.addEventListener('hashchange', () => requestAnimationFrame(() => window.__ys.push(Math.round(scrollY))), { once: true }); return document.activeElement === b; });
       await key(N, 'Enter', 13); await N.ev(async () => { await __t.until(() => window.__ys.length, 800, 15); await __t.idle(800, 100); });
-      j = await N.ev(() => ({ from: '#/plans', ys: [...window.__ys, Math.round(scrollY)], ...__where() }));
-      check(`A4 ${w}: chosen with the keyboard (Enter on the button): same landing`, f && landed(j), j);
+      j = await N.ev(() => ({ from: '#/settings', ys: [...window.__ys, Math.round(scrollY)], ...__where() }));
+      check(`A4 ${w}: settings → "連接的 AI" → the command-line tool's "看做法", chosen with the keyboard (Enter): lands on the "連接 AI 應用程式" block of "說明"`, f && landed(j), j);
     } else {
       j = await N.ev(() => __jump());
-      check(`A4 ${w}: choosing it closes the dialog and lands on the "連接 AI 應用程式" block (its tab chosen) of "說明", heading focused and in view${w < 900 ? ' below the bar that stays at the top' : ''}, in place from the first frame`, landed(j) && (w >= 900 ? !j.sticky : j.sticky && j.bar > 0), j);
+      check(`A4 ${w}: settings → "連接的 AI" → the command-line tool's "看做法" lands on the "連接 AI 應用程式" block (its tab chosen) of "說明", heading focused and in view${w < 900 ? ' below the bar that stays at the top' : ''}, in place from the first frame`, landed(j) && (w >= 900 ? !j.sticky : j.sticky && j.bar > 0), j);
       await N.shot(path.join(OUT, `addplan-ai-jump-${w}.png`));
     }
     const stay = await N.ev(() => __nav());   // 捲到下面的時候，導航列有沒有還在原位
@@ -374,14 +375,13 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   }
   await N.size(1728, 1000);
   // 從課表過去「說明」、再回來：說明是選單上的頁面，沒有「‹ 上一頁」；瀏覽器的上一頁照樣回得去
-  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); await __openAdd(); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/plans', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
-  check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to the 課表 page, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/plans' && !bk.modal && bk.now === 0, bk);
+  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
+  check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to settings, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/settings' && !bk.modal && bk.now === 0, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });
   dn = await N.ev(x => __openAdd('#/plans/for/' + x), day);
-  check('A8 picking a plan for a date: "先試一個動作" (for that date), the three ways and the connector one, which is the last row there', eq(ways(dn), [WAY_B, ...WAY3, WAY_AI]) && /^新增課表，排在 /.test(dn.title) && dn.notes === 0 && dn.fits, { n: ways(dn), title: dn.title });
-  j = await N.ev(() => __jump());
-  check('A9 from there too: lands on the block in "說明"', landed(j), j);
+  check('A8 picking a plan for a date: the title names the day; "請 AI 排課表" on top, then "先試一個動作" (for that date) and the three ways', !!dn.aip && eq(ways(dn), [WAY_B, ...WAY3C]) && /^新增課表，排在 /.test(dn.title) && dn.notes === 0 && dn.fits, { n: ways(dn), title: dn.title });
+  await N.ev(() => __closeModal());
   // 已經在說明頁的時候（視窗不會在那一頁開，但函式自己要撐得住）
   let direct = await N.ev(async () => { await __t.go('#/about'); window.scrollTo(0, 0); goAboutConnect(); await __t.idle(300, 100); return { ys: [1, 1], ...__where() }; });
   check('A10 called while already on "說明": scrolls and focuses just the same, without adding a history step', direct.has && direct.focus && direct.hTop >= 0 && direct.hBottom <= direct.vh && direct.hash === '#/about', direct);

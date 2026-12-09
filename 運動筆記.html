@@ -1011,6 +1011,83 @@ button.ry-m:hover { background: var(--surface); }
 .way-row { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; padding: .8rem 0; border-top: 1px solid var(--line); }
 .way-row:first-child { border-top: 0; }
 .way-row strong { font-size: 1.08rem; }
+/* 請 AI 排課表（新增課表視窗最上面）：左邊那一塊（選 AI、連接三步、一句話、等課表），右邊「AI 會讀的」；手機上右邊那格換成一行摘要 */
+.aip-wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+.aip-wrap.solo { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 860px) { .aip-wrap { grid-template-columns: minmax(0, 1fr); } }
+.aip { background: var(--surface); border: 2px solid var(--primary); border-radius: var(--radius); padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.aip-h { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.aip-h h2 { font-size: 1.35rem; margin: 0; }
+.aip-h .ic { color: var(--primary); flex: 0 0 auto; }
+.aip-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.aip-app { min-height: 3.6rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; font-size: 1.12rem; display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .4rem .6rem; cursor: pointer; }
+.aip-app.on { border: 2px solid var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+.aip-app .ic { color: var(--good); }
+.aip-stat { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .95rem; padding: .2rem .75rem; border-radius: 999px; background: var(--page); color: var(--ink-2); white-space: nowrap; }
+.aip-stat::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; background: var(--line-strong); }
+.aip-stat.on { background: var(--good-soft); color: var(--primary-dark); }
+.aip-stat.on::before { background: var(--good); }
+.aip-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .2rem; counter-reset: s; }
+.aip-steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .1rem .7rem; padding: .7rem 0; border-top: 1px solid var(--line); counter-increment: s; align-items: start; }
+.aip-steps li:first-child { border-top: 0; }
+.aip-steps li::before { content: counter(s); width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; display: grid; place-items: center; grid-row: 1 / span 2; }
+.aip-steps b { font-size: 1.05rem; align-self: center; }
+.aip-steps .row { margin-top: .35rem; }
+.aip-steps .path { color: var(--ink-2); font-size: .92rem; overflow-wrap: anywhere; }
+.aip-addr { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.aip-addr code { background: var(--page); border: 1px solid var(--line); border-radius: 10px; padding: .45rem .7rem; font-size: .9rem; overflow-wrap: anywhere; min-width: 0; flex: 1 1 14rem; }
+.aip-req { width: 100%; min-height: 4.6rem; border: 1px solid var(--line-strong); border-radius: 12px; padding: .7rem .85rem; font: inherit; font-size: 1.15rem; resize: vertical; background: var(--surface); color: var(--ink); }
+.aip-go { width: 100%; justify-content: center; min-height: 3.6rem; font-size: 1.2rem; }
+.aip-who { display: flex; justify-content: flex-end; margin-top: -.3rem; }
+.aip-wait { display: flex; flex-direction: column; gap: .8rem; }
+.aip-wait-h { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.aip-wait-h h3 { font-size: 1.35rem; margin: 0; }
+.aip-wait-h .muted { font-variant-numeric: tabular-nums; }
+.aip-dots { display: inline-flex; gap: .35rem; }
+.aip-dots i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--primary); opacity: .3; animation: aip-dot 1.2s infinite ease-in-out; }
+.aip-dots i:nth-child(2) { animation-delay: .2s; } .aip-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes aip-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .aip-dots i { animation: none; opacity: .7; } }
+.aip-quote { background: var(--page); border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0; padding: .6rem .9rem; font-size: 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aip-reads { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; min-width: 0; }
+.aip-reads-h { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; }
+.aip-reads-h h3 { font-size: 1.1rem; margin: 0; }
+.aip-reads-h .date-link { margin-left: auto; }
+.aip-reads dl { margin: 0; display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); }
+.aip-reads dt, .aip-reads dd { margin: 0; padding: .42rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
+.aip-reads dt { color: var(--ink-2); font-weight: 700; }
+.aip-reads dd { min-width: 0; overflow-wrap: anywhere; }
+.aip-reads dt:first-of-type, .aip-reads dd:first-of-type { border-top: 0; }
+.aip-old { display: inline-block; margin-left: .4rem; font-size: .78rem; font-weight: 800; color: var(--warn-ink); background: var(--warn-soft); border-radius: 6px; padding: 0 .35rem; white-space: nowrap; }
+.aip-pass { color: var(--primary-dark); font-weight: 700; }
+.aip-see { color: var(--warn-ink); font-weight: 700; }
+.aip-reads-s { display: none; align-items: center; gap: .6rem; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; color: var(--ink); font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.aip-reads-s b { font-size: 1rem; }
+.aip-reads-s .ic { color: var(--ink-2); }
+@media (max-width: 860px) { .aip-reads { display: none; } .aip-reads-s { display: flex; } }
+.aip-other { margin-top: 1.25rem; }
+.aip-other h3 { font-size: 1rem; color: var(--ink-2); margin: 0 0 .2rem; }
+.aip-other .way-row:first-of-type { border-top: 1px solid var(--line); }
+.aip-other .way-row strong { font-size: 1rem; font-weight: 700; }
+.aip-miss { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); color: var(--warn-ink); padding: .9rem 1.15rem; }
+.aip-miss-h { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.aip-miss-h h3 { font-size: 1.2rem; color: var(--warn-ink); margin: 0; }
+.aip-miss-h .ic { color: var(--warn); }
+.aip-miss-h .btn { margin-left: auto; }
+.aip-miss ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+.aip-miss li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .1rem 1rem; padding: .45rem 0; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.aip-miss li span { color: var(--ink); }
+@media (max-width: 600px) { .aip-miss li { grid-template-columns: minmax(0, 1fr); } .aip-miss-h .btn { margin-left: 0; width: 100%; justify-content: center; } }
+.aip-plan { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: .5rem; }
+.aip-plan-h { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.aip-plan-h b { font-size: 1.2rem; }
+.aip-sess { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; gap: .2rem .9rem; padding: .5rem 0; border-top: 1px solid var(--line); align-items: baseline; }
+.aip-sess .muted { white-space: nowrap; }
+@media (max-width: 600px) { .aip-sess { grid-template-columns: 3rem minmax(0, 1fr); } .aip-sess .muted { grid-column: 2; } }
+.aip-arrive { display: flex; flex-direction: column; gap: 1rem; }
+.home-head .aip-start { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; }
+.home-head .aip-start .date-link { align-self: center; }
+.ai-set .set-line .label b { font-weight: 800; }
 .ai-conn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
 .ai-status { padding: .6rem .85rem; border-radius: .65rem; background: #e6e9e1; }
 .ai-status.ok { background: var(--good-soft); color: var(--good); font-weight: 600; }
@@ -1548,6 +1625,8 @@ const ICONS = {
   f_train: 'M8 5v14l11-7z', f_import: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5', f_act: 'M3 12h4l3-7 4 14 3-7h4',
   f_link: 'M9 15l6-6M10.5 6.5l1-1a4 4 0 0 1 6 6l-1 1M13.5 17.5l-1 1a4 4 0 0 1-6-6l1-1', f_cli: 'M4 5h16v14H4zM8 10l3 2.5L8 15M13 15h4', f_lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7', note: 'M6 3.5h8.5l3.5 3.5v13.5H6zM9 10.5h6M9 14h6M9 17.5h3.5', pause: 'M8.5 5.5v13M15.5 5.5v13',   /* 聲音、文字筆記 */
+  /* 請 AI 排課表：星星、在新分頁打開 */
+  spark: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   ok: 'M5 12.5l4.5 4.5L19 7', chevD: 'M6 9.5l6 6 6-6', chevU: 'M6 14.5l6-6 6 6', redo: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5', play: 'M9 6.5v11l9-5.5z',
   /* 錄影：剛剛那一段的按鈕（和上次比、慢動作、刪掉）、一直重播、相機沒有打開 */
   cols: 'M3 5h8v14H3zM13 5h8v14h-8z', slow: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 7v5l3 2', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
@@ -2879,17 +2958,19 @@ async function cloudLinksRun() {
   cloud.linksAt = Date.now();
   const next = { uid: u.uid,
     tokens: t ? t.filter(x => x && x.id != null).map(x => ({ id: String(x.id), label: str(x.label).slice(0, 60), created: x.created == null ? null : x.created })) : old ? old.tokens : [],
-    grants: g ? g.filter(x => x && x.id != null).map(x => ({ id: String(x.id), app: str(x.app).slice(0, 60), host: str(x.host).slice(0, 80), created: x.created == null ? null : x.created })) : old ? old.grants : [] };
+    grants: g ? g.filter(x => x && x.id != null).map(x => ({ id: String(x.id), app: str(x.app).slice(0, 60), host: str(x.host).slice(0, 80), created: x.created == null ? null : x.created, used: x.lastUsed == null ? null : x.lastUsed })) : old ? old.grants : [] };
   if (JSON.stringify(old || { uid: u.uid, tokens: [], grants: [] }) === JSON.stringify(next)) return false;
   await cloudLinksSave(next);
   return true;
 }
-/* 設定的「帳號」那一格下面的那幾列（line、off 是設定頁畫一列、連線中先不能按的那兩個函式）。沒有就什麼都不畫 */
+/* 設定的「連接的 AI」那一格（line、off 是設定頁畫一列、連線中先不能按的那兩個函式）：
+   連著的 AI 應用程式一個一列（哪一天連接、最近什麼時候用過、移除）；Claude／ChatGPT／Gemini 還沒連的有「連接」；指令列工具的鑰匙，沒有的話「看做法」 */
 function cloudLinkRows(line, off) {
   if (cloud.state === 'in' && cloud.member && Date.now() - cloud.linksAt > 30000) { cloud.linksAt = Date.now(); cloudLinks().then(changed => { if (changed && /^#\/settings$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); }
-  const l = cloudLinksOf();
-  if (!l) return [];
-  const day = v => { const d = new Date(v); return v == null || isNaN(d) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 連接`; };
+  const l = cloudLinksOf() || { tokens: [], grants: [] };
+  const md = d => `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+  const day = v => { const d = new Date(v); return v == null || isNaN(d) ? '' : `${md(d)}連接`; };
+  const used = v => { const d = new Date(v); if (v == null || isNaN(d)) return ''; return (ymd(d) === ymd() ? `今天 ${pad(d.getHours())}:${pad(d.getMinutes())}` : md(d)) + ' 用過'; };
   const drop = (kind, x, name) => async () => {
     if (!await confirmDialog({ title: `移除「${name}」？`, message: '它之後就不能再用這個帳號。', okText: '移除', danger: true })) return;
     try { await cloudWait(cloudApi('DELETE', `/api/${kind}/${encodeURIComponent(x.id)}`, {})); }
@@ -2899,9 +2980,25 @@ function cloudLinkRows(line, off) {
     toast('已移除');
     if (/^#\/settings$/.test(location.hash)) refresh();
   };
-  const row = (kind, x, name, hint) => line(name, hint || null, off(B('btn-ghost danger btn-sm', '移除', drop(kind, x, name))));
-  return [...l.tokens.map(x => row('tokens', x, x.label || '指令列工具', day(x.created))),
-    ...l.grants.map(x => row('grants', x, x.app || x.host || 'AI 應用程式', [x.app ? x.host : '', day(x.created)].filter(Boolean).join('・')))];
+  const row = (kind, x, name, hint) => line(h('b', null, name), hint || null, off(B('btn-ghost danger btn-sm', '移除', drop(kind, x, name))));
+  const grant = (x, a) => row('grants', x, a ? a.name : x.app || x.host || 'AI 應用程式', [a || !x.app ? '' : x.host, day(x.created), used(x.used)].filter(Boolean).join('・'));
+  const cli = () => { aboutWay = 3; goAboutConnect(); };   // 說明頁「讓 AI 直接連進來」的第四個分頁：指令列
+  /* 順序固定（Claude、ChatGPT、Gemini、其他、指令列工具）：連上或移除只換那一列的字和按鈕，別的列不會跳 */
+  return [...AI_APPS.flatMap(a => { const gs = l.grants.filter(x => aiKindOf(x) === a.k);
+      return gs.length ? gs.map(x => grant(x, a)) : [line(h('b', null, a.name), null, off(B('btn-line btn-sm', '連接', () => openAiConnect(a.k))))]; }),
+    ...l.grants.filter(x => !aiKindOf(x)).map(x => grant(x, null)),
+    ...(l.tokens.length ? l.tokens.map(x => row('tokens', x, x.label || '指令列工具', day(x.created)))
+      : [line(h('b', null, '指令列工具'), null, h('button', { class: 'date-link', type: 'button', onclick: cli }, '看做法'))])];
+}
+/* 設定的「連接」：照三步連好；連上了就換成「Claude 已連上」 */
+function openAiConnect(k) {
+  const a = aiApp(k);
+  const stat = h('span', { class: 'aip-stat', role: 'status' }, '還沒連上');
+  const done = B('btn-primary btn-lg', '好了', () => m.close());
+  const m = openModal({ title: `連接 ${a.name}`, body: h('div', { class: 'aip' }, h('div', { class: 'aip-h' }, icon('spark', 26, 2.2), h('h2', { class: 'grow' }, a.name), stat), aiSteps(a)),
+    actions: [B('btn-line btn-lg', '關閉', () => m.close())], onClose: () => { stop(); if (/^#\/settings$/.test(location.hash) && cloudCanPaint()) refresh(); } });
+  const stop = aiWatchLink(k, () => { stat.textContent = `${a.name} 已連上`; stat.classList.add('on'); setKids(m.foot, done); done.focus(); });
+  return m;
 }
 /* 沒連上的時候：過一下自己再試（5 秒、15 秒、45 秒，之後每兩分鐘） */
 function cloudRetry(fn) { clearTimeout(cloud.retryT); cloud.retryT = setTimeout(fn, [5000, 15000, 45000][cloud.tries++] || 120000); }
@@ -3098,6 +3195,7 @@ async function cloudAuth(u) {
   await cloudSync();
   if (g !== cloudGen) return;
   tourAuto().catch(e => console.error(e));   // 第一次登入：新手導覽
+  aiReopen();
   if (!cloud.profiled && await cloudProfile()) cloudPaint();
 }
 /* ---------- 教室：教練指派課表給學生 ----------
@@ -3166,6 +3264,8 @@ async function cloudInboxRun() {
 }
 /* 教練或家人指派的課表：課表名稱旁邊的標記 */
 const planFromBadge = plan => plan && plan.from && plan.from.name ? h('span', { class: 'badge blue' }, `${plan.from.name}指派`) : null;
+/* AI 應用程式透過連接器存的課表：伺服器記下是哪一個（plan.by，例如 Claude），標「Claude 排的」 */
+const planByBadge = plan => plan && typeof plan.by === 'string' && plan.by.trim() ? h('span', { class: 'badge good' }, `${plan.by.trim().slice(0, 40)} 排的`) : null;
 /* 指派課表的視窗：哪一份課表、給誰、要不要順便排日子（跟「排到日期」一樣：選一天、選哪一次訓練、排進去）。
    room 是教室，或家人（{ id: FAM_ROOM }）；students 是這個教室已經加入的學生（或我的家人）[{ uid, name }]，pre 是一開始就勾起來的人 */
 function openRoomAssign(room, students, pre) {
@@ -5174,6 +5274,20 @@ function viewHome(root) {
     };
     if (!info) {
       setKids(foot);
+      /* 課表做完了：今天以後什麼都沒排、之前照課表練過（排過日期或做過）。大按鈕換成「請 AI 排下一份」（打開新增課表，最上面就是請 AI 排） */
+      const ahead = CLOUD_OK && sel >= today && !extras.length ? [...S.schedule.keys()].some(d => d >= today) : true;
+      const last = ahead ? null : [...[...S.schedule].filter(([d]) => d < today).map(([d, x]) => [d, x.planId]),
+        ...[...S.logs.values()].filter(l => l.status === 'done' && l.planId && l.date < today).map(l => [l.date, l.planId])].filter(([, id]) => S.plans.has(id)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).pop();
+      const lastPlan = last ? S.plans.get(last[1]) : null;
+      if (lastPlan) {
+        const did = [...S.logs.values()].filter(l => l.planId === lastPlan.id && l.status === 'done' && l.date < today).map(l => l.date).sort().pop();
+        setKids(detail, h('div', { class: 'home-head' },
+          h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, '課表做完了'),
+            h('div', { class: 'home-meta' }, `${lastPlan.title}・${did ? `${longDate(parseYmd(did))}做完` : `排到 ${longDate(parseYmd(last[0]))}`}`)),
+          h('div', { class: 'aip-start' }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => openAddPlan({ date: null }) }, '請 AI 排下一份'),
+            h('button', { class: 'date-link', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, '選一份課表'))));
+        return;
+      }
       const secs = sum(extras.map(x => x.sec || 0));
       setKids(detail, h('div', { class: 'home-head' },
         h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, extras.length ? (isToday ? '今天有運動' : '這一天有運動') : '休息日'),
@@ -5532,20 +5646,215 @@ function goAboutTab(k) {
   location.hash = '#/about';
 }
 const goAboutConnect = () => goAboutTab('connect');
-/* 新增課表：幾種方式都收在這個視窗裡，選了一種就關掉這個視窗、打開那一種的視窗（「讓 AI 直接連進來」是到說明頁看做法） */
-function openAddPlan() {
+/* ---------- 請 AI 排課表（D41 A）：「新增課表」視窗最上面、最大的一塊 ----------
+   沒登入：只有「先登入」。登入了：選 Claude／ChatGPT／Gemini；還沒連上的照三步連好（複製網址、加連接器、登入按「允許」），
+   連上之後是一句話（預設「幫我排下週的課表」，可以改）＋「複製，打開 Claude」：那句話複製起來、在新分頁打開那個 AI，
+   這個視窗就等課表送過來（等的時候每 5 秒同步一次；關掉視窗、按「不等了」就停）。送到了，視窗換成「Claude 排好了」：
+   還缺什麼（跟編輯課表最上面同一份 planGaps）、排到哪幾天、每次做什麼。
+   視窗開著的時候後面的畫面不重畫（cloudCanPaint），所以課表送到的時候後面不會動；關掉視窗才重畫。
+   把那句話帶進去：Claude 和 ChatGPT 的網址可以帶 ?q=（只填進輸入框，要自己按送出）；Gemini 不行，只能貼上，前面加「@HomeGym家裡健身」叫出連接器 */
+const AI_ASK = '幫我排下週的課表', AI_AT = '@HomeGym家裡健身 ';
+const AI_APPS = [
+  { k: 'claude', name: 'Claude', add: 'https://claude.ai', path: 'Customize › Connectors › ＋ › Add custom connector › 貼上 › Add', allow: '登入，按「允許」',
+    go: q => 'https://claude.ai/new?q=' + encodeURIComponent(q) },
+  { k: 'chatgpt', name: 'ChatGPT', add: 'https://chatgpt.com/plugins', path: '＋ › Add custom MCP server › 貼上 › OAuth › Create as a plugin', allow: '登入，按「允許」',
+    go: q => 'https://chatgpt.com/?q=' + encodeURIComponent(q) },
+  { k: 'gemini', name: 'Gemini', add: 'https://gemini.google.com/customize/connectors', path: '＋ Custom › 貼上 › Next', allow: '登入，按「允許」，再按「Connect」',
+    go: () => 'https://gemini.google.com/app', at: AI_AT },
+];
+/* 一個連接（/api/grants 的一筆）是哪一個 AI：看回傳位址的網域，或它登記的名稱。跟 server/lib/connect.mjs 的 aiName 認的一樣 */
+function aiKindOf(g) {
+  const a = str(g && g.app), host = str(g && g.host).toLowerCase();
+  if (/(^|\.)claude\.(ai|com)$/.test(host) || /^claude\b/i.test(a)) return 'claude';
+  if (/(^|\.)chatgpt\.com$/.test(host) || /chatgpt|openai/i.test(a)) return 'chatgpt';
+  if (/(^|\.)googleusercontent\.com$/.test(host) || /gemini/i.test(a)) return 'gemini';
+  return null;
+}
+const aiApp = k => AI_APPS.find(a => a.k === k) || null;
+const aiByName = name => AI_APPS.find(a => a.name === name) || null;
+const aiLinked = () => { const l = cloudLinksOf(); return new Set(l ? l.grants.map(aiKindOf).filter(Boolean) : []); };
+/* 上次選的 AI、上次那句話：只記在這台裝置 */
+const aiPref = (k, v) => { try { if (v === undefined) return localStorage.getItem('hg-ai-' + k) || ''; localStorage.setItem('hg-ai-' + k, v); } catch (e) { /* 存不了就算了 */ } return ''; };
+const aiSignedIn = () => cloud.state === 'in' || (cloud.state === 'loading' && !!cloud.seen);
+const extA = (cls, text, href) => h('a', { class: 'btn ' + cls, href, target: '_blank', rel: 'noopener' }, text, icon('ext', 18, 2.4));
+const extB = (cls, text, fn) => B(cls, [text, icon('ext', 18, 2.4)], fn);
+/* 把那句話複製起來、在新分頁打開那個 AI（複製要先開始：新分頁一打開，這一頁就不能寫剪貼簿了） */
+function aiSend(a, text) {
+  copyText(text).then(ok => { if (!ok) toast('沒有複製成功，請自己選起來複製', 'err'); });
+  window.open(a.go(text), '_blank', 'noopener');
+}
+/* 連接的三步（新增課表視窗、設定的「連接」都用這個） */
+function aiSteps(a) {
+  const addr = location.origin + '/mcp';
+  return h('ol', { class: 'aip-steps' },
+    h('li', null, h('b', null, '複製網址'), h('div', { class: 'aip-addr' }, h('code', null, addr), B('btn-line btn-sm', '複製網址', async () => toast(await copyText(addr) ? '網址已經複製了' : '複製失敗，請手動選起來複製', 'ok')))),
+    h('li', null, h('b', null, `在 ${a.name} 加連接器`), h('div', null, h('div', { class: 'path' }, a.path), h('div', { class: 'row' }, extA('btn-line btn-sm', `打開 ${a.name}`, a.add)))),
+    h('li', null, h('b', null, a.allow)));
+}
+/* 連接中：每 4 秒看一次連上了沒（回到這個分頁的時候馬上看）。回傳停掉的函式 */
+function aiWatchLink(k, onLinked) {
+  let off = false;
+  const look = () => { if (off) return; cloudLinks().then(() => { if (!off && aiLinked().has(k)) { stop(); onLinked(); } }).catch(e => console.error(e)); };
+  const onVis = () => { if (document.visibilityState === 'visible') look(); };
+  const t = setInterval(look, 4000);
+  document.addEventListener('visibilitychange', onVis);
+  function stop() { off = true; clearInterval(t); document.removeEventListener('visibilitychange', onVis); }
+  return stop;
+}
+/* 「AI 會讀的」：排課表之前要知道的事（七項）和自我檢查的結果。寬螢幕是一張表，手機上是一行（點了到設定） */
+function aiReads(go) {
+  const day = at => { const d = parseYmd(at); return `${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
+  const items = S.needs.items, rows = NEED_ROWS.filter(([k]) => k !== 'check');
+  const v = selfCheckGet(), ck = selfCheckKind(v);
+  const self = ck === 'ok' ? h('dd', { class: 'aip-pass' }, `通過・${day(v.at)}`) : ck === 'see' ? h('dd', { class: 'aip-see' }, `先問過醫師・${day(v.at)}`) : h('dd', { class: 'muted' }, '還沒做過');
+  const n = rows.filter(([k]) => items[k]).length, old = rows.filter(([k]) => needOld(items[k])).length;
+  return [h('aside', { class: 'aip-reads', 'aria-label': 'AI 會讀的' },
+    h('div', { class: 'aip-reads-h' }, h('h3', null, 'AI 會讀的'), h('button', { class: 'date-link', type: 'button', onclick: go }, '改')),
+    h('dl', null, rows.flatMap(([k, label]) => [h('dt', null, label), items[k] ? h('dd', null, items[k].t, needOld(items[k]) ? h('span', { class: 'aip-old' }, '超過 3 個月') : null) : h('dd', { class: 'muted' }, '—')]),
+      h('dt', null, '身體狀況'), self)),
+  h('button', { class: 'aip-reads-s', type: 'button', onclick: go },
+    h('b', null, 'AI 會讀的'), h('span', { class: 'grow muted' }, `${n} 項・自我檢查${ck === 'ok' ? '通過' : ck === 'see' ? '要先問醫師' : '還沒做'}`),
+    old ? h('span', { class: 'aip-old' }, `${old} 項超過 3 個月`) : null, icon('right', 18, 2.4))];
+}
+/* 到設定的「排課表之前要知道的事」那一格 */
+function goNeeds() {
+  const jump = () => { const c = document.querySelector('#needs-card'); if (!c) return; c.scrollIntoView({ block: 'start' }); const i = c.querySelector('input'); if (i) i.focus({ preventScroll: true }); };
+  if (location.hash === '#/settings') { jump(); return; }
+  window.addEventListener('hashchange', () => setTimeout(jump, 0), { once: true });
+  location.hash = '#/settings';
+}
+/* 在「新增課表」裡按了「先登入」：登入回來、還在同一頁，就再打開新增課表（十分鐘內、只開一次；有別的視窗或新手導覽開著就不開） */
+function aiReopen() {
+  let w = null;
+  try { w = JSON.parse(sessionStorage.getItem('hgAiOpen') || 'null'); sessionStorage.removeItem('hgAiOpen'); } catch (e) { return; }
+  if (!w || !(Date.now() - w.t < 600000) || w.h !== location.hash || tour || modalStack.length || document.body.classList.contains('in-train')) return;
+  openAddPlan({ date: isYmd(w.d) ? w.d : null });
+}
+/* 比較課表有沒有變：同步用的欄位（_ 開頭的）不算 */
+const planSig = p => JSON.stringify(p, (k, v) => (k && k[0] === '_' ? undefined : v));
+/* 送到的課表排到哪幾天（今天以後的） */
+const aiDates = plan => planDates(plan).filter(x => x.date >= ymd()).map(x => x.date).sort();
+const shortDay = d => { const x = parseYmd(d); return `${x.getMonth() + 1}/${x.getDate()}（${WD[x.getDay()]}）`; };
+/* 「Claude 排好了」裡的那一份課表：名稱、誰排的、排到哪幾天、每次做什麼 */
+function aiPlanCard(plan) {
+  const dates = aiDates(plan), wk = d => DAY_KEYS.includes(d) ? '週' + '一二三四五六日'[DAY_KEYS.indexOf(d)] : null;
+  return h('div', { class: 'aip-plan' },
+    h('div', { class: 'aip-plan-h' }, h('b', { class: 'grow' }, plan.title), planByBadge(plan)),
+    h('div', { class: 'muted' }, dates.length ? `已排到 ${dates.map(shortDay).join('、')}` : '還沒排日期'),
+    plan.sessions.map((se, i) => h('div', { class: 'aip-sess' }, h('b', null, wk(se.day) || `第 ${i + 1} 次`), h('span', null, se.title),
+      h('span', { class: 'muted' }, se.items.length ? `${se.items.length} 個動作・${estMinutes(se)} 分鐘` : '還沒有動作'))));
+}
+/* 新增課表：最上面是「請 AI 排課表」（有雲端的時候），下面是其他方式；選了其他方式就關掉這個視窗、打開那一種的視窗。
+   opt.date：從某一天過來的（課表頁「幫 X 選課表」），沒給就照課表頁現在的 pickDate */
+function openAddPlan(opt = {}) {
+  const day = opt.date !== undefined ? opt.date : pickDate;
+  const title = day ? `新增課表，排在 ${fmtDate(day)}` : '新增課表';
+  let m = null;
   const pick = fn => () => { m.close(); fn(); };
-  const way = (title, ...btns) => h('div', { class: 'way-row' }, h('strong', { class: 'grow' }, title), h('div', { class: 'row' }, btns));
-  const m = openModal({
-    title: pickDate ? `新增課表，排在 ${fmtDate(pickDate)}` : '新增課表',
-    body: h('div', null,
-      way('先試一個動作', B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(pickDate)))),
-      way('自己排', B('btn-line', '＋ 手動新增', pick(openNewPlan))),
-      way('請自己電腦上的 AI 排', B('btn-line', '請 AI 排課表', pick(openAiPlan))),
-      way('匯入課表', B('btn-line', '給 AI 的提示詞', pick(openPromptDialog)), B('btn-line', '＋ 匯入課表', pick(() => openImportDialog()))),
-      CLOUD_OK ? way('讓 AI 直接連進來', B('btn-line', '看說明', pick(goAboutConnect))) : null),
-    actions: [B('btn-line btn-lg', '關閉', () => m.close())],
-  });
+  const way = (t, ...btns) => h('div', { class: 'way-row' }, h('strong', { class: 'grow' }, t), h('div', { class: 'row' }, btns));
+  const ways = [
+    way('先試一個動作', B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(day)))),
+    way('自己排', B('btn-line', '＋ 手動新增', pick(openNewPlan))),
+    way('請自己電腦上的 AI 排', B('btn-line', CLOUD_OK ? '本機 AI' : '請 AI 排課表', pick(openAiPlan))),
+    way('匯入課表', B('btn-line', '給 AI 的提示詞', pick(openPromptDialog)), B('btn-line', '＋ 匯入課表', pick(() => openImportDialog())))];
+  if (!CLOUD_OK) {   // 沒有雲端（直接打開檔案的那一版）：連接器用不了，照舊只有幾種方式
+    m = openModal({ title, body: h('div', null, ways), actions: [B('btn-line btn-lg', '關閉', () => m.close())] });
+    return m;
+  }
+  /* 請 AI 排那一塊：mode＝pick（選 AI）／steps（照三步連）／ready（連上了）／wait（等課表送過來） */
+  let mode = null, app = null, stop = () => {}, waitT = null, tickT = null, base = null, sent = '', got = false;
+  const sec = h('section', { class: 'aip', 'aria-label': '請 AI 排課表' });
+  const wrap = h('div', { class: 'aip-wrap' }), body = h('div');
+  const head = stat => h('div', { class: 'aip-h' }, icon('spark', 26, 2.2), h('h2', { class: 'grow' }, '請 AI 排課表'),
+    stat == null ? null : h('span', { class: 'aip-stat' + (stat ? ' on' : ''), role: 'status' }, stat ? `${app.name} 已連上` : '還沒連上'));
+  const apps = () => { const on = aiLinked(); return h('div', { class: 'aip-apps', role: 'group', 'aria-label': '用哪一個 AI' }, AI_APPS.map(a =>
+    h('button', { type: 'button', class: 'aip-app' + (app && a.k === app.k && mode === 'steps' ? ' on' : ''), 'aria-pressed': String(!!(app && a.k === app.k && mode === 'steps')),
+      onclick: () => { app = a; aiPref('app', a.k); show(aiLinked().has(a.k) ? 'ready' : 'steps'); } }, on.has(a.k) ? icon('check', 18, 3) : null, a.name))); };
+  const quiet = () => { stop(); stop = () => {}; clearInterval(waitT); clearInterval(tickT); waitT = tickT = null; };
+  function show(next) { quiet(); mode = next; paint(); }
+  function paint() {
+    if (cloud.state === 'fail') { setKids(sec, head(), h('div', { class: 'row' }, h('span', { class: 'grow muted', role: 'status' }, '連不上雲端'), B('btn-line', '再試一次', () => location.reload()))); return; }
+    if (!aiSignedIn()) {   // 先登入：登入回來還在這一頁的話，再打開這個視窗（aiReopen）
+      const go = () => { try { sessionStorage.setItem('hgAiOpen', JSON.stringify({ h: location.hash, d: day || null, t: Date.now() })); } catch (e) { /* 記不了就算了 */ } cloudSignIn(); };
+      setKids(sec, head(), B('btn-primary btn-lg aip-go', '先登入', go), h('div', { class: 'small muted' }, signNote())); return;
+    }
+    if (mode === 'pick' || !app) { setKids(sec, head(), apps()); return; }
+    if (mode === 'steps') {
+      setKids(sec, head(false), apps(), aiSteps(app));
+      stop = aiWatchLink(app.k, () => { toast(`${app.name} 連上了`); show('ready'); });
+      return;
+    }
+    if (mode === 'ready') {
+      const ta = h('textarea', { class: 'aip-req', rows: 2, maxlength: 500, 'aria-label': '要請 AI 做的事', oninput: () => aiPref('ask', ta.value) });
+      ta.value = aiPref('ask') || AI_ASK;
+      setKids(sec, head(true), ta,
+        extB('btn-primary btn-lg aip-go', `複製，打開 ${app.name}`, () => send((app.at || '') + (ta.value.trim() || AI_ASK))),
+        h('div', { class: 'aip-who' }, h('button', { class: 'date-link', type: 'button', onclick: () => show('pick') }, '換一個 AI')));
+      return;
+    }
+    /* wait：等它送過來 */
+    const clock = h('span', { class: 'muted' }, '0:00'), t0 = Date.now();
+    setKids(sec, head(true), h('div', { class: 'aip-wait' },
+      h('div', { class: 'aip-wait-h' }, h('h3', null, `等 ${app.name} 送課表過來`), h('span', { class: 'aip-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), clock),
+      h('div', { class: 'aip-quote' }, sent),
+      h('div', { class: 'row' }, extB('btn-line', `再打開 ${app.name}`, () => window.open(app.go(sent), '_blank', 'noopener')),
+        B('btn-line', '再複製一次', async () => toast(await copyText(sent) ? '已經複製了' : '複製失敗，請手動選起來複製', 'ok')),
+        h('span', { class: 'grow' }), B('btn-ghost', '不等了', () => show('ready')))));
+    tickT = setInterval(() => { clock.textContent = fmtClock((Date.now() - t0) / 1000); }, 1000);
+    const look = async () => { try { await cloudSync(); } catch (e) { console.error(e); } if (mode === 'wait') { const p = arrived(); if (p) { got = true; showArrived(p); } } };
+    waitT = setInterval(look, 5000);
+    const onVis = () => { if (document.visibilityState === 'visible') setTimeout(look, 400); };
+    document.addEventListener('visibilitychange', onVis);
+    stop = () => document.removeEventListener('visibilitychange', onVis);
+  }
+  function send(text) {
+    sent = text; base = new Map([...S.plans].map(([id, p]) => [id, planSig(p)]));
+    aiSend(app, text); show('wait');
+  }
+  /* 等的時候進來的課表：新的、或改過的（同名同週重存的會換掉原本那一份）；AI 存的（有 by）優先 */
+  function arrived() {
+    const ch = [...S.plans.values()].filter(p => base.get(p.id) !== planSig(p));
+    return ch.find(p => p.by && !base.has(p.id)) || ch.find(p => p.by) || ch.find(p => !base.has(p.id)) || null;
+  }
+  /* 「Claude 排好了」：同一個視窗換內容 */
+  function showArrived(plan) {
+    quiet(); mode = 'arrived';
+    const who = plan.by || app.name, a = aiByName(plan.by) || app;
+    const gaps = planGaps(plan, id => S.exercises.get(id));
+    const fix = () => {
+      const say = `「${plan.title}」還缺：${gaps.map(g => `${g.label}（${g.text}）`).join('；')}。請補上之後，用同一個名稱和同一週再存一次。`;
+      app = a; setTitle(title); setKids(body, wrap, other); send((a.at || '') + say); setKids(m.foot, closeBtn);
+    };
+    setTitle(`${who} 排好了`);
+    setKids(body, h('div', { class: 'aip-arrive' },
+      gaps.length ? h('section', { class: 'aip-miss', 'aria-label': '這份課表還缺什麼' },
+        h('div', { class: 'aip-miss-h' }, icon('warn', 22, 2.4), h('h3', null, `還缺 ${gaps.length} 項`), a ? extB('btn-line btn-sm', `請 ${a.name} 補上`, fix) : null),
+        h('ul', null, gaps.map(g => h('li', null, h('b', null, g.label), h('span', null, g.text))))) : null,
+      aiPlanCard(plan), riskLine()));
+    const again = () => { if (mode === 'arrived' && S.plans.has(plan.id)) showArrived(S.plans.get(plan.id)); };
+    setKids(m.foot, B('btn-line btn-lg', aiDates(plan).length ? '改日期' : '排到日期', () => openAssign(plan, null, again)),
+      h('a', { class: 'btn btn-line btn-lg', href: '#/plan/' + plan.id, onclick: () => m.close() }, '看課表'),
+      h('span', { class: 'grow' }), B('btn-primary btn-lg', '好了', () => m.close()));
+    m.body.scrollTop = 0;
+  }
+  const setTitle = t => { m.el.querySelector('.modal-head h2').textContent = t; m.el.setAttribute('aria-label', t); };
+  const other = h('div', { class: 'aip-other' }, h('h3', null, '其他方式'), ways);
+  const closeBtn = B('btn-line btn-lg', '關閉', () => m.close());
+  const side = () => aiSignedIn() && cloud.state !== 'fail' ? aiReads(() => { m.close(); goNeeds(); }) : null;
+  const s = side();
+  wrap.classList.toggle('solo', !s);
+  setKids(wrap, sec, s);
+  setKids(body, wrap, other);
+  m = openModal({ title, wide: true, body, actions: [closeBtn],
+    onClose: () => { quiet(); mode = null; if ((got || base) && cloudCanPaint()) refresh(); } });
+  m.body = m.el.querySelector('.modal-body');
+  /* 一打開：上次選的 AI 連著就直接到那一句話；沒選過但有連著的，用連著的那一個；都沒有就選 AI */
+  const linked = aiLinked(), last = aiApp(aiPref('app'));
+  app = last && linked.has(last.k) ? last : AI_APPS.find(a => linked.has(a.k)) || null;
+  show(app ? 'ready' : 'pick');
+  if (aiSignedIn() && cloud.state === 'in') cloudLinks().then(changed => { if (changed && !m.closed && (mode === 'pick' || mode === 'ready')) {
+    const on = aiLinked(); if (!app || !on.has(app.k)) { app = AI_APPS.find(a => on.has(a.k)) || null; show(app ? 'ready' : 'pick'); } } }).catch(e => console.error(e));
+  return m;
 }
 /* 課表頁。標題右邊是「新增課表」，下面是所有課表（可以排到日期、勾起來一起刪）。
    從訓練計劃的某一天過來（forDate）：同一個畫面，改成幫那一天選課表 —— 選現有的一份，或新增一份，選好就排到那一天 */
@@ -5597,7 +5906,7 @@ function viewPlans(root, forDate) {
     return h('div', { class: 'plan-row' }, ck,
       h('div', { class: 'grow' },
         h('div', { class: 'row' }, h('a', { href: '#/plan/' + p.id, style: 'font-weight:800;font-size:1.08rem' }, p.title),
-          p.aiDraft ? h('span', { class: 'badge warn' }, 'AI 草稿') : null, planFromBadge(p), now && now.plan.id === p.id ? h('span', { class: 'badge good' }, '這一天現在排的') : null),
+          p.aiDraft ? h('span', { class: 'badge warn' }, 'AI 草稿') : null, planFromBadge(p), planByBadge(p), now && now.plan.id === p.id ? h('span', { class: 'badge good' }, '這一天現在排的') : null),
         h('div', { class: 'muted small' }, `${p.sessions.length} 次訓練・${new Set(p.sessions.flatMap(x => x.items.map(i => i.exerciseId))).size} 個動作`),
         planDayLine(p)),
       h('div', { class: 'row' }, pickDate
@@ -5782,7 +6091,7 @@ function viewPlan(root, id) {
   if (!plan) { addKids(root, notFound('找不到這份課表。')); return; }
   const same = sessionsSame(plan), today = ymd(), pend = isYmd(plan.pendingDate) && plan.pendingDate >= today ? plan.pendingDate : null;
   addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('h1', null, plan.title), plan.from && plan.from.name ? h('div', { class: 'row' }, planFromBadge(plan)) : null, planDayLine(plan)),
+    h('div', null, h('h1', null, plan.title), planFromBadge(plan) || planByBadge(plan) ? h('div', { class: 'row' }, planFromBadge(plan), planByBadge(plan)) : null, planDayLine(plan)),
     h('div', { class: 'row' },
       h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), '編輯課表'),
       B('btn-line', '匯出 JSON', () => downloadBlob(jsonBlob(planToJson(plan)), `課表_${plan.weekOf}.json`)),
@@ -8470,7 +8779,8 @@ function viewSettings(root) {
       : [line(acct.email, null, off(B('btn-line', '登出', cloudSignOut))),
         acct.member ? line('家人看到的名字', null, off(nameIn)) : null,
         acct.member ? line('紀錄同步到雲端', null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? '連線中…' + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
-        acct.member ? cloudLinkRows(line, off) : null]));
+      ]));
+    if (acct && acct.member && cloud.state !== 'fail') addKids(root, h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, '連接的 AI'), cloudLinkRows(line, off)));
   }
   addKids(root, needsCard(line));
   /* 影片資料夾 */

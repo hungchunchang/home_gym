@@ -18,8 +18,9 @@ const HELP = () => {
   window.__cn = async q => { await __to('#/settings'); await __to('#/connect' + q); return { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), text: document.querySelector('#main').textContent, btns: [...document.querySelectorAll('#main button')].map(b => b.textContent + (b.disabled ? '(x)' : '')).join('|') }; };
   /* 設定頁一畫出來就會去讀連上的東西（cloudLinksBusy），讀好了有不一樣就重畫 */
   window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
-    const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號');
-    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0 }; };
+    const card = t => [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === t), c = card('連接的 AI'), a = card('帳號');
+    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0,
+      after: c && c.previousElementSibling ? c.previousElementSibling.querySelector('h2').textContent : null, acctRm: a ? [...a.querySelectorAll('button')].filter(b => b.textContent === '移除').length : -1 }; };
 };
 const b64u = s => Buffer.from(s).toString('base64url');
 (async () => {
@@ -53,7 +54,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await new Promise(r => rx.listen(0, '127.0.0.1', r));
   const RX = `http://127.0.0.1:${rx.address().port}`, REQ = 'hgq_' + 'Ab1_-'.repeat(20), OLD = 'hgq_' + 'Zz9_-'.repeat(20);
   // 扮演連接器：要登入（看後端認不認這個瀏覽器）；OLD 那一張當成過期的
-  const net = { down: false }, grants = [{ id: 'g1', app: 'Claude', host: 'claude.ai', created: Date.now() - 86400000 * 3, lastUsed: null }, { id: 'g2', app: '', host: 'gemini.google.com', created: Date.now(), lastUsed: null }];
+  const net = { down: false }, grants = [{ id: 'g1', app: 'Claude', host: 'claude.ai', created: Date.now() - 86400000 * 3, lastUsed: null }, { id: 'g2', app: '', host: 'oauth-redirect.googleusercontent.com', created: Date.now(), lastUsed: Date.now() - 60000 }];
   const calls = [];
   const hook = async (req, body) => {
     const p = req.url.split('?')[0];
@@ -157,22 +158,22 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- 設定裡 AI 應用程式的那幾列 ----------
   await A.ev(() => cloudApi('POST', '/api/tokens', { label: '指令列工具' }));
   let acct = await A.ev(() => { cloud.linksAt = 0; return __acct(); });   // 這一組是測試直接跟雲端要的（不是從 #/cli 那一頁），所以叫設定頁重讀一次
-  check('N9 settings → account lists the connected apps after the tool: the app\'s name with where it comes from and the day, or just its address when it gave no name; each with "remove"; no explanatory text',
-    acct.rows.length === 6 && /^指令列工具\d+\/\d+\/\d+ 連接移除$/.test(acct.rows[3]) && /^Claudeclaude\.ai・\d+\/\d+\/\d+ 連接移除$/.test(acct.rows[4]) && /^gemini\.google\.com\d+\/\d+\/\d+ 連接移除$/.test(acct.rows[5]) && acct.p === 0, acct);
+  check('N9 settings → "連接的 AI", right after the account card (which no longer lists them): Claude, ChatGPT, Gemini in that order — a connected one with the day it connected (and when it was last used), with "remove"; one not connected with "連接"; then the command-line tool; no explanatory text',
+    acct.after === '帳號' && acct.acctRm === 0 && acct.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接移除$/.test(acct.rows[0]) && acct.rows[1] === 'ChatGPT連接' && /^Gemini\d+ 月 \d+ 日連接・(今天 \d\d:\d\d|\d+ 月 \d+ 日) 用過移除$/.test(acct.rows[2]) && /^指令列工具\d+ 月 \d+ 日連接移除$/.test(acct.rows[3]) && acct.p === 0, acct);
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.scrollIntoView({ block: 'center' }); await __still(); const cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: [...c.querySelectorAll('.set-line button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= cr.right + 0.5 && r.left >= cr.left; }), rows: x.rows.length }; });
+    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); c.scrollIntoView({ block: 'center' }); await __still(); const cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: [...c.querySelectorAll('.set-line button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= cr.right + 0.5 && r.left >= cr.left; }), rows: x.rows.length }; });
     await A.shot(path.join(OUT, `cf-settings-apps-${w}.png`));
-    check(`N10 the rows fit at ${w}px`, a.overflow <= 0 && a.inside && a.rows === 6, a);
+    check(`N10 the rows fit at ${w}px`, a.overflow <= 0 && a.inside && a.rows === 4, a);
   }
   await A.size(1728, 1000); await steady(A, 1728);
-  let rm = await A.ev(async () => { await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const title = await __remove(c.querySelectorAll('.set-line')[4].querySelector('button')); const x = await __acct(); return { title, toast: __t.lastToast(), rows: x.rows }; });
+  let rm = await A.ev(async () => { await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); const title = await __remove(c.querySelectorAll('.set-line')[0].querySelector('button')); const x = await __acct(); return { title, toast: __t.lastToast(), rows: x.rows }; });
   const del = calls.filter(c => c.method === 'DELETE')[0] || {};
-  check('N11 removing an app asks first, then asks the connector to revoke it and the row disappears (the others stay)', rm.title === '移除「Claude」？' && rm.toast === '已移除' && del.path === '/api/grants/g1' && grants.length === 1 && rm.rows.length === 5 && /^gemini\.google\.com/.test(rm.rows[4]), { rm, del });
+  check('N11 removing an app asks first, then asks the connector to revoke it and that row turns back into "連接" in the same place (the others stay)', rm.title === '移除「Claude」？' && rm.toast === '已移除' && del.path === '/api/grants/g1' && grants.length === 1 && rm.rows.length === 4 && rm.rows[0] === 'Claude連接' && /^Gemini.*移除$/.test(rm.rows[2]), { rm, del });
   // 讀不到的時候（連不上）：照上次的樣子列，不會整排不見
   net.down = true;
   acct = await A.ev(async () => { cloud.linksAt = 0; return __acct(); });
   net.down = false;
-  check('N12 when the list of apps cannot be read the rows stay as they were (nothing disappears and comes back)', acct.rows.length === 5 && /^gemini\.google\.com/.test(acct.rows[4]), acct.rows);
+  check('N12 when the list of apps cannot be read the rows stay as they were (nothing disappears and comes back)', acct.rows.length === 4 && /^Gemini.*移除$/.test(acct.rows[2]), acct.rows);
 
   await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); });
   const out = await A.ev(async () => ({ kv: (await DB.get('kv', 'cloudLinks')) || null, links: cloud.links }));

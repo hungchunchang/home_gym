@@ -10,7 +10,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const imp = p => import(pathToFileURL(path.join(REPO, p)).href);
 const dev = await imp('server/dev.mjs'), { default: worker } = await imp('server/worker.mjs'), connectLib = await imp('server/lib/connect.mjs');
-export const { createConnect, connectRoute, CONNECT_SCHEMA, patternOk, redirectUrl, PROTOCOLS, REDIRECTS, VERSION } = connectLib;
+export const { createConnect, connectRoute, CONNECT_SCHEMA, patternOk, redirectUrl, PROTOCOLS, REDIRECTS, VERSION, aiName } = connectLib;
 export const lib = await imp('server/lib/index.mjs');
 
 const counter = new AsyncLocalStorage();
