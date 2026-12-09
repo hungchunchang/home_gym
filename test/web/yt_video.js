@@ -97,22 +97,22 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   let r = await ev(id => ({ yt: S.exercises.get(id).yt, auto: S.settings.autoplayDemo }), ids.sq);
   check('Y1 a plan file can give an exercise its demo video (address, title, a segment): it is kept on the exercise; "自動播放示範" is on (the default)', eq(r.yt, { id: 'AbCdEfGhIjK', title: '椅子坐站示範', from: 12, to: 47 }) && r.auto === true, r);
 
-  // ---------- 1. 動作頁：連結 YouTube 影片 ----------
-  r = await ev(async id => { await __t.go('#/exercise/' + id); const box = document.querySelector('#main .yt-box');
-    return { h3: box && box.querySelector('h3').textContent, btns: box ? [...box.querySelectorAll('button')].map(b => b.textContent.trim()) : null, yt: !!(box && box.querySelector('.yt')) }; }, ids.pl);
-  check('Y2 an exercise with no demo video: its page has a "示範影片" section with one button, "連結 YouTube 影片"', r.h3 === '示範影片' && eq(r.btns, ['連結 YouTube 影片']) && !r.yt, r);
+  // ---------- 1. 動作頁：連結 YouTube 影片（「示範」分頁的「改示範」） ----------
+  r = await ev(async id => { await __t.go('#/exercise/' + id); const pane = document.querySelector('#main #exp-demo');
+    return { photo: !!pane.querySelector('.exf-photo img'), strip: pane.querySelectorAll('.exd-tb').length, yt: !!pane.querySelector('.yt'), btns: [...pane.querySelectorAll('.ex-under > button')].map(b => b.textContent.trim()) }; }, ids.pl);
+  check('Y2 an exercise with no demo video: its 示範 shows the photos, with 改示範 under them', r.photo && r.strip === 2 && !r.yt && eq(r.btns, ['改示範']), r);
   r = await ev(async () => {
-    await __t.click('連結 YouTube 影片'); const m = __t.modal(), url = m.querySelector('input[aria-label="YouTube 網址"]'), to = m.querySelector('input[aria-label="播到哪裡"]');
-    const ok = [...m.querySelectorAll('.modal-actions button, button')].find(b => b.textContent.trim() === '連結');
-    const st = () => ({ err: !m.querySelector('.yt-err').hidden, bad: url.classList.contains('bad'), ok: !ok.disabled, len: m.querySelector('.yt-len').textContent, lenErr: m.querySelector('.yt-len').classList.contains('err'), from: m.querySelector('input[aria-label="從哪裡開始"]').value });
+    await __t.click('改示範'); const m = __t.modal(), url = m.querySelector('input[aria-label="YouTube 網址"]'), ok = m.querySelector('.modal-foot .btn-primary');
+    const st = () => ({ err: !m.querySelector('.yt-err').hidden, bad: url.classList.contains('bad'), ok: !ok.disabled, okText: ok.textContent, yt: m.querySelector('.dm-opt').getAttribute('aria-pressed'), len: m.querySelector('.yt-len').textContent, from: m.querySelector('input[aria-label="從哪裡開始"]').value });
     const s0 = st(); __set(url, 'https://example.com/watch?v=abc'); const s1 = st(); await __t.frames(2);
     return { title: m.querySelector('h2').textContent, labels: [...m.querySelectorAll('.field > label')].map(l => l.textContent), s0, s1, errText: m.querySelector('.yt-err').textContent, over: __t.overflow() };
   });
-  check('Y3 the link dialog: "連結 YouTube 影片｜<exercise>", fields YouTube 網址 / 名稱 / 只播一段; "連結" stays greyed out until there is an address; an address that is not a video shows "這不是一支影片的網址" and keeps it greyed out',
-    r.title === '連結 YouTube 影片｜影片測試平板' && eq(r.labels, ['YouTube 網址', '名稱', '只播一段']) && !r.s0.err && !r.s0.ok && r.s1.err && r.s1.bad && !r.s1.ok && r.errText === '這不是一支影片的網址' && r.over === 0, r);
+  check('Y3 改示範: "改示範｜<exercise>", YouTube not ticked yet (the button says 存好了), fields YouTube 網址 / 名稱 / 只播一段; typing an address ticks YouTube and the button becomes "連結", greyed out while the address is not a video ("這不是一支影片的網址")',
+    r.title === '改示範｜影片測試平板' && eq(r.labels, ['YouTube 網址', '名稱', '只播一段']) && r.s0.yt === 'false' && r.s0.ok && r.s0.okText === '存好了' && !r.s0.err
+      && r.s1.yt === 'true' && r.s1.okText === '連結' && r.s1.err && r.s1.bad && !r.s1.ok && r.errText === '這不是一支影片的網址' && r.over === 0, r);
   await shot('ex-bad-1728');
   r = await ev(async () => {
-    const m = __t.modal(), url = m.querySelector('input[aria-label="YouTube 網址"]'), to = m.querySelector('input[aria-label="播到哪裡"]'), ok = [...m.querySelectorAll('button')].find(b => b.textContent.trim() === '連結');
+    const m = __t.modal(), url = m.querySelector('input[aria-label="YouTube 網址"]'), to = m.querySelector('input[aria-label="播到哪裡"]'), ok = m.querySelector('.modal-foot .btn-primary');
     const st = () => ({ err: !m.querySelector('.yt-err').hidden, ok: !ok.disabled, len: m.querySelector('.yt-len').textContent, lenErr: m.querySelector('.yt-len').classList.contains('err'), from: m.querySelector('input[aria-label="從哪裡開始"]').value });
     __set(url, 'https://youtu.be/PlankVid001?t=5'); const s2 = st(); __set(to, '0:35'); const s3 = st(); __set(to, '0:03'); const s4 = st(); __set(to, '半分鐘'); const s5 = st();
     __set(to, '0:35'); __set(m.querySelector('input[aria-label="名稱"]'), '平板示範'); await __t.frames(2); return { s2, s3, s4, s5, s6: st(), span: actSpan(30) };
@@ -121,16 +121,17 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
     !r.s2.err && r.s2.ok && r.s2.from === '0:05' && r.s3.len === r.span && !r.s3.lenErr && r.s3.ok && r.s4.lenErr && r.s4.len === '「到」要比「從」晚' && !r.s4.ok && r.s5.lenErr && r.s5.len === '時間寫成 0:12 這樣' && !r.s5.ok && r.s6.ok, r);
   await shot('ex-modal-1728');
   r = await ev(async id => {
-    await __t.click('連結', __t.modal()); await __t.until(() => !__t.modal() && document.querySelector('#main .yt-box .yt'), 3000); await __t.frames(2);
-    const box = document.querySelector('#main .yt-box');
-    return { yt: S.exercises.get(id).yt, toast: __t.lastToast(), v: __yv(box.querySelector('.yt')), title: (box.querySelector('.yt-title') || {}).textContent, btns: [...box.querySelectorAll('.row button')].map(b => b.textContent.trim()), frames: __yt.frames.length, players: __yt.players.length, net: __ytNet(), other: __yt.other };
+    await __t.click('連結', __t.modal()); await __t.until(() => !__t.modal() && document.querySelector('#main #exp-demo .yt'), 3000); await __t.frames(2);
+    const pane = document.querySelector('#main #exp-demo');
+    return { yt: S.exercises.get(id).yt, toast: __t.lastToast(), v: __yv(pane.querySelector('.yt')), tag: (pane.querySelector('.yt-tag') || {}).textContent, strip: [...pane.querySelectorAll('.exd-tb')].map(b => b.querySelector('img') ? 'photo' : 'yt'),
+      frames: __yt.frames.length, players: __yt.players.length, net: __ytNet(), other: __yt.other };
   }, ids.pl);
-  check('Y5 "連結" saves the video on the exercise (id, name, segment) and the section shows a player that is not loaded yet: a play button "播放 YouTube 影片「平板示範」", "YouTube・0:05–0:35", the name and the segment under it, 換一支 / 拿掉; nothing has been asked of YouTube (no frame, no player, no request, no thumbnail)',
-    eq(r.yt, { id: 'PlankVid001', title: '平板示範', from: 5, to: 35 }) && r.toast === '示範影片連好了' && r.v.cls === 'yt' && r.v.poster === '播放 YouTube 影片「平板示範」' && r.v.cap === 'YouTube・0:05–0:35'
-      && r.title === '平板示範0:05–0:35' && eq(r.btns, ['換一支', '拿掉']) && r.frames === 0 && r.players === 0 && r.net.length === 0 && r.other.length === 0, r);
+  check('Y5 "連結" saves the video on the exercise (id, name, segment) and the frame shows a player that is not loaded yet: a play button "播放 YouTube 影片「平板示範」", the segment it repeats (0:05–0:35), "YouTube・平板示範", then the photos in the row under it; nothing has been asked of YouTube (no frame, no player, no request, no thumbnail)',
+    eq(r.yt, { id: 'PlankVid001', title: '平板示範', from: 5, to: 35 }) && r.toast === '示範影片連好了' && r.v.cls === 'yt' && r.v.poster === '播放 YouTube 影片「平板示範」' && r.v.cap === 'YouTube・平板示範' && r.tag === '0:05–0:35'
+      && eq(r.strip, ['yt', 'photo', 'photo']) && r.frames === 0 && r.players === 0 && r.net.length === 0 && r.other.length === 0, r);
   await shot('ex-linked-1728');
   r = await ev(async () => {
-    const y = document.querySelector('#main .yt-box .yt'), r0 = __r(y); y.querySelector('.yt-poster').click(); await __t.until(() => y.querySelector('iframe'), 2000); await __t.frames(2);
+    const y = document.querySelector('#main #exp-demo .yt'), r0 = __r(y); y.querySelector('.yt-poster').click(); await __t.until(() => y.querySelector('iframe'), 2000); await __t.frames(2);
     const v = __yv(y), pl = __yt.last(); __yt.end(); return { v, r0, seeks: pl.seeks, plays: pl.plays, el: pl.el === y.querySelector('iframe'), net: __ytNet(), other: __yt.other };
   });
   let f = r.v.frame && frameOf(r.v.frame.src);
@@ -139,17 +140,18 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
       && r.v.frame.now === 'about:blank' && r.v.frame.ref === 'strict-origin-when-cross-origin' && /autoplay/.test(r.v.frame.allow) && /fullscreen/.test(r.v.frame.allow) && r.el && same(r.v.r, r.r0) && r.net.length === 0 && r.other.length === 0, { v: r.v, f, r0: r.r0 });
   check('Y7 when the segment ends it goes back to its start and plays again (loops)', eq(r.seeks, [5]) && r.plays === 1, r);
   r = await ev(async () => {
-    await __t.click('換一支'); const m = __t.modal(), val = l => m.querySelector(`input[aria-label="${l}"]`).value;
-    const o = { url: val('YouTube 網址'), name: val('名稱'), from: val('從哪裡開始'), to: val('播到哪裡') }; await __t.click('取消', m); return o;
+    await __t.click('改示範'); const m = __t.modal(), val = l => m.querySelector(`input[aria-label="${l}"]`).value;
+    const o = { url: val('YouTube 網址'), name: val('名稱'), from: val('從哪裡開始'), to: val('播到哪裡'), tiles: [...m.querySelectorAll('.dm-opt')].map(b => b.getAttribute('aria-pressed')) }; await __t.click('取消', m); return o;
   });
-  check('Y8 換一支 opens the same dialog filled in with what is saved', eq(r, { url: 'https://www.youtube.com/watch?v=PlankVid001', name: '平板示範', from: '0:05', to: '0:35' }), r);
+  check('Y8 改示範 opens the same dialog filled in with what is saved, YouTube and the library photos both ticked', eq(r, { url: 'https://www.youtube.com/watch?v=PlankVid001', name: '平板示範', from: '0:05', to: '0:35', tiles: ['true', 'true', 'false'] }), r);
   r = await ev(async id => {
-    await __t.click('拿掉'); await __t.until(() => !document.querySelector('#main .yt-box .yt'), 2000); const a = { yt: S.exercises.get(id).yt || null, toast: __t.lastToast(), btns: [...document.querySelectorAll('#main .yt-box button')].map(b => b.textContent.trim()) };
-    await __t.click('連結 YouTube 影片'); const m = __t.modal(); __set(m.querySelector('input[aria-label="YouTube 網址"]'), 'https://www.youtube.com/shorts/PlankVid001'); await __t.click('連結', m);
-    await __t.until(() => document.querySelector('#main .yt-box .yt'), 2000); return { a, b: S.exercises.get(id).yt };
+    await __t.click('改示範'); let m = __t.modal(); m.querySelector('.dm-opt').click(); await __t.frames(2); await __t.click('存好了', m); await __t.until(() => !__t.modal(), 2000);
+    const a = { yt: S.exercises.get(id).yt || null, toast: __t.lastToast(), yt2: !!document.querySelector('#main #exp-demo .yt'), photo: !!document.querySelector('#main #exp-demo .exf-photo img') };
+    await __t.click('改示範'); m = __t.modal(); __set(m.querySelector('input[aria-label="YouTube 網址"]'), 'https://www.youtube.com/shorts/PlankVid001'); await __t.frames(2); await __t.click('連結', m);
+    await __t.until(() => document.querySelector('#main #exp-demo .yt'), 2000); return { a, b: S.exercises.get(id).yt };
   }, ids.pl);
-  check('Y9 拿掉 takes the video off the exercise (back to "連結 YouTube 影片"); a /shorts/ address works too, with no name and no segment',
-    r.a.yt === null && r.a.toast === '拿掉示範影片了' && eq(r.a.btns, ['連結 YouTube 影片']) && eq(r.b, { id: 'PlankVid001' }), r);
+  check('Y9 unticking YouTube and 存好了 takes the video off the exercise (the photos are the demo again); a /shorts/ address works too, with no name and no segment',
+    r.a.yt === null && r.a.toast === '示範改好了' && !r.a.yt2 && r.a.photo && eq(r.b, { id: 'PlankVid001' }), r);
 
   // ---------- 2. 編輯課表：＋ 跟著影片做 ----------
   r = await ev(async id => {
@@ -306,15 +308,15 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   // ---------- 6. 不能在這裡播 ----------
   await p.reload('#/exercise/' + ids.sq); await ev(HELP);
   r = await ev(async () => {
-    await __t.until(() => document.querySelector('#main .yt-box .yt-poster'), 3000); const y = document.querySelector('#main .yt-box .yt'), r0 = __r(y);
+    await __t.until(() => document.querySelector('#main #exp-demo .yt-poster'), 3000); const y = document.querySelector('#main #exp-demo .yt'), r0 = __r(y);
     y.querySelector('.yt-poster').click(); await __t.until(() => y.querySelector('iframe'), 2000); __yt.fail(150); await __t.frames(2);
     return { r0, v: __yv(y), want: ytWatch('AbCdEfGhIjK', 12) };
   });
   check('Y30 a video that may not be played here (YouTube says so): the box keeps its size, a strip at the top "這支影片不能在這裡播" with "到 YouTube 看" (opens the video at the segment, new tab, no referrer), the exercise\'s photos under it',
     r.v.cls === 'yt bad' && r.v.bad && r.v.bad.role === 'alert' && r.v.bad.text === '這支影片不能在這裡播' && r.v.bad.go === r.want && r.v.bad.target === '_blank' && r.v.bad.rel === 'noopener noreferrer' && r.v.fb === 2 && same(r.v.r, r.r0) && !r.v.frame, r);
   await shot('demo-bad-1728');
-  await at(390, 844, 'demo-bad-390', '#main .yt-box');
-  r = await ev(() => ({ v: __yv('#main .yt-box .yt'), long: getComputedStyle(document.querySelector('#main .yt-long')).display, over: __t.overflow() }));
+  await at(390, 844, 'demo-bad-390', '#main #exp-demo');
+  r = await ev(() => ({ v: __yv('#main #exp-demo .yt'), long: getComputedStyle(document.querySelector('#main .yt-long')).display, over: __t.overflow() }));
   check('Y31 on a phone the strip is shorter ("不能在這裡播") and fits', r.long === 'none' && r.v.bad.shown === '不能在這裡播' && r.over === 0, r);
   await at(1728, 1000);
   await start();

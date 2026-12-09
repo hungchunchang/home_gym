@@ -9,6 +9,7 @@ const PHOTO = fs.readdirSync(path.join(__dirname, '..', '..', '圖示'), { withF
 const { open, sleep } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
 const { SITE_DIR } = prepare(); const OUT = outDir('main');
 const FILE = path.join(SITE_DIR, '運動筆記.html');
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const addN = (d, n) => { const [y, m, dd] = d.split('-').map(Number); const x = new Date(y, m - 1, dd + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 /* 假課表：三份，照週次排，最新那一份是「這一週」的；每一份都是週六「陪練」、週三「自主訓練」 */
@@ -191,13 +192,19 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
 
   // ---------- G. 自己上傳示意照片 ----------
   const EX = await ev(() => { const pl = [...S.plans.values()].find(x => x.title === __T.T3); const withCat = pl.sessions[0].items.map(i => S.exercises.get(i.exerciseId)).find(e => catOf(e)); const noCat = pl.sessions[0].items.map(i => S.exercises.get(i.exerciseId)).find(e => !catOf(e)); return { a: withCat.id, an: withCat.name, b: noCat && noCat.id }; });
-  await ev(async id => { await __t.go('#/exercise/' + id); }, EX.a);
-  pg = await ev(() => ({ btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 12)) }));
-  check('G1 the photo block offers "upload my own" next to the library choices', pg.btns.includes('上傳自己的照片') && pg.btns.includes('換一組照片') && pg.imgs.length === 2 && pg.imgs.every(s => s.startsWith(PHOTO)), pg);
+  await ev(async id => {
+    /* 動作頁「示範」：下面一排小圖裡的照片、框裡的照片；「改示範」視窗上面三種來源 */
+    window.__demo = () => ({ imgs: [...document.querySelectorAll('#main .exd-tb img')].map(i => i.getAttribute('src')), frame: (document.querySelector('#main #exp-demo .exf-photo img') || { getAttribute: () => null }).getAttribute('src'), empty: !!document.querySelector('#main #exp-demo .exf-empty') });
+    window.__tiles = () => { const m = [...document.querySelectorAll('#modal-root .modal')].find(x => x.querySelector('.dm-src')); return m ? [...m.querySelectorAll('.dm-opt')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '✓' : '')) : null; };
+    window.__tile = async name => { const b = [...document.querySelectorAll('#modal-root .dm-opt')].find(x => x.textContent.trim() === name); b.click(); await __t.idle(200); };
+    window.__demoEdit = async x => { exTabOf.clear(); await __t.go('#/exercise/' + x); await __t.until(() => document.querySelector('#main .ex-tabs')); await __t.click(document.querySelector('#main #exp-demo .exf-empty') ? '加示範' : '改示範'); };
+    await __t.go('#/exercise/' + id); }, EX.a);
+  pg = await ev(async id => { const a = __demo(); await __demoEdit(id); return { ...a, tiles: __tiles() }; }, EX.a);
+  check('G1 示範 shows the library photos; 改示範 offers "自己的照片" next to the library photos', eq(pg.tiles.slice(1), ['動作庫的照片✓', '自己的照片']) && pg.imgs.length === 2 && pg.imgs.every(s => s.startsWith(PHOTO)) && (pg.frame || '').startsWith(PHOTO), pg);
   await ev(async () => {
     window.__mk = async (w, hh, type, name) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, w / 2, hh); g.fillStyle = '#36c'; g.fillRect(w / 2, hh / 3, w / 2, hh / 3); const b = await new Promise(r => c.toBlob(r, type, 0.9)); return new File([b], name, { type }); };
     window.__put = async (file) => { const inp = __t.modal().querySelector('input[type=file]'); const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new Event('change')); await __t.idle(1000); await __t.until(() => !__t.modal().querySelector('.ph-add') || !/處理中/.test(__t.modal().textContent), 6000, 25); await __t.idle(150); };
-    await __t.click('上傳自己的照片');
+    await __tile('自己的照片');
   });
   mt = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, add: [...m.querySelectorAll('.ph-add')].map(b => [b.textContent, b.disabled]), foot: [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent) }; });
   check('G2 the dialog has two photo slots (the second waits for the first) and Save / Cancel', mt.title.startsWith('自己的示意照片') && mt.add.length === 2 && mt.add[0][1] === false && mt.add[1][1] === true && mt.foot.join('|') === '取消|存起來', mt);
@@ -208,8 +215,9 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await p.shot(path.join(OUT, 'photo-dialog-1728.png'));
   check('G4 nothing is saved until "Save" is pressed', (await ev(id => !S.exercises.get(id).photos, EX.a)) === true);
   await ev(async () => { await __t.click('存起來', __t.modal()); await __t.idle(400); });
-  st = await ev(async id => { const ex = S.exercises.get(id), db = await DB.get('exercises', id); return { mem: (ex.photos || []).length, db: (db.photos || []).length, bytes: (db.photos || []).reduce((a, x) => a + x.length, 0), page: [...document.querySelectorAll('.illus2 img')].map(i => i.src.slice(0, 15)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent), toast: __t.lastToast(), cat: ex.catalogId, linked: !!catOf(ex) }; }, EX.a);
-  check('G5 saved on the exercise (memory and storage); the page now shows the two own photos and one "change my photos" button', st.mem === 2 && st.db === 2 && st.page.length === 2 && st.page.every(s => s === 'data:image/jpeg') && st.btns.join('|') === '換自己的照片' && st.linked, { ...st, bytes: st.bytes });
+  st = await ev(async id => { const ex = S.exercises.get(id), db = await DB.get('exercises', id), tiles = __tiles(); await __t.click('取消', __t.modal()); await __t.idle(200);
+    return { mem: (ex.photos || []).length, db: (db.photos || []).length, bytes: (db.photos || []).reduce((a, x) => a + x.length, 0), page: __demo().imgs.map(s => s.slice(0, 15)), frame: (__demo().frame || '').slice(0, 15), tiles, toast: __t.lastToast(), cat: ex.catalogId, linked: !!catOf(ex) }; }, EX.a);
+  check('G5 saved on the exercise (memory and storage); 自己的照片 is ticked and the page now shows the two own photos', st.mem === 2 && st.db === 2 && st.page.length === 2 && st.page.every(s => s === 'data:image/jpeg') && st.frame === 'data:image/jpeg' && st.tiles[2] === '自己的照片✓' && st.linked, { ...st, bytes: st.bytes });
   await p.shot(path.join(OUT, 'exercise-own-1728.png'));
   await ev(async () => { await __t.go('#/library'); });
   pg = await ev(name => { const card = [...document.querySelectorAll('.ex-card')].find(c => c.querySelector('h3').textContent === name); const im = card && card.querySelector('.thumb img'); return im ? im.getAttribute('src').slice(0, 15) : null; }, EX.an);
@@ -218,25 +226,25 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async d => { homeSel.date = d; await __t.go('#/'); }, WED);
   pg = await ev(id => { const row = [...document.querySelectorAll('.hx-row')].find(r => r.getAttribute('href') === '#/exercise/' + id); const im = row && row.querySelector('.hx-thumb img'); return im ? im.getAttribute('src').slice(0, 15) : null; }, EX.a);
   check('G7 the training-plan list uses the own photo', pg === 'data:image/jpeg', pg);
-  await ev(async id => { await __t.go('#/exercise/' + id); await __t.click('換自己的照片'); await __t.click('拿掉', __t.modal().querySelectorAll('.ph-slot')[1]); await __t.click('存起來', __t.modal()); await __t.idle(300); }, EX.a);
-  pg = await ev(id => ({ n: S.exercises.get(id).photos.length, one: !!document.querySelector('.illus2.one'), imgs: document.querySelectorAll('.illus2 img').length }), EX.a);
-  check('G8 removing one leaves a single, full-width photo', pg.n === 1 && pg.one && pg.imgs === 1, pg);
-  await ev(async () => { await __t.click('換自己的照片'); __t.modal().querySelector('.ph-slot .btn').click(); await __put(new File(['not an image'], 'x.jpg', { type: 'image/jpeg' })); });
+  await ev(async id => { await __demoEdit(id); await __tile('自己的照片'); await __t.click('拿掉', __t.modal().querySelectorAll('.ph-slot')[1]); await __t.click('存起來', __t.modal()); await __t.idle(300); }, EX.a);
+  pg = await ev(id => ({ n: S.exercises.get(id).photos.length, d: __demo() }), EX.a);
+  check('G8 removing one leaves a single photo filling the frame (no row of small pictures)', pg.n === 1 && (pg.d.frame || '').startsWith('data:image/jpeg') && pg.d.imgs.length === 0, pg);
+  await ev(async () => { await __tile('自己的照片'); __t.modal().querySelector('.ph-slot .btn').click(); await __put(new File(['not an image'], 'x.jpg', { type: 'image/jpeg' })); });
   mt = await ev(() => ({ toast: __t.lastToast(), imgs: __t.modal().querySelectorAll('.ph-slot > img').length, save: __t.find('存起來', __t.modal()).disabled }));
   check('G9 a file that is not a real photo is refused with a message and the old photo stays', mt.toast.includes('讀不出來') && mt.imgs === 1 && mt.save === false, mt);
   await ev(async () => { await __t.click('拿掉', __t.modal()); await __t.click('存起來', __t.modal()); await __t.idle(300); });
-  pg = await ev(id => ({ has: 'photos' in S.exercises.get(id), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 3)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent) }), EX.a);
-  check('G10 removing all own photos goes back to the library photos', !pg.has && pg.imgs.length === 2 && pg.imgs.every(s => s === PHOTO.slice(0, 3)) && pg.btns.includes('上傳自己的照片'), pg);
+  pg = await ev(async id => { const o = { has: 'photos' in S.exercises.get(id), tiles: __tiles() }; await __t.click('取消', __t.modal()); await __t.idle(200); o.imgs = __demo().imgs.map(s => s.slice(0, 3)); return o; }, EX.a);
+  check('G10 removing all own photos goes back to the library photos', !pg.has && pg.imgs.length === 2 && pg.imgs.every(s => s === PHOTO.slice(0, 3)) && pg.tiles[2] === '自己的照片', pg);
   if (EX.b) {
     await ev(async id => { await __t.go('#/exercise/' + id); }, EX.b);
-    pg = await ev(() => ({ text: document.querySelector('.ex-detail .card').textContent.includes('這個動作還沒有示意照片'), btns: [...document.querySelectorAll('.ex-detail .card .btn')].filter(b => !b.closest('.yt-box')).map(b => b.textContent) }));
-    check('G11 an exercise with no library photo can also get its own photo', pg.text && pg.btns.includes('上傳自己的照片') && pg.btns.includes('從動作庫選一組'), pg);
-    await ev(async () => { await __t.click('從動作庫選一組'); });
-    mt = await ev(() => [...__t.modal().querySelectorAll('.modal-foot .btn')].map(b => b.textContent));
-    check('G12 the library picker also offers "upload my own"', mt.includes('上傳自己的照片'), mt);
-    await ev(async () => { await __t.click('上傳自己的照片', __t.modal()); __t.modal().querySelectorAll('.ph-add')[0].click(); await __put(await __mk(800, 600, 'image/jpeg', 'c.jpg')); await __t.click('存起來', __t.modal()); await __t.idle(300); });
-    pg = await ev(id => ({ n: (S.exercises.get(id).photos || []).length, one: !!document.querySelector('.illus2.one') }), EX.b);
-    check('G13 uploaded from the picker and shown', pg.n === 1 && pg.one, pg);
+    pg = await ev(async id => { const d = __demo(); await __demoEdit(id); return { d, tiles: __tiles() }; }, EX.b);
+    check('G11 an exercise with no library photo: an empty frame with 加示範, whose window offers 動作庫的照片 and 自己的照片 (neither ticked)', pg.d.empty && eq(pg.tiles.slice(1), ['動作庫的照片', '自己的照片']), pg);
+    await ev(async () => { await __tile('動作庫的照片'); });
+    mt = await ev(() => ({ t: __t.modal().querySelector('h2').textContent, foot: [...__t.modal().querySelectorAll('.modal-foot .btn')].map(b => b.textContent) }));
+    check('G12 動作庫的照片 opens the library picker (just to pick; 取消 goes back)', eq(mt.foot, ['取消']), mt);
+    await ev(async () => { await __t.click('取消', __t.modal()); await __tile('自己的照片'); __t.modal().querySelectorAll('.ph-add')[0].click(); await __put(await __mk(800, 600, 'image/jpeg', 'c.jpg')); await __t.click('存起來', __t.modal()); await __t.idle(300); });
+    pg = await ev(async id => { const o = { tiles: __tiles(), foot: [...__t.modal().querySelectorAll('.modal-foot .btn')].map(b => b.textContent) }; await __t.click('存好了', __t.modal()); await __t.idle(300); return { ...o, n: (S.exercises.get(id).photos || []).length, d: __demo(), yt: S.exercises.get(id).yt || null }; }, EX.b);
+    check('G13 uploaded from 改示範 and shown in the frame; with no YouTube address the window can just be closed with 存好了', pg.n === 1 && (pg.d.frame || '').startsWith('data:image/jpeg') && eq(pg.tiles, ['YouTube 影片', '動作庫的照片', '自己的照片✓']) && pg.foot.includes('存好了') && pg.yt === null, pg);
   }
 
   // ---------- H. 備份帶著排好的日子和自己的照片 ----------

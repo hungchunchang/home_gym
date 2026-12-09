@@ -1,4 +1,4 @@
-// 文字和聲音筆記（D39）：動作頁的「寫字」「錄聲音」和所有筆記的清單、錄聲音的視窗（錄的時候、錄好了、麥克風沒有打開、最長 3 分鐘）、
+// 文字和聲音筆記（D39）：動作頁「我的筆記」的「寫字」「錄聲音」（都在左邊的框裡）和筆記清單、錄聲音（錄的時候、錄好了、麥克風沒有打開、最長 3 分鐘）、
 // 訓練時這個動作最近的筆記（沒有影片放在中間、有影片放在下面一排）、組間休息和做完了的「說一句」「寫一句」、完成頁的心得（影片或聲音＋文字）、
 // 紀錄頁的小記號和右邊這一天的筆記、備份裡有文字筆記；三種寬度不會往旁邊多出來、按了之後東西不會跳；不用語音辨識、不跳出瀏覽器的對話框。
 // 直接用瀏覽器打開 SITE_DIR 裡的 運動筆記.html（沒有雲端）。相機和麥克風是 Chrome 假的那一組；瀏覽器是靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
@@ -27,20 +27,43 @@ const HELP = () => {
   /* 麥克風：可以假裝被拒絕 */
   window.__gum = []; const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = c => { window.__gum.push(Object.keys(c || {}).sort().join(',')); if (window.__deny) return Promise.reject(new DOMException('拒絕', 'NotAllowedError')); return g(c); };
-  /* 錄聲音的視窗現在的樣子 */
+  /* 錄聲音：訓練時是一個視窗；動作頁「我的筆記」是在左邊的框裡（沒有標題，按鈕在框下面） */
+  window.__vrBox = () => {
+    const m = __t.modal(); if (m && m.querySelector('.vr')) return { root: m, foot: m.querySelector('.modal-foot'), title: m.querySelector('h2').textContent, x: !!m.querySelector('.modal-x') };
+    const f = q('#main .exf-rec'); return f ? { root: f, foot: q('#main .exn-view .ex-acts'), title: null, x: false } : null;
+  };
   window.__vr = () => {
-    const m = __t.modal(); if (!m || !m.querySelector('.vr')) return null;
-    return { title: m.querySelector('h2').textContent, btn: (m.querySelector('.vr-btn') || {}).textContent || null, off: !!m.querySelector('.vr-btn.off'), time: (m.querySelector('.vr-time') || {}).textContent || null,
+    const b = __vrBox(); if (!b) return null; const m = b.root;
+    return { title: b.title, btn: (m.querySelector('.vr-btn') || {}).textContent || null, off: !!m.querySelector('.vr-btn.off'), time: (m.querySelector('.vr-time') || {}).textContent || null,
       bars: [...m.querySelectorAll('.vr-meter i')].map(i => parseInt(i.style.height, 10)), warn: (m.querySelector('.vr-warn b') || {}).textContent || null, warnBtn: __btns(m.querySelector('.vr-warn') || document.createElement('i')),
-      vc: (m.querySelector('.vr-main .vc .vc-t') || {}).textContent || null, foot: __btns(m.querySelector('.modal-foot')), x: !!m.querySelector('.modal-x'), box: r(m) };
+      vc: (m.querySelector('.vr-main .vc .vc-t') || {}).textContent || null, foot: __btns(b.foot), x: b.x, box: r(m) };
   };
   window.__rec = async (ms = 1300) => {
     await __t.until(() => __vr() && __vr().btn === '停', 8000); await __t.sleep(ms);
-    const during = __vr(); __t.modal().querySelector('.vr-btn').click();
+    const during = __vr(); __vrBox().root.querySelector('.vr-btn').click();
     await __t.until(() => __vr() && __vr().vc, 8000); await __t.frames(2); return { during, done: __vr() };
   };
-  window.__save = async () => { const m = __t.modal(); await __t.click('存好了', m); await __t.until(() => __t.modal() !== m, 8000); await __t.frames(3); };
-  window.__write = async text => { const m = __t.modal(), ta = m.querySelector('textarea'); ta.value = text; ta.dispatchEvent(new Event('input')); await __t.click('存好了', m); await __t.until(() => __t.modal() !== m, 3000); await __t.frames(2); };
+  window.__save = async () => {
+    const b = __vrBox();
+    if (b && !b.title) { await __t.click('存好了', b.foot); await __t.until(() => !q('#main .exf-rec'), 8000); await __t.frames(3); return; }
+    const m = __t.modal(); await __t.click('存好了', m); await __t.until(() => __t.modal() !== m, 8000); await __t.frames(3);
+  };
+  /* 寫字：訓練時是一個視窗；動作頁是左邊的框 */
+  window.__write = async text => {
+    const m = __t.modal();
+    if (!m || !m.querySelector('textarea')) { const ta = q('#main .exf-compose textarea'); ta.value = text; ta.dispatchEvent(new Event('input')); await __t.click('存好了', q('#main .exn-view .ex-acts')); await __t.until(() => !q('#main .exf-compose'), 3000); await __t.frames(2); return; }
+    const ta = m.querySelector('textarea'); ta.value = text; ta.dispatchEvent(new Event('input')); await __t.click('存好了', m); await __t.until(() => __t.modal() !== m, 3000); await __t.frames(2);
+  };
+  /* 動作頁「我的筆記」：分頁上的數字、框裡的東西、框下面、右邊的清單 */
+  window.__nt = () => {
+    const tab = [...document.querySelectorAll('#main .ex-tabs .rtab')].find(b => b.firstChild.textContent === '我的筆記'), v = q('#main .exn-view'), src = v && v.querySelector('.ex-src');
+    return { n: tab ? Number(tab.querySelector('small').textContent) : null, on: !!(tab && tab.classList.contains('on')), text: (v && v.querySelector('.exf-text .nt-text') || {}).textContent || null, vc: (v && v.querySelector('.exf-voice .vc-t') || {}).textContent || null,
+      ta: v ? v.querySelector('.exf-compose textarea') : null, src: src ? [src.querySelector('b').textContent, src.querySelector('span').textContent] : null, acts: __btns(v && v.querySelector('.ex-acts')),
+      add: __btns(q('#main .exn-add')), addOn: all('#main .exn-add .btn.on').map(b => b.textContent.trim()),
+      rows: all('#main .exn-r').map(x => [x.dataset.k, x.querySelector('.exn-rt > span').textContent, x.classList.contains('on')]), modal: !!__t.modal() };
+  };
+  window.__ntRow = async i => { all('#main .exn-r')[i].click(); await __t.frames(3); };
+  window.__ntMenu = async item => { q('#main .exn-view .ex-acts .mm-btn').click(); await __t.frames(2); const b = all('#main .exn-view .mm-it').find(x => x.textContent.trim() === item); if (!b) throw new Error('選單裡沒有 ' + item); b.click(); await __t.frames(2); };
   /* 用假的麥克風錄一小段，當成以前錄的聲音 */
   window.__oldVoice = async (exId, at) => {
     const st = await g({ audio: true }); const rec = new MediaRecorder(st), ch = [];
@@ -95,56 +118,52 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     await p.size(1728, 1000); await ev(() => __t.frames(3));
   };
 
-  // ---------- 1. 動作頁：寫字 ----------
-  let r = await ev(async id => { await __t.go('#/exercise/' + id); await __t.until(() => document.querySelector('#main .ex-detail'), 4000); await __t.frames(2);
-    const sec = [...document.querySelectorAll('#main .sec h2')].map(x => x.textContent);
-    return { btns: __btns(document.querySelector('#main .nt-add')), sec }; }, ids.sq);
-  check('A1 the exercise page has "寫字" and "錄聲音" beside the video buttons, and its list is called "所有筆記（0）"', eq(r.btns, ['錄新的影片筆記', '上傳影片檔', '寫字', '錄聲音']) && r.sec.includes('所有筆記（0）'), r);
-  r = await ev(async () => { await __t.click('寫字'); const m = __t.modal(); return { title: m.querySelector('h2').textContent, ta: !!m.querySelector('textarea'), focus: document.activeElement === m.querySelector('textarea'), foot: __btns(m.querySelector('.modal-foot')), x: !!m.querySelector('.modal-x') }; });
-  check('A2 "寫字" opens the page\'s own window "寫筆記｜…" with a text box (focused) and 取消 / 存好了', r.title === '寫筆記｜筆記測試坐站' && r.ta && r.focus && eq(r.foot, ['取消', '存好了']) && !r.x, r);
-  await ev(() => { __t.modal().querySelector('textarea').value = '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。'; });
+  // ---------- 1. 動作頁「我的筆記」：寫字（在左邊的框裡） ----------
+  let r = await ev(async id => { await __t.go('#/exercise/' + id); await __t.until(() => document.querySelector('#main .ex-tabs'), 4000); [...document.querySelectorAll('#main .ex-tabs .rtab')].find(b => b.firstChild.textContent === '我的筆記').click(); await __t.frames(3); return __nt(); }, ids.sq);
+  check('A1 the exercise page\'s 我的筆記 has 錄影片 / 寫字 / 錄聲音 above its list; the tab says 0', r.on && eq(r.add, ['錄影片', '寫字', '錄聲音']) && r.n === 0 && r.rows.length === 0, r);
+  r = await ev(async () => { await __t.click('寫字'); const o = __nt(); return { ...o, ta: !!o.ta, focus: document.activeElement === o.ta }; });
+  check('A2 "寫字" turns the frame on the left into a text box (focused) with 取消 / 存好了 under it — no window', r.ta && r.focus && eq(r.acts, ['取消', '存好了']) && eq(r.addOn, ['寫字']) && r.src[1] === '寫字' && !r.modal, r);
+  await ev(() => { document.querySelector('#main .exf-compose textarea').value = '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。'; });
   await shots('a2-write');
   r = await ev(async () => { await __write('坐下時心裡數到 3 再站起來，膝蓋對準腳尖。'); const n = [...S.notes.values()]; const db = await DB.all('notes');
-    return { n: n.map(x => [x.text, x.exerciseId, x.date === ymd(), !!x.at]), db: db.length, h2: [...document.querySelectorAll('#main .sec h2')].map(x => x.textContent), card: (document.querySelector('#main .nt-card .nt-text') || {}).textContent }; });
-  check('A3 saved: one text note on this exercise for today (kept in the browser\'s database), listed with its text under "所有筆記（1）"',
-    eq(r.n, [['坐下時心裡數到 3 再站起來，膝蓋對準腳尖。', ids.sq, true, true]]) && r.db === 1 && r.h2.includes('所有筆記（1）') && r.card === '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。', r);
+    return { n: n.map(x => [x.text, x.exerciseId, x.date === ymd(), !!x.at]), db: db.length, nt: __nt() }; });
+  check('A3 saved: one text note on this exercise for today (kept in the browser\'s database), shown in the frame and first in the list; the tab says 1',
+    eq(r.n, [['坐下時心裡數到 3 再站起來，膝蓋對準腳尖。', ids.sq, true, true]]) && r.db === 1 && r.nt.n === 1 && r.nt.text === '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。' && eq(r.nt.rows, [['text', '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。', true]]), r);
 
-  // ---------- 2. 錄聲音 ----------
-  r = await ev(async () => { await __t.click('錄聲音'); const first = __vr(); const x = await __rec(1300); return { first, ...x, gum: __gum.slice() }; });
-  check('B1 "錄聲音" starts recording with one press (the microphone only): a big red "停", the time running out of 3:00, a level bar that moves; only 取消 below',
-    /^錄聲音｜筆記測試坐站$/.test(r.during.title) && r.during.btn === '停' && /^0:0[1-2] \/ 3:00$/.test(r.during.time) && r.during.bars.length === 14 && Math.max(...r.during.bars) > 4 && eq(r.during.foot, ['取消']) && !r.during.x && eq(r.gum, ['audio']), r);
-  check('B2 "停": the recording plays back in the same window (play button, length), with 重錄 / 存好了; the window keeps its size', r.done.vc && /^0:0\d$/.test(r.done.vc) && eq(r.done.foot, ['重錄', '存好了']) && eq(r.done.box, r.during.box), { during: r.during.box, done: r.done.box, vc: r.done.vc, foot: r.done.foot });
+  // ---------- 2. 錄聲音（在左邊的框裡） ----------
+  r = await ev(async () => { await __t.click('錄聲音'); const first = __vr(); const x = await __rec(1300); return { first, ...x, gum: __gum.slice(), addOn: __nt().addOn, modal: !!__t.modal() }; });
+  check('B1 "錄聲音" starts recording with one press in the frame (the microphone only): a big red "停", the time running out of 3:00, a level bar that moves; only 取消 under it; no window',
+    r.during.title === null && r.during.btn === '停' && /^0:0[1-2] \/ 3:00$/.test(r.during.time) && r.during.bars.length === 14 && Math.max(...r.during.bars) > 4 && eq(r.during.foot, ['取消']) && eq(r.addOn, ['錄聲音']) && !r.modal && eq(r.gum, ['audio']), r);
+  check('B2 "停": the recording plays back in the same frame (play button, length), with 重錄 / 存好了; the frame keeps its size', r.done.vc && /^0:0\d$/.test(r.done.vc) && eq(r.done.foot, ['重錄', '存好了']) && eq(r.done.box, r.during.box), { during: r.during.box, done: r.done.box, vc: r.done.vc, foot: r.done.foot });
   await shots('b2-voice-done');
-  r = await ev(async () => { await __t.click('重錄', __t.modal()); const x = await __rec(900); return x; });
+  r = await ev(async () => { await __t.click('重錄', __vrBox().foot); const x = await __rec(900); return x; });
   check('B3 "重錄" records again from 0:00', r.during.btn === '停' && /^0:0[01] \/ 3:00$/.test(r.during.time) && r.done.vc, r);
   r = await ev(async id => { await __save(); const ex = S.exercises.get(id), vs = [...S.videos.values()].filter(v => v.exerciseId === id);
-    return { vs: vs.map(v => [v.mime.split('/')[0], v.source, v.durationSec >= 1, !!v.thumb, v.logId]), blob: vs[0] && await DB.has('blobs', vs[0].id), prim: ex.primaryVideoId, vids: videosOf(id).length, h2: [...document.querySelectorAll('#main .sec h2')].map(x => x.textContent),
-      card: (document.querySelector('#main .nt-card .vc-t') || {}).textContent, chips: document.querySelectorAll('#main .vp-versions .vchip').length, alerts: __alerts }; }, ids.sq);
-  check('B4 "存好了": one voice note on this exercise (audio, from the microphone, its length, no picture), kept like a video (here in the browser), but not a video: not the main video, not in the video chips; listed under "所有筆記（2）"',
-    eq(r.vs, [['audio', 'mic', true, false, null]]) && r.blob && r.prim == null && r.vids === 0 && r.chips === 0 && r.h2.includes('所有筆記（2）') && /^0:0\d$/.test(r.card) && r.alerts === 0, r);
+    return { vs: vs.map(v => [v.mime.split('/')[0], v.source, v.durationSec >= 1, !!v.thumb, v.logId]), blob: vs[0] && await DB.has('blobs', vs[0].id), prim: ex.primaryVideoId, vids: videosOf(id).length, nt: __nt(), alerts: __alerts }; }, ids.sq);
+  check('B4 "存好了": one voice note on this exercise (audio, from the microphone, its length, no picture), kept like a video (here in the browser), but not a video: not the main video; it plays in the frame and is first in the list; the tab says 2',
+    eq(r.vs, [['audio', 'mic', true, false, null]]) && r.blob && r.prim == null && r.vids === 0 && r.nt.n === 2 && /^0:0\d$/.test(r.nt.vc) && eq(r.nt.rows.map(x => [x[0], x[2]]), [['voice', true], ['text', false]]) && r.alerts === 0, r);
   await ev(async () => { await __t.click('錄聲音'); await __t.until(() => __vr() && __vr().btn === '停', 8000); await __t.sleep(700); });
   await shots('b1-voice-recording');
-  await ev(async () => { await __t.click('取消', __t.modal()); await __t.until(() => !__t.modal(), 3000); });
+  await ev(async () => { await __t.click('取消', __vrBox().foot); await __t.until(() => !__vrBox(), 3000); });
   r = await ev(id => [...S.videos.values()].filter(v => v.exerciseId === id).length, ids.sq);
   check('B5 取消 while recording keeps nothing', r === 1, r);
 
   // 麥克風沒有打開
   r = await ev(async () => { window.__deny = true; await __t.click('錄聲音'); await __t.until(() => __vr() && __vr().warn, 4000); await __t.frames(2); return { vr: __vr(), alerts: __alerts }; });
-  check('B6 the microphone refused: a strip on top "麥克風沒有打開" with "再試一次", the button grey, and "改用寫的" / 關閉 below — no browser dialog',
+  check('B6 the microphone refused: a strip in the frame "麥克風沒有打開" with "再試一次", the button grey, and "改用寫的" / 關閉 under it — no browser dialog',
     r.vr.warn === '麥克風沒有打開' && eq(r.vr.warnBtn, ['再試一次']) && r.vr.off && r.vr.time === '0:00 / 3:00' && eq(r.vr.foot, ['改用寫的', '關閉']) && r.alerts === 0, r);
   await shots('b3-voice-refused');
-  r = await ev(async () => { window.__deny = false; await __t.click('再試一次', __t.modal()); const x = await __t.until(() => __vr() && __vr().btn === '停', 6000); await __t.click('取消', __t.modal()); await __t.until(() => !__t.modal(), 3000);
-    window.__deny = true; await __t.click('錄聲音'); await __t.until(() => __vr() && __vr().warn, 4000); await __t.click('改用寫的', __t.modal()); await __t.frames(3);
-    const m = __t.modal(); const o = { retried: !!x, title: m && m.querySelector('h2').textContent, ta: !!(m && m.querySelector('textarea')) }; await __t.click('取消', m); await __t.until(() => !__t.modal(), 3000); window.__deny = false; return o; });
-  check('B7 "再試一次" asks again and records; "改用寫的" closes it and opens the text window instead', r.retried && r.title === '寫筆記｜筆記測試坐站' && r.ta, r);
+  r = await ev(async () => { window.__deny = false; await __t.click('再試一次', __vrBox().root); const x = await __t.until(() => __vr() && __vr().btn === '停', 6000); await __t.click('取消', __vrBox().foot); await __t.until(() => !__vrBox(), 3000);
+    window.__deny = true; await __t.click('錄聲音'); await __t.until(() => __vr() && __vr().warn, 4000); await __t.click('改用寫的', __vrBox().foot); await __t.frames(3);
+    const o = { retried: !!x, ta: !!__nt().ta, addOn: __nt().addOn, modal: !!__t.modal() }; await __t.click('取消', document.querySelector('#main .exn-view .ex-acts')); window.__deny = false; return o; });
+  check('B7 "再試一次" asks again and records; "改用寫的" switches the frame to writing instead', r.retried && r.ta && eq(r.addOn, ['寫字']) && !r.modal, r);
 
   // 改一則文字筆記
-  r = await ev(async () => { const card = [...document.querySelectorAll('#main .nt-card')].find(c => c.querySelector('.nt-text')); await __t.click('改', card); const m = __t.modal();
-    return { title: m.querySelector('h2').textContent, val: m.querySelector('textarea').value, foot: __btns(m.querySelector('.modal-foot')) }; });
-  check('A4 "改" opens "改筆記｜…" with the text, and 刪除 / 存好了', r.title === '改筆記｜筆記測試坐站' && r.val === '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。' && eq(r.foot, ['刪除', '存好了']), r);
+  r = await ev(async () => { await __ntRow(__nt().rows.findIndex(x => x[0] === 'text')); await __t.click('改', document.querySelector('#main .exn-view .ex-acts')); const o = __nt(); return { val: o.ta && o.ta.value, src: o.src, acts: o.acts }; });
+  check('A4 "改" opens the note\'s text in the frame ("改筆記") with 取消 / 存好了', r.val === '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。' && r.src[1] === '改筆記' && eq(r.acts, ['取消', '存好了']), r);
   await shots('a3-edit');
-  r = await ev(async () => { await __write('坐下時數到 3 再站起來，膝蓋對準腳尖。'); const n = [...S.notes.values()][0]; return { text: n.text, edited: !!n.editedAt, card: (document.querySelector('#main .nt-card .nt-text') || {}).textContent }; });
-  check('A5 saved: the same note now has the new text (and when it was changed)', r.text === '坐下時數到 3 再站起來，膝蓋對準腳尖。' && r.edited && r.card === r.text, r);
+  r = await ev(async () => { await __write('坐下時數到 3 再站起來，膝蓋對準腳尖。'); const n = [...S.notes.values()][0]; return { text: n.text, edited: !!n.editedAt, shown: __nt().text }; });
+  check('A5 saved: the same note now has the new text (and when it was changed)', r.text === '坐下時數到 3 再站起來，膝蓋對準腳尖。' && r.edited && r.shown === r.text, r);
 
   // 最長 3 分鐘：把時鐘往後撥（不用真的等）
   r = await ev(async id => {
@@ -154,7 +173,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     const done = __vr(); await __save(); const v = [...S.videos.values()].filter(x => x.exerciseId === id).sort(byNewest)[0];
     const o = { done, dur: v.durationSec }; await deleteVideo(v.id); return o; }, ids.sq);
   check('B8 a recording stops by itself at 3:00 and is kept as 3 minutes long', r.dur === 180 && r.done.vc === '3:00' && eq(r.done.foot, ['重錄', '存好了']), r);
-  await ev(async id => { await __t.go('#/library'); await __t.go('#/exercise/' + id); await __t.until(() => document.querySelector('#main .nt-card'), 4000); window.scrollTo(0, 0); await __t.frames(2); }, ids.sq);
+  await ev(async id => { await __t.go('#/library'); await __t.go('#/exercise/' + id); await __t.until(() => document.querySelector('#main .exn-r'), 4000); window.scrollTo(0, 0); await __t.frames(2); }, ids.sq);
   await shots('a1-exercise-notes', { full: true });
 
   // ---------- 3. 訓練：這個動作最近的筆記 ----------
@@ -227,19 +246,18 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     eq(r.panel.rows, [['', 'text', '坐下時數到 3 再站起來，膝蓋對準腳尖。'], ['第 1 組後', 'voice', null], ['做完', 'text', '第 2 組膝蓋有點緊，下次先不加重量。']]) && eq(r.panel.link, [['看這個動作的所有筆記', '#/exercise/' + ids.sq]]) && r.over === 0, r.panel);
   await shots('e1-records', { full: true });
 
-  // ---------- 6. 回到動作頁：所有筆記都在一起；刪除 ----------
-  r = await ev(async id => { await __t.go('#/exercise/' + id); await __t.until(() => document.querySelector('#main .nt-card'), 4000); await __t.frames(2);
-    const cards = [...document.querySelectorAll('#main .vid-list > .card')].map(c => [c.querySelector('.vc') ? 'voice' : c.querySelector('.nt-text') ? 'text' : 'video', (c.querySelector('.muted.small') || {}).textContent || '']);
-    return { h2: [...document.querySelectorAll('#main .sec h2')].map(x => x.textContent), cards }; }, ids.sq);
-  check('F1 the exercise page lists every note, newest first: the text written at the end of training (訓練時・做完), the voice after set 1 (訓練時・第 1 組後), the voice and the text from its page',
-    r.h2.includes('所有筆記（4）') && eq(r.cards.map(c => c[0]), ['text', 'voice', 'voice', 'text']) && r.cards[0][1] === '訓練時・做完' && /^聲音・訓練時・第 1 組後・/.test(r.cards[1][1]) && /^聲音・[\d.]+ (KB|B|MB)$/.test(r.cards[2][1]), r);
-  r = await ev(async () => { const card = document.querySelectorAll('#main .vid-list > .card')[0]; await __t.click('刪除', card); const m = __t.modal(), o = { t: m.querySelector('h2').textContent }; await __t.click('刪除', m); await __t.frames(3);
+  // ---------- 6. 回到動作頁（紀錄頁的「看這個動作的所有筆記」直接到「我的筆記」）：所有筆記都在一起；刪除 ----------
+  r = await ev(async () => { const a = [...document.querySelectorAll('.rsplit > .rpanel a.rlink')].find(x => x.textContent === '看這個動作的所有筆記'); a.click(); await __t.until(() => document.querySelector('#main .exn-r'), 4000); await __t.frames(3);
+    const o = __nt(); await __ntRow(0); o.first = __nt().src; return o; });
+  check('F1 "看這個動作的所有筆記" opens 我的筆記, which lists every note newest first: the text written at the end of training, the voice after set 1 (訓練時・第 1 組後), the voice and the text from its page; the training one says 訓練時・做完 under the frame',
+    r.on && r.n === 4 && eq(r.rows.map(c => c[0]), ['text', 'voice', 'voice', 'text']) && r.rows[0][1] === '第 2 組膝蓋有點緊，下次先不加重量。' && r.rows[1][1] === '訓練時・第 1 組後' && r.rows[2][1] === '錄聲音' && eq(r.first, [r.first[0], '訓練時・做完']), r);
+  r = await ev(async () => { await __ntMenu('刪除這則筆記'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent }; await __t.click('刪除', m); await __t.frames(3);
     const l = [...S.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
-    return { ...o, note: l.items[0].note, h2: [...document.querySelectorAll('#main .sec h2')].map(x => x.textContent), alerts: __alerts }; });
-  check('F2 deleting the training\'s text note (in the page\'s own window) clears that exercise\'s note in the record', r.t === '刪除這則筆記？' && r.note === '' && r.h2.includes('所有筆記（3）') && r.alerts === 0, r);
-  r = await ev(async () => { const card = [...document.querySelectorAll('#main .vid-list > .card')].find(c => c.querySelector('.vc')); const id = [...S.videos.values()].filter(isVoice).sort(byNewest).find(v => !isRefl(v)).id;
-    await __t.click('刪除', card); await __t.click('刪除', __t.modal()); await __t.frames(3); return { gone: !S.videos.has(id), blob: await DB.has('blobs', id), h2: [...document.querySelectorAll('#main .sec h2')].map(x => x.textContent) }; });
-  check('F3 deleting a voice note removes it and its sound', r.gone && !r.blob && r.h2.includes('所有筆記（2）'), r);
+    return { ...o, note: l.items[0].note, n: __nt().n, alerts: __alerts }; });
+  check('F2 deleting the training\'s text note ("⋯" → 刪除這則筆記, in the page\'s own window) clears that exercise\'s note in the record', r.t === '刪除這則筆記？' && r.note === '' && r.n === 3 && r.alerts === 0, r);
+  r = await ev(async () => { const id = [...S.videos.values()].filter(isVoice).sort(byNewest).find(v => !isRefl(v)).id;
+    await __ntRow(__nt().rows.findIndex(x => x[1] === '訓練時・第 1 組後')); await __ntMenu('刪除這段聲音'); await __t.click('刪除', __t.modal()); await __t.frames(3); return { gone: !S.videos.has(id), blob: await DB.has('blobs', id), n: __nt().n }; });
+  check('F3 deleting a voice note ("⋯" → 刪除這段聲音) removes it and its sound', r.gone && !r.blob && r.n === 2, r);
 
   // ---------- 7. 備份、設定、不會發出聲音或用語音辨識 ----------
   r = await ev(() => { const b = backupData(); return { notes: b.notes.length, voices: b.videos.filter(isVoice).length, ext: extOf('audio/webm'), ext2: extOf('audio/mp4') }; });

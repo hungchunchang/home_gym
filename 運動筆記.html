@@ -320,9 +320,141 @@ table.tbl { width: 100%; border-collapse: collapse; }
 a.thumb-link { display: block; text-decoration: none; }
 .thumb .thumb-n { position: absolute; right: .35rem; bottom: .35rem; background: rgba(0,0,0,.72); color: #fff; font-size: .74rem; font-weight: 700; padding: .05rem .45rem; border-radius: .4rem; }
 .ex-detail { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-.vid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
-.vid-card { padding: .8rem; display: flex; flex-direction: column; gap: .55rem; }
-.vid-card.primary { border: 2px solid var(--primary); }
+/* ---------- 動作頁（D40 A）：名稱和「⋯」、三個分頁；左邊一個固定大小的框，右邊「怎麼做」或筆記清單 ---------- */
+.exh { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.exh-t { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.exh-t h1 { overflow-wrap: anywhere; }
+.rtabs.ex-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.15rem; }
+.ex-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
+.ex-col { min-width: 0; }
+.exf { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #26302c; color: #fff; display: grid; place-items: center; min-width: 0; }
+.exf-empty { background: transparent; border: 2px dashed var(--line-strong); color: var(--ink); }
+.exf-photo { background: #e6e9e1; }
+.exf-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.exf-yt { display: block; }
+.exf-yt > .yt { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.exf .yt-play { border: 0; background: rgba(255,255,255,.92); color: var(--ink); }
+.exf .yt-poster:hover .yt-play, .exf .yt-poster:focus-visible .yt-play { background: #fff; }
+.exf .yt-cap { right: 1rem; display: flex; align-items: center; gap: .4rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.yt-tag { position: absolute; left: .9rem; top: .8rem; display: flex; align-items: center; gap: .35rem; padding: .15rem .65rem; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: .88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exf.vp-stage { display: grid; }
+.exf .vp-video { width: 100%; height: 100%; }
+.exf-pills { position: absolute; top: .7rem; right: .7rem; display: flex; gap: .4rem; }
+.exf-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6rem; height: 2.2rem; padding: 0 .55rem; border: 0; border-radius: .55rem; background: rgba(0,0,0,.55); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+.exf-pill.on { background: rgba(255,255,255,.9); color: var(--ink); }
+.exf-text { background: var(--surface); color: var(--ink); border: 1px solid var(--line); place-items: start stretch; overflow-y: auto; }
+.exf-text .nt-text { padding: 1.2rem 1.4rem; font-size: 1.3rem; line-height: 1.65; }
+.exf-voice .exf-vin { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(30rem, 86%); }
+.exf-mic { width: 4.4rem; height: 4.4rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; }
+.exf-voice .vc { width: 100%; max-width: none; flex: 0 0 auto; }
+.exf-compose { background: var(--surface); color: var(--ink); border: 2px solid var(--primary); place-items: stretch; }
+.exf-compose textarea { border: 0; border-radius: 0; width: 100%; height: 100%; min-height: 0; resize: none; font-size: 1.25rem; line-height: 1.6; padding: 1rem 1.2rem; }
+.exf-compose textarea:focus { outline: none; box-shadow: none; }
+.exf.exf-rec { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6rem; padding: .8rem; }
+.exf-rec .vr-main { padding: 0; gap: .7rem; }
+.exf-rec .vr-btn { width: 6.5rem; height: 6.5rem; box-shadow: 0 0 0 .5rem rgba(179,38,30,.35); }
+.exf-rec .vr-btn.off { background: rgba(255,255,255,.16); color: #fff; }
+.exf-rec .vr-time b { font-size: 2.2rem; }
+.exf-rec .vr-time span { color: rgba(255,255,255,.75); }
+.exf-rec .vr-meter { height: 2rem; }
+.exf-rec .vr-meter i { background: #ff8a80; }
+.exf-rec .vr-warn { width: 100%; max-width: 34rem; }
+.ex-under { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; margin-top: .8rem; min-height: 3rem; }
+.ex-src { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.ex-src b { font-size: 1.08rem; }
+.ex-src span { color: var(--ink-2); font-size: .9rem; overflow-wrap: anywhere; }
+.ex-acts { flex-wrap: nowrap; margin-left: auto; }
+.ex-acts .btn:not(.btn-sm) { min-height: 3rem; }
+.exd-strip { display: flex; gap: .5rem; flex-wrap: wrap; min-width: 0; }
+.exd-tb { width: 5.2rem; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; border: 3px solid transparent; padding: 0; background: #e6e9e1; display: grid; place-items: center; cursor: pointer; }
+.exd-tb.on { border-color: var(--primary); }
+.exd-tb.dark { background: #26302c; }
+.exd-tb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.exd-pl { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; }
+.exd-pl .ic { margin-left: 2px; }
+.ex-how { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.ex-how .ex-desc, .ex-how > p { font-size: 1.08rem; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.ex-how h3 { margin-top: .45rem; font-size: .95rem; color: var(--ink-2); }
+.ex-how ul { font-size: 1.08rem; line-height: 1.7; }
+.ex-sh { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.5rem; }
+.ex-blank { flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; border: 2px dashed var(--line); border-radius: .8rem; }
+.exn-list { position: relative; padding: 0; min-height: 26rem; min-width: 0; }
+.exn-in { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.exn-top { display: flex; flex-direction: column; gap: .65rem; padding: 1rem 1rem .8rem; border-bottom: 1px solid var(--line); }
+.exn-top:has(.exn-filter[hidden]) { border-bottom: 0; }
+.exn-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.exn-add .btn { min-height: 3.1rem; padding: .35rem .4rem; gap: .35rem; white-space: nowrap; }
+.exn-add .btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.exn-filter { display: flex; width: 100%; flex-wrap: nowrap; }
+.exn-filter[hidden] { display: none; }
+.exn-filter button { flex: 1 1 0; min-height: 2.5rem; padding: .3rem .4rem; font-size: .92rem; white-space: nowrap; }
+.exn-rows { list-style: none; margin: 0; padding: .45rem .5rem .6rem; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: .15rem; }
+.exn-r { width: 100%; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .7rem; align-items: center; padding: .55rem .6rem; border: 0; border-radius: .75rem; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.exn-r:hover { background: var(--page); }
+.exn-r.on { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+.exn-r .nt-k { width: 2.2rem; height: 2.2rem; }
+.exn-r.on .nt-k { background: #fff; }
+.exn-rt { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.exn-rt b { font-size: 1rem; display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.exn-rt > span { color: var(--ink-2); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exn-rp { color: var(--ink-2); font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exn-star { font-style: normal; font-size: .78rem; font-weight: 700; color: var(--primary-dark); background: var(--primary-soft); border-radius: .4rem; padding: 0 .4rem; }
+.exn-r.on .exn-star { background: #fff; }
+.ex-recs { display: flex; flex-direction: column; gap: 1.1rem; }
+.ex-nbs { white-space: nowrap; }
+.ex-nb { display: inline-flex; align-items: center; gap: .2rem; min-height: 1.9rem; vertical-align: middle; margin-right: .5rem; padding: 0 .3rem; border: 0; border-radius: .45rem; background: none; color: var(--primary-dark); font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.ex-nb:hover { background: var(--primary-soft); }
+/* 「⋯」和它展開的小選單 */
+.mm { position: relative; flex: 0 0 auto; }
+.mm-btn { width: 3rem; min-width: 3rem; padding: 0; font-size: 1.35rem; line-height: 1; letter-spacing: .04em; }
+.mm-btn.sm { width: 2.5rem; min-width: 2.5rem; min-height: 2.5rem; font-size: 1.1rem; border-radius: .65rem; }
+.mm-list { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 30; min-width: 13rem; display: flex; flex-direction: column; padding: .4rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: .9rem; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+.mm-list[hidden] { display: none; }
+.mm-it { display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: 0 .8rem; border: 0; border-radius: .6rem; background: none; color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap; }
+.mm-it:hover, .mm-it:focus-visible { background: var(--page); }
+.mm-it.danger { color: var(--danger); }
+/* 改示範：上面三種來源（YouTube 和照片可以同時勾） */
+.dm-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.dm-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .6rem .5rem .7rem; border: 2px solid var(--line-strong); border-radius: .9rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; min-width: 0; }
+.dm-opt.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); box-shadow: inset 0 0 0 1px var(--primary); }
+.dm-ot { width: 100%; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; display: grid; place-items: center; background: #e6e9e1; color: var(--ink-2); }
+.dm-ot.dark { background: #26302c; }
+.dm-ot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dm-use { position: absolute; top: .35rem; right: .35rem; z-index: 1; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; }
+.yt-off > .field, .yt-off > .yt-err { opacity: .55; }
+@media (max-width: 760px) {
+  .ex-two { grid-template-columns: minmax(0, 1fr); }
+  .exn-list { min-height: 0; }
+  .exn-in { position: static; }
+  .exn-rows { overflow: visible; }
+}
+@media (max-width: 700px) {
+  .rtabs.ex-tabs { gap: .35rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ex-tabs .rtab { min-height: 3.1rem; font-size: 1.02rem; padding: .3rem .2rem; white-space: nowrap; }
+  .exh-t h1 { font-size: 1.45rem; }
+  .exn-add .btn { font-size: .95rem; gap: .25rem; }
+  .exn-filter button { padding: .3rem .15rem; font-size: .86rem; }
+  .dm-opt { font-size: .8rem; padding: .45rem .3rem .55rem; white-space: nowrap; }
+  .ex-rtbl th:nth-child(2), .ex-rtbl td:nth-child(2), .ex-rtbl th:nth-child(4), .ex-rtbl td:nth-child(4) { display: none; }
+  .ex-rtbl td:first-child { white-space: nowrap; }
+  .exf-rec .vr-btn { width: 4.8rem; height: 4.8rem; font-size: .95rem; box-shadow: 0 0 0 .35rem rgba(179,38,30,.35); }
+  .exf-rec .vr-btn .ic { width: 30px; height: 30px; }
+  .exf.exf-rec { gap: .3rem; padding: .5rem; }
+  .exf-rec .vr-main { gap: .4rem; }
+  .exf-rec .vr-time b { font-size: 1.5rem; }
+  .exf-rec .vr-meter { display: none; }
+  .exf-rec .vr-warn { padding: .4rem .6rem; font-size: .9rem; }
+  .exf-compose textarea { font-size: 1.05rem; padding: .7rem .8rem; }
+  .exf-text .nt-text { font-size: 1.1rem; padding: .8rem 1rem; }
+  .exf-mic { width: 3rem; height: 3rem; }
+  .exf-voice .exf-vin { gap: .6rem; }
+  .exd-tb { width: 4.4rem; }
+  .exf .yt-cap { font-size: .82rem; }
+  .dm-use { width: 1.3rem; height: 1.3rem; }
+  .ex-under:has(> div:only-child:empty) { display: none; }
+  .ex-acts .btn-lg { min-height: 2.75rem; padding: .3rem .85rem; font-size: 1rem; }   /* 錄聲音的「改用寫的／關閉」「重錄／存好了」和日期放得下一行：框下面不會忽高忽低 */
+  .ex-acts .btn-lg .ic { display: none; }
+}
 
 /* ---------- video panel ---------- */
 .vp { display: flex; flex-direction: column; gap: .55rem; }
@@ -554,10 +686,6 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .vc-bar { flex: 1 1 auto; height: .45rem; border-radius: 999px; background: var(--line); overflow: hidden; min-width: 3rem; }
 .vc-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: inherit; }
 .vc-t { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .95rem; color: var(--ink-2); }
-.nt-add .btn .ic { margin-right: .1rem; }
-.nt-card .nt-head { display: flex; align-items: center; gap: .6rem; }
-.nt-card .vc { flex: 0 0 auto; max-width: none; }
-.nt-card .nt-text { flex: 1 1 auto; }
 /* 錄聲音 */
 .vr { display: flex; flex-direction: column; gap: 1rem; }
 .vr-warn { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; background: var(--warn-soft); border: 2px solid var(--warn); color: var(--warn-ink); border-radius: var(--radius); padding: .7rem 1rem; }
@@ -1401,7 +1529,6 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
 .yt-under { display: flex; justify-content: flex-end; }
 .yt-under .rlink { min-height: 2.2rem; font-size: 1rem; }
 .thumb.yt-th, .hx-thumb.yt-th { background: #1f2624; color: #fff; }
-.yt-box + div { margin-top: .2rem; }
 /* 連結的對話框 */
 .yt-err { display: flex; align-items: center; gap: .55rem; padding: .7rem 1rem; border: 2px solid var(--warn); border-radius: .9rem; background: var(--warn-soft); color: var(--warn-ink); font-weight: 700; }
 .yt-err[hidden] { display: none; }
@@ -4088,14 +4215,14 @@ function ytApi() {
 const ytGo = (cls, text = '到 YouTube 看', id, from) => h('a', { class: cls, href: ytWatch(id, from), target: '_blank', rel: 'noopener noreferrer' }, text);
 /* 一個 YouTube 影片框。cap：還沒按播放時左下角那一行；loop：播完（或播到 to）從頭（from）再播；fallback：不能在這裡播的時候框裡換成什麼（示意照片），沒有就是一句話；
    onBad：不能在這裡播的時候（例如把框下面那一行改成「示意照片」）。stop()：停下來，回到還沒按播放的樣子 */
-function YtPlayer(yt, { cap = '', loop = false, fallback = null, label = '', onBad = null } = {}) {
+function YtPlayer(yt, { cap = '', tag = '', loop = false, fallback = null, label = '', onBad = null } = {}) {   // tag：還沒按播放時左上角那一小塊（動作頁寫重播的那一段）
   const el = h('div', { class: 'yt' });
   let player = null, run = 0;
   function drop() { run++; const p = player; player = null; if (p && typeof p.destroy === 'function') { try { p.destroy(); } catch (e) { /* ignore */ } } }
   function poster() {
     drop(); el.className = 'yt';
     setKids(el, h('button', { class: 'yt-poster', type: 'button', 'aria-label': `播放 YouTube 影片${label ? `「${label}」` : ''}`, onclick: play },
-      h('span', { class: 'yt-play' }, playIcon(30)), cap ? h('span', { class: 'yt-cap' }, cap) : null));
+      h('span', { class: 'yt-play' }, playIcon(30)), tag ? h('span', { class: 'yt-tag' }, icon('loop', 16, 2.4), tag) : null, cap ? h('span', { class: 'yt-cap' }, cap) : null));
   }
   function bad() {
     drop(); ytBad.add(yt.id);
@@ -4137,7 +4264,7 @@ function YtPlayer(yt, { cap = '', loop = false, fallback = null, label = '', onB
 /* 連結 YouTube 影片的對話框（動作的示範影片、課表裡的「跟著影片做」共用）。
    init：{ url, title, from, to, min, as }；want：還要問哪些（seg 只播一段、min 多久、as 做完算成）。按確定把 { yt: { id, title?, from?, to? }, min, as } 交給 onSave */
 const FOLLOW_AS = [['hiit', 'HIIT'], ['yoga', '瑜伽'], ['stretch', '伸展'], ['other', '其他']];
-function openYtDialog({ title, okText, init = {}, want = {}, onSave }) {
+function openYtDialog({ title, okText, init = {}, want = {}, onSave, lead = null, ytOn = null, ytWake = null, left = null }) {   // lead、ytOn、ytWake、left：動作頁「改示範」用（上面三種來源、YouTube 可以不勾（沒勾的時候在下面打字就勾起來）、左下「拿掉示範」）
   const F = (label, ...kids) => h('div', { class: 'field' }, h('label', null, label), ...kids);
   const url = h('input', { class: 'input', type: 'url', inputmode: 'url', value: init.url || '', 'aria-label': 'YouTube 網址', 'data-focus': '', autocomplete: 'off', oninput: () => { fromUrl(); check(); } });
   const name = h('input', { class: 'input', type: 'text', value: init.title || '', 'aria-label': '名稱', maxlength: 80 });
@@ -4151,7 +4278,11 @@ function openYtDialog({ title, okText, init = {}, want = {}, onSave }) {
   from.addEventListener('input', () => { fromTyped = true; });
   /* 網址裡有 t=（從哪裡開始）：還沒自己填「從」的話先填好 */
   const fromUrl = () => { const p = ytParse(url.value); if (want.seg && p && p.from && !fromTyped) from.value = fmtClock(p.from); };
-  const ok = h('button', { class: 'btn btn-primary btn-lg', type: 'button', disabled: true, onclick: save }, okText);
+  const okT = () => typeof okText === 'function' ? okText() : okText;
+  const ok = h('button', { class: 'btn btn-primary btn-lg', type: 'button', disabled: true, onclick: save }, okT());
+  const useYt = () => !ytOn || ytOn();
+  const wake = () => { if (ytWake && !useYt()) ytWake(); };
+  for (const x of [url, name, from, to]) x.addEventListener('input', wake);
   function read() {
     const p = ytParse(url.value), f = want.seg ? clockSec(from.value) : null, t = want.seg ? clockSec(to.value) : null, m = Number(min.value);
     const segOk = !want.seg || (!Number.isNaN(f) && !Number.isNaN(t) && (t == null || t > (f || 0)));
@@ -4159,6 +4290,10 @@ function openYtDialog({ title, okText, init = {}, want = {}, onSave }) {
     return { p, f, t, m, segOk, minOk };
   }
   function check() {
+    const on = useYt();
+    body.classList.toggle('yt-off', !on);
+    ok.textContent = okT();
+    if (!on) { urlBad.hidden = true; url.classList.remove('bad'); segNote.classList.remove('err'); ok.disabled = false; return null; }
     const r = read(), badUrl = !!url.value.trim() && !r.p;
     urlBad.hidden = !badUrl; url.classList.toggle('bad', badUrl);
     if (want.seg) {
@@ -4172,17 +4307,19 @@ function openYtDialog({ title, okText, init = {}, want = {}, onSave }) {
   async function save() {
     const r = check();
     if (ok.disabled) return;
+    if (!r) { ok.disabled = true; try { await onSave({ yt: null, min: null, as: null }); m.close(); } finally { ok.disabled = false; } return; }
     const t = name.value.trim();
     const yt = { id: r.p.id, ...(t ? { title: t } : {}), ...(want.seg && r.f ? { from: r.f } : {}), ...(want.seg && r.t != null ? { to: r.t } : {}) };
     ok.disabled = true;
     try { await onSave({ yt, min: want.min ? r.m : null, as: want.as ? as.value : null }); m.close(); }
     finally { ok.disabled = false; }
   }
-  const body = h('div', { class: 'stack' }, F('YouTube 網址', url), urlBad, F('名稱', name),
+  const body = h('div', { class: 'stack' }, lead, F('YouTube 網址', url), urlBad, F('名稱', name),
     want.seg ? F('只播一段', h('div', { class: 'yt-segrow' }, h('span', null, '從'), from, h('span', null, '到'), to, segNote)) : null,
     want.min ? F('多久', h('div', { class: 'yt-segrow' }, min, h('span', null, '分鐘'))) : null,
     want.as ? F('做完算成', as) : null);
-  const m = openModal({ title, body, actions: [B('btn-line btn-lg', '取消', () => m.close()), ok] });
+  const m = openModal({ title, body, actions: [left, left ? h('span', { class: 'grow' }) : null, B('btn-line btn-lg', '取消', () => m.close()), ok].filter(Boolean) });
+  m.recheck = check;
   check();
   return m;
 }
@@ -4230,21 +4367,6 @@ function followRow(it, i, ex, ctl) {
       h('div', { class: 'rx' }, `${followMin(it)} 分鐘`, h('span', { class: 'muted', style: 'font-weight:400' }, '・YouTube')),
       it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, '提醒：' + it.note) : null),
     ctl);
-}
-/* 動作頁的「示範影片」：連好了是影片框、名稱和那一段、「換一支」「拿掉」；還沒連是「連結 YouTube 影片」 */
-function ytDemoBox(ex) {
-  const yt = ytDemo(ex);
-  const edit = () => openYtDialog({
-    title: `連結 YouTube 影片｜${ex.name}`, okText: '連結', want: { seg: true },
-    init: yt ? { url: ytWatch(yt.id), title: yt.title, from: yt.from, to: yt.to } : {},
-    onSave: async r => { ex.yt = r.yt; await persist('exercises', ex); toast(yt ? '示範影片換好了' : '示範影片連好了'); refresh(); },
-  });
-  if (!yt) return h('div', { class: 'yt-box' }, h('h3', null, '示範影片'), h('div', { class: 'row', style: 'margin-top:.4rem' }, B('btn-line btn-sm', '連結 YouTube 影片', edit)));
-  const srcs = illusSrcs(ex), p = YtPlayer(yt, { cap: ytCap(yt), loop: true, label: yt.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, `${ex.name}的示意照片`) : null });
-  return h('div', { class: 'yt-box' }, h('h3', null, '示範影片'),
-    h('div', { class: 'stack', style: 'margin-top:.4rem' }, p.el,
-      yt.title || ytSeg(yt) ? h('div', { class: 'yt-title' }, yt.title ? h('b', null, yt.title) : null, ytSeg(yt) ? h('span', { class: 'muted' }, ytSeg(yt)) : null) : null,
-      h('div', { class: 'row' }, B('btn-line btn-sm', '換一支', edit), B('btn-ghost danger btn-sm', '拿掉', async () => { delete ex.yt; await persist('exercises', ex); toast('拿掉示範影片了'); refresh(); }))));
 }
 /* 放一段聲音（紀錄頁的心得是聲音的時候） */
 function openVoiceModal(v) {
@@ -4576,13 +4698,14 @@ function pickVoiceMime() {
   for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* ignore */ } }
   return '';
 }
-function openVoiceRecorder(ex, { logId = null, when = null, kind = null, title = null, onWrite = null } = {}) {
-  return new Promise(resolve => {
+/* 錄聲音的那一塊（錄音鍵、時間、音量；錄好了是播放器），放在視窗裡（openVoiceRecorder），或動作頁「我的筆記」左邊的框裡。
+   body：放錄音的地方；setFoot(kids)：下面那一排按鈕；done(saved)：取消、關閉、存好了之後（沒存是 null；「改用寫的」是先 done(null) 再 onWrite()）；
+   focusOk()：現在可以把焦點放到「停」上。cleanup() 停掉麥克風、丟掉還沒存的 */
+function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, body, setFoot, done, focusOk = () => true }) {
+  {
     let st = 'init', stream = null, rec = null, chunks = [], blob = null, url = null, t0 = 0, dur = 0, iv = null, ac = null, an = null, saved = null, dead = false, token = 0, mainH = 0;
     const lv = new Array(14).fill(4), bars = lv.map(() => h('i', { style: 'height:4px' }));
-    const elT = h('b', null, '0:00'), body = h('div', { class: 'vr' });
-    const m = openModal({ title: title || `錄聲音｜${ex ? ex.name : ''}`, body, dismissable: false, actions: [h('span')], onClose: () => { cleanup(); resolve(saved); } });
-    m.el.classList.add('vr-modal');
+    const elT = h('b', null, '0:00');
     function stopStream() { if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; } if (ac) { ac.close().catch(() => {}); ac = null; an = null; } }
     function cleanup() {
       dead = true; token++; clearInterval(iv); iv = null;
@@ -4603,11 +4726,11 @@ function openVoiceRecorder(ex, { logId = null, when = null, kind = null, title =
       /* 錄的時候那一塊多高，錄好了（只有播放器）也一樣高：視窗不會縮 */
       if (st === 'init' || st === 'rec') { box.style.minHeight = ''; mainH = Math.max(mainH, box.offsetHeight); }
       else if (st !== 'refused' && mainH) box.style.minHeight = mainH + 'px';
-      setKids(m.foot, ...(st === 'done' ? [B('btn-line btn-lg', '重錄', start), h('span', { class: 'grow' }), B('btn-primary btn-lg', '存好了', save)]
+      setFoot(st === 'done' ? [B('btn-line btn-lg', '重錄', start), h('span', { class: 'grow' }), B('btn-primary btn-lg', '存好了', save)]
         : st === 'saving' ? [h('span', { class: 'grow' }), B('btn-primary btn-lg', '儲存中…', null, { disabled: true })]
-        : st === 'refused' ? [onWrite ? B('btn-line btn-lg', [icon('note', 20, 2.5), '改用寫的'], () => { m.close(); onWrite(); }) : null, h('span', { class: 'grow' }), B('btn-line btn-lg', '關閉', () => m.close())]
-        : [B('btn-line btn-lg', '取消', () => m.close())]));
-      if (st === 'rec' && modalStack[modalStack.length - 1] === m) recBtn.focus();
+        : st === 'refused' ? [onWrite ? B('btn-line btn-lg', [icon('note', 20, 2.5), '改用寫的'], () => { done(null); onWrite(); }) : null, h('span', { class: 'grow' }), B('btn-line btn-lg', '關閉', () => done(null))]
+        : [B('btn-line btn-lg', '取消', () => done(null))]);
+      if (st === 'rec' && focusOk()) recBtn.focus();
     }
     async function start() {
       const my = ++token;
@@ -4662,9 +4785,19 @@ function openVoiceRecorder(ex, { logId = null, when = null, kind = null, title =
       vcStop(); st = 'saving'; draw();
       try { saved = await addVideo(ex, blob, { source: 'mic', durationSec: Math.max(1, Math.round(dur)), logId, kind, when }); }
       catch (e) { toast('沒有存起來：' + storageErrText(e), 'err', 6000); st = 'done'; draw(); return; }
-      toast('聲音存好了'); m.close();
+      toast('聲音存好了'); done(saved);
     }
-    start();
+    return { start, cleanup };
+  }
+}
+function openVoiceRecorder(ex, { logId = null, when = null, kind = null, title = null, onWrite = null } = {}) {
+  return new Promise(resolve => {
+    let saved = null;
+    const body = h('div', { class: 'vr' });
+    const m = openModal({ title: title || `錄聲音｜${ex ? ex.name : ''}`, body, dismissable: false, actions: [h('span')], onClose: () => { R.cleanup(); resolve(saved); } });
+    m.el.classList.add('vr-modal');
+    const R = VoiceRec(ex, { logId, when, kind, onWrite, body, setFoot: kids => setKids(m.foot, ...kids), done: x => { saved = x; m.close(); }, focusOk: () => modalStack[modalStack.length - 1] === m });
+    R.start();
   });
 }
 
@@ -4855,19 +4988,6 @@ function openPhotoEdit(ex, onDone) {
     actions: [B('btn-line btn-lg', '取消', () => m.close()), save] });
   draw();
 }
-/* 動作頁的「示意照片」那一塊：自己上傳的照片優先，其次是從動作庫挑的；兩種都可以換 */
-function illusBox(ex) {
-  const own = ownPhotos(ex), c = catOf(ex), alt = `${ex.name}的示意照片`;
-  const up = B('btn-line btn-sm', own.length ? '換自己的照片' : '上傳自己的照片', () => openPhotoEdit(ex, refresh));
-  const lib = text => CAT.ok ? B('btn-line btn-sm', text, () => openCatalogPicker(ex, refresh)) : null;
-  let body;
-  if (own.length) body = h('div', { class: 'stack', style: 'margin-top:.4rem' }, illusImgs(own, alt), h('div', { class: 'row' }, up));
-  else if (c) body = h('div', { class: 'stack', style: 'margin-top:.4rem' }, illusImgs([catImg(c, 0), catImg(c, 1)], alt),
-    h('div', { class: 'muted small' }, '動作庫：', h('a', { href: '#/catalog/' + c.id }, c.zh)),
-    h('div', { class: 'row' }, up, lib('換一組照片'), B('btn-ghost btn-sm', '不用示意照片', async () => { ex.catalogId = ''; await persist('exercises', ex); refresh(); })));
-  else body = h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', { class: 'muted' }, '這個動作還沒有示意照片。'), up, lib('從動作庫選一組'));
-  return h('div', null, h('h3', null, '示意照片'), body);
-}
 function thumbOf(ex) {
   const pv = ex ? primaryVideo(ex) : null, n = ex ? videosOf(ex.id).length : 0, ph = illusSrcs(ex)[0];
   const count = n ? h('span', { class: 'thumb-n' }, `影片 ${n} 段`) : null;
@@ -4876,10 +4996,10 @@ function thumbOf(ex) {
   return h('div', { class: 'thumb' }, h('span', null, n ? '影片' : '還沒有影片'), count);
 }
 /* 從動作庫挑一組示意照片給自己的動作 */
-function openCatalogPicker(ex, onDone) {
+function openCatalogPicker(ex, onDone, { onPick = null, on = false } = {}) {   // onPick：只挑不存（動作庫「改示範」視窗裡），拿到選的代號，'' 是不用動作庫的照片；on：現在有在用動作庫的照片
   const grid = h('div', { class: 'pick-grid' }), info = h('div', { class: 'muted small' });
   const search = h('input', { class: 'input', type: 'search', placeholder: '輸入動作名稱找照片，中文、英文都可以', 'aria-label': '搜尋動作庫', 'data-focus': '', oninput: () => draw() });
-  const choose = async id => { ex.catalogId = id; await persist('exercises', ex); m.close(); toast(id ? '示意照片換好了' : '已經拿掉示意照片'); onDone(); };
+  const choose = async id => { if (onPick) { m.close(); onPick(id); return; } ex.catalogId = id; await persist('exercises', ex); m.close(); toast(id ? '示意照片換好了' : '已經拿掉示意照片'); onDone(); };
   function draw() {
     const q = search.value.trim().toLowerCase();
     const list = CAT.items.filter(c => !q || c.zh.toLowerCase().includes(q) || c.en.toLowerCase().includes(q));
@@ -4888,8 +5008,9 @@ function openCatalogPicker(ex, onDone) {
       h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, c.zh), h('span', null, c.en))));
   }
   const m = openModal({ title: `選示意照片｜${ex.name}`, wide: true, body: h('div', { class: 'stack' }, search, info, grid),
-    actions: [catOf(ex) ? B('btn-ghost danger', '不用示意照片', () => choose('')) : null, h('span', { class: 'grow' }),
-      B('btn-line btn-lg', '上傳自己的照片', () => { m.close(); openPhotoEdit(ex, onDone); }), B('btn-line btn-lg', '取消', () => m.close())].filter(Boolean) });
+    actions: (onPick ? [on ? B('btn-ghost danger', '不用動作庫的照片', () => choose('')) : null, h('span', { class: 'grow' }), B('btn-line btn-lg', '取消', () => m.close())]
+      : [catOf(ex) ? B('btn-ghost danger', '不用示意照片', () => choose('')) : null, h('span', { class: 'grow' }),
+        B('btn-line btn-lg', '上傳自己的照片', () => { m.close(); openPhotoEdit(ex, onDone); }), B('btn-line btn-lg', '取消', () => m.close())]).filter(Boolean) });
   draw();
 }
 /* 自動匯入：「課表/自動匯入.js」裡列的課表。內容沒改過的只會匯入一次（之後在網頁裡刪掉，也不會再跑回來）；
@@ -6109,133 +6230,323 @@ function viewCatalog(root, id) {
       h('div', { class: 'muted small' }, '動作庫代號：', h('span', { class: 'mono' }, c.id)))));
 }
 
+/* =====================================================================
+   動作頁（D40 A）：上面三個分頁「示範｜我的筆記 N｜紀錄 N 次」（跟紀錄頁同一種分頁）。
+   示範：一個大框（YouTube 示範影片或示意照片，下面一排小圖可以換），右邊「怎麼做」。
+   我的筆記：左邊固定大小的框放選到的那一則（影片、文字、聲音），寫字、錄聲音也在這個框裡做；右邊是清單（錄影片／寫字／錄聲音、全部／影片／文字／聲音），不會動。
+   紀錄：做過的每一次（圖和表）。改名稱、上傳影片檔、刪除這個動作收在右上角「⋯」；一則筆記的下載、備註、刪除收在它下面的「⋯」
+   ===================================================================== */
+const exTabOf = new Map(), exSelOf = new Map();   // 這次打開網頁以來，每個動作上次看的是哪一頁、選到哪一則筆記（回上一頁、改完重畫都還是那裡）
+let exTabNext = null;   // 從紀錄頁「看這個動作的所有筆記」過來：直接到「我的筆記」
+const EX_TABS = [['demo', '示範'], ['notes', '我的筆記'], ['rec', '紀錄']];
+/* 「⋯」：按了在下面展開一小張選單；點外面、按 Esc 或選了一項就收起來。items() 每次打開時才算：[[字, 做什麼, 'danger'?], …] */
+function MoreMenu(items, { label = '更多', small = false } = {}) {
+  const list = h('div', { class: 'mm-list', role: 'menu', hidden: true });
+  const btn = h('button', { class: 'btn btn-line mm-btn' + (small ? ' sm' : ''), type: 'button', 'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => open(list.hidden) }, '⋯');
+  const el = h('div', { class: 'mm' }, btn, list);
+  const away = e => { if (!el.contains(e.target)) open(false); };
+  const esc = e => { if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); open(false); btn.focus(); } };
+  function open(on) {
+    list.hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc, true);
+    if (!on) return;
+    setKids(list, ...items().filter(Boolean).map(([text, fn, cls]) => h('button', { class: 'mm-it' + (cls ? ' ' + cls : ''), type: 'button', role: 'menuitem', onclick: () => { open(false); fn(); } }, text)));
+    document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', esc, true);
+    const f = list.querySelector('button'); if (f) f.focus();
+  }
+  el.close = () => open(false);
+  return el;
+}
 function viewExercise(root, id) {
   const ex = S.exercises.get(id);
   if (!ex) { addKids(root, notFound('找不到這個動作。')); return; }
-  const vp = VideoPanel(ex, { alwaysChips: true, onChange: () => drawList() });
-  const afterNew = meta => { if (meta) { vp.refresh(meta.id); drawList(); } };
-  addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('h1', null, ex.name), h('div', { class: 'row', style: 'margin-top:.3rem' }, chipsOf(ex.bodyParts), h('span', { class: 'muted mono' }, ex.id))),
-    h('div', { class: 'row' }, B('btn-line', '編輯說明', () => openExerciseEdit(ex, refresh)))));
-  addKids(root, h('div', { class: 'ex-detail' },
-    h('div', { class: 'stack' }, vp.el,
-      h('div', { class: 'row nt-add' },
-        B('btn-primary btn-lg', '錄新的影片筆記', async () => afterNew(await openRecorder(ex))),
-        B('btn-line btn-lg', '上傳影片檔', async () => afterNew(await uploadFlow(ex))),
-        B('btn-line btn-lg', [icon('note', 20, 2.5), '寫字'], writeNote),
-        B('btn-line btn-lg', [icon('mic', 20, 2.5), '錄聲音'], async () => { if (await openVoiceRecorder(ex, { onWrite: writeNote })) drawList(); }))),
-    h('div', { class: 'card stack' },
-      h('div', null, h('h3', null, '怎麼做'), h('p', { style: 'margin-top:.3rem;white-space:pre-line' }, ex.description || '（還沒有文字說明）')),
-      ex.cues && ex.cues.length ? h('div', null, h('h3', null, '動作要點'), h('ul', { style: 'margin-top:.3rem' }, ex.cues.map(c => h('li', null, c)))) : null,
-      ex.equipment ? h('div', null, h('h3', null, '器材'), h('p', { style: 'margin-top:.3rem' }, ex.equipment)) : null,
-      ex.follow ? null : ytDemoBox(ex),
-      illusBox(ex))));
-
-  const listSec = h('div', { class: 'sec' });
-  async function writeNote() {
-    const r = await openTextNote({ title: `寫筆記｜${ex.name}` });
-    if (r && r.text) { await addTextNote(ex, r.text); drawList(); }
-  }
-  /* 改、刪一則文字筆記：另外寫的在 notes 裡；訓練時寫的是那一次紀錄裡的備註 */
-  async function editNote(x) {
-    const r = await openTextNote({ title: `改筆記｜${ex.name}`, value: x.text, canDelete: true });
-    if (!r || (!r.del && r.text === x.text)) return;
-    if (r.del || !r.text) { await dropNote(x, true); return; }
-    if (x.note) await editTextNote(x.note, r.text); else { x.item.note = r.text; await persist('logs', x.log); }
-    drawList();
-  }
-  async function dropNote(x, asked) {
-    if (!asked && !await confirmDialog({ title: '刪除這則筆記？', message: `${mdZh(x.date)}寫的筆記會永久刪除，無法復原。`, okText: '刪除', danger: true })) return;
-    if (x.note) await delTextNote(x.note); else { x.item.note = ''; delete x.item.noteWhen; await persist('logs', x.log); }
-    drawList(); toast('筆記已刪除');
-  }
-  const fromText = (log, when) => log ? ['訓練時', whenText(when)].filter(Boolean).join('・') : '';
-  function textCard(x) {
-    const src = x.log ? fromText(x.log, x.when) : x.note && x.note.by === 'ai' ? 'AI 幫忙記的' : '';
-    return h('div', { class: 'card vid-card nt-card' },
-      h('div', { class: 'nt-head' }, noteK('text'), h('strong', null, mdZh(x.date))),
-      src ? h('div', { class: 'muted small' }, src) : null,
-      h('p', { class: 'nt-text' }, x.text),
-      h('div', { class: 'row' }, B('btn-line btn-sm', '改', () => editNote(x)), B('btn-ghost danger btn-sm', '刪除', () => dropNote(x))));
-  }
-  function voiceCard(v) {
-    const label = h('input', { class: 'input', type: 'text', placeholder: '加個備註（例如：教練說的重點）', value: v.label || '', style: 'min-height:2.5rem;padding:.3rem .6rem;font-size:.9rem', 'aria-label': '聲音備註',
-      onchange: async () => { v.label = label.value.trim(); await persist('videos', v); } });
-    const src = v.logId ? fromText(v.logId, v.when) : '';
-    return h('div', { class: 'card vid-card nt-card' },
-      h('div', { class: 'nt-head' }, noteK('voice'), h('strong', null, fmtDateTime(v.recordedAt))),
-      h('div', { class: 'muted small' }, ['聲音', src, fmtSize(v.size)].filter(Boolean).join('・')),
-      voiceOf(v), label,
-      h('div', { class: 'row' },
-        B('btn-line btn-sm', '下載', async () => { if (!await vdirNeed([v])) return; const blob = await videoFile(v.id); if (blob) downloadBlob(blob, `${ex.name}_${ymd(new Date(v.recordedAt))}_聲音.${extOf(v.mime)}`); else toast('找不到聲音檔', 'err'); }),
-        B('btn-ghost danger btn-sm', '刪除', async () => {
-          if (!await vdirNeed([v])) return;
-          if (!await confirmDialog({ title: '刪除這段聲音？', message: `${fmtDateTime(v.recordedAt)} 錄的聲音會永久刪除，無法復原。`, okText: '刪除', danger: true })) return;
-          vcStop(); await deleteVideo(v.id); drawList(); toast('聲音已刪除');
-        })));
-  }
-  function drawList() {
-    const all = videosOf(ex.id), prim = primaryVideo(ex);
-    const items = [...all.map(v => ({ at: v.recordedAt, v })), ...voicesOf(ex.id).filter(v => !isRefl(v)).map(v => ({ at: v.recordedAt, voice: v })), ...textNotesOf(ex.id).map(x => ({ at: x.at, x }))]
-      .sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    vcStop();
-    setKids(listSec, h('h2', null, `所有筆記（${items.length}）`));
-    if (!items.length) { addKids(listSec, h('p', { class: 'muted' }, '還沒有筆記。')); return; }
-    addKids(listSec, h('div', { class: 'vid-list' }, items.map(({ v, voice, x }) => {
-      if (voice) return voiceCard(voice);
-      if (x) return textCard(x);
-      const isPrim = prim && prim.id === v.id;
-      const label = h('input', { class: 'input', type: 'text', placeholder: '加個備註（例如：教練在場）', value: v.label || '', style: 'min-height:2.5rem;padding:.3rem .6rem;font-size:.9rem', 'aria-label': '影片備註',
-        onchange: async () => { v.label = label.value.trim(); await persist('videos', v); vp.refresh(); } });
-      return h('div', { class: 'card vid-card' + (isPrim ? ' primary' : '') },
-        h('div', { class: 'thumb' }, v.thumb ? h('img', { src: v.thumb, alt: '', loading: 'lazy' }) : h('span', null, '影片'), v.durationSec ? h('span', { class: 'thumb-n' }, fmtClock(v.durationSec)) : null),
-        h('div', { class: 'row' }, h('strong', null, fmtDateTime(v.recordedAt)), isPrim ? h('span', { class: 'badge blue' }, '★ 主要影片') : null),
-        h('div', { class: 'muted small' }, `${v.source === 'upload' ? '上傳的影片' : '攝影機錄影'}・${fmtSize(v.size)}`),
-        label,
-        h('div', { class: 'row' },
-          B('btn-soft btn-sm', '播放', () => { vp.select(v.id, true); window.scrollTo({ top: 0, behavior: 'smooth' }); }),
-          isPrim ? null : B('btn-line btn-sm', '★ 設為主要', async () => { await setPrimary(ex, v.id); vp.refresh(); drawList(); toast('已設為主要影片'); }),
-          B('btn-line btn-sm', '下載', async () => { if (!await vdirNeed([v])) return; const blob = await videoFile(v.id); if (blob) downloadBlob(blob, `${ex.name}_${ymd(new Date(v.recordedAt))}.${/webm/.test(v.mime) ? 'webm' : 'mp4'}`); else toast('找不到影片檔', 'err'); }),
-          B('btn-ghost danger btn-sm', '刪除', async () => {
-            if (!await vdirNeed([v])) return;
-            if (!await confirmDialog({ title: '刪除這段影片？', message: `${fmtDateTime(v.recordedAt)} 錄的影片會永久刪除，無法復原。`, okText: '刪除', danger: true })) return;
-            await deleteVideo(v.id); vp.refresh(); drawList(); toast('影片已刪除');
-          })));
-    })));
-  }
-  drawList();
-  addKids(root, listSec);
-
+  let tab = exTabNext || exTabOf.get(ex.id) || 'demo';
+  exTabNext = null; exTabOf.set(ex.id, tab);
   const recs = logsByNewest().map(l => ({ log: l, item: exerciseIn(l, ex.id) })).filter(r => r.item);
-  const hist = h('div', { class: 'sec' }, h('h2', null, `訓練紀錄（做過 ${recs.length} 次）`));
-  if (!recs.length) addKids(hist, h('p', { class: 'muted' }, '還沒有做過這個動作。'));
-  else {
-    const metric = exerciseMetric(recs);
-    if (recs.length >= 2) {
-      const pts = recs.slice().reverse().map(r => ({ t: new Date(r.log.startedAt).getTime(), value: metric.of(r.item), date: r.log.date, detail: setsShow(r.item) }));
-      addKids(hist, h('div', { class: 'card', style: 'margin-bottom:1rem' }, h('h3', null, `${metric.label}（${metric.unit}）`), LineChart(pts, { unit: metric.unit })));
-    }
-    addKids(hist, h('div', { class: 'card scroll-x' }, h('table', { class: 'tbl' },
-      h('thead', null, h('tr', null, ['日期', '課表', '實際完成', metric.label, '筆記'].map(t => h('th', null, t)))),
-      h('tbody', null, recs.map(r => h('tr', null,
-        h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, logTitle(r.log)),
-        h('td', null, setsShow(r.item)), h('td', { class: 'num' }, metric.show(metric.of(r.item))), h('td', null, r.item.note || '')))))));
-  }
-  addKids(root, hist);
+  const demoYt = () => ex.follow ? (ex.yt && ex.yt.id ? ex.yt : null) : ytDemo(ex);   // 「跟著影片做」本身就是一支影片：示範就放它
 
-  const usedIn = [...S.plans.values()].filter(p => p.sessions.some(se => se.items.some(i => i.exerciseId === ex.id)));
-  addKids(root, h('div', { class: 'sec row' }, B('btn-ghost danger', '刪除這個動作', async () => {
+  /* ---------- 上面：名稱、部位、「⋯」、三個分頁 ---------- */
+  async function delEx() {
+    const usedIn = [...S.plans.values()].filter(p => p.sessions.some(se => se.items.some(i => i.exerciseId === ex.id)));
     if (usedIn.length) { await confirmDialog({ title: '還不能刪除', message: `這個動作還在課表「${usedIn[0].title}」裡。請先刪除那份課表。`, okText: '知道了', cancelText: '關閉' }); return; }
     const media = [...videosOf(ex.id), ...voicesOf(ex.id)], texts = [...S.notes.values()].filter(n => n.exerciseId === ex.id);
     if (!await vdirNeed(media)) return;
     const n = videosOf(ex.id).length, nv = voicesOf(ex.id).length, what = [n ? `${n} 段影片` : '', nv ? `${nv} 段聲音` : '', texts.length ? `${texts.length} 則文字筆記` : ''].filter(Boolean).join('、');
     if (!await confirmDialog({ title: `刪除「${ex.name}」？`, message: `這個動作${what ? `和它的 ${what}` : ''}會永久刪除，無法復原。\n訓練紀錄會保留。`, okText: '刪除', danger: true })) return;
+    leaveCompose(); stopView();
     for (const v of media) await deleteVideo(v.id);
     for (const t of texts) await delTextNote(t);
     S.exercises.delete(ex.id); await DB.del('exercises', ex.id);
     toast('動作已刪除'); location.hash = '#/library';
-  })));
-  return () => vp.destroy();
+  }
+  addKids(root, h('div', { class: 'exh' },
+    h('div', { class: 'exh-t' }, h('h1', null, ex.name), ex.bodyParts && ex.bodyParts.length ? chipsOf(ex.bodyParts) : null),
+    MoreMenu(() => [
+      [[icon('edit', 20, 2.4), '改名稱和說明'], () => openExerciseEdit(ex, refresh)],
+      [[icon('upload', 20, 2.4), '上傳影片檔'], async () => { const meta = await uploadFlow(ex); if (meta) { go('notes'); leaveCompose(); sel = meta.id; drawList(); drawView(); } }],
+      [[icon('trash', 20, 2.4), '刪除這個動作'], delEx, 'danger'],
+    ])));
+  const tabsEl = h('div', { class: 'rtabs ex-tabs', role: 'tablist', 'aria-label': '看什麼' });
+  const panes = { demo: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-demo', 'aria-labelledby': 'ext-demo' }),
+    notes: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-notes', 'aria-labelledby': 'ext-notes' }),
+    rec: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-rec', 'aria-labelledby': 'ext-rec' }) };
+  function drawTabs() {
+    const n = noteItems().length;
+    setKids(tabsEl, ...EX_TABS.map(([k, t]) => h('button', { class: 'rtab' + (tab === k ? ' on' : ''), type: 'button', role: 'tab', id: 'ext-' + k, 'aria-selected': String(tab === k), 'aria-controls': 'exp-' + k, onclick: () => go(k) },
+      t, k === 'notes' ? h('small', null, String(n)) : k === 'rec' ? h('small', null, `${recs.length} 次`) : null)));
+    for (const [k, p] of Object.entries(panes)) p.hidden = k !== tab;
+  }
+  function go(k) {
+    if (k === tab) return;
+    if (compose && compose.kind === 'voice') leaveCompose();   // 錄到一半換頁：不錄了（寫到一半的字留著，回來還在）
+    pauseAll(); tab = k; exTabOf.set(ex.id, k);
+    if (k === 'rec') drawRec();   // 筆記那一格要跟著剛剛加的、刪的
+    drawTabs();
+    if (k === 'notes' && !compose) drawView();
+  }
+  function pauseAll() { vcStop(); if (ytp) ytp.stop(); for (const v of root.querySelectorAll('video')) { try { v.pause(); } catch (e) { /* ignore */ } } }
+  addKids(root, tabsEl, panes.demo, panes.notes, panes.rec);
+
+  /* ---------- 示範 ---------- */
+  let demoSel = 0, ytp = null;
+  const demoItems = () => { const yt = demoYt(); return [...(yt ? [{ yt }] : []), ...illusSrcs(ex).map(src => ({ src }))]; };
+  function drawDemo() {
+    if (ytp) { ytp.destroy(); ytp = null; }
+    const items = demoItems(), srcs = illusSrcs(ex), alt = `${ex.name}的示意照片`;
+    if (demoSel >= items.length) demoSel = 0;
+    const cur = items[demoSel];
+    let frame;
+    if (!cur) frame = h('div', { class: 'exf exf-empty' }, ex.follow ? null : B('btn-primary btn-lg', [icon('plus', 20, 2.6), '加示範'], openDemoEdit));
+    else if (cur.yt) {
+      ytp = YtPlayer(cur.yt, { cap: 'YouTube' + (cur.yt.title ? '・' + cur.yt.title : ''), tag: ytSeg(cur.yt), loop: true, label: cur.yt.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, alt) : null });
+      frame = h('div', { class: 'exf exf-yt' }, ytp.el);
+    } else frame = h('div', { class: 'exf exf-photo' }, h('img', { src: cur.src, alt }));
+    const yt1 = items.length && items[0].yt ? 1 : 0;
+    const strip = items.length > 1 ? h('div', { class: 'exd-strip', role: 'group', 'aria-label': '換示範' }, items.map((it, i) => h('button', {
+      class: 'exd-tb' + (it.yt ? ' dark' : '') + (i === demoSel ? ' on' : ''), type: 'button', 'aria-pressed': String(i === demoSel),
+      'aria-label': it.yt ? 'YouTube 示範影片' : `示意照片 ${i - yt1 + 1}`, onclick: () => { if (i !== demoSel) { demoSel = i; drawDemo(); } } },
+      it.yt ? h('span', { class: 'exd-pl' }, playIcon(12)) : h('img', { src: it.src, alt: '' })))) : h('div');
+    setKids(panes.demo, h('div', { class: 'ex-two' },
+      h('div', { class: 'ex-col' }, frame, h('div', { class: 'ex-under' }, strip, items.length && !ex.follow ? B('btn-line', '改示範', openDemoEdit) : null)),
+      howCard()));
+  }
+  function howCard() {
+    const edit = () => openExerciseEdit(ex, refresh);
+    const cues = (ex.cues || []).filter(Boolean), has = !!(ex.description || cues.length || ex.equipment);
+    return h('section', { class: 'card ex-how' },
+      h('div', { class: 'ex-sh' }, h('h2', null, '怎麼做'), has ? B('btn-ghost', '改', edit, { 'aria-label': '改怎麼做' }) : null),
+      has ? [ex.description ? h('p', { class: 'ex-desc' }, ex.description) : null,
+        cues.length ? [h('h3', null, '動作要點'), h('ul', null, cues.map(c => h('li', null, c)))] : null,
+        ex.equipment ? [h('h3', null, '器材'), h('p', null, ex.equipment)] : null]
+        : h('div', { class: 'ex-blank' }, B('btn-line btn-lg', [icon('edit', 20, 2.4), '寫怎麼做'], edit)));
+  }
+  /* 改示範：YouTube 影片、動作庫的照片、自己的照片（YouTube 和照片可以同時用：框下面一排小圖換著看）。
+     YouTube 和動作庫按「連結／存好了」才存；自己的照片在它自己的視窗裡存 */
+  function openDemoEdit() {
+    const cur = ytDemo(ex), own0 = ownPhotos(ex).length > 0;
+    let useYt = !!cur || (!own0 && !catOf(ex));   // 還沒有任何示範：先勾 YouTube
+    const cat0 = ex.catalogId === '' ? '' : (ex.catalogId || (CAT.ok ? CAT.links[ex.id] || '' : ''));
+    let catOn = !!catOf(ex), catId = ex.catalogId === '' ? (CAT.ok ? CAT.links[ex.id] || '' : '') : cat0;
+    const tiles = h('div', { class: 'dm-src', role: 'group', 'aria-label': '示範用什麼' });
+    const tile = (on, label, thumb, fn, dark) => h('button', { class: 'dm-opt' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on), onclick: fn },
+      on ? h('span', { class: 'dm-use', 'aria-hidden': 'true' }, icon('check', 14, 3.2)) : null, h('span', { class: 'dm-ot' + (dark ? ' dark' : '') }, thumb), h('span', null, label));
+    function drawTiles() {
+      const own = ownPhotos(ex), c = catId && CAT.ok ? CAT.byId.get(catId) : null;
+      setKids(tiles,
+        tile(useYt, 'YouTube 影片', h('span', { class: 'exd-pl' }, playIcon(14)), () => { useYt = !useYt; drawTiles(); m.recheck(); }, true),
+        CAT.ok ? tile(catOn && !own.length, '動作庫的照片', c ? h('img', { src: catImg(c, 0), alt: '' }) : icon('library', 26, 2.2),
+          () => { if (!catOn && c) { catOn = true; drawTiles(); return; } openCatalogPicker(ex, null, { on: catOn, onPick: id => { catOn = !!id; if (id) catId = id; drawTiles(); } }); }) : null,
+        tile(own.length > 0, '自己的照片', own.length ? h('img', { src: own[0], alt: '' }) : icon('upload', 26, 2.2), () => openPhotoEdit(ex, () => {
+          const u = m.el.querySelector('[aria-label="YouTube 網址"]');
+          if (!cur && ownPhotos(ex).length && u && !u.value.trim()) useYt = false;   // 還沒有影片、網址也空著：照片放好了就可以直接「存好了」
+          drawTiles(); m.recheck(); demoSel = 0; drawDemo(); })));
+    }
+    async function removeAll() {
+      const own = ownPhotos(ex).length > 0;
+      if (!await confirmDialog({ title: '拿掉示範？', message: `${ex.name}的示範影片和示意照片都會拿掉。${own ? '\n自己上傳的照片會刪除，無法復原。' : ''}`, okText: '拿掉', danger: true })) return;
+      delete ex.yt; delete ex.photos; if (CAT.ok) ex.catalogId = '';
+      await persist('exercises', ex); m.close(); toast('拿掉示範了'); demoSel = 0; drawDemo();
+    }
+    const m = openYtDialog({
+      title: `改示範｜${ex.name}`, okText: () => useYt ? '連結' : '存好了', want: { seg: true },
+      init: cur ? { url: ytWatch(cur.id), title: cur.title, from: cur.from, to: cur.to } : {},
+      lead: tiles, ytOn: () => useYt, ytWake: () => { useYt = true; drawTiles(); m.recheck(); },
+      left: cur || own0 || catOf(ex) ? B('btn-ghost danger', '拿掉示範', removeAll) : null,
+      onSave: async r => {
+        if (r.yt) ex.yt = r.yt; else delete ex.yt;
+        if (CAT.ok && (catOn !== !!catOf(ex) || (catOn && catId !== cat0))) { if (!catOn) ex.catalogId = ''; else if (catId === (CAT.links[ex.id] || '')) delete ex.catalogId; else ex.catalogId = catId; }
+        await persist('exercises', ex);
+        toast(r.yt && !cur ? '示範影片連好了' : '示範改好了');
+        demoSel = 0; drawDemo();
+      },
+    });
+    drawTiles();
+  }
+
+  /* ---------- 我的筆記 ---------- */
+  let filt = 'all', sel = exSelOf.get(ex.id) || null, compose = null, viewTok = 0, spd = 0;
+  const viewBox = h('div', { class: 'ex-col exn-view' });
+  const addB = (k, ic, text, fn) => h('button', { class: 'btn btn-line', type: 'button', 'data-k': k, 'aria-pressed': 'false', onclick: fn }, icon(ic, 20, 2.4), text);
+  const addBtns = [addB('video', 'camera', '錄影片', recVideo), addB('text', 'note', '寫字', () => startWrite(null)), addB('voice', 'mic', '錄聲音', startVoice)];
+  const filtEl = h('div', { class: 'seg exn-filter', role: 'group', 'aria-label': '看哪一種筆記' }), rowsEl = h('ul', { class: 'exn-rows' });
+  setKids(panes.notes, h('div', { class: 'ex-two' }, viewBox,
+    h('section', { class: 'card exn-list' }, h('div', { class: 'exn-in' }, h('div', { class: 'exn-top' }, h('div', { class: 'exn-add' }, addBtns), filtEl), rowsEl))));
+  const textId = x => x.note ? x.note.id : `log:${x.log.id}:${x.log.items.indexOf(x.item)}`;
+  function noteItems() {
+    const prim = primaryVideo(ex);
+    return [
+      ...videosOf(ex.id).map(v => ({ k: 'video', id: v.id, at: v.recordedAt, v, prim: !!prim && prim.id === v.id })),
+      ...voicesOf(ex.id).filter(v => !isRefl(v)).map(v => ({ k: 'voice', id: v.id, at: v.recordedAt, v })),
+      ...textNotesOf(ex.id).map(x => ({ k: 'text', id: textId(x), at: x.at, x })),
+    ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  }
+  const fromTrain = (logId, when) => logId ? ['訓練時', whenText(when)].filter(Boolean).join('・') : '';
+  const srcOf = it => it.k === 'text' ? (it.x.log ? fromTrain(it.x.log.id, it.x.when) : '寫字')
+    : [fromTrain(it.v.logId, it.v.when), it.v.label].filter(Boolean).join('・') || (it.k === 'voice' ? '錄聲音' : it.v.source === 'upload' ? '上傳的影片' : '錄的影片');
+  const titleOf = it => it.k === 'text' ? mdZh(it.x.date) : `${mdZh(it.at)} ${fmtTime(it.at)}`;
+  const cur = () => noteItems().find(i => i.id === sel) || null;
+  function drawList() {
+    const all = noteItems();
+    if (sel && !all.some(i => i.id === sel)) sel = null;
+    if (!sel && all.length) sel = (all.find(i => i.k === 'video') || all[0]).id;   // 沒選過：最新的影片（沒有影片就最新的一則）
+    exSelOf.set(ex.id, sel);
+    const n = k => all.filter(i => i.k === k).length;
+    filtEl.hidden = !all.length;
+    setKids(filtEl, ...[['all', '全部', all.length], ['video', '影片', n('video')], ['text', '文字', n('text')], ['voice', '聲音', n('voice')]].map(([k, t, c]) =>
+      h('button', { type: 'button', class: filt === k ? 'on' : '', 'aria-pressed': String(filt === k), onclick: () => { filt = k; drawList(); } }, `${t} ${c}`)));
+    setKids(rowsEl, ...all.filter(i => filt === 'all' || i.k === filt).map(it => h('li', null, h('button', {
+      class: 'exn-r' + (it.id === sel && !compose ? ' on' : ''), type: 'button', 'aria-pressed': String(it.id === sel && !compose), 'data-id': it.id, 'data-k': it.k,
+      onclick: () => { leaveCompose(); sel = it.id; drawList(); drawView(); } },
+      noteK(it.k), h('span', { class: 'exn-rt' }, h('b', null, titleOf(it), it.prim ? h('em', { class: 'exn-star' }, '★ 主要') : null), h('span', null, it.k === 'text' ? it.x.text : srcOf(it))),
+      h('span', { class: 'exn-rp' }, it.k !== 'text' && it.v.durationSec ? fmtClock(it.v.durationSec) : '')))));
+    for (const b of addBtns) { const on = !!compose && compose.kind === b.dataset.k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    drawTabs();
+  }
+  function stopView() { viewTok++; vcStop(); for (const v of viewBox.querySelectorAll('video')) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* ignore */ } } }
+  const under = (title, sub, ...acts) => h('div', { class: 'ex-under' }, h('div', { class: 'ex-src' }, h('b', null, title), h('span', null, sub)), h('div', { class: 'row ex-acts' }, acts));
+  function drawView() {
+    stopView();
+    const it = cur(), my = viewTok;
+    if (!it) { setKids(viewBox, h('div', { class: 'exf exf-empty' }, h('span', { class: 'muted' }, '還沒有筆記')), h('div', { class: 'ex-under' })); return; }
+    if (it.k === 'text') {
+      setKids(viewBox, h('div', { class: 'exf exf-text' }, h('p', { class: 'nt-text' }, it.x.text)),
+        under(titleOf(it), srcOf(it), B('btn-line btn-sm', '改', () => startWrite(it), { 'aria-label': '改這則筆記' }), MoreMenu(() => [['刪除這則筆記', () => dropText(it), 'danger']], { label: '這則筆記的更多動作', small: true })));
+      return;
+    }
+    const v = it.v, what = it.k === 'video' ? '影片' : '聲音';
+    const menu = MoreMenu(() => [['下載', () => dl(v)], [v.label ? '改備註' : '加備註', () => editLabel(v)], [`刪除這段${what}`, () => dropMedia(v), 'danger']], { label: `這段${what}的更多動作`, small: true });
+    if (it.k === 'voice') {
+      setKids(viewBox, h('div', { class: 'exf exf-voice' }, h('div', { class: 'exf-vin' }, h('span', { class: 'exf-mic', 'aria-hidden': 'true' }, icon('mic', 34, 2.2)), voiceOf(v))), under(titleOf(it), srcOf(it), menu));
+      return;
+    }
+    const video = h('video', { class: 'vp-video', controls: true, playsinline: true, preload: 'metadata' });
+    video.loop = !!S.settings.loop;
+    video.addEventListener('loadedmetadata', () => { video.playbackRate = SPEEDS[spd][0]; if (!isFinite(video.duration)) fixInfDuration(video); });
+    const spdB = h('button', { class: 'exf-pill', type: 'button', onclick: () => { spd = (spd + 1) % SPEEDS.length; video.playbackRate = SPEEDS[spd][0]; paint(); } });
+    const loopB = h('button', { class: 'exf-pill', type: 'button', 'aria-label': '重複播放', onclick: () => { video.loop = !video.loop; S.settings.loop = video.loop; saveSettings(); paint(); } }, icon('loop', 16, 2.4));
+    const paint = () => { spdB.textContent = `${SPEEDS[spd][0]}×`; spdB.setAttribute('aria-label', '速度：' + SPEEDS[spd][1]); loopB.setAttribute('aria-pressed', String(video.loop)); loopB.classList.toggle('on', video.loop); };
+    paint();
+    const pills = h('div', { class: 'exf-pills' }, spdB, loopB), stage = h('div', { class: 'exf vp-stage exf-vid' });
+    setKids(viewBox, stage, under(titleOf(it), srcOf(it),
+      it.prim ? h('span', { class: 'badge blue' }, '★ 主要影片') : B('btn-line btn-sm', '★ 設為主要', async () => { await setPrimary(ex, v.id); drawList(); drawView(); toast('已設為主要影片'); }), menu));
+    (async () => {
+      const url = await videoUrl(v.id);
+      if (my !== viewTok) return;
+      if (!url) { setKids(stage, videoGone(v, () => { if (my === viewTok) drawView(); })); return; }
+      video.src = url; setKids(stage, video, pills);
+    })();
+  }
+  async function dl(v) {
+    if (!await vdirNeed([v])) return;
+    const blob = await videoFile(v.id);
+    if (!blob) { toast(isVoice(v) ? '找不到聲音檔' : '找不到影片檔', 'err'); return; }
+    downloadBlob(blob, `${ex.name}_${ymd(new Date(v.recordedAt))}${isVoice(v) ? '_聲音' : ''}.${extOf(v.mime)}`);
+  }
+  function editLabel(v) {
+    const inp = h('input', { class: 'input', type: 'text', value: v.label || '', maxlength: 80, 'data-focus': '', 'aria-label': '備註', placeholder: isVoice(v) ? '例如：教練說的重點' : '例如：教練在場' });
+    const save = async () => { v.label = inp.value.trim(); await persist('videos', v); m.close(); drawList(); drawView(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+    const m = openModal({ title: `備註｜${ex.name}`, body: inp, actions: [B('btn-line btn-lg', '取消', () => m.close()), B('btn-primary btn-lg', '存好了', save)] });
+  }
+  async function dropMedia(v) {
+    const what = isVoice(v) ? '聲音' : '影片';
+    if (!await vdirNeed([v])) return;
+    if (!await confirmDialog({ title: `刪除這段${what}？`, message: `${fmtDateTime(v.recordedAt)} 錄的${what}會永久刪除，無法復原。`, okText: '刪除', danger: true })) return;
+    stopView(); await deleteVideo(v.id); sel = null; drawList(); drawView(); toast(`${what}已刪除`);
+  }
+  async function dropText(it, asked) {
+    const x = it.x;
+    if (!asked && !await confirmDialog({ title: '刪除這則筆記？', message: `${mdZh(x.date)}寫的筆記會永久刪除，無法復原。`, okText: '刪除', danger: true })) return;
+    if (x.note) await delTextNote(x.note); else { x.item.note = ''; delete x.item.noteWhen; await persist('logs', x.log); }
+    sel = null; drawList(); drawView(); toast('筆記已刪除');
+  }
+  function leaveCompose() {
+    const c = compose; compose = null;
+    if (c && c.R) c.R.cleanup();
+  }
+  /* 寫字（it：改哪一則；null 是寫新的）：左邊的框變成一大格字，下面「取消」「存好了」 */
+  function startWrite(it) {
+    leaveCompose(); stopView();
+    const ta = h('textarea', { class: 'input', 'aria-label': '文字筆記', maxlength: NOTE_MAX, placeholder: '例如：右腳比較沒力，下次先做右邊；覺得可以加重量…' });
+    ta.value = it ? it.x.text : '';
+    compose = { kind: 'text', it };
+    const back = () => { if (compose && compose.kind === 'text') compose = null; drawList(); drawView(); };
+    const save = async () => {
+      const t = ta.value.trim();
+      if (!it) { if (t) { const n = await addTextNote(ex, t); sel = n.id; toast('筆記存好了'); } }
+      else if (!t) { compose = null; await dropText(it, true); return; }
+      else if (t !== it.x.text) { if (it.x.note) await editTextNote(it.x.note, t); else { it.x.item.note = t; await persist('logs', it.x.log); } toast('筆記改好了'); }
+      back();
+    };
+    setKids(viewBox, h('div', { class: 'exf exf-compose' }, ta), under(mdZh(it ? it.x.date : ymd()), it ? '改筆記' : '寫字', B('btn-line', '取消', back), B('btn-primary', '存好了', save)));
+    drawList();
+    ta.focus();
+  }
+  /* 錄聲音：一按就錄，在左邊的框裡（停、時間、音量；錄好了先聽，「重錄」或「存好了」）；麥克風沒開可以「改用寫的」 */
+  function startVoice() {
+    leaveCompose(); stopView();
+    const body = h('div', { class: 'exf exf-rec vr' }), acts = h('div', { class: 'row ex-acts' });
+    setKids(viewBox, body, h('div', { class: 'ex-under' }, h('div', { class: 'ex-src' }, h('b', null, mdZh(ymd())), h('span', null, '錄聲音')), acts));
+    const R = VoiceRec(ex, { body, setFoot: kids => setKids(acts, ...kids.filter(k => !(k && k.classList && k.classList.contains('grow')))), onWrite: () => startWrite(null), focusOk: () => !modalStack.length && tab === 'notes',
+      done: saved => { if (compose && compose.R === R) compose = null; R.cleanup(); if (saved) sel = saved.id; drawList(); drawView(); } });
+    compose = { kind: 'voice', R };
+    drawList();
+    R.start();
+  }
+  async function recVideo() {
+    leaveCompose(); stopView(); drawList(); drawView();
+    const meta = await openRecorder(ex);
+    if (meta) sel = meta.id;
+    drawList(); drawView();
+  }
+
+  /* ---------- 紀錄 ---------- */
+  function drawRec() {
+    if (!recs.length) { setKids(panes.rec, h('p', { class: 'muted ex-none' }, '還沒有做過這個動作。')); return; }
+    const metric = exerciseMetric(recs), kids = [];
+    if (recs.length >= 2) {
+      const pts = recs.slice().reverse().map(r => ({ t: new Date(r.log.startedAt).getTime(), value: metric.of(r.item), date: r.log.date, detail: setsShow(r.item) }));
+      kids.push(h('div', { class: 'card' }, h('h2', null, `${metric.label}（${metric.unit}）`), LineChart(pts, { unit: metric.unit })));
+    }
+    /* 筆記那一格：那一次有幾段影片、幾段聲音、有沒有寫字；按了到「我的筆記」那一則 */
+    const media = [...S.videos.values()].filter(v => v.exerciseId === ex.id && !isRefl(v));
+    const jump = id => { go('notes'); leaveCompose(); filt = 'all'; sel = id; drawList(); drawView(); };
+    const nb = (ic, list, label) => list.length ? h('button', { class: 'ex-nb', type: 'button', 'aria-label': `${label} ${list.length}`, onclick: () => jump(list[0]) }, icon(ic, 16, 2.4), String(list.length)) : null;
+    kids.push(h('div', { class: 'card scroll-x' }, h('table', { class: 'tbl ex-rtbl' },
+      h('thead', null, h('tr', null, ['日期', '課表', '實際完成', metric.label, '筆記'].map(t => h('th', null, t)))),
+      h('tbody', null, recs.map(r => {
+        const mine = media.filter(v => v.logId === r.log.id).sort(byNewest);
+        const txt = r.item.note && String(r.item.note).trim() ? [textId({ log: r.log, item: r.item })] : [];
+        return h('tr', null,
+          h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, logTitle(r.log)),
+          h('td', null, setsShow(r.item)), h('td', { class: 'num' }, metric.show(metric.of(r.item))),
+          h('td', { class: 'ex-nbs' }, nb('camera', mine.filter(v => !isVoice(v)).map(v => v.id), '影片'), nb('mic', mine.filter(isVoice).map(v => v.id), '聲音'), nb('note', txt, '文字')));
+      })))));
+    setKids(panes.rec, h('div', { class: 'ex-recs' }, kids));
+  }
+
+  drawDemo(); drawList(); drawView(); drawRec(); drawTabs();
+  return () => { leaveCompose(); stopView(); if (ytp) ytp.destroy(); };
 }
 function exerciseMetric(recs) {
   const anyW = recs.some(r => r.item.sets.some(x => (x.weightKg || 0) > 0));
@@ -7558,7 +7869,7 @@ function viewStats(root) {
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
           !yd && !srcs.length && !ex.description && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, '還沒有示範') : null),
         sec(ro ? '筆記' : '自己的筆記', notes.length ? h('div', { class: 'nt-rp' }, notes.map(noteRow)) : h('p', { class: 'muted' }, ro ? '沒有筆記' : '還沒有筆記'),
-          own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id }, '看這個動作的所有筆記') : null),
+          own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, '看這個動作的所有筆記') : null),
         sec('訓練到的肌群', mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? '，有練到' : '') }).el, chipsOf(mu.labels))
           : h('p', { class: 'muted' }, '沒有寫訓練部位')))];
   }
@@ -7810,7 +8121,7 @@ function viewStats(root) {
       h('div', { class: 'rpanel-scroll' }, h('div', { class: 'rby' }, h('span', { class: 'rcap' }, '訓練容量'), Seg([['date', '依日期'], ['weight', '依重量']], st.by === 'weight' ? 'weight' : 'date', v => { st.by = v; draw(); })),
       h('div', { class: 'stack rchart' }, h('div', { class: 'muted' }, cap), bars),
       h('div', { class: 'rlinks' }, more(st.detail ? '收起每一次的紀錄' : '看每一次的紀錄', () => { st.detail = !st.detail; draw(); }),
-        !ro && S.exercises.has(id) ? h('a', { class: 'rlink', href: '#/exercise/' + id }, '看這個動作的所有筆記') : null),
+        !ro && S.exercises.has(id) ? h('a', { class: 'rlink', href: '#/exercise/' + id, onclick: () => { exTabNext = 'notes'; } }, '看這個動作的所有筆記') : null),
       st.detail ? h('div', { class: 'scroll-x' }, h('table', { class: 'tbl' },
         h('thead', null, h('tr', null, ['日期', '實際完成', '筆記'].map(t => h('th', null, t)))),
         h('tbody', null, recs.map(r => h('tr', null, h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, setsShow(r.item)), h('td', null, r.item.note || '')))))) : null));
@@ -7949,7 +8260,7 @@ function viewStats(root) {
           it ? h('section', { class: 'rsec' }, h('h3', null, '這一次的每一組'), h('div', { class: 'rsets' }, it.sets.map((t, i) => h('div', { class: 'rset' + (i === at ? ' best' : '') }, h('span', null, `第 ${i + 1} 組`),
             h('b', null, sec(t) ? secText(t.durationSec) : `${fmtNum(t.reps)} 下`), h('span', null, t.weightKg ? `${fmtNum(t.weightKg)} 公斤` : '', i === at ? h('span', { class: 'rbest-mark', role: 'img', 'aria-label': '個人最佳' }, starIcon(15)) : null))))) : null,
           it && it.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, it.note)) : null,
-          h('div', { class: 'rlinks' }, dayLink(r), !ro && S.exercises.has(x.exerciseId) ? h('a', { class: 'rlink', href: '#/exercise/' + x.exerciseId }, '看這個動作的所有筆記') : null))];
+          h('div', { class: 'rlinks' }, dayLink(r), !ro && S.exercises.has(x.exerciseId) ? h('a', { class: 'rlink', href: '#/exercise/' + x.exerciseId, onclick: () => { exTabNext = 'notes'; } }, '看這個動作的所有筆記') : null))];
     }
     const pick = (k, jump) => {
       const r = all.find(q => q.k === k) || all[0];
