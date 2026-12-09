@@ -1,5 +1,5 @@
 // 準備兩份要測的網站（每次跑測試做一次，放在系統的暫存資料夾）：
-//   SITE_DIR    直接用瀏覽器打開檔案的那一種：運動筆記.html、圖示/，和假課表 課表/（test/web/fixtures/課表）
+//   SITE_DIR    直接用瀏覽器打開檔案的那一種：運動筆記.html、圖示/、示範/，和假課表 課表/（test/web/fixtures/課表）
 //   DEPLOY_DIR  放上 Cloudflare 的那一份：跑 ./部署.sh --no-deploy 整理出 _site/，再複製一份
 // 環境變數已經有 SITE_DIR、DEPLOY_DIR（test/web/run.mjs 會先準備好）就直接用，不再做一次。
 const { execFileSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const os = require('os');
@@ -27,6 +27,7 @@ function prepare() {
   fs.mkdirSync(SITE_DIR, { recursive: true });
   fs.copyFileSync(path.join(ROOT, '運動筆記.html'), path.join(SITE_DIR, '運動筆記.html'));
   fs.cpSync(path.join(ROOT, '圖示'), path.join(SITE_DIR, '圖示'), { recursive: true });
+  fs.cpSync(path.join(ROOT, '示範'), path.join(SITE_DIR, '示範'), { recursive: true });
   fs.cpSync(path.join(__dirname, '..', 'fixtures', '課表'), path.join(SITE_DIR, '課表'), { recursive: true });
   locked(() => {
     execFileSync(path.join(ROOT, '部署.sh'), ['--no-deploy'], { cwd: ROOT, stdio: 'ignore' });

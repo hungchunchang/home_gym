@@ -148,7 +148,6 @@ body.rest-mode { background: var(--rest-bg); }
   #topbar nav.tabs { flex: 1 1 auto; }
   #topbar .tab[data-tab="about"], #topbar .tab[data-tab="about"][hidden] + .tab { margin-top: auto; }
 }
-.ab-connect > h2:focus { outline: 0; }   /* 從「新增課表」過來的時候焦點放在「讓 AI 直接連進來」的標題上（給報讀軟體知道到了哪裡）；標題不是按鈕，不畫框 */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ic { flex: 0 0 auto; display: block; }
 
@@ -845,35 +844,132 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .cn-who > .btn { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-width: 560px) { .cn-who .cn-mail { grid-column: 1 / -1; } .cn-who > .btn { grid-row: 1; } }
 /* 說明頁 */
-.about { display: flex; flex-direction: column; gap: 1.05rem; }
-.about > .page-head { margin-bottom: 0; }
-.about > .page-head p { margin-top: .25rem; font-size: 1.08rem; }
-.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
-.ab-step { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding: .9rem 1rem; border-radius: .8rem; background: var(--page); }
-.ab-step > .btn { margin-top: auto; }
-.ab-step-h { display: flex; align-items: center; gap: .6rem; font-size: 1.08rem; }
-.ab-num { flex: 0 0 auto; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 900; font-size: 1rem; }
-/* 說明頁：讓 AI 直接連進來。四種做法疊在同一格裡（.ab-ways），那一格的高度就是最高的那一種：換一種看的時候，下面的東西不會動 */
-.ab-addr { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; max-width: 100%; margin-top: .7rem; }
+/* 說明頁（提案 B 改）：名稱、風險提醒（可以收起來）、功能的分頁（手機上是一個下拉選單）、每個功能一格 */
+.about { display: flex; flex-direction: column; gap: 1.3rem; }
+.ab-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+.ab-hero h1 { font-size: 2.1rem; }
+.ab-hero > div > .muted { margin-top: .3rem; font-size: 1.05rem; }
+.ab-note { color: var(--ink-2); font-size: .86rem; text-align: right; }
+.ab-hero-acts { display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; }
+.ab-acts { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: flex-end; }
+.ab-acts .btn { white-space: nowrap; }
+.sign-note a { white-space: nowrap; }
+/* 風險提醒：收起來只剩一行（風險提醒＋一句話＋自我檢查的結果＋「展開」）；「收起／展開」在同一個位置（貼著上緣，那一行折成兩行也不會往下移） */
+.wb { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); color: var(--warn-ink); }
+.wb-bar { display: flex; align-items: center; gap: .5rem 1.2rem; min-height: 4rem; padding: .55rem .7rem .55rem 1.2rem; }
+.wb-bar h2 { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; font-size: 1.22rem; }
+.wb-short { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.wb-stat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 999px; font-size: .92rem; font-weight: 800; white-space: nowrap; }
+.wb-stat.ok { background: var(--primary-soft); color: var(--primary-dark); }
+.wb-stat.see { background: var(--warn); color: #fff; }
+.wb-stat.none { background: #fff; color: var(--warn-ink); border: 1px solid var(--warn); }
+.wb-tog { flex: 0 0 auto; align-self: flex-start; margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; min-height: 2.9rem; padding: 0 .95rem; border: 2px solid var(--warn); border-radius: .75rem; background: #fff; color: var(--warn-ink); font: inherit; font-weight: 800; cursor: pointer; }
+.wb-more { display: none; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem 2.6rem; padding: .2rem 1.3rem 1.2rem; }
+.wb.open .wb-more { display: grid; }
+.wb.open .wb-short, .wb.open .wb-stat { display: none; }
+.wb-more ul { margin: 0; padding-left: 1.2rem; }
+.wb-more li + li { margin-top: .25rem; }
+.wb-check { display: flex; flex-direction: column; gap: .55rem; padding: 1rem 1.1rem; border-radius: .9rem; background: rgba(255, 255, 255, .7); border: 1px solid rgba(194, 87, 15, .35); }
+.wb-check h3 { font-size: 1.12rem; }
+.wb-check .res { display: flex; align-items: center; gap: .45rem; font-weight: 800; }
+.wb-check .res.ok { color: var(--primary-dark); }
+.wb-check .ref { font-size: .8rem; }
+.wb-check .btn { align-self: flex-start; }
+.wb a { color: var(--warn-ink); }
+/* 功能的分頁。每一格疊在同一格裡（高度＝最高的那一格），沒選到的看不見：換分頁的時候，下面的東西不會動 */
+.btabs { grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); }
+.btabs .rtab { font-size: 1.02rem; padding: .3rem .35rem; }
+.btabs .rtab:focus-visible { outline-offset: -6px; outline-color: currentColor; }
+.bdd { display: none; position: relative; }
+.bdd-btn { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.6rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: .85rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.15rem; font-weight: 800; text-align: left; cursor: pointer; }
+.bdd-btn .grow, .bdd-list .grow { flex: 1 1 auto; }
+.bdd-list { display: none; position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + .35rem); margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: .85rem; box-shadow: 0 12px 30px rgba(23, 33, 29, .18); }
+.bdd.open .bdd-list { display: block; }
+.bdd-list button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.2rem; padding: 0 .8rem; border: 0; border-radius: .6rem; background: transparent; color: var(--ink); font: inherit; font-size: 1.08rem; font-weight: 700; text-align: left; cursor: pointer; }
+.bdd-list button.on { background: var(--primary-soft); color: var(--primary-dark); }
+.bdd-list button:focus-visible { outline-offset: -3px; }
+.bpanels { display: grid; grid-template-columns: minmax(0, 1fr); }
+.bpanels > .fsec { grid-area: 1 / 1; visibility: hidden; }
+.bpanels > .fsec.on { visibility: visible; }
+.fsec { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem 2.2rem; align-items: start; min-width: 0; }
+.ftext { min-width: 0; }
+.fh { display: flex; align-items: center; gap: .65rem; font-size: 1.5rem; }
+.fh:focus { outline: 0; }   /* 從「新增課表」過來的時候焦點放在標題上（給報讀軟體知道到了哪裡）；標題不是按鈕，不畫框 */
+.ficon { flex: 0 0 auto; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: var(--primary-soft); color: var(--primary-dark); }
+.fline { margin-top: .5rem; color: var(--ink-2); font-size: 1.05rem; }
+.fsteps { list-style: none; counter-reset: fs; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.fsteps li { counter-increment: fs; display: flex; gap: .7rem; align-items: flex-start; }
+.fsteps li > span:last-child { min-width: 0; }
+.fsteps .fn { flex: 0 0 auto; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; margin-top: .05rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 900; font-size: .9rem; }
+.fsteps .fn::before { content: counter(fs); }
+.fsteps a { overflow-wrap: anywhere; word-break: break-all; }
+.fsteps .cmd { word-break: normal; overflow-wrap: anywhere; }
+.ffam { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.fopts { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; }
+.fopts li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .2rem 1rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.fopts li:first-child { border-top: 0; padding-top: 0; }
+.fopts span { color: var(--ink-2); min-width: 0; }
+.fopts .cmd { word-break: normal; overflow-wrap: anywhere; }
+.flinks { margin-top: 1rem; display: flex; align-items: center; gap: .5rem 1.3rem; flex-wrap: wrap; }
+.fmedia { position: relative; margin: 0; border-radius: .8rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 10; background: var(--page); }
+.fmedia video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--page); }
+.fplay { position: absolute; left: .8rem; bottom: .8rem; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; padding: 0; border: 0; border-radius: 999px; background: rgba(23, 33, 29, .82); color: #fff; cursor: pointer; }
+.fplay:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
+.fmedia.noclip { display: grid; place-items: center; color: var(--line-strong); }
+.fextra { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 2.4rem; }
+.fextra h3 { font-size: 1.15rem; margin-bottom: .5rem; }
+.kv { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.kv b { margin-right: .6rem; }
+.dots li + li { margin-top: .3rem; }
+.fref { font-size: .8rem; color: var(--ink-2); margin-top: .6rem; }
+/* 連接 AI：四種做法疊在同一格裡（.ab-ways），那一格的高度就是最高的那一種：換一種看的時候，下面的東西不會動 */
+.ab-addr { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; max-width: 100%; margin-top: 1rem; }
 .ab-addr .cmd { font-size: 1rem; padding: .35rem .65rem; }
-.ab-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.1rem 2.2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.ab-how { flex: 1 1 34rem; min-width: 0; }
-.ab-say { flex: 1 1 20rem; min-width: 0; }
-.ab-seg { max-width: 100%; }
+.ab-seg { max-width: 100%; margin-top: 1rem; }
 .ab-seg button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
-.ab-ways { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: .8rem; }
+.ab-ways { display: grid; grid-template-columns: minmax(0, 1fr); }
 .ab-way { grid-area: 1 / 1; min-width: 0; }
 .ab-way[aria-hidden="true"] { visibility: hidden; }
-.ab-way li + li, .ab-say li + li { margin-top: .3rem; }
-.ab-way > p { margin-top: .6rem; }
-.ab-way a { overflow-wrap: anywhere; }
-.ab-cmds { list-style: none; padding: 0; }
+.ab-cmds { list-style: none; padding: 0; margin-top: 1rem; }
 .ab-cmds li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) auto; align-items: center; gap: .4rem .8rem; }
 .ab-cmds li + li { margin-top: .6rem; }
 .ab-cmd-lines { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
 .ab-cmd-lines .cmd { max-width: 100%; white-space: nowrap; word-break: normal; overflow-x: auto; }   /* 指令不折行（網址長的時候在格子裡左右捲），這一格的高度才不會跟著網址的長短變 */
-.ab-say ul { margin-top: .4rem; }
-.ab-say p { margin-top: .7rem; }
+/* 風險提醒的視窗（課表進來的視窗裡那一行的連結） */
+.ab-risk { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); padding: 1.15rem 1.25rem; color: var(--warn-ink); }
+.ab-risk li + li { margin-top: .3rem; }
+/* 運動前自我檢查（視窗）：答了「是」，最上面那一格亮出提醒；那一格一直留著位置，題目不會被往下推 */
+.pq-tag { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 600; color: var(--ink-2); margin-left: .6rem; vertical-align: middle; }
+.pq-warn { background: var(--warn-soft); color: var(--warn-ink); border-left: 4px solid var(--warn); border-radius: .5rem; padding: .6rem .8rem; margin-bottom: .6rem; font-weight: 700; font-size: .95rem; }
+.pq-warn.off { visibility: hidden; }
+.pq-row { display: flex; align-items: center; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.pq-row:last-child { border-bottom: 0; }
+.pq-q { flex: 1 1 auto; min-width: 0; font-size: .95rem; line-height: 1.45; }
+.pq-row .seg { flex: 0 0 auto; }
+@media (max-width: 1300px) {   /* 分頁排成兩排 */
+  .btabs { grid-template-columns: repeat(var(--n2, 5), minmax(0, 1fr)); }
+  .wb-more { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) {
+  .fsec { grid-template-columns: minmax(0, 1fr); }
+  .fextra { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {   /* 手機：分頁改成一個下拉選單；風險提醒那一行折成幾行 */
+  .ab-hero h1 { font-size: 1.7rem; }
+  .ab-hero-acts { align-items: stretch; width: 100%; }
+  .ab-note { text-align: left; }
+  .ab-acts { flex-direction: column; }
+  .ab-acts .btn { width: 100%; }
+  .wb-bar { flex-wrap: wrap; padding: .7rem .8rem .7rem 1rem; }
+  .wb-bar h2 { flex: 1 1 auto; }
+  .wb-short { order: 3; flex: 1 1 100%; font-size: .98rem; }
+  .wb-stat { order: 4; }
+  .wb-more { padding: .2rem 1rem 1rem; }
+  .bdd { display: block; }
+  .btabs { display: none !important; }
+  .fopts li { grid-template-columns: minmax(0, 1fr); }
+  .fh { font-size: 1.3rem; }
+}
 @media (max-width: 560px) {   /* 手機：四個選項排成兩排；指令的名稱和「複製」一排，指令在下面 */
   .ab-cmds li { grid-template-columns: minmax(0, 1fr) auto; }
   .ab-cmd-lines { grid-row: 2; grid-column: 1 / -1; }
@@ -881,14 +977,10 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
   .ab-seg button + button { border-left: 0; }
   .ab-seg button:nth-child(even) { border-left: 2px solid var(--line-strong); }
   .ab-seg button:nth-child(n+3) { border-top: 2px solid var(--line-strong); }
+  .pq-row { flex-wrap: wrap; gap: .4rem 1rem; }
+  .pq-q { flex-basis: 100%; }
+  .pq-row .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
-.ab-risk { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); padding: 1.15rem 1.25rem; color: var(--warn-ink); }
-.ab-risk h2 { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; }
-.ab-risk li + li { margin-top: .3rem; }
-.ab-acts { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
-.ab-foot { display: flex; gap: .3rem 1.3rem; flex-wrap: wrap; font-size: .9rem; }
-.ab-foot a, .sign-note a { white-space: nowrap; }
-@media (max-width: 1100px) { .ab-steps { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -977,6 +1069,10 @@ const ICONS = {
   user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4.5 20c0-3.4 3.2-5.8 7.5-5.8s7.5 2.4 7.5 5.8',
   about: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 11v5.5M12 7.6v.1', warn: 'M12 4.5L3 20h18zM12 10.5v4.5M12 17.4v.1',
   stats: 'M4 20h16M7 16v-4M12 16V7M17 16v-7', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  /* 說明頁的功能圖示 */
+  f_train: 'M8 5v14l11-7z', f_import: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5', f_act: 'M3 12h4l3-7 4 14 3-7h4',
+  f_link: 'M9 15l6-6M10.5 6.5l1-1a4 4 0 0 1 6 6l-1 1M13.5 17.5l-1 1a4 4 0 0 1-6-6l1-1', f_cli: 'M4 5h16v14H4zM8 10l3 2.5L8 15M13 15h4', f_lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+  ok: 'M5 12.5l4.5 4.5L19 7', chevD: 'M6 9.5l6 6 6-6', chevU: 'M6 14.5l6-6 6 6', redo: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5', play: 'M9 6.5v11l9-5.5z',
 };
 function icon(name, size = 22, sw = 2.5) {
   return s('svg', { class: 'ic', viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: ICONS[name] }));
@@ -3949,19 +4045,21 @@ function openAssign(plan, sess0, onDone) {
     onClose: () => { if (changed && onDone) onDone(); } });
   draw();
 }
-/* 到「說明」頁的「讓 AI 直接連進來」那一塊：換頁之後直接捲到那裡（手機上要讓開黏在最上面的導航列），焦點放在那一塊的標題上。
+/* 到「說明」頁的某一個功能（連接 AI、匯入紀錄…）：先選好那個分頁，換頁之後直接捲到那一格（手機上要讓開黏在最上面的導航列），焦點放在那一格的標題上。
    換頁是 hashchange 之後才畫的，所以等它畫完（我們這個是後來才掛上去的，排在網頁自己那個的後面）再捲；同一輪做完，中間不會先看到頁首 */
-function goAboutConnect() {
+function goAboutTab(k) {
+  aboutTab = k;
   const jump = () => {
-    const c = document.querySelector('#main .ab-connect'); if (!c) return;
+    const c = document.querySelector(`#main [data-feat="${k}"].fsec`); if (!c) return;
     const tb = $('#topbar'), off = tb && getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0;
     window.scrollTo(0, Math.max(0, Math.round(c.getBoundingClientRect().top + window.scrollY - off - 16)));
     const hd = c.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); }
   };
-  if (/^#\/about$/.test(location.hash)) { jump(); return; }
+  if (/^#\/about$/.test(location.hash)) { route(true); jump(); return; }
   window.addEventListener('hashchange', jump, { once: true });
   location.hash = '#/about';
 }
+const goAboutConnect = () => goAboutTab('connect');
 /* 新增課表：幾種方式都收在這個視窗裡，選了一種就關掉這個視窗、打開那一種的視窗（「讓 AI 直接連進來」是到說明頁看做法） */
 function openAddPlan() {
   const pick = fn => () => { m.close(); fn(); };
@@ -6143,17 +6241,14 @@ let aboutShown = null;   // 畫面上的說明頁畫的是哪一種按鈕；沒�
 let aboutWay = 0;        // 「讓 AI 直接連進來」現在看的是哪一種（Gemini、Claude、ChatGPT、指令列）；離開再回來還是那一種
 /* 把連接器加到各個 AI 應用程式的做法（按鈕上的字照各個應用程式自己的寫法，不翻譯）。
    上面一排選項（方向鍵可以換），下面一格：四種疊在同一格裡，沒選到的只是看不見，所以那一格永遠是最高那一種的高度 */
+const fsteps = items => h('ol', { class: 'fsteps' }, items.map(x => h('li', null, h('span', { class: 'fn', 'aria-hidden': 'true' }), h('span', null, x))));
 function aboutWays(addr) {
-  const steps = (items, note) => [h('ol', null, items.map(x => h('li', null, x))), h('p', { class: 'muted small' }, note)];
   const cmd = (name, lines) => h('li', null, h('strong', null, name), h('div', { class: 'ab-cmd-lines' }, lines.map(t => h('code', { class: 'cmd' }, t))),
     B('btn-line btn-sm', '複製', async () => toast(await copyText(lines.join('\n')) ? '指令已經複製了' : '複製失敗，請手動選起來複製', 'ok'), { 'aria-label': `複製 ${name} 的指令` }));
   const WAYS = [
-    ['gemini', 'Gemini', steps([['打開 ', pageLink('https://gemini.google.com/customize/connectors', 'gemini.google.com/customize/connectors')], '按「+ Custom」', '貼上上面的網址（Additional settings 不用填）', '按「Next」，登入後按「允許」，再按「Connect」'],
-      '沒有看到「+ Custom」，表示這個帳號還沒開放。')],
-    ['claude', 'Claude', steps([['打開 ', pageLink('https://claude.ai', 'claude.ai'), '，進「Customize」→「Connectors」'], '按「+ Add」→「Add custom connector」', '貼上上面的網址，按「Continue」', 'Sign-in method 選「OAuth」，按「Add」，登入後按「允許」'],
-      '免費方案只能加一個。聊天時按輸入框左下的「+」→「Connectors」把它打開。')],
-    ['chatgpt', 'ChatGPT', steps([['打開 ', pageLink('https://chatgpt.com/plugins', 'chatgpt.com/plugins')], '按「+」→「Add custom MCP server」', '取一個名稱，Server URL 貼上上面的網址，驗證選「OAuth」', '勾「I understand and want to continue」，按「Create as a plugin」，登入後按「允許」'],
-      '目前只有 Business、Enterprise、Edu 方案的網頁版可以加。聊天時打「@」選它。')],
+    ['gemini', 'Gemini', fsteps([['打開 ', pageLink('https://gemini.google.com/customize/connectors', 'gemini.google.com/customize/connectors'), '，按「+ Custom」'], '貼上上面的網址，按「Next」', '登入後按「允許」，再按「Connect」'])],
+    ['claude', 'Claude', fsteps([['打開 ', pageLink('https://claude.ai', 'claude.ai'), '，進「Customize」→「Connectors」，按「+ Add」→「Add custom connector」'], '貼上上面的網址，按「Continue」；Sign-in method 選「OAuth」，按「Add」', '登入後按「允許」；聊天時在輸入框左下的「+」→「Connectors」把它打開'])],
+    ['chatgpt', 'ChatGPT', fsteps([['打開 ', pageLink('https://chatgpt.com/plugins', 'chatgpt.com/plugins'), '（Business、Enterprise、Edu 方案），按「+」→「Add custom MCP server」'], '取一個名稱，Server URL 貼上上面的網址，驗證選「OAuth」', '勾「I understand and want to continue」，按「Create as a plugin」，登入後按「允許」'])],
     ['cli', '指令列', h('ul', { class: 'ab-cmds' }, cmd('Codex', [`codex mcp add home-gym --url ${addr}`, 'codex mcp login home-gym']), cmd('Claude Code', [`claude mcp add --transport http home-gym ${addr}`]), cmd('Gemini CLI', [`gemini mcp add --transport http home-gym ${addr}`]))],
   ];
   const tabs = WAYS.map(([k, label], i) => h('button', { type: 'button', role: 'tab', id: 'ab-tab-' + k, 'aria-controls': 'ab-way-' + k, onclick: () => pick(i) }, label));
@@ -6172,10 +6267,99 @@ function aboutWays(addr) {
   pick(aboutWay < WAYS.length ? aboutWay : 0);
   return [h('div', { class: 'seg ab-seg', role: 'tablist', 'aria-label': '用哪一個 AI', onkeydown: onKey }, tabs), h('div', { class: 'ab-ways' }, panels)];
 }
+/* 運動前自我檢查：七題是／否（照 PAR-Q+ 的一般健康問題，用自己的話寫）。有「是」只提醒，不擋；答案只存在這台裝置（localStorage），不上傳、不進備份 */
+const SELF_Q = ['醫生說過你有心臟方面的問題或高血壓嗎？', '休息、做家事或運動時，胸口會痛嗎？', '過去一年，曾經因為頭暈而跌倒或昏倒嗎？', '有醫生診斷過的其他慢性病嗎？',
+  '目前有在吃治療慢性病的藥嗎？', '骨頭、關節或肌肉有問題，活動會讓它更糟嗎？', '醫生說過你只能在醫療人員看著的時候運動嗎？'];
+const SELF_KEY = 'exercise-notes-self-check', WARN_KEY = 'exercise-notes-about-warn';
+function selfCheckGet() {
+  try { const v = JSON.parse(localStorage.getItem(SELF_KEY) || 'null'); if (v && isYmd(v.at) && Array.isArray(v.ans) && v.ans.length === SELF_Q.length) return v; } catch (e) { /* 讀不到就當沒做過 */ }
+  return null;
+}
+const selfCheckKind = v => !v ? 'none' : v.ans.some(x => x === true) ? 'see' : 'ok';
+/* 自我檢查的視窗（說明頁的「再做一次」；新手教學也用這一個）。每次打開都從空白開始；按「好了」才存，「略過」或關掉不改原本的結果 */
+function openSelfCheck(onDone) {
+  const ans = SELF_Q.map(() => null), CN = ['', '一', '兩', '三', '四', '五', '六', '七'];
+  const warn = h('div', { class: 'pq-warn off', role: 'status' });
+  const done = B('btn-primary btn-lg', '好了', () => {
+    const v = { at: ymd(), ans: ans.map(x => x === true) };
+    try { localStorage.setItem(SELF_KEY, JSON.stringify(v)); } catch (e) { console.error(e); }
+    m.close(); if (onDone) onDone(v);
+  });
+  const paint = () => {
+    const n = ans.filter(x => x === true).length;
+    warn.textContent = `有${CN[Math.max(1, n)]}題答「是」：開始運動前，先問過醫師。`; warn.classList.toggle('off', !n);   // 沒有「是」的時候也留著位置（看不見），題目不會被往下推
+    done.disabled = ans.some(x => x === null);
+  };
+  const rows = SELF_Q.map((q, i) => {
+    const btns = [[true, '是'], [false, '否']].map(([v, t]) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+      ans[i] = v; btns.forEach((b, j) => { const on = (j === 0) === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); } }, t));
+    return h('div', { class: 'pq-row' }, h('div', { class: 'pq-q', id: 'pq-q' + i }, q), h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'pq-q' + i }, btns));
+  });
+  const m = openModal({ title: '開始前，先看看身體狀況', body: h('div', { class: 'pq' }, warn, rows), actions: [B('btn-ghost btn-lg', '略過', () => m.close()), done] });
+  m.el.querySelector('.modal-head h2').append(h('span', { class: 'pq-tag' }, '可略過'));
+  paint();
+  return m;
+}
+/* 說明頁的功能：分頁的名字、圖示、內容。沒有雲端（直接打開檔案、只放檔案的網站）的時候，家人與教室、連接 AI、指令列這三個用不到，不列 */
+let aboutTab = 'train';   // 說明頁現在看的是哪一個功能；離開再回來還是那一個
+function aboutFeats(addr, copyPrompt) {
+  const media = (k, label) => {   // 示範影片：先只放第一個畫面（poster），按了才載入、播放；靜音、在頁面裡播
+    const v = h('video', { preload: 'none', poster: `示範/${k}.jpg`, muted: true, playsinline: '', 'aria-label': '示範影片：' + label }, h('source', { src: `示範/${k}.mp4`, type: 'video/mp4' }));
+    v.defaultMuted = true;   // 標籤上也寫 muted
+    const play = h('button', { class: 'fplay', type: 'button', 'aria-label': '播放示範影片：' + label, onclick: () => { play.hidden = true; v.controls = true; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, icon('play', 26, 2.4));
+    return h('figure', { class: 'fmedia' }, v, play);
+  };
+  const noclip = ic => h('figure', { class: 'fmedia noclip', 'aria-hidden': 'true' }, icon(ic, 96, 1.3));
+  const opts = rows => h('ul', { class: 'fopts' }, rows.map(([k, v]) => h('li', null, h('strong', null, k), h('span', null, v))));
+  const kv = rows => h('ul', { class: 'kv' }, rows.map(([k, v]) => h('li', null, h('b', null, k), v)));
+  const links = (...a) => h('p', { class: 'flinks' }, a);
+  const cmd = t => h('code', { class: 'cmd' }, t);
+  const site = location.origin;
+  const sat = new Date(); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7 || 7));   // 指令的例子用下一個星期六
+  const F = [
+    { k: 'train', tab: '照課表訓練', ic: 'f_train', h: '照課表訓練', line: '一組一組照著做，組間休息會倒數，做完自動記下來。',
+      body: [fsteps(['在「訓練計劃」選好今天的課表，按「開始訓練」', '每做完一組按「做完這一組」，休息倒數完再做下一組', '做完一個動作可以錄一段自己的影片；下次先看上次錄的']),
+        links(h('a', { href: '#/' }, '看今天的訓練'), h('a', { href: '#/library' }, '動作影片'))], media: media('train', '照課表訓練') },
+    { k: 'plans', tab: '排課表', ic: 'plans', h: '排課表', line: '在「課表」按右上的「新增課表」，選一種方式。',
+      body: [opts([['手動新增', '從空白開始，也可以複製現有的'], ['給 AI 的提示詞', '填一張表（運動的人、身體狀況、目標…），整份複製貼給 ChatGPT、Claude 或 Gemini'], ['匯入課表', '把 AI 回的整段貼進來，檢查沒問題就存'],
+        ['請本機 AI 排', '用自己電腦上的模型（Ollama、LM Studio）'], ['用 AI 應用程式直接存', '連上之後跟它說「幫我排下週的課表」']]),
+        links(B('btn-line', '複製提示詞', copyPrompt), B('btn-line', '匯入課表', () => openImportDialog())), ], media: media('import', '排課表'),
+      extra: [h('div', null, h('h3', null, '一份課表該寫清楚什麼'),
+          kv([['多久練一次', '一週幾天、哪幾天'], ['多費力', '用多重，或做完該有多累'], ['每次多久', '幾組、每組幾下或幾秒、休息多久'], ['做什麼', '哪些動作、練哪裡'], ['總共多少', '一次和一週加起來的量'], ['怎麼往上加', '什麼時候加、一次加多少']]),
+          h('p', { class: 'fref' }, '參考：美國運動醫學會運動處方的六個項目（FITT-VP）、', pageLink('https://doi.org/10.1136/bjsports-2016-096651', 'CERT 運動計畫報告清單（Slade 等，2016）'))),
+        h('div', null, h('h3', null, '長輩的課表'),
+          kv([['肌力', '每週 2–3 天，每個動作 1–3 組、每組 8–12 下；從輕的開始，慢慢加'], ['平衡', '每週 1–7 天，慢慢加難度，旁邊要有東西可以扶'], ['心肺', '每週 3–7 天，每次 20–60 分鐘；「有點喘但還能講話」']]),
+          h('p', { class: 'fref' }, '參考：', pageLink('https://pmc.ncbi.nlm.nih.gov/articles/PMC12369211/', 'ICFSR 高齡者運動建議（2021）'), '、', pageLink('https://www.who.int/publications/i/item/9789240015128', '世界衛生組織身體活動指引（2020）')))] },
+    { k: 'import', tab: '匯入紀錄', ic: 'f_import', h: '匯入以前的紀錄', line: '以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。',
+      body: [opts([['用網頁上傳', '這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）'], ['指令列工具', [cmd('home-gym activities add 活動.json'), '、', cmd('home-gym plans add 以前的訓練.json --done 日期')]],
+        ['AI 應用程式', '連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來']]),
+        typeof startTour === 'function' ? links(h('a', { href: '#/about', onclick: e => { e.preventDefault(); startTour('import'); } }, '在新手教學裡做一次')) : null], media: media('activities', '匯入以前的紀錄') },
+    { k: 'records', tab: '紀錄', ic: 'stats', h: '紀錄', line: '上面選時間（日、週、月、年、全部），旁邊選看動作還是肌群。',
+      body: [fsteps([[h('b', null, '日'), '：那一天做了哪些動作、幾組，點一個看細節'], [h('b', null, '週、月、年、全部'), '：哪幾天有練，每個動作或部位做了多少'], [h('b', null, '最佳'), '：每個動作和每種運動的個人最佳']]),
+        links(h('a', { href: '#/stats' }, '看紀錄'))], media: media('records', '紀錄') },
+    { k: 'activities', tab: '其他運動', ic: 'f_act', h: '跑步、單車、游泳', line: '課表以外的運動也記進來，和訓練一起出現在紀錄裡。',
+      body: [fsteps([['從 Garmin Connect 匯出活動，在網頁上傳，或用指令列工具：', cmd('home-gym activities add 檔案')], '或跟連上的 AI 說「今天跑了 5 公里、30 分鐘」，也可以直接貼 Strava、Garmin 的截圖', '同一筆傳兩次不會變兩筆'])], media: noclip('f_act') },
+    CLOUD_OK ? { k: 'rooms', tab: '家人與教室', ic: 'family', h: '家人與教室', line: '開一個教室，邀請一起運動的人。',
+      body: [fsteps(['在「教室」按「＋ 開一個教室」，填對方的 email 按「邀請」，再按「分享邀請」用 LINE 或電子郵件傳給對方', '對方用自己的 Google 帳號登入，在「教室」按「加入」',
+        '教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」']),
+        h('p', { class: 'ffam' }, '家人之間互相看得到彼此的進度。')], media: noclip('family') } : null,
+    CLOUD_OK ? { k: 'connect', tab: '連接 AI', ic: 'f_link', h: '連接 AI 應用程式', line: '把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。', cls: 'ab-connect',
+      body: [h('div', { class: 'ab-addr' }, cmd(addr), B('btn-line', '複製網址', async () => toast(await copyText(addr) ? '網址已經複製了' : '複製失敗，請手動選起來複製', 'ok'))), aboutWays(addr),
+        links(pageLink('/docs', '連接器說明文件'))], media: media('connect', '連接 AI 應用程式'),
+      extra: [h('div', null, h('h3', null, 'Gemini 要這樣用'), h('ul', { class: 'dots' }, h('li', null, '每一則要它讀寫資料的訊息，開頭先打「@HomeGym家裡健身」'), h('li', null, '每個功能第一次用會問一次，按「允許」'), h('li', null, '它說做不到、或回答怪怪的，再說一次就好'))),
+        h('div', null, h('h3', null, '連上之後可以這樣說'), h('ul', { class: 'dots' }, h('li', null, '「幫我排下週的課表」'), h('li', null, '「上週二和週五的訓練我都做了，幫我記起來」'), h('li', null, '「看一下我今天的訓練，幫我寫心得」')))] } : null,
+    CLOUD_OK ? { k: 'cli', tab: '指令列', ic: 'f_cli', h: '指令列工具', line: '不開瀏覽器也能新增課表、讀紀錄，給會用終端機的人和 AI 助理。',
+      body: [fsteps([['登入：', cmd(`home-gym login --site ${site}`), '，在網頁上按「允許」'], ['加課表：', cmd(`home-gym plans add 課表.json --date ${ymd(sat)}=1`)], ['看紀錄：', cmd('home-gym logs --days 14 --text')]]),
+        h('p', { class: 'flinks' }, h('span', null, '所有指令：', cmd('home-gym --help')))], media: noclip('f_cli') } : null,
+    { k: 'data', tab: '資料與隱私', ic: 'f_lock', h: '資料與隱私', line: '影片只留在你的裝置上；登入後紀錄和課表才會同步。',
+      body: [h('ul', { class: 'dots' }, h('li', null, '影片存在這個瀏覽器，或你在「設定」選的影片資料夾，不會上傳'), h('li', null, '登入後，動作、課表和紀錄會同步到雲端；看得到的只有你、你的教練，和教練允許的同學'),
+        h('li', null, '運動前自我檢查的答案只存在這台裝置'), h('li', null, '在「設定」可以匯出完整備份')),
+        CLOUD_OK ? links(pageLink('/privacy', '隱私權政策'), pageLink('/terms', '服務條款')) : null], media: noclip('f_lock') },
+  ];
+  return F.filter(Boolean);
+}
 function viewAbout(root) {
   const mode = aboutShown = aboutMode();
-  const step = (n, title, text, btn) => h('li', { class: 'ab-step' },
-    h('div', { class: 'ab-step-h' }, h('span', { class: 'ab-num', 'aria-hidden': 'true' }, n), h('strong', null, title)), h('p', { class: 'muted' }, text), btn);
   const copyPrompt = async () => {
     const ok = await copyText(buildPrompt());
     if (!ok) openPromptDialog();   // 複製不了：打開提示詞的視窗，可以自己選起來複製
@@ -6186,30 +6370,72 @@ function viewAbout(root) {
     cloud.skip = true; homeIntro = false; rawPut('kv', true, 'aboutSkip').catch(e => console.error(e));
     if (ROUTES[0][0].test(location.hash)) route(false); else location.hash = '#/';
   };
-  addKids(root, h('div', { class: 'about' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'HomeGym家裡健身'), h('p', { class: 'muted' }, '居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。'))),
-    h('div', { class: 'card' }, h('h2', null, '用 AI 排課表'),
-      h('ol', { class: 'ab-steps' },
-        step('1', '複製提示詞', '課表的格式、動作庫裡的動作和你填過的需求，會整理成一段文字。', B('btn-line', '複製提示詞', copyPrompt)),
-        step('2', '貼給 AI', '貼到 ChatGPT、Claude、Gemini 這類 AI，補上運動的人、身體狀況和目標，請它排。'),
-        step('3', '把結果貼回來', '把 AI 的回覆整段貼進來，檢查沒問題就匯入。', B('btn-line', '貼上 AI 的回覆', () => openImportDialog())))),
-    h('section', { class: 'ab-risk', 'aria-labelledby': 'ab-risk-h' }, h('h2', { id: 'ab-risk-h' }, icon('warn', 26, 2.3), '風險提醒'), riskList()),
-    h('div', { class: 'ab-acts' }, mode === 'out'
-      ? [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn), B('btn-line btn-lg', '先不登入，直接用', skip)]
-      : h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, '看今天的訓練')),
-    CLOUD_OK ? h('p', { class: 'ab-foot' }, mode === 'out' ? h('span', { class: 'muted' }, '登入是用來同步自己的紀錄、和家人或教練互相看進度；影片不會上傳。') : null,
-      pageLink('/privacy', '隱私權政策'), pageLink('/terms', '服務條款')) : null,
-    /* 連接器的做法比較長，放在最下面：第一次打開網站的人，名稱、風險提醒、登入的按鈕和隱私權政策的連結都還在第一個畫面裡 */
-    CLOUD_OK ? h('div', { class: 'card ab-connect' }, h('h2', null, '讓 AI 直接連進來'),
-      h('p', { class: 'muted' }, '把這個網址加到 AI 應用程式裡當連接器，之後就能直接請它排課表、記訓練。'),
-      h('div', { class: 'ab-addr' }, h('code', { class: 'cmd' }, addr), B('btn-line', '複製網址', async () => toast(await copyText(addr) ? '網址已經複製了' : '複製失敗，請手動選起來複製', 'ok'))),
-      h('div', { class: 'ab-cols' },
-        h('div', { class: 'ab-how' }, aboutWays(addr)),
-        h('div', { class: 'ab-say' }, h('strong', null, '連上之後可以這樣說'),
-          h('ul', null, h('li', null, '「幫我排下週的課表」'), h('li', null, '「上週二和週五的訓練我都做了，幫我記起來」'), h('li', null, '「看一下我今天的訓練，幫我寫心得」'),
-            h('li', null, '「我今天跑了 5 公里 30 分鐘，幫我記下來」（也可以直接貼 Strava 或 Garmin 的截圖）')),
-          h('p', { class: 'small' }, h('a', { href: '#/settings' }, '連上的應用程式在設定裡可以移除'))))) : null));
-  return () => { aboutShown = null; };
+  // ---------- 名稱；右邊：沒登入是登入的兩顆按鈕，登入了是「重新看新手教學」（新手教學做好了才有） ----------
+  const acts = mode === 'out' ? [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn), B('btn-line btn-lg', '先不登入，直接用', skip)]
+    : typeof startTour === 'function' ? [B('btn-line btn-lg', [icon('redo', 20, 2.3), '重新看新手教學'], () => startTour())] : [];
+  const note = mode === 'out' ? signNote() : null;
+  if (note) { const a = note.querySelector('a[href="#/about"]'); if (a) a.addEventListener('click', e => { e.preventDefault(); setWarn(true); band.scrollIntoView({ block: 'nearest' }); tog.focus(); }); }   // 「風險提醒」就是下面那一格：打開它
+  const hero = h('div', { class: 'ab-hero' }, h('div', null, h('h1', null, 'HomeGym家裡健身'), h('p', { class: 'muted' }, '居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。')),
+    acts.length ? h('div', { class: 'ab-hero-acts' }, h('div', { class: 'ab-acts' }, acts), note ? h('p', { class: 'ab-note' }, note) : null) : null);
+  // ---------- 風險提醒：可以收起來（記在這台裝置）；右邊是自我檢查的結果 ----------
+  let closed = false; try { closed = localStorage.getItem(WARN_KEY) === 'closed'; } catch (e) { /* 讀不到就打開 */ }
+  const stat = h('span', { class: 'wb-stat' }), res = h('p', { class: 'res' }), again = h('p'), redo = B('btn-line', '', () => openSelfCheck(paintCheck));
+  function paintCheck() {
+    const v = selfCheckGet(), k = selfCheckKind(v), d = v && parseYmd(v.at), when = d ? `${d.getMonth() + 1} 月 ${d.getDate()} 日：` : '';
+    stat.className = 'wb-stat ' + k; stat.replaceChildren(...(k === 'none' ? [] : [icon(k === 'ok' ? 'ok' : 'warn', 16, 3)]), { none: '自我檢查：還沒做', ok: '自我檢查：可以開始', see: '自我檢查：先問醫師' }[k]);
+    res.className = 'res ' + k; res.replaceChildren(...(k === 'none' ? [] : [icon(k === 'ok' ? 'ok' : 'warn', 20, 3)]), when + { none: '還沒做過', ok: '可以開始，從輕的開始', see: '先問過醫師，再開始' }[k]);
+    again.textContent = k === 'none' ? '' : '身體狀況變了，再做一次。'; again.hidden = k === 'none';
+    redo.textContent = k === 'none' ? '開始檢查' : '再做一次';
+  }
+  paintCheck();
+  const tog = h('button', { class: 'wb-tog', type: 'button', 'aria-controls': 'ab-wb-more', onclick: () => setWarn(!band.classList.contains('open')) });
+  const band = h('section', { class: 'wb', 'aria-labelledby': 'ab-wb-h' },
+    h('div', { class: 'wb-bar' }, h('h2', { id: 'ab-wb-h' }, icon('warn', 24, 2.3), '風險提醒'), h('p', { class: 'wb-short' }, 'AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。'), stat, tog),
+    h('div', { class: 'wb-more', id: 'ab-wb-more' }, h('div', null, riskList()),
+      h('div', { class: 'wb-check' }, h('h3', null, '運動前自我檢查'), res, again, redo,
+        h('p', { class: 'ref' }, '參考：', pageLink('https://eparmedx.com/', 'PAR-Q+ 運動前自我檢查問卷（官方表格）'), '、', pageLink('https://doi.org/10.1249/MSS.0000000000000664', '美國運動醫學會運動前健康篩檢（2015）')))));
+  function setWarn(open) {
+    band.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open));
+    tog.replaceChildren(open ? '收起' : '展開', icon(open ? 'chevU' : 'chevD', 20, 2.6));
+    try { if (open) localStorage.removeItem(WARN_KEY); else localStorage.setItem(WARN_KEY, 'closed'); } catch (e) { /* 記不住就算了 */ }
+  }
+  band.classList.toggle('open', !closed); tog.setAttribute('aria-expanded', String(!closed)); tog.replaceChildren(closed ? '展開' : '收起', icon(closed ? 'chevD' : 'chevU', 20, 2.6));
+  // ---------- 功能：上面一排分頁（手機上是下拉選單），下面每個功能一格，疊在同一格裡 ----------
+  const feats = aboutFeats(addr, copyPrompt), keys = feats.map(f => f.k);
+  if (!keys.includes(aboutTab)) aboutTab = keys[0];
+  const tabs = feats.map(f => h('button', { class: 'rtab', type: 'button', role: 'tab', id: 'ab-t-' + f.k, 'aria-controls': 'ab-f-' + f.k, onclick: () => pick(f.k) }, f.tab));
+  const panels = feats.map(f => h('section', { class: 'card fsec' + (f.cls ? ' ' + f.cls : ''), id: 'ab-f-' + f.k, role: 'tabpanel', 'aria-labelledby': 'ab-t-' + f.k, 'data-feat': f.k },
+    h('div', { class: 'ftext' }, h('h2', { class: 'fh' }, h('span', { class: 'ficon' }, icon(f.ic, 24, 2.1)), f.h), h('p', { class: 'fline' }, f.line), f.body), f.media,
+    f.extra ? h('div', { class: 'fextra' }, f.extra) : null));
+  const ddLabel = h('span', { class: 'grow' }), ddIcon = h('span', { class: 'ficon' }), ddChev = h('span', { style: 'display:contents' });
+  const ddBtn = h('button', { class: 'bdd-btn', type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': 'ab-dd-list', onclick: () => ddOpen(!dd.classList.contains('open')) }, ddIcon, ddLabel, ddChev);
+  const ddItems = feats.map((f, i) => h('button', { type: 'button', role: 'option', 'data-feat': f.k, tabindex: '-1', onclick: () => { pick(f.k); ddOpen(false); ddBtn.focus(); },
+    onkeydown: e => { const n = feats.length, to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key]; if (e.key === 'Escape' || e.key === 'Tab') { ddOpen(false); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ddBtn.focus(); } return; } if (to === undefined) return; e.preventDefault(); ddItems[(to + n) % n].focus(); } },
+    icon(f.ic, 20, 2.1), h('span', { class: 'grow' }, f.tab), h('span', { class: 'ddok' })));
+  const dd = h('div', { class: 'bdd' }, ddBtn, h('div', { class: 'bdd-list', id: 'ab-dd-list', role: 'listbox', 'aria-label': '功能' }, ddItems));
+  function ddOpen(open) {
+    dd.classList.toggle('open', open); ddBtn.setAttribute('aria-expanded', String(open)); ddChev.replaceChildren(icon(open ? 'chevU' : 'chevD', 22, 2.6));
+    if (open) { const cur = ddItems[keys.indexOf(aboutTab)]; if (cur) cur.focus(); }
+  }
+  const outside = e => { if (dd.classList.contains('open') && !dd.contains(e.target)) ddOpen(false); };
+  document.addEventListener('click', outside, true);
+  function pick(k, focus) {
+    aboutTab = k; const i = keys.indexOf(k);
+    tabs.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+    panels.forEach((p, j) => { p.classList.toggle('on', j === i); if (j === i) p.removeAttribute('aria-hidden'); else { p.setAttribute('aria-hidden', 'true'); for (const v of p.querySelectorAll('video')) v.pause(); } });
+    ddItems.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.lastChild.replaceChildren(...(j === i ? [icon('ok', 20, 3)] : [])); });
+    ddIcon.replaceChildren(icon(feats[i].ic, 22, 2.1)); ddLabel.textContent = feats[i].tab;
+    if (focus) tabs[i].focus();
+  }
+  const onKey = e => {
+    const n = keys.length, i = keys.indexOf(aboutTab), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); pick(keys[(to + n) % n], true);
+  };
+  const tabRow = h('div', { class: 'rtabs btabs', role: 'tablist', 'aria-label': '功能', style: `--n:${feats.length};--n2:${Math.ceil(feats.length / 2)}`, onkeydown: onKey }, tabs);
+  pick(aboutTab); ddOpen(false);
+  addKids(root, h('div', { class: 'about' }, hero, band, tabRow, dd, h('div', { class: 'bpanels' }, panels)));
+  return () => { aboutShown = null; document.removeEventListener('click', outside, true); for (const v of root.querySelectorAll('video')) v.pause(); };
 }
 function viewSettings(root) {
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '設定與備份'))));
