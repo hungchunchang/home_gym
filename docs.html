@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP connector documentation｜HomeGym家裡健身</title>
+<meta name="description" content="How to connect an AI assistant to HomeGym家裡健身 over MCP: endpoint, OAuth, tools, the workout-plan/v1 format, example prompts and data handling.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- 放上網路時用（網址是 /docs）：給連接器平台和 AI 應用程式看的技術說明。內容照 server/lib/connect.mjs 和 server/lib/tools.mjs 寫；改了工具、授權或限制，這裡要跟著改 -->
+<!-- TODO（管理者填）：公開的支援聯絡方式。目前網站沒有回饋連結，下面「7. Support」只寫了和隱私權政策一樣的聯絡說法。
+     連接器平台要求一個明確的聯絡方式時，在「7. Support」那一段補上（例如專用的支援信箱或表單網址）。 -->
+<style>
+:root { color-scheme: light; --page: #f3f4ef; --surface: #ffffff; --ink: #17211d; --ink-2: #55615b; --line: #d9ddd3; --primary: #0f6b58; --code: #eef1ea; }
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
+main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+.top { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: baseline; justify-content: space-between; margin-bottom: 1.6rem; }
+.top nav { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; }
+.brand { font-weight: 900; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+a { color: var(--primary); text-underline-offset: .2em; }
+h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 .3rem; }
+h2 { font-size: 1.25rem; margin: 2.4rem 0 .5rem; }
+h3 { font-size: 1.02rem; margin: 1.5rem 0 .3rem; }
+p, ul, ol { margin: .6rem 0; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: .3rem 0; }
+.date { color: var(--ink-2); font-size: .9rem; margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; padding: 1rem 1.2rem; margin: 1.4rem 0; }
+.card > :first-child { margin-top: 0; } .card > :last-child { margin-bottom: 0; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--code); border-radius: .3rem; padding: .05em .3em; overflow-wrap: anywhere; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; padding: .8rem 1rem; overflow-x: auto; font-size: .82rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: .8rem 0; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { background: #f7f8f4; font-weight: 700; white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+.kv td:first-child { font-weight: 600; }
+.rw { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 1rem; padding: 0 .5rem; }
+.rw.r { background: #e4f0ec; color: #0f5546; }
+.rw.w { background: #f6ead6; color: #7a4a06; }
+.zh { font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
+@media (max-width: 34rem) { html { font-size: 17px; } main { padding: 1.4rem .9rem 3rem; } h1 { font-size: 1.45rem; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="brand" href="/">HomeGym家裡健身</a><nav><a href="#zh" lang="zh-Hant">中文摘要</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div>
+
+<h1>MCP connector documentation</h1>
+<p class="date">Last updated: December 9, 2026 · connector version 0.3.0</p>
+
+<div class="card">
+<p><strong>HomeGym家裡健身</strong> is a small, privately run web app for planning and recording home workouts. It is made for older adults, their families and the coaches who train them: people keep weekly workout plans, follow them with a timer, and record what they actually did (sets, reps, weights and notes). Runs, rides, swims, walks and other activities can be recorded alongside.</p>
+<p>The MCP connector lets an AI assistant read and write the same plans and records on the person's behalf, after the person signs in and approves the connection. Accounts are by invitation: only Google accounts that the site's administrator has added can sign in.</p>
+</div>
+
+<section id="zh" lang="zh-Hant" class="card zh">
+<p><strong>中文摘要</strong></p>
+<ul>
+<li>連接器網址：這個網站的 <code><span class="origin"></span>/mcp</code>（Streamable HTTP，MCP 2025-11-25／2025-06-18／2025-03-26）。</li>
+<li>登入：OAuth 2.1（授權碼＋PKCE S256、動態登記）。第一次連線時會打開 HomeGym 的「連接 AI 應用程式」頁面，本人用 Google 登入後按「允許」才會連上；在網頁的「設定 › 帳號」可以隨時移除。</li>
+<li>工具：16 個，讀的 10 個、寫的 6 個；沒有任何工具會刪掉課表、紀錄或帳號。</li>
+<li>影片只留在使用者自己的裝置，連接器讀不到也傳不了。詳細見<a href="/privacy">隱私權政策</a>和<a href="/terms">服務條款</a>。</li>
+<li>帳號採邀請制：只有管理者加進名單的 Google 帳號能登入。</li>
+</ul>
+</section>
+
+<h2 id="connect">1. Connecting</h2>
+<div class="tbl"><table class="kv">
+<tr><td>Server URL</td><td><code><span class="origin"></span>/mcp</code> on this site</td></tr>
+<tr><td>Transport</td><td>Streamable HTTP. Send one JSON-RPC 2.0 message per <code>POST</code>; the reply is a single JSON body (<code>application/json</code>). Notifications and client responses get <code>202 Accepted</code>. <code>GET /mcp</code> is not offered (405), and the server keeps no session (no <code>Mcp-Session-Id</code> is issued).</td></tr>
+<tr><td>Protocol versions</td><td><code>2025-11-25</code> (preferred), <code>2025-06-18</code>, <code>2025-03-26</code>. <code>initialize</code> answers with the client's version when it is one of these, otherwise with 2025-11-25. A request whose <code>MCP-Protocol-Version</code> header names another version is refused with 400.</td></tr>
+<tr><td>Capabilities</td><td>Tools only (no resources, prompts or sampling). <code>initialize</code> also returns server <code>instructions</code> that tell the assistant how to use the tools safely.</td></tr>
+<tr><td>Server info</td><td>name <code>home-gym</code>, title HomeGym家裡健身, version 0.3.0, with <code>websiteUrl</code> and <code>icons</code> (<code>/icon.svg</code>, <code>/icon-192.png</code>, <code>/icon-512.png</code>).</td></tr>
+<tr><td>Size limits</td><td>A request body may be up to 1.5 MB (larger: 413). <code>add_activities</code> takes at most 100 activities per call.</td></tr>
+</table></div>
+
+<h2 id="auth">2. Authorization</h2>
+<p>The connector uses OAuth 2.1 with the authorization-code flow. Clients are public clients (<code>token_endpoint_auth_method: none</code>), PKCE with <code>S256</code> is required, and clients register themselves with Dynamic Client Registration. There is one scope, <code>home-gym</code>. A <code>resource</code> parameter, when sent, must name this site or its <code>/mcp</code> URL. Authorization responses carry <code>iss</code>.</p>
+<p>A request to <code>/mcp</code> without a valid token gets <code>401</code> with <code>WWW-Authenticate: Bearer resource_metadata="<span class="origin"></span>/.well-known/oauth-protected-resource"</code>, which is where discovery starts.</p>
+<div class="tbl"><table>
+<tr><th>Path</th><th>Method</th><th>What it is</th></tr>
+<tr><td><code>/.well-known/oauth-protected-resource</code><br><code>/.well-known/oauth-protected-resource/mcp</code></td><td>GET</td><td>Protected resource metadata (RFC 9728)</td></tr>
+<tr><td><code>/.well-known/oauth-authorization-server</code><br><code>/.well-known/oauth-authorization-server/mcp</code><br><code>/.well-known/openid-configuration</code><br><code>/.well-known/openid-configuration/mcp</code><br><code>/mcp/.well-known/openid-configuration</code></td><td>GET</td><td>Authorization server metadata (RFC 8414); all of these return the same document</td></tr>
+<tr><td><code>/register</code></td><td>POST</td><td>Dynamic Client Registration (RFC 7591)</td></tr>
+<tr><td><code>/authorize</code></td><td>GET, POST</td><td>Authorization endpoint (<code>response_type=code</code> only)</td></tr>
+<tr><td><code>/token</code></td><td>POST</td><td>Token endpoint (<code>authorization_code</code> and <code>refresh_token</code> grants)</td></tr>
+</table></div>
+
+<h3>Redirect URIs</h3>
+<p>Registration only accepts redirect URIs on the connector's allow-list: <code>https://claude.ai</code>, <code>https://claude.com</code>, <code>https://chatgpt.com</code>, Google's OAuth redirect hosts (used by Gemini), Meta Muse's callback <code>https://agent.meta.ai/api/hatch/oauth/callback</code>, and loopback addresses (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>, any port) for tools on the person's own computer. Any other redirect URI is refused with <code>invalid_redirect_uri</code>; another platform can be added to the allow-list by the site's administrator.</p>
+
+<h3>Consent</h3>
+<p><code>/authorize</code> sends the person to the HomeGym web app. After signing in with Google (if they are not signed in already), they see a page titled 「連接 AI 應用程式」 (Connect an AI app) that names the app and its address and says it will be able to read and write this account's plans and records and see the people this account can see in its classrooms. They press 「允許」 (Allow) or 「不要」 (Decline). The request has to be answered within 10 minutes, and the authorization code is valid for 2 minutes.</p>
+
+<h3>Tokens and revoking</h3>
+<ul>
+<li>Access tokens are valid for 1 hour.</li>
+<li>Refresh tokens are long-lived and are not rotated: a refresh returns a new access token and the same refresh token. They stop working when the person removes the connection.</li>
+<li>The person can remove a connection at any time in the web app under 「設定 › 帳號」 (Settings › Account). A person can have up to 30 connections; when a new one is added beyond that, the one unused for the longest time is removed.</li>
+</ul>
+
+<h2 id="tools">3. Tools</h2>
+<p>Every tool acts as the signed-in person, under the same access rules as the web app. Tools that take <code>who</code> can read someone else's data only when the signed-in person is allowed to see that person through a classroom (for example a coach and their students); write tools always change the signed-in person's own account, except that <code>assign_plan</code> sends a plan to students. Each tool declares <code>securitySchemes: [{ type: "oauth2" }]</code>.</p>
+<p>Annotations: read tools have <code>readOnlyHint: true</code>, <code>idempotentHint: true</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>; write tools have <code>readOnlyHint: false</code>, <code>idempotentHint: false</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>. No tool deletes plans, records or accounts. <code>add_plan</code> replaces a plan that has the same title and week, and <code>add_workout_note</code> replaces existing notes only when asked to (<code>replace: true</code>).</p>
+<div class="tbl"><table>
+<tr><th>Tool</th><th></th><th>What it does</th><th>Parameters (required in bold)</th></tr>
+<tr><td><code>get_guide</code></td><td><span class="rw r">read</span></td><td>Optional background for designing a plan from scratch: what to ask the person first, the workout-plan/v1 rules, the person's exercise library and recent records.</td><td><code>who</code>, <code>days</code> (default 14)</td></tr>
+<tr><td><code>list_people</code></td><td><span class="rw r">read</span></td><td>The classrooms the person coaches or belongs to, and the people whose progress they can see.</td><td>none</td></tr>
+<tr><td><code>list_exercises</code></td><td><span class="rw r">read</span></td><td>The exercise library: id, name, body parts, how each is done, other names (aliases) and entries marked as the same exercise.</td><td><code>who</code></td></tr>
+<tr><td><code>list_plans</code></td><td><span class="rw r">read</span></td><td>The workout plans with their sessions and scheduled days.</td><td><code>who</code></td></tr>
+<tr><td><code>get_plan</code></td><td><span class="rw r">read</span></td><td>One plan in full; with <code>as_v1</code> in workout-plan/v1 form, ready to edit and send back with <code>add_plan</code>.</td><td><b><code>plan</code></b>, <code>who</code>, <code>as_v1</code></td></tr>
+<tr><td><code>get_logs</code></td><td><span class="rw r">read</span></td><td>Completed workout records: date, session, and the sets, reps and weights actually done (last 30 days by default).</td><td><code>who</code>, <code>since</code>, <code>until</code>, <code>days</code>, <code>all</code></td></tr>
+<tr><td><code>get_summary</code></td><td><span class="rw r">read</span></td><td>Recent weeks: which days were trained, and for each exercise how often it was done and the last sets.</td><td><code>who</code>, <code>weeks</code> (default 4)</td></tr>
+<tr><td><code>get_day</code></td><td><span class="rw r">read</span></td><td>One day (today by default): the session scheduled, the records with the sets done, and notes already written.</td><td><code>date</code>, <code>who</code></td></tr>
+<tr><td><code>get_activities</code></td><td><span class="rw r">read</span></td><td>Activities outside the plans (runs, rides, swims, rowing, walks…) with duration, distance, heart rate, notes and pace or speed (last 30 days by default).</td><td><code>who</code>, <code>since</code>, <code>until</code>, <code>days</code>, <code>all</code>, <code>type</code></td></tr>
+<tr><td><code>get_bests</code></td><td><span class="rw r">read</span></td><td>Personal bests: for each kind of activity the longest distance, longest time and fastest effort; for each exercise the best single set.</td><td><code>who</code>, <code>type</code></td></tr>
+<tr><td><code>add_plan</code></td><td><span class="rw w">write</span></td><td>Saves a workout plan; can be the first and only call. Days in <code>schedule</code> go on the calendar, days in <code>done</code> become completed workouts.</td><td><b><code>plan</code></b>, <code>schedule</code>, <code>done</code>, <code>dry_run</code></td></tr>
+<tr><td><code>assign_plan</code></td><td><span class="rw w">write</span></td><td>For a coach: sends a plan to students who joined one of the coach's classrooms.</td><td><b><code>room</code></b>, <b><code>to</code></b>, <code>plan</code> or <code>plan_name</code>, <code>schedule</code></td></tr>
+<tr><td><code>add_past_workouts</code></td><td><span class="rw w">write</span></td><td>Records that sessions of a saved plan were done on past days, with the sets and reps written in the plan.</td><td><b><code>plan</code></b>, <b><code>done</code></b></td></tr>
+<tr><td><code>add_workout_note</code></td><td><span class="rw w">write</span></td><td>Saves a reflection on a finished workout: a note for the whole workout and, if useful, for single exercises.</td><td><code>date</code>, <code>note</code>, <code>exercise_notes</code>, <code>replace</code>, <code>session_title</code></td></tr>
+<tr><td><code>add_activities</code></td><td><span class="rw w">write</span></td><td>Records activities outside the plans, from what the person says, a screenshot of another app, or Garmin Connect activity objects passed through as they are. The same <code>sourceId</code> sent again replaces the earlier record.</td><td><code>activities</code> or <code>garmin</code>, <code>dry_run</code></td></tr>
+<tr><td><code>set_exercise_names</code></td><td><span class="rw w">write</span></td><td>Records that an exercise goes by other names, or that two library entries are the same exercise (for example 背蹲舉 and 深蹲).</td><td><b><code>exercise</code></b>, <code>add</code>, <code>remove</code>, <code>same_as</code>, <code>not_same</code></td></tr>
+</table></div>
+<p>Activity types: <code>running</code>, <code>cycling</code>, <code>swimming</code>, <code>rowing</code>, <code>walking</code>, <code>hiking</code>, <code>strength</code>, <code>cardio</code>, <code>yoga</code>, <code>other</code>. Dates are <code>YYYY-MM-DD</code> in the person's local time.</p>
+
+<h3>Results and errors</h3>
+<ul>
+<li>A tool result is text content holding the result as JSON; some tools put a one-line plain-language summary (what was saved, or why nothing was) before it. <code>get_guide</code> returns a written guide.</li>
+<li>When a call cannot be done (missing or wrong arguments, a plan that does not pass the checks, no permission), the result has <code>isError: true</code> and its text says what to fix.</li>
+<li>Protocol errors use JSON-RPC codes: <code>-32700</code> parse error, <code>-32600</code> invalid request, <code>-32601</code> unknown method, <code>-32602</code> unknown tool. An expired or missing token gets HTTP 401 as described above.</li>
+</ul>
+
+<h2 id="plan-format">4. The workout-plan/v1 format</h2>
+<p>Plans are JSON objects in the same format the web app imports, and are checked by the same rules. Text (titles, names, notes) is written in the person's language. An exercise the person already has is recognised by its name or one of its other names, so nothing has to be looked up first.</p>
+<pre><code>{
+  "title": "第 3 週：下肢肌力與平衡",   // required; same title + weekOf replaces it
+  "weekOf": "2026-12-07",                    // Monday of the week (default: this week)
+  "notes": "Reminders for the whole week",
+  "exercises": [                             // each exercise the plan uses, with its name
+    { "id": "chair-sit-to-stand", "name": "椅子坐站",
+      "bodyParts": ["大腿前側", "臀部"],
+      "description": "Two to four plain sentences on how to do it.",
+      "cues": ["Feet flat", "Stand up tall"], "equipment": "Chair" },
+    { "id": "single-leg-stand", "name": "單腳站", "bodyParts": ["平衡"],
+      "description": "Hold a chair back and stand on one leg." }
+  ],
+  "sessions": [                              // required
+    { "title": "第一次：下肢肌力", "day": "mon",
+      "items": [                             // required
+        { "exerciseId": "chair-sit-to-stand", "sets": 2, "reps": 10, "restSec": 60 },
+        { "exerciseId": "single-leg-stand", "sets": 2, "durationSec": 20, "perSide": true }
+      ] }
+  ]
+}</code></pre>
+<p>The comments are for explanation only; send plain JSON. Each item needs <code>exerciseId</code> and <code>sets</code> (1–20), and either <code>reps</code> (1–500) or <code>durationSec</code> (1–3600). Optional: <code>perSide</code>, <code>weightKg</code> (0–500; 0 or left out for bodyweight), <code>restSec</code> (0–900, default 60), <code>note</code>.</p>
+
+<h2 id="examples">5. Example prompts</h2>
+<ol>
+<li>Plan next week's home workouts for me: three 30-minute sessions using only a chair and a resistance band, focused on leg strength and balance. Put them on Monday, Wednesday and Friday.</li>
+<li>I did Tuesday's and Friday's workouts from this week's plan exactly as written. Please record them.</li>
+<li>How has my training gone over the last two weeks? Which body parts have I trained the least?</li>
+<li>I walked 5 km in 50 minutes this morning with an average heart rate of 105. Add it to my activities.</li>
+<li>What are my personal bests for squats, and for walking distance?</li>
+<li>Look at today's workout and write a short note on how it went.</li>
+<li>Show me how the people in my class did this week, then assign next week's plan to my mother.</li>
+<li>In my records, "back squat" and "squat" are the same exercise. Treat them as one.</li>
+<li>Here is a screenshot from Strava (or Garmin). Add this activity to my records.</li>
+</ol>
+
+<h2 id="data">6. Data and safety</h2>
+<ul>
+<li><strong>What the connector can read and write:</strong> the signed-in person's exercises, plans, schedule, workout records and notes, and other activities; and, read-only, the progress of people they can see through their classrooms.</li>
+<li><strong>Videos never leave the device.</strong> Exercise videos are kept in the person's own browser or a folder they chose; they are not uploaded to the site, and the connector cannot read or send them.</li>
+<li><strong>Health safety:</strong> the server instructions and tool descriptions ask the assistant to check what it needs to know before designing a plan, to say plainly when a doctor or physiotherapist should clear exercise first, to tell the person that an AI-written plan may be wrong or unsuitable for them and should be checked by a qualified professional, and not to give medical advice.</li>
+<li>How the site handles personal data is described in the <a href="/privacy">privacy policy</a> (in Traditional Chinese); use of the site is covered by the <a href="/terms">terms of service</a>.</li>
+</ul>
+
+<h2 id="support">7. Support</h2>
+<p>Questions about the connector or an account: contact the administrator who invited you, or write to the support email address shown on the Google sign-in screen.</p>
+
+<footer><a href="/">HomeGym家裡健身</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></footer>
+</main>
+<script>for (const e of document.querySelectorAll('.origin')) e.textContent = location.origin;</script>
+</body>
+</html>

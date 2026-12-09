@@ -1,0 +1,98 @@
+# 開 PR 時把網頁測試和伺服器測試放在 GitHub 上跑（不佔自己電腦的資源）。
+#   網頁測試：無頭、靜音的 Chrome 打開網頁一頁一頁點，後端是本機開的（server/dev.mjs），帳號和資料都是假的；分成三台同時跑。
+#   伺服器測試：後端、權限規則、指令列工具、給 AI 應用程式的連接器。
+# 不需要任何 secret，不會連到真的網站或真的資料。沒過的話，截圖和紀錄會放在這次執行的 Artifacts 裡（留 3 天）。
+name: 網頁測試
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TZ: Asia/Taipei
+  LANG: zh_TW.UTF-8
+
+jobs:
+  web:
+    name: 網頁測試 ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 裝套件
+        run: npm ci --no-audit --no-fund
+
+      - name: 裝中文字型
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+
+      - name: 找 Chrome
+        run: |
+          echo "CHROME_PATH=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+
+      - name: 網頁測試
+        run: node test/web/run.mjs --shard ${{ matrix.shard }}/3
+
+      - name: 留下截圖和紀錄
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-out-${{ matrix.shard }}
+          path: test/web/out/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  server:
+    name: 伺服器測試
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 裝套件
+        run: npm ci --no-audit --no-fund
+
+      - name: 伺服器測試
+        run: node test/server/run.mjs
+
+      - name: 留下紀錄
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-out
+          path: test/server/out/
+          retention-days: 3
+          if-no-files-found: ignore

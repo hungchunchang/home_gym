@@ -8,6 +8,8 @@
   },
   "scripts": {
     "test": "node --test cli/test/*.test.mjs",
+    "test:web": "node test/web/run.mjs",
+    "test:server": "node test/server/run.mjs",
     "dev": "node server/dev.mjs --port 8787 --site _site",
     "deploy": "./部署.sh"
   },

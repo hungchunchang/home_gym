@@ -20,11 +20,21 @@ import { HttpError, err, json, errorResponse, readJson, checkSameSite, randomTok
 export { CONNECT_SCHEMA };
 export const VERSION = '0.3.0';
 export const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26'];
+/* 連接器的自我介紹。icons／websiteUrl 是 2025-11-25 版加的：支援的 AI 應用程式會拿來當連接器的圖示（和網站的 favicon 同一組檔案，部署時放在網站最上層） */
+const serverInfo = origin => ({
+  name: 'home-gym', title: 'HomeGym家裡健身', version: VERSION, websiteUrl: origin + '/',
+  icons: [
+    { src: origin + '/icon.svg', mimeType: 'image/svg+xml', sizes: ['any'] },
+    { src: origin + '/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] },
+    { src: origin + '/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] },
+  ],
+});
 const SCOPE = 'home-gym';
 /* 可以把人送回去的地方：各家 AI 應用程式自己的網域，和這台電腦上的工具（127.0.0.1）。要加別的用 REDIRECTS（逗號分開） */
 export const REDIRECTS = [
   'https://claude.ai', 'https://claude.com', 'https://chatgpt.com',
   'https://oauth-redirect.googleusercontent.com', 'https://oauth-redirect-sandbox.googleusercontent.com', 'https://oauth-redirect-test.googleusercontent.com',
+  'https://agent.meta.ai/api/hatch/oauth/callback',   // Meta 的 Muse：只開這一個回傳位址，不是整個網域
   'http://127.0.0.1', 'http://127.0.0.1:*', 'http://localhost', 'http://localhost:*', 'http://[::1]', 'http://[::1]:*',
 ];
 const INSTRUCTIONS = 'HomeGym家裡健身 (Home Gym) keeps a person\'s workout plans and workout records. To save a plan, call add_plan: no other call is needed before it. Give every exercise in the plan its name; names are matched to the exercises the person already has, so do not call list_exercises or list_plans just to add a plan. get_guide is optional: one call returns the person\'s exercise library and recent records, which is worth it when you design a plan from scratch. Before you design or change a plan, make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed; ask the person for whatever is missing in one message instead of making it up, and skip the questions when they only want their own notes saved as written. Check as well, in your own words, whether their health or symptoms (a heart condition, chest pain, dizziness or fainting, a bone or joint problem, a recent operation or fall) mean a doctor or physiotherapist should clear exercise first, and say so plainly when they do; get_guide has the details. In add_plan, put days already completed in done and days still to come in schedule. When the person says two exercise names mean the same exercise, record that with set_exercise_names. To talk over or reflect on today\'s workout, call get_day, then save what the person says with add_workout_note. Runs, rides, swims, walks and other activities outside the plans are read with get_activities and recorded with add_activities, also from what the person tells you or from a screenshot of another app; personal bests (longest, fastest, heaviest) come from get_bests. Write titles, exercise names and notes in the user\'s language. A plan written by an AI can be wrong or unsuitable for this person\'s age, medical history and condition: whenever you write or change a plan, tell the person so in their language, and that a doctor, physical therapist or qualified coach should look at it before they follow it. Tell them as well to stop training and seek medical care if they feel chest pain, dizziness, breathlessness or sharp joint pain. Do not give medical advice.';
@@ -319,7 +329,7 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
       case 'initialize':
         return reply({
           protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0],
-          capabilities: { tools: {} }, serverInfo: { name: 'home-gym', title: 'HomeGym家裡健身', version: VERSION }, instructions: INSTRUCTIONS,
+          capabilities: { tools: {} }, serverInfo: serverInfo(c.origin), instructions: INSTRUCTIONS,
         });
       case 'ping': return reply({});
       case 'tools/list': return reply({ tools: toolList() });

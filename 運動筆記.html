@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HomeGym家裡健身</title>
 <!-- 網站圖示：房子裡一支啞鈴。直接寫在這個檔案裡，不用另外帶圖檔。依序是：PNG（不吃 SVG 的瀏覽器用）、SVG、手機「加入主畫面」用的 -->
-<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAAAAAAAAQCEeRdzAAABYUlEQVR4nO2XvRLBQBDHNzN63kHhATRoRKdWUdIyZjyB8wRmfLSUVGodFRoPoPAOPEHcIuYSOXuXT2b8q53c5v6/JLubxICElfpZgEynbloW9DE2DBhcJsttbADcnNnmKB6b/BhCsMgB3OYCRJ+vgS6EFoDMPAiEMgBl7hdCCSDdrm/wOavk2hD8nPJ1uqwEAhAqXdlckIngFIQU4Gm+8WHshrB4m1ZkbeoJEJL5S7iXrE3fAFSLzQeEZ3E6AKIy/wTxAojaXAaREheiNnd5OQGSEgkwa3ahli/e49VxB635WCN/z/NHwQDszR5xiQRw5hf9A6x7DArZHMVH6jJZwOF8guqQ6QGEYa6yl3YR4hWFqe/vgj+AW5lO4+O6bo1IAbB1wuoE3EsbwO7boFVP3THyEeD4xQn4iPekIeaIo5gSCYCjlxq/zvwROX49AfD3Kq5XMnq9ATw/EFgcAKISnwM3gm25KXxgpU4AAAAASUVORK5CYII=">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iIzBmNmI1OCIgc3Ryb2tlPSIjMGY2YjU4IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0zMiA3IDU3IDI5djI4SDdWMjl6Ii8+PGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTIiIHk9IjM2IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSIxNiIgeT0iMzIiIHdpZHRoPSI4IiBoZWlnaHQ9IjI0IiByeD0iMi41Ii8+PHJlY3QgeD0iMjMiIHk9IjQwIiB3aWR0aD0iMTgiIGhlaWdodD0iOCIvPjxyZWN0IHg9IjQwIiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iMjQiIHJ4PSIyLjUiLz48cmVjdCB4PSI0NyIgeT0iMzYiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjwvZz48L3N2Zz4=">
-<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAAAAAAAAQCEeRdzAAAB1ElEQVR4nO1XsU7DMBS0K4uVfgJLB7KyoX4B6lYGOiJoJQQIFhALEwtjESAkAmIMA90qJkbExtqFpZ8Q1laq8Tl1a0ra5KVWYOAkS1by6ju/92rnOLNQPNxYkj25wwuFipTSYw7BOe/IwaDNF/hN2HzsmufCTBZ3a9uyL30VyRS5S24NvSHOPdlnR4qr8Xkd3I0EgFyF+M5Z48HBpTgZRAid9r68zYncgvQV94tAzVGgLEuUS1GbvH50sklQ3GLYcOQfn6ytq1HV8/PnlhpP5DXALbJ0e/vgdLT7SIwRQhMBbpEcNgZIQWaT2yIwKhdnpJKkFmCnfBaQHUpJUglISz6OT1+SRAGT9XYtYqqAWfWmiCiXlnVJpvVFrACQYucuEK3lTe2LHwKo9U4LrIksTGaC9DecF8gGWcDWwyVrvb/peXVlld1v7juNTxRgFjPzpAWp8bmWwImA4l7tdwW4xr8AsoDwKpj5ntojfz8DOEzsg8V1fKIAHCRJh8k88UI7Fuu7MDqr3V9GcQC3gF2CY7EF4Op0jbibENwCXk3ZpWP7RZZP7AyQ4BYwisom1XO0ZkPwRtgMuroJ4dHg1ZQIWLRMLolIXv9mTo0IeLV87HnQNc+/AAl98uedhAnmAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZjZiNTgiLz48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMyIDExIDUzIDI4djI1SDExVjI4eiIvPjxnIGZpbGw9IiMwZjZiNTgiPjxyZWN0IHg9IjE2IiB5PSIzMCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIyLjUiLz48cmVjdCB4PSIyMyIgeT0iMzYiIHdpZHRoPSIxOCIgaGVpZ2h0PSI4Ii8+PHJlY3QgeD0iNDAiIHk9IjMwIiB3aWR0aD0iOCIgaGVpZ2h0PSIyMCIgcng9IjIuNSIvPjwvZz48L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAKU0lEQVR4nO2de1BWZR7HgZfLgjcQ8I6gaCCFN9TUaKyB2Imw0SR3UzetNXdsbLVta5hpd8fJ/cNsuzC5urM5Xhq18lJOqbUgo7Ykrpd1QcULoihmIGKAXOTq/uzNAsff4fDyPpdz+H7mjPPCPDy/3/n5Oc953vM+7zmeN6q/9wDgXnirTgDoC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7DoLkdtQ31ReVlJVWVVXW1jc9Mt1fl0Ek8PDx+Hd0//gH49e0UEhwb4+qnOyAgd5aisq806fSL73OmjF88XlpWqTkcgkaF948KHxg+LToh+oJd/gOp07kYvOfaeObnlSM4XeUdVJyIJUp822mV6PXVk3Mxxkx6Nul91Uj+jixwZ+bmr9mceKSpUnYgy6JCgbXxE5MIpjyXFjFKdzm3Uy1FRV/va9o27jx9TnYgWHC4qpC05dsyKGXMCVZ9oFMuRkZ+3cNOa+qZGtWnoBh0qWadOrJ49PylmpMI0VMqxct+/ln+5Q2ECOkMHzPMbVqc9Pm3RI79UlYMyOZbu3Lbm31mqolsFOniuVd9YmpKqJLoaOf7y+Za13+xVEtpy0CHU0tLyxpMz5YdWIMc7e3bBjA5B5QoM6PaHxCckx5Utx47/HX4nc6fkoDaAijY0pM+00eNlBpUqR/H35Ys+Wiszop2g0sWFDw0LCpYWUaocr2z9UGY4+0EF3LLgZWnh5Mmx6VD2gcKz0sLZEirg5kPZsybEywknT46Ve7+SFsvGvL/3K7vJsek/2cXXy+XEsjdURirm7Adl+CFJDhoM5QTqCmw+bCM5ci9fpE1CIJeJHx6TljyD/qXXy3dvzy7Ip011Uiy5xbfrOWpQuOhAMuTIyM+TEMVl0pJTyYxWP9LrGaTI8t3bFGZlDJXUJnJ8fVbfo/AuM1r9/vYvtfWDSvpq0lTRUYTL0djcfKy4SHQU19i5+M/OU8k90dkPKikV1sfhEBpFuBwFV0tEh3CB1pMMA6gNbSnpyzScglBhY/oPFBpCuBwXrmm3Qpg7lXDQAKPhFIQKa3k5rlTo9WjSjppx56+0O8VIKKxwOSpqa0SHMI/xJMMY3fyQUFjhctzUY32oyUmGMT/0MMJ5IcRdibmMhMKqX30uAXKCxgz3dRWj4RREBPaXw7VJRnt96nWKEYTN5RBhxp2e7e+HbeVwyyTDGOcUJCV9mbgQarGnHG6cZLQbqGLlR3adgthQDnGnEj6iPU8xwuUQff3/LuSbcSeuDf2w1cjRmWtcncd+UxCbyCFtktFuGjQF0fODOhewgxyqTiUcen5Q5wKWl0M3M5zYYwpibTnUTjKMsYEfVpVDwjWuzqPzWiEzWFIOPU8lHNadglhPDmuZ4UTEKaa6/qYbe7snFpND50mGMVacglhGDktMMozRaq2QGawhhybXuDqPtdYKWUAOK04yjLHKKUZ3OexnhhNL+KGvHDaYZBij/wd1msphm0mGMZqvFdJRDrueSjhoZ/W86YOecnQhM5zQMBm46BnVWdyNdnLYeJJhDO24boOHcDl8HR0LATn0QbuRA+gD5AAslpfj0IWCwqvf3fJo89xIby9H7MDwEQPCJCRw6krx8W8vNrU0t/6lp4dnZJ/+E4YMl5CAOCwsx+mSb5ds/uDg+TNcg+fiE5enPuvn7SMogfqmxrRtG9Zls0+NmTg06r1ZL0T3E3uLFXFYVY6a+pszV7156XqZQZt12Xuqb9Z+MO8lQTks2viPrUcOGDQgcZ9e9ebB11d08/uFoByEYlU5NubsNzbDCf3nzZr4yKPRsW5P4MC508ZmOCm+Xkap/k7do7g6g1Xl+PrsSZMtcwrPiJBj35kTJltSqpBDKnUN9SZb1jYIWU5nvlvzqeqGVeUAEoAcgAVyABbIAVggB2Cxvxz0TvK1revd3u3BQvbKrG2wvxx5xUV5uj62QXPsLwdwGcgBWCAHYIEcgAVyABbIAVggB2CBHIAFcgAWyAFYIAdgES5HjWUXyQH7jxxBAd37Bwa5vdvSqsry6iq3d6sVVpXjes0Nky1nT5ry1+lz3J7Anz7buDJrl9u71QqrygEkADkAC+QALJDDqnQX//1byAFYrCpHaI+eJlt6ewl5PKX5bh1eniISkIBV5RgdHpmZn2umZeygcBEJmO+WUhWRgASsKse00Q++9eWn7TaLCO7z1NhJIhKgbpd9/klR+dV2W1KqIhKQgFXluH/g4DXzXpq//n2DNoODQ9c+/3tPTyGjOnVLnc9bm36p3Og2IZQkpSoiAQlYVQ4iddzkiZH3ZZ7MLbh65dattvcEczhGhQ2ZPnaSQ4wZTsaGRx5bmv7Zf3Nyiy80Nbe9J5in5/A+A1JGjTc/N9IQ4XI4vLzEdT4oKOS5+ARx/bcLyZcaN5k2BaFFFtaJcDl6+PmLDtE1kVBY4XJYelzVGQmFFS7H4N4hokN0TSQUVrgcUf36iw7RNZFQWOFyBHfr0bdnr9KqSpPtf7g5fJd7pIbHjztuFiopFVZcMk5kvJV9KDLq02OHTDbW7ckB0ujQjlNJxWXyEzLkSIh+wLwcREr6sq7wDK/WdPRJb1RSQZm0RoYcybFj/Lf71jU0mGxPx1DgomfSklOFZqUJzgGjQ8OGv68vlVRYRj8jQw4fh/evxk1ef2Bfh/5Kz2fi6QAV06eDjzhyDUmXz38z8eGOygE4qJhyAkmSI6rvgF+Pn/zx4fbvJA+MoTJSMeXEkvfB2+KE5K1HDza3tEiLaD8cXl5URmnh5MkRFhT8evL0N3ZulxbRflABqYzSwkn9yH7Bw4k55wsy8/NkBrUNj8WMpALKjCh7PcdbM+Y8WbLi0vVrkuNancG9Q6h0koPKliOke4+/z/rtzH++a/6yB/D39aWiUekkx1WwEmxMWMS6uQvnrltV39QoP7rl8PP2oXJR0eSHVrNMMH5Y9McvLF64aU1JVYWSBKxCv56Bq2fPHx+hZv26sjWktMM7Xnz1la0fftMF7jDvGg9FRr399LODgnqrSkDlAmPa7U8WLPlbxhfvZe1WmIaeLElI/mPSVLU5qF99TiWgN2nv7tm159Rx1bloQeKI2JcTnxgl5rtYHUK9HAQVYv28F/efzd+Qsz+jC18FSYoZOXfSlCn3xahO5Ee0kMMJFYW2wrLSnXlHSZHcyxdVZyQJOjZIi5SRcZGhfVXn0gaN5HBCBVqckExbRV3tuaslp767fOFaWWlVRWVdbWPbLw4R5TXVSpLsDD4ORy//AHobMiQkdET/QROGDAv0D1Cd1L3RTo6foJKNCx9Km+pEui76ygGUAzkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACz/B2r7PbydlJorAAAAAElFTkSuQmCC">
 <style>
 :root {
   color-scheme: light;
@@ -643,6 +643,58 @@ button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; 
 .mrow-ex { font-size: .88rem; color: var(--ink-2); line-height: 1.45; }
 .mother { display: flex; flex-direction: column; gap: .3rem; padding: .8rem .5rem 0; border-top: 1px solid var(--line); }
 .mother > h3 { font-size: 1rem; color: var(--ink-2); }
+/* 紀錄頁最上面（提案 A）：時間（日、週、月、年、全部）× 看什麼（動作、肌群）；「最佳」和「匯出紀錄」在最右邊 */
+.rtop > .rtabs.rspan { flex: 1 1 22rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rtop > .runit { flex: 0 0 auto; margin-left: .5rem; }
+.runit > button { min-width: 5.2rem; padding: .3rem 1.1rem; font-size: 1.2rem; font-weight: 800; }
+.rtop > .rbest-b { margin-left: .5rem; }
+.rbest-b.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* 圖的格子固定高度（最高的人形圖那麼高）：換時間、換看什麼，兩側的按鈕和下面的東西都不會上下跳 */
+@media (min-width: 701px) { .rnav.rslot { min-height: 26.5rem; justify-content: space-between; } }
+.rnav-ph { visibility: hidden; }
+.rmain > .bm-legend { width: 100%; }
+.bm-max { min-width: 6.8em; margin-left: .2rem; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 年：十二個小月曆，一格一天 */
+.rnav > .ryear { flex: 1 1 0; min-width: 0; }
+.ryear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem .55rem; width: 100%; max-width: 32rem; margin: 0 auto; }
+.ry-m { display: flex; flex-direction: column; gap: .3rem; min-width: 0; padding: .4rem .45rem .5rem; border: 0; border-radius: .7rem; background: none; color: inherit; font: inherit; text-align: left; }
+button.ry-m { cursor: pointer; }
+button.ry-m:hover { background: var(--surface); }
+.ry-m.sel { outline: 4px solid var(--series-1); outline-offset: 0; }
+.ry-h { display: flex; align-items: baseline; justify-content: space-between; gap: .3rem; }
+.ry-h > b { font-size: .95rem; }
+.ry-h > span { font-size: .8rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ry-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.ry-cal > i { aspect-ratio: 1; border-radius: 2px; background: var(--cell-empty); }
+.ry-cal > i.did { background: var(--primary); }
+.ry-cal > i.pad { background: transparent; }
+.ry-cal > i.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+/* 圖的格子比較窄的時候（1280 寬、手機）：一排三個月，月份和天數分兩行 */
+.rnav.rslot { container-type: inline-size; }
+@container (max-width: 34rem) {
+  .ryear { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem .5rem; }
+  .ry-m { padding: .3rem .4rem .4rem; gap: .2rem; }
+  .ry-h { flex-direction: column; align-items: flex-start; gap: 0; }
+  .ry-h > b { font-size: .9rem; line-height: 1.25; }
+  .ry-h > span { font-size: .75rem; line-height: 1.25; }
+}
+.ry-legend { display: flex; align-items: center; gap: .4rem 1.2rem; flex-wrap: wrap; font-size: .95rem; color: var(--ink-2); }
+.ry-legend i { display: inline-block; width: .85rem; height: .85rem; border-radius: 2px; margin-right: .4rem; vertical-align: -.1rem; background: var(--cell-empty); }
+.ry-legend i.did { background: var(--primary); }
+/* 那個月的清單：右邊是一共幾組（其他運動是一共多遠或多久） */
+.rpitem > .rpnum { flex: 0 0 auto; align-self: center; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .rtop > .rtabs.rspan { flex-basis: 100%; gap: .35rem; }
+  .rspan > .rtab { padding: .3rem .15rem; white-space: nowrap; }
+  .rtop > .runit { flex: 1 1 0; min-width: 0; margin-left: 0; }
+  .runit > button { flex: 1 1 0; min-width: 0; padding: .3rem .4rem; font-size: 1.05rem; white-space: nowrap; }
+  .rtop > .rbest-b { margin-left: 0; }
+  .rtop > .btn { padding-left: .8rem; padding-right: .8rem; white-space: nowrap; }
+  .rnav > .ryear { grid-column: 1 / -1; grid-row: 2; }
+  .ryear { max-width: none; }
+  .rnav-ph { display: none; }
+  .rnav.solo { display: flex; justify-content: center; }
+}
 .way-row { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; padding: .8rem 0; border-top: 1px solid var(--line); }
 .way-row:first-child { border-top: 0; }
 .way-row strong { font-size: 1.08rem; }
@@ -2356,7 +2408,7 @@ async function openPerson(uid) {
     try { await cloudPerson(uid); } catch (e) { console.error(e); toast('讀不到這個人的紀錄', 'err'); return; }
     statsState.who = uid;
   }
-  Object.assign(statsState, { sub: null, week: null, month: null, exId: null, detail: false, list: false, pick: 0, day: null });
+  Object.assign(statsState, { sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, pick: 0, day: null });
   if (/^#\/stats$/.test(location.hash)) refresh(); else location.hash = '#/stats';
 }
 async function cloudSetEmails(list) {
@@ -3469,7 +3521,7 @@ async function importTrainInbox() {
 }
 /* 到訓練計劃的某一天、到紀錄頁的某一天 */
 const goDay = date => { homeSel.date = date; if (!location.hash || location.hash === '#/') route(); else location.hash = '#/'; };
-const goRecord = date => { Object.assign(statsState, { tab: 'week', week: mondayOf(parseYmd(date)), sub: date, month: null, detail: false, list: false }); location.hash = '#/stats'; };
+const goRecord = date => { Object.assign(statsState, { tab: 'week', unit: 'ex', week: mondayOf(parseYmd(date)), sub: date, month: null, year: null, ym: null, detail: false, list: false }); location.hash = '#/stats'; };
 
 /* 訓練計劃（首頁）：上面一排是一週七天，點哪一天就看那天排的訓練；沒排的日子是休息日，可以從那一天去選課表 */
 const homeSel = { date: null };
@@ -4801,7 +4853,7 @@ function viewTrain(root, logId) {
 /* =====================================================================
    紀錄：今天／這一週／這個月／各個動作，四個切換標籤；歷次紀錄可以展開修改
    ===================================================================== */
-const statsState = { tab: 'today', sub: null, week: null, month: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0, day: null, who: null };   // who：在看哪個家人（null 是自己）
+const statsState = { tab: 'today', unit: 'ex', last: 'today', sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0, day: null, who: null };   // tab：時間（today 日、week 週、month 月、year 年、all 全部）或 best（最佳）；unit：看什麼（ex 動作、part 肌群）；last：按「最佳」之前的時間；year、ym：年那一頁的哪一年、選到哪個月（2026-03）。who：在看哪個家人（null 是自己）
 const workLogs = () => logsByNewest().filter(logHasWork);
 function niceTicks(min, max, count = 4) {
   if (max <= min) max = min + 1;
@@ -5133,7 +5185,7 @@ function Help(label, ...lines) {
   const wrap = h('span', { class: 'help' }, btn, h('span', { class: 'help-pop', role: 'tooltip' }, lines.map(t => h('span', null, t))));
   return wrap;
 }
-/* 紀錄頁：上面一排是六個切換標籤和匯出；每一頁一句話和一張圖。
+/* 紀錄頁：上面一排是時間（日、週、月、年、全部）、看什麼（動作、肌群）、最佳和匯出；每一頁一句話和一張圖。
    版面固定成左右兩欄：左邊是標題和圖，右邊是選到的那一天、那個動作或每個部位。換一個選，只有右邊的內容換，其他東西都不動。
    右邊那一欄的頂端和左邊的標題對齊，高度固定到畫面底部，內容在裡面捲動（窄螢幕排在下面，照內容的高度） */
 function fitPanels() {
@@ -5319,7 +5371,14 @@ function viewStats(root) {
     return () => { DS = S; };
   }
   const st = statsState, today = new Date(), todayYmd = ymd(today);
-  const TABS = [['today', '每日'], ['week', '這一週'], ['month', '這個月'], ['exercise', '各個動作'], ['muscle', '肌群'], ['best', '最佳']];
+  /* 上面一排：時間（日、週、月、年、全部）× 看什麼（動作、肌群）；「最佳」不跟時間走，是右邊另外一顆。
+     以前的兩個標籤換成新的說法：各個動作＝全部 × 動作，肌群＝週 × 肌群 */
+  const SPANS = [['today', '日'], ['week', '週'], ['month', '月'], ['year', '年'], ['all', '全部']], UNITS = [['ex', '動作'], ['part', '肌群']];
+  if (st.tab === 'exercise') Object.assign(st, { tab: 'all', unit: 'ex' });
+  else if (st.tab === 'muscle') Object.assign(st, { tab: 'week', unit: 'part' });
+  if (st.unit !== 'part') st.unit = 'ex';
+  if (st.tab !== 'best' && !SPANS.some(x => x[0] === st.tab)) st.tab = 'today';
+  if (!SPANS.some(x => x[0] === st.last)) st.last = 'today';
   /* 個人最佳：進這一頁（或同步進來新資料、整頁重畫）的時候算一次，之後換標籤、換日期、點來點去都用算好的；
      只有在這一頁改了紀錄（改組數、刪紀錄、刪一筆運動）才丟掉重算。hold：現在是哪一筆保持著最佳 */
   let bestMemo = null;
@@ -5329,7 +5388,9 @@ function viewStats(root) {
   let vps = [];   // 畫面上的影片播放器，重畫或離開這一頁時要收掉
   const dropVps = () => { for (const v of vps) v.destroy(); vps = []; };
   const WK = ['一', '二', '三', '四', '五', '六', '日'];
-  const tabsEl = h('div', { class: 'rtabs', role: 'tablist', 'aria-label': '切換紀錄的看法' }), body = h('div', { class: 'rbody' });
+  const tabsEl = h('div', { class: 'rtabs rspan', role: 'tablist', 'aria-label': '時間' }), body = h('div', { class: 'rbody' });
+  const unitEl = h('div', { class: 'seg runit', role: 'group', 'aria-label': '看什麼' });
+  const bestEl = h('button', { class: 'btn btn-line rbest-b', type: 'button', 'aria-pressed': 'false', onclick: () => go(st.tab === 'best' ? { tab: st.last } : { tab: 'best' }) }, '最佳');
   const big = (eyebrow, title, sub, help) => h('div', { class: 'rbig' }, eyebrow ? h('div', { class: 'rbig-eye' }, eyebrow) : null,
     h('div', { class: 'rbig-h' }, h('h1', null, title), help || null), sub ? h('p', { class: 'rbig-sub' }, sub) : null);
   const more = (text, fn) => h('button', { class: 'rlink', type: 'button', onclick: fn }, text);
@@ -5352,17 +5413,35 @@ function viewStats(root) {
   };
 
   function draw() {
-    setKids(tabsEl, ...TABS.map(([k, label]) => h('button', { class: 'rtab' + (st.tab === k ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(st.tab === k),
-      onclick: () => go({ tab: k, sub: null, week: null, month: null, list: false, pick: 0, day: null }) }, label)));
+    const best = st.tab === 'best';
+    if (!best) st.last = st.tab;
+    /* 換時間：回到現在（今天、這一週、這個月、今年）；換看什麼：時間和選到的那一段都不變。看最佳的時候，時間和看什麼都不亮 */
+    setKids(tabsEl, ...SPANS.map(([k, label]) => h('button', { class: 'rtab' + (st.tab === k ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(st.tab === k),
+      onclick: () => go({ tab: k, sub: null, week: null, month: null, year: null, ym: null, list: false, pick: 0, day: null }) }, label)));
+    setKids(unitEl, ...UNITS.map(([k, label]) => { const on = !best && st.unit === k;
+      return h('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), onclick: () => go({ unit: k, tab: st.last }) }, label); }));
+    bestEl.classList.toggle('on', best); bestEl.setAttribute('aria-pressed', String(best));
     dropVps();
     setKids(body);
-    if (st.tab === 'today') drawDay(isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd);
+    if (best) drawBest();
+    else if (st.unit === 'part') drawMuscle(st.tab);
+    else if (st.tab === 'today') drawDay(isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd);
     else if (st.tab === 'week') drawWeek();
     else if (st.tab === 'month') drawMonth();
-    else if (st.tab === 'muscle') drawMuscle();
-    else if (st.tab === 'best') drawBest();
+    else if (st.tab === 'year') drawYear();
     else drawExercise();
     fitPanels();
+  }
+
+  /* 換日期的那一排（前一天／日期／後一天，位置固定）：日的「動作」和「肌群」共用 */
+  function dayNav(date) {
+    const d = toDate(date), isToday = date === todayYmd, setDay = v => go({ day: isYmd(v) && v < todayYmd ? v : null, pick: 0 });
+    const pickDay = h('input', { class: 'rday-date', type: 'date', value: date, max: todayYmd, 'aria-label': '選日期', onchange: () => { if (isYmd(pickDay.value)) setDay(pickDay.value); } });
+    return h('div', { class: 'wk-nav rday-nav' },
+      B('btn-line', [icon('left', 18, 2.5), '前一天'], () => setDay(ymd(addDays(d, -1)))),
+      h('div', { class: 'wk-range' }, pickDay, h('strong', null, `週${WD[d.getDay()]}`),
+        isToday ? h('span', { class: 'muted' }, '今天') : h('button', { class: 'date-link', type: 'button', onclick: () => setDay(null) }, '回到今天')),
+      B('btn-line', ['後一天', icon('right', 18, 2.5)], () => setDay(ymd(addDays(d, 1))), { disabled: isToday }));
   }
 
   /* 每日：最上面一排換日期（前一天／日期／後一天，位置固定），左邊是標題和做過的動作（一顆一顆球），右邊是選到的那個動作 —— 實際做了幾下、示範、自己的筆記、練到的部位 */
@@ -5405,12 +5484,7 @@ function viewStats(root) {
     }
     const logs = dayLogs(), work = logs.filter(logHasWork), none = !work.length && !dayActs().length;
     const dates = [...byDay().keys()].sort(), before = dates.filter(k => k < date).pop(), after = dates.find(k => k > date);
-    const pickDay = h('input', { class: 'rday-date', type: 'date', value: date, max: todayYmd, 'aria-label': '選日期', onchange: () => { if (isYmd(pickDay.value)) setDay(pickDay.value); } });
-    const nav = h('div', { class: 'wk-nav rday-nav' },
-      B('btn-line', [icon('left', 18, 2.5), '前一天'], () => setDay(ymd(addDays(d, -1)))),
-      h('div', { class: 'wk-range' }, pickDay, h('strong', null, `週${WD[d.getDay()]}`),
-        isToday ? h('span', { class: 'muted' }, '今天') : h('button', { class: 'date-link', type: 'button', onclick: () => setDay(null) }, '回到今天')),
-      B('btn-line', ['後一天', icon('right', 18, 2.5)], () => setDay(ymd(addDays(d, 1))), { disabled: isToday }));
+    const nav = dayNav(date);
     fill();
     addKids(body, split([h('div', { class: 'rday-box' }, nav), head, pic, h('div', { class: 'rlinks' },
       !ro && logs.length ? more(st.detail ? '收起修改' : '修改這一天的紀錄', () => { st.detail = !st.detail; draw(); }) : null,
@@ -5521,7 +5595,7 @@ function viewStats(root) {
         h('b', { class: 'grow' }, r.name), h('span', null, `一共 ${r.sets} 組`), h('span', { class: 'muted' }, [...r.days].join('、')))));
     }
     addKids(body, split([big(`${md(ws)} – ${md(addDays(ws, 6))}`, title, sub, did.length ? Help('這張圖怎麼看', '打勾的是有運動的日子。', '點一下，看那天做了什麼。') : null),
-        h('div', { class: 'rnav' }, navBtn('left', '上一週', () => go({ week: addDays(ws, -7), sub: null })), row, navBtn('right', '下一週', isCur ? null : () => go({ week: addDays(ws, 7), sub: null }))),
+        h('div', { class: 'rnav rslot' }, navBtn('left', '上一週', () => go({ week: addDays(ws, -7), sub: null })), row, navBtn('right', '下一週', isCur ? null : () => go({ week: addDays(ws, 7), sub: null }))),
         did.some(x => by.get(ymd(x)).length) ? h('div', { class: 'rlinks' }, more(st.list ? '收起每個動作的組數' : `看${wk}每個動作做了幾組`, () => { st.list = !st.list; draw(); })) : null,
         st.list ? list : null], sel ? dayPanel(sel) : null));
   }
@@ -5545,8 +5619,67 @@ function viewStats(root) {
           : h('div', { class: cls }, String(i + 1));
       }));
     addKids(body, split([big(`${y} 年 ${mi + 1} 月`, title, sub, n ? Help('這張圖怎麼看', '綠色是有運動的日子。', '點一下，看那天做了什麼。') : null),
-        h('div', { class: 'rnav' }, navBtn('left', `${prev.getMonth() + 1} 月`, () => go({ month: prev, sub: null })), cal, navBtn('right', `${next.getMonth() + 1} 月`, isCur ? null : () => go({ month: next, sub: null })))],
+        h('div', { class: 'rnav rslot' }, navBtn('left', `${prev.getMonth() + 1} 月`, () => go({ month: prev, sub: null })), cal, navBtn('right', `${next.getMonth() + 1} 月`, isCur ? null : () => go({ month: next, sub: null })))],
         sel ? dayPanel(sel) : null));
+  }
+
+  /* 一年：十二個小月曆（一格一天，有運動的塗綠色）；前一年、後一年在兩側。點一個月，右邊換成那個月做了什麼。
+     沒有另外選的話，右邊是這一年最近有運動的那個月 */
+  function drawYear() {
+    const y = st.year || today.getFullYear(), isCur = y === today.getFullYear(), keys = [...byDay().keys()].sort();
+    const months = Array.from({ length: 12 }, (_, mi) => keys.filter(k => k.startsWith(`${y}-${pad(mi + 1)}-`)));
+    const n = sum(months.map(m => m.length)), had = months.map((m, i) => (m.length ? i : -1)).filter(i => i >= 0);
+    const want = st.ym && st.ym.startsWith(`${y}-`) ? Number(st.ym.slice(5)) - 1 : -1;
+    const sel = !n ? null : had.includes(want) ? want : had[had.length - 1];
+    const L = isCur ? '今年' : `${y} 年`;
+    const title = n ? `${L}運動了 ${n} 天` : `${L}${isCur ? '還沒運動' : '沒有運動'}`;
+    let sub;
+    if (n) {
+      const most = months.reduce((b, m, i) => (m.length > months[b].length ? i : b), 0), m0 = Number(keys[0].slice(5, 7));
+      sub = `${keys[0].startsWith(`${y}-`) && m0 > 1 ? `${m0} 月開始；` : ''}最多的是 ${most + 1} 月，${months[most].length} 天。`;
+    } else {
+      const nPrev = keys.filter(k => k.startsWith(`${y - 1}-`)).length;
+      sub = `${isCur ? '去年' : '前一年'}（${y - 1} 年）${nPrev ? `運動了 ${nPrev} 天` : '沒有運動'}。`;
+    }
+    const grid = h('div', { class: 'ryear' }, months.map((days, mi) => {
+      const got = new Set(days), lead = (new Date(y, mi, 1).getDay() + 6) % 7, nDays = new Date(y, mi + 1, 0).getDate(), first = `${y}-${pad(mi + 1)}-01`;
+      const head = h('span', { class: 'ry-h' }, h('b', null, `${mi + 1} 月`), h('span', null, days.length ? `${days.length} 天` : '—'));
+      const cal = h('span', { class: 'ry-cal', 'aria-hidden': 'true' }, Array.from({ length: lead }, () => h('i', { class: 'pad' })),
+        Array.from({ length: nDays }, (_, i) => { const k = `${y}-${pad(mi + 1)}-${pad(i + 1)}`; return h('i', { class: got.has(k) ? 'did' : k > todayYmd ? 'future' : null }); }));
+      return days.length
+        ? h('button', { class: 'ry-m' + (mi === sel ? ' sel' : ''), type: 'button', 'aria-pressed': String(mi === sel), 'aria-label': `${mi + 1} 月，運動了 ${days.length} 天，看這個月做了什麼`, onclick: () => go({ ym: `${y}-${pad(mi + 1)}`, jump: true }) }, head, cal)
+        : h('div', { class: 'ry-m', role: 'img', 'aria-label': `${mi + 1} 月，${first > todayYmd ? '還沒到' : '沒有運動'}` }, head, cal);
+    }));
+    addKids(body, split([big(`${y} 年`, title, sub, n ? Help('這張圖怎麼看', '一格是一天，綠色是有運動的日子。', '點一個月，看那個月做了什麼。') : null),
+        h('div', { class: 'rnav rslot' }, navBtn('left', String(y - 1), () => go({ year: y - 1, ym: null })), grid, navBtn('right', String(y + 1), isCur ? null : () => go({ year: y + 1, ym: null }))),
+        h('div', { class: 'ry-legend' }, h('span', null, h('i', { class: 'did' }), '有運動'), h('span', null, h('i'), '沒有'))],
+      sel != null ? monthPanel(y, sel) : null));
+  }
+
+  /* 選到的那個月（年那一頁的右邊）：運動了幾天、一句總結；下面一個動作一列（做了幾次、一共幾組，點了到那個動作），其他運動一種一列 */
+  function monthPanel(y, mi) {
+    const pre = `${y}-${pad(mi + 1)}-`, logs = workLogs().filter(l => l.date.startsWith(pre)), acts = actList().filter(a => a.date.startsWith(pre));
+    const nDays = new Set([...logs.map(l => l.date), ...acts.map(a => a.date)]).size, ex = new Map(), kinds = new Map();
+    for (const l of logs) for (const it of l.items) {
+      if (!it.sets.length) continue;
+      const r = ex.get(it.exerciseId) || { id: it.exerciseId, name: (DS.exercises.get(it.exerciseId) || it).name, sets: 0, days: new Set() };
+      r.sets += it.sets.length; r.days.add(l.date); ex.set(it.exerciseId, r);
+    }
+    for (const a of acts) { const k = actKind(a), r = kinds.get(k) || { a, n: 0, m: 0, sec: 0 }; r.n++; r.m += Number(a.distanceM) || 0; r.sec += Number(a.durationSec) || 0; kinds.set(k, r); }
+    const amt = r => distanceText(r.m) || (r.sec > 0 ? fmtSpan(r.sec) : '');
+    const ks = [...kinds.values()].sort((p, q) => q.n - p.n || actLabel(p.a).localeCompare(actLabel(q.a), 'zh-Hant'));
+    const parts = [logs.length ? `訓練 ${logs.length} 次` : null, ...ks.map(r => `${actLabel(r.a)} ${r.n} 次${amt(r) ? `、${amt(r)}` : ''}`)].filter(Boolean);
+    const line = parts.length > 4 ? `${parts.slice(0, 3).join('；')}；還有 ${parts.length - 3} 種運動` : parts.join('；');   // 太多種的時候只寫前三種，這一句才不會長到把下面的清單往下擠
+    const rows = [...ex.values()].sort((p, q) => q.sets - p.sets || p.name.localeCompare(q.name, 'zh-Hant')).map(r => {
+      const kids = [h('span', { class: 'rpdot' }, icon('check', 15, 3.5)), h('div', null, h('b', null, r.name), h('span', null, `${r.days.size} 次`)), h('span', { class: 'rpnum' }, `${r.sets} 組`)];
+      return !ro && S.exercises.has(r.id) ? h('a', { class: 'rpitem', href: '#/exercise/' + r.id, 'aria-label': `${r.name}，${r.days.size} 次，一共 ${r.sets} 組，看這個動作的詳細資訊` }, kids) : h('div', { class: 'rpitem' }, kids);
+    });
+    const others = ks.map(r => h('div', { class: 'rpitem', 'data-act': actKind(r.a) }, h('span', { class: 'rpdot ract' }, actIcon(r.a, 15, 2.6)),
+      h('div', null, h('b', null, actLabel(r.a)), h('span', null, `${r.n} 次`)), h('span', { class: 'rpnum' }, amt(r))));
+    return h('aside', { class: 'rpanel', 'aria-label': `${y} 年 ${mi + 1} 月做了什麼` },
+      h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, `${y} 年 ${mi + 1} 月`), h('h2', null, `運動了 ${nDays} 天`), line ? h('p', { class: 'muted' }, line) : null),
+      h('div', { class: 'rpanel-scroll' }, h('div', { class: 'rplist' }, rows, others),
+        h('div', { class: 'rlinks' }, more('到月看這個月', () => go({ tab: 'month', month: new Date(y, mi, 1), sub: null })))));
   }
 
   /* 選到的那個動作：做過幾次，和它的訓練容量。容量可以分成「每一次（日期）」或「每種重量」來看 */
@@ -5605,13 +5738,32 @@ function viewStats(root) {
         BubbleChart(rows, { selected: selId, onPick: id => go({ exId: id, jump: true }) })], exPanel(selId, sel)));
   }
 
-  /* 肌群：一週裡每個部位做了幾組。左邊是人形圖（顏色愈深，做的組數愈多），右邊是每個部位的組數和練到它的動作。
-     一個動作寫了幾個訓練部位，它的每一組就各算一次 */
-  function drawMuscle() {
-    const cur = mondayOf(today), ws = st.week || cur, isCur = ymd(ws) === ymd(cur), by = byDate();
-    const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).filter(x => by.has(ymd(x)));
+  /* 肌群：選的那一段時間（一天、一週、一個月、一年或全部）每個部位做了幾組。左邊是人形圖（顏色愈深，做的組數愈多；
+     深淺是跟這段時間裡做最多的那個部位比，分五級，圖例寫出最多是幾組），右邊是每個部位的組數和練到它的動作。
+     一個動作寫了幾個訓練部位，它的每一組就各算一次。跑步、單車這些其他運動沒有寫部位，不算在這裡 */
+  function drawMuscle(span) {
+    let from = '', to = '', eye = '', L = '一共', now = true, prev = null, next = null, top = null;
+    if (span === 'today') {
+      const date = isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd;
+      from = to = date; now = date === todayYmd; L = now ? '今天' : '這一天'; top = h('div', { class: 'rday-box' }, dayNav(date));
+    } else if (span === 'week') {
+      const cur = mondayOf(today), ws = st.week || cur;
+      now = ymd(ws) === ymd(cur); from = ymd(ws); to = ymd(addDays(ws, 6)); eye = `${md(ws)} – ${md(addDays(ws, 6))}`; L = now ? '這週' : '這一週';
+      prev = ['上一週', () => go({ week: addDays(ws, -7) })]; next = ['下一週', now ? null : () => go({ week: addDays(ws, 7) })];
+    } else if (span === 'month') {
+      const cur = new Date(today.getFullYear(), today.getMonth(), 1), m = st.month || cur, y = m.getFullYear(), mi = m.getMonth(), pm = new Date(y, mi - 1, 1), nm = new Date(y, mi + 1, 1);
+      now = y === cur.getFullYear() && mi === cur.getMonth(); from = `${y}-${pad(mi + 1)}-01`; to = `${y}-${pad(mi + 1)}-31`; eye = `${y} 年 ${mi + 1} 月`; L = now ? '這個月' : `${mi + 1} 月`;
+      prev = [`${pm.getMonth() + 1} 月`, () => go({ month: pm })]; next = [`${nm.getMonth() + 1} 月`, now ? null : () => go({ month: nm })];
+    } else if (span === 'year') {
+      const y = st.year || today.getFullYear();
+      now = y === today.getFullYear(); from = `${y}-01-01`; to = `${y}-12-31`; eye = `${y} 年`; L = now ? '今年' : `${y} 年`;
+      prev = [String(y - 1), () => go({ year: y - 1, ym: null })]; next = [String(y + 1), now ? null : () => go({ year: y + 1, ym: null })];
+    }
+    const inSpan = k => (!from || k >= from) && (!to || k <= to);
+    const logs = workLogs().filter(l => inSpan(l.date)), acts = span === 'all' ? [] : actList().filter(a => inSpan(a.date));
+    if (span === 'all' && logs.length) { const f = toDate(logs.map(l => l.date).sort()[0]); eye = `${f.getFullYear()} 年 ${f.getMonth() + 1} 月起`; }   // 全部也有標題上面那一行（從第一次訓練算起），換成全部的時候人形圖才不會往上跳
     const tot = new Map(MUSCLES.map(m => [m[0], { sets: 0, ex: new Map() }])), other = new Map();
-    for (const x of days) for (const l of by.get(ymd(x))) for (const it of l.items) {
+    for (const l of logs) for (const it of l.items) {
       if (!it.sets.length) continue;
       const mu = musclesOf(it.exerciseId, it), n = it.sets.length, name = (DS.exercises.get(it.exerciseId) || it).name;
       for (const k of mu.keys) { const r = tot.get(k); r.sets += n; r.ex.set(name, (r.ex.get(name) || 0) + n); }
@@ -5621,8 +5773,10 @@ function viewStats(root) {
     const max = Math.max(1, ...hit.map(m => tot.get(m[0]).sets));
     const color = k => { const v = tot.get(k).sets; return v ? `var(--seq-${Math.max(1, Math.ceil(v / max * 5))})` : null; };
     const exList = k => [...tot.get(k).ex.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n} ${c} 組`);
-    const title = !days.length ? (isCur ? '這週還沒運動' : '這一週沒有運動') : `練到 ${hit.length} 個部位`;
-    const sub = !days.length ? '\u00a0' : miss.length ? `還有 ${miss.length} 個部位沒練到` : '每個部位都練到了';
+    /* 這段時間沒有做訓練：有其他運動的話說「沒有做訓練」，什麼都沒有才說「沒有運動」 */
+    const title = logs.length ? `${L}練到 ${hit.length} 個部位` : span === 'all' ? '還沒有做過訓練'
+      : `${L}${now ? (acts.length ? '還沒做訓練' : '還沒運動') : (acts.length ? '沒有做訓練' : '沒有運動')}`;
+    const sub = !logs.length ? ' ' : miss.length ? `還有 ${miss.length} 個部位沒練到` : '每個部位都練到了';
     const rows = new Map();
     const pick = k => { map.select(k); for (const [x, el] of rows) el.classList.toggle('sel', x === k); const r = rows.get(k); if (r && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = Math.max(0, r.offsetTop - scroller.offsetTop - 8); };
     const map = BodyMap({ fill: color, onPick: pick, label: k => `${MUSCLE_ZH[k]}，${tot.get(k).sets ? tot.get(k).sets + ' 組' : '沒練到'}`,
@@ -5639,9 +5793,14 @@ function viewStats(root) {
     const scroller = h('div', { class: 'rpanel-scroll' }, h('div', { class: 'mrows' }, hit.map(row), miss.map(row)),
       other.size ? h('div', { class: 'mother' }, h('h3', null, '其他'), [...other.entries()].sort((a, b) => b[1] - a[1]).map(([t, n]) => h('div', { class: 'mrow-h' }, h('b', null, t), h('span', null, `${n} 組`)))) : null);
     const panel = h('aside', { class: 'rpanel', 'aria-label': '每個部位做了幾組' }, h('div', { class: 'rpanel-top' }, h('h2', null, '每個部位做了幾組')), scroller);
-    addKids(body, split([big(`${md(ws)} – ${md(addDays(ws, 6))}`, title, sub, Help('這張圖怎麼看', '顏色愈深，那個部位做的組數愈多；灰色是沒練到。', '一個動作練到幾個部位，每一組就各算一次。', '點一個部位，右邊會跳到它。')),
-      h('div', { class: 'rnav' }, navBtn('left', '上一週', () => go({ week: addDays(ws, -7) })), map.el, navBtn('right', '下一週', isCur ? null : () => go({ week: addDays(ws, 7) }))),
-      h('div', { class: 'bm-legend' }, h('span', null, '少'), h('span', { class: 'bm-ramp' }, [1, 2, 3, 4, 5].map(i => h('i', { style: `background:var(--seq-${i})` }))), h('span', null, '多'), h('span', { class: 'bm-none' }, h('i'), '沒練到'))], panel));
+    /* 「最多 N 組」沒有的時候也佔著位置（看不見），旁邊的「沒練到」才不會左右移 */
+    const legend = h('div', { class: 'bm-legend' }, h('span', null, '少'), h('span', { class: 'bm-ramp' }, [1, 2, 3, 4, 5].map(i => h('i', { style: `background:var(--seq-${i})` }))), h('span', null, '多'),
+      h('b', { class: 'bm-max', style: hit.length ? null : 'visibility:hidden', 'aria-hidden': hit.length ? null : 'true' }, `最多 ${hit.length ? max : 0} 組`), h('span', { class: 'bm-none' }, h('i'), '沒練到'));
+    addKids(body, split([top, big(eye, title, sub, Help('這張圖怎麼看', '顏色愈深，那個部位做的組數愈多；灰色是沒練到。', '深淺是跟這段時間裡做最多的那個部位比。', '一個動作練到幾個部位，每一組就各算一次。', '跑步、單車這些其他運動不算在這裡。', '點一個部位，右邊會跳到它。')),
+      /* 日和全部沒有上一個、下一個：兩側留著看不見的空位，人形圖才跟週、月、年的一樣大、在同一個地方 */
+      h('div', { class: 'rnav rslot' + (prev ? '' : ' solo') }, prev ? navBtn('left', prev[0], prev[1]) : h('span', { class: 'rnav-b rnav-ph', 'aria-hidden': 'true' }), map.el,
+        next ? navBtn('right', next[0], next[1]) : h('span', { class: 'rnav-b rnav-ph', 'aria-hidden': 'true' })),
+      legend], panel));
   }
 
   /* 最佳：個人最佳。左邊一種運動一段（最長距離、最久、最快…），再來是訓練動作（每個動作做得最好的那一組，最近創下的排前面）；
@@ -5669,7 +5828,7 @@ function viewStats(root) {
     const dayLink = r => more('到每日看這一天', () => {
       const did = logsByNewest().filter(l => l.date === r.date).reverse().filter(logHasWork).flatMap(l => l.items.filter(i => i.sets.length).map(i => [l.id, i.exerciseId]));
       const n = r.a ? did.length + actsOn(r.date).findIndex(x => x.id === r.a.id) : did.findIndex(([lid, eid]) => lid === r.s.logId && eid === r.s.exerciseId);
-      go({ tab: 'today', day: r.date, pick: Math.max(0, n) });
+      go({ tab: 'today', unit: 'ex', day: r.date, pick: Math.max(0, n) });
     });
     function kidsOf(r) {
       if (r.a) {
@@ -5717,7 +5876,7 @@ function viewStats(root) {
 
   const exp = B('btn-line', '匯出紀錄', exportLogs);
   if (ro) { exp.disabled = true; exp.style.visibility = 'hidden'; }   // 位置留著，上面那排標籤才不會變寬
-  addKids(root, h('div', { class: 'rtop' }, tabsEl, exp), body);
+  addKids(root, h('div', { class: 'rtop' }, tabsEl, unitEl, bestEl, exp), body);
   draw();
   return () => { dropVps(); DS = S; };
 }
@@ -6025,6 +6184,12 @@ function viewSettings(root) {
     h('p', { class: 'muted small' }, last ? `上次備份：${fmtDateTime(last)}` : '還沒有備份過。'),
     h('div', { class: 'row', style: 'margin-top:.9rem' }, exportBtn, restoreBtn, restoreInput, B('btn-line btn-lg', '只匯出訓練紀錄（JSON）', exportLogs)),
     status));
+
+  /* 隱私權政策和服務條款是網站上另外兩頁，放在網路上（有雲端）才有 */
+  if (CLOUD_OK) addKids(root, h('div', { class: 'card sec' }, h('h2', null, '隱私權政策與服務條款'),
+    h('div', { class: 'row', style: 'margin-top:.8rem' },
+      h('a', { class: 'btn btn-line btn-lg', href: '/privacy', target: '_blank', rel: 'noopener' }, '隱私權政策'),
+      h('a', { class: 'btn btn-line btn-lg', href: '/terms', target: '_blank', rel: 'noopener' }, '服務條款'))));
 
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, '清除資料'),
     h('div', { class: 'row', style: 'margin-top:.8rem' }, B('btn-ghost danger', '清除全部資料…', async () => {

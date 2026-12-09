@@ -1,5 +1,5 @@
-# 課表（個人的訓練內容；網頁沒有這個資料夾也能用，只是不會自動匯入）
-課表/
+# 課表（個人的訓練內容；網頁沒有這個資料夾也能用，只是不會自動匯入）。只排除最上層的，測試用的假課表 test/web/fixtures/課表/ 要進 git
+/課表/
 
 # 影片檔，以及匯出的備份（備份的 zip 裡面有影片）
 *.mp4
@@ -34,3 +34,7 @@ client_secret*.json
 *-debug.log
 雲端設定.js
 .github/workflows/firebase-hosting-pull-request.yml
+
+# 測試跑完留下的截圖和紀錄
+test/web/out/
+test/server/out/

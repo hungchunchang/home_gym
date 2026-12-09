@@ -1,0 +1,119 @@
+// 網頁上「連接 AI 應用程式」那一頁（#/connect），和設定裡 AI 應用程式的那幾列：接本機的新後端（server/dev.mjs，埠 8815）。
+// 連接器那幾個網址（/api/connect/allow、/api/connect/deny、/api/grants）後端還沒有，在放網頁的小伺服器這一層攔下來扮演；
+// 另外用一個假的接收端扮演「AI 應用程式那邊等著收結果的網址」。N0–N8 對應 run_connectpage.js 原本的九項，N9 之後是新的。
+const path = require('path'), http = require('http'); const { open } = require('./lib/cdp.js'); const { backend, front, HELP: HELP0 } = require('./lib/env.js');
+const { prepare, outDir } = require('./lib/site.js'); const { SITE_DIR, DEPLOY_DIR } = prepare(); const OUT = outDir('cf_connectpage');
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
+const PORT = +(process.env.CF_PORT || 8815), DEPLOY = DEPLOY_DIR;
+const HELP = () => {
+  window.__cn = async q => { location.hash = '#/settings'; await __t.sleep(200); location.hash = '#/connect' + q; await __t.sleep(500); return { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), text: document.querySelector('#main').textContent, btns: [...document.querySelectorAll('#main button')].map(b => b.textContent + (b.disabled ? '(x)' : '')).join('|') }; };
+  window.__acct = async () => { location.hash = '#/stats'; await __t.sleep(200); location.hash = '#/settings'; await __t.sleep(500); for (let i = 0; i < 60 && typeof cloudLinksBusy !== 'undefined' && cloudLinksBusy; i++) await __t.sleep(50); await __t.sleep(400);
+    const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號');
+    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0 }; };
+};
+(async () => {
+  const be = await backend(PORT);
+  // AI 應用程式那邊收結果的地方
+  const got = [];
+  const rx = http.createServer((req, res) => {
+    if (req.url.startsWith('/back')) { got.push({ method: req.method, url: req.url }); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end('<!doctype html><meta charset=utf-8><title>x</title>ok'); return; }
+    res.writeHead(404); res.end();
+  });
+  await new Promise(r => rx.listen(0, '127.0.0.1', r));
+  const RX = `http://127.0.0.1:${rx.address().port}`, REQ = 'hgq_' + 'Ab1_-'.repeat(20), OLD = 'hgq_' + 'Zz9_-'.repeat(20);
+  // 扮演連接器：要登入（看後端認不認這個瀏覽器）；OLD 那一張當成過期的
+  const net = { down: false }, grants = [{ id: 'g1', app: 'Claude', host: 'claude.ai', created: Date.now() - 86400000 * 3, lastUsed: null }, { id: 'g2', app: '', host: 'gemini.google.com', created: Date.now(), lastUsed: null }];
+  const calls = [];
+  const hook = async (req, body) => {
+    const p = req.url.split('?')[0];
+    if (!/^\/api\/(connect\/|grants)/.test(p)) return null;
+    if (net.down) return 'drop';
+    const me = await (await fetch(be.url + '/api/me', { headers: { cookie: req.headers.cookie || '' } })).json();
+    if (!me.user) return { status: 401, body: { error: { code: 'unauthenticated', message: '還沒登入' } } };
+    calls.push({ method: req.method, path: p, body, ctype: req.headers['content-type'] || '', origin: req.headers.origin || '', uid: me.user.uid, query: req.url.split('?')[1] || '' });
+    if (req.method === 'POST' && (p === '/api/connect/allow' || p === '/api/connect/deny')) {
+      let j = null; try { j = JSON.parse(body); } catch (e) {}
+      if (!j || j.req !== REQ) return { status: 400, body: { error: { code: 'invalid-argument', message: '這張連接單不能用了' } } };
+      return { body: { redirect: p.endsWith('allow') ? `${RX}/back?code=c0de&state=st8` : `${RX}/back?error=access_denied&state=st8` } };
+    }
+    if (req.method === 'GET' && p === '/api/grants') return { body: { grants } };
+    if (req.method === 'DELETE' && p.startsWith('/api/grants/')) { const i = grants.findIndex(g => g.id === decodeURIComponent(p.slice(12))); if (i < 0) return { status: 404, body: { error: { code: 'not-found', message: '沒有這一筆' } } }; grants.splice(i, 1); return { body: { ok: true } }; }
+    return { status: 404, body: { error: { code: 'not-found', message: '沒有這個網址' } } };
+  };
+  const srv = await front(DEPLOY, be.url, hook), site = srv.url;
+  const Q = (o = {}) => '?' + new URLSearchParams({ req: REQ, app: 'Claude', host: 'claude.ai', ...o }).toString();
+  const waitGot = async n => { for (let i = 0; i < 80 && got.length < n; i++) await new Promise(r => setTimeout(r, 100)); };
+  const PRE = `(() => { if (location.protocol !== 'http:' || location.pathname.startsWith('/back')) return; })();`;
+  const A = await open(srv.url + '/', 'cfcnA', { pre: PRE, plans: 0 });
+  const help = async p => { await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
+  await help(A);
+
+  let v = await A.ev(q => __cn(q), Q());
+  check('N0 not signed in: asks to sign in first, sends nothing', v.h === '連接 AI 應用程式|還沒登入' && v.btns === '用 Google 帳號登入' && got.length === 0 && calls.length === 0, v);
+  await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
+  const uid = await A.ev(() => cloud.user.uid);
+  v = await A.ev(q => __cn(q), Q());
+  check('N1 signed in: asks whether to let the named app use this account, showing where it comes from and which account, with "no" and "allow"', v.h === '連接 AI 應用程式|讓「Claude」用這個帳號？' && /claude\.ai/.test(v.text) && /小安/.test(v.text) && /an@example\.com/.test(v.text) && v.btns === '不要|允許' && calls.filter(c => c.path.startsWith('/api/connect')).length === 0, v);
+  await A.shot(path.join(OUT, 'cf-connect-allow-1728.png'));
+  await A.size(390, 844); const o = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, 'cf-connect-allow-390.png')); await A.size(1728, 1000);
+  check('N2 no sideways scrolling at 390px', o === 0, o);
+  const bad = [];
+  for (const q of ['', Q({ req: 'nope' }), Q({ req: REQ.replace('hgq_', 'hga_') }), Q({ host: '' }), Q({ host: 'a b<c>' })]) bad.push((await A.ev(q => __cn(q), q)).h);
+  check('N3 a link with a broken request or no proper address of the app is refused without asking the server anything', bad.every(h => h === '連接 AI 應用程式|這個連結不完整') && got.length === 0 && calls.filter(c => c.path.startsWith('/api/connect')).length === 0, bad);
+  v = await A.ev(q => __cn(q), Q({ app: '' }));
+  check('N4 an app that gives no name is shown by its address', v.h === '連接 AI 應用程式|讓「claude.ai」用這個帳號？', v.h);
+  // 連不上的時候：說一聲、按鈕回來，可以再按（不當成連結壞掉）
+  net.down = true;
+  v = await A.ev(async q => { await __cn(q); __t.find('允許').click(); for (let i = 0; i < 100 && __t.lastToast() !== '沒有成功，請再試一次'; i++) await __t.sleep(100); return { toast: __t.lastToast(), h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), btns: [...document.querySelectorAll('#main button')].map(b => b.textContent + (b.disabled ? '(x)' : '')).join('|'), hash: location.hash.slice(0, 10) }; }, Q());
+  net.down = false;
+  check('N4b when the answer cannot be delivered the page says so and the two buttons come back (nothing was sent to the app)', v.toast === '沒有成功，請再試一次' && v.h === '連接 AI 應用程式|讓「Claude」用這個帳號？' && v.btns === '不要|允許' && got.length === 0, v);
+  // 多帶一個 to=別的網址：不理它，答案只送給這個網站自己
+  await A.ev(async q => { await __cn(q); __t.find('允許').click(); }, Q({ to: 'https://evil.example' }));
+  await waitGot(1);
+  const c1 = calls.filter(c => c.path.startsWith('/api/connect'))[0] || {}, g = got[0] || {};
+  let sent = null; try { sent = JSON.parse(c1.body); } catch (e) {}
+  check('N5 "allow" tells this site\'s own connector (same origin, JSON, only the request id: no credential leaves the page, nothing sensitive in the address) and then goes where the connector says',
+    c1.method === 'POST' && c1.path === '/api/connect/allow' && /^application\/json/.test(c1.ctype) && c1.origin === site && c1.uid === uid && c1.query === '' && sent && Object.keys(sent).join() === 'req' && sent.req === REQ
+    && got.length === 1 && g.method === 'GET' && g.url === '/back?code=c0de&state=st8', { c1, g });
+  await A.reload(); await help(A);
+  await A.ev(async q => { await __cn(q); __t.find('不要').click(); }, Q());
+  await waitGot(2);
+  const c2 = calls.filter(c => c.path.startsWith('/api/connect'))[1] || {}, d = got[1] || {};
+  check('N6 "no" tells the connector it was refused and goes where the connector says (the app hears "denied")', c2.method === 'POST' && c2.path === '/api/connect/deny' && JSON.parse(c2.body || '{}').req === REQ && got.length === 2 && d.url === '/back?error=access_denied&state=st8', { c2, d });
+  await A.reload(); await help(A);
+  // 雲端不認這一張（過期、用過了）：顯示「這個連結不完整」，不會被帶去任何地方；同一張再打開也一樣，不再問第二次
+  v = await A.ev(async q => { const a = await __cn(q); __t.find('允許').click(); await __t.sleep(1200); const b = { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), btns: [...document.querySelectorAll('#main button')].length, onPage: /^#\/connect/.test(location.hash) }; const again = await __cn(q); return { a: a.h, b, again: again.h }; }, Q({ req: OLD }));
+  const refused = calls.filter(c => c.path.startsWith('/api/connect')).length;
+  check('N7 a request the server refuses (expired, already used) ends in "this link is incomplete" and nothing is sent to the app; reopening the same link does not ask the server again', v.a === '連接 AI 應用程式|讓「Claude」用這個帳號？' && v.b.h === '連接 AI 應用程式|這個連結不完整' && v.b.btns === 0 && v.b.onPage && v.again === '連接 AI 應用程式|這個連結不完整' && got.length === 2 && refused === 3, { v, refused });
+
+  // ---------- 設定裡 AI 應用程式的那幾列 ----------
+  await A.ev(() => cloudApi('POST', '/api/tokens', { label: '指令列工具' }));
+  let acct = await A.ev(() => { cloud.linksAt = 0; return __acct(); });   // 這一組是測試直接跟雲端要的（不是從 #/cli 那一頁），所以叫設定頁重讀一次
+  check('N9 settings → account lists the connected apps after the tool: the app\'s name with where it comes from and the day, or just its address when it gave no name; each with "remove"; no explanatory text',
+    acct.rows.length === 6 && /^指令列工具\d+\/\d+\/\d+ 連接移除$/.test(acct.rows[3]) && /^Claudeclaude\.ai・\d+\/\d+\/\d+ 連接移除$/.test(acct.rows[4]) && /^gemini\.google\.com\d+\/\d+\/\d+ 連接移除$/.test(acct.rows[5]) && acct.p === 0, acct);
+  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
+    await A.size(w, hh); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.scrollIntoView({ block: 'center' }); await __t.sleep(200); const cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: [...c.querySelectorAll('.set-line button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= cr.right + 0.5 && r.left >= cr.left; }), rows: x.rows.length }; });
+    await A.shot(path.join(OUT, `cf-settings-apps-${w}.png`));
+    check(`N10 the rows fit at ${w}px`, a.overflow <= 0 && a.inside && a.rows === 6, a);
+  }
+  await A.size(1728, 1000);
+  let rm = await A.ev(async () => { await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.querySelectorAll('.set-line')[4].querySelector('button').click(); await __t.sleep(300); const m = __t.modal(), title = m.querySelector('h2').textContent; await __t.click('移除', m); await __t.sleep(1200); const x = await __acct(); return { title, toast: __t.lastToast(), rows: x.rows }; });
+  const del = calls.filter(c => c.method === 'DELETE')[0] || {};
+  check('N11 removing an app asks first, then asks the connector to revoke it and the row disappears (the others stay)', rm.title === '移除「Claude」？' && rm.toast === '已移除' && del.path === '/api/grants/g1' && grants.length === 1 && rm.rows.length === 5 && /^gemini\.google\.com/.test(rm.rows[4]), { rm, del });
+  // 讀不到的時候（連不上）：照上次的樣子列，不會整排不見
+  net.down = true;
+  acct = await A.ev(async () => { cloud.linksAt = 0; return __acct(); });
+  net.down = false;
+  check('N12 when the list of apps cannot be read the rows stay as they were (nothing disappears and comes back)', acct.rows.length === 5 && /^gemini\.google\.com/.test(acct.rows[4]), acct.rows);
+
+  await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); });
+  const out = await A.ev(async () => ({ kv: (await DB.get('kv', 'cloudLinks')) || null, links: cloud.links }));
+  await A.ev(() => __signIn('z9', 'stranger@example.com', '路人'));
+  v = await A.ev(q => __cn(q), Q());
+  check('N8 an account that is not on the list cannot hand anything over (and signing out forgot the previous account\'s list)', v.h === '連接 AI 應用程式|這個帳號不在家人名單裡' && !/允許/.test(v.btns) && out.kv === null && out.links === null, { h: v.h, out });
+  const errs = A.errs.filter(e => !/permission-denied|invalid-argument|unavailable|403|404|400|Failed to load resource|ERR_EMPTY_RESPONSE/.test(e));
+  check('NZ no unexpected page errors', errs.length === 0, errs);
+  console.log(`\n${pass}/${pass + fail} checks passed`);
+  await A.close(); await srv.close(); rx.close(); await be.close();
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('CRASH', e); process.exit(2); });

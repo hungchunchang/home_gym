@@ -32,7 +32,7 @@ fi
 rm -rf _site
 mkdir -p _site/圖示
 cp 運動筆記.html _site/index.html
-cp 404.html privacy.html terms.html _site/
+cp 404.html privacy.html terms.html docs.html _site/
 cp 圖示/動作庫.js _site/圖示/
 cp icons/* _site/
 if [ "$1" = "--no-deploy" ]; then
