@@ -10,6 +10,8 @@ const FILE = path.join(SITE_DIR, '運動筆記.html');
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const near = (a, b, d = 1) => Math.abs(a - b) <= d;
+/* 位置和大小：四捨五入成整數，半個像素的差（不同機器的字型）可能變成 1，所以容許差 1 */
+const same = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => near(x, b[i]));
 /* 網頁裡用的：現在的訓練畫面長什麼樣子 */
 const HELP = () => {
   const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
@@ -73,7 +75,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   r = await ev(async () => { await __press('#main .rs-tog'); return __wait(() => window.__gum > 0 && document.querySelector('#main .rs-tog.on')); });
   const pref = await ev(id => S.settings.recSet && S.settings.recSet[id], ids.sq);
   check('R2 pressing it: red outline, pressed, remembered for this exercise; the camera is asked for right away (so the browser asks before the set); still nothing over the video before the set starts',
-    r.tog.cls === 'rs-tog on' && r.tog.pressed === 'true' && pref === true && !r.band && eq(r.bigR, ready.bigR) && eq(r.togR, ready.togR), { r, pref });
+    r.tog.cls === 'rs-tog on' && r.tog.pressed === 'true' && pref === true && !r.band && same(r.bigR, ready.bigR) && same(r.togR, ready.togR), { r, pref });
   await jpg('rec-set-on-1728');
 
   // ---------- 2. 做的時候在錄 ----------
@@ -81,7 +83,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   check('R3 "開始第 1 組": the set and the recording start together — the switch turns solid red "● 錄影中", the video gets the exercise\'s cues (first three) bottom-left and the live camera bottom-right with a red-dot timer',
     r.phase === 'set' && r.tog.cls === 'rs-tog live' && r.tog.text === '錄影中' && r.band && eq(r.band.cues, ['腳跟踩穩', '慢慢坐下', '膝蓋不要內夾']) && r.band.stream && /^0:0\d$/.test(r.band.live) && r.big === '做完這一組', r);
   check('R4 the big button and the switch stay exactly where they were before the set started (nothing jumps); the camera picture is a small box inside the video frame, bottom-right',
-    eq(r.bigR, ready.bigR) && eq(r.togR, ready.togR) && r.band.pipR[0] + r.band.pipR[2] <= r.band.stageR[0] + r.band.stageR[2] && r.band.pipR[2] < r.band.stageR[2] / 2 && r.over === 0, { big: [r.bigR, ready.bigR], tog: [r.togR, ready.togR], pip: r.band.pipR, stage: r.band.stageR });
+    same(r.bigR, ready.bigR) && same(r.togR, ready.togR) && r.band.pipR[0] + r.band.pipR[2] <= r.band.stageR[0] + r.band.stageR[2] && r.band.pipR[2] < r.band.stageR[2] / 2 && r.over === 0, { big: [r.bigR, ready.bigR], tog: [r.togR, ready.togR], pip: r.band.pipR, stage: r.band.stageR });
   await ev(() => __t.until(() => /^0:0[1-9]$/.test((document.querySelector('#main .rs-live') || {}).textContent || ''), 3000, 50));
   await jpg('rec-set-recording-1728');
 
@@ -95,7 +97,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     r.phase === 'rest' && r.split && r.clip && !r.clip.two && eq(r.clip.chips, ['剛剛・第 1 組']) && eq(r.clip.srcs, ['blob']) && r.clip.muted && r.clip.loop && eq(r.acts.map(a => a[0]), ['和上次比', '慢動作', '刪掉', '留下']) && r.acts[0][1] === true && r.acts[2][1] === false && r.acts[3][1] === false
       && r.big === '開始第 2 組' && r.tog.cls === 'rs-tog on' && r.head === '第 1 組做完了，休息一下' && eq(r.links, ['多休息 15 秒', '剩下的不做了，結束這個動作']), r);
   check('R7 the big button and "錄這一組" are in the same place as while doing the set; the video frame and the row under it are the same size as the photo and its caption were',
-    eq(r.bigR, doGeo.bigR) && eq(r.togR, doGeo.togR) && eq(r.stageR, doGeo.stageR) && eq(r.capR, doGeo.capR) && r.over === 0, { big: [r.bigR, doGeo.bigR], tog: [r.togR, doGeo.togR], stage: [r.stageR, doGeo.stageR], cap: [r.capR, doGeo.capR] });
+    same(r.bigR, doGeo.bigR) && same(r.togR, doGeo.togR) && same(r.stageR, doGeo.stageR) && same(r.capR, doGeo.capR) && r.over === 0, { big: [r.bigR, doGeo.bigR], tog: [r.togR, doGeo.togR], stage: [r.stageR, doGeo.stageR], cap: [r.capR, doGeo.capR] });
   await jpg('rec-rest-review-1728');
   r = await ev(async () => { await __press(__act('慢動作')); const a = __tr(); await __press(__act('慢動作')); const b = __tr(); await __press(__act('留下')); return { a, b, c: __tr() }; });
   check('R8 慢動作 slows the clip to half speed and stays pressed; again goes back to normal; 留下 turns into a pressed "留下了"',
@@ -107,7 +109,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   r = await ev(async () => { const n0 = S.videos.size; await __press(__act('刪掉')); const m = __t.modal(), t = m && m.querySelector('h2').textContent; await __t.click('刪掉', m); await __wait(() => !document.querySelector('#main .rs-clip')); const it = __it();
     return { t, n0, n1: S.videos.size, ids: it.videoIds.length, set1: it.sets[1].videoId || null, toast: __t.lastToast(), tr: __tr() }; });
   check('R9 刪掉 asks first with the page\'s own dialog, then removes the clip for good (the video, its link from the set); the screen keeps its layout — the frame shows the exercise again, the right side does not move',
-    r.t === '刪掉剛剛錄的這一段？' && r.n1 === r.n0 - 1 && r.ids === 1 && r.set1 === null && r.toast === '已經刪掉了' && r.tr.split && !r.tr.clip && eq(r.tr.bigR, beforeDel.bigR) && eq(r.tr.togR, beforeDel.togR) && r.tr.big === '開始第 3 組', r);
+    r.t === '刪掉剛剛錄的這一段？' && r.n1 === r.n0 - 1 && r.ids === 1 && r.set1 === null && r.toast === '已經刪掉了' && r.tr.split && !r.tr.clip && same(r.tr.bigR, beforeDel.bigR) && same(r.tr.togR, beforeDel.togR) && r.tr.big === '開始第 3 組', r);
 
   // ---------- 5. 和上次比（以前的訓練錄過這個動作） ----------
   const OLD = await ev(async id => { const m = await __oldClip(id, '2026-12-02T02:00:00.000Z'); return { id: m.id, md: `${new Date(m.recordedAt).getMonth() + 1}/${new Date(m.recordedAt).getDate()}` }; }, ids.sq);
@@ -170,7 +172,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   r = await ev(async () => { window.__deny = true; await __press('#main .rs-tog'); await __wait(() => !document.querySelector('#main .rs-tog.on')); await __press('#main .rs-tog'); const a = await __wait(() => /^M3 3l18 18/.test((document.querySelector('#main .rs-tog path') || { getAttribute: () => '' }).getAttribute('d')));
     await __press(__big()); const b = await __wait(() => document.querySelector('#main .rs-nocam')); await __t.sleep(1200); return { a, b, c: __tr(), timer: document.querySelector('#main .do-timer').textContent }; });
   check('R21 the camera refused: the switch keeps its red outline with a crossed-out camera; during the set, over the video, "相機沒有打開" with "改用手機拍好的影片檔" and a crossed-out camera box; the set still runs and counts',
-    r.a.tog.cls === 'rs-tog on' && r.a.tog.d.startsWith('M3 3l18 18') && r.b.phase === 'set' && r.b.band && r.b.band.nocam === '相機沒有打開改用手機拍好的影片檔' && r.b.band.off && !r.b.band.pip && r.c.phase === 'set' && /^0:0[1-9]$/.test(r.timer) && eq(r.b.bigR, r.a.bigR), r);
+    r.a.tog.cls === 'rs-tog on' && r.a.tog.d.startsWith('M3 3l18 18') && r.b.phase === 'set' && r.b.band && r.b.band.nocam === '相機沒有打開改用手機拍好的影片檔' && r.b.band.off && !r.b.band.pip && r.c.phase === 'set' && /^0:0[1-9]$/.test(r.timer) && same(r.b.bigR, r.a.bigR), r);
   await jpg('rec-permission-refused-1728');
   r = await ev(async () => { await __press(__big()); return __wait(() => __it().phase === 'rest'); });
   check('R22 without a clip the rest screen is the usual full countdown, with "錄這一組" beside "不等了，開始第 3 組"', r.rest && !r.split && r.big === '不等了，開始第 3 組' && r.tog && r.rowSame && r.over === 0, r);
