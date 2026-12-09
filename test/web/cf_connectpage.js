@@ -140,7 +140,6 @@ const b64u = s => Buffer.from(s).toString('base64url');
     Object.fromEntries(Object.entries(views).map(([w, v]) => [w, { btns: v.n1.btns, want: v.n1.want, before: [v.n0.h2, v.n0.who, v.n0.sw], after: [v.n1.h2, v.n1.who, v.n1.sw] }])));
   check('N15 a hint that matches the signed-in account (any letter case), or that is not an email, changes nothing', Object.values(views).every(({ n2, n3 }) => n2.btns === '不要|允許' && !n2.want && n3.btns === '不要|允許' && !n3.want), Object.values(views).map(v => [v.n2.btns, v.n3.btns]));
   // 整趟走一次：簽著 an，應用程式要 bo → 換帳號 → Google 選 bo → 回到同一張連接單，現在是 bo，可以允許
-  await A.ev(() => cloudSetEmails([...new Set([...(cloud.fam && cloud.fam.emails || []), 'bo@example.com'])]));   // bo 也放進家人名單（有沒有這道關卡都一樣測得到）
   const HQ = Q({ hint: 'bo@example.com' }), gBefore = G.auths.length;
   await A.ev(q => __cn(q), HQ);
   const before = srv.seen.length;
