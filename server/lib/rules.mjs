@@ -17,6 +17,8 @@
 import { deepEqual, has, isMap } from './util.mjs';
 
 export const STORES = ['exercises', 'plans', 'logs', 'activities', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣
+/** 只有本人讀得到、寫得進的：videos（影片的資料；檔案本體在 R2）、own（自我檢查的結果、設定）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
+export const OWN = ['videos', 'own', 'owngone'];
 export const NEED = Symbol('還有文件沒讀進來');
 export const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
 /** 家人指派的課表：收件匣裡的 room 寫這個（不是哪一個教室） */
@@ -31,6 +33,7 @@ export function docKind(path) {
   if (p.length === 2 && p[0] === 'rooms') return { kind: 'room', id: p[1] };
   if (p.length === 2 && p[0] === 'users') return { kind: 'profile', uid: p[1] };
   if (p.length === 4 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && OWN.includes(p[2])) return { kind: 'own', uid: p[1], coll: p[2], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1], id: p[3] };
   if (p.length === 2 && p[0] === 'faminv') return { kind: 'faminv', id: p[1] };
@@ -41,6 +44,7 @@ export function collKind(path) {
   const p = path.split('/');
   if (p.length === 1 && p[0] === 'rooms') return { kind: 'rooms' };
   if (p.length === 3 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2] };
+  if (p.length === 3 && p[0] === 'users' && OWN.includes(p[2])) return { kind: 'own', uid: p[1], coll: p[2] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1] };
   if (p.length === 1 && p[0] === 'faminv') return { kind: 'faminv' };
@@ -188,6 +192,7 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'family': return signedIn && (family() === null || onList() || isOwner());
       case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
       case 'profile': case 'store': return canRead(k.uid);
+      case 'own': return signedIn && uid === k.uid;   // 只有本人（家人、教練都不行）
       case 'inbox': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
       case 'fam': return signedIn && (uid === k.uid || uid === k.id);   // 自己的那幾邊，和別人「把我當家人」的那一邊
       case 'faminv': { if (!signedIn) return false; const d = doc(path); return d === null || d.from === uid || (has(d, 'to') ? d.to === email : true); }   // 邀請連結：拿得到連結的人都讀得到
@@ -202,6 +207,7 @@ export function makeRules(user, lookup, now = Date.now()) {
       // 教室要照三種身分各查一次：我教的、我加入的、邀請我的
       case 'rooms': return signedIn && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
       case 'store': return canRead(k.uid);
+      case 'own': return signedIn && uid === k.uid;
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
       case 'inbox': return signedIn && (uid === k.uid || asks('from', '==', uid));
       case 'fam': return signedIn && uid === k.uid;
@@ -230,7 +236,7 @@ export function makeRules(user, lookup, now = Date.now()) {
         // 開教室：自己當教練，一開始沒有學生。「family」這個 id 是舊的家人教室（搬成家人用），不能再新開
         if (op === 'create') return okId(k.id) && validRoom(neu, isTime) && neu.coach === uid && neu.members.length === 0 && k.id !== 'family';
         return validRoom(neu, isTime) && (coachEdits(old, neu) || joins(old, neu) || leaves(old, neu) || declines(old, neu));
-      case 'profile': case 'store':
+      case 'profile': case 'store': case 'own':
         return signedIn && uid === k.uid;
       case 'inbox': {
         // 指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
@@ -267,7 +273,7 @@ export function makeRules(user, lookup, now = Date.now()) {
     switch (k.kind) {
       case 'family': return signedIn;
       case 'room': return signedIn;
-      case 'profile': case 'store': case 'inbox': case 'fam': return signedIn && uid === k.uid;
+      case 'profile': case 'store': case 'own': case 'inbox': case 'fam': return signedIn && uid === k.uid;
       default: return false;
     }
   }

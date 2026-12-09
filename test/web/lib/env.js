@@ -1,5 +1,5 @@
 // 測試用的環境：
-//   backend(port)      開本機的後端（server/dev.mjs，DEV_LOGIN=1，資料庫是每次新開的暫存檔），回傳 { url, admin, put, as, close }
+//   backend(port)      開本機的後端（server/dev.mjs，DEV_LOGIN=1，資料庫是每次新開的暫存檔，影片放在暫存資料夾），回傳 { url, admin, put, as, r2, close }
 //   front(dir, api)    放網頁的小伺服器：/api、/auth 轉給後端，其餘從資料夾讀（一個資料夾就是一台「裝置」開的那個網站）；
 //                      hook(req, body) 可以先攔下來自己回（回傳 { status, headers, body }、'drop' 當成斷線，或 null 不管）
 // 帳號和資料都是假的；只連 127.0.0.1。暫存檔放在系統的暫存資料夾（TMP）。
@@ -13,10 +13,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 async function backend(port, { site, env } = {}) {
   const dev = path.join(ROOT, 'server', 'dev.mjs');
   if (!fs.existsSync(dev)) throw new Error('還沒有 server/dev.mjs');
-  const db = path.join(TMP, `cfdb-${port}-${process.pid}-${Date.now()}.sqlite`);
+  const db = path.join(TMP, `cfdb-${port}-${process.pid}-${Date.now()}.sqlite`), r2dir = path.join(TMP, `cfr2-${port}-${process.pid}-${Date.now()}`);
   const empty = path.join(TMP, 'cf-empty-site'); fs.mkdirSync(empty, { recursive: true });
   const log = [];
-  const proc = spawn(process.execPath, [dev, '--port', String(port), '--site', site || empty, '--db', db], { cwd: ROOT, env: { ...process.env, DEV_LOGIN: '1', NODE_NO_WARNINGS: '1', ...(env || {}) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const proc = spawn(process.execPath, [dev, '--port', String(port), '--site', site || empty, '--db', db, '--r2', r2dir], { cwd: ROOT, env: { ...process.env, DEV_LOGIN: '1', NODE_NO_WARNINGS: '1', ...(env || {}) }, stdio: ['ignore', 'pipe', 'pipe'] });
   proc.stdout.on('data', d => log.push(String(d))); proc.stderr.on('data', d => log.push(String(d)));
   let dead = false; const exited = new Promise(r => proc.once('exit', () => { dead = true; r(); }));
   process.on('exit', () => { try { proc.kill(); } catch (e) {} });
@@ -51,9 +51,12 @@ async function backend(port, { site, env } = {}) {
     const call = async (method, p, body) => { const x = await fetch(url + p, { method, headers: { cookie, ...(method === 'GET' ? {} : { 'content-type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); let j = null; try { j = await x.json(); } catch (e) {} return { status: x.status, json: j }; };
     return { cookie, call, read: ops => call('POST', '/api/read', { ops }), commit: writes => call('POST', '/api/commit', { writes }) };
   };
+  /* 雲端上的影片（R2 的替身，一段一個檔案）：keys() 全部的鑰匙（u/{uid}/{影片代號}），size(鑰匙) 那一段多大（沒有是 null） */
+  const r2 = { dir: r2dir, keys: () => (fs.existsSync(r2dir) ? fs.readdirSync(r2dir).filter(f => !f.endsWith('.json')).map(decodeURIComponent).sort() : []),
+    size: k => { try { return fs.statSync(path.join(r2dir, encodeURIComponent(k))).size; } catch (e) { return null; } } };
   // 等後端真的結束（資料庫檔案關好了，最多 2 秒）再刪暫存的資料庫
-  const close = async () => { try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(2000)]); for (const f of [db, db + '-wal', db + '-shm', db + '-journal']) { try { fs.rmSync(f, { force: true }); } catch (e) {} } };
-  return { url, db, admin, put, count, as, close, log };
+  const close = async () => { try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(2000)]); for (const f of [db, db + '-wal', db + '-shm', db + '-journal']) { try { fs.rmSync(f, { force: true }); } catch (e) {} } try { fs.rmSync(r2dir, { recursive: true, force: true }); } catch (e) {} };
+  return { url, db, admin, put, count, as, r2, close, log };
 }
 
 function front(dir, api, hook) {

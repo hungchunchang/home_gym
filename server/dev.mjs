@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // 在這台電腦上把整個伺服器跑起來（測試和開發用）。只要 Node 22 以上，不用裝任何東西：
-//   node server/dev.mjs --port 8800 --site _site [--db 檔案] [--no-migrations]
-// 跑的就是 server/worker.mjs 那一支；Cloudflare 給的兩樣東西在這裡用 Node 內建的代替：
+//   node server/dev.mjs --port 8800 --site _site [--db 檔案] [--r2 資料夾] [--no-migrations]
+// 跑的就是 server/worker.mjs 那一支；Cloudflare 給的三樣東西在這裡用 Node 內建的代替：
 //   資料庫（D1）  → Node 內建的 SQLite（node:sqlite），包成 D1 的樣子（prepare().bind().first()/all()/run()、batch()）
 //   靜態檔案      → --site 那個資料夾（/ 給 index.html）
+//   影片（R2）    → --r2 那個資料夾（每一段一個檔案，旁邊一個 .json 記型別）；不給就放在記憶體裡
 // 只聽 127.0.0.1。設定從環境變數拿：GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、TIMEZONE、DEV_LOGIN（=1 開測試用的登入）、
 // GOOGLE_AUTH_URL、GOOGLE_TOKEN_URL（測試的時候把 Google 換成假的）。
 // --db 不給的話資料放在記憶體裡，關掉就沒了。每個回應會多一個 x-d1-statements：這個請求用了幾次資料庫查詢。
@@ -89,19 +90,52 @@ export function openAssets(root) {
   };
 }
 
+/** R2（env.VIDEOS）的替身：只做伺服器用到的 put、get（可以要一段）、head、delete、list（prefix、cursor、limit）。dir 不給就放在記憶體裡 */
+export function openBucket(dir) {
+  const mem = new Map();
+  if (dir) fs.mkdirSync(dir, { recursive: true });
+  const fileOf = key => path.join(dir, encodeURIComponent(key));
+  const load = key => {
+    if (!dir) return mem.get(key) || null;
+    try { return { body: fs.readFileSync(fileOf(key)), ...JSON.parse(fs.readFileSync(fileOf(key) + '.json', 'utf8')) }; } catch (e) { return null; }
+  };
+  const meta = (key, o) => ({ key, size: o.body.length, httpEtag: `"${o.etag}"`, etag: o.etag, httpMetadata: { contentType: o.type }, uploaded: new Date(o.at) });
+  const keys = () => (dir ? fs.readdirSync(dir).filter(f => !f.endsWith('.json')).map(decodeURIComponent) : [...mem.keys()]).sort();
+  return {
+    async put(key, value, opts = {}) {
+      const body = value == null ? Buffer.alloc(0) : value instanceof ReadableStream ? Buffer.from(await new Response(value).arrayBuffer()) : Buffer.from(value instanceof ArrayBuffer ? new Uint8Array(value) : value);
+      const o = { body, type: (opts.httpMetadata && opts.httpMetadata.contentType) || 'application/octet-stream', etag: String(Date.now()) + body.length, at: Date.now() };
+      if (dir) { fs.writeFileSync(fileOf(key), body); fs.writeFileSync(fileOf(key) + '.json', JSON.stringify({ type: o.type, etag: o.etag, at: o.at })); } else mem.set(key, o);
+      return meta(key, o);
+    },
+    async head(key) { const o = load(key); return o ? meta(key, o) : null; },
+    async get(key, opts = {}) {
+      const o = load(key); if (!o) return null;
+      const r = opts.range, part = r ? o.body.subarray(r.offset, r.offset + r.length) : o.body;
+      return { ...meta(key, o), range: r || undefined, body: new Response(part).body, arrayBuffer: async () => part.buffer.slice(part.byteOffset, part.byteOffset + part.length) };
+    },
+    async delete(key) { for (const k of [].concat(key)) { if (dir) { fs.rmSync(fileOf(k), { force: true }); fs.rmSync(fileOf(k) + '.json', { force: true }); } else mem.delete(k); } },
+    async list({ prefix = '', cursor, limit = 1000 } = {}) {
+      const all = keys().filter(k => k.startsWith(prefix)), from = cursor ? Number(cursor) : 0, page = all.slice(from, from + limit);
+      const objects = page.map(k => meta(k, load(k)));
+      return { objects, truncated: from + limit < all.length, cursor: from + limit < all.length ? String(from + limit) : undefined, delimitedPrefixes: [] };
+    },
+  };
+}
+
 /** 開始聽。回傳 { server, db, url, close() } */
-export function serve({ port, site, db: file = ':memory:', migrations = true, env: extra = {} } = {}) {
+export function serve({ port, site, db: file = ':memory:', r2, migrations = true, env: extra = {} } = {}) {
   const db = openDb(file);
   if (migrations) migrate(db);
   const e = process.env;
-  const env = { DB: db, ASSETS: openAssets(site), GOOGLE_CLIENT_ID: e.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: e.GOOGLE_CLIENT_SECRET, TIMEZONE: e.TIMEZONE || 'Asia/Taipei',
-    DEV_LOGIN: e.DEV_LOGIN, GOOGLE_AUTH_URL: e.GOOGLE_AUTH_URL, GOOGLE_TOKEN_URL: e.GOOGLE_TOKEN_URL, ...extra };
+  const env = { DB: db, ASSETS: openAssets(site), VIDEOS: openBucket(r2), GOOGLE_CLIENT_ID: e.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: e.GOOGLE_CLIENT_SECRET, TIMEZONE: e.TIMEZONE || 'Asia/Taipei',
+    DEV_LOGIN: e.DEV_LOGIN, GOOGLE_AUTH_URL: e.GOOGLE_AUTH_URL, GOOGLE_TOKEN_URL: e.GOOGLE_TOKEN_URL, VIDEO_MAX: e.VIDEO_MAX, VIDEO_CAP: e.VIDEO_CAP, ...extra };
   const server = http.createServer(async (req, res) => {
     try {
       const host = req.headers.host || '';
       if (!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) { res.writeHead(421, { 'content-type': 'text/plain' }).end('這個伺服器只給這台電腦自己用'); return; }
       const chunks = []; let size = 0;
-      for await (const c of req) { size += c.length; if (size > 16 * 1024 * 1024) { res.writeHead(413).end(); return; } chunks.push(c); }
+      for await (const c of req) { size += c.length; if (size > 100 * 1024 * 1024) { res.writeHead(413).end(); return; } chunks.push(c); }   // 跟 Workers 一樣：一個請求最多 100 MB（影片）
       const headers = new Headers();
       for (let i = 0; i < req.rawHeaders.length; i += 2) headers.append(req.rawHeaders[i], req.rawHeaders[i + 1]);
       const init = { method: req.method, headers };
@@ -129,10 +163,10 @@ export function serve({ port, site, db: file = ':memory:', migrations = true, en
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2), opt = name => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : undefined; };
-  const port = Number(opt('port') || 8800), site = opt('site'), file = opt('db') || ':memory:';
-  if (!Number.isInteger(port) || port < 1 || port > 65535) { console.error('用法：node server/dev.mjs --port 8800 --site _site [--db 檔案] [--no-migrations]'); process.exit(2); }
+  const port = Number(opt('port') || 8800), site = opt('site'), file = opt('db') || ':memory:', r2 = opt('r2');
+  if (!Number.isInteger(port) || port < 1 || port > 65535) { console.error('用法：node server/dev.mjs --port 8800 --site _site [--db 檔案] [--r2 資料夾] [--no-migrations]'); process.exit(2); }
   if (site && !fs.existsSync(site)) { console.error(`找不到資料夾：${site}`); process.exit(2); }
-  const s = serve({ port, site, db: file, migrations: !args.includes('--no-migrations') });
+  const s = serve({ port, site, db: file, r2, migrations: !args.includes('--no-migrations') });
   s.server.on('listening', () => console.log(`HomeGym家裡健身（本機）：${s.url}/　資料：${file === ':memory:' ? '記憶體（關掉就沒了）' : file}${site ? '' : '　（沒有給 --site，只有 /api 和 /auth）'}`));
   s.server.on('error', err => { console.error(err.code === 'EADDRINUSE' ? `${port} 這個埠有別的程式在用。` : err); process.exit(1); });
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => s.close().then(() => process.exit(0)));

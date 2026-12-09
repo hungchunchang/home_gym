@@ -1,6 +1,6 @@
 /* server/（放在 Cloudflare 上的那一支）的檢查：把它用 server/dev.mjs 在這台電腦上跑起來，從外面打 HTTP 看每一件事對不對。
    用法：node test/server/server.js     環境變數：PORT_BASE（預設 9300）
-   用到的埠：PORT_BASE+1（主要的）、+2（沒開測試登入、沒跑 migrations）、+3（同一行程裡開的）、+9（假的 Google）。資料庫放在系統暫存資料夾。
+   用到的埠：PORT_BASE+1（主要的）、+2（沒開測試登入、沒跑 migrations）、+3、+4（同一行程裡開的；+4 是影片）、+9（假的 Google）。資料庫放在系統暫存資料夾。
    Google 是假的，所以這裡沒有任何東西連到外面。有一項不對就以非 0 結束。 */
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), os = require('os');
 const { spawn } = require('child_process');
@@ -513,6 +513,76 @@ function forgeFlow(o) {
   check('D1 on a brand-new database the Worker creates its tables on first use, and everything works', r.status === 200 && r2.status === 200 && r2.j.results[0].data.name === 'L', [r.text, r2.text]);
   let migrateOk = true; try { dev.migrate(lazy.db); dev.migrate(lazy.db); } catch (e) { migrateOk = String(e); }
   check('D2 running the migration afterwards (or twice) does no harm', migrateOk === true && (await post(LZ, '/api/read', { cookie: lz, body: { ops: [{ get: 'users/uL' }] } })).j.results[0].data.name === 'L', migrateOk);
+
+  /* ==================== 9b. 影片（R2）：只有本人在網頁上拿得到；家人、教練、別人、通行碼都當作沒有 ==================== */
+  // 另外開一個（同一個行程裡）：上限調小（一段最大 4096 位元組、一個帳號 10000），影片放在暫存資料夾（R2 的替身）
+  const R2DIR = path.join(TMP, 'r2');
+  const vs = dev.serve({ port: PB + 4, db: path.join(TMP, 'videos.db'), r2: R2DIR, env: { DEV_LOGIN: '1', VIDEO_MAX: '4096', VIDEO_CAP: '10000' } });
+  await new Promise(ok => vs.server.on('listening', ok));
+  cleanups.push(() => vs.close());
+  const VS = 'http://127.0.0.1:' + (PB + 4);
+  const vO = await login('vO', 'vo@example.com', 'O', true, VS), vF = await login('vF', 'vf@example.com', 'F', true, VS), vC = await login('vC', 'vc@example.com', 'C', true, VS), vX = await login('vX', 'vx@example.com', 'X', true, VS);
+  // O 和 F 是家人（兩邊都在）；C 是 O 的教練（O 在 C 的教室裡，C 有「透過這個教室看 O」的字條）
+  const vPut = (p, o) => { const raw = vs.db.raw, v = raw.prepare("UPDATE meta SET v = v + 1 WHERE k = 'clock' RETURNING v").get().v;
+    raw.prepare('INSERT INTO docs (path, parent, id, data, v) VALUES (?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET data = excluded.data, v = excluded.v').run(p, p.slice(0, p.lastIndexOf('/')), p.slice(p.lastIndexOf('/') + 1), JSON.stringify(o), v); };
+  vPut('users/vO/fam/vF', { inv: 'e1' }); vPut('users/vF/fam/vO', { inv: 'e1' });
+  vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: ['vO'] }); vPut('users/vC/sees/vO', { room: 'vr' });
+  const vRead = (c, op, o = {}) => post(VS, '/api/read', { cookie: c, body: { ops: [op] }, ...o });
+  r = await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ set: 'users/vO', data: { name: 'O', days: [] } }, { set: 'users/vO/logs/l1', data: { id: 'l1', d: '{}', _u: 1 } },
+    { set: 'users/vO/videos/v1', data: { id: 'v1', d: JSON.stringify({ id: 'v1', exerciseId: 'e1', cloud: true }), _u: 1, _s: STAMP } },
+    { set: 'users/vO/own/selfCheck', data: { id: 'selfCheck', d: '{"at":"2026-12-09"}', _u: 1, _s: STAMP } }, { set: 'users/vO/own/settings', data: { id: 'settings', d: '{}', _u: 1, _s: STAMP } },
+    { set: 'users/vO/owngone/videos_v0', data: { st: 'videos', id: 'v0', _u: 1, _s: STAMP } }] } });
+  const ownMeta = await Promise.all([{ get: 'users/vO/videos/v1' }, { list: 'users/vO/videos' }, { list: 'users/vO/own' }, { list: 'users/vO/owngone' }, { get: 'users/vO/own/none' }].map(op => vRead(vO, op)));
+  check('V0 the owner writes, reads and lists the video details, the self-check, the settings and the deleted-video list (a missing one is just "none")', r.status === 200 && ownMeta.every(x => x.status === 200)
+    && ownMeta[0].j.results[0].data.id === 'v1' && ownMeta[1].j.results[0].length === 1 && ownMeta[2].j.results[0].length === 2 && ownMeta[3].j.results[0].length === 1 && ownMeta[4].j.results[0] === null, [r.text, ownMeta.map(x => x.text.slice(0, 120))]);
+  const vid = Buffer.alloc(3000); for (let i = 0; i < vid.length; i++) vid[i] = i % 251;
+  const vreq = (c, m, id, o = {}) => fetch(VS + '/api/videos/' + id, { method: m, headers: { ...(c ? { cookie: c } : {}), ...(o.headers || {}) }, body: o.body }).then(async x => ({ status: x.status, h: x.headers, b: Buffer.from(await x.arrayBuffer()) }));
+  const VT = { 'content-type': 'video/webm;codecs=vp9' };
+  let v = await vreq(vO, 'PUT', 'v1', { body: vid, headers: VT });
+  const files = () => (fs.existsSync(R2DIR) ? fs.readdirSync(R2DIR).filter(f => !f.endsWith('.json')).map(decodeURIComponent).sort() : []);
+  check('V1 the owner puts a video: it is stored under that account (u/{uid}/{id})', v.status === 200 && JSON.parse(v.b).size === 3000 && JSON.stringify(files()) === '["u/vO/v1"]', [v.status, String(v.b), files()]);
+  v = await vreq(vO, 'GET', 'v1');
+  check('V2 …and gets it back whole, with its type, "accept-ranges: bytes" and "private, no-store"', v.status === 200 && v.b.equals(vid) && v.h.get('content-type') === 'video/webm;codecs=vp9' && v.h.get('accept-ranges') === 'bytes' && v.h.get('cache-control') === 'private, no-store' && v.h.get('content-length') === '3000', [v.status, v.b.length, [...v.h]]);
+  const rg = await Promise.all(['bytes=100-199', 'bytes=2990-', 'bytes=-10', 'bytes=2995-9999', 'bytes=5000-', 'bytes=9-3', 'items=0-1'].map(x => vreq(vO, 'GET', 'v1', { headers: { range: x } })));
+  check('V3 Range (what <video> asks for): a-b, a-, -n and an end past the size give 206 with the right bytes and content-range; a start past the end, backwards or another unit give 416',
+    rg[0].status === 206 && rg[0].b.equals(vid.subarray(100, 200)) && rg[0].h.get('content-range') === 'bytes 100-199/3000' && rg[0].h.get('content-length') === '100'
+    && rg[1].status === 206 && rg[1].b.equals(vid.subarray(2990)) && rg[1].h.get('content-range') === 'bytes 2990-2999/3000'
+    && rg[2].status === 206 && rg[2].b.equals(vid.subarray(2990)) && rg[2].h.get('content-range') === 'bytes 2990-2999/3000'
+    && rg[3].status === 206 && rg[3].b.equals(vid.subarray(2995)) && rg[3].h.get('content-range') === 'bytes 2995-2999/3000'
+    && rg.slice(4).every(x => x.status === 416 && x.h.get('content-range') === 'bytes */3000'), rg.map(x => [x.status, x.h.get('content-range'), x.b.length]));
+  v = await vreq(vO, 'HEAD', 'v1');
+  check('V4 HEAD gives the size only', v.status === 200 && v.h.get('content-length') === '3000' && v.b.length === 0, [v.status, [...v.h]]);
+  // 家人、教練看得到 O 的紀錄，但影片和只有本人看得到的那幾樣都拿不到
+  const peek = async c => ({ logs: (await vRead(c, { list: 'users/vO/logs' })).status, file: (await vreq(c, 'GET', 'v1')).status, head: (await vreq(c, 'HEAD', 'v1')).status,
+    meta: await Promise.all([{ get: 'users/vO/videos/v1' }, { list: 'users/vO/videos' }, { get: 'users/vO/own/selfCheck' }, { list: 'users/vO/own' }, { list: 'users/vO/owngone' }, { get: 'users/vO/own/none' }].map(op => vRead(c, op).then(x => x.code || x.status))) });
+  const pf = await peek(vF), pc = await peek(vC), px = await peek(vX);
+  const shut = p => p.file === 404 && p.head === 404 && p.meta.every(x => x === 'permission-denied');
+  check('V5 family (who can read the owner\'s records) gets "no such video" and is refused the video details, the self-check, the settings and the deleted-video list', pf.logs === 200 && shut(pf), pf);
+  check('V6 the coach (who can read the student\'s records through the classroom) gets the same', pc.logs === 200 && shut(pc), pc);
+  check('V7 someone else gets the same', px.logs === 403 && shut(px), px);
+  const evil = await Promise.all([vF, vC, vX].map(c => post(VS, '/api/commit', { cookie: c, body: { writes: [{ set: 'users/vO/videos/v9', data: { id: 'v9', d: '{}', _u: 1 } }] } }).then(x => x.code)));
+  v = await vreq(vX, 'PUT', 'v1', { body: Buffer.alloc(50), headers: VT }); const xDel = await vreq(vX, 'DELETE', 'v1'), oStill = await vreq(vO, 'GET', 'v1');
+  check('V8 nobody else can write the owner\'s video details; someone else putting or deleting "the same" video only touches their own folder, the owner\'s video is untouched',
+    evil.every(x => x === 'permission-denied') && v.status === 200 && xDel.status === 200 && oStill.status === 200 && oStill.b.equals(vid) && JSON.stringify(files()) === '["u/vO/v1"]', { evil, files: files(), o: oStill.status });
+  const tokO = (await post(VS, '/api/tokens', { cookie: vO, body: { label: 'cli' } })).j.token, tokX = (await post(VS, '/api/tokens', { cookie: vX, body: { label: 'cli' } })).j.token;
+  const tk = await Promise.all([vreq(null, 'GET', 'v1', { headers: { authorization: 'Bearer ' + tokO } }), vreq(null, 'GET', 'v1', { headers: { authorization: 'Bearer ' + tokX } }), vreq(null, 'PUT', 'v5', { body: vid, headers: { ...VT, authorization: 'Bearer ' + tokO } }), vreq(null, 'DELETE', 'v1', { headers: { authorization: 'Bearer ' + tokO } })]);
+  const tkMeta = await Promise.all([vRead(null, { list: 'users/vO/videos' }, { bearer: tokX }), vRead(null, { get: 'users/vO/own/selfCheck' }, { bearer: tokX })]);
+  check('V9 personal access codes (command-line tool, AI apps) get "no such video" for every video call, even the owner\'s own code; someone else\'s code is refused the details',
+    tk.every(x => x.status === 404) && (await vreq(vO, 'GET', 'v1')).status === 200 && tkMeta.every(x => x.code === 'permission-denied'), [tk.map(x => x.status), tkMeta.map(x => x.code)]);
+  const vbad = await Promise.all([vreq(vO, 'PUT', 'v2', { body: Buffer.alloc(4097), headers: VT }), vreq(vO, 'PUT', 'v2', { body: 'x', headers: { 'content-type': 'text/plain' } }),
+    vreq(vO, 'DELETE', 'v1', { headers: { origin: 'http://evil.example' } }), vreq(vO, 'PUT', 'v2', { body: vid, headers: { ...VT, origin: 'http://evil.example' } }), vreq(null, 'GET', 'v1'), vreq(vO, 'GET', 'a%2Fb'), vreq(vO, 'PUT', 'v2', { body: Buffer.alloc(0), headers: VT })]);
+  check('V10 refused: bigger than the per-video limit (413), not a video type (a form could send that), from another site, not signed in, a bad id, an empty video — and nothing was stored',
+    JSON.stringify(vbad.map(x => x.status)) === '[413,400,403,403,401,400,400]' && JSON.parse(vbad[0].b).error.code === 'too-large' && JSON.stringify(files()) === '["u/vO/v1"]', [vbad.map(x => x.status), files()]);
+  const vcap = [await vreq(vO, 'PUT', 'v2', { body: Buffer.alloc(4000), headers: VT })]; vcap.push(await vreq(vO, 'PUT', 'v3', { body: Buffer.alloc(4000), headers: VT }), await vreq(vO, 'PUT', 'v2', { body: Buffer.alloc(4096), headers: VT }), await vreq(vX, 'PUT', 'v3', { body: Buffer.alloc(4000), headers: VT }));
+  check('V11 per-account cap (10000 here): 3000 + 4000 fits, another 4000 is refused with 507 "resource-exhausted"; replacing a video counts only the new size; someone else\'s space is separate',
+    JSON.stringify(vcap.map(x => x.status)) === '[200,507,200,200]' && JSON.parse(vcap[1].b).error.code === 'resource-exhausted' && !files().includes('u/vO/v3'), [vcap.map(x => x.status), files()]);
+  const d1 = await vreq(vO, 'DELETE', 'v1'), d2 = await vreq(vO, 'GET', 'v1'), d3 = await vreq(vO, 'DELETE', 'v1'), after = await vreq(vO, 'PUT', 'v3', { body: Buffer.alloc(4000), headers: VT });
+  check('V12 delete: gone from the bucket, getting it is 404, deleting again is fine; the space it used is free again', d1.status === 200 && d2.status === 404 && d3.status === 200 && after.status === 200 && !files().includes('u/vO/v1') && files().includes('u/vO/v3'), [d1.status, d2.status, d3.status, after.status, files()]);
+  const vmod = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'videos.mjs')).href);
+  check('V13 the real limits: 95 MB per video, 20 GB per account; wrangler.toml binds the bucket as VIDEOS', vmod.VIDEO_MAX === 95 * 1024 * 1024 && vmod.VIDEO_CAP === 20 * 1024 ** 3
+    && /\[\[r2_buckets\]\]\nbinding = "VIDEOS"\nbucket_name = "home-gym-videos"\n/.test(fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')), [vmod.VIDEO_MAX, vmod.VIDEO_CAP]);
+  r = await req(MAIN, 'GET', '/api/videos/v1', { cookie: await login('uV', 'v@example.com') });
+  check('V14 a server without a bucket still answers "no such video" (the in-memory stand-in)', r.status === 404 && r.code === 'not-found', r.text);
 
   /* ==================== 10. 在伺服器裡面當作某個人（連接器要用的）：cli/lib/actions.mjs 原封不動拿來跑 ==================== */
   const actions = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'actions.mjs')).href);
