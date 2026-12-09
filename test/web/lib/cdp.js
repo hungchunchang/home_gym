@@ -1,6 +1,7 @@
 // 靜音的無頭 Chrome + DevTools 協定：開網頁（本機檔案或 http）、在網頁裡執行檢查、截圖。
 // Chrome 從哪裡來：環境變數 CHROME_PATH；沒有的話找 macOS 的 Google Chrome；再沒有就在 PATH 裡找 google-chrome、google-chrome-stable、chromium。
 // 一律靜音（--mute-audio），網頁裡的語音朗讀（speechSynthesis）也擋掉，不會發出任何聲音。
+// 相機和麥克風：要的話（media: true）用 Chrome 假的那一組（畫面是一格一格跑的圖、聲音是嗶聲，也是靜音的），不會問、也不會碰到真的相機。
 const { spawn, execFileSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const os = require('os');
 const { BUSY } = require('./busy.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -21,9 +22,10 @@ const SILENT = `(() => { try { const s = window.speechSynthesis; if (s) { s.spea
 
 const ready = n => typeof S !== 'undefined' && S.plans && S.plans.size >= n && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg');
 
-async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式
+async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, media = false } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-chrome-' + String(name).replace(/[^\w-]/g, '_') + '-'));
   const flags = ['--headless=new', '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', '--lang=zh-TW', `--window-size=${w},${h}`];
+  if (media) flags.push('--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream');
   if (process.env.CI) flags.push('--no-sandbox', '--disable-dev-shm-usage');
   if (process.env.CHROME_FLAGS) flags.push(...process.env.CHROME_FLAGS.split(' ').filter(Boolean));
   const proc = spawn(chrome(), [...flags, 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANG: 'zh_TW.UTF-8' } });
