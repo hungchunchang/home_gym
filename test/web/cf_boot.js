@@ -105,7 +105,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await landed(A); await help(A); const n3 = await A.ev(() => ({ ...__now(), h2: [...document.querySelectorAll('#main h2')].map(x => x.textContent).join('|'), btns2: [...document.querySelectorAll('#main button')].map(b => b.textContent).join('|'), kept: sessionStorage.getItem('hgBack') }));
   const lastStart = srv.seen.filter(x => x.url.startsWith('/auth/google/start')).pop() || {};
   check('T5 signing in from a link whose part after the # is too long for the server to carry (connecting an AI app, 1.5 KB) still comes back to that same link, ready to answer',
-    n.h === '連接 AI 應用程式|還沒登入' && lastStart.url === '/auth/google/start?back=' + encodeURIComponent('/') && n3.state === 'in' && n3.hash === LONG && n3.h2 === '讓「Claude」用這個帳號？' && n3.btns2 === '不要|允許' && n3.kept === null, { start: (lastStart.url || '').slice(0, 80), n3: { ...n3, hash: n3.hash.slice(0, 40) + '…' + n3.hash.length } });
+    n.h === '連接 AI 應用程式|還沒登入' && lastStart.url === '/auth/google/start?back=' + encodeURIComponent('/') && n3.state === 'in' && n3.hash === LONG && n3.h2 === '讓「Claude」用這個帳號？' && n3.btns2 === '換帳號|不要|允許' && n3.kept === null, { start: (lastStart.url || '').slice(0, 80), n3: { ...n3, hash: n3.hash.slice(0, 40) + '…' + n3.hash.length } });
 
   // ---------- T6 登入沒有成功 ----------
   await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); location.hash = '#/rooms'; await __t.sleep(400); });

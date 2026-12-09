@@ -76,6 +76,11 @@ export function patternOk(pattern, u) {
   const host = q(m[2]).replace(/\*/g, '[^/?#@]*'), path = m[3] == null ? '(/.*)?' : q(m[3]).replace(/\*/g, '.*');
   return new RegExp('^' + q(m[1]) + host + path + '$', 'i').test(u.protocol + '//' + u.host + u.pathname);
 }
+/** 應用程式在 /authorize 帶的 login_hint（OpenID Connect）：只認得 email，轉成小寫；不是 email、超過 200 個字就當成沒帶 */
+export function hintOf(v) {
+  const t = String(v == null ? '' : v).trim().toLowerCase();
+  return t.length <= 200 && /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/.test(t) ? t : '';
+}
 const redirectAllowed = (c, text) => { const u = redirectUrl(text); return !!u && [...REDIRECTS, ...c.extra].some(p => patternOk(p, u)); };
 /** 登記的位址和這次給的是不是同一個。這台電腦上的工具每次開的埠不一樣，所以 127.0.0.1 不比埠 */
 function sameRedirect(registered, given) {
@@ -192,10 +197,10 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
     if (!/^[A-Za-z0-9_-]{43,128}$/.test(cc) || q.get('code_challenge_method') !== 'S256') return back('invalid_request', 'PKCE is required: send code_challenge with code_challenge_method=S256.');
     if (q.get('resource') != null && !resourceOk(c, q.get('resource'))) return back('invalid_target', 'The resource parameter does not name this server.');
     if (state != null && state.length > 2000) return back('invalid_request', 'state is too long.');
-    const app = clean(client.n);
-    const req = await sign(key, 'request', { ch: await sha256b64u(cid), ru, st: state == null ? undefined : state, cc, n: app, exp: now() + REQUEST_MS });
+    const app = clean(client.n), lh = hintOf(q.get('login_hint'));
+    const req = await sign(key, 'request', { ch: await sha256b64u(cid), ru, st: state == null ? undefined : state, cc, n: app, lh: lh || undefined, exp: now() + REQUEST_MS });
     if (req.length > MAX_REQ) return back('invalid_request', 'state is too long.');
-    const to = `${c.origin}/#/connect?req=${enc(req)}&app=${enc(app)}&host=${enc(new URL(ru).host)}`;
+    const to = `${c.origin}/#/connect?req=${enc(req)}&app=${enc(app)}&host=${enc(new URL(ru).host)}${lh ? `&hint=${enc(lh)}` : ''}`;
     return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
   }
 
@@ -212,7 +217,9 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
     const r = await unsign(await signKey(c.env), 'request', body.req, now());
     if (r.error === 'expired') throw err('invalid-argument', '這次連接等太久了。請回到 AI 應用程式，重新連接一次（十分鐘內要按完「允許」）。');
     if (r.error || typeof r.data.ru !== 'string' || !redirectAllowed(c, r.data.ru)) throw err('invalid-argument', '這個連結不完整。請回到 AI 應用程式，重新連接一次。');
-    const { ch, ru, st, cc, n } = r.data;
+    const { ch, ru, st, cc, n, lh } = r.data;
+    // 應用程式說了要連哪個帳號（login_hint）：網頁上登入的不是那一個就不給。說「不要」不受影響
+    if (allow && lh && String(user.email || '').toLowerCase() !== lh) throw err('permission-denied', `這個應用程式要連的是 ${lh}，現在登入的是另一個帳號。請先換帳號。`);
     if (!allow) return json({ redirect: withParams(ru, { error: 'access_denied', error_description: 'The person declined.', state: st, iss: c.origin }) });
     const code = PREFIX.code + randomToken(32), t = now(), db = c.env.DB;
     await mine(db, async () => batch(db, [
