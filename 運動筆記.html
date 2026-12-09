@@ -476,6 +476,32 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rrefl-t b { font-size: 1.05rem; }
 .rrefl-t span { color: var(--ink-2); font-size: .98rem; line-height: 1.45; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .rrefl-th { width: 6.6rem; } }
+/* ---------- 新手導覽：暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡 ---------- */
+.tour-root { position: fixed; inset: 0; z-index: 5000; pointer-events: none; }
+.tour-dim { position: fixed; inset: 0; background: rgba(15,23,20,.62); pointer-events: auto; }
+.tour-blk { position: fixed; pointer-events: auto; }
+.tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(255,255,255,.22), 0 0 0 9999px rgba(15,23,20,.62); pointer-events: none; }
+.tour-bub { position: fixed; box-sizing: border-box; background: #fff; color: #17211d; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.28); padding: 16px 18px 12px; width: max-content; max-width: min(400px, calc(100vw - 24px)); font-size: 18px; line-height: 1.5; text-align: left; letter-spacing: normal; pointer-events: auto; }
+.tour-bub.c { left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: min(540px, calc(100vw - 32px)); padding: 22px 24px 16px; }
+.tour-t { margin: 0 0 14px; font-weight: 700; font-size: inherit; line-height: 1.5; text-wrap: pretty; }
+.tour-bub.c .tour-t { font-size: 20px; }
+.tour-row { display: flex; align-items: center; gap: 10px; }
+.tour-sp { flex: 1; }
+.tour-dots { display: flex; gap: 6px; align-items: center; }
+.tour-dots i { display: block; width: 8px; height: 8px; border-radius: 4px; background: #d9ddd3; }
+.tour-dots i.done { background: #9cc7bb; }
+.tour-dots i.on { width: 20px; background: #0f6b58; }
+.tour-skip { background: none; border: 0; color: #55615b; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; margin: 0; cursor: pointer; min-height: 0; }
+.tour-b { font: inherit; font-size: 16px; font-weight: 700; border-radius: 10px; padding: 8px 16px; min-height: 42px; cursor: pointer; border: 1.5px solid #0f6b58; background: #fff; color: #0f6b58; margin: 0; white-space: nowrap; }
+.tour-b.p { background: #0f6b58; color: #fff; }
+.tour-arrow { position: absolute; display: block; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+@media (max-width: 700px) {
+  .tour-bub { max-width: calc(100vw - 32px); font-size: 16px; padding: 14px 16px 10px; }
+  .tour-bub.c { width: calc(100vw - 32px); padding: 18px 18px 12px; }
+  .tour-bub.c .tour-t { font-size: 17px; }
+  .tour-b { font-size: 15px; min-height: 40px; padding: 7px 14px; }
+  .tour-skip { font-size: 14px; }
+}
 
 /* ---------- stats ---------- */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 1rem; }
@@ -2652,6 +2678,7 @@ async function cloudAuth(u) {
   cloudPaint();
   await cloudSync();
   if (g !== cloudGen) return;
+  tourAuto().catch(e => console.error(e));   // 第一次登入：新手導覽
   if (!cloud.profiled && await cloudProfile()) cloudPaint();
 }
 /* ---------- 教室：教練指派課表給學生 ----------
@@ -4115,12 +4142,33 @@ async function importDoneInbox() {
   try { localStorage.setItem(KEY, JSON.stringify(done.slice(-500))); } catch (e) { /* ignore */ }
   if (n) toast(`已補記 ${n} 次做過的訓練`);
 }
-async function loadSample() {
-  const plan = await commitPlanImport(validatePlan(samplePlan()));
-  await assignComingWeek(plan);
-  toast(`已載入「${plan.title}」`);
-  homeSel.date = null;
+/* 「呼吸 1 分鐘」：最簡單的一份課表（一個動作「呼吸」，1 組 × 60 秒）。按了就真的建立、排在那一天（沒給就是今天），回到訓練計劃；
+   之後跟自己排的課表一樣可以改、可以刪。那一天本來排了別的、還沒做，先問要不要換 */
+const BREATH_TITLE = '呼吸 1 分鐘';
+const breathPlan = date => ({ schema: APP.schema, title: BREATH_TITLE, weekOf: ymd(mondayOf(parseYmd(date))), notes: '',
+  exercises: [{ id: 'breathing', name: '呼吸', bodyParts: ['全身'], description: '坐好，鼻子慢慢吸氣，嘴巴慢慢吐氣。', cues: ['肩膀放鬆', '鼻子吸氣、嘴巴吐氣'] }],
+  sessions: [{ title: '第一次', day: dayKeyOf(date), items: [{ exerciseId: 'breathing', sets: 1, durationSec: 60, restSec: 0 }] }] });
+let breathBusy = false;   // 正在建立（新手導覽要知道：對話框關了、還沒回到訓練計劃的那一下）
+const breathOn = date => { const t = trainingOn(date || ymd()); return !!t && t.plan.title === BREATH_TITLE; };
+async function addBreathPlan(date) {
+  breathBusy = true;
+  try { return await addBreath(isYmd(date) ? date : ymd()); } finally { breathBusy = false; }
+}
+async function addBreath(date) {
+  const was = trainingOn(date), info = was ? dayInfo(date) : null;
+  if (was && !(info && info.done) && was.plan.title !== BREATH_TITLE
+    && !await confirmDialog({ title: `${fmtDate(date)}已經排了「${was.sess.title}」`, message: `要換成「${BREATH_TITLE}」嗎？原本那份課表還在，之後可以再排回來。`, okText: '換成呼吸 1 分鐘', cancelText: '不要換' })) return null;
+  let plan = [...S.plans.values()].find(p => p.title === BREATH_TITLE && p.sessions.length === 1 && p.sessions[0].items.length === 1 && p.sessions[0].items[0].exerciseId === 'breathing') || null;   // 已經有了（再看一次新手教學）：排同一份，不另外多一份
+  if (!plan) {
+    const v = validatePlan(breathPlan(date));
+    if (v.errors.length) { console.error(v.errors); return null; }
+    plan = await commitPlanImport(v);
+  }
+  await assignTraining(date, plan, plan.sessions[0]);
+  toast(`已建立「${BREATH_TITLE}」，排在${date === ymd() ? '今天' : fmtDate(date)}`);
+  homeSel.date = date;
   if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/';
+  return plan;
 }
 async function endLog(log, endedAt) {
   if (!logHasWork(log)) { S.logs.delete(log.id); await DB.del('logs', log.id).catch(() => {}); return 'deleted'; }
@@ -4282,7 +4330,7 @@ function viewHome(root) {
         h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, '繼續訓練'))));
   }
   if (!S.plans.size) {
-    addKids(wrap, emptyState('還沒有課表', null, [B('btn-primary btn-lg', '＋ 新增課表', openAddPlan), B('btn-line btn-lg', '載入範例課表', loadSample)]));
+    addKids(wrap, emptyState('還沒有課表', null, [B('btn-primary btn-lg', '＋ 新增課表', openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan())]));
     return;
   }
   const now = new Date(), today = ymd(now), thisMon = ymd(mondayOf(now));
@@ -4679,11 +4727,11 @@ function openAddPlan() {
   const m = openModal({
     title: pickDate ? `新增課表，排在 ${fmtDate(pickDate)}` : '新增課表',
     body: h('div', null,
+      way('先試一個動作', B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(pickDate)))),
       way('自己排', B('btn-line', '＋ 手動新增', pick(openNewPlan))),
       way('請自己電腦上的 AI 排', B('btn-line', '請 AI 排課表', pick(openAiPlan))),
       way('匯入課表', B('btn-line', '給 AI 的提示詞', pick(openPromptDialog)), B('btn-line', '＋ 匯入課表', pick(() => openImportDialog()))),
-      CLOUD_OK ? way('讓 AI 直接連進來', B('btn-line', '看說明', pick(goAboutConnect))) : null,
-      pickDate ? null : way('範例課表', B('btn-ghost', '下載（.json）', pick(() => downloadBlob(jsonBlob(samplePlan()), '範例課表.json'))), B('btn-ghost', '載入試用', pick(loadSample)))),
+      CLOUD_OK ? way('讓 AI 直接連進來', B('btn-line', '看說明', pick(goAboutConnect))) : null),
     actions: [B('btn-line btn-lg', '關閉', () => m.close())],
   });
 }
@@ -5148,7 +5196,7 @@ function viewLibrary(root) {
     h('div', null, h('h1', null, '動作與影片')),
     B('btn-line', '＋ 新增動作', () => openExerciseEdit(null, ex => { location.hash = '#/exercise/' + ex.id; }))));
   const rows = libRows();
-  if (!rows.length) { addKids(root, emptyState('動作庫是空的', null, [B('btn-primary btn-lg', '匯入課表', () => openImportDialog()), B('btn-line btn-lg', '載入範例課表', loadSample)])); return; }
+  if (!rows.length) { addKids(root, emptyState('動作庫是空的', null, [B('btn-primary btn-lg', '匯入課表', () => openImportDialog()), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan())])); return; }
   const TABS = [['all', '全部', () => true], ['done', '做過', r => r.n > 0], ['todo', '沒做過', r => r.n === 0], ['video', '有影片筆記', r => r.vids > 0]];
   const countBy = key => { const m = new Map(); for (const r of rows) for (const k of r[key]) m.set(k, (m.get(k) || 0) + 1); return m; };
   const partN = countBy('partKeys'), eqN = countBy('eqs');
@@ -7101,8 +7149,8 @@ const selfCheckOf = v => (selfCheckOk(v) ? { at: v.at, kind: v.kind }
   : v && typeof v === 'object' && isYmd(v.at) && Array.isArray(v.ans) && v.ans.length === SELF_Q.length ? { at: v.at, kind: v.ans.some(x => x === true) ? 'see' : 'ok' } : null);
 const selfCheckGet = () => (selfCheckOk(S.selfCheck) ? S.selfCheck : null);
 const selfCheckKind = v => (!v ? 'none' : v.kind);
-/* 自我檢查的視窗（說明頁的「再做一次」；新手教學也用這一個）。每次打開都從空白開始；按「好了」才存，「略過」或關掉不改原本的結果 */
-function openSelfCheck(onDone) {
+/* 自我檢查的視窗（說明頁的「再做一次」；新手教學也用這一個）。每次打開都從空白開始；按「好了」才存，「略過」或關掉不改原本的結果。onClose：怎麼關掉的都會叫（新手教學接著往下） */
+function openSelfCheck(onDone, onClose) {
   const ans = SELF_Q.map(() => null), CN = ['', '一', '兩', '三', '四', '五', '六', '七'];
   const warn = h('div', { class: 'pq-warn off', role: 'status' });
   const done = B('btn-primary btn-lg', '好了', () => {
@@ -7120,7 +7168,7 @@ function openSelfCheck(onDone) {
       ans[i] = v; btns.forEach((b, j) => { const on = (j === 0) === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); } }, t));
     return h('div', { class: 'pq-row' }, h('div', { class: 'pq-q', id: 'pq-q' + i }, q), h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'pq-q' + i }, btns));
   });
-  const m = openModal({ title: '開始前，先看看身體狀況', body: h('div', { class: 'pq' }, warn, rows), actions: [B('btn-ghost btn-lg', '略過', () => m.close()), done] });
+  const m = openModal({ title: '開始前，先看看身體狀況', body: h('div', { class: 'pq' }, warn, rows), actions: [B('btn-ghost btn-lg', '略過', () => m.close()), done], onClose });
   m.el.querySelector('.modal-head h2').append(h('span', { class: 'pq-tag' }, '可略過'));
   paint();
   return m;
@@ -7441,6 +7489,166 @@ const ROUTES = [
   [/^#\/settings$/, 'settings', viewSettings],
 ];
 let viewCleanup = null;
+/* =====================================================================
+   新手導覽（第二版）：第一次登入自動開始。暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡，照著按就做完第一次訓練：
+   自我檢查 → 有沒有以前的紀錄（有：到「設定」匯入；手錶或其他 App 的，請 AI 搬，停在說明頁）→ 建立「呼吸 1 分鐘」→ 開始訓練、打開「錄這一組」、一邊錄一邊呼吸
+   → 看剛剛錄的、留下 → 完成頁的心得 → 紀錄頁的球 → 說明。
+   要按的那一步只有亮起來的地方按得到，按了（或畫面已經是下一步要的樣子）就往下；只看的那一步有「下一步」；每一步都可以「略過」（整個結束）。
+   做完、略過、「之後再說」都記在這個帳號的那一份（kv 'tour'），之後不再自動開始；說明頁的「重新看新手教學」隨時可以再看
+   ===================================================================== */
+const TOUR_AUTO_KEY = 'exercise-notes-tour-auto';   // 'off'：這台裝置不要自動開始（測試用的瀏覽器是這樣）
+let tour = null;
+const tourPhone = () => innerWidth <= 700;
+const tourAt = re => re.test(location.hash || '#/');
+const tourVis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+const tourNav = k => () => document.querySelector(`#tabs a.tab[data-tab="${k}"]`);
+const tourText = (text, root) => () => [...document.querySelectorAll(`${root} button, ${root} a`)].find(b => tourVis(b) && b.textContent.trim() === text) || null;
+const tourQ = sel => () => [...document.querySelectorAll(sel)].find(tourVis) || null;
+const tourLog = () => tour && tour.logId ? S.logs.get(tour.logId) || null : null;
+const tourItem = () => { const l = tourLog(); return l ? l.items[Math.min(Math.max(0, l.cursor | 0), l.items.length - 1)] : null; };
+const TOUR_STEPS = [
+  { id: 'welcome', text: '第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。', skip: false, buttons: [['之後再說', () => tourEnd('later')], ['開始', () => tourGo('check'), true]] },
+  { id: 'check', modal: () => openSelfCheck(null, () => { if (tour && tour.step === 'check') tourGo('history'); }) },
+  { id: 'history', text: '你有以前的運動紀錄嗎？', buttons: [['沒有', () => { tour.imp = false; tourGo('plans'); }], ['有', () => { tour.imp = true; tourGo('settings'); }, true]] },
+  /* 匯入：設定 → 從備份檔還原；手錶或其他 App 的紀錄請 AI 搬（說明頁的「讓 AI 直接連進來」，停在這裡，不走到「允許連接」） */
+  { id: 'settings', seg: 'imp', target: tourNav('settings'), place: 'right', pad: 4, text: '以前的紀錄從「設定」匯入，先按這裡。', done: () => tourAt(/^#\/settings/) },
+  { id: 'restore', seg: 'imp', target: tourText('從備份檔還原', '#main'), text: '有 HomeGym 的備份檔（.zip），從這裡還原。', next: true },
+  { id: 'aiAbout', seg: 'imp', when: () => CLOUD_OK, target: tourNav('about'), place: 'right', pad: 4, text: '手錶或其他 App 的紀錄，可以請 AI 幫你搬進來：按「說明」。', buttons: [['不用', () => tourGo('plans')]], done: () => tourAt(/^#\/about/) },
+  { id: 'aiUrl', seg: 'imp', when: () => CLOUD_OK, enter: () => goAboutTab('connect'), target: tourQ('#main .ab-addr'), text: '複製這個網址，貼到你用的 AI 的「連接器」設定。', next: true },
+  { id: 'aiApps', seg: 'imp', when: () => CLOUD_OK, target: [tourQ('#main .ab-seg'), tourQ('#main .ab-way')], pad: 10, text: '選你用的 AI 照著做。連上以後，跟它說「幫我匯入紀錄」就好。', next: true },
+  /* 課表：建立真的課表「呼吸 1 分鐘」，排在今天 */
+  { id: 'plans', seg: 'plans', when: () => !tour.only, target: tourNav('plans'), place: 'right', pad: 4, text: () => '先排一份課表：按「課表」。', done: () => tourAt(/^#\/plans/) },
+  { id: 'add', seg: 'plans', when: () => !tour.only, target: tourText('＋ 新增課表', '#main .page-head'), text: '按這裡新增一份課表。', done: () => breathBusy || (breathOn() && tourAt(/^#\/?$/)) || modalStack.some(m => m.el.getAttribute('aria-label') === '新增課表') },
+  { id: 'breath', seg: 'plans', when: () => !tour.only, target: tourText(BREATH_TITLE, '#modal-root'), text: '先試最簡單的：呼吸 1 分鐘。',
+    done: () => breathOn() && !breathBusy && tourAt(/^#\/?$/) && !modalStack.length, back: () => !modalStack.length && !breathBusy && !breathOn() && tourAt(/^#\/plans/) ? 'add' : null },
+  /* 訓練：打開「錄這一組」，一邊錄一邊呼吸 1 分鐘 */
+  { id: 'start', seg: 'train', when: () => !tour.only, target: tourQ('#main .btn-start'), text: '排好了，就在今天。按「開始訓練」。',
+    done: () => { const m = /^#\/train\/(.+)$/.exec(location.hash); if (m && S.logs.has(m[1])) { tour.logId = m[1]; return true; } return false; } },
+  { id: 'tog', seg: 'train', when: () => !tour.only, target: tourQ('#main .rs-tog'), pad: 4, text: '按這裡，這一組會錄下來。接下來瀏覽器會問能不能用相機，請按「允許」。', done: () => { const it = tourItem(); return !it || recWanted(it.exerciseId) || it.phase !== 'ready'; } },
+  { id: 'set', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: '按下去，跟著慢慢呼吸 1 分鐘，一邊錄。', done: () => { const it = tourItem(); return !it || it.phase !== 'ready'; } },
+  { id: 'count', seg: 'train', when: () => !tour.only, target: tourQ('#main .do-status'), place: 'above', text: () => (document.querySelector('#main .rs-live') ? '正在錄。' : '') + '慢慢吸氣、慢慢吐氣，時間到會有哨聲。',
+    done: () => { const it = tourItem(); return !it || it.phase !== 'set' || it.planned.durationSec == null || (it.timedStage || 0) >= 3; } },
+  { id: 'finish', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: '時間到了，按「做完這一組」。', done: () => { const it = tourItem(); return !it || it.phase !== 'set'; } },
+  { id: 'keep', seg: 'train', when: () => !tour.only && !!document.querySelector('#main .rs-keep'), target: tourQ('#main .rs-keep'), pad: 4, text: '這是剛剛錄的。要留下就按「留下」。',
+    done: () => { const b = document.querySelector('#main .rs-keep'); return !b || b.getAttribute('aria-pressed') === 'true'; } },
+  { id: 'done', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: () => { const it = tourItem(), l = tourLog(); return l && it && l.items.some(x => x !== it && !x.done && !x.skipped) ? '按「下一個動作」。' : '按「完成今天的訓練」。'; },
+    done: () => { const l = tourLog(); return !l || l.status === 'done'; } },
+  { id: 'refl', seg: 'train', when: () => !tour.only, target: tourQ('#main .rs-refl-cam'), pad: 4, text: '做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。', next: true },
+  /* 紀錄：今天做的動作是一顆球（有錄影的有小相機） */
+  { id: 'records', seg: 'rec', when: () => !tour.only, target: () => tourPhone() ? tourText('看紀錄', '#main')() || tourNav('stats')() : tourNav('stats')(), place: 'right', pad: 4,
+    text: () => tourPhone() && tourText('看紀錄', '#main')() ? '按「看紀錄」看看今天做的。' : '以後的紀錄都在「紀錄」，按這裡看看。', done: () => tourAt(/^#\/stats/) },
+  { id: 'ball', seg: 'rec', when: () => !tour.only, target: tourQ('#main .rdone-it'), pad: 8, text: '今天做的動作變成一顆球；有小相機的，點進去看得到錄影。', next: true },
+  /* 最後：其他功能都在「說明」 */
+  { id: 'about', seg: 'about', when: () => !tour.only, target: tourNav('about'), place: 'right', pad: 4, text: '其他功能都在這裡。', skip: false, buttons: [['完成', () => { tourEnd('done'); location.hash = '#/about'; }, true]] },
+];
+const tourStep = () => tour ? TOUR_STEPS.find(s => s.id === tour.step) || null : null;
+const tourSegs = () => tour.only ? ['imp'] : [...(tour.imp ? ['imp'] : []), 'plans', 'train', 'rec', 'about'];
+/* 開始：part 是 'first'（第一次登入，先問要不要）、'import'（只做匯入那一段）；沒給是整個重看（從自我檢查開始）。
+   首頁（介紹頁）的「先試試看」也是叫這裡：先跟沒有新手教學的時候一樣進到網頁裡（這台裝置記住），再從歡迎開始 */
+function startTour(part) {
+  if (!part && document.body.classList.contains('landing')) { aboutSkip(); part = 'first'; }
+  if (tour) tourEnd(null);
+  tour = { step: null, imp: part === 'import', only: part === 'import' ? 'import' : null, logId: null, root: h('div', { class: 'tour-root', hidden: true }), raf: 0, mode: '', miss: 0, scrolled: false };
+  document.body.append(tour.root);
+  tourGo(part === 'import' ? 'settings' : part === 'first' ? 'welcome' : 'check');
+  tourFrame();
+}
+function tourEnd(how) {
+  if (!tour) return;
+  const full = !tour.only;
+  cancelAnimationFrame(tour.raf); tour.root.remove(); tour = null;
+  if (how && full) rawPut('kv', how, 'tour').catch(e => console.error(e));
+}
+/* 到某一步（那一步現在用不到就往後找）；後面沒有了就結束 */
+function tourGo(id) {
+  if (!tour) return;
+  let i = TOUR_STEPS.findIndex(s => s.id === id);
+  while (i >= 0 && i < TOUR_STEPS.length && TOUR_STEPS[i].when && !TOUR_STEPS[i].when()) i++;
+  if (i < 0 || i >= TOUR_STEPS.length) { tourEnd('done'); return; }
+  const st = TOUR_STEPS[i];
+  Object.assign(tour, { step: st.id, mode: '', miss: 0, scrolled: false });
+  if (st.enter) st.enter();
+  tourBuild();
+  if (st.modal) st.modal();
+}
+function tourNext() { const i = TOUR_STEPS.findIndex(s => s.id === tour.step); if (i + 1 < TOUR_STEPS.length) tourGo(TOUR_STEPS[i + 1].id); else tourEnd('done'); }
+function tourBuild() {
+  const st = tourStep(), segs = tourSegs(), si = st.seg ? segs.indexOf(st.seg) : -1;
+  const dots = si >= 0 && segs.length > 1 ? h('span', { class: 'tour-dots', role: 'img', 'aria-label': `第 ${si + 1} 段，共 ${segs.length} 段` }, segs.map((x, i) => h('i', { class: i === si ? 'on' : i < si ? 'done' : '' }))) : null;
+  const btns = (st.buttons || []).map(([t, fn, p]) => h('button', { type: 'button', class: 'tour-b' + (p ? ' p' : ''), onclick: fn }, t));
+  if (st.next) btns.push(h('button', { type: 'button', class: 'tour-b p', onclick: tourNext }, '下一步'));
+  tour.text = h('p', { class: 'tour-t' });
+  tour.arrow = h('i', { class: 'tour-arrow' });
+  tour.bub = h('div', { class: 'tour-bub', role: 'dialog', 'aria-label': '新手導覽', 'data-step': st.id }, tour.arrow, tour.text,
+    h('div', { class: 'tour-row' }, dots, h('span', { class: 'tour-sp' }), st.skip === false ? null : h('button', { type: 'button', class: 'tour-skip', onclick: () => tourEnd('skip') }, '略過'), btns));
+  tour.hole = h('div', { class: 'tour-hole' }); tour.dim = h('div', { class: 'tour-dim' }); tour.blk = [0, 1, 2, 3].map(() => h('div', { class: 'tour-blk' }));
+  setKids(tour.root); tour.root.hidden = true;
+}
+const tourTargets = st => (Array.isArray(st.target) ? st.target : st.target ? [st.target] : []).map(f => f()).filter(tourVis);
+/* 每一個畫面：這一步做完了沒、要亮的東西在哪裡（畫面換了、捲動了都跟著） */
+function tourFrame() {
+  if (!tour) return;
+  tour.raf = requestAnimationFrame(tourFrame);
+  const st = tourStep(); if (!st) return;
+  if (st.done && st.done()) { tourNext(); return; }
+  const back = st.back && st.back(); if (back) { tourGo(back); return; }
+  const txt = typeof st.text === 'function' ? st.text() : st.text || '';
+  if (tour.text.textContent !== txt) tour.text.textContent = txt;
+  if (st.modal) { tourShow(''); return; }
+  const els = tourTargets(st);
+  if (modalStack.length && !(els[0] && els[0].closest('#modal-root'))) { tourShow(''); return; }   // 別的視窗開著（確認、錄心得）：先讓開
+  if (!st.target) { tourShow('c'); return; }
+  if (!els.length) { if (!tour.miss) tour.miss = performance.now(); tour.scrolled = false; tourShow(performance.now() - tour.miss > 900 ? 'c' : ''); return; }   // 畫面換到一半：等一下；一直找不到就放在中間，還是可以「略過」
+  tour.miss = 0;
+  tourShow('t', els, st);
+}
+function tourShow(mode, els, st) {
+  const T = tour, root = T.root;
+  if (!mode) { root.hidden = true; return; }
+  root.hidden = false;
+  if (T.mode !== mode) {
+    T.mode = mode;
+    T.bub.classList.toggle('c', mode === 'c'); T.arrow.hidden = mode === 'c';
+    if (mode === 'c') { T.bub.style.cssText = ''; setKids(root, T.dim, T.bub); }
+    else setKids(root, ...T.blk, T.hole, T.bub);
+  }
+  if (mode === 'c') return;
+  const rectOf = () => { const rs = els.map(e => e.getBoundingClientRect()); return { left: Math.min(...rs.map(r => r.left)), top: Math.min(...rs.map(r => r.top)), right: Math.max(...rs.map(r => r.right)), bottom: Math.max(...rs.map(r => r.bottom)) }; };
+  const vw = document.documentElement.clientWidth, vh = innerHeight;
+  let b = rectOf();
+  if (!T.scrolled) {   // 這一步第一次看到它：不在畫面裡就捲過去（之後讓人自己捲）
+    T.scrolled = true;
+    if (b.top < 8 || b.bottom > vh - 8) { els[0].scrollIntoView({ block: 'center' }); b = rectOf(); }
+  }
+  const pad = st.pad != null ? st.pad : 6, r = { left: b.left - pad, top: b.top - pad, right: b.right + pad, bottom: b.bottom + pad };
+  r.width = r.right - r.left; r.height = r.bottom - r.top;
+  const px = v => Math.round(v) + 'px', put = (e, l, t, w, hh) => { e.style.left = px(l); e.style.top = px(t); e.style.width = px(Math.max(0, w)); e.style.height = px(Math.max(0, hh)); };
+  put(T.hole, r.left, r.top, r.width, r.height);
+  put(T.blk[0], 0, 0, vw, r.top); put(T.blk[1], 0, r.bottom, vw, vh - r.bottom); put(T.blk[2], 0, r.top, r.left, r.height); put(T.blk[3], r.right, r.top, vw - r.right, r.height);
+  const bw = T.bub.offsetWidth, bh = T.bub.offsetHeight, M = 12, G = 20, cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, cl = (v, a, z) => Math.max(a, Math.min(z, v));
+  const tries = {
+    below: () => ({ x: cl(cx - bw / 2, M, vw - bw - M), y: r.bottom + G, ok: r.bottom + G + bh <= vh - M }),
+    above: () => ({ x: cl(cx - bw / 2, M, vw - bw - M), y: r.top - G - bh, ok: r.top - G - bh >= M }),
+    right: () => ({ x: r.right + G, y: cl(cy - bh / 2, M, vh - bh - M), ok: r.right + G + bw <= vw - M }),
+    left: () => ({ x: r.left - G - bw, y: cl(cy - bh / 2, M, vh - bh - M), ok: r.left - G - bw >= M }),
+  };
+  const side = [...(st.place ? [st.place] : []), 'below', 'above', 'right', 'left'].find(k => tries[k]().ok) || 'below', p = tries[side]();
+  T.bub.style.left = px(p.x); T.bub.style.top = px(Math.max(M, Math.min(p.y, vh - bh - M)));
+  const a = T.arrow.style;
+  a.left = a.right = a.top = a.bottom = '';
+  if (side === 'below') { a.top = '-7px'; a.left = px(cl(cx - p.x - 7, 14, bw - 28)); }
+  else if (side === 'above') { a.bottom = '-7px'; a.left = px(cl(cx - p.x - 7, 14, bw - 28)); }
+  else if (side === 'right') { a.left = '-7px'; a.top = px(cl(cy - p.y - 7, 14, bh - 28)); }
+  else { a.right = '-7px'; a.top = px(cl(cy - p.y - 7, 14, bh - 28)); }
+}
+/* 第一次登入（這個帳號還沒有任何課表、紀錄，也還沒看過導覽）：在訓練計劃自動開始 */
+async function tourAuto() {
+  try { if (localStorage.getItem(TOUR_AUTO_KEY) === 'off') return; } catch (e) { /* 讀不到就照常 */ }
+  if (tour || cloud.state !== 'in' || S.plans.size || S.logs.size || S.activities.size) return;
+  if (await DB.get('kv', 'tour').catch(() => null)) return;
+  if (tour || cloud.state !== 'in' || S.plans.size || S.logs.size || modalStack.length || document.body.classList.contains('in-train') || !tourAt(/^#?\/?$/)) return;
+  startTour('first');
+}
 function route(keepScroll) {
   const y = window.scrollY;
   let hash = location.hash || '#/';
@@ -7470,6 +7678,7 @@ function route(keepScroll) {
     setKids(main, emptyState('這個畫面出了點問題', String((e && e.message) || e), [h('a', { class: 'btn btn-primary', href: '#/' }, '回到訓練計劃')]));
   }
   window.scrollTo(0, keepScroll ? y : 0);
+  if (view === viewHome && cloud.state === 'in' && !tour) tourAuto().catch(e => console.error(e));   // 登入的時候在別頁：第一次回到訓練計劃再開始新手導覽
 }
 const refresh = () => route(true);
 /* 上一頁：回到剛才看的那個畫面。每一頁選到的標籤、日期本來就留著（各頁自己的狀態），這裡再把捲到的位置放回去。

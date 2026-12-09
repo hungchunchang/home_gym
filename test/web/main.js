@@ -66,7 +66,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('B1 the button jumps to the plans page in "choose for this day" mode: one add button beside the title (no option rows on the page), and every existing plan can be picked', pg.hash === '#/plans/for/' + TODAY && /^幫 \d+\/\d+（.）選課表$/.test(pg.h1) && pg.tab === 'plans' && pg.rows.length === 3 && pg.rows.every(r => r === '排到這一天|查看') && pg.cks === 0 && pg.ways.length === 0 && pg.addBtn.join() === '＋ 新增課表', pg);
   await ev(async () => { await __t.click('＋ 新增課表'); });
   pg = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.way-row')].map(r => r.querySelector('strong').textContent + '=' + [...r.querySelectorAll('.btn')].map(b => b.textContent).join('|')), notes: m.querySelectorAll('.muted').length }; });
-  check('B1b in pick mode the add dialog names the day and holds the three ways (no sample row, no explanatory text)', /^新增課表，排在 \d+\/\d+（.）$/.test(pg.title) && pg.rows.join(';') === '自己排=＋ 手動新增;請自己電腦上的 AI 排=請 AI 排課表;匯入課表=給 AI 的提示詞|＋ 匯入課表' && pg.notes === 0, pg);
+  check('B1b in pick mode the add dialog names the day and holds "先試一個動作" and the three ways (no explanatory text)', /^新增課表，排在 \d+\/\d+（.）$/.test(pg.title) && pg.rows.join(';') === '先試一個動作=呼吸 1 分鐘;自己排=＋ 手動新增;請自己電腦上的 AI 排=請 AI 排課表;匯入課表=給 AI 的提示詞|＋ 匯入課表' && pg.notes === 0, pg);
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   await p.shot(path.join(OUT, 'plans-pick-1728.png'));
   const needAsk = wd(TODAY) !== 2 && wd(TODAY) !== 5;
@@ -289,7 +289,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await p.shot(path.join(OUT, 'plans-1728.png'));
   await ev(async () => { await __t.click('＋ 新增課表'); });
   st = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.way-row')].map(r => r.querySelector('strong').textContent + '=' + [...r.querySelectorAll('.btn')].map(b => b.textContent).join('|')) }; });
-  check('L2 the button opens a dialog with the three ways (and the sample plan)', st.title === '新增課表' && st.rows.join(';') === '自己排=＋ 手動新增;請自己電腦上的 AI 排=請 AI 排課表;匯入課表=給 AI 的提示詞|＋ 匯入課表;範例課表=下載（.json）|載入試用', st);
+  check('L2 the button opens a dialog: "先試一個動作" (呼吸 1 分鐘) first, then the three ways; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '先試一個動作=呼吸 1 分鐘;自己排=＋ 手動新增;請自己電腦上的 AI 排=請 AI 排課表;匯入課表=給 AI 的提示詞|＋ 匯入課表', st);
   await p.shot(path.join(OUT, 'plans-add-1728.png'));
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   const opened = [];
