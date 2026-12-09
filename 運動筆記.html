@@ -1013,12 +1013,74 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
   .pq-q { flex-basis: 100%; }
   .pq-row .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
+/* ---------- 首頁（介紹頁）：上面只有名稱和登入，沒有導航、沒有上一頁；寬螢幕也不是左側欄。功能一段一段往下，登入放最下面 ---------- */
+body.landing #tabs, body.landing #back-btn, body.landing #acctbar { display: none; }
+body.landing #topbar { position: sticky; top: 0; bottom: auto; width: auto; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+body.landing #topbar .tb-in { min-height: 0; max-width: 1200px; margin: 0 auto; padding: .7rem 1.7rem; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 1rem; }
+body.landing .brand { padding: 0; line-height: 1.3; }
+body.landing .brand > span { display: inline; }
+body.landing .acct-slot { display: flex; }
+body.landing .acct-slot > .acct > .ic { display: block; }
+body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3rem; }
+.land { display: flex; flex-direction: column; gap: 1.4rem; }
+.lhero h1 { font-size: 2.7rem; line-height: 1.15; }
+.lhero .lline { margin-top: .45rem; font-size: 1.25rem; color: var(--ink-2); }
+.lsecs { display: flex; flex-direction: column; gap: 1.2rem; }
+.lsec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.4rem 3rem; align-items: center; padding: 1.6rem 1.8rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.lsec.flip > .ltext { order: 2; }
+.ltext { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; }
+.lnum { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 900; }
+.ltext h2 { font-size: 2rem; line-height: 1.25; }
+.ltext p { font-size: 1.15rem; color: var(--ink-2); }
+.ltext .flinks { margin-top: .2rem; font-weight: 700; }
+.lmedia { position: relative; margin: 0; border-radius: .9rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 10; background: var(--page); }
+.lmedia video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--page); }
+.lmedia.noclip { display: grid; place-items: center; color: var(--line-strong); }
+.lcta { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem 3rem; flex-wrap: wrap; padding: 1.8rem 2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.lcta h2 { font-size: 1.6rem; }
+.lcta > div:first-child { flex: 1 1 22rem; display: flex; flex-direction: column; gap: .4rem; }
+.lcta > div:first-child p { color: var(--ink-2); font-size: 1.05rem; }
+.lcta-acts { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.lhero-btns { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: flex-end; }
+.lfoot { display: flex; gap: .5rem 1.6rem; flex-wrap: wrap; padding: 1.2rem 0 .4rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .95rem; }
+.lfoot a { color: var(--ink-2); }
+@media (max-width: 1300px) { .lsec, .lsec.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 1000px) { .lsec, .lsec.flip { grid-template-columns: minmax(0, 1fr); } .lsec.flip > .ltext { order: 0; } }
+@media (max-width: 700px) {
+  body.landing #topbar .tb-in { padding: .6rem 1rem; }
+  body.landing .brand { font-size: 1rem; }
+  body.landing .acct-slot > .acct { min-height: 2.2rem; font-size: .9rem; }
+  body.landing #main { padding: 1.4rem 1rem 2rem; }
+  .land { gap: 1.1rem; }
+  .lhero h1 { font-size: 1.65rem; line-height: 1.25; }
+  .lhero .lline { font-size: 1.02rem; margin-top: .3rem; }
+  /* 警告：細框、字小一點 */
+  .land .wb { border-width: 1px; border-radius: .9rem; }
+  .land .wb-bar { min-height: 0; padding: .6rem .6rem .6rem .9rem; gap: .3rem .6rem; }
+  .land .wb-bar h2 { font-size: 1.02rem; }
+  .land .wb-tog { min-height: 2.3rem; padding: 0 .6rem; border-width: 1px; font-size: .9rem; }
+  .land .wb-more { font-size: .95rem; }
+  /* 功能：不包卡片，一段一段用細線分開；圖在上、字在下 */
+  .lsecs { gap: 0; }
+  .lsec, .lsec.flip { padding: 1.4rem 0; gap: .8rem; background: none; border: 0; border-radius: 0; border-top: 1px solid var(--line); }
+  .lsec > .lmedia { order: -1; border-radius: .7rem; }
+  .ltext { gap: .35rem; }
+  .ltext h2 { font-size: 1.25rem; }
+  .lnum { width: 1.7rem; height: 1.7rem; font-size: .85rem; }
+  .ltext p { font-size: .98rem; }
+  .lmedia .fplay { width: 2.6rem; height: 2.6rem; left: .6rem; bottom: .6rem; }
+  .lcta { padding: 1.2rem 1rem; gap: 1rem; }
+  .lcta h2 { font-size: 1.3rem; }
+  .lcta-acts { align-items: stretch; width: 100%; }
+  .lhero-btns { flex-direction: column; }
+  .lcta-acts .btn { width: 100%; }
+}
 </style>
 </head>
 <body>
 <header id="topbar">
   <div class="tb-in">
-    <a class="brand" href="#/"><span>HomeGym</span><span>家裡健身</span></a>
+    <a class="brand" href="#/welcome"><span>HomeGym</span><span>家裡健身</span></a>
     <button class="back-btn" id="back-btn" type="button" disabled>上一頁</button>
     <span class="acct-slot" id="acct-slot" hidden><button class="acct" id="acct-m" type="button"></button></span>
     <nav class="tabs" id="tabs">
@@ -2402,7 +2464,7 @@ async function cloudBoot() {
      上次沒有人登入、而第一個畫面是說明（或是會先顯示說明的首頁）的時候也等：要知道現在有沒有人登入，才不會先畫出說明、馬上又換掉（剛登入完回來的時候就是這樣） */
   let host = cloud.host, me;
   const at = (ROUTES.find(r => r[0].test(location.hash || '#/')) || ROUTES[0])[2];
-  if ((host !== 'on' && host !== 'off') || (host === 'on' && !cloud.seen && (at === viewAbout || (at === viewHome && !cloud.skip))))
+  if ((host !== 'on' && host !== 'off') || (host === 'on' && !cloud.seen && (at === viewAbout || at === viewLanding || (at === viewHome && !cloud.skip))))
     me = await Promise.race([cloud.hello.then(r => r || false, () => null), new Promise(r => setTimeout(r, 3000, null))]);
   if (host !== 'on' && host !== 'off') host = me == null ? null : me ? 'on' : 'off';
   if (host === 'off') { CLOUD_OK = false; cloud.state = 'off'; cloudTabs(); return; }   // 答案由 cloudStart 記下來
@@ -6732,15 +6794,53 @@ function openSelfCheck(onDone) {
   paint();
   return m;
 }
+/* 示範影片：先只放第一個畫面（poster），按了才載入、播放；靜音、在頁面裡播（說明頁和首頁都用） */
+function demoClip(k, label, cls) {
+  const v = h('video', { preload: 'none', poster: `示範/${k}.jpg`, muted: true, playsinline: '', 'aria-label': '示範影片：' + label }, h('source', { src: `示範/${k}.mp4`, type: 'video/mp4' }));
+  v.defaultMuted = true;   // 標籤上也寫 muted
+  const play = h('button', { class: 'fplay', type: 'button', 'aria-label': '播放示範影片：' + label, onclick: () => { play.hidden = true; v.controls = true; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, icon('play', 26, 2.4));
+  return h('figure', { class: cls }, v, play);
+}
+/* 「先不登入，直接用」：這台裝置記住，首頁換成訓練計劃 */
+function aboutSkip() {
+  cloud.skip = true; homeIntro = false; rawPut('kv', true, 'aboutSkip').catch(e => console.error(e));
+  if (ROUTES[0][0].test(location.hash)) route(false); else location.hash = '#/';
+}
+/* 風險提醒那一格（說明頁和首頁都有）：可以收起來（記在這台裝置）；右邊是自我檢查的結果。
+   pre：這一格裡的 id 開頭；land：首頁的寫法（還沒做過的時候先說是什麼、要多久，按鈕叫「做自我檢查」） */
+function riskBand(pre, land) {
+  let closed = false; try { closed = localStorage.getItem(WARN_KEY) === 'closed'; } catch (e) { /* 讀不到就打開 */ }
+  const stat = h('span', { class: 'wb-stat' }), res = h('p', { class: 'res' }), again = h('p'), redo = B('btn-line', '', () => openSelfCheck(paintCheck));
+  const what = land ? h('p', null, `${SELF_Q.length} 個是非題，大約 2 分鐘。有一題是「是」，就先請醫師或物理治療師看過。`) : null;
+  function paintCheck() {
+    const v = selfCheckGet(), k = selfCheckKind(v), d = v && parseYmd(v.at), when = d ? `${d.getMonth() + 1} 月 ${d.getDate()} 日：` : '';
+    stat.className = 'wb-stat ' + k; stat.replaceChildren(...(k === 'none' ? [] : [icon(k === 'ok' ? 'ok' : 'warn', 16, 3)]), { none: land ? '還沒做自我檢查' : '自我檢查：還沒做', ok: '自我檢查：可以開始', see: '自我檢查：先問醫師' }[k]);
+    res.className = 'res ' + k; res.replaceChildren(...(k === 'none' ? [] : [icon(k === 'ok' ? 'ok' : 'warn', 20, 3)]), when + { none: '還沒做過', ok: '可以開始，從輕的開始', see: '先問過醫師，再開始' }[k]);
+    res.hidden = land && k === 'none'; if (what) what.hidden = k !== 'none';
+    again.textContent = k === 'none' ? '' : '身體狀況變了，再做一次。'; again.hidden = k === 'none';
+    redo.textContent = k === 'none' ? (land ? '做自我檢查' : '開始檢查') : '再做一次';
+  }
+  paintCheck();
+  const tog = h('button', { class: 'wb-tog', type: 'button', 'aria-controls': pre + '-wb-more', onclick: () => setWarn(!band.classList.contains('open')) });
+  const band = h('section', { class: 'wb', 'aria-labelledby': pre + '-wb-h' },
+    h('div', { class: 'wb-bar' }, h('h2', { id: pre + '-wb-h' }, icon('warn', 24, 2.3), '風險提醒'), h('p', { class: 'wb-short' }, 'AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。'), stat, tog),
+    h('div', { class: 'wb-more', id: pre + '-wb-more' }, h('div', null, riskList()),
+      h('div', { class: 'wb-check' }, h('h3', null, land ? '開始之前，先做自我檢查' : '運動前自我檢查'), what, res, again, redo,
+        h('p', { class: 'ref' }, '參考：', pageLink('https://eparmedx.com/', 'PAR-Q+ 運動前自我檢查問卷（官方表格）'), '、', pageLink('https://doi.org/10.1249/MSS.0000000000000664', '美國運動醫學會運動前健康篩檢（2015）')))));
+  function setWarn(open) {
+    band.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open));
+    tog.replaceChildren(open ? '收起' : '展開', icon(open ? 'chevU' : 'chevD', 20, 2.6));
+    try { if (open) localStorage.removeItem(WARN_KEY); else localStorage.setItem(WARN_KEY, 'closed'); } catch (e) { /* 記不住就算了 */ }
+  }
+  band.classList.toggle('open', !closed); tog.setAttribute('aria-expanded', String(!closed)); tog.replaceChildren(closed ? '展開' : '收起', icon(closed ? 'chevD' : 'chevU', 20, 2.6));
+  /* 「登入即表示你已閱讀風險提醒…」那一行的「風險提醒」：就是這一格，打開它 */
+  const hook = note => { const a = note && note.querySelector('a[href="#/about"]'); if (a) a.addEventListener('click', e => { e.preventDefault(); setWarn(true); band.scrollIntoView({ block: 'nearest' }); tog.focus(); }); return note; };
+  return { band, hook };
+}
 /* 說明頁的功能：分頁的名字、圖示、內容。沒有雲端（直接打開檔案、只放檔案的網站）的時候，家人與教室、連接 AI、指令列這三個用不到，不列 */
 let aboutTab = 'train';   // 說明頁現在看的是哪一個功能；離開再回來還是那一個
 function aboutFeats(addr, copyPrompt) {
-  const media = (k, label) => {   // 示範影片：先只放第一個畫面（poster），按了才載入、播放；靜音、在頁面裡播
-    const v = h('video', { preload: 'none', poster: `示範/${k}.jpg`, muted: true, playsinline: '', 'aria-label': '示範影片：' + label }, h('source', { src: `示範/${k}.mp4`, type: 'video/mp4' }));
-    v.defaultMuted = true;   // 標籤上也寫 muted
-    const play = h('button', { class: 'fplay', type: 'button', 'aria-label': '播放示範影片：' + label, onclick: () => { play.hidden = true; v.controls = true; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, icon('play', 26, 2.4));
-    return h('figure', { class: 'fmedia' }, v, play);
-  };
+  const media = (k, label) => demoClip(k, label, 'fmedia');
   const noclip = ic => h('figure', { class: 'fmedia noclip', 'aria-hidden': 'true' }, icon(ic, 96, 1.3));
   const opts = rows => h('ul', { class: 'fopts' }, rows.map(([k, v]) => h('li', null, h('strong', null, k), h('span', null, v))));
   const kv = rows => h('ul', { class: 'kv' }, rows.map(([k, v]) => h('li', null, h('b', null, k), v)));
@@ -6798,40 +6898,14 @@ function viewAbout(root) {
     toast(ok ? '整份提示詞已經複製了，可以貼給 AI' : '複製失敗，請打開「看完整的提示詞」手動全選複製', 'ok');
   };
   const addr = location.origin + '/mcp';
-  const skip = () => {
-    cloud.skip = true; homeIntro = false; rawPut('kv', true, 'aboutSkip').catch(e => console.error(e));
-    if (ROUTES[0][0].test(location.hash)) route(false); else location.hash = '#/';
-  };
   // ---------- 名稱；右邊：沒登入是登入的兩顆按鈕，登入了是「重新看新手教學」（新手教學做好了才有） ----------
-  const acts = mode === 'out' ? [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn), B('btn-line btn-lg', '先不登入，直接用', skip)]
+  const acts = mode === 'out' ? [B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn), B('btn-line btn-lg', '先不登入，直接用', aboutSkip)]
     : typeof startTour === 'function' ? [B('btn-line btn-lg', [icon('redo', 20, 2.3), '重新看新手教學'], () => startTour())] : [];
-  const note = mode === 'out' ? signNote() : null;
-  if (note) { const a = note.querySelector('a[href="#/about"]'); if (a) a.addEventListener('click', e => { e.preventDefault(); setWarn(true); band.scrollIntoView({ block: 'nearest' }); tog.focus(); }); }   // 「風險提醒」就是下面那一格：打開它
+  // ---------- 風險提醒 ----------
+  const { band, hook } = riskBand('ab', false);
+  const note = mode === 'out' ? hook(signNote()) : null;
   const hero = h('div', { class: 'ab-hero' }, h('div', null, h('h1', null, 'HomeGym家裡健身'), h('p', { class: 'muted' }, '居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。')),
     acts.length ? h('div', { class: 'ab-hero-acts' }, h('div', { class: 'ab-acts' }, acts), note ? h('p', { class: 'ab-note' }, note) : null) : null);
-  // ---------- 風險提醒：可以收起來（記在這台裝置）；右邊是自我檢查的結果 ----------
-  let closed = false; try { closed = localStorage.getItem(WARN_KEY) === 'closed'; } catch (e) { /* 讀不到就打開 */ }
-  const stat = h('span', { class: 'wb-stat' }), res = h('p', { class: 'res' }), again = h('p'), redo = B('btn-line', '', () => openSelfCheck(paintCheck));
-  function paintCheck() {
-    const v = selfCheckGet(), k = selfCheckKind(v), d = v && parseYmd(v.at), when = d ? `${d.getMonth() + 1} 月 ${d.getDate()} 日：` : '';
-    stat.className = 'wb-stat ' + k; stat.replaceChildren(...(k === 'none' ? [] : [icon(k === 'ok' ? 'ok' : 'warn', 16, 3)]), { none: '自我檢查：還沒做', ok: '自我檢查：可以開始', see: '自我檢查：先問醫師' }[k]);
-    res.className = 'res ' + k; res.replaceChildren(...(k === 'none' ? [] : [icon(k === 'ok' ? 'ok' : 'warn', 20, 3)]), when + { none: '還沒做過', ok: '可以開始，從輕的開始', see: '先問過醫師，再開始' }[k]);
-    again.textContent = k === 'none' ? '' : '身體狀況變了，再做一次。'; again.hidden = k === 'none';
-    redo.textContent = k === 'none' ? '開始檢查' : '再做一次';
-  }
-  paintCheck();
-  const tog = h('button', { class: 'wb-tog', type: 'button', 'aria-controls': 'ab-wb-more', onclick: () => setWarn(!band.classList.contains('open')) });
-  const band = h('section', { class: 'wb', 'aria-labelledby': 'ab-wb-h' },
-    h('div', { class: 'wb-bar' }, h('h2', { id: 'ab-wb-h' }, icon('warn', 24, 2.3), '風險提醒'), h('p', { class: 'wb-short' }, 'AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。'), stat, tog),
-    h('div', { class: 'wb-more', id: 'ab-wb-more' }, h('div', null, riskList()),
-      h('div', { class: 'wb-check' }, h('h3', null, '運動前自我檢查'), res, again, redo,
-        h('p', { class: 'ref' }, '參考：', pageLink('https://eparmedx.com/', 'PAR-Q+ 運動前自我檢查問卷（官方表格）'), '、', pageLink('https://doi.org/10.1249/MSS.0000000000000664', '美國運動醫學會運動前健康篩檢（2015）')))));
-  function setWarn(open) {
-    band.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open));
-    tog.replaceChildren(open ? '收起' : '展開', icon(open ? 'chevU' : 'chevD', 20, 2.6));
-    try { if (open) localStorage.removeItem(WARN_KEY); else localStorage.setItem(WARN_KEY, 'closed'); } catch (e) { /* 記不住就算了 */ }
-  }
-  band.classList.toggle('open', !closed); tog.setAttribute('aria-expanded', String(!closed)); tog.replaceChildren(closed ? '展開' : '收起', icon(closed ? 'chevD' : 'chevU', 20, 2.6));
   // ---------- 功能：上面一排分頁（手機上是下拉選單），下面每個功能一格，疊在同一格裡 ----------
   const feats = aboutFeats(addr, copyPrompt), keys = feats.map(f => f.k);
   if (!keys.includes(aboutTab)) aboutTab = keys[0];
@@ -6868,6 +6942,39 @@ function viewAbout(root) {
   pick(aboutTab); ddOpen(false);
   addKids(root, h('div', { class: 'about' }, hero, band, tabRow, dd, h('div', { class: 'bpanels' }, panels)));
   return () => { aboutShown = null; document.removeEventListener('click', outside, true); for (const v of root.querySelectorAll('video')) v.pause(); };
+}
+/* =====================================================================
+   首頁（介紹頁）：還沒登入的人打開網站先看到的（homeIntro），也是按左上角「HomeGym家裡健身」到的那一頁（#/welcome）。
+   上面只有名稱和登入（body.landing 把導航、上一頁收掉）；名稱、一句話、風險提醒、六個功能一路往下，登入的按鈕放在最下面
+   ===================================================================== */
+function viewLanding(root) {
+  const mode = aboutShown = aboutMode();
+  const { band, hook } = riskBand('ld', true);
+  const see = k => h('p', { class: 'flinks' }, h('a', { href: '#/about', onclick: () => { aboutTab = k; } }, '在說明裡看'));
+  const FEATS = [
+    ['import', 'activities', '匯入以前的紀錄', '這個網頁的備份、手錶記的跑步和單車、筆記本或 Excel 裡的訓練，都可以放進來。'],
+    ['plans', 'import', '用 AI 排課表', '填一張表，複製給 ChatGPT、Claude 或 Gemini；把它的回覆貼回來，就是一份課表。'],
+    ['train', 'train', '照課表訓練', '一組一組做，組間休息會倒數，做完自動記下來；可以錄自己的影片，下次先看上次的。'],
+    ['records', 'records', '看成果', '每天、每週、每月、每年做了什麼，練到哪些部位，還有個人最佳。'],
+    CLOUD_OK ? ['rooms', null, '家人與教室', '開一個教室邀請家人，指派課表、互相看進度。'] : null,   // 沒有雲端的時候用不到，跟說明頁一樣不列
+    CLOUD_OK ? ['connect', 'connect', '連接 AI 應用程式', '連上之後，直接請 AI 排下週的課表、記今天做了什麼。'] : null,
+  ].filter(Boolean);
+  const secs = FEATS.map(([k, clip, t, line], i) => h('section', { class: 'lsec' + (i % 2 ? ' flip' : ''), 'data-feat': k, 'aria-labelledby': 'ld-h-' + k },
+    h('div', { class: 'ltext' }, h('span', { class: 'lnum', 'aria-hidden': 'true' }, String(i + 1)), h('h2', { id: 'ld-h-' + k }, t), h('p', null, line), see(k)),
+    clip ? demoClip(clip, t, 'lmedia') : h('figure', { class: 'lmedia noclip', 'aria-hidden': 'true' }, icon('family', 96, 1.3))));
+  const tour = typeof startTour === 'function';
+  const cta = mode === 'out'
+    ? h('section', { class: 'lcta', 'aria-labelledby': 'ld-cta-h' },
+      h('div', null, h('h2', { id: 'ld-cta-h' }, '想開始用了嗎？'), h('p', null, '登入之後，課表和紀錄存在你的帳號裡，換裝置也看得到。', tour ? '不想先登入，可以先走一次新手教學。' : '不想先登入，可以先試試看，資料先存在這台裝置。')),
+      h('div', { class: 'lcta-acts' }, h('div', { class: 'lhero-btns' }, B('btn-primary btn-lg', '用 Google 帳號登入', cloudSignIn), B('btn-line btn-lg', '先試試看', () => tour ? startTour() : aboutSkip())),
+        h('p', { class: 'small muted' }, hook(signNote()))))
+    : h('section', { class: 'lcta', 'aria-labelledby': 'ld-cta-h' }, h('div', null, h('h2', { id: 'ld-cta-h' }, '今天要練什麼？')),
+      h('div', { class: 'lcta-acts' }, h('div', { class: 'lhero-btns' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, '看訓練計劃'))));
+  addKids(root, h('div', { class: 'land' },
+    h('div', { class: 'lhero' }, h('div', null, h('h1', null, 'HomeGym家裡健身'), h('p', { class: 'lline' }, '居家運動的筆記本：排課表、照著做、把每次做的記下來。'))),
+    band, h('div', { class: 'lsecs' }, secs), cta,
+    h('footer', { class: 'lfoot' }, h('a', { href: '#/about' }, '說明'), CLOUD_OK ? [pageLink('/privacy', '隱私權政策'), pageLink('/terms', '服務條款')] : null)));
+  return () => { aboutShown = null; for (const v of root.querySelectorAll('video')) v.pause(); };
 }
 function viewSettings(root) {
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '設定與備份'))));
@@ -6999,6 +7106,7 @@ const ROUTES = [
   [/^#\/cli(\?.*)?$/, 'cli', viewCli],
   [/^#\/connect(\?.*)?$/, 'connect', viewConnect],
   [/^#\/about$/, 'about', viewAbout],
+  [/^#\/welcome$/, 'welcome', viewLanding],
   [/^#\/settings$/, 'settings', viewSettings],
 ];
 let viewCleanup = null;
@@ -7012,15 +7120,18 @@ function route(keepScroll) {
   pickDate = null;
   const main = $('#main');
   setKids(main);
-  document.body.classList.remove('in-train', 'rest-mode');
+  document.body.classList.remove('in-train', 'rest-mode', 'landing');
   const hit = ROUTES.find(r => r[0].test(hash)) || ROUTES[0];
   const m = hash.match(hit[0]) || [];
   if (homeIntro && aboutMode() !== 'out') homeIntro = false;   // 有人登入了（或是這裡其實沒有雲端）：首頁就是訓練計劃
-  const view = hit === ROUTES[0] && homeIntro ? viewAbout : hit[2];   // 還沒登入的人打開網站：首頁先顯示說明
+  const view = hit === ROUTES[0] && homeIntro ? viewLanding : hit[2];   // 還沒登入的人打開網站：首頁先顯示介紹頁
+  const land = view === viewLanding;   // 介紹頁：上面只有名稱和登入
+  document.body.classList.toggle('landing', land);
+  { const b = document.querySelector('#topbar .brand'); if (land) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   document.querySelectorAll('#tabs .tab').forEach(a => {
     const on = a.dataset.tab === hit[1];
-    a.classList.toggle('on', on);
-    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    a.classList.toggle('on', on && !land);
+    if (on && !land) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   try { viewCleanup = view(main, ...m.slice(1)) || null; }
   catch (e) {

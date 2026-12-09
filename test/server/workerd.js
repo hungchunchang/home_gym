@@ -104,6 +104,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const legal = await Promise.all(['/docs', '/privacy', '/terms'].map(p => call('GET', p)));
     check('W3c the pages a connector platform asks for are served without .html: /docs (the connector documentation), /privacy and /terms (200, HTML)',
       legal.every(x => x.status === 200 && /^text\/html/i.test(x.h.get('content-type') || '')) && /MCP connector documentation/.test(legal[0].text) && /隱私權政策/.test(legal[1].text) && /服務條款/.test(legal[2].text), legal.map(x => [x.status, x.h.get('content-type')]));
+    { const t = legal[0].text, sec = (t.split('<h2 id="contact">')[1] || '').split('<footer')[0], NEW = 'https://github.com/hungchunchang/home_gym/issues/new';
+      check('W3e /docs: a "Contact us" section (also in the links at the top and in the Chinese summary) that sends people to open an issue on the repository\'s GitHub, saying issues are public; no email address anywhere on the page',
+        /^7\. Contact us<\/h2>/.test(sec) && sec.includes(`href="${NEW}"`) && /public/.test(sec) && t.includes('<a href="#contact">Contact</a>') && /聯絡我們：在 GitHub 上<a href="https:\/\/github\.com\/hungchunchang\/home_gym\/issues\/new">開一則 issue<\/a>/.test(t) && !/mailto:|[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(t), sec.slice(0, 400)); }
 
     const muse = await Promise.all(['/.well-known/muse-challenge/0123456789abcdef0123', '/.well-known/muse-challenge/ffffffffffffffffffff', '/.well-known/muse-challenge/0123456789abcdef0123/', '/.well-known/oauth-protected-resource'].map(p => call('GET', p)));
     const museHead = await call('HEAD', '/.well-known/muse-challenge/abc123def456abc789'), musePost = await call('POST', '/.well-known/muse-challenge/abc123def456abc789');

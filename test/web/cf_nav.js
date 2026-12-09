@@ -28,7 +28,7 @@ const NAVHELP = () => {
       docOver: document.documentElement.scrollWidth - document.documentElement.clientWidth, vh: innerHeight, vw: innerWidth, fs: getComputedStyle(document.documentElement).fontSize,
       on: tabs.filter(t => t.classList.contains('on')).map(t => t.dataset.tab).join(','), cur: tabs.filter(t => t.hasAttribute('aria-current')).map(t => t.dataset.tab + '=' + t.getAttribute('aria-current')).join(','),
       tabCss: tabs.filter(t => t.getClientRects().length).map(t => { const c = getComputedStyle(t); return [t.dataset.tab, c.fontSize, c.fontWeight, c.color, c.backgroundColor, c.borderRadius, c.padding, !!t.querySelector('svg')].join('|'); }),
-      hash: location.hash, intro: !!document.querySelector('#main .about'), mode: typeof aboutMode === 'function' ? aboutMode() : null, cloud: typeof CLOUD_OK !== 'undefined' ? CLOUD_OK : null, state: cloud.state, owner: !!cloud.owner,
+      hash: location.hash, intro: !!document.querySelector('#main .about, #main .land'), landing: document.body.classList.contains('landing'), mode: typeof aboutMode === 'function' ? aboutMode() : null, cloud: typeof CLOUD_OK !== 'undefined' ? CLOUD_OK : null, state: cloud.state, owner: !!cloud.owner,
     };
   };
   window.__font = k => { S.settings.fontScale = k; applySettings(); };
@@ -197,9 +197,12 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const N = await open(srvN.url + '/', 'navN', { pre: PRE, plans: 0 });
   await N.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await N.ev(HELP); await N.ev(NAVHELP); await N.ev(() => __settle());
 
-  // ---------- 還沒登入，第一次打開（首頁先顯示說明） ----------
+  // ---------- 還沒登入，第一次打開（首頁是介紹頁：上面只有名稱和登入）；換到別的畫面，導航列才出來 ----------
   n = await N.ev(() => __nav());
-  check('H1 not signed in, first visit: the page opens on the introduction, and all eight tabs are shown (家人 and 教室 are there, each with its sign-in button)', n.cloud === true && n.state === 'out' && n.intro && n.mode === 'out' && eq(n.shown, EIGHT), { shown: n.shown, state: n.state, intro: n.intro });
+  check('H1 not signed in, first visit: the page opens on the landing page — no tabs, no back button, no sidebar (the bar is a plain row across the top), only the name and the account button in that row',
+    n.cloud === true && n.state === 'out' && n.intro && n.landing && n.mode === 'out' && n.shown.length === 0 && n.back === null && n.acct === null && !!n.acctM && n.pos === 'sticky' && n.topbar[0] === 0 && n.topbar[2] === n.vw, { shown: n.shown, state: n.state, landing: n.landing, back: n.back, acct: n.acct, acctM: n.acctM, pos: n.pos, topbar: n.topbar });
+  n = await N.ev(async () => { await __t.go('#/plans'); return __nav(); });
+  check('H1a …any other page has the usual nav again, all eight tabs shown (家人 and 教室 are there, each with its sign-in button)', !n.landing && eq(n.shown, EIGHT), { shown: n.shown, landing: n.landing });
   pinned('H1b not signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-out-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('H1c not signed in, 1280×800', n);
   await N.size(390, 844); n = await N.ev(() => __nav());
@@ -210,9 +213,9 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('H3 not signed in: "說明" is an ordinary tab: pressing it goes to #/about, marks it as the current page, and the page has the "連接 AI" block', ab.hash === '#/about' && ab.on === 'about' && ab.cur === 'about=page' && ab.has && ab.login, { hash: ab.hash, on: ab.on, cur: ab.cur, has: ab.has });
 
   // ---------- 先不登入，直接用：新增課表 → 讓 AI 直接連進來〔看說明〕 ----------
-  await N.ev(async () => { await __t.go('#/'); await __t.click('先不登入，直接用'); await __t.idle(400); });
+  await N.ev(async () => { await __t.go('#/'); await __t.click('先試試看'); await __t.idle(400); });
   n = await N.ev(() => __nav());
-  check('H4 after "先不登入，直接用": the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, EIGHT), { intro: n.intro, shown: n.shown });
+  check('H4 after "先試試看" on the landing page: the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, EIGHT), { intro: n.intro, shown: n.shown });
   pinned('H4b not signed in (using it without an account), 1728×1000', n);
   dn = await N.ev(() => __openAdd('#/plans'));
   check('H5 not signed in: the dialog has a fourth way, "讓 AI 直接連進來" (the same words as the heading it leads to) with one button "看說明", after the three and before the sample row; the name "MCP" is not shown; still no notes',
