@@ -125,8 +125,10 @@ const TOOLS = () => {
   const isFree = d => !logDates.includes(d);
   let D_ACT = null, D_NONE = null, D_TYPES = null;
   for (let i = 1; i < 40 && !D_ACT; i++) if (isFree(add(TODAY, -i)) && isFree(add(TODAY, -i - 1))) { D_ACT = add(TODAY, -i); D_NONE = add(TODAY, -i - 1); }   // 連著的兩天都沒有訓練紀錄：後面那天放一筆運動，前面那天什麼都沒有
-  for (let i = 1; i < 60 && !D_TYPES; i++) { const d = add(TODAY, -i); if (isFree(d) && d !== D_ACT && d !== D_NONE) D_TYPES = d; }
-  if (!D_BOTH || !D_LOG || !D_NONE || logDates.includes(TODAY)) throw new Error('這台裝置上的訓練紀錄跟預期的不一樣：' + JSON.stringify({ logDates, TODAY }));
+  /* 放十種運動的那天要比 D_BOTH 早：兩天的跑步、游泳、騎車一模一樣，一樣好的時候比較早的那一次才是個人最佳，
+     所以星星要在 D_TYPES，D_BOTH 那天的球沒有（不然會跟著今天是星期幾變） */
+  for (let i = 1; i < 60 && !D_TYPES; i++) { const d = add(TODAY, -i); if (isFree(d) && d < D_BOTH && d !== D_ACT && d !== D_NONE) D_TYPES = d; }
+  if (!D_BOTH || !D_LOG || !D_NONE || !D_TYPES || logDates.includes(TODAY)) throw new Error('這台裝置上的訓練紀錄跟預期的不一樣：' + JSON.stringify({ logDates, TODAY }));
   const before = await A.ev(async d => { await __stats({ day: d }); return __day(); }, D_BOTH);
 
   // ---------- T1 登入之後，別的地方記的運動在下一次同步進來 ----------

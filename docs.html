@@ -65,8 +65,9 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <ul>
 <li>連接器網址：這個網站的 <code><span class="origin"></span>/mcp</code>（Streamable HTTP，MCP 2025-11-25／2025-06-18／2025-03-26）。</li>
 <li>登入：OAuth 2.1（授權碼＋PKCE S256、動態登記）。第一次連線時會打開 HomeGym 的「連接 AI 應用程式」頁面，本人用 Google 登入後按「允許」才會連上；在網頁的「設定 › 帳號」可以隨時移除。</li>
-<li>工具：16 個，讀的 10 個、寫的 6 個；沒有任何工具會刪掉課表、紀錄或帳號。</li>
-<li>影片（存在使用者的裝置和雲端，只有本人在網頁上登入才拿得到）、運動前自我檢查的結果和設定，連接器都讀不到也傳不了。詳細見<a href="/privacy">隱私權政策</a>和<a href="/terms">服務條款</a>。</li>
+<li>工具：19 個，讀的 11 個、寫的 8 個；沒有任何工具會刪掉課表、紀錄或帳號。</li>
+<li>排課表之前要知道的事（運動的人、目標、一週幾次、每次多久、器材、要避開的、這次想調整的）存在本人的帳號裡，只有本人看得到；身體狀況只看網頁上運動前自我檢查的最後結果（通過／不通過和日期），不記病名或用藥。</li>
+<li>影片（存在使用者的裝置和雲端，只有本人在網頁上登入才拿得到）和設定，連接器都讀不到也傳不了；運動前自我檢查只讀得到最後結果和日期，讀不到每一題的答案。詳細見<a href="/privacy">隱私權政策</a>和<a href="/terms">服務條款</a>。</li>
 <li>用 Google 帳號登入；哪些帳號能登入，由網站的 Google 登入設定決定。</li>
 <li>聯絡我們：在 GitHub 上<a href="https://github.com/hungchunchang/home_gym/issues/new">開一則 issue</a>。issue 是公開的，請不要寫個人或健康方面的資料。</li>
 </ul>
@@ -112,7 +113,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <p>Annotations: read tools have <code>readOnlyHint: true</code>, <code>idempotentHint: true</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>; write tools have <code>readOnlyHint: false</code>, <code>idempotentHint: false</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>. No tool deletes plans, records or accounts. <code>add_plan</code> replaces a plan that has the same title and week, and <code>add_workout_note</code> replaces existing notes only when asked to (<code>replace: true</code>).</p>
 <div class="tbl"><table>
 <tr><th>Tool</th><th></th><th>What it does</th><th>Parameters (required in bold)</th></tr>
-<tr><td><code>get_guide</code></td><td><span class="rw r">read</span></td><td>Optional background for designing a plan from scratch: what to ask the person first, the workout-plan/v1 rules, the person's exercise library and recent records.</td><td><code>who</code>, <code>days</code> (default 14)</td></tr>
+<tr><td><code>get_guide</code></td><td><span class="rw r">read</span></td><td>Background for designing or changing a plan: what to ask the person first, what they have already told you (kept in their own account, with the date of each answer), the result of their own pre-exercise self-check, the workout-plan/v1 rules, the person's exercise library and recent records.</td><td><code>who</code>, <code>days</code> (default 14)</td></tr>
 <tr><td><code>list_people</code></td><td><span class="rw r">read</span></td><td>The person's family members, the classrooms they coach or belong to, and the people whose progress they can see.</td><td>none</td></tr>
 <tr><td><code>list_exercises</code></td><td><span class="rw r">read</span></td><td>The exercise library: id, name, body parts, how each is done, other names (aliases) and entries marked as the same exercise.</td><td><code>who</code></td></tr>
 <tr><td><code>list_plans</code></td><td><span class="rw r">read</span></td><td>The workout plans with their sessions and scheduled days.</td><td><code>who</code></td></tr>
@@ -130,6 +131,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <tr><td><code>add_exercise_note</code></td><td><span class="rw w">write</span></td><td>Adds one text note on an exercise in the person's library, for a day (today by default). Notes cannot be changed or deleted through the connector.</td><td><b><code>exercise</code></b>, <b><code>text</code></b>, <code>date</code></td></tr>
 <tr><td><code>add_activities</code></td><td><span class="rw w">write</span></td><td>Records activities outside the plans, from what the person says, a screenshot of another app, or Garmin Connect activity objects passed through as they are. The same <code>sourceId</code> sent again replaces the earlier record.</td><td><code>activities</code> or <code>garmin</code>, <code>dry_run</code></td></tr>
 <tr><td><code>set_exercise_names</code></td><td><span class="rw w">write</span></td><td>Records that an exercise goes by other names, or that two library entries are the same exercise (for example 背蹲舉 and 深蹲).</td><td><b><code>exercise</code></b>, <code>add</code>, <code>remove</code>, <code>same_as</code>, <code>not_same</code></td></tr>
+<tr><td><code>save_plan_needs</code></td><td><span class="rw w">write</span></td><td>Keeps, in the person's own account, what they said about the things to know before designing a plan, so they are not asked again. Health is not kept: only the pass or not-pass result of the self-check done in the app.</td><td><code>who</code>, <code>goal</code>, <code>freq</code>, <code>mins</code>, <code>gear</code>, <code>avoid</code>, <code>change</code>, <code>clear</code></td></tr>
 </table></div>
 <p>Activity types: <code>running</code>, <code>cycling</code>, <code>swimming</code>, <code>rowing</code>, <code>walking</code>, <code>hiking</code>, <code>strength</code>, <code>cardio</code>, <code>yoga</code>, <code>other</code>. Dates are <code>YYYY-MM-DD</code> in the person's local time.</p>
 
@@ -180,7 +182,8 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <h2 id="data">6. Data and safety</h2>
 <ul>
 <li><strong>What the connector can read and write:</strong> the signed-in person's exercises, plans, schedule, workout records and notes, and other activities; and, read-only, the progress of their family members and of people they can see through their classrooms.</li>
-<li><strong>The connector cannot reach videos.</strong> Exercise videos are kept on the person's device and, when they are signed in, in the site's own storage, where only the person signed in on the web page can get them. The connector cannot read or send them, nor the person's pre-exercise self-check result or settings.</li>
+<li><strong>The connector cannot reach videos.</strong> Exercise videos are kept on the person's device and, when they are signed in, in the site's own storage, where only the person signed in on the web page can get them. The connector cannot read or send them, nor the person's settings; of the pre-exercise self-check it reads only the final result and its date (below).</li>
+<li><strong>What the person told before planning</strong> (who trains, goal, how often, how long, equipment, movements to avoid, what to change this time) is kept in their own account with the date of each answer, and only they can read it — not family members or coaches. Their health is not kept as text: the connector sees only the final result of the pre-exercise self-check done in the app (passed or not, and when), never which answer was "yes", and no illnesses or medicines are recorded. When the self-check was not passed, the assistant is told to remind the person first that a doctor or physiotherapist should clear exercise, and to keep any plan cautious.</li>
 <li><strong>Health safety:</strong> the server instructions and tool descriptions ask the assistant to check what it needs to know before designing a plan, to say plainly when a doctor or physiotherapist should clear exercise first, to tell the person that an AI-written plan may be wrong or unsuitable for them and should be checked by a qualified professional, and not to give medical advice.</li>
 <li>How the site handles personal data is described in the <a href="/privacy">privacy policy</a> (in Traditional Chinese); use of the site is covered by the <a href="/terms">terms of service</a>.</li>
 </ul>
