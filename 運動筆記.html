@@ -838,6 +838,12 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .asg-date .btn { flex: 0 0 auto; white-space: nowrap; }
 /* 指令列工具登入 */
 .cli-card { display: flex; flex-direction: column; gap: 1rem; max-width: 40rem; }
+/* 連接 AI 應用程式：現在登入的帳號，右邊「換帳號」。窄螢幕：名字和按鈕同一列，email 自己一整行（不被按鈕擠到斷字） */
+.cn-who { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; }
+.cn-who .cn-name { grid-column: 1; grid-row: 1; font-size: 1.3rem; }
+.cn-who .cn-mail { grid-column: 1; grid-row: 2; overflow-wrap: anywhere; }
+.cn-who > .btn { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 560px) { .cn-who .cn-mail { grid-column: 1 / -1; } .cn-who > .btn { grid-row: 1; } }
 /* 說明頁 */
 .about { display: flex; flex-direction: column; gap: 1.05rem; }
 .about > .page-head { margin-bottom: 0; }
@@ -2710,22 +2716,24 @@ let connectDead = null;   // 雲端不認的那一張連接單（過期了、用
 function viewConnect(root) {
   const q = new URLSearchParams(location.hash.split('?')[1] || ''), req = q.get('req') || '';
   const host = /^[a-z0-9.-]{1,80}(:\d{1,5})?$/i.test(q.get('host') || '') ? q.get('host') : '', app = str(q.get('app')).slice(0, 60) || host;
+  // 應用程式指定要連的帳號（連接器從 login_hint 簽進連接單、另外放在網址上給這裡顯示；真正擋的是連接器）
+  const hint = str(q.get('hint')).trim().toLowerCase(), want = hint.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hint) ? hint : '';
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '連接 AI 應用程式'))));
   if (cloudGate(root)) return;
   if (cloud.state !== 'in') { addKids(root, h('p', { class: 'muted', role: 'status' }, '連線中…')); return; }
   if (!host || !/^hgq_[A-Za-z0-9_-]{20,6000}$/.test(req) || connectDead === req || window.top !== window) {
     addKids(root, emptyState('這個連結不完整', '請回到 AI 應用程式，重新連接一次。')); return;
   }
-  const u = cloud.user;
+  const u = cloud.user, other = !!want && want !== str(u.email).toLowerCase();
   const dead = () => { connectDead = req; if (/^#\/connect\b/.test(location.hash)) refresh(); };
   const answer = what => async () => {
-    for (const b of btns) b.disabled = true;
+    for (const b of all) b.disabled = true;
     let r = null, to = null;
     try { r = await cloudWait(cloudApi('POST', '/api/connect/' + what, { req })); }
     catch (e) {
       console.error(e);
       if (e && e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status)) { dead(); return; }   // 雲端不認這張連接單
-      for (const b of btns) b.disabled = false;
+      for (const b of all) b.disabled = false;
       toast('沒有成功，請再試一次', 'err'); return;
     }
     try { to = new URL(r.redirect); } catch (e) { /* 下面當成不認 */ }
@@ -2733,11 +2741,22 @@ function viewConnect(root) {
     cloud.linksAt = 0;
     location.href = to.href;
   };
-  const btns = [B('btn-line btn-lg', '不要', answer('deny')), B('btn-primary btn-lg', '允許', answer('allow'))];
+  /* 換帳號：只登出這個網站（跟一般的「登出」一樣，這台裝置上的資料不動），直接帶去 Google 選帳號，登入完回到同一張連接單。
+     不先把畫面換成「還沒登入」，離開之前畫面不跳 */
+  const swap = async () => {
+    for (const b of all) b.disabled = true;
+    try { await cloudWait(cloudApi('POST', '/auth/logout', {})); }
+    catch (e) { console.error(e); for (const b of all) b.disabled = false; toast('沒有成功，請再試一次', 'err'); return; }
+    cloud.links = null; cloud.seen = null;
+    await Promise.all([rawDel('kv', 'cloudLinks'), rawDel('kv', 'cloudSeen')].map(p => p.catch(e => console.error(e))));
+    cloudSignIn();
+  };
+  const btns = [B('btn-line btn-lg', '不要', answer('deny')), ...(other ? [] : [B('btn-primary btn-lg', '允許', answer('allow'))])], sw = B('btn-line', '換帳號', swap), all = [...btns, sw];
   addKids(root, h('div', { class: 'card cli-card' }, h('h2', null, `讓「${app}」用這個帳號？`),
     h('div', { class: 'muted' }, host),
-    h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloudMyName()), h('div', { class: 'muted' }, u.email)),
-    h('p', null, '它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號在教室裡看得到的人。'),
+    h('div', { class: 'cn-who' }, h('strong', { class: 'cn-name' }, cloudMyName()), h('div', { class: 'muted cn-mail' }, u.email), sw),
+    other ? h('p', { class: 'cn-want' }, '這個應用程式要連的是 ', h('strong', null, want))
+      : h('p', null, '它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號在教室裡看得到的人。'),
     h('div', { class: 'row' }, btns)));
 }
 /* 家人名單：只有建立名單的人看得到、可以改（不擋人登入） */

@@ -2,6 +2,7 @@
 // Chrome 從哪裡來：環境變數 CHROME_PATH；沒有的話找 macOS 的 Google Chrome；再沒有就在 PATH 裡找 google-chrome、google-chrome-stable、chromium。
 // 一律靜音（--mute-audio），網頁裡的語音朗讀（speechSynthesis）也擋掉，不會發出任何聲音。
 const { spawn, execFileSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const os = require('os');
+const { BUSY } = require('./busy.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let chromePath = null;
@@ -27,7 +28,8 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = 
   if (process.env.CHROME_FLAGS) flags.push(...process.env.CHROME_FLAGS.split(' ').filter(Boolean));
   const proc = spawn(chrome(), [...flags, 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANG: 'zh_TW.UTF-8' } });
   process.on('exit', () => { try { proc.kill(); } catch (e) {} });
-  let port = 0; for (let i = 0; i < 300 && !port; i++) { await sleep(100); try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
+  const exited = new Promise(r => { if (proc.exitCode !== null || proc.signalCode !== null) r(); else proc.once('exit', r); });
+  let port = 0; for (let i = 0; i < 1500 && !port; i++) { await sleep(20); try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
   if (!port) throw new Error('Chrome 沒有開起來（' + chrome() + '）');
   const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page');
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
@@ -35,34 +37,55 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = 
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.text + ' ' + ((d.params.exceptionDetails.exception || {}).description || '').slice(0, 300)); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push('console.error: ' + d.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300)); };
   const send = (method, params = {}) => new Promise(res => { const id = ++seq; pend.set(id, res); ws.send(JSON.stringify({ id, method, params })); });
   const ev = async (fn, ...a) => { const r = (await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(a)})`, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text); return r.result.value; };
-  const size = async (ww, hh) => { await send('Emulation.setDeviceMetricsOverride', { width: ww, height: hh, deviceScaleFactor: 1, mobile: false }); await sleep(250); };
+  // 網頁靜下來就往下（最多等 cap 毫秒，跟以前固定等的一樣久）；網頁裡沒有 __idle（例如換到別的網站）就等滿。
+  // size()：開網頁之前第一次設大小不用等（還沒有東西要排版）；之後換大小，等網頁跟著排好（resize 之後的重畫、捲動）
+  const idle = (cap, quiet) => ev((c, q) => window.__idle ? window.__idle(c, q == null ? undefined : q) : new Promise(r => setTimeout(r, c)), cap, quiet).catch(() => sleep(cap));
+  let loaded = false;
+  const size = async (ww, hh) => { await send('Emulation.setDeviceMetricsOverride', { width: ww, height: hh, deviceScaleFactor: 1, mobile: false }); if (loaded) await idle(250); };
   await send('Runtime.enable'); await send('Page.enable'); await size(w, h);
   // 手機和 Mac 的捲軸浮在畫面上、不佔寬度；Linux（GitHub 上）的捲軸會吃掉 15px，版面就和這些檢查想看的不一樣。一律藏起來，各台機器量到的版面才相同
   await send('Emulation.setScrollbarsHidden', { hidden: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: SILENT });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: BUSY });
   if (pre) await send('Page.addScriptToEvaluateOnNewDocument', { source: pre });
   const url = /^https?:/.test(file) ? file : 'file://' + encodeURI(file);
-  const waitReady = async () => { for (let i = 0; i < 200; i++) { await sleep(150); if (await ev(ready, plans).catch(() => false)) break; } await sleep(400); };
+  // 等網頁開好：課表讀進來、畫面和導航列畫好（每 30 毫秒看一次，最多 30 秒），再等網頁靜下來（最多 400 毫秒）
+  const waitReady = async () => { for (let i = 0; i < 1000; i++) { await sleep(30); if (await ev(ready, plans).catch(() => false)) break; } await idle(400, 80); loaded = true; };
   await send('Page.navigate', { url });
   await waitReady();
   const inject = () => ev(() => {
     window.__toasts = []; const t0 = window.toast; window.toast = (...a) => { window.__toasts.push(String(a[0])); return t0(...a); };
-    const sl = ms => new Promise(r => setTimeout(r, ms));
+    const sl = ms => new Promise(r => (window.__busy ? window.__busy.setTimeout : setTimeout)(r, ms));
+    const idle = (cap, t0, q, also) => window.__idle ? window.__idle(Math.max(0, cap - (performance.now() - t0)), q, also) : sl(cap);
     window.__t = {
       sleep: sl,
+      // 等到 fn() 回傳真值（最多 ms 毫秒，每 step 毫秒看一次），回傳那個值；時間到還沒有就回傳最後一次的值。用來取代固定的 sleep：好了就往下，不用每次都等滿
+      until: async (fn, ms = 4000, step = 40) => { const t0 = Date.now(); let v; for (;;) { try { v = await fn(); } catch (e) { v = undefined; } if (v || Date.now() - t0 >= ms) return v; await sl(step); } },
+      // 等畫面畫完兩次（DOM 改完、版面算好），比固定等 300 毫秒快很多
+      frames: (n = 2) => new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(n); }),
       find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text),
-      click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); b.click(); await sl(300); },
+      // 按下去之後：等網頁做完這一下引起的事（網路、資料庫、短的計時器、畫面變動、動畫），最多 300 毫秒
+      click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); const t0 = performance.now(); b.click(); await idle(300, t0); },
       modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; },
-      go: async hash => { location.hash = hash; await sl(350); },
+      // 換頁：等 hashchange 真的發生（網址沒變就不會發生），再等網頁靜下來，全部最多 ms 毫秒（沒給就是 350）
+      go: async (hash, ms = 350) => { const t0 = performance.now(); const changed = new Promise(r => { addEventListener('hashchange', () => r(), { once: true }); sl(ms).then(r); }); const before = location.href; location.hash = hash; if (location.href !== before) await changed; await idle(ms, t0); },
+      // 等網頁靜下來（最多 ms 毫秒）：取代「做了什麼之後固定等一下」
+      idle: (ms = 300, quiet) => idle(ms, performance.now(), quiet),
+      // 按了會連到後端的東西之後用：等網頁靜下來（網路和回應內容、本機資料庫、1.5 秒以內的計時器（撞到別人同時在改、0.25 秒後重送也算）、畫面變動），
+      // 而且雲端沒有在忙（同步中、等著問要不要重新登入），hold 毫秒內都沒有新動作；最多 ms 毫秒。最後再等畫面畫完兩次
+      quiet: async (hold = 150, ms = 20000) => { await idle(ms, performance.now(), hold, () => cloud.busy || cloudAskT !== null); await window.__t.frames(2); },
       overflow: () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       lastToast: () => window.__toasts[window.__toasts.length - 1] || '',
     };
   });
   await inject();
-  const reload = async (hash) => { await send('Page.navigate', { url: 'about:blank' }); await sleep(200); await send('Page.navigate', { url: url + (hash || '') }); await waitReady(); await inject(); };
+  // 重新開這一頁：先換到空白頁（舊的網頁整個關掉，連網址只差 # 後面也一樣重新載入），等空白頁真的換上了再開
+  const reload = async (hash) => { loaded = false; await send('Page.navigate', { url: 'about:blank' }); for (let i = 0; i < 100; i++) { if (await ev(() => location.href).catch(() => '') === 'about:blank') break; await sleep(20); } await sleep(50); await send('Page.navigate', { url: url + (hash || '') }); await waitReady(); await inject(); };
   const shot = async f => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(r.result.data, 'base64')); };
   // 關瀏覽器最多等 3 秒：Chrome 有時不回這一句，整個測試就會一直等到被時限砍掉（測試其實都過了）
-  const close = async () => { try { await Promise.race([send('Browser.close'), sleep(3000)]); } catch (e) {} try { ws.close(); } catch (e) {} await sleep(300); try { proc.kill(); } catch (e) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
-  return { ev, shot, close, errs, size, send, reload };
+  // 關完等 Chrome 真的結束了（最多 1 秒，還沒結束就砍掉），再刪掉暫時的設定檔
+  const close = async () => { try { await Promise.race([send('Browser.close'), exited, sleep(3000)]); } catch (e) {} try { ws.close(); } catch (e) {} await Promise.race([exited, sleep(1000)]); try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(1000)]); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
+  // inject：整頁換到別的地方再回來之後（例如登入），把 __t 這組小工具裝回去
+  return { ev, shot, close, errs, size, send, reload, inject };
 }
 module.exports = { open, sleep, chrome };

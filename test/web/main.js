@@ -45,7 +45,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   let home = await ev(() => ({ nav: [...document.querySelectorAll('.wk-nav > *')].map(x => x.textContent.trim()), days: [...document.querySelectorAll('.wk-btn')].map(b => b.textContent.trim()), on: document.querySelector('.wk-btn.on').dataset.date, h1: document.querySelector('.home h1').textContent, btn: (document.querySelector('.home .btn-start') || {}).textContent, footHidden: document.querySelector('.home-foot').hidden }));
   check('A3 today is selected and shows a rest day with a button to choose a plan', home.on === TODAY && home.h1 === '休息日' && home.btn === '選這一天的課表' && home.footHidden && home.days.length === 7, home);
   const rectsRest = await ev(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), start: r('.home .btn-start') }; });
-  await ev(d => { document.querySelector(`.wk-btn[data-date="${d}"]`).click(); }, WED); await sleep(250);
+  await ev(async d => { document.querySelector(`.wk-btn[data-date="${d}"]`).click(); await __t.idle(250); }, WED);
   home = await ev(() => ({ h1: document.querySelector('.home h1').textContent, meta: document.querySelector('.home-meta').textContent, btn: document.querySelector('.home .btn-start').textContent, foot: [...document.querySelectorAll('.home-foot > *')].map(x => x.textContent), rows: document.querySelectorAll('.hx-row').length, eyebrow: document.querySelector('.home-eyebrow').textContent }));
   check('A4 the Wednesday shows the scheduled session, its plan name, the start button and four footer links', home.h1 === '自主訓練' && home.meta.includes(T3) && home.btn === '開始訓練' && home.rows === 12 && home.foot.join('|') === '查看整份課表|編輯課表|換一份課表|這一天不練了', home);
   const rectsTrain = await ev(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), start: r('.home .btn-start') }; });
@@ -74,14 +74,14 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   if (needAsk) {
     const mt = await ev(() => { const m = __t.modal(); return m ? [m.querySelector('h2').textContent, [...m.querySelectorAll('.modal-body .btn')].map(b => b.textContent)] : null; });
     check('B2 when the weekday matches no session, it asks which session this day is', mt && mt[0].includes('是哪一次訓練') && mt[1].join('|') === '陪練|自主訓練', mt);
-    await ev(async () => { await __t.click('陪練', __t.modal()); await __t.sleep(300); });
+    await ev(async () => { await __t.click('陪練', __t.modal()); await __t.idle(300); });
   }
   home = await ev(() => ({ hash: location.hash, on: document.querySelector('.wk-btn.on').dataset.date, h1: document.querySelector('.home h1').textContent, meta: document.querySelector('.home-meta').textContent, toast: __t.lastToast(), sched: S.schedule.get(ymd()) && S.plans.get(S.schedule.get(ymd()).planId).title }));
   check('B3 after picking, it returns to today with that plan scheduled', (home.hash === '#/' || home.hash === '') && home.on === TODAY && home.h1 === '陪練' && home.meta.includes(T1) && home.sched === T1 && home.toast.includes('排好了'), home);
   await ev(async () => { await __t.click('換一份課表'); });
   pg = await ev(() => ({ p: document.querySelectorAll('#main .page-head p').length, badge: [...document.querySelectorAll('.plan-row')].filter(r => r.textContent.includes('這一天現在排的')).map(r => r.querySelector('a').textContent) }));
   check('B4 "change plan" marks which plan the day has now (as a badge on its row, no sentence under the title)', pg.p === 0 && pg.badge.join() === T1, pg);
-  await ev(async () => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); await __t.click('排到這一天', row); const m = __t.modal(); if (m) await __t.click('自主訓練', m); await __t.sleep(300); });
+  await ev(async () => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); await __t.click('排到這一天', row); const m = __t.modal(); if (m) await __t.click('自主訓練', m); await __t.idle(300); });
   home = await ev(() => ({ h1: document.querySelector('.home h1').textContent, meta: document.querySelector('.home-meta').textContent, n: S.schedule.size }));
   check('B5 picking another plan replaces the day\'s training (still one per day)', home.meta.includes(T2) && home.n === 2 && (needAsk ? home.h1 === '自主訓練' : true), home);
   await ev(async () => { await __t.click('這一天不練了'); });
@@ -93,14 +93,14 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('＋ 手動新增', __t.modal()); }, SAT);
   let mt = await ev(() => document.querySelectorAll('#modal-root .modal').length + '|' + __t.modal().textContent);
   check('C1 choosing "manual" closes the chooser and opens the new-plan dialog, whose title says it will be put on that day', mt.startsWith('1|手動新增課表，排在') && !mt.includes('建立後就用這份課表') && !mt.includes('選那一週裡的任何一天'), mt.slice(0, 200));
-  await ev(async () => { await __t.click('建立，開始排動作', __t.modal()); await __t.sleep(400); });
+  await ev(async () => { await __t.click('建立，開始排動作', __t.modal()); await __t.idle(400); });
   st = await ev(d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId); return { hash: location.hash, title: pl && pl.title, sess: pl && pl.sessions.find(x => x.id === e.sessionId).title, plans: S.plans.size, toast: __t.lastToast() }; }, SAT);
   check('C2 the new plan is created, scheduled on that Saturday as the Saturday session, and opens for editing', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '陪練' && st.plans === 4 && st.toast.includes('排在'), st);
   const NEWID = await ev(() => location.hash.split('/')[2]);
 
   // ---------- C'. 從日期過來，用匯入的 ----------
   const SUN = add(SAT, 1);
-  await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('＋ 匯入課表', __t.modal()); const m = __t.modal(); await __t.click('填入範例課表', m); await __t.sleep(200); await __t.click('匯入', m); await __t.sleep(500); }, SUN);
+  await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('＋ 匯入課表', __t.modal()); const m = __t.modal(); await __t.click('填入範例課表', m); await __t.idle(200); await __t.click('匯入', m); await __t.idle(500); }, SUN);
   st = await ev(d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId); return { hash: location.hash, on: (document.querySelector('.wk-btn.on') || {}).dataset && document.querySelector('.wk-btn.on').dataset.date, title: pl && pl.title, plans: S.plans.size }; }, SUN);
   check('C3 importing a plan from the day\'s page schedules it on that day and returns to the training plan', (st.hash === '#/' || st.hash === '') && st.on === SUN && !!st.title && st.plans === 5, st);
   const SAMPLE = st.title;
@@ -110,7 +110,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async d => { const pl = await createPlan({ title: 'AI 測試草稿', weekOf: ymd(mondayOf(new Date())), sessions: sessionShells([]), aiDraft: true, aiModel: 'test' }); pl.pendingDate = d; await persist('plans', pl); await __t.go('#/plan/' + pl.id); }, MON2);
   mt = await ev(() => ({ btns: [...document.querySelectorAll('.banner .btn')].map(b => b.textContent), sched: S.schedule.size }));
   check('C4 an AI draft made for a day is not scheduled until it has been looked at', mt.btns.some(t => t.startsWith('我看過了，排到')) && !(await ev(d => S.schedule.has(d), MON2)), mt);
-  await ev(async () => { const b = [...document.querySelectorAll('.banner .btn')].find(x => x.textContent.startsWith('我看過了')); b.click(); await __t.sleep(400); });
+  await ev(async () => { const b = [...document.querySelectorAll('.banner .btn')].find(x => x.textContent.startsWith('我看過了')); b.click(); await __t.idle(400); });
   st = await ev(d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId); return { title: pl && pl.title, draft: pl && pl.aiDraft, pend: pl && pl.pendingDate, on: document.querySelector('.wk-btn.on').dataset.date }; }, MON2);
   check('C5 confirming the draft schedules it on that day', st.title === 'AI 測試草稿' && !st.draft && !st.pend && st.on === MON2, st);
 
@@ -118,11 +118,11 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async () => { await __t.go('#/plans'); });
   pg = await ev(() => ({ h2: [...document.querySelectorAll('#main h2')].map(x => x.textContent), rows: [...document.querySelectorAll('.plan-row')].map(r => [r.querySelector('a').textContent, [...r.querySelectorAll('button.btn, a.btn')].map(b => b.textContent).join('|'), r.querySelector('.plan-days').textContent]), cks: document.querySelectorAll('.plan-ck').length, del: !!__t.find('刪除勾選的課表'), all: !!document.querySelector('.plan-all'), edit: (document.querySelector('.plan-edit') || {}).textContent, text: document.querySelector('#main').textContent }));
   check('D1 plans page: every plan has "assign to date", its coming dates and the days it was done; no "current plan" wording; no checkboxes or delete button until "edit" is pressed', pg.rows.length === 6 && pg.rows.every(r => r[1] === '排到日期|編輯|查看') && pg.cks === 0 && pg.del === false && pg.all === false && pg.edit === '編輯' && !/目前使用中|設為目前課表/.test(pg.text), { rows: pg.rows, cks: pg.cks, del: pg.del, edit: pg.edit });
-  const ed = await ev(async () => { const top = r => Math.round(r.getBoundingClientRect().top); const rows0 = [...document.querySelectorAll('.plan-row')].map(top), h0 = top(document.querySelector('#main h2')); document.querySelector('.plan-edit').click(); await __t.sleep(300);
+  const ed = await ev(async () => { const top = r => Math.round(r.getBoundingClientRect().top); const rows0 = [...document.querySelectorAll('.plan-row')].map(top), h0 = top(document.querySelector('#main h2')); document.querySelector('.plan-edit').click(); await __t.idle(300);
     const a = { cks: document.querySelectorAll('.plan-ck').length, del: __t.find('刪除勾選的課表').disabled, all: !!document.querySelector('.plan-all'), btn: document.querySelector('.plan-edit').textContent, moved: JSON.stringify([...document.querySelectorAll('.plan-row')].map(top)) !== JSON.stringify(rows0) || top(document.querySelector('#main h2')) !== h0 };
-    document.querySelector('.plan-ck').click(); await __t.sleep(100); document.querySelector('.plan-edit').click(); await __t.sleep(300);
+    document.querySelector('.plan-ck').click(); await __t.idle(100); document.querySelector('.plan-edit').click(); await __t.idle(300);
     const b = { cks: document.querySelectorAll('.plan-ck').length, btn: document.querySelector('.plan-edit').textContent, sel: planSel.size };
-    document.querySelector('.plan-edit').click(); await __t.sleep(200); await __t.go('#/'); await __t.go('#/plans'); const c = { cks: document.querySelectorAll('.plan-ck').length, edit: planEdit };
+    document.querySelector('.plan-edit').click(); await __t.idle(200); await __t.go('#/'); await __t.go('#/plans'); const c = { cks: document.querySelectorAll('.plan-ck').length, edit: planEdit };
     return { a, b, c }; });
   check('D1b pressing "edit" shows a checkbox on every plan plus "select all", "delete" and "done" (rows do not move up or down); "done" hides them and clears the ticks; leaving the page also ends editing', ed.a.cks === 6 && ed.a.del === true && ed.a.all && ed.a.btn === '完成' && !ed.a.moved && ed.b.cks === 0 && ed.b.btn === '編輯' && ed.b.sel === 0 && ed.c.cks === 0 && ed.c.edit === false, ed);
   const rowOf = t => pg.rows.find(r => r[0] === t);
@@ -137,24 +137,24 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   mt = await ev(() => { const m = __t.modal(); return { date: m.querySelector('input[type=date]').value, seg: [...m.querySelectorAll('.seg button')].find(b => b.classList.contains('on')).textContent, rows: [...m.querySelectorAll('.assign-row')].map(r => r.textContent) }; });
   const WED2 = nextDow(add(SAT2, 1), 2);
   check('D4 after assigning, it lists the day and moves on to the other session on its usual weekday after that', mt.rows.length === 1 && mt.rows[0].includes('陪練') && mt.seg === '自主訓練' && mt.date === WED2, mt);
-  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.sleep(200); }, SAT);
+  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); }, SAT);
   mt = await ev(() => { const m = __t.modal(); return { note: m.querySelector('.modal-body .muted.small').textContent, seg: [...m.querySelectorAll('.seg button')].find(b => b.classList.contains('on')).textContent }; });
   check('D5 choosing a day that already has another plan warns that it will be replaced, and the session follows the weekday', mt.note.includes('排進去會換掉') && mt.seg === '陪練', mt);
-  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.sleep(200); await __t.click('排進去', m); }, WED2);
+  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); await __t.click('排進去', m); }, WED2);
   mt = await ev(() => [...__t.modal().querySelectorAll('.assign-row')].map(r => r.textContent));
   check('D6 second session assigned; both days listed', mt.length === 2 && mt[1].includes('自主訓練'), mt);
   await ev(async () => { await __t.click('拿掉', __t.modal().querySelectorAll('.assign-row')[1]); });
   mt = await ev(d => ({ rows: __t.modal().querySelectorAll('.assign-row').length, has: S.schedule.has(d) }), WED2);
   check('D7 a scheduled day can be removed from the dialog', mt.rows === 1 && mt.has === false, mt);
-  await ev(async () => { await __t.click('關閉', __t.modal()); await __t.sleep(300); });
+  await ev(async () => { await __t.click('關閉', __t.modal()); await __t.idle(300); });
   pg = await ev(() => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); return row.querySelector('.plan-days').textContent; });
   check('D8 the plans page now shows the day it is scheduled on', pg.includes('排在 ') && !pg.includes('還沒排日子'), pg);
-  await ev(async () => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); row.querySelector('.plan-days span .date-link').click(); await __t.sleep(400); });
+  await ev(async () => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); row.querySelector('.plan-days span .date-link').click(); await __t.idle(400); });
   home = await ev(() => ({ hash: location.hash, on: document.querySelector('.wk-btn.on').dataset.date, h1: document.querySelector('.home h1').textContent, meta: document.querySelector('.home-meta').textContent }));
   check('D9 clicking a scheduled date opens the training plan on that day', home.on === SAT2 && home.h1 === '陪練' && home.meta.includes(T2), home);
 
   // ---------- E. 做過的日子連到紀錄 ----------
-  await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); const b = [...row.querySelectorAll('.plan-days .date-link')].find(x => x.textContent === l); b.click(); await __t.sleep(500); }, lab(D2_OLD));
+  await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); const b = [...row.querySelectorAll('.plan-days .date-link')].find(x => x.textContent === l); b.click(); await __t.idle(500); }, lab(D2_OLD));
   st = await ev(() => ({ hash: location.hash, tab: statsState.tab, sub: statsState.sub, panel: (document.querySelector('.rpanel') || document.querySelector('#main')).textContent.slice(0, 160), on: (document.querySelector('.rtab.on') || {}).textContent }));
   check('E1 clicking a done date opens the records page on that day', st.hash === '#/stats' && st.tab === 'week' && st.sub === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
   await p.shot(path.join(OUT, 'stats-day-1728.png'));
@@ -164,8 +164,8 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await p.shot(path.join(OUT, 'plan-1728.png'));
 
   // ---------- F. 批次刪除 ----------
-  await ev(async () => { await __t.go('#/plans'); document.querySelector('.plan-edit').click(); await __t.sleep(300); });
-  await ev(async (a, b) => { for (const r of document.querySelectorAll('.plan-row')) { const t = r.querySelector('a').textContent; if (t === a || t === b) r.querySelector('.plan-ck').click(); } await __t.sleep(150); }, SAMPLE, 'AI 測試草稿');
+  await ev(async () => { await __t.go('#/plans'); document.querySelector('.plan-edit').click(); await __t.idle(300); });
+  await ev(async (a, b) => { for (const r of document.querySelectorAll('.plan-row')) { const t = r.querySelector('a').textContent; if (t === a || t === b) r.querySelector('.plan-ck').click(); } await __t.idle(150); }, SAMPLE, 'AI 測試草稿');
   pg = await ev(() => ({ del: __t.find('刪除勾選的課表').disabled, all: [document.querySelector('.plan-all input').checked, document.querySelector('.plan-all input').indeterminate] }));
   check('F1 ticking plans enables the delete button; "select all" shows a partial state', pg.del === false && pg.all[0] === false && pg.all[1] === true, pg);
   const posBefore = await ev(() => { const b = __t.find('刪除勾選的課表').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; });
@@ -174,18 +174,18 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('F2 it asks first, naming the plans and saying scheduled days go too while records stay', mt.title === '刪除這 2 份課表？' && mt.body.includes(SAMPLE) && mt.body.includes('AI 測試草稿') && mt.body.includes('排好的日子會一起拿掉') && mt.body.includes('紀錄和影片筆記都會保留') && mt.ok.includes('刪除 2 份'), mt);
   await ev(async () => { await __t.click('取消', __t.modal()); });
   check('F3 cancelling deletes nothing', (await ev(() => S.plans.size)) === 6);
-  await ev(async () => { await __t.click('刪除勾選的課表'); await __t.click('刪除 2 份', __t.modal()); await __t.sleep(500); });
+  await ev(async () => { await __t.click('刪除勾選的課表'); await __t.click('刪除 2 份', __t.modal()); await __t.idle(500); });
   st = await ev((a, b) => ({ plans: S.plans.size, sched: [...S.schedule.keys()].sort(), a: S.schedule.has(a), b: S.schedule.has(b), logs: S.logs.size, rows: document.querySelectorAll('.plan-row').length, del: __t.find('刪除勾選的課表').disabled, toast: __t.lastToast() }), SUN, MON2);
   st.db = await ev(async () => ({ plans: (await DB.all('plans')).length, sched: Object.keys(await DB.get('kv', 'schedule')).length }));
   check('F4 both plans are gone (also from storage), their scheduled days are removed, records are untouched', st.plans === 4 && st.rows === 4 && !st.a && !st.b && st.logs === 4 && st.db.plans === 4 && st.db.sched === st.sched.length && st.del === true && st.toast.includes('已刪除 2 份'), st);
   const posAfter = await ev(() => { const b = __t.find('刪除勾選的課表').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; });
   check('F5 the delete button stays in the same place', posBefore.join() === posAfter.join(), { posBefore, posAfter });
-  await ev(async () => { document.querySelector('.plan-all input').click(); await __t.sleep(150); });
+  await ev(async () => { document.querySelector('.plan-all input').click(); await __t.idle(150); });
   pg = await ev(() => ({ n: [...document.querySelectorAll('.plan-ck')].filter(c => c.checked).length, del: __t.find('刪除勾選的課表').disabled }));
   check('F6 "select all" ticks every plan', pg.n === 4 && pg.del === false, pg);
-  await ev(async () => { document.querySelector('.plan-all input').click(); await __t.sleep(150); });
+  await ev(async () => { document.querySelector('.plan-all input').click(); await __t.idle(150); });
   check('F7 and unticks them again', (await ev(() => [...document.querySelectorAll('.plan-ck')].filter(c => c.checked).length)) === 0);
-  await ev(async id => { const pl = S.plans.get(id); await __t.go('#/plan/' + id); await __t.click('刪除課表'); await __t.click('刪除', __t.modal()); await __t.sleep(400); }, NEWID);
+  await ev(async id => { const pl = S.plans.get(id); await __t.go('#/plan/' + id); await __t.click('刪除課表'); await __t.click('刪除', __t.modal()); await __t.idle(400); }, NEWID);
   st = await ev(d => ({ plans: S.plans.size, has: S.schedule.has(d), hash: location.hash }), SAT);
   check('F8 deleting a single plan from its page also removes its scheduled day', st.plans === 3 && !st.has && st.hash === '#/plans', st);
 
@@ -196,7 +196,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('G1 the photo block offers "upload my own" next to the library choices', pg.btns.includes('上傳自己的照片') && pg.btns.includes('換一組照片') && pg.imgs.length === 2 && pg.imgs.every(s => s.startsWith(PHOTO)), pg);
   await ev(async () => {
     window.__mk = async (w, hh, type, name) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, w / 2, hh); g.fillStyle = '#36c'; g.fillRect(w / 2, hh / 3, w / 2, hh / 3); const b = await new Promise(r => c.toBlob(r, type, 0.9)); return new File([b], name, { type }); };
-    window.__put = async (file) => { const inp = __t.modal().querySelector('input[type=file]'); const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new Event('change')); for (let i = 0; i < 60; i++) { await __t.sleep(100); if (!__t.modal().querySelector('.ph-add') || !/處理中/.test(__t.modal().textContent)) break; } await __t.sleep(150); };
+    window.__put = async (file) => { const inp = __t.modal().querySelector('input[type=file]'); const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new Event('change')); await __t.idle(1000); await __t.until(() => !__t.modal().querySelector('.ph-add') || !/處理中/.test(__t.modal().textContent), 6000, 25); await __t.idle(150); };
     await __t.click('上傳自己的照片');
   });
   mt = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, add: [...m.querySelectorAll('.ph-add')].map(b => [b.textContent, b.disabled]), foot: [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent) }; });
@@ -207,7 +207,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('G3 two photos chosen: each is shrunk to at most 1280 on the long side and turned into JPEG', mt.dims.length === 2 && mt.dims[0][0] === 1280 && mt.dims[0][1] === 853 && mt.dims[1][0] === 640 && mt.dims[1][1] === 1280 && mt.dims.every(d => d[2] === 'data:image/jpeg;base64'), mt);
   await p.shot(path.join(OUT, 'photo-dialog-1728.png'));
   check('G4 nothing is saved until "Save" is pressed', (await ev(id => !S.exercises.get(id).photos, EX.a)) === true);
-  await ev(async () => { await __t.click('存起來', __t.modal()); await __t.sleep(400); });
+  await ev(async () => { await __t.click('存起來', __t.modal()); await __t.idle(400); });
   st = await ev(async id => { const ex = S.exercises.get(id), db = await DB.get('exercises', id); return { mem: (ex.photos || []).length, db: (db.photos || []).length, bytes: (db.photos || []).reduce((a, x) => a + x.length, 0), page: [...document.querySelectorAll('.illus2 img')].map(i => i.src.slice(0, 15)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent), toast: __t.lastToast(), cat: ex.catalogId, linked: !!catOf(ex) }; }, EX.a);
   check('G5 saved on the exercise (memory and storage); the page now shows the two own photos and one "change my photos" button', st.mem === 2 && st.db === 2 && st.page.length === 2 && st.page.every(s => s === 'data:image/jpeg') && st.btns.join('|') === '換自己的照片' && st.linked, { ...st, bytes: st.bytes });
   await p.shot(path.join(OUT, 'exercise-own-1728.png'));
@@ -218,13 +218,13 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async d => { homeSel.date = d; await __t.go('#/'); }, WED);
   pg = await ev(id => { const row = [...document.querySelectorAll('.hx-row')].find(r => r.getAttribute('href') === '#/exercise/' + id); const im = row && row.querySelector('.hx-thumb img'); return im ? im.getAttribute('src').slice(0, 15) : null; }, EX.a);
   check('G7 the training-plan list uses the own photo', pg === 'data:image/jpeg', pg);
-  await ev(async id => { await __t.go('#/exercise/' + id); await __t.click('換自己的照片'); await __t.click('拿掉', __t.modal().querySelectorAll('.ph-slot')[1]); await __t.click('存起來', __t.modal()); await __t.sleep(300); }, EX.a);
+  await ev(async id => { await __t.go('#/exercise/' + id); await __t.click('換自己的照片'); await __t.click('拿掉', __t.modal().querySelectorAll('.ph-slot')[1]); await __t.click('存起來', __t.modal()); await __t.idle(300); }, EX.a);
   pg = await ev(id => ({ n: S.exercises.get(id).photos.length, one: !!document.querySelector('.illus2.one'), imgs: document.querySelectorAll('.illus2 img').length }), EX.a);
   check('G8 removing one leaves a single, full-width photo', pg.n === 1 && pg.one && pg.imgs === 1, pg);
   await ev(async () => { await __t.click('換自己的照片'); __t.modal().querySelector('.ph-slot .btn').click(); await __put(new File(['not an image'], 'x.jpg', { type: 'image/jpeg' })); });
   mt = await ev(() => ({ toast: __t.lastToast(), imgs: __t.modal().querySelectorAll('.ph-slot > img').length, save: __t.find('存起來', __t.modal()).disabled }));
   check('G9 a file that is not a real photo is refused with a message and the old photo stays', mt.toast.includes('讀不出來') && mt.imgs === 1 && mt.save === false, mt);
-  await ev(async () => { await __t.click('拿掉', __t.modal()); await __t.click('存起來', __t.modal()); await __t.sleep(300); });
+  await ev(async () => { await __t.click('拿掉', __t.modal()); await __t.click('存起來', __t.modal()); await __t.idle(300); });
   pg = await ev(id => ({ has: 'photos' in S.exercises.get(id), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 3)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent) }), EX.a);
   check('G10 removing all own photos goes back to the library photos', !pg.has && pg.imgs.length === 2 && pg.imgs.every(s => s === PHOTO.slice(0, 3)) && pg.btns.includes('上傳自己的照片'), pg);
   if (EX.b) {
@@ -234,7 +234,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     await ev(async () => { await __t.click('從動作庫選一組'); });
     mt = await ev(() => [...__t.modal().querySelectorAll('.modal-foot .btn')].map(b => b.textContent));
     check('G12 the library picker also offers "upload my own"', mt.includes('上傳自己的照片'), mt);
-    await ev(async () => { await __t.click('上傳自己的照片', __t.modal()); __t.modal().querySelectorAll('.ph-add')[0].click(); await __put(await __mk(800, 600, 'image/jpeg', 'c.jpg')); await __t.click('存起來', __t.modal()); await __t.sleep(300); });
+    await ev(async () => { await __t.click('上傳自己的照片', __t.modal()); __t.modal().querySelectorAll('.ph-add')[0].click(); await __put(await __mk(800, 600, 'image/jpeg', 'c.jpg')); await __t.click('存起來', __t.modal()); await __t.idle(300); });
     pg = await ev(id => ({ n: (S.exercises.get(id).photos || []).length, one: !!document.querySelector('.illus2.one') }), EX.b);
     check('G13 uploaded from the picker and shown', pg.n === 1 && pg.one, pg);
   }
@@ -254,13 +254,13 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('H2 the real export writes the scheduled days into the backup', hasExport);
 
   // ---------- I. 開始訓練還是好的 ----------
-  await ev(async d => { homeSel.date = d; await __t.go('#/plans'); await __t.go('#/'); await __t.click('開始訓練'); await __t.sleep(500); }, WED);
+  await ev(async d => { homeSel.date = d; await __t.go('#/plans'); await __t.go('#/'); await __t.click('開始訓練'); await __t.idle(500); }, WED);
   st = await ev(() => ({ hash: location.hash, intrain: document.body.classList.contains('in-train'), log: [...S.logs.values()].filter(l => l.status === 'active').map(l => [l.sessionTitle, l.date, l.items.length]) }));
   check('I1 starting the scheduled session opens the training screen', /^#\/train\//.test(st.hash) && st.log.length === 1 && st.log[0][0] === '自主訓練' && st.log[0][2] === 12, st);
   await ev(async () => { await __t.go('#/'); });
   st = await ev(() => ({ banner: !!document.querySelector('.banner'), btn: document.querySelector('.home .btn-start').textContent }));
   check('I2 back on the plan: the unfinished-session notice and "continue" are shown', st.banner && st.btn === '繼續訓練', st);
-  await ev(async () => { await __t.click('不做了，直接結束'); await __t.sleep(400); });
+  await ev(async () => { await __t.click('不做了，直接結束'); await __t.idle(400); });
   check('I3 ending it without doing anything removes the empty record', (await ev(() => S.logs.size)) === 4 && !(await ev(() => !!document.querySelector('.banner'))));
 
   // ---------- J. 寬度：1728／1280／390 都不會橫向溢出 ----------
@@ -271,14 +271,14 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     for (const [name, hash, pre] of [['home', '#/', TODAY], ['home-train', '#/', WED], ['plans', '#/plans'], ['pick', '#/plans/for/' + TODAY], ['plan', '#/plan/' + (await ev(() => [...S.plans.values()].find(x => x.title === __T.T3).id))]]) {
       await ev(async (hash, pre) => { if (pre) homeSel.date = pre; await __t.go('#/settings'); await __t.go(hash); }, hash, pre || null);
       res[name] = await ev(() => __t.overflow());
-      if (w === 390 && (name === 'plans' || name === 'pick' || name === 'plan')) await ev(async () => { (document.querySelector('.sec') || document.querySelector('.plan-row') || document.querySelector('.day-row')).scrollIntoView(); await __t.sleep(200); });
+      if (w === 390 && (name === 'plans' || name === 'pick' || name === 'plan')) await ev(async () => { (document.querySelector('.sec') || document.querySelector('.plan-row') || document.querySelector('.day-row')).scrollIntoView(); await __t.idle(200); });
       if (w !== 1728 || name === 'home') await p.shot(path.join(OUT, `${name}-${w}.png`));
     }
     const wk = await ev(async d => { homeSel.date = d; await __t.go('#/plans'); await __t.go('#/'); const bs = [...document.querySelectorAll('.wk-btn')]; return { rows: new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size, clipped: bs.filter(b => { const d0 = b.querySelector('.d'); return d0.scrollWidth > d0.clientWidth + 1; }).length, nav: [...document.querySelectorAll('.wk-nav > *')].map(x => Math.round(x.getBoundingClientRect().top)) }; }, TODAY);
     check(`J ${w}px: no sideways overflow on the training plan, plans, pick mode and a plan page; day labels are not cut off`, Object.values(res).every(v => v <= 0) && wk.clipped === 0, { res, wk });
   }
   // ---------- K. 哨子聲（瀏覽器是靜音的，只檢查解得出來、放得出去） ----------
-  st = await ev(async () => { S.settings.sound = true; whistle(); const buf = await _whistle; whistle(true); await __t.sleep(200); return { dur: Math.round(buf.duration * 100) / 100, ch: buf.numberOfChannels, peak: Math.round(Math.max(...buf.getChannelData(0).slice(0, 30000).map(Math.abs)) * 100) / 100, calls: [viewTrain.toString().includes('whistle(true)'), !/beep\(|chime\(/.test(viewTrain.toString())], test: viewSettings.toString().includes('whistle()') }; });
+  st = await ev(async () => { S.settings.sound = true; whistle(); const buf = await _whistle; whistle(true); await __t.idle(200); return { dur: Math.round(buf.duration * 100) / 100, ch: buf.numberOfChannels, peak: Math.round(Math.max(...buf.getChannelData(0).slice(0, 30000).map(Math.abs)) * 100) / 100, calls: [viewTrain.toString().includes('whistle(true)'), !/beep\(|chime\(/.test(viewTrain.toString())], test: viewSettings.toString().includes('whistle()') }; });
   check('K1 the built-in whistle decodes (about 1.5 s, mono, loud enough) and the training screen uses it instead of the beeps', st.dur >= 1.45 && st.dur <= 1.6 && st.ch === 1 && st.peak > 0.6 && st.calls[0] && st.calls[1] && st.test, st);
   // ---------- L. 課表頁：新增課表是標題右邊的一顆按鈕，三種方式在彈出的視窗裡 ----------
   await p.size(1728, 1000);
@@ -294,7 +294,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   const opened = [];
   for (const btn of ['＋ 手動新增', '請 AI 排課表', '給 AI 的提示詞', '＋ 匯入課表']) {
-    opened.push(await ev(async b => { await __t.click('＋ 新增課表'); await __t.click(b, __t.modal()); const all = document.querySelectorAll('#modal-root .modal'); const t = all.length + ':' + all[all.length - 1].querySelector('h2').textContent; all[all.length - 1].querySelector('.modal-x').click(); await __t.sleep(200); return t + ':' + document.querySelectorAll('#modal-root .modal').length; }, btn));
+    opened.push(await ev(async b => { await __t.click('＋ 新增課表'); await __t.click(b, __t.modal()); const all = document.querySelectorAll('#modal-root .modal'); const t = all.length + ':' + all[all.length - 1].querySelector('h2').textContent; all[all.length - 1].querySelector('.modal-x').click(); await __t.idle(200); return t + ':' + document.querySelectorAll('#modal-root .modal').length; }, btn));
   }
   check('L3 each choice closes the chooser and opens its own dialog (one dialog at a time)', opened.join('|') === '1:手動新增課表:0|1:請 AI 排課表:0|1:給 AI 的提示詞:0|1:匯入課表:0', opened);
 
@@ -310,7 +310,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('M2 settings: the rows keep their labels and controls, without a sentence under each', st.hints.length === 0 && st.lines >= 5, st);
 
   // ---------- N. 紀錄頁：今天（左邊球、右邊細節）、右邊固定高度、肌群 ----------
-  await ev(async () => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/stats'); __go17('每日'); await __t.sleep(400); });
+  await ev(async () => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/stats'); __go17('每日'); await __t.idle(400); });
   st = await ev(() => ({ h1: document.querySelector('.rbig h1').textContent, panel: document.querySelectorAll('.rsplit > .rpanel').length, balls: document.querySelectorAll('.rdone-it').length }));
   check('N0 a day without any training: says so, with no balls and no side panel', st.h1 === '今天還沒運動' && st.panel === 0 && st.balls === 0, st);
   const info = await ev(async () => {
@@ -325,13 +325,13 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); let n = 0;
     const t = setInterval(() => { g.fillStyle = n++ % 2 ? '#135' : '#531'; g.fillRect(0, 0, 160, 90); }, 40);
     const rec = new MediaRecorder(c.captureStream(15)); const parts = []; rec.ondataavailable = e => parts.push(e.data);
-    const done = new Promise(r => { rec.onstop = r; }); rec.start(); await __t.sleep(800); rec.stop(); await done; clearInterval(t);
+    const done = new Promise(r => { rec.onstop = r; }); rec.start(); await __t.sleep(800); /* 錄 0.8 秒的影片：真的要等這麼久 */ rec.stop(); await done; clearInterval(t);
     const blob = new Blob(parts, { type: rec.mimeType || 'video/webm' });
     await addVideo(S.exercises.get(id), blob, { source: 'upload', durationSec: 1 });
     return { size: blob.size, n: videosOf(id).length };
   }, info.ids[2]);
   const rectsOf = sel => ev(sel => JSON.stringify([...document.querySelectorAll(sel)].map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })), sel);
-  const tab = t => ev(async t => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/settings'); await __t.go('#/stats'); __go17(t); await __t.sleep(500); window.scrollTo(0, 0); await __t.sleep(100); }, t);
+  const tab = t => ev(async t => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/settings'); await __t.go('#/stats'); __go17(t); await __t.idle(500); window.scrollTo(0, 0); await __t.idle(100); }, t);
   const panelInfo = () => ev(() => { const pn = document.querySelector('.rsplit > .rpanel'), big = document.querySelector('.rmain > :first-child').getBoundingClientRect(), a = pn.getBoundingClientRect(), sc = pn.querySelector('.rpanel-scroll');
     return { top: Math.round(a.top - big.top), bottom: Math.round(innerHeight - a.bottom), h: Math.round(a.height), oy: getComputedStyle(sc).overflowY, scrollH: sc.scrollHeight, clientH: sc.clientHeight, pageScroll: document.documentElement.scrollHeight - innerHeight, fixed: pn.style.height, inLeft: !!document.querySelector('.rmain .rbig') }; });
   await tab('每日');
@@ -343,13 +343,15 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('N2 the side panel starts level with the title, ends inside the window, and its content scrolls inside it (the page itself does not scroll)', pi.top === 0 && pi.bottom >= 0 && pi.oy === 'auto' && pi.scrollH > pi.clientH && pi.pageScroll <= 0 && pi.inLeft, pi);
   await p.shot(path.join(OUT, 'rec-today-1728.png'));
   const leftBefore = await rectsOf('.rbig, .rdone-it, .rrest, .rlinks, .rsplit > .rpanel');
-  await ev(async () => { document.querySelectorAll('.rdone button.rdone-it')[2].click(); await __t.sleep(1200); });
+  await ev(async () => { document.querySelectorAll('.rdone button.rdone-it')[2].click();
+    // 等右邊換成那個動作、兩張示範照片載好、影片筆記讀得到長度（以前固定等 1.2 秒）
+    await __t.until(() => { const pn = document.querySelector('.rsplit > .rpanel'), v = pn && pn.querySelector('video'), im = pn ? [...pn.querySelectorAll('.rsec .illus2 img')] : []; return im.length === 2 && im.every(i => i.complete && i.naturalWidth > 0) && v && v.readyState >= 1; }, 15000, 25); await __t.idle(300); });   // 上限放寬：機器很忙時影片要讀比較久；好了就往下，平常不會等滿
   st = await ev(() => { const pn = document.querySelector('.rsplit > .rpanel'), v = pn.querySelector('video');
     return { h2: pn.querySelector('h2').textContent, sel: [...document.querySelectorAll('.rdone-it.sel b')].map(b => b.textContent), sets: [...pn.querySelectorAll('.rset')].map(r => r.textContent), imgs: [...pn.querySelectorAll('.rsec .illus2 img')].map(i => i.complete && i.naturalWidth > 0), video: v ? [v.readyState >= 1, v.src.startsWith('blob:'), v.muted || v.paused] : null,
       chips: [...pn.querySelectorAll('.rmus .chip')].map(c => c.textContent), on: [...new Set([...pn.querySelectorAll('.rmus .bm-g.on')].map(g => g.dataset.key))].sort(), links: [...pn.querySelectorAll('.rsec a.rlink')].map(a => a.textContent), scrollTop: pn.querySelector('.rpanel-scroll').scrollTop }; });
   check('N3 picking another ball changes only the right side: its sets one by one, two demo photos, its own video note, and the muscles it trains (chips + small figure)', st.h2 === info.names[2] && st.sel.join() === info.names[2] && st.sets.length === info.sets[2] && /^第 1 組\d+ 下/.test(st.sets[0]) && st.imgs.length === 2 && st.imgs.every(Boolean) && st.video && st.video[0] && st.video[1] && st.video[2] && st.chips.join('|') === '大腿前側|臀部' && st.on.join() === 'glute,quad' && st.links.join() === '看這個動作的影片筆記', st);
   check('N4 nothing on the left (title, balls, links) and the panel box itself moves when another ball is picked', (await rectsOf('.rbig, .rdone-it, .rrest, .rlinks, .rsplit > .rpanel')) === leftBefore);
-  await ev(async () => { document.querySelector('.rsplit > .rpanel .rpanel-scroll').scrollTop = 9999; await __t.sleep(300); });
+  await ev(async () => { document.querySelector('.rsplit > .rpanel .rpanel-scroll').scrollTop = 9999; await __t.idle(300); });
   await p.shot(path.join(OUT, 'rec-today-ball3-bottom-1728.png'));
   await ev(async () => { await __t.go('#/'); });
   check('N5 leaving the records page removes the video player', (await ev(() => document.querySelectorAll('video').length)) === 0);
@@ -359,7 +361,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   const days = await ev(() => [...document.querySelectorAll('button.rcal-d')].map(b => b.textContent));
   const monthBefore = await rectsOf('.rbig, .rcal, .rnav-b, .rsplit > .rpanel');
   st = { first: await ev(() => document.querySelector('.rpanel .rbig-eye').textContent) };
-  if (days.length > 1) { await ev(async () => { document.querySelector('button.rcal-d:not(.sel)').click(); await __t.sleep(400); }); st.second = await ev(() => document.querySelector('.rpanel .rbig-eye').textContent); }
+  if (days.length > 1) { await ev(async () => { document.querySelector('button.rcal-d:not(.sel)').click(); await __t.idle(400); }); st.second = await ev(() => document.querySelector('.rpanel .rbig-eye').textContent); }
   st.same = (await rectsOf('.rbig, .rcal, .rnav-b, .rsplit > .rpanel')) === monthBefore; st.pi = pi; st.days = days;
   st.scrolls = await ev(() => { const sc = document.querySelector('.rpanel .rpanel-scroll'); sc.scrollTop = 60; return [sc.scrollTop, sc.scrollHeight > sc.clientHeight, document.querySelector('.rpanel .rpanel-top h2').getBoundingClientRect().top > 0]; });
   check('N6 month: the day panel is level with the title, keeps the same box when another day is picked, and a long day scrolls inside it', pi.top === 0 && pi.bottom >= 0 && pi.oy === 'auto' && pi.pageScroll <= 0 && st.same && (days.length < 2 || st.first !== st.second) && st.scrolls[1] && st.scrolls[0] === 60, st);
@@ -390,13 +392,13 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('N10 muscle view: the list panel is level with the title and scrolls inside', pi.top === 0 && pi.bottom >= 0 && pi.oy === 'auto' && pi.pageScroll <= 0, pi);
   await p.shot(path.join(OUT, 'rec-muscle-1728.png'));
   const musRects = await rectsOf('.bm, .bm-fig, .rnav-b, .bm-legend, .rsplit > .rpanel');
-  st = await ev(async () => { document.querySelector('.rmain .bm-g[data-key="glute"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await __t.sleep(200); const a = { row: [...document.querySelectorAll('.mrow.sel b')].map(b => b.textContent), fig: [...new Set([...document.querySelectorAll('.bm-g.sel')].map(g => g.dataset.key))] };
-    [...document.querySelectorAll('.mrow')].find(r => r.querySelector('b').textContent === '大腿前側').click(); await __t.sleep(200); a.row2 = [...document.querySelectorAll('.mrow.sel b')].map(b => b.textContent); a.fig2 = [...new Set([...document.querySelectorAll('.bm-g.sel')].map(g => g.dataset.key))]; return a; });
+  st = await ev(async () => { document.querySelector('.rmain .bm-g[data-key="glute"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await __t.idle(200); const a = { row: [...document.querySelectorAll('.mrow.sel b')].map(b => b.textContent), fig: [...new Set([...document.querySelectorAll('.bm-g.sel')].map(g => g.dataset.key))] };
+    [...document.querySelectorAll('.mrow')].find(r => r.querySelector('b').textContent === '大腿前側').click(); await __t.idle(200); a.row2 = [...document.querySelectorAll('.mrow.sel b')].map(b => b.textContent); a.fig2 = [...new Set([...document.querySelectorAll('.bm-g.sel')].map(g => g.dataset.key))]; return a; });
   check('N11 clicking a part of the figure marks its row, and clicking a row marks the part on the figure', st.row.join() === '臀部' && st.fig.join() === 'glute' && st.row2.join() === '大腿前側' && st.fig2.join() === 'quad', st);
-  await ev(async () => { await __t.click('上一週'); await __t.sleep(300); });
+  await ev(async () => { await __t.click('上一週'); await __t.idle(300); });
   mus = await readMus(); exp = await expectMus(-7);
   check('N12 previous week: counts match that week\'s records, and the figure, the week buttons and the panel stay exactly where they were', musOk(mus, exp) && mus.title === `這一週練到 ${Object.keys(exp.t).length} 個部位` && (await rectsOf('.bm, .bm-fig, .rnav-b, .bm-legend, .rsplit > .rpanel')) === musRects, { mus, exp });
-  await ev(async () => { await __t.click('上一週'); await __t.click('上一週'); await __t.click('上一週'); await __t.click('上一週'); await __t.click('上一週'); await __t.sleep(300); });
+  await ev(async () => { await __t.click('上一週'); await __t.click('上一週'); await __t.click('上一週'); await __t.click('上一週'); await __t.click('上一週'); await __t.idle(300); });
   mus = await readMus();
   check('N13 a week with no training: all parts grey, every row says not trained, nothing moves', mus.on.length === 0 && mus.rows.every(r => r[1] === '沒練到') && /沒有運動/.test(mus.title) && (await rectsOf('.bm, .bm-fig, .rnav-b, .bm-legend, .rsplit > .rpanel')) === musRects, mus);
   st = await ev(() => Object.fromEntries(['握力', '臀部外側', '心肺', '肩頸', '背部', '腹部', '大腿內側', '上臂後側', '腳踝', '肩膀後側', '胸椎', '平衡', '全身', '前臂', '手臂'].map(t => [t, muscleKeys(t).join('+')])));
@@ -421,23 +423,23 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   let dy = await dayState(); const navA = await navRects();
   check('O1 daily view starts on today: a date row on top (previous day / date / next day), next day is off because it is the future', dy.date === TODAY && dy.max === TODAY && dy.btns.join('|') === '前一天|後一天(off)' && dy.mid.endsWith('今天') && dy.balls === 5 && dy.panel === 1, dy);
   const topA = dy.h1Top, subA = dy.subH;
-  await ev(async () => { await __t.click('前一天'); await __t.sleep(300); });
+  await ev(async () => { await __t.click('前一天'); await __t.idle(300); });
   dy = await dayState();
   const yest = add(TODAY, -1), prevWork = await ev(d => [...new Set([...S.logs.values()].filter(logHasWork).map(l => l.date))].filter(k => k < d).sort().pop(), yest);
   check('O2 previous day: shows that day (no training → says so, no balls, no panel, links to the trainings before and after); the date row, the title line and the line under it stay where they were', dy.date === yest && dy.h1 === '這一天沒有運動' && dy.balls === 0 && dy.panel === 0 && dy.btns.join('|') === '前一天|後一天' && dy.mid.endsWith('回到今天') && dy.links.some(t => t.startsWith('上一次運動：')) && dy.links.some(t => t.startsWith('下一次運動：')) && (await navRects()) === navA && dy.h1Top === topA && dy.subH === subA, dy);
   await p.shot(path.join(OUT, 'rec-daily-empty-1728.png'));
-  await ev(async () => { [...document.querySelectorAll('.rmain > .rlinks > *')].find(x => x.textContent.startsWith('上一次運動：')).click(); await __t.sleep(400); });
+  await ev(async () => { [...document.querySelectorAll('.rmain > .rlinks > *')].find(x => x.textContent.startsWith('上一次運動：')).click(); await __t.idle(400); });
   dy = await dayState();
   const prevN = await ev(d => [...S.logs.values()].filter(l => l.date === d).flatMap(l => l.items).filter(i => i.sets.length).length, prevWork);
   check('O3 "previous training" jumps to that day: its balls and its side panel appear, the date row has not moved', dy.date === prevWork && dy.balls === prevN && prevN > 0 && dy.panel === 1 && dy.h1 === '這一天有運動' && (await navRects()) === navA && dy.h1Top === topA, { dy, prevWork, prevN });
   await p.shot(path.join(OUT, 'rec-daily-past-1728.png'));
-  await ev(async d => { const i = document.querySelector('.rday-date'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.sleep(400); }, D2_OLD);
+  await ev(async d => { const i = document.querySelector('.rday-date'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(400); }, D2_OLD);
   dy = await dayState();
   check('O4 picking a date in the date box shows that day', dy.date === D2_OLD && dy.day === D2_OLD && dy.balls > 0, dy);
-  await ev(async d => { const i = document.querySelector('.rday-date'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.sleep(400); }, add(TODAY, 3));
+  await ev(async d => { const i = document.querySelector('.rday-date'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(400); }, add(TODAY, 3));
   dy = await dayState();
   check('O5 a future date is not accepted (falls back to today)', dy.date === TODAY && dy.day === null, dy);
-  await ev(async () => { await __t.click('前一天'); await __t.click('前一天'); await __t.click('回到今天'); await __t.sleep(300); });
+  await ev(async () => { await __t.click('前一天'); await __t.click('前一天'); await __t.click('回到今天'); await __t.idle(300); });
   dy = await dayState();
   check('O6 "back to today" returns to today', dy.date === TODAY && dy.balls === 5, dy);
 
@@ -447,21 +449,21 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     return { n: rows.length, links: rows.filter(r => r.tagName === 'A').length, href: rows[0].getAttribute('href'), id: [...S.logs.values()].find(l => l.date === statsState.sub || l.date === ymd()).items[0].exerciseId, arrows: pn.querySelectorAll('.rplist a.rpitem > svg').length, eye: pn.querySelector('.rbig-eye').textContent, more: [...pn.querySelectorAll('.rlinks > *')].map(x => x.textContent) }; });
   check('P1 in the day panel every exercise row (done or not) is a link to that exercise', st.n === 12 && st.links === 12 && st.arrows === 12 && /^#\/exercise\/.+/.test(st.href) && st.more.join('|') === '到每日看這一天|修改這一天的紀錄', st);
   const eyeBefore = st.eye;
-  await ev(async () => { document.querySelector('.rsplit > .rpanel .rplist').scrollIntoView(); const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 0; document.querySelectorAll('.rplist a.rpitem')[2].click(); await __t.sleep(500); });
+  await ev(async () => { document.querySelector('.rsplit > .rpanel .rplist').scrollIntoView(); const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 0; document.querySelectorAll('.rplist a.rpitem')[2].click(); await __t.idle(500); });
   st = await ev(() => ({ hash: location.hash, h1: document.querySelector('#main h1').textContent, back: document.querySelector('#back-btn').disabled, label: document.querySelector('#back-btn').textContent.trim(), tab: (document.querySelector('#tabs .tab.on') || {}).textContent }));
   check('P2 clicking a row opens that exercise\'s page, and the "back" button is available', st.hash === '#/exercise/' + info.ids[2] && st.h1 === info.names[2] && st.back === false && st.label === '上一頁', st);
   await p.shot(path.join(OUT, 'exercise-back-1728.png'));
-  await ev(async () => { document.querySelector('#back-btn').click(); await __t.sleep(600); });
+  await ev(async () => { document.querySelector('#back-btn').click(); await __t.idle(600); });
   st = await ev(() => ({ hash: location.hash, tab: statsState.tab, on: document.querySelector('.rtab.on').textContent.trim(), eye: (document.querySelector('.rsplit > .rpanel .rbig-eye') || {}).textContent }));
   check('P3 "back" returns to the records page exactly as it was (same view, same day in the panel)', st.hash === '#/stats' && st.tab === 'month' && st.on === '月' && st.eye === eyeBefore, st);
-  await ev(async () => { await __t.click('到每日看這一天'); await __t.sleep(400); });
+  await ev(async () => { await __t.click('到每日看這一天'); await __t.idle(400); });
   dy = await dayState();
   check('P4 "see this day in the daily view" opens the daily view on that day', (await ev(() => statsState.tab)) === 'today' && eyeBefore.includes(`${+FROZEN.slice(5, 7)} 月`) && dy.balls > 0 && dy.panel === 1, dy);
-  await ev(async () => { await __t.go('#/library'); await __t.sleep(300); window.scrollTo(0, 640); await __t.sleep(150); });
+  await ev(async () => { await __t.go('#/library'); await __t.idle(300); window.scrollTo(0, 640); await __t.idle(150); });
   const yLib = await ev(() => window.scrollY);
-  await ev(async () => { const a = [...document.querySelectorAll('#main a[href^="#/exercise/"], #main a[href^="#/catalog/"]')].find(x => x.getBoundingClientRect().top > 0); a.click(); await __t.sleep(500); });
+  await ev(async () => { const a = [...document.querySelectorAll('#main a[href^="#/exercise/"], #main a[href^="#/catalog/"]')].find(x => x.getBoundingClientRect().top > 0); a.click(); await __t.idle(500); });
   const yAfter = await ev(() => [location.hash.slice(0, 5), window.scrollY]);
-  await ev(async () => { document.querySelector('#back-btn').click(); await __t.sleep(700); });
+  await ev(async () => { document.querySelector('#back-btn').click(); await __t.idle(700); });
   st = await ev(() => ({ hash: location.hash, y: window.scrollY }));
   check('P5 "back" also puts the page back at the place it was scrolled to (a new page starts at the top)', yLib > 300 && yAfter[1] === 0 && st.hash === '#/library' && Math.abs(st.y - yLib) <= 2, { yLib, yAfter, st });
   {
@@ -469,12 +471,12 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     const a = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, !!document.querySelector('#back-btn svg')]);
     await q.ev(async () => { await __t.go('#/plans'); });
     const b = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, location.hash]);
-    await q.ev(async () => { document.querySelector('#back-btn').click(); await __t.sleep(500); });
+    await q.ev(async () => { document.querySelector('#back-btn').click(); await __t.idle(500); });
     const c = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, location.hash, !!document.querySelector('.home')]);
-    await q.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings'); document.querySelector('#back-btn').click(); await __t.sleep(500); });
+    await q.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings'); document.querySelector('#back-btn').click(); await __t.idle(500); });
     const d = await q.ev(() => [document.querySelector('#back-btn').disabled, navIdx, location.hash]);
     const banner = await q.ev(async () => { await __t.go('#/'); return document.querySelector('.home').textContent.includes('存在瀏覽器的儲存區，不在這個資料夾裡') && !document.querySelector('.home').textContent.includes('只存在這個瀏覽器裡'); });
-    await q.size(390, 844); await q.ev(async () => { await __t.go('#/stats'); await __t.sleep(300); }); await q.shot(path.join(OUT, 'm-topbar-390.png'));
+    await q.size(390, 844); await q.ev(async () => { await __t.go('#/stats'); await __t.idle(300); }); await q.shot(path.join(OUT, 'm-topbar-390.png'));
     const ph = await q.ev(() => ({ overflow: __t.overflow(), back: Math.round(document.querySelector('#back-btn').getBoundingClientRect().width) > 40 }));
     check('P6 freshly opened: "back" is off; after going to another page it is on; pressing it returns and turns it off again; it follows the browser history', a[0] === true && a[1] === 0 && a[2] && b[0] === false && b[1] === 1 && c[0] === true && c[1] === 0 && c[3] && d[0] === false && d[1] === 1 && d[2] === '#/stats' && q.errs.length === 0 && ph.overflow <= 0 && ph.back, { a, b, c, d, ph, errs: q.errs });
     check('R1 the backup reminder says where the data is (browser storage, not this folder)', banner === true);
