@@ -20,7 +20,7 @@ const HELP = () => {
   const PF = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'plan-format.mjs')).href);
   const be = await backend(PORT, { site: DEPLOY_DIR });
   const help = async p => { await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
-  const A = await open(be.url + '/', 'promptA', { plans: 0 });
+  const A = await open(be.url + '/#/about', 'promptA', { plans: 0 });   // 首頁（還沒登入）是介紹頁；說明頁在 #/about
   await help(A);
 
   // ---------- 說明頁：沒有多出「要知道的事」那種卡片，三種寬度都不會橫向溢出 ----------
