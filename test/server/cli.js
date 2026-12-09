@@ -897,6 +897,102 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && /\n  exercises alias <動作的 id 或名稱> \[--add 名稱 \.\.\.\]/.test(hO.out) && hP.out.includes('動作是照名稱對的') && hP.out.includes('similar'),
     [eNone.err, eTaken.err, eTaken2.err, eNothing.err, eNoName.err, eSub.err, eBoth.err, eLong.err, eMany.err, eFull.err, eWho.err, eOut.err, errWrites, sim.out || sim.err, simT.err, simT2.out || simT2.err]);
   }
+  // ---------- N32–N35 Garmin 重訓的每一組（activities add 帶著 exerciseSets） ----------
+  {   // 自己一個範圍：裡面的名字不跟別段撞；資料都是編的
+  const recsOf = async (u, st) => (await rawList(`users/${u}/${st}`)).map(d => JSON.parse(d.f.d));
+  const gmt = (day, h, m, s) => `${day}T${pad(h)}:${pad(m)}:${pad(s)}.0`;
+  const GD = F(-6);
+  let mi = 0;
+  const SA = (m, s, dur, reps, g, cat, name) => ({ setType: 'ACTIVE', startTime: gmt(GD, 2, m, s), duration: dur, repetitionCount: reps, weight: g, messageIndex: mi++, exercises: [{ category: cat, name, probability: 100 }] });
+  const SR = (m, s, dur) => ({ setType: 'REST', startTime: gmt(GD, 2, m, s), duration: dur, repetitionCount: null, weight: null, messageIndex: mi++, exercises: [] });
+  const SETS = [SA(0, 0, 30, 10, 30000, 'SQUAT', null), SR(0, 30, 60), SA(1, 30, 30, 10, 32300, 'SQUAT', null), SR(2, 0, 60),
+    SA(3, 0, 40, 0, null, 'UNKNOWN', 'UNKNOWN'), SR(3, 40, 30), SA(4, 10, 20, 8, 0, 'PUSH_UP', 'PUSH_UP'), SR(4, 30, 30), SA(5, 0, 45, null, null, 'UNKNOWN', null), SA(6, 0, 25, 6, 50000, 'DEADLIFT', 'BARBELL_DEADLIFT')];
+  const GS = { activityId: 94000000001, activityName: '週末重訓', startTimeLocal: GD + ' 10:00:00', startTimeGMT: GD + ' 02:00:00', activityType: { typeKey: 'strength_training' }, duration: 420, averageHR: 108, maxHR: 131, calories: 95, exerciseSets: SETS };
+  const WALK = { activityId: 94000000002, activityName: '散步', startTimeLocal: GD + ' 17:00:00', activityType: { typeKey: 'walking' }, distance: 1500, duration: 1200 };
+  await seedRec(bao.uid, 'exercises', { id: 'bao-squat', name: '深蹲', bodyParts: ['腿'] });   // 本人動作庫裡已經有的：照名稱對到
+  const sF = file('garmin-sets.json', [GS, WALK]);
+  let gm = P.log.length;
+  const dry = await run('bao', ['activities', 'add', sF, '--dry-run']), dryW = commits(gm).length, dryLogs = (await recsOf(bao.uid, 'logs')).filter(l => l.source === 'garmin').length;
+  check('N32 activities add --dry-run with a Garmin strength activity carrying exerciseSets: prints a short summary in text (activities, the record it would write, exercises, sets, new exercises) and writes nothing',
+    dry.code === 0 && dry.json === null && dryW === 0 && dryLogs === 0 && /^試算，沒有存：活動新增 2 筆、更新 0 筆、不變 0 筆\n/.test(dry.out) && dry.out.includes('訓練紀錄會寫 1 筆') && dry.out.includes('5 個動作（認得的 3 個、未辨識的 2 段）')
+    && dry.out.includes('在做的 6 組（數到下數 4、計時 2、有重量 3、未辨識 2），休息 4 段') && dry.out.includes('新建 2 個（伏地挺身、槓鈴硬舉）') && dry.out.includes('對到已有的 1 個（深蹲）'), dry.out || dry.err);
+  gm = P.log.length;
+  r = await run('bao', ['activities', 'add', sF]);
+  const cmG = commits(gm), wG = cmG.length === 1 ? JSON.parse(cmG[0].body).writes.map(w => (w.delete ? 'del ' + w.delete : 'set ' + w.set).replace(bao.uid, 'ME')) : [];
+  const acts = await recsOf(bao.uid, 'activities'), gAct = acts.find(x => x.id === 'garmin-94000000001'), walkA = acts.find(x => x.id === 'garmin-94000000002');
+  const gLog = (await recsOf(bao.uid, 'logs')).find(l => l.id === 'log-garmin-94000000001'), exs = await recsOf(bao.uid, 'exercises');
+  check('N33 activities add writes, in one commit, the new exercises, both activities and one plan-less workout record for the strength one (spanning the watch activity), linked both ways; the unrecognised runs get no exercise of their own in the library (activity.logId ↔ log.sourceId / activityId); the walk gets no record; weights in kilograms to 0.5, rests on the set before, unrecognised runs numbered',
+    r.code === 0 && r.json.added === 2 && eq(r.json.logs, { written: 1, unchanged: 0, ids: ['log-garmin-94000000001'] }) && eq(r.json.sets, { activities: 1, logs: 1, items: 5, named: 3, unnamed: 2, sets: 6, rest: 4, reps: 4, timed: 2, weighted: 3, unknownSets: 2 })
+    && eq(r.json.exercises.created.map(e => e.id), ['garmin-push-up', 'garmin-barbell-deadlift']) && !exs.some(e => e.id === 'garmin-unknown') && eq(r.json.exercises.matched.map(m => [m.garmin, m.id]), [['SQUAT', 'bao-squat']])
+    && r.json.activities.some(a => a.id === 'garmin-94000000001' && a.logId === 'log-garmin-94000000001') && !r.json.activities.find(a => a.id === 'garmin-94000000002').logId
+    && eq(wG, ['set users/ME/exercises/garmin-push-up', 'del users/ME/gone/exercises_garmin-push-up', 'set users/ME/exercises/garmin-barbell-deadlift', 'del users/ME/gone/exercises_garmin-barbell-deadlift',
+      'set users/ME/activities/garmin-94000000001', 'del users/ME/gone/activities_garmin-94000000001', 'set users/ME/activities/garmin-94000000002', 'del users/ME/gone/activities_garmin-94000000002', 'set users/ME/logs/log-garmin-94000000001', 'del users/ME/gone/logs_log-garmin-94000000001'])
+    && gAct && gAct.logId === 'log-garmin-94000000001' && gAct.type === 'strength' && gAct.avgHr === 108 && walkA && !('logId' in walkA)
+    && gLog && gLog.planId === null && gLog.sessionTitle === 'Garmin' && gLog.planTitle === '週末重訓' && gLog.status === 'done' && gLog.backfilled === false && gLog.source === 'garmin' && gLog.sourceId === '94000000001' && gLog.activityId === 'garmin-94000000001' && gLog.date === GD
+    && eq(gLog.items.map(i => [i.exerciseId, i.name, i.unnamed || 0, i.sets.map(x => [x.reps, x.durationSec, x.weightKg, x.restSec || 0])]), [
+      ['bao-squat', '深蹲', 0, [[10, null, 30, 60], [10, null, 32.5, 60]]], ['garmin-unknown', '未辨識的動作 1', 1, [[null, 40, 0, 30]]], ['garmin-push-up', '伏地挺身', 0, [[8, null, 0, 30]]],
+      ['garmin-unknown', '未辨識的動作 2', 2, [[null, 45, 0, 0]]], ['garmin-barbell-deadlift', '槓鈴硬舉', 0, [[6, null, 50, 0]]]])
+    && gLog.startedAt === new Date(Date.parse(GD + 'T02:00:00Z')).toISOString() && gLog.endedAt === new Date(Date.parse(GD + 'T02:07:00Z')).toISOString() && exs.some(e => e.id === 'garmin-barbell-deadlift' && eq(e.aliases, ['Barbell Deadlift'])),
+    [r.err, r.json && r.json.sets, wG, gLog && gLog.items.map(i => i.name)]);
+  // 本人在網頁上把「未辨識的動作 1」改名、寫了筆記；Garmin 那邊後來改了一組的下數。再上傳一次
+  const renamed = JSON.parse(JSON.stringify(gLog));
+  Object.assign(renamed.items[1], { exerciseId: 'bao-squat', name: '深蹲', note: '其實是深蹲' }); delete renamed.items[1].unnamed; renamed.note = '腿很酸';
+  await seedRec(bao.uid, 'logs', renamed);
+  gm = P.log.length;
+  const same = await run('bao', ['activities', 'add', sF]), sameW = commits(gm).length;
+  SETS[0].repetitionCount = 12;
+  const sF2 = file('garmin-sets2.json', [GS, WALK]);
+  gm = P.log.length;
+  const upd = await run('bao', ['activities', 'add', sF2]), updW = commits(gm), gLog2 = (await recsOf(bao.uid, 'logs')).find(l => l.id === 'log-garmin-94000000001');
+  const nLogs = (await recsOf(bao.uid, 'logs')).filter(l => l.sourceId === '94000000001').length;
+  const summ = await run('bao', ['activities', 'add', file('garmin-summary.json', [{ ...GS, exerciseSets: undefined }])]), gAct2 = (await recsOf(bao.uid, 'activities')).find(x => x.id === 'garmin-94000000001');
+  check('N34 uploading the same file again writes nothing; when Garmin\'s numbers change the record is replaced (never a second one) and the name and notes the person changed in the app stay; uploading only the summary later keeps the link',
+    same.code === 0 && same.json.unchanged === 2 && eq(same.json.logs, { written: 0, unchanged: 1, ids: [] }) && sameW === 0
+    && upd.code === 0 && upd.json.updated === 0 && upd.json.logs.written === 1 && updW.length === 1 && nLogs === 1
+    && gLog2.items[0].sets[0].reps === 12 && gLog2.items[1].exerciseId === 'bao-squat' && gLog2.items[1].note === '其實是深蹲' && !gLog2.items[1].unnamed && gLog2.note === '腿很酸' && gLog2.items[3].unnamed === 2
+    && summ.code === 0 && summ.json.unchanged === 1 && !summ.json.logs && gAct2.logId === 'log-garmin-94000000001',
+    [same.json, upd.json && upd.json.logs, nLogs, summ.json]);
+  const lg = await run('bao', ['logs', '--since', GD, '--until', GD]), lgT = await run('bao', ['logs', '--since', GD, '--until', GD, '--text']), dy = await run('bao', ['day', '--date', GD]);
+  const bs = await run('bao', ['bests', '--type', 'strength']), sm = await run('bao', ['summary', '--weeks', '2', '--text']);
+  const badS = await run('bao', ['activities', 'add', file('garmin-bad.json', [{ ...GS, exerciseSets: '每一組' }])]), hA = await run('bao', ['help', 'activities']);
+  const gl = lg.json && lg.json.logs.find(l => l.id === 'log-garmin-94000000001');
+  check('N35 the record reads back everywhere without a plan: logs (planId null, source, unrecognised marked), logs --text and summary --text (no 計畫 part, nothing undefined), day (the record and its activity with logId), bests (the unrecognised run left out); exerciseSets that is not a list is refused; help activities explains exerciseSets and --dry-run',
+    lg.code === 0 && gl && gl.planId === null && gl.source === 'garmin' && gl.activityId === 'garmin-94000000001' && gl.items[3].unnamed === true && gl.items[0].planned === null && eq(gl.items[0].sets[1], { reps: 10, weightKg: 32.5, elapsedSec: 30, restSec: 60 })
+    && lgT.code === 0 && lgT.out.includes('bao-squat 深蹲：實際 2 組：12、10 下・30 / 32.5 公斤') && lgT.out.includes('未辨識的動作 2：實際 1 組：45 秒') && !/undefined|NaN|計畫 ；/.test(lgT.out + sm.out)
+    && dy.code === 0 && dy.json.logs.some(l => l.id === 'log-garmin-94000000001') && dy.json.activities.some(a => a.id === 'garmin-94000000001' && a.logId === 'log-garmin-94000000001')
+    && bs.code === 0 && !bs.json.strength.some(x => x.exerciseId === 'garmin-unknown') && bs.json.strength.some(x => x.exerciseId === 'garmin-barbell-deadlift' && x.value === 50)
+    && sm.code === 0 && !sm.out.includes('garmin-unknown')
+    && badS.code === 1 && badS.ej.code === 'invalid' && /exerciseSets/.test(JSON.stringify(badS.ej))
+    && hA.code === 0 && ['exerciseSets', '--dry-run', '未辨識的動作', 'garmin_sets.py'].every(t => hA.out.includes(t)),
+    [lgT.out.slice(0, 600), sm.out.slice(-300), badS.err, bs.json && bs.json.strength.map(x => x.exerciseId)]);
+
+  // 本人在網頁上把兩段「未辨識的動作」（第 2、4 個，中間隔著伏地挺身；第 2 個在 N34 改過一次名）都改成同一個動作
+  const cur = (await recsOf(bao.uid, 'logs')).find(l => l.id === 'log-garmin-94000000001');
+  for (const it of [cur.items[1], cur.items[3]]) { it.exerciseId = 'bao-hold'; it.name = '靠牆支撐'; it.bodyParts = ['大腿前側']; delete it.unnamed; }
+  await seedRec(bao.uid, 'exercises', { id: 'bao-hold', name: '靠牆支撐', bodyParts: ['大腿前側'] });
+  await seedRec(bao.uid, 'logs', cur);
+  const sm2 = await run('bao', ['summary', '--weeks', '2']), smT2 = await run('bao', ['summary', '--weeks', '2', '--text']), lg2 = await run('bao', ['logs', '--since', GD, '--until', GD]), bs2 = await run('bao', ['bests', '--type', 'strength']);
+  const hold = sm2.json && sm2.json.exercises.find(e => e.exerciseId === 'bao-hold'), gl2 = lg2.json && lg2.json.logs.find(l => l.id === 'log-garmin-94000000001');
+  check('N36 two segments renamed to the same exercise (with push-ups in between) both count: summary says done once with both sets, logs keep them as two separate items in their order, bests look at both',
+    sm2.code === 0 && hold && hold.times === 1 && hold.last === '2 組：40、45 秒' && smT2.out.includes('bao-hold 靠牆支撐：做過 1 次') && smT2.out.includes('實際 2 組：40、45 秒')
+    && gl2 && eq(gl2.items.map(i => i.exerciseId), ['bao-squat', 'bao-hold', 'garmin-push-up', 'bao-hold', 'garmin-barbell-deadlift']) && gl2.items[1].sets.length === 1 && gl2.items[3].sets.length === 1
+    && bs2.code === 0 && bs2.json.strength.some(x => x.exerciseId === 'bao-hold' && x.value === 45),
+    [hold, gl2 && gl2.items.map(i => i.exerciseId), bs2.json && bs2.json.strength.filter(x => x.exerciseId === 'bao-hold')]);
+
+  // 上次匯入到哪裡：garmin_sets.py 平常只抓比它新的、不抓刪掉的
+  const gl0 = await run('bao', ['activities', 'garmin-last']);
+  const rmW = await run('bao', ['activities', 'remove', 'garmin-94000000002']), gl1 = await run('bao', ['activities', 'garmin-last']);
+  const backW = await run('bao', ['activities', 'add', file('garmin-walk.json', [WALK])]), gl3 = await run('bao', ['activities', 'garmin-last']), none = await run('an', ['activities', 'garmin-last']);
+  const badSub = await run('bao', ['activities', 'garmin-lastt']), hA2 = await run('bao', ['help', 'activities']);
+  check('N37 activities garmin-last: the newest Garmin activity whose sets were imported (lastId) and the Garmin activities deleted in HomeGym; a deletion is listed, adding it again on purpose brings it back and takes it off the list; someone with no per-set import gets null; help explains it',
+    gl0.code === 0 && eq(gl0.json, { lastId: '94000000001', lastDate: GD, logs: 1, deleted: [] })
+    && rmW.code === 0 && gl1.code === 0 && eq(gl1.json, { lastId: '94000000001', lastDate: GD, logs: 1, deleted: ['94000000002'] })
+    && backW.code === 0 && backW.json.added === 1 && gl3.code === 0 && eq(gl3.json.deleted, [])
+    && none.code === 0 && none.json.lastId === null && none.json.logs === 0
+    && badSub.code !== 0 && /garmin-last/.test(badSub.err + JSON.stringify(badSub.ej || {}))
+    && hA2.code === 0 && ['garmin-last', 'lastId', 'deleted', '刪掉的也會回來'].every(t => hA2.out.includes(t)),
+    [gl0.json, gl1.json, gl3.json, none.json, backW.json && backW.json.added, badSub.err]);
+  }
   const T0 = D(-21);
   fm = P.log.length;
   a = await act('an', `const s2 = { ...s, today: () => ${JSON.stringify(T0)} };
@@ -906,10 +1002,10 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     return { add, then: then && then.scheduled, now: now && now.scheduled, sm: [sm.from, sm.to, sm.sessions], lg: lg.logs.map(l => l.date), week: pe.daysThisWeek };`);
   check('N14 "today" comes from session.today(): with it set three weeks back, the missing weekOf becomes that week\'s Monday, a day after it can be scheduled, a day before it cannot, and "done" stops at it; lists, logs and summaries count from it too', a.add.ok && a.add.ok.plan.weekOf === T0 && a.add.ok.warnings.includes(`沒有寫 weekOf，先當作本週（${T0}）。`) && eq(a.add.ok.scheduled, [[D(-20), '一']]) && eq(a.add.ok.skipped, [[D(-22), '已經過去的日子']]) && eq(a.add.ok.recorded, [[T0, '一']]) && eq(a.add.ok.skippedDone, [[D(-19), '還沒到的日子']])
     && eq(a.then, [D(-20)]) && eq(a.now, []) && eq(a.sm, [T0, T0, 1]) && a.lg[0] === T0 && a.week === 0, a);
-  const srcs = ['store.mjs', 'actions.mjs', 'people.mjs', 'read.mjs', 'plan-format.mjs', 'activity-format.mjs', 'bests.mjs', 'exercise-names.mjs'].map(n => [n, fs.readFileSync(path.join(LIB, n), 'utf8')]);
+  const srcs = ['store.mjs', 'actions.mjs', 'people.mjs', 'read.mjs', 'plan-format.mjs', 'activity-format.mjs', 'bests.mjs', 'exercise-names.mjs', 'garmin-sets.mjs'].map(n => [n, fs.readFileSync(path.join(LIB, n), 'utf8')]);
   const dirty = srcs.filter(([, t]) => /['"]node:|\brequire\s*\(|\bprocess\s*\.|\bBuffer\b|\b__dirname\b|import\.meta/.test(t)).map(([n]) => n);
   const imports = srcs.flatMap(([n, t]) => [...t.matchAll(/^\s*(?:import|export)\b[^'"\n]*from\s+['"]([^'"]+)['"]/gm)].map(m => n + ' ← ' + m[1]));
-  check('N15 the shared code (store, actions, people, read, plan-format, activity-format, bests, exercise-names) uses nothing that only Node has — no node: imports, process, Buffer, require or import.meta — and imports only one another', dirty.length === 0 && imports.length === 11 && imports.every(x => /← \.\/(store|people|read|plan-format|activity-format|bests|exercise-names)\.mjs$/.test(x)) && !imports.some(x => x.startsWith('exercise-names.mjs')), { dirty, imports });
+  check('N15 the shared code (store, actions, people, read, plan-format, activity-format, bests, exercise-names, garmin-sets) uses nothing that only Node has — no node: imports, process, Buffer, require or import.meta — and imports only one another', dirty.length === 0 && imports.length === 13 && imports.every(x => /← \.\/(store|people|read|plan-format|activity-format|bests|exercise-names|garmin-sets)\.mjs$/.test(x)) && !imports.some(x => x.startsWith('exercise-names.mjs')), { dirty, imports });
   a = await act('an', `const F = await import(${JSON.stringify(pathToFileURL(path.join(LIB, 'store.mjs')).href)}); const keys = Object.keys(F).sort();
     const au = (await import(${JSON.stringify(pathToFileURL(path.join(LIB, 'api.mjs')).href)})).readAuth(), seen = [];
     const s3 = F.makeSession({ uid: au.uid, email: au.email, name: au.name, site: au.site + '/', token: au.token, today: () => '2030-01-02', fetch: async (url, init) => { seen.push(new URL(url).pathname); return fetch(url, init); } });

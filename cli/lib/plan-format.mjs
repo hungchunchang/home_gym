@@ -57,8 +57,9 @@ function rxText(p) {
 /* <page:setsText> */
 function setsText(item) {
   if (!item.sets.length) return item.skipped ? '跳過' : '沒有做';
-  const timed = item.planned.durationSec != null;
-  const vals = item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下');
+  const timed = item.planned ? item.planned.durationSec != null : null;   // 沒有課表的（Garmin 匯入的）：每一組自己記著是幾下還是幾秒，先寫幾下的、再寫幾秒的
+  const sec = x => x.reps == null && x.durationSec != null, reps = item.sets.filter(x => !sec(x)).map(x => x.reps), secs = item.sets.filter(sec).map(x => x.durationSec);
+  const vals = timed != null ? item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? secs.join('、') + ' 秒' : ''].filter(Boolean).join('、');
   const ws = item.sets.map(x => x.weightKg || 0);
   const same = ws.every(w => w === ws[0]);
   const w = same ? (ws[0] ? `・${fmtNum(ws[0])} 公斤` : '') : `・${ws.map(fmtNum).join(' / ')} 公斤`;
@@ -373,11 +374,13 @@ function planToJsonWith(plan, exercises) {
   try { return planToJson(plan); } finally { clear(); }
 }
 
+/* 紀錄的名稱：沒有課表的（Garmin 匯入的）是「活動名稱（Garmin）」（跟網頁的 logTitle 一樣） */
+const logTitle = l => !l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? `${l.planTitle}（${l.sessionTitle}）` : l.sessionTitle;
 /* 一筆訓練紀錄寫成文字（跟網頁「給 AI 的提示詞」裡的寫法一樣） */
 function logText(l) {
 /* <page:promptLog> */
-      const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${l.sessionTitle}`;
-      const rows = l.items.map(it => `  - ${it.exerciseId} ${it.name}：計畫 ${rxText(it.planned)}；實際 ${setsText(it)}${it.note ? `；筆記：${it.note.replace(/\s+/g, ' ')}` : ''}`);
+      const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${logTitle(l)}`;
+      const rows = l.items.map(it => `  - ${it.exerciseId} ${it.name}：${it.planned ? `計畫 ${rxText(it.planned)}；` : ''}實際 ${setsText(it)}${it.note ? `；筆記：${it.note.replace(/\s+/g, ' ')}` : ''}`);
       return [head, ...rows, l.note ? `  - 整體筆記：${l.note.replace(/\s+/g, ' ')}` : null].filter(Boolean).join('\n');
 /* </page:promptLog> */
 }
