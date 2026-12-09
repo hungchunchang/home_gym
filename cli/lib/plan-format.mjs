@@ -277,6 +277,53 @@ function planToJson(plan) {
   };
 }
 /* </page:planToJson> */
+/* <page:estMinutes> */
+function estMinutes(sess) {
+  let sec = 0;
+  for (const it of sess.items) {
+    const side = it.perSide ? 2 : 1;
+    const work = it.durationSec != null ? it.durationSec * side : (it.reps || 0) * 4 * side;
+    sec += it.sets * work + Math.max(0, it.sets - 1) * it.restSec + 90;
+  }
+  return Math.max(5, Math.round(sec / 60 / 5) * 5);
+}
+/* </page:estMinutes> */
+/* <page:planGaps> */
+function planGaps(plan, exOf) {
+  const ses = plan && Array.isArray(plan.sessions) ? plan.sessions : [], out = [];
+  const add = (key, label, text, fix, at) => out.push({ key, label, text, fix, at });
+  const kind = e => {
+    const t = [e ? e.name : '', ...(e && Array.isArray(e.bodyParts) ? e.bodyParts : [])].join(' ');
+    if (/平衡|單腳|單腿|一字步|腳跟接腳尖|balance/i.test(t)) return 'bal';
+    if (/心肺|有氧|走路|健走|快走|散步|踏步|腳踏車|騎車|飛輪|跑步|慢跑|游泳|跳舞|cardio|walk/i.test(t)) return 'cardio';
+    if (/伸展|拉筋|柔軟|呼吸|放鬆|stretch/i.test(t)) return 'flex';
+    return 'str';
+  };
+  const all = ses.flatMap((se, si) => (Array.isArray(se.items) ? se.items : []).map((it, ii) => { const e = exOf(it.exerciseId); return { it, si, ii, k: kind(e), nm: e && e.name ? e.name : it.exerciseId }; }));
+  const lift = all.filter(x => x.k === 'str'), once = list => { const seen = new Set(); return list.filter(([x, t]) => !seen.has(x.it.exerciseId + '|' + t) && seen.add(x.it.exerciseId + '|' + t)); };
+  const more = n => n > 1 ? `（還有 ${n - 1} 個動作）` : '';
+  if (!all.length) add('what', '做什麼', '還沒有動作', '加入動作', { field: 'add', session: 0 });
+  else {
+    const miss = [lift.length ? '' : '肌力', all.some(x => x.k === 'bal') ? '' : '平衡'].filter(Boolean);
+    if (miss.length) add('what', '做什麼', `沒有${miss.join('和')}動作`, miss.length > 1 ? '加動作' : `加${miss[0]}動作`, { field: 'add', session: 0 });
+  }
+  const dose = once(lift.flatMap(x => [
+    x.it.reps > 15 ? [x, `${x.nm}一組${x.it.perSide ? '每邊' : ''} ${x.it.reps} 下，超過 15 下`] : null,
+    x.it.sets > 3 ? [x, `${x.nm}排了 ${x.it.sets} 組，超過 3 組`] : null].filter(Boolean)));
+  if (dose.length) add('dose', '每次多久', dose[0][1] + more(dose.length), '調整', { field: 'item', session: dose[0][0].si, item: dose[0][0].ii });
+  const noDay = ses.findIndex(se => !se.day && Array.isArray(se.items) && se.items.length);
+  const strSes = [...new Set(lift.map(x => x.si))], strDays = new Set(strSes.map(si => ses[si].day));
+  if (noDay >= 0) add('freq', '多久練一次', `「${ses[noDay].title}」還沒排星期幾`, '排星期幾', { field: 'day', session: noDay });
+  else if (lift.length && strDays.size < 2) add('freq', '多久練一次', `一週只排了 ${strDays.size} 天肌力（建議 2–3 天）`, '再排一天', strSes.length > 1 ? { field: 'day', session: strSes[1] } : { field: 'addSession' });
+  const load = once(lift.filter(x => !(Number(x.it.weightKg) > 0) && !String(x.it.note || '').trim()).map(x => [x, '']));
+  if (load.length) add('load', '多費力', load.length > 1 ? `${load.length} 個動作都沒寫用多重，或做完該有多累` : `${load[0][0].nm}沒寫用多重，或做完該有多累`, '調整', { field: 'item', session: load[0][0].si, item: load[0][0].ii });
+  const long = ses.map((se, si) => [si, Array.isArray(se.items) && se.items.length ? estMinutes(se) : 0]).filter(([, m]) => m > 60);
+  if (long.length) add('total', '總共多少', `「${ses[long[0][0]].title}」大約 ${long[0][1]} 分鐘，超過 60 分鐘`, '調整', { field: 'session', session: long[0][0] });
+  if (!/往上加|增加|加到|加重|加難度|多加|再加|加\s*\d|多做|進階|下一?週|progress|increase/i.test(String(plan && plan.notes || '')))
+    add('prog', '怎麼往上加', '沒寫什麼時候加、一次加多少', '寫在整週的提醒', { field: 'notes' });
+  return out;
+}
+/* </page:planGaps> */
 /* <page:days> */
 const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const isYmd = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(parseYmd(v));
@@ -369,6 +416,12 @@ function scheduleWrites(schedule, plan, days, { today = ymd(new Date()), logs = 
 }
 
 /* 一份課表轉回 workout-plan/v1 的 JSON（帶著它用到的動作） */
+/* 一份課表還缺什麼（網頁的 planGaps，M15）：只提醒、不擋存檔。exercises 可以是 Map、陣列、{ id: 動作 } 或 id → 動作 的函式。
+   回傳 [{ key, label, text }]（網頁畫畫面用的 fix、at 不給） */
+function planGapsWith(plan, exercises) {
+  const lib = typeof exercises === 'function' ? null : toMap(exercises);
+  return planGaps(plan, lib ? id => lib.get(id) : exercises).map(({ key, label, text }) => ({ key, label, text }));
+}
 function planToJsonWith(plan, exercises) {
   S.exercises = toMap(exercises);
   try { return planToJson(plan); } finally { clear(); }
@@ -429,7 +482,7 @@ function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date(
 }
 
 export {
-  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, logText, promptText,
+  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, planGapsWith as planGaps, logText, promptText,
   // 順便給指令列工具用的小工具（都是網頁那一份）
   DAYS, ymd, parseYmd, isYmd, mondayOf, addDays, sessFor, rxText, setsText, logHasWork,
 };

@@ -769,6 +769,20 @@ button.ry-m:hover { background: var(--surface); }
 .day-row strong { font-size: 1.12rem; }
 .sess-row { display: grid; grid-template-columns: minmax(0, 1fr) 10rem auto; gap: .7rem; align-items: end; padding: .8rem 0; border-top: 1px solid var(--line); }
 .sess-row:first-child { border-top: 0; padding-top: 0; }
+/* 這份課表還缺什麼（M15）：編輯課表最上面一塊、匯入課表的檢查結果裡也是這一塊 */
+.gaps { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); color: var(--warn-ink); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+.gaps[hidden] { display: none; }
+.gaps-h { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.gaps-h h2 { font-size: 1.25rem; color: var(--warn-ink); }
+.gaps-h .ic { color: var(--warn); flex: 0 0 auto; }
+.gaps-q { margin-left: .2rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid var(--warn-ink); display: inline-grid; place-items: center; font-weight: 800; font-size: .95rem; color: var(--warn-ink); background: none; padding: 0; cursor: pointer; font-family: inherit; }
+.gaps-l { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.gaps-l li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: baseline; gap: .2rem 1rem; padding: .55rem 0; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.gaps-l li:first-child { border-top: 0; }
+.gaps-l b { font-size: .98rem; }
+.gaps-l span { font-size: 1.05rem; color: var(--ink); }
+.gaps-go { color: var(--warn-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 700px) { .gaps-l li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'l g' 't t'; } .gaps-l li > b { grid-area: l; } .gaps-l li > span { grid-area: t; } .gaps-l li > .gaps-go { grid-area: g; } }
 .icon-btn { width: 2.6rem; height: 2.6rem; border-radius: .65rem; border: 2px solid var(--line-strong); background: var(--surface); color: var(--ink); display: grid; place-items: center; padding: 0; cursor: pointer; flex: 0 0 auto; }
 .icon-btn:hover { border-color: var(--ink); }
 .icon-btn[disabled] { opacity: .3; cursor: not-allowed; }
@@ -1651,7 +1665,7 @@ function samplePlan() {
     schema: APP.schema,
     title: '範例課表：下肢肌力與平衡（第 1 週）',
     weekOf: ymd(mondayOf(new Date())),
-    notes: '每個動作慢慢做，不要憋氣。有任何疼痛或頭暈就先停下來休息。',
+    notes: '每個動作慢慢做，不要憋氣。這一週都能輕鬆做完的話，下一週每組多做 2 下；做到 15 下就改成加一點重量。有任何疼痛或頭暈就先停下來休息。',
     exercises: [
       { id: 'chair-sit-to-stand', name: '椅子坐站', bodyParts: ['大腿前側', '臀部'], equipment: '穩固的椅子', description: '坐在椅子前半部，雙腳與肩同寬踩穩。身體微微前傾，用腿的力量站起來，再慢慢坐回去。', cues: ['膝蓋對準腳尖，不要往內夾', '站起來時吐氣', '坐下時要慢，心裡數三秒'] },
       { id: 'standing-heel-raise', name: '扶椅踮腳尖', bodyParts: ['小腿'], equipment: '椅背或桌子', description: '雙手輕扶椅背站好，慢慢把腳跟抬高、用腳尖站，停一秒，再慢慢放下。', cues: ['身體站直，不要往前倒', '腳跟慢慢放下，不要用掉的'] },
@@ -1664,12 +1678,12 @@ function samplePlan() {
     sessions: [
       { title: '第一次：下肢肌力與平衡', day: 'mon', items: [
         { exerciseId: 'chair-sit-to-stand', sets: 3, reps: 10, weightKg: 0, restSec: 60, note: '今天先不拿重量，把動作做標準。' },
-        { exerciseId: 'standing-heel-raise', sets: 3, reps: 12, restSec: 45 },
+        { exerciseId: 'standing-heel-raise', sets: 3, reps: 12, restSec: 45, note: '做完還能再做兩三下的程度。' },
         { exerciseId: 'seated-knee-extension', sets: 2, reps: 10, perSide: true, weightKg: 1, restSec: 45 },
         { exerciseId: 'single-leg-stand', sets: 2, durationSec: 20, perSide: true, restSec: 30 },
       ] },
       { title: '第二次：上肢與核心', day: 'thu', items: [
-        { exerciseId: 'wall-push-up', sets: 3, reps: 8, restSec: 60 },
+        { exerciseId: 'wall-push-up', sets: 3, reps: 8, restSec: 60, note: '做完還能再做兩三下的程度。' },
         { exerciseId: 'band-seated-row', sets: 3, reps: 10, restSec: 60, note: '使用黃色（最輕）彈力帶。' },
         { exerciseId: 'seated-march', sets: 2, durationSec: 30, restSec: 30 },
         { exerciseId: 'chair-sit-to-stand', sets: 2, reps: 10, restSec: 60, note: '和第一次是同一個動作，開始前先看自己錄的影片複習。' },
@@ -1896,6 +1910,44 @@ function planToJson(plan) {
   };
 }
 const jsonBlob = obj => new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+/* 一份課表還缺什麼（M15）：照「一份課表該寫清楚什麼」和長輩課表的建議範圍檢查，只提醒、不擋存檔。
+   編輯課表最上面那一塊、匯入課表時的檢查、連接器存課表（cli/lib/plan-format.mjs 抄過去）都用這一個。
+   exOf：動作 id → 動作（看 name 和 bodyParts 分出肌力、平衡、心肺、伸展）。
+   回傳一項一列：key、label（哪一項）、text（缺什麼）、fix（去改的連結文字）、at（要跳到哪裡：notes／add／item／day／addSession／session） */
+function planGaps(plan, exOf) {
+  const ses = plan && Array.isArray(plan.sessions) ? plan.sessions : [], out = [];
+  const add = (key, label, text, fix, at) => out.push({ key, label, text, fix, at });
+  const kind = e => {
+    const t = [e ? e.name : '', ...(e && Array.isArray(e.bodyParts) ? e.bodyParts : [])].join(' ');
+    if (/平衡|單腳|單腿|一字步|腳跟接腳尖|balance/i.test(t)) return 'bal';
+    if (/心肺|有氧|走路|健走|快走|散步|踏步|腳踏車|騎車|飛輪|跑步|慢跑|游泳|跳舞|cardio|walk/i.test(t)) return 'cardio';
+    if (/伸展|拉筋|柔軟|呼吸|放鬆|stretch/i.test(t)) return 'flex';
+    return 'str';
+  };
+  const all = ses.flatMap((se, si) => (Array.isArray(se.items) ? se.items : []).map((it, ii) => { const e = exOf(it.exerciseId); return { it, si, ii, k: kind(e), nm: e && e.name ? e.name : it.exerciseId }; }));
+  const lift = all.filter(x => x.k === 'str'), once = list => { const seen = new Set(); return list.filter(([x, t]) => !seen.has(x.it.exerciseId + '|' + t) && seen.add(x.it.exerciseId + '|' + t)); };
+  const more = n => n > 1 ? `（還有 ${n - 1} 個動作）` : '';
+  if (!all.length) add('what', '做什麼', '還沒有動作', '加入動作', { field: 'add', session: 0 });
+  else {
+    const miss = [lift.length ? '' : '肌力', all.some(x => x.k === 'bal') ? '' : '平衡'].filter(Boolean);
+    if (miss.length) add('what', '做什麼', `沒有${miss.join('和')}動作`, miss.length > 1 ? '加動作' : `加${miss[0]}動作`, { field: 'add', session: 0 });
+  }
+  const dose = once(lift.flatMap(x => [
+    x.it.reps > 15 ? [x, `${x.nm}一組${x.it.perSide ? '每邊' : ''} ${x.it.reps} 下，超過 15 下`] : null,
+    x.it.sets > 3 ? [x, `${x.nm}排了 ${x.it.sets} 組，超過 3 組`] : null].filter(Boolean)));
+  if (dose.length) add('dose', '每次多久', dose[0][1] + more(dose.length), '調整', { field: 'item', session: dose[0][0].si, item: dose[0][0].ii });
+  const noDay = ses.findIndex(se => !se.day && Array.isArray(se.items) && se.items.length);
+  const strSes = [...new Set(lift.map(x => x.si))], strDays = new Set(strSes.map(si => ses[si].day));
+  if (noDay >= 0) add('freq', '多久練一次', `「${ses[noDay].title}」還沒排星期幾`, '排星期幾', { field: 'day', session: noDay });
+  else if (lift.length && strDays.size < 2) add('freq', '多久練一次', `一週只排了 ${strDays.size} 天肌力（建議 2–3 天）`, '再排一天', strSes.length > 1 ? { field: 'day', session: strSes[1] } : { field: 'addSession' });
+  const load = once(lift.filter(x => !(Number(x.it.weightKg) > 0) && !String(x.it.note || '').trim()).map(x => [x, '']));
+  if (load.length) add('load', '多費力', load.length > 1 ? `${load.length} 個動作都沒寫用多重，或做完該有多累` : `${load[0][0].nm}沒寫用多重，或做完該有多累`, '調整', { field: 'item', session: load[0][0].si, item: load[0][0].ii });
+  const long = ses.map((se, si) => [si, Array.isArray(se.items) && se.items.length ? estMinutes(se) : 0]).filter(([, m]) => m > 60);
+  if (long.length) add('total', '總共多少', `「${ses[long[0][0]].title}」大約 ${long[0][1]} 分鐘，超過 60 分鐘`, '調整', { field: 'session', session: long[0][0] });
+  if (!/往上加|增加|加到|加重|加難度|多加|再加|加\s*\d|多做|進階|下一?週|progress|increase/i.test(String(plan && plan.notes || '')))
+    add('prog', '怎麼往上加', '沒寫什麼時候加、一次加多少', '寫在整週的提醒', { field: 'notes' });
+  return out;
+}
 
 function openImportDialog(prefill) {
   const ta = h('textarea', { class: 'input code', placeholder: '把 AI 回覆的內容整段貼在這裡（有沒有 ```json 都可以）', spellcheck: 'false', 'data-focus': '' });
@@ -1925,6 +1977,9 @@ function openImportDialog(prefill) {
       h('div', { class: 'small' }, `新動作 ${fresh.length} 個；動作庫已有 ${known.length} 個`)));
     if (dup) addKids(result, h('div', { class: 'note-box' }, '已經有一份同名、同一週的課表，匯入後會取代它（之前的訓練紀錄不受影響）。'));
     if (v.warnings.length) addKids(result, h('div', { class: 'note-box' }, h('strong', null, '提醒'), h('ul', null, v.warnings.map(x => h('li', null, x)))));
+    const gaps = gapsBox(null);   // 跟編輯課表最上面那一塊同一份檢查；還沒存，不放去改的連結（匯入之後在「編輯課表」改）
+    gaps.draw(planGaps(v.plan, id => S.exercises.get(id) || [...v.defs.values()].find(d => v.idMap.get(d.id) === id)));
+    addKids(result, gaps.box);
     addKids(result, h('div', { class: 'stack' }, v.plan.sessions.map(se => h('div', { class: 'card', style: 'padding:.8rem 1rem;box-shadow:none' },
       h('div', { class: 'row' }, h('strong', null, se.title), se.day ? h('span', { class: 'chip gray' }, DAYS[se.day]) : null),
       h('ol', { style: 'margin-top:.4rem' }, se.items.map(i => h('li', null, nameOf(i.exerciseId), ' ', h('span', { class: 'muted small' }, rxText(i)), ' ',
@@ -4796,12 +4851,39 @@ function viewPlan(root, id) {
   }
 }
 
+/* 「一份課表該寫清楚什麼」和「長輩的課表」：說明頁的排課表那一段，和編輯課表「還缺 N 項」旁邊的 ? 打開的是同一份 */
+function planGuide() {
+  const kv = rows => h('ul', { class: 'kv' }, rows.map(([k, v]) => h('li', null, h('b', null, k), v)));
+  return [h('div', null, h('h3', null, '一份課表該寫清楚什麼'),
+      kv([['多久練一次', '一週幾天、哪幾天'], ['多費力', '用多重，或做完該有多累'], ['每次多久', '幾組、每組幾下或幾秒、休息多久'], ['做什麼', '哪些動作、練哪裡'], ['總共多少', '一次和一週加起來的量'], ['怎麼往上加', '什麼時候加、一次加多少']]),
+      h('p', { class: 'fref' }, '參考：美國運動醫學會運動處方的六個項目（FITT-VP）、', pageLink('https://doi.org/10.1136/bjsports-2016-096651', 'CERT 運動計畫報告清單（Slade 等，2016）'))),
+    h('div', null, h('h3', null, '長輩的課表'),
+      kv([['肌力', '每週 2–3 天，每個動作 1–3 組、每組 8–12 下；從輕的開始，慢慢加'], ['平衡', '每週 1–7 天，慢慢加難度，旁邊要有東西可以扶'], ['心肺', '每週 3–7 天，每次 20–60 分鐘；「有點喘但還能講話」']]),
+      h('p', { class: 'fref' }, '參考：', pageLink('https://pmc.ncbi.nlm.nih.gov/articles/PMC12369211/', 'ICFSR 高齡者運動建議（2021）'), '、', pageLink('https://www.who.int/publications/i/item/9789240015128', '世界衛生組織身體活動指引（2020）')))];
+}
+/* 「還缺 N 項」那一塊（planGaps 的結果）。onGo：按「去改」的連結時要做的事；匯入課表時還沒存，不放連結。
+   draw(gaps)：重畫；全部補好就整塊藏起來 */
+function gapsBox(onGo) {
+  const box = h('section', { class: 'gaps', 'aria-label': '這份課表還缺什麼', hidden: true });
+  const draw = gaps => {
+    box.hidden = !gaps.length;
+    setKids(box, gaps.length ? [
+      h('div', { class: 'gaps-h' }, icon('warn', 24, 2.4), h('h2', null, `還缺 ${gaps.length} 項`),
+        h('button', { class: 'gaps-q', type: 'button', 'aria-label': '排課表的參考', onclick: () => { const m = openModal({ title: '排課表的參考', wide: true, body: h('div', { class: 'stack' }, planGuide()), actions: [B('btn-line btn-lg', '關閉', () => m.close())] }); } }, '?')),
+      h('ul', { class: 'gaps-l' }, gaps.map(g => h('li', { 'data-gap': g.key }, h('b', null, g.label), h('span', null, g.text), onGo ? h('button', { class: 'gaps-go', type: 'button', onclick: () => onGo(g.at) }, g.fix) : null)))] : []);
+  };
+  return { box, draw };
+}
+
 /* 編輯課表：名稱、哪一週、提醒、每一次訓練排在星期幾、動作的增減和順序。每改一樣就直接存起來 */
 function viewPlanEdit(root, id) {
   const plan = S.plans.get(id);
   if (!plan) { addKids(root, notFound('找不到這份課表。')); return; }
   let linked = sessionsSame(plan);
-  const save = () => persist('plans', plan);
+  const gaps = gapsBox(at => goGap(at)), notes = h('textarea', { class: 'input', 'aria-label': '整週的提醒', oninput: () => drawGaps(), onchange: async () => { plan.notes = notes.value.trim(); await save(); toast('已儲存'); } });
+  /* 還缺什麼：每存一次就重算；整週的提醒邊打字邊算（還沒存的字也算進去） */
+  const drawGaps = () => gaps.draw(planGaps({ ...plan, notes: notes.value }, id => S.exercises.get(id)));
+  const save = async () => { await persist('plans', plan); drawGaps(); };
   const F = (label, node, hint) => h('div', { class: 'field' }, h('label', null, label), node, hint ? h('div', { class: 'muted small' }, hint) : null);
   const title = h('input', { class: 'input', type: 'text', value: plan.title, 'aria-label': '課表名稱', onchange: async () => {
     const v = title.value.trim();
@@ -4813,10 +4895,14 @@ function viewPlanEdit(root, id) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(parseYmd(v))) { week.value = plan.weekOf; return; }
     plan.weekOf = ymd(mondayOf(parseYmd(v))); week.value = plan.weekOf; await save(); toast(`已儲存：${fmtDate(plan.weekOf)} 開始的這一週`);
   } });
-  const notes = h('textarea', { class: 'input', 'aria-label': '整週的提醒', onchange: async () => { plan.notes = notes.value.trim(); await save(); toast('已儲存'); } });
   notes.value = plan.notes || '';
   const sessBox = h('div'), itemsBox = h('div', { class: 'stack-lg' });
 
+  async function addSession() {
+    plan.sessions.push({ id: uid('s'), title: `第 ${plan.sessions.length + 1} 次訓練`, day: '', items: plan.sessions[0].items.map(i => ({ ...i })) });
+    if (plan.sessions.length === 2) linked = true;
+    await save(); drawSessions(); drawItems();
+  }
   function drawSessions() {
     const many = plan.sessions.length > 1;
     const link = h('input', { type: 'checkbox', checked: linked, onchange: async () => {
@@ -4835,7 +4921,7 @@ function viewPlanEdit(root, id) {
           if (!v) { name.value = se.title; toast('名稱不能空白', 'err'); return; }
           se.title = v; await save(); drawItems(); toast('已儲存');
         } });
-        const day = h('select', { class: 'input', onchange: async () => { se.day = day.value; await save(); toast(se.day ? `已儲存：「${se.title}」排在${DAYS[se.day]}` : `已儲存：「${se.title}」先不排日子`); } },
+        const day = h('select', { class: 'input', 'data-day': si, onchange: async () => { se.day = day.value; await save(); toast(se.day ? `已儲存：「${se.title}」排在${DAYS[se.day]}` : `已儲存：「${se.title}」先不排日子`); } },
           h('option', { value: '' }, '還沒排'), DAY_KEYS.map(k => h('option', { value: k }, DAYS[k])));
         day.value = se.day || '';
         return h('div', { class: 'sess-row' }, F(`第 ${si + 1} 次訓練的名稱`, name), F('排在星期幾', day),
@@ -4846,11 +4932,7 @@ function viewPlanEdit(root, id) {
             await save(); drawSessions(); drawItems();
           }, { 'aria-label': `刪除「${se.title}」這一次訓練` }) : null);
       }),
-      h('div', { class: 'row', style: 'margin-top:.9rem' }, B('btn-line', '＋ 再加一次訓練', async () => {
-        plan.sessions.push({ id: uid('s'), title: `第 ${plan.sessions.length + 1} 次訓練`, day: '', items: plan.sessions[0].items.map(i => ({ ...i })) });
-        if (plan.sessions.length === 2) linked = true;
-        await save(); drawSessions(); drawItems();
-      })),
+      h('div', { class: 'row', style: 'margin-top:.9rem' }, B('btn-line', '＋ 再加一次訓練', addSession, { 'data-add-sess': '' })),
       many ? h('label', { class: 'check', style: 'margin-top:.9rem' }, link, h('span', null, '每次訓練都做一樣的動作')) : null);
   }
 
@@ -4858,21 +4940,21 @@ function viewPlanEdit(root, id) {
     const many = plan.sessions.length > 1;
     const groups = linked ? [{ se: plan.sessions[0], targets: plan.sessions, label: '動作', sub: `每次訓練都做這些（${plan.sessions.map(s => s.title).join('、')}）・` }]
       : plan.sessions.map(se => ({ se, targets: [se], label: many ? `「${se.title}」的動作` : '動作', sub: '' }));
-    setKids(itemsBox, groups.map(g => {
+    setKids(itemsBox, groups.map((g, gi) => {
       const items = g.se.items, inPlan = new Set(items.map(i => i.exerciseId));
       const change = async fn => { for (const t of g.targets) fn(t.items); await save(); drawItems(); };
-      return h('div', { class: 'card' },
-        h('div', { class: 'row' }, h('h2', { class: 'grow' }, `${g.label}（${items.length} 個）`), h('span', { class: 'muted small' }, `${g.sub}大約 ${estMinutes(g.se)} 分鐘`)),
+      return h('div', { class: 'card', 'data-g': gi },
+        h('div', { class: 'row' }, h('h2', { class: 'grow', tabindex: '-1' }, `${g.label}（${items.length} 個）`), h('span', { class: 'muted small' }, `${g.sub}大約 ${estMinutes(g.se)} 分鐘`)),
         h('div', null, items.map((it, i) => {
           const nm = exName(it.exerciseId);
-          return h('div', { class: 'item-row' }, thumbOf(S.exercises.get(it.exerciseId)),
+          return h('div', { class: 'item-row', 'data-i': i }, thumbOf(S.exercises.get(it.exerciseId)),
             h('div', null, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${nm}`),
               h('div', { class: 'rx' }, rxText(it), h('span', { class: 'muted', style: 'font-weight:400' }, `・組間休息 ${it.restSec} 秒`)),
               it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, '提醒：' + it.note) : null),
             h('div', { class: 'row item-ctl' },
               h('button', { class: 'icon-btn', type: 'button', 'aria-label': `把「${nm}」往上移`, title: '往上移', disabled: i === 0, onclick: () => change(a => { [a[i - 1], a[i]] = [a[i], a[i - 1]]; }) }, icon('up', 20, 2.6)),
               h('button', { class: 'icon-btn', type: 'button', 'aria-label': `把「${nm}」往下移`, title: '往下移', disabled: i === items.length - 1, onclick: () => change(a => { [a[i + 1], a[i]] = [a[i], a[i + 1]]; }) }, icon('down', 20, 2.6)),
-              B('btn-line btn-sm', '調整', () => openItemEdit(it, out => change(a => { a[i] = { ...out }; }))),
+              B('btn-line btn-sm', '調整', () => openItemEdit(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }),
               B('btn-ghost danger', '拿掉', async () => {
                 if (!await confirmDialog({ title: `從課表拿掉「${nm}」？`, message: '只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。', okText: '拿掉', danger: true })) return;
                 change(a => { a.splice(i, 1); });
@@ -4881,18 +4963,30 @@ function viewPlanEdit(root, id) {
         items.length ? null : h('p', { class: 'muted' }, '還沒有動作。'),
         h('div', { class: 'row', style: 'margin-top:.9rem' }, B('btn-line btn-lg', '＋ 加入動作', () => openExercisePicker(ex => {
           openItemEdit(defaultRx(ex.id), async out => { await change(a => { a.push({ ...out }); }); toast(`已把「${ex.name}」加進課表`); }, { title: `加入課表｜${ex.name}`, okText: '加進課表' });
-        }, { inPlan }))));
+        }, { inPlan }), { 'data-add': '' })));
     }));
+  }
+  /* 「還缺 N 項」的連結：跳到要改的那一格。動作的「調整」和「加入動作」直接打開那個視窗；「再排一天」只有一次訓練時直接多加一次 */
+  async function goGap(at) {
+    const card = si => itemsBox.querySelector(`[data-g="${linked ? 0 : si}"]`) || itemsBox.querySelector('[data-g]');
+    const to = (el, click) => { if (!el) return; el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); if (click) el.click(); };
+    if (at.field === 'notes') to(notes);
+    else if (at.field === 'day') to(sessBox.querySelector(`[data-day="${at.session}"]`));
+    else if (at.field === 'add') { const c = card(at.session); to(c && c.querySelector('[data-add]'), true); }
+    else if (at.field === 'item') { const c = card(at.session), row = c && c.querySelector(`[data-i="${at.item}"]`); to(row && row.querySelector('[data-adj]'), true); }
+    else if (at.field === 'session') { const c = card(at.session); to(c && c.querySelector('h2')); }
+    else if (at.field === 'addSession') { await addSession(); to(sessBox.querySelector(`[data-day="${plan.sessions.length - 1}"]`)); }
   }
 
   addKids(root, h('div', { class: 'page-head' },
     h('div', null, h('a', { href: '#/plan/' + plan.id }, '← 回到這份課表'), h('h1', null, '編輯課表')),
     h('div', { class: 'row' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id }, '改好了'))),
+    gaps.box,
     h('div', { class: 'card', style: 'margin-bottom:1.1rem' }, h('h2', null, '基本資料'),
       h('div', { class: 'stack' }, F('課表名稱', title), F('哪一週的課表', week), F('整週的提醒', notes))),
     h('div', { class: 'card', style: 'margin-bottom:1.1rem' }, h('h2', null, '訓練日'), sessBox),
     itemsBox);
-  drawSessions(); drawItems();
+  drawSessions(); drawItems(); drawGaps();
 }
 
 function openExerciseEdit(ex, onSaved, preName = '') {   // preName：新增的時候先填好的名稱
@@ -6856,12 +6950,7 @@ function aboutFeats(addr, copyPrompt) {
       body: [opts([['手動新增', '從空白開始，也可以複製現有的'], ['給 AI 的提示詞', '填一張表（運動的人、身體狀況、目標…），整份複製貼給 ChatGPT、Claude 或 Gemini'], ['匯入課表', '把 AI 回的整段貼進來，檢查沒問題就存'],
         ['請本機 AI 排', '用自己電腦上的模型（Ollama、LM Studio）'], ['用 AI 應用程式直接存', '連上之後跟它說「幫我排下週的課表」']]),
         links(B('btn-line', '複製提示詞', copyPrompt), B('btn-line', '匯入課表', () => openImportDialog())), ], media: media('import', '排課表'),
-      extra: [h('div', null, h('h3', null, '一份課表該寫清楚什麼'),
-          kv([['多久練一次', '一週幾天、哪幾天'], ['多費力', '用多重，或做完該有多累'], ['每次多久', '幾組、每組幾下或幾秒、休息多久'], ['做什麼', '哪些動作、練哪裡'], ['總共多少', '一次和一週加起來的量'], ['怎麼往上加', '什麼時候加、一次加多少']]),
-          h('p', { class: 'fref' }, '參考：美國運動醫學會運動處方的六個項目（FITT-VP）、', pageLink('https://doi.org/10.1136/bjsports-2016-096651', 'CERT 運動計畫報告清單（Slade 等，2016）'))),
-        h('div', null, h('h3', null, '長輩的課表'),
-          kv([['肌力', '每週 2–3 天，每個動作 1–3 組、每組 8–12 下；從輕的開始，慢慢加'], ['平衡', '每週 1–7 天，慢慢加難度，旁邊要有東西可以扶'], ['心肺', '每週 3–7 天，每次 20–60 分鐘；「有點喘但還能講話」']]),
-          h('p', { class: 'fref' }, '參考：', pageLink('https://pmc.ncbi.nlm.nih.gov/articles/PMC12369211/', 'ICFSR 高齡者運動建議（2021）'), '、', pageLink('https://www.who.int/publications/i/item/9789240015128', '世界衛生組織身體活動指引（2020）')))] },
+      extra: planGuide() },
     { k: 'import', tab: '匯入紀錄', ic: 'f_import', h: '匯入以前的紀錄', line: '以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。',
       body: [opts([['用網頁上傳', '這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）'], ['指令列工具', [cmd('home-gym activities add 活動.json'), '、', cmd('home-gym plans add 以前的訓練.json --done 日期')]],
         ['AI 應用程式', '連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來']]),
