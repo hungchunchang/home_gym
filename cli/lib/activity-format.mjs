@@ -10,6 +10,7 @@
 //   title       名稱
 //   durationSec 花了幾秒（一定要有，大於 0）
 //   note（筆記）、source（哪裡來的：garmin、strava、apple、manual…）、sourceId、addedAt（什麼時候加進來的）
+//   logId       這一次重訓每一組的資料記在哪一筆訓練紀錄（Garmin 的重訓帶著 exerciseSets 匯入的時候才有；見 garmin-sets.mjs）
 //   加上 ACTIVITY_TABLE.common 的數字（心率、熱量、多累…）
 // 每一種運動自己才有的數字（距離、步頻、泳池長度…）寫在 ACTIVITY_TABLE.types[種類].fields；不是那一種運動的欄位不存。
 // 配速、時速這種「算得出來」的數字不存，要給人看的時候才算（ACTIVITY_TABLE.types[種類].derived）。
@@ -210,16 +211,17 @@ const cleanId = v => str(v).replace(/[^A-Za-z0-9_.-]/g, '-').slice(0, 48);
  * 檢查給進來的活動，整理成要存的樣子。
  *   input  一筆、一個陣列，或 { activities: [...] }；三種寫法可以混在一起
  *   today  今天（YYYY-MM-DD）：沒寫日期的當作今天；還沒到的日子不收
- * 回傳 { errors: [給人看的問題，一條一條], warnings: [提醒：照樣會存，但有東西沒收], activities: [整理好的紀錄（還沒有 id 和 addedAt）], kinds: { garmin, row, v1 各幾筆 } }
+ * 回傳 { errors: [給人看的問題，一條一條], warnings: [提醒：照樣會存，但有東西沒收], activities: [整理好的紀錄（還沒有 id 和 addedAt）], kinds: { garmin, row, v1 各幾筆 },
+ *        exerciseSets: [跟 activities 一一對應：那一筆帶著的 Garmin 每一組的資料（exerciseSets 的回覆或陣列），沒有的是 null] }
  * 有任何一筆有問題（errors），就整批都不該存。
  * 自己寫的（activity/v1）裡不是那一種運動的數字（例如游泳寫了步頻）不存，列在 warnings；從 Garmin 轉過來的直接不留，不另外說。
  */
 export function validateActivities(input, { today = ymd() } = {}) {
-  const errors = [], warnings = [], activities = [], kinds = { garmin: 0, row: 0, v1: 0 };
+  const errors = [], warnings = [], activities = [], kinds = { garmin: 0, row: 0, v1: 0 }, exerciseSets = [];
   const list = listOf(input);
-  if (!list) return { errors: ['請給活動資料：一筆活動、一個陣列，或 { "activities": [...] }。'], warnings, activities, kinds };
-  if (!list.length) return { errors: ['裡面一筆活動都沒有。'], warnings, activities, kinds };
-  if (list.length > MAX_ACTIVITIES) return { errors: [`一次最多 ${MAX_ACTIVITIES} 筆（收到 ${list.length} 筆），請分幾次上傳。`], warnings, activities, kinds };
+  if (!list) return { errors: ['請給活動資料：一筆活動、一個陣列，或 { "activities": [...] }。'], warnings, activities, kinds, exerciseSets };
+  if (!list.length) return { errors: ['裡面一筆活動都沒有。'], warnings, activities, kinds, exerciseSets };
+  if (list.length > MAX_ACTIVITIES) return { errors: [`一次最多 ${MAX_ACTIVITIES} 筆（收到 ${list.length} 筆），請分幾次上傳。`], warnings, activities, kinds, exerciseSets };
   list.forEach((raw, i) => {
     const n = errors.length;
     const where = () => `第 ${i + 1} 筆${label ? `（${label}）` : ''}`;
@@ -277,15 +279,18 @@ export function validateActivities(input, { today = ymd() } = {}) {
     if (sourceId) rec.sourceId = sourceId;
     if (kind === 'garmin' && !sourceId) errors.push(`${where()}：沒有 Garmin 的活動代號（activityId）。`);
     if (strict && has(raw.id) && /^[A-Za-z0-9_-]{1,64}$/.test(str(raw.id))) rec.id = str(raw.id);
-    if (errors.length === n) activities.push(rec);
+    // Garmin 每一組的資料（重訓）：陣列，或 { exerciseSets: [...] }
+    const sets = raw.exerciseSets;
+    if (sets != null && !Array.isArray(sets) && !(isObj(sets) && Array.isArray(sets.exerciseSets))) errors.push(`${where()}：exerciseSets 要是 Garmin 給的每一組的資料（一個陣列，或 { "exerciseSets": [...] }）。`);
+    if (errors.length === n) { activities.push(rec); exerciseSets.push(sets == null ? null : sets); }
   });
-  return { errors, warnings, activities, kinds };
+  return { errors, warnings, activities, kinds, exerciseSets };
 }
 
 /* ---------- 認出同一筆、要存的整筆資料 ---------- */
 /** 有來源代號的，同一個代號就是同一筆；沒有的（自己講的），同一天、同一種、同時間、一樣久、一樣遠就當作同一筆 */
 export const activityKey = a => (a.sourceId ? `${a.source}:${a.sourceId}` : `~${a.date}|${a.type}|${a.startedAt || ''}|${a.durationSec}|${a.distanceM || 0}`);
-const FIELDS = ['id', 'date', 'startedAt', 'type', 'sport', 'title', 'durationSec', ...EXTRA_FIELDS, ...Object.keys(ACTIVITY_TABLE.common), 'note', 'source', 'sourceId', 'addedAt'];
+const FIELDS = ['id', 'date', 'startedAt', 'type', 'sport', 'title', 'durationSec', ...EXTRA_FIELDS, ...Object.keys(ACTIVITY_TABLE.common), 'note', 'source', 'sourceId', 'logId', 'addedAt'];
 const ordered = a => Object.fromEntries(FIELDS.filter(f => has(a[f])).map(f => [f, a[f]]));
 const randomId = () => 'act_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 /**
@@ -293,17 +298,18 @@ const randomId = () => 'act_' + Date.now().toString(36) + Math.random().toString
  *   checked   validateActivities 給的 activities
  *   existing  帳號裡已經有的活動紀錄
  *   now       現在（Date）
- * 回傳 { records: [要寫的整筆資料], added: [新增的], updated: [蓋掉舊的], unchanged: [跟原本一模一樣、不用寫的] }
- * 蓋掉舊的那一筆的時候，舊的上面有、新的沒有的筆記和 rpe／feel 會留著（那是本人後來自己寫的）。
+ * 回傳 { records: [要寫的整筆資料], added: [新增的], updated: [蓋掉舊的], unchanged: [跟原本一模一樣、不用寫的], ids: [跟 checked 一一對應：每一筆存成哪個 id] }
+ * 蓋掉舊的那一筆的時候，舊的上面有、新的沒有的筆記和 rpe／feel 會留著（那是本人後來自己寫的）；接到哪一筆訓練紀錄（logId）也是。
  */
 export function activityWrites(checked, existing, now = new Date()) {
   const byKey = new Map(), byId = new Map();
   for (const e of existing || []) { if (!e || e.id == null) continue; byKey.set(activityKey(e), e); byId.set(e.id, e); }
-  const out = new Map();
+  const out = new Map(), ids = [];
   for (const a of checked) {
     const old = (a.id && byId.get(a.id)) || byKey.get(activityKey(a)) || null;
     const id = old ? old.id : a.id || (a.sourceId ? `${a.source}-${a.sourceId}`.replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 64) : randomId());
-    const keep = old ? Object.fromEntries(['note', 'rpe', 'feel'].filter(f => !has(a[f]) && has(old[f])).map(f => [f, old[f]])) : {};
+    const keep = old ? Object.fromEntries(['note', 'rpe', 'feel', 'logId'].filter(f => !has(a[f]) && has(old[f])).map(f => [f, old[f]])) : {};
+    ids.push(id);
     out.set(id, { rec: ordered({ ...a, ...keep, id, addedAt: old && old.addedAt ? old.addedAt : now.toISOString() }), old });   // 同一批裡重複的：留後面那一筆
   }
   const records = [], added = [], updated = [], unchanged = [];
@@ -311,7 +317,7 @@ export function activityWrites(checked, existing, now = new Date()) {
     if (old && JSON.stringify(ordered(old)) === JSON.stringify(rec)) { unchanged.push(rec); continue; }
     records.push(rec); (old ? updated : added).push(rec);
   }
-  return { records, added, updated, unchanged };
+  return { records, added, updated, unchanged, ids };
 }
 
 /* ---------- 整理給人看 ---------- */

@@ -80,10 +80,10 @@ function strengthBests(logs, exercises) {
   const done = (logs || []).filter(l => l && l.id != null && l.date && l.status === 'done' && Array.isArray(l.items)).slice().sort(byWhen);
   const per = new Map();   // 動作 id → 做過的每一組（舊的在前面）
   for (const l of done) for (const it of l.items) {
-    if (!it || it.skipped || it.exerciseId == null || !Array.isArray(it.sets)) continue;
+    if (!it || it.skipped || it.unnamed || it.exerciseId == null || !Array.isArray(it.sets)) continue;   // 還沒改名的「未辨識的動作」不算
     for (const x of it.sets) {
       if (!x) continue;
-      const timed = x.durationSec != null, amount = pos(timed ? x.durationSec : x.reps);
+      const timed = x.durationSec != null && x.reps == null, amount = pos(timed ? x.durationSec : x.reps);
       if (amount == null) continue;   // 這一組沒有記到東西
       if (!per.has(it.exerciseId)) per.set(it.exerciseId, []);
       per.get(it.exerciseId).push({ timed, amount: Math.round(amount), w: pos(x.weightKg) || 0, date: l.date, logId: l.id, name: it.name });
