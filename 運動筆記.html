@@ -1739,6 +1739,9 @@ const langBrowser = () => {
 };
 const LANG = LANG_URL || langSaved() || langBrowser();
 document.documentElement.lang = LANG_TAG[LANG];
+/* 伺服器那邊（/api 的錯誤、連接器授權的錯誤頁）照這個 cookie 用同一種語言 */
+const langCookie = v => { try { document.cookie = 'hg_lang=' + v + '; path=/; max-age=31536000; samesite=lax'; } catch (e) { /* 存不了就算了 */ } };
+langCookie(LANG);
 /* 對照表：鍵是中文原文（含 {參數}），值是那個語言的寫法。下面這一段是 i18n/embed.mjs 從 i18n/en.json、ja.json 寫進來的，不要直接改：
    改 en.json、ja.json 再跑 node i18n/embed.mjs（要翻的字有變，先跑 node i18n/keys.mjs）。I18N_PAT 是 $c 照樣子拆的那幾句 */
 const I18N = {
@@ -1912,6 +1915,22 @@ en: {
 "填入範例課表": "Fill in the sample plan",
 "檢查格式": "Check the format",
 "沒有存成功": "Not saved",
+"運動的人": "Who will train",
+"例如：78 歲，女性": "for example: 78 years old, female",
+"身體狀況、要注意的地方": "Health, and what to watch for",
+"例如：右膝退化、有高血壓；可以自己上下樓梯": "for example: worn right knee, high blood pressure; can manage stairs alone",
+"目標": "Goal",
+"例如：腿有力一點、不容易跌倒": "for example: stronger legs, fewer falls",
+"一週練幾次、哪幾天": "How many times a week, and on which days",
+"例如：2 次，週六有人陪、週三自己做一樣的內容": "for example: twice; Saturday with a helper, Wednesday the same on my own",
+"每次多久": "How long each time",
+"例如：30 到 40 分鐘": "for example: 30 to 40 minutes",
+"手邊的器材": "Equipment at hand",
+"例如：穩固的椅子、彈力帶、5 公斤啞鈴一個": "for example: a sturdy chair, a resistance band, one 5 kg dumbbell",
+"要避開的動作": "Movements to avoid",
+"例如：不要趴在地上、不要跳": "for example: nothing lying face down, no jumping",
+"這次想調整的地方": "What to change this time",
+"例如：坐姿划船加到 6 公斤，多一個練平衡的動作": "for example: seated row up to 6 kg, plus one balance exercise",
 "{sessions} 次：{1}{2}": "{sessions} sessions: {1}{2}",
 "，每次做一樣的內容": ", the same each time",
 "完整的提示詞": "The full prompt",
@@ -2566,7 +2585,6 @@ en: {
 "一週幾天、哪幾天": "How many days a week, which days",
 "多費力": "How hard",
 "用多重，或做完該有多累": "What weight, or how tired you should feel after",
-"每次多久": "How long each time",
 "幾組、每組幾下或幾秒、休息多久": "How many sets, reps or seconds per set, how much rest",
 "做什麼": "What to do",
 "哪些動作、練哪裡": "Which exercises, which body parts",
@@ -3239,8 +3257,6 @@ en: {
 "今天要練什麼？": "What are we training today?",
 "看訓練計劃": "See Training",
 "居家運動的筆記本：排課表、照著做、把每次做的記下來。": "A notebook for exercising at home: make plans, follow along, and record every workout.",
-"運動的人": "Who will exercise",
-"目標": "Goals",
 "一週幾次": "Times per week",
 "要避開的": "To avoid",
 "這次想調整的": "What to change this time",
@@ -3696,6 +3712,22 @@ ja: {
 "填入範例課表": "見本のメニューを入れる",
 "檢查格式": "形式をチェック",
 "沒有存成功": "保存できませんでした",
+"運動的人": "運動する人",
+"例如：78 歲，女性": "例：78歳、女性",
+"身體狀況、要注意的地方": "体の状態、気をつけること",
+"例如：右膝退化、有高血壓；可以自己上下樓梯": "例：右ひざがすり減っている、高血圧あり。階段は自分で上り下りできる",
+"目標": "目標",
+"例如：腿有力一點、不容易跌倒": "例：脚を少し強くして、転びにくくしたい",
+"一週練幾次、哪幾天": "週に何回、何曜日に行うか",
+"例如：2 次，週六有人陪、週三自己做一樣的內容": "例：2回。土曜日は付き添いあり、水曜日は同じ内容を一人で",
+"每次多久": "1回の時間",
+"例如：30 到 40 分鐘": "例：30〜40分",
+"手邊的器材": "手元の器具",
+"例如：穩固的椅子、彈力帶、5 公斤啞鈴一個": "例：しっかりした椅子、ゴムバンド、5 kg のダンベル 1 個",
+"要避開的動作": "避けたい動き",
+"例如：不要趴在地上、不要跳": "例：うつぶせにならない、跳ばない",
+"這次想調整的地方": "今回変えたいところ",
+"例如：坐姿划船加到 6 公斤，多一個練平衡的動作": "例：座ってのローイングを 6 kg に上げ、バランスの動作を 1 つ増やす",
 "{sessions} 次：{1}{2}": "{sessions} 回：{1}{2}",
 "，每次做一樣的內容": "、毎回同じ内容",
 "完整的提示詞": "プロンプト全文",
@@ -4350,7 +4382,6 @@ ja: {
 "一週幾天、哪幾天": "週に何日、何曜日",
 "多費力": "どのくらいきつく",
 "用多重，或做完該有多累": "使う重さ、または終わったときの疲れ具合",
-"每次多久": "1 回の量",
 "幾組、每組幾下或幾秒、休息多久": "セット数、1 セットの回数か秒数、休憩の長さ",
 "做什麼": "何をするか",
 "哪些動作、練哪裡": "どの動作で、どこを鍛えるか",
@@ -5023,8 +5054,6 @@ ja: {
 "今天要練什麼？": "今日は何をしますか？",
 "看訓練計劃": "トレーニングを見る",
 "居家運動的筆記本：排課表、照著做、把每次做的記下來。": "自宅での運動ノート：メニューを作り、そのとおりに行い、毎回の内容を記録します。",
-"運動的人": "運動する人",
-"目標": "目標",
 "一週幾次": "週に何回",
 "要避開的": "避けたいこと",
 "這次想調整的": "今回変えたいこと",
@@ -5657,6 +5686,7 @@ async function setLang(v) {
   if (v === LANG && !LANG_URL) return;
   S.settings.lang = v; await saveSettings();
   try { localStorage.setItem('homegym-lang', v); } catch (e) { /* 記不住就只換這一次 */ }
+  langCookie(v);
   const u = new URL(location.href); u.searchParams.delete('lang');
   if (!langSaved()) u.searchParams.set('lang', v);
   langReloading = true;
@@ -6455,11 +6485,11 @@ function needsDefaults() {
 function NeedsForm({ skip = [], onChange } = {}) {
   const v = needsDefaults();
   return h('table', { class: 'ptable' }, h('tbody', null, NEED_FIELDS.filter(([k]) => !skip.includes(k)).map(([k, label, ph, area]) => {
-    const el = h(area ? 'textarea' : 'input', { class: 'input', id: 'need-' + k, ...(area ? {} : { type: 'text' }), placeholder: ph,
+    const el = h(area ? 'textarea' : 'input', { class: 'input', id: 'need-' + k, ...(area ? {} : { type: 'text' }), placeholder: $t(ph),
       oninput: () => { v[k] = el.value; if (onChange) onChange({ ...v }); },
       onchange: () => { if (k === 'health') { S.settings.needs = el.value.trim() ? { health: el.value } : null; saveSettings(); } else needSet(k, el.value); } });
     el.value = v[k] || '';
-    return h('tr', null, h('th', { scope: 'row' }, h('label', { for: 'need-' + k }, label)), h('td', null, el));
+    return h('tr', null, h('th', { scope: 'row' }, h('label', { for: 'need-' + k }, $t(label))), h('td', null, el));
   })));
 }
 function openPromptDialog() {
@@ -12509,7 +12539,9 @@ function riskLine() {
     h('a', { href: '#/about', onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openRisk(); } }, $t('風險提醒')));
 }
 /* 登入按鈕旁邊的那一行。隱私權政策和服務條款是網站上另外兩頁（/privacy、/terms），放在網路上才有 */
-const pageLink = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+/* 隱私權政策、服務條款、連接器說明文件：網址帶著現在的語言（那幾頁也會看 localStorage 的 homegym-lang） */
+const langHref = href => href + (href.includes('?') ? '&' : '?') + 'lang=' + LANG;
+const pageLink = (href, text) => h('a', { href: langHref(href), target: '_blank', rel: 'noopener' }, text);
 function signNote() {
   return h('span', { class: 'sign-note' }, $t('登入即表示你已閱讀'), h('a', { href: '#/about' }, $t('風險提醒')), CLOUD_OK ? [$t('、'), pageLink('/privacy', $t('隱私權政策')), $t('和'), pageLink('/terms', $t('服務條款'))] : null, $t('。'));
 }
@@ -12885,8 +12917,8 @@ function viewSettings(root) {
   /* 隱私權政策和服務條款是網站上另外兩頁，放在網路上（有雲端）才有 */
   if (CLOUD_OK) addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('隱私權政策與服務條款')),
     h('div', { class: 'row', style: 'margin-top:.8rem' },
-      h('a', { class: 'btn btn-line btn-lg', href: '/privacy', target: '_blank', rel: 'noopener' }, $t('隱私權政策')),
-      h('a', { class: 'btn btn-line btn-lg', href: '/terms', target: '_blank', rel: 'noopener' }, $t('服務條款')))));
+      h('a', { class: 'btn btn-line btn-lg', href: langHref('/privacy'), target: '_blank', rel: 'noopener' }, $t('隱私權政策')),
+      h('a', { class: 'btn btn-line btn-lg', href: langHref('/terms'), target: '_blank', rel: 'noopener' }, $t('服務條款')))));
 
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('清除資料')),
     h('div', { class: 'row', style: 'margin-top:.8rem' }, B('btn-ghost danger', $t('清除全部資料…'), async () => {

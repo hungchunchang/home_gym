@@ -11,7 +11,7 @@ export const PAGE = fileURLToPath(new URL('../運動筆記.html', import.meta.ur
 export const ZH = fileURLToPath(new URL('./zh.json', import.meta.url));
 export const DATA = fileURLToPath(new URL('./data.json', import.meta.url));
 /* $t() 裡不是直接寫字的只有這幾個；它們的字從哪裡來，下面另外收 */
-export const DYNAMIC = ['$t(d.unit)', '$t(el.textContent)', "$t(el.getAttribute('aria-label'))", '$t(k, '];   // $t(k, …)：$c 照樣子拆開以後填回去（k 是 data.json 的字）
+export const DYNAMIC = ['$t(d.unit)', '$t(el.textContent)', "$t(el.getAttribute('aria-label'))", '$t(k, ', '$t(label)', '$t(ph)'];   // $t(label)、$t(ph)：「給 AI 的提示詞」那張表（NEED_FIELDS）的名稱和例子   // $t(k, …)：$c 照樣子拆開以後填回去（k 是 data.json 的字）
 
 const cook = raw => Function(`'use strict'; return '${raw}';`)();
 export function mainScript(html) {
@@ -32,6 +32,9 @@ export function pageKeys(html) {
   // 活動表的單位（表本身是從 cli/lib/activity-format.mjs 抄的，不能改）
   const t0 = html.indexOf('\nconst num = ', a), t1 = html.indexOf('\n};', html.indexOf('\nconst ACTIVITY_TABLE = {', t0));
   for (const m of html.slice(t0, t1).matchAll(/unit: '([^']+)'/g)) found.push([t0 + m.index, m[1]]);
+  // 「給 AI 的提示詞」那張表的名稱和例子（NEED_FIELDS 照原樣寫：server/lib/tools.mjs 的 INTAKE 要跟它一樣）
+  const n0 = html.indexOf('\nconst NEED_FIELDS = [', a), n1 = html.indexOf('\n];', n0);
+  for (const m of html.slice(n0, n1).matchAll(/^\s*\['[a-z]+', '([^']+)', '([^']+)'/gm)) found.push([n0 + m.index, m[1]], [n0 + m.index + 1, m[2]]);
   const keys = [...new Set(found.sort((x, y) => x[0] - y[0]).map(x => x[1]))];
   return { keys, dynamic };
 }
