@@ -74,7 +74,7 @@ const NAVHELP = () => {
     return { hash: location.hash, modal: !!__t.modal(), has: !!c, head: hd ? hd.textContent : null, focus: !!hd && document.activeElement === hd, tabindex: hd ? hd.getAttribute('tabindex') : null,
       hTop: hr ? Math.round(hr.top) : null, hBottom: hr ? Math.round(hr.bottom) : null, cTop: cr ? Math.round(cr.top) : null, bar: sticky ? Math.round(tb.getBoundingClientRect().bottom) : 0, sticky,
       vh: innerHeight, y: Math.round(scrollY), maxY: Math.round(document.documentElement.scrollHeight - innerHeight), on: [...document.querySelectorAll('#tabs .tab.on')].map(t => t.dataset.tab).join(','),
-      over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, backOff: document.querySelector('#back-btn').disabled };
+      over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, backOff: document.querySelector('#back-btn').disabled };
   };
 };
 const key = async (P, k, vk) => { const base = { key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }; await P.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(k === 'Enter' ? { text: '\r' } : {}) }); await P.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base }); await sleep(120); };
@@ -206,7 +206,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   await N.size(1728, 1000);
   await iconCheck(N, 'H2 on the site:');
   let ab = await N.ev(async () => { await __t.click('說明', document.querySelector('#tabs')); return { ...__nav(), has: !!document.querySelector('#main .ab-connect'), login: !!__t.find('用 Google 帳號登入') }; });
-  check('H3 not signed in: "說明" is an ordinary tab: pressing it goes to #/about, marks it as the current page, and the page has the "讓 AI 直接連進來" block', ab.hash === '#/about' && ab.on === 'about' && ab.cur === 'about=page' && ab.has && ab.login, { hash: ab.hash, on: ab.on, cur: ab.cur, has: ab.has });
+  check('H3 not signed in: "說明" is an ordinary tab: pressing it goes to #/about, marks it as the current page, and the page has the "連接 AI" block', ab.hash === '#/about' && ab.on === 'about' && ab.cur === 'about=page' && ab.has && ab.login, { hash: ab.hash, on: ab.on, cur: ab.cur, has: ab.has });
 
   // ---------- 先不登入，直接用：新增課表 → 讓 AI 直接連進來〔看說明〕 ----------
   await N.ev(async () => { await __t.go('#/'); await __t.click('先不登入，直接用'); await __t.sleep(400); });
@@ -217,9 +217,9 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('H5 not signed in: the dialog has a fourth way, "讓 AI 直接連進來" (the same words as the heading it leads to) with one button "看說明", after the three and before the sample row; the name "MCP" is not shown; still no notes',
     eq(ways(dn), [...WAY3, WAY_AI, WAY_S]) && dn.rows[3].cls === 'btn btn-line' && dn.rows[3].kids === 2 && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0, ways(dn));
   let j = await N.ev(() => __jump());
-  const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '讓 AI 直接連進來' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
+  const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.backOff === false;
-  check('H6 not signed in, 1728: choosing it closes the dialog and lands on "說明" at the "讓 AI 直接連進來" block: heading in view and focused, already there in the first frame after the page change (no jump), no sideways overflow', landed(j), j);
+  check('H6 not signed in, 1728: choosing it closes the dialog and lands on "說明" with its "連接 AI" tab chosen, at the "連接 AI 應用程式" block: heading in view and focused, already there in the first frame after the page change (no jump), no sideways overflow', landed(j), j);
 
   // ---------- 登入（名單的管理者：八個分頁都在） ----------
   await N.ev(() => __signIn('n1', 'nav1@example.com', '小安'));
@@ -259,7 +259,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
       check(`A4 ${w}: chosen with the keyboard (Enter on the button): same landing`, f && landed(j), j);
     } else {
       j = await N.ev(() => __jump());
-      check(`A4 ${w}: choosing it closes the dialog and lands on the "讓 AI 直接連進來" block of "說明", heading focused and in view${w < 900 ? ' below the bar that stays at the top' : ''}, in place from the first frame`, landed(j) && (w >= 900 ? !j.sticky : j.sticky && j.bar > 0), j);
+      check(`A4 ${w}: choosing it closes the dialog and lands on the "連接 AI 應用程式" block (its tab chosen) of "說明", heading focused and in view${w < 900 ? ' below the bar that stays at the top' : ''}, in place from the first frame`, landed(j) && (w >= 900 ? !j.sticky : j.sticky && j.bar > 0), j);
       await N.shot(path.join(OUT, `addplan-ai-jump-${w}.png`));
     }
     const stay = await N.ev(() => __nav());   // 捲到下面的時候，導航列有沒有還在原位
