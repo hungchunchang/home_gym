@@ -578,6 +578,10 @@ function forgeFlow(o) {
     JSON.stringify(vcap.map(x => x.status)) === '[200,507,200,200]' && JSON.parse(vcap[1].b).error.code === 'resource-exhausted' && !files().includes('u/vO/v3'), [vcap.map(x => x.status), files()]);
   const d1 = await vreq(vO, 'DELETE', 'v1'), d2 = await vreq(vO, 'GET', 'v1'), d3 = await vreq(vO, 'DELETE', 'v1'), after = await vreq(vO, 'PUT', 'v3', { body: Buffer.alloc(4000), headers: VT });
   check('V12 delete: gone from the bucket, getting it is 404, deleting again is fine; the space it used is free again', d1.status === 200 && d2.status === 404 && d3.status === 200 && after.status === 200 && !files().includes('u/vO/v1') && files().includes('u/vO/v3'), [d1.status, d2.status, d3.status, after.status, files()]);
+  // 聲音筆記（D39）放在同一個地方：audio/… 收，拿回來是 audio/…；別人一樣拿不到
+  const au = Buffer.alloc(500, 7), aPut = await vreq(vO, 'PUT', 'voi1', { body: au, headers: { 'content-type': 'audio/webm;codecs=opus' } }), aGet = await vreq(vO, 'GET', 'voi1'), aF = await vreq(vF, 'GET', 'voi1'), aDel = await vreq(vO, 'DELETE', 'voi1');
+  check('V12b a voice note (audio/…) is stored the same way: the owner puts and gets it back with its audio type, family gets "no such video"; deleting it frees it',
+    aPut.status === 200 && aGet.status === 200 && aGet.b.equals(au) && aGet.h.get('content-type') === 'audio/webm;codecs=opus' && aF.status === 404 && aDel.status === 200 && !files().includes('u/vO/voi1'), [aPut.status, aGet.status, aGet.h.get('content-type'), aF.status, aDel.status, files()]);
   const vmod = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'videos.mjs')).href);
   check('V13 the real limits: 95 MB per video, 20 GB per account; wrangler.toml binds the bucket as VIDEOS', vmod.VIDEO_MAX === 95 * 1024 * 1024 && vmod.VIDEO_CAP === 20 * 1024 ** 3
     && /\[\[r2_buckets\]\]\nbinding = "VIDEOS"\nbucket_name = "home-gym-videos"\n/.test(fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')), [vmod.VIDEO_MAX, vmod.VIDEO_CAP]);

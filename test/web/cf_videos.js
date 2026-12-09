@@ -188,6 +188,24 @@ const HELP = () => {
   const back = await A.ev(async () => { await __signOut(); await __signIn('vid1', 'vid@example.com', '小影'); return { n: S.videos.size, self: S.selfCheck && S.selfCheck.kind }; });
   check('V18 back on the first account, its videos and self-check are there again', back.n === left.length && back.self === 'see', back);
 
+  // ---------- 10. 文字和聲音筆記（D39）：文字筆記跟紀錄一起同步；聲音跟影片一樣傳到 R2（audio/…，只有本人），不算影片 ----------
+  const nt = await A.ev(async () => {
+    const ex = [...S.exercises.values()][0], prim = ex.primaryVideoId;
+    const n = await addTextNote(ex, '膝蓋對準腳尖');
+    const ac = new AudioContext(), dst = ac.createMediaStreamDestination(), osc = ac.createOscillator(); osc.connect(dst); osc.start();   // 不接喇叭：只錄進去
+    const rec = new MediaRecorder(dst.stream), parts = []; rec.ondataavailable = e => parts.push(e.data); const done = new Promise(r => { rec.onstop = r; });
+    rec.start(); await __t.sleep(700); rec.stop(); await done; osc.stop(); await ac.close();
+    const v = await addVideo(ex, new Blob(parts, { type: (rec.mimeType || 'audio/webm').split(';')[0] }), { source: 'mic', durationSec: 1 });
+    await __vsettle();
+    return { note: n.id, voice: v.id, mime: v.mime, ex: ex.id, cloud: !!S.videos.get(v.id).cloud, prim: ex.primaryVideoId === prim, inVideos: videosOf(ex.id).some(x => x.id === v.id) };
+  });
+  const putV = srvA.seen.filter(x => x.method === 'PUT' && x.url === `/api/videos/${nt.voice}`), ntCloud = await be.admin(`users/${uid}/notes`);
+  const nt2 = await A2.ev(async (nid, vid) => { await cloudSync(); await __vsettle(); const v = S.videos.get(vid); const src = v ? await videoUrl(vid) : null;
+    const res = src ? await fetch(src) : null; return { note: S.notes.has(nid) ? S.notes.get(nid).text : null, voice: !!v && isVoice(v) && !!v.cloud, src, type: res && res.headers.get('content-type'), inVideos: !!v && videosOf(v.exerciseId).some(x => x.id === vid) }; }, nt.note, nt.voice);
+  check('V19 a text note syncs to the cloud (as a note on that exercise) and shows on the other device; a voice note is uploaded to the same private place as videos with its audio type, plays from the cloud on the other device, and is not counted as a video nor made the main video',
+    /^audio\//.test(nt.mime) && nt.cloud && nt.prim && !nt.inVideos && putV.length >= 1 && /^audio\//.test(putV[0].ctype) && be.r2.keys().includes(`u/${uid}/${nt.voice}`)
+    && ntCloud.length === 1 && JSON.parse(ntCloud[0].data.d).text === '膝蓋對準腳尖' && JSON.parse(ntCloud[0].data.d).exerciseId === nt.ex
+    && nt2.note === '膝蓋對準腳尖' && nt2.voice && nt2.src === `/api/videos/${nt.voice}` && /^audio\//.test(nt2.type || '') && !nt2.inVideos, { nt, put: putV.map(x => x.ctype), notes: ntCloud.length, nt2 });
   const errs = [...A.errs, ...A2.errs].filter(e => !/404|403|413|503|507|Failed to load resource/.test(e));
   check('VZ no unexpected page errors', errs.length === 0, errs);
   console.log(`\n${pass}/${pass + fail} checks passed`);

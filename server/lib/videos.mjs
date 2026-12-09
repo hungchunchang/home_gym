@@ -14,7 +14,7 @@ export const VIDEO_MAX = 95 * 1024 * 1024;         // 一段最大 95 MB（Worke
 export const VIDEO_CAP = 20 * 1024 * 1024 * 1024;  // 一個帳號最多 20 GB
 const limitOf = (env, name, dflt) => { const n = Number(env && env[name]); return Number.isFinite(n) && n > 0 ? n : dflt; };
 const keyOf = (uid, id) => `u/${uid}/${id}`;
-const TYPE = /^video\/[a-z0-9.+-]{1,40}(;[ a-z0-9=.,"_-]{0,80})?$/i;
+const TYPE = /^(video|audio)\/[a-z0-9.+-]{1,40}(;[ a-z0-9=.,"_-]{0,80})?$/i;   // 聲音筆記（audio/…）也放在這裡，規則一樣
 
 /** 這個帳號在 R2 上用了多少（一頁一千個，照頁加起來）；skip 那一段不算（要換掉的那段） */
 async function usedBy(bucket, uid, skip) {
