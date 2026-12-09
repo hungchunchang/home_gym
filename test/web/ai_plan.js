@@ -61,7 +61,7 @@ const HELP = () => {
         sess: [...m.querySelectorAll('.aip-sess')].map(x => [...x.children].map(c => c.textContent).join('|')) } : null,
       risk: m.querySelector('.aip-arrive .risk-line') ? m.querySelector('.aip-arrive .risk-line').textContent : null,
       foot: [...m.querySelectorAll('.modal-foot > *')].map(b => b.textContent.trim()),
-      fits: r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5, innerX: body.scrollWidth - body.clientWidth, over: __t.overflow(),
+      fits: r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5, innerX: body.scrollWidth - body.clientWidth, over: __t.overflow(), box: [r.left, r.top, r.width, r.height].map(Math.round),
     };
   };
   window.__openAdd = async () => { await __t.go('#/plans', 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1500, 15); await __t.idle(300); return __state(); };
@@ -87,13 +87,14 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     const out = {};
     for (const [w, hh] of WIDTHS) {
       await A.size(w, hh); await steady(A, w); if (prep) await A.ev(prep); await A.ev(() => __t.frames(2));
-      out[w] = await A.ev(() => ({ over: __t.overflow(), ...(__t.modal() ? (({ fits, innerX }) => ({ fits, innerX }))(__state()) : {}) }));
+      out[w] = await A.ev(() => ({ over: __t.overflow(), ...(__t.modal() ? (({ fits, innerX, box }) => ({ fits, innerX, box }))(__state()) : {}) }));
       const f = `d41-${name}-${w}.png`; await A.shot(path.join(OUT, f)); if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); fs.copyFileSync(path.join(OUT, f), path.join(SHOTS, f)); }
     }
     await A.size(1728, 1000); await steady(A, 1728);
     return out;
   };
   const fitsAll = o => Object.values(o).every(x => x.over <= 0 && (x.fits === undefined || (x.fits && x.innerX <= 0)));
+  const boxes = {};   // 每一個狀態、每一種寬度，視窗的位置和大小（換狀態不能跳）
   const WAYS = ['先試一個動作=呼吸 1 分鐘', '自己排=＋ 手動新增', '請自己電腦上的 AI 排=本機 AI', '匯入課表=給 AI 的提示詞|＋ 匯入課表'];
 
   // ---------- 沒登入：只有「先登入」 ----------
@@ -119,7 +120,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('P1 signed in, nothing connected: pick an AI — Claude, ChatGPT, Gemini, none chosen, no status yet; beside it "AI 會讀的": the seven things to know (— when empty, the old one marked) and the self-check result',
     eq(st.apps, ['Claude', 'ChatGPT', 'Gemini']) && st.chip === null && eq(st.steps, []) && st.ask === null
     && eq(st.reads, ['運動的人=78 歲，女性', '目標=走路更穩', '一週幾次=—', '每次多久=—', '器材=彈力帶、椅子超過 3 個月', '要避開的=—', '這次想調整的=—', `身體狀況=通過・${md(today)}`]) && eq(st.ways, WAYS), st);
-  fit = await shots('pick');
+  fit = await shots('pick'); boxes['pick'] = fit;
   check('P2 pick: fits at every width', fitsAll(fit), fit);
   await A.size(390, 844); await steady(A, 390);
   st = await A.ev(() => __state());
@@ -142,7 +143,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('C3 the steps follow the app: ChatGPT (its plugins page) and Gemini (its connectors page, and "Connect" after allowing)',
     eq(others.ChatGPT, ['複製網址/在 ChatGPT 加連接器/登入，按「允許」', '＋ › Add custom MCP server › 貼上 › OAuth › Create as a plugin', 'https://chatgpt.com/plugins', '打開 ChatGPT'])
     && eq(others.Gemini, ['複製網址/在 Gemini 加連接器/登入，按「允許」，再按「Connect」', '＋ Custom › 貼上 › Next', 'https://gemini.google.com/customize/connectors', '打開 Gemini']), others);
-  fit = await shots('steps');
+  fit = await shots('steps'); boxes['steps'] = fit;
   check('C4 steps: fits at every width', fitsAll(fit), fit);
 
   // ---------- 在 Claude 那邊連上（Node 扮演 Claude）：視窗自己換成那一句話 ----------
@@ -151,7 +152,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   st = await A.ev(async () => { await __t.until(() => __aip() && __aip().querySelector('.aip-stat.on'), 12000, 100); await __t.idle(200); return { ...__state(), toast: __t.lastToast() }; });
   check('C5 once Claude is connected (seen in the list of connections, checked every few seconds) the block turns into the request: "Claude 已連上", the sentence "幫我排下週的課表" to edit, "複製，打開 Claude", and "換一個 AI"',
     !!claude.access && st.chip === 'Claude 已連上(on)' && st.ask === '幫我排下週的課表' && eq(st.btns, ['複製，打開 Claude', '換一個 AI']) && st.toast === 'Claude 連上了', st);
-  fit = await shots('ready');
+  fit = await shots('ready'); boxes['ready'] = fit;
   check('C6 ready: fits at every width', fitsAll(fit), fit);
 
   // ---------- 複製，打開 Claude：等課表送過來 ----------
@@ -162,7 +163,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     go.opened === 'https://claude.ai/new?q=' + encodeURIComponent(ASK) && go.copied === ASK && go.kept === ASK, go);
   check('C8 the block waits: "等 Claude 送課表過來" with dots and a m:ss clock, the request quoted, and "再打開 Claude", "再複製一次", "不等了"',
     go.st.wait === '等 Claude 送課表過來' && go.st.clock === '0:00' && go.st.quote === ASK && eq(go.st.btns, ['再打開 Claude', '再複製一次', '不等了']) && go.st.chip === 'Claude 已連上(on)', go.st);
-  fit = await shots('waiting');
+  fit = await shots('waiting'); boxes['waiting'] = fit;
   check('C9 waiting: fits at every width', fitsAll(fit), fit);
   const tick = await A.ev(async () => { await __t.until(() => /^0:0[2-9]$|^0:[1-5]\d$/.test(__state().clock), 6000, 100); const s = __state(); await __t.click('再複製一次', __aip()); await __t.click('再打開 Claude', __aip());
     return { clock: s.clock, copied: __copied[__copied.length - 1], opened: __opened[__opened.length - 1], n: __opened.length }; });
@@ -175,12 +176,15 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('A1 when the plan arrives (the page syncs only while waiting) the same dialog becomes "Claude 排好了"', !add.err && st.title === 'Claude 排好了' && st.label === 'Claude 排好了' && st.syncs >= 1, { add: add.text.slice(0, 120), title: st.title, syncs: st.syncs });
   check('A2 what is still missing comes first: "還缺 N 項" (the same list as the plan editor) with "請 Claude 補上"',
     !!gapsWant && gapsWant.length >= 1 && st.miss && st.miss.h === `還缺 ${gapsWant.length} 項` && st.miss.btn === '請 Claude 補上' && eq(st.miss.rows, gapsWant), { miss: st.miss, gapsWant });
-  check('A3 then the plan: its name, "Claude 排的", the days it is already on ("已排到 …"), and each session (day, name, how many exercises and minutes)',
-    st.plan && st.plan.title === TITLE && st.plan.badge === 'Claude 排的' && st.plan.dates === `已排到 ${[WED, SAT].sort((a, b) => a - b).map(short).join('、')}` && st.plan.sess.length === 2 && /^週三\|腿和手\|2 個動作・\d+ 分鐘$/.test(st.plan.sess[0]) && /^週六\|再一次\|1 個動作・\d+ 分鐘$/.test(st.plan.sess[1]), st.plan);
+  check('A3 then the plan: its name, "Claude 排的", the days it is already on ("已排到 …"), and each session (day, name, how many exercises and minutes) in the order they happen, the same as the dates above',
+    st.plan && st.plan.title === TITLE && st.plan.badge === 'Claude 排的' && st.plan.dates === `已排到 ${[WED, SAT].sort((a, b) => a - b).map(short).join('、')}` && st.plan.sess.length === 2 && st.plan.sess.every((x, i) => (WED < SAT ? [/^週三\|腿和手\|2 個動作・\d+ 分鐘$/, /^週六\|再一次\|1 個動作・\d+ 分鐘$/] : [/^週六\|再一次\|1 個動作・\d+ 分鐘$/, /^週三\|腿和手\|2 個動作・\d+ 分鐘$/])[i].test(x)), st.plan);
   check('A4 under the plan the same one-line risk warning as every dialog where an AI plan comes in; at the bottom: "改日期", "看課表", and "好了"', st.risk === 'AI 產生的課表可能有風險，開始前請先請教專業人員。風險提醒' && eq(st.foot, ['改日期', '看課表', '', '好了']), { risk: st.risk, foot: st.foot });
   check('A5 nothing behind the dialog moved while waiting or when the plan arrived', st.mut === 0, st.mut);
-  fit = await shots('arrived');
+  fit = await shots('arrived'); boxes['arrived'] = fit;
   check('A6 arrived: fits at every width', fitsAll(fit), fit);
+  const still = Object.fromEntries(WIDTHS.map(([w]) => [w, ['pick', 'steps', 'ready', 'waiting', 'arrived'].map(k => boxes[k][w].box.join(','))]));
+  check('A6b the dialog does not jump: from picking an AI to "Claude 排好了" its top edge and size stay the same, at 1728, 1280 and 390 (above all between waiting and arrived)',
+    WIDTHS.every(([w]) => boxes.waiting[w].box[1] === boxes.arrived[w].box[1] && boxes.waiting[w].box[3] === boxes.arrived[w].box[3] && new Set(still[w]).size === 1), still);
   const dates = await A.ev(async () => { await __t.click('改日期', __t.modal()); const t = __t.modal().querySelector('h2').textContent, n = document.querySelectorAll('#modal-root .modal').length; await __t.click('關閉', __t.modal()); await __t.idle(200); return { t, n, after: __state().title, left: document.querySelectorAll('#modal-root .modal').length }; });
   check('A7 "改日期" opens the usual schedule dialog over it; closing that comes back to "Claude 排好了"', dates.t === `排到日期｜${TITLE}` && dates.n === 2 && dates.after === 'Claude 排好了' && dates.left === 1, dates);
 
@@ -191,7 +195,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     fix.opened.startsWith('https://claude.ai/new?q=') && fixQ === fix.copied && fixQ.includes(`「${TITLE}」還缺：`) && gapsWant.every(g => fixQ.includes(g.split('=')[0])) && fix.st.title === '新增課表' && fix.st.wait === '等 Claude 送課表過來' && fix.st.quote === fixQ, { fixQ, st: fix.st.title });
   const add2 = await C.run(claude.access, 'add_plan', { plan: FIXED, schedule: SCHED });
   st = await A.ev(async () => { await __t.until(() => __state() && __state().title === 'Claude 排好了', 15000, 100); await __t.idle(300); return { ...__state(), ids: [...S.plans.values()].filter(p => p.title === '腿力與平衡（測試）').map(p => p.id) }; });
-  check('A9 the fixed plan arrives in place of the first (still one plan): nothing missing now, three exercises on Wednesday', !add2.err && st.title === 'Claude 排好了' && st.miss === null && st.ids.length === 1 && /^週三\|腿和手\|3 個動作/.test(st.plan.sess[0]), { miss: st.miss, ids: st.ids, sess: st.plan && st.plan.sess });
+  check('A9 the fixed plan arrives in place of the first (still one plan): nothing missing now, three exercises on Wednesday', !add2.err && st.title === 'Claude 排好了' && st.miss === null && st.ids.length === 1 && st.plan.sess.some(x => /^週三\|腿和手\|3 個動作/.test(x)), { miss: st.miss, ids: st.ids, sess: st.plan && st.plan.sess });
   const look = await A.ev(async () => { const id = [...S.plans.values()].find(p => p.title === '腿力與平衡（測試）').id; await __t.click('看課表', __t.modal()); await __t.until(() => location.hash === '#/plan/' + id && document.querySelector('#main h1'), 2000); await __t.idle(300);
     return { id, hash: location.hash, modal: !!__t.modal(), h1: document.querySelector('#main h1').textContent, badges: [...document.querySelectorAll('#main .badge')].map(b => b.textContent) }; });
   check('A10 "看課表" closes the dialog and opens the plan, marked "Claude 排的"', look.hash === '#/plan/' + look.id && !look.modal && look.h1 === TITLE && look.badges.includes('Claude 排的'), look);

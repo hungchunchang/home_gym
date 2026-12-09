@@ -1012,6 +1012,8 @@ button.ry-m:hover { background: var(--surface); }
 .way-row:first-child { border-top: 0; }
 .way-row strong { font-size: 1.08rem; }
 /* 請 AI 排課表（新增課表視窗最上面）：左邊那一塊（選 AI、連接三步、一句話、等課表），右邊「AI 會讀的」；手機上右邊那格換成一行摘要 */
+.modal.aip-dlg { height: calc(100vh - 2rem); }   /* 請 AI 排課表的視窗：選 AI、連接、等、排好了都同一個大小、同一個位置（內容多就在裡面捲），換狀態的時候不會跳 */
+.modal.aip-dlg .modal-body { flex: 1 1 auto; }
 .aip-wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
 .aip-wrap.solo { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 860px) { .aip-wrap { grid-template-columns: minmax(0, 1fr); } }
@@ -5738,10 +5740,13 @@ const shortDay = d => { const x = parseYmd(d); return `${x.getMonth() + 1}/${x.g
 /* 「Claude 排好了」裡的那一份課表：名稱、誰排的、排到哪幾天、每次做什麼 */
 function aiPlanCard(plan) {
   const dates = aiDates(plan), wk = d => DAY_KEYS.includes(d) ? '週' + '一二三四五六日'[DAY_KEYS.indexOf(d)] : null;
+  /* 每次訓練照排到的日子先後列（跟上面「已排到」同一個順序）；還沒排日子的照原本的順序放在後面 */
+  const at = se => planDates(plan, se).map(x => x.date).filter(d => d >= ymd()).sort()[0] || '9999';
+  const order = plan.sessions.map((se, i) => [se, i]).sort(([a, i], [b, j]) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : i - j));
   return h('div', { class: 'aip-plan' },
     h('div', { class: 'aip-plan-h' }, h('b', { class: 'grow' }, plan.title), planByBadge(plan)),
     h('div', { class: 'muted' }, dates.length ? `已排到 ${dates.map(shortDay).join('、')}` : '還沒排日期'),
-    plan.sessions.map((se, i) => h('div', { class: 'aip-sess' }, h('b', null, wk(se.day) || `第 ${i + 1} 次`), h('span', null, se.title),
+    order.map(([se, i]) => h('div', { class: 'aip-sess' }, h('b', null, wk(se.day) || `第 ${i + 1} 次`), h('span', null, se.title),
       h('span', { class: 'muted' }, se.items.length ? `${se.items.length} 個動作・${estMinutes(se)} 分鐘` : '還沒有動作'))));
 }
 /* 新增課表：最上面是「請 AI 排課表」（有雲端的時候），下面是其他方式；選了其他方式就關掉這個視窗、打開那一種的視窗。
@@ -5847,6 +5852,7 @@ function openAddPlan(opt = {}) {
   setKids(body, wrap, other);
   m = openModal({ title, wide: true, body, actions: [closeBtn],
     onClose: () => { quiet(); mode = null; if ((got || base) && cloudCanPaint()) refresh(); } });
+  m.el.classList.add('aip-dlg');
   m.body = m.el.querySelector('.modal-body');
   /* 一打開：上次選的 AI 連著就直接到那一句話；沒選過但有連著的，用連著的那一個；都沒有就選 AI */
   const linked = aiLinked(), last = aiApp(aiPref('app'));
