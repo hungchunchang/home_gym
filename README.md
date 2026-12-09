@@ -71,7 +71,8 @@ node cli/home-gym.mjs --help                             # 所有指令
 | `logs note --note 文字 [--item 動作=文字]` | 替那一天做完的訓練寫筆記（心得、哪裡不舒服、下次想調整的地方）；`--replace` 是取代原本的 |
 | `summary [--who 名字] [--weeks 8]` | 每週練了哪幾天、每個動作做了幾次 |
 | `activities [--who 名字] [--days 14] [--type running]` | 課表以外的運動（跑步、單車、游泳、划船、走路…）的紀錄 |
-| `activities add 檔案` | 把課表以外的運動記進自己的帳號。收 Garmin Connect 的活動原樣（JSON）、從 Garmin 抓下來存成的一列一列，或自己寫的 `{ "type": "running", "durationSec": 1800, "distanceM": 5000 }`；同一筆再上傳一次不會變兩筆。`activities check 檔案` 只檢查，`activities remove id` 刪掉一筆 |
+| `activities add 檔案` | 把課表以外的運動記進自己的帳號。收 Garmin Connect 的活動原樣（JSON）、從 Garmin 抓下來存成的一列一列，或自己寫的 `{ "type": "running", "durationSec": 1800, "distanceM": 5000 }`；同一筆再上傳一次不會變兩筆。Garmin 的重訓帶著 `exerciseSets`（每一組的資料）的話，每一組也會記成一筆沒有課表的訓練紀錄（手錶沒認出來的動作叫「未辨識的動作 1、2…」，在網頁上改名；中間隔著別的動作的兩段改成同一個動作的話，兩段的組都算，那一天算做了一次，紀錄裡還是分開的兩段）；`--dry-run` 只印會寫多少。`activities check 檔案` 只檢查，`activities remove id` 刪掉一筆 |
+| `activities garmin-last` | Garmin 重訓每一組的資料上次匯入到哪裡：`lastId` 是匯入過的（包括後來刪掉的）最新的 Garmin 活動代號，`deleted` 是在 HomeGym 刪掉的。抓 Garmin 資料的小工具 `garmin_sets.py` 平常靠它只抓上次之後的新重訓、不把刪掉的抓回來；寫 `--days N`（或 `--since 日期`）是那段全部重抓，刪掉的也會回來。特地 `activities add` 一筆刪掉過的，它就回來 |
 | `bests [--who 名字] [--type running]` | 個人最佳：每一種運動最遠、最久、最快的那一次，和每個訓練動作做得最好的那一組。活動只存每次的總結，所以「5 公里最快」是從距離差不多 5 公里的那幾次估的 |
 | `exercises`、`exercises alias 深蹲 --add 背蹲舉` | 動作庫；`alias` 記下一個動作的其他名稱，之後課表裡寫哪個名稱都是同一個動作。`--same-as 動作` 是說動作庫裡的兩個動作其實是同一個（紀錄和個人最佳算在一起，課表和紀錄不會被改，`--not-same` 可以改回來） |
 | `people` | 我的教室和看得到的人 |

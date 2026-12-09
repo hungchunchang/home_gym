@@ -48,7 +48,9 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
                                     記下動作的其他名稱（背蹲舉也叫深蹲）；--same-as 是說它跟動作庫裡的另一個動作是同一個
   activities check <檔案 或 ->      檢查活動資料（Garmin 的活動，或 activity/v1 的 JSON）有沒有寫對，不會存
-  activities add <檔案 或 ->        把課表以外的運動記進我的帳號（同一筆再上傳一次是蓋掉舊的，不會變兩筆）
+  activities add <檔案 或 -> [--dry-run]
+                                    把課表以外的運動記進我的帳號（同一筆再上傳一次是蓋掉舊的，不會變兩筆）；
+                                    Garmin 的重訓帶著每一組（exerciseSets）的話，也記成一筆訓練紀錄
   activities remove <id>            刪掉我的一筆活動紀錄
 
 說明
@@ -184,8 +186,9 @@ note    替自己一筆做完的訓練寫筆記（心得、哪裡不舒服、下
 `,
   activities: `home-gym activities [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--type 種類] [--text]
 home-gym activities check <檔案 或 ->
-home-gym activities add <檔案 或 ->
+home-gym activities add <檔案 或 -> [--dry-run]
 home-gym activities remove <id>
+home-gym activities garmin-last
 
 課表以外的運動（跑步、單車、游泳、划船、走路、健行…）的紀錄，舊的在前面。每一筆是那一次運動的總結：日期、種類、多久、多遠、心率…，不存路線。
   沒指定範圍：最近 30 天。--days N：最近 N 天；--since／--until：日期範圍；--all：全部
@@ -200,13 +203,21 @@ add     把活動記進我的帳號。檔案是 JSON：一筆活動、一個陣�
         每一種運動收的數字不一樣（游泳有泳池長度、趟數；單車有功率…）；不是那一種運動的數字不存，會列在 warnings。
         同一筆再上傳一次（Garmin 的同一個活動；或同一天、同一種、一樣久、一樣遠）是蓋掉舊的，不會變兩筆，所以可以整批重複上傳。
         有任何一筆寫錯就整批不存，並列出要改的地方。還沒到的日子不收。
-check   跟 add 一樣檢查，但是不存
+        Garmin 的重訓可以帶著 exerciseSets（Garmin Connect 每一組的資料）：每一組會一起記成一筆訓練紀錄（沒有課表的那種），
+        連在一起的同一個動作算一個動作、重量換成公斤；手錶沒認出來的動作叫「未辨識的動作 1、2…」，可以在網頁上改名。
+        對不上動作庫的動作會新建。再上傳一次一樣是蓋掉，在網頁上改過的動作名稱和筆記會留著。
+        --dry-run：照樣檢查、算好，只印會寫多少（活動幾筆、訓練紀錄幾筆、幾個動作、幾組、新建哪些動作），不存
+check   跟 add 一樣檢查，但是不存（印出完整的結果）
 remove  刪掉我的一筆活動紀錄（id 用 home-gym activities 看）
+garmin-last  Garmin 重訓每一組的資料上次匯入到哪裡：lastId 是匯入過的（包括後來刪掉的）最新的 Garmin 活動代號，
+        deleted 是刪掉的 Garmin 活動代號。garmin_sets.py 平常用它只抓上次之後的新活動、不把刪掉的抓回來
 
 例子
   home-gym activities --days 14 --text
   home-gym activities --who 媽媽 --type walking --all
   python3 抓我的Garmin活動.py | home-gym activities add -
+  python3 garmin_sets.py > 重訓.json && home-gym activities add 重訓.json --dry-run          # 上次匯入之後的新重訓
+  python3 garmin_sets.py --days 60 > 重訓.json && home-gym activities add 重訓.json      # 最近 60 天全部重抓（刪掉的也會回來）
   home-gym activities check 這個月的活動.json
   home-gym activities remove garmin-12345678901
 `,
@@ -224,7 +235,7 @@ remove  刪掉我的一筆活動紀錄（id 用 home-gym activities 看）
 
 /* ---------- 讀指令的選項 ---------- */
 const VALUE_FLAGS = new Set(['site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
-const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same']);
+const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same', 'dry-run']);
 const MANY_FLAGS = new Set(['date', 'done', 'item', 'add', 'remove']);   // 可以寫好幾次的
 function parseArgs(argv) {
   const pos = [], flags = { date: [], done: [], item: [], add: [], remove: [] };
@@ -403,13 +414,27 @@ async function cmdActivities(pos, flags) {
     let src;
     try { src = fs.readFileSync(pos[1] === '-' ? 0 : pos[1], 'utf8'); }
     catch (e) { throw fail('not-found', pos[1] === '-' ? '標準輸入讀不到東西。' : `讀不到檔案 ${pos[1]}。`); }
-    out(await A.activityAdd(openSession(), { activities: A.activitiesFromTextOrFail(src), dryRun: sub === 'check' }, CLI));
+    const res = await A.activityAdd(openSession(), { activities: A.activitiesFromTextOrFail(src), dryRun: sub === 'check' || flags['dry-run'] === true }, CLI);
+    if (sub === 'add' && flags['dry-run'] === true) text(dryRunText(res)); else out(res);
     return;
   }
   if (sub === 'remove') { out(await A.activityRemove(openSession(), { id: pos[1] }, CLI)); return; }
-  if (sub != null) throw fail('usage', 'activities 後面可以接 check、add 或 remove；不接就是看紀錄。用 home-gym help activities 看用法。');
+  if (sub === 'garmin-last') { out(await A.garminLast(openSession())); return; }
+  if (sub != null) throw fail('usage', 'activities 後面可以接 check、add、remove 或 garmin-last；不接就是看紀錄。用 home-gym help activities 看用法。');
   const opts = { who: flags.who, since: flags.since, until: flags.until, days: flags.days, all: flags.all, type: flags.type };
   if (flags.text) text((await A.activitiesText(openSession(), opts, CLI)).text); else out(await A.activities(openSession(), opts, CLI));
+}
+/** activities add --dry-run：只印「會寫多少」 */
+function dryRunText(r) {
+  const L = [`試算，沒有存：活動新增 ${r.added} 筆、更新 ${r.updated} 筆、不變 ${r.unchanged} 筆`];
+  if (r.sets) {
+    const s = r.sets;
+    L.push(`帶著每一組資料的重訓 ${s.activities} 筆 → 訓練紀錄會寫 ${r.logs.written} 筆、不變 ${r.logs.unchanged} 筆`);
+    L.push(`  ${s.items} 個動作（認得的 ${s.named} 個、未辨識的 ${s.unnamed} 段）；在做的 ${s.sets} 組（數到下數 ${s.reps}、計時 ${s.timed}、有重量 ${s.weighted}、未辨識 ${s.unknownSets}），休息 ${s.rest} 段`);
+    L.push(`  動作庫：新建 ${r.exercises.created.length} 個${r.exercises.created.length ? '（' + r.exercises.created.map(e => e.name).join('、') + '）' : ''}；對到已有的 ${r.exercises.matched.length} 個${r.exercises.matched.length ? '（' + r.exercises.matched.map(m => m.name).join('、') + '）' : ''}`);
+  }
+  for (const w of r.warnings || []) L.push('提醒：' + w);
+  return L.join('\n');
 }
 async function cmdBests(flags) {
   const res = await A.bests(openSession(), { who: flags.who, type: flags.type }, CLI);

@@ -93,12 +93,15 @@ export function rxText(p) {
   if (p.weightKg) t += `・${fmtNum(p.weightKg)} 公斤`;
   return t;
 }
-/** 實際做的寫法：3 組：10、10、8 下・2 公斤（跟網頁的 setsText 一樣） */
+/** 這個動作是不是計時的：有課表的看課表；沒有課表的（Garmin 匯入的）看每一組是不是都只有秒數 */
+export const isTimed = item => (item.planned ? item.planned.durationSec != null : Array.isArray(item.sets) && item.sets.length > 0 && item.sets.every(x => x && x.reps == null && x.durationSec != null));
+/** 實際做的寫法：3 組：10、10、8 下・2 公斤（跟網頁的 setsText 一樣）；沒有課表、有幾組只有秒數的：3 組：10、10 下、45 秒 */
 export function setsText(item) {
   const sets = Array.isArray(item.sets) ? item.sets : [];
   if (!sets.length) return item.skipped ? '跳過' : '沒有做';
-  const timed = item.planned && item.planned.durationSec != null;
-  const vals = sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下');
+  const timed = isTimed(item);
+  const secs = !timed && !item.planned ? sets.filter(x => x.reps == null && x.durationSec != null).map(x => x.durationSec) : [];
+  const vals = timed ? sets.map(x => x.durationSec).join('、') + ' 秒' : sets.filter(x => !(secs.length && x.reps == null && x.durationSec != null)).map(x => x.reps).join('、') + ' 下' + (secs.length ? `、${secs.join('、')} 秒` : '');
   const ws = sets.map(x => x.weightKg || 0), same = ws.every(w => w === ws[0]);
   const w = same ? (ws[0] ? `・${fmtNum(ws[0])} 公斤` : '') : `・${ws.map(fmtNum).join(' / ')} 公斤`;
   return `${sets.length} 組：${vals}${w}`;
@@ -112,20 +115,29 @@ export function pickLogs(logs, { since, until, days, work = true, today = ymd() 
 /** 一筆紀錄整理過的樣子：留下訓練的內容，網頁畫面用的狀態（做到第幾個、倒數到哪）不列 */
 export function logOut(l) {
   return { id: l.id, date: l.date, weekday: '週' + WD[parseYmd(l.date).getDay()], planId: l.planId, planTitle: l.planTitle, sessionId: l.sessionId, sessionTitle: l.sessionTitle, status: l.status,
-    startedAt: l.startedAt, endedAt: l.endedAt, ...(l.backfilled ? { backfilled: true } : {}), ...(l.note ? { note: l.note } : {}),
-    items: (l.items || []).map(it => ({ exerciseId: it.exerciseId, name: it.name, ...(it.loggedAs ? { loggedAs: it.loggedAs } : {}), ...(it.bodyParts && it.bodyParts.length ? { bodyParts: it.bodyParts } : {}),
+    startedAt: l.startedAt, endedAt: l.endedAt, ...(l.backfilled ? { backfilled: true } : {}), ...(l.source ? { source: l.source, sourceId: l.sourceId } : {}), ...(l.activityId ? { activityId: l.activityId } : {}), ...(l.note ? { note: l.note } : {}),
+    items: (l.items || []).map(it => ({ exerciseId: it.exerciseId, name: it.name, ...(it.unnamed ? { unnamed: true } : {}), ...(it.loggedAs ? { loggedAs: it.loggedAs } : {}), ...(it.bodyParts && it.bodyParts.length ? { bodyParts: it.bodyParts } : {}),
       planned: it.planned ? { sets: it.planned.sets, ...(it.planned.durationSec != null ? { durationSec: it.planned.durationSec } : { reps: it.planned.reps }), ...(it.planned.perSide ? { perSide: true } : {}), ...(it.planned.weightKg ? { weightKg: it.planned.weightKg } : {}) } : null,
-      sets: (it.sets || []).map(x => ({ ...(x.durationSec != null ? { durationSec: x.durationSec } : { reps: x.reps }), ...(x.weightKg ? { weightKg: x.weightKg } : {}), ...(x.elapsedSec ? { elapsedSec: x.elapsedSec } : {}) })),
+      sets: (it.sets || []).map(x => ({ ...(x.durationSec != null && x.reps == null ? { durationSec: x.durationSec } : { reps: x.reps }), ...(x.weightKg ? { weightKg: x.weightKg } : {}), ...(x.elapsedSec ? { elapsedSec: x.elapsedSec } : {}), ...(x.restSec ? { restSec: x.restSec } : {}) })),
       ...(it.skipped ? { skipped: true } : {}), ...(it.note ? { note: it.note } : {}) })) };
 }
+/** 紀錄的名稱：沒有課表的（Garmin 匯入的）是「活動名稱（Garmin）」（跟網頁的 logTitle 一樣） */
+export const logTitle = l => (!l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? `${l.planTitle}（${l.sessionTitle}）` : l.sessionTitle);
 /** 一筆紀錄的文字版（跟網頁「給 AI 的提示詞」裡列紀錄的寫法一樣） */
 export function logTextLocal(l) {
-  const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${l.sessionTitle || ''}`;
-  const rows = (l.items || []).map(it => `  - ${it.exerciseId} ${it.name}：計畫 ${rxText(it.planned)}；實際 ${setsText(it)}${it.note ? `；筆記：${String(it.note).replace(/\s+/g, ' ')}` : ''}`);
+  const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${logTitle(l) || ''}`;
+  const rows = (l.items || []).map(it => `  - ${it.exerciseId} ${it.name}：${it.planned ? `計畫 ${rxText(it.planned)}；` : ''}實際 ${setsText(it)}${it.note ? `；筆記：${String(it.note).replace(/\s+/g, ' ')}` : ''}`);
   return [head, ...rows, l.note ? `  - 整體筆記：${String(l.note).replace(/\s+/g, ' ')}` : null].filter(Boolean).join('\n');
 }
 
 /* ---------- 整理 ---------- */
+/** 一筆紀錄裡這個動作做了什麼（跟網頁的 exerciseIn 一樣）：同一個動作有好幾段（Garmin 匯入時中間隔著別的動作、後來改成同一個動作）的話，
+ *  每一段的組數都算，合成一個（組照原本的順序）；還沒改名的「未辨識的動作」、沒做到的回 null */
+export function exerciseIn(l, exId) {
+  const parts = (l && l.items || []).filter(i => i && i.exerciseId === exId && Array.isArray(i.sets) && i.sets.length && !i.unnamed);
+  if (parts.length < 2) return parts[0] || null;
+  return { ...parts[0], sets: parts.flatMap(i => i.sets), note: parts.map(i => i.note).filter(Boolean).join('；') };
+}
 /** 最近幾週：每一週哪幾天有運動；每個動作做過幾次、上次是哪天、上次做了多少 */
 export function summaryOut(logs, { weeks = 4, today = ymd() } = {}) {
   const n = Math.max(1, Math.min(52, Number(weeks) || 4)), thisMon = mondayOf(parseYmd(today));
@@ -138,12 +150,13 @@ export function summaryOut(logs, { weeks = 4, today = ymd() } = {}) {
     wk.push({ weekOf: a, days, count: days.length });
   }
   const ex = new Map();
-  for (const l of work) for (const it of l.items || []) {
-    if (!it.sets || !it.sets.length) continue;
-    const e = ex.get(it.exerciseId) || { exerciseId: it.exerciseId, name: it.name, times: 0, lastDate: '', last: '', lastPlanned: '', lastNote: '' };
+  for (const l of work) for (const id of new Set((l.items || []).map(it => it && it.exerciseId))) {
+    const it = exerciseIn(l, id);   // 同一次裡同一個動作的每一段合在一起：算做了一次，組數全部都算
+    if (!it) continue;
+    const e = ex.get(id) || { exerciseId: id, name: it.name, times: 0, lastDate: '', last: '', lastPlanned: '', lastNote: '' };
     e.times++;
     if (l.date >= e.lastDate) { e.lastDate = l.date; e.name = it.name; e.last = setsText(it); e.lastPlanned = rxText(it.planned); e.lastNote = it.note || ''; }
-    ex.set(it.exerciseId, e);
+    ex.set(id, e);
   }
   const exercises = [...ex.values()].sort((a, b) => b.times - a.times || String(a.name).localeCompare(String(b.name), 'zh-Hant')).map(e => { const { lastNote, ...rest } = e; return lastNote ? { ...rest, lastNote } : rest; });
   const allDays = [...new Set(work.map(l => l.date))];
@@ -154,6 +167,6 @@ export function summaryText(s, who) {
   for (const w of s.weeks) lines.push(`- ${w.weekOf} 那一週：${w.count} 天${w.days.length ? '（' + w.days.map(d => d.slice(5) + '週' + WD[parseYmd(d).getDay()]).join('、') + '）' : ''}`);
   lines.push('', '每個動作');
   if (!s.exercises.length) lines.push('（這段時間沒有紀錄）');
-  for (const e of s.exercises) lines.push(`- ${e.exerciseId} ${e.name}：做過 ${e.times} 次，上次 ${e.lastDate}（計畫 ${e.lastPlanned}；實際 ${e.last}）${e.lastNote ? `；筆記：${String(e.lastNote).replace(/\s+/g, ' ')}` : ''}`);
+  for (const e of s.exercises) lines.push(`- ${e.exerciseId} ${e.name}：做過 ${e.times} 次，上次 ${e.lastDate}（${e.lastPlanned ? `計畫 ${e.lastPlanned}；` : ''}實際 ${e.last}）${e.lastNote ? `；筆記：${String(e.lastNote).replace(/\s+/g, ' ')}` : ''}`);
   return lines.join('\n');
 }

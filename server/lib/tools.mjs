@@ -120,7 +120,7 @@ const ACTIVITY = {
     sport: { type: 'string', description: 'The app\'s own finer label, for example trail_running or lap_swimming (optional).' },
   },
 };
-const GARMIN = { type: 'array', description: 'Activities exactly as Garmin Connect returns them (activityId, activityName, startTimeLocal, activityType, distance, duration, averageHR…), passed through untouched. They are converted on the server.', items: { type: 'object' } };
+const GARMIN = { type: 'array', description: 'Activities exactly as Garmin Connect returns them (activityId, activityName, startTimeLocal, activityType, distance, duration, averageHR…), passed through untouched. They are converted on the server. A strength activity may also carry exerciseSets: the exerciseSets list Garmin Connect returns for that activity, untouched. Its sets are then also recorded as a workout record without a plan, linked to the activity: one exercise per run of sets, weights in kilograms, and each run the watch did not recognise as 「未辨識的動作 1」, 「未辨識的動作 2」… for the person to rename in the app. Sending it again replaces that record and keeps the names and notes the person changed.', items: { type: 'object' } };
 const MAX_ADD = 100;   // 一次工具呼叫最多收幾筆活動
 
 /* 排課表之前要先知道的八件事：跟網頁「給 AI 的提示詞」那張表的八格一樣（代號和字都一樣）。

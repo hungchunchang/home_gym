@@ -388,7 +388,8 @@ async function unit(D) {
     && /Only for swimming\.$/.test(ai.properties.poolLengthM.description) && /Only for cycling, rowing\.$/.test(ai.properties.avgPowerW.description) && /Only for running, cycling, walking, hiking\.$/.test(ai.properties.avgCadence.description) && !/Only for/.test(ai.properties.avgHr.description)
     && /Today when left out/.test(ai.properties.date.description) && ['paceSecPerKm', 'speedKmh', 'id', 'addedAt'].every(k => !(k in ai.properties))
     && aa.properties.garmin.type === 'array' && aa.properties.garmin.items.type === 'object' && aa.properties.dry_run.type === 'boolean'
-    && ['only type and durationSec are needed', 'kilometres to metres', 'minutes to seconds', 'screenshot', 'Strava', 'warnings', 'replaces the earlier record', 'at most 100'].every(t => byName.add_activities.description.includes(t)),
+    && ['only type and durationSec are needed', 'kilometres to metres', 'minutes to seconds', 'screenshot', 'Strava', 'warnings', 'replaces the earlier record', 'at most 100'].every(t => byName.add_activities.description.includes(t))
+    && ['exerciseSets', 'workout record without a plan', '未辨識的動作', 'keeps the names and notes'].every(t => aa.properties.garmin.description.includes(t)),
     [ai.required, Object.keys(ai.properties).length]);
   check('P9 no schema uses unions or nested alternatives', !/"(oneOf|anyOf|allOf)"|"type":\[/.test(JSON.stringify(tools)));
   const gbT = byName.get_bests;
@@ -733,6 +734,51 @@ async function e2e(D) {
     && !bOwn.err && bOwn.data.who.me === true && eq([bOwn.data.activities, bOwn.data.strength], [cBest.data.activities, cBest.data.strength]) && bBest.err && eq(docsB0, docsB1)
     && gb.n <= 7 && gbSwim.n <= 3 && cBest.n <= 29 && gb.q <= 7 && cBest.q <= 29,
     [cBest.text.slice(0, 300), bBest.text, docsB0, docsB1, [gb.n, gb.q], [gbSwim.n, gbSwim.q], [cBest.n, cBest.q]]);
+  /* Garmin 的重訓帶著每一組（exerciseSets）：連接器原樣收下，跟指令列工具一樣多記一筆沒有課表的訓練紀錄（資料是編的） */
+  const gDay = day(-2), gT = (h, m) => `${gDay}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00.0`;
+  const gSets = [
+    { setType: 'ACTIVE', startTime: gT(1, 0), duration: 30, repetitionCount: 12, weight: 10000, messageIndex: 0, exercises: [{ category: 'ROW', name: 'DUMBBELL_ROW', probability: 100 }] },
+    { setType: 'REST', startTime: gT(1, 1), duration: 60, repetitionCount: null, weight: null, messageIndex: 1, exercises: [] },
+    { setType: 'ACTIVE', startTime: gT(1, 2), duration: 30, repetitionCount: 10, weight: 12200, messageIndex: 2, exercises: [{ category: 'ROW', name: 'DUMBBELL_ROW', probability: 100 }] },
+    { setType: 'ACTIVE', startTime: gT(1, 4), duration: 40, repetitionCount: 0, weight: null, messageIndex: 3, exercises: [{ category: 'UNKNOWN', name: 'UNKNOWN', probability: 70 }] },
+  ];
+  const gStr = { activityId: 95000000001, activityName: '啞鈴', startTimeLocal: gDay + ' 09:00:00', activityType: { typeKey: 'strength_training' }, duration: 300, averageHR: 101, calories: 40, exerciseSets: { activityId: 95000000001, exerciseSets: gSets } };
+  const baoDocs0 = await nDocs(bao), gDry = await run(B.access, 'add_activities', { garmin: [gStr], dry_run: true }), baoDocs1 = await nDocs(bao);
+  const gAdd = await run(B.access, 'add_activities', { garmin: [gStr] }), gAgain = await run(B.access, 'add_activities', { garmin: [gStr] });
+  const bLogs = await logsOf(bao), gLogB = bLogs.find(l => l.id === 'log-garmin-95000000001') || { items: [] }, gActB = (await acts(bao)).map(rec).find(a => a.id === 'garmin-95000000001') || {};
+  const gLogs = await run(B.access, 'get_logs', { since: gDay, until: gDay }), gDayR = await run(B.access, 'get_day', { date: gDay });
+  const gOut = gLogs.data && gLogs.data.logs.find(l => l.id === 'log-garmin-95000000001');
+  check('E11i a Garmin strength activity passed through with its exerciseSets also becomes a workout record without a plan, linked to the activity both ways (dry_run writes nothing; sending it again changes nothing); get_logs and get_day read it back with the unrecognised run marked',
+    !gDry.err && gDry.data.dryRun === true && gDry.data.sets.items === 2 && eq(baoDocs0, baoDocs1)
+    && !gAdd.err && gAdd.data.added === 1 && gAdd.data.logs.written === 1 && eq(gAdd.data.exercises.created.map(x => x.id), ['garmin-dumbbell-row'])
+    && !gAgain.err && gAgain.data.unchanged === 1 && gAgain.data.logs.written === 0 && gAgain.data.logs.unchanged === 1 && bLogs.filter(l => l.sourceId === '95000000001').length === 1
+    && gActB.logId === 'log-garmin-95000000001' && gLogB.planId === null && gLogB.activityId === 'garmin-95000000001' && gLogB.sessionTitle === 'Garmin'
+    && eq(gLogB.items.map(i => [i.name, i.sets.map(x => [x.reps, x.durationSec, x.weightKg])]), [['啞鈴划船', [[12, null, 10], [10, null, 12]]], ['未辨識的動作 1', [[null, 40, 0]]]])
+    && !gLogs.err && gOut && gOut.planId === null && gOut.items[1].unnamed === true && gOut.items[0].planned === null
+    && !gDayR.err && gDayR.data.logs.some(l => l.id === 'log-garmin-95000000001') && gDayR.data.activities.some(a => a.logId === 'log-garmin-95000000001'),
+    [gDry.text.slice(0, 300), gAdd.text.slice(0, 300), gAgain.text.slice(0, 200), gLogB.items.map(i => i.name)]);
+  /* 隔天又一次：划船、深蹲、一段沒認出來的；本人在網頁上把沒認出來的那段也改成啞鈴划船（兩段中間隔著深蹲）。資料是編的 */
+  const gDay2 = day(-1), gT2 = (h, m) => `${gDay2}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00.0`;
+  const gSA = (i, m, reps, g, category, name) => ({ setType: 'ACTIVE', startTime: gT2(1, m), duration: 30, repetitionCount: reps, weight: g, messageIndex: i, exercises: [{ category, name, probability: 100 }] });
+  const gStr2 = { activityId: 95000000002, activityName: '啞鈴二', startTimeLocal: gDay2 + ' 09:00:00', activityType: { typeKey: 'strength_training' }, duration: 600, exerciseSets: [gSA(0, 0, 12, 10000, 'ROW', 'DUMBBELL_ROW'), gSA(1, 2, 10, 20000, 'SQUAT', null), gSA(2, 4, 10, 12000, 'UNKNOWN', 'UNKNOWN')] };
+  const gAdd2 = await run(B.access, 'add_activities', { garmin: [gStr2] });
+  const lg2 = (await logsOf(bao)).find(l => l.id === 'log-garmin-95000000002');
+  if (lg2) { Object.assign(lg2.items[2], { exerciseId: 'garmin-dumbbell-row', name: '啞鈴划船', bodyParts: ['上背', '手臂'] }); delete lg2.items[2].unnamed;
+    await e.commitAs(bao, [{ set: `users/${bao.uid}/logs/${lg2.id}`, data: { id: lg2.id, d: JSON.stringify(lg2), _u: Date.now(), _s: { $serverTime: true } } }]); }
+  const gSum2 = await run(B.access, 'get_summary', { weeks: 2 }), gLogs2 = await run(B.access, 'get_logs', { since: gDay2, until: gDay2 }), gBest2 = await run(B.access, 'get_bests', { type: 'strength' });
+  const row2 = gSum2.data && gSum2.data.exercises.find(x => x.exerciseId === 'garmin-dumbbell-row'), out2 = gLogs2.data && gLogs2.data.logs.find(l => l.id === 'log-garmin-95000000002');
+  check('E11j two segments of one workout renamed to the same exercise (squats in between) both count for an AI too: get_summary counts the day once with both segments\' sets, get_logs keeps two items in their order, get_bests sees the heavier second segment',
+    !gAdd2.err && gAdd2.data.logs.written === 1 && row2 && row2.times === 2 && row2.lastDate === gDay2 && row2.last === '2 組：12、10 下・10 / 12 公斤'
+    && out2 && out2.items.length === 3 && out2.items[0].exerciseId === 'garmin-dumbbell-row' && out2.items[2].exerciseId === 'garmin-dumbbell-row' && out2.items[1].exerciseId !== 'garmin-dumbbell-row'
+    && !gBest2.err && gBest2.data.strength.some(x => x.exerciseId === 'garmin-dumbbell-row' && x.value === 12),
+    [gAdd2.text.slice(0, 200), row2, out2 && out2.items.map(i => i.exerciseId), gBest2.data && gBest2.data.strength.filter(x => x.exerciseId === 'garmin-dumbbell-row')]);
+  /* 在網頁上刪掉那一筆活動之後，AI 特地再送一次：就是還要，回來了，「刪掉了」的記號也拿掉 */
+  await e.commitAs(bao, [{ delete: `users/${bao.uid}/activities/garmin-95000000002` }, { set: `users/${bao.uid}/gone/activities_garmin-95000000002`, data: { st: 'activities', id: 'garmin-95000000002', _u: Date.now(), _s: { $serverTime: true } } }]);
+  const goneB = (await list(bao, `users/${bao.uid}/gone`)).some(d => d.data && d.data.id === 'garmin-95000000002');
+  const backG = await run(B.access, 'add_activities', { garmin: [{ ...gStr2, exerciseSets: undefined }] });
+  const goneA = (await list(bao, `users/${bao.uid}/gone`)).some(d => d.data && d.data.id === 'garmin-95000000002'), backAct = (await acts(bao)).map(rec).find(a => a.id === 'garmin-95000000002');
+  check('E11k an activity deleted in the app comes back when add_activities is called with it on purpose, and its "deleted" mark is removed',
+    goneB && !backG.err && backG.data.added === 1 && backAct && backAct.title === '啞鈴二' && !goneA, [goneB, backG.text.slice(0, 200), goneA]);
   /* ---------- 第一句話就存課表（動作只寫名稱）、動作的其他名稱、兩個動作是同一個 ---------- */
   // 小婷：帳號是空的，連上之後什麼都沒問（沒有 initialize、沒有 get_guide、沒有 list_exercises），第一個呼叫就是 add_plan
   const EN = await import(pathToFileURL(path.join(REPO, 'cli/lib/exercise-names.mjs')).href);
