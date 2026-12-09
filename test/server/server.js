@@ -569,9 +569,13 @@ function forgeFlow(o) {
   let aborted = null; try { await lib.commit(racy, whoA, [{ update: 'users/uA/kv/race', data: { d: 'after', _s: STAMP } }]); } catch (e) { aborted = { code: e.code, status: e.status }; }
   check('R6 a write that keeps losing the race gives up after 6 tries with 409 aborted, and writes nothing', aborted && aborted.code === 'aborted' && aborted.status === 409 && hook.calls === 6 && (await sa.getDoc('users/uA/kv/race')).d === 'before', [aborted, hook.calls]);
   hook.calls = 0;
-  hook.fn = () => { hook.fn = null; memDb.raw.prepare("UPDATE docs SET data = ?, v = v + 1 WHERE path = 'family/main'").run(JSON.stringify({ owner: 'uB', emails: ['b@example.com'] })); };   // 寫進去之前，剛好被移出名單
-  let late = null; try { await lib.commit(racy, whoA, [{ update: 'users/uA/kv/race', data: { d: 'after', _s: STAMP } }]); } catch (e) { late = e.code; }
-  check('R7 the rules are checked against what is true at the moment of writing: taken off the list in between, the write is refused', late === 'permission-denied' && hook.calls === 1 && memDb.raw.prepare("SELECT data FROM docs WHERE path = 'users/uA/kv/race'").get().data.includes('before'), [late, hook.calls]);
+  /* 教練 A 要放一份課表給教室 rr 的學生 B；寫進去之前，B 剛好退出了教室（家人名單不再擋人，所以拿「教室」來試） */
+  { const v = memDb.raw.prepare("UPDATE meta SET v = v + 1 WHERE k = 'clock' RETURNING v").get().v;
+    memDb.raw.prepare('INSERT INTO docs (path, parent, id, data, v) VALUES (?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET data = excluded.data, v = excluded.v')
+      .run('rooms/rr', 'rooms', 'rr', JSON.stringify({ name: '搶先班', coach: 'uA', coachName: 'A', open: false, invited: [], members: ['uB'] }), v); }
+  hook.fn = () => { hook.fn = null; memDb.raw.prepare("UPDATE docs SET data = ?, v = v + 1 WHERE path = 'rooms/rr'").run(JSON.stringify({ name: '搶先班', coach: 'uA', coachName: 'A', open: false, invited: [], members: [] })); };
+  let late = null; try { await lib.commit(racy, whoA, [{ set: 'users/uB/inbox/race', data: { from: 'uA', fromName: 'A', room: 'rr', d: '{}', _u: 1, _s: STAMP } }]); } catch (e) { late = e.code; }
+  check('R7 the rules are checked against what is true at the moment of writing: the student left the classroom in between, so the coach\'s plan is refused', late === 'permission-denied' && hook.calls === 1 && !memDb.raw.prepare("SELECT 1 FROM docs WHERE path = 'users/uB/inbox/race'").get(), [late, hook.calls]);
   memDb.raw.prepare("UPDATE docs SET data = ?, v = v + 1 WHERE path = 'family/main'").run(JSON.stringify({ owner: 'uA', emails: ['a@example.com', 'b@example.com', 'n@example.com'] }));
   const viaToken = await lib.createToken(env, A, 'x');
   const who = await lib.authenticate(new Request('https://gym.example/api/me', { headers: { authorization: 'Bearer ' + viaToken.token } }), env);

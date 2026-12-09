@@ -158,7 +158,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const ting = A.ting = await account('sub-ting', 'ting@example.com', '小婷'); // 週六班：一開始只是被邀請，後面用指令加入
   const qi = A.qi = await account('sub-qi', 'qi@example.com', '小琪');         // 「家人」的教練；被邀請到週六班但沒加入
   const mei = A.mei = await account('sub-mei', 'mei@example.com', '小美');     // 「家人」的學生、晨間班的教練；跟小安沒有共同的教室
-  const out = A.out = await account('sub-out', 'out@example.com', '路人');     // 不在名單裡
+  const out = A.out = await account('sub-out', 'out@example.com', '路人');     // 不在家人名單裡（家人名單不再擋人：他是一般的使用者，只是沒有教室、沒有資料）
   await put('family/main', { owner: an.uid, emails: [an, bao, ting, qi, mei].map(x => x.email) });
   /* 教室照規則來：教練開（一開始沒有學生），學生自己加入 */
   const join = (acct, rid) => commitAs(acct, [{ update: `rooms/${rid}`, data: { members: { $arrayUnion: [acct.uid] }, invited: { $arrayRemove: [acct.email] } } }]);
@@ -420,8 +420,8 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   check('P7 people (student): a closed classroom shows only its coach\'s name; an open one shows everyone in it', r.code === 0 && eq(pj.rooms, [{ id: 'r2', name: '家人', role: '學生', coach: '小琪', open: true, students: ['阿寶', '小美'] }, { id: 'r1', name: '週六班', role: '學生', coach: '小安', open: false }].sort((x, y) => x.name.localeCompare(y.name, 'zh-Hant'))) && eq(pj.people.map(p => p.name).sort(), ['小琪', '小美', '阿寶'].sort()) && pj.people[0].name === '阿寶' && !pj.people.some(p => p.name === '小安' || p.name === '小婷'), r.out || r.err);
   r = await run('qi', ['people']); pj = r.json || {};
   check('P8 people (coach of an open classroom, invited elsewhere)', r.code === 0 && pj.rooms.length === 1 && pj.rooms[0].role === '教練' && eq(pj.rooms[0].students, ['阿寶', '小美']) && eq(pj.invites, [{ name: '週六班', coach: '小安' }]), r.out || r.err);
-  r = await run('out', ['people']);
-  check('P9 someone who is not on the sign-in list gets nothing: permission error, exit 1', r.code === 1 && r.out === '' && r.ej && r.ej.code === 'permission-denied', r.err);
+  r = await run('out', ['people']); pj = r.json || {};
+  check('P9 someone who is not on the family list is an ordinary user: people works and shows no classrooms and no invitations', r.code === 0 && pj.rooms && pj.rooms.length === 0 && (pj.invites || []).length === 0, r.out || r.err);
 
   // ---------- R 讀資料：自己 ----------
   r = await run('an', ['exercises']);
@@ -747,12 +747,12 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && bTxt.code === 0 && bTxt.out.trim() === BM.bestsText(wantB) && bTxt.out.startsWith('跑步\n- 最長距離　') && /\n訓練動作（單獨一組最好的一次）\n- /.test(bTxt.out) && /\n- 5 公里最快　\d+:\d\d　\d{4}-\d\d-\d\d\n/.test(bTxt.out)
     && bBadT.code === 1 && bBadT.ej.code === 'usage' && /--type/.test(bBadT.ej.error) && /running（跑步）/.test(bBadT.ej.error),
     [bRun.out.slice(0, 200), bRunUrls, bStr.out.slice(0, 200), bTxt.out, bBadT.err]);
-  check('N27 a coach reads a student\'s bests with --who (two equal walks: the earlier one holds the best); the student gets the same; a student cannot read the coach\'s, and someone off the list gets nothing; the overview and help bests describe the command and how the distance bests are estimated',
+  check('N27 a coach reads a student\'s bests with --who (two equal walks: the earlier one holds the best); the student gets the same; a student cannot read the coach\'s, and someone off the family list gets only their own (empty) bests; the overview and help bests describe the command and how the distance bests are estimated',
     bBao.code === 0 && bBao.json.who.name === '阿寶' && !bBao.json.who.me && eq({ activities: bBao.json.activities, strength: bBao.json.strength }, baoWant)
     && eq(rowB(bBao.json, 'walking', 'longestDistance'), { key: 'longestDistance', label: '最長距離', text: '2 公里', value: 2000, date: F(-4), id: rowB(bBao.json, 'walking', 'longestTime').id }) && rowB(bBao.json, 'walking', 'longestTime').date === F(-4)
     && bBaoTxt.code === 0 && bBaoTxt.out.trim() === `走路\n- 最長距離　2 公里　${F(-4)}\n- 最久　25:00　${F(-4)}`
     && bSelf.code === 0 && bSelf.json.who.me === true && eq([bSelf.json.activities, bSelf.json.strength], [bBao.json.activities, bBao.json.strength])
-    && bUp.code === 1 && bUp.out === '' && !!bUp.ej && bOut.code === 1 && bOut.out === '' && bOut.ej.code === 'permission-denied'
+    && bUp.code === 1 && bUp.out === '' && !!bUp.ej && bOut.code === 0 && bOut.json && bOut.json.who.me === true && eq(bOut.json.activities, []) && eq(bOut.json.strength, [])
     && /\n  bests \[--who 誰\] \[--type 種類\] \[--text\]/.test(hOv.out)
     && hB.code === 0 && ['home-gym bests [--who 誰] [--type 種類] [--text]', '5 公里、10 公里、半程馬拉松、全程馬拉松最快', '1 到 1.08 倍', '估的', '比較早的那一次是最佳', 'strength 是重訓', '跳過的動作不算', 'home-gym bests --who 媽媽 --type strength --text'].every(t => hB.out.includes(t)),
     [bBao.out.slice(0, 300), bBaoUrls, bBaoTxt.out, bUp.err, bOut.err, hB.out.length]);
@@ -886,7 +886,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   check('N31 exercises alias refuses, writing nothing: an exercise that is not in the library (and lists the ones that are), a name that already belongs to another exercise (and says how to mark the two as the same), nothing to do, no exercise, another sub-command, --same-as with --not-same, a name over 60 characters, more than 20 names at once or in total, --who (it only changes my own library), and someone off the list; a new name that is a common synonym of an exercise I have is only reported under similar, never merged; a name that is defined nowhere becomes a bare exercise with a warning while an id that is defined nowhere is still a mistake; the help describes it all',
     eNone.code === 1 && eNone.ej.code === 'not-found' && /椅子深蹲（chair-squat）/.test(eNone.ej.error) && eTaken.code === 1 && eTaken.ej.code === 'invalid' && eTaken.ej.error.includes('home-gym exercises alias plank --same-as squat') && eTaken2.code === 1 && eTaken2.ej.code === 'invalid'
     && [eNothing, eNoName, eSub, eBoth, eLong, eMany, eWho].every(x => x.code === 1 && x.out === '' && x.ej && x.ej.code === 'usage') && /--add 名稱、--remove 名稱、--same-as 動作，或 --not-same/.test(eNothing.ej.error) && /最多 60 個字/.test(eLong.ej.error) && /一次最多 20 個名稱/.test(eMany.ej.error) && /--who/.test(eWho.ej.error)
-    && eFull.code === 1 && eFull.ej.code === 'invalid' && /最多 20 個其他名稱（現在有 1 個）/.test(eFull.ej.error) && eOut.code === 1 && eOut.out === '' && eOut.ej.code === 'permission-denied'
+    && eFull.code === 1 && eFull.ej.code === 'invalid' && /最多 20 個其他名稱（現在有 1 個）/.test(eFull.ej.error) && eOut.code === 1 && eOut.out === '' && eOut.ej.code === 'not-found'
     && errWrites === 0 && eq(sqAfter.rec.aliases, ['後蹲'])
     && sim.code === 0 && eq(sim.json.matched, []) && eq(sim.json.created.map(x => x.name), ['平板支撐', 'Back Squat']) && sim.json.created[1].id === 'back-squat-2'
     && eq(sim.json.similar, [{ given: '平板支撐', id: 'plank', name: '棒式' }, { given: 'Back Squat', id: 'back-squat', name: '背蹲舉' }, { given: 'Back Squat', id: 'squat', name: '深蹲' }])

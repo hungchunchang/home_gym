@@ -1,5 +1,6 @@
 /* 存取規則的檢查（新的伺服器版）：t/run_rules.js 是對 Firestore 模擬器跑的 178 項，這裡把同樣的 178 項對 server/ 的 /api/read、/api/commit 再跑一次，
    看每一種該過的過、該擋的擋。每一項的名字和內容都跟原本一樣（這個檔案是 srv/mk_rules2.js 從原本那個產生的），多一項 K1b。
+   家人名單不再擋人（能不能登入只看 Google 登入）：不在名單上的 X 現在是一般使用者，B5、C7、C16、G10、G11 改成放行，最後多一段 L 檢查他能做和不能做的事。
    用法：node test/server/rules.js     環境變數：PORT_BASE（預設 9320）
    自己把伺服器開在 127.0.0.1:PORT_BASE（資料放在系統暫存資料夾），跑完關掉。有一項不對就以非 0 結束。 */
 const fs = require('fs'), path = require('path'), os = require('os'), { pathToFileURL } = require('url');
@@ -52,7 +53,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   await new Promise((ok, bad) => { srv.server.on('listening', ok); srv.server.on('error', bad); });
   const sql = srv.db.raw;
 
-  // 人：O 是名單的 owner；C 是教練；S1、S2、S3 是學生（S2 的 Google 帳號 email 帶大寫）；X 不在名單；U 在名單但 email 沒驗證
+  // 人：O 是名單的 owner；C 是教練；S1、S2、S3 是學生（S2 的 Google 帳號 email 帶大寫）；X 不在家人名單（一般的 Google 帳號）；U 在名單但 email 沒驗證
   const O = await token('uO', 'o@example.com'), C = await token('uC', 'c@example.com'), S1 = await token('uS1', 's1@example.com'), S2 = await token('uS2', 'S2@Example.com'),
     S3 = await token('uS3', 's3@example.com'), X = await token('uX', 'x@example.com'), U = await token('uU', 'u@example.com', false);
   const EMAILS = ['o@example.com', 'c@example.com', 's1@example.com', 's2@example.com', 's3@example.com', 'u@example.com'];
@@ -67,7 +68,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('A2 the owner edits the list', await set(O, 'family/main', { owner: 'uO', emails: EMAILS }));
   no('A3 a member who is not the owner cannot edit the list', await set(C, 'family/main', { owner: 'uO', emails: [...EMAILS, 'x@example.com'] }));
   yes('A4 a member reads the list', await get(C, 'family/main'));
-  no('A5 someone not on the list cannot read it', await get(X, 'family/main'));
+  no('A5 someone not on the list cannot read the list itself', await get(X, 'family/main'));
   no('A6 an account whose email is not verified cannot read it', await get(U, 'family/main'));
 
   // ---------- B. 開教室 ----------
@@ -75,7 +76,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('B2 the same coach opens a second classroom', await set(C, 'rooms/r2', room({ name: '週三班', open: true, invited: [] })));
   no('B3 cannot open a classroom with students already in it', await set(C, 'rooms/b3', room({ members: ['uS1'] })));
   no('B4 cannot open a classroom naming someone else as coach', await set(C, 'rooms/b4', room({ coach: 'uS1' })));
-  no('B5 someone not on the list cannot open a classroom', await set(X, 'rooms/b5', room({ coach: 'uX' })));
+  yes('B5 someone not on the family list opens a classroom of their own (signing in with Google is enough)', await set(X, 'rooms/b5', room({ coach: 'uX', coachName: '路人', invited: [] })));
   no('B6 an unverified account cannot open a classroom', await set(U, 'rooms/b6', room({ coach: 'uU' })));
   no('B7 extra fields are refused', await set(C, 'rooms/b7', room({ secret: 1 })));
   no('B8 an empty name is refused', await set(C, 'rooms/b8', room({ name: '' })));
@@ -99,10 +100,10 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('C2 an invited person reads the classroom', await get(S1, 'rooms/r1'));
   yes('C3 an invited person whose account email has capitals reads it too', await get(S2, 'rooms/r1'));
   no('C4 a member with nothing to do with the classroom cannot read it', await get(O, 'rooms/r1'));
-  no('C5 someone not on the list cannot read it', await get(X, 'rooms/r1'));
+  no('C5 someone who is not in the classroom cannot read it', await get(X, 'rooms/r1'));
   let r = await get(C, 'rooms/nope');
   check('C6 a member asking for a classroom that does not exist gets "not found", not "refused"', r.missing && !r.denied, r.st);
-  no('C7 someone not on the list asking for a missing classroom is refused', await get(X, 'rooms/nope'));
+  check('C7 someone not on the family list asking for a missing classroom is told it is not there', (await get(X, 'rooms/nope')).missing);
   r = await where(C, '', 'rooms', 'coach', 'EQUAL', 'uC');
   check('C8 query: where coach == me', r.ok && JSON.stringify(ids(r)) === '["r1","r2","r3"]', { st: r.st, msg: r.msg, ids: ids(r) });
   r = await where(S1, '', 'rooms', 'invited', 'ARRAY_CONTAINS', 's1@example.com');
@@ -115,7 +116,8 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('C13 querying for someone else\'s classrooms (coach == other) is refused', await where(S1, '', 'rooms', 'coach', 'EQUAL', 'uC'));
   no('C14 querying with someone else\'s email is refused', await where(S1, '', 'rooms', 'invited', 'ARRAY_CONTAINS', 's2@example.com'));
   no('C15 querying with someone else\'s uid is refused', await where(S1, '', 'rooms', 'members', 'ARRAY_CONTAINS', 'uS2'));
-  no('C16 someone not on the list cannot run even their own query', await where(X, '', 'rooms', 'coach', 'EQUAL', 'uX'));
+  r = await where(X, '', 'rooms', 'coach', 'EQUAL', 'uX');
+  check('C16 someone not on the family list runs their own query and gets only their own classroom', r.ok && JSON.stringify(ids(r)) === '["b5"]', ids(r));
   no('C17 the capitalised form of the email does not work in the query', await where(S2, '', 'rooms', 'invited', 'ARRAY_CONTAINS', 'S2@Example.com'));
 
   // ---------- D. 加入 ----------
@@ -127,7 +129,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('D5 joining while removing someone else\'s invitation is refused', await upd(S1, 'rooms/r1', { members: ['uS1'], invited: ['s3@example.com'] }));
   no('D6 joining while making oneself the coach is refused', await upd(S1, 'rooms/r1', { members: ['uS1'], invited: ['s2@example.com', 's3@example.com'], coach: 'uS1' }));
   no('D7 a member who was not invited cannot join', await tf(O, 'rooms/r1', { union: { members: ['uO'] }, remove: { invited: ['o@example.com'] } }));
-  no('D8 someone not on the list cannot join', await tf(X, 'rooms/r1', { union: { members: ['uX'] }, remove: { invited: ['x@example.com'] } }));
+  no('D8 someone who was not invited cannot join', await tf(X, 'rooms/r1', { union: { members: ['uX'] }, remove: { invited: ['x@example.com'] } }));
   no('D9 the coach cannot put a student in directly (whole list)', await upd(C, 'rooms/r1', { members: ['uS3'] }));
   no('D10 the coach cannot put a student in directly (arrayUnion)', await tf(C, 'rooms/r1', { union: { members: ['uS3'] } }));
   no('D11 the coach cannot move an invited person to members in one go', await upd(C, 'rooms/r1', { members: ['uS1'], invited: ['s2@example.com', 's3@example.com'] }));
@@ -192,8 +194,8 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('G7c nor delete one', await del(C, 'users/uS1/activities/a1'));
   no('G8 other sub-collections are closed, even one\'s own', await set(S1, 'users/uS1/secret/x', { a: 1 }));
   no('G9 deeper paths are closed', await set(S1, 'users/uS1/logs/a1/deep/x', { a: 1 }));
-  no('G10 someone not on the list cannot write their own profile', await set(X, 'users/uX', prof('x')));
-  no('G11 nor read it', await get(X, 'users/uX'));
+  yes('G10 someone not on the family list writes their own profile', await set(X, 'users/uX', prof('x')));
+  yes('G11 and reads it', await get(X, 'users/uX'));
   no('G12 an unverified account cannot write its own profile', await set(U, 'users/uU', prof('u')));
   no('G13 listing all profiles is refused', await list(O, 'users'));
   no('G14 other top-level collections are closed', await set(O, 'misc/x', { a: 1 }));
@@ -252,11 +254,11 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   await set(C, 'users/uC/sees/uS2', { room: 'r1' });
   yes('H32 the coach still sees the student who stayed', await get(C, 'users/uS2'));
   yes('H33 (the owner takes the coach off the list)', await set(O, 'family/main', { owner: 'uO', emails: EMAILS.filter(e => e !== 'c@example.com') }));
-  no('H34 off the list: the coach loses sight of the student at once', await get(C, 'users/uS2'));
-  no('H35 and of their own classroom', await get(C, 'rooms/r1'));
-  no('H36 and of their own profile', await get(C, 'users/uC'));
+  yes('H34 off the family list changes nothing (only Google sign-in decides who gets in): the coach still sees the student', await get(C, 'users/uS2'));
+  yes('H35 and their own classroom', await get(C, 'rooms/r1'));
+  yes('H36 and their own profile', await get(C, 'users/uC'));
   await set(O, 'family/main', { owner: 'uO', emails: EMAILS });
-  yes('H37 back on the list: it all works again', await get(C, 'users/uS2'));
+  yes('H37 back on the list: still the same', await get(C, 'users/uS2'));
   yes('H38 (the student leaves)', await tf(S2, 'rooms/r1', { remove: { members: ['uS2'] } }));
   no('H39 left: the coach loses sight of them at once', await get(C, 'users/uS2'));
   await force('r1', room({ name: '週六早班', invited: ['s3@example.com'], members: ['uS1', 'uS2'], open: true }));
@@ -273,7 +275,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('I7 a classmate cannot put one in under the coach\'s name', await set(S1, 'users/uS2/inbox/c', box()));
   no('I8 an unrelated member cannot', await set(O, 'users/uS2/inbox/c', box({ from: 'uO' })));
   no('I9 the coach of another classroom cannot borrow this one', await set(O, 'users/uS2/inbox/c', box({ from: 'uO', room: 'r1' })));
-  no('I10 someone not on the list cannot', await set(X, 'users/uS2/inbox/c', box({ from: 'uX' })));
+  no('I10 someone who is not the coach cannot', await set(X, 'users/uS2/inbox/c', box({ from: 'uX' })));
   no('I11 a student cannot fill their own inbox', await set(S2, 'users/uS2/inbox/c', box({ from: 'uS2' })));
   no('I12 extra fields are refused', await set(C, 'users/uS2/inbox/c', box({ extra: 1 })));
   no('I13 a missing field is refused', await set(C, 'users/uS2/inbox/c', (({ _u, ...b }) => b)(box())));
@@ -297,7 +299,8 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('I28 the student deletes one after taking it', await del(S2, 'users/uS2/inbox/a'));
   yes('I29 the coach takes back one they sent', await del(C, 'users/uS2/inbox/b'));
   await set(O, 'family/main', { owner: 'uO', emails: EMAILS.filter(e => e !== 'c@example.com') });
-  no('I30 a coach taken off the list cannot send any more', await set(C, 'users/uS2/inbox/c', box()));
+  yes('I30 a coach taken off the family list still sends to their own students', await set(C, 'users/uS2/inbox/c', box()));
+  await del(C, 'users/uS2/inbox/c');
   await set(O, 'family/main', { owner: 'uO', emails: EMAILS });
 
   // ---------- K. 一次寫很多筆（規則裡查別的文件有次數上限，確認平常的批次不會撞到） ----------
@@ -324,6 +327,25 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('J3 (the coach deletes r1)', await del(C, 'rooms/r1'));
   no('J4 with the classroom gone, the coach no longer sees its students', await get(C, 'users/uS2'));
   no('J5 and can no longer send plans through it', await set(C, 'users/uS2/inbox/c', box()));
+
+  // ---------- L. 不在家人名單上的一般 Google 帳號（家人名單不再擋人） ----------
+  yes('L1 a non-listed account writes its own records', await set(X, 'users/uX/logs/x1', { id: 'x1', d: '{}', _u: 1 }));
+  r = await list(X, 'users/uX/logs');
+  check('L2 and lists them back', r.ok && JSON.stringify(ids(r)) === '["x1"]', ids(r));
+  no('L3 but cannot read another person\'s records', await get(X, 'users/uS1/logs/a1'));
+  no('L4 nor list them', await list(X, 'users/uS1/logs'));
+  no('L5 nor read their profile', await get(X, 'users/uS1'));
+  no('L6 nor write into them', await set(X, 'users/uS1/logs/evil', { id: 'evil', d: '{}', _u: 1 }));
+  no('L7 nor list someone else\'s inbox', await list(X, 'users/uS2/inbox'));
+  no('L8 nor list classrooms it is not in (asking for another coach\'s)', await where(X, '', 'rooms', 'coach', 'EQUAL', 'uC'));
+  no('L9 nor change the family list', await set(X, 'family/main', { owner: 'uX', emails: ['x@example.com'] }));
+  await force('rx', room({ name: '週日班', invited: ['x@example.com'], members: [] }));
+  yes('L10 invited to a classroom, it joins like anyone else', await tf(X, 'rooms/rx', { union: { members: ['uX'] }, remove: { invited: ['x@example.com'] } }));
+  yes('L11 and then reads that classroom', await get(X, 'rooms/rx'));
+  yes('L12 the coach can then see it (through a pointer to that classroom)', await set(C, 'users/uC/sees/uX', { room: 'rx' }));
+  yes('L13 and read its records', await get(C, 'users/uX/logs/x1'));
+  no('L14 an unverified account still cannot write its own records', await set(U, 'users/uU/logs/u1', { id: 'u1', d: '{}', _u: 1 }));
+  no('L15 nor list classrooms', await where(U, '', 'rooms', 'coach', 'EQUAL', 'uU'));
 
   console.log(`${pass}/${pass + fail}`);
   await srv.close();
