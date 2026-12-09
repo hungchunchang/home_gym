@@ -98,3 +98,15 @@ https://<你的網址>/mcp
 - 指令列的 AI 工具也可以連：`codex mcp add home-gym --url https://<你的網址>/mcp` 再 `codex mcp login home-gym`；`claude mcp add --transport http home-gym https://<你的網址>/mcp`；`gemini mcp add --transport http home-gym https://<你的網址>/mcp`。
 - AI 排的課表可能有錯，也可能不適合本人的年齡、病史和身體狀況；照著做之前，請先給醫師、物理治療師或合格的教練看過。
 - 預設只接受 Claude、ChatGPT、Gemini 和自己電腦上的工具連進來；要加別的，在 Cloudflare 設定 `REDIRECTS`（允許的回傳網址開頭，用逗號分開）。
+
+## 測試
+
+| 指令 | 測什麼 | 在哪裡跑 |
+|---|---|---|
+| `npm test` | 指令列工具和伺服器程式裡的小函式（`cli/test/`） | 開 PR 時的「檢查」，也可以在自己電腦上跑 |
+| `npm run test:web` | 網頁本身：無頭、靜音的 Chrome 打開網頁一頁一頁點（`test/web/`） | 開 PR 時的「網頁測試」，分三台同時跑 |
+| `npm run test:server` | 後端、權限規則、指令列工具、給 AI 應用程式的連接器（`test/server/`） | 開 PR 時的「網頁測試」裡的「伺服器測試」 |
+
+- 帳號和資料都是假的，後端是在本機開的（`server/dev.mjs`），不會連到真的網站；課表用的是 `test/web/fixtures/` 裡的假課表。
+- 網頁測試要有 Chrome（找不到時用 `CHROME_PATH` 指定）。只跑其中幾個：`node test/web/run.mjs --only cf_boot,run_web`；在自己電腦上跑時，截圖和紀錄在 `test/web/out/`。
+- 平常不用在自己電腦上跑：開 PR 之後，GitHub 會自動跑這三種測試，沒過的話在 PR 上看得到，截圖放在那次執行的 Artifacts。

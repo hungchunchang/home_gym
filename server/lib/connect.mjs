@@ -20,6 +20,15 @@ import { HttpError, err, json, errorResponse, readJson, checkSameSite, randomTok
 export { CONNECT_SCHEMA };
 export const VERSION = '0.3.0';
 export const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26'];
+/* 連接器的自我介紹。icons／websiteUrl 是 2025-11-25 版加的：支援的 AI 應用程式會拿來當連接器的圖示（和網站的 favicon 同一組檔案，部署時放在網站最上層） */
+const serverInfo = origin => ({
+  name: 'home-gym', title: 'HomeGym家裡健身', version: VERSION, websiteUrl: origin + '/',
+  icons: [
+    { src: origin + '/icon.svg', mimeType: 'image/svg+xml', sizes: ['any'] },
+    { src: origin + '/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] },
+    { src: origin + '/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] },
+  ],
+});
 const SCOPE = 'home-gym';
 /* 可以把人送回去的地方：各家 AI 應用程式自己的網域，和這台電腦上的工具（127.0.0.1）。要加別的用 REDIRECTS（逗號分開） */
 export const REDIRECTS = [
@@ -319,7 +328,7 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
       case 'initialize':
         return reply({
           protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0],
-          capabilities: { tools: {} }, serverInfo: { name: 'home-gym', title: 'HomeGym家裡健身', version: VERSION }, instructions: INSTRUCTIONS,
+          capabilities: { tools: {} }, serverInfo: serverInfo(c.origin), instructions: INSTRUCTIONS,
         });
       case 'ping': return reply({});
       case 'tools/list': return reply({ tools: toolList() });
