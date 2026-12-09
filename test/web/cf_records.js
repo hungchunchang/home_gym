@@ -5,7 +5,7 @@
 // 網頁裡的時鐘撥到 2026-12-09（星期三）的中午、之後照常走：編的資料從那一年 3 月開始，年的那一頁才有東西看，哪一天跑結果都一樣。
 //   node test/web/cf_records.js      DEPLOY_DIR=放網頁的資料夾（沒給就自己準備一份；這個測試不會改它）  OUT_DIR=截圖放哪裡
 const path = require('path'), fs = require('fs');
-const { open, sleep } = require('./lib/cdp.js'); const { front, HELP } = require('./lib/env.js');
+const { open } = require('./lib/cdp.js'); const { front, HELP } = require('./lib/env.js');
 const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = prepare(); const OUT = outDir('cf_records');
 const DEPLOY = DEPLOY_DIR;
 const FREEZE = (() => { const OFF = new Date(2026, 11, 9, 12, 0, 0).getTime() - Date.now();
@@ -14,23 +14,29 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const NO_VOICE = `try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak() {}, cancel() {}, pause() {}, resume() {}, getVoices: () => [], addEventListener() {}, removeEventListener() {}, speaking: false, pending: false } }); window.SpeechSynthesisUtterance = function () {}; } catch (e) {}`;
 const PRE = `(() => { ${NO_VOICE} ${FREEZE} })();`;
+/* 換了視窗大小之後：等網頁真的是那個寬度，而且版面連續兩個畫面都沒變（resize 之後的 fitPanels、重畫都做完了），最多等 2 秒 */
+const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;
+  for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
 
 const TOOLS = () => {
-  const sl = ms => new Promise(r => setTimeout(r, ms));
   const txt = e => e ? e.textContent.trim() : null;
+  /* 等網頁畫好（不是固定等幾百毫秒）：紀錄頁點下去是當場重畫，再等兩個畫面讓版面算好；窄螢幕選了東西會平順地捲到右邊那一欄，等捲動停下來 */
+  window.__calm = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
   window.__stats = async (patch = {}) => {
     Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, pick: 0, day: null, who: null, ...patch });
-    if (location.hash !== '#/stats') { location.hash = '#/stats'; await sl(400); } else { refresh(); await sl(300); }
-    window.scrollTo(0, 0); await sl(60);
+    const old = document.querySelector('#main > *');
+    if (location.hash !== '#/stats') location.hash = '#/stats'; else refresh();
+    await __t.until(() => document.querySelector('#main > *') !== old);   // 換網址的話，等 hashchange 把畫面換掉
+    window.scrollTo(0, 0); await __calm();
   };
   window.__seed = async ({ exercises = [], logs = [], activities = [] }) => {
     for (const e of exercises) { S.exercises.set(e.id, e); await DB.put('exercises', e); }
     for (const l of logs) { S.logs.set(l.id, l); await DB.put('logs', l); }
     for (const a of activities) { S.activities.set(a.id, a); await DB.put('activities', a); }
   };
-  window.__span = async label => { const b = [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => txt(x) === label); if (!b) throw new Error('沒有這個時間：' + label); b.click(); await sl(300); };
-  window.__unit = async label => { const b = [...document.querySelectorAll('.rtop .runit button')].find(x => txt(x) === label); if (!b) throw new Error('沒有這個看法：' + label); b.click(); await sl(300); };
-  window.__bestBtn = async () => { document.querySelector('.rtop .rbest-b').click(); await sl(300); };
+  window.__span = async label => { const b = [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => txt(x) === label); if (!b) throw new Error('沒有這個時間：' + label); b.click(); await __calm(); };
+  window.__unit = async label => { const b = [...document.querySelectorAll('.rtop .runit button')].find(x => txt(x) === label); if (!b) throw new Error('沒有這個看法：' + label); b.click(); await __calm(); };
+  window.__bestBtn = async () => { document.querySelector('.rtop .rbest-b').click(); await __calm(); };
   window.__top = () => {
     const tabs = [...document.querySelectorAll('.rtop .rspan .rtab')], segs = [...document.querySelectorAll('.rtop .runit button')], best = document.querySelector('.rtop .rbest-b'), kids = [...document.querySelector('.rtop').children];
     const exp = kids[kids.length - 1];
@@ -205,9 +211,9 @@ const TOOLS = () => {
   await L.shot(path.join(OUT, 'rec17-year-ex-1728.png'));
   const g0 = await L.ev(() => __geom('.rtop, .rbig, .rmain .rnav-b, .ryear, .ry-m, .ry-legend, .rsplit > .rpanel'));
   const pickM = wantMonths.findIndex(n => n > 0);
-  yr = await L.ev(async i => { document.querySelectorAll('.ryear > .ry-m')[i].click(); await __t.sleep(300); return { ...__view(), ...__year(), g: __geom('.rtop, .rbig, .rmain .rnav-b, .ryear, .ry-m, .ry-legend, .rsplit > .rpanel') }; }, pickM);
+  yr = await L.ev(async i => { document.querySelectorAll('.ryear > .ry-m')[i].click(); await __calm(); return { ...__view(), ...__year(), g: __geom('.rtop, .rbig, .rmain .rnav-b, .ryear, .ry-m, .ry-legend, .rsplit > .rpanel') }; }, pickM);
   check('R7d picking another month changes only the panel (everything on the left and the panel box stay put)', yr.months[pickM].sel && yr.panel.eye === `${y} 年 ${pickM + 1} 月` && yr.panel.h2 === `運動了 ${wantMonths[pickM]} 天` && yr.g === g0, { eye: yr.panel.eye, same: yr.g === g0 });
-  const toMonth = await L.ev(async () => { await __t.click('到月看這個月', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); const t = __top(); return { ...__view(), on: t.on, segOn: t.segOn }; });
+  const toMonth = await L.ev(async () => { await __t.click('到月看這個月', document.querySelector('.rsplit > .rpanel')); await __calm(); const t = __top(); return { ...__view(), on: t.on, segOn: t.segOn }; });
   check('R7e 「到月看這個月」 opens 月 × 動作 on that month', toMonth.kind === 'month' && same(toMonth.on, ['月']) && same(toMonth.segOn, ['動作']) && toMonth.eye === `${y} 年 ${pickM + 1} 月`, toMonth);
   const prevY = await L.ev(async () => { await __stats({ tab: 'year' }); await __t.click(String(new Date().getFullYear() - 1)); return { ...__view(), ...__year() }; });
   check('R7f the year before: only the one walk last November (where the records start)', prevY.title === `${y - 1} 年運動了 1 天` && prevY.sub === '11 月開始；最多的是 11 月，1 天。' && prevY.months[10].sel && prevY.panel.h2 === '運動了 1 天' && prevY.panel.sub === '走路 1 次、3 公里' && same(prevY.nav, [String(y - 2), String(y)]), [prevY.title, prevY.sub, prevY.panel, prevY.nav]);
@@ -217,13 +223,13 @@ const TOOLS = () => {
   /* ---------- R8 圖的格子固定：換時間、換看什麼，兩側的按鈕都在同一個地方 ---------- */
   const slot = {};
   for (const [w, hh] of [[1728, 1000], [1280, 800]]) {
-    await L.size(w, hh);
+    await L.size(w, hh); await steady(L, w);
     slot[w] = await L.ev(async () => { const out = {};
       for (const u of ['動作', '肌群']) for (const s of ['週', '月', '年']) { await __stats({}); await __unit(u); await __span(s); out[s + u] = { nav: __geom('.rmain .rnav-b'), big: JSON.stringify(JSON.parse(__geom('.rmain .rbig')).map(r => [r[0], r[1], r[3]])), slot: __geom('.rmain .rnav'), over: __t.overflow() }; }
       await __stats({ unit: 'part', tab: 'year' }); const fy = __geom('.rmain .bm, .rmain .bm-legend'); await __span('全部'); out.fig = [fy, __geom('.rmain .bm, .rmain .bm-legend')];
       return out; });
   }
-  await L.size(1728, 1000);
+  await L.size(1728, 1000); await steady(L, 1728);
   const slotOk = w => { const v = Object.entries(slot[w]).filter(([k]) => k !== 'fig').map(x => x[1]); if (slot[w].fig[0] !== slot[w].fig[1]) return false; return v.every(x => x.nav === v[0].nav && x.big === v[0].big && x.slot === v[0].slot && x.over <= 0); };
   check('R8 at 1728 and 1280 the picture sits in a box of one fixed height: for 週, 月 and 年, with 動作 or 肌群, the title, the box and the two side buttons are in exactly the same place; the figure stays put going from 年 to 全部', slotOk(1728) && slotOk(1280), slot);
 
@@ -234,13 +240,13 @@ const TOOLS = () => {
     bst.b.kind === 'best' && bst.b.bestOn && bst.b.bestPressed === 'true' && bst.b.on.length === 0 && bst.b.sel.length === 0 && bst.b.segOn.length === 0 && bst.g0 === bst.g1
     && bst.back.kind === 'body' && same(bst.back.on, ['月']) && same(bst.back.segOn, ['肌群']) && !bst.back.bestOn && bst.toEx.kind === 'month' && same(bst.toEx.segOn, ['動作']) && !bst.toEx.bestOn && bst.toYear.kind === 'year' && !bst.toYear.bestOn,
     { b: [bst.b.kind, bst.b.on, bst.b.segOn, bst.b.bestPressed], back: [bst.back.kind, bst.back.on, bst.back.segOn], toEx: [bst.toEx.kind, bst.toEx.segOn], toYear: bst.toYear.kind, still: bst.g0 === bst.g1 });
-  const bday = await L.ev(async () => { await __stats({ unit: 'part', tab: 'week' }); await __bestBtn(); const r = document.querySelector('.rbest-row'); r.click(); await __t.sleep(200); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __t.sleep(300); const t = __top(); return { ...__view(), on: t.on, segOn: t.segOn, bestOn: t.bestOn }; });
+  const bday = await L.ev(async () => { await __stats({ unit: 'part', tab: 'week' }); await __bestBtn(); const r = document.querySelector('.rbest-row'); r.click(); await __calm(); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __calm(); const t = __top(); return { ...__view(), on: t.on, segOn: t.segOn, bestOn: t.bestOn }; });
   check('R9b 「到每日看這一天」 from a best opens 日 × 動作 on that day (even when 肌群 was showing before 最佳 was pressed)', bday.kind === 'day' && same(bday.on, ['日']) && same(bday.segOn, ['動作']) && !bday.bestOn && /^\d{4}-\d{2}-\d{2}$/.test(bday.date), bday);
 
   /* ---------- R10 以前的狀態值、從首頁點日期 ---------- */
   const legacy = await L.ev(async () => { const out = {}; await __stats({ tab: 'muscle', unit: undefined }); out.mus = { ...__view(), ...__top() }; await __stats({ tab: 'exercise', unit: 'part' }); out.ex = { ...__view(), ...__top() };
     await __stats({ tab: 'nonsense', last: 'nonsense' }); out.bad = { ...__view(), ...__top() };
-    await __stats({ unit: 'part', tab: 'year' }); await __t.go('#/'); goRecord(ymd()); await __t.sleep(500); out.home = { ...__view(), ...__top(), sub: statsState.sub }; return out; });
+    await __stats({ unit: 'part', tab: 'year' }); await __t.go('#/'); await __t.until(() => !document.querySelector('.rtop')); goRecord(ymd()); await __t.until(() => document.querySelector('.rtop')); await __calm(); out.home = { ...__view(), ...__top(), sub: statsState.sub }; return out; });
   check('R10 the old tab names still land on their place in the new grid (各個動作 → 全部 × 動作, 肌群 → 週 × 肌群); an unknown one falls back to 日; a day clicked on the home page opens 週 × 動作 even if 肌群 was showing',
     legacy.mus.kind === 'body' && same(legacy.mus.on, ['週']) && same(legacy.mus.segOn, ['肌群']) && legacy.ex.kind === 'bubbles' && same(legacy.ex.on, ['全部']) && same(legacy.ex.segOn, ['動作']) && legacy.bad.kind === 'day' && same(legacy.bad.on, ['日'])
     && legacy.home.kind === 'week' && same(legacy.home.on, ['週']) && same(legacy.home.segOn, ['動作']) && legacy.home.sub === TODAY, Object.fromEntries(Object.entries(legacy).map(([k, x]) => [k, [x.kind, x.on, x.segOn]])));
@@ -255,7 +261,7 @@ const TOOLS = () => {
   /* ---------- R12 三種寬度 ---------- */
   const W = {};
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await L.size(w, hh);
+    await L.size(w, hh); await steady(L, w);
     W[w] = await L.ev(async () => { const out = { views: {} };
       for (const u of ['動作', '肌群']) for (const s of ['日', '週', '月', '年', '全部']) { await __stats({}); await __unit(u); await __span(s); const p = document.querySelector('.rsplit > .rpanel'); out.views[s + u] = { over: __t.overflow(), panel: p ? __panelInfo() : null, down: document.documentElement.scrollHeight - innerHeight, yearHead: [...document.querySelectorAll('.ry-h')].filter(e => e.getBoundingClientRect().height > 60 || [...e.children].some(c => c.getClientRects().length > 1)).length }; }
       await __stats({ tab: 'best' }); out.views['最佳'] = { over: __t.overflow(), panel: __panelInfo() }; out.top = __top(); return out; });
@@ -267,7 +273,7 @@ const TOOLS = () => {
       fs.writeFileSync(path.join(OUT, `rec17-${k}-${u === '動作' ? 'ex' : 'part'}-${w}.png`), Buffer.from(r.result.data, 'base64'));
     }
   }
-  await L.size(1728, 1000);
+  await L.size(1728, 1000); await steady(L, 1728);
   const wideOk = w => Object.values(W[w].views).every(x => x.over <= 0 && (!x.panel || (x.panel.top === 0 && x.panel.bottom >= 0 && x.panel.oy === 'auto' && x.panel.fixed !== '' && x.panel.cols === 2)));
   check('R12 no sideways overflow on any of the eleven views at 1728, 1280 and 390', [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => x.over <= 0)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, x.over]))])));
   check('R12b at 1728 and 1280: two columns, the panel level with the top of the left column, fixed to the window and scrolling inside', wideOk(1728) && wideOk(1280), Object.fromEntries([1728, 1280].map(w => [w, W[w].views])));

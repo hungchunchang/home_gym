@@ -15,18 +15,21 @@ const PRE = `(() => { if (location.protocol !== 'http:') return;
   }).observe(document, { childList: true, subtree: true }); })();`;
 let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
 const HELP = () => {
-  window.__settle = async () => { await __t.sleep(700); for (let i = 0; i < 300; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(100); }
-    for (let i = 0; i < 700 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(100);   // 模擬器偶爾會卡住一次寫入：等網頁自己重試成功
-    await __t.sleep(900); };
+  /* 換到某一頁：等那一頁真的畫出來（#main 裡換成新的東西）；本來就在那一頁的話不用等 */
+  window.__nav = async hash => { const m = document.querySelector('#main'), old = m.firstElementChild; if (location.hash === hash) return; location.hash = hash; await __t.until(() => m.firstElementChild && m.firstElementChild !== old); await __t.frames(2); };
+  window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); return __t.modal(); };   // 等（另一個）視窗打開
+  window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
+    for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);   // 模擬器偶爾會卡住一次寫入：等網頁自己重試成功
+    await __t.quiet(); };
   window.__signIn = async (sub, email, name) => { const r = await fetch('/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub, email, name }) }); if (!r.ok) throw new Error('測試登入沒有成功：' + r.status);
     const me = await cloudHello(); await cloudEnter(cloudUserOf(me.user)); await window.__settle(); };   // 後端的測試登入；登入完照開網頁時的做法重新問一次「我是誰」
   window.__cloud = () => ({ state: cloud.state, member: cloud.member, owner: cloud.owner, sync: cloud.sync, uid: cloud.user && cloud.user.uid, name: cloud.name, people: cloud.people.map(p => [p.name, (p.days || []).length]), dirty: cloud.dirty.size, err: cloud.err && (cloud.err.code || cloud.err.message), emails: cloud.fam && cloud.fam.emails, ds: DS === S });
   window.__denied = async fn => { try { await fn(cloud.fb, cloud.db); return 'allowed'; } catch (e) { return e.code || String(e); } };
   /* 「教室」那一頁的卡片，加上（管理名單的人才有的）「家人」那一頁的名單 */
-  window.__fam = async () => { location.hash = '#/settings'; await __t.sleep(250); let list = [], lh = [];
-    if (cloud.state === 'in' && cloud.owner) { location.hash = '#/family'; await __t.sleep(450); list = [...document.querySelectorAll('#main .set-line')].map(x => x.textContent); lh = [...document.querySelectorAll('#main h2')].map(x => x.textContent); }
+  window.__fam = async () => { await __nav('#/settings'); let list = [], lh = [];
+    if (cloud.state === 'in' && cloud.owner) { await __nav('#/family'); await __t.quiet(); list = [...document.querySelectorAll('#main .set-line')].map(x => x.textContent); lh = [...document.querySelectorAll('#main h2')].map(x => x.textContent); }
     const live = cloud.state === 'in' && cloud.member; if (live) cloud.peopleAt = 0;
-    location.hash = '#/rooms'; await __t.sleep(450); for (let i = 0; live && i < 80 && cloud.peopleAt === 0; i++) await __t.sleep(50); await __t.sleep(800);
+    await __nav('#/rooms'); if (live) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet();   // 重讀教室和人：等讀完、畫好
     return { h: [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).concat(lh), cards: [...document.querySelectorAll('.fam-card')].map(c => ({ name: c.querySelector('.fam-top strong').textContent, n: c.querySelector('.fam-n').textContent, on: c.querySelectorAll('.fam-day.on').length, foot: c.querySelector('.fam-foot').textContent })), btns: [...document.querySelectorAll('#main .empty button')].map(b => b.textContent.trim()), list, tab: !document.querySelector('#tabs [data-tab="rooms"]').hidden }; };
 };
 (async () => {
@@ -41,7 +44,7 @@ const HELP = () => {
 
   // ---------- C0 還沒登入 ----------
   let st = await A.ev(() => __fam()), cl = await A.ev(() => __cloud());
-  let set = await A.ev(async () => { location.hash = '#/settings'; await __t.sleep(400); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); location.hash = '#/stats'; await __t.sleep(400); return { card: c ? c.textContent : null, who: !!document.querySelector('.rwho') }; });
+  let set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); await __nav('#/stats'); return { card: c ? c.textContent : null, who: !!document.querySelector('.rwho') }; });
   check('C0 not signed in: the "family" tab is there with a sign-in button, settings have an account card, the records page is unchanged, and nothing has been sent to the cloud', cl.state === 'out' && st.tab && st.h.join('|') === '教室|還沒登入' && st.btns.includes('用 Google 帳號登入') && /還沒登入/.test(set.card) && !set.who && (await admin('users')).length === 0, { st, cl, set });
   await A.ev(() => __fam()); await A.shot(path.join(OUT, 'cloud-family-out-1728.png'));
   const chipOut = await A.ev(() => { const d = document.querySelector('#acct-d'), m = document.querySelector('#acct-m'), r = d.getBoundingClientRect(), main = document.querySelector('#main'), first = main.firstElementChild.getBoundingClientRect(), mr = main.getBoundingClientRect();
@@ -60,14 +63,14 @@ const HELP = () => {
   st = await A.ev(() => __fam());
   const wkDays = await A.ev(() => { const mon = mondayOf(new Date()); const w = new Set(Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i)))); return new Set([...S.logs.values()].filter(logHasWork).map(l => l.date).filter(d => w.has(d))).size; });
   check('C1c the family page shows my own card (this week\'s days match my records) and, for the owner, the family list', st.cards.length === 0 && st.h.includes('還沒有教室') && st.h.includes('家人名單') && st.list.length === 1 && /an@example\.com/.test(st.list[0]), st);
-  set = await A.ev(async () => { location.hash = '#/settings'; await __t.sleep(400); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { text: c.textContent, name: c.querySelector('input').value, sync: c.querySelector('#cloud-sync').textContent, btns: [...c.querySelectorAll('button')].map(b => b.textContent) }; });
+  set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { text: c.textContent, name: c.querySelector('input').value, sync: c.querySelector('#cloud-sync').textContent, btns: [...c.querySelectorAll('button')].map(b => b.textContent) }; });
   check('C1d settings show the account, the name others see, when the records were last synced, and a sign-out button', /an@example\.com/.test(set.text) && set.name === '小安' && /^\d{4}\/\d+\/\d+ /.test(set.sync) && set.btns.join('|') === '登出', set);
   await A.shot(path.join(OUT, 'cloud-settings-in-1728.png'));
-  const chipIn = await A.ev(async () => { const d = document.querySelector('#acct-d'); const a = { text: d.textContent, out: d.classList.contains('out') }; d.click(); await __t.sleep(300); const m = __t.modal(); a.modal = m ? m.textContent : null; a.btns = m ? [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) : []; m.querySelector('.modal-x').click(); await __t.sleep(200); return a; });
+  const chipIn = await A.ev(async () => { const d = document.querySelector('#acct-d'); const a = { text: d.textContent, out: d.classList.contains('out') }; d.click(); const m = await __modal(); a.modal = m ? m.textContent : null; a.btns = m ? [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) : []; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return a; });
   check('C1e after signing in the top-right button shows my name; clicking it shows which account this is, with "settings" and "sign out"', chipIn.text === '小安' && !chipIn.out && /小安/.test(chipIn.modal) && /an@example\.com/.test(chipIn.modal) && chipIn.btns.join('|') === '設定|登出', chipIn);
 
   // ---------- C2 不在名單裡的人 ----------
-  await B.ev(async t => { await loadSample(); await __t.sleep(300); const plan = [...S.plans.values()][0]; await addPastLog(plan, plan.sessions[0], t); await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -1))); }, TODAY);
+  await B.ev(async t => { await loadSample(); await __t.frames(); const plan = [...S.plans.values()][0]; await addPastLog(plan, plan.sessions[0], t); await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -1))); }, TODAY);
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   cl = await B.ev(() => __cloud()); st = await B.ev(() => __fam());
   const uidB = cl.uid;
@@ -78,7 +81,7 @@ const HELP = () => {
   await B.shot(path.join(OUT, 'cloud-family-notmember-1728.png'));
 
   // ---------- C3 加進名單 ----------
-  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'Bao@Example.com'; await __t.click('加入'); await __t.sleep(900); });
+  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'Bao@Example.com'; await __t.click('加入'); await __t.quiet(); });
   st = await A.ev(() => __fam());
   check('C3a the owner adds an email (stored in lower case); the list shows it as "has not signed in yet"', st.list.length === 2 && st.list.some(t => /bao@example\.com/.test(t) && /移除/.test(t)), st);
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
@@ -99,17 +102,17 @@ const HELP = () => {
   check('C3d rules: a member can read others but cannot change the list or write into someone else\'s records; the owner cannot remove themselves', deny === 'permission-denied' && deny2 === 'permission-denied' && deny3 === 'permission-denied' && ok1 === 'allowed', { deny, deny2, deny3, ok1 });
 
   // ---------- C4 點卡片：用紀錄頁看那個人 ----------
-  await A.ev(async () => { await __fam(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.sleep(1500); });
-  let pk = await A.ev(async () => { const tabs = [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '月').click(); await __t.sleep(400);
+  await A.ev(async () => { await __fam(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); });
+  let pk = await A.ev(async () => { const tabs = [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '月').click(); await __t.frames();
     const h1 = document.querySelector('.rbig h1').textContent, exp = document.querySelector('.rtop > .btn:last-child'); const links = document.querySelectorAll('#main a[href^="#/exercise/"]').length, edit = !!__t.find('修改這一天的紀錄'), rows = document.querySelectorAll('.rplist > *').length;
-    [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '日').click(); await __t.sleep(400);
+    [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '日').click(); await __t.frames();
     const balls = document.querySelectorAll('.rdone button.rdone-it').length, sec = [...document.querySelectorAll('.rpanel .rsec > h3')].map(x => x.textContent), vid = !!document.querySelector('.rpanel video, .rpanel .vp-stage');
     return { hash: location.hash, tabs, h1, exp: exp.textContent + '/' + getComputedStyle(exp).visibility + '/' + exp.disabled, links, edit, rows, balls, sec, vid, who: statsState.who, ds: DS === S, n: DS.logs.size, overflow: __t.overflow() }; });
   check('C4a clicking a card opens the records page on that person: a row of names on top with theirs selected, and the numbers are theirs (2 days this month)', pk.hash === '#/stats' && pk.tabs.join('|') === '我|阿寶*' && pk.who === uidB && !pk.ds && pk.n === 2 && pk.h1 === '這個月運動了 2 天' && pk.balls > 0, pk);
   check('C4b looking at someone else is read-only: no edit links, no links into my own exercise pages, the export button is hidden (its place is kept), the note section is just "notes" with no video', pk.links === 0 && !pk.edit && pk.rows > 0 && pk.exp === '匯出紀錄/hidden/true' && pk.sec.includes('筆記') && !pk.sec.includes('自己的筆記') && !pk.vid && pk.overflow <= 0, pk);
   await A.shot(path.join(OUT, 'cloud-peek-daily-1728.png'));
-  await A.ev(async () => { [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === '肌群').click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '週').click(); await __t.sleep(400); }); await A.shot(path.join(OUT, 'cloud-peek-muscle-1728.png'));
-  pk = await A.ev(async () => { await __t.click('我'); await __t.sleep(500); const a = { who: statsState.who, n: DS.logs.size, mine: S.logs.size, tabs: [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), exp: getComputedStyle(document.querySelector('.rtop > .btn:last-child')).visibility }; await __t.click('阿寶'); await __t.sleep(600); location.hash = '#/'; await __t.sleep(400); return { ...a, dsAfterLeaving: DS === S, home: !!document.querySelector('.home') }; });
+  await A.ev(async () => { [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === '肌群').click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '週').click(); await __t.frames(); }); await A.shot(path.join(OUT, 'cloud-peek-muscle-1728.png'));
+  pk = await A.ev(async () => { await __t.click('我'); await __t.quiet(); const a = { who: statsState.who, n: DS.logs.size, mine: S.logs.size, tabs: [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), exp: getComputedStyle(document.querySelector('.rtop > .btn:last-child')).visibility }; await __t.click('阿寶'); await __t.quiet(); await __nav('#/'); return { ...a, dsAfterLeaving: DS === S, home: !!document.querySelector('.home') }; });
   check('C4c "me" switches back to my own records; leaving the records page while looking at someone else puts my own data back everywhere', pk.who === null && pk.n === pk.mine && pk.tabs.join('|') === '我*|阿寶' && pk.exp === 'visible' && pk.dsAfterLeaving && pk.home, pk);
 
   // ---------- C5 同一個人的第二台裝置 ----------
@@ -118,7 +121,7 @@ const HELP = () => {
   const nowA = await A.ev(() => ({ logs: S.logs.size, plans: S.plans.size, ex: S.exercises.size, sched: S.schedule.size }));
   check('C5a signing in on an empty second device brings everything down (records, plans, exercises, scheduled days) without creating duplicates in the cloud', d2.sync && d2.logs === nowA.logs && d2.plans === nowA.plans && d2.ex === nowA.ex && d2.sched === nowA.sched && (await admin(`users/${uidA}/logs`)).length === nowA.logs, { d2, nowA });
   const newLog = await A2.ev(async () => { const plan = [...S.plans.values()].find(x => x.title === '測試課表：本週三個新動作'); const log = await addPastLog(plan, plan.sessions[1], ymd(addDays(new Date(), -3))); await __settle(); return log.id; });
-  await A.ev(async () => { location.hash = '#/stats'; await __t.sleep(300); await cloudSync(); await __settle(); });
+  await A.ev(async () => { await __nav('#/stats'); await cloudSync(); await __settle(); });
   let s1 = await A.ev(id => ({ has: S.logs.has(id), n: S.logs.size, inDb: DB.has('logs', id) }), newLog);
   s1.inDb = await A.ev(id => DB.has('logs', id), newLog);
   check('C5b a record added on the second device appears on the first after its next sync (in memory and in its own storage)', s1.has && s1.inDb && s1.n === nowA.logs + 1, s1);
@@ -128,7 +131,7 @@ const HELP = () => {
   check('C5c deleting it on the first device removes it from the second, and from the cloud', !s2.has && !s2.inDb && s2.n === nowA.logs && (await admin(`users/${uidA}/logs`)).length === nowA.logs && (await admin(`users/${uidA}/gone`)).length === 1, s2);
   const anyLog = await A.ev(() => [...S.logs.keys()][0]);
   await A.ev(async id => { const l = S.logs.get(id); l.items[0].note = '第一台寫的'; await persist('logs', l); }, anyLog);
-  await sleep(300);
+  await sleep(300);   // 真的要隔一點時間：兩台改的時間要有先後，才看得出「留後來的那一份」
   await A2.ev(async id => { const l = S.logs.get(id); l.items[0].note = '第二台後來寫的'; await persist('logs', l); }, anyLog);
   await A.ev(() => __settle()); await A2.ev(() => __settle()); await A.ev(async () => { await cloudSync(); await __settle(); }); await A2.ev(async () => { await cloudSync(); await __settle(); });
   const n1 = await A.ev(id => S.logs.get(id).items[0].note, anyLog), n2 = await A2.ev(id => S.logs.get(id).items[0].note, anyLog);
@@ -138,23 +141,23 @@ const HELP = () => {
   check('C5e a day scheduled on one device shows up on the other', await A.ev(d => S.schedule.has(d), sch));
 
   // ---------- C6 改名字 ----------
-  await B.ev(async () => { location.hash = '#/settings'; await __t.sleep(400); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const i = c.querySelector('input'); i.value = '爸爸'; i.dispatchEvent(new Event('change')); await __t.sleep(1500); });
+  await B.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const i = c.querySelector('input'); i.value = '爸爸'; i.dispatchEvent(new Event('change')); await __t.quiet(); });
   await A.ev(async () => { cloud.peopleAt = 0; await cloudPeople(); });
   st = await A.ev(() => __fam());
   check('C6 the name others see can be changed in settings', st.cards[1] && st.cards[1].name === '爸爸', st.cards);
 
   // ---------- C7 同一台裝置換另一個帳號登入 ----------
   const beforeB = (await admin(`users/${uidB}/logs`)).length;
-  await A2.ev(async () => { document.querySelector('#acct-d').click(); await __t.sleep(300); await __t.click('登出', __t.modal()); await __settle(); });
+  await A2.ev(async () => { document.querySelector('#acct-d').click(); await __t.click('登出', await __modal()); await __settle(); });
   const chipA2 = await A2.ev(() => document.querySelector('#acct-d').textContent + '/' + document.querySelector('#acct-d').classList.contains('out'));
   check('C7a signing out from the top-right button turns it back into "sign in"', chipA2 === '登入/true', chipA2);
   let out = await A2.ev(async () => ({ ...__cloud(), logs: S.logs.size, seen: cloud.seen, kvSeen: (await DB.get('kv', 'cloudSeen')) || null }));
   await A2.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
-  let other = await A2.ev(async () => { const c = __cloud(); location.hash = '#/settings'; await __t.sleep(400); return { ...c, sync: cloud.sync, text: document.querySelector('#cloud-sync').textContent, logs: S.logs.size }; });
+  let other = await A2.ev(async () => { const c = __cloud(); await __nav('#/settings'); return { ...c, sync: cloud.sync, text: document.querySelector('#cloud-sync').textContent, logs: S.logs.size }; });
   check('C7 signing out keeps the records on the device; signing in with a different account on that device does not sync its records into that account (viewing the family still works)', out.state === 'out' && out.seen === null && out.kvSeen === null && out.logs === nowA.logs && other.member && other.sync === false && /另一個帳號/.test(other.text) && other.people.length === 2 && (await admin(`users/${uidB}/logs`)).length === beforeB, { out, other, beforeB });
 
   // ---------- C8 從名單移除 ----------
-  await A.ev(async () => { await __t.go('#/family'); await __t.click('移除'); await __t.sleep(300); await __t.click('移除', __t.modal()); await __t.sleep(1000); });
+  await A.ev(async () => { await __t.go('#/family'); await __t.click('移除'); await __t.click('移除', await __modal()); await __t.quiet(); });
   st = await A.ev(() => __fam());
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   const stB = await B.ev(() => __fam());
@@ -162,7 +165,7 @@ const HELP = () => {
   check('C8 removing someone from the list: they disappear from the family page and can no longer read anything', st.cards.length === 1 && st.list.length === 1 && stB.h.join('|') === '教室|這個帳號不在家人名單裡' && deny === 'permission-denied', { st, stB, deny });
 
   // ---------- C9 手機寬度 ----------
-  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入'); await __t.sleep(900); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
+  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入'); await __t.quiet(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); await roomJoin(cloud.invites[0]); await cloudPeople(); });
   await A.size(390, 844); st = await A.ev(async () => { await __fam(); return { overflow: __t.overflow(), cards: document.querySelectorAll('.fam-card').length }; });
   await A.shot(path.join(OUT, 'cloud-family-390.png'));
@@ -180,29 +183,29 @@ const HELP = () => {
   const chipNow = await A.ev(() => ({ text: document.querySelector('#acct-d').textContent, dis: document.querySelector('#acct-d').disabled, mainTop: document.querySelector('#main > *').getBoundingClientRect().top + scrollY }));
   check('C10d the top-right button already shows my name on the first paint (not clickable until connected) and the page below it does not move', first.chipState === 'loading' && first.chip === '小安' && first.chipDis === true && chipNow.text === '小安' && !chipNow.dis && first.mainTop === chipNow.mainTop, { first: { chip: first.chip, dis: first.chipDis, top: first.mainTop, st: first.chipState }, chipNow });
   await A.reload('#/settings'); first = await A.ev(() => ({ ...window.__first })); await A.ev(HELP); await A.ev(() => __settle());
-  now = await A.ev(async () => { location.hash = '#/stats'; await __t.sleep(200); location.hash = '#/settings'; await __t.sleep(400); const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'), c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { top: h2.getBoundingClientRect().top, y: scrollY, dis: [...c.querySelectorAll('button, input')].some(b => b.disabled), sync: c.querySelector('#cloud-sync').textContent, err: cloud.err && (cloud.err.code + ' ' + cloud.err.message + ' ' + String(cloud.err.stack).slice(0, 500)), dirty: [...cloud.dirty].slice(0, 5) }; });
+  now = await A.ev(async () => { await __nav('#/stats'); await __nav('#/settings'); const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'), c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { top: h2.getBoundingClientRect().top, y: scrollY, dis: [...c.querySelectorAll('button, input')].some(b => b.disabled), sync: c.querySelector('#cloud-sync').textContent, err: cloud.err && (cloud.err.code + ' ' + cloud.err.message + ' ' + String(cloud.err.stack).slice(0, 500)), dirty: [...cloud.dirty].slice(0, 5) }; });
   check('C10b reopening on "settings": the account card is drawn at its final size while connecting (controls disabled, "connecting"), so the cards below do not move', first.state2 === 'loading' && /an@example\.com/.test(first.acct) && /連線中…/.test(first.acct) && first.dis === true && first.folderTop === now.top + now.y && !now.dis && /^\d{4}\//.test(now.sync), { first, now });
   await A.reload('#/rooms'); first = await A.ev(() => ({ ...window.__first })); await A.ev(HELP); await A.ev(() => __settle());
   check('C10c reopening on "family": the cards are there on the first paint', first.state3 === 'loading' && first.fam === 2, first);
   await B.reload('#/settings'); first = await B.ev(() => ({ ...window.__first })); await B.ev(HELP); await B.ev(() => __settle());
 
   // ---------- C11 重畫的時機 ----------
-  const paint = await A.ev(async () => { await __fam(); const a = cloudCanPaint(); const i = document.querySelector('#main input[type=email]'); i.focus(); const b = cloudCanPaint(); i.blur(); const plan = [...S.plans.values()][0]; location.hash = '#/plan/' + plan.id + '/edit'; await __t.sleep(400); const c = cloudCanPaint(); location.hash = '#/'; await __t.sleep(300); return { a, b, c }; });
+  const paint = await A.ev(async () => { await __fam(); const a = cloudCanPaint(); const i = document.querySelector('#main input[type=email]'); i.focus(); const b = cloudCanPaint(); i.blur(); const plan = [...S.plans.values()][0]; await __nav('#/plan/' + plan.id + '/edit'); const c = cloudCanPaint(); await __nav('#/'); return { a, b, c }; });
   check('C11 a sync never redraws the page while someone is typing or editing a plan', paint.a === true && paint.b === false && paint.c === false, paint);
 
   // ---------- C12 1280 寬 ----------
   await A.size(1280, 800);
-  const w1280 = await A.ev(async () => { await __fam(); const a = __t.overflow(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.sleep(1500); const b = __t.overflow(), on = [...document.querySelectorAll('.rwho-b')].find(x => x.classList.contains('on')).textContent; await __t.click('我'); await __t.sleep(400); return { a, b, on }; });
-  await A.ev(async () => { await __t.click('爸爸'); await __t.sleep(800); }); await A.shot(path.join(OUT, 'cloud-peek-1280.png')); await A.ev(async () => { await __t.click('我'); await __t.sleep(400); });
+  const w1280 = await A.ev(async () => { await __fam(); const a = __t.overflow(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); const b = __t.overflow(), on = [...document.querySelectorAll('.rwho-b')].find(x => x.classList.contains('on')).textContent; await __t.click('我'); await __t.quiet(); return { a, b, on }; });
+  await A.ev(async () => { await __t.click('爸爸'); await __t.quiet(); }); await A.shot(path.join(OUT, 'cloud-peek-1280.png')); await A.ev(async () => { await __t.click('我'); await __t.quiet(); });
   check('C12 at 1280 wide neither the family page nor someone else\'s records overflow sideways', w1280.a <= 0 && w1280.b <= 0 && w1280.on === '爸爸', w1280);
 
   // ---------- C13 清除全部資料：雲端的不動；再登入就回來 ----------
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   const bBefore = await B.ev(() => ({ ...__cloud(), logs: S.logs.size, plans: S.plans.size }));
-  await B.ev(async () => { location.hash = '#/settings'; await __t.sleep(400); await __t.click('清除全部資料…'); await __t.sleep(400); });
+  await B.ev(async () => { await __nav('#/settings'); await __t.click('清除全部資料…'); await __modal(); });
   const warn = await B.ev(() => __t.modal().textContent);
-  await B.ev(async () => { const m = __t.modal(); const i = m.querySelector('input'); i.value = '全部刪除'; await __t.click('永久刪除', m); await __t.sleep(2500); });
-  await B.ev(HELP).catch(() => {}); await sleep(1200); await B.ev(HELP); await B.ev(() => __settle());
+  await B.ev(async () => { const m = __t.modal(); const i = m.querySelector('input'); i.value = '全部刪除'; const n0 = __toasts.length; await __t.click('永久刪除', m); await __t.until(() => __toasts.slice(n0).includes('已清除全部資料'), 15000); });   // 清完會說一聲（網頁不會重新載入）
+  await B.ev(HELP); await B.ev(() => __settle());
   const cleared = await B.ev(async () => ({ ...__cloud(), logs: S.logs.size, plans: S.plans.size, bound: (await DB.get('kv', 'cloudUser')) || null, dirty: (await DB.get('kv', 'cloudDirty')) || null }));
   const cloudB = { logs: (await admin(`users/${uidB}/logs`)).length, plans: (await admin(`users/${uidB}/plans`)).length, gone: (await admin(`users/${uidB}/gone`)).length };
   check('C13a "clear everything" while signed in: the dialog says the cloud copy stays and the device is signed out; the device is emptied and signed out, the cloud copy is untouched', bBefore.sync && bBefore.logs === 2 && /雲端上的紀錄不會刪除；這台裝置會登出。/.test(warn) && cleared.state === 'out' && cleared.logs === 0 && cleared.plans === 0 && cleared.bound === null && cloudB.logs === 2 && cloudB.plans === bBefore.plans && cloudB.gone === 0, { bBefore, warn: warn.slice(0, 200), cleared, cloudB });
@@ -221,9 +224,9 @@ const HELP = () => {
   check('C14 reopening the page writes nothing to the cloud when nothing changed; my own change is uploaded, and getting it back on the next sync does not redraw the page', upd0 === upd1 && quiet.kept && !quiet.err && quiet.dirty === 0 && noteUp === '只改筆記', { upd0, upd1, quiet, noteUp });
 
   // ---------- C15 沒連上：自己重試 ----------
-  const retry = await A.ev(async () => { location.hash = '#/settings'; await __t.sleep(400); const real = cloud.fb; cloud.fb = { ...real, getDocs: () => Promise.reject(new Error('測試：連不上')) };
+  const retry = await A.ev(async () => { await __nav('#/settings'); const real = cloud.fb; cloud.fb = { ...real, getDocs: () => Promise.reject(new Error('測試：連不上')) };
     await cloudSync(); const bad = { err: !!cloud.err, text: document.querySelector('#cloud-sync').textContent, timer: cloud.tries };
-    cloud.fb = real; await __t.sleep(6500); for (let i = 0; i < 100 && (cloud.err || cloud.busy); i++) await __t.sleep(100);
+    cloud.fb = real; await __t.until(() => !cloud.err && !cloud.busy && cloud.tries === 0, 20000); await __t.frames();   // 網頁自己 5 秒後再試：等它試成功
     return { bad, err: cloud.err && cloud.err.message, text: document.querySelector('#cloud-sync').textContent, tries: cloud.tries }; });
   check('C15 when the cloud cannot be reached, settings say the sync failed and the page tries again by itself a few seconds later', retry.bad.err && retry.bad.text === '沒有同步成功' && retry.bad.timer === 1 && !retry.err && /^\d{4}\//.test(retry.text) && retry.tries === 0, retry);
 
