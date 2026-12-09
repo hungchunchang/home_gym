@@ -47,6 +47,8 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
                                     替那一天（不寫就是今天）做完的訓練寫筆記；--item 是某個動作的筆記
   exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
                                     記下動作的其他名稱（背蹲舉也叫深蹲）；--same-as 是說它跟動作庫裡的另一個動作是同一個
+  exercises demo <動作的 id 或名稱> <YouTube 網址> [--from 時間] [--to 時間]   （或 --clear）
+                                    動作的示範影片：一支 YouTube 影片，可以只播其中一段
   activities check <檔案 或 ->      檢查活動資料（Garmin 的活動，或 activity/v1 的 JSON）有沒有寫對，不會存
   activities add <檔案 或 -> [--dry-run]
                                     把課表以外的運動記進我的帳號（同一筆再上傳一次是蓋掉舊的，不會變兩筆）；
@@ -91,6 +93,8 @@ const HELP_CMD = {
 `,
   exercises: `home-gym exercises [--who 誰] [--text]
 home-gym exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
+home-gym exercises demo <動作的 id 或名稱> <YouTube 網址> [--from 時間] [--to 時間]
+home-gym exercises demo <動作的 id 或名稱> --clear
 
 動作庫：每個動作的 id、名稱、訓練部位、器材、做法、提醒。
   aliases  這個動作的其他名稱
@@ -107,10 +111,15 @@ alias   記下一個動作還有哪些名稱，或它跟另一個動作是同一
         --not-same             拿掉 --same-as，恢復成各算各的
         徒手做的和扛槓鈴的要不要算同一個，自己決定：算在一起的話，個人最佳就會一起比
 
+demo    動作的示範影片：一支 YouTube 影片（網址寫 youtube.com/watch?v=…、youtu.be/… 或 /shorts/…），網頁上訓練和紀錄的「示範」放它，按了播放才載入。
+        --from 時間 --to 時間  只播這一段，一直重播（寫秒數或 1:30 這樣；網址裡的 t= 也算從哪裡開始）
+        --clear                拿掉示範影片
+
 例子
   home-gym exercises alias 深蹲 --add 背蹲舉 --add "back squat"
   home-gym exercises alias barbell-squat --same-as 深蹲
   home-gym exercises alias barbell-squat --not-same
+  home-gym exercises demo 椅子坐站 https://youtu.be/影片代號 --from 0:12 --to 0:47
 `,
   plans: `home-gym plans list [--who 誰]
 home-gym plans show <id 或名稱> [--who 誰] [--v1] [--text]
@@ -237,8 +246,8 @@ garmin-last  Garmin 重訓每一組的資料上次匯入到哪裡：lastId 是�
 };
 
 /* ---------- 讀指令的選項 ---------- */
-const VALUE_FLAGS = new Set(['site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
-const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same', 'dry-run']);
+const VALUE_FLAGS = new Set(['site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'from', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
+const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same', 'dry-run', 'clear']);
 const MANY_FLAGS = new Set(['date', 'done', 'item', 'add', 'remove']);   // 可以寫好幾次的
 function parseArgs(argv) {
   const pos = [], flags = { date: [], done: [], item: [], add: [], remove: [] };
@@ -357,7 +366,13 @@ async function cmdExercises(pos, flags) {
     out(await A.exerciseAlias(openSession(), { exercise: pos[1], add: flags.add, remove: flags.remove, sameAs: flags['same-as'], notSame: flags['not-same'] === true }, CLI));
     return;
   }
-  if (pos[0] != null) throw fail('usage', 'exercises 後面可以接 alias；不接就是看動作庫。用 home-gym help exercises 看用法。');
+  if (pos[0] === 'demo') {
+    if (!pos[1]) throw fail('usage', '請寫是哪個動作：home-gym exercises demo <動作的 id 或名稱> <YouTube 網址>');
+    if (flags.who != null) throw fail('usage', 'exercises demo 只改自己的動作庫，不能加 --who。');
+    out(await A.exerciseDemo(openSession(), { exercise: pos[1], url: pos[2], from: flags.from, to: flags.to, clear: flags.clear === true }, CLI));
+    return;
+  }
+  if (pos[0] != null) throw fail('usage', 'exercises 後面可以接 alias 或 demo；不接就是看動作庫。用 home-gym help exercises 看用法。');
   const res = await A.exercises(openSession(), { who: flags.who });
   if (!flags.text) { out(res); return; }
   const also = e => [...(e.aliases || []), ...(e.same || []).flatMap(x => [x.name, ...(x.aliases || [])])];

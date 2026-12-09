@@ -822,6 +822,19 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && others.every(x => !('_s' in x.f) && !('aliases' in x.rec)),
     [al1.out || al1.err, paths(w1), d1, al2.out || al2.err, al3.out || al3.err, al4.out || al4.err, ls1.out.slice(0, 600), lsT.out]);
 
+  /* N28b 示範影片（exercises demo）：一支 YouTube 影片只播一段；拿掉；網址不對什麼都不寫 */
+  m = P.log.length;
+  const dm1 = await run('mei', ['exercises', 'demo', '椅子坐站', 'https://www.youtube.com/watch?v=AbCdEfGhIjK&t=12', '--to', '0:47']), dd1 = await exDoc('chair-squat'), dn1 = commits(m).length;
+  m = P.log.length;
+  const dm2 = await run('mei', ['exercises', 'demo', 'chair-squat', 'https://youtu.be/nope']), dn2 = commits(m).length;
+  const dm3 = await run('mei', ['exercises', 'demo', 'chair-squat', '--clear']), dd3 = await exDoc('chair-squat');
+  check('N28b exercises demo links a YouTube video (a segment of it) as the demo of one exercise of my own library, found by any of its names; a URL that is not a video writes nothing; --clear takes it off again, every other field kept',
+    dm1.code === 0 && eq(dm1.json, { ok: true, changed: true, exercise: { id: 'chair-squat', name: '椅子深蹲', demo: { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', from: 12, to: 47 } } }) && dn1 === 1
+    && eq(dd1.rec, { ...mEx.chair, aliases: WANT_AL, yt: { id: 'AbCdEfGhIjK', from: 12, to: 47 } })
+    && dm2.code !== 0 && /不是一支 YouTube 影片的網址/.test(dm2.err) && dn2 === 0
+    && dm3.code === 0 && dm3.json.changed === true && dm3.json.exercise.demo === null && eq(dd3.rec, { ...mEx.chair, aliases: WANT_AL }),
+    [dm1.out || dm1.err, dd1 && dd1.rec, dm2.out || dm2.err, dn2, dm3.out || dm3.err, dd3 && dd3.rec]);
+
   /* N29 課表只寫名稱：對到已有的動作，只新建真的沒有的 */
   const newId = EN.idFromName('踮腳尖', new Set());
   const BYNAME = { schema: 'workout-plan/v1', title: '只寫名稱的課表', weekOf: D(0),
@@ -1029,7 +1042,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const srcs = ['store.mjs', 'actions.mjs', 'people.mjs', 'read.mjs', 'plan-format.mjs', 'activity-format.mjs', 'bests.mjs', 'exercise-names.mjs', 'garmin-sets.mjs'].map(n => [n, fs.readFileSync(path.join(LIB, n), 'utf8')]);
   const dirty = srcs.filter(([, t]) => /['"]node:|\brequire\s*\(|\bprocess\s*\.|\bBuffer\b|\b__dirname\b|import\.meta/.test(t)).map(([n]) => n);
   const imports = srcs.flatMap(([n, t]) => [...t.matchAll(/^\s*(?:import|export)\b[^'"\n]*from\s+['"]([^'"]+)['"]/gm)].map(m => n + ' ← ' + m[1]));
-  check('N15 the shared code (store, actions, people, read, plan-format, activity-format, bests, exercise-names, garmin-sets) uses nothing that only Node has — no node: imports, process, Buffer, require or import.meta — and imports only one another', dirty.length === 0 && imports.length === 13 && imports.every(x => /← \.\/(store|people|read|plan-format|activity-format|bests|exercise-names|garmin-sets)\.mjs$/.test(x)) && !imports.some(x => x.startsWith('exercise-names.mjs')), { dirty, imports });
+  check('N15 the shared code (store, actions, people, read, plan-format, activity-format, bests, exercise-names, garmin-sets) uses nothing that only Node has — no node: imports, process, Buffer, require or import.meta — and imports only one another', dirty.length === 0 && imports.length === 14 && imports.every(x => /← \.\/(store|people|read|plan-format|activity-format|bests|exercise-names|garmin-sets)\.mjs$/.test(x)) && !imports.some(x => x.startsWith('exercise-names.mjs')), { dirty, imports });
   a = await act('an', `const F = await import(${JSON.stringify(pathToFileURL(path.join(LIB, 'store.mjs')).href)}); const keys = Object.keys(F).sort();
     const au = (await import(${JSON.stringify(pathToFileURL(path.join(LIB, 'api.mjs')).href)})).readAuth(), seen = [];
     const s3 = F.makeSession({ uid: au.uid, email: au.email, name: au.name, site: au.site + '/', token: au.token, today: () => '2030-01-02', fetch: async (url, init) => { seen.push(new URL(url).pathname); return fetch(url, init); } });

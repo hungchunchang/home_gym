@@ -102,7 +102,7 @@ async function unit(D) {
   let clock = null;
   const calls = []; let actionError = null, actionResult = null;
   const actions = {};
-  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'exerciseAlias', 'needsSave', 'notesList', 'noteAdd']) {
+  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'exerciseAlias', 'needsSave', 'notesList', 'noteAdd', 'exerciseDemo']) {
     actions[name] = async (session, opts) => {
       calls.push({ name, session, opts, today: session.today() });
       if (actionError) { const e = actionError; actionError = null; throw e; }
@@ -366,8 +366,8 @@ async function unit(D) {
   check('P5 a method this server does not have is "method not found"; GET and DELETE on the tool address are 405 with POST allowed', r.status === 200 && r.j.error.code === -32601 && get.status === 405 && /POST/.test(get.h.get('allow')) && dele.status === 405, [r.j, get.status, dele.status]);
   r = await rpc(A, { jsonrpc: '2.0', id: 5, method: 'tools/list' });
   const tools = r.j.result.tools, byName = Object.fromEntries(tools.map(x => [x.name, x]));
-  const READS = ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_exercise_names', 'save_plan_needs'];
-  check('P6 nineteen tools: eleven that only read and eight that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
+  const READS = ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_exercise_names', 'save_plan_needs', 'set_exercise_demo'];
+  check('P6 twenty tools: eleven that only read and nine that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
   check('P7 every tool has a title, a description written as plain instructions (no shouting), an object schema with typed fields, hints saying whether it reads or writes, and the sign-in marker; nothing internal leaks into the list',
     tools.every(x => x.title && x.description.length > 40 && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(x.description) && x.inputSchema.type === 'object' && typeof x.inputSchema.properties === 'object' && eq(x.securitySchemes, [{ type: 'oauth2', scopes: [] }]) && !('run' in x) && !('say' in x) && !('fails' in x)
       && Object.values(x.inputSchema.properties).every(p => typeof p.type === 'string' && p.description))
@@ -403,7 +403,11 @@ async function unit(D) {
     && ['Optional', 'add_plan works without it', 'It is not needed just to save a plan'].every(t => guideD.includes(t)) && /not needed before add_plan/.test(byName.list_exercises.description)
     && !tools.some(x => /Call this before add_plan|see get_guide or list_exercises|call get_guide first/i.test(JSON.stringify(x)))
     && eq(Object.keys(sen.inputSchema.properties), ['exercise', 'add', 'remove', 'same_as', 'not_same']) && eq(sen.inputSchema.required, ['exercise']) && sen.inputSchema.properties.add.type === 'array' && sen.inputSchema.properties.add.maxItems === 20 && sen.inputSchema.properties.not_same.type === 'boolean'
-    && /own exercise library/.test(sen.description) && /Nothing in the plans or records is rewritten/.test(sen.description) && /ask instead of guessing/.test(sen.description) && tools[tools.length - 2].name === 'set_exercise_names', [addD, guideD]);
+    && /own exercise library/.test(sen.description) && /Nothing in the plans or records is rewritten/.test(sen.description) && /ask instead of guessing/.test(sen.description) && tools[tools.length - 3].name === 'set_exercise_names', [addD, guideD]);
+  const sed = byName.set_exercise_demo;
+  check('P8e set_exercise_demo: the exercise, a YouTube address (with from and to for a segment) or clear; it says to use only an address the person gave and that the app plays it only when pressed',
+    eq(Object.keys(sed.inputSchema.properties), ['exercise', 'url', 'from', 'to', 'clear']) && eq(sed.inputSchema.required, ['exercise']) && sed.inputSchema.properties.clear.type === 'boolean' && sed.inputSchema.properties.from.type === 'integer'
+    && /never make one up/.test(sed.description) && /once the person presses play/.test(sed.description) && sed.annotations.readOnlyHint === false && tools[tools.length - 1].name === 'set_exercise_demo', sed);
   const oldTools = fs.readFileSync(path.join(__dirname, 'fixtures', 'connector-tools-aa2eb56.mjs'), 'utf8')   /* 搬進這支 Worker 之前那一版（commit aa2eb56 的 connector/lib/tools.mjs）原封不動的副本 */, newTools = fs.readFileSync(path.join(REPO, 'server/lib/tools.mjs'), 'utf8');
   const blocks = src => src.slice(src.indexOf('export const TOOLS = ['), src.indexOf('/** tools/list')).split(/\n(?=  \{\n    name: ')/).slice(1).map(b => b.replace(/\n\];\s*$/, ''));
   const oldB = blocks(oldTools), newB1 = blocks(newTools), head = src => src.split('\n').slice(2).join('\n').split('export const TOOLS = [')[0];
@@ -419,8 +423,8 @@ async function unit(D) {
     : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the nine new tools and the activity schema are additions',
-    oldB.length === 10 && newB.length === 19 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the ten new tools and the activity schema are additions',
+    oldB.length === 10 && newB.length === 20 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
@@ -467,6 +471,8 @@ async function unit(D) {
     ['set_exercise_names', { exercise: 'back-squat', add: '後蹲舉', remove: ['舊名'], same_as: '深蹲' }, 'exerciseAlias', { exercise: 'back-squat', add: ['後蹲舉'], remove: ['舊名'], sameAs: '深蹲', notSame: false }],
     ['set_exercise_names', { exercise: 'back-squat', not_same: true }, 'exerciseAlias', { exercise: 'back-squat', notSame: true }],
     ['set_exercise_names', { exercise: 'back-squat', not_same: 'true' }, 'exerciseAlias', { exercise: 'back-squat', notSame: true }],
+    ['set_exercise_demo', { exercise: '椅子坐站', url: 'https://youtu.be/AbCdEfGhIjK', from: 12, to: 47 }, 'exerciseDemo', { exercise: '椅子坐站', url: 'https://youtu.be/AbCdEfGhIjK', from: 12, to: 47, clear: false }],
+    ['set_exercise_demo', { exercise: '椅子坐站', clear: 'true' }, 'exerciseDemo', { exercise: '椅子坐站', clear: true }],
     ['save_plan_needs', { who: '78 歲，女性', gear: '椅子', health: '不該收' }, 'needsSave', { set: { who: '78 歲，女性', gear: '椅子' }, clear: [] }],
     ['save_plan_needs', { clear: ['all'] }, 'needsSave', { set: {}, clear: ['all'] }],
     ['save_plan_needs', { goal: '', clear: 'gear' }, 'needsSave', { set: { goal: '' }, clear: ['gear'] }],
@@ -525,11 +531,11 @@ async function unit(D) {
     secOf(gOther, 'Planning for someone else').includes('only they can read them') && secOf(gOther, 'Planning for someone else').includes('do not save it with save_plan_needs') && !gOther.includes('## Their own pre-exercise self-check') && !gOther.includes('keep what they said with save_plan_needs')
     && gNone.includes('When they answer, keep what they said with save_plan_needs (everything but their health), so they are not asked again next time.') && !gNone.includes('## Planning for someone else'), gOther.slice(0, 1600));
   const spn = byName.save_plan_needs;
-  check('P13h save_plan_needs writes, takes the seven items (no health) and clear, says not to write illnesses or medicines and that only the person can read them; it is the last tool',
+  check('P13h save_plan_needs writes, takes the seven items (no health) and clear, says not to write illnesses or medicines and that only the person can read them; it comes right before set_exercise_demo, the last tool',
     eq(Object.keys(spn.inputSchema.properties), ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change', 'clear']) && !spn.inputSchema.required && eq(spn.inputSchema.properties.clear.items.enum, ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change', 'all'])
     && ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'].every(k => spn.inputSchema.properties[k].type === 'string' && spn.inputSchema.properties[k].maxLength === 300)
     && spn.annotations.readOnlyHint === false && spn.annotations.destructiveHint === false && ['Their health is not kept here', 'Do not write illnesses, diagnoses or medicines into any field', 'Only the person can read these, not family or coaches'].every(t => spn.description.includes(t))
-    && tools[tools.length - 1].name === 'save_plan_needs', spn);
+    && tools[tools.length - 2].name === 'save_plan_needs', spn);
   actionResult = { saved: true, needs: { who: { t: 'x', at: '2026-12-09' }, goal: { t: 'y', at: '2026-12-09' } }, removed: ['gear'] }; const sp1 = (await tool(A, 'save_plan_needs', { who: 'x', goal: 'y', clear: ['gear'] })).j.result.content[0].text;
   actionResult = { saved: true, needs: {}, removed: ['who', 'goal'] }; const sp2 = (await tool(A, 'save_plan_needs', { clear: ['all'] })).j.result.content[0].text;
   calls.length = 0; const sp3 = await tool(A, 'save_plan_needs', { health: '高血壓' }), sp4 = await tool(A, 'save_plan_needs', {});
@@ -555,7 +561,7 @@ async function unit(D) {
   for (const code of ['not-signed-in', 'token-expired', 'unauthenticated']) { actionError = Object.assign(new Error('x'), { code }); exp.push(await tool(A, 'list_plans', {})); }
   check('P15 when the data layer says the sign-in behind the pass has run out, the answer is a 401 so the app renews its pass', exp.every(x => x.status === 401 && /error="invalid_token"/.test(wa(x))), exp.map(x => x.status));
   calls.length = 0;
-  const miss = [await tool(A, 'add_plan', {}), await tool(A, 'assign_plan', { room: '家人', to: ['阿寶'] }), await tool(A, 'assign_plan', { plan_name: 'x', room: '家人', to: [] }), await tool(A, 'add_past_workouts', { plan: 'x', done: [] }), await tool(A, 'add_plan', { plan: P, done: [{ session: 1 }] }), await tool(A, 'add_plan', { plan: P, schedule: 'tomorrow' }), await tool(A, 'set_exercise_names', { exercise: '深蹲' }), await tool(A, 'set_exercise_names', { add: ['背蹲舉'] }), await tool(A, 'set_exercise_names', { exercise: '深蹲', add: [1] })];
+  const miss = [await tool(A, 'add_plan', {}), await tool(A, 'assign_plan', { room: '家人', to: ['阿寶'] }), await tool(A, 'assign_plan', { plan_name: 'x', room: '家人', to: [] }), await tool(A, 'add_past_workouts', { plan: 'x', done: [] }), await tool(A, 'add_plan', { plan: P, done: [{ session: 1 }] }), await tool(A, 'add_plan', { plan: P, schedule: 'tomorrow' }), await tool(A, 'set_exercise_names', { exercise: '深蹲' }), await tool(A, 'set_exercise_names', { add: ['背蹲舉'] }), await tool(A, 'set_exercise_names', { exercise: '深蹲', add: [1] }), await tool(A, 'set_exercise_demo', { exercise: '深蹲' }), await tool(A, 'set_exercise_demo', { url: 'https://youtu.be/AbCdEfGhIjK' })];
   const missA = [await tool(A, 'add_activities', {}), await tool(A, 'add_activities', { activities: [] }), await tool(A, 'add_activities', { activities: 'run 5k' }), await tool(A, 'add_activities', { activities: Array.from({ length: 101 }, () => ({ type: 'walking', durationSec: 60 })) })];
   check('P10b add_activities with nothing in it, with something that is not a list, or with more than 100 at once is answered as a tool error without calling the action', missA.every(x => x.status === 200 && x.j.result.isError === true) && /at most 100/i.test(missA[3].j.result.content[0].text), missA.map(x => x.j.result && x.j.result.content[0].text));
   r = await tool(A, 'delete_everything', {}); r2 = await rpc(A, { jsonrpc: '2.0', id: 8, method: 'tools/call' });
@@ -646,7 +652,7 @@ async function e2e(D) {
   check('E1 a person goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
     refusedReg.status === 400 && loc.startsWith(O + '/#/connect?req=hgq_') && A.al.status === 200 && A.tok.status === 200 && /^hgt_/.test(A.access) && /^hgr_/.test(A.refresh) && wrongProof.status === 400, [A.al.status, A.tok.status, wrongProof.status]);
   const ini = await rpc(A.access, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), ready = await rpc(A.access, { jsonrpc: '2.0', method: 'notifications/initialized' }), tl = await rpc(A.access, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its nineteen tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 19 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
+  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 20 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
   const eIcons = await iconsServed(ini.j.result.serverInfo, path.join(REPO, 'icons'));
   check('E2b on this server the introduction points at its own address, and each icon it names is really there: 200, the right type, the same bytes as the repo\'s icons/ (the site\'s favicon set)',
     infoOk(ini.j.result.serverInfo, O, D.VERSION) && eIcons.length === 3 && eIcons.every(x => x.status === 200 && (x.type || '').split(';')[0] === x.want && x.same), eIcons);

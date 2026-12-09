@@ -20,6 +20,7 @@ const SPEC = {
   fmtNum: { at: 'const fmtNum = n => { ', lines: 1 },   // 「最佳」那一段（bests.mjs 的副本）也有一個 fmtNum，這裡要的是網頁本身的那一個
   week: { at: 'const mondayOf = ', lines: 2 },              // mondayOf、addDays
   text: { at: 'const str = ', lines: 3 },                   // str、strList、intOf
+  ytLink: { at: 'const clockSec = ', until: '\n}' },          // clockSec、ytWatch、ytParse（YouTube 的網址）
   rxText: { at: 'function rxText(', until: '\n}' },
   setsText: { at: 'function setsText(', until: '\n}' },
   logHasWork: { at: 'const logHasWork = ', lines: 1 },
@@ -370,4 +371,41 @@ test('plan-format.mjs 不用 Node 專有的東西（要能放到沒有檔案系�
   const src = readFileSync(MOD, 'utf8');
   assert.ok(!/['"]node:|\brequire\s*\(|\bprocess\s*\.|\bBuffer\b|import\.meta|^\s*import\s/m.test(src));
   assert.equal(PF.PAGE_BLOCKS, undefined);
+});
+
+/* ---------- YouTube：示範影片、跟著影片做 ---------- */
+test('ytParse：認得各種 YouTube 網址，t= 是從哪裡開始；不是一支影片的網址回 null', () => {
+  const { ytParse, ytWatch, clockSec } = PF, ID = 'AbCdEfGhIjK';
+  for (const [u, from] of [[`https://youtu.be/${ID}`, null], [`https://www.youtube.com/watch?v=${ID}&t=1m30s`, 90], [`youtube.com/shorts/${ID}`, null], [`https://m.youtube.com/watch?v=${ID}&t=90`, 90],
+    [`https://www.youtube-nocookie.com/embed/${ID}?start=12`, 12], [`https://youtu.be/${ID}?t=45s`, 45], [ID, null], [`https://www.youtube.com/live/${ID}`, null]]) assert.deepEqual(ytParse(u), { id: ID, from }, u);
+  for (const u of ['https://www.youtube.com/@homegym-demo', 'https://evil.example/watch?v=' + ID, 'javascript:alert(1)', '', null, 'hello', `https://youtu.be/${ID}x`, 'https://www.youtube.com/watch?v=short']) assert.equal(ytParse(u), null, String(u));
+  assert.equal(ytWatch(ID), `https://www.youtube.com/watch?v=${ID}`);
+  assert.equal(ytWatch(ID, 12), `https://www.youtube.com/watch?v=${ID}&t=12s`);
+  assert.deepEqual(['12', '0:12', '1:02:03', '1：30', '', null, 'abc', '0:75'].map(clockSec), [12, 12, 3723, 90, null, null, NaN, NaN]);
+});
+
+test('課表 JSON：youtube（示範影片）和 followAs（跟著影片做）收進來、寫出去都一樣；看不懂的網址只是提醒', () => {
+  const raw = { title: '有影片', weekOf: '2026-12-07', exercises: [
+    { id: 'sit', name: '坐站', youtube: { url: 'https://youtu.be/AbCdEfGhIjK?t=12', to: 47, title: '正確姿勢' } },
+    { id: 'yt-hiit', name: '坐著的 HIIT', youtube: 'https://www.youtube.com/watch?v=ZyXwVuTsRqP', followAs: 'hiit' },
+    { id: 'bad', name: '壞網址', youtube: 'https://www.youtube.com/@channel' }],
+    sessions: [{ items: [{ exerciseId: 'sit', sets: 2, reps: 8 }, { exerciseId: 'yt-hiit', sets: 1, durationSec: 1200, restSec: 0 }, { exerciseId: 'bad', sets: 1, reps: 5 }] }] };
+  const v = validatePlan(raw, new Map());
+  assert.deepEqual(v.errors, []);
+  assert.ok(v.warnings.some(w => /exercises\[2\]\.youtube 不是一支 YouTube 影片的網址/.test(w)), v.warnings.join('\n'));
+  assert.deepEqual(v.defs.get('sit').yt, { id: 'AbCdEfGhIjK', title: '正確姿勢', from: 12, to: 47 });
+  assert.deepEqual([v.defs.get('yt-hiit').yt, v.defs.get('yt-hiit').follow], [{ id: 'ZyXwVuTsRqP' }, { as: 'hiit' }]);
+  assert.ok(!('yt' in v.defs.get('bad')) && !('follow' in v.defs.get('bad')));
+  const w = planWrites(v, { exercises: [], now: NOW });
+  assert.deepEqual(w.exercisesNew.map(e => [e.id, e.yt || null, e.follow || null]), [['sit', { id: 'AbCdEfGhIjK', title: '正確姿勢', from: 12, to: 47 }, null], ['yt-hiit', { id: 'ZyXwVuTsRqP' }, { as: 'hiit' }], ['bad', null, null]]);
+  const out = planToJson(w.plan, w.exercisesNew);
+  assert.deepEqual(out.exercises.map(e => [e.id, e.youtube || null, e.followAs || null]), [
+    ['sit', { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', title: '正確姿勢', from: 12, to: 47 }, null], ['yt-hiit', { url: 'https://www.youtube.com/watch?v=ZyXwVuTsRqP' }, 'hiit'], ['bad', null, null]]);
+  // 寫出去的再收進來：一樣
+  const v2 = validatePlan(out, new Map());
+  assert.deepEqual([v2.defs.get('sit').yt, v2.defs.get('yt-hiit').yt, v2.defs.get('yt-hiit').follow], [v.defs.get('sit').yt, v.defs.get('yt-hiit').yt, { as: 'hiit' }]);
+  // 已經有示範影片的動作：沒有 overwriteDefs 不會被換掉
+  const have = [{ id: 'sit', name: '坐站', bodyParts: [], description: '', cues: [], equipment: '', primaryVideoId: null, yt: { id: 'OldOldOld12' } }];
+  assert.deepEqual(planWrites(validatePlan(raw, have), { exercises: have, now: NOW }).exercisesChanged.filter(e => e.id === 'sit'), []);
+  assert.deepEqual(planWrites(validatePlan(raw, have), { exercises: have, now: NOW, overwriteDefs: true }).exercisesChanged.find(e => e.id === 'sit').yt.id, 'AbCdEfGhIjK');
 });

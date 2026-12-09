@@ -103,3 +103,15 @@ test('動作可以給 Map、物件、函式；找不到的動作當成肌力、�
   const p = GOOD(); p.sessions[0].items[0] = it('who-knows', { reps: 20, weightKg: 1 });
   assert.equal(planGaps(p, EX)[0].text, 'who-knows一組 20 下，超過 15 下');
 });
+
+test('跟著影片做（D35）：照它做完算成哪一種，不算肌力，所以不問多重、幾下；時間照樣算進總共多少', () => {
+  const vid = { id: 'yt-abc', name: '20 分鐘 HIIT', bodyParts: [], yt: { id: 'abcdefghijk' }, follow: { as: 'hiit' } };
+  const lib = [...EX, vid, { ...vid, id: 'yt-def', name: '椅子瑜伽', follow: { as: 'yoga' } }, { ...vid, id: 'yt-ghi', name: '跟著做', follow: { as: 'other' } }];
+  const follow = (id, min) => it(id, { sets: 1, reps: null, durationSec: min * 60, restSec: 0 });
+  const p = GOOD(); p.sessions[1].items.push(follow('yt-abc', 20), follow('yt-def', 15), follow('yt-ghi', 10));
+  assert.deepEqual(planGaps(p, lib), []);
+  const only = { title: '只跟影片', notes: '下週加到 25 分鐘', sessions: [{ id: 's1', title: '影片', day: 'mon', items: [follow('yt-abc', 20)] }] };
+  assert.deepEqual(planGaps(only, lib).map(x => x.text), ['沒有肌力和平衡動作']);
+  p.sessions[1].items.push(follow('yt-abc', 40));
+  assert.deepEqual(keys(planGaps(p, lib)), ['total']);
+});

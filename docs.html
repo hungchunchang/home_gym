@@ -65,7 +65,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <ul>
 <li>連接器網址：這個網站的 <code><span class="origin"></span>/mcp</code>（Streamable HTTP，MCP 2025-11-25／2025-06-18／2025-03-26）。</li>
 <li>登入：OAuth 2.1（授權碼＋PKCE S256、動態登記）。第一次連線時會打開 HomeGym 的「連接 AI 應用程式」頁面，本人用 Google 登入後按「允許」才會連上；在網頁的「設定 › 帳號」可以隨時移除。</li>
-<li>工具：19 個，讀的 11 個、寫的 8 個；沒有任何工具會刪掉課表、紀錄或帳號。</li>
+<li>工具：20 個，讀的 11 個、寫的 9 個；沒有任何工具會刪掉課表、紀錄或帳號。</li>
 <li>排課表之前要知道的事（運動的人、目標、一週幾次、每次多久、器材、要避開的、這次想調整的）存在本人的帳號裡，只有本人看得到，在網頁的「設定」裡可以改或全部刪除；身體狀況只看網頁上運動前自我檢查的最後結果（通過／不通過和日期），不記病名或用藥。</li>
 <li>影片（存在使用者的裝置和雲端，只有本人在網頁上登入才拿得到）和設定，連接器都讀不到也傳不了；運動前自我檢查只讀得到最後結果和日期，讀不到每一題的答案。詳細見<a href="/privacy">隱私權政策</a>和<a href="/terms">服務條款</a>。</li>
 <li>用 Google 帳號登入；哪些帳號能登入，由網站的 Google 登入設定決定。</li>
@@ -132,6 +132,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <tr><td><code>add_activities</code></td><td><span class="rw w">write</span></td><td>Records activities outside the plans, from what the person says, a screenshot of another app, or Garmin Connect activity objects passed through as they are. The same <code>sourceId</code> sent again replaces the earlier record.</td><td><code>activities</code> or <code>garmin</code>, <code>dry_run</code></td></tr>
 <tr><td><code>set_exercise_names</code></td><td><span class="rw w">write</span></td><td>Records that an exercise goes by other names, or that two library entries are the same exercise (for example 背蹲舉 and 深蹲).</td><td><b><code>exercise</code></b>, <code>add</code>, <code>remove</code>, <code>same_as</code>, <code>not_same</code></td></tr>
 <tr><td><code>save_plan_needs</code></td><td><span class="rw w">write</span></td><td>Keeps, in the person's own account, what they said about the things to know before designing a plan, so they are not asked again. Health is not kept: only the pass or not-pass result of the self-check done in the app.</td><td><code>who</code>, <code>goal</code>, <code>freq</code>, <code>mins</code>, <code>gear</code>, <code>avoid</code>, <code>change</code>, <code>clear</code></td></tr>
+<tr><td><code>set_exercise_demo</code></td><td><span class="rw w">write</span></td><td>Links a YouTube video, or a segment of it, as an exercise's demo video, or takes it off. The app loads YouTube only when the person presses play.</td><td><b><code>exercise</code></b>, <code>url</code>, <code>from</code>, <code>to</code>, <code>clear</code></td></tr>
 </table></div>
 <p>Activity types: <code>running</code>, <code>cycling</code>, <code>swimming</code>, <code>rowing</code>, <code>walking</code>, <code>hiking</code>, <code>strength</code>, <code>cardio</code>, <code>yoga</code>, <code>other</code>. Dates are <code>YYYY-MM-DD</code> in the person's local time.</p>
 

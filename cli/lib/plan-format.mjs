@@ -46,6 +46,27 @@ const str = v => v == null ? '' : String(v).trim();
 const strList = v => Array.isArray(v) ? v.map(str).filter(Boolean) : str(v) ? str(v).split(/[,，、\n]/).map(str).filter(Boolean) : [];
 const intOf = v => { const n = Number(v); return (v === '' || v == null || typeof v === 'boolean' || !Number.isInteger(n)) ? NaN : n; };
 /* </page:text> */
+/* <page:ytLink> */
+const clockSec = v => { const t = String(v == null ? '' : v).trim().replace(/：/g, ':'); if (!t) return null; if (/^\d+$/.test(t)) return Number(t); const m = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(t); return !m ? NaN : m[3] != null ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : Number(m[1]) * 60 + Number(m[2]); };
+const ytWatch = (id, from) => `https://www.youtube.com/watch?v=${id}${from ? `&t=${from}s` : ''}`;
+/* youtube.com/watch?v=…、youtu.be/…、/shorts/…、/embed/…、/live/…，或只有影片代號 → { id, from }（網址裡的 t= 是從哪裡開始）；不是一支影片的網址回 null */
+function ytParse(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return { id: s, from: null };
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ''), parts = u.pathname.split('/').filter(Boolean);
+  let id = '';
+  if (host === 'youtu.be') id = parts[0] || '';
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') id = parts[0] === 'watch' ? u.searchParams.get('v') || '' : ['embed', 'shorts', 'live', 'v', 'e'].includes(parts[0]) ? parts[1] || '' : '';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+  const t = u.searchParams.get('t') || u.searchParams.get('start') || (/(?:^|&)t=([^&]+)/.exec(u.hash.slice(1)) || [])[1] || '';
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);
+  const from = m ? Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0) : 0;
+  return { id, from: from || null };
+}
+/* </page:ytLink> */
 /* <page:rxText> */
 function rxText(p) {
   const per = p.durationSec != null ? `${p.durationSec} 秒` : `${p.reps} 下`;
@@ -56,7 +77,7 @@ function rxText(p) {
 /* </page:rxText> */
 /* <page:setsText> */
 function setsText(item) {
-  if (!item.sets.length) return item.skipped ? '跳過' : '沒有做';
+  if (!item.sets.length) return item.actId ? '跟著影片做完了' : item.skipped ? '跳過' : '沒有做';
   const timed = item.planned ? item.planned.durationSec != null : null;   // 沒有課表的（Garmin 匯入的）：每一組自己記著是幾下還是幾秒，先寫幾下的、再寫幾秒的
   const sec = x => x.reps == null && x.durationSec != null, reps = item.sets.filter(x => !sec(x)).map(x => x.reps), secs = item.sets.filter(sec).map(x => x.durationSec);
   const vals = timed != null ? item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? secs.join('、') + ' 秒' : ''].filter(Boolean).join('、');
@@ -198,7 +219,17 @@ function validatePlan(raw) {
     const existing = S.exercises.get(id);
     const name = str(e.name) || (existing ? existing.name : '');
     if (!name) { err(`${p}.name`, '必填，請寫動作名稱'); return; }
-    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: str(e.description), cues: strList(e.cues), equipment: str(e.equipment), catalogId: str(e.catalogId) });
+    /* youtube：示範影片（網址，或 { url 或 id, title, from, to }）；followAs：這一項是「跟著影片做」的那支影片，做完算成哪一種（hiit、yoga、stretch、other） */
+    let yt = null;
+    if (e.youtube != null && e.youtube !== '') {
+      const y = typeof e.youtube === 'object' && !Array.isArray(e.youtube) ? e.youtube : { url: e.youtube }, q = ytParse(y.id != null ? y.id : y.url);
+      const from = intOf(y.from) > 0 ? intOf(y.from) : q && q.from, to = intOf(y.to);
+      if (!q) warnings.push(`${p}.youtube 不是一支 YouTube 影片的網址，先忽略。`);
+      else yt = { id: q.id, ...(str(y.title) ? { title: str(y.title) } : {}), ...(from ? { from } : {}), ...(to > (from || 0) ? { to } : {}) };
+    }
+    const followAs = ['hiit', 'yoga', 'stretch', 'other'].includes(str(e.followAs)) && yt ? str(e.followAs) : '';
+    if (followAs && yt) { delete yt.from; delete yt.to; }
+    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: str(e.description), cues: strList(e.cues), equipment: str(e.equipment), catalogId: str(e.catalogId), ...(yt ? { yt } : {}), ...(followAs ? { follow: { as: followAs } } : {}) });
   });
   for (const d of defs.values()) {
     if (S.exercises.has(d.id)) { idMap.set(d.id, d.id); continue; }
@@ -250,12 +281,16 @@ function commitPlanImport(v, { overwriteDefs = false } = {}) {
     if (!ex) {
       const n = { id, name: d.name, bodyParts: d.bodyParts, description: d.description, cues: d.cues, equipment: d.equipment, primaryVideoId: null, createdAt: nowISO() };
       if (d.catalogId) n.catalogId = d.catalogId;
+      if (d.yt) n.yt = d.yt;
+      if (d.follow) n.follow = d.follow;
       S.exercises.set(id, n); persist('exercises', n);
     } else {
       let changed = false;
       for (const k of ['name', 'description', 'equipment']) if (d[k] && (overwriteDefs || !ex[k]) && ex[k] !== d[k]) { ex[k] = d[k]; changed = true; }
       for (const k of ['bodyParts', 'cues']) if (d[k].length && (overwriteDefs || !(ex[k] && ex[k].length))) { ex[k] = d[k]; changed = true; }
       if (d.catalogId && (overwriteDefs || ex.catalogId == null) && ex.catalogId !== d.catalogId) { ex.catalogId = d.catalogId; changed = true; }
+      if (d.yt && (overwriteDefs || !ex.yt) && JSON.stringify(ex.yt) !== JSON.stringify(d.yt)) { ex.yt = d.yt; changed = true; }
+      if (d.follow && !ex.follow) { ex.follow = d.follow; changed = true; }
       if (changed) persist('exercises', ex);
     }
   }
@@ -272,7 +307,8 @@ function planToJson(plan) {
   const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && v !== false && !(Array.isArray(v) && !v.length)));
   return {
     schema: APP.schema, title: plan.title, weekOf: plan.weekOf, ...(plan.notes ? { notes: plan.notes } : {}),
-    exercises: ids.map(id => S.exercises.get(id)).filter(Boolean).map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId })),
+    exercises: ids.map(id => S.exercises.get(id)).filter(Boolean).map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId,
+      youtube: e.yt && e.yt.id ? clean({ url: ytWatch(e.yt.id), title: e.yt.title, from: e.yt.from, to: e.yt.to }) : null, followAs: e.follow && e.follow.as })),
     sessions: plan.sessions.map(se => clean({ title: se.title, day: se.day, items: se.items.map(i => clean({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, durationSec: i.durationSec, perSide: i.perSide, weightKg: i.weightKg, restSec: i.restSec, note: i.note })) })),
   };
 }
@@ -293,6 +329,7 @@ function planGaps(plan, exOf) {
   const ses = plan && Array.isArray(plan.sessions) ? plan.sessions : [], out = [];
   const add = (key, label, text, fix, at) => out.push({ key, label, text, fix, at });
   const kind = e => {
+    if (e && e.follow) return ({ hiit: 'cardio', yoga: 'flex', stretch: 'flex' })[e.follow.as] || 'other';   // 跟著影片做：照做完算成哪一種，不算肌力
     const t = [e ? e.name : '', ...(e && Array.isArray(e.bodyParts) ? e.bodyParts : [])].join(' ');
     if (/平衡|單腳|單腿|一字步|腳跟接腳尖|balance/i.test(t)) return 'bal';
     if (/心肺|有氧|走路|健走|快走|散步|踏步|腳踏車|騎車|飛輪|跑步|慢跑|游泳|跳舞|cardio|walk/i.test(t)) return 'cardio';
@@ -445,7 +482,7 @@ function promptText({ exercises, logs = [], days = 14, today = ymd(new Date()) }
   try {
 /* <page:promptLib> */
   let t = PROMPT_HEAD;
-  const lib = [...S.exercises.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+  const lib = [...S.exercises.values()].filter(e => !e.follow).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
   if (lib.length) {
     t += '\n\n## 動作庫裡已有的動作\n\n同一個動作請沿用下面的 id（這樣才接得上以前的影片筆記）。沿用時，exercises 裡可以不必重複定義它；全新的動作才需要完整定義。\n\n';
     t += lib.map(e => `- ${e.id}｜${e.name}${e.bodyParts.length ? '｜' + e.bodyParts.join('、') : ''}`).join('\n');
@@ -485,4 +522,6 @@ export {
   SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, planGapsWith as planGaps, logText, promptText,
   // 順便給指令列工具用的小工具（都是網頁那一份）
   DAYS, ymd, parseYmd, isYmd, mondayOf, addDays, sessFor, rxText, setsText, logHasWork,
+  // YouTube 的網址（示範影片、跟著影片做）
+  ytParse, ytWatch, clockSec,
 };
