@@ -1,4 +1,4 @@
-// 說明頁（#/about，提案 B 改）：名稱、可以收起來的風險提醒、運動前自我檢查、九個功能分頁（手機上是下拉選單）、示範影片；第一個畫面、AI 課表的風險提醒、網頁名稱。
+// 說明頁（#/about，提案 B 改）和還沒登入時的第一個畫面（首頁＝介紹頁，它自己的檢查在 cf_landing.js）：名稱、可以收起來的風險提醒、運動前自我檢查、九個功能分頁（手機上是下拉選單）、示範影片；第一個畫面、AI 課表的風險提醒、網頁名稱。
 // 接本機的後端（server/dev.mjs；資料庫是這一次新開的暫存檔），Google 用一個假的扮演（只聽 127.0.0.1）。帳號和資料都是假的；瀏覽器是靜音的。
 const path = require('path'), http = require('http'); const { open, sleep } = require('./lib/cdp.js'); const { serve } = require('./lib/serve.js'); const { backend, front, HELP: HELP0 } = require('./lib/env.js');
 const { prepare, outDir } = require('./lib/site.js'); const { SITE_DIR, DEPLOY_DIR } = prepare(); const OUT = outDir('cf_about');   // 跑全部的時候 run.mjs 給好網頁和截圖的位置；單獨跑就自己整理一份
@@ -12,20 +12,20 @@ const LINE = 'AI 產生的課表可能有風險，開始前請先請教專業人
 const PRE = `(() => { if (!/^(http|file):$/.test(location.protocol)) return;
   const f = window.__first = { views: [], acts: [], t0: performance.now(), tFirst: null, meAt: undefined };
   const f0 = window.fetch; window.fetch = (...a) => { const p = f0.apply(window, a); if (String(a[0]).includes('/api/me') && f.meAt === undefined) { f.meAt = null; p.then(() => { f.meAt = performance.now() - f.t0; }, () => { f.meAt = -1; }); } return p; };
-  const kind = el => el.classList.contains('about') ? 'about' : el.classList.contains('home') ? 'home' : (el.className || el.tagName);
+  const kind = el => el.classList.contains('about') ? 'about' : el.classList.contains('land') ? 'landing' : el.classList.contains('home') ? 'home' : (el.className || el.tagName);
   new MutationObserver(() => { const m = document.querySelector('#main > *'); if (!m) return; const k = kind(m);
     if (f.views[f.views.length - 1] !== k) { f.views.push(k); if (f.tFirst == null) { f.tFirst = performance.now() - f.t0; f.meAtPaint = f.meAt; f.tabs = [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'); f.on = (document.querySelector('#tabs .tab.on') || {}).textContent; } }
-    const ac = [...document.querySelectorAll('.ab-acts .btn')].map(b => b.textContent).join('|'); if (ac && f.acts[f.acts.length - 1] !== ac) f.acts.push(ac);
+    const ac = [...document.querySelectorAll('.ab-acts .btn, .lcta-acts .btn')].map(b => b.textContent).join('|'); if (ac && f.acts[f.acts.length - 1] !== ac) f.acts.push(ac);
   }).observe(document, { childList: true, subtree: true }); })();`;
 const HELP = () => {
   const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
   window.__ab = () => { const m = q('#main > *'); return {
-    view: m ? (m.classList.contains('about') ? 'about' : m.classList.contains('home') ? 'home' : m.className) : null, hash: location.hash, on: (q('#tabs .tab.on') || {}).textContent, title: document.title, brand: q('.brand').textContent, brandHref: q('.brand').getAttribute('href'),
+    view: m ? (m.classList.contains('about') ? 'about' : m.classList.contains('land') ? 'landing' : m.classList.contains('home') ? 'home' : m.className) : null, hash: location.hash, on: (q('#tabs .tab.on') || {}).textContent, title: document.title, brand: q('.brand').textContent, brandHref: q('.brand').getAttribute('href'),
     h1: (q('#main h1') || {}).textContent, lead: (q('.about .ab-hero p') || {}).textContent, h2: all('#main h2').map(x => x.textContent).join('|'),
     feats: all('.btabs [role=tab]').map(b => b.textContent).join('|'), feat: typeof aboutTab === 'string' ? aboutTab : null,
     direct: q('.ab-connect') ? q('.ab-connect h2').textContent : null, addr: (q('.ab-addr code') || {}).textContent, ways: all('.ab-seg [role=tab], .ab-way').length,
     risk: q('#main .wb') ? { h: q('#main .wb h2').textContent, icon: !!q('#main .wb h2 svg'), li: all('#main .wb-more li').map(x => x.textContent), short: q('#main .wb-short').textContent, open: q('#main .wb').classList.contains('open'), bg: getComputedStyle(q('#main .wb')).backgroundColor, border: getComputedStyle(q('#main .wb')).borderTopWidth } : null,
-    acts: all('.ab-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
+    acts: all('.ab-acts .btn, .lcta-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
     state: cloud.state, ok: CLOUD_OK, uid: cloud.user && cloud.user.uid, chip: (q('#acct-d') || {}).textContent, tabs: all('#tabs .tab').filter(a => !a.hidden).map(a => a.textContent).join('|'), skip: cloud.skip, intro: homeIntro }; };
   /* 版面：有沒有橫向捲動、名稱那一格、上一頁、第一個分頁標籤、主要內容的位置；分頁標籤排了幾排；帳號按鈕的字有沒有被截掉 */
   window.__lay = () => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, br = q('.brand'), sp = [...br.children].map(x => x.getBoundingClientRect()), vis = all('#tabs .tab').filter(a => !a.hidden);
@@ -112,7 +112,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const help = async p => { await p.ev(INJ); await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
   const first = p => p.ev(() => ({ ...window.__first }));
   const ab = p => p.ev(() => __ab());
-  const TWO = '用 Google 帳號登入|先不登入，直接用', ONE = '', FOOT = '隱私權政策,/privacy,_blank,noopener|服務條款,/terms,_blank,noopener';
+  const TWO = '用 Google 帳號登入|先不登入，直接用', LTWO = '用 Google 帳號登入|先試試看', ONE = '', FOOT = '隱私權政策,/privacy,_blank,noopener|服務條款,/terms,_blank,noopener';
   const NINE = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|家人與教室|連接 AI|指令列|資料與隱私', SIXF = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|資料與隱私';
   const FEATS = [['train', '照課表訓練', '照課表訓練'], ['plans', '排課表', '排課表'], ['import', '匯入紀錄', '匯入以前的紀錄'], ['records', '紀錄', '紀錄'], ['activities', '其他運動', '跑步、單車、游泳'],
     ['rooms', '家人與教室', '家人與教室'], ['connect', '連接 AI', '連接 AI 應用程式'], ['cli', '指令列', '指令列工具'], ['data', '資料與隱私', '資料與隱私']];
@@ -126,9 +126,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const A = await open(be.url + '/', 'aboutA', { pre: PRE, plans: 0 });
   await help(A);
   let f = await first(A), a = await ab(A), r;
-  check('A1 first visit, nobody signed in: the very first thing painted at / is the intro page and it never changes afterwards (no flash of the training page); the address stays the home address and the account button says "sign in"',
-    eq(f.views, ['about']) && a.view === 'about' && /^(#\/?)?$/.test(a.hash) && a.state === 'out' && a.ok && a.chip === '登入' && a.intro === true && a.skip === false && f.meAtPaint > 0, { f, a });
-  check('A2 the page title and the brand in the nav are the new name; the intro shows the name as its heading and one sentence saying what it is', a.title === NAME && a.brand === NAME && a.brandHref === '#/' && a.h1 === NAME && /居家運動的筆記本/.test(a.lead) && a.lead.length < 40, { t: a.title, b: a.brand, h1: a.h1, lead: a.lead });
+  check('A1 first visit, nobody signed in: the very first thing painted at / is the home page for visitors (landing) and it never changes afterwards (no flash of the training page); the address stays the home address and the account button says "sign in"',
+    eq(f.views, ['landing']) && a.view === 'landing' && f.acts.length === 1 && f.acts[0] === LTWO && /^(#\/?)?$/.test(a.hash) && a.state === 'out' && a.ok && a.chip === '登入' && a.intro === true && a.skip === false && f.meAtPaint > 0, { f, a });
+  await A.ev(() => __t.go('#/about')); a = await ab(A);   // 以下是說明頁
+  check('A2 the page title and the brand in the nav are the new name (the brand leads to the landing page); "說明" shows the name as its heading and one sentence saying what it is', a.title === NAME && a.brand === NAME && a.brandHref === '#/welcome' && a.h1 === NAME && /居家運動的筆記本/.test(a.lead) && a.lead.length < 40, { t: a.title, b: a.brand, h1: a.h1, lead: a.lead });
   let pn = await A.ev(() => __pan());
   check('A3 nine feature tabs in this order as one tab list, the first one chosen and the only tab stop; one panel is shown (its heading named by the tab), the other eight are hidden (also from screen readers) and all nine sit in the same cell',
     a.feats === NINE && pn.feat === 'train' && pn.sel === '照課表訓練' && pn.tabstops === '照課表訓練' && pn.shown === 'ab-f-train' && pn.hidden === 8 && pn.labelled === '照課表訓練' && pn.h === '照課表訓練' && pn.cells === 1 && await A.ev(() => document.querySelector('.btabs').getAttribute('role')) === 'tablist', { feats: a.feats, pn });
@@ -139,7 +140,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     wb.check && wb.check.h === '運動前自我檢查' && wb.check.res === '還沒做過' && wb.check.again === null && wb.check.btn === '開始檢查' && wb.check.ref === REF, { risk: a.risk, wb });
   check('A6 beside the name: "sign in with Google" and "use it without signing in", with the small line under them (risk notice, privacy policy, terms); the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener)',
     a.acts === TWO && a.heroNote && a.heroNote.text === NOTE && a.heroNote.links === '風險提醒,#/about,,|' + FOOT && a.heroNote.small && a.foot === FOOT, { acts: a.acts, note: a.heroNote, foot: a.foot });
-  check('A7 the nav has one more item "說明", last before settings; on this first screen the highlighted item is still the home one', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '訓練計劃' && f.on === '訓練計劃', { tabs: a.tabs, on: a.on, f });
+  check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
   let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'), priv: __inView('.ab-hero .sign-note a[href="/privacy"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
   check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav; the name, the sentence, the sign-in button, the privacy link, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
@@ -168,14 +169,14 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('W1 "收起" folds the notice into one line: the risk heading, the short sentence and the self-check result, with "展開" in the very same place as "收起" was (the button says which way it goes, aria-expanded follows); the tab row only moves up by what was folded away',
     !w1.open && w1.tog === '展開' && w1.exp === 'false' && w1.arrow && w1.short && w1.stat === '自我檢查：還沒做' && !w1.more && w1.togR === w0.togR && w1.togT === w0.togT && w1.kept === 'closed' && row1[1] === row0[1] - (w0.bandH - w1.bandH) && row1[0] === row0[0], { w0, w1, row0, row1 });
   await A.shot(path.join(OUT, 'about-closed-out-1728.png'));
-  await A.reload(''); await help(A); const w2 = await A.ev(() => __wb()); f = await first(A);
-  check('W2 the device remembers it: opening the site again the notice is folded from the first paint', !w2.open && w2.tog === '展開' && w2.short && eq(f.views, ['about']), { w2, f });
+  await A.reload('#/about'); await help(A); const w2 = await A.ev(() => __wb()); f = await first(A);
+  check('W2 the device remembers it: opening "說明" again the notice is folded from the first paint', !w2.open && w2.tog === '展開' && w2.short && eq(f.views, ['about']), { w2, f });
   r = await A.ev(async () => { document.querySelector('.ab-hero .sign-note a[href="#/about"]').click(); await __t.sleep(150); const out = { wb: __wb(), focus: document.activeElement && document.activeElement.className, hash: location.hash }; document.querySelector('#main .wb-tog').click(); await __t.sleep(150); return out; });
-  check('W2b on this page the "風險提醒" link in the small line under the sign-in buttons opens the notice right there (no page change) and puts the focus on its button', r.wb.open && r.focus === 'wb-tog' && /^(#\/?)?$/.test(r.hash), r);
+  check('W2b on this page the "風險提醒" link in the small line under the sign-in buttons opens the notice right there (no page change) and puts the focus on its button', r.wb.open && r.focus === 'wb-tog' && r.hash === '#/about', r);
   for (const [w, hh] of [[1280, 800], [390, 844]]) { await A.size(w, hh); const x = await A.ev(() => __wb()); check(`W3 ${w}: folded, the line still holds the heading, the short sentence, the result and "展開"; nothing scrolls sideways`, !x.open && x.short && x.stat === '自我檢查：還沒做' && x.tog === '展開' && await A.ev(() => __t.overflow()) === 0, x); await A.shot(path.join(OUT, `about-closed-out-${w}.png`)); }
   await A.size(1728, 1000);
   await A.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(150); }); const w4 = await A.ev(() => __wb());
-  await A.reload(''); await help(A); const w5 = await A.ev(() => __wb());
+  await A.reload('#/about'); await help(A); const w5 = await A.ev(() => __wb());
   check('W4 "展開" opens it again with the four sentences and the self-check; the device forgets the folded state, so the next visit shows it open', w4.open && w4.tog === '收起' && w4.more && w4.li === 4 && w4.kept === null && w5.open, { w4, w5 });
 
   // ---------- 運動前自我檢查：七題，「是」只提醒、不擋；答案只在這台裝置 ----------
@@ -234,7 +235,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const tk = []; for (const [k, vk] of [['ArrowRight', 39], ['ArrowRight', 39], ['End', 35], ['ArrowRight', 39], ['ArrowLeft', 37], ['Home', 36]]) { await kd(k, vk); tk.push(await A.ev(() => { const p = __pan(); return [p.sel, p.focus, p.tabstops, p.shown].join(','); })); }
   const wantK = [['排課表', 'plans'], ['匯入紀錄', 'import'], ['資料與隱私', 'data'], ['照課表訓練', 'train'], ['資料與隱私', 'data'], ['照課表訓練', 'train']].map(([n, k]) => [n, n, n, 'ab-f-' + k].join(','));
   check('T7 arrow keys (real key presses) move between the feature tabs (wrapping round; Home and End jump to the ends): the tab, the focus and the panel move together', eq(tk, wantK), tk);
-  r = await A.ev(async () => { await __feat('records'); await __t.go('#/plans'); await __t.go('#/'); const k = aboutTab, p = __pan(); await __feat('train'); return [k, p.shown, p.sel].join(','); });
+  r = await A.ev(async () => { await __feat('records'); await __t.go('#/plans'); await __t.go('#/about'); const k = aboutTab, p = __pan(); await __feat('train'); return [k, p.shown, p.sel].join(','); });
   check('T8 the chosen feature is kept while the site stays open: leave the page and come back, it is still that one', r === 'records,ab-f-records,紀錄', r);
 
   r = await A.ev(async () => { await __feat('rooms'); const p = document.querySelector('#ab-f-rooms'), d = ICONS.family; const out = { line: p.querySelector('.fline').textContent, fam: p.querySelector('.ffam') && p.querySelector('.ffam').textContent, steps: [...p.querySelectorAll('ol.fsteps > li')].map(li => li.textContent.replace(/^\d+/, '')), icons: [...p.querySelectorAll('svg path'), ...document.querySelectorAll('#ab-t-rooms svg path, .bdd-list [data-feat="rooms"] svg path')].filter(x => !x.closest('.ddok')).every(x => x.getAttribute('d') === d),
@@ -307,7 +308,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('A29 under it, across the panel: "Gemini 要這樣用" (three notes) and "連上之後可以這樣說" (three example sentences); a link to the connector documentation (/docs, new tab)',
     wy.extraH === 'Gemini 要這樣用|連上之後可以這樣說' && eq(wy.gem, ['每一則要它讀寫資料的訊息，開頭先打「@HomeGym家裡健身」', '每個功能第一次用會問一次，按「允許」', '它說做不到、或回答怪怪的，再說一次就好']) &&
     eq(wy.say, ['「幫我排下週的課表」', '「上週二和週五的訓練我都做了，幫我記起來」', '「看一下我今天的訓練，幫我寫心得」']) && wy.docs === '連接器說明文件,/docs,_blank,noopener', { h: wy.extraH, gem: wy.gem, say: wy.say, docs: wy.docs });
-  r = await A.ev(async () => { await __way(2); await __t.go('#/plans'); await __t.go('#/'); const back = [aboutTab, __ways().sel, __ways().panel].join(','); await __way(0); window.scrollTo(0, 0); return back; });
+  r = await A.ev(async () => { await __way(2); await __t.go('#/plans'); await __t.go('#/about'); const back = [aboutTab, __ways().sel, __ways().panel].join(','); await __way(0); window.scrollTo(0, 0); return back; });
   check('A30 the choice is kept while the site stays open: leave the page and come back, the same feature and the same AI are still chosen', r === 'connect,ChatGPT,ab-way-chatgpt', r);
   await A.ev(() => __noToast());   // 提示收掉，截圖才乾淨（以前等滿 3.6 秒）
   r = await A.ev(async () => { await __feat('plans'); await __t.click('匯入課表', document.querySelector('#ab-f-plans')); const m = __t.modal(); const ta = m.querySelector('textarea'); ta.value = '打到一半的內容';
@@ -316,7 +317,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.shot(path.join(OUT, 'about-dialog-1728.png'));
   r = await A.ev(async () => { __t.modal().querySelector('.risk-line a').click(); await __t.until(() => document.querySelectorAll('#modal-root .modal').length === 2); await __t.frames(2); const ms = [...document.querySelectorAll('#modal-root .modal')], top = ms[ms.length - 1];
     return { n: ms.length, hash: location.hash, li: [...top.querySelectorAll('.ab-risk li')].map(x => x.textContent), btn: [...top.querySelectorAll('button')].map(b => b.textContent.trim()).filter(Boolean).join('|'), kept: ms[0].querySelector('textarea').value }; });
-  check('A15 pressing that link inside the dialog shows the risk notice on top of it — the dialog and what was typed in it stay', r.n === 2 && /^(#\/?)?$/.test(r.hash) && eq(r.li, RISKS) && /知道了/.test(r.btn) && r.kept === '打到一半的內容', r);
+  check('A15 pressing that link inside the dialog shows the risk notice on top of it — the dialog and what was typed in it stay', r.n === 2 && r.hash === '#/about' && eq(r.li, RISKS) && /知道了/.test(r.btn) && r.kept === '打到一半的內容', r);
   await A.shot(path.join(OUT, 'about-risk-modal-1728.png'));
   // AI 的回覆前後各有一句話（提示詞現在要 AI 在最後加一句提醒），貼進去照樣匯得進來
   r = await A.ev(async () => { await __t.click('知道了'); const m = __t.modal(), ta = m.querySelector('textarea'), plan = samplePlan(); plan.title = '貼回來的課表';
@@ -331,10 +332,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('A17 the page\'s extractJson reads the plan out of: code block + trailing sentence; leading sentence + code block + trailing sentence; an unlabelled code block; no code block at all with sentences around it; and still refuses text with no JSON',
     r.fenceTail && r.leadFenceTail && r.plainFence && r.noFence && r.bare && /找不到 JSON/.test(r.none || ''), r);
 
-  // 回到首頁：沒登入、也還沒按過「先不登入」→ 還是說明；按了之後就是訓練計劃，重開也是
-  r = await A.ev(async () => { await __t.go('#/'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.until(() => __ab().view === 'home'); await __t.frames(2); return { a1: { view: a1.view, acts: a1.acts }, a2: __ab(), kv: await DB.get('kv', 'aboutSkip'), y: scrollY }; });
-  check('A18 back at the home address the intro is there again (still signed out); "use it without signing in" switches to the training page on the spot and the device remembers it',
-    r.a1.view === 'about' && r.a1.acts === TWO && r.a2.view === 'home' && r.a2.hash === '#/' && r.a2.on === '訓練計劃' && r.kv === true && r.a2.skip === true && r.a2.state === 'out', r);
+  // 回到首頁：沒登入、也還沒按過「先試試看」→ 還是介紹頁；按了之後就是訓練計劃，重開也是
+  r = await A.ev(async () => { await __t.go('#/'); const a1 = __ab(); await __t.click('先試試看'); await __t.until(() => __ab().view === 'home'); await __t.frames(2); return { a1: { view: a1.view, acts: a1.acts }, a2: __ab(), kv: await DB.get('kv', 'aboutSkip'), y: scrollY }; });
+  check('A18 back at the home address the landing page is there again (still signed out); its "先試試看" switches to the training page on the spot and the device remembers it',
+    r.a1.view === 'landing' && r.a1.acts === LTWO && r.a2.view === 'home' && r.a2.hash === '#/' && r.a2.on === '訓練計劃' && r.kv === true && r.a2.skip === true && r.a2.state === 'out', r);
   await A.reload(''); await help(A); f = await first(A); a = await ab(A);
   check('A19 opening the site again on that device goes straight to the training page — the intro is not painted at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && a.view === 'home' && a.state === 'out' && eq(f.acts, []), { f, a: { view: a.view, state: a.state } });
   r = await A.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.until(() => __ab().view === 'home' && location.hash === '#/'); await __t.frames(2); return { a1, a2: __ab() }; });
@@ -367,10 +368,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const B = await open(be.url + '/', 'aboutB', { pre: PRE, plans: 0 });
   await help(B); a = await ab(B);
   const auths0 = G.auths.length;
-  await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });
+  await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.lcta')).click(); });
   await landed(B); await help(B); f = await first(B); const b1 = await ab(B);   // 等同步做完才看第一次畫了什麼：之後有沒有又換掉也看得到
-  check('B1 "sign in with Google" on the first-screen intro goes to Google and comes back to / signed in: what is painted is the training page and only that — the intro does not appear and vanish',
-    a.view === 'about' && G.auths.length === auths0 + 1 && eq(f.views, ['home']) && eq(f.acts, []) && f.meAtPaint > 0 && b1.view === 'home' && /^(#\/?)?$/.test(b1.hash) && b1.state === 'in' && b1.uid === 'g-an' && b1.chip === '小安' && b1.intro === false, { before: a.view, f, b1: { view: b1.view, hash: b1.hash, state: b1.state, chip: b1.chip } });
+  check('B1 "sign in with Google" at the bottom of the landing page goes to Google and comes back to / signed in: what is painted is the training page and only that — the landing page does not appear and vanish',
+    a.view === 'landing' && G.auths.length === auths0 + 1 && eq(f.views, ['home']) && eq(f.acts, []) && f.meAtPaint > 0 && b1.view === 'home' && /^(#\/?)?$/.test(b1.hash) && b1.state === 'in' && b1.uid === 'g-an' && b1.chip === '小安' && b1.intro === false, { before: a.view, f, b1: { view: b1.view, hash: b1.hash, state: b1.state, chip: b1.chip } });
   await B.reload(''); f = await first(B); await help(B); a = await ab(B);
   check('B2 a signed-in person opening the site: the training page from the first paint, no intro at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && eq(f.acts, []) && a.view === 'home' && a.state === 'in', { f, a: { view: a.view, state: a.state } });
   r = await B.ev(async () => { await __t.click('說明'); const a1 = __ab(), note = !!document.querySelector('#main .sign-note'), hero = document.querySelectorAll('.ab-hero > *').length; await __feat('connect'); const w = __ways(); await __feat('train'); await __t.click('看今天的訓練', document.querySelector('#ab-f-train')); return { a1, note, hero, w, a2: __ab() }; });
@@ -398,8 +399,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 登出：在說明頁上，按鈕換成兩顆；在訓練計劃上，畫面不動，之後再回首頁才是說明
   r = await B.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); const a1 = __ab(); await __signIn('g-an', 'an@example.com', '小安'); const a2 = __ab(); await __t.go('#/'); const a3 = __ab(); await cloud.fb.signOut(cloud.auth); await __settle(); const a4 = __ab(); await __t.go('#/plans'); await __t.go('#/'); const a5 = __ab();
     await __signIn('g-an', 'an@example.com', '小安'); const a6 = __ab(); return { a1: a1.acts, a2: a2.acts, a3: a3.view, a4: [a4.view, a4.state, a4.chip], a5: [a5.view, a5.acts], a6: [a6.view, a6.state, a6.intro] }; });
-  check('B6 signing out while reading "說明" brings the two signed-out buttons beside the name (and they go again on signing in); signing out on the training page leaves that page alone — the intro only comes when the home address is opened again; signing in while the intro is up replaces it with the training page',
-    r.a1 === TWO && r.a2 === ONE && r.a3 === 'home' && eq(r.a4, ['home', 'out', '登入']) && eq(r.a5, ['about', TWO]) && eq(r.a6, ['home', 'in', false]), r);
+  check('B6 signing out while reading "說明" brings the two signed-out buttons beside the name (and they go again on signing in); signing out on the training page leaves that page alone — the landing page only comes when the home address is opened again; signing in while it is up replaces it with the training page',
+    r.a1 === TWO && r.a2 === ONE && r.a3 === 'home' && eq(r.a4, ['home', 'out', '登入']) && eq(r.a5, ['landing', LTWO]) && eq(r.a6, ['home', 'in', false]), r);
   // 自我檢查每個帳號分開記：同一個瀏覽器換帳號，不會沿用前一個帳號的結果；沒登入的是另外一份
   r = await B.ev(async () => {
     const KEYS = () => Object.keys(localStorage).filter(k => k.startsWith('exercise-notes-self-check')).sort();
@@ -429,11 +430,11 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const srvC = await front(DEPLOY, be.url, hook);
   const C = await open(srvC.url + '/', 'aboutC', { pre: PRE, plans: 0 });
   await help(C); f = await first(C);
-  const c0 = eq(f.views, ['about']);
+  const c0 = eq(f.views, ['landing']);
   net.slow = 1200; await C.reload(''); await help(C); f = await first(C); a = await ab(C);
-  check('C1 signed out, never pressed "use it without signing in", slow answer (1.2 s): the page waits for the answer and then paints the intro once — nothing is painted first and replaced',
-    c0 && eq(f.views, ['about']) && eq(f.acts, [TWO]) && f.meAtPaint >= 1100 && f.tFirst >= f.meAtPaint && a.state === 'out', f);
-  await C.ev(async () => { await __t.click('先不登入，直接用'); await __t.until(async () => (await DB.get('kv', 'aboutSkip')) === true); });   // 存好了才重開
+  check('C1 signed out, never pressed "先試試看", slow answer (1.2 s): the page waits for the answer and then paints the landing page once — nothing is painted first and replaced',
+    c0 && eq(f.views, ['landing']) && eq(f.acts, [LTWO]) && f.meAtPaint >= 1100 && f.tFirst >= f.meAtPaint && a.state === 'out', f);
+  await C.ev(async () => { await __t.click('先試試看'); await __t.until(async () => (await DB.get('kv', 'aboutSkip')) === true); });   // 存好了才重開
   await C.reload(''); f = await first(C); await help(C);
   check('C2 the same device after "use it without signing in": the training page is painted without waiting for the slow answer', eq(f.views, ['home']) && f.meAtPaint == null && f.tFirst < 1100, f);
   await C.reload('#/about'); f = await first(C); await help(C);
