@@ -255,9 +255,9 @@ body.rest-mode { background: var(--rest-bg); }
 .input, textarea.input, select.input { width: 100%; padding: .6rem .8rem; border: 2px solid var(--line-strong); border-radius: .7rem; background: var(--surface); min-height: 3rem; }
 textarea.input { min-height: 5.5rem; resize: vertical; line-height: 1.5; }
 textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; min-height: 15rem; white-space: pre; overflow: auto; }
-.seg { display: inline-flex; border: 2px solid var(--line-strong); border-radius: .8rem; overflow: hidden; background: var(--surface); }
-.seg button { border: 0; background: transparent; padding: .5rem 1.05rem; min-height: 2.8rem; font-weight: 700; cursor: pointer; color: var(--ink-2); }
-.seg button + button { border-left: 2px solid var(--line-strong); }
+/* 分段按鈕：放不下的時候按鈕整個換到下一排（不會一個字一行，也不會被切掉）；按鈕之間的線是 2px 的空隙露出來的底色 */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; border: 2px solid var(--line-strong); border-radius: .8rem; overflow: hidden; background: var(--line-strong); }
+.seg button { flex: 1 0 auto; border: 0; background: var(--surface); padding: .5rem 1.05rem; min-height: 2.8rem; font-weight: 700; cursor: pointer; color: var(--ink-2); white-space: nowrap; }
 .seg button.on { background: var(--primary); color: #fff; }
 .check { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; }
 .check input { width: 1.4rem; height: 1.4rem; margin-top: .15rem; accent-color: var(--primary); flex: 0 0 auto; }
@@ -1107,6 +1107,14 @@ body.modal-open { overflow: hidden; }
 .toast { background: #191919; color: #fff; padding: .7rem 1.2rem; border-radius: .8rem; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: opacity .35s, transform .35s; max-width: 90vw; }
 .toast.err { background: var(--danger); }
 .toast.out { opacity: 0; transform: translateY(.5rem); }
+.toast-undo { display: flex; align-items: center; gap: 1rem; padding-right: .5rem; }
+.toast-act { pointer-events: auto; border: 0; background: transparent; color: #9ee6c8; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; min-height: 2.75rem; padding: .3rem .7rem; cursor: pointer; border-radius: .5rem; }
+.toast-act:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.nd-in { width: min(34rem, 100%); }
+.nd-check { display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; }
+.nd-check.ok { color: var(--primary-dark); }
+.nd-check.see { color: var(--warn-ink); }
+.nd-check.none { color: var(--ink-2); font-weight: 400; }
 .msg-ok { background: var(--good-soft); border-radius: .65rem; padding: .6rem .9rem; }
 .msg-err { background: var(--danger-soft); border-radius: .65rem; padding: .6rem .9rem; }
 .msg-err ul, .msg-ok ul, .note-box ul { margin-top: .3rem; }
@@ -1607,9 +1615,9 @@ function acctPaint() {
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
 const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, needs: null, ai: null };
-const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null };   // activities：課表以外的運動（跑步、單車、游泳…）
+const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} } };   // activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
-  const [ex, pl, lg, vd, st, sc, ac, ck, nt] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes')]);
+  const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
   S.exercises = new Map(ex.map(x => [x.id, x]));
   S.plans = new Map(pl.map(x => [x.id, x]));
   S.logs = new Map(lg.map(x => [x.id, x]));
@@ -1619,6 +1627,8 @@ async function loadAll() {
   S.settings = { ...DEFAULT_SETTINGS, ...(st || {}) };
   S.schedule = new Map(Object.entries(sc && typeof sc === 'object' ? sc : {}).filter(([d, e]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && e && e.planId));   // 哪一天排了哪一份課表
   S.selfCheck = selfCheckOf(ck);
+  S.needs = needsOf(nd);
+  await needsMove();
   cloudSetSeen = JSON.stringify(syncSettings(S.settings));
   /* 運動前自我檢查以前存在 localStorage（每個帳號一格，沒登入的一格，有每一題的答案）：只把結果和日期搬進這一份一次（登入的話跟著同步），原本那一格刪掉 */
   const lsKey = SELF_KEY + (dbAcct.id ? ':' + dbAcct.id : '');
@@ -2058,7 +2068,7 @@ items 裡的每個項目
 - 所有數字都寫成數字，不要加單位或引號（寫 10，不要寫 "10 下"）。
 - 不要加上規格以外的欄位，不要寫註解。
 - 文字內容使用繁體中文。`;
-function buildPrompt({ withLogs = false } = {}) {
+function buildPrompt({ withLogs = false, needs: typed = null } = {}) {
   let t = PROMPT_HEAD;
   const lib = [...S.exercises.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
   if (lib.length) {
@@ -2077,8 +2087,8 @@ function buildPrompt({ withLogs = false } = {}) {
       return [head, ...rows, l.note ? `  - 整體筆記：${l.note.replace(/\s+/g, ' ')}` : null].filter(Boolean).join('\n');
     }).join('\n') : '（這兩週還沒有訓練紀錄）';
   }
-  const needs = needsDefaults();
-  const rows = NEED_FIELDS.filter(([k]) => str(needs[k])).map(([k, label]) => `| ${label} | ${str(needs[k]).replace(/\s*\n\s*/g, '；').replace(/\|/g, '／')} |`);
+  const needs = typed || needsDefaults();
+  const rows = NEED_FIELDS.filter(([k]) => str(needs[k]).trim()).map(([k, label]) => `| ${label} | ${str(needs[k]).replace(/\s*\n\s*/g, '；').replace(/\|/g, '／')} |`);
   t += '\n\n## 我的需求\n\n' + (rows.length ? ['| 項目 | 內容 |', '| --- | --- |', ...rows].join('\n')
     : '（請在這裡寫：運動的人是誰、年紀與身體狀況、目標、一週想練幾次、每次多久、手邊有什麼器材、要避開的動作…）');
   return t;
@@ -2249,7 +2259,40 @@ function openImportDialog(prefill) {
   });
   if (prefill) check();
 }
-/* 給 AI 的需求：一張表格，填過的會留著（設定的 needs，只存在這個瀏覽器裡，不會同步到雲端：見 SYNC_SETTINGS），下次只要改這次想調整的地方 */
+/* ---------- 排課表之前要知道的事（M14、D34）：七項，每一項記是哪一天說的 ----------
+   存在這個帳號在這台裝置上的那一份（kv 的 needs：{ v: 1, items: { who: { t, at }, … } }），登入的話同步到雲端 users/{uid}/own/needs，只有本人看得到（家人、教練都看不到）。
+   連接器的 save_plan_needs 也寫這一份（cli/lib/actions.mjs 的 needsSave；伺服器只收這七項：server/lib/rules.mjs 的 NEED_KEYS）。
+   身體狀況不在這裡：設定頁那一行是運動前自我檢查的結果；「給 AI 的提示詞」表格裡自己打的身體狀況只留在這台裝置（設定的 needs.health，不同步，見 SYNC_SETTINGS） */
+const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'], NEED_MAX = 300;
+const needClean = t => [...String(t == null ? '' : t).replace(/\s+/g, ' ').trim()].slice(0, NEED_MAX).join('');
+function needsOf(v) {
+  const items = v && typeof v === 'object' && v.items && typeof v.items === 'object' && !Array.isArray(v.items) ? v.items : {}, out = {};
+  for (const k of NEED_KEYS) { const x = items[k], t = x && typeof x === 'object' ? needClean(x.t) : ''; if (t && isYmd(x.at)) out[k] = { t, at: x.at }; }
+  return { v: 1, items: out };
+}
+const needT = k => (S.needs.items[k] ? S.needs.items[k].t : '');
+const needOld = x => { const d = new Date(); d.setMonth(d.getMonth() - 3); return !!x && x.at < ymd(d); };   // 超過 3 個月
+function needsPut(next) { S.needs = next; return DB.put('kv', next, 'needs').catch(e => { console.error(e); toast('沒有存成功', 'err'); }); }
+/* 存一項：日期換成今天；空的＝拿掉；跟存著的一樣就不動 */
+function needSet(k, text) {
+  const t = needClean(text), cur = S.needs.items[k];
+  if (cur ? cur.t === t : !t) return null;
+  const items = { ...S.needs.items };
+  if (t) items[k] = { t, at: ymd() }; else delete items[k];
+  return needsPut({ v: 1, items: Object.fromEntries(NEED_KEYS.filter(x => items[x]).map(x => [x, items[x]])) });
+}
+/* 以前七項跟身體狀況一起存在設定的 needs（只在這台裝置）：這台裝置上還沒有的搬過來（日期記搬的那一天），設定裡只留自己打的身體狀況。
+   搬過來的先只放在這台裝置，登入後排進去上傳一次（雲端已經有的話，留雲端的：見 cloudAuth 的 needsUp） */
+async function needsMove(at = ymd()) {
+  const old = S.settings.needs;
+  if (!old || typeof old !== 'object' || !NEED_KEYS.some(k => k in old)) return;
+  const items = { ...S.needs.items }; let moved = false;
+  for (const k of NEED_KEYS) { const t = needClean(old[k]); if (t && !items[k]) { items[k] = { t, at }; moved = true; } }
+  S.settings.needs = str(old.health).trim() ? { health: old.health } : null;
+  await rawPut('kv', S.settings, 'settings');
+  if (moved) { S.needs = needsOf({ items }); await rawPut('kv', S.needs, 'needs'); await rawPut('kv', true, 'needsUp'); }
+}
+/* 給 AI 的需求：一張表格，填過的會留著（七項是上面那一份；身體狀況只存在這個瀏覽器裡，不會同步到雲端），下次只要改這次想調整的地方 */
 const NEED_FIELDS = [
   ['who', '運動的人', '例如：78 歲，女性'],
   ['health', '身體狀況、要注意的地方', '例如：右膝退化、有高血壓；可以自己上下樓梯', true],
@@ -2261,15 +2304,19 @@ const NEED_FIELDS = [
   ['change', '這次想調整的地方', '例如：坐姿划船加到 6 公斤，多一個練平衡的動作', true],
 ];
 function needsDefaults() {
-  const cur = currentPlan();
-  const freq = cur && cur.sessions.length ? `${cur.sessions.length} 次：${cur.sessions.map(sessLabel).join('、')}${sessionsSame(cur) ? '，每次做一樣的內容' : ''}` : '';
-  return { freq, ...(S.settings.needs || {}) };
+  const cur = currentPlan(), out = {};
+  out.freq = cur && cur.sessions.length ? `${cur.sessions.length} 次：${cur.sessions.map(sessLabel).join('、')}${sessionsSame(cur) ? '，每次做一樣的內容' : ''}` : '';
+  for (const k of NEED_KEYS) if (needT(k)) out[k] = needT(k);
+  const hl = S.settings.needs && str(S.settings.needs.health); if (hl && hl.trim()) out.health = hl;
+  return out;
 }
+/* 表格：打字時 onChange(目前的內容) 讓提示詞跟著變；離開欄位才存（七項存進帳號那一份、日期換成今天；身體狀況只存在這台裝置） */
 function NeedsForm({ skip = [], onChange } = {}) {
   const v = needsDefaults();
   return h('table', { class: 'ptable' }, h('tbody', null, NEED_FIELDS.filter(([k]) => !skip.includes(k)).map(([k, label, ph, area]) => {
     const el = h(area ? 'textarea' : 'input', { class: 'input', id: 'need-' + k, ...(area ? {} : { type: 'text' }), placeholder: ph,
-      oninput: () => { v[k] = el.value; S.settings.needs = { ...v }; if (onChange) onChange(); }, onchange: () => saveSettings() });
+      oninput: () => { v[k] = el.value; if (onChange) onChange({ ...v }); },
+      onchange: () => { if (k === 'health') { S.settings.needs = el.value.trim() ? { health: el.value } : null; saveSettings(); } else needSet(k, el.value); } });
     el.value = v[k] || '';
     return h('tr', null, h('th', { scope: 'row' }, h('label', { for: 'need-' + k }, label)), h('td', null, el));
   })));
@@ -2277,8 +2324,9 @@ function NeedsForm({ skip = [], onChange } = {}) {
 function openPromptDialog() {
   let withLogs = false;
   const ta = h('textarea', { class: 'input code', readOnly: true, spellcheck: 'false', 'aria-label': '完整的提示詞' });
-  const fill = () => { ta.value = buildPrompt({ withLogs }); };
-  const form = NeedsForm({ onChange: fill });
+  let typed = null;   // 表格裡正在打、還沒存的
+  const fill = () => { ta.value = buildPrompt({ withLogs, needs: typed }); };
+  const form = NeedsForm({ onChange: v => { typed = v; fill(); } });
   fill();
   openModal({
     title: '給 AI 的提示詞', wide: true,
@@ -2509,15 +2557,15 @@ async function vdirBack(say) {
    users/{uid} 是一個人的名字和哪幾天有運動；users/{uid}/sees 記我是靠哪個教室看得到誰；users/{uid}/inbox 是教練或家人指派過來、還沒收下的課表；
    users/{uid}/logs、plans、exercises、activities、notes（文字筆記）、kv 底下一筆資料一份文件（d：整筆資料的 JSON；_u：這台裝置改它的時間；_s：寫進雲端的時間）；
    users/{uid}/gone 記刪掉了哪些。兩邊都改過同一筆的話，留比較晚改的那一份。
-   只有本人讀得到的：users/{uid}/videos（影片和聲音筆記的資料，不含在這台電腦資料夾裡的位置）、users/{uid}/own/selfCheck（只有結果和日期）、own/settings（只有 SYNC_SETTINGS 那幾項）、users/{uid}/owngone（刪掉的影片）。
+   只有本人讀得到的：users/{uid}/videos（影片和聲音筆記的資料，不含在這台電腦資料夾裡的位置）、users/{uid}/own/selfCheck（只有結果和日期）、own/settings（只有 SYNC_SETTINGS 那幾項）、own/needs（排課表之前要知道的事，七項：NEED_KEYS）、users/{uid}/owngone（刪掉的影片）。
    ===================================================================== */
 /* 雲端有沒有在用。用網址打開的才有可能；那個網址後面到底有沒有雲端，要問過才知道（見 cloudBoot、cloudStart） */
 let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
-/* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果和設定 */
-const CLOUD_OWN_KV = ['selfCheck', 'settings'];
+/* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
+const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs'];
 /* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
-   其他的都只留在這台裝置：給 AI 的需求表格（needs：運動的人、身體狀況、目標、要避開的動作…這些自己打的字，可能有健康方面的事）、
+   其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
 const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks'];
@@ -2854,6 +2902,13 @@ async function cloudAuth(u) {
     for (const k of CLOUD_OWN_KV) if (await DB.get('kv', k).catch(() => null) && !cloud.dirty.has('own/' + k)) cloud.dirty.set('own/' + k, { u: 1 });
     await rawPut('kv', u.uid, 'cloudOwnInit'); await cloudSaveState();
   }
+  /* own/needs 是後來才加的：以前的版本讀到它會跳過、讀到哪裡的記號照樣往前，所以換到這一版之後 own 從頭再讀一次（只有幾份小文件） */
+  if (cloud.sync && await DB.get('kv', 'ownV').catch(() => null) !== 2) { delete cloud.cursor.own; await rawPut('kv', 2, 'ownV'); await cloudSaveState(); }
+  /* 排課表之前要知道的事：從只在這台裝置的設定搬過來、還沒傳過的，排進去上傳一次（雲端已經有的話，留雲端的） */
+  if (cloud.sync && await DB.get('kv', 'needsUp').catch(() => null)) {
+    if (!cloud.dirty.has('own/needs')) cloud.dirty.set('own/needs', { u: 1 });
+    await rawDel('kv', 'needsUp'); await cloudSaveState();
+  }
   cloud.name = '';
   try { await cloudPeople(); }   // 教室讀不到的話：自己的紀錄照常同步，教室那一頁顯示連不上
   catch (e) { console.error(e); if (cloud.user !== u) return; cloud.roomsErr = e; if (!cloud.name) cloud.name = u.displayName || (u.email || '').split('@')[0]; cloudChip(); }
@@ -3032,7 +3087,7 @@ async function cloudPull() {
       if (id == null || (mine && mine.u >= x._u)) continue;   // 這裡改得比較晚：留這裡的，等一下會傳上去
       cloud.dirty.delete(key);
       let cur = st === 'kv' ? (id === 'schedule' ? Object.fromEntries(S.schedule) : undefined)
-        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : undefined)
+        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : undefined)
         : st === 'videos' ? (S.videos.has(id) ? devVideo(S.videos.get(id)) : undefined) : S[st].get(id);
       if (cur && x.nophoto && cur.photos) { const { photos, ...rest } = cur; cur = rest; }
       if (cur !== undefined && JSON.stringify(cur) === x.d) continue;   // 跟這裡的一模一樣（多半是自己剛傳上去的）：不用動
@@ -3040,11 +3095,12 @@ async function cloudPull() {
         if (id !== 'schedule' || !rec || typeof rec !== 'object') continue;
         await rawPut('kv', rec, 'schedule');
         S.schedule = new Map(Object.entries(rec).filter(([d, e]) => isYmd(d) && e && e.planId));
-      } else if (st === 'own') {   // 設定（只屬於這台裝置的那幾項留著）、自我檢查的結果
+      } else if (st === 'own') {   // 設定（只屬於這台裝置的那幾項留著）、自我檢查的結果、排課表之前要知道的事（連接器也會寫）
         if (!rec || typeof rec !== 'object') continue;
         if (id === 'settings') { S.settings = { ...S.settings, ...Object.fromEntries(SYNC_SETTINGS.map(k => [k, k in rec ? rec[k] : DEFAULT_SETTINGS[k]])) };   // 雲端那一份只認 SYNC_SETTINGS；只留在這台裝置的照舊
           await rawPut('kv', S.settings, 'settings'); cloudSetSeen = JSON.stringify(syncSettings(S.settings)); cloud.setIn = true; }
         else if (id === 'selfCheck' && selfCheckOk(rec)) { S.selfCheck = selfCheckOf(rec); await rawPut('kv', S.selfCheck, 'selfCheck'); }
+        else if (id === 'needs') { S.needs = needsOf(rec); await rawPut('kv', S.needs, 'needs'); }
         else continue;
       } else if (st === 'videos') {   // 影片的資料：在這台電腦資料夾裡的位置留著
         const had = S.videos.get(id); if (had && had.file) rec.file = had.file;
@@ -3085,6 +3141,7 @@ async function cloudPush() {
     if (rec && st === 'videos') rec = devVideo(rec);   // 在這台電腦資料夾裡的位置不傳
     if (rec && st === 'own' && id === 'settings') rec = syncSettings(rec);   // 只傳 SYNC_SETTINGS 那幾項
     if (st === 'own' && id === 'selfCheck') rec = selfCheckOf(rec);   // 自我檢查只傳結果和日期
+    if (rec && st === 'own' && id === 'needs') rec = needsOf(rec);   // 只傳七項（全部刪掉的是 items 空的那一份，不是刪掉文件）
     if (rec && st === 'exercises' && rec.photos && JSON.stringify(rec).length > 700000) { const { photos, ...rest } = rec; rec = rest; nophoto = true; }   // 一份文件最多 1 MB：照片太大就不傳照片
     if (rec == null) {
       if (kv) { cloud.dirty.delete(key); continue; }
@@ -4935,7 +4992,7 @@ function openAiPlan() {
   const model = h('select', { class: 'input', 'aria-label': '用哪個模型', onchange: () => remember() });
   const modelBox = h('div'), status = h('div', { class: 'ai-status', role: 'status' }, '填好之後按「連線」。');
   const req = h('textarea', { class: 'input', 'aria-label': '這次想怎麼練', placeholder: '例如：和上一份差不多，把坐姿划船加到 6 公斤，多一個練平衡的動作，全部 35 分鐘左右。',
-    oninput: () => { S.settings.needs = { ...needsDefaults(), change: req.value }; }, onchange: () => saveSettings() });
+    onchange: () => needSet('change', req.value) });
   req.value = needsDefaults().change || '';
   const ref = h('select', { class: 'input', 'aria-label': '參考哪一份課表' }, plans.map(p => h('option', { value: p.id }, `${p.title}（${p.weekOf} 這一週）`)), h('option', { value: '' }, '不參考，從頭排'));
   ref.value = cur ? cur.id : '';
@@ -7501,7 +7558,7 @@ async function readZip(file) {
 const extOf = mime => /webm/.test(mime || '') ? 'webm' : /^audio\/ogg/.test(mime || '') ? 'ogg' : /^audio\//.test(mime || '') ? 'm4a' : 'mp4';
 /* 一份備份的內容（影片檔本體除外）：匯出備份、存在資料夾裡的那一份，都是這個 */
 function backupData() {
-  return { schema: APP.backupSchema, exportedAt: nowISO(), exercises: [...S.exercises.values()], plans: [...S.plans.values()], logs: [...S.logs.values()], activities: [...S.activities.values()], notes: [...S.notes.values()], videos: [...S.videos.values()], settings: S.settings, schedule: Object.fromEntries(S.schedule) };
+  return { schema: APP.backupSchema, exportedAt: nowISO(), exercises: [...S.exercises.values()], plans: [...S.plans.values()], logs: [...S.logs.values()], activities: [...S.activities.values()], notes: [...S.notes.values()], videos: [...S.videos.values()], settings: S.settings, schedule: Object.fromEntries(S.schedule), needs: S.needs };
 }
 async function exportBackup(statusEl) {
   const data = backupData(), vids = data.videos;
@@ -7559,6 +7616,11 @@ async function applyBackup(data, { blobOf = null, dir = vdir.state === 'ok' ? vd
   }
   S.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}), ...keep, activePlanId: keep.activePlanId && S.plans.has(keep.activePlanId) ? keep.activePlanId : (data.settings && data.settings.activePlanId) || null };
   await saveSettings();
+  /* 排課表之前要知道的事：這台裝置上還沒有的那幾項放進來（比較舊的備份放在設定的 needs 裡，日期記成備份那一天） */
+  const bk = needsOf(data.needs), was = data.settings && data.settings.needs, bkDay = isYmd(String(data.exportedAt || '').slice(0, 10)) ? String(data.exportedAt).slice(0, 10) : ymd();
+  if (was && typeof was === 'object') for (const k of NEED_KEYS) { const t = needClean(was[k]); if (t && !bk.items[k]) bk.items[k] = { t, at: bkDay }; }
+  const add = NEED_KEYS.filter(k => bk.items[k] && !S.needs.items[k]);
+  if (add.length) await needsPut(needsOf({ items: { ...S.needs.items, ...Object.fromEntries(add.map(k => [k, bk.items[k]])) } }));
   return { exercises: (data.exercises || []).length, plans: (data.plans || []).length, logs: (data.logs || []).length, activities: (data.activities || []).length, videos: nv, missing, parts: data.parts || 1 };
 }
 /* =====================================================================
@@ -7838,6 +7900,47 @@ function viewLanding(root) {
     h('footer', { class: 'lfoot' }, h('a', { href: '#/about' }, '說明'), CLOUD_OK ? [pageLink('/privacy', '隱私權政策'), pageLink('/terms', '服務條款')] : null)));
   return () => { aboutShown = null; for (const v of root.querySelectorAll('video')) v.pause(); };
 }
+/* 設定頁「排課表之前要知道的事」（D34）：七項直接在欄位裡改，離開欄位就存、日期換成今天，超過 3 個月的標出來；
+   身體狀況那一行是運動前自我檢查的結果（不能打字）。「全部刪除」馬上刪、不問，底下幾秒的「復原」拿得回來。
+   日期那一行沒有日期時也留著（空白），存了第一次不會把下面推下去 */
+const NEED_ROWS = [['who', '運動的人'], ['check', '身體狀況'], ['goal', '目標'], ['freq', '一週幾次'], ['mins', '每次多久'], ['gear', '器材'], ['avoid', '要避開的'], ['change', '這次想調整的']];
+function needsCard(line) {
+  const inputs = {}, dates = {};
+  const day = at => { const d = parseYmd(at); return `${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
+  const paintDate = k => { const x = S.needs.items[k]; dates[k].replaceChildren(...(x ? [day(x.at), ...(needOld(x) ? [' ', h('span', { class: 'badge warn' }, '超過 3 個月')] : [])] : [' '])); };
+  const wipe = B('btn-ghost danger', '全部刪除', () => {
+    const was = S.needs;
+    if (!Object.keys(was.items).length) return;
+    needsPut({ v: 1, items: {} }); paintAll();
+    undoToast('已經全部刪除', () => { needsPut(needsOf({ items: { ...was.items, ...S.needs.items } })); paintAll(); });   // 這幾秒裡又打了的，留新打的
+  });
+  const paintAll = () => { for (const k of NEED_KEYS) { if (document.activeElement !== inputs[k]) inputs[k].value = needT(k); paintDate(k); } wipe.disabled = !Object.keys(S.needs.items).length; };
+  const res = h('span', { class: 'nd-check' }), redo = B('btn-line btn-sm', '', () => openSelfCheck(paintCheck));
+  function paintCheck() {
+    const v = selfCheckGet(), k = selfCheckKind(v);
+    res.className = 'nd-check ' + k;
+    res.replaceChildren(...(k === 'none' ? ['還沒做過'] : [icon(k === 'ok' ? 'ok' : 'warn', 20, 3), `${day(v.at)}：${k === 'ok' ? '可以開始，從輕的開始' : '先問過醫師，再開始'}`]));
+    redo.textContent = k === 'none' ? '做自我檢查' : '再做一次';
+  }
+  const rows = NEED_ROWS.map(([k, label]) => {
+    if (k === 'check') return line(label, '運動前自我檢查', h('div', { class: 'row' }, res, redo));
+    dates[k] = h('span');
+    const inp = inputs[k] = h('input', { class: 'input nd-in', type: 'text', maxlength: NEED_MAX, 'aria-label': label,
+      onchange: () => { needSet(k, inp.value); inp.value = needT(k); paintDate(k); wipe.disabled = !Object.keys(S.needs.items).length; } });
+    return line(label, dates[k], inp);
+  });
+  paintCheck(); paintAll();
+  return h('div', { class: 'card sec', id: 'needs-card' }, h('h2', null, '排課表之前要知道的事'), rows, h('div', { class: 'row', style: 'margin-top:.8rem' }, wipe));
+}
+/* 有「復原」的提示：幾秒之後就不能按了 */
+function undoToast(msg, onUndo, ms = 6000) {
+  let used = false;
+  const t = h('div', { class: 'toast toast-undo', role: 'status' }, h('span', null, msg),
+    h('button', { class: 'toast-act', type: 'button', onclick: () => { if (used) return; used = true; t.classList.add('out'); setTimeout(() => t.remove(), 450); onUndo(); } }, '復原'));
+  $('#toast-root').append(t);
+  setTimeout(() => { used = true; t.classList.add('out'); }, ms);
+  setTimeout(() => t.remove(), ms + 450);
+}
 function viewSettings(root) {
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, '設定與備份'))));
   const set = (k, v) => { S.settings[k] = v; saveSettings(); applySettings(); };
@@ -7883,6 +7986,7 @@ function viewSettings(root) {
         acct.member ? line('紀錄同步到雲端', null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? '連線中…' + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
         acct.member ? cloudLinkRows(line, off) : null]));
   }
+  addKids(root, needsCard(line));
   /* 影片資料夾 */
   const fsStatus = h('div', { class: 'muted', role: 'status' }), fsSay = t => { fsStatus.textContent = t; };
   const fsDo = (cls, label, fn, done) => { const b = B(cls, label, async () => {

@@ -100,14 +100,14 @@ const HELP = () => {
   check('V7 the cloud keeps only the result and the date — no answers, nothing about which question was "yes"', scCloud.length === 1 && eq(JSON.parse(scCloud[0].data.d), { at: sc.today, kind: 'see' }) && !/ans|true|false/.test(scCloud[0].data.d), scCloud.map(x => x.data.d));
 
   // ---------- 5. 設定跟著帳號走，只屬於這台裝置的不跟 ----------
-  // 給 AI 的提示詞表格：身體狀況這些自己打的字只留在這台裝置（只改了這個的話什麼都不傳）
+  // 給 AI 的提示詞表格：自己打的身體狀況只留在這台裝置；其他項目（運動的人、要避開的…）是排課表之前要知道的事（D34），存在帳號自己的 own/needs
   const HEALTH = '右膝退化、有高血壓', WHO = '78 歲，女性', AVOID = '不要趴在地上';
   const needs = await A.ev(async (a, b, c) => {
     await __settle(); openPromptDialog(); await __t.quiet();
     for (const [k, v] of [['health', a], ['who', b], ['avoid', c]]) { const el = document.querySelector('#need-' + k); el.value = v; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); }
     await __t.frames(); const dirty = [...cloud.dirty.keys()];
     __t.modal().querySelector('.modal-x, [aria-label="關閉"]') ? __t.modal().querySelector('.modal-x, [aria-label="關閉"]').click() : document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await __settle(); return { dirty, kv: (await DB.get('kv', 'settings')).needs };
+    await __settle(); return { dirty, kv: (await DB.get('kv', 'settings')).needs, own: S.needs.items };
   }, HEALTH, WHO, AVOID);
   const setA = await A.ev(async () => {
     await __t.go('#/settings'); await __t.quiet(); await __t.click('特大');
@@ -115,15 +115,20 @@ const HELP = () => {
     return { font: getComputedStyle(document.documentElement).fontSize };
   });
   const setCloud = await be.admin(`users/${uid}/own/settings`);
-  const set2 = await A2.ev(async () => { await cloudSync(); await __vsettle(); return { s: { ...S.settings }, font: getComputedStyle(document.documentElement).fontSize }; });
+  const set2 = await A2.ev(async () => { await cloudSync(); await __vsettle(); return { s: { ...S.settings }, nd: S.needs.items, font: getComputedStyle(document.documentElement).fontSize }; });
   const sd = setCloud.length === 1 ? JSON.parse(setCloud[0].data.d) : {};
   check('V8 settings changed on one device show on the other (font size applied, sound off)', setA.font === '22px' && set2.s.fontScale === 'xl' && set2.s.sound === false && set2.font === '22px', { setA, s: set2.s, font: set2.font });
   check('V9 except what belongs to the device: the camera, the local AI address, the last backup time stay as they were there, and are not in the cloud; changing only those sends nothing',
     set2.s.cameraId === 'camB' && set2.s.ai === null && set2.s.lastBackupAt === '2026-12-01T00:00:00.000Z' && sd.fontScale === 'xl' && !['cameraId', 'ai', 'lastBackupAt', 'schedV'].some(k => k in sd) && !noPush.includes('own/settings'), { sd: Object.keys(sd), noPush });
   const sent = srvA.seen.filter(x => x.method !== 'GET').map(x => x.body).join('\n');
-  check('V9b the AI prompt form (body condition, who, what to avoid) stays only on this device: kept here, not marked for upload, not in the synced settings, not in anything this device sent, and not on the other device',
-    needs.kv && needs.kv.health === HEALTH && needs.kv.who === WHO && !needs.dirty.includes('own/settings') && eq(Object.keys(sd).sort(), ['activePlanId', 'autoplayDemo', 'fontScale', 'loop', 'recCountdown', 'recMaxSec', 'sound', 'statsWeeks'])
-    && ![HEALTH, WHO, AVOID, '右膝', '高血壓'].some(t => setCloud[0].data.d.includes(t) || sent.includes(t)) && sent.includes('/own/settings') && set2.s.needs === null, { needs, sd: Object.keys(sd), sentHas: [HEALTH, WHO, AVOID].map(t => sent.includes(t)), needs2: set2.s.needs });
+  const ndCloud = await be.admin(`users/${uid}/own/needs`), nd = ndCloud.length === 1 ? JSON.parse(ndCloud[0].data.d) : null;
+  check('V9b the AI prompt form: the typed body condition stays only on this device (kept here, not in the synced settings, not in anything this device sent, not on the other device)',
+    needs.kv && needs.kv.health === HEALTH && Object.keys(needs.kv).join() === 'health' && !needs.dirty.includes('own/settings') && eq(Object.keys(sd).sort(), ['activePlanId', 'autoplayDemo', 'fontScale', 'loop', 'recCountdown', 'recMaxSec', 'sound', 'statsWeeks'])
+    && ![HEALTH, '右膝', '高血壓'].some(t => setCloud[0].data.d.includes(t) || sent.includes(t)) && ![WHO, AVOID].some(t => setCloud[0].data.d.includes(t)) && sent.includes('/own/settings') && set2.s.needs === null,
+    { needs, sd: Object.keys(sd), sentHas: [HEALTH, WHO, AVOID].map(t => sent.includes(t)), needs2: set2.s.needs });
+  check('V9c the other items in that form (who, what to avoid) are this account\'s planning needs: saved in own/needs (only the seven items, each dated) and on the other device too',
+    !!nd && nd.items.who && nd.items.who.t === WHO && nd.items.avoid && nd.items.avoid.t === AVOID && Object.keys(nd.items).every(k => ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'].includes(k))
+    && !/右膝|高血壓/.test(ndCloud[0].data.d) && set2.nd.who && set2.nd.who.t === WHO && set2.nd.avoid && set2.nd.avoid.t === AVOID, { nd, own: needs.own, nd2: set2.nd });
   await A.shot(path.join(OUT, 'videos-settings-done-1728.png'));
 
   // ---------- 6. 傳不上去：太大、空間滿了、連不上 ----------

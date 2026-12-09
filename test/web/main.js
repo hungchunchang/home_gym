@@ -333,8 +333,10 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     st.pages[hash] = await ev(async hash => { await __t.go(hash); const hd = document.querySelector('#main .page-head'); return hd ? [...hd.querySelectorAll('p.muted')].map(x => x.textContent) : []; }, hash);
   }
   check('M1 the removed explanations are gone from the page code, and no page has a description paragraph under its title', st.src.length === 0 && Object.values(st.pages).every(a => a.length === 0), st);
-  st = await ev(async () => { await __t.go('#/settings'); return { hints: [...document.querySelectorAll('.set-line .muted.small')].map(x => x.textContent), lines: document.querySelectorAll('.set-line').length }; });
-  check('M2 settings: the rows keep their labels and controls, without a sentence under each', st.hints.length === 0 && st.lines >= 5, st);
+  // 「排課表之前要知道的事」那一區每一行下面是日期（還沒存過是空的）、身體狀況那一行是「運動前自我檢查」（M14 樣品），不是說明句子
+  st = await ev(async () => { await __t.go('#/settings'); return { hints: [...document.querySelectorAll('.set-line .muted.small')].filter(x => !x.closest('#needs-card')).map(x => x.textContent),
+    needs: [...document.querySelectorAll('#needs-card .set-line .muted.small')].map(x => x.textContent).filter(t => !/^(\u00a0|\d+ 月 \d+ 日( 超過 3 個月)?|運動前自我檢查)$/.test(t)), lines: document.querySelectorAll('.set-line').length }; });
+  check('M2 settings: the rows keep their labels and controls, without a sentence under each (the planning-needs rows only show their date)', st.hints.length === 0 && st.needs.length === 0 && st.lines >= 5, st);
 
   // ---------- N. 紀錄頁：今天（左邊球、右邊細節）、右邊固定高度、肌群 ----------
   await ev(async () => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/stats'); __go17('每日'); await __t.idle(400); });
