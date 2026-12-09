@@ -6185,6 +6185,12 @@ function viewSettings(root) {
     h('div', { class: 'row', style: 'margin-top:.9rem' }, exportBtn, restoreBtn, restoreInput, B('btn-line btn-lg', '只匯出訓練紀錄（JSON）', exportLogs)),
     status));
 
+  /* 隱私權政策和服務條款是網站上另外兩頁，放在網路上（有雲端）才有 */
+  if (CLOUD_OK) addKids(root, h('div', { class: 'card sec' }, h('h2', null, '隱私權政策與服務條款'),
+    h('div', { class: 'row', style: 'margin-top:.8rem' },
+      h('a', { class: 'btn btn-line btn-lg', href: '/privacy', target: '_blank', rel: 'noopener' }, '隱私權政策'),
+      h('a', { class: 'btn btn-line btn-lg', href: '/terms', target: '_blank', rel: 'noopener' }, '服務條款'))));
+
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, '清除資料'),
     h('div', { class: 'row', style: 'margin-top:.8rem' }, B('btn-ghost danger', '清除全部資料…', async () => {
       if (!await vdirNeed([...S.videos.values()])) return;

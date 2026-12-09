@@ -10,6 +10,7 @@ HomeGym家裡健身：給家人用的居家訓練網頁（`運動筆記.html`，
 | --- | --- |
 | `運動筆記.html` | 網頁本身 |
 | `privacy.html`、`terms.html` | 隱私權政策和服務條款（網址是 `/privacy`、`/terms`；Google 登入的品牌頁要填這兩個連結）。網站處理資料的方式改了，`privacy.html` 要跟著改 |
+| `docs.html` | 連接器的技術說明（英文為主，網址是 `/docs`；連接器平台要的「API／MCP 文件」填這個）。工具、授權或限制改了，這裡要跟著改 |
 | `server/` | 放在 Cloudflare 上的程式：登入（`/auth`）、資料和存取規則（`/api`）、連接器（`/mcp`） |
 | `wrangler.toml` | Cloudflare 的設定（裡面沒有帳號代號、資料庫代號或密碼） |
 | `部署.sh` | 整理要放上去的檔案（`_site/`）並部署 |
