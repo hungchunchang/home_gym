@@ -475,9 +475,9 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   r = await Promise.all([st({ fontScale: 'l', needs: { health: '右膝退化、有高血壓', who: '78 歲，女性' } }), st({ needs: null }), st({ ai: { addr: '11434', model: 'm' } }), st({ cameraId: 'cam' }), st({ lastBackupAt: '2026-12-09T00:00:00Z' }),
     st({ schedV: 1 }), st({ health: '右膝' }), st({ fontScale: { x: 1 } }), st({ activePlanId: 'x'.repeat(81) }), st({ sound: [true] }), st('not json'), st('[1]'), st({ fontScale: 'l' }, { needs: '右膝' })]);
   check('N10 settings are refused if they carry the AI needs form (body condition and the rest), the local AI, the camera, the last backup time, an unknown field, an object, a list, a long text, something that is not JSON, or an extra field next to them', r.every(x => x.denied), r.map(x => x.st));
-  r = await Promise.all([st({ fontScale: 'm', sound: true, autoplayDemo: false, loop: true, recCountdown: 3, recMaxSec: 60, activePlanId: null, statsWeeks: 8, timeUnit: 'sec' }), st({}),
+  r = await Promise.all([st({ fontScale: 'm', sound: true, autoplayDemo: false, loop: true, recCountdown: 3, recMaxSec: 60, activePlanId: null, statsWeeks: 8, timeUnit: 'sec', lang: 'ja', wUnit: 'lb' }), st({}),
     set(S1, 'users/uS1/own/other', { id: 'other', d: '{}', _u: 1 }), set(S1, 'users/uS1/own/settings', { id: 'selfCheck', d: '{}', _u: 1 })]);
-  check('N11 the fields that do follow the account are accepted (font size, sound, demo and recording settings, current plan, weeks on the records page, minutes or seconds); nothing else can be stored under own', r[0].ok && r[1].ok && r[2].denied && r[3].denied, r.map(x => x.st));
+  check('N11 the fields that do follow the account are accepted (font size, sound, demo and recording settings, current plan, weeks on the records page, minutes or seconds, language, kg or lb); nothing else can be stored under own', r[0].ok && r[1].ok && r[2].denied && r[3].denied, r.map(x => x.st));
   // own/needs（排課表之前要知道的事，連接器存的）跟 own 裡其他的一樣：只有本人
   const needsDoc = { id: 'needs', d: JSON.stringify({ v: 1, items: { who: { t: '78 歲，女性', at: '2026-12-09' } } }), _u: 1, _s: STAMP };
   r = [await set(S1, 'users/uS1/own/needs', needsDoc), await get(S1, 'users/uS1/own/needs')];
