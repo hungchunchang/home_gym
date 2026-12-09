@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 運動筆記的指令列工具：登入之後，在終端機（或讓 AI 助理）讀動作、課表、訓練紀錄，新增課表、指派課表給學生。
-// 它等於同一個帳號的另一台裝置：用你自己的登入，雲端的存取規則照常管著（只能改自己的、只看得到教室讓你看的人）。
+// 運動筆記的指令列工具：登入之後，在終端機（或讓 AI 助理）讀動作、課表、訓練紀錄，新增課表、指派課表給學生或家人。
+// 它等於同一個帳號的另一台裝置：用你自己的登入，雲端的存取規則照常管著（只能改自己的、只看得到家人和教室讓你看的人）。
 // 只用 Node 內建的東西，不用安裝套件。Node 18 以上。
 import fs from 'node:fs';
 import http from 'node:http';
@@ -22,7 +22,7 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   whoami                            現在是誰登入
 
 讀資料（預設印 JSON；加 --text 印成好讀的文字）
-  people                            我的教室，和我看得到的人
+  people                            我的家人、教室，和我看得到的人
   exercises [--who 誰] [--text]     動作庫（每個動作的其他名稱也列出來）
   plans list [--who 誰]             課表清單
   plans show <id 或名稱> [--who 誰] [--v1] [--text]   一份課表的內容；--v1 印成可以再匯入的格式（workout-plan/v1）
@@ -39,8 +39,8 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   plans add <檔案 或 -> [--date 日期[=第幾次] ...] [--done 日期[=第幾次] ...]
                                     把課表加進我的帳號（同名同週的會取代舊的）；--date 順便排到那一天；
                                     --done 那一天已經做過了，補成一筆做完的紀錄
-  plans assign <檔案 或 - 或 我的課表 id> --room 教室 --to 名字[,名字…|all] [--date 日期[=第幾次] ...]
-                                    教練把課表指派給教室裡的學生（學生下次打開網頁就會收到）
+  plans assign <檔案 或 - 或 我的課表 id> [--room 教室] --to 名字[,名字…|all] [--date 日期[=第幾次] ...]
+                                    把課表指派給家人（不寫 --room），或教練指派給教室裡的學生（對方下次打開網頁就會收到）
   logs add <我的課表 id 或名稱> --date 日期[=第幾次] ...
                                     補記：這份課表在那幾天已經做過了（照課表上的組數記成做完的紀錄）
   logs note [--date 日期] [--note 文字] [--item 動作=文字 ...] [--replace]
@@ -54,7 +54,7 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   activities remove <id>            刪掉我的一筆活動紀錄
 
 說明
-  --who 誰        名字、email 或 uid；不寫或寫 me 就是自己。只能看教室讓你看得到的人
+  --who 誰        名字、email 或 uid；不寫或寫 me 就是自己。只能看家人和教室讓你看得到的人
   日期            YYYY-MM-DD
   - （一個減號）  從標準輸入讀課表
   home-gym help <指令>  看那個指令的說明和例子
@@ -66,7 +66,7 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   home-gym plans check 下週課表.json
   home-gym plans add 下週課表.json --date 2026-12-12=1 --date 2026-12-16=2
   home-gym plans add 上週做的.json --done 2026-12-02=1 --done 2026-12-05=2
-  home-gym plans assign 下週課表.json --room 家人 --to 媽媽,爸爸 --date 2026-12-12
+  home-gym plans assign 下週課表.json --to 媽媽,爸爸 --date 2026-12-12
   python3 抓我的Garmin活動.py | home-gym activities add -
 `;
 const HELP_CMD = {
@@ -82,10 +82,12 @@ const HELP_CMD = {
   whoami: `home-gym whoami\n\n印出現在登入的是誰：{ "signedIn": true, "name", "email", "uid" }。沒登入的話結束碼是 1。\n`,
   people: `home-gym people [--text]
 
-我的教室和我看得到的人。
-  rooms    每個教室：名稱、我是教練還是學生、學生能不能互相看、裡面有誰
-  invites  邀請了我、我還沒加入的教室（要到網頁上按「加入」）
-  people   我看得到的人（自己排第一個）：名字、email、這週有運動的天數、上次運動的日期
+我的家人、教室和我看得到的人。
+  rooms          每個教室：名稱、我是教練還是學生、學生能不能互相看、裡面有誰
+  invites        邀請了我、我還沒加入的教室（要到網頁上按「加入」）
+  family         我的家人（跟我互相看得到進度、可以互相指派課表）
+  familyInvites  邀請我當家人、我還沒接受的（要到網頁的「家人」按「接受」）
+  people         我看得到的人（自己排第一個）：名字、email、是不是家人、這週有運動的天數、上次運動的日期
 `,
   exercises: `home-gym exercises [--who 誰] [--text]
 home-gym exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
@@ -114,7 +116,7 @@ alias   記下一個動作還有哪些名稱，或它跟另一個動作是同一
 home-gym plans show <id 或名稱> [--who 誰] [--v1] [--text]
 home-gym plans check <檔案 或 ->
 home-gym plans add <檔案 或 -> [--date 日期[=第幾次] ...] [--done 日期[=第幾次] ...]
-home-gym plans assign <檔案 或 - 或 我的課表 id> --room 教室 --to 名字[,名字…|all] [--date 日期[=第幾次] ...]
+home-gym plans assign <檔案 或 - 或 我的課表 id> [--room 教室] --to 名字[,名字…|all] [--date 日期[=第幾次] ...]
 
 list    課表清單（新的在前面）：幾次訓練、幾個動作、排在哪幾天、哪幾天做過
 show    一份課表的內容。--v1 印成 workout-plan/v1（可以改一改再用 add 或 assign 放回去）
@@ -128,7 +130,8 @@ add     加進我的帳號。課表裡新的動作會加進動作庫；同名同
         過去的日子、那天已經做完訓練的，會跳過並列在 skipped
         --done 2026-12-02=1    那一天已經做過第 1 次訓練：照課表上的組數補成一筆做完的紀錄（寫法同 --date，可以寫好幾個）
         補記了的列在 recorded；還沒到的日子、那一天已經記過這一次訓練的，會跳過並列在 skippedDone
-assign  教練用：指派給教室裡已經加入的學生。學生下次打開網頁時收到，課表上會標「〈你的名字〉指派」。
+assign  指派給家人，或（教練）給教室裡已經加入的學生。對方下次打開網頁時收到，課表上會標「〈你的名字〉指派」。
+        不寫 --room：給家人，--to 家人的名字（逗號分開），或 all（每一位家人）
         --room 教室的名稱或 id（要是你當教練的）；--to 學生的名字（逗號分開），或 all（全班）
         --date 的寫法同上：順便幫學生排到那一天
 
@@ -341,8 +344,10 @@ async function cmdPeople(flags) {
   if (!res.rooms.length) L.push('（還沒有教室）');
   for (const r of res.rooms) L.push(`- ${r.name}（我是${r.role}${r.role === '學生' ? `，教練：${r.coach}` : ''}；${r.open ? '大家互相看得到進度' : '只有教練看得到進度'}）${r.students && r.students.length ? '：' + r.students.join('、') : ''}${r.invited && r.invited.length ? `；還沒加入：${r.invited.join('、')}` : ''}`);
   if (res.invites.length) { L.push('', '邀請（到網頁的「教室」按加入）'); for (const r of res.invites) L.push(`- ${r.name}（教練：${r.coach}）`); }
+  L.push('', '家人', res.family.length ? '- ' + res.family.join('、') : '（還沒有家人）');
+  if (res.familyInvites.length) { L.push('', '家人的邀請（到網頁的「家人」按接受）'); for (const r of res.familyInvites) L.push(`- ${r.name} ${r.email}`); }
   L.push('', '看得到的人');
-  for (const p of res.people) L.push(`- ${p.name}${p.me ? '（我）' : ''} ${p.email}：這週 ${p.daysThisWeek} 天${p.lastTrained ? `，上次運動 ${p.lastTrained}` : '，還沒有紀錄'}`);
+  for (const p of res.people) L.push(`- ${p.name}${p.me ? '（我）' : p.family ? '（家人）' : ''} ${p.email}：這週 ${p.daysThisWeek} 天${p.lastTrained ? `，上次運動 ${p.lastTrained}` : '，還沒有紀錄'}`);
   text(L.join('\n'));
 }
 async function cmdExercises(pos, flags) {

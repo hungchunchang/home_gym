@@ -112,7 +112,7 @@ const same = (name, n, extra = true) => {
   const st = stable(n);
   check(name + (st.first ? '' : ' (and exactly where it was at this size before)'), order && n.docOver <= 0 && looks(n) && st.ok && extra, { order, docOver: n.docOver, looks: looks(n), stable: st.ok, shown: n.shown, pos: n.pos, tabs: n.tabs, sh: n.sh, ch: n.ch, main: n.main, topbar: n.topbar, was: st.was });
 };
-const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '說明', '設定'], SEVEN = ['訓練計劃', '課表', '動作影片', '紀錄', '教室', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '家人', '教室', '說明', '設定'];
+const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '家人', '教室', '說明', '設定'];
 const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_AI = '讓 AI 直接連進來=看說明', WAY_S = '範例課表=下載（.json）|載入試用';
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
 /* 視窗裡一排一排由上往下、不重疊，每一排一樣寬、靠同一邊；視窗在畫面裡、左右置中 */
@@ -199,7 +199,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
 
   // ---------- 還沒登入，第一次打開（首頁先顯示說明） ----------
   n = await N.ev(() => __nav());
-  check('H1 not signed in, first visit: the page opens on the introduction, and the tabs shown are 訓練計劃 課表 動作影片 紀錄 教室 說明 設定 (教室 is there, 家人 is not)', n.cloud === true && n.state === 'out' && n.intro && n.mode === 'out' && eq(n.shown, SEVEN), { shown: n.shown, state: n.state, intro: n.intro });
+  check('H1 not signed in, first visit: the page opens on the introduction, and all eight tabs are shown (家人 and 教室 are there, each with its sign-in button)', n.cloud === true && n.state === 'out' && n.intro && n.mode === 'out' && eq(n.shown, EIGHT), { shown: n.shown, state: n.state, intro: n.intro });
   pinned('H1b not signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-out-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('H1c not signed in, 1280×800', n);
   await N.size(390, 844); n = await N.ev(() => __nav());
@@ -212,7 +212,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   // ---------- 先不登入，直接用：新增課表 → 讓 AI 直接連進來〔看說明〕 ----------
   await N.ev(async () => { await __t.go('#/'); await __t.click('先不登入，直接用'); await __t.idle(400); });
   n = await N.ev(() => __nav());
-  check('H4 after "先不登入，直接用": the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, SEVEN), { intro: n.intro, shown: n.shown });
+  check('H4 after "先不登入，直接用": the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, EIGHT), { intro: n.intro, shown: n.shown });
   pinned('H4b not signed in (using it without an account), 1728×1000', n);
   dn = await N.ev(() => __openAdd('#/plans'));
   check('H5 not signed in: the dialog has a fourth way, "讓 AI 直接連進來" (the same words as the heading it leads to) with one button "看說明", after the three and before the sample row; the name "MCP" is not shown; still no notes',
@@ -222,10 +222,10 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.backOff === false;
   check('H6 not signed in, 1728: choosing it closes the dialog and lands on "說明" with its "連接 AI" tab chosen, at the "連接 AI 應用程式" block: heading in view and focused, already there in the first frame after the page change (no jump), no sideways overflow', landed(j), j);
 
-  // ---------- 登入（名單的管理者：八個分頁都在） ----------
+  // ---------- 登入（八個分頁都在，跟還沒登入一樣） ----------
   await N.ev(() => __signIn('n1', 'nav1@example.com', '小安'));
   n = await N.ev(async () => { await __t.go('#/'); await __t.idle(500); return __nav(); });
-  check('S1 signed in as the one who manages the list: all eight tabs, and the account chip is showing', n.state === 'in' && n.owner && eq(n.shown, EIGHT) && !!n.acct, { shown: n.shown, state: n.state, owner: n.owner, acct: n.acct });
+  check('S1 signed in: the same eight tabs, and the account chip is showing', n.state === 'in' && eq(n.shown, EIGHT) && !!n.acct, { shown: n.shown, state: n.state, acct: n.acct });
   info = pinned('S2 signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('S3 signed in, 1280×800', n); await N.shot(path.join(OUT, 'nav-1280.png'));
   await N.size(390, 844); n = await N.ev(() => __nav());

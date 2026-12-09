@@ -72,8 +72,8 @@ const b64u = s => Buffer.from(s).toString('base64url');
   const D = await open(be2.url + '/', 'cfbootD', { pre: PRE, plans: 0 });
   await help(D); f = await first(D); n = await D.ev(() => __now());
   more = await D.ev(async () => ({ host: await DB.get('kv', 'cloudHost'), card: await __card() }));
-  check('T3 served by the backend itself, first visit: the "sign in" button is there with the very first paint (it never appears late or flickers), the classroom tab is there, settings has the account card with a sign-in button',
-    n.ok && n.state === 'out' && f.barAtPaint === true && f.after.length === 0 && f.chip === '登入' && /教室/.test(f.tabs) && !/家人/.test(f.tabs) && n.chip === '登入' && !n.chipDis && f.mainTop === n.mainTop && more.host === 'on' && /還沒登入/.test(more.card) && /用 Google 帳號登入/.test(more.card), { f, n, more });
+  check('T3 served by the backend itself, first visit: the "sign in" button is there with the very first paint (it never appears late or flickers), the classroom and family tabs are there, settings has the account card with a sign-in button',
+    n.ok && n.state === 'out' && f.barAtPaint === true && f.after.length === 0 && f.chip === '登入' && /教室/.test(f.tabs) && /家人/.test(f.tabs) && n.chip === '登入' && !n.chipDis && f.mainTop === n.mainTop && more.host === 'on' && /還沒登入/.test(more.card) && /用 Google 帳號登入/.test(more.card), { f, n, more });
   await D.close(); await be2.close();
 
   // ---------- T4 登入是整頁換過去、再回到原來那一頁 ----------
@@ -126,7 +126,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- T7 開網頁的時候連不上、上次有登入：畫面照上次的樣子留著 ----------
   await A.ev(() => { __t.find('用 Google 帳號登入').click(); }); await landed(A); await help(A);
   // 準備一個看得到別人的教室：另一個人直接叫雲端（不經過網頁）
-  await A.ev(async () => { await cloudSetEmails(['an@example.com', 'bao@example.com']); await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
+  await A.ev(async () => { await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   const rid = await A.ev(() => cloud.rooms[0].id), bao = await be.as('b1', 'bao@example.com', '阿寶');
   const j1 = await bao.commit([{ update: 'rooms/' + rid, data: { members: { $arrayUnion: ['b1'] }, invited: { $arrayRemove: ['bao@example.com'] }, _s: { $serverTime: true } } }, { set: 'users/b1', data: { name: '阿寶', email: 'bao@example.com', photo: null, days: [], _s: { $serverTime: true } }, merge: true }]);
   await A.ev(async () => { cloud.peopleAt = 0; await cloudPeople(); await __t.go('#/rooms', 600); await __settle(); });

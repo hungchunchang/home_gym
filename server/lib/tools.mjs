@@ -2,7 +2,7 @@
 // 這裡不碰網路、不碰資料庫；actions 由外面傳進來（測試時是假的）。connect.mjs 的 /mcp 會用到。
 import { ACTIVITY_TYPES, ACTIVITY_TABLE, fieldDocs } from '../../cli/lib/activity-format.mjs';
 
-const WHO = { type: 'string', description: 'Whose data to read: a name, email or id from list_people. Leave out for the signed-in person.' };
+const WHO = { type: 'string', description: 'Whose data to read: a name, email or id from list_people (a family member, or someone seen through a classroom). Leave out for the signed-in person.' };
 const YMD = '^\\d{4}-\\d{2}-\\d{2}$';
 const dayItem = what => ({
   type: 'object',
@@ -192,8 +192,8 @@ export const TOOLS = [
   },
   {
     name: 'list_people',
-    title: 'List my classrooms and people',
-    description: 'Lists the classrooms the signed-in person coaches or belongs to, and the people whose progress they can see.',
+    title: 'List my family, classrooms and people',
+    description: 'Lists the signed-in person\'s family members (two people who accepted each other; they see each other\'s progress and can assign plans to each other), the classrooms they coach or belong to, pending invitations, and the people whose progress they can see.',
     inputSchema: obj({}),
     annotations: READ,
     run: (a, s) => a.people(s),
@@ -290,21 +290,21 @@ export const TOOLS = [
   },
   {
     name: 'assign_plan',
-    title: 'Assign a plan to students',
-    description: 'For a coach: sends a plan to students who have joined one of the coach\'s classrooms. Each student receives it the next time they open the app. Give either plan (a full workout-plan/v1 object) or plan_name (the id or title of a plan already in the coach\'s account). ' + AI_PLAN_NOTE,
+    title: 'Assign a plan to family or students',
+    description: 'Sends a plan to family members (leave out room), or, for a coach, to students who have joined one of the coach\'s classrooms (give room). Each person receives it the next time they open the app. Give either plan (a full workout-plan/v1 object) or plan_name (the id or title of a plan already in the signed-in person\'s account). ' + AI_PLAN_NOTE,
     inputSchema: obj({
       plan: PLAN,
       plan_name: { type: 'string', description: 'Id or title of a plan already in my account, instead of plan.' },
-      room: { type: 'string', description: 'Name or id of the classroom (see list_people).' },
-      to: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'Names of the students, or ["all"] for everyone in the classroom.' },
+      room: { type: 'string', description: 'Name or id of the classroom (see list_people). Leave out to send to family members.' },
+      to: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'Names of the family members or students, or ["all"] for every family member (no room) or everyone in the classroom.' },
       schedule: SCHEDULE,
-    }, ['room', 'to']),
+    }, ['to']),
     annotations: WRITE,
     run: (a, s, x) => {
       const plan = x.plan != null && x.plan !== '' ? planArg(x.plan) : text(x.plan_name);
       if (plan == null) throw bad('Give plan (a workout-plan/v1 object) or plan_name (the id or title of one of my plans).');
       const list = (Array.isArray(x.to) ? x.to : String(x.to == null ? '' : x.to).split(/[,，]/)).map(t => String(t).trim()).filter(Boolean);
-      if (!list.length) throw bad('to is required: the students\' names, or ["all"].');
+      if (!list.length) throw bad('to is required: the names of family members or students, or ["all"].');
       const to = list.some(t => t.toLowerCase() === 'all' || t === '全班') ? 'all' : list;
       return a.planAssign(s, { plan, room: text(x.room), to, dates: days(x.schedule, 'schedule') });
     },

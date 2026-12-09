@@ -1,6 +1,7 @@
 /* 存取規則的檢查（新的伺服器版）：t/run_rules.js 是對 Firestore 模擬器跑的 178 項，這裡把同樣的 178 項對 server/ 的 /api/read、/api/commit 再跑一次，
    看每一種該過的過、該擋的擋。每一項的名字和內容都跟原本一樣（這個檔案是 srv/mk_rules2.js 從原本那個產生的），多一項 K1b。
    家人名單不再擋人（能不能登入只看 Google 登入）：不在名單上的 X 現在是一般使用者，B5、C7、C16、G10、G11 改成放行，最後多一段 L 檢查他能做和不能做的事。
+   M 是家人（兩個人之間的關係）：邀請、邀請連結、接受、互相看得到、不會傳下去、移除、指派課表、從舊的「家人」教室搬過來。
    用法：node test/server/rules.js     環境變數：PORT_BASE（預設 9320）
    自己把伺服器開在 127.0.0.1:PORT_BASE（資料放在系統暫存資料夾），跑完關掉。有一項不對就以非 0 結束。 */
 const fs = require('fs'), path = require('path'), os = require('os'), { pathToFileURL } = require('url');
@@ -60,10 +61,11 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   const room = (o = {}) => ({ name: '週六班', coach: 'uC', coachName: '王教練', open: false, invited: ['s1@example.com', 's2@example.com', 's3@example.com'], members: [], ...o });
   // 管理員：直接動資料庫（繞過規則），拿來準備情境和看結果
   const cur = async id => { const row = sql.prepare('SELECT data FROM docs WHERE path = ?').get('rooms/' + id); return row ? JSON.parse(row.data) : {}; };
-  const force = async (id, o) => { const v = sql.prepare("UPDATE meta SET v = v + 1 WHERE k = 'clock' RETURNING v").get().v;
-    sql.prepare('INSERT INTO docs (path, parent, id, data, v) VALUES (?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET data = excluded.data, v = excluded.v').run('rooms/' + id, 'rooms', id, JSON.stringify(o), v); };
+  const forceDoc = async (path, o) => { const v = sql.prepare("UPDATE meta SET v = v + 1 WHERE k = 'clock' RETURNING v").get().v, i = path.lastIndexOf('/');
+    sql.prepare('INSERT INTO docs (path, parent, id, data, v) VALUES (?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET data = excluded.data, v = excluded.v').run(path, path.slice(0, i), path.slice(i + 1), JSON.stringify(o), v); };
+  const force = (id, o) => forceDoc('rooms/' + id, o);
 
-  // ---------- A. 名單（原本的行為不變） ----------
+  // ---------- A. 名單（原本的行為不變；名單本身不再給任何權限） ----------
   yes('A1 before any list exists, the first verified account creates family/main and becomes owner', await set(O, 'family/main', { owner: 'uO', emails: ['o@example.com'] }));
   yes('A2 the owner edits the list', await set(O, 'family/main', { owner: 'uO', emails: EMAILS }));
   no('A3 a member who is not the owner cannot edit the list', await set(C, 'family/main', { owner: 'uO', emails: [...EMAILS, 'x@example.com'] }));
@@ -88,9 +90,9 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('B12 open must be true or false', await set(C, 'rooms/b12', room({ open: 'yes' })));
   no('B13 a missing field is refused', await set(C, 'rooms/b13', (({ coachName, ...r }) => r)(room())));
   no('B14 more than 60 invited emails is refused', await set(C, 'rooms/b14', room({ invited: Array.from({ length: 61 }, (_, i) => `p${i}@example.com`) })));
-  no('B15 only the list owner may open the classroom called "family"', await set(C, 'rooms/family', room({ name: '家人' })));
+  no('B15 nobody else opens a classroom called "family"', await set(C, 'rooms/family', room({ name: '家人' })));
   no('B16 even the owner cannot open "family" with students already in it', await set(O, 'rooms/family', room({ name: '家人', coach: 'uO', members: ['uS1'] })));
-  yes('B17 the owner opens "family"', await set(O, 'rooms/family', room({ name: '家人', coach: 'uO', coachName: '阿宏', open: true, invited: ['s1@example.com'] })));
+  no('B17 not even the owner of the old list opens a new "family" classroom any more (the old one is only there to be turned into family)', await set(O, 'rooms/family', room({ name: '家人', coach: 'uO', coachName: '阿宏', open: true, invited: ['s1@example.com'] })));
   no('B18 a classroom id with odd characters is refused', await set(C, 'rooms/' + encodeURIComponent('a b!'), room()));
   yes('B19 a classroom stamped with the server time is accepted', await commit(C, [{ set: 'rooms/r3', data: { ...room({ invited: [] }), _s: STAMP } }]));
   no('B20 _s must be a time', await set(C, 'rooms/b20', room({ _s: 'now' })));
@@ -107,7 +109,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   r = await where(C, '', 'rooms', 'coach', 'EQUAL', 'uC');
   check('C8 query: where coach == me', r.ok && JSON.stringify(ids(r)) === '["r1","r2","r3"]', { st: r.st, msg: r.msg, ids: ids(r) });
   r = await where(S1, '', 'rooms', 'invited', 'ARRAY_CONTAINS', 's1@example.com');
-  check('C9 query: where invited array-contains my email', r.ok && JSON.stringify(ids(r)) === '["family","r1"]', { st: r.st, msg: r.msg, ids: ids(r) });
+  check('C9 query: where invited array-contains my email', r.ok && JSON.stringify(ids(r)) === '["r1"]', { st: r.st, msg: r.msg, ids: ids(r) });
   r = await where(S2, '', 'rooms', 'invited', 'ARRAY_CONTAINS', 's2@example.com');
   check('C10 the same query with the lower-cased email when the account email has capitals', r.ok && JSON.stringify(ids(r)) === '["r1"]', { st: r.st, msg: r.msg, ids: ids(r) });
   r = await where(S1, '', 'rooms', 'members', 'ARRAY_CONTAINS', 'uS1');
@@ -346,6 +348,100 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('L13 and read its records', await get(C, 'users/uX/logs/x1'));
   no('L14 an unverified account still cannot write its own records', await set(U, 'users/uU/logs/u1', { id: 'u1', d: '{}', _u: 1 }));
   no('L15 nor list classrooms', await where(U, '', 'rooms', 'coach', 'EQUAL', 'uU'));
+
+  // ---------- M. 家人：兩個人之間的關係（users/{A}/fam/{B} 和 users/{B}/fam/{A} 兩邊都在才互相看得到） ----------
+  const F1 = await token('uF1', 'f1@example.com'), F2 = await token('uF2', 'f2@example.com'), F3 = await token('uF3', 'f3@example.com'), F4 = await token('uF4', 'f4@example.com');
+  for (const [t, u] of [[F1, 'uF1'], [F2, 'uF2'], [F3, 'uF3']]) { await set(t, `users/${u}`, { name: u, days: [] }); await set(t, `users/${u}/logs/l1`, { id: 'l1', d: '{}', _u: 1 }); }
+  const putDoc = (p, o) => { const v = sql.prepare("UPDATE meta SET v = v + 1 WHERE k = 'clock' RETURNING v").get().v;
+    sql.prepare('INSERT INTO docs (path, parent, id, data, v) VALUES (?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET data = excluded.data, v = excluded.v').run(p, p.slice(0, p.lastIndexOf('/')), p.slice(p.lastIndexOf('/') + 1), JSON.stringify(o), v); };
+  const sees = async (t, u) => (await get(t, `users/${u}`)).ok && (await list(t, `users/${u}/logs`)).ok;
+  const blind = async (t, u) => (await get(t, `users/${u}`)).denied && (await list(t, `users/${u}/logs`)).denied && (await get(t, `users/${u}/logs/l1`)).denied;
+  const finv = (o = {}) => ({ from: 'uF1', fromName: '小安', fromEmail: 'f1@example.com', to: 'f2@example.com', _s: STAMP, ...o });
+  const accept = (t, me, from, id) => commit(t, [{ delete: `faminv/${id}` }, { set: `users/${me}/fam/${from}`, data: { inv: id, _s: STAMP } }, { set: `users/${from}/fam/${me}`, data: { inv: id, _s: STAMP } }]);
+  // 用 email 邀請
+  yes('M1 someone invites another person by email', await set(F1, 'faminv/e1', finv()));
+  r = await Promise.all([set(F1, 'faminv/m2a', finv({ from: 'uF2' })), set(F1, 'faminv/m2b', finv({ fromEmail: 'x@example.com' })), set(F1, 'faminv/m2c', finv({ to: 'F2@example.com' })),
+    set(F1, 'faminv/m2d', finv({ exp: Date.now() + 1000 })), set(F1, 'faminv/m2e', (({ to, ...x }) => x)(finv())), set(F1, 'faminv/m2f', finv({ to: 'f1@example.com' })), set(F1, 'faminv/m2g', finv({ extra: 1 })),
+    set(F1, 'faminv/m2h', finv({ to: 'a@example.com,b@example.com' })), set(F1, 'faminv/m2i', finv({ fromName: '名'.repeat(61) }))]);
+  check('M2 an invite in someone else\'s name, with another email, a capital letter, both kinds at once, neither, to oneself, extra fields, two addresses or a long name is refused', r.every(x => x.denied), r.map(x => x.st));
+  r = await where(F2, '', 'faminv', 'to', 'EQUAL', 'f2@example.com');
+  check('M3 the invited person finds it with where to == my email', r.ok && JSON.stringify(ids(r)) === '["e1"]', { st: r.st, ids: ids(r) });
+  yes('M3b and reads it', await get(F2, 'faminv/e1'));
+  r = await Promise.all([get(X, 'faminv/e1'), where(X, '', 'faminv', 'to', 'EQUAL', 'f2@example.com'), list(X, 'faminv'), del(X, 'faminv/e1'), upd(F1, 'faminv/e1', { fromName: '別人' })]);
+  check('M4 an outsider cannot read, list or delete an email invite meant for someone else, and nobody can change one', r.every(x => x.denied), r.map(x => x.st));
+  check('M5 a pending invite gives nothing either way', await blind(F1, 'uF2') && await blind(F2, 'uF1'));
+  no('M6 the inviter cannot write their own side before it is accepted', await set(F1, 'users/uF1/fam/uF2', { inv: 'e1' }));
+  no('M7 accepting without using up the invite in the same request is refused', await commit(F2, [{ set: 'users/uF2/fam/uF1', data: { inv: 'e1' } }, { set: 'users/uF1/fam/uF2', data: { inv: 'e1' } }]));
+  no('M8 someone else cannot accept an invite sent to another email', await accept(X, 'uX', 'uF1', 'e1'));
+  yes('M9 the invited person accepts: uses up the invite and writes both sides in one request', await accept(F2, 'uF2', 'uF1', 'e1'));
+  check('M10 now both see each other\'s profile and records', await sees(F1, 'uF2') && await sees(F2, 'uF1'));
+  r = await get(F2, 'faminv/e1');
+  check('M11 the invite is gone', r.missing, r.st);
+  // 邀請連結（不用 email，7 天內，用一次）
+  const L1 = 'link' + 'A'.repeat(20), L2 = 'link' + 'B'.repeat(20), L3 = 'link' + 'C'.repeat(20);
+  const link = (o = {}) => ({ from: 'uF2', fromName: '小美', fromEmail: 'f2@example.com', exp: Date.now() + 7 * 86400000 - 1000, _s: STAMP, ...o });
+  yes('M12 someone makes an invite link (valid 7 days)', await set(F2, `faminv/${L1}`, link()));
+  r = await Promise.all([set(F2, `faminv/${L2}`, link({ exp: Date.now() + 8 * 86400000 })), set(F2, `faminv/${L2}`, link({ exp: Date.now() - 1000 })), set(F2, 'faminv/short', link()), set(F2, `faminv/${L2}`, link({ exp: 'soon' }))]);
+  check('M13 a link valid for more than 7 days, already expired, with a short guessable id, or without a time is refused', r.every(x => x.denied), r.map(x => x.st));
+  yes('M14 whoever has the link reads it (no email needed)', await get(F3, `faminv/${L1}`));
+  yes('M15 they accept it', await accept(F3, 'uF3', 'uF2', L1));
+  check('M16 the two see each other', await sees(F2, 'uF3') && await sees(F3, 'uF2'));
+  no('M17 a link works only once', await accept(X, 'uX', 'uF2', L1));
+  check('M18 not passed on: family of my family is not my family', await blind(F1, 'uF3') && await blind(F3, 'uF1'));
+  putDoc(`faminv/${L3}`, { from: 'uF1', fromName: '小安', fromEmail: 'f1@example.com', exp: Date.now() - 1000 });
+  no('M19 an expired link cannot be used', await accept(F4, 'uF4', 'uF1', L3));
+  check('M19b and gives nothing', await blind(F4, 'uF1') && await blind(F1, 'uF4'));
+  // 讀家人那幾邊
+  yes('M20 the other person reads the side about them', await get(F3, 'users/uF2/fam/uF3'));
+  yes('M20b and lists their own sides', await list(F3, 'users/uF3/fam'));
+  r = await Promise.all([get(F1, 'users/uF2/fam/uF3'), list(F3, 'users/uF2/fam'), list(F2, 'users/uF3/fam')]);
+  check('M21 nobody else reads someone\'s family sides, and nobody lists another person\'s family (not even their family)', r.every(x => x.denied), r.map(x => x.st));
+  // 另一邊造不出來
+  r = await Promise.all([set(X, 'users/uF1/fam/uX', {}), set(X, 'users/uX/fam/uF1', {}), set(X, 'users/uX/fam/uF1', { inv: 'e1' }), set(F1, 'users/uF1/fam/uF1', {}), set(F1, 'users/uF3/fam/uF1', {}),
+    commit(X, [{ set: `faminv/${'x'.repeat(24)}`, data: link({ from: 'uX', fromEmail: 'x@example.com' }) }])]);
+  check('M22 an outsider cannot write either side, nor oneself as family, nor someone else\'s side', r.slice(0, 5).every(x => x.denied) && r[5].ok, r.map(x => x.st));
+  no('M23 nor use their own link to write the other person\'s side', await commit(X, [{ delete: `faminv/${'x'.repeat(24)}` }, { set: 'users/uF1/fam/uX', data: { inv: 'x'.repeat(24) } }, { set: 'users/uX/fam/uF1', data: { inv: 'x'.repeat(24) } }]));
+  putDoc('users/uX/fam/uF1', {});
+  check('M24 one side alone gives nothing (put there directly)', await blind(X, 'uF1') && await blind(F1, 'uX'));
+  // 指派課表
+  const fbox = (o = {}) => ({ from: 'uF2', fromName: '小美', room: '_fam', d: '{"schema":"workout-plan/v1"}', _u: 1765000000000, _s: STAMP, ...o });
+  yes('M25 family put a plan in each other\'s inbox', await set(F2, 'users/uF3/inbox/f1', fbox()));
+  yes('M25b the other way too', await set(F3, 'users/uF2/inbox/f1', fbox({ from: 'uF3', fromName: '小琪' })));
+  yes('M25c the receiver reads it', await get(F3, 'users/uF3/inbox/f1'));
+  r = await Promise.all([set(F1, 'users/uF3/inbox/f2', fbox({ from: 'uF1' })), set(X, 'users/uF1/inbox/f2', fbox({ from: 'uX' })), set(F1, 'users/uF2/inbox/f2', fbox({ from: 'uF2' })), set(C, 'users/uS1/inbox/f2', fbox({ from: 'uC' }))]);
+  check('M26 someone who is not family cannot (not family of family, not one side alone, not under another name, not a coach through "_fam")', r.every(x => x.denied), r.map(x => x.st));
+  // 移除
+  yes('M27 one person removes the other: both sides go in one request', await commit(F1, [{ delete: 'users/uF1/fam/uF2' }, { delete: 'users/uF2/fam/uF1' }]));
+  check('M28 at once neither sees the other', await blind(F1, 'uF2') && await blind(F2, 'uF1'));
+  no('M29 and neither can come back without a new invite', await set(F2, 'users/uF2/fam/uF1', {}));
+  no('M30 an outsider cannot break someone else\'s family', await del(X, 'users/uF3/fam/uF2'));
+  yes('M31 taking away just the other person\'s side also works', await del(F3, 'users/uF2/fam/uF3'));
+  check('M32 and at once neither sees the other', await blind(F2, 'uF3') && await blind(F3, 'uF2'));
+  no('M33 nor can plans be sent any more', await set(F2, 'users/uF3/inbox/f3', fbox()));
+  // 收回、不要
+  yes('M34 the sender takes back an invite', (await set(F1, 'faminv/e2', finv({ to: 'f3@example.com' }))).ok ? await del(F1, 'faminv/e2') : { ok: false });
+  yes('M35 the invited person says no', (await set(F1, 'faminv/e3', finv({ to: 'f3@example.com' }))).ok ? await del(F3, 'faminv/e3') : { ok: false });
+  await set(F1, 'faminv/e4', finv({ to: 'f3@example.com' }));
+  r = await where(F1, '', 'faminv', 'from', 'EQUAL', 'uF1');
+  check('M36 the sender lists what they sent with where from == me (the expired link too, so it can be cleaned up)', r.ok && JSON.stringify(ids(r)) === JSON.stringify(['e4', L3]), { st: r.st, ids: ids(r) });
+  no('M37 but not someone else\'s', await where(F1, '', 'faminv', 'from', 'EQUAL', 'uF2'));
+  // 舊的「家人」教室搬過來：每個人寫自己這一邊
+  await force('family', room({ name: '家人', coach: 'uO', coachName: '阿宏', open: true, invited: [], members: ['uS1', 'uS3'] }));
+  yes('M38 someone in the old family classroom writes their side toward everyone else in it, in one request', await commit(S1, [{ set: 'users/uS1/fam/uO', data: { room: 'family', _s: STAMP } }, { set: 'users/uS1/fam/uS3', data: { room: 'family', _s: STAMP } }]));
+  r = await Promise.all([set(S1, 'users/uS1/fam/uC', { room: 'family' }), set(X, 'users/uX/fam/uO', { room: 'family' }), set(S1, 'users/uS1/fam/uS2', { room: 'other' })]);
+  check('M39 not toward someone outside it, not from outside it, not naming another classroom', r.every(x => x.denied), r.map(x => x.st));
+  check('M40 one side alone gives nothing yet', await blind(S1, 'uS3'));
+  yes('M41 the other person writes their side', await commit(S3, [{ set: 'users/uS3/fam/uO', data: { room: 'family', _s: STAMP } }, { set: 'users/uS3/fam/uS1', data: { room: 'family', _s: STAMP } }]));
+  check('M42 now they see each other as family', await sees(S1, 'uS3') && await sees(S3, 'uS1'));
+  yes('M43 writing the same side again changes nothing (runs every time the app opens)', await commit(S1, [{ set: 'users/uS1/fam/uO', data: { room: 'family', _s: STAMP } }, { set: 'users/uS1/fam/uS3', data: { room: 'family', _s: STAMP } }]));
+  r = await list(S1, 'users/uS1/fam');
+  check('M43b still the same two', r.ok && JSON.stringify(ids(r)) === '["uO","uS3"]', ids(r));
+  await force('family', room({ name: '家人', coach: 'uO', coachName: '阿宏', open: false, invited: [], members: ['uS1', 'uS3', 'uS2'] }));
+  no('M44 a classroom called family that is not open does not make anyone family', await set(S2, 'users/uS2/fam/uS1', { room: 'family' }));
+  yes('M45 (the classroom is deleted)', await del(O, 'rooms/family'));
+  check('M46 the family made from it stays', await sees(S1, 'uS3'));
+  yes('M47 someone whose other side is already there can still complete the pair', await set(O, 'users/uO/fam/uS1', { room: 'family', _s: STAMP }));
+  check('M48 and they see each other', await sees(O, 'uS1') && await sees(S1, 'uO'));
 
   console.log(`${pass}/${pass + fail}`);
   await srv.close();

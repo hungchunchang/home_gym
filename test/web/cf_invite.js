@@ -1,4 +1,4 @@
-// 「分享邀請」（教室、家人名單）：按鈕在不在、能不能按、視窗裡的字、LINE 和電子郵件的網址、複製、鍵盤、三種寬度。
+// 「分享邀請」（教室）和「分享邀請連結」（家人）：按鈕在不在、能不能按、視窗裡的字、LINE 和電子郵件的網址、複製、鍵盤、三種寬度。
 // 接本機的後端（server/dev.mjs；資料庫是這一次新開的暫存檔）。帳號和資料都是假的；瀏覽器是靜音的。
 // 不會真的開 LINE、不會真的開郵件程式、也不會動到這台電腦的剪貼簿：三樣都在網頁載入前換成假的。
 const path = require('path');
@@ -34,7 +34,7 @@ const HELP = () => {
   window.__signIn = async (sub, email, name) => { const r = await fetch('/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub, email, name }) }); if (!r.ok) throw new Error('測試登入沒有成功：' + r.status);
     const me = await cloudHello(); await cloudEnter(cloudUserOf(me.user)); await window.__settle(); };
   /* 到某一頁、重讀一次（教室和人） */
-  window.__goto = async hash => { await __nav('#/settings'); const live = cloud.state === 'in' && cloud.member; cloud.peopleAt = 0; await __nav(hash); if (live && hash === '#/rooms') await __t.until(() => cloud.peopleAt !== 0); await __t.quiet(); };   // 只有教室那一頁會重讀；讀完、畫好就往下
+  window.__goto = async hash => { await __nav('#/settings'); const live = cloud.state === 'in' && cloud.member; cloud.peopleAt = 0; await __nav(hash); if (live && /^#\/(rooms|family)$/.test(hash)) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet(); };   // 教室和家人那兩頁會重讀；讀完、畫好就往下
   window.__room = name => [...document.querySelectorAll('.room')].find(r => r.querySelector('h2').textContent === name);
   window.__invite = async (name, email) => { const r = __room(name), i = r.querySelector('.room-inv input'); i.value = email; await __t.click('邀請', r); await __t.quiet(); };
   window.__newRoom = async name => { await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = name; await __t.click('建立', md); await __t.quiet(); };
@@ -43,7 +43,7 @@ const HELP = () => {
   const rowOf = row => row ? { w: Math.round(row.getBoundingClientRect().width), h: Math.round(row.getBoundingClientRect().height), text: row.textContent,
     items: [...row.children].map(c => ({ what: c.tagName === 'BUTTON' ? c.textContent : c.querySelector('input') ? 'input' : c.tagName, at: rel(row, c), off: c.tagName === 'BUTTON' ? c.disabled : undefined, cls: c.tagName === 'BUTTON' ? c.className : undefined, share: c.dataset.share })) } : null;
   window.__roomRow = name => { const r = __room(name); return r ? rowOf(r.querySelector('.room-inv > .row')) : null; };
-  window.__famRow = () => { const i = document.querySelector('#main .card input[type=email]'); return i ? rowOf(i.closest('.row')) : null; };
+  window.__famRow = () => { const i = document.querySelector('#main .room-inv input[type=email]'); return i ? rowOf(i.closest('.row')) : null; };
   window.__shares = () => [...document.querySelectorAll('[data-share]')].map(b => b.dataset.share + (b.disabled ? '(x)' : ''));
   /* 現在開著的那個視窗 */
   window.__dlg = () => { const m = __t.modal(); if (!m) return null; const box = m.querySelector('.share-text'), body = m.querySelector('.modal-body'), foot = [...m.querySelectorAll('.modal-foot > *')];
@@ -66,34 +66,36 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
 (async () => {
   const be = await backend(PORT);
   const srvA = await front(DEPLOY, be.url), srvB = await front(DEPLOY, be.url), srvC = await front(DEPLOY, be.url);
-  const A = await open(srvA.url + '/', 'invA', { pre: PRE, plans: 0 });   // 小安：管理名單的人，也是教練
+  const A = await open(srvA.url + '/', 'invA', { pre: PRE, plans: 0 });   // 小安：教練
   const B = await open(srvB.url + '/', 'invB', { pre: PRE, plans: 0 });   // 阿寶：學生
   const C = await open(srvC.url + '/', 'invC', { pre: PRE, plans: 0 });   // 小琪：另一個教練
   for (const p of [A, B, C]) { await p.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await p.ev(HELP); await p.ev(() => __settle()); }
   const SITE_A = srvA.url + '/';
-  const famText = site => `我把你加進「${NAME}」的家人名單了。\n用你的 Google 帳號登入，就可以一起記錄運動：\n${site}`;
+  const famText = url => `我在「${NAME}」邀請你當家人，我們可以互相看到運動的進度。\n打開這個連結，用你的 Google 帳號登入，就可以接受邀請（7 天內有效，只能用一次）：\n${url}`;
+  const links = async () => (await be.admin('faminv')).filter(x => x.data.from === 'a1' && typeof x.data.exp === 'number').map(x => x.id);
   const roomText = (name, site) => `我在「${NAME}」開了教室「${name}」，邀請你一起運動。\n用我邀請的那個 Google 帳號登入，就會看到邀請：\n${site}`;
 
   // ---------- V0 還沒登入 ----------
   let a = await A.ev(async () => { await __goto('#/rooms'); const r = __shares(); await __goto('#/family'); return { rooms: r, fam: __shares(), hash: location.hash }; });
   check('V0 not signed in: no "share the invitation" button anywhere', eq(a.rooms, []) && eq(a.fam, []), a);
 
-  // ---------- V1 家人名單 ----------
+  // ---------- V1 家人：分享邀請連結 ----------
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
-  let f0 = await A.ev(async () => { await __goto('#/family'); return { row: __famRow(), shares: __shares(), lines: document.querySelectorAll('#main .set-line').length }; });
-  check('V1a family list with only myself on it: the button sits in the row with "add", after it, and cannot be pressed',
-    f0.row && eq(f0.row.items.map(i => i.what), ['input', '加入', '分享邀請']) && f0.row.items[2].off === true && f0.row.items[2].cls === 'btn btn-line' && f0.row.items[1].off === false && eq(f0.shares, ['list(x)']) && f0.row.text === '加入分享邀請' && f0.lines === 1, f0);
-  let f1 = await A.ev(async () => { const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入'); await __t.quiet(); return { row: __famRow(), shares: __shares(), lines: document.querySelectorAll('#main .set-line').length }; });
-  check('V1b someone on the list who has not signed in yet: the button can be pressed, and nothing in that row moved or changed size',
-    f1.lines === 2 && f1.row.items[2].off === false && eq(f1.shares, ['list']) && eq(f1.row.items.map(i => i.at), f0.row.items.map(i => i.at)) && f1.row.w === f0.row.w && f1.row.h === f0.row.h, { before: f0.row, after: f1.row });
-  let d = await A.ev(async () => { await __t.click('分享邀請'); await __dlgOpen(); return __dlg(); });
+  let f0 = await A.ev(async () => { await __goto('#/family'); return { row: __famRow(), shares: __shares() }; });
+  check('V1a family page: "share an invite link" sits in the row after "invite" and can be pressed straight away (a link needs nobody invited first); nothing else is written in that row',
+    f0.row && eq(f0.row.items.map(i => i.what), ['input', '邀請', '分享邀請連結']) && f0.row.items[2].off === false && f0.row.items[2].cls === 'btn btn-line' && f0.row.items[2].share === 'fam-link' && f0.row.items[1].off === false && eq(f0.shares, ['fam-link']) && f0.row.text === '邀請分享邀請連結', f0);
+  let f1 = await A.ev(async () => { const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('邀請'); await __t.until(() => document.querySelectorAll('#main .room-chip').length === 1, 10000); await __t.quiet(); return { row: __famRow(), shares: __shares(), chips: document.querySelectorAll('#main .room-chip').length }; });
+  check('V1b after inviting someone by email (shown above the row as not accepted yet): nothing in that row moved or changed size',
+    f1.chips === 1 && f1.row.items[2].off === false && eq(f1.shares, ['fam-link']) && eq(f1.row.items.map(i => i.at), f0.row.items.map(i => i.at)) && f1.row.w === f0.row.w && f1.row.h === f0.row.h, { before: f0.row, after: f1.row });
+  let d = await A.ev(async () => { await __t.click('分享邀請連結'); await __dlgOpen(); return __dlg(); });
+  const L1 = await links(), URL1 = SITE_A + '#/family/join/' + L1[0];
   const fm = d && d.foot[2] ? mail(d.foot[2].href) : {};
-  check('V1c the dialog: titled for the family, the invitation text (site address included) in a read-only box, three actions, nothing else written in it; focus is on the first action',
-    d && d.title === '分享「家人」的邀請' && d.label === d.title && d.text === famText(SITE_A) && d.readOnly === true && d.boxLabel === '邀請訊息' && d.tab === 0 && d.bodyKids === 1 && d.bodyText === d.text && d.x
-    && eq(d.foot.map(b => [b.tag, b.text]), [['BUTTON', '複製訊息'], ['A', '用 LINE 傳'], ['A', '寄電子郵件']]) && d.foot[0].cls === 'btn btn-primary btn-lg' && d.foot[1].cls === 'btn btn-line btn-lg' && d.foot[2].cls === 'btn btn-line btn-lg' && d.focus === '複製訊息' && d.scrollX === 0, d);
-  check('V1d LINE link carries exactly the text (new tab, noopener) and no address of anyone; the mail link goes to the one who has not signed in, with a subject and the same text; the text itself names nobody',
+  check('V1c the dialog: titled for the family invite link, the invitation text with a new single-use link in a read-only box, three actions, nothing else written in it; focus is on the first action',
+    L1.length === 1 && d && d.title === '分享家人的邀請連結' && d.label === d.title && d.text === famText(URL1) && d.readOnly === true && d.boxLabel === '邀請訊息' && d.tab === 0 && d.bodyKids === 1 && d.bodyText === d.text && d.x
+    && eq(d.foot.map(b => [b.tag, b.text]), [['BUTTON', '複製訊息'], ['A', '用 LINE 傳'], ['A', '寄電子郵件']]) && d.foot[0].cls === 'btn btn-primary btn-lg' && d.foot[1].cls === 'btn btn-line btn-lg' && d.foot[2].cls === 'btn btn-line btn-lg' && d.focus === '複製訊息' && d.scrollX === 0, { d, L1 });
+  check('V1d LINE link carries exactly the text (new tab, noopener) and no address of anyone; the mail link has nobody filled in (whoever gets the link can use it), a subject and the same text; the text itself names nobody',
     d && lineText(d.foot[1].href) === d.text && d.foot[1].target === '_blank' && d.foot[1].rel === 'noopener' && !EMAILS.test(decodeURIComponent(d.foot[1].href)) && !EMAILS.test(d.text)
-    && fm.to === 'bao@example.com' && fm.subject === `邀請你使用 ${NAME}` && fm.body === d.text && fm.keys === 'subject,body' && d.foot[2].target === null, { line: d && d.foot[1], mail: d && d.foot[2] });
+    && fm.to === '' && fm.subject === `邀請你當家人｜${NAME}` && fm.body === d.text && fm.keys === 'subject,body' && d.foot[2].target === null, { line: d && d.foot[1], mail: d && d.foot[2] });
 
   // ---------- V2 複製 ----------
   let c = await A.ev(async () => { const out = {}; const md = __t.modal(), n0 = __toasts.length;
@@ -111,24 +113,25 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
   const before = srvA.seen.length;
   let o = await A.ev(async () => { const md = __t.modal(); __opened.length = 0; md.querySelectorAll('.modal-foot a')[0].click(); await __t.frames(); md.querySelectorAll('.modal-foot a')[1].click(); await __t.quiet(); return { opened: __opened.slice(), open: !!__t.modal(), hash: location.hash }; });
   check('V3 pressing "LINE" and "email" follows those two links and nothing else: the page itself sends nothing to the server, and the dialog stays',
-    o.opened.length === 2 && lineText(o.opened[0]) === d.text && /^mailto:bao@example\.com\?subject=/.test(o.opened[1]) && o.open && o.hash === '#/family' && srvA.seen.slice(before).filter(x => x.method !== 'GET' && !/\/api\/read/.test(x.url)).length === 0, { o, calls: srvA.seen.slice(before).map(x => x.method + ' ' + x.url) });
+    o.opened.length === 2 && lineText(o.opened[0]) === d.text && /^mailto:\?subject=/.test(o.opened[1]) && o.open && o.hash === '#/family' && srvA.seen.slice(before).filter(x => x.method !== 'GET' && !/\/api\/read/.test(x.url)).length === 0, { o, calls: srvA.seen.slice(before).map(x => x.method + ' ' + x.url) });
 
   // ---------- V4 鍵盤 ----------
   await key(A, 'Escape', 27);
   let k = await A.ev(() => ({ open: !!__t.modal(), active: __active() }));
-  check('V4a Escape closes the dialog and focus goes back to "share the invitation"', !k.open && k.active && k.active.share === 'list' && k.active.text === '分享邀請', k);
+  check('V4a Escape closes the dialog and focus goes back to "share an invite link"', !k.open && k.active && k.active.share === 'fam-link' && k.active.text === '分享邀請連結', k);
   await key(A, 'Enter', 13, '\r');
   k = await A.ev(async () => { await __dlgOpen(); return { d: __dlg() }; });
-  check('V4b Enter on the focused button opens it again, focus on "copy the message"', k.d && k.d.title === '分享「家人」的邀請' && k.d.focus === '複製訊息', k);
+  const d4 = k.d || {}, L2 = await links();
+  check('V4b Enter on the focused button opens it again with a new link (each link works once), focus on "copy the message"', k.d && k.d.title === '分享家人的邀請連結' && k.d.focus === '複製訊息' && L2.length === 2 && k.d.text === famText(SITE_A + '#/family/join/' + L2.find(x => x !== L1[0])) && k.d.text !== d.text, { k, L2 });
   await key(A, 'Enter', 13, '\r');
   k = await A.ev(async () => { await __t.until(() => __clip.length > 0); await __t.frames(); return { clip: __clip.slice(), toast: __t.lastToast(), open: !!__t.modal() }; });
   const kc = k;
   await key(A, 'Tab', 9); const t1 = await A.ev(() => __active());
   await key(A, 'Tab', 9); const t2 = await A.ev(() => __active());
   await key(A, 'Escape', 27); k = await A.ev(() => ({ open: !!__t.modal(), active: __active() }));
-  check('V4c Enter there copies; Tab goes on to LINE, then email; Escape closes and focus is back on the button', eq(kc.clip, [d.text]) && kc.toast === '已複製' && kc.open && t1.text === '用 LINE 傳' && t2.text === '寄電子郵件' && !k.open && k.active.share === 'list', { kc, t1, t2, k });
-  k = await A.ev(async () => { await __t.click('分享邀請'); const m = await __modal(); m.querySelector('.modal-x').click(); await __dlgClosed(); return { open: !!__t.modal(), active: __active() }; });
-  check('V4d the close button (✕) does the same', !k.open && k.active.share === 'list', k);
+  check('V4c Enter there copies; Tab goes on to LINE, then email; Escape closes and focus is back on the button', eq(kc.clip, [d4.text]) && kc.toast === '已複製' && kc.open && t1.text === '用 LINE 傳' && t2.text === '寄電子郵件' && !k.open && k.active.share === 'fam-link', { kc, t1, t2, k });
+  k = await A.ev(async () => { await __t.click('分享邀請連結'); const m = await __modal(); m.querySelector('.modal-x').click(); await __dlgClosed(); return { open: !!__t.modal(), active: __active() }; });
+  check('V4d the close button (✕) does the same', !k.open && k.active.share === 'fam-link', k);
 
   // ---------- V5 教室 ----------
   let r0 = await A.ev(async () => { await __goto('#/rooms'); await __newRoom('週六班'); return { row: __roomRow('週六班'), shares: __shares(), cards: [...document.querySelectorAll('.room')].map(r => r.querySelector('h2').textContent) }; });
@@ -138,10 +141,8 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
     r0.row && eq(r0.row.items.map(i => i.what), ['input', '邀請', '分享邀請']) && r0.row.items[2].off === true && r0.row.items[2].cls === 'btn btn-line' && r0.row.items[2].share === 'room-' + RID && r0.row.text === '邀請分享邀請' && r0.shares.includes(`room-${RID}(x)`), r0);
   let r1 = await A.ev(async () => { await __invite('週六班', 'bao@example.com'); const one = __roomRow('週六班'); await __invite('週六班', 'qi@example.com'); const md = __t.modal(); const asked = md ? md.querySelector('h2').textContent : null; await __t.quiet();
     return { one, row: __roomRow('週六班'), chips: [...__room('週六班').querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), asked }; });
-  check('V5b after inviting (an account not on the family list is invited straight away, no question): the button can be pressed; every control in that row is where it was and the size it was (the row itself only moved down under the names)',
+  check('V5b after inviting (any account is invited straight away, no question): the button can be pressed; every control in that row is where it was and the size it was (the row itself only moved down under the names)',
     r1.one.items[2].off === false && r1.row.items[2].off === false && eq(r1.one.items.map(i => i.at), r0.row.items.map(i => i.at)) && eq(r1.row.items.map(i => i.at), r0.row.items.map(i => i.at)) && r1.row.w === r0.row.w && r1.row.h === r0.row.h && r1.chips.length === 2 && r1.asked === null, { before: r0.row, one: r1.one, after: r1.row, chips: r1.chips });
-  // 小琪不在家人名單上也邀請得到；後面要看家人名單那封信，所以照樣自己把她加進家人名單（以前邀請時會一起加）
-  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'qi@example.com'; await __t.click('加入'); await __t.quiet(); await __goto('#/rooms'); });
   d = await A.ev(async () => { await __t.click('分享邀請', __room('週六班')); await __dlgOpen(); return __dlg(); });
   const rm = d && d.foot[2] ? mail(d.foot[2].href) : {};
   check('V5c the classroom dialog: titled with the classroom, the classroom wording with its name and the site address; LINE carries exactly that text; mail goes to the two who have not joined; no address in the text or the LINE link',
@@ -175,7 +176,7 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
     [1728, 1280, 390].every(w => L[w].closed.over === 0 && L[w].closed.rows.length === 2 && L[w].closed.rows.every(Boolean) && L[w].dl.over === 0 && L[w].dl.fits && L[w].dl.inside && L[w].dl.scrollX === 0 && L[w].dl.scrollY <= 0), L);
   await A.ev(() => __goto('#/family'));
   const LF = {};
-  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 800]]) LF[w] = await lay(A, w, hh, 'family', () => __t.click('分享邀請'));
+  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 800]]) LF[w] = await lay(A, w, hh, 'family', async () => { await __t.click('分享邀請連結'); await __dlgOpen(); });
   check('V6c on a phone the three actions are one per line and equally wide; on wider screens they share one line',
     new Set(L[390].dl.widths).size === 1 && new Set(L[390].dl.tops).size === 3 && new Set(L[1280].dl.tops).size === 1 && new Set(L[1728].dl.tops).size === 1, { 390: [L[390].dl.widths, L[390].dl.tops], 1280: L[1280].dl.tops });
   check('V6b family page at the same three widths: the same', [1728, 1280, 390].every(w => LF[w].closed.over === 0 && LF[w].closed.rows.length === 1 && LF[w].closed.rows.every(Boolean) && LF[w].dl.over === 0 && LF[w].dl.fits && LF[w].dl.inside && LF[w].dl.scrollX === 0 && LF[w].dl.scrollY <= 0), LF);
@@ -186,13 +187,13 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
   let b = await B.ev(async () => { await __goto('#/rooms'); const invited = { shares: __shares(), invs: document.querySelectorAll('.room-invs .set-line').length };
     const line = [...document.querySelectorAll('.room-invs .set-line')].find(l => /週六班/.test(l.textContent)); await __t.click('加入', line); await __t.quiet(); await __goto('#/rooms');
     const joined = { shares: __shares(), cards: [...document.querySelectorAll('.room')].map(r => r.querySelector('h2').textContent + ':' + !!r.querySelector('.room-inv')) };
-    location.hash = '#/family'; await __t.until(() => location.hash === '#/rooms'); await __t.quiet(); return { invited, joined, famHash: location.hash, famShares: __shares() }; });   // 學生打開家人名單：網頁自己換回教室
-  check('V7a a student never sees the button: not on an invitation, not on a classroom they joined, and the family list is not theirs to open',
-    eq(b.invited.shares, []) && b.invited.invs >= 1 && eq(b.joined.shares, []) && b.joined.cards.some(x => x === '週六班:false') && b.famHash === '#/rooms' && eq(b.famShares, []), b);
-  /* 阿寶登入過、也加入了：家人名單和週六班的信都只剩小琪 */
+    await __nav('#/family'); await __t.quiet(); return { invited, joined, famHash: location.hash, famShares: __shares() }; });
+  check('V7a a student never sees the classroom button: not on an invitation, not on a classroom they joined; their own family page has only the family link button',
+    eq(b.invited.shares, []) && b.invited.invs >= 1 && eq(b.joined.shares, []) && b.joined.cards.some(x => x === '週六班:false') && b.famHash === '#/family' && eq(b.famShares, ['fam-link']), b);
+  /* 阿寶加入了：週六班的信只剩小琪 */
   let af = await A.ev(async () => { await __goto('#/rooms'); await __t.click('分享邀請', __room('週六班')); await __dlgOpen(); const room = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); const chips = [...__room('週六班').querySelectorAll('.room-chip')].length;
-    await __nav('#/family'); await __t.quiet(); await __t.click('分享邀請'); await __dlgOpen(); const fam = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); await __goto('#/rooms'); return { fam: fam.foot[2].href, room: room.foot[2].href, chips }; });
-  check('V7b once someone has joined a classroom of mine (so the page can see they have signed in), the mail goes only to those still missing, family list and classroom alike', mail(af.fam).to === 'qi@example.com' && mail(af.room).to === 'qi@example.com' && af.chips === 1, af);
+    return { room: room.foot[2].href, chips }; });
+  check('V7b once someone has joined a classroom of mine, its mail goes only to those still missing', mail(af.room).to === 'qi@example.com' && af.chips === 1, af);
   await C.ev(() => __signIn('q1', 'qi@example.com', '小琪'));
   let cc = await C.ev(async () => { await __goto('#/rooms'); const line = [...document.querySelectorAll('.room-invs .set-line')].find(l => /週六班/.test(l.textContent)); await __t.click('不要', line); await __t.quiet();
     await __newRoom('小琪班'); await __invite('小琪班', 'an@example.com');

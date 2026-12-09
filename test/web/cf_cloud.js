@@ -25,9 +25,8 @@ const HELP = () => {
     const me = await cloudHello(); await cloudEnter(cloudUserOf(me.user)); await window.__settle(); };   // 後端的測試登入；登入完照開網頁時的做法重新問一次「我是誰」
   window.__cloud = () => ({ state: cloud.state, member: cloud.member, owner: cloud.owner, sync: cloud.sync, uid: cloud.user && cloud.user.uid, name: cloud.name, people: cloud.people.map(p => [p.name, (p.days || []).length]), dirty: cloud.dirty.size, err: cloud.err && (cloud.err.code || cloud.err.message), emails: cloud.fam && cloud.fam.emails, ds: DS === S });
   window.__denied = async fn => { try { await fn(cloud.fb, cloud.db); return 'allowed'; } catch (e) { return e.code || String(e); } };
-  /* 「教室」那一頁的卡片，加上（管理名單的人才有的）「家人」那一頁的名單 */
+  /* 「教室」那一頁的卡片（家人名單已經沒有了：list 一定是空的） */
   window.__fam = async () => { await __nav('#/settings'); let list = [], lh = [];
-    if (cloud.state === 'in' && cloud.owner) { await __nav('#/family'); await __t.quiet(); list = [...document.querySelectorAll('#main .set-line')].map(x => x.textContent); lh = [...document.querySelectorAll('#main h2')].map(x => x.textContent); }
     const live = cloud.state === 'in' && cloud.member; if (live) cloud.peopleAt = 0;
     await __nav('#/rooms'); if (live) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet();   // 重讀教室和人：等讀完、畫好
     return { h: [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).concat(lh), cards: [...document.querySelectorAll('.fam-card')].map(c => ({ name: c.querySelector('.fam-top strong').textContent, n: c.querySelector('.fam-n').textContent, on: c.querySelectorAll('.fam-day.on').length, foot: c.querySelector('.fam-foot').textContent })), btns: [...document.querySelectorAll('#main .empty button')].map(b => b.textContent.trim()), list, tab: !document.querySelector('#tabs [data-tab="rooms"]').hidden }; };
@@ -51,18 +50,18 @@ const HELP = () => {
     return { text: d.textContent, out: d.classList.contains('out'), dis: d.disabled, mobileShown: getComputedStyle(m.parentElement).display !== 'none', right: Math.round(mr.right - parseFloat(getComputedStyle(main).paddingRight) - r.right), above: r.bottom <= first.top, top: Math.round(r.top) }; });
   check('C0b not signed in: a clear "sign in" button sits at the top right of the content (above the page, not overlapping it); the narrow-screen copy is hidden on a wide screen', chipOut.text === '登入' && chipOut.out && !chipOut.dis && !chipOut.mobileShown && chipOut.right === 0 && chipOut.above && chipOut.top < 40, chipOut);
 
-  // ---------- C1 第一個人登入：建立名單、上傳自己的資料 ----------
+  // ---------- C1 第一個人登入：上傳自己的資料（不再建家人名單） ----------
   await A.ev(async t => { const plan = [...S.plans.values()].find(x => x.title === '測試課表：本週三個新動作'); await addPastLog(plan, plan.sessions[0], t); }, TODAY);
   const local = await A.ev(() => ({ logs: S.logs.size, plans: S.plans.size, ex: S.exercises.size, sched: S.schedule.size, days: new Set([...S.logs.values()].filter(logHasWork).map(l => l.date)).size }));
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   cl = await A.ev(() => __cloud());
   const uidA = cl.uid;
   let up = { logs: (await admin(`users/${uidA}/logs`)).length, plans: (await admin(`users/${uidA}/plans`)).length, ex: (await admin(`users/${uidA}/exercises`)).length, kv: (await admin(`users/${uidA}/kv`)).length, fam: await admin('family/main') };
-  check('C1a the first person to sign in creates the family list and becomes its owner', cl.state === 'in' && cl.member && cl.owner && cl.sync && JSON.stringify(cl.emails) === '["an@example.com"]' && up.fam.length === 1 && !cl.err, cl);
+  check('C1a signing in: the account is in and syncing; no family list is made any more', cl.state === 'in' && cl.member && !cl.owner && cl.sync && cl.emails === null && up.fam.length === 0 && !cl.err, cl);
   check('C1b what was already on this device is uploaded: every record, plan and exercise, and the scheduled days', up.logs === local.logs && up.plans === local.plans && up.ex === local.ex && up.kv === (local.sched ? 1 : 0) && cl.dirty === 0, { up: { ...up, fam: undefined }, local });
   st = await A.ev(() => __fam());
   const wkDays = await A.ev(() => { const mon = mondayOf(new Date()); const w = new Set(Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i)))); return new Set([...S.logs.values()].filter(logHasWork).map(l => l.date).filter(d => w.has(d))).size; });
-  check('C1c the family page shows my own card (this week\'s days match my records) and, for the owner, the family list', st.cards.length === 0 && st.h.includes('還沒有教室') && st.h.includes('家人名單') && st.list.length === 1 && /an@example\.com/.test(st.list[0]), st);
+  check('C1c the classroom page says there is no classroom yet, with no cards and no list of any kind', st.cards.length === 0 && st.h.includes('還沒有教室') && st.list.length === 0 && !st.h.some(x => /名單/.test(x)), st);
   set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { text: c.textContent, name: c.querySelector('input').value, sync: c.querySelector('#cloud-sync').textContent, btns: [...c.querySelectorAll('button')].map(b => b.textContent) }; });
   check('C1d settings show the account, the name others see, when the records were last synced, and a sign-out button', /an@example\.com/.test(set.text) && set.name === '小安' && /^\d{4}\/\d+\/\d+ /.test(set.sync) && set.btns.join('|') === '登出', set);
   await A.shot(path.join(OUT, 'cloud-settings-in-1728.png'));
@@ -75,32 +74,26 @@ const HELP = () => {
   cl = await B.ev(() => __cloud()); st = await B.ev(() => __fam());
   const uidB = cl.uid;
   let deny = await B.ev(uid => __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))), uidA);
-  let deny2 = await B.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'family', 'main'), { owner: cloud.user.uid, emails: ['bao@example.com'] })));
   let deny3 = await B.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'users', cloud.user.uid), { name: '阿寶', email: 'bao@example.com' })));
-  check('C2 someone who is not on the family list is an ordinary user: no "not on the list" screen, their own records are uploaded and they write their own profile; the rules still refuse reading someone else\'s records and taking over the list',
-    cl.state === 'in' && cl.member && cl.sync && st.h[0] === '教室' && !st.h.some(x => /名單/.test(x)) && !st.btns.includes('登出') && (await admin(`users/${uidB}/logs`)).length === 2 && deny === 'permission-denied' && deny2 === 'permission-denied' && deny3 === 'allowed', { cl, st, deny, deny2, deny3 });
+  check('C2 someone who is not on the family list is an ordinary user: no "not on the list" screen, their own records are uploaded and they write their own profile; the rules still refuse reading someone else\'s records',
+    cl.state === 'in' && cl.member && cl.sync && st.h[0] === '教室' && !st.h.some(x => /名單/.test(x)) && !st.btns.includes('登出') && (await admin(`users/${uidB}/logs`)).length === 2 && deny === 'permission-denied' && deny3 === 'allowed', { cl, st, deny, deny3 });
   await B.shot(path.join(OUT, 'cloud-family-notmember-1728.png'));
 
-  // ---------- C3 加進名單 ----------
-  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'Bao@Example.com'; await __t.click('加入'); await __t.quiet(); });
-  st = await A.ev(() => __fam());
-  check('C3a the owner adds an email (stored in lower case); the list shows it as "has not signed in yet"', st.list.length === 2 && st.list.some(t => /bao@example\.com/.test(t) && /移除/.test(t)), st);
+  // ---------- C3 再登入一次；開一個大家互相看得到的教室 ----------
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   cl = await B.ev(() => __cloud());
   const localB = await B.ev(() => ({ logs: S.logs.size, ex: S.exercises.size }));
-  check('C3b on the list as well: nothing changes for them (their records were already uploaded)', cl.member && !cl.owner && cl.sync && (await admin(`users/${uidB}/logs`)).length === localB.logs && localB.logs === 2 && cl.people.length === 1, { cl, localB });
+  check('C3b signing in again changes nothing for them (their records were already uploaded)', cl.member && !cl.owner && cl.sync && (await admin(`users/${uidB}/logs`)).length === localB.logs && localB.logs === 2 && cl.people.length === 1, { cl, localB });
   // 開一個大家互相看得到的教室，把第二個人邀進來
   await A.ev(async () => { await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   await B.ev(async () => { await cloudPeople(); await roomJoin(cloud.invites[0]); await cloudPeople(); });
   await A.ev(async () => { cloud.peopleAt = 0; await cloudPeople(); });
   st = await A.ev(() => __fam());
-  check('C3c the family page now has two cards; the other person\'s card shows their week from their own records (2 days, last trained today)', st.cards.length === 2 && st.cards[0].name === '小安（我）' && st.cards[0].n === `這週 ${wkDays} 天` && st.cards[0].on === wkDays && st.cards[1].name === '阿寶' && /^這週 [12] 天$/.test(st.cards[1].n) && st.cards[1].foot.includes('上次運動') && st.cards[1].foot.includes('這個月') && st.list.some(t => /bao@example\.com/.test(t) && /阿寶/.test(t)), st);
+  check('C3c the family page now has two cards; the other person\'s card shows their week from their own records (2 days, last trained today)', st.cards.length === 2 && st.cards[0].name === '小安（我）' && st.cards[0].n === `這週 ${wkDays} 天` && st.cards[0].on === wkDays && st.cards[1].name === '阿寶' && /^這週 [12] 天$/.test(st.cards[1].n) && st.cards[1].foot.includes('上次運動') && st.cards[1].foot.includes('這個月') && st.list.length === 0, st);
   await A.shot(path.join(OUT, 'cloud-family-1728.png'));
-  deny = await B.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'family', 'main'), { owner: cloud.fam.owner, emails: [...cloud.fam.emails, 'x@example.com'] })));
-  deny2 = await B.ev(uid => __denied((fb, db) => fb.setDoc(fb.doc(db, 'users', uid, 'logs', 'hack'), { id: 'hack', d: '{}', _u: 1 })), uidA);
-  deny3 = await A.ev(() => __denied((fb, db) => fb.setDoc(fb.doc(db, 'family', 'main'), { owner: cloud.fam.owner, emails: ['bao@example.com'] })));
+  const deny2 = await B.ev(uid => __denied((fb, db) => fb.setDoc(fb.doc(db, 'users', uid, 'logs', 'hack'), { id: 'hack', d: '{}', _u: 1 })), uidA);
   const ok1 = await B.ev(uid => __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))), uidA);
-  check('C3d rules: a member can read others but cannot change the list or write into someone else\'s records; the owner cannot remove themselves', deny === 'permission-denied' && deny2 === 'permission-denied' && deny3 === 'permission-denied' && ok1 === 'allowed', { deny, deny2, deny3, ok1 });
+  check('C3d rules: a classmate can read the others but cannot write into someone else\'s records', deny2 === 'permission-denied' && ok1 === 'allowed', { deny2, ok1 });
 
   // ---------- C4 點卡片：用紀錄頁看那個人 ----------
   await A.ev(async () => { await __fam(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); });
@@ -157,16 +150,16 @@ const HELP = () => {
   let other = await A2.ev(async () => { const c = __cloud(); await __nav('#/settings'); return { ...c, sync: cloud.sync, text: document.querySelector('#cloud-sync').textContent, logs: S.logs.size }; });
   check('C7 signing out keeps the records on the device; signing in with a different account on that device does not sync its records into that account (viewing the family still works)', out.state === 'out' && out.seen === null && out.kvSeen === null && out.logs === nowA.logs && other.member && other.sync === false && /另一個帳號/.test(other.text) && other.people.length === 2 && (await admin(`users/${uidB}/logs`)).length === beforeB, { out, other, beforeB });
 
-  // ---------- C8 從名單移除 ----------
-  await A.ev(async () => { await __t.go('#/family'); await __t.click('移除'); await __t.click('移除', await __modal()); await __t.quiet(); });
+  // ---------- C8 教練把人移出教室 ----------
+  await A.ev(async () => { await __fam(); await __t.click('設定', document.querySelector('.room')); const md = __t.modal(); [...md.querySelectorAll('.set-line')].find(l => /爸爸/.test(l.textContent)).querySelector('button').click(); await __modal(md); await __t.click('移出', __t.modal()); await __t.quiet(); });
   st = await A.ev(() => __fam());
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   const stB = await B.ev(() => __fam());
   deny = await B.ev(uid => __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))), uidA);
-  check('C8 removing someone from the family list: they disappear from the family page and from the classrooms the owner coaches, so they no longer see the owner\'s records; they can still sign in and use their own account', st.cards.length === 1 && st.list.length === 1 && stB.h[0] === '教室' && !stB.h.some(x => /名單/.test(x)) && deny === 'permission-denied', { st, stB, deny });
+  check('C8 the coach takes someone out of the classroom: they disappear from it and no longer see the coach\'s records; they can still sign in and use their own account', st.cards.length === 1 && stB.h[0] === '教室' && !stB.h.some(x => /名單/.test(x)) && deny === 'permission-denied', { st, stB, deny });
 
   // ---------- C9 手機寬度 ----------
-  await A.ev(async () => { await __t.go('#/family'); const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入'); await __t.quiet(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
+  await A.ev(async () => { await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); await roomJoin(cloud.invites[0]); await cloudPeople(); });
   await A.size(390, 844); st = await A.ev(async () => { await __fam(); return { overflow: __t.overflow(), cards: document.querySelectorAll('.fam-card').length }; });
   await A.shot(path.join(OUT, 'cloud-family-390.png'));

@@ -1,15 +1,17 @@
 // 存取規則：照原本的 firestore.rules 一條一條搬過來，每一種情況放行或擋下的結果都一樣。
 // 誰能登入只由 Google 登入決定（Google Cloud Console 的設定）：email 驗證過的 Google 帳號都可以進來，各自有自己的資料。
-// 家人名單（family/main 的 emails）不再擋人：只有管理名單的人和名單上的人讀得到它，「family」這個教室只有它的 owner 能開。
-// 誰看得到誰由「教室」（rooms）決定：教練看得到自己教室裡已經加入的學生；
-// 教室打開「學生可以互相看進度」的話，教室裡的人（含教練）互相看得到。每個人只能改自己的資料。
+// 家人名單（family/main 的 emails）不再擋人，也不再給任何權限：資料留著，只有管理名單的人和名單上的人讀得到它。「family」這個教室不能再新開（舊的留著搬成家人用）。
+// 誰看得到誰由兩件事決定：
+//   家人：兩個人之間的關係（users/{A}/fam/{B} 和 users/{B}/fam/{A} 兩份都在），兩個人互相看得到；不會傳下去（家人的家人不算）；
+//   教室（rooms）：教練看得到自己教室裡已經加入的學生；教室打開「學生可以互相看進度」的話，教室裡的人（含教練）互相看得到。
+// 每個人只能改自己的資料；家人和教練可以把課表放進對方的收件匣。
 //
 // 和原本不一樣的只有三件事：
 //   _s 是伺服器蓋的時間（毫秒）：規則裡「_s 要是時間」變成「_s 是這次請伺服器蓋的，或是沒有動到原本那個」；
 //   「email 驗證過」是登入的時候就確認好、記在帳號上的；
 //   新增（add）的文件代號是伺服器給的。
 //
-// 規則要查別的文件（名單、教室、字條）的時候跟 doc(路徑) 要；還沒讀進來的會丟出 NEED，
+// 規則要查別的文件（名單、教室、字條、家人、邀請）的時候跟 doc(路徑) 要；還沒讀進來的會丟出 NEED，
 // 外面把缺的一次讀進來再問一次（見 store.mjs），所以這裡不碰資料庫。
 
 import { deepEqual, has, isMap } from './util.mjs';
@@ -17,6 +19,10 @@ import { deepEqual, has, isMap } from './util.mjs';
 export const STORES = ['exercises', 'plans', 'logs', 'activities', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣
 export const NEED = Symbol('還有文件沒讀進來');
 export const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+/** 家人指派的課表：收件匣裡的 room 寫這個（不是哪一個教室） */
+export const FAM_ROOM = '_fam';
+/** 邀請連結可以用幾天 */
+export const LINK_MS = 7 * 86400000;
 
 /** 一份文件的路徑是哪一種 */
 export function docKind(path) {
@@ -26,6 +32,8 @@ export function docKind(path) {
   if (p.length === 2 && p[0] === 'users') return { kind: 'profile', uid: p[1] };
   if (p.length === 4 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1], id: p[3] };
+  if (p.length === 2 && p[0] === 'faminv') return { kind: 'faminv', id: p[1] };
   return { kind: null };   // 其他名字的集合、更深的路徑：一律不開
 }
 /** 一個集合的路徑是哪一種 */
@@ -34,6 +42,8 @@ export function collKind(path) {
   if (p.length === 1 && p[0] === 'rooms') return { kind: 'rooms' };
   if (p.length === 3 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1] };
+  if (p.length === 1 && p[0] === 'faminv') return { kind: 'faminv' };
   return { kind: null };   // users（所有人的清單）、family、其他：不能列
 }
 
@@ -56,14 +66,18 @@ function onlyChanged(old, neu, keys) {
 
 const ROOM_KEYS = ['name', 'coach', 'coachName', 'open', 'invited', 'members', '_s'], ROOM_NEED = ROOM_KEYS.slice(0, 6);
 const INBOX_KEYS = ['from', 'fromName', 'room', 'd', '_u', '_s'], INBOX_NEED = INBOX_KEYS.slice(0, 5);
+const FAM_KEYS = ['inv', 'room', '_s'];
+const INV_KEYS = ['from', 'fromName', 'fromEmail', 'to', 'exp', '_s'], INV_NEED = INV_KEYS.slice(0, 3);
+const EMAIL = /^[^,@\s]+@[^,@\s]+$/;
 
 /**
  * 替某一個人準備好規則。
  *   user    { uid, email, verified }（verified 要是 true 才算登入）
  *   lookup  (路徑) => 那份文件的內容、null（沒有這份文件），或 undefined（還沒讀進來）
+ *   now     現在的時間（毫秒；邀請連結有沒有過期用的）
  * 回傳 { missing, canGet, canList, canWrite, mayKnowMissing }；都回傳 true / false，或丟出 NEED（missing 裡是缺的路徑）。
  */
-export function makeRules(user, lookup) {
+export function makeRules(user, lookup, now = Date.now()) {
   const uid = String((user && user.uid) || ''), email = String((user && user.email) || '').toLowerCase();
   const signedIn = !!uid && !!email && user.verified === true;
   const missing = new Set();
@@ -74,7 +88,7 @@ export function makeRules(user, lookup) {
   const isOwner = () => { if (!signedIn) return false; const f = family(); return !!f && f.owner === uid; };
 
   /* ---------- 名單 ---------- */
-  // 還沒有名單的時候，第一個登入的人建立它並成為 owner；之後只有 owner 能改，而且 owner 不能換人、不能把自己移出名單
+  // 還沒有名單的時候，第一個登入的人建立它並成為 owner；之後只有 owner 能改，而且 owner 不能換人、不能把自己移出名單（名單本身不再給任何權限）
   const familyShape = d => hasOnly(d, ['owner', 'emails']) && Array.isArray(d.emails) && d.emails.length >= 1 && d.emails.length <= 30 && d.emails.includes(email);
 
   /* ---------- 教室 ----------
@@ -113,11 +127,51 @@ export function makeRules(user, lookup) {
   // 看得到這個教室的人：教練、已經加入的學生、被邀請的人
   const roomVisible = r => r.coach === uid || inList(r.members, uid) || inList(r.invited, email);
 
-  /* ---------- 每個人的資料 ----------
-     別人要看，得先在自己這邊寫一張「我透過哪個教室看他」的字條 users/{我}/sees/{他} = { room }，
-     每次讀的時候都拿那個教室現在的內容來核對，所以字條亂寫沒有用，被移出教室或關掉開關就馬上看不到 */
   const inRoom = (r, u) => r.coach === u || inList(r.members, u);
+
+  /* ---------- 家人 ----------
+     家人是兩個人之間的關係：users/{A}/fam/{B} = { inv?, room?, _s }（A 這一邊）。兩邊都在，兩個人才互相看得到；
+     任何一個人刪掉其中一邊，馬上就看不到。一邊要寫得進去，得有下面其中一個理由：
+       對方那一邊已經在了（補上自己這一邊）；
+       對方的邀請 faminv/{inv}：寄給我的 email，或還沒過期的邀請連結，而且這一批同時把那份邀請刪掉（用一次就沒了）。
+         接受邀請的人一次寫兩邊（對方那一邊的理由就是對方送出的邀請）；
+       舊的「家人」教室（rooms/family，打開了「互相看進度」）裡兩個人都在：每個人寫自己這一邊（從舊版搬過來，room 寫 'family'）。
+     邀請 faminv/{id} = { from, fromName, fromEmail, to（寄給誰的 email，小寫）或 exp（邀請連結到什麼時候，毫秒）, _s } */
+  const fam = (a, b) => doc(`users/${a}/fam/${b}`);
+  const famPair = b => okId(b) && b !== uid && !!fam(uid, b) && !!fam(b, uid);
+  /** 一份還能用的邀請：from 送出的，寄給我（email 對得上），或是還沒過期的邀請連結 */
+  const inviteFrom = (id, from) => {
+    if (!okId(id)) return false;
+    const v = doc(`faminv/${id}`);
+    return !!v && v.from === from && (has(v, 'to') ? v.to === email : typeof v.exp === 'number' && v.exp > now);
+  };
+  function famWrite(k, neu, isTime, after) {
+    const a = k.uid, b = k.id;
+    if (a === b || !okId(a) || !okId(b)) return false;
+    if (!hasOnly(neu, FAM_KEYS) || (has(neu, 'inv') && !okId(neu.inv)) || (has(neu, 'room') && neu.room !== 'family') || (has(neu, '_s') && !isTime('_s'))) return false;
+    const used = has(neu, 'inv') && typeof after === 'function' && after(`faminv/${neu.inv}`) === null;   // 這一批把那份邀請刪掉了
+    if (uid === a) {
+      if (fam(b, a)) return true;
+      if (used && inviteFrom(neu.inv, b)) return true;
+      if (neu.room === 'family') { const r = doc('rooms/family'); return !!r && r.open === true && inRoom(r, a) && inRoom(r, b); }
+      return false;
+    }
+    return uid === b && used && inviteFrom(neu.inv, a);   // 接受邀請的人替送邀請的人寫那一邊
+  }
+  function validInvite(d, isTime) {
+    if (!hasOnly(d, INV_KEYS) || !hasAll(d, INV_NEED)) return false;
+    if (typeof d.fromName !== 'string' || !sizeIn(d.fromName, 0, 60)) return false;
+    if (has(d, '_s') && !isTime('_s')) return false;
+    if (has(d, 'to') === has(d, 'exp')) return false;   // email 邀請或邀請連結，二選一
+    if (has(d, 'to')) return typeof d.to === 'string' && d.to.length <= 200 && d.to.toLowerCase() === d.to && EMAIL.test(d.to) && d.to !== email;
+    return typeof d.exp === 'number' && d.exp > now && d.exp <= now + LINK_MS + 3600000;   // 到期時間是網頁算的：容許手機的時鐘快一個小時以內
+  }
+
+  /* ---------- 每個人的資料 ----------
+     家人：兩邊都在就看得到（上面）。教室：得先在自己這邊寫一張「我透過哪個教室看他」的字條 users/{我}/sees/{他} = { room }，
+     每次讀的時候都拿那個教室現在的內容來核對，所以字條亂寫沒有用，被移出教室或關掉開關就馬上看不到 */
   function canSee(b) {
+    if (famPair(b)) return true;
     const note = doc(`users/${uid}/sees/${b}`);
     if (!note) return false;
     const id = has(note, 'room') ? note.room : '';
@@ -135,6 +189,8 @@ export function makeRules(user, lookup) {
       case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
       case 'profile': case 'store': return canRead(k.uid);
       case 'inbox': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
+      case 'fam': return signedIn && (uid === k.uid || uid === k.id);   // 自己的那幾邊，和別人「把我當家人」的那一邊
+      case 'faminv': { if (!signedIn) return false; const d = doc(path); return d === null || d.from === uid || (has(d, 'to') ? d.to === email : true); }   // 邀請連結：拿得到連結的人都讀得到
       default: return false;
     }
   }
@@ -148,14 +204,18 @@ export function makeRules(user, lookup) {
       case 'store': return canRead(k.uid);
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
       case 'inbox': return signedIn && (uid === k.uid || asks('from', '==', uid));
+      case 'fam': return signedIn && uid === k.uid;
+      // 邀請：我送出的（where from == 我）、寄給我的（where to == 我的 email）
+      case 'faminv': return signedIn && (asks('from', '==', uid) || asks('to', '==', email));
       default: return false;
     }
   }
   /**
    * 寫一份文件。old 是現在的內容（沒有就是 null），neu 是寫完之後的樣子（刪除就是 null）。
    * isTime(欄位)：那個欄位是不是伺服器的時間（這次請伺服器蓋的，或原本就有、這次沒動到）。
+   * after(路徑)：同一批全部寫完之後那份文件的樣子（null 是刪掉）；這一批沒有動到的是 undefined。
    */
-  function canWrite(path, old, neu, isTime) {
+  function canWrite(path, old, neu, isTime, after) {
     const k = docKind(path);
     const op = neu === null ? 'delete' : old === null ? 'create' : 'update';
     if (neu !== null && !isMap(neu)) return false;
@@ -167,14 +227,14 @@ export function makeRules(user, lookup) {
       case 'room':
         if (!signedIn) return false;
         if (op === 'delete') return old !== null && old.coach === uid;
-        // 開教室：自己當教練，一開始沒有學生。「family」這個教室（原本的家人）只有名單的 owner 能開
-        if (op === 'create') return okId(k.id) && validRoom(neu, isTime) && neu.coach === uid && neu.members.length === 0 && (k.id !== 'family' || isOwner());
+        // 開教室：自己當教練，一開始沒有學生。「family」這個 id 是舊的家人教室（搬成家人用），不能再新開
+        if (op === 'create') return okId(k.id) && validRoom(neu, isTime) && neu.coach === uid && neu.members.length === 0 && k.id !== 'family';
         return validRoom(neu, isTime) && (coachEdits(old, neu) || joins(old, neu) || leaves(old, neu) || declines(old, neu));
       case 'profile': case 'store':
         return signedIn && uid === k.uid;
       case 'inbox': {
-        // 教練指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
-        // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」；學生本人和放的人看得到、刪得掉；不能改
+        // 指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
+        // 「那個教室的教練」可以放給「已經加入那個教室的學生」；家人可以互相放（room 寫 '_fam'）。收到的人和放的人看得到、刪得掉；不能改
         if (!signedIn) return false;
         if (op === 'update') return false;
         if (op === 'delete') return uid === k.uid || (old !== null && old.from === uid);
@@ -185,9 +245,19 @@ export function makeRules(user, lookup) {
         if (typeof neu._u !== 'number') return false;
         if (has(neu, '_s') && !isTime('_s')) return false;
         if (!okId(neu.room)) return false;
+        if (neu.room === FAM_ROOM) return famPair(k.uid);   // 家人互相指派
         const r = doc(`rooms/${neu.room}`);
         return !!r && r.coach === uid && inList(r.members, k.uid);
       }
+      case 'fam':
+        if (!signedIn) return false;
+        if (op === 'delete') return uid === k.uid || uid === k.id;   // 兩個人都可以拆掉任何一邊
+        return famWrite(k, neu, isTime, after);
+      case 'faminv':
+        if (!signedIn) return false;
+        if (op === 'update') return false;
+        if (op === 'delete') return old === null || old.from === uid || (has(old, 'to') ? old.to === email : true);   // 送的人收回；收到的人接受或不要；邀請連結：拿到連結的人用掉
+        return okId(k.id) && validInvite(neu, isTime) && neu.from === uid && neu.fromEmail === email && (has(neu, 'to') || k.id.length >= 20);   // 邀請連結的代號要夠長，猜不到
       default: return false;
     }
   }
@@ -197,7 +267,7 @@ export function makeRules(user, lookup) {
     switch (k.kind) {
       case 'family': return signedIn;
       case 'room': return signedIn;
-      case 'profile': case 'store': case 'inbox': return signedIn && uid === k.uid;
+      case 'profile': case 'store': case 'inbox': case 'fam': return signedIn && uid === k.uid;
       default: return false;
     }
   }

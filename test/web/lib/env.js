@@ -1,5 +1,5 @@
 // 測試用的環境：
-//   backend(port)      開本機的後端（server/dev.mjs，DEV_LOGIN=1，資料庫是每次新開的暫存檔），回傳 { url, admin, as, close }
+//   backend(port)      開本機的後端（server/dev.mjs，DEV_LOGIN=1，資料庫是每次新開的暫存檔），回傳 { url, admin, put, as, close }
 //   front(dir, api)    放網頁的小伺服器：/api、/auth 轉給後端，其餘從資料夾讀（一個資料夾就是一台「裝置」開的那個網站）；
 //                      hook(req, body) 可以先攔下來自己回（回傳 { status, headers, body }、'drop' 當成斷線，或 null 不管）
 // 帳號和資料都是假的；只連 127.0.0.1。暫存檔放在系統的暫存資料夾（TMP）。
@@ -35,6 +35,13 @@ async function backend(port, { site, env } = {}) {
       return rows.map(r => ({ id: r.id, path: r.path, data: JSON.parse(r.data), v: r.v }));
     } finally { d.close(); }
   };
+  /* 直接放一份文件進資料庫（不經過規則）：只拿來放「舊版本留下來的」資料（例如現在的規則已經不讓人新開的「family」教室） */
+  const put = async (p, data) => {
+    const { DatabaseSync } = require('node:sqlite'); const d = new DatabaseSync(db);
+    try { d.exec('PRAGMA busy_timeout = 5000'); const v = d.prepare("UPDATE meta SET v = v + 1 WHERE k = 'clock' RETURNING v").get().v, i = p.lastIndexOf('/');
+      d.prepare('INSERT INTO docs (path, parent, id, data, v) VALUES (?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET data = excluded.data, v = excluded.v').run(p, p.slice(0, i), p.slice(i + 1), JSON.stringify(data), v); }
+    finally { d.close(); }
+  };
   const count = async table => { const { DatabaseSync } = require('node:sqlite'); const d = new DatabaseSync(db, { readOnly: true }); try { return d.prepare(`SELECT count(*) AS n FROM ${table}`).get().n; } finally { d.close(); } };
   /* 用某個假帳號的身分直接叫後端（不經過網頁） */
   const as = async (sub, email, name) => {
@@ -46,7 +53,7 @@ async function backend(port, { site, env } = {}) {
   };
   // 等後端真的結束（資料庫檔案關好了，最多 2 秒）再刪暫存的資料庫
   const close = async () => { try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(2000)]); for (const f of [db, db + '-wal', db + '-shm', db + '-journal']) { try { fs.rmSync(f, { force: true }); } catch (e) {} } };
-  return { url, db, admin, count, as, close, log };
+  return { url, db, admin, put, count, as, close, log };
 }
 
 function front(dir, api, hook) {

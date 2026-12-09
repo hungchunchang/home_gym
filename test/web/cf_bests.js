@@ -273,9 +273,7 @@ const TOOLS = () => {
 
   // ---------- B11 看別人的（教練看學生）：看得到、只能看 ----------
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
-  await A.ev(async () => { await __t.go('#/family'); await __t.until(() => document.querySelector('#main input[type=email]')); const i = document.querySelector('#main input[type=email]'); i.value = 'bao@example.com'; await __t.click('加入');
-    await __t.until(() => cloud.fam.emails.includes('bao@example.com') && document.querySelector('#main').textContent.includes('bao@example.com'), 10000);   // 存到雲端、重畫出來
-    await __t.go('#/rooms'); await __t.until(() => __t.find('＋ 開一個教室')); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md);
+  await A.ev(async () => { await __t.go('#/rooms'); await __t.until(() => __t.find('＋ 開一個教室')); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md);
     await __t.until(() => __t.lastToast() === '已開了「週六班」' && [...document.querySelectorAll('.room h2')].some(x => x.textContent === '週六班'), 10000);
     const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r);
     await __t.until(() => __t.lastToast() === '已邀請 bao@example.com', 10000); });

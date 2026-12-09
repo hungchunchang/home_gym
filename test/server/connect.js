@@ -412,12 +412,16 @@ async function unit(D) {
   /* get_guide、list_exercises、add_plan 三個的說明改寫過（存課表不用先叫別的、動作照名稱對、設計之前先問），add_plan 另外多了 say、fails 兩行（結果的第一行白話）：
      把說明那一行和那兩行拿掉之後，剩下的要跟以前一字不差。上面那一段（schema、小工具）也是：課表 schema 裡四個欄位的說明改寫了，其餘一字不差 */
   const REWORDED = ['get_guide', 'list_exercises', 'add_plan'], nameOf = b => (b.match(/name: '([a-z_]+)'/) || [])[1], bare = b => b.replace(/\n    description: [^\n]*\n/, '\n').replace(/\n    say: [^\n]*\n    fails: [^\n]*\n/, '\n');
-  const sameTool = b => (REWORDED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && bare(n) === bare(b)) : newB.includes(b));
+  /* 家人（兩個人之間的關係）加進來之後：list_people 的標題和說明，assign_plan 的標題、說明、room（可以不寫：不寫就是給家人）和 to 的說明、必填只剩 to、少了 to 的那句錯誤訊息改寫了。
+     把這幾行拿掉之後，剩下的也要跟以前一字不差 */
+  const FAMILY = ['list_people', 'assign_plan'], famBare = b => b.split('\n').filter(l => !/^    (title|description): |^      (room|to): \{|^    \}, \[|^      if \(!list\.length\) throw bad\(/.test(l)).join('\n');
+  const sameTool = b => (REWORDED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && bare(n) === bare(b))
+    : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
-  const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):/) || [])[1]);
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, and the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema; the six new tools and the activity schema are additions',
+  const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the six new tools and the activity schema are additions',
     oldB.length === 10 && newB.length === 16 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
-    && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
+    && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
   /* 每個工具的參數有沒有對到動作 */
@@ -844,6 +848,18 @@ async function e2e(D) {
     Z.tok.status === 200 && !zPlans.err && zPlans.data.count === 0 && !zAdd.err && /now in the person's account/.test(zAdd.text) && !zPpl.err
     && zOwn.status === 200 && zOwn.j.results[0].length === 1 && zOther.status === 403 && zWho && zWho.err,
     [Z.tok.status, zPlans && zPlans.text.slice(0, 200), zAdd && zAdd.text.slice(0, 200), zPpl && zPpl.text.slice(0, 300), zOwn.status, zOther.status, zWho && zWho.text.slice(0, 200)]);
+  /* 家人：路人邀請小安（email），小安接受（用掉邀請、兩邊一起寫）。之後透過連接器，家人跟教室裡看得到的人一樣：列得出來、讀得到、可以不寫教室直接指派 */
+  await e.commitAs(out, [{ set: `users/${out.uid}`, data: { name: out.name, email: out.email, photo: '', days: [], _s: { $serverTime: true } } }, { set: 'faminv/zf1', data: { from: out.uid, fromName: '路人', fromEmail: out.email, to: an.email, _s: { $serverTime: true } } }]);
+  await e.commitAs(an, [{ delete: 'faminv/zf1' }, { set: `users/${an.uid}/fam/${out.uid}`, data: { inv: 'zf1', _s: { $serverTime: true } } }, { set: `users/${out.uid}/fam/${an.uid}`, data: { inv: 'zf1', _s: { $serverTime: true } } }]);
+  const fPpl = await run(Z.access, 'list_people', {}), fWho = await run(Z.access, 'list_plans', { who: '小安' }), fAsg = await run(Z.access, 'assign_plan', { plan_name: plan.title, to: ['小安'] });
+  const fBox = (await list(an, `users/${an.uid}/inbox`)).filter(d => d.data.from === out.uid), fStranger = await run(Z.access, 'assign_plan', { plan_name: plan.title, to: ['阿寶'] }), fCoachRoom = await run(Z.access, 'assign_plan', { plan_name: plan.title, room: '週六班', to: ['阿寶'] });
+  await e.commitAs(an, [{ delete: `users/${an.uid}/fam/${out.uid}` }, { delete: `users/${out.uid}/fam/${an.uid}` }, ...fBox.map(d => ({ delete: d.path }))]);
+  const fGone = await run(Z.access, 'list_plans', { who: '小安' }), fPpl2 = await run(Z.access, 'list_people', {});
+  check('E12b family through the connector, like people seen through a classroom: list_people lists the family member (as family), who reads their plans, assign_plan with no room sends to them (marked as from family); someone who is not family and a classroom one does not coach are refused; once removed, reading stops at once',
+    !fPpl.err && eq(fPpl.data.family, ['小安']) && fPpl.data.people.some(p => p.name === '小安' && p.family === true) && !fWho.err && fWho.data.count > 0
+    && !fAsg.err && eq(fAsg.data.assigned, ['小安']) && fBox.length === 1 && fBox[0].data.room === '_fam' && fStranger.err && /家人裡找不到/.test(fStranger.text) && fCoachRoom.err
+    && fGone.err && !fPpl2.err && eq(fPpl2.data.family, []),
+    [fPpl.text.slice(0, 300), fWho.text.slice(0, 120), fAsg.text.slice(0, 200), fBox.length, fStranger.text.slice(0, 160), fCoachRoom.text.slice(0, 160), fGone.text.slice(0, 120)]);
   const rf = await e.refresh(A);
   const again = rf.j && rf.j.access_token ? await run(rf.j.access_token, 'list_plans', {}) : null;
   check('E13 the long-term pass renews, comes back unchanged, and the new pass works', rf.status === 200 && rf.j.refresh_token === A.refresh && again && !again.err && JSON.stringify(again.data).includes(plan.title), [rf.status, rf.j && rf.j.error]);

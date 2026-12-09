@@ -139,11 +139,11 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     wb.check && wb.check.h === '運動前自我檢查' && wb.check.res === '還沒做過' && wb.check.again === null && wb.check.btn === '開始檢查' && wb.check.ref === REF, { risk: a.risk, wb });
   check('A6 beside the name: "sign in with Google" and "use it without signing in", with the small line under them (risk notice, privacy policy, terms); the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener)',
     a.acts === TWO && a.heroNote && a.heroNote.text === NOTE && a.heroNote.links === '風險提醒,#/about,,|' + FOOT && a.heroNote.small && a.foot === FOOT, { acts: a.acts, note: a.heroNote, foot: a.foot });
-  check('A7 the nav has one more item "說明", last before settings; on this first screen the highlighted item is still the home one', a.tabs === '訓練計劃|課表|動作影片|紀錄|教室|說明|設定' && f.tabs === a.tabs && a.on === '訓練計劃' && f.on === '訓練計劃', { tabs: a.tabs, on: a.on, f });
+  check('A7 the nav has one more item "說明", last before settings; on this first screen the highlighted item is still the home one', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '訓練計劃' && f.on === '訓練計劃', { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
   let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'), priv: __inView('.ab-hero .sign-note a[href="/privacy"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
   check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav; the name, the sentence, the sign-in button, the privacy link, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
-    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.name && lay.lead && lay.risk && lay.priv && lay.btn && lay.tabs9 && lay.chipFit && lay.rows === 7 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
+    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.name && lay.lead && lay.risk && lay.priv && lay.btn && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
   await A.shot(path.join(OUT, 'about-out-1728.png'));
   await A.size(1280, 800); lay = await A.ev(() => __lay());
   check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brand[0] + lay.brand[2] <= 256 && lay.chipFit, lay);
