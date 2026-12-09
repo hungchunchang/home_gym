@@ -6,7 +6,7 @@
 import { fail, docId, autoId } from './store.mjs';
 import { loadPeople, findPerson, findRoom, FAM_ROOM } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
-import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } from './plan-format.mjs';
+import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf } from './bests.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
@@ -239,7 +239,9 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   const names = resolvePlanExercises(raw, exMap);
   const v = check(names.plan, exMap, today);
   const warnings = [...(v.warnings || []), ...names.bare.map(n => `「${n}」只有名稱，沒有寫訓練部位和做法，先照名稱建了一個動作；之後可以在網頁的動作庫補上，或把它的定義寫在 exercises 裡再存一次。`)];
+  /* 這份課表還缺什麼（跟網頁編輯課表最上面「還缺 N 項」同一份檢查）：只提醒，照樣存 */
   if (dryRun) return { ok: true, saved: false, dryRun: true, warnings, plan: { title: v.plan.title, weekOf: v.plan.weekOf, sessions: v.plan.sessions.map(se => ({ title: se.title, ...(se.day ? { day: se.day } : {}), items: se.items.length })) },
+    gaps: planGaps(v.plan, id => exMap.get(id) || [...v.defs.values()].find(d => v.idMap.get(d.id) === id)),
     matched: names.matched, created: names.created, similar: names.similar };
   const w = planWrites(v, { exercises: exMap, plans: pl.records, now: new Date() }), p = w.plan;
   const days = resolveDays(p, dates, 'date', cli), past = resolveDays(p, done, 'done', cli);
@@ -269,7 +271,7 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   }
   await session.commit(writes);
   return { ok: true, saved: true, plan: outline(p), replaced: !!w.replaced, exercises: { added: w.exercisesNew.map(e => e.id), updated: [...touched.keys()].filter(id => exMap.has(id)) },
-    scheduled: sched.scheduled, skipped: sched.skipped, recorded: rec.recorded, skippedDone: rec.skipped, warnings,
+    scheduled: sched.scheduled, skipped: sched.skipped, recorded: rec.recorded, skippedDone: rec.skipped, warnings, gaps: planGaps(p, id => touched.get(id) || exMap.get(id)),
     matched: names.matched, created: w.exercisesNew.map(e => ({ id: e.id, name: e.name })), similar: names.similar };
 }
 

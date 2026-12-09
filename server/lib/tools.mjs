@@ -179,12 +179,19 @@ export function intakeText(known, { selfCheck, other = false, today } = {}) {
   return lines.join('\n');
 }
 
+/* 一份課表還缺什麼（M15）：add_plan 照網頁編輯課表最上面「還缺 N 項」同一份檢查（cli/lib/plan-format.mjs 的 planGaps），只提醒、照樣存。
+   get_guide 先說會檢查哪些，AI 排的時候就寫清楚 */
+const GAP_NOTE = 'add_plan also checks the plan the way the app does and lists what it still leaves out; the person sees the same list when editing the plan in the app. It looks for: at least one strength and one balance exercise; at most 15 repetitions and at most 3 sets per strength exercise; strength on 2 to 3 different days a week, every session on a day of the week; for every strength exercise, how heavy (weightKg) or, without a weight, how tiring it should feel (note); sessions of about 60 minutes at most; and, in notes, when and by how much to progress. Cover these from the start.';
+const gapsSaid = (list, saved) => {
+  const g = Array.isArray(list) ? list.filter(x => x && x.label && x.text) : [];
+  return g.length ? `It still leaves out (only a reminder; ${saved ? 'it was saved anyway' : 'it can still be saved'}): ${g.map(x => `${x.label}: ${x.text}`).join('; ')}. The app shows the person the same list. Go over these with the person, then call add_plan again with the same title and week to replace it.` : '';
+};
 /* 存課表的結果，最前面用一句白話說清楚「存了」還是「沒存」：有的 AI 應用程式拿到一包 JSON 之後，會跟本人說它沒辦法存 */
 const pairs = list => (Array.isArray(list) ? list : []).map(d => (Array.isArray(d) ? d.filter(x => x != null).join(' ') : String(d))).join(', ');
 function planSaid(r, x) {
   const o = r && typeof r === 'object' ? r : {}, p = o.plan && typeof o.plan === 'object' ? o.plan : {};
   const what = p.title ? `the plan "${p.title}"${p.weekOf ? ` (week of ${p.weekOf})` : ''}` : 'the plan';
-  if (x.dry_run === true || x.dry_run === 'true' || o.dryRun === true) return `Nothing was saved: this was only a check (dry_run), and ${what} has no mistakes. Call add_plan again without dry_run to save it.`;
+  if (x.dry_run === true || x.dry_run === 'true' || o.dryRun === true) return [`Nothing was saved: this was only a check (dry_run), and ${what} has no mistakes. Call add_plan again without dry_run to save it.`, gapsSaid(o.gaps, false)].filter(Boolean).join(' ');
   const out = [`Saved: ${what} is now in the person's account${o.replaced ? ', in place of the earlier plan with the same title and week' : ''}.`];
   if (Array.isArray(p.sessions) && p.sessions.length) out.push(`Sessions (${p.sessions.length}): ${p.sessions.map(se => (se && typeof se === 'object' ? se.title : se)).join('; ')}.`);
   out.push(Array.isArray(o.scheduled) && o.scheduled.length ? `On the calendar: ${pairs(o.scheduled)}.` : 'No day was put on the calendar.');
@@ -192,6 +199,8 @@ function planSaid(r, x) {
   if (Array.isArray(o.skipped) && o.skipped.length) out.push(`Not put on the calendar: ${pairs(o.skipped)}.`);
   if (Array.isArray(o.skippedDone) && o.skippedDone.length) out.push(`Not recorded as done: ${pairs(o.skippedDone)}.`);
   if (Array.isArray(o.similar) && o.similar.length) out.push(`Possibly the same exercise as one the person already has: ${o.similar.map(s => `${s.given} and ${s.name}`).join(', ')}. Ask the person; when they say it is the same, call set_exercise_names with same_as.`);
+  const gaps = gapsSaid(o.gaps, true);
+  if (gaps) out.push(gaps);
   return out.join(' ');
 }
 function namesSaid(r) {
@@ -494,7 +503,7 @@ export async function callTool(actions, session, name, args) {
     const input = args && typeof args === 'object' ? args : {};
     const result = await tool.run(actions, session, input);
     if (tool.name === 'get_guide' && result && typeof result.text === 'string') {
-      return { content: [{ type: 'text', text: intakeText(result.known, { selfCheck: result.selfCheck, other: result.other === true, today: result.today }) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
+      return { content: [{ type: 'text', text: intakeText(result.known, { selfCheck: result.selfCheck, other: result.other === true, today: result.today }) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + GAP_NOTE + ' ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
     }
     /* 有 say 的工具：第一行是一句白話（存了什麼、還是沒存），空一行之後才是 JSON */
     const said = tool.say ? tool.say(result, input) : '';
