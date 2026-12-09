@@ -143,7 +143,8 @@ function forgeFlow(o) {
     && /\[\[d1_databases\]\]\nbinding = "DB"\n/.test(toml) && /^migrations_dir = "server\/migrations"$/m.test(toml);
   check('Z4 wrangler.toml: name, entry, assets (Worker first only for the dynamic paths), D1 binding with its migrations folder', tomlOk);
   const tracked = [path.join(ROOT, 'wrangler.toml'), path.join(ROOT, 'server', 'dev.mjs'), path.join(ROOT, 'server', 'migrations', '0001_init.sql'), ...sources];
-  const leaks = tracked.filter(f => /database_id|account_id|[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-|apps\.googleusercontent|GOCSPX|AIza|@gmail\.com|[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev|home-gym-\d|firebaseapp|web\.app/i.test(fs.readFileSync(f, 'utf8')));
+  // Muse 驗證網站的代碼（wrangler.toml 的 MUSE_CHALLENGE）是公開的：網址上本來就看得到，不算外洩，檢查前先拿掉那一行
+  const leaks = tracked.filter(f => /database_id|account_id|[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-|apps\.googleusercontent|GOCSPX|AIza|@gmail\.com|[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev|home-gym-\d|firebaseapp|web\.app/i.test(fs.readFileSync(f, 'utf8').replace(/^MUSE_CHALLENGE = "[0-9a-f, ]*"$/m, '')));
   check('Z5 no account id, database id, client id, secret or project name in any of the files', leaks.length === 0, leaks.map(f => path.basename(f)));
 
   /* ==================== 開伺服器 ==================== */

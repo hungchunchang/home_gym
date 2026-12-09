@@ -1,0 +1,68 @@
+# 伺服器測試：後端、權限規則、指令列工具、給 AI 應用程式的連接器、workerd（和 Cloudflare 一樣的執行環境）。
+# 很快（約 1 分鐘），草稿 PR 也跑；只有改到下面 paths 的時候才跑。不需要任何 secret。
+name: 伺服器測試
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'server/**'
+      - 'cli/**'
+      - 'test/server/**'
+      - 'wrangler.toml'
+      - '運動筆記.html'
+      - '404.html'
+      - 'privacy.html'
+      - 'terms.html'
+      - 'docs.html'
+      - '部署.sh'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/server.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TZ: Asia/Taipei
+  LANG: zh_TW.UTF-8
+
+jobs:
+  server:
+    name: 伺服器測試
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 裝套件
+        run: npm ci --no-audit --no-fund
+
+      - name: 伺服器測試
+        run: node test/server/run.mjs
+
+      - name: 留下紀錄
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-out
+          path: test/server/out/
+          retention-days: 3
+          if-no-files-found: ignore

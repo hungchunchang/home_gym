@@ -8,26 +8,17 @@ const path = require('path'), fs = require('fs'), os = require('os'), { spawn, e
 const { client, pkce, day, eq, form, CLAUDE, wa, infoOk, iconsServed } = require('./connect.js');
 const REPO = path.resolve(__dirname, '..', '..'), WK = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-workerd-'));
 const WRANGLER = path.join(REPO, 'node_modules', '.bin', 'wrangler'), PORT = +(process.env.PORT_BASE || 9380), MIGRATE = process.argv.includes('--migrate');
-/* 工作資料夾：一個只給這份測試用的 Worker（入口就是 server/worker.mjs 接上連接器之後的樣子）、兩頁假網頁、本機的 D1（代號是全 0 的假的） */
+/* 工作資料夾：一個只給這份測試用的 Worker（入口就是 server/worker.mjs）、兩頁假網頁、本機的 D1（代號是全 0 的假的） */
 fs.mkdirSync(path.join(WK, 'site')); fs.mkdirSync(path.join(WK, 'home'));
 fs.writeFileSync(path.join(WK, 'site', 'index.html'), '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>運動筆記（測試）</title></html>\n');
 for (const f of fs.readdirSync(path.join(REPO, 'icons'))) fs.copyFileSync(path.join(REPO, 'icons', f), path.join(WK, 'site', f));   // 部署時 icons/ 放在網站最上層
 fs.writeFileSync(path.join(WK, 'site', '404.html'), '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>找不到</title></html>\n');
 for (const f of ['privacy.html', 'terms.html', 'docs.html']) fs.copyFileSync(path.join(REPO, f), path.join(WK, 'site', f));   // 部署時這三頁也在網站最上層（./部署.sh 照抄），網址不帶 .html
-const lib = f => JSON.stringify(path.join(REPO, 'server', 'lib', f).split(path.sep).join('/'));   // 打包工具認得的是一般的絕對路徑（不是 file:// 網址）
-fs.writeFileSync(path.join(WK, 'entry.mjs'), `// 測試用的入口：先問連接器，不是它的再交給原本的 API，其餘是網頁檔案。
-import { connectRoute } from ${lib('connect.mjs')};
-import { route } from ${lib('api.mjs')};
-
-export default {
-  async fetch(request, env, ctx) {
-    return (await connectRoute(request, env, ctx)) || (await route(request, env, ctx)) || env.ASSETS.fetch(request);
-  },
-};
-`);
+// 入口就是真的 server/worker.mjs（Muse 驗證網站、連接器、API、網頁檔案的順序都和 Cloudflare 上一樣）
+const ENTRY = path.join(REPO, 'server', 'worker.mjs').split(path.sep).join('/');
 fs.writeFileSync(path.join(WK, 'wrangler.toml'), `# 只給 test/server/workerd.js 用：在這台電腦上用真的 Workers 執行環境（workerd）跑「連接器 + 伺服器」。不會部署到任何地方。
 name = "hg-connect-smoke"
-main = "entry.mjs"
+main = "${ENTRY}"
 compatibility_date = "2026-11-01"
 send_metrics = false
 
@@ -46,6 +37,7 @@ migrations_dir = "migrations"
 [vars]
 TIMEZONE = "Asia/Taipei"
 DEV_LOGIN = "1"
+MUSE_CHALLENGE = "abc123def456abc789, 0123456789abcdef0123"
 `);
 const STATE = path.join(WK, MIGRATE ? 'state-migrated' : 'state');
 let pass = 0, fail = 0;
@@ -105,6 +97,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const legal = await Promise.all(['/docs', '/privacy', '/terms'].map(p => call('GET', p)));
     check('W3c the pages a connector platform asks for are served without .html: /docs (the connector documentation), /privacy and /terms (200, HTML)',
       legal.every(x => x.status === 200 && /^text\/html/i.test(x.h.get('content-type') || '')) && /MCP connector documentation/.test(legal[0].text) && /隱私權政策/.test(legal[1].text) && /服務條款/.test(legal[2].text), legal.map(x => [x.status, x.h.get('content-type')]));
+
+    const muse = await Promise.all(['/.well-known/muse-challenge/0123456789abcdef0123', '/.well-known/muse-challenge/ffffffffffffffffffff', '/.well-known/muse-challenge/0123456789abcdef0123/', '/.well-known/oauth-protected-resource'].map(p => call('GET', p)));
+    const museHead = await call('HEAD', '/.well-known/muse-challenge/abc123def456abc789'), musePost = await call('POST', '/.well-known/muse-challenge/abc123def456abc789');
+    check('W3d the Muse site check: a listed code answers 200 text/plain "muse-challenge=<code>" with no redirect and no cache; HEAD too; a code that is not listed, a trailing slash and a POST get 404; the OAuth discovery next to it still works',
+      muse[0].status === 200 && /^text\/plain/i.test(muse[0].h.get('content-type') || '') && muse[0].text.trim() === 'muse-challenge=0123456789abcdef0123' && muse[0].h.get('cache-control') === 'no-store'
+      && museHead.status === 200 && muse[1].status === 404 && muse[2].status === 404 && musePost.status === 404 && muse[3].status === 200,
+      [muse.map(x => [x.status, x.h.get('content-type'), x.text.slice(0, 60)]), museHead.status, musePost.status]);
 
     const plan = { title: 'Connector 測試課表', exercises: [{ id: 'conn-chair-squat', name: '椅子深蹲（測試）', bodyParts: ['大腿前側'], cues: ['膝蓋對腳尖'] }, { id: 'conn-wall-push', name: '扶牆伏地挺身（測試）', bodyParts: ['胸部'] }],
       sessions: [{ title: '第一次', items: [{ exerciseId: 'conn-chair-squat', sets: 3, reps: 10, weightKg: 2 }, { exerciseId: 'conn-wall-push', sets: 2, reps: 8 }] }, { title: '第二次', items: [{ exerciseId: 'conn-chair-squat', sets: 2, durationSec: 30 }] }] };
