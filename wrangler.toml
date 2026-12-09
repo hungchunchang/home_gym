@@ -25,8 +25,8 @@ migrations_dir = "server/migrations"
 [vars]
 TIMEZONE = "Asia/Taipei"
 # 連接器多允許的登入回傳位址（server/lib/connect.mjs 的清單以外的；逗號分開，寫完整網址就只開那一個）
-# Muse（Meta）註冊時用的是 muse.ai 這一個（Muse 的設定畫面寫明的）；agent.meta.ai 那一個已經在程式的清單裡
-REDIRECTS = "https://muse.ai/api/hatch/oauth/callback"
+# Muse（Meta）註冊時一次送兩個：muse.ai 的回傳位址、platform.muse.ai 審核時測試登入用的（Muse 的設定畫面寫明的）；agent.meta.ai 那一個已經在程式的清單裡
+REDIRECTS = "https://muse.ai/api/hatch/oauth/callback,https://platform.muse.ai/oauth/credential-test/callback"
 # Muse（Meta）審核連接器時確認網站是我們的：/.well-known/muse-challenge/<代碼> 會回這個代碼。不是密碼，網址本來就公開；驗證過了可以拿掉
 MUSE_CHALLENGE = "4d61cf9cee1507cc7ac98821835d25d0a0612b587f266fe38d57a047b054567e"
 
