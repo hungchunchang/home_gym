@@ -109,7 +109,7 @@ let srvLog = '';   // 伺服器自己印的東西（出事的時候印出來看�
   await new Promise((ok, no) => { otherSrv.once('error', no); otherSrv.listen(OTHER_PORT, '127.0.0.1', ok); });
   const OTHER = `http://127.0.0.1:${OTHER_PORT}`;
   const P = await proxy(SRV, PROXY_PORT), SITE = `http://127.0.0.1:${PROXY_PORT}`;   // 指令列工具眼中的「運動筆記的網址」
-  const BASEENV = { PATH: path.join(WORK, 'bin') + ':' + process.env.PATH, HOME: path.join(WORK, 'home'), OPEN_LOG, ...(process.env.TZ ? { TZ: process.env.TZ } : {}) };   // 時區跟著測試本身（GitHub 上的機器預設是 UTC）
+  const BASEENV = { PATH: path.join(WORK, 'bin') + ':' + process.env.PATH, HOME: path.join(WORK, 'home'), OPEN_LOG, LANG: 'zh_TW.UTF-8', ...(process.env.TZ ? { TZ: process.env.TZ } : {}) };   // 時區跟著測試本身（GitHub 上的機器預設是 UTC）；訊息用中文（D23：照 LANG 選語言，下面 H10 起另外測英文、日文）
 
   const outputs = [];   // 指令列工具印出來的每一段字，最後檢查裡面沒有不該出現的東西
   const dirOf = n => path.join(WORK, 'cfg-' + n);
@@ -232,6 +232,31 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
   check('H9 package.json: private, bin home-gym → cli/home-gym.mjs, Node ≥ 18, no dependencies (the deploy tool is a devDependency only)', pkg.private === true && eq(pkg.bin, { 'home-gym': 'cli/home-gym.mjs' }) && pkg.engines.node === '>=18' && !pkg.dependencies && eq(Object.keys(pkg.devDependencies || {}), ['wrangler']), pkg);
 
+
+  // ---------- H10 起：訊息的語言（D23）：--lang → LC_ALL → LC_MESSAGES → LANG（zh 是中文、ja 是日文，其他英文） ----------
+  const say = async (args, env) => { const r = await proc([CLI, ...args], { dir: dirOf('nobody'), env }); outputs.push(r.out, r.err); return r; };
+  const hEn = await say(['--help'], { LANG: 'en_US.UTF-8' }), hJa = await say(['--help'], { LANG: 'ja_JP.UTF-8' }), hZh = await say(['--help'], {}), hC = await say(['--help'], { LANG: 'C' }), hNone = await say(['--help'], { LANG: '' });
+  const hAll = await say(['--help'], { LANG: 'zh_TW.UTF-8', LC_ALL: 'ja_JP.UTF-8' }), hMsg = await say(['--help'], { LANG: 'zh_TW.UTF-8', LC_MESSAGES: 'en_GB.UTF-8' }), hFlag = await say(['--lang', 'zh', '--help'], { LANG: 'en_US.UTF-8' }), hEq = await say(['--help', '--lang=ja'], { LANG: 'en_US.UTF-8' });
+  const head = r => r.out.split('\n')[0];
+  check('H10 the help follows the language: Chinese for zh_TW, Japanese for ja_JP, English for anything else (C, unset); LC_ALL comes before LC_MESSAGES before LANG, and --lang before all of them',
+    head(hZh) === 'HomeGym家裡健身 指令列工具（home-gym）' && head(hEn) === 'HomeGym command-line tool (home-gym)' && head(hJa) === 'HomeGym おうちで運動 コマンドラインツール（home-gym）' && head(hC) === head(hEn) && head(hNone) === head(hEn)
+    && head(hAll) === head(hJa) && head(hMsg) === head(hEn) && head(hFlag) === head(hZh) && head(hEq) === head(hJa) && [hEn, hJa, hZh].every(r => r.code === 0 && r.out.includes('--lang zh|en|ja')), [hZh, hEn, hJa, hC, hNone, hAll, hMsg, hFlag, hEq].map(head));
+  /* 每個指令的說明三種語言都有，而且提到的選項一模一樣（翻譯漏了一個選項就會被抓到） */
+  const TOPICS = ['login', 'logout', 'whoami', 'people', 'exercises', 'plans', 'logs', 'bests', 'activities', 'summary', 'prompt'], flagsOf = t => [...new Set(t.match(/--[a-z][a-z-]*/g) || [])].sort().join(' ');
+  const helpDiff = [];
+  for (const t of [null, ...TOPICS]) {
+    const [z, en2, ja2] = await Promise.all(['zh', 'en', 'ja'].map(l => say([...(t ? ['help', t] : ['--help']), '--lang', l], {})));
+    const ok = [en2, ja2].every(r => r.code === 0 && flagsOf(r.out) === flagsOf(z.out) && (!t || r.out.startsWith('home-gym ' + t)));
+    if (!ok || !t && !flagsOf(z.out)) helpDiff.push([t, flagsOf(z.out), flagsOf(en2.out), flagsOf(ja2.out)]);
+  }
+  check('H11 every command\'s help exists in English and Japanese, starts with the same usage line, and names exactly the same options as the Chinese one', helpDiff.length === 0, helpDiff);
+  const eEn = await say(['nosuch'], { LANG: 'en_US.UTF-8' }), eJa = await say(['nosuch'], { LANG: 'ja_JP.UTF-8' }), eZh = await say(['nosuch'], {}), eBad = await say(['--lang', 'fr', 'whoami'], { LANG: 'ja_JP.UTF-8' });
+  const nsEn = await say(['plans', 'list'], { LANG: 'en_US.UTF-8' }), nsJa = await say(['plans', 'list'], { LANG: 'ja_JP.UTF-8' }), uEn = await say(['plans', 'list', '--bogus'], { LANG: 'en_US.UTF-8' });
+  check('H12 errors keep their code and come in the chosen language (the JSON on stderr, exit code 1); a wrong --lang is a usage error in the environment\'s language',
+    [eEn, eJa, eZh, eBad, nsEn, nsJa, uEn].every(r => r.code === 1 && r.ej) && eEn.ej.error === 'There is no command "nosuch". See home-gym --help for the commands.' && eJa.ej.error === '「nosuch」というコマンドはありません。コマンドの一覧は home-gym --help で確認してください。'
+    && eZh.ej.error === '沒有「nosuch」這個指令。用 home-gym --help 看有哪些指令。' && eBad.ej.code === 'usage' && eBad.ej.error === '--lang は zh、en、ja のどれかにしてください（受け取ったのは fr です）。'
+    && nsEn.ej.code === 'not-signed-in' && nsEn.ej.error === 'You are not signed in. Please run first: home-gym login' && nsJa.ej.error === 'ログインしていません。先に実行してください：home-gym login' && uEn.ej.error === 'Unknown option: --bogus. See home-gym --help for how to use it.',
+    [eEn.ej, eJa.ej, eZh.ej, eBad.ej, nsEn.ej, nsJa.ej, uEn.ej]);
 
   // ---------- L 登入 ----------
   let pm = P.log.length;
@@ -1041,10 +1066,10 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     return { add, then: then && then.scheduled, now: now && now.scheduled, sm: [sm.from, sm.to, sm.sessions], lg: lg.logs.map(l => l.date), week: pe.daysThisWeek };`);
   check('N14 "today" comes from session.today(): with it set three weeks back, the missing weekOf becomes that week\'s Monday, a day after it can be scheduled, a day before it cannot, and "done" stops at it; lists, logs and summaries count from it too', a.add.ok && a.add.ok.plan.weekOf === T0 && a.add.ok.warnings.includes(`沒有寫 weekOf，先當作本週（${T0}）。`) && eq(a.add.ok.scheduled, [[D(-20), '一']]) && eq(a.add.ok.skipped, [[D(-22), '已經過去的日子']]) && eq(a.add.ok.recorded, [[T0, '一']]) && eq(a.add.ok.skippedDone, [[D(-19), '還沒到的日子']])
     && eq(a.then, [D(-20)]) && eq(a.now, []) && eq(a.sm, [T0, T0, 1]) && a.lg[0] === T0 && a.week === 0, a);
-  const srcs = ['store.mjs', 'actions.mjs', 'people.mjs', 'read.mjs', 'plan-format.mjs', 'activity-format.mjs', 'bests.mjs', 'exercise-names.mjs', 'garmin-sets.mjs'].map(n => [n, fs.readFileSync(path.join(LIB, n), 'utf8')]);
+  const srcs = ['store.mjs', 'actions.mjs', 'people.mjs', 'read.mjs', 'plan-format.mjs', 'activity-format.mjs', 'bests.mjs', 'exercise-names.mjs', 'garmin-sets.mjs', 'i18n.mjs'].map(n => [n, fs.readFileSync(path.join(LIB, n), 'utf8')]);
   const dirty = srcs.filter(([, t]) => /['"]node:|\brequire\s*\(|\bprocess\s*\.|\bBuffer\b|\b__dirname\b|import\.meta/.test(t)).map(([n]) => n);
   const imports = srcs.flatMap(([n, t]) => [...t.matchAll(/^\s*(?:import|export)\b[^'"\n]*from\s+['"]([^'"]+)['"]/gm)].map(m => n + ' ← ' + m[1]));
-  check('N15 the shared code (store, actions, people, read, plan-format, activity-format, bests, exercise-names, garmin-sets) uses nothing that only Node has — no node: imports, process, Buffer, require or import.meta — and imports only one another', dirty.length === 0 && imports.length === 14 && imports.every(x => /← \.\/(store|people|read|plan-format|activity-format|bests|exercise-names|garmin-sets)\.mjs$/.test(x)) && !imports.some(x => x.startsWith('exercise-names.mjs')), { dirty, imports });
+  check('N15 the shared code (store, actions, people, read, plan-format, activity-format, bests, exercise-names, garmin-sets, i18n) uses nothing that only Node has — no node: imports, process, Buffer, require or import.meta — and imports only one another', dirty.length === 0 && imports.length === 15 && imports.every(x => /← \.\/(store|people|read|plan-format|activity-format|bests|exercise-names|garmin-sets|i18n)\.mjs$/.test(x)) && !imports.some(x => x.startsWith('exercise-names.mjs')), { dirty, imports });
   a = await act('an', `const F = await import(${JSON.stringify(pathToFileURL(path.join(LIB, 'store.mjs')).href)}); const keys = Object.keys(F).sort();
     const au = (await import(${JSON.stringify(pathToFileURL(path.join(LIB, 'api.mjs')).href)})).readAuth(), seen = [];
     const s3 = F.makeSession({ uid: au.uid, email: au.email, name: au.name, site: au.site + '/', token: au.token, today: () => '2030-01-02', fetch: async (url, init) => { seen.push(new URL(url).pathname); return fetch(url, init); } });

@@ -5,9 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>找不到這一頁</title>
 <!-- 放上網路時用：有這個檔案，找不到的網址才會回「找不到」，而不是把首頁當成那個檔案的內容送出去 -->
+<script>
+/* 語言（D23）：網址的 ?lang= 最優先，其次是網站存的設定（homegym-lang），再來看瀏覽器；中文、日文以外都用英文。
+   三種語言都在這一頁裡，畫出來之前就選好，不會先出現中文再換掉 */
+(function () {
+  function pick(v) { v = String(v || '').toLowerCase(); return v.indexOf('zh') === 0 ? 'zh' : v.indexOf('ja') === 0 ? 'ja' : v.indexOf('en') === 0 ? 'en' : null; }
+  var l = null;
+  try { l = pick(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+  if (!l) try { l = pick(localStorage.getItem('homegym-lang')); } catch (e) {}
+  if (!l) {
+    var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < ls.length && !l; i++) { var x = pick(ls[i]); if (x === 'zh' || x === 'ja') l = x; }
+    l = l || 'en';
+  }
+  var d = document.documentElement;
+  d.setAttribute('data-lang', l);
+  d.lang = { zh: 'zh-Hant', en: 'en', ja: 'ja' }[l];
+  document.title = { zh: '找不到這一頁', en: 'Page not found', ja: 'ページが見つかりません' }[l];
+})();
+</script>
+<style>
+body { font-family: system-ui, sans-serif; padding: 2rem; }
+.t { display: none; }
+html:not([data-lang]) .t.zh, html[data-lang="zh"] .t.zh, html[data-lang="en"] .t.en, html[data-lang="ja"] .t.ja { display: block; }
+</style>
 </head>
-<body style="font-family: system-ui, sans-serif; padding: 2rem">
-<h1>找不到這一頁</h1>
-<p><a href="/">回到 HomeGym家裡健身</a></p>
+<body>
+<div class="t zh" lang="zh-Hant"><h1>找不到這一頁</h1><p><a href="/">回到 HomeGym家裡健身</a></p></div>
+<div class="t en" lang="en"><h1>Page not found</h1><p><a href="/">Back to HomeGym</a></p></div>
+<div class="t ja" lang="ja"><h1>ページが見つかりません</h1><p><a href="/">HomeGym おうちで運動に戻る</a></p></div>
 </body>
 </html>

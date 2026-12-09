@@ -70,7 +70,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     a.secs.every((s, i) => FEATS[i][2] ? s.v && s.v.poster === `示範/${FEATS[i][2]}.jpg` && s.v.src === `示範/${FEATS[i][2]}.mp4` && s.v.pre === 'none' && s.v.muted && s.v.inline && !s.v.auto && !s.v.controls && s.v.play === '播放示範影片：' + s.h && !s.icon : !s.v && s.icon), a.secs.map(s => [s.k, s.v, s.icon]));
   check('L6 at the bottom: "想開始用了嗎？", one short paragraph, "用 Google 帳號登入" and "先試試看", the line "登入即表示你已閱讀…" with its three links; the footer links 說明, the privacy policy and the terms',
     a.cta && a.cta.h2 === '想開始用了嗎？' && /^登入之後，課表和紀錄存在你的帳號裡/.test(a.cta.p) && a.cta.btns === '用 Google 帳號登入|先試試看' && a.cta.note === '登入即表示你已閱讀風險提醒、隱私權政策和服務條款。' &&
-    a.cta.links === '風險提醒,#/about,|隱私權政策,/privacy,_blank|服務條款,/terms,_blank' && a.foot === '說明,#/about,|隱私權政策,/privacy,_blank|服務條款,/terms,_blank', { cta: a.cta, foot: a.foot });
+    a.cta.links === '風險提醒,#/about,|隱私權政策,/privacy?lang=zh,_blank|服務條款,/terms?lang=zh,_blank' && a.foot === '說明,#/about,|隱私權政策,/privacy?lang=zh,_blank|服務條款,/terms?lang=zh,_blank', { cta: a.cta, foot: a.foot });
 
   // ---------- 三種寬度 ----------
   const lay = {};

@@ -115,7 +115,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const help = async p => { await p.ev(INJ); await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
   const first = p => p.ev(() => ({ ...window.__first }));
   const ab = p => p.ev(() => __ab());
-  const TWO = '用 Google 帳號登入|先不登入，直接用', LTWO = '用 Google 帳號登入|先試試看', ONE = '重新看新手教學', FOOT = '隱私權政策,/privacy,_blank,noopener|服務條款,/terms,_blank,noopener';
+  const TWO = '用 Google 帳號登入|先不登入，直接用', LTWO = '用 Google 帳號登入|先試試看', ONE = '重新看新手教學', FOOT = '隱私權政策,/privacy?lang=zh,_blank,noopener|服務條款,/terms?lang=zh,_blank,noopener';
   const NINE = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|家人與教室|連接 AI|指令列|資料與隱私', SIXF = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|資料與隱私';
   const FEATS = [['train', '照課表訓練', '照課表訓練'], ['plans', '排課表', '排課表'], ['import', '匯入紀錄', '匯入以前的紀錄'], ['records', '紀錄', '紀錄'], ['activities', '其他運動', '跑步、單車、游泳'],
     ['rooms', '家人與教室', '家人與教室'], ['connect', '連接 AI', '連接 AI 應用程式'], ['cli', '指令列', '指令列工具'], ['data', '資料與隱私', '資料與隱私']];
@@ -145,7 +145,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     a.acts === TWO && a.heroNote && a.heroNote.text === NOTE && a.heroNote.links === '風險提醒,#/about,,|' + FOOT && a.heroNote.small && a.foot === FOOT, { acts: a.acts, note: a.heroNote, foot: a.foot });
   check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
-  let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'), priv: __inView('.ab-hero .sign-note a[href="/privacy"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
+  let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'), priv: __inView('.ab-hero .sign-note a[href="/privacy?lang=zh"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
   check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav, beside ☰; the name, the sentence, the sign-in button, the privacy link, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
     lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.priv && lay.btn && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
   await A.shot(path.join(OUT, 'about-out-1728.png'));
@@ -310,7 +310,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   wy = await A.ev(() => __ways());
   check('A29 under it, across the panel: "Gemini 要這樣用" (three notes) and "連上之後可以這樣說" (three example sentences); a link to the connector documentation (/docs, new tab)',
     wy.extraH === 'Gemini 要這樣用|連上之後可以這樣說' && eq(wy.gem, ['每一則要它讀寫資料的訊息，開頭先打「@HomeGym家裡健身」', '每個功能第一次用會問一次，按「允許」', '它說做不到、或回答怪怪的，再說一次就好']) &&
-    eq(wy.say, ['「幫我排下週的課表」', '「上週二和週五的訓練我都做了，幫我記起來」', '「看一下我今天的訓練，幫我寫心得」']) && wy.docs === '連接器說明文件,/docs,_blank,noopener', { h: wy.extraH, gem: wy.gem, say: wy.say, docs: wy.docs });
+    eq(wy.say, ['「幫我排下週的課表」', '「上週二和週五的訓練我都做了，幫我記起來」', '「看一下我今天的訓練，幫我寫心得」']) && wy.docs === '連接器說明文件,/docs?lang=zh,_blank,noopener', { h: wy.extraH, gem: wy.gem, say: wy.say, docs: wy.docs });
   r = await A.ev(async () => { await __way(2); await __t.go('#/plans'); await __t.go('#/about'); const back = [aboutTab, __ways().sel, __ways().panel].join(','); await __way(0); window.scrollTo(0, 0); return back; });
   check('A30 the choice is kept while the site stays open: leave the page and come back, the same feature and the same AI are still chosen', r === 'connect,ChatGPT,ab-way-chatgpt', r);
   await A.ev(() => __noToast());   // 提示收掉，截圖才乾淨（以前等滿 3.6 秒）

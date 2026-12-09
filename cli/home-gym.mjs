@@ -11,6 +11,13 @@ import { planText, summaryText } from './lib/read.mjs';
 import { activitySummaryText } from './lib/activity-format.mjs';
 import { bestsText } from './lib/bests.mjs';
 import * as A from './lib/actions.mjs';
+import { envLang, pickLang, tr, trDeep } from './lib/i18n.mjs';
+import { HELP_T } from './lib/help-i18n.mjs';
+
+/* 訊息的語言（D23）：--lang zh|en|ja → LC_ALL → LC_MESSAGES → LANG（zh_TW 是中文、ja 是日文，其他都是英文）。
+   程式裡寫的是中文；印出來之前用 lib/i18n.mjs 的對照表換成英文或日文。說明（--help）英文、日文的在 lib/help-i18n.mjs */
+let LANG = envLang(process.env);
+const T = (zh, en, ja) => (LANG === 'en' ? en : LANG === 'ja' ? ja : zh);
 
 const HELP = `HomeGym家裡健身 指令列工具（home-gym）
 
@@ -59,6 +66,7 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   --who 誰        名字、email 或 uid；不寫或寫 me 就是自己。只能看家人和教室讓你看得到的人
   日期            YYYY-MM-DD
   - （一個減號）  從標準輸入讀課表
+  --lang zh|en|ja 訊息的語言（不寫就看 LC_ALL 或 LANG：中文、日文照設定，其他用英文）
   home-gym help <指令>  看那個指令的說明和例子
 
 例子
@@ -246,7 +254,7 @@ garmin-last  Garmin 重訓每一組的資料上次匯入到哪裡：lastId 是�
 };
 
 /* ---------- 讀指令的選項 ---------- */
-const VALUE_FLAGS = new Set(['site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'from', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
+const VALUE_FLAGS = new Set(['lang', 'site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'from', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
 const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same', 'dry-run', 'clear']);
 const MANY_FLAGS = new Set(['date', 'done', 'item', 'add', 'remove']);   // 可以寫好幾次的
 function parseArgs(argv) {
@@ -264,14 +272,14 @@ function parseArgs(argv) {
   }
   return { pos, flags };
 }
-const out = o => process.stdout.write(JSON.stringify(o, null, 2) + '\n');
+const out = o => process.stdout.write(JSON.stringify(trDeep(o, LANG), null, 2) + '\n');   // JSON 裡的訊息（提醒、沒排上的原因…）也照語言；名字、課表這些資料不動
 const text = t => process.stdout.write(String(t).replace(/\n*$/, '\n'));
 const CLI = { cli: true };   // 給 lib/actions.mjs：錯誤訊息用指令列的說法（--date、--to…）
 
 /* ---------- 登入 ---------- */
-const CB_PAGE = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HomeGym家裡健身 指令列登入</title>
-<style>body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f2f2ee;color:#1a2420}main{background:#fff;border:1px solid #dcdcd4;border-radius:1rem;padding:2rem 2.4rem;font-size:1.3rem;max-width:28rem;text-align:center}</style></head>
-<body><main id="m" role="status">登入中…</main>
+const CB_PAGE = () => `<!doctype html><html lang="${T('zh-Hant', 'en', 'ja')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${T('HomeGym家裡健身 指令列登入', 'HomeGym command-line sign-in', 'HomeGym おうちで運動 コマンドラインのログイン')}</title>
+<style>body{font-family:${T('"PingFang TC","Noto Sans TC","Microsoft JhengHei",', '', '"Hiragino Sans","Noto Sans JP",')}system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f2f2ee;color:#1a2420}main{background:#fff;border:1px solid #dcdcd4;border-radius:1rem;padding:2rem 2.4rem;font-size:1.3rem;max-width:28rem;text-align:center}</style></head>
+<body><main id="m" role="status">${T('登入中…', 'Signing in…', 'ログインしています…')}</main>
 <script>
 (async () => {
   const m = document.getElementById('m'), body = location.hash.slice(1);
@@ -279,8 +287,8 @@ const CB_PAGE = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"
   try {
     const r = await fetch('/done', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body });
     const j = await r.json();
-    m.textContent = j.ok ? '登入好了，可以關掉這個分頁' : '沒有登入成功：' + (j.error || '');
-  } catch (e) { m.textContent = '沒有登入成功：連不上指令列工具（可能已經結束，或等太久了）'; }
+    m.textContent = j.ok ? ${JSON.stringify(T('登入好了，可以關掉這個分頁', 'Signed in. You can close this tab', 'ログインしました。このタブは閉じてかまいません'))} : ${JSON.stringify(T('沒有登入成功：', 'Not signed in: ', 'ログインできませんでした：'))} + (j.error || '');
+  } catch (e) { m.textContent = ${JSON.stringify(T('沒有登入成功：連不上指令列工具（可能已經結束，或等太久了）', 'Not signed in: could not reach the command-line tool (it may have ended, or waited too long)', 'ログインできませんでした：コマンドラインツールに接続できません（終了したか、待ち時間が長すぎた可能性があります）'))}; }
 })();
 </script></body></html>`;
 function openBrowser(url) {
@@ -299,11 +307,11 @@ async function cmdLogin(flags) {
   let port = 0;
   const server = http.createServer((req, res) => {
     const send = (code, type, body) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' }); res.end(body); };
-    const json = (code, o) => send(code, 'application/json; charset=utf-8', JSON.stringify(o));
+    const json = (code, o) => send(code, 'application/json; charset=utf-8', JSON.stringify(trDeep(o, LANG)));
     const hosts = [`127.0.0.1:${port}`, `localhost:${port}`];
     if (!isLoop(req.socket.remoteAddress) || !hosts.includes(String(req.headers.host || ''))) { json(403, { ok: false, error: '只接受這台電腦自己的連線' }); return; }   // 只收本機的連線
     const p = new URL(req.url, 'http://127.0.0.1').pathname;
-    if (req.method === 'GET' && p === '/cb') { send(200, 'text/html; charset=utf-8', CB_PAGE); return; }
+    if (req.method === 'GET' && p === '/cb') { send(200, 'text/html; charset=utf-8', CB_PAGE()); return; }
     if (req.method !== 'POST' || p !== '/done') { json(404, { ok: false, error: '沒有這一頁' }); return; }
     if (req.headers.origin && !hosts.map(h => 'http://' + h).includes(req.headers.origin)) { json(403, { ok: false, error: '來源不對' }); return; }
     let body = '';
@@ -333,7 +341,7 @@ async function cmdLogin(flags) {
   await new Promise((res, rej) => { server.once('error', rej); server.listen(0, '127.0.0.1', res); });
   port = server.address().port;
   const url = `${site}/#/cli?port=${port}&state=${state}`;
-  text(`請在這台電腦的瀏覽器打開下面的網址，登入後按「允許」：\n${url}\n`);
+  text(tr(`請在這台電腦的瀏覽器打開下面的網址，登入後按「允許」：\n${url}\n`, LANG));
   if (!flags['no-open']) openBrowser(url);
   const ms = Number(process.env.HOME_GYM_LOGIN_TIMEOUT_MS) || 300000;
   const timer = setTimeout(() => finish({ code: 1, msg: '等太久了，沒有登入。請再執行一次 home-gym login。' }), ms);
@@ -342,13 +350,14 @@ async function cmdLogin(flags) {
   await new Promise(res => setTimeout(res, 150));   // 讓瀏覽器收完最後那個回應
   server.close(); if (server.closeAllConnections) server.closeAllConnections();
   if (r.code) throw fail('login', r.msg);
-  text(r.msg);
+  text(tr(r.msg, LANG));
 }
 
 /* ---------- 讀資料、寫資料：實際做的事都在 lib/actions.mjs，這裡只管讀選項和印出來 ---------- */
 async function cmdPeople(flags) {
   const res = await A.people(openSession());
   if (!flags.text) { out(res); return; }
+  if (LANG !== 'zh') { text(peopleText(res)); return; }
   const L = ['教室'];
   if (!res.rooms.length) L.push('（還沒有教室）');
   for (const r of res.rooms) L.push(`- ${r.name}（我是${r.role}${r.role === '學生' ? `，教練：${r.coach}` : ''}；${r.open ? '大家互相看得到進度' : '只有教練看得到進度'}）${r.students && r.students.length ? '：' + r.students.join('、') : ''}${r.invited && r.invited.length ? `；還沒加入：${r.invited.join('、')}` : ''}`);
@@ -358,6 +367,28 @@ async function cmdPeople(flags) {
   L.push('', '看得到的人');
   for (const p of res.people) L.push(`- ${p.name}${p.me ? '（我）' : p.family ? '（家人）' : ''} ${p.email}：這週 ${p.daysThisWeek} 天${p.lastTrained ? `，上次運動 ${p.lastTrained}` : '，還沒有紀錄'}`);
   text(L.join('\n'));
+}
+/** people --text 的英文、日文（D23；中文的在上面） */
+function peopleText(res) {
+  const en = LANG === 'en', sep = en ? ', ' : '、', coachRole = r => r.role !== '學生';
+  const L = [T('', 'Classrooms', '教室')];
+  if (!res.rooms.length) L.push(T('', '(no classrooms yet)', '（まだ教室がありません）'));
+  for (const r of res.rooms) {
+    const role = coachRole(r) ? T('', 'I am the coach', '自分はコーチ') : T('', `I am a student, coach: ${r.coach}`, `自分は生徒、コーチ：${r.coach}`);
+    const open = r.open ? T('', 'everyone sees each other\'s progress', '全員が進み具合を見られる') : T('', 'only the coach sees progress', 'コーチだけが進み具合を見られる');
+    L.push(en ? `- ${r.name} (${role}; ${open})${r.students && r.students.length ? ': ' + r.students.join(sep) : ''}${r.invited && r.invited.length ? `; not joined yet: ${r.invited.join(sep)}` : ''}`
+      : `- ${r.name}（${role}；${open}）${r.students && r.students.length ? '：' + r.students.join(sep) : ''}${r.invited && r.invited.length ? `；まだ参加していない：${r.invited.join(sep)}` : ''}`);
+  }
+  if (res.invites.length) { L.push('', T('', 'Invitations (join on the web page)', '招待（ウェブページで参加します）')); for (const r of res.invites) L.push(en ? `- ${r.name} (coach: ${r.coach})` : `- ${r.name}（コーチ：${r.coach}）`); }
+  L.push('', T('', 'Family', '家族'), res.family.length ? '- ' + res.family.join(sep) : T('', '(no family members yet)', '（まだ家族がいません）'));
+  if (res.familyInvites.length) { L.push('', T('', 'Family invitations (accept on the web page)', '家族への招待（ウェブページで受け入れます）')); for (const r of res.familyInvites) L.push(`- ${r.name} ${r.email}`); }
+  L.push('', T('', 'People I can see', '見られる人'));
+  for (const p of res.people) {
+    const who = p.me ? T('', ' (me)', '（自分）') : p.family ? T('', ' (family)', '（家族）') : '';
+    L.push(en ? `- ${p.name}${who} ${p.email}: ${p.daysThisWeek} day(s) this week${p.lastTrained ? `, last exercise ${p.lastTrained}` : ', no records yet'}`
+      : `- ${p.name}${who} ${p.email}：今週 ${p.daysThisWeek} 日${p.lastTrained ? `、最後の運動 ${p.lastTrained}` : '、まだ記録がありません'}`);
+  }
+  return L.join('\n');
 }
 async function cmdExercises(pos, flags) {
   if (pos[0] === 'alias') {
@@ -376,14 +407,18 @@ async function cmdExercises(pos, flags) {
   const res = await A.exercises(openSession(), { who: flags.who });
   if (!flags.text) { out(res); return; }
   const also = e => [...(e.aliases || []), ...(e.same || []).flatMap(x => [x.name, ...(x.aliases || [])])];
-  text(res.exercises.length ? res.exercises.map(e => `- ${e.id}｜${e.name}${e.bodyParts ? '｜' + e.bodyParts.join('、') : ''}${also(e).length ? '｜也叫 ' + also(e).join('、') : ''}`).join('\n') : '（動作庫是空的）');
+  text(res.exercises.length ? res.exercises.map(e => `- ${e.id}｜${e.name}${e.bodyParts ? '｜' + e.bodyParts.join('、') : ''}${also(e).length ? T('｜也叫 ', '｜also called ', '｜別名 ') + also(e).join('、') : ''}`).join('\n') : T('（動作庫是空的）', '(the exercise library is empty)', '（種目ライブラリは空です）'));
 }
 async function cmdPlans(pos, flags) {
   const sub = pos[0];
   if (sub === 'list') {
     const res = await A.plansList(openSession(), { who: flags.who });
     if (!flags.text) { out(res); return; }
-    text(res.plans.length ? res.plans.map(p => `- ${p.id}｜${p.title}｜${p.weekOf} 那一週｜${p.sessions} 次訓練、${p.exercises} 個動作${p.assignedBy ? `｜${p.assignedBy}指派` : ''}${p.scheduled.length ? `｜排在 ${p.scheduled.join('、')}` : ''}${p.done.length ? `｜做過 ${p.done.join('、')}` : ''}`).join('\n') : '（還沒有課表）');
+    text(res.plans.length ? res.plans.map(p => LANG === 'zh'
+      ? `- ${p.id}｜${p.title}｜${p.weekOf} 那一週｜${p.sessions} 次訓練、${p.exercises} 個動作${p.assignedBy ? `｜${p.assignedBy}指派` : ''}${p.scheduled.length ? `｜排在 ${p.scheduled.join('、')}` : ''}${p.done.length ? `｜做過 ${p.done.join('、')}` : ''}`
+      : LANG === 'en'
+        ? `- ${p.id}｜${p.title}｜week of ${p.weekOf}｜${p.sessions} session(s), ${p.exercises} exercise(s)${p.assignedBy ? `｜assigned by ${p.assignedBy}` : ''}${p.scheduled.length ? `｜scheduled on ${p.scheduled.join(', ')}` : ''}${p.done.length ? `｜done on ${p.done.join(', ')}` : ''}`
+        : `- ${p.id}｜${p.title}｜${p.weekOf} の週｜トレーニング ${p.sessions} 回、種目 ${p.exercises} 個${p.assignedBy ? `｜${p.assignedBy}が割り当て` : ''}${p.scheduled.length ? `｜予定 ${p.scheduled.join('、')}` : ''}${p.done.length ? `｜実施 ${p.done.join('、')}` : ''}`).join('\n') : T('（還沒有課表）', '(no plans yet)', '（まだメニューがありません）'));
     return;
   }
   if (sub === 'show') {
@@ -446,6 +481,7 @@ async function cmdActivities(pos, flags) {
 }
 /** activities add --dry-run：只印「會寫多少」 */
 function dryRunText(r) {
+  if (LANG !== 'zh') return dryRunTextT(trDeep(r, LANG));
   const L = [`試算，沒有存：活動新增 ${r.added} 筆、更新 ${r.updated} 筆、不變 ${r.unchanged} 筆`];
   if (r.sets) {
     const s = r.sets;
@@ -454,6 +490,20 @@ function dryRunText(r) {
     L.push(`  動作庫：新建 ${r.exercises.created.length} 個${r.exercises.created.length ? '（' + r.exercises.created.map(e => e.name).join('、') + '）' : ''}；對到已有的 ${r.exercises.matched.length} 個${r.exercises.matched.length ? '（' + r.exercises.matched.map(m => m.name).join('、') + '）' : ''}`);
   }
   for (const w of r.warnings || []) L.push('提醒：' + w);
+  return L.join('\n');
+}
+function dryRunTextT(r) {
+  const en = LANG === 'en', sep = en ? ', ' : '、';
+  const L = [en ? `Trial run, nothing saved: activities ${r.added} new, ${r.updated} updated, ${r.unchanged} unchanged` : `試算のみで、保存していません：活動 新規 ${r.added} 件、更新 ${r.updated} 件、変更なし ${r.unchanged} 件`];
+  if (r.sets) {
+    const s = r.sets, cr = r.exercises.created, mt = r.exercises.matched;
+    L.push(en ? `Strength activities with per-set data: ${s.activities} → workout records: ${r.logs.written} written, ${r.logs.unchanged} unchanged` : `セットごとのデータがある筋力トレーニング ${s.activities} 件 → トレーニングの記録 書き込み ${r.logs.written} 件、変更なし ${r.logs.unchanged} 件`);
+    L.push(en ? `  ${s.items} exercises (${s.named} recognised, ${s.unnamed} unrecognised runs); ${s.sets} working sets (${s.reps} counted, ${s.timed} timed, ${s.weighted} with weight, ${s.unknownSets} unrecognised), ${s.rest} rests`
+      : `  種目 ${s.items} 個（認識 ${s.named} 個、未認識 ${s.unnamed} 区間）；運動中のセット ${s.sets}（回数 ${s.reps}、時間 ${s.timed}、重さあり ${s.weighted}、未認識 ${s.unknownSets}）、休憩 ${s.rest} 区間`);
+    L.push(en ? `  Exercise library: ${cr.length} new${cr.length ? ' (' + cr.map(e => e.name).join(sep) + ')' : ''}; ${mt.length} matched${mt.length ? ' (' + mt.map(m => m.name).join(sep) + ')' : ''}`
+      : `  種目ライブラリ：新規 ${cr.length} 個${cr.length ? '（' + cr.map(e => e.name).join(sep) + '）' : ''}；既存と照合 ${mt.length} 個${mt.length ? '（' + mt.map(m => m.name).join(sep) + '）' : ''}`);
+  }
+  for (const w of r.warnings || []) L.push((en ? 'Note: ' : '注意：') + w);
   return L.join('\n');
 }
 async function cmdBests(flags) {
@@ -473,17 +523,30 @@ async function cmdPrompt(flags) {
 }
 
 /* ---------- 主程式 ---------- */
+/** --lang 先看（後面的錯誤訊息就用那個語言）；寫錯的話用環境變數的語言說 */
+function langArg(argv) {
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i], v = a === '--lang' ? argv[i + 1] : a.startsWith('--lang=') ? a.slice(7) : undefined;
+    if (v === undefined) continue;
+    const l = pickLang(v);
+    if (!LANGS_OK.includes(l) || !/^(zh|en|ja)([-_].*)?$/i.test(String(v))) throw fail('usage', `--lang 要是 zh、en 或 ja（收到的是 ${v}）。`);
+    LANG = l;
+  }
+}
+const LANGS_OK = ['zh', 'en', 'ja'];
 async function main(argv) {
+  langArg(argv);
   const { pos, flags } = parseArgs(argv);
   const cmd = pos.shift();
   if (!cmd || cmd === 'help' || flags.help) {
     const topic = cmd === 'help' ? pos[0] : cmd;
-    text(topic && HELP_CMD[topic] ? HELP_CMD[topic] : HELP);
+    const H = HELP_T[LANG] || { main: HELP, cmd: HELP_CMD };
+    text(topic && H.cmd[topic] ? H.cmd[topic] : H.main);
     return;
   }
   switch (cmd) {
     case 'login': return cmdLogin(flags);
-    case 'logout': text(clearAuth() ? '已登出：這台電腦上的登入資料刪掉了。\n給這台電腦的通行碼還留在帳號裡；要讓它失效，到 HomeGym家裡健身 網頁的「設定」把它撤銷。' : '本來就沒有登入。'); return;
+    case 'logout': text(tr(clearAuth() ? '已登出：這台電腦上的登入資料刪掉了。\n給這台電腦的通行碼還留在帳號裡；要讓它失效，到 HomeGym家裡健身 網頁的「設定」把它撤銷。' : '本來就沒有登入。', LANG)); return;
     case 'whoami': { const a = readAuth(); if (!a) throw notSignedIn(); out({ signedIn: true, name: a.name || '', email: a.email || '', uid: a.uid }); return; }
     case 'people': return cmdPeople(flags);
     case 'exercises': return cmdExercises(pos, flags);
@@ -499,6 +562,6 @@ async function main(argv) {
 }
 main(process.argv.slice(2)).then(() => { process.exitCode = process.exitCode || 0; }, e => {
   const known = e && typeof e.code === 'string' && !/^ERR_|^E[A-Z]+$/.test(e.code);
-  process.stderr.write(JSON.stringify({ error: known ? e.message : `程式出錯了：${e && e.message || e}`, ...(e && e.code ? { code: e.code } : {}), ...(e && e.details ? { details: e.details } : {}) }) + '\n');
+  process.stderr.write(JSON.stringify({ error: tr(known ? e.message : `程式出錯了：${e && e.message || e}`, LANG), ...(e && e.code ? { code: e.code } : {}), ...(e && e.details ? { details: trDeep(e.details, LANG) } : {}) }) + '\n');
   process.exitCode = 1;
 });

@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>服務條款｜HomeGym家裡健身</title>
 <!-- 放上網路時用（網址是 /terms）：使用這個網站的約定，最重要的是「不是醫療或專業建議」和「AI 產生的課表有風險」這兩段 -->
+<script>
+/* 語言（D23）：網址的 ?lang= 最優先，其次是網站存的設定（homegym-lang），再來看瀏覽器；中文、日文以外都用英文。
+   英文、日文換到 terms.en.html、terms.ja.html（這一頁是中文版，在網路上的網址是 /terms） */
+(function () {
+  function pick(v) { v = String(v || '').toLowerCase(); return v.indexOf('zh') === 0 ? 'zh' : v.indexOf('ja') === 0 ? 'ja' : v.indexOf('en') === 0 ? 'en' : null; }
+  var l = null;
+  try { l = pick(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+  if (!l) try { l = pick(localStorage.getItem('homegym-lang')); } catch (e) {}
+  if (!l) {
+    var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < ls.length && !l; i++) { var x = pick(ls[i]); if (x === 'zh' || x === 'ja') l = x; }
+    l = l || 'en';
+  }
+  if (l !== 'zh') location.replace('terms.' + l + '.html' + location.hash);
+})();
+</script>
+<link rel="alternate" hreflang="zh-Hant" href="terms.html?lang=zh">
+<link rel="alternate" hreflang="en" href="terms.en.html">
+<link rel="alternate" hreflang="ja" href="terms.ja.html">
 <style>
 :root { color-scheme: light; --page: #f3f4ef; --surface: #ffffff; --ink: #17211d; --ink-2: #55615b; --line: #d9ddd3; --primary: #0f6b58; --warn-soft: #fff4d6; --warn-line: #d9a514; }
 * { box-sizing: border-box; }
@@ -25,11 +44,14 @@ li { margin: .3rem 0; }
 .warn h2 { margin-top: 0; }
 .card p:first-child, .warn p:first-child { margin-top: 0; } .card p:last-child, .warn ul:last-child { margin-bottom: 0; }
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
+.langs { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .95rem; }
+.langs a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.tr-note { color: var(--ink-2); font-size: .9rem; margin: .2rem 0 0; }
 </style>
 </head>
 <body>
 <main>
-<div class="top"><a class="brand" href="/">HomeGym家裡健身</a><a href="/">回到網站</a></div>
+<div class="top"><a class="brand" href="/">HomeGym家裡健身</a><nav class="langs" aria-label="語言"><a href="?lang=zh" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a><a href="terms.en.html" lang="en" hreflang="en">English</a><a href="terms.ja.html" lang="ja" hreflang="ja">日本語</a></nav></div>
 
 <h1>服務條款</h1>
 <p class="date">最後更新：2026 年 12 月 9 日</p>
@@ -67,9 +89,9 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 
 <h2>四、你的內容</h2>
 <ul>
-<li>你輸入的課表、紀錄和其他內容屬於你。為了提供服務，我們會依照<a href="/privacy">隱私權政策</a>儲存它們，並顯示給你的教室裡看得到的人。</li>
+<li>你輸入的課表、紀錄和其他內容屬於你。為了提供服務，我們會依照<a href="privacy.html?lang=zh">隱私權政策</a>儲存它們，並顯示給你的教室裡看得到的人。</li>
 <li>請不要放進違法的內容，或未經同意放進別人的個人資料。</li>
-<li>登入的話，你錄的影片會存到雲端，只有你自己看得到；太大的影片只留在你的裝置上。詳見<a href="/privacy">隱私權政策</a>。</li>
+<li>登入的話，你錄的影片會存到雲端，只有你自己看得到；太大的影片只留在你的裝置上。詳見<a href="privacy.html?lang=zh">隱私權政策</a>。</li>
 </ul>
 
 <h2>五、教室和教練</h2>
@@ -94,7 +116,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <h2>九、聯絡</h2>
 <p>對這些條款有任何問題，請在 GitHub 上<a href="https://github.com/hungchunchang/home_gym/issues/new">開一則 issue</a>。issue 是公開的，請不要寫個人或健康方面的資料。</p>
 
-<footer><a href="/">回到網站</a><a href="/privacy">隱私權政策</a></footer>
+<footer><a href="/">回到網站</a><a href="privacy.html?lang=zh">隱私權政策</a></footer>
 </main>
 </body>
 </html>

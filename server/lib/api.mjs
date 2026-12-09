@@ -5,7 +5,7 @@ import { authenticate, openSession, closeSession, createToken, listTokens, delet
 import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
 import { videoRoute } from './videos.mjs';
-import { HttpError, err, json, jsonText, errorResponse, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
+import { HttpError, err, json, jsonText, errorResponse, internalError, requestLang, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
 
 const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
 /** 一定要登入。用 cookie 登入的、不是 GET 的請求，還要過「是不是從自己的網頁送出來的」那一關 */
@@ -87,9 +87,10 @@ export async function route(request, env) {
   if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/auth/')) return null;
   try { return await dispatch(request, env, url); }
   catch (e) {
-    if (e instanceof HttpError) return errorResponse(e);
-    if (e instanceof URIError) return errorResponse(err('invalid-argument', '網址不對。'));
+    const lang = requestLang(request);   // 錯誤訊息的語言（D23）
+    if (e instanceof HttpError) return errorResponse(e, lang);
+    if (e instanceof URIError) return errorResponse(err('invalid-argument', '網址不對。'), lang);
     console.error(e);
-    return json({ error: { code: 'internal', message: '伺服器出了問題，請稍後再試。' } }, 500);
+    return internalError(lang);
   }
 }

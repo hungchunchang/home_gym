@@ -15,7 +15,8 @@ import { all, first, batch } from './db.mjs';
 import { localSession } from './local.mjs';
 import { toolList, callTool } from './tools.mjs';
 import { CONNECT_SCHEMA } from './connect-schema.mjs';
-import { HttpError, err, json, errorResponse, readJson, checkSameSite, randomToken, sha256hex, sha256b64u, hmac, sameText, autoId, b64uText, unb64uText } from './util.mjs';
+import { tr, pickLang, acceptLang } from '../../cli/lib/i18n.mjs';
+import { HttpError, err, json, errorResponse, internalError, requestLang, cookiesOf, LANG_COOKIE, readJson, checkSameSite, randomToken, sha256hex, sha256b64u, hmac, sameText, autoId, b64uText, unb64uText } from './util.mjs';
 
 export { CONNECT_SCHEMA };
 export const VERSION = '0.3.0';
@@ -37,7 +38,7 @@ export const REDIRECTS = [
   'https://agent.meta.ai/api/hatch/oauth/callback',   // Meta 的 Muse：只開這一個回傳位址，不是整個網域
   'http://127.0.0.1', 'http://127.0.0.1:*', 'http://localhost', 'http://localhost:*', 'http://[::1]', 'http://[::1]:*',
 ];
-const INSTRUCTIONS = 'HomeGym家裡健身 (Home Gym) keeps a person\'s workout plans and records. To save a plan, call add_plan: no other call is needed before it. Give every exercise in the plan its name; names are matched to the exercises the person already has, so do not call list_exercises or list_plans just to add a plan. get_guide is optional: it gives what the person already told you, their self-check result, exercises and recent records. Before you design or change a plan, make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed; ask the person for whatever is missing in one message instead of making it up (or that get_guide marks as old), keep their answers with save_plan_needs, and skip the questions when they only want their own notes saved as written. If their self-check was not passed, say first that a doctor or physiotherapist should clear exercise, and keep the plan cautious. Check as well, in your own words, whether their health or symptoms (a heart condition, chest pain, dizziness or fainting, a bone or joint problem, a recent operation or fall) mean a doctor or physiotherapist should clear exercise first, and say so plainly when they do; get_guide has the details. In add_plan, put days already completed in done and days still to come in schedule. When the person says two exercise names mean the same exercise, record that with set_exercise_names. To talk over or reflect on today\'s workout, call get_day, then save what the person says with add_workout_note; notes on one exercise: get_notes, add_exercise_note. Runs, rides, swims and other activities outside the plans are read with get_activities and recorded with add_activities, also from what the person says or a screenshot of another app; personal bests (longest, fastest, heaviest) come from get_bests. Write titles, exercise names and notes in the user\'s language. A plan written by an AI can be wrong or unsuitable for this person\'s age, medical history and condition: whenever you write or change a plan, tell the person so in their language, and that a doctor, physical therapist or qualified coach should look at it before they follow it. Tell them as well to stop training and seek medical care if they feel chest pain, dizziness, breathlessness or sharp joint pain. Do not give medical advice.';
+const INSTRUCTIONS = 'HomeGym家裡健身 keeps a person\'s workout plans and records. To save a plan, call add_plan: no other call is needed before it. Give every exercise in the plan its name; names are matched to the exercises the person already has, so do not call list_exercises or list_plans just to add a plan. get_guide is optional: it gives what the person already told you, their self-check result, language, exercises and recent records. Before you design or change a plan, make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed; ask the person for whatever is missing in one message instead of making it up (or that get_guide marks as old), keep their answers with save_plan_needs, and skip the questions when they only want their own notes saved as written. If their self-check was not passed, say first that a doctor or physiotherapist should clear exercise, and keep the plan cautious. Check as well, in your own words, whether their health or symptoms (a heart condition, chest pain, dizziness or fainting, a bone or joint problem, a recent operation or fall) mean a doctor or physiotherapist should clear exercise first, and say so plainly when they do; get_guide has the details. In add_plan, put days already completed in done and days still to come in schedule. When the person says two exercise names mean the same exercise, record that with set_exercise_names. To talk over today\'s workout, call get_day, then save what the person says with add_workout_note; notes on one exercise: get_notes, add_exercise_note. Runs, rides, swims and other activities outside the plans are read with get_activities and recorded with add_activities, also from what the person says or a screenshot of another app; personal bests (longest, fastest, heaviest) come from get_bests. Answer in the person\'s language and write titles, exercise names and notes in it. A plan written by an AI can be wrong or unsuitable for this person\'s age, medical history and condition: whenever you write or change a plan, tell the person so in their language, and that a doctor, physical therapist or qualified coach should look at it before they follow it. Tell them as well to stop training and seek medical care if they feel chest pain, dizziness, breathlessness or sharp joint pain. Do not give medical advice.';
 
 const PREFIX = { client: 'hgc_', request: 'hgq_', code: 'hga_', access: 'hgt_', refresh: 'hgr_' };
 const REQUEST_MS = 10 * 60 * 1000;   // 從 AI 應用程式過來到按下「允許」，最多十分鐘
@@ -65,11 +66,13 @@ const NO_STORE = { 'cache-control': 'no-store', pragma: 'no-cache' };
 const out = (status, body, headers) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', ...(headers || {}) } });
 const oauthErr = (status, error, description) => out(status, { error, ...(description ? { error_description: description } : {}) }, NO_STORE);
 const rpcErr = (id, code, message) => ({ jsonrpc: '2.0', id: id === undefined ? null : id, error: { code, message } });
-const page = (status, title, text) => new Response(
-  `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HomeGym家裡健身</title>`
-  + `<style>body{margin:0;font:1.15rem/1.7 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#f2f2ee;color:#1d2420}main{max-width:34rem;margin:18vh auto 0;padding:1.6rem 1.8rem;background:#fff;border-radius:1rem;border:1px solid #dcdcd4}h1{font-size:1.4rem;margin:0 0 .6rem}p{margin:.4rem 0}</style></head>`
-  + `<body><main><h1>${esc(title)}</h1>${text ? `<p>${esc(text)}</p>` : ''}</main></body></html>`,
-  { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } });
+/* 伺服器自己畫的頁面（/authorize 擋下來的時候）。語言見 pageLang；標題和說明寫中文，這裡照語言翻 */
+const PAGE_LANG = { zh: ['zh-Hant', 'HomeGym家裡健身', '"PingFang TC","Noto Sans TC",'], en: ['en', 'HomeGym', ''], ja: ['ja', 'HomeGym おうちで運動', '"Hiragino Sans","Noto Sans JP",'] };
+const page = (status, title, text, lang = 'zh') => { const [tag, brand, font] = PAGE_LANG[lang] || PAGE_LANG.zh; return new Response(
+  `<!doctype html><html lang="${tag}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(brand)}</title>`
+  + `<style>body{margin:0;font:1.15rem/1.7 system-ui,-apple-system,${font}sans-serif;background:#f2f2ee;color:#1d2420}main{max-width:34rem;margin:18vh auto 0;padding:1.6rem 1.8rem;background:#fff;border-radius:1rem;border:1px solid #dcdcd4}h1{font-size:1.4rem;margin:0 0 .6rem}p{margin:.4rem 0}</style></head>`
+  + `<body><main><h1>${esc(tr(title, lang))}</h1>${text ? `<p>${esc(tr(text, lang))}</p>` : ''}</main></body></html>`,
+  { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } }); };
 
 /* ---------- 可以送回去的位址 ---------- */
 export function redirectUrl(text) {
@@ -195,10 +198,10 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
     const q = request.method === 'POST' ? await formOf(request) : c.url.searchParams;
     const key = await signKey(c.env);
     const cid = q.get('client_id') || '', cl = await unsign(key, 'client', cid, now());
-    if (cl.error || !Array.isArray(cl.data.r)) return page(400, '不認得這個應用程式', '請回到 AI 應用程式，把這個 connector 移除之後重新加入一次。');
+    if (cl.error || !Array.isArray(cl.data.r)) return page(400, '不認得這個應用程式', '請回到 AI 應用程式，把這個 connector 移除之後重新加入一次。', await pageLang(c, request));
     const client = cl.data;
     const ru = q.get('redirect_uri') || (client.r.length === 1 ? client.r[0] : '');
-    if (!ru || !client.r.some(r => sameRedirect(r, ru)) || !redirectAllowed(c, ru)) return page(400, '回傳的位址對不上', '這個連結不是從登記過的應用程式來的，所以沒有繼續。');
+    if (!ru || !client.r.some(r => sameRedirect(r, ru)) || !redirectAllowed(c, ru)) return page(400, '回傳的位址對不上', '這個連結不是從登記過的應用程式來的，所以沒有繼續。', await pageLang(c, request));
     const state = q.get('state');
     const back = (error, description) => redirectTo(ru, { error, error_description: description, state, iss: c.origin });
     if (q.get('response_type') !== 'code') return back('unsupported_response_type', 'Only response_type=code is supported.');
@@ -211,6 +214,22 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
     if (req.length > MAX_REQ) return back('invalid_request', 'state is too long.');
     const to = `${c.origin}/#/connect?req=${enc(req)}&app=${enc(app)}&host=${enc(new URL(ru).host)}${lh ? `&hint=${enc(lh)}` : ''}`;
     return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+  }
+
+  /* 伺服器自己畫的頁面用哪個語言（D23）：網址的 ?lang= → 網頁存的 cookie → 已經在網頁登入的話，帳號設定裡選的語言 → 瀏覽器的 Accept-Language → 英文。
+     只在要畫錯誤頁的時候才問（/authorize 平常不查資料庫） */
+  async function pageLang(c, request) {
+    let q = null; try { q = pickLang(c.url.searchParams.get('lang')); } catch (e) { /* 不看 */ }
+    const ck = pickLang(cookiesOf(request).get(LANG_COOKIE));
+    if (q || ck) return q || ck;
+    try {
+      const user = await authenticate(request, c.env);
+      if (user && user.via === 'cookie' && typeof actions.appLang === 'function') {
+        const l = await actions.appLang(localSession(c.env, user, { site: c.origin }));
+        if (l) return l;
+      }
+    } catch (e) { /* 讀不到就看瀏覽器 */ }
+    return acceptLang(request.headers.get('accept-language')) || 'en';
   }
 
   /* ---------- 網頁用的：允許／不要、已經連上的清單。只認網頁的登入（cookie），通行證都不行 ---------- */
@@ -413,10 +432,11 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
       const h = closed(c, request, p);
       return h ? await h() : null;
     } catch (e) {
-      if (e instanceof HttpError) return errorResponse(e);
-      if (e instanceof URIError) return errorResponse(err('invalid-argument', '網址不對。'));
+      const lang = requestLang(request);   // 錯誤訊息的語言（D23）
+      if (e instanceof HttpError) return errorResponse(e, lang);
+      if (e instanceof URIError) return errorResponse(err('invalid-argument', '網址不對。'), lang);
       report(e);
-      return json({ error: { code: 'internal', message: '伺服器出了問題，請稍後再試。' } }, 500);
+      return internalError(lang);
     }
   }
   return { route };
