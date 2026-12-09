@@ -62,8 +62,8 @@ test('以後要帶出「這個人已經說過的」：交給 known 就多一段�
   assert.equal(intakeText(), intakeText({}));
 });
 
-test('十六個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
-  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_activities', 'set_exercise_names']);
+test('十七個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
+  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_activities', 'set_exercise_names', 'save_plan_needs']);
   assert.ok(toolList().every(t => !('run' in t) && !('say' in t) && !('fails' in t)));
   const add = tool('add_plan').description, guide = tool('get_guide').description;
   for (const s of ['first and only call', 'no other tool has to be called before it', 'names are matched to the exercises already in the person\'s library', 'ask the person for whatever is missing instead of making it up', 'say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check)', 'begins with one line saying whether the plan was saved', 'doctor, physical therapist or qualified coach']) assert.ok(add.includes(s), s);
@@ -126,4 +126,19 @@ test('連上的時候給 AI 的那段話：存課表不用先叫別的、動作�
     'stop training and seek medical care if they feel chest pain, dizziness, breathlessness or sharp joint pain', 'Do not give medical advice.']) assert.ok(t.includes(s), s);
   assert.ok(!/call get_guide first/.test(t) && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(t));
   assert.ok(t.length < 2400, String(t.length));
+});
+
+test('add_plan 的結果：課表還缺什麼（M15，跟網頁編輯課表最上面同一份檢查）接在第一行最後，只是提醒；get_guide 先講會檢查哪些', async () => {
+  const GAPS = [{ key: 'what', label: '做什麼', text: '沒有平衡動作' }, { key: 'prog', label: '怎麼往上加', text: '沒寫什麼時候加、一次加多少' }];
+  const r = await callTool({ planAdd: async () => ({ ...SAVED, gaps: GAPS }) }, {}, 'add_plan', { plan: P });
+  assert.ok(r.content[0].text.split('\n')[0].endsWith('Not put on the calendar: 2026-12-01 已經過去的日子. It still leaves out (only a reminder; it was saved anyway): 做什麼: 沒有平衡動作; 怎麼往上加: 沒寫什麼時候加、一次加多少. The app shows the person the same list. Go over these with the person, then call add_plan again with the same title and week to replace it.'));
+  assert.deepEqual(JSON.parse(r.content[0].text.slice(r.content[0].text.indexOf('\n\n') + 2)).gaps, GAPS);
+  const ok = await callTool({ planAdd: async () => ({ ...SAVED, gaps: [] }) }, {}, 'add_plan', { plan: P });
+  assert.ok(!ok.content[0].text.includes('leaves out'), '什麼都不缺就不提');
+  const dry = await callTool({ planAdd: async () => ({ ok: true, saved: false, dryRun: true, warnings: [], gaps: GAPS.slice(1), plan: { title: '第 1 週', weekOf: '2026-12-07', sessions: [{ title: 'A', items: 1 }] } }) }, {}, 'add_plan', { plan: P, dry_run: true });
+  assert.ok(dry.content[0].text.startsWith('Nothing was saved: this was only a check (dry_run), and the plan "第 1 週" (week of 2026-12-07) has no mistakes. Call add_plan again without dry_run to save it. It still leaves out (only a reminder; it can still be saved): 怎麼往上加: 沒寫什麼時候加、一次加多少.'));
+  const g = (await callTool({ guide: async () => ({ text: 'BODY' }) }, {}, 'get_guide', {})).content[0].text;
+  for (const s of ['add_plan also checks the plan the way the app does', 'at least one strength and one balance exercise', 'at most 15 repetitions and at most 3 sets per strength exercise', 'strength on 2 to 3 different days a week, every session on a day of the week', 'how heavy (weightKg) or, without a weight, how tiring it should feel (note)', 'sessions of about 60 minutes at most', 'in notes, when and by how much to progress'])
+    assert.ok(g.includes(s), s);
+  assert.ok(g.indexOf('add_plan also checks') > g.indexOf('## Saving the plan') && g.endsWith('\n\nBODY'));
 });

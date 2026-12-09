@@ -102,7 +102,7 @@ async function unit(D) {
   let clock = null;
   const calls = []; let actionError = null, actionResult = null;
   const actions = {};
-  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'exerciseAlias']) {
+  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'exerciseAlias', 'needsSave']) {
     actions[name] = async (session, opts) => {
       calls.push({ name, session, opts, today: session.today() });
       if (actionError) { const e = actionError; actionError = null; throw e; }
@@ -366,8 +366,8 @@ async function unit(D) {
   check('P5 a method this server does not have is "method not found"; GET and DELETE on the tool address are 405 with POST allowed', r.status === 200 && r.j.error.code === -32601 && get.status === 405 && /POST/.test(get.h.get('allow')) && dele.status === 405, [r.j, get.status, dele.status]);
   r = await rpc(A, { jsonrpc: '2.0', id: 5, method: 'tools/list' });
   const tools = r.j.result.tools, byName = Object.fromEntries(tools.map(x => [x.name, x]));
-  const READS = ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_activities', 'set_exercise_names'];
-  check('P6 sixteen tools: ten that only read and six that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
+  const READS = ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_activities', 'set_exercise_names', 'save_plan_needs'];
+  check('P6 seventeen tools: ten that only read and seven that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
   check('P7 every tool has a title, a description written as plain instructions (no shouting), an object schema with typed fields, hints saying whether it reads or writes, and the sign-in marker; nothing internal leaks into the list',
     tools.every(x => x.title && x.description.length > 40 && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(x.description) && x.inputSchema.type === 'object' && typeof x.inputSchema.properties === 'object' && eq(x.securitySchemes, [{ type: 'oauth2', scopes: [] }]) && !('run' in x) && !('say' in x) && !('fails' in x)
       && Object.values(x.inputSchema.properties).every(p => typeof p.type === 'string' && p.description))
@@ -403,7 +403,7 @@ async function unit(D) {
     && ['Optional', 'add_plan works without it', 'It is not needed just to save a plan'].every(t => guideD.includes(t)) && /not needed before add_plan/.test(byName.list_exercises.description)
     && !tools.some(x => /Call this before add_plan|see get_guide or list_exercises|call get_guide first/i.test(JSON.stringify(x)))
     && eq(Object.keys(sen.inputSchema.properties), ['exercise', 'add', 'remove', 'same_as', 'not_same']) && eq(sen.inputSchema.required, ['exercise']) && sen.inputSchema.properties.add.type === 'array' && sen.inputSchema.properties.add.maxItems === 20 && sen.inputSchema.properties.not_same.type === 'boolean'
-    && /own exercise library/.test(sen.description) && /Nothing in the plans or records is rewritten/.test(sen.description) && /ask instead of guessing/.test(sen.description) && tools[tools.length - 1].name === 'set_exercise_names', [addD, guideD]);
+    && /own exercise library/.test(sen.description) && /Nothing in the plans or records is rewritten/.test(sen.description) && /ask instead of guessing/.test(sen.description) && tools[tools.length - 2].name === 'set_exercise_names', [addD, guideD]);
   const oldTools = fs.readFileSync(path.join(__dirname, 'fixtures', 'connector-tools-aa2eb56.mjs'), 'utf8')   /* 搬進這支 Worker 之前那一版（commit aa2eb56 的 connector/lib/tools.mjs）原封不動的副本 */, newTools = fs.readFileSync(path.join(REPO, 'server/lib/tools.mjs'), 'utf8');
   const blocks = src => src.slice(src.indexOf('export const TOOLS = ['), src.indexOf('/** tools/list')).split(/\n(?=  \{\n    name: ')/).slice(1).map(b => b.replace(/\n\];\s*$/, ''));
   const oldB = blocks(oldTools), newB1 = blocks(newTools), head = src => src.split('\n').slice(2).join('\n').split('export const TOOLS = [')[0];
@@ -419,8 +419,8 @@ async function unit(D) {
     : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the six new tools and the activity schema are additions',
-    oldB.length === 10 && newB.length === 16 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the seven new tools and the activity schema are additions',
+    oldB.length === 10 && newB.length === 17 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
@@ -463,6 +463,9 @@ async function unit(D) {
     ['set_exercise_names', { exercise: 'back-squat', add: '後蹲舉', remove: ['舊名'], same_as: '深蹲' }, 'exerciseAlias', { exercise: 'back-squat', add: ['後蹲舉'], remove: ['舊名'], sameAs: '深蹲', notSame: false }],
     ['set_exercise_names', { exercise: 'back-squat', not_same: true }, 'exerciseAlias', { exercise: 'back-squat', notSame: true }],
     ['set_exercise_names', { exercise: 'back-squat', not_same: 'true' }, 'exerciseAlias', { exercise: 'back-squat', notSame: true }],
+    ['save_plan_needs', { who: '78 歲，女性', gear: '椅子', health: '不該收' }, 'needsSave', { set: { who: '78 歲，女性', gear: '椅子' }, clear: [] }],
+    ['save_plan_needs', { clear: ['all'] }, 'needsSave', { set: {}, clear: ['all'] }],
+    ['save_plan_needs', { goal: '', clear: 'gear' }, 'needsSave', { set: { goal: '' }, clear: ['gear'] }],
   ];
   const wrong = [];
   for (const [name, args, action, want] of table) {
@@ -497,8 +500,38 @@ async function unit(D) {
       'clearly marked as waiting for that review', 'do not present it as safe', 'With none of these, go ahead.', 'ACSM 2015 preparticipation screening', 'do not reproduce or reword it', 'eparmedx.com'].every(t => gScreen.includes(t))
     && !/\?/.test(gScreen) && gScreen.split('\n').filter(l => l.trim()).length <= 4 && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(gT) && !gT.includes('What this person has already said'), gT.slice(0, 400));
   actionResult = { text: 'BODY', known: { who: '78 歲，女性', gear: '椅子、彈力帶', goal: '' } }; const gk = (await tool(A, 'get_guide', {})).j.result.content[0].text;
-  check('P13c nothing the person answers is stored today, so the guide never has a "what this person has already said" section; when the action does hand some over, the section appears with the page\'s labels and the guide asks only for the rest',
+  check('P13c with nothing kept, the guide has no "what this person has already said" section; when the action hands some over as plain text, the section appears with the page\'s labels and the guide asks only for the rest',
     gk.includes('\n## What this person has already said\n\n- 運動的人（例如：78 歲，女性）：78 歲，女性\n- 手邊的器材：椅子、彈力帶\n\nUse these as they are and ask only for the rest') && !gk.includes('- 目標：') && gk.indexOf('## What this person') < gk.indexOf('## Saving the plan') && gk.endsWith('\n\nBODY'), gk.slice(-500));
+  /* 帳號裡存的（每一項有日期）和自我檢查的結果：舊的要再確認，「這次想調整的」換一次課表就要再問；不通過要先請醫師看過、課表保守；身體狀況從不出現文字 */
+  const guideOf = async res => { actionResult = { text: 'BODY', ...res }; return (await tool(A, 'get_guide', {})).j.result.content[0].text; };
+  const KN = { who: { t: '78 歲，女性', at: '2026-08-01' }, goal: { t: '不容易跌倒', at: '2026-12-09' }, change: { t: '深蹲加重', at: '2026-12-01' }, health: { t: '高血壓', at: '2026-12-09' } };
+  const gSee = await guideOf({ known: KN, selfCheck: { kind: 'see', at: '2026-12-01' }, today: '2026-12-09' }), gOk = await guideOf({ known: {}, selfCheck: { kind: 'ok', at: '2026-11-30' }, today: '2026-12-09' }),
+    gOld = await guideOf({ known: {}, selfCheck: { kind: 'ok', at: '2025-11-01' }, today: '2026-12-09' }), gNone = await guideOf({ known: {}, selfCheck: null, today: '2026-12-09' }), gOther = await guideOf({ other: true });
+  const secOf = (t, h) => { const i = t.indexOf(`\n## ${h}\n`); return i < 0 ? '' : t.slice(i + 1, (t.indexOf('\n## ', i + 1) + 1 || t.length + 1) - 1); };
+  check('P13e what is kept comes back with the day each item was said: over three months old is to be checked, "what to change" from an earlier day is asked again; health shows only the self-check result and its day, never text (a health item handed over is ignored)',
+    secOf(gSee, 'What this person has already said') === '## What this person has already said\n\n- 運動的人（例如：78 歲，女性）：78 歲，女性（2026-08-01；over three months ago, check it is still right）\n- 身體狀況、要注意的地方：運動前自我檢查 2026-12-01 不通過\n- 目標：不容易跌倒（2026-12-09）\n- 這次想調整的地方：深蹲加重（2026-12-01；about one plan, ask what to change this time）\n\nUse these as they are and ask only for the rest; check with the person when something may have changed.\n'
+    && !gSee.includes('高血壓') && gSee.indexOf('## What this person') < gSee.indexOf('## Their own pre-exercise self-check') && gSee.indexOf('## Their own pre-exercise self-check') < gSee.indexOf('## Saving the plan') && gSee.endsWith('\n\nBODY'), gSee.slice(0, 2600));
+  const scSee = secOf(gSee, 'Their own pre-exercise self-check'), scOk = secOf(gOk, 'Their own pre-exercise self-check'), scOld = secOf(gOld, 'Their own pre-exercise self-check'), scNone = secOf(gNone, 'Their own pre-exercise self-check');
+  check('P13f the self-check: not passed → remind first that a doctor or physiotherapist should clear exercise, keep any plan cautious and marked as waiting; passed → no need to go through the check again, still ask what to watch for; over a year old → do it again; not done → point to it in the app; each says only the result is kept and not to record illnesses or medicines',
+    ['Done in the app on 2026-12-01 and not passed', 'a doctor or physiotherapist should clear exercise first', 'Before anything else, remind the person of that plainly', 'keep it cautious', 'mark it as waiting for that review'].every(t => scSee.includes(t))
+    && ['Done in the app on 2026-11-30 and passed', 'need not go through the check above again', 'Still ask what to watch for'].every(t => scOk.includes(t)) && !scOk.includes('over a year') && scOld.includes('over a year ago: suggest doing it again')
+    && scNone.includes('Not done yet') && scNone.includes('做自我檢查') && !secOf(gNone, 'What this person has already said') && secOf(gOk, 'What this person has already said').includes('\n- 身體狀況、要注意的地方：運動前自我檢查 2026-11-30 通過\n')
+    && [scSee, scOk, scOld, scNone].every(t => t.includes('The account keeps only this result and its date, not the answers; do not record illnesses or medicines anywhere.')) && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(gSee + gNone), [scSee, scOk, scOld, scNone]);
+  check('P13g planning for someone else: the guide says that person\'s answers and self-check are theirs alone, to ask instead and not to keep them with save_plan_needs, and shows no self-check; for oneself it says to keep the answers',
+    secOf(gOther, 'Planning for someone else').includes('only they can read them') && secOf(gOther, 'Planning for someone else').includes('do not save it with save_plan_needs') && !gOther.includes('## Their own pre-exercise self-check') && !gOther.includes('keep what they said with save_plan_needs')
+    && gNone.includes('When they answer, keep what they said with save_plan_needs (everything but their health), so they are not asked again next time.') && !gNone.includes('## Planning for someone else'), gOther.slice(0, 1600));
+  const spn = byName.save_plan_needs;
+  check('P13h save_plan_needs writes, takes the seven items (no health) and clear, says not to write illnesses or medicines and that only the person can read them; it is the last tool',
+    eq(Object.keys(spn.inputSchema.properties), ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change', 'clear']) && !spn.inputSchema.required && eq(spn.inputSchema.properties.clear.items.enum, ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change', 'all'])
+    && ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'].every(k => spn.inputSchema.properties[k].type === 'string' && spn.inputSchema.properties[k].maxLength === 300)
+    && spn.annotations.readOnlyHint === false && spn.annotations.destructiveHint === false && ['Their health is not kept here', 'Do not write illnesses, diagnoses or medicines into any field', 'Only the person can read these, not family or coaches'].every(t => spn.description.includes(t))
+    && tools[tools.length - 1].name === 'save_plan_needs', spn);
+  actionResult = { saved: true, needs: { who: { t: 'x', at: '2026-12-09' }, goal: { t: 'y', at: '2026-12-09' } }, removed: ['gear'] }; const sp1 = (await tool(A, 'save_plan_needs', { who: 'x', goal: 'y', clear: ['gear'] })).j.result.content[0].text;
+  actionResult = { saved: true, needs: {}, removed: ['who', 'goal'] }; const sp2 = (await tool(A, 'save_plan_needs', { clear: ['all'] })).j.result.content[0].text;
+  calls.length = 0; const sp3 = await tool(A, 'save_plan_needs', { health: '高血壓' }), sp4 = await tool(A, 'save_plan_needs', {});
+  check('P13i save_plan_needs answers with one plain line (what is kept, what was removed), and with nothing to keep or clear (a health field alone counts as nothing) it is an error and the action is not called',
+    sp1.startsWith('Saved in the person\'s own account (only they can read it): 運動的人、目標. Removed: 手邊的器材.\n\n{') && sp2.startsWith('Saved: nothing is kept in the person\'s account any more (removed: 運動的人、目標).\n\n{')
+    && [sp3, sp4].every(x => x.j.result.isError === true && /^Nothing was saved\. Give at least one of who, goal, freq, mins, gear, avoid, change, or clear\./.test(x.j.result.content[0].text)) && calls.length === 0, [sp1, sp2, sp3.j.result, sp4.j.result]);
   actionResult = { ok: true, saved: true, plan: { id: 'plan_1', title: '第 1 週', weekOf: '2026-12-07', sessions: ['A'] }, replaced: false, exercises: { added: [], updated: [] }, scheduled: [['2026-12-12', 'A']], skipped: [], recorded: [['2026-12-05', 'A']], skippedDone: [], warnings: [], matched: [], created: [], similar: [] };
   const sv = await tool(A, 'add_plan', { plan: P, schedule: ['2026-12-12'] }), svT = sv.j.result.content[0].text;
   actionResult = { ok: true, saved: false, dryRun: true, warnings: [], plan: { title: '第 1 週', weekOf: '2026-12-07', sessions: [{ title: 'A', items: 1 }] }, matched: [], created: [], similar: [] };
@@ -609,7 +642,7 @@ async function e2e(D) {
   check('E1 a person goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
     refusedReg.status === 400 && loc.startsWith(O + '/#/connect?req=hgq_') && A.al.status === 200 && A.tok.status === 200 && /^hgt_/.test(A.access) && /^hgr_/.test(A.refresh) && wrongProof.status === 400, [A.al.status, A.tok.status, wrongProof.status]);
   const ini = await rpc(A.access, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), ready = await rpc(A.access, { jsonrpc: '2.0', method: 'notifications/initialized' }), tl = await rpc(A.access, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its sixteen tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 16 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
+  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its seventeen tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 17 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
   const eIcons = await iconsServed(ini.j.result.serverInfo, path.join(REPO, 'icons'));
   check('E2b on this server the introduction points at its own address, and each icon it names is really there: 200, the right type, the same bytes as the repo\'s icons/ (the site\'s favicon set)',
     infoOk(ini.j.result.serverInfo, O, D.VERSION) && eIcons.length === 3 && eIcons.every(x => x.status === 200 && (x.type || '').split(';')[0] === x.want && x.same), eIcons);
@@ -678,6 +711,32 @@ async function e2e(D) {
   const B = await connect(bao);
   const bPlans = await run(B.access, 'list_plans', {}), bAnn = await run(B.access, 'get_logs', { who: '小安' }), bAsg = await run(B.access, 'assign_plan', { plan, room: '週六班', to: ['all'] });
   check('E11 the student has their own (empty) account, cannot read the coach in a classroom that is not open, and cannot assign', B.tok.status === 200 && !bPlans.err && !JSON.stringify(bPlans.data).includes(plan.title) && bAnn.err && bAsg.err, [bPlans.text && bPlans.text.slice(0, 120), bAnn.text, bAsg.text]);
+  /* 排課表之前要知道的事：阿寶自己說的存在阿寶的帳號裡（own/needs），自我檢查的結果是網頁存的（own/selfCheck）；教練（看得到阿寶的紀錄）也看不到這些 */
+  const tdy = todayIn('Asia/Taipei'), needsPath = `users/${bao.uid}/own/needs`, rawRead = (who, op) => call('POST', '/api/read', { body: { ops: [op] }, cookie: who.cookie, origin: O });
+  const nG0 = await run(B.access, 'get_guide', {});
+  const nS1 = await run(B.access, 'save_plan_needs', { who: '78 歲，女性', goal: '腿有力一點', gear: '椅子、彈力帶', avoid: '不要跳' }), nD1 = await e.readAs(bao, { get: needsPath });
+  check('E11-1 a person\'s first guide asks for everything, says to keep the answers with save_plan_needs and that the self-check is not done; save_plan_needs keeps the four answers in their own account, each with today\'s date (the site\'s day), stored like other records',
+    !nG0.err && !nG0.text.includes('What this person has already said') && nG0.text.includes('keep what they said with save_plan_needs') && nG0.text.includes('## Their own pre-exercise self-check\n\nNot done yet.')
+    && !nS1.err && nS1.text.startsWith('Saved in the person\'s own account (only they can read it): 運動的人、目標、手邊的器材、要避開的動作.') && !!nD1 && eq(Object.keys(nD1.data).sort(), ['_s', '_u', 'd', 'id']) && nD1.data.id === 'needs'
+    && eq(JSON.parse(nD1.data.d), { v: 1, items: { who: { t: '78 歲，女性', at: tdy }, goal: { t: '腿有力一點', at: tdy }, gear: { t: '椅子、彈力帶', at: tdy }, avoid: { t: '不要跳', at: tdy } } }), [nG0.text.slice(0, 200), nS1.text, nD1 && nD1.data]);
+  await e.commitAs(bao, [{ set: `users/${bao.uid}/own/selfCheck`, data: { id: 'selfCheck', d: JSON.stringify({ at: day(-3), kind: 'see' }), _u: Date.now(), _s: { $serverTime: true } } }]);
+  const nG1 = await run(B.access, 'get_guide', {});
+  check('E11-2 the next guide starts from what was kept (with its day) and from the self-check the page saved: not passed, so a doctor or physiotherapist first and a cautious plan',
+    !nG1.err && ['- 運動的人（例如：78 歲，女性）：78 歲，女性（' + tdy + '）', `- 身體狀況、要注意的地方：運動前自我檢查 ${day(-3)} 不通過`, '- 目標：腿有力一點（' + tdy + '）', '- 手邊的器材：椅子、彈力帶（' + tdy + '）', '- 要避開的動作：不要跳（' + tdy + '）',
+      `Done in the app on ${day(-3)} and not passed`, 'Before anything else, remind the person of that plainly'].every(t => nG1.text.includes(t)) && !nG1.text.includes('Not done yet'), nG1.text.slice(0, 3000));
+  const peek = [await rawRead(an, { get: needsPath }), await rawRead(an, { get: `users/${bao.uid}/own/selfCheck` }), await rawRead(an, { list: `users/${bao.uid}/own` })], aboutBao = await run(A.access, 'get_guide', { who: '阿寶' }), baoLogs = await run(A.access, 'get_logs', { who: '阿寶' });
+  check('E11-3 the coach, who can read the student\'s records, cannot read these (403), and the coach\'s guide about the student shows none of it: it says to ask, and not to keep it with save_plan_needs',
+    peek.every(x => x.status === 403) && !baoLogs.err && !aboutBao.err && aboutBao.text.includes('## Planning for someone else') && !/腿有力一點|不要跳|不通過|pre-exercise self-check/.test(aboutBao.text), [peek.map(x => x.status), aboutBao.text.slice(0, 200)]);
+  const nS2 = await run(B.access, 'save_plan_needs', { goal: '不容易跌倒', clear: ['avoid'] }), nD2 = JSON.parse((await e.readAs(bao, { get: needsPath })).data.d);
+  const nBad = [await run(B.access, 'save_plan_needs', { health: '高血壓' }), await run(B.access, 'save_plan_needs', { clear: ['health'] }), await run(B.access, 'save_plan_needs', { goal: '字'.repeat(301) })], nD3 = JSON.parse((await e.readAs(bao, { get: needsPath })).data.d);
+  check('E11-4 one answer changes and one is removed, the rest stay as they were; a health field, an unknown item or an answer over 300 characters is refused and changes nothing',
+    !nS2.err && /Removed: 要避開的動作\./.test(nS2.text) && eq(Object.keys(nD2.items), ['who', 'goal', 'gear']) && nD2.items.goal.t === '不容易跌倒' && nD2.items.who.t === '78 歲，女性' && nBad.every(x => x.err && x.text.startsWith('Nothing was saved.')) && eq(nD3, nD2),
+    [nS2.text, nD2, nBad.map(x => x.text)]);
+  const nS3 = await run(B.access, 'save_plan_needs', { clear: ['all'] }), nD4 = await e.readAs(bao, { get: needsPath }), nG2 = await run(B.access, 'get_guide', {});
+  check('E11-5 removing everything deletes the document; the guide then has only the self-check result',
+    !nS3.err && nS3.text.startsWith('Saved: nothing is kept in the person\'s account any more (removed: 運動的人、目標、手邊的器材).') && nD4 === null
+    && nG2.text.includes(`- 身體狀況、要注意的地方：運動前自我檢查 ${day(-3)} 不通過`) && !nG2.text.includes('- 運動的人（例如'), [nS3.text, nD4]);
+
   /* 課表以外的運動 */
   const today0 = todayIn('Asia/Taipei'), acts = async u => list(u, `users/${u.uid}/activities`);
   const told = await run(A.access, 'add_activities', { activities: [{ type: 'running', durationSec: 1800, distanceM: 5000, avgHr: 142, note: '河濱慢跑' }] });
@@ -792,7 +851,8 @@ async function e2e(D) {
     sessions: [{ title: '甲', items: [{ exerciseId: '坐到站', sets: 3, reps: 10 }, { exerciseId: 'Wall Push-up', sets: 2, reps: 8 }, { exerciseId: '棒式', sets: 2, durationSec: 20 }] }] }, schedule: [{ date: day(3), session: 1 }], done: [{ date: day(-2), session: 1 }] });
   const tEx1 = await recsOf(ting, 'exercises'), tPlans1 = await recsOf(ting, 'plans'), tLogs1 = await recsOf(ting, 'logs'), fd = first.data || {};
   check('E18 add_plan as the first and only call of a new connection, with the exercises given by name only: the plan is saved with its exercises, the day on the calendar and the day already done, and the answer opens with one plain line saying so (the JSON follows after an empty line); a name used in a session but defined nowhere becomes an exercise of its own, with a warning (statements: ' + first.n + ')',
-    !first.err && new RegExp('^Saved: the plan "第一句話就存的課表" \\(week of \\d{4}-\\d\\d-\\d\\d\\) is now in the person\'s account\\. Sessions \\(1\\): 甲\\. On the calendar: ' + day(3) + ' 甲\\. Recorded as done: ' + day(-2) + ' 甲\\.\\n\\n\\{').test(first.text)
+    !first.err && new RegExp('^Saved: the plan "第一句話就存的課表" \\(week of \\d{4}-\\d\\d-\\d\\d\\) is now in the person\'s account\\. Sessions \\(1\\): 甲\\. On the calendar: ' + day(3) + ' 甲\\. Recorded as done: ' + day(-2) + ' 甲\\. It still leaves out \\(only a reminder; it was saved anyway\\): 做什麼: 沒有平衡動作; 多久練一次: 「甲」還沒排星期幾; 多費力: 3 個動作都沒寫用多重，或做完該有多累; 怎麼往上加: 沒寫什麼時候加、一次加多少\\. The app shows the person the same list\\. [^\\n]+\\n\\n\\{').test(first.text)
+    && eq((fd.gaps || []).map(g => g.key), ['what', 'freq', 'load', 'prog'])
     && fd.ok === true && fd.saved === true && eq(fd.matched, []) && eq(fd.created, [{ id: idSit, name: '坐到站' }, { id: 'wall-push-up', name: 'Wall Push-up' }, { id: idPlank, name: '棒式' }]) && eq(fd.similar, []) && fd.warnings.some(w => w.startsWith('「棒式」只有名稱'))
     && /^ex-[a-z0-9]{7}$/.test(idSit) && idSit !== idPlank && eq(tEx1.map(x => x.id).sort(), [idSit, idPlank, 'wall-push-up'].sort()) && eq(tEx1.find(x => x.id === idSit).cues, ['膝蓋對腳尖'])
     && tPlans1.length === 1 && eq(tPlans1[0].sessions[0].items.map(i => i.exerciseId), [idSit, 'wall-push-up', idPlank]) && tLogs1.length === 1 && tLogs1[0].date === day(-2) && tLogs1[0].status === 'done' && first.n < 50 && first.q <= 40,
@@ -802,8 +862,18 @@ async function e2e(D) {
   const tEx2 = await recsOf(ting, 'exercises'), tPlan2 = (await recsOf(ting, 'plans')).find(p => p.title === '第二份：名稱寫法不一樣') || { sessions: [{ items: [] }] }, sd = second.data || {};
   check('E19 a second plan that names the same exercises differently (other ids, other spelling) reuses the ones already there instead of adding them twice, and says which were matched and which were created; a new name that is a common synonym of an existing exercise is created as written and only pointed out, in the first line too, for the person to decide (statements: ' + second.n + ')',
     !second.err && eq(sd.matched, [{ given: '坐到站', id: idSit, name: '坐到站', by: 'name' }, { given: 'wall push up', id: 'wall-push-up', name: 'Wall Push-up', by: 'name' }]) && eq(sd.created, [{ id: idFlat, name: '平板支撐' }]) && eq(sd.similar, [{ given: '平板支撐', id: idPlank, name: '棒式' }])
-    && second.text.split('\n')[0].endsWith('Possibly the same exercise as one the person already has: 平板支撐 and 棒式. Ask the person; when they say it is the same, call set_exercise_names with same_as.')
+    && second.text.split('\n')[0].includes('Possibly the same exercise as one the person already has: 平板支撐 and 棒式. Ask the person; when they say it is the same, call set_exercise_names with same_as. It still leaves out (only a reminder; it was saved anyway): ')
     && tEx2.length === 4 && eq(tPlan2.sessions[0].items.map(i => i.exerciseId), [idSit, 'wall-push-up', idFlat]) && second.n < 50, [second.text, tEx2.map(x => [x.id, x.name]), second.n]);
+  /* 這份課表還缺什麼（M15）：跟網頁編輯課表最上面那一塊同一份檢查；寫清楚的課表就不提；只是檢查（dry_run）也說；get_guide 先講會檢查什麼 */
+  const fullPlan = { title: '寫清楚的課表', notes: '每個動作都能輕鬆做完，下一週多做 2 下。', exercises: [{ name: '坐到站', bodyParts: ['大腿前側'] }, { name: '扶椅單腳站', bodyParts: ['平衡'] }],
+    sessions: [{ title: '丙', day: 'mon', items: [{ exerciseId: '坐到站', sets: 2, reps: 10, note: '做完還能再做兩三下' }, { exerciseId: '扶椅單腳站', sets: 2, durationSec: 20, perSide: true }] },
+      { title: '丁', day: 'thu', items: [{ exerciseId: '坐到站', sets: 2, reps: 10, weightKg: 1 }] }] };
+  const gFull = await run(T.access, 'add_plan', { plan: fullPlan, dry_run: true }), gThin = await run(T.access, 'add_plan', { plan: { ...fullPlan, notes: '' }, dry_run: true }), gGuide = await run(T.access, 'get_guide', {});
+  check('E19c add_plan checks what the plan still leaves out the way the app does (only a reminder): nothing to say for a plan that spells everything out, the missing items in the first line otherwise, also for dry_run; get_guide says beforehand what is checked',
+    !gFull.err && eq(gFull.data.gaps, []) && !gFull.text.includes('It still leaves out')
+    && !gThin.err && eq(gThin.data.gaps, [{ key: 'prog', label: '怎麼往上加', text: '沒寫什麼時候加、一次加多少' }]) && gThin.text.split('\n')[0].endsWith('Call add_plan again without dry_run to save it. It still leaves out (only a reminder; it can still be saved): 怎麼往上加: 沒寫什麼時候加、一次加多少. The app shows the person the same list. Go over these with the person, then call add_plan again with the same title and week to replace it.')
+    && ['add_plan also checks the plan the way the app does and lists what it still leaves out', 'at least one strength and one balance exercise', 'at most 15 repetitions and at most 3 sets', 'strength on 2 to 3 different days a week', 'when and by how much to progress'].every(t => gGuide.text.includes(t)),
+    [gFull.text.slice(0, 300), gThin.text.slice(0, 600)]);
   const stRows = d => (((d || {}).strength) || []).map(x => [x.exerciseId, x.name, x.date]).sort((x, y) => x[0].localeCompare(y[0])), keepT0 = [await rawOf(ting, 'logs'), await rawOf(ting, 'plans')];
   const tb0 = await run(T.access, 'get_bests', { type: 'strength' });
   const same = await run(T.access, 'set_exercise_names', { exercise: '平板支撐', same_as: '棒式' }), sameAgain = await run(T.access, 'set_exercise_names', { exercise: idFlat, same_as: idPlank });

@@ -6,7 +6,7 @@
 import { fail, docId, autoId } from './store.mjs';
 import { loadPeople, findPerson, findRoom, FAM_ROOM } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
-import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } from './plan-format.mjs';
+import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf } from './bests.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
@@ -109,9 +109,57 @@ export async function summary(session, { who, weeks } = {}, { cli = false } = {}
 export async function guide(session, { who, days } = {}, { cli = false } = {}) {
   const n = days != null && days !== '' ? intArg(days, 'days', 1, 365, cli) : 14;
   const p = await target(session, who);
-  const [ex, lg] = await Promise.all([loadStore(session, p.uid, 'exercises'), loadStore(session, p.uid, 'logs')]);
+  const [ex, lg, mine] = await Promise.all([loadStore(session, p.uid, 'exercises'), loadStore(session, p.uid, 'logs'), p.me ? needs(session) : null]);
   const exMap = mapOf(ex.records), own = new Map([...exMap].filter(([id]) => canonId(id, exMap) === id));
-  return { text: promptText({ exercises: own, logs: canonLogs(lg.records, exMap), days: n, today: session.today() }) + otherNamesText(exMap) };
+  const text = promptText({ exercises: own, logs: canonLogs(lg.records, exMap), days: n, today: session.today() }) + otherNamesText(exMap);
+  /* 自己的：帳號裡存的那幾項和自我檢查的結果。別人的存在那個人自己的帳號裡，只有本人讀得到（other：要問） */
+  return mine ? { text, known: mine.needs, selfCheck: mine.selfCheck, today: session.today() } : { text, other: true };
+}
+
+/* ---------- 排課表之前要知道的事：存在本人的帳號裡（users/{uid}/own/needs），只有本人讀得到，家人、教練都看不到 ----------
+   七項是本人說的話，每一項記著是哪一天說的（AI 拿來判斷是不是太久了、要再問）。
+   身體狀況不存文字（不記病名、用藥）：只看網頁上運動前自我檢查的最後結果 users/{uid}/own/selfCheck = { at, kind }（ok 通過、see 不通過），
+   不記哪一題答「是」。那一份是網頁存的，這裡只讀 */
+export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];
+export const NEED_MAX = 300;
+const NEEDS_PATH = uid => `users/${uid}/own/needs`, CHECK_PATH = uid => `users/${uid}/own/selfCheck`;
+const inner = d => { try { const v = d && typeof d.d === 'string' ? JSON.parse(d.d) : null; return isObj(v) ? v : null; } catch (e) { return null; } };
+function needsOf(d) {
+  const v = inner(d), items = v && isObj(v.items) ? v.items : {}, out = {};
+  for (const k of NEED_KEYS) { const x = items[k]; if (isObj(x) && typeof x.t === 'string' && x.t.trim() && isYmd(x.at)) out[k] = { t: x.t.trim().slice(0, NEED_MAX * 2), at: x.at }; }
+  return out;
+}
+function selfCheckOf(d) { const v = inner(d); return v && isYmd(v.at) && (v.kind === 'ok' || v.kind === 'see') ? { kind: v.kind, at: v.at } : null; }
+/* 讀自己的那一份：還不認得 own 的網站（比較舊的版本）回「沒有權限」，就當作沒有 */
+const ownDoc = (session, path) => session.getDoc(path).catch(e => { if (e && e.code === 'permission-denied') return null; throw e; });
+/** 帳號裡存的：七項（各自是哪一天說的）和自我檢查的結果（沒做過是 null）。只讀自己的 */
+export async function needs(session) {
+  const me = session.uid;
+  const [n, c] = await Promise.all([ownDoc(session, NEEDS_PATH(me)), ownDoc(session, CHECK_PATH(me))]);
+  return { needs: needsOf(n), selfCheck: selfCheckOf(c) };
+}
+/** 存起來：set = { who: '…', … }（每一項記今天；一樣的字再存一次＝本人確認過還是這樣，日期也換成今天；空字串＝拿掉），clear = 要拿掉的項目（'all' 是全部）。
+    全部拿掉之後就把那份文件刪掉 */
+export async function needsSave(session, { set, clear } = {}, { cli = false } = {}) {
+  const me = session.uid, today = session.today();
+  const given = isObj(set) ? Object.entries(set).filter(([, v]) => v != null) : [], drop = (Array.isArray(clear) ? clear : clear == null || clear === '' ? [] : [clear]).map(String);
+  const unknown = [...given.map(([k]) => k), ...drop.filter(k => k !== 'all')].filter(k => !NEED_KEYS.includes(k));
+  if (unknown.length) throw fail('usage', `不認得：${unknown.join('、')}。可以存的是 ${NEED_KEYS.join('、')}（身體狀況不存，只看自我檢查的結果）。`);
+  if (!given.length && !drop.length) throw fail('usage', `至少給一項（${NEED_KEYS.join('、')}），或用 ${arg(cli, 'clear')} 拿掉。`);
+  const cur = needsOf(await ownDoc(session, NEEDS_PATH(me))), next = drop.includes('all') ? {} : { ...cur };
+  for (const k of drop) delete next[k];
+  for (const [k, v] of given) {
+    if (typeof v !== 'string') throw fail('usage', `${k} 要是一段文字。`);
+    const t = v.replace(/\s+/g, ' ').trim();
+    if ([...t].length > NEED_MAX) throw fail('usage', `${k} 最多 ${NEED_MAX} 個字。`);
+    if (t) next[k] = { t, at: today }; else delete next[k];
+  }
+  const items = Object.fromEntries(NEED_KEYS.filter(k => next[k]).map(k => [k, next[k]]));
+  const removed = NEED_KEYS.filter(k => cur[k] && !items[k]);
+  await session.commit([Object.keys(items).length
+    ? { set: NEEDS_PATH(me), data: { id: 'needs', d: JSON.stringify({ v: 1, items }), _u: Date.now() }, serverTime: ['_s'] }
+    : { delete: NEEDS_PATH(me) }]);
+  return { saved: true, needs: items, removed };
 }
 
 /* ---------- 課表從哪裡來、排到哪幾天 ---------- */
@@ -191,7 +239,9 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   const names = resolvePlanExercises(raw, exMap);
   const v = check(names.plan, exMap, today);
   const warnings = [...(v.warnings || []), ...names.bare.map(n => `「${n}」只有名稱，沒有寫訓練部位和做法，先照名稱建了一個動作；之後可以在網頁的動作庫補上，或把它的定義寫在 exercises 裡再存一次。`)];
+  /* 這份課表還缺什麼（跟網頁編輯課表最上面「還缺 N 項」同一份檢查）：只提醒，照樣存 */
   if (dryRun) return { ok: true, saved: false, dryRun: true, warnings, plan: { title: v.plan.title, weekOf: v.plan.weekOf, sessions: v.plan.sessions.map(se => ({ title: se.title, ...(se.day ? { day: se.day } : {}), items: se.items.length })) },
+    gaps: planGaps(v.plan, id => exMap.get(id) || [...v.defs.values()].find(d => v.idMap.get(d.id) === id)),
     matched: names.matched, created: names.created, similar: names.similar };
   const w = planWrites(v, { exercises: exMap, plans: pl.records, now: new Date() }), p = w.plan;
   const days = resolveDays(p, dates, 'date', cli), past = resolveDays(p, done, 'done', cli);
@@ -221,7 +271,7 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   }
   await session.commit(writes);
   return { ok: true, saved: true, plan: outline(p), replaced: !!w.replaced, exercises: { added: w.exercisesNew.map(e => e.id), updated: [...touched.keys()].filter(id => exMap.has(id)) },
-    scheduled: sched.scheduled, skipped: sched.skipped, recorded: rec.recorded, skippedDone: rec.skipped, warnings,
+    scheduled: sched.scheduled, skipped: sched.skipped, recorded: rec.recorded, skippedDone: rec.skipped, warnings, gaps: planGaps(p, id => touched.get(id) || exMap.get(id)),
     matched: names.matched, created: w.exercisesNew.map(e => ({ id: e.id, name: e.name })), similar: names.similar };
 }
 
