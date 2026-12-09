@@ -21,12 +21,6 @@ const HELP = () => {
     const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號');
     return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0 }; };
 };
-/* 整頁換到別的地方再回來之後（換帳號經過 Google），cdp.js 裝的小工具不在了：等新的那一頁開好，裝回去用得到的幾個 */
-const INJ = () => { window.__toasts = []; const t0 = window.toast; window.toast = (...a) => { window.__toasts.push(String(a[0])); return t0(...a); }; const sl = ms => new Promise(r => setTimeout(r, ms));
-  window.__t = { sleep: sl, find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text),
-    click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); b.click(); await sl(300); },
-    modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; }, go: async hash => { location.hash = hash; await sl(350); },
-    overflow: () => document.documentElement.scrollWidth - document.documentElement.clientWidth, lastToast: () => window.__toasts[window.__toasts.length - 1] || '' }; };
 const b64u = s => Buffer.from(s).toString('base64url');
 (async () => {
   // 假的 Google：授權那一頁直接答應，換身分的時候給 G.who 那個人（「換帳號」整趟走一次用）
@@ -153,7 +147,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await A.ev(() => { __t.find('換帳號').click(); });
   let back = null;
   for (let i = 0; i < 150 && !back; i++) { await new Promise(r => setTimeout(r, 100)); back = await A.ev(() => !window.__t && typeof S !== 'undefined' && typeof cloud !== 'undefined' && cloud.state === 'in' && !!document.querySelector('#main > *')).catch(() => false); }
-  await A.ev(INJ); await help(A);
+  await A.inject(); await help(A);   // 整頁換過一次（經過 Google），把 cdp.js 的小工具裝回去
   const sw = await A.ev(() => ({ hash: location.hash, email: cloud.user && cloud.user.email, h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), btns: [...document.querySelectorAll('#main .cli-card > .row button')].map(b => b.textContent).join('|'), kept: sessionStorage.getItem('hgBack') }));
   const trip = srv.seen.slice(before).map(x => `${x.method} ${x.url.split('?')[0]}`), au = G.auths[gBefore] || {};
   check('N16 "switch account" signs this site out, goes to Google with the account chooser, and comes back to the very same connect link signed in as the chosen account, ready to allow',
@@ -189,7 +183,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await A.ev(() => { [...document.querySelectorAll('#main button')].find(b => b.textContent === '允許').click(); });
   await waitGot(zN + 1);
   const zAllow = calls.filter(c => c.path === '/api/connect/allow').pop();
-  check('N8 an account that is not on the family list (only Google sign-in decides who gets in) gets the usual question with its own account, and "allow" connects that account (and signing out forgot the previous account\'s list)', v.h === '連接 AI 應用程式|讓「Claude」用這個帳號？' && /stranger@example\.com/.test(v.text) && v.btns === '不要|允許'
+  check('N8 an account that is not on the family list (only Google sign-in decides who gets in) gets the usual question with its own account, and "allow" connects that account (and signing out forgot the previous account\'s list)', v.h === '連接 AI 應用程式|讓「Claude」用這個帳號？' && /stranger@example\.com/.test(v.text) && v.btns === '換帳號|不要|允許'
     && got.length === zN + 1 && /code=c0de/.test(got[zN].url) && zAllow && zAllow.uid === zUid && out.kv === null && out.links === null, { h: v.h, btns: v.btns, out, got: got.slice(zN), zAllow });
   const errs = A.errs.filter(e => !/permission-denied|invalid-argument|unavailable|403|404|400|Failed to load resource|ERR_EMPTY_RESPONSE/.test(e));
   check('NZ no unexpected page errors', errs.length === 0, errs);
