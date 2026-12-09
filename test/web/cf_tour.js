@@ -95,7 +95,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await step(A, 'finish', 'T18 time up: the bubble moves to "做完這一組" by itself', t => t.hit === '做完這一組' && t.text === '時間到了，按「做完這一組」。', 'tap', 'tour2-d04e-finish-1728');
   await step(A, 'keep', 'T19 the clip just recorded plays where the photo was; the hole is on "留下"', t => t.hit === '留下' && /剛剛錄的/.test(t.text), 'tap', 'tour2-d04f-keep-1728');
   await step(A, 'done', 'T20 kept ("留下了"); the hole is on "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit) && t.text === '按「完成今天的訓練」。', 'tap', 'tour2-d04g-done-1728');
-  await step(A, 'refl', 'T21 the finish page: the hole is on the "錄今天的心得" box, with "下一步" (no need to record)', t => /錄今天的心得/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d04h-reflection-1728');
+  await step(A, 'refl', 'T21 the finish page: the hole is on the reflection box ("錄影片" / "錄聲音"), with "下一步" (no need to record)', t => /錄影片.*錄聲音/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d04h-reflection-1728');
   await step(A, 'records', 'T22 fourth part: "紀錄" in the side bar', t => t.hit === '紀錄' && eq(t.dots, [5, 4]), 'tap', 'tour2-d05a-records-nav-1728');
   await step(A, 'ball', 'T23 on 紀錄 the hole is on today\'s ball, 呼吸, with its small camera', t => /^呼吸/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d05b-ball-1728');
   r = await A.ev(() => !!document.querySelector('#main .rdone-it .rvid-mark'));
@@ -178,7 +178,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await step(C, 'finish', 'P10 "做完這一組"', t => t.hit === '做完這一組', 'tap', 'tour2-p04e-finish-390');
   await step(C, 'keep', 'P11 "留下"', t => t.hit === '留下', 'tap', 'tour2-p04f-keep-390');
   await step(C, 'done', 'P12 "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit), 'tap', 'tour2-p04g-done-390');
-  await step(C, 'refl', 'P13 the reflection box', t => /錄今天的心得/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
+  await step(C, 'refl', 'P13 the reflection box', t => /錄影片.*錄聲音/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
   await step(C, 'records', 'P14 on a phone it is the finish page\'s own "看紀錄"', t => t.hit === '看紀錄' && t.text === '按「看紀錄」看看今天做的。', 'tap', 'tour2-p05a-records-390');
   await step(C, 'ball', 'P15 today\'s ball', t => /^呼吸/.test(t.hit), '下一步', 'tour2-p05b-ball-390');
   await step(C, 'about', 'P16 "說明" in the top bar, "完成"', t => t.hit === '說明' && eq(t.btns, ['完成']), '完成', 'tour2-p06-about-390');

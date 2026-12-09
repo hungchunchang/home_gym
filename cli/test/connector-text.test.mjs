@@ -62,8 +62,8 @@ test('以後要帶出「這個人已經說過的」：交給 known 就多一段�
   assert.equal(intakeText(), intakeText({}));
 });
 
-test('十六個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
-  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_activities', 'set_exercise_names']);
+test('十八個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
+  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_exercise_names']);
   assert.ok(toolList().every(t => !('run' in t) && !('say' in t) && !('fails' in t)));
   const add = tool('add_plan').description, guide = tool('get_guide').description;
   for (const s of ['first and only call', 'no other tool has to be called before it', 'names are matched to the exercises already in the person\'s library', 'ask the person for whatever is missing instead of making it up', 'say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check)', 'begins with one line saying whether the plan was saved', 'doctor, physical therapist or qualified coach']) assert.ok(add.includes(s), s);
@@ -121,7 +121,7 @@ test('連上的時候給 AI 的那段話：存課表不用先叫別的、動作�
   for (const s of ['To save a plan, call add_plan: no other call is needed before it', 'names are matched to the exercises the person already has', 'do not call list_exercises or list_plans just to add a plan', 'get_guide is optional',
     'Before you design or change a plan, make sure you know', 'ask the person for whatever is missing in one message instead of making it up', 'skip the questions when they only want their own notes saved as written', 'set_exercise_names',
     'Check as well, in your own words, whether their health or symptoms (a heart condition, chest pain, dizziness or fainting, a bone or joint problem, a recent operation or fall) mean a doctor or physiotherapist should clear exercise first, and say so plainly when they do',
-    'get_day', 'add_workout_note', 'get_activities', 'add_activities', 'get_bests', 'screenshot',
+    'get_day', 'add_workout_note', 'get_notes', 'add_exercise_note', 'get_activities', 'add_activities', 'get_bests', 'screenshot',
     'A plan written by an AI can be wrong or unsuitable for this person\'s age, medical history and condition', 'a doctor, physical therapist or qualified coach should look at it before they follow it',
     'stop training and seek medical care if they feel chest pain, dizziness, breathlessness or sharp joint pain', 'Do not give medical advice.']) assert.ok(t.includes(s), s);
   assert.ok(!/call get_guide first/.test(t) && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(t));

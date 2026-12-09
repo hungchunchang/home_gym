@@ -247,7 +247,7 @@ export const TOOLS = [
   {
     name: 'get_day',
     title: 'Get one day: what was planned and what was done',
-    description: 'Returns one day, today when no date is given: which day today is, the session scheduled for that day, and that day\'s workout records with the sets actually done and the notes already written. Call this first when the person wants to talk about today\'s workout or reflect on it.',
+    description: 'Returns one day, today when no date is given: which day today is, the session scheduled for that day, that day\'s workout records with the sets actually done and the notes already written, and the text notes written on exercises that day. Call this first when the person wants to talk about today\'s workout or reflect on it.',
     inputSchema: obj({ date: { type: 'string', pattern: YMD, description: 'The day, YYYY-MM-DD. Today when left out.' }, who: WHO }),
     annotations: READ,
     run: (a, s, x) => a.day(s, { date: text(x.date), who: text(x.who) }),
@@ -274,6 +274,20 @@ export const TOOLS = [
     inputSchema: obj({ who: WHO, type: { type: 'string', enum: ACTIVITY_TYPES, description: 'Only this kind of activity. strength gives the bests of the exercises in the workout plans.' } }),
     annotations: READ,
     run: (a, s, x) => a.bests(s, { who: text(x.who), type: text(x.type) }),
+  },
+  {
+    name: 'get_notes',
+    title: 'Read text notes on exercises',
+    description: 'Returns text notes, newest first, of the signed-in person or of someone they can see (who). Every note belongs to one exercise and one day. Two kinds come back: notes written during a workout (the exercise\'s note in that workout record, the same notes add_workout_note writes) and notes written at other times (on the exercise\'s page in the app, or saved with add_exercise_note). Voice and video notes stay in the app with their owner and are not returned. Read them before giving advice about an exercise, to see what the person noticed before.',
+    inputSchema: obj({
+      who: WHO,
+      exercise: { type: 'string', description: 'Only the notes on this exercise: its id or name.' },
+      since: { type: 'string', pattern: YMD, description: 'First day, YYYY-MM-DD.' },
+      until: { type: 'string', pattern: YMD, description: 'Last day, YYYY-MM-DD.' },
+      limit: { type: 'integer', minimum: 1, maximum: 500, description: 'At most this many notes. 50 when left out.' },
+    }),
+    annotations: READ,
+    run: (a, s, x) => a.notesList(s, { who: text(x.who), exercise: text(x.exercise), since: text(x.since), until: text(x.until), limit: int(x.limit) }),
   },
   {
     name: 'add_plan',
@@ -347,6 +361,21 @@ export const TOOLS = [
         if (e && e.code === 'not-found' && e.what === 'log') e.message += ' Record that day\'s workout first with add_past_workouts (or add_plan with done), then call add_workout_note again.';
         throw e;
       }
+    },
+  },
+  {
+    name: 'add_exercise_note',
+    title: 'Add a text note on an exercise',
+    description: 'Saves one short text note on an exercise in the signed-in person\'s own library, for one day (today when left out; not a day still to come). Use it when the person tells you something worth keeping about one exercise outside a finished workout: a cue that helped, a discomfort, what to try next time. Write what they said in their own language, in one or two plain sentences. It shows in the app with that exercise\'s other notes, marked as written by AI, the next time it syncs; family members and a coach who can see the person\'s records can read it too. It only adds a note: notes cannot be changed or deleted here. For notes on a finished workout use add_workout_note.',
+    inputSchema: obj({
+      exercise: { type: 'string', description: 'The exercise: its id or name in the person\'s library (see list_exercises).' },
+      text: { type: 'string', maxLength: 2000, description: 'The note.' },
+      date: { type: 'string', pattern: YMD, description: 'The day the note belongs to, YYYY-MM-DD. Today when left out.' },
+    }, ['exercise', 'text']),
+    annotations: WRITE,
+    run: (a, s, x) => {
+      if (!text(x.exercise) || !text(x.text)) throw bad('Give exercise (its id or name) and text (the note).');
+      return a.noteAdd(s, { exercise: text(x.exercise), text: text(x.text), date: text(x.date) });
     },
   },
   {

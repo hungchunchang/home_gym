@@ -27,7 +27,7 @@ const HELP = () => {
       clip: vids.length ? { two: !!q('#main .rs-two'), chips: all('#main .rs-chip').map(x => x.textContent), srcs: vids.map(v => (v.getAttribute('src') || '').split(':')[0]), rates: vids.map(v => v.playbackRate), muted: vids.every(v => v.muted), loop: vids.every(v => v.loop) } : null,
       acts: all('#main .rs-acts .btn').map(b => [b.textContent.trim(), b.disabled, b.getAttribute('aria-pressed')]),
       head: (q('#main .rest-title') || q('#main .rs-done-h') || q('#main .tr-set') || {}).textContent || null, of: (q('#main .tr-panel .tr-of') || {}).textContent || null,
-      links: all('#main .tr-links .btn').map(b => b.textContent.trim()), foot: !!q('#main .tr-foot'), old: /用自己的話|把重點說一次/.test(q('#main').textContent),
+      links: all('#main .tr-links .btn').map(b => b.textContent.trim()), quick: all('#main .nt-quick button').map(b => b.textContent.trim()), foot: !!q('#main .tr-foot'), old: /用自己的話|把重點說一次/.test(q('#main').textContent),
       split: !!q('#main .tr-split'), rest: !!q('#main .tr-rest'), stageR: r(q('#main .tr-media .vp-stage')), capR: r(q('#main .tr-media .vp-cap')),
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
@@ -112,8 +112,8 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   // ---------- 5. 和上次比（以前的訓練錄過這個動作） ----------
   const OLD = await ev(async id => { const m = await __oldClip(id, '2026-12-02T02:00:00.000Z'); return { id: m.id, md: `${new Date(m.recordedAt).getMonth() + 1}/${new Date(m.recordedAt).getDate()}` }; }, ids.sq);
   r = await ev(async () => { await __press(__big()); await __wait(() => document.querySelector('#main .rs-live')); await __t.sleep(500); await __press(__big()); return __wait(() => !__act('留下').disabled); });
-  check('R10 the last set has no rest: the same review comes first — "做完了", "3 組，每組 5 下", one big "下一個動作" with the next exercise\'s name, and 修改這幾組 / 寫文字筆記; no separate "say the key points" page any more',
-    r.phase === 'wrap' && r.split && r.head === '做完了' && r.of === '3 組，每組 5 下' && r.big === '下一個動作錄影測試平板' && eq(r.links, ['修改這幾組', '寫文字筆記']) && !r.foot && !r.old && r.clip && eq(r.clip.chips, ['剛剛・第 3 組']) && r.acts[0][1] === false && r.over === 0, r);
+  check('R10 the last set has no rest: the same review comes first — "做完了", "3 組，每組 5 下", one big "下一個動作" with the next exercise\'s name, "說一句" / "寫一句" under the count, and 修改這幾組; no separate "say the key points" page any more',
+    r.phase === 'wrap' && r.split && r.head === '做完了' && r.of === '3 組，每組 5 下' && r.big === '下一個動作錄影測試平板' && eq(r.links, ['修改這幾組']) && eq(r.quick, ['說一句', '寫一句']) && !r.foot && !r.old && r.clip && eq(r.clip.chips, ['剛剛・第 3 組']) && r.acts[0][1] === false && r.over === 0, r);
   await jpg('rec-last-set-1728');
   r = await ev(async () => { await __press(__act('和上次比')); const a = await __wait(() => document.querySelectorAll('#main .rs-two video[src]').length === 2); await __press(__act('慢動作')); const b = __tr(); await __press(__act('慢動作')); await __press(__act('只看剛剛的')); return { a, b, c: __tr() }; });
   check('R11 和上次比: the most recent clip of this exercise from an earlier training on the left ("上次・' + OLD.md + '"), the one just recorded on the right, side by side; the button becomes a pressed "只看剛剛的"; 慢動作 slows both; pressing again goes back',
@@ -132,18 +132,18 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   // ---------- 7. 完成頁：今天的心得 ----------
   r = await ev(async () => { await __press(__big()); await __t.until(() => document.querySelector('#main .rs-refl-cam'), 4000); await __t.frames(2);
     const card = document.querySelector('#main .rs-refl').closest('.card'), cam = card.querySelector('.rs-refl-cam'), ta = card.querySelector('textarea');
-    return { h2: card.querySelector('h2').textContent, btn: cam.textContent.trim(), ta: ta && ta.getAttribute('aria-label'), old: /今天的整體筆記/.test(document.querySelector('#main').textContent), side: cam.getBoundingClientRect().right <= ta.getBoundingClientRect().left,
+    return { h2: card.querySelector('h2').textContent, btn: [...cam.querySelectorAll('button')].map(b => [b.textContent.trim(), b.className]), ta: ta && ta.getAttribute('aria-label'), old: /今天的整體筆記/.test(document.querySelector('#main').textContent), side: cam.getBoundingClientRect().right <= ta.getBoundingClientRect().left,
       tiles: [...document.querySelectorAll('#main .tile')].map(t => t.textContent), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-  check('R15 the finish page: the old "今天的整體筆記" card is now "今天的心得" — a dark box with a red "錄今天的心得" on the left, the text box on the right; the tile counts the 3 clips kept',
-    r.h2 === '今天的心得' && r.btn === '錄今天的心得' && r.ta === '今天的心得（文字）' && !r.old && r.side && r.tiles.some(t => /這次錄的影片筆記\s*3\s*段/.test(t)) && r.over === 0, r);
+  check('R15 the finish page: the old "今天的整體筆記" card is now "今天的心得" — a dark box with a red "錄影片" and a "錄聲音" on the left, the text box on the right; the tile counts the 3 clips kept as notes',
+    r.h2 === '今天的心得' && eq(r.btn.map(b => b[0]), ['錄影片', '錄聲音']) && /\br\b/.test(r.btn[0][1]) && r.ta === '今天的心得（文字）' && !r.old && r.side && r.tiles.some(t => /這次的筆記\s*3\s*則/.test(t)) && r.over === 0, r);
   await jpg('rec-finish-1728');
   r = await ev(async () => { const ta = document.querySelector('#main .rs-refl textarea'); ta.value = '今天腿比較有力'; ta.dispatchEvent(new Event('change'));
-    await __t.click('錄今天的心得'); const m = __t.modal(); await __t.until(() => __t.find('開始錄影', m) && !__t.find('開始錄影', m).disabled, 6000);
+    await __t.click('錄影片', document.querySelector('#main .rs-refl-cam')); const m = __t.modal(); await __t.until(() => __t.find('開始錄影', m) && !__t.find('開始錄影', m).disabled, 6000);
     const o = { title: m.querySelector('h2').textContent, hints: [...m.querySelectorAll('.cue-card .c')].map(c => c.textContent) };
     await __t.click('開始錄影', m); await __t.until(() => __t.find('錄好了，停止', m), 4000); await __t.sleep(1200); await __t.click('錄好了，停止', m); await __t.until(() => __t.find('存起來', m), 4000); await __t.click('存起來', m);
     await __t.until(() => !__t.modal() && document.querySelector('#main .rs-refl-cam video[src]'), 8000); await __t.frames(2);
     const v = reflOf(__lastLog().id); return { ...o, kind: v && v.kind, ex: v && v.exerciseId, dur: v && v.durationSec, more: [...document.querySelectorAll('#main .rs-refl-head .btn')].map(b => b.textContent), note: __lastLog().note }; });
-  check('R16 "錄今天的心得" opens the page\'s recorder for the reflection (its own three hints); saved, it is one video for this training that belongs to no exercise, the box plays it, and "重錄一段" appears; the typed text is the training\'s note',
+  check('R16 "錄影片" opens the page\'s recorder for the reflection (its own three hints); saved, it is one video for this training that belongs to no exercise, the box plays it, and "重錄一段" appears; the typed text is the training\'s note',
     r.title === '錄今天的心得' && eq(r.hints, ['今天做了什麼', '身體的感覺', '下次想調整的地方']) && r.kind === 'reflection' && r.ex === null && r.dur >= 1 && eq(r.more, ['重錄一段']) && r.note === '今天腿比較有力', r);
   await jpg('rec-finish-reflection-1728');
 
