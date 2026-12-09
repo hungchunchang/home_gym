@@ -8,7 +8,7 @@ const path = require('path'), fs = require('fs'), os = require('os'), { spawn, e
 const { client, pkce, day, eq, form, CLAUDE, wa, infoOk, iconsServed } = require('./connect.js');
 const REPO = path.resolve(__dirname, '..', '..'), WK = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-workerd-'));
 const WRANGLER = path.join(REPO, 'node_modules', '.bin', 'wrangler'), PORT = +(process.env.PORT_BASE || 9380), MIGRATE = process.argv.includes('--migrate');
-/* 工作資料夾：一個只給這份測試用的 Worker（入口就是 server/worker.mjs）、兩頁假網頁、本機的 D1（代號是全 0 的假的） */
+/* 工作資料夾：一個只給這份測試用的 Worker（入口就是 server/worker.mjs）、兩頁假網頁、本機的 D1（代號是全 0 的假的）、本機的 R2（影片；上限調小） */
 fs.mkdirSync(path.join(WK, 'site')); fs.mkdirSync(path.join(WK, 'home'));
 fs.writeFileSync(path.join(WK, 'site', 'index.html'), '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>運動筆記（測試）</title></html>\n');
 for (const f of fs.readdirSync(path.join(REPO, 'icons'))) fs.copyFileSync(path.join(REPO, 'icons', f), path.join(WK, 'site', f));   // 部署時 icons/ 放在網站最上層
@@ -34,9 +34,16 @@ database_name = "smoke"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
+# 影片（R2）：wrangler dev 在這台電腦上放一份假的（--persist-to 那個資料夾裡），不會連到 Cloudflare
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "smoke-videos"
+
 [vars]
 TIMEZONE = "Asia/Taipei"
 DEV_LOGIN = "1"
+VIDEO_MAX = "100000"
+VIDEO_CAP = "250000"
 MUSE_CHALLENGE = "abc123def456abc789, 0123456789abcdef0123"
 `);
 const STATE = path.join(WK, MIGRATE ? 'state-migrated' : 'state');
@@ -138,6 +145,19 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check('W8 the page lists one\'s own connections (app, where it answers, when, last used); only the owner on the page can remove one, and removing it stops its passes at once while other people\'s keep working',
       mine.length === 1 && g.app === 'Claude' && g.host === 'claude.ai' && g.lastUsed > 0 && theirs.length === 1 && theirs[0].id !== g.id && notMine.status === 404 && cross.status === 403 && viaPat.status === 403 && del.status === 200 && dead1.status === 401 && dead2.status === 401 && dead3.status === 400 && !bStill.err
       && (await c.grants(an)).j.grants.length === 0 && !(await list(an, `users/${an.uid}/plans`)).map(rec).some(p => p.title === '不該存進去'), [mine.length, theirs.length, notMine.status, cross.status, viaPat.status, del.status, dead1.status, dead2.status, dead3.status]);
+    // 影片放在 R2：只有本人在網頁上拿得到；可以只拿一段；太大、空間滿了都擋
+    const vid = Buffer.alloc(90000); for (let i = 0; i < vid.length; i++) vid[i] = (i * 7) % 256;
+    const vreq = (m, id, o = {}) => fetch(S.url + '/api/videos/' + id, { method: m, headers: { ...(o.who ? { cookie: o.who.cookie } : {}), ...(m === 'GET' || m === 'HEAD' ? {} : { origin: S.url }), ...(o.headers || {}) }, body: o.body })
+      .then(async x => ({ status: x.status, h: x.headers, b: Buffer.from(await x.arrayBuffer()) }));
+    const vT = { 'content-type': 'video/mp4' };
+    const vPut = await vreq('PUT', 'v1', { who: an, body: vid, headers: vT }), vGet = await vreq('GET', 'v1', { who: an }), vRange = await vreq('GET', 'v1', { who: an, headers: { range: 'bytes=10-19' } }), vTail = await vreq('GET', 'v1', { who: an, headers: { range: 'bytes=-5' } });
+    const vBao = await vreq('GET', 'v1', { who: bao }), vPat = await vreq('GET', 'v1', { headers: { authorization: 'Bearer ' + pat } }), vConn = await vreq('GET', 'v1', { headers: { authorization: 'Bearer ' + B.access } });   // 還能用的那一張連接器通行證（小安的在 W8 已經收回）
+    const vBig = await vreq('PUT', 'v2', { who: an, body: Buffer.alloc(100001), headers: vT }), v2 = await vreq('PUT', 'v2', { who: an, body: Buffer.alloc(90000), headers: vT }), vFull = await vreq('PUT', 'v3', { who: an, body: Buffer.alloc(90000), headers: vT });
+    const vDel = await vreq('DELETE', 'v1', { who: an }), vGone = await vreq('GET', 'v1', { who: an }), v3 = await vreq('PUT', 'v3', { who: an, body: Buffer.alloc(90000), headers: vT });
+    check('W10 videos in R2 there: the owner puts one and gets it back whole or a range (206); someone else and a personal code get "no such video", a connector pass is not accepted at all (401); over the per-video limit is 413, over the account\'s space 507; deleting frees it',
+      vPut.status === 200 && vGet.status === 200 && vGet.b.equals(vid) && vGet.h.get('content-type') === 'video/mp4' && vRange.status === 206 && vRange.b.equals(vid.subarray(10, 20)) && vRange.h.get('content-range') === 'bytes 10-19/90000'
+      && vTail.status === 206 && vTail.b.equals(vid.subarray(89995)) && vBao.status === 404 && vPat.status === 404 && vConn.status === 401 && vBig.status === 413 && v2.status === 200 && vFull.status === 507
+      && vDel.status === 200 && vGone.status === 404 && v3.status === 200, [vPut.status, vGet.status, vRange.status, vRange.h.get('content-range'), vTail.status, vBao.status, vPat.status, vConn.status, vBig.status, v2.status, vFull.status, vDel.status, vGone.status, v3.status, String(vPut.b).slice(0, 200)]);
     const errs = log.join('').split('\n').filter(l => /\b(error|exception|uncaught)\b/i.test(l) && !/compatibility date|update available/i.test(l));
     check('W9 the runtime logged no errors while all of that ran', errs.length === 0, errs.slice(0, 6));
   } catch (err) { fail++; console.log('FAIL the run stopped: ' + (err && err.stack || err)); }

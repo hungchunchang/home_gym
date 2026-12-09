@@ -4,6 +4,7 @@
 import { authenticate, openSession, closeSession, createToken, listTokens, deleteToken, SESSION_COOKIE } from './auth.mjs';
 import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
+import { videoRoute } from './videos.mjs';
 import { HttpError, err, json, jsonText, errorResponse, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
 
 const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
@@ -39,6 +40,20 @@ async function dispatch(request, env, url) {
     return json({ ok: true, ids: done.ids, time: done.time }, 200, [['x-hg-attempts', String(done.attempts)]]);
   }
 
+  // 影片的檔案本體（R2）：只給本人在網頁上（cookie）用，見 videos.mjs。通行碼（指令列工具、AI 應用程式）一律當作沒有這段影片
+  if (path.startsWith('/api/videos/')) {
+    const user = await authenticate(request, env);
+    if (!user) throw err('unauthenticated', '還沒登入，或登入已經失效。');
+    if (user.via !== 'cookie') throw err('not-found', '沒有這段影片。');
+    // 別的網站騙瀏覽器送過來的：來源不對的擋掉；放影片的內容一定要是影片（表單送得出來的那幾種內容不收，別的網站要先問過瀏覽器才送得出來）
+    if (method !== 'GET' && method !== 'HEAD') {
+      const origin = request.headers.get('origin');
+      if (origin && origin !== url.origin) throw err('permission-denied', '這個請求不是從 HomeGym家裡健身 的網頁送出來的。');
+      if (method === 'PUT' && !/^video\//i.test(request.headers.get('content-type') || '')) throw err('invalid-argument', '內容要是影片（Content-Type: video/…）。');
+    }
+    let id; try { id = decodeURIComponent(path.slice('/api/videos/'.length)); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
+    return videoRoute(request, env, user, id);
+  }
   if (path === '/api/tokens' && method === 'POST') {
     const user = await signedIn(request, env); onlyCookie(user);
     const body = await readJson(request);

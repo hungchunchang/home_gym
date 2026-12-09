@@ -191,9 +191,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.shot(path.join(OUT, 'about-check-yes-1728.png'));
   await A.ev(async () => { await __t.click('好了', __t.modal()); await __t.sleep(200); });
   const today = await A.ev(() => { const d = new Date(); return `${d.getMonth() + 1} 月 ${d.getDate()} 日：`; });
-  let sc = await A.ev(async () => ({ wb: __wb(), modal: !!__t.modal(), ls: JSON.parse(localStorage.getItem('exercise-notes-self-check') || 'null'), kv: await DB.get('kv', 'selfCheck').catch(() => 'err'), inSettings: JSON.stringify(S.settings).includes('ans'), ymd: ymd() }));
-  check('S4 "好了" closes it and the right-hand box says the result with the date ("先問過醫師，再開始"), "身體狀況變了，再做一次。" and "再做一次"; the answers are kept only in this browser (not in the synced data or the settings)',
-    !sc.modal && sc.wb.check.res === today + '先問過醫師，再開始' && /\bsee\b/.test(sc.wb.check.cls) && sc.wb.check.again === '身體狀況變了，再做一次。' && sc.wb.check.btn === '再做一次' && sc.ls && sc.ls.at === sc.ymd && eq(sc.ls.ans, [true, false, true, false, false, false, false]) && sc.kv === undefined && !sc.inSettings, sc);
+  let sc = await A.ev(async () => ({ wb: __wb(), modal: !!__t.modal(), ls: Object.keys(localStorage).filter(k => k.startsWith('exercise-notes-self-check')), kv: await DB.get('kv', 'selfCheck').catch(() => 'err'), inSettings: JSON.stringify(S.settings).includes('ans'), inBackup: JSON.stringify(backupData()).includes('"ans"'), ymd: ymd() }));
+  check('S4 "好了" closes it and the right-hand box says the result with the date ("先問過醫師，再開始"), "身體狀況變了，再做一次。" and "再做一次"; only the result and the date are kept ({ at, kind }, never which question was answered "yes"), with this copy of the data (signed out: this browser only), not in localStorage, not in the settings and not in a backup',
+    !sc.modal && sc.wb.check.res === today + '先問過醫師，再開始' && /\bsee\b/.test(sc.wb.check.cls) && sc.wb.check.again === '身體狀況變了，再做一次。' && sc.wb.check.btn === '再做一次' && sc.kv && eq(sc.kv, { at: sc.ymd, kind: 'see' }) && eq(sc.ls, []) && !sc.inSettings && !sc.inBackup, sc);
   await A.shot(path.join(OUT, 'about-check-result-1728.png'));
   await A.ev(async () => { await __t.click('再做一次', document.querySelector('.wb-check')); await __t.sleep(150); }); pq = await A.ev(() => __pq());
   await A.ev(async () => { await __ans(0, false); await __t.click('略過', __t.modal()); await __t.sleep(150); }); sc = await A.ev(() => ({ wb: __wb(), modal: !!__t.modal() }));
@@ -407,14 +407,22 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     KEYS().forEach(k => localStorage.removeItem(k));
     const me = cloudMe(), a0 = await res();
     await __t.click('開始檢查', document.querySelector('.wb-check')); for (let i = 0; i < 7; i++) await __ans(i, false); await __t.click('好了', __t.modal()); await __t.quiet();
-    const a1 = await res(), k1 = KEYS();
+    const a1 = await res(), k1 = KEYS(), kv1 = await DB.get('kv', 'selfCheck'); await __settle();
     await cloud.fb.signOut(cloud.auth); await __settle(); const a2 = await res();
     await __signIn('g-bo', 'bo@example.com', '小博'); const other = cloudMe(), a3 = await res();
     await cloud.fb.signOut(cloud.auth); await __settle(); await __signIn('g-an', 'an@example.com', '小安'); const a4 = await res();
-    const d = new Date(); return { today: `${d.getMonth() + 1} 月 ${d.getDate()} 日：`, me, other, k1, a: [a0, a1, a2, a3, a4], k: KEYS() }; });
-  check('B6b the self-check is kept for each account on its own: done while signed in, it shows for that account only — signed out, or signed in as someone else in the same browser, it is "not done yet"; coming back to the first account it is still there',
-    r.me && r.other && r.me !== r.other && eq(r.k1, ['exercise-notes-self-check:' + r.me]) && eq(r.k, r.k1) &&
-    eq(r.a, ['還沒做過|開始檢查', r.today + '可以開始，從輕的開始|再做一次', '還沒做過|開始檢查', '還沒做過|開始檢查', r.today + '可以開始，從輕的開始|再做一次']), r);
+    const d = new Date(); return { today: `${d.getMonth() + 1} 月 ${d.getDate()} 日：`, me, other, k1, kv1, a: [a0, a1, a2, a3, a4], k: KEYS() }; });
+  const own = { me: await be.admin(`users/${r.me}/own/selfCheck`), other: await be.admin(`users/${r.other}/own/selfCheck`) };
+  check('B6b the self-check is kept for each account on its own: done while signed in, it is saved with that account (its copy on this device and the cloud — the cloud copy is only the result and the date, no answers — nothing in localStorage) and shows for that account only — signed out, or signed in as someone else in the same browser, it is "not done yet"; coming back to the first account it is still there',
+    r.me && r.other && r.me !== r.other && eq(r.k1, []) && eq(r.k, []) && r.kv1 && eq(r.kv1, { at: r.kv1.at, kind: 'ok' }) && own.me.length === 1 && eq(JSON.parse(own.me[0].data.d), { at: r.kv1.at, kind: 'ok' }) && !/ans|true|false/.test(own.me[0].data.d) && own.other.length === 0 &&
+    eq(r.a, ['還沒做過|開始檢查', r.today + '可以開始，從輕的開始|再做一次', '還沒做過|開始檢查', '還沒做過|開始檢查', r.today + '可以開始，從輕的開始|再做一次']), { r, own });
+  // 以前存在 localStorage 的（有每一題的答案）：開網頁的時候只把結果和日期搬進這個帳號的那一份（跟著同步），那一格刪掉
+  await B.ev(async me => { await __settle(); localStorage.setItem('exercise-notes-self-check:' + me, JSON.stringify({ at: '2026-12-01', ans: [false, true, false, false, false, false, false] })); await rawDel('kv', 'selfCheck'); }, r.me);
+  await B.reload('#/about'); await help(B);
+  const mig = await B.ev(async () => { await __settle(); return { kv: await DB.get('kv', 'selfCheck'), ls: Object.keys(localStorage).filter(k => k.startsWith('exercise-notes-self-check')), me: cloudMe(), res: __wb().check.res }; });
+  const migCloud = await be.admin(`users/${r.me}/own/selfCheck`);
+  check('B6c a self-check saved by the older version (in localStorage, with every answer) is moved once into the account: only the result and the date, the old entry is removed, and the cloud copy has no answers',
+    mig.me === r.me && eq(mig.kv, { at: '2026-12-01', kind: 'see' }) && eq(mig.ls, []) && /12 月 1 日：先問過醫師，再開始/.test(mig.res) && migCloud.length === 1 && eq(JSON.parse(migCloud[0].data.d), { at: '2026-12-01', kind: 'see' }), { mig, cloud: migCloud.map(x => x.data.d) });
   // 從導航列的「說明」登入：回到「說明」，一畫出來就是登入後的樣子
   await B.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await DB.del('kv', 'cloudSeen').catch(() => {}); await __t.go('#/about'); });
   await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });

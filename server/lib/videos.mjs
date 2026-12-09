@@ -1,0 +1,74 @@
+// 影片的檔案本體放在 Cloudflare R2（binding：VIDEOS）。每個帳號一個資料夾 u/{uid}/，只有本人在網頁上登入（cookie）才讀得到、寫得進、刪得掉：
+// 鑰匙是從登入的人算出來的，別人（家人、教室、教練）根本叫不到別人的；指令列工具和 AI 應用程式的通行碼也不行（影片只給網頁用）。
+//   PUT    /api/videos/{id}   放一段（body 就是影片；要有 content-length）。太大 413，這個帳號的空間滿了 507
+//   GET    /api/videos/{id}   拿一段；支援 Range（Safari 的 <video> 一定會用）
+//   HEAD   /api/videos/{id}   只看大小
+//   DELETE /api/videos/{id}   刪掉（本來就沒有也算成功）
+// 影片的其他資料（哪個動作、什麼時候錄的、縮圖）是一般的文件 users/{uid}/videos/{id}，跟紀錄一起同步，規則只給本人（rules.mjs）。
+// 上限可以用環境變數改（測試用）：VIDEO_MAX（一段最大，位元組）、VIDEO_CAP（一個帳號全部加起來最大）。
+
+import { err, json } from './util.mjs';
+import { okId } from './rules.mjs';
+
+export const VIDEO_MAX = 95 * 1024 * 1024;         // 一段最大 95 MB（Workers 一個請求最多 100 MB）
+export const VIDEO_CAP = 20 * 1024 * 1024 * 1024;  // 一個帳號最多 20 GB
+const limitOf = (env, name, dflt) => { const n = Number(env && env[name]); return Number.isFinite(n) && n > 0 ? n : dflt; };
+const keyOf = (uid, id) => `u/${uid}/${id}`;
+const TYPE = /^video\/[a-z0-9.+-]{1,40}(;[ a-z0-9=.,"_-]{0,80})?$/i;
+
+/** 這個帳號在 R2 上用了多少（一頁一千個，照頁加起來）；skip 那一段不算（要換掉的那段） */
+async function usedBy(bucket, uid, skip) {
+  let total = 0, cursor;
+  for (let i = 0; i < 1000; i++) {
+    const page = await bucket.list({ prefix: `u/${uid}/`, cursor, limit: 1000 });
+    for (const o of page.objects) if (o.key !== skip) total += o.size || 0;
+    if (!page.truncated) break;
+    cursor = page.cursor;
+  }
+  return total;
+}
+/** Range: bytes=a-b／bytes=a-／bytes=-n。回傳 { offset, length }、null（沒有要一段），或 false（要的那段不合理） */
+export function rangeOf(header, size) {
+  if (!header) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header).trim());
+  if (!m || (m[1] === '' && m[2] === '')) return false;
+  if (m[1] === '') { const n = Math.min(Number(m[2]), size); return n > 0 ? { offset: size - n, length: n } : false; }
+  const a = Number(m[1]), b = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (!Number.isSafeInteger(a) || a >= size || b < a) return false;
+  return { offset: a, length: b - a + 1 };
+}
+
+/** /api/videos/{id}。user 是已經登入的那個人（api.mjs 確認過是網頁的 cookie） */
+export async function videoRoute(request, env, user, id) {
+  const bucket = env && env.VIDEOS;
+  if (!okId(id)) throw err('invalid-argument', '影片的代號不對。');
+  if (!bucket) throw err('unavailable', '雲端還沒有放影片的地方。');
+  const key = keyOf(user.uid, id), method = request.method;
+  const base = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' };
+
+  if (method === 'PUT') {
+    const max = limitOf(env, 'VIDEO_MAX', VIDEO_MAX), cap = limitOf(env, 'VIDEO_CAP', VIDEO_CAP);
+    const len = Number(request.headers.get('content-length'));
+    if (!request.headers.has('content-length') || !Number.isSafeInteger(len) || len < 0) throw err('length-required', '要告訴伺服器影片有多大（content-length）。');
+    if (len === 0) throw err('invalid-argument', '影片是空的。');
+    if (len > max) throw err('too-large', `一段影片最大 ${Math.floor(max / 1048576)} MB，這一段只存在這台裝置。`);
+    if (await usedBy(bucket, user.uid, key) + len > cap) throw err('resource-exhausted', '雲端的影片空間滿了。');
+    const type = request.headers.get('content-type') || '';
+    await bucket.put(key, request.body, { httpMetadata: { contentType: TYPE.test(type) ? type : 'video/mp4' } });
+    return json({ ok: true, size: len });
+  }
+  if (method === 'DELETE') { await bucket.delete(key); return json({ ok: true }); }
+  if (method !== 'GET' && method !== 'HEAD') throw err('not-found', '沒有這個網址。');
+
+  const head = await bucket.head(key);
+  if (!head) throw err('not-found', '沒有這段影片。');
+  const size = head.size, type = (head.httpMetadata && head.httpMetadata.contentType) || 'video/mp4';
+  const headers = { ...base, 'content-type': type, 'accept-ranges': 'bytes', ...(head.httpEtag ? { etag: head.httpEtag } : {}) };
+  const r = rangeOf(request.headers.get('range'), size);
+  if (r === false) return new Response(null, { status: 416, headers: { ...headers, 'content-range': `bytes */${size}` } });
+  if (method === 'HEAD') return new Response(null, { status: 200, headers: { ...headers, 'content-length': String(size) } });
+  const obj = await bucket.get(key, r ? { range: r } : undefined);
+  if (!obj) throw err('not-found', '沒有這段影片。');
+  if (!r) return new Response(obj.body, { status: 200, headers: { ...headers, 'content-length': String(size) } });
+  return new Response(obj.body, { status: 206, headers: { ...headers, 'content-length': String(r.length), 'content-range': `bytes ${r.offset}-${r.offset + r.length - 1}/${size}` } });
+}

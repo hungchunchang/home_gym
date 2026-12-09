@@ -1,10 +1,10 @@
 # home_gym
 
-HomeGym家裡健身：給家人用的居家訓練網頁（`運動筆記.html`，單一檔案）。直接打開檔案就能用；放上 Cloudflare 之後可以用 Google 帳號登入、同步紀錄、開教室指派課表，也可以讓指令列工具和 AI 應用程式連進來。影片只留在自己的裝置上，不會上傳。
+HomeGym家裡健身：給家人用的居家訓練網頁（`運動筆記.html`，單一檔案）。直接打開檔案就能用；放上 Cloudflare 之後可以用 Google 帳號登入、同步紀錄、開教室指派課表，也可以讓指令列工具和 AI 應用程式連進來。登入的話影片也會存到雲端（R2），只有本人在網頁上拿得到。
 
 ## 放上網（Cloudflare）
 
-一支 Worker 管全部：網頁、Google 登入、資料（D1 資料庫）、給 AI 應用程式的連接器，都在同一個網址。免費方案就夠。
+一支 Worker 管全部：網頁、Google 登入、資料（D1 資料庫）、影片（R2）、給 AI 應用程式的連接器，都在同一個網址。免費方案就夠（R2 每個月前 10 GB 免費，超過的每 GB 每月 0.015 美元）。
 
 | 位置 | 內容 |
 | --- | --- |
@@ -25,6 +25,8 @@ npx wrangler login       # 會開瀏覽器，按允許
 ./部署.sh                # 會自動建立資料庫，最後印出網址：https://home-gym.<你的子網域>.workers.dev
 ```
 
+影片放在 R2：第一次部署之前，先在 Cloudflare 後台開通 R2（要填付款方式；每個月前 10 GB 免費），再建放影片的地方：`npx wrangler r2 bucket create home-gym-videos`。沒開通的話部署會失敗。
+
 接著設定 Google 登入：
 
 1. 在 Google Cloud Console 的「Google Auth Platform」建立品牌（目標對象選「外部」），再到「用戶端」建立一個「網頁應用程式」，「已授權的重新導向 URI」填 `https://<你的網址>/auth/google/callback`，建立後下載 JSON。
@@ -36,7 +38,7 @@ npx wrangler login       # 會開瀏覽器，按允許
 1. 在分支上改，推上 GitHub、開 PR。PR 會自動檢查（`.github/workflows/test.yml`）：跑測試、整理要放上去的檔案、試著打包，不會部署。
 2. 檢查過了再合併到 `main`。合併之後 `.github/workflows/deploy.yml` 會自動部署到 Cloudflare。
 
-自動部署需要在 GitHub 設兩個 secret：`CLOUDFLARE_API_TOKEN`（在 Cloudflare 建 API 通行碼，範本選「Edit Cloudflare Workers」，再加上 D1 的編輯權限）和 `CLOUDFLARE_ACCOUNT_ID`（`npx wrangler whoami` 看得到）。用 `gh secret set CLOUDFLARE_API_TOKEN` 設，執行後再貼上，通行碼不會留在指令紀錄裡。沒設的話，合併後不會部署（不算失敗）。`./部署.sh` 還是可以在電腦上直接部署，只在緊急的時候用。
+自動部署需要在 GitHub 設兩個 secret：`CLOUDFLARE_API_TOKEN`（在 Cloudflare 建 API 通行碼，範本選「Edit Cloudflare Workers」，再加上 D1 的編輯權限；R2 要有「Workers R2 Storage」的編輯權限，範本裡沒有的話也加上）和 `CLOUDFLARE_ACCOUNT_ID`（`npx wrangler whoami` 看得到）。用 `gh secret set CLOUDFLARE_API_TOKEN` 設，執行後再貼上，通行碼不會留在指令紀錄裡。沒設的話，合併後不會部署（不算失敗）。`./部署.sh` 還是可以在電腦上直接部署，只在緊急的時候用。
 
 在自己電腦上試（不用 Cloudflare 帳號，Node 22 以上）：
 
@@ -80,7 +82,7 @@ node cli/home-gym.mjs --help                             # 所有指令
 
 檔案的位置寫 `-` 就是從標準輸入讀。資料指令預設輸出 JSON，加 `--text` 是給人看的文字。
 
-新增的課表會在本人下次打開網頁（同步）的時候出現，就像從另一台裝置加的一樣。影片不會上傳，指令列工具也讀不到影片。
+新增的課表會在本人下次打開網頁（同步）的時候出現，就像從另一台裝置加的一樣。指令列工具讀不到影片（影片只給本人在網頁上用）。
 
 登入之後，這台電腦拿到的是一組只給指令列工具用的通行碼，存在 `~/.config/home-gym/auth.json`（只有自己讀得到）。`home-gym logout` 會刪掉它；要讓通行碼失效，到網頁的「設定」把它移除。
 

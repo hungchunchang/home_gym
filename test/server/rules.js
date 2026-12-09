@@ -443,6 +443,28 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('M47 someone whose other side is already there can still complete the pair', await set(O, 'users/uO/fam/uS1', { room: 'family', _s: STAMP }));
   check('M48 and they see each other', await sees(O, 'uS1') && await sees(S1, 'uO'));
 
+  // ---------- N. 只有本人：影片的資料（videos）、自我檢查的結果和設定（own）、刪掉的影片（owngone）。家人、教練、別人都不行 ----------
+  // 這時候：O 和 S1 是家人（M48）；C 透過教室 rx 看得到 X（L12、L13）
+  const OWN = ['videos/v1', 'own/selfCheck', 'own/settings', 'owngone/videos_v0'];
+  r = await Promise.all([...OWN.map(p => set(S1, `users/uS1/${p}`, { id: p.split('/')[1], d: '{}', _u: 1 })), ...OWN.map(p => set(X, `users/uX/${p}`, { id: p.split('/')[1], d: '{}', _u: 1 }))]);
+  check('N1 each person writes their own video details, self-check result, settings and deleted-video list', r.every(x => x.ok), r.map(x => x.st));
+  r = await Promise.all([...OWN.map(p => get(S1, `users/uS1/${p}`)), ...['videos', 'own', 'owngone'].map(c => list(S1, `users/uS1/${c}`))]);
+  check('N2 and reads and lists them back', r.every(x => x.ok), r.map(x => x.st));
+  r = await get(S1, 'users/uS1/own/none');
+  check('N3 a missing one is just "not there" for the owner', r.missing, r.st);
+  const shut = async (t, u) => (await Promise.all([...OWN.map(p => get(t, `users/${u}/${p}`)), get(t, `users/${u}/own/none`), ...['videos', 'own', 'owngone'].map(c => list(t, `users/${u}/${c}`)),
+    ...OWN.map(p => set(t, `users/${u}/${p}`, { id: 'x', d: '{}', _u: 2 })), del(t, `users/${u}/videos/v1`)])).map(x => x.denied);
+  let n4 = await shut(O, 'uS1');
+  check('N4 family (who sees the other\'s records) cannot read, list, write or delete any of them, nor learn whether one exists', await sees(O, 'uS1') && n4.every(Boolean), n4);
+  n4 = await shut(C, 'uX');
+  check('N5 the coach (who sees the student\'s records through the classroom) cannot either', (await get(C, 'users/uX/logs/x1')).ok && n4.every(Boolean), n4);
+  n4 = await shut(F4, 'uS1');
+  check('N6 nor can anyone else', n4.every(Boolean), n4);
+  r = await Promise.all(['videos', 'own', 'owngone'].map(c => where(O, 'users/uS1', c, '_s', 'GREATER_THAN', 0)));
+  check('N7 nor list them with a condition (what syncing uses)', r.every(x => x.denied), r.map(x => x.st));
+  r = await Promise.all([set(S1, 'users/uS1/videos/a/b', { d: '{}' }), set(S1, 'users/uS1/other/x', { d: '{}' })]);
+  check('N8 nothing deeper, and no other collection names', r.every(x => !x.ok), r.map(x => x.st));
+
   console.log(`${pass}/${pass + fail}`);
   await srv.close();
   fs.rmSync(TMP, { recursive: true, force: true });

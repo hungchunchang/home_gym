@@ -5,6 +5,7 @@
 //   其他              網頁本身（_site/ 裡的靜態檔案，env.ASSETS）
 // 設定（wrangler.toml 和密碼）：
 //   DB                    D1 資料庫
+//   VIDEOS                R2（影片的檔案本體，每個帳號一個資料夾；見 server/lib/videos.mjs）
 //   ASSETS                靜態檔案
 //   GOOGLE_CLIENT_ID      Google 登入的用戶端 ID（用 wrangler secret put 設，不寫在檔案裡）
 //   GOOGLE_CLIENT_SECRET  Google 登入的用戶端密碼（同上）
