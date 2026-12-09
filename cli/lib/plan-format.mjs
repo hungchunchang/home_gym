@@ -68,19 +68,20 @@ function ytParse(raw) {
 }
 /* </page:ytLink> */
 /* <page:rxText> */
-function rxText(p) {
-  const per = p.durationSec != null ? `${p.durationSec} 秒` : `${p.reps} 下`;
+function rxText(p, secF) {   // secF：畫面上秒數怎麼寫（secShowF）；沒給就照舊寫「90 秒」（給 AI、指令列的都是這樣）
+  const per = p.durationSec != null ? (secF ? secF(p.durationSec) : `${p.durationSec} 秒`) : `${p.reps} 下`;
   let t = `${p.sets} 組 × ${p.perSide ? '每邊 ' : ''}${per}`;
   if (p.weightKg) t += `・${fmtNum(p.weightKg)} 公斤`;
   return t;
 }
 /* </page:rxText> */
 /* <page:setsText> */
-function setsText(item) {
+function setsText(item, secF) {   // secF 跟 rxText 一樣：有一組超過一分鐘，每一組都照 secF 寫（「1 分 30 秒、45 秒」）
   if (!item.sets.length) return item.actId ? '跟著影片做完了' : item.skipped ? '跳過' : '沒有做';
   const timed = item.planned ? item.planned.durationSec != null : null;   // 沒有課表的（Garmin 匯入的）：每一組自己記著是幾下還是幾秒，先寫幾下的、再寫幾秒的
   const sec = x => x.reps == null && x.durationSec != null, reps = item.sets.filter(x => !sec(x)).map(x => x.reps), secs = item.sets.filter(sec).map(x => x.durationSec);
-  const vals = timed != null ? item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? secs.join('、') + ' 秒' : ''].filter(Boolean).join('、');
+  const tx = a => secF && a.some(v => v >= 60) ? a.map(secF).join('、') : a.join('、') + ' 秒';
+  const vals = timed != null ? (timed ? tx(item.sets.map(x => x.durationSec)) : item.sets.map(x => x.reps).join('、') + ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? tx(secs) : ''].filter(Boolean).join('、');
   const ws = item.sets.map(x => x.weightKg || 0);
   const same = ws.every(w => w === ws[0]);
   const w = same ? (ws[0] ? `・${fmtNum(ws[0])} 公斤` : '') : `・${ws.map(fmtNum).join(' / ')} 公斤`;

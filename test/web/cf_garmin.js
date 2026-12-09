@@ -55,7 +55,7 @@ const TOOLS = () => {
   window.__cardInfo = title => { const c = window.__card(title); if (!c) return null;
     return { head: txt(c.querySelector('.logcard-head strong')), act: txt(c.querySelector('.logcard-head .rlogact')), line: txt(c.querySelector('.logcard-head .muted.small')), text: c.innerText,
       items: [...c.querySelectorAll('.log-item')].map(x => ({ name: txt(x.querySelector(':scope > .row > b, :scope > .row > a')), link: !!x.querySelector(':scope > .row > a'), rn: !!x.querySelector('.rn-b'), plan: [...x.querySelectorAll(':scope > .row > .muted')].map(txt),
-        sets: [...x.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.stepper')].map(s => s.querySelector('input').value + ' ' + txt(s.querySelector('.st-unit'))).join(' / ')), add: !!x.querySelector('button[aria-label$="加一組"]') })),
+        sets: [...x.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.stepper')].map(s => [...s.querySelectorAll('input, .st-unit')].map(e => e.tagName === 'INPUT' ? e.value : txt(e)).join(' ')).join(' / ')), add: !!x.querySelector('button[aria-label$="加一組"]') })),
       cont: [...c.querySelectorAll('a')].some(a => txt(a) === '繼續這次訓練') }; };
   window.__press = async (card, name, label) => { const it = window.__item(card, name), b = it && it.querySelector(`button[aria-label="${label}"]`); if (!b) throw new Error('找不到按鈕：' + name + ' ' + label); b.click(); await sl(350); };
   window.__modalInfo = () => { const m = __t.modal(); if (!m) return null; const r = m.getBoundingClientRect(), g = m.querySelector('.pick-grid');
@@ -177,7 +177,7 @@ const TOOLS = () => {
     for (const id of ['garmin-plank', 'garmin-push-up']) { await __stats({ tab: 'all', last: 'all', unit: 'ex', exId: id, detail: true }); out[id] = { p: __panel(), bad: __bad(), rows: [...document.querySelectorAll('.rsplit > .rpanel tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()) }; }
     return out; });
   check('G3d each-exercise tab: unknown runs are not an exercise; the timed item counts seconds, the mixed item reads "3 組：10、12 下、45 秒", nothing reads "undefined"/"NaN"',
-    !exv.opts.some(o => /未辨識/.test(o)) && exv.opts.includes('平板支撐') && !exv['garmin-plank'].bad.length && !exv['garmin-push-up'].bad.length && /一共 70 秒/.test(exv['garmin-plank'].p.sub) &&
+    !exv.opts.some(o => /未辨識/.test(o)) && exv.opts.includes('平板支撐') && !exv['garmin-plank'].bad.length && !exv['garmin-push-up'].bad.length && /一共 1 分 10 秒/.test(exv['garmin-plank'].p.sub) &&
     exv['garmin-push-up'].rows.some(r => r.includes('3 組：10、12 下、45 秒')) && exv['garmin-plank'].rows.some(r => r.includes('2 組：30、40 秒')), exv);
 
   /* ---------- 動作頁、動作庫、給 AI 的文字、匯出、備份 ---------- */
@@ -260,17 +260,17 @@ const TOOLS = () => {
   check('G7a edit view of the Garmin log: title "早上重訓（Garmin）", the watch line in the header, no "計畫 …" and no "繼續這次訓練"; unknown runs have "改名稱"; each set edits seconds or reps on its own',
     card && card.head === '早上重訓（Garmin）' && /^40 分鐘・平均心率 112・最大心率 141・236 大卡$/.test(card.act || '') && !/計畫|undefined|NaN/.test(card.text) && !card.cont &&
     same(card.items.map(i => i.rn), [false, true, false, false, true]) && same(card.items.map(i => i.link), [true, false, true, true, false]) && card.items.every(i => !i.plan.length && i.add) &&
-    same(card.items[3].sets, ['10 下 / 0 公斤', '12 下 / 0 公斤', '45 秒 / 0 公斤']) && same(card.items[2].sets, ['30 秒 / 0 公斤', '40 秒 / 0 公斤']), card);
+    same(card.items[3].sets, ['10 下 / 0 公斤', '12 下 / 0 公斤', '0 分 45 秒 / 0 公斤']) && same(card.items[2].sets, ['0 分 30 秒 / 0 公斤', '0 分 40 秒 / 0 公斤']), card);
   const L1id = L1.id;
   const ed = await A.ev(async id => { const c = __card('早上重訓（Garmin）');
-    await __press(c, '伏地挺身', '第 1 組下數 增加'); await __press(c, '伏地挺身', '第 3 組秒數 增加');
+    await __press(c, '伏地挺身', '第 1 組下數 增加'); await __press(c, '伏地挺身', '第 3 組時間 增加');
     await __press(c, '伏地挺身', '伏地挺身 加一組'); await __press(c, '伏地挺身', '刪除第 2 組');
-    await __press(c, '平板支撐', '第 2 組秒數 減少');
+    await __press(c, '平板支撐', '第 2 組時間 減少');
     await __t.sleep(300);
     const pick = l => l.items.filter(i => ['garmin-push-up', 'garmin-plank'].includes(i.exerciseId)).map(i => i.sets.map(x => [x.reps, x.durationSec, x.weightKg]));
     return { mem: pick(__mem(id)), db: pick(await __db('logs', id)), text: setsText(S.logs.get(id).items[3]), ui: __cardInfo('早上重訓（Garmin）').items[3].sets, bad: __bad(), sub: __day().sub }; }, L1id);
   check('G7b editing sets in the plan-less log: +1 rep, +5 s on the timed set, "加一組" copies the last (timed) set, deleting a set works; kept per set as reps or seconds in memory and in the local DB',
-    same(ed.mem, [[[null, 30, 0], [null, 35, 0]], [[11, null, 0], [null, 50, 0], [null, 50, 0]]]) && same(ed.db, ed.mem) && ed.text === '3 組：11 下、50、50 秒' && same(ed.ui, ['11 下 / 0 公斤', '50 秒 / 0 公斤', '50 秒 / 0 公斤']) && !ed.bad.length,
+    same(ed.mem, [[[null, 30, 0], [null, 35, 0]], [[11, null, 0], [null, 50, 0], [null, 50, 0]]]) && same(ed.db, ed.mem) && ed.text === '3 組：11 下、50、50 秒' && same(ed.ui, ['11 下 / 0 公斤', '0 分 50 秒 / 0 公斤', '0 分 50 秒 / 0 公斤']) && !ed.bad.length,
     ed);
   await A.ev(() => __sync());
   c1 = await cloudLog(L1id);
