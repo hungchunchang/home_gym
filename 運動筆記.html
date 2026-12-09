@@ -1320,7 +1320,7 @@ async function loadAll() {
   S.settings = { ...DEFAULT_SETTINGS, ...(st || {}) };
   S.schedule = new Map(Object.entries(sc && typeof sc === 'object' ? sc : {}).filter(([d, e]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && e && e.planId));   // 哪一天排了哪一份課表
   S.selfCheck = selfCheckOf(ck);
-  cloudSetSeen = JSON.stringify(devSettings(S.settings));
+  cloudSetSeen = JSON.stringify(syncSettings(S.settings));
   /* 運動前自我檢查以前存在 localStorage（每個帳號一格，沒登入的一格，有每一題的答案）：只把結果和日期搬進這一份一次（登入的話跟著同步），原本那一格刪掉 */
   const lsKey = SELF_KEY + (dbAcct.id ? ':' + dbAcct.id : '');
   let old = null; try { old = JSON.parse(localStorage.getItem(lsKey) || 'null'); } catch (e) { /* 讀不到就算了 */ }
@@ -1951,7 +1951,7 @@ function openImportDialog(prefill) {
   });
   if (prefill) check();
 }
-/* 給 AI 的需求：一張表格，填過的會留著（只存在這個瀏覽器裡），下次只要改這次想調整的地方 */
+/* 給 AI 的需求：一張表格，填過的會留著（設定的 needs，只存在這個瀏覽器裡，不會同步到雲端：見 SYNC_SETTINGS），下次只要改這次想調整的地方 */
 const NEED_FIELDS = [
   ['who', '運動的人', '例如：78 歲，女性'],
   ['health', '身體狀況、要注意的地方', '例如：右膝退化、有高血壓；可以自己上下樓梯', true],
@@ -2211,18 +2211,20 @@ async function vdirBack(say) {
    users/{uid} 是一個人的名字和哪幾天有運動；users/{uid}/sees 記我是靠哪個教室看得到誰；users/{uid}/inbox 是教練或家人指派過來、還沒收下的課表；
    users/{uid}/logs、plans、exercises、kv 底下一筆資料一份文件（d：整筆資料的 JSON；_u：這台裝置改它的時間；_s：寫進雲端的時間）；
    users/{uid}/gone 記刪掉了哪些。兩邊都改過同一筆的話，留比較晚改的那一份。
-   只有本人讀得到的：users/{uid}/videos（影片的資料，不含在這台電腦資料夾裡的位置）、users/{uid}/own/selfCheck（只有結果和日期）、own/settings（不含 DEV_SETTINGS）、users/{uid}/owngone（刪掉的影片）。
+   只有本人讀得到的：users/{uid}/videos（影片的資料，不含在這台電腦資料夾裡的位置）、users/{uid}/own/selfCheck（只有結果和日期）、own/settings（只有 SYNC_SETTINGS 那幾項）、users/{uid}/owngone（刪掉的影片）。
    ===================================================================== */
 /* 雲端有沒有在用。用網址打開的才有可能；那個網址後面到底有沒有雲端，要問過才知道（見 cloudBoot、cloudStart） */
 let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities'];
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果和設定 */
 const CLOUD_OWN_KV = ['selfCheck', 'settings'];
-/* 只屬於這台裝置、不跟著帳號走的：影片在資料夾裡的位置（file）；設定裡的 DEV_SETTINGS——用哪一個鏡頭、本機 AI 的位址和模型、這台裝置上次備份的時間、
-   這一份做過的一次性搬移（schedV）。影片資料夾本身（kv 的 videoDir）本來就不同步 */
-const DEV_SETTINGS = ['cameraId', 'ai', 'lastBackupAt', 'schedV'];
+/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
+   其他的都只留在這台裝置：給 AI 的需求表格（needs：運動的人、身體狀況、目標、要避開的動作…這些自己打的字，可能有健康方面的事）、
+   本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
+   影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
-const devSettings = st => Object.fromEntries(Object.entries(st || {}).filter(([k]) => !DEV_SETTINGS.includes(k)));
+const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
 /* 影片的檔案本體上傳到雲端的情形：left 還有幾段沒上傳（這台裝置上有的）、big 太大只留在這台裝置的、full 雲端的影片空間滿了 */
 const cloudVid = { busy: null, left: 0, big: 0, full: false, known: false };   // known：這個帳號的 left、big 算過了
@@ -2387,7 +2389,7 @@ function cloudMark(st, k, v, del) {
   if (!CLOUD_OK) return;
   const key = CLOUD_STORES.includes(st) || st === 'videos' ? st + '/' + (v && v.id != null ? v.id : k) : st === 'kv' && k === 'schedule' ? 'kv/schedule' : st === 'kv' && CLOUD_OWN_KV.includes(k) ? 'own/' + k : null;
   if (!key) return;
-  if (key === 'own/settings') { const t = JSON.stringify(devSettings(v)); if (t === cloudSetSeen) return; cloudSetSeen = t; }   // 只改了這台裝置自己的那幾項（鏡頭、上次備份…）：不用傳
+  if (key === 'own/settings') { const t = JSON.stringify(syncSettings(v)); if (t === cloudSetSeen) return; cloudSetSeen = t; }   // 只改了只留在這台裝置的那幾項（給 AI 的需求、鏡頭、上次備份…）：不用傳
   cloud.dirty.set(key, del ? { u: Date.now(), del: true } : { u: Date.now() });
   clearTimeout(cloud.saveT); cloud.saveT = setTimeout(cloudSaveState, 300);
   cloudSoon();
@@ -2719,7 +2721,7 @@ async function cloudPull() {
       if (id == null || (mine && mine.u >= x._u)) continue;   // 這裡改得比較晚：留這裡的，等一下會傳上去
       cloud.dirty.delete(key);
       let cur = st === 'kv' ? (id === 'schedule' ? Object.fromEntries(S.schedule) : undefined)
-        : st === 'own' ? (id === 'settings' ? devSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : undefined)
+        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : undefined)
         : st === 'videos' ? (S.videos.has(id) ? devVideo(S.videos.get(id)) : undefined) : S[st].get(id);
       if (cur && x.nophoto && cur.photos) { const { photos, ...rest } = cur; cur = rest; }
       if (cur !== undefined && JSON.stringify(cur) === x.d) continue;   // 跟這裡的一模一樣（多半是自己剛傳上去的）：不用動
@@ -2729,7 +2731,8 @@ async function cloudPull() {
         S.schedule = new Map(Object.entries(rec).filter(([d, e]) => isYmd(d) && e && e.planId));
       } else if (st === 'own') {   // 設定（只屬於這台裝置的那幾項留著）、自我檢查的結果
         if (!rec || typeof rec !== 'object') continue;
-        if (id === 'settings') { S.settings = { ...DEFAULT_SETTINGS, ...devSettings(rec), ...Object.fromEntries(DEV_SETTINGS.filter(k => k in S.settings).map(k => [k, S.settings[k]])) }; await rawPut('kv', S.settings, 'settings'); cloudSetSeen = JSON.stringify(devSettings(S.settings)); cloud.setIn = true; }
+        if (id === 'settings') { S.settings = { ...S.settings, ...Object.fromEntries(SYNC_SETTINGS.map(k => [k, k in rec ? rec[k] : DEFAULT_SETTINGS[k]])) };   // 雲端那一份只認 SYNC_SETTINGS；只留在這台裝置的照舊
+          await rawPut('kv', S.settings, 'settings'); cloudSetSeen = JSON.stringify(syncSettings(S.settings)); cloud.setIn = true; }
         else if (id === 'selfCheck' && selfCheckOk(rec)) { S.selfCheck = selfCheckOf(rec); await rawPut('kv', S.selfCheck, 'selfCheck'); }
         else continue;
       } else if (st === 'videos') {   // 影片的資料：在這台電腦資料夾裡的位置留著
@@ -2769,7 +2772,7 @@ async function cloudPush() {
     const ref = doc(cloud.db, 'users', uid, st, docId), gone = doc(cloud.db, 'users', uid, own ? 'owngone' : 'gone', st + '_' + docId), b = writeBatch(cloud.db);
     let rec = m.del ? null : st === 'own' ? await DB.get('kv', id) : await DB.get(st, id), nophoto = false;
     if (rec && st === 'videos') rec = devVideo(rec);   // 在這台電腦資料夾裡的位置不傳
-    if (rec && st === 'own' && id === 'settings') rec = devSettings(rec);   // 只屬於這台裝置的那幾項不傳
+    if (rec && st === 'own' && id === 'settings') rec = syncSettings(rec);   // 只傳 SYNC_SETTINGS 那幾項
     if (st === 'own' && id === 'selfCheck') rec = selfCheckOf(rec);   // 自我檢查只傳結果和日期
     if (rec && st === 'exercises' && rec.photos && JSON.stringify(rec).length > 700000) { const { photos, ...rest } = rec; rec = rest; nophoto = true; }   // 一份文件最多 1 MB：照片太大就不傳照片
     if (rec == null) {
@@ -6885,7 +6888,7 @@ function aboutFeats(addr, copyPrompt) {
         h('p', { class: 'flinks' }, h('span', null, '所有指令：', cmd('home-gym --help')))], media: noclip('f_cli') } : null,
     { k: 'data', tab: '資料與隱私', ic: 'f_lock', h: '資料與隱私', line: '登入後紀錄、課表和影片都會同步；影片只有你看得到。',
       body: [h('ul', { class: 'dots' }, h('li', null, '影片存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到'), h('li', null, '登入後，動作、課表和紀錄會同步到雲端；看得到的只有你、你的教練，和教練允許的同學'),
-        h('li', null, '運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」'), h('li', null, '在「設定」可以匯出完整備份')),
+        h('li', null, '運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」'), h('li', null, '「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳'), h('li', null, '在「設定」可以匯出完整備份')),
         CLOUD_OK ? links(pageLink('/privacy', '隱私權政策'), pageLink('/terms', '服務條款')) : null], media: noclip('f_lock') },
   ];
   return F.filter(Boolean);
