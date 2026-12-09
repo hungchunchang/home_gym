@@ -7841,6 +7841,16 @@ $('#drawer-x').addEventListener('click', () => menuOpen(false));
 $('#scrim').addEventListener('click', () => menuOpen(false));
 $('#drawer').addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) menuOpen(false); });   // 選了一頁（就算是現在這一頁）
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open') && !modalStack.length) { e.preventDefault(); menuOpen(false); } });
+/* 選單打開的時候 Tab 只在選單裡轉：最後一個再往下回到第一個（Shift+Tab 反過來）。不靠瀏覽器自己繞回來（有的瀏覽器會跳到網址列） */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || !document.body.classList.contains('menu-open') || modalStack.length) return;
+  const d = $('#drawer'), f = [...d.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  if (!f.length) return;
+  const a = document.activeElement, first = f[0], last = f[f.length - 1];
+  if (!d.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+});
 deskMQ.addEventListener('change', () => { menuOpen(false); hideRailTip(); });
 $('#side-btn').addEventListener('click', () => setRail(!document.body.classList.contains('rail')));
 setRail(document.body.classList.contains('rail'));
