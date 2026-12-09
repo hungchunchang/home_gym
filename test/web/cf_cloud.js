@@ -12,7 +12,7 @@ const PRE = `(() => { if (location.protocol !== 'http:') return;
     const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state2 = st; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.acct = c ? c.textContent : null; f.dis = c ? [...c.querySelectorAll('button, input')].every(b => b.disabled) : null; }
     const h1 = document.querySelector('#main h1'); if (h1 && h1.textContent === '教室' && f.fam === undefined) { f.fam = document.querySelectorAll('.fam-card').length; f.state3 = st; }
     if (document.querySelector('#main > *') && f.data === undefined && typeof S !== 'undefined' && typeof dbAcct !== 'undefined') f.data = { logs: S.logs.size, plans: S.plans.size, db: dbAcct.name, state: st };   // 第一個畫面畫的是哪一份資料
-    const chip = document.querySelector('#acct-d'), m1 = document.querySelector('#main > *'); if (chip && m1 && !document.querySelector('#acctbar').hidden && f.chip === undefined) { f.chip = chip.textContent; f.chipDis = chip.disabled; f.mainTop = m1.getBoundingClientRect().top; f.chipState = st; }
+    const chip = document.querySelector('#acct-d'), m1 = document.querySelector('#main > *'); if (chip && m1 && !document.querySelector('#acct-d').hidden && f.chip === undefined) { f.chip = chip.textContent; f.chipDis = chip.disabled; f.mainTop = m1.getBoundingClientRect().top; f.chipState = st; }
   }).observe(document, { childList: true, subtree: true }); })();`;
 let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
 const HELP = () => {
@@ -48,7 +48,7 @@ const HELP = () => {
   check('C0 not signed in: the "family" tab is there with a sign-in button, settings have an account card, the records page is unchanged, and nothing has been sent to the cloud', cl.state === 'out' && st.tab && st.h.join('|') === '教室|還沒登入' && st.btns.includes('用 Google 帳號登入') && /還沒登入/.test(set.card) && !set.who && (await admin('users')).length === 0, { st, cl, set });
   await A.ev(() => __fam()); await A.shot(path.join(OUT, 'cloud-family-out-1728.png'));
   const chipOut = await A.ev(() => { const d = document.querySelector('#acct-d'), m = document.querySelector('#acct-m'), r = d.getBoundingClientRect(), main = document.querySelector('#main'), first = main.firstElementChild.getBoundingClientRect(), mr = main.getBoundingClientRect();
-    return { text: d.textContent, out: d.classList.contains('out'), dis: d.disabled, mobileShown: getComputedStyle(m.parentElement).display !== 'none', right: Math.round(mr.right - parseFloat(getComputedStyle(main).paddingRight) - r.right), above: r.bottom <= first.top, top: Math.round(r.top) }; });
+    return { text: d.textContent, out: d.classList.contains('out'), dis: d.disabled, mobileShown: m.getClientRects().length > 0, right: Math.round(mr.right - parseFloat(getComputedStyle(main).paddingRight) - r.right), above: r.bottom <= first.top, top: Math.round(r.top) }; });
   check('C0b not signed in: a clear "sign in" button sits at the top right of the content (above the page, not overlapping it); the narrow-screen copy is hidden on a wide screen', chipOut.text === '登入' && chipOut.out && !chipOut.dis && !chipOut.mobileShown && chipOut.right === 0 && chipOut.above && chipOut.top < 40, chipOut);
 
   // ---------- C1 第一個人登入：上傳自己的資料（不再建家人名單） ----------
@@ -203,10 +203,11 @@ const HELP = () => {
   await A.size(390, 844); st = await A.ev(async () => { await __fam(); return { overflow: __t.overflow(), cards: document.querySelectorAll('.fam-card').length }; });
   await A.shot(path.join(OUT, 'cloud-family-390.png'));
   check('C9 phone width: the family page does not overflow sideways', st.overflow <= 0 && st.cards === 2, st);
-  const chipM = await A.ev(() => { const d = document.querySelector('#acctbar'), m = document.querySelector('#acct-m'), r = m.getBoundingClientRect(), back = document.querySelector('#back-btn').getBoundingClientRect(), tabs = document.querySelector('#tabs').getBoundingClientRect();
-    return { desktopShown: getComputedStyle(d).display !== 'none', text: m.textContent, cut: m.querySelector('span').scrollWidth > m.querySelector('span').clientWidth, sameRow: Math.abs((r.top + r.bottom) / 2 - (back.top + back.bottom) / 2) < 6, right: Math.round(innerWidth - r.right), clear: r.left >= back.right + 6, tabsBelow: tabs.top >= r.bottom - 1 }; });
+  const chipM = await A.ev(() => { const d = document.querySelector('#acctbar'), m = document.querySelector('#acct-m'), r = m.getBoundingClientRect(), bar = document.querySelector('.tb-in').getBoundingClientRect(), menu = document.querySelector('#menu-btn').getBoundingClientRect(), ini = m.querySelector('.ini'), title = document.querySelector('#tb-title').getBoundingClientRect();
+    return { desktopShown: getComputedStyle(d).display !== 'none', text: m.textContent, label: m.getAttribute('aria-label'), ini: ini ? getComputedStyle(ini, '::before').content : null, round: Math.abs(ini.getBoundingClientRect().width - ini.getBoundingClientRect().height) < 0.6 && getComputedStyle(ini).borderRadius === '999px',
+      nameHidden: getComputedStyle(m.querySelector('.nm')).display === 'none', sameRow: Math.abs((r.top + r.bottom) / 2 - (menu.top + menu.bottom) / 2) < 1, inBar: r.top >= bar.top && r.bottom <= bar.bottom, right: Math.round(innerWidth - r.right), clear: r.left >= title.right, barH: Math.round(bar.height) }; });
   await A.ev(() => scrollTo(0, 0)); await A.shot(path.join(OUT, 'cloud-chip-390.png'));
-  check('C9b phone width: the account button is at the right end of the top row, next to "back", with the tabs on the rows below', !chipM.desktopShown && chipM.text === '小安' && !chipM.cut && chipM.sameRow && chipM.right >= 8 && chipM.right <= 40 && chipM.clear && chipM.tabsBelow, chipM);
+  check('C9b phone width: the account is a round initial ("安" for 小安) at the right end of the one-row bar, level with ☰; its accessible name is still the full name', !chipM.desktopShown && chipM.text === '小安' && chipM.label === '帳號：小安' && chipM.ini === '"安"' && chipM.round && chipM.nameHidden && chipM.sameRow && chipM.inBar && chipM.right >= 0 && chipM.right <= 12 && chipM.clear && chipM.barH === 52, chipM);
 
   // ---------- C10 連線的那一兩秒：照上次的樣子畫，版面不跳 ----------
   await A.size(1728, 1000);

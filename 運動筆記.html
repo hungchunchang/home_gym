@@ -13,6 +13,8 @@
   color-scheme: light;
   --fs: 19px;
   --side: 13.5rem;
+  --rail: 4.6rem;
+  --bar: 3.25rem;
   --page: #f3f4ef;
   --surface: #ffffff;
   --ink: #17211d;
@@ -64,36 +66,68 @@ a { color: var(--primary); }
 .right { margin-left: auto; }
 
 /* ---------- top bar ---------- */
-#topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
-.tb-in { max-width: 1240px; margin: 0 auto; padding: .6rem 1.7rem; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
-.brand { font-weight: 900; font-size: 1.05rem; letter-spacing: .04em; text-decoration: none; color: var(--ink); white-space: nowrap; }
-nav.tabs { display: flex; gap: .2rem; flex-wrap: wrap; }
-.tab { display: flex; align-items: center; min-height: 2.35rem; padding: 0 .85rem; border-radius: .55rem; text-decoration: none; color: var(--ink); font-size: .92rem; }
+html { scrollbar-gutter: stable; }   /* 捲軸的位置一直留著：換到要捲的頁面時，畫面不會左右跳一下 */
+/* 字的大小：手機 15／16／18，電腦 17／19／22（設定裡的「標準／大／特大」） */
+:root[data-fs="m"] { --fs: 17px; }
+:root[data-fs="xl"] { --fs: 22px; }
+@media (max-width: 560px) {
+  :root { --fs: 16px; }
+  :root[data-fs="m"] { --fs: 15px; }
+  :root[data-fs="xl"] { --fs: 18px; }
+}
+/* 手機和窄螢幕：上面一條。左邊 ☰（點進去的頁面多一個「‹ 剛才那一頁」），中間是這一頁的名稱，右邊是帳號；選單從左邊滑出來 */
+#topbar { position: sticky; top: 0; z-index: 20; }
+.tb-in { height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 .35rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.tb-l, .tb-r { display: flex; align-items: center; min-width: 0; }
+.tb-r { justify-content: flex-end; }
+.tb-title { font-weight: 800; font-size: 1.05rem; text-align: center; max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-btn { flex: 0 0 auto; width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: .7rem; background: transparent; color: var(--ink); cursor: pointer; }
+.bar-btn:hover { background: var(--page); }
+/* 上一頁：只在點進去的頁面出現；一行小小的字，寫的是剛才那一頁的名稱 */
+.back-link { display: inline-flex; align-items: center; min-width: 0; min-height: 2.75rem; padding: 0 .4rem 0 .1rem; border: 0; background: none; color: var(--primary); font: inherit; font-size: .92rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.back-link > span { overflow: hidden; text-overflow: ellipsis; }
+.back-link:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.brand { font-weight: 900; font-size: 1.05rem; letter-spacing: .02em; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.tb-brand { display: none; }   /* 介紹頁的那一條才有（沒有選單，名稱放在上面這一條） */
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(23, 33, 29, .45); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
+.drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 31; width: min(19rem, 85vw); display: flex; flex-direction: column; padding: .5rem .6rem 1rem; overflow-y: auto; background: var(--surface); box-shadow: 0 0 2rem rgba(0, 0, 0, .18); transform: translateX(-105%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
+body.menu-open { overflow: hidden; }
+body.menu-open .drawer { transform: none; visibility: visible; transition: transform .2s ease, visibility 0s; }   /* 打開：馬上看得到（才能把焦點放進去），再滑進來；收起來：滑出去之後才藏起來 */
+body.menu-open .scrim { opacity: 1; visibility: visible; transition: opacity .2s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .drawer, .scrim { transition: none; } }
+.dr-head { display: flex; align-items: center; justify-content: space-between; gap: .35rem; min-height: 3rem; padding: 0 0 0 .6rem; }
+#side-btn { display: none; }
+.dr-who { display: flex; align-items: center; gap: .6rem; width: 100%; margin: .2rem 0 .6rem; padding: .7rem .6rem; border: 0; border-radius: .8rem; background: var(--page); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.dr-who > span:last-child { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.dr-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar::before { content: attr(data-ini); }   /* 名字的那一個字畫在圓圈裡，不算進按鈕的字（按鈕的名稱是完整的名字） */
+.avatar { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; font-size: .95rem; }
+nav.tabs { flex: 1 0 auto; display: flex; flex-direction: column; gap: .2rem; }
+.tab { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: 0 .7rem; border-radius: .7rem; text-decoration: none; color: var(--ink); font-size: 1.02rem; }
 .tab:hover { background: var(--page); }
 .tab[hidden] { display: none; }
-.back-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.35rem; padding: 0 .8rem; border-radius: .55rem; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
-.back-btn:hover:not([disabled]) { border-color: var(--ink); }
-.back-btn[disabled] { opacity: .35; cursor: not-allowed; }
 .tab.on { background: var(--ink); color: #fff; font-weight: 700; }
-/* 右上角的帳號：還沒登入是「登入」，登入之後是名字。這個網址後面有雲端的時候才有 */
+.tabs-sep { margin-top: auto; padding-top: .4rem; border-top: 1px solid var(--line); }   /* 「說明」「設定」在選單的最下面，上面一條線 */
+/* 帳號：還沒登入是「登入」；登入之後電腦上是名字，手機上是名字的一個字（圓圈）。這個網址後面有雲端的時候才有 */
 .acct { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; max-width: 13rem; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
 .acct > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acct.out { background: var(--primary); border-color: var(--primary); color: #fff; }
 .acct:hover:not([disabled]) { border-color: var(--ink); }
 .acct[disabled] { cursor: default; }
-#acctbar, #acctbar[hidden], .acct-slot[hidden] { display: none; }
-/* 窄螢幕：按鈕在最上面那一排的右邊（佔掉那一排剩下的寬度、靠右；名字太長就截掉），分頁標籤排到下面 */
-.acct-slot { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; }
-.acct-slot > .acct { max-width: 100%; min-width: 0; padding: 0 .8rem; }
-.acct-slot > .acct > .ic { display: none; }
-body.has-acct .tb-in { column-gap: .7rem; }
-body.has-acct nav.tabs { flex: 1 1 100%; }
+.acct > .ini { display: none; }
+#acct-m { max-width: 100%; min-width: 0; min-height: 2.2rem; margin-right: .325rem; padding: 0 .85rem; font-size: .9rem; }   /* 右邊跟登入之後的圓圈對齊 */
+#acct-m > .ic { display: none; }
+#acct-m:not(.out) { width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; justify-content: center; border: 0; background: none; }
+#acct-m:not(.out) > .nm { display: none; }
+#acct-m:not(.out) > .ini { display: inline-flex; }
+#acctbar { display: none; }
 body.in-train #acctbar { display: none; }
 body.in-train #topbar { display: none; }
 body.in-train #main { max-width: none; padding: 0; }
 body.rest-mode { background: var(--rest-bg); }
 #main { max-width: 1240px; margin: 0 auto; padding: 1.3rem 1.7rem 5rem; }
-.tab .ic { display: none; }
+/* 側欄收起來的時候，滑鼠停在圖示上顯示的名稱 */
+.rail-tip { position: fixed; z-index: 40; transform: translateY(-50%); padding: .3rem .6rem; border-radius: .45rem; background: var(--ink); color: #fff; font-size: .82rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
 .img-missing { visibility: hidden; }
 /* 訓練計劃：換週的那一排；課表的日子（排在哪幾天、哪幾天做過）；課表頁的勾選 */
 .wk-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
@@ -121,32 +155,55 @@ body.rest-mode { background: var(--rest-bg); }
 .ph-add:hover:not([disabled]) { border-color: var(--ink); color: var(--ink); }
 .ph-add[disabled] { opacity: .45; cursor: not-allowed; }
 .ph-slot > .row { min-height: 2.5rem; }
-/* 電腦：導航列在左側，內容從旁邊一路排到右邊，不再置中留兩側空白 */
-@media (max-width: 560px) {   /* 手機：名稱分兩行；分頁標籤靠近一點，多了「說明」之後還是排得進兩排 */
-  .brand { font-size: .835rem; line-height: 1.2; }
-  .brand > span { display: block; }
-  .tab { padding: 0 .6rem; }
+/* 訓練計劃（手機和窄螢幕）：換週的那一排和七天固定在上面那一條的下面，只有下面的課表在捲；七天是七個小格子，有排訓練的日子下面一個點 */
+.wk-pin { display: flex; flex-direction: column; gap: 1.05rem; }
+.wk-btn .w, .wk-btn .n, .wk-btn .dot, .wk-range .sh { display: none; }
+@media (max-width: 899.98px) {
+  .wk-pin { position: sticky; top: var(--bar); z-index: 9; display: flex; flex-direction: column; gap: .6rem; margin: 0 -1.7rem; padding: .7rem 1.7rem .75rem; background: var(--page); border-bottom: 1px solid var(--line); }
+  .wk-pin:first-child { margin-top: -1.3rem; }
+  body.rest-mode .wk-pin { background: var(--rest-bg); }
+  .wk-pin .wk-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .3rem; }
+  .wk-pin .wk-range { order: 0; flex: none; flex-wrap: nowrap; gap: .1rem .4rem; }
+  .wk-pin .wk-range .lg { display: none; }
+  .wk-pin .wk-range .sh { display: inline; }
+  .wk-pin .wk-nav > .btn { width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; border-width: 1px; border-radius: 999px; }
+  .wk-pin .wk-nav > .btn > .wl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wk-pin .wk { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
+  .wk-pin .wk-btn { min-height: 0; padding: .35rem 0 .4rem; align-items: center; gap: 0; text-align: center; line-height: 1.2; }
+  .wk-pin .wk-btn .d, .wk-pin .wk-btn .t { display: none; }
+  .wk-pin .wk-btn .w { display: block; font-size: .8rem; color: var(--ink-2); }
+  .wk-pin .wk-btn .n { display: block; font-size: 1.02rem; font-weight: 800; }
+  .wk-pin .wk-btn .dot { display: block; width: .4rem; height: .4rem; margin-top: .25rem; border-radius: 999px; }
+  .wk-pin .wk-btn.has .dot { background: var(--primary); }
+  .wk-pin .wk-btn.on .w { color: #d8ded9; }
+  .wk-pin .wk-btn.on.has .dot { background: #fff; }
 }
+@media (max-width: 899.98px) { html { scroll-padding-top: var(--bar); } }
+/* 電腦：導航列在左側（最上面是 ☰ 和名稱；按 ☰ 收成一排圖示，記在這台裝置上），內容從旁邊一路排到右邊；內容上面一條：左邊是上一頁、右邊是帳號 */
 @media (min-width: 900px) {
-  #topbar { position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); border-bottom: 0; border-right: 1px solid var(--line); overflow-y: auto; }
-  .tb-in { max-width: none; margin: 0; padding: 1.5rem .85rem; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 1.5rem; }
-  .brand { font-size: 1.05rem; letter-spacing: .02em; line-height: 2.015rem; padding: 0 .8rem; }
-  nav.tabs { flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
-  .tab { min-height: 3.1rem; padding: 0 .8rem; gap: .8rem; font-size: 1.08rem; border-radius: .7rem; }
-  .tab .ic { display: block; }
-  .back-btn { min-height: 3.1rem; gap: .8rem; font-size: 1.08rem; border-radius: .7rem; }
-  #main { max-width: 100rem; margin: 0 0 0 var(--side); padding: 1.7rem 2.4rem 4rem; }
-  .acct-slot { display: none; }
-  body.has-acct .tb-in { column-gap: 1.5rem; }
-  #acctbar:not([hidden]) { display: flex; justify-content: flex-end; max-width: 100rem; margin-left: var(--side); padding: .8rem 2.4rem 0; }
-  body.has-acct #main { padding-top: .7rem; }
-  body.has-acct nav.tabs { flex: 0 0 auto; }
+  .tb-in, .scrim, #drawer-x, .dr-who, .tabs-sep { display: none; }
+  #topbar { position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); overflow-x: hidden; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); }
+  .drawer { position: static; z-index: auto; width: auto; min-height: 100%; gap: 1.1rem; padding: 1rem .7rem 1.2rem; overflow: visible; box-shadow: none; transform: none; visibility: visible; transition: none; }
+  .dr-head { justify-content: flex-start; gap: .15rem; min-height: 2.75rem; padding: 0; }
+  #side-btn { display: inline-flex; width: 2.5rem; }
+  .dr-head .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1rem; letter-spacing: 0; }
+  nav.tabs { gap: .3rem; }
+  .tab { min-height: 3.1rem; padding: 0 .8rem; gap: .8rem; font-size: 1.08rem; }
+  .tab[data-tab="about"], .tab[data-tab="about"][hidden] + .tab { margin-top: auto; }
+  #acctbar { display: flex; align-items: center; gap: .4rem; height: 3.2rem; max-width: 100rem; margin-left: var(--side); padding: 0 2.4rem; }
+  #acctbar .back-link { font-size: .95rem; }
+  #acct-d { margin-left: auto; }
+  #main { max-width: 100rem; margin: 0 0 0 var(--side); padding: .7rem 2.4rem 4rem; }
+  body:not(.has-acct) #acctbar { height: 1.7rem; }   /* 沒有帳號按鈕（只放檔案的網站）：那一條只放上一頁，內容的位置跟以前一樣 */
+  body:not(.has-acct) #main { padding-top: 0; }
+  body:not(.has-acct) #acctbar .back-link { min-height: 1.7rem; }
   body.in-train #main { margin: 0; }
-}
-@media (min-width: 900px) {   /* 電腦：「說明」「設定」固定在左側欄的最下面 */
-  #topbar .tb-in { min-height: 100%; }
-  #topbar nav.tabs { flex: 1 1 auto; }
-  #topbar .tab[data-tab="about"], #topbar .tab[data-tab="about"][hidden] + .tab { margin-top: auto; }
+  body.rail { --side: var(--rail); }
+  body.rail .brand { display: none; }
+  body.rail .dr-head { justify-content: center; }
+  body.rail .tab { position: relative; width: 3.2rem; align-self: center; justify-content: center; gap: 0; padding: 0; }
+  body.rail .tab .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body.rail .tab[data-n]::after { position: absolute; top: .15rem; right: -.25rem; margin: 0; }
 }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ic { flex: 0 0 auto; display: block; }
@@ -1060,7 +1117,7 @@ body.modal-open { overflow: hidden; }
   .item-row > :last-child { grid-column: 1 / -1; }
   .hm-name { flex-basis: 8rem; width: 8rem; }
 }
-@media print { #topbar, .btn, .filter-row { display: none !important; } body { background: #fff; } #main { margin: 0 auto; } }
+@media print { #topbar, #acctbar, .btn, .filter-row { display: none !important; } body { background: #fff; } #main { margin: 0 auto; } }
 /* 教室、家人：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」（家人的卡片是「指派課表」和「移除」） */
 .room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
 .page-head + .room { margin-top: 0; }
@@ -1233,13 +1290,14 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
   .pq-row .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
 /* ---------- 首頁（介紹頁）：上面只有名稱和登入，沒有導航、沒有上一頁；寬螢幕也不是左側欄。功能一段一段往下，登入放最下面 ---------- */
-body.landing #tabs, body.landing #back-btn, body.landing #acctbar { display: none; }
-body.landing #topbar { position: sticky; top: 0; bottom: auto; width: auto; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
-body.landing #topbar .tb-in { min-height: 0; max-width: 1200px; margin: 0 auto; padding: .7rem 1.7rem; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 1rem; }
-body.landing .brand { padding: 0; line-height: 1.3; }
-body.landing .brand > span { display: inline; }
-body.landing .acct-slot { display: flex; }
-body.landing .acct-slot > .acct > .ic { display: block; }
+body.landing .drawer, body.landing .scrim, body.landing #acctbar, body.landing #menu-btn, body.landing .back-link, body.landing .tb-title { display: none; }
+body.landing #topbar { position: sticky; top: 0; bottom: auto; width: auto; border-right: 0; border-bottom: 1px solid var(--line); background: var(--surface); overflow: visible; }
+body.landing #topbar .tb-in { display: flex; height: auto; min-height: 0; max-width: 1200px; margin: 0 auto; padding: .7rem 1.7rem; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 0; }
+body.landing .tb-brand { display: inline; padding: 0; line-height: 1.3; }
+body.landing #acct-m, body.landing #acct-m:not(.out) { width: auto; height: auto; min-height: 2.35rem; margin: 0; padding: 0 .95rem; justify-content: flex-start; border: 1px solid var(--line-strong); background: var(--surface); font-size: .95rem; }
+body.landing #acct-m.out { border-color: var(--primary); background: var(--primary); }
+body.landing #acct-m > .ic, body.landing #acct-m:not(.out) > .nm { display: block; }
+body.landing #acct-m:not(.out) > .ini { display: none; }
 body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3rem; }
 .land { display: flex; flex-direction: column; gap: 1.4rem; }
 .lhero h1 { font-size: 2.7rem; line-height: 1.15; }
@@ -1268,7 +1326,7 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
 @media (max-width: 700px) {
   body.landing #topbar .tb-in { padding: .6rem 1rem; }
   body.landing .brand { font-size: 1rem; }
-  body.landing .acct-slot > .acct { min-height: 2.2rem; font-size: .9rem; }
+  body.landing #acct-m, body.landing #acct-m:not(.out) { min-height: 2.2rem; font-size: .9rem; }
   body.landing #main { padding: 1.4rem 1rem 2rem; }
   .land { gap: 1.1rem; }
   .lhero h1 { font-size: 1.65rem; line-height: 1.25; }
@@ -1297,24 +1355,39 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
 </style>
 </head>
 <body>
+<script>try { if (localStorage.getItem('homegym-rail') === '1') document.body.classList.add('rail'); } catch (e) { /* 記不住就展開 */ }</script>
 <header id="topbar">
   <div class="tb-in">
-    <a class="brand" href="#/welcome"><span>HomeGym</span><span>家裡健身</span></a>
-    <button class="back-btn" id="back-btn" type="button" disabled>上一頁</button>
-    <span class="acct-slot" id="acct-slot" hidden><button class="acct" id="acct-m" type="button"></button></span>
-    <nav class="tabs" id="tabs">
-      <a class="tab" data-tab="home" href="#/">訓練計劃</a>
-      <a class="tab" data-tab="plans" href="#/plans">課表</a>
-      <a class="tab" data-tab="library" href="#/library">動作影片</a>
-      <a class="tab" data-tab="stats" href="#/stats">紀錄</a>
-      <a class="tab" data-tab="family" href="#/family" hidden>家人</a>
-      <a class="tab" data-tab="rooms" href="#/rooms" hidden>教室</a>
-      <a class="tab" data-tab="about" href="#/about">說明</a>
-      <a class="tab" data-tab="settings" href="#/settings">設定</a>
+    <div class="tb-l">
+      <a class="brand tb-brand" href="#/welcome"><span>HomeGym</span><span>家裡健身</span></a>
+      <button class="bar-btn" id="menu-btn" type="button" aria-label="選單" aria-expanded="false" aria-controls="drawer"></button>
+      <button class="back-link" id="back-m" type="button" hidden><span></span></button>
+    </div>
+    <div class="tb-title" id="tb-title"></div>
+    <div class="tb-r" id="acct-slot"><button class="acct" id="acct-m" type="button" hidden></button></div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="drawer" id="drawer">
+    <div class="dr-head">
+      <button class="bar-btn" id="side-btn" type="button" aria-label="收起側欄" aria-expanded="true" aria-controls="tabs"></button>
+      <a class="brand" href="#/welcome"><span>HomeGym</span><span>家裡健身</span></a>
+      <button class="bar-btn" id="drawer-x" type="button" aria-label="關閉選單"></button>
+    </div>
+    <button class="dr-who" id="dr-who" type="button" hidden></button>
+    <nav class="tabs" id="tabs" aria-label="選單">
+      <a class="tab" data-tab="home" href="#/"><span class="lbl">訓練計劃</span></a>
+      <a class="tab" data-tab="plans" href="#/plans"><span class="lbl">課表</span></a>
+      <a class="tab" data-tab="library" href="#/library"><span class="lbl">動作影片</span></a>
+      <a class="tab" data-tab="stats" href="#/stats"><span class="lbl">紀錄</span></a>
+      <a class="tab" data-tab="family" href="#/family" hidden><span class="lbl">家人</span></a>
+      <a class="tab" data-tab="rooms" href="#/rooms" hidden><span class="lbl">教室</span></a>
+      <span class="tabs-sep" aria-hidden="true"></span>
+      <a class="tab" data-tab="about" href="#/about"><span class="lbl">說明</span></a>
+      <a class="tab" data-tab="settings" href="#/settings"><span class="lbl">設定</span></a>
     </nav>
   </div>
 </header>
-<div id="acctbar" hidden><button class="acct" id="acct-d" type="button"></button></div>
+<div id="acctbar"><button class="back-link" id="back-d" type="button" hidden><span></span></button><button class="acct" id="acct-d" type="button" hidden></button></div>
 <main id="main"></main>
 <div id="modal-root"></div>
 <div id="toast-root"></div>
@@ -1373,7 +1446,7 @@ function s(tag, attrs, ...kids) {
 }
 /* 小圖示：一律用線條畫的 SVG，不用表情符號 */
 const ICONS = {
-  check: 'M4 12l6 6L20 6', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
+  check: 'M4 12l6 6L20 6', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', chevL: 'M15 5l-7 7 7 7', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
@@ -1395,6 +1468,8 @@ function icon(name, size = 22, sw = 2.5) {
   return s('svg', { class: 'ic', viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: ICONS[name] }));
 }
 for (const a of document.querySelectorAll('#tabs .tab')) a.prepend(icon(a.dataset.tab, 22, 2.2));   // 導航列的圖示
+$('#menu-btn').append(icon('menu', 24, 2.2)); $('#side-btn').append(icon('menu', 24, 2.2)); $('#drawer-x').append(icon('x', 22, 2.2));
+for (const b of document.querySelectorAll('.back-link')) b.prepend(icon('chevL', 20, 2.4));
 function playIcon(size = 20) {
   return s('svg', { class: 'ic', viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', 'aria-hidden': 'true' }, s('path', { d: 'M8 5l11 7-11 7z' }));
 }
@@ -1560,8 +1635,7 @@ function persist(store, obj) {
 const saveSettings = () => DB.put('kv', S.settings, 'settings').catch(e => console.error(e));
 const saveSchedule = () => DB.put('kv', Object.fromEntries(S.schedule), 'schedule').catch(e => { console.error(e); toast('儲存失敗：' + (e && e.message || e), 'err', 6000); });
 function applySettings() {
-  const px = { m: '17px', l: '19px', xl: '22px' }[S.settings.fontScale] || '19px';
-  document.documentElement.style.setProperty('--fs', px);
+  document.documentElement.dataset.fs = ['m', 'xl'].includes(S.settings.fontScale) ? S.settings.fontScale : 'l';   // 實際多大看螢幕：手機 15／16／18，電腦 17／19／22（CSS 的 data-fs）
 }
 
 /* ---------- 提示、對話框、tooltip ---------- */
@@ -2531,7 +2605,7 @@ if (CLOUD_OK) { cloud.hello = cloudHello(); cloud.hello.catch(() => {}); }   // 
 /* 這個網址後面有沒有雲端，跟上次記的不一樣（很少見：網站換了地方放）：帳號按鈕和「教室」跟著出現或收起來 */
 function cloudSwitch(on) {
   CLOUD_OK = on; cloud.state = on ? 'loading' : 'off';
-  document.body.classList.toggle('has-acct', on); document.querySelector('#acctbar').hidden = !on; document.querySelector('#acct-slot').hidden = !on;
+  document.body.classList.toggle('has-acct', on); for (const b of document.querySelectorAll('.acct')) b.hidden = !on;
   cloudChip(); cloudTabs();
   if (cloudCanPaint()) refresh();
 }
@@ -2657,9 +2731,21 @@ function cloudChip() {
     b.disabled = cloud.state === 'loading';
     b.classList.toggle('out', name == null);
     b.setAttribute('aria-label', name == null ? '用 Google 帳號登入' : `帳號：${name}`);
-    setKids(b, icon('user', 18, 2.3), h('span', null, name == null ? '登入' : name));
+    setKids(b, icon('user', 18, 2.3), h('span', { class: 'nm' }, name == null ? '登入' : name), name == null ? null : h('span', { class: 'ini avatar', 'aria-hidden': 'true', 'data-ini': nameMark(name) }));
     b.onclick = name == null ? () => { if (cloud.state === 'fail') { toast('連不上雲端', 'err'); return; } cloudSignIn(); } : cloudAccount;
   }
+  /* 手機的選單最上面：誰登入著（按了看帳號、登出） */
+  const who = $('#dr-who');
+  who.hidden = name == null;
+  who.disabled = cloud.state === 'loading';
+  setKids(who, name == null ? null : [h('span', { class: 'avatar', 'aria-hidden': 'true', 'data-ini': nameMark(name) }), h('span', null, h('b', null, name), h('span', { class: 'small muted' }, '已登入'))]);
+  who.onclick = () => { menuOpen(false); cloudAccount(); };
+}
+/* 名字縮成一個字放在圓圈裡：中文名字用最後一個字（小安 → 安），英文用第一個字母 */
+function nameMark(name) {
+  const ch = [...String(name || '').trim()];
+  if (!ch.length) return '?';
+  return /[\u3400-\u9fff\uf900-\ufaff]/.test(ch[ch.length - 1]) ? ch[ch.length - 1] : ch[0].toUpperCase();
 }
 /* 按名字：看是哪個帳號、登出 */
 function cloudAccount() {
@@ -2699,7 +2785,7 @@ async function cloudBoot() {
     const id = me.user && me.user.uid ? String(me.user.uid) : '';
     if (id !== dbAcct.id) try { await acctMove(id, true); } catch (e) { console.error(e); }   // 已經知道現在登入的是誰、跟上次不一樣：第一個畫面之前就換成那個人的那一份
   }
-  document.body.classList.add('has-acct'); document.querySelector('#acctbar').hidden = false; document.querySelector('#acct-slot').hidden = false;
+  document.body.classList.add('has-acct'); for (const b of document.querySelectorAll('.acct')) b.hidden = false;
   cloudChip(); cloudTabs();
 }
 /* 第一個畫面畫好之後：聽這個網址後面的雲端怎麼說（一打開網頁就問了），知道現在登入的是誰（或是沒有人）就交給 cloudEnter */
@@ -4629,17 +4715,20 @@ function viewHome(root) {
     const sel = homeSel.date, selD = parseYmd(sel), mon = mondayOf(selD), sun = addDays(mon, 6), isThis = ymd(mon) === thisMon;
     const move = n => { homeSel.date = ymd(addDays(selD, n)); draw(); };
     setKids(nav,
-      h('button', { class: 'btn btn-line btn-sm', type: 'button', onclick: () => move(-7) }, icon('left', 16, 2.4), '上一週'),
-      h('div', { class: 'wk-range' }, h('strong', null, `${longDate(mon)} – ${sun.getMonth() !== mon.getMonth() ? longDate(sun) : sun.getDate() + ' 日'}`),
+      h('button', { class: 'btn btn-line btn-sm', type: 'button', onclick: () => move(-7) }, icon('left', 16, 2.4), h('span', { class: 'wl' }, '上一週')),
+      h('div', { class: 'wk-range' }, h('strong', null, h('span', { class: 'lg' }, `${longDate(mon)} – ${sun.getMonth() !== mon.getMonth() ? longDate(sun) : sun.getDate() + ' 日'}`),
+        h('span', { class: 'sh' }, `${mon.getMonth() + 1}/${mon.getDate()} – ${sun.getMonth() + 1}/${sun.getDate()}`)),
         isThis ? h('span', { class: 'muted' }, '這一週') : h('button', { class: 'date-link', type: 'button', onclick: () => { homeSel.date = today; draw(); } }, '回到這一週')),
-      h('button', { class: 'btn btn-line btn-sm', type: 'button', onclick: () => move(7) }, '下一週', icon('right', 16, 2.4)));
+      h('button', { class: 'btn btn-line btn-sm', type: 'button', onclick: () => move(7) }, h('span', { class: 'wl' }, '下一週'), icon('right', 16, 2.4)));
     setKids(strip, DAY_KEYS.map((k, i) => {
       const date = ymd(addDays(mon, i)), d = parseYmd(date), info = dayInfo(date), on = date === sel, isToday = date === today;
       const moved = !info && dayExtras(date, null).length > 0;   // 沒有課表、但那天有運動：「✓ 有運動」，不是灰色的休息
-      return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info || moved ? '' : ' rest') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
-        title: info ? `${info.plan.title}・${info.sess.title}` : moved ? '有運動' : '休息', onclick: () => { homeSel.date = date; draw(); } },
+      return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info || moved ? ' has' : ' rest') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
+        title: info ? `${info.plan.title}・${info.sess.title}` : moved ? '有運動' : '休息', onclick: () => { homeSel.date = date; draw(); },
+        'aria-label': `${isToday ? '今天，' : ''}${d.getMonth() + 1} 月 ${d.getDate()} 日（${WD[d.getDay()]}），${info ? info.sess.title + (info.done ? '，做過了' : '') : moved ? '有運動' : '休息'}` },
         h('span', { class: 'd' }, `${isToday ? '今天' : WD[d.getDay()]}・${d.getMonth() + 1}/${d.getDate()}`),
-        h('span', { class: 't' }, (info && info.done) || moved ? icon('check', 14, 3.5) : null, h('span', null, info ? info.sess.title : moved ? '有運動' : '休息')));
+        h('span', { class: 't' }, (info && info.done) || moved ? icon('check', 14, 3.5) : null, h('span', null, info ? info.sess.title : moved ? '有運動' : '休息')),
+        h('span', { class: 'w' }, isToday ? '今天' : WD[d.getDay()]), h('span', { class: 'n' }, String(d.getDate())), h('span', { class: 'dot' }));   // 後面三個是手機上的小格子
     }));
     const info = dayInfo(sel), isToday = sel === today;
     const eyebrow = `${isToday ? '今天・' : ''}${longDate(selD)}（${WD[selD.getDay()]}）`;
@@ -4697,7 +4786,7 @@ function viewHome(root) {
           h('div', { class: 'hx-vid' }, nv ? `${nv} 段影片` : '沒有影片'));
       }), extras.map(extraRow)));   // 那天另外做的運動接在課表清單最後
   }
-  addKids(wrap, nav, strip, detail, foot);
+  addKids(wrap, h('div', { class: 'wk-pin' }, nav, strip), detail, foot);   // 手機上換週的那一排和七天黏在上面，只有下面的課表在捲
   if (vdir.state === 'ask') addKids(wrap, h('p', { class: 'muted small' }, '影片資料夾還沒允許讀取。', ' ', h('button', { class: 'date-link', type: 'button', onclick: async () => { if (await vdirAllow()) refresh(); } }, '允許')));
   else if (vdir.state !== 'ok' && !(cloud.state === 'in' && cloud.sync) && (S.videos.size || S.logs.size)) {   // 有資料夾的話紀錄會自動存一份、登入的話都在雲端上，不用提醒
     const last = S.settings.lastBackupAt, days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
@@ -5029,7 +5118,7 @@ function viewPlans(root, forDate) {
   pickDate = isYmd(forDate) && forDate >= today ? forDate : null;
   const now = pickDate ? trainingOn(pickDate) : null;
   addKids(root, h('div', { class: 'page-head' }, pickDate
-    ? h('div', null, h('a', { href: '#/' }, '← 回到訓練計劃'), h('h1', null, `幫 ${fmtDate(pickDate)}選課表`))
+    ? h('div', null, h('h1', null, `幫 ${fmtDate(pickDate)}選課表`))
     : h('div', null, h('h1', null, '課表')),
     B('btn-primary btn-lg', '＋ 新增課表', openAddPlan)));
   if (!pickDate) root.lastElementChild.style.alignItems = 'center';
@@ -5256,7 +5345,7 @@ function viewPlan(root, id) {
   if (!plan) { addKids(root, notFound('找不到這份課表。')); return; }
   const same = sessionsSame(plan), today = ymd(), pend = isYmd(plan.pendingDate) && plan.pendingDate >= today ? plan.pendingDate : null;
   addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('a', { href: '#/plans' }, '← 所有課表'), h('h1', null, plan.title), plan.from && plan.from.name ? h('div', { class: 'row' }, planFromBadge(plan)) : null, planDayLine(plan)),
+    h('div', null, h('h1', null, plan.title), plan.from && plan.from.name ? h('div', { class: 'row' }, planFromBadge(plan)) : null, planDayLine(plan)),
     h('div', { class: 'row' },
       h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), '編輯課表'),
       B('btn-line', '匯出 JSON', () => downloadBlob(jsonBlob(planToJson(plan)), `課表_${plan.weekOf}.json`)),
@@ -5397,7 +5486,7 @@ function viewPlanEdit(root, id) {
   }
 
   addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('a', { href: '#/plan/' + plan.id }, '← 回到這份課表'), h('h1', null, '編輯課表')),
+    h('div', null, h('h1', null, '編輯課表')),
     h('div', { class: 'row' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id }, '改好了'))),
     h('div', { class: 'card', style: 'margin-bottom:1.1rem' }, h('h2', null, '基本資料'),
       h('div', { class: 'stack' }, F('課表名稱', title), F('哪一週的課表', week), F('整週的提醒', notes))),
@@ -5523,7 +5612,7 @@ function viewCatalog(root, id) {
   const mine = [...S.exercises.values()].filter(e => { const x = catOf(e); return x && x.id === c.id; });
   const add = async () => { const ex = await adoptCatalog(c); toast(`已把「${ex.name}」加進我的動作`); location.hash = '#/exercise/' + ex.id; };
   addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('a', { href: '#/library' }, '← 所有動作'), h('h1', null, c.zh), h('div', { class: 'muted' }, c.en),
+    h('div', null, h('h1', null, c.zh), h('div', { class: 'muted' }, c.en),
       h('div', { class: 'row', style: 'margin-top:.4rem' }, chipsOf(catParts(c)), h('span', { class: 'chip gray' }, catEquip(c)), h('span', { class: 'chip gray' }, '難度：' + (CAT.level[c.lv] || c.lv))))));
   addKids(root, h('div', { class: 'ex-detail' },
     h('div', { class: 'stack' }, illusImgs([catImg(c, 0), catImg(c, 1)], `${c.zh}的示意照片`),
@@ -5544,7 +5633,7 @@ function viewExercise(root, id) {
   const vp = VideoPanel(ex, { alwaysChips: true, onChange: () => drawList() });
   const afterNew = meta => { if (meta) { vp.refresh(meta.id); drawList(); } };
   addKids(root, h('div', { class: 'page-head' },
-    h('div', null, h('a', { href: '#/library' }, '← 所有動作'), h('h1', null, ex.name), h('div', { class: 'row', style: 'margin-top:.3rem' }, chipsOf(ex.bodyParts), h('span', { class: 'muted mono' }, ex.id))),
+    h('div', null, h('h1', null, ex.name), h('div', { class: 'row', style: 'margin-top:.3rem' }, chipsOf(ex.bodyParts), h('span', { class: 'muted mono' }, ex.id))),
     h('div', { class: 'row' }, B('btn-line', '編輯說明', () => openExerciseEdit(ex, refresh)))));
   addKids(root, h('div', { class: 'ex-detail' },
     h('div', { class: 'stack' }, vp.el,
@@ -7862,25 +7951,26 @@ function viewSettings(root) {
 /* =====================================================================
    路由與啟動
    ===================================================================== */
+/* 每一頁：網址、選單上亮哪一個、畫面、手機上面那一條寫的名稱（也是點進去的頁面「‹ 上一頁」寫的名字） */
 const ROUTES = [
-  [/^#?\/?$/, 'home', viewHome],
-  [/^#\/plans$/, 'plans', viewPlans],
-  [/^#\/plans\/for\/(\d{4}-\d{2}-\d{2})$/, 'plans', viewPlans],
-  [/^#\/plan\/([^/]+)$/, 'plans', viewPlan],
-  [/^#\/plan\/([^/]+)\/edit$/, 'plans', viewPlanEdit],
-  [/^#\/library$/, 'library', viewLibrary],
-  [/^#\/exercise\/([^/]+)$/, 'library', viewExercise],
-  [/^#\/catalog\/([^/]+)$/, 'library', viewCatalog],
-  [/^#\/train\/([^/]+)$/, 'home', viewTrain],
-  [/^#\/stats$/, 'stats', viewStats],
-  [/^#\/family$/, 'family', viewFamily],
-  [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'family', viewFamily],
-  [/^#\/rooms$/, 'rooms', viewRooms],
-  [/^#\/cli(\?.*)?$/, 'cli', viewCli],
-  [/^#\/connect(\?.*)?$/, 'connect', viewConnect],
-  [/^#\/about$/, 'about', viewAbout],
-  [/^#\/welcome$/, 'welcome', viewLanding],
-  [/^#\/settings$/, 'settings', viewSettings],
+  [/^#?\/?$/, 'home', viewHome, '訓練計劃'],
+  [/^#\/plans$/, 'plans', viewPlans, '課表'],
+  [/^#\/plans\/for\/(\d{4}-\d{2}-\d{2})$/, 'plans', viewPlans, '選課表'],
+  [/^#\/plan\/([^/]+)$/, 'plans', viewPlan, '課表內容'],
+  [/^#\/plan\/([^/]+)\/edit$/, 'plans', viewPlanEdit, '編輯課表'],
+  [/^#\/library$/, 'library', viewLibrary, '動作影片'],
+  [/^#\/exercise\/([^/]+)$/, 'library', viewExercise, '動作'],
+  [/^#\/catalog\/([^/]+)$/, 'library', viewCatalog, '動作'],
+  [/^#\/train\/([^/]+)$/, 'home', viewTrain, '訓練'],
+  [/^#\/stats$/, 'stats', viewStats, '紀錄'],
+  [/^#\/family$/, 'family', viewFamily, '家人'],
+  [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'family', viewFamily, '家人'],
+  [/^#\/rooms$/, 'rooms', viewRooms, '教室'],
+  [/^#\/cli(\?.*)?$/, 'cli', viewCli, '指令列登入'],
+  [/^#\/connect(\?.*)?$/, 'connect', viewConnect, '連接 AI'],
+  [/^#\/about$/, 'about', viewAbout, '說明'],
+  [/^#\/welcome$/, 'welcome', viewLanding, 'HomeGym家裡健身'],
+  [/^#\/settings$/, 'settings', viewSettings, '設定'],
 ];
 let viewCleanup = null;
 /* =====================================================================
@@ -7895,7 +7985,9 @@ let tour = null;
 const tourPhone = () => innerWidth <= 700;
 const tourAt = re => re.test(location.hash || '#/');
 const tourVis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-const tourNav = k => () => document.querySelector(`#tabs a.tab[data-tab="${k}"]`);
+/* 選單上的那一頁：電腦上在側欄；手機和窄螢幕的選單收著的時候先亮 ☰（打開之後再亮選單裡的那一頁） */
+const tourMenuShut = () => !deskMQ.matches && !document.body.classList.contains('menu-open');
+const tourNav = k => () => tourMenuShut() ? document.querySelector('#menu-btn') : document.querySelector(`#tabs a.tab[data-tab="${k}"]`);
 const tourText = (text, root) => () => [...document.querySelectorAll(`${root} button, ${root} a`)].find(b => tourVis(b) && b.textContent.trim() === text) || null;
 const tourQ = sel => () => [...document.querySelectorAll(sel)].find(tourVis) || null;
 const tourLog = () => tour && tour.logId ? S.logs.get(tour.logId) || null : null;
@@ -7986,10 +8078,10 @@ function tourFrame() {
   const st = tourStep(); if (!st) return;
   if (st.done && st.done()) { tourNext(); return; }
   const back = st.back && st.back(); if (back) { tourGo(back); return; }
-  const txt = typeof st.text === 'function' ? st.text() : st.text || '';
+  const els = tourTargets(st), menu = !!els[0] && els[0].id === 'menu-btn';
+  const txt = menu ? '先按 ☰ 打開選單。' : typeof st.text === 'function' ? st.text() : st.text || '';
   if (tour.text.textContent !== txt) tour.text.textContent = txt;
   if (st.modal) { tourShow(''); return; }
-  const els = tourTargets(st);
   if (modalStack.length && !(els[0] && els[0].closest('#modal-root'))) { tourShow(''); return; }   // 別的視窗開著（確認、錄心得）：先讓開
   if (!st.target) { tourShow('c'); return; }
   if (!els.length) { if (!tour.miss) tour.miss = performance.now(); tour.scrolled = false; tourShow(performance.now() - tour.miss > 900 ? 'c' : ''); return; }   // 畫面換到一半：等一下；一直找不到就放在中間，還是可以「略過」
@@ -8060,7 +8152,11 @@ function route(keepScroll) {
   const view = hit === ROUTES[0] && homeIntro ? viewLanding : hit[2];   // 還沒登入的人打開網站：首頁先顯示介紹頁
   const land = view === viewLanding;   // 介紹頁：上面只有名稱和登入
   document.body.classList.toggle('landing', land);
-  { const b = document.querySelector('#topbar .brand'); if (land) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  for (const b of document.querySelectorAll('#topbar .brand')) { if (land) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  pageTitle = land ? 'HomeGym家裡健身' : hit[3];
+  $('#tb-title').textContent = pageTitle;
+  menuOpen(false);
+  hideRailTip();
   document.querySelectorAll('#tabs .tab').forEach(a => {
     const on = a.dataset.tab === hit[1];
     a.classList.toggle('on', on && !land);
@@ -8072,27 +8168,91 @@ function route(keepScroll) {
     setKids(main, emptyState('這個畫面出了點問題', String((e && e.message) || e), [h('a', { class: 'btn btn-primary', href: '#/' }, '回到訓練計劃')]));
   }
   window.scrollTo(0, keepScroll ? y : 0);
+  syncBack();
   if (view === viewHome && cloud.state === 'in' && !tour) tourAuto().catch(e => console.error(e));   // 登入的時候在別頁：第一次回到訓練計劃再開始新手導覽
 }
 const refresh = () => route(true);
 /* 上一頁：回到剛才看的那個畫面。每一頁選到的標籤、日期本來就留著（各頁自己的狀態），這裡再把捲到的位置放回去。
-   每一頁在瀏覽器的歷史紀錄上記一個編號，才分得出是走回去還是到了新的一頁；編號 0 是打開網頁時的那一頁，沒有上一頁 */
-let navIdx = 0;
+   每一頁在瀏覽器的歷史紀錄上記一個編號，才分得出是走回去還是到了新的一頁；編號 0 是打開網頁時的那一頁，沒有上一頁。
+   只有點進去的頁面（選單上沒有的：課表內容、編輯課表、選課表、動作…）才出現「‹ 剛才那一頁的名稱」；選單上的頁面不出現，也不留空位 */
+let navIdx = 0, pageTitle = '';
 const navScroll = new Map();
-const navTag = () => { try { const t = history.state; return t && typeof t.i === 'number' ? t.i : null; } catch (e) { return null; } };
-const navMark = i => { try { history.replaceState({ i }, ''); } catch (e) { /* 記不了的話，只是回去時不會捲回原位 */ } };
-const syncBack = () => { const b = $('#back-btn'); if (b) b.disabled = navIdx <= 0; };
+const navState = () => { try { const t = history.state; return t && typeof t.i === 'number' ? t : null; } catch (e) { return null; } };
+const navTag = () => { const t = navState(); return t ? t.i : null; };
+const navMark = (i, from) => { try { history.replaceState(from ? { i, from } : { i }, ''); } catch (e) { /* 記不了的話，只是回去時不會捲回原位、沒有上一頁 */ } };
+const menuPage = () => { const hs = location.hash && location.hash !== '#' ? location.hash : '#/'; return [...document.querySelectorAll('#tabs .tab')].some(a => a.getAttribute('href') === hs); };
+function syncBack() {
+  const st = navState(), from = navIdx > 0 && st && typeof st.from === 'string' && !menuPage() ? st.from : '';
+  for (const b of document.querySelectorAll('.back-link')) {
+    b.hidden = !from;
+    b.lastElementChild.textContent = from;
+    if (from) b.setAttribute('aria-label', `回到${from}`); else b.removeAttribute('aria-label');
+  }
+}
 try { history.scrollRestoration = 'manual'; } catch (e) { /* 舊瀏覽器沒有 */ }
 window.addEventListener('hashchange', () => {
   navScroll.set(navIdx, window.scrollY);
   const tag = navTag();
-  if (tag == null) { navIdx++; navMark(navIdx); for (const k of [...navScroll.keys()]) if (k >= navIdx) navScroll.delete(k); }
+  if (tag == null) { navIdx++; navMark(navIdx, pageTitle); for (const k of [...navScroll.keys()]) if (k >= navIdx) navScroll.delete(k); }
   else navIdx = tag;
   homeIntro = aboutFirst();
   route(false);
   if (tag != null && navScroll.has(navIdx)) window.scrollTo(0, navScroll.get(navIdx));
-  syncBack();
 });
+/* 手機和窄螢幕的選單：按 ☰ 從左邊滑出來；按旁邊灰色的地方、✕、Esc 或選了一頁就收回去 */
+const deskMQ = window.matchMedia('(min-width: 900px)');
+function menuOpen(on) {
+  const b = document.body;
+  if (on && deskMQ.matches) on = false;
+  if (on === b.classList.contains('menu-open')) return;
+  const back = !on && b.contains(document.activeElement) && $('#drawer').contains(document.activeElement);
+  b.classList.toggle('menu-open', on);
+  $('#menu-btn').setAttribute('aria-expanded', String(on));
+  for (const el of [$('.tb-in'), $('#acctbar'), $('#main')]) el.inert = on;
+  if (on) ($('#tabs .tab.on') || $('#drawer-x')).focus();
+  else if (back) $('#menu-btn').focus({ preventScroll: true });
+}
+/* 電腦：按側欄最上面的 ☰ 收成一排圖示（再按一次展開），記在這台裝置上；收起來的時候滑鼠停在圖示上會顯示名稱 */
+function setRail(on) {
+  document.body.classList.toggle('rail', on);
+  const b = $('#side-btn');
+  b.setAttribute('aria-expanded', String(!on)); b.setAttribute('aria-label', on ? '展開側欄' : '收起側欄');
+  try { if (on) localStorage.setItem('homegym-rail', '1'); else localStorage.removeItem('homegym-rail'); } catch (e) { /* 記不住就只有這一次 */ }
+  hideRailTip();
+}
+let railTipEl = null;
+function showRailTip(a) {
+  if (!document.body.classList.contains('rail') || !deskMQ.matches) return;
+  if (!railTipEl) { railTipEl = h('div', { class: 'rail-tip', 'aria-hidden': 'true' }); document.body.append(railTipEl); }
+  const r = a.getBoundingClientRect();
+  railTipEl.textContent = a.textContent.trim();
+  railTipEl.style.left = Math.round(r.right + 10) + 'px'; railTipEl.style.top = Math.round(r.top + r.height / 2) + 'px';
+  railTipEl.hidden = false;
+}
+function hideRailTip() { if (railTipEl) railTipEl.hidden = true; }
+$('#menu-btn').addEventListener('click', () => menuOpen(true));
+$('#drawer-x').addEventListener('click', () => menuOpen(false));
+$('#scrim').addEventListener('click', () => menuOpen(false));
+$('#drawer').addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) menuOpen(false); });   // 選了一頁（就算是現在這一頁）
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open') && !modalStack.length) { e.preventDefault(); menuOpen(false); } });
+/* 選單打開的時候 Tab 只在選單裡轉：最後一個再往下回到第一個（Shift+Tab 反過來）。不靠瀏覽器自己繞回來（有的瀏覽器會跳到網址列） */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || !document.body.classList.contains('menu-open') || modalStack.length) return;
+  const d = $('#drawer'), f = [...d.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  if (!f.length) return;
+  const a = document.activeElement, first = f[0], last = f[f.length - 1];
+  if (!d.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+});
+deskMQ.addEventListener('change', () => { menuOpen(false); hideRailTip(); });
+$('#side-btn').addEventListener('click', () => setRail(!document.body.classList.contains('rail')));
+setRail(document.body.classList.contains('rail'));
+for (const a of document.querySelectorAll('#tabs .tab')) {
+  a.addEventListener('pointerenter', () => showRailTip(a)); a.addEventListener('pointerleave', hideRailTip);
+  a.addEventListener('focus', () => showRailTip(a)); a.addEventListener('blur', hideRailTip);
+}
+for (const b of document.querySelectorAll('.back-link')) b.addEventListener('click', () => { if (navIdx > 0) history.back(); });
 (async function init() {
   try { dbAcct.name = await acctBootName(); _db = await openDB(dbAcct.name); await cloudBoot(); await loadAll(); }   // 先挑這台裝置上是誰的那一份、對過帳號，再讀
   catch (e) {
@@ -8109,11 +8269,8 @@ window.addEventListener('hashchange', () => {
   await photos;
   const tag = navTag();
   if (tag == null) navMark(0); else navIdx = tag;
-  $('#back-btn').prepend(icon('left', 18, 2.5));
-  $('#back-btn').addEventListener('click', () => { if (navIdx > 0) history.back(); });
   homeIntro = aboutFirst();
   route(false);
-  syncBack();
   cloudStart();   // 登入、同步：在背景進行，不擋畫面
 })();
 </script>
