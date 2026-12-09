@@ -464,6 +464,14 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   check('N7 nor list them with a condition (what syncing uses)', r.every(x => x.denied), r.map(x => x.st));
   r = await Promise.all([set(S1, 'users/uS1/videos/a/b', { d: '{}' }), set(S1, 'users/uS1/other/x', { d: '{}' })]);
   check('N8 nothing deeper, and no other collection names', r.every(x => !x.ok), r.map(x => x.st));
+  // own/needs（排課表之前要知道的事，連接器存的）跟 own 裡其他的一樣：只有本人
+  const needsDoc = { id: 'needs', d: JSON.stringify({ v: 1, items: { who: { t: '78 歲，女性', at: '2026-12-09' } } }), _u: 1, _s: STAMP };
+  r = [await set(S1, 'users/uS1/own/needs', needsDoc), await get(S1, 'users/uS1/own/needs')];
+  check('N9 a person keeps what to know before planning in their own account and reads it back', r.every(x => x.ok), r.map(x => x.st));
+  r = [await get(O, 'users/uS1/own/needs'), await get(C, 'users/uS1/own/needs'), await get(F4, 'users/uS1/own/needs'), await set(O, 'users/uS1/own/needs', needsDoc), await del(O, 'users/uS1/own/needs')];
+  check('N10 family, a coach or anyone else cannot read, write or delete it', r.every(x => x.denied), r.map(x => x.st));
+  r = [await del(S1, 'users/uS1/own/needs'), await get(S1, 'users/uS1/own/needs')];
+  check('N11 the person deletes it', r[0].ok && r[1].missing, r.map(x => x.st));
 
   console.log(`${pass}/${pass + fail}`);
   await srv.close();

@@ -17,7 +17,7 @@
 import { deepEqual, has, isMap } from './util.mjs';
 
 export const STORES = ['exercises', 'plans', 'logs', 'activities', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣
-/** 只有本人讀得到、寫得進的：videos（影片的資料；檔案本體在 R2）、own（自我檢查的結果、設定）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
+/** 只有本人讀得到、寫得進的：videos（影片的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
 export const NEED = Symbol('還有文件沒讀進來');
 export const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
