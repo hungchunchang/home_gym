@@ -41,6 +41,7 @@ const seen = [];   // 每個回應都記下來，最後檢查沒有把不該出�
 function client(S) {
   async function call(method, p, { headers, body, cookie, origin } = {}) {
     const h = new Headers(headers || {});
+    if (!h.has('accept-language')) h.set('accept-language', 'zh-TW,zh;q=0.9');   // 測試裡的人用中文的瀏覽器（D23：伺服器畫的頁面跟著瀏覽器的語言；要測別的語言就自己帶）
     let b = body;
     if (b instanceof URLSearchParams) { b = b.toString(); h.set('content-type', 'application/x-www-form-urlencoded'); }
     else if (b && typeof b === 'object') { b = JSON.stringify(b); if (!h.has('content-type')) h.set('content-type', 'application/json'); }
@@ -666,6 +667,55 @@ async function e2e(D) {
   const eIcons = await iconsServed(ini.j.result.serverInfo, path.join(REPO, 'icons'));
   check('E2b on this server the introduction points at its own address, and each icon it names is really there: 200, the right type, the same bytes as the repo\'s icons/ (the site\'s favicon set)',
     infoOk(ini.j.result.serverInfo, O, D.VERSION) && eIcons.length === 3 && eIcons.every(x => x.status === 200 && (x.type || '').split(';')[0] === x.want && x.same), eIcons);
+
+  /* ---------- D23 多國語言：伺服器自己畫的頁面、API 的錯誤、連接器給 AI 的結果 ---------- */
+  {
+    const bad = '/authorize?' + form({ response_type: 'code', client_id: 'hgc_' + 'A'.repeat(80), redirect_uri: CLAUDE, code_challenge: pkce().challenge, code_challenge_method: 'S256' }).toString();
+    const pg = (h, o = {}) => call('GET', bad + (o.q || ''), { headers: h, cookie: o.cookie });
+    const langOf = x => (x.text.match(/<html lang="([^"]+)"/) || [])[1];
+    const en = await pg({ 'accept-language': 'en-US,en;q=0.9' }), ja = await pg({ 'accept-language': 'ja-JP,ja;q=0.9,en;q=0.5' }), fr = await pg({ 'accept-language': 'fr-FR,de;q=0.8' }), star = await pg({ 'accept-language': '*' });
+    const qja = await pg({ 'accept-language': 'zh-TW' }, { q: '&lang=ja' }), ckEn = await pg({ 'accept-language': 'ja' }, { cookie: 'hg_lang=en' }), zhQ = await pg({ 'accept-language': 'zh-TW,en;q=0.5' });
+    check('L1 the error page /authorize draws follows the browser: English for an English browser, Japanese for a Japanese one, English when it names neither Chinese nor Japanese or names nothing; ?lang= and the page\'s language cookie come first',
+      [en, ja, fr, star, qja, ckEn, zhQ].every(x => x.status === 400 && !x.loc) && langOf(en) === 'en' && en.text.includes('This app is not recognised') && en.text.includes('<title>HomeGym</title>') && !/[\u3400-\u9fff]/.test(en.text)
+      && langOf(ja) === 'ja' && ja.text.includes('このアプリは登録されていません') && ja.text.includes('HomeGym おうちで運動') && langOf(fr) === 'en' && langOf(star) === 'en' && langOf(qja) === 'ja' && langOf(ckEn) === 'en' && langOf(zhQ) === 'zh-Hant' && zhQ.text.includes('不認得這個應用程式'),
+      [en, ja, fr, star, qja, ckEn, zhQ].map(langOf));
+    const setLang = (who, lang) => e.commitAs(who, [{ set: `users/${who.uid}/own/settings`, data: { id: 'settings', d: JSON.stringify(lang === undefined ? { fontScale: 'l' } : { fontScale: 'l', lang }), _u: Date.now(), _s: { $serverTime: true } } }]);
+    const lu = await e.account('sub-lang', 'lang@example.com', '小語');   // 只給這一段用的帳號（別的檢查要「路人」的帳號是空的）
+    await setLang(lu, 'ja');
+    const acct = await pg({ 'accept-language': 'en-US' }, { cookie: lu.cookie }), acctQ = await pg({ 'accept-language': 'en-US' }, { cookie: lu.cookie, q: '&lang=en' });
+    check('L2 signed in on the page, the language chosen in the account\'s settings comes before the browser\'s (still after ?lang=)', langOf(acct) === 'ja' && langOf(acctQ) === 'en', [langOf(acct), langOf(acctQ)]);
+    const api = h => call('POST', '/api/connect/allow', { body: { req: 'hgq_broken' }, cookie: an.cookie, origin: O, headers: h });
+    const aEn = await api({ 'accept-language': 'en-US' }), aJa = await api({ 'accept-language': 'ja' }), aStar = await api({ 'accept-language': '*' }), aCk = await call('POST', '/api/connect/allow', { body: { req: 'hgq_broken' }, cookie: an.cookie + '; hg_lang=ja', origin: O, headers: { 'accept-language': 'en' } });
+    const nf = await call('GET', '/api/nothing-here', { headers: { 'accept-language': 'ja' } });
+    check('L3 API errors keep their code and come back in the browser\'s language (or the page\'s cookie); with no language named they stay in Chinese as before',
+      [aEn, aJa, aStar, aCk].every(x => x.status === 400 && x.j.error.code === 'invalid-argument') && aEn.j.error.message === 'This link is incomplete. Please go back to the AI app and connect again.'
+      && aJa.j.error.message.startsWith('このリンクは不完全です') && aStar.j.error.message === '這個連結不完整。請回到 AI 應用程式，重新連接一次。' && aCk.j.error.message.startsWith('このリンクは不完全です') && nf.status === 404 && nf.j.error.message === 'このアドレスはありません。',
+      [aEn.j, aJa.j, aStar.j, aCk.j, nf.j]);
+    /* 連接器：照帳號設定的語言（網頁「設定」選的，跟著帳號同步的 lang） */
+    const L = await connect(lu), past = day(-3), soon = day(3);
+    const lplan = { title: '語言測試課表', exercises: [{ id: 'lang-sit', name: '椅子坐站（語言）', bodyParts: ['平衡'] }], sessions: [{ title: '第一次', items: [{ exerciseId: 'lang-sit', sets: 2, reps: 10 }] }] };
+    const round = async lang => {
+      await setLang(lu, lang);
+      const badPlan = await run(L.access, 'add_plan', { plan: { title: '', sessions: [] } }), guide = await run(L.access, 'get_guide', {});
+      const saved = await run(L.access, 'add_plan', { plan: lplan, schedule: [{ date: past, session: 1 }, { date: soon, session: 1 }] }), nope = await run(L.access, 'get_plan', { plan: '沒有這份課表' });
+      return { badPlan, guide, saved, nope };
+    };
+    const rEn = await round('en'), rJa = await round('ja'), rZh = await round(undefined);
+    const HAN = /[\u3400-\u9fff]/;
+    check('L4 the account chose English: tool errors and their details, the reasons a day was not scheduled, and the guide\'s eight questions come back in English, with a note on the person\'s language; names and titles the person wrote stay as they are',
+      rEn.badPlan.err && rEn.badPlan.text.startsWith('Nothing was saved. The plan has ') && rEn.badPlan.text.includes('\n- title: required; write the title of the plan') && !HAN.test(rEn.badPlan.text)
+      && rEn.nope.err && rEn.nope.text.startsWith('Could not find the plan "沒有這份課表". Plans there are: ')
+      && rEn.saved.text.split('\n')[0].includes(`Not put on the calendar: ${past} a day already past`) && JSON.stringify(rEn.saved.data.skipped) === JSON.stringify([[past, 'a day already past']]) && rEn.saved.data.plan.title === '語言測試課表'
+      && rEn.guide.text.includes('\n1. Who will train (for example: 78 years old, female)\n') && rEn.guide.text.includes("\n## The person's language\n\nThey chose English for the app.") && rEn.guide.text.startsWith('## Before you design or change a plan\n'),
+      [rEn.badPlan.text.slice(0, 300), rEn.nope.text.slice(0, 120), rEn.saved.text.slice(0, 300), rEn.guide.text.slice(0, 600)]);
+    check('L5 the account chose Japanese: the same in Japanese (です・ます)',
+      rJa.badPlan.err && rJa.badPlan.text.startsWith('Nothing was saved. メニューに直すところが') && rJa.badPlan.text.includes('\n- title：必須です。メニューの名前を書いてください') && rJa.saved.text.split('\n')[0].includes(`${past} すでに過ぎた日です`)
+      && rJa.guide.text.includes('\n1. 運動する人（例：78歳、女性）\n') && rJa.guide.text.includes('They chose Japanese for the app.') && rJa.nope.text.includes('メニュー「沒有這份課表」が見つかりません'),
+      [rJa.badPlan.text.slice(0, 300), rJa.saved.text.slice(0, 300), rJa.guide.text.slice(0, 600)]);
+    check('L6 no language chosen in the account: exactly as before (Chinese messages, the page\'s Chinese labels, no language note)',
+      rZh.badPlan.text.startsWith('Nothing was saved. 課表有 ') && rZh.badPlan.text.includes('\n- title：必填，請寫課表名稱') && rZh.saved.text.split('\n')[0].includes(`${past} 已經過去的日子`)
+      && rZh.guide.text.includes('\n1. 運動的人（例如：78 歲，女性）\n') && !rZh.guide.text.includes("## The person's language"), [rZh.badPlan.text.slice(0, 200), rZh.guide.text.slice(0, 300)]);
+  }
 
   const plan = { title: 'Connector 測試課表', exercises: [{ id: 'conn-chair-squat', name: '椅子深蹲（測試）', bodyParts: ['大腿前側'], cues: ['膝蓋對腳尖'] }, { id: 'conn-wall-push', name: '扶牆伏地挺身（測試）', bodyParts: ['胸部'] }],
     sessions: [{ title: '第一次', items: [{ exerciseId: 'conn-chair-squat', sets: 3, reps: 10, weightKg: 2 }, { exerciseId: 'conn-wall-push', sets: 2, reps: 8 }] }, { title: '第二次', items: [{ exerciseId: 'conn-chair-squat', sets: 2, durationSec: 30 }] }] };

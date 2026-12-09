@@ -1,6 +1,7 @@
 // AI 應用程式看得到的工具：名稱、說明（給模型看的，用英文）、參數的格式，以及每個工具對到 cli/lib/actions.mjs 的哪個動作。
 // 這裡不碰網路、不碰資料庫；actions 由外面傳進來（測試時是假的）。connect.mjs 的 /mcp 會用到。
 import { ACTIVITY_TYPES, ACTIVITY_TABLE, fieldDocs } from '../../cli/lib/activity-format.mjs';
+import { tr, trDeep, settingLang, LANG_NAMES } from '../../cli/lib/i18n.mjs';
 
 const WHO = { type: 'string', description: 'Whose data to read: a name, email or id from list_people (a family member, or someone seen through a classroom). Leave out for the signed-in person.' };
 const YMD = '^\\d{4}-\\d{2}-\\d{2}$';
@@ -137,6 +138,19 @@ export const INTAKE = [
   ['avoid', '要避開的動作'],
   ['change', '這次想調整的地方'],
 ];
+/* 同樣八項的英文、日文（D23：本人在網頁選了英文或日文的話，get_guide 用這一份；要跟網頁「給 AI 的提示詞」那張表的翻譯一樣，cli/test/messages.test.mjs 比對） */
+export const INTAKE_T = {
+  en: { who: 'Who will train (for example: 78 years old, female)', health: 'Health, and what to watch for', goal: 'Goal', freq: 'How many times a week, and on which days', mins: 'How long each time', gear: 'Equipment at hand', avoid: 'Movements to avoid', change: 'What to change this time' },
+  ja: { who: '運動する人（例：78歳、女性）', health: '体の状態、気をつけること', goal: '目標', freq: '週に何回、何曜日に行うか', mins: '1回の時間', gear: '手元の器具', avoid: '避けたい動き', change: '今回変えたいところ' },
+};
+const SELF_CHECK_T = {
+  zh: (at, ok) => `運動前自我檢查 ${at} ${ok ? '通過' : '不通過'}`,
+  en: (at, ok) => `pre-exercise self-check on ${at}: ${ok ? 'passed' : 'not passed'}`,
+  ja: (at, ok) => `運動前セルフチェック ${at} ${ok ? '通過' : '不通過'}`,
+};
+/** get_guide：這個人在網頁選的語言（沒選就不寫） */
+export const langNote = lang => (LANG_NAMES[lang] ? `\n\n## The person's language\n\nThey chose ${LANG_NAMES[lang]} for the app. Answer them in ${LANG_NAMES[lang]} unless they write to you in another language, and write the plan's titles, exercise names and notes in the language you answer in. Messages from these tools come back in ${LANG_NAMES[lang]} too.` : '');
+
 /* 開始之前先看這個人適不適合直接開始運動（運動前篩檢）。判斷的方式照 ACSM 2015 的運動前篩檢：
    平常沒有在規律運動、又有心血管／代謝／腎臟的病，或有下面那些症狀 → 先請醫師或物理治療師看過。
    這裡是用自己的話問，不是 PAR-Q+ 問卷（那份問卷只能整份原樣使用，不能節錄改寫）；要用問卷的話請本人去看官方的版本 */
@@ -151,26 +165,28 @@ const daysSince = (at, today) => { const a = Date.parse(at + 'T00:00:00Z'), b = 
     known：{ who: '…' } 或 { who: { t: '…', at: 'YYYY-MM-DD' } } 這樣的已知內容（沒有就整張都要問）；
     selfCheck：自我檢查的結果 { kind: 'ok'|'see', at }，沒做過是 null，不知道（讀的是別人、或動作沒給）是 undefined；
     other：讀的是別人（那個人存的東西只有他自己讀得到）；today：今天（算存了多久） */
-export function intakeText(known, { selfCheck, other = false, today } = {}) {
+export function intakeText(known, { selfCheck, other = false, today, lang } = {}) {
+  const T = INTAKE_T[lang], lab = (key, label) => (T ? T[key] : label), colon = lang === 'en' ? ': ' : '：', paren = t => (lang === 'en' ? ` (${t})` : `（${t}）`);
   const k = known && typeof known === 'object' ? known : {}, item = key => (typeof k[key] === 'string' ? { t: k[key] } : k[key] && typeof k[key] === 'object' && typeof k[key].t === 'string' ? k[key] : { t: '' });
   const said = key => item(key).t.trim(), have = INTAKE.filter(([key]) => key !== 'health' && said(key)), sc = selfCheck && (selfCheck.kind === 'ok' || selfCheck.kind === 'see') ? selfCheck : selfCheck === undefined ? undefined : null;
   const old = key => { const at = item(key).at; return at && today ? daysSince(at, today) : 0; };
   const lines = ['## Before you design or change a plan', '', 'Make sure you know these eight things about the person who will train:', '',
-    ...INTAKE.map(([, label], i) => `${i + 1}. ${label}`), '',
+    ...INTAKE.map(([key, label], i) => `${i + 1}. ${lab(key, label)}`), '',
     'Ask the person for whichever of them you do not know yet, all in one message and in their language. Do not ask again for what they have already told you, and do not make any of it up. When the person only wants their own notes or records turned into a plan as they wrote them, save it without these questions and without the check below.' +
       (other ? '' : ' When they answer, keep what they said with save_plan_needs (everything but their health), so they are not asked again next time.'),
     '', '## Is it safe to start', '', ...SCREEN.flatMap((p, i) => (i ? ['', p] : [p]))];
   if (other) lines.push('', '## Planning for someone else', '', 'What another person has told before, and their self-check, are kept in their own account and only they can read them. Ask for what you need, and do not save it with save_plan_needs: that keeps the signed-in person\'s own answers.');
   if (have.length || sc) {
-    const when = key => { const at = item(key).at, d = old(key); if (!at) return ''; if (key === 'change' && d > 0) return `（${at}；about one plan, ask what to change this time）`; return d > OLD_DAYS ? `（${at}；over three months ago, check it is still right）` : `（${at}）`; };
+    const semi = lang === 'en' ? '; ' : '；';
+    const when = key => { const at = item(key).at, d = old(key); if (!at) return ''; if (key === 'change' && d > 0) return paren(`${at}${semi}about one plan, ask what to change this time`); return d > OLD_DAYS ? paren(`${at}${semi}over three months ago, check it is still right`) : paren(at); };
     lines.push('', '## What this person has already said', '', ...INTAKE.filter(([key]) => (key === 'health' ? !!sc : !!said(key))).map(([key, label]) => key === 'health'
-      ? `- ${label}：運動前自我檢查 ${sc.at} ${sc.kind === 'ok' ? '通過' : '不通過'}` : `- ${label}：${said(key).replace(/\s+/g, ' ')}${when(key)}`),
+      ? `- ${lab(key, label)}${colon}${(SELF_CHECK_T[lang] || SELF_CHECK_T.zh)(sc.at, sc.kind === 'ok')}` : `- ${lab(key, label)}${colon}${said(key).replace(/\s+/g, ' ')}${when(key)}`),
     '', 'Use these as they are and ask only for the rest; check with the person when something may have changed.');
   }
   if (sc !== undefined) {
     const stale = sc && today && daysSince(sc.at, today) > CHECK_DAYS ? ' It was over a year ago: suggest doing it again.' : '';
     lines.push('', '## Their own pre-exercise self-check', '', !sc
-      ? 'Not done yet. Suggest they do it in the app (說明, under the risk notice: 做自我檢查, about two minutes); until then, use the check above.'
+      ? (T ? 'Not done yet. Suggest they do it in the app (on the help page, under the risk notice; about two minutes); until then, use the check above.' : 'Not done yet. Suggest they do it in the app (說明, under the risk notice: 做自我檢查, about two minutes); until then, use the check above.')
       : sc.kind === 'ok'
         ? `Done in the app on ${sc.at} and passed: none of its answers called for a doctor's clearance, so you need not go through the check above again unless they mention something new.${stale} Still ask what to watch for (item 2).`
         : `Done in the app on ${sc.at} and not passed: at least one answer means a doctor or physiotherapist should clear exercise first. Before anything else, remind the person of that plainly. If you still draft a plan, keep it cautious (light effort, low impact, short sessions, something to hold on to within reach) and mark it as waiting for that review.${stale}`,
@@ -211,11 +227,12 @@ function namesSaid(r) {
   return `Saved: "${e.name}" ${parts.length ? parts.join(', and ') : 'has no other names and counts on its own'}.`;
 }
 
-function needsSaid(r) {
+function needsSaid(r, x, lang) {
   const o = r && typeof r === 'object' ? r : {}, kept = Object.keys(o.needs || {}), gone = Array.isArray(o.removed) ? o.removed : [];
-  const name = key => (INTAKE.find(([k]) => k === key) || [key, key])[1].replace(/（.*$/, '');
-  if (!kept.length) return `Saved: nothing is kept in the person's account any more${gone.length ? ` (removed: ${gone.map(name).join('、')})` : ''}.`;
-  return `Saved in the person's own account (only they can read it): ${kept.map(name).join('、')}.${gone.length ? ` Removed: ${gone.map(name).join('、')}.` : ''}`;
+  const name = key => (INTAKE_T[lang] && INTAKE_T[lang][key] ? INTAKE_T[lang][key] : (INTAKE.find(([k]) => k === key) || [key, key])[1]).replace(/（.*$|\s*\(.*$/, '');
+  const sep = lang === 'en' ? ', ' : '、';
+  if (!kept.length) return `Saved: nothing is kept in the person's account any more${gone.length ? ` (removed: ${gone.map(name).join(sep)})` : ''}.`;
+  return `Saved in the person's own account (only they can read it): ${kept.map(name).join(sep)}.${gone.length ? ` Removed: ${gone.map(name).join(sep)}.` : ''}`;
 }
 
 /* AI 排的課表：存好、改好、指派之後，要 AI 跟本人說的話（跟網頁「說明」裡的風險提醒同一個意思） */
@@ -515,23 +532,32 @@ export const TOOLS = [
 /** tools/list 回給對方的樣子（不含 run） */
 export const toolList = () => TOOLS.map(({ run, say, fails, ...t }) => ({ ...t, securitySchemes: OAUTH }));
 
-/** 執行一個工具。回傳 MCP 的 tools/call 結果；找不到工具回 null。登入失效的錯誤原樣丟出去（外面會回 401） */
+const signedOut = e => !!(e && (e.code === 'not-signed-in' || e.code === 'token-expired' || e.code === 'unauthenticated'));
+/** 執行一個工具。回傳 MCP 的 tools/call 結果；找不到工具回 null。登入失效的錯誤原樣丟出去（外面會回 401）。
+    D23：本人在網頁選了英文或日文（actions.appLang 讀帳號設定的 lang），結果裡的訊息（錯誤、提醒、沒排上的原因、課表還缺什麼、get_guide 的八項）照那個語言；
+    人名、課表名稱這些資料不動。沒選或中文就跟以前一模一樣 */
 export async function callTool(actions, session, name, args) {
   const tool = TOOLS.find(t => t.name === name);
   if (!tool) return null;
+  /* 跟工具本身同時去讀（多一次查詢，不多等） */
+  const langP = typeof actions.appLang === 'function' ? Promise.resolve().then(() => actions.appLang(session)).then(settingLang, e => { if (signedOut(e)) throw e; return null; }) : Promise.resolve(null);
+  langP.catch(() => {});
   try {
     const input = args && typeof args === 'object' ? args : {};
     const result = await tool.run(actions, session, input);
     if (tool.name === 'get_guide' && result && typeof result.text === 'string') {
-      return { content: [{ type: 'text', text: intakeText(result.known, { selfCheck: result.selfCheck, other: result.other === true, today: result.today }) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + GAP_NOTE + ' ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
+      const lang = result.lang !== undefined ? settingLang(result.lang) : await langP;
+      return { content: [{ type: 'text', text: intakeText(result.known, { selfCheck: result.selfCheck, other: result.other === true, today: result.today, lang }) + langNote(lang) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + GAP_NOTE + ' ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
     }
+    const lang = await langP, shown = lang === 'en' || lang === 'ja' ? trDeep(result, lang) : result;
     /* 有 say 的工具：第一行是一句白話（存了什麼、還是沒存），空一行之後才是 JSON */
-    const said = tool.say ? tool.say(result, input) : '';
-    return { content: [{ type: 'text', text: (said ? said + '\n\n' : '') + JSON.stringify(result === undefined ? { ok: true } : result) }] };
+    const said = tool.say ? tool.say(shown, input, lang) : '';
+    return { content: [{ type: 'text', text: (said ? said + '\n\n' : '') + JSON.stringify(shown === undefined ? { ok: true } : shown) }] };
   } catch (e) {
-    if (e && (e.code === 'not-signed-in' || e.code === 'token-expired' || e.code === 'unauthenticated')) throw e;
-    const details = e && Array.isArray(e.details) ? e.details.map(d => '- ' + String(d)) : [];
-    const head = e && e.code ? String(e.message || e.code) : 'Internal error: ' + String(e && e.message || e).slice(0, 300);
+    if (signedOut(e)) throw e;
+    const lang = await langP;
+    const details = e && Array.isArray(e.details) ? e.details.map(d => '- ' + tr(String(d), lang)) : [];
+    const head = e && e.code ? tr(String(e.message || e.code), lang) : 'Internal error: ' + String(e && e.message || e).slice(0, 300);
     return { isError: true, content: [{ type: 'text', text: [(tool.fails || '') + head, ...details].join('\n') }] };
   }
 }

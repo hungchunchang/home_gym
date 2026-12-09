@@ -9,6 +9,7 @@ import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exer
 import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf } from './bests.mjs';
+import { settingLang } from './i18n.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
 import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
 
@@ -109,11 +110,12 @@ export async function summary(session, { who, weeks } = {}, { cli = false } = {}
 export async function guide(session, { who, days } = {}, { cli = false } = {}) {
   const n = days != null && days !== '' ? intArg(days, 'days', 1, 365, cli) : 14;
   const p = await target(session, who);
-  const [ex, lg, mine] = await Promise.all([loadStore(session, p.uid, 'exercises'), loadStore(session, p.uid, 'logs'), p.me ? needs(session) : null]);
+  const [ex, lg, mine, lang] = await Promise.all([loadStore(session, p.uid, 'exercises'), loadStore(session, p.uid, 'logs'), p.me ? needs(session) : null, appLang(session)]);
   const exMap = mapOf(ex.records), own = new Map([...exMap].filter(([id]) => canonId(id, exMap) === id));
   const text = promptText({ exercises: own, logs: canonLogs(lg.records, exMap), days: n, today: session.today() }) + otherNamesText(exMap);
   /* 自己的：帳號裡存的那幾項和自我檢查的結果。別人的存在那個人自己的帳號裡，只有本人讀得到（other：要問） */
-  return mine ? { text, known: mine.needs, selfCheck: mine.selfCheck, today: session.today() } : { text, other: true };
+  /* lang：登入的這個人在網頁上選的語言（D23；沒選是 null）。給 AI 看的說明本身照舊 */
+  return mine ? { text, known: mine.needs, selfCheck: mine.selfCheck, today: session.today(), lang } : { text, other: true, lang };
 }
 
 /* ---------- 排課表之前要知道的事：存在本人的帳號裡（users/{uid}/own/needs），只有本人讀得到，家人、教練都看不到 ----------
@@ -132,6 +134,11 @@ function needsOf(d) {
 function selfCheckOf(d) { const v = inner(d); return v && isYmd(v.at) && (v.kind === 'ok' || v.kind === 'see') ? { kind: v.kind, at: v.at } : null; }
 /* 讀自己的那一份：還不認得 own 的網站（比較舊的版本）回「沒有權限」，就當作沒有 */
 const ownDoc = (session, path) => session.getDoc(path).catch(e => { if (e && e.code === 'permission-denied') return null; throw e; });
+/** 登入的這個人在網頁「設定」選的語言（zh、en、ja；跟著帳號同步的 lang）。沒選、讀不到是 null（D23：連接器照這個翻訊息） */
+export async function appLang(session) {
+  try { const v = inner(await ownDoc(session, `users/${session.uid}/own/settings`)); return v ? settingLang(v.lang) : null; }
+  catch (e) { if (e && (e.code === 'not-signed-in' || e.code === 'unauthenticated')) throw e; return null; }
+}
 /** 帳號裡存的：七項（各自是哪一天說的）和自我檢查的結果（沒做過是 null）。只讀自己的 */
 export async function needs(session) {
   const me = session.uid;

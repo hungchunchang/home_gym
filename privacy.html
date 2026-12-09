@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>隱私權政策｜HomeGym家裡健身</title>
 <!-- 放上網路時用（網址是 /privacy）：說明這個網站拿了哪些資料、放在哪裡、誰看得到。改了網站處理資料的方式，這裡要跟著改 -->
+<script>
+/* 語言（D23）：網址的 ?lang= 最優先，其次是網站存的設定（homegym-lang），再來看瀏覽器；中文、日文以外都用英文。
+   英文、日文換到 privacy.en.html、privacy.ja.html（這一頁是中文版，在網路上的網址是 /privacy） */
+(function () {
+  function pick(v) { v = String(v || '').toLowerCase(); return v.indexOf('zh') === 0 ? 'zh' : v.indexOf('ja') === 0 ? 'ja' : v.indexOf('en') === 0 ? 'en' : null; }
+  var l = null;
+  try { l = pick(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+  if (!l) try { l = pick(localStorage.getItem('homegym-lang')); } catch (e) {}
+  if (!l) {
+    var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < ls.length && !l; i++) { var x = pick(ls[i]); if (x === 'zh' || x === 'ja') l = x; }
+    l = l || 'en';
+  }
+  if (l !== 'zh') location.replace('privacy.' + l + '.html' + location.hash);
+})();
+</script>
+<link rel="alternate" hreflang="zh-Hant" href="privacy.html?lang=zh">
+<link rel="alternate" hreflang="en" href="privacy.en.html">
+<link rel="alternate" hreflang="ja" href="privacy.ja.html">
 <style>
 :root { color-scheme: light; --page: #f3f4ef; --surface: #ffffff; --ink: #17211d; --ink-2: #55615b; --line: #d9ddd3; --primary: #0f6b58; }
 * { box-sizing: border-box; }
@@ -23,11 +42,14 @@ li { margin: .3rem 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; padding: 1rem 1.2rem; margin: 1.4rem 0; }
 .card p:first-child { margin-top: 0; } .card p:last-child { margin-bottom: 0; }
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
+.langs { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .95rem; }
+.langs a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.tr-note { color: var(--ink-2); font-size: .9rem; margin: .2rem 0 0; }
 </style>
 </head>
 <body>
 <main>
-<div class="top"><a class="brand" href="/">HomeGym家裡健身</a><a href="/">回到網站</a></div>
+<div class="top"><a class="brand" href="/">HomeGym家裡健身</a><nav class="langs" aria-label="語言"><a href="?lang=zh" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a><a href="privacy.en.html" lang="en" hreflang="en">English</a><a href="privacy.ja.html" lang="ja" hreflang="ja">日本語</a></nav></div>
 
 <h1>隱私權政策</h1>
 <p class="date">最後更新：2026 年 12 月 10 日</p>
@@ -109,7 +131,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <h2>九、聯絡</h2>
 <p>對這份政策或你的資料有任何問題，請在 GitHub 上<a href="https://github.com/hungchunchang/home_gym/issues/new">開一則 issue</a>。issue 是公開的，請不要寫個人或健康方面的資料。課表、紀錄、影片和排課表之前要知道的事可以在網站上自己刪除（見第六節）；要把整個帳號刪掉，請直接聯絡邀請你使用這個網站的管理者，不要寫在 issue 裡。</p>
 
-<footer><a href="/">回到網站</a><a href="/terms">服務條款</a></footer>
+<footer><a href="/">回到網站</a><a href="terms.html?lang=zh">服務條款</a></footer>
 </main>
 </body>
 </html>

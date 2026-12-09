@@ -1,4 +1,5 @@
-// 小工具：回應、錯誤、亂數、雜湊、cookie。只用瀏覽器和 Workers 都有的東西（不用 Node 專有的）。
+// 小工具：回應、錯誤、亂數、雜湊、cookie、語言。只用瀏覽器和 Workers 都有的東西（不用 Node 專有的）。
+import { tr, pickLang, acceptLang } from '../../cli/lib/i18n.mjs';
 
 export const STATUS = { 'unauthenticated': 401, 'permission-denied': 403, 'not-found': 404, 'invalid-argument': 400, 'aborted': 409,
   'length-required': 411, 'too-large': 413, 'resource-exhausted': 507, 'unavailable': 503 };   // 後面四個是影片（videos.mjs）用的
@@ -15,7 +16,9 @@ export const json = (data, status = 200, headers) => jsonText(JSON.stringify(dat
 /** 已經是 JSON 文字的回應（讀資料的時候直接把資料庫裡的 JSON 接起來，不用拆開再包一次） */
 export const jsonText = (text, status = 200, headers) => new Response(text, { status, headers: withHeaders({ 'content-type': 'application/json; charset=utf-8', ...BASE_HEADERS }, headers) });
 export const redirect = (location, headers) => new Response(null, { status: 302, headers: withHeaders({ location, ...BASE_HEADERS }, headers) });
-export const errorResponse = e => json({ error: { code: e.code, message: e.message, ...(Number.isInteger(e.index) ? { index: e.index } : {}) } }, e.status || 500);
+/** 錯誤的回應。message 照 lang 翻（D23：程式裡寫的是中文，zh 就原樣） */
+export const errorResponse = (e, lang) => json({ error: { code: e.code, message: tr(e.message, lang), ...(Number.isInteger(e.index) ? { index: e.index } : {}) } }, e.status || 500);
+export const internalError = lang => json({ error: { code: 'internal', message: tr('伺服器出了問題，請稍後再試。', lang) } }, 500);
 
 export const b64u = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 export const b64uText = text => b64u(new TextEncoder().encode(text));
@@ -57,6 +60,13 @@ export function cookiesOf(request) {
     const k = part.slice(0, i).trim(); if (k && !out.has(k)) out.set(k, part.slice(i + 1).trim());
   }
   return out;
+}
+/* 語言（D23）：網址的 ?lang= → 網頁存的 cookie（hg_lang，網頁換語言時寫）→ 瀏覽器的 Accept-Language。
+   都沒有（指令列、程式直接呼叫，Accept-Language 是 * 或沒送）就用 fallback：API 照舊回中文，網頁頁面用英文 */
+export const LANG_COOKIE = 'hg_lang';
+export function requestLang(request, fallback = 'zh') {
+  let q = null; try { q = pickLang(new URL(request.url).searchParams.get('lang')); } catch (e) { /* 網址壞了就不看 */ }
+  return q || pickLang(cookiesOf(request).get(LANG_COOKIE)) || acceptLang(request.headers.get('accept-language')) || fallback;
 }
 export function cookie(name, value, { maxAge, path = '/', secure = true } = {}) {
   return `${name}=${value}; Path=${path}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}${maxAge != null ? `; Max-Age=${maxAge}` : ''}`;

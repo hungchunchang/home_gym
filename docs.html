@@ -3,14 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCP connector documentation｜HomeGym家裡健身</title>
-<meta name="description" content="How to connect an AI assistant to HomeGym家裡健身 over MCP: endpoint, OAuth, tools, the workout-plan/v1 format, example prompts and data handling.">
+<title>MCP connector documentation | HomeGym</title>
+<meta name="description" content="How to connect an AI assistant to HomeGym over MCP: endpoint, OAuth, tools, the workout-plan/v1 format, example prompts and data handling.">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- 放上網路時用（網址是 /docs）：給連接器平台和 AI 應用程式看的技術說明。內容照 server/lib/connect.mjs 和 server/lib/tools.mjs 寫；改了工具、授權或限制，這裡要跟著改 -->
 <!-- TODO（管理者填）：公開的支援聯絡方式。目前網站沒有回饋連結，下面「7. Support」只寫了和隱私權政策一樣的聯絡說法。
      連接器平台要求一個明確的聯絡方式時，在「7. Support」那一段補上（例如專用的支援信箱或表單網址）。 -->
+<script>
+/* 語言（D23）：這一頁是英文版（裡面有中文摘要）。網址的 ?lang= 最優先，其次是網站存的設定（homegym-lang），再來看瀏覽器；
+   日文的話換到 docs.ja.html，其他語言留在這一頁 */
+(function () {
+  function pick(v) { v = String(v || '').toLowerCase(); return v.indexOf('zh') === 0 ? 'zh' : v.indexOf('ja') === 0 ? 'ja' : v.indexOf('en') === 0 ? 'en' : null; }
+  var l = null;
+  try { l = pick(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+  if (!l) try { l = pick(localStorage.getItem('homegym-lang')); } catch (e) {}
+  if (!l) {
+    var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < ls.length && !l; i++) { var x = pick(ls[i]); if (x === 'zh' || x === 'ja') l = x; }
+  }
+  if (l === 'ja') location.replace('docs.ja.html' + location.hash);
+})();
+</script>
+<link rel="alternate" hreflang="en" href="docs.html?lang=en">
+<link rel="alternate" hreflang="ja" href="docs.ja.html">
 <style>
 :root { color-scheme: light; --page: #f3f4ef; --surface: #ffffff; --ink: #17211d; --ink-2: #55615b; --line: #d9ddd3; --primary: #0f6b58; --code: #eef1ea; }
 * { box-sizing: border-box; }
@@ -50,13 +67,13 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 </head>
 <body>
 <main>
-<div class="top"><a class="brand" href="/">HomeGym家裡健身</a><nav><a href="#zh" lang="zh-Hant">中文摘要</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="#contact">Contact</a></nav></div>
+<div class="top"><a class="brand" href="/">HomeGym</a><nav><a href="#zh" lang="zh-Hant">中文摘要</a><a href="docs.ja.html" lang="ja" hreflang="ja">日本語</a><a href="privacy.en.html">Privacy</a><a href="terms.en.html">Terms</a><a href="#contact">Contact</a></nav></div>
 
 <h1>MCP connector documentation</h1>
 <p class="date">Last updated: December 9, 2026 · connector version 0.3.0</p>
 
 <div class="card">
-<p><strong>HomeGym家裡健身</strong> is a small, privately run web app for planning and recording home workouts. It is made for older adults, their families and the coaches who train them: people keep weekly workout plans, follow them with a timer, and record what they actually did (sets, reps, weights and notes). Runs, rides, swims, walks and other activities can be recorded alongside.</p>
+<p><strong>HomeGym</strong> (家裡健身, 「おうちで運動」 in Japanese) is a small, privately run web app for planning and recording home workouts. It is made for older adults, their families and the coaches who train them: people keep weekly workout plans, follow them with a timer, and record what they actually did (sets, reps, weights and notes). Runs, rides, swims, walks and other activities can be recorded alongside.</p>
 <p>The MCP connector lets an AI assistant read and write the same plans and records on the person's behalf, after the person signs in and approves the connection. People sign in with a Google account; which Google accounts may sign in is set in the site's Google sign-in settings.</p>
 </div>
 
@@ -67,7 +84,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <li>登入：OAuth 2.1（授權碼＋PKCE S256、動態登記）。第一次連線時會打開 HomeGym 的「連接 AI 應用程式」頁面，本人用 Google 登入後按「允許」才會連上；在網頁的「設定 › 帳號」可以隨時移除。</li>
 <li>工具：20 個，讀的 11 個、寫的 9 個；沒有任何工具會刪掉課表、紀錄或帳號。</li>
 <li>排課表之前要知道的事（運動的人、目標、一週幾次、每次多久、器材、要避開的、這次想調整的）存在本人的帳號裡，只有本人看得到，在網頁的「設定」裡可以改或全部刪除；身體狀況只看網頁上運動前自我檢查的最後結果（通過／不通過和日期），不記病名或用藥。</li>
-<li>影片（存在使用者的裝置和雲端，只有本人在網頁上登入才拿得到）和設定，連接器都讀不到也傳不了；運動前自我檢查只讀得到最後結果和日期，讀不到每一題的答案。詳細見<a href="/privacy">隱私權政策</a>和<a href="/terms">服務條款</a>。</li>
+<li>影片（存在使用者的裝置和雲端，只有本人在網頁上登入才拿得到）和設定，連接器都讀不到也傳不了；運動前自我檢查只讀得到最後結果和日期，讀不到每一題的答案。詳細見<a href="privacy.html?lang=zh">隱私權政策</a>和<a href="terms.html?lang=zh">服務條款</a>。</li>
 <li>用 Google 帳號登入；哪些帳號能登入，由網站的 Google 登入設定決定。</li>
 <li>聯絡我們：在 GitHub 上<a href="https://github.com/hungchunchang/home_gym/issues/new">開一則 issue</a>。issue 是公開的，請不要寫個人或健康方面的資料。</li>
 </ul>
@@ -99,7 +116,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <p>Registration only accepts redirect URIs on the connector's allow-list: <code>https://claude.ai</code>, <code>https://claude.com</code>, <code>https://chatgpt.com</code>, Google's OAuth redirect hosts (used by Gemini), Meta Muse's callbacks <code>https://agent.meta.ai/api/hatch/oauth/callback</code> and <code>https://muse.ai/api/hatch/oauth/callback</code> and <code>https://platform.muse.ai/oauth/credential-test/callback</code> (used by Muse's sign-in test), and loopback addresses (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>, any port) for tools on the person's own computer. Any other redirect URI is refused with <code>invalid_redirect_uri</code>; another platform can be added to the allow-list by the site's administrator.</p>
 
 <h3>Consent</h3>
-<p><code>/authorize</code> sends the person to the HomeGym web app. After signing in with Google (if they are not signed in already), they see a page titled 「連接 AI 應用程式」 (Connect an AI app) that names the app and its address and says it will be able to read and write this account's plans and records and see the people this account can see in its classrooms. They press 「允許」 (Allow) or 「不要」 (Decline), or 「換帳號」 (Switch account) to sign in with another Google account and come back to the same request. If the client sends <code>login_hint</code> with an email address, only that HomeGym account can allow the request. The request has to be answered within 10 minutes, and the authorization code is valid for 2 minutes.</p>
+<p><code>/authorize</code> sends the person to the HomeGym web app. After signing in with Google (if they are not signed in already), they see a page titled 「連接 AI 應用程式」 (Connect an AI app) that names the app and its address and says it will be able to read and write this account's plans and records and see the people this account can see in its classrooms. They press 「允許」 (Allow) or 「不要」 (Decline), or 「換帳號」 (Switch account) to sign in with another Google account and come back to the same request (the page is shown in the language the person chose: Traditional Chinese, English or Japanese). If the client sends <code>login_hint</code> with an email address, only that HomeGym account can allow the request. The request has to be answered within 10 minutes, and the authorization code is valid for 2 minutes.</p>
 
 <h3>Tokens and revoking</h3>
 <ul>
@@ -113,7 +130,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <p>Annotations: read tools have <code>readOnlyHint: true</code>, <code>idempotentHint: true</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>; write tools have <code>readOnlyHint: false</code>, <code>idempotentHint: false</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>. No tool deletes plans, records or accounts. <code>add_plan</code> replaces a plan that has the same title and week, and <code>add_workout_note</code> replaces existing notes only when asked to (<code>replace: true</code>).</p>
 <div class="tbl"><table>
 <tr><th>Tool</th><th></th><th>What it does</th><th>Parameters (required in bold)</th></tr>
-<tr><td><code>get_guide</code></td><td><span class="rw r">read</span></td><td>Background for designing or changing a plan: what to ask the person first, what they have already told you (kept in their own account, with the date of each answer), the result of their own pre-exercise self-check, the workout-plan/v1 rules, the person's exercise library and recent records.</td><td><code>who</code>, <code>days</code> (default 14)</td></tr>
+<tr><td><code>get_guide</code></td><td><span class="rw r">read</span></td><td>Background for designing or changing a plan: what to ask the person first, what they have already told you (kept in their own account, with the date of each answer), the result of their own pre-exercise self-check, the language they use in the app, the workout-plan/v1 rules, the person's exercise library and recent records.</td><td><code>who</code>, <code>days</code> (default 14)</td></tr>
 <tr><td><code>list_people</code></td><td><span class="rw r">read</span></td><td>The person's family members, the classrooms they coach or belong to, and the people whose progress they can see.</td><td>none</td></tr>
 <tr><td><code>list_exercises</code></td><td><span class="rw r">read</span></td><td>The exercise library: id, name, body parts, how each is done, other names (aliases) and entries marked as the same exercise.</td><td><code>who</code></td></tr>
 <tr><td><code>list_plans</code></td><td><span class="rw r">read</span></td><td>The workout plans with their sessions and scheduled days.</td><td><code>who</code></td></tr>
@@ -139,7 +156,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <h3>Results and errors</h3>
 <ul>
 <li>A tool result is text content holding the result as JSON; some tools put a one-line plain-language summary (what was saved, or why nothing was) before it. <code>get_guide</code> returns a written guide.</li>
-<li>When a call cannot be done (missing or wrong arguments, a plan that does not pass the checks, no permission), the result has <code>isError: true</code> and its text says what to fix.</li>
+<li>When a call cannot be done (missing or wrong arguments, a plan that does not pass the checks, no permission), the result has <code>isError: true</code> and its text says what to fix, in the language the person chose in the app (Traditional Chinese, English or Japanese).</li>
 <li>Protocol errors use JSON-RPC codes: <code>-32700</code> parse error, <code>-32600</code> invalid request, <code>-32601</code> unknown method, <code>-32602</code> unknown tool. An expired or missing token gets HTTP 401 as described above.</li>
 </ul>
 
@@ -185,14 +202,14 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <li><strong>What the connector can read and write:</strong> the signed-in person's exercises, plans, schedule, workout records and notes, and other activities; and, read-only, the progress of their family members and of people they can see through their classrooms.</li>
 <li><strong>The connector cannot reach videos.</strong> Exercise videos are kept on the person's device and, when they are signed in, in the site's own storage, where only the person signed in on the web page can get them. The connector cannot read or send them, nor the person's settings; of the pre-exercise self-check it reads only the final result and its date (below).</li>
 <li><strong>What the person told before planning</strong> (who trains, goal, how often, how long, equipment, movements to avoid, what to change this time) is kept in their own account with the date of each answer, and only they can read it — not family members or coaches. Their health is not kept as text: the connector sees only the final result of the pre-exercise self-check done in the app (passed or not, and when), never which answer was "yes", and no illnesses or medicines are recorded. When the self-check was not passed, the assistant is told to remind the person first that a doctor or physiotherapist should clear exercise, and to keep any plan cautious.</li>
-<li><strong>Health safety:</strong> the server instructions and tool descriptions ask the assistant to check what it needs to know before designing a plan, to say plainly when a doctor or physiotherapist should clear exercise first, to tell the person that an AI-written plan may be wrong or unsuitable for them and should be checked by a qualified professional, and not to give medical advice.</li>
-<li>How the site handles personal data is described in the <a href="/privacy">privacy policy</a> (in Traditional Chinese); use of the site is covered by the <a href="/terms">terms of service</a>.</li>
+<li><strong>Health safety:</strong> the server instructions and tool descriptions ask the assistant to check what it needs to know before designing a plan, to say plainly when a doctor or physiotherapist should clear exercise first, to tell the person that an AI-written plan may be wrong or unsuitable for them and should be checked by a qualified professional, and not to give medical advice. They also ask it to answer in the language the person writes in.</li>
+<li>How the site handles personal data is described in the <a href="privacy.en.html">privacy policy</a>; use of the site is covered by the <a href="terms.en.html">terms of service</a> (both are translated from the Traditional Chinese originals, which prevail).</li>
 </ul>
 
 <h2 id="contact">7. Contact us</h2>
 <p>Questions, problems or suggestions about the connector or the site: <a href="https://github.com/hungchunchang/home_gym/issues/new">open an issue on GitHub</a>. Issues are public, so please do not include personal or health information. People who were invited to a classroom can also ask the coach who invited them.</p>
 
-<footer><a href="/">HomeGym家裡健身</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></footer>
+<footer><a href="/">HomeGym</a><a href="privacy.en.html">Privacy policy</a><a href="terms.en.html">Terms of service</a></footer>
 </main>
 <script>for (const e of document.querySelectorAll('.origin')) e.textContent = location.origin;</script>
 </body>

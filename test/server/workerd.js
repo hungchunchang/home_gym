@@ -12,8 +12,8 @@ const WRANGLER = path.join(REPO, 'node_modules', '.bin', 'wrangler'), PORT = +(p
 fs.mkdirSync(path.join(WK, 'site')); fs.mkdirSync(path.join(WK, 'home'));
 fs.writeFileSync(path.join(WK, 'site', 'index.html'), '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>運動筆記（測試）</title></html>\n');
 for (const f of fs.readdirSync(path.join(REPO, 'icons'))) fs.copyFileSync(path.join(REPO, 'icons', f), path.join(WK, 'site', f));   // 部署時 icons/ 放在網站最上層
-fs.writeFileSync(path.join(WK, 'site', '404.html'), '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>找不到</title></html>\n');
-for (const f of ['privacy.html', 'terms.html', 'docs.html']) fs.copyFileSync(path.join(REPO, f), path.join(WK, 'site', f));   // 部署時這三頁也在網站最上層（./部署.sh 照抄），網址不帶 .html
+const PAGES = ['404.html', 'privacy.html', 'terms.html', 'docs.html', 'privacy.en.html', 'privacy.ja.html', 'terms.en.html', 'terms.ja.html', 'docs.ja.html'];
+for (const f of PAGES) fs.copyFileSync(path.join(REPO, f), path.join(WK, 'site', f));   // 部署時這幾頁也在網站最上層（./部署.sh 照抄），網址不帶 .html；英文、日文版是 D23 加的
 // 入口就是真的 server/worker.mjs（Muse 驗證網站、連接器、API、網頁檔案的順序都和 Cloudflare 上一樣）
 const ENTRY = path.join(REPO, 'server', 'worker.mjs').split(path.sep).join('/');
 fs.writeFileSync(path.join(WK, 'wrangler.toml'), `# 只給 test/server/workerd.js 用：在這台電腦上用真的 Workers 執行環境（workerd）跑「連接器 + 伺服器」。不會部署到任何地方。
@@ -107,6 +107,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     { const t = legal[0].text, sec = (t.split('<h2 id="contact">')[1] || '').split('<footer')[0], NEW = 'https://github.com/hungchunchang/home_gym/issues/new';
       check('W3e /docs: a "Contact us" section (also in the links at the top and in the Chinese summary) that sends people to open an issue on the repository\'s GitHub, saying issues are public; no email address anywhere on the page',
         /^7\. Contact us<\/h2>/.test(sec) && sec.includes(`href="${NEW}"`) && /public/.test(sec) && t.includes('<a href="#contact">Contact</a>') && /聯絡我們：在 GitHub 上<a href="https:\/\/github\.com\/hungchunchang\/home_gym\/issues\/new">開一則 issue<\/a>/.test(t) && !/mailto:|[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(t), sec.slice(0, 400)); }
+
+    { const langs = await Promise.all(['/privacy.en', '/privacy.ja', '/terms.en', '/terms.ja', '/docs.ja'].map(p => call('GET', p)));
+      const withExt = await call('GET', '/privacy.en.html'), missing = await call('GET', '/no-such-page'), langOf = x => (x.text.match(/<html lang="([^"]+)"/) || [])[1];
+      check('W3f the English and Japanese versions are served too: /privacy.en, /privacy.ja, /terms.en, /terms.ja, /docs.ja (200, HTML, the right language; .html in the address redirects to the address without it); a page that does not exist gets the 404 page, which has all three languages',
+        langs.every(x => x.status === 200 && /^text\/html/i.test(x.h.get('content-type') || '')) && eq(langs.map(langOf), ['en', 'ja', 'en', 'ja', 'ja']) && /Privacy Policy/.test(langs[0].text) && /利用規約/.test(langs[3].text)
+        && [301, 307, 308].includes(withExt.status) && /\/privacy\.en$/.test(withExt.loc || '') && missing.status === 404 && ['lang="zh-Hant"', 'lang="en"', 'lang="ja"'].every(t => missing.text.includes(t)),
+        [langs.map(x => [x.status, langOf(x)]), withExt.status, withExt.loc, missing.status]); }
 
     const muse = await Promise.all(['/.well-known/muse-challenge/0123456789abcdef0123', '/.well-known/muse-challenge/ffffffffffffffffffff', '/.well-known/muse-challenge/0123456789abcdef0123/', '/.well-known/oauth-protected-resource'].map(p => call('GET', p)));
     const museHead = await call('HEAD', '/.well-known/muse-challenge/abc123def456abc789'), musePost = await call('POST', '/.well-known/muse-challenge/abc123def456abc789');
