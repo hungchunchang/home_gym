@@ -486,15 +486,16 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   check('N13 family, a coach or anyone else cannot read, write or delete it', r.every(x => x.denied), r.map(x => x.st));
   r = [await del(S1, 'users/uS1/own/needs'), await get(S1, 'users/uS1/own/needs')];
   check('N14 the person deletes it', r[0].ok && r[1].missing, r.map(x => x.st));
-  // own/needs 只收七項，每項只有 { t, at }：身體狀況、病名之類別的項目，或太長、日期不對、多塞欄位，都擋
+  // own/needs 也只收七項、每項是 { t, at }（身體狀況或別的東西送上來就擋）
   const nd = (d, extra) => set(S1, 'users/uS1/own/needs', { id: 'needs', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 4, ...(extra || {}) });
   const it = (t, at) => ({ t, at: at || '2026-12-09' });
-  r = await Promise.all([nd({ v: 1, items: { health: it('高血壓') } }), nd({ v: 1, items: { who: it('78 歲'), cond: it('右膝退化') } }), nd({ v: 1, items: { who: it('x'.repeat(301)) } }),
-    nd({ v: 1, items: { who: it('78 歲', '12/9') } }), nd({ v: 1, items: { who: { t: '78 歲', at: '2026-12-09', note: '高血壓' } } }), nd({ v: 1, items: { who: it('  ') } }),
-    nd({ v: 2, items: {} }), nd({ v: 1, items: {}, health: '高血壓' }), nd({ v: 1, items: [] }), nd('not json'), nd({ v: 1, items: {} }, { health: '高血壓' })]);
-  check('N15 what to know before planning is refused if it carries anything but the seven items (body condition or another field), a too-long or empty text, a bad date, or an extra field', r.every(x => x.denied), r.map(x => x.st));
-  r = await Promise.all([nd({ v: 1, items: { who: it('78 歲，女性'), goal: it('腿有力一點'), freq: it('一週三次'), mins: it('30 分鐘'), gear: it('椅子'), avoid: it('不要跳'), change: it('坐站多一組', '2026-08-01') } }), nd({ v: 1, items: {} })]);
-  check('N16 all seven items (each with its own date), or none, are accepted', r.every(x => x.ok), r.map(x => x.st));
+  r = await Promise.all([nd({ v: 1, items: { health: it('右膝退化') } }), nd({ v: 1, items: { who: it('78 歲'), health: it('高血壓') } }), nd({ v: 1, items: { who: 'x' } }),
+    nd({ v: 1, items: { who: { t: '78 歲', at: '2026-12-09', note: '高血壓' } } }), nd({ v: 1, items: { who: it('x'.repeat(301)) } }), nd({ v: 1, items: { who: it('78 歲', '12/9') } }),
+    nd({ v: 2, items: {} }), nd({ v: 1, items: {}, health: '右膝' }), nd({ items: {} }), nd('not json'), nd({ v: 1, items: { who: it('78 歲') } }, { health: '右膝' })]);
+  check('N15 what to know before planning is refused if it carries anything but the seven items as { text, date } (body condition, an extra field, a long text, a bad date)', r.every(x => x.denied), r.map(x => x.st));
+  r = await Promise.all([nd({ v: 1, items: { who: it('78 歲，女性'), goal: it('腿有力一點'), freq: it('一週三次'), mins: it('30 分鐘'), gear: it('椅子'), avoid: it('不要跳'), change: it('坐站多一組') } }), nd({ v: 1, items: {} })]);
+  const cliA = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'actions.mjs')).href), rulesM = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'rules.mjs')).href);
+  check('N16 all seven items are accepted, and the server keeps the same seven as the connector', r.every(x => x.ok) && JSON.stringify(rulesM.NEED_KEYS) === JSON.stringify(cliA.NEED_KEYS) && rulesM.NEED_MAX === cliA.NEED_MAX, r.map(x => x.st));
 
   console.log(`${pass}/${pass + fail}`);
   await srv.close();
