@@ -360,7 +360,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.ev(() => __t.go('#/rooms')); await A.shot(path.join(OUT, 'about-gate-1728.png'));
   r = await A.ev(async () => { await __t.go('#/plans'); await __t.click('＋ 新增課表'); await __t.click('＋ 匯入課表'); const imp = __line(__t.modal()), t1 = __t.modal().textContent.includes('匯入課表');
     while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2);
-    await __t.click('＋ 新增課表'); await __t.click('請 AI 排課表'); const m = __t.modal(), ai = __line(m), t2 = m.textContent.includes('請 AI 排課表'), go = !!__t.find('開始排課表', m); return { imp, t1, ai, t2, go }; });
+    await __t.click('＋ 新增課表'); await __t.click('本機 AI'); const m = __t.modal(), ai = __line(m), t2 = m.textContent.includes('請 AI 排課表'), go = !!__t.find('開始排課表', m); return { imp, t1, ai, t2, go }; });
   check('A23 the two dialogs where an AI plan comes in — "import a plan" (paste) and "ask the local AI" — each carry the one-line warning linking to #/about', r.t1 && r.imp && r.imp.text === LINE && r.imp.href === '#/about' && r.t2 && r.ai && r.ai.text === LINE && r.ai.href === '#/about' && r.ai.shown && r.go, r);
   await A.ev(async () => { __t.modal().querySelector('.risk-line').scrollIntoView({ block: 'center' }); await __still(); }); await A.shot(path.join(OUT, 'about-ai-dialog-1728.png'));
   await A.ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); });

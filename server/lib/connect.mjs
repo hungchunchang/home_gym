@@ -52,6 +52,15 @@ const LOOP = /^(127\.0\.0\.1|localhost|\[::1\])$/;
 const enc = encodeURIComponent;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clean = (v, max = 60) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+/** 一個連接是哪一個 AI 應用程式：認得的三家用固定的名字（看回傳位址的網域，或它登記的名稱），其他的用它登記的名稱。
+ *  跟運動筆記.html 的 aiKindOf 認的一樣（test/server/connect.js 比對） */
+export function aiName(app, host) {
+  const a = clean(app, 40), h = String(host == null ? '' : host).toLowerCase();
+  if (/(^|\.)claude\.(ai|com)$/.test(h) || /^claude\b/i.test(a)) return 'Claude';
+  if (/(^|\.)chatgpt\.com$/.test(h) || /chatgpt|openai/i.test(a)) return 'ChatGPT';
+  if (/(^|\.)googleusercontent\.com$/.test(h) || /gemini/i.test(a)) return 'Gemini';
+  return a || clean(h, 40);
+}
 const NO_STORE = { 'cache-control': 'no-store', pragma: 'no-cache' };
 const out = (status, body, headers) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', ...(headers || {}) } });
 const oauthErr = (status, error, description) => out(status, { error, ...(description ? { error_description: description } : {}) }, NO_STORE);
@@ -300,15 +309,15 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
   }
 
   /* ---------- /mcp：工具 ---------- */
-  /** 短期通行證是誰的。一次查詢；「上次使用」十分鐘最多記一次 */
+  /** 短期通行證是誰的。一次查詢；「上次使用」十分鐘最多記一次。app 是這個連接是哪一個 AI 應用程式（存課表時標「Claude 排的」用） */
   async function grantUser(c, pass) {
     if (!pass.startsWith(PREFIX.access) || pass.length > 200) return null;
     const db = c.env.DB, t = now(), hash = await sha256hex(pass);
     const row = await mine(db, () => first(db,
-      `SELECT g.id AS gid, g.used, a.uid, a.email, a.name, a.photo, a.verified FROM grant_access AS x JOIN grants AS g ON g.id = x.grant_id JOIN accounts AS a ON a.uid = g.uid WHERE x.h = ?1 AND x.exp > ?2`, hash, t));
+      `SELECT g.id AS gid, g.used, g.app, g.host, a.uid, a.email, a.name, a.photo, a.verified FROM grant_access AS x JOIN grants AS g ON g.id = x.grant_id JOIN accounts AS a ON a.uid = g.uid WHERE x.h = ?1 AND x.exp > ?2`, hash, t));
     if (!row) return null;
     if (!row.used || t - row.used > TOUCH_MS) await all(db, `UPDATE grants SET used = ?1 WHERE id = ?2`, t, row.gid);
-    return { uid: row.uid, email: row.email, name: row.name || '', photo: row.photo || '', verified: !!row.verified, via: 'token', grantId: row.gid };
+    return { uid: row.uid, email: row.email, name: row.name || '', photo: row.photo || '', verified: !!row.verified, via: 'token', grantId: row.gid, app: aiName(row.app, row.host) };
   }
   async function mcp(c, request) {
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST, OPTIONS' } });
@@ -342,7 +351,7 @@ export function createConnect({ actions = realActions, now = () => Date.now() } 
       case 'tools/list': return reply({ tools: toolList() });
       case 'tools/call': {
         /* 當作通行證的主人讀寫：跟他自己從網頁或指令列來是一樣的，存取規則照常管著 */
-        const session = localSession(c.env, user, { site: c.origin });
+        const session = localSession(c.env, user, { site: c.origin, app: user.app });
         let result;
         try { result = await callTool(actions, session, params.name, params.arguments); }
         catch (e) { return expired(); }   // callTool 只會把「登入失效」丟出來

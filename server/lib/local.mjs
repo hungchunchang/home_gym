@@ -35,15 +35,16 @@ function toWrite(w) {
  * 當作 user 這個人讀寫。
  *   user  authenticate() 或 getAccount() 給的那個人（verified 要是 true，存取規則才會放行）
  *   site  運動筆記的網址（給要顯示網址的地方用）；today 不給的話用 env.TIMEZONE（預設 Asia/Taipei）的今天
- * 回傳 { uid, email, name, site, today(), getDoc(路徑), listDocs(集合路徑), query(集合路徑, 欄位, 比較方式, 值), commit(寫入) }
+ *   app   從哪一個 AI 應用程式連進來的（連接器才有，例如 Claude）：存課表的時候記在課表上
+ * 回傳 { uid, email, name, site, app, today(),getDoc(路徑), listDocs(集合路徑), query(集合路徑, 欄位, 比較方式, 值), commit(寫入) }
  */
-export function localSession(env, user, { site = '', today } = {}) {
+export function localSession(env, user, { site = '', today, app = '' } = {}) {
   const who = { uid: user.uid, email: user.email, verified: user.verified === true };
   const run = async fn => { try { return await fn(); } catch (e) { throw translate(e); } };
   const one = async op => resultsData(await read(env, who, [op]))[0];
   const rows = list => list.map(d => ({ id: d.id, data: d.data || {} }));
   return {
-    uid: user.uid, email: String(user.email || '').toLowerCase(), name: user.name || '', site: String(site || '').replace(/\/+$/, ''),
+    uid: user.uid, email: String(user.email || '').toLowerCase(), name: user.name || '', site: String(site || '').replace(/\/+$/, ''), app: String(app || '').slice(0, 40),
     today: typeof today === 'function' ? today : () => todayIn(env.TIMEZONE),
     getDoc: path => run(async () => { const d = await one({ get: path }); return d ? d.data || {} : null; }),
     listDocs: collectionPath => run(async () => rows(await one({ list: collectionPath }))),

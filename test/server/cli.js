@@ -524,6 +524,8 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   fm = P.log.length;
   r = await run('an', ['plans', 'add', '-'], { input: JSON.stringify({ ...GOOD, notes: '第二版' }) });
   check('W14 adding a plan with the same title and week replaces that plan (same id), adds no duplicate, and without --date leaves the schedule alone', r.code === 0 && r.json.plan.id === PID && r.json.replaced === true && eq(r.json.exercises, { added: [], updated: [] }) && eq(r.json.scheduled, []) && (await rawList(`users/${an.uid}/plans`)).length === 3 && JSON.parse((await raw(`users/${an.uid}/plans/${docIdT(PID)}`)).d).notes === '第二版' && commits(fm).length === 1 && JSON.parse(commits(fm)[0].body).writes.length === 2, r.out || r.err);
+  const w14 = JSON.parse((await raw(`users/${an.uid}/plans/${docIdT(PID)}`)).d);
+  check('W14b a plan saved by the command-line tool is not marked as made by an AI app (no "by" field)', !('by' in w14), Object.keys(w14));
   r = await run('bao', ['plans', 'add', goodF]);
   check('W15 a plan that uses an exercise the person does not have and does not define is refused (checked against THEIR library)', r.code === 1 && r.ej.code === 'invalid' && r.ej.details.some(d => /chair-squat/.test(d)), r.err);
 

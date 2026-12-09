@@ -244,6 +244,8 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
     gaps: planGaps(v.plan, id => exMap.get(id) || [...v.defs.values()].find(d => v.idMap.get(d.id) === id)),
     matched: names.matched, created: names.created, similar: names.similar };
   const w = planWrites(v, { exercises: exMap, plans: pl.records, now: new Date() }), p = w.plan;
+  /* 從 AI 應用程式（連接器）存的：記下是哪一個，網頁上標「Claude 排的」。指令列工具沒有這一欄；同一份重存的話照這次的 */
+  if (session.app) p.by = String(session.app).slice(0, 40); else delete p.by;
   const days = resolveDays(p, dates, 'date', cli), past = resolveDays(p, done, 'done', cli);
   const touched = new Map([...w.exercisesNew, ...w.exercisesChanged].map(e => [e.id, e]));
   for (const [id, more] of names.aliases) {   // 用 catalogId 對上、名稱不一樣的：把那個名稱記成它的其他名稱

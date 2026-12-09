@@ -238,6 +238,16 @@ async function unit(D) {
   const tb = await exchange({ code: codeOf(asBao), pk, cid, redirect: CLAUDE });
   calls.length = 0; await tool(tb.j.access_token, 'list_plans', {});
   check('C7 the pass belongs to whoever was signed in on the page when "allow" was pressed, whatever else the post claims', tb.status === 200 && calls.length === 1 && calls[0].session.uid === 'sub-bao' && calls[0].session.email === 'bao@example.com', [tb.status, calls[0] && calls[0].session.uid]);
+  check('C7b the session handed to the actions names the AI app the pass belongs to (registered as "Claude", sending people back to claude.ai): plans it saves are marked with it', calls[0] && calls[0].session.app === 'Claude', calls[0] && calls[0].session.app);
+  /* 哪一個 AI：伺服器的 aiName 和網頁的 aiKindOf 認的一樣（網頁的那一段從 運動筆記.html 拿出來跑） */
+  const html = fs.readFileSync(path.join(REPO, '運動筆記.html'), 'utf8'), src = (html.match(/\nfunction aiKindOf\(g\) \{[\s\S]*?\n\}\n/) || [''])[0];
+  let kindOf = null; try { kindOf = new Function('str', src + '; return aiKindOf;')(v => (v == null ? '' : String(v).trim())); } catch (e) { /* 找不到那一段 */ }
+  const AI_CASES = [['Claude', 'claude.ai', 'Claude'], ['', 'claude.com', 'Claude'], ['claude-code', '127.0.0.1', 'Claude'], ['ChatGPT', 'chatgpt.com', 'ChatGPT'], ['', 'chatgpt.com', 'ChatGPT'], ['OpenAI Connector', 'example.org', 'ChatGPT'],
+    ['', 'oauth-redirect.googleusercontent.com', 'Gemini'], ['Google', 'oauth-redirect-sandbox.googleusercontent.com', 'Gemini'], ['Gemini CLI', '127.0.0.1', 'Gemini'], ['Muse', 'agent.meta.ai', 'Muse'], ['', 'agent.meta.ai', 'agent.meta.ai'],
+    ['', 'evilclaude.ai', 'evilclaude.ai'], ['notclaude', 'x.example', 'notclaude'], ['', '', '']];
+  const aiGot = AI_CASES.map(([app, host]) => [D.aiName(app, host), kindOf ? kindOf({ app, host }) : 'none']);
+  check('C7c which AI app a connection is: the three known ones by the address they send people back to, or by the name they registered; anything else keeps its own name (a look-alike address is not taken for Claude); the page tells them apart the same way',
+    AI_CASES.every(([, , want], i) => aiGot[i][0] === want) && AI_CASES.every(([, , want], i) => aiGot[i][1] === ({ Claude: 'claude', ChatGPT: 'chatgpt', Gemini: 'gemini' }[want] || null)), aiGot);
 
   /* ---------- /token ---------- */
   const CODE = codeOf(await allow(REQ, ANN));
@@ -679,6 +689,15 @@ async function e2e(D) {
     && sched[day(3)] && sched[day(3)].planId === plans[0].id && logs.length === 2 && lg.status === 'done' && lg.sessionTitle === '第一次' && lg.items.length === 2 && lg.items[0].sets.length === 3 && lg.items[0].sets[0].reps === 10 && lg.items[0].sets[0].weightKg === 2
     && logs.some(l => l.date === day(-5) && l.sessionTitle === '第二次' && l.items[0].sets[0].durationSec === 30) && (await list(an, `users/${an.uid}/plans`)).every(d => typeof d.data._s === 'number' && Math.abs(d.data._s - Date.now()) < 600000) && typeof schedDoc.data._s === 'number',
     { add: add.text, plans: plans.length, exs: exs.length, logs: logs.map(l => [l.date, l.sessionTitle]), sched: Object.keys(sched) });
+  check('E6b the saved plan records which AI app saved it (the page shows "Claude 排的")', plans[0].by === 'Claude', plans[0].by);
+  const GEM = await connect(an, { redirect: 'https://oauth-redirect.googleusercontent.com/r/home-gym', name: 'Google' });
+  const gemAdd = await run(GEM.access, 'add_plan', { plan: { ...plan, title: 'Gemini 測試課表' } }), gPlans = (await list(an, `users/${an.uid}/plans`)).map(rec);
+  const cAgain = await run(A.access, 'add_plan', { plan: { ...plan, title: 'Gemini 測試課表' } }), cPlans = (await list(an, `users/${an.uid}/plans`)).map(rec);
+  check('E6c a connection from Gemini (it sends people back to a googleusercontent.com address) marks its plans "Gemini"; when another app saves the same plan again, the mark follows the latest one',
+    !gemAdd.err && !cAgain.err && (gPlans.find(p => p.title === 'Gemini 測試課表') || {}).by === 'Gemini' && cPlans.filter(p => p.title === 'Gemini 測試課表').length === 1 && cPlans.find(p => p.title === 'Gemini 測試課表').by === 'Claude', [gemAdd.text.slice(0, 120), gPlans.map(p => [p.title, p.by]), cPlans.map(p => [p.title, p.by])]);
+  const glist = (await e.grants(an)).j.grants;
+  check('E6d the list of connections tells the two apps apart: Claude and Gemini each with when it connected and when it was last used', glist.some(g => g.host === 'claude.ai' && g.lastUsed) && glist.some(g => g.host === 'oauth-redirect.googleusercontent.com' && g.lastUsed), glist.map(g => [g.app, g.host, !!g.lastUsed]));
+  await e.ungrant(an, (glist.find(g => g.host === 'oauth-redirect.googleusercontent.com') || {}).id);   // 後面的檢查（E15）假設只連了一個
   const lp = await run(A.access, 'list_plans', {}), gl = await run(A.access, 'get_logs', { days: 14 }), gp = await run(A.access, 'get_plan', { plan: 'Connector 測試', as_v1: true }), le = await run(A.access, 'list_exercises', {}), gs = await run(A.access, 'get_summary', {});
   check('E7 reading it back: the plan list, the plan in importable form, the records of the last two weeks, the exercises and the summary', !lp.err && JSON.stringify(lp.data).includes(plan.title) && !gl.err && JSON.stringify(gl.data).includes(day(-2)) && JSON.stringify(gl.data).includes('椅子深蹲（測試）') && !gp.err && JSON.stringify(gp.data).includes('workout-plan/v1') && !le.err && JSON.stringify(le.data).includes('conn-wall-push') && !gs.err, [lp.text && lp.text.slice(0, 150), gl.err, gp.err, le.err, gs.err]);
   const past = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-9), session: 1 }] }), n1 = (await list(an, `users/${an.uid}/logs`)).length;
