@@ -16,13 +16,12 @@ const HELP = () => {
   window.__now = () => ({ ok: CLOUD_OK, state: cloud.state, uid: cloud.user && cloud.user.uid, member: cloud.member, down: cloud.down, bar: !document.querySelector('#acctbar').hidden, chip: document.querySelector('#acct-d').textContent, chipDis: document.querySelector('#acct-d').disabled,
     tabs: [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'), hash: location.hash, h: [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).join('|'),
     btns: [...document.querySelectorAll('#main .empty button')].map(b => b.textContent.trim()).join('|'), cards: document.querySelectorAll('.fam-card').length, mainTop: document.querySelector('#main > *').getBoundingClientRect().top + scrollY, roomTop: document.querySelector('.room') ? Math.round(document.querySelector('.room').getBoundingClientRect().top + scrollY) : null, toasts: window.__toasts.slice() });
-  window.__card = async () => { location.hash = '#/stats'; await __t.sleep(200); location.hash = '#/settings'; await __t.sleep(400); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return c ? c.textContent : null; };
+  window.__card = async () => { await __t.go('#/stats', 200); await __t.go('#/settings', 400); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return c ? c.textContent : null; };
 };
-/* 整頁換到別的地方再回來之後，cdp.js 裝的那組小工具（__t）不在了：等網頁開好，裝回去 */
-const INJ = () => { if (window.__t) return; window.__toasts = []; const t0 = window.toast; window.toast = (...a) => { window.__toasts.push(String(a[0])); return t0(...a); }; const sl = ms => new Promise(r => setTimeout(r, ms));
-  window.__t = { sleep: sl, find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text), click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); b.click(); await sl(300); },
-    modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; }, go: async hash => { location.hash = hash; await sl(350); }, overflow: () => document.documentElement.scrollWidth - document.documentElement.clientWidth, lastToast: () => window.__toasts[window.__toasts.length - 1] || '' }; };
-const landed = async p => { await sleep(600); for (let i = 0; i < 100; i++) { if (await p.ev(() => location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg')).catch(() => false)) break; await sleep(150); } await sleep(300); await p.ev(INJ); };
+/* 整頁換到別的地方再回來之後，cdp.js 裝的那組小工具（__t）不在了：裝回去（還在就不動） */
+const inj = async p => { if (!(await p.ev(() => !!window.__t))) await p.inject(); };
+/* 登入是整頁換過去再回來：等新的那一頁開好（舊的那一頁有 __t，新的沒有，所以不會把還沒換走的舊頁當成到了），再等網頁靜下來 */
+const landed = async p => { for (let i = 0; i < 500; i++) { if (await p.ev(() => !window.__t && location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg')).catch(() => false)) break; await sleep(30); } await p.ev(() => window.__idle ? window.__idle(300) : null).catch(() => sleep(300)); await p.inject(); };
 const b64u = s => Buffer.from(s).toString('base64url');
 (async () => {
   // ---------- 假的 Google：授權那一頁直接答應（或拒絕），換身分的時候給那個人 ----------
@@ -47,15 +46,15 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await new Promise(r => google.listen(0, '127.0.0.1', r));
   const GURL = `http://127.0.0.1:${google.address().port}`;
   const be = await backend(PORT, { env: { GOOGLE_CLIENT_ID: 'test-client.apps.example', GOOGLE_CLIENT_SECRET: 'test-secret', GOOGLE_AUTH_URL: GURL + '/auth', GOOGLE_TOKEN_URL: GURL + '/token' } });
-  const help = async p => { await p.ev(INJ); await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
+  const help = async p => { await inj(p); await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
   const first = p => p.ev(() => ({ ...window.__first }));
 
   // ---------- T1 只放檔案的網站（沒有 /api）：跟直接打開檔案一樣 ----------
   const plain = await serve(DEPLOY);
   const S = await open(plain.url + '/', 'cfbootS', { pre: PRE, plans: 0 });
-  await help(S); await S.ev(async () => { location.hash = '#/stats'; await __t.sleep(400); });
+  await help(S); await S.ev(async () => { await __t.go('#/stats', 400); });
   let f = await first(S), n = await S.ev(() => __now());
-  let more = await S.ev(async () => { const card = await __card(); location.hash = '#/rooms'; await __t.sleep(500); return { card, hash: location.hash, host: await DB.get('kv', 'cloudHost'), dirty: cloud.dirty.size }; });
+  let more = await S.ev(async () => { const card = await __card(); await __t.go('#/rooms', 500); return { card, hash: location.hash, host: await DB.get('kv', 'cloudHost'), dirty: cloud.dirty.size }; });
   check('T1 on a plain file host (no /api, answers 404) the page behaves like the local file: no account button at any moment, no classroom / family tabs, no account card in settings, the classroom address goes home',
     n.ok === false && n.state === 'off' && f.bar.every(x => x === false) && f.barAtPaint === false && f.after.length === 0 && !/教室|家人/.test(n.tabs) && more.card === null && more.hash === '#/' && more.host === 'off', { f, n, more });
   await S.reload('#/stats'); await help(S); f = await first(S); n = await S.ev(() => __now());
@@ -81,7 +80,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   const net = { drop: false, gone: false };
   const srv = await front(DEPLOY, be.url, async req => net.drop ? 'drop' : net.gone ? { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' }, body: 'not found' } : null);
   const A = await open(srv.url + '/', 'cfbootA', { pre: PRE, plans: 0 });
-  await help(A); await A.ev(async () => { location.hash = '#/rooms'; await __t.sleep(400); });
+  await help(A); await A.ev(async () => { await __t.go('#/rooms', 400); });
   n = await A.ev(() => __now());
   await A.ev(() => { __t.find('用 Google 帳號登入').click(); });
   await landed(A); await help(A);
@@ -91,7 +90,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
     start.url === '/auth/google/start?back=' + encodeURIComponent('/#/rooms') && au.prompt === 'select_account' && au.redirect_uri === srv.url + '/auth/google/callback' && f.opens === 0
     && n.hash === '#/rooms' && n.state === 'in' && n.uid === 'g-an' && n.member && n.chip === '小安' && n.h.startsWith('教室') && !/login=/.test(n.hash), { start: start.url, au: { p: au.prompt, r: au.redirect_uri }, n });
   // 帳號按鈕（右上角）也是同一條路
-  await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); location.hash = '#/stats'; await __t.sleep(300); });
+  await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __t.go('#/stats', 300); });
   n = await A.ev(() => __now());
   await A.ev(() => { document.querySelector('#acct-d').click(); });
   await landed(A); await help(A); const n2 = await A.ev(() => __now());
@@ -99,20 +98,20 @@ const b64u = s => Buffer.from(s).toString('base64url');
 
   // ---------- T5 # 後面很長（AI 應用程式要連接的那一頁）：登入完一樣回到那一頁 ----------
   const REQ = 'hgq_' + 'Ab1_-'.repeat(300), LONG = '#/connect?' + new URLSearchParams({ req: REQ, app: 'Claude', host: 'claude.ai' }).toString();
-  await A.ev(async h => { await cloud.fb.signOut(cloud.auth); await __settle(); location.hash = h; await __t.sleep(400); }, LONG);
+  await A.ev(async h => { await cloud.fb.signOut(cloud.auth); await __settle(); await __t.go(h, 400); }, LONG);
   n = await A.ev(() => __now());
   await A.ev(() => { __t.find('用 Google 帳號登入').click(); });
   await landed(A); await help(A); const n3 = await A.ev(() => ({ ...__now(), h2: [...document.querySelectorAll('#main h2')].map(x => x.textContent).join('|'), btns2: [...document.querySelectorAll('#main button')].map(b => b.textContent).join('|'), kept: sessionStorage.getItem('hgBack') }));
   const lastStart = srv.seen.filter(x => x.url.startsWith('/auth/google/start')).pop() || {};
   check('T5 signing in from a link whose part after the # is too long for the server to carry (connecting an AI app, 1.5 KB) still comes back to that same link, ready to answer',
-    n.h === '連接 AI 應用程式|還沒登入' && lastStart.url === '/auth/google/start?back=' + encodeURIComponent('/') && n3.state === 'in' && n3.hash === LONG && n3.h2 === '讓「Claude」用這個帳號？' && n3.btns2 === '不要|允許' && n3.kept === null, { start: (lastStart.url || '').slice(0, 80), n3: { ...n3, hash: n3.hash.slice(0, 40) + '…' + n3.hash.length } });
+    n.h === '連接 AI 應用程式|還沒登入' && lastStart.url === '/auth/google/start?back=' + encodeURIComponent('/') && n3.state === 'in' && n3.hash === LONG && n3.h2 === '讓「Claude」用這個帳號？' && n3.btns2 === '換帳號|不要|允許' && n3.kept === null, { start: (lastStart.url || '').slice(0, 80), n3: { ...n3, hash: n3.hash.slice(0, 40) + '…' + n3.hash.length } });
 
   // ---------- T6 登入沒有成功 ----------
-  await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); location.hash = '#/rooms'; await __t.sleep(400); });
+  await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __t.go('#/rooms', 400); });
   G.fail = true;
   await A.ev(() => { __t.find('用 Google 帳號登入').click(); });
   await landed(A);
-  let bad = await A.ev(async () => { await new Promise(r => setTimeout(r, 300)); return { href: location.pathname + location.search + location.hash, toasts: [...document.querySelectorAll('#toast-root .toast')].map(t => t.textContent + '/' + t.className), h1: (document.querySelector('#main h1') || {}).textContent, state: cloud.state, tab: (document.querySelector('#tabs .tab.on') || {}).textContent }; });
+  let bad = await A.ev(async () => { await __t.until(() => document.querySelector('#toast-root .toast') && !location.search, 1000, 15); await __t.idle(300); return { href: location.pathname + location.search + location.hash, toasts: [...document.querySelectorAll('#toast-root .toast')].map(t => t.textContent + '/' + t.className), h1: (document.querySelector('#main h1') || {}).textContent, state: cloud.state, tab: (document.querySelector('#tabs .tab.on') || {}).textContent }; });
   G.fail = false;
   check('T6 when signing in fails the page comes back on "settings", says "sign-in did not succeed" once (error toast) and the address is cleaned', bad.href === '/#/settings' && bad.toasts.length === 1 && /^登入沒有成功\/toast err/.test(bad.toasts[0]) && bad.h1 === '設定與備份' && bad.tab === '設定' && bad.state === 'out', bad);
   await A.reload('#/settings'); await help(A);
@@ -130,14 +129,15 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await A.ev(async () => { await cloudSetEmails(['an@example.com', 'bao@example.com']); await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   const rid = await A.ev(() => cloud.rooms[0].id), bao = await be.as('b1', 'bao@example.com', '阿寶');
   const j1 = await bao.commit([{ update: 'rooms/' + rid, data: { members: { $arrayUnion: ['b1'] }, invited: { $arrayRemove: ['bao@example.com'] }, _s: { $serverTime: true } } }, { set: 'users/b1', data: { name: '阿寶', email: 'bao@example.com', photo: null, days: [], _s: { $serverTime: true } }, merge: true }]);
-  await A.ev(async () => { cloud.peopleAt = 0; await cloudPeople(); location.hash = '#/rooms'; await __t.sleep(600); await __settle(); });
+  await A.ev(async () => { cloud.peopleAt = 0; await cloudPeople(); await __t.go('#/rooms', 600); await __settle(); });
   await A.reload('#/rooms'); await help(A);
   const online = await A.ev(() => __now());
   net.drop = true;
+  // 這裡是在看「連不上的時候，過一陣子畫面也不變」：真的要等這 2.5 秒
   await A.reload('#/rooms'); await A.ev(HELP0); await A.ev(HELP); await sleep(2500);
   f = await first(A); let off = await A.ev(() => ({ ...__now(), dis: [...document.querySelectorAll('#main button:not(.fam-main), #main input')].every(b => b.disabled) }));
   await A.shot(path.join(OUT, 'cf-offline-rooms-1728.png'));
-  const offSet = await A.ev(async () => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('button, input')].every(b => b.disabled) }; location.hash = '#/rooms'; await __t.sleep(400); return out; });
+  const offSet = await A.ev(async () => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('button, input')].every(b => b.disabled) }; await __t.go('#/rooms', 400); return out; });
   check('T7 offline when the page opens, having been signed in before: the page stays as it was last time (my name on the button, the classroom and its cards), nothing can be pressed, nothing turns into an error or moves',
     j1.status === 200 && online.cards === 2 && online.state === 'in' && f.state === 'loading' && f.chip === '小安' && f.cards === 2 && off.state === 'loading' && off.down === true && off.chip === '小安' && off.chipDis === true && off.cards === 2 && off.dis
     && off.h === online.h && off.tabs === online.tabs && off.roomTop === online.roomTop && off.mainTop === online.mainTop && /an@example\.com/.test(offSet.card) && /連線中…/.test(offSet.card) && offSet.dis, { j1: j1.status, online, f, off, offSet });
@@ -149,12 +149,12 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- T8 開網頁的時候連不上、沒有人登入過 ----------
   net.drop = true;
   const N = await open(srv.url + '/', 'cfbootN', { pre: PRE, plans: 0 });
-  await N.ev(HELP0); await N.ev(HELP); await N.ev(async () => { location.hash = '#/rooms'; await __t.sleep(400); }); await sleep(1100);
-  f = await first(N); off = await N.ev(async () => { const a = __now(); document.querySelector('#acct-d').click(); await __t.sleep(300); a.toast = __t.lastToast(); a.card = await __card(); return a; });
+  await N.ev(HELP0); await N.ev(HELP); await N.ev(async () => { await __t.go('#/rooms', 400); await __t.until(() => cloud.state === 'fail' && /連不上雲端/.test(document.querySelector('#main').textContent), 3000, 25); await __t.idle(300); });
+  f = await first(N); off = await N.ev(async () => { const a = __now(); document.querySelector('#acct-d').click(); await __t.until(() => __t.lastToast(), 1000, 15); a.toast = __t.lastToast(); a.card = await __card(); return a; });
   check('T8 offline on a device where nobody has signed in: the button says "sign in" (pressing it says the cloud cannot be reached), the classroom page and settings say so with "try again"',
     off.state === 'fail' && off.chip === '登入' && off.h === '教室|連不上雲端' && off.btns === '再試一次' && off.toast === '連不上雲端' && /連不上雲端/.test(off.card) && /再試一次/.test(off.card) && f.barAtPaint === true && f.after.length === 0, { f, off });
   net.drop = false;
-  off = await N.ev(async () => { location.hash = '#/rooms'; await __t.sleep(300); const t0 = Date.now(), tries = cloud.tries; for (let i = 0; i < 120 && cloud.state === 'fail'; i++) await __t.sleep(100); await __t.sleep(500); return { ...__now(), waited: Date.now() - t0, tries }; });
+  off = await N.ev(async () => { await __t.go('#/rooms', 300); const t0 = Date.now(), tries = cloud.tries; await __t.until(() => cloud.state !== 'fail', 12000, 25); await __t.until(() => /還沒登入/.test(document.querySelector('#main').textContent), 1000, 15); await __t.idle(500); return { ...__now(), waited: Date.now() - t0, tries }; });
   check('T8b it tries again by itself a few seconds later (no reload, no event from the browser) and turns into the ordinary signed-out page', off.state === 'out' && off.h === '教室|還沒登入' && off.btns === '用 Google 帳號登入' && off.tries === 1 && off.waited < 9000, off);
   await N.close();
 
@@ -172,7 +172,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- T9 登入在別的地方被結束（過期、在別的分頁登出）----------
   const ck = ((await A.send('Network.getCookies', { urls: [srv.url + '/'] })).result.cookies || []).find(c => c.name === 'hg_s');
   const lo = await fetch(be.url + '/auth/logout', { method: 'POST', headers: { cookie: 'hg_s=' + ck.value, 'content-type': 'application/json' }, body: '{}' });
-  const gone = await A.ev(async () => { const before = cloud.state; await cloudSync(); for (let i = 0; i < 80 && cloud.state === 'in'; i++) await __t.sleep(100); await __t.sleep(600); return { before, ...__now() }; });
+  const gone = await A.ev(async () => { const before = cloud.state; await cloudSync(); await __t.until(() => cloud.state !== 'in', 8000, 25); await __t.until(() => /還沒登入/.test(document.querySelector('#main').textContent), 1000, 15); await __t.idle(600); return { before, ...__now() }; });
   check('T9 when the sign-in has been ended elsewhere, the next sync notices and the page turns into the signed-out page by itself (no endless "sync failed")', ck && ck.httpOnly === true && lo.status === 200 && gone.before === 'in' && gone.state === 'out' && gone.chip === '登入' && gone.h === '教室|還沒登入', { lo: lo.status, httpOnly: ck && ck.httpOnly, gone });
 
   // ---------- T10 這個網址後面的雲端不見了／又有了（網站換地方放）----------

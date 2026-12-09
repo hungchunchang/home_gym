@@ -58,14 +58,15 @@ const NAVHELP = () => {
       maxH: Math.round((innerHeight - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize)) * 10) / 10, footSeen: m.querySelector('.modal-foot').getBoundingClientRect().bottom <= innerHeight, fits: mr.left >= 0 && mr.right <= innerWidth + 0.5 && mr.top >= 0 && mr.bottom <= innerHeight + 0.5, inner: body.scrollHeight - body.clientHeight, innerX: body.scrollWidth - body.clientWidth,
       foot: [...m.querySelectorAll('.modal-foot > *')].map(b => b.textContent), over: __t.overflow(), bodyText: body.textContent, notes: body.querySelectorAll('p, small, .muted, .small').length };
   };
-  window.__openAdd = async hash => { if (hash) { location.hash = hash; await __t.sleep(450); } const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.sleep(300); return __ways(); };
+  window.__openAdd = async hash => { if (hash) await __t.go(hash, 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1000, 15); await __t.idle(300); return __ways(); };
   window.__closeModal = async () => { const m = __t.modal(); if (m) { await __t.click('關閉', m); } };
   /* 按「看說明」，記下換頁後第一個畫面的捲動位置，和穩定之後的 */
   window.__jump = async () => {
     const b = __t.find('看說明', __t.modal()); if (!b) throw new Error('找不到「看說明」');
     const ys = [], from = location.hash, y0 = Math.round(scrollY);
     window.addEventListener('hashchange', () => requestAnimationFrame(() => ys.push(Math.round(scrollY))), { once: true });
-    b.click(); await __t.sleep(800); ys.push(Math.round(scrollY));
+    // 換頁後第一個畫面記過了，再等捲動和畫面都停下來（最多 0.8 秒），記穩定之後的位置
+    b.click(); await __t.until(() => ys.length, 800, 15); await __t.idle(800, 100); ys.push(Math.round(scrollY));
     return { from, y0, ys, ...__where() };
   };
   window.__where = () => {
@@ -77,7 +78,7 @@ const NAVHELP = () => {
       over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, backOff: document.querySelector('#back-btn').disabled };
   };
 };
-const key = async (P, k, vk) => { const base = { key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }; await P.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(k === 'Enter' ? { text: '\r' } : {}) }); await P.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base }); await sleep(120); };
+const key = async (P, k, vk) => { const base = { key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }; await P.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(k === 'Enter' ? { text: '\r' } : {}) }); await P.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base }); await P.ev(() => __t.idle(120)); };
 const bottom = t => t[1] + t[3];
 const topKeys = m => Object.keys(m.tabs).filter(k => m.tabs[k] && k !== 'about' && k !== 'settings');
 
@@ -183,7 +184,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('F10 file: "新增課表" has the three ways and the sample row; the third is called "匯入課表"; no connector row (a plain file has no connector to point to); no notes in the dialog',
     eq(ways(dn), [...WAY3, WAY_S]) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));
   check('F10b file: the dialog is centred and inside the window; its rows run top to bottom without overlapping, all the same width, and at this width the last button of every row on the same right edge', dialogOk(dn) && dn.rows.every(w => w.right === dn.rows[0].right), { box: dn.box, vw: dn.vw, rows: dn.rows.map(w => [w.at, w.right]) });
-  let imp = await NF.ev(async () => { await __t.click('＋ 匯入課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.sleep(200); return o; });
+  let imp = await NF.ev(async () => { await __t.click('＋ 匯入課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 1000, 15); await __t.idle(200); return o; });
   check('F10c "＋ 匯入課表" opens the dialog with the same name, "匯入課表"', imp.title === '匯入課表' && imp.count === 1, imp);
   const src = fs.readFileSync(path.join(DEPLOY_DIR, 'index.html'), 'utf8'), head = await NF.ev(() => PROMPT_HEAD);
   check('F11 the old name is nowhere in the page any more; the text given to the AI (PROMPT_HEAD) is the same as the copy in cli/lib/plan-format.mjs', !/匯入別的 AI 寫好的課表/.test(src) && head === PF.PROMPT_HEAD, { old: /匯入別的 AI 寫好的課表/.test(src), sameAsCli: head === PF.PROMPT_HEAD });
@@ -209,7 +210,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('H3 not signed in: "說明" is an ordinary tab: pressing it goes to #/about, marks it as the current page, and the page has the "連接 AI" block', ab.hash === '#/about' && ab.on === 'about' && ab.cur === 'about=page' && ab.has && ab.login, { hash: ab.hash, on: ab.on, cur: ab.cur, has: ab.has });
 
   // ---------- 先不登入，直接用：新增課表 → 讓 AI 直接連進來〔看說明〕 ----------
-  await N.ev(async () => { await __t.go('#/'); await __t.click('先不登入，直接用'); await __t.sleep(400); });
+  await N.ev(async () => { await __t.go('#/'); await __t.click('先不登入，直接用'); await __t.idle(400); });
   n = await N.ev(() => __nav());
   check('H4 after "先不登入，直接用": the home page is the training plan again; tabs unchanged', !n.intro && eq(n.shown, SEVEN), { intro: n.intro, shown: n.shown });
   pinned('H4b not signed in (using it without an account), 1728×1000', n);
@@ -223,7 +224,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
 
   // ---------- 登入（名單的管理者：八個分頁都在） ----------
   await N.ev(() => __signIn('n1', 'nav1@example.com', '小安'));
-  n = await N.ev(async () => { await __t.go('#/'); await __t.sleep(500); return __nav(); });
+  n = await N.ev(async () => { await __t.go('#/'); await __t.idle(500); return __nav(); });
   check('S1 signed in as the one who manages the list: all eight tabs, and the account chip is showing', n.state === 'in' && n.owner && eq(n.shown, EIGHT) && !!n.acct, { shown: n.shown, state: n.state, owner: n.owner, acct: n.acct });
   info = pinned('S2 signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('S3 signed in, 1280×800', n); await N.shot(path.join(OUT, 'nav-1280.png'));
@@ -236,7 +237,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   await N.ev(() => __font('l')); await N.size(1728, 1000);
   seq = await tabOrder(N);
   check('S6 keyboard, signed in at 1728: Tab runs top to bottom ("上一頁" first, then all eight tabs), "說明" and "設定" last', eq(seq.map(a => a.text).filter(t => t !== '上一頁'), EIGHT) && seq.findIndex(a => a.text === '上一頁') <= 0 && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
-  for (const hsh of ['#/settings', '#/about', '#/stats']) { n = await N.ev(async x => { await __t.go(x); await __t.sleep(300); return __nav(); }, hsh); pinned('S7 signed in, on ' + hsh + ', 1728×1000', n); }
+  for (const hsh of ['#/settings', '#/about', '#/stats']) { n = await N.ev(async x => { await __t.go(x); await __t.idle(300); return __nav(); }, hsh); pinned('S7 signed in, on ' + hsh + ', 1728×1000', n); }
 
   // ---------- 新增課表（登入）：三種寬度 ----------
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
@@ -254,7 +255,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     if (w !== 1280) await N.shot(path.join(OUT, `addplan-ai-${w}.png`));
     if (w === 1280) {   // 用鍵盤選
       const f = await N.ev(() => { const b = __t.find('看說明', __t.modal()); b.focus(); window.__ys = []; window.addEventListener('hashchange', () => requestAnimationFrame(() => window.__ys.push(Math.round(scrollY))), { once: true }); return document.activeElement === b; });
-      await key(N, 'Enter', 13); await sleep(800);
+      await key(N, 'Enter', 13); await N.ev(async () => { await __t.until(() => window.__ys.length, 800, 15); await __t.idle(800, 100); });
       j = await N.ev(() => ({ from: '#/plans', ys: [...window.__ys, Math.round(scrollY)], ...__where() }));
       check(`A4 ${w}: chosen with the keyboard (Enter on the button): same landing`, f && landed(j), j);
     } else {
@@ -269,7 +270,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   }
   await N.size(1728, 1000);
   // 上一頁：從課表過去、再回來
-  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); await __openAdd(); const a = await __jump(); await __t.click('上一頁'); await __t.sleep(500); return { there: a.hash, back: location.hash, modal: !!__t.modal() }; });
+  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); await __openAdd(); const a = await __jump(); await __t.click('上一頁'); await __t.until(() => location.hash === '#/plans', 1000, 15); await __t.idle(300); return { there: a.hash, back: location.hash, modal: !!__t.modal() }; });
   check('A7 "上一頁" right after landing returns to the 課表 page, with no dialog left open', bk.there === '#/about' && bk.back === '#/plans' && !bk.modal, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });
@@ -278,7 +279,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   j = await N.ev(() => __jump());
   check('A9 from there too: lands on the block in "說明"', landed(j), j);
   // 已經在說明頁的時候（視窗不會在那一頁開，但函式自己要撐得住）
-  let direct = await N.ev(async () => { await __t.go('#/about'); window.scrollTo(0, 0); goAboutConnect(); await __t.sleep(300); return { ys: [1, 1], ...__where() }; });
+  let direct = await N.ev(async () => { await __t.go('#/about'); window.scrollTo(0, 0); goAboutConnect(); await __t.idle(300, 100); return { ys: [1, 1], ...__where() }; });
   check('A10 called while already on "說明": scrolls and focuses just the same, without adding a history step', direct.has && direct.focus && direct.hTop >= 0 && direct.hBottom <= direct.vh && direct.hash === '#/about', direct);
   check('Z1 no errors on the site page', N.errs.length === 0, N.errs);
   await N.close(); await srvN.close(); await be.close();

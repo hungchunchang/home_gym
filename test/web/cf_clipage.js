@@ -4,13 +4,23 @@ const path = require('path'), http = require('http'); const { open } = require('
 const { prepare, outDir } = require('./lib/site.js'); const { SITE_DIR, DEPLOY_DIR } = prepare(); const OUT = outDir('cf_clipage');
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const PORT = +(process.env.CF_PORT || 8814), DEPLOY = DEPLOY_DIR;
+/* 換了視窗大小之後：等網頁真的是那個寬度，而且版面連續兩個畫面都沒變（resize 之後的 fitPanels、重畫都做完了），最多等 2 秒 */
+const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;
+  for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
 /* 記下設定頁「第一次畫出來」的樣子（還在連線的時候），用來確認連上之後版面沒有跳 */
 const PRE = `(() => { if (location.protocol !== 'http:' || !/^\\/(index\\.html)?$/.test(location.pathname)) return; window.__first = {};
   new MutationObserver(() => { const f = window.__first; const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state = typeof cloud !== 'undefined' ? cloud.state : null; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.rows = c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : []; f.dis = c ? [...c.querySelectorAll('button, input')].every(b => b.disabled) : null; } }).observe(document, { childList: true, subtree: true }); })();`;
 const HELP = () => {
-  window.__cli = async q => { location.hash = '#/settings'; await __t.sleep(200); location.hash = '#/cli' + q; await __t.sleep(500); return { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), text: document.querySelector('#main').textContent, btns: [...document.querySelectorAll('#main button')].map(b => b.textContent).join('|'), tabOn: [...document.querySelectorAll('#tabs .tab.active')].map(a => a.textContent).join() }; };
+  /* 換到某一頁：等 hashchange 把畫面換掉（不是固定等幾百毫秒），再等兩個畫面讓版面算好；網址沒變的話不會換，也就不用等 */
+  window.__to = async hash => { const old = document.querySelector('#main > *'), was = location.hash; location.hash = hash; if (location.hash !== was) await __t.until(() => document.querySelector('#main > *') !== old); await __t.frames(2); };
+  /* 等捲動停下來 */
+  window.__still = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
+  /* 移除：等確認的視窗出來，按「移除」之後等提示（移除完會重畫） */
+  window.__remove = async btn => { btn.click(); await __t.until(() => __t.modal()); const n = window.__toasts.length; await __t.click('移除', __t.modal()); await __t.until(() => window.__toasts.length > n && !__t.modal(), 10000); };
+  window.__cli = async q => { await __to('#/settings'); await __to('#/cli' + q); return { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), text: document.querySelector('#main').textContent, btns: [...document.querySelectorAll('#main button')].map(b => b.textContent).join('|'), tabOn: [...document.querySelectorAll('#tabs .tab.active')].map(a => a.textContent).join() }; };
   /* 設定頁「帳號」那一格：每一列的字、每一列有哪些按鈕 */
-  window.__acct = async () => { location.hash = '#/stats'; await __t.sleep(200); location.hash = '#/settings'; await __t.sleep(500); for (let i = 0; i < 60 && typeof cloudLinksBusy !== 'undefined' && cloudLinksBusy; i++) await __t.sleep(50); await __t.sleep(400);
+  /* 設定頁一畫出來就會去讀連上的東西（cloudLinksBusy），讀好了有不一樣就重畫 */
+  window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
     const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'), h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾');
     return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, btns: c ? [...c.querySelectorAll('.set-line')].map(l => [...l.querySelectorAll('button')].map(b => b.textContent).join('|')) : null, top: h2.getBoundingClientRect().top + scrollY, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0 }; };
 };
@@ -29,7 +39,7 @@ const HELP = () => {
   const A = await open(srv.url + '/', 'cfcliA', { pre: PRE, plans: 0 });
   const help = async p => { await p.ev(HELP0); await p.ev(HELP); await p.ev(() => __settle()); };
   await help(A);
-  const waitGot = async n => { for (let i = 0; i < 80 && got.length < n; i++) await new Promise(r => setTimeout(r, 100)); };
+  const waitGot = async n => { for (let i = 0; i < 400 && got.length < n; i++) await new Promise(r => setTimeout(r, 20)); };
   const whoIs = async token => { const r = await fetch(be.url + '/api/me', { headers: { authorization: 'Bearer ' + token } }); return (await r.json()).user; };
 
   let v = await A.ev(q => __cli(q), Q);
@@ -39,7 +49,7 @@ const HELP = () => {
   v = await A.ev(q => __cli(q), Q);
   check('K1 signed in: asks whether to let the command-line tool on this computer use this account, naming the account, with "no" and "allow"; no tab is highlighted', v.h === '指令列工具登入|讓這台電腦上的指令列工具用這個帳號？' && /小安/.test(v.text) && /an@example\.com/.test(v.text) && v.btns === '不要|允許' && v.tabOn === '', v);
   await A.shot(path.join(OUT, 'cf-cli-allow-1728.png'));
-  await A.size(390, 844); const o = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, 'cf-cli-allow-390.png')); await A.size(1728, 1000);
+  await A.size(390, 844); await steady(A, 390); const o = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, 'cf-cli-allow-390.png')); await A.size(1728, 1000); await steady(A, 1728);
   check('K2 no sideways scrolling at 390px', o === 0, o);
   const bad = [];
   for (const q of ['', '?port=80&state=' + STATE, `?port=${RXPORT}&state=xyz`, `?port=70000&state=${STATE}`, `?port=12a&state=${STATE}`]) bad.push((await A.ev(q => __cli(q), q)).h);
@@ -73,20 +83,20 @@ const HELP = () => {
   acct = await A.ev(() => __acct());
   check('K8 allowing a second time gives a second, different token and a second row', /^hgp_/.test(token2) && token2 !== token && acct.rows.length === 5 && acct.rows.slice(3).every(r => /^指令列工具/.test(r)) && await be.count('tokens') === 2, acct.rows);
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await A.size(w, hh); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.scrollIntoView({ block: 'center' }); await __t.sleep(200); const line = c.querySelectorAll('.set-line')[3], b = line.querySelector('button').getBoundingClientRect(), cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: b.right <= cr.right + 0.5 && b.left >= cr.left, rows: x.rows.length }; });
+    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.scrollIntoView({ block: 'center' }); await __still(); const line = c.querySelectorAll('.set-line')[3], b = line.querySelector('button').getBoundingClientRect(), cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: b.right <= cr.right + 0.5 && b.left >= cr.left, rows: x.rows.length }; });
     await A.shot(path.join(OUT, `cf-settings-links-${w}.png`));
     check(`K9 the rows fit at ${w}px: no sideways scrolling, the "remove" button stays inside the card`, a.overflow <= 0 && a.inside && a.rows === 5, a);
   }
-  await A.size(1728, 1000);
+  await A.size(1728, 1000); await steady(A, 1728);
   // 移除：先問；取消不動；確定之後那一列不見、那一組通行碼不能用了，另一組照常
-  let rm = await A.ev(async () => { await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.querySelectorAll('.set-line')[4].querySelector('button').click(); await __t.sleep(300);
-    const m = __t.modal(), out = { title: m.querySelector('h2').textContent, msg: m.querySelector('.modal-body').textContent, btns: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|') }; await __t.click('取消', m); await __t.sleep(300); out.rowsAfterCancel = c.querySelectorAll('.set-line').length; return out; });
+  let rm = await A.ev(async () => { await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.querySelectorAll('.set-line')[4].querySelector('button').click(); await __t.until(() => __t.modal());
+    const m = __t.modal(), out = { title: m.querySelector('h2').textContent, msg: m.querySelector('.modal-body').textContent, btns: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|') }; await __t.click('取消', m); await __t.until(() => !__t.modal()); await __t.frames(2); out.rowsAfterCancel = c.querySelectorAll('.set-line').length; return out; });
   check('K10 "remove" asks first (existing confirm dialog); cancelling changes nothing', rm.title === '移除「指令列工具」？' && rm.btns === '取消|移除' && rm.rowsAfterCancel === 5 && await be.count('tokens') === 2, rm);
   const list0 = (await (await fetch(be.url + '/api/tokens', { headers: { cookie: 'x=1' } })).json());   // 沒登入的人看不到
-  rm = await A.ev(async () => { const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.querySelectorAll('.set-line')[4].querySelector('button').click(); await __t.sleep(300); await __t.click('移除', __t.modal()); await __t.sleep(1200); const x = await __acct(); return { toast: __t.lastToast(), rows: x.rows, kv: ((await DB.get('kv', 'cloudLinks')) || {}).tokens.length }; });
+  rm = await A.ev(async () => { const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); await __remove(c.querySelectorAll('.set-line')[4].querySelector('button')); const x = await __acct(); return { toast: __t.lastToast(), rows: x.rows, kv: ((await DB.get('kv', 'cloudLinks')) || {}).tokens.length }; });
   const alive = [await whoIs(token), await whoIs(token2)];
   check('K11 confirming removes that row and really revokes that token (the other one keeps working); the remembered copy on the device is updated too', rm.toast === '已移除' && rm.rows.length === 4 && rm.kv === 1 && await be.count('tokens') === 1 && alive.filter(Boolean).length === 1 && !!list0.error, { rm, alive: alive.map(x => !!x), list0 });
-  rm = await A.ev(async () => { const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); c.querySelectorAll('.set-line')[3].querySelector('button').click(); await __t.sleep(300); await __t.click('移除', __t.modal()); await __t.sleep(1200); const x = await __acct(); return { rows: x.rows }; });
+  rm = await A.ev(async () => { const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); await __remove(c.querySelectorAll('.set-line')[3].querySelector('button')); const x = await __acct(); return { rows: x.rows }; });
   check('K12 with nothing connected the account card is back to its usual three lines', rm.rows.length === 3 && await be.count('tokens') === 0 && !(await whoIs(token)) && !(await whoIs(token2)), rm);
 
   await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __signIn('z9', 'stranger@example.com', '路人'); });

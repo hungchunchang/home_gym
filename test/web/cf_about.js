@@ -71,6 +71,12 @@ const HELP = () => {
       pressed: [...m.querySelectorAll('.pq-row')].map(r => [...r.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? b.textContent : '').join('') || '-').join(''), warn: getComputedStyle(w).visibility === 'visible' ? w.textContent : null, warnH: Math.round(w.getBoundingClientRect().height),
       rowTops: [...m.querySelectorAll('.pq-row')].map(r => Math.round(r.getBoundingClientRect().top)), done: (() => { const b = [...m.querySelectorAll('.modal-foot button')].find(x => x.textContent === '好了'); return b ? !b.disabled : null; })(), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   window.__ans = async (i, yes) => { const m = [...document.querySelectorAll('#modal-root .modal')].pop(); m.querySelectorAll('.pq-row')[i].querySelectorAll('button')[yes ? 0 : 1].click(); await new Promise(r => setTimeout(r, 60)); };
+  /* 等捲動停下來（不是固定等幾百毫秒） */
+  window.__still = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
+  /* 按了「複製」：等字真的交給剪貼簿、提示也出來了 */
+  window.__copy = async click => { const c = window.__clip.length, t = window.__toasts.length; await click(); await __t.until(() => window.__clip.length > c && window.__toasts.length > t); };
+  /* 提示收掉，截圖才乾淨：直接拿掉，不用等它自己 3.6 秒後才消失（記下來的提示文字 __toasts 不動） */
+  window.__noToast = () => document.querySelectorAll('#toast-root > *').forEach(t => t.remove());
   window.__inView = sel => { const e = q(sel); if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; };
   window.__note = root => { const n = (root || document).querySelector('.sign-note'); return n ? { text: n.textContent, links: [...n.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), small: parseFloat(getComputedStyle(n).fontSize) < parseFloat(getComputedStyle(document.body).fontSize) } : null; };
   window.__line = root => { const n = (root || document).querySelector('.risk-line'); return n ? { text: n.textContent, href: n.querySelector('a').getAttribute('href'), shown: n.getClientRects().length > 0 } : null; };
@@ -79,9 +85,14 @@ const HELP = () => {
 };
 /* 整頁換到別的地方再回來之後，cdp.js 裝的那組小工具（__t）不在了：等網頁開好，裝回去 */
 const INJ = () => { if (window.__t) return; window.__toasts = []; const t0 = window.toast; window.toast = (...a) => { window.__toasts.push(String(a[0])); return t0(...a); }; const sl = ms => new Promise(r => setTimeout(r, ms));
-  window.__t = { sleep: sl, find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text), click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); b.click(); await sl(300); },
+  window.__t = { sleep: sl, until: async (fn, ms = 4000, step = 40) => { const t0 = Date.now(); let v; for (;;) { try { v = await fn(); } catch (e) { v = undefined; } if (v || Date.now() - t0 >= ms) return v; await sl(step); } },
+    frames: (n = 2) => new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(n); }), find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text), click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); b.click(); await sl(300); },
     modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; }, go: async hash => { location.hash = hash; await sl(350); }, overflow: () => document.documentElement.scrollWidth - document.documentElement.clientWidth, lastToast: () => window.__toasts[window.__toasts.length - 1] || '' }; };
-const landed = async p => { await sleep(600); for (let i = 0; i < 100; i++) { if (await p.ev(() => location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg')).catch(() => false)) break; await sleep(150); } await sleep(300); };
+/* 按了登入之後：等舊的那一頁離開（按之前在舊的那一頁記了 __stay），新的那一頁回到 / 而且開好了 */
+const landed = async p => { for (let i = 0; i < 300; i++) { if (await p.ev(() => !window.__stay && location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg')).catch(() => false)) break; await sleep(50); } };
+/* 換了視窗大小之後：等網頁真的是那個寬度，而且版面連續兩個畫面都沒變（resize 之後的 fitPanels、重畫都做完了），最多等 2 秒 */
+const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;
+  for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
 const b64u = s => Buffer.from(s).toString('base64url');
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
@@ -250,7 +261,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     /放在 ```json 程式碼區塊裡；程式碼區塊後面只加一句話，提醒我這份課表是 AI 產生的，可能有錯、也可能不適合我，開始之前要先請教醫師、物理治療師或合格的教練。除此之外不要有其他文字。/.test(r.clip[0] || ''), (r.clip[0] || '').slice(0, 220));
   r = await A.ev(async () => { await __feat('connect'); await __t.click('複製網址', document.querySelector('#ab-f-connect')); await __t.sleep(200); return { clip: window.__clip.slice(-1)[0], toast: __t.lastToast() }; });
   check('A13 "copy the address" copies the connector address', r.clip === be.url + '/mcp' && r.toast === '網址已經複製了', r);
-  await sleep(3600);   // 等提示收掉，截圖才乾淨
+  await A.ev(() => __noToast());   // 提示收掉，截圖才乾淨
 
   // ---------- 連接 AI：四種做法 ----------
   const ADDR = be.url + '/mcp', WAYS = ['gemini', 'claude', 'chatgpt', 'cli'];
@@ -270,17 +281,17 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 三種寬度：換哪一種，那一格都一樣高，下面的東西不動；沒有橫向捲動
   const fixed = [];
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await A.size(w, hh); const row = [];
-    for (const [i, k] of WAYS.entries()) { row.push(await A.ev(async i => { await __way(i); const c = document.querySelector('.ab-connect'); window.scrollTo(0, c.getBoundingClientRect().top + scrollY - (innerWidth < 900 ? document.querySelector('#topbar').getBoundingClientRect().height + 8 : 16)); await __t.sleep(150); return __ways(); }, i)); await A.shot(path.join(OUT, `about-connect-${k}-${w}.png`)); }
+    await A.size(w, hh); await steady(A, w); const row = [];
+    for (const [i, k] of WAYS.entries()) { row.push(await A.ev(async i => { await __way(i); const c = document.querySelector('.ab-connect'); window.scrollTo(0, c.getBoundingClientRect().top + scrollY - (innerWidth < 900 ? document.querySelector('#topbar').getBoundingClientRect().height + 8 : 16)); await __still(); return __ways(); }, i)); await A.shot(path.join(OUT, `about-connect-${k}-${w}.png`)); }
     const g = row[0]; fixed.push({ w, same: row.every(x => x.waysH === g.waysH && x.below === g.below && x.sayTop === g.sayTop && x.cardH === g.cardH && x.docH === g.docH && x.y === g.y), tallest: row.every(x => x.fits && x.each.every(e => e === x.waysH)), over: row.map(x => x.over), out: row.map(x => x.out), cut: row.map(x => x.cut), segRows: g.segRows, waysH: g.waysH, sayTop: g.sayTop, docH: g.docH });
   }
   check('A26 at 1728, 1280 and 390, switching between the four choices: the panel keeps one height (that of the tallest choice, nothing in any of them is cut), what is below it and the length of the page stay exactly where they were, the page does not scroll by itself, nothing scrolls sideways or sticks out, the four labels are whole (one row on the wide screens, two rows of two on the phone)',
     fixed.every(f => f.same && f.tallest && f.over.every(x => x === 0) && f.out.every(x => x === 0) && f.cut.every(x => x === 0)) && fixed[0].segRows === 1 && fixed[1].segRows === 1 && fixed[2].segRows === 2, fixed);
   // 網址很長的時候（正式的網址比測試的長）：指令那一格不會變高，頁面也不會被撐寬
-  r = await A.ev(async () => { await __way(3); const b = __ways(), codes = [...document.querySelectorAll('.ab-cmd-lines code')], old = codes.map(c => c.textContent); codes.forEach(c => { c.textContent = c.textContent.replace(/https?:\/\/[^/]+/, 'https://home-gym.a-rather-long-subdomain-name.example.com'); }); await __t.sleep(150);
+  r = await A.ev(async () => { await __way(3); const b = __ways(), codes = [...document.querySelectorAll('.ab-cmd-lines code')], old = codes.map(c => c.textContent); codes.forEach(c => { c.textContent = c.textContent.replace(/https?:\/\/[^/]+/, 'https://home-gym.a-rather-long-subdomain-name.example.com'); }); await __t.frames(2);
     const a2 = __ways(), scroll = codes.filter(c => c.scrollWidth > c.clientWidth + 1).length, lines = codes.every(c => c.getBoundingClientRect().height < 40); codes.forEach((c, i) => { c.textContent = old[i]; }); await __way(0); return { b: [b.waysH, b.docH, b.over], a2: [a2.waysH, a2.docH, a2.over, a2.out], scroll, lines }; });
   check('A26b 390, with an address as long as a real one: each command stays on one line inside its own box (the box scrolls, the page does not), so the panel is no taller and nothing is pushed', r.a2[0] === r.b[0] && r.a2[1] === r.b[1] && r.a2[2] === 0 && r.a2[3] === 0 && r.scroll >= 3 && r.lines, r);
-  await A.size(1728, 1000);
+  await A.size(1728, 1000); await steady(A, 1728);
   // 方向鍵（真的按鍵）：左右上下換選項，到底會繞回來；Home、End 到頭尾。只有選到的那一個在 Tab 的順序裡
   const key = async (k, vk) => { await kd(k, vk); return A.ev(() => { const x = __ways(); return [x.sel, x.focus, x.tabstops, x.shown, x.panel, x.y].join(','); }); };
   await A.ev(async () => { await __way(0); document.querySelector('.ab-seg [role=tab]').focus(); }); const y0 = await A.ev(() => scrollY), keys = [];
@@ -288,7 +299,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const want = [['Claude', 'claude'], ['ChatGPT', 'chatgpt'], ['指令列', 'cli'], ['Gemini', 'gemini'], ['指令列', 'cli'], ['Gemini', 'gemini'], ['Claude', 'claude'], ['Gemini', 'gemini']].map(([n, id]) => [n, n, n, 1, 'ab-way-' + id, y0].join(','));
   check('A27 arrow keys move between the choices (right/down next, left/up previous, wrapping round; Home and End jump to the ends): the choice, the keyboard focus and the panel move together, only the chosen one is a tab stop, the page does not scroll, and the feature tabs above are not affected', eq(keys, want) && await A.ev(() => aboutTab) === 'connect', { keys, y0 });
   // 指令的「複製」
-  r = await A.ev(async () => { await __way(3); const b = [...document.querySelectorAll('.ab-cmds li button')]; const n0 = window.__clip.length; b[0].click(); await __t.sleep(200); const one = window.__clip.slice(n0); b[2].click(); await __t.sleep(200);
+  r = await A.ev(async () => { await __way(3); const b = [...document.querySelectorAll('.ab-cmds li button')]; const n0 = window.__clip.length; await __copy(() => b[0].click()); const one = window.__clip.slice(n0); await __copy(() => b[2].click());
     const out = { labels: b.map(x => x.textContent + '/' + x.getAttribute('aria-label')).join('|'), one, two: window.__clip.slice(-1)[0], toast: __t.lastToast() }; await __way(0); return out; });
   check('A28 each command has its own "copy" button (named for screen readers): Codex copies its two lines, Gemini CLI its one, with the usual toast',
     r.labels === '複製/複製 Codex 的指令|複製/複製 Claude Code 的指令|複製/複製 Gemini CLI 的指令' && eq(r.one, [`codex mcp add home-gym --url ${ADDR}\ncodex mcp login home-gym`]) && r.two === `gemini mcp add --transport http home-gym ${ADDR}` && r.toast === '指令已經複製了', r);
@@ -298,12 +309,12 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     eq(wy.say, ['「幫我排下週的課表」', '「上週二和週五的訓練我都做了，幫我記起來」', '「看一下我今天的訓練，幫我寫心得」']) && wy.docs === '連接器說明文件,/docs,_blank,noopener', { h: wy.extraH, gem: wy.gem, say: wy.say, docs: wy.docs });
   r = await A.ev(async () => { await __way(2); await __t.go('#/plans'); await __t.go('#/'); const back = [aboutTab, __ways().sel, __ways().panel].join(','); await __way(0); window.scrollTo(0, 0); return back; });
   check('A30 the choice is kept while the site stays open: leave the page and come back, the same feature and the same AI are still chosen', r === 'connect,ChatGPT,ab-way-chatgpt', r);
-  await sleep(3600);   // 等提示收掉
+  await A.ev(() => __noToast());   // 提示收掉，截圖才乾淨（以前等滿 3.6 秒）
   r = await A.ev(async () => { await __feat('plans'); await __t.click('匯入課表', document.querySelector('#ab-f-plans')); const m = __t.modal(); const ta = m.querySelector('textarea'); ta.value = '打到一半的內容';
     const out = { title: m.querySelector('h2, .modal-title, header').textContent.trim(), ta: !!ta, line: __line(m), n: document.querySelectorAll('#modal-root .modal').length }; return out; });
   check('A14 "import a plan" opens the existing import dialog; under the text box is the one-line warning with a link to #/about', /匯入課表/.test(r.title) && r.ta && r.n === 1 && r.line && r.line.text === LINE && r.line.href === '#/about' && r.line.shown, r);
   await A.shot(path.join(OUT, 'about-dialog-1728.png'));
-  r = await A.ev(async () => { __t.modal().querySelector('.risk-line a').click(); await __t.sleep(350); const ms = [...document.querySelectorAll('#modal-root .modal')], top = ms[ms.length - 1];
+  r = await A.ev(async () => { __t.modal().querySelector('.risk-line a').click(); await __t.until(() => document.querySelectorAll('#modal-root .modal').length === 2); await __t.frames(2); const ms = [...document.querySelectorAll('#modal-root .modal')], top = ms[ms.length - 1];
     return { n: ms.length, hash: location.hash, li: [...top.querySelectorAll('.ab-risk li')].map(x => x.textContent), btn: [...top.querySelectorAll('button')].map(b => b.textContent.trim()).filter(Boolean).join('|'), kept: ms[0].querySelector('textarea').value }; });
   check('A15 pressing that link inside the dialog shows the risk notice on top of it — the dialog and what was typed in it stay', r.n === 2 && /^(#\/?)?$/.test(r.hash) && eq(r.li, RISKS) && /知道了/.test(r.btn) && r.kept === '打到一半的內容', r);
   await A.shot(path.join(OUT, 'about-risk-modal-1728.png'));
@@ -311,7 +322,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await A.ev(async () => { await __t.click('知道了'); const m = __t.modal(), ta = m.querySelector('textarea'), plan = samplePlan(); plan.title = '貼回來的課表';
     ta.value = '好的，這是幫你排的課表：\n\n```json\n' + JSON.stringify(plan, null, 2) + '\n```\n\n提醒：這份課表是 AI 產生的，可能有錯、也可能不適合你，開始之前請先請教醫師、物理治療師或合格的教練。';
     await __t.click('檢查格式', m); const ok = (m.querySelector('.msg-ok') || {}).textContent || '', err = (m.querySelector('.msg-err') || {}).textContent || ''; const n0 = S.plans.size;
-    await __t.click('匯入', m); await __t.sleep(600);
+    const old = document.querySelector('#main > *'); await __t.click('匯入', m); await __t.until(() => /^#\/plan\//.test(location.hash) && !document.querySelector('#modal-root .modal') && document.querySelector('#main > *') !== old); await __t.frames(2);   // 匯入之後換到新的課表
     return { left: document.querySelectorAll('#modal-root .modal').length, ok, err, added: S.plans.size - n0, title: [...S.plans.values()].map(p => p.title).join('|'), hash: location.hash, h1: (document.querySelector('#main h1') || {}).textContent }; });
   check('A16 a reply with a sentence before the code block and the reminder sentence after it passes the check and is imported (lands on the new plan)', /格式正確/.test(r.ok) && !r.err && r.added === 1 && r.title === '貼回來的課表' && /^#\/plan\//.test(r.hash) && r.left === 0, r);
   r = await A.ev(() => { const plan = samplePlan(), j = JSON.stringify(plan, null, 2), tail = '\n\n提醒：這份課表是 AI 產生的，可能有錯或不適合你，開始之前請先請教醫師、物理治療師或合格的教練。', same = t => JSON.stringify(extractJson(t)) === JSON.stringify(plan);
@@ -321,34 +332,34 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r.fenceTail && r.leadFenceTail && r.plainFence && r.noFence && r.bare && /找不到 JSON/.test(r.none || ''), r);
 
   // 回到首頁：沒登入、也還沒按過「先不登入」→ 還是說明；按了之後就是訓練計劃，重開也是
-  r = await A.ev(async () => { await __t.go('#/'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.sleep(300); return { a1: { view: a1.view, acts: a1.acts }, a2: __ab(), kv: await DB.get('kv', 'aboutSkip'), y: scrollY }; });
+  r = await A.ev(async () => { await __t.go('#/'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.until(() => __ab().view === 'home'); await __t.frames(2); return { a1: { view: a1.view, acts: a1.acts }, a2: __ab(), kv: await DB.get('kv', 'aboutSkip'), y: scrollY }; });
   check('A18 back at the home address the intro is there again (still signed out); "use it without signing in" switches to the training page on the spot and the device remembers it',
     r.a1.view === 'about' && r.a1.acts === TWO && r.a2.view === 'home' && r.a2.hash === '#/' && r.a2.on === '訓練計劃' && r.kv === true && r.a2.skip === true && r.a2.state === 'out', r);
   await A.reload(''); await help(A); f = await first(A); a = await ab(A);
   check('A19 opening the site again on that device goes straight to the training page — the intro is not painted at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && a.view === 'home' && a.state === 'out' && eq(f.acts, []), { f, a: { view: a.view, state: a.state } });
-  r = await A.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.sleep(400); return { a1, a2: __ab() }; });
+  r = await A.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.until(() => __ab().view === 'home' && location.hash === '#/'); await __t.frames(2); return { a1, a2: __ab() }; });
   check('A20 "說明" in the nav opens the intro any time (highlighted, same content and buttons while signed out); its "use it without signing in" goes to the training page',
     r.a1.view === 'about' && r.a1.hash === '#/about' && r.a1.on === '說明' && r.a1.acts === TWO && r.a1.addr === be.url + '/mcp' && r.a1.foot === FOOT && r.a2.view === 'home' && r.a2.hash === '#/', { a1: { v: r.a1.view, h: r.a1.hash, on: r.a1.on, acts: r.a1.acts }, a2: { v: r.a2.view, h: r.a2.hash } });
 
   // 別的地方的那一行
   r = await A.ev(async () => { await __t.go('#/settings'); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2') && c.querySelector('h2').textContent === '帳號'); const row = card.querySelector('.sign-note').closest('.set-line');
-    card.scrollIntoView({ block: 'center' }); await __t.sleep(200); return { note: __note(card), btn: !!__t.find('用 Google 帳號登入', row), status: row.querySelector('[role=status]').textContent, over: __t.overflow() }; });
+    card.scrollIntoView({ block: 'center' }); await __still(); return { note: __note(card), btn: !!__t.find('用 Google 帳號登入', row), status: row.querySelector('[role=status]').textContent, over: __t.overflow() }; });
   check('A21 settings, account card (signed out): beside the sign-in button, one small line "by signing in you have read the risk notice, the privacy policy and the terms" with the three links (#/about; /privacy and /terms in a new tab)',
     r.note && r.note.text === NOTE && r.note.links === '風險提醒,#/about,,|' + FOOT && r.note.small && r.btn && r.status === '還沒登入' && r.over === 0, r);
   await A.shot(path.join(OUT, 'about-settings-1728.png'));
-  await A.size(390, 844); r = await A.ev(async () => { const n = document.querySelector('.sign-note'); n.scrollIntoView({ block: 'center' }); await __t.sleep(200); return { over: __t.overflow(), inside: n.getBoundingClientRect().right <= innerWidth && n.getBoundingClientRect().left >= 0 }; });
+  await A.size(390, 844); await steady(A, 390); r = await A.ev(async () => { const n = document.querySelector('.sign-note'); n.scrollIntoView({ block: 'center' }); await __still(); return { over: __t.overflow(), inside: n.getBoundingClientRect().right <= innerWidth && n.getBoundingClientRect().left >= 0 }; });
   check('A21b the same card at 390: the line wraps inside the card, no sideways scrolling', r.over === 0 && r.inside, r);
-  await A.shot(path.join(OUT, 'about-settings-390.png')); await A.size(1728, 1000);
+  await A.shot(path.join(OUT, 'about-settings-390.png')); await A.size(1728, 1000); await steady(A, 1728);
   r = await A.ev(async () => { const out = {}; for (const [k, hsh] of [['rooms', '#/rooms'], ['connect', '#/connect?' + new URLSearchParams({ req: 'hgq_' + 'Ab1_-'.repeat(8), app: 'Claude', host: 'claude.ai' })], ['cli', '#/cli?port=51234&state=' + 'ab'.repeat(16)]]) { await __t.go(hsh); const box = document.querySelector('#main .empty'); out[k] = box ? { h: box.querySelector('h2').textContent, btn: !!__t.find('用 Google 帳號登入', box), note: __note(box), order: box.querySelector('.sign-note').compareDocumentPosition(box.querySelector('button')) & Node.DOCUMENT_POSITION_PRECEDING ? 'below' : 'above' } : null; } return out; });
   check('A22 every screen that asks to sign in first (classrooms, connecting an AI app, the command-line tool) has the same line under its button',
     ['rooms', 'connect', 'cli'].every(k => r[k] && r[k].h === '還沒登入' && r[k].btn && r[k].note && r[k].note.text === NOTE && r[k].note.links === '風險提醒,#/about,,|' + FOOT && r[k].order === 'below'), r);
   await A.ev(() => __t.go('#/rooms')); await A.shot(path.join(OUT, 'about-gate-1728.png'));
   r = await A.ev(async () => { await __t.go('#/plans'); await __t.click('＋ 新增課表'); await __t.click('＋ 匯入課表'); const imp = __line(__t.modal()), t1 = __t.modal().textContent.includes('匯入課表');
-    while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.sleep(200);
+    while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2);
     await __t.click('＋ 新增課表'); await __t.click('請 AI 排課表'); const m = __t.modal(), ai = __line(m), t2 = m.textContent.includes('請 AI 排課表'), go = !!__t.find('開始排課表', m); return { imp, t1, ai, t2, go }; });
   check('A23 the two dialogs where an AI plan comes in — "import a plan" (paste) and "ask the local AI" — each carry the one-line warning linking to #/about', r.t1 && r.imp && r.imp.text === LINE && r.imp.href === '#/about' && r.t2 && r.ai && r.ai.text === LINE && r.ai.href === '#/about' && r.ai.shown && r.go, r);
-  await A.ev(async () => { __t.modal().querySelector('.risk-line').scrollIntoView({ block: 'center' }); await __t.sleep(200); }); await A.shot(path.join(OUT, 'about-ai-dialog-1728.png'));
-  await A.ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.sleep(200); });
+  await A.ev(async () => { __t.modal().querySelector('.risk-line').scrollIntoView({ block: 'center' }); await __still(); }); await A.shot(path.join(OUT, 'about-ai-dialog-1728.png'));
+  await A.ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); });
 
   // =====================================================================
   // B　另一台裝置：從第一個畫面的說明按登入 → 回來是平常的訓練計劃
@@ -356,8 +367,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const B = await open(be.url + '/', 'aboutB', { pre: PRE, plans: 0 });
   await help(B); a = await ab(B);
   const auths0 = G.auths.length;
-  await B.ev(() => { __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });
-  await landed(B); f = await first(B); await help(B); const b1 = await ab(B);
+  await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });
+  await landed(B); await help(B); f = await first(B); const b1 = await ab(B);   // 等同步做完才看第一次畫了什麼：之後有沒有又換掉也看得到
   check('B1 "sign in with Google" on the first-screen intro goes to Google and comes back to / signed in: what is painted is the training page and only that — the intro does not appear and vanish',
     a.view === 'about' && G.auths.length === auths0 + 1 && eq(f.views, ['home']) && eq(f.acts, []) && f.meAtPaint > 0 && b1.view === 'home' && /^(#\/?)?$/.test(b1.hash) && b1.state === 'in' && b1.uid === 'g-an' && b1.chip === '小安' && b1.intro === false, { before: a.view, f, b1: { view: b1.view, hash: b1.hash, state: b1.state, chip: b1.chip } });
   await B.reload(''); f = await first(B); await help(B); a = await ab(B);
@@ -381,7 +392,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await B.size(1728, 1000); await B.ev(() => window.scrollTo(0, 0));
   await B.size(390, 844); lay = await B.ev(() => __lay());
   check('B4 390, the person who manages the family list (sees every tab, eight of them): still two rows of tabs, nothing cut, the name button whole, no sideways scrolling', lay.rows === 2 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.stacked && lay.brandClear, lay);
-  await B.shot(path.join(OUT, 'about-in-390.png')); await B.size(1728, 1000);
+  await B.shot(path.join(OUT, 'about-in-390.png')); await B.size(1728, 1000); await steady(B, 1728);
   await B.reload('#/about'); f = await first(B); await help(B);
   check('B5 a signed-in person reloading on "說明": the two signed-out buttons never show, not even for a moment', eq(f.views, ['about']) && eq(f.acts, []), f);
   // 登出：在說明頁上，按鈕換成兩顆；在訓練計劃上，畫面不動，之後再回首頁才是說明
@@ -391,8 +402,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r.a1 === TWO && r.a2 === ONE && r.a3 === 'home' && eq(r.a4, ['home', 'out', '登入']) && eq(r.a5, ['about', TWO]) && eq(r.a6, ['home', 'in', false]), r);
   // 從導航列的「說明」登入：回到「說明」，一畫出來就是登入後的樣子
   await B.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await DB.del('kv', 'cloudSeen').catch(() => {}); await __t.go('#/about'); });
-  await B.ev(() => { __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });
-  await landed(B); f = await first(B); await help(B); a = await ab(B);
+  await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });
+  await landed(B); await help(B); f = await first(B); a = await ab(B);
   check('B7 signing in from "說明" (opened from the nav) comes back to "說明", painted from the start as signed in (the sign-in buttons never show)', eq(f.views, ['about']) && eq(f.acts, []) && a.hash === '#/about' && a.state === 'in' && a.acts === ONE, { f, a: { hash: a.hash, state: a.state, acts: a.acts } });
 
   // =====================================================================
@@ -407,7 +418,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   net.slow = 1200; await C.reload(''); await help(C); f = await first(C); a = await ab(C);
   check('C1 signed out, never pressed "use it without signing in", slow answer (1.2 s): the page waits for the answer and then paints the intro once — nothing is painted first and replaced',
     c0 && eq(f.views, ['about']) && eq(f.acts, [TWO]) && f.meAtPaint >= 1100 && f.tFirst >= f.meAtPaint && a.state === 'out', f);
-  await C.ev(async () => { await __t.click('先不登入，直接用'); await __t.sleep(300); });
+  await C.ev(async () => { await __t.click('先不登入，直接用'); await __t.until(async () => (await DB.get('kv', 'aboutSkip')) === true); });   // 存好了才重開
   await C.reload(''); f = await first(C); await help(C);
   check('C2 the same device after "use it without signing in": the training page is painted without waiting for the slow answer', eq(f.views, ['home']) && f.meAtPaint == null && f.tFirst < 1100, f);
   await C.reload('#/about'); f = await first(C); await help(C);
@@ -419,9 +430,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 連不上（沒登入、沒按過「先不登入」的裝置）
   const srvD = await front(DEPLOY, be.url, hook);
   const D = await open(srvD.url + '/', 'aboutD', { pre: PRE, plans: 0 });
-  await help(D); net.drop = true; await D.reload(''); f = await first(D); await D.ev(INJ); await D.ev(HELP0); await D.ev(HELP); await sleep(1200);
+  await help(D); net.drop = true; await D.reload(''); f = await first(D); await D.ev(INJ); await D.ev(HELP0); await D.ev(HELP); await D.ev(async () => { await __t.until(() => cloud.state !== 'loading', 5000); await __t.frames(2); });   // 等連不上的答案
   a = await ab(D); const d1 = await D.ev(async () => { await __t.go('#/about'); return __ab(); });
-  net.drop = false; await D.ev(async () => { cloudAgain(); await __t.sleep(1500); }); const d2 = await ab(D), fD = await first(D);
+  net.drop = false; await D.ev(async () => { cloudAgain(); await __t.until(() => cloud.state === 'out' && document.querySelector('.ab-acts') && __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')), 5000); await __t.frames(2); }); const d2 = await ab(D), fD = await first(D);
   check('C4 the same kind of device with the server unreachable: the training page (the device can still be used), "說明" offers no sign-in button; when the server answers again the sign-in buttons appear there',
     eq(f.views, ['home']) && a.view === 'home' && a.state === 'fail' && d1.view === 'about' && d1.acts === ONE && d2.state === 'out' && d2.acts === TWO, { f, a: [a.view, a.state], d1: d1.acts, d2: [d2.state, d2.acts], fD: fD.views });
   await C.close(); await D.close(); await srvC.close(); await srvD.close();
@@ -431,14 +442,14 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // =====================================================================
   const plain = await serve(DEPLOY);
   const E = await open(plain.url + '/', 'aboutE', { pre: PRE, plans: 0 });
-  await E.ev(INJ); await E.ev(HELP); await sleep(500); f = await first(E); a = await ab(E);
+  await E.ev(INJ); await E.ev(HELP); await E.ev(() => __t.until(() => !CLOUD_OK && cloud.state === 'off', 5000)); f = await first(E); a = await ab(E);   // 等網站回答「這裡沒有雲端」
   r = await E.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.go('#/settings'); const acct = [...document.querySelectorAll('#main .card h2')].some(x => x.textContent === '帳號'); return { a1, acct, note: !!document.querySelector('.sign-note') }; });
   check('E1 on a plain file host (no backend): the training page as before; "說明" is in the nav and shows the risk notice and the six features that work there (no family and classes, no AI connector, no command line), without the connector address, without the two links, with no button beside the name',
     eq(f.views, ['home']) && a.view === 'home' && a.ok === false && a.tabs === '訓練計劃|課表|動作影片|紀錄|說明|設定' && r.a1.view === 'about' && r.a1.feats === SIXF && r.a1.direct === null && r.a1.ways === 0 && r.a1.addr === undefined && r.a1.foot === '' && r.a1.acts === ONE && eq(r.a1.risk.li, RISKS) && !r.acct && !r.note, { f, tabs: a.tabs, a1: { feats: r.a1.feats, d: r.a1.direct, foot: r.a1.foot, acts: r.a1.acts }, acct: r.acct });
   // 名稱變長、多一個分頁之後，其他東西的位置沒有被擠動：跟同一頁換回舊的短名稱（運動筆記）、拿掉「說明」分頁的樣子比
-  const before = async () => { const br = document.querySelector('.brand'), ab = document.querySelector('#tabs [data-tab="about"]'), html = br.innerHTML, hid = ab.hidden; br.textContent = '運動筆記'; ab.hidden = true; await __t.sleep(150); const o = __lay(); br.innerHTML = html; ab.hidden = hid; await __t.sleep(150); return o; };
+  const before = async () => { const br = document.querySelector('.brand'), ab = document.querySelector('#tabs [data-tab="about"]'), html = br.innerHTML, hid = ab.hidden; br.textContent = '運動筆記'; ab.hidden = true; await __t.frames(2); const o = __lay(); br.innerHTML = html; ab.hidden = hid; await __t.frames(2); return o; };
   const moved = [];
-  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await E.ev(() => __t.go('#/')); const n = await E.ev(() => __lay()), o = await E.ev(before);
+  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await steady(E, w); await E.ev(() => __t.go('#/')); const n = await E.ev(() => __lay()), o = await E.ev(before);
     /* 手機上舊名字是一行、新名字是兩行，寬度跟著字型走：上一頁按鈕可以跟著名字左右挪，但高度、上下位置、分頁和內容都不能動，而且名字和上一頁都還在同一排、都在畫面裡（只放檔案的網站沒有帳號按鈕） */
     moved.push({ w, same: (w === 390 ? n.back[1] === o.back[1] && n.back[3] === o.back[3] && n.back[2] === o.back[2] : eq(n.back, o.back)) && n.tab1[0] === o.tab1[0] && n.tab1[1] === o.tab1[1] && n.tab1[3] === o.tab1[3] && (w === 390 || n.tab1[2] === o.tab1[2]) && eq(n.main, o.main) && n.tbH === o.tbH && n.brand[0] === o.brand[0] && (w === 390 || eq(n.brand, o.brand)),
       row: w !== 390 || (n.brandClear && n.stacked && n.chipFit !== false && n.chipIn !== false && n.back[0] + n.back[2] <= n.w && n.brand[1] >= n.back[1] && n.brand[1] + n.brand[3] <= n.back[1] + n.back[3]), over: n.over, fit: n.brandFit && n.tabsFit, rows: [o.rows, n.rows], n: { brand: n.brand, back: n.back, tab1: n.tab1, main: n.main, tbH: n.tbH }, o: { brand: o.brand, back: o.back, tab1: o.tab1, main: o.main, tbH: o.tbH } }); }
