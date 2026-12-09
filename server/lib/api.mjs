@@ -45,11 +45,11 @@ async function dispatch(request, env, url) {
     const user = await authenticate(request, env);
     if (!user) throw err('unauthenticated', '還沒登入，或登入已經失效。');
     if (user.via !== 'cookie') throw err('not-found', '沒有這段影片。');
-    // 別的網站騙瀏覽器送過來的：來源不對的擋掉；放影片的內容一定要是影片（表單送得出來的那幾種內容不收，別的網站要先問過瀏覽器才送得出來）
+    // 別的網站騙瀏覽器送過來的：來源不對的擋掉；放影片的內容一定要是影片或聲音（聲音筆記也放這裡；表單送得出來的那幾種內容不收，別的網站要先問過瀏覽器才送得出來）
     if (method !== 'GET' && method !== 'HEAD') {
       const origin = request.headers.get('origin');
       if (origin && origin !== url.origin) throw err('permission-denied', '這個請求不是從 HomeGym家裡健身 的網頁送出來的。');
-      if (method === 'PUT' && !/^video\//i.test(request.headers.get('content-type') || '')) throw err('invalid-argument', '內容要是影片（Content-Type: video/…）。');
+      if (method === 'PUT' && !/^(video|audio)\//i.test(request.headers.get('content-type') || '')) throw err('invalid-argument', '內容要是影片或聲音（Content-Type: video/… 或 audio/…）。');
     }
     let id; try { id = decodeURIComponent(path.slice('/api/videos/'.length)); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
     return videoRoute(request, env, user, id);

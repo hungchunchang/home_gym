@@ -122,9 +122,11 @@ const ACTIVITY = {
 };
 const GARMIN = { type: 'array', description: 'Activities exactly as Garmin Connect returns them (activityId, activityName, startTimeLocal, activityType, distance, duration, averageHR…), passed through untouched. They are converted on the server. A strength activity may also carry exerciseSets: the exerciseSets list Garmin Connect returns for that activity, untouched. Its sets are then also recorded as a workout record without a plan, linked to the activity: one exercise per run of sets, weights in kilograms, and each run the watch did not recognise as 「未辨識的動作 1」, 「未辨識的動作 2」… for the person to rename in the app. Sending it again replaces that record and keeps the names and notes the person changed.', items: { type: 'object' } };
 const MAX_ADD = 100;   // 一次工具呼叫最多收幾筆活動
+const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // save_plan_needs 收的七項（cli/lib/actions.mjs 的 NEED_KEYS；身體狀況不收）
 
 /* 排課表之前要先知道的八件事：跟網頁「給 AI 的提示詞」那張表的八格一樣（代號和字都一樣）。
-   現在什麼都沒有存，所以每一項都要 AI 自己問；以後要把「這個人已經填過的」帶出來，交給 intakeText 的 known 就好 */
+   本人說過的（身體狀況以外的七項）存在本人的帳號裡（save_plan_needs 存、get_guide 帶出來，見 cli/lib/actions.mjs 的 needs）；
+   身體狀況不存文字，只帶出網頁上運動前自我檢查的最後結果（通過／不通過和日期） */
 export const INTAKE = [
   ['who', '運動的人（例如：78 歲，女性）'],
   ['health', '身體狀況、要注意的地方'],
@@ -143,24 +145,53 @@ const SCREEN = [
   'When the person does not exercise regularly and has a known heart, metabolic (such as diabetes) or kidney disease, or reports any of those symptoms, say plainly that a doctor or physiotherapist should clear exercise first. You may still draft a cautious plan, clearly marked as waiting for that review; do not present it as safe. With none of these, go ahead.',
   'This follows the ACSM 2015 preparticipation screening. The PAR-Q+ questionnaire covers the same ground: do not reproduce or reword it, and point the person to the official form at eparmedx.com if they want to fill it in.',
 ];
-/** get_guide 最前面的那一段。known：{ who: '…', goal: '…' } 這樣的已知內容（沒有就整張都要問） */
-export function intakeText(known) {
-  const k = known && typeof known === 'object' ? known : {}, said = key => (typeof k[key] === 'string' ? k[key].trim() : '');
-  const have = INTAKE.filter(([key]) => said(key));
+const OLD_DAYS = 90, CHECK_DAYS = 365;   // 存了多久要再確認一次：七項三個月，自我檢查一年
+const daysSince = (at, today) => { const a = Date.parse(at + 'T00:00:00Z'), b = Date.parse(today + 'T00:00:00Z'); return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86400000) : 0; };
+/** get_guide 最前面的那一段。
+    known：{ who: '…' } 或 { who: { t: '…', at: 'YYYY-MM-DD' } } 這樣的已知內容（沒有就整張都要問）；
+    selfCheck：自我檢查的結果 { kind: 'ok'|'see', at }，沒做過是 null，不知道（讀的是別人、或動作沒給）是 undefined；
+    other：讀的是別人（那個人存的東西只有他自己讀得到）；today：今天（算存了多久） */
+export function intakeText(known, { selfCheck, other = false, today } = {}) {
+  const k = known && typeof known === 'object' ? known : {}, item = key => (typeof k[key] === 'string' ? { t: k[key] } : k[key] && typeof k[key] === 'object' && typeof k[key].t === 'string' ? k[key] : { t: '' });
+  const said = key => item(key).t.trim(), have = INTAKE.filter(([key]) => key !== 'health' && said(key)), sc = selfCheck && (selfCheck.kind === 'ok' || selfCheck.kind === 'see') ? selfCheck : selfCheck === undefined ? undefined : null;
+  const old = key => { const at = item(key).at; return at && today ? daysSince(at, today) : 0; };
   const lines = ['## Before you design or change a plan', '', 'Make sure you know these eight things about the person who will train:', '',
     ...INTAKE.map(([, label], i) => `${i + 1}. ${label}`), '',
-    'Ask the person for whichever of them you do not know yet, all in one message and in their language. Do not ask again for what they have already told you, and do not make any of it up. When the person only wants their own notes or records turned into a plan as they wrote them, save it without these questions and without the check below.',
+    'Ask the person for whichever of them you do not know yet, all in one message and in their language. Do not ask again for what they have already told you, and do not make any of it up. When the person only wants their own notes or records turned into a plan as they wrote them, save it without these questions and without the check below.' +
+      (other ? '' : ' When they answer, keep what they said with save_plan_needs (everything but their health), so they are not asked again next time.'),
     '', '## Is it safe to start', '', ...SCREEN.flatMap((p, i) => (i ? ['', p] : [p]))];
-  if (have.length) lines.push('', '## What this person has already said', '', ...have.map(([key, label]) => `- ${label}：${said(key).replace(/\s+/g, ' ')}`), '', 'Use these as they are and ask only for the rest; check with the person when something may have changed.');
+  if (other) lines.push('', '## Planning for someone else', '', 'What another person has told before, and their self-check, are kept in their own account and only they can read them. Ask for what you need, and do not save it with save_plan_needs: that keeps the signed-in person\'s own answers.');
+  if (have.length || sc) {
+    const when = key => { const at = item(key).at, d = old(key); if (!at) return ''; if (key === 'change' && d > 0) return `（${at}；about one plan, ask what to change this time）`; return d > OLD_DAYS ? `（${at}；over three months ago, check it is still right）` : `（${at}）`; };
+    lines.push('', '## What this person has already said', '', ...INTAKE.filter(([key]) => (key === 'health' ? !!sc : !!said(key))).map(([key, label]) => key === 'health'
+      ? `- ${label}：運動前自我檢查 ${sc.at} ${sc.kind === 'ok' ? '通過' : '不通過'}` : `- ${label}：${said(key).replace(/\s+/g, ' ')}${when(key)}`),
+    '', 'Use these as they are and ask only for the rest; check with the person when something may have changed.');
+  }
+  if (sc !== undefined) {
+    const stale = sc && today && daysSince(sc.at, today) > CHECK_DAYS ? ' It was over a year ago: suggest doing it again.' : '';
+    lines.push('', '## Their own pre-exercise self-check', '', !sc
+      ? 'Not done yet. Suggest they do it in the app (說明, under the risk notice: 做自我檢查, about two minutes); until then, use the check above.'
+      : sc.kind === 'ok'
+        ? `Done in the app on ${sc.at} and passed: none of its answers called for a doctor's clearance, so you need not go through the check above again unless they mention something new.${stale} Still ask what to watch for (item 2).`
+        : `Done in the app on ${sc.at} and not passed: at least one answer means a doctor or physiotherapist should clear exercise first. Before anything else, remind the person of that plainly. If you still draft a plan, keep it cautious (light effort, low impact, short sessions, something to hold on to within reach) and mark it as waiting for that review.${stale}`,
+    '', 'The account keeps only this result and its date, not the answers; do not record illnesses or medicines anywhere.');
+  }
   return lines.join('\n');
 }
 
+/* 一份課表還缺什麼（M15）：add_plan 照網頁編輯課表最上面「還缺 N 項」同一份檢查（cli/lib/plan-format.mjs 的 planGaps），只提醒、照樣存。
+   get_guide 先說會檢查哪些，AI 排的時候就寫清楚 */
+const GAP_NOTE = 'add_plan also checks the plan the way the app does and lists what it still leaves out; the person sees the same list when editing the plan in the app. It looks for: at least one strength and one balance exercise; at most 15 repetitions and at most 3 sets per strength exercise; strength on 2 to 3 different days a week, every session on a day of the week; for every strength exercise, how heavy (weightKg) or, without a weight, how tiring it should feel (note); sessions of about 60 minutes at most; and, in notes, when and by how much to progress. Cover these from the start.';
+const gapsSaid = (list, saved) => {
+  const g = Array.isArray(list) ? list.filter(x => x && x.label && x.text) : [];
+  return g.length ? `It still leaves out (only a reminder; ${saved ? 'it was saved anyway' : 'it can still be saved'}): ${g.map(x => `${x.label}: ${x.text}`).join('; ')}. The app shows the person the same list. Go over these with the person, then call add_plan again with the same title and week to replace it.` : '';
+};
 /* 存課表的結果，最前面用一句白話說清楚「存了」還是「沒存」：有的 AI 應用程式拿到一包 JSON 之後，會跟本人說它沒辦法存 */
 const pairs = list => (Array.isArray(list) ? list : []).map(d => (Array.isArray(d) ? d.filter(x => x != null).join(' ') : String(d))).join(', ');
 function planSaid(r, x) {
   const o = r && typeof r === 'object' ? r : {}, p = o.plan && typeof o.plan === 'object' ? o.plan : {};
   const what = p.title ? `the plan "${p.title}"${p.weekOf ? ` (week of ${p.weekOf})` : ''}` : 'the plan';
-  if (x.dry_run === true || x.dry_run === 'true' || o.dryRun === true) return `Nothing was saved: this was only a check (dry_run), and ${what} has no mistakes. Call add_plan again without dry_run to save it.`;
+  if (x.dry_run === true || x.dry_run === 'true' || o.dryRun === true) return [`Nothing was saved: this was only a check (dry_run), and ${what} has no mistakes. Call add_plan again without dry_run to save it.`, gapsSaid(o.gaps, false)].filter(Boolean).join(' ');
   const out = [`Saved: ${what} is now in the person's account${o.replaced ? ', in place of the earlier plan with the same title and week' : ''}.`];
   if (Array.isArray(p.sessions) && p.sessions.length) out.push(`Sessions (${p.sessions.length}): ${p.sessions.map(se => (se && typeof se === 'object' ? se.title : se)).join('; ')}.`);
   out.push(Array.isArray(o.scheduled) && o.scheduled.length ? `On the calendar: ${pairs(o.scheduled)}.` : 'No day was put on the calendar.');
@@ -168,6 +199,8 @@ function planSaid(r, x) {
   if (Array.isArray(o.skipped) && o.skipped.length) out.push(`Not put on the calendar: ${pairs(o.skipped)}.`);
   if (Array.isArray(o.skippedDone) && o.skippedDone.length) out.push(`Not recorded as done: ${pairs(o.skippedDone)}.`);
   if (Array.isArray(o.similar) && o.similar.length) out.push(`Possibly the same exercise as one the person already has: ${o.similar.map(s => `${s.given} and ${s.name}`).join(', ')}. Ask the person; when they say it is the same, call set_exercise_names with same_as.`);
+  const gaps = gapsSaid(o.gaps, true);
+  if (gaps) out.push(gaps);
   return out.join(' ');
 }
 function namesSaid(r) {
@@ -178,6 +211,13 @@ function namesSaid(r) {
   return `Saved: "${e.name}" ${parts.length ? parts.join(', and ') : 'has no other names and counts on its own'}.`;
 }
 
+function needsSaid(r) {
+  const o = r && typeof r === 'object' ? r : {}, kept = Object.keys(o.needs || {}), gone = Array.isArray(o.removed) ? o.removed : [];
+  const name = key => (INTAKE.find(([k]) => k === key) || [key, key])[1].replace(/（.*$/, '');
+  if (!kept.length) return `Saved: nothing is kept in the person's account any more${gone.length ? ` (removed: ${gone.map(name).join('、')})` : ''}.`;
+  return `Saved in the person's own account (only they can read it): ${kept.map(name).join('、')}.${gone.length ? ` Removed: ${gone.map(name).join('、')}.` : ''}`;
+}
+
 /* AI 排的課表：存好、改好、指派之後，要 AI 跟本人說的話（跟網頁「說明」裡的風險提醒同一個意思） */
 const AI_PLAN_NOTE = 'Whenever a plan was written or changed by an AI, tell the person in their language that it is AI-generated and may be wrong or unsuitable for the age, medical history and condition of whoever will follow it, that a doctor, physical therapist or qualified coach should look at it before anyone starts, and that training should stop and medical care be sought on chest pain, dizziness, breathlessness or sharp joint pain.';
 
@@ -185,7 +225,7 @@ export const TOOLS = [
   {
     name: 'get_guide',
     title: 'Get the plan format and my exercise library',
-    description: 'Optional background for designing a plan from scratch; add_plan works without it. One call returns what to ask the person before designing, the workout-plan/v1 rules, the exercises already in their library with the other names they go by, and their recent workout records. It is not needed just to save a plan the person has already written out.',
+    description: 'Optional background for designing or changing a plan; add_plan works without it. One call returns what to ask the person before designing, what they have already told you (kept in their own account, with the date of each answer) and the result of their own pre-exercise self-check, the workout-plan/v1 rules, the exercises already in their library with the other names they go by, and their recent workout records. It is not needed just to save a plan the person has already written out.',
     inputSchema: obj({ who: WHO, days: { type: 'integer', minimum: 1, maximum: 365, description: 'How many days of recent records to include. 14 when left out.' } }),
     annotations: READ,
     run: (a, s, x) => a.guide(s, { who: text(x.who), days: int(x.days) }),
@@ -247,7 +287,7 @@ export const TOOLS = [
   {
     name: 'get_day',
     title: 'Get one day: what was planned and what was done',
-    description: 'Returns one day, today when no date is given: which day today is, the session scheduled for that day, and that day\'s workout records with the sets actually done and the notes already written. Call this first when the person wants to talk about today\'s workout or reflect on it.',
+    description: 'Returns one day, today when no date is given: which day today is, the session scheduled for that day, that day\'s workout records with the sets actually done and the notes already written, and the text notes written on exercises that day. Call this first when the person wants to talk about today\'s workout or reflect on it.',
     inputSchema: obj({ date: { type: 'string', pattern: YMD, description: 'The day, YYYY-MM-DD. Today when left out.' }, who: WHO }),
     annotations: READ,
     run: (a, s, x) => a.day(s, { date: text(x.date), who: text(x.who) }),
@@ -274,6 +314,20 @@ export const TOOLS = [
     inputSchema: obj({ who: WHO, type: { type: 'string', enum: ACTIVITY_TYPES, description: 'Only this kind of activity. strength gives the bests of the exercises in the workout plans.' } }),
     annotations: READ,
     run: (a, s, x) => a.bests(s, { who: text(x.who), type: text(x.type) }),
+  },
+  {
+    name: 'get_notes',
+    title: 'Read text notes on exercises',
+    description: 'Returns text notes, newest first, of the signed-in person or of someone they can see (who). Every note belongs to one exercise and one day. Two kinds come back: notes written during a workout (the exercise\'s note in that workout record, the same notes add_workout_note writes) and notes written at other times (on the exercise\'s page in the app, or saved with add_exercise_note). Voice and video notes stay in the app with their owner and are not returned. Read them before giving advice about an exercise, to see what the person noticed before.',
+    inputSchema: obj({
+      who: WHO,
+      exercise: { type: 'string', description: 'Only the notes on this exercise: its id or name.' },
+      since: { type: 'string', pattern: YMD, description: 'First day, YYYY-MM-DD.' },
+      until: { type: 'string', pattern: YMD, description: 'Last day, YYYY-MM-DD.' },
+      limit: { type: 'integer', minimum: 1, maximum: 500, description: 'At most this many notes. 50 when left out.' },
+    }),
+    annotations: READ,
+    run: (a, s, x) => a.notesList(s, { who: text(x.who), exercise: text(x.exercise), since: text(x.since), until: text(x.until), limit: int(x.limit) }),
   },
   {
     name: 'add_plan',
@@ -350,6 +404,21 @@ export const TOOLS = [
     },
   },
   {
+    name: 'add_exercise_note',
+    title: 'Add a text note on an exercise',
+    description: 'Saves one short text note on an exercise in the signed-in person\'s own library, for one day (today when left out; not a day still to come). Use it when the person tells you something worth keeping about one exercise outside a finished workout: a cue that helped, a discomfort, what to try next time. Write what they said in their own language, in one or two plain sentences. It shows in the app with that exercise\'s other notes, marked as written by AI, the next time it syncs; family members and a coach who can see the person\'s records can read it too. It only adds a note: notes cannot be changed or deleted here. For notes on a finished workout use add_workout_note.',
+    inputSchema: obj({
+      exercise: { type: 'string', description: 'The exercise: its id or name in the person\'s library (see list_exercises).' },
+      text: { type: 'string', maxLength: 2000, description: 'The note.' },
+      date: { type: 'string', pattern: YMD, description: 'The day the note belongs to, YYYY-MM-DD. Today when left out.' },
+    }, ['exercise', 'text']),
+    annotations: WRITE,
+    run: (a, s, x) => {
+      if (!text(x.exercise) || !text(x.text)) throw bad('Give exercise (its id or name) and text (the note).');
+      return a.noteAdd(s, { exercise: text(x.exercise), text: text(x.text), date: text(x.date) });
+    },
+  },
+  {
     name: 'add_activities',
     title: 'Record other activities (run, ride, swim…)',
     description: 'Records activities done outside the workout plans in the signed-in person\'s account: running, cycling, swimming, rowing, walking, hiking and so on. They show in the app the next time it syncs. Turn whatever the person tells you into a record: only type and durationSec are needed, and date is today when left out. Convert units first: kilometres to metres (5 km = 5000), minutes to seconds (30 min = 1800). The person may also give a screenshot of an activity from another app (Strava, Garmin, Apple Fitness…): read the figures off it, fill in the fields that are shown, leave the rest out, and set source to the app\'s name in lowercase. Each kind of activity keeps its own figures (pool length for swimming, power for cycling…); a figure that does not belong to the kind is left out and listed under warnings. Pace and speed are worked out from distance and time, so do not send them. Sending the same activity again replaces the earlier record instead of adding a second one. When something is wrong nothing is saved and the answer lists what to fix. Give activities, garmin, or both; at most 100 per call.',
@@ -398,6 +467,30 @@ export const TOOLS = [
     },
   },
   {
+    name: 'save_plan_needs',
+    title: 'Keep what to know before designing a plan',
+    description: 'Keeps, in the signed-in person\'s own account, what they told you about the things to find out before designing a plan, so the next plan starts from it and they are not asked again; get_guide returns it with the date of each answer. Give only what the person said, in their words and language; leave a field out to keep what is saved, and give it empty or list it in clear to remove it. Their health is not kept here: the account keeps only the pass or not-pass result of the self-check they do in the app. Do not write illnesses, diagnoses or medicines into any field; for what to avoid, name the movements. Only the person can read these, not family or coaches.',
+    inputSchema: obj({
+      who: { type: 'string', maxLength: 300, description: 'Who will train, for example "78 歲，女性".' },
+      goal: { type: 'string', maxLength: 300, description: 'Their goal, for example "腿有力一點、不容易跌倒".' },
+      freq: { type: 'string', maxLength: 300, description: 'How many times a week and on which days.' },
+      mins: { type: 'string', maxLength: 300, description: 'How long each time.' },
+      gear: { type: 'string', maxLength: 300, description: 'The equipment at hand.' },
+      avoid: { type: 'string', maxLength: 300, description: 'Movements to avoid, for example "不要趴在地上、不要跳" (movements, not illnesses).' },
+      change: { type: 'string', maxLength: 300, description: 'What they want changed in the next plan.' },
+      clear: { type: 'array', items: { type: 'string', enum: [...NEED_KEYS, 'all'] }, description: 'Fields to remove, or ["all"] to remove everything kept.' },
+    }),
+    annotations: WRITE,
+    say: needsSaid,
+    fails: 'Nothing was saved. ',
+    run: (a, s, x) => {
+      const set = Object.fromEntries(NEED_KEYS.filter(k => x[k] != null).map(k => [k, x[k]]));
+      const clear = x.clear == null || x.clear === '' ? [] : Array.isArray(x.clear) ? x.clear : [x.clear];
+      if (!Object.keys(set).length && !clear.length) throw bad(`Give at least one of ${NEED_KEYS.join(', ')}, or clear.`);
+      return a.needsSave(s, { set, clear });
+    },
+  },
+  {
     name: 'set_exercise_demo',
     title: 'Link a demo video to an exercise',
     description: 'Sets or clears the demonstration video of one exercise in the signed-in person\'s own exercise library: a YouTube video, or only a segment of it, which the app shows during training and in the records and plays in a loop once the person presses play. Use only a video address the person gave you or chose; never make one up. Give url (with from and to for a segment), or clear to take the demo video off.',
@@ -430,7 +523,7 @@ export async function callTool(actions, session, name, args) {
     const input = args && typeof args === 'object' ? args : {};
     const result = await tool.run(actions, session, input);
     if (tool.name === 'get_guide' && result && typeof result.text === 'string') {
-      return { content: [{ type: 'text', text: intakeText(result.known) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
+      return { content: [{ type: 'text', text: intakeText(result.known, { selfCheck: result.selfCheck, other: result.other === true, today: result.today }) + '\n\n## Saving the plan\n\nUse the format below for the plan argument of add_plan. Do not answer with a JSON code block: call add_plan with the plan instead. ' + GAP_NOTE + ' ' + AI_PLAN_NOTE + '\n\n' + result.text }] };
     }
     /* 有 say 的工具：第一行是一句白話（存了什麼、還是沒存），空一行之後才是 JSON */
     const said = tool.say ? tool.say(result, input) : '';

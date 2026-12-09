@@ -100,17 +100,35 @@ const HELP = () => {
   check('V7 the cloud keeps only the result and the date — no answers, nothing about which question was "yes"', scCloud.length === 1 && eq(JSON.parse(scCloud[0].data.d), { at: sc.today, kind: 'see' }) && !/ans|true|false/.test(scCloud[0].data.d), scCloud.map(x => x.data.d));
 
   // ---------- 5. 設定跟著帳號走，只屬於這台裝置的不跟 ----------
+  // 給 AI 的提示詞表格：自己打的身體狀況只留在這台裝置；其他項目（運動的人、要避開的…）是排課表之前要知道的事（D34），存在帳號自己的 own/needs
+  const HEALTH = '右膝退化、有高血壓', WHO = '78 歲，女性', AVOID = '不要趴在地上';
+  const needs = await A.ev(async (a, b, c) => {
+    await __settle(); openPromptDialog(); await __t.quiet();
+    for (const [k, v] of [['health', a], ['who', b], ['avoid', c]]) { const el = document.querySelector('#need-' + k); el.value = v; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); }
+    await __t.frames(); const dirty = [...cloud.dirty.keys()];
+    __t.modal().querySelector('.modal-x, [aria-label="關閉"]') ? __t.modal().querySelector('.modal-x, [aria-label="關閉"]').click() : document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await __settle(); return { dirty, kv: (await DB.get('kv', 'settings')).needs, own: S.needs.items };
+  }, HEALTH, WHO, AVOID);
   const setA = await A.ev(async () => {
     await __t.go('#/settings'); await __t.quiet(); await __t.click('特大');
     S.settings.sound = false; S.settings.cameraId = 'camA'; S.settings.ai = { addr: 'http://127.0.0.1:1', model: 'm' }; await saveSettings(); await __vsettle();
     return { font: getComputedStyle(document.documentElement).fontSize };
   });
   const setCloud = await be.admin(`users/${uid}/own/settings`);
-  const set2 = await A2.ev(async () => { await cloudSync(); await __vsettle(); return { s: { ...S.settings }, font: getComputedStyle(document.documentElement).fontSize }; });
+  const set2 = await A2.ev(async () => { await cloudSync(); await __vsettle(); return { s: { ...S.settings }, nd: S.needs.items, font: getComputedStyle(document.documentElement).fontSize }; });
   const sd = setCloud.length === 1 ? JSON.parse(setCloud[0].data.d) : {};
   check('V8 settings changed on one device show on the other (font size applied, sound off)', setA.font === '22px' && set2.s.fontScale === 'xl' && set2.s.sound === false && set2.font === '22px', { setA, s: set2.s, font: set2.font });
   check('V9 except what belongs to the device: the camera, the local AI address, the last backup time stay as they were there, and are not in the cloud; changing only those sends nothing',
     set2.s.cameraId === 'camB' && set2.s.ai === null && set2.s.lastBackupAt === '2026-12-01T00:00:00.000Z' && sd.fontScale === 'xl' && !['cameraId', 'ai', 'lastBackupAt', 'schedV'].some(k => k in sd) && !noPush.includes('own/settings'), { sd: Object.keys(sd), noPush });
+  const sent = srvA.seen.filter(x => x.method !== 'GET').map(x => x.body).join('\n');
+  const ndCloud = await be.admin(`users/${uid}/own/needs`), nd = ndCloud.length === 1 ? JSON.parse(ndCloud[0].data.d) : null;
+  check('V9b the AI prompt form: the typed body condition stays only on this device (kept here, not in the synced settings, not in anything this device sent, not on the other device)',
+    needs.kv && needs.kv.health === HEALTH && Object.keys(needs.kv).join() === 'health' && !needs.dirty.includes('own/settings') && eq(Object.keys(sd).sort(), ['activePlanId', 'autoplayDemo', 'fontScale', 'loop', 'recCountdown', 'recMaxSec', 'sound', 'statsWeeks'])
+    && ![HEALTH, '右膝', '高血壓'].some(t => setCloud[0].data.d.includes(t) || sent.includes(t)) && ![WHO, AVOID].some(t => setCloud[0].data.d.includes(t)) && sent.includes('/own/settings') && set2.s.needs === null,
+    { needs, sd: Object.keys(sd), sentHas: [HEALTH, WHO, AVOID].map(t => sent.includes(t)), needs2: set2.s.needs });
+  check('V9c the other items in that form (who, what to avoid) are this account\'s planning needs: saved in own/needs (only the seven items, each dated) and on the other device too',
+    !!nd && nd.items.who && nd.items.who.t === WHO && nd.items.avoid && nd.items.avoid.t === AVOID && Object.keys(nd.items).every(k => ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'].includes(k))
+    && !/右膝|高血壓/.test(ndCloud[0].data.d) && set2.nd.who && set2.nd.who.t === WHO && set2.nd.avoid && set2.nd.avoid.t === AVOID, { nd, own: needs.own, nd2: set2.nd });
   await A.shot(path.join(OUT, 'videos-settings-done-1728.png'));
 
   // ---------- 6. 傳不上去：太大、空間滿了、連不上 ----------
@@ -170,6 +188,24 @@ const HELP = () => {
   const back = await A.ev(async () => { await __signOut(); await __signIn('vid1', 'vid@example.com', '小影'); return { n: S.videos.size, self: S.selfCheck && S.selfCheck.kind }; });
   check('V18 back on the first account, its videos and self-check are there again', back.n === left.length && back.self === 'see', back);
 
+  // ---------- 10. 文字和聲音筆記（D39）：文字筆記跟紀錄一起同步；聲音跟影片一樣傳到 R2（audio/…，只有本人），不算影片 ----------
+  const nt = await A.ev(async () => {
+    const ex = [...S.exercises.values()][0], prim = ex.primaryVideoId;
+    const n = await addTextNote(ex, '膝蓋對準腳尖');
+    const ac = new AudioContext(), dst = ac.createMediaStreamDestination(), osc = ac.createOscillator(); osc.connect(dst); osc.start();   // 不接喇叭：只錄進去
+    const rec = new MediaRecorder(dst.stream), parts = []; rec.ondataavailable = e => parts.push(e.data); const done = new Promise(r => { rec.onstop = r; });
+    rec.start(); await __t.sleep(700); rec.stop(); await done; osc.stop(); await ac.close();
+    const v = await addVideo(ex, new Blob(parts, { type: (rec.mimeType || 'audio/webm').split(';')[0] }), { source: 'mic', durationSec: 1 });
+    await __vsettle();
+    return { note: n.id, voice: v.id, mime: v.mime, ex: ex.id, cloud: !!S.videos.get(v.id).cloud, prim: ex.primaryVideoId === prim, inVideos: videosOf(ex.id).some(x => x.id === v.id) };
+  });
+  const putV = srvA.seen.filter(x => x.method === 'PUT' && x.url === `/api/videos/${nt.voice}`), ntCloud = await be.admin(`users/${uid}/notes`);
+  const nt2 = await A2.ev(async (nid, vid) => { await cloudSync(); await __vsettle(); const v = S.videos.get(vid); const src = v ? await videoUrl(vid) : null;
+    const res = src ? await fetch(src) : null; return { note: S.notes.has(nid) ? S.notes.get(nid).text : null, voice: !!v && isVoice(v) && !!v.cloud, src, type: res && res.headers.get('content-type'), inVideos: !!v && videosOf(v.exerciseId).some(x => x.id === vid) }; }, nt.note, nt.voice);
+  check('V19 a text note syncs to the cloud (as a note on that exercise) and shows on the other device; a voice note is uploaded to the same private place as videos with its audio type, plays from the cloud on the other device, and is not counted as a video nor made the main video',
+    /^audio\//.test(nt.mime) && nt.cloud && nt.prim && !nt.inVideos && putV.length >= 1 && /^audio\//.test(putV[0].ctype) && be.r2.keys().includes(`u/${uid}/${nt.voice}`)
+    && ntCloud.length === 1 && JSON.parse(ntCloud[0].data.d).text === '膝蓋對準腳尖' && JSON.parse(ntCloud[0].data.d).exerciseId === nt.ex
+    && nt2.note === '膝蓋對準腳尖' && nt2.voice && nt2.src === `/api/videos/${nt.voice}` && /^audio\//.test(nt2.type || '') && !nt2.inVideos, { nt, put: putV.map(x => x.ctype), notes: ntCloud.length, nt2 });
   const errs = [...A.errs, ...A2.errs].filter(e => !/404|403|413|503|507|Failed to load resource/.test(e));
   check('VZ no unexpected page errors', errs.length === 0, errs);
   console.log(`\n${pass}/${pass + fail} checks passed`);

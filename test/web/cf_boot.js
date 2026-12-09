@@ -7,13 +7,13 @@ const PORT = +(process.env.CF_PORT || 8816), DEPLOY = DEPLOY_DIR;
 /* 每次載入網頁都記：帳號按鈕那一條什麼時候出現過、第一個畫面的樣子；有沒有開過新視窗；跳過幾次提示 */
 const PRE = `(() => { if (location.protocol !== 'http:' || !/^\\/(index\\.html)?$/.test(location.pathname)) return;
   const f = window.__first = { bar: [], after: [], opens: 0 }; const o0 = window.open; window.open = (...a) => { f.opens++; return o0.apply(window, a); };
-  new MutationObserver(() => { const st = typeof cloud !== 'undefined' ? cloud.state : null, bar = document.querySelector('#acctbar'), m1 = document.querySelector('#main > *');
+  new MutationObserver(() => { const st = typeof cloud !== 'undefined' ? cloud.state : null, bar = document.querySelector('#acct-d'), m1 = document.querySelector('#main > *');
     if (bar) { const shown = !bar.hidden; if (!f.bar.length || f.bar[f.bar.length - 1] !== shown) f.bar.push(shown); }
     if (m1 && f.state !== undefined && bar && !bar.hidden !== f.barNow) { f.barNow = !bar.hidden; f.after.push(f.barNow); }
     if (m1 && f.state === undefined) { f.state = st; f.barAtPaint = f.barNow = bar ? !bar.hidden : null; f.chip = (document.querySelector('#acct-d') || {}).textContent; f.chipDis = (document.querySelector('#acct-d') || {}).disabled; f.mainTop = m1.getBoundingClientRect().top; f.tabs = [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'); f.cards = document.querySelectorAll('.fam-card').length; f.h = [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).join('|'); const r = document.querySelector('.room'); f.roomTop = r ? Math.round(r.getBoundingClientRect().top) : null; }
   }).observe(document, { childList: true, subtree: true }); })();`;
 const HELP = () => {
-  window.__now = () => ({ ok: CLOUD_OK, state: cloud.state, uid: cloud.user && cloud.user.uid, member: cloud.member, down: cloud.down, bar: !document.querySelector('#acctbar').hidden, chip: document.querySelector('#acct-d').textContent, chipDis: document.querySelector('#acct-d').disabled,
+  window.__now = () => ({ ok: CLOUD_OK, state: cloud.state, uid: cloud.user && cloud.user.uid, member: cloud.member, down: cloud.down, bar: !document.querySelector('#acct-d').hidden, chip: document.querySelector('#acct-d').textContent, chipDis: document.querySelector('#acct-d').disabled,
     tabs: [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'), hash: location.hash, h: [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).join('|'),
     btns: [...document.querySelectorAll('#main .empty button')].map(b => b.textContent.trim()).join('|'), cards: document.querySelectorAll('.fam-card').length, mainTop: document.querySelector('#main > *').getBoundingClientRect().top + scrollY, roomTop: document.querySelector('.room') ? Math.round(document.querySelector('.room').getBoundingClientRect().top + scrollY) : null, toasts: window.__toasts.slice() });
   window.__card = async () => { await __t.go('#/stats', 200); await __t.go('#/settings', 400); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return c ? c.textContent : null; };
@@ -21,7 +21,7 @@ const HELP = () => {
 /* 整頁換到別的地方再回來之後，cdp.js 裝的那組小工具（__t）不在了：裝回去（還在就不動） */
 const inj = async p => { if (!(await p.ev(() => !!window.__t))) await p.inject(); };
 /* 登入是整頁換過去再回來：等新的那一頁開好（舊的那一頁有 __t，新的沒有，所以不會把還沒換走的舊頁當成到了），再等網頁靜下來 */
-const landed = async p => { for (let i = 0; i < 500; i++) { if (await p.ev(() => !window.__t && location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg')).catch(() => false)) break; await sleep(30); } await p.ev(() => window.__idle ? window.__idle(300) : null).catch(() => sleep(300)); await p.inject(); };
+const landed = async p => { for (let i = 0; i < 500; i++) { if (await p.ev(() => !window.__t && location.pathname === '/' && typeof S !== 'undefined' && !!document.querySelector('#main > *') && !!document.querySelector('#menu-btn svg')).catch(() => false)) break; await sleep(30); } await p.ev(() => window.__idle ? window.__idle(300) : null).catch(() => sleep(300)); await p.inject(); };
 const b64u = s => Buffer.from(s).toString('base64url');
 (async () => {
   // ---------- 假的 Google：授權那一頁直接答應（或拒絕），換身分的時候給那個人 ----------

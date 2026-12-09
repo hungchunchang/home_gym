@@ -119,14 +119,16 @@ const TOOLS = () => {
   // ---------- T0 還沒登入：多了一個放其他運動的地方，是空的 ----------
   let loc = await A.ev(() => __local());
   let line = await A.ev(async () => { await __t.go('#/settings'); return [...document.querySelectorAll('#main p')].map(p => p.textContent).find(t => t.startsWith('目前有：')); });
-  check('T0 a device that already had plans and records opens with an empty "activities" store next to them; settings count it', loc.ver === 2 && /(^|,)activities(,|$)/.test(loc.stores) && loc.mem.length === 0 && loc.db.length === 0 && /訓練紀錄 \d+ 筆、其他運動 0 筆、影片/.test(line), { loc, line });
+  check('T0 a device that already had plans and records opens with an empty "activities" store next to them; settings count it', loc.ver === 3 && /(^|,)activities(,|$)/.test(loc.stores) && loc.mem.length === 0 && loc.db.length === 0 && /訓練紀錄 \d+ 筆、其他運動 0 筆、影片/.test(line), { loc, line });
   const logDates = await A.ev(() => [...new Set([...S.logs.values()].filter(logHasWork).map(l => l.date))].sort());
   const past = logDates.filter(d => d < TODAY), D_BOTH = past[past.length - 1], D_LOG = past[past.length - 2];
   const isFree = d => !logDates.includes(d);
   let D_ACT = null, D_NONE = null, D_TYPES = null;
   for (let i = 1; i < 40 && !D_ACT; i++) if (isFree(add(TODAY, -i)) && isFree(add(TODAY, -i - 1))) { D_ACT = add(TODAY, -i); D_NONE = add(TODAY, -i - 1); }   // 連著的兩天都沒有訓練紀錄：後面那天放一筆運動，前面那天什麼都沒有
-  for (let i = 1; i < 60 && !D_TYPES; i++) { const d = add(TODAY, -i); if (isFree(d) && d !== D_ACT && d !== D_NONE) D_TYPES = d; }
-  if (!D_BOTH || !D_LOG || !D_NONE || logDates.includes(TODAY)) throw new Error('這台裝置上的訓練紀錄跟預期的不一樣：' + JSON.stringify({ logDates, TODAY }));
+  /* 放十種運動的那天要比 D_BOTH 早：兩天的跑步、游泳、騎車一模一樣，一樣好的時候比較早的那一次才是個人最佳，
+     所以星星要在 D_TYPES，D_BOTH 那天的球沒有（不然會跟著今天是星期幾變） */
+  for (let i = 1; i < 60 && !D_TYPES; i++) { const d = add(TODAY, -i); if (isFree(d) && d < D_BOTH && d !== D_ACT && d !== D_NONE) D_TYPES = d; }
+  if (!D_BOTH || !D_LOG || !D_NONE || !D_TYPES || logDates.includes(TODAY)) throw new Error('這台裝置上的訓練紀錄跟預期的不一樣：' + JSON.stringify({ logDates, TODAY }));
   const before = await A.ev(async d => { await __stats({ day: d }); return __day(); }, D_BOTH);
 
   // ---------- T1 登入之後，別的地方記的運動在下一次同步進來 ----------
@@ -340,7 +342,7 @@ const TOOLS = () => {
     const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const done = t => new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
     const cur = await req(indexedDB.open(name)), was = cur.version, keep = {};
-    for (const st of [...cur.objectStoreNames]) { if (st === 'activities') continue; const o = cur.transaction(st).objectStore(st); keep[st] = { keys: await req(o.getAllKeys()), vals: await req(o.getAll()) }; }
+    for (const st of [...cur.objectStoreNames]) { if (st === 'activities' || st === 'notes') continue; const o = cur.transaction(st).objectStore(st); keep[st] = { keys: await req(o.getAllKeys()), vals: await req(o.getAll()) }; }
     cur.close(); await req(indexedDB.deleteDatabase(name));
     const op = indexedDB.open(name, 1);
     op.onupgradeneeded = () => { const d = op.result; for (const n of ['exercises', 'plans', 'logs', 'videos']) d.createObjectStore(n, { keyPath: 'id' }); for (const n of ['blobs', 'kv']) d.createObjectStore(n); };
@@ -356,7 +358,7 @@ const TOOLS = () => {
     v1.close(); return out; }, DBN);
   await L.reload(); await L.ev(TOOLS);
   const neu = await L.ev(async () => ({ ver: _db.version, stores: [..._db.objectStoreNames].sort().join(','), plans: [...S.plans.keys()].sort(), logs: [...S.logs.keys()].sort(), ex: S.exercises.size, sched: JSON.stringify([...S.schedule]), vids: [...S.videos.keys()], blob: (await DB.get('blobs', 'vid_keep1') || {}).size, acts: S.activities.size, cloud: CLOUD_OK }));
-  check('T10a a database in the format from before activities (version 1, no activities store) is upgraded in place: plans, training records, exercises, scheduled days and the video with its file are all still there', old.was === 2 && old.ver === 1 && !/activities/.test(old.stores) && old.stores === 'blobs,exercises,kv,logs,plans,videos' && neu.ver === 2 && /(^|,)activities(,|$)/.test(neu.stores) && same(neu.plans, old.plans) && old.plans.length === 3 && same(neu.logs, old.logs) && old.logs.length >= 4 && neu.ex === old.ex && neu.sched === old.sched && same(neu.vids, ['vid_keep1']) && neu.blob === 2048 && neu.acts === 0 && neu.cloud === false && L.errs.length === 0, { old, neu, errs: L.errs });
+  check('T10a a database in the format from before activities (version 1, no activities store) is upgraded in place: plans, training records, exercises, scheduled days and the video with its file are all still there', old.was === 3 && old.ver === 1 && !/activities/.test(old.stores) && old.stores === 'blobs,exercises,kv,logs,plans,videos' && neu.ver === 3 && /(^|,)activities(,|$)/.test(neu.stores) && /(^|,)notes(,|$)/.test(neu.stores) && same(neu.plans, old.plans) && old.plans.length === 3 && same(neu.logs, old.logs) && old.logs.length >= 4 && neu.ex === old.ex && neu.sched === old.sched && same(neu.vids, ['vid_keep1']) && neu.blob === 2048 && neu.acts === 0 && neu.cloud === false && L.errs.length === 0, { old, neu, errs: L.errs });
   const three = AF.activityWrites(AF.validateActivities([act(add(TODAY, -1), '06:30', ...TYPES[0].slice(0, 4)), act(add(TODAY, -2), '12:00', ...TYPES[2].slice(0, 4)), act(add(TODAY, -3), '17:00', ...TYPES[1].slice(0, 4))], { today: TODAY }).activities, [], new Date()).records;
   let bk = await L.ev(async list => { for (const a of list) { await DB.put('activities', a); S.activities.set(a.id, a); }
     const got = []; window.downloadBlob = (b, name) => { got.push([b, name]); }; await exportBackup(null); window.__zip = got[0][0];

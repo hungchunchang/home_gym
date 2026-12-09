@@ -16,9 +16,35 @@
 
 import { deepEqual, has, isMap } from './util.mjs';
 
-export const STORES = ['exercises', 'plans', 'logs', 'activities', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣
-/** 只有本人讀得到、寫得進的：videos（影片的資料；檔案本體在 R2）、own（自我檢查的結果、設定）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
+export const STORES = ['exercises', 'plans', 'logs', 'activities', 'notes', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣；notes：文字筆記（只收 noteShape 那幾欄）
+/** 只有本人讀得到、寫得進的：videos（影片和聲音筆記的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
+/**
+ * users/{uid}/own 只收三份，內容都是 { id, d（JSON 字串）, _u, _s }：
+ *   selfCheck：d 只能是 { at: 'YYYY-MM-DD', kind: 'ok' | 'see' }（只記通過或不通過和日期，不記哪一題答「是」）
+ *   settings：d 只能有 SYNC_SETTINGS 這幾項，值只能是 null、是非、數字或短的字（不能是物件）。
+ *     網頁設定裡「給 AI 的提示詞」那張表格（settings.needs：身體狀況那些自己打的字）、本機 AI（ai）、鏡頭、上次備份…都只留在裝置上，送上來就擋（網頁本來就不送：運動筆記.html 的 SYNC_SETTINGS）
+ *   needs：排課表之前要知道的事（連接器 save_plan_needs 存的，cli/lib/actions.mjs 的 needsSave）：d 只能是 { v: 1, items }，
+ *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
+ */
+export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks'];
+export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
+export const NEED_MAX = 300;
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+const OWN_FIELDS = ['id', 'd', '_u', '_s'];
+function ownShape(k, neu) {
+  if (k.coll !== 'own') return true;   // videos、owngone：只看是不是本人
+  if (Object.keys(neu).some(f => !OWN_FIELDS.includes(f)) || neu.id !== k.id || typeof neu.d !== 'string') return false;
+  let d; try { d = JSON.parse(neu.d); } catch (e) { return false; }
+  if (!isMap(d)) return false;
+  if (k.id === 'selfCheck') return Object.keys(d).sort().join(',') === 'at,kind' && typeof d.at === 'string' && YMD.test(d.at) && (d.kind === 'ok' || d.kind === 'see');
+  if (k.id === 'settings') return Object.entries(d).every(([f, v]) => SYNC_SETTINGS.includes(f)
+    && (v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 80)));
+  if (k.id === 'needs') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && isMap(d.items)
+    && Object.entries(d.items).every(([f, x]) => NEED_KEYS.includes(f) && isMap(x) && Object.keys(x).sort().join(',') === 'at,t'
+      && typeof x.t === 'string' && [...x.t].length <= NEED_MAX && typeof x.at === 'string' && YMD.test(x.at));
+  return false;   // own 裡沒有別的
+}
 export const NEED = Symbol('還有文件沒讀進來');
 export const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
 /** 家人指派的課表：收件匣裡的 room 寫這個（不是哪一個教室） */
@@ -52,6 +78,27 @@ export function collKind(path) {
 }
 
 const hasOnly = (d, keys) => Object.keys(d).every(k => keys.includes(k));
+/**
+ * users/{uid}/notes/{id}：一則文字筆記，內容是 { id, d（JSON 字串）, _u, _s }。d 只能有這幾欄：
+ *   id（跟文件的代號一樣）、exerciseId（哪一個動作）、date（哪一天，YYYY-MM-DD）、at（寫的時間）、text（1 到 2000 個字）、
+ *   editedAt（改過的時間）、by（'ai'：連接的 AI 記的）。
+ * 跟紀錄的備註一樣，家人、教練讀得到（canRead）；聲音和影片筆記不在這裡（在只有本人的 videos）。
+ */
+export const NOTE_FIELDS = ['id', 'exerciseId', 'date', 'at', 'text', 'editedAt', 'by'];
+export const NOTE_MAX = 2000;
+const DOC_FIELDS = ['id', 'd', '_u', '_s'];
+const ISO = /^\d{4}-\d{2}-\d{2}T[0-9:.]{5,18}(Z|[+-]\d{2}:\d{2})$/;
+function noteShape(k, neu) {
+  if (!hasOnly(neu, DOC_FIELDS) || typeof neu.id !== 'string' || encodeURIComponent(neu.id).replace(/\./g, '%2E') !== k.id || typeof neu.d !== 'string' || neu.d.length > 12000 || typeof neu._u !== 'number') return false;   // 文件的代號是 id 換掉點和斜線（網頁的 cloudDocId）
+  let d; try { d = JSON.parse(neu.d); } catch (e) { return false; }
+  if (!isMap(d) || !hasOnly(d, NOTE_FIELDS) || d.id !== neu.id) return false;
+  if (typeof d.exerciseId !== 'string' || !sizeIn(d.exerciseId, 1, 120)) return false;
+  if (typeof d.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return false;
+  if (typeof d.at !== 'string' || !ISO.test(d.at)) return false;
+  if (typeof d.text !== 'string' || !d.text.trim() || !sizeIn(d.text, 1, NOTE_MAX)) return false;
+  if (has(d, 'editedAt') && (typeof d.editedAt !== 'string' || !ISO.test(d.editedAt))) return false;
+  return !has(d, 'by') || d.by === 'ai';
+}
 const hasAll = (d, keys) => keys.every(k => has(d, k));
 const inList = (list, x) => Array.isArray(list) && list.includes(x);
 /** 字數（一個中文字、一個表情符號都算一個）在範圍裡 */
@@ -236,8 +283,12 @@ export function makeRules(user, lookup, now = Date.now()) {
         // 開教室：自己當教練，一開始沒有學生。「family」這個 id 是舊的家人教室（搬成家人用），不能再新開
         if (op === 'create') return okId(k.id) && validRoom(neu, isTime) && neu.coach === uid && neu.members.length === 0 && k.id !== 'family';
         return validRoom(neu, isTime) && (coachEdits(old, neu) || joins(old, neu) || leaves(old, neu) || declines(old, neu));
-      case 'profile': case 'store': case 'own':
+      case 'profile':
         return signedIn && uid === k.uid;
+      case 'store':
+        return signedIn && uid === k.uid && (op === 'delete' || k.coll !== 'notes' || noteShape(k, neu));
+      case 'own':
+        return signedIn && uid === k.uid && (op === 'delete' || ownShape(k, neu));
       case 'inbox': {
         // 指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
         // 「那個教室的教練」可以放給「已經加入那個教室的學生」；家人可以互相放（room 寫 '_fam'）。收到的人和放的人看得到、刪得掉；不能改

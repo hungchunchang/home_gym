@@ -530,7 +530,7 @@ function forgeFlow(o) {
   const vRead = (c, op, o = {}) => post(VS, '/api/read', { cookie: c, body: { ops: [op] }, ...o });
   r = await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ set: 'users/vO', data: { name: 'O', days: [] } }, { set: 'users/vO/logs/l1', data: { id: 'l1', d: '{}', _u: 1 } },
     { set: 'users/vO/videos/v1', data: { id: 'v1', d: JSON.stringify({ id: 'v1', exerciseId: 'e1', cloud: true }), _u: 1, _s: STAMP } },
-    { set: 'users/vO/own/selfCheck', data: { id: 'selfCheck', d: '{"at":"2026-12-09"}', _u: 1, _s: STAMP } }, { set: 'users/vO/own/settings', data: { id: 'settings', d: '{}', _u: 1, _s: STAMP } },
+    { set: 'users/vO/own/selfCheck', data: { id: 'selfCheck', d: '{"at":"2026-12-09","kind":"ok"}', _u: 1, _s: STAMP } }, { set: 'users/vO/own/settings', data: { id: 'settings', d: '{}', _u: 1, _s: STAMP } },
     { set: 'users/vO/owngone/videos_v0', data: { st: 'videos', id: 'v0', _u: 1, _s: STAMP } }] } });
   const ownMeta = await Promise.all([{ get: 'users/vO/videos/v1' }, { list: 'users/vO/videos' }, { list: 'users/vO/own' }, { list: 'users/vO/owngone' }, { get: 'users/vO/own/none' }].map(op => vRead(vO, op)));
   check('V0 the owner writes, reads and lists the video details, the self-check, the settings and the deleted-video list (a missing one is just "none")', r.status === 200 && ownMeta.every(x => x.status === 200)
@@ -578,9 +578,17 @@ function forgeFlow(o) {
     JSON.stringify(vcap.map(x => x.status)) === '[200,507,200,200]' && JSON.parse(vcap[1].b).error.code === 'resource-exhausted' && !files().includes('u/vO/v3'), [vcap.map(x => x.status), files()]);
   const d1 = await vreq(vO, 'DELETE', 'v1'), d2 = await vreq(vO, 'GET', 'v1'), d3 = await vreq(vO, 'DELETE', 'v1'), after = await vreq(vO, 'PUT', 'v3', { body: Buffer.alloc(4000), headers: VT });
   check('V12 delete: gone from the bucket, getting it is 404, deleting again is fine; the space it used is free again', d1.status === 200 && d2.status === 404 && d3.status === 200 && after.status === 200 && !files().includes('u/vO/v1') && files().includes('u/vO/v3'), [d1.status, d2.status, d3.status, after.status, files()]);
+  // 聲音筆記（D39）放在同一個地方：audio/… 收，拿回來是 audio/…；別人一樣拿不到
+  const au = Buffer.alloc(500, 7), aPut = await vreq(vO, 'PUT', 'voi1', { body: au, headers: { 'content-type': 'audio/webm;codecs=opus' } }), aGet = await vreq(vO, 'GET', 'voi1'), aF = await vreq(vF, 'GET', 'voi1'), aDel = await vreq(vO, 'DELETE', 'voi1');
+  check('V12b a voice note (audio/…) is stored the same way: the owner puts and gets it back with its audio type, family gets "no such video"; deleting it frees it',
+    aPut.status === 200 && aGet.status === 200 && aGet.b.equals(au) && aGet.h.get('content-type') === 'audio/webm;codecs=opus' && aF.status === 404 && aDel.status === 200 && !files().includes('u/vO/voi1'), [aPut.status, aGet.status, aGet.h.get('content-type'), aF.status, aDel.status, files()]);
   const vmod = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'videos.mjs')).href);
   check('V13 the real limits: 95 MB per video, 20 GB per account; wrangler.toml binds the bucket as VIDEOS', vmod.VIDEO_MAX === 95 * 1024 * 1024 && vmod.VIDEO_CAP === 20 * 1024 ** 3
     && /\[\[r2_buckets\]\]\nbinding = "VIDEOS"\nbucket_name = "home-gym-videos"\n/.test(fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')), [vmod.VIDEO_MAX, vmod.VIDEO_CAP]);
+  const rulesMod = await import(pathToFileURL(path.join(libDir, 'rules.mjs')).href);
+  const pageSync = /const SYNC_SETTINGS = (\[[^\]]*\]);/.exec(fs.readFileSync(path.join(ROOT, '運動筆記.html'), 'utf8'));
+  check('V15 the settings the page syncs and the settings the server accepts are the same list, with nothing from the AI needs form (needs), the local AI, the camera or the last backup time',
+    !!pageSync && JSON.stringify(JSON.parse(pageSync[1].replace(/'/g, '"'))) === JSON.stringify(rulesMod.SYNC_SETTINGS) && !['needs', 'ai', 'cameraId', 'lastBackupAt', 'schedV'].some(k => rulesMod.SYNC_SETTINGS.includes(k)), [pageSync && pageSync[1], rulesMod.SYNC_SETTINGS]);
   r = await req(MAIN, 'GET', '/api/videos/v1', { cookie: await login('uV', 'v@example.com') });
   check('V14 a server without a bucket still answers "no such video" (the in-memory stand-in)', r.status === 404 && r.code === 'not-found', r.text);
 

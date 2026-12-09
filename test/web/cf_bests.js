@@ -170,7 +170,7 @@ const TOOLS = () => {
   let p6 = await L.ev(() => __best());
   check('B5b picking an exercise shows its name, the best set, that day\'s sets with a star on the one that set the best, the note, and links to the day and to the exercise',
     p6.panel.eye === '椅子深蹲' && p6.panel.h2 === '7.5 公斤 × 8 下' && p6.panel.sub === `${dtxt(D(6))}・陪練` && same(p6.panel.secs, ['這一次的每一組', '筆記']) && same(p6.panel.sets.map(s => s.t), ['第 1 組|6 下|7.5 公斤', '第 2 組|8 下|7.5 公斤', '第 3 組|12 下|5 公斤'])
-    && same(p6.panel.sets.map(s => s.star), [false, true, false]) && p6.panel.note === '最後一組膝蓋有點痠' && same(p6.panel.links, ['到每日看這一天', '看這個動作的影片筆記']) && same(p6.panel.hrefs, ['#/exercise/bx-squat']) && p6.panel.label === '椅子深蹲的個人最佳', p6.panel);
+    && same(p6.panel.sets.map(s => s.star), [false, true, false]) && p6.panel.note === '最後一組膝蓋有點痠' && same(p6.panel.links, ['到每日看這一天', '看這個動作的所有筆記']) && same(p6.panel.hrefs, ['#/exercise/bx-squat']) && p6.panel.label === '椅子深蹲的個人最佳', p6.panel);
   const rowH = await L.ev(async () => { document.querySelector('.rbest-row.sel').scrollIntoView({ block: 'center' }); await __calm(); const r = [...document.querySelectorAll('.rsplit > .rpanel .rset')].map(e => Math.round(e.getBoundingClientRect().height)); return r; });
   await L.shot(path.join(OUT, 'bests-strength-1728.png'));
   await L.ev(() => window.scrollTo(0, 0));
