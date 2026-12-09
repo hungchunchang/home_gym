@@ -12540,7 +12540,7 @@ function riskLine() {
 }
 /* 登入按鈕旁邊的那一行。隱私權政策和服務條款是網站上另外兩頁（/privacy、/terms），放在網路上才有 */
 /* 隱私權政策、服務條款、連接器說明文件：網址帶著現在的語言（那幾頁也會看 localStorage 的 homegym-lang） */
-const langHref = href => href + (href.includes('?') ? '&' : '?') + 'lang=' + LANG;
+const langHref = href => /^\/(privacy|terms|docs)\b/.test(href) ? href + (href.includes('?') ? '&' : '?') + 'lang=' + LANG : href;   // 別的網站的連結照原樣
 const pageLink = (href, text) => h('a', { href: langHref(href), target: '_blank', rel: 'noopener' }, text);
 function signNote() {
   return h('span', { class: 'sign-note' }, $t('登入即表示你已閱讀'), h('a', { href: '#/about' }, $t('風險提醒')), CLOUD_OK ? [$t('、'), pageLink('/privacy', $t('隱私權政策')), $t('和'), pageLink('/terms', $t('服務條款'))] : null, $t('。'));
