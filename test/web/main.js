@@ -4,6 +4,8 @@
 // 網頁裡的時鐘撥到最新那份課表那一週的星期二中午（時間照常往前走），所以哪一天跑結果都一樣。瀏覽器是靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
 //   node test/web/main.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
 const path = require('path'), fs = require('fs'), vm = require('vm');
+// 示意照片：本機有 圖示/<動作>/ 的照片資料夾時從那裡載入；沒有（例如 GitHub 上，照片不進 git）時網頁改從網路載入
+const PHOTO = fs.readdirSync(path.join(__dirname, '..', '..', '圖示'), { withFileTypes: true }).some(d => d.isDirectory()) ? '圖示/' : 'https://raw.';
 const { open, sleep } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
 const { SITE_DIR } = prepare(); const OUT = outDir('main');
 const FILE = path.join(SITE_DIR, '運動筆記.html');
@@ -191,7 +193,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   const EX = await ev(() => { const pl = [...S.plans.values()].find(x => x.title === __T.T3); const withCat = pl.sessions[0].items.map(i => S.exercises.get(i.exerciseId)).find(e => catOf(e)); const noCat = pl.sessions[0].items.map(i => S.exercises.get(i.exerciseId)).find(e => !catOf(e)); return { a: withCat.id, an: withCat.name, b: noCat && noCat.id }; });
   await ev(async id => { await __t.go('#/exercise/' + id); }, EX.a);
   pg = await ev(() => ({ btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 12)) }));
-  check('G1 the photo block offers "upload my own" next to the library choices', pg.btns.includes('上傳自己的照片') && pg.btns.includes('換一組照片') && pg.imgs.length === 2 && pg.imgs.every(s => s.startsWith('圖示/')), pg);
+  check('G1 the photo block offers "upload my own" next to the library choices', pg.btns.includes('上傳自己的照片') && pg.btns.includes('換一組照片') && pg.imgs.length === 2 && pg.imgs.every(s => s.startsWith(PHOTO)), pg);
   await ev(async () => {
     window.__mk = async (w, hh, type, name) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, w / 2, hh); g.fillStyle = '#36c'; g.fillRect(w / 2, hh / 3, w / 2, hh / 3); const b = await new Promise(r => c.toBlob(r, type, 0.9)); return new File([b], name, { type }); };
     window.__put = async (file) => { const inp = __t.modal().querySelector('input[type=file]'); const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new Event('change')); for (let i = 0; i < 60; i++) { await __t.sleep(100); if (!__t.modal().querySelector('.ph-add') || !/處理中/.test(__t.modal().textContent)) break; } await __t.sleep(150); };
@@ -224,7 +226,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('G9 a file that is not a real photo is refused with a message and the old photo stays', mt.toast.includes('讀不出來') && mt.imgs === 1 && mt.save === false, mt);
   await ev(async () => { await __t.click('拿掉', __t.modal()); await __t.click('存起來', __t.modal()); await __t.sleep(300); });
   pg = await ev(id => ({ has: 'photos' in S.exercises.get(id), imgs: [...document.querySelectorAll('.illus2 img')].map(i => i.getAttribute('src').slice(0, 3)), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent) }), EX.a);
-  check('G10 removing all own photos goes back to the library photos', !pg.has && pg.imgs.length === 2 && pg.imgs.every(s => s === '圖示/') && pg.btns.includes('上傳自己的照片'), pg);
+  check('G10 removing all own photos goes back to the library photos', !pg.has && pg.imgs.length === 2 && pg.imgs.every(s => s === PHOTO.slice(0, 3)) && pg.btns.includes('上傳自己的照片'), pg);
   if (EX.b) {
     await ev(async id => { await __t.go('#/exercise/' + id); }, EX.b);
     pg = await ev(() => ({ text: document.querySelector('.ex-detail .card').textContent.includes('這個動作還沒有示意照片'), btns: [...document.querySelectorAll('.ex-detail .card .btn')].map(b => b.textContent) }));

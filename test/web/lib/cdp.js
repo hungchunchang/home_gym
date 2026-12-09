@@ -37,6 +37,8 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = 
   const ev = async (fn, ...a) => { const r = (await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(a)})`, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text); return r.result.value; };
   const size = async (ww, hh) => { await send('Emulation.setDeviceMetricsOverride', { width: ww, height: hh, deviceScaleFactor: 1, mobile: false }); await sleep(250); };
   await send('Runtime.enable'); await send('Page.enable'); await size(w, h);
+  // 手機和 Mac 的捲軸浮在畫面上、不佔寬度；Linux（GitHub 上）的捲軸會吃掉 15px，版面就和這些檢查想看的不一樣。一律藏起來，各台機器量到的版面才相同
+  await send('Emulation.setScrollbarsHidden', { hidden: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: SILENT });
   if (pre) await send('Page.addScriptToEvaluateOnNewDocument', { source: pre });
   const url = /^https?:/.test(file) ? file : 'file://' + encodeURI(file);
