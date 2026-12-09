@@ -24,7 +24,7 @@ const HELP = () => {
     if (c) { const e = document.elementFromPoint(5, vh - 5); o.blocked = !!e && e.classList.contains('tour-dim'); return o; }
     const hr = R(hole); o.hole = hr;
     const cx = (hr[0] + hr[2]) / 2, cy = (hr[1] + hr[3]) / 2, at = document.elementFromPoint(cx, cy);
-    o.through = !!at && !at.closest('.tour-root'); o.hit = at ? (at.closest('button, a, input, .rdone-it, .ab-addr, .ab-seg, .do-status, .rs-refl-cam') || at).textContent.trim().slice(0, 30) : null;
+    o.through = !!at && !at.closest('.tour-root'); o.menu = !!at && !!at.closest('#menu-btn'); o.hit = at ? (at.closest('button, a, input, .rdone-it, .ab-addr, .ab-seg, .do-status, .rs-refl-cam') || at).textContent.trim().slice(0, 30) : null;
     const inside = (x, y, r) => x >= r[0] - 2 && x <= r[2] + 2 && y >= r[1] - 2 && y <= r[3] + 2;
     const pts = [[6, 6], [vw - 6, vh - 6], [6, vh - 6], [vw - 6, 6], [vw / 2, 6], [vw / 2, vh - 6]].filter(([x, y]) => !inside(x, y, hr) && !inside(x, y, bub));
     const e = pts.length ? document.elementFromPoint(pts[0][0], pts[0][1]) : null; o.blocked = !!e && e.classList.contains('tour-blk');
@@ -165,7 +165,8 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await shot(C, 'tour2-p00b-check-390');
   await C.ev(async () => { await __t.click('略過', __t.modal()); });
   await step(C, 'history', 'P2 the history question (略過 on the self-check also goes on)', t => t.c, '沒有', 'tour2-p01-history-390');
-  await step(C, 'plans', 'P3 "課表" in the top bar, four dots', t => t.hit === '課表' && eq(t.dots, [4, 1]), 'tap', 'tour2-p03a-plans-390');
+  await step(C, 'plans', 'P3 the menu is shut on a phone, so the hole is on ☰ first: "先按 ☰ 打開選單。", four dots', t => t.menu && t.text === '先按 ☰ 打開選單。' && eq(t.dots, [4, 1]), 'tap', 'tour2-p03a-menu-390');
+  await step(C, 'plans', 'P3b the menu slides open: now the hole is on "課表" inside it, with the step\'s own words', t => t.hit === '課表' && t.text === '先排一份課表：按「課表」。' && eq(t.dots, [4, 1]), 'tap', 'tour2-p03a-plans-390');
   await step(C, 'add', 'P4 "＋ 新增課表"', t => t.hit === '＋ 新增課表', 'tap', 'tour2-p03b-add-390');
   await step(C, 'breath', 'P5 "呼吸 1 分鐘" in the dialog', t => t.hit === '呼吸 1 分鐘', 'tap', 'tour2-p03c-breath-390');
   await step(C, 'start', 'P6 "開始訓練"', t => t.hit === '開始訓練' && eq(t.dots, [4, 2]), 'tap', 'tour2-p04a-start-390');
@@ -181,9 +182,11 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await step(C, 'refl', 'P13 the reflection box', t => /錄今天的心得/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
   await step(C, 'records', 'P14 on a phone it is the finish page\'s own "看紀錄"', t => t.hit === '看紀錄' && t.text === '按「看紀錄」看看今天做的。', 'tap', 'tour2-p05a-records-390');
   await step(C, 'ball', 'P15 today\'s ball', t => /^呼吸/.test(t.hit), '下一步', 'tour2-p05b-ball-390');
-  await step(C, 'about', 'P16 "說明" in the top bar, "完成"', t => t.hit === '說明' && eq(t.btns, ['完成']), '完成', 'tour2-p06-about-390');
+  await step(C, 'about', 'P16 the last step: ☰ first (with "完成" already there)', t => t.menu && t.text === '先按 ☰ 打開選單。' && eq(t.btns, ['完成']), 'tap');
+  await step(C, 'about', 'P16b then "說明" inside the open menu, "完成"', t => t.hit === '說明' && t.text === '其他功能都在這裡。' && eq(t.btns, ['完成']), '完成', 'tour2-p06-about-390');
   r = await C.ev(async () => { await __t.until(() => !tour, 3000); return { tour: !!tour, hash: location.hash, kv: await __tourKv() }; });
-  check('P17 done on 說明', !r.tour && r.hash === '#/about' && r.kv === 'done', r);
+  r.menu = await C.ev(() => document.body.classList.contains('menu-open'));
+  check('P17 done on 說明, and the menu is shut again', !r.tour && r.hash === '#/about' && r.kv === 'done' && !r.menu, r);
   check('P18 no page errors (390)', C.errs.length === 0, C.errs.slice(0, 5));
   await C.close();
 

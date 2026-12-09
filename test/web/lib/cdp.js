@@ -19,9 +19,14 @@ function chrome() {
 }
 
 /* 每一頁載入前先跑：把語音朗讀換成什麼都不做 */
+/* 捲軸藏起來（下面的 setScrollbarsHidden）就等於浮在畫面上的捲軸（Mac、手機）：不佔寬度，scrollbar-gutter: stable 也不該留位置。
+   可是 Linux（GitHub 上）的 Chrome 藏了捲軸還是照 stable 留 15px，量到的寬度和 Mac 不一樣（「不會往旁邊捲」變成 -15）。
+   測試的瀏覽器裡一律不留（網頁本身寫的還是 stable，cf_nav G1 看的是網頁的樣式表） */
+const GUTTER = `(() => { const put = () => { const s = document.createElement('style'); s.dataset.test = 'gutter'; s.textContent = 'html { scrollbar-gutter: auto !important; }'; document.documentElement.append(s); };
+  if (document.documentElement) put(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); put(); } }).observe(document, { childList: true }); })();`;
 const SILENT = `(() => { try { const s = window.speechSynthesis; if (s) { s.speak = () => {}; s.cancel = () => {}; } } catch (e) {} })();`;
 
-const ready = n => typeof S !== 'undefined' && S.plans && S.plans.size >= n && !!document.querySelector('#main > *') && !!document.querySelector('#back-btn svg');
+const ready = n => typeof S !== 'undefined' && S.plans && S.plans.size >= n && !!document.querySelector('#main > *') && !!document.querySelector('#menu-btn svg');
 
 async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, media = false, tour = false } = {}) {   // file 可以是本機檔案的路徑，也可以是 http 網址；pre：每次載入網頁前先執行的程式
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-chrome-' + String(name).replace(/[^\w-]/g, '_') + '-'));
@@ -49,6 +54,7 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   // 手機和 Mac 的捲軸浮在畫面上、不佔寬度；Linux（GitHub 上）的捲軸會吃掉 15px，版面就和這些檢查想看的不一樣。一律藏起來，各台機器量到的版面才相同
   await send('Emulation.setScrollbarsHidden', { hidden: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: SILENT });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: GUTTER });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: BUSY });
   if (!tour) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('exercise-notes-tour-auto', 'off'); } catch (e) {}` });
   if (pre) await send('Page.addScriptToEvaluateOnNewDocument', { source: pre });
