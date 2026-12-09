@@ -123,7 +123,7 @@ const HELP = () => {
   const sent = srvA.seen.filter(x => x.method !== 'GET').map(x => x.body).join('\n');
   const ndCloud = await be.admin(`users/${uid}/own/needs`), nd = ndCloud.length === 1 ? JSON.parse(ndCloud[0].data.d) : null;
   check('V9b the AI prompt form: the typed body condition stays only on this device (kept here, not in the synced settings, not in anything this device sent, not on the other device)',
-    needs.kv && needs.kv.health === HEALTH && Object.keys(needs.kv).join() === 'health' && !needs.dirty.includes('own/settings') && eq(Object.keys(sd).sort(), ['activePlanId', 'autoplayDemo', 'fontScale', 'loop', 'recCountdown', 'recMaxSec', 'sound', 'statsWeeks'])
+    needs.kv && needs.kv.health === HEALTH && Object.keys(needs.kv).join() === 'health' && !needs.dirty.includes('own/settings') && eq(Object.keys(sd).sort(), ['activePlanId', 'autoplayDemo', 'fontScale', 'loop', 'recCountdown', 'recMaxSec', 'sound', 'statsWeeks', 'timeUnit'])
     && ![HEALTH, '右膝', '高血壓'].some(t => setCloud[0].data.d.includes(t) || sent.includes(t)) && ![WHO, AVOID].some(t => setCloud[0].data.d.includes(t)) && sent.includes('/own/settings') && set2.s.needs === null,
     { needs, sd: Object.keys(sd), sentHas: [HEALTH, WHO, AVOID].map(t => sent.includes(t)), needs2: set2.s.needs });
   check('V9c the other items in that form (who, what to avoid) are this account\'s planning needs: saved in own/needs (only the seven items, each dated) and on the other device too',

@@ -425,6 +425,10 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .st-in { width: 3.4rem; height: 2.9rem; text-align: center; font-size: 2rem; font-weight: 900; border: 0; border-radius: .5rem; background: transparent; font-variant-numeric: tabular-nums; -moz-appearance: textfield; padding: 0; }
 .st-in::-webkit-outer-spin-button, .st-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .st-unit { font-size: 1.05rem; color: var(--ink-2); margin-right: .25rem; white-space: nowrap; }
+.stepper.clock { gap: .15rem; }
+.stepper.clock .st-btn:first-child { margin-right: .15rem; }
+.stepper.clock .st-in { width: 2.7rem; }
+.stepper.clock .st-unit + .st-in { margin-left: .1rem; }
 .fin-list { display: flex; flex-direction: column; }
 .fin-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .7rem 0; border-top: 1px solid var(--line); }
 .fin-row:first-child { border-top: 0; }
@@ -489,6 +493,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-pin .st-btn { width: 2.3rem; height: 2.3rem; }
 .rs-pin .st-in { width: 2.4rem; height: 2.3rem; font-size: 1.45rem; }
 .rs-pin .st-unit { font-size: .95rem; }
+.rs-pin .stepper.clock .st-in { width: 2rem; }
 .rs-done-h { font-size: clamp(2.6rem, 7vh, 4.2rem); line-height: 1.1; font-weight: 900; margin: 0; }
 /* 完成頁：今天的心得（左邊錄影、右邊打字） */
 .rs-refl { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: stretch; }
@@ -1710,7 +1715,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} } };   // activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -1861,33 +1866,40 @@ function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).m
 function emptyState(title, text, actions) {
   return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? h('div', { class: 'row' }, actions) : null);
 }
-function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', onChange }) {
-  const input = h('input', { type: 'number', class: 'st-in', inputmode: 'decimal', min, max, step: 'any', 'aria-label': label || unit, value: fmtNum(value) });
-  const commit = v => { v = Math.min(max, Math.max(min, Math.round(v * 100) / 100)); input.value = fmtNum(v); onChange(v); };
-  input.addEventListener('change', () => { const v = parseFloat(input.value); commit(Number.isFinite(v) ? v : min); });
-  input.addEventListener('focus', () => input.select());
-  const cur = () => { const v = parseFloat(input.value); return Number.isFinite(v) ? v : 0; };
-  return h('div', { class: 'stepper' },
-    h('button', { class: 'st-btn', type: 'button', 'aria-label': `${label || unit} 減少`, onclick: () => commit(cur() - step) }, icon('minus', 20, 3)),
-    input, unit ? h('span', { class: 'st-unit' }, unit) : null,
-    h('button', { class: 'st-btn', type: 'button', 'aria-label': `${label || unit} 增加`, onclick: () => commit(cur() + step) }, icon('plus', 20, 3)));
+function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', time = false, onChange }) {
+  /* time：數的是秒。設定的「時間」是「超過一分鐘寫分鐘」的話分成「分」「秒」兩格（不到一分鐘也是兩格，按到一分鐘寬度不會變）；加減還是照 step 秒 */
+  const clock = time && minUnit(), name = label || (time ? '時間' : unit);
+  const box = (aria, v) => { const el = h('input', { type: 'number', class: 'st-in', inputmode: 'decimal', min: clock ? 0 : min, max: clock ? undefined : max, step: 'any', 'aria-label': aria, value: v });
+    el.addEventListener('change', () => commit(cur(true))); el.addEventListener('focus', () => el.select()); return el; };
+  const num = el => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : NaN; };
+  let input, mIn, sIn;
+  const show = v => { if (clock) { const t = Math.round(v); mIn.value = String(Math.floor(t / 60)); sIn.value = String(t % 60); } else input.value = fmtNum(v); };
+  const cur = typed => { if (clock) { const m = num(mIn), sc = num(sIn); return (Number.isFinite(m) ? m : 0) * 60 + (Number.isFinite(sc) ? sc : 0); }
+    const v = num(input); return Number.isFinite(v) ? v : typed ? min : 0; };
+  const commit = v => { v = Math.min(max, Math.max(min, Math.round(v * 100) / 100)); show(v); onChange(v); };
+  if (clock) { mIn = box(`${name}（分）`, ''); sIn = box(`${name}（秒）`, ''); show(value); } else input = box(name, fmtNum(value));
+  return h('div', { class: 'stepper' + (clock ? ' clock' : '') },
+    h('button', { class: 'st-btn', type: 'button', 'aria-label': `${name} 減少`, onclick: () => commit(cur() - step) }, icon('minus', 20, 3)),
+    clock ? [mIn, h('span', { class: 'st-unit' }, '分'), sIn, h('span', { class: 'st-unit' }, '秒')] : [input, unit ? h('span', { class: 'st-unit' }, unit) : null],
+    h('button', { class: 'st-btn', type: 'button', 'aria-label': `${name} 增加`, onclick: () => commit(cur() + step) }, icon('plus', 20, 3)));
 }
 function Seg(options, value, onChange) {
   const el = h('div', { class: 'seg', role: 'group' });
   const draw = () => setKids(el, ...options.map(([v, label]) => h('button', { type: 'button', class: v === value ? 'on' : '', 'aria-pressed': String(v === value), onclick: () => { value = v; draw(); onChange(v); } }, label)));
   draw(); return el;
 }
-function rxText(p) {
-  const per = p.durationSec != null ? `${p.durationSec} 秒` : `${p.reps} 下`;
+function rxText(p, secF) {   // secF：畫面上秒數怎麼寫（secShowF）；沒給就照舊寫「90 秒」（給 AI、指令列的都是這樣）
+  const per = p.durationSec != null ? (secF ? secF(p.durationSec) : `${p.durationSec} 秒`) : `${p.reps} 下`;
   let t = `${p.sets} 組 × ${p.perSide ? '每邊 ' : ''}${per}`;
   if (p.weightKg) t += `・${fmtNum(p.weightKg)} 公斤`;
   return t;
 }
-function setsText(item) {
+function setsText(item, secF) {   // secF 跟 rxText 一樣：有一組超過一分鐘，每一組都照 secF 寫（「1 分 30 秒、45 秒」）
   if (!item.sets.length) return item.actId ? '跟著影片做完了' : item.skipped ? '跳過' : '沒有做';
   const timed = item.planned ? item.planned.durationSec != null : null;   // 沒有課表的（Garmin 匯入的）：每一組自己記著是幾下還是幾秒，先寫幾下的、再寫幾秒的
   const sec = x => x.reps == null && x.durationSec != null, reps = item.sets.filter(x => !sec(x)).map(x => x.reps), secs = item.sets.filter(sec).map(x => x.durationSec);
-  const vals = timed != null ? item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? secs.join('、') + ' 秒' : ''].filter(Boolean).join('、');
+  const tx = a => secF && a.some(v => v >= 60) ? a.map(secF).join('、') : a.join('、') + ' 秒';
+  const vals = timed != null ? (timed ? tx(item.sets.map(x => x.durationSec)) : item.sets.map(x => x.reps).join('、') + ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? tx(secs) : ''].filter(Boolean).join('、');
   const ws = item.sets.map(x => x.weightKg || 0);
   const same = ws.every(w => w === ws[0]);
   const w = same ? (ws[0] ? `・${fmtNum(ws[0])} 公斤` : '') : `・${ws.map(fmtNum).join(' / ')} 公斤`;
@@ -1990,6 +2002,22 @@ const actName = a => String(a.title == null ? '' : a.title).trim() || actLabel(a
 const actIcon = (a, size, sw) => icon('act-' + actKind(a), size, sw);
 /* 35 分 10 秒、30 分鐘、1 小時、1 小時 5 分 */
 const actSpan = sec => { const t = Math.max(0, Math.round(Number(sec) || 0)), hr = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), r = t % 60; return hr ? `${hr} 小時${m || r ? ` ${m} 分` : ''}${r ? ` ${r} 秒` : ''}` : m ? (r ? `${m} 分 ${r} 秒` : `${m} 分鐘`) : `${r} 秒`; };
+/* 一組做多久、撐多久、組間休息：設定的「時間」是「超過一分鐘寫分鐘」（預設）就寫「45 秒」「1 分 30 秒」「2 分鐘」，「都寫秒」就寫「90 秒」。
+   只管畫面上的字；給 AI 的提示詞、連接器、指令列、課表 JSON 一律是秒（rxText、setsText 不給 secF） */
+const minUnit = () => S.settings.timeUnit !== 'sec';
+const secText = sec => minUnit() ? actSpan(sec) : `${fmtNum(Number(sec) || 0)} 秒`;
+const secShowF = () => minUnit() ? actSpan : null;
+const rxShow = p => rxText(p, secShowF());
+const setsShow = it => setsText(it, secShowF());
+/* 大字的數字和小字的單位分開（訓練畫面的「1 分 30 秒」）：[[1, '分'], [30, '秒']] */
+const secParts = sec => {
+  const t = Math.max(0, Math.round(Number(sec) || 0));
+  if (!minUnit() || t < 60) return [[t, '秒']];
+  const hr = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), r = t % 60;
+  return [...(hr ? [[hr, '小時']] : []), ...(m ? [[m, r || hr ? '分' : '分鐘']] : []), ...(r ? [[r, '秒']] : [])];
+};
+/* 個人最佳在畫面上的寫法：計時的照設定寫；bestsOf 的 text（給 AI 的）照舊是秒 */
+const bestShow = x => x.kind === 'time' ? secText(x.value) : x.kind === 'weight' && x.durationSec != null ? `${fmtNum(x.value)} 公斤 × ${secText(x.durationSec)}` : x.text;
 /* 球下面那一行、標題下面那一句：有距離寫距離，沒有就寫做了多久 */
 const actShort = a => distanceText(a.distanceM) || fmtSpan(Number(a.durationSec) || 0);
 const actsText = list => list.length > 3 ? `${actsText(list.slice(0, 2))}等 ${list.length} 項運動` : list.map(a => `${actLabel(a)} ${actShort(a)}`).join('、');   // 一天很多筆的時候只寫前兩筆，那一句才不會長到把下面的東西往下擠
@@ -2389,7 +2417,7 @@ function openImportDialog(prefill) {
     addKids(result, gaps.box);
     addKids(result, h('div', { class: 'stack' }, v.plan.sessions.map(se => h('div', { class: 'card', style: 'padding:.8rem 1rem;box-shadow:none' },
       h('div', { class: 'row' }, h('strong', null, se.title), se.day ? h('span', { class: 'chip gray' }, DAYS[se.day]) : null),
-      h('ol', { style: 'margin-top:.4rem' }, se.items.map(i => h('li', null, nameOf(i.exerciseId), ' ', h('span', { class: 'muted small' }, rxText(i)), ' ',
+      h('ol', { style: 'margin-top:.4rem' }, se.items.map(i => h('li', null, nameOf(i.exerciseId), ' ', h('span', { class: 'muted small' }, rxShow(i)), ' ',
         S.exercises.has(i.exerciseId) ? h('span', { class: 'badge gray' }, `已有・影片 ${videosOf(i.exerciseId).length} 段`) : h('span', { class: 'badge blue' }, '新動作'))))))));
     if (known.length) addKids(result, h('label', { class: 'check' }, h('input', { type: 'checkbox', onchange: e => { overwrite = e.target.checked; } }), h('span', null, '用這份課表裡的文字說明，覆蓋動作庫裡既有動作的說明')));
   }
@@ -2718,11 +2746,11 @@ let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
 const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs'];
-/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
+/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -5188,7 +5216,7 @@ function viewHome(root) {
         return h('a', { class: 'hx-row', href: '#/exercise/' + it.exerciseId },
           pv && pv.thumb ? h('div', { class: 'hx-thumb' }, h('img', { src: pv.thumb, alt: '', loading: 'lazy' })) : nv ? h('div', { class: 'hx-thumb' }, playIcon(20)) : ph ? h('div', { class: 'hx-thumb illus' }, h('img', { src: ph, alt: '', loading: 'lazy' })) : h('div', { class: 'hx-thumb none' }, '還沒錄'),
           h('div', { class: 'hx-name' }, h('b', null, exName(it.exerciseId)), ex && ex.bodyParts.length ? h('span', null, ex.bodyParts.join('、')) : null),
-          h('div', { class: 'hx-rx' }, rxText(it)),
+          h('div', { class: 'hx-rx' }, rxShow(it)),
           h('div', { class: 'hx-dots', role: 'img', 'aria-label': `做完 ${did} 組，共 ${it.sets} 組` },
             Array.from({ length: total }, (_, k) => h('span', { class: 'hx-dot' + (k < did ? ' done' : '') }, k < did ? icon('check', 16, 3.5) : null))),
           h('div', { class: 'hx-vid' }, nv ? `${nv} 段影片` : '沒有影片'));
@@ -5598,14 +5626,15 @@ function openItemEdit(it, onSave, { title, okText = '儲存' } = {}) {
   const line = (label, node) => h('div', { class: 'set-line' }, h('div', { class: 'label' }, label), node);
   const body = h('div');
   function draw() {
+    const durL = `${d.perSide ? '每邊' : ''}每組${minUnit() ? '時間' : '秒數'}`;
     setKids(body,
-      line('怎麼算', Seg([['reps', '算幾下'], ['time', '算幾秒']], timed ? 'time' : 'reps', v => { timed = v === 'time'; draw(); })),
+      line('怎麼算', Seg([['reps', '算幾下'], ['time', minUnit() ? '算時間' : '算幾秒']], timed ? 'time' : 'reps', v => { timed = v === 'time'; draw(); })),
       line('組數', Stepper({ value: d.sets, min: 1, max: 20, unit: '組', onChange: v => { d.sets = Math.round(v); } })),
-      timed ? line(d.perSide ? '每邊每組秒數' : '每組秒數', Stepper({ value: d.durationSec, step: 5, min: 1, max: 3600, unit: '秒', onChange: v => { d.durationSec = Math.round(v); } }))
+      timed ? line(durL, Stepper({ value: d.durationSec, step: 5, min: 1, max: 3600, unit: '秒', time: true, label: durL, onChange: v => { d.durationSec = Math.round(v); } }))
         : line(d.perSide ? '每邊每組下數' : '每組下數', Stepper({ value: d.reps, min: 1, max: 500, unit: '下', onChange: v => { d.reps = Math.round(v); } })),
       line('左右兩邊', h('label', { class: 'check' }, side, h('span', null, '左邊、右邊各做一次'))),
       line('重量', Stepper({ value: d.weightKg || 0, step: 0.5, min: 0, max: 500, unit: '公斤', onChange: v => { d.weightKg = v; } })),
-      line('組間休息', Stepper({ value: d.restSec, step: 15, min: 0, max: 900, unit: '秒', onChange: v => { d.restSec = Math.round(v); } })),
+      line('組間休息', Stepper({ value: d.restSec, step: 15, min: 0, max: 900, unit: '秒', time: true, label: '組間休息', onChange: v => { d.restSec = Math.round(v); } })),
       h('div', { class: 'field', style: 'margin-top:.6rem' }, h('label', null, '本週提醒'), note));
   }
   const m = openModal({
@@ -5786,7 +5815,7 @@ function viewPlan(root, id) {
       h('a', { href: '#/exercise/' + it.exerciseId, 'aria-label': `看「${exName(it.exerciseId)}」的影片` }, thumbOf(ex)),
       h('div', null,
         h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${exName(it.exerciseId)}`), ex ? chipsOf(ex.bodyParts) : null),
-        h('div', { class: 'rx' }, rxText(it), h('span', { class: 'muted', style: 'font-weight:400' }, `・組間休息 ${it.restSec} 秒`)),
+        h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, `・組間休息 ${secText(it.restSec)}`)),
         it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, '提醒：' + it.note) : null),
       h('div', { class: 'row' },
         B('btn-line btn-sm', '調整', () => openItemEdit(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast('已更新'); refresh(); })),
@@ -5913,7 +5942,7 @@ function viewPlanEdit(root, id) {
           if (fx) return followRow(it, i, fx, h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', '調整', () => openFollowDialog(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }), dropBtn));
           return h('div', { class: 'item-row', 'data-i': i }, thumbOf(S.exercises.get(it.exerciseId)),
             h('div', null, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${nm}`),
-              h('div', { class: 'rx' }, rxText(it), h('span', { class: 'muted', style: 'font-weight:400' }, `・組間休息 ${it.restSec} 秒`)),
+              h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, `・組間休息 ${secText(it.restSec)}`)),
               it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, '提醒：' + it.note) : null),
             h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', '調整', () => openItemEdit(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }), dropBtn));
         })),
@@ -5993,7 +6022,7 @@ function openRename(log, it, onDone) {
         h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, c.zh), h('span', null, '動作庫・' + c.en))) : h('p', { class: 'muted' }, '找不到符合的動作。'));
   }
   const m = openModal({ title: `${it.name}｜改成哪個動作`, wide: true,
-    body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, '一起改'), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), `　${setsText(b.x)}`))))) : null, search, grid),
+    body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, '一起改'), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), `　${setsShow(b.x)}`))))) : null, search, grid),
     actions: [B('btn-ghost', '新增動作', () => openExerciseEdit(null, ex => apply(ex), search.value.trim())), h('span', { class: 'grow' }), B('btn-line btn-lg', '取消', () => m.close())] });
   draw();
 }
@@ -6183,14 +6212,14 @@ function viewExercise(root, id) {
   else {
     const metric = exerciseMetric(recs);
     if (recs.length >= 2) {
-      const pts = recs.slice().reverse().map(r => ({ t: new Date(r.log.startedAt).getTime(), value: metric.of(r.item), date: r.log.date, detail: setsText(r.item) }));
+      const pts = recs.slice().reverse().map(r => ({ t: new Date(r.log.startedAt).getTime(), value: metric.of(r.item), date: r.log.date, detail: setsShow(r.item) }));
       addKids(hist, h('div', { class: 'card', style: 'margin-bottom:1rem' }, h('h3', null, `${metric.label}（${metric.unit}）`), LineChart(pts, { unit: metric.unit })));
     }
     addKids(hist, h('div', { class: 'card scroll-x' }, h('table', { class: 'tbl' },
       h('thead', null, h('tr', null, ['日期', '課表', '實際完成', metric.label, '筆記'].map(t => h('th', null, t)))),
       h('tbody', null, recs.map(r => h('tr', null,
         h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, logTitle(r.log)),
-        h('td', null, setsText(r.item)), h('td', { class: 'num' }, `${fmtNum(metric.of(r.item))} ${metric.unit}`), h('td', null, r.item.note || '')))))));
+        h('td', null, setsShow(r.item)), h('td', { class: 'num' }, metric.show(metric.of(r.item))), h('td', null, r.item.note || '')))))));
   }
   addKids(root, hist);
 
@@ -6211,9 +6240,10 @@ function viewExercise(root, id) {
 function exerciseMetric(recs) {
   const anyW = recs.some(r => r.item.sets.some(x => (x.weightKg || 0) > 0));
   const timed = recs.every(r => isTimed(r.item));
-  if (anyW) return { label: '最大重量', unit: '公斤', of: it => Math.max(...it.sets.map(x => x.weightKg || 0)) };
-  if (timed) return { label: '總秒數', unit: '秒', of: it => sum(it.sets.map(x => x.durationSec || 0)) };
-  return { label: '總下數', unit: '下', of: it => sum(it.sets.map(x => x.reps || 0)) };
+  const n = unit => v => `${fmtNum(v)} ${unit}`;   // 表格那一格的寫法；計時的照設定寫「2 分 15 秒」，圖的單位還是秒
+  if (anyW) return { label: '最大重量', unit: '公斤', show: n('公斤'), of: it => Math.max(...it.sets.map(x => x.weightKg || 0)) };
+  if (timed) return { label: minUnit() ? '總時間' : '總秒數', unit: '秒', show: secText, of: it => sum(it.sets.map(x => x.durationSec || 0)) };
+  return { label: '總下數', unit: '下', show: n('下'), of: it => sum(it.sets.map(x => x.reps || 0)) };
 }
 /* =====================================================================
    訓練進行：開始 → 做完 → 自動倒數休息 → 下一組 → 錄影片筆記
@@ -6233,7 +6263,7 @@ function SetsEditor(item, { onChange, highlightLast = false, allowDelete = false
     const rows = item.sets.map((st, i) => ({ st, i, timed: setTimed(item, st) })).filter(r => !onlyLast || r.i === item.sets.length - 1);   // 沒有課表的：每一組各自是幾下或幾秒
     setKids(el, ...rows.map(({ st, i, timed }) => h('div', { class: 'set-row' + (highlightLast && i === item.sets.length - 1 ? ' hl' : '') },
       plain ? null : h('div', { class: 'set-n' }, `第 ${i + 1} 組`),
-      Stepper({ value: timed ? (st.durationSec || 0) : (st.reps || 0), step: timed ? 5 : 1, min: 0, max: timed ? 3600 : 500, unit: timed ? '秒' : '下', label: `第 ${i + 1} 組${timed ? '秒數' : '下數'}`,
+      Stepper({ value: timed ? (st.durationSec || 0) : (st.reps || 0), step: timed ? 5 : 1, min: 0, max: timed ? 3600 : 500, unit: timed ? '秒' : '下', time: timed, label: `第 ${i + 1} 組${timed ? (minUnit() ? '時間' : '秒數') : '下數'}`,
         onChange: v => { if (timed) st.durationSec = Math.round(v); else st.reps = Math.round(v); onChange(false); } }),
       Stepper({ value: st.weightKg || 0, step: 0.5, min: 0, max: 500, unit: '公斤', label: `第 ${i + 1} 組重量`, onChange: v => { st.weightKg = v; onChange(false); } }),
       allowDelete ? h('button', { class: 'btn btn-ghost danger btn-sm right', type: 'button', 'aria-label': `刪除第 ${i + 1} 組`, onclick: () => { item.sets.splice(i, 1); draw(); onChange(true); } }, '刪除') : null)));
@@ -6252,8 +6282,8 @@ const recWanted = exId => !!(S.settings.recSet && S.settings.recSet[exId]);
 function recWant(exId, on) { const m = { ...(S.settings.recSet || {}) }; if (on) m[exId] = true; else delete m[exId]; S.settings.recSet = m; saveSettings(); }
 /* 最後一組做完的那一行：「3 組，每組 10 下」「1 組，60 秒」；每組不一樣就照原本的寫法 */
 function wrapLine(it) {
-  const n = it.sets.length, vals = it.sets.map(x => setTimed(it, x) ? `${fmtNum(x.durationSec)} 秒` : `${fmtNum(x.reps)} 下`), ws = it.sets.map(x => x.weightKg || 0);
-  if (!n || !vals.every(v => v === vals[0]) || !ws.every(w => w === ws[0])) return setsText(it);
+  const n = it.sets.length, vals = it.sets.map(x => setTimed(it, x) ? secText(x.durationSec) : `${fmtNum(x.reps)} 下`), ws = it.sets.map(x => x.weightKg || 0);
+  if (!n || !vals.every(v => v === vals[0]) || !ws.every(w => w === ws[0])) return setsShow(it);
   return `${n} 組，${n > 1 ? '每組 ' : ''}${vals[0]}${ws[0] ? `・${fmtNum(ws[0])} 公斤` : ''}`;
 }
 const mdOf = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()}`; };
@@ -6380,7 +6410,7 @@ function viewTrain(root, logId) {
             h('h1', { class: 'tr-set' }, `第 ${n + 1} 組`),
             h('div', { class: 'tr-of' }, `共 ${Math.max(p.sets, n + 1)} 組`)),
           h('div', { class: 'tr-targets' },
-            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, '每邊') : null, h('b', null, timed ? p.durationSec : p.reps), h('span', null, timed ? '秒' : '下')),
+            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, '每邊') : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, p.reps), h('span', null, '下')]),
             w ? h('div', { class: 'tr-target' }, h('span', null, '重量'), h('b', null, fmtNum(w)), h('span', null, '公斤')) : null),
           status, tog ? h('div', { class: 'rs-row' }, main, tog) : main,
           h('div', { class: 'tr-links' }, B('btn-ghost', '看文字說明', openHelp), under)))));
@@ -6486,8 +6516,8 @@ function viewTrain(root, logId) {
         h('p', { style: 'white-space:pre-line' }, ex.description || '（沒有文字說明）'),
         ex.cues && ex.cues.length ? h('div', null, h('h3', null, '動作要點'), h('ul', { style: 'margin-top:.3rem' }, ex.cues.map(c => h('li', null, c)))) : null,
         ex.equipment ? h('div', { class: 'muted' }, '器材：' + ex.equipment) : null,
-        h('div', null, h('h3', null, '今天要做'), h('p', null, `${rxText(p)}，組間休息 ${p.restSec} 秒`)),
-        last ? h('div', { class: 'muted' }, `上次（${fmtDate(last.log.date)}）做了 ${setsText(last.item)}`) : null),
+        h('div', null, h('h3', null, '今天要做'), h('p', null, `${rxShow(p)}，組間休息 ${secText(p.restSec)}`)),
+        last ? h('div', { class: 'muted' }, `上次（${fmtDate(last.log.date)}）做了 ${setsShow(last.item)}`) : null),
     });
   }
   function openMenu() {
@@ -6496,7 +6526,7 @@ function viewTrain(root, logId) {
       body: h('div', { class: 'stack' },
         h('div', { class: 'fin-list' }, log.items.map((x, i) => h('div', { class: 'fin-row' },
           h('div', { class: 'grow' }, h('strong', null, `${i + 1}. ${x.name}`),
-            h('div', { class: 'muted small' }, x.sets.length ? '做了 ' + setsText(x) : x.actId ? '做完了' : x.skipped ? '跳過了' : '還沒做：' + (x.follow ? `跟著影片做 ${followMin(x.planned)} 分鐘` : rxText(x.planned)))),
+            h('div', { class: 'muted small' }, x.sets.length ? '做了 ' + setsShow(x) : x.actId ? '做完了' : x.skipped ? '跳過了' : '還沒做：' + (x.follow ? `跟著影片做 ${followMin(x.planned)} 分鐘` : rxShow(x.planned)))),
           i === log.cursor ? h('span', { class: 'badge blue' }, '現在在這裡') : B('btn-line btn-sm', '換到這個動作', () => { m.close(); goTo(i); })))),
         h('div', { class: 'row' }, B('btn-line', '結束今天的訓練', () => { m.close(); finishSession(false); }))),
     });
@@ -6786,7 +6816,7 @@ function viewTrain(root, logId) {
         Tile('訓練時間', fmtSpan(dur)), Tile('完成的動作', `${did.length} / ${log.items.length}`, '個'),
         Tile('總組數', sum(log.items.map(i => i.sets.length)), '組'), Tile('這次的筆記', sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), '則')),
       h('div', { class: 'card sec' }, h('h2', null, '今天做了什麼'), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
-        h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsText(it)), it.note ? h('div', { class: 'small' }, '筆記：' + it.note) : null),
+        h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, '筆記：' + it.note) : null),
         c.vid ? h('span', { class: 'badge good' }, `影片 ${c.vid} 段`) : null, c.voi ? h('span', { class: 'badge good' }, `聲音 ${c.voi} 段`) : null, c.txt ? h('span', { class: 'badge good' }, '文字 1 則') : null,
         it.sets.length && !it.unnamed ? B('btn-line btn-sm', c.vid ? '再錄一段影片' : '補錄影片', async () => {
           const meta = await openRecorder(exOf(it), { logId: log.id });
@@ -6912,7 +6942,7 @@ function LogCard(log, { open = false, onChange = () => {} } = {}) {
       const vids = (it.videoIds || []).filter(id => S.videos.has(id));
       addKids(b, h('div', { class: 'log-item' },
         h('div', { class: 'row' }, it.unnamed ? [h('b', { style: 'font-size:1.05rem' }, it.name), renameBtn(log, it, () => { draw(); onChange(); })] : h('a', { href: '#/exercise/' + it.exerciseId, style: 'font-weight:800;font-size:1.05rem' }, it.name),
-          it.planned ? h('span', { class: 'muted small' }, '計畫 ' + rxText(it.planned)) : null, !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? '跳過' : '沒有做') : null),
+          it.planned ? h('span', { class: 'muted small' }, '計畫 ' + rxShow(it.planned)) : null, !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? '跳過' : '沒有做') : null),
         it.sets.length ? SetsEditor(it, { allowDelete: true, allowAdd: true, onChange: () => { persist('logs', log); drawHead(); onChange(); } }) : null,
         vids.length ? h('div', { class: 'row' }, vids.map(id => B('btn-soft btn-sm', `這次錄的影片（${fmtTime(S.videos.get(id).recordedAt)}）`, () => openVideoModal(id)))) : null,
         it.sets.length ? note : null));
@@ -7347,7 +7377,7 @@ function viewStats(root) {
   /* 個人最佳：進這一頁（或同步進來新資料、整頁重畫）的時候算一次，之後換標籤、換日期、點來點去都用算好的；
      只有在這一頁改了紀錄（改組數、刪紀錄、刪一筆運動）才丟掉重算。hold：現在是哪一筆保持著最佳 */
   let bestMemo = null;
-  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: [...DS.logs.values()], activities: actAll(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders(b) }; } return bestMemo; };   // activities 用 actAll：Garmin 的重訓活動每日那一頁不另外畫，它自己的最佳照算
+  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: [...DS.logs.values()], activities: actAll(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders({ ...b, strength: b.strength.map(x => ({ ...x, text: bestShow(x) })) }) }; } return bestMemo; };   // hold 裡的字是畫面上的寫法（計時的照設定）   // activities 用 actAll：Garmin 的重訓活動每日那一頁不另外畫，它自己的最佳照算
   const bestsDrop = () => { bestMemo = null; };
   const bestLine = text => h('p', { class: 'rbest-line' }, starIcon(16), `個人最佳：${text}`);
   let vps = [];   // 畫面上的影片播放器，重畫或離開這一頁時要收掉
@@ -7522,7 +7552,7 @@ function viewStats(root) {
         h('p', { class: 'muted' }, `${it.sets.length} 組${ex.equipment ? `・${ex.equipment}` : ''}`), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         sec('做了幾下', h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, `第 ${i + 1} 組`),
-          h('b', null, setTimed(it, x) ? `${fmtNum(x.durationSec)} 秒` : `${fmtNum(x.reps)} 下`), h('span', null, x.weightKg ? `${fmtNum(x.weightKg)} 公斤` : ''))))),
+          h('b', null, setTimed(it, x) ? secText(x.durationSec) : `${fmtNum(x.reps)} 下`), h('span', null, x.weightKg ? `${fmtNum(x.weightKg)} 公斤` : ''))))),
         sec('示範', yd ? [yd.el, demo.title || ytSeg(demo) ? h('div', { class: 'yt-title' }, demo.title ? h('b', null, demo.title) : null, ytSeg(demo) ? h('span', { class: 'muted' }, ytSeg(demo)) : null) : null]
           : srcs.length ? illusImgs(srcs, `${ex.name}的示意照片`) : null, ex.description ? h('p', null, ex.description) : null,
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
@@ -7558,8 +7588,8 @@ function viewStats(root) {
   function sessKids(l, onItem) {
     const pt = l.planId && l.planTitle && l.planTitle !== l.sessionTitle ? l.planTitle : null;
     return [h('div', { class: 'rpanel-top' }, h('h2', null, logTitle(l)), h('p', { class: 'muted' }, sessMeta(l)), pt ? h('p', { class: 'muted' }, pt) : null),
-      h('div', { class: 'rpanel-scroll' }, h('div', { class: 'rplist' }, sessDid(l).map((i, n) => h('button', { class: 'rpitem', type: 'button', 'aria-label': `${i.name}，${setsText(i)}，打開這一次看這個動作`, onclick: () => onItem(n) },
-        h('span', { class: 'rpdot' }, icon('check', 15, 3.5)), h('div', null, h('b', null, i.name), h('span', null, setsText(i))), icon('right', 18, 2.5)))))];
+      h('div', { class: 'rpanel-scroll' }, h('div', { class: 'rplist' }, sessDid(l).map((i, n) => h('button', { class: 'rpitem', type: 'button', 'aria-label': `${i.name}，${setsShow(i)}，打開這一次看這個動作`, onclick: () => onItem(n) },
+        h('span', { class: 'rpdot' }, icon('check', 15, 3.5)), h('div', null, h('b', null, i.name), h('span', null, setsShow(i))), icon('right', 18, 2.5)))))];
   }
   /* 選到的那一筆其他運動（跑步、單車、游泳…）：右邊那一欄。時間、距離、配速、心率…紀錄裡有什麼就列什麼；只能看和刪（看別人的時候只能看）。
      back：{ label, fn }，回到那一天的清單（那一週、那個月的旁邊才有）；gone：刪掉之後要做的事 */
@@ -7597,7 +7627,7 @@ function viewStats(root) {
         work.map(l => logActLine(l, hold)));
       const itemRow = (l, i) => {
           const cls = 'rpitem' + (i.sets.length ? '' : ' off'), kids = [h('span', { class: 'rpdot' }, i.sets.length ? icon('check', 15, 3.5) : null),
-            h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsText(i) : i.skipped ? '跳過' : '沒有做'))];
+            h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsShow(i) : i.skipped ? '跳過' : '沒有做'))];
           if (i.unnamed && !ro) return h('button', { class: cls, type: 'button', 'aria-label': `「${i.name}」改成哪個動作`, onclick: () => openRename(l, i, () => { bestsDrop(); draw(); }) }, kids, icon('edit', 18, 2.4));   // 未辨識的動作：點了改名稱
           return !ro && !i.unnamed && S.exercises.has(i.exerciseId) ? h('a', { class: cls, href: '#/exercise/' + i.exerciseId, 'aria-label': `${i.name}的詳細資訊` }, kids, icon('right', 18, 2.5)) : h('div', { class: cls }, kids);
         };
@@ -7753,7 +7783,8 @@ function viewStats(root) {
     const weighted = recs.some(r => r.item.sets.some(x => x.weightKg));
     const capUnit = weighted ? `${unit} × 公斤` : timed ? '秒數' : '下數';
     const newest = recs[0], b = total(newest.item), maxW = Math.max(0, ...newest.item.sets.map(x => x.weightKg || 0));
-    const sub = `最近一次是 ${fmtDate(newest.log.date)}：${newest.item.sets.length} 組，一共 ${fmtNum(b)} ${unit}${maxW ? `，拿 ${fmtNum(maxW)} 公斤` : ''}。`;
+    const amtText = v => timed ? secText(v) : `${fmtNum(v)} ${unit}`;
+    const sub = `最近一次是 ${fmtDate(newest.log.date)}：${newest.item.sets.length} 組，一共 ${amtText(b)}${maxW ? `，拿 ${fmtNum(maxW)} 公斤` : ''}。`;
     let cols, cap;
     if (st.by === 'weight') {
       const m = new Map();
@@ -7761,10 +7792,10 @@ function viewStats(root) {
         const w = x.weightKg || 0, g = m.get(w) || { w, v: 0, sets: 0, count: 0 };
         g.v += amt(r.item, x) * (w || 1); g.sets++; g.count += amt(r.item, x); m.set(w, g);
       }
-      cols = [...m.values()].sort((p, q) => p.w - q.w).map(g => { const label = g.w ? `${fmtNum(g.w)} 公斤` : '沒拿重量'; return { v: g.v, label, tip: [`${label}・${name}`, `${g.sets} 組，一共 ${fmtNum(g.count)} ${unit}`] }; });
+      cols = [...m.values()].sort((p, q) => p.w - q.w).map(g => { const label = g.w ? `${fmtNum(g.w)} 公斤` : '沒拿重量'; return { v: g.v, label, tip: [`${label}・${name}`, `${g.sets} 組，一共 ${amtText(g.count)}`] }; });
       cap = `每種重量累積的訓練容量（${capUnit}）`;
     } else {
-      cols = recs.slice(0, 8).reverse().map(r => ({ v: sum(r.item.sets.map(x => amt(r.item, x) * (x.weightKg || 1))), label: md(toDate(r.log.date)), tip: [`${fmtDate(r.log.date)}・${name}`, setsText(r.item)] }));
+      cols = recs.slice(0, 8).reverse().map(r => ({ v: sum(r.item.sets.map(x => amt(r.item, x) * (x.weightKg || 1))), label: md(toDate(r.log.date)), tip: [`${fmtDate(r.log.date)}・${name}`, setsShow(r.item)] }));
       cap = `${recs.length > 8 ? '最近 8 次' : '每一次'}的訓練容量（${capUnit}）`;
     }
     const maxV = Math.max(1, ...cols.map(c => c.v));
@@ -7782,7 +7813,7 @@ function viewStats(root) {
         !ro && S.exercises.has(id) ? h('a', { class: 'rlink', href: '#/exercise/' + id }, '看這個動作的所有筆記') : null),
       st.detail ? h('div', { class: 'scroll-x' }, h('table', { class: 'tbl' },
         h('thead', null, h('tr', null, ['日期', '實際完成', '筆記'].map(t => h('th', null, t)))),
-        h('tbody', null, recs.map(r => h('tr', null, h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, setsText(r.item)), h('td', null, r.item.note || '')))))) : null));
+        h('tbody', null, recs.map(r => h('tr', null, h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, setsShow(r.item)), h('td', null, r.item.note || '')))))) : null));
   }
 
   /* 各個動作：圓球圖。沒有另外選的話，右邊顯示最近做過、量最多的那個動作 */
@@ -7878,7 +7909,7 @@ function viewStats(root) {
     const groups = b.activities.map(g => ({ type: g.type, name: g.name, how: HOW[g.type] || null,
       rows: g.rows.filter(r => actBy.has(r.id)).map(r => ({ k: `a:${g.type}:${r.key}`, label: r.label, text: r.text, date: r.date, what: `${g.name} ${r.label}`, group: g.name, a: actBy.get(r.id) })) })).filter(g => g.rows.length);
     const strength = b.strength.slice().sort((p, q) => String(q.date).localeCompare(String(p.date)) || String(p.name).localeCompare(String(q.name), 'zh-Hant'))
-      .map(x => ({ k: `s:${x.exerciseId}`, label: x.name, text: x.text, date: x.date, what: x.name, s: x }));
+      .map(x => ({ k: `s:${x.exerciseId}`, label: x.name, text: bestShow(x), date: x.date, what: x.name, s: x }));
     const all = [...groups.flatMap(g => g.rows), ...strength];
     if (!all.length) { addKids(body, big('', '還沒有個人最佳', '')); return; }
     const newest = all.reduce((p, q) => (String(q.date) > String(p.date) ? q : p));
@@ -7913,10 +7944,10 @@ function viewStats(root) {
         return x.kind === 'weight' ? w === x.value && n === (x.reps != null ? x.reps : x.durationSec) && sec(t) === (x.durationSec != null) : x.kind === 'reps' ? !sec(t) && n === x.value : n === x.value; };
       const it = mine.find(i => i.sets.some(isBest)) || mine[0] || null, at = it ? it.sets.findIndex(isBest) : -1;
       return [
-        h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, x.name), h('h2', null, x.text), h('p', { class: 'muted' }, `${dateText(x.date)}${log && log.sessionTitle ? `・${logTitle(log)}` : ''}`)),
+        h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, x.name), h('h2', null, bestShow(x)), h('p', { class: 'muted' }, `${dateText(x.date)}${log && log.sessionTitle ? `・${logTitle(log)}` : ''}`)),
         h('div', { class: 'rpanel-scroll' },
           it ? h('section', { class: 'rsec' }, h('h3', null, '這一次的每一組'), h('div', { class: 'rsets' }, it.sets.map((t, i) => h('div', { class: 'rset' + (i === at ? ' best' : '') }, h('span', null, `第 ${i + 1} 組`),
-            h('b', null, sec(t) ? `${fmtNum(t.durationSec)} 秒` : `${fmtNum(t.reps)} 下`), h('span', null, t.weightKg ? `${fmtNum(t.weightKg)} 公斤` : '', i === at ? h('span', { class: 'rbest-mark', role: 'img', 'aria-label': '個人最佳' }, starIcon(15)) : null))))) : null,
+            h('b', null, sec(t) ? secText(t.durationSec) : `${fmtNum(t.reps)} 下`), h('span', null, t.weightKg ? `${fmtNum(t.weightKg)} 公斤` : '', i === at ? h('span', { class: 'rbest-mark', role: 'img', 'aria-label': '個人最佳' }, starIcon(15)) : null))))) : null,
           it && it.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, it.note)) : null,
           h('div', { class: 'rlinks' }, dayLink(r), !ro && S.exercises.has(x.exerciseId) ? h('a', { class: 'rlink', href: '#/exercise/' + x.exerciseId }, '看這個動作的所有筆記') : null))];
     }
@@ -8403,7 +8434,8 @@ function viewSettings(root) {
   addKids(root, h('div', { class: 'card' }, h('h2', null, '顯示與提示'),
     line('字的大小', null, Seg([['m', '標準'], ['l', '大'], ['xl', '特大']], S.settings.fontScale, v => set('fontScale', v))),
     line('提示音', null, h('div', { class: 'row' }, onoff('sound'), B('btn-line btn-sm', '試聽', () => { const was = S.settings.sound; S.settings.sound = true; whistle(); S.settings.sound = was; }))),
-    line('開始做動作時自動播放示範', null, onoff('autoplayDemo'))));
+    line('開始做動作時自動播放示範', null, onoff('autoplayDemo')),
+    line('時間', null, Seg([['min', '超過一分鐘寫分鐘'], ['sec', '都寫秒']], minUnit() ? 'min' : 'sec', v => set('timeUnit', v)))));
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, '錄影'),
     line('錄影前倒數', null, Seg([[0, '不倒數'], [3, '3 秒'], [5, '5 秒'], [10, '10 秒']], S.settings.recCountdown, v => set('recCountdown', v))),
     line('最長錄影時間', null, Seg([[60, '1 分鐘'], [120, '2 分鐘'], [180, '3 分鐘']], recMax(), v => set('recMaxSec', v)))));
