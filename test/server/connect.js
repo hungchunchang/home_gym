@@ -403,7 +403,7 @@ async function unit(D) {
     && ['Optional', 'add_plan works without it', 'It is not needed just to save a plan'].every(t => guideD.includes(t)) && /not needed before add_plan/.test(byName.list_exercises.description)
     && !tools.some(x => /Call this before add_plan|see get_guide or list_exercises|call get_guide first/i.test(JSON.stringify(x)))
     && eq(Object.keys(sen.inputSchema.properties), ['exercise', 'add', 'remove', 'same_as', 'not_same']) && eq(sen.inputSchema.required, ['exercise']) && sen.inputSchema.properties.add.type === 'array' && sen.inputSchema.properties.add.maxItems === 20 && sen.inputSchema.properties.not_same.type === 'boolean'
-    && /own exercise library/.test(sen.description) && /Nothing in the plans or records is rewritten/.test(sen.description) && /ask instead of guessing/.test(sen.description) && tools[tools.length - 2].name === 'set_exercise_names', [addD, guideD]);
+    && /own exercise library/.test(sen.description) && /Nothing in the plans or records is rewritten/.test(sen.description) && /ask instead of guessing/.test(sen.description) && tools[tools.length - 3].name === 'set_exercise_names', [addD, guideD]);
   const sed = byName.set_exercise_demo;
   check('P8e set_exercise_demo: the exercise, a YouTube address (with from and to for a segment) or clear; it says to use only an address the person gave and that the app plays it only when pressed',
     eq(Object.keys(sed.inputSchema.properties), ['exercise', 'url', 'from', 'to', 'clear']) && eq(sed.inputSchema.required, ['exercise']) && sed.inputSchema.properties.clear.type === 'boolean' && sed.inputSchema.properties.from.type === 'integer'
@@ -531,11 +531,11 @@ async function unit(D) {
     secOf(gOther, 'Planning for someone else').includes('only they can read them') && secOf(gOther, 'Planning for someone else').includes('do not save it with save_plan_needs') && !gOther.includes('## Their own pre-exercise self-check') && !gOther.includes('keep what they said with save_plan_needs')
     && gNone.includes('When they answer, keep what they said with save_plan_needs (everything but their health), so they are not asked again next time.') && !gNone.includes('## Planning for someone else'), gOther.slice(0, 1600));
   const spn = byName.save_plan_needs;
-  check('P13h save_plan_needs writes, takes the seven items (no health) and clear, says not to write illnesses or medicines and that only the person can read them; it is the last tool',
+  check('P13h save_plan_needs writes, takes the seven items (no health) and clear, says not to write illnesses or medicines and that only the person can read them; it comes right before set_exercise_demo, the last tool',
     eq(Object.keys(spn.inputSchema.properties), ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change', 'clear']) && !spn.inputSchema.required && eq(spn.inputSchema.properties.clear.items.enum, ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change', 'all'])
     && ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'].every(k => spn.inputSchema.properties[k].type === 'string' && spn.inputSchema.properties[k].maxLength === 300)
     && spn.annotations.readOnlyHint === false && spn.annotations.destructiveHint === false && ['Their health is not kept here', 'Do not write illnesses, diagnoses or medicines into any field', 'Only the person can read these, not family or coaches'].every(t => spn.description.includes(t))
-    && tools[tools.length - 1].name === 'save_plan_needs', spn);
+    && tools[tools.length - 2].name === 'save_plan_needs', spn);
   actionResult = { saved: true, needs: { who: { t: 'x', at: '2026-12-09' }, goal: { t: 'y', at: '2026-12-09' } }, removed: ['gear'] }; const sp1 = (await tool(A, 'save_plan_needs', { who: 'x', goal: 'y', clear: ['gear'] })).j.result.content[0].text;
   actionResult = { saved: true, needs: {}, removed: ['who', 'goal'] }; const sp2 = (await tool(A, 'save_plan_needs', { clear: ['all'] })).j.result.content[0].text;
   calls.length = 0; const sp3 = await tool(A, 'save_plan_needs', { health: '高血壓' }), sp4 = await tool(A, 'save_plan_needs', {});
