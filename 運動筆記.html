@@ -1109,10 +1109,10 @@ const intOf = v => { const n = Number(v); return (v === '' || v == null || typeo
 
 /* ---------- IndexedDB ---------- */
 let _db = null;
-function openDB() {
+function openDB(name = APP.dbName) {
   return new Promise((res, rej) => {
     let r;
-    try { r = indexedDB.open(APP.dbName, 2); } catch (e) { rej(e); return; }   // 版本 2：多了 activities（課表以外的運動）
+    try { r = indexedDB.open(name, 2); } catch (e) { rej(e); return; }   // 版本 2：多了 activities（課表以外的運動）
     r.onupgradeneeded = () => {
       const d = r.result;
       for (const n of ['exercises', 'plans', 'logs', 'videos', 'activities']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' });
@@ -1123,10 +1123,11 @@ function openDB() {
     r.onblocked = () => setTimeout(() => rej(new Error('請先關掉其他開著這個網頁的分頁，再重新整理')), 4000);   // 別的分頁還開著舊版、沒有讓出資料庫：不要一直空白地等
   });
 }
-function idb(store, mode, fn) {
+function idb(store, mode, fn) { return idbOn(_db, store, mode, fn); }
+function idbOn(d, store, mode, fn) {
   return new Promise((res, rej) => {
     let t, req;
-    try { t = _db.transaction(store, mode); req = fn(t.objectStore(store)); } catch (e) { rej(e); return; }
+    try { t = d.transaction(store, mode); req = fn(t.objectStore(store)); } catch (e) { rej(e); return; }
     t.oncomplete = () => res(req ? req.result : undefined);
     t.onerror = () => rej(t.error || new Error('資料庫錯誤'));
     t.onabort = () => rej(t.error || new Error('資料庫寫入中斷（可能是空間不足）'));
@@ -1140,6 +1141,82 @@ const DB = {
   del: (st, k) => idb(st, 'readwrite', o => o.delete(k)).then(r => { dbTouched(st, k, null, true); return r; }),
   clear: st => idb(st, 'readwrite', o => o.clear()),
 };
+
+/* ---------- 這台裝置上的資料：每個帳號一份 ----------
+   APP.dbName 那一份：第一個在這台裝置登入的帳號的（kv 的 cloudUser 記著是誰）。還沒有人登入過的話，它是沒登入時用的，第一個登入的帳號接手（照舊整份傳上去）。
+   其他帳號：各自一份（APP.dbName + ':' + 帳號代號），第一次在這台裝置登入時開，從雲端同步下來，之後照常同步。
+   APP.dbName 那一份已經是某個帳號的話，沒登入的時候用另外一份（APP.dbName + ':out'），不會併進任何帳號。
+   用之前先對過帳號：上次登入的是誰（沒登入是 ''）記在 localStorage，打開網頁時照它挑哪一份（第一個畫面不用等雲端）；雲端說的是別人，就換成那個人的那一份 */
+const ACCT_KEY = 'exercise-notes-account';
+const dbAcct = { name: APP.dbName, id: '', moving: false, chain: Promise.resolve() };
+function acctGet() { try { return localStorage.getItem(ACCT_KEY); } catch (e) { return null; } }
+function acctSet(id) { try { localStorage.setItem(ACCT_KEY, id || ''); } catch (e) { /* 記不住：下次打開照預設那一份記的判斷 */ } }
+/* 只屬於某一份的設定（存在 localStorage 的）：預設那一份照舊，其他的在後面加上是哪一份 */
+const acctKey = base => base + dbAcct.name.slice(APP.dbName.length);
+/* 預設那一份 kv 裡的一個值（現在用的不是它的話，開來讀完就關） */
+async function homeKv(k) {
+  const d = dbAcct.name === APP.dbName && _db ? _db : await openDB(APP.dbName);
+  try { return await idbOn(d, 'kv', 'readonly', o => o.get(k)); } finally { if (d !== _db) d.close(); }
+}
+/* 這個帳號（'' 是沒登入）在這台裝置上用哪一份 */
+async function acctDbName(id) {
+  const own = await homeKv('cloudUser').catch(() => null);
+  return !own || own === id ? APP.dbName : APP.dbName + ':' + (id || 'out');
+}
+/* 打開網頁時：上次登入的是誰。從還沒有分開的版本換過來的（沒記過）：照預設那一份記的「上次登入的是誰」 */
+async function acctBootName() {
+  if (!CLOUD_OK) return APP.dbName;
+  let id = acctGet();
+  if (id == null) { const seen = await homeKv('cloudSeen').catch(() => null); id = seen && seen.uid ? String(seen.uid) : ''; acctSet(id); }
+  dbAcct.id = id;
+  return acctDbName(id);
+}
+/* 換成這個帳號的那一份（一次換一個，照順序）。回傳有沒有換 */
+function acctUse(id) { const p = dbAcct.chain.then(() => acctMove(id, false)); dbAcct.chain = p.catch(() => {}); return p; }
+/* 訓練進行中不換：等訓練結束（做到一半的紀錄要存在原本那個人的那一份） */
+const acctFree = () => new Promise(res => {
+  const busy = () => document.body.classList.contains('in-train');
+  if (!busy()) { res(); return; }
+  const mo = new MutationObserver(() => { if (!busy()) { mo.disconnect(); res(); } });
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+});
+async function acctMove(id, boot) {
+  acctSet(id);
+  const name = await acctDbName(id);
+  if (name === dbAcct.name) { dbAcct.id = id; return false; }
+  if (!boot) {
+    await acctFree();
+    dbAcct.moving = true;   // 換的這一下不同步、不記「上一個帳號」
+    clearTimeout(cloud.pushT); clearTimeout(cloud.saveT); clearTimeout(cloud.retryT);
+    await Promise.all([cloud.busy, cloudInboxBusy, cloudLinksBusy].map(p => p && p.catch(() => {})));   // 正在同步的：讓它在原本那一份做完
+    await cloudSaveState();   // 上一個帳號還沒傳上去的，留在它那一份，下次它登入再傳
+    if (vdir.timer) { clearTimeout(vdir.timer); vdir.timer = null; await vdirSave().catch(e => console.error(e)); }
+    for (const p of [vdir.busy, vdir.saving]) if (p) await p.catch(() => {});
+  }
+  const old = _db; _db = null;
+  try { if (old) old.close(); } catch (e) { /* ignore */ }
+  try { _db = await openDB(name); } catch (e) { dbAcct.moving = false; throw e; }
+  const mine = _db; _db.onversionchange = () => { try { mine.close(); } catch (e) { /* ignore */ } };
+  dbAcct.name = name; dbAcct.id = id;
+  await cloudLoadState();
+  if (!boot) {
+    await loadAll(); applySettings();
+    await migrateSchedule().catch(e => console.error(e));
+    DS = S; statsState.who = null; _dev = null;
+    for (const u of urlCache.values()) URL.revokeObjectURL(u);
+    urlCache.clear();
+    Object.assign(vdir, { h: null, state: 'none', savedAt: null, busy: null, saving: null, timer: null }); vdir.dropped.clear();
+    await vdirLoad().catch(e => console.error(e));
+  }
+  dbAcct.moving = false;
+  return true;
+}
+/* 換了一份之後：畫面整個重畫（開著的視窗收掉；正在編輯課表的話回首頁） */
+function acctPaint() {
+  while (modalStack.length) modalStack[modalStack.length - 1].close();
+  if (/^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)) { location.hash = '#/'; return; }
+  refresh();
+}
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
 const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, needs: null, ai: null };
@@ -2176,7 +2253,7 @@ function cloudLinkRows(line, off) {
 }
 /* 沒連上的時候：過一下自己再試（5 秒、15 秒、45 秒，之後每兩分鐘） */
 function cloudRetry(fn) { clearTimeout(cloud.retryT); cloud.retryT = setTimeout(fn, [5000, 15000, 45000][cloud.tries++] || 120000); }
-const cloudSyncLabel = () => !cloud.sync ? '這台裝置的紀錄是另一個帳號的，不會同步' : cloud.err ? '沒有同步成功' : cloud.lastSync ? fmtDateTime(cloud.lastSync) : '同步中…';
+const cloudSyncLabel = () => cloud.err || !cloud.sync ? '沒有同步成功' : cloud.lastSync ? fmtDateTime(cloud.lastSync) : '同步中…';
 function cloudSyncText() { const el = document.querySelector('#cloud-sync'); if (el && cloud.state === 'in' && cloud.member) el.textContent = cloudSyncLabel(); }
 const cloudSaveState = () => Promise.all([rawPut('kv', Object.fromEntries(cloud.dirty), 'cloudDirty'), rawPut('kv', cloud.cursor, 'cloudCursor')]).catch(e => console.error(e));
 /* 資料有改（DB.put、DB.del 會叫到這裡）：記下來，過兩秒上傳 */
@@ -2211,6 +2288,7 @@ function cloudGroups() {
   return out;
 }
 function cloudRemember() {
+  if (dbAcct.moving) return Promise.resolve();   // 正在換成別的帳號的那一份：不記
   const u = cloud.user;
   cloud.seen = u ? { uid: u.uid, email: u.email || '', name: cloud.name, member: cloud.member, people: cloud.member ? cloud.people.map(p => ({ uid: p.uid, name: p.name, email: p.email, days: p.days || [] })) : [],
     rooms: cloud.member ? cloud.rooms : [], invites: cloud.member ? cloud.invites : [], fams: cloud.member ? cloud.fams : [], famIn: cloud.member ? cloud.famIn : [], famOut: cloud.member ? cloud.famOut : [] } : null;
@@ -2238,21 +2316,23 @@ function cloudAccount() {
     actions: [B('btn-line', '設定', () => { m.close(); location.hash = '#/settings'; }), B('btn-line', '登出', () => { m.close(); cloudSignOut(); })] });
 }
 /* 打開網頁、畫第一個畫面之前：把上次存的狀態讀回來（要上傳的清單、同步到哪裡、上次登入的是誰和家人有誰） */
+/* 現在用的那一份裡，跟雲端有關的狀態：要上傳的清單、同步到哪裡、上次登入的是誰和看得到誰（要跟這一份是誰的對得上） */
+async function cloudLoadState() {
+  const [d, c, seen, auto, links, host, skip] = await Promise.all(['cloudDirty', 'cloudCursor', 'cloudSeen', 'roomsAuto', 'cloudLinks', 'cloudHost', 'aboutSkip'].map(k => DB.get('kv', k).catch(() => null)));
+  cloud.dirty = new Map(d && typeof d === 'object' ? Object.entries(d) : []);
+  cloud.cursor = c && typeof c === 'object' ? c : {};
+  cloud.seen = seen && seen.uid && Array.isArray(seen.people) && String(seen.uid) === dbAcct.id ? seen : null;
+  cloud.links = links && cloud.seen && links.uid === cloud.seen.uid ? links : null;
+  if (host === 'on' || host === 'off') cloud.host = host; else if (cloud.host) rawPut('kv', cloud.host, 'cloudHost').catch(e => console.error(e));   // 新開的一份：照現在知道的記下來
+  cloud.skip = skip === true;   // 沒登入的時候按過「先不登入，直接用」
+  /* 這一份是不是從還沒有教室的版本換過來的：是的話記下是哪個帳號，登入之後把以前的家人名單接上（見 cloudPeople） */
+  if (auto == null) { cloud.auto = cloud.seen && cloud.seen.member && !Array.isArray(cloud.seen.rooms) ? cloud.seen.uid : null; await rawPut('kv', cloud.auto || 'no', 'roomsAuto'); }
+  else cloud.auto = auto === 'no' || auto === 'done' ? null : auto;
+}
 async function cloudBoot() {
   if (!CLOUD_OK) { cloudTabs(); return; }
   cloudLoginBack();
-  try {
-    const d = await DB.get('kv', 'cloudDirty'), c = await DB.get('kv', 'cloudCursor'), seen = await DB.get('kv', 'cloudSeen'), auto = await DB.get('kv', 'roomsAuto'), links = await DB.get('kv', 'cloudLinks');
-    cloud.host = await DB.get('kv', 'cloudHost');
-    cloud.skip = (await DB.get('kv', 'aboutSkip')) === true;   // 這台裝置按過「先不登入，直接用」
-    if (d && typeof d === 'object') for (const [k, v] of Object.entries(d)) if (!cloud.dirty.has(k)) cloud.dirty.set(k, v);
-    if (c && typeof c === 'object') cloud.cursor = c;
-    if (seen && seen.uid && Array.isArray(seen.people)) cloud.seen = seen;
-    if (links && cloud.seen && links.uid === cloud.seen.uid) cloud.links = links;
-    /* 這台裝置是不是從還沒有教室的版本換過來的：是的話記下是哪個帳號，登入之後把以前的家人名單接上（見 cloudPeople） */
-    if (auto == null) { cloud.auto = cloud.seen && cloud.seen.member && !Array.isArray(cloud.seen.rooms) ? cloud.seen.uid : null; await rawPut('kv', cloud.auto || 'no', 'roomsAuto'); }
-    else cloud.auto = auto === 'no' || auto === 'done' ? null : auto;
-  } catch (e) { console.error(e); }
+  try { await cloudLoadState(); } catch (e) { console.error(e); }
   /* 這個網址後面有沒有雲端：來過的照上次的答案先畫；第一次來的等答案（多半已經回來了，最多等三秒），帳號按鈕才不會先出現又收掉。
      上次沒有人登入、而第一個畫面是說明（或是會先顯示說明的首頁）的時候也等：要知道現在有沒有人登入，才不會先畫出說明、馬上又換掉（剛登入完回來的時候就是這樣） */
   let host = cloud.host, me;
@@ -2261,7 +2341,11 @@ async function cloudBoot() {
     me = await Promise.race([cloud.hello.then(r => r || false, () => null), new Promise(r => setTimeout(r, 3000, null))]);
   if (host !== 'on' && host !== 'off') host = me == null ? null : me ? 'on' : 'off';
   if (host === 'off') { CLOUD_OK = false; cloud.state = 'off'; cloudTabs(); return; }   // 答案由 cloudStart 記下來
-  if (me) cloud.peek = me.user ? 'in' : 'out';
+  if (me) {
+    cloud.peek = me.user ? 'in' : 'out';
+    const id = me.user && me.user.uid ? String(me.user.uid) : '';
+    if (id !== dbAcct.id) try { await acctMove(id, true); } catch (e) { console.error(e); }   // 已經知道現在登入的是誰、跟上次不一樣：第一個畫面之前就換成那個人的那一份
+  }
   document.body.classList.add('has-acct'); document.querySelector('#acctbar').hidden = false; document.querySelector('#acct-slot').hidden = false;
   cloudChip(); cloudTabs();
 }
@@ -2296,13 +2380,16 @@ function cloudEnter(u) {
   });
 }
 /* 登入、登出之後 */
+let cloudGen = 0;
 async function cloudAuth(u) {
+  const g = ++cloudGen, moved = await acctUse(u ? u.uid : '');   // 這台裝置上換成這個帳號的那一份（沒登入的話，沒登入的那一份）
+  if (g !== cloudGen) return;   // 等的時候又換了人
   const was = u && cloud.seen && cloud.seen.uid === u.uid ? cloud.seen : null;   // 同一個人：家人先沿用上次看到的，讀到新的再換
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
     sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null });
   cloud.cache.clear(); statsState.who = null;
-  if (!u) { cloud.state = 'out'; await cloudRemember(); cloudPaint(); return; }
+  if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
   if (cloud.auto === u.uid) {
     try { const sn = await cloudWait(cloud.fb.getDoc(cloud.fb.doc(cloud.db, 'family', 'main'))); if (sn.exists()) { cloud.fam = sn.data(); cloud.owner = cloud.fam.owner === u.uid; } }
@@ -2311,7 +2398,8 @@ async function cloudAuth(u) {
   }
   cloud.member = true;   // member＝可以用雲端：Google 登入成功就可以（以前要在家人名單裡）
   cloud.state = 'in'; cloudChip(); cloudTabs();
-  /* 這台裝置上的紀錄跟哪個帳號走：第一個登入的那個。之後換別的帳號登入，只能看家人，不會把這裡的紀錄傳到那個帳號 */
+  if (moved) acctPaint();   // 名字換好了，畫面才換成這個人的資料
+  /* 這一份是誰的：還沒有的話就是這個帳號的（原本在這一份裡的資料全部傳上去）。不是這個帳號的（不會發生：acctUse 挑的就是它的那一份）就不同步 */
   const bound = await DB.get('kv', 'cloudUser').catch(() => null);
   if (!bound) {
     await rawPut('kv', u.uid, 'cloudUser');
@@ -2325,6 +2413,7 @@ async function cloudAuth(u) {
   catch (e) { console.error(e); if (cloud.user !== u) return; cloud.roomsErr = e; if (!cloud.name) cloud.name = u.displayName || (u.email || '').split('@')[0]; cloudChip(); }
   cloudPaint();
   await cloudSync();
+  if (g !== cloudGen) return;
   if (!cloud.profiled && await cloudProfile()) cloudPaint();
 }
 /* ---------- 教室：教練指派課表給學生 ----------
@@ -2463,7 +2552,7 @@ const cloudSignOut = () => cloud.fb.signOut(cloud.auth).catch(e => { console.err
 /* 同步：先把雲端比較新的拿下來，再把這裡改過的傳上去。訓練進行中只傳不拿（拿下來會重畫畫面） */
 function cloudSync() { return cloud.busy || (cloud.busy = cloudSyncRun().finally(() => { cloud.busy = null; })); }
 async function cloudSyncRun() {
-  if (cloud.state !== 'in' || !cloud.sync) return;
+  if (cloud.state !== 'in' || !cloud.sync || dbAcct.moving) return;
   clearTimeout(cloud.retryT);
   try {
     const training = document.body.classList.contains('in-train');
@@ -2540,6 +2629,7 @@ async function cloudPush() {
 }
 /* 自己那一份簡介：名字、最近哪幾天有運動（家人頁的卡片只讀這一份，不用把每個人的紀錄全部讀下來） */
 async function cloudProfile() {
+  if (dbAcct.moving) return false;
   const { doc, setDoc, serverTimestamp } = cloud.fb, u = cloud.user;
   const mine = { name: cloud.name, email: (u.email || '').toLowerCase(), photo: u.photoURL || null };
   if (cloud.sync) mine.days = [...new Set([...[...S.logs.values()].filter(logHasWork).map(l => l.date), ...[...S.activities.values()].map(a => a && a.date).filter(isYmd)])].sort().slice(-200);   // 有做課表、或有其他運動的日子
@@ -2616,8 +2706,10 @@ async function roomDo(fn, okMsg) {
 }
 /* 舊的「家人」教室（rooms/family，大家互相看得到）：以前的版本從家人名單開的。裡面的人兩兩變成家人，搬好就收掉（見 cloudPeople） */
 const isOldFam = r => !!r && r.id === 'family' && r.open === true;
-/* 讀我的教室、家人、邀請、看得到的人 */
-async function cloudPeople() {
+/* 讀我的教室、家人、邀請、看得到的人。一次只跑一個，照順序（同時跑兩個的話，搬舊的「家人」教室那幾步會做兩次） */
+let cloudPeopleQ = Promise.resolve();
+function cloudPeople() { const p = cloudPeopleQ.then(cloudPeopleRun, cloudPeopleRun); cloudPeopleQ = p.catch(() => {}); return p; }
+async function cloudPeopleRun() {
   const { collection, query, where, getDocs, getDoc, addDoc, deleteDoc, doc, writeBatch, serverTimestamp } = cloud.fb, u = cloud.user, me = u.uid, email = (u.email || '').toLowerCase();
   const col = collection(cloud.db, 'rooms'), inv = collection(cloud.db, 'faminv'), now = Date.now();
   const profile = async x => { try { const sn = await cloudWait(getDoc(doc(cloud.db, 'users', x))); return sn.exists() ? { uid: x, name: '', days: [], ...sn.data() } : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } };
@@ -2886,7 +2978,7 @@ function viewConnect(root) {
     for (const b of all) b.disabled = true;
     try { await cloudWait(cloudApi('POST', '/auth/logout', {})); }
     catch (e) { console.error(e); for (const b of all) b.disabled = false; toast('沒有成功，請再試一次', 'err'); return; }
-    cloud.links = null; cloud.seen = null;
+    cloud.links = null; cloud.seen = null; acctSet('');   // 回來的時候先開沒登入的那一份，雲端說是誰再換成那個人的
     await Promise.all([rawDel('kv', 'cloudLinks'), rawDel('kv', 'cloudSeen')].map(p => p.catch(e => console.error(e))));
     cloudSignIn();
   };
@@ -3590,7 +3682,7 @@ function openCatalogPicker(ex, onDone) {
 async function importInbox() {
   const inbox = Array.isArray(window.PLAN_INBOX) ? window.PLAN_INBOX : [];
   if (!inbox.length) return;
-  const KEY = 'exercise-notes-inbox-done';
+  const KEY = acctKey('exercise-notes-inbox-done');
   let done = [];
   try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { /* ignore */ }
   if (!Array.isArray(done)) done = [];
@@ -3616,7 +3708,7 @@ async function importInbox() {
 async function importDoneInbox() {
   const inbox = Array.isArray(window.DONE_INBOX) ? window.DONE_INBOX : [];
   if (!inbox.length) return;
-  const KEY = 'exercise-notes-done-inbox';
+  const KEY = acctKey('exercise-notes-done-inbox');
   let done = [];
   try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { /* ignore */ }
   if (!Array.isArray(done)) done = [];
@@ -3754,7 +3846,7 @@ async function migrateSchedule() {
 async function importTrainInbox() {
   const inbox = Array.isArray(window.TRAIN_INBOX) ? window.TRAIN_INBOX : [];
   if (!inbox.length) return;
-  const KEY = 'exercise-notes-train-inbox';
+  const KEY = acctKey('exercise-notes-train-inbox');
   let done = [];
   try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { /* ignore */ }
   if (!Array.isArray(done)) done = [];
@@ -6635,7 +6727,7 @@ function viewSettings(root) {
       const inp = h('input', { class: 'input', type: 'text', placeholder: '全部刪除', 'data-focus': '', 'aria-label': '請輸入「全部刪除」' });
       const m = openModal({
         title: '清除全部資料？',
-        body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, `會永久刪除 ${S.videos.size} 段影片、${S.logs.size} 筆訓練紀錄、${S.activities.size ? `${S.activities.size} 筆其他運動、` : ''}${S.plans.size} 份課表和 ${S.exercises.size} 個動作，無法復原。${[...S.videos.values()].some(v => v.file) ? '\n影片資料夾裡的影片檔也會刪除。' : ''}${cloud.state === 'in' ? '\n雲端上的紀錄不會刪除；這台裝置會登出。' : ''}\n確定的話，請在下面輸入「全部刪除」。`), inp),
+        body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, `會永久刪除 ${S.videos.size} 段影片、${S.logs.size} 筆訓練紀錄、${S.activities.size ? `${S.activities.size} 筆其他運動、` : ''}${S.plans.size} 份課表和 ${S.exercises.size} 個動作，無法復原。${[...S.videos.values()].some(v => v.file) ? '\n影片資料夾裡的影片檔也會刪除。' : ''}${cloud.state === 'in' ? '\n只刪這個帳號在這台裝置上的資料。雲端上的紀錄不會刪除；這台裝置會登出。' : dbAcct.name !== APP.dbName ? '\n在這台裝置登入過的帳號，它們的資料不會刪除。' : ''}\n確定的話，請在下面輸入「全部刪除」。`), inp),
         actions: [B('btn-line btn-lg', '取消', () => m.close()), B('btn-danger btn-lg', '永久刪除', async () => {
           if (inp.value.trim() !== '全部刪除') { toast('請輸入「全部刪除」四個字', 'err'); inp.focus(); return; }
           clearTimeout(vdir.timer); vdir.timer = null;
@@ -6645,7 +6737,9 @@ function viewSettings(root) {
           vdir.h = null; vdir.state = 'none'; vdir.savedAt = null; _dev = null;
           clearTimeout(cloud.pushT); cloud.sync = false;   // 先停掉同步，清到一半才不會又寫回來
           if (cloud.busy) await cloud.busy.catch(() => {});
+          const own = await DB.get('kv', 'cloudUser').catch(() => null);
           for (const st of ['exercises', 'plans', 'logs', 'activities', 'videos', 'blobs', 'kv']) await DB.clear(st);
+          if (own) await rawPut('kv', own, 'cloudUser');   // 這一份是哪個帳號的：留著（不然下次別的帳號登入會接手這一份）
           clearTimeout(cloud.saveT); cloud.dirty.clear(); cloud.cursor = {};
           if (cloud.state === 'in') await cloudSignOut();   // 不登出的話，雲端的紀錄馬上又會同步回來
           for (const u of urlCache.values()) URL.revokeObjectURL(u);
@@ -6725,13 +6819,13 @@ window.addEventListener('hashchange', () => {
   syncBack();
 });
 (async function init() {
-  try { _db = await openDB(); await loadAll(); }
+  try { dbAcct.name = await acctBootName(); _db = await openDB(dbAcct.name); await cloudBoot(); await loadAll(); }   // 先挑這台裝置上是誰的那一份、對過帳號，再讀
   catch (e) {
     console.error(e);
     $('#main').replaceChildren(emptyState('沒辦法開啟資料儲存空間', '請不要用無痕（私密）視窗，並改用 Chrome 或 Edge 開啟這個檔案。' + ((e && e.message) ? `（${e.message}）` : ''), null));
     return;
   }
-  _db.onversionchange = () => { try { _db.close(); } catch (e) { /* ignore */ } };
+  { const mine = _db; _db.onversionchange = () => { try { mine.close(); } catch (e) { /* ignore */ } }; }
   applySettings();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* ignore */ }
   const photos = checkCatPhotos().catch(() => {});
@@ -6742,7 +6836,6 @@ window.addEventListener('hashchange', () => {
   if (tag == null) navMark(0); else navIdx = tag;
   $('#back-btn').prepend(icon('left', 18, 2.5));
   $('#back-btn').addEventListener('click', () => { if (navIdx > 0) history.back(); });
-  await cloudBoot();
   homeIntro = aboutFirst();
   route(false);
   syncBack();

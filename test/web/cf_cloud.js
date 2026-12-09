@@ -11,6 +11,7 @@ const PRE = `(() => { if (location.protocol !== 'http:') return;
     const tabs = document.querySelector('.rtabs'); if (tabs && f.tabsTop === undefined) { f.tabsTop = tabs.getBoundingClientRect().top; f.who = !!document.querySelector('.rwho'); f.state = st; }
     const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state2 = st; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.acct = c ? c.textContent : null; f.dis = c ? [...c.querySelectorAll('button, input')].every(b => b.disabled) : null; }
     const h1 = document.querySelector('#main h1'); if (h1 && h1.textContent === '教室' && f.fam === undefined) { f.fam = document.querySelectorAll('.fam-card').length; f.state3 = st; }
+    if (document.querySelector('#main > *') && f.data === undefined && typeof S !== 'undefined' && typeof dbAcct !== 'undefined') f.data = { logs: S.logs.size, plans: S.plans.size, db: dbAcct.name, state: st };   // 第一個畫面畫的是哪一份資料
     const chip = document.querySelector('#acct-d'), m1 = document.querySelector('#main > *'); if (chip && m1 && !document.querySelector('#acctbar').hidden && f.chip === undefined) { f.chip = chip.textContent; f.chipDis = chip.disabled; f.mainTop = m1.getBoundingClientRect().top; f.chipState = st; }
   }).observe(document, { childList: true, subtree: true }); })();`;
 let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
@@ -140,15 +141,53 @@ const HELP = () => {
   st = await A.ev(() => __fam());
   check('C6 the name others see can be changed in settings', st.cards[1] && st.cards[1].name === '爸爸', st.cards);
 
-  // ---------- C7 同一台裝置換另一個帳號登入 ----------
-  const beforeB = (await admin(`users/${uidB}/logs`)).length;
-  await A2.ev(async () => { document.querySelector('#acct-d').click(); await __t.click('登出', await __modal()); await __settle(); });
+  // ---------- C7 同一台裝置換另一個帳號登入：每個帳號一份，用之前先對過是誰的 ----------
+  const TITLE = '測試課表：本週三個新動作', DB0 = await A2.ev(() => APP.dbName);
+  const aIds = (await admin(`users/${uidA}/logs`)).map(x => x.data.id), beforeB = (await admin(`users/${uidB}/logs`)).length;
+  const noteOf = async (uid, id) => { const x = (await admin(`users/${uid}/logs`)).find(r => r.data.id === id); return x ? JSON.parse(x.data.d).items[0].note : null; };
+  /* 每次畫面換了就記一筆：右上角是誰、畫面上有沒有小安的課表 */
+  await A2.ev(async t => { await __nav('#/plans'); window.__paints = []; const m = document.querySelector('#main');
+    new MutationObserver(() => __paints.push({ chip: document.querySelector('#acct-d').textContent, a: m.textContent.includes(t) })).observe(m, { childList: true, subtree: true, characterData: true }); }, TITLE);
+  const seenA = await A2.ev(t => document.querySelector('#main').textContent.includes(t), TITLE);
+  /* 小安改了一筆、還沒傳上去就登出 */
+  await A2.ev(async id => { const l = S.logs.get(id); l.items[0].note = '登出前改的'; await persist('logs', l); clearTimeout(cloud.pushT);
+    document.querySelector('#acct-d').click(); await __t.click('登出', await __modal()); await __settle(); }, anyLog);
   const chipA2 = await A2.ev(() => document.querySelector('#acct-d').textContent + '/' + document.querySelector('#acct-d').classList.contains('out'));
-  check('C7a signing out from the top-right button turns it back into "sign in"', chipA2 === '登入/true', chipA2);
-  let out = await A2.ev(async () => ({ ...__cloud(), logs: S.logs.size, seen: cloud.seen, kvSeen: (await DB.get('kv', 'cloudSeen')) || null }));
+  check('C7a signing out from the top-right button turns it backA into "sign in"', chipA2 === '登入/true', chipA2);
+  const out = await A2.ev(async t => ({ ...__cloud(), logs: S.logs.size, plans: S.plans.size, seen: cloud.seen, ptr: localStorage.getItem('exercise-notes-account'), db: dbAcct.name, a: document.querySelector('#main').textContent.includes(t) }), TITLE);
+  const pendA = { server: await noteOf(uidA, anyLog), kept: await A2.ev(async (db0, id) => { const d = await openDB(db0); try { const x = await idbOn(d, 'kv', 'readonly', o => o.get('cloudDirty')); return !!(x && x['logs/' + id]); } finally { d.close(); } }, DB0, anyLog) };
+  const intro = await A2.ev(async () => { await __nav('#/stats'); await __nav('#/'); return aboutShown != null; });
+  check('C7 signing out shows nothing of that account: no records, no plans, a signed-out copy of its own; going home again shows the intro any visitor sees. The change made just before signing out stays waiting in that account\'s own copy (not uploaded, not lost)',
+    seenA && out.state === 'out' && out.seen === null && out.logs === 0 && out.plans === 0 && !out.a && out.ptr === '' && out.db === DB0 + ':out' && intro && pendA.server !== '登出前改的' && pendA.kept, { seenA, out: { ...out, people: undefined }, pendA, intro });
+  /* 阿寶在同一台裝置登入：只看到自己的（從雲端下來），自己新加的傳到自己那裡；小安的一筆也沒有過去 */
+  await A2.ev(() => __nav('#/plans'));
   await A2.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
-  let other = await A2.ev(async () => { const c = __cloud(); await __nav('#/settings'); return { ...c, sync: cloud.sync, text: document.querySelector('#cloud-sync').textContent, logs: S.logs.size }; });
-  check('C7 signing out keeps the records on the device; signing in with a different account on that device does not sync its records into that account (viewing the family still works)', out.state === 'out' && out.seen === null && out.kvSeen === null && out.logs === nowA.logs && other.member && other.sync === false && /另一個帳號/.test(other.text) && other.people.length === 2 && (await admin(`users/${uidB}/logs`)).length === beforeB, { out, other, beforeB });
+  const other = await A2.ev(async t => { const c = __cloud(); await __nav('#/plans'); return { ...c, ids: [...S.logs.values()].map(l => l.id).sort(), titles: [...S.plans.values()].map(p => p.title), db: dbAcct.name, ptr: localStorage.getItem('exercise-notes-account'), a: document.querySelector('#main').textContent.includes(t) }; }, TITLE);
+  const bSrv = (await admin(`users/${uidB}/logs`)).map(x => x.data.id).sort();
+  for (const [w, hh] of [[1728, 1000], [390, 844]]) { await A2.size(w, hh); for (const [hs, nm] of [['#/', 'home'], ['#/stats', 'records']]) { await A2.ev(x => __nav(x), hs); await A2.ev(() => __t.quiet()); await A2.shot(path.join(OUT, `cloud-other-${nm}-${w}.png`)); } }
+  await A2.size(1728, 1000);
+  const bNew = await A2.ev(async () => { const plan = [...S.plans.values()][0]; const log = await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -5))); await __settle(); return log.id; });
+  const bAfter = (await admin(`users/${uidB}/logs`)).map(x => x.data.id), aAfter = (await admin(`users/${uidA}/logs`)).map(x => x.data.id);
+  check('C7b another account signing in on the same device gets its own copy: only its own records (downloaded from the cloud), none of the first account\'s; a record it adds goes to its own account only',
+    other.uid === uidB && other.sync && other.db === DB0 + ':' + uidB && other.ptr === uidB && other.ids.length === beforeB && JSON.stringify(other.ids) === JSON.stringify(bSrv) && !other.ids.some(id => aIds.includes(id)) && !other.titles.includes(TITLE) && !other.a &&
+    bAfter.length === beforeB + 1 && bAfter.includes(bNew) && !bAfter.some(id => aIds.includes(id)) && !aAfter.includes(bNew), { other: { db: other.db, n: other.ids.length, titles: other.titles, a: other.a }, bSrv: bSrv.length, bAfter: bAfter.length });
+  /* 小安再登入：自己的紀錄馬上就在（這台裝置上本來就有），登出前改的那一筆這時候傳上去 */
+  await A2.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __nav('#/plans'); });
+  await A2.ev(() => __signIn('a1', 'an@example.com', '小安'));
+  const backA = await A2.ev(async t => ({ ...__cloud(), logs: S.logs.size, db: dbAcct.name, a: document.querySelector('#main').textContent.includes(t), paints: __paints.slice() }), TITLE);
+  const firstA = backA.paints.findIndex((x, i) => i > 0 && x.chip === '小安' && backA.paints[i - 1].chip !== '小安');
+  const wrong = backA.paints.filter(x => x.chip !== '小安' && x.a);
+  check('C7c the first account signing in again: its records are there at once from its own copy on this device, and the change made before signing out is uploaded now',
+    backA.uid === uidA && backA.db === DB0 && backA.logs === nowA.logs && backA.a && firstA > 0 && backA.paints[firstA].a && backA.dirty === 0 && await noteOf(uidA, anyLog) === '登出前改的', { backA: { db: backA.db, logs: backA.logs, a: backA.a, dirty: backA.dirty }, firstA });
+  check('C7d while switching accounts the page never showed one account\'s plans under another account\'s name (or under "sign in")', backA.paints.length > 3 && wrong.length === 0, { n: backA.paints.length, wrong: wrong.slice(0, 3) });
+  /* 打開網頁：上次登入的是小安，第一個畫面就是小安那一份（還在連線）；登出之後再打開，第一個畫面沒有任何帳號的資料 */
+  await A2.reload('#/plans'); let f2 = await A2.ev(() => ({ ...window.__first.data })); await A2.ev(HELP); await A2.ev(() => __settle());
+  await A2.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); });
+  await A2.reload('#/plans'); let f3 = await A2.ev(() => ({ ...window.__first.data })); await A2.ev(HELP); await A2.ev(() => __settle());
+  await A2.shot(path.join(OUT, 'cloud-out-after-1728.png'));
+  await A2.size(390, 844); await A2.ev(() => __t.quiet()); await A2.shot(path.join(OUT, 'cloud-out-after-390.png')); await A2.ev(async () => { await __nav('#/stats'); await __nav('#/'); await __t.quiet(); }); await A2.shot(path.join(OUT, 'cloud-out-home-390.png')); await A2.size(1728, 1000);
+  check('C7e opening the page: the first paint is the last signed-in account\'s own copy (while still connecting); after signing out, the first paint has no account\'s records or plans',
+    f2.db === DB0 && f2.logs === nowA.logs && f2.state === 'loading' && f3.db === DB0 + ':out' && f3.logs === 0 && f3.plans === 0, { f2, f3 });
 
   // ---------- C8 教練把人移出教室 ----------
   await A.ev(async () => { await __fam(); await __t.click('設定', document.querySelector('.room')); const md = __t.modal(); [...md.querySelectorAll('.set-line')].find(l => /爸爸/.test(l.textContent)).querySelector('button').click(); await __modal(md); await __t.click('移出', __t.modal()); await __t.quiet(); });
@@ -202,10 +241,10 @@ const HELP = () => {
   await B.ev(HELP); await B.ev(() => __settle());
   const cleared = await B.ev(async () => ({ ...__cloud(), logs: S.logs.size, plans: S.plans.size, bound: (await DB.get('kv', 'cloudUser')) || null, dirty: (await DB.get('kv', 'cloudDirty')) || null }));
   const cloudB = { logs: (await admin(`users/${uidB}/logs`)).length, plans: (await admin(`users/${uidB}/plans`)).length, gone: (await admin(`users/${uidB}/gone`)).length };
-  check('C13a "clear everything" while signed in: the dialog says the cloud copy stays and the device is signed out; the device is emptied and signed out, the cloud copy is untouched', bBefore.sync && bBefore.logs === 2 && /雲端上的紀錄不會刪除；這台裝置會登出。/.test(warn) && cleared.state === 'out' && cleared.logs === 0 && cleared.plans === 0 && cleared.bound === null && cloudB.logs === 2 && cloudB.plans === bBefore.plans && cloudB.gone === 0, { bBefore, warn: warn.slice(0, 200), cleared, cloudB });
+  check('C13a "clear everything" while signed in: the dialog says only this account\'s data on this device goes, the cloud copy stays and the device is signed out; the device is emptied and signed out, the cloud copy is untouched', bBefore.sync && bBefore.logs === beforeB + 1 && /只刪這個帳號在這台裝置上的資料。雲端上的紀錄不會刪除；這台裝置會登出。/.test(warn) && cleared.state === 'out' && cleared.logs === 0 && cleared.plans === 0 && cleared.bound === null && cloudB.logs === bBefore.logs && cloudB.plans === bBefore.plans && cloudB.gone === 0, { bBefore, warn: warn.slice(0, 200), cleared, cloudB });
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   const back = await B.ev(() => ({ ...__cloud(), logs: S.logs.size, plans: S.plans.size, ex: S.exercises.size }));
-  check('C13b signing in again brings the records back from the cloud', back.sync && back.logs === 2 && back.plans === bBefore.plans && back.ex > 0 && back.name === '爸爸', back);
+  check('C13b signing in again brings the records back from the cloud', back.sync && back.logs === bBefore.logs && back.plans === bBefore.plans && back.ex > 0 && back.name === '爸爸', back);
 
   // ---------- C14 沒有多餘的讀寫和重畫 ----------
   await A.size(1728, 1000);
