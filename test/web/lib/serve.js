@@ -12,7 +12,7 @@ function serve(root) {
         fs.readFile(path.join(root, '404.html'), (e2, b2) => { rsp.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); rsp.end(e2 ? 'not found' : b2); });
       });
     });
-    srv.listen(0, '127.0.0.1', () => res({ url: 'http://127.0.0.1:' + srv.address().port, close: () => srv.close() }));
+    srv.listen(0, '127.0.0.1', () => res({ url: 'http://127.0.0.1:' + srv.address().port, close: () => new Promise(r => { srv.closeAllConnections && srv.closeAllConnections(); srv.close(() => r()); setTimeout(r, 3000); }) }));
   });
 }
 module.exports = { serve };

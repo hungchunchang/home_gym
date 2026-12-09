@@ -61,7 +61,8 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null } = 
   await inject();
   const reload = async (hash) => { await send('Page.navigate', { url: 'about:blank' }); await sleep(200); await send('Page.navigate', { url: url + (hash || '') }); await waitReady(); await inject(); };
   const shot = async f => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(r.result.data, 'base64')); };
-  const close = async () => { try { await send('Browser.close'); } catch (e) {} await sleep(300); try { proc.kill(); } catch (e) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
+  // 關瀏覽器最多等 3 秒：Chrome 有時不回這一句，整個測試就會一直等到被時限砍掉（測試其實都過了）
+  const close = async () => { try { await Promise.race([send('Browser.close'), sleep(3000)]); } catch (e) {} try { ws.close(); } catch (e) {} await sleep(300); try { proc.kill(); } catch (e) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
   return { ev, shot, close, errs, size, send, reload };
 }
 module.exports = { open, sleep, chrome };
