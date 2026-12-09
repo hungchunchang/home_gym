@@ -446,7 +446,9 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   // ---------- N. 只有本人：影片的資料（videos）、自我檢查的結果和設定（own）、刪掉的影片（owngone）。家人、教練、別人都不行 ----------
   // 這時候：O 和 S1 是家人（M48）；C 透過教室 rx 看得到 X（L12、L13）
   const OWN = ['videos/v1', 'own/selfCheck', 'own/settings', 'owngone/videos_v0'];
-  r = await Promise.all([...OWN.map(p => set(S1, `users/uS1/${p}`, { id: p.split('/')[1], d: '{}', _u: 1 })), ...OWN.map(p => set(X, `users/uX/${p}`, { id: p.split('/')[1], d: '{}', _u: 1 }))]);
+  const OWN_D = { 'own/selfCheck': JSON.stringify({ at: '2026-12-09', kind: 'see' }), 'own/settings': JSON.stringify({ fontScale: 'xl', sound: false, activePlanId: 'p1', recMaxSec: 180 }) };
+  const ownDoc = p => ({ id: p.split('/')[1], d: OWN_D[p] || '{}', _u: 1 });
+  r = await Promise.all([...OWN.map(p => set(S1, `users/uS1/${p}`, ownDoc(p))), ...OWN.map(p => set(X, `users/uX/${p}`, ownDoc(p)))]);
   check('N1 each person writes their own video details, self-check result, settings and deleted-video list', r.every(x => x.ok), r.map(x => x.st));
   r = await Promise.all([...OWN.map(p => get(S1, `users/uS1/${p}`)), ...['videos', 'own', 'owngone'].map(c => list(S1, `users/uS1/${c}`))]);
   check('N2 and reads and lists them back', r.every(x => x.ok), r.map(x => x.st));
@@ -464,6 +466,18 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   check('N7 nor list them with a condition (what syncing uses)', r.every(x => x.denied), r.map(x => x.st));
   r = await Promise.all([set(S1, 'users/uS1/videos/a/b', { d: '{}' }), set(S1, 'users/uS1/other/x', { d: '{}' })]);
   check('N8 nothing deeper, and no other collection names', r.every(x => !x.ok), r.map(x => x.st));
+  // 自我檢查只收結果和日期；設定只收跟著帳號走的那幾項（給 AI 的需求表格、本機 AI、鏡頭…這些只留在裝置上，送上來就擋）
+  const sc = d => set(S1, 'users/uS1/own/selfCheck', { id: 'selfCheck', d: JSON.stringify(d), _u: 3 });
+  r = await Promise.all([sc({ at: '2026-12-09', kind: 'see', ans: [true, false, false, false, false, false, false] }), sc({ at: '2026-12-09', ans: [false] }), sc({ at: '2026-12-09', kind: 'maybe' }),
+    sc({ at: '12/9', kind: 'ok' }), sc({ at: '2026-12-09', kind: 'ok', note: '右膝退化' }), set(S1, 'users/uS1/own/selfCheck', { id: 'selfCheck', d: JSON.stringify({ at: '2026-12-09', kind: 'ok' }), _u: 3, health: '高血壓' })]);
+  check('N9 the self-check is refused unless it is only { at, kind } — answers, a note, an unknown result, a bad date or an extra field next to it are all refused', r.every(x => x.denied), r.map(x => x.st));
+  const st = (d, extra) => set(S1, 'users/uS1/own/settings', { id: 'settings', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 3, ...(extra || {}) });
+  r = await Promise.all([st({ fontScale: 'l', needs: { health: '右膝退化、有高血壓', who: '78 歲，女性' } }), st({ needs: null }), st({ ai: { addr: '11434', model: 'm' } }), st({ cameraId: 'cam' }), st({ lastBackupAt: '2026-12-09T00:00:00Z' }),
+    st({ schedV: 1 }), st({ health: '右膝' }), st({ fontScale: { x: 1 } }), st({ activePlanId: 'x'.repeat(81) }), st({ sound: [true] }), st('not json'), st('[1]'), st({ fontScale: 'l' }, { needs: '右膝' })]);
+  check('N10 settings are refused if they carry the AI needs form (body condition and the rest), the local AI, the camera, the last backup time, an unknown field, an object, a list, a long text, something that is not JSON, or an extra field next to them', r.every(x => x.denied), r.map(x => x.st));
+  r = await Promise.all([st({ fontScale: 'm', sound: true, autoplayDemo: false, loop: true, recCountdown: 3, recMaxSec: 60, activePlanId: null, statsWeeks: 8 }), st({}),
+    set(S1, 'users/uS1/own/other', { id: 'other', d: '{}', _u: 1 }), set(S1, 'users/uS1/own/settings', { id: 'selfCheck', d: '{}', _u: 1 })]);
+  check('N11 the fields that do follow the account are accepted (font size, sound, demo and recording settings, current plan, weeks on the records page); nothing else can be stored under own', r[0].ok && r[1].ok && r[2].denied && r[3].denied, r.map(x => x.st));
 
   console.log(`${pass}/${pass + fail}`);
   await srv.close();
