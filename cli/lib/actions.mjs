@@ -9,6 +9,7 @@ import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exer
 import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf } from './bests.mjs';
+import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
 import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
 
 /* ---------- 小工具 ---------- */
@@ -399,13 +400,15 @@ export async function activitiesText(session, opts = {}, { cli = false } = {}) {
   const { who, list } = await activitiesOf(session, opts, cli);
   return { who: whoOut(who), count: list.length, text: list.length ? list.map(activityText).join('\n') : '（這段時間沒有其他運動的紀錄）' };
 }
-const brief = a => ({ id: a.id, date: a.date, type: a.type, title: a.title });
+const brief = a => ({ id: a.id, date: a.date, type: a.type, title: a.title, ...(a.logId ? { logId: a.logId } : {}) });
 /**
  * 把課表以外的運動（跑步、單車、游泳…）記進我的帳號。
  *   activities  活動資料：Garmin Connect 的活動、底線寫法的一列，或 activity/v1；一筆、一個陣列、{ activities: [...] }，或一段裡面有 JSON 的文字
+ *               Garmin 的重訓可以帶著 exerciseSets（/activity-service/activity/<代號>/exerciseSets 的回覆，或裡面那個陣列）：
+ *               每一組會一起記成一筆訓練紀錄（沒有課表的，見 garmin-sets.mjs），活動的 logId 指到它、紀錄的 sourceId 是 Garmin 的活動代號
  *   dryRun      只檢查，不寫
  * 同一筆（Garmin 的同一個活動代號；或同一天、同一種、同時間、一樣久、一樣遠）再上傳一次是蓋掉舊的那一筆，不會變兩筆；
- * 內容跟原本一模一樣的不重寫。有任何一筆有問題就整批不存。還沒到的日子不收。
+ * 那一筆訓練紀錄也是蓋掉（本人在網頁上改過的動作名稱和筆記會留著）。內容跟原本一模一樣的不重寫。有任何一筆有問題就整批不存。還沒到的日子不收。
  */
 export async function activityAdd(session, { activities: input, dryRun } = {}, { cli = false } = {}) {
   const me = session.uid, today = session.today();
@@ -413,13 +416,53 @@ export async function activityAdd(session, { activities: input, dryRun } = {}, {
   if (raw == null) throw fail('invalid', '請給活動資料（Garmin 的活動，或 activity/v1）。');
   const v = validateActivities(raw, { today });
   if (v.errors.length) throw fail('invalid', `活動資料有 ${v.errors.length} 個地方要改，沒有存。`, v.errors);
-  const { records: existing } = await loadStore(session, me, 'activities');
-  const w = activityWrites(v.activities, existing, new Date());
-  if (!dryRun && w.records.length) {
-    await session.commit(w.records.flatMap(a => [{ set: `users/${me}/activities/${docId(a.id)}`, data: doc(a), serverTime: ['_s'] }, { delete: `users/${me}/gone/activities_${docId(a.id)}` }]));
+  const withSets = v.exerciseSets.some(x => x != null);
+  const [{ records: existing }, ex, lg] = await Promise.all([loadStore(session, me, 'activities'), withSets ? loadStore(session, me, 'exercises') : null, withSets ? loadStore(session, me, 'logs') : null]);
+  // 重訓每一組的資料 → 訓練紀錄（先算好每一筆活動存成哪個 id，紀錄才接得起來）
+  const garmin = { logs: [], exercises: [], reports: [], written: [], unchangedLogs: 0 };
+  if (withSets) {
+    const ids = activityWrites(v.activities, existing, new Date()).ids, lib = mapOf(ex.records), logsById = mapOf(lg.records), now = new Date();
+    v.activities.forEach((a, i) => {
+      const sets = v.exerciseSets[i];
+      if (sets == null) return;
+      const logId = 'log-' + ids[i], old = logsById.get(logId) || null;
+      const r = garminLog({ ...a, id: ids[i] }, sets, lib, { old, now });
+      garmin.reports.push({ id: ids[i], date: a.date, title: a.title, ...r.report });
+      if (!r.log) return;
+      for (const e of r.newExercises) { lib.set(e.id, e); garmin.exercises.push(e); }
+      a.logId = r.log.id;
+      if (old && JSON.stringify(old) === JSON.stringify(r.log)) garmin.unchangedLogs++;
+      else garmin.logs.push(r.log);
+    });
   }
-  return { ok: true, ...(dryRun ? { dryRun: true } : {}), added: w.added.length, updated: w.updated.length, unchanged: w.unchanged.length,
+  const w = activityWrites(v.activities, existing, new Date());
+  if (!dryRun && (w.records.length || garmin.logs.length || garmin.exercises.length)) {
+    await session.commit([
+      ...garmin.exercises.flatMap(e => [{ set: `users/${me}/exercises/${docId(e.id)}`, data: doc(e), serverTime: ['_s'] }, { delete: `users/${me}/gone/exercises_${docId(e.id)}` }]),
+      ...w.records.flatMap(a => [{ set: `users/${me}/activities/${docId(a.id)}`, data: doc(a), serverTime: ['_s'] }, { delete: `users/${me}/gone/activities_${docId(a.id)}` }]),
+      ...logWrites(me, garmin.logs),
+    ]);
+  }
+  const out = { ok: true, ...(dryRun ? { dryRun: true } : {}), added: w.added.length, updated: w.updated.length, unchanged: w.unchanged.length,
     activities: [...w.added, ...w.updated].sort((a, b) => String(a.date + (a.startedAt || '')).localeCompare(String(b.date + (b.startedAt || '')))).map(brief), warnings: v.warnings };
+  if (withSets) {
+    const t = garminReportTotal(garmin.reports.filter(r => r.items));
+    out.logs = { written: garmin.logs.length, unchanged: garmin.unchangedLogs, ids: garmin.logs.map(l => l.id) };
+    out.sets = { activities: garmin.reports.length, logs: t.logs, items: t.items, named: t.named, unnamed: t.unnamed, sets: t.active, rest: t.rest, reps: t.reps, timed: t.timed, weighted: t.weighted, unknownSets: t.unknownSets };
+    out.exercises = { created: garmin.exercises.map(e => ({ id: e.id, name: e.name })), matched: [...new Map(garmin.reports.flatMap(r => r.matched || []).filter(m => !garmin.exercises.some(e => e.id === m.id)).map(m => [m.garmin, m])).values()] };   // 這一批自己新建的不算「對到已有的」
+    const empty = garmin.reports.filter(r => !r.items).map(r => `${r.date} ${r.title}`);
+    if (empty.length) out.warnings = [...out.warnings, ...empty.map(x => `${x}：exerciseSets 裡沒有一組在做的（ACTIVE），沒有記成訓練紀錄。`)];
+  }
+  return out;
+}
+/**
+ * Garmin 每一組的資料上次匯入到哪裡（只看我自己的）：garmin_sets.py 平常用它「只抓上次之後的新活動、不抓刪掉的」。
+ * 回傳 { lastId, lastDate, logs, deleted }，見 garmin-sets.mjs 的 garminImportState
+ */
+export async function garminLast(session) {
+  const me = session.uid;
+  const [lg, gone] = await Promise.all([loadStore(session, me, 'logs'), session.listDocs(`users/${me}/gone`)]);
+  return garminImportState(lg.records, (gone || []).map(d => d && d.data));
 }
 /** 刪掉我自己的一筆其他運動的紀錄（留一個「刪掉了」的記號，別台裝置同步的時候才知道要刪） */
 export async function activityRemove(session, { id } = {}, { cli = false } = {}) {

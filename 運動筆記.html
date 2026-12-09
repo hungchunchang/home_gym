@@ -560,6 +560,12 @@ button.rdone-it { padding: .35rem 0; border: 0; border-radius: .9rem; background
 button.rdone-it:hover .rdot { filter: brightness(1.12); }
 .rdone-it.sel .rdot { outline: 4px solid var(--series-1); outline-offset: 3px; }
 .rrest { font-size: .95rem; color: var(--ink-2); max-width: 44rem; }
+/* Garmin 匯入的那一次：手錶記的時間、心率、熱量（一行，前面是那一種運動的藍色圖示）；未辨識的動作旁邊的「改名稱」 */
+.rlogact { display: flex; align-items: center; gap: .4rem; }   /* 字太長的時候在自己那一格裡換行，圖示留在左邊 */
+.rlogact > svg.ic { flex: 0 0 auto; color: var(--seq-4); }
+.rlogact .rbest-mark { display: inline-flex; vertical-align: -.12rem; margin-left: .35rem; color: var(--ink); }
+.rn-b { gap: .3rem; flex: 0 0 auto; }
+.rn-also { display: flex; flex-direction: column; gap: .45rem; }
 .rsec { display: flex; flex-direction: column; gap: .5rem; }
 .rsec > h3 { font-size: 1.05rem; }
 .rsec + .rsec { padding-top: .9rem; border-top: 1px solid var(--line); }
@@ -769,6 +775,16 @@ button.ry-m:hover { background: var(--surface); }
 .pick-it .thumb { border-radius: 0; }
 .pick-it b { padding: 0 .6rem; line-height: 1.3; }
 .pick-it span { padding: 0 .6rem; font-size: .78rem; color: var(--ink-2); line-height: 1.3; }
+.pick-grid.fixed { height: min(52vh, 30rem); grid-auto-rows: max-content; align-content: start; }   /* 打字找動作的時候，視窗不跟著變高變矮（高度固定，每一格照內容的高度，不被擠扁） */
+/* 手機上挑動作（加入動作、未辨識的動作改名稱）：一列一個、左邊小圖、右邊名稱，一次看得到比較多個；整列都是按鈕 */
+@media (max-width: 700px) {
+  .pick-grid.pick-list { grid-template-columns: minmax(0, 1fr); gap: .3rem; height: min(56vh, 34rem); max-height: none; }
+  .pick-list .pick-it { display: grid; grid-template-columns: 4rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .7rem; row-gap: 0; align-content: center; align-items: center; min-height: 3rem; padding: .3rem .6rem .3rem .3rem; border-width: 1px; border-radius: .6rem; }
+  .pick-list .pick-it .thumb { grid-row: 1 / span 2; width: 4rem; border-radius: .4rem; font-size: .7rem; }
+  .pick-list .pick-it b { padding: 0; align-self: end; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pick-list .pick-it > span { padding: 0; align-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick-list .pick-it .thumb > span { display: none; }   /* 小圖太小，「還沒有影片」「影片 N 段」這些字放不下：只留灰底或照片 */
+}
 details > summary { cursor: pointer; font-weight: 700; padding: .35rem 0; }
 
 /* ---------- modal / toast ---------- */
@@ -1182,8 +1198,9 @@ function rxText(p) {
 }
 function setsText(item) {
   if (!item.sets.length) return item.skipped ? '跳過' : '沒有做';
-  const timed = item.planned.durationSec != null;
-  const vals = item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下');
+  const timed = item.planned ? item.planned.durationSec != null : null;   // 沒有課表的（Garmin 匯入的）：每一組自己記著是幾下還是幾秒，先寫幾下的、再寫幾秒的
+  const sec = x => x.reps == null && x.durationSec != null, reps = item.sets.filter(x => !sec(x)).map(x => x.reps), secs = item.sets.filter(sec).map(x => x.durationSec);
+  const vals = timed != null ? item.sets.map(x => timed ? x.durationSec : x.reps).join('、') + (timed ? ' 秒' : ' 下') : [reps.length ? reps.join('、') + ' 下' : '', secs.length ? secs.join('、') + ' 秒' : ''].filter(Boolean).join('、');
   const ws = item.sets.map(x => x.weightKg || 0);
   const same = ws.every(w => w === ws[0]);
   const w = same ? (ws[0] ? `・${fmtNum(ws[0])} 公斤` : '') : `・${ws.map(fmtNum).join(' / ')} 公斤`;
@@ -1191,6 +1208,16 @@ function setsText(item) {
 }
 const logHasWork = l => l.items.some(i => i.sets.length);
 const logsByNewest = () => [...DS.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));   // DS：平常是自己的資料；在紀錄頁看家人的時候是那個人的
+/* 沒有課表的紀錄（Garmin 手錶匯入的重訓）：動作沒有 planned，每一組自己記著是幾下（reps）還是幾秒（durationSec）；
+   沒認出來的動作標著 unnamed（「未辨識的動作 1」），本人改名之前不算是一個動作（最佳、每個動作的紀錄都不算它） */
+const setTimed = (item, x) => item.planned ? item.planned.durationSec != null : x.reps == null && x.durationSec != null;
+const isTimed = item => item.planned ? item.planned.durationSec != null : item.sets.length > 0 && item.sets.every(x => setTimed(item, x));
+const noPlan = l => !l.planId || l.items.some(i => !i.planned);   // 不能當成課表接著做的紀錄
+const logTitle = l => !l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? `${l.planTitle}（${l.sessionTitle}）` : l.sessionTitle;
+const exKey = i => i.unnamed ? `${i.exerciseId}#${i.unnamed}` : i.exerciseId;   // 算「幾個動作」：沒認出來的每一段各算一個
+/* 照實際做的組數當成一份計畫（沒有課表的那一筆，新加進課表時的預設值） */
+const rxOfSets = it => { const t = isTimed(it), x = it.sets[it.sets.length - 1] || {}, r = it.sets.find(y => y.reps != null), w = it.sets.find(y => y.restSec != null);
+  return { sets: Math.max(1, it.sets.length), reps: t ? null : (r ? r.reps : 10), durationSec: t ? x.durationSec : null, perSide: false, weightKg: x.weightKg || null, restSec: w ? w.restSec : 60, note: '' }; };
 
 /* ---------- 課表以外的運動（跑步、單車、游泳、划船、走路…）----------
    一筆紀錄只記那一次運動的總結（多久、多遠、心率…），從指令列工具或連上的 AI 應用程式進來；網頁上只能看和刪。
@@ -1274,7 +1301,14 @@ const actSpan = sec => { const t = Math.max(0, Math.round(Number(sec) || 0)), hr
 const actShort = a => distanceText(a.distanceM) || fmtSpan(Number(a.durationSec) || 0);
 const actsText = list => list.length > 3 ? `${actsText(list.slice(0, 2))}等 ${list.length} 項運動` : list.map(a => `${actLabel(a)} ${actShort(a)}`).join('、');   // 一天很多筆的時候只寫前兩筆，那一句才不會長到把下面的東西往下擠
 const actSource = a => { const v = String(a.source == null ? '' : a.source).trim(); return v ? ({ garmin: 'Garmin', strava: 'Strava', apple: 'Apple', manual: '手動輸入' })[v.toLowerCase()] || v : ''; };
-const actList = () => DS.activities ? [...DS.activities.values()].filter(a => a && a.id != null && isYmd(a.date)) : [];
+const actAll = () => DS.activities ? [...DS.activities.values()].filter(a => a && a.id != null && isYmd(a.date)) : [];
+/* Garmin 匯入的重訓：活動那一筆和訓練紀錄那一筆是同一次（活動的 logId 指著紀錄）。紀錄還在，活動就不另外畫一顆球、不另外算；
+   它的時間、心率、熱量寫在紀錄那裡（logActText）。紀錄刪掉了，活動照原本的樣子出現。個人最佳照算（actAll） */
+const actLog = a => { const l = a && a.logId != null ? DS.logs.get(a.logId) : null; return l && logHasWork(l) ? l : null; };
+const actList = () => actAll().filter(a => !actLog(a));
+const logAct = l => { const a = l && l.activityId != null && DS.activities ? DS.activities.get(l.activityId) : null; return a && a.logId === l.id ? a : null; };
+const logActText = a => { const v = k => { const n = a[k] == null || a[k] === '' ? NaN : Number(a[k]); return isFinite(n) && n > 0 ? fmtNum(n) : null; };
+  return [v('durationSec') ? actSpan(a.durationSec) : null, v('avgHr') ? `平均心率 ${v('avgHr')}` : null, v('maxHr') ? `最大心率 ${v('maxHr')}` : null, v('calories') ? `${v('calories')} 大卡` : null].filter(Boolean).join('・'); };
 const actsOn = date => actList().filter(a => a.date === date).sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')) || String(a.id).localeCompare(String(b.id)));
 /* 一筆運動的每一列 [名稱, 內容]：紀錄裡有的才列，只列那一種運動會有的數字 */
 function actRows(a) {
@@ -1295,10 +1329,17 @@ function actRows(a) {
   put('rpe', '自覺強度', v => `${fmtNum(v)}／10`); put('feel', null, v => `${fmtNum(v)}／5`);
   return rows;
 }
+/* 一筆紀錄裡這個動作做了什麼：同一個動作有好幾段（Garmin 匯入時中間隔著別的動作、後來改成同一個動作）的話，每一段的組數都算，
+   合成一個（組照原本的順序）；紀錄本身不合併，那一天還是分開列。沒做到回 null */
+function exerciseIn(l, exId) {
+  const parts = l.items.filter(i => i.exerciseId === exId && i.sets.length && !i.unnamed);
+  if (parts.length < 2) return parts[0] || null;
+  return { ...parts[0], sets: parts.flatMap(i => i.sets), note: parts.map(i => i.note).filter(Boolean).join('；') };
+}
 function lastRecord(exId, exceptLogId) {
   for (const l of logsByNewest()) {
     if (l.id === exceptLogId) continue;
-    const it = l.items.find(i => i.exerciseId === exId && i.sets.length);
+    const it = exerciseIn(l, exId);
     if (it) return { log: l, item: it };
   }
   return null;
@@ -1445,8 +1486,8 @@ function buildPrompt({ withLogs = false } = {}) {
     const logs = logsByNewest().filter(l => l.date >= since && logHasWork(l)).reverse();
     t += '\n\n## 最近兩週的訓練紀錄（調整難度時請參考）\n\n';
     t += logs.length ? logs.map(l => {
-      const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${l.sessionTitle}`;
-      const rows = l.items.map(it => `  - ${it.exerciseId} ${it.name}：計畫 ${rxText(it.planned)}；實際 ${setsText(it)}${it.note ? `；筆記：${it.note.replace(/\s+/g, ' ')}` : ''}`);
+      const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${logTitle(l)}`;
+      const rows = l.items.map(it => `  - ${it.exerciseId} ${it.name}：${it.planned ? `計畫 ${rxText(it.planned)}；` : ''}實際 ${setsText(it)}${it.note ? `；筆記：${it.note.replace(/\s+/g, ' ')}` : ''}`);
       return [head, ...rows, l.note ? `  - 整體筆記：${l.note.replace(/\s+/g, ' ')}` : null].filter(Boolean).join('\n');
     }).join('\n') : '（這兩週還沒有訓練紀錄）';
   }
@@ -3528,7 +3569,7 @@ const homeSel = { date: null };
 function viewHome(root) {
   const wrap = h('div', { class: 'home' });
   addKids(root, wrap);
-  for (const l of logsByNewest().filter(x => x.status === 'active')) {
+  for (const l of logsByNewest().filter(x => x.status === 'active' && !noPlan(x))) {
     addKids(wrap, h('div', { class: 'banner' },
       h('div', null, h('strong', null, '有一次訓練還沒做完'), h('div', null, `${fmtDate(l.date)}　${l.sessionTitle}　做完 ${l.items.filter(i => i.done).length} / ${l.items.length} 個動作`)),
       h('div', { class: 'row' },
@@ -3717,7 +3758,7 @@ function aiMessages({ request, ref, withLogs, exList }) {
     const logs = logsByNewest().filter(l => logHasWork(l) && !l.backfilled).slice(0, 2).reverse();
     L.push('', '## 最近實際做的紀錄');
     if (!logs.length) L.push('（還沒有用這個網頁記錄過實際做的組數）');
-    for (const l of logs) { L.push(`- ${l.date} ${l.sessionTitle}`); for (const it of l.items) L.push(`  - ${it.exerciseId} ${it.name}：計畫 ${rxText(it.planned)}；實際 ${setsText(it)}${it.note ? `；筆記：${it.note.replace(/\s+/g, ' ')}` : ''}`); }
+    for (const l of logs) { L.push(`- ${l.date} ${logTitle(l)}`); for (const it of l.items) L.push(`  - ${it.exerciseId} ${it.name}：${it.planned ? `計畫 ${rxText(it.planned)}；` : ''}實際 ${setsText(it)}${it.note ? `；筆記：${it.note.replace(/\s+/g, ' ')}` : ''}`); }
   }
   const needs = needsDefaults(), prof = NEED_FIELDS.filter(([k]) => k !== 'freq' && k !== 'change' && str(needs[k]));
   if (prof.length) { L.push('', '## 運動的人和條件'); for (const [k, label] of prof) L.push(`- ${label}：${str(needs[k]).replace(/\s*\n\s*/g, '；')}`); }
@@ -4027,7 +4068,7 @@ function defaultRx(exId) {
   const plans = [...S.plans.values()].sort((a, b) => (b.weekOf + b.importedAt).localeCompare(a.weekOf + a.importedAt));
   for (const p of plans) for (const se of p.sessions) { const it = se.items.find(i => i.exerciseId === exId); if (it) return { ...it, note: '' }; }
   const last = lastRecord(exId);
-  if (last) { const p = last.item.planned; return { exerciseId: exId, sets: p.sets, reps: p.reps, durationSec: p.durationSec, perSide: !!p.perSide, weightKg: p.weightKg, restSec: p.restSec, note: '' }; }
+  if (last) { const p = last.item.planned || rxOfSets(last.item); return { exerciseId: exId, sets: p.sets, reps: p.reps, durationSec: p.durationSec, perSide: !!p.perSide, weightKg: p.weightKg, restSec: p.restSec, note: '' }; }
   return { exerciseId: exId, sets: 2, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' };
 }
 
@@ -4079,7 +4120,7 @@ async function adoptCatalog(c) {
   return ex;
 }
 function openExercisePicker(onPick, { inPlan = new Set() } = {}) {
-  const grid = h('div', { class: 'pick-grid' }), info = h('div', { class: 'muted small' });
+  const grid = h('div', { class: 'pick-grid pick-list fixed' }), info = h('div', { class: 'muted small' });
   const search = h('input', { class: 'input', type: 'search', placeholder: '輸入動作名稱，中文、英文都可以', 'aria-label': '搜尋動作', 'data-focus': '', oninput: () => draw() });
   const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
   const coll = new Intl.Collator('zh-Hant');
@@ -4308,10 +4349,10 @@ function viewPlanEdit(root, id) {
   drawSessions(); drawItems();
 }
 
-function openExerciseEdit(ex, onSaved) {
+function openExerciseEdit(ex, onSaved, preName = '') {   // preName：新增的時候先填好的名稱
   const isNew = !ex;
   const F = (label, node, hint) => h('div', { class: 'field' }, h('label', null, label), node, hint ? h('div', { class: 'muted small' }, hint) : null);
-  const name = h('input', { class: 'input', type: 'text', value: ex ? ex.name : '', 'data-focus': '' });
+  const name = h('input', { class: 'input', type: 'text', value: ex ? ex.name : preName, 'data-focus': '' });
   const parts = h('input', { class: 'input', type: 'text', placeholder: '大腿前側、臀部', value: ex ? ex.bodyParts.join('、') : '' });
   const equip = h('input', { class: 'input', type: 'text', value: ex ? ex.equipment || '' : '' });
   const desc = h('textarea', { class: 'input' }); desc.value = ex ? ex.description || '' : '';
@@ -4329,11 +4370,42 @@ function openExerciseEdit(ex, onSaved) {
     })],
   });
 }
+/* 未辨識的動作（Garmin 認不出來的那幾段）改成一個動作：從我的動作或動作庫挑一個，或新增一個。
+   同一筆紀錄裡其他沒認出來的列在上面（預設不勾），勾了就一起改。改好存檔（跟其他修改一樣會同步），再叫 onDone 重畫 */
+function openRename(log, it, onDone) {
+  const boxes = log.items.filter(x => x !== it && x.unnamed).map(x => ({ x, el: h('input', { type: 'checkbox', 'aria-label': `也把「${x.name}」改成同一個動作` }) }));
+  const grid = h('div', { class: 'pick-grid pick-list fixed' }), coll = new Intl.Collator('zh-Hant');
+  const search = h('input', { class: 'input', type: 'search', placeholder: '輸入動作名稱，中文、英文都可以', 'aria-label': '搜尋動作', 'data-focus': '', oninput: () => draw() });
+  const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
+  let busy = false;
+  const apply = async ex => {
+    if (busy || !ex) return; busy = true;
+    for (const x of [it, ...boxes.filter(b => b.el.checked).map(b => b.x)]) { x.exerciseId = ex.id; x.name = ex.name; x.bodyParts = (ex.bodyParts || []).slice(); delete x.unnamed; }
+    await persist('logs', log);
+    m.close(); toast(`已改成「${ex.name}」`); onDone();
+  };
+  function draw() {
+    const q = search.value.trim().toLowerCase(), has = t => String(t || '').toLowerCase().includes(q);
+    const mine = [...S.exercises.values()].filter(e => e.id !== it.exerciseId && (!q || has(e.name) || has(e.id) || (e.aliases || []).some(has))).sort((a, b) => coll.compare(a.name, b.name));
+    const cat = CAT.items.filter(c => !used.has(c.id) && (!q || has(c.zh) || has(c.en)));
+    const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])).slice(0, 48);
+    setKids(grid, rows.length ? rows.map(([e, c]) => e
+      ? h('button', { class: 'pick-it', type: 'button', onclick: () => apply(e) }, thumbOf(e), h('b', null, e.name), h('span', null, '我的動作'))
+      : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
+        h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, c.zh), h('span', null, '動作庫・' + c.en))) : h('p', { class: 'muted' }, '找不到符合的動作。'));
+  }
+  const m = openModal({ title: `${it.name}｜改成哪個動作`, wide: true,
+    body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, '一起改'), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), `　${setsText(b.x)}`))))) : null, search, grid),
+    actions: [B('btn-ghost', '新增動作', () => openExerciseEdit(null, ex => apply(ex), search.value.trim())), h('span', { class: 'grow' }), B('btn-line btn-lg', '取消', () => m.close())] });
+  draw();
+}
+/* 改名稱的按鈕：未辨識的動作旁邊 */
+const renameBtn = (log, it, onDone) => B('btn-line btn-sm rn-b', [icon('edit', 16, 2.4), '改名稱'], () => openRename(log, it, onDone), { 'aria-label': `「${it.name}」改成哪個動作` });
 let libFilter = { tab: 'all', q: '', part: '', eq: '', shown: 60 };
 /* 動作頁的清單：我的動作（課表帶進來的、自己新增的）＋動作庫裡還沒用到的動作 */
 function libRows() {
   const done = new Map(), nVid = new Map();
-  for (const l of S.logs.values()) for (const id of new Set(l.items.filter(i => i.sets.length).map(i => i.exerciseId))) {
+  for (const l of S.logs.values()) for (const id of new Set(l.items.filter(i => i.sets.length && !i.unnamed).map(i => i.exerciseId))) {
     const r = done.get(id) || { n: 0, last: '' };
     r.n++; if (l.date > r.last) r.last = l.date; done.set(id, r);
   }
@@ -4456,7 +4528,7 @@ function viewExercise(root, id) {
   drawList();
   addKids(root, listSec);
 
-  const recs = logsByNewest().map(l => ({ log: l, item: l.items.find(i => i.exerciseId === ex.id && i.sets.length) })).filter(r => r.item);
+  const recs = logsByNewest().map(l => ({ log: l, item: exerciseIn(l, ex.id) })).filter(r => r.item);
   const hist = h('div', { class: 'sec' }, h('h2', null, `訓練紀錄（做過 ${recs.length} 次）`));
   if (!recs.length) addKids(hist, h('p', { class: 'muted' }, '還沒有做過這個動作。'));
   else {
@@ -4468,7 +4540,7 @@ function viewExercise(root, id) {
     addKids(hist, h('div', { class: 'card scroll-x' }, h('table', { class: 'tbl' },
       h('thead', null, h('tr', null, ['日期', '課表', '實際完成', metric.label, '筆記'].map(t => h('th', null, t)))),
       h('tbody', null, recs.map(r => h('tr', null,
-        h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, r.log.sessionTitle),
+        h('td', { class: 'num' }, fmtDate(r.log.date)), h('td', null, logTitle(r.log)),
         h('td', null, setsText(r.item)), h('td', { class: 'num' }, `${fmtNum(metric.of(r.item))} ${metric.unit}`), h('td', null, r.item.note || '')))))));
   }
   addKids(root, hist);
@@ -4487,7 +4559,7 @@ function viewExercise(root, id) {
 }
 function exerciseMetric(recs) {
   const anyW = recs.some(r => r.item.sets.some(x => (x.weightKg || 0) > 0));
-  const timed = recs.every(r => r.item.planned.durationSec != null);
+  const timed = recs.every(r => isTimed(r.item));
   if (anyW) return { label: '最大重量', unit: '公斤', of: it => Math.max(...it.sets.map(x => x.weightKg || 0)) };
   if (timed) return { label: '總秒數', unit: '秒', of: it => sum(it.sets.map(x => x.durationSec || 0)) };
   return { label: '總下數', unit: '下', of: it => sum(it.sets.map(x => x.reps || 0)) };
@@ -4504,18 +4576,22 @@ function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /
 function Tile(label, value, unit, sub) {
   return h('div', { class: 'card tile' }, h('div', { class: 'tl' }, label), h('div', { class: 'tv' }, value, unit ? h('small', null, unit) : null), sub ? h('div', { class: 'ts' }, sub) : null);
 }
-function SetsEditor(item, { onChange, highlightLast = false, allowDelete = false, onlyLast = false, plain = false, stacked = false }) {
-  const timed = item.planned.durationSec != null;
+function SetsEditor(item, { onChange, highlightLast = false, allowDelete = false, allowAdd = false, onlyLast = false, plain = false, stacked = false }) {
   const el = h('div', { class: 'sets' + (plain ? ' plain' : '') + (stacked ? ' stacked' : '') });
   const draw = () => {
-    const rows = item.sets.map((st, i) => ({ st, i })).filter(r => !onlyLast || r.i === item.sets.length - 1);
-    setKids(el, ...rows.map(({ st, i }) => h('div', { class: 'set-row' + (highlightLast && i === item.sets.length - 1 ? ' hl' : '') },
+    const rows = item.sets.map((st, i) => ({ st, i, timed: setTimed(item, st) })).filter(r => !onlyLast || r.i === item.sets.length - 1);   // 沒有課表的：每一組各自是幾下或幾秒
+    setKids(el, ...rows.map(({ st, i, timed }) => h('div', { class: 'set-row' + (highlightLast && i === item.sets.length - 1 ? ' hl' : '') },
       plain ? null : h('div', { class: 'set-n' }, `第 ${i + 1} 組`),
       Stepper({ value: timed ? (st.durationSec || 0) : (st.reps || 0), step: timed ? 5 : 1, min: 0, max: timed ? 3600 : 500, unit: timed ? '秒' : '下', label: `第 ${i + 1} 組${timed ? '秒數' : '下數'}`,
         onChange: v => { if (timed) st.durationSec = Math.round(v); else st.reps = Math.round(v); onChange(false); } }),
       Stepper({ value: st.weightKg || 0, step: 0.5, min: 0, max: 500, unit: '公斤', label: `第 ${i + 1} 組重量`, onChange: v => { st.weightKg = v; onChange(false); } }),
       allowDelete ? h('button', { class: 'btn btn-ghost danger btn-sm right', type: 'button', 'aria-label': `刪除第 ${i + 1} 組`, onclick: () => { item.sets.splice(i, 1); draw(); onChange(true); } }, '刪除') : null)));
     if (!item.sets.length) addKids(el, h('div', { class: 'muted small' }, '沒有紀錄'));
+    /* 再加一組：照最後一組（幾下或幾秒、重量都一樣），再自己改 */
+    else if (allowAdd) addKids(el, h('div', { class: 'row' }, B('btn-ghost btn-sm', [icon('plus', 16, 3), '加一組'], () => {
+      const x = item.sets[item.sets.length - 1], at = x.endedAt || x.startedAt;
+      item.sets.push({ startedAt: at, endedAt: at, elapsedSec: 0, reps: x.reps, durationSec: x.durationSec, weightKg: x.weightKg || 0 }); draw(); onChange(true);
+    }, { 'aria-label': `${item.name} 加一組` })));
   };
   draw();
   return el;
@@ -4534,14 +4610,14 @@ function viewTrain(root, logId) {
   const weightOf = it => {
     const prev = it.sets[it.sets.length - 1];
     if (prev) return prev.weightKg || 0;
-    if (it.planned.weightKg != null) return it.planned.weightKg;
+    if (it.planned && it.planned.weightKg != null) return it.planned.weightKg;
     const lr = lastRecord(it.exerciseId, log.id);
     return lr ? (lr.item.sets[lr.item.sets.length - 1].weightKg || 0) : 0;
   };
   const onVis = () => { if (log.status === 'active') acquireWake(); };
   document.addEventListener('visibilitychange', onVis);
 
-  function render() { if (log.status === 'done') renderFinish(); else drawItem(); }
+  function render() { if (log.status === 'done' || noPlan(log)) renderFinish(); else drawItem(); }   // 沒有課表的紀錄（Garmin 匯入的）不能接著做
   function topBar(label) {
     const wrapNow = cur().phase === 'wrap';
     return h('div', { class: 'tr-top' },
@@ -4825,14 +4901,14 @@ function viewTrain(root, logId) {
     setKids(root,
       h('div', { class: 'page-head' }, h('div', null,
         h('p', { class: 'muted' }, `${fmtDateLong(log.date)}　${fmtTime(log.startedAt)} – ${fmtTime(log.endedAt)}`),
-        h('h1', null, '訓練完成，辛苦了！'), h('p', null, log.sessionTitle))),
+        h('h1', null, '訓練完成，辛苦了！'), h('p', null, logTitle(log)))),
       h('div', { class: 'tiles' },
         Tile('訓練時間', fmtSpan(dur)), Tile('完成的動作', `${did.length} / ${log.items.length}`, '個'),
         Tile('總組數', sum(log.items.map(i => i.sets.length)), '組'), Tile('這次錄的影片筆記', sum(log.items.map(i => i.videoIds.length)), '段')),
       h('div', { class: 'card sec' }, h('h2', null, '今天做了什麼'), h('div', { class: 'fin-list' }, log.items.map(it => h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsText(it)), it.note ? h('div', { class: 'small' }, '筆記：' + it.note) : null),
         it.videoIds.length ? h('span', { class: 'badge good' }, `影片 ${it.videoIds.length} 段`) : null,
-        it.sets.length ? B('btn-line btn-sm', it.videoIds.length ? '再錄一段' : '補錄影片筆記', async () => {
+        it.sets.length && !it.unnamed ? B('btn-line btn-sm', it.videoIds.length ? '再錄一段' : '補錄影片筆記', async () => {
           const meta = await openRecorder(exOf(it), { logId: log.id });
           if (meta) { it.videoIds.push(meta.id); save(); renderFinish(); }
         }) : null)))),
@@ -4936,12 +5012,13 @@ function LogCard(log, { open = false, onChange = () => {} } = {}) {
   let bodyEl = null;
   function drawHead() {
     const dur = log.endedAt && !log.backfilled ? (new Date(log.endedAt).getTime() - new Date(log.startedAt).getTime()) / 1000 : null;
-    const nSets = sum(log.items.map(i => i.sets.length)), nDid = log.items.filter(i => i.sets.length).length, nVid = sum(log.items.map(i => (i.videoIds || []).length));
+    const nSets = sum(log.items.map(i => i.sets.length)), nDid = log.items.filter(i => i.sets.length).length, nVid = sum(log.items.map(i => (i.videoIds || []).length)), a = logAct(log);
     head.setAttribute('aria-expanded', String(isOpen));
-    setKids(head, 
+    setKids(head,
       h('span', { class: 'logcard-date' }, log.backfilled ? '補記' : `${fmtTime(log.startedAt)}${log.endedAt ? ' – ' + fmtTime(log.endedAt) : ''}`),
-      h('span', { class: 'grow' }, h('strong', null, log.sessionTitle),
-        h('span', { class: 'muted small', style: 'display:block' }, `${dur != null ? fmtSpan(dur) + '・' : ''}${nDid} 個動作・${nSets} 組${nVid ? `・影片 ${nVid} 段` : ''}`)),
+      h('span', { class: 'grow' }, h('strong', null, logTitle(log)),
+        h('span', { class: 'muted small', style: 'display:block' }, `${dur != null ? fmtSpan(dur) + '・' : ''}${nDid} 個動作・${nSets} 組${nVid ? `・影片 ${nVid} 段` : ''}`),
+        a && logActText(a) ? h('span', { class: 'muted small rlogact' }, actIcon(a, 16, 2.2), logActText(a)) : null),
       log.status === 'active' ? h('span', { class: 'badge warn' }, '還沒做完') : null,
       h('span', { class: 'muted small nowrap', 'aria-hidden': 'true' }, isOpen ? '▲ 收起' : '▼ 展開'));
   }
@@ -4952,9 +5029,9 @@ function LogCard(log, { open = false, onChange = () => {} } = {}) {
       note.value = it.note || '';
       const vids = (it.videoIds || []).filter(id => S.videos.has(id));
       addKids(b, h('div', { class: 'log-item' },
-        h('div', { class: 'row' }, h('a', { href: '#/exercise/' + it.exerciseId, style: 'font-weight:800;font-size:1.05rem' }, it.name),
-          h('span', { class: 'muted small' }, '計畫 ' + rxText(it.planned)), !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? '跳過' : '沒有做') : null),
-        it.sets.length ? SetsEditor(it, { allowDelete: true, onChange: () => { persist('logs', log); drawHead(); onChange(); } }) : null,
+        h('div', { class: 'row' }, it.unnamed ? [h('b', { style: 'font-size:1.05rem' }, it.name), renameBtn(log, it, () => { draw(); onChange(); })] : h('a', { href: '#/exercise/' + it.exerciseId, style: 'font-weight:800;font-size:1.05rem' }, it.name),
+          it.planned ? h('span', { class: 'muted small' }, '計畫 ' + rxText(it.planned)) : null, !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? '跳過' : '沒有做') : null),
+        it.sets.length ? SetsEditor(it, { allowDelete: true, allowAdd: true, onChange: () => { persist('logs', log); drawHead(); onChange(); } }) : null,
         vids.length ? h('div', { class: 'row' }, vids.map(id => B('btn-soft btn-sm', `這次錄的影片（${fmtTime(S.videos.get(id).recordedAt)}）`, () => openVideoModal(id)))) : null,
         it.sets.length ? note : null));
     }
@@ -4962,9 +5039,9 @@ function LogCard(log, { open = false, onChange = () => {} } = {}) {
     ln.value = log.note || '';
     addKids(b, h('div', { class: 'field', style: 'margin-top:.4rem' }, h('label', null, '整體筆記'), ln),
       h('div', { class: 'row', style: 'margin-top:.8rem' },
-        log.status === 'active' ? h('a', { class: 'btn btn-primary', href: '#/train/' + log.id }, '繼續這次訓練') : null,
+        log.status === 'active' && !noPlan(log) ? h('a', { class: 'btn btn-primary', href: '#/train/' + log.id }, '繼續這次訓練') : null,
         B('btn-ghost danger right', '刪除這筆紀錄', async () => {
-          if (!await confirmDialog({ title: '刪除這筆訓練紀錄？', message: `${fmtDate(log.date)}「${log.sessionTitle}」的紀錄會永久刪除。\n這次錄的影片筆記會保留在動作裡。`, okText: '刪除', danger: true })) return;
+          if (!await confirmDialog({ title: '刪除這筆訓練紀錄？', message: `${fmtDate(log.date)}「${logTitle(log)}」的紀錄會永久刪除。\n這次錄的影片筆記會保留在動作裡。`, okText: '刪除', danger: true })) return;
           S.logs.delete(log.id); await DB.del('logs', log.id); toast('紀錄已刪除'); card.remove(); onChange(true);
         })));
     return b;
@@ -4982,7 +5059,7 @@ function exportLogs() {
     date: l.date, startedAt: l.startedAt, endedAt: l.endedAt, planTitle: l.planTitle, sessionTitle: l.sessionTitle, status: l.status, note: l.note || '',
     items: l.items.map(it => ({
       exerciseId: it.exerciseId, name: it.name, bodyParts: it.bodyParts,
-      planned: { sets: it.planned.sets, reps: it.planned.reps, durationSec: it.planned.durationSec, perSide: it.planned.perSide, weightKg: it.planned.weightKg, restSec: it.planned.restSec },
+      planned: it.planned ? { sets: it.planned.sets, reps: it.planned.reps, durationSec: it.planned.durationSec, perSide: it.planned.perSide, weightKg: it.planned.weightKg, restSec: it.planned.restSec } : null,   // 沒有課表的（Garmin 匯入的）是 null
       startedAt: it.startedAt, endedAt: it.endedAt, skipped: !!it.skipped && !it.sets.length,
       sets: it.sets.map(x => ({ reps: x.reps, durationSec: x.durationSec, weightKg: x.weightKg, startedAt: x.startedAt, endedAt: x.endedAt })),
       note: it.note || '',
@@ -5002,11 +5079,12 @@ function volText(r) {
 function exerciseTotals() {
   const t0 = parseYmd(ymd()).getTime(), m = new Map();
   for (const l of workLogs()) for (const it of l.items) {
-    if (!it.sets.length) continue;
+    if (!it.sets.length || it.unnamed) continue;
     let r = m.get(it.exerciseId);
-    if (!r) { r = { id: it.exerciseId, name: (S.exercises.get(it.exerciseId) || it).name, n: 0, last: '', count: 0, vol: 0, secs: 0, weighted: false, timedOnly: true }; m.set(it.exerciseId, r); }
+    if (!r) { r = { id: it.exerciseId, name: (S.exercises.get(it.exerciseId) || it).name, n: 0, last: '', count: 0, vol: 0, secs: 0, weighted: false, timedOnly: true, logId: null }; m.set(it.exerciseId, r); }
     const side = it.planned && it.planned.perSide ? 2 : 1;
-    r.n++; if (l.date > r.last) r.last = l.date;
+    if (r.logId !== l.id) { r.n++; r.logId = l.id; }   // 同一次裡有兩段的，算做了一次；組數、容量兩段都算
+    if (l.date > r.last) r.last = l.date;
     for (const x of it.sets) {
       const c = (x.reps != null ? x.reps : 1) * side, w = x.weightKg || 0;
       if (x.reps != null) r.timedOnly = false;
@@ -5285,10 +5363,10 @@ function strengthBests(logs, exercises) {
   const done = (logs || []).filter(l => l && l.id != null && l.date && l.status === 'done' && Array.isArray(l.items)).slice().sort(byWhen);
   const per = new Map();   // 動作 id → 做過的每一組（舊的在前面）
   for (const l of done) for (const it of l.items) {
-    if (!it || it.skipped || it.exerciseId == null || !Array.isArray(it.sets)) continue;
+    if (!it || it.skipped || it.unnamed || it.exerciseId == null || !Array.isArray(it.sets)) continue;   // 還沒改名的「未辨識的動作」不算
     for (const x of it.sets) {
       if (!x) continue;
-      const timed = x.durationSec != null, amount = pos(timed ? x.durationSec : x.reps);
+      const timed = x.durationSec != null && x.reps == null, amount = pos(timed ? x.durationSec : x.reps);
       if (amount == null) continue;   // 這一組沒有記到東西
       if (!per.has(it.exerciseId)) per.set(it.exerciseId, []);
       per.get(it.exerciseId).push({ timed, amount: Math.round(amount), w: pos(x.weightKg) || 0, date: l.date, logId: l.id, name: it.name });
@@ -5382,7 +5460,7 @@ function viewStats(root) {
   /* 個人最佳：進這一頁（或同步進來新資料、整頁重畫）的時候算一次，之後換標籤、換日期、點來點去都用算好的；
      只有在這一頁改了紀錄（改組數、刪紀錄、刪一筆運動）才丟掉重算。hold：現在是哪一筆保持著最佳 */
   let bestMemo = null;
-  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: [...DS.logs.values()], activities: actList(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders(b) }; } return bestMemo; };
+  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: [...DS.logs.values()], activities: actAll(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders(b) }; } return bestMemo; };   // activities 用 actAll：Garmin 的重訓活動每日那一頁不另外畫，它自己的最佳照算
   const bestsDrop = () => { bestMemo = null; };
   const bestLine = text => h('p', { class: 'rbest-line' }, starIcon(16), `個人最佳：${text}`);
   let vps = [];   // 畫面上的影片播放器，重畫或離開這一頁時要收掉
@@ -5463,7 +5541,7 @@ function viewStats(root) {
         const secs = sum(work.filter(l => l.endedAt).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
         const left = its.length - did.length;
         title = isToday ? (active ? '今天做到一半' : left ? '今天有運動' : '今天做完了') : (active ? '這一天做到一半' : '這一天有運動');
-        sub = `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作、${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`;
+        sub = `做了 ${new Set(did.map(exKey)).size} 個動作、${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`;
       }
       setKids(head, big('', title, sub));
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
@@ -5476,9 +5554,10 @@ function viewStats(root) {
       const star = on => on ? h('i', { class: 'rbest-star' }, starIcon(15)) : null;   // 用 i 不用 span：球下面那一行字是 span，樣式和別的程式都是找 span
       setKids(pic, n0 + acts.length ? h('div', { class: 'rdone' }, did.map((i, n) => ball(n, heldBy(i) ? ' rbest-on' : '', heldBy(i) ? { 'aria-label': `${i.name}，${i.sets.length} 組，個人最佳` } : null, h('i', { class: 'rdot' }, icon('check', 30, 3), star(heldBy(i))), i.name, `${i.sets.length} 組`)),
           acts.map((a, n) => ball(n0 + n, ' ract-it' + (hold.activities.has(a.id) ? ' rbest-on' : ''), { 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}${hold.activities.has(a.id) ? '，個人最佳' : ''}` }, h('i', { class: 'rdot ract' }, actIcon(a, 34, 2), star(hold.activities.has(a.id))), actName(a), actShort(a)))) : null,
-        rest.length ? h('p', { class: 'rrest' }, `沒有做：${rest.map(i => i.name).join('、')}`) : null);
+        rest.length ? h('p', { class: 'rrest' }, `沒有做：${rest.map(i => i.name).join('、')}`) : null,
+        work.map(l => logActLine(l, hold)));   // Garmin 匯入的那一次：手錶記的時間、心率、熱量（那一筆活動不另外畫一顆球）
       dropVps();
-      setKids(panel, sel ? itemKids(sel, heldBy(sel)) : selAct ? actKids(selAct, { gone: fill }) : null);
+      setKids(panel, sel ? itemKids(sel, heldBy(sel), DS.logs.get(logOf.get(sel))) : selAct ? actKids(selAct, { gone: fill }) : null);
       if (sel) panel.setAttribute('aria-label', `${sel.name}做了什麼`);
       else if (selAct) panel.setAttribute('aria-label', `${actName(selAct)}的紀錄`);
     }
@@ -5493,23 +5572,29 @@ function viewStats(root) {
       none && after ? more(`下一次運動：${fmtDate(after)}`, () => setDay(after)) : null),
       !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); } }))) : null], had ? panel : null));
   }
-  /* 選到的那個動作（每日那一頁的右邊） */
-  function itemKids(it, best = null) {   // best：這個動作這一次保持著個人最佳的話，是那一組的寫法（例如「5 公斤 × 8 下」）
+  /* Garmin 匯入的那一次：手錶那一筆活動的時間、心率、熱量寫成一行；那一筆活動保持著個人最佳的話後面一顆星 */
+  function logActLine(l, hold) {
+    const a = logAct(l), t = a ? logActText(a) : '', held = a ? hold.activities.get(a.id) : null;
+    return t ? h('p', { class: 'rrest rlogact' }, actIcon(a, 18, 2.2), h('span', null, `${actName(a)}：${t}`, held ? h('i', { class: 'rbest-mark', role: 'img', 'aria-label': `個人最佳：${held.join('、')}` }, starIcon(15)) : null)) : null;
+  }
+  /* 選到的那個動作（每日那一頁的右邊）。未辨識的動作（還沒改名的）：名稱旁邊是「改名稱」，不連到動作頁 */
+  function itemKids(it, best = null, log = null) {   // best：這個動作這一次保持著個人最佳的話，是那一組的寫法（例如「5 公斤 × 8 下」）；log：它在哪一筆紀錄裡
     const ex = DS.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
-    const timed = it.planned.durationSec != null, mu = musclesOf(it.exerciseId, it), srcs = illusSrcs(ex), nVid = ro ? 0 : videosOf(ex.id).length;   // 影片只在各自的裝置上，看家人的時候沒有
+    const mu = musclesOf(it.exerciseId, it), srcs = illusSrcs(ex), nVid = ro || it.unnamed ? 0 : videosOf(ex.id).length;   // 影片只在各自的裝置上，看家人的時候沒有
     const sec = (title, ...kids) => h('section', { class: 'rsec' }, h('h3', null, title), kids);
     let vp = null;
     if (nVid) { vp = VideoPanel(ex, { simple: true }); vps.push(vp); }
     return [
-      h('div', { class: 'rpanel-top' }, h('h2', null, ex.name), h('p', { class: 'muted' }, `${it.sets.length} 組${ex.equipment ? `・${ex.equipment}` : ''}`), best ? bestLine(best) : null),
+      h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameBtn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, ex.name),
+        h('p', { class: 'muted' }, `${it.sets.length} 組${ex.equipment ? `・${ex.equipment}` : ''}`), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         sec('做了幾下', h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, `第 ${i + 1} 組`),
-          h('b', null, timed ? `${fmtNum(x.durationSec)} 秒` : `${fmtNum(x.reps)} 下`), h('span', null, x.weightKg ? `${fmtNum(x.weightKg)} 公斤` : ''))))),
+          h('b', null, setTimed(it, x) ? `${fmtNum(x.durationSec)} 秒` : `${fmtNum(x.reps)} 下`), h('span', null, x.weightKg ? `${fmtNum(x.weightKg)} 公斤` : ''))))),
         sec('示範', srcs.length ? illusImgs(srcs, `${ex.name}的示意照片`) : null, ex.description ? h('p', null, ex.description) : null,
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
           !srcs.length && !ex.description && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, '還沒有示範') : null),
         sec(ro ? '筆記' : '自己的筆記', it.note ? h('div', { class: 'note-box' }, it.note) : null, vp ? vp.el : ro ? (it.note ? null : h('p', { class: 'muted' }, '沒有筆記')) : h('p', { class: 'muted' }, '還沒有影片筆記'),
-          !ro && S.exercises.has(ex.id) ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id }, nVid ? '看這個動作的影片筆記' : '去錄影片筆記') : null),
+          !ro && !it.unnamed && S.exercises.has(ex.id) ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id }, nVid ? '看這個動作的影片筆記' : '去錄影片筆記') : null),
         sec('訓練到的肌群', mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? '，有練到' : '') }).el, chipsOf(mu.labels))
           : h('p', { class: 'muted' }, '沒有寫訓練部位')))];
   }
@@ -5541,16 +5626,18 @@ function viewStats(root) {
     function drawSum() {
       const work = dayLogs().filter(logHasWork), its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), left = its.length - did.length;
       const secs = sum(work.filter(l => l.endedAt && !l.backfilled).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
-      const acts = actsOn(date);
+      const acts = actsOn(date), hold = bests().hold;
       setKids(sumTop,
-        h('h2', null, did.length ? `做了 ${new Set(did.map(i => i.exerciseId)).size} 個動作` : acts.length ? '這一天有運動' : '這一天沒有運動'),
+        h('h2', null, did.length ? `做了 ${new Set(did.map(exKey)).size} 個動作` : acts.length ? '這一天有運動' : '這一天沒有運動'),
         did.length ? h('p', { class: 'muted' }, `一共 ${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`)
-          : acts.length ? h('p', { class: 'muted' }, actsText(acts)) : null);
+          : acts.length ? h('p', { class: 'muted' }, actsText(acts)) : null,
+        work.map(l => logActLine(l, hold)));
       setKids(sumBox,
-        h('div', { class: 'rplist' }, its.map(i => {
+        h('div', { class: 'rplist' }, work.flatMap(l => l.items.map(i => [l, i])).map(([l, i]) => {
           const cls = 'rpitem' + (i.sets.length ? '' : ' off'), kids = [h('span', { class: 'rpdot' }, i.sets.length ? icon('check', 15, 3.5) : null),
             h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsText(i) : i.skipped ? '跳過' : '沒有做'))];
-          return !ro && S.exercises.has(i.exerciseId) ? h('a', { class: cls, href: '#/exercise/' + i.exerciseId, 'aria-label': `${i.name}的詳細資訊` }, kids, icon('right', 18, 2.5)) : h('div', { class: cls }, kids);
+          if (i.unnamed && !ro) return h('button', { class: cls, type: 'button', 'aria-label': `「${i.name}」改成哪個動作`, onclick: () => openRename(l, i, () => { bestsDrop(); draw(); }) }, kids, icon('edit', 18, 2.4));   // 未辨識的動作：點了改名稱
+          return !ro && !i.unnamed && S.exercises.has(i.exerciseId) ? h('a', { class: cls, href: '#/exercise/' + i.exerciseId, 'aria-label': `${i.name}的詳細資訊` }, kids, icon('right', 18, 2.5)) : h('div', { class: cls }, kids);
         }), acts.map(a => h('button', { class: 'rpitem', type: 'button', 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}，看這一筆的紀錄`, onclick: () => openAct(a.id) },
           h('span', { class: 'rpdot ract' }, actIcon(a, 15, 2.6)), h('div', null, h('b', null, actName(a)), h('span', null, actShort(a))), icon('right', 18, 2.5)))));
     }
@@ -5587,7 +5674,7 @@ function viewStats(root) {
     if (st.list) {
       const m = new Map();
       for (const x of did) for (const l of by.get(ymd(x))) for (const it of l.items) {
-        if (!it.sets.length) continue;
+        if (!it.sets.length || it.unnamed) continue;
         const r = m.get(it.exerciseId) || { name: it.name, sets: 0, days: new Set() };
         r.sets += it.sets.length; r.days.add('週' + WD[x.getDay()]); m.set(it.exerciseId, r);
       }
@@ -5661,7 +5748,7 @@ function viewStats(root) {
     const pre = `${y}-${pad(mi + 1)}-`, logs = workLogs().filter(l => l.date.startsWith(pre)), acts = actList().filter(a => a.date.startsWith(pre));
     const nDays = new Set([...logs.map(l => l.date), ...acts.map(a => a.date)]).size, ex = new Map(), kinds = new Map();
     for (const l of logs) for (const it of l.items) {
-      if (!it.sets.length) continue;
+      if (!it.sets.length || it.unnamed) continue;
       const r = ex.get(it.exerciseId) || { id: it.exerciseId, name: (DS.exercises.get(it.exerciseId) || it).name, sets: 0, days: new Set() };
       r.sets += it.sets.length; r.days.add(l.date); ex.set(it.exerciseId, r);
     }
@@ -5684,9 +5771,9 @@ function viewStats(root) {
 
   /* 選到的那個動作：做過幾次，和它的訓練容量。容量可以分成「每一次（日期）」或「每種重量」來看 */
   function exPanel(id, picker) {
-    const recs = workLogs().map(l => ({ log: l, item: l.items.find(i => i.exerciseId === id && i.sets.length) })).filter(r => r.item);
+    const recs = workLogs().map(l => ({ log: l, item: exerciseIn(l, id) })).filter(r => r.item);
     const name = (DS.exercises.get(id) || recs[0].item).name;
-    const timed = recs.every(r => r.item.planned.durationSec != null), unit = timed ? '秒' : '下';
+    const timed = recs.every(r => isTimed(r.item)), unit = timed ? '秒' : '下';
     const total = it => sum(it.sets.map(x => (timed ? x.durationSec : x.reps) || 0));
     // 一組的量：做了幾下（計時的動作是幾秒），兩邊各做算兩倍；容量＝量 × 公斤，沒拿重量就只算量
     const amt = (it, x) => ((timed ? x.durationSec : x.reps) || 0) * (it.planned && it.planned.perSide ? 2 : 1);
@@ -5807,7 +5894,7 @@ function viewStats(root) {
      一列是一項，點了只有右邊那一欄換成那一次的紀錄，左邊什麼都不動。沒有另外選的話是第一列。
      「5 公里最快」那幾列是從整次活動估的，怎麼估收在每一段標題旁邊的「?」裡 */
   function drawBest() {
-    const { b } = bests(), actBy = new Map(actList().map(a => [a.id, a]));
+    const { b } = bests(), actBy = new Map(actAll().map(a => [a.id, a]));
     const thisYear = today.getFullYear(), dateText = v => { const d = toDate(v); return d.getFullYear() === thisYear ? fmtDate(v) : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
     const HOW = {
       running: ['最長距離、最久：看單獨一次。', '「5 公里最快」這幾列是估的：從距離差不多就是那麼長的那幾次（最多長 8%）裡，挑平均配速最快的一次，換算成剛好那個距離要多久。'],
@@ -5827,7 +5914,8 @@ function viewStats(root) {
     /* 到每日看這一天：順便選到那一顆球（球的順序跟每日那一頁一樣：先是做過的動作，後面接其他運動） */
     const dayLink = r => more('到每日看這一天', () => {
       const did = logsByNewest().filter(l => l.date === r.date).reverse().filter(logHasWork).flatMap(l => l.items.filter(i => i.sets.length).map(i => [l.id, i.exerciseId]));
-      const n = r.a ? did.length + actsOn(r.date).findIndex(x => x.id === r.a.id) : did.findIndex(([lid, eid]) => lid === r.s.logId && eid === r.s.exerciseId);
+      const lk = r.a ? actLog(r.a) : null;   // Garmin 的重訓活動：那一天沒有它自己的球，選它那一筆紀錄的第一個動作
+      const n = lk ? did.findIndex(([lid]) => lid === lk.id) : r.a ? did.length + actsOn(r.date).findIndex(x => x.id === r.a.id) : did.findIndex(([lid, eid]) => lid === r.s.logId && eid === r.s.exerciseId);
       go({ tab: 'today', unit: 'ex', day: r.date, pick: Math.max(0, n) });
     });
     function kidsOf(r) {
@@ -5842,15 +5930,16 @@ function viewStats(root) {
             h('div', { class: 'rlinks' }, dayLink(r)))];
       }
       /* 那一次的每一組；創下最佳的那一組（第一個符合的）後面一顆星 */
-      const x = r.s, log = DS.logs.get(x.logId), mine = log ? log.items.filter(i => i.exerciseId === x.exerciseId && !i.skipped && i.sets.length) : [];
-      const amt = t => (t.durationSec != null ? t.durationSec : t.reps), isBest = t => { const n = Math.round(Number(amt(t)) || 0), w = Number(t.weightKg) > 0 ? Number(t.weightKg) : 0;
-        return x.kind === 'weight' ? w === x.value && n === (x.reps != null ? x.reps : x.durationSec) && (t.durationSec != null) === (x.durationSec != null) : x.kind === 'reps' ? t.durationSec == null && n === x.value : n === x.value; };
+      const x = r.s, log = DS.logs.get(x.logId), mine = log ? log.items.filter(i => i.exerciseId === x.exerciseId && !i.skipped && !i.unnamed && i.sets.length) : [];
+      const sec = t => t.durationSec != null && t.reps == null;   // 跟 bests 一樣：只有秒數的那一組才是計時的（Garmin 匯入的，同一個動作可以有幾下的、也有幾秒的）
+      const amt = t => (sec(t) ? t.durationSec : t.reps), isBest = t => { const n = Math.round(Number(amt(t)) || 0), w = Number(t.weightKg) > 0 ? Number(t.weightKg) : 0;
+        return x.kind === 'weight' ? w === x.value && n === (x.reps != null ? x.reps : x.durationSec) && sec(t) === (x.durationSec != null) : x.kind === 'reps' ? !sec(t) && n === x.value : n === x.value; };
       const it = mine.find(i => i.sets.some(isBest)) || mine[0] || null, at = it ? it.sets.findIndex(isBest) : -1;
       return [
-        h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, x.name), h('h2', null, x.text), h('p', { class: 'muted' }, `${dateText(x.date)}${log && log.sessionTitle ? `・${log.sessionTitle}` : ''}`)),
+        h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, x.name), h('h2', null, x.text), h('p', { class: 'muted' }, `${dateText(x.date)}${log && log.sessionTitle ? `・${logTitle(log)}` : ''}`)),
         h('div', { class: 'rpanel-scroll' },
           it ? h('section', { class: 'rsec' }, h('h3', null, '這一次的每一組'), h('div', { class: 'rsets' }, it.sets.map((t, i) => h('div', { class: 'rset' + (i === at ? ' best' : '') }, h('span', null, `第 ${i + 1} 組`),
-            h('b', null, t.durationSec != null ? `${fmtNum(t.durationSec)} 秒` : `${fmtNum(t.reps)} 下`), h('span', null, t.weightKg ? `${fmtNum(t.weightKg)} 公斤` : '', i === at ? h('span', { class: 'rbest-mark', role: 'img', 'aria-label': '個人最佳' }, starIcon(15)) : null))))) : null,
+            h('b', null, sec(t) ? `${fmtNum(t.durationSec)} 秒` : `${fmtNum(t.reps)} 下`), h('span', null, t.weightKg ? `${fmtNum(t.weightKg)} 公斤` : '', i === at ? h('span', { class: 'rbest-mark', role: 'img', 'aria-label': '個人最佳' }, starIcon(15)) : null))))) : null,
           it && it.note ? h('section', { class: 'rsec' }, h('h3', null, '筆記'), h('div', { class: 'note-box' }, it.note)) : null,
           h('div', { class: 'rlinks' }, dayLink(r), !ro && S.exercises.has(x.exerciseId) ? h('a', { class: 'rlink', href: '#/exercise/' + x.exerciseId }, '看這個動作的影片筆記') : null))];
     }
