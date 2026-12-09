@@ -563,6 +563,29 @@ button.rdone-it { padding: .35rem 0; border: 0; border-radius: .9rem; background
 button.rdone-it:hover .rdot { filter: brightness(1.12); }
 .rdone-it.sel .rdot { outline: 4px solid var(--series-1); outline-offset: 3px; }
 .rrest { font-size: .95rem; color: var(--ink-2); max-width: 44rem; }
+/* 同一天兩次以上的訓練（D22 A）：一次訓練疊成一疊球（數字是幾個動作），點了在原地攤開、外面框起來，有「收起」 */
+.rdone-it.rstack { width: 8rem; }
+.rpile { position: relative; display: block; width: 4rem; height: 4rem; margin-right: .9rem; }
+.rpile-c { position: absolute; inset: 0; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px var(--page); display: grid; place-items: center; color: #fff; }
+.rpile-c.c3 { transform: translate(.95rem, 0); opacity: .38; }
+.rpile-c.c2 { transform: translate(.48rem, 0); opacity: .66; }
+.rpile-c em { font-style: normal; font-weight: 800; font-size: 1.55rem; line-height: 1; }
+.rstack.sel .rpile-c.c1 { outline: 4px solid var(--series-1); outline-offset: 3px; }
+button.rstack:hover .rpile-c.c1 { filter: brightness(1.12); }
+.rdone > .rsess-open { flex: 1 1 100%; display: flex; flex-direction: column; gap: .7rem; padding: .8rem 1rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--primary) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--line)); }
+.rsess-head { display: flex; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; }
+.rsess-head b { font-size: 1.1rem; }
+.rsess-head > span { color: var(--ink-2); font-size: .95rem; }
+.rsess-head .rsess-close { margin-left: auto; display: inline-flex; align-items: center; gap: .25rem; min-height: 2.4rem; }
+.rsess-balls { gap: 1.1rem .4rem; }
+/* 一週、一個月右邊那一天：一次訓練一列（小的一疊），點了在下面打開那一次的動作 */
+.rpile-s { position: relative; flex: 0 0 auto; width: 1.6rem; height: 1.6rem; margin: .1rem .5rem 0 0; }
+.rpile-s i { position: absolute; inset: 0; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--surface); color: #fff; display: grid; place-items: center; font-style: normal; font-size: .8rem; font-weight: 800; }
+.rpile-s i.c3 { transform: translateX(.5rem); opacity: .38; }
+.rpile-s i.c2 { transform: translateX(.25rem); opacity: .66; }
+.rpitem.rsess-r { align-items: center; }
+.rsess-sub { display: flex; flex-direction: column; margin-left: 1.1rem; padding-left: .9rem; border-left: 3px solid color-mix(in srgb, var(--primary) 30%, var(--line)); }
+.rsess-sub .rpitem:first-child { border-top: 1px solid var(--line); }
 /* Garmin 匯入的那一次：手錶記的時間、心率、熱量（一行，前面是那一種運動的藍色圖示）；未辨識的動作旁邊的「改名稱」 */
 .rlogact { display: flex; align-items: center; gap: .4rem; }   /* 字太長的時候在自己那一格裡換行，圖示留在左邊 */
 .rlogact > svg.ic { flex: 0 0 auto; color: var(--seq-4); }
@@ -766,6 +789,10 @@ button.ry-m:hover { background: var(--surface); }
 .ex-en { font-size: .8rem; color: var(--ink-2); line-height: 1.3; margin-top: -.25rem; }
 .hx-thumb.illus { position: relative; background: #fff; border: 1px solid var(--line); }
 .hx-thumb.illus img { position: absolute; inset: 0; object-fit: contain; }
+/* 訓練計劃上，課表以外那天做的運動（D28 A）：一次一列，圖示代替縮圖；心率放在組數那一格，最後是「看紀錄」 */
+.hx-thumb.hx-ic { background: var(--primary); }
+.hx-thumb.hx-ic.act { background: var(--seq-4); }
+.hx-hr { font-size: .95rem; color: var(--ink-2); white-space: nowrap; }
 .illus2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .illus2 img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: .75rem; }
 .vp-illus { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: #fff; }
@@ -1409,6 +1436,11 @@ const isTimed = item => item.planned ? item.planned.durationSec != null : item.s
 const noPlan = l => !l.planId || l.items.some(i => !i.planned);   // 不能當成課表接著做的紀錄
 const logTitle = l => !l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? `${l.planTitle}（${l.sessionTitle}）` : l.sessionTitle;
 const exKey = i => i.unnamed ? `${i.exerciseId}#${i.unnamed}` : i.exerciseId;   // 算「幾個動作」：沒認出來的每一段各算一個
+/* 一次訓練（一筆紀錄）：做了的動作、時間（補記的沒有實際時間，寫「補記」）、幾個動作幾組 */
+const sessDid = l => l ? l.items.filter(i => i.sets.length) : [];
+const sessWhen = l => l.backfilled ? '補記' : `${fmtTime(l.startedAt)}${l.endedAt ? ' – ' + fmtTime(l.endedAt) : ''}`;
+const sessMeta = l => { const d = sessDid(l); return `${sessWhen(l)}・${new Set(d.map(exKey)).size} 個動作・${d.reduce((n, i) => n + i.sets.length, 0)} 組`; };
+const sessShort = l => `${l.backfilled ? '補記' : fmtTime(l.startedAt)}・${new Set(sessDid(l).map(exKey)).size} 個動作`;
 /* 照實際做的組數當成一份計畫（沒有課表的那一筆，新加進課表時的預設值） */
 const rxOfSets = it => { const t = isTimed(it), x = it.sets[it.sets.length - 1] || {}, r = it.sets.find(y => y.reps != null), w = it.sets.find(y => y.restSec != null);
   return { sets: Math.max(1, it.sets.length), reps: t ? null : (r ? r.reps : 10), durationSec: t ? x.durationSec : null, perSide: false, weightKg: x.weightKg || null, restSec: w ? w.restSec : 60, note: '' }; };
@@ -3908,6 +3940,18 @@ function dayInfo(date) {
   for (const l of logs) { const plan = S.plans.get(l.planId), sess = sessOf(plan, l.sessionId); if (sess) return { date, plan, sess, planned: false, done: l }; }
   return null;
 }
+/* 那一天課表以外做的運動（D28 A）：沒有課表的重訓（Garmin 匯入）、另一份課表的紀錄、其他運動（跑步、走路…），照時間排。
+   info 是 dayInfo(date)：它那一筆做完的紀錄不算在這裡。每一筆 { log 或 act, sec（多久，不知道就是 null）, hr（平均心率） } */
+function dayExtras(date, info) {
+  const pos = v => { const n = v == null || v === '' ? NaN : Number(v); return isFinite(n) && n > 0 ? n : null; };
+  const when = v => { const t = Date.parse(v); return isFinite(t) ? t : Infinity; };   // 紀錄是 ISO（UTC），手錶的活動是當地時間：都換成時間再比；沒有時間的排最後
+  const logs = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logHasWork(l) && !(info && info.done && info.done.id === l.id)).map(l => {
+    const a = logAct(l), span = l.endedAt && !l.backfilled ? (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000 : 0;
+    return { log: l, at: when(l.startedAt), sec: pos(a && a.durationSec) || (span >= 60 ? span : null), hr: pos(a && a.avgHr) };
+  });
+  const acts = actsOn(date).map(a => ({ act: a, at: when(a.startedAt), sec: pos(a.durationSec), hr: pos(a.avgHr) }));
+  return [...logs, ...acts].sort((x, y) => x.at - y.at);
+}
 async function assignTraining(date, plan, sess) { S.schedule.set(date, { planId: plan.id, sessionId: sess.id }); await saveSchedule(); }
 async function unassignTraining(date) { if (S.schedule.delete(date)) await saveSchedule(); }
 /* 一份課表（或其中一次訓練）排在哪幾天，由早到晚 */
@@ -4018,19 +4062,34 @@ function viewHome(root) {
       h('button', { class: 'btn btn-line btn-sm', type: 'button', onclick: () => move(7) }, '下一週', icon('right', 16, 2.4)));
     setKids(strip, DAY_KEYS.map((k, i) => {
       const date = ymd(addDays(mon, i)), d = parseYmd(date), info = dayInfo(date), on = date === sel, isToday = date === today;
-      return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info ? '' : ' rest') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
-        title: info ? `${info.plan.title}・${info.sess.title}` : '休息', onclick: () => { homeSel.date = date; draw(); } },
+      const moved = !info && dayExtras(date, null).length > 0;   // 沒有課表、但那天有運動：「✓ 有運動」，不是灰色的休息
+      return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info || moved ? '' : ' rest') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
+        title: info ? `${info.plan.title}・${info.sess.title}` : moved ? '有運動' : '休息', onclick: () => { homeSel.date = date; draw(); } },
         h('span', { class: 'd' }, `${isToday ? '今天' : WD[d.getDay()]}・${d.getMonth() + 1}/${d.getDate()}`),
-        h('span', { class: 't' }, info && info.done ? icon('check', 14, 3.5) : null, h('span', null, info ? info.sess.title : '休息')));
+        h('span', { class: 't' }, (info && info.done) || moved ? icon('check', 14, 3.5) : null, h('span', null, info ? info.sess.title : moved ? '有運動' : '休息')));
     }));
     const info = dayInfo(sel), isToday = sel === today;
     const eyebrow = `${isToday ? '今天・' : ''}${longDate(selD)}（${WD[selD.getDay()]}）`;
     foot.hidden = !info;   // 休息日沒有課表可以看
+    /* 課表以外那天做的運動：一次一列（重訓寫幾個動作幾組，其他運動寫距離），後面是多久、平均心率，點了到紀錄頁那一天 */
+    const extras = dayExtras(sel, info);
+    const extraRow = x => {
+      const l = x.log, a = x.act, did = l ? sessDid(l) : [];
+      return h('a', { class: 'hx-row hx-extra', href: '#/stats', onclick: e => { e.preventDefault(); goRecord(sel); } },
+        l ? h('div', { class: 'hx-thumb hx-ic' }, icon('act-strength', 26, 2.2)) : h('div', { class: 'hx-thumb hx-ic act' }, actIcon(a, 26, 2.2)),
+        h('div', { class: 'hx-name' }, h('b', null, l ? logTitle(l) : actName(a)), h('span', null, l ? `${new Set(did.map(exKey)).size} 個動作・${did.reduce((n, i) => n + i.sets.length, 0)} 組` : actLabel(a))),
+        h('div', { class: 'hx-rx' }, [a && distanceText(a.distanceM), x.sec ? fmtSpan(x.sec) : l && l.backfilled ? '補記' : null].filter(Boolean).join('・') || '\u00a0'),
+        h('div', { class: 'hx-dots hx-hr' }, x.hr ? `平均心率 ${fmtNum(x.hr)}` : null),
+        h('div', { class: 'hx-vid' }, '看紀錄'));
+    };
     if (!info) {
       setKids(foot);
+      const secs = sum(extras.map(x => x.sec || 0));
       setKids(detail, h('div', { class: 'home-head' },
-        h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, '休息日'), h('div', { class: 'home-meta' }, '\u00a0')),   // 留著副標那一行，右邊的大按鈕才不會和有訓練的日子差一截
-        sel >= today ? h('button', { class: 'btn btn-start', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, '選這一天的課表') : null));
+        h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, extras.length ? (isToday ? '今天有運動' : '這一天有運動') : '休息日'),
+          h('div', { class: 'home-meta' }, extras.length && secs >= 60 ? `一共 ${fmtSpan(secs)}` : '\u00a0')),   // 留著副標那一行，右邊的大按鈕才不會和有訓練的日子差一截
+        sel >= today ? h('button', { class: 'btn btn-start', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, '選這一天的課表') : null),
+        extras.length ? h('div', { class: 'hx-list' }, extras.map(extraRow)) : null);
       return;
     }
     const { plan, sess: se, done } = info;
@@ -4063,7 +4122,7 @@ function viewHome(root) {
           h('div', { class: 'hx-dots', role: 'img', 'aria-label': `做完 ${did} 組，共 ${it.sets} 組` },
             Array.from({ length: total }, (_, k) => h('span', { class: 'hx-dot' + (k < did ? ' done' : '') }, k < did ? icon('check', 16, 3.5) : null))),
           h('div', { class: 'hx-vid' }, nv ? `${nv} 段影片` : '沒有影片'));
-      })));
+      }), extras.map(extraRow)));   // 那天另外做的運動接在課表清單最後
   }
   addKids(wrap, nav, strip, detail, foot);
   if (vdir.state === 'ask') addKids(wrap, h('p', { class: 'muted small' }, '影片資料夾還沒允許讀取。', ' ', h('button', { class: 'date-link', type: 'button', onclick: async () => { if (await vdirAllow()) refresh(); } }, '允許')));
@@ -5981,10 +6040,39 @@ function viewStats(root) {
       const hold = bests().hold, logOf = new Map(work.flatMap(l => l.items.map(i => [i, l.id])));
       const heldBy = i => hold.strength.get(BESTS.strengthKey(logOf.get(i), i.exerciseId)) || null;
       const star = on => on ? h('i', { class: 'rbest-star' }, starIcon(15)) : null;   // 用 i 不用 span：球下面那一行字是 span，樣式和別的程式都是找 span
+      const restLine = rest.length ? h('p', { class: 'rrest' }, `沒有做：${rest.map(i => i.name).join('、')}`) : null;
+      const actAria = a => ({ 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}${hold.activities.has(a.id) ? '，個人最佳' : ''}` });
+      /* 同一天兩次以上的訓練（D22 A）：每一次疊成一疊球（數字是幾個動作），點了在原地攤開成那一次的球、外面框起來，有「收起」；一次只打開一疊。
+         st.dsel 是選到的那一個：kind 's' 一疊（右邊是那一次的清單）、'i' 打開的那一疊裡第 n 顆、'a' 第 n 筆其他運動；st.dopen 是打開的那一疊。換了日期就不算。
+         那天只有一次訓練：照原本一顆一顆的球 */
+      if (work.length > 1) {
+        const ids = new Set(work.map(l => l.id)), opened = st.dopen && st.dopen.date === date && ids.has(st.dopen.id) ? st.dopen.id : null;
+        const okSel = c => !!c && c.date === date && (c.kind === 's' ? ids.has(c.id) : c.kind === 'i' ? c.id === opened && !!sessDid(DS.logs.get(c.id))[c.n] : c.kind === 'a' && !!acts[c.n]);
+        const cur = okSel(st.dsel) ? st.dsel : opened ? { date, kind: 'i', id: opened, n: 0 } : { date, kind: 's', id: work[0].id };
+        const pick = c => { st.dsel = { date, ...c }; st.jump = true; fill(); jumpTo(panel); };
+        const openS = (id, n = 0) => { st.dopen = { date, id }; pick({ kind: 'i', id, n }); };
+        const one = (on, cls, extra, onclick, dot, name, line) => h('button', { class: 'rdone-it' + cls + (on ? ' sel' : ''), type: 'button', 'aria-pressed': String(on), ...extra, onclick }, dot, h('b', null, name), h('span', null, line));
+        const pile = n => h('i', { class: 'rpile' }, h('i', { class: 'rpile-c c3' }), h('i', { class: 'rpile-c c2' }), h('i', { class: 'rpile-c c1' }, h('em', null, String(n))));
+        const sess = work.map(l => {
+          const d = sessDid(l), title = logTitle(l);
+          if (l.id !== opened) return one(cur.kind === 's' && cur.id === l.id, ' rstack', { 'aria-expanded': 'false', 'aria-label': `${title}，${sessShort(l)}，打開這一次` }, () => openS(l.id), pile(new Set(d.map(exKey)).size), title, sessShort(l));
+          return h('div', { class: 'rsess-open', role: 'group', 'aria-label': title },
+            h('div', { class: 'rsess-head' }, h('b', null, title), h('span', null, sessMeta(l)),
+              h('button', { class: 'rlink rsess-close', type: 'button', 'aria-expanded': 'true', 'aria-label': `收起「${title}」`, onclick: () => { st.dopen = null; pick({ kind: 's', id: l.id }); } }, icon('up', 18, 2.5), '收起')),
+            h('div', { class: 'rdone rsess-balls' }, d.map((i, n) => one(cur.kind === 'i' && cur.id === l.id && cur.n === n, heldBy(i) ? ' rbest-on' : '', heldBy(i) ? { 'aria-label': `${i.name}，${i.sets.length} 組，個人最佳` } : {},
+              () => pick({ kind: 'i', id: l.id, n }), h('i', { class: 'rdot' }, icon('check', 30, 3), star(heldBy(i))), i.name, `${i.sets.length} 組`))));
+        });
+        setKids(pic, h('div', { class: 'rdone' }, sess, acts.map((a, n) => one(cur.kind === 'a' && cur.n === n, ' ract-it' + (hold.activities.has(a.id) ? ' rbest-on' : ''), actAria(a), () => pick({ kind: 'a', n }),
+          h('i', { class: 'rdot ract' }, actIcon(a, 34, 2), star(hold.activities.has(a.id))), actName(a), actShort(a)))), restLine, work.map(l => logActLine(l, hold)));
+        dropVps();
+        if (cur.kind === 's') { const l = DS.logs.get(cur.id); setKids(panel, sessKids(l, n => openS(l.id, n))); panel.setAttribute('aria-label', `${logTitle(l)}做了什麼`); }
+        else if (cur.kind === 'i') { const l = DS.logs.get(cur.id), it = sessDid(l)[cur.n]; setKids(panel, itemKids(it, heldBy(it), l)); panel.setAttribute('aria-label', `${it.name}做了什麼`); }
+        else { const a = acts[cur.n]; setKids(panel, actKids(a, { gone: fill })); panel.setAttribute('aria-label', `${actName(a)}的紀錄`); }
+        return;
+      }
       setKids(pic, n0 + acts.length ? h('div', { class: 'rdone' }, did.map((i, n) => ball(n, heldBy(i) ? ' rbest-on' : '', heldBy(i) ? { 'aria-label': `${i.name}，${i.sets.length} 組，個人最佳` } : null, h('i', { class: 'rdot' }, icon('check', 30, 3), star(heldBy(i))), i.name, `${i.sets.length} 組`)),
-          acts.map((a, n) => ball(n0 + n, ' ract-it' + (hold.activities.has(a.id) ? ' rbest-on' : ''), { 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}${hold.activities.has(a.id) ? '，個人最佳' : ''}` }, h('i', { class: 'rdot ract' }, actIcon(a, 34, 2), star(hold.activities.has(a.id))), actName(a), actShort(a)))) : null,
-        rest.length ? h('p', { class: 'rrest' }, `沒有做：${rest.map(i => i.name).join('、')}`) : null,
-        work.map(l => logActLine(l, hold)));   // Garmin 匯入的那一次：手錶記的時間、心率、熱量（那一筆活動不另外畫一顆球）
+          acts.map((a, n) => ball(n0 + n, ' ract-it' + (hold.activities.has(a.id) ? ' rbest-on' : ''), actAria(a), h('i', { class: 'rdot ract' }, actIcon(a, 34, 2), star(hold.activities.has(a.id))), actName(a), actShort(a)))) : null,
+        restLine, work.map(l => logActLine(l, hold)));   // Garmin 匯入的那一次：手錶記的時間、心率、熱量（那一筆活動不另外畫一顆球）
       dropVps();
       setKids(panel, sel ? itemKids(sel, heldBy(sel), DS.logs.get(logOf.get(sel))) : selAct ? actKids(selAct, { gone: fill }) : null);
       if (sel) panel.setAttribute('aria-label', `${sel.name}做了什麼`);
@@ -6028,6 +6116,13 @@ function viewStats(root) {
           : h('p', { class: 'muted' }, '沒有寫訓練部位')))];
   }
 
+  /* 一疊（一次訓練）收起來、被選到的時候，右邊那一欄：那一次的名稱、時間、做了哪些動作；點一個動作就打開那一疊、選那一顆 */
+  function sessKids(l, onItem) {
+    const pt = l.planId && l.planTitle && l.planTitle !== l.sessionTitle ? l.planTitle : null;
+    return [h('div', { class: 'rpanel-top' }, h('h2', null, logTitle(l)), h('p', { class: 'muted' }, sessMeta(l)), pt ? h('p', { class: 'muted' }, pt) : null),
+      h('div', { class: 'rpanel-scroll' }, h('div', { class: 'rplist' }, sessDid(l).map((i, n) => h('button', { class: 'rpitem', type: 'button', 'aria-label': `${i.name}，${setsText(i)}，打開這一次看這個動作`, onclick: () => onItem(n) },
+        h('span', { class: 'rpdot' }, icon('check', 15, 3.5)), h('div', null, h('b', null, i.name), h('span', null, setsText(i))), icon('right', 18, 2.5)))))];
+  }
   /* 選到的那一筆其他運動（跑步、單車、游泳…）：右邊那一欄。時間、距離、配速、心率…紀錄裡有什麼就列什麼；只能看和刪（看別人的時候只能看）。
      back：{ label, fn }，回到那一天的清單（那一週、那個月的旁邊才有）；gone：刪掉之後要做的事 */
   function actKids(a, { back = null, gone = null } = {}) {
@@ -6061,13 +6156,23 @@ function viewStats(root) {
         did.length ? h('p', { class: 'muted' }, `一共 ${sum(did.map(i => i.sets.length))} 組${secs >= 60 ? `，花了 ${fmtSpan(secs)}` : ''}${left ? `；有 ${left} 個沒有做` : ''}${acts.length ? `；${actsText(acts)}` : ''}`)
           : acts.length ? h('p', { class: 'muted' }, actsText(acts)) : null,
         work.map(l => logActLine(l, hold)));
-      setKids(sumBox,
-        h('div', { class: 'rplist' }, work.flatMap(l => l.items.map(i => [l, i])).map(([l, i]) => {
+      const itemRow = (l, i) => {
           const cls = 'rpitem' + (i.sets.length ? '' : ' off'), kids = [h('span', { class: 'rpdot' }, i.sets.length ? icon('check', 15, 3.5) : null),
             h('div', null, h('b', null, i.name), h('span', null, i.sets.length ? setsText(i) : i.skipped ? '跳過' : '沒有做'))];
           if (i.unnamed && !ro) return h('button', { class: cls, type: 'button', 'aria-label': `「${i.name}」改成哪個動作`, onclick: () => openRename(l, i, () => { bestsDrop(); draw(); }) }, kids, icon('edit', 18, 2.4));   // 未辨識的動作：點了改名稱
           return !ro && !i.unnamed && S.exercises.has(i.exerciseId) ? h('a', { class: cls, href: '#/exercise/' + i.exerciseId, 'aria-label': `${i.name}的詳細資訊` }, kids, icon('right', 18, 2.5)) : h('div', { class: cls }, kids);
-        }), acts.map(a => h('button', { class: 'rpitem', type: 'button', 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}，看這一筆的紀錄`, onclick: () => openAct(a.id) },
+        };
+      /* 那天兩次以上的訓練（D22 A）：一次一列（小的一疊），點了在下面打開那一次的動作，再點一次收起；一次只打開一疊（st.wopen） */
+      const many = work.length > 1, wopen = many && st.wopen && st.wopen.date === date && work.some(l => l.id === st.wopen.id) ? st.wopen.id : null;
+      const sessRows = () => work.map(l => {
+        const on = l.id === wopen, n = new Set(sessDid(l).map(exKey)).size;
+        return [h('button', { class: 'rpitem rsess-r', type: 'button', 'aria-expanded': String(on), 'aria-label': `${logTitle(l)}，${sessMeta(l)}`, onclick: () => { st.wopen = on ? null : { date, id: l.id }; drawSum(); } },
+          h('span', { class: 'rpile-s', 'aria-hidden': 'true' }, h('i', { class: 'c3' }), h('i', { class: 'c2' }), h('i', null, String(n))),
+          h('div', null, h('b', null, logTitle(l)), h('span', null, sessMeta(l))), icon(on ? 'up' : 'down', 18, 2.5)),
+          on ? h('div', { class: 'rsess-sub' }, l.items.map(i => itemRow(l, i))) : null];
+      });
+      setKids(sumBox,
+        h('div', { class: 'rplist' }, many ? sessRows() : work.flatMap(l => l.items.map(i => itemRow(l, i))), acts.map(a => h('button', { class: 'rpitem', type: 'button', 'data-act': actKind(a), 'aria-label': `${actLabel(a)}：${actName(a)}，${actShort(a)}，看這一筆的紀錄`, onclick: () => openAct(a.id) },
           h('span', { class: 'rpdot ract' }, actIcon(a, 15, 2.6)), h('div', null, h('b', null, actName(a)), h('span', null, actShort(a))), icon('right', 18, 2.5)))));
     }
     /* 點清單裡的其他運動：同一欄換成那一筆的紀錄（欄位本身不動），上面有一個按鈕回到這一天的清單 */
@@ -6345,7 +6450,11 @@ function viewStats(root) {
       const did = logsByNewest().filter(l => l.date === r.date).reverse().filter(logHasWork).flatMap(l => l.items.filter(i => i.sets.length).map(i => [l.id, i.exerciseId]));
       const lk = r.a ? actLog(r.a) : null;   // Garmin 的重訓活動：那一天沒有它自己的球，選它那一筆紀錄的第一個動作
       const n = lk ? did.findIndex(([lid]) => lid === lk.id) : r.a ? did.length + actsOn(r.date).findIndex(x => x.id === r.a.id) : did.findIndex(([lid, eid]) => lid === r.s.logId && eid === r.s.exerciseId);
-      go({ tab: 'today', unit: 'ex', day: r.date, pick: Math.max(0, n) });
+      /* 那天兩次以上的訓練（一疊一疊的）：打開那一疊、選那一顆；其他運動就選那一顆 */
+      const work = logsByNewest().filter(l => l.date === r.date).reverse().filter(logHasWork), lid = lk ? lk.id : r.a ? null : r.s.logId, l = lid ? work.find(x => x.id === lid) : null;
+      const k = l ? (lk ? 0 : sessDid(l).findIndex(i => i.exerciseId === r.s.exerciseId)) : r.a ? actsOn(r.date).findIndex(x => x.id === r.a.id) : -1;
+      const stack = work.length > 1 && k >= 0 ? (l ? { dopen: { date: r.date, id: l.id }, dsel: { date: r.date, kind: 'i', id: l.id, n: k } } : { dsel: { date: r.date, kind: 'a', n: k } }) : {};
+      go({ tab: 'today', unit: 'ex', day: r.date, pick: Math.max(0, n), ...stack });
     });
     function kidsOf(r) {
       if (r.a) {
