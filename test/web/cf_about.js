@@ -400,6 +400,21 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await __signIn('g-an', 'an@example.com', '小安'); const a6 = __ab(); return { a1: a1.acts, a2: a2.acts, a3: a3.view, a4: [a4.view, a4.state, a4.chip], a5: [a5.view, a5.acts], a6: [a6.view, a6.state, a6.intro] }; });
   check('B6 signing out while reading "說明" brings the two signed-out buttons beside the name (and they go again on signing in); signing out on the training page leaves that page alone — the intro only comes when the home address is opened again; signing in while the intro is up replaces it with the training page',
     r.a1 === TWO && r.a2 === ONE && r.a3 === 'home' && eq(r.a4, ['home', 'out', '登入']) && eq(r.a5, ['about', TWO]) && eq(r.a6, ['home', 'in', false]), r);
+  // 自我檢查每個帳號分開記：同一個瀏覽器換帳號，不會沿用前一個帳號的結果；沒登入的是另外一份
+  r = await B.ev(async () => {
+    const KEYS = () => Object.keys(localStorage).filter(k => k.startsWith('exercise-notes-self-check')).sort();
+    const res = async () => { await __t.go('#/about'); localStorage.removeItem('exercise-notes-about-warn'); route(); await __t.quiet(); const x = __wb(); return x.check ? x.check.res + '|' + x.check.btn : null; };
+    KEYS().forEach(k => localStorage.removeItem(k));
+    const me = cloudMe(), a0 = await res();
+    await __t.click('開始檢查', document.querySelector('.wb-check')); for (let i = 0; i < 7; i++) await __ans(i, false); await __t.click('好了', __t.modal()); await __t.quiet();
+    const a1 = await res(), k1 = KEYS();
+    await cloud.fb.signOut(cloud.auth); await __settle(); const a2 = await res();
+    await __signIn('g-bo', 'bo@example.com', '小博'); const other = cloudMe(), a3 = await res();
+    await cloud.fb.signOut(cloud.auth); await __settle(); await __signIn('g-an', 'an@example.com', '小安'); const a4 = await res();
+    const d = new Date(); return { today: `${d.getMonth() + 1} 月 ${d.getDate()} 日：`, me, other, k1, a: [a0, a1, a2, a3, a4], k: KEYS() }; });
+  check('B6b the self-check is kept for each account on its own: done while signed in, it shows for that account only — signed out, or signed in as someone else in the same browser, it is "not done yet"; coming back to the first account it is still there',
+    r.me && r.other && r.me !== r.other && eq(r.k1, ['exercise-notes-self-check:' + r.me]) && eq(r.k, r.k1) &&
+    eq(r.a, ['還沒做過|開始檢查', r.today + '可以開始，從輕的開始|再做一次', '還沒做過|開始檢查', '還沒做過|開始檢查', r.today + '可以開始，從輕的開始|再做一次']), r);
   // 從導航列的「說明」登入：回到「說明」，一畫出來就是登入後的樣子
   await B.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await DB.del('kv', 'cloudSeen').catch(() => {}); await __t.go('#/about'); });
   await B.ev(() => { window.__stay = 1; __t.find('用 Google 帳號登入', document.querySelector('.ab-acts')).click(); });

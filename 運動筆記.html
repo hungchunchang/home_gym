@@ -6377,12 +6377,13 @@ function aboutWays(addr) {
   pick(aboutWay < WAYS.length ? aboutWay : 0);
   return [h('div', { class: 'seg ab-seg', role: 'tablist', 'aria-label': '用哪一個 AI', onkeydown: onKey }, tabs), h('div', { class: 'ab-ways' }, panels)];
 }
-/* 運動前自我檢查：七題是／否（照 PAR-Q+ 的一般健康問題，用自己的話寫）。有「是」只提醒，不擋；答案只存在這台裝置（localStorage），不上傳、不進備份 */
+/* 運動前自我檢查：七題是／否（照 PAR-Q+ 的一般健康問題，用自己的話寫）。有「是」只提醒，不擋；答案只存在這台裝置（localStorage），不上傳、不進備份；每個帳號分開記（同一個瀏覽器換帳號，不會沿用別人的結果），沒登入的是另外一份 */
 const SELF_Q = ['醫生說過你有心臟方面的問題或高血壓嗎？', '休息、做家事或運動時，胸口會痛嗎？', '過去一年，曾經因為頭暈而跌倒或昏倒嗎？', '有醫生診斷過的其他慢性病嗎？',
   '目前有在吃治療慢性病的藥嗎？', '骨頭、關節或肌肉有問題，活動會讓它更糟嗎？', '醫生說過你只能在醫療人員看著的時候運動嗎？'];
 const SELF_KEY = 'exercise-notes-self-check', WARN_KEY = 'exercise-notes-about-warn';
+const selfKey = () => { const me = cloudMe(); return me ? SELF_KEY + ':' + me : SELF_KEY; };
 function selfCheckGet() {
-  try { const v = JSON.parse(localStorage.getItem(SELF_KEY) || 'null'); if (v && isYmd(v.at) && Array.isArray(v.ans) && v.ans.length === SELF_Q.length) return v; } catch (e) { /* 讀不到就當沒做過 */ }
+  try { const v = JSON.parse(localStorage.getItem(selfKey()) || 'null'); if (v && isYmd(v.at) && Array.isArray(v.ans) && v.ans.length === SELF_Q.length) return v; } catch (e) { /* 讀不到就當沒做過 */ }
   return null;
 }
 const selfCheckKind = v => !v ? 'none' : v.ans.some(x => x === true) ? 'see' : 'ok';
@@ -6392,7 +6393,7 @@ function openSelfCheck(onDone) {
   const warn = h('div', { class: 'pq-warn off', role: 'status' });
   const done = B('btn-primary btn-lg', '好了', () => {
     const v = { at: ymd(), ans: ans.map(x => x === true) };
-    try { localStorage.setItem(SELF_KEY, JSON.stringify(v)); } catch (e) { console.error(e); }
+    try { localStorage.setItem(selfKey(), JSON.stringify(v)); } catch (e) { console.error(e); }
     m.close(); if (onDone) onDone(v);
   });
   const paint = () => {
