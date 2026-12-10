@@ -1,6 +1,7 @@
 // AI 應用程式看得到的工具：名稱、說明（給模型看的，用英文）、參數的格式，以及每個工具對到 cli/lib/actions.mjs 的哪個動作。
 // 這裡不碰網路、不碰資料庫；actions 由外面傳進來（測試時是假的）。connect.mjs 的 /mcp 會用到。
-import { ACTIVITY_TYPES, ACTIVITY_TABLE, fieldDocs } from '../../cli/lib/activity-format.mjs';
+import { ACTIVITY_TYPES, ACTIVITY_TABLE, fieldDocs, LAP_MAX, LAP_INTENSITIES, HR_SOURCES } from '../../cli/lib/activity-format.mjs';
+import { PROFILE_FIELDS } from '../../cli/lib/insights.mjs';
 import { tr, trDeep, settingLang, LANG_NAMES } from '../../cli/lib/i18n.mjs';
 
 const WHO = { type: 'string', description: 'Whose data to read: a name, email or id from list_people (a family member, or someone seen through a classroom). Leave out for the signed-in person.' };
@@ -119,9 +120,13 @@ const ACTIVITY = {
     source: { type: 'string', description: 'Where the figures came from, as one short lowercase word: manual when the person told you, or the app a screenshot or export came from (strava, garmin, apple…). manual when left out.' },
     sourceId: { type: 'string', description: 'The activity\'s id in that app, when it is known. The same id sent again replaces the earlier record.' },
     sport: { type: 'string', description: 'The app\'s own finer label, for example trail_running or lap_swimming (optional).' },
+    laps: { type: 'array', description: `Laps or splits, when known (at most ${LAP_MAX}): one object each with durationSec and, when known, distanceM, avgHr, maxHr, avgCadence, elevGainM, elevLossM, avgPowerW, intensity (${LAP_INTENSITIES.join(', ')}). They make the analysis in get_insights more exact.`, items: { type: 'object' } },
+    weather: { type: 'object', description: 'The weather at the time, when known: tempC (air temperature, °C, needed), dewC (dew point, °C), humidity (%), windMs (m/s), station and source (where it came from).' },
+    hrSource: { type: 'string', enum: HR_SOURCES, description: 'Where the heart rate was measured: strap (chest strap), wrist or arm (optical), other.' },
   },
 };
-const GARMIN = { type: 'array', description: 'Activities exactly as Garmin Connect returns them (activityId, activityName, startTimeLocal, activityType, distance, duration, averageHR…), passed through untouched. They are converted on the server. A strength activity may also carry exerciseSets: the exerciseSets list Garmin Connect returns for that activity, untouched. Its sets are then also recorded as a workout record without a plan, linked to the activity: one exercise per run of sets, weights in kilograms, and each run the watch did not recognise as 「未辨識的動作 1」, 「未辨識的動作 2」… for the person to rename in the app. Sending it again replaces that record and keeps the names and notes the person changed.', items: { type: 'object' } };
+const GARMIN = { type: 'array', description: 'Activities exactly as Garmin Connect returns them (activityId, activityName, startTimeLocal, activityType, distance, duration, averageHR…), passed through untouched. They are converted on the server. An activity may also carry lapDTOs (the splits Garmin Connect returns for it, untouched), weather and hrSource, as in activities. A strength activity may also carry exerciseSets: the exerciseSets list Garmin Connect returns for that activity, untouched. Its sets are then also recorded as a workout record without a plan, linked to the activity: one exercise per run of sets, weights in kilograms, and each run the watch did not recognise as 「未辨識的動作 1」, 「未辨識的動作 2」… for the person to rename in the app. Sending it again replaces that record and keeps the names and notes the person changed.', items: { type: 'object' } };
+const PROFILE_EN = { hrMax: 'Maximum heart rate', hrRest: 'Resting heart rate', lt1Hr: 'LT1 (aerobic threshold) heart rate', lthr: 'Threshold (LT2) heart rate', refHr: 'Reference heart rate for aerobic efficiency', thresholdPaceSecPerKm: 'Threshold pace in seconds per km' };
 const MAX_ADD = 100;   // 一次工具呼叫最多收幾筆活動
 const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // save_plan_needs 收的七項（cli/lib/actions.mjs 的 NEED_KEYS；身體狀況不收）
 
@@ -312,7 +317,7 @@ export const TOOLS = [
   {
     name: 'get_activities',
     title: 'Get other activities (runs, rides, swims…)',
-    description: 'Returns the activities recorded outside the workout plans, such as runs, rides, swims, rowing and walks: date, kind, duration, distance, heart rate, notes, and the pace or speed worked out from them. The last 30 days when no range is given.',
+    description: 'Returns the activities recorded outside the workout plans, such as runs, rides, swims, rowing and walks: date, kind, duration, distance, heart rate, notes, and the pace or speed worked out from them; also the weather and where the heart rate was measured, when recorded. Laps are left out (lapCount says how many) unless laps is true. The last 30 days when no range is given.',
     inputSchema: obj({
       who: WHO,
       since: { type: 'string', pattern: YMD, description: 'First day, YYYY-MM-DD.' },
@@ -320,9 +325,10 @@ export const TOOLS = [
       days: { type: 'integer', minimum: 1, maximum: 3650, description: 'Number of most recent days.' },
       all: { type: 'boolean', description: 'Return every activity.' },
       type: { type: 'string', enum: ACTIVITY_TYPES, description: 'Only this kind of activity.' },
+      laps: { type: 'boolean', description: 'Include each activity\'s laps.' },
     }),
     annotations: READ,
-    run: (a, s, x) => a.activities(s, { who: text(x.who), since: text(x.since), until: text(x.until), days: int(x.days), all: x.all === true || x.all === 'true', type: text(x.type) }),
+    run: (a, s, x) => a.activities(s, { who: text(x.who), since: text(x.since), until: text(x.until), days: int(x.days), all: x.all === true || x.all === 'true', type: text(x.type), ...(x.laps === true || x.laps === 'true' ? { laps: true } : {}) }),
   },
   {
     name: 'get_bests',
@@ -345,6 +351,14 @@ export const TOOLS = [
     }),
     annotations: READ,
     run: (a, s, x) => a.notesList(s, { who: text(x.who), exercise: text(x.exercise), since: text(x.since), until: text(x.until), limit: int(x.limit) }),
+  },
+  {
+    name: 'get_insights',
+    title: 'Get how training is going',
+    description: 'Analyses the recorded activities and workouts of recent weeks (12 when left out) and returns: for each week the count, time, distance and load of each kind of activity, load on two axes (whole-body: the device\'s training load, or TRIMP from heart rate; impact on the legs: 1 per km of running, 0.5 hiking, 0.3 walking, plus 1 per 100 m of descent; riding, swimming, rowing and strength add none), the intensity mix (time easy, moderate and hard by heart rate) and lower-body strength sets; the acute:chronic ratio of each axis (last 7 days over the weekly average of the last 28) with a flag; aerobic efficiency (road runs turned into the pace at a reference heart rate, heat-adjusted when the weather is known) by week, with its noise and the last 4 weeks against the 4 before; a VDOT ladder from the best all-out efforts of the last half year over 5 km, 10 km, half and full marathon; how running efficiency differs after riding, hiking with descent, lower-body strength, a hard run or a long run in the previous 48 hours; and the Tanda marathon prediction from the last 8 weeks. profile shows the personal figures used and which were estimated because the person has not set them (see set_athlete_profile); method says how each figure is worked out. The comparisons between sports are exploratory: say how many runs each rests on, and do not present them as causes.',
+    inputSchema: obj({ who: WHO, weeks: { type: 'integer', minimum: 1, maximum: 52, description: 'Number of weeks. 12 when left out.' } }),
+    annotations: READ,
+    run: (a, s, x) => a.insights(s, { who: text(x.who), weeks: int(x.weeks) }),
   },
   {
     name: 'add_plan',
@@ -457,6 +471,22 @@ export const TOOLS = [
       return a.activityAdd(s, { activities: list, dryRun: x.dry_run === true || x.dry_run === 'true' });
     },
   },
+  {
+    name: 'set_athlete_profile',
+    title: 'Set the personal figures for the analysis',
+    description: 'Keeps, in the signed-in person\'s own account, the personal figures get_insights uses: maximum heart rate (hrMax), resting heart rate (hrRest), LT1 or aerobic-threshold heart rate (lt1Hr), threshold heart rate (lthr), the reference heart rate for aerobic efficiency (refHr) and threshold pace in seconds per km (thresholdPaceSecPerKm). Only the figures given change; list a figure in clear to remove it. Use figures the person gives or a lab or field test measured; do not make them up. Returns what is saved.',
+    inputSchema: obj({
+      ...Object.fromEntries(Object.entries(PROFILE_FIELDS).map(([k, f]) => [k, { type: 'number', minimum: f.min, maximum: f.max, description: `${PROFILE_EN[k]} (${f.min}–${f.max}).` }])),
+      clear: { type: 'array', items: { type: 'string', enum: Object.keys(PROFILE_FIELDS) }, description: 'Figures to remove.' },
+    }),
+    annotations: WRITE,
+    run: (a, s, x) => {
+      const fields = Object.fromEntries(Object.keys(PROFILE_FIELDS).filter(k => x[k] !== undefined && x[k] !== null).map(k => [k, x[k]]));
+      for (const k of Array.isArray(x.clear) ? x.clear : []) if (PROFILE_FIELDS[k]) fields[k] = null;
+      return a.athleteSet(s, fields);
+    },
+  },
+
   {
     name: 'set_exercise_names',
     title: 'Record other names for an exercise',
