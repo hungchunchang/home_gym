@@ -698,7 +698,7 @@
  "改": "Edit",
  "超過 3 個月": "Older than 3 months",
  "身體狀況": "Health",
- "{n} 項・自我檢查{1}": "{n} items · self-check{1}",
+ "{n} 項・自我檢查{1}": "{n} items · self-check: {1}",
  "通過": "Passed",
  "要先問醫師": "Ask a doctor first",
  "{old} 項超過 3 個月": "{old} older than 3 months",
