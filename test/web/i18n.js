@@ -262,15 +262,23 @@ const STATE = () => ({ LANG, html: document.documentElement.lang, saved: localSt
   const phone = await P.ev(async () => { const bs = [...document.querySelectorAll('#lang-card .seg-lang button')].map(b => b.getBoundingClientRect());
     const vertical = bs.every((r, i) => !i || (Math.abs(r.left - bs[0].left) < 1 && r.top > bs[i - 1].top));
     const hidden = document.querySelector('#lang-d').getBoundingClientRect().width === 0;
+    const m = document.querySelector('#lang-m'), a = document.querySelector('#acct-m'), bar = document.querySelector('#topbar .tb-in');
+    const rm = m.getBoundingClientRect(), ra = a.getBoundingClientRect(), rbar = bar.getBoundingClientRect();
+    const inBar = rm.width > 0 && rm.right <= ra.left + 1 && rm.top >= rbar.top && rm.bottom <= rbar.bottom + 1 && Math.abs((rm.top + rm.bottom) / 2 - (ra.top + ra.bottom) / 2) < 2 && ra.right <= innerWidth + 1;
+    m.click(); await __t.idle(100);
+    const items = [...document.querySelectorAll('.lang-mb .mm-it')].map(__txt);
+    const lr = document.querySelector('.lang-mb .mm-list').getBoundingClientRect(), menuIn = lr.left >= 0 && lr.right <= innerWidth + 1;
+    m.click(); await __t.idle(100);
     document.querySelector('#menu-btn').click(); await __t.idle(300);
-    const dr = [...document.querySelectorAll('.dr-lang button')].map(b => __txt(b) + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''));
-    const dl = document.querySelector('.dr-lang'), rs = [...dl.children].map(b => b.getBoundingClientRect());
-    const inDrawer = document.querySelector('#drawer').contains(dl) && rs[0].height > 0 && rs.every(r => Math.abs(r.top - rs[0].top) < 1) && dl.getBoundingClientRect().bottom <= document.querySelector('#tabs .tab').getBoundingClientRect().top;
-    return { vertical, hidden, dr, inDrawer, over: __t.overflow() }; });
+    const noDrawer = !document.querySelector('#drawer .seg, #drawer .lang-mb, #drawer .lang-mm');
+    return { vertical, hidden, inBar, items, menuIn, noDrawer, over: __t.overflow() }; });
   await P.shot(path.join(OUT, 'drawer-390.png'));
   await P.ev(async () => { document.querySelector('#drawer-x').click(); await __t.idle(300); });
-  check('D2 on a phone the language choices in settings are a vertical list, the top bar has no language button, and the ☰ menu has 繁體中文 / English / 日本語 in one row above the tabs',
-    phone.vertical && phone.hidden && phone.inDrawer && same(phone.dr, ['繁體中文*', 'English', '日本語']) && phone.over <= 0, phone);
+  await P.ev(async () => { document.querySelector('#lang-m').click(); await __t.idle(100); });
+  await P.shot(path.join(OUT, 'lang-menu-390.png'));
+  await P.ev(async () => { document.querySelector('#lang-m').click(); await __t.idle(100); });
+  check('D2 on a phone the language choices in settings are a vertical list, the desktop language button is hidden, the top bar has a globe button just left of the account button that opens ✓ 繁體中文 / English / 日本語, and the ☰ menu has no language choices',
+    phone.vertical && phone.hidden && phone.inBar && phone.menuIn && phone.noDrawer && same(phone.items, ['✓ 繁體中文', 'English', '日本語']) && phone.over <= 0, phone);
   check('W1 the settings page does not stick out sideways at 1728, 1280 and 390', Object.values(over).every(v => v <= 0), over);
   /* 中文的主要畫面（截圖給人看：跟以前一樣） */
   for (const [w, hh] of [[1728, 1000], [390, 844]]) {
