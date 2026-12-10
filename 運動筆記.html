@@ -2310,7 +2310,7 @@ en: {
 "課表做完了": "Plan finished",
 "{0}做完": "Finished {0}",
 "排到 {0}": "Scheduled to {0}",
-"請 AI 排下一份": "Ask AI for the next plan",
+"排課表": "Make a plan",
 "選一份課表": "Choose a plan",
 "今天有運動": "Active today",
 "這一天有運動": "Active this day",
@@ -3173,7 +3173,6 @@ en: {
 "每做完一組按「做完這一組」，休息倒數完再做下一組": "After each set, press \"Finish this set\"; when the rest countdown ends, do the next set",
 "做完一個動作可以錄一段自己的影片；下次先看上次錄的": "After an exercise you can record a video of yourself; next time, watch last time's first",
 "看今天的訓練": "See today's workout",
-"排課表": "Make a plan",
 "在「課表」按右上的「新增課表」，選一種方式。": "In \"Plans\", press \"New plan\" at the top right and choose a way.",
 "手動新增": "Add by hand",
 "從空白開始，也可以複製現有的": "Start blank, or copy an existing plan",
@@ -4107,7 +4106,7 @@ ja: {
 "課表做完了": "メニューが終わりました",
 "{0}做完": "{0}に完了",
 "排到 {0}": "{0}まで予定",
-"請 AI 排下一份": "AI に次のメニューを頼む",
+"排課表": "メニューを作る",
 "選一份課表": "メニューを選ぶ",
 "今天有運動": "今日は運動しました",
 "這一天有運動": "この日は運動しました",
@@ -4970,7 +4969,6 @@ ja: {
 "每做完一組按「做完這一組」，休息倒數完再做下一組": "1 セット終わるごとに「このセットを終える」を押し、休憩のカウントダウンが終わったら次のセットへ",
 "做完一個動作可以錄一段自己的影片；下次先看上次錄的": "動作が終わったら自分の動画を撮れます。次回は前回の動画を先に見られます",
 "看今天的訓練": "今日のトレーニングを見る",
-"排課表": "メニューを作る",
 "在「課表」按右上的「新增課表」，選一種方式。": "「メニュー表」で右上の「新しいメニュー」を押し、方法を選びます。",
 "手動新增": "手で追加",
 "從空白開始，也可以複製現有的": "空から始めるか、今あるメニューをコピー",
@@ -9184,7 +9182,7 @@ function viewHome(root) {
     };
     if (!info) {
       setKids(foot);
-      /* 課表做完了：今天以後什麼都沒排、之前照課表練過（排過日期或做過）。大按鈕換成「請 AI 排下一份」（打開新增課表，最上面就是請 AI 排） */
+      /* 課表做完了：今天以後什麼都沒排、之前照課表練過（排過日期或做過）。大按鈕「排課表」打開新增課表，怎麼排由使用者自己選（請 AI 排、呼吸、自己排、本機 AI、匯入） */
       const ahead = CLOUD_OK && sel >= today && !extras.length ? [...S.schedule.keys()].some(d => d >= today) : true;
       const last = ahead ? null : [...[...S.schedule].filter(([d]) => d < today).map(([d, x]) => [d, x.planId]),
         ...[...S.logs.values()].filter(l => l.status === 'done' && l.planId && l.date < today).map(l => [l.date, l.planId])].filter(([, id]) => S.plans.has(id)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).pop();
@@ -9194,7 +9192,7 @@ function viewHome(root) {
         setKids(detail, h('div', { class: 'home-head' },
           h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, $t('課表做完了')),
             h('div', { class: 'home-meta' }, `${lastPlan.title}・${did ? $t('{0}做完', { 0: longDate(parseYmd(did)) }) : $t('排到 {0}', { 0: longDate(parseYmd(last[0])) })}`)),
-          h('div', { class: 'aip-start' }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('請 AI 排下一份')),
+          h('div', { class: 'aip-start' }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('排課表')),
             h('button', { class: 'date-link', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選一份課表')))));
         return;
       }
