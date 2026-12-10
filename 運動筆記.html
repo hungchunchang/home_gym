@@ -1210,7 +1210,8 @@ button.ry-m:hover { background: var(--surface); }
 .aip-reads-h { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; }
 .aip-reads-h h3 { font-size: 1.1rem; margin: 0; }
 .aip-reads-h .date-link { margin-left: auto; }
-.aip-reads dl { margin: 0; display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); }
+.aip-reads dl { margin: 0; display: grid; grid-template-columns: fit-content(12rem) minmax(0, 1fr); }
+.aip-reads dl > dt { padding-right: 1rem; }
 .aip-reads dt, .aip-reads dd { margin: 0; padding: .42rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
 .aip-reads dt { color: var(--ink-2); font-weight: 700; }
 .aip-reads dd { min-width: 0; overflow-wrap: anywhere; }
@@ -1231,10 +1232,10 @@ button.ry-m:hover { background: var(--surface); }
 .aip-miss-h h3 { font-size: 1.2rem; color: var(--warn-ink); margin: 0; }
 .aip-miss-h .ic { color: var(--warn); }
 .aip-miss-h .btn { margin-left: auto; }
-.aip-miss ul { list-style: none; padding: 0; margin: .4rem 0 0; }
-.aip-miss li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .1rem 1rem; padding: .45rem 0; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.aip-miss ul { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; grid-template-columns: fit-content(11rem) minmax(0, 1fr); column-gap: 1rem; }   /* 左邊那一欄跟著最長的字，每一列對齊 */
+.aip-miss li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: .1rem 1rem; padding: .45rem 0; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
 .aip-miss li span { color: var(--ink); }
-@media (max-width: 600px) { .aip-miss li { grid-template-columns: minmax(0, 1fr); } .aip-miss-h .btn { margin-left: 0; width: 100%; justify-content: center; } }
+@media (max-width: 600px) { .aip-miss ul { grid-template-columns: minmax(0, 1fr); } .aip-miss li { grid-template-columns: minmax(0, 1fr); } .aip-miss-h .btn { margin-left: 0; width: 100%; justify-content: center; } }
 .aip-plan { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: .5rem; }
 .aip-plan-h { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .aip-plan-h b { font-size: 1.2rem; }
@@ -1245,6 +1246,78 @@ button.ry-m:hover { background: var(--surface); }
 .home-head .aip-start { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; }
 .home-head .aip-start .date-link { align-self: center; }
 .ai-set .set-line .label b { font-weight: 800; }
+/* ===== 排課表那一圈（新增課表、它打開的視窗、課表頁、設定「連接的 AI」）：同一組的按鈕一樣寬、兩邊對齊 =====
+   eqFit() 量寬度：電腦上撐到最寬那一顆；手機上排成等寬的格子，字放不下就一顆一列（.stack） */
+.eqf > .btn { flex: 0 0 auto; }
+.modal-foot.eqf { align-items: center; }
+/* 其他方式：左邊一欄字、右邊一欄按鈕；每一顆按鈕一樣寬（那一欄最寬的那一顆），兩顆的上下疊 */
+.ways { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+.ways > .way-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.ways > .way-row > .row { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; }
+.ways > .way-row > .row > .btn { width: 100%; }
+/* 請 AI 排課表：標題旁邊的連線狀態、等課表、AI 會讀的 */
+.aip-wait-h { flex-direction: column; align-items: flex-start; gap: .35rem; }
+.aip-wait-t { display: inline-flex; align-items: center; gap: .7rem; }
+.aip-wait-act { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.aip-wait-act > .btn-ghost { margin-left: auto; }
+.aip-plan-h .badge { flex: 0 0 auto; }
+/* 設定「連接的 AI」：右邊一欄按鈕一樣寬 */
+.ai-set { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+.ai-set > h2 { grid-column: 1 / -1; }
+.ai-set > .set-line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.ai-set > .set-line > .btn { justify-self: stretch; }
+.ai-set .btn-line.danger { color: var(--danger); }
+.ai-set .nw { white-space: nowrap; }
+.risk-line a { margin-left: .25em; }
+/* 課表內容：每一次訓練「排到日期」「開始訓練」一樣寬，「補記做過的日子」是中間的連結 */
+.day-act { flex: 0 0 auto; }
+.seg.eqf { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.seg.eqf button { white-space: nowrap; min-width: 0; }
+.seg.eqf.stack { grid-auto-flow: row; }
+.seg.eqf.stack button { white-space: normal; text-wrap: balance; }
+@media (max-width: 700px) {
+  .modal-foot.eqf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .modal-foot.eqf > .grow { display: none; }
+  .eqf > .btn { min-width: 0; white-space: nowrap; padding-left: .6rem; padding-right: .6rem; }
+  .modal-foot.eqf > .eq-last { grid-column: 1 / -1; }
+  .eqf.stack { grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; }
+  .eqf.stack > .btn { white-space: normal; text-wrap: balance; }
+  .seg.eqf { display: grid; width: 100%; }
+  .seg.eqf button { padding-left: .6rem; padding-right: .6rem; }
+  .page-head.ph-stack { flex-direction: column; align-items: stretch !important; gap: .8rem; }
+  .page-head.ph-stack > .btn, .page-head.ph-stack > .row { width: 100%; }
+  .page-head.ph-stack > .row > .btn { flex: 1 1 0; }
+  .page-head.ph-stack > .ph-act { flex-direction: column; align-items: stretch; gap: .3rem; }
+  .ph-act > .eqf, .day-act { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; width: 100%; }
+  .ph-act > .btn-ghost { align-self: flex-end; }
+  .plan-row > .row.eqf, .item-row .row.eqf, .plan-add.eqf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+  #main .day-row { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .5rem; }   /* 手機：星期幾、名稱、按鈕各一行（每種語言都一樣） */
+  #main .day-row > .grow { justify-self: stretch; }
+  #main .day-row > .day-act { justify-self: stretch; }
+  .day-act > .btn-ghost { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
+  .day-act.stack > .btn-ghost { grid-row: auto; order: 9; }
+  .aip-wait-act { flex-direction: column; align-items: stretch; }
+  .aip-wait-act > .eqf { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .aip-wait-act > .btn-ghost { align-self: flex-end; }
+}
+@media (max-width: 600px) {
+  .ways { display: block; }
+  .ways > .way-row { display: flex; flex-direction: column; align-items: stretch; gap: .55rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+  .ways > .way-row > * { padding: 0; border-top: 0; }
+  .ways > .way-row > .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .ways > .way-row > .row > .eq-last { grid-column: 1 / -1; }
+  .aip-h { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .aip-h > .aip-stat { grid-column: 1 / -1; justify-self: start; }
+  .aip-apps { gap: .45rem; }
+  .aip-app { position: relative; font-size: 1rem; padding: .4rem .25rem; min-width: 0; }
+  .aip-app .ic { position: absolute; top: .3rem; right: .3rem; width: 14px; height: 14px; }
+  .aip-go { font-size: 1.08rem; padding-left: 1rem; padding-right: 1rem; text-wrap: balance; }
+  .aip-reads-s { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .6rem; }
+  .aip-reads-s > :not(.ic) { grid-column: 1; }
+  .aip-reads-s > .ic { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .aip-reads-s .aip-old { justify-self: start; margin-left: 0; }
+  .aip-plan-h { flex-direction: column; align-items: flex-start; gap: .3rem; }
+}
 .ai-conn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
 .ai-status { padding: .6rem .85rem; border-radius: .65rem; background: #e6e9e1; }
 .ai-status.ok { background: var(--good-soft); color: var(--good); font-weight: 600; }
@@ -1257,7 +1330,7 @@ button.ry-m:hover { background: var(--surface); }
 .cmd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: #ecebe6; padding: .08rem .4rem; border-radius: .35rem; word-break: break-all; }
 /* 給 AI 的需求表 */
 .ptable { width: 100%; border-collapse: collapse; }
-.ptable th { text-align: left; font-weight: 700; font-size: .95rem; width: 12rem; padding: 1rem .9rem .4rem 0; vertical-align: top; }
+.ptable th { text-align: left; font-weight: 700; font-size: .95rem; width: 14rem; padding: 1rem .9rem .4rem 0; vertical-align: top; }
 .ptable td { padding: .3rem 0; }
 .ptable textarea.input { min-height: 4.4rem; }
 @media (max-width: 700px) {
@@ -1291,13 +1364,13 @@ button.ry-m:hover { background: var(--surface); }
 .gaps-h h2 { font-size: 1.25rem; color: var(--warn-ink); }
 .gaps-h .ic { color: var(--warn); flex: 0 0 auto; }
 .gaps-q { margin-left: .2rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid var(--warn-ink); display: inline-grid; place-items: center; font-weight: 800; font-size: .95rem; color: var(--warn-ink); background: none; padding: 0; cursor: pointer; font-family: inherit; }
-.gaps-l { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
-.gaps-l li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: baseline; gap: .2rem 1rem; padding: .55rem 0; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.gaps-l { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: fit-content(11rem) minmax(0, 1fr) auto; column-gap: 1rem; }   /* 左邊那一欄跟著最長的字，每一列對齊 */
+.gaps-l li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: .2rem 1rem; padding: .55rem 0; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
 .gaps-l li:first-child { border-top: 0; }
 .gaps-l b { font-size: .98rem; }
 .gaps-l span { font-size: 1.05rem; color: var(--ink); }
 .gaps-go { color: var(--warn-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; }
-@media (max-width: 700px) { .gaps-l li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'l g' 't t'; } .gaps-l li > b { grid-area: l; } .gaps-l li > span { grid-area: t; } .gaps-l li > .gaps-go { grid-area: g; } }
+@media (max-width: 700px) { .gaps-l { grid-template-columns: minmax(0, 1fr); } .gaps-l li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'l g' 't t'; } .gaps-l li > b { grid-area: l; } .gaps-l li > span { grid-area: t; } .gaps-l li > .gaps-go { grid-area: g; } }
 .icon-btn { width: 2.6rem; height: 2.6rem; border-radius: .65rem; border: 2px solid var(--line-strong); background: var(--surface); color: var(--ink); display: grid; place-items: center; padding: 0; cursor: pointer; flex: 0 0 auto; }
 .icon-btn:hover { border-color: var(--ink); }
 .icon-btn[disabled] { opacity: .3; cursor: not-allowed; }
@@ -2446,7 +2519,7 @@ en: {
 "改": "Edit",
 "超過 3 個月": "Older than 3 months",
 "身體狀況": "Health",
-"{n} 項・自我檢查{1}": "{n} items · self-check{1}",
+"{n} 項・自我檢查{1}": "{n} items · self-check: {1}",
 "通過": "Passed",
 "要先問醫師": "Ask a doctor first",
 "{old} 項超過 3 個月": "{old} older than 3 months",
@@ -6419,13 +6492,14 @@ function openImportDialog(prefill) {
     body: h('div', { class: 'stack' },
       ta, file, riskLine(), result),
     actions: [
-      h('button', { class: 'btn btn-line', type: 'button', onclick: () => file.click() }, $t('選擇 .json 檔案')),
-      h('button', { class: 'btn btn-line', type: 'button', onclick: () => { ta.value = JSON.stringify(samplePlan(), null, 2); check(); } }, $t('填入範例課表')),
+      h('button', { class: 'btn btn-line btn-lg', type: 'button', onclick: () => file.click() }, $t('選擇 .json 檔案')),
+      h('button', { class: 'btn btn-line btn-lg', type: 'button', onclick: () => { ta.value = JSON.stringify(samplePlan(), null, 2); check(); } }, $t('填入範例課表')),
       h('span', { class: 'grow' }),
       h('button', { class: 'btn btn-soft btn-lg', type: 'button', onclick: check }, $t('檢查格式')),
       importBtn,
     ],
   });
+  eqFit(m.foot);
   if (prefill) check();
 }
 /* ---------- 排課表之前要知道的事（M14、D34）：七項，每一項記是哪一天說的 ----------
@@ -6497,7 +6571,7 @@ function openPromptDialog() {
   const fill = () => { ta.value = buildPrompt({ withLogs, needs: typed }); };
   const form = NeedsForm({ onChange: v => { typed = v; fill(); } });
   fill();
-  openModal({
+  const m = openModal({
     title: $t('給 AI 的提示詞'), wide: true,
     body: h('div', { class: 'stack' },
       form,
@@ -6505,10 +6579,11 @@ function openPromptDialog() {
       h('details', null, h('summary', null, $t('看完整的提示詞')),
         ta)),
     actions: [
-      h('button', { class: 'btn btn-line', type: 'button', onclick: () => { fill(); downloadBlob(new Blob([ta.value], { type: 'text/plain' }), $t('給AI的課表提示詞.txt')); } }, $t('下載成文字檔')),
+      h('button', { class: 'btn btn-line btn-lg', type: 'button', onclick: () => { fill(); downloadBlob(new Blob([ta.value], { type: 'text/plain' }), $t('給AI的課表提示詞.txt')); } }, $t('下載成文字檔')),
       h('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: async () => { fill(); toast(await copyText(ta.value) ? $t('整份提示詞已經複製了，可以貼給 AI') : $t('複製失敗，請打開「看完整的提示詞」手動全選複製'), 'ok'); } }, $t('複製整份提示詞')),
     ],
   });
+  eqFit(m.foot);
 }
 /* =====================================================================
    資料夾：在「設定」選一個電腦上的資料夾之後，影片存成裡面的檔案（一個動作一個子資料夾），
@@ -6888,15 +6963,16 @@ function cloudLinkRows(line, off) {
     toast($t('已移除'));
     if (/^#\/settings$/.test(location.hash)) refresh();
   };
-  const row = (kind, x, name, hint) => line(h('b', null, name), hint || null, off(B('btn-ghost danger btn-sm', $t('移除'), drop(kind, x, name))));
-  const grant = (x, a) => row('grants', x, a ? a.name : x.app || x.host || $t('AI 應用程式'), [a || !x.app ? '' : x.host, day(x.created), used(x.used)].filter(Boolean).join('・'));
+  const row = (kind, x, name, hint) => line(h('b', null, name), hint || null, off(B('btn-line danger btn-sm', $t('移除'), drop(kind, x, name))));
+  const meta = parts => { parts = parts.filter(Boolean); return parts.length ? parts.map((p, i) => [i ? '・' : '', h('span', { class: 'nw' }, p)]) : null; };   // 換行只在「・」的地方換
+  const grant = (x, a) => row('grants', x, a ? a.name : x.app || x.host || $t('AI 應用程式'), meta([a || !x.app ? '' : x.host, day(x.created), used(x.used)]));
   const cli = () => { aboutWay = 3; goAboutConnect(); };   // 說明頁「讓 AI 直接連進來」的第四個分頁：指令列
   /* 順序固定（Claude、ChatGPT、Gemini、其他、指令列工具）：連上或移除只換那一列的字和按鈕，別的列不會跳 */
   return [...AI_APPS.flatMap(a => { const gs = l.grants.filter(x => aiKindOf(x) === a.k);
       return gs.length ? gs.map(x => grant(x, a)) : [line(h('b', null, a.name), null, off(B('btn-line btn-sm', $t('連接'), () => openAiConnect(a.k))))]; }),
     ...l.grants.filter(x => !aiKindOf(x)).map(x => grant(x, null)),
     ...(l.tokens.length ? l.tokens.map(x => row('tokens', x, x.label || $t('指令列工具'), day(x.created)))
-      : [line(h('b', null, $t('指令列工具')), null, h('button', { class: 'date-link', type: 'button', onclick: cli }, $t('看做法')))])];
+      : [line(h('b', null, $t('指令列工具')), null, B('btn-line btn-sm', $t('看做法'), cli))])];
 }
 /* 設定的「連接」：照三步連好；連上了就換成「Claude 已連上」 */
 function openAiConnect(k) {
@@ -8750,6 +8826,33 @@ function createSetCam(onChange) {
 const exName = id => { const e = S.exercises.get(id); return e ? e.name : id; };
 const sum = a => a.reduce((x, y) => x + y, 0);
 const B = (cls, text, fn, extra) => h('button', { class: 'btn ' + cls, type: 'button', onclick: fn, ...(extra || {}) }, text);
+/* 一組按鈕一樣寬（排課表那一圈的視窗底下、課表頁的按鈕）：
+   電腦上每一顆都撐到最寬那一顆的寬度；手機上（700px 以下）排成兩欄、單數的最後一顆占一整列，字放不下就一顆一列（.stack），每一顆都一樣寬。
+   寬度變了（轉手機、換大小）才重新量；同一個寬度不會來回切換 */
+const eqRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { for (const e of es) eqCheck(e.target); }) : null;
+function eqCheck(el, force) {
+  if (!el.isConnected) return;
+  const w = Math.round(el.getBoundingClientRect().width);
+  if (!w || (!force && w === el._eqw)) return;
+  const bs = [...el.children].filter(c => !c.classList.contains('grow') && !c.classList.contains('btn-ghost') && c.getClientRects().length);
+  el.classList.remove('stack'); for (const b of bs) b.style.minWidth = '';
+  el.dataset.n = String(bs.length);
+  bs.forEach((b, i) => b.classList.toggle('eq-last', bs.length % 2 === 1 && i === bs.length - 1));
+  if (/grid/.test(getComputedStyle(el).display)) { if (bs.some(b => b.scrollWidth > b.clientWidth + 1)) el.classList.add('stack'); }
+  else if (bs.length > 1) { const mw = Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width))); for (const b of bs) b.style.minWidth = mw + 'px'; }
+  el._eqw = Math.round(el.getBoundingClientRect().width);
+}
+function eqFit(el) {
+  if (!el) return el;
+  if (!el._eqmo) {   // 按鈕換了（換狀態、換字）也重新量；量的時候只改 class 和 style，不會再叫一次
+    el.classList.add('eqf');
+    if (eqRO) eqRO.observe(el);
+    el._eqmo = new MutationObserver(() => eqCheck(el, true));
+    el._eqmo.observe(el, { childList: true, subtree: true, characterData: true });
+  }
+  requestAnimationFrame(() => eqCheck(el, true));
+  return el;
+}
 function notFound(text) { return emptyState($t('找不到這個頁面'), text || $t('可能已經被刪除了。'), [h('a', { class: 'btn btn-primary', href: '#/' }, $t('回到訓練計劃'))]); }
 function estMinutes(sess) {
   let sec = 0;
@@ -9415,6 +9518,7 @@ function openAiPlan() {
   const wait = h('div', { class: 'ai-wait', hidden: true }, h('strong', null, $t('AI 正在排課表')), clock, waitMsg);
   const formActs = [B('btn-line btn-lg', $t('取消'), () => m.close()), goBtn];
   const m = openModal({ title: $t('請 AI 排課表'), body: h('div', null, form, wait), actions: formActs, onClose: () => { if (ctl) ctl.abort(); clearInterval(tick); } });
+  eqFit(m.foot);
   async function connect() {
     const base = aiBaseOf(addr.value);
     conn = null; goBtn.disabled = true; setKids(modelBox);
@@ -9500,11 +9604,11 @@ function openAssign(plan, sess0, onDone) {
     onchange: () => { dateTouched = true; if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) sid = hit.id; } draw(); } });
   const segBox = h('div'), note = h('div', { class: 'muted small' }), list = h('div', { class: 'stack' });
   function draw() {
-    setKids(segBox, plan.sessions.length > 1 ? Seg(plan.sessions.map(se => [se.id, se.title]), sid, v => {
+    setKids(segBox, plan.sessions.length > 1 ? eqFit(Seg(plan.sessions.map(se => [se.id, se.title]), sid, v => {
       sid = v; sessTouched = true;
       if (!dateTouched) date.value = nextFreeDay(sessOf(plan, v), base);
       draw();
-    }) : null);
+    })) : null);
     const cur = isYmd(date.value) ? trainingOn(date.value) : null;
     note.textContent = !cur ? ' ' : cur.plan.id === plan.id && cur.sess.id === sid ? $t('{date} 已經排了這一次訓練。', { date: fmtDate(date.value) }) : $t('{date} 已經排了「{title}」的{title2}，排進去會換掉。', { date: fmtDate(date.value), title: cur.plan.title, title2: cur.sess.title });
     const mine = planDates(plan).filter(x => x.date >= today);
@@ -9528,6 +9632,7 @@ function openAssign(plan, sess0, onDone) {
     body: h('div', { class: 'stack' }, F($t('哪一天'), date), plan.sessions.length > 1 ? F($t('哪一次訓練'), segBox) : null, note, list),
     actions: [B('btn-line btn-lg', $t('關閉'), () => m.close()), B('btn-primary btn-lg', $t('排進去'), add)],
     onClose: () => { if (changed && onDone) onDone(); } });
+  eqFit(m.foot);
   draw();
 }
 /* 到「說明」頁的某一個功能（連接 AI、匯入紀錄…）：先選好那個分頁，換頁之後直接捲到那一格（手機上要讓開黏在最上面的導航列），焦點放在那一格的標題上。
@@ -9653,14 +9758,15 @@ function openAddPlan(opt = {}) {
   const title = day ? $t('新增課表，排在 {date}', { date: fmtDate(day) }) : $t('新增課表');
   let m = null;
   const pick = fn => () => { m.close(); fn(); };
-  const way = (t, ...btns) => h('div', { class: 'way-row' }, h('strong', { class: 'grow' }, t), h('div', { class: 'row' }, btns));
-  const ways = [
+  const way = (t, ...btns) => h('div', { class: 'way-row' }, h('strong', { class: 'grow' }, t), eqFit(h('div', { class: 'row' }, btns)));
+  const ways = h('div', { class: 'ways' }, [
     way($t('先試一個動作'), B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(day)))),
     way($t('自己排'), B('btn-line', $t('＋ 手動新增'), pick(openNewPlan))),
     way($t('請自己電腦上的 AI 排'), B('btn-line', CLOUD_OK ? $t('本機 AI') : $t('請 AI 排課表'), pick(openAiPlan))),
-    way($t('匯入課表'), B('btn-line', $t('給 AI 的提示詞'), pick(openPromptDialog)), B('btn-line', $t('＋ 匯入課表'), pick(() => openImportDialog())))];
+    way($t('匯入課表'), B('btn-line', $t('給 AI 的提示詞'), pick(openPromptDialog)), B('btn-line', $t('＋ 匯入課表'), pick(() => openImportDialog())))]);
   if (!CLOUD_OK) {   // 沒有雲端（直接打開檔案的那一版）：連接器用不了，照舊只有幾種方式
     m = openModal({ title, body: h('div', null, ways), actions: [B('btn-line btn-lg', $t('關閉'), () => m.close())] });
+    eqFit(m.foot);
     return m;
   }
   /* 請 AI 排那一塊：mode＝pick（選 AI）／steps（照三步連）／ready（連上了）／wait（等課表送過來） */
@@ -9697,11 +9803,11 @@ function openAddPlan(opt = {}) {
     /* wait：等它送過來 */
     const clock = h('span', { class: 'muted' }, '0:00'), t0 = Date.now();
     setKids(sec, head(true), h('div', { class: 'aip-wait' },
-      h('div', { class: 'aip-wait-h' }, h('h3', null, $t('等 {name} 送課表過來', { name: app.name })), h('span', { class: 'aip-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), clock),
+      h('div', { class: 'aip-wait-h' }, h('h3', null, $t('等 {name} 送課表過來', { name: app.name })), h('span', { class: 'aip-wait-t' }, h('span', { class: 'aip-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), clock)),
       h('div', { class: 'aip-quote' }, sent),
-      h('div', { class: 'row' }, extB('btn-line', $t('再打開 {name}', { name: app.name }), () => window.open(app.go(sent), '_blank', 'noopener')),
-        B('btn-line', $t('再複製一次'), async () => toast(await copyText(sent) ? $t('已經複製了') : $t('複製失敗，請手動選起來複製'), 'ok')),
-        h('span', { class: 'grow' }), B('btn-ghost', $t('不等了'), () => show('ready')))));
+      h('div', { class: 'aip-wait-act' }, eqFit(h('div', { class: 'row' }, extB('btn-line', $t('再打開 {name}', { name: app.name }), () => window.open(app.go(sent), '_blank', 'noopener')),
+        B('btn-line', $t('再複製一次'), async () => toast(await copyText(sent) ? $t('已經複製了') : $t('複製失敗，請手動選起來複製'), 'ok')))),
+        B('btn-ghost', $t('不等了'), () => show('ready')))));
     tickT = setInterval(() => { clock.textContent = fmtClock((Date.now() - t0) / 1000); }, 1000);
     const look = async () => { try { await cloudSync(); } catch (e) { console.error(e); } if (mode === 'wait') { const p = arrived(); if (p) { got = true; showArrived(p); } } };
     waitT = setInterval(look, 5000);
@@ -9725,7 +9831,7 @@ function openAddPlan(opt = {}) {
     const gaps = planGaps(plan, id => S.exercises.get(id));
     const fix = () => {
       const say = $t('「{title}」還缺：{1}。請補上之後，用同一個名稱和同一週再存一次。', { title: plan.title, 1: gaps.map(g => $t('{label}（{text}）', { label: $c(g.label), text: $c(g.text) })).join($t('；')) });
-      app = a; setTitle(title); setKids(body, wrap, other); send((a.at || '') + say); setKids(m.foot, closeBtn);
+      app = a; setTitle(title); setKids(body, wrap, other); send((a.at || '') + say); setKids(m.foot, closeBtn); eqFit(m.foot);
     };
     setTitle($t('{who} 排好了', { who }));
     setKids(body, h('div', { class: 'aip-arrive' },
@@ -9737,6 +9843,7 @@ function openAddPlan(opt = {}) {
     setKids(m.foot, B('btn-line btn-lg', aiDates(plan).length ? $t('改日期') : $t('排到日期'), () => openAssign(plan, null, again)),
       h('a', { class: 'btn btn-line btn-lg', href: '#/plan/' + plan.id, onclick: () => m.close() }, $t('看課表')),
       h('span', { class: 'grow' }), B('btn-primary btn-lg', $t('好了'), () => m.close()));
+    eqFit(m.foot);
     m.body.scrollTop = 0;
   }
   const setTitle = t => { m.el.querySelector('.modal-head h2').textContent = t; m.el.setAttribute('aria-label', t); };
@@ -9750,6 +9857,7 @@ function openAddPlan(opt = {}) {
   m = openModal({ title, wide: true, body, actions: [closeBtn],
     onClose: () => { quiet(); mode = null; if ((got || base) && cloudCanPaint()) refresh(); } });
   m.el.classList.add('aip-dlg');
+  eqFit(m.foot);
   m.body = m.el.querySelector('.modal-body');
   /* 一打開：上次選的 AI 連著就直接到那一句話；沒選過但有連著的，用連著的那一個；都沒有就選 AI */
   const linked = aiLinked(), last = aiApp(aiPref('app'));
@@ -9765,7 +9873,7 @@ function viewPlans(root, forDate) {
   const today = ymd();
   pickDate = isYmd(forDate) && forDate >= today ? forDate : null;
   const now = pickDate ? trainingOn(pickDate) : null;
-  addKids(root, h('div', { class: 'page-head' }, pickDate
+  addKids(root, h('div', { class: 'page-head ph-stack' }, pickDate
     ? h('div', null, h('h1', null, $t('幫 {date}選課表', { date: fmtDate(pickDate) })))
     : h('div', null, h('h1', null, $t('課表'))),
     B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan)));
@@ -9812,9 +9920,9 @@ function viewPlans(root, forDate) {
           p.aiDraft ? h('span', { class: 'badge warn' }, $t('AI 草稿')) : null, planFromBadge(p), planByBadge(p), now && now.plan.id === p.id ? h('span', { class: 'badge good' }, $t('這一天現在排的')) : null),
         h('div', { class: 'muted small' }, $t('{sessions} 次訓練・{1} 個動作', { sessions: p.sessions.length, 1: new Set(p.sessions.flatMap(x => x.items.map(i => i.exerciseId))).size })),
         planDayLine(p)),
-      h('div', { class: 'row' }, pickDate
+      eqFit(h('div', { class: 'row' }, pickDate
         ? [B('btn-primary btn-sm', $t('排到這一天'), () => pickPlan(p)), h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))]
-        : [B('btn-line btn-sm', $t('排到日期'), () => openAssign(p, null, refresh)), h('a', { class: 'btn btn-line btn-sm', href: `#/plan/${p.id}/edit` }, $t('編輯')), h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))]));
+        : [B('btn-line btn-sm', $t('排到日期'), () => openAssign(p, null, refresh)), h('a', { class: 'btn btn-line btn-sm', href: `#/plan/${p.id}/edit` }, $t('編輯')), h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))])));
   })));
   addKids(root, sec);
   sync();
@@ -9903,6 +10011,7 @@ function openPastLog(plan, se, onDone) {
       await addPastLog(plan, se, v); m.close(); toast($t('已補記 {date} 的「{title}」', { date: fmtDate(v), title: se.title })); onDone();
     })],
   });
+  eqFit(m.foot);
 }
 
 /* 幫課表挑一個動作：先列我的動作，再列動作庫裡還沒加進來的（選了會自動加進我的動作） */
@@ -9976,7 +10085,7 @@ function openNewPlan() {
   const m = openModal({
     title: pickDate ? $t('手動新增課表，排在 {date}', { date: fmtDate(pickDate) }) : $t('手動新增課表'),
     body: h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week),
-      plans.length ? F($t('內容'), Seg([['blank', $t('空白，自己加動作')], ['copy', $t('複製現有的課表')]], mode, v => { mode = v; drawSrc(); })) : null, src),
+      plans.length ? F($t('內容'), eqFit(Seg([['blank', $t('空白，自己加動作')], ['copy', $t('複製現有的課表')]], mode, v => { mode = v; drawSrc(); }))) : null, src),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('建立，開始排動作'), async () => {
       const t = title.value.trim();
       if (!t) { toast($t('請填寫課表名稱'), 'err'); title.focus(); return; }
@@ -9986,6 +10095,7 @@ function openNewPlan() {
       m.close(); await afterPlanAdded(plan, $t('課表建立好了'), { edit: true });
     })],
   });
+  eqFit(m.foot);
   drawSrc();
 }
 
@@ -9993,11 +10103,11 @@ function viewPlan(root, id) {
   const plan = S.plans.get(id);
   if (!plan) { addKids(root, notFound($t('找不到這份課表。'))); return; }
   const same = sessionsSame(plan), today = ymd(), pend = isYmd(plan.pendingDate) && plan.pendingDate >= today ? plan.pendingDate : null;
-  addKids(root, h('div', { class: 'page-head' },
+  addKids(root, h('div', { class: 'page-head ph-stack' },
     h('div', null, h('h1', null, plan.title), planFromBadge(plan) || planByBadge(plan) ? h('div', { class: 'row' }, planFromBadge(plan), planByBadge(plan)) : null, planDayLine(plan)),
-    h('div', { class: 'row' },
-      h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), $t('編輯課表')),
-      B('btn-line', $t('匯出 JSON'), () => downloadBlob(jsonBlob(planToJson(plan)), $t('課表_{weekOf}.json', { weekOf: plan.weekOf }))),
+    h('div', { class: 'row ph-act' },
+      eqFit(h('div', { class: 'row' }, h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), $t('編輯課表')),
+        B('btn-line', $t('匯出 JSON'), () => downloadBlob(jsonBlob(planToJson(plan)), $t('課表_{weekOf}.json', { weekOf: plan.weekOf }))))),
       B('btn-ghost danger', $t('刪除課表'), async () => {
         if (!await confirmDialog({ title: $t('刪除這份課表？'), message: $t('「{title}」會被刪除{1}。\n已經做過的訓練紀錄和影片筆記都會保留。', { title: plan.title, 1: planDates(plan).some(x => x.date >= today) ? $t('，排好的日子也會一起拿掉') : '' }), okText: $t('刪除'), danger: true })) return;
         await deletePlans([plan.id]);
@@ -10015,23 +10125,23 @@ function viewPlan(root, id) {
   const dayRow = se => h('div', { class: 'day-row' },
     h('span', { class: 'chip' + (se.day ? '' : ' gray') }, se.day ? dayName(se.day) : $t('不固定星期幾')),
     h('div', { class: 'grow' }, h('strong', null, se.title), planDayLine(plan, se)),
-    B('btn-line', $t('排到日期'), () => openAssign(plan, se, refresh)),
-    B('btn-ghost', $t('補記做過的日子'), () => openPastLog(plan, se, refresh)),
-    B('btn-primary', $t('開始訓練'), () => startSession(plan, se)));
+    eqFit(h('div', { class: 'row day-act' }, B('btn-line', $t('排到日期'), () => openAssign(plan, se, refresh)),
+      B('btn-ghost', $t('補記做過的日子'), () => openPastLog(plan, se, refresh)),
+      B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
   const itemRows = (se, targets) => !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。'), h('a', { href: `#/plan/${plan.id}/edit` }, $t('去加動作'))) : h('div', null, se.items.map((it, i) => {
     const ex = S.exercises.get(it.exerciseId), fx = followOf(it.exerciseId);
-    if (fx) return followRow(it, i, fx, h('div', { class: 'row' },
+    if (fx) return followRow(it, i, fx, eqFit(h('div', { class: 'row' },
       B('btn-line btn-sm', $t('調整'), () => openFollowDialog(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); })),
-      ytGo('btn btn-soft btn-sm', $t('到 YouTube 看'), fx.yt.id)));
+      ytGo('btn btn-soft btn-sm', $t('到 YouTube 看'), fx.yt.id))));
     return h('div', { class: 'item-row' },
       h('a', { href: '#/exercise/' + it.exerciseId, 'aria-label': $t('看「{exerciseId}」的影片', { exerciseId: exName(it.exerciseId) }) }, thumbOf(ex)),
       h('div', null,
         h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${exName(it.exerciseId)}`), ex ? chipsOf(ex.bodyParts) : null),
         h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
         it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
-      h('div', { class: 'row' },
+      eqFit(h('div', { class: 'row' },
         B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); })),
-        h('a', { class: 'btn btn-soft btn-sm', href: '#/exercise/' + it.exerciseId }, $t('看影片與說明'))));
+        h('a', { class: 'btn btn-soft btn-sm', href: '#/exercise/' + it.exerciseId }, $t('看影片與說明')))));
   }));
   if (same) {
     const se = plan.sessions[0];
@@ -10159,10 +10269,10 @@ function viewPlanEdit(root, id) {
             h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }), dropBtn));
         })),
         items.length ? null : h('p', { class: 'muted' }, $t('還沒有動作。')),
-        h('div', { class: 'row', style: 'margin-top:.9rem' }, B('btn-line btn-lg', $t('＋ 加入動作'), () => openExercisePicker(ex => {
+        eqFit(h('div', { class: 'row plan-add', style: 'margin-top:.9rem' }, B('btn-line btn-lg', $t('＋ 加入動作'), () => openExercisePicker(ex => {
           openItemEdit(defaultRx(ex.id), async out => { await change(a => { a.push({ ...out }); }); toast($t('已把「{name}」加進課表', { name: ex.name })); }, { title: $t('加入課表｜{name}', { name: ex.name }), okText: $t('加進課表') });
         }, { inPlan }), { 'data-add': '' }),
-          B('btn-line btn-lg', $t('＋ 跟著影片做'), () => openFollowDialog(null, async out => { await change(a => { a.push({ ...out }); }); toast($t('已把「{exerciseId}」加進課表', { exerciseId: exName(out.exerciseId) })); }))));
+          B('btn-line btn-lg', $t('＋ 跟著影片做'), () => openFollowDialog(null, async out => { await change(a => { a.push({ ...out }); }); toast($t('已把「{exerciseId}」加進課表', { exerciseId: exName(out.exerciseId) })); })))));
     }));
   }
   /* 「還缺 N 項」的連結：跳到要改的那一格。動作的「調整」和「加入動作」直接打開那個視窗；「再排一天」只有一次訓練時直接多加一次 */
@@ -10177,7 +10287,7 @@ function viewPlanEdit(root, id) {
     else if (at.field === 'addSession') { await addSession(); to(sessBox.querySelector(`[data-day="${plan.sessions.length - 1}"]`)); }
   }
 
-  addKids(root, h('div', { class: 'page-head' },
+  addKids(root, h('div', { class: 'page-head ph-stack' },
     h('div', null, h('h1', null, $t('編輯課表'))),
     h('div', { class: 'row' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id }, $t('改好了')))),
     gaps.box,
