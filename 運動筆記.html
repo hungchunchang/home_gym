@@ -312,6 +312,33 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .btn-start { min-height: 3.6rem; padding: 0 2.1rem; font-size: 1.37rem; border-radius: .85rem; background: var(--primary); color: #fff; }
 .home-note { padding: .65rem .85rem; border-radius: .65rem; background: #e6e9e1; font-size: .95rem; white-space: pre-line; }
 .hx-list { display: flex; flex-direction: column; gap: .4rem; }
+/* 耐力課（M8）：步驟一步一列，重複的那幾步框在一起；上面是強度圖，做完了最上面一條連到那一筆活動 */
+.en-list { display: flex; flex-direction: column; gap: .5rem; }
+.en-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto 2.6rem; align-items: center; gap: .4rem 1rem; padding: .85rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.en-k { display: inline-flex; align-items: center; justify-content: center; min-height: 2rem; padding: .1rem .6rem; border-radius: 99px; font-weight: 700; font-size: .92rem; background: var(--cell-empty); color: var(--ink); text-align: center; }
+.en-k.hard { background: var(--primary); color: #fff; }
+.en-n { display: flex; flex-direction: column; min-width: 0; }
+.en-n > b { font-size: 1.15rem; font-weight: 600; }
+.en-n > span { color: var(--ink-2); }
+.en-d { font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.en-row.plain { grid-template-columns: 7.5rem minmax(0, 1fr) auto; }
+.en-ok { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; color: #fff; }
+.en-ok.on { background: var(--primary); border-color: var(--primary); }
+.en-rep { outline: 2px solid var(--line-strong); outline-offset: .35rem; border-radius: calc(var(--radius) + .1rem); margin: .45rem 0; display: flex; flex-direction: column; gap: .5rem; }
+.en-rep > h3 { margin: 0 .2rem; font-size: 1rem; font-weight: 700; }
+.en-done { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--primary); color: #fff; text-decoration: none; }
+.en-done > div { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.en-done b { font-size: 1.15rem; } .en-done span { opacity: .92; }
+.en-done .en-ok { border-color: #fff; }
+.en-graph { display: flex; align-items: flex-end; gap: 2px; height: 7.5rem; padding: .8rem 1rem .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.en-graph > i { display: block; border-radius: .3rem .3rem 0 0; background: var(--cell-empty); }
+.en-graph > i.hard { background: var(--primary); }
+@media (max-width: 700px) {
+  .en-row { grid-template-columns: minmax(0, 1fr) auto 2.4rem; grid-template-areas: 'k d o' 'n n n'; padding: .7rem .9rem; }
+  .en-row.plain { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'k d' 'n n'; }
+  .en-row > .en-k { grid-area: k; justify-self: start; } .en-row > .en-n { grid-area: n; } .en-row > .en-d { grid-area: d; } .en-row > .en-ok { grid-area: o; }
+  .en-graph { height: 6rem; padding: .6rem .8rem .5rem; }
+}
 .hx-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; padding: .6rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; text-decoration: none; color: var(--ink); }
 .hx-row:hover { border-color: var(--line-strong); }
 .hx-thumb { flex: none; width: 5rem; height: 3.15rem; border-radius: .42rem; background: #26302c; overflow: hidden; display: grid; place-items: center; color: #fff; }
@@ -2497,6 +2524,22 @@ en: {
 "已建立「{BREATH_TITLE}」，排在{1}": "Created \"{BREATH_TITLE}\", scheduled {1}",
 "今天": "Today",
 "這次訓練還沒有動作，請先到「編輯課表」加動作": "This session has no exercises yet. Add some in \"Edit plan\" first.",
+"熱身": "Warm-up",
+"間歇": "Interval",
+"恢復": "Recovery",
+"休息": "Rest",
+"緩和": "Cool-down",
+"配速 {0}／公里": "Pace {0}/km",
+"心率 {0}": "HR {0}",
+"功率 {0} W": "Power {0} W",
+"{0} km/h": "{0} km/h",
+"步頻 {0}": "Cadence {0}",
+"坡度 {0}%": "{0}% incline",
+"・": " · ",
+"按圈數鍵換下一步": "Press lap for the next step",
+"做完了": "Done",
+"還沒做": "Not done yet",
+"重複 {0} 次": "Repeat {0} times",
 "自動排日期：日期有問題，先跳過": "Auto-scheduling: the date has a problem; skipped for now",
 "已把 {n} 次訓練排到日期": "Scheduled {n} sessions on dates",
 "有一次訓練還沒做完": "A workout isn't finished yet",
@@ -2514,7 +2557,6 @@ en: {
 "回到這一週": "Back to this week",
 "下一週": "Next week",
 "有運動": "Active",
-"休息": "Rest",
 "{0}{date}（{wd}），{3}": "{0}{date} ({wd}), {3}",
 "今天，": "Today, ",
 "，做過了": ", done",
@@ -2538,6 +2580,10 @@ en: {
 "換一份課表": "Switch plan",
 "{date} 改成休息日了": "{date} is now a rest day",
 "這一天不練了": "No workout this day",
+"{title}・{sport}・{n} 個步驟": "{title} · {sport} · {n} steps",
+"，大約 {0} 分鐘": ", about {0} min",
+"記成做完了": "Mark as done",
+"這週的提醒：": "This week's note: ",
 "{title}・這次訓練還沒有動作。": "{title} · this session has no exercises yet.",
 "去加動作": "Add exercises",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title} · {items} exercises, about {se} min",
@@ -2545,10 +2591,7 @@ en: {
 "做過了": "Done",
 "再做一次": "Do it again",
 "開始訓練": "Start workout",
-"這週的提醒：": "This week's note: ",
 "跟著影片做：{name}": "Follow a video: {name}",
-"做完了": "Done",
-"還沒做": "Not done yet",
 "還沒錄": "Not recorded",
 "做完 {did} 組，共 {sets} 組": "{did} of {sets} sets done",
 "{nv} 段影片": "{nv} videos",
@@ -2841,6 +2884,7 @@ en: {
 "動作": "Exercises",
 "每次訓練都做這些（{0}）・": "Do these every session ({0}) · ",
 "「{title}」的動作": "Exercises in \"{title}\"",
+"「{title}」的步驟": "Steps of \"{title}\"",
 "{label}（{items} 個）": "{label} ({items})",
 "{sub}大約 {se} 分鐘": "{sub}about {se} min",
 "把「{nm}」往上移": "Move \"{nm}\" up",
@@ -3672,6 +3716,19 @@ en: {
 "內容是空的。請貼上 AI 產生的課表，或選擇 .json 檔案。": "It's empty. Paste the plan the AI made, or choose a .json file.",
 "找不到 JSON 內容（應該以 { 開頭、以 } 結尾）。": "No JSON found (it should start with { and end with }).",
 "JSON 語法有錯：": "JSON syntax error: ",
+"必須是物件": "Must be an object",
+"{0}.type \"{1}\" 看不懂（要用 {2}），先當成 other。": "{0}.type \"{1}\" is not understood (use {2}); treated as other.",
+"必須是 1 到 36000 的整數（秒）": "Must be a whole number from 1 to 36000 (seconds)",
+"必須是 1 到 300000 的數字（公尺）": "Must be a number from 1 to 300000 (metres)",
+"{0} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。": "{0} has both durationSec and distanceM; durationSec (time) is used.",
+"要用 {0}": "Use {0}",
+"配速的 min、max（或 value）寫 \"5:30\" 或秒數（每公里），必須在 {0} 到 {1} 秒之間，min 不能比 max 大": "Pace min and max (or value) are written as \"5:30\" or in seconds (per kilometre) and must be between {0} and {1} seconds, and min cannot be larger than max",
+"min、max（或 value）必須在 {0} 到 {1} 之間，min 不能比 max 大": "min and max (or value) must be between {0} and {1}, and min cannot be larger than max",
+"必須是 -30 到 40 的數字（坡度 %）": "Must be a number from -30 to 40 (incline %)",
+"必填，至少要有一步": "Required: at least one step",
+"必須是 2 到 50 的整數": "Must be a whole number from 2 to 50",
+"重複裡面不能再包重複": "A repeat cannot contain another repeat",
+"最多 60 步": "At most 60 steps",
 "{0}：{1}": "{0}: {1}",
 "最外層必須是一個 JSON 物件（用 { } 包起來）": "The outermost level must be one JSON object (wrapped in { })",
 "schema 應該是 \"{0}\"（目前是 {1}），仍會照這個格式檢查。": "schema should be \"{0}\" (it's {1}); checking against this format anyway.",
@@ -3679,7 +3736,6 @@ en: {
 "\"{0}\" 不是 YYYY-MM-DD 格式的日期": "\"{0}\" isn't a date in YYYY-MM-DD format",
 "沒有寫 weekOf，先當作本週（{0}）。": "No weekOf given; using this week ({0}) for now.",
 "必須是陣列": "Must be an array",
-"必須是物件": "Must be an object",
 "必填，例如 \"chair-sit-to-stand\"": "Required, for example \"chair-sit-to-stand\"",
 "\"{0}\" 只能用英文小寫、數字、連字號": "\"{0}\" may only use lowercase letters, digits and hyphens",
 "\"{0}\" 重複定義了": "\"{0}\" is defined twice",
@@ -3688,6 +3744,8 @@ en: {
 "「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。": "\"{0}\" ({1}) has the same name as {2} in your exercises; it will be treated as the same exercise and keep its video notes.",
 "必填，至少要有一次訓練": "Required: at least one session",
 "{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。": "{0}.day \"{1}\" isn't understood (use mon/tue/wed/thu/fri/sat/sun); ignoring it for now.",
+"{0}.sport \"{1}\" 看不懂（要用 {2}），先當成 other。": "{0}.sport \"{1}\" is not understood (use {2}); treated as other.",
+"{0} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。": "{0} has steps, so items are ignored (a session is either strength or endurance, not both).",
 "必填，至少要有一個動作": "Required: at least one exercise",
 "必填": "Required",
 "找不到動作 \"{0}\"。請在 exercises 裡定義它（id、name、bodyParts、description）。": "Can't find the exercise \"{0}\". Define it in exercises (id, name, bodyParts, description).",
@@ -4304,6 +4362,22 @@ ja: {
 "已建立「{BREATH_TITLE}」，排在{1}": "「{BREATH_TITLE}」を作り、{1}に入れました",
 "今天": "今日",
 "這次訓練還沒有動作，請先到「編輯課表」加動作": "この回にはまだ動作がありません。先に「メニューを編集」で動作を追加してください",
+"熱身": "ウォームアップ",
+"間歇": "インターバル",
+"恢復": "リカバリー",
+"休息": "休み",
+"緩和": "クールダウン",
+"配速 {0}／公里": "ペース {0}／km",
+"心率 {0}": "心拍 {0}",
+"功率 {0} W": "パワー {0} W",
+"{0} km/h": "{0} km/h",
+"步頻 {0}": "ピッチ {0}",
+"坡度 {0}%": "傾斜 {0}%",
+"・": "・",
+"按圈數鍵換下一步": "ラップボタンで次へ",
+"做完了": "できました",
+"還沒做": "まだ",
+"重複 {0} 次": "{0} 回くり返す",
 "自動排日期：日期有問題，先跳過": "自動の日付入れ：日付に問題があるため、いったん飛ばします",
 "已把 {n} 次訓練排到日期": "{n} 回分のトレーニングを日付に入れました",
 "有一次訓練還沒做完": "終わっていないトレーニングがあります",
@@ -4321,7 +4395,6 @@ ja: {
 "回到這一週": "今週に戻る",
 "下一週": "次の週",
 "有運動": "運動あり",
-"休息": "休み",
 "{0}{date}（{wd}），{3}": "{0}{date}（{wd}）、{3}",
 "今天，": "今日、",
 "，做過了": "、実施済み",
@@ -4345,6 +4418,10 @@ ja: {
 "換一份課表": "メニューを替える",
 "{date} 改成休息日了": "{date}を休みの日にしました",
 "這一天不練了": "この日はやらない",
+"{title}・{sport}・{n} 個步驟": "{title}・{sport}・{n} ステップ",
+"，大約 {0} 分鐘": "、約 {0} 分",
+"記成做完了": "完了にする",
+"這週的提醒：": "今週のメモ：",
 "{title}・這次訓練還沒有動作。": "{title}・この回にはまだ動作がありません。",
 "去加動作": "動作を追加する",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title}・{items} 種目、約 {se} 分",
@@ -4352,10 +4429,7 @@ ja: {
 "做過了": "実施済み",
 "再做一次": "もう一度やる",
 "開始訓練": "トレーニングを始める",
-"這週的提醒：": "今週のメモ：",
 "跟著影片做：{name}": "動画に合わせて：{name}",
-"做完了": "できました",
-"還沒做": "まだ",
 "還沒錄": "未録画",
 "做完 {did} 組，共 {sets} 組": "{sets} セット中 {did} セット完了",
 "{nv} 段影片": "動画 {nv} 本",
@@ -4648,6 +4722,7 @@ ja: {
 "動作": "動作",
 "每次訓練都做這些（{0}）・": "毎回これをする（{0}）・",
 "「{title}」的動作": "「{title}」の動作",
+"「{title}」的步驟": "「{title}」のステップ",
 "{label}（{items} 個）": "{label}（{items} 個）",
 "{sub}大約 {se} 分鐘": "{sub}約 {se} 分",
 "把「{nm}」往上移": "「{nm}」を上へ",
@@ -5479,6 +5554,19 @@ ja: {
 "內容是空的。請貼上 AI 產生的課表，或選擇 .json 檔案。": "内容が空です。AI が作ったメニューを貼り付けるか、.json ファイルを選んでください。",
 "找不到 JSON 內容（應該以 { 開頭、以 } 結尾）。": "JSON が見つかりません（{ で始まり } で終わるはずです）。",
 "JSON 語法有錯：": "JSON の書き方にエラーがあります：",
+"必須是物件": "オブジェクトにしてください",
+"{0}.type \"{1}\" 看不懂（要用 {2}），先當成 other。": "{0}.type「{1}」は読み取れません（{2} を使ってください）。other として扱います。",
+"必須是 1 到 36000 的整數（秒）": "1〜36000 の整数（秒）にしてください",
+"必須是 1 到 300000 的數字（公尺）": "1〜300000 の数（メートル）にしてください",
+"{0} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。": "{0} に durationSec と distanceM の両方があります。durationSec（時間）を使います。",
+"要用 {0}": "{0} を使ってください",
+"配速的 min、max（或 value）寫 \"5:30\" 或秒數（每公里），必須在 {0} 到 {1} 秒之間，min 不能比 max 大": "ペースの min と max（または value）は「5:30」か秒数（1 km あたり）で書き、{0}〜{1} 秒の間で、min は max より大きくできません",
+"min、max（或 value）必須在 {0} 到 {1} 之間，min 不能比 max 大": "min と max（または value）は {0}〜{1} の間で、min は max より大きくできません",
+"必須是 -30 到 40 的數字（坡度 %）": "-30〜40 の数（傾斜 %）にしてください",
+"必填，至少要有一步": "必須：ステップを少なくとも 1 つ入れてください",
+"必須是 2 到 50 的整數": "2〜50 の整数にしてください",
+"重複裡面不能再包重複": "くり返しの中にくり返しは入れられません",
+"最多 60 步": "ステップは 60 個まで",
 "{0}：{1}": "{0}：{1}",
 "最外層必須是一個 JSON 物件（用 { } 包起來）": "いちばん外側は 1 つの JSON オブジェクト（{ } で囲む）にしてください",
 "schema 應該是 \"{0}\"（目前是 {1}），仍會照這個格式檢查。": "schema は \"{0}\" のはずです（今は {1}）。このままこの形式でチェックします。",
@@ -5486,7 +5574,6 @@ ja: {
 "\"{0}\" 不是 YYYY-MM-DD 格式的日期": "\"{0}\" は YYYY-MM-DD 形式の日付ではありません",
 "沒有寫 weekOf，先當作本週（{0}）。": "weekOf がないため、ひとまず今週（{0}）とします。",
 "必須是陣列": "配列にしてください",
-"必須是物件": "オブジェクトにしてください",
 "必填，例如 \"chair-sit-to-stand\"": "必須。例：\"chair-sit-to-stand\"",
 "\"{0}\" 只能用英文小寫、數字、連字號": "\"{0}\" には英小文字・数字・ハイフンだけを使ってください",
 "\"{0}\" 重複定義了": "\"{0}\" が重複して定義されています",
@@ -5495,6 +5582,8 @@ ja: {
 "「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。": "「{0}」（{1}）は動作ライブラリの {2} と同じ名前なので、同じ動作として扱い、これまでの動画ノートを引き継ぎます。",
 "必填，至少要有一次訓練": "必須：トレーニングを少なくとも 1 回入れてください",
 "{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。": "{0}.day \"{1}\" が読み取れません（mon/tue/wed/thu/fri/sat/sun を使います）。ひとまず無視します。",
+"{0}.sport \"{1}\" 看不懂（要用 {2}），先當成 other。": "{0}.sport「{1}」は読み取れません（{2} を使ってください）。other として扱います。",
+"{0} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。": "{0} に steps があるので items は無視します（1 回のトレーニングは筋トレか持久系のどちらか一方です）。",
 "必填，至少要有一個動作": "必須：動作を少なくとも 1 つ入れてください",
 "必填": "必須",
 "找不到動作 \"{0}\"。請在 exercises 裡定義它（id、name、bodyParts、description）。": "動作 \"{0}\" が見つかりません。exercises の中で定義してください（id、name、bodyParts、description）。",
@@ -5576,7 +5665,7 @@ ja: {
 "柔軟度": "柔軟性"
 }
 };
-const I18N_PAT = ["找不到動作 \"{0}\"。請在 exercises 裡定義它（id、name、bodyParts、description）。","{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。","{0} 同時寫了 reps 和 durationSec，會以 durationSec（計時）為準。","「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。","{0}.youtube 不是一支 YouTube 影片的網址，先忽略。","schema 應該是 \"{0}\"（目前是 {1}），仍會照這個格式檢查。","\"{0}\" 不是 YYYY-MM-DD 格式的日期","一週只排了 {0} 天肌力（建議 2–3 天）","沒有寫 weekOf，先當作本週（{0}）。","{0} 個動作都沒寫用多重，或做完該有多累","\"{0}\" 只能用英文小寫、數字、連字號","「{0}」大約 {1} 分鐘，超過 60 分鐘","{0}一組每邊 {1} 下，超過 15 下","{0}一組{1} {2} 下，超過 15 下","{0}沒寫用多重，或做完該有多累","{0}一組 {1} 下，超過 15 下","{0}排了 {1} 組，超過 3 組","JSON 語法有錯：{0}","（還有 {0} 個動作）","{0}（還有 {1} 個動作）","\"{0}\" 重複定義了","「{0}」還沒排星期幾","{0} 公斤 × {1} {2}","第 {0} 次訓練","- {0}　{1}　{2}","沒有{0}動作","{0} 公里","{0} 公尺","加{0}動作","{0}：{1}"];
+const I18N_PAT = ["配速的 min、max（或 value）寫 \"5:30\" 或秒數（每公里），必須在 {0} 到 {1} 秒之間，min 不能比 max 大","找不到動作 \"{0}\"。請在 exercises 裡定義它（id、name、bodyParts、description）。","{0} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。","{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。","{0} 同時寫了 reps 和 durationSec，會以 durationSec（計時）為準。","min、max（或 value）必須在 {0} 到 {1} 之間，min 不能比 max 大","{0} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。","「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。","{0}.youtube 不是一支 YouTube 影片的網址，先忽略。","schema 應該是 \"{0}\"（目前是 {1}），仍會照這個格式檢查。","{0}.sport \"{1}\" 看不懂（要用 {2}），先當成 other。","{0}.type \"{1}\" 看不懂（要用 {2}），先當成 other。","\"{0}\" 不是 YYYY-MM-DD 格式的日期","一週只排了 {0} 天肌力（建議 2–3 天）","沒有寫 weekOf，先當作本週（{0}）。","{0} 個動作都沒寫用多重，或做完該有多累","\"{0}\" 只能用英文小寫、數字、連字號","「{0}」大約 {1} 分鐘，超過 60 分鐘","{0}一組每邊 {1} 下，超過 15 下","{0}一組{1} {2} 下，超過 15 下","{0}沒寫用多重，或做完該有多累","{0}一組 {1} 下，超過 15 下","{0}排了 {1} 組，超過 3 組","JSON 語法有錯：{0}","（還有 {0} 個動作）","{0}（還有 {1} 個動作）","\"{0}\" 重複定義了","「{0}」還沒排星期幾","{0} 公斤 × {1} {2}","第 {0} 次訓練","- {0}　{1}　{2}","沒有{0}動作","{0} 公里","{0} 公尺","要用 {0}","加{0}動作","{0}：{1}"];
 function $t(key, p) {
   let s = LANG !== 'zh' && I18N[LANG][key] != null ? I18N[LANG][key] : key;
   if (p) { s = s.replace(/\{([\w$]+)\}/g, (m, k) => (k in p ? String(p[k]) : m)); if (LANG === 'en') s = enOne(s); }
@@ -6412,6 +6501,11 @@ items 裡的每個項目
 - restSec：組間休息秒數（選填，不寫就是 60）。
 - note：這個動作本週的提醒（選填）。
 
+耐力課（跑步、騎車、游泳這類，選填）
+- 這一次訓練是跑步、騎車這類的話，不寫 items，改寫 sport（running / cycling / walking / hiking / swimming / rowing / cardio / other）和 steps（依照順序的每一步）。
+- 每一步：type（warmup 熱身 / interval 間歇 / recovery 恢復 / rest 休息 / cooldown 緩和）、durationSec（幾秒）或 distanceM（幾公尺）、note（這一步做什麼，例如「輕鬆跑」）；選填的 target 是目標：{ "type": "pace"（配速，寫 "5:30"，每公里）、"heartRate"、"power"、"speed"（公里／小時）或 "cadence", "min": …, "max": … }，只有一個數字就寫 "value"；跑步機的坡度寫 inclinePct（%）。
+- 重複的幾步寫成 { "repeat": 5, "steps": [ … ] }，例如 { "repeat": 5, "steps": [{ "type": "interval", "durationSec": 300, "target": { "type": "speed", "value": 12.9 }, "inclinePct": 2, "note": "快跑" }, { "type": "recovery", "durationSec": 120, "note": "走路" }] }。
+
 其他要求
 - 所有數字都寫成數字，不要加單位或引號（寫 10，不要寫 "10 下"）。
 - 不要加上規格以外的欄位，不要寫註解。
@@ -6459,6 +6553,57 @@ function extractJson(text) {
   }
 }
 const normId = v => str(v).toLowerCase().replace(/\s+/g, '-');
+/* 耐力課（M8）：用步驟描述一次跑步、騎車……，刻意對齊 Garmin 課表的結構（之後可以直接推到手錶）。
+   一步：{ type: warmup|interval|recovery|rest|cooldown|other, durationSec 或 distanceM（都沒寫就是按圈數鍵才換下一步）,
+          target: { type: pace|heartRate|power|speed|cadence, min, max }（配速寫 "5:30" 或秒數，是每公里），inclinePct（坡度 %）, note }
+   重複：{ repeat: 2–50, steps: [一步, ...] }（只包一層）。回傳整理好的步驟；錯的寫進 err，看不懂但不要緊的寫進 warn */
+const STEP_TYPES = ['warmup', 'interval', 'recovery', 'rest', 'cooldown', 'other'];
+const STEP_TARGETS = { pace: [60, 3600], heartRate: [30, 240], power: [0, 3000], speed: [0.5, 120], cadence: [0, 300] };
+const ENDURANCE_SPORTS = ['running', 'cycling', 'walking', 'hiking', 'swimming', 'rowing', 'cardio', 'other'];
+function validateSteps(raw, p, err, warn) {
+  const out = [];
+  let n = 0;
+  const paceSec = v => { if (typeof v === 'number') return v; const m = /^(\d{1,2}):(\d{2})$/.exec(str(v)); return m ? +m[1] * 60 + +m[2] : Number(v); };
+  const one = (st, q) => {
+    if (!st || typeof st !== 'object' || Array.isArray(st)) { err(q, '必須是物件'); return null; }
+    const type = STEP_TYPES.includes(str(st.type)) ? str(st.type) : 'other';
+    if (st.type != null && str(st.type) && type !== str(st.type)) warn(`${q}.type "${st.type}" 看不懂（要用 ${STEP_TYPES.join('/')}），先當成 other。`);
+    const dur = st.durationSec == null || st.durationSec === '' ? null : intOf(st.durationSec);
+    const dist = st.distanceM == null || st.distanceM === '' ? null : Number(st.distanceM);
+    if (dur != null && !(dur >= 1 && dur <= 36000)) err(`${q}.durationSec`, '必須是 1 到 36000 的整數（秒）');
+    if (dist != null && !(dist >= 1 && dist <= 300000)) err(`${q}.distanceM`, '必須是 1 到 300000 的數字（公尺）');
+    if (dur != null && dist != null) warn(`${q} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。`);
+    let target = null;
+    if (st.target != null && st.target !== '') {
+      const t = st.target, tt = t && typeof t === 'object' && !Array.isArray(t) ? str(t.type) : '';
+      if (!STEP_TARGETS[tt]) err(`${q}.target.type`, `要用 ${Object.keys(STEP_TARGETS).join('/')}`);
+      else {
+        const conv = tt === 'pace' ? paceSec : Number, lo = conv(t.min != null ? t.min : t.value), hi = conv(t.max != null ? t.max : t.value), [a, b] = STEP_TARGETS[tt];
+        if (!(lo >= a && lo <= b && hi >= a && hi <= b && lo <= hi)) err(`${q}.target`, tt === 'pace' ? `配速的 min、max（或 value）寫 "5:30" 或秒數（每公里），必須在 ${a} 到 ${b} 秒之間，min 不能比 max 大` : `min、max（或 value）必須在 ${a} 到 ${b} 之間，min 不能比 max 大`);
+        else target = { type: tt, min: Math.round(lo * 10) / 10, max: Math.round(hi * 10) / 10 };
+      }
+    }
+    const inc = st.inclinePct == null || st.inclinePct === '' ? null : Number(st.inclinePct);
+    if (inc != null && !(inc >= -30 && inc <= 40)) err(`${q}.inclinePct`, '必須是 -30 到 40 的數字（坡度 %）');
+    n++;
+    return { type, durationSec: dur != null ? dur : null, distanceM: dur == null && dist != null ? dist : null, target, inclinePct: inc, note: str(st.note) };
+  };
+  if (!Array.isArray(raw) || !raw.length) { err(p, '必填，至少要有一步'); return out; }
+  raw.forEach((st, i) => {
+    const q = `${p}[${i}]`;
+    if (st && typeof st === 'object' && !Array.isArray(st) && (st.repeat != null || Array.isArray(st.steps))) {
+      const r = intOf(st.repeat);
+      if (!(r >= 2 && r <= 50)) err(`${q}.repeat`, '必須是 2 到 50 的整數');
+      if (!Array.isArray(st.steps) || !st.steps.length) { err(`${q}.steps`, '必填，至少要有一步'); return; }
+      const inner = st.steps.map((x, j) => x && typeof x === 'object' && (x.repeat != null || Array.isArray(x.steps)) ? (err(`${q}.steps[${j}]`, '重複裡面不能再包重複'), null) : one(x, `${q}.steps[${j}]`)).filter(Boolean);
+      out.push({ repeat: r, steps: inner });
+    } else { const x = one(st, q); if (x) out.push(x); }
+  });
+  if (n > 60) err(p, '最多 60 步');
+  return out;
+}
+/* 耐力課一共多久（秒；只算寫了時間的步驟）、多遠（公尺；只算寫了距離的步驟） */
+const stepsTotal = steps => (steps || []).reduce((a, s) => { const k = s.repeat ? s.repeat : 1; for (const x of s.repeat ? s.steps : [s]) { a.sec += k * (x.durationSec || 0); a.m += k * (x.distanceM || 0); } return a; }, { sec: 0, m: 0 });
 function validatePlan(raw) {
   const errors = [], warnings = [];
   const err = (path, msg) => { errors.push(`${path}：${msg}`); };
@@ -6508,6 +6653,14 @@ function validatePlan(raw) {
     if (!se || typeof se !== 'object' || Array.isArray(se)) { err(p, '必須是物件'); return; }
     let day = str(se.day).toLowerCase().slice(0, 3);
     if (day && !DAYS[day]) { warnings.push(`${p}.day "${se.day}" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。`); day = ''; }
+    if (se.steps != null || (se.sport != null && !Array.isArray(se.items))) {   // 耐力課：用步驟描述，不列動作
+      const sport = ENDURANCE_SPORTS.includes(str(se.sport)) ? str(se.sport) : 'other';
+      if (str(se.sport) && sport !== str(se.sport)) warnings.push(`${p}.sport "${se.sport}" 看不懂（要用 ${ENDURANCE_SPORTS.join('/')}），先當成 other。`);
+      if (Array.isArray(se.items) && se.items.length) warnings.push(`${p} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。`);
+      const steps = validateSteps(se.steps, `${p}.steps`, err, w => warnings.push(w));
+      sessions.push({ id: 's' + (si + 1), title: str(se.title) || `第 ${si + 1} 次訓練`, day, sport, steps, items: [] });
+      return;
+    }
     if (!Array.isArray(se.items) || !se.items.length) { err(`${p}.items`, '必填，至少要有一個動作'); return; }
     const items = [];
     se.items.forEach((it, ii) => {
@@ -6568,7 +6721,7 @@ function planToJson(plan) {
     schema: APP.schema, title: plan.title, weekOf: plan.weekOf, ...(plan.notes ? { notes: plan.notes } : {}),
     exercises: ids.map(id => S.exercises.get(id)).filter(Boolean).map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId,
       youtube: e.yt && e.yt.id ? clean({ url: ytWatch(e.yt.id), title: e.yt.title, from: e.yt.from, to: e.yt.to }) : null, followAs: e.follow && e.follow.as })),
-    sessions: plan.sessions.map(se => clean({ title: se.title, day: se.day, items: se.items.map(i => clean({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, durationSec: i.durationSec, perSide: i.perSide, weightKg: i.weightKg, restSec: i.restSec, note: i.note })) })),
+    sessions: plan.sessions.map(se => clean({ title: se.title, day: se.day, sport: se.sport, steps: Array.isArray(se.steps) ? se.steps.map(s => s.repeat ? { repeat: s.repeat, steps: s.steps.map(clean) } : clean(s)) : null, items: se.items.map(i => clean({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, durationSec: i.durationSec, perSide: i.perSide, weightKg: i.weightKg, restSec: i.restSec, note: i.note })) })),
   };
 }
 const jsonBlob = obj => new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
@@ -6590,7 +6743,8 @@ function planGaps(plan, exOf) {
   const all = ses.flatMap((se, si) => (Array.isArray(se.items) ? se.items : []).map((it, ii) => { const e = exOf(it.exerciseId); return { it, si, ii, k: kind(e), nm: e && e.name ? e.name : it.exerciseId }; }));
   const lift = all.filter(x => x.k === 'str'), once = list => { const seen = new Set(); return list.filter(([x, t]) => !seen.has(x.it.exerciseId + '|' + t) && seen.add(x.it.exerciseId + '|' + t)); };
   const more = n => n > 1 ? `（還有 ${n - 1} 個動作）` : '';
-  if (!all.length) add('what', '做什麼', '還沒有動作', '加入動作', { field: 'add', session: 0 });
+  const endu = ses.some(se => Array.isArray(se.steps) && se.steps.length);   // 有耐力課（跑步、騎車……）
+  if (!all.length) { if (!endu) add('what', '做什麼', '還沒有動作', '加入動作', { field: 'add', session: 0 }); }
   else {
     const miss = [lift.length ? '' : '肌力', all.some(x => x.k === 'bal') ? '' : '平衡'].filter(Boolean);
     if (miss.length) add('what', '做什麼', `沒有${miss.join('和')}動作`, miss.length > 1 ? '加動作' : `加${miss[0]}動作`, { field: 'add', session: 0 });
@@ -6599,7 +6753,7 @@ function planGaps(plan, exOf) {
     x.it.reps > 15 ? [x, `${x.nm}一組${x.it.perSide ? '每邊' : ''} ${x.it.reps} 下，超過 15 下`] : null,
     x.it.sets > 3 ? [x, `${x.nm}排了 ${x.it.sets} 組，超過 3 組`] : null].filter(Boolean)));
   if (dose.length) add('dose', '每次多久', dose[0][1] + more(dose.length), '調整', { field: 'item', session: dose[0][0].si, item: dose[0][0].ii });
-  const noDay = ses.findIndex(se => !se.day && Array.isArray(se.items) && se.items.length);
+  const noDay = ses.findIndex(se => !se.day && ((Array.isArray(se.items) && se.items.length) || (Array.isArray(se.steps) && se.steps.length)));
   const strSes = [...new Set(lift.map(x => x.si))], strDays = new Set(strSes.map(si => ses[si].day));
   if (noDay >= 0) add('freq', '多久練一次', `「${ses[noDay].title}」還沒排星期幾`, '排星期幾', { field: 'day', session: noDay });
   else if (lift.length && strDays.size < 2) add('freq', '多久練一次', `一週只排了 ${strDays.size} 天肌力（建議 2–3 天）`, '再排一天', strSes.length > 1 ? { field: 'day', session: strSes[1] } : { field: 'addSession' });
@@ -9045,6 +9199,7 @@ function eqFit(el) {
 }
 function notFound(text) { return emptyState($t('找不到這個頁面'), text || $t('可能已經被刪除了。'), [h('a', { class: 'btn btn-primary', href: '#/' }, $t('回到訓練計劃'))]); }
 function estMinutes(sess) {
+  if (Array.isArray(sess.steps)) { const t = stepsTotal(sess.steps).sec; return t ? Math.max(1, Math.round(t / 60)) : 0; }   // 耐力課：照步驟寫的時間加起來（只寫距離的不算）
   let sec = 0;
   for (const it of sess.items) {
     const side = it.perSide ? 2 : 1;
@@ -9324,9 +9479,39 @@ function trainingOn(date) {
 function dayInfo(date) {
   const logs = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logDone(l));
   const t = trainingOn(date);
-  if (t) return { ...t, planned: true, done: logs.find(l => l.planId === t.plan.id && l.sessionId === t.sess.id) || null };
+  if (t) return { ...t, planned: true, done: logs.find(l => l.planId === t.plan.id && l.sessionId === t.sess.id) || null, act: enduAct(t.sess, date) };
   for (const l of logs) { const plan = S.plans.get(l.planId), sess = sessOf(plan, l.sessionId); if (sess) return { date, plan, sess, planned: false, done: l }; }
   return null;
+}
+/* 耐力課（M8）那一天做完了沒：那一天有一筆同一種運動（跑步、騎車……）的活動就算做完（第一筆）。不是耐力課是 null */
+function enduAct(sess, date) {
+  if (!sess || !Array.isArray(sess.steps)) return null;
+  return actsOn(date).find(a => actKind(a) === (ACTIVITY_TABLE.types[sess.sport] ? sess.sport : 'other')) || null;
+}
+/* 耐力課的步驟清單：done 是那一天做完了沒（課表頁、編輯課表沒有這件事，給 null：不畫右邊的圈）。耐力課的一步：類型的名稱、目標寫成字、多久或多遠 */
+const stepKind = t => ({ warmup: $t('熱身'), interval: $t('間歇'), recovery: $t('恢復'), rest: $t('休息'), cooldown: $t('緩和') })[t] || $t('其他');
+const paceShow = sec => `${Math.floor(sec / 60)}:${pad(Math.round(sec % 60))}`;
+function stepTarget(x) {
+  const t = x.target, r = (a, b, f = v => fmtNum(v)) => a === b ? f(a) : `${f(a)}–${f(b)}`, out = [];
+  if (t) out.push(t.type === 'pace' ? $t('配速 {0}／公里', { 0: r(t.min, t.max, paceShow) }) : t.type === 'heartRate' ? $t('心率 {0}', { 0: r(t.min, t.max) }) : t.type === 'power' ? $t('功率 {0} W', { 0: r(t.min, t.max) })
+    : t.type === 'speed' ? $t('{0} km/h', { 0: r(t.min, t.max) }) : $t('步頻 {0}', { 0: r(t.min, t.max) }));
+  if (x.inclinePct != null) out.push($t('坡度 {0}%', { 0: fmtNum(x.inclinePct) }));
+  return out.join($t('・'));
+}
+const stepLen = x => x.durationSec != null ? fmtSpan(x.durationSec) : x.distanceM != null ? distShow(x.distanceM) : $t('按圈數鍵換下一步');
+function stepsList(steps, done) {
+  const row = x => { const tg = stepTarget(x);
+    return h('div', { class: 'en-row' + (done == null ? ' plain' : '') }, h('span', { class: 'en-k' + (x.type === 'interval' ? ' hard' : '') }, stepKind(x.type)),
+      h('div', { class: 'en-n' }, h('b', null, x.note || tg || stepKind(x.type)), x.note && tg ? h('span', null, tg) : null),
+      h('span', { class: 'en-d' }, stepLen(x)), done == null ? null : h('span', { class: 'en-ok' + (done ? ' on' : ''), role: 'img', 'aria-label': done ? $t('做完了') : $t('還沒做') }, done ? icon('check', 18, 3.2) : null)); };
+  return steps.map(x => x.repeat ? h('div', { class: 'en-rep' }, h('h3', null, $t('重複 {0} 次', { 0: x.repeat })), x.steps.map(row)) : row(x));
+}
+/* 整堂課的強度圖（像手錶上的）：寬是時間（只寫距離的照 6 分鐘一公里算），高是強度（間歇最高、恢復休息最低） */
+function stepsGraph(steps) {
+  const H = { interval: 100, warmup: 35, cooldown: 28, other: 50, recovery: 16, rest: 12 }, flat = [];
+  for (const x of steps) for (let k = 0; k < (x.repeat || 1); k++) for (const y of x.repeat ? x.steps : [x]) flat.push(y);
+  const w = y => y.durationSec || (y.distanceM ? y.distanceM * 0.36 : 60);
+  return h('div', { class: 'en-graph', 'aria-hidden': 'true' }, flat.map(y => h('i', { class: y.type === 'interval' ? 'hard' : '', style: `flex: ${w(y)} 1 0; height: ${H[y.type] || 50}%` })));
 }
 /* 那一天課表以外做的運動（D28 A）：沒有課表的重訓（Garmin 匯入）、另一份課表的紀錄、其他運動（跑步、走路…），照時間排。
    info 是 dayInfo(date)：它那一筆做完的紀錄不算在這裡。每一筆 { log 或 act, sec（多久，不知道就是 null）, hr（平均心率） } */
@@ -9337,7 +9522,7 @@ function dayExtras(date, info) {
     const a = logAct(l), span = l.endedAt && !l.backfilled ? (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000 : 0;
     return { log: l, at: when(l.startedAt), sec: pos(a && a.durationSec) || (span >= 60 ? span : null), hr: pos(a && a.avgHr) };
   });
-  const acts = actsOn(date).map(a => ({ act: a, at: when(a.startedAt), sec: pos(a.durationSec), hr: pos(a.avgHr) }));
+  const acts = actsOn(date).filter(a => !(info && info.act && info.act.id === a.id)).map(a => ({ act: a, at: when(a.startedAt), sec: pos(a.durationSec), hr: pos(a.avgHr) }));
   return [...logs, ...acts].sort((x, y) => x.at - y.at);
 }
 async function assignTraining(date, plan, sess) { S.schedule.set(date, { planId: plan.id, sessionId: sess.id }); await saveSchedule(); }
@@ -9454,9 +9639,9 @@ function viewHome(root) {
       const moved = !info && dayExtras(date, null).length > 0;   // 沒有課表、但那天有運動：「✓ 有運動」，不是灰色的休息
       return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info || moved ? ' has' : ' rest') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
         title: info ? `${info.plan.title}・${info.sess.title}` : moved ? $t('有運動') : $t('休息'), onclick: () => { homeSel.date = date; draw(); },
-        'aria-label': $t('{0}{date}（{wd}），{3}', { 0: isToday ? $t('今天，') : '', date: fmtMD(d), wd: wdOf(d), 3: info ? info.sess.title + (info.done ? $t('，做過了') : '') : moved ? $t('有運動') : $t('休息') }) },
+        'aria-label': $t('{0}{date}（{wd}），{3}', { 0: isToday ? $t('今天，') : '', date: fmtMD(d), wd: wdOf(d), 3: info ? info.sess.title + (info.done || info.act ? $t('，做過了') : '') : moved ? $t('有運動') : $t('休息') }) },
         h('span', { class: 'd' }, `${isToday ? $t('今天') : wdOf(d)}・${fmtMDs(d)}`),
-        h('span', { class: 't' }, (info && info.done) || moved ? icon('check', 14, 3.5) : null, h('span', null, info ? info.sess.title : moved ? $t('有運動') : $t('休息'))),
+        h('span', { class: 't' }, (info && (info.done || info.act)) || moved ? icon('check', 14, 3.5) : null, h('span', null, info ? info.sess.title : moved ? $t('有運動') : $t('休息'))),
         h('span', { class: 'w' }, isToday ? $t('今天') : wdOf(d)), h('span', { class: 'n' }, String(d.getDate())), h('span', { class: 'dot' }));   // 後面三個是手機上的小格子
     }));
     const info = dayInfo(sel), isToday = sel === today;
@@ -9501,6 +9686,28 @@ function viewHome(root) {
     setKids(foot, h('a', { href: '#/plan/' + plan.id }, $t('查看整份課表')), h('a', { href: `#/plan/${plan.id}/edit` }, $t('編輯課表')),
       info.planned && sel >= today && !done ? [h('a', { href: '#/plans/for/' + sel }, $t('換一份課表')),
         h('button', { class: 'date-link', type: 'button', onclick: async () => { await unassignTraining(sel); toast($t('{date} 改成休息日了', { date: fmtDate(sel) })); draw(); } }, $t('這一天不練了'))] : null);
+    if (Array.isArray(se.steps)) {   // 耐力課（M8）：步驟一步一列，重複的框在一起；那一天有同一種運動的活動就打勾，上面一條連到那一筆
+      const act = info.act, tot = stepsTotal(se.steps), n = se.steps.reduce((k, x) => k + (x.repeat ? x.repeat * x.steps.length : 1), 0);
+      const mark = async () => {
+        const t0 = new Date(), id = uid('act'), dur = tot.sec || null;
+        const a = { id, date: sel, startedAt: `${sel}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:00`, type: ACTIVITY_TABLE.types[se.sport] ? se.sport : 'other', title: se.title,
+          ...(dur ? { durationSec: dur } : {}), ...(tot.m ? { distanceM: tot.m } : {}), source: 'plan', sourceId: `${plan.id}.${se.id}.${sel}`, addedAt: nowISO() };
+        S.activities.set(a.id, a); await persist('activities', a); draw();
+      };
+      setKids(detail,
+        h('div', { class: 'home-head' },
+          h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, se.title),
+            h('div', { class: 'home-meta' }, $t('{title}・{sport}・{n} 個步驟', { title: plan.title, sport: $c(ACTIVITY_TABLE.types[se.sport] ? ACTIVITY_TABLE.types[se.sport].label : ACTIVITY_TABLE.types.other.label), n }) + (tot.sec ? $t('，大約 {0} 分鐘', { 0: estMinutes(se) }) : ''))),
+          act ? null : h('button', { class: 'btn btn-start', type: 'button', onclick: mark }, $t('記成做完了'))),
+        plan.notes ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), plan.notes) : null,
+        h('div', { class: 'en-list' },
+          act ? h('a', { class: 'en-done', href: '#/stats', onclick: e => { e.preventDefault(); goRecord(sel); } }, h('span', { class: 'en-ok on' }, icon('check', 18, 3.2)),
+            h('div', null, h('b', null, $t('做完了')), h('span', null, [actName(act), distShow(act.distanceM), act.durationSec ? fmtSpan(act.durationSec) : null, act.avgHr ? $t('平均心率 {hr}', { hr: fmtNum(act.avgHr) }) : null].filter(Boolean).join('・'))),
+            icon('right', 22, 2.6)) : null,
+          stepsGraph(se.steps), stepsList(se.steps, !!act)),
+        extras.length ? h('div', { class: 'hx-list' }, extras.map(extraRow)) : null);
+      return;
+    }
     if (!se.items.length) {
       setKids(detail, h('div', { class: 'home-head' }, h('div', { class: 'home-title' },
         h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, se.title), h('div', { class: 'home-meta' }, $t('{title}・這次訓練還沒有動作。', { title: plan.title }))),
@@ -10120,7 +10327,7 @@ function viewPlans(root, forDate) {
 }
 
 /* ---------- 課表：查看、編輯、補記做過的訓練 ---------- */
-const itemsKey = se => JSON.stringify(se.items.map(i => [i.exerciseId, i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0, i.restSec, i.note || '']));
+const itemsKey = se => JSON.stringify(Array.isArray(se.steps) ? [se.sport, se.steps] : se.items.map(i => [i.exerciseId, i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0, i.restSec, i.note || '']));
 /* 每一次訓練的動作是不是完全一樣（例如週六有人陪著練、週三自己照著做同一份） */
 const sessionsSame = plan => plan.sessions.length > 1 && plan.sessions.every(se => itemsKey(se) === itemsKey(plan.sessions[0]));
 const planDoneLogs = (plan, se) => [...S.logs.values()].filter(l => l.planId === plan.id && (!se || l.sessionId === se.id) && l.status === 'done' && logDone(l)).sort((a, b) => b.date.localeCompare(a.date));
@@ -10280,7 +10487,7 @@ function openNewPlan() {
       const t = title.value.trim();
       if (!t) { toast($t('請填寫課表名稱'), 'err'); title.focus(); return; }
       const from0 = mode === 'copy' ? S.plans.get(from.value) : null;
-      const sessions = from0 ? from0.sessions.map(se => ({ id: se.id, title: se.title, day: se.day || '', items: se.items.map(i => ({ ...i })) })) : sessionShells();
+      const sessions = from0 ? from0.sessions.map(se => ({ id: se.id, title: se.title, day: se.day || '', ...(Array.isArray(se.steps) ? { sport: se.sport, steps: JSON.parse(JSON.stringify(se.steps)) } : {}), items: se.items.map(i => ({ ...i })) })) : sessionShells();
       const plan = await createPlan({ title: t, weekOf: week.value, notes: from0 ? from0.notes || '' : '', sessions });
       m.close(); await afterPlanAdded(plan, $t('課表建立好了'), { edit: true });
     })],
@@ -10316,9 +10523,9 @@ function viewPlan(root, id) {
     h('span', { class: 'chip' + (se.day ? '' : ' gray') }, se.day ? dayName(se.day) : $t('不固定星期幾')),
     h('div', { class: 'grow' }, h('strong', null, se.title), planDayLine(plan, se)),
     eqFit(h('div', { class: 'row day-act' }, B('btn-line', $t('排到日期'), () => openAssign(plan, se, refresh)),
-      B('btn-ghost', $t('補記做過的日子'), () => openPastLog(plan, se, refresh)),
-      B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
-  const itemRows = (se, targets) => !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。'), h('a', { href: `#/plan/${plan.id}/edit` }, $t('去加動作'))) : h('div', null, se.items.map((it, i) => {
+      Array.isArray(se.steps) ? null : B('btn-ghost', $t('補記做過的日子'), () => openPastLog(plan, se, refresh)),   // 耐力課：做完了是記成活動（手錶、匯入或那一天按「記成做完了」），不用補記、不用照著練
+      Array.isArray(se.steps) ? null : B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
+  const itemRows = (se, targets) => Array.isArray(se.steps) ? h('div', { class: 'en-list' }, stepsGraph(se.steps), stepsList(se.steps, null)) : !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。'), h('a', { href: `#/plan/${plan.id}/edit` }, $t('去加動作'))) : h('div', null, se.items.map((it, i) => {
     const ex = S.exercises.get(it.exerciseId), fx = followOf(it.exerciseId);
     if (fx) return followRow(it, i, fx, eqFit(h('div', { class: 'row' },
       B('btn-line btn-sm', $t('調整'), () => openFollowDialog(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); })),
@@ -10338,12 +10545,12 @@ function viewPlan(root, id) {
     addKids(root,
       h('div', { class: 'card', style: 'margin-bottom:1.1rem' }, h('h2', null, $t('訓練日')), h('div', null, plan.sessions.map(dayRow))),
       h('div', { class: 'card' },
-        h('div', { class: 'row' }, h('h2', { class: 'grow' }, $t('動作（{items} 個）', { items: se.items.length })), h('span', { class: 'muted small' }, $t('大約 {se} 分鐘', { se: estMinutes(se) }))),
+        Array.isArray(se.steps) ? null : h('div', { class: 'row' }, h('h2', { class: 'grow' }, $t('動作（{items} 個）', { items: se.items.length })), h('span', { class: 'muted small' }, $t('大約 {se} 分鐘', { se: estMinutes(se) }))),
         itemRows(se, plan.sessions)));
   } else {
     for (const se of plan.sessions) {
       addKids(root, h('div', { class: 'card', style: 'margin-bottom:1.1rem' }, dayRow(se),
-        h('div', { class: 'muted small' }, $t('{items} 個動作・大約 {se} 分鐘', { items: se.items.length, se: estMinutes(se) })), itemRows(se, [se])));
+        Array.isArray(se.steps) ? null : h('div', { class: 'muted small' }, $t('{items} 個動作・大約 {se} 分鐘', { items: se.items.length, se: estMinutes(se) })), itemRows(se, [se])));
     }
   }
 }
@@ -10438,6 +10645,8 @@ function viewPlanEdit(root, id) {
     const groups = linked ? [{ se: plan.sessions[0], targets: plan.sessions, label: $t('動作'), sub: $t('每次訓練都做這些（{0}）・', { 0: plan.sessions.map(s => s.title).join($t('、')) }) }]
       : plan.sessions.map(se => ({ se, targets: [se], label: many ? $t('「{title}」的動作', { title: se.title }) : $t('動作'), sub: '' }));
     setKids(itemsBox, groups.map((g, gi) => {
+      if (Array.isArray(g.se.steps)) return h('div', { class: 'card', 'data-g': gi },   // 耐力課：步驟照 AI 或匯入寫的，這裡只看
+        h('h2', { tabindex: '-1' }, $t('「{title}」的步驟', { title: g.se.title })), h('div', { class: 'en-list' }, stepsGraph(g.se.steps), stepsList(g.se.steps, null)));
       const items = g.se.items, inPlan = new Set(items.map(i => i.exerciseId));
       const change = async fn => { for (const t of g.targets) fn(t.items); await save(); drawItems(); };
       return h('div', { class: 'card', 'data-g': gi },

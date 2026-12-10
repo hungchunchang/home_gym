@@ -174,6 +174,11 @@ items 裡的每個項目
 - restSec：組間休息秒數（選填，不寫就是 60）。
 - note：這個動作本週的提醒（選填）。
 
+耐力課（跑步、騎車、游泳這類，選填）
+- 這一次訓練是跑步、騎車這類的話，不寫 items，改寫 sport（running / cycling / walking / hiking / swimming / rowing / cardio / other）和 steps（依照順序的每一步）。
+- 每一步：type（warmup 熱身 / interval 間歇 / recovery 恢復 / rest 休息 / cooldown 緩和）、durationSec（幾秒）或 distanceM（幾公尺）、note（這一步做什麼，例如「輕鬆跑」）；選填的 target 是目標：{ "type": "pace"（配速，寫 "5:30"，每公里）、"heartRate"、"power"、"speed"（公里／小時）或 "cadence", "min": …, "max": … }，只有一個數字就寫 "value"；跑步機的坡度寫 inclinePct（%）。
+- 重複的幾步寫成 { "repeat": 5, "steps": [ … ] }，例如 { "repeat": 5, "steps": [{ "type": "interval", "durationSec": 300, "target": { "type": "speed", "value": 12.9 }, "inclinePct": 2, "note": "快跑" }, { "type": "recovery", "durationSec": 120, "note": "走路" }] }。
+
 其他要求
 - 所有數字都寫成數字，不要加單位或引號（寫 10，不要寫 "10 下"）。
 - 不要加上規格以外的欄位，不要寫註解。
@@ -196,6 +201,56 @@ function extractJson(text) {
 /* <page:normId> */
 const normId = v => str(v).toLowerCase().replace(/\s+/g, '-');
 /* </page:normId> */
+/* <page:steps> */
+const STEP_TYPES = ['warmup', 'interval', 'recovery', 'rest', 'cooldown', 'other'];
+const STEP_TARGETS = { pace: [60, 3600], heartRate: [30, 240], power: [0, 3000], speed: [0.5, 120], cadence: [0, 300] };
+const ENDURANCE_SPORTS = ['running', 'cycling', 'walking', 'hiking', 'swimming', 'rowing', 'cardio', 'other'];
+function validateSteps(raw, p, err, warn) {
+  const out = [];
+  let n = 0;
+  const paceSec = v => { if (typeof v === 'number') return v; const m = /^(\d{1,2}):(\d{2})$/.exec(str(v)); return m ? +m[1] * 60 + +m[2] : Number(v); };
+  const one = (st, q) => {
+    if (!st || typeof st !== 'object' || Array.isArray(st)) { err(q, '必須是物件'); return null; }
+    const type = STEP_TYPES.includes(str(st.type)) ? str(st.type) : 'other';
+    if (st.type != null && str(st.type) && type !== str(st.type)) warn(`${q}.type "${st.type}" 看不懂（要用 ${STEP_TYPES.join('/')}），先當成 other。`);
+    const dur = st.durationSec == null || st.durationSec === '' ? null : intOf(st.durationSec);
+    const dist = st.distanceM == null || st.distanceM === '' ? null : Number(st.distanceM);
+    if (dur != null && !(dur >= 1 && dur <= 36000)) err(`${q}.durationSec`, '必須是 1 到 36000 的整數（秒）');
+    if (dist != null && !(dist >= 1 && dist <= 300000)) err(`${q}.distanceM`, '必須是 1 到 300000 的數字（公尺）');
+    if (dur != null && dist != null) warn(`${q} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。`);
+    let target = null;
+    if (st.target != null && st.target !== '') {
+      const t = st.target, tt = t && typeof t === 'object' && !Array.isArray(t) ? str(t.type) : '';
+      if (!STEP_TARGETS[tt]) err(`${q}.target.type`, `要用 ${Object.keys(STEP_TARGETS).join('/')}`);
+      else {
+        const conv = tt === 'pace' ? paceSec : Number, lo = conv(t.min != null ? t.min : t.value), hi = conv(t.max != null ? t.max : t.value), [a, b] = STEP_TARGETS[tt];
+        if (!(lo >= a && lo <= b && hi >= a && hi <= b && lo <= hi)) err(`${q}.target`, tt === 'pace' ? `配速的 min、max（或 value）寫 "5:30" 或秒數（每公里），必須在 ${a} 到 ${b} 秒之間，min 不能比 max 大` : `min、max（或 value）必須在 ${a} 到 ${b} 之間，min 不能比 max 大`);
+        else target = { type: tt, min: Math.round(lo * 10) / 10, max: Math.round(hi * 10) / 10 };
+      }
+    }
+    const inc = st.inclinePct == null || st.inclinePct === '' ? null : Number(st.inclinePct);
+    if (inc != null && !(inc >= -30 && inc <= 40)) err(`${q}.inclinePct`, '必須是 -30 到 40 的數字（坡度 %）');
+    n++;
+    return { type, durationSec: dur != null ? dur : null, distanceM: dur == null && dist != null ? dist : null, target, inclinePct: inc, note: str(st.note) };
+  };
+  if (!Array.isArray(raw) || !raw.length) { err(p, '必填，至少要有一步'); return out; }
+  raw.forEach((st, i) => {
+    const q = `${p}[${i}]`;
+    if (st && typeof st === 'object' && !Array.isArray(st) && (st.repeat != null || Array.isArray(st.steps))) {
+      const r = intOf(st.repeat);
+      if (!(r >= 2 && r <= 50)) err(`${q}.repeat`, '必須是 2 到 50 的整數');
+      if (!Array.isArray(st.steps) || !st.steps.length) { err(`${q}.steps`, '必填，至少要有一步'); return; }
+      const inner = st.steps.map((x, j) => x && typeof x === 'object' && (x.repeat != null || Array.isArray(x.steps)) ? (err(`${q}.steps[${j}]`, '重複裡面不能再包重複'), null) : one(x, `${q}.steps[${j}]`)).filter(Boolean);
+      out.push({ repeat: r, steps: inner });
+    } else { const x = one(st, q); if (x) out.push(x); }
+  });
+  if (n > 60) err(p, '最多 60 步');
+  return out;
+}
+/* </page:steps> */
+/* <page:stepsTotal> */
+const stepsTotal = steps => (steps || []).reduce((a, s) => { const k = s.repeat ? s.repeat : 1; for (const x of s.repeat ? s.steps : [s]) { a.sec += k * (x.durationSec || 0); a.m += k * (x.distanceM || 0); } return a; }, { sec: 0, m: 0 });
+/* </page:stepsTotal> */
 /* <page:validatePlan> */
 function validatePlan(raw) {
   const errors = [], warnings = [];
@@ -246,6 +301,14 @@ function validatePlan(raw) {
     if (!se || typeof se !== 'object' || Array.isArray(se)) { err(p, '必須是物件'); return; }
     let day = str(se.day).toLowerCase().slice(0, 3);
     if (day && !DAYS[day]) { warnings.push(`${p}.day "${se.day}" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。`); day = ''; }
+    if (se.steps != null || (se.sport != null && !Array.isArray(se.items))) {   // 耐力課：用步驟描述，不列動作
+      const sport = ENDURANCE_SPORTS.includes(str(se.sport)) ? str(se.sport) : 'other';
+      if (str(se.sport) && sport !== str(se.sport)) warnings.push(`${p}.sport "${se.sport}" 看不懂（要用 ${ENDURANCE_SPORTS.join('/')}），先當成 other。`);
+      if (Array.isArray(se.items) && se.items.length) warnings.push(`${p} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。`);
+      const steps = validateSteps(se.steps, `${p}.steps`, err, w => warnings.push(w));
+      sessions.push({ id: 's' + (si + 1), title: str(se.title) || `第 ${si + 1} 次訓練`, day, sport, steps, items: [] });
+      return;
+    }
     if (!Array.isArray(se.items) || !se.items.length) { err(`${p}.items`, '必填，至少要有一個動作'); return; }
     const items = [];
     se.items.forEach((it, ii) => {
@@ -310,12 +373,13 @@ function planToJson(plan) {
     schema: APP.schema, title: plan.title, weekOf: plan.weekOf, ...(plan.notes ? { notes: plan.notes } : {}),
     exercises: ids.map(id => S.exercises.get(id)).filter(Boolean).map(e => clean({ id: e.id, name: e.name, bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId,
       youtube: e.yt && e.yt.id ? clean({ url: ytWatch(e.yt.id), title: e.yt.title, from: e.yt.from, to: e.yt.to }) : null, followAs: e.follow && e.follow.as })),
-    sessions: plan.sessions.map(se => clean({ title: se.title, day: se.day, items: se.items.map(i => clean({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, durationSec: i.durationSec, perSide: i.perSide, weightKg: i.weightKg, restSec: i.restSec, note: i.note })) })),
+    sessions: plan.sessions.map(se => clean({ title: se.title, day: se.day, sport: se.sport, steps: Array.isArray(se.steps) ? se.steps.map(s => s.repeat ? { repeat: s.repeat, steps: s.steps.map(clean) } : clean(s)) : null, items: se.items.map(i => clean({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, durationSec: i.durationSec, perSide: i.perSide, weightKg: i.weightKg, restSec: i.restSec, note: i.note })) })),
   };
 }
 /* </page:planToJson> */
 /* <page:estMinutes> */
 function estMinutes(sess) {
+  if (Array.isArray(sess.steps)) { const t = stepsTotal(sess.steps).sec; return t ? Math.max(1, Math.round(t / 60)) : 0; }   // 耐力課：照步驟寫的時間加起來（只寫距離的不算）
   let sec = 0;
   for (const it of sess.items) {
     const side = it.perSide ? 2 : 1;
@@ -340,7 +404,8 @@ function planGaps(plan, exOf) {
   const all = ses.flatMap((se, si) => (Array.isArray(se.items) ? se.items : []).map((it, ii) => { const e = exOf(it.exerciseId); return { it, si, ii, k: kind(e), nm: e && e.name ? e.name : it.exerciseId }; }));
   const lift = all.filter(x => x.k === 'str'), once = list => { const seen = new Set(); return list.filter(([x, t]) => !seen.has(x.it.exerciseId + '|' + t) && seen.add(x.it.exerciseId + '|' + t)); };
   const more = n => n > 1 ? `（還有 ${n - 1} 個動作）` : '';
-  if (!all.length) add('what', '做什麼', '還沒有動作', '加入動作', { field: 'add', session: 0 });
+  const endu = ses.some(se => Array.isArray(se.steps) && se.steps.length);   // 有耐力課（跑步、騎車……）
+  if (!all.length) { if (!endu) add('what', '做什麼', '還沒有動作', '加入動作', { field: 'add', session: 0 }); }
   else {
     const miss = [lift.length ? '' : '肌力', all.some(x => x.k === 'bal') ? '' : '平衡'].filter(Boolean);
     if (miss.length) add('what', '做什麼', `沒有${miss.join('和')}動作`, miss.length > 1 ? '加動作' : `加${miss[0]}動作`, { field: 'add', session: 0 });
@@ -349,7 +414,7 @@ function planGaps(plan, exOf) {
     x.it.reps > 15 ? [x, `${x.nm}一組${x.it.perSide ? '每邊' : ''} ${x.it.reps} 下，超過 15 下`] : null,
     x.it.sets > 3 ? [x, `${x.nm}排了 ${x.it.sets} 組，超過 3 組`] : null].filter(Boolean)));
   if (dose.length) add('dose', '每次多久', dose[0][1] + more(dose.length), '調整', { field: 'item', session: dose[0][0].si, item: dose[0][0].ii });
-  const noDay = ses.findIndex(se => !se.day && Array.isArray(se.items) && se.items.length);
+  const noDay = ses.findIndex(se => !se.day && ((Array.isArray(se.items) && se.items.length) || (Array.isArray(se.steps) && se.steps.length)));
   const strSes = [...new Set(lift.map(x => x.si))], strDays = new Set(strSes.map(si => ses[si].day));
   if (noDay >= 0) add('freq', '多久練一次', `「${ses[noDay].title}」還沒排星期幾`, '排星期幾', { field: 'day', session: noDay });
   else if (lift.length && strDays.size < 2) add('freq', '多久練一次', `一週只排了 ${strDays.size} 天肌力（建議 2–3 天）`, '再排一天', strSes.length > 1 ? { field: 'day', session: strSes[1] } : { field: 'addSession' });
@@ -510,7 +575,7 @@ function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date(
     (Array.isArray(days) ? days : []).forEach((e, i) => {
       const date = Array.isArray(e) ? e[0] : e, se = Array.isArray(e) ? plan.sessions[e[1]] : null;
       const why = i >= 60 ? '一次最多補記 60 天' : !Array.isArray(e) || !isYmd(date) ? '不是 YYYY-MM-DD 的日期' : ymd(parseYmd(date)) !== date ? '沒有這一天'
-        : date > today ? '還沒到的日子' : !se ? '課表裡沒有這一次訓練' : !(se.items && se.items.length) ? '這一次訓練還沒有動作' : have.has(`${se.id}|${date}`) ? '這一天已經記過這一次訓練了' : '';
+        : date > today ? '還沒到的日子' : !se ? '課表裡沒有這一次訓練' : Array.isArray(se.steps) ? '這一次是耐力課：做完了記成活動（add_activities），那一天就會打勾' : !(se.items && se.items.length) ? '這一次訓練還沒有動作' : have.has(`${se.id}|${date}`) ? '這一天已經記過這一次訓練了' : '';
       if (why) { skipped.push([date, why]); return; }
       have.add(`${se.id}|${date}`);
       out.push(addPastLog(plan, se, date)); recorded.push([date, se.title]);

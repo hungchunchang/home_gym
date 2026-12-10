@@ -159,6 +159,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
       ] }
   ]
 }</code></pre>
+<p>持久系のトレーニング（ランニング、サイクリング、水泳など）は <code>items</code> の代わりに <code>sport</code>（<code>running</code>、<code>cycling</code>、<code>walking</code>、<code>hiking</code>、<code>swimming</code>、<code>rowing</code>、<code>cardio</code>、<code>other</code>）と <code>steps</code> を書きます（Garmin のワークアウトにそろえた形）。各ステップは <code>type</code>（<code>warmup</code>、<code>interval</code>、<code>recovery</code>、<code>rest</code>、<code>cooldown</code>）、<code>durationSec</code> か <code>distanceM</code>、任意の <code>target</code>（<code>pace</code>：1 km あたりの秒数か <code>"5:30"</code>、<code>heartRate</code>、<code>power</code>、<code>speed</code>：km/h、<code>cadence</code>。<code>min</code> と <code>max</code>、または <code>value</code>）、<code>inclinePct</code>、<code>note</code> です。<code>{ "repeat": 5, "steps": [...] }</code> でステップをくり返します。その日にその種目のアクティビティが記録されると、ウェブアプリで自動的にチェックが付きます。</p>
 <p>ご本人がすでに持っている種目かもしれない新しい名前（たとえばライブラリに「棒式」があるときの「平板支撐」、どちらもプランク）は、まとめることも新しく作ることもしません。何も保存されず、返事に候補とその <code>key</code> が並びます。そのどれかなら種目の定義に <code>"key": "ex_…"</code> を、別の種目なら <code>"new": true</code> を書いてもう一度送ってください。</p>
 <p>コメントは説明のためだけのものです。送るときはふつうの JSON にしてください。各項目には <code>exerciseId</code> と <code>sets</code>（1〜20）、そして <code>reps</code>（1〜500）か <code>durationSec</code>（1〜3600）のどちらかが必要です。任意：<code>perSide</code>、<code>weightKg</code>（0〜500。自重なら 0 か省略）、<code>restSec</code>（0〜900、既定 60）、<code>note</code>。</p>
 
