@@ -81,7 +81,7 @@ export function literals(src) {
 }
 /* 抄過來的那幾段：[開頭, 結尾]（開頭在網頁裡要剛好是一行的開始） */
 export const COPIED = [['const num = ', '\n};'], ['function distanceText(', '\n}'], ['const BESTS = (() => {', '\n})();'],
-  ['function extractJson(', '\n}'], ['function validatePlan(', '\n}'], ['function planGaps(', '\n}']];
+  ['function extractJson(', '\n}'], ['function validateSteps(', '\n}'], ['function validatePlan(', '\n}'], ['function planGaps(', '\n}']];
 /* 抄過來的字拼起來以後，照樣子拆不好（或拆了讀起來不順）的那幾句：整句另外翻 */
 export const COPIED_EXTRA = ['JSON 語法有錯：{0}', '{0}（還有 {1} 個動作）', '沒有肌力動作', '沒有平衡動作', '沒有肌力和平衡動作', '加肌力動作', '加平衡動作',
   '{0}一組每邊 {1} 下，超過 15 下', '{0}一組 {1} 下，超過 15 下'];

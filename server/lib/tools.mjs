@@ -246,6 +246,33 @@ Object.assign(PLAN.properties.exercises.items.properties, {
   new: { type: 'boolean', description: 'Optional: true only when the person confirms this is a different exercise from the candidates add_plan listed; it is then added as an exercise of its own.' },
 });
 
+/* 耐力課（M8）：一次訓練可以是跑步、騎車……，用步驟描述（對齊 Garmin 課表的結構），不列動作 */
+const STEP = {
+  type: 'object',
+  properties: {
+    type: { type: 'string', enum: ['warmup', 'interval', 'recovery', 'rest', 'cooldown', 'other'], description: 'Kind of step.' },
+    durationSec: { type: 'integer', minimum: 1, maximum: 36000, description: 'How long the step lasts, in seconds. Give durationSec or distanceM; with neither the step ends when the lap button is pressed.' },
+    distanceM: { type: 'number', minimum: 1, maximum: 300000, description: 'How far the step goes, in metres.' },
+    target: {
+      type: 'object', required: ['type'],
+      description: 'What to aim for during the step (optional): a range from min to max, or one value.',
+      properties: {
+        type: { type: 'string', enum: ['pace', 'heartRate', 'power', 'speed', 'cadence'], description: 'pace in seconds per kilometre, heart rate in beats per minute, power in watts, speed in km/h, cadence in steps or revolutions per minute.' },
+        min: { type: 'number', description: 'Low end of the range (for pace, the faster end, in seconds per kilometre).' }, max: { type: 'number', description: 'High end of the range.' }, value: { type: 'number', description: 'One value instead of a range.' },
+      },
+    },
+    inclinePct: { type: 'number', minimum: -30, maximum: 40, description: 'Treadmill incline in percent (optional).' },
+    note: { type: 'string', description: 'A short reminder for this step (optional).' },
+  },
+};
+Object.assign(PLAN.properties.sessions.items, { required: [] });
+Object.assign(PLAN.properties.sessions.items.properties, {
+  sport: { type: 'string', enum: ['running', 'cycling', 'walking', 'hiking', 'swimming', 'rowing', 'cardio', 'other'], description: 'For an endurance session (a run, a ride, a swim…): the sport. Such a session has steps instead of items. Write it in the person\'s language like the rest of the plan; it is checked off by itself when an activity of that sport is recorded on its day.' },
+  steps: { type: 'array', minItems: 1, maxItems: 60, description: 'For an endurance session: its steps in order, for example warm up 15 min, then repeat 5 times [5 min at 12.9 km/h with 2% incline, 2 min recovery], then cool down 10 min. A repeat is { "repeat": 2–50, "steps": [...] } and holds steps only.',
+    items: { ...STEP, properties: { ...STEP.properties, repeat: { type: 'integer', minimum: 2, maximum: 50, description: 'For a repeat: how many times its steps are done.' }, steps: { type: 'array', minItems: 1, items: STEP, description: 'For a repeat: the steps repeated, in order.' } } } },
+});
+PLAN.properties.sessions.items.properties.items.description = 'Exercises of this workout, in order. Required unless the session is an endurance session with sport and steps.';
+
 /* AI 排的課表：存好、改好、指派之後，要 AI 跟本人說的話（跟網頁「說明」裡的風險提醒同一個意思） */
 const AI_PLAN_NOTE = 'Whenever a plan was written or changed by an AI, tell the person in their language that it is AI-generated and may be wrong or unsuitable for the age, medical history and condition of whoever will follow it, that a doctor, physical therapist or qualified coach should look at it before anyone starts, and that training should stop and medical care be sought on chest pain, dizziness, breathlessness or sharp joint pain.';
 

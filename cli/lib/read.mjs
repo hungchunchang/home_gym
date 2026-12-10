@@ -71,9 +71,20 @@ export function planShow(plan, exercises, schedule, today = ymd()) {
   const name = id => { const e = exercises.get(id); return e ? e.name : id; };
   const dates = sid => Object.entries(schedule || {}).filter(([d, e]) => e && e.planId === plan.id && e.sessionId === sid && d >= today).map(([d]) => d).sort();
   return { id: plan.id, title: plan.title, weekOf: plan.weekOf, ...(plan.notes ? { notes: plan.notes } : {}), ...(plan.from && plan.from.name ? { assignedBy: plan.from.name } : {}), ...(plan.aiDraft ? { aiDraft: true } : {}),
-    sessions: (plan.sessions || []).map(se => ({ id: se.id, title: se.title, ...(se.day ? { day: se.day } : {}), scheduled: dates(se.id),
+    sessions: (plan.sessions || []).map(se => ({ id: se.id, title: se.title, ...(se.day ? { day: se.day } : {}), ...(Array.isArray(se.steps) ? { sport: se.sport, steps: se.steps } : {}), scheduled: dates(se.id),
       items: (se.items || []).map(i => ({ exerciseId: i.exerciseId, name: name(i.exerciseId), sets: i.sets, ...(i.durationSec != null ? { durationSec: i.durationSec } : { reps: i.reps }), ...(i.perSide ? { perSide: true } : {}), ...(i.weightKg ? { weightKg: i.weightKg } : {}), restSec: i.restSec, ...(i.note ? { note: i.note } : {}) })) })) };
 }
+
+/* 耐力課的步驟寫成文字：一步一行，重複的那幾步寫成「重複 5 次：…／…」 */
+const STEP_NAMES = { warmup: '熱身', interval: '間歇', recovery: '恢復', rest: '休息', cooldown: '緩和', other: '一步' };
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+export function stepText(x) {
+  const len = x.durationSec != null ? (x.durationSec % 60 ? mmss(x.durationSec) : `${x.durationSec / 60} 分鐘`) : x.distanceM != null ? (x.distanceM >= 1000 ? `${Math.round(x.distanceM / 10) / 100} 公里` : `${x.distanceM} 公尺`) : '按圈數鍵換下一步';
+  const t = x.target, rng = (a, b, f = v => v) => a === b ? f(a) : `${f(a)}–${f(b)}`;
+  const tgt = !t ? '' : t.type === 'pace' ? `配速 ${rng(t.min, t.max, mmss)}／公里` : t.type === 'heartRate' ? `心率 ${rng(t.min, t.max)}` : t.type === 'power' ? `功率 ${rng(t.min, t.max)} W` : t.type === 'speed' ? `時速 ${rng(t.min, t.max)} 公里` : `步頻 ${rng(t.min, t.max)}`;
+  return [STEP_NAMES[x.type] || STEP_NAMES.other, len, tgt, x.inclinePct != null ? `坡度 ${x.inclinePct}%` : '', x.note ? String(x.note).replace(/\s+/g, ' ') : ''].filter(Boolean).join('・');
+}
+export const stepLines = steps => (steps || []).map(s => s.repeat ? `重複 ${s.repeat} 次：${s.steps.map(stepText).join('／')}` : stepText(s));
 
 const DAYS = { mon: '週一', tue: '週二', wed: '週三', thu: '週四', fri: '週五', sat: '週六', sun: '週日' };
 /** planShow 的結果寫成文字 */
@@ -82,6 +93,7 @@ export function planText(p) {
   if (p.notes) lines.push(`提醒：${String(p.notes).replace(/\s+/g, ' ')}`);
   for (const se of p.sessions) {
     lines.push(`${se.title}${se.day && DAYS[se.day] ? `（${DAYS[se.day]}）` : ''}${se.scheduled.length ? `｜排在 ${se.scheduled.join('、')}` : ''}`);
+    if (se.steps) for (const t of stepLines(se.steps)) lines.push('  - ' + t);
     for (const i of se.items) lines.push(`  - ${i.exerciseId} ${i.name}：${rxText(i)}${i.note ? `；${String(i.note).replace(/\s+/g, ' ')}` : ''}`);
   }
   return lines.join('\n');

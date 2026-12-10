@@ -964,6 +964,17 @@ async function e2e(D) {
     !second.err && eq(sd.matched, [{ given: '坐到站', id: idSit, name: '坐到站', by: 'name' }, { given: 'wall push up', id: 'wall-push-up', name: 'Wall Push-up', by: 'name' }]) && eq(sd.created, [{ id: idFlat, name: '平板支撐', key: EN.ownKey('平板支撐') }]) && eq(sd.similar, [{ given: '平板支撐', id: idPlank, name: '棒式' }])
     && second.text.split('\n')[0].includes('Possibly the same exercise as one the person already has: 平板支撐 and 棒式. Ask the person; when they say it is the same, call set_exercise_names with same_as. It still leaves out (only a reminder; it was saved anyway): ')
     && tEx2.length === 4 && eq(tPlan2.sessions[0].items.map(i => i.exerciseId), [idSit, 'wall-push-up', idFlat]) && second.n < 50, [second.text, tEx2.map(x => [x.id, x.name]), second.n]);
+  /* 耐力課（M8）：跑步用步驟寫，存得進去、讀得回來；補記做完的跑步不寫訓練紀錄（記成活動才算） */
+  const RUN = { title: '跑步間歇', day: 'tue', sport: 'running', steps: [{ type: 'warmup', durationSec: 900 }, { repeat: 5, steps: [{ type: 'interval', durationSec: 300, target: { type: 'speed', value: 12.9 }, inclinePct: 2 }, { type: 'recovery', durationSec: 120 }] }, { type: 'cooldown', durationSec: 600 }] };
+  const endu = await run(T.access, 'add_plan', { plan: { title: '耐力週', notes: '每週多跑 5 分鐘', sessions: [RUN] }, schedule: [{ date: day(1), session: 1 }], done: [{ date: day(-1), session: 1 }] });
+  const eShow = await run(T.access, 'get_plan', { plan: '耐力週' }), eDay = await run(T.access, 'get_day', { date: day(1) }), eV1 = await run(T.access, 'get_plan', { plan: '耐力週', as_v1: true });
+  const eSe = ((eShow.data || {}).sessions || [])[0] || {}, eLogs = (await recsOf(ting, 'logs')).filter(l => l.planTitle === '耐力週');
+  check('E19e an endurance session (a run described in steps: warm-up, 5 × [5 min at 12.9 km/h on a 2% incline, 2 min recovery], cool-down) is saved with add_plan and read back by get_plan, get_day and as_v1; marking it done for a past day writes no workout record and says to record it as an activity instead',
+    !endu.err && eq(endu.data.scheduled, [[day(1), '跑步間歇']]) && endu.data.recorded.length === 0 && endu.data.skippedDone.length === 1 && /耐力課/.test(endu.data.skippedDone[0][1]) && eLogs.length === 0
+    && eSe.sport === 'running' && eSe.steps.length === 3 && eSe.steps[1].repeat === 5 && eq(eSe.steps[1].steps[0].target, { type: 'speed', min: 12.9, max: 12.9 }) && eq(eSe.items, [])
+    && eDay.data && eDay.data.planned && eDay.data.planned.sport === 'running' && eDay.data.planned.steps.length === 3
+    && eV1.data && eq(eV1.data.sessions[0].steps[1], { repeat: 5, steps: [{ type: 'interval', durationSec: 300, target: { type: 'speed', min: 12.9, max: 12.9 }, inclinePct: 2 }, { type: 'recovery', durationSec: 120 }] }),
+    [endu.text, eShow.text.slice(0, 600), eDay.text.slice(0, 400), eLogs.length]);
   /* 這份課表還缺什麼（M15）：跟網頁編輯課表最上面那一塊同一份檢查；寫清楚的課表就不提；只是檢查（dry_run）也說；get_guide 先講會檢查什麼 */
   const fullPlan = { title: '寫清楚的課表', notes: '每個動作都能輕鬆做完，下一週多做 2 下。', exercises: [{ name: '坐到站', bodyParts: ['大腿前側'] }, { name: '扶椅單腳站', bodyParts: ['平衡'], new: true }],
     sessions: [{ title: '丙', day: 'mon', items: [{ exerciseId: '坐到站', sets: 2, reps: 10, note: '做完還能再做兩三下' }, { exerciseId: '扶椅單腳站', sets: 2, durationSec: 20, perSide: true }] },

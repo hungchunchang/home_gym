@@ -388,7 +388,7 @@ export async function day(session, { date, who } = {}, { cli = false } = {}) {
   const exMap = mapOf(ex.records);
   const se = plan ? planShowOut(canonPlan(plan, exMap), exMap, sc, today).sessions.find(x => x.id === entry.sessionId) : null;
   return { who: whoOut(p), date: d, weekday: '週' + WEEKDAY[parseYmd(d).getDay()], today,
-    planned: se ? { planId: plan.id, planTitle: plan.title, ...(plan.notes ? { notes: plan.notes } : {}), sessionId: se.id, sessionTitle: se.title, items: se.items } : null,
+    planned: se ? { planId: plan.id, planTitle: plan.title, ...(plan.notes ? { notes: plan.notes } : {}), sessionId: se.id, sessionTitle: se.title, ...(se.steps ? { sport: se.sport, steps: se.steps } : {}), items: se.items } : null,
     logs: pickLogs(canonLogs(lg.records, exMap), { since: d, until: d, today }).map(logOut),
     activities: pickActivities(ac.records, { since: d, until: d, today }).map(a => activityOut(a)),
     notes: nt.records.filter(n => n.date === d && typeof n.text === 'string' && n.text.trim()).sort((a, b) => String(a.at).localeCompare(String(b.at)))   // 那一天另外寫的文字筆記（訓練時寫的在 logs 裡）

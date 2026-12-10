@@ -28,6 +28,8 @@ const SPEC = {
   PROMPT_HEAD: { at: 'const PROMPT_HEAD = `', until: '`;' },
   extractJson: { at: 'function extractJson(', until: '\n}' },
   normId: { at: 'const normId = ', lines: 1 },
+  steps: { at: 'const STEP_TYPES = ', until: '\n}' },           // 耐力課的步驟（STEP_TYPES、STEP_TARGETS、ENDURANCE_SPORTS、validateSteps）
+  stepsTotal: { at: 'const stepsTotal = ', lines: 1 },
   validatePlan: { at: 'function validatePlan(', until: '\n}' },
   commitPlanImport: { at: 'async function commitPlanImport(', until: '\n}', sync: true },
   planToJson: { at: 'function planToJson(', until: '\n}' },
@@ -172,6 +174,36 @@ test('validatePlan：每一種錯誤都說得出是哪裡', () => {
   bad(r => { r.sessions[0].items[1].durationSec = 4000; }, /\.durationSec：必須是 1 到 3600 的整數/);
   bad(r => { r.sessions[1].items[0].weightKg = 999; }, /\.weightKg：必須是 0 到 500 的數字/);
   bad(r => { r.sessions[0].items[1].restSec = 1000; }, /\.restSec：必須是 0 到 900 的整數/);
+});
+
+test('validatePlan：耐力課用步驟寫（熱身、重複幾次、緩和；目標是配速、心率、功率、時速加坡度），不列動作；匯出、缺什麼、大約幾分鐘都認得', () => {
+  const raw = { schema: SCHEMA, title: '跑步週', weekOf: '2026-12-07', notes: '每週多一趟', sessions: [
+    { title: '跑步間歇', day: 'tue', sport: 'running', steps: [
+      { type: 'warmup', durationSec: 900, target: { type: 'heartRate', min: 120, max: 140 } },
+      { repeat: 5, steps: [{ type: 'interval', durationSec: 300, target: { type: 'speed', value: 12.9 }, inclinePct: 2 }, { type: 'recovery', durationSec: 120, note: '走路' }] },
+      { type: 'cooldown', distanceM: 1000, target: { type: 'pace', min: '6:30', max: 420 } }] },
+    { title: '腿', day: 'thu', items: [{ exerciseId: 'band-row', sets: 1, reps: 5 }] }] };
+  const v = validatePlan(raw, lib());
+  assert.deepEqual([v.errors, v.warnings], [[], []]);
+  assert.deepEqual(v.plan.sessions[0], { id: 's1', title: '跑步間歇', day: 'tue', sport: 'running', items: [], steps: [
+    { type: 'warmup', durationSec: 900, distanceM: null, target: { type: 'heartRate', min: 120, max: 140 }, inclinePct: null, note: '' },
+    { repeat: 5, steps: [
+      { type: 'interval', durationSec: 300, distanceM: null, target: { type: 'speed', min: 12.9, max: 12.9 }, inclinePct: 2, note: '' },
+      { type: 'recovery', durationSec: 120, distanceM: null, target: null, inclinePct: null, note: '走路' }] },
+    { type: 'cooldown', durationSec: null, distanceM: 1000, target: { type: 'pace', min: 390, max: 420 }, inclinePct: null, note: '' }] });
+  const j = planToJson({ id: 'p', ...v.plan }, lib());
+  assert.deepEqual(j.sessions[0], { title: '跑步間歇', day: 'tue', sport: 'running', steps: [
+    { type: 'warmup', durationSec: 900, target: { type: 'heartRate', min: 120, max: 140 } },
+    { repeat: 5, steps: [{ type: 'interval', durationSec: 300, target: { type: 'speed', min: 12.9, max: 12.9 }, inclinePct: 2 }, { type: 'recovery', durationSec: 120, note: '走路' }] },
+    { type: 'cooldown', distanceM: 1000, target: { type: 'pace', min: 390, max: 420 } }] });
+  assert.deepEqual(validatePlan(j, lib()).plan.sessions[0], v.plan.sessions[0], '匯出再匯入一樣');
+  const gaps = PF.planGaps({ ...v.plan, sessions: [v.plan.sessions[0]] }, lib()).map(g => g.key);
+  assert.ok(!gaps.includes('what') && !gaps.includes('freq'), '只有耐力課：不說「還沒有動作」；排了星期幾');
+  const bad = validatePlan({ title: 'x', sessions: [{ sport: 'skiing', steps: [{ type: 'sprint', durationSec: 0, target: { type: 'pace', min: '9', max: '4:00' } }, { repeat: 1, steps: [{ repeat: 2, steps: [] }] }, 5], items: [{ exerciseId: 'band-row', sets: 1, reps: 5 }] }, { sport: 'running', steps: [] }] }, lib());
+  assert.deepEqual(bad.errors, ['sessions[0].steps[0].durationSec：必須是 1 到 36000 的整數（秒）', 'sessions[0].steps[0].target：配速的 min、max（或 value）寫 "5:30" 或秒數（每公里），必須在 60 到 3600 秒之間，min 不能比 max 大',
+    'sessions[0].steps[1].repeat：必須是 2 到 50 的整數', 'sessions[0].steps[1].steps[0]：重複裡面不能再包重複', 'sessions[0].steps[2]：必須是物件', 'sessions[1].steps：必填，至少要有一步']);
+  assert.deepEqual(bad.warnings.filter(w => !/^(沒有寫 weekOf|schema)/.test(w)), ['sessions[0].sport "skiing" 看不懂（要用 running/cycling/walking/hiking/swimming/rowing/cardio/other），先當成 other。', 'sessions[0] 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。',
+    'sessions[0].steps[0].type "sprint" 看不懂（要用 warmup/interval/recovery/rest/cooldown/other），先當成 other。']);
 });
 
 test('validatePlan：提醒（不擋匯入）', () => {
