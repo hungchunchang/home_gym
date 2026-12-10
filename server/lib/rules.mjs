@@ -4,7 +4,7 @@
 // 誰看得到誰由兩件事決定：
 //   家人：兩個人之間的關係（users/{A}/fam/{B} 和 users/{B}/fam/{A} 兩份都在），兩個人互相看得到；不會傳下去（家人的家人不算）；
 //   教室（rooms）：教練看得到自己教室裡已經加入的學生；教室打開「學生可以互相看進度」的話，教室裡的人（含教練）互相看得到。
-// 每個人只能改自己的資料；家人和教練可以把課表放進對方的收件匣。
+// 每個人只能改自己的資料；只有教練可以把課表放進自己教室裡學生的收件匣（家人不行）。
 //
 // 和原本不一樣的只有三件事：
 //   _s 是伺服器蓋的時間（毫秒）：規則裡「_s 要是時間」變成「_s 是這次請伺服器蓋的，或是沒有動到原本那個」；
@@ -47,7 +47,7 @@ function ownShape(k, neu) {
 }
 export const NEED = Symbol('還有文件沒讀進來');
 export const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
-/** 家人指派的課表：收件匣裡的 room 寫這個（不是哪一個教室） */
+/** 以前家人指派的課表：收件匣裡的 room 寫這個（不是哪一個教室）。現在不能再新放，已經在收件匣裡的照樣收 */
 export const FAM_ROOM = '_fam';
 /** 邀請連結可以用幾天 */
 export const LINK_MS = 7 * 86400000;
@@ -291,7 +291,8 @@ export function makeRules(user, lookup, now = Date.now()) {
         return signedIn && uid === k.uid && (op === 'delete' || ownShape(k, neu));
       case 'inbox': {
         // 指派的課表：users/{學生}/inbox/{id} = { from, fromName, room, d（課表的 JSON 字串）, _u, _s }
-        // 「那個教室的教練」可以放給「已經加入那個教室的學生」；家人可以互相放（room 寫 '_fam'）。收到的人和放的人看得到、刪得掉；不能改
+        // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」。家人不能互相指派（room 寫 '_fam' 的，和透過舊的「家人」教室的，一律擋下）。
+        // 收到的人和放的人看得到、刪得掉；不能改
         if (!signedIn) return false;
         if (op === 'update') return false;
         if (op === 'delete') return uid === k.uid || (old !== null && old.from === uid);
@@ -302,7 +303,7 @@ export function makeRules(user, lookup, now = Date.now()) {
         if (typeof neu._u !== 'number') return false;
         if (has(neu, '_s') && !isTime('_s')) return false;
         if (!okId(neu.room)) return false;
-        if (neu.room === FAM_ROOM) return famPair(k.uid);   // 家人互相指派
+        if (neu.room === FAM_ROOM || neu.room === 'family') return false;   // 家人不能指派課表，只有教練可以
         const r = doc(`rooms/${neu.room}`);
         return !!r && r.coach === uid && inList(r.members, k.uid);
       }

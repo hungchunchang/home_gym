@@ -265,7 +265,7 @@
  "請選一個日期": "Pick a date",
  "已經過去的日子不能排": "You can't schedule a day that has passed",
  "請選要給誰": "Choose who it's for",
- "沒有指派成功：對方已經不是你的家人": "Not assigned: they're no longer your family",
+ "只有教練可以指派課表": "Only a coach can assign plans",
  "沒有指派成功：對方不在這個教室裡": "Not assigned: they're not in this class",
  "沒有指派成功：": "Not assigned: ",
  "已指派給 {uids} 個人": "Assigned to {uids} people",

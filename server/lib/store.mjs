@@ -224,6 +224,30 @@ function plan(writes, snap, rules) {
   }
   return wait ? undefined : after;
 }
+/** 這一批新送出的家人 email 邀請：[{ p: 路徑, f: 誰送的, t: 給誰（email） }] */
+function famInvites(after, snap) {
+  const out = [];
+  for (const [path, data] of after) {
+    if (data === null || docKind(path).kind !== 'faminv' || snap.raw(path) !== null || typeof data.to !== 'string') continue;
+    out.push({ p: path, f: String(data.from), t: data.to });
+  }
+  return out;
+}
+/** 重複的邀請擋下來：同一批裡送兩份、已經有一份還沒處理的（這一批刪掉的不算），或對方已經是家人了 */
+async function noDupInvites(db, invs, gone) {
+  const seen = new Set();
+  for (const x of invs) { const k = x.f + '\n' + x.t; if (seen.has(k)) throw err('already-exists', '已經邀請過這個 email 了。'); seen.add(k); }
+  const rows = await all(db, `SELECT
+      EXISTS (SELECT 1 FROM docs AS d WHERE d.parent = 'faminv' AND json_extract(d.data, '$.from') = json_extract(e.value, '$.f') AND json_extract(d.data, '$.to') = json_extract(e.value, '$.t')
+        AND d.path <> json_extract(e.value, '$.p') AND d.path NOT IN (SELECT value FROM json_each(?2))) AS dup,
+      EXISTS (SELECT 1 FROM accounts AS a
+        JOIN docs AS x ON x.path = 'users/' || json_extract(e.value, '$.f') || '/fam/' || a.uid
+        JOIN docs AS y ON y.path = 'users/' || a.uid || '/fam/' || json_extract(e.value, '$.f')
+        WHERE lower(a.email) = json_extract(e.value, '$.t')) AS fam
+    FROM json_each(?1) AS e`, JSON.stringify(invs), JSON.stringify(gone));
+  if (rows.some(r => r.fam)) throw err('already-exists', '你們已經是家人了。');
+  if (rows.some(r => r.dup)) throw err('already-exists', '已經邀請過這個 email 了。');
+}
 /**
  * 寫。writes 是 [{ set: 路徑, data, merge? } | { update: 路徑, data } | { delete: 路徑 } | { add: 集合路徑, data }]，全部成功或全部不算。
  * 回傳 { ids（add 的那幾筆是新的代號，其他是 null）, time（這次提交的伺服器時間，毫秒）, attempts }。
@@ -236,16 +260,13 @@ export async function commit(env, user, writes) {
   const list = writes.map(writeOp), ids = list.map(w => w.id);
   if (!list.length) return { ids, time: Date.now(), attempts: 0 };
   const mark = '$T$' + randomToken(18), markJson = JSON.stringify(mark);   // 「蓋時間」的地方先放這個別人猜不到的字，寫進資料庫的那一句再換成時間
-  // 規則會用到的先一次讀進來：要寫的文件；指派的課表要核對的教室（或兩個人的家人那兩邊）；家人那一邊要核對的對方那一邊、邀請、舊的「家人」教室
-  const seed = [], me = String((user && user.uid) || '');
+  // 規則會用到的先一次讀進來：要寫的文件；指派的課表要核對的教室；家人那一邊要核對的對方那一邊、邀請、舊的「家人」教室
+  const seed = [];
   for (const w of list) {
     seed.push(w.path);
     if (w.kind === 'delete') continue;
     const k = docKind(w.path);
-    if (k.kind === 'inbox' && okId(w.data.room)) {
-      if (w.data.room !== FAM_ROOM) seed.push(`rooms/${w.data.room}`);
-      else if (okId(me) && okId(k.uid)) seed.push(`users/${me}/fam/${k.uid}`, `users/${k.uid}/fam/${me}`);
-    }
+    if (k.kind === 'inbox' && okId(w.data.room) && w.data.room !== FAM_ROOM && w.data.room !== 'family') seed.push(`rooms/${w.data.room}`);   // 家人不能指派，不用讀
     if (k.kind === 'fam') {
       if (okId(k.id)) seed.push(`users/${k.id}/fam/${k.uid}`);
       if (okId(w.data.inv)) seed.push(`faminv/${w.data.inv}`);
@@ -263,6 +284,9 @@ export async function commit(env, user, writes) {
       if (utf8Length(text) > LIMITS.doc) throw err('invalid-argument', `${path.slice(0, 80)}：這份文件太大了（上限 ${LIMITS.doc} 個位元組）。`);
       put.push({ p: path, c: parentOf(path), i: lastOf(path), d: text });
     }
+    // 家人的 email 邀請不能重複：同一個人送給同一個 email 的邀請還在（還沒接受或不要），或已經是家人了，就不能再送一份（按兩次也一樣）
+    const invs = famInvites(after, snap);
+    if (invs.length) await noDupInvites(env.DB, invs, gone);
     const putJson = JSON.stringify(put);
     if (utf8Length(putJson) > LIMITS.batch) throw err('invalid-argument', '一次寫的內容太大了，請分成幾次送。');
     const steps = [
@@ -273,6 +297,9 @@ export async function commit(env, user, writes) {
       [`UPDATE meta SET v = CAST(max(v + 1, ?1) AS INTEGER) WHERE k = 'clock' RETURNING v`, Date.now()],
     ];
     if (gone.length) steps.push([`DELETE FROM docs WHERE path IN (SELECT value FROM json_each(?1))`, JSON.stringify(gone)]);
+    // 上面檢查過之後、這一批寫進去之前，別的請求剛好送了同一份邀請：整批作廢，重做一次（重做的時候上面的檢查就擋下來）
+    if (invs.length) steps.push([`INSERT INTO guard (ok) SELECT 0 FROM json_each(?1) AS e JOIN docs AS d ON d.parent = 'faminv'
+      AND json_extract(d.data, '$.from') = json_extract(e.value, '$.f') AND json_extract(d.data, '$.to') = json_extract(e.value, '$.t') AND d.path <> json_extract(e.value, '$.p') LIMIT 1`, JSON.stringify(invs)]);
     if (put.length) steps.push([
       `INSERT INTO docs (path, parent, id, data, v)
        SELECT json_extract(value, '$.p'), json_extract(value, '$.c'), json_extract(value, '$.i'),

@@ -41,6 +41,7 @@ function apiError(status, body) {
   if (code === 'unauthenticated' || (!code && status === 401)) return fail('unauthenticated', '登入已經失效，請重新執行：home-gym login');
   if (code === 'not-found') return fail('not-found', '找不到這筆資料。');
   if (code === 'invalid-argument' || (!code && status === 400)) return fail('invalid', `雲端不接受這個請求（${said || 'HTTP ' + status}）。`);
+  if (code === 'already-exists') return fail('invalid', said);
   if (code === 'aborted') return fail('cloud', '同一份資料剛好有別的地方在改，這次沒有寫進去。請再試一次。');
   return fail('cloud', `雲端回報錯誤（${said || 'HTTP ' + status}）。`);
 }

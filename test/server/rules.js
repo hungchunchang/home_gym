@@ -1,7 +1,7 @@
 /* 存取規則的檢查（新的伺服器版）：t/run_rules.js 是對 Firestore 模擬器跑的 178 項，這裡把同樣的 178 項對 server/ 的 /api/read、/api/commit 再跑一次，
    看每一種該過的過、該擋的擋。每一項的名字和內容都跟原本一樣（這個檔案是 srv/mk_rules2.js 從原本那個產生的），多一項 K1b。
    家人名單不再擋人（能不能登入只看 Google 登入）：不在名單上的 X 現在是一般使用者，B5、C7、C16、G10、G11 改成放行，最後多一段 L 檢查他能做和不能做的事。
-   M 是家人（兩個人之間的關係）：邀請、邀請連結、接受、互相看得到、不會傳下去、移除、指派課表、從舊的「家人」教室搬過來。
+   M 是家人（兩個人之間的關係）：邀請、邀請連結、接受、互相看得到、不會傳下去、移除、家人不能互相指派課表、同一個 email 不能重複邀請、從舊的「家人」教室搬過來。
    用法：node test/server/rules.js     環境變數：PORT_BASE（預設 9320）
    自己把伺服器開在 127.0.0.1:PORT_BASE（資料放在系統暫存資料夾），跑完關掉。有一項不對就以非 0 結束。 */
 const fs = require('fs'), path = require('path'), os = require('os'), { pathToFileURL } = require('url');
@@ -405,9 +405,9 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   check('M24 one side alone gives nothing (put there directly)', await blind(X, 'uF1') && await blind(F1, 'uX'));
   // 指派課表
   const fbox = (o = {}) => ({ from: 'uF2', fromName: '小美', room: '_fam', d: '{"schema":"workout-plan/v1"}', _u: 1765000000000, _s: STAMP, ...o });
-  yes('M25 family put a plan in each other\'s inbox', await set(F2, 'users/uF3/inbox/f1', fbox()));
-  yes('M25b the other way too', await set(F3, 'users/uF2/inbox/f1', fbox({ from: 'uF3', fromName: '小琪' })));
-  yes('M25c the receiver reads it', await get(F3, 'users/uF3/inbox/f1'));
+  // 家人不能互相指派課表，只有教練可以（透過自己的教室）
+  no('M25 family cannot put a plan in each other\'s inbox', await set(F2, 'users/uF3/inbox/f1', fbox()));
+  no('M25b not the other way either', await set(F3, 'users/uF2/inbox/f1', fbox({ from: 'uF3', fromName: '小琪' })));
   r = await Promise.all([set(F1, 'users/uF3/inbox/f2', fbox({ from: 'uF1' })), set(X, 'users/uF1/inbox/f2', fbox({ from: 'uX' })), set(F1, 'users/uF2/inbox/f2', fbox({ from: 'uF2' })), set(C, 'users/uS1/inbox/f2', fbox({ from: 'uC' }))]);
   check('M26 someone who is not family cannot (not family of family, not one side alone, not under another name, not a coach through "_fam")', r.every(x => x.denied), r.map(x => x.st));
   // 移除
@@ -425,6 +425,20 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   r = await where(F1, '', 'faminv', 'from', 'EQUAL', 'uF1');
   check('M36 the sender lists what they sent with where from == me (the expired link too, so it can be cleaned up)', r.ok && JSON.stringify(ids(r)) === JSON.stringify(['e4', L3]), { st: r.st, ids: ids(r) });
   no('M37 but not someone else\'s', await where(F1, '', 'faminv', 'from', 'EQUAL', 'uF2'));
+  // 同一個人送給同一個 email 的邀請只能有一份（按兩次也一樣）
+  const dup = r => r.st === 'already-exists' && r.body && r.body.error && r.body.error.code === 'already-exists';
+  r = await set(F1, 'faminv/e5', finv({ to: 'f3@example.com' }));
+  check('M37b a second invite from the same person to the same email, while the first is still pending, is refused', dup(r), { st: r.st, msg: r.msg });
+  r = await Promise.all([set(F1, 'faminv/e6', finv({ to: 'f4@example.com' })), set(F1, 'faminv/e7', finv({ to: 'f4@example.com' }))]);
+  check('M37c two at the same moment (a double tap): exactly one goes through', r.filter(x => x.ok).length === 1 && r.filter(dup).length === 1, r.map(x => x.st));
+  r = await commit(F1, [{ set: 'faminv/e8', data: finv({ to: 'f5@example.com' }) }, { set: 'faminv/e9', data: finv({ to: 'f5@example.com' }) }]);
+  check('M37d nor two in one request', dup(r), { st: r.st });
+  r = await Promise.all([get(F1, 'faminv/e5'), get(F1, 'faminv/e8'), get(F1, 'faminv/e9')]);
+  check('M37e and nothing of those was written', r.every(x => x.missing), r.map(x => x.st));
+  yes('M37f someone else may still invite the same email', await set(F2, 'faminv/e10', finv({ from: 'uF2', fromName: '小美', fromEmail: 'f2@example.com', to: 'f3@example.com' })));
+  yes('M37g taking it back and sending a new one in the same request is fine', await commit(F1, [{ delete: 'faminv/e4' }, { set: 'faminv/e11', data: finv({ to: 'f3@example.com' }) }]));
+  for (const [t, id] of [[F1, 'e11'], [F2, 'e10'], [F1, 'e6'], [F1, 'e7']]) await del(t, `faminv/${id}`);   // 收掉，後面照原本的樣子
+  await set(F1, 'faminv/e4', finv({ to: 'f3@example.com' }));
   // 舊的「家人」教室搬過來：每個人寫自己這一邊
   await force('family', room({ name: '家人', coach: 'uO', coachName: '阿宏', open: true, invited: [], members: ['uS1', 'uS3'] }));
   yes('M38 someone in the old family classroom writes their side toward everyone else in it, in one request', await commit(S1, [{ set: 'users/uS1/fam/uO', data: { room: 'family', _s: STAMP } }, { set: 'users/uS1/fam/uS3', data: { room: 'family', _s: STAMP } }]));
@@ -436,6 +450,8 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   yes('M43 writing the same side again changes nothing (runs every time the app opens)', await commit(S1, [{ set: 'users/uS1/fam/uO', data: { room: 'family', _s: STAMP } }, { set: 'users/uS1/fam/uS3', data: { room: 'family', _s: STAMP } }]));
   r = await list(S1, 'users/uS1/fam');
   check('M43b still the same two', r.ok && JSON.stringify(ids(r)) === '["uO","uS3"]', ids(r));
+  r = await set(S1, 'faminv/e12', finv({ from: 'uS1', fromName: '小一', fromEmail: 's1@example.com', to: 's3@example.com' }));
+  check('M43c an invite to someone who is already family is refused', r.st === 'already-exists', { st: r.st, msg: r.msg });
   await force('family', room({ name: '家人', coach: 'uO', coachName: '阿宏', open: false, invited: [], members: ['uS1', 'uS3', 'uS2'] }));
   no('M44 a classroom called family that is not open does not make anyone family', await set(S2, 'users/uS2/fam/uS1', { room: 'family' }));
   yes('M45 (the classroom is deleted)', await del(O, 'rooms/family'));

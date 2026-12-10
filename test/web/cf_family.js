@@ -2,7 +2,7 @@
 // 接本機的後端（server/dev.mjs，資料庫是這一次新開的暫存檔），帳號和資料都是假的；瀏覽器是靜音的；不用瀏覽器自己的對話框（確認用網頁自己的視窗）。
 //   F0–F5  用 email 邀請 → 對方接受（畫面不動）→ 兩邊都看得到 → 家人頁的樣子
 //   F6     邀請連結：不用 email、用一次、過期就不能用；不會傳下去
-//   F7     家人互相指派課表（跟教練用的同一個視窗、同一個收件匣）
+//   F7     家人不能互相指派課表（卡片上沒有那顆按鈕，雲端也擋）
 //   F8     紀錄頁「看誰的紀錄」：我／家人／每個教室，是家人又在教室裡的只出現一次（放在家人）
 //   F9     三種寬度：不超出畫面；截圖
 //   F10    移除：兩邊馬上看不到
@@ -75,6 +75,14 @@ const FAM = () => {
     && inv.length === 1 && inv[0].to === 'mom@example.com' && inv[0].from === 'a1' && inv[0].fromName === '小安' && inv[0].fromEmail === 'an@example.com' && !('exp' in inv[0]), { t, a, inv });
   t = await A.ev(async () => { await __email('ken@example.com'); const before = document.querySelectorAll('.room-chip').length; [...document.querySelectorAll('.room-chip')].find(c => /ken@/.test(c.textContent)).querySelector('button').click(); await __t.quiet(); return { before, after: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), toast: __t.lastToast() }; });
   check('F2b ✕ takes an invitation back', t.before === 2 && eq(t.after, ['mom@example.com・還沒接受']) && (await admin('faminv')).length === 1, t);
+  t = await A.ev(async () => { window.__toasts = []; const i = document.querySelector('.room-inv input'), btn = [...document.querySelectorAll('.room-inv .row button')].find(b => b.textContent === '邀請');
+    i.value = 'twice@example.com'; btn.click(); const off = btn.disabled && i.disabled; btn.click(); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await __t.quiet();
+    return { off, toasts: window.__toasts.slice(), chips: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent) }; });
+  const twice = (await admin('faminv')).filter(d => d.data.to === 'twice@example.com');
+  check('F2c tapping "invite" twice (and Enter) sends one invitation: the button and box are off while it is sent', t.off && twice.length === 1 && eq(t.toasts, ['已邀請 twice@example.com']) && t.chips.includes('twice@example.com・還沒接受'), { t, n: twice.length });
+  t = await A.ev(async () => { window.__toasts = []; const r = await roomDo(() => famInvite('twice@example.com')); await __t.quiet(); return { r, toasts: window.__toasts.slice() }; });
+  check('F2d a second invitation that gets past the page (another tab, an old list) is refused by the cloud and says "already invited"', t.r === false && t.toasts.includes('已經邀請過了') && (await admin('faminv')).filter(d => d.data.to === 'twice@example.com').length === 1, t);
+  await A.ev(async () => { const c = [...document.querySelectorAll('.room-chip')].find(c => /twice@/.test(c.textContent)); c.querySelector('button').click(); await __t.quiet(); });
 
   // ---------- F3 媽媽登入：最上面看到邀請；還沒接受什麼都看不到 ----------
   await B.ev(() => __signIn('b1', 'mom@example.com', '媽媽'));
@@ -95,14 +103,14 @@ const FAM = () => {
   });
   b = await B.ev(() => __fam());
   check('F4 accepting: nothing on the page moves or flashes "connecting" (the button stays put while it works; the title and the invite row stay where they are), the invitation goes, my own card comes first',
-    eq(t.before, t.after) && t.btn && !t.st.some(x => /連線中/.test(x)) && t.toast === '已和小安成為家人' && t.first === '媽媽（我）' && b.invites.length === 0 && !b.n && eq(b.cards, ['媽媽（我）', '小安+指派課表+移除']), { t, b });
+    eq(t.before, t.after) && t.btn && !t.st.some(x => /連線中/.test(x)) && t.toast === '已和小安成為家人' && t.first === '媽媽（我）' && b.invites.length === 0 && !b.n && eq(b.cards, ['媽媽（我）', '小安+移除']), { t, b });
   const pairs = async () => (await Promise.all(['a1', 'b1', 'c1', 'd1'].map(async u => [u, await ids(`users/${u}/fam`)]))).filter(x => x[1].length).map(x => x[0] + ':' + x[1].join(','));
   check('F4b in the cloud: both sides written, the invitation used up', eq(await pairs(), ['a1:b1', 'b1:a1']) && (await admin('faminv')).length === 0, await pairs());
   den = await B.ev(() => __see('a1'));
   a = await A.ev(() => __fam());
   const denA = await A.ev(() => __see('b1'));
   check('F5 both see each other\'s records at once; the inviter\'s page shows the family card with "assign a plan" and "remove" and no pending chip',
-    den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+指派課表+移除']) && a.chips.length === 0, { den, denA, a });
+    den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+移除']) && a.chips.length === 0, { den, denA, a });
 
   // ---------- F6 邀請連結 ----------
   t = await A.ev(async () => { await __t.click('分享邀請連結'); await __t.quiet(); const m = __t.modal(); const out = { title: m && m.querySelector('h2').textContent, text: m && m.querySelector('.share-text').textContent, btns: m && [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent).join('|'), mail: m && m.querySelector('a[href^="mailto:"]').getAttribute('href') }; m.querySelector('.modal-x').click(); await __t.quiet(); return out; });
@@ -130,18 +138,17 @@ const FAM = () => {
   check('F6d a used link and an expired one: says so, goes to the family page, nothing is added', t.hash === '#/family' && t.toasts.includes('這個邀請連結已經用過或過期了') && t2.hash === '#/family' && t2.toasts.includes('這個邀請連結已經用過或過期了') && t2.cards === 0 && eq(await ids('users/d1/fam'), []), { t, t2 });
   await B.ev(() => __signIn('b1', 'mom@example.com', '媽媽'));
 
-  // ---------- F7 家人互相指派課表 ----------
-  t = await A.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent)); await __t.click('指派課表', card); await __t.quiet(); const m = __t.modal();
-    const out = { title: m.querySelector('h2').textContent, who: [...m.querySelectorAll('.asg-who .check')].map(l => l.textContent + (l.querySelector('input').checked ? '✓' : '')) }; await __t.click('指派', m); await __t.quiet(); out.toast = __t.lastToast(); out.closed = !__t.modal(); return out; });
-  const box = (await admin('users/b1/inbox')).map(d => d.data);
-  check('F7a "assign a plan" on a family card opens the same dialog the coach uses, listing my family with that person ticked; it goes to their inbox marked as from family',
-    t.title === '指派課表' && eq(t.who, zh(['媽媽', '爸爸']).map(x => x === '媽媽' ? '媽媽✓' : x)) && t.toast === '已指派給 1 個人' && t.closed && box.length === 1 && box[0].from === 'a1' && box[0].room === '_fam' && box[0].fromName === '小安', { t, box });
-  t = await B.ev(async () => { await cloudSync(); await __settle(); const p = [...S.plans.values()].find(x => x.from && x.from.uid === 'a1'); return { got: !!p, from: p && p.from, toast: window.__toasts.find(x => /指派了課表/.test(x)) || '' }; });
-  check('F7b the family member receives it like a student does: the plan is in their plans, marked "小安指派"', t.got && t.from.name === '小安' && t.from.room === '_fam' && /^小安指派了課表「/.test(t.toast) && (await admin('users/b1/inbox')).length === 0, t);
-  t = await B.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.textContent)); await __t.click('指派課表', card); await __t.quiet(); await __t.click('指派', __t.modal()); await __t.quiet(); return __t.lastToast(); });
-  check('F7c and the other way round', t === '已指派給 1 個人' && (await admin('users/a1/inbox')).some(d => d.data.from === 'b1' && d.data.room === '_fam'), t);
+  // ---------- F7 家人不能互相指派課表（只有教練可以，在「教室」那一頁）----------
+  t = await A.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent));
+    return { btns: [...card.querySelectorAll(':scope > .row button')].map(b => b.textContent), any: [...document.querySelectorAll('#main button')].some(b => b.textContent === '指派課表') }; });
+  check('F7a a family card has no "assign a plan" button (only remove), and the family page has none anywhere', eq(t.btns, ['移除']) && !t.any, t);
+  t = await A.ev(async () => { window.__toasts = []; openRoomAssign({ id: '_fam', name: '家人' }, [{ uid: 'b1', name: '媽媽' }], ['b1']); await __t.quiet(); return { modal: !!__t.modal(), toast: __t.lastToast() }; });
+  check('F7b even if the assign window is asked for with family, it does not open and says only a coach can assign', !t.modal && t.toast === '只有教練可以指派課表', t);
+  t = await A.ev(async () => __denied((fb, db) => fb.setDoc(fb.doc(fb.collection(db, 'users', 'b1', 'inbox')), { from: 'a1', fromName: '小安', room: '_fam', d: '{}', _u: 1, _s: fb.serverTimestamp() })));
+  const tBack = await B.ev(async () => __denied((fb, db) => fb.setDoc(fb.doc(fb.collection(db, 'users', 'a1', 'inbox')), { from: 'b1', fromName: '媽媽', room: '_fam', d: '{}', _u: 1, _s: fb.serverTimestamp() })));
+  check('F7c and the cloud refuses it when written directly, both ways; nothing arrives', t === 'permission-denied' && tBack === 'permission-denied' && (await admin('users/b1/inbox')).length === 0 && (await admin('users/a1/inbox')).length === 0, { t, tBack });
   t = await C.ev(async () => __denied((fb, db) => fb.setDoc(fb.doc(fb.collection(db, 'users', 'b1', 'inbox')), { from: 'c1', fromName: '爸爸', room: '_fam', d: '{}', _u: 1, _s: fb.serverTimestamp() })));
-  check('F7d someone who is not family (family of my family) cannot put a plan in', t === 'permission-denied', t);
+  check('F7d someone who is not family (family of my family) cannot put a plan in either', t === 'permission-denied', t);
 
   // ---------- F8 紀錄頁「看誰的紀錄」：分組、不重複 ----------
   const asA = await be.as('a1', 'an@example.com', '小安'), asB = await be.as('b1', 'mom@example.com', '媽媽'), asD = await be.as('d1', 'qi@example.com', '小琪');
@@ -168,7 +175,7 @@ const FAM = () => {
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, h); a = await A.ev(() => __fam()); const l = await A.ev(() => __lay());
     check(`F9 family page at ${w} with an invitation, two family members and a pending invitation: all there, nothing sticks out or is cut off, the cards are the same width`,
-      eq(a.invites, [{ name: '小琪', email: 'qi@example.com', btns: '接受|不要' }]) && eq(a.cards, ['小安（我）', ...zh(['媽媽', '爸爸']).map(x => x + '+指派課表+移除')]) && eq(a.chips.map(x => x.split('|')[0]), ['ken@example.com・還沒接受'])
+      eq(a.invites, [{ name: '小琪', email: 'qi@example.com', btns: '接受|不要' }]) && eq(a.cards, ['小安（我）', ...zh(['媽媽', '爸爸']).map(x => x + '+移除')]) && eq(a.chips.map(x => x.split('|')[0]), ['ken@example.com・還沒接受'])
       && a.n === '1' && l.over === 0 && !l.outside.length && !l.clipped.length && l.sameW, { a, l });
     if (w === 1728) await A.shot(path.join(OUT, `family-${w}.png`)); else if (w === 390) await fullShot(A, path.join(OUT, `family-${w}.png`));
   }
@@ -201,7 +208,7 @@ const FAM = () => {
   let e = await as2('e2');
   const roomsTab = await E.ev(async () => { location.hash = '#/rooms'; await __t.quiet(); return [...document.querySelectorAll('.room h2')].map(h => h.textContent); });
   check('F11a someone in the old family classroom signs in: they write their own side toward everyone in it; on the page those people are family, and the old classroom is not listed as a classroom',
-    eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq((await admin('users/e2/fam/e1'))[0].data.room, 'family') && eq(e.cards, ['阿美（我）', ...zh(['阿宏', '阿傑']).map(x => x + '+指派課表+移除')]) && eq(roomsTab, []) && (await admin('rooms/family')).length === 1, { e, roomsTab });
+    eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq((await admin('users/e2/fam/e1'))[0].data.room, 'family') && eq(e.cards, ['阿美（我）', ...zh(['阿宏', '阿傑']).map(x => x + '+移除')]) && eq(roomsTab, []) && (await admin('rooms/family')).length === 1, { e, roomsTab });
   e = await as2('e3');
   check('F11b the second one writes theirs; with the coach\'s side still missing they stay in the classroom (so nobody loses sight of anyone)', eq(await ids('users/e3/fam'), ['e1', 'e2']) && eq((await admin('rooms/family'))[0].data.members, ['e2', 'e3']), (await admin('rooms/family'))[0].data);
   e = await as2('e1');
@@ -215,7 +222,7 @@ const FAM = () => {
   const seeAll = await E.ev(async () => [await __see('e2'), await __see('e3')]);
   check('F11e the coach then deletes the old classroom; everyone is family with everyone, and everybody\'s records are all still there',
     (await admin('rooms/family')).length === 0 && eq(await ids('users/e1/fam'), ['e2', 'e3']) && eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq(await ids('users/e3/fam'), ['e1', 'e2'])
-    && seeAll.every(x => x === 'allowed/allowed') && (await Promise.all(['e1', 'e2', 'e3'].map(k => ids(`users/${k}/logs`)))).every(x => eq(x, ['old1'])) && eq(e.cards, ['阿宏（我）', ...zh(['阿傑', '阿美']).map(x => x + '+指派課表+移除')]), { seeAll, e });
+    && seeAll.every(x => x === 'allowed/allowed') && (await Promise.all(['e1', 'e2', 'e3'].map(k => ids(`users/${k}/logs`)))).every(x => eq(x, ['old1'])) && eq(e.cards, ['阿宏（我）', ...zh(['阿傑', '阿美']).map(x => x + '+移除')]), { seeAll, e });
   const vs = async () => (await Promise.all(['e1', 'e2', 'e3'].map(k => admin(`users/${k}/fam`)))).flat().map(d => d.path + '@' + d.v).sort();
   const v0 = await vs(); for (const k of ['e2', 'e3', 'e1']) await as2(k); const v1 = await vs();
   check('F11f running it again changes nothing (the same documents, untouched)', eq(v0, v1) && v0.length === 6, { v0, v1 });

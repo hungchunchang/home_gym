@@ -100,7 +100,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 </ul>
 
 <h2 id="tools">3. ツール</h2>
-<p>どのツールもログインしているご本人として、ウェブアプリと同じアクセスのルールで動きます。<code>who</code> を受け取るツールがほかの人のデータを読めるのは、ログインしているご本人がその人を見られる場合だけです：家族（ウェブアプリの家族のページでお互いの招待を受け入れた2人）や、教室の人（たとえばコーチとその生徒）です。書き込むツールは、常にログインしているご本人のアカウントを変更します。ただし <code>assign_plan</code> は、家族や生徒にメニューを送ります。各ツールは <code>securitySchemes: [{ type: "oauth2" }]</code> を宣言しています。</p>
+<p>どのツールもログインしているご本人として、ウェブアプリと同じアクセスのルールで動きます。<code>who</code> を受け取るツールがほかの人のデータを読めるのは、ログインしているご本人がその人を見られる場合だけです：家族（ウェブアプリの家族のページでお互いの招待を受け入れた2人）や、教室の人（たとえばコーチとその生徒）です。書き込むツールは、常にログインしているご本人のアカウントを変更します。ただし <code>assign_plan</code> は、コーチが教室の生徒にメニューを送ります。各ツールは <code>securitySchemes: [{ type: "oauth2" }]</code> を宣言しています。</p>
 <p>アノテーション：読み取りのツールは <code>readOnlyHint: true</code>、<code>idempotentHint: true</code>、<code>destructiveHint: false</code>、<code>openWorldHint: false</code>。書き込みのツールは <code>readOnlyHint: false</code>、<code>idempotentHint: false</code>、<code>destructiveHint: false</code>、<code>openWorldHint: false</code> です。メニュー、記録、アカウントを削除するツールはありません。<code>add_plan</code> は同じタイトルと週のメニューを置き換えます。<code>add_workout_note</code> は、頼まれたとき（<code>replace: true</code>）だけ既存のメモを置き換えます。</p>
 <div class="tbl"><table>
 <tr><th>ツール</th><th></th><th>すること</th><th>パラメーター（太字は必須）</th></tr>
@@ -117,7 +117,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <tr><td><code>get_notes</code></td><td><span class="rw r">読み取り</span></td><td>種目のテキストメモ（新しい順）：トレーニング中に書いたメモと、それ以外のときに書いたメモ。音声メモと動画メモは返しません。</td><td><code>who</code>、<code>exercise</code>、<code>since</code>、<code>until</code>、<code>limit</code>（既定 50）</td></tr>
 <tr><td><code>get_insights</code></td><td><span class="rw r">読み取り</span></td><td>直近の数週間のトレーニングの成果：週と運動の種類ごとの2つの軸の負荷（全身と脚への衝撃）、強度の配分、急性:慢性負荷比、有酸素効率（基準心拍数でのペース、天気があれば暑さ補正後も）、全力の記録からの VDOT の階段、直前48時間のほかの運動のあとでランがどう違うか（探索的）、Tanda のフルマラソン予測。</td><td><code>who</code>、<code>weeks</code></td></tr>
 <tr><td><code>add_plan</code></td><td><span class="rw w">書き込み</span></td><td>トレーニングメニューを保存します。最初で唯一の呼び出しでもかまいません。<code>schedule</code> の日はカレンダーに入り、<code>done</code> の日は終えたトレーニングになります。メニューには保存したアプリの印が付きます（ウェブアプリでは、たとえば Claude が作ったと表示されます）。</td><td><b><code>plan</code></b>、<code>schedule</code>、<code>done</code>、<code>dry_run</code></td></tr>
-<tr><td><code>assign_plan</code></td><td><span class="rw w">書き込み</span></td><td>メニューを家族に送ります（<code>room</code> なし）。コーチの場合は、コーチの教室に参加した生徒に送ります。</td><td><b><code>to</code></b>、<code>room</code>、<code>plan</code> または <code>plan_name</code>、<code>schedule</code></td></tr>
+<tr><td><code>assign_plan</code></td><td><span class="rw w">書き込み</span></td><td>コーチが、自分の教室に参加した生徒にメニューを送ります。家族どうしでは割り当てられません。</td><td><b><code>room</code></b>、<b><code>to</code></b>、<code>plan</code> または <code>plan_name</code>、<code>schedule</code></td></tr>
 <tr><td><code>add_past_workouts</code></td><td><span class="rw w">書き込み</span></td><td>保存したメニューの回を、過去の日に、メニューに書かれたセット数と回数で行ったことを記録します。</td><td><b><code>plan</code></b>、<b><code>done</code></b></td></tr>
 <tr><td><code>add_workout_note</code></td><td><span class="rw w">書き込み</span></td><td>終えたトレーニングの感想を保存します：トレーニング全体のメモと、必要なら種目ごとのメモ。</td><td><code>date</code>、<code>note</code>、<code>exercise_notes</code>、<code>replace</code>、<code>session_title</code></td></tr>
 <tr><td><code>add_exercise_note</code></td><td><span class="rw w">書き込み</span></td><td>ご本人のライブラリの種目に、ある日（既定は今日）のテキストメモを1つ追加します。コネクタからメモを変更・削除することはできません。</td><td><b><code>exercise</code></b>、<b><code>text</code></b>、<code>date</code></td></tr>
