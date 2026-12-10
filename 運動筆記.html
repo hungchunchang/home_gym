@@ -904,7 +904,7 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 .rsplit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.6rem; width: 100%; align-items: start; }
 @media (min-width: 1180px) { .rsplit { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 .rby { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
-.rmain { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; min-width: 0; }
+.rmain { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; min-width: 0; container: rmain / inline-size; }
 .rmain > * { max-width: 100%; }
 .rmain > .rdetail, .rmain > .bub { width: 100%; }
 .rnav { display: flex; align-items: center; gap: .7rem; width: 100%; }
@@ -1825,6 +1825,22 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .rnav-b { width: auto; max-width: none; justify-self: stretch; white-space: nowrap; }
   .rnav-b:last-child { justify-self: stretch; }
 }
+/* 左邊那一欄窄的時候（例如 1280 寬、右邊還有一欄）：上一週／下一週放上面一排，七個圓圈和日期用整欄的寬度，不擠在兩顆按鈕中間 */
+@container rmain (max-width: 36rem) {
+  .rnav { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem .5rem; }
+  .rnav > .rweek, .rnav > .rcal, .rnav > .bm { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  .rnav > .bm { width: 100%; }
+  .rnav-b { flex-direction: row; gap: .3rem; min-width: 0; min-height: 3rem; padding: .3rem .9rem; font-size: .95rem; justify-self: start; }
+  .rnav-b:last-child { flex-direction: row-reverse; justify-self: end; }
+  .rnav-b svg { width: 22px; height: 22px; }
+  .rnav-b { width: auto; max-width: none; justify-self: stretch; white-space: nowrap; }
+  .rnav-b:last-child { justify-self: stretch; }
+  .rnav.rslot > :not(.rnav-b) { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 701px) { @container rmain (max-width: 36rem) {   /* 圖的格子還是固定高度（換時間、換看什麼不跳）；年一排四個月 */
+  .rnav.rslot { min-height: 0; grid-template-rows: auto minmax(29.2rem, auto); align-content: start; align-items: start; }
+  .rnav.rslot .ryear { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+} }
 /* 紀錄的「年」：月份和天數上下放（哪一種語言、多寬都一樣，不會被切掉） */
 .ry-h { flex-direction: column; align-items: flex-start; gap: 0; }
 .ry-h > b, .ry-h > span { line-height: 1.25; }
