@@ -1243,8 +1243,9 @@ button.ry-m:hover { background: var(--surface); }
 .aip-sess .muted { white-space: nowrap; }
 @media (max-width: 600px) { .aip-sess { grid-template-columns: 3rem minmax(0, 1fr); } .aip-sess .muted { grid-column: 2; } }
 .aip-arrive { display: flex; flex-direction: column; gap: 1rem; }
-.home-head .aip-start { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; }
-.home-head .aip-start .date-link { align-self: center; }
+.home-head .aip-start { display: flex; flex-wrap: wrap; gap: .6rem; }
+.home-head .aip-start > .btn { flex: 1 1 auto; }
+.btn-start.btn-start-alt { background: var(--surface); color: var(--primary-dark); border-color: var(--line-strong); }
 .ai-set .set-line .label b { font-weight: 800; }
 /* ===== 排課表那一圈（新增課表、它打開的視窗、課表頁、設定「連接的 AI」）：同一組的按鈕一樣寬、兩邊對齊 =====
    eqFit() 量寬度：電腦上撐到最寬那一顆；手機上排成等寬的格子，字放不下就一顆一列（.stack） */
@@ -9285,7 +9286,7 @@ function viewHome(root) {
     };
     if (!info) {
       setKids(foot);
-      /* 課表做完了：今天以後什麼都沒排、之前照課表練過（排過日期或做過）。大按鈕「排課表」打開新增課表，怎麼排由使用者自己選（請 AI 排、呼吸、自己排、本機 AI、匯入） */
+      /* 課表做完了：今天以後什麼都沒排、之前照課表練過（排過日期或做過）。兩個一樣大的按鈕並排：「排課表」打開新增課表（請 AI 排、呼吸、自己排、本機 AI、匯入），「選一份課表」從現有的課表挑一份排到這一天 */
       const ahead = CLOUD_OK && sel >= today && !extras.length ? [...S.schedule.keys()].some(d => d >= today) : true;
       const last = ahead ? null : [...[...S.schedule].filter(([d]) => d < today).map(([d, x]) => [d, x.planId]),
         ...[...S.logs.values()].filter(l => l.status === 'done' && l.planId && l.date < today).map(l => [l.date, l.planId])].filter(([, id]) => S.plans.has(id)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).pop();
@@ -9296,7 +9297,7 @@ function viewHome(root) {
           h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, $t('課表做完了')),
             h('div', { class: 'home-meta' }, `${lastPlan.title}・${did ? $t('{0}做完', { 0: longDate(parseYmd(did)) }) : $t('排到 {0}', { 0: longDate(parseYmd(last[0])) })}`)),
           h('div', { class: 'aip-start' }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('排課表')),
-            h('button', { class: 'date-link', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選一份課表')))));
+            h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選一份課表')))));
         return;
       }
       const secs = sum(extras.map(x => x.sec || 0));

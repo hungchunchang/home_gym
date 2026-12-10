@@ -250,10 +250,13 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     S.schedule.set(PAST, { planId: p.id, sessionId: p.sessions[0].id }); await saveSchedule();
     homeSel.date = null; await __t.go('#/', 450); await __t.idle(300);
     const hd = document.querySelector('#main .home-head');
-    return { h1: hd.querySelector('h1').textContent, meta: hd.querySelector('.home-meta').textContent, btns: [...hd.querySelectorAll('button')].map(b => b.textContent) };
+    return { h1: hd.querySelector('h1').textContent, meta: hd.querySelector('.home-meta').textContent, btns: [...hd.querySelectorAll('button')].map(b => b.textContent),
+      boxes: [...hd.querySelectorAll('.aip-start button')].map(b => { const r = b.getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height) }; }) };
   }, { PAST });
-  check('H1 nothing on the calendar from today on, a plan done before: the home page says "課表做完了" (which plan, up to which day), with "排課表" as the big button (not an AI-only one) and "選一份課表"',
+  check('H1 nothing on the calendar from today on, a plan done before: the home page says "課表做完了" (which plan, up to which day), with "排課表" (not an AI-only one) and "選一份課表" as two buttons',
     done.h1 === '課表做完了' && done.meta === `${TITLE}・排到 ${md(PAST)}` && eq(done.btns, ['排課表', '選一份課表']), done);
+  check('H1b the two buttons sit side by side, the same height',
+    done.boxes.length === 2 && done.boxes[0].top === done.boxes[1].top && done.boxes[0].h === done.boxes[1].h, done.boxes);
   fit = await shots('finished');
   check('H2 plan finished: fits at every width', fitsAll(fit), fit);
   const next = await A.ev(async () => { await __t.click('排課表'); await __t.until(() => __t.modal()); await __t.idle(300); const s = __state(); await __closeAll(); await __t.click('選一份課表'); await __t.idle(300); return { s, hash: location.hash }; });
