@@ -23,7 +23,7 @@ const OUT = path.join(HERE, 'out');
 const WEIGHT = {
   main: 240, run: 240, cf_family: 60, cf_activities: 200, cf_activities_env: 200, cf_records: 120, cf_nav: 160, cf_about: 150, cf_records17: 120, cf_cloud: 110,
   cf_bests: 100, cf_garmin: 70, cf_rooms: 90, cf_invite: 90, cf_boot: 80, cf_assign: 70, run_fs: 60, cf_clipage: 40,
-  ex_tabs: 60, cf_connectpage: 40, cf_prompt: 40, cf_prompt16: 40, run_web: 25, cf_pwa: 20, cf_videos: 60, cf_tour: 90, train_rec: 60, notes: 70, cf_needs: 35, time_fmt: 40, i18n: 50, yt_video: 70, ai_plan: 90, plan_sym: 150,
+  ex_tabs: 60, cf_connectpage: 40, cf_prompt: 40, cf_prompt16: 40, run_web: 25, cf_pwa: 20, cf_videos: 60, cf_tour: 90, train_rec: 60, notes: 70, cf_needs: 35, time_fmt: 40, i18n: 50, yt_video: 70, ai_plan: 90, plan_sym: 150, cf_names: 15, cf_endurance: 15,
 };
 
 const args = process.argv.slice(2);

@@ -375,6 +375,22 @@ a.thumb-link { display: block; text-decoration: none; }
 .exh { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
 .exh-t { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
 .exh-t h1 { overflow-wrap: anywhere; }
+/* 動作頁：其他名稱（標題下面一排）、算在別的動作底下的那一條 */
+.exh-aka { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; color: var(--ink-2); font-size: .95rem; }
+a.chip { text-decoration: none; }
+.exh-under { display: flex; align-items: center; gap: .6rem .8rem; flex-wrap: wrap; padding: .6rem .9rem; margin-bottom: 1rem; border-radius: .7rem; background: var(--primary-soft); color: var(--primary-dark); font-weight: 600; }
+.exh-u-t { display: flex; gap: .6rem; align-items: flex-start; flex: 1 1 12rem; min-width: 0; }
+.exh-u-t svg { flex: 0 0 auto; margin-top: .15rem; }
+.exh-u-t a { color: inherit; overflow-wrap: anywhere; }
+.exh-under .btn { margin-left: auto; white-space: nowrap; }
+/* 其他名稱的視窗 */
+.al-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.al-chips .chip { gap: .3rem; padding: .25rem .25rem .25rem .8rem; font-size: .95rem; white-space: normal; overflow-wrap: anywhere; }
+.al-sug .chip { padding: .3rem .8rem; border: 0; cursor: pointer; font: inherit; font-size: .95rem; font-weight: 600; }
+.al-add { display: flex; gap: .5rem; }
+.al-add .input { flex: 1 1 auto; min-width: 0; }
+.al-add .btn { flex: 0 0 auto; }
+.pick-it .al-maybe { display: inline; padding: 0 .5rem; margin-right: .3rem; font-size: inherit; }
 .rtabs.ex-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.15rem; }
 .ex-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
 .ex-col { min-width: 0; }
@@ -2955,6 +2971,21 @@ en: {
 "示範": "Demo",
 "我的筆記": "My notes",
 "更多": "More",
+"常見的叫法": "Common names",
+"新的名稱": "New name",
+"「{0}」已經是「{1}」的名稱": "\"{0}\" is already a name of \"{1}\"",
+"最多 {n} 個其他名稱": "Up to {n} other names",
+"拿掉「{0}」": "Remove \"{0}\"",
+"其他名稱｜{name}": "Other names | {name}",
+"加上": "Add",
+"輸入動作名稱": "Type an exercise name",
+"「{0}」算在「{1}」底下？": "Count \"{0}\" as \"{1}\"?",
+"紀錄和最佳會合在一起算。原本的紀錄不會改，之後也可以分開。": "Records and bests will be counted together. Nothing is rewritten, and you can split them again later.",
+"算成同一個": "Count as one",
+"已算成同一個": "Counted as one",
+"可能是": "Likely",
+"做過 {n} 次": "Done {n} times",
+"算成同一個｜{name}": "Count as one | {name}",
 "找不到這個動作。": "Can't find this exercise.",
 "還不能刪除": "Can't delete yet",
 "這個動作還在課表「{0}」裡。請先刪除那份課表。": "This exercise is still in the plan \"{0}\". Delete that plan first.",
@@ -2964,9 +2995,15 @@ en: {
 "這個動作{0}會永久刪除，無法復原。\n訓練紀錄會保留。": "This exercise{0} will be permanently deleted; this can't be undone.\nWorkout records are kept.",
 "和它的 {what}": " and its {what}",
 "動作已刪除": "Exercise deleted",
+"已分開算": "Now counted separately",
+"也叫": "Also called",
 "改名稱和說明": "Edit name and instructions",
+"其他名稱": "Other names",
+"和別的動作是同一個": "Same as another exercise",
 "上傳影片檔": "Upload a video file",
 "刪除這個動作": "Delete this exercise",
+"算在「{name}」底下": "Counted as \"{name}\"",
+"分開算": "Count separately",
 "看什麼": "What to see",
 "{recs} 次": "{recs} times",
 "加示範": "Add demo",
@@ -3173,7 +3210,6 @@ en: {
 "12 週前": "12 weeks ago",
 "{name}，上一次是{days}，{r}。按一下看這個動作的紀錄": "{name}, last done {days}, {r}. Press to see this exercise's records",
 "上一次：{date}（{days}）": "Last time: {date} ({days})",
-"做過 {n} 次": "Done {n} times",
 "頸部": "Neck",
 "肩膀": "Shoulders",
 "前臂": "Forearms",
@@ -4793,6 +4829,21 @@ ja: {
 "示範": "お手本",
 "我的筆記": "自分のノート",
 "更多": "その他",
+"常見的叫法": "よくある呼び方",
+"新的名稱": "新しい呼び方",
+"「{0}」已經是「{1}」的名稱": "「{0}」はすでに「{1}」の名前です",
+"最多 {n} 個其他名稱": "別の呼び方は {n} 個までです",
+"拿掉「{0}」": "「{0}」を外す",
+"其他名稱｜{name}": "別の呼び方｜{name}",
+"加上": "追加",
+"輸入動作名稱": "種目名を入力",
+"「{0}」算在「{1}」底下？": "「{0}」を「{1}」として数えますか？",
+"紀錄和最佳會合在一起算。原本的紀錄不會改，之後也可以分開。": "記録とベストを合わせて数えます。元の記録は変わらず、あとで分けることもできます。",
+"算成同一個": "同じ種目にする",
+"已算成同一個": "同じ種目にしました",
+"可能是": "候補",
+"做過 {n} 次": "{n} 回実施",
+"算成同一個｜{name}": "同じ種目にする｜{name}",
 "找不到這個動作。": "この動作が見つかりません。",
 "還不能刪除": "まだ削除できません",
 "這個動作還在課表「{0}」裡。請先刪除那份課表。": "この動作はまだメニュー「{0}」に入っています。先にそのメニューを削除してください。",
@@ -4802,9 +4853,15 @@ ja: {
 "這個動作{0}會永久刪除，無法復原。\n訓練紀錄會保留。": "この動作{0}は完全に削除され、元に戻せません。\nトレーニング記録は残ります。",
 "和它的 {what}": "と、その{what}",
 "動作已刪除": "動作を削除しました",
+"已分開算": "分けて数えるようにしました",
+"也叫": "別名",
 "改名稱和說明": "名前と説明を変える",
+"其他名稱": "別の呼び方",
+"和別的動作是同一個": "ほかの種目と同じ",
 "上傳影片檔": "動画ファイルをアップロード",
 "刪除這個動作": "この動作を削除",
+"算在「{name}」底下": "「{name}」として数えています",
+"分開算": "分けて数える",
 "看什麼": "表示する内容",
 "{recs} 次": "{recs} 回",
 "加示範": "お手本を追加",
@@ -5011,7 +5068,6 @@ ja: {
 "12 週前": "12 週間前",
 "{name}，上一次是{days}，{r}。按一下看這個動作的紀錄": "{name}、前回は{days}、{r}。押すとこの動作の記録を表示",
 "上一次：{date}（{days}）": "前回：{date}（{days}）",
-"做過 {n} 次": "{n} 回実施",
 "頸部": "首",
 "肩膀": "肩",
 "前臂": "前腕",
@@ -5798,6 +5854,7 @@ const ICONS = {
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7', note: 'M6 3.5h8.5l3.5 3.5v13.5H6zM9 10.5h6M9 14h6M9 17.5h3.5', pause: 'M8.5 5.5v13M15.5 5.5v13',   /* 聲音、文字筆記 */
   /* 請 AI 排課表：星星、在新分頁打開 */
   spark: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  tag: 'M3.5 12.5V4h8.5l9 9-8.5 8.5zM8 8.5v.1',   /* 動作的其他名稱 */
   ok: 'M5 12.5l4.5 4.5L19 7', chevD: 'M6 9.5l6 6 6-6', chevU: 'M6 14.5l6-6 6 6', redo: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5', play: 'M9 6.5v11l9-5.5z',
   /* 錄影：剛剛那一段的按鈕（和上次比、慢動作、刪掉）、一直重播、相機沒有打開 */
   cols: 'M3 5h8v14H3zM13 5h8v14h-8z', slow: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 7v5l3 2', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
@@ -6368,10 +6425,415 @@ function actRows(a) {
   put('rpe', $t('自覺強度'), v => $t('{v}／10', { v: fmtNum(v) })); put('feel', null, v => $t('{v}／5', { v: fmtNum(v) }));
   return rows;
 }
+/* ---------- 動作的名稱：其他名稱（aliases）、「和別的動作是同一個」（sameAs）、動作同義詞表 ----------
+   EXN 裡面是 cli/lib/exercise-names.mjs 原樣抄過來的（只拿掉 export；那邊改了，這裡要跟著改）。
+   整段包在一個函式裡，裡面的名字（str、mapOf…）才不會和網頁其他地方的撞在一起 */
+const EXN = (() => {
+// 動作的名稱：同一個動作有好幾種叫法（深蹲／背蹲舉／back squat）的時候，怎麼認、怎麼記。
+//
+// 每個人自己的動作庫裡，一個動作可以多兩個欄位：
+//   aliases  其他名稱（字串的陣列）。課表、筆記裡用這些名稱，也找得到這個動作，不會多出一個重複的
+//   sameAs   「它跟另一個動作是同一個」：那個動作的 id。不搬資料、不改課表和紀錄，只在讀的時候算在一起；拿掉就恢復原狀
+// 名稱怎麼比：先整理過（normName）再比，所以全形半形、大小寫、空白、標點、括號的符號、臺和台，都不影響。
+// 最下面那張同義詞表只拿來「提醒」可能是同一個動作（similarTo），不會自己合併：
+// 徒手做的和扛槓鈴的要不要算同一個，是本人決定的（算在一起，個人最佳就會一起比）。
+// 這個檔案只算，不讀寫、不連網路、不用 Node 專有的東西；網頁要用的時候整個抄過去。
+
+const str = v => (v == null ? '' : String(v).trim());
+const listOf = x => (x instanceof Map ? [...x.values()] : Array.isArray(x) ? x : x && typeof x === 'object' ? Object.values(x) : []).filter(e => e && e.id != null);
+const mapOf = x => (x instanceof Map ? x : new Map(listOf(x).map(e => [e.id, e])));
+
+/** 一個動作最多幾個其他名稱、每個名稱最多幾個字 */
+const MAX_ALIASES = 20, MAX_NAME = 60;
+
+/** 名稱整理成拿來比的樣子：全形變半形、小寫、臺變台，空白、標點、括號和其他符號都拿掉（括號裡的字留著） */
+function normName(v) {
+  return String(v == null ? '' : v).normalize('NFKC').toLowerCase().replace(/臺/g, '台').replace(/[\p{P}\p{S}\p{Z}\p{C}]/gu, '');
+}
+/** 一個動作記著的其他名稱（沒有就是空的） */
+const aliasesOf = e => (e && Array.isArray(e.aliases) ? e.aliases.map(str).filter(Boolean) : []);
+/** name 是不是這個動作的名稱（本名或其他名稱） */
+const hasName = (e, name) => { const n = normName(name); return !!n && !!e && (normName(e.name) === n || aliasesOf(e).some(a => normName(a) === n)); };
+
+/**
+ * 這個動作算在哪一個動作底下：順著 sameAs 一路走到底。
+ * 指到的動作不存在就停在原地；繞成一圈的話當作沒有指（回傳原本的 id），所以不會卡住。
+ */
+function canonId(id, exercises) {
+  const m = mapOf(exercises), seen = new Set([id]);
+  let cur = id;
+  for (;;) {
+    const e = m.get(cur), next = e && typeof e.sameAs === 'string' && e.sameAs ? e.sameAs : null;
+    if (next == null || !m.has(next)) return cur;
+    if (seen.has(next)) return id;
+    seen.add(next); cur = next;
+  }
+}
+
+/**
+ * 照名稱找動作：本名（一模一樣的優先，再來是整理過之後一樣的），然後是其他名稱。
+ * 回傳 { exercise, by: 'name' | 'alias' }；找不到是 null。同名的有好幾個時，先拿沒有指到別人的那個。
+ */
+function matchByName(name, exercises) {
+  const raw = str(name), n = normName(raw);
+  if (!n) return null;
+  const list = listOf(exercises), pick = hits => hits.find(e => !e.sameAs) || hits[0] || null;
+  let e = pick(list.filter(x => str(x.name) === raw)) || pick(list.filter(x => normName(x.name) === n));
+  if (e) return { exercise: e, by: 'name' };
+  e = pick(list.filter(x => aliasesOf(x).some(a => normName(a) === n)));
+  return e ? { exercise: e, by: 'alias' } : null;
+}
+/** 照名稱（本名或其他名稱）找動作；找不到是 null */
+function findByName(name, exercises) { const m = matchByName(name, exercises); return m ? m.exercise : null; }
+
+/**
+ * 動作庫裡「可能是同一個動作」的：照下面那張同義詞表，跟 name 是同一組、但名稱不一樣的那些。
+ * 回傳 [{ id, name }]（算在別人底下的，回的是它底下的那個本尊）。只是提醒，要不要算同一個由本人決定。
+ */
+function similarTo(name, exercises) {
+  const g = GROUP_OF.get(normName(name));
+  if (g == null) return [];
+  const m = mapOf(exercises), out = new Map();
+  for (const e of m.values()) {
+    if (hasName(e, name) || ![e.name, ...aliasesOf(e)].some(x => GROUP_OF.get(normName(x)) === g)) continue;
+    const t = m.get(canonId(e.id, m)) || e;
+    if (!hasName(t, name)) out.set(t.id, { id: t.id, name: t.name });
+  }
+  return [...out.values()];
+}
+
+/** 把幾個名稱加進一個動作的 aliases：已經有的、跟本名一樣的不加；超過上限的不加。回傳新的動作（沒有變就是原本那個） */
+function withAliases(e, names) {
+  const list = aliasesOf(e);
+  let changed = false;
+  for (const x of names || []) {
+    const t = str(x);
+    if (!t || [...t].length > MAX_NAME || list.length >= MAX_ALIASES || normName(t) === normName(e.name) || list.some(a => normName(a) === normName(t))) continue;
+    list.push(t); changed = true;
+  }
+  return changed ? { ...e, aliases: list } : e;
+}
+
+/* ---------- 讀的時候：算在同一個動作底下 ---------- */
+/** 紀錄裡每個動作換成它算在哪個動作底下（id 和名稱）；原本記的名稱留在 loggedAs。沒有人指到別人的話原樣回傳 */
+function canonLogs(logs, exercises) {
+  const m = mapOf(exercises);
+  if (![...m.values()].some(e => e.sameAs)) return logs;
+  return (logs || []).map(l => (!l || !Array.isArray(l.items) ? l : { ...l, items: l.items.map(it => {
+    if (!it || it.exerciseId == null) return it;
+    const c = canonId(it.exerciseId, m);
+    if (c === it.exerciseId) return it;
+    return { ...it, exerciseId: c, name: m.get(c).name || it.name, loggedAs: it.name || String(it.exerciseId) };
+  }) }));
+}
+/** 課表裡每個動作換成它算在哪個動作底下（只換 id；給人看的時候用，不是拿來存的） */
+function canonPlan(plan, exercises) {
+  const m = mapOf(exercises);
+  if (!plan || !Array.isArray(plan.sessions) || ![...m.values()].some(e => e.sameAs)) return plan;
+  return { ...plan, sessions: plan.sessions.map(se => (!se || !Array.isArray(se.items) ? se : { ...se, items: se.items.map(it => (it && it.exerciseId != null && canonId(it.exerciseId, m) !== it.exerciseId ? { ...it, exerciseId: canonId(it.exerciseId, m) } : it)) })) };
+}
+/**
+ * 動作庫整理成「一個動作一筆」：算在別人底下的不單獨列，收在那個動作的 same 裡。
+ * 回傳 [{ exercise, aliases: [其他名稱], same: [算在它底下的動作] }]，順序跟給進來的一樣。
+ */
+function libraryGroups(exercises) {
+  const m = mapOf(exercises), under = new Map();
+  for (const e of m.values()) { const c = canonId(e.id, m); if (c !== e.id) { if (!under.has(c)) under.set(c, []); under.get(c).push(e); } }
+  return [...m.values()].filter(e => canonId(e.id, m) === e.id).map(e => ({ exercise: e, aliases: aliasesOf(e), same: under.get(e.id) || [] }));
+}
+/** 給 AI 的說明裡多的那一段：哪些名稱指的是同一個動作。沒有的話是空字串 */
+function otherNamesText(exercises) {
+  const rows = libraryGroups(exercises).map(g => ({ e: g.exercise, names: [...g.aliases, ...g.same.flatMap(x => [x.name, ...aliasesOf(x)])].map(str).filter(Boolean) })).filter(r => r.names.length)
+    .sort((a, b) => String(a.e.name).localeCompare(String(b.e.name), 'zh-Hant'));
+  if (!rows.length) return '';
+  return '\n\n## 同一個動作的其他名稱\n\n下面每一行的名稱指的都是同一個動作。課表裡用哪一個名稱都會對到它，id 請用最前面的那個。\n\n'
+    + rows.map(r => `- ${r.e.id}｜${r.e.name}：${[...new Set(r.names)].join('、')}`).join('\n');
+}
+
+/* ---------- 匯入課表的時候：照名稱對到已經有的動作 ---------- */
+const ID_OK = /^[a-z0-9][a-z0-9_-]*$/;
+const normId = v => str(v).toLowerCase().replace(/\s+/g, '-');   // 跟網頁的 normId 一樣
+function hash(t) { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36).padStart(7, '0'); }
+/** 只有名稱的動作要用的 id：英文名稱照字拼（Wall Push-up → wall-push-up），其他的用名稱算出一個固定的代號（同一個名稱永遠一樣） */
+function idFromName(name, used) {
+  const ascii = str(name).normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+  const base = ascii.length >= 2 && !/[^\x20-\x7e]/.test(str(name).normalize('NFKC')) ? ascii : 'ex-' + hash(normName(name));
+  let id = base, n = 2;
+  while (used && used.has(id)) id = `${base}-${n++}`;
+  return id;
+}
+
+/**
+ * 一份要匯入的課表（workout-plan/v1，還沒檢查過的），先照 key 和名稱對一次這個人的動作庫：
+ *   exercises 裡的定義寫了 key（同義詞表的一列，或動作庫裡某個動作記著的 key）→ 動作庫裡同一列的那個動作；動作庫還沒有就照這一列新建；
+ *   id 不在動作庫裡、但是名稱（或 catalogId）對得上已經有的動作 → 改用那個動作的 id，不另外建一個；
+ *     是用 catalogId 或 key 對上、名稱卻不一樣的 → 把這個名稱記成那個動作的其他名稱（只在這個人的帳號裡）；
+ *   定義沒有寫 id → 用名稱對，對不上就給它一個 id；
+ *   items 裡的 exerciseId 寫的是名稱（或 key）→ 換成那個動作的 id（課表自己定義的，或動作庫裡的）；
+ *     哪裡都沒有定義、寫的又不是 id 的樣子 → 先只用名稱建一個動作（bare 會列出來）。
+ * 對不到、要新建的名稱：不偷偷新建，下面兩種先列在 unresolved（附上候選），等 AI 或本人選：
+ *   名稱在同義詞表的某一列、動作庫裡已經有同一列的動作（叫別的名字）；或名稱不在表裡、但跟表裡或動作庫裡的名稱互相包含。
+ *   選好了就寫上 key（或直接用動作庫裡的 id）；確定是另一個動作就在定義寫 new: true。
+ * 新建的動作記著它的 key：名稱在表裡的用那一列的，不在的（或寫了 new）在自己帳號裡另開一列（ownKey）。
+ * 對到的動作如果算在別的動作底下（sameAs），用的是底下那個本尊的 id。寫的本來就是動作庫裡的 id 的，一律不動。
+ * 回傳：
+ *   plan        改好的課表（沒有東西要改就是原本那一份）；接著照平常的方式檢查、匯入
+ *   matched     [{ given 課表裡寫的, id, name 對到的動作, by: 'name' | 'alias' | 'catalogId' | 'key' }]
+ *   created     [{ id, name, key }] 這份課表會新建的動作
+ *   similar     [{ given, id, name }] 新建的動作裡，照同義詞表可能跟哪個已有的動作是同一個（只是提醒）
+ *   aliases     Map（動作的 id → 要加進它的其他名稱）
+ *   keys        Map（動作的 id → 要記上的 key：動作庫裡原本沒記 key、這次照 key 對到的）
+ *   unresolved  [{ given, candidates: candidatesFor 的結果, key? 寫了但對不到的 key }] 有的話不要存
+ *   bare        只有名稱、沒有定義的那幾個
+ */
+function resolvePlanExercises(raw, exercises, { lang = 'zh' } = {}) {
+  const out = { plan: raw, matched: [], created: [], similar: [], aliases: new Map(), keys: new Map(), unresolved: [], bare: [] };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const lib = mapOf(exercises), libList = [...lib.values()];
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const target = e => lib.get(canonId(e.id, lib)) || e;
+  const idTo = new Map(), nameTo = new Map(), used = new Set(lib.keys()), defs = [], defIds = new Set(), mapped = new Set(), seen = new Set();
+  const keyTo = new Map(), usedKeys = new Set(libList.map(keyOf).filter(Boolean)), asked = new Set();
+  const canDefine = raw.exercises == null || Array.isArray(raw.exercises);
+  let changed = false;
+  const note = (given, t, by) => { const k = `${normName(given)}|${t.id}`; if (!seen.has(k)) { seen.add(k); out.matched.push({ given, id: t.id, name: t.name, by }); } };
+  const useExisting = (given, ex, by, id0) => {
+    const t = target(ex);
+    note(given, t, by);
+    if (id0) idTo.set(id0, t.id);
+    return t;
+  };
+  const addAlias = (t, name) => { if (name && !hasName(t, name) && !(out.aliases.get(t.id) || []).some(a => normName(a) === normName(name))) out.aliases.set(t.id, [...(out.aliases.get(t.id) || []), name]); };
+  const create = (id, name, key) => { used.add(id); defIds.add(id); if (key) { usedKeys.add(key); keyTo.set(key, id); } if (name && !nameTo.has(normName(name))) nameTo.set(normName(name), id); if (!lib.has(id)) out.created.push({ id, name: name || id, ...(key ? { key } : {}) }); };
+  /* 動作庫裡已經有這個 key 的（算在別人底下的換成本尊）；沒有指到別人的優先 */
+  const keyMate = key => { const l = exercisesWithKey(key, lib); return l.find(e => !e.sameAs) || l[0] || null; };
+  /* 要新建的名稱：要不要先問（回傳候選；不用問是 null）。動作庫裡有可能是同一個的才問 */
+  const ask = name => {
+    const row = ROW_OF_NAME.get(normName(name));
+    if (row) return keyMate(row.key) ? candidatesFor(name, lib, { lang }) : null;
+    const c = candidatesFor(name, lib, { lang });
+    return c.some(x => x.id) ? c : null;   // 只有表裡的列像、動作庫裡沒有像的：就是新的動作，不用問
+  };
+  const unresolved = (given, candidates, key) => { const k = normName(given) + '|' + (key || ''); if (!asked.has(k)) { asked.add(k); out.unresolved.push({ given, candidates, ...(key ? { key } : {}) }); } changed = true; };
+  const newKey = (name, isNew) => { const row = !isNew && ROW_OF_NAME.get(normName(name)); return row ? row.key : ownKey(name, usedKeys); };
+  const strip = e => { const { new: _n, ...rest } = e; return rest; };
+
+  for (const e of Array.isArray(raw.exercises) ? raw.exercises : []) {
+    if (!isObj(e)) { defs.push(e); continue; }
+    const id0 = normId(e.id), name = str(e.name), cat = str(e.catalogId), key = str(e.key), isNew = e.new === true || e.new === 'true';
+    if (id0 && mapped.has(id0)) { changed = true; continue; }   // 前面已經有一個定義對到這個動作了
+    if (id0 && lib.has(id0)) { defs.push(strip(e)); defIds.add(id0); if (name && !nameTo.has(normName(name))) nameTo.set(normName(name), id0); if (isNew || 'new' in e) changed = true; continue; }   // 寫的就是動作庫裡的 id：照原本的規則
+    if (!id0 && name && nameTo.has(normName(name))) { changed = true; continue; }   // 這份課表裡已經定義過同一個名稱
+    if (key && !isNew) {
+      const mate = keyMate(key);
+      if (mate) {   // 動作庫裡同一列的動作：用它，這個名稱記成它的其他名稱
+        const t = useExisting(name || id0, mate, 'key', id0);
+        if (name) { if (!nameTo.has(normName(name))) nameTo.set(normName(name), t.id); addAlias(t, name); }
+        if (keyOf(t) !== key) out.keys.set(t.id, key);
+        if (!defIds.has(t.id)) { defs.push({ ...strip(e), id: t.id, name: t.name }); defIds.add(t.id); mapped.add(t.id); }
+        changed = true; continue;
+      }
+      if (keyTo.has(key)) { if (id0) idTo.set(id0, keyTo.get(key)); if (name && !nameTo.has(normName(name))) nameTo.set(normName(name), keyTo.get(key)); changed = true; continue; }   // 這份課表裡已經照這一列建了
+      const row = ROW_OF_KEY.get(key);
+      if (!row) { unresolved(name || id0, candidatesFor(name || id0, lib, { lang }), key); continue; }
+      const nm = name || rowName(row, lang), id = id0 && ID_OK.test(id0) && !used.has(id0) ? id0 : idFromName(nm, used);
+      if (id0) idTo.set(id0, id);
+      defs.push({ ...strip(e), id, name: nm }); create(id, nm, key); changed = true; continue;
+    }
+    const hit = name ? matchByName(name, lib) : null, byCat = !hit && cat ? libList.find(x => x.catalogId != null && String(x.catalogId) === cat) || null : null;
+    const ex = hit ? hit.exercise : byCat;
+    if (ex) {
+      const t = useExisting(name || id0, ex, hit ? hit.by : 'catalogId', id0);
+      if (name) { if (!nameTo.has(normName(name))) nameTo.set(normName(name), t.id); if (byCat && !hasName(ex, name)) addAlias(t, name); }
+      if (!defIds.has(t.id)) { defs.push({ ...strip(e), id: t.id, name: t.name }); defIds.add(t.id); mapped.add(t.id); }
+      changed = true; continue;
+    }
+    if (name && !isNew) { const c = ask(name); if (c) { unresolved(name, c); continue; } }
+    const k = name ? newKey(name, isNew) : null;
+    if (!id0 && name) { const id = idFromName(name, used); defs.push({ ...strip(e), id }); create(id, name, k); changed = true; continue; }
+    defs.push(strip(e)); if ('new' in e) changed = true;
+    if (id0 && ID_OK.test(id0) && !defIds.has(id0)) create(id0, name, k);
+  }
+
+  const sessions = !Array.isArray(raw.sessions) ? raw.sessions : raw.sessions.map(se => (!isObj(se) || !Array.isArray(se.items) ? se : { ...se, items: se.items.map(it => {
+    if (!isObj(it)) return it;
+    const ref = it.exerciseId != null ? it.exerciseId : it.id != null ? it.id : it.exercise != null ? it.exercise : it.name;
+    const given = str(ref), rid = normId(given);
+    if (!given) return it;
+    /* 先看這份課表自己定義的（id，再來是名稱），再看動作庫（id，再來是名稱）。
+       寫得像名稱的（有大寫、空白、中文）先當名稱比，比不到才照網頁的規則把它當成寫得比較隨便的 id（Back Squat → back-squat）；
+       寫得像 id 的反過來：哪裡都沒有這個 id，才當名稱比。寫的是 key（ex_ 加 10 碼）的，找動作庫裡同一列的，沒有就照那一列建 */
+    const asId = ID_OK.test(given), byName = () => { const m = matchByName(given, lib); return m ? useExisting(given, m.exercise, m.by, null).id : null; };
+    let to = null;
+    if (idTo.has(given)) to = idTo.get(given);
+    else if (defIds.has(given)) to = given;
+    else if (nameTo.has(normName(given))) to = nameTo.get(normName(given));
+    else if (lib.has(given)) to = given;
+    else if (KEY_OK.test(given) && keyTo.has(given)) to = keyTo.get(given);
+    else if (KEY_OK.test(given) && keyMate(given)) to = useExisting(given, keyMate(given), 'key', null).id;
+    else if (KEY_OK.test(given) && ROW_OF_KEY.has(given) && canDefine) { const nm = rowName(ROW_OF_KEY.get(given), lang); to = nameTo.get(normName(nm)) || idFromName(nm, used); if (!defIds.has(to)) { defs.push({ id: to, name: nm }); create(to, nm, given); } }
+    else if (!asId && (to = byName()) != null) { /* 動作庫裡叫這個名稱的 */ }
+    else if (idTo.has(rid)) to = idTo.get(rid);
+    else if (defIds.has(rid) || lib.has(rid)) to = rid;
+    else if (asId) to = byName();
+    else if (canDefine) {   // 只寫了名稱，哪裡都沒有定義
+      const c = ask(given);
+      if (c) { unresolved(given, c); return it; }
+      const k = newKey(given, false);
+      to = idFromName(given, used); defs.push({ id: to, name: given }); create(to, given, k); out.bare.push(given);
+    }
+    if (to == null || (it.exerciseId != null && str(it.exerciseId) === to)) return it;
+    changed = true;
+    return { ...it, exerciseId: to };
+  }) }));
+
+  for (const c of out.created) for (const s of similarTo(c.name, lib)) out.similar.push({ given: c.name, id: s.id, name: s.name });
+  if (changed) out.plan = { ...raw, ...(defs.length || Array.isArray(raw.exercises) ? { exercises: defs } : {}), sessions };
+  return out;
+}
+
+/* ---------- 動作同義詞表（平台的，只透過 PR 改） ----------
+   每一列是同一個動作，key 是固定的雜湊字串（ex_ 加 10 碼 hex，跟名稱無關：名稱改了、加了，key 都不變）。
+   一列裡是這個動作常見的叫法：繁體中文、英文、日文。只收「就是同一個動作」的，不收「很像」的：
+   徒手深蹲和槓鈴深蹲、伏地挺身和跪姿伏地挺身，都分開放。
+   使用者自己加的名稱（aliases）只存在自己的帳號；表裡沒有的動作，在使用者自己的帳號裡另開一列（ownKey）。
+   匯入課表時 AI 可以替每個動作寫上 key（find_exercises 查得到），寫了就分到那一列、跟動作庫裡同一列的那個動作算同一個。 */
+const THESAURUS = [
+  { key: 'ex_41a4ea47d3', zh: ['深蹲', '背蹲舉', '槓鈴深蹲', '後蹲舉', '頸後深蹲'], en: ['squat', 'back squat', 'barbell squat'], ja: ['スクワット', 'バックスクワット', 'バーベルスクワット'] },
+  { key: 'ex_666249934c', zh: ['前蹲舉', '頸前深蹲', '前槓深蹲'], en: ['front squat'], ja: ['フロントスクワット'] },
+  { key: 'ex_e51071f994', zh: ['高腳杯深蹲', '酒杯深蹲', '杯式深蹲'], en: ['goblet squat'], ja: ['ゴブレットスクワット'] },
+  { key: 'ex_9eb4ce985a', zh: ['徒手深蹲', '自體重深蹲'], en: ['bodyweight squat', 'air squat'], ja: ['自重スクワット', 'エアスクワット'] },
+  { key: 'ex_993155e277', zh: ['坐到站', '椅子深蹲', '椅子坐站', '椅上坐站', '坐站', '坐姿起立', '椅子起立', '起立坐下'], en: ['sit to stand', 'chair squat', 'chair stand'], ja: ['椅子からの立ち上がり', '椅子スクワット', 'チェアスクワット'] },
+  { key: 'ex_0388f273dc', zh: ['靠牆坐', '靠牆蹲', '靠牆深蹲', '靠牆半蹲'], en: ['wall sit'], ja: ['ウォールシット', '空気椅子'] },
+  { key: 'ex_56438487fa', zh: ['硬舉', '傳統硬舉'], en: ['deadlift', 'conventional deadlift'], ja: ['デッドリフト'] },
+  { key: 'ex_4437fe926a', zh: ['羅馬尼亞硬舉', '羅馬尼亞式硬舉'], en: ['romanian deadlift', 'rdl'], ja: ['ルーマニアンデッドリフト'] },
+  { key: 'ex_39a19ae274', zh: ['臥推', '仰臥推舉', '槓鈴臥推'], en: ['bench press', 'barbell bench press'], ja: ['ベンチプレス', 'バーベルベンチプレス'] },
+  { key: 'ex_e3bb928b90', zh: ['肩推', '肩上推舉', '過頭推舉', '肩上推'], en: ['overhead press', 'shoulder press', 'military press', 'ohp'], ja: ['ショルダープレス', 'オーバーヘッドプレス', 'ミリタリープレス'] },
+  { key: 'ex_71e137e016', zh: ['伏地挺身', '掌上壓', '俯臥撐'], en: ['push up', 'press up'], ja: ['腕立て伏せ', 'プッシュアップ'] },
+  { key: 'ex_acfead1cef', zh: ['扶牆伏地挺身', '牆壁伏地挺身', '牆上伏地挺身', '推牆'], en: ['wall push up'], ja: ['壁腕立て伏せ', 'ウォールプッシュアップ'] },
+  { key: 'ex_6334dce058', zh: ['跪姿伏地挺身', '跪膝伏地挺身', '膝蓋著地伏地挺身'], en: ['knee push up', 'kneeling push up'], ja: ['膝つき腕立て伏せ', 'ニープッシュアップ'] },
+  { key: 'ex_0e9a74cdde', zh: ['引體向上', '正手引體向上', '拉單槓'], en: ['pull up'], ja: ['懸垂', 'プルアップ'] },
+  { key: 'ex_7255c54863', zh: ['反手引體向上'], en: ['chin up'], ja: ['逆手懸垂', 'チンアップ'] },
+  { key: 'ex_887ad5d6e8', zh: ['滑輪下拉', '高位下拉', '背闊肌下拉'], en: ['lat pulldown', 'lat pull down'], ja: ['ラットプルダウン'] },
+  { key: 'ex_e22009f2bc', zh: ['坐姿划船', '坐姿拉'], en: ['seated row', 'seated cable row'], ja: ['シーテッドロー', 'シーテッドケーブルロー'] },
+  { key: 'ex_bbe4de17e6', zh: ['俯身划船', '槓鈴划船', '屈體划船'], en: ['bent over row', 'barbell row'], ja: ['ベントオーバーロー', 'バーベルロー'] },
+  { key: 'ex_1c692938cd', zh: ['單臂啞鈴划船', '單手啞鈴划船', '啞鈴划船'], en: ['one arm dumbbell row', 'single arm dumbbell row', 'dumbbell row'], ja: ['ワンハンドダンベルロー', 'ダンベルロー'] },
+  { key: 'ex_081e4f7cbf', zh: ['面拉', '臉拉'], en: ['face pull'], ja: ['フェイスプル'] },
+  { key: 'ex_e5e158a918', zh: ['棒式', '平板支撐', '平板式'], en: ['plank', 'front plank'], ja: ['プランク', 'フロントプランク'] },
+  { key: 'ex_e509362452', zh: ['側棒式', '側平板', '側平板支撐'], en: ['side plank'], ja: ['サイドプランク'] },
+  { key: 'ex_1e39af311a', zh: ['橋式', '臀橋', '仰臥抬臀'], en: ['bridge', 'glute bridge', 'hip bridge'], ja: ['ブリッジ', 'グルートブリッジ', 'ヒップリフト'] },
+  { key: 'ex_04eb7e65c2', zh: ['臀推', '臀部推舉'], en: ['hip thrust'], ja: ['ヒップスラスト'] },
+  { key: 'ex_9130b4935c', zh: ['弓箭步', '弓步', '弓步蹲'], en: ['lunge', 'lunges'], ja: ['ランジ', 'フロントランジ'] },
+  { key: 'ex_c57087c137', zh: ['分腿蹲'], en: ['split squat'], ja: ['スプリットスクワット'] },
+  { key: 'ex_486283395b', zh: ['保加利亞分腿蹲', '後腳抬高分腿蹲'], en: ['bulgarian split squat'], ja: ['ブルガリアンスクワット', 'ブルガリアンスプリットスクワット'] },
+  { key: 'ex_0cc1fb82d6', zh: ['登階', '踏階', '上階梯'], en: ['step up'], ja: ['ステップアップ'] },
+  { key: 'ex_8d3aee9c82', zh: ['提踵', '踮腳尖', '舉踵', '墊腳尖', '小腿上提'], en: ['calf raise', 'heel raise'], ja: ['カーフレイズ', 'かかと上げ'] },
+  { key: 'ex_4f1737e738', zh: ['二頭彎舉', '二頭肌彎舉', '肱二頭彎舉', '啞鈴彎舉'], en: ['biceps curl', 'bicep curl', 'dumbbell curl', 'arm curl'], ja: ['アームカール', 'ダンベルカール', 'バイセップスカール'] },
+  { key: 'ex_12512cdc7c', zh: ['三頭下壓', '三頭肌下壓', '滑輪下壓'], en: ['triceps pushdown', 'tricep pushdown'], ja: ['トライセプスプッシュダウン', 'ケーブルプッシュダウン'] },
+  { key: 'ex_bf490aa3bc', zh: ['側平舉', '啞鈴側平舉', '肩側平舉'], en: ['lateral raise', 'side raise'], ja: ['サイドレイズ', 'ラテラルレイズ'] },
+  { key: 'ex_ce434a444c', zh: ['飛鳥', '啞鈴飛鳥', '胸飛鳥'], en: ['chest fly', 'dumbbell fly'], ja: ['ダンベルフライ', 'チェストフライ'] },
+  { key: 'ex_98922b9253', zh: ['雙槓撐體', '雙槓下壓'], en: ['dip', 'dips'], ja: ['ディップス'] },
+  { key: 'ex_185dd89a1f', zh: ['腿推', '腿推舉', '腿舉'], en: ['leg press'], ja: ['レッグプレス'] },
+  { key: 'ex_af6441130f', zh: ['腿伸展', '腿屈伸', '坐姿腿伸展', '坐姿伸膝'], en: ['leg extension', 'knee extension'], ja: ['レッグエクステンション'] },
+  { key: 'ex_305da19012', zh: ['腿彎舉', '腿後勾', '腿後彎舉'], en: ['leg curl', 'hamstring curl'], ja: ['レッグカール'] },
+  { key: 'ex_0a0811e7f6', zh: ['直腿抬高', '仰臥直腿抬高'], en: ['straight leg raise'], ja: ['ストレートレッグレイズ'] },
+  { key: 'ex_5bd68b5942', zh: ['蚌殼式', '蚌式'], en: ['clamshell', 'clam shell'], ja: ['クラムシェル'] },
+  { key: 'ex_7e0b40750f', zh: ['鳥狗式', '鳥狗'], en: ['bird dog'], ja: ['バードドッグ'] },
+  { key: 'ex_06d602d0fa', zh: ['死蟲式', '死蟲'], en: ['dead bug'], ja: ['デッドバグ'] },
+  { key: 'ex_abdbb0525e', zh: ['超人式', '俯臥挺身'], en: ['superman'], ja: ['スーパーマン'] },
+  { key: 'ex_972dec2df6', zh: ['捲腹', '卷腹', '腹部捲曲'], en: ['crunch', 'crunches'], ja: ['クランチ'] },
+  { key: 'ex_0ebba5d326', zh: ['仰臥起坐'], en: ['sit up'], ja: ['上体起こし', 'シットアップ'] },
+  { key: 'ex_b87f2d5d59', zh: ['單腳站', '單腳站立', '單足站立', '金雞獨立'], en: ['single leg stand', 'one leg stand', 'single leg balance'], ja: ['片足立ち'] },
+  { key: 'ex_2ec63b31a4', zh: ['腳跟接腳尖走', '腳跟對腳尖走', '一字步'], en: ['tandem walk', 'heel to toe walk'], ja: ['継ぎ足歩行', 'タンデム歩行'] },
+  { key: 'ex_b182017814', zh: ['原地踏步', '原地抬膝踏步'], en: ['march in place', 'marching in place'], ja: ['その場足踏み', '足踏み'] },
+  { key: 'ex_48e908ddb0', zh: ['農夫走路', '農夫行走', '農夫走'], en: ['farmer walk', 'farmers walk', 'farmer carry'], ja: ['ファーマーズウォーク', 'ファーマーズキャリー'] },
+  { key: 'ex_95ef6c2150', zh: ['壺鈴擺盪', '壺鈴盪壺', '壺鈴甩擺'], en: ['kettlebell swing'], ja: ['ケトルベルスイング'] },
+  { key: 'ex_59dac007d7', zh: ['開合跳'], en: ['jumping jack', 'jumping jacks'], ja: ['ジャンピングジャック'] },
+  { key: 'ex_c0243db23c', zh: ['登山者', '登山式', '登山跑'], en: ['mountain climber', 'mountain climbers'], ja: ['マウンテンクライマー'] },
+  { key: 'ex_65fcfc2427', zh: ['波比跳', '立臥撐跳'], en: ['burpee', 'burpees'], ja: ['バーピー', 'バーピージャンプ'] },
+];
+const KEY_OK = /^ex_[0-9a-f]{10}$/;
+const ROW_OF_KEY = new Map(THESAURUS.map(r => [r.key, r]));
+const ROW_OF_NAME = new Map();
+for (const r of THESAURUS) for (const n of [...r.zh, ...r.en, ...r.ja]) ROW_OF_NAME.set(normName(n), r);
+const GROUP_OF = new Map([...ROW_OF_NAME].map(([n, r]) => [n, r.key]));
+const rowCopy = r => ({ key: r.key, zh: r.zh.slice(), en: r.en.slice(), ja: r.ja.slice() });
+/** 同義詞表（測試、說明用）：每一列的 key 和三種語言的名稱 */
+const thesaurusRows = () => THESAURUS.map(rowCopy);
+/** 同義詞表的每一組名稱（舊的測試用） */
+const synonymGroups = () => THESAURUS.map(r => [...r.zh, ...r.en]);
+/** key 對到的那一列；沒有是 null */
+const rowByKey = key => { const r = ROW_OF_KEY.get(String(key == null ? '' : key).trim()); return r ? rowCopy(r) : null; };
+/** 名稱（整理過之後一模一樣）在表裡的哪一列；沒有是 null */
+const rowOfName = name => { const r = ROW_OF_NAME.get(normName(name)); return r ? rowCopy(r) : null; };
+/** 一列給人看的名稱：那個語言的第一個（沒有就中文、英文） */
+const rowName = (row, lang) => { const r = row || {}; return (lang === 'en' ? r.en : lang === 'ja' ? r.ja : r.zh)?.[0] || (r.zh || [])[0] || (r.en || [])[0] || ''; };
+
+/**
+ * 一個動作分在哪一列：自己記著的 key，沒有的話看本名和其他名稱有沒有在表裡。都沒有是 null。
+ * （記著的 key 可能是平台的，也可能是自己帳號裡另開的那一列）
+ */
+function keyOf(e) {
+  if (!e) return null;
+  if (typeof e.key === 'string' && KEY_OK.test(e.key)) return e.key;
+  for (const n of [e.name, ...aliasesOf(e)]) { const r = ROW_OF_NAME.get(normName(n)); if (r) return r.key; }
+  return null;
+}
+/** 動作庫裡分在這一列的動作（算在別人底下的換成它底下的本尊，不重複） */
+function exercisesWithKey(key, exercises) {
+  const m = mapOf(exercises), out = new Map();
+  if (!key) return [];
+  for (const e of m.values()) if (keyOf(e) === key) { const t = m.get(canonId(e.id, m)) || e; out.set(t.id, t); }
+  return [...out.values()];
+}
+/** 表裡沒有的動作：在自己帳號裡另開一列的 key（照名稱算，同一個名稱永遠一樣；撞到平台的或 used 裡的就換一個） */
+function ownKey(name, used) {
+  const base = normName(name) || 'x';
+  for (let n = 0; ; n++) {
+    const t = n ? `${base}#${n}` : base;
+    let a = 0x811c9dc5, b = 0x01000193 ^ 0x9e3779b9;
+    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a ^= c; a = Math.imul(a, 0x01000193); b ^= c; b = Math.imul(b, 0x5bd1e995); b ^= b >>> 13; }
+    const key = 'ex_' + ((a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')).slice(0, 10);
+    if (!ROW_OF_KEY.has(key) && !(used && used.has(key))) return key;
+  }
+}
+
+/**
+ * 對不到的名稱：可能是哪一個（給 AI 或本人選，不會自己決定）。
+ *   動作庫裡的：名稱（或其他名稱）跟它互相包含（至少兩個字），或在表裡同一列
+ *   表裡的：某個名稱跟它互相包含（至少兩個字）
+ * 回傳 [{ id, name, key? }（動作庫裡的）…, { key, names }（表裡、動作庫還沒有的）…]，最多 limit 個，一模一樣的列排前面。
+ */
+function candidatesFor(name, exercises, { limit = 6, lang = 'zh' } = {}) {
+  const n = normName(name), m = mapOf(exercises);
+  if (!n) return [];
+  const near = x => { const k = normName(x); return !!k && (k === n || (Math.min(k.length, n.length) >= 2 && (k.includes(n) || n.includes(k)))); };
+  const exact = ROW_OF_NAME.get(n), rows = [];
+  if (exact) rows.push(exact);
+  for (const r of THESAURUS) if (r !== exact && [...r.zh, ...r.en, ...r.ja].some(near)) rows.push(r);
+  const lib = new Map(), rowKeys = new Set(rows.map(r => r.key));
+  for (const e of m.values()) {
+    const k = keyOf(e);
+    if (!(rowKeys.has(k) || [e.name, ...aliasesOf(e)].some(near))) continue;
+    const t = m.get(canonId(e.id, m)) || e, tk = keyOf(t);
+    lib.set(t.id, { id: t.id, name: t.name, ...(tk ? { key: tk } : {}) });
+  }
+  const had = new Set([...lib.values()].map(x => x.key).filter(Boolean));
+  const out = [...lib.values()].sort((a, b) => (exact && b.key === exact.key) - (exact && a.key === exact.key));
+  for (const r of rows) if (!had.has(r.key)) out.push({ key: r.key, names: [rowName(r, lang), ...[...r.zh, ...r.en, ...r.ja].filter(x => x !== rowName(r, lang))].slice(0, 6) });
+  return out.slice(0, limit);
+}
+return { normName, aliasesOf, hasName, canonId, canonLogs, matchByName, similarTo, keyOf, rowByKey, MAX_ALIASES, MAX_NAME };
+})();
+/* 有沒有哪個動作標成「和別的動作是同一個」：都沒有的話，紀錄照原本的動作算，不用一個個查 */
+const sameAsAny = () => { for (const e of DS.exercises.values()) if (e.sameAs) return true; return false; };
+/* 紀錄換成「算在同一個動作底下」的樣子（紀錄頁、個人最佳用；不是拿來存的） */
+const canonLogs = logs => sameAsAny() ? EXN.canonLogs(logs, DS.exercises) : logs;
 /* 一筆紀錄裡這個動作做了什麼：同一個動作有好幾段（Garmin 匯入時中間隔著別的動作、後來改成同一個動作）的話，每一段的組數都算，
    合成一個（組照原本的順序）；紀錄本身不合併，那一天還是分開列。沒做到回 null */
 function exerciseIn(l, exId) {
-  const parts = l.items.filter(i => i.exerciseId === exId && i.sets.length && !i.unnamed);
+  const mine = i => i.exerciseId === exId || (sameAsAny() && EXN.canonId(i.exerciseId, DS.exercises) === exId);   // 標成「和它是同一個」的動作也算它的
+  const parts = l.items.filter(i => mine(i) && i.sets.length && !i.unnamed);
   if (parts.length < 2) return parts[0] || null;
   return { ...parts[0], sets: parts.flatMap(i => i.sets), note: parts.map(i => i.note).filter(Boolean).join($t('；')) };
 }
@@ -10759,7 +11221,8 @@ let libFilter = { tab: 'all', q: '', part: '', eq: '', shown: 60 };
 /* 動作頁的清單：我的動作（課表帶進來的、自己新增的）＋動作庫裡還沒用到的動作 */
 function libRows() {
   const done = new Map(), nVid = new Map();
-  for (const l of S.logs.values()) for (const id of new Set(l.items.filter(i => i.sets.length && !i.unnamed).map(i => i.exerciseId))) {
+  const top = id => EXN.canonId(id, S.exercises);   // 標成同一個的動作：做過的次數算在那個動作上，清單裡也只列那一個
+  for (const l of S.logs.values()) for (const id of new Set(l.items.filter(i => i.sets.length && !i.unnamed).map(i => top(i.exerciseId)))) {
     const r = done.get(id) || { n: 0, last: '' };
     r.n++; if (l.date > r.last) r.last = l.date; done.set(id, r);
   }
@@ -10768,9 +11231,11 @@ function libRows() {
   const eqLabels = Object.entries(CAT.equipment).filter(([k]) => k !== 'body only' && k !== 'other').map(([, t]) => t), used = new Set(), rows = [];
   for (const e of S.exercises.values()) {
     if (e.follow) continue;   // 「跟著影片做」的影片：在課表裡，不是動作庫裡的動作
+    if (top(e.id) !== e.id) { const c = catOf(e); if (c) used.add(c.id); continue; }
+    const names = [e.name, ...EXN.aliasesOf(e), ...[...S.exercises.values()].filter(x => x !== e && top(x.id) === e.id).flatMap(x => [x.name, ...EXN.aliasesOf(x)])];
     const c = catOf(e), d = done.get(e.id), eqs = eqLabels.filter(t => (e.equipment || '').includes(t));
     if (c) used.add(c.id);
-    rows.push({ mine: e, cat: c, name: e.name, sub: '', q: [e.name, e.id, ...(c ? [c.zh, c.en, c.ja] : [])].filter(Boolean).join('\n').toLowerCase(), href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
+    rows.push({ mine: e, cat: c, name: e.name, sub: '', q: [...names, e.id, ...(c ? [c.zh, c.en, c.ja] : [])].filter(Boolean).join('\n').toLowerCase(), href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
       partKeys: [...new Set([...e.bodyParts, ...(c ? catParts(c) : [])])], eqs: eqs.length ? eqs : [e.equipment ? OTHER : NONE], n: d ? d.n : 0, last: d ? d.last : '', vids: nVid.get(e.id) || 0 });
   }
   for (const c of CAT.items) if (!used.has(c.id)) rows.push({ mine: null, cat: c, name: catName(c), sub: catSub(c), q: [c.zh, c.en, c.ja].filter(Boolean).join('\n').toLowerCase(), href: '#/catalog/' + c.id, parts: catParts(c), partKeys: catParts(c), eqs: [catEquip(c)], n: 0, last: '', vids: 0 });
@@ -10864,6 +11329,64 @@ function MoreMenu(items, { label = $t('更多'), small = false } = {}) {
   el.close = () => open(false);
   return el;
 }
+/* 其他名稱：拿掉（✕）、加上（打字或點常見的叫法），按儲存才存。跟別的動作的名稱一樣的不能加（那是「同一個動作」，要用另一個選項） */
+function openAliases(ex, onDone) {
+  let list = EXN.aliasesOf(ex);
+  const chips = h('div', { class: 'al-chips' }), sug = h('div', { class: 'al-chips al-sug' }), sugF = h('div', { class: 'field' }, h('label', null, $t('常見的叫法')), sug);
+  const inp = h('input', { class: 'input', type: 'text', placeholder: $t('新的名稱'), 'aria-label': $t('新的名稱'), maxlength: String(EXN.MAX_NAME), 'data-focus': '', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); add(inp.value); } } });
+  const same = (a, b) => EXN.normName(a) === EXN.normName(b);
+  const row = EXN.rowByKey(EXN.keyOf(ex));
+  function add(v) {
+    const t = String(v || '').trim();
+    if (!t) { inp.focus(); return; }
+    if (same(t, ex.name) || list.some(a => same(a, t))) { inp.value = ''; draw(); return; }
+    const other = [...S.exercises.values()].find(e => e.id !== ex.id && !e.follow && EXN.hasName(e, t));
+    if (other) { toast($t('「{0}」已經是「{1}」的名稱', { 0: t, 1: other.name }), 'err'); return; }
+    if (list.length >= EXN.MAX_ALIASES) { toast($t('最多 {n} 個其他名稱', { n: EXN.MAX_ALIASES }), 'err'); return; }
+    list = [...list, t]; inp.value = ''; draw(); inp.focus();
+  }
+  function draw() {
+    setKids(chips, list.map(a => h('span', { class: 'chip' }, a, h('button', { class: 'chip-x', type: 'button', 'aria-label': $t('拿掉「{0}」', { 0: a }), onclick: () => { list = list.filter(x => x !== a); draw(); } }, '✕'))));
+    chips.hidden = !list.length;
+    const more = row ? (row[LANG] || row.zh).filter(n => !same(n, ex.name) && !list.some(a => same(a, n)) && ![...S.exercises.values()].some(e => e.id !== ex.id && EXN.hasName(e, n))) : [];
+    setKids(sug, more.map(n => h('button', { class: 'chip gray', type: 'button', onclick: () => add(n) }, '+ ' + n)));
+    sugF.hidden = !more.length;
+  }
+  const m = openModal({ title: $t('其他名稱｜{name}', { name: ex.name }),
+    body: h('div', { class: 'stack' }, chips, h('div', { class: 'al-add' }, inp, B('btn-line', $t('加上'), () => add(inp.value))), sugF),
+    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('儲存'), async () => {
+      if (inp.value.trim()) { add(inp.value); if (inp.value.trim()) return; }   // 打了字沒按「加上」：也算加上（加不了的話留在框裡，不存）
+      if (list.length) ex.aliases = list; else delete ex.aliases;
+      await persist('exercises', ex); m.close(); toast($t('已儲存')); onDone();
+    })] });
+  draw();
+}
+/* 和別的動作是同一個：選一個我的動作，它就算在這個動作底下（紀錄、個人最佳一起算；不改紀錄，之後可以分開）。
+   同義詞表裡同一列的排最前面，標「可能是」 */
+function openSameAs(ex, onDone) {
+  const top = id => EXN.canonId(id, S.exercises), key = EXN.keyOf(ex), coll = new Intl.Collator(LANG_TAG[LANG]);
+  const times = new Map();
+  for (const l of S.logs.values()) for (const id of new Set(l.items.filter(i => i.sets.length && !i.unnamed).map(i => i.exerciseId))) times.set(id, (times.get(id) || 0) + 1);
+  const all = [...S.exercises.values()].filter(e => e.id !== ex.id && !e.follow && top(e.id) === e.id);
+  const likely = new Set(all.filter(e => key && EXN.keyOf(e) === key).map(e => e.id));
+  const grid = h('div', { class: 'pick-grid pick-list fixed' });
+  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
+  async function pick(e) {
+    if (!await confirmDialog({ title: $t('「{0}」算在「{1}」底下？', { 0: e.name, 1: ex.name }), message: $t('紀錄和最佳會合在一起算。原本的紀錄不會改，之後也可以分開。'), okText: $t('算成同一個') })) return;
+    for (const x of S.exercises.values()) if (x.sameAs === e.id && x.id !== ex.id) { x.sameAs = ex.id; await persist('exercises', x); }   // 原本算在它底下的，也直接算到這個動作底下
+    e.sameAs = ex.id; await persist('exercises', e);
+    m.close(); toast($t('已算成同一個')); onDone();
+  }
+  function draw() {
+    const q = search.value.trim().toLowerCase(), has = t => String(t || '').toLowerCase().includes(q);
+    const rows = all.filter(e => !q || [e.name, ...EXN.aliasesOf(e)].some(has)).sort((a, b) => likely.has(b.id) - likely.has(a.id) || (times.get(b.id) || 0) - (times.get(a.id) || 0) || coll.compare(a.name, b.name));
+    setKids(grid, rows.length ? rows.map(e => h('button', { class: 'pick-it', type: 'button', onclick: () => pick(e) }, thumbOf(e), h('b', null, e.name),
+      h('span', null, likely.has(e.id) ? h('span', { class: 'chip al-maybe' }, $t('可能是')) : null, times.get(e.id) ? $t('做過 {n} 次', { n: times.get(e.id) }) : $t('還沒做過')))) : h('p', { class: 'muted' }, $t('找不到符合的動作。')));
+  }
+  const m = openModal({ title: $t('算成同一個｜{name}', { name: ex.name }), wide: true, body: h('div', { class: 'stack' }, search, grid),
+    actions: [h('span', { class: 'grow' }), B('btn-line btn-lg', $t('取消'), () => m.close())] });
+  draw();
+}
 function viewExercise(root, id) {
   const ex = S.exercises.get(id);
   if (!ex) { addKids(root, notFound($t('找不到這個動作。'))); return; }
@@ -10886,13 +11409,25 @@ function viewExercise(root, id) {
     S.exercises.delete(ex.id); await DB.del('exercises', ex.id);
     toast($t('動作已刪除')); location.hash = '#/library';
   }
+  const topId = EXN.canonId(ex.id, S.exercises), topEx = topId !== ex.id ? S.exercises.get(topId) : null;   // 算在別的動作底下的話，是哪一個
+  const below = [...S.exercises.values()].filter(e => e.id !== ex.id && EXN.canonId(e.id, S.exercises) === ex.id);   // 算在這個動作底下的
+  const aka = [...EXN.aliasesOf(ex).map(a => h('span', { class: 'chip gray' }, a)), ...below.map(e => h('a', { class: 'chip gray', href: '#/exercise/' + e.id }, e.name))];
+  async function split() {
+    delete ex.sameAs; await persist('exercises', ex);
+    toast($t('已分開算')); refresh();
+  }
   addKids(root, h('div', { class: 'exh' },
-    h('div', { class: 'exh-t' }, h('h1', null, ex.name), ex.bodyParts && ex.bodyParts.length ? chipsOf(ex.bodyParts) : null),
+    h('div', { class: 'exh-t' }, h('h1', null, ex.name), ex.bodyParts && ex.bodyParts.length ? chipsOf(ex.bodyParts) : null,
+      aka.length ? h('div', { class: 'exh-aka' }, $t('也叫'), aka) : null),
     MoreMenu(() => [
       [[icon('edit', 20, 2.4), $t('改名稱和說明')], () => openExerciseEdit(ex, refresh)],
+      ex.follow ? null : [[icon('tag', 20, 2.4), $t('其他名稱')], () => openAliases(ex, refresh)],
+      ex.follow || topEx ? null : [[icon('f_link', 20, 2.4), $t('和別的動作是同一個')], () => openSameAs(ex, refresh)],
       [[icon('upload', 20, 2.4), $t('上傳影片檔')], async () => { const meta = await uploadFlow(ex); if (meta) { go('notes'); leaveCompose(); sel = meta.id; drawList(); drawView(); } }],
       [[icon('trash', 20, 2.4), $t('刪除這個動作')], delEx, 'danger'],
-    ])));
+    ])),
+    topEx ? h('div', { class: 'exh-under' }, h('span', { class: 'exh-u-t' }, icon('f_link', 20, 2.4), h('a', { href: '#/exercise/' + topEx.id }, $t('算在「{name}」底下', { name: topEx.name }))),
+      B('btn-line btn-sm', $t('分開算'), split)) : null);
   const tabsEl = h('div', { class: 'rtabs ex-tabs', role: 'tablist', 'aria-label': $t('看什麼') });
   const panes = { demo: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-demo', 'aria-labelledby': 'ext-demo' }),
     notes: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-notes', 'aria-labelledby': 'ext-notes' }),
@@ -11762,7 +12297,7 @@ function viewTrain(root, logId) {
    紀錄：今天／這一週／這個月／各個動作，四個切換標籤；歷次紀錄可以展開修改
    ===================================================================== */
 const statsState = { tab: 'today', unit: 'ex', last: 'today', ty: null, sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0, day: null, who: null };   // tab：時間（today 日、week 週、month 月、year 年、all 全部）或 best（最佳）；unit：看什麼（ex 動作、part 肌群、type 運動類型）；ty：運動類型選到哪一類；last：按「最佳」之前的時間；year、ym：年那一頁的哪一年、選到哪個月（2026-03）。who：在看哪個家人（null 是自己）
-const workLogs = () => logsByNewest().filter(logHasWork);
+const workLogs = () => canonLogs(logsByNewest()).filter(logHasWork);   // 標成同一個的動作，算在那個動作底下
 function niceTicks(min, max, count = 4) {
   if (max <= min) max = min + 1;
   const raw = (max - min) / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), nrm = raw / mag;
@@ -12297,7 +12832,7 @@ function viewStats(root) {
   /* 個人最佳：進這一頁（或同步進來新資料、整頁重畫）的時候算一次，之後換標籤、換日期、點來點去都用算好的；
      只有在這一頁改了紀錄（改組數、刪紀錄、刪一筆運動）才丟掉重算。hold：現在是哪一筆保持著最佳 */
   let bestMemo = null;
-  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: [...DS.logs.values()], activities: actAll(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders({ ...b, strength: b.strength.map(x => ({ ...x, text: bestShow(x) })) }) }; } return bestMemo; };   // hold 裡的字是畫面上的寫法（計時的照設定）   // activities 用 actAll：Garmin 的重訓活動每日那一頁不另外畫，它自己的最佳照算
+  const bests = () => { if (!bestMemo) { const b = BESTS.bestsOf({ logs: canonLogs([...DS.logs.values()]), activities: actAll(), exercises: DS.exercises }); bestMemo = { b, hold: BESTS.bestHolders({ ...b, strength: b.strength.map(x => ({ ...x, text: bestShow(x) })) }) }; } return bestMemo; };   // hold 裡的字是畫面上的寫法（計時的照設定）   // activities 用 actAll：Garmin 的重訓活動每日那一頁不另外畫，它自己的最佳照算
   const bestsDrop = () => { bestMemo = null; };
   const bestLine = text => h('p', { class: 'rbest-line' }, starIcon(16), $t('個人最佳：{text}', { text }));
   let vps = [];   // 畫面上的影片播放器，重畫或離開這一頁時要收掉
@@ -12393,7 +12928,7 @@ function viewStats(root) {
         onclick: () => { st.pick = n; st.jump = true; fill(); jumpTo(panel); } }, dot, h('b', null, name), h('span', null, line));
       /* 保持著個人最佳的球：右上角一顆星（疊在球上，球的大小和位置都不變） */
       const hold = bests().hold, logOf = new Map(work.flatMap(l => l.items.map(i => [i, l.id])));
-      const heldBy = i => hold.strength.get(BESTS.strengthKey(logOf.get(i), i.exerciseId)) || null;
+      const heldBy = i => hold.strength.get(BESTS.strengthKey(logOf.get(i), EXN.canonId(i.exerciseId, DS.exercises))) || null;   // 最佳是照「算在哪個動作底下」算的
       const star = on => on ? h('i', { class: 'rbest-star' }, starIcon(15)) : null;   // 用 i 不用 span：球下面那一行字是 span，樣式和別的程式都是找 span
       /* 有筆記的球：右下角一個小記號——有影片是相機，不然有聲音是麥克風，不然有文字是一張紙（影片和聲音只有本人看得到，看家人的時候只有文字） */
       const vmark = i => {
@@ -12912,7 +13447,7 @@ function viewStats(root) {
             h('div', { class: 'rlinks' }, dayLink(r)))];
       }
       /* 那一次的每一組；創下最佳的那一組（第一個符合的）後面一顆星 */
-      const x = r.s, log = DS.logs.get(x.logId), mine = log ? log.items.filter(i => i.exerciseId === x.exerciseId && !i.skipped && !i.unnamed && i.sets.length) : [];
+      const x = r.s, log = DS.logs.get(x.logId), mine = log ? log.items.filter(i => (i.exerciseId === x.exerciseId || EXN.canonId(i.exerciseId, DS.exercises) === x.exerciseId) && !i.skipped && !i.unnamed && i.sets.length) : [];
       const sec = t => t.durationSec != null && t.reps == null;   // 跟 bests 一樣：只有秒數的那一組才是計時的（Garmin 匯入的，同一個動作可以有幾下的、也有幾秒的）
       const amt = t => (sec(t) ? t.durationSec : t.reps), isBest = t => { const n = Math.round(Number(amt(t)) || 0), w = Number(t.weightKg) > 0 ? Number(t.weightKg) : 0;
         return x.kind === 'weight' ? w === x.value && n === (x.reps != null ? x.reps : x.durationSec) && sec(t) === (x.durationSec != null) : x.kind === 'reps' ? !sec(t) && n === x.value : n === x.value; };

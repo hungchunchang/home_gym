@@ -195,7 +195,7 @@ const SEED = async P => {
 
   // 右上角「⋯」
   r = await ev(async () => { const b = document.querySelector('#main .exh .mm-btn'); b.click(); await __t.frames(2); const a = __menu(document.querySelector('#main .exh')); return { a, ex: __ex() }; });
-  check('X20 the page\'s "⋯": 改名稱和說明, 上傳影片檔, 刪除這個動作', eq(r.a, ['改名稱和說明', '上傳影片檔', '刪除這個動作']) && r.ex.over === 0, r);
+  check('X20 the page\'s "⋯": 改名稱和說明, 其他名稱, 和別的動作是同一個, 上傳影片檔, 刪除這個動作', eq(r.a, ['改名稱和說明', '其他名稱', '和別的動作是同一個', '上傳影片檔', '刪除這個動作']) && r.ex.over === 0, r);
   await shots('x11-page-menu', { keepScroll: true });
   r = await ev(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await __t.frames(2); const esc = __menu(document.querySelector('#main .exh'));
     document.querySelector('#main .exh .mm-btn').click(); await __t.frames(2); document.querySelector('#main .exh h1').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await __t.frames(2);
