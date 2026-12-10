@@ -240,6 +240,12 @@ function needsSaid(r, x, lang) {
   return `Saved in the person's own account (only they can read it): ${kept.map(name).join(sep)}.${gone.length ? ` Removed: ${gone.map(name).join(sep)}.` : ''}`;
 }
 
+/* 動作同義詞表（M7）：課表裡的動作可以寫 key（表裡的一列），或 new（確定是另一個新的動作） */
+Object.assign(PLAN.properties.exercises.items.properties, {
+  key: { type: 'string', pattern: '^ex_[0-9a-f]{10}$', description: 'Optional: the row of the shared exercise table this exercise belongs to (find_exercises gives it, and add_plan lists candidates with their keys when a name is ambiguous). With a key, the exercise is matched to the library\'s exercise of the same row whatever name either uses, and the name given here is kept as another name for it.' },
+  new: { type: 'boolean', description: 'Optional: true only when the person confirms this is a different exercise from the candidates add_plan listed; it is then added as an exercise of its own.' },
+});
+
 /* AI 排的課表：存好、改好、指派之後，要 AI 跟本人說的話（跟網頁「說明」裡的風險提醒同一個意思） */
 const AI_PLAN_NOTE = 'Whenever a plan was written or changed by an AI, tell the person in their language that it is AI-generated and may be wrong or unsuitable for the age, medical history and condition of whoever will follow it, that a doctor, physical therapist or qualified coach should look at it before anyone starts, and that training should stop and medical care be sought on chest pain, dizziness, breathlessness or sharp joint pain.';
 
@@ -263,10 +269,22 @@ export const TOOLS = [
   {
     name: 'list_exercises',
     title: 'List exercises',
-    description: 'Lists the exercise library: id, name, body parts and how each exercise is done, with the other names recorded for an exercise (aliases) and the entries the person has marked as the same exercise (same). It is not needed before add_plan, which matches exercises by name.',
+    description: 'Lists the exercise library: id, name, body parts and how each exercise is done, with the row of the shared exercise table each one belongs to (key), the other names recorded for an exercise (aliases) and the entries the person has marked as the same exercise (same). It is not needed before add_plan, which matches exercises by name.',
     inputSchema: obj({ who: WHO }),
     annotations: READ,
     run: (a, s, x) => a.exercises(s, { who: text(x.who) }),
+  },
+  {
+    name: 'find_exercises',
+    title: 'Look up exercise names',
+    description: 'Looks exercise names up before writing a plan. For each name it gives the exercise in the person\'s library it matches (by name or another recorded name), the row of the shared exercise table it belongs to, and, when nothing in the library matches, the likely candidates. Each row of the table is one exercise under the names it goes by in Chinese, English and Japanese, and its key (ex_ and ten hex digits) never changes. Write a key in the exercise\'s definition in add_plan to file the exercise under that row: it is then matched to the library\'s exercise of the same row, whatever name either uses. It is not needed before add_plan, which recognises known names and lists candidates itself when a name is ambiguous.',
+    inputSchema: obj({ names: { type: 'array', items: { type: 'string', maxLength: 60 }, minItems: 1, maxItems: 50, description: 'Exercise names to look up, in any language.' } }, ['names']),
+    annotations: READ,
+    run: (a, s, x) => {
+      const list = Array.isArray(x.names) ? x.names : typeof x.names === 'string' ? [x.names] : null;
+      if (!list || !list.length || list.some(t => typeof t !== 'string')) throw bad('names should be a list of exercise names.');
+      return a.exerciseFind(s, { names: list });
+    },
   },
   {
     name: 'list_plans',
@@ -363,7 +381,7 @@ export const TOOLS = [
   {
     name: 'add_plan',
     title: 'Add a workout plan',
-    description: 'Saves a workout plan to the signed-in person\'s account; it appears in the app the next time it syncs. It can be the first and only call: no other tool has to be called before it. Define each exercise the plan uses in plan.exercises with its name (and, for a new one, its body parts and how to do it); names are matched to the exercises already in the person\'s library, so an existing exercise is reused instead of added twice, and the answer lists which were matched, which were created and which may be the same as an existing one. Use this to turn free-form workout notes into a structured plan as they were written. When you design or change a plan yourself, first make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed, and ask the person for whatever is missing instead of making it up; when their health or symptoms call for it, say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check). Put days still to come in schedule and days already done in done. The answer begins with one line saying whether the plan was saved. When the plan has mistakes nothing is saved and the answer lists what to fix; correct those and call again. Set dry_run to check without saving. ' + AI_PLAN_NOTE,
+    description: 'Saves a workout plan to the signed-in person\'s account; it appears in the app the next time it syncs. It can be the first and only call: no other tool has to be called before it. Define each exercise the plan uses in plan.exercises with its name (and, for a new one, its body parts and how to do it); names are matched to the exercises already in the person\'s library, so an existing exercise is reused instead of added twice, and the answer lists which were matched and which were created. A new name that may be an exercise the person already has (another name of one in the same row of the shared exercise table, or a name containing one) is not added on a guess: nothing is saved and the answer lists the candidates with their keys; ask the person if unsure, then call again with the key of the right one in that exercise\'s definition, or with new set to true if it really is a different exercise. Use this to turn free-form workout notes into a structured plan as they were written. When you design or change a plan yourself, first make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed, and ask the person for whatever is missing instead of making it up; when their health or symptoms call for it, say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check). Put days still to come in schedule and days already done in done. The answer begins with one line saying whether the plan was saved. When the plan has mistakes nothing is saved and the answer lists what to fix; correct those and call again. Set dry_run to check without saving. ' + AI_PLAN_NOTE,
     inputSchema: obj({ plan: PLAN, schedule: SCHEDULE, done: DONE, dry_run: { type: 'boolean', description: 'Check the plan and report problems without saving anything.' } }, ['plan']),
     annotations: WRITE,
     say: planSaid,

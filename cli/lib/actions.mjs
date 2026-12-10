@@ -12,7 +12,7 @@ import { bestsOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
 import { settingLang } from './i18n.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
-import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
+import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, matchByName, keyOf, rowOfName, rowName, candidatesFor, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
 
 /* ---------- 小工具 ---------- */
 /** who 指的是誰（名字、email 或 uid）。不寫、me、「我」就是自己：不用先讀教室（省幾次連線） */
@@ -244,7 +244,9 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   const raw = planRaw(plan);
   const [ex, pl] = await Promise.all([loadStore(session, me, 'exercises'), loadStore(session, me, 'plans')]);
   const exMap = mapOf(ex.records);
-  const names = resolvePlanExercises(raw, exMap);
+  const lang = /ex_[0-9a-f]{10}/.test(JSON.stringify(raw === undefined ? null : raw)) ? (await appLang(session)) || 'zh' : 'zh';   // 只寫了 key 的動作用哪個語言的名稱
+  const names = resolvePlanExercises(raw, exMap, { lang });
+  if (names.unresolved.length) throw unresolvedFail(names.unresolved);
   const v = check(names.plan, exMap, today);
   const warnings = [...(v.warnings || []), ...names.bare.map(n => `「${n}」只有名稱，沒有寫訓練部位和做法，先照名稱建了一個動作；之後可以在網頁的動作庫補上，或把它的定義寫在 exercises 裡再存一次。`)];
   /* 這份課表還缺什麼（跟網頁編輯課表最上面「還缺 N 項」同一份檢查）：只提醒，照樣存 */
@@ -256,9 +258,15 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   if (session.app) p.by = String(session.app).slice(0, 40); else delete p.by;
   const days = resolveDays(p, dates, 'date', cli), past = resolveDays(p, done, 'done', cli);
   const touched = new Map([...w.exercisesNew, ...w.exercisesChanged].map(e => [e.id, e]));
-  for (const [id, more] of names.aliases) {   // 用 catalogId 對上、名稱不一樣的：把那個名稱記成它的其他名稱
+  for (const [id, more] of names.aliases) {   // 用 catalogId 或 key 對上、名稱不一樣的：把那個名稱記成它的其他名稱
     const base = touched.get(id) || exMap.get(id), next = base ? withAliases(base, more) : null;
     if (next && next !== base) touched.set(id, next);
+  }
+  /* 同義詞表的哪一列（key）：新建的記上它那一列；動作庫裡原本沒記、這次照 key 對到的補上 */
+  const keyFor = new Map([...names.created.filter(c => c.key).map(c => [c.id, c.key]), ...names.keys]);
+  for (const [id, key] of keyFor) {
+    const base = touched.get(id) || exMap.get(id);
+    if (base && base.key !== key && (!exMap.has(id) || names.keys.has(id))) touched.set(id, { ...base, key });
   }
   const writes = [];
   for (const e of touched.values()) {
@@ -282,7 +290,14 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   await session.commit(writes);
   return { ok: true, saved: true, plan: outline(p), replaced: !!w.replaced, exercises: { added: w.exercisesNew.map(e => e.id), updated: [...touched.keys()].filter(id => exMap.has(id)) },
     scheduled: sched.scheduled, skipped: sched.skipped, recorded: rec.recorded, skippedDone: rec.skipped, warnings, gaps: planGaps(p, id => touched.get(id) || exMap.get(id)),
-    matched: names.matched, created: w.exercisesNew.map(e => ({ id: e.id, name: e.name })), similar: names.similar };
+    matched: names.matched, created: w.exercisesNew.map(e => ({ id: e.id, name: e.name, ...(keyFor.get(e.id) ? { key: keyFor.get(e.id) } : {}) })), similar: names.similar };
+}
+/** 對不到、要先選的動作：整份課表不存，列出每一個的候選（names.unresolved） */
+function unresolvedFail(list) {
+  const cand = c => c.id ? `「${c.name}」(id: ${c.id}${c.key ? `, key: ${c.key}` : ''})` : `「${c.names.join(' / ')}」(key: ${c.key})`;
+  const lines = list.map(u => (u.candidates.length ? `「${u.given}」對不到動作庫裡的動作，可能是：${u.candidates.map(cand).join(', ')}`
+    : `「${u.given}」寫的 key 不在同義詞表裡，也不是動作庫裡的動作：${u.key}`));
+  return fail('invalid', `有 ${list.length} 個動作要先確定是哪一個，沒有存。是表裡或動作庫裡的那一個，就在 exercises 的定義寫上它的 key，或在 items 直接用動作庫裡的 id；確定是另一個新的動作，在定義寫 "new": true。`, lines);
 }
 
 /**
@@ -303,6 +318,7 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
     if (!p) throw noPlan(ref, pl.records);
   } else {
     names = resolvePlanExercises(raw, exMap);   // 動作照名稱對到我自己動作庫裡已有的（指派不會改我的動作庫）
+    if (names.unresolved.length) throw unresolvedFail(names.unresolved);
     v = check(names.plan, exMap, today);
     const w = planWrites(v, { exercises: exMap, plans: pl.records, now: new Date() });
     p = w.plan;
@@ -642,6 +658,25 @@ export async function insightsText(session, opts = {}, o = {}) {
 }
 
 /* ---------- 動作的其他名稱 ---------- */
+/**
+ * 排課表之前先查名稱（連接器的 find_exercises）：每個名稱對到動作庫裡的哪一個、在同義詞表的哪一列（key），
+ * 都對不上的列出可能是哪幾個。只讀自己的動作庫。
+ */
+export async function exerciseFind(session, { names } = {}) {
+  const list = (Array.isArray(names) ? names : [names]).map(x => String(x == null ? '' : x).trim()).filter(Boolean);
+  if (!list.length) throw fail('usage', '請寫要查的動作名稱（names）。');
+  if (list.length > 50) throw fail('invalid', '一次最多查 50 個名稱。');
+  const [{ records }, lang] = await Promise.all([loadStore(session, session.uid, 'exercises'), appLang(session)]);
+  const lib = mapOf(records), l = lang || 'zh';
+  return { results: list.map(name => {
+    const m = matchByName(name, lib), t = m ? lib.get(canonId(m.exercise.id, lib)) || m.exercise : null, row = rowOfName(name);
+    const tk = t ? keyOf(t) : null;
+    return { name,
+      ...(t ? { library: { id: t.id, name: t.name, ...(tk ? { key: tk } : {}), by: m.by } } : {}),
+      ...(row ? { table: { key: row.key, name: rowName(row, l), names: [...row.zh, ...row.en, ...row.ja] } } : {}),
+      ...(t ? {} : { candidates: candidatesFor(name, lib, { lang: l }) }) };
+  }) };
+}
 /**
  * 記下我的動作庫裡，一個動作還有哪些名稱，或它跟另一個動作是同一個。只改那個動作自己那一筆，課表和紀錄都不動，隨時可以改回來。
  *   exercise  哪個動作：id 或名稱（其他名稱也可以）

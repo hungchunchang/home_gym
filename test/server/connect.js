@@ -377,8 +377,8 @@ async function unit(D) {
   check('P5 a method this server does not have is "method not found"; GET and DELETE on the tool address are 405 with POST allowed', r.status === 200 && r.j.error.code === -32601 && get.status === 405 && /POST/.test(get.h.get('allow')) && dele.status === 405, [r.j, get.status, dele.status]);
   r = await rpc(A, { jsonrpc: '2.0', id: 5, method: 'tools/list' });
   const tools = r.j.result.tools, byName = Object.fromEntries(tools.map(x => [x.name, x]));
-  const READS = ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_demo'];
-  check('P6 twenty-two tools: twelve that only read and ten that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
+  const READS = ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_demo'];
+  check('P6 twenty-three tools: thirteen that only read and ten that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
   check('P7 every tool has a title, a description written as plain instructions (no shouting), an object schema with typed fields, hints saying whether it reads or writes, and the sign-in marker; nothing internal leaks into the list',
     tools.every(x => x.title && x.description.length > 40 && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(x.description) && x.inputSchema.type === 'object' && typeof x.inputSchema.properties === 'object' && eq(x.securitySchemes, [{ type: 'oauth2', scopes: [] }]) && !('run' in x) && !('say' in x) && !('fails' in x)
       && Object.values(x.inputSchema.properties).every(p => typeof p.type === 'string' && p.description))
@@ -435,7 +435,7 @@ async function unit(D) {
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
   check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the ten new tools and the activity schema are additions',
-    oldB.length === 10 && newB.length === 22 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
+    oldB.length === 10 && newB.length === 23 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
@@ -667,7 +667,7 @@ async function e2e(D) {
   check('E1 a person goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
     refusedReg.status === 400 && loc.startsWith(O + '/#/connect?req=hgq_') && A.al.status === 200 && A.tok.status === 200 && /^hgt_/.test(A.access) && /^hgr_/.test(A.refresh) && wrongProof.status === 400, [A.al.status, A.tok.status, wrongProof.status]);
   const ini = await rpc(A.access, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), ready = await rpc(A.access, { jsonrpc: '2.0', method: 'notifications/initialized' }), tl = await rpc(A.access, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty-two tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 22 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
+  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty-three tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 23 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
   const eIcons = await iconsServed(ini.j.result.serverInfo, path.join(REPO, 'icons'));
   check('E2b on this server the introduction points at its own address, and each icon it names is really there: 200, the right type, the same bytes as the repo\'s icons/ (the site\'s favicon set)',
     infoOk(ini.j.result.serverInfo, O, D.VERSION) && eIcons.length === 3 && eIcons.every(x => x.status === 200 && (x.type || '').split(';')[0] === x.want && x.same), eIcons);
@@ -697,7 +697,7 @@ async function e2e(D) {
       [aEn.j, aJa.j, aStar.j, aCk.j, nf.j]);
     /* 連接器：照帳號設定的語言（網頁「設定」選的，跟著帳號同步的 lang） */
     const L = await connect(lu), past = day(-3), soon = day(3);
-    const lplan = { title: '語言測試課表', exercises: [{ id: 'lang-sit', name: '椅子坐站（語言）', bodyParts: ['平衡'] }], sessions: [{ title: '第一次', items: [{ exerciseId: 'lang-sit', sets: 2, reps: 10 }] }] };
+    const lplan = { title: '語言測試課表', exercises: [{ id: 'lang-sit', name: '椅子坐站（語言）', new: true, bodyParts: ['平衡'] }], sessions: [{ title: '第一次', items: [{ exerciseId: 'lang-sit', sets: 2, reps: 10 }] }] };
     const round = async lang => {
       await setLang(lu, lang);
       const badPlan = await run(L.access, 'add_plan', { plan: { title: '', sessions: [] } }), guide = await run(L.access, 'get_guide', {});
@@ -721,7 +721,7 @@ async function e2e(D) {
       && rZh.guide.text.includes('\n1. 運動的人（例如：78 歲，女性）\n') && !rZh.guide.text.includes("## The person's language"), [rZh.badPlan.text.slice(0, 200), rZh.guide.text.slice(0, 300)]);
   }
 
-  const plan = { title: 'Connector 測試課表', exercises: [{ id: 'conn-chair-squat', name: '椅子深蹲（測試）', bodyParts: ['大腿前側'], cues: ['膝蓋對腳尖'] }, { id: 'conn-wall-push', name: '扶牆伏地挺身（測試）', bodyParts: ['胸部'] }],
+  const plan = { title: 'Connector 測試課表', exercises: [{ id: 'conn-chair-squat', name: '椅子深蹲（測試）', new: true, bodyParts: ['大腿前側'], cues: ['膝蓋對腳尖'] }, { id: 'conn-wall-push', name: '扶牆伏地挺身（測試）', new: true, bodyParts: ['胸部'] }],
     sessions: [{ title: '第一次', items: [{ exerciseId: 'conn-chair-squat', sets: 3, reps: 10, weightKg: 2 }, { exerciseId: 'conn-wall-push', sets: 2, reps: 8 }] }, { title: '第二次', items: [{ exerciseId: 'conn-chair-squat', sets: 2, durationSec: 30 }] }] };
   const guide = await run(A.access, 'get_guide', {});
   check('E3 get_guide returns the real format text and says to call add_plan', !guide.err && /workout-plan\/v1/.test(guide.text) && /call add_plan/.test(guide.text), guide.text && guide.text.slice(0, 200));
@@ -948,19 +948,24 @@ async function e2e(D) {
   check('E18 add_plan as the first and only call of a new connection, with the exercises given by name only: the plan is saved with its exercises, the day on the calendar and the day already done, and the answer opens with one plain line saying so (the JSON follows after an empty line); a name used in a session but defined nowhere becomes an exercise of its own, with a warning (statements: ' + first.n + ')',
     !first.err && new RegExp('^Saved: the plan "第一句話就存的課表" \\(week of \\d{4}-\\d\\d-\\d\\d\\) is now in the person\'s account\\. Sessions \\(1\\): 甲\\. On the calendar: ' + day(3) + ' 甲\\. Recorded as done: ' + day(-2) + ' 甲\\. It still leaves out \\(only a reminder; it was saved anyway\\): 做什麼: 沒有平衡動作; 多久練一次: 「甲」還沒排星期幾; 多費力: 3 個動作都沒寫用多重，或做完該有多累; 怎麼往上加: 沒寫什麼時候加、一次加多少\\. The app shows the person the same list\\. [^\\n]+\\n\\n\\{').test(first.text)
     && eq((fd.gaps || []).map(g => g.key), ['what', 'freq', 'load', 'prog'])
-    && fd.ok === true && fd.saved === true && eq(fd.matched, []) && eq(fd.created, [{ id: idSit, name: '坐到站' }, { id: 'wall-push-up', name: 'Wall Push-up' }, { id: idPlank, name: '棒式' }]) && eq(fd.similar, []) && fd.warnings.some(w => w.startsWith('「棒式」只有名稱'))
+    && fd.ok === true && fd.saved === true && eq(fd.matched, []) && eq(fd.created, [{ id: idSit, name: '坐到站', key: EN.rowOfName('坐到站').key }, { id: 'wall-push-up', name: 'Wall Push-up', key: EN.rowOfName('wall push up').key }, { id: idPlank, name: '棒式', key: EN.rowOfName('plank').key }]) && eq(fd.similar, []) && fd.warnings.some(w => w.startsWith('「棒式」只有名稱'))
     && /^ex-[a-z0-9]{7}$/.test(idSit) && idSit !== idPlank && eq(tEx1.map(x => x.id).sort(), [idSit, idPlank, 'wall-push-up'].sort()) && eq(tEx1.find(x => x.id === idSit).cues, ['膝蓋對腳尖'])
     && tPlans1.length === 1 && eq(tPlans1[0].sessions[0].items.map(i => i.exerciseId), [idSit, 'wall-push-up', idPlank]) && tLogs1.length === 1 && tLogs1[0].date === day(-2) && tLogs1[0].status === 'done' && first.n < 50 && first.q <= 40,
     [first.text, tEx1.map(x => [x.id, x.name]), first.n, first.q]);
-  const second = await run(T.access, 'add_plan', { plan: { title: '第二份：名稱寫法不一樣', exercises: [{ id: 'sit-stand', name: '坐到站' }, { id: 'wp', name: 'wall push up' }, { name: '平板支撐', bodyParts: ['核心'] }],
+  const held = await run(T.access, 'add_plan', { plan: { title: '先問的', exercises: [{ name: '平板支撐', bodyParts: ['核心'] }], sessions: [{ title: '乙', items: [{ exerciseId: '平板支撐', sets: 3, durationSec: 40 }] }] } });
+  const tExH = await recsOf(ting, 'exercises');
+  check('E19a a new name that may be an exercise the person already has (棒式 and 平板支撐 are one row of the shared table) is not added on a guess: nothing is saved, and the answer (in Chinese: this account chose no language) lists the candidates with their keys and says to resend with the key, or with new',
+    held.err && held.text.startsWith('Nothing was saved. ') && held.text.includes('「平板支撐」對不到動作庫裡的動作，可能是：「棒式」(id: ' + idPlank + ', key: ' + EN.rowOfName('plank').key + ')')
+    && held.text.includes('就在 exercises 的定義寫上它的 key') && held.text.includes('"new": true') && tExH.length === 3 && !(await recsOf(ting, 'plans')).some(p => p.title === '先問的'), [held.text, tExH.length]);
+  const second = await run(T.access, 'add_plan', { plan: { title: '第二份：名稱寫法不一樣', exercises: [{ id: 'sit-stand', name: '坐到站' }, { id: 'wp', name: 'wall push up' }, { name: '平板支撐', bodyParts: ['核心'], new: true }],
     sessions: [{ title: '乙', items: [{ exerciseId: 'sit-stand', sets: 2, reps: 8 }, { exerciseId: 'wp', sets: 2, reps: 6 }, { exerciseId: '平板支撐', sets: 3, durationSec: 40 }] }] }, done: [{ date: day(-1), session: 1 }] });
   const tEx2 = await recsOf(ting, 'exercises'), tPlan2 = (await recsOf(ting, 'plans')).find(p => p.title === '第二份：名稱寫法不一樣') || { sessions: [{ items: [] }] }, sd = second.data || {};
-  check('E19 a second plan that names the same exercises differently (other ids, other spelling) reuses the ones already there instead of adding them twice, and says which were matched and which were created; a new name that is a common synonym of an existing exercise is created as written and only pointed out, in the first line too, for the person to decide (statements: ' + second.n + ')',
-    !second.err && eq(sd.matched, [{ given: '坐到站', id: idSit, name: '坐到站', by: 'name' }, { given: 'wall push up', id: 'wall-push-up', name: 'Wall Push-up', by: 'name' }]) && eq(sd.created, [{ id: idFlat, name: '平板支撐' }]) && eq(sd.similar, [{ given: '平板支撐', id: idPlank, name: '棒式' }])
+  check('E19 a second plan that names the same exercises differently (other ids, other spelling) reuses the ones already there instead of adding them twice, and says which were matched and which were created; a new name that is a common synonym of an existing exercise, confirmed as a different one (new), is created as written and only pointed out, in the first line too, for the person to decide (statements: ' + second.n + ')',
+    !second.err && eq(sd.matched, [{ given: '坐到站', id: idSit, name: '坐到站', by: 'name' }, { given: 'wall push up', id: 'wall-push-up', name: 'Wall Push-up', by: 'name' }]) && eq(sd.created, [{ id: idFlat, name: '平板支撐', key: EN.ownKey('平板支撐') }]) && eq(sd.similar, [{ given: '平板支撐', id: idPlank, name: '棒式' }])
     && second.text.split('\n')[0].includes('Possibly the same exercise as one the person already has: 平板支撐 and 棒式. Ask the person; when they say it is the same, call set_exercise_names with same_as. It still leaves out (only a reminder; it was saved anyway): ')
     && tEx2.length === 4 && eq(tPlan2.sessions[0].items.map(i => i.exerciseId), [idSit, 'wall-push-up', idFlat]) && second.n < 50, [second.text, tEx2.map(x => [x.id, x.name]), second.n]);
   /* 這份課表還缺什麼（M15）：跟網頁編輯課表最上面那一塊同一份檢查；寫清楚的課表就不提；只是檢查（dry_run）也說；get_guide 先講會檢查什麼 */
-  const fullPlan = { title: '寫清楚的課表', notes: '每個動作都能輕鬆做完，下一週多做 2 下。', exercises: [{ name: '坐到站', bodyParts: ['大腿前側'] }, { name: '扶椅單腳站', bodyParts: ['平衡'] }],
+  const fullPlan = { title: '寫清楚的課表', notes: '每個動作都能輕鬆做完，下一週多做 2 下。', exercises: [{ name: '坐到站', bodyParts: ['大腿前側'] }, { name: '扶椅單腳站', bodyParts: ['平衡'], new: true }],
     sessions: [{ title: '丙', day: 'mon', items: [{ exerciseId: '坐到站', sets: 2, reps: 10, note: '做完還能再做兩三下' }, { exerciseId: '扶椅單腳站', sets: 2, durationSec: 20, perSide: true }] },
       { title: '丁', day: 'thu', items: [{ exerciseId: '坐到站', sets: 2, reps: 10, weightKg: 1 }] }] };
   const gFull = await run(T.access, 'add_plan', { plan: fullPlan, dry_run: true }), gThin = await run(T.access, 'add_plan', { plan: { ...fullPlan, notes: '' }, dry_run: true }), gGuide = await run(T.access, 'get_guide', {});

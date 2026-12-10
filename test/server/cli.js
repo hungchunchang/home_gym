@@ -8,7 +8,7 @@ const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-cli-'));
 const PB = +(process.env.PORT_BASE || 9340);
 const SRV_PORT = PB + 1, PROXY_PORT = PB + 2, OTHER_PORT = PB + 3, SRV = `http://127.0.0.1:${SRV_PORT}`;
 let pass = 0, fail = 0;
-const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 1200) : '')); };
+const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, +(process.env.CUT || 1200)) : '')); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const isTime = v => typeof v === 'number' && Math.abs(v - Date.now()) < 600000;   // 伺服器蓋的時間：毫秒數，而且就是剛剛
@@ -89,6 +89,7 @@ const form = o => new URLSearchParams(o).toString();
 let srvLog = '';   // 伺服器自己印的東西（出事的時候印出來看）
 
 (async () => {
+  const EXN = await import(pathToFileURL(path.join(LIB, 'exercise-names.mjs')).href);
   if (!fs.existsSync(DEV)) { console.log('還沒有 server/dev.mjs：這份測試要接著它跑，先不跑。'); process.exit(3); }
   fs.rmSync(WORK, { recursive: true, force: true });
   for (const d of ['bin', 'home', 'files', 'site']) fs.mkdirSync(path.join(WORK, d), { recursive: true });
@@ -450,7 +451,8 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
 
   // ---------- R 讀資料：自己 ----------
   r = await run('an', ['exercises']);
-  check('R1 exercises: my library sorted by name, without photo/video fields and without empty fields', r.code === 0 && eq(r.json.who, { name: '小安', email: 'an@example.com', me: true }) && r.json.count === 3 && eq(r.json.exercises.map(e => e.id).sort(), ['chair-squat', 'plank', 'wall-pushup']) && eq(r.json.exercises.find(e => e.id === 'chair-squat'), { id: 'chair-squat', name: '椅子深蹲', bodyParts: ['大腿前側', '臀部'], equipment: '椅子', description: '坐下再站起來。', cues: ['膝蓋對準腳尖'] }) && eq(r.json.exercises.find(e => e.id === 'wall-pushup'), { id: 'wall-pushup', name: '扶牆伏地挺身', bodyParts: ['胸'] }) && r.json.exercises.find(e => e.id === 'plank').catalogId === 'Plank' && !r.out.includes('primaryVideoId'), r.out || r.err);
+  const KEY = n => EXN.rowOfName(n).key;   // 同義詞表的那一列（名稱在表裡的動作，清單上帶著它的 key）
+  check('R1 exercises: my library sorted by name, without photo/video fields and without empty fields; an exercise whose name is in the shared table carries its key', r.code === 0 && eq(r.json.who, { name: '小安', email: 'an@example.com', me: true }) && r.json.count === 3 && eq(r.json.exercises.map(e => e.id).sort(), ['chair-squat', 'plank', 'wall-pushup']) && eq(r.json.exercises.find(e => e.id === 'chair-squat'), { id: 'chair-squat', name: '椅子深蹲', key: KEY('椅子深蹲'), bodyParts: ['大腿前側', '臀部'], equipment: '椅子', description: '坐下再站起來。', cues: ['膝蓋對準腳尖'] }) && eq(r.json.exercises.find(e => e.id === 'wall-pushup'), { id: 'wall-pushup', name: '扶牆伏地挺身', key: KEY('扶牆伏地挺身'), bodyParts: ['胸'] }) && r.json.exercises.find(e => e.id === 'plank').catalogId === 'Plank' && !r.out.includes('primaryVideoId'), r.out || r.err);
   r = await run('an', ['exercises', '--text']);
   check('R2 exercises --text: one line each (id｜name｜body parts)', r.code === 0 && r.out.trim().split('\n').length === 3 && r.out.includes('- chair-squat｜椅子深蹲｜大腿前側、臀部'), r.out || r.err);
   r = await run('an', ['plans', 'list']);
@@ -487,7 +489,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
 
   // ---------- S 讀資料：我教的學生；看不到的人 ----------
   r = await run('an', ['exercises', '--who', '阿寶']);
-  check('S1 exercises --who <student name>', r.code === 0 && eq(r.json.who, { name: '阿寶', email: 'bao@example.com' }) && eq(r.json.exercises, [{ id: 'heel-raise', name: '踮腳尖', bodyParts: ['小腿'] }]), r.out || r.err);
+  check('S1 exercises --who <student name>', r.code === 0 && eq(r.json.who, { name: '阿寶', email: 'bao@example.com' }) && eq(r.json.exercises, [{ id: 'heel-raise', name: '踮腳尖', key: KEY('踮腳尖'), bodyParts: ['小腿'] }]), r.out || r.err);
   r = await run('an', ['plans', 'list', '--who', 'bao@example.com']);
   check('S2 plans list --who <email>', r.code === 0 && eq(r.json.plans, [{ id: 'bp1', title: '阿寶的課表', weekOf: D(0), sessions: 1, exercises: 1, scheduled: [], done: [D(-6), D(0)] }]), r.out || r.err);
   r = await run('an', ['plans', 'show', '阿寶的課表', '--who', bao.uid]);
@@ -844,7 +846,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && al2.code === 0 && eq(al2.json, { ok: true, changed: false, exercise: { id: 'chair-squat', name: '椅子深蹲', aliases: ['坐到站', 'Chair Squat'] } }) && n2c === 0 && d2.f._s === d1.f._s
     && al3.code === 0 && al3.json.changed === true && eq(al3.json.exercise.aliases, ['坐到站', '椅子坐站']) && eq(al3.json.added, ['椅子坐站']) && eq(al3.json.removed, ['CHAIR SQUAT']) && eq(d3.rec.aliases, ['坐到站', '椅子坐站'])
     && al4.code === 0 && eq(al4.json.exercise.aliases, WANT_AL)
-    && ls1.code === 0 && ls1.json.count === 4 && eq(ls1.json.exercises.find(e => e.id === 'chair-squat'), { id: 'chair-squat', name: '椅子深蹲', aliases: WANT_AL, bodyParts: ['大腿前側', '臀部'], equipment: '椅子', description: '坐下再站起來。', cues: ['膝蓋對準腳尖'] })
+    && ls1.code === 0 && ls1.json.count === 4 && eq(ls1.json.exercises.find(e => e.id === 'chair-squat'), { id: 'chair-squat', name: '椅子深蹲', key: KEY('椅子深蹲'), aliases: WANT_AL, bodyParts: ['大腿前側', '臀部'], equipment: '椅子', description: '坐下再站起來。', cues: ['膝蓋對準腳尖'] })
     && ls1.json.exercises.filter(e => e.id !== 'chair-squat').every(e => !('aliases' in e) && !('same' in e))
     && lsT.code === 0 && lsT.out.includes('- chair-squat｜椅子深蹲｜大腿前側、臀部｜也叫 坐到站、椅子坐站、Chair Squat\n') && /^- plank｜棒式｜核心$/m.test(lsT.out)
     && others.every(x => !('_s' in x.f) && !('aliases' in x.rec)),
@@ -869,7 +871,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     exercises: [{ name: '坐到站', bodyParts: ['大腿前側'] }, { id: 'front-plank', name: 'Front Plank', catalogId: 'Plank', bodyParts: ['核心'] }, { name: '踮腳尖', bodyParts: ['小腿'], description: '扶著椅背。' }, { name: 'Wall Push-up', bodyParts: ['胸'] }],
     sessions: [{ title: '甲', items: [{ exerciseId: '坐到站', sets: 3, reps: 10 }, { exerciseId: 'front-plank', sets: 2, durationSec: 20 }, { exerciseId: '踮腳尖', sets: 2, reps: 12 }, { exerciseId: 'Wall Push-up', sets: 2, reps: 8 }, { exerciseId: 'chair squat', sets: 1, reps: 5 }] }] };
   const WANT_M = [{ given: '坐到站', id: 'chair-squat', name: '椅子深蹲', by: 'alias' }, { given: 'Front Plank', id: 'plank', name: '棒式', by: 'catalogId' }, { given: 'chair squat', id: 'chair-squat', name: '椅子深蹲', by: 'alias' }];
-  const WANT_C = [{ id: newId, name: '踮腳尖' }, { id: 'wall-push-up', name: 'Wall Push-up' }];
+  const WANT_C = [{ id: newId, name: '踮腳尖', key: KEY('踮腳尖') }, { id: 'wall-push-up', name: 'Wall Push-up', key: KEY('wall push up') }];
   const byFile = file('byname.json', BYNAME), chairBefore = await exDoc('chair-squat');
   m = P.log.length;
   const pc = await run('mei', ['plans', 'check', byFile]), pcWrites = commits(m).length, idsDry = await exIds();
@@ -880,9 +882,9 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   m = P.log.length;
   const pa2 = await run('mei', ['plans', 'add', byFile]), pa2W = writesOf(m), idsAgain = await exIds(), plansNamed = (await rawList(`users/${mei.uid}/plans`)).map(d => JSON.parse(d.f.d)).filter(p => p.title === '只寫名稱的課表').length;
   const anExBefore = (await rawList(`users/${an.uid}/exercises`)).map(d => [d.id, d.f._s, d.f.d]), baoBox0 = (await rawList(`users/${bao.uid}/inbox`)).length;
-  const asg = await run('an', ['plans', 'assign', file('byname-assign.json', { schema: 'workout-plan/v1', title: '只寫名稱、派給學生', weekOf: D(0), exercises: [{ name: '椅子深蹲' }, { name: '靠牆伏地挺身（新的）', bodyParts: ['胸'] }], sessions: [{ title: '甲', items: [{ exerciseId: '椅子深蹲', sets: 2, reps: 8 }, { exerciseId: '靠牆伏地挺身（新的）', sets: 2, reps: 6 }] }] }), '--room', '週六班', '--to', '阿寶']);
+  const asg = await run('an', ['plans', 'assign', file('byname-assign.json', { schema: 'workout-plan/v1', title: '只寫名稱、派給學生', weekOf: D(0), exercises: [{ name: '椅子深蹲' }, { name: '靠牆伏地挺身（新的）', bodyParts: ['胸'], new: true }], sessions: [{ title: '甲', items: [{ exerciseId: '椅子深蹲', sets: 2, reps: 8 }, { exerciseId: '靠牆伏地挺身（新的）', sets: 2, reps: 6 }] }] }), '--room', '週六班', '--to', '阿寶']);
   const baoBox = (await rawList(`users/${bao.uid}/inbox`)).map(d => JSON.parse(d.f.d)).find(x => x.plan && x.plan.title === '只寫名稱、派給學生') || { plan: { exercises: [], sessions: [{ items: [] }] } };
-  check('N29 a plan that gives its exercises by name only, with no lookup first: plans check says what would be matched and created and writes nothing; plans add reuses the exercises the names (or recorded other names) belong to, creates only the two that are really new with ids of its own, and stores the plan with the library\'s ids — in one commit; an exercise matched by its catalogue id under a new name gets that name recorded; adding the same file again creates nothing; assigning to a student matches against the coach\'s own library without writing to it',
+  check('N29 a plan that gives its exercises by name only, with no lookup first: plans check says what would be matched and created and writes nothing; plans add reuses the exercises the names (or recorded other names) belong to, creates only the two that are really new with ids of its own (each with its row of the synonym table as key), and stores the plan with the library\'s ids — in one commit; an exercise matched by its catalogue id under a new name gets that name recorded; adding the same file again creates nothing; assigning to a student matches against the coach\'s own library without writing to it',
     pc.code === 0 && pc.json.ok === true && pc.json.saved === false && pc.json.dryRun === true && eq(pc.json.matched, WANT_M) && eq(pc.json.created, WANT_C) && eq(pc.json.similar, []) && pcWrites === 0 && idsDry.length === 4
     && /^ex-[a-z0-9]{7}$/.test(newId)
     && pa.code === 0 && pa.json.ok === true && pa.json.saved === true && pa.json.replaced === false && eq(pa.json.matched, WANT_M) && eq(pa.json.created, WANT_C) && eq(pa.json.similar, []) && eq(pa.json.exercises, { added: [newId, 'wall-push-up'], updated: ['plank'] })
@@ -890,7 +892,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && eq(idsAfter, ['back-squat', 'chair-squat', newId, 'plank', 'squat', 'wall-push-up'].sort())
     && eq(planDoc.sessions[0].items.map(i => i.exerciseId), ['chair-squat', 'plank', newId, 'wall-push-up', 'chair-squat'])
     && eq(plankDoc.rec, { ...mEx.plank, aliases: ['Front Plank'] }) && isTime(plankDoc.f._s)
-    && toeDoc.rec.name === '踮腳尖' && eq(toeDoc.rec.bodyParts, ['小腿']) && toeDoc.rec.description === '扶著椅背。' && wallDoc.rec.name === 'Wall Push-up' && chairAfter.f._s === chairBefore.f._s && chairAfter.f.d === chairBefore.f.d
+    && toeDoc.rec.name === '踮腳尖' && toeDoc.rec.key === KEY('踮腳尖') && wallDoc.rec.key === KEY('wall push up') && eq(toeDoc.rec.bodyParts, ['小腿']) && toeDoc.rec.description === '扶著椅背。' && wallDoc.rec.name === 'Wall Push-up' && chairAfter.f._s === chairBefore.f._s && chairAfter.f.d === chairBefore.f.d
     && pa2.code === 0 && pa2.json.replaced === true && eq(pa2.json.created, []) && eq(pa2.json.matched.map(x => [x.given, x.id, x.by]), [['坐到站', 'chair-squat', 'alias'], ['Front Plank', 'plank', 'alias'], ['踮腳尖', newId, 'name'], ['Wall Push-up', 'wall-push-up', 'name'], ['chair squat', 'chair-squat', 'alias']])
     && eq(pa2.json.exercises.added, []) && !paths(pa2W).some(x => x === 'set exercises/plank' || x === 'set exercises/chair-squat') && eq(idsAgain, idsAfter) && plansNamed === 1
     && asg.code === 0 && eq(asg.json.assigned, ['阿寶']) && eq(asg.json.matched, [{ given: '椅子深蹲', id: 'chair-squat', name: '椅子深蹲', by: 'name' }]) && (await rawList(`users/${bao.uid}/inbox`)).length === baoBox0 + 1
@@ -948,15 +950,15 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const simT = await run('mei', ['plans', 'check', file('bare.json', { schema: 'workout-plan/v1', title: '只有名稱沒有定義', weekOf: D(0), sessions: [{ title: '甲', items: [{ exerciseId: '彈力帶划船', sets: 2, reps: 12 }, { exerciseId: 'no-such-id', sets: 1, reps: 5 }] }] })]);
   const simT2 = await run('mei', ['plans', 'check', file('bare2.json', { schema: 'workout-plan/v1', title: '只有名稱沒有定義', weekOf: D(0), sessions: [{ title: '甲', items: [{ exerciseId: '彈力帶划船', sets: 2, reps: 12 }] }] })]);
   const hE = await run('mei', ['help', 'exercises']), hO = await run('mei', ['--help']), hP = await run('mei', ['help', 'plans']);
-  check('N31 exercises alias refuses, writing nothing: an exercise that is not in the library (and lists the ones that are), a name that already belongs to another exercise (and says how to mark the two as the same), nothing to do, no exercise, another sub-command, --same-as with --not-same, a name over 60 characters, more than 20 names at once or in total, --who (it only changes my own library), and someone off the list; a new name that is a common synonym of an exercise I have is only reported under similar, never merged; a name that is defined nowhere becomes a bare exercise with a warning while an id that is defined nowhere is still a mistake; the help describes it all',
+  check('N31 exercises alias refuses, writing nothing: an exercise that is not in the library (and lists the ones that are), a name that already belongs to another exercise (and says how to mark the two as the same), nothing to do, no exercise, another sub-command, --same-as with --not-same, a name over 60 characters, more than 20 names at once or in total, --who (it only changes my own library), and someone off the list; a new name that the synonym table puts with an exercise I have is neither merged nor created: the plan is held back and the candidates listed (with their keys); a name that is defined nowhere becomes a bare exercise with a warning while an id that is defined nowhere is still a mistake; the help describes it all',
     eNone.code === 1 && eNone.ej.code === 'not-found' && /椅子深蹲（chair-squat）/.test(eNone.ej.error) && eTaken.code === 1 && eTaken.ej.code === 'invalid' && eTaken.ej.error.includes('home-gym exercises alias plank --same-as squat') && eTaken2.code === 1 && eTaken2.ej.code === 'invalid'
     && [eNothing, eNoName, eSub, eBoth, eLong, eMany, eWho].every(x => x.code === 1 && x.out === '' && x.ej && x.ej.code === 'usage') && /--add 名稱、--remove 名稱、--same-as 動作，或 --not-same/.test(eNothing.ej.error) && /最多 60 個字/.test(eLong.ej.error) && /一次最多 20 個名稱/.test(eMany.ej.error) && /--who/.test(eWho.ej.error)
     && eFull.code === 1 && eFull.ej.code === 'invalid' && /最多 20 個其他名稱（現在有 1 個）/.test(eFull.ej.error) && eOut.code === 1 && eOut.out === '' && eOut.ej.code === 'not-found'
     && errWrites === 0 && eq(sqAfter.rec.aliases, ['後蹲'])
-    && sim.code === 0 && eq(sim.json.matched, []) && eq(sim.json.created.map(x => x.name), ['平板支撐', 'Back Squat']) && sim.json.created[1].id === 'back-squat-2'
-    && eq(sim.json.similar, [{ given: '平板支撐', id: 'plank', name: '棒式' }, { given: 'Back Squat', id: 'back-squat', name: '背蹲舉' }, { given: 'Back Squat', id: 'squat', name: '深蹲' }])
+    && sim.code === 1 && sim.out === '' && sim.ej.code === 'invalid' && /有 2 個動作要先確定是哪一個，沒有存/.test(sim.ej.error) && /"new": true/.test(sim.ej.error)
+    && eq(sim.ej.details, [`「平板支撐」對不到動作庫裡的動作，可能是：「棒式」(id: plank, key: ${KEY('棒式')}), 「側棒式 / 側平板 / 側平板支撐 / side plank / サイドプランク」(key: ${KEY('side plank')})`, `「Back Squat」對不到動作庫裡的動作，可能是：「背蹲舉」(id: back-squat, key: ${KEY('深蹲')}), 「深蹲」(id: squat, key: ${KEY('深蹲')})`])
     && simT.code === 1 && simT.ej.code === 'invalid' && JSON.stringify(simT.ej).includes('no-such-id') && !JSON.stringify(simT.ej).includes('彈力帶划船')
-    && simT2.code === 0 && eq(simT2.json.created.map(x => x.name), ['彈力帶划船']) && simT2.json.warnings.some(w => w.startsWith('「彈力帶划船」只有名稱'))
+    && simT2.code === 0 && eq(simT2.json.created.map(x => x.name), ['彈力帶划船']) && /^ex_[0-9a-f]{10}$/.test(simT2.json.created[0].key) && simT2.json.warnings.some(w => w.startsWith('「彈力帶划船」只有名稱'))
     && (await exIds()).length === 6
     && hE.code === 0 && ['home-gym exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]', 'aliases  這個動作的其他名稱', '課表和紀錄都不動', '個人最佳', 'home-gym exercises alias 深蹲 --add 背蹲舉 --add "back squat"'].every(t => hE.out.includes(t))
     && /\n  exercises alias <動作的 id 或名稱> \[--add 名稱 \.\.\.\]/.test(hO.out) && hP.out.includes('動作是照名稱對的') && hP.out.includes('similar'),

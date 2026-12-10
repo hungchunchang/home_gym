@@ -108,7 +108,7 @@ test('resolvePlanExercises：沒有東西要對的課表原封不動', () => {
   const raw = { title: 't', exercises: [{ id: 'squat' }, { id: 'new-move', name: '新動作', bodyParts: ['腿'] }], sessions: [{ title: 'A', items: [item('squat'), item('new-move'), item('sit')] }] };
   const r = N.resolvePlanExercises(raw, LIB());
   assert.equal(r.plan, raw);
-  assert.deepEqual([r.matched, r.created, r.similar, [...r.aliases], r.bare], [[], [{ id: 'new-move', name: '新動作' }], [], [], []]);
+  assert.deepEqual([r.matched, r.created, r.similar, [...r.aliases], r.bare, r.unresolved], [[], [{ id: 'new-move', name: '新動作', key: N.ownKey('新動作') }], [], [], [], []]);
   for (const junk of [null, 'x', [], 5]) assert.equal(N.resolvePlanExercises(junk, LIB()).plan, junk);
 });
 
@@ -140,19 +140,81 @@ test('resolvePlanExercises：定義沒有寫 id → 用名稱對，對不上就�
   const r = N.resolvePlanExercises(raw, LIB()), band = N.idFromName('彈力帶划船');
   assert.deepEqual(r.plan.exercises, [{ name: '深蹲', id: 'squat' }, { name: '彈力帶划船', bodyParts: ['背'], id: band }, { name: 'Wall Push-up', id: 'wall-push-up' }]);
   assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['squat', band, 'wall-push-up', 'plank', 'squat', 'squat']);
-  assert.deepEqual(r.created, [{ id: band, name: '彈力帶划船' }, { id: 'wall-push-up', name: 'Wall Push-up' }]);
+  assert.deepEqual(r.created, [{ id: band, name: '彈力帶划船', key: N.ownKey('彈力帶划船') }, { id: 'wall-push-up', name: 'Wall Push-up', key: N.rowOfName('扶牆伏地挺身').key }], '表裡有的記那一列的 key，沒有的在自己帳號另開一列');
   assert.deepEqual(r.matched.map(m => [m.given, m.id, m.by]), [['深蹲', 'squat', 'name'], ['棒式', 'plank', 'name'], ['背蹲舉', 'squat', 'alias'], ['Back Squat', 'squat', 'name']]);
   assert.deepEqual(r.similar, [{ given: 'Wall Push-up', id: undefined, name: undefined }].slice(1), '動作庫裡沒有同一組的');
 });
 
 test('resolvePlanExercises：只寫了名稱、哪裡都沒有定義 → 先照名稱建一個（列在 bare）；寫的是 id 的樣子就留給檢查去說找不到', () => {
-  const r = N.resolvePlanExercises({ title: 't', sessions: [{ title: 'A', items: [item('槓鈴深蹲'), item('槓鈴深蹲'), item('no-such-id'), item('深蹲')] }] }, LIB()), id = N.idFromName('槓鈴深蹲');
-  assert.deepEqual(r.plan.exercises, [{ id, name: '槓鈴深蹲' }]);
+  const r = N.resolvePlanExercises({ title: 't', sessions: [{ title: 'A', items: [item('農夫走路'), item('農夫走路'), item('no-such-id'), item('深蹲')] }] }, LIB()), id = N.idFromName('農夫走路');
+  assert.deepEqual(r.plan.exercises, [{ id, name: '農夫走路' }]);
   assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), [id, id, 'no-such-id', 'squat']);
-  assert.deepEqual([r.created, r.bare], [[{ id, name: '槓鈴深蹲' }], ['槓鈴深蹲']]);
-  assert.deepEqual(r.similar, [{ given: '槓鈴深蹲', id: 'squat', name: '深蹲' }], '同義詞表只提醒，不會自己合併');
+  assert.deepEqual([r.created, r.bare, r.unresolved], [[{ id, name: '農夫走路', key: N.rowOfName('farmer walk').key }], ['農夫走路'], []]);
   const bad = N.resolvePlanExercises({ title: 't', exercises: { nope: 1 }, sessions: [{ items: [item('沒定義的')] }] }, LIB());
   assert.deepEqual([bad.created, bad.plan.exercises, bad.plan.sessions[0].items[0].exerciseId], [[], { nope: 1 }, '沒定義的'], 'exercises 寫錯的時候不幫忙補');
+});
+
+test('resolvePlanExercises：對不到、可能是已有動作的名稱不偷偷新建，列出候選（同一列的、名稱互相包含的）', () => {
+  const SQ = N.rowOfName('深蹲').key, LUNGE = N.rowOfName('弓箭步').key;
+  const r = N.resolvePlanExercises({ title: 't', exercises: [{ id: 'gs', name: '槓鈴深蹲' }, { name: '啞鈴弓箭步' }], sessions: [{ title: 'A', items: [item('gs'), item('啞鈴弓箭步'), item('啞鈴深蹲'), item('啞鈴深蹲')] }] }, LIB());
+  assert.deepEqual(r.unresolved, [
+    { given: '槓鈴深蹲', candidates: [{ id: 'squat', name: '深蹲', key: SQ }] },
+    { given: '啞鈴弓箭步', candidates: [{ key: LUNGE, names: ['弓箭步', '弓步', '弓步蹲', 'lunge', 'lunges', 'ランジ'] }] },
+    { given: '啞鈴深蹲', candidates: [{ id: 'squat', name: '深蹲', key: SQ }] },
+  ]);
+  assert.deepEqual([r.created, r.bare], [[], []]);
+  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['gs', '啞鈴弓箭步', '啞鈴深蹲', '啞鈴深蹲'], '沒有對到的照原樣（存的時候整份退回）');
+  assert.deepEqual(N.resolvePlanExercises({ title: 't', exercises: [{ id: 'x', name: '單腳硬舉' }], sessions: [{ items: [item('x')] }] }, []).unresolved.map(u => [u.given, u.candidates.map(c => c.key)]),
+    [['單腳硬舉', [N.rowOfName('硬舉').key]]], '動作庫是空的也會問：表裡有名稱互相包含的那一列');
+});
+
+test('resolvePlanExercises：寫了 key → 動作庫裡同一列的那個動作（名稱記成它的其他名稱、補上 key）；動作庫沒有就照那一列建；new 是確定要另一個', () => {
+  const SQ = N.rowOfName('深蹲').key, DL = N.rowOfName('deadlift').key;
+  let r = N.resolvePlanExercises({ title: 't', exercises: [{ id: 'gs', name: '槓鈴深蹲', key: SQ }, { id: 'dl', key: DL }, { id: 'db', name: '啞鈴深蹲', new: true }],
+    sessions: [{ items: [item('gs'), item('dl'), item('db'), item(SQ), item(DL)] }] }, LIB(), { lang: 'ja' });
+  assert.deepEqual(r.unresolved, []);
+  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['squat', 'dl', 'db', 'squat', 'dl']);
+  assert.deepEqual(r.matched, [{ given: '槓鈴深蹲', id: 'squat', name: '深蹲', by: 'key' }, { given: SQ, id: 'squat', name: '深蹲', by: 'key' }], 'items 直接寫 key 也可以');
+  assert.deepEqual([...r.aliases], [['squat', ['槓鈴深蹲']]]);
+  assert.deepEqual([...r.keys], [], '深蹲的名稱本來就在那一列，不用另外記');
+  assert.deepEqual(r.created, [{ id: 'dl', name: 'デッドリフト', key: DL }, { id: 'db', name: '啞鈴深蹲', key: N.ownKey('啞鈴深蹲') }], '只寫 key 的用那個語言的名稱；new 的在自己帳號另開一列');
+  assert.deepEqual(r.plan.exercises, [{ id: 'squat', name: '深蹲', key: SQ }, { id: 'dl', name: 'デッドリフト', key: DL }, { id: 'db', name: '啞鈴深蹲' }], 'new 拿掉了');
+  // 動作庫裡的名稱不在表裡、但記著 key 的，也算同一列；寫錯的 key 列在 unresolved
+  r = N.resolvePlanExercises({ title: 't', exercises: [{ id: 'a', name: 'Back squat', key: SQ }, { id: 'b', name: '怪動作', key: 'ex_0000000000' }], sessions: [{ items: [item('a'), item('b')] }] }, [ex('mine', '我的蹲', { key: SQ })]);
+  assert.deepEqual([r.plan.sessions[0].items[0].exerciseId, [...r.aliases]], ['mine', [['mine', ['Back squat']]]]);
+  assert.deepEqual(r.unresolved, [{ given: '怪動作', candidates: [], key: 'ex_0000000000' }]);
+  // 照 key 對到、動作庫裡那個原本沒記 key 的（名稱不在表裡、只是本人說是同一個）：補上
+  r = N.resolvePlanExercises({ title: 't', exercises: [{ id: 'a', name: '深蹲', key: N.rowOfName('plank').key }], sessions: [{ items: [item('a')] }] }, [ex('p', '我的撐')]);
+  assert.deepEqual(r.created.map(c => [c.id, c.key]), [['a', N.rowOfName('plank').key]], '動作庫裡沒有那一列的：照那一列建（名稱照寫的）');
+});
+
+test('keyOf、rowByKey、ownKey、candidatesFor', () => {
+  const SQ = N.rowOfName('back squat').key;
+  assert.match(SQ, N.KEY_OK);
+  assert.equal(N.keyOf(ex('a', '背 蹲舉')), SQ);
+  assert.equal(N.keyOf(ex('a', '我的', { aliases: ['スクワット'] })), SQ);
+  assert.equal(N.keyOf(ex('a', '我的', { key: 'ex_abcdef0123' })), 'ex_abcdef0123');
+  assert.equal(N.keyOf(ex('a', '我的', { key: 'bad' })), null);
+  assert.deepEqual(N.rowByKey(SQ).ja[0], 'スクワット');
+  assert.equal(N.rowByKey('ex_0000000000'), null);
+  assert.equal(N.rowName(N.rowByKey(SQ), 'en'), 'squat');
+  assert.match(N.ownKey('彈力帶划船'), N.KEY_OK);
+  assert.equal(N.ownKey('彈力帶 划船'), N.ownKey('彈力帶划船'));
+  assert.notEqual(N.ownKey('彈力帶划船', new Set([N.ownKey('彈力帶划船')])), N.ownKey('彈力帶划船'));
+  assert.ok(N.thesaurusRows().every(r => !N.rowByKey(N.ownKey(r.en[0])) || N.ownKey(r.en[0]) !== r.key));
+  assert.deepEqual(N.candidatesFor('', LIB()), []);
+  assert.deepEqual(N.candidatesFor('平板支撐', LIB()).map(c => c.id || c.key), ['plank', N.rowOfName('side plank').key], '同一列的（動作庫裡有）排前面，名稱互相包含的那一列在後面');
+  assert.deepEqual(N.candidatesFor('完全不一樣', LIB()), []);
+});
+
+test('同義詞表：每一列的 key 不一樣（ex_ 加 10 碼 hex），中文、英文、日文都有，一個名稱只在一列', () => {
+  const rows = N.thesaurusRows(), keys = new Set(), where = new Map();
+  for (const r of rows) {
+    assert.match(r.key, /^ex_[0-9a-f]{10}$/); assert.ok(!keys.has(r.key), r.key); keys.add(r.key);
+    assert.ok(r.zh.length && r.en.length && r.ja.length, r.key);
+    assert.ok(r.ja.every(n => /[\u3040-\u30ff\u4e00-\u9fff]/.test(n)), r.ja.join('／'));
+    for (const n of [...r.zh, ...r.en, ...r.ja]) { const k = N.normName(n); assert.ok(!where.has(k) || where.get(k) === r.key, `「${n}」出現在兩列`); where.set(k, r.key); }
+  }
 });
 
 test('resolvePlanExercises：兩個定義對到同一個動作只留一個；寫的本來就是動作庫裡的 id 的不動（就算它算在別人底下）', () => {
@@ -182,8 +244,9 @@ const paths = c => c.map(w => (w.set ? 'set ' + w.set : 'del ' + w.delete).repla
 test('resolvePlanExercises：items 寫的名稱，先看這份課表自己定義的，再看動作庫；寫得像名稱的先當名稱比，不會直接被當成動作庫裡拼法相近的 id', () => {
   const lib = [ex('back-squat', '背蹲舉'), ex('squat', '深蹲'), ex('barbell-squat', '槓鈴深蹲', { aliases: ['Squat'] })];
   // 課表自己定義了一個新的「Back Squat」：items 寫 Back Squat 指的是它，不是動作庫裡 id 剛好叫 back-squat 的那個（那兩個是不是同一個，只列在 similar 讓本人決定）
-  let r = N.resolvePlanExercises({ title: 'x', exercises: [{ name: 'Back Squat' }], sessions: [{ title: 'a', items: [{ exerciseId: 'Back Squat', sets: 1, reps: 5 }] }] }, lib);
-  assert.deepEqual([r.created, r.plan.sessions[0].items[0].exerciseId, r.matched], [[{ id: 'back-squat-2', name: 'Back Squat' }], 'back-squat-2', []]);
+  let r = N.resolvePlanExercises({ title: 'x', exercises: [{ name: 'Back Squat', new: true }], sessions: [{ title: 'a', items: [{ exerciseId: 'Back Squat', sets: 1, reps: 5 }] }] }, lib);
+  assert.deepEqual([r.created, r.plan.sessions[0].items[0].exerciseId, r.matched], [[{ id: 'back-squat-2', name: 'Back Squat', key: N.ownKey('Back Squat') }], 'back-squat-2', []]);
+  assert.deepEqual(N.resolvePlanExercises({ title: 'x', exercises: [{ name: 'Back Squat' }], sessions: [{ title: 'a', items: [{ exerciseId: 'Back Squat', sets: 1, reps: 5 }] }] }, lib).unresolved.map(u => u.given), ['Back Squat'], '沒寫 new 的話先問');
   assert.ok(r.similar.some(x => x.given === 'Back Squat' && x.id === 'back-squat'));
   // 寫得像名稱的（Squat）：比到記了這個名稱的那個動作；寫得像 id 的（squat）：就是那個 id；名稱比不到的（Back-Squat）才照網頁的規則當成 id
   r = N.resolvePlanExercises({ title: 'x', sessions: [{ title: 'a', items: [{ exerciseId: 'Squat', sets: 1, reps: 5 }, { exerciseId: 'squat', sets: 1, reps: 5 }, { exerciseId: 'Back-Squat', sets: 1, reps: 5 }] }] }, lib);
@@ -196,12 +259,13 @@ test('resolvePlanExercises：items 寫的名稱，先看這份課表自己定義
 
 test('planAdd：第一次呼叫、沒查過動作庫，動作只給名稱 → 對到已有的動作，只新建真的沒有的；一次寫入；結果說存了什麼', async () => {
   const s = fakeSession({ exercises: LIB() });
-  const plan = { schema: 'workout-plan/v1', title: '下週', weekOf: '2026-12-14', exercises: [{ id: 'barbell-back-squat', name: '背蹲舉', bodyParts: ['大腿'] }, { id: 'front-plank', name: '平板支撐', catalogId: 'c-plank' }, { id: 'band-row', name: '彈力帶划船', bodyParts: ['背'], description: '坐著拉。' }, { id: 'goblet', name: '槓鈴深蹲' }],
+  const plan = { schema: 'workout-plan/v1', title: '下週', weekOf: '2026-12-14', exercises: [{ id: 'barbell-back-squat', name: '背蹲舉', bodyParts: ['大腿'] }, { id: 'front-plank', name: '平板支撐', catalogId: 'c-plank' }, { id: 'band-row', name: '彈力帶划船', bodyParts: ['背'], description: '坐著拉。' }, { id: 'goblet', name: '槓鈴深蹲', new: true }],
     sessions: [{ title: '甲', day: 'sat', items: [item('barbell-back-squat', { weightKg: 20 }), item('front-plank', { reps: undefined, durationSec: 30 }), item('band-row'), item('椅子 坐站'), item('goblet')] }] };
   const r = await A.planAdd(s, { plan, dates: [{ date: '2026-12-19' }], done: [{ date: '2026-12-06' }] });
   assert.equal(r.ok, true); assert.equal(r.saved, true);
   assert.deepEqual(r.matched, [{ given: '背蹲舉', id: 'squat', name: '深蹲', by: 'alias' }, { given: '平板支撐', id: 'plank', name: '棒式', by: 'catalogId' }, { given: '椅子 坐站', id: 'sit', name: '椅子坐站', by: 'name' }]);
-  assert.deepEqual(r.created, [{ id: 'band-row', name: '彈力帶划船' }, { id: 'goblet', name: '槓鈴深蹲' }]);
+  assert.deepEqual(r.created, [{ id: 'band-row', name: '彈力帶划船', key: N.ownKey('彈力帶划船') }, { id: 'goblet', name: '槓鈴深蹲', key: N.ownKey('槓鈴深蹲') }]);
+  assert.equal(s.one('exercises', 'goblet').key, N.ownKey('槓鈴深蹲'), '新建的動作記著它那一列的 key');
   assert.deepEqual(r.similar, [{ given: '槓鈴深蹲', id: 'squat', name: '深蹲' }]);
   assert.deepEqual(r.exercises, { added: ['band-row', 'goblet'], updated: ['plank'] });
   assert.deepEqual(s.reads, ['exercises', 'plans', 'logs'], '沒有多讀任何東西（排日子要讀的 kv/schedule 是 getDoc）');
@@ -227,7 +291,7 @@ test('planAdd：只檢查（dryRun）也照名稱對，說明白沒有存；只�
   const r = await A.planAdd(s, { plan: { title: '只有名稱', weekOf: '2026-12-14', sessions: [{ title: '甲', items: [item('深蹲'), item('農夫走路')] }] }, dryRun: true });
   assert.deepEqual([r.ok, r.saved, r.dryRun, s.commits.length], [true, false, true, 0]);
   assert.deepEqual(r.matched, [{ given: '深蹲', id: 'squat', name: '深蹲', by: 'name' }]);
-  assert.deepEqual(r.created, [{ id: N.idFromName('農夫走路'), name: '農夫走路' }]);
+  assert.deepEqual(r.created, [{ id: N.idFromName('農夫走路'), name: '農夫走路', key: N.rowOfName('農夫走路').key }]);
   assert.ok(r.warnings.some(w => w.includes('「農夫走路」只有名稱')));
   await assert.rejects(A.planAdd(s, { plan: { title: 'x', weekOf: '2026-12-14', sessions: [{ title: '甲', items: [item('no-such-id')] }] } }), e => e.code === 'invalid' && e.details.some(d => d.includes('找不到動作 "no-such-id"')));
   assert.equal(s.commits.length, 0);
@@ -237,8 +301,8 @@ test('planAdd：真的存只有名稱的動作時，建出來的動作跟網頁�
   const s = fakeSession({ exercises: LIB() });
   const r = await A.planAdd(s, { plan: { title: '只有名稱', weekOf: '2026-12-14', sessions: [{ title: '甲', items: [item('農夫走路')] }] } });
   const id = N.idFromName('農夫走路'), e = s.one('exercises', id);
-  assert.deepEqual(r.created, [{ id, name: '農夫走路' }]);
-  assert.deepEqual({ ...e, createdAt: '' }, { id, name: '農夫走路', bodyParts: [], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: '' });
+  assert.deepEqual(r.created, [{ id, name: '農夫走路', key: N.rowOfName('農夫走路').key }]);
+  assert.deepEqual({ ...e, createdAt: '' }, { id, name: '農夫走路', bodyParts: [], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: '', key: N.rowOfName('農夫走路').key });
 });
 
 test('exerciseAlias：加名稱、拿掉名稱；只改那個動作那一筆；照片的記號留著；沒有變就不寫', async () => {
@@ -300,8 +364,8 @@ test('動作庫：算在別人底下的不另外列，收在那個動作的 same
   const r = await A.exercises(fakeSession(DATA()));
   assert.equal(r.count, 3);
   assert.deepEqual(r.exercises.map(e => e.id).sort(), ['plank', 'sit', 'squat']);
-  assert.deepEqual(r.exercises.find(e => e.id === 'squat'), { id: 'squat', name: '深蹲', aliases: ['背蹲舉'], same: [{ id: 'bs', name: 'Back Squat' }], bodyParts: ['大腿前側'] });
-  assert.deepEqual(r.exercises.find(e => e.id === 'plank'), { id: 'plank', name: '棒式', catalogId: 'c-plank' });
+  assert.deepEqual(r.exercises.find(e => e.id === 'squat'), { id: 'squat', name: '深蹲', key: N.rowOfName('深蹲').key, aliases: ['背蹲舉'], same: [{ id: 'bs', name: 'Back Squat' }], bodyParts: ['大腿前側'] });
+  assert.deepEqual(r.exercises.find(e => e.id === 'plank'), { id: 'plank', name: '棒式', key: N.rowOfName('棒式').key, catalogId: 'c-plank' });
 });
 
 test('紀錄、某一天、整理、個人最佳：算在同一個動作底下，原本記的名稱留在 loggedAs；課表和紀錄本身沒有被改', async () => {
@@ -359,7 +423,7 @@ test('這個檔案不用 Node 專有的東西，也不從別的檔案拿東西',
   const src = readFileSync(new URL('../lib/exercise-names.mjs', import.meta.url), 'utf8');
   assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), []);
   assert.ok(!/\b(process|require|Buffer|__dirname)\b|node:/.test(src));
-  assert.deepEqual(Object.keys(N).sort(), ['MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'canonId', 'canonLogs', 'canonPlan', 'findByName', 'hasName', 'idFromName', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'resolvePlanExercises', 'similarTo', 'synonymGroups', 'withAliases']);
+  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
 });
 
 /* ---------- 示範影片（YouTube） ---------- */
