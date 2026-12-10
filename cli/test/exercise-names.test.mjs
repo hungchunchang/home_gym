@@ -154,18 +154,18 @@ test('resolvePlanExercises：只寫了名稱、哪裡都沒有定義 → 先照�
   assert.deepEqual([bad.created, bad.plan.exercises, bad.plan.sessions[0].items[0].exerciseId], [[], { nope: 1 }, '沒定義的'], 'exercises 寫錯的時候不幫忙補');
 });
 
-test('resolvePlanExercises：對不到、可能是已有動作的名稱不偷偷新建，列出候選（同一列的、名稱互相包含的）', () => {
-  const SQ = N.rowOfName('深蹲').key, LUNGE = N.rowOfName('弓箭步').key;
+test('resolvePlanExercises：對不到、可能是動作庫裡已有動作的名稱不偷偷新建，列出候選（同一列的、名稱互相包含的）；動作庫裡沒有像的就照寫的新建', () => {
+  const SQ = N.rowOfName('深蹲').key;
   const r = N.resolvePlanExercises({ title: 't', exercises: [{ id: 'gs', name: '槓鈴深蹲' }, { name: '啞鈴弓箭步' }], sessions: [{ title: 'A', items: [item('gs'), item('啞鈴弓箭步'), item('啞鈴深蹲'), item('啞鈴深蹲')] }] }, LIB());
   assert.deepEqual(r.unresolved, [
     { given: '槓鈴深蹲', candidates: [{ id: 'squat', name: '深蹲', key: SQ }] },
-    { given: '啞鈴弓箭步', candidates: [{ key: LUNGE, names: ['弓箭步', '弓步', '弓步蹲', 'lunge', 'lunges', 'ランジ'] }] },
     { given: '啞鈴深蹲', candidates: [{ id: 'squat', name: '深蹲', key: SQ }] },
   ]);
-  assert.deepEqual([r.created, r.bare], [[], []]);
-  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['gs', '啞鈴弓箭步', '啞鈴深蹲', '啞鈴深蹲'], '沒有對到的照原樣（存的時候整份退回）');
-  assert.deepEqual(N.resolvePlanExercises({ title: 't', exercises: [{ id: 'x', name: '單腳硬舉' }], sessions: [{ items: [item('x')] }] }, []).unresolved.map(u => [u.given, u.candidates.map(c => c.key)]),
-    [['單腳硬舉', [N.rowOfName('硬舉').key]]], '動作庫是空的也會問：表裡有名稱互相包含的那一列');
+  const lunge = r.created.find(c => c.name === '啞鈴弓箭步');
+  assert.ok(lunge && lunge.key === N.ownKey('啞鈴弓箭步'), '只有表裡的「弓箭步」像、動作庫裡沒有像的：照寫的新建，在自己帳號另開一列');
+  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['gs', lunge.id, '啞鈴深蹲', '啞鈴深蹲'], '沒有對到的照原樣（存的時候整份退回）');
+  const e = N.resolvePlanExercises({ title: 't', exercises: [{ id: 'x', name: '單腳硬舉' }], sessions: [{ items: [item('x')] }] }, []);
+  assert.deepEqual([e.unresolved, e.created.map(c => c.id)], [[], ['x']], '動作庫是空的：不用問');
 });
 
 test('resolvePlanExercises：寫了 key → 動作庫裡同一列的那個動作（名稱記成它的其他名稱、補上 key）；動作庫沒有就照那一列建；new 是確定要另一個', () => {

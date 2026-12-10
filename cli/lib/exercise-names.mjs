@@ -176,12 +176,12 @@ export function resolvePlanExercises(raw, exercises, { lang = 'zh' } = {}) {
   const create = (id, name, key) => { used.add(id); defIds.add(id); if (key) { usedKeys.add(key); keyTo.set(key, id); } if (name && !nameTo.has(normName(name))) nameTo.set(normName(name), id); if (!lib.has(id)) out.created.push({ id, name: name || id, ...(key ? { key } : {}) }); };
   /* 動作庫裡已經有這個 key 的（算在別人底下的換成本尊）；沒有指到別人的優先 */
   const keyMate = key => { const l = exercisesWithKey(key, lib); return l.find(e => !e.sameAs) || l[0] || null; };
-  /* 要新建的名稱：要不要先問（回傳候選；不用問是 null） */
+  /* 要新建的名稱：要不要先問（回傳候選；不用問是 null）。動作庫裡有可能是同一個的才問 */
   const ask = name => {
     const row = ROW_OF_NAME.get(normName(name));
     if (row) return keyMate(row.key) ? candidatesFor(name, lib, { lang }) : null;
     const c = candidatesFor(name, lib, { lang });
-    return c.length ? c : null;
+    return c.some(x => x.id) ? c : null;   // 只有表裡的列像、動作庫裡沒有像的：就是新的動作，不用問
   };
   const unresolved = (given, candidates, key) => { const k = normName(given) + '|' + (key || ''); if (!asked.has(k)) { asked.add(k); out.unresolved.push({ given, candidates, ...(key ? { key } : {}) }); } changed = true; };
   const newKey = (name, isNew) => { const row = !isNew && ROW_OF_NAME.get(normName(name)); return row ? row.key : ownKey(name, usedKeys); };
