@@ -1013,16 +1013,16 @@ async function e2e(D) {
     Z.tok.status === 200 && !zPlans.err && zPlans.data.count === 0 && !zAdd.err && /now in the person's account/.test(zAdd.text) && !zPpl.err
     && zOwn.status === 200 && zOwn.j.results[0].length === 1 && zOther.status === 403 && zWho && zWho.err,
     [Z.tok.status, zPlans && zPlans.text.slice(0, 200), zAdd && zAdd.text.slice(0, 200), zPpl && zPpl.text.slice(0, 300), zOwn.status, zOther.status, zWho && zWho.text.slice(0, 200)]);
-  /* 家人：路人邀請小安（email），小安接受（用掉邀請、兩邊一起寫）。之後透過連接器，家人跟教室裡看得到的人一樣：列得出來、讀得到、可以不寫教室直接指派 */
+  /* 家人：路人邀請小安（email），小安接受（用掉邀請、兩邊一起寫）。之後透過連接器，家人跟教室裡看得到的人一樣：列得出來、讀得到；但不能指派課表（只有教練可以） */
   await e.commitAs(out, [{ set: `users/${out.uid}`, data: { name: out.name, email: out.email, photo: '', days: [], _s: { $serverTime: true } } }, { set: 'faminv/zf1', data: { from: out.uid, fromName: '路人', fromEmail: out.email, to: an.email, _s: { $serverTime: true } } }]);
   await e.commitAs(an, [{ delete: 'faminv/zf1' }, { set: `users/${an.uid}/fam/${out.uid}`, data: { inv: 'zf1', _s: { $serverTime: true } } }, { set: `users/${out.uid}/fam/${an.uid}`, data: { inv: 'zf1', _s: { $serverTime: true } } }]);
   const fPpl = await run(Z.access, 'list_people', {}), fWho = await run(Z.access, 'list_plans', { who: '小安' }), fAsg = await run(Z.access, 'assign_plan', { plan_name: plan.title, to: ['小安'] });
   const fBox = (await list(an, `users/${an.uid}/inbox`)).filter(d => d.data.from === out.uid), fStranger = await run(Z.access, 'assign_plan', { plan_name: plan.title, to: ['阿寶'] }), fCoachRoom = await run(Z.access, 'assign_plan', { plan_name: plan.title, room: '週六班', to: ['阿寶'] });
   await e.commitAs(an, [{ delete: `users/${an.uid}/fam/${out.uid}` }, { delete: `users/${out.uid}/fam/${an.uid}` }, ...fBox.map(d => ({ delete: d.path }))]);
   const fGone = await run(Z.access, 'list_plans', { who: '小安' }), fPpl2 = await run(Z.access, 'list_people', {});
-  check('E12b family through the connector, like people seen through a classroom: list_people lists the family member (as family), who reads their plans, assign_plan with no room sends to them (marked as from family); someone who is not family and a classroom one does not coach are refused; once removed, reading stops at once',
+  check('E12b family through the connector, like people seen through a classroom: list_people lists the family member (as family), who reads their plans; assign_plan to family (no room) is refused, since only a coach can assign, and nothing arrives; a classroom one does not coach is refused too; once removed, reading stops at once',
     !fPpl.err && eq(fPpl.data.family, ['小安']) && fPpl.data.people.some(p => p.name === '小安' && p.family === true) && !fWho.err && fWho.data.count > 0
-    && !fAsg.err && eq(fAsg.data.assigned, ['小安']) && fBox.length === 1 && fBox[0].data.room === '_fam' && fStranger.err && /家人裡找不到/.test(fStranger.text) && fCoachRoom.err
+    && fAsg.err && /room|家人不能指派課表|Family members cannot assign/.test(fAsg.text) && fBox.length === 0 && fStranger.err && fCoachRoom.err
     && fGone.err && !fPpl2.err && eq(fPpl2.data.family, []),
     [fPpl.text.slice(0, 300), fWho.text.slice(0, 120), fAsg.text.slice(0, 200), fBox.length, fStranger.text.slice(0, 160), fCoachRoom.text.slice(0, 160), fGone.text.slice(0, 120)]);
   const rf = await e.refresh(A);

@@ -1,7 +1,7 @@
 // 小工具：回應、錯誤、亂數、雜湊、cookie、語言。只用瀏覽器和 Workers 都有的東西（不用 Node 專有的）。
 import { tr, pickLang, acceptLang } from '../../cli/lib/i18n.mjs';
 
-export const STATUS = { 'unauthenticated': 401, 'permission-denied': 403, 'not-found': 404, 'invalid-argument': 400, 'aborted': 409,
+export const STATUS = { 'unauthenticated': 401, 'permission-denied': 403, 'not-found': 404, 'invalid-argument': 400, 'aborted': 409, 'already-exists': 409,
   'length-required': 411, 'too-large': 413, 'resource-exhausted': 507, 'unavailable': 503 };   // 後面四個是影片（videos.mjs）用的
 /** 會直接變成回應的錯誤：{ error: { code, message, index? } }。index 是「第幾項」出的問題（從 0 算） */
 export class HttpError extends Error {

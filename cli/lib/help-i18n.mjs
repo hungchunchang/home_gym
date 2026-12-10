@@ -30,8 +30,8 @@ Write
   plans add <file or -> [--date date[=session] ...] [--done date[=session] ...]
                                     add the plan to my account (a plan with the same title and week is replaced); --date also puts it on that day;
                                     --done records that it was already done that day
-  plans assign <file or - or the id of my plan> [--room classroom] --to name[,name…|all] [--date date[=session] ...]
-                                    assign the plan to family members (without --room), or, as a coach, to students in a classroom (they get it the next time they open the page)
+  plans assign <file or - or the id of my plan> --room classroom --to name[,name…|all] [--date date[=session] ...]
+                                    as a coach, assign the plan to students in a classroom (they get it the next time they open the page; family members cannot assign)
   logs add <id or name of my plan> --date date[=session] ...
                                     record that this plan was already done on those days (as finished workouts with the sets in the plan)
   logs note [--date date] [--note text] [--item exercise=text ...] [--replace]
@@ -62,7 +62,7 @@ Examples
   home-gym plans check next-week.json
   home-gym plans add next-week.json --date 2026-12-12=1 --date 2026-12-16=2
   home-gym plans add last-week.json --done 2026-12-02=1 --done 2026-12-05=2
-  home-gym plans assign next-week.json --to Mum,Dad --date 2026-12-12
+  home-gym plans assign next-week.json --room "Saturday class" --to Mum,Dad --date 2026-12-12
   python3 my_garmin_activities.py | home-gym activities add -
 `;
 
@@ -82,7 +82,7 @@ Allowing gives this computer a token of its own, kept in ~/.config/home-gym/auth
 My family, my classrooms and the people I can see.
   rooms          each classroom: its name, whether I am the coach or a student, whether students can see each other, who is in it
   invites        classrooms that invited me and that I have not joined yet (join them on the web page)
-  family         my family members (we see each other's progress and can assign plans to each other)
+  family         my family members (we see each other's progress)
   familyInvites  invitations to be family that I have not accepted yet (accept them on the web page)
   people         the people I can see (me first): name, email, whether family, days with exercise this week, the last day of exercise
 `,
@@ -120,7 +120,7 @@ Examples
 home-gym plans show <id or name> [--who person] [--v1] [--text]
 home-gym plans check <file or ->
 home-gym plans add <file or -> [--date date[=session] ...] [--done date[=session] ...]
-home-gym plans assign <file or - or the id of my plan> [--room classroom] --to name[,name…|all] [--date date[=session] ...]
+home-gym plans assign <file or - or the id of my plan> --room classroom --to name[,name…|all] [--date date[=session] ...]
 
 list    the list of plans (newest first): how many sessions and exercises, the days they are scheduled on, the days they were done
 show    one plan. --v1 prints it as workout-plan/v1 (change it and put it back with add or assign)
@@ -134,8 +134,7 @@ add     add it to my account. New exercises in the plan are added to the library
         Past days, and days with a finished workout, are skipped and listed in skipped
         --done 2026-12-02=1    session 1 was already done that day: record it as a finished workout with the sets in the plan (written like --date; several are fine)
         Recorded days are listed in recorded; days still to come, and days that already have that session, are skipped and listed in skippedDone
-assign  assign it to family members, or (as a coach) to students who joined a classroom. They get it the next time they open the page, marked as assigned by you.
-        Without --room: to family members, --to their names (separated by commas), or all (every family member)
+assign  (coaches only) assign it to students who joined your classroom; family members cannot assign plans. They get it the next time they open the page, marked as assigned by you.
         --room the classroom's name or id (one you coach); --to students' names (separated by commas), or all (the whole class)
         --date works as above: it also puts the plan on that day for the students
 
@@ -307,8 +306,8 @@ const JA = `HomeGym おうちで運動 コマンドラインツール（home-gym
   plans add <ファイル または -> [--date 日付[=何回目] ...] [--done 日付[=何回目] ...]
                                     メニューを自分のアカウントに追加します（同じ名前で同じ週のものは置き換えます）。--date はその日に予定も入れます。
                                     --done はその日にもう行ったことを、終えたトレーニングとして記録します
-  plans assign <ファイル または - または 自分のメニューの ID> [--room 教室] --to 名前[,名前…|all] [--date 日付[=何回目] ...]
-                                    メニューを家族に（--room なし）、またはコーチが教室の生徒に割り当てます（相手が次にページを開いたときに届きます）
+  plans assign <ファイル または - または 自分のメニューの ID> --room 教室 --to 名前[,名前…|all] [--date 日付[=何回目] ...]
+                                    コーチがメニューを教室の生徒に割り当てます（相手が次にページを開いたときに届きます。家族は割り当てられません）
   logs add <自分のメニューの ID か名前> --date 日付[=何回目] ...
                                     このメニューをその日にもう行ったことを記録します（メニューのセット数で、終えたトレーニングとして記録）
   logs note [--date 日付] [--note 文章] [--item 種目=文章 ...] [--replace]
@@ -339,7 +338,7 @@ const JA = `HomeGym おうちで運動 コマンドラインツール（home-gym
   home-gym plans check 来週のメニュー.json
   home-gym plans add 来週のメニュー.json --date 2026-12-12=1 --date 2026-12-16=2
   home-gym plans add 先週行った分.json --done 2026-12-02=1 --done 2026-12-05=2
-  home-gym plans assign 来週のメニュー.json --to 母,父 --date 2026-12-12
+  home-gym plans assign 来週のメニュー.json --room 土曜クラス --to 母,父 --date 2026-12-12
   python3 my_garmin_activities.py | home-gym activities add -
 `;
 
@@ -359,7 +358,7 @@ const JA_CMD = {
 家族、教室、そして見られる人。
   rooms          各教室：名前、自分がコーチか生徒か、生徒どうしで見られるか、誰がいるか
   invites        招待されていて、まだ参加していない教室（ウェブページで参加します）
-  family         家族（お互いの進み具合を見られ、メニューを割り当て合えます）
+  family         家族（お互いの進み具合を見られます）
   familyInvites  家族への招待で、まだ受け入れていないもの（ウェブページで受け入れます）
   people         見られる人（自分が最初）：名前、メールアドレス、家族かどうか、今週運動した日数、最後に運動した日
 `,
@@ -397,7 +396,7 @@ demo    種目のお手本動画：YouTube の動画1本（youtube.com/watch?v=�
 home-gym plans show <ID か名前> [--who 人] [--v1] [--text]
 home-gym plans check <ファイル または ->
 home-gym plans add <ファイル または -> [--date 日付[=何回目] ...] [--done 日付[=何回目] ...]
-home-gym plans assign <ファイル または - または 自分のメニューの ID> [--room 教室] --to 名前[,名前…|all] [--date 日付[=何回目] ...]
+home-gym plans assign <ファイル または - または 自分のメニューの ID> --room 教室 --to 名前[,名前…|all] [--date 日付[=何回目] ...]
 
 list    メニューの一覧（新しい順）：トレーニングの回数、種目の数、予定した日、行った日
 show    1つのメニューの内容。--v1 は workout-plan/v1 で表示します（少し変えて add や assign で戻せます）
@@ -411,8 +410,7 @@ add     自分のアカウントに追加します。メニューの新しい種
         過ぎた日や、その日のトレーニングをもう終えている日は飛ばし、skipped に表示します
         --done 2026-12-02=1    その日に1回目のトレーニングをもう行いました：メニューのセット数で、終えたトレーニングとして記録します（書き方は --date と同じで、いくつでも書けます）
         記録した日は recorded に、まだ来ていない日や、その日にその回をもう記録している日は飛ばして skippedDone に表示します
-assign  家族に、または（コーチが）教室に参加した生徒に割り当てます。相手が次にページを開いたときに届き、あなたが割り当てたことが表示されます。
-        --room なし：家族に。--to 家族の名前（カンマで区切る）か all（家族全員）
+assign  （コーチのみ）自分の教室に参加した生徒に割り当てます。家族は割り当てられません。相手が次にページを開いたときに届き、あなたが割り当てたことが表示されます。
         --room 教室の名前か ID（自分がコーチの教室）。--to 生徒の名前（カンマで区切る）か all（クラス全員）
         --date の書き方は上と同じです：生徒の予定にも入れます
 

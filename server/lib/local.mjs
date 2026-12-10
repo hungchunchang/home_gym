@@ -13,6 +13,7 @@ function translate(e) {
   if (e.code === 'unauthenticated') return fail('unauthenticated', '登入已經失效，請重新登入。');
   if (e.code === 'not-found') return fail('not-found', '找不到這筆資料。');
   if (e.code === 'invalid-argument') return fail('invalid', `雲端不接受這個請求（${String(e.message).slice(0, 200)}）。`);
+  if (e.code === 'already-exists') return fail('invalid', String(e.message));
   if (e.code === 'aborted') return fail('cloud', '同一份資料剛好有別的地方在改，這次沒有寫進去。請再試一次。');
   return fail('cloud', `雲端回報錯誤（${String(e.message).slice(0, 200)}）。`);
 }

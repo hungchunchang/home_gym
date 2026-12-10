@@ -576,7 +576,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   a = await api('bao', `return (await s.listDocs('users/' + s.uid + '/inbox')).map(d => Object.keys(d.data).sort().join(','));`);
   check('W23 the student can read their own inbox (that is how the page picks the plans up)', a.length === 3 && a.every(k => k === '_s,_u,d,from,fromName,room'), a);
 
-  // ---------- F 家人：兩個人之間的關係，跟教室裡看得到的人一樣讀、不寫 --room 就是指派給家人 ----------
+  // ---------- F 家人：兩個人之間的關係，跟教室裡看得到的人一樣讀；家人不能互相指派課表 ----------
   await commitAs(out, [{ set: `users/${out.uid}`, data: { name: '路人', email: out.email, photo: '', days: [D(-1)] } }, { set: 'faminv/cf1', data: { from: out.uid, fromName: '路人', fromEmail: out.email, to: an.email } }]);
   await commitAs(an, [{ delete: 'faminv/cf1' }, { set: `users/${an.uid}/fam/${out.uid}`, data: { inv: 'cf1' } }, { set: `users/${out.uid}/fam/${an.uid}`, data: { inv: 'cf1' } }]);
   await commitAs(mei, [{ set: 'faminv/cf2', data: { from: mei.uid, fromName: '小美', fromEmail: mei.email, to: out.email } }]);
@@ -588,13 +588,14 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && outPpl.code === 0 && eq(oj.family, ['小安']) && eq(oj.familyInvites, [{ name: '小美', email: 'mei@example.com' }]) && !oj.people.some(p => p.name === '阿寶'), [anPpl.out || anPpl.err, anText.out, outPpl.out || outPpl.err]);
   r = await run('an', ['summary', '--who', '路人']); const fSumOut = await run('out', ['plans', 'list', '--who', '小安']);
   check('F2 --who reads a family member, both ways', r.code === 0 && r.json.who.name === '路人' && fSumOut.code === 0 && fSumOut.json.who.name === '小安', [r.err, fSumOut.err]);
-  r = await run('an', ['plans', 'assign', '本週課表', '--to', '路人']); const fIn = await rawList(`users/${out.uid}/inbox`);
+  r = await run('an', ['plans', 'assign', '本週課表', '--to', '路人']);
   const fullF = file('full.json', { ...GOOD, exercises: [...GOOD.exercises, { id: 'chair-squat', name: '椅子深蹲', bodyParts: ['腿'], description: '坐下再站起來。' }] });
-  const fBack = await run('out', ['plans', 'assign', fullF, '--to', 'all']), fInA = (await rawList(`users/${an.uid}/inbox`)).filter(d => d.f.from === out.uid);
-  const fNo = await run('an', ['plans', 'assign', '本週課表', '--to', '阿寶']), fNo2 = await run('bao', ['plans', 'assign', fullF, '--to', 'all']);
-  check('F3 plans assign without --room sends to family (one write, marked as from family), the other way too with all; a student is not family, and someone without family is told so',
-    r.code === 0 && eq(r.json.assigned, ['路人']) && r.json.room === '家人' && fIn.length === 1 && fIn[0].f.room === '_fam' && fBack.code === 0 && eq(fBack.json.assigned, ['小安']) && fInA.length === 1 && fInA[0].f.room === '_fam'
-    && fNo.code === 1 && /家人裡找不到「阿寶」/.test(fNo.ej.error) && fNo2.code === 1 && /還沒有家人/.test(fNo2.ej.error), [r.out || r.err, fBack.out || fBack.err, fNo.err, fNo2.err]);
+  const fBack = await run('out', ['plans', 'assign', fullF, '--to', 'all']);
+  a = await api('an', `return (await tryIt(() => s.commit([{ set: 'users/${out.uid}/inbox/' + autoId(), data: { from: s.uid, fromName: '小安', room: '_fam', d: '{}', _u: 1 }, serverTime: ['_s'] }]))).err;`);
+  const fIn = await rawList(`users/${out.uid}/inbox`), fInA = (await rawList(`users/${an.uid}/inbox`)).filter(d => d.f.from === out.uid);
+  check('F3 family cannot assign plans to each other (only a coach can): plans assign without --room is refused and names my classrooms, the other way too; writing it directly is refused by the rules; nothing arrives',
+    r.code === 1 && r.out === '' && r.ej.code === 'invalid' && /家人不能指派課表/.test(r.ej.error) && /週六班/.test(r.ej.error) && fBack.code === 1 && /家人不能指派課表/.test(fBack.ej.error)
+    && a === 'permission-denied' && fIn.length === 0 && fInA.length === 0, [r.out || r.err, fBack.out || fBack.err, a]);
   await commitAs(out, [{ delete: `users/${out.uid}/fam/${an.uid}` }, ...fIn.map(d => ({ delete: `users/${out.uid}/inbox/${d.id}` }))]);
   await commitAs(an, [...fInA.map(d => ({ delete: `users/${an.uid}/inbox/${d.id}` }))]);
   r = await run('an', ['summary', '--who', '路人']); const fGone = await run('an', ['people']);
