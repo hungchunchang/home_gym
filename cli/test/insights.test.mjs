@@ -129,7 +129,11 @@ test('越野、跑步機、第一圈、休息的圈：不進有氧效率；有�
   for (let i = 0; i < 8; i++) acts.push(run(day(-2 - i * 3), 3.2, 350, 140, { laps }));
   acts.push(run(day(-1), 10, 400, 140, { sport: 'trail_running' }), run(day(-1), 8, 300, 140, { id: 'tm', title: '跑步機 爬坡' }));
   const r = I.insightsOf({ activities: acts, profile: PROF, today: TODAY, weeks: 4 });
-  assert.equal(r.efficiency.runs.length, 8);
+  assert.equal(r.efficiency.runs.length, 8); assert.equal(r.efficiency.sensors, 'all');
+  // 胸帶的有 6 次以上：手腕的不算
+  const mixed = acts.map((a, i) => ({ ...a, hrSource: i < 6 ? 'strap' : 'wrist' }));
+  const m = I.insightsOf({ activities: mixed, profile: PROF, today: TODAY, weeks: 4 });
+  assert.equal(m.efficiency.sensors, 'strap-only'); assert.ok(m.efficiency.runs.every(x => x.hrSource === 'strap') && m.efficiency.runs.length === 6);
   assert.ok(r.efficiency.runs.every(x => x.from === 'laps' && x.points === 2));
   assert.equal(r.interactions.factors.length, 5);
 });

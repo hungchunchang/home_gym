@@ -15,7 +15,8 @@
 //   衝擊負荷  腳著地的衝擊，單位大約是「路跑一公里」：跑步一公里算 1、健行 0.5、走路 0.3，再加上每下降 100 公尺算 1；
 //             單車、游泳、划船、重訓不算（這幾樣的負擔在全身負荷那一軸）。這是經驗上的權重，不是量出來的
 // 強度分布：有每一圈的話一圈一圈看平均心率，沒有的話看整次的平均心率：低於 LT1 是輕鬆、LT1 到閾值心率是中等、閾值以上是高強度。
-// 有氧效率只用路跑：越野（trail）、跑步機、操場的配速不可比，不算；第一圈（心率還沒跟上）不算；有每一圈的話只用穩定的圈。
+// 有氧效率只用路跑：越野（trail）、跑步機、操場的配速不可比，不算；第一圈（心率還沒跟上）不算；有每一圈的話只用穩定的圈；
+// 胸帶量的有 6 次以上就只用胸帶的（手腕光學常黏在步頻上）。
 // 這個檔案只算，不讀寫、不連網路、不用 Node 專有的東西。
 import { ymd, parseYmd, addDays, mondayOf } from './read.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES } from './activity-format.mjs';
@@ -169,6 +170,9 @@ function efficiencyOf(runs, prof, weeksList) {
     per.push({ id: a.id, date: a.date, paceAtRef: Math.round(paceAtRef), ...(heat ? { heatAdjusted: Math.round(paceAtRef / (1 + heat.pct / 100)), heatPct: heat.pct } : {}),
       points: near.length, from: (a.laps || []).length ? 'laps' : 'whole', ...(a.hrSource ? { hrSource: a.hrSource } : {}), ...(a.hrSource && a.hrSource !== 'strap' ? { lowConfidence: true } : {}) });
   }
+  // 胸帶量的夠多（6 次以上）就只用胸帶的：手腕光學在間歇、步頻高的時候常黏在步頻上，會把雜訊拉大
+  const strapOnly = per.filter(x => x.hrSource === 'strap').length >= 6;
+  if (strapOnly) for (let i = per.length - 1; i >= 0; i--) if (per[i].hrSource !== 'strap') per.splice(i, 1);
   const val = x => (x.heatAdjusted != null ? x.heatAdjusted : x.paceAtRef);
   const weekly = weeksList.map(w => { const xs = per.filter(x => x.date >= w.from && x.date <= w.to); return { weekOf: w.from, count: xs.length, median: xs.length ? Math.round(median(xs.map(val))) : null }; });
   const center = median(per.map(val)), noise = per.length > 2 ? Math.round(sd(per.map(val)) || 0) : null;
@@ -179,7 +183,7 @@ function efficiencyOf(runs, prof, weeksList) {
     const diff = Math.round(median(recent) - median(before));
     trend = { recentMedian: Math.round(median(recent)), previousMedian: Math.round(median(before)), diffSec: diff, beyondNoise: noise != null && Math.abs(diff) > noise, faster: diff < 0 };
   }
-  return { refHr: ref, slopeSecPerBpm: round(slope, 2), runs: per, weekly, center: center == null ? null : Math.round(center), noiseSec: noise, trend };
+  return { refHr: ref, slopeSecPerBpm: round(slope, 2), sensors: strapOnly ? 'strap-only' : 'all', runs: per, weekly, center: center == null ? null : Math.round(center), noiseSec: noise, trend };
 }
 
 /* ---------- VDOT ---------- */
@@ -328,7 +332,7 @@ export function insightsText(r) {
   const a = r.acwr;
   L.push('', `急慢性負荷比：全身 ${a.systemic.ratio ?? '—'}（${FLAG[a.systemic.flag] || '資料不夠'}）、衝擊 ${a.impact.ratio ?? '—'}（${FLAG[a.impact.flag] || '資料不夠'}）`);
   const e = r.efficiency;
-  L.push('', `有氧效率（路跑、心率 ${e.refHr} 時的配速；熱修正後的優先）：中位數 ${mmss(e.center)}／公里，雜訊約 ±${e.noiseSec ?? '—'} 秒`);
+  L.push('', `有氧效率（路跑、心率 ${e.refHr} 時的配速；熱修正後的優先${e.sensors === 'strap-only' ? '；只用胸帶量的' : ''}）：中位數 ${mmss(e.center)}／公里，雜訊約 ±${e.noiseSec ?? '—'} 秒`);
   if (e.trend) L.push(`- 最近 4 週 ${mmss(e.trend.recentMedian)} vs 前 4 週 ${mmss(e.trend.previousMedian)}：${e.trend.diffSec > 0 ? '慢' : '快'} ${Math.abs(e.trend.diffSec)} 秒${e.trend.beyondNoise ? '（超過雜訊）' : '（在雜訊之內，還看不出變化）'}`);
   if (r.vdot.length) {
     L.push('', 'VDOT 階梯（最近半年，各距離最好的一次）');
