@@ -272,7 +272,7 @@ const THESAURUS = [
   { key: 'ex_666249934c', zh: ['前蹲舉', '頸前深蹲', '前槓深蹲'], en: ['front squat'], ja: ['フロントスクワット'] },
   { key: 'ex_e51071f994', zh: ['高腳杯深蹲', '酒杯深蹲', '杯式深蹲'], en: ['goblet squat'], ja: ['ゴブレットスクワット'] },
   { key: 'ex_9eb4ce985a', zh: ['徒手深蹲', '自體重深蹲'], en: ['bodyweight squat', 'air squat'], ja: ['自重スクワット', 'エアスクワット'] },
-  { key: 'ex_993155e277', zh: ['坐到站', '椅子深蹲', '椅子坐站', '坐站', '坐姿起立', '椅子起立', '起立坐下'], en: ['sit to stand', 'chair squat', 'chair stand'], ja: ['椅子からの立ち上がり', '椅子スクワット', 'チェアスクワット'] },
+  { key: 'ex_993155e277', zh: ['坐到站', '椅子深蹲', '椅子坐站', '椅上坐站', '坐站', '坐姿起立', '椅子起立', '起立坐下'], en: ['sit to stand', 'chair squat', 'chair stand'], ja: ['椅子からの立ち上がり', '椅子スクワット', 'チェアスクワット'] },
   { key: 'ex_0388f273dc', zh: ['靠牆坐', '靠牆蹲', '靠牆深蹲', '靠牆半蹲'], en: ['wall sit'], ja: ['ウォールシット', '空気椅子'] },
   { key: 'ex_56438487fa', zh: ['硬舉', '傳統硬舉'], en: ['deadlift', 'conventional deadlift'], ja: ['デッドリフト'] },
   { key: 'ex_4437fe926a', zh: ['羅馬尼亞硬舉', '羅馬尼亞式硬舉'], en: ['romanian deadlift', 'rdl'], ja: ['ルーマニアンデッドリフト'] },
