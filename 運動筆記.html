@@ -82,7 +82,7 @@ html { scrollbar-gutter: stable; }   /* 捲軸的位置一直留著：換到要�
 }
 /* 手機和窄螢幕：上面一條。左邊 ☰（點進去的頁面多一個「‹ 剛才那一頁」），中間是這一頁的名稱，右邊是帳號；選單從左邊滑出來 */
 #topbar { position: sticky; top: 0; z-index: 20; }
-.tb-in { height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 .35rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.tb-in { height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; padding: 0 .35rem; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tb-l, .tb-r { display: flex; align-items: center; min-width: 0; }
 .tb-r { justify-content: flex-end; }
 .tb-title { font-weight: 800; font-size: 1.05rem; text-align: center; max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -274,17 +274,18 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 @media (max-width: 899px) { .seg.seg-lang { display: flex; flex-direction: column; width: 100%; } .seg.seg-lang button { text-align: left; } }
 /* 手機：選項放不下一排時，字在按鈕裡換行（Extra large、Minutes when over a minute），不會有一個選項掉到下一排 */
 @media (max-width: 700px) { .seg:not(.seg-lang) { flex-wrap: nowrap; } .seg:not(.seg-lang) button { flex: 1 1 auto; min-width: 0; white-space: normal; text-wrap: balance; } }
-/* 電腦：帳號鈕左邊的語言鈕（樣子跟帳號鈕一樣；有帳號的網站才有）。手機：☰ 選單上面一排三個 */
+/* 電腦：帳號鈕左邊的語言鈕（樣子跟帳號鈕一樣；有帳號的網站才有）。手機：上面那一條、頭像左邊的地球鈕（見下面 .lang-mb） */
 .lang-mm { position: relative; margin-left: auto; }
 .lang-mm + #acct-d { margin-left: 0; }
 body:not(.has-acct) .lang-mm { display: none; }
 .lang-b { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
 .lang-b:hover { border-color: var(--ink); }
-.seg.dr-lang { display: none; }
-@media (max-width: 899px) {
-  .seg.dr-lang { display: flex; flex-wrap: nowrap; margin: .1rem .2rem .7rem; }
-  .seg.dr-lang button { flex: 1 1 0; min-width: 0; padding: .4rem .3rem; min-height: 2.6rem; }
-}
+/* 手機：上面那一條右邊、帳號（頭像）左邊的地球鈕，按了一樣是三個語言的選單。電腦上那一條不在；介紹頁也不放（跟電腦一樣） */
+.lang-mb { flex: 0 0 auto; }
+#lang-m { width: 2.6rem; }
+/* 右邊（地球鈕＋登入／頭像）放不下的時候不切掉「ログイン」，讓中間的標題和左邊的上一頁先縮 */
+body.landing .lang-mb { display: none; }
+@media (min-width: 900px) { .lang-mb { display: none; } }
 table.tbl { width: 100%; border-collapse: collapse; }
 .tbl th, .tbl td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl th { font-size: .86rem; color: var(--ink-2); font-weight: 700; white-space: nowrap; }
@@ -5869,16 +5870,18 @@ async function setLang(v) {
   langReloading = true;
   if (u.href === location.href) location.reload(); else location.replace(u.href);
 }
-/* 電腦：右上角帳號旁邊的語言鈕（有帳號的網站才有那一條）；手機：☰ 選單最下面 */
+/* 電腦：右上角帳號旁邊的語言鈕（有帳號的網站才有那一條）；手機：上面那一條、頭像左邊的地球鈕 */
 function mountLang() {
   const mm = MoreMenu(() => LANG_NAMES.map(([k, name]) => [name, () => setLang(k)]), { label: $t('語言') });
   mm.classList.add('lang-mm');
   const btn = mm.firstChild; btn.className = 'lang-b'; btn.id = 'lang-d';   // 不用 .acct：那是登入鈕（按了去登入）
   btn.replaceChildren(icon('globe', 18, 2), h('span', null, LANG_NAMES.find(x => x[0] === LANG)[1]));
   $('#acctbar').insertBefore(mm, $('#acct-d'));
-  const dr = h('div', { class: 'seg dr-lang', role: 'group', 'aria-label': $t('語言') },
-    LANG_NAMES.map(([k, name]) => h('button', { type: 'button', class: k === LANG ? 'on' : '', lang: LANG_TAG[k], 'aria-pressed': String(k === LANG), onclick: () => setLang(k) }, name)));
-  $('#tabs').before(dr);   // 在分頁上面：「說明」「設定」還是在最下面
+  const mb = MoreMenu(() => LANG_NAMES.map(([k, name]) => [(k === LANG ? '✓ ' : '') + name, () => setLang(k)]), { label: $t('語言') });
+  mb.classList.add('lang-mb');
+  const bm = mb.firstChild; bm.className = 'bar-btn'; bm.id = 'lang-m';   // 手機：只放地球圖示，現在的語言在選單裡打勾
+  bm.replaceChildren(icon('globe', 22, 2));
+  $('#acct-slot').insertBefore(mb, $('#acct-m'));
 }
 
 /* ---------- 提示、對話框、tooltip ---------- */
