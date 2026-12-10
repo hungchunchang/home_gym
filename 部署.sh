@@ -36,6 +36,7 @@ cp 404.html privacy.html terms.html docs.html _site/
 cp privacy.en.html privacy.ja.html terms.en.html terms.ja.html docs.ja.html _site/   # 英文、日文版（D23），網址是 /privacy.en、/privacy.ja…
 cp 圖示/動作庫.js _site/圖示/
 cp icons/* _site/
+cp pwa/* _site/   # 加到主畫面：manifest（三種語言）和 sw.js（沒網路也打得開網頁）
 cp 示範/*.mp4 示範/*.jpg _site/示範/
 if [ "$1" = "--no-deploy" ]; then
   echo "整理好了：_site/"
