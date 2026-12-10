@@ -1,6 +1,6 @@
 // 請 AI 排課表（D41 A）：「新增課表」最上面那一塊——沒登入只有「先登入」；登入了選 Claude／ChatGPT／Gemini，照三步連好（連上是看 /api/grants），
 // 一句話＋「複製，打開 Claude」，等課表送過來（等的時候才同步，後面的畫面不動），送到了變成「Claude 排好了」（還缺什麼、排到哪幾天、每次做什麼），
-// 課表上標「Claude 排的」；訓練計劃「課表做完了」的「請 AI 排下一份」；設定的「連接的 AI」。
+// 課表上標「Claude 排的」；訓練計劃「課表做完了」的「排課表」（打開新增課表，怎麼排自己選）；設定的「連接的 AI」。
 // 連接器是真的走一遍：本機的後端（server/dev.mjs，跑的是同一支 Worker，資料庫是這一次新開的暫存檔），在 Node 這邊扮演 AI 應用程式
 // （登記、/authorize、按「允許」、換通行證、叫 add_plan），帳號和資料都是假的；只連 127.0.0.1；瀏覽器是靜音的；
 // 「打開 Claude」不會真的開分頁（window.open 換成只記下網址），剪貼簿也換成只記下內容。
@@ -252,13 +252,13 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
     const hd = document.querySelector('#main .home-head');
     return { h1: hd.querySelector('h1').textContent, meta: hd.querySelector('.home-meta').textContent, btns: [...hd.querySelectorAll('button')].map(b => b.textContent) };
   }, { PAST });
-  check('H1 nothing on the calendar from today on, a plan done before: the home page says "課表做完了" (which plan, up to which day), with "請 AI 排下一份" as the big button and "選一份課表"',
-    done.h1 === '課表做完了' && done.meta === `${TITLE}・排到 ${md(PAST)}` && eq(done.btns, ['請 AI 排下一份', '選一份課表']), done);
+  check('H1 nothing on the calendar from today on, a plan done before: the home page says "課表做完了" (which plan, up to which day), with "排課表" as the big button (not an AI-only one) and "選一份課表"',
+    done.h1 === '課表做完了' && done.meta === `${TITLE}・排到 ${md(PAST)}` && eq(done.btns, ['排課表', '選一份課表']), done);
   fit = await shots('finished');
   check('H2 plan finished: fits at every width', fitsAll(fit), fit);
-  const next = await A.ev(async () => { await __t.click('請 AI 排下一份'); await __t.until(() => __t.modal()); await __t.idle(300); const s = __state(); await __closeAll(); await __t.click('選一份課表'); await __t.idle(300); return { s, hash: location.hash }; });
-  check('H3 "請 AI 排下一份" opens "新增課表" with the request ready for the AI used last; "選一份課表" picks a plan for today',
-    next.s.title === '新增課表' && /已連上\(on\)$/.test(next.s.chip) && next.hash === '#/plans/for/' + today, next);
+  const next = await A.ev(async () => { await __t.click('排課表'); await __t.until(() => __t.modal()); await __t.idle(300); const s = __state(); await __closeAll(); await __t.click('選一份課表'); await __t.idle(300); return { s, hash: location.hash }; });
+  check('H3 "排課表" opens "新增課表" where the person picks how: "請 AI 排課表" (ready for the AI used last) and "其他方式" with the four other ways; "選一份課表" picks a plan for today',
+    next.s.title === '新增課表' && /已連上\(on\)$/.test(next.s.chip) && next.s.other === '其他方式' && eq(next.s.ways, WAYS) && next.hash === '#/plans/for/' + today, next);
 
   check('Z1 no errors on the page', A.errs.length === 0, A.errs);
   await A.close(); await be.close();
