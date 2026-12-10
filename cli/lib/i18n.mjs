@@ -344,6 +344,25 @@ export const MESSAGES = [
   ['第 {0} 筆：{1}', 'Entry {0}: {1}', '{0} 件目：{1}'],
   ['第 {0} 項', 'Item {0}', '{0} 項目め'],
   ['第 {0} 筆', 'Entry {0}', '{0} 件目'],
+  /* 每一圈、天氣、心率從哪裡量的（activity-format.mjs）；成效分析和個人數字（insights.mjs、actions.mjs、home-gym.mjs） */
+  ['laps 要是每一圈一個物件的陣列。', 'laps must be a list with one object per lap.', 'laps はラップごとに1つのオブジェクトを並べた配列にしてください。'],
+  ['laps 最多 {0} 圈（收到 {1} 圈）。', 'laps can have at most {0} laps (got {1}).', 'laps は最大 {0} ラップまでです（{1} ラップ受け取りました）。'],
+  ['laps 第 {0} 圈不是一個物件。', 'Lap {0} in laps is not an object.', 'laps の {0} 番目のラップがオブジェクトではありません。'],
+  ['laps 第 {0} 圈的 {1} 要是 {2} 到 {3} 的數字（收到的是 {4}）。', 'In lap {0} of laps, {1} must be a number from {2} to {3} (got {4}).', 'laps の {0} 番目のラップの {1} は {2} から {3} までの数にしてください（受け取ったのは {4} です）。'],
+  ['laps 第 {0} 圈的 intensity 要是 {1} 其中一個。', 'In lap {0} of laps, intensity must be one of {1}.', 'laps の {0} 番目のラップの intensity は {1} のいずれかにしてください。'],
+  ['laps 第 {0} 圈沒有 durationSec（這一圈幾秒）。', 'Lap {0} in laps has no durationSec (its length in seconds).', 'laps の {0} 番目のラップに durationSec（そのラップの秒数）がありません。'],
+  ['weather 要是一個物件（例如 { "tempC": 24.6, "dewC": 21.2 }）。', 'weather must be an object (for example { "tempC": 24.6, "dewC": 21.2 }).', 'weather はオブジェクトにしてください（例：{ "tempC": 24.6, "dewC": 21.2 }）。'],
+  ['weather.{0} 要是 {1} 到 {2} 的數字（收到的是 {3}）。', 'weather.{0} must be a number from {1} to {2} (got {3}).', 'weather.{0} は {1} から {2} までの数にしてください（受け取ったのは {3} です）。'],
+  ['weather 至少要有 tempC（氣溫）。', 'weather needs at least tempC (the air temperature).', 'weather には少なくとも tempC（気温）が必要です。'],
+  ['hrSource 要是 {0} 其中一個（收到的是 {1}）。', 'hrSource must be one of {0} (got {1}).', 'hrSource は {0} のいずれかにしてください（受け取ったのは {1} です）。'],
+  ['請給要設定的數字，例如 { "hrMax": 194, "lthr": 173 }。', 'Give the figures to set, for example { "hrMax": 194, "lthr": 173 }.', '設定する数値を指定してください。例：{ "hrMax": 194, "lthr": 173 }'],
+  ['請寫要設定的數字，例如 home-gym profile set --hr-max 194 --lthr 173', 'Give the figures to set, for example home-gym profile set --hr-max 194 --lthr 173', '設定する数値を書いてください。例：home-gym profile set --hr-max 194 --lthr 173'],
+  ['不認得 {0}（可以設：{1}）。', 'Unknown figure {0} (these can be set: {1}).', '{0} は設定できません（設定できるもの：{1}）。'],
+  ['{0} 要是 {1} 到 {2} 的數字（收到的是 {3}）。', '{0} must be a number from {1} to {2} (got {3}).', '{0} は {1} から {2} までの数にしてください（受け取ったのは {3} です）。'],
+  ['LT1 心率（lt1Hr）要比閾值心率（lthr）低。', 'The LT1 heart rate (lt1Hr) must be lower than the threshold heart rate (lthr).', 'LT1 の心拍数（lt1Hr）は閾値心拍数（lthr）より低くしてください。'],
+  ['閾值心率（lthr）要比最大心率（hrMax）低。', 'The threshold heart rate (lthr) must be lower than the maximum heart rate (hrMax).', '閾値心拍数（lthr）は最大心拍数（hrMax）より低くしてください。'],
+  ['安靜心率（hrRest）要比最大心率（hrMax）低。', 'The resting heart rate (hrRest) must be lower than the maximum heart rate (hrMax).', '安静時心拍数（hrRest）は最大心拍数（hrMax）より低くしてください。'],
+  ['profile 後面可以接 set；不接就是看。用 home-gym help profile 看用法。', 'profile can be followed by set; on its own it shows the figures. See home-gym help profile.', 'profile のあとには set を付けられます。何も付けなければ数値を表示します。使い方は home-gym help profile で確認してください。'],
 ];
 
 /* 只用在填進去的值裡的字（運動的種類、活動表的欄位和單位）：單獨出現的時候是使用者的資料（例如活動名稱就叫「跑步」），不翻 */

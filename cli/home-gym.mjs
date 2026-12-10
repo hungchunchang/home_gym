@@ -10,6 +10,7 @@ import { fail, resolveSite, fetchMe, readAuth, notSignedIn, writeAuth, clearAuth
 import { planText, summaryText } from './lib/read.mjs';
 import { activitySummaryText } from './lib/activity-format.mjs';
 import { bestsText } from './lib/bests.mjs';
+import { insightsText } from './lib/insights.mjs';
 import * as A from './lib/actions.mjs';
 import { envLang, pickLang, tr, trDeep } from './lib/i18n.mjs';
 import { HELP_T } from './lib/help-i18n.mjs';
@@ -39,6 +40,8 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
   activities [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--type 種類] [--text]
                                     課表以外的運動（跑步、單車、游泳、划船、走路…）的紀錄（沒指定範圍就是最近 30 天）
   bests [--who 誰] [--type 種類] [--text]   個人最佳：每一種運動最遠、最久、最快的那一次，和每個訓練動作做得最好的那一組
+  insights [--who 誰] [--weeks N] [--text]  成效分析：兩軸負荷、強度分布、急慢性負荷比、有氧效率、VDOT 階梯、不同運動之間的影響
+  profile [--who 誰]                分析用的個人數字（最大心率、閾值心率…）：存著的，和實際用的（沒設的會估）
   prompt [--who 誰] [--days 14]     排課表要用的說明：課表的格式、動作庫、最近的紀錄（純文字，給 AI 看的）
 
 寫資料
@@ -56,6 +59,8 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
                                     記下動作的其他名稱（背蹲舉也叫深蹲）；--same-as 是說它跟動作庫裡的另一個動作是同一個
   exercises demo <動作的 id 或名稱> <YouTube 網址> [--from 時間] [--to 時間]   （或 --clear）
                                     動作的示範影片：一支 YouTube 影片，可以只播其中一段
+  profile set [--hr-max N] [--hr-rest N] [--lt1 N] [--lthr N] [--ref-hr N] [--threshold-pace 4:21]
+                                    設定自己的個人數字（寫 clear 是清掉那一個）
   activities check <檔案 或 ->      檢查活動資料（Garmin 的活動，或 activity/v1 的 JSON）有沒有寫對，不會存
   activities add <檔案 或 -> [--dry-run]
                                     把課表以外的運動記進我的帳號（同一筆再上傳一次是蓋掉舊的，不會變兩筆）；
@@ -185,6 +190,41 @@ note    替自己一筆做完的訓練寫筆記（心得、哪裡不舒服、下
   home-gym logs add 本週課表 --date 2026-12-02=1 --date 2026-12-05=2
   home-gym logs note --note 今天精神不錯，深蹲最後一組膝蓋有點緊 --item 椅子坐站=下次先不加重量
 `,
+  insights: `home-gym insights [--who 誰] [--weeks N] [--text]
+
+成效分析（從已經存著的活動和訓練紀錄算，最近 N 週，預設 12 週）：
+  每一週：各種運動的次數、時間、距離、負荷；兩軸負荷（全身：裝置的訓練負荷，沒有就用心率算 TRIMP；
+        衝擊：跑步每公里 1、健行 0.5、走路 0.3，加上每下降 100 公尺 1）；強度分布（輕鬆／中等／高強度的時間）；下肢重訓組數
+  急慢性負荷比：兩軸各自的「最近 7 天 ÷ 最近 28 天的週平均」，超過 1.3、1.5 或低於 0.8 會標出來
+  有氧效率：路跑換算成「參考心率下的配速」，有天氣的另外給熱修正後的；每週中位數、雜訊、最近 4 週和前 4 週比
+  VDOT 階梯：最近半年 5 公里、10 公里、半馬、全馬各自最好的一次全力（名稱像比賽，或平均心率接近閾值心率）
+  不同運動之間：跑步效率在「前 48 小時騎車、健行下坡、下肢重訓、硬的跑步、長跑」之後跟沒有的時候差多少（探索性）
+  Tanda：最近 8 週的週均跑量、平均配速，和估的全馬配速
+活動有每一圈的資料（laps）、天氣（weather）、心率來源（hrSource）的話會更準；個人數字用 home-gym profile set 設定。
+  --text：印成文字
+
+例子
+  home-gym insights --text
+  home-gym insights --weeks 26
+  home-gym insights --who 媽媽 --text
+`,
+  profile: `home-gym profile [--who 誰]
+home-gym profile set [--hr-max N] [--hr-rest N] [--lt1 N] [--lthr N] [--ref-hr N] [--threshold-pace 分:秒]
+
+分析（home-gym insights）用的個人數字。不加 set 是看：saved 是帳號裡存的，used 是分析實際用的（沒設的會從紀錄估，estimated 列出哪些是估的）。
+set 只改有寫的那幾個；寫 clear 是清掉那一個。
+  --hr-max   最大心率（沒設的話取最近一年活動的最高心率）
+  --hr-rest  安靜心率（沒設的話用 60）
+  --lt1      LT1（有氧閾值）心率：低於它算輕鬆（沒設的話用最大心率 × 0.78）
+  --lthr     閾值心率（LT2）：高於它算高強度（沒設的話用最大心率 × 0.89）
+  --ref-hr   有氧效率的參考心率（沒設的話用 140）
+  --threshold-pace  閾值配速，例如 4:21
+
+例子
+  home-gym profile
+  home-gym profile set --hr-max 194 --lthr 173 --lt1 150 --hr-rest 50
+  home-gym profile set --ref-hr clear
+`,
   bests: `home-gym bests [--who 誰] [--type 種類] [--text]
 
 個人最佳（PR／PB）。從已經存著的紀錄算，每一列都帶著是哪一天、哪一筆紀錄。
@@ -204,7 +244,7 @@ note    替自己一筆做完的訓練寫筆記（心得、哪裡不舒服、下
   home-gym bests --type running
   home-gym bests --who 媽媽 --type strength --text
 `,
-  activities: `home-gym activities [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--type 種類] [--text]
+  activities: `home-gym activities [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--type 種類] [--laps] [--text]
 home-gym activities check <檔案 或 ->
 home-gym activities add <檔案 或 -> [--dry-run]
 home-gym activities remove <id>
@@ -213,6 +253,7 @@ home-gym activities garmin-last
 課表以外的運動（跑步、單車、游泳、划船、走路、健行…）的紀錄，舊的在前面。每一筆是那一次運動的總結：日期、種類、多久、多遠、心率…，不存路線。
   沒指定範圍：最近 30 天。--days N：最近 N 天；--since／--until：日期範圍；--all：全部
   --type 種類：只看一種（running 跑步、cycling 單車、swimming 游泳、rowing 划船、walking 走路、hiking 健行、strength 重訓、cardio 有氧、yoga 瑜伽、other 其他）
+  --laps：每一筆帶著每一圈的數字（沒加只說有幾圈：lapCount）
   --text：印成文字（一行一筆：日期、種類、名稱、多久、多遠、配速或時速、平均心率）
 
 add     把活動記進我的帳號。檔案是 JSON：一筆活動、一個陣列，或 { "activities": [...] }；寫 - 是從標準輸入讀。三種寫法都收，可以混在一起：
@@ -254,8 +295,8 @@ garmin-last  Garmin 重訓每一組的資料上次匯入到哪裡：lastId 是�
 };
 
 /* ---------- 讀指令的選項 ---------- */
-const VALUE_FLAGS = new Set(['lang', 'site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'from', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as']);
-const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same', 'dry-run', 'clear']);
+const VALUE_FLAGS = new Set(['lang', 'site', 'who', 'since', 'until', 'days', 'weeks', 'room', 'to', 'from', 'date', 'done', 'note', 'item', 'log', 'type', 'add', 'remove', 'same-as', 'hr-max', 'hr-rest', 'lt1', 'lthr', 'ref-hr', 'threshold-pace']);
+const BOOL_FLAGS = new Set(['text', 'json', 'v1', 'no-open', 'all', 'help', 'replace', 'not-same', 'dry-run', 'clear', 'laps']);
 const MANY_FLAGS = new Set(['date', 'done', 'item', 'add', 'remove']);   // 可以寫好幾次的
 function parseArgs(argv) {
   const pos = [], flags = { date: [], done: [], item: [], add: [], remove: [] };
@@ -476,7 +517,7 @@ async function cmdActivities(pos, flags) {
   if (sub === 'remove') { out(await A.activityRemove(openSession(), { id: pos[1] }, CLI)); return; }
   if (sub === 'garmin-last') { out(await A.garminLast(openSession())); return; }
   if (sub != null) throw fail('usage', 'activities 後面可以接 check、add、remove 或 garmin-last；不接就是看紀錄。用 home-gym help activities 看用法。');
-  const opts = { who: flags.who, since: flags.since, until: flags.until, days: flags.days, all: flags.all, type: flags.type };
+  const opts = { who: flags.who, since: flags.since, until: flags.until, days: flags.days, all: flags.all, type: flags.type, laps: flags.laps === true };
   if (flags.text) text((await A.activitiesText(openSession(), opts, CLI)).text); else out(await A.activities(openSession(), opts, CLI));
 }
 /** activities add --dry-run：只印「會寫多少」 */
@@ -509,6 +550,22 @@ function dryRunTextT(r) {
 async function cmdBests(flags) {
   const res = await A.bests(openSession(), { who: flags.who, type: flags.type }, CLI);
   if (flags.text) text(bestsText(res)); else out(res);
+}
+async function cmdInsights(flags) {
+  const res = await A.insights(openSession(), { who: flags.who, weeks: flags.weeks }, CLI);
+  if (flags.text) text((res.who.me ? '' : `（${res.who.name}）\n`) + insightsText(res)); else out(res);
+}
+/** 閾值配速：4:21 或秒數 */
+const paceArg = v => { const m = String(v).match(/^(\d{1,2}):([0-5]\d)$/); return m ? Number(m[1]) * 60 + Number(m[2]) : v; };
+async function cmdProfile(pos, flags) {
+  if (pos[0] === 'set') {
+    const map = { 'hr-max': 'hrMax', 'hr-rest': 'hrRest', lt1: 'lt1Hr', lthr: 'lthr', 'ref-hr': 'refHr', 'threshold-pace': 'thresholdPaceSecPerKm' }, fields = {};
+    for (const [f, k] of Object.entries(map)) if (flags[f] != null) fields[k] = flags[f] === 'clear' ? null : f === 'threshold-pace' ? paceArg(flags[f]) : flags[f];
+    out(await A.athleteSet(openSession(), fields, CLI));
+    return;
+  }
+  if (pos[0] != null) throw fail('usage', 'profile 後面可以接 set；不接就是看。用 home-gym help profile 看用法。');
+  out(await A.athlete(openSession(), { who: flags.who }));
 }
 async function cmdSummary(flags) {
   const res = await A.summary(openSession(), { who: flags.who, weeks: flags.weeks }, CLI);
@@ -556,6 +613,8 @@ async function main(argv) {
     case 'day': return cmdDay(flags);
     case 'activities': return cmdActivities(pos, flags);
     case 'bests': return cmdBests(flags);
+    case 'insights': return cmdInsights(flags);
+    case 'profile': return cmdProfile(pos, flags);
     case 'prompt': return cmdPrompt(flags);
     default: throw fail('usage', `沒有「${cmd}」這個指令。用 home-gym --help 看有哪些指令。`);
   }
