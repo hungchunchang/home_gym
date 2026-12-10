@@ -45,6 +45,7 @@ const SPEC = {
   promptLib: { at: '  let t = PROMPT_HEAD;', lines: 8 },                                                                        // 提示詞裡「動作庫裡已有的動作」那一段
 };
 function pageBlock(html, name, sp) {
+  html = html.replace(/\nconst EXN = \(\(\) => \{\n[\s\S]*?\n\}\)\(\);\n/, '\n');   // 網頁裡那一份 exercise-names.mjs（整個檔案抄過去的）不算：它自己有 str、normId，跟這裡要找的一樣
   const i = html.indexOf('\n' + sp.at);
   if (i < 0) throw new Error(`網頁裡找不到「${name}」（那一段的開頭應該是 ${JSON.stringify(sp.at)}）`);
   if (html.indexOf('\n' + sp.at, i + 1) >= 0) throw new Error(`網頁裡「${name}」的開頭出現不只一次`);
