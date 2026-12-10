@@ -9,6 +9,7 @@ import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exer
 import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf } from './bests.mjs';
+import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
 import { settingLang } from './i18n.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
 import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
@@ -375,7 +376,7 @@ export async function day(session, { date, who } = {}, { cli = false } = {}) {
   return { who: whoOut(p), date: d, weekday: '週' + WEEKDAY[parseYmd(d).getDay()], today,
     planned: se ? { planId: plan.id, planTitle: plan.title, ...(plan.notes ? { notes: plan.notes } : {}), sessionId: se.id, sessionTitle: se.title, items: se.items } : null,
     logs: pickLogs(canonLogs(lg.records, exMap), { since: d, until: d, today }).map(logOut),
-    activities: pickActivities(ac.records, { since: d, until: d, today }).map(activityOut),
+    activities: pickActivities(ac.records, { since: d, until: d, today }).map(a => activityOut(a)),
     notes: nt.records.filter(n => n.date === d && typeof n.text === 'string' && n.text.trim()).sort((a, b) => String(a.at).localeCompare(String(b.at)))   // 那一天另外寫的文字筆記（訓練時寫的在 logs 裡）
       .map(n => ({ exerciseId: n.exerciseId, exercise: (exMap.get(n.exerciseId) || {}).name || n.exerciseId, text: n.text })) };
 }
@@ -511,7 +512,7 @@ async function activitiesOf(session, opts, cli) {
 }
 export async function activities(session, opts = {}, { cli = false } = {}) {
   const { who, list } = await activitiesOf(session, opts, cli);
-  return { who: whoOut(who), count: list.length, activities: list.map(activityOut) };
+  return { who: whoOut(who), count: list.length, activities: list.map(a => activityOut(a, { laps: opts.laps === true })) };
 }
 /** 同一段紀錄寫成文字（一行一筆） */
 export async function activitiesText(session, opts = {}, { cli = false } = {}) {
@@ -605,6 +606,41 @@ export async function bests(session, { who, type } = {}, { cli = false } = {}) {
   const [lg, ac, ex] = await Promise.all([strength ? loadStore(session, p.uid, 'logs') : none, loadStore(session, p.uid, 'activities'), strength ? loadStore(session, p.uid, 'exercises') : none]);
   // 本人說是同一個動作的（sameAs）一起比：最佳只有一列，掛在那個動作的名字下
   return { who: whoOut(p), ...bestsOf({ logs: canonLogs(lg.records, mapOf(ex.records)), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records }) };
+}
+
+/* ---------- 成效分析和個人數字（最大心率、閾值心率…） ---------- */
+/** 帳號裡存的個人數字（users/{uid}/kv/athlete）；沒有是 {} */
+async function loadAthlete(session, uid) {
+  const d = await session.getDoc(`users/${uid}/kv/athlete`);
+  if (!d || typeof d.d !== 'string') return {};
+  try { const o = JSON.parse(d.d); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+/** 個人數字：帳號裡存的（saved），和分析實際用的（used：沒設的從紀錄估，estimated 列出哪些是估的） */
+export async function athlete(session, { who } = {}) {
+  const p = await target(session, who);
+  const [saved, ac] = await Promise.all([loadAthlete(session, p.uid), loadStore(session, p.uid, 'activities')]);
+  return { who: whoOut(p), saved, used: profileOf(saved, ac.records, session.today()) };
+}
+/** 設定自己的個人數字：只改給的那幾個；給 null 是清掉那一個 */
+export async function athleteSet(session, fields = {}, { cli = false } = {}) {
+  const me = session.uid, current = await loadAthlete(session, me);
+  if (!fields || typeof fields !== 'object' || !Object.keys(fields).length) throw fail('usage', cli ? '請寫要設定的數字，例如 home-gym profile set --hr-max 194 --lthr 173' : '請給要設定的數字，例如 { "hrMax": 194, "lthr": 173 }。');
+  const { updatedAt, ...cur } = current, v = validateProfile(fields, cur);
+  if (v.errors.length) throw fail('invalid', v.errors.join('\n'));
+  const saved = { ...v.profile, updatedAt: session.today() };
+  await session.commit([{ set: `users/${me}/kv/athlete`, data: { id: 'athlete', d: JSON.stringify(saved), _u: Date.now() }, serverTime: ['_s'] }]);
+  return { saved };
+}
+/** 成效分析：兩軸負荷、強度分布、急慢性負荷比、有氧效率、VDOT 階梯、不同運動之間、Tanda（見 insights.mjs） */
+export async function insights(session, { who, weeks } = {}, { cli = false } = {}) {
+  const n = weeks == null || weeks === '' ? 12 : intArg(weeks, 'weeks', 1, 52, cli), p = await target(session, who);
+  const [ac, lg, ex, saved] = await Promise.all([loadStore(session, p.uid, 'activities'), loadStore(session, p.uid, 'logs'), loadStore(session, p.uid, 'exercises'), loadAthlete(session, p.uid)]);
+  return { who: whoOut(p), ...insightsOf({ activities: ac.records, logs: canonLogs(lg.records, mapOf(ex.records)), profile: saved, today: session.today(), weeks: n }) };
+}
+/** 成效分析寫成給人看的文字 */
+export async function insightsText(session, opts = {}, o = {}) {
+  const r = await insights(session, opts, o);
+  return { who: r.who, text: (r.who.me ? '' : `（${r.who.name}）\n`) + insightsTextOf(r) };
 }
 
 /* ---------- 動作的其他名稱 ---------- */

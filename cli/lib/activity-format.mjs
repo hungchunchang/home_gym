@@ -1,6 +1,6 @@
 // 課表以外的運動（跑步、單車、游泳、划船、走路…）的紀錄：長什麼樣子、怎麼從 Garmin 的紀錄轉過來、怎麼檢查、怎麼整理給人看。
 //
-// 一筆紀錄（activity/v1）只記「這一次運動的總結」，不記路線、每一圈、每一秒的數字。
+// 一筆紀錄（activity/v1）主要記「這一次運動的總結」；可以多帶每一圈的數字（laps）、天氣、心率從哪裡量的，不記路線和每一秒的數字。
 // 每一種運動都有的欄位：
 //   id          garmin-<Garmin 的活動代號>（同一筆再上傳一次會蓋掉舊的，不會變兩筆）；別的來源有代號的是 <來源>-<代號>；都沒有的是 act_ 開頭的隨機代號
 //   date        哪一天開始的（當地日期，YYYY-MM-DD）
@@ -11,6 +11,10 @@
 //   durationSec 花了幾秒（一定要有，大於 0）
 //   note（筆記）、source（哪裡來的：garmin、strava、apple、manual…）、sourceId、addedAt（什麼時候加進來的）
 //   logId       這一次重訓每一組的資料記在哪一筆訓練紀錄（Garmin 的重訓帶著 exerciseSets 匯入的時候才有；見 garmin-sets.mjs）
+//   laps        每一圈（可以沒有）：[{ durationSec, distanceM?, avgHr?, maxHr?, avgCadence?, elevGainM?, elevLossM?, avgPowerW?, intensity? }]，
+//               Garmin 的 lapDTOs（活動的 splits）原樣給也收；最多 LAP_MAX 圈。分析（insights.mjs）用它挑「穩定的那幾圈」
+//   weather     那時候的天氣（可以沒有）：{ tempC, dewC?, humidity?, windMs?, station?, source? }，例如氣象站的逐時實測
+//   hrSource    心率從哪裡量的（可以沒有）：strap（胸帶）、wrist（手腕光學）、arm（手臂光學）、other
 //   加上 ACTIVITY_TABLE.common 的數字（心率、熱量、多累…）
 // 每一種運動自己才有的數字（距離、步頻、泳池長度…）寫在 ACTIVITY_TABLE.types[種類].fields；不是那一種運動的欄位不存。
 // 配速、時速這種「算得出來」的數字不存，要給人看的時候才算（ACTIVITY_TABLE.types[種類].derived）。
@@ -197,6 +201,86 @@ function fromRow(r) {
   };
 }
 
+/* ---------- 每一圈、天氣、心率從哪裡量的（都可以沒有） ---------- */
+export const LAP_MAX = 300;   // 一筆活動最多存幾圈
+export const LAP_INTENSITIES = ['active', 'rest', 'warmup', 'cooldown', 'interval', 'recovery'];
+export const HR_SOURCES = ['strap', 'wrist', 'arm', 'other'];
+const HR_SOURCE_NAMES = { strap: '胸帶', wrist: '手腕', arm: '手臂', other: '其他' };
+/** 一圈可以有的數字（跟活動一樣的範圍） */
+const LAP_FIELDS = {
+  durationSec: num('時間', '秒', 0, 864000, 0, 'Duration of the lap in seconds.'),
+  distanceM: DIST, avgHr: ACTIVITY_TABLE.common.avgHr, maxHr: ACTIVITY_TABLE.common.maxHr,
+  avgCadence: num('平均步頻／迴轉數', '／分', 0, 400, 0, 'Average cadence (steps or revolutions per minute).'),
+  elevGainM: GAIN, elevLossM: LOSS, avgPowerW: POWER,
+};
+export const WEATHER_FIELDS = {
+  tempC: num('氣溫', '°C', -50, 60, 1, 'Air temperature in °C.'),
+  dewC: num('露點', '°C', -60, 40, 1, 'Dew point in °C.'),
+  humidity: num('相對濕度', '%', 0, 100, 0, 'Relative humidity in percent.'),
+  windMs: num('風速', '公尺／秒', 0, 80, 1, 'Wind speed in metres per second.'),
+};
+/** Garmin 的一圈（lapDTOs 裡的一個）→ 我們的一圈（還沒檢查） */
+const lapFromGarmin = l => ({
+  durationSec: first(l.duration, l.elapsedDuration, l.movingDuration), distanceM: l.distance, avgHr: l.averageHR, maxHr: l.maxHR,
+  avgCadence: first(l.averageRunCadence, l.averageBikeCadence, l.averageRunningCadenceInStepsPerMinute), elevGainM: l.elevationGain, elevLossM: l.elevationLoss,
+  avgPowerW: l.averagePower, intensity: str(l.intensityType).toLowerCase() || undefined,
+});
+/** 給進來的那一筆身上的每一圈：laps（我們的寫法），或 Garmin 的 lapDTOs（也可以是 { lapDTOs: [...] }） */
+function rawLaps(raw) {
+  if (Array.isArray(raw.laps)) return { list: raw.laps, garmin: false };
+  const g = Array.isArray(raw.lapDTOs) ? raw.lapDTOs : isObj(raw.lapDTOs) && Array.isArray(raw.lapDTOs.lapDTOs) ? raw.lapDTOs.lapDTOs : isObj(raw.splits) && Array.isArray(raw.splits.lapDTOs) ? raw.splits.lapDTOs : null;
+  return g ? { list: g, garmin: true } : raw.laps == null ? null : { bad: true };
+}
+/**
+ * 每一圈、天氣、心率從哪裡量的：檢查好放進 rec。strict（自己寫的 activity/v1）寫錯要說，從 Garmin 轉過來的怪怪的值就不留。
+ * problems 收「寫錯了」的話（加進 errors），回傳 rec。
+ */
+function extrasInto(rec, raw, strict, problems) {
+  const got = rawLaps(raw);
+  if (got && got.bad) problems.push('laps 要是每一圈一個物件的陣列。');
+  else if (got) {
+    if (got.list.length > LAP_MAX) problems.push(`laps 最多 ${LAP_MAX} 圈（收到 ${got.list.length} 圈）。`);
+    else {
+      const laps = [];
+      got.list.forEach((l0, i) => {
+        if (!isObj(l0)) { if (strict) problems.push(`laps 第 ${i + 1} 圈不是一個物件。`); return; }
+        const l = got.garmin ? lapFromGarmin(l0) : l0, lap = {};
+        for (const [f, spec] of Object.entries(LAP_FIELDS)) {
+          if (!has(l[f])) continue;
+          const v = typeof l[f] === 'boolean' ? NaN : Number(l[f]);
+          if (Number.isFinite(v) && v >= spec.min && v <= spec.max) { if (v !== 0) lap[f] = round(v, spec.digits); }
+          else if (strict) problems.push(`laps 第 ${i + 1} 圈的 ${f} 要是 ${spec.min} 到 ${spec.max} 的數字（收到的是 ${JSON.stringify(l[f])}）。`);
+        }
+        const it = str(l.intensity).toLowerCase();
+        if (it && LAP_INTENSITIES.includes(it)) lap.intensity = it;
+        else if (it && strict) problems.push(`laps 第 ${i + 1} 圈的 intensity 要是 ${LAP_INTENSITIES.join('、')} 其中一個。`);
+        if (!lap.durationSec) { if (strict) problems.push(`laps 第 ${i + 1} 圈沒有 durationSec（這一圈幾秒）。`); return; }
+        laps.push(Object.fromEntries(Object.keys(LAP_FIELDS).concat('intensity').filter(k => has(lap[k])).map(k => [k, lap[k]])));
+      });
+      if (laps.length) rec.laps = laps;
+    }
+  }
+  if (raw.weather != null) {
+    if (!isObj(raw.weather)) problems.push('weather 要是一個物件（例如 { "tempC": 24.6, "dewC": 21.2 }）。');
+    else {
+      const w = {};
+      for (const [f, spec] of Object.entries(WEATHER_FIELDS)) {
+        if (!has(raw.weather[f])) continue;
+        const v = typeof raw.weather[f] === 'boolean' ? NaN : Number(raw.weather[f]);
+        if (Number.isFinite(v) && v >= spec.min && v <= spec.max) w[f] = round(v, spec.digits);
+        else if (strict) problems.push(`weather.${f} 要是 ${spec.min} 到 ${spec.max} 的數字（收到的是 ${JSON.stringify(raw.weather[f])}）。`);
+      }
+      for (const f of ['station', 'source']) { const t = [...str(raw.weather[f])].slice(0, 40).join(''); if (t) w[f] = t; }
+      if (has(w.tempC)) rec.weather = w;
+      else if (Object.keys(w).length && strict) problems.push('weather 至少要有 tempC（氣溫）。');
+    }
+  }
+  const hs = str(raw.hrSource).toLowerCase();
+  if (hs && HR_SOURCES.includes(hs)) rec.hrSource = hs;
+  else if (hs && strict) problems.push(`hrSource 要是 ${HR_SOURCES.join('、')} 其中一個（收到的是 ${JSON.stringify(raw.hrSource)}）。`);
+  return rec;
+}
+
 /* ---------- 檢查 ---------- */
 const round = (n, d) => { const m = 10 ** d; return Math.round(n * m) / m; };
 /** 當地時間：收 YYYY-MM-DD HH:MM[:SS]、中間是 T 的、後面帶小數秒的；回 YYYY-MM-DDTHH:MM:SS，不是這種寫法回 null */
@@ -279,6 +363,10 @@ export function validateActivities(input, { today = ymd() } = {}) {
     if (sourceId) rec.sourceId = sourceId;
     if (kind === 'garmin' && !sourceId) errors.push(`${where()}：沒有 Garmin 的活動代號（activityId）。`);
     if (strict && has(raw.id) && /^[A-Za-z0-9_-]{1,64}$/.test(str(raw.id))) rec.id = str(raw.id);
+    // 每一圈、天氣、心率從哪裡量的（都可以沒有）
+    const extra = [];
+    extrasInto(rec, raw, strict, extra);
+    for (const m of extra) errors.push(`${where()}：${m}`);
     // Garmin 每一組的資料（重訓）：陣列，或 { exerciseSets: [...] }
     const sets = raw.exerciseSets;
     if (sets != null && !Array.isArray(sets) && !(isObj(sets) && Array.isArray(sets.exerciseSets))) errors.push(`${where()}：exerciseSets 要是 Garmin 給的每一組的資料（一個陣列，或 { "exerciseSets": [...] }）。`);
@@ -290,7 +378,7 @@ export function validateActivities(input, { today = ymd() } = {}) {
 /* ---------- 認出同一筆、要存的整筆資料 ---------- */
 /** 有來源代號的，同一個代號就是同一筆；沒有的（自己講的），同一天、同一種、同時間、一樣久、一樣遠就當作同一筆 */
 export const activityKey = a => (a.sourceId ? `${a.source}:${a.sourceId}` : `~${a.date}|${a.type}|${a.startedAt || ''}|${a.durationSec}|${a.distanceM || 0}`);
-const FIELDS = ['id', 'date', 'startedAt', 'type', 'sport', 'title', 'durationSec', ...EXTRA_FIELDS, ...Object.keys(ACTIVITY_TABLE.common), 'note', 'source', 'sourceId', 'logId', 'addedAt'];
+const FIELDS = ['id', 'date', 'startedAt', 'type', 'sport', 'title', 'durationSec', ...EXTRA_FIELDS, ...Object.keys(ACTIVITY_TABLE.common), 'hrSource', 'weather', 'laps', 'note', 'source', 'sourceId', 'logId', 'addedAt'];
 const ordered = a => Object.fromEntries(FIELDS.filter(f => has(a[f])).map(f => [f, a[f]]));
 const randomId = () => 'act_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 /**
@@ -299,7 +387,7 @@ const randomId = () => 'act_' + Date.now().toString(36) + Math.random().toString
  *   existing  帳號裡已經有的活動紀錄
  *   now       現在（Date）
  * 回傳 { records: [要寫的整筆資料], added: [新增的], updated: [蓋掉舊的], unchanged: [跟原本一模一樣、不用寫的], ids: [跟 checked 一一對應：每一筆存成哪個 id] }
- * 蓋掉舊的那一筆的時候，舊的上面有、新的沒有的筆記和 rpe／feel 會留著（那是本人後來自己寫的）；接到哪一筆訓練紀錄（logId）也是。
+ * 蓋掉舊的那一筆的時候，舊的上面有、新的沒有的筆記和 rpe／feel 會留著（那是本人後來自己寫的）；接到哪一筆訓練紀錄（logId）、每一圈、天氣、心率從哪裡量的也是（只帶總結的再傳一次，不會把細節洗掉）。
  */
 export function activityWrites(checked, existing, now = new Date()) {
   const byKey = new Map(), byId = new Map();
@@ -308,7 +396,7 @@ export function activityWrites(checked, existing, now = new Date()) {
   for (const a of checked) {
     const old = (a.id && byId.get(a.id)) || byKey.get(activityKey(a)) || null;
     const id = old ? old.id : a.id || (a.sourceId ? `${a.source}-${a.sourceId}`.replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 64) : randomId());
-    const keep = old ? Object.fromEntries(['note', 'rpe', 'feel', 'logId'].filter(f => !has(a[f]) && has(old[f])).map(f => [f, old[f]])) : {};
+    const keep = old ? Object.fromEntries(['note', 'rpe', 'feel', 'logId', 'laps', 'weather', 'hrSource'].filter(f => !has(a[f]) && has(old[f])).map(f => [f, old[f]])) : {};
     ids.push(id);
     out.set(id, { rec: ordered({ ...a, ...keep, id, addedAt: old && old.addedAt ? old.addedAt : now.toISOString() }), old });   // 同一批裡重複的：留後面那一筆
   }
@@ -342,8 +430,11 @@ export function derivedText(a) {
   if (v == null) return '';
   return d.kind === 'speed' ? `${d.label} ${v} ${d.unit}` : `${d.label} ${durationText(v)}${d.unit}`;
 }
-/** 一筆紀錄給出去的樣子：多一個星期幾和算出來的配速／時速，欄位照固定的順序 */
-export const activityOut = a => { const { id, date, ...rest } = ordered(a); return { id, date, weekday: '週' + WD[parseYmd(a.date).getDay()], ...rest, ...derivedOf(a) }; };
+/** 一筆紀錄給出去的樣子：多一個星期幾和算出來的配速／時速，欄位照固定的順序。每一圈預設只給圈數（lapCount），laps: true 才整份給 */
+export const activityOut = (a, { laps = false } = {}) => {
+  const { id, date, laps: L, ...rest } = ordered(a);
+  return { id, date, weekday: '週' + WD[parseYmd(a.date).getDay()], ...rest, ...derivedOf(a), ...(Array.isArray(L) && L.length ? (laps ? { laps: L } : { lapCount: L.length }) : {}) };
+};
 /** 1:05:30、30:05 這種寫法 */
 export function durationText(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), pad = n => String(n).padStart(2, '0');
@@ -362,7 +453,9 @@ export function activityText(a) {
   parts.push(durationText(a.durationSec));
   if (a.distanceM) parts.push(distanceText(a.distanceM));
   if (derivedText(a)) parts.push(derivedText(a));
-  if (a.avgHr) parts.push(`平均心率 ${a.avgHr}`);
+  if (a.avgHr) parts.push(`平均心率 ${a.avgHr}${a.hrSource ? `（${HR_SOURCE_NAMES[a.hrSource] || a.hrSource}）` : ''}`);
+  if (a.weather && has(a.weather.tempC)) parts.push(`${a.weather.tempC}°C${has(a.weather.dewC) ? `／露點 ${a.weather.dewC}°C` : ''}`);
+  if (Array.isArray(a.laps) && a.laps.length) parts.push(`${a.laps.length} 圈`);
   return '- ' + parts.join('　') + (a.note ? `　筆記：${String(a.note).replace(/\s+/g, ' ')}` : '');
 }
 const tally = list => ({ count: list.length, durationSec: list.reduce((n, a) => n + (a.durationSec || 0), 0), distanceM: list.reduce((n, a) => n + (a.distanceM || 0), 0) });
