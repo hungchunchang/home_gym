@@ -23,7 +23,7 @@ const G_RIDE = { activityId: 90000000003, activityName: '河堤', startTimeLocal
 const G_ROW = { activityId: 90000000004, activityName: '划船機', startTimeLocal: '2026-12-03 20:10:00', activityType: { typeKey: 'indoor_rowing' }, distance: 5000, duration: 1320, strokes: 540, avgStrokeCadence: 24.6, avgPower: 120, steps: 0 };
 
 test('匯出的東西', () => {
-  assert.deepEqual(Object.keys(F).sort(), ['ACTIVITY_SCHEMA', 'ACTIVITY_TABLE', 'ACTIVITY_TYPES', 'MAX_ACTIVITIES', 'TYPE_NAMES', 'activitiesFromText', 'activityKey', 'activityOut', 'activitySummary',
+  assert.deepEqual(Object.keys(F).sort(), ['ACTIVITY_SCHEMA', 'ACTIVITY_TABLE', 'ACTIVITY_TYPES', 'HR_SOURCES', 'LAP_INTENSITIES', 'LAP_MAX', 'MAX_ACTIVITIES', 'TYPE_NAMES', 'WEATHER_FIELDS', 'activitiesFromText', 'activityKey', 'activityOut', 'activitySummary',
     'activitySummaryText', 'activityText', 'activityWrites', 'derivedOf', 'derivedText', 'distanceText', 'durationText', 'fieldDocs', 'fieldsOf', 'garminType', 'pickActivities', 'typeOf', 'validateActivities']);
   assert.equal(F.ACTIVITY_SCHEMA, 'activity/v1');
 });
@@ -225,4 +225,41 @@ test('最近幾週的整理', () => {
   assert.deepEqual(s.weeks[1].byType, { running: { count: 1, durationSec: 1200, distanceM: 3000 } });
   assert.equal(F.activitySummary([], { weeks: 4, today: TODAY }).count, 0);
   assert.equal(F.activitySummaryText(s), ['其他運動', '- 總共 5 次、2:50:35、44.51 公里', '- 2026-11-30 那一週：跑步 1 次、30:35、5.01 公里；單車 1 次、1:13:00、30.5 公里；游泳 1 次、25:00、1 公里；划船 1 次、22:00、5 公里', '- 2026-12-07 那一週：跑步 1 次、20:00、3 公里'].join('\n'));
+});
+
+/* ---------- 每一圈、天氣、心率從哪裡量的 ---------- */
+const G_LAPS = { lapDTOs: [
+  { distance: 1000, duration: 418.2, averageHR: 130, maxHR: 138, averageRunCadence: 142, elevationGain: 3, elevationLoss: 0, intensityType: 'WARMUP' },
+  { distance: 600, duration: 163.4, averageHR: 163, averageRunCadence: 169, intensityType: 'INTERVAL', averagePower: 0 },
+  { distance: 0, duration: 90, averageHR: 141, intensityType: 'RECOVERY' },
+  { distance: 900, duration: 0, averageHR: 150 },   // 沒有時間：不留
+] };
+test('Garmin 的 lapDTOs 變成每一圈；沒量到的 0 不留、沒有時間的那一圈不留', () => {
+  const a = one({ ...G_RUN, ...G_LAPS });
+  assert.deepEqual(a.laps, [
+    { durationSec: 418, distanceM: 1000, avgHr: 130, maxHr: 138, avgCadence: 142, elevGainM: 3, intensity: 'warmup' },
+    { durationSec: 163, distanceM: 600, avgHr: 163, avgCadence: 169, intensity: 'interval' },
+    { durationSec: 90, avgHr: 141, intensity: 'recovery' },
+  ]);
+  assert.deepEqual(one({ ...G_RUN, lapDTOs: { lapDTOs: G_LAPS.lapDTOs.slice(0, 1) } }).laps.length, 1);   // splits 端點原樣（包在 { lapDTOs } 裡）
+});
+test('天氣、心率從哪裡量的：收好的就存；activity/v1 寫錯要說，Garmin 的就不留', () => {
+  const a = one({ ...G_RUN, weather: { tempC: 24.64, dewC: 21.2, humidity: 81, windMs: 2.24, station: '466920 臺北', source: 'cwa', extra: 1 }, hrSource: 'STRAP' });
+  assert.deepEqual(a.weather, { tempC: 24.6, dewC: 21.2, humidity: 81, windMs: 2.2, station: '466920 臺北', source: 'cwa' });
+  assert.equal(a.hrSource, 'strap');
+  assert.equal(one({ ...G_RUN, hrSource: 'chest', weather: { tempC: 99 } }).hrSource, undefined);
+  const r = check({ type: 'running', date: TODAY, durationSec: 600, hrSource: 'chest', weather: { dewC: 10 }, laps: [{ durationSec: 'x' }, 5] });
+  assert.equal(r.activities.length, 0);
+  assert.ok(r.errors.some(e => /hrSource/.test(e)) && r.errors.some(e => /weather 至少要有 tempC/.test(e)) && r.errors.some(e => /laps 第 1 圈的 durationSec/.test(e)) && r.errors.some(e => /laps 第 2 圈不是一個物件/.test(e)), r.errors);
+  assert.ok(check({ type: 'running', date: TODAY, durationSec: 600, laps: 'x' }).errors.some(e => /laps 要是/.test(e)));
+  assert.ok(check({ type: 'running', date: TODAY, durationSec: 600, laps: Array(F.LAP_MAX + 1).fill({ durationSec: 1 }) }).errors.some(e => /最多/.test(e)));
+});
+test('再傳一次只有總結的同一筆：每一圈、天氣、心率從哪裡量的留著；給出去預設只說幾圈', () => {
+  const first = F.activityWrites([one({ ...G_RUN, ...G_LAPS, hrSource: 'strap', weather: { tempC: 22 } })], [], new Date('2026-12-09T00:00:00Z')).records[0];
+  const again = F.activityWrites([one(G_RUN)], [first], new Date('2026-12-10T00:00:00Z'));
+  assert.equal(again.unchanged.length, 1);
+  const out = F.activityOut(first);
+  assert.equal(out.lapCount, 3); assert.equal(out.laps, undefined); assert.equal(out.hrSource, 'strap');
+  assert.equal(F.activityOut(first, { laps: true }).laps.length, 3);
+  assert.match(F.activityText(first), /平均心率 142（胸帶）　22°C　3 圈/);
 });

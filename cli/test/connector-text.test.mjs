@@ -62,8 +62,8 @@ test('以後要帶出「這個人已經說過的」：交給 known 就多一段�
   assert.equal(intakeText(), intakeText({}));
 });
 
-test('二十個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
-  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_exercise_names', 'save_plan_needs', 'set_exercise_demo']);
+test('二十二個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
+  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_demo']);
   assert.ok(toolList().every(t => !('run' in t) && !('say' in t) && !('fails' in t)));
   const add = tool('add_plan').description, guide = tool('get_guide').description;
   for (const s of ['first and only call', 'no other tool has to be called before it', 'names are matched to the exercises already in the person\'s library', 'ask the person for whatever is missing instead of making it up', 'say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check)', 'begins with one line saying whether the plan was saved', 'doctor, physical therapist or qualified coach']) assert.ok(add.includes(s), s);
@@ -157,4 +157,15 @@ test('add_plan 的結果：課表還缺什麼（M15，跟網頁編輯課表最�
   for (const s of ['add_plan also checks the plan the way the app does', 'at least one strength and one balance exercise', 'at most 15 repetitions and at most 3 sets per strength exercise', 'strength on 2 to 3 different days a week, every session on a day of the week', 'how heavy (weightKg) or, without a weight, how tiring it should feel (note)', 'sessions of about 60 minutes at most', 'in notes, when and by how much to progress'])
     assert.ok(g.includes(s), s);
   assert.ok(g.indexOf('add_plan also checks') > g.indexOf('## Saving the plan') && g.endsWith('\n\nBODY'));
+});
+
+test('成效分析和個人數字的兩個工具：一個只讀、一個寫；說明講了比較是探索性的、數字不要編', () => {
+  const gi = tool('get_insights'), sp = tool('set_athlete_profile');
+  assert.equal(gi.annotations.readOnlyHint, true); assert.equal(sp.annotations.readOnlyHint, false);
+  for (const s of ['two axes', 'acute:chronic', 'aerobic efficiency', 'VDOT ladder', 'previous 48 hours', 'Tanda', 'exploratory', 'set_athlete_profile']) assert.ok(gi.description.includes(s), s);
+  assert.deepEqual(Object.keys(sp.inputSchema.properties), ['hrMax', 'hrRest', 'lt1Hr', 'lthr', 'refHr', 'thresholdPaceSecPerKm', 'clear']);
+  assert.ok(sp.description.includes('do not make them up'));
+  const act = tool('add_activities').inputSchema.properties.activities.items.properties;
+  assert.equal(act.laps.type, 'array'); assert.equal(act.weather.type, 'object'); assert.deepEqual(act.hrSource.enum, ['strap', 'wrist', 'arm', 'other']);
+  assert.equal(tool('get_activities').inputSchema.properties.laps.type, 'boolean');
 });

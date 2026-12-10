@@ -21,6 +21,8 @@ Read (JSON by default; add --text for readable text)
   activities [--who person] [--since date] [--until date] [--days N] [--all] [--type kind] [--text]
                                     records of activities outside the plans (running, cycling, swimming, rowing, walking…) (the last 30 days unless a range is given)
   bests [--who person] [--type kind] [--text]   personal bests: the longest, the longest-lasting and the fastest of each kind of activity, and the best set of each exercise
+  insights [--who person] [--weeks N] [--text]  how training is going: load on two axes, intensity mix, acute:chronic ratio, aerobic efficiency, VDOT ladder, effects between sports
+  profile [--who person]            the personal figures the analysis uses (max heart rate, threshold heart rate…): the saved ones and the ones actually used (estimated when not set)
   prompt [--who person] [--days 14] what is needed to design a plan: the plan format, the exercise library, recent records (plain text, for an AI)
 
 Write
@@ -38,6 +40,8 @@ Write
                                     record other names of an exercise (a back squat is also a squat); --same-as says it is the same as another exercise in the library
   exercises demo <exercise id or name> <YouTube address> [--from time] [--to time]   (or --clear)
                                     the exercise's demo video: a YouTube video, optionally only a part of it
+  profile set [--hr-max N] [--hr-rest N] [--lt1 N] [--lthr N] [--ref-hr N] [--threshold-pace 4:21]
+                                    set my own personal figures (clear removes one)
   activities check <file or ->      check that activity data (Garmin activities, or activity/v1 JSON) is written correctly; nothing is saved
   activities add <file or -> [--dry-run]
                                     record activities outside the plans in my account (uploading the same one again replaces it rather than adding a second);
@@ -168,6 +172,43 @@ Examples
   home-gym logs add "This week" --date 2026-12-02=1 --date 2026-12-05=2
   home-gym logs note --note "Felt good today; knees a bit tight on the last set of squats" --item "Chair sit-to-stand=No extra weight next time"
 `,
+  insights: `home-gym insights [--who person] [--weeks N] [--text]
+
+How training is going, worked out from the activities and workout records already kept (the last N weeks, 12 by default):
+  Each week: count, time, distance and load of each kind of activity; load on two axes (whole-body: the device's training load,
+        or TRIMP from heart rate when there is none; impact: 1 per km of running, 0.5 hiking, 0.3 walking, plus 1 per 100 m of descent);
+        intensity mix (time easy / moderate / hard); lower-body strength sets
+  Acute:chronic ratio: for each axis, the last 7 days over the weekly average of the last 28; above 1.3 or 1.5, or below 0.8, is flagged
+  Aerobic efficiency: road runs turned into the pace at a reference heart rate, also heat-adjusted when the weather is known;
+        weekly median, noise, and the last 4 weeks against the 4 before
+  VDOT ladder: the best all-out effort of the last half year over 5 km, 10 km, half and full marathon (named like a race, or average heart rate near the threshold)
+  Effects between sports: how running efficiency differs after riding, a hike with descent, lower-body strength, a hard run or a long run in the previous 48 hours (exploratory)
+  Tanda: weekly distance and average pace of the last 8 weeks, and the marathon pace it predicts
+Activities with laps, weather and hrSource give better results; set the personal figures with home-gym profile set.
+  --text: print as text
+
+Examples
+  home-gym insights --text
+  home-gym insights --weeks 26
+  home-gym insights --who Mum --text
+`,
+  profile: `home-gym profile [--who person]
+home-gym profile set [--hr-max N] [--hr-rest N] [--lt1 N] [--lthr N] [--ref-hr N] [--threshold-pace min:sec]
+
+The personal figures the analysis (home-gym insights) uses. Without set it shows them: saved is what the account keeps, used is what the analysis actually uses (figures not set are estimated from the records; estimated lists which).
+set changes only the figures given; clear removes one.
+  --hr-max   maximum heart rate (when not set: the highest heart rate of the last year's activities)
+  --hr-rest  resting heart rate (when not set: 60)
+  --lt1      LT1 (aerobic threshold) heart rate: below it counts as easy (when not set: 0.78 × maximum)
+  --lthr     threshold heart rate (LT2): above it counts as hard (when not set: 0.89 × maximum)
+  --ref-hr   reference heart rate for aerobic efficiency (when not set: 140)
+  --threshold-pace  threshold pace, for example 4:21
+
+Examples
+  home-gym profile
+  home-gym profile set --hr-max 194 --lthr 173 --lt1 150 --hr-rest 50
+  home-gym profile set --ref-hr clear
+`,
   bests: `home-gym bests [--who person] [--type kind] [--text]
 
 Personal bests (PR/PB), worked out from the records already kept; each row says which day and which record.
@@ -187,7 +228,7 @@ Examples
   home-gym bests --type running
   home-gym bests --who Mum --type strength --text
 `,
-  activities: `home-gym activities [--who person] [--since date] [--until date] [--days N] [--all] [--type kind] [--text]
+  activities: `home-gym activities [--who person] [--since date] [--until date] [--days N] [--all] [--type kind] [--laps] [--text]
 home-gym activities check <file or ->
 home-gym activities add <file or -> [--dry-run]
 home-gym activities remove <id>
@@ -196,6 +237,7 @@ home-gym activities garmin-last
 Records of activities outside the plans (running, cycling, swimming, rowing, walking, hiking…), oldest first. Each is a summary of one activity: date, kind, how long, how far, heart rate…; no routes are kept.
   No range given: the last 30 days. --days N: the last N days; --since / --until: a range of dates; --all: everything
   --type kind: only one kind (running, cycling, swimming, rowing, walking, hiking, strength, cardio, yoga, other)
+  --laps: include each activity's laps (without it, only how many: lapCount)
   --text: print as text (one line each: date, kind, name, how long, how far, pace or speed, average heart rate)
 
 add     record activities in my account. The file is JSON: one activity, an array, or { "activities": [...] }; - reads standard input. Three forms are accepted, even mixed:
@@ -256,6 +298,8 @@ const JA = `HomeGym おうちで運動 コマンドラインツール（home-gym
   activities [--who 人] [--since 日付] [--until 日付] [--days N] [--all] [--type 種類] [--text]
                                     メニュー以外の運動（ランニング、サイクリング、水泳、ローイング、ウォーキング…）の記録（範囲を指定しなければ直近30日）
   bests [--who 人] [--type 種類] [--text]   自己ベスト：運動の種類ごとの最長距離、最長時間、最速の記録と、各種目のいちばん良い1セット
+  insights [--who 人] [--weeks N] [--text]  トレーニングの成果：2つの軸の負荷、強度の配分、急性:慢性負荷比、有酸素効率、VDOT の階段、運動どうしの影響
+  profile [--who 人]                分析に使う個人の数値（最大心拍数、閾値心拍数…）：保存されている値と実際に使う値（未設定は推定）
   prompt [--who 人] [--days 14]     メニュー作りに使う説明：メニューの形式、種目ライブラリ、最近の記録（AI に渡すための文章）
 
 書く
@@ -273,6 +317,8 @@ const JA = `HomeGym おうちで運動 コマンドラインツール（home-gym
                                     種目の別名を記録します（バックスクワットはスクワットとも呼ぶ）。--same-as はライブラリの別の種目と同じものだと記録します
   exercises demo <種目の ID か名前> <YouTube のアドレス> [--from 時間] [--to 時間]   （または --clear）
                                     種目のお手本動画：YouTube の動画1本。その一部だけを再生することもできます
+  profile set [--hr-max N] [--hr-rest N] [--lt1 N] [--lthr N] [--ref-hr N] [--threshold-pace 4:21]
+                                    自分の個人の数値を設定します（clear でその項目を消します）
   activities check <ファイル または ->  活動のデータ（Garmin の活動、または activity/v1 の JSON）が正しく書けているか確認します。保存はしません
   activities add <ファイル または -> [--dry-run]
                                     メニュー以外の運動を自分のアカウントに記録します（同じものをもう一度アップロードすると置き換わり、2件にはなりません）。
@@ -403,6 +449,41 @@ note    自分の終えたトレーニングにメモを書きます（感想、
   home-gym logs add 今週のメニュー --date 2026-12-02=1 --date 2026-12-05=2
   home-gym logs note --note 今日は調子が良かった。スクワットの最後のセットでひざが少し張った --item 椅子からの立ち座り=次は重さを増やさない
 `,
+  insights: `home-gym insights [--who 人] [--weeks N] [--text]
+
+トレーニングの成果（保存済みの活動とトレーニングの記録から、直近 N 週、既定は12週）：
+  週ごと：運動の種類ごとの回数、時間、距離、負荷。2つの軸の負荷（全身：デバイスのトレーニング負荷、なければ心拍数から TRIMP。
+        衝撃：ランニング1kmで1、ハイキング0.5、ウォーキング0.3、さらに下り100mごとに1）。強度の配分（楽／中程度／高強度の時間）。下肢の筋トレのセット数
+  急性:慢性負荷比：軸ごとに「直近7日 ÷ 直近28日の週平均」。1.3、1.5を超えるか0.8を下回ると示します
+  有酸素効率：ロードのランを「基準心拍数でのペース」に換算。天気があれば暑さ補正後も。週ごとの中央値、ばらつき、直近4週とその前4週の比較
+  VDOT の階段：直近半年の5km、10km、ハーフ、フルそれぞれのいちばん良い全力の記録（名前がレースらしいか、平均心拍数が閾値に近いもの）
+  運動どうしの影響：直前48時間のサイクリング、下りのあるハイキング、下肢の筋トレ、きついラン、ロング走のあとで、ランの効率がどれだけ違うか（探索的）
+  Tanda：直近8週の週平均距離と平均ペース、そこから推定するフルマラソンのペース
+活動にラップ（laps）、天気（weather）、心拍の計測元（hrSource）があると精度が上がります。個人の数値は home-gym profile set で設定します。
+  --text：文章で表示します
+
+例
+  home-gym insights --text
+  home-gym insights --weeks 26
+  home-gym insights --who 母 --text
+`,
+  profile: `home-gym profile [--who 人]
+home-gym profile set [--hr-max N] [--hr-rest N] [--lt1 N] [--lthr N] [--ref-hr N] [--threshold-pace 分:秒]
+
+分析（home-gym insights）に使う個人の数値です。set なしで表示：saved はアカウントに保存されている値、used は分析で実際に使う値（未設定のものは記録から推定し、estimated にどれが推定かを示します）。
+set は書いた項目だけを変更します。clear と書くとその項目を消します。
+  --hr-max   最大心拍数（未設定なら直近1年の活動でいちばん高い心拍数）
+  --hr-rest  安静時心拍数（未設定なら60）
+  --lt1      LT1（有酸素性閾値）の心拍数：これより下は楽な強度（未設定なら最大 × 0.78）
+  --lthr     閾値心拍数（LT2）：これより上は高強度（未設定なら最大 × 0.89）
+  --ref-hr   有酸素効率の基準心拍数（未設定なら140）
+  --threshold-pace  閾値ペース（例：4:21）
+
+例
+  home-gym profile
+  home-gym profile set --hr-max 194 --lthr 173 --lt1 150 --hr-rest 50
+  home-gym profile set --ref-hr clear
+`,
   bests: `home-gym bests [--who 人] [--type 種類] [--text]
 
 自己ベスト（PR／PB）。保存されている記録から計算し、各行にどの日のどの記録かを付けます。
@@ -422,7 +503,7 @@ note    自分の終えたトレーニングにメモを書きます（感想、
   home-gym bests --type running
   home-gym bests --who 母 --type strength --text
 `,
-  activities: `home-gym activities [--who 人] [--since 日付] [--until 日付] [--days N] [--all] [--type 種類] [--text]
+  activities: `home-gym activities [--who 人] [--since 日付] [--until 日付] [--days N] [--all] [--type 種類] [--laps] [--text]
 home-gym activities check <ファイル または ->
 home-gym activities add <ファイル または -> [--dry-run]
 home-gym activities remove <id>
@@ -431,6 +512,7 @@ home-gym activities garmin-last
 メニュー以外の運動（ランニング、サイクリング、水泳、ローイング、ウォーキング、ハイキング…）の記録（古い順）。1件はその運動の要約です：日付、種類、時間、距離、心拍数…。ルートは保存しません。
   範囲を指定しなければ直近30日。--days N：直近 N 日。--since／--until：日付の範囲。--all：すべて
   --type 種類：1種類だけ（running ランニング、cycling サイクリング、swimming 水泳、rowing ローイング、walking ウォーキング、hiking ハイキング、strength 筋力トレーニング、cardio 有酸素運動、yoga ヨガ、other その他）
+  --laps：各活動のラップの数値も付けます（付けないとラップ数 lapCount だけ）
   --text：文章で表示します（1行に1件：日付、種類、名前、時間、距離、ペースか時速、平均心拍数）
 
 add     活動を自分のアカウントに記録します。ファイルは JSON：1件の活動、配列、または { "activities": [...] }。- なら標準入力から読みます。次の3つの形を受け付け、混ぜてもかまいません：
