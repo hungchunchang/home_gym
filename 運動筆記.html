@@ -1128,6 +1128,11 @@ button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; 
 .rty-ic { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; margin-right: .5rem; border-radius: 50%; background: var(--primary); color: #fff; vertical-align: -.35rem; }
 .rty-ic.ract { background: var(--seq-4); }
 .rtypes-none { text-align: center; }
+/* 一類一列要矮：組數、次數寫在名稱旁邊（不另外一行），七、八類也放得進圖的格子（跟人形圖一樣高），整頁不會變長 */
+.rtypes > .mrow { gap: .3rem; padding: .4rem .5rem; }
+.rtypes .mrow-h { align-items: center; gap: .6rem; }
+.rtypes .mrow-h > b { flex: 0 0 auto; }
+.rty-line { flex: 1 1 auto; min-width: 0; font-size: .85rem; color: var(--ink-2); }
 /* 圖的格子固定高度（最高的人形圖那麼高）：換時間、換看什麼，兩側的按鈕和下面的東西都不會上下跳 */
 @media (min-width: 701px) { .rnav.rslot { min-height: 26.5rem; justify-content: space-between; } }
 .rnav-ph { visibility: hidden; }
@@ -12496,9 +12501,8 @@ function viewStats(root) {
     const sel = list.find(g => g.name === st.ty) || list[0] || null;
     const rows = h('div', { class: 'mrows rtypes' }, list.length ? list.map(g => h('button', { class: 'mrow' + (g === sel ? ' sel' : ''), type: 'button', 'aria-pressed': String(g === sel),
         onclick: () => go({ ty: g.name, jump: true }) },
-      h('span', { class: 'mrow-h' }, h('b', null, h('i', { class: 'rty-ic' + (g.sets ? '' : ' ract') }, icon(g.ic, 18, 2.2)), g.name), h('span', null, $t('{days} 天', { days: g.days.size }))),
-      h('span', { class: 'mrow-bar' }, h('i', { style: `width:${(100 * g.days.size / max).toFixed(1)}%;background:var(${g.sets ? '--primary' : '--seq-4'})` })),
-      h('span', { class: 'mrow-ex' }, line(g)))) : h('p', { class: 'muted rtypes-none' }, $t('這段時間沒有運動紀錄')));
+      h('span', { class: 'mrow-h' }, h('b', null, h('i', { class: 'rty-ic' + (g.sets ? '' : ' ract') }, icon(g.ic, 18, 2.2)), g.name), h('small', { class: 'rty-line' }, line(g)), h('span', null, $t('{days} 天', { days: g.days.size }))),
+      h('span', { class: 'mrow-bar' }, h('i', { style: `width:${(100 * g.days.size / max).toFixed(1)}%;background:var(${g.sets ? '--primary' : '--seq-4'})` })))) : h('p', { class: 'muted rtypes-none' }, $t('這段時間沒有運動紀錄')));
     let panel = null;
     if (sel) {
       const exRows = [...sel.ex.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => h('div', { class: 'rpitem' }, h('span', { class: 'rpdot' }, icon('check', 15, 3.5)), h('div', null, h('b', null, n)), h('span', { class: 'rpnum' }, $t('{c} 組', { c }))));

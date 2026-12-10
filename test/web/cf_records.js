@@ -55,7 +55,7 @@ const TOOLS = () => {
   /* 手機的下拉選單：選一個（跟人一樣，換了值、發出 change） */
   window.__drop = async (i, label) => { const sel = document.querySelectorAll('.rtop .rdrop select')[i], o = [...sel.options].find(x => x.textContent === label); if (!o) throw new Error('選單裡沒有：' + label); sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); await __calm(); };
   /* 運動類型：左邊每一類一列（名稱、天數、下面那一行），右邊那一欄 */
-  window.__types = () => ({ rows: [...document.querySelectorAll('.rmain .rtypes .mrow')].map(r => ({ name: txt(r.querySelector('b')), days: txt(r.querySelector('.mrow-h > span')), line: txt(r.querySelector('.mrow-ex')), sel: r.classList.contains('sel') })),
+  window.__types = () => ({ rows: [...document.querySelectorAll('.rmain .rtypes .mrow')].map(r => ({ name: txt(r.querySelector('b')), days: txt(r.querySelector('.mrow-h > span')), line: txt(r.querySelector('.rty-line')), sel: r.classList.contains('sel') })),
     none: txt(document.querySelector('.rmain .rtypes-none')), panel: (p => p ? { h2: txt(p.querySelector('h2')), sub: txt(p.querySelector('.rpanel-top p')), label: p.getAttribute('aria-label'), items: [...p.querySelectorAll('.rpitem')].map(i => [txt(i.querySelector('b')), txt(i.querySelector('.rpnum'))]) } : null)(document.querySelector('.rsplit > .rpanel')) });
   window.__pickType = async name => { const b = [...document.querySelectorAll('.rmain .rtypes .mrow')].find(r => txt(r.querySelector('b')) === name); if (!b) throw new Error('沒有這一類：' + name); b.click(); await __calm(); };
   window.__view = () => {
