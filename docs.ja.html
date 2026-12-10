@@ -106,7 +106,8 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <tr><th>ツール</th><th></th><th>すること</th><th>パラメーター（太字は必須）</th></tr>
 <tr><td><code>get_guide</code></td><td><span class="rw r">読み取り</span></td><td>メニューを作ったり変えたりするための背景：最初にご本人に聞くこと、すでに聞いていること（ご本人のアカウントに、答えごとの日付と一緒に保存）、ご本人が行った運動前セルフチェックの結果、ご本人のアプリの言語、workout-plan/v1 のルール、ご本人の種目ライブラリと最近の記録。</td><td><code>who</code>、<code>days</code>（既定 14）</td></tr>
 <tr><td><code>list_people</code></td><td><span class="rw r">読み取り</span></td><td>ご本人の家族、コーチをしている教室や参加している教室、進み具合を見られる人。</td><td>なし</td></tr>
-<tr><td><code>list_exercises</code></td><td><span class="rw r">読み取り</span></td><td>種目ライブラリ：id、名前、体の部位、やり方、別の名前（エイリアス）、同じ種目として印を付けたもの。</td><td><code>who</code></td></tr>
+<tr><td><code>list_exercises</code></td><td><span class="rw r">読み取り</span></td><td>種目ライブラリ：id、名前、体の部位、やり方、別の名前（エイリアス）、同じ種目として印を付けたもの、共通の種目名の表でのその行の <code>key</code>。</td><td><code>who</code></td></tr>
+<tr><td><code>find_exercises</code></td><td><span class="rw r">読み取り</span></td><td>種目名（どの言語でも）を調べます：その名前がすでにライブラリのどの種目のものか、共通の表のどの行か、または候補とその <code>key</code>。</td><td><b><code>names</code></b></td></tr>
 <tr><td><code>list_plans</code></td><td><span class="rw r">読み取り</span></td><td>トレーニングメニューと、その回と予定した日。</td><td><code>who</code></td></tr>
 <tr><td><code>get_plan</code></td><td><span class="rw r">読み取り</span></td><td>1つのメニューのすべて。<code>as_v1</code> を付けると workout-plan/v1 の形で返し、そのまま編集して <code>add_plan</code> で送り返せます。</td><td><b><code>plan</code></b>、<code>who</code>、<code>as_v1</code></td></tr>
 <tr><td><code>get_logs</code></td><td><span class="rw r">読み取り</span></td><td>終えたトレーニングの記録：日付、回、実際に行ったセット数・回数・重量（既定は直近30日）。</td><td><code>who</code>、<code>since</code>、<code>until</code>、<code>days</code>、<code>all</code></td></tr>
@@ -158,6 +159,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
       ] }
   ]
 }</code></pre>
+<p>ご本人がすでに持っている種目かもしれない新しい名前（たとえばライブラリに「棒式」があるときの「平板支撐」、どちらもプランク）は、まとめることも新しく作ることもしません。何も保存されず、返事に候補とその <code>key</code> が並びます。そのどれかなら種目の定義に <code>"key": "ex_…"</code> を、別の種目なら <code>"new": true</code> を書いてもう一度送ってください。</p>
 <p>コメントは説明のためだけのものです。送るときはふつうの JSON にしてください。各項目には <code>exerciseId</code> と <code>sets</code>（1〜20）、そして <code>reps</code>（1〜500）か <code>durationSec</code>（1〜3600）のどちらかが必要です。任意：<code>perSide</code>、<code>weightKg</code>（0〜500。自重なら 0 か省略）、<code>restSec</code>（0〜900、既定 60）、<code>note</code>。</p>
 
 <h2 id="examples">5. 頼み方の例</h2>

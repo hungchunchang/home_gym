@@ -134,7 +134,8 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <tr><th>Tool</th><th></th><th>What it does</th><th>Parameters (required in bold)</th></tr>
 <tr><td><code>get_guide</code></td><td><span class="rw r">read</span></td><td>Background for designing or changing a plan: what to ask the person first, what they have already told you (kept in their own account, with the date of each answer), the result of their own pre-exercise self-check, the language they use in the app, the workout-plan/v1 rules, the person's exercise library and recent records.</td><td><code>who</code>, <code>days</code> (default 14)</td></tr>
 <tr><td><code>list_people</code></td><td><span class="rw r">read</span></td><td>The person's family members, the classrooms they coach or belong to, and the people whose progress they can see.</td><td>none</td></tr>
-<tr><td><code>list_exercises</code></td><td><span class="rw r">read</span></td><td>The exercise library: id, name, body parts, how each is done, other names (aliases) and entries marked as the same exercise.</td><td><code>who</code></td></tr>
+<tr><td><code>list_exercises</code></td><td><span class="rw r">read</span></td><td>The exercise library: id, name, body parts, how each is done, other names (aliases), entries marked as the same exercise, and the <code>key</code> of the exercise's row in the shared table of exercise names.</td><td><code>who</code></td></tr>
+<tr><td><code>find_exercises</code></td><td><span class="rw r">read</span></td><td>Looks up exercise names (any language): the exercise in the person's library each name already belongs to, its row in the shared table, or the likely candidates with their <code>key</code>.</td><td><b><code>names</code></b></td></tr>
 <tr><td><code>list_plans</code></td><td><span class="rw r">read</span></td><td>The workout plans with their sessions and scheduled days.</td><td><code>who</code></td></tr>
 <tr><td><code>get_plan</code></td><td><span class="rw r">read</span></td><td>One plan in full; with <code>as_v1</code> in workout-plan/v1 form, ready to edit and send back with <code>add_plan</code>.</td><td><b><code>plan</code></b>, <code>who</code>, <code>as_v1</code></td></tr>
 <tr><td><code>get_logs</code></td><td><span class="rw r">read</span></td><td>Completed workout records: date, session, and the sets, reps and weights actually done (last 30 days by default).</td><td><code>who</code>, <code>since</code>, <code>until</code>, <code>days</code>, <code>all</code></td></tr>
@@ -186,6 +187,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
       ] }
   ]
 }</code></pre>
+<p>A new name that may be an exercise the person already has (for example 「平板支撐」 when the library has 「棒式」, both planks) is neither merged nor created: nothing is saved, and the reply lists the candidates with their <code>key</code>. Send the plan again with <code>"key": "ex_…"</code> on that exercise's definition when it is one of them, or <code>"new": true</code> when it is a different exercise.</p>
 <p>The comments are for explanation only; send plain JSON. Each item needs <code>exerciseId</code> and <code>sets</code> (1–20), and either <code>reps</code> (1–500) or <code>durationSec</code> (1–3600). Optional: <code>perSide</code>, <code>weightKg</code> (0–500; 0 or left out for bodyweight), <code>restSec</code> (0–900, default 60), <code>note</code>.</p>
 
 <h2 id="examples">5. Example prompts</h2>
