@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f6b58">
 <title>HomeGym家裡健身</title>
 <!-- 網站圖示：房子裡一支啞鈴。直接寫在這個檔案裡，不用另外帶圖檔。依序是：PNG（不吃 SVG 的瀏覽器用）、SVG、手機「加入主畫面」用的 -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAAAAAAAAQCEeRdzAAAB1ElEQVR4nO1XsU7DMBS0K4uVfgJLB7KyoX4B6lYGOiJoJQQIFhALEwtjESAkAmIMA90qJkbExtqFpZ8Q1laq8Tl1a0ra5KVWYOAkS1by6ju/92rnOLNQPNxYkj25wwuFipTSYw7BOe/IwaDNF/hN2HzsmufCTBZ3a9uyL30VyRS5S24NvSHOPdlnR4qr8Xkd3I0EgFyF+M5Z48HBpTgZRAid9r68zYncgvQV94tAzVGgLEuUS1GbvH50sklQ3GLYcOQfn6ytq1HV8/PnlhpP5DXALbJ0e/vgdLT7SIwRQhMBbpEcNgZIQWaT2yIwKhdnpJKkFmCnfBaQHUpJUglISz6OT1+SRAGT9XYtYqqAWfWmiCiXlnVJpvVFrACQYucuEK3lTe2LHwKo9U4LrIksTGaC9DecF8gGWcDWwyVrvb/peXVlld1v7juNTxRgFjPzpAWp8bmWwImA4l7tdwW4xr8AsoDwKpj5ntojfz8DOEzsg8V1fKIAHCRJh8k88UI7Fuu7MDqr3V9GcQC3gF2CY7EF4Op0jbibENwCXk3ZpWP7RZZP7AyQ4BYwisom1XO0ZkPwRtgMuroJ4dHg1ZQIWLRMLolIXv9mTo0IeLV87HnQNc+/AAl98uedhAnmAAAAAElFTkSuQmCC">
@@ -1985,6 +1986,11 @@ document.documentElement.lang = LANG_TAG[LANG];
 /* 伺服器那邊（/api 的錯誤、連接器授權的錯誤頁）照這個 cookie 用同一種語言 */
 const langCookie = v => { try { document.cookie = 'hg_lang=' + v + '; path=/; max-age=31536000; samesite=lax'; } catch (e) { /* 存不了就算了 */ } };
 langCookie(LANG);
+/* 加到主畫面（PWA）：用網址打開時才有（直接開檔案沒有）。名稱跟著語言；sw.js 讓沒網路時網頁也打得開（資料本來就在這台裝置） */
+if (/^https?:$/.test(location.protocol)) {
+  const mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = '/manifest' + (LANG === 'zh' ? '' : '.' + LANG) + '.webmanifest'; document.head.append(mf);
+  if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* 不能用就算了：網頁照常 */ }); });
+}
 /* 對照表：鍵是中文原文（含 {參數}），值是那個語言的寫法。下面這一段是 i18n/embed.mjs 從 i18n/en.json、ja.json 寫進來的，不要直接改：
    改 en.json、ja.json 再跑 node i18n/embed.mjs（要翻的字有變，先跑 node i18n/keys.mjs）。I18N_PAT 是 $c 照樣子拆的那幾句 */
 const I18N = {

@@ -22,6 +22,7 @@ One Worker does everything: the web page, Google sign-in, data (a D1 database), 
 | `wrangler.toml` | Cloudflare's settings (no account ids, database ids or secrets in it) |
 | `部署.sh` | gathers the files to put online (`_site/`) and deploys them |
 | `icons/` | the site's icons (`/favicon.ico` and so on), placed at the top of the site when deployed |
+| `pwa/` | for adding the site to the home screen: the manifest in three languages and `sw.js` (the page still opens with no network; it keeps only the page itself, never sign-in, data or videos), placed at the top of the site when deployed |
 | `示範/` | the demo videos for the help page (five clips, recorded with a made-up account) and the first frame of each; when a feature's screen changes, record that clip again |
 
 The first time:
