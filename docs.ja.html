@@ -40,12 +40,14 @@ tr:last-child td { border-bottom: 0; }
 th { background: #f7f8f4; font-weight: 700; white-space: nowrap; }
 td:first-child { white-space: nowrap; }
 .kv td:first-child { font-weight: 600; }
-.rw { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 1rem; padding: 0 .5rem; }
+.rw { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 1rem; padding: 0 .5rem; white-space: nowrap; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, td { text-wrap: pretty; }
 .rw.r { background: #e4f0ec; color: #0f5546; }
 .rw.w { background: #f6ead6; color: #7a4a06; }
 .zh { font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
-@media (max-width: 34rem) { html { font-size: 17px; } main { padding: 1.4rem .9rem 3rem; } h1 { font-size: 1.45rem; } td:first-child { white-space: normal; } }
+@media (max-width: 34rem) { html { font-size: 17px; } main { padding: 1.4rem .9rem 3rem; } h1 { font-size: 1.45rem; } td:first-child { white-space: normal; } .kv tr, .kv td { display: block; } .kv td:first-child { padding-bottom: 0; border-bottom: 0; } }
 .tr-note { color: var(--ink-2); font-size: .9rem; margin: .2rem 0 0; }
 </style>
 </head>
