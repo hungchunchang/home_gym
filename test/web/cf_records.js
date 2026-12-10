@@ -38,7 +38,7 @@ const TOOLS = () => {
   window.__unit = async label => { const b = [...document.querySelectorAll('.rtop .runit button')].find(x => txt(x) === label); if (!b) throw new Error('沒有這個看法：' + label); b.click(); await __calm(); };
   window.__bestBtn = async () => { document.querySelector('.rtop .rbest-b').click(); await __calm(); };
   window.__top = () => {
-    const tabs = [...document.querySelectorAll('.rtop .rspan .rtab')], segs = [...document.querySelectorAll('.rtop .runit button')], best = document.querySelector('.rtop .rbest-b'), kids = [...document.querySelector('.rtop').children];
+    const tabs = [...document.querySelectorAll('.rtop .rspan .rtab')], segs = [...document.querySelectorAll('.rtop .runit button')], best = document.querySelector('.rtop .rbest-b'), kids = [...document.querySelectorAll('.rtop > :not(.rend), .rtop > .rend > *')];   // 「最佳」和「匯出紀錄」包在 .rend 裡（兩顆一樣寬）
     const exp = kids[kids.length - 1];
     const r = e => e.getBoundingClientRect();
     return { tabs: tabs.map(txt), on: tabs.filter(b => b.classList.contains('on')).map(txt), sel: tabs.filter(b => b.getAttribute('aria-selected') === 'true').map(txt), role: document.querySelector('.rtop .rspan').getAttribute('role'),
@@ -46,7 +46,8 @@ const TOOLS = () => {
       best: txt(best), bestOn: best.classList.contains('on'), bestPressed: best.getAttribute('aria-pressed'), exp: txt(exp), expVis: getComputedStyle(exp).visibility, order: kids.map(k => k.className.split(' ').filter(c => ['rspan', 'runit', 'rbest-b'].includes(c))[0] || txt(k)),
       rows: [...new Set([...tabs, document.querySelector('.rtop .runit'), best, exp].map(e => Math.round(r(e).top)))].length, tabRows: [...new Set(tabs.map(e => Math.round(r(e).top)))].length,
       sameH: new Set([tabs[0], document.querySelector('.rtop .runit'), best, exp].map(e => Math.round(r(e).height))).size === 1,
-      clipped: [...tabs, ...segs, best, exp].filter(b => b.scrollWidth > b.clientWidth + 1).length, minW: Math.round(Math.min(...tabs.map(b => r(b).width))) };
+      clipped: [...tabs, ...segs, best, exp].filter(b => b.scrollWidth > b.clientWidth + 1).length, minW: Math.round(Math.min(...tabs.map(b => r(b).width))),
+      eqW: [segs, [best, exp]].map(g => Math.round(Math.max(...g.map(b => r(b).width)) - Math.min(...g.map(b => r(b).width)))) };
   };
   window.__view = () => {
     const m = document.querySelector('.rmain'), p = document.querySelector('.rsplit > .rpanel');
@@ -135,8 +136,8 @@ const TOOLS = () => {
 
   /* ---------- R1 上面一排 ---------- */
   let top = await L.ev(() => __top());
-  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped',
-    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0, top);
+  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; 動作｜肌群 one width, 最佳 and 匯出紀錄 one width',
+    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0 && top.eqW.every(x => x <= 1), top);
   let v = await L.ev(() => __view());
   check('R2 it opens on 日 × 動作 (today, the balls); 最佳 is not pressed', same(top.on, ['日']) && same(top.sel, ['日']) && same(top.segOn, ['動作']) && same(top.segPressed, ['動作']) && !top.bestOn && top.bestPressed === 'false' && v.kind === 'day' && v.date === TODAY && v.title === '今天做完了', { top, v });
   await L.shot(path.join(OUT, 'rec17-day-ex-1728.png'));
@@ -277,8 +278,8 @@ const TOOLS = () => {
   const wideOk = w => Object.values(W[w].views).every(x => x.over <= 0 && (!x.panel || (x.panel.top === 0 && x.panel.bottom >= 0 && x.panel.oy === 'auto' && x.panel.fixed !== '' && x.panel.cols === 2)));
   check('R12 no sideways overflow on any of the eleven views at 1728, 1280 and 390', [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => x.over <= 0)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, x.over]))])));
   check('R12b at 1728 and 1280: two columns, the panel level with the top of the left column, fixed to the window and scrolling inside', wideOk(1728) && wideOk(1280), Object.fromEntries([1728, 1280].map(w => [w, W[w].views])));
-  check('R12c at 1280 the whole top row still fits on one line; at 390 the five time tabs fill the first line and 動作｜肌群, 最佳, 匯出紀錄 the second, nothing clipped',
-    W[1280].top.rows === 1 && W[1280].top.clipped === 0 && W[390].top.tabRows === 1 && W[390].top.rows === 2 && W[390].top.clipped === 0 && W[390].top.minW >= 56, { 1280: W[1280].top, 390: W[390].top });
+  check('R12c at 1280 the whole top row still fits on one line; at 390 the five time tabs fill the first line, 動作｜肌群 the second and 最佳｜匯出紀錄 the third (each pair one width), nothing clipped',
+    W[1280].top.rows === 1 && W[1280].top.clipped === 0 && W[390].top.tabRows === 1 && W[390].top.rows === 3 && W[390].top.clipped === 0 && W[390].top.minW >= 56 && W[390].top.eqW.every(x => x <= 1) && W[1280].top.eqW.every(x => x <= 1), { 1280: W[1280].top, 390: W[390].top });
   check('R12e at 1728×1000 none of the views makes the page itself scroll (except 全部 × 動作: the bubble chart was already 55 px too tall on the page before this change); the month headings of the year never break inside a word', Object.entries(W[1728].views).every(([k, x]) => k === '全部動作' || !(x.down > 0)) && [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => !x.yearHead)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, [x.down, x.yearHead]]))])));
   check('R12d at 390 the panel goes below at its natural height', Object.values(W[390].views).every(x => !x.panel || (x.panel.cols === 1 && x.panel.fixed === '')), W[390].views);
 
