@@ -1113,11 +1113,27 @@ button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; 
 .mother { display: flex; flex-direction: column; gap: .3rem; padding: .8rem .5rem 0; border-top: 1px solid var(--line); }
 .mother > h3 { font-size: 1rem; color: var(--ink-2); }
 /* 紀錄頁最上面（提案 A）：時間（日、週、月、年、全部）× 看什麼（動作、肌群）；「最佳」和「匯出紀錄」在最右邊 */
-.rtop > .rtabs.rspan { flex: 1 1 22rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rtop > .rtabs.rspan { flex: 1 1 16rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .rtop > .runit { flex: 0 0 auto; margin-left: .5rem; }
-.runit > button { min-width: 5.2rem; padding: .3rem 1.1rem; font-size: 1.2rem; font-weight: 800; }
+.runit > button { min-width: 5.2rem; padding: .3rem .6rem; font-size: 1.2rem; font-weight: 800; }
 .rtop > .rbest-b { margin-left: .5rem; }
 .rbest-b.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* 手機上的兩個下拉選單（時間、看什麼）；寬螢幕不出現 */
+.rtop > .rdrop { display: none; }
+.rdrop > label { display: flex; flex-direction: column; gap: .15rem; flex: 1 1 0; min-width: 0; }
+.rdrop > label > span { font-size: .85rem; font-weight: 700; color: var(--ink-2); }
+.rdrop select { width: 100%; min-height: 3rem; padding: 0 .7rem; border-radius: .8rem; border: 2px solid var(--ink); background: var(--surface); font-size: 1.1rem; font-weight: 800; }
+.rdrop.off select { border-color: var(--line-strong); color: var(--ink-2); }
+/* 運動類型：一類一列（跟肌群右邊那一欄同樣子），左邊一個小圖示 */
+.rnav > .rtypes { flex: 1 1 0; min-width: 0; align-self: stretch; justify-content: center; }
+.rty-ic { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; margin-right: .5rem; border-radius: 50%; background: var(--primary); color: #fff; vertical-align: -.35rem; }
+.rty-ic.ract { background: var(--seq-4); }
+.rtypes-none { text-align: center; }
+/* 一類一列要矮：組數、次數寫在名稱旁邊（不另外一行），七、八類也放得進圖的格子（跟人形圖一樣高），整頁不會變長 */
+.rtypes > .mrow { gap: .3rem; padding: .4rem .5rem; }
+.rtypes .mrow-h { align-items: center; gap: .6rem; }
+.rtypes .mrow-h > b { flex: 0 0 auto; }
+.rty-line { flex: 1 1 auto; min-width: 0; font-size: .85rem; color: var(--ink-2); }
 /* 圖的格子固定高度（最高的人形圖那麼高）：換時間、換看什麼，兩側的按鈕和下面的東西都不會上下跳 */
 @media (min-width: 701px) { .rnav.rslot { min-height: 26.5rem; justify-content: space-between; } }
 .rnav-ph { visibility: hidden; }
@@ -1158,6 +1174,10 @@ button.ry-m:hover { background: var(--surface); }
   .rtop > .runit { flex: 1 1 0; min-width: min-content; margin-left: 0; }   /* 「動作｜肌群」放不下（英文）就把後面的按鈕擠到下一排，不切字 */
   .runit > button { flex: 1 1 0; min-width: 0; padding: .3rem .4rem; font-size: 1.05rem; white-space: nowrap; }
   .rtop > .rbest-b { margin-left: 0; }
+  .rtop > .rtabs.rspan, .rtop > .runit { display: none; }   /* 手機上換成下拉選單 */
+  .rtop > .rdrop { display: flex; gap: .6rem; flex-basis: 100%; }
+  .rtop > .rbest-b, .rtop > .btn { flex: 1 1 0; }
+  .rnav > .rtypes { grid-column: 1 / -1; grid-row: 2; }
   .rtop > .btn { padding-left: .8rem; padding-right: .8rem; white-space: nowrap; }
   .rnav > .ryear { grid-column: 1 / -1; grid-row: 2; }
   .ryear { max-width: none; }
@@ -1787,10 +1807,10 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .set-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: fit-content; max-width: 100%; }
 .set-btns > .btn { min-width: 0; white-space: normal; text-wrap: balance; text-align: center; }
 @media (max-width: 700px) { .set-btns { grid-auto-flow: row; width: 100%; } }
-/* 紀錄最上面：「動作｜肌群」兩格一樣寬；「最佳」和「匯出紀錄」一樣寬。手機上放得下就一排四格一樣寬，放不下各自一排 */
+/* 紀錄最上面：「動作｜肌群｜運動類型」每格一樣寬；「最佳」和「匯出紀錄」一樣寬 */
 .seg.runit { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .rend { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .6rem; }
-.rtop > .rend { flex: 0 0 auto; margin-left: .5rem; }
+.rtop > .rend { flex: 0 0 auto; margin-left: auto; }   /* 一排放不下（1280 寬、英文、日文）就換到下一排、靠右 */
 .rend > .btn { min-width: 0; }
 .rnav-b { width: 5.4rem; }
 /* 每日的「前一天」「後一天」：兩邊一樣寬，日期在正中間；窄的時候日期一排、兩顆按鈕下面各佔一半 */
@@ -1799,8 +1819,8 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 @container (max-width: 34rem) { .rday-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rday-nav .wk-range { grid-column: 1 / -1; } }
 .rdone-it b { text-wrap: balance; overflow-wrap: anywhere; }
 @media (max-width: 700px) {
-  .rtop > .runit { display: grid; }
-  .rtop > .runit, .rtop > .rend { flex: 1 1 100%; min-width: 0; margin-left: 0; }   /* 「動作｜肌群」一排、「最佳｜匯出紀錄」一排，每一格都一樣寬（哪一種語言都一樣） */
+  .rtop > .runit { display: none; }
+  .rtop > .rend { flex: 1 1 100%; min-width: 0; margin-left: 0; }   /* 手機上時間和看什麼是下拉選單；「最佳｜匯出紀錄」一排，兩格一樣寬（哪一種語言都一樣） */
   .rend > .btn { padding-left: .8rem; padding-right: .8rem; white-space: nowrap; }
   .rnav-b { width: auto; max-width: none; justify-self: stretch; white-space: nowrap; }
   .rnav-b:last-child { justify-self: stretch; }
@@ -3105,6 +3125,7 @@ en: {
 "月": "Month",
 "年": "Year",
 "肌群": "Muscles",
+"運動類型": "Exercise type",
 "個人最佳：{text}": "Personal best: {text}",
 "最佳": "Bests",
 "和": " and ",
@@ -3261,6 +3282,16 @@ en: {
 "一個動作練到幾個部位，每一組就各算一次。": "If an exercise works several body parts, each set counts once for each.",
 "跑步、單車這些其他運動不算在這裡。": "Other activities like running and cycling aren't counted here.",
 "點一個部位，右邊會跳到它。": "Tap a body part to jump to it on the right.",
+"其他訓練": "Other training",
+"{L}做了 {n} 類運動": "{L}: {n} types of exercise",
+"還沒有運動": "No exercise yet",
+"一共運動了 {days} 天": "Active on {days} days in all",
+"這段時間沒有運動紀錄": "No exercise recorded in this period",
+"{c} 組": "{c} sets",
+"訓練的動作照動作庫的分類算（肌力、伸展、有氧…），沒有對到動作庫的算「其他訓練」。": "Exercises count under their category in the exercise library (strength, stretching, cardio…); ones not matched to the library count as “Other training”.",
+"課表以外的運動照它的種類算（跑步、單車…）。": "Activities outside your plans count by their kind (running, cycling…).",
+"長條是做了幾天；同一天做了好幾次也只算一天。": "Each bar is the number of days; several times on one day still count as one day.",
+"點一類，右邊換成那一類做了什麼。": "Tap a type to see what you did on the right.",
 "最長距離、最久：看單獨一次。": "Longest distance, longest time: from a single activity.",
 "「5 公里最快」這幾列是估的：從距離差不多就是那麼長的那幾次（最多長 8%）裡，挑平均配速最快的一次，換算成剛好那個距離要多久。": "The \"fastest 5 km\" rows are estimates: from activities whose distance was close to that length (at most 8% longer), we take the one with the fastest average pace and work out how long exactly that distance would take.",
 "最長距離、最久、最多爬升：看單獨一次。": "Longest distance, longest time, most climbing: from a single activity.",
@@ -4901,6 +4932,7 @@ ja: {
 "月": "月",
 "年": "年",
 "肌群": "筋肉",
+"運動類型": "運動の種類",
 "個人最佳：{text}": "自己ベスト：{text}",
 "最佳": "ベスト",
 "和": "と",
@@ -5057,6 +5089,16 @@ ja: {
 "一個動作練到幾個部位，每一組就各算一次。": "1 つの動作が複数の部位を鍛える場合、1 セットをそれぞれの部位に 1 回ずつ数えます。",
 "跑步、單車這些其他運動不算在這裡。": "ランニングやサイクリングなどのほかの運動は、ここには含みません。",
 "點一個部位，右邊會跳到它。": "部位を押すと、右側がその部位に移ります。",
+"其他訓練": "その他のトレーニング",
+"{L}做了 {n} 類運動": "{L}は {n} 種類の運動をしました",
+"還沒有運動": "まだ運動していません",
+"一共運動了 {days} 天": "合計 {days} 日運動しました",
+"這段時間沒有運動紀錄": "この期間の運動記録はありません",
+"{c} 組": "{c} セット",
+"訓練的動作照動作庫的分類算（肌力、伸展、有氧…），沒有對到動作庫的算「其他訓練」。": "トレーニングの種目は種目ライブラリの分類（筋力、ストレッチ、有酸素…）で数えます。ライブラリにない種目は「その他のトレーニング」です。",
+"課表以外的運動照它的種類算（跑步、單車…）。": "プラン以外の運動はその種類（ランニング、サイクリング…）で数えます。",
+"長條是做了幾天；同一天做了好幾次也只算一天。": "バーは運動した日数です。同じ日に何回やっても1日と数えます。",
+"點一類，右邊換成那一類做了什麼。": "種類をタップすると、右側にその内容が表示されます。",
 "最長距離、最久：看單獨一次。": "最長距離・最長時間：1 回ごとに見ます。",
 "「5 公里最快」這幾列是估的：從距離差不多就是那麼長的那幾次（最多長 8%）裡，挑平均配速最快的一次，換算成剛好那個距離要多久。": "「5 km 最速」などの行は推定です。距離がほぼその長さ（長くても 8% まで）の回から平均ペースがいちばん速い回を選び、ちょうどその距離にかかる時間に換算しています。",
 "最長距離、最久、最多爬升：看單獨一次。": "最長距離・最長時間・最大上昇：1 回ごとに見ます。",
@@ -11472,7 +11514,7 @@ function viewTrain(root, logId) {
 /* =====================================================================
    紀錄：今天／這一週／這個月／各個動作，四個切換標籤；歷次紀錄可以展開修改
    ===================================================================== */
-const statsState = { tab: 'today', unit: 'ex', last: 'today', sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0, day: null, who: null };   // tab：時間（today 日、week 週、month 月、year 年、all 全部）或 best（最佳）；unit：看什麼（ex 動作、part 肌群）；last：按「最佳」之前的時間；year、ym：年那一頁的哪一年、選到哪個月（2026-03）。who：在看哪個家人（null 是自己）
+const statsState = { tab: 'today', unit: 'ex', last: 'today', ty: null, sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, by: 'date', pick: 0, day: null, who: null };   // tab：時間（today 日、week 週、month 月、year 年、all 全部）或 best（最佳）；unit：看什麼（ex 動作、part 肌群、type 運動類型）；ty：運動類型選到哪一類；last：按「最佳」之前的時間；year、ym：年那一頁的哪一年、選到哪個月（2026-03）。who：在看哪個家人（null 是自己）
 const workLogs = () => logsByNewest().filter(logHasWork);
 function niceTicks(min, max, count = 4) {
   if (max <= min) max = min + 1;
@@ -11999,10 +12041,10 @@ function viewStats(root) {
   const dayNotesOf = (exId, d) => DS.notes ? [...DS.notes.values()].filter(n => n && n.exerciseId === exId && n.date === d && n.text).sort((a, b) => String(a.at).localeCompare(String(b.at))) : [];   // 那一天另外寫的文字筆記
   /* 上面一排：時間（日、週、月、年、全部）× 看什麼（動作、肌群）；「最佳」不跟時間走，是右邊另外一顆。
      以前的兩個標籤換成新的說法：各個動作＝全部 × 動作，肌群＝週 × 肌群 */
-  const SPANS = [['today', $t('日')], ['week', $t('週')], ['month', $t('月')], ['year', $t('年')], ['all', $t('全部')]], UNITS = [['ex', $t('動作')], ['part', $t('肌群')]];
+  const SPANS = [['today', $t('日')], ['week', $t('週')], ['month', $t('月')], ['year', $t('年')], ['all', $t('全部')]], UNITS = [['ex', $t('動作')], ['part', $t('肌群')], ['type', $t('運動類型')]];
   if (st.tab === 'exercise') Object.assign(st, { tab: 'all', unit: 'ex' });
   else if (st.tab === 'muscle') Object.assign(st, { tab: 'week', unit: 'part' });
-  if (st.unit !== 'part') st.unit = 'ex';
+  if (!UNITS.some(x => x[0] === st.unit)) st.unit = 'ex';
   if (st.tab !== 'best' && !SPANS.some(x => x[0] === st.tab)) st.tab = 'today';
   if (!SPANS.some(x => x[0] === st.last)) st.last = 'today';
   /* 個人最佳：進這一頁（或同步進來新資料、整頁重畫）的時候算一次，之後換標籤、換日期、點來點去都用算好的；
@@ -12016,6 +12058,10 @@ function viewStats(root) {
   const WK = WK_SHORT;
   const tabsEl = h('div', { class: 'rtabs rspan', role: 'tablist', 'aria-label': $t('時間') }), body = h('div', { class: 'rbody' });
   const unitEl = h('div', { class: 'seg runit', role: 'group', 'aria-label': $t('看什麼') });
+  /* 手機上（窄螢幕）時間和看什麼換成兩個下拉選單（上面那兩排按鈕收起來）；選的東西跟按鈕一樣 */
+  const spanSel = h('select', { 'aria-label': $t('時間'), onchange: () => go({ tab: spanSel.value, sub: null, week: null, month: null, year: null, ym: null, list: false, pick: 0, day: null }) }, SPANS.map(([k, label]) => h('option', { value: k }, label)));
+  const unitSel = h('select', { 'aria-label': $t('看什麼'), onchange: () => go({ unit: unitSel.value, tab: st.last }) }, UNITS.map(([k, label]) => h('option', { value: k }, label)));
+  const dropEl = h('div', { class: 'rdrop' }, h('label', null, h('span', null, $t('時間')), spanSel), h('label', null, h('span', null, $t('看什麼')), unitSel));
   const bestEl = h('button', { class: 'btn btn-line rbest-b', type: 'button', 'aria-pressed': 'false', onclick: () => go(st.tab === 'best' ? { tab: st.last } : { tab: 'best' }) }, $t('最佳'));
   const big = (eyebrow, title, sub, help) => h('div', { class: 'rbig' }, eyebrow ? h('div', { class: 'rbig-eye' }, eyebrow) : null,
     h('div', { class: 'rbig-h' }, h('h1', null, title), help || null), sub ? h('p', { class: 'rbig-sub' }, sub) : null);
@@ -12047,10 +12093,12 @@ function viewStats(root) {
     setKids(unitEl, ...UNITS.map(([k, label]) => { const on = !best && st.unit === k;
       return h('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), onclick: () => go({ unit: k, tab: st.last }) }, label); }));
     bestEl.classList.toggle('on', best); bestEl.setAttribute('aria-pressed', String(best));
+    spanSel.value = st.last; unitSel.value = st.unit; dropEl.classList.toggle('off', best);   // 看最佳的時候兩個選單淡一點（還是選得到，選了就離開最佳）
     dropVps();
     setKids(body);
     if (best) drawBest();
     else if (st.unit === 'part') drawMuscle(st.tab);
+    else if (st.unit === 'type') drawType(st.tab);
     else if (st.tab === 'today') drawDay(isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd);
     else if (st.tab === 'week') drawWeek();
     else if (st.tab === 'month') drawMonth();
@@ -12463,7 +12511,8 @@ function viewStats(root) {
   /* 肌群：選的那一段時間（一天、一週、一個月、一年或全部）每個部位做了幾組。左邊是人形圖（顏色愈深，做的組數愈多；
      深淺是跟這段時間裡做最多的那個部位比，分五級，圖例寫出最多是幾組），右邊是每個部位的組數和練到它的動作。
      一個動作寫了幾個訓練部位，它的每一組就各算一次。跑步、單車這些其他運動沒有寫部位，不算在這裡 */
-  function drawMuscle(span) {
+  /* 肌群和運動類型共用：選的那一段時間從哪一天到哪一天、標題上面那一行、怎麼稱呼（今天／這週…）、上一個和下一個 */
+  function spanOf(span) {
     let from = '', to = '', eye = '', L = $t('一共'), now = true, prev = null, next = null, top = null;
     if (span === 'today') {
       const date = isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd;
@@ -12481,7 +12530,14 @@ function viewStats(root) {
       now = y === today.getFullYear(); from = `${y}-01-01`; to = `${y}-12-31`; eye = $t('{y} 年', { y }); L = now ? $t('今年') : $t('{y} 年', { y });
       prev = [String(y - 1), () => go({ year: y - 1, ym: null })]; next = [String(y + 1), now ? null : () => go({ year: y + 1, ym: null })];
     }
-    const inSpan = k => (!from || k >= from) && (!to || k <= to);
+    return { from, to, eye, L, now, prev, next, top, inSpan: k => (!from || k >= from) && (!to || k <= to) };
+  }
+  /* 圖兩側的上一個、下一個；日和全部沒有：兩側留著看不見的空位，中間的圖才跟週、月、年的一樣大、在同一個地方 */
+  const spanNav = (prev, next, mid, cls = '') => h('div', { class: 'rnav rslot' + cls + (prev ? '' : ' solo') }, prev ? navBtn('left', prev[0], prev[1]) : h('span', { class: 'rnav-b rnav-ph', 'aria-hidden': 'true' }), mid,
+    next ? navBtn('right', next[0], next[1]) : h('span', { class: 'rnav-b rnav-ph', 'aria-hidden': 'true' }));
+
+  function drawMuscle(span) {
+    let { from, eye, L, now, prev, next, top, inSpan } = spanOf(span);
     const logs = workLogs().filter(l => inSpan(l.date)), acts = span === 'all' ? [] : actList().filter(a => inSpan(a.date));
     if (span === 'all' && logs.length) { const f = toDate(logs.map(l => l.date).sort()[0]); eye = $t('{month}起', { month: fmtYM(f) }); }   // 全部也有標題上面那一行（從第一次訓練算起），換成全部的時候人形圖才不會往上跳
     const tot = new Map(MUSCLES.map(m => [m[0], { sets: 0, ex: new Map() }])), other = new Map();
@@ -12519,10 +12575,50 @@ function viewStats(root) {
     const legend = h('div', { class: 'bm-legend' }, h('span', null, $t('少')), h('span', { class: 'bm-ramp' }, [1, 2, 3, 4, 5].map(i => h('i', { style: `background:var(--seq-${i})` }))), h('span', null, $t('多')),
       h('b', { class: 'bm-max', style: hit.length ? null : 'visibility:hidden', 'aria-hidden': hit.length ? null : 'true' }, $t('最多 {0} 組', { 0: hit.length ? max : 0 })), h('span', { class: 'bm-none' }, h('i'), $t('沒練到')));
     addKids(body, split([top, big(eye, title, sub, Help($t('這張圖怎麼看'), $t('顏色愈深，那個部位做的組數愈多；灰色是沒練到。'), $t('深淺是跟這段時間裡做最多的那個部位比。'), $t('一個動作練到幾個部位，每一組就各算一次。'), $t('跑步、單車這些其他運動不算在這裡。'), $t('點一個部位，右邊會跳到它。'))),
-      /* 日和全部沒有上一個、下一個：兩側留著看不見的空位，人形圖才跟週、月、年的一樣大、在同一個地方 */
-      h('div', { class: 'rnav rslot' + (prev ? '' : ' solo') }, prev ? navBtn('left', prev[0], prev[1]) : h('span', { class: 'rnav-b rnav-ph', 'aria-hidden': 'true' }), map.el,
-        next ? navBtn('right', next[0], next[1]) : h('span', { class: 'rnav-b rnav-ph', 'aria-hidden': 'true' })),
+      spanNav(prev, next, map.el),
       legend], panel));
+  }
+
+  /* 運動類型：選的那一段時間做了哪幾類運動。訓練的動作照動作庫的分類（肌力、伸展、有氧…；沒有對到動作庫的算「其他訓練」），
+     課表以外的運動照它的種類（跑步、單車…）；名字一樣的（有氧）算同一類。左邊一類一列（做了幾天、長條），右邊是選到的那一類做了什麼 */
+  const TYPE_IC = { strength: 'act-strength', powerlifting: 'act-strength', 'olympic weightlifting': 'act-strength', strongman: 'act-strength', stretching: 'act-yoga', cardio: 'act-cardio', plyometrics: 'act-other' };
+  function drawType(span) {
+    let { eye, L, now, prev, next, top, inSpan } = spanOf(span);
+    const logs = workLogs().filter(l => inSpan(l.date)), acts = actList().filter(a => inSpan(a.date));
+    if (span === 'all') { const ds = [...logs.map(l => l.date), ...acts.map(a => a.date)].sort(); if (ds.length) eye = $t('{month}起', { month: fmtYM(toDate(ds[0])) }); }
+    const groups = new Map(), allDays = new Set();
+    const grp = (name, ic) => { if (!groups.has(name)) groups.set(name, { name, ic, days: new Set(), sets: 0, ex: new Map(), acts: [] }); return groups.get(name); };
+    for (const l of logs) for (const it of l.items) {
+      if (!it.sets.length) continue;
+      const ex = DS.exercises.get(it.exerciseId), c = catOf(ex || { id: it.exerciseId }), name = (ex || it).name;
+      const g = c && c.cat ? grp($c(CAT.category[c.cat] || c.cat), TYPE_IC[c.cat] || 'act-other') : grp($t('其他訓練'), 'act-strength');
+      g.days.add(l.date); allDays.add(l.date); g.sets += it.sets.length; g.ex.set(name, (g.ex.get(name) || 0) + it.sets.length);
+    }
+    for (const a of acts) { const g = grp(actLabel(a), 'act-' + actKind(a)); g.days.add(a.date); allDays.add(a.date); g.acts.push(a); }
+    const list = [...groups.values()].sort((p, q) => q.days.size - p.days.size || (q.sets + q.acts.length) - (p.sets + p.acts.length));
+    const max = Math.max(1, ...list.map(g => g.days.size));
+    const actsLine = as => { const dist = sum(as.map(a => Number(a.distanceM) || 0)), sec = sum(as.map(a => Number(a.durationSec) || 0));
+      return [$t('{n} 次', { n: as.length }), distShow(dist), sec >= 60 ? fmtSpan(sec) : ''].filter(Boolean).join($t('、')); };
+    const line = g => [g.sets ? $t('{sets} 組', { sets: g.sets }) : '', g.acts.length ? actsLine(g.acts) : ''].filter(Boolean).join($t('；'));
+    const title = list.length ? $t('{L}做了 {n} 類運動', { L, n: list.length }) : span === 'all' ? $t('還沒有運動') : `${L}${now ? $t('還沒運動') : $t('沒有運動')}`;
+    const sub = list.length ? $t('一共運動了 {days} 天', { days: allDays.size }) : ' ';
+    const sel = list.find(g => g.name === st.ty) || list[0] || null;
+    const rows = h('div', { class: 'mrows rtypes' }, list.length ? list.map(g => h('button', { class: 'mrow' + (g === sel ? ' sel' : ''), type: 'button', 'aria-pressed': String(g === sel),
+        onclick: () => go({ ty: g.name, jump: true }) },
+      h('span', { class: 'mrow-h' }, h('b', null, h('i', { class: 'rty-ic' + (g.sets ? '' : ' ract') }, icon(g.ic, 18, 2.2)), g.name), h('small', { class: 'rty-line' }, line(g)), h('span', null, $t('{days} 天', { days: g.days.size }))),
+      h('span', { class: 'mrow-bar' }, h('i', { style: `width:${(100 * g.days.size / max).toFixed(1)}%;background:var(${g.sets ? '--primary' : '--seq-4'})` })))) : h('p', { class: 'muted rtypes-none' }, $t('這段時間沒有運動紀錄')));
+    let panel = null;
+    if (sel) {
+      const exRows = [...sel.ex.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => h('div', { class: 'rpitem' }, h('span', { class: 'rpdot' }, icon('check', 15, 3.5)), h('div', null, h('b', null, n)), h('span', { class: 'rpnum' }, $t('{c} 組', { c }))));
+      const actRows = sel.acts.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(a => h('div', { class: 'rpitem' }, h('span', { class: 'rpdot ract' }, actIcon(a, 15, 2.4)),
+        h('div', null, h('b', null, actName(a)), h('span', null, fmtDate(a.date))), h('span', { class: 'rpnum' }, actShort(a))));
+      panel = h('aside', { class: 'rpanel', 'aria-label': $t('{name}做了什麼', { name: sel.name }) },
+        h('div', { class: 'rpanel-top' }, h('h2', null, sel.name), h('p', { class: 'muted' }, [$t('{days} 天', { days: sel.days.size }), line(sel)].join($t('；')))),
+        h('div', { class: 'rpanel-scroll' }, h('div', { class: 'rplist' }, exRows, actRows)));
+    }
+    addKids(body, split([top, big(eye, title, sub, Help($t('這張圖怎麼看'), $t('訓練的動作照動作庫的分類算（肌力、伸展、有氧…），沒有對到動作庫的算「其他訓練」。'), $t('課表以外的運動照它的種類算（跑步、單車…）。'),
+        $t('長條是做了幾天；同一天做了好幾次也只算一天。'), $t('點一類，右邊換成那一類做了什麼。'))),
+      spanNav(prev, next, rows)], panel));
   }
 
   /* 最佳：個人最佳。左邊一種運動一段（最長距離、最久、最快…），再來是訓練動作（每個動作做得最好的那一組，最近創下的排前面）；
@@ -12604,7 +12700,7 @@ function viewStats(root) {
 
   const exp = B('btn-line rexp-b', $t('匯出紀錄'), exportLogs);
   if (ro) { exp.disabled = true; exp.style.visibility = 'hidden'; }   // 位置留著，上面那排標籤才不會變寬
-  addKids(root, h('div', { class: 'rtop' }, tabsEl, unitEl, h('div', { class: 'rend' }, bestEl, exp)), body);   // 「最佳」和「匯出紀錄」一樣寬
+  addKids(root, h('div', { class: 'rtop' }, tabsEl, unitEl, dropEl, h('div', { class: 'rend' }, bestEl, exp)), body);   // 「最佳」和「匯出紀錄」一樣寬
   draw();
   return () => { dropVps(); DS = S; };
 }

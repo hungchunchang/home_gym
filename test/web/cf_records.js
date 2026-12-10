@@ -1,6 +1,7 @@
-// 紀錄頁改版（提案 A）：上面一排是 時間［日｜週｜月｜年｜全部］× 看什麼［動作｜肌群］，再來是「最佳」和「匯出紀錄」。
+// 紀錄頁改版（提案 A）：上面一排是 時間［日｜週｜月｜年｜全部］× 看什麼［動作｜肌群｜運動類型］，再來是「最佳」和「匯出紀錄」；手機上時間和看什麼是兩個下拉選單。
 // 檢查：十種組合各畫對的東西、換「看什麼」時間不變、換時間回到現在、肌群任何一段時間的組數（另外算一次對答案）、
-// 年（十二個小月曆、右邊那個月）、圖的格子固定（兩側按鈕不跳）、最佳的開關、以前的狀態值、看家人（唯讀）、三種寬度。
+// 年（十二個小月曆、右邊那個月）、圖的格子固定（兩側按鈕不跳）、最佳的開關、以前的狀態值、看家人（唯讀）、三種寬度、
+// 手機的下拉選單、運動類型（每一類幾天、幾組，另外算一次對答案）。
 // 只開本機的網頁（沒有登入、沒有後端）；資料都是編的。瀏覽器是靜音的無頭 Chrome，語音朗讀整個擋掉。
 // 網頁裡的時鐘撥到 2026-12-09（星期三）的中午、之後照常走：編的資料從那一年 3 月開始，年的那一頁才有東西看，哪一天跑結果都一樣。
 //   node test/web/cf_records.js      DEPLOY_DIR=放網頁的資料夾（沒給就自己準備一份；這個測試不會改它）  OUT_DIR=截圖放哪裡
@@ -23,7 +24,7 @@ const TOOLS = () => {
   /* 等網頁畫好（不是固定等幾百毫秒）：紀錄頁點下去是當場重畫，再等兩個畫面讓版面算好；窄螢幕選了東西會平順地捲到右邊那一欄，等捲動停下來 */
   window.__calm = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
   window.__stats = async (patch = {}) => {
-    Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, pick: 0, day: null, who: null, ...patch });
+    Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', ty: null, sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, jump: false, pick: 0, day: null, who: null, ...patch });
     const old = document.querySelector('#main > *');
     if (location.hash !== '#/stats') location.hash = '#/stats'; else refresh();
     await __t.until(() => document.querySelector('#main > *') !== old);   // 換網址的話，等 hashchange 把畫面換掉
@@ -39,19 +40,29 @@ const TOOLS = () => {
   window.__bestBtn = async () => { document.querySelector('.rtop .rbest-b').click(); await __calm(); };
   window.__top = () => {
     const tabs = [...document.querySelectorAll('.rtop .rspan .rtab')], segs = [...document.querySelectorAll('.rtop .runit button')], best = document.querySelector('.rtop .rbest-b'), kids = [...document.querySelectorAll('.rtop > :not(.rend), .rtop > .rend > *')];   // 「最佳」和「匯出紀錄」包在 .rend 裡（兩顆一樣寬）
-    const exp = kids[kids.length - 1];
-    const r = e => e.getBoundingClientRect();
+    const exp = kids[kids.length - 1], drop = document.querySelector('.rtop .rdrop'), sels = [...drop.querySelectorAll('select')];
+    const r = e => e.getBoundingClientRect(), vis = e => !!e && e.getClientRects().length > 0, V = a => a.filter(vis);
     return { tabs: tabs.map(txt), on: tabs.filter(b => b.classList.contains('on')).map(txt), sel: tabs.filter(b => b.getAttribute('aria-selected') === 'true').map(txt), role: document.querySelector('.rtop .rspan').getAttribute('role'),
       segs: segs.map(txt), segOn: segs.filter(b => b.classList.contains('on')).map(txt), segPressed: segs.filter(b => b.getAttribute('aria-pressed') === 'true').map(txt),
-      best: txt(best), bestOn: best.classList.contains('on'), bestPressed: best.getAttribute('aria-pressed'), exp: txt(exp), expVis: getComputedStyle(exp).visibility, order: kids.map(k => k.className.split(' ').filter(c => ['rspan', 'runit', 'rbest-b'].includes(c))[0] || txt(k)),
-      rows: [...new Set([...tabs, document.querySelector('.rtop .runit'), best, exp].map(e => Math.round(r(e).top)))].length, tabRows: [...new Set(tabs.map(e => Math.round(r(e).top)))].length,
-      sameH: new Set([tabs[0], document.querySelector('.rtop .runit'), best, exp].map(e => Math.round(r(e).height))).size === 1,
-      clipped: [...tabs, ...segs, best, exp].filter(b => b.scrollWidth > b.clientWidth + 1).length, minW: Math.round(Math.min(...tabs.map(b => r(b).width))),
-      eqW: [segs, [best, exp]].map(g => Math.round(Math.max(...g.map(b => r(b).width)) - Math.min(...g.map(b => r(b).width)))) };
+      best: txt(best), bestOn: best.classList.contains('on'), bestPressed: best.getAttribute('aria-pressed'), exp: txt(exp), expVis: getComputedStyle(exp).visibility, order: kids.map(k => k.className.split(' ').filter(c => ['rspan', 'runit', 'rdrop', 'rbest-b'].includes(c))[0] || txt(k)),
+      rows: [...new Set(V([...tabs, document.querySelector('.rtop .runit'), ...sels, best, exp]).map(e => Math.round(r(e).top)))].length, tabRows: [...new Set(V(tabs).map(e => Math.round(r(e).top)))].length,
+      sameH: new Set(V([tabs[0], document.querySelector('.rtop .runit'), best, exp]).map(e => Math.round(r(e).height))).size === 1,
+      clipped: V([...tabs, ...segs, ...sels, best, exp]).filter(b => b.scrollWidth > b.clientWidth + 1).length, minW: Math.round(Math.min(...V(tabs).map(b => r(b).width))),
+      drop: { vis: vis(drop), tabsVis: V(tabs).length, segVis: vis(document.querySelector('.rtop .runit')), labels: [...drop.querySelectorAll('label > span')].map(txt), aria: sels.map(x => x.getAttribute('aria-label')),
+        opts: sels.map(x => [...x.options].map(o => o.textContent)), val: sels.map(x => x.options[x.selectedIndex].textContent), off: drop.classList.contains('off'), font: sels.map(x => parseFloat(getComputedStyle(x).fontSize)),
+        sameTop: new Set(V(sels).map(e => Math.round(r(e).top))).size <= 1, w: V(sels).map(e => Math.round(r(e).width)) },
+      endEdge: Math.abs(r(exp).right - r(document.querySelector('.rtop')).right) < 2,
+      eqW: [V(segs), [best, exp]].map(g => g.length ? Math.round(Math.max(...g.map(b => r(b).width)) - Math.min(...g.map(b => r(b).width))) : 0) };
   };
+  /* 手機的下拉選單：選一個（跟人一樣，換了值、發出 change） */
+  window.__drop = async (i, label) => { const sel = document.querySelectorAll('.rtop .rdrop select')[i], o = [...sel.options].find(x => x.textContent === label); if (!o) throw new Error('選單裡沒有：' + label); sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); await __calm(); };
+  /* 運動類型：左邊每一類一列（名稱、天數、下面那一行），右邊那一欄 */
+  window.__types = () => ({ rows: [...document.querySelectorAll('.rmain .rtypes .mrow')].map(r => ({ name: txt(r.querySelector('b')), days: txt(r.querySelector('.mrow-h > span')), line: txt(r.querySelector('.rty-line')), sel: r.classList.contains('sel') })),
+    none: txt(document.querySelector('.rmain .rtypes-none')), panel: (p => p ? { h2: txt(p.querySelector('h2')), sub: txt(p.querySelector('.rpanel-top p')), label: p.getAttribute('aria-label'), items: [...p.querySelectorAll('.rpitem')].map(i => [txt(i.querySelector('b')), txt(i.querySelector('.rpnum'))]) } : null)(document.querySelector('.rsplit > .rpanel')) });
+  window.__pickType = async name => { const b = [...document.querySelectorAll('.rmain .rtypes .mrow')].find(r => txt(r.querySelector('b')) === name); if (!b) throw new Error('沒有這一類：' + name); b.click(); await __calm(); };
   window.__view = () => {
     const m = document.querySelector('.rmain'), p = document.querySelector('.rsplit > .rpanel');
-    const kind = m ? (m.querySelector('.rdone, .rday-box') && !m.querySelector('.bm') ? 'day' : m.querySelector('.rweek') ? 'week' : m.querySelector('.rcal') ? 'month' : m.querySelector('.ryear') ? 'year' : m.querySelector('.bub') ? 'bubbles' : m.querySelector('.bm') ? 'body' : m.querySelector('.rbest') ? 'best' : '?') : (document.querySelector('.rbody .rbig') ? 'title' : null);
+    const kind = m ? (m.querySelector('.rtypes') ? 'types' : m.querySelector('.rdone, .rday-box') && !m.querySelector('.bm') ? 'day' : m.querySelector('.rweek') ? 'week' : m.querySelector('.rcal') ? 'month' : m.querySelector('.ryear') ? 'year' : m.querySelector('.bub') ? 'bubbles' : m.querySelector('.bm') ? 'body' : m.querySelector('.rbest') ? 'best' : '?') : (document.querySelector('.rbody .rbig') ? 'title' : null);
     return { kind, eye: txt(document.querySelector('.rmain .rbig-eye')), title: txt(document.querySelector('.rbig h1')), sub: txt(document.querySelector('.rbig-sub')), date: (document.querySelector('.rday-date') || {}).value || null,
       nav: [...document.querySelectorAll('.rmain button.rnav-b')].map(b => txt(b) + (b.disabled ? '(off)' : '')), panel: p ? { eye: txt(p.querySelector('.rpanel-top .rbig-eye')), h2: txt(p.querySelector('.rpanel-top h2')), sub: txt(p.querySelector('.rpanel-top p.muted')), label: p.getAttribute('aria-label') } : null,
       state: { tab: statsState.tab, unit: statsState.unit, last: statsState.last } };
@@ -89,6 +100,7 @@ const TOOLS = () => {
   /* ---------- 編的資料 ---------- */
   const ex = (id, name, bodyParts, equipment) => ({ id, name, bodyParts, description: '', cues: [], equipment: equipment || '', primaryVideoId: null, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' });
   const EXS = [ex('rx-squat', '椅子深蹲', ['大腿前側', '臀部'], '啞鈴'), ex('rx-row', '坐姿划船', ['上背', '手臂'], '彈力帶'), ex('rx-push', '推牆伏地挺身', ['胸部', '肩膀', '手臂']), ex('rx-plank', '棒式', ['核心']), ex('rx-calf', '扶椅提踵', ['小腿']), ex('rx-march', '原地踏步', ['心肺'])];
+  EXS[0].catalogId = 'Dumbbell_Squat_To_A_Bench'; EXS[5].catalogId = 'Elliptical_Trainer';   // 運動類型：深蹲是動作庫的「肌力」、原地踏步是「有氧」，其他沒對到動作庫（「其他訓練」）
   const exName = Object.fromEntries(EXS.map(e => [e.id, e.name])), exParts = Object.fromEntries(EXS.map(e => [e.id, e.bodyParts]));
   const rep = (reps, w) => ({ reps, durationSec: null, weightKg: w || 0 }), hold = sec => ({ reps: null, durationSec: sec, weightKg: 0 });
   const item = (id, sets) => { const at = '2026-01-01T04:00:00.000Z', f = sets[0];
@@ -136,8 +148,9 @@ const TOOLS = () => {
 
   /* ---------- R1 上面一排 ---------- */
   let top = await L.ev(() => __top());
-  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; 動作｜肌群 one width, 最佳 and 匯出紀錄 one width',
-    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0 && top.eqW.every(x => x <= 1), top);
+  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群｜運動類型, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; 動作｜肌群｜運動類型 one width, 最佳 and 匯出紀錄 one width; the phone dropdowns are not shown',
+    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群', '運動類型']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rdrop', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0 && top.eqW.every(x => x <= 1)
+    && !top.drop.vis && top.drop.tabsVis === 5 && top.drop.segVis, top);
   let v = await L.ev(() => __view());
   check('R2 it opens on 日 × 動作 (today, the balls); 最佳 is not pressed', same(top.on, ['日']) && same(top.sel, ['日']) && same(top.segOn, ['動作']) && same(top.segPressed, ['動作']) && !top.bestOn && top.bestPressed === 'false' && v.kind === 'day' && v.date === TODAY && v.title === '今天做完了', { top, v });
   await L.shot(path.join(OUT, 'rec17-day-ex-1728.png'));
@@ -259,29 +272,75 @@ const TOOLS = () => {
   check('R11 looking at a family member: the year and its month panel are theirs and read-only (exercise rows are not links), 肌群 and 最佳 work, 匯出紀錄 is hidden in place',
     ro.y.ds && ro.y.list.length > 0 && ro.y.list.every(r => r.tag === 'DIV' && !r.href) && ro.y.top.expVis === 'hidden' && ro.y.top.rows === 1 && ro.m.ds && ro.m.kind === 'body' && ro.m.rows === 14 && ro.b === 'best' && ro.after, ro);
 
+  /* ---------- R15 運動類型 ---------- */
+  /* 另外算一次：一段時間裡每一類運動做了幾天、幾組（訓練）、幾次（其他運動） */
+  const TYPE_OF = { 'rx-squat': '肌力', 'rx-march': '有氧' }, ACT_TYPE = { walking: '走路', running: '跑步', cycling: '單車' };
+  const typesOf = (from, to) => { const g = {}, G = n => g[n] = g[n] || { days: new Set(), sets: 0, acts: 0 };
+    for (const l of LOGS) if (l.date >= from && l.date <= to) for (const it of l.items) { const x = G(TYPE_OF[it.exerciseId] || '其他訓練'); x.days.add(l.date); x.sets += it.sets.length; }
+    for (const a of ACTS) if (a.date >= from && a.date <= to) { const x = G(ACT_TYPE[a.type]); x.days.add(a.date); x.acts++; }
+    return g; };
+  const typesOk = (t, e) => t.rows.length === Object.keys(e).length && t.rows.every(r => e[r.name] && r.days === `${e[r.name].days.size} 天` && (e[r.name].sets ? r.line.startsWith(`${e[r.name].sets} 組`) : r.line.startsWith(`${e[r.name].acts} 次`)))
+    && t.rows.map(r => e[r.name].days.size).every((v, i, a) => !i || a[i - 1] >= v);
+  const ty = await L.ev(async () => { const out = {};
+    await __stats({}); await __unit('運動類型'); out.day = { ...__view(), ...__types() };
+    await __span('週'); out.week = { ...__view(), ...__types() }; await __pickType('有氧'); out.pick = { ...__view(), ...__types() }; await __t.click('上一週'); out.prevWeek = { ...__view(), ...__types() };
+    await __span('月'); out.month = { ...__view(), ...__types() }; await __span('年'); out.year = { ...__view(), ...__types() }; await __span('全部'); out.all = { ...__view(), ...__types() };
+    await __stats({ unit: 'type', tab: 'week', week: (() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 21); d.setHours(0, 0, 0, 0); return d; })() }); out.empty = { ...__view(), ...__types() };
+    await __stats({}); await __unit('運動類型'); await __span('月'); await __unit('肌群'); out.toPart = __view(); await __unit('運動類型'); out.back = __view(); return out; });
+  const lastDay = `${YEAR}-12-31`;
+  check('R15 運動類型 is the third choice of 看什麼: for a day, a week, a month, a year and everything, each type (training by the exercise library category, unmatched ones as 其他訓練, other activities by their kind) shows its days and sets (or times) matching an independent count, most days first',
+    ['day', 'week', 'month', 'year', 'all'].every(k => ty[k].kind === 'types' && ty[k].state.unit === 'type')
+    && typesOk(ty.day, typesOf(TODAY, TODAY)) && typesOk(ty.week, typesOf(CUR, add(CUR, 6))) && typesOk(ty.month, typesOf(TODAY.slice(0, 8) + '01', TODAY.slice(0, 8) + '31'))
+    && typesOk(ty.year, typesOf(`${YEAR}-01-01`, lastDay)) && typesOk(ty.all, typesOf('0000-01-01', lastDay)) && typesOk(ty.prevWeek, typesOf(add(CUR, -7), add(CUR, -1))),
+    Object.fromEntries(['day', 'week', 'month', 'year', 'all'].map(k => [k, ty[k].rows])));
+  check('R15b headings and panel: 「這週做了 N 類運動」; the first type is selected and the panel lists what was done in it; picking another type changes the panel; 上一週 works; a week with nothing says so with no panel',
+    ty.week.title === `這週做了 ${ty.week.rows.length} 類運動` && ty.year.title === `今年做了 ${ty.year.rows.length} 類運動` && ty.all.title.startsWith('一共做了 ') && ty.all.eye === `${YEAR - 1} 年 11 月起`
+    && ty.week.rows[0].sel && ty.week.panel.h2 === ty.week.rows[0].name && ty.pick.panel.h2 === '有氧' && ty.pick.rows.find(r => r.name === '有氧').sel && same(ty.pick.panel.items, [['原地踏步', '1 組']])
+    && ty.prevWeek.eye === `${md(add(CUR, -7))} – ${md(add(CUR, -1))}` && ty.empty.title === '這一週沒有運動' && ty.empty.none && !ty.empty.panel,
+    { week: [ty.week.title, ty.week.panel], pick: ty.pick.panel, all: [ty.all.eye, ty.all.title], empty: ty.empty });
+  check('R15c switching 運動類型 ↔ 肌群 keeps the same span (this month)', ty.toPart.kind === 'body' && ty.toPart.title.startsWith('這個月') && ty.back.kind === 'types' && ty.back.title.startsWith('這個月'), { toPart: ty.toPart.title, back: ty.back.title });
+  await L.shot(path.join(OUT, 'rec17-month-type-1728.png'));
+
   /* ---------- R12 三種寬度 ---------- */
   const W = {};
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await L.size(w, hh); await steady(L, w);
     W[w] = await L.ev(async () => { const out = { views: {} };
-      for (const u of ['動作', '肌群']) for (const s of ['日', '週', '月', '年', '全部']) { await __stats({}); await __unit(u); await __span(s); const p = document.querySelector('.rsplit > .rpanel'); out.views[s + u] = { over: __t.overflow(), panel: p ? __panelInfo() : null, down: document.documentElement.scrollHeight - innerHeight, yearHead: [...document.querySelectorAll('.ry-h')].filter(e => e.getBoundingClientRect().height > 60 || [...e.children].some(c => c.getClientRects().length > 1)).length }; }
+      for (const u of ['動作', '肌群', '運動類型']) for (const s of ['日', '週', '月', '年', '全部']) { await __stats({}); await __unit(u); await __span(s); const p = document.querySelector('.rsplit > .rpanel'); out.views[s + u] = { over: __t.overflow(), panel: p ? __panelInfo() : null, down: document.documentElement.scrollHeight - innerHeight, yearHead: [...document.querySelectorAll('.ry-h')].filter(e => e.getBoundingClientRect().height > 60 || [...e.children].some(c => c.getClientRects().length > 1)).length }; }
       await __stats({ tab: 'best' }); out.views['最佳'] = { over: __t.overflow(), panel: __panelInfo() }; out.top = __top(); return out; });
-    const shots = w === 1728 ? [] : [['year', '年', '動作'], ['month', '月', '肌群'], ['day', '日', '肌群'], ['week', '週', '動作']];
+    const shots = w === 1728 ? [] : [['year', '年', '動作'], ['month', '月', '肌群'], ['day', '日', '肌群'], ['week', '週', '動作'], ['month', '月', '運動類型']];
     for (const [k, s, u] of shots) {
       await L.ev(async (s, u) => { await __stats({}); await __unit(u); await __span(s); }, s, u);
       const sz = await L.ev(() => [document.documentElement.clientWidth, Math.max(document.documentElement.scrollHeight, innerHeight)]);
       const r = await L.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: sz[0], height: w === 390 ? Math.min(sz[1], 2600) : Math.min(sz[1], 1400), scale: 1 } });
-      fs.writeFileSync(path.join(OUT, `rec17-${k}-${u === '動作' ? 'ex' : 'part'}-${w}.png`), Buffer.from(r.result.data, 'base64'));
+      fs.writeFileSync(path.join(OUT, `rec17-${k}-${{ 動作: 'ex', 肌群: 'part', 運動類型: 'type' }[u]}-${w}.png`), Buffer.from(r.result.data, 'base64'));
     }
   }
   await L.size(1728, 1000); await steady(L, 1728);
   const wideOk = w => Object.values(W[w].views).every(x => x.over <= 0 && (!x.panel || (x.panel.top === 0 && x.panel.bottom >= 0 && x.panel.oy === 'auto' && x.panel.fixed !== '' && x.panel.cols === 2)));
-  check('R12 no sideways overflow on any of the eleven views at 1728, 1280 and 390', [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => x.over <= 0)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, x.over]))])));
+  check('R12 no sideways overflow on any of the sixteen views at 1728, 1280 and 390', [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => x.over <= 0)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, x.over]))])));
   check('R12b at 1728 and 1280: two columns, the panel level with the top of the left column, fixed to the window and scrolling inside', wideOk(1728) && wideOk(1280), Object.fromEntries([1728, 1280].map(w => [w, W[w].views])));
-  check('R12c at 1280 the whole top row still fits on one line; at 390 the five time tabs fill the first line, 動作｜肌群 the second and 最佳｜匯出紀錄 the third (each pair one width), nothing clipped',
-    W[1280].top.rows === 1 && W[1280].top.clipped === 0 && W[390].top.tabRows === 1 && W[390].top.rows === 3 && W[390].top.clipped === 0 && W[390].top.minW >= 56 && W[390].top.eqW.every(x => x <= 1) && W[1280].top.eqW.every(x => x <= 1), { 1280: W[1280].top, 390: W[390].top });
+  check('R12c at 1280 tabs, not dropdowns: the time tabs and 動作｜肌群｜運動類型 on the first line, 最佳｜匯出紀錄 beside them or on the next line at the right edge; at 390 the tabs and 動作｜肌群｜運動類型 are replaced by two dropdowns (時間, 看什麼) side by side on the first line, 最佳 and 匯出紀錄 on the second (one width), nothing clipped',
+    W[1280].top.rows <= 2 && W[1280].top.tabRows === 1 && W[1280].top.endEdge && W[1280].top.clipped === 0 && !W[1280].top.drop.vis && W[390].top.drop.vis && W[390].top.drop.tabsVis === 0 && !W[390].top.drop.segVis && W[390].top.drop.sameTop && W[390].top.drop.w.length === 2 && W[390].top.drop.w.every(x => x >= 140)
+    && W[390].top.rows === 2 && W[390].top.clipped === 0 && W[390].top.eqW.every(x => x <= 1) && W[1280].top.eqW.every(x => x <= 1), { 1280: W[1280].top, 390: W[390].top });
   check('R12e at 1728×1000 none of the views makes the page itself scroll (except 全部 × 動作: the bubble chart was already 55 px too tall on the page before this change); the month headings of the year never break inside a word', Object.entries(W[1728].views).every(([k, x]) => k === '全部動作' || !(x.down > 0)) && [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => !x.yearHead)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, [x.down, x.yearHead]]))])));
   check('R12d at 390 the panel goes below at its natural height', Object.values(W[390].views).every(x => !x.panel || (x.panel.cols === 1 && x.panel.fixed === '')), W[390].views);
+
+  /* ---------- R14 手機：時間和看什麼是兩個下拉選單 ---------- */
+  await L.size(390, 844); await steady(L, 390);
+  const dd = await L.ev(async () => { const out = {};
+    await __stats({}); out.t0 = __top(); out.v0 = __view();
+    await __drop(0, '週'); out.w = { ...__view(), t: __top() }; await __drop(1, '肌群'); out.wp = { ...__view(), t: __top() }; await __drop(1, '運動類型'); out.wt = { ...__view(), t: __top() };
+    await __bestBtn(); out.b = { ...__view(), t: __top() }; await __drop(0, '年'); out.y = { ...__view(), t: __top() };
+    await __span('月'); out.tabSync = __top().drop.val; return out; });
+  await L.ev(async () => { await __stats({}); await __drop(0, '月'); await __drop(1, '運動類型'); });
+  await L.shot(path.join(OUT, 'rec17-dropdowns-390.png'));
+  await L.size(1728, 1000); await steady(L, 1728);
+  check('R14 at 390 時間 and 看什麼 are dropdowns (labelled, 日 週 月 年 全部 and 動作 肌群 運動類型, text big enough not to zoom on a phone); picking from them draws the same views as the tabs and keeps the other choice; while 最佳 shows they are dimmed, and picking a time leaves 最佳',
+    same(dd.t0.drop.labels, ['時間', '看什麼']) && same(dd.t0.drop.aria, ['時間', '看什麼']) && same(dd.t0.drop.opts, [['日', '週', '月', '年', '全部'], ['動作', '肌群', '運動類型']]) && same(dd.t0.drop.val, ['日', '動作']) && dd.t0.drop.font.every(f => f >= 16) && dd.v0.kind === 'day'
+    && dd.w.kind === 'week' && same(dd.w.t.drop.val, ['週', '動作']) && dd.wp.kind === 'body' && dd.wp.title.startsWith('這週') && same(dd.wp.t.drop.val, ['週', '肌群']) && dd.wt.kind === 'types' && dd.wt.title.startsWith('這週') && same(dd.wt.t.drop.val, ['週', '運動類型'])
+    && dd.b.kind === 'best' && dd.b.t.drop.off && dd.y.kind === 'types' && dd.y.state.tab === 'year' && !dd.y.t.drop.off && !dd.y.t.bestOn && same(dd.tabSync, ['月', '運動類型']),
+    dd);
 
   const errs = { L: L.errs, E: E.errs };
   check('R13 no errors on the pages during all of this', Object.values(errs).every(e => e.length === 0), errs);
