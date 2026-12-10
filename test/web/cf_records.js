@@ -39,7 +39,7 @@ const TOOLS = () => {
   window.__unit = async label => { const b = [...document.querySelectorAll('.rtop .runit button')].find(x => txt(x) === label); if (!b) throw new Error('沒有這個看法：' + label); b.click(); await __calm(); };
   window.__bestBtn = async () => { document.querySelector('.rtop .rbest-b').click(); await __calm(); };
   window.__top = () => {
-    const tabs = [...document.querySelectorAll('.rtop .rspan .rtab')], segs = [...document.querySelectorAll('.rtop .runit button')], best = document.querySelector('.rtop .rbest-b'), kids = [...document.querySelector('.rtop').children];
+    const tabs = [...document.querySelectorAll('.rtop .rspan .rtab')], segs = [...document.querySelectorAll('.rtop .runit button')], best = document.querySelector('.rtop .rbest-b'), kids = [...document.querySelectorAll('.rtop > :not(.rend), .rtop > .rend > *')];   // 「最佳」和「匯出紀錄」包在 .rend 裡（兩顆一樣寬）
     const exp = kids[kids.length - 1], drop = document.querySelector('.rtop .rdrop'), sels = [...drop.querySelectorAll('select')];
     const r = e => e.getBoundingClientRect(), vis = e => !!e && e.getClientRects().length > 0, V = a => a.filter(vis);
     return { tabs: tabs.map(txt), on: tabs.filter(b => b.classList.contains('on')).map(txt), sel: tabs.filter(b => b.getAttribute('aria-selected') === 'true').map(txt), role: document.querySelector('.rtop .rspan').getAttribute('role'),
@@ -50,7 +50,9 @@ const TOOLS = () => {
       clipped: V([...tabs, ...segs, ...sels, best, exp]).filter(b => b.scrollWidth > b.clientWidth + 1).length, minW: Math.round(Math.min(...V(tabs).map(b => r(b).width))),
       drop: { vis: vis(drop), tabsVis: V(tabs).length, segVis: vis(document.querySelector('.rtop .runit')), labels: [...drop.querySelectorAll('label > span')].map(txt), aria: sels.map(x => x.getAttribute('aria-label')),
         opts: sels.map(x => [...x.options].map(o => o.textContent)), val: sels.map(x => x.options[x.selectedIndex].textContent), off: drop.classList.contains('off'), font: sels.map(x => parseFloat(getComputedStyle(x).fontSize)),
-        sameTop: new Set(V(sels).map(e => Math.round(r(e).top))).size <= 1, w: V(sels).map(e => Math.round(r(e).width)) } };
+        sameTop: new Set(V(sels).map(e => Math.round(r(e).top))).size <= 1, w: V(sels).map(e => Math.round(r(e).width)) },
+      endEdge: Math.abs(r(exp).right - r(document.querySelector('.rtop')).right) < 2,
+      eqW: [V(segs), [best, exp]].map(g => g.length ? Math.round(Math.max(...g.map(b => r(b).width)) - Math.min(...g.map(b => r(b).width))) : 0) };
   };
   /* 手機的下拉選單：選一個（跟人一樣，換了值、發出 change） */
   window.__drop = async (i, label) => { const sel = document.querySelectorAll('.rtop .rdrop select')[i], o = [...sel.options].find(x => x.textContent === label); if (!o) throw new Error('選單裡沒有：' + label); sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); await __calm(); };
@@ -146,8 +148,8 @@ const TOOLS = () => {
 
   /* ---------- R1 上面一排 ---------- */
   let top = await L.ev(() => __top());
-  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群｜運動類型, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; the phone dropdowns are not shown',
-    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群', '運動類型']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rdrop', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0
+  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群｜運動類型, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; 動作｜肌群｜運動類型 one width, 最佳 and 匯出紀錄 one width; the phone dropdowns are not shown',
+    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群', '運動類型']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rdrop', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0 && top.eqW.every(x => x <= 1)
     && !top.drop.vis && top.drop.tabsVis === 5 && top.drop.segVis, top);
   let v = await L.ev(() => __view());
   check('R2 it opens on 日 × 動作 (today, the balls); 最佳 is not pressed', same(top.on, ['日']) && same(top.sel, ['日']) && same(top.segOn, ['動作']) && same(top.segPressed, ['動作']) && !top.bestOn && top.bestPressed === 'false' && v.kind === 'day' && v.date === TODAY && v.title === '今天做完了', { top, v });
@@ -318,9 +320,9 @@ const TOOLS = () => {
   const wideOk = w => Object.values(W[w].views).every(x => x.over <= 0 && (!x.panel || (x.panel.top === 0 && x.panel.bottom >= 0 && x.panel.oy === 'auto' && x.panel.fixed !== '' && x.panel.cols === 2)));
   check('R12 no sideways overflow on any of the sixteen views at 1728, 1280 and 390', [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => x.over <= 0)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, x.over]))])));
   check('R12b at 1728 and 1280: two columns, the panel level with the top of the left column, fixed to the window and scrolling inside', wideOk(1728) && wideOk(1280), Object.fromEntries([1728, 1280].map(w => [w, W[w].views])));
-  check('R12c at 1280 the whole top row still fits on one line (tabs, not dropdowns); at 390 the tabs and 動作｜肌群｜運動類型 are replaced by two dropdowns (時間, 看什麼) side by side on the first line, 最佳 and 匯出紀錄 on the second, nothing clipped',
-    W[1280].top.rows === 1 && W[1280].top.clipped === 0 && !W[1280].top.drop.vis && W[390].top.drop.vis && W[390].top.drop.tabsVis === 0 && !W[390].top.drop.segVis && W[390].top.drop.sameTop && W[390].top.drop.w.length === 2 && W[390].top.drop.w.every(x => x >= 140)
-    && W[390].top.rows === 2 && W[390].top.clipped === 0, { 1280: W[1280].top, 390: W[390].top });
+  check('R12c at 1280 tabs, not dropdowns: the time tabs and 動作｜肌群｜運動類型 on the first line, 最佳｜匯出紀錄 beside them or on the next line at the right edge; at 390 the tabs and 動作｜肌群｜運動類型 are replaced by two dropdowns (時間, 看什麼) side by side on the first line, 最佳 and 匯出紀錄 on the second (one width), nothing clipped',
+    W[1280].top.rows <= 2 && W[1280].top.tabRows === 1 && W[1280].top.endEdge && W[1280].top.clipped === 0 && !W[1280].top.drop.vis && W[390].top.drop.vis && W[390].top.drop.tabsVis === 0 && !W[390].top.drop.segVis && W[390].top.drop.sameTop && W[390].top.drop.w.length === 2 && W[390].top.drop.w.every(x => x >= 140)
+    && W[390].top.rows === 2 && W[390].top.clipped === 0 && W[390].top.eqW.every(x => x <= 1) && W[1280].top.eqW.every(x => x <= 1), { 1280: W[1280].top, 390: W[390].top });
   check('R12e at 1728×1000 none of the views makes the page itself scroll (except 全部 × 動作: the bubble chart was already 55 px too tall on the page before this change); the month headings of the year never break inside a word', Object.entries(W[1728].views).every(([k, x]) => k === '全部動作' || !(x.down > 0)) && [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => !x.yearHead)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, [x.down, x.yearHead]]))])));
   check('R12d at 390 the panel goes below at its natural height', Object.values(W[390].views).every(x => !x.panel || (x.panel.cols === 1 && x.panel.fixed === '')), W[390].views);
 

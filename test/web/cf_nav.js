@@ -195,7 +195,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('F6 keyboard at 1728: Tab goes through the tabs in the order they are on screen (top to bottom), ending with "說明" then "設定"', eq(seq.map(a => a.text), SIX) && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
   await NF.size(390, 844);
   seq = await tabOrder(NF, 4, '#menu-btn');
-  check('F6b keyboard at 390, menu shut: from ☰ the Tab key goes straight on to the page (nothing hidden in the shut menu can be reached)', seq.length === 0 && (await NF.ev(() => __active())) !== null && !(await NF.ev(() => __active())).inDrawer, seq);
+  check('F6b keyboard at 390, menu shut: from ☰ the Tab key goes to the language (globe) button in the top bar, then straight on to the page (nothing hidden in the shut menu can be reached)', eq(seq.map(a => a.id), ['lang-m']) && (await NF.ev(() => __active())) !== null && !(await NF.ev(() => __active())).inDrawer, seq);
   await NF.ev(() => __focus('#menu-btn')); await key(NF, 'Enter', 13); await NF.ev(() => __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15));
   const kOpen = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded') }));
   seq = []; for (let i = 0; i < 10; i++) { await key(NF, 'Tab', 9); const a = await NF.ev(() => __active()); if (!a || !a.inDrawer) break; seq.push(a); }
