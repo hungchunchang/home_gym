@@ -50,8 +50,8 @@ const HELP = () => {
   /* 按鈕裡的字超出按鈕（被切掉） */
   window.__clip = root => [...root.querySelectorAll('.btn, .aip-app, .seg button')].filter(vis).filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim());
   /* 一組按鈕一樣寬、一樣高（差 1.5px 以內） */
-  window.__same = els => { els = els.filter(vis); const r = els.map(R), w = r.map(x => x.width), hh = r.map(x => x.height);
-    return { n: els.length, ok: els.length < 2 || (Math.max(...w) - Math.min(...w) <= 1.5 && Math.max(...hh) - Math.min(...hh) <= 1.5), w: w.map(Math.round), txt: els.map(e => e.textContent.trim()) }; };
+  window.__same = (els, row) => { els = els.filter(vis); const r = els.map(R), w = r.map(x => x.width), hh = r.map(x => x.height), t = r.map(x => x.top);
+    return { n: els.length, ok: els.length < 2 || (Math.max(...w) - Math.min(...w) <= 1.5 && Math.max(...hh) - Math.min(...hh) <= 1.5 && (!row || Math.max(...t) - Math.min(...t) <= 2)), w: w.map(Math.round), t: t.map(Math.round), txt: els.map(e => e.textContent.trim()) }; };
   /* 右邊一欄：一樣寬，右邊也對齊 */
   window.__col = els => { els = els.filter(vis); const s = __same(els), rt = els.map(e => R(e).right); return { ...s, ok: s.ok && (rt.length < 2 || Math.max(...rt) - Math.min(...rt) <= 1.5) }; };
   /* 手機：按鈕一列一列排滿外框的內寬（左右都貼齊），同一列的一樣寬 */
@@ -62,6 +62,7 @@ const HELP = () => {
     return { ok: !bad.length, n: els.length, rows: rows.map(row => row.rs.map(x => [Math.round(x.left), Math.round(x.width)])), box: [Math.round(L), Math.round(Rt)], txt: els.map(e => e.textContent.trim()) }; };
   /* 每一組按鈕（視窗底下、其他方式的每一列、選項、等課表的兩顆、課表清單每一列、每一次訓練、每一個動作、標題旁邊、加入動作）：
      電腦上一樣寬；手機上排滿外框、一樣寬。連結樣子的（btn-ghost）不算。用畫面上的位置找，不靠 class，舊的版面也量得出來 */
+  /* 電腦上：排成一排、一樣寬（一排放不下改成格子的，就要排滿外框）；其他方式那一欄是上下疊的，不用同一排 */
   window.__eqAll = root => { const ph = innerWidth <= 700, groups = [], bad = [];
     const btns = (el, deep) => [...el.querySelectorAll(deep ? '.btn' : ':scope > .btn, :scope > button')].filter(e => vis(e) && !e.classList.contains('btn-ghost'));
     const add = (name, box, els, phone = ph) => { if (box && vis(box) && els.length) groups.push({ name, box, els, phone }); };
@@ -73,7 +74,7 @@ const HELP = () => {
     for (const r of root.querySelectorAll('.day-row')) { const b = r.querySelector('.btn:not(.btn-ghost)'); if (b) add('day-row', b.parentElement, btns(b.parentElement)); }
     for (const hd of root.querySelectorAll('.page-head')) add('page-head', hd, btns(hd, true));
     const pa = root.querySelector('[data-add]'); if (pa) add('add', pa.parentElement, btns(pa.parentElement));
-    for (const g of groups) { const r = g.phone ? __fill(g.box, g.els) : __same(g.els); if (!r.ok) bad.push({ g: g.name, ...r }); }
+    for (const g of groups) { const r = g.phone || /grid/.test(getComputedStyle(g.box).display) && g.name !== 'seg' ? __fill(g.box, g.els) : __same(g.els, g.name !== 'way'); if (!r.ok) bad.push({ g: g.name, ...r }); }
     return bad; };
 };
 const steady = (p) => p.ev(async () => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;

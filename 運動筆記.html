@@ -1276,6 +1276,13 @@ button.ry-m:hover { background: var(--surface); }
 .seg.eqf button { white-space: nowrap; min-width: 0; }
 .seg.eqf.stack { grid-auto-flow: row; }
 .seg.eqf.stack button { white-space: normal; text-wrap: balance; }
+.eqf.wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.eqf.wrap > .grow { display: none; }
+.eqf.wrap > .btn { min-width: 0; white-space: nowrap; }
+.eqf.wrap > .eq-last { grid-column: 1 / -1; }
+.eqf.wrap.stack { grid-template-columns: minmax(0, 1fr); }
+.eqf.wrap.stack > .btn { white-space: normal; text-wrap: balance; }
+.day-act.wrap > .btn-ghost { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
 @media (max-width: 700px) {
   .modal-foot.eqf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   .modal-foot.eqf > .grow { display: none; }
@@ -8836,11 +8843,17 @@ function eqCheck(el, force) {
   const w = Math.round(el.getBoundingClientRect().width);
   if (!w || (!force && w === el._eqw)) return;
   const bs = [...el.children].filter(c => !c.classList.contains('grow') && !c.classList.contains('btn-ghost') && c.getClientRects().length);
-  el.classList.remove('stack'); for (const b of bs) b.style.minWidth = '';
+  el.classList.remove('stack', 'wrap'); for (const b of bs) b.style.minWidth = '';
   el.dataset.n = String(bs.length);
   bs.forEach((b, i) => b.classList.toggle('eq-last', bs.length % 2 === 1 && i === bs.length - 1));
-  if (/grid/.test(getComputedStyle(el).display)) { if (bs.some(b => b.scrollWidth > b.clientWidth + 1)) el.classList.add('stack'); }
-  else if (bs.length > 1) { const mw = Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width))); for (const b of bs) b.style.minWidth = mw + 'px'; }
+  const tight = () => { if (bs.some(b => b.scrollWidth > b.clientWidth + 1)) el.classList.add('stack'); };
+  const cs = getComputedStyle(el);
+  if (/grid/.test(cs.display)) tight();
+  else if (bs.length > 1) {
+    const mw = Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width))); for (const b of bs) b.style.minWidth = mw + 'px';
+    /* 一樣寬之後一排放不下（例如日文的匯入課表，四顆）：改成兩欄的格子排滿，不要掉一顆到下一行 */
+    if (cs.flexDirection === 'row' && new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size > 1) { for (const b of bs) b.style.minWidth = ''; el.classList.add('wrap'); tight(); }
+  }
   el._eqw = Math.round(el.getBoundingClientRect().width);
 }
 function eqFit(el) {
