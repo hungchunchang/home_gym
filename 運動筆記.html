@@ -1767,6 +1767,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 :not(.ai-set) > .cfg-row { --set-ctl: 26rem; }
 :not(.ai-set) > .cfg-row > .set-lbl { flex: 1 1 12rem; min-width: 0; }
 :not(.ai-set) > .cfg-row:not(.wide) > .set-lbl + * { margin-left: auto; text-align: right; }
+:not(.ai-set) > .cfg-row:not(.wide) > .set-lbl + .row { justify-content: flex-end; }   /* 擠成兩行時也靠右 */
 .set-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .6rem; }
 .set-pair > .seg { display: grid; }
 @media (min-width: 701px) {
