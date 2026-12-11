@@ -322,6 +322,13 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .home-title h1 { font-size: 2.1rem; font-weight: 900; }
 .home-meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: 1.05rem; color: var(--ink-2); }
 .btn-start { min-height: 3.6rem; padding: 0 2.1rem; font-size: 1.37rem; border-radius: .85rem; background: var(--primary); color: #fff; }
+.home-tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .5rem; }
+.home-tile { background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; padding: .55rem .9rem; display: flex; flex-direction: column; min-width: 0; }
+.home-tile b { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.home-tile b small { font-size: 1rem; font-weight: 600; color: var(--ink-2); margin-left: .2rem; }
+.home-tile span { font-size: .95rem; color: var(--ink-2); }
+.home-mus { display: inline-flex; gap: .35rem; flex-wrap: wrap; }
+@media (max-width: 600px) { .home-tile { padding: .45rem .6rem; } .home-tile b { font-size: 1.3rem; } .home-tile b small { display: block; margin: 0; font-size: .85rem; } }
 .home-note { padding: .65rem .85rem; border-radius: .65rem; background: #e6e9e1; font-size: .95rem; white-space: pre-line; }
 .hx-list { display: flex; flex-direction: column; gap: .4rem; }
 /* 耐力課（M8）：步驟一步一列，重複的那幾步框在一起；上面是強度圖，做完了最上面一條連到那一筆活動 */
@@ -599,6 +606,20 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-target { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
 .tr-target span { font-size: 1.05rem; color: var(--ink-2); }
 .tr-target b { font-size: 2.1rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tr-plan { display: flex; flex-direction: column; gap: .45rem; }
+.tr-hist { display: flex; flex-wrap: wrap; gap: .4rem .6rem; font-size: 1.02rem; color: var(--ink-2); }
+.tr-hist b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tr-plan .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+.tr-plan .seg button { padding: .45rem .5rem; min-height: 2.6rem; font-size: .95rem; min-width: 0; white-space: normal; text-wrap: balance; }
+.tr-row2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem; align-items: center; }
+.tr-row2 .btn { min-height: 2.4rem; font-size: .95rem; padding: .2rem .8rem; white-space: nowrap; }
+.tr-row2 .btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+.tr-sets { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: .3rem; white-space: nowrap; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.tr-sets span { padding: .15rem .55rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--line); }
+.tr-sets span.w { background: #ecebe6; border-color: transparent; color: var(--ink-2); }
+.tr-sets span.cur { border-color: var(--ink); font-weight: 800; }
+.tr-sets span.did { opacity: .55; }
+@media (max-width: 600px) { .tr-plan .seg button { font-size: .88rem; padding: .4rem .3rem; } }
 .do-status { font-size: 1.15rem; min-height: 1.9em; display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; color: var(--ink-2); }
 .do-timer { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
 .do-timer.over { color: var(--primary); }
@@ -2661,6 +2682,9 @@ en: {
 "這週的提醒：": "This week's note: ",
 "{title}・這次訓練還沒有動作。": "{title} · this session has no exercises yet.",
 "去加動作": "Add exercises",
+"個動作": "exercises",
+"組做完": "sets done",
+"總量": "volume",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title} · {items} exercises, about {se} min",
 "今天做完了": "Done for today",
 "做過了": "Done",
@@ -3146,11 +3170,23 @@ en: {
 "已經做了": "Done so far",
 "做完這一組": "Finish this set",
 "按錯了，取消這一組": "Oops, cancel this set",
+"開始熱身 {0}": "Start warm-up {0}",
 "開始第 {0} 組": "Start set {0}",
 "跳過這個動作": "Skip this exercise",
+"熱身 {0}": "Warm-up {0}",
+"共 {0} 組熱身": "{0} warm-up sets",
 "共 {0} 組": "{0} sets in all",
 "看文字說明": "Read the instructions",
 "相機沒有打開": "The camera isn't on",
+"上次": "Last time",
+"{w} × {reps} 下": "{w} × {reps}",
+"估計最大": "Est. max",
+"排法": "Set scheme",
+"照課表": "As planned",
+"反向金字塔": "Reverse pyramid",
+"增肌＋力竭": "To failure",
+"✓ 熱身組": "✓ Warm-up sets",
+"＋ 熱身組": "+ Warm-up sets",
 "YouTube・{min} 分鐘": "YouTube · {min} min",
 "{min} 分鐘": "{min} min",
 "跳過這個": "Skip this",
@@ -3293,6 +3329,7 @@ en: {
 "今天做到一半": "Halfway through today",
 "這一天做到一半": "Halfway through this day",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
+"・總量 {vol}": " · {vol} volume",
 "，花了 {secs}": ", in {secs}",
 "；有 {left} 個沒有做": "; {left} not done",
 "；{acts}": "; {acts}",
@@ -4525,6 +4562,9 @@ ja: {
 "這週的提醒：": "今週のメモ：",
 "{title}・這次訓練還沒有動作。": "{title}・この回にはまだ動作がありません。",
 "去加動作": "動作を追加する",
+"個動作": "種目",
+"組做完": "セット完了",
+"總量": "総重量",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title}・{items} 種目、約 {se} 分",
 "今天做完了": "今日は完了",
 "做過了": "実施済み",
@@ -5010,11 +5050,23 @@ ja: {
 "已經做了": "できた数",
 "做完這一組": "このセットを終える",
 "按錯了，取消這一組": "まちがい、このセットを取り消す",
+"開始熱身 {0}": "ウォームアップ {0} を始める",
 "開始第 {0} 組": "{0} セット目を始める",
 "跳過這個動作": "この動作をスキップ",
+"熱身 {0}": "アップ {0}",
+"共 {0} 組熱身": "ウォームアップ {0} セット",
 "共 {0} 組": "全 {0} セット",
 "看文字說明": "説明を読む",
 "相機沒有打開": "カメラがオンになっていません",
+"上次": "前回",
+"{w} × {reps} 下": "{w} × {reps} 回",
+"估計最大": "推定最大",
+"排法": "セットの組み方",
+"照課表": "そのまま",
+"反向金字塔": "逆ピラミッド",
+"增肌＋力竭": "限界まで",
+"✓ 熱身組": "✓ ウォームアップ",
+"＋ 熱身組": "＋ ウォームアップ",
 "YouTube・{min} 分鐘": "YouTube・{min} 分",
 "{min} 分鐘": "{min} 分",
 "跳過這個": "これをスキップ",
@@ -5157,6 +5209,7 @@ ja: {
 "今天做到一半": "今日は途中まで",
 "這一天做到一半": "この日は途中まで",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
+"・總量 {vol}": "・総重量 {vol}",
 "，花了 {secs}": "、{secs}",
 "；有 {left} 個沒有做": "；{left} 個はやっていません",
 "；{acts}": "；{acts}",
@@ -5846,6 +5899,10 @@ const wFromKg = kg => wLb() ? Math.round(kg * LB * 10) / 10 : kg;
 const wToKg = v => wLb() ? Math.round(v / LB * 1000) / 1000 : v;
 const wUnitText = () => wLb() ? $t('磅') : $t('公斤');
 const fmtW = kg => `${fmtNum(wFromKg(kg))} ${wUnitText()}`;
+/* 總量（容量）：每一組的下數 × 公斤，熱身組不算；畫面上照公斤／磅、取整數、千位加逗號 */
+const volOf = sets => sets.reduce((n, x) => n + (x.warm ? 0 : (Number(x.reps) || 0) * (Number(x.weightKg) || 0)), 0);
+const volPlan = items => items.reduce((n, it) => n + (Number(it.sets) || 0) * (Number(it.reps) || 0) * (Number(it.weightKg) || 0) * (it.perSide ? 2 : 1), 0);
+const volNum = kg => Math.round(wFromKg(kg)).toLocaleString('en-US');
 /* 距離、時速、配速：distanceText、ACTIVITY_TABLE 是從 cli/lib/activity-format.mjs 抄過來的（中文、公里），畫面上用這兩個 */
 const distShow = m => {
   const n = Number(m) || 0;
@@ -10258,12 +10315,22 @@ function viewHome(root) {
     }
     const active = logsByNewest().find(l => l.status === 'active' && l.planId === plan.id && l.sessionId === se.id) || null;
     const refLog = active || done;
+    /* 當天摘要（借鏡 Iron Log）：標題旁邊練到的部位；標題下面三格：幾個動作、做完幾組／共幾組、總量做了多少／課表的總量（沒拿重量的課表不放總量） */
+    const rows = se.items.filter(it => !followOf(it.exerciseId));
+    const doneSets = refLog ? refLog.items.flatMap(i => i.sets.filter(x => !x.warm)) : [];
+    const planSets = sum(rows.map(it => Number(it.sets) || 0)), pvol = volPlan(rows), dvol = volOf(doneSets);
+    const parts = [...new Set(se.items.flatMap(it => { const ex = S.exercises.get(it.exerciseId); return ex ? ex.bodyParts : []; }))].slice(0, 4);
+    const tile = (n, of, label) => h('div', { class: 'home-tile' }, h('b', null, n, of ? h('small', null, of) : null), h('span', null, label));
+    const tiles = [tile(String(se.items.length), null, $t('個動作')), rows.length ? tile(String(doneSets.length), '/ ' + planSets, $t('組做完')) : null,
+      pvol || dvol ? tile(volNum(dvol), `/ ${volNum(pvol)} ${wUnitText()}`, $t('總量')) : null].filter(Boolean);
     setKids(detail,
       h('div', { class: 'home-head' },
         h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, se.title),
           h('div', { class: 'home-meta' }, $t('{title}・{items} 個動作，大約 {se} 分鐘', { title: plan.title, items: se.items.length, se: estMinutes(se) }),
-            done ? h('span', { class: 'badge good' }, done.date === today ? $t('今天做完了') : $t('做過了')) : null)),
+            done ? h('span', { class: 'badge good' }, done.date === today ? $t('今天做完了') : $t('做過了')) : null,
+            parts.length ? h('span', { class: 'home-mus' }, parts.map(x => h('span', { class: 'chip' }, $c(x)))) : null)),
         h('button', { class: 'btn btn-start', type: 'button', onclick: () => startSession(plan, se) }, active ? $t('繼續訓練') : done ? $t('再做一次') : $t('開始訓練'))),
+      tiles.length > 1 ? h('div', { class: 'home-tiles', style: `--n:${tiles.length}` }, tiles) : null,
       plan.notes ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), plan.notes) : null,
       h('div', { class: 'hx-list' }, se.items.map((it, i) => {
         const ex = S.exercises.get(it.exerciseId), pv = ex ? primaryVideo(ex) : null, nv = ex ? videosOf(ex.id).length : 0, ph = illusSrcs(ex)[0];
@@ -11835,7 +11902,35 @@ function viewTrain(root, logId) {
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
   const where = () => $t('動作 {0} / {items}', { 0: log.cursor + 1, items: log.items.length });
+  /* 排法和熱身組（借鏡 Iron Log）：開始一個動作前選「照課表｜反向金字塔｜增肌＋力竭」，可以加熱身組。
+     估計最大重量用上次最好的一組（Epley：重量 ×（1 + 下數 / 30）），重量取到 2.5 公斤。熱身組另外記在 warmSets，不算組數、總量、個人最佳 */
+  const r25 = kg => Math.max(0, Math.round(kg / 2.5) * 2.5);
+  const histOf = it => {
+    const lr = it.unnamed ? null : lastRecord(it.exerciseId, log.id);
+    const xs = lr ? lr.item.sets.filter(x => x.reps > 0 && x.weightKg > 0) : [];
+    if (!xs.length) return null;
+    const b = xs.reduce((a, x) => x.weightKg * (1 + x.reps / 30) > a.weightKg * (1 + a.reps / 30) ? x : a);
+    return { w: b.weightKg, reps: b.reps, max: Math.round(b.weightKg * (1 + b.reps / 30)) };
+  };
+  const baseW = it => { const p = it.planned; if (p.weightKg) return p.weightKg; const lr = it.unnamed ? null : lastRecord(it.exerciseId, log.id); return lr && lr.item.sets.length ? lr.item.sets[lr.item.sets.length - 1].weightKg || 0 : 0; };
+  const canScheme = it => it.planned.durationSec == null && !it.follow && it.planned.reps > 0 && baseW(it) > 0;
+  function workPlan(it) {
+    const p = it.planned, W = baseW(it), R = p.reps, n = Math.max(1, p.sets);
+    if (it.scheme === 'rpt') return Array.from({ length: n }, (_, k) => ({ w: r25(W * (1 - 0.08 * k)) || W, reps: R + 2 * k }));
+    if (it.scheme === 'hyp') { const hs = histOf(it), w = hs ? r25(hs.max * 0.7) || W : W; return Array.from({ length: n }, (_, k) => ({ w, reps: Math.max(R, 10), plus: k === n - 1 })); }
+    return Array.from({ length: n }, () => ({ w: W, reps: R }));
+  }
+  const warmPlan = it => { const w0 = workPlan(it)[0].w; return w0 < 20 ? [] : [[0.5, 8], [0.7, 5], [0.85, 3]].map(([f, reps]) => ({ w: r25(w0 * f), reps })).filter((x, i, a) => x.w > 0 && x.w < w0 && (!i || x.w !== a[i - 1].w)); };
+  const warmOn = it => !!it.warm && it.sets.length === 0 && canScheme(it) && (it.warmSets || []).length < warmPlan(it).length;
+  const targetOf = it => {
+    if (warmOn(it)) return { ...warmPlan(it)[(it.warmSets || []).length], warm: true };
+    if (!it.scheme || !canScheme(it)) return null;
+    const wp = workPlan(it); return wp[Math.min(it.sets.length, wp.length - 1)];
+  };
   const weightOf = it => {
+    const tg = targetOf(it);
+    const wp = tg ? workPlan(it) : [], lw = it.sets.length ? it.sets[it.sets.length - 1].weightKg : null;
+    if (tg && (tg.warm || lw == null || (wp[it.sets.length - 1] && lw === wp[it.sets.length - 1].w))) return tg.w;   // 照排法的重量；上一組自己改了重量就跟著改的
     const prev = it.sets[it.sets.length - 1];
     if (prev) return prev.weightKg || 0;
     if (it.planned && it.planned.weightKg != null) return it.planned.weightKg;
@@ -11907,6 +12002,7 @@ function viewTrain(root, logId) {
   /* ---- 做動作：左邊影片，右邊「第幾組」和一個大按鈕，旁邊「錄這一組」 ---- */
   function drawDo() {
     const it = cur(), p = it.planned, ex = exOf(it), n = it.sets.length, doing = it.phase === 'set', timed = p.durationSec != null, w = weightOf(it);
+    const tg = targetOf(it), warmI = tg && tg.warm ? (it.warmSets || []).length : -1, reps = tg ? tg.reps : p.reps;
     if (!vp) { vp = VideoPanel(ex, { simple: true }); vpFor = it; }
     else vp.refresh();
     /* 有示範影片（YouTube）、也有自己錄的影片筆記：左邊示範、右邊自己錄的（只有示範影片的話，它就在原本的框裡） */
@@ -11928,8 +12024,9 @@ function viewTrain(root, logId) {
       under = B('btn-ghost', $t('按錯了，取消這一組'), cancelSet);
     } else {
       status = h('div', { class: 'do-status' }, ' ');
-      main = h('button', { class: 'big-btn', type: 'button', onclick: startSet }, $t('開始第 {0} 組', { 0: n + 1 }));
+      main = h('button', { class: 'big-btn', type: 'button', onclick: startSet }, warmI >= 0 ? $t('開始熱身 {0}', { 0: warmI + 1 }) : $t('開始第 {0} 組', { 0: n + 1 }));
       under = B('btn-ghost', $t('跳過這個動作'), skipItem);
+      if (!n && canScheme(it)) status = planBox(it);
     }
     const tog = canRec(it) ? recTog(it) : null;
     setKids(root, h('div', { class: 'tr' }, topBar(where()),
@@ -11938,10 +12035,10 @@ function viewTrain(root, logId) {
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' },
             h('div', { class: 'tr-kicker' }, it.name),
-            h('h1', { class: 'tr-set' }, bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
-            h('div', { class: 'tr-of' }, $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
+            h('h1', { class: 'tr-set' }, warmI >= 0 ? bigNum($t('熱身 {0}', { 0: warmI + 1 }), warmI + 1) : bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
+            h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
           h('div', { class: 'tr-targets' },
-            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, p.reps), h('span', null, $t('下'))]),
+            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null),
           status, tog ? h('div', { class: 'rs-row' }, main, tog) : main,
           h('div', { class: 'tr-links' }, B('btn-ghost', $t('看文字說明'), openHelp), under)))));
@@ -11965,6 +12062,20 @@ function viewTrain(root, logId) {
     geo = trGeo();
     wantCam(it);
     if (!modalStack.length) main.focus({ preventScroll: true });
+  }
+  /* 開始一個動作前：上次和估計最大、排法、熱身組，下面一排是每一組的重量 × 下數（現在這一組框起來） */
+  function planBox(it) {
+    const hs = histOf(it), wp = workPlan(it), wm = warmPlan(it), ws = it.warm ? wm : [], done = (it.warmSets || []).length, at = warmOn(it) ? done : ws.length;
+    const wTxt = kg => fmtNum(wFromKg(kg));
+    const pick = k => { it.scheme = k || undefined; if (!k) delete it.scheme; save(); drawItem(); };
+    return h('div', { class: 'tr-plan' },
+      hs ? h('div', { class: 'tr-hist' }, h('span', null, $t('上次'), ' ', h('b', null, $t('{w} × {reps} 下', { w: fmtW(hs.w), reps: hs.reps }))), h('span', null, '·'), h('span', null, $t('估計最大'), ' ', h('b', null, fmtW(hs.max)))) : null,
+      h('div', { class: 'seg', role: 'group', 'aria-label': $t('排法') }, [['', $t('照課表')], ['rpt', $t('反向金字塔')], ['hyp', $t('增肌＋力竭')]].map(([k, label]) =>
+        h('button', { type: 'button', class: (it.scheme || '') === k ? 'on' : '', 'aria-pressed': String((it.scheme || '') === k), onclick: () => pick(k) }, label))),
+      h('div', { class: 'tr-row2' },
+        wm.length ? h('button', { class: 'btn btn-line' + (it.warm ? ' on' : ''), type: 'button', 'aria-pressed': String(!!it.warm), onclick: () => { it.warm = !it.warm; if (!it.warm) delete it.warm; save(); drawItem(); } }, it.warm ? $t('✓ 熱身組') : $t('＋ 熱身組')) : h('span'),
+        h('div', { class: 'tr-sets' }, ws.map((x, i) => h('span', { class: 'w' + (i === at ? ' cur' : i < done ? ' did' : '') }, `${wTxt(x.w)}×${x.reps}`)),
+          wp.map((x, i) => h('span', { class: i + ws.length === at ? 'cur' : null }, `${wTxt(x.w)}×${x.reps}${x.plus ? '+' : ''}`)))));
   }
   /* ---- 跟著影片做：左邊是那一支影片（按了才載入），右邊「做完了」，下面「跳過這個」。做完了記成一筆其他運動，接著下一個 ---- */
   function drawFollow() {
@@ -12260,14 +12371,18 @@ function viewTrain(root, logId) {
     save(); if (vp) vp.pause(); drawItem();
   }
   function finishSet() {
-    const it = cur(), p = it.planned, end = Date.now();
+    const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
     const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000));
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
     pending = null;
+    if (tg && tg.warm) {   // 熱身組：另外記，不休息，直接下一組
+      (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: tg.reps, weightKg: tg.w });
+      it.phase = 'ready'; save(); if (vp) vp.pause(); drawItem(); return;
+    }
     it.sets.push({
       startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el,
-      reps: p.durationSec != null ? null : p.reps,
+      reps: p.durationSec != null ? null : tg ? tg.reps : p.reps,
       durationSec: p.durationSec != null ? (p.perSide ? p.durationSec : Math.min(p.durationSec, el)) : null,
       weightKg: weightOf(it) || 0,
     });
@@ -12995,7 +13110,8 @@ function viewStats(root) {
         const secs = sum(work.filter(l => l.endedAt).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
         const left = rest.length;
         title = isToday ? (active ? $t('今天做到一半') : left ? $t('今天有運動') : $t('今天做完了')) : (active ? $t('這一天做到一半') : $t('這一天有運動'));
-        sub = $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.length)), 2: secs >= 60 ? $t('，花了 {secs}', { secs: fmtSpan(secs) }) : '', 3: left ? $t('；有 {left} 個沒有做', { left }) : '', 4: acts.length ? $t('；{acts}', { acts: actsText(acts) }) : '' });
+        const vol = volOf(did.flatMap(i => i.sets));
+        sub = $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.filter(x => !x.warm).length)), 2: (vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '') + (secs >= 60 ? $t('，花了 {secs}', { secs: fmtSpan(secs) }) : ''), 3: left ? $t('；有 {left} 個沒有做', { left }) : '', 4: acts.length ? $t('；{acts}', { acts: actsText(acts) }) : '' });
       }
       setKids(head, big('', title, sub));
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
