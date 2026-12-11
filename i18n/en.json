@@ -1854,5 +1854,9 @@
  "其他名稱": "Other names",
  "和別的動作是同一個": "Same as another exercise",
  "算在「{name}」底下": "Counted as \"{name}\"",
- "分開算": "Count separately"
+ "分開算": "Count separately",
+ "個動作": "exercises",
+ "組做完": "sets done",
+ "總量": "volume",
+ "・總量 {vol}": " · {vol} volume"
 }
