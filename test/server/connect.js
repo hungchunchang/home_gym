@@ -888,11 +888,11 @@ async function e2e(D) {
     && !gbSt.err && eq(gbSt.data.activities, []) && eq(gbSt.data.strength, wantSt) && gbBad.err,
     [gb.text.slice(0, 600), gbSwim.text.slice(0, 120), gbSt.text.slice(0, 200), gbBad.text]);
   const cBest = await run(A.access, 'get_bests', { who: '阿寶' }), bOwn = await run(B.access, 'get_bests', {}), bBest = await run(B.access, 'get_bests', { who: '小安' }), docsB1 = [await nDocs(an), await nDocs(bao)];
-  check('E11h the coach reads a student\'s bests by name (the same answer the student gets); the student cannot read the coach\'s in a classroom that is not open; reading bests writes nothing; a call costs what a summary costs — the activities, the records, and the exercise library for the names that count as one exercise (statements: ' + gb.n + ' for my own, ' + gbSwim.n + ' for one kind, ' + cBest.n + ' for a student)',
+  check('E11h the coach reads a student\'s bests by name (the same answer the student gets); the student cannot read the coach\'s in a classroom that is not open; reading bests writes nothing; a call costs what a summary costs — the activities, the records, the exercise library for the names that count as one exercise, and for one\'s own the custom bests (statements: ' + gb.n + ' for my own, ' + gbSwim.n + ' for one kind, ' + cBest.n + ' for a student)',
     !cBest.err && cBest.data.who.name === '阿寶' && !cBest.data.who.me && eq(cBest.data.activities, wantBao.activities) && eq(cBest.data.strength, wantBao.strength)
     && eq(gbRow(cBest.data, 'walking', 'longestDistance'), { key: 'longestDistance', label: '最長距離', text: '2 公里', value: 2000, date: gbRow(cBest.data, 'walking', 'longestTime').date, id: gbRow(cBest.data, 'walking', 'longestTime').id }) && gbRow(cBest.data, 'walking', 'longestTime').text === '25:00'
     && !bOwn.err && bOwn.data.who.me === true && eq([bOwn.data.activities, bOwn.data.strength], [cBest.data.activities, cBest.data.strength]) && bBest.err && eq(docsB0, docsB1)
-    && gb.n <= 7 && gbSwim.n <= 3 && cBest.n <= 29 && gb.q <= 7 && cBest.q <= 29,
+    && gb.n <= 7 && gbSwim.n <= 4 && cBest.n <= 29 && gb.q <= 7 && cBest.q <= 29,
     [cBest.text.slice(0, 300), bBest.text, docsB0, docsB1, [gb.n, gb.q], [gbSwim.n, gbSwim.q], [cBest.n, cBest.q]]);
   /* Garmin 的重訓帶著每一組（exerciseSets）：連接器原樣收下，跟指令列工具一樣多記一筆沒有課表的訓練紀錄（資料是編的） */
   const gDay = day(-2), gT = (h, m) => `${gDay}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00.0`;

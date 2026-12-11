@@ -20,18 +20,31 @@ export const STORES = ['exercises', 'plans', 'logs', 'activities', 'notes', 'kv'
 /** 只有本人讀得到、寫得進的：videos（影片和聲音筆記的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
 /**
- * users/{uid}/own 只收四份，內容都是 { id, d（JSON 字串）, _u, _s }：
+ * users/{uid}/own 只收五份，內容都是 { id, d（JSON 字串）, _u, _s }：
  *   selfCheck：d 只能是 { at: 'YYYY-MM-DD', kind: 'ok' | 'see' }（只記通過或不通過和日期，不記哪一題答「是」）
  *   settings：d 只能有 SYNC_SETTINGS 這幾項，值只能是 null、是非、數字或短的字（不能是物件）。
  *     網頁設定裡「給 AI 的提示詞」那張表格（settings.needs：身體狀況那些自己打的字）、本機 AI（ai）、鏡頭、上次備份…都只留在裝置上，送上來就擋（網頁本來就不送：運動筆記.html 的 SYNC_SETTINGS）
  *   needs：排課表之前要知道的事（連接器 save_plan_needs 存的，cli/lib/actions.mjs 的 needsSave）：d 只能是 { v: 1, items }，
  *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
  *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
+ *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
+ *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
 export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
 export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
+export const BESTS_MAX = 50, BESTS_SPORTS = ['running', 'cycling', 'swimming', 'rowing', 'walking', 'hiking'];   // 跟 cli/lib/bests.mjs 的 CUSTOM_MAX、CUSTOM_SPORTS 一樣（test/server/rules.js 比對）
+const BEST_ID = /^[a-z0-9]{1,16}$/, num = (v, lo, hi, int) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
+function bestItemOk(x) {
+  if (!isMap(x) || typeof x.id !== 'string' || !BEST_ID.test(x.id)) return false;
+  const keys = Object.keys(x).sort().join(','), ex = typeof x.ex === 'string' && x.ex.length >= 1 && x.ex.length <= 64;
+  if (x.m === 'weightFor') return keys === 'ex,id,m,n' && ex && num(x.n, 1, 100, true);
+  if (x.m === 'repsAt') return keys === 'ex,id,m,n' && ex && num(x.n, 0.5, 1000);
+  if (x.m === 'volume') return keys === 'ex,id,m' && ex;
+  if (x.m === 'fastest') return keys === 'id,m,n,sport' && BESTS_SPORTS.includes(x.sport) && num(x.n, 100, 500000, true);
+  return false;
+}
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const OWN_FIELDS = ['id', 'd', '_u', '_s'];
 function ownShape(k, neu) {
@@ -48,6 +61,8 @@ function ownShape(k, neu) {
   if (k.id === 'body') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BODY_MAX
     && d.items.every(x => isMap(x) && typeof x.at === 'string' && YMD.test(x.at) && Object.keys(x).every(f => ['at', 'kg', 'fat'].includes(f)) && (x.kg != null || x.fat != null)
       && (x.kg == null || (typeof x.kg === 'number' && x.kg >= 20 && x.kg <= 400)) && (x.fat == null || (typeof x.fat === 'number' && x.fat >= 2 && x.fat <= 70)));
+  if (k.id === 'bests') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BESTS_MAX
+    && d.items.every(bestItemOk) && new Set(d.items.map(x => x.id)).size === d.items.length;
   return false;   // own 裡沒有別的
 }
 export const NEED = Symbol('還有文件沒讀進來');

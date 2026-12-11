@@ -524,6 +524,22 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
     bd({ v: 1, items: Array.from({ length: rulesM.BODY_MAX + 1 }, (_, i) => ({ at: '2026-12-09', kg: 60 + i % 10 })) }), bd({ v: 1, items: [] }, { health: '右膝' })]);
   check('N19 body records are refused with no number, a bad date, a number out of range or as text, an extra field, the wrong shape or too many', r.every(x => x.denied), r.map(x => x.st));
 
+  // own/bests（自訂的個人最佳）：只有本人；只收 { v: 1, items: [...] }，跟 cli/lib/bests.mjs 的 customOf 一樣
+  const bsM = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'bests.mjs')).href);
+  const cb = (d, extra) => set(S1, 'users/uS1/own/bests', { id: 'bests', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 7, ...(extra || {}) });
+  const CB = [{ id: 'a1', m: 'weightFor', ex: 'ex_sq', n: 5 }, { id: 'a2', m: 'repsAt', ex: 'bench', n: 62.5 }, { id: 'a3', m: 'volume', ex: 'ex_sq' }, { id: 'a4', m: 'fastest', sport: 'running', n: 3000 }];
+  r = [await cb({ v: 1, items: CB }), await get(S1, 'users/uS1/own/bests'), await cb({ v: 1, items: [] })];
+  check('N20 a person keeps their own custom bests (each kind) and reads them back; an empty list is fine; the server keeps the same limits as bests.mjs',
+    r.every(x => x.ok) && rulesM.BESTS_MAX === bsM.CUSTOM_MAX && JSON.stringify(rulesM.BESTS_SPORTS) === JSON.stringify(bsM.CUSTOM_SPORTS) && JSON.stringify(bsM.customOf({ v: 1, items: CB })) === JSON.stringify({ v: 1, items: CB }), r.map(x => x.st));
+  r = [await get(O, 'users/uS1/own/bests'), await get(C, 'users/uS1/own/bests'), await set(O, 'users/uS1/own/bests', { id: 'bests', d: JSON.stringify({ v: 1, items: [] }), _u: 8 })];
+  check('N21 family, a coach or anyone else cannot read or write them', r.every(x => x.denied), r.map(x => x.st));
+  r = await Promise.all([cb({ v: 1, items: [{ id: 'a1', m: 'weightFor', ex: 'sq', n: 0 }] }), cb({ v: 1, items: [{ id: 'a1', m: 'weightFor', ex: 'sq', n: 5.5 }] }), cb({ v: 1, items: [{ id: 'a1', m: 'repsAt', ex: 'sq', n: '60' }] }),
+    cb({ v: 1, items: [{ id: 'a1', m: 'volume', ex: 'sq', n: 3 }] }), cb({ v: 1, items: [{ id: 'a1', m: 'fastest', sport: 'yoga', n: 3000 }] }), cb({ v: 1, items: [{ id: 'a1', m: 'fastest', sport: 'running', n: 50 }] }),
+    cb({ v: 1, items: [{ id: 'A 1', m: 'volume', ex: 'sq' }] }), cb({ v: 1, items: [{ id: 'a1', m: 'volume', ex: 'sq' }, { id: 'a1', m: 'volume', ex: 'bench' }] }), cb({ v: 1, items: [{ id: 'a1', m: 'max', ex: 'sq' }] }),
+    cb({ v: 1, items: [{ id: 'a1', m: 'volume', ex: 'sq', note: '右膝' }] }), cb({ v: 2, items: [] }), cb({ v: 1, items: {} }), cb({ v: 1, items: [] }, { health: 'x' }),
+    cb({ v: 1, items: Array.from({ length: rulesM.BESTS_MAX + 1 }, (_, i) => ({ id: 'a' + i, m: 'volume', ex: 'sq' })) })]);
+  check('N22 custom bests are refused with a number out of range or as text, an unknown kind or sport, a bad or repeated id, an extra field, the wrong shape or too many', r.every(x => x.denied), r.map(x => x.st));
+
   // ---------- P. 文字筆記（notes）：跟紀錄的備註一樣，家人、教練讀得到；只有本人寫得進，而且只收這幾欄 ----------
   const NOTE = { id: 'note_a1', exerciseId: 'ex_sq', date: '2026-12-09', at: '2026-12-09T02:18:00.000Z', text: '膝蓋對準腳尖' };
   const noteDoc = (d, extra) => ({ id: (d && d.id) || 'note_a1', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 3, ...(extra || {}) });
