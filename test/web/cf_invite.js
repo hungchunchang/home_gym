@@ -35,9 +35,18 @@ const HELP = () => {
     const me = await cloudHello(); await cloudEnter(cloudUserOf(me.user)); await window.__settle(); };
   /* 到某一頁、重讀一次（教室和人） */
   window.__goto = async hash => { await __nav('#/settings'); const live = cloud.state === 'in' && cloud.member; cloud.peopleAt = 0; await __nav(hash); if (live && /^#\/(rooms|family)$/.test(hash)) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet(); };   // 教室和家人那兩頁會重讀；讀完、畫好就往下
-  window.__room = name => [...document.querySelectorAll('.room')].find(r => r.querySelector('h2').textContent === name);
-  window.__invite = async (name, email) => { const r = __room(name), i = r.querySelector('.room-inv input'); i.value = email; await __t.click('邀請', r); await __t.quiet(); };
-  window.__newRoom = async name => { await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = name; await __t.click('建立', md); await __t.quiet(); };
+  /* 教室頁是一個教室一張卡片，點進去才是那個教室：__room 是「現在就在那個教室裡」的話回傳那一頁；__in 不在的話點卡片進去 */
+  window.__room = name => { const m = document.querySelector('#main'), h1 = m.querySelector('h1'); return /^#\/rooms\//.test(location.hash) && h1 && h1.textContent === name ? m : null; };
+  window.__open = async name => { await __nav('#/rooms'); await __t.quiet(); const c = [...document.querySelectorAll('.room-card')].find(x => x.querySelector('h2').textContent === name); await __nav(c.getAttribute('href')); await __t.quiet(); return document.querySelector('#main'); };
+  window.__in = async name => __room(name) || await __open(name);
+  /* 一個一個教室點進去看，再回到教室頁 */
+  window.__each = async () => { const out = [];
+    for (const href of [...document.querySelectorAll('.room-card')].map(c => c.getAttribute('href'))) { await __nav(href); await __t.quiet(); const r = document.querySelector('#main');
+      out.push({ name: r.querySelector('h1').textContent, mine: /我是教練/.test(r.querySelector('.room-badges').textContent), n: r.querySelectorAll('[data-share]').length, inRow: r.querySelectorAll('.room-inv > .row > [data-share]').length, inv: !!r.querySelector('.room-inv') }); }
+    if (out.length) await __nav('#/rooms');
+    return out; };
+  window.__invite = async (name, email) => { const r = await __in(name), i = r.querySelector('.room-inv input'); i.value = email; await __t.click('邀請', r); await __t.quiet(); };
+  window.__newRoom = async name => { await __nav('#/rooms'); await __t.quiet(); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = name; await __t.click('建立', md); await __t.until(() => !!__room(name)); await __t.quiet(); };   // 開好就進到那個教室
   /* 一排裡面每個東西相對於那一排的位置（那一排自己會因為上面多了東西而往下移，所以比的是排裡面的相對位置） */
   const rel = (row, el) => { const a = row.getBoundingClientRect(), b = el.getBoundingClientRect(); return [Math.round(b.left - a.left), Math.round(b.top - a.top), Math.round(b.width), Math.round(b.height)]; };
   const rowOf = row => row ? { w: Math.round(row.getBoundingClientRect().width), h: Math.round(row.getBoundingClientRect().height), text: row.textContent,
@@ -134,7 +143,7 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
   check('V4d the close button (✕) does the same', !k.open && k.active.share === 'fam-link', k);
 
   // ---------- V5 教室 ----------
-  let r0 = await A.ev(async () => { await __goto('#/rooms'); await __newRoom('週六班'); return { row: __roomRow('週六班'), shares: __shares(), cards: [...document.querySelectorAll('.room')].map(r => r.querySelector('h2').textContent) }; });
+  let r0 = await A.ev(async () => { await __goto('#/rooms'); await __newRoom('週六班'); return { row: __roomRow('週六班'), shares: __shares(), name: document.querySelector('#main h1').textContent }; });
   const idOf = name => A.ev(n => { const r = cloud.rooms.find(x => x.name === n); return r ? r.id : null; }, name);
   const RID = await idOf('週六班');
   check('V5a my own classroom with nobody invited: the button is in the invite row after "invite" and cannot be pressed; nothing else is written in that row',
@@ -143,7 +152,7 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
     return { one, row: __roomRow('週六班'), chips: [...__room('週六班').querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), asked }; });
   check('V5b after inviting (any account is invited straight away, no question): the button can be pressed; every control in that row is where it was and the size it was (the row itself only moved down under the names)',
     r1.one.items[2].off === false && r1.row.items[2].off === false && eq(r1.one.items.map(i => i.at), r0.row.items.map(i => i.at)) && eq(r1.row.items.map(i => i.at), r0.row.items.map(i => i.at)) && r1.row.w === r0.row.w && r1.row.h === r0.row.h && r1.chips.length === 2 && r1.asked === null, { before: r0.row, one: r1.one, after: r1.row, chips: r1.chips });
-  d = await A.ev(async () => { await __t.click('分享邀請', __room('週六班')); await __dlgOpen(); return __dlg(); });
+  d = await A.ev(async () => { await __t.click('分享邀請', await __in('週六班')); await __dlgOpen(); return __dlg(); });
   const rm = d && d.foot[2] ? mail(d.foot[2].href) : {};
   check('V5c the classroom dialog: titled with the classroom, the classroom wording with its name and the site address; LINE carries exactly that text; mail goes to the two who have not joined; no address in the text or the LINE link',
     d && d.title === '分享「週六班」的邀請' && d.text === roomText('週六班', SITE_A) && d.readOnly && d.bodyKids === 1 && eq(d.foot.map(b => b.text), ['複製訊息', '用 LINE 傳', '寄電子郵件']) && d.focus === '複製訊息'
@@ -153,10 +162,10 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
   check('V5d the page redrew while the dialog was open (a redraw closes any dialog): focus lands on the button that is on screen now, not on the one that was thrown away', !k.open && k.active && k.active.share === 'room-' + RID && k.active.connected && k.fresh, k);
   /* 名稱裡有符號的教室：兩個網址解開來還是原本的字 */
   const ODD = 'A&B 100%「測」#?+=';
-  d = await A.ev(async odd => { await __newRoom(odd); await __invite(odd, 'bao@example.com'); await __t.click('分享邀請', __room(odd)); await __dlgOpen(); const x = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); return x; }, ODD);
+  d = await A.ev(async odd => { await __newRoom(odd); await __invite(odd, 'bao@example.com'); await __t.click('分享邀請', await __in(odd)); await __dlgOpen(); const x = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); return x; }, ODD);
   const om = d && d.foot[2] ? mail(d.foot[2].href) : {};
   check('V5e a classroom name full of symbols comes through both links unchanged', d && d.title === `分享「${ODD}」的邀請` && d.text === roomText(ODD, SITE_A) && lineText(d.foot[1].href) === d.text && om.body === d.text && om.subject === `邀請你加入「${ODD}」｜${NAME}` && om.to === 'bao@example.com' && om.keys === 'subject,body', { d, om });
-  let all = await A.ev(() => [...document.querySelectorAll('.room')].map(r => ({ name: r.querySelector('h2').textContent, mine: /我是教練/.test(r.querySelector('.room-head').textContent), n: r.querySelectorAll('[data-share]').length, inRow: r.querySelectorAll('.room-inv > .row > [data-share]').length })));
+  let all = await A.ev(async () => { await __nav('#/rooms'); await __t.quiet(); return __each(); });
   check('V5f every classroom I coach has exactly one such button, in its invite row', all.length === 2 && all.every(r => r.mine && r.n === 1 && r.inRow === 1), all);
 
   // ---------- V6 三種寬度 ----------
@@ -169,11 +178,12 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
     await P.ev(async () => { __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); });
     return { closed, dl };
   };
-  const openRoom = () => __t.click('分享邀請', __room('週六班'));
+  const openRoom = async () => __t.click('分享邀請', await __in('週六班'));
   const L = {};
+  await A.ev(() => __open('週六班'));
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 800]]) L[w] = await lay(A, w, hh, 'rooms', openRoom);
   check('V6a classroom page at 1728, 1280 and 390 wide: no sideways scrolling, every control of the invite rows inside its row; the dialog fits the screen with its box and three actions inside it, and the text needs no scrolling',
-    [1728, 1280, 390].every(w => L[w].closed.over === 0 && L[w].closed.rows.length === 2 && L[w].closed.rows.every(Boolean) && L[w].dl.over === 0 && L[w].dl.fits && L[w].dl.inside && L[w].dl.scrollX === 0 && L[w].dl.scrollY <= 0), L);
+    [1728, 1280, 390].every(w => L[w].closed.over === 0 && L[w].closed.rows.length === 1 && L[w].closed.rows.every(Boolean) && L[w].dl.over === 0 && L[w].dl.fits && L[w].dl.inside && L[w].dl.scrollX === 0 && L[w].dl.scrollY <= 0), L);
   await A.ev(() => __goto('#/family'));
   const LF = {};
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 800]]) LF[w] = await lay(A, w, hh, 'family', async () => { await __t.click('分享邀請連結'); await __dlgOpen(); });
@@ -186,21 +196,21 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   let b = await B.ev(async () => { await __goto('#/rooms'); const invited = { shares: __shares(), invs: document.querySelectorAll('.room-invs .set-line').length };
     const line = [...document.querySelectorAll('.room-invs .set-line')].find(l => /週六班/.test(l.textContent)); await __t.click('加入', line); await __t.quiet(); await __goto('#/rooms');
-    const joined = { shares: __shares(), cards: [...document.querySelectorAll('.room')].map(r => r.querySelector('h2').textContent + ':' + !!r.querySelector('.room-inv')) };
+    const joined = { shares: __shares(), cards: (await __each()).map(r => r.name + ':' + r.inv) };
     await __nav('#/family'); await __t.quiet(); return { invited, joined, famHash: location.hash, famShares: __shares() }; });
   check('V7a a student never sees the classroom button: not on an invitation, not on a classroom they joined; their own family page has only the family link button',
     eq(b.invited.shares, []) && b.invited.invs >= 1 && eq(b.joined.shares, []) && b.joined.cards.some(x => x === '週六班:false') && b.famHash === '#/family' && eq(b.famShares, ['fam-link']), b);
   /* 阿寶加入了：週六班的信只剩小琪 */
-  let af = await A.ev(async () => { await __goto('#/rooms'); await __t.click('分享邀請', __room('週六班')); await __dlgOpen(); const room = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); const chips = [...__room('週六班').querySelectorAll('.room-chip')].length;
+  let af = await A.ev(async () => { await __goto('#/rooms'); await __t.click('分享邀請', await __in('週六班')); await __dlgOpen(); const room = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); const chips = [...__room('週六班').querySelectorAll('.room-chip')].length;
     return { room: room.foot[2].href, chips }; });
   check('V7b once someone has joined a classroom of mine, its mail goes only to those still missing', mail(af.room).to === 'qi@example.com' && af.chips === 1, af);
   await C.ev(() => __signIn('q1', 'qi@example.com', '小琪'));
   let cc = await C.ev(async () => { await __goto('#/rooms'); const line = [...document.querySelectorAll('.room-invs .set-line')].find(l => /週六班/.test(l.textContent)); await __t.click('不要', line); await __t.quiet();
     await __newRoom('小琪班'); await __invite('小琪班', 'an@example.com');
-    return { shares: __shares(), mine: [...document.querySelectorAll('.room')].map(r => r.querySelector('h2').textContent + ':' + r.querySelectorAll('[data-share]').length), id: (cloud.rooms.find(r => r.name === '小琪班') || {}).id }; });
+    return { shares: __shares(), mine: (await __nav('#/rooms'), await __t.quiet(), await __each()).map(r => r.name + ':' + r.n), id: (cloud.rooms.find(r => r.name === '小琪班') || {}).id }; });
   check('V7c another coach has the button on their own classroom only', eq(cc.shares, ['room-' + cc.id]) && cc.mine.includes('小琪班:1'), cc);
   let a2 = await A.ev(async () => { await __goto('#/rooms'); const line = [...document.querySelectorAll('.room-invs .set-line')].find(l => /小琪班/.test(l.textContent)); const pend = __shares().length; await __t.click('加入', line); await __t.quiet(); await __goto('#/rooms');
-    return { pend, cards: [...document.querySelectorAll('.room')].map(r => ({ name: r.querySelector('h2').textContent, mine: /我是教練/.test(r.querySelector('.room-head').textContent), n: r.querySelectorAll('[data-share]').length })), row: __roomRow('週六班') }; });
+    return { pend, cards: await __each(), row: (await __open('週六班'), __roomRow('週六班')) }; });
   const theirs = a2.cards.find(r => r.name === '小琪班');
   check('V7d a classroom I joined but do not coach has no such button, while my own still do; with the last invitation declined, mine cannot be pressed again and its row is exactly as it was at the start',
     theirs && !theirs.mine && theirs.n === 0 && a2.cards.filter(r => r.mine).every(r => r.n === 1) && a2.row.items[2].off === true && eq(a2.row.items.map(i => i.at), r0.row.items.map(i => i.at)) && a2.row.h === r0.row.h, a2);

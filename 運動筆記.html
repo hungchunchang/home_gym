@@ -8685,7 +8685,7 @@ function viewRoom(root, id) {
   const live = roomsNow(), who = new Map((v.people || []).map(p => [p.uid, p]));
   const students = r.members.map(x => who.get(x)).filter(Boolean).sort(byPersonName).map(p => ({ uid: p.uid, name: p.name }));
   const leave = async () => { if (await confirmDialog({ title: $t('退出「{name}」？', { name: r.name }), message: $t('教室裡的人之後看不到你的紀錄。你自己的紀錄和課表都會保留。'), okText: $t('退出'), danger: true })) roomDo(() => roomLeave(r), $t('已退出「{name}」', { name: r.name })); };
-  addKids(root.querySelector('.room-head'), h('div', { class: 'room-acts' }, mine ? [B('btn-line', $t('指派課表'), () => openRoomAssign(r, students, students.map(x => x.uid)), { disabled: !students.length }), B('btn-line', $t('設定'), () => openRoomEdit(r))] : B('btn-line', $t('退出'), leave)));
+  addKids(root.querySelector('.room-head'), h('div', { class: 'room-acts' }, mine ? [students.length ? B('btn-line', $t('指派課表'), () => openRoomAssign(r, students, students.map(x => x.uid))) : null, B('btn-line', $t('設定'), () => openRoomEdit(r))] : B('btn-line', $t('退出'), leave)));
   const ids = r.open ? [meUid, ...[r.coach, ...r.members].filter(x => x !== meUid)] : mine ? r.members : [];
   const cards = ids.map(x => who.get(x)).filter(Boolean).sort((x, y) => (y.uid === meUid) - (x.uid === meUid) || byPersonName(x, y)).map(p => famCard(p, meUid, mine && p.uid !== meUid ? B('btn-line btn-sm', $t('指派課表'), () => openRoomAssign(r, students, [p.uid])) : null));
   const sec = h('section', { class: 'room' }, cards.length ? h('div', { class: 'fam-grid' }, cards) : mine ? h('p', { class: 'muted' }, $t('還沒有學生')) : null);
@@ -8747,7 +8747,8 @@ function openRoomNew() {
     const v = name.value.trim();
     if (!v) { toast($t('請輸入教室名稱'), 'err'); name.focus(); return; }
     ok.disabled = true;
-    if (await roomDo(() => roomCreate(v, open.checked), $t('已開了「{v}」', { v }))) m.close(); else ok.disabled = false;
+    let id = null;   // 開好就進到那個教室（接著邀請人）
+    if (await roomDo(async () => { const ref = await roomCreate(v, open.checked); id = ref && ref.id; }, $t('已開了「{v}」', { v }))) { m.close(); if (id) location.hash = '#/rooms/' + encodeURIComponent(id); } else ok.disabled = false;
   };
   const ok = B('btn-primary btn-lg', $t('建立'), go);
   const m = openModal({ title: $t('開一個教室'), body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, $t('名稱')), name), h('label', { class: 'check' }, open, h('span', null, $t('學生可以互相看進度')))),

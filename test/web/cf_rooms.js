@@ -8,7 +8,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 const PRE = `(() => { if (location.protocol !== 'http:') return;
   window.__first = {};
   new MutationObserver(() => { const f = window.__first, st = typeof cloud !== 'undefined' ? cloud.state : null;
-    const h1 = document.querySelector('#main h1'); if (h1 && h1.textContent === '教室' && f.rooms === undefined) { f.rooms = document.querySelectorAll('.room').length; f.cards = document.querySelectorAll('.fam-card').length; f.state = st; const r = document.querySelector('.room'); f.top = r ? Math.round(r.getBoundingClientRect().top) : null; f.tabs = [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'); }
+    const h1 = document.querySelector('#main h1'); if (h1 && location.hash.startsWith('#/rooms/') && document.querySelector('#main .room') && f.rooms === undefined) { f.rooms = document.querySelectorAll('.room').length; f.cards = document.querySelectorAll('.fam-card').length; f.state = st; const r = document.querySelector('.room'); f.top = r ? Math.round(r.getBoundingClientRect().top) : null; f.tabs = [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'); }
   }).observe(document, { childList: true, subtree: true }); })();`;
 let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
 const plain = d => { const { _s, ...x } = d.data; return x; };
@@ -28,11 +28,19 @@ const HELP = () => {
     return { tab: !tab.hidden, n: tab.dataset.n || null, famTab: !fam.hidden, h1: document.querySelector('#main h1').textContent, status: [...document.querySelectorAll('#main [role=status], #main .empty h2')].map(x => x.textContent).join('|'),
       headBtn: [...document.querySelectorAll('#main .page-head button')].map(b => b.textContent + (b.disabled ? '(x)' : '')).join('|'),
       invites: [...document.querySelectorAll('.room-invs .set-line')].map(l => l.textContent),
-      rooms: [...document.querySelectorAll('.room')].map(r => ({ name: r.querySelector('h2').textContent, badges: [...r.querySelectorAll('.room-head .badge')].map(b => b.textContent).join('|'), btns: [...r.querySelectorAll('.room-head button')].map(b => b.textContent).join('|'),
-        cards: [...r.querySelectorAll('.fam-card')].map(c => c.querySelector('.fam-top strong').textContent + (c.querySelector(':scope > .btn') ? '+' + c.querySelector(':scope > .btn').textContent : '')), note: [...r.querySelectorAll(':scope > p')].map(p => p.textContent).join('|'),
-        chips: [...r.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), inv: !!r.querySelector('.room-inv input') })) }; };
-  window.__room = name => [...document.querySelectorAll('.room')].find(r => r.querySelector('h2').textContent === name);
-  window.__invite = async (name, email) => { const r = __room(name), i = r.querySelector('.room-inv input'); i.value = email; await __t.click('邀請', r); await __t.quiet(); };
+      dash: [...document.querySelectorAll('.room-card')].map(c => c.querySelector('h2').textContent), rooms: await __each() }; };
+  /* 教室頁是一個教室一張卡片：一張一張點進去，收那個教室的樣子，再回到教室頁 */
+  window.__each = async () => { const out = [];
+    for (const href of [...document.querySelectorAll('.room-card')].map(c => c.getAttribute('href'))) { await __nav(href); await __t.quiet(); const r = document.querySelector('#main');
+      out.push({ name: r.querySelector('h1').textContent, badges: [...r.querySelectorAll('.room-badges .badge')].map(b => b.textContent).join('|'), btns: [...r.querySelectorAll('.room-acts button')].map(b => b.textContent).join('|'),
+        cards: [...r.querySelectorAll('.fam-card')].map(c => c.querySelector('.fam-top strong').textContent + (c.querySelector(':scope > .btn') ? '+' + c.querySelector(':scope > .btn').textContent : '')), note: [...r.querySelectorAll('.room > p')].map(p => p.textContent).join('|'),
+        chips: [...r.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), inv: !!r.querySelector('.room-inv input') }); }
+    if (out.length) await __nav('#/rooms');
+    return out; };
+  /* 點那個教室的卡片進去，回傳那一頁 */
+  window.__room = async name => { const m = document.querySelector('#main'), h1 = m.querySelector('h1'); if (/^#\/rooms\//.test(location.hash) && h1 && h1.textContent === name) return m;
+    await __nav('#/rooms'); await __t.quiet(); const c = [...document.querySelectorAll('.room-card')].find(x => x.querySelector('h2').textContent === name); await __nav(c.getAttribute('href')); await __t.quiet(); return document.querySelector('#main'); };
+  window.__invite = async (name, email) => { const r = await __room(name), i = r.querySelector('.room-inv input'); i.value = email; await __t.click('邀請', r); await __t.quiet(); };
 };
 (async () => {
   const be = await backend(PORT); admin = be.admin;
@@ -87,10 +95,12 @@ const HELP = () => {
   a = await A.ev(() => __rooms());
   const sees = (await admin(`users/${uidA}/sees`)).map(d => d.id).sort();
   check('R3c the coach now sees a card for each student with "assign a plan" on it, and an "assign" button for the whole class', a.rooms[0].cards.join() === '小琪+指派課表,阿寶+指派課表' && a.rooms[0].btns === '指派課表|設定' && a.rooms[0].chips.length === 0 && JSON.stringify(sees) === JSON.stringify([uidB, uidC].sort()), { a: a.rooms[0], sees });
-  await A.shot(path.join(OUT, 'rooms-coach-1728.png'));
+  const roomId = (await admin('rooms'))[0].id, card = await A.ev(() => { const c = [...document.querySelectorAll('.room-card')].find(x => x.querySelector('h2').textContent === '週六班'); return c ? { href: c.getAttribute('href'), n: c.querySelector('.rc-n').textContent, week: (c.querySelector('.rc-week .fam-n') || {}).textContent, ppl: [...c.querySelectorAll('.rc-av')].map(x => x.textContent).join() } : null; });
+  check('R3f the classroom page is one card per classroom: the card shows how many students, how many of them exercised this week and their names, and leads into the classroom', a.dash.join() === '週六班' && card && card.href === '#/rooms/' + roomId && card.n === '2 位學生' && /^這週 \d \/ 2 人有運動$/.test(card.week) && card.ppl === '小琪,阿寶', { card, dash: a.dash, roomId });
+  await A.shot(path.join(OUT, 'rooms-dash-1728.png'));
   let asg = await A.ev(async () => { const ticks = () => { const md = __t.modal(); return md ? { title: md.querySelector('h2').textContent, who: [...md.querySelectorAll('.asg-who .check')].map(l => l.textContent + (l.querySelector('input').checked ? '✓' : '')).join() } : null; };
-    [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector(':scope > .btn').click(); await __modal(); const one = ticks(); await __t.click('取消', __t.modal());
-    await __t.click('指派課表', __room('週六班').querySelector('.room-head')); const all = ticks(); await __t.click('取消', __t.modal()); return { one, all }; });
+    await __room('週六班'); [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector(':scope > .btn').click(); await __modal(); const one = ticks(); await __t.click('取消', __t.modal());
+    await __t.click('指派課表', (await __room('週六班')).querySelector('.room-acts')); const all = ticks(); await __t.click('取消', __t.modal()); return { one, all }; });
   check('R3d "assign a plan" on a card opens the assign window with that student ticked; the one in the heading starts with everyone ticked', asg.one && asg.one.title === '指派課表' && asg.one.who === '小琪,阿寶✓' && asg.all.who === '小琪✓,阿寶✓', asg);
   asg = await A.ev(async () => { [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector(':scope > .btn').click(); const md = await __modal(); const title = md.querySelector('select').selectedOptions[0].textContent; await __t.click('指派', md); await __t.until(() => !__t.modal(), 10000); await __t.quiet(); return { title, toast: __t.lastToast(), open: !!__t.modal() }; });
   const inboxBefore = (await admin(`users/${uidB}/inbox`)).length;
@@ -100,33 +110,34 @@ const HELP = () => {
   // ---------- R4 關著的教室：學生之間看不到；教練看得到學生的紀錄 ----------
   den = await B.ev((u, c) => Promise.all([__denied((fb, db) => fb.getDoc(fb.doc(db, 'users', c))), __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), __denied(async (fb, db) => { await fb.setDoc(fb.doc(db, 'users', cloud.user.uid, 'sees', c), { room: cloud.rooms[0].id }); return fb.getDoc(fb.doc(db, 'users', c)); })]), uidA, uidC);
   check('R4a in a closed classroom a student cannot read a classmate or the coach, even after pointing at the classroom', den.every(x => x === 'permission-denied'), den);
-  let peek = await A.ev(async u => { await __rooms(); [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); return { hash: location.hash, who: statsState.who === u, tabs: [...document.querySelectorAll('.rwho-b')].map(x => x.textContent).join('|') }; }, uidB);
+  let peek = await A.ev(async u => { await __rooms(); await __room('週六班'); [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); return { hash: location.hash, who: statsState.who === u, tabs: [...document.querySelectorAll('.rwho-b')].map(x => x.textContent).join('|') }; }, uidB);
   check('R4b the coach clicks a student\'s card and lands on that student\'s records; the "whose records" row lists me and my students', peek.hash === '#/stats' && peek.who && peek.tabs === '我|小琪|阿寶', peek);
 
   // ---------- R5 打開「學生可以互相看進度」 ----------
-  m = await A.ev(async () => { await __rooms(); await __t.click('設定', __room('週六班')); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, students: [...md.querySelectorAll('.set-line')].map(l => l.textContent), btns: [...md.querySelectorAll('.modal-foot button')].map(x => x.textContent).join('|') }; md.querySelector('input[type=checkbox]').click(); await __t.click('儲存', md); await __t.quiet(); out.closed = !__t.modal(); return out; });
+  m = await A.ev(async () => { await __rooms(); await __t.click('設定', await __room('週六班')); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, students: [...md.querySelectorAll('.set-line')].map(l => l.textContent), btns: [...md.querySelectorAll('.modal-foot button')].map(x => x.textContent).join('|') }; md.querySelector('input[type=checkbox]').click(); await __t.click('儲存', md); await __t.quiet(); out.closed = !__t.modal(); return out; });
   a = await A.ev(() => __rooms()); b = await B.ev(() => __rooms());
   check('R5a the settings window lists the students and has delete / cancel / save; turning the switch on shows everyone to everyone (me first)', m.title === '教室設定' && m.students.length === 2 && m.btns === '刪除教室|取消|儲存' && m.closed && a.rooms[0].badges === '我是教練|大家互相看得到進度' && a.rooms[0].cards.join() === '小安（我）,小琪+指派課表,阿寶+指派課表' && b.rooms[0].badges === '教練：小安|大家互相看得到進度' && b.rooms[0].cards.join() === '阿寶（我）,小安,小琪', { m, a: a.rooms[0], b: b.rooms[0] });
   await B.shot(path.join(OUT, 'rooms-student-open-1728.png'));
-  peek = await B.ev(async u => { [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.textContent)).querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); return { hash: location.hash, who: statsState.who === u, ro: DS !== S, logs: DS.logs.size }; }, uidA);
+  peek = await B.ev(async u => { await __room('週六班'); [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.textContent)).querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); return { hash: location.hash, who: statsState.who === u, ro: DS !== S, logs: DS.logs.size }; }, uidA);
   check('R5b a student can now open the coach\'s records (read-only)', peek.hash === '#/stats' && peek.who && peek.ro && peek.logs > 0, peek);
 
   // ---------- R6 第一個畫面不跳 ----------
-  await B.reload('#/rooms'); await B.ev(HELP); await B.ev(() => __settle());
+  const roomB = await B.ev(() => cloud.rooms[0].id);
+  await B.reload('#/rooms/' + roomB); await B.ev(HELP); await B.ev(() => __settle());
   let first = await B.ev(() => { const f = window.__first; return { state: f.state, rooms: f.rooms, cards: f.cards, top0: f.top, tabs0: f.tabs, now: document.querySelectorAll('.fam-card').length, top: Math.round(document.querySelector('.room').getBoundingClientRect().top), tabs: [...document.querySelectorAll('#tabs .tab')].filter(x => !x.hidden).map(x => x.textContent).join('|') }; });
-  check('R6 reloading on the classroom page: the very first paint already has the classroom and its cards in place (while still connecting), and nothing moves afterwards', first.state === 'loading' && first.rooms === 1 && first.cards === 3 && first.now === 3 && first.top0 === first.top && first.tabs0 === first.tabs && /教室/.test(first.tabs) && /家人/.test(first.tabs), first);
+  check('R6 reloading inside a classroom: the very first paint already has the classroom and its cards in place (while still connecting), and nothing moves afterwards', first.state === 'loading' && first.rooms === 1 && first.cards === 3 && first.now === 3 && first.top0 === first.top && first.tabs0 === first.tabs && /教室/.test(first.tabs) && /家人/.test(first.tabs), first);
 
   // ---------- R7 窄螢幕 ----------
-  for (const w of [1280, 390]) { await A.size(w, w === 390 ? 844 : 900); await A.ev(() => __rooms()); const o = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, `rooms-coach-${w}.png`)); check(`R7 no sideways scrolling at ${w}px`, o === 0, o); }
+  for (const w of [1280, 390]) { await A.size(w, w === 390 ? 844 : 900); await A.ev(() => __rooms()); const o = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, `rooms-dash-${w}.png`)); await A.ev(() => __room('週六班')); const o2 = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, `rooms-coach-${w}.png`)); check(`R7 no sideways scrolling at ${w}px, on the classroom cards and inside a classroom`, o === 0 && o2 === 0, { o, o2 }); }
   await A.size(1728, 1000);
 
   // ---------- R8 移出學生、退出、不要、刪除 ----------
-  m = await A.ev(async () => { await __rooms(); await __t.click('設定', __room('週六班')); const md = __t.modal(); [...md.querySelectorAll('.set-line')].find(l => /小琪/.test(l.textContent)).querySelector('button').click(); const c = await __modal(md); const out = { title: c.querySelector('h2').textContent }; await __t.click('移出', c); await __t.quiet(); out.closed = !__t.modal(); return out; });
+  m = await A.ev(async () => { await __rooms(); await __t.click('設定', await __room('週六班')); const md = __t.modal(); [...md.querySelectorAll('.set-line')].find(l => /小琪/.test(l.textContent)).querySelector('button').click(); const c = await __modal(md); const out = { title: c.querySelector('h2').textContent }; await __t.click('移出', c); await __t.quiet(); out.closed = !__t.modal(); return out; });
   a = await A.ev(() => __rooms()); let c = await C.ev(() => __rooms());
   den = await C.ev(u => __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), uidA);
   let sees2 = (await admin(`users/${uidA}/sees`)).map(d => d.id);
   check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有教室' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
-  m = await B.ev(async () => { await __rooms(); await __t.click('退出', __room('週六班')); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
+  m = await B.ev(async () => { await __rooms(); await __t.click('退出', await __room('週六班')); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
   b = await B.ev(() => __rooms()); a = await A.ev(() => __rooms());
   check('R8b a student leaves (asked first): gone on both sides', m.title === '退出「週六班」？' && b.rooms.length === 0 && a.rooms[0].cards.length === 1 && a.rooms[0].cards[0] === '小安（我）', { m, b, a: a.rooms[0] });
   await A.ev(async () => { await __invite('週六班', 'bao@example.com'); });
@@ -141,7 +152,7 @@ const HELP = () => {
   await A.ev(async () => { await __t.click('加入'); await __t.quiet(); await __t.click('＋ 開一個教室'); const md = await __modal(); md.querySelector('input.input').value = '平日班'; await __t.click('建立', md); await __t.quiet(); });
   a = await A.ev(() => __rooms());
   check('R8e my classrooms are listed with the ones I coach first', a.rooms.map(r => r.name + ':' + r.badges.split('|')[0]).join() === '平日班:我是教練,週六班:我是教練,阿寶的班:教練：阿寶' && a.rooms[2].cards.join() === '小安（我）,阿寶', a.rooms);
-  m = await A.ev(async () => { await __t.click('設定', __room('平日班')); await __t.click('刪除教室', __t.modal()); const c = __t.modal(); const out = { title: c.querySelector('h2').textContent }; await __t.click('刪除', c); await __t.quiet(); out.closed = !__t.modal(); return out; });
+  m = await A.ev(async () => { await __t.click('設定', await __room('平日班')); await __t.click('刪除教室', __t.modal()); const c = __t.modal(); const out = { title: c.querySelector('h2').textContent }; await __t.click('刪除', c); await __t.quiet(); out.closed = !__t.modal(); return out; });
   docs = (await admin('rooms')).map(plain);
   check('R8f deleting a classroom asks first and removes it', m.title === '刪除「平日班」？' && m.closed && docs.length === 2 && !docs.some(d => d.name === '平日班'), { m, n: docs.length });
 
