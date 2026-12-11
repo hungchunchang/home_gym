@@ -454,3 +454,26 @@ test('exerciseDemo：設好一支影片（只播一段）、換一段、拿掉�
   const out = (await A.exercises(fakeSession({ exercises: [ex('sit', '椅子坐站', { yt: { id: 'AbCdEfGhIjK', from: 12, to: 47, title: '正確姿勢' } }), ex('yt-zyxwvutsrqp', '坐著的 HIIT', { follow: { as: 'hiit' }, yt: { id: 'ZyXwVuTsRqP' } })] }))).exercises;
   assert.deepEqual(out.map(e => [e.id, e.youtube, e.followAs]), [['yt-zyxwvutsrqp', { url: 'https://www.youtube.com/watch?v=ZyXwVuTsRqP' }, 'hiit'], ['sit', { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', title: '正確姿勢', from: 12, to: 47 }, undefined]]);
 });
+
+/* ---------- 動作說明的分段 ---------- */
+test('exerciseGuide：補上發力方向、要點、常見錯誤、呼吸；給的清單整份換掉；clear 拿掉；只改那個動作那一筆；沒有變就不寫；動作清單列出來', async () => {
+  const s = fakeSession({ exercises: LIB() });
+  let r = await A.exerciseGuide(s, { exercise: '背蹲舉', force: ' 往下坐  再站起來 ', cues: ['膝蓋對準腳尖', '', '背打直'], mistakes: ['膝蓋往內夾'], breathing: '下去吸氣、上來吐氣' });
+  assert.deepEqual(r, { ok: true, changed: true, exercise: { id: 'squat', name: '深蹲', force: '往下坐 再站起來', cues: ['膝蓋對準腳尖', '背打直'], mistakes: ['膝蓋往內夾'], breathing: '下去吸氣、上來吐氣' } });
+  assert.deepEqual(paths(s.commits[0]), ['set exercises/squat', 'del gone/exercises_squat']);
+  r = await A.exerciseGuide(s, { exercise: 'squat', mistakes: ['膝蓋往內夾'] });
+  assert.deepEqual([r.changed, s.commits.length], [false, 1]);
+  r = await A.exerciseGuide(s, { exercise: 'squat', clear: ['breathing', 'force'], mistakes: ['腳跟離地'] });
+  assert.deepEqual(r.exercise, { id: 'squat', name: '深蹲', cues: ['膝蓋對準腳尖', '背打直'], mistakes: ['腳跟離地'] });
+  assert.ok(!('force' in s.one('exercises', 'squat')) && !('breathing' in s.one('exercises', 'squat')));
+  const n = s.commits.length;
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat' }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', clear: ['steps'] }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', force: 'x', clear: 'force' }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', force: 'x'.repeat(201) }), e => e.code === 'invalid');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', cues: Array.from({ length: 11 }, (_, i) => String(i)) }), e => e.code === 'invalid');
+  await assert.rejects(A.exerciseGuide(s, { exercise: '沒有的', force: 'x' }), e => e.code === 'not-found');
+  assert.equal(s.commits.length, n, '不對的時候什麼都不寫');
+  const out = (await A.exercises(s)).exercises.find(e => e.id === 'squat');
+  assert.deepEqual([out.force, out.cues, out.mistakes, out.breathing], [undefined, ['膝蓋對準腳尖', '背打直'], ['腳跟離地'], undefined]);
+});

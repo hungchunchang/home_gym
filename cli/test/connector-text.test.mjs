@@ -63,7 +63,7 @@ test('以後要帶出「這個人已經說過的」：交給 known 就多一段�
 });
 
 test('二十三個工具；add_plan 的說明講了可以直接叫、動作照名稱對、設計之前要先問；get_guide 的說明講了它不是一定要叫', () => {
-  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_demo']);
+  assert.deepEqual(toolList().map(t => t.name), ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights', 'add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_guide', 'set_exercise_demo']);
   assert.ok(toolList().every(t => !('run' in t) && !('say' in t) && !('fails' in t)));
   const add = tool('add_plan').description, guide = tool('get_guide').description;
   for (const s of ['first and only call', 'no other tool has to be called before it', 'names are matched to the exercises already in the person\'s library', 'ask the person for whatever is missing instead of making it up', 'say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check)', 'begins with one line saying whether the plan was saved', 'doctor, physical therapist or qualified coach']) assert.ok(add.includes(s), s);
@@ -168,4 +168,17 @@ test('成效分析和個人數字的兩個工具：一個只讀、一個寫；�
   const act = tool('add_activities').inputSchema.properties.activities.items.properties;
   assert.equal(act.laps.type, 'array'); assert.equal(act.weather.type, 'object'); assert.deepEqual(act.hrSource.enum, ['strap', 'wrist', 'arm', 'other']);
   assert.equal(tool('get_activities').inputSchema.properties.laps.type, 'boolean');
+});
+
+test('set_exercise_guide：參數交給 exerciseGuide；結果第一行說「怎麼做」現在有哪幾段；少了該給的東西不會去叫動作', async () => {
+  const calls = [], a = { exerciseGuide: async (s, o) => { calls.push(o); return { ok: true, changed: true, exercise: { id: 'squat', name: '深蹲', ...(o.force ? { force: o.force } : {}), ...(o.cues ? { cues: o.cues } : {}) } }; } };
+  let r = await callTool(a, {}, 'set_exercise_guide', { exercise: '深蹲', force: '往下坐', cues: ['膝蓋對準腳尖'] });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { exercise: '深蹲', force: '往下坐', cues: ['膝蓋對準腳尖'], clear: [] });
+  assert.ok(r.content[0].text.startsWith('Saved: "深蹲" now shows force, cues under "How to do it".\n\n{"ok":true'), r.content[0].text);
+  r = await callTool(a, {}, 'set_exercise_guide', { exercise: 'squat', clear: 'breathing' });
+  assert.deepEqual(calls[1].clear, ['breathing']);
+  r = await callTool({ exerciseGuide: async () => ({ ok: true, changed: false, exercise: { id: 'squat', name: '深蹲' } }) }, {}, 'set_exercise_guide', { exercise: 'squat', breathing: 'x' });
+  assert.ok(r.content[0].text.startsWith('Nothing changed: "深蹲" already was that way.'));
+  for (const bad of [{}, { exercise: 'squat' }, { force: 'x' }, { exercise: '', force: 'x' }]) { const x = await callTool(a, {}, 'set_exercise_guide', bad); assert.equal(x.isError, true, JSON.stringify(bad)); }
+  assert.equal(calls.length, 2);
 });

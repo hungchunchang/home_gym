@@ -469,7 +469,11 @@ a.chip { text-decoration: none; }
 .ex-how { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .ex-how .ex-desc, .ex-how > p { font-size: 1.08rem; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 .ex-how h3 { margin-top: .45rem; font-size: .95rem; color: var(--ink-2); }
-.ex-how ul { font-size: 1.08rem; line-height: 1.7; }
+.ex-how ul, .ex-how ol { font-size: 1.08rem; line-height: 1.7; padding-left: 1.4rem; margin: 0; }
+.ex-how ul.ex-mist { list-style: "✕  "; }
+.ex-force { border-left: 4px solid var(--primary); background: var(--primary-soft); border-radius: 0 .6rem .6rem 0; padding: .5rem .8rem; display: flex; gap: .7rem; align-items: baseline; font-size: 1.05rem; }
+.ex-force b { color: var(--primary-dark); white-space: nowrap; }
+.ex-mus { display: flex; gap: .35rem; flex-wrap: wrap; }
 .ex-sh { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.5rem; }
 .ex-blank { flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; border: 2px dashed var(--line); border-radius: .8rem; }
 .exn-list { position: relative; padding: 0; min-height: 26rem; min-width: 0; }
@@ -2988,7 +2992,9 @@ en: {
 "訓練部位": "Body parts",
 "器材": "Equipment",
 "動作說明": "Instructions",
+"發力方向": "Direction of force",
 "動作要點": "Key points",
+"常見錯誤": "Common mistakes",
 "請填寫動作名稱": "Please enter the exercise name",
 "也把「{name}」改成同一個動作": "Also change \"{name}\" to the same exercise",
 "已改成「{name}」": "Changed to \"{name}\"",
@@ -3068,6 +3074,7 @@ en: {
 "改示範": "Edit demo",
 "怎麼做": "How to do it",
 "改怎麼做": "Edit how to do it",
+"目標肌群": "Target muscles",
 "寫怎麼做": "Write how to do it",
 "示範用什麼": "What to use as the demo",
 "動作庫的照片": "Library photos",
@@ -4890,7 +4897,9 @@ ja: {
 "訓練部位": "鍛える部位",
 "器材": "器具",
 "動作說明": "動作の説明",
+"發力方向": "力の向き",
 "動作要點": "動作のポイント",
+"常見錯誤": "よくある間違い",
 "請填寫動作名稱": "動作の名前を入力してください",
 "也把「{name}」改成同一個動作": "「{name}」も同じ動作に変える",
 "已改成「{name}」": "「{name}」に変えました",
@@ -4970,6 +4979,7 @@ ja: {
 "改示範": "お手本を変える",
 "怎麼做": "やり方",
 "改怎麼做": "やり方を変える",
+"目標肌群": "鍛える筋肉",
 "寫怎麼做": "やり方を書く",
 "示範用什麼": "お手本に使うもの",
 "動作庫的照片": "ライブラリの写真",
@@ -11387,14 +11397,19 @@ function openExerciseEdit(ex, onSaved, preName = '') {   // preName：新增的�
   const equip = h('input', { class: 'input', type: 'text', value: ex ? ex.equipment || '' : '' });
   const desc = h('textarea', { class: 'input' }); desc.value = ex ? ex.description || '' : '';
   const cues = h('textarea', { class: 'input', placeholder: $t('一行寫一點') }); cues.value = ex ? (ex.cues || []).join('\n') : '';
+  const force = h('input', { class: 'input', type: 'text', maxlength: 200, value: ex ? ex.force || '' : '' });
+  const mist = h('textarea', { class: 'input', placeholder: $t('一行寫一點') }); mist.value = ex ? (ex.mistakes || []).join('\n') : '';
+  const breath = h('input', { class: 'input', type: 'text', maxlength: 200, value: ex ? ex.breathing || '' : '' });
   const m = openModal({
     title: isNew ? $t('新增動作') : $t('編輯動作｜{name}', { name: ex.name }),
-    body: h('div', { class: 'stack' }, F($t('動作名稱'), name), F($t('訓練部位'), parts), F($t('器材'), equip), F($t('動作說明'), desc), F($t('動作要點'), cues)),
+    body: h('div', { class: 'stack' }, F($t('動作名稱'), name), F($t('訓練部位'), parts), F($t('器材'), equip), F($t('動作說明'), desc), F($t('發力方向'), force), F($t('動作要點'), cues), F($t('常見錯誤'), mist), F($t('呼吸'), breath)),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('儲存'), async () => {
       const nm = name.value.trim();
       if (!nm) { toast($t('請填寫動作名稱'), 'err'); name.focus(); return; }
       const target = ex || { id: 'custom-' + Date.now().toString(36), primaryVideoId: null, createdAt: nowISO() };
       Object.assign(target, { name: nm, bodyParts: strList(parts.value), equipment: equip.value.trim(), description: desc.value.trim(), cues: cues.value.split('\n').map(str).filter(Boolean) });
+      const opt = { force: force.value.trim(), mistakes: mist.value.split('\n').map(str).filter(Boolean), breathing: breath.value.trim() };   // 沒寫的就不留這一欄
+      for (const [k, v] of Object.entries(opt)) { if (v.length) target[k] = v; else delete target[k]; }
       S.exercises.set(target.id, target); await persist('exercises', target);
       m.close(); toast($t('已儲存')); onSaved(target);
     })],
@@ -11688,11 +11703,17 @@ function viewExercise(root, id) {
   }
   function howCard() {
     const edit = () => openExerciseEdit(ex, refresh);
-    const cues = (ex.cues || []).filter(Boolean), has = !!(ex.description || cues.length || ex.equipment);
+    /* 分段（借鏡 Iron Log）：發力方向、說明、目標肌群（第一個是主要的，綠色）、動作要點（有編號）、常見錯誤、呼吸、器材。沒有的那一段不顯示；可以自己按「改」寫，或讓 AI 用連接器補（set_exercise_guide） */
+    const cues = (ex.cues || []).filter(Boolean), mist = (ex.mistakes || []).filter(Boolean), parts = (ex.bodyParts || []).filter(Boolean);
+    const has = !!(ex.description || cues.length || ex.equipment || ex.force || mist.length || ex.breathing);
     return h('section', { class: 'card ex-how' },
       h('div', { class: 'ex-sh' }, h('h2', null, $t('怎麼做')), has ? B('btn-ghost', $t('改'), edit, { 'aria-label': $t('改怎麼做') }) : null),
-      has ? [ex.description ? h('p', { class: 'ex-desc' }, ex.description) : null,
-        cues.length ? [h('h3', null, $t('動作要點')), h('ul', null, cues.map(c => h('li', null, c)))] : null,
+      has ? [ex.force ? h('div', { class: 'ex-force' }, h('b', null, $t('發力方向')), h('span', null, ex.force)) : null,
+        ex.description ? h('p', { class: 'ex-desc' }, ex.description) : null,
+        parts.length ? [h('h3', null, $t('目標肌群')), h('div', { class: 'ex-mus' }, parts.map((x, i) => h('span', { class: 'chip' + (i ? ' gray' : '') }, $c(x))))] : null,
+        cues.length ? [h('h3', null, $t('動作要點')), h('ol', null, cues.map(c => h('li', null, c)))] : null,
+        mist.length ? [h('h3', null, $t('常見錯誤')), h('ul', { class: 'ex-mist' }, mist.map(c => h('li', null, c)))] : null,
+        ex.breathing ? [h('h3', null, $t('呼吸')), h('p', null, ex.breathing)] : null,
         ex.equipment ? [h('h3', null, $t('器材')), h('p', null, $c(ex.equipment))] : null]
         : h('div', { class: 'ex-blank' }, B('btn-line btn-lg', [icon('edit', 20, 2.4), $t('寫怎麼做')], edit)));
   }
