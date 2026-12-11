@@ -1898,5 +1898,8 @@
  "這段時間沒有紀錄": "No records in this period",
  "身體紀錄": "Body records",
  "刪掉 {date} 的紀錄": "Delete the record for {date}",
- "刪掉 {date} 的紀錄？": "Delete the record for {date}?"
+ "刪掉 {date} 的紀錄？": "Delete the record for {date}?",
+ "發力方向": "Direction of force",
+ "常見錯誤": "Common mistakes",
+ "目標肌群": "Target muscles"
 }

@@ -583,6 +583,27 @@ export const TOOLS = [
     },
   },
   {
+    name: 'set_exercise_guide',
+    title: 'Fill in how to do an exercise',
+    description: 'Adds or replaces parts of how to do one exercise in the signed-in person\'s own exercise library: the direction of force, the key points, common mistakes and breathing. The app shows each part under "How to do it" and hides the parts that are empty. Write in the person\'s language, one short sentence per point, for this exercise only; keep to safe, general form cues and do not give medical advice. Give only the parts to change; a list you give replaces the whole list. Use clear to take parts off.',
+    inputSchema: obj({
+      exercise: { type: 'string', description: 'The exercise to change: its id or any of its names.' },
+      force: { type: 'string', maxLength: 200, description: 'Direction of force in one sentence, for example "Push the bar straight up from the chest" (optional).' },
+      cues: { type: 'array', maxItems: 10, items: { type: 'string', maxLength: 200 }, description: 'Key points in order, one short sentence each; replaces the current key points (optional).' },
+      mistakes: { type: 'array', maxItems: 10, items: { type: 'string', maxLength: 200 }, description: 'Common mistakes, one short sentence each; replaces the current list (optional).' },
+      breathing: { type: 'string', maxLength: 200, description: 'When to breathe in and out, in one sentence (optional).' },
+      clear: { type: 'array', items: { type: 'string', enum: ['force', 'cues', 'mistakes', 'breathing'] }, description: 'Parts to take off (optional).' },
+    }, ['exercise']),
+    annotations: WRITE,
+    say: r => { const e = r && r.exercise; if (!e) return ''; if (!r.changed) return `Nothing changed: "${e.name}" already was that way.`; const has = ['force', 'cues', 'mistakes', 'breathing'].filter(k => e[k]); return `Saved: "${e.name}" now shows ${has.length ? has.join(', ') : 'no extra parts'} under "How to do it".`; },
+    run: (a, s, x) => {
+      if (!text(x.exercise)) throw bad('exercise is required: the id or a name of the exercise.');
+      const clear = x.clear == null || x.clear === '' ? [] : Array.isArray(x.clear) ? x.clear : [x.clear];
+      if (x.force == null && x.cues == null && x.mistakes == null && x.breathing == null && !clear.length) throw bad('Give at least one of force, cues, mistakes, breathing, or clear.');
+      return a.exerciseGuide(s, { exercise: text(x.exercise), force: x.force, cues: x.cues, mistakes: x.mistakes, breathing: x.breathing, clear });
+    },
+  },
+  {
     name: 'set_exercise_demo',
     title: 'Link a demo video to an exercise',
     description: 'Sets or clears the demonstration video of one exercise in the signed-in person\'s own exercise library: a YouTube video, or only a segment of it, which the app shows during training and in the records and plays in a loop once the person presses play. Use only a video address the person gave you or chose; never make one up. Give url (with from and to for a segment), or clear to take the demo video off.',

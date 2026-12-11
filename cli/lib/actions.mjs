@@ -739,6 +739,59 @@ export async function exerciseAlias(session, { exercise, add, remove, sameAs, no
     ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}), ...(hints.length ? { similar: hints } : {}) };
 }
 
+/* ---------- 動作說明的分段（發力方向、動作要點、常見錯誤、呼吸） ---------- */
+export const GUIDE_MAX = { text: 200, items: 10 };
+/**
+ * 補上或改掉我的動作庫裡一個動作的說明分段。網頁的「怎麼做」照分段顯示，沒有的那一段不顯示。只改那個動作自己那一筆。
+ *   exercise   哪個動作：id 或名稱（其他名稱也可以）
+ *   force      發力方向（一句話，最多 200 字）
+ *   cues       動作要點（最多 10 點，一點一句）：給了就整份換掉
+ *   mistakes   常見錯誤（最多 10 點）：給了就整份換掉
+ *   breathing  呼吸（一句話）
+ *   clear      要拿掉的分段：force、cues、mistakes、breathing 裡的幾個
+ */
+export async function exerciseGuide(session, { exercise, force, cues, mistakes, breathing, clear } = {}, { cli = false } = {}) {
+  const me = session.uid, ref = String(exercise == null ? '' : exercise).trim();
+  if (!ref) throw fail('usage', '請寫是哪個動作（exercise：動作的 id 或名稱）。');
+  const FIELDS = ['force', 'cues', 'mistakes', 'breathing'], drop = (clear == null ? [] : Array.isArray(clear) ? clear : [clear]).map(x => String(x).trim()).filter(Boolean);
+  const bad = drop.filter(x => !FIELDS.includes(x));
+  if (bad.length) throw fail('usage', `${arg(cli, 'clear')} 只能寫 ${FIELDS.join('、')}（看不懂：${bad.join('、')}）。`);
+  const one = (v, name) => {
+    if (v == null) return undefined;
+    const t = String(v).replace(/\s+/g, ' ').trim();
+    if ([...t].length > GUIDE_MAX.text) throw fail('invalid', `${arg(cli, name)} 太長了（最多 ${GUIDE_MAX.text} 個字）。`);
+    return t;
+  };
+  const list = (v, name) => {
+    if (v == null) return undefined;
+    const a = (Array.isArray(v) ? v : [v]).map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (a.length > GUIDE_MAX.items) throw fail('invalid', `${arg(cli, name)} 最多 ${GUIDE_MAX.items} 點。`);
+    if (a.some(x => [...x].length > GUIDE_MAX.text)) throw fail('invalid', `${arg(cli, name)} 每一點最多 ${GUIDE_MAX.text} 個字。`);
+    return a;
+  };
+  const set = { force: one(force, 'force'), cues: list(cues, 'cues'), mistakes: list(mistakes, 'mistakes'), breathing: one(breathing, 'breathing') };
+  const both = FIELDS.filter(k => set[k] !== undefined && drop.includes(k));
+  if (both.length) throw fail('usage', `${both.join('、')} 不能同時給內容又拿掉。`);
+  if (FIELDS.every(k => set[k] === undefined) && !drop.length) throw fail('usage', '請至少給 force、cues、mistakes、breathing 其中一項，或用 clear 拿掉。');
+  const ex = await loadStore(session, me, 'exercises'), exMap = mapOf(ex.records);
+  const cur = exMap.get(ref) || exMap.get(ref.toLowerCase().replace(/\s+/g, '-')) || findByName(ref, exMap);
+  if (!cur) throw fail('not-found', `動作庫裡找不到「${ref}」。有的動作：${ex.records.filter(x => !x.follow).slice(0, 40).map(x => `${x.name}（${x.id}）`).join('、') || '（沒有）'}`);
+  if (cur.follow) throw fail('invalid', `「${cur.name}」是課表裡「跟著影片做」的影片，不是一個動作。`);
+  const next = { ...cur };
+  for (const k of FIELDS) {
+    const v = drop.includes(k) ? null : set[k];
+    if (v === undefined) continue;
+    if (v === null || !v.length) { if (k === 'cues') next.cues = []; else delete next[k]; } else next[k] = v;
+  }
+  const changed = JSON.stringify(next) !== JSON.stringify(cur);
+  if (changed) {
+    const m = ex.meta.get(cur.id);
+    await session.commit([{ set: `users/${me}/exercises/${docId(cur.id)}`, data: doc(next, m && m.nophoto ? { nophoto: true } : null), serverTime: ['_s'] }, { delete: `users/${me}/gone/exercises_${docId(cur.id)}` }]);
+  }
+  const out = Object.fromEntries(FIELDS.filter(k => next[k] != null && next[k].length).map(k => [k, next[k]]));
+  return { ok: true, changed, exercise: { id: next.id, name: next.name, ...out } };
+}
+
 /* ---------- 動作的示範影片（YouTube） ---------- */
 /**
  * 把我的動作庫裡一個動作的示範影片設成一支 YouTube 影片（可以只播其中一段，網頁上一直重播），或拿掉。只改那個動作自己那一筆。
