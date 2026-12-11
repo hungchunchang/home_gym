@@ -322,6 +322,22 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .day-items span { padding: .15rem .55rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--line); }
 .day-pick { display: flex; flex-direction: column; min-width: 0; }
 .day-pick .muted { font-size: .95rem; }
+.body-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; align-items: end; width: 100%; }
+.body-in .field { display: flex; flex-direction: column; gap: .25rem; }
+.body-in .field > span { font-size: .95rem; color: var(--ink-2); }
+.body-in .btn { min-height: 3rem; }
+.body-chart { display: flex; flex-direction: column; gap: .5rem; width: 100%; }
+.body-key { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 1rem; }
+.body-key i { display: inline-block; width: 1.3rem; height: 0; border-top: 3px solid #0f6b58; vertical-align: middle; margin-right: .35rem; }
+.body-key i.f { border-top: 3px dashed #c2570f; }
+.body-svg svg { width: 100%; height: auto; display: block; }
+.body-none { min-height: 8rem; display: grid; place-items: center; }
+.body-list { width: 100%; gap: 0; overflow-y: auto; }
+.body-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--line); }
+.body-row:last-child { border-bottom: 0; }
+.body-pick { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: .8rem; padding: .5rem 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.body-del { border: 0; background: none; color: var(--ink-2); padding: .4rem; cursor: pointer; border-radius: .5rem; }
+.body-del:hover { background: var(--sunk, #ecebe6); }
 .home-note { padding: .65rem .85rem; border-radius: .65rem; background: #e6e9e1; font-size: .95rem; white-space: pre-line; }
 .hx-list { display: flex; flex-direction: column; gap: .4rem; }
 /* 耐力課（M8）：步驟一步一列，重複的那幾步框在一起；上面是強度圖，做完了最上面一條連到那一筆活動 */
@@ -3279,6 +3295,7 @@ en: {
 "年": "Year",
 "肌群": "Muscles",
 "運動類型": "Exercise type",
+"身體": "Body",
 "個人最佳：{text}": "Personal best: {text}",
 "最佳": "Bests",
 "和": " and ",
@@ -3435,6 +3452,23 @@ en: {
 "一個動作練到幾個部位，每一組就各算一次。": "If an exercise works several body parts, each set counts once for each.",
 "跑步、單車這些其他運動不算在這裡。": "Other activities like running and cycling aren't counted here.",
 "點一個部位，右邊會跳到它。": "Tap a body part to jump to it on the right.",
+"最近 30 天": "Last 30 days",
+"還沒有身體紀錄": "No body records yet",
+"體脂 {fat} %": "Body fat {fat}%",
+"這段時間 {0}": "{0} over this period",
+"體重": "Weight",
+"體脂": "Body fat",
+"日期不對": "Check the date",
+"體重或體脂至少要填一項": "Enter weight or body fat",
+"體重的數字不對": "Check the weight",
+"體脂的數字不對": "Check the body fat",
+"體重（{0}）": "Weight ({0})",
+"體脂（%）": "Body fat (%)",
+"體重和體脂的變化": "Weight and body fat over time",
+"這段時間沒有紀錄": "No records in this period",
+"身體紀錄": "Body records",
+"刪掉 {date} 的紀錄": "Delete the record for {date}",
+"刪掉 {date} 的紀錄？": "Delete the record for {date}?",
 "其他訓練": "Other training",
 "{L}做了 {n} 類運動": "{L}: {n} types of exercise",
 "還沒有運動": "No exercise yet",
@@ -5163,6 +5197,7 @@ ja: {
 "年": "年",
 "肌群": "筋肉",
 "運動類型": "運動の種類",
+"身體": "からだ",
 "個人最佳：{text}": "自己ベスト：{text}",
 "最佳": "ベスト",
 "和": "と",
@@ -5319,6 +5354,23 @@ ja: {
 "一個動作練到幾個部位，每一組就各算一次。": "1 つの動作が複数の部位を鍛える場合、1 セットをそれぞれの部位に 1 回ずつ数えます。",
 "跑步、單車這些其他運動不算在這裡。": "ランニングやサイクリングなどのほかの運動は、ここには含みません。",
 "點一個部位，右邊會跳到它。": "部位を押すと、右側がその部位に移ります。",
+"最近 30 天": "直近 30 日",
+"還沒有身體紀錄": "からだの記録はまだありません",
+"體脂 {fat} %": "体脂肪 {fat}%",
+"這段時間 {0}": "この期間 {0}",
+"體重": "体重",
+"體脂": "体脂肪",
+"日期不對": "日付を確認してください",
+"體重或體脂至少要填一項": "体重か体脂肪を入れてください",
+"體重的數字不對": "体重の数字を確認してください",
+"體脂的數字不對": "体脂肪の数字を確認してください",
+"體重（{0}）": "体重（{0}）",
+"體脂（%）": "体脂肪（%）",
+"體重和體脂的變化": "体重と体脂肪の変化",
+"這段時間沒有紀錄": "この期間の記録はありません",
+"身體紀錄": "からだの記録",
+"刪掉 {date} 的紀錄": "{date} の記録を削除",
+"刪掉 {date} 的紀錄？": "{date} の記録を削除しますか？",
 "其他訓練": "その他のトレーニング",
 "{L}做了 {n} 類運動": "{L}は {n} 種類の運動をしました",
 "還沒有運動": "まだ運動していません",
@@ -6107,9 +6159,10 @@ function acctPaint() {
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
 const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', needs: null, ai: null };
-const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} } };   // activities：課表以外的運動（跑步、單車、游泳…）
+const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] } };   // activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
+  S.body = bodyOf(await DB.get('kv', 'body').catch(() => null));
   S.exercises = new Map(ex.map(x => [x.id, x]));
   S.plans = new Map(pl.map(x => [x.id, x]));
   S.logs = new Map(lg.map(x => [x.id, x]));
@@ -7379,6 +7432,20 @@ function openImportDialog(prefill) {
    身體狀況不在這裡：設定頁那一行是運動前自我檢查的結果；「給 AI 的提示詞」表格裡自己打的身體狀況只留在這台裝置（設定的 needs.health，不同步，見 SYNC_SETTINGS） */
 const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'], NEED_MAX = 300;
 const needClean = t => [...String(t == null ? '' : t).replace(/\s+/g, ' ').trim()].slice(0, NEED_MAX).join('');
+/* 身體紀錄（借鏡 Iron Log）：一天一筆體重（公斤）、體脂（%），至少有一項。存在 kv 的 body，雲端在 users/{uid}/own/body：只有本人看得到，家人、教練看不到 */
+const BODY_MAX = 1000;
+function bodyOf(v) {
+  const raw = v && typeof v === 'object' && Array.isArray(v.items) ? v.items : [], by = new Map();
+  for (const x of raw) {
+    if (!x || typeof x !== 'object' || !isYmd(x.at)) continue;
+    const kg = Number(x.kg), fat = Number(x.fat), o = { at: x.at };
+    if (x.kg != null && kg >= 20 && kg <= 400) o.kg = round(kg, 2);
+    if (x.fat != null && fat >= 2 && fat <= 70) o.fat = round(fat, 1);
+    if (o.kg != null || o.fat != null) by.set(o.at, o);
+  }
+  return { v: 1, items: [...by.values()].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).slice(-BODY_MAX) };
+}
+function bodyPut(next) { S.body = bodyOf(next); return DB.put('kv', S.body, 'body').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); }
 function needsOf(v) {
   const items = v && typeof v === 'object' && v.items && typeof v.items === 'object' && !Array.isArray(v.items) ? v.items : {}, out = {};
   for (const k of NEED_KEYS) { const x = items[k], t = x && typeof x === 'object' ? needClean(x.t) : ''; if (t && isYmd(x.at)) out[k] = { t, at: x.at }; }
@@ -7678,7 +7745,7 @@ async function vdirBack(say) {
 let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
-const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs'];
+const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body'];
 /* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
@@ -8225,7 +8292,7 @@ async function cloudPull() {
       if (id == null || (mine && mine.u >= x._u)) continue;   // 這裡改得比較晚：留這裡的，等一下會傳上去
       cloud.dirty.delete(key);
       let cur = st === 'kv' ? (id === 'schedule' ? Object.fromEntries(S.schedule) : undefined)
-        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : undefined)
+        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : id === 'body' ? S.body : undefined)
         : st === 'videos' ? (S.videos.has(id) ? devVideo(S.videos.get(id)) : undefined) : S[st].get(id);
       if (cur && x.nophoto && cur.photos) { const { photos, ...rest } = cur; cur = rest; }
       if (cur !== undefined && JSON.stringify(cur) === x.d) continue;   // 跟這裡的一模一樣（多半是自己剛傳上去的）：不用動
@@ -8239,6 +8306,7 @@ async function cloudPull() {
           await rawPut('kv', S.settings, 'settings'); cloudSetSeen = JSON.stringify(syncSettings(S.settings)); cloud.setIn = true; }
         else if (id === 'selfCheck' && selfCheckOk(rec)) { S.selfCheck = selfCheckOf(rec); await rawPut('kv', S.selfCheck, 'selfCheck'); }
         else if (id === 'needs') { S.needs = needsOf(rec); await rawPut('kv', S.needs, 'needs'); }
+        else if (id === 'body') { S.body = bodyOf(rec); await rawPut('kv', S.body, 'body'); }
         else continue;
       } else if (st === 'videos') {   // 影片的資料：在這台電腦資料夾裡的位置留著
         const had = S.videos.get(id); if (had && had.file) rec.file = had.file;
@@ -8279,7 +8347,8 @@ async function cloudPush() {
     if (rec && st === 'videos') rec = devVideo(rec);   // 在這台電腦資料夾裡的位置不傳
     if (rec && st === 'own' && id === 'settings') rec = syncSettings(rec);   // 只傳 SYNC_SETTINGS 那幾項
     if (st === 'own' && id === 'selfCheck') rec = selfCheckOf(rec);   // 自我檢查只傳結果和日期
-    if (rec && st === 'own' && id === 'needs') rec = needsOf(rec);   // 只傳七項（全部刪掉的是 items 空的那一份，不是刪掉文件）
+    if (rec && st === 'own' && id === 'needs') rec = needsOf(rec);
+    if (rec && st === 'own' && id === 'body') rec = bodyOf(rec);   // 只傳七項（全部刪掉的是 items 空的那一份，不是刪掉文件）
     if (rec && st === 'exercises' && rec.photos && JSON.stringify(rec).length > 700000) { const { photos, ...rest } = rec; rec = rest; nophoto = true; }   // 一份文件最多 1 MB：照片太大就不傳照片
     if (rec == null) {
       if (kv) { cloud.dirty.delete(key); continue; }
@@ -13016,7 +13085,7 @@ function viewStats(root) {
   const dayNotesOf = (exId, d) => DS.notes ? [...DS.notes.values()].filter(n => n && n.exerciseId === exId && n.date === d && n.text).sort((a, b) => String(a.at).localeCompare(String(b.at))) : [];   // 那一天另外寫的文字筆記
   /* 上面一排：時間（日、週、月、年、全部）× 看什麼（動作、肌群）；「最佳」不跟時間走，是右邊另外一顆。
      以前的兩個標籤換成新的說法：各個動作＝全部 × 動作，肌群＝週 × 肌群 */
-  const SPANS = [['today', $t('日')], ['week', $t('週')], ['month', $t('月')], ['year', $t('年')], ['all', $t('全部')]], UNITS = [['ex', $t('動作')], ['part', $t('肌群')], ['type', $t('運動類型')]];
+  const SPANS = [['today', $t('日')], ['week', $t('週')], ['month', $t('月')], ['year', $t('年')], ['all', $t('全部')]], UNITS = [['ex', $t('動作')], ['part', $t('肌群')], ['type', $t('運動類型')], ...(ro ? [] : [['body', $t('身體')]])];   // 身體只有自己看得到
   if (st.tab === 'exercise') Object.assign(st, { tab: 'all', unit: 'ex' });
   else if (st.tab === 'muscle') Object.assign(st, { tab: 'week', unit: 'part' });
   if (!UNITS.some(x => x[0] === st.unit)) st.unit = 'ex';
@@ -13074,6 +13143,7 @@ function viewStats(root) {
     if (best) drawBest();
     else if (st.unit === 'part') drawMuscle(st.tab);
     else if (st.unit === 'type') drawType(st.tab);
+    else if (st.unit === 'body') drawBody(st.tab);
     else if (st.tab === 'today') drawDay(isYmd(st.day) && st.day < todayYmd ? st.day : todayYmd);
     else if (st.tab === 'week') drawWeek();
     else if (st.tab === 'month') drawMonth();
@@ -13559,6 +13629,63 @@ function viewStats(root) {
   /* 運動類型：選的那一段時間做了哪幾類運動。訓練的動作照動作庫的分類（肌力、伸展、有氧…；沒有對到動作庫的算「其他訓練」），
      課表以外的運動照它的種類（跑步、單車…）；名字一樣的（有氧）算同一類。左邊一類一列（做了幾天、長條），右邊是選到的那一類做了什麼 */
   const TYPE_IC = { strength: 'act-strength', powerlifting: 'act-strength', 'olympic weightlifting': 'act-strength', strongman: 'act-strength', stretching: 'act-yoga', cardio: 'act-cardio', plyometrics: 'act-other' };
+  /* 身體：上面記一筆（日期、體重、體脂），左邊趨勢圖（體重實線、體脂虛線，各用各的刻度），右邊清單（新的在上面，點一下改、✕ 刪掉）。
+     日＝最近 30 天，週、月、年照那一段，全部是全部 */
+  function drawBody(span) {
+    let { eye, prev, next, inSpan } = spanOf(span);
+    if (span === 'today') { const f = ymd(addDays(today, -29)); inSpan = k => k >= f && k <= todayYmd; eye = $t('最近 30 天'); prev = next = null; }
+    const all = S.body.items, pts = all.filter(x => inSpan(x.at)), last = all[all.length - 1] || null;
+    if (span === 'all' && all.length) eye = $t('{month}起', { month: fmtYM(toDate(all[0].at)) });
+    const wn = kg => fmtNum(round(wFromKg(kg), 1));
+    const kgs = pts.filter(x => x.kg != null), fats = pts.filter(x => x.fat != null);
+    const diff = kgs.length > 1 ? round(wFromKg(kgs[kgs.length - 1].kg) - wFromKg(kgs[0].kg), 1) : null;
+    const title = last ? (last.kg != null ? `${wn(last.kg)} ${wUnitText()}` : `${fmtNum(last.fat)} %`) : $t('還沒有身體紀錄');
+    const sub = last ? [fmtDate(last.at), last.kg != null && last.fat != null ? $t('體脂 {fat} %', { fat: fmtNum(last.fat) }) : null, diff ? $t('這段時間 {0}', { 0: `${diff > 0 ? '+' : '−'}${fmtNum(Math.abs(diff))} ${wUnitText()}` }) : null].filter(Boolean).join($t('・')) : '\u00a0';
+    /* 記一筆：同一天再記一次就換掉那一天的 */
+    const dIn = h('input', { class: 'input', type: 'date', value: todayYmd, max: todayYmd, 'aria-label': $t('日期') });
+    const kIn = h('input', { class: 'input', inputmode: 'decimal', 'aria-label': $t('體重'), placeholder: last && last.kg != null ? wn(last.kg) : '' });
+    const fIn = h('input', { class: 'input', inputmode: 'decimal', 'aria-label': $t('體脂'), placeholder: last && last.fat != null ? fmtNum(last.fat) : '' });
+    const fill = x => { dIn.value = x.at; kIn.value = x.kg != null ? wn(x.kg) : ''; fIn.value = x.fat != null ? fmtNum(x.fat) : ''; kIn.focus(); };
+    const num = v => { const n = Number(String(v).replace(',', '.').trim()); return String(v).trim() && Number.isFinite(n) ? n : null; };
+    const save = async () => {
+      const at = dIn.value, k = num(kIn.value), f = num(fIn.value), kg = k == null ? null : wLb() ? k / LB : k;
+      if (!isYmd(at) || at > todayYmd) { toast($t('日期不對'), 'err'); return; }
+      if ((kg == null || kg < 20 || kg > 400) && (f == null || f < 2 || f > 70)) { toast($t('體重或體脂至少要填一項'), 'err'); return; }
+      if (kg != null && (kg < 20 || kg > 400)) { toast($t('體重的數字不對'), 'err'); return; }
+      if (f != null && (f < 2 || f > 70)) { toast($t('體脂的數字不對'), 'err'); return; }
+      await bodyPut({ v: 1, items: [...all.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
+      draw();
+    };
+    const entry = h('div', { class: 'card body-in' },
+      h('label', { class: 'field' }, h('span', null, $t('日期')), dIn),
+      h('label', { class: 'field' }, h('span', null, $t('體重（{0}）', { 0: wUnitText() })), kIn),
+      h('label', { class: 'field' }, h('span', null, $t('體脂（%）')), fIn),
+      B('btn-primary', $t('記下來'), save));
+    for (const el of [kIn, fIn]) el.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+    /* 趨勢圖：x 是日期，兩條線各自的高低 */
+    const W = 640, H = 220, P = 22, t0 = pts.length ? toDate(pts[0].at).getTime() : 0, t1 = pts.length ? toDate(pts[pts.length - 1].at).getTime() : 1;
+    const xOf = at => P + (t1 > t0 ? (toDate(at).getTime() - t0) / (t1 - t0) : 0.5) * (W - 2 * P);
+    const line = (list, key, color, dash) => {
+      if (!list.length) return '';
+      const vs = list.map(x => x[key]), lo = Math.min(...vs), hi = Math.max(...vs), pad = Math.max(0.5, (hi - lo) * 0.15), a = lo - pad, b = hi + pad, yOf = v => H - P - (v - a) / (b - a) * (H - 2 * P);
+      const xy = list.map(x => `${round(xOf(x.at), 1)},${round(yOf(x[key]), 1)}`);
+      return `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"${dash ? ' stroke-dasharray="6 5"' : ''} points="${xy.join(' ')}"/>` + xy.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="4" fill="${color}"/>`).join('');
+    };
+    const svgBox = h('div', { class: 'body-svg' });
+    svgBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img"><g stroke="#d9ddd3">${[0, 1, 2, 3].map(k => `<line x1="${P}" x2="${W - P}" y1="${P + k * (H - 2 * P) / 3}" y2="${P + k * (H - 2 * P) / 3}"/>`).join('')}</g>${line(kgs, 'kg', '#0f6b58')}${line(fats, 'fat', '#c2570f', true)}</svg>`;
+    svgBox.firstChild.setAttribute('aria-label', $t('體重和體脂的變化'));
+    const lastK = kgs[kgs.length - 1], lastF = fats[fats.length - 1];
+    const chart = h('div', { class: 'card body-chart' },
+      h('div', { class: 'body-key' }, h('span', null, h('i', { class: 'k' }), $t('體重'), ' ', h('b', null, lastK ? `${wn(lastK.kg)} ${wUnitText()}` : '—')),
+        h('span', null, h('i', { class: 'f' }), $t('體脂'), ' ', h('b', null, lastF ? `${fmtNum(lastF.fat)} %` : '—'))),
+      prev ? spanNav(prev, next, pts.length ? svgBox : h('p', { class: 'muted body-none' }, $t('這段時間沒有紀錄'))) : pts.length ? svgBox : h('p', { class: 'muted body-none' }, $t('這段時間沒有紀錄')));
+    const list = h('aside', { class: 'rpanel body-list', 'aria-label': $t('身體紀錄') }, all.length ? all.slice().reverse().slice(0, 60).map(x => h('div', { class: 'body-row' },
+      h('button', { class: 'body-pick', type: 'button', onclick: () => fill(x) }, h('span', { class: 'muted' }, fmtDate(x.at)), h('span', null, x.kg != null ? `${wn(x.kg)} ${wUnitText()}` : '—'), h('span', null, x.fat != null ? `${fmtNum(x.fat)} %` : '—')),
+      h('button', { class: 'body-del', type: 'button', 'aria-label': $t('刪掉 {date} 的紀錄', { date: fmtDate(x.at) }), onclick: async () => {
+        if (!await confirmDialog({ title: $t('刪掉 {date} 的紀錄？', { date: fmtDate(x.at) }), message: '', okText: $t('刪掉'), cancelText: $t('取消'), danger: true })) return;
+        await bodyPut({ v: 1, items: S.body.items.filter(y => y.at !== x.at) }); draw(); } }, icon('x', 18, 2.6)))) : h('p', { class: 'muted' }, $t('還沒有身體紀錄')));
+    addKids(body, split([big(eye, title, sub), entry, chart], list));
+  }
   function drawType(span) {
     let { eye, L, now, prev, next, top, inSpan } = spanOf(span);
     const logs = workLogs().filter(l => inSpan(l.date)), acts = actList().filter(a => inSpan(a.date));

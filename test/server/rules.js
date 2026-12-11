@@ -513,6 +513,17 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   const cliA = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'actions.mjs')).href), rulesM = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'rules.mjs')).href);
   check('N16 all seven items are accepted, and the server keeps the same seven as the connector', r.every(x => x.ok) && JSON.stringify(rulesM.NEED_KEYS) === JSON.stringify(cliA.NEED_KEYS) && rulesM.NEED_MAX === cliA.NEED_MAX, r.map(x => x.st));
 
+  // own/body（身體紀錄：體重、體脂）：只有本人；只收 { v: 1, items: [{ at, kg?, fat? }] }
+  const bd = (d, extra) => set(S1, 'users/uS1/own/body', { id: 'body', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 5, ...(extra || {}) });
+  r = [await bd({ v: 1, items: [{ at: '2026-12-08', kg: 70.4, fat: 22.6 }, { at: '2026-12-09', kg: 70.1 }, { at: '2026-12-10', fat: 22.4 }] }), await get(S1, 'users/uS1/own/body')];
+  check('N17 a person keeps their own body records (weight, body fat) and reads them back', r.every(x => x.ok), r.map(x => x.st));
+  r = [await get(O, 'users/uS1/own/body'), await get(C, 'users/uS1/own/body'), await get(F4, 'users/uS1/own/body'), await set(O, 'users/uS1/own/body', { id: 'body', d: JSON.stringify({ v: 1, items: [] }), _u: 6 })];
+  check('N18 family, a coach or anyone else cannot read or write them', r.every(x => x.denied), r.map(x => x.st));
+  r = await Promise.all([bd({ v: 1, items: [{ at: '2026-12-09' }] }), bd({ v: 1, items: [{ at: '12/9', kg: 70 }] }), bd({ v: 1, items: [{ at: '2026-12-09', kg: 700 }] }), bd({ v: 1, items: [{ at: '2026-12-09', fat: 90 }] }),
+    bd({ v: 1, items: [{ at: '2026-12-09', kg: '70' }] }), bd({ v: 1, items: [{ at: '2026-12-09', kg: 70, note: '高血壓' }] }), bd({ v: 1, items: {} }), bd({ v: 2, items: [] }), bd({ v: 1, items: [], health: 'x' }),
+    bd({ v: 1, items: Array.from({ length: rulesM.BODY_MAX + 1 }, (_, i) => ({ at: '2026-12-09', kg: 60 + i % 10 })) }), bd({ v: 1, items: [] }, { health: '右膝' })]);
+  check('N19 body records are refused with no number, a bad date, a number out of range or as text, an extra field, the wrong shape or too many', r.every(x => x.denied), r.map(x => x.st));
+
   // ---------- P. 文字筆記（notes）：跟紀錄的備註一樣，家人、教練讀得到；只有本人寫得進，而且只收這幾欄 ----------
   const NOTE = { id: 'note_a1', exerciseId: 'ex_sq', date: '2026-12-09', at: '2026-12-09T02:18:00.000Z', text: '膝蓋對準腳尖' };
   const noteDoc = (d, extra) => ({ id: (d && d.id) || 'note_a1', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 3, ...(extra || {}) });

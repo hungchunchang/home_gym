@@ -20,16 +20,18 @@ export const STORES = ['exercises', 'plans', 'logs', 'activities', 'notes', 'kv'
 /** 只有本人讀得到、寫得進的：videos（影片和聲音筆記的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
 /**
- * users/{uid}/own 只收三份，內容都是 { id, d（JSON 字串）, _u, _s }：
+ * users/{uid}/own 只收四份，內容都是 { id, d（JSON 字串）, _u, _s }：
  *   selfCheck：d 只能是 { at: 'YYYY-MM-DD', kind: 'ok' | 'see' }（只記通過或不通過和日期，不記哪一題答「是」）
  *   settings：d 只能有 SYNC_SETTINGS 這幾項，值只能是 null、是非、數字或短的字（不能是物件）。
  *     網頁設定裡「給 AI 的提示詞」那張表格（settings.needs：身體狀況那些自己打的字）、本機 AI（ai）、鏡頭、上次備份…都只留在裝置上，送上來就擋（網頁本來就不送：運動筆記.html 的 SYNC_SETTINGS）
  *   needs：排課表之前要知道的事（連接器 save_plan_needs 存的，cli/lib/actions.mjs 的 needsSave）：d 只能是 { v: 1, items }，
  *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
+ *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
  */
 export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
+export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const OWN_FIELDS = ['id', 'd', '_u', '_s'];
 function ownShape(k, neu) {
@@ -43,6 +45,9 @@ function ownShape(k, neu) {
   if (k.id === 'needs') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && isMap(d.items)
     && Object.entries(d.items).every(([f, x]) => NEED_KEYS.includes(f) && isMap(x) && Object.keys(x).sort().join(',') === 'at,t'
       && typeof x.t === 'string' && [...x.t].length <= NEED_MAX && typeof x.at === 'string' && YMD.test(x.at));
+  if (k.id === 'body') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BODY_MAX
+    && d.items.every(x => isMap(x) && typeof x.at === 'string' && YMD.test(x.at) && Object.keys(x).every(f => ['at', 'kg', 'fat'].includes(f)) && (x.kg != null || x.fat != null)
+      && (x.kg == null || (typeof x.kg === 'number' && x.kg >= 20 && x.kg <= 400)) && (x.fat == null || (typeof x.fat === 'number' && x.fat >= 2 && x.fat <= 70)));
   return false;   // own 裡沒有別的
 }
 export const NEED = Symbol('還有文件沒讀進來');

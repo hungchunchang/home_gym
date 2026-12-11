@@ -148,8 +148,8 @@ const TOOLS = () => {
 
   /* ---------- R1 上面一排 ---------- */
   let top = await L.ev(() => __top());
-  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群｜運動類型, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; 動作｜肌群｜運動類型 one width, 最佳 and 匯出紀錄 one width; the phone dropdowns are not shown',
-    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群', '運動類型']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rdrop', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0 && top.eqW.every(x => x <= 1)
+  check('R1 the top row is 日｜週｜月｜年｜全部 (a tab list), then 動作｜肌群｜運動類型｜身體, then 最佳, then 匯出紀錄 at the right end; all on one row at 1728, same height, nothing clipped; 動作｜肌群｜運動類型 one width, 最佳 and 匯出紀錄 one width; the phone dropdowns are not shown',
+    same(top.tabs, ['日', '週', '月', '年', '全部']) && top.role === 'tablist' && same(top.segs, ['動作', '肌群', '運動類型', '身體']) && top.best === '最佳' && top.exp === '匯出紀錄' && same(top.order, ['rspan', 'runit', 'rdrop', 'rbest-b', '匯出紀錄']) && top.rows === 1 && top.sameH && top.clipped === 0 && top.eqW.every(x => x <= 1)
     && !top.drop.vis && top.drop.tabsVis === 5 && top.drop.segVis, top);
   let v = await L.ev(() => __view());
   check('R2 it opens on 日 × 動作 (today, the balls); 最佳 is not pressed', same(top.on, ['日']) && same(top.sel, ['日']) && same(top.segOn, ['動作']) && same(top.segPressed, ['動作']) && !top.bestOn && top.bestPressed === 'false' && v.kind === 'day' && v.date === TODAY && v.title === '今天做完了', { top, v });
@@ -336,8 +336,8 @@ const TOOLS = () => {
   await L.ev(async () => { await __stats({}); await __drop(0, '月'); await __drop(1, '運動類型'); });
   await L.shot(path.join(OUT, 'rec17-dropdowns-390.png'));
   await L.size(1728, 1000); await steady(L, 1728);
-  check('R14 at 390 時間 and 看什麼 are dropdowns (labelled, 日 週 月 年 全部 and 動作 肌群 運動類型, text big enough not to zoom on a phone); picking from them draws the same views as the tabs and keeps the other choice; while 最佳 shows they are dimmed, and picking a time leaves 最佳',
-    same(dd.t0.drop.labels, ['時間', '看什麼']) && same(dd.t0.drop.aria, ['時間', '看什麼']) && same(dd.t0.drop.opts, [['日', '週', '月', '年', '全部'], ['動作', '肌群', '運動類型']]) && same(dd.t0.drop.val, ['日', '動作']) && dd.t0.drop.font.every(f => f >= 16) && dd.v0.kind === 'day'
+  check('R14 at 390 時間 and 看什麼 are dropdowns (labelled, 日 週 月 年 全部 and 動作 肌群 運動類型 身體, text big enough not to zoom on a phone); picking from them draws the same views as the tabs and keeps the other choice; while 最佳 shows they are dimmed, and picking a time leaves 最佳',
+    same(dd.t0.drop.labels, ['時間', '看什麼']) && same(dd.t0.drop.aria, ['時間', '看什麼']) && same(dd.t0.drop.opts, [['日', '週', '月', '年', '全部'], ['動作', '肌群', '運動類型', '身體']]) && same(dd.t0.drop.val, ['日', '動作']) && dd.t0.drop.font.every(f => f >= 16) && dd.v0.kind === 'day'
     && dd.w.kind === 'week' && same(dd.w.t.drop.val, ['週', '動作']) && dd.wp.kind === 'body' && dd.wp.title.startsWith('這週') && same(dd.wp.t.drop.val, ['週', '肌群']) && dd.wt.kind === 'types' && dd.wt.title.startsWith('這週') && same(dd.wt.t.drop.val, ['週', '運動類型'])
     && dd.b.kind === 'best' && dd.b.t.drop.off && dd.y.kind === 'types' && dd.y.state.tab === 'year' && !dd.y.t.drop.off && !dd.y.t.bestOn && same(dd.tabSync, ['月', '運動類型']),
     dd);
