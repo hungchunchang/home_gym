@@ -287,6 +287,17 @@ body:not(.has-acct) .lang-mm { display: none; }
 /* 右邊（地球鈕＋登入／頭像）放不下的時候不切掉「ログイン」，讓中間的標題和左邊的上一頁先縮 */
 body.landing .lang-mb { display: none; }
 @media (min-width: 900px) { .lang-mb { display: none; } }
+/* 「?」：到說明頁這一頁的那個功能。電腦在右上角語言鈕左邊，手機在上面那一條、頭像左邊；新增課表、匯入課表的視窗在標題旁邊 */
+.qhelp { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 0; background: var(--page); color: var(--ink); font: inherit; font-size: 1.05rem; font-weight: 800; line-height: 1; text-decoration: none; cursor: pointer; flex: 0 0 auto; }
+.qhelp:hover { background: var(--primary-soft); color: var(--primary-dark); }
+.qhelp[hidden] { display: none; }
+.modal-head > .qhelp { margin: 0 auto 0 -.45rem; }   /* 緊貼在標題右邊（標題會換字，所以放在標題外面） */
+.qhelp.chip { width: 2.35rem; height: 2.35rem; margin-left: auto; background: var(--surface); border: 1px solid var(--line-strong); }
+.qhelp.chip:hover { border-color: var(--ink); }
+.qhelp.chip:not([hidden]) + .lang-mm { margin-left: .2rem; }
+body:not(.has-acct) .qhelp.chip, body.landing .qhelp { display: none; }
+.qhelp.tb { margin-right: .3rem; }
+@media (min-width: 900px) { .qhelp.tb { display: none; } }
 table.tbl { width: 100%; border-collapse: collapse; }
 .tbl th, .tbl td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl th { font-size: .86rem; color: var(--ink-2); font-weight: 700; white-space: nowrap; }
@@ -1568,11 +1579,37 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .ab-hero-acts { display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; }
 .ab-acts { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: flex-end; }
 .ab-acts .btn { white-space: nowrap; }
+/* 說明頁（D42 A）：上面壓扁，白色的那一格一直到畫面下緣，只有那一格裡面捲（風險提醒展開的時候整頁照常捲） */
+body.pg-about #main { padding-bottom: 0; }
+body.pg-about .about { gap: .75rem; height: max(32rem, calc(100dvh - 3.9rem - 1rem)); }
+body.pg-about:not(.has-acct) .about { height: max(32rem, calc(100dvh - 1.7rem - 1rem)); }
+body.pg-about .about:has(.wb.open) { height: auto; }
+body.pg-about .about:has(.wb.open) .bpanels { flex: none; grid-template-rows: none; }
+body.pg-about .about:has(.wb.open) .bpanels > .fsec { height: auto; overflow: visible; }
+body.pg-about .ab-hero { align-items: center; gap: .5rem 1.5rem; }
+body.pg-about .ab-hero h1 { font-size: 1.5rem; }
+body.pg-about .ab-hero > div > .muted { font-size: .92rem; margin-top: .1rem; }
+body.pg-about .ab-hero .btn-lg { min-height: 2.75rem; font-size: 1rem; padding: .35rem 1.1rem; }
+body.pg-about .wb-bar { min-height: 3.2rem; padding: .35rem .5rem .35rem 1rem; }
+body.pg-about .wb-bar h2 { font-size: 1.08rem; }
+body.pg-about .wb-tog { min-height: 2.4rem; align-self: center; }
+body.pg-about .btabs .rtab { min-height: 2.9rem; }
+body.pg-about .bdd-btn { min-height: 3rem; }
+body.pg-about .bpanels { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
+.ab-hit { background: var(--primary-soft); border-radius: .6rem; box-shadow: 0 0 0 .45rem var(--primary-soft); }
+/* 登入的視窗：沒登入第一次打開說明頁，或按右上角「登入」 */
+.sign-dlg { width: min(30rem, 100%); }
+.sign-acts { display: grid; gap: .7rem; }
+.sign-acts .btn { width: 100%; }
+.sign-p { margin-top: .9rem; color: var(--ink-2); font-size: .92rem; }
 .sign-note a { white-space: nowrap; }
 /* 風險提醒：收起來只剩一行（風險提醒＋一句話＋自我檢查的結果＋「展開」）；「收起／展開」在同一個位置（貼著上緣，那一行折成兩行也不會往下移） */
 .wb { background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); color: var(--warn-ink); }
 .wb-bar { display: flex; align-items: center; gap: .5rem 1.2rem; min-height: 4rem; padding: .55rem .7rem .55rem 1.2rem; }
 .wb-bar h2 { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; font-size: 1.22rem; }
+.wb-hs { display: contents; }   /* 標題和自我檢查的結果：電腦上各自排在那一行裡（標題、一句話、結果、按鈕）；手機的說明頁上兩個綁在一起，放不下就把結果折到標題下面，按鈕留在右上 */
+.wb-bar h2 { order: 0; } .wb-short { order: 1; } .wb-stat { order: 2; } .wb-tog { order: 3; }
 .wb-short { flex: 1 1 auto; min-width: 0; font-weight: 600; }
 .wb-stat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 999px; font-size: .92rem; font-weight: 800; white-space: nowrap; }
 .wb-stat.ok { background: var(--primary-soft); color: var(--primary-dark); }
@@ -1684,6 +1721,22 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
   .btabs { display: none !important; }
   .fopts li { grid-template-columns: minmax(0, 1fr); }
   .fh { font-size: 1.3rem; }
+}
+@media (max-width: 899.98px) {   /* 手機和窄螢幕的說明頁：自我檢查的結果放進風險提醒那一行 */
+  body.pg-about .about { gap: .6rem; height: max(28rem, calc(100dvh - var(--bar) - 1px - 1.3rem - .75rem)); }
+  body.pg-about .ab-hero { gap: .45rem; }
+  body.pg-about .ab-hero h1 { font-size: 1.3rem; }
+  body.pg-about .ab-hero > div > .muted { font-size: .84rem; }
+  body.pg-about .ab-hero-acts { width: 100%; align-items: stretch; }
+  body.pg-about .ab-acts { display: grid; grid-template-columns: 1fr; gap: .5rem; width: 100%; }
+  body.pg-about .ab-acts .btn { min-height: 2.6rem; font-size: .95rem; padding: .3rem .5rem; }
+  body.pg-about .wb-bar { flex-wrap: wrap; row-gap: .15rem; column-gap: .45rem; min-height: 0; padding: .4rem .5rem .5rem .8rem; }
+  body.pg-about .wb-hs { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .45rem; flex: 1 1 0; min-width: 0; order: 0; }
+  body.pg-about .wb-bar h2 { font-size: 1rem; flex: 0 0 auto; }
+  body.pg-about .wb-stat { font-size: .78rem; padding: .15rem .55rem; }
+  body.pg-about .wb-tog { order: 2; min-height: 2.2rem; padding: 0 .6rem; font-size: .9rem; }
+  body.pg-about .wb-short { order: 3; flex: 1 1 100%; font-size: .84rem; }
+  body.pg-about .bpanels > .fsec { padding: 1rem; }
 }
 @media (max-width: 560px) {   /* 手機：四個選項排成兩排；指令的名稱和「複製」一排，指令在下面 */
   .ab-cmds li { grid-template-columns: minmax(0, 1fr) auto; }
@@ -3480,6 +3533,8 @@ en: {
 "PAR-Q+ 運動前自我檢查問卷（官方表格）": "PAR-Q+ pre-exercise questionnaire (official form)",
 "美國運動醫學會運動前健康篩檢（2015）": "ACSM pre-participation health screening (2015)",
 "展開": "Show",
+"登入 HomeGym家裡健身": "Sign in to HomeGym",
+"先不登入，直接用": "Use it without signing in",
 "照課表訓練": "Train by the plan",
 "一組一組照著做，組間休息會倒數，做完自動記下來。": "Go set by set; rest between sets counts down, and everything is recorded when you finish.",
 "在「訓練計劃」選好今天的課表，按「開始訓練」": "In \"Training\", choose today's plan and press \"Start workout\"",
@@ -3496,15 +3551,11 @@ en: {
 "用 AI 應用程式直接存": "Save straight from an AI app",
 "連上之後跟它說「幫我排下週的課表」": "Once connected, tell it \"Make me a plan for next week\"",
 "複製提示詞": "Copy a prompt",
-"匯入紀錄": "Import records",
-"匯入以前的紀錄": "Import past records",
-"以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。": "Bring in your past records, and the records page and personal bests count from then on.",
-"用網頁上傳": "Upload on the web page",
-"這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）": "This page's backups (.zip), activities exported from Garmin Connect (.json), workouts the AI has put together (.json)",
-"home-gym activities add 活動.json": "home-gym activities add activities.json",
-"home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add past-workouts.json --done date",
-"連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "Once connected, paste records from your notebook or Excel and ask it to save them",
-"在新手教學裡做一次": "Try it once in the tutorial",
+"每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。": "Each exercise's demo, your videos and your notes are all on that exercise's page.",
+"在「動作影片」點一個動作": "In \"Exercises\", tap an exercise",
+"「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音": "\"Demo\" shows the demo video or photos; \"My notes\" lets you record video, write or record audio",
+"「紀錄」看這個動作做過的每一次，和那時候錄的影片": "\"Records\" shows every time you did it, with the videos from then",
+"看動作影片": "See exercises",
 "上面選時間（日、週、月、年、全部），旁邊選看動作還是肌群。": "At the top, choose the time span (Day, Week, Month, Year, All); next to it, choose exercises or muscles.",
 "：那一天做了哪些動作、幾組，點一個看細節": ": which exercises and how many sets you did that day; tap one for details",
 "週、月、年、全部": "Week, Month, Year, All",
@@ -3523,6 +3574,15 @@ en: {
 "對方用自己的 Google 帳號登入，在「教室」按「加入」": "They sign in with their own Google account and press \"Join\" in \"Classes\"",
 "教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」": "The coach sees everyone's progress and can assign plans; whether classmates see each other is set by the coach in \"Settings\": \"Everyone sees each other's progress\" or \"Only the coach sees progress\"",
 "家人之間互相看得到彼此的進度。": "Family members see each other's progress.",
+"匯入紀錄": "Import records",
+"匯入以前的紀錄": "Import past records",
+"以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。": "Bring in your past records, and the records page and personal bests count from then on.",
+"用網頁上傳": "Upload on the web page",
+"這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）": "This page's backups (.zip), activities exported from Garmin Connect (.json), workouts the AI has put together (.json)",
+"home-gym activities add 活動.json": "home-gym activities add activities.json",
+"home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add past-workouts.json --done date",
+"連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "Once connected, paste records from your notebook or Excel and ask it to save them",
+"在新手教學裡做一次": "Try it once in the tutorial",
 "連接 AI": "Connect an AI",
 "把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。": "Add this link to an AI app, then just ask it to make plans and log workouts.",
 "連接器說明文件": "Connector documentation",
@@ -3548,7 +3608,6 @@ en: {
 "運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」": "The pre-exercise self-check only records passed or not and the date, not which questions were answered \"yes\"",
 "「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳": "Health details you write in the \"Prompt for the AI\" stay in this browser only and aren't uploaded",
 "在「設定」可以匯出完整備份": "You can export a full backup in \"Settings\"",
-"先不登入，直接用": "Use it without signing in",
 "重新看新手教學": "See the tutorial again",
 "居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。": "A notebook for exercising at home: plan each week, follow along, and record every workout.",
 "功能": "Features",
@@ -5338,6 +5397,8 @@ ja: {
 "PAR-Q+ 運動前自我檢查問卷（官方表格）": "PAR-Q+ 運動前セルフチェック質問票（公式の用紙）",
 "美國運動醫學會運動前健康篩檢（2015）": "アメリカスポーツ医学会の運動前健康スクリーニング（2015）",
 "展開": "開く",
+"登入 HomeGym家裡健身": "HomeGym おうちで運動にログイン",
+"先不登入，直接用": "ログインせずに使う",
 "照課表訓練": "メニューどおりにトレーニング",
 "一組一組照著做，組間休息會倒數，做完自動記下來。": "1 セットずつ行い、セット間の休憩はカウントダウン、終わると自動で記録されます。",
 "在「訓練計劃」選好今天的課表，按「開始訓練」": "「トレーニング」で今日のメニューを選び、「トレーニングを始める」を押す",
@@ -5354,15 +5415,11 @@ ja: {
 "用 AI 應用程式直接存": "AI アプリから直接保存",
 "連上之後跟它說「幫我排下週的課表」": "接続したら「来週のメニューを作って」と頼む",
 "複製提示詞": "プロンプトをコピー",
-"匯入紀錄": "記録を取り込む",
-"匯入以前的紀錄": "これまでの記録を取り込む",
-"以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。": "これまでの記録を入れると、記録のページと自己ベストがその時点から数えられます。",
-"用網頁上傳": "ウェブページでアップロード",
-"這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）": "このページのバックアップ（.zip）、Garmin Connect から書き出した運動（.json）、AI がまとめたトレーニング（.json）",
-"home-gym activities add 活動.json": "home-gym activities add 運動.json",
-"home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add 以前のトレーニング.json --done 日付",
-"連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "接続したら、ノートや Excel の記録を貼り付けて保存を頼む",
-"在新手教學裡做一次": "はじめてガイドで一度やってみる",
+"每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。": "お手本、自分で撮った動画とノートは、どれもその運動のページにあります。",
+"在「動作影片」點一個動作": "「運動動画」で運動をひとつ選ぶ",
+"「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音": "「お手本」でお手本の動画や写真を見る。「自分のノート」で動画を撮る、書く、声を録る",
+"「紀錄」看這個動作做過的每一次，和那時候錄的影片": "「記録」でこれまでの毎回と、そのとき撮った動画を見る",
+"看動作影片": "運動動画を見る",
 "上面選時間（日、週、月、年、全部），旁邊選看動作還是肌群。": "上で期間（日・週・月・年・すべて）を選び、その横で動作か筋肉かを選びます。",
 "：那一天做了哪些動作、幾組，點一個看細節": "：その日にやった動作とセット数。押すと詳しく見られます",
 "週、月、年、全部": "週・月・年・すべて",
@@ -5381,6 +5438,15 @@ ja: {
 "對方用自己的 Google 帳號登入，在「教室」按「加入」": "相手は自分の Google アカウントでログインし、「教室」で「参加」を押す",
 "教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」": "コーチは全員の進み具合が見られ、メニューを割り当てられます。生徒どうしで見られるかは、コーチが「設定」で「お互いの進み具合が見られます」か「進み具合を見られるのはコーチだけ」を選びます",
 "家人之間互相看得到彼此的進度。": "家族どうしでお互いの進み具合が見られます。",
+"匯入紀錄": "記録を取り込む",
+"匯入以前的紀錄": "これまでの記録を取り込む",
+"以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。": "これまでの記録を入れると、記録のページと自己ベストがその時点から数えられます。",
+"用網頁上傳": "ウェブページでアップロード",
+"這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）": "このページのバックアップ（.zip）、Garmin Connect から書き出した運動（.json）、AI がまとめたトレーニング（.json）",
+"home-gym activities add 活動.json": "home-gym activities add 運動.json",
+"home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add 以前のトレーニング.json --done 日付",
+"連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "接続したら、ノートや Excel の記録を貼り付けて保存を頼む",
+"在新手教學裡做一次": "はじめてガイドで一度やってみる",
 "連接 AI": "AI を接続",
 "把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。": "この URL を AI アプリに追加すれば、メニュー作りやトレーニングの記録をそのまま頼めます。",
 "連接器說明文件": "コネクタの説明",
@@ -5406,7 +5472,6 @@ ja: {
 "運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」": "運動前セルフチェックは、問題なしかどうかと日付だけを記録し、どの質問に「はい」と答えたかは記録しません",
 "「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳": "「AI へのプロンプト」に書いた体の状態などは、このブラウザーにだけ保存され、アップロードされません",
 "在「設定」可以匯出完整備份": "「設定」で完全なバックアップを書き出せます",
-"先不登入，直接用": "ログインせずに使う",
 "重新看新手教學": "はじめてガイドをもう一度見る",
 "居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。": "自宅での運動ノート：毎週のメニューを作り、そのとおりに行い、毎回の内容を記録します。",
 "功能": "機能",
@@ -6092,6 +6157,14 @@ function mountLang() {
   const bm = mb.firstChild; bm.className = 'bar-btn'; bm.id = 'lang-m';   // 手機：只放地球圖示，現在的語言在選單裡打勾
   bm.replaceChildren(icon('globe', 22, 2));
   $('#acct-slot').insertBefore(mb, $('#acct-m'));
+  const qd = qhelp('', null, 'chip'), qm = qhelp('', null, 'tb'); qd.id = 'qhelp-d'; qm.id = 'qhelp-m';   // 「?」（route 換成那一頁的功能）
+  $('#acctbar').insertBefore(qd, mm); $('#acct-slot').insertBefore(qm, $('#acct-m'));
+}
+/* 每一頁的「?」到說明頁的哪一個功能；說明頁、介紹頁不放 */
+const QHELP_FEAT = { home: 'train', plans: 'plans', library: 'library', stats: 'records', family: 'rooms', rooms: 'rooms', connect: 'connect', cli: 'cli', settings: 'data' };
+function qhelpPaint(page) {
+  let k = QHELP_FEAT[page] || ''; if (!CLOUD_OK && /^(rooms|connect|cli)$/.test(k)) k = 'train';
+  for (const a of document.querySelectorAll('#acctbar .qhelp, #acct-slot .qhelp')) { a.dataset.feat = k; a.hidden = !k; }
 }
 
 /* ---------- 提示、對話框、tooltip ---------- */
@@ -7289,6 +7362,7 @@ function openImportDialog(prefill) {
       importBtn,
     ],
   });
+  m.el.querySelector('.modal-head h2').after(qhelp('plans', 'import'));
   eqFit(m.foot);
   if (prefill) check();
 }
@@ -7833,7 +7907,7 @@ function cloudChip() {
     b.classList.toggle('out', name == null);
     b.setAttribute('aria-label', name == null ? $t('用 Google 帳號登入') : $t('帳號：{name}', { name }));
     setKids(b, icon('user', 18, 2.3), h('span', { class: 'nm' }, name == null ? $t('登入') : name), name == null ? null : h('span', { class: 'ini avatar', 'aria-hidden': 'true', 'data-ini': nameMark(name) }));
-    b.onclick = name == null ? () => { if (cloud.state === 'fail') { toast($t('連不上雲端'), 'err'); return; } cloudSignIn(); } : cloudAccount;
+    b.onclick = name == null ? openSignIn : cloudAccount;
   }
   /* 手機的選單最上面：誰登入著（按了看帳號、登出） */
   const who = $('#dr-who');
@@ -10502,8 +10576,8 @@ function openAssign(plan, sess0, onDone) {
 }
 /* 到「說明」頁的某一個功能（連接 AI、匯入紀錄…）：先選好那個分頁，換頁之後直接捲到那一格（手機上要讓開黏在最上面的導航列），焦點放在那一格的標題上。
    換頁是 hashchange 之後才畫的，所以等它畫完（我們這個是後來才掛上去的，排在網頁自己那個的後面）再捲；同一輪做完，中間不會先看到頁首 */
-function goAboutTab(k) {
-  aboutTab = k;
+function goAboutTab(k, hit) {
+  aboutTab = k; aboutHit = hit || null;
   const jump = () => {
     const c = document.querySelector(`#main [data-feat="${k}"].fsec`); if (!c) return;
     const tb = $('#topbar'), off = tb && getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0;
@@ -10631,6 +10705,7 @@ function openAddPlan(opt = {}) {
     way($t('匯入課表'), B('btn-line', $t('給 AI 的提示詞'), pick(openPromptDialog)), B('btn-line', $t('＋ 匯入課表'), pick(() => openImportDialog())))]);
   if (!CLOUD_OK) {   // 沒有雲端（直接打開檔案的那一版）：連接器用不了，照舊只有幾種方式
     m = openModal({ title, body: h('div', null, ways), actions: [B('btn-line btn-lg', $t('關閉'), () => m.close())] });
+    m.el.querySelector('.modal-head h2').after(qhelp('plans'));
     eqFit(m.foot);
     return m;
   }
@@ -10722,6 +10797,7 @@ function openAddPlan(opt = {}) {
   m = openModal({ title, wide: true, body, actions: [closeBtn],
     onClose: () => { quiet(); mode = null; if ((got || base) && cloudCanPaint()) refresh(); } });
   m.el.classList.add('aip-dlg');
+  m.el.querySelector('.modal-head h2').after(qhelp('plans'));
   eqFit(m.foot);
   m.body = m.el.querySelector('.modal-body');
   /* 一打開：上次選的 AI 連著就直接到那一句話；沒選過但有連著的，用連著的那一個；都沒有就選 AI */
@@ -13732,9 +13808,10 @@ function aboutSkip() {
   if (ROUTES[0][0].test(location.hash)) route(false); else location.hash = '#/';
 }
 /* 風險提醒那一格（說明頁和首頁都有）：可以收起來（記在這台裝置）；右邊是自我檢查的結果。
-   pre：這一格裡的 id 開頭；land：首頁的寫法（還沒做過的時候先說是什麼、要多久，按鈕叫「做自我檢查」） */
+   pre：這一格裡的 id 開頭；land：首頁的寫法（還沒做過的時候先說是什麼、要多久，按鈕叫「做自我檢查」）。
+   首頁一開始是打開的，說明頁一開始是收起來的（D42 A）；按過「收起／展開」就照按過的那樣（記 open／closed） */
 function riskBand(pre, land) {
-  let closed = false; try { closed = localStorage.getItem(WARN_KEY) === 'closed'; } catch (e) { /* 讀不到就打開 */ }
+  let closed = !land; try { const v = localStorage.getItem(WARN_KEY); if (v === 'open' || v === 'closed') closed = v === 'closed'; } catch (e) { /* 讀不到就照預設 */ }
   const stat = h('span', { class: 'wb-stat' }), res = h('p', { class: 'res' }), again = h('p'), redo = B('btn-line', '', () => openSelfCheck(paintCheck));
   const what = land ? h('p', null, $t('{SELF_Q} 個是非題，大約 2 分鐘。有一題是「是」，就先請醫師或物理治療師看過。', { SELF_Q: SELF_Q.length })) : null;
   function paintCheck() {
@@ -13746,17 +13823,18 @@ function riskBand(pre, land) {
     redo.textContent = k === 'none' ? (land ? $t('做自我檢查') : $t('開始檢查')) : $t('再做一次');
   }
   paintCheck();
-  const tog = h('button', { class: 'wb-tog', type: 'button', 'aria-controls': pre + '-wb-more', onclick: () => setWarn(!band.classList.contains('open')) });
+  const tog = h('button', { class: 'wb-tog', type: 'button', 'aria-controls': pre + '-wb-more' });
   const band = h('section', { class: 'wb', 'aria-labelledby': pre + '-wb-h' },
-    h('div', { class: 'wb-bar' }, h('h2', { id: pre + '-wb-h' }, icon('warn', 24, 2.3), $t('風險提醒')), h('p', { class: 'wb-short' }, $t('AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。')), stat, tog),
+    h('div', { class: 'wb-bar' }, h('div', { class: 'wb-hs' }, h('h2', { id: pre + '-wb-h' }, icon('warn', 24, 2.3), $t('風險提醒')), stat), h('p', { class: 'wb-short' }, $t('AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。')), tog),
     h('div', { class: 'wb-more', id: pre + '-wb-more' }, h('div', null, riskList()),
       h('div', { class: 'wb-check' }, h('h3', null, land ? $t('開始之前，先做自我檢查') : $t('運動前自我檢查')), what, res, again, redo,
         h('p', { class: 'ref' }, $t('參考：'), pageLink('https://eparmedx.com/', $t('PAR-Q+ 運動前自我檢查問卷（官方表格）')), $t('、'), pageLink('https://doi.org/10.1249/MSS.0000000000000664', $t('美國運動醫學會運動前健康篩檢（2015）'))))));
   function setWarn(open) {
     band.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open));
     tog.replaceChildren(open ? $t('收起') : $t('展開'), icon(open ? 'chevU' : 'chevD', 20, 2.6));
-    try { if (open) localStorage.removeItem(WARN_KEY); else localStorage.setItem(WARN_KEY, 'closed'); } catch (e) { /* 記不住就算了 */ }
   }
+  const keep = open => { try { localStorage.setItem(WARN_KEY, open ? 'open' : 'closed'); } catch (e) { /* 記不住就算了 */ } };
+  tog.onclick = () => { const open = !band.classList.contains('open'); setWarn(open); keep(open); };
   band.classList.toggle('open', !closed); tog.setAttribute('aria-expanded', String(!closed)); tog.replaceChildren(closed ? $t('展開') : $t('收起'), icon(closed ? 'chevD' : 'chevU', 20, 2.6));
   /* 「登入即表示你已閱讀風險提醒…」那一行的「風險提醒」：就是這一格，打開它 */
   const hook = note => { const a = note && note.querySelector('a[href="#/about"]'); if (a) a.addEventListener('click', e => { e.preventDefault(); setWarn(true); band.scrollIntoView({ block: 'nearest' }); tog.focus(); }); return note; };
@@ -13764,28 +13842,43 @@ function riskBand(pre, land) {
 }
 /* 說明頁的功能：分頁的名字、圖示、內容。沒有雲端（直接打開檔案、只放檔案的網站）的時候，家人與教室、連接 AI、指令列這三個用不到，不列 */
 let aboutTab = 'train';   // 說明頁現在看的是哪一個功能；離開再回來還是那一個
+let aboutHit = null;      // 從「?」過來的時候，那個功能裡要亮起來的那一列（data-hit）；畫過一次就清掉
+let signAsked = false;    // 這次打開網頁，說明頁已經自己彈出過登入的視窗了（關掉之後不再彈）
+/* 登入的視窗：說明頁（沒登入、第一次打開）和右上角的「登入」都用這一個。「先不登入，直接用」按過了就不再放 */
+function openSignIn() {
+  if (cloud.state === 'fail') { toast($t('連不上雲端'), 'err'); return null; }
+  const note = signNote(), risk = note.querySelector('a[href="#/about"]');
+  const m = openModal({ title: $t('登入 HomeGym家裡健身'), body: h('div', null,
+    h('div', { class: 'sign-acts' }, B('btn-primary btn-lg', $t('用 Google 帳號登入'), () => { m.close(); cloudSignIn(); }), cloud.skip ? null : B('btn-line btn-lg', $t('先不登入，直接用'), () => { m.close(); aboutSkip(); })),
+    h('p', { class: 'sign-p' }, note)) });
+  m.el.classList.add('sign-dlg');
+  if (risk) risk.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openRisk(); });
+  return m;
+}
+/* 「?」：到說明頁的那個功能（k），hit 是那個功能裡要亮起來的那一列 */
+const qhelp = (k, hit, cls) => h('a', { class: 'qhelp' + (cls ? ' ' + cls : ''), href: '#/about', 'aria-label': $t('說明'), 'data-feat': k || '',
+  onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); goAboutTab(e.currentTarget.dataset.feat || aboutTab, hit); } }, '?');
 function aboutFeats(addr, copyPrompt) {
   const media = (k, label) => demoClip(k, label, 'fmedia');
   const noclip = ic => h('figure', { class: 'fmedia noclip', 'aria-hidden': 'true' }, icon(ic, 96, 1.3));
-  const opts = rows => h('ul', { class: 'fopts' }, rows.map(([k, v]) => h('li', null, h('strong', null, k), h('span', null, v))));
+  const opts = rows => h('ul', { class: 'fopts' }, rows.map(([k, v, hit]) => h('li', hit ? { 'data-hit': hit } : null, h('strong', null, k), h('span', null, v))));   // hit：從「?」過來的時候亮起來的那一列
   const kv = rows => h('ul', { class: 'kv' }, rows.map(([k, v]) => h('li', null, h('b', null, k), v)));
   const links = (...a) => h('p', { class: 'flinks' }, a);
   const cmd = t => h('code', { class: 'cmd' }, t);
   const site = location.origin;
   const sat = new Date(); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7 || 7));   // 指令的例子用下一個星期六
-  const F = [
+  const F = [   // 照左側欄的順序（D42 A）
     { k: 'train', tab: $t('照課表訓練'), ic: 'f_train', h: $t('照課表訓練'), line: $t('一組一組照著做，組間休息會倒數，做完自動記下來。'),
       body: [fsteps([$t('在「訓練計劃」選好今天的課表，按「開始訓練」'), $t('每做完一組按「做完這一組」，休息倒數完再做下一組'), $t('做完一個動作可以錄一段自己的影片；下次先看上次錄的')]),
         links(h('a', { href: '#/' }, $t('看今天的訓練')), h('a', { href: '#/library' }, $t('動作影片')))], media: media('train', $t('照課表訓練')) },
     { k: 'plans', tab: $t('排課表'), ic: 'plans', h: $t('排課表'), line: $t('在「課表」按右上的「新增課表」，選一種方式。'),
-      body: [opts([[$t('手動新增'), $t('從空白開始，也可以複製現有的')], [$t('給 AI 的提示詞'), $t('填一張表（運動的人、身體狀況、目標…），整份複製貼給 ChatGPT、Claude 或 Gemini')], [$t('匯入課表'), $t('把 AI 回的整段貼進來，檢查沒問題就存')],
+      body: [opts([[$t('手動新增'), $t('從空白開始，也可以複製現有的')], [$t('給 AI 的提示詞'), $t('填一張表（運動的人、身體狀況、目標…），整份複製貼給 ChatGPT、Claude 或 Gemini')], [$t('匯入課表'), $t('把 AI 回的整段貼進來，檢查沒問題就存'), 'import'],
         [$t('請本機 AI 排'), $t('用自己電腦上的模型（Ollama、LM Studio）')], [$t('用 AI 應用程式直接存'), $t('連上之後跟它說「幫我排下週的課表」')]]),
         links(B('btn-line', $t('複製提示詞'), copyPrompt), B('btn-line', $t('匯入課表'), () => openImportDialog())), ], media: media('import', $t('排課表')),
       extra: planGuide() },
-    { k: 'import', tab: $t('匯入紀錄'), ic: 'f_import', h: $t('匯入以前的紀錄'), line: $t('以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。'),
-      body: [opts([[$t('用網頁上傳'), $t('這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）')], [$t('指令列工具'), [cmd($t('home-gym activities add 活動.json')), $t('、'), cmd($t('home-gym plans add 以前的訓練.json --done 日期'))]],
-        [$t('AI 應用程式'), $t('連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來')]]),
-        typeof startTour === 'function' ? links(h('a', { href: '#/about', onclick: e => { e.preventDefault(); startTour('import'); } }, $t('在新手教學裡做一次'))) : null], media: media('activities', $t('匯入以前的紀錄')) },
+    { k: 'library', tab: $t('動作影片'), ic: 'library', h: $t('動作影片'), line: $t('每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。'),
+      body: [fsteps([$t('在「動作影片」點一個動作'), $t('「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音'), $t('「紀錄」看這個動作做過的每一次，和那時候錄的影片')]),
+        links(h('a', { href: '#/library' }, $t('看動作影片')))], media: noclip('library') },
     { k: 'records', tab: $t('紀錄'), ic: 'stats', h: $t('紀錄'), line: $t('上面選時間（日、週、月、年、全部），旁邊選看動作還是肌群。'),
       body: [fsteps([[h('b', null, $t('日')), $t('：那一天做了哪些動作、幾組，點一個看細節')], [h('b', null, $t('週、月、年、全部')), $t('：哪幾天有練，每個動作或部位做了多少')], [h('b', null, $t('最佳')), $t('：每個動作和每種運動的個人最佳')]]),
         links(h('a', { href: '#/stats' }, $t('看紀錄')))], media: media('records', $t('紀錄')) },
@@ -13795,6 +13888,10 @@ function aboutFeats(addr, copyPrompt) {
       body: [fsteps([$t('在「教室」按「＋ 開一個教室」，填對方的 email 按「邀請」，再按「分享邀請」用 LINE 或電子郵件傳給對方'), $t('對方用自己的 Google 帳號登入，在「教室」按「加入」'),
         $t('教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」')]),
         h('p', { class: 'ffam' }, $t('家人之間互相看得到彼此的進度。'))], media: noclip('family') } : null,
+    { k: 'import', tab: $t('匯入紀錄'), ic: 'f_import', h: $t('匯入以前的紀錄'), line: $t('以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。'),
+      body: [opts([[$t('用網頁上傳'), $t('這個網頁的備份（.zip）、Garmin Connect 匯出的活動（.json）、AI 整理好的訓練（.json）')], [$t('指令列工具'), [cmd($t('home-gym activities add 活動.json')), $t('、'), cmd($t('home-gym plans add 以前的訓練.json --done 日期'))]],
+        [$t('AI 應用程式'), $t('連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來')]]),
+        typeof startTour === 'function' ? links(h('a', { href: '#/about', onclick: e => { e.preventDefault(); startTour('import'); } }, $t('在新手教學裡做一次'))) : null], media: media('activities', $t('匯入以前的紀錄')) },
     CLOUD_OK ? { k: 'connect', tab: $t('連接 AI'), ic: 'f_link', h: $t('連接 AI 應用程式'), line: $t('把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。'), cls: 'ab-connect',
       body: [h('div', { class: 'ab-addr' }, cmd(addr), B('btn-line', $t('複製網址'), async () => toast(await copyText(addr) ? $t('網址已經複製了') : $t('複製失敗，請手動選起來複製'), 'ok'))), aboutWays(addr),
         links(pageLink('/docs', $t('連接器說明文件')))], media: media('connect', $t('連接 AI 應用程式')),
@@ -13818,14 +13915,12 @@ function viewAbout(root) {
     toast(ok ? $t('整份提示詞已經複製了，可以貼給 AI') : $t('複製失敗，請打開「看完整的提示詞」手動全選複製'), 'ok');
   };
   const addr = location.origin + '/mcp';
-  // ---------- 名稱；右邊：沒登入是登入的兩顆按鈕，登入了是「重新看新手教學」（新手教學做好了才有） ----------
-  const acts = mode === 'out' ? [B('btn-primary btn-lg', $t('用 Google 帳號登入'), cloudSignIn), B('btn-line btn-lg', $t('先不登入，直接用'), aboutSkip)]
-    : typeof startTour === 'function' ? [B('btn-line btn-lg', [icon('redo', 20, 2.3), $t('重新看新手教學')], () => startTour())] : [];
+  // ---------- 名稱；右邊：登入了是「重新看新手教學」（新手教學做好了才有）。沒登入不放按鈕（右上角已經有「登入」），第一次打開彈出登入的視窗 ----------
+  const acts = mode !== 'out' && typeof startTour === 'function' ? [B('btn-line btn-lg', [icon('redo', 20, 2.3), $t('重新看新手教學')], () => startTour())] : [];
   // ---------- 風險提醒 ----------
-  const { band, hook } = riskBand('ab', false);
-  const note = mode === 'out' ? hook(signNote()) : null;
+  const { band } = riskBand('ab', false);
   const hero = h('div', { class: 'ab-hero' }, h('div', null, h('h1', null, $t('HomeGym家裡健身')), h('p', { class: 'muted' }, $t('居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。'))),
-    acts.length ? h('div', { class: 'ab-hero-acts' }, h('div', { class: 'ab-acts' }, acts), note ? h('p', { class: 'ab-note' }, note) : null) : null);
+    acts.length ? h('div', { class: 'ab-hero-acts' }, h('div', { class: 'ab-acts' }, acts)) : null);
   // ---------- 功能：上面一排分頁（手機上是下拉選單），下面每個功能一格，疊在同一格裡 ----------
   const feats = aboutFeats(addr, copyPrompt), keys = feats.map(f => f.k);
   if (!keys.includes(aboutTab)) aboutTab = keys[0];
@@ -13861,6 +13956,8 @@ function viewAbout(root) {
   const tabRow = h('div', { class: 'rtabs btabs', role: 'tablist', 'aria-label': $t('功能'), style: `--n:${feats.length};--n2:${Math.ceil(feats.length / 2)}`, onkeydown: onKey }, tabs);
   pick(aboutTab); ddOpen(false);
   addKids(root, h('div', { class: 'about' }, hero, band, tabRow, dd, h('div', { class: 'bpanels' }, panels)));
+  if (aboutHit) { const r = root.querySelector(`#ab-f-${aboutTab} [data-hit="${aboutHit}"]`); if (r) r.classList.add('ab-hit'); aboutHit = null; }   // 從「?」過來：亮起那一列
+  if (mode === 'out' && !cloud.skip && !signAsked) { signAsked = true; setTimeout(() => { if (aboutShown === 'out' && !modalStack.length) openSignIn(); }, 0); }
   return () => { aboutShown = null; document.removeEventListener('click', outside, true); for (const v of root.querySelectorAll('video')) v.pause(); };
 }
 /* =====================================================================
@@ -14259,6 +14356,8 @@ function route(keepScroll) {
   const land = view === viewLanding;   // 介紹頁：上面只有名稱和登入
   document.body.classList.toggle('landing', land);
   for (const b of document.querySelectorAll('#topbar .brand')) { if (land) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  document.body.classList.toggle('pg-about', view === viewAbout);
+  qhelpPaint(land ? '' : hit[1]);
   pageTitle = land ? $t('HomeGym家裡健身') : hit[3];
   $('#tb-title').textContent = pageTitle;
   menuOpen(false);

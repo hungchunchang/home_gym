@@ -195,7 +195,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('F6 keyboard at 1728: Tab goes through the tabs in the order they are on screen (top to bottom), ending with "說明" then "設定"', eq(seq.map(a => a.text), SIX) && seq.every((a, i) => i === 0 || a.top > seq[i - 1].top), seq.map(a => a.text + '@' + a.top));
   await NF.size(390, 844);
   seq = await tabOrder(NF, 4, '#menu-btn');
-  check('F6b keyboard at 390, menu shut: from ☰ the Tab key goes to the language (globe) button in the top bar, then straight on to the page (nothing hidden in the shut menu can be reached)', eq(seq.map(a => a.id), ['lang-m']) && (await NF.ev(() => __active())) !== null && !(await NF.ev(() => __active())).inDrawer, seq);
+  check('F6b keyboard at 390, menu shut: from ☰ the Tab key goes to the language (globe) button and "?" in the top bar, then straight on to the page (nothing hidden in the shut menu can be reached)', eq(seq.map(a => a.id), ['lang-m', 'qhelp-m']) && (await NF.ev(() => __active())) !== null && !(await NF.ev(() => __active())).inDrawer, seq);
   await NF.ev(() => __focus('#menu-btn')); await key(NF, 'Enter', 13); await NF.ev(() => __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15));
   const kOpen = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded') }));
   seq = []; for (let i = 0; i < 10; i++) { await key(NF, 'Tab', 9); const a = await NF.ev(() => __active()); if (!a || !a.inDrawer) break; seq.push(a); }
@@ -321,7 +321,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['先登入']) && eq(ways(dn), [WAY_B, ...WAY3C]) && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0 && dialogOk(dn), { aip: dn.aip, ways: ways(dn) });
   await N.ev(() => __closeModal());
   const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
-    && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && x.ys[1] > 0 && x.back === 0;
+    && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && (x.ys[1] > 0 || x.maxY === 0) && x.back === 0;
   let j;
 
   // ---------- 登入（八個分頁都在，跟還沒登入一樣） ----------

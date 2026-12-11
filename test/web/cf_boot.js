@@ -92,9 +92,9 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // 帳號按鈕（右上角）也是同一條路
   await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __t.go('#/stats', 300); });
   n = await A.ev(() => __now());
-  await A.ev(() => { document.querySelector('#acct-d').click(); });
+  const dlg = await A.ev(() => { document.querySelector('#acct-d').click(); const m = document.querySelector('.modal.sign-dlg'); const d = m && { title: m.querySelector('.modal-head h2').textContent, btns: [...m.querySelectorAll('.sign-acts .btn')].map(b => b.textContent).join('|'), note: !!m.querySelector('.sign-p .sign-note') }; if (m) [...m.querySelectorAll('.sign-acts .btn')][0].click(); return d; });
   await landed(A); await help(A); const n2 = await A.ev(() => __now());
-  check('T4b signing out turns the button back to "sign in"; pressing it from another page (records) comes back to that page signed in', n.state === 'out' && n.chip === '登入' && n2.state === 'in' && n2.hash === '#/stats' && srv.seen.filter(x => x.url === '/auth/google/start?back=' + encodeURIComponent('/#/stats')).length === 1, { n, n2 });
+  check('T4b signing out turns the button back to "sign in"; pressing it from another page (records) opens the sign-in window (sign in with Google, the line under it), and signing in there comes back to that page signed in', n.state === 'out' && n.chip === '登入' && !!dlg && dlg.title === '登入 HomeGym家裡健身' && /^用 Google 帳號登入/.test(dlg.btns) && dlg.note && n2.state === 'in' && n2.hash === '#/stats' && srv.seen.filter(x => x.url === '/auth/google/start?back=' + encodeURIComponent('/#/stats')).length === 1, { n, n2, dlg });
 
   // ---------- T5 # 後面很長（AI 應用程式要連接的那一頁）：登入完一樣回到那一頁 ----------
   const REQ = 'hgq_' + 'Ab1_-'.repeat(300), LONG = '#/connect?' + new URLSearchParams({ req: REQ, app: 'Claude', host: 'claude.ai' }).toString();

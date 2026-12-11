@@ -1854,5 +1854,11 @@
  "其他名稱": "Other names",
  "和別的動作是同一個": "Same as another exercise",
  "算在「{name}」底下": "Counted as \"{name}\"",
- "分開算": "Count separately"
+ "分開算": "Count separately",
+ "登入 HomeGym家裡健身": "Sign in to HomeGym",
+ "每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。": "Each exercise's demo, your videos and your notes are all on that exercise's page.",
+ "在「動作影片」點一個動作": "In \"Exercises\", tap an exercise",
+ "「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音": "\"Demo\" shows the demo video or photos; \"My notes\" lets you record video, write or record audio",
+ "「紀錄」看這個動作做過的每一次，和那時候錄的影片": "\"Records\" shows every time you did it, with the videos from then",
+ "看動作影片": "See exercises"
 }

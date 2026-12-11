@@ -15,7 +15,7 @@ const PRE = `(() => { if (!/^(http|file):$/.test(location.protocol)) return;
   const kind = el => el.classList.contains('about') ? 'about' : el.classList.contains('land') ? 'landing' : el.classList.contains('home') ? 'home' : (el.className || el.tagName);
   new MutationObserver(() => { const m = document.querySelector('#main > *'); if (!m) return; const k = kind(m);
     if (f.views[f.views.length - 1] !== k) { f.views.push(k); if (f.tFirst == null) { f.tFirst = performance.now() - f.t0; f.meAtPaint = f.meAt; f.tabs = [...document.querySelectorAll('#tabs .tab')].filter(a => !a.hidden).map(a => a.textContent).join('|'); f.on = (document.querySelector('#tabs .tab.on') || {}).textContent; } }
-    const ac = [...document.querySelectorAll('.ab-acts .btn, .lcta-acts .btn')].map(b => b.textContent).join('|'); if (ac && f.acts[f.acts.length - 1] !== ac) f.acts.push(ac);
+    const ac = [...document.querySelectorAll('.ab-acts .btn, .lcta-acts .btn, .sign-dlg .sign-acts .btn')].map(b => b.textContent).join('|'); if (ac && f.acts[f.acts.length - 1] !== ac) f.acts.push(ac);
   }).observe(document, { childList: true, subtree: true }); })();`;
 const HELP = () => {
   const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
@@ -25,7 +25,7 @@ const HELP = () => {
     feats: all('.btabs [role=tab]').map(b => b.textContent).join('|'), feat: typeof aboutTab === 'string' ? aboutTab : null,
     direct: q('.ab-connect') ? q('.ab-connect h2').textContent : null, addr: (q('.ab-addr code') || {}).textContent, ways: all('.ab-seg [role=tab], .ab-way').length,
     risk: q('#main .wb') ? { h: q('#main .wb h2').textContent, icon: !!q('#main .wb h2 svg'), li: all('#main .wb-more li').map(x => x.textContent), short: q('#main .wb-short').textContent, open: q('#main .wb').classList.contains('open'), bg: getComputedStyle(q('#main .wb')).backgroundColor, border: getComputedStyle(q('#main .wb')).borderTopWidth } : null,
-    acts: all('.ab-acts .btn, .lcta-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
+    acts: all('.ab-acts .btn, .lcta-acts .btn, .sign-dlg .sign-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
     state: cloud.state, ok: CLOUD_OK, uid: cloud.user && cloud.user.uid, chip: (q('#acct-d') || {}).textContent, tabs: all('#tabs .tab').filter(a => !a.hidden).map(a => a.textContent).join('|'), skip: cloud.skip, intro: homeIntro }; };
   /* 版面：有沒有橫向捲動、名稱那一格、第一個分頁標籤、主要內容的位置；分頁標籤排了幾排；帳號按鈕的字有沒有被截掉；手機上面那一條（☰、這一頁的名稱、帳號）是不是一排 */
   window.__lay = () => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, br = q('#drawer .brand'), sp = [...br.children].map(x => x.getBoundingClientRect()), vis = all('#tabs .tab').filter(a => !a.hidden);
@@ -116,9 +116,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const first = p => p.ev(() => ({ ...window.__first }));
   const ab = p => p.ev(() => __ab());
   const TWO = '用 Google 帳號登入|先不登入，直接用', LTWO = '用 Google 帳號登入|先試試看', ONE = '重新看新手教學', FOOT = '隱私權政策,/privacy?lang=zh,_blank,noopener|服務條款,/terms?lang=zh,_blank,noopener';
-  const NINE = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|家人與教室|連接 AI|指令列|資料與隱私', SIXF = '照課表訓練|排課表|匯入紀錄|紀錄|其他運動|資料與隱私';
-  const FEATS = [['train', '照課表訓練', '照課表訓練'], ['plans', '排課表', '排課表'], ['import', '匯入紀錄', '匯入以前的紀錄'], ['records', '紀錄', '紀錄'], ['activities', '其他運動', '跑步、單車、游泳'],
-    ['rooms', '家人與教室', '家人與教室'], ['connect', '連接 AI', '連接 AI 應用程式'], ['cli', '指令列', '指令列工具'], ['data', '資料與隱私', '資料與隱私']];
+  // 照左側欄的順序（D42 A）
+  const NINE = '照課表訓練|排課表|動作影片|紀錄|其他運動|家人與教室|匯入紀錄|連接 AI|指令列|資料與隱私', SIXF = '照課表訓練|排課表|動作影片|紀錄|其他運動|匯入紀錄|資料與隱私';
+  const FEATS = [['train', '照課表訓練', '照課表訓練'], ['plans', '排課表', '排課表'], ['library', '動作影片', '動作影片'], ['records', '紀錄', '紀錄'], ['activities', '其他運動', '跑步、單車、游泳'],
+    ['rooms', '家人與教室', '家人與教室'], ['import', '匯入紀錄', '匯入以前的紀錄'], ['connect', '連接 AI', '連接 AI 應用程式'], ['cli', '指令列', '指令列工具'], ['data', '資料與隱私', '資料與隱私']];
   const SHORT = 'AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。';
   const PQ = ['醫生說過你有心臟方面的問題或高血壓嗎？', '休息、做家事或運動時，胸口會痛嗎？', '過去一年，曾經因為頭暈而跌倒或昏倒嗎？', '有醫生診斷過的其他慢性病嗎？', '目前有在吃治療慢性病的藥嗎？', '骨頭、關節或肌肉有問題，活動會讓它更糟嗎？', '醫生說過你只能在醫療人員看著的時候運動嗎？'];
   const REF = 'PAR-Q+ 運動前自我檢查問卷（官方表格）,https://eparmedx.com/,_blank|美國運動醫學會運動前健康篩檢（2015）,https://doi.org/10.1249/MSS.0000000000000664,_blank';
@@ -131,23 +132,31 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   let f = await first(A), a = await ab(A), r;
   check('A1 first visit, nobody signed in: the very first thing painted at / is the home page for visitors (landing) and it never changes afterwards (no flash of the training page); the address stays the home address and the account button says "sign in"',
     eq(f.views, ['landing']) && a.view === 'landing' && f.acts.length === 1 && f.acts[0] === LTWO && /^(#\/?)?$/.test(a.hash) && a.state === 'out' && a.ok && a.chip === '登入' && a.intro === true && a.skip === false && f.meAtPaint > 0, { f, a });
-  await A.ev(() => __t.go('#/about')); a = await ab(A);   // 以下是說明頁
+  await A.ev(async () => { await __t.go('#/about'); await __t.until(() => document.querySelector('.sign-dlg')); }); a = await ab(A);   // 以下是說明頁
+  let sg = await A.ev(() => { const m = document.querySelector('.sign-dlg'); return { n: document.querySelectorAll('#modal-root .modal').length, title: m.querySelector('.modal-head h2').textContent, label: m.getAttribute('aria-label'), btns: [...m.querySelectorAll('.sign-acts .btn')].map(b => b.textContent).join('|'),
+    widths: [...new Set([...m.querySelectorAll('.sign-acts .btn')].map(b => Math.round(b.getBoundingClientRect().width)))].length, note: __note(m), hero: [...document.querySelectorAll('.ab-hero .btn, .ab-hero .sign-note')].length }; });
+  check('A6a signed out, the first time "說明" opens on this visit a sign-in window pops up over it: "sign in with Google" and "use it without signing in" (same width, one above the other) and the small line (risk notice, privacy policy, terms); the page itself has no sign-in buttons (the one at the top right is enough)',
+    sg.n === 1 && sg.title === '登入 ' + NAME && sg.label === sg.title && sg.btns === TWO && sg.widths === 1 && sg.note && sg.note.text === NOTE && sg.note.links === '風險提醒,#/about,,|' + FOOT && sg.hero === 0, sg);
+  await A.shot(path.join(OUT, 'about-sign-1728.png'));
+  await A.ev(async () => { document.querySelector('.sign-dlg .modal-x').click(); await __t.sleep(100); await __t.go('#/stats'); await __t.go('#/about'); await __t.sleep(150); }); a = await ab(A);
+  check('A6b closed with ✕, it does not pop up again on this visit (coming back to "說明" shows the page alone)', !(await A.ev(() => !!__t.modal())) && a.acts === '', a.acts);
   check('A2 the page title and the brand in the nav are the new name (the brand leads to the landing page); "說明" shows the name as its heading and one sentence saying what it is', a.title === NAME && a.brand === NAME && a.brandHref === '#/welcome' && a.h1 === NAME && /居家運動的筆記本/.test(a.lead) && a.lead.length < 40, { t: a.title, b: a.brand, h1: a.h1, lead: a.lead });
   let pn = await A.ev(() => __pan());
-  check('A3 nine feature tabs in this order as one tab list, the first one chosen and the only tab stop; one panel is shown (its heading named by the tab), the other eight are hidden (also from screen readers) and all nine sit in the same cell',
-    a.feats === NINE && pn.feat === 'train' && pn.sel === '照課表訓練' && pn.tabstops === '照課表訓練' && pn.shown === 'ab-f-train' && pn.hidden === 8 && pn.labelled === '照課表訓練' && pn.h === '照課表訓練' && pn.cells === 1 && await A.ev(() => document.querySelector('.btabs').getAttribute('role')) === 'tablist', { feats: a.feats, pn });
+  check('A3 ten feature tabs in the order of the left nav as one tab list, the first one chosen and the only tab stop; one panel is shown (its heading named by the tab), the other nine are hidden (also from screen readers) and all ten sit in the same cell',
+    a.feats === NINE && pn.feat === 'train' && pn.sel === '照課表訓練' && pn.tabstops === '照課表訓練' && pn.shown === 'ab-f-train' && pn.hidden === 9 && pn.labelled === '照課表訓練' && pn.h === '照課表訓練' && pn.cells === 1 && await A.ev(() => document.querySelector('.btabs').getAttribute('role')) === 'tablist', { feats: a.feats, pn });
   check('A4 the "連接 AI" panel shows this site\'s connector address (origin + /mcp)', a.direct === '連接 AI 應用程式' && a.addr === be.url + '/mcp', { d: a.direct, addr: a.addr });
   let wb = await A.ev(() => __wb());
-  check('A5 the risk notice is one block in warning colours with a border, an icon and a heading (not colour alone); it starts open with the four sentences on the left and, on the right, the pre-exercise self-check (not done yet on this device, a button to start it, the two references in a new tab)',
+  check('A5a on this page the risk notice starts folded into one line (heading, short sentence, self-check result, "展開") so the feature box gets the room', !wb.open && wb.exp === 'false' && wb.tog === '展開' && wb.short && wb.stat === '自我檢查：還沒做' && !wb.more && wb.kept === null, wb);
+  await A.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(150); }); wb = await A.ev(() => __wb());
+  check('A5 the risk notice is one block in warning colours with a border, an icon and a heading (not colour alone); "展開" opens it with the four sentences on the left and, on the right, the pre-exercise self-check (not done yet on this device, a button to start it, the two references in a new tab)',
     a.risk && a.risk.h === '風險提醒' && a.risk.icon && eq(a.risk.li, RISKS) && a.risk.bg === 'rgb(255, 241, 227)' && a.risk.border === '2px' && a.risk.short === SHORT && wb.open && wb.exp === 'true' && wb.tog === '收起' && wb.arrow && wb.ctl === 'ab-wb-more' && wb.more && wb.li === 4 && !wb.short && wb.stat === null &&
     wb.check && wb.check.h === '運動前自我檢查' && wb.check.res === '還沒做過' && wb.check.again === null && wb.check.btn === '開始檢查' && wb.check.ref === REF, { risk: a.risk, wb });
-  check('A6 beside the name: "sign in with Google" and "use it without signing in", with the small line under them (risk notice, privacy policy, terms); the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener)',
-    a.acts === TWO && a.heroNote && a.heroNote.text === NOTE && a.heroNote.links === '風險提醒,#/about,,|' + FOOT && a.heroNote.small && a.foot === FOOT, { acts: a.acts, note: a.heroNote, foot: a.foot });
+  check('A6 the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener)', a.foot === FOOT, { foot: a.foot });
   check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
-  let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'), priv: __inView('.ab-hero .sign-note a[href="/privacy?lang=zh"]'), btn: __inView('.ab-acts .btn'), risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
-  check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav, beside ☰; the name, the sentence, the sign-in button, the privacy link, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
-    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.priv && lay.btn && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
+  let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'),  risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
+  check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav, beside ☰; the name, the sentence, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
+    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
   await A.shot(path.join(OUT, 'about-out-1728.png'));
   await A.size(1280, 800); lay = await A.ev(() => __lay());
   check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.chipFit, lay);
@@ -170,17 +179,18 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(150); });
   const w1 = await A.ev(() => __wb()), row1 = await A.ev(() => __pan().row);
   check('W1 "收起" folds the notice into one line: the risk heading, the short sentence and the self-check result, with "展開" in the very same place as "收起" was (the button says which way it goes, aria-expanded follows); the tab row only moves up by what was folded away',
-    !w1.open && w1.tog === '展開' && w1.exp === 'false' && w1.arrow && w1.short && w1.stat === '自我檢查：還沒做' && !w1.more && w1.togR === w0.togR && w1.togT === w0.togT && w1.kept === 'closed' && row1[1] === row0[1] - (w0.bandH - w1.bandH) && row1[0] === row0[0], { w0, w1, row0, row1 });
+    !w1.open && w1.tog === '展開' && w1.exp === 'false' && w1.arrow && w1.short && w1.stat === '自我檢查：還沒做' && !w1.more && w1.togR === w0.togR && w1.togT === w0.togT && w0.kept === 'open' && w1.kept === 'closed' && row1[1] === row0[1] - (w0.bandH - w1.bandH) && row1[0] === row0[0], { w0, w1, row0, row1 });
   await A.shot(path.join(OUT, 'about-closed-out-1728.png'));
   await A.reload('#/about'); await help(A); const w2 = await A.ev(() => __wb()); f = await first(A);
   check('W2 the device remembers it: opening "說明" again the notice is folded from the first paint', !w2.open && w2.tog === '展開' && w2.short && eq(f.views, ['about']), { w2, f });
-  r = await A.ev(async () => { document.querySelector('.ab-hero .sign-note a[href="#/about"]').click(); await __t.sleep(150); const out = { wb: __wb(), focus: document.activeElement && document.activeElement.className, hash: location.hash }; document.querySelector('#main .wb-tog').click(); await __t.sleep(150); return out; });
-  check('W2b on this page the "風險提醒" link in the small line under the sign-in buttons opens the notice right there (no page change) and puts the focus on its button', r.wb.open && r.focus === 'wb-tog' && r.hash === '#/about', r);
+  r = await A.ev(async () => { const m0 = document.querySelector('.sign-dlg'); if (m0) m0.querySelector('.modal-x').click(); document.querySelector('#acct-d').click(); await __t.sleep(100); document.querySelector('.sign-dlg .sign-note a[href="#/about"]').click(); await __t.sleep(150);
+    const ms = [...document.querySelectorAll('#modal-root .modal')], out = { n: ms.length, risk: [...ms.pop().querySelectorAll('.ab-risk li')].map(x => x.textContent), hash: location.hash, wb: __wb().open }; while (__t.modal()) { __t.modal().querySelector('.modal-x').click(); await __t.sleep(60); } return out; });
+  check('W2b "登入" at the top right opens the same sign-in window; the "風險提醒" link in its small line shows the risk notice on top of it (no page change)', r.n === 2 && eq(r.risk, RISKS) && r.hash === '#/about' && !r.wb, r);
   for (const [w, hh] of [[1280, 800], [390, 844]]) { await A.size(w, hh); const x = await A.ev(() => __wb()); check(`W3 ${w}: folded, the line still holds the heading, the short sentence, the result and "展開"; nothing scrolls sideways`, !x.open && x.short && x.stat === '自我檢查：還沒做' && x.tog === '展開' && await A.ev(() => __t.overflow()) === 0, x); await A.shot(path.join(OUT, `about-closed-out-${w}.png`)); }
   await A.size(1728, 1000);
   await A.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(150); }); const w4 = await A.ev(() => __wb());
-  await A.reload('#/about'); await help(A); const w5 = await A.ev(() => __wb());
-  check('W4 "展開" opens it again with the four sentences and the self-check; the device forgets the folded state, so the next visit shows it open', w4.open && w4.tog === '收起' && w4.more && w4.li === 4 && w4.kept === null && w5.open, { w4, w5 });
+  await A.reload('#/about'); await help(A); const w5 = await A.ev(() => __wb()); await A.ev(async () => { await __t.until(() => document.querySelector('.sign-dlg')); __t.modal().querySelector('.modal-x').click(); });
+  check('W4 "展開" opens it again with the four sentences and the self-check; the device remembers that too, so the next visit shows it open', w4.open && w4.tog === '收起' && w4.more && w4.li === 4 && w4.kept === 'open' && w5.open, { w4, w5 });
 
   // ---------- 運動前自我檢查：七題，「是」只提醒、不擋；答案只在這台裝置 ----------
   await A.ev(async () => { await __t.click('開始檢查', document.querySelector('.wb-check')); await __t.sleep(150); });
@@ -214,29 +224,29 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, hh); await A.ev(async () => { await __feat('train'); await __toRow(); }); const row = [];
     for (const [k, t, hd] of FEATS) { const x = await A.ev(async k => { await __feat(k); return __pan(); }, k); row.push({ k, t, hd, x }); await A.shot(path.join(OUT, `about-tab-${k}-${w}.png`)); }
-    const g = row[0].x; stable.push({ w, ok: row.every(({ k, t, hd, x }) => x.feat === k && x.shown === 'ab-f-' + k && x.hidden === 8 && x.h === hd && (w === 390 ? x.ddLabel === t && !x.ddOpen : x.sel === t && x.tabstops === t && x.labelled === t)),
+    const g = row[0].x; stable.push({ w, ok: row.every(({ k, t, hd, x }) => x.feat === k && x.shown === 'ab-f-' + k && x.hidden === 9 && x.h === hd && (w === 390 ? x.ddLabel === t && !x.ddOpen : x.sel === t && x.tabstops === t && x.labelled === t)),
       same: row.every(({ x }) => eq(x.row, g.row) && eq(x.dd, g.dd) && eq(x.panels, g.panels) && eq(x.top, g.top) && eq(x.hero, g.hero) && x.docH === g.docH && x.y === g.y && x.cells === 1),
       over: row.map(r => r.x.over), out: row.map(r => r.x.out), cut: g.cut, rows: g.rows, dd: !!g.dd, tabs: !!g.row, bad: row.filter(({ k, t, hd, x }) => !(x.feat === k && x.shown === 'ab-f-' + k)).map(r => r.k) });
   }
-  check('T1 1728: the nine tabs on one row; choosing each one shows just its panel (heading named by the tab, it alone is the tab stop) and the tab row, the panel area and the length of the page stay exactly where they were, the page does not scroll by itself; nothing scrolls sideways or sticks out',
+  check('T1 1728: the ten tabs on one row; choosing each one shows just its panel (heading named by the tab, it alone is the tab stop) and the tab row, the panel area and the length of the page stay exactly where they were, the page does not scroll by itself; nothing scrolls sideways or sticks out',
     stable[0].ok && stable[0].same && stable[0].rows === 1 && stable[0].cut === 0 && stable[0].tabs && !stable[0].dd && stable[0].over.every(x => x === 0) && stable[0].out.every(x => x === 0), stable[0]);
-  check('T2 1280: the same, the tabs in two rows (five and four), nothing cut', stable[1].ok && stable[1].same && stable[1].rows === 2 && stable[1].cut === 0 && stable[1].over.every(x => x === 0) && stable[1].out.every(x => x === 0), stable[1]);
+  check('T2 1280: the same, the tabs in two rows (five and five), nothing cut', stable[1].ok && stable[1].same && stable[1].rows === 2 && stable[1].cut === 0 && stable[1].over.every(x => x === 0) && stable[1].out.every(x => x === 0), stable[1]);
   check('T3 390: the tab row is replaced by one drop-down; choosing each feature from it shows that panel, the drop-down says which one, it closes again, and the bar at the top, the name, the drop-down and the panel area stay where they were; nothing scrolls sideways or sticks out',
     stable[2].ok && stable[2].same && !stable[2].tabs && stable[2].dd && stable[2].over.every(x => x === 0) && stable[2].out.every(x => x === 0), stable[2]);
   // 手機的下拉選單
   r = await A.ev(async () => { await __feat('train'); await __toRow(); const b = __pan(); document.querySelector('.bdd-btn').click(); await __t.sleep(150); const o = __pan(), focus = document.activeElement && document.activeElement.textContent; return { b, o, focus }; });
-  check('T4 390: pressing the drop-down lists the nine features in order over the page (nothing below it moves), the current one marked (selected, with a tick) and focused',
-    r.o.ddOpen && r.o.ddExp === 'true' && r.o.opts === '照課表訓練*✓|排課表|匯入紀錄|紀錄|其他運動|家人與教室|連接 AI|指令列|資料與隱私' && eq(r.o.panels, r.b.panels) && r.o.docH >= r.b.docH && r.o.y === r.b.y && r.focus === '照課表訓練' && r.o.list && r.o.list[1] >= r.b.dd[1] + r.b.dd[3], r);
+  check('T4 390: pressing the drop-down lists the ten features in order over the page (nothing below it moves), the current one marked (selected, with a tick) and focused',
+    r.o.ddOpen && r.o.ddExp === 'true' && r.o.opts === '照課表訓練*✓|排課表|動作影片|紀錄|其他運動|家人與教室|匯入紀錄|連接 AI|指令列|資料與隱私' && eq(r.o.panels, r.b.panels) && r.o.docH >= r.b.docH && r.o.y === r.b.y && r.focus === '照課表訓練' && r.o.list && r.o.list[1] >= r.b.dd[1] + r.b.dd[3], r);
   await A.shot(path.join(OUT, 'about-menu-390.png'));
   const kd = async (k, vk) => { for (const type of ['keyDown', 'keyUp']) await A.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await sleep(120); };
   await kd('ArrowDown', 40); await kd('ArrowDown', 40); const fk = await A.ev(() => document.activeElement.textContent); await kd('Escape', 27);
   r = await A.ev(() => ({ p: __pan(), focus: document.activeElement && document.activeElement.className, modal: !!__t.modal() }));
-  check('T5 in the open list the arrow keys move through the features; Escape closes it without choosing and gives the focus back to the drop-down', fk === '匯入紀錄' && !r.p.ddOpen && r.p.ddExp === 'false' && r.p.feat === 'train' && r.focus === 'bdd-btn' && !r.modal, { fk, r });
+  check('T5 in the open list the arrow keys move through the features; Escape closes it without choosing and gives the focus back to the drop-down', fk === '動作影片' && !r.p.ddOpen && r.p.ddExp === 'false' && r.p.feat === 'train' && r.focus === 'bdd-btn' && !r.modal, { fk, r });
   r = await A.ev(async () => { document.querySelector('.bdd-btn').click(); await __t.sleep(100); const o1 = __pan().ddOpen; document.querySelector('#main h1').click(); await __t.sleep(100); return { o1, o2: __pan().ddOpen, feat: aboutTab }; });
   check('T6 a tap anywhere else closes the list too, without choosing', r.o1 && !r.o2 && r.feat === 'train', r);
   await A.size(1728, 1000); await A.ev(async () => { await __feat('train'); window.scrollTo(0, 0); document.querySelector('#ab-t-train').focus(); });
   const tk = []; for (const [k, vk] of [['ArrowRight', 39], ['ArrowRight', 39], ['End', 35], ['ArrowRight', 39], ['ArrowLeft', 37], ['Home', 36]]) { await kd(k, vk); tk.push(await A.ev(() => { const p = __pan(); return [p.sel, p.focus, p.tabstops, p.shown].join(','); })); }
-  const wantK = [['排課表', 'plans'], ['匯入紀錄', 'import'], ['資料與隱私', 'data'], ['照課表訓練', 'train'], ['資料與隱私', 'data'], ['照課表訓練', 'train']].map(([n, k]) => [n, n, n, 'ab-f-' + k].join(','));
+  const wantK = [['排課表', 'plans'], ['動作影片', 'library'], ['資料與隱私', 'data'], ['照課表訓練', 'train'], ['資料與隱私', 'data'], ['照課表訓練', 'train']].map(([n, k]) => [n, n, n, 'ab-f-' + k].join(','));
   check('T7 arrow keys (real key presses) move between the feature tabs (wrapping round; Home and End jump to the ends): the tab, the focus and the panel move together', eq(tk, wantK), tk);
   r = await A.ev(async () => { await __feat('records'); await __t.go('#/plans'); await __t.go('#/about'); const k = aboutTab, p = __pan(); await __feat('train'); return [k, p.shown, p.sel].join(','); });
   check('T8 the chosen feature is kept while the site stays open: leave the page and come back, it is still that one', r === 'records,ab-f-records,紀錄', r);
@@ -249,8 +259,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const VIDS = { train: 'train', plans: 'import', import: 'activities', records: 'records', connect: 'connect' };
   r = await A.ev(() => [...document.querySelectorAll('.bpanels > .fsec')].map(p => { const v = p.querySelector('.fmedia video'), s = v && v.querySelector('source'), pl = p.querySelector('.fplay');
     return { k: p.dataset.feat, v: v ? { poster: v.getAttribute('poster'), pre: v.getAttribute('preload'), muted: v.muted && v.hasAttribute('muted'), inline: v.hasAttribute('playsinline'), auto: v.autoplay || v.hasAttribute('autoplay'), controls: v.controls, src: s && s.getAttribute('src'), type: s && s.type, label: v.getAttribute('aria-label'), net: v.networkState, play: pl && pl.getAttribute('aria-label') } : null, icon: !!p.querySelector('.fmedia.noclip svg') }; }));
-  check('V1 five panels carry a demo clip (train, plans, import, records, connect): only its first picture is shown at first (poster, preload none, nothing loaded yet), muted, played inside the page, never on its own, no controls until pressed, with a named play button; the other four (other sports, family and classes, command line, data and privacy) show a line icon instead',
-    r.length === 9 && r.every(x => VIDS[x.k] ? x.v && x.v.poster === `示範/${VIDS[x.k]}.jpg` && x.v.src === `示範/${VIDS[x.k]}.mp4` && x.v.type === 'video/mp4' && x.v.pre === 'none' && x.v.muted && x.v.inline && !x.v.auto && !x.v.controls && x.v.net !== 2 && /^示範影片：/.test(x.v.label) && /^播放示範影片：/.test(x.v.play) && !x.icon : !x.v && x.icon), r);
+  check('V1 five panels carry a demo clip (train, plans, import, records, connect): only its first picture is shown at first (poster, preload none, nothing loaded yet), muted, played inside the page, never on its own, no controls until pressed, with a named play button; the other five (exercises, other sports, family and classes, command line, data and privacy) show a line icon instead',
+    r.length === 10 && r.every(x => VIDS[x.k] ? x.v && x.v.poster === `示範/${VIDS[x.k]}.jpg` && x.v.src === `示範/${VIDS[x.k]}.mp4` && x.v.type === 'video/mp4' && x.v.pre === 'none' && x.v.muted && x.v.inline && !x.v.auto && !x.v.controls && x.v.net !== 2 && /^示範影片：/.test(x.v.label) && /^播放示範影片：/.test(x.v.play) && !x.icon : !x.v && x.icon), r);
   r = await A.ev(async () => { const out = []; for (const k of ['train', 'import', 'activities', 'records', 'connect']) for (const ext of ['jpg', 'mp4']) { const x = await fetch(`示範/${k}.${ext}`); const b = await x.arrayBuffer(); out.push([k + '.' + ext, x.status, (x.headers.get('content-type') || '').split(';')[0], b.byteLength > 10000].join(',')); } return out; });
   check('V2 the ten files are on the site (posters as JPEG, clips as MP4)', r.every(x => /,200,(image\/jpeg|video\/mp4),true$/.test(x) && (x.includes('.jpg,200,image/jpeg') || x.includes('.mp4,200,video/mp4'))), r);
   r = await A.ev(async () => { await __feat('train'); const p = document.querySelector('#ab-f-train'), v = p.querySelector('video'), b = p.querySelector('.fplay'); b.click(); await __t.sleep(400);
@@ -341,9 +351,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r.a1.view === 'landing' && r.a1.acts === LTWO && r.tw === 'welcome' && !r.after && r.a2.view === 'home' && r.a2.hash === '#/' && r.a2.on === '訓練計劃' && r.kv === true && r.a2.skip === true && r.a2.state === 'out', r);
   await A.reload(''); await help(A); f = await first(A); a = await ab(A);
   check('A19 opening the site again on that device goes straight to the training page — the intro is not painted at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && a.view === 'home' && a.state === 'out' && eq(f.acts, []), { f, a: { view: a.view, state: a.state } });
-  r = await A.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.click('先不登入，直接用'); await __t.until(() => __ab().view === 'home' && location.hash === '#/'); await __t.frames(2); return { a1, a2: __ab() }; });
-  check('A20 "說明" in the nav opens the intro any time (highlighted, same content and buttons while signed out); its "use it without signing in" goes to the training page',
-    r.a1.view === 'about' && r.a1.hash === '#/about' && r.a1.on === '說明' && r.a1.acts === TWO && r.a1.addr === be.url + '/mcp' && r.a1.foot === FOOT && r.a2.view === 'home' && r.a2.hash === '#/', { a1: { v: r.a1.view, h: r.a1.hash, on: r.a1.on, acts: r.a1.acts }, a2: { v: r.a2.view, h: r.a2.hash } });
+  r = await A.ev(async () => { await __t.click('說明'); await __t.sleep(100); const a1 = __ab(), m1 = !!__t.modal(); document.querySelector('#acct-d').click(); await __t.sleep(100); const a2 = __ab(); __t.modal().querySelector('.modal-x').click(); await __t.sleep(60); return { a1, m1, a2 }; });
+  check('A20 "說明" in the nav opens the intro any time (highlighted, same content); on a device that already chose "先不登入" no window pops up, and "登入" at the top right offers just "sign in with Google"',
+    r.a1.view === 'about' && r.a1.hash === '#/about' && r.a1.on === '說明' && r.a1.acts === '' && !r.m1 && r.a1.addr === be.url + '/mcp' && r.a1.foot === FOOT && r.a2.acts === '用 Google 帳號登入', { a1: { v: r.a1.view, h: r.a1.hash, on: r.a1.on, acts: r.a1.acts }, m1: r.m1, a2: r.a2.acts });
 
   // 別的地方的那一行
   r = await A.ev(async () => { await __t.go('#/settings'); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2') && c.querySelector('h2').textContent === '帳號'); const row = card.querySelector('.sign-note').closest('.set-line');
@@ -386,9 +396,49 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     window.startTour = real; route(); await __t.sleep(150); await __feat('train'); return out; });
   check('B3b the page has "重新看新手教學" (with its icon) beside the name and "在新手教學裡做一次" in the import panel, and they start the tour (the whole tour / its import step)',
     r.btn && r.icon && r.side && r.link && eq(r.calls, ['all', 'import']), r);
+  // ---------- 「?」（D42 A）：每一頁右上角、新增／匯入課表的視窗標題旁邊；按了到說明頁的那個功能 ----------
+  await B.size(1728, 1000);
+  const QH = () => { const vis = e => !!e && e.getClientRects().length > 0, r = e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, d = document.querySelector('#qhelp-d'), m = document.querySelector('#qhelp-m'), lang = [...document.querySelectorAll('#lang-d, #lang-m')].find(vis), acct = [...document.querySelectorAll('.acct')].find(vis);
+    const on = [d, m].find(vis); return { d: vis(d), m: vis(m), feat: on ? on.dataset.feat : null, text: on ? on.textContent : null, label: on ? on.getAttribute('aria-label') : null, at: on ? r(on) : null, lang: lang ? r(lang) : null, acct: acct ? r(acct) : null }; };
+  const QGO = async () => { const on = [...document.querySelectorAll('#qhelp-d, #qhelp-m, .modal .qhelp')].filter(e => e.getClientRects().length).pop(); on.click(); await __t.until(() => location.hash === '#/about' && document.querySelector('#main .about')); await __t.sleep(150);
+    const hit = document.querySelector('#main .ab-hit'), p = __pan(); return { hash: location.hash, feat: aboutTab, shown: p.shown, modals: document.querySelectorAll('#modal-root .modal').length, hit: hit ? hit.querySelector('strong').textContent : null }; };
+  r = await B.ev(async QH => { const qh = eval(QH); const out = {}; for (const [k, hsh] of [['stats', '#/stats'], ['plans', '#/plans'], ['library', '#/library'], ['home', '#/'], ['settings', '#/settings'], ['rooms', '#/rooms'], ['about', '#/about']]) { await __t.go(hsh); await __t.sleep(60); out[k] = qh(); } return out; }, '(' + QH + ')');
+  check('Q1 1728: every page but "說明" has a round "?" (named "說明") at the top right, just left of the language button and as tall as it, pointing at its own feature (records → 紀錄, plans → 排課表, exercises → 動作影片, training → 照課表訓練, settings → 資料與隱私, classes → 家人與教室); none on "說明" itself',
+    ['stats', 'plans', 'library', 'home', 'settings', 'rooms'].every(k => r[k].d && !r[k].m && r[k].text === '?' && r[k].label === '說明' && r[k].at[0] + r[k].at[2] < r[k].lang[0] && r[k].at[0] + r[k].at[2] > r[k].lang[0] - 20 && Math.abs(r[k].at[3] - r[k].lang[3]) <= 1 && Math.abs((r[k].at[1] + r[k].at[3] / 2) - (r[k].lang[1] + r[k].lang[3] / 2)) <= 1)
+    && r.stats.feat === 'records' && r.plans.feat === 'plans' && r.library.feat === 'library' && r.home.feat === 'train' && r.settings.feat === 'data' && r.rooms.feat === 'rooms' && !r.about.d && !r.about.m, r);
+  await B.ev(() => __t.go('#/stats')); await B.shot(path.join(OUT, 'qhelp-records-1728.png'));
+  r = await B.ev(eval('(async () => (' + QGO + ')())'));
+  check('Q2 pressing it on "紀錄" opens "說明" on the "紀錄" feature', r.hash === '#/about' && r.feat === 'records' && r.shown === 'ab-f-records' && !r.hit, r);
+  r = await B.ev(async () => { await __t.go('#/plans'); openAddPlan(); await __t.sleep(150); const m = __t.modal(), q = m.querySelector('.modal-head .qhelp'), h2 = m.querySelector('.modal-head h2'), a = q.getBoundingClientRect(), b = h2.getBoundingClientRect(); return { title: h2.textContent, q: !!q, beside: a.left > b.right && a.left - b.right < 16 && Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) <= 2, x: m.querySelector('.modal-x').getBoundingClientRect().left > a.right + 40 }; });
+  await B.shot(path.join(OUT, 'qhelp-addplan-1728.png'));
+  let r2 = await B.ev(eval('(async () => (' + QGO + ')())'));
+  check('Q3 "新增課表" has "?" right beside its title (the title itself unchanged, ✕ stays at the far right); it closes the window and opens "說明" on "排課表"', r.q && r.title === '新增課表' && r.beside && r.x && r2.feat === 'plans' && r2.shown === 'ab-f-plans' && r2.modals === 0 && !r2.hit, { r, r2 });
+  r = await B.ev(async () => { await __t.go('#/plans'); openImportDialog(); await __t.sleep(150); return { title: __t.modal().querySelector('.modal-head h2').textContent, q: !!__t.modal().querySelector('.modal-head .qhelp') }; });
+  await B.shot(path.join(OUT, 'qhelp-import-1728.png'));
+  r2 = await B.ev(eval('(async () => (' + QGO + ')())'));
+  check('Q4 "匯入課表" has "?" beside its title too; it opens "排課表" with the "匯入課表" row lit up', r.q && r.title === '匯入課表' && r2.feat === 'plans' && r2.modals === 0 && r2.hit === '匯入課表', { r, r2 });
+  await B.shot(path.join(OUT, 'qhelp-arrive-1728.png'));
+  await B.size(390, 844);
+  r = await B.ev(async QH => { const qh = eval(QH); await __t.go('#/library'); await __t.sleep(100); return qh(); }, '(' + QH + ')');
+  check('Q5 390: "?" sits in the top bar just left of the account button (the desktop one is not shown); it points at "動作影片"', r.m && !r.d && r.feat === 'library' && r.at[0] + r.at[2] <= r.acct[0] && r.at[0] + r.at[2] > r.acct[0] - 16 && Math.abs((r.at[1] + r.at[3] / 2) - (r.acct[1] + r.acct[3] / 2)) <= 1, r);
+  await B.shot(path.join(OUT, 'qhelp-library-390.png'));
+  r = await B.ev(eval('(async () => (' + QGO + ')())'));
+  check('Q6 …and opens "說明" on "動作影片" (the drop-down says so)', r.feat === 'library' && r.shown === 'ab-f-library' && await B.ev(() => document.querySelector('.bdd-btn .grow').textContent) === '動作影片', r);
+  await B.shot(path.join(OUT, 'about-library-390.png'));
+  // 白色那一格一直到畫面下緣，整頁不捲，只有那一格裡面捲
+  const fill = [];
+  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
+    await B.size(w, hh);
+    fill.push(await B.ev(async w => { localStorage.setItem('exercise-notes-about-warn', 'closed'); await __t.go('#/stats'); await __t.go('#/about'); await __feat('connect'); await __t.sleep(100); const p = document.querySelector('#ab-f-connect'), b = p.getBoundingClientRect(), y0 = scrollY; p.scrollTop = 300; await __t.sleep(60);
+      return { w, docH: document.documentElement.scrollHeight, vh: innerHeight, bottom: Math.round(b.bottom), scrolls: p.scrollHeight > p.clientHeight, inner: p.scrollTop, y: scrollY - y0, over: __t.overflow() }; }, w));
+    await B.ev(() => { document.querySelector('#ab-f-connect').scrollTop = 0; }); await B.shot(path.join(OUT, `about-fill-${w}.png`));
+  }
+  check('Q7 at 1728, 1280 and 390 (risk notice folded) the page itself does not scroll: the feature box reaches down to just above the bottom of the window and a long feature ("連接 AI") scrolls inside the box',
+    fill.every(x => x.docH <= x.vh && x.bottom <= x.vh && x.bottom >= x.vh - 40 && x.scrolls && x.inner > 0 && x.y === 0 && x.over === 0), fill);
+  await B.size(1728, 1000); await B.ev(async () => { localStorage.setItem('exercise-notes-about-warn', 'open'); await __feat('train'); await __t.go('#/'); });
   await B.ev(() => __t.go('#/about'));
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await B.size(w, hh); await B.ev(async () => { await __feat('train'); window.scrollTo(0, 0); localStorage.removeItem('exercise-notes-about-warn'); route(); await __t.sleep(200); }); await B.shot(path.join(OUT, `about-in-open-${w}.png`));
+    await B.size(w, hh); await B.ev(async () => { await __feat('train'); window.scrollTo(0, 0); localStorage.setItem('exercise-notes-about-warn', 'open'); route(); await __t.sleep(200); }); await B.shot(path.join(OUT, `about-in-open-${w}.png`));
     await B.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(150); }); await B.shot(path.join(OUT, `about-in-closed-${w}.png`));
     await B.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(100); await __t.click('開始檢查', document.querySelector('.wb-check')); await __ans(0, true); await __t.sleep(100); }); await B.shot(path.join(OUT, `about-in-check-${w}.png`));
     await B.ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.sleep(100); });
@@ -407,7 +457,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 自我檢查每個帳號分開記：同一個瀏覽器換帳號，不會沿用前一個帳號的結果；沒登入的是另外一份
   r = await B.ev(async () => {
     const KEYS = () => Object.keys(localStorage).filter(k => k.startsWith('exercise-notes-self-check')).sort();
-    const res = async () => { await __t.go('#/about'); localStorage.removeItem('exercise-notes-about-warn'); route(); await __t.quiet(); const x = __wb(); return x.check ? x.check.res + '|' + x.check.btn : null; };
+    const res = async () => { await __t.go('#/about'); localStorage.setItem('exercise-notes-about-warn', 'open'); route(); await __t.quiet(); const x = __wb(); return x.check ? x.check.res + '|' + x.check.btn : null; };
     KEYS().forEach(k => localStorage.removeItem(k));
     const me = cloudMe(), a0 = await res();
     await __t.click('開始檢查', document.querySelector('.wb-check')); for (let i = 0; i < 7; i++) await __ans(i, false); await __t.click('好了', __t.modal()); await __t.quiet();
@@ -449,7 +499,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await C.reload(''); f = await first(C); await help(C);
   check('C2 the same device after "use it without signing in": the training page is painted without waiting for the slow answer', eq(f.views, ['home']) && f.meAtPaint == null && f.tFirst < 1100, f);
   await C.reload('#/about'); f = await first(C); await help(C);
-  check('C2b …and "說明" opened directly waits for the answer, so its buttons are right from the first paint', eq(f.views, ['about']) && eq(f.acts, [TWO]) && f.meAtPaint >= 1100, f);
+  check('C2b …and "說明" opened directly waits for the answer, so it is right from the first paint: no buttons beside the name and, since this device chose "先試試看", no sign-in window', eq(f.views, ['about']) && eq(f.acts, []) && f.meAtPaint >= 1100, f);
   await C.ev(async () => { await __signIn('g-bao', 'bao@example.com', '阿寶'); });
   await C.reload(''); f = await first(C); await help(C); a = await ab(C);
   check('C3 a device that was signed in last time: the training page at once, without waiting for the slow answer (and no intro)', eq(f.views, ['home']) && f.meAtPaint == null && f.tFirst < 1100 && a.state === 'in' && a.uid === 'g-bao', { f, st: a.state });
@@ -471,7 +521,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const E = await open(plain.url + '/', 'aboutE', { pre: PRE, plans: 0 });
   await E.ev(INJ); await E.ev(HELP); await E.ev(() => __t.until(() => !CLOUD_OK && cloud.state === 'off', 5000)); f = await first(E); a = await ab(E);   // 等網站回答「這裡沒有雲端」
   r = await E.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.go('#/settings'); const acct = [...document.querySelectorAll('#main .card h2')].some(x => x.textContent === '帳號'); return { a1, acct, note: !!document.querySelector('.sign-note') }; });
-  check('E1 on a plain file host (no backend): the training page as before; "說明" is in the nav and shows the risk notice and the six features that work there (no family and classes, no AI connector, no command line), without the connector address, without the two links, with no button beside the name',
+  check('E1 on a plain file host (no backend): the training page as before; "說明" is in the nav and shows the risk notice and the seven features that work there (no family and classes, no AI connector, no command line), without the connector address, without the two links, with no button beside the name',
     eq(f.views, ['home']) && a.view === 'home' && a.ok === false && a.tabs === '訓練計劃|課表|動作影片|紀錄|說明|設定' && r.a1.view === 'about' && r.a1.feats === SIXF && r.a1.direct === null && r.a1.ways === 0 && r.a1.addr === undefined && r.a1.foot === '' && r.a1.acts === ONE && eq(r.a1.risk.li, RISKS) && !r.acct && !r.note, { f, tabs: a.tabs, a1: { feats: r.a1.feats, d: r.a1.direct, foot: r.a1.foot, acts: r.a1.acts }, acct: r.acct });
   // 名稱變長、多一個分頁之後，其他東西的位置沒有被擠動：跟同一頁換回舊的短名稱（運動筆記）、拿掉「說明」分頁的樣子比
   const before = async () => { const br = document.querySelector('#drawer .brand'), ab = document.querySelector('#tabs [data-tab="about"]'), html = br.innerHTML, hid = ab.hidden; br.textContent = '運動筆記'; ab.hidden = true; await __t.frames(2); const o = __lay(); br.innerHTML = html; ab.hidden = hid; await __t.frames(2); return o; };
@@ -484,7 +534,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     moved.every(m => m.same && m.row && m.over === 0 && m.fit), moved);
   const e3 = [];
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await E.ev(() => __t.go('#/about')); e3.push({ w, over: (await E.ev(() => __lay())).over, pan: await E.ev(() => { const p = __pan(); return { rows: p.rows, cut: p.cut, out: p.out, tabs: !!p.row }; }) }); await E.shot(path.join(OUT, `about-plain-${w}.png`)); }
-  check('E3 "說明" on a plain host: the six tabs on one row at 1728, two rows of three at 1280, a drop-down on the phone; nothing cut, nothing scrolls sideways', e3.every(x => x.over === 0 && x.pan.cut === 0 && x.pan.out === 0) && e3[0].pan.rows === 1 && e3[1].pan.rows === 2 && !e3[2].pan.tabs, e3);
+  check('E3 "說明" on a plain host: the seven tabs on one row at 1728, two rows (four and three) at 1280, a drop-down on the phone; nothing cut, nothing scrolls sideways', e3.every(x => x.over === 0 && x.pan.cut === 0 && x.pan.out === 0) && e3[0].pan.rows === 1 && e3[1].pan.rows === 2 && !e3[2].pan.tabs, e3);
   await E.close(); plain.close();
   const F = await open(path.join(SITE, '運動筆記.html'), 'aboutF', { pre: PRE });
   await F.ev(HELP); f = await first(F); a = await ab(F);
@@ -493,7 +543,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const posters = await Promise.all([...document.querySelectorAll('.fmedia video')].map(v => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = v.poster; })));
     return { a1, line, clip: window.__clip.length === 1 && window.__clip[0] === buildPrompt(), toast: __t.lastToast(), posters }; });
   const fo = []; for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await F.size(w, hh); fo.push(await F.ev(() => __t.overflow())); }
-  check('E4 the file opened directly (file://): the training page as before, title and brand are the new name; "說明" works there too — the six features, both buttons in "排課表" do their job, the clip posters load from the 示範 folder beside the file, no connector address, no links, no sideways scrolling at the three widths',
+  check('E4 the file opened directly (file://): the training page as before, title and brand are the new name; "說明" works there too — the seven features, both buttons in "排課表" do their job, the clip posters load from the 示範 folder beside the file, no connector address, no links, no sideways scrolling at the three widths',
     eq(f.views, ['home']) && a.view === 'home' && a.title === NAME && a.brand === NAME && a.ok === false && r.a1.view === 'about' && r.a1.feats === SIXF && r.a1.direct === null && r.a1.ways === 0 && r.a1.addr === undefined && r.a1.foot === '' && r.a1.acts === ONE && r.line && r.line.text === LINE && r.clip && r.toast === '整份提示詞已經複製了，可以貼給 AI' && r.posters.length === 4 && r.posters.every(x => x === 1280) && fo.every(x => x === 0), { f, a: { v: a.view, t: a.title, ok: a.ok }, a1: { feats: r.a1.feats, d: r.a1.direct, acts: r.a1.acts }, line: r.line, clip: r.clip, posters: r.posters, fo });
   await F.close();
 

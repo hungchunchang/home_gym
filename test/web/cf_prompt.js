@@ -32,7 +32,7 @@ const HELP = () => {
   await A.size(1728, 1000); await A.ev(() => __t.frames());
 
   // ---------- 提示詞 ----------
-  let r = await A.ev(async () => { document.querySelector('#ab-t-plans').click(); await __t.click('複製提示詞', document.querySelector('#ab-f-plans')); await __t.until(() => window.__clip.length && __t.lastToast(), 1000, 15); return { clip: window.__clip.slice(), built: buildPrompt(), toast: __t.lastToast(), modals: document.querySelectorAll('#modal-root .modal').length, head: PROMPT_HEAD }; });
+  let r = await A.ev(async () => { document.querySelector('#ab-t-plans').click(); await __t.click('複製提示詞', document.querySelector('#ab-f-plans')); await __t.until(() => window.__clip.length && __t.lastToast(), 1000, 15); return { clip: window.__clip.slice(), built: buildPrompt(), toast: __t.lastToast(), modals: document.querySelectorAll('#modal-root .modal:not(.sign-dlg)').length, head: PROMPT_HEAD }; });
   const P = r.clip[0] || '', i = P.indexOf(RULE_H), j = P.indexOf('## JSON 範例'), block = i >= 0 && j > i ? P.slice(i, j) : '';
   fs.writeFileSync(path.join(OUT, 'prompt.txt'), P + '\n'); fs.writeFileSync(path.join(OUT, 'prompt_block.txt'), block);
   check('S12 "copy the prompt" hands over exactly what the prompt dialog builds, with the usual toast and no dialog', r.clip.length === 1 && P === r.built && r.toast === '整份提示詞已經複製了，可以貼給 AI' && r.modals === 0, { n: r.clip.length, same: P === r.built, toast: r.toast });
