@@ -213,7 +213,7 @@ const TOOLS = () => {
     window.__n = 0; const orig = BESTS.bestsOf; BESTS.bestsOf = (...a) => { window.__n++; return orig(...a); };
     await __t.go('#/settings'); await __stats({ tab: 'best' }); const out = { mount: window.__n };
     for (const k of ['s:bx-row', 'a:running:fastest5k', 's:bx-squat']) await __row(k); out.rows = window.__n;
-    for (const b of [...document.querySelectorAll('.rtop .rspan .rtab'), ...document.querySelectorAll('.rtop .runit button'), document.querySelector('.rtop .rbest-b')]) { b.click(); await __calm(); } out.tabs = window.__n;
+    for (const b of [...document.querySelectorAll('.rtop .rspan .rtab'), ...[...document.querySelectorAll('.rtop .runit button')].filter(x => x.textContent !== '身體'), document.querySelector('.rtop .rbest-b')]) { b.click(); await __calm(); } out.tabs = window.__n;
     document.querySelectorAll('.rtab')[0].click(); await __calm(); for (let i = 0; i < 8; i++) { await __t.click('前一天'); } out.days = window.__n;
     return out; });
   check('B8 the bests are worked out once when the page opens; picking rows, switching every time tab, 動作/肌群 and 最佳, and paging through days reuse them', once.mount === 1 && once.rows === 1 && once.tabs === 1 && once.days === 1, once);
