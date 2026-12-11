@@ -161,10 +161,10 @@ test('訓練動作：有負重看最重（一樣重看做比較多的），沒�
     ]),
   ];
   const b = B.bestsOf({ logs });
-  assert.deepEqual(st(b, 'chair-stand'), { exerciseId: 'chair-stand', name: '椅上坐站', kind: 'weight', text: '5 公斤 × 10 下', value: 5, reps: 10, date: '2026-12-01', logId: 'L1' });
-  assert.deepEqual(st(b, 'crab-walk'), { exerciseId: 'crab-walk', name: '彈力帶螃蟹側走', kind: 'reps', text: '12 下', value: 12, date: '2026-12-01', logId: 'L1' });
-  assert.deepEqual(st(b, 'plank'), { exerciseId: 'plank', name: '棒式', kind: 'time', text: '45 秒', value: 45, date: '2026-12-01', logId: 'L1' });
-  assert.deepEqual(st(b, 'carry'), { exerciseId: 'carry', name: '農夫走路', kind: 'weight', text: '8 公斤 × 60 秒', value: 8, durationSec: 60, date: '2026-12-05', logId: 'L2' });
+  assert.deepEqual(st(b, 'chair-stand'), { exerciseId: 'chair-stand', name: '椅上坐站', group: 'chair-stand', ids: ['chair-stand'], names: ['椅上坐站'], kind: 'weight', text: '5 公斤 × 10 下', value: 5, reps: 10, date: '2026-12-01', logId: 'L1' });
+  assert.deepEqual(st(b, 'crab-walk'), { exerciseId: 'crab-walk', name: '彈力帶螃蟹側走', group: 'crab-walk', ids: ['crab-walk'], names: ['彈力帶螃蟹側走'], kind: 'reps', text: '12 下', value: 12, date: '2026-12-01', logId: 'L1' });
+  assert.deepEqual(st(b, 'plank'), { exerciseId: 'plank', name: '棒式', group: 'plank', ids: ['plank'], names: ['棒式'], kind: 'time', text: '45 秒', value: 45, date: '2026-12-01', logId: 'L1' });
+  assert.deepEqual(st(b, 'carry'), { exerciseId: 'carry', name: '農夫走路', group: 'carry', ids: ['carry'], names: ['農夫走路'], kind: 'weight', text: '8 公斤 × 60 秒', value: 8, durationSec: 60, date: '2026-12-05', logId: 'L2' });
   assert.deepEqual(b.strength.map(s => s.name), b.strength.map(s => s.name).slice().sort((x, y) => x.localeCompare(y, 'zh-Hant')));
   assert.equal(b.strength.length, 4);
   // 後來更重（就算下數少）、或一樣重但做比較多，才換
@@ -186,7 +186,26 @@ test('訓練動作：只算做完的訓練和真的有記到的組；跳過的�
     { id: 'F', date: '2026-11-06', status: 'done' }, null, log('G', '', [item('squat', '深蹲', [set({ reps: 99 })])]),   // 壞掉的
   ];
   const b = B.bestsOf({ logs });
-  assert.deepEqual(b.strength, [{ exerciseId: 'squat', name: '深蹲', kind: 'reps', text: '15 下', value: 15, date: '2026-11-04', logId: 'D' }]);
+  assert.deepEqual(b.strength, [{ exerciseId: 'squat', name: '深蹲', group: 'squat', ids: ['squat'], names: ['深蹲'], kind: 'reps', text: '15 下', value: 15, date: '2026-11-04', logId: 'D' }]);
+});
+
+test('groupOf：同一組的動作一起比，最佳只有一列；名稱用最近一次記的，算在一起的動作和名稱另外列', () => {
+  const logs = [
+    log('L1', '2026-11-01', [item('squat', '深蹲', [set({ reps: 8, weightKg: 60 }), set({ reps: 6, weightKg: 65 })]), item('bench', '臥推', [set({ reps: 8, weightKg: 50 })])]),
+    log('L2', '2026-11-10', [item('bsq', '背蹲舉', [set({ reps: 3, weightKg: 75 })])]),
+    log('L3', '2026-11-20', [item('squat', '深蹲', [set({ reps: 6, weightKg: 70 })])]),
+  ];
+  const G = { squat: 'ex_41a4ea47d3', bsq: 'ex_41a4ea47d3' }, groupOf = id => G[id] || null;   // 沒有組的（null）就是動作自己
+  const b = B.bestsOf({ logs, groupOf });
+  assert.equal(b.strength.length, 2);
+  assert.deepEqual(b.strength.find(s => s.group === 'ex_41a4ea47d3'), { exerciseId: 'bsq', name: '深蹲', group: 'ex_41a4ea47d3', ids: ['squat', 'bsq'], names: ['深蹲', '背蹲舉'], kind: 'weight', text: '75 公斤 × 3 下', value: 75, reps: 3, date: '2026-11-10', logId: 'L2' });
+  assert.equal(b.strength.find(s => s.group === 'bench').exerciseId, 'bench');
+  assert.ok(B.bestHolders(b).strength.has(B.strengthKey('L2', 'bsq')));   // 那一天的星掛在真的做那一組的動作上
+  assert.ok(B.bestsText(b).includes('- 深蹲（也算：背蹲舉）　75 公斤 × 3 下　2026-11-10'));
+  assert.equal(B.bestsOf({ logs }).strength.length, 3, '沒給 groupOf：一個動作一列');
+  // 名稱是紀錄裡給的（groupOf 第二個參數）
+  const seen = []; B.bestsOf({ logs, groupOf: (id, name) => { seen.push([id, name]); return null; } });
+  assert.deepEqual(seen, [['squat', '深蹲'], ['bench', '臥推'], ['bsq', '背蹲舉'], ['squat', '深蹲']]);
 });
 
 test('訓練動作的名字：用紀錄自己的；紀錄沒有名字才查動作庫，再沒有就用 id', () => {

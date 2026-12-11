@@ -12,7 +12,7 @@ import { bestsOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
 import { settingLang } from './i18n.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
-import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, matchByName, keyOf, rowOfName, rowName, candidatesFor, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
+import { normName, aliasesOf, canonId, findByName, hasName, withAliases, similarTo, canonLogs, canonPlan, otherNamesText, resolvePlanExercises, matchByName, keyOf, bestGroupOf, rowOfName, rowName, candidatesFor, MAX_ALIASES, MAX_NAME } from './exercise-names.mjs';
 
 /* ---------- 小工具 ---------- */
 /** who 指的是誰（名字、email 或 uid）。不寫、me、「我」就是自己：不用先讀教室（省幾次連線） */
@@ -618,8 +618,9 @@ export async function bests(session, { who, type } = {}, { cli = false } = {}) {
   const t = typeArg(type, cli), p = await target(session, who);
   const none = { records: [] }, strength = !t || t === 'strength';
   const [lg, ac, ex] = await Promise.all([strength ? loadStore(session, p.uid, 'logs') : none, loadStore(session, p.uid, 'activities'), strength ? loadStore(session, p.uid, 'exercises') : none]);
-  // 本人說是同一個動作的（sameAs）一起比：最佳只有一列，掛在那個動作的名字下
-  return { who: whoOut(p), ...bestsOf({ logs: canonLogs(lg.records, mapOf(ex.records)), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records }) };
+  // 本人說是同一個動作的（sameAs），和同義詞表裡同一列的，一起比：最佳只有一列
+  const exMap = mapOf(ex.records);
+  return { who: whoOut(p), ...bestsOf({ logs: canonLogs(lg.records, exMap), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records, groupOf: bestGroupOf(exMap) }) };
 }
 
 /* ---------- 成效分析和個人數字（最大心率、閾值心率…） ---------- */

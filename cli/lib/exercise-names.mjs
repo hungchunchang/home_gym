@@ -348,6 +348,14 @@ export function keyOf(e) {
   for (const n of [e.name, ...aliasesOf(e)]) { const r = ROW_OF_NAME.get(normName(n)); if (r) return r.key; }
   return null;
 }
+/**
+ * 個人最佳要一起比的「同一組」：照同義詞表的列（keyOf）。給 bestsOf 的 groupOf 用。
+ * 先順著 sameAs 找到本尊，看它分在哪一列；動作庫裡沒有的看紀錄裡記的名稱；都沒有就是那個動作自己。
+ */
+export function bestGroupOf(exercises) {
+  const m = mapOf(exercises);
+  return (id, name) => { const c = canonId(id, m); return keyOf(m.get(c)) || keyOf({ name }) || c; };
+}
 /** 動作庫裡分在這一列的動作（算在別人底下的換成它底下的本尊，不重複） */
 export function exercisesWithKey(key, exercises) {
   const m = mapOf(exercises), out = new Map();
