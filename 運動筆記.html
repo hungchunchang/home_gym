@@ -12948,9 +12948,8 @@ function viewStats(root) {
         const secs = sum(work.filter(l => l.endedAt).map(l => Math.max(0, (new Date(l.endedAt).getTime() - new Date(l.startedAt).getTime()) / 1000)));
         const left = rest.length;
         title = isToday ? (active ? $t('今天做到一半') : left ? $t('今天有運動') : $t('今天做完了')) : (active ? $t('這一天做到一半') : $t('這一天有運動'));
-        sub = $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.filter(x => !x.warm).length)), 2: secs >= 60 ? $t('，花了 {secs}', { secs: fmtSpan(secs) }) : '', 3: left ? $t('；有 {left} 個沒有做', { left }) : '', 4: acts.length ? $t('；{acts}', { acts: actsText(acts) }) : '' });
         const vol = volOf(did.flatMap(i => i.sets));
-        if (vol) sub += $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` });
+        sub = $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.filter(x => !x.warm).length)), 2: (vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '') + (secs >= 60 ? $t('，花了 {secs}', { secs: fmtSpan(secs) }) : ''), 3: left ? $t('；有 {left} 個沒有做', { left }) : '', 4: acts.length ? $t('；{acts}', { acts: actsText(acts) }) : '' });
       }
       setKids(head, big('', title, sub));
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
