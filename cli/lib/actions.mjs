@@ -8,7 +8,7 @@ import { loadPeople, findPerson, findRoom } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
 import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
-import { bestsOf } from './bests.mjs';
+import { bestsOf, customOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
 import { settingLang } from './i18n.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
@@ -617,10 +617,13 @@ export async function activityRemove(session, { id } = {}, { cli = false } = {})
 export async function bests(session, { who, type } = {}, { cli = false } = {}) {
   const t = typeArg(type, cli), p = await target(session, who);
   const none = { records: [] }, strength = !t || t === 'strength';
-  const [lg, ac, ex] = await Promise.all([strength ? loadStore(session, p.uid, 'logs') : none, loadStore(session, p.uid, 'activities'), strength ? loadStore(session, p.uid, 'exercises') : none]);
+  const me = p.uid === session.uid;   // 自訂的最佳（own/bests）只有本人讀得到
+  const [lg, ac, ex, cu] = await Promise.all([strength ? loadStore(session, p.uid, 'logs') : none, loadStore(session, p.uid, 'activities'), strength ? loadStore(session, p.uid, 'exercises') : none, me ? ownDoc(session, `users/${p.uid}/own/bests`) : null]);
   // 本人說是同一個動作的（sameAs），和同義詞表裡同一列的，一起比：最佳只有一列
-  const exMap = mapOf(ex.records);
-  return { who: whoOut(p), ...bestsOf({ logs: canonLogs(lg.records, exMap), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records, groupOf: bestGroupOf(exMap) }) };
+  const exMap = mapOf(ex.records), custom = customOf(inner(cu));
+  if (t) custom.items = custom.items.filter(c => (t === 'strength' ? c.m !== 'fastest' : c.sport === t));
+  const out = bestsOf({ logs: canonLogs(lg.records, exMap), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records, groupOf: bestGroupOf(exMap), exercises: exMap, ...(custom.items.length ? { custom } : {}) });
+  return { who: whoOut(p), ...out };
 }
 
 /* ---------- 成效分析和個人數字（最大心率、閾值心率…） ---------- */
