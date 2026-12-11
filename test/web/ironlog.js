@@ -1,5 +1,6 @@
 // 從 Iron Log 學的幾件事（D43）：
 //   R 開始一個動作前：上次和估計最大（Epley）、排法（照課表｜反向金字塔｜增肌＋力竭）、熱身組（另外記，不算組數和總量）
+//   T 存成課表（紀錄頁那一天，用那天實際的重量）、新增課表裡的「照做過的一天」（排到選的那一天）
 //   S 當天摘要：訓練計劃那一天標題旁邊練到的部位、下面三格（幾個動作、做完幾組／共幾組、總量／課表總量）；紀錄頁那一天多「・總量」
 // 直接用瀏覽器打開 SITE_DIR 裡的 運動筆記.html（沒有雲端）；靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
 //   node test/web/ironlog.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
@@ -72,6 +73,30 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     check('R8 第 2 組照反向金字塔：55 公斤 × 8 下', a.set === '第 2 組' && eq(a.tg, ['8下', '重量55公斤']), a);
     const t = await p.ev(async () => { await __t.go('#/'); await __t.idle(300); return [...document.querySelectorAll('.home-tile b')].map(__n); });
     check('R9 熱身組不算組數、總量', eq(t.slice(1), ['1/13', '360/3,270公斤']), t);
+    await p.close();
+  }
+  /* T：存成課表、照做過的一天 */
+  {
+    const p = await open(FILE, 'iltpl', { w: 1280, h: 900 });
+    await p.ev(txt); await p.ev(SEED, 'zh');
+    const d2 = await p.ev(() => { const l = [...S.logs.values()].find(x => x.date === ymd(addDays(new Date(), -2))); l.items[2].sets.forEach(x => { x.weightKg = 7; }); l.items[0].sets[3].reps = 5; return persist('logs', l).then(() => l.date); });
+    const m = await p.ev(async d => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: d, pick: 0 }); await __t.go('#/stats'); await __t.idle(400);
+      const b = [...document.querySelectorAll('.rlinks .rlink')].find(x => __x(x) === '存成課表'); if (!b) return null; b.click(); await __t.idle(200);
+      return { title: __x(__t.modal().querySelector('h2, .modal-title')), name: __t.modal().querySelector('input').value, items: [...__t.modal().querySelectorAll('.day-items span')].map(__x), btns: [...__t.modal().querySelectorAll('.modal-foot button, footer button')].map(__x) }; }, d2);
+    const md = await p.ev(d => fmtMDs(parseYmd(d)), d2);
+    check('T1 紀錄頁那一天有「存成課表」，名稱是「推日（日期 做的）」', m && m.name === `推日（${md} 做的）`, m);
+    check('T2 列出那天實際做的：重量用那天的、下數用最多的', m && eq(m.items, ['槓鈴臥推 4×6・60 公斤', '站姿肩推 3×8・35 公斤', '側平舉 3×15・7 公斤', '三頭下壓 3×12・20 公斤']), m && m.items);
+    const sv = await p.ev(async () => { __t.modal().querySelector('input').value = '我的推日'; [...__t.modal().querySelectorAll('button')].find(b => __x(b) === '存起來').click(); await __t.idle(300);
+      const pl = [...S.plans.values()].find(x => x.title === '我的推日'); return pl ? { n: S.plans.size, items: pl.sessions[0].items.map(i => [i.exerciseId, i.sets, i.reps, i.weightKg]), open: !!__t.modal() } : null; });
+    check('T3 存起來：多一份課表，動作、組數、下數、重量照那天', sv && !sv.open && eq(sv.items, [['bench', 4, 6, 60], ['ohp', 3, 8, 35], ['lat', 3, 15, 7], ['tri', 3, 12, 20]]), sv);
+    const fd = await p.ev(async () => { const on = ymd(addDays(new Date(), 1)); homeSel.date = on; await __t.go('#/plans'); await __t.go('#/'); await __t.idle(300);
+      openAddPlan({ date: on }); await __t.idle(200); const row = [...__t.modal().querySelectorAll('.way-row')].find(r => __x(r.querySelector('strong')) === '照做過的一天'); if (!row) return null;
+      row.querySelector('button').click(); await __t.idle(300);
+      const rows = [...__t.modal().querySelectorAll('.way-row')].map(r => [__x(r.querySelector('strong')), __x(r.querySelector('.muted')), __x(r.querySelector('button'))]);
+      __t.modal().querySelector('.way-row button').click(); await __t.idle(400);
+      const sc = S.schedule.get(on), pl = sc && S.plans.get(sc.planId); return { rows, plan: pl && pl.title, home: __x(document.querySelector('.home-title h1')), open: !!__t.modal() }; });
+    check('T4 新增課表裡「照做過的一天」：最近做過的那天在最上面，寫幾個動作、幾組、總量', fd && fd.rows[0][0].includes('推日') && fd.rows[0][1] === '4 個動作、13 組・總量 3,255 公斤' && fd.rows[0][2] === '排到這一天', fd && fd.rows[0]);
+    check('T5 按「排到這一天」：存成課表、排在選的那一天、回到訓練計劃', fd && fd.plan === `推日（${md} 做的）` && fd.home === '推日' && !fd.open, fd);
     await p.close();
   }
   /* S6 磅：總量照磅算 */
