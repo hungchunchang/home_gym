@@ -280,8 +280,8 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-192.png'))), [192, 192, 6]) && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-512.png'))), [512, 512, 6]) && eq(pngSize(iconFiles.touch), [180, 180, 2]), { ents: ents.map(e => [e.w, e.h, pngSize(e.data)]) });
   // 新增課表（沒有雲端：沒有連接器，所以沒有那一排）
   let dn = await NF.ev(() => __openAdd('#/plans'));
-  check('F10 file: "新增課表" starts with "先試一個動作" (呼吸 1 分鐘), then the three ways; the last is called "匯入課表"; no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
-    eq(ways(dn), [WAY_B, ...WAY3]) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));
+  check('F10 file: "新增課表" starts with "先試一個動作" (呼吸 1 分鐘), then the three ways (with "照做過的一天" after 自己排, since there are past workouts); the last is called "匯入課表"; no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
+    eq(ways(dn), [WAY_B, WAY3[0], '照做過的一天=選一天', ...WAY3.slice(1)]) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));   // 這裡有做過的紀錄：多「照做過的一天」
   check('F10b file: the dialog is centred and inside the window; its rows run top to bottom without overlapping, all the same width, and at this width the last button of every row on the same right edge', dialogOk(dn) && dn.rows.every(w => w.right === dn.rows[0].right), { box: dn.box, vw: dn.vw, rows: dn.rows.map(w => [w.at, w.right]) });
   let imp = await NF.ev(async () => { await __t.click('＋ 匯入課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 1000, 15); await __t.idle(200); return o; });
   check('F10c "＋ 匯入課表" opens the dialog with the same name, "匯入課表"', imp.title === '匯入課表' && imp.count === 1, imp);
