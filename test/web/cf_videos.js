@@ -87,7 +87,7 @@ const HELP = () => {
 
   // ---------- 4. 自我檢查：在一台做，另一台也有（雲端只有結果和日期） ----------
   const sc = await A.ev(async () => {
-    await __t.go('#/about'); localStorage.removeItem('exercise-notes-about-warn'); route(); await __t.quiet();
+    await __t.go('#/about'); localStorage.setItem('exercise-notes-about-warn', 'open'); route(); await __t.quiet();
     await __t.click('開始檢查', document.querySelector('.wb-check'));
     const m = __t.modal(); const rows = m.querySelectorAll('.pq-row');
     for (let i = 0; i < rows.length; i++) { rows[i].querySelectorAll('button')[i === 3 ? 0 : 1].click(); await __t.frames(); }
@@ -95,7 +95,7 @@ const HELP = () => {
     return { kv: await DB.get('kv', 'selfCheck'), res: document.querySelector('.wb-check .res').textContent, today: ymd() };
   });
   const scCloud = await be.admin(`users/${uid}/own/selfCheck`);
-  const sc2 = await A2.ev(async () => { await cloudSync(); await __vsettle(); await __t.go('#/about'); localStorage.removeItem('exercise-notes-about-warn'); route(); await __t.quiet(); const r = document.querySelector('.wb-check .res'); return { kv: await DB.get('kv', 'selfCheck'), res: r && r.textContent }; });
+  const sc2 = await A2.ev(async () => { await cloudSync(); await __vsettle(); await __t.go('#/about'); localStorage.setItem('exercise-notes-about-warn', 'open'); route(); await __t.quiet(); const r = document.querySelector('.wb-check .res'); return { kv: await DB.get('kv', 'selfCheck'), res: r && r.textContent }; });
   check('V6 a self-check done on one device shows on the other device of the same account', eq(sc.kv, { at: sc.today, kind: 'see' }) && /先問過醫師，再開始$/.test(sc.res) && eq(sc2.kv, sc.kv) && sc2.res === sc.res, { sc, sc2 });
   check('V7 the cloud keeps only the result and the date — no answers, nothing about which question was "yes"', scCloud.length === 1 && eq(JSON.parse(scCloud[0].data.d), { at: sc.today, kind: 'see' }) && !/ans|true|false/.test(scCloud[0].data.d), scCloud.map(x => x.data.d));
 

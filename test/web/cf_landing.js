@@ -24,7 +24,7 @@ const HELP = () => {
       view: m && m.classList.contains('land') ? 'landing' : m && m.classList.contains('about') ? 'about' : m && m.classList.contains('home') ? 'home' : m && m.className, hash: location.hash, body: document.body.classList.contains('landing'),
       brand: q('.brand').textContent, brandHref: q('.brand').getAttribute('href'), brandCur: q('.brand').getAttribute('aria-current'),
       bar: [...tb.querySelectorAll('a, button')].filter(shown).map(e => e.textContent.trim()), tabsOn: all('#tabs .tab.on').length, tabs: shown(q('#tabs')), back: all('.back-link').some(shown), side: shown(q('#acctbar')),
-      top: r(tb), pos: getComputedStyle(tb).position, brandR: r(q('.brand')), chip: shown(slot) ? { r: r(slot.querySelector('.acct')), text: slot.textContent.trim(), icon: shown(slot.querySelector('.acct .ic')) } : null,
+      top: r(tb), pos: getComputedStyle(tb).position, brandR: r(q('.brand')), chip: shown(slot) ? { r: r(slot.querySelector('.acct')), text: slot.querySelector('.acct').textContent.trim(), icon: shown(slot.querySelector('.acct .ic')) } : null,
       h1: (q('.land h1') || {}).textContent, line: (q('.land .lline') || {}).textContent,
       order: m ? [...m.children].map(e => ['lhero', 'wb', 'lsecs', 'lcta', 'lfoot'].find(c => e.classList.contains(c)) || e.className).join('|') : '',
       wb: q('.land .wb') ? { open: q('.land .wb').classList.contains('open'), li: all('.land .wb-more li').length, h3: (q('.land .wb-check h3') || {}).textContent, what: shown(q('.land .wb-check h3 + p')) ? q('.land .wb-check h3 + p').textContent : null,
