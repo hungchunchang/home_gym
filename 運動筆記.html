@@ -329,6 +329,10 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .home-tile span { font-size: .95rem; color: var(--ink-2); }
 .home-mus { display: inline-flex; gap: .35rem; flex-wrap: wrap; }
 @media (max-width: 600px) { .home-tile { padding: .45rem .6rem; } .home-tile b { font-size: 1.3rem; } .home-tile b small { display: block; margin: 0; font-size: .85rem; } }
+.day-items { display: flex; flex-wrap: wrap; gap: .3rem; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.day-items span { padding: .15rem .55rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--line); }
+.day-pick { display: flex; flex-direction: column; min-width: 0; }
+.day-pick .muted { font-size: .95rem; }
 .home-note { padding: .65rem .85rem; border-radius: .65rem; background: #e6e9e1; font-size: .95rem; white-space: pre-line; }
 .hx-list { display: flex; flex-direction: column; gap: .4rem; }
 /* 耐力課（M8）：步驟一步一列，重複的那幾步框在一起；上面是強度圖，做完了最上面一條連到那一筆活動 */
@@ -2613,6 +2617,19 @@ en: {
 "肩膀放鬆": "Relax your shoulders",
 "鼻子吸氣、嘴巴吐氣": "In through the nose, out through the mouth",
 "第一次": "First time",
+"{title}（{date} 做的）": "{title} (as done {date})",
+"訓練": "Workout",
+"{0} 個動作、{1} 組": "{0} exercises, {1} sets",
+"・總量 {vol}": " · {vol} volume",
+"存不起來": "Couldn't save",
+"課表名稱": "Plan name",
+"存成課表": "Save as plan",
+"已存成課表「{title}」": "Saved as plan \"{title}\"",
+"照做過的一天，排在 {date}": "Same as a day you did, on {date}",
+"照做過的一天": "Same as a day you did",
+"排到這一天": "Schedule on this day",
+"已把「{title}」排在 {date}": "Put \"{title}\" on {date}",
+"返回": "Back",
 "{date}已經排了「{title}」": "\"{title}\" is already scheduled on {date}",
 "要換成「{BREATH_TITLE}」嗎？原本那份課表還在，之後可以再排回來。": "Switch it to \"{BREATH_TITLE}\"? The original plan stays, and you can schedule it again later.",
 "換成呼吸 1 分鐘": "Switch to breathing for 1 minute",
@@ -2818,6 +2835,7 @@ en: {
 "先試一個動作": "Try one exercise first",
 "自己排": "Make it myself",
 "＋ 手動新增": "＋ Add by hand",
+"選一天": "Choose a day",
 "請自己電腦上的 AI 排": "Ask the AI on my own computer",
 "本機 AI": "Local AI",
 "＋ 匯入課表": "＋ Import a plan",
@@ -2860,7 +2878,6 @@ en: {
 "AI 草稿": "AI draft",
 "這一天現在排的": "Currently scheduled on this day",
 "{sessions} 次訓練・{1} 個動作": "{sessions} sessions · {1} exercises",
-"排到這一天": "Schedule on this day",
 "查看": "View",
 "這個動作本週的提醒（選填）": "This exercise's note for the week (optional)",
 "{0}每組{1}": "{1} per set {0}",
@@ -2900,9 +2917,7 @@ en: {
 "加入哪個動作": "Which exercise to add",
 "新增自己的動作": "Add my own exercise",
 "{title}（{1}）": "{title} ({1})",
-"訓練": "Workout",
 "{date} 這一週的課表": "Plan for the week of {date}",
-"課表名稱": "Plan name",
 "複製哪一份課表": "Which plan to copy",
 "複製哪一份": "Copy which one",
 "手動新增課表，排在 {date}": "Add a plan by hand, scheduled on {date}",
@@ -3329,7 +3344,6 @@ en: {
 "今天做到一半": "Halfway through today",
 "這一天做到一半": "Halfway through this day",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
-"・總量 {vol}": " · {vol} volume",
 "，花了 {secs}": ", in {secs}",
 "；有 {left} 個沒有做": "; {left} not done",
 "；{acts}": "; {acts}",
@@ -4493,6 +4507,19 @@ ja: {
 "肩膀放鬆": "肩の力を抜きます",
 "鼻子吸氣、嘴巴吐氣": "鼻から吸って、口から吐きます",
 "第一次": "1 回目",
+"{title}（{date} 做的）": "{title}（{date} の分）",
+"訓練": "トレーニング",
+"{0} 個動作、{1} 組": "{0} 種目、{1} セット",
+"・總量 {vol}": "・総重量 {vol}",
+"存不起來": "保存できませんでした",
+"課表名稱": "メニューの名前",
+"存成課表": "メニューとして保存",
+"已存成課表「{title}」": "メニュー「{title}」として保存しました",
+"照做過的一天，排在 {date}": "やった日と同じにする（{date}）",
+"照做過的一天": "やった日と同じにする",
+"排到這一天": "この日に入れる",
+"已把「{title}」排在 {date}": "「{title}」を {date} に入れました",
+"返回": "戻る",
 "{date}已經排了「{title}」": "{date}にはすでに「{title}」が入っています",
 "要換成「{BREATH_TITLE}」嗎？原本那份課表還在，之後可以再排回來。": "「{BREATH_TITLE}」に替えますか？元のメニューは残るので、あとで入れ直せます。",
 "換成呼吸 1 分鐘": "1 分間の呼吸に替える",
@@ -4698,6 +4725,7 @@ ja: {
 "先試一個動作": "まず 1 つの動作から",
 "自己排": "自分で作る",
 "＋ 手動新增": "＋ 手で追加",
+"選一天": "日を選ぶ",
 "請自己電腦上的 AI 排": "自分のパソコンの AI に頼む",
 "本機 AI": "ローカル AI",
 "＋ 匯入課表": "＋ メニューを取り込む",
@@ -4740,7 +4768,6 @@ ja: {
 "AI 草稿": "AI の下書き",
 "這一天現在排的": "この日に今入っているもの",
 "{sessions} 次訓練・{1} 個動作": "{sessions} 回・{1} 種目",
-"排到這一天": "この日に入れる",
 "查看": "見る",
 "這個動作本週的提醒（選填）": "この動作の今週のメモ（なくても可）",
 "{0}每組{1}": "{0}1 セットの{1}",
@@ -4780,9 +4807,7 @@ ja: {
 "加入哪個動作": "追加する動作",
 "新增自己的動作": "自分の動作を追加",
 "{title}（{1}）": "{title}（{1}）",
-"訓練": "トレーニング",
 "{date} 這一週的課表": "{date}の週のメニュー",
-"課表名稱": "メニューの名前",
 "複製哪一份課表": "どのメニューをコピーするか",
 "複製哪一份": "どれをコピー",
 "手動新增課表，排在 {date}": "手でメニューを追加（{date}に入れる）",
@@ -5209,7 +5234,6 @@ ja: {
 "今天做到一半": "今日は途中まで",
 "這一天做到一半": "この日は途中まで",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
-"・總量 {vol}": "・総重量 {vol}",
 "，花了 {secs}": "、{secs}",
 "；有 {left} 個沒有做": "；{left} 個はやっていません",
 "；{acts}": "；{acts}",
@@ -10006,6 +10030,59 @@ const breathPlan = date => ({ schema: APP.schema, title: BREATH_TITLE, weekOf: y
   sessions: [{ title: $t('第一次'), day: dayKeyOf(date), items: [{ exerciseId: 'breathing', sets: 1, durationSec: 60, restSec: 0 }] }] });
 let breathBusy = false;   // 正在建立（新手導覽要知道：對話框關了、還沒回到訓練計劃的那一下）
 const breathOn = date => { const t = trainingOn(date || ymd()); return !!t && t.plan.title === BREATH_TITLE; };
+/* 存成課表、照做過的一天（借鏡 Iron Log）：把做過的那一天（只算自己的、有做的動作）變成一份課表，重量用那天實際的。
+   名稱是「推日（12/8 做的）」；同一天再存一次會換掉同名的那一份（commitPlanImport 同名同週） */
+const doneDays = (limit = 8) => [...new Set(logsByNewest().filter(l => l.status === 'done' && logHasWork(l)).map(l => l.date))].slice(0, limit);
+function dayPlanItems(date) {
+  const logs = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logHasWork(l)).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+  const items = logs.flatMap(l => l.items).filter(i => i.sets.length && !i.unnamed && S.exercises.has(i.exerciseId)).map(i => {
+    const p = i.planned || {}, timed = i.sets.every(x => x.reps == null && x.durationSec != null);
+    const reps = i.sets.map(x => x.reps).filter(x => x > 0), mode = reps.length ? reps.slice().sort((a, b) => reps.filter(x => x === b).length - reps.filter(x => x === a).length || b - a)[0] : null;
+    const w = Math.max(0, ...i.sets.map(x => Number(x.weightKg) || 0));
+    return { exerciseId: i.exerciseId, sets: Math.min(20, i.sets.length), ...(timed ? { durationSec: Math.max(...i.sets.map(x => x.durationSec)) } : { reps: mode || p.reps || 10 }),
+      ...(w ? { weightKg: w } : {}), ...(p.perSide ? { perSide: true } : {}), restSec: p.restSec != null ? p.restSec : 60 };
+  });
+  return { logs, items };
+}
+const dayPlanTitle = date => { const { logs } = dayPlanItems(date); return $t('{title}（{date} 做的）', { title: logs.length ? logTitle(logs[0]) : $t('訓練'), date: fmtMDs(parseYmd(date)) }); };
+const dayPlanLine = date => {
+  const { logs, items } = dayPlanItems(date), vol = volOf(logs.flatMap(l => l.items.flatMap(i => i.sets)));
+  return $t('{0} 個動作、{1} 組', { 0: new Set(items.map(x => x.exerciseId)).size, 1: sum(items.map(x => x.sets)) }) + (vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '');
+};
+async function saveDayPlan(date, title, on) {
+  const { logs, items } = dayPlanItems(date);
+  if (!items.length) return null;
+  const v = validatePlan({ schema: APP.schema, title: title || dayPlanTitle(date), weekOf: ymd(mondayOf(parseYmd(on || ymd()))), notes: '', exercises: [], sessions: [{ title: logTitle(logs[0]) || title || dayPlanTitle(date), day: dayKeyOf(on || date), items }] });
+  if (v.errors.length) { console.error(v.errors); toast($t('存不起來'), 'err'); return null; }
+  return commitPlanImport(v);
+}
+const dayItemText = it => `${exName(it.exerciseId)} ${it.sets}×${it.durationSec != null ? secText(it.durationSec) : it.reps}${it.weightKg ? '・' + fmtW(it.weightKg) : ''}`;
+function openSaveDayPlan(date) {
+  const { items } = dayPlanItems(date);
+  const inp = h('input', { class: 'input', value: dayPlanTitle(date), maxlength: 60, 'aria-label': $t('課表名稱') });
+  const m = openModal({ title: $t('存成課表'), body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, $t('課表名稱')), inp),
+    h('div', { class: 'day-items' }, items.map(it => h('span', null, dayItemText(it))))),
+    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('存起來'), async () => {
+      const plan = await saveDayPlan(date, inp.value.trim()); if (!plan) return;
+      m.close(); toast($t('已存成課表「{title}」', { title: plan.title }));
+    })] });
+  eqFit(m.foot);
+  return m;
+}
+/* 新增課表裡的「照做過的一天」：最近做過的幾天，按了把那一天存成課表、排到選的那一天（沒有選日期就只存） */
+function openFromDay(on) {
+  const days = doneDays();
+  const m = openModal({ title: on ? $t('照做過的一天，排在 {date}', { date: fmtDate(on) }) : $t('照做過的一天'), body: h('div', { class: 'ways' }, days.map(d => h('div', { class: 'way-row' },
+    h('div', { class: 'grow day-pick' }, h('strong', null, `${fmtDate(d)}　${dayPlanItems(d).logs.map(logTitle).filter((x, i, a) => a.indexOf(x) === i).join($t('、'))}`), h('span', { class: 'muted' }, dayPlanLine(d))),
+    eqFit(h('div', { class: 'row' }, B('btn-line', on ? $t('排到這一天') : $t('存成課表'), async () => {
+      if (!on) { m.close(); openSaveDayPlan(d); return; }
+      const plan = await saveDayPlan(d, null, on); if (!plan) return;
+      await assignTraining(on, plan, plan.sessions[0]); m.close();
+      toast($t('已把「{title}」排在 {date}', { title: plan.title, date: fmtDate(on) }));
+      homeSel.date = on; if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/';
+    })))))), actions: [B('btn-line btn-lg', $t('返回'), () => m.close())] });
+  return m;
+}
 async function addBreathPlan(date) {
   breathBusy = true;
   try { return await addBreath(isYmd(date) ? date : ymd()); } finally { breathBusy = false; }
@@ -10768,6 +10845,7 @@ function openAddPlan(opt = {}) {
   const ways = h('div', { class: 'ways' }, [
     way($t('先試一個動作'), B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(day)))),
     way($t('自己排'), B('btn-line', $t('＋ 手動新增'), pick(openNewPlan))),
+    doneDays(1).length ? way($t('照做過的一天'), B('btn-line', $t('選一天'), pick(() => openFromDay(day)))) : null,
     way($t('請自己電腦上的 AI 排'), B('btn-line', CLOUD_OK ? $t('本機 AI') : $t('請 AI 排課表'), pick(openAiPlan))),
     way($t('匯入課表'), B('btn-line', $t('給 AI 的提示詞'), pick(openPromptDialog)), B('btn-line', $t('＋ 匯入課表'), pick(() => openImportDialog())))]);
   if (!CLOUD_OK) {   // 沒有雲端（直接打開檔案的那一版）：連接器用不了，照舊只有幾種方式
@@ -13182,6 +13260,7 @@ function viewStats(root) {
     addKids(body, split([h('div', { class: 'rday-box' }, nav), head, pic, h('div', { class: 'rlinks' },
       !ro && logs.length ? more(st.detail ? $t('收起修改') : $t('修改這一天的紀錄'), () => { st.detail = !st.detail; draw(); }) : null,
       !ro && !work.length && isToday ? h('a', { class: 'rlink', href: '#/' }, $t('回到訓練計劃開始訓練')) : null,
+      !ro && dayPlanItems(date).items.length ? more($t('存成課表'), () => openSaveDayPlan(date)) : null,
       none && before ? more($t('上一次運動：{date}', { date: fmtDate(before) }), () => setDay(before)) : null,
       none && after ? more($t('下一次運動：{date}', { date: fmtDate(after) }), () => setDay(after)) : null),
       !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); } }))) : null], had ? panel : null));
