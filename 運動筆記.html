@@ -595,6 +595,20 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-target { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
 .tr-target span { font-size: 1.05rem; color: var(--ink-2); }
 .tr-target b { font-size: 2.1rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tr-plan { display: flex; flex-direction: column; gap: .45rem; }
+.tr-hist { display: flex; flex-wrap: wrap; gap: .4rem .6rem; font-size: 1.02rem; color: var(--ink-2); }
+.tr-hist b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tr-plan .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+.tr-plan .seg button { padding: .45rem .5rem; min-height: 2.6rem; font-size: .95rem; min-width: 0; white-space: normal; text-wrap: balance; }
+.tr-row2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem; align-items: center; }
+.tr-row2 .btn { min-height: 2.4rem; font-size: .95rem; padding: .2rem .8rem; white-space: nowrap; }
+.tr-row2 .btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+.tr-sets { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: .3rem; white-space: nowrap; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.tr-sets span { padding: .15rem .55rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--line); }
+.tr-sets span.w { background: #ecebe6; border-color: transparent; color: var(--ink-2); }
+.tr-sets span.cur { border-color: var(--ink); font-weight: 800; }
+.tr-sets span.did { opacity: .55; }
+@media (max-width: 600px) { .tr-plan .seg button { font-size: .88rem; padding: .4rem .3rem; } }
 .do-status { font-size: 1.15rem; min-height: 1.9em; display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; color: var(--ink-2); }
 .do-timer { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
 .do-timer.over { color: var(--primary); }
@@ -3103,11 +3117,23 @@ en: {
 "已經做了": "Done so far",
 "做完這一組": "Finish this set",
 "按錯了，取消這一組": "Oops, cancel this set",
+"開始熱身 {0}": "Start warm-up {0}",
 "開始第 {0} 組": "Start set {0}",
 "跳過這個動作": "Skip this exercise",
+"熱身 {0}": "Warm-up {0}",
+"共 {0} 組熱身": "{0} warm-up sets",
 "共 {0} 組": "{0} sets in all",
 "看文字說明": "Read the instructions",
 "相機沒有打開": "The camera isn't on",
+"上次": "Last time",
+"{w} × {reps} 下": "{w} × {reps}",
+"估計最大": "Est. max",
+"排法": "Set scheme",
+"照課表": "As planned",
+"反向金字塔": "Reverse pyramid",
+"增肌＋力竭": "To failure",
+"✓ 熱身組": "✓ Warm-up sets",
+"＋ 熱身組": "+ Warm-up sets",
 "YouTube・{min} 分鐘": "YouTube · {min} min",
 "{min} 分鐘": "{min} min",
 "跳過這個": "Skip this",
@@ -4965,11 +4991,23 @@ ja: {
 "已經做了": "できた数",
 "做完這一組": "このセットを終える",
 "按錯了，取消這一組": "まちがい、このセットを取り消す",
+"開始熱身 {0}": "ウォームアップ {0} を始める",
 "開始第 {0} 組": "{0} セット目を始める",
 "跳過這個動作": "この動作をスキップ",
+"熱身 {0}": "アップ {0}",
+"共 {0} 組熱身": "ウォームアップ {0} セット",
 "共 {0} 組": "全 {0} セット",
 "看文字說明": "説明を読む",
 "相機沒有打開": "カメラがオンになっていません",
+"上次": "前回",
+"{w} × {reps} 下": "{w} × {reps} 回",
+"估計最大": "推定最大",
+"排法": "セットの組み方",
+"照課表": "そのまま",
+"反向金字塔": "逆ピラミッド",
+"增肌＋力竭": "限界まで",
+"✓ 熱身組": "✓ ウォームアップ",
+"＋ 熱身組": "＋ ウォームアップ",
 "YouTube・{min} 分鐘": "YouTube・{min} 分",
 "{min} 分鐘": "{min} 分",
 "跳過這個": "これをスキップ",
@@ -11788,7 +11826,35 @@ function viewTrain(root, logId) {
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
   const where = () => $t('動作 {0} / {items}', { 0: log.cursor + 1, items: log.items.length });
+  /* 排法和熱身組（借鏡 Iron Log）：開始一個動作前選「照課表｜反向金字塔｜增肌＋力竭」，可以加熱身組。
+     估計最大重量用上次最好的一組（Epley：重量 ×（1 + 下數 / 30）），重量取到 2.5 公斤。熱身組另外記在 warmSets，不算組數、總量、個人最佳 */
+  const r25 = kg => Math.max(0, Math.round(kg / 2.5) * 2.5);
+  const histOf = it => {
+    const lr = it.unnamed ? null : lastRecord(it.exerciseId, log.id);
+    const xs = lr ? lr.item.sets.filter(x => x.reps > 0 && x.weightKg > 0) : [];
+    if (!xs.length) return null;
+    const b = xs.reduce((a, x) => x.weightKg * (1 + x.reps / 30) > a.weightKg * (1 + a.reps / 30) ? x : a);
+    return { w: b.weightKg, reps: b.reps, max: Math.round(b.weightKg * (1 + b.reps / 30)) };
+  };
+  const baseW = it => { const p = it.planned; if (p.weightKg) return p.weightKg; const lr = it.unnamed ? null : lastRecord(it.exerciseId, log.id); return lr && lr.item.sets.length ? lr.item.sets[lr.item.sets.length - 1].weightKg || 0 : 0; };
+  const canScheme = it => it.planned.durationSec == null && !it.follow && it.planned.reps > 0 && baseW(it) > 0;
+  function workPlan(it) {
+    const p = it.planned, W = baseW(it), R = p.reps, n = Math.max(1, p.sets);
+    if (it.scheme === 'rpt') return Array.from({ length: n }, (_, k) => ({ w: r25(W * (1 - 0.08 * k)) || W, reps: R + 2 * k }));
+    if (it.scheme === 'hyp') { const hs = histOf(it), w = hs ? r25(hs.max * 0.7) || W : W; return Array.from({ length: n }, (_, k) => ({ w, reps: Math.max(R, 10), plus: k === n - 1 })); }
+    return Array.from({ length: n }, () => ({ w: W, reps: R }));
+  }
+  const warmPlan = it => { const w0 = workPlan(it)[0].w; return w0 < 20 ? [] : [[0.5, 8], [0.7, 5], [0.85, 3]].map(([f, reps]) => ({ w: r25(w0 * f), reps })).filter((x, i, a) => x.w > 0 && x.w < w0 && (!i || x.w !== a[i - 1].w)); };
+  const warmOn = it => !!it.warm && it.sets.length === 0 && canScheme(it) && (it.warmSets || []).length < warmPlan(it).length;
+  const targetOf = it => {
+    if (warmOn(it)) return { ...warmPlan(it)[(it.warmSets || []).length], warm: true };
+    if (!it.scheme || !canScheme(it)) return null;
+    const wp = workPlan(it); return wp[Math.min(it.sets.length, wp.length - 1)];
+  };
   const weightOf = it => {
+    const tg = targetOf(it);
+    const wp = tg ? workPlan(it) : [], lw = it.sets.length ? it.sets[it.sets.length - 1].weightKg : null;
+    if (tg && (tg.warm || lw == null || (wp[it.sets.length - 1] && lw === wp[it.sets.length - 1].w))) return tg.w;   // 照排法的重量；上一組自己改了重量就跟著改的
     const prev = it.sets[it.sets.length - 1];
     if (prev) return prev.weightKg || 0;
     if (it.planned && it.planned.weightKg != null) return it.planned.weightKg;
@@ -11860,6 +11926,7 @@ function viewTrain(root, logId) {
   /* ---- 做動作：左邊影片，右邊「第幾組」和一個大按鈕，旁邊「錄這一組」 ---- */
   function drawDo() {
     const it = cur(), p = it.planned, ex = exOf(it), n = it.sets.length, doing = it.phase === 'set', timed = p.durationSec != null, w = weightOf(it);
+    const tg = targetOf(it), warmI = tg && tg.warm ? (it.warmSets || []).length : -1, reps = tg ? tg.reps : p.reps;
     if (!vp) { vp = VideoPanel(ex, { simple: true }); vpFor = it; }
     else vp.refresh();
     /* 有示範影片（YouTube）、也有自己錄的影片筆記：左邊示範、右邊自己錄的（只有示範影片的話，它就在原本的框裡） */
@@ -11881,8 +11948,9 @@ function viewTrain(root, logId) {
       under = B('btn-ghost', $t('按錯了，取消這一組'), cancelSet);
     } else {
       status = h('div', { class: 'do-status' }, ' ');
-      main = h('button', { class: 'big-btn', type: 'button', onclick: startSet }, $t('開始第 {0} 組', { 0: n + 1 }));
+      main = h('button', { class: 'big-btn', type: 'button', onclick: startSet }, warmI >= 0 ? $t('開始熱身 {0}', { 0: warmI + 1 }) : $t('開始第 {0} 組', { 0: n + 1 }));
       under = B('btn-ghost', $t('跳過這個動作'), skipItem);
+      if (!n && canScheme(it)) status = planBox(it);
     }
     const tog = canRec(it) ? recTog(it) : null;
     setKids(root, h('div', { class: 'tr' }, topBar(where()),
@@ -11891,10 +11959,10 @@ function viewTrain(root, logId) {
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' },
             h('div', { class: 'tr-kicker' }, it.name),
-            h('h1', { class: 'tr-set' }, bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
-            h('div', { class: 'tr-of' }, $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
+            h('h1', { class: 'tr-set' }, warmI >= 0 ? bigNum($t('熱身 {0}', { 0: warmI + 1 }), warmI + 1) : bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
+            h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
           h('div', { class: 'tr-targets' },
-            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, p.reps), h('span', null, $t('下'))]),
+            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null),
           status, tog ? h('div', { class: 'rs-row' }, main, tog) : main,
           h('div', { class: 'tr-links' }, B('btn-ghost', $t('看文字說明'), openHelp), under)))));
@@ -11918,6 +11986,20 @@ function viewTrain(root, logId) {
     geo = trGeo();
     wantCam(it);
     if (!modalStack.length) main.focus({ preventScroll: true });
+  }
+  /* 開始一個動作前：上次和估計最大、排法、熱身組，下面一排是每一組的重量 × 下數（現在這一組框起來） */
+  function planBox(it) {
+    const hs = histOf(it), wp = workPlan(it), wm = warmPlan(it), ws = it.warm ? wm : [], done = (it.warmSets || []).length, at = warmOn(it) ? done : ws.length;
+    const wTxt = kg => fmtNum(wFromKg(kg));
+    const pick = k => { it.scheme = k || undefined; if (!k) delete it.scheme; save(); drawItem(); };
+    return h('div', { class: 'tr-plan' },
+      hs ? h('div', { class: 'tr-hist' }, h('span', null, $t('上次'), ' ', h('b', null, $t('{w} × {reps} 下', { w: fmtW(hs.w), reps: hs.reps }))), h('span', null, '·'), h('span', null, $t('估計最大'), ' ', h('b', null, fmtW(hs.max)))) : null,
+      h('div', { class: 'seg', role: 'group', 'aria-label': $t('排法') }, [['', $t('照課表')], ['rpt', $t('反向金字塔')], ['hyp', $t('增肌＋力竭')]].map(([k, label]) =>
+        h('button', { type: 'button', class: (it.scheme || '') === k ? 'on' : '', 'aria-pressed': String((it.scheme || '') === k), onclick: () => pick(k) }, label))),
+      h('div', { class: 'tr-row2' },
+        wm.length ? h('button', { class: 'btn btn-line' + (it.warm ? ' on' : ''), type: 'button', 'aria-pressed': String(!!it.warm), onclick: () => { it.warm = !it.warm; if (!it.warm) delete it.warm; save(); drawItem(); } }, it.warm ? $t('✓ 熱身組') : $t('＋ 熱身組')) : h('span'),
+        h('div', { class: 'tr-sets' }, ws.map((x, i) => h('span', { class: 'w' + (i === at ? ' cur' : i < done ? ' did' : '') }, `${wTxt(x.w)}×${x.reps}`)),
+          wp.map((x, i) => h('span', { class: i + ws.length === at ? 'cur' : null }, `${wTxt(x.w)}×${x.reps}${x.plus ? '+' : ''}`)))));
   }
   /* ---- 跟著影片做：左邊是那一支影片（按了才載入），右邊「做完了」，下面「跳過這個」。做完了記成一筆其他運動，接著下一個 ---- */
   function drawFollow() {
@@ -12213,14 +12295,18 @@ function viewTrain(root, logId) {
     save(); if (vp) vp.pause(); drawItem();
   }
   function finishSet() {
-    const it = cur(), p = it.planned, end = Date.now();
+    const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
     const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000));
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
     pending = null;
+    if (tg && tg.warm) {   // 熱身組：另外記，不休息，直接下一組
+      (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: tg.reps, weightKg: tg.w });
+      it.phase = 'ready'; save(); if (vp) vp.pause(); drawItem(); return;
+    }
     it.sets.push({
       startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el,
-      reps: p.durationSec != null ? null : p.reps,
+      reps: p.durationSec != null ? null : tg ? tg.reps : p.reps,
       durationSec: p.durationSec != null ? (p.perSide ? p.durationSec : Math.min(p.durationSec, el)) : null,
       weightKg: weightOf(it) || 0,
     });

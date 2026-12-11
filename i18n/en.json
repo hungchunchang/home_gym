@@ -1858,5 +1858,17 @@
  "個動作": "exercises",
  "組做完": "sets done",
  "總量": "volume",
- "・總量 {vol}": " · {vol} volume"
+ "・總量 {vol}": " · {vol} volume",
+ "開始熱身 {0}": "Start warm-up {0}",
+ "熱身 {0}": "Warm-up {0}",
+ "共 {0} 組熱身": "{0} warm-up sets",
+ "上次": "Last time",
+ "{w} × {reps} 下": "{w} × {reps}",
+ "估計最大": "Est. max",
+ "排法": "Set scheme",
+ "照課表": "As planned",
+ "反向金字塔": "Reverse pyramid",
+ "增肌＋力竭": "To failure",
+ "✓ 熱身組": "✓ Warm-up sets",
+ "＋ 熱身組": "+ Warm-up sets"
 }
