@@ -294,6 +294,15 @@ const TOOLS = () => {
   const back = await A.ev(async () => { await openPerson(cloud.user.uid); await __stats({ tab: 'best' }); return { ds: DS === S, empty: (document.querySelector('#main .empty h2') || {}).textContent || null }; });
   check('B11d back on the coach\'s own records the page is theirs again (empty)', back.ds && back.empty === '還沒有訓練紀錄', back);
 
+  // ---------- B13 同義詞表同一列的動作一起比 ----------
+  const SQ = [ex('bx-sq1', '深蹲', ['大腿前側']), ex('bx-sq2', '背蹲舉', ['大腿前側'])];
+  const SQL = [log('bx-q1', D(9), '腿', [{ ...item('bx-squat', [rep(5, 60)]), exerciseId: 'bx-sq1', name: '深蹲' }]), log('bx-q2', D(7), '腿', [{ ...item('bx-squat', [rep(3, 75)]), exerciseId: 'bx-sq2', name: '背蹲舉' }]), log('bx-q3', D(5), '腿', [{ ...item('bx-squat', [rep(6, 70)]), exerciseId: 'bx-sq1', name: '深蹲' }])];
+  await E.ev(async (d) => { await __seed(d); }, { exercises: SQ, logs: SQL });
+  const mg = await E.ev(async () => { await __stats({ tab: 'best' }); const b = __best(), rows = b.groups.find(g => g.key === 'strength-sets').rows; await __row(rows.find(r => r.label === '深蹲').k);
+    return { rows: rows.map(r => [r.label, r.text]), chips: [...document.querySelectorAll('.rsplit > .rpanel .rbest-names .chip')].map(c => c.textContent), panel: __panel() }; });
+  check('B13 深蹲 and 背蹲舉 sit in one row of the synonym table, so they share one best (75 kg × 3 from 背蹲舉) under the name used most recently; the panel lists both names and the set with the star',
+    same(mg.rows.filter(r => /蹲/.test(r[0])), [['深蹲', '75 公斤 × 3 下']]) && same(mg.chips, ['深蹲', '背蹲舉']) && mg.panel.sets.some(x => x.star && x.t.includes('3 下')), mg);
+
   // ---------- 收尾 ----------
   const errs = { L: L.errs, E: E.errs, A: A.errs, B: B.errs };
   check('B12 no errors on any of the pages during all of this', Object.values(errs).every(e => e.length === 0), errs);

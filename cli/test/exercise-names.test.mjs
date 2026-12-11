@@ -396,7 +396,10 @@ test('沒有人指到別人的時候，讀出來的跟原本一模一樣（同�
   assert.equal(N.canonLogs(data.logs, data.exercises), data.logs);
   assert.equal(N.canonPlan(data.plans[0], data.exercises), data.plans[0]);
   assert.equal((await A.exercises(s)).count, 4);
-  assert.equal((await A.bests(s, {})).strength.length, 3);
+  // 深蹲和 Back Squat 在同義詞表的同一列：沒標成同一個，個人最佳也一起比
+  const bs = (await A.bests(s, {})).strength;
+  assert.equal(bs.length, 2);
+  assert.deepEqual(bs.find(x => x.ids.includes('bs')).names.slice().sort(), ['Back Squat', '深蹲']);
 });
 
 test('給 AI 的說明：算在別人底下的動作不單獨列，紀錄算在本尊上，最後多一段哪些名稱是同一個動作；沒有其他名稱的人沒有那一段', async () => {
@@ -419,11 +422,23 @@ test('logNote：動作可以寫其他名稱，或它底下那個本尊的 id／�
   await assert.rejects(A.logNote(s, { date: '2026-12-09', items: [{ exercise: '沒有的', note: 'x' }] }), e => e.code === 'not-found');
 });
 
+test('bestGroupOf：照同義詞表的列；先找本尊（sameAs），動作庫沒有的看名稱，都沒有就是動作自己', () => {
+  const lib = [{ id: 'squat', name: '深蹲' }, { id: 'bs', name: 'Back Squat' }, { id: 'mine', name: '我的深蹲', sameAs: 'squat' }, { id: 'odd', name: '奇怪的動作' }, { id: 'own', name: '自創', key: 'ex_0123456789' }];
+  const g = N.bestGroupOf(lib);
+  assert.equal(g('squat', '深蹲'), 'ex_41a4ea47d3');
+  assert.equal(g('bs', 'Back Squat'), 'ex_41a4ea47d3');
+  assert.equal(g('mine', '我的深蹲'), 'ex_41a4ea47d3');
+  assert.equal(g('odd', '奇怪的動作'), 'odd');
+  assert.equal(g('own', '自創'), 'ex_0123456789');
+  assert.equal(g('gone', '背蹲舉'), 'ex_41a4ea47d3');
+  assert.equal(g('gone', '沒有這個'), 'gone');
+});
+
 test('這個檔案不用 Node 專有的東西，也不從別的檔案拿東西', () => {
   const src = readFileSync(new URL('../lib/exercise-names.mjs', import.meta.url), 'utf8');
   assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), []);
   assert.ok(!/\b(process|require|Buffer|__dirname)\b|node:/.test(src));
-  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
+  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'bestGroupOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
 });
 
 /* ---------- 示範影片（YouTube） ---------- */

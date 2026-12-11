@@ -1704,6 +1704,8 @@
  "每 500 公尺最快": "Fastest per 500 m",
  "{0} 公斤 × {1} {2}": "{0} kg × {1} {2}",
  "- {0}　{1}　{2}": "- {0}  {1}  {2}",
+ "（也算：{0}）": " (also: {0})",
+ "- {0}{1}　{2}　{3}": "- {0}{1}  {2}  {3}",
  "訓練動作（單獨一組最好的一次）": "Training exercises (best single set)",
  "（還沒有可以算個人最佳的紀錄）": "(No records to work out personal bests from yet)",
  "內容是空的。請貼上 AI 產生的課表，或選擇 .json 檔案。": "It's empty. Paste the plan the AI made, or choose a .json file.",

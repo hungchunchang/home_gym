@@ -775,8 +775,8 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const BM = await import(pathToFileURL(path.join(LIB, 'bests.mjs')).href);
   const recsOf = async (u, st) => (await rawList(`users/${u}/${st}`)).map(d => JSON.parse(d.f.d));
   const bWalk = await run('bao', ['activities', 'add', file('bao-walk.json', [{ type: 'walking', date: F(-1), durationSec: 1500, distanceM: 2000 }, { type: 'walking', date: F(-4), durationSec: 1500, distanceM: 2000 }])]);
-  const anActs = await recsOf(an.uid, 'activities'), anLogsB = await recsOf(an.uid, 'logs'), wantB = BM.bestsOf({ logs: anLogsB, activities: anActs });
-  const baoWant = BM.bestsOf({ logs: await recsOf(bao.uid, 'logs'), activities: await recsOf(bao.uid, 'activities') });
+  const anActs = await recsOf(an.uid, 'activities'), anLogsB = await recsOf(an.uid, 'logs'), wantB = BM.bestsOf({ logs: anLogsB, activities: anActs, groupOf: EXN.bestGroupOf(await recsOf(an.uid, 'exercises')) });
+  const baoWant = BM.bestsOf({ logs: await recsOf(bao.uid, 'logs'), activities: await recsOf(bao.uid, 'activities'), groupOf: EXN.bestGroupOf(await recsOf(bao.uid, 'exercises')) });
   const urls = m => P.log.slice(m).map(q => q.method + ' ' + q.url), rowB = (j, type, key) => ((((j || {}).activities || []).find(g => g.type === type) || { rows: [] }).rows.find(x => x.key === key) || null);
   let bm = P.log.length;
   const bj = await run('an', ['bests']), bjUrls = urls(bm), bjWrites = commits(bm).length;
@@ -921,10 +921,10 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const ns = await run('mei', ['exercises', 'alias', '背蹲舉', '--not-same']), nsC = commits(m).length, backDoc2 = await exDoc('back-squat'), ns2 = await run('mei', ['exercises', 'alias', '背蹲舉', '--not-same']);
   const st2 = (await run('mei', ['bests', '--type', 'strength'])).json.strength.map(x => [x.exerciseId, x.name, x.logId, x.date]), ls3 = await run('mei', ['exercises']);
   check('N30 exercises alias --same-as says two entries of my library are one exercise: a single commit marks that one entry (sameAs) and rewrites no plan and no record; from then on bests, logs, day, summary, plans show and the prompt count the two as the one it points to (the name it was logged under stays in loggedAs; --v1 still exports what is stored), and the library lists one entry with the other under same; the reverse and "same as itself" are refused; a note can name the exercise by any of these names; --not-same puts everything back',
-    eq(sq(st0), [['back-squat', '背蹲舉', 'lmB', D(-5)], ['squat', '深蹲', 'lmA', D(-8)]])
+    eq(sq(st0), [['back-squat', '背蹲舉', 'lmB', D(-5)]])   // 深蹲和背蹲舉在同義詞表的同一列：還沒標成同一個，個人最佳就已經一起比
     && sa.code === 0 && eq(sa.json, { ok: true, changed: true, exercise: { id: 'back-squat', name: '背蹲舉', sameAs: { id: 'squat', name: '深蹲' } } }) && saC === 1 && eq(paths(saW), ['delete gone/exercises_back-squat', 'set exercises/back-squat']) && eq(backDoc.rec, { ...mEx.back, sameAs: 'squat' })
     && sa2.code === 0 && sa2.json.changed === false
-    && eq(sq(st1), [['squat', '深蹲', 'lmB', D(-5)]]) && sqBest.kind === 'weight' && sqBest.value === 50 && st1.length === st0.length - 1
+    && eq(sq(st1), [['squat', '深蹲', 'lmB', D(-5)]]) && sqBest.kind === 'weight' && sqBest.value === 50 && st1.length === st0.length
     && lgs.code === 0 && lB.items[0].exerciseId === 'squat' && lB.items[0].name === '深蹲' && lB.items[0].loggedAs === '背蹲舉' && lA.items[0].exerciseId === 'squat' && !('loggedAs' in lA.items[0])
     && sm.code === 0 && smEx.length === 1 && smEx[0].exerciseId === 'squat' && smEx[0].name === '深蹲' && smEx[0].times === 2 && smEx[0].lastDate === D(-5)
     && ls2.code === 0 && ls2.json.count === 5 && !ls2.json.exercises.some(e => e.id === 'back-squat') && eq(sqRow.same, [{ id: 'back-squat', name: '背蹲舉' }]) && ls2T.out.includes('- squat｜深蹲｜大腿前側、臀部｜也叫 背蹲舉\n')
