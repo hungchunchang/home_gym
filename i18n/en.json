@@ -1931,5 +1931,18 @@
  "{0} 公斤": "{0} kg",
  "（還沒有）": "(none yet)",
  "{0}　{1}": "{0}  {1}",
- "- {0} {1}　{2}": "- {0} {1}  {2}"
+ "- {0} {1}　{2}": "- {0} {1}  {2}",
+ "一段影片最大 95 MB": "A video can be up to 95 MB",
+ "雲端的影片空間滿了": "Your cloud video space is full",
+ "第幾組": "Which set",
+ "整個動作": "Whole exercise",
+ "傳送中…": "Sending…",
+ "已傳給{name}": "Sent to {name}",
+ "傳給{name}": "Send to {name}",
+ "刪除這段影片？": "Delete this video?",
+ "{name}那邊也會看不到。": "{name} won't see it either.",
+ "已刪除": "Deleted",
+ "教練的影片": "Coach's videos",
+ "{name}・{w}": "{name} · {w}",
+ "上傳影片": "Upload video"
 }

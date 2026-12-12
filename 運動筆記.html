@@ -370,7 +370,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .hx-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; padding: .6rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; text-decoration: none; color: var(--ink); }
 .hx-row:hover { border-color: var(--line-strong); }
 .hx-thumb { flex: none; width: 5rem; height: 3.15rem; border-radius: .42rem; background: #26302c; overflow: hidden; display: grid; place-items: center; color: #fff; }
-.hx-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hx-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .hx-thumb.none { background: transparent; border: 2px dashed var(--line-strong); color: var(--ink-2); font-size: .72rem; }
 .hx-name { flex: 1 1 11rem; min-width: 0; display: flex; flex-direction: column; }
 .hx-name b { font-size: 1.16rem; line-height: 1.3; }
@@ -394,7 +394,8 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .ex-card .ex-body { padding: .2rem 1rem 1rem; display: flex; flex-direction: column; gap: .45rem; }
 .thumb { position: relative; aspect-ratio: 16 / 9; background: #e3e6de; border-radius: .6rem; overflow: hidden; display: grid; place-items: center; color: var(--ink-2); font-size: .85rem; }
 .ex-card .thumb { border-radius: 0; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }   /* 直式影片：整個畫面都看得到，兩邊留底色，不放大裁切 */
+.thumb:not(.illus):has(> img) { background: #26302c; }
 a.thumb-link { display: block; text-decoration: none; }
 .thumb .thumb-n { position: absolute; right: .35rem; bottom: .35rem; background: rgba(0,0,0,.72); color: #fff; font-size: .74rem; font-weight: 700; padding: .05rem .45rem; border-radius: .4rem; }
 .ex-detail { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
@@ -463,7 +464,7 @@ a.chip { text-decoration: none; }
 .exd-tb { width: 5.2rem; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; border: 3px solid transparent; padding: 0; background: #e6e9e1; display: grid; place-items: center; cursor: pointer; }
 .exd-tb.on { border-color: var(--primary); }
 .exd-tb.dark { background: #26302c; }
-.exd-tb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.exd-tb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .exd-pl { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; }
 .exd-pl .ic { margin-left: 2px; }
 .ex-how { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
@@ -517,7 +518,7 @@ a.chip { text-decoration: none; }
 .dm-opt.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); box-shadow: inset 0 0 0 1px var(--primary); }
 .dm-ot { width: 100%; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; display: grid; place-items: center; background: #e6e9e1; color: var(--ink-2); }
 .dm-ot.dark { background: #26302c; }
-.dm-ot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dm-ot img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dm-use { position: absolute; top: .35rem; right: .35rem; z-index: 1; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; }
 .yt-off > .field, .yt-off > .yt-err { opacity: .55; }
 @media (max-width: 760px) {
@@ -719,7 +720,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-prog i { display: block; height: 100%; width: 0; background: #fff; }
 .rs-two { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #1b2220; }
 .rs-two > div { position: relative; background: #26302c; overflow: hidden; min-width: 0; min-height: 0; }
-.rs-two video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.rs-two video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .rs-acts { display: flex; align-items: center; gap: .6rem; width: 100%; flex-wrap: nowrap; }
 .rs-acts .sp { flex: 1; }
 .rs-acts .btn { min-height: 3rem; padding: .4rem 1rem; font-size: 1.05rem; white-space: nowrap; }
@@ -775,7 +776,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rvid-mark .ic { width: 15px; height: 15px; }
 .rrefl { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .6rem .7rem; border-radius: .9rem; background: var(--surface); border: 1px solid var(--line); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .rrefl-th { position: relative; flex: 0 0 auto; width: 8.5rem; aspect-ratio: 16 / 9; border-radius: .6rem; overflow: hidden; background: #26302c; display: grid; place-items: center; }
-.rrefl-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rrefl-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .rrefl-th .pl { position: relative; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; color: var(--ink); }
 .rrefl-th .pl .ic { margin-left: 3px; }
 .rrefl-th em { position: absolute; right: .3rem; bottom: .3rem; font-style: normal; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); border-radius: .4rem; padding: 0 .35rem; }
@@ -788,7 +789,12 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .nt-k .ic { width: 18px; height: 18px; }
 .nt-text { font-size: 1.12rem; line-height: 1.6; white-space: pre-line; margin: 0; overflow-wrap: anywhere; }
 .nt-th { position: relative; width: 11rem; aspect-ratio: 16 / 9; border-radius: .7rem; background: #26302c; display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; border: 0; padding: 0; cursor: pointer; }
-.nt-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nt-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cv-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .2rem; }
+.cv-prev { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 45vh; object-fit: contain; background: #151515; border-radius: var(--radius); }
+.cv-pick { display: flex; flex-direction: column; gap: .3rem; margin-top: .9rem; }
+.modal-foot.cv-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
+@media (max-width: 640px) { .modal-foot.cv-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .nt-th .pl { position: relative; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; color: var(--ink); }
 .nt-th .pl .ic { margin-left: 3px; }
 .nt-th em { position: absolute; right: .35rem; bottom: .35rem; font-style: normal; font-size: .8rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); border-radius: .4rem; padding: 0 .35rem; }
@@ -2340,6 +2346,25 @@ en: {
 "讀不到這個人的紀錄": "Can't load this person's records",
 "{label}（{n} 個邀請）": "{label} ({n} invitations)",
 "已經邀請過了": "Already invited",
+"一段影片最大 95 MB": "A video can be up to 95 MB",
+"雲端的影片空間滿了": "Your cloud video space is full",
+"這不是影片檔，請選擇影片。": "That's not a video file. Please choose a video.",
+"沒辦法加入這個影片": "Adding this video didn't work",
+"這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。": "This browser can't play this video file.\nIf it was taken on an iPhone, go to Settings → Camera → Formats, choose \"Most Compatible\" and record again, or convert the video to MP4 first.",
+"知道了": "Got it",
+"學生": "Students",
+"第幾組": "Which set",
+"整個動作": "Whole exercise",
+"第 {0} 組": "Set {0}",
+"傳送中…": "Sending…",
+"已傳給{name}": "Sent to {name}",
+"傳給{name}": "Send to {name}",
+"刪除這段影片？": "Delete this video?",
+"{name}那邊也會看不到。": "{name} won't see it either.",
+"刪除": "Delete",
+"已刪除": "Deleted",
+"{0}｜{recordedAt}": "{0} | {recordedAt}",
+"影片": "Video",
 "看{name}的紀錄": "See {name}'s records",
 "（我）": "(me)",
 "這週 {n} 天": "{n} days this week",
@@ -2397,10 +2422,8 @@ en: {
 "移出": "Remove",
 "刪除「{name}」？": "Delete \"{name}\"?",
 "每個人自己的紀錄和課表都會保留。": "Everyone's own records and plans are kept.",
-"刪除": "Delete",
 "已刪除「{name}」": "Deleted \"{name}\"",
 "教室設定": "Class settings",
-"學生": "Students",
 "（讀不到名字）": "(name unavailable)",
 "刪除教室": "Delete class",
 "儲存": "Save",
@@ -2487,14 +2510,8 @@ en: {
 "{0}. 跟著影片做：{name}": "{0}. Follow a video: {name}",
 "{it} 分鐘": "{it} min",
 "提醒：": "Note: ",
-"{0}｜{recordedAt}": "{0} | {recordedAt}",
 "聲音": "Voice",
-"影片": "Video",
-"這不是影片檔，請選擇影片。": "That's not a video file. Please choose a video.",
-"這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。": "This browser can't play this video file.\nIf it was taken on an iPhone, go to Settings → Camera → Formats, choose \"Most Compatible\" and record again, or convert the video to MP4 first.",
 "影片處理中，請稍等…": "Processing the video, please wait…",
-"沒辦法加入這個影片": "Adding this video didn't work",
-"知道了": "Got it",
 "影片已加入": "Video added",
 "沒有使用攝影機的權限。\n請在瀏覽器跳出的詢問按「允許」；如果沒有跳出來，請點網址列旁邊的攝影機圖示改成允許，再按「再試一次」。": "No permission to use the camera.\nPress \"Allow\" when the browser asks; if it doesn't ask, click the camera icon next to the address bar, change it to allow, then press \"Try again\".",
 "找不到攝影機。請確認電腦有攝影機，或改用「上傳影片檔」。": "No camera found. Check that the computer has a camera, or use \"Upload a video file\" instead.",
@@ -3140,7 +3157,6 @@ en: {
 "總時間": "Total time",
 "總秒數": "Total seconds",
 "總下數": "Total reps",
-"第 {0} 組": "Set {0}",
 "第 {0} 組{1}": "Set {0}{1}",
 "下數": "Reps",
 "第 {0} 組重量": "Set {0} weight",
@@ -3345,6 +3361,11 @@ en: {
 "下一次運動：{date}": "Next workout: {date}",
 "{a}：{t}": "{a}: {t}",
 "個人最佳：{0}": "Personal best: {0}",
+"教練的影片": "Coach's videos",
+"{name}・{w}": "{name} · {w}",
+"播放{0}的影片": "Play the video of {0}",
+"錄影": "Recording",
+"上傳影片": "Upload video",
 "{sets} 組{1}": "{sets} sets{1}",
 "做了幾下": "Reps done",
 "還沒有示範": "No demo yet",
@@ -3354,7 +3375,6 @@ en: {
 "訓練到的肌群": "Muscles worked",
 "，有練到": ", worked",
 "沒有寫訓練部位": "No body parts listed",
-"播放{0}的影片": "Play the video of {0}",
 "{name}，{i}，打開這一次看這個動作": "{name}, {i}, open this workout to see this exercise",
 "刪除這筆運動紀錄？": "Delete this activity record?",
 "{date}「{a}」的紀錄會永久刪除。": "The record of \"{a}\" on {date} will be permanently deleted.",
@@ -3710,7 +3730,6 @@ en: {
 "開始做動作時自動播放示範": "Play the demo automatically when an exercise starts",
 "超過一分鐘寫分鐘": "Minutes when over a minute",
 "都寫秒": "Always seconds",
-"錄影": "Recording",
 "錄影前倒數": "Countdown before recording",
 "不倒數": "None",
 "3 秒": "3 s",
@@ -4275,6 +4294,25 @@ ja: {
 "讀不到這個人的紀錄": "この人の記録を読み込めません",
 "{label}（{n} 個邀請）": "{label}（招待 {n} 件）",
 "已經邀請過了": "すでに招待しています",
+"一段影片最大 95 MB": "動画は 1 本 95 MB までです",
+"雲端的影片空間滿了": "クラウドの動画の容量がいっぱいです",
+"這不是影片檔，請選擇影片。": "動画ファイルではありません。動画を選んでください。",
+"沒辦法加入這個影片": "この動画を追加できませんでした",
+"這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。": "このブラウザーではこの動画ファイルを再生できません。\niPhone で撮った場合は、「設定 → カメラ → フォーマット」で「互換性優先」に変えて撮り直すか、先に MP4 に変換してください。",
+"知道了": "わかりました",
+"學生": "生徒",
+"第幾組": "何セット目",
+"整個動作": "種目全体",
+"第 {0} 組": "セット {0}",
+"傳送中…": "送信中…",
+"已傳給{name}": "{name}に送りました",
+"傳給{name}": "{name}に送る",
+"刪除這段影片？": "この動画を削除しますか？",
+"{name}那邊也會看不到。": "{name}からも見えなくなります。",
+"刪除": "削除",
+"已刪除": "削除しました",
+"{0}｜{recordedAt}": "{0}｜{recordedAt}",
+"影片": "動画",
 "看{name}的紀錄": "{name}の記録を見る",
 "（我）": "（自分）",
 "這週 {n} 天": "今週 {n} 日",
@@ -4332,10 +4370,8 @@ ja: {
 "移出": "外す",
 "刪除「{name}」？": "「{name}」を削除しますか？",
 "每個人自己的紀錄和課表都會保留。": "一人ひとりの記録とメニューはそのまま残ります。",
-"刪除": "削除",
 "已刪除「{name}」": "「{name}」を削除しました",
 "教室設定": "教室の設定",
-"學生": "生徒",
 "（讀不到名字）": "（名前を読み込めません）",
 "刪除教室": "教室を削除",
 "儲存": "保存",
@@ -4422,14 +4458,8 @@ ja: {
 "{0}. 跟著影片做：{name}": "{0}. 動画に合わせて：{name}",
 "{it} 分鐘": "{it} 分",
 "提醒：": "注意：",
-"{0}｜{recordedAt}": "{0}｜{recordedAt}",
 "聲音": "音声",
-"影片": "動画",
-"這不是影片檔，請選擇影片。": "動画ファイルではありません。動画を選んでください。",
-"這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。": "このブラウザーではこの動画ファイルを再生できません。\niPhone で撮った場合は、「設定 → カメラ → フォーマット」で「互換性優先」に変えて撮り直すか、先に MP4 に変換してください。",
 "影片處理中，請稍等…": "動画を処理しています。少々お待ちください…",
-"沒辦法加入這個影片": "この動画を追加できませんでした",
-"知道了": "わかりました",
 "影片已加入": "動画を追加しました",
 "沒有使用攝影機的權限。\n請在瀏覽器跳出的詢問按「允許」；如果沒有跳出來，請點網址列旁邊的攝影機圖示改成允許，再按「再試一次」。": "カメラを使う許可がありません。\nブラウザーに聞かれたら「許可」を押してください。表示されない場合は、アドレスバーの横のカメラのアイコンから許可に変えて、「もう一度」を押してください。",
 "找不到攝影機。請確認電腦有攝影機，或改用「上傳影片檔」。": "カメラが見つかりません。パソコンにカメラがあるか確認するか、「動画ファイルをアップロード」を使ってください。",
@@ -5075,7 +5105,6 @@ ja: {
 "總時間": "合計時間",
 "總秒數": "合計秒数",
 "總下數": "合計回数",
-"第 {0} 組": "セット {0}",
 "第 {0} 組{1}": "{0} セット目{1}",
 "下數": "回数",
 "第 {0} 組重量": "{0} セット目の重さ",
@@ -5280,6 +5309,11 @@ ja: {
 "下一次運動：{date}": "次の運動：{date}",
 "{a}：{t}": "{a}：{t}",
 "個人最佳：{0}": "自己ベスト：{0}",
+"教練的影片": "コーチの動画",
+"{name}・{w}": "{name}・{w}",
+"播放{0}的影片": "{0}の動画を再生",
+"錄影": "録画",
+"上傳影片": "アップロード",
 "{sets} 組{1}": "{sets} セット{1}",
 "做了幾下": "やった回数",
 "還沒有示範": "まだお手本がありません",
@@ -5289,7 +5323,6 @@ ja: {
 "訓練到的肌群": "鍛えた筋肉",
 "，有練到": "、鍛えた",
 "沒有寫訓練部位": "鍛える部位が書かれていません",
-"播放{0}的影片": "{0}の動画を再生",
 "{name}，{i}，打開這一次看這個動作": "{name}、{i}、このトレーニングを開いてこの動作を見る",
 "刪除這筆運動紀錄？": "この運動の記録を削除しますか？",
 "{date}「{a}」的紀錄會永久刪除。": "{date}の「{a}」の記録は完全に削除されます。",
@@ -5645,7 +5678,6 @@ ja: {
 "開始做動作時自動播放示範": "動作を始めるときにお手本を自動再生",
 "超過一分鐘寫分鐘": "1 分を超えたら分で",
 "都寫秒": "いつも秒で",
-"錄影": "録画",
 "錄影前倒數": "録画前のカウントダウン",
 "不倒數": "なし",
 "3 秒": "3 秒",
@@ -8163,7 +8195,7 @@ async function cloudAuth(u) {
   const was = u && cloud.seen && cloud.seen.uid === u.uid ? cloud.seen : null;   // 同一個人：家人先沿用上次看到的，讀到新的再換
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
-    sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null });
+    sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map() });
   cloud.cache.clear(); statsState.who = null;
   if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
@@ -8354,7 +8386,8 @@ async function cloudSyncRun() {
     if (!training && Date.now() - cloud.peopleAt > 300000) await cloudPeople().then(() => { cloud.roomsErr = null; cloudPaint(); }, e => console.error(e));   // 教室和邀請：五分鐘以上沒看就順便看一次
     const pulled = training ? false : await cloudPull();
     const got = training ? 0 : await cloudInbox().catch(e => { console.error(e); return 0; });   // 教練指派過來的課表
-    const changed = pulled || got > 0;
+    const cv = training ? false : await cloudCoachv().catch(e => { console.error(e); return false; });   // 教練傳過來的影片
+    const changed = pulled || got > 0 || cv;
     const wrote = await cloudPush();
     cloud.lastSync = nowISO(); cloud.err = null; cloud.tries = 0;
     if (changed) folderSoon();
@@ -8520,11 +8553,16 @@ async function cloudProfile() {
 async function cloudPerson(uid) {
   const hit = cloud.cache.get(uid);
   if (hit && Date.now() - hit.at < 120000) return hit;
-  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map() };
+  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map(), coachv: new Map() };
   for (const st of ['exercises', 'logs', 'activities', 'notes']) {
     const snap = await cloudWait(getDocs(collection(cloud.db, 'users', uid, st)));
     for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null) out[st].set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } }
   }
+  // 我傳給他的影片（我是他的教練的話）。別人傳的、家人都看不到
+  if (coachRoomOf(uid)) try {
+    const { query, where } = cloud.fb, snap = await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'coachv'), where('from', '==', cloud.user.uid))));
+    for (const d of snap.docs) { const v = cvOf(d.id, d.data(), uid); if (v) out.coachv.set(v.id, v); }
+  } catch (e) { console.error(e); }
   cloud.cache.set(uid, out);
   return out;
 }
@@ -8586,6 +8624,106 @@ async function roomDo(fn, okMsg) {
   if (okMsg) toast(okMsg);
   if (/^#\/(rooms|family)$/.test(location.hash)) refresh();
   return true;
+}
+/* ---------- 教練傳給學生的影片（D47） ----------
+   教練看學生某一天的紀錄、選一個動作，錄影或選一段影片，挑第幾組，傳給學生。
+   users/{學生}/coachv/{id} = { from, fromName, room, d, _u, _s }；d 是 { exerciseId, date, logId, set, durationSec, thumb, mime, size, at }。
+   檔案放在教練的雲端空間，/api/coachv/{學生}/{id} 放、拿、刪（server/lib/videos.mjs）。只有那位學生和傳的教練看得到，家人、同學都看不到；
+   只有傳的教練刪得掉；學生退出教室，影片照樣留著 */
+const cvApi = (stu, id) => '/api/coachv/' + encodeURIComponent(stu) + '/' + encodeURIComponent(id);
+function cvOf(id, x, stu) {
+  let d = null; try { d = JSON.parse(x.d); } catch (e) { /* 壞掉的那一筆跳過 */ }
+  if (!d || typeof d !== 'object' || typeof d.exerciseId !== 'string' || typeof d.date !== 'string') return null;
+  return { id, stu, from: str(x.from), fromName: str(x.fromName).slice(0, 40) || $t('教練'), room: str(x.room), exerciseId: d.exerciseId, date: d.date, logId: d.logId == null ? null : String(d.logId),
+    set: Number.isInteger(d.set) && d.set > 0 ? d.set : null, durationSec: Number.isFinite(d.durationSec) ? d.durationSec : null, thumb: typeof d.thumb === 'string' && d.thumb.startsWith('data:image/') ? d.thumb : null, at: str(d.at) };
+}
+/* 學生這邊：別的教練傳給我的影片（同步的時候讀）。有變的話回傳 true */
+async function cloudCoachv() {
+  if (cloud.state !== 'in' || !cloud.member) return false;
+  const { collection, getDocs } = cloud.fb, u = cloud.user;
+  const snap = await cloudWait(getDocs(collection(cloud.db, 'users', u.uid, 'coachv')));
+  if (cloud.user !== u) return false;
+  const m = new Map();
+  for (const d of snap.docs) { const v = cvOf(d.id, d.data(), u.uid); if (v) m.set(v.id, v); }
+  const was = cloud.coachv || new Map(), same = was.size === m.size && [...m.keys()].every(k => was.has(k));
+  cloud.coachv = m;
+  return !same;
+}
+/* 我是教練、這個人是我教室裡的學生：那一個教室（沒有就是 null） */
+const coachRoomOf = stu => { const me = cloudMe(); return (cloud.rooms || []).find(r => r.coach === me && r.id !== 'family' && Array.isArray(r.members) && r.members.includes(stu)) || null; };
+const personName = u => { const p = (cloud.people || []).find(x => x.uid === u); return p && p.name ? p.name : ''; };
+/* 縮圖縮小一點（放在文件裡，直式的也是整張） */
+function cvThumb(src) {
+  return new Promise(res => {
+    if (!src) { res(null); return; }
+    const im = new Image();
+    im.onload = () => { try { const k = Math.min(1, 240 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.7)); } catch (e) { res(null); } };
+    im.onerror = () => res(null); im.src = src;
+  });
+}
+async function coachSend(stu, room, log, it, blob, probe, set) {
+  const { doc, setDoc, deleteDoc, serverTimestamp } = cloud.fb, me = cloud.user;
+  const id = uid('cv'), thumb = await cvThumb(probe.thumb);
+  const d = JSON.stringify({ exerciseId: it.exerciseId, date: log.date, logId: log.id == null ? null : String(log.id), set: set || null, durationSec: probe.duration ? Math.round(probe.duration) : null, thumb, mime: blob.type || 'video/mp4', size: blob.size, at: nowISO() });
+  const ref = doc(cloud.db, 'users', stu, 'coachv', id);
+  await cloudWait(setDoc(ref, { from: me.uid, fromName: cloudMyName(), room: room.id, d, _u: Date.now(), _s: serverTimestamp() }));
+  let res = null;
+  try { res = await fetch(cvApi(stu, id), { method: 'PUT', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': blob.type || 'video/mp4' }, body: blob }); } catch (e) { /* 下面當成連不上 */ }
+  if (!res || !res.ok) {
+    await cloudWait(deleteDoc(ref)).catch(e => console.error(e));
+    if (res && res.status === 401) cloudAsk();
+    throw new Error(!res ? $t('連不上雲端') : res.status === 413 ? $t('一段影片最大 95 MB') : res.status === 507 ? $t('雲端的影片空間滿了') : $t('雲端回應 {status}', { status: res.status }));
+  }
+  return cvOf(id, { from: me.uid, fromName: cloudMyName(), room: room.id, d }, stu);
+}
+/* 錄影（手機直接開相機）或選一段影片 → 預覽、挑第幾組 → 傳給學生 */
+function pickVideoFor(camera) {
+  return new Promise(res => {
+    const inp = h('input', { type: 'file', accept: 'video/*', hidden: true, ...(camera ? { capture: 'environment' } : {}) });
+    inp.addEventListener('change', () => { const f = inp.files[0] || null; inp.remove(); res(f); });
+    inp.addEventListener('cancel', () => { inp.remove(); res(null); });
+    addKids(document.body, inp); inp.click();
+  });
+}
+async function openCoachSend(stu, room, log, it, camera, file = null) {
+  file = file || await pickVideoFor(camera);
+  if (!file) return;
+  if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv|3gp)$/i.test(file.name || '')) { toast($t('這不是影片檔，請選擇影片。'), 'err'); return; }
+  const blob = !file.type || file.type === 'video/quicktime' ? new Blob([file], { type: 'video/mp4' }) : file;
+  const probe = await probeVideo(blob);
+  if (!probe.ok) { await confirmDialog({ title: $t('沒辦法加入這個影片'), message: $t('這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。'), okText: $t('知道了'), cancelText: $t('關閉') }); return; }
+  const name = personName(stu) || $t('學生'), url = URL.createObjectURL(blob);
+  const n = (it.sets || []).length, sel = h('select', { class: 'input', 'aria-label': $t('第幾組') },
+    h('option', { value: '0' }, $t('整個動作')), Array.from({ length: n }, (_, i) => h('option', { value: String(i + 1) }, $t('第 {0} 組', { 0: i + 1 }))));
+  const video = h('video', { class: 'cv-prev', src: url, controls: true, playsinline: true, muted: true, preload: 'metadata' });
+  let busy = false;
+  const send = async () => {
+    if (busy) return; busy = true; ok.disabled = true; cancel.disabled = true;
+    toast($t('傳送中…'), 'ok', 2500);
+    try { const v = await coachSend(stu, room, log, it, blob, probe, Number(sel.value) || null); const hit = cloud.cache.get(stu); if (hit) { hit.coachv = hit.coachv || new Map(); hit.coachv.set(v.id, v); } m.close(); toast($t('已傳給{name}', { name })); refresh(); }
+    catch (e) { console.error(e); busy = false; ok.disabled = false; cancel.disabled = false; toast((e && e.message) || String(e), 'err', 6000); }
+  };
+  const cancel = B('btn-line btn-lg', $t('取消'), () => m.close()), ok = B('btn-primary btn-lg', $t('傳給{name}', { name }), send);
+  const m = openModal({ title: $t('傳給{name}', { name }), body: h('div', null, video, h('label', { class: 'cv-pick' }, h('span', { class: 'label' }, $t('第幾組')), sel)), actions: [cancel, ok],
+    onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } video.removeAttribute('src'); URL.revokeObjectURL(url); } });
+  m.foot.classList.add('cv-foot');
+}
+/* 放教練傳的影片。傳的教練可以刪掉 */
+function openCoachVideo(v) {
+  const ex = DS.exercises.get(v.exerciseId), mine = v.from === cloudMe();
+  const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, src: cvApi(v.stu, v.id) });
+  const del = async () => {
+    if (!await confirmDialog({ title: $t('刪除這段影片？'), message: $t('{name}那邊也會看不到。', { name: personName(v.stu) || $t('學生') }), okText: $t('刪除'), danger: true })) return;
+    try {
+      let res = null; try { res = await fetch(cvApi(v.stu, v.id), { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* 下面 */ }
+      if (!res || (!res.ok && res.status !== 404)) throw new Error($t('連不上雲端'));
+      const { doc, deleteDoc } = cloud.fb; await cloudWait(deleteDoc(doc(cloud.db, 'users', v.stu, 'coachv', v.id)));
+      const hit = cloud.cache.get(v.stu); if (hit && hit.coachv) hit.coachv.delete(v.id);
+      m.close(); toast($t('已刪除')); refresh();
+    } catch (e) { console.error(e); toast((e && e.message) || String(e), 'err', 6000); }
+  };
+  const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: ex ? ex.name : $t('影片'), recordedAt: fmtDate(v.date) }), wide: true, body: h('div', { class: 'vp-stage' }, video),
+    actions: mine ? [B('btn-ghost danger btn-lg', $t('刪除'), del)] : [], onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
 }
 /* 舊的「家人」教室（rooms/family，大家互相看得到）：以前的版本從家人名單開的。裡面的人兩兩變成家人，搬好就收掉（見 cloudPeople） */
 const isOldFam = r => !!r && r.id === 'family' && r.open === true;
@@ -13464,6 +13602,21 @@ function viewStats(root) {
     const ex = DS.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
     const mu = musclesOf(it.exerciseId, it), srcs = illusSrcs(ex);
     const sec = (title, ...kids) => h('section', { class: 'rsec' }, h('h3', null, title), kids);
+    /* 教練的影片（D47）：學生看自己的紀錄、教練看自己教室裡學生的紀錄才有；教練底下「錄影｜上傳影片」 */
+    const coachSec = () => {
+      if (!log || !CLOUD_OK || cloud.state !== 'in' || !cloud.member || it.unnamed) return null;
+      const stu = ro ? statsState.who : cloudMe(), room = ro ? coachRoomOf(stu) : null, src = ro ? peek && peek.coachv : cloud.coachv;
+      const vs = [...((src && src.values()) || [])].filter(v => v.date === log.date && v.exerciseId === it.exerciseId && (v.logId == null || log.id == null || v.logId === String(log.id)))
+        .sort((a, b) => (a.set || 0) - (b.set || 0) || a.at.localeCompare(b.at));
+      if (!vs.length && !room) return null;
+      return sec($t('教練的影片'), vs.length ? h('div', { class: 'nt-rp' }, vs.map(v => {
+        const w = v.set ? $t('第 {0} 組', { 0: v.set }) : '', label = ro ? w : w ? $t('{name}・{w}', { name: v.fromName, w }) : v.fromName;
+        return h('div', { class: 'nt-rpi' }, label ? h('span', { class: 'nt-rpw' }, label) : null, noteK('video'),
+          h('button', { class: 'nt-th', type: 'button', 'aria-label': $t('播放{0}的影片', { 0: label }), onclick: () => openCoachVideo(v) },
+            v.thumb ? h('img', { src: v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), v.durationSec ? h('em', null, fmtClock(v.durationSec)) : null));
+      })) : null,
+        room ? h('div', { class: 'cv-btns' }, B('btn-line', $t('錄影'), () => openCoachSend(stu, room, log, it, true)), B('btn-line', $t('上傳影片'), () => openCoachSend(stu, room, log, it, false))) : null);
+    };
     let yd = null;
     const demo = ytDemo(ex);   // 示範影片（YouTube）：有的話示範放它（按了才播），不能在這裡播就換回示意照片
     if (demo) { yd = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null }); vps.push(yd); }
@@ -13474,6 +13627,7 @@ function viewStats(root) {
       h('div', { class: 'rpanel-scroll' },
         sec($t('做了幾下'), h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, $t('第 {0} 組', { 0: i + 1 })),
           h('b', null, setTimed(it, x) ? secText(x.durationSec) : $t('{reps} 下', { reps: fmtNum(x.reps) })), h('span', null, x.weightKg ? `${fmtW(x.weightKg)}` : ''))))),
+        coachSec(),
         sec($t('示範'), yd ? [yd.el, demo.title || ytSeg(demo) ? h('div', { class: 'yt-title' }, demo.title ? h('b', null, demo.title) : null, ytSeg(demo) ? h('span', { class: 'muted' }, ytSeg(demo)) : null) : null]
           : srcs.length ? illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null, ex.description ? h('p', null, ex.description) : null,
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
