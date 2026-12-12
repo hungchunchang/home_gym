@@ -1629,12 +1629,12 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .cl-who { flex-direction: row; flex-wrap: wrap; gap: .5rem 1.4rem; }
 .cl-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .cl-it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .8rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); }
-.cl-nums { display: grid; grid-template-columns: repeat(3, 6.6rem); gap: .4rem; }
+.cl-nums { display: grid; grid-template-columns: repeat(3, auto); gap: .4rem .9rem; }
 .cl-n { display: flex; align-items: center; gap: .3rem; }
 .cl-n .input { width: 4.2rem; padding: .35rem .4rem; text-align: center; }
 .cl-n span { font-size: .86rem; color: var(--ink-2); white-space: nowrap; }
 @media (max-width: 560px) { .cl-it { grid-template-columns: 1fr; } .cl-nums { grid-template-columns: repeat(3, 1fr); } }
-.cl-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .6rem 0 .2rem; }
+.cl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: .6rem; margin: .6rem 0 .2rem; }   /* 放不下兩顆一樣寬的就上下各一顆 */
 .asg-who .check { align-items: center; }
 .asg-who .check input { margin: 0; }
 .asg-date { display: flex; align-items: center; gap: .6rem; }
