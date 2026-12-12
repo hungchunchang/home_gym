@@ -305,6 +305,26 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   await del(C, 'users/uS2/inbox/c');
   await set(O, 'family/main', { owner: 'uO', emails: EMAILS });
 
+  // ---------- W. 教練正在即時看（users/{學生}/watch/{教練}，D48） ----------
+  const watch = (o = {}) => ({ room: 'r1', name: '王教練', _s: STAMP, ...o });
+  yes('W1 the coach marks that they are watching a joined student', await set(C, 'users/uS2/watch/uC', watch()));
+  no('W2 not without the server time', await set(C, 'users/uS2/watch/uC', watch({ _s: 1 })));
+  no('W3 not under another person\'s id', await set(C, 'users/uS2/watch/uO', watch()));
+  no('W4 not for someone invited who has not joined', await set(C, 'users/uS3/watch/uC', watch()));
+  no('W5 not through a classroom that is not theirs', await set(S1, 'users/uS2/watch/uS1', watch({ name: 'x' })));
+  no('W6 extra fields are refused', await set(C, 'users/uS2/watch/uC', watch({ extra: 1 })));
+  no('W7 the student cannot write one', await set(S2, 'users/uS2/watch/uC', watch()));
+  yes('W8 the student reads it', await get(S2, 'users/uS2/watch/uC'));
+  r = await list(S2, 'users/uS2/watch');
+  check('W9 the student lists who is watching', r.ok && JSON.stringify(ids(r)) === '["uC"]', { st: r.st, ids: ids(r) });
+  yes('W10 the coach reads their own', await get(C, 'users/uS2/watch/uC'));
+  no('W11 a classmate cannot read it', await get(S1, 'users/uS2/watch/uC'));
+  no('W12 nor list it', await list(S1, 'users/uS2/watch'));
+  no('W13 nor can the coach list the whole collection', await list(C, 'users/uS2/watch'));
+  yes('W14 the coach removes it when they stop watching', await del(C, 'users/uS2/watch/uC'));
+  await set(C, 'users/uS2/watch/uC', watch());
+  yes('W15 the student can remove it too', await del(S2, 'users/uS2/watch/uC'));
+
   // ---------- K. 一次寫很多筆（規則裡查別的文件有次數上限，確認平常的批次不會撞到） ----------
   const many = (tok, docs) => commit(tok, docs.map(([p, data]) => ({ set: p, data })));
   // 原本是「400 筆一次送」。新的伺服器一次最多 60 筆（免費方案每個請求的資料庫查詢次數有限），網頁本來就是 40 筆送一次，所以改成照網頁的送法：400 筆分 10 次

@@ -252,6 +252,28 @@ body.rest-mode { background: var(--rest-bg); }
 .badge.warn { background: var(--warn-soft); color: var(--warn-ink); }
 .badge.blue { background: var(--primary-soft); color: var(--primary-dark); }
 .badge.gray { background: #ecebe6; color: var(--ink-2); }
+/* 教練即時看學生訓練 */
+.tr.lv { min-height: 0; }
+.lv-who { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.lv .tr-split { padding: .6rem 0 1.5rem; align-items: flex-start; }
+.lv .tr-media { flex: 1 1 22rem; }
+.lv .tr-panel { flex: 1 1 19rem; }
+.lv .tr-set { font-size: clamp(2.8rem, 8vh, 4.2rem); }
+.lv-who b { font-size: 1.6rem; }
+.lv-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; margin-right: .1rem; animation: lv-pulse 1.6s ease-in-out infinite; }
+@keyframes lv-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .lv-dot { animation: none; } }
+.lv-prog { padding: .9rem 0 .2rem; }
+.lv-media { border-radius: 1.15rem; overflow: hidden; background: #fff; }
+.lv-media .illus2 { margin: 0; }
+.lv-blank { min-height: 14rem; display: grid; place-items: center; color: var(--ink-2); font-size: 1.3rem; }
+.lv-none { min-height: 40vh; justify-content: center; }
+.lv-rest { display: flex; flex-direction: column; gap: .5rem; }
+.lv-sets { flex-wrap: wrap; overflow: visible; }
+.lv-btns, .lv-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+.lv-btns .btn { gap: .45rem; }
+div.fam-card > .lv-acts { align-self: stretch; }
+.tr-top .lv-watch { font-size: 1rem; padding: .3rem .8rem; }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
 .note-box { background: #e6e9e1; border-radius: .65rem; padding: .6rem .9rem; }
 .empty { text-align: center; padding: 2.6rem 1.25rem; }
@@ -2365,6 +2387,26 @@ en: {
 "已刪除": "Deleted",
 "{0}｜{recordedAt}": "{0} | {recordedAt}",
 "影片": "Video",
+"{name}在看": "{name} is watching",
+"看不到這個人的訓練": "Can't see this person's workout",
+"回到教室": "Back to classes",
+"{w} × {reps} 下": "{w} × {reps}",
+"訓練中": "Training now",
+"沒有在訓練": "Not training",
+"{name}現在沒有在訓練": "{name} isn't training right now",
+"{name}的示意照片": "Illustration of {name}",
+"共 {0} 組": "{0} sets in all",
+"倒數": "Countdown",
+"已經做了": "Done so far",
+"休息": "Rest",
+"第 {n} 組做完了": "Set {n} done",
+"還剩": "Left",
+"做完了": "Done",
+"{n} 組": "{n} sets",
+"準備第 {0} 組": "Ready for set {0}",
+"錄影": "Recording",
+"上傳影片": "Upload video",
+"動作 {0} / {items}": "Exercise {0} / {items}",
 "看{name}的紀錄": "See {name}'s records",
 "（我）": "(me)",
 "這週 {n} 天": "{n} days this week",
@@ -2401,6 +2443,7 @@ en: {
 "分享邀請": "Share the invitation",
 "分享「{name}」的邀請": "Share the invitation to \"{name}\"",
 "邀請你加入「{name}」｜{SHARE_APP}": "You're invited to \"{name}\" | {SHARE_APP}",
+"即時看": "Watch live",
 "我在「{SHARE_APP}」開了教室「{name}」，邀請你一起運動。\n用我邀請的那個 Google 帳號登入，就會看到邀請：\n{2}": "I started the class \"{name}\" on {SHARE_APP} and I'd like you to exercise with us.\nSign in with the Google account I invited and you'll see the invitation:\n{2}",
 "我在「{SHARE_APP}」邀請你當家人，我們可以互相看到運動的進度。\n打開這個連結，用你的 Google 帳號登入，就可以接受邀請（7 天內有效，只能用一次）：\n{url}": "I'm inviting you to be family on {SHARE_APP}, so we can see each other's progress.\nOpen this link and sign in with your Google account to accept (valid for 7 days, one use only):\n{url}",
 "邀請訊息": "Invitation message",
@@ -2465,7 +2508,6 @@ en: {
 "正常速度": "Normal speed",
 "慢一點": "A bit slower",
 "慢動作": "Slow motion",
-"{name}的示意照片": "Illustration of {name}",
 "示意照片": "Illustration",
 "　還沒有自己的影片筆記": "  No video notes of your own yet",
 "這個動作還沒有影片筆記": "No video notes for this exercise yet",
@@ -2631,7 +2673,6 @@ en: {
 "熱身": "Warm-up",
 "間歇": "Interval",
 "恢復": "Recovery",
-"休息": "Rest",
 "緩和": "Cool-down",
 "配速 {0}／公里": "Pace {0}/km",
 "心率 {0}": "HR {0}",
@@ -2641,7 +2682,6 @@ en: {
 "坡度 {0}%": "{0}% incline",
 "・": " · ",
 "按圈數鍵換下一步": "Press lap for the next step",
-"做完了": "Done",
 "還沒做": "Not done yet",
 "重複 {0} 次": "Repeat {0} times",
 "自動排日期：日期有問題，先跳過": "Auto-scheduling: the date has a problem; skipped for now",
@@ -3167,15 +3207,12 @@ en: {
 "{n} 組，{1}{2}{3}": "{n} sets, {1}{2}{3}",
 "每組 ": "each ",
 "找不到這次訓練。": "Can't find this workout.",
-"動作 {0} / {items}": "Exercise {0} / {items}",
 "先停在這裡": "Pause here",
 "全部動作": "All exercises",
 "錄影中": "Recording",
 "錄這一組": "Record this set",
 "我上次錄的": "My last recording",
 "我錄的": "My recording",
-"倒數": "Countdown",
-"已經做了": "Done so far",
 "做完這一組": "Finish this set",
 "按錯了，取消這一組": "Oops, cancel this set",
 "開始熱身 {0}": "Start warm-up {0}",
@@ -3183,11 +3220,9 @@ en: {
 "跳過這個動作": "Skip this exercise",
 "熱身 {0}": "Warm-up {0}",
 "共 {0} 組熱身": "{0} warm-up sets",
-"共 {0} 組": "{0} sets in all",
 "看文字說明": "Read the instructions",
 "相機沒有打開": "The camera isn't on",
 "上次": "Last time",
-"{w} × {reps} 下": "{w} × {reps}",
 "估計最大": "Est. max",
 "排法": "Set scheme",
 "照課表": "As planned",
@@ -3364,8 +3399,6 @@ en: {
 "教練的影片": "Coach's videos",
 "{name}・{w}": "{name} · {w}",
 "播放{0}的影片": "Play the video of {0}",
-"錄影": "Recording",
-"上傳影片": "Upload video",
 "{sets} 組{1}": "{sets} sets{1}",
 "做了幾下": "Reps done",
 "還沒有示範": "No demo yet",
@@ -3476,7 +3509,6 @@ en: {
 "{0}，{1}": "{0}, {1}",
 " 組": " sets",
 "沒練到": "Not worked",
-"{n} 組": "{n} sets",
 "每個部位做了幾組": "Sets per body part",
 "少": "Few",
 "多": "Many",
@@ -4313,6 +4345,26 @@ ja: {
 "已刪除": "削除しました",
 "{0}｜{recordedAt}": "{0}｜{recordedAt}",
 "影片": "動画",
+"{name}在看": "{name}が見ています",
+"看不到這個人的訓練": "この人のトレーニングは見られません",
+"回到教室": "教室に戻る",
+"{w} × {reps} 下": "{w} × {reps} 回",
+"訓練中": "トレーニング中",
+"沒有在訓練": "トレーニングしていません",
+"{name}現在沒有在訓練": "{name}さんは今トレーニングしていません",
+"{name}的示意照片": "{name}のイラスト写真",
+"共 {0} 組": "全 {0} セット",
+"倒數": "カウントダウン",
+"已經做了": "できた数",
+"休息": "休み",
+"第 {n} 組做完了": "セット {n} 完了",
+"還剩": "残り",
+"做完了": "できました",
+"{n} 組": "{n} セット",
+"準備第 {0} 組": "セット {0} の準備",
+"錄影": "録画",
+"上傳影片": "アップロード",
+"動作 {0} / {items}": "動作 {0} / {items}",
 "看{name}的紀錄": "{name}の記録を見る",
 "（我）": "（自分）",
 "這週 {n} 天": "今週 {n} 日",
@@ -4349,6 +4401,7 @@ ja: {
 "分享邀請": "招待を共有",
 "分享「{name}」的邀請": "「{name}」への招待を共有",
 "邀請你加入「{name}」｜{SHARE_APP}": "「{name}」への招待｜{SHARE_APP}",
+"即時看": "ライブで見る",
 "我在「{SHARE_APP}」開了教室「{name}」，邀請你一起運動。\n用我邀請的那個 Google 帳號登入，就會看到邀請：\n{2}": "「{SHARE_APP}」で教室「{name}」を作りました。一緒に運動しましょう。\n招待した Google アカウントでログインすると、招待が表示されます：\n{2}",
 "我在「{SHARE_APP}」邀請你當家人，我們可以互相看到運動的進度。\n打開這個連結，用你的 Google 帳號登入，就可以接受邀請（7 天內有效，只能用一次）：\n{url}": "「{SHARE_APP}」で家族に招待します。お互いの運動の進み具合が見られるようになります。\nこのリンクを開いて Google アカウントでログインすると、招待を受けられます（7 日間有効、1 回だけ使えます）：\n{url}",
 "邀請訊息": "招待メッセージ",
@@ -4413,7 +4466,6 @@ ja: {
 "正常速度": "ふつうの速さ",
 "慢一點": "少しゆっくり",
 "慢動作": "スロー",
-"{name}的示意照片": "{name}のイラスト写真",
 "示意照片": "イラスト写真",
 "　還沒有自己的影片筆記": "　自分の動画ノートはまだありません",
 "這個動作還沒有影片筆記": "この動作の動画ノートはまだありません",
@@ -4579,7 +4631,6 @@ ja: {
 "熱身": "ウォームアップ",
 "間歇": "インターバル",
 "恢復": "リカバリー",
-"休息": "休み",
 "緩和": "クールダウン",
 "配速 {0}／公里": "ペース {0}／km",
 "心率 {0}": "心拍 {0}",
@@ -4589,7 +4640,6 @@ ja: {
 "坡度 {0}%": "傾斜 {0}%",
 "・": "・",
 "按圈數鍵換下一步": "ラップボタンで次へ",
-"做完了": "できました",
 "還沒做": "まだ",
 "重複 {0} 次": "{0} 回くり返す",
 "自動排日期：日期有問題，先跳過": "自動の日付入れ：日付に問題があるため、いったん飛ばします",
@@ -5115,15 +5165,12 @@ ja: {
 "{n} 組，{1}{2}{3}": "{n} セット、{1}{2}{3}",
 "每組 ": "1 セット ",
 "找不到這次訓練。": "このトレーニングが見つかりません。",
-"動作 {0} / {items}": "動作 {0} / {items}",
 "先停在這裡": "ここで中断",
 "全部動作": "すべての動作",
 "錄影中": "録画中",
 "錄這一組": "このセットを撮る",
 "我上次錄的": "前回撮ったもの",
 "我錄的": "撮ったもの",
-"倒數": "カウントダウン",
-"已經做了": "できた数",
 "做完這一組": "このセットを終える",
 "按錯了，取消這一組": "まちがい、このセットを取り消す",
 "開始熱身 {0}": "ウォームアップ {0} を始める",
@@ -5131,11 +5178,9 @@ ja: {
 "跳過這個動作": "この動作をスキップ",
 "熱身 {0}": "アップ {0}",
 "共 {0} 組熱身": "ウォームアップ {0} セット",
-"共 {0} 組": "全 {0} セット",
 "看文字說明": "説明を読む",
 "相機沒有打開": "カメラがオンになっていません",
 "上次": "前回",
-"{w} × {reps} 下": "{w} × {reps} 回",
 "估計最大": "推定最大",
 "排法": "セットの組み方",
 "照課表": "そのまま",
@@ -5312,8 +5357,6 @@ ja: {
 "教練的影片": "コーチの動画",
 "{name}・{w}": "{name}・{w}",
 "播放{0}的影片": "{0}の動画を再生",
-"錄影": "録画",
-"上傳影片": "アップロード",
 "{sets} 組{1}": "{sets} セット{1}",
 "做了幾下": "やった回数",
 "還沒有示範": "まだお手本がありません",
@@ -5424,7 +5467,6 @@ ja: {
 "{0}，{1}": "{0}、{1}",
 " 組": " セット",
 "沒練到": "未実施",
-"{n} 組": "{n} セット",
 "每個部位做了幾組": "部位ごとのセット数",
 "少": "少",
 "多": "多",
@@ -8059,7 +8101,7 @@ function cloudMark(st, k, v, del) {
   if (key === 'own/settings') { const t = JSON.stringify(syncSettings(v)); if (t === cloudSetSeen) return; cloudSetSeen = t; }   // 只改了只留在這台裝置的那幾項（給 AI 的需求、鏡頭、上次備份…）：不用傳
   cloud.dirty.set(key, del ? { u: Date.now(), del: true } : { u: Date.now() });
   clearTimeout(cloud.saveT); cloud.saveT = setTimeout(cloudSaveState, 300);
-  cloudSoon();
+  cloudSoon(key.startsWith('logs/') && document.body.classList.contains('in-train') ? 1000 : 2000);   // 訓練中：快一點傳上去，教練即時看的畫面跟得上
 }
 function cloudSoon(ms = 2000) { clearTimeout(cloud.pushT); cloud.pushT = setTimeout(() => { cloudSync().catch(e => console.error(e)); }, ms); }
 /* 現在可以重畫畫面嗎：有視窗開著、訓練進行中、正在編輯課表、正在打字的時候不行（重畫會把打到一半的東西洗掉） */
@@ -8196,7 +8238,7 @@ async function cloudAuth(u) {
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
     sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map() });
-  cloud.cache.clear(); statsState.who = null;
+  cloud.cache.clear(); cloud.live = null; statsState.who = null;
   if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
   if (cloud.auto === u.uid) {
@@ -8685,7 +8727,7 @@ function pickVideoFor(camera) {
     addKids(document.body, inp); inp.click();
   });
 }
-async function openCoachSend(stu, room, log, it, camera, file = null) {
+async function openCoachSend(stu, room, log, it, camera, file = null, cur = null) {   // cur：預先選第幾組（即時看的時候是學生正在做的那一組）
   file = file || await pickVideoFor(camera);
   if (!file) return;
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv|3gp)$/i.test(file.name || '')) { toast($t('這不是影片檔，請選擇影片。'), 'err'); return; }
@@ -8693,8 +8735,8 @@ async function openCoachSend(stu, room, log, it, camera, file = null) {
   const probe = await probeVideo(blob);
   if (!probe.ok) { await confirmDialog({ title: $t('沒辦法加入這個影片'), message: $t('這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。'), okText: $t('知道了'), cancelText: $t('關閉') }); return; }
   const name = personName(stu) || $t('學生'), url = URL.createObjectURL(blob);
-  const n = (it.sets || []).length, sel = h('select', { class: 'input', 'aria-label': $t('第幾組') },
-    h('option', { value: '0' }, $t('整個動作')), Array.from({ length: n }, (_, i) => h('option', { value: String(i + 1) }, $t('第 {0} 組', { 0: i + 1 }))));
+  const n = Math.max((it.sets || []).length, cur || 0), sel = h('select', { class: 'input', 'aria-label': $t('第幾組') },
+    h('option', { value: '0' }, $t('整個動作')), Array.from({ length: n }, (_, i) => h('option', { value: String(i + 1), ...(i + 1 === cur ? { selected: true } : {}) }, $t('第 {0} 組', { 0: i + 1 }))));
   const video = h('video', { class: 'cv-prev', src: url, controls: true, playsinline: true, muted: true, preload: 'metadata' });
   let busy = false;
   const send = async () => {
@@ -8724,6 +8766,140 @@ function openCoachVideo(v) {
   };
   const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: ex ? ex.name : $t('影片'), recordedAt: fmtDate(v.date) }), wide: true, body: h('div', { class: 'vp-stage' }, video),
     actions: mine ? [B('btn-ghost danger btn-lg', $t('刪除'), del)] : [], onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
+}
+/* ---------- 教練即時看學生訓練（D48） ----------
+   學生訓練的時候，那一次的紀錄（users/{學生}/logs/{id}，status: 'active'）本來就每改一下就同步上去（約兩秒）。
+   教練（只有學生所在教室的教練；家人、同學的畫面上沒有這個入口）打開 #/live/{學生}，每三秒讀一次「剛改過的紀錄」，畫出學生現在做到哪裡：
+   第幾個動作、第幾組、做組中／休息倒數／做完了、做過的每一組。下面「錄影｜上傳影片」直接傳給學生這次的這個動作（D47 的教練影片）。
+   教室頁每二十秒看一次每個學生有沒有在練（三十分鐘內有動過、還沒結束的那一次） */
+const LIVE_FRESH = 30 * 60000;
+/* 一個學生最近改過的紀錄（since：雲端時間，毫秒）。回傳 { logs: [紀錄], last: 讀到最新的雲端時間 } */
+async function liveLogs(stu, since) {
+  const { collection, query, where, getDocs, Timestamp } = cloud.fb;
+  const snap = await cloudWait(getDocs(query(collection(cloud.db, 'users', stu, 'logs'), where('_s', '>', Timestamp.fromMillis(since)))));
+  let last = since; const logs = [];
+  for (const d of snap.docs) {
+    const x = d.data(), s = x._s && typeof x._s.toMillis === 'function' ? x._s.toMillis() : 0;
+    if (s > last) last = s;
+    try { const r = JSON.parse(x.d); if (r && r.id != null) logs.push({ ...r, _at: s }); } catch (e) { /* 壞掉的那一筆跳過 */ }
+  }
+  return { logs, last };
+}
+/* 現在在練的那一次（沒有就是 null） */
+const liveActive = logs => logs.filter(l => l.status === 'active' && Array.isArray(l.items) && l.items.length && Date.now() - l._at < LIVE_FRESH).sort((a, b) => b._at - a._at)[0] || null;
+/* 教室頁：我教的學生誰正在練。cloud.live = Map(學生 → 那一次的紀錄) */
+async function liveScan() {
+  const me = cloudMe(), stus = [...new Set((cloud.rooms || []).filter(r => r.coach === me && r.id !== 'family').flatMap(r => r.members))];
+  const was = cloud.live || new Map(), now = new Map();
+  await Promise.all(stus.map(async s => { try { const { logs } = await liveLogs(s, Date.now() - LIVE_FRESH - 600000); const l = liveActive(logs); if (l) now.set(s, l); } catch (e) { console.error(e); } }));
+  cloud.live = now;
+  return was.size !== now.size || [...now.keys()].some(k => !was.has(k));
+}
+function liveWatchRooms() {
+  if (cloud.state !== 'in' || !cloud.member || !(cloud.rooms || []).some(r => r.coach === cloudMe() && r.members.length)) return null;
+  let stop = false, t = null;
+  const run = async () => { if (stop) return; const ch = await liveScan().catch(e => { console.error(e); return false; }); if (stop) return; if (ch && /^#\/rooms$/.test(location.hash) && !modalStack.length) refresh(); else t = setTimeout(run, 20000); };
+  t = setTimeout(run, cloud.live ? 20000 : 0);
+  return () => { stop = true; clearTimeout(t); };
+}
+/* 學生知道教練在看（D48 A）：教練開著即時畫面、學生在練的時候，教練每二十秒寫一次 users/{學生}/watch/{教練} = { room, name, _s }，離開就刪掉。
+   學生訓練的時候每十秒讀一次，九十秒內寫過的就在訓練畫面上面顯示「{教練}在看」 */
+const WATCH_FRESH = 90000;
+const watchRef = (stu, coach) => cloud.fb.doc(cloud.db, 'users', stu, 'watch', coach);
+const watchSay = (stu, room) => cloudWait(cloud.fb.setDoc(watchRef(stu, cloud.user.uid), { room: room.id, name: cloudMyName(), _s: cloud.fb.serverTimestamp() })).catch(e => console.error(e));
+const watchBye = stu => { if (cloud.state === 'in' && cloud.user) cloudWait(cloud.fb.deleteDoc(watchRef(stu, cloud.user.uid))).catch(e => console.error(e)); };
+/* 學生這邊：現在誰在看（名字） */
+const watchers = { names: [], t: null, on: false };
+const watchChip = () => h('span', { class: 'badge good lv-watch', hidden: !watchers.names.length, role: 'status' }, h('i', { class: 'lv-dot' }), watchers.names.length ? $t('{name}在看', { name: watchers.names.join('、') }) : '');
+function watchPaint() { for (const el of document.querySelectorAll('.lv-watch')) el.replaceWith(watchChip()); }
+function watchStart() {
+  if (watchers.on) return;
+  watchers.on = true;
+  const run = async () => {
+    if (!watchers.on) return;
+    const me = cloudMe();
+    if (cloud.state === 'in' && cloud.member && (cloud.rooms || []).some(r => r.coach !== me && r.members.includes(me))) {
+      try {
+        const snap = await cloudWait(cloud.fb.getDocs(cloud.fb.collection(cloud.db, 'users', me, 'watch')));
+        const names = snap.docs.map(d => d.data()).filter(x => x._s && Date.now() - x._s.toMillis() < WATCH_FRESH).map(x => str(x.name).slice(0, 40) || $t('教練'));
+        if (watchers.on && names.join('\n') !== watchers.names.join('\n')) { watchers.names = names; watchPaint(); }
+      } catch (e) { console.error(e); }
+    }
+    if (watchers.on) watchers.t = setTimeout(run, 10000);
+  };
+  run();
+}
+function watchStop() { watchers.on = false; clearTimeout(watchers.t); watchers.names = []; }
+function viewLive(root, stu) {
+  if (cloudGate(root, true)) return;
+  const room = coachRoomOf(stu), name = personName(stu) || $t('學生');
+  if (!room) { addKids(root, emptyState($t('看不到這個人的訓練'), null, [h('a', { class: 'btn btn-line btn-lg', href: '#/rooms' }, $t('回到教室'))])); return; }
+  let stop = false, said = 0, pollT = null, tickT = null, since = Date.now() - LIVE_FRESH - 600000, log = null, person = null, shown = '', elT = null, elBar = null, drawn = null;
+  const box = h('div', { class: 'tr lv' });
+  addKids(root, box);
+  const exOf = it => (person && person.exercises.get(it.exerciseId)) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [] };
+  const setTxt = s => s.durationSec != null && !s.reps ? fmtClock(s.durationSec) : s.weightKg ? $t('{w} × {reps} 下', { w: fmtW(s.weightKg), reps: s.reps }) : $t('{reps} 下', { reps: s.reps });
+  const draw = () => {
+    const key = log ? JSON.stringify([log.id, log.cursor, log.status, log.items.map(i => [i.phase, i.sets.length, i.done, i.skipped, i.restEndsAt, i.setStartedAt])]) : 'none';
+    if (key === shown) return;
+    shown = key; elT = elBar = null;
+    const head = h('div', { class: 'lv-who' }, h('b', null, name), log ? h('span', { class: 'badge good lv-on' }, h('i', { class: 'lv-dot' }), $t('訓練中')) : h('span', { class: 'badge gray' }, $t('沒有在訓練')));
+    if (!log) { setKids(box, head, h('div', { class: 'tr-split lv-none' }, h('p', { class: 'muted', role: 'status' }, $t('{name}現在沒有在訓練', { name })))); drawn = null; return; }
+    const it = log.items[Math.min(Math.max(0, log.cursor | 0), log.items.length - 1)], ex = exOf(it), p = it.planned || {}, n = it.sets.length;
+    const srcs = illusSrcs(ex), media = srcs.length ? h('div', { class: 'lv-media' }, illusImgs(srcs, $t('{name}的示意照片', { name: ex.name }))) : h('div', { class: 'lv-media lv-blank' }, h('span', null, ex.name));
+    const total = p.sets || n || 1, wrap = it.phase === 'wrap' || it.done;
+    let big, sub, status = null;
+    if (it.phase === 'set') { big = $t('第 {0} 組', { 0: n + 1 }); sub = $t('共 {0} 組', { 0: total }); elT = h('span', { class: 'do-timer', role: 'timer' }, '0:00'); status = h('div', { class: 'do-status' }, h('span', null, p.durationSec != null ? $t('倒數') : $t('已經做了')), elT); }
+    else if (it.phase === 'rest') { big = $t('休息'); sub = $t('第 {n} 組做完了', { n }); elT = h('span', { class: 'do-timer', role: 'timer' }, '0:00'); elBar = h('div'); status = h('div', { class: 'lv-rest' }, h('div', { class: 'do-status' }, h('span', null, $t('還剩')), elT), h('div', { class: 'rest-bar' }, elBar)); }
+    else if (wrap) { big = $t('做完了'); sub = $t('{n} 組', { n }); }
+    else { big = $t('準備第 {0} 組', { 0: n + 1 }); sub = $t('共 {0} 組', { 0: total }); }
+    const plan = p.durationSec != null ? fmtClock(p.durationSec) : p.weightKg ? $t('{w} × {reps} 下', { w: fmtW(p.weightKg), reps: p.reps }) : p.reps != null ? $t('{reps} 下', { reps: p.reps }) : null;
+    const done = n ? h('div', { class: 'tr-sets lv-sets' }, it.sets.map((s, i) => h('span', null, `${i + 1}・${setTxt(s)}`))) : null;
+    const btns = h('div', { class: 'lv-btns' }, B('btn-line btn-lg', [icon('camera', 20, 2.5), $t('錄影')], () => openCoachSend(stu, room, log, it, true, null, it.phase === 'set' ? n + 1 : n || null)),
+      B('btn-line btn-lg', [icon('upload', 20, 2.5), $t('上傳影片')], () => openCoachSend(stu, room, log, it, false, null, it.phase === 'set' ? n + 1 : n || null)));
+    const at = log.cursor | 0;
+    setKids(box, head,
+      h('div', { class: 'tr-prog lv-prog' }, h('b', null, $t('動作 {0} / {items}', { 0: at + 1, items: log.items.length })), h('span', { class: 'muted' }, log.sessionTitle || log.planTitle || ''),
+        h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === at && wrap) ? ' done' : i === at ? ' cur' : x.skipped ? ' skip' : '') })))),
+      h('div', { class: 'tr-split' },
+        h('div', { class: 'tr-media' }, media),
+        h('div', { class: 'tr-panel' },
+          h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'tr-set' }, big), h('div', { class: 'tr-of' }, sub)),
+          plan ? h('div', { class: 'tr-target' }, h('b', null, plan)) : null,
+          status, done, btns)));
+    drawn = it;
+    tick();
+  };
+  const tick = () => {
+    if (!log || !drawn || !elT) return;
+    const it = drawn;
+    if (it.phase === 'set' && it.setStartedAt) {
+      const el = (Date.now() - new Date(it.setStartedAt).getTime()) / 1000, d = it.planned && it.planned.durationSec;
+      elT.textContent = d != null ? fmtClock(Math.max(0, Math.ceil(d - el))) : fmtClock(el);
+    } else if (it.phase === 'rest') {
+      const remain = Math.max(0, ((it.restEndsAt || 0) - Date.now()) / 1000);
+      elT.textContent = fmtClock(Math.ceil(remain));
+      if (elBar) elBar.style.width = (100 * Math.min(1, 1 - remain / Math.max(1, it.restTotal || 1))).toFixed(1) + '%';
+    }
+  };
+  const poll = async () => {
+    if (stop) return;
+    try {
+      if (!person) person = await cloudPerson(stu).catch(() => null);
+      const r = await liveLogs(stu, since);
+      if (stop) return;
+      since = r.last;
+      for (const l of r.logs.sort((a, b) => a._at - b._at)) if (log && l.id === log.id) log = l; else if (l.status === 'active' && (!log || l._at >= log._at)) log = l;
+      if (log && (log.status !== 'active' || Date.now() - log._at > LIVE_FRESH)) log = null;
+      if (log && Date.now() - said > 20000) { said = Date.now(); watchSay(stu, room); }
+      else if (!log && said) { said = 0; watchBye(stu); }
+      draw();
+    } catch (e) { console.error(e); }
+    if (!stop) pollT = setTimeout(poll, document.visibilityState === 'visible' ? 3000 : 15000);
+  };
+  draw(); poll();
+  tickT = setInterval(tick, 250);
+  return () => { stop = true; clearTimeout(pollT); clearInterval(tickT); if (said) watchBye(stu); };
 }
 /* 舊的「家人」教室（rooms/family，大家互相看得到）：以前的版本從家人名單開的。裡面的人兩兩變成家人，搬好就收掉（見 cloudPeople） */
 const isOldFam = r => !!r && r.id === 'family' && r.open === true;
@@ -8840,7 +9016,7 @@ function viewRooms(root) {
   for (const r of rooms) {
     const mine = r.coach === meUid, students = r.members.map(x => who.get(x)).filter(Boolean).sort((x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant')).map(p => ({ uid: p.uid, name: p.name }));
     const ids = r.open ? [meUid, ...[r.coach, ...r.members].filter(x => x !== meUid)] : mine ? r.members : [];
-    const cards = ids.map(x => who.get(x)).filter(Boolean).sort((x, y) => (y.uid === meUid) - (x.uid === meUid) || String(x.name).localeCompare(String(y.name), 'zh-Hant')).map(p => famCard(p, meUid, mine && p.uid !== meUid ? B('btn-line btn-sm', $t('指派課表'), () => openRoomAssign(r, students, [p.uid])) : null));
+    const cards = ids.map(x => who.get(x)).filter(Boolean).sort((x, y) => (y.uid === meUid) - (x.uid === meUid) || String(x.name).localeCompare(String(y.name), 'zh-Hant')).map(p => famCard(p, meUid, mine && p.uid !== meUid ? liveActs(p, B('btn-line btn-sm', $t('指派課表'), () => openRoomAssign(r, students, [p.uid]))) : null));
     const leave = async () => { if (await confirmDialog({ title: $t('退出「{name}」？', { name: r.name }), message: $t('教室裡的人之後看不到你的紀錄。你自己的紀錄和課表都會保留。'), okText: $t('退出'), danger: true })) roomDo(() => roomLeave(r), $t('已退出「{name}」', { name: r.name })); };
     const sec = h('section', { class: 'room' }, h('div', { class: 'room-head' }, h('h2', null, r.name), h('span', { class: 'badge ' + (mine ? 'blue' : 'gray') }, mine ? $t('我是教練') : $t('教練：{coachName}', { coachName: r.coachName })),
       h('span', { class: 'badge gray' }, r.open ? $t('大家互相看得到進度') : $t('只有教練看得到進度')), h('span', { class: 'grow' }),
@@ -8868,7 +9044,11 @@ function viewRooms(root) {
     addKids(root, sec);
   }
   if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開
+  return live ? liveWatchRooms() : null;
 }
+/* 教練看學生的卡片：學生正在練的話，「指派課表」旁邊多一顆「即時看」（一樣寬） */
+const liveActs = (p, assign) => cloud.live && cloud.live.has(p.uid)
+  ? h('div', { class: 'lv-acts' }, h('a', { class: 'btn btn-primary btn-sm', href: '#/live/' + p.uid }, h('i', { class: 'lv-dot' }), $t('即時看')), assign) : assign;
 /* 分享邀請：網站自己不寄信。把一段邀請的話交給教練（或邀請家人的人），由他自己用 LINE、電子郵件或別的方式傳給對方。
    邀請的話和 LINE 的網址裡都不放任何人的 email；只有「寄電子郵件」的收件人那一欄有 */
 const SHARE_APP = $t('HomeGym家裡健身');
@@ -12258,7 +12438,7 @@ function viewTrain(root, logId) {
       h('div', { class: 'tr-prog' },
         h('b', null, label),
         h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === log.cursor && wrapNow) ? ' done' : i === log.cursor ? ' cur' : x.skipped ? ' skip' : '') }))),
-        B('btn-ghost', $t('全部動作'), openMenu)));
+        watchChip(), B('btn-ghost', $t('全部動作'), openMenu)));
   }
   function drawItem() {
     const it = cur();
@@ -12784,7 +12964,9 @@ function viewTrain(root, logId) {
   }
   const iv = setInterval(tick, 250);
   render();
+  watchStart();
   return () => {
+    watchStop();
     clearInterval(iv); clearTimeout(noteTimer);
     if (vp) vp.destroy();
     dropYp();
@@ -14803,6 +14985,7 @@ const ROUTES = [
   [/^#\/family$/, 'family', viewFamily, $t('家人')],
   [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'family', viewFamily, $t('家人')],
   [/^#\/rooms$/, 'rooms', viewRooms, $t('教室')],
+  [/^#\/live\/([A-Za-z0-9_-]{1,64})$/, 'rooms', viewLive, $t('即時看')],
   [/^#\/cli(\?.*)?$/, 'cli', viewCli, $t('指令列登入')],
   [/^#\/connect(\?.*)?$/, 'connect', viewConnect, $t('連接 AI')],
   [/^#\/about$/, 'about', viewAbout, $t('說明')],
