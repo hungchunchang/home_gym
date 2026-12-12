@@ -313,8 +313,8 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     }
   }
   // ---------- K. 哨子聲（瀏覽器是靜音的，只檢查解得出來、放得出去） ----------
-  st = await ev(async () => { S.settings.sound = true; whistle(); const buf = await _whistle; whistle(true); await __t.idle(200); return { dur: Math.round(buf.duration * 100) / 100, ch: buf.numberOfChannels, peak: Math.round(Math.max(...buf.getChannelData(0).slice(0, 30000).map(Math.abs)) * 100) / 100, calls: [viewTrain.toString().includes('whistle(true)'), !/beep\(|chime\(/.test(viewTrain.toString())], test: viewSettings.toString().includes('whistle()') }; });
-  check('K1 the built-in whistle decodes (about 1.5 s, mono, loud enough) and the training screen uses it instead of the beeps', st.dur >= 1.45 && st.dur <= 1.6 && st.ch === 1 && st.peak > 0.6 && st.calls[0] && st.calls[1] && st.test, st);
+  st = await ev(async () => { S.settings.sound = true; whistle(); const buf = await _whistle; whistle(true); await __t.idle(200); return { dur: Math.round(buf.duration * 100) / 100, ch: buf.numberOfChannels, peak: Math.round(Math.max(...buf.getChannelData(0).slice(0, 30000).map(Math.abs)) * 100) / 100, calls: [viewTrain.toString().includes('whistle(true)'), !/chime\(/.test(viewTrain.toString())], test: viewSettings.toString().includes('whistle()') }; });
+  check('K1 the built-in whistle decodes (about 1.5 s, mono, loud enough) and the training screen uses it instead of the chime (beeps only count down the last 5 seconds of a rest)', st.dur >= 1.45 && st.dur <= 1.6 && st.ch === 1 && st.peak > 0.6 && st.calls[0] && st.calls[1] && st.test, st);
   // ---------- L. 課表頁：新增課表是標題右邊的一顆按鈕，三種方式在彈出的視窗裡 ----------
   await p.size(1728, 1000);
   await ev(async () => { await __t.go('#/settings'); await __t.go('#/plans'); });
