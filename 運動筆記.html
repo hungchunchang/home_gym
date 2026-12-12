@@ -740,6 +740,11 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-pin .st-unit { font-size: .95rem; }
 .rs-pin .stepper.clock .st-in { width: 2rem; }
 .rs-done-h { font-size: clamp(2.6rem, 7vh, 4.2rem); line-height: 1.1; font-weight: 900; margin: 0; }
+/* 動作做完了、還有下一個動作：做完了底下是到下一個動作之前的休息倒數 */
+.wr-rest { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; margin-top: .6rem; color: var(--rest-ink); }
+.wr-rest > span { font-size: 1.25rem; font-weight: 700; }
+.wr-rest > b { font-size: clamp(2.4rem, 6vh, 3.4rem); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
+.wr-rest > .rest-bar { flex: 1 1 100%; }
 /* 完成頁：今天的心得（左邊錄影、右邊打字） */
 .rs-refl { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: stretch; }
 .rs-refl textarea { min-height: 100%; height: 100%; }
@@ -814,6 +819,10 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .vr-meter { display: flex; align-items: center; gap: 5px; height: 2.4rem; }
 .vr-meter i { width: 6px; border-radius: 3px; background: var(--danger); }
 .vr-main .vc { width: 100%; max-width: 30rem; flex: 0 0 auto; }
+.vr-main .vr-text { width: 100%; max-width: 30rem; min-height: 4.5rem; font-size: 1.05rem; }
+.vc-box { display: flex; flex-direction: column; gap: .35rem; flex: 1 1 auto; min-width: 0; }
+.vc-text { margin: 0; font-size: .98rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nt-said-t { font-size: .95rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
 /* 訓練畫面：這個動作最近的筆記 */
 .nt-strip { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: .8rem; }
 .nt-strip > :only-child { grid-column: 1 / -1; }
@@ -2542,6 +2551,7 @@ en: {
 "文字筆記": "Text note",
 "例如：右腳比較沒力，下次先做右邊；覺得可以加重量…": "For example: my right leg felt weaker, do the right side first next time; I think I can add weight…",
 "存好了": "Saved",
+"轉成的文字": "Transcript",
 "停止錄音": "Stop recording",
 "錄音": "Record",
 "停": "Stop",
@@ -4477,6 +4487,7 @@ ja: {
 "文字筆記": "テキストノート",
 "例如：右腳比較沒力，下次先做右邊；覺得可以加重量…": "例：右脚のほうが力が入りにくい。次は右側から。重さを足してもよさそう…",
 "存好了": "保存しました",
+"轉成的文字": "文字起こし",
 "停止錄音": "録音を止める",
 "錄音": "録音",
 "停": "停止",
@@ -9032,7 +9043,7 @@ function probeVideo(blob) {
 const REFL_DIR = { name: $t('心得') };
 const isRefl = v => !!v && v.kind === 'reflection';
 const reflOf = logId => [...S.videos.values()].filter(v => isRefl(v) && v.logId === logId).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))[0] || null;
-async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null, kind = null, when = null } = {}) {
+async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null, kind = null, when = null, text = '' } = {}) {   // text：聲音筆記轉成的文字
   const voice = /^audio\//.test(blob.type || ''), id = uid(voice ? 'voi' : 'vid'), at = recordedAt || nowISO();   // when：訓練時錄的聲音是第幾組做完之後（'end' 是這個動作做完的時候）
   let file = null;
   if (vdir.state === 'ok') {   // 有資料夾：直接存成裡面的檔案；寫不進去的話先存在瀏覽器裡，下次整理資料夾時再搬
@@ -9048,6 +9059,7 @@ async function addVideo(ex, blob, { source, durationSec = null, logId = null, re
   };
   if (kind) meta.kind = kind;
   if (when != null) meta.when = when;
+  if (text) meta.text = text;
   if (file) meta.file = file;
   try { await DB.put('videos', meta); } catch (e) { if (file) await fsRemove(vdir.h, file).catch(() => {}); else await DB.del('blobs', id).catch(() => {}); throw e; }
   S.videos.set(id, meta);
@@ -9679,7 +9691,7 @@ function VoiceClip(src, durSec, { mini = false } = {}) {
   return mini ? h('div', { class: 'nt-said' }, btn, icon('mic', 18, 2.4), t) : h('div', { class: 'vc' }, btn, h('span', { class: 'vc-bar' }, bar), t);
 }
 const noteK = kind => h('span', { class: 'nt-k', 'aria-hidden': 'true' }, icon({ video: 'camera', text: 'note', voice: 'mic' }[kind], 18, 2.4));
-const voiceOf = v => VoiceClip(v.id, v.durationSec);
+const voiceOf = v => v.text ? h('div', { class: 'vc-box' }, VoiceClip(v.id, v.durationSec), h('p', { class: 'vc-text' }, v.text)) : VoiceClip(v.id, v.durationSec);   // 有轉成文字的：播放器底下就是那段文字
 
 /* 寫一則文字筆記（網頁自己的視窗）。回傳 { text }（存好了）、{ del: true }（按了刪除），或 null（取消） */
 function openTextNote({ title, value = '', canDelete = false }) {
@@ -9707,9 +9719,25 @@ function pickVoiceMime() {
 function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, body, setFoot, done, focusOk = () => true }) {
   {
     let st = 'init', stream = null, rec = null, chunks = [], blob = null, url = null, t0 = 0, dur = 0, iv = null, ac = null, an = null, saved = null, dead = false, token = 0, mainH = 0;
+    let sr = null, said = [], heard = '';   // 一邊錄一邊轉成文字（瀏覽器的語音辨識；沒有的瀏覽器就只有聲音）：said 是確定的幾句，heard 是還在聽的那一句
+    const elSaid = h('textarea', { class: 'input vr-text', rows: 3, 'aria-label': $t('轉成的文字') });
     const lv = new Array(14).fill(4), bars = lv.map(() => h('i', { style: 'height:4px' }));
     const elT = h('b', null, '0:00');
-    function stopStream() { if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; } if (ac) { ac.close().catch(() => {}); ac = null; an = null; } }
+    function stopStream() { if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; } if (ac) { ac.close().catch(() => {}); ac = null; an = null; } stopSr(); }
+    const saidText = () => (said.join(LANG === 'en' ? ' ' : '') + (LANG === 'en' && said.length && heard ? ' ' : '') + heard).trim();
+    function stopSr() { const x = sr; sr = null; if (x) { x.onend = null; try { x.stop(); } catch (e) { /* ignore */ } } }
+    function startSr() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      try {
+        const x = new SR(); sr = x;
+        x.lang = { zh: 'zh-TW', en: 'en-US', ja: 'ja-JP' }[LANG]; x.continuous = true; x.interimResults = true;
+        x.onresult = e => { if (sr !== x) return; heard = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i], t = r[0].transcript.trim(); if (!t) continue; if (r.isFinal) said.push(t); else heard += t; } };
+        x.onend = () => { if (sr === x && st === 'rec') try { x.start(); } catch (e) { sr = null; } };   // 停太久會自己結束：還在錄就再聽
+        x.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { if (sr === x) sr = null; x.onend = null; } };
+        x.start();
+      } catch (e) { sr = null; }
+    }
     function cleanup() {
       dead = true; token++; clearInterval(iv); iv = null;
       try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch (e) { /* ignore */ }
@@ -9721,7 +9749,7 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
       const recBtn = h('button', { class: 'vr-btn' + (st === 'refused' ? ' off' : ''), type: 'button', disabled: st !== 'rec', 'aria-label': st === 'rec' ? $t('停止錄音') : $t('錄音'), onclick: stop },
         st === 'rec' ? s('svg', { class: 'ic', viewBox: '0 0 24 24', width: 40, height: 40, fill: 'currentColor', 'aria-hidden': 'true' }, s('rect', { x: 6, y: 6, width: 12, height: 12, rx: 2 })) : icon('mic', 44, 2.4),
         st === 'rec' ? $t('停') : $t('錄'));
-      const main = st === 'done' || st === 'saving' ? [VoiceClip(() => url, dur)]
+      const main = st === 'done' || st === 'saving' ? [VoiceClip(() => url, dur), elSaid.value ? elSaid : null]
         : [recBtn, h('div', { class: 'vr-time', role: 'timer' }, elT, h('span', null, ` / ${fmtClock(VOICE_MAX)}`)), st === 'refused' ? null : h('div', { class: 'vr-meter', 'aria-hidden': 'true' }, bars)];
       const box = h('div', { class: 'vr-main' }, main);
       setKids(body,
@@ -9744,7 +9772,7 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
       try { got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
       catch (e) { if (!dead && my === token) { st = 'refused'; draw(); } return; }
       if (dead || my !== token) { got.getTracks().forEach(x => x.stop()); return; }
-      stream = got; chunks = [];
+      stream = got; chunks = []; said = []; heard = ''; elSaid.value = '';
       const mime = pickVoiceMime();
       try { rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 64000 }); }
       catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { stopStream(); st = 'refused'; draw(); return; } }
@@ -9754,7 +9782,7 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
         ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 512;
         ac.createMediaStreamSource(stream).connect(an); if (ac.state === 'suspended') ac.resume().catch(() => {});
       } catch (e) { ac = null; an = null; }
-      rec.start(500); t0 = Date.now(); st = 'rec'; draw();
+      rec.start(500); t0 = Date.now(); st = 'rec'; draw(); startSr();
       const buf = an ? new Uint8Array(an.fftSize) : null;
       iv = setInterval(() => {
         const sec = (Date.now() - t0) / 1000;
@@ -9779,6 +9807,7 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
       if (dead) return;
       const type = ((rec && rec.mimeType) || 'audio/webm').split(';')[0];
       blob = new Blob(chunks, { type: /^audio\//.test(type) ? type : 'audio/webm' }); chunks = [];
+      elSaid.value = saidText();
       stopStream();
       if (!blob.size) { blob = null; st = 'refused'; draw(); return; }
       url = URL.createObjectURL(blob); st = 'done'; draw();
@@ -9786,7 +9815,7 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
     async function save() {
       if (!blob || st !== 'done') return;
       vcStop(); st = 'saving'; draw();
-      try { saved = await addVideo(ex, blob, { source: 'mic', durationSec: Math.max(1, Math.round(dur)), logId, kind, when }); }
+      try { saved = await addVideo(ex, blob, { source: 'mic', durationSec: Math.max(1, Math.round(dur)), logId, kind, when, text: elSaid.value.trim().slice(0, NOTE_MAX) }); }
       catch (e) { toast($t('沒有存起來：') + storageErrText(e), 'err', 6000); st = 'done'; draw(); return; }
       toast($t('聲音存好了')); done(saved);
     }
@@ -12063,7 +12092,7 @@ function viewTrain(root, logId) {
   const log = S.logs.get(logId);
   if (!log) { addKids(root, notFound($t('找不到這次訓練。'))); return null; }
   const save = () => persist('logs', log);
-  let vp = null, vpFor = null, noteTimer = null, lastRemain = null;
+  let vp = null, vpFor = null, noteTimer = null, lastRemain = null, lastBeep = null, restGo = false;   // lastBeep：最後 5 秒上一次嗶的是第幾秒；restGo：休息倒數到了，等視窗關掉、不在打字就開始
   let yp = null, ypFor = null;   // YouTube 的框：跟著影片做的那一支，或做動作時和自己的影片筆記並排的示範影片（換動作就換）
   const dropYp = () => { if (yp) yp.destroy(); yp = null; ypFor = null; };
   let elTimer = null, elTimerSub = null, elRestNum = null, elRestBar = null, elRestBtn = null, elRestTitle = null, restShort = false;
@@ -12126,7 +12155,7 @@ function viewTrain(root, logId) {
     const it = cur();
     document.body.classList.add('in-train'); acquireWake();
     document.body.classList.toggle('rest-mode', it.phase === 'rest');
-    elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = null; lastRemain = null; restShort = false; paintRec = () => {}; vcStop();
+    elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = null; lastRemain = null; lastBeep = null; restGo = false; restShort = false; paintRec = () => {}; vcStop();
     if (vp && vpFor !== it) { vp.destroy(); vp = null; vpFor = null; }
     if (yp && ypFor !== it) dropYp();
     if (vp) vp.overlay();
@@ -12299,7 +12328,7 @@ function viewTrain(root, logId) {
     const box = h('div', { class: 'nt-quick' });
     const paint = () => {
       const said = canRec(it) ? voicesIn(log.id, it.exerciseId).find(v => v.when === when) : null;
-      setKids(box, said ? VoiceClip(said.id, said.durationSec, { mini: true }) : canRec(it) ? B('btn-line', [icon('mic', 20, 2.5), $t('說一句')], say) : null,
+      setKids(box, said ? [VoiceClip(said.id, said.durationSec, { mini: true }), said.text ? h('span', { class: 'nt-said-t' }, said.text) : null] : canRec(it) ? B('btn-line', [icon('mic', 20, 2.5), $t('說一句')], say) : null,
         B('btn-line', [icon('note', 20, 2.5), $t('寫一句')], write));
     };
     const write = async () => {
@@ -12440,7 +12469,7 @@ function viewTrain(root, logId) {
     const row = tog ? h('div', { class: 'rs-row' }, elRestBtn, tog) : elRestBtn;
     const card = h('div', { class: 'rest-card' }, h('b', null, $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
     const links = h('div', { class: 'tr-links' },
-      B('btn-ghost', $t('多休息 15 秒'), () => { it.restEndsAt = Math.max(Date.now(), it.restEndsAt || 0) + 15000; it.restTotal = Math.max(15, Math.ceil((it.restEndsAt - Date.now()) / 1000)); lastRemain = null; save(); tick(); }),
+      B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)),
       B('btn-ghost', $t('剩下的不做了，結束這個動作'), endItemEarly));
     if (!c) setKids(root, h('div', { class: 'tr' }, topBar($t('{0}　{name}', { 0: where(), name: it.name })),
       h('div', { class: 'tr-rest' }, elRestTitle, elRestNum, h('div', { class: 'rest-bar' }, elRestBar), card, row, links)));
@@ -12462,7 +12491,7 @@ function viewTrain(root, logId) {
     if (yp) yp.stop();
     dropCam();
     const goNext = () => {
-      it.done = true;
+      it.done = true; it.restEndsAt = null;
       if (nxt >= 0) { log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
       else { save(); finishSession(true); }
     };
@@ -12481,8 +12510,12 @@ function viewTrain(root, logId) {
     const big = nxt >= 0
       ? h('button', { class: 'big-btn two', type: 'button', onclick: goNext }, h('span', { class: 'bb-main' }, $t('下一個動作'), icon('right', 30, 3)), h('span', { class: 'bb-sub' }, log.items[nxt].name))
       : h('button', { class: 'big-btn', type: 'button', onclick: goNext }, $t('完成今天的訓練'), icon('right', 30, 3));
-    const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary), noteQuick(it, 'end'));
-    const panel = h('div', { class: 'tr-panel rs-pin' }, top, big, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit)));
+    /* 還有下一個動作：先休息（這個動作的組間休息），倒數完直接開始下一個動作的第一組；按大按鈕就不等了 */
+    const resting = nxt >= 0 && it.restEndsAt > Date.now() && !log.items[nxt].follow;
+    if (resting) { elRestNum = h('b', { role: 'timer' }, ''); elRestBar = h('div'); }
+    const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary),
+      resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, h('div', { class: 'rest-bar' }, elRestBar)) : null, noteQuick(it, 'end'));
+    const panel = h('div', { class: 'tr-panel rs-pin' }, top, big, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit), resting ? B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)) : null));
     pinPanel(top, panel);
     let media;
     if (c) media = clipMedia(it, c);
@@ -12510,25 +12543,33 @@ function viewTrain(root, logId) {
         it.timedStage = stage;
         whistle(stage === 2);   // 第二邊開始是短哨；換邊、時間到是長哨
       }
-    } else if (it.phase === 'rest' && elRestNum) {
-      const remain = Math.max(0, ((it.restEndsAt || 0) - Date.now()) / 1000), over = remain <= 0, n = it.sets.length;
-      elRestNum.textContent = fmtClock(Math.ceil(remain));
+    } else if ((it.phase === 'rest' || it.phase === 'wrap') && elRestNum) {
+      const remain = Math.max(0, ((it.restEndsAt || 0) - Date.now()) / 1000), over = remain <= 0, n = it.sets.length, left = Math.ceil(remain);
+      elRestNum.textContent = fmtClock(left);
       elRestBar.style.width = (100 * Math.min(1, 1 - remain / Math.max(1, it.restTotal || 1))).toFixed(1) + '%';
-      if (elRestBtn.classList.contains('pulse') !== over) {
+      if (elRestBtn && elRestBtn.classList.contains('pulse') !== over) {
         elRestBtn.classList.toggle('pulse', over);
         restLabel(n, over || restShort);
         elRestTitle.textContent = over ? $t('休息結束，可以開始了') : $t('第 {n} 組做完了，休息一下', { n });
       }
-      if (lastRemain != null && lastRemain > 0 && over) whistle();
+      /* 最後 5 秒一秒嗶一聲；倒數到了吹一聲哨子，直接開始（下一組，或下一個動作的第一組）。重新打開這一頁的時候已經過了的不算 */
+      if (lastRemain != null && !over && left <= 5 && left !== lastBeep) { lastBeep = left; beep(880, 0.12); }
+      if (lastRemain != null && lastRemain > 0 && over) { whistle(); restGo = true; }
       lastRemain = remain;
+      if (restGo && !modalStack.length && !(document.activeElement && document.activeElement.matches('input, textarea, select'))) {
+        restGo = false;
+        if (it.phase === 'rest') startSet(true);
+        else { const nxt = nextIndex(); it.done = true; it.restEndsAt = null; log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); if (cur().phase !== 'set' && !cur().follow) startSet(true); }
+      }
     }
   }
-  function startSet() {
+  function moreRest(it) { it.restEndsAt = Math.max(Date.now(), it.restEndsAt || 0) + 15000; it.restTotal = Math.max(15, Math.ceil((it.restEndsAt - Date.now()) / 1000)); lastRemain = null; lastBeep = null; restGo = false; save(); if (it.phase === 'wrap' && !elRestNum) drawItem(); tick(); }
+  function startSet(quiet) {   // quiet === true：休息倒數完自己開始的（哨子已經吹過了，不再吹一次）；按按鈕的時候 quiet 是點擊事件
     const it = cur();
     if (!it.startedAt) it.startedAt = nowISO();
     Object.assign(it, { phase: 'set', setStartedAt: Date.now(), restEndsAt: null, timedStage: 0, done: false, skipped: false, endedAt: null });
     pending = null;
-    save(); drawItem(); whistle(true);
+    save(); drawItem(); if (quiet !== true) whistle(true);
     if (canRec(it) && recWanted(it.exerciseId)) { const c = camOf(it); if (c.state === 'ready') c.record(); }   // 開了「錄這一組」：倒數和錄影一起開始
     if (S.settings.autoplayDemo && vp) vp.play(true);
   }
@@ -12560,8 +12601,9 @@ function viewTrain(root, logId) {
     });
     it.setStartedAt = null;
     if (take) catchClip(it, it.sets.length, take);
+    it.restTotal = p.restSec; it.restEndsAt = end + p.restSec * 1000;   // 最後一組做完也一樣休息，倒數完接著下一個動作（做完了那一頁）
     if (it.sets.length >= p.sets) { it.phase = 'wrap'; it.endedAt = nowISO(); }
-    else { it.phase = 'rest'; it.restTotal = p.restSec; it.restEndsAt = end + p.restSec * 1000; }
+    else it.phase = 'rest';
     save(); if (vp) vp.pause();
     drawItem();
   }
