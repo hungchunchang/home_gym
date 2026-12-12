@@ -4,7 +4,7 @@
 import { authenticate, openSession, closeSession, createToken, listTokens, deleteToken, SESSION_COOKIE } from './auth.mjs';
 import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
-import { videoRoute } from './videos.mjs';
+import { videoRoute, coachVideoRoute } from './videos.mjs';
 import { HttpError, err, json, jsonText, errorResponse, internalError, requestLang, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
 
 const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
@@ -41,7 +41,7 @@ async function dispatch(request, env, url) {
   }
 
   // 影片的檔案本體（R2）：只給本人在網頁上（cookie）用，見 videos.mjs。通行碼（指令列工具、AI 應用程式）一律當作沒有這段影片
-  if (path.startsWith('/api/videos/')) {
+  if (path.startsWith('/api/videos/') || path.startsWith('/api/coachv/')) {
     const user = await authenticate(request, env);
     if (!user) throw err('unauthenticated', '還沒登入，或登入已經失效。');
     if (user.via !== 'cookie') throw err('not-found', '沒有這段影片。');
@@ -50,6 +50,13 @@ async function dispatch(request, env, url) {
       const origin = request.headers.get('origin');
       if (origin && origin !== url.origin) throw err('permission-denied', '這個請求不是從 HomeGym家裡健身 的網頁送出來的。');
       if (method === 'PUT' && !/^(video|audio)\//i.test(request.headers.get('content-type') || '')) throw err('invalid-argument', '內容要是影片或聲音（Content-Type: video/… 或 audio/…）。');
+    }
+    if (path.startsWith('/api/coachv/')) {   // 教練傳給學生的影片：/api/coachv/{學生}/{id}（見 videos.mjs）
+      const p = path.slice('/api/coachv/'.length).split('/');
+      if (p.length !== 2) throw notFound();
+      let student, id; try { student = decodeURIComponent(p[0]); id = decodeURIComponent(p[1]); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
+      const ask = async docPath => { try { const [r] = await read(env, user, [{ get: docPath }]); return r ? JSON.parse(r.raw) : null; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return null; throw e; } };
+      return coachVideoRoute(request, env, user, student, id, ask);
     }
     let id; try { id = decodeURIComponent(path.slice('/api/videos/'.length)); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
     return videoRoute(request, env, user, id);
