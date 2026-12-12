@@ -281,7 +281,7 @@ export function makeRules(user, lookup, now = Date.now()) {
   }
   const canRead = b => signedIn && (uid === b || canSee(b));
   /** 我是 b 的教練：透過字條上的教室（我開的、b 已經加入）。教練看得到學生自己錄的影片和聲音（videos），家人、同學看不到 */
-  function coachOf(b) {
+  function iCoach(b) {
     if (!signedIn || !okId(b) || b === uid) return false;
     const note = doc(`users/${uid}/sees/${b}`);
     const id = note && has(note, 'room') ? note.room : '';
@@ -297,7 +297,7 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'family': return signedIn && (family() === null || onList() || isOwner());
       case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
       case 'profile': case 'store': return canRead(k.uid);
-      case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && coachOf(k.uid)));   // 只有本人；影片（和聲音）多給那個教室的教練看（家人、同學不行）
+      case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && iCoach(k.uid)));   // 只有本人；影片（和聲音）多給那個教室的教練看（家人、同學不行）
       case 'inbox': case 'coachv': case 'cnote': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }   // 教練傳的影片也一樣：只有學生本人和傳的教練（家人、同學都不行）
       case 'watch': return signedIn && (uid === k.uid || uid === k.id);   // 學生本人和那位教練
       case 'fam': return signedIn && (uid === k.uid || uid === k.id);   // 自己的那幾邊，和別人「把我當家人」的那一邊
@@ -313,7 +313,7 @@ export function makeRules(user, lookup, now = Date.now()) {
       // 教室要照三種身分各查一次：我教的、我加入的、邀請我的
       case 'rooms': return signedIn && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
       case 'store': return canRead(k.uid);
-      case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && coachOf(k.uid)));
+      case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && iCoach(k.uid)));
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
       case 'inbox': case 'coachv': case 'cnote': return signedIn && (uid === k.uid || asks('from', '==', uid));
       case 'fam': case 'watch': return signedIn && uid === k.uid;
@@ -327,6 +327,39 @@ export function makeRules(user, lookup, now = Date.now()) {
    * isTime(欄位)：那個欄位是不是伺服器的時間（這次請伺服器蓋的，或原本就有、這次沒動到）。
    * after(路徑)：同一批全部寫完之後那份文件的樣子（null 是刪掉）；這一批沒有動到的是 undefined。
    */
+  /* ---------- 教練幫學生記訓練（D48） ----------
+     教練可以直接寫進「自己教室裡已經加入的學生」的 users/{學生}/logs（一筆訓練紀錄）和 exercises（紀錄用到、學生動作庫裡還沒有的動作）。
+     那一筆的 d（JSON）裡要有 coach: { uid: 教練自己, room: 教室, name }；學生改過也留著這一欄。
+     教練只動得到自己記的那幾筆：紀錄可以改、刪（刪的時候同一批寫墓碑 gone/logs_{代號}，學生別台裝置才知道刪了）；動作只能新增，不能改、不能刪。
+     學生退出教室（或教練被換掉）之後，教練就再也動不到 */
+  const coachOf = rec => {
+    if (!isMap(rec) || typeof rec.d !== 'string' || rec.d.length > 900000) return null;
+    let d; try { d = JSON.parse(rec.d); } catch (e) { return null; }
+    const c = isMap(d) ? d.coach : null;
+    return isMap(c) && typeof c.uid === 'string' && okId(c.room) && typeof d.id === 'string' && d.id === rec.id ? c : null;
+  };
+  const coachRoom = (room, stu) => { if (room === FAM_ROOM || room === 'family') return false; const r = doc(`rooms/${room}`); return !!r && r.coach === uid && inList(r.members, stu); };
+  const docIdOf = id => encodeURIComponent(id).replace(/\./g, '%2E');
+  function coachStore(k, op, old, neu, isTime, after) {
+    if (!signedIn || uid === k.uid || !okId(k.uid)) return false;
+    if (k.coll === 'logs' || k.coll === 'exercises') {
+      const was = old ? coachOf(old) : null;
+      if (old && !(k.coll === 'logs' && was && was.uid === uid && coachRoom(was.room, k.uid))) return false;
+      if (op === 'delete') return true;
+      if (!hasOnly(neu, DOC_FIELDS) || typeof neu.id !== 'string' || docIdOf(neu.id) !== k.id || typeof neu._u !== 'number' || (has(neu, '_s') && !isTime('_s'))) return false;
+      const now = coachOf(neu);
+      return !!now && now.uid === uid && (!was || was.room === now.room) && typeof now.name === 'string' && sizeIn(now.name, 0, 60) && coachRoom(now.room, k.uid);
+    }
+    if (k.coll === 'gone') {   // 刪掉自己記的那一筆時的墓碑
+      if (op === 'delete' || !hasOnly(neu, ['st', 'id', '_u', '_s']) || neu.st !== 'logs' || typeof neu.id !== 'string' || typeof neu._u !== 'number' || (has(neu, '_s') && !isTime('_s'))) return false;
+      const lp = `users/${k.uid}/logs/${docIdOf(neu.id)}`;
+      if (k.id !== 'logs_' + docIdOf(neu.id) || typeof after !== 'function' || after(lp) !== null) return false;
+      const c = coachOf(doc(lp));
+      return !!c && c.uid === uid && coachRoom(c.room, k.uid);
+    }
+    return false;
+  }
+
   function canWrite(path, old, neu, isTime, after) {
     const k = docKind(path);
     const op = neu === null ? 'delete' : old === null ? 'create' : 'update';
@@ -345,7 +378,8 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'profile':
         return signedIn && uid === k.uid;
       case 'store':
-        return signedIn && uid === k.uid && (op === 'delete' || k.coll !== 'notes' || noteShape(k, neu));
+        if (signedIn && uid === k.uid) return op === 'delete' || k.coll !== 'notes' || noteShape(k, neu);
+        return coachStore(k, op, old, neu, isTime, after);
       case 'own':
         return signedIn && uid === k.uid && (op === 'delete' || ownShape(k, neu));
       case 'inbox': {

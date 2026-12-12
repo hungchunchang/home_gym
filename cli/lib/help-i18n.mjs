@@ -156,6 +156,7 @@ add     record workouts done earlier but not recorded on the web page at the tim
         --date 2026-12-02      done that day (when the plan has one session, or the weekday matches a session's day)
         --date 2026-12-02=2    session 2 was done that day; several --date are fine
         Days still to come, and days that already have that session, are skipped and listed in skipped
+        --room classroom --to name[,name…|all]  a coach records them for students in the classroom (from my plan, straight into their records; not for family)
         When the plan is not in the account yet, use plans add <file> --done date to add the plan and record it at once
 
 note    write notes on one of your own finished workouts (how it went, what hurt, what to change next time). They can be changed later under Records on the web page.
@@ -432,6 +433,7 @@ add     以前に行ったのに、そのときウェブページで記録しな
         --date 2026-12-02      その日に行いました（メニューのトレーニングが1回だけか、その日の曜日がある回の day と合うとき）
         --date 2026-12-02=2    その日に行ったのは2回目のトレーニングです。--date はいくつでも書けます
         まだ来ていない日や、その日にその回をもう記録している日は飛ばし、skipped に表示します
+        --room クラス --to 名前[,名前…|all]  コーチがクラスの生徒の分を記録します（自分のメニューで、生徒の記録に直接入ります。家族はできません）
         メニューがまだアカウントにない場合は、plans add <ファイル> --done 日付 で、メニューの追加と記録を一度に行えます
 
 note    自分の終えたトレーニングにメモを書きます（感想、痛いところ、次に変えたいところ）。あとでウェブページの記録で変更できます。

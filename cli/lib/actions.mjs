@@ -46,6 +46,8 @@ export async function people(session) {
     invites: ctx.invites.map(r => ({ name: r.name, coach: r.coachName })),
     family: ctx.people.filter(p => p.family).map(p => p.name),
     familyInvites: ctx.famInvites,
+    // 我當教練的教室裡已經加入的學生：可以指派課表（assign_plan）、幫他們記做過的訓練（add_past_workouts 加 room、to）
+    myStudents: ctx.rooms.filter(r => r.mine).map(r => ({ room: r.name, students: r.members.map(nameOf).filter(Boolean) })),
     people: ctx.people.map(p => ({ name: p.name, email: p.email, uid: p.uid, ...(p.me ? { me: true } : {}), ...(p.family ? { family: true } : {}), rooms: p.rooms.map(id => (ctx.rooms.find(r => r.id === id) || {}).name).filter(Boolean),
       daysThisWeek: p.days.filter(d => d >= weekStart && d <= today).length, lastTrained: p.days.slice().sort().pop() || null })),
   };
@@ -300,6 +302,21 @@ function unresolvedFail(list) {
   return fail('invalid', `有 ${list.length} 個動作要先確定是哪一個，沒有存。是表裡或動作庫裡的那一個，就在 exercises 的定義寫上它的 key，或在 items 直接用動作庫裡的 id；確定是另一個新的動作，在定義寫 "new": true。`, lines);
 }
 
+/** 教練要給教室裡的哪幾位學生（what：'assign' 指派課表、'log' 幫學生記訓練）：room 是我當教練的教室，want 是學生的名字，或 all／全班。家人不行 */
+function roomTargets(ctx, room, want, cli, what) {
+  const mine = ctx.rooms.filter(r => r.mine).map(r => r.name).join('、') || '（沒有）';
+  if (!String(room == null ? '' : room).trim()) throw fail('invalid', what === 'log' ? `家人不能互相記訓練，只有教練可以幫自己教室裡的學生記。請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${mine}`
+    : `家人不能指派課表，只有教練可以指派給自己教室裡的學生。請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${mine}`);
+  const rm = findRoom(ctx, room, { onlyMine: true });
+  const students = rm.members.map(uid => ctx.people.find(x => x.uid === uid)).filter(Boolean);
+  if (!students.length) throw fail('invalid', `「${rm.name}」還沒有已經加入的學生。`);
+  const picked = want.some(x => x.toLowerCase() === 'all' || x === '全班') ? students : want.map(x => {
+    try { return findPerson({ people: students }, x === 'me' || x === '我' ? '\u0000' : x); }
+    catch (e) { throw fail(e.code, `「${rm.name}」裡找不到學生「${x}」。這個教室的學生：${students.map(s => s.name).join('、')}`); }
+  });
+  return { rm, targets: [...new Map(picked.map(x => [x.uid, x])).values()] };
+}
+
 /**
  * 教練把課表指派給教室裡已經加入的學生（學生下次打開網頁就會收到）。
  *   plan   課表（物件或文字），或我自己的一份課表的 id／名稱
@@ -328,16 +345,7 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
   const want = (Array.isArray(to) ? to : String(to == null ? '' : to).split(/[,，]/)).map(x => String(x).trim()).filter(Boolean);
   if (!want.length) throw fail('usage', cli ? '請用 --to 寫要給誰（名字用逗號分開，或 all）。' : '請寫要給誰（to：學生的名字，或 all）。');
   const ctx = await loadPeople(session);
-  // 只有教練可以指派課表（給自己教室裡已經加入的學生）；家人不能互相指派
-  if (!String(room == null ? '' : room).trim()) throw fail('invalid', `家人不能指派課表，只有教練可以指派給自己教室裡的學生。請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${ctx.rooms.filter(r => r.mine).map(r => r.name).join('、') || '（沒有）'}`);
-  const rm = findRoom(ctx, room, { onlyMine: true });
-  const students = rm.members.map(uid => ctx.people.find(x => x.uid === uid)).filter(Boolean);
-  if (!students.length) throw fail('invalid', `「${rm.name}」還沒有已經加入的學生。`);
-  const picked = want.some(x => x.toLowerCase() === 'all' || x === '全班') ? students : want.map(x => {
-    try { return findPerson({ people: students }, x === 'me' || x === '我' ? '\u0000' : x); }
-    catch (e) { throw fail(e.code, `「${rm.name}」裡找不到學生「${x}」。這個教室的學生：${students.map(s => s.name).join('、')}`); }
-  });
-  const targets = [...new Map(picked.map(x => [x.uid, x])).values()];
+  const { rm, targets } = roomTargets(ctx, room, want, cli, 'assign');
   const payload = JSON.stringify({ plan: planToJson(p, lib2), days });
   if (payload.length > 300000) throw fail('invalid', '這份課表太大了，沒辦法指派。');
   const assigned = [], failed = [];
@@ -355,7 +363,8 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
  *   plan   課表的 id 或名稱（也可以給整份課表：用名稱和那一週找出我已經有的那一份）
  *   dates  哪幾天做的（今天或以前）
  */
-export async function logAdd(session, { plan, dates } = {}, { cli = false } = {}) {
+export async function logAdd(session, { plan, dates, room, to } = {}, { cli = false } = {}) {
+  if (room != null && String(room).trim() !== '' || to != null && to !== '' && !(Array.isArray(to) && !to.length)) return coachLogAdd(session, { plan, dates, room, to }, { cli });
   const me = session.uid, today = session.today();
   const ref = refOf(plan), raw = ref == null ? planRaw(plan) : null;
   const [pl, ex, lg] = await Promise.all([loadStore(session, me, 'plans'), loadStore(session, me, 'exercises'), loadStore(session, me, 'logs')]);
@@ -371,6 +380,64 @@ export async function logAdd(session, { plan, dates } = {}, { cli = false } = {}
   const r = pastLogWrites(p, days, { exercises: mapOf(ex.records), logs: lg.records, today });
   if (r.logs.length) await session.commit(logWrites(me, r.logs));
   return { ok: true, plan: { id: p.id, title: p.title, weekOf: p.weekOf }, recorded: r.recorded, skipped: r.skipped };
+}
+
+/**
+ * 教練幫教室裡的學生記做過的訓練（D48）：用我（教練）的一份課表，照上面的組數，直接記進每一位學生的紀錄（不用等學生打開網頁）。
+ *   plan   我的課表的 id 或名稱
+ *   dates  哪幾天做的（今天或以前）
+ *   room   我當教練的教室
+ *   to     學生的名字（陣列或逗號分開），或 all
+ * 動作照名稱、同義詞表對到學生自己動作庫裡的；學生沒有的就新增到學生的動作庫。每一筆紀錄和新增的動作都記 coach: { uid, room, name }，
+ * 網頁顯示「{教練}記的」；之後學生和記的教練都可以改、刪（server/lib/rules.mjs 的 coachStore）
+ */
+async function coachLogAdd(session, { plan, dates, room, to } = {}, { cli = false } = {}) {
+  const me = session.uid, today = session.today();
+  const ref = refOf(plan);
+  if (!ref) throw fail('usage', cli ? '請用 --plan 寫是我的哪一份課表（id 或名稱）。' : '請寫是我的哪一份課表（plan：id 或名稱）。');
+  const [pl, ex] = await Promise.all([loadStore(session, me, 'plans'), loadStore(session, me, 'exercises')]);
+  const p = findPlan(pl.records, ref);
+  if (!p) throw noPlan(ref, pl.records);
+  const days = resolveDays(p, dates, 'date', cli);
+  if (!days.length) throw fail('usage', cli ? '請用 --date 寫是哪一天做的（可以寫好幾個）。' : '請寫是哪幾天做的（dates）。');
+  const want = (Array.isArray(to) ? to : String(to == null ? '' : to).split(/[,，]/)).map(x => String(x).trim()).filter(Boolean);
+  if (!want.length) throw fail('usage', cli ? '請用 --to 寫幫誰記（名字用逗號分開，或 all）。' : '請寫幫誰記（to：學生的名字，或 all）。');
+  const ctx = await loadPeople(session);
+  const { rm, targets } = roomTargets(ctx, room, want, cli, 'log');
+  const coach = { uid: me, room: rm.id, name: String(ctx.me.name || session.name || '').slice(0, 60) };
+  const raw = planToJson(p, mapOf(ex.records));
+  const out = [], failed = [];
+  for (const st of targets) {
+    try {
+      const [sx, sl] = await Promise.all([loadStore(session, st.uid, 'exercises'), loadStore(session, st.uid, 'logs')]);
+      const lib = mapOf(sx.records);
+      let names = resolvePlanExercises(raw, lib);
+      if (names.unresolved.length) {   // 學生的動作庫裡有像、但說不準是不是同一個的：沒辦法問學生，當成新的動作
+        const ask = new Set(names.unresolved.map(u => normName(u.given)));
+        names = resolvePlanExercises({ ...raw, exercises: (raw.exercises || []).map(e => (e && ask.has(normName(e.name)) ? { ...e, new: true } : e)) }, lib);
+        if (names.unresolved.length) throw fail('invalid', `有動作對不到${st.name}的動作庫：${names.unresolved.map(u => u.given).join('、')}`);
+      }
+      const v = check(names.plan, lib, today);
+      const w = planWrites(v, { exercises: lib, plans: [], now: new Date() });
+      const added = w.exercisesNew.map(e => { const { photos, primaryVideoId, ...rest } = e; return { ...rest, primaryVideoId: null, coach }; });
+      const lib2 = new Map(lib); for (const e of added) lib2.set(e.id, e);
+      const r = pastLogWrites(w.plan, days.map(([d, i]) => [d, i]), { exercises: lib2, logs: [], today });
+      const have = new Set(sl.records.filter(l => l && l.coach && l.coach.uid === me).map(l => `${l.date}|${l.planTitle}|${l.sessionTitle}`));
+      const logs = [], recorded = [], skipped = [...r.skipped];
+      r.logs.forEach((l, i) => {
+        const k = `${l.date}|${l.planTitle}|${l.sessionTitle}`;
+        if (have.has(k)) { skipped.push([l.date, '這一天已經幫他記過這一次訓練了']); return; }
+        have.add(k); logs.push({ ...l, coach }); recorded.push(r.recorded[i]);
+      });
+      const usedEx = new Set(logs.flatMap(l => l.items.map(it => it.exerciseId)));
+      const exNew = added.filter(e => usedEx.has(e.id));
+      if (logs.length) await session.commit([...exNew.map(e => ({ set: `users/${st.uid}/exercises/${docId(e.id)}`, data: doc(e), serverTime: ['_s'] })),
+        ...logs.map(l => ({ set: `users/${st.uid}/logs/${docId(l.id)}`, data: doc(l), serverTime: ['_s'] }))]);
+      out.push({ name: st.name, recorded, skipped, ...(exNew.length ? { exercisesAdded: exNew.map(e => e.name) } : {}) });
+    } catch (e) { failed.push({ name: st.name, error: e.message }); }
+  }
+  if (failed.length && !out.length) throw fail('cloud', '沒有記成功。', failed.map(f => `${f.name}：${f.error}`));
+  return { ok: !failed.length, room: rm.name, plan: { title: p.title, weekOf: p.weekOf }, students: out, ...(failed.length ? { failed } : {}) };
 }
 
 /* ---------- 某一天、訓練筆記 ---------- */
