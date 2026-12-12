@@ -1957,5 +1957,6 @@
  "{name}在看": "{name} is watching",
  "寫筆記給{name}": "Write a note for {name}",
  "寫給{name}": "Send to {name}",
- "已寫給{name}": "Sent to {name}"
+ "已寫給{name}": "Sent to {name}",
+ "轉成的文字": "Transcript"
 }
