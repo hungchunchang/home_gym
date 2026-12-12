@@ -10,7 +10,7 @@ const PRE = `(() => { if (location.protocol !== 'http:') return;
   new MutationObserver(() => { const f = window.__first, st = typeof cloud !== 'undefined' ? cloud.state : null;
     const tabs = document.querySelector('.rtabs'); if (tabs && f.tabsTop === undefined) { f.tabsTop = tabs.getBoundingClientRect().top; f.who = !!document.querySelector('.rwho'); f.state = st; }
     const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state2 = st; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.acct = c ? c.textContent : null; f.dis = c ? [...c.querySelectorAll('button, input')].every(b => b.disabled) : null; }
-    const h1 = document.querySelector('#main h1'); if (h1 && h1.textContent === '教室' && f.fam === undefined) { f.fam = document.querySelectorAll('.fam-card').length; f.state3 = st; }
+    const h1 = document.querySelector('#main h1'); if (h1 && location.hash.startsWith('#/rooms/') && document.querySelector('#main .room') && f.fam === undefined) { f.fam = document.querySelectorAll('.fam-card').length; f.state3 = st; }
     if (document.querySelector('#main > *') && f.data === undefined && typeof S !== 'undefined' && typeof dbAcct !== 'undefined') f.data = { logs: S.logs.size, plans: S.plans.size, db: dbAcct.name, state: st };   // 第一個畫面畫的是哪一份資料
     const chip = document.querySelector('#acct-d'), m1 = document.querySelector('#main > *'); if (chip && m1 && !document.querySelector('#acct-d').hidden && f.chip === undefined) { f.chip = chip.textContent; f.chipDis = chip.disabled; f.mainTop = m1.getBoundingClientRect().top; f.chipState = st; }
   }).observe(document, { childList: true, subtree: true }); })();`;
@@ -30,7 +30,9 @@ const HELP = () => {
   window.__fam = async () => { await __nav('#/settings'); let list = [], lh = [];
     const live = cloud.state === 'in' && cloud.member; if (live) cloud.peopleAt = 0;
     await __nav('#/rooms'); if (live) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet();   // 重讀教室和人：等讀完、畫好
-    return { h: [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).concat(lh), cards: [...document.querySelectorAll('.fam-card')].map(c => ({ name: c.querySelector('.fam-top strong').textContent, n: c.querySelector('.fam-n').textContent, on: c.querySelectorAll('.fam-day.on').length, foot: c.querySelector('.fam-foot').textContent })), btns: [...document.querySelectorAll('#main .empty button')].map(b => b.textContent.trim()), list, tab: !document.querySelector('#tabs [data-tab="rooms"]').hidden }; };
+    const h = [...document.querySelectorAll('#main h1, #main .empty h2, #main [role=status]')].map(x => x.textContent).concat(lh), card = document.querySelector('.room-card');
+    if (card) { await __nav(card.getAttribute('href')); await __t.quiet(); }   // 教室頁是一個教室一張卡片：每個人的卡片在點進去的那一頁
+    return { h, cards: [...document.querySelectorAll('.fam-card')].map(c => ({ name: c.querySelector('.fam-top strong').textContent, n: c.querySelector('.fam-n').textContent, on: c.querySelectorAll('.fam-day.on').length, foot: c.querySelector('.fam-foot').textContent })), btns: [...document.querySelectorAll('#main .empty button')].map(b => b.textContent.trim()), list, tab: !document.querySelector('#tabs [data-tab="rooms"]').hidden }; };
 };
 (async () => {
   const be = await backend(PORT); admin = be.admin;
@@ -190,7 +192,7 @@ const HELP = () => {
     f2.db === DB0 && f2.logs === nowA.logs && f2.state === 'loading' && f3.db === DB0 + ':out' && f3.logs === 0 && f3.plans === 0, { f2, f3 });
 
   // ---------- C8 教練把人移出教室 ----------
-  await A.ev(async () => { await __fam(); await __t.click('設定', document.querySelector('.room')); const md = __t.modal(); [...md.querySelectorAll('.set-line')].find(l => /爸爸/.test(l.textContent)).querySelector('button').click(); await __modal(md); await __t.click('移出', __t.modal()); await __t.quiet(); });
+  await A.ev(async () => { await __fam(); await __t.click('設定', document.querySelector('#main .room-acts')); const md = __t.modal(); [...md.querySelectorAll('.set-line')].find(l => /爸爸/.test(l.textContent)).querySelector('button').click(); await __modal(md); await __t.click('移出', __t.modal()); await __t.quiet(); });
   st = await A.ev(() => __fam());
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   const stB = await B.ev(() => __fam());
@@ -219,8 +221,8 @@ const HELP = () => {
   await A.reload('#/settings'); first = await A.ev(() => ({ ...window.__first })); await A.ev(HELP); await A.ev(() => __settle());
   now = await A.ev(async () => { await __nav('#/stats'); await __nav('#/settings'); const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'), c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { top: h2.getBoundingClientRect().top, y: scrollY, dis: [...c.querySelectorAll('button, input')].some(b => b.disabled), sync: c.querySelector('#cloud-sync').textContent, err: cloud.err && (cloud.err.code + ' ' + cloud.err.message + ' ' + String(cloud.err.stack).slice(0, 500)), dirty: [...cloud.dirty].slice(0, 5) }; });
   check('C10b reopening on "settings": the account card is drawn at its final size while connecting (controls disabled, "connecting"), so the cards below do not move', first.state2 === 'loading' && /an@example\.com/.test(first.acct) && /連線中…/.test(first.acct) && first.dis === true && first.folderTop === now.top + now.y && !now.dis && /^\d{4}\//.test(now.sync), { first, now });
-  await A.reload('#/rooms'); first = await A.ev(() => ({ ...window.__first })); await A.ev(HELP); await A.ev(() => __settle());
-  check('C10c reopening on "family": the cards are there on the first paint', first.state3 === 'loading' && first.fam === 2, first);
+  await A.reload('#/rooms/' + await A.ev(() => cloud.rooms[0].id)); first = await A.ev(() => ({ ...window.__first })); await A.ev(HELP); await A.ev(() => __settle());
+  check('C10c reopening inside the classroom: the cards are there on the first paint', first.state3 === 'loading' && first.fam === 2, first);
   await B.reload('#/settings'); first = await B.ev(() => ({ ...window.__first })); await B.ev(HELP); await B.ev(() => __settle());
 
   // ---------- C11 重畫的時機 ----------
