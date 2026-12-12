@@ -558,8 +558,24 @@ function forgeFlow(o) {
   const pf = await peek(vF), pc = await peek(vC), px = await peek(vX);
   const shut = p => p.file === 404 && p.head === 404 && p.meta.every(x => x === 'permission-denied');
   check('V5 family (who can read the owner\'s records) gets "no such video" and is refused the video details, the self-check, the settings and the deleted-video list', pf.logs === 200 && shut(pf), pf);
-  check('V6 the coach (who can read the student\'s records through the classroom) gets the same', pc.logs === 200 && shut(pc), pc);
-  check('V7 someone else gets the same', px.logs === 403 && shut(px), px);
+  check('V6 the coach (who can read the student\'s records through the classroom) gets the video details (not the self-check, the settings or the deleted-video list), but /api/videos/ is only their own folder',
+    pc.logs === 200 && pc.file === 404 && pc.head === 404 && JSON.stringify(pc.meta) === '[200,200,"permission-denied","permission-denied","permission-denied","permission-denied"]', pc);
+  check('V7 someone else gets the same as family', px.logs === 403 && shut(px), px);
+  // 學生自己錄的影片給教練看（/api/sv/{學生}/{id}）：只有學生本人和那個教室的教練拿得到；只能拿，不能放、不能刪
+  const svreq = (c, m, p, o = {}) => fetch(VS + '/api/sv/' + p, { method: m, headers: { ...(c ? { cookie: c } : {}), ...(o.headers || {}) }, body: o.body }).then(async x => ({ status: x.status, b: Buffer.from(await x.arrayBuffer()) }));
+  const svGet = await Promise.all([vC, vO, vF, vX].map(c => svreq(c, 'GET', 'vO/v1'))), svRange = await svreq(vC, 'GET', 'vO/v1', { headers: { range: 'bytes=0-9' } });
+  const svNo = [await svreq(vC, 'GET', 'vO/v404'), await svreq(vC, 'PUT', 'vO/v1', { body: Buffer.alloc(10), headers: VT }), await svreq(vC, 'DELETE', 'vO/v1'), await svreq(null, 'GET', 'vO/v1', { headers: { authorization: 'Bearer ' + (await post(VS, '/api/tokens', { cookie: vC, body: { label: 'cli' } })).j.token } })];
+  check('SV1 the coach gets the student\'s own video (whole and by range) through /api/sv/; the student too; family and someone else get "no such video"',
+    svGet[0].status === 200 && svGet[0].b.equals(vid) && svGet[1].status === 200 && svGet[2].status === 404 && svGet[3].status === 404 && svRange.status === 206 && svRange.b.equals(vid.subarray(0, 10)), [svGet.map(x => x.status), svRange.status]);
+  await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ set: 'users/vO/videos/voi2', data: { id: 'voi2', d: JSON.stringify({ id: 'voi2', mime: 'audio/webm', cloud: true }), _u: 1, _s: STAMP } }] } });
+  await vreq(vO, 'PUT', 'voi2', { body: Buffer.alloc(40, 1), headers: { 'content-type': 'audio/webm' } });
+  svNo.push(await svreq(vC, 'GET', 'vO/voi2')); await vreq(vO, 'DELETE', 'voi2');
+  check('SV2 no video document is "no such video"; the coach cannot put or delete it (the file stays); a personal access code gets nothing; a voice note is not given to the coach',
+    svNo.every(x => x.status === 404) && (await vreq(vO, 'GET', 'v1')).b.equals(vid), svNo.map(x => x.status));
+  vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: [] });
+  const svOut = [(await svreq(vC, 'GET', 'vO/v1')).status, await vRead(vC, { list: 'users/vO/videos' }).then(x => x.code || x.status)];
+  vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: ['vO'] });
+  check('SV3 once the student leaves the classroom the coach gets neither the video nor its details', svOut[0] === 404 && svOut[1] === 'permission-denied', svOut);
   const evil = await Promise.all([vF, vC, vX].map(c => post(VS, '/api/commit', { cookie: c, body: { writes: [{ set: 'users/vO/videos/v9', data: { id: 'v9', d: '{}', _u: 1 } }] } }).then(x => x.code)));
   v = await vreq(vX, 'PUT', 'v1', { body: Buffer.alloc(50), headers: VT }); const xDel = await vreq(vX, 'DELETE', 'v1'), oStill = await vreq(vO, 'GET', 'v1');
   check('V8 nobody else can write the owner\'s video details; someone else putting or deleting "the same" video only touches their own folder, the owner\'s video is untouched',
@@ -603,6 +619,23 @@ function forgeFlow(o) {
   check('CV4 the student cannot delete it (the file or the document) and nobody can change it', cvKeep[0].status === 200 && cvKeep[1].status === 200 && cvKeep[2] === 'permission-denied' && cvKeep[3] === 'permission-denied' && files().includes('u/vC/cv/vO/cv1'), [cvKeep[0].status, cvKeep[1].status, cvKeep[2], cvKeep[3]]);
   const cvDel = [await cvreq(vC, 'DELETE', 'vO/cv1'), await post(VS, '/api/commit', { cookie: vC, body: { writes: [{ delete: 'users/vO/coachv/cv1' }] } }).then(x => x.code || x.status), await cvreq(vO, 'GET', 'vO/cv1')];
   check('CV5 the coach deletes the file and the document; then it is gone for the student too', cvDel[0].status === 200 && cvDel[1] === 200 && cvDel[2].status === 404 && !files().includes('u/vC/cv/vO/cv1'), [cvDel[0].status, cvDel[1], cvDel[2].status]);
+  // 教練寫在學生紀錄上的筆記（D50）：users/{學生}/cnotes/{id}；只有學生本人和寫的教練看得到，只有寫的教練改得了、刪得掉
+  const cnD = (o = {}) => JSON.stringify({ exerciseId: 'e1', date: '2026-12-06', at: '2026-12-06T10:00:00.000Z', text: '膝蓋不要內夾', set: 2, logId: 'l1', ...o });
+  const cnDoc = (o = {}) => ({ from: 'vC', fromName: 'C', room: 'vr', d: cnD(), _u: 1, _s: STAMP, ...o });
+  const cnSet = (c, id, data) => post(VS, '/api/commit', { cookie: c, body: { writes: [{ set: 'users/vO/cnotes/' + id, data }] } }).then(x => x.code || x.status);
+  const cnW = [await cnSet(vC, 'n1', cnDoc()), await cnSet(vF, 'n2', cnDoc({ from: 'vF' })), await cnSet(vX, 'n2', cnDoc({ from: 'vX' })), await cnSet(vO, 'n2', cnDoc({ from: 'vO' })), await cnSet(vC, 'n2', cnDoc({ room: 'nope' })),
+    await cnSet(vC, 'n2', cnDoc({ extra: 1 })), await cnSet(vC, 'n2', cnDoc({ d: cnD({ text: '' }) })), await cnSet(vC, 'n2', cnDoc({ d: cnD({ text: 'x'.repeat(2001) }) })), await cnSet(vC, 'n2', cnDoc({ d: cnD({ set: 0 }) })), await cnSet(vC, 'n2', cnDoc({ d: cnD({ by: 'ai' }) })), await cnSet(vC, 'n2', cnDoc({ d: 'x' }))];
+  check('CN1 only the coach of a classroom the student is in can write a note on the student\'s record (family, someone else, the student, another room, extra fields, empty, over 2000 characters, a bad set number or unknown fields are refused)',
+    JSON.stringify(cnW) === JSON.stringify([200, ...Array(10).fill('permission-denied')]), cnW);
+  const cnMeta = await Promise.all([vO, vC, vF, vX].map(c => vRead(c, { get: 'users/vO/cnotes/n1' }).then(x => x.code || x.status)));
+  const cnList = [await vRead(vO, { list: 'users/vO/cnotes' }).then(x => x.status === 200 ? x.j.results[0].length : x.code), await vRead(vC, { list: 'users/vO/cnotes', where: [['from', '==', 'vC']] }).then(x => x.status === 200 ? x.j.results[0].length : x.code),
+    await vRead(vC, { list: 'users/vO/cnotes' }).then(x => x.code || x.status), await vRead(vF, { list: 'users/vO/cnotes', where: [['from', '==', 'vF']] }).then(x => x.status === 200 ? x.j.results[0].length : x.code)];
+  check('CN2 the student and the coach who wrote it read it; family and someone else do not', JSON.stringify(cnMeta) === '[200,200,"permission-denied","permission-denied"]' && JSON.stringify(cnList) === '[1,1,"permission-denied",0]', { cnMeta, cnList });
+  const cnEd = [await cnSet(vC, 'n1', cnDoc({ d: cnD({ text: '膝蓋對準腳尖', editedAt: '2026-12-06T11:00:00.000Z' }) })), await cnSet(vC, 'n1', cnDoc({ room: 'vr2' })), await cnSet(vO, 'n1', cnDoc({ from: 'vO' })),
+    await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/cnotes/n1' }] } }).then(x => x.code || x.status), await post(VS, '/api/commit', { cookie: vF, body: { writes: [{ delete: 'users/vO/cnotes/n1' }] } }).then(x => x.code || x.status)];
+  check('CN3 the coach edits the text; the room cannot change; the student and family cannot change or delete it', JSON.stringify(cnEd) === '[200,"permission-denied","permission-denied","permission-denied","permission-denied"]', cnEd);
+  const cnDel = [await post(VS, '/api/commit', { cookie: vC, body: { writes: [{ delete: 'users/vO/cnotes/n1' }] } }).then(x => x.code || x.status), await vRead(vO, { get: 'users/vO/cnotes/n1' }).then(x => x.status === 200 ? x.j.results[0] : x.code)];
+  check('CN4 the coach deletes it; then it is gone for the student too', cnDel[0] === 200 && cnDel[1] === null, cnDel);
   const vmod = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'videos.mjs')).href);
   check('V13 the real limits: 95 MB per video, 20 GB per account; wrangler.toml binds the bucket as VIDEOS', vmod.VIDEO_MAX === 95 * 1024 * 1024 && vmod.VIDEO_CAP === 20 * 1024 ** 3
     && /\[\[r2_buckets\]\]\nbinding = "VIDEOS"\nbucket_name = "home-gym-videos"\n/.test(fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')), [vmod.VIDEO_MAX, vmod.VIDEO_CAP]);

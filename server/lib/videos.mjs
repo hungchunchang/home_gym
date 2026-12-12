@@ -7,6 +7,8 @@
 // 教練傳給學生的影片（/api/coachv/{學生}/{id}）：檔案放在教練的資料夾 u/{教練}/cv/{學生}/{id}，算教練的空間；
 //   先有 users/{學生}/coachv/{id} 那份文件（規則：只有那個教室的教練放得進去），才放得進檔案；
 //   讀：學生本人和傳的教練（照那份文件，規則跟文件一樣）；刪：只有傳的教練（刪自己資料夾裡的那一段，不用看文件）
+// 學生自己錄的影片給教練看（/api/sv/{學生}/{id}）：只有 GET、HEAD；照規則讀得到 users/{學生}/videos/{id} 那份文件（學生本人、那個教室的教練）才拿得到 u/{學生}/{id}。
+//   聲音筆記（mime 是 audio/…）不給；教練不能放、不能刪（空間是學生的）
 // 影片的其他資料（哪個動作、什麼時候錄的、縮圖）是一般的文件 users/{uid}/videos/{id}，跟紀錄一起同步，規則只給本人（rules.mjs）。
 // 上限可以用環境變數改（測試用）：VIDEO_MAX（一段最大，位元組）、VIDEO_CAP（一個帳號全部加起來最大）。
 
@@ -87,4 +89,14 @@ export async function coachVideoRoute(request, env, user, student, id, ask) {
   if (method === 'PUT' && d.from !== user.uid) throw err('not-found', '沒有這段影片。');   // 只有傳的教練放得進去
   if (method === 'PUT' || method === 'GET' || method === 'HEAD') return videoRoute(request, env, user, id, coachKey(d.from, student, id));
   throw err('not-found', '沒有這個網址。');
+}
+
+/** /api/sv/{student}/{id}：學生自己錄的影片（教練看）。ask(路徑)：照規則讀那份文件（讀不到、沒有都是 null） */
+export async function studentVideoRoute(request, env, user, student, id, ask) {
+  if (!okId(student) || !okId(id)) throw err('invalid-argument', '影片的代號不對。');
+  if (request.method !== 'GET' && request.method !== 'HEAD') throw err('not-found', '沒有這個網址。');
+  const doc = await ask(`users/${student}/videos/${id}`);
+  let meta = null; try { meta = doc && JSON.parse(doc.d); } catch (e) { /* 下面當成沒有 */ }
+  if (!meta || /^audio\//i.test(String(meta.mime || ''))) throw err('not-found', '沒有這段影片。');   // 聲音筆記只給本人
+  return videoRoute(request, env, user, id, keyOf(student, id));
 }

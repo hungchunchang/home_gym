@@ -272,6 +272,8 @@ body.rest-mode { background: var(--rest-bg); }
 .lv-sets { flex-wrap: wrap; overflow: visible; }
 .lv-btns, .lv-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
 .lv-btns .btn { gap: .45rem; }
+.lv-btns.lv-btns3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lv-btns.lv-btns3 .btn { flex-direction: column; gap: .25rem; padding-left: .3rem; padding-right: .3rem; line-height: 1.2; white-space: nowrap; }
 div.fam-card > .lv-acts { align-self: stretch; }
 .tr-top .lv-watch { font-size: 1rem; padding: .3rem .8rem; }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
@@ -894,6 +896,13 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .nt-rpi .nt-th { width: 8.5rem; }
 .nt-rpi p { margin: 0; font-size: 1.05rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .nt-rpw { color: var(--ink-2); font-size: .88rem; grid-column: 1 / -1; }
+.cn-row .nt-rpw { color: var(--ink); font-weight: 600; }
+.cn-edit { display: flex; align-items: flex-start; gap: .5rem; justify-self: start; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.cn-edit svg { flex: none; margin-top: .3rem; color: var(--ink-2); }
+.cn-text { min-height: 7.5rem; resize: vertical; font-size: 1.05rem; }
+.cn-pick { margin-top: 0; }
+.modal-foot.cv-foot.cn-foot3 { grid-template-columns: repeat(3, minmax(0, 11rem)); }
+@media (max-width: 640px) { .modal-foot.cv-foot.cn-foot3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .nt-th { width: 9rem; }
   .nt-strip { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
@@ -2388,6 +2397,24 @@ en: {
 "讀不到這個人的紀錄": "Can't load this person's records",
 "{label}（{n} 個邀請）": "{label} ({n} invitations)",
 "已經邀請過了": "Already invited",
+"學生": "Students",
+"第幾組": "Which set",
+"整個動作": "Whole exercise",
+"第 {0} 組": "Set {0}",
+"筆記": "Notes",
+"已儲存": "Saved",
+"已寫給{name}": "Sent to {name}",
+"刪除這則筆記？": "Delete this note?",
+"{name}那邊也會看不到。": "{name} won't see it either.",
+"刪除": "Delete",
+"已刪除": "Deleted",
+"儲存": "Save",
+"寫給{name}": "Send to {name}",
+"改筆記": "Edit note",
+"寫筆記給{name}": "Write a note for {name}",
+"{0}｜{recordedAt}": "{0} | {recordedAt}",
+"心得": "Reflection",
+"影片": "Video",
 "一段影片最大 95 MB": "A video can be up to 95 MB",
 "雲端的影片空間滿了": "Your cloud video space is full",
 "只有教練可以幫學生記訓練": "Only a coach can log workouts for students",
@@ -2406,12 +2433,9 @@ en: {
 "沒有記成功：{names}": "Not logged: {names}",
 "已更新": "Updated",
 "已記給 {names}": "Logged for {names}",
-"儲存": "Save",
 "記下來": "Log it",
-"刪除": "Delete",
 "刪掉這一筆紀錄？": "Delete this record?",
 "{name}的這一筆紀錄會刪掉。": "This record of {name}’s will be deleted.",
-"已刪除": "Deleted",
 "改我記的": "Edit my log",
 "幫{name}記訓練": "Log a workout for {name}",
 "記給誰": "For",
@@ -2420,17 +2444,10 @@ en: {
 "沒辦法加入這個影片": "Adding this video didn't work",
 "這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。": "This browser can't play this video file.\nIf it was taken on an iPhone, go to Settings → Camera → Formats, choose \"Most Compatible\" and record again, or convert the video to MP4 first.",
 "知道了": "Got it",
-"學生": "Students",
-"第幾組": "Which set",
-"整個動作": "Whole exercise",
-"第 {0} 組": "Set {0}",
 "傳送中…": "Sending…",
 "已傳給{name}": "Sent to {name}",
 "傳給{name}": "Send to {name}",
 "刪除這段影片？": "Delete this video?",
-"{name}那邊也會看不到。": "{name} won't see it either.",
-"{0}｜{recordedAt}": "{0} | {recordedAt}",
-"影片": "Video",
 "{name}在看": "{name} is watching",
 "看不到這個人的訓練": "Can't see this person's workout",
 "回到教室": "Back to classes",
@@ -2450,6 +2467,7 @@ en: {
 "準備第 {0} 組": "Ready for set {0}",
 "錄影": "Recording",
 "上傳影片": "Upload video",
+"寫筆記": "Write a note",
 "播放{0}的影片": "Play the video of {0}",
 "動作 {0} / {items}": "Exercise {0} / {items}",
 "看{name}的紀錄": "See {name}'s records",
@@ -2503,7 +2521,6 @@ en: {
 "開一個教室": "Start a class",
 "名稱": "Name",
 "學生可以互相看進度": "Students can see each other's progress",
-"已儲存": "Saved",
 "把{0}移出「{name}」？": "Remove {0} from \"{name}\"?",
 "這個人": "this person",
 "之後就看不到這個人的紀錄了。這個人自己的紀錄和課表都會保留。": "You won't see this person's records any more. Their own records and plans are kept.",
@@ -2543,7 +2560,6 @@ en: {
 "收回給 {to} 的邀請": "Withdraw the invitation to {to}",
 "分享邀請連結": "Share the invitation link",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "The browser is out of storage. Export a backup in \"Settings & backup\", then delete some old videos.",
-"心得": "Reflection",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "Can't write to the video folder; this clip is kept in the browser for now",
 "要把這段設為「主要影片」嗎？": "Make this the main video?",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "The main video is the one that plays by default.\nOlder videos aren't deleted; you can switch back any time.",
@@ -3218,17 +3234,14 @@ en: {
 "刪除這段{what}？": "Delete this {what}?",
 "{recordedAt} 錄的{what}會永久刪除，無法復原。": "The {what} recorded {recordedAt} will be permanently deleted; this can't be undone.",
 "{what}已刪除": "{what} deleted",
-"刪除這則筆記？": "Delete this note?",
 "{date}寫的筆記會永久刪除，無法復原。": "The note written {date} will be permanently deleted; this can't be undone.",
 "筆記已刪除": "Note deleted",
 "筆記存好了": "Note saved",
 "筆記改好了": "Note updated",
-"改筆記": "Edit note",
 "還沒有做過這個動作。": "You haven't done this exercise yet.",
 "{label}（{unit}）": "{label} ({unit})",
 "日期": "Date",
 "實際完成": "Done",
-"筆記": "Notes",
 "最大重量": "Max weight",
 "總時間": "Total time",
 "總秒數": "Total seconds",
@@ -3271,7 +3284,6 @@ en: {
 "說一句": "Say something",
 "寫一句": "Write something",
 "{0}｜{name}": "{0} | {name}",
-"寫筆記": "Write a note",
 "{name}｜文字說明": "{name} | instructions",
 "（沒有文字說明）": "(No instructions)",
 "器材：": "Equipment: ",
@@ -3746,8 +3758,8 @@ en: {
 "看紀錄：": "See records: ",
 "所有指令：": "All commands: ",
 "資料與隱私": "Data & privacy",
-"登入後紀錄、課表和影片都會同步；影片只有你看得到。": "After you sign in, records, plans and videos sync; only you can see your videos.",
-"影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到": "Videos and recordings are kept in this browser or in the video folder you choose in \"Settings\"; if you're signed in, they're also stored in the cloud, where only you can see them",
+"登入後紀錄、課表和影片都會同步；影片只有你和你的教練看得到。": "After you sign in, records, plans and videos sync; only you and your coach can see your videos.",
+"影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到（影片你加入的教室的教練也看得到）": "Videos and recordings are kept in this browser or in the video folder you choose in \"Settings\"; if you're signed in, they're also stored in the cloud, where only you can see them (the coach of a classroom you joined can also see the videos)",
 "登入後，動作、課表、紀錄和文字筆記會同步到雲端；看得到的只有你、你的家人和教練，和教練允許的同學": "After you sign in, exercises, plans, records and text notes sync to the cloud; they can be seen only by you, your family and coaches, and classmates the coach allows",
 "運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」": "The pre-exercise self-check only records passed or not and the date, not which questions were answered \"yes\"",
 "「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳": "Health details you write in the \"Prompt for the AI\" stay in this browser only and aren't uploaded",
@@ -4361,6 +4373,24 @@ ja: {
 "讀不到這個人的紀錄": "この人の記録を読み込めません",
 "{label}（{n} 個邀請）": "{label}（招待 {n} 件）",
 "已經邀請過了": "すでに招待しています",
+"學生": "生徒",
+"第幾組": "何セット目",
+"整個動作": "種目全体",
+"第 {0} 組": "セット {0}",
+"筆記": "ノート",
+"已儲存": "保存しました",
+"已寫給{name}": "{name}に送りました",
+"刪除這則筆記？": "このノートを削除しますか？",
+"{name}那邊也會看不到。": "{name}からも見えなくなります。",
+"刪除": "削除",
+"已刪除": "削除しました",
+"儲存": "保存",
+"寫給{name}": "{name}に送る",
+"改筆記": "ノートを変える",
+"寫筆記給{name}": "{name}にノートを書く",
+"{0}｜{recordedAt}": "{0}｜{recordedAt}",
+"心得": "ふりかえり",
+"影片": "動画",
 "一段影片最大 95 MB": "動画は 1 本 95 MB までです",
 "雲端的影片空間滿了": "クラウドの動画の容量がいっぱいです",
 "只有教練可以幫學生記訓練": "生徒の記録をつけられるのはコーチだけです",
@@ -4379,12 +4409,9 @@ ja: {
 "沒有記成功：{names}": "記録できませんでした：{names}",
 "已更新": "更新しました",
 "已記給 {names}": "{names}の記録をつけました",
-"儲存": "保存",
 "記下來": "記録する",
-"刪除": "削除",
 "刪掉這一筆紀錄？": "この記録を削除しますか？",
 "{name}的這一筆紀錄會刪掉。": "{name}のこの記録が削除されます。",
-"已刪除": "削除しました",
 "改我記的": "自分の記録を直す",
 "幫{name}記訓練": "{name}の記録をつける",
 "記給誰": "記録する人",
@@ -4393,17 +4420,10 @@ ja: {
 "沒辦法加入這個影片": "この動画を追加できませんでした",
 "這個瀏覽器播不出這個影片檔。\n如果是 iPhone 拍的，請到手機「設定 → 相機 → 格式」改成「最相容」再重拍，或先把影片轉成 MP4。": "このブラウザーではこの動画ファイルを再生できません。\niPhone で撮った場合は、「設定 → カメラ → フォーマット」で「互換性優先」に変えて撮り直すか、先に MP4 に変換してください。",
 "知道了": "わかりました",
-"學生": "生徒",
-"第幾組": "何セット目",
-"整個動作": "種目全体",
-"第 {0} 組": "セット {0}",
 "傳送中…": "送信中…",
 "已傳給{name}": "{name}に送りました",
 "傳給{name}": "{name}に送る",
 "刪除這段影片？": "この動画を削除しますか？",
-"{name}那邊也會看不到。": "{name}からも見えなくなります。",
-"{0}｜{recordedAt}": "{0}｜{recordedAt}",
-"影片": "動画",
 "{name}在看": "{name}が見ています",
 "看不到這個人的訓練": "この人のトレーニングは見られません",
 "回到教室": "教室に戻る",
@@ -4423,6 +4443,7 @@ ja: {
 "準備第 {0} 組": "セット {0} の準備",
 "錄影": "録画",
 "上傳影片": "アップロード",
+"寫筆記": "ノートを書く",
 "播放{0}的影片": "{0}の動画を再生",
 "動作 {0} / {items}": "動作 {0} / {items}",
 "看{name}的紀錄": "{name}の記録を見る",
@@ -4476,7 +4497,6 @@ ja: {
 "開一個教室": "教室を作る",
 "名稱": "名前",
 "學生可以互相看進度": "生徒どうしで進み具合が見られる",
-"已儲存": "保存しました",
 "把{0}移出「{name}」？": "{0}を「{name}」から外しますか？",
 "這個人": "この人",
 "之後就看不到這個人的紀錄了。這個人自己的紀錄和課表都會保留。": "今後この人の記録は見られなくなります。この人の記録とメニューはそのまま残ります。",
@@ -4516,7 +4536,6 @@ ja: {
 "收回給 {to} 的邀請": "{to} への招待を取り消す",
 "分享邀請連結": "招待リンクを共有",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "ブラウザーの保存容量が足りません。「設定とバックアップ」でバックアップを書き出してから、古い動画をいくつか削除してください。",
-"心得": "ふりかえり",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "動画フォルダーに書き込めないため、この動画はひとまずブラウザーに保存します",
 "要把這段設為「主要影片」嗎？": "この動画を「メイン動画」にしますか？",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "メイン動画は、ふだん最初に再生される動画です。\n古い動画は削除されず、いつでも切り替えられます。",
@@ -5191,17 +5210,14 @@ ja: {
 "刪除這段{what}？": "この{what}を削除しますか？",
 "{recordedAt} 錄的{what}會永久刪除，無法復原。": "{recordedAt}に撮った{what}は完全に削除され、元に戻せません。",
 "{what}已刪除": "{what}を削除しました",
-"刪除這則筆記？": "このノートを削除しますか？",
 "{date}寫的筆記會永久刪除，無法復原。": "{date}に書いたノートは完全に削除され、元に戻せません。",
 "筆記已刪除": "ノートを削除しました",
 "筆記存好了": "ノートを保存しました",
 "筆記改好了": "ノートを変えました",
-"改筆記": "ノートを変える",
 "還沒有做過這個動作。": "この動作はまだやっていません。",
 "{label}（{unit}）": "{label}（{unit}）",
 "日期": "日付",
 "實際完成": "実施",
-"筆記": "ノート",
 "最大重量": "最大重量",
 "總時間": "合計時間",
 "總秒數": "合計秒数",
@@ -5244,7 +5260,6 @@ ja: {
 "說一句": "ひとこと話す",
 "寫一句": "ひとこと書く",
 "{0}｜{name}": "{0}｜{name}",
-"寫筆記": "ノートを書く",
 "{name}｜文字說明": "{name}｜説明",
 "（沒有文字說明）": "（説明はありません）",
 "器材：": "器具：",
@@ -5719,8 +5734,8 @@ ja: {
 "看紀錄：": "記録を見る：",
 "所有指令：": "すべてのコマンド：",
 "資料與隱私": "データとプライバシー",
-"登入後紀錄、課表和影片都會同步；影片只有你看得到。": "ログインすると、記録・メニュー・動画が同期されます。動画を見られるのはあなただけです。",
-"影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到": "動画と音声はこのブラウザーか、「設定」で選んだ動画フォルダーに保存されます。ログインしていればクラウドにも保存され、見られるのはあなただけです",
+"登入後紀錄、課表和影片都會同步；影片只有你和你的教練看得到。": "ログインすると、記録・メニュー・動画が同期されます。動画を見られるのはあなたとコーチだけです。",
+"影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到（影片你加入的教室的教練也看得到）": "動画と音声はこのブラウザーか、「設定」で選んだ動画フォルダーに保存されます。ログインしていればクラウドにも保存され、見られるのはあなただけです（動画は参加している教室のコーチも見られます）",
 "登入後，動作、課表、紀錄和文字筆記會同步到雲端；看得到的只有你、你的家人和教練，和教練允許的同學": "ログインすると、動作・メニュー・記録・テキストノートがクラウドに同期されます。見られるのは、あなた、家族とコーチ、コーチが許可した生徒だけです",
 "運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」": "運動前セルフチェックは、問題なしかどうかと日付だけを記録し、どの質問に「はい」と答えたかは記録しません",
 "「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳": "「AI へのプロンプト」に書いた体の状態などは、このブラウザーにだけ保存され、アップロードされません",
@@ -8289,7 +8304,7 @@ async function cloudAuth(u) {
   const was = u && cloud.seen && cloud.seen.uid === u.uid ? cloud.seen : null;   // 同一個人：家人先沿用上次看到的，讀到新的再換
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
-    sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map() });
+    sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map(), cnotes: new Map() });
   cloud.cache.clear(); cloud.live = null; statsState.who = null;
   if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
@@ -8481,7 +8496,8 @@ async function cloudSyncRun() {
     const pulled = training ? false : await cloudPull();
     const got = training ? 0 : await cloudInbox().catch(e => { console.error(e); return 0; });   // 教練指派過來的課表
     const cv = training ? false : await cloudCoachv().catch(e => { console.error(e); return false; });   // 教練傳過來的影片
-    const changed = pulled || got > 0 || cv;
+    const cn = training ? false : await cloudCnotes().catch(e => { console.error(e); return false; });   // 教練寫的筆記
+    const changed = pulled || got > 0 || cv || cn;
     const wrote = await cloudPush();
     cloud.lastSync = nowISO(); cloud.err = null; cloud.tries = 0;
     if (changed) folderSoon();
@@ -8647,7 +8663,7 @@ async function cloudProfile() {
 async function cloudPerson(uid) {
   const hit = cloud.cache.get(uid);
   if (hit && Date.now() - hit.at < 120000) return hit;
-  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map(), coachv: new Map() };
+  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map(), coachv: new Map(), cnotes: new Map(), videos: null };
   for (const st of ['exercises', 'logs', 'activities', 'notes']) {
     const snap = await cloudWait(getDocs(collection(cloud.db, 'users', uid, st)));
     for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null) out[st].set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } }
@@ -8656,6 +8672,9 @@ async function cloudPerson(uid) {
   if (coachRoomOf(uid)) try {
     const { query, where } = cloud.fb, snap = await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'coachv'), where('from', '==', cloud.user.uid))));
     for (const d of snap.docs) { const v = cvOf(d.id, d.data(), uid); if (v) out.coachv.set(v.id, v); }
+    const cn = await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'cnotes'), where('from', '==', cloud.user.uid))));   // 我寫給他的筆記（D50）
+    for (const d of cn.docs) { const n = cnOf(d.id, d.data(), uid); if (n) out.cnotes.set(n.id, n); }
+    out.videos = await stuVideos(uid);   // 他自己錄的影片（教練看得到，D50）
   } catch (e) { console.error(e); }
   cloud.cache.set(uid, out);
   return out;
@@ -8746,6 +8765,80 @@ async function cloudCoachv() {
 /* 我是教練、這個人是我教室裡的學生：那一個教室（沒有就是 null） */
 const coachRoomOf = stu => { const me = cloudMe(); return (cloud.rooms || []).find(r => r.coach === me && r.id !== 'family' && Array.isArray(r.members) && r.members.includes(stu)) || null; };
 const personName = u => { const p = (cloud.people || []).find(x => x.uid === u); return p && p.name ? p.name : ''; };
+/* ---------- 教練寫在學生紀錄上的筆記（D50） ----------
+   users/{學生}/cnotes/{id} = { from, fromName, room, d, _u, _s }；d 是 { exerciseId, date, at, text, logId?, set?, editedAt? }。
+   只有那位學生和寫的教練看得到（家人、同學看不到）；只有寫的教練改得了、刪得掉。顯示在那一天那個動作的「筆記」，標教練的名字 */
+function cnOf(id, x, stu) {
+  let d = null; try { d = JSON.parse(x.d); } catch (e) { /* 壞掉的那一筆跳過 */ }
+  if (!d || typeof d !== 'object' || typeof d.exerciseId !== 'string' || typeof d.date !== 'string' || typeof d.text !== 'string' || !d.text.trim()) return null;
+  return { id, stu, from: str(x.from), fromName: str(x.fromName).slice(0, 40) || $t('教練'), room: str(x.room), exerciseId: d.exerciseId, date: d.date, logId: d.logId == null ? null : String(d.logId),
+    set: Number.isInteger(d.set) && d.set > 0 ? d.set : null, text: d.text, at: str(d.at), editedAt: d.editedAt ? str(d.editedAt) : null };
+}
+/* 學生這邊：教練寫給我的筆記（同步的時候讀）。有變的話回傳 true */
+async function cloudCnotes() {
+  if (cloud.state !== 'in' || !cloud.member) return false;
+  const { collection, getDocs } = cloud.fb, u = cloud.user;
+  const snap = await cloudWait(getDocs(collection(cloud.db, 'users', u.uid, 'cnotes')));
+  if (cloud.user !== u) return false;
+  const m = new Map();
+  for (const d of snap.docs) { const n = cnOf(d.id, d.data(), u.uid); if (n) m.set(n.id, n); }
+  const sig = x => [...x.values()].map(n => n.id + '\n' + (n.editedAt || '')).sort().join('|'), was = cloud.cnotes || new Map();
+  cloud.cnotes = m;
+  return sig(was) !== sig(m);
+}
+/* 這一天這個動作的教練筆記（學生看自己的、教練看學生的） */
+function cnotesFor(src, log, it) {
+  return [...((src && src.values()) || [])].filter(n => n.date === log.date && n.exerciseId === it.exerciseId && (n.logId == null || log.id == null || n.logId === String(log.id)));
+}
+/* 寫（或改）一則筆記給學生：哪一組、內容。old：要改的那一則（可以刪） */
+function openCnote(stu, room, log, it, old = null, cur = null) {
+  const name = personName(stu) || $t('學生'), n = Math.max((it.sets || []).length, cur || 0, (old && old.set) || 0), pick = old ? old.set : cur;
+  const sel = h('select', { class: 'input', 'aria-label': $t('第幾組') }, h('option', { value: '0' }, $t('整個動作')),
+    Array.from({ length: n }, (_, i) => h('option', { value: String(i + 1), ...(i + 1 === pick ? { selected: true } : {}) }, $t('第 {0} 組', { 0: i + 1 }))));
+  const ta = h('textarea', { class: 'input cn-text', rows: 5, maxlength: 2000, 'aria-label': $t('筆記') });
+  ta.value = old ? old.text : '';
+  let busy = false;
+  const lock = on => { busy = on; for (const b of btns) b.disabled = on; };
+  const keep = n2 => { const hit = cloud.cache.get(stu); if (hit) { hit.cnotes = hit.cnotes || new Map(); if (n2) hit.cnotes.set(n2.id, n2); else if (old) hit.cnotes.delete(old.id); } };
+  const save = async () => {
+    const text = ta.value.trim();
+    if (busy) return;
+    if (!text) { ta.focus(); return; }
+    lock(true);
+    try {
+      const { doc, setDoc, serverTimestamp } = cloud.fb, id = old ? old.id : uid('cn'), now = nowISO(), set = Number(sel.value) || null;
+      const d = JSON.stringify({ exerciseId: it.exerciseId, date: log.date, at: old ? old.at : now, text, ...(log.id != null ? { logId: String(log.id) } : {}), ...(set ? { set } : {}), ...(old ? { editedAt: now } : {}) });
+      const data = { from: cloud.user.uid, fromName: cloudMyName(), room: old ? old.room : room.id, d, _u: Date.now() };
+      await cloudWait(setDoc(doc(cloud.db, 'users', stu, 'cnotes', id), { ...data, _s: serverTimestamp() }));
+      keep(cnOf(id, data, stu)); m.close(); toast(old ? $t('已儲存') : $t('已寫給{name}', { name })); refresh();
+    } catch (e) { console.error(e); lock(false); toast(e && e.code === 'permission-denied' ? $t('沒有權限') : $t('沒有成功，請再試一次'), 'err'); }
+  };
+  const del = async () => {
+    if (busy || !await confirmDialog({ title: $t('刪除這則筆記？'), message: $t('{name}那邊也會看不到。', { name }), okText: $t('刪除'), danger: true })) return;
+    lock(true);
+    try { const { doc, deleteDoc } = cloud.fb; await cloudWait(deleteDoc(doc(cloud.db, 'users', stu, 'cnotes', old.id))); keep(null); m.close(); toast($t('已刪除')); refresh(); }
+    catch (e) { console.error(e); lock(false); toast($t('沒有成功，請再試一次'), 'err'); }
+  };
+  const btns = [...(old ? [B('btn-ghost danger btn-lg', $t('刪除'), del)] : []), B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', old ? $t('儲存') : $t('寫給{name}', { name }), save)];
+  const m = openModal({ title: old ? $t('改筆記') : $t('寫筆記給{name}', { name }), body: h('div', { class: 'cn-form' }, h('label', { class: 'cv-pick cn-pick' }, h('span', { class: 'label' }, $t('第幾組')), sel), h('label', { class: 'cv-pick' }, h('span', { class: 'label' }, $t('筆記')), ta)), actions: btns });
+  m.foot.classList.add('cv-foot'); if (old) m.foot.classList.add('cn-foot3');
+  setTimeout(() => ta.focus(), 50);
+}
+/* 學生自己錄的影片（教練看）：/api/sv/{學生}/{id}，只拿得到、不能刪 */
+const svApi = (stu, id) => '/api/sv/' + encodeURIComponent(stu) + '/' + encodeURIComponent(id);
+function openStuVideo(stu, v) {
+  const ex = (cloud.cache.get(stu) || { exercises: new Map() }).exercises.get(v.exerciseId);
+  const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, src: svApi(stu, v.id) });
+  openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true, body: h('div', { class: 'vp-stage' }, video),
+    onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
+}
+/* 學生自己錄的影片的資料（教練才讀得到）：Map(id → 影片的資料)。只留已經傳上雲端的（cloud: true）；聲音筆記不給教練（/api/sv 也不給） */
+async function stuVideos(stu) {
+  const { collection, getDocs } = cloud.fb, out = new Map();
+  const snap = await cloudWait(getDocs(collection(cloud.db, 'users', stu, 'videos')));
+  for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null && r.cloud && !isVoice(r)) out.set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } }
+  return out;
+}
 /* 縮圖縮小一點（放在文件裡，直式的也是整張） */
 function cvThumb(src) {
   return new Promise(res => {
@@ -9009,13 +9102,14 @@ function viewLive(root, stu) {
   if (cloudGate(root, true)) return;
   const room = coachRoomOf(stu), name = personName(stu) || $t('學生');
   if (!room) { addKids(root, emptyState($t('看不到這個人的訓練'), null, [h('a', { class: 'btn btn-line btn-lg', href: '#/rooms' }, $t('回到教室'))])); return; }
-  let stop = false, said = 0, pollT = null, tickT = null, since = Date.now() - LIVE_FRESH - 600000, log = null, person = null, shown = '', elT = null, elBar = null, drawn = null;
+  let vidsAt = Date.now(), stop = false, said = 0, pollT = null, tickT = null, since = Date.now() - LIVE_FRESH - 600000, log = null, person = null, shown = '', elT = null, elBar = null, drawn = null;
   const box = h('div', { class: 'tr lv' });
   addKids(root, box);
   const exOf = it => (person && person.exercises.get(it.exerciseId)) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [] };
   const setTxt = s => s.durationSec != null && !s.reps ? fmtClock(s.durationSec) : s.weightKg ? $t('{w} × {reps} 下', { w: fmtW(s.weightKg), reps: s.reps }) : $t('{reps} 下', { reps: s.reps });
   const draw = () => {
-    const key = log ? JSON.stringify([log.id, log.cursor, log.status, log.items.map(i => [i.phase, i.sets.length, i.done, i.skipped, i.restEndsAt, i.setStartedAt]), person && person.coachv ? [...person.coachv.keys()] : []]) : 'none';
+    const key = log ? JSON.stringify([log.id, log.cursor, log.status, log.items.map(i => [i.phase, i.sets.length, i.done, i.skipped, i.restEndsAt, i.setStartedAt, i.videoIds || []]), person && person.coachv ? [...person.coachv.keys()] : [],
+      person && person.videos ? [...person.videos.keys()] : [], person && person.cnotes ? [...person.cnotes.values()].map(n => n.id + n.text) : []]) : 'none';
     if (key === shown) return;
     shown = key; elT = elBar = null;
     const head = h('div', { class: 'lv-who' }, h('b', null, name), log ? h('span', { class: 'badge good lv-on' }, h('i', { class: 'lv-dot' }), $t('訓練中')) : h('span', { class: 'badge gray' }, $t('沒有在訓練')));
@@ -9030,15 +9124,24 @@ function viewLive(root, stu) {
     else { big = $t('準備第 {0} 組', { 0: n + 1 }); sub = $t('共 {0} 組', { 0: total }); }
     const plan = p.durationSec != null ? fmtClock(p.durationSec) : p.weightKg ? $t('{w} × {reps} 下', { w: fmtW(p.weightKg), reps: p.reps }) : p.reps != null ? $t('{reps} 下', { reps: p.reps }) : null;
     const done = n ? h('div', { class: 'tr-sets lv-sets' }, it.sets.map((s, i) => h('span', null, `${i + 1}・${setTxt(s)}`))) : null;
-    const btns = h('div', { class: 'lv-btns' }, B('btn-line btn-lg', [icon('camera', 20, 2.5), $t('錄影')], () => openCoachSend(stu, room, log, it, true, null, it.phase === 'set' ? n + 1 : n || null)),
-      B('btn-line btn-lg', [icon('upload', 20, 2.5), $t('上傳影片')], () => openCoachSend(stu, room, log, it, false, null, it.phase === 'set' ? n + 1 : n || null)));
+    const cur = it.phase === 'set' ? n + 1 : n || null;
+    const btns = h('div', { class: 'lv-btns lv-btns3' }, B('btn-line btn-lg', [icon('camera', 20, 2.5), $t('錄影')], () => openCoachSend(stu, room, log, it, true, null, cur)),
+      B('btn-line btn-lg', [icon('upload', 20, 2.5), $t('上傳影片')], () => openCoachSend(stu, room, log, it, false, null, cur)),
+      B('btn-line btn-lg', [icon('note', 20, 2.5), $t('寫筆記')], () => openCnote(stu, room, log, it, null, cur)));
     /* 我傳給他這一次、這個動作的影片：點了播放（傳的教練可以在那裡刪） */
-    const vs = [...((person && person.coachv && person.coachv.values()) || [])].filter(v => v.exerciseId === it.exerciseId && v.logId === String(log.id))
-      .sort((a, b) => (a.set || 0) - (b.set || 0) || a.at.localeCompare(b.at));
-    const vids = vs.length ? h('div', { class: 'nt-rp lv-vids' }, vs.map(v => { const w = v.set ? $t('第 {0} 組', { 0: v.set }) : $t('整個動作');
+    /* 學生這一次這個動作自己錄的影片（D50）、我寫的筆記：標是誰的、第幾組 */
+    const setW = k => k ? $t('第 {0} 組', { 0: k }) : $t('整個動作'), me = cloudMyName();
+    const rows = [...((person && person.coachv && person.coachv.values()) || [])].filter(v => v.exerciseId === it.exerciseId && v.logId === String(log.id))
+      .map(v => ({ k: v.set || 0, at: v.at, who: me, kind: 'video', v, play: () => openCoachVideo(v) }));
+    for (const id of it.videoIds || []) { const v = person && person.videos && person.videos.get(id); if (!v) continue; const k = it.sets.findIndex(x => x.videoId === id) + 1; rows.push({ k, at: str(v.recordedAt), who: name, kind: 'video', v, play: () => openStuVideo(stu, v) }); }
+    for (const c of cnotesFor(person && person.cnotes, log, it)) rows.push({ k: c.set || 0, at: c.at, who: c.fromName, kind: 'text', c });
+    rows.sort((a, b) => a.k - b.k || a.at.localeCompare(b.at));
+    const vids = rows.length ? h('div', { class: 'nt-rp lv-vids' }, rows.map(x => { const w = `${x.who}・${setW(x.k)}`;
+      if (x.kind === 'text') return h('div', { class: 'nt-rpi cn-row' }, h('span', { class: 'nt-rpw' }, w), noteK('text'),
+        h('button', { class: 'cn-edit', type: 'button', 'aria-label': $t('改筆記'), onclick: () => openCnote(stu, room, log, it, x.c) }, h('p', null, x.c.text), icon('edit', 16, 2.4)));
       return h('div', { class: 'nt-rpi' }, h('span', { class: 'nt-rpw' }, w), noteK('video'),
-        h('button', { class: 'nt-th', type: 'button', 'aria-label': $t('播放{0}的影片', { 0: w }), onclick: () => openCoachVideo(v) },
-          v.thumb ? h('img', { src: v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), v.durationSec ? h('em', null, fmtClock(v.durationSec)) : null)); })) : null;
+        h('button', { class: 'nt-th', type: 'button', 'aria-label': $t('播放{0}的影片', { 0: w }), onclick: x.play },
+          x.v.thumb ? h('img', { src: x.v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), x.v.durationSec ? h('em', null, fmtClock(x.v.durationSec)) : null)); })) : null;
     const at = log.cursor | 0;
     setKids(box, head,
       h('div', { class: 'tr-prog lv-prog' }, h('b', null, $t('動作 {0} / {items}', { 0: at + 1, items: log.items.length })), h('span', { class: 'muted' }, log.sessionTitle || log.planTitle || ''),
@@ -9072,6 +9175,8 @@ function viewLive(root, stu) {
       if (stop) return;
       since = r.last;
       for (const l of r.logs.sort((a, b) => a._at - b._at)) if (log && l.id === log.id) log = l; else if (l.status === 'active' && (!log || l._at >= log._at)) log = l;
+      // 學生剛錄好的影片：紀錄上有、影片的資料還沒讀到（或還沒傳上雲端）的話，十五秒內最多重讀一次（D50）
+      if (log && person && log.items.some(i => (i.videoIds || []).some(id => !(person.videos && person.videos.has(id)))) && Date.now() - vidsAt > 15000) { vidsAt = Date.now(); person.videos = await stuVideos(stu).catch(() => person.videos); }
       if (log && (log.status !== 'active' || Date.now() - log._at > LIVE_FRESH)) log = null;
       if (log && Date.now() - said > 20000) { said = Date.now(); watchSay(stu, room); }
       else if (!log && said) { said = 0; watchBye(stu); }
@@ -13935,7 +14040,8 @@ function viewStats(root) {
       const star = on => on ? h('i', { class: 'rbest-star' }, starIcon(15)) : null;   // 用 i 不用 span：球下面那一行字是 span，樣式和別的程式都是找 span
       /* 有筆記的球：右下角一個小記號——有影片是相機，不然有聲音是麥克風，不然有文字是一張紙（影片和聲音只有本人看得到，看家人的時候只有文字） */
       const vmark = i => {
-        const k = !ro && (i.videoIds || []).some(id => S.videos.has(id)) ? 'camera' : !ro && S.exercises.has(i.exerciseId) && voicesIn(logOf.get(i), i.exerciseId).length ? 'mic'
+        const vids = ro ? peek.videos : S.videos;   // 看別人的時候：只有教練讀得到他的影片（D50）
+        const k = vids && (i.videoIds || []).some(id => vids.has(id)) ? 'camera' : !ro && S.exercises.has(i.exerciseId) && voicesIn(logOf.get(i), i.exerciseId).length ? 'mic'
           : (i.note && String(i.note).trim()) || dayNotesOf(i.exerciseId, date).length ? 'note' : null;
         return k ? h('i', { class: 'rvid-mark' }, icon(k, 15, 2.6)) : null;
       };
@@ -14027,6 +14133,7 @@ function viewStats(root) {
     const demo = ytDemo(ex);   // 示範影片（YouTube）：有的話示範放它（按了才播），不能在這裡播就換回示意照片
     if (demo) { yd = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null }); vps.push(yd); }
     const notes = log ? notesIn(log, it) : [], own = !ro && !it.unnamed && S.exercises.has(ex.id);
+    const room = ro && log && !it.unnamed && CLOUD_OK && cloud.state === 'in' && cloud.member ? coachRoomOf(statsState.who) : null;   // 我是他的教練：可以寫筆記給他（D50）
     return [
       h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameBtn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, ex.name),
         h('p', { class: 'muted' }, $t('{sets} 組{1}', { sets: it.sets.length, 1: ex.equipment ? `・${$c(ex.equipment)}` : '' })), best ? bestLine(best) : null),
@@ -14038,32 +14145,35 @@ function viewStats(root) {
           : srcs.length ? illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null, ex.description ? h('p', null, ex.description) : null,
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
           !yd && !srcs.length && !ex.description && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, $t('還沒有示範')) : null),
-        sec(ro ? $t('筆記') : $t('自己的筆記'), notes.length ? h('div', { class: 'nt-rp' }, notes.map(noteRow)) : h('p', { class: 'muted' }, ro ? $t('沒有筆記') : $t('還沒有筆記')),
+        sec(ro || notes.some(x => x.cn) ? $t('筆記') : $t('自己的筆記'), notes.length ? h('div', { class: 'nt-rp' }, notes.map(noteRow)) : h('p', { class: 'muted' }, ro ? $t('沒有筆記') : $t('還沒有筆記')),
+          room ? h('div', { class: 'cv-btns' }, B('btn-line', $t('寫筆記'), () => openCnote(statsState.who, room, log, it))) : null,
           own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, $t('看這個動作的所有筆記')) : null),
         sec($t('訓練到的肌群'), mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? $t('，有練到') : '') }).el, chipsOf(mu.labels))
           : h('p', { class: 'muted' }, $t('沒有寫訓練部位'))))];
   }
 
   /* 這一天這個動作的筆記（照時間）：那一次訓練錄的影片（第幾組）、說的聲音、寫的文字（訓練時的備註），和那一天另外寫的文字筆記。看家人的時候只有文字 */
+  /* 每一則都標是誰寫的（D50）：這個人自己的（名字）、AI 記的、教練寫的（教練的名字）。教練看學生的時候也看得到學生自己錄的影片 */
   function notesIn(log, it) {
-    const out = [];
-    if (!ro) {
-      for (const id of it.videoIds || []) {
-        const v = S.videos.get(id); if (!v) continue;
-        const k = it.sets.findIndex(x => x.videoId === id);
-        out.push({ kind: 'video', at: v.recordedAt, w: k >= 0 ? $t('第 {0} 組', { 0: k + 1 }) : '', v });
-      }
-      for (const v of voicesIn(log.id, it.exerciseId)) out.push({ kind: 'voice', at: v.recordedAt, w: whenText(v.when), v });
+    const out = [], stu = ro ? statsState.who : null, vids = ro ? peek && peek.videos : S.videos;
+    const who = ro ? personName(stu) : CLOUD_OK && cloud.state === 'in' && cloud.member ? cloudMyName() : '';
+    if (vids) for (const id of it.videoIds || []) {
+      const v = vids.get(id); if (!v) continue;
+      const k = it.sets.findIndex(x => x.videoId === id);
+      out.push({ kind: 'video', at: v.recordedAt, who, w: k >= 0 ? $t('第 {0} 組', { 0: k + 1 }) : '', v, stu });
     }
-    if (it.note && String(it.note).trim()) out.push({ kind: 'text', at: it.endedAt || it.startedAt || log.startedAt, w: whenText(it.noteWhen), text: String(it.note) });
-    for (const n of dayNotesOf(it.exerciseId, log.date)) out.push({ kind: 'text', at: n.at, w: '', text: n.text });
+    if (!ro) for (const v of voicesIn(log.id, it.exerciseId)) out.push({ kind: 'voice', at: v.recordedAt, who, w: whenText(v.when), v });
+    if (it.note && String(it.note).trim()) out.push({ kind: 'text', at: it.endedAt || it.startedAt || log.startedAt, who, w: whenText(it.noteWhen), text: String(it.note) });
+    for (const n of dayNotesOf(it.exerciseId, log.date)) out.push({ kind: 'text', at: n.at, who: n.by === 'ai' ? 'AI' : who, w: '', text: n.text });
+    for (const n of cnotesFor(ro ? peek && peek.cnotes : cloud.cnotes, log, it)) out.push({ kind: 'text', at: n.at, who: n.fromName, w: n.set ? $t('第 {0} 組', { 0: n.set }) : '', text: n.text, cn: n, log, it });
     return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   }
   function noteRow(x) {
-    const body = x.kind === 'video' ? h('button', { class: 'nt-th', type: 'button', 'aria-label': $t('播放{0}的影片', { 0: x.w ? x.w : '' }), onclick: () => openVideoModal(x.v.id) },
+    const label = [x.who, x.w].filter(Boolean).join('・'), mine = x.cn && x.cn.from === cloudMe();
+    const body = x.kind === 'video' ? h('button', { class: 'nt-th', type: 'button', 'aria-label': $t('播放{0}的影片', { 0: label }), onclick: () => x.stu ? openStuVideo(x.stu, x.v) : openVideoModal(x.v.id) },
         x.v.thumb ? h('img', { src: x.v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), x.v.durationSec ? h('em', null, fmtClock(x.v.durationSec)) : null)
-      : x.kind === 'voice' ? voiceOf(x.v) : h('p', null, x.text);
-    return h('div', { class: 'nt-rpi' }, x.w ? h('span', { class: 'nt-rpw' }, x.w) : null, noteK(x.kind), body);
+      : x.kind === 'voice' ? voiceOf(x.v) : mine ? h('button', { class: 'cn-edit', type: 'button', 'aria-label': $t('改筆記'), onclick: () => openCnote(x.cn.stu, null, x.log, x.it, x.cn) }, h('p', null, x.text), icon('edit', 16, 2.4)) : h('p', null, x.text);
+    return h('div', { class: 'nt-rpi' + (x.cn ? ' cn-row' : '') }, label ? h('span', { class: 'nt-rpw' }, label) : null, noteK(x.kind), body);
   }
   /* 一疊（一次訓練）收起來、被選到的時候，右邊那一欄：那一次的名稱、時間、做了哪些動作；點一個動作就打開那一疊、選那一顆 */
   function sessKids(l, onItem) {
@@ -14940,8 +15050,8 @@ function aboutFeats(addr, copyPrompt) {
     CLOUD_OK ? { k: 'cli', tab: $t('指令列'), ic: 'f_cli', h: $t('指令列工具'), line: $t('不開瀏覽器也能新增課表、讀紀錄，給會用終端機的人和 AI 助理。'),
       body: [fsteps([[$t('登入：'), cmd(`home-gym login --site ${site}`), $t('，在網頁上按「允許」')], [$t('加課表：'), cmd($t('home-gym plans add 課表.json --date {sat}=1', { sat: ymd(sat) }))], [$t('看紀錄：'), cmd('home-gym logs --days 14 --text')]]),
         h('p', { class: 'flinks' }, h('span', null, $t('所有指令：'), cmd('home-gym --help')))], media: noclip('f_cli') } : null,
-    { k: 'data', tab: $t('資料與隱私'), ic: 'f_lock', h: $t('資料與隱私'), line: $t('登入後紀錄、課表和影片都會同步；影片只有你看得到。'),
-      body: [h('ul', { class: 'dots' }, h('li', null, $t('影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到')), h('li', null, $t('登入後，動作、課表、紀錄和文字筆記會同步到雲端；看得到的只有你、你的家人和教練，和教練允許的同學')),
+    { k: 'data', tab: $t('資料與隱私'), ic: 'f_lock', h: $t('資料與隱私'), line: $t('登入後紀錄、課表和影片都會同步；影片只有你和你的教練看得到。'),
+      body: [h('ul', { class: 'dots' }, h('li', null, $t('影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到（影片你加入的教室的教練也看得到）')), h('li', null, $t('登入後，動作、課表、紀錄和文字筆記會同步到雲端；看得到的只有你、你的家人和教練，和教練允許的同學')),
         h('li', null, $t('運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」')), h('li', null, $t('「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳')), h('li', null, $t('在「設定」可以匯出完整備份'))),
         CLOUD_OK ? links(pageLink('/privacy', $t('隱私權政策')), pageLink('/terms', $t('服務條款'))) : null], media: noclip('f_lock') },
   ];
