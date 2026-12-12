@@ -1,6 +1,6 @@
 // 文字和聲音筆記（D39）：動作頁「我的筆記」的「寫字」「錄聲音」（都在左邊的框裡）和筆記清單、錄聲音（錄的時候、錄好了、麥克風沒有打開、最長 3 分鐘）、
 // 訓練時這個動作最近的筆記（沒有影片放在中間、有影片放在下面一排）、組間休息和做完了的「說一句」「寫一句」、完成頁的心得（影片或聲音＋文字）、
-// 紀錄頁的小記號和右邊這一天的筆記、備份裡有文字筆記；三種寬度不會往旁邊多出來、按了之後東西不會跳；不用語音辨識、不跳出瀏覽器的對話框。
+// 紀錄頁的小記號和右邊這一天的筆記、備份裡有文字筆記；三種寬度不會往旁邊多出來、按了之後東西不會跳；不跳出瀏覽器的對話框（語音辨識打不開也照樣錄得成，轉文字在 rest_timer.js）。
 // 直接用瀏覽器打開 SITE_DIR 裡的 運動筆記.html（沒有雲端）。相機和麥克風是 Chrome 假的那一組；瀏覽器是靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
 //   node test/web/notes.js      OUT_DIR=截圖放哪裡（每個畫面 1728、1280、390 三種寬）
 const path = require('path');
@@ -21,9 +21,9 @@ const HELP = () => {
   window.__press = async sel => { const b = typeof sel === 'string' ? q(sel) : sel; if (!b) throw new Error('找不到 ' + sel); b.click(); await __t.frames(2); };
   window.__over = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
   window.__btns = root => [...(root || document).querySelectorAll('button')].filter(b => b.getClientRects().length).map(b => b.textContent.trim() || b.getAttribute('aria-label'));
-  /* 瀏覽器自己的對話框、語音辨識：一次都不該用到 */
+  /* 瀏覽器自己的對話框：一次都不該用到；語音辨識在這裡一打開就壞掉（錄聲音照樣要能用） */
   window.__alerts = 0; window.alert = window.confirm = window.prompt = () => { window.__alerts++; return false; };
-  window.__speech = 0; for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) window[k] = function () { window.__speech++; throw new Error('不該用語音辨識'); };
+  window.__speech = 0; for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) window[k] = function () { window.__speech++; throw new Error('語音辨識打不開'); };
   /* 麥克風：可以假裝被拒絕 */
   window.__gum = []; const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = c => { window.__gum.push(Object.keys(c || {}).sort().join(',')); if (window.__deny) return Promise.reject(new DOMException('拒絕', 'NotAllowedError')); return g(c); };
@@ -202,7 +202,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
 
   // 做完了
   r = await ev(async () => { await __set(); return __train(); });
-  check('C6 the last set done ("做完了"): "說一句" / "寫一句" sit under how many were done, and the links no longer have "寫文字筆記"', r.phase === 'wrap' && eq(r.quick, ['說一句', '寫一句']) && eq(r.links, ['修改這幾組']) && r.over === 0, r);
+  check('C6 the last set done ("做完了"): "說一句" / "寫一句" sit under how many were done, and the links no longer have "寫文字筆記" (多休息 15 秒 is there while resting before the next exercise)', r.phase === 'wrap' && eq(r.quick, ['說一句', '寫一句']) && eq(r.links, ['修改這幾組', '多休息 15 秒']) && r.over === 0, r);
   await shots('c5-wrap');
   r = await ev(async () => { await __t.click('寫一句'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent, val: m.querySelector('textarea').value, foot: __btns(m.querySelector('.modal-foot')) };
     await __write('第 2 組膝蓋有點緊，下次先不加重量。'); const it = __it(); return { ...o, note: it.note, when: it.noteWhen }; });
@@ -265,7 +265,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
   r = await ev(async () => { await __t.go('#/settings'); await __t.frames(2); return [...document.querySelectorAll('#main p')].map(x => x.textContent).find(t => /^目前有：/.test(t)); });
   check('G2 settings count videos, voice notes and text notes separately', /影片 1 段、聲音 3 段（[^）]+）、文字筆記 2 則/.test(r || ''), r);
   r = await ev(() => ({ speech: __speech, alerts: __alerts, tts: typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking }));
-  check('G3 no speech recognition, no browser dialogs, nothing spoken', r.speech === 0 && r.alerts === 0 && !r.tts, r);
+  check('G3 speech recognition that fails does not get in the way (it was tried, the voice notes were saved anyway), no browser dialogs, nothing spoken', r.speech > 0 && r.alerts === 0 && !r.tts, r);
   const wide = overs.filter(x => x[2] > 0);
   check('G4 no screen is wider than the window at 1728, 1280 or 390', wide.length === 0, wide);
   check('G5 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
