@@ -92,6 +92,15 @@ const HELP = () => {
   check('L8 上傳影片 on the live page opens 傳給阿寶 with 第 1 組 already picked (the set just done)', r.title === '傳給阿寶' && r.picked === '第 1 組' && r.opts.join('|') === '整個動作|第 1 組', r);
   check('L9 it is saved to this very workout: the student\'s exercise, today, this log, set 1', r.toast === '已傳給阿寶' && docs.length === 1 && d0.exerciseId === 'lv-sq' && d0.logId === logId && d0.set === 1 && d0.date === await S.ev(() => ymd()), { r, d0: d0 && { ...d0, thumb: 0 } });
 
+  r = await C.ev(async () => { await __t.until(() => document.querySelector('#main .lv-vids .nt-th'), 8000); await __t.frames(2);
+    const rows = [...document.querySelectorAll('#main .lv-vids .nt-rpi')].map(x => x.querySelector('.nt-rpw').textContent), img = !!document.querySelector('#main .lv-vids .nt-th img');
+    const below = (() => { const a = document.querySelector('#main .lv-vids'), b = document.querySelector('#main .lv-btns'); return !!(a && b && a.getBoundingClientRect().bottom <= b.getBoundingClientRect().top); })();
+    document.querySelector('#main .lv-vids .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2);
+    const m = __t.modal(), out = { rows, img, below, src: (m.querySelector('video') || { getAttribute: () => '' }).getAttribute('src'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), live: __live() };
+    m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
+  check('L9b right away the live page lists what the coach sent for this exercise (第 1 組 with a thumbnail, above 錄影 | 上傳影片); tapping plays it, with 刪除',
+    r.rows.join('|') === '第 1 組' && r.img && r.below && /^\/api\/coachv\//.test(r.src || '') && r.foot.join('|') === '刪除' && r.live.btns.length === 2, r);
+
   // ---------- 5 家人看不到 ----------
   r = await F.ev(async u => { await __t.go('#/rooms'); await __t.sleep(300); const onRooms = !!document.querySelector('#main a[href^="#/live/"]');
     await __t.go('#/live/' + u); await __t.frames(2); const t = document.querySelector('#main').textContent;

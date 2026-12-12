@@ -2406,6 +2406,7 @@ en: {
 "準備第 {0} 組": "Ready for set {0}",
 "錄影": "Recording",
 "上傳影片": "Upload video",
+"播放{0}的影片": "Play the video of {0}",
 "動作 {0} / {items}": "Exercise {0} / {items}",
 "看{name}的紀錄": "See {name}'s records",
 "（我）": "(me)",
@@ -3398,7 +3399,6 @@ en: {
 "個人最佳：{0}": "Personal best: {0}",
 "教練的影片": "Coach's videos",
 "{name}・{w}": "{name} · {w}",
-"播放{0}的影片": "Play the video of {0}",
 "{sets} 組{1}": "{sets} sets{1}",
 "做了幾下": "Reps done",
 "還沒有示範": "No demo yet",
@@ -4364,6 +4364,7 @@ ja: {
 "準備第 {0} 組": "セット {0} の準備",
 "錄影": "録画",
 "上傳影片": "アップロード",
+"播放{0}的影片": "{0}の動画を再生",
 "動作 {0} / {items}": "動作 {0} / {items}",
 "看{name}的紀錄": "{name}の記録を見る",
 "（我）": "（自分）",
@@ -5356,7 +5357,6 @@ ja: {
 "個人最佳：{0}": "自己ベスト：{0}",
 "教練的影片": "コーチの動画",
 "{name}・{w}": "{name}・{w}",
-"播放{0}的影片": "{0}の動画を再生",
 "{sets} 組{1}": "{sets} セット{1}",
 "做了幾下": "やった回数",
 "還沒有示範": "まだお手本がありません",
@@ -8840,7 +8840,7 @@ function viewLive(root, stu) {
   const exOf = it => (person && person.exercises.get(it.exerciseId)) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [] };
   const setTxt = s => s.durationSec != null && !s.reps ? fmtClock(s.durationSec) : s.weightKg ? $t('{w} × {reps} 下', { w: fmtW(s.weightKg), reps: s.reps }) : $t('{reps} 下', { reps: s.reps });
   const draw = () => {
-    const key = log ? JSON.stringify([log.id, log.cursor, log.status, log.items.map(i => [i.phase, i.sets.length, i.done, i.skipped, i.restEndsAt, i.setStartedAt])]) : 'none';
+    const key = log ? JSON.stringify([log.id, log.cursor, log.status, log.items.map(i => [i.phase, i.sets.length, i.done, i.skipped, i.restEndsAt, i.setStartedAt]), person && person.coachv ? [...person.coachv.keys()] : []]) : 'none';
     if (key === shown) return;
     shown = key; elT = elBar = null;
     const head = h('div', { class: 'lv-who' }, h('b', null, name), log ? h('span', { class: 'badge good lv-on' }, h('i', { class: 'lv-dot' }), $t('訓練中')) : h('span', { class: 'badge gray' }, $t('沒有在訓練')));
@@ -8857,6 +8857,13 @@ function viewLive(root, stu) {
     const done = n ? h('div', { class: 'tr-sets lv-sets' }, it.sets.map((s, i) => h('span', null, `${i + 1}・${setTxt(s)}`))) : null;
     const btns = h('div', { class: 'lv-btns' }, B('btn-line btn-lg', [icon('camera', 20, 2.5), $t('錄影')], () => openCoachSend(stu, room, log, it, true, null, it.phase === 'set' ? n + 1 : n || null)),
       B('btn-line btn-lg', [icon('upload', 20, 2.5), $t('上傳影片')], () => openCoachSend(stu, room, log, it, false, null, it.phase === 'set' ? n + 1 : n || null)));
+    /* 我傳給他這一次、這個動作的影片：點了播放（傳的教練可以在那裡刪） */
+    const vs = [...((person && person.coachv && person.coachv.values()) || [])].filter(v => v.exerciseId === it.exerciseId && v.logId === String(log.id))
+      .sort((a, b) => (a.set || 0) - (b.set || 0) || a.at.localeCompare(b.at));
+    const vids = vs.length ? h('div', { class: 'nt-rp lv-vids' }, vs.map(v => { const w = v.set ? $t('第 {0} 組', { 0: v.set }) : $t('整個動作');
+      return h('div', { class: 'nt-rpi' }, h('span', { class: 'nt-rpw' }, w), noteK('video'),
+        h('button', { class: 'nt-th', type: 'button', 'aria-label': $t('播放{0}的影片', { 0: w }), onclick: () => openCoachVideo(v) },
+          v.thumb ? h('img', { src: v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), v.durationSec ? h('em', null, fmtClock(v.durationSec)) : null)); })) : null;
     const at = log.cursor | 0;
     setKids(box, head,
       h('div', { class: 'tr-prog lv-prog' }, h('b', null, $t('動作 {0} / {items}', { 0: at + 1, items: log.items.length })), h('span', { class: 'muted' }, log.sessionTitle || log.planTitle || ''),
@@ -8866,7 +8873,7 @@ function viewLive(root, stu) {
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'tr-set' }, big), h('div', { class: 'tr-of' }, sub)),
           plan ? h('div', { class: 'tr-target' }, h('b', null, plan)) : null,
-          status, done, btns)));
+          status, done, vids, btns)));
     drawn = it;
     tick();
   };
