@@ -173,6 +173,8 @@ export const MESSAGES = [
   ['那一次訓練沒有「{0}」這個動作。有的動作：{1}', 'That session has no exercise "{0}". Its exercises: {1}', 'その回のトレーニングには「{0}」という種目がありません。ある種目：{1}'],
   ['動作庫裡沒有「{0}」這個動作。', 'There is no exercise "{0}" in the library.', '種目ライブラリに「{0}」という種目はありません。'],
   ['動作庫裡沒有「{0}」這個動作', 'There is no exercise "{0}" in the library', '種目ライブラリに「{0}」という種目はありません'],
+  ['只有教練可以寫筆記在學生的紀錄上：「{0}」不在你當教練的教室裡。你的學生：{1}', 'Only a coach can write notes on a student\'s record: "{0}" is not in a classroom you coach. Your students: {1}', '生徒の記録にメモを書けるのはコーチだけです：「{0}」はあなたがコーチの教室にいません。あなたの生徒：{1}'],
+  ['{0} 只有寫在學生紀錄上的時候才用。', '{0} is only used for a note on a student\'s record.', '{0} は生徒の記録に書くときだけ使います。'],
   ['{0} 還沒到，筆記要記在今天或以前的日子。', '{0} has not come yet; notes go on today or an earlier day.', '{0} はまだ来ていません。メモは今日かそれより前の日に書いてください。'],
   ['請用 --text 寫筆記的內容。', 'Write the note with --text.', '--text でメモの内容を書いてください。'],
   ['請寫 text（筆記的內容）。', 'Write text (the content of the note).', 'text（メモの内容）を書いてください。'],

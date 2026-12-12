@@ -495,7 +495,9 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   let n4 = await shut(O, 'uS1');
   check('N4 family (who sees the other\'s records) cannot read, list, write or delete any of them, nor learn whether one exists', await sees(O, 'uS1') && n4.every(Boolean), n4);
   n4 = await shut(C, 'uX');
-  check('N5 the coach (who sees the student\'s records through the classroom) cannot either', (await get(C, 'users/uX/logs/x1')).ok && n4.every(Boolean), n4);
+  // 教練（D50）：學生自己錄的影片（videos）讀得到、列得出來（給教練檢查動作），其他的（自我檢查、設定、刪掉的影片）一樣不行；都不能寫、不能刪
+  check('N5 the coach (who sees the student\'s records through the classroom) reads and lists the video details only; everything else, and every write, is refused',
+    (await get(C, 'users/uX/logs/x1')).ok && JSON.stringify(n4) === JSON.stringify([false, true, true, true, true, false, true, true, true, true, true, true, true]), n4);
   n4 = await shut(F4, 'uS1');
   check('N6 nor can anyone else', n4.every(Boolean), n4);
   r = await Promise.all(['videos', 'own', 'owngone'].map(c => where(O, 'users/uS1', c, '_s', 'GREATER_THAN', 0)));

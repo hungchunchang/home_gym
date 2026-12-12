@@ -808,6 +808,20 @@ async function e2e(D) {
   const B = await connect(bao);
   const bPlans = await run(B.access, 'list_plans', {}), bAnn = await run(B.access, 'get_logs', { who: '小安' }), bAsg = await run(B.access, 'assign_plan', { plan, room: '週六班', to: ['all'] });
   check('E11 the student has their own (empty) account, cannot read the coach in a classroom that is not open, and cannot assign', B.tok.status === 200 && !bPlans.err && !JSON.stringify(bPlans.data).includes(plan.title) && bAnn.err && bAsg.err, [bPlans.text && bPlans.text.slice(0, 120), bAnn.text, bAsg.text]);
+  /* 教練寫在學生紀錄上的筆記（D50）：add_exercise_note 帶 who（和第幾組），寫進學生的 cnotes、標教練的名字；get_notes 每一則都有 author；學生自己讀得到，別的學生寫不了 */
+  await e.commitAs(bao, [{ set: `users/${bao.uid}/exercises/bx1`, data: { id: 'bx1', d: JSON.stringify({ id: 'bx1', name: '靠牆深蹲', bodyParts: ['腿'] }), _u: 1 } },
+    { set: `users/${bao.uid}/notes/bn1`, data: { id: 'bn1', d: JSON.stringify({ id: 'bn1', exerciseId: 'bx1', date: day(-1), at: new Date(Date.now() - 86400000).toISOString(), text: '大腿很酸' }), _u: 1 } }]);
+  const cn1 = await run(A.access, 'add_exercise_note', { who: '阿寶', exercise: '靠牆深蹲', text: '第二組膝蓋往內夾，下次放慢', date: day(-1), set: 2 });
+  const cnDocs = await list(bao, `users/${bao.uid}/cnotes`), cnd = cnDocs[0] ? JSON.parse(cnDocs[0].data.d) : {};
+  const cnA = await run(A.access, 'get_notes', { who: '阿寶' }), cnB = await run(B.access, 'get_notes', {});
+  const cnSelfSet = await run(B.access, 'add_exercise_note', { exercise: '靠牆深蹲', text: 'x', set: 1 }), cnNo = await run(B.access, 'add_exercise_note', { who: '小安', exercise: '靠牆深蹲', text: 'x' }), cnNoEx = await run(A.access, 'add_exercise_note', { who: '阿寶', exercise: '沒有這個動作', text: 'x' });
+  const authors = r => (r.data && r.data.notes || []).map(n => [n.author, n.written, n.set || null]);
+  check('E11b a coach writes a note on a student\'s record (who, set): it goes to the student\'s coach notes signed with the coach\'s name; get_notes gives every note its author, for the coach and for the student; a set without who, a student writing on the coach, and an exercise not in the student\'s library are refused',
+    !cn1.err && cn1.data.note.author === '小安' && cn1.data.note.set === 2 && cnDocs.length === 1 && cnDocs[0].data.from === an.uid && cnDocs[0].data.fromName === '小安' && cnDocs[0].data.room === 'r1' && cnd.exerciseId === 'bx1' && cnd.set === 2 && typeof cnDocs[0].data._s === 'number'
+    && !cnA.err && eq(authors(cnA), [['小安', 'by the coach', 2], ['阿寶', 'in the app', null]]) && cnA.data.notes[0].mine === true
+    && !cnB.err && eq(authors(cnB), [['小安', 'by the coach', 2], ['阿寶', 'in the app', null]])
+    && cnSelfSet.err && cnNo.err && cnNoEx.err && (await list(bao, `users/${bao.uid}/cnotes`)).length === 1,
+    [cn1.text, cnA.text && cnA.text.slice(0, 400), cnB.text && cnB.text.slice(0, 400), cnSelfSet.text, cnNo.text, cnNoEx.text]);
   /* 排課表之前要知道的事：阿寶自己說的存在阿寶的帳號裡（own/needs），自我檢查的結果是網頁存的（own/selfCheck）；教練（看得到阿寶的紀錄）也看不到這些 */
   const tdy = todayIn('Asia/Taipei'), needsPath = `users/${bao.uid}/own/needs`, rawRead = (who, op) => call('POST', '/api/read', { body: { ops: [op] }, cookie: who.cookie, origin: O });
   const nG0 = await run(B.access, 'get_guide', {});

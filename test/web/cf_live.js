@@ -24,7 +24,7 @@ const HELP = () => {
     return { who: (q('.lv-who b') || {}).textContent || null, badge: (q('.lv-who .badge') || {}).textContent || null, prog: (q('.lv-prog b') || {}).textContent || null,
       ex: (q('.tr-kicker') || {}).textContent || null, big: (q('.tr-set') || {}).textContent || null, of: (q('.tr-of') || {}).textContent || null, plan: (q('.tr-target') || {}).textContent || null,
       timer: (q('.do-timer') || {}).textContent || null, bar: !!q('.rest-bar'), sets: [...document.querySelectorAll('#main .lv-sets span')].map(x => x.textContent), none: (q('.lv-none') || {}).textContent || null,
-      btns: bs.map(b => b.textContent), eqW: bs.length === 2 && Math.abs(r(bs[0]).width - r(bs[1]).width) < 1 && Math.abs(r(bs[0]).top - r(bs[1]).top) < 1, img: !!q('.lv-media img'), over: __t.overflow() }; };
+      btns: bs.map(b => b.textContent), eqW: bs.length === 3 && bs.every(b => Math.abs(r(b).width - r(bs[0]).width) < 1 && Math.abs(r(b).top - r(bs[0]).top) < 1), img: !!q('.lv-media img'), over: __t.overflow() }; };
   window.__card = name => { const c = [...document.querySelectorAll('#main .fam-card')].find(x => x.querySelector('strong').textContent.startsWith(name)); if (!c) return null;
     const bs = [...c.querySelectorAll('.lv-acts > *')]; return { acts: [...c.querySelectorAll(':scope > .btn, .lv-acts > *')].map(b => b.textContent), eqW: bs.length === 2 && Math.abs(r(bs[0]).width - r(bs[1]).width) < 1 && Math.abs(r(bs[0]).top - r(bs[1]).top) < 1, href: (c.querySelector('a[href^="#/live/"]') || {}).getAttribute ? c.querySelector('a[href^="#/live/"]').getAttribute('href') : null }; };
   window.__chip = () => { const c = document.querySelector('#main .tr-top .lv-watch'); return c ? (c.hidden ? '' : c.textContent) : null; };
@@ -58,8 +58,8 @@ const HELP = () => {
       sessions: [{ title: '下肢', day: 'sat', items: [{ exerciseId: 'lv-sq', sets: 3, reps: 10, weightKg: 8, restSec: 60 }, { exerciseId: 'lv-pu', sets: 2, reps: 8, restSec: 45 }] }] });
     const plan = await commitPlanImport(v); startSession(plan, plan.sessions[0]); await __t.until(() => __big(), 8000); await __settle(); });
   r = await C.ev(async u => { await __t.until(() => document.querySelector('#main .tr-set'), 12000); await __t.frames(2); return __live(); }, uidS);
-  check('L3 within seconds the coach\'s live page shows 訓練中, 動作 1 / 2, 椅子深蹲, 準備第 1 組 · 共 3 組, the plan 8 公斤 × 10 下, a picture, and 錄影 | 上傳影片 the same width',
-    r.badge === '訓練中' && r.prog === '動作 1 / 2' && r.ex === '椅子深蹲' && r.big === '準備第 1 組' && r.of === '共 3 組' && r.plan === '8 公斤 × 10 下' && r.btns.join('|') === '錄影|上傳影片' && r.eqW, r);
+  check('L3 within seconds the coach\'s live page shows 訓練中, 動作 1 / 2, 椅子深蹲, 準備第 1 組 · 共 3 組, the plan 8 公斤 × 10 下, a picture, and 錄影 | 上傳影片 | 寫筆記 the same width on one row',
+    r.badge === '訓練中' && r.prog === '動作 1 / 2' && r.ex === '椅子深蹲' && r.big === '準備第 1 組' && r.of === '共 3 組' && r.plan === '8 公斤 × 10 下' && r.btns.join('|') === '錄影|上傳影片|寫筆記' && r.eqW, r);
   r = await C.ev(async () => { await __t.go('#/rooms'); await __t.until(() => __card('阿寶') && __card('阿寶').href, 25000); await __t.frames(2); return __card('阿寶'); });
   check('L4 the room page now shows 即時看 next to 指派課表 on the student\'s card, the two the same width on one row', r && r.acts.join('|') === '即時看|指派課表' && r.eqW && r.href === '#/live/' + uidS, r);
 
@@ -98,8 +98,8 @@ const HELP = () => {
     document.querySelector('#main .lv-vids .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2);
     const m = __t.modal(), out = { rows, img, below, src: (m.querySelector('video') || { getAttribute: () => '' }).getAttribute('src'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), live: __live() };
     m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
-  check('L9b right away the live page lists what the coach sent for this exercise (第 1 組 with a thumbnail, above 錄影 | 上傳影片); tapping plays it, with 刪除',
-    r.rows.join('|') === '第 1 組' && r.img && r.below && /^\/api\/coachv\//.test(r.src || '') && r.foot.join('|') === '刪除' && r.live.btns.length === 2, r);
+  check('L9b right away the live page lists what the coach sent for this exercise (王教練・第 1 組 with a thumbnail, above the buttons); tapping plays it, with 刪除',
+    r.rows.join('|') === '王教練・第 1 組' && r.img && r.below && /^\/api\/coachv\//.test(r.src || '') && r.foot.join('|') === '刪除' && r.live.btns.length === 3, r);
 
   // ---------- 5 家人看不到 ----------
   r = await F.ev(async u => { await __t.go('#/rooms'); await __t.sleep(300); const onRooms = !!document.querySelector('#main a[href^="#/live/"]');
@@ -113,7 +113,7 @@ const HELP = () => {
   // ---------- 6 手機寬度 ----------
   await C.size(390, 844);
   r = await C.ev(async () => { await __t.frames(3); return __live(); });
-  check('L11 at 390 wide the live page does not scroll sideways and the two buttons stay the same width', r.over <= 0 && r.eqW && r.big === '休息', r);
+  check('L11 at 390 wide the live page does not scroll sideways and the three buttons stay the same width on one row', r.over <= 0 && r.eqW && r.big === '休息', r);
   await C.shot(`${OUT}/coach-390.png`); await C.size(1280, 900);
 
   // ---------- 7 教練離開：阿寶的「在看」消失；練完了教練看到「沒有在訓練」 ----------
