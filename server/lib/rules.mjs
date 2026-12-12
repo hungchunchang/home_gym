@@ -81,6 +81,7 @@ export function docKind(path) {
   if (p.length === 4 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && OWN.includes(p[2])) return { kind: 'own', uid: p[1], coll: p[2], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'coachv') return { kind: 'coachv', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1], id: p[3] };
   if (p.length === 2 && p[0] === 'faminv') return { kind: 'faminv', id: p[1] };
   return { kind: null };   // 其他名字的集合、更深的路徑：一律不開
@@ -92,6 +93,7 @@ export function collKind(path) {
   if (p.length === 3 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2] };
   if (p.length === 3 && p[0] === 'users' && OWN.includes(p[2])) return { kind: 'own', uid: p[1], coll: p[2] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'coachv') return { kind: 'coachv', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1] };
   if (p.length === 1 && p[0] === 'faminv') return { kind: 'faminv' };
   return { kind: null };   // users（所有人的清單）、family、其他：不能列
@@ -137,6 +139,8 @@ function onlyChanged(old, neu, keys) {
 
 const ROOM_KEYS = ['name', 'coach', 'coachName', 'open', 'invited', 'members', '_s'], ROOM_NEED = ROOM_KEYS.slice(0, 6);
 const INBOX_KEYS = ['from', 'fromName', 'room', 'd', '_u', '_s'], INBOX_NEED = INBOX_KEYS.slice(0, 5);
+/** 教練傳給學生的影片（users/{學生}/coachv/{id}）：欄位跟收件匣一樣；d 是影片的資料（哪個動作、哪一天、第幾組、長度、縮圖…）的 JSON 字串 */
+export const COACHV_MAX = 150000;
 const FAM_KEYS = ['inv', 'room', '_s'];
 const INV_KEYS = ['from', 'fromName', 'fromEmail', 'to', 'exp', '_s'], INV_NEED = INV_KEYS.slice(0, 3);
 const EMAIL = /^[^,@\s]+@[^,@\s]+$/;
@@ -260,7 +264,7 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
       case 'profile': case 'store': return canRead(k.uid);
       case 'own': return signedIn && uid === k.uid;   // 只有本人（家人、教練都不行）
-      case 'inbox': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
+      case 'inbox': case 'coachv': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }   // 教練傳的影片也一樣：只有學生本人和傳的教練（家人、同學都不行）
       case 'fam': return signedIn && (uid === k.uid || uid === k.id);   // 自己的那幾邊，和別人「把我當家人」的那一邊
       case 'faminv': { if (!signedIn) return false; const d = doc(path); return d === null || d.from === uid || (has(d, 'to') ? d.to === email : true); }   // 邀請連結：拿得到連結的人都讀得到
       default: return false;
@@ -276,7 +280,7 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'store': return canRead(k.uid);
       case 'own': return signedIn && uid === k.uid;
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
-      case 'inbox': return signedIn && (uid === k.uid || asks('from', '==', uid));
+      case 'inbox': case 'coachv': return signedIn && (uid === k.uid || asks('from', '==', uid));
       case 'fam': return signedIn && uid === k.uid;
       // 邀請：我送出的（where from == 我）、寄給我的（where to == 我的 email）
       case 'faminv': return signedIn && (asks('from', '==', uid) || asks('to', '==', email));
@@ -327,6 +331,23 @@ export function makeRules(user, lookup, now = Date.now()) {
         const r = doc(`rooms/${neu.room}`);
         return !!r && r.coach === uid && inList(r.members, k.uid);
       }
+      case 'coachv': {
+        // 教練傳給學生的影片：users/{學生}/coachv/{id} = { from, fromName, room, d, _u, _s }。檔案本體在教練的 R2 資料夾（算教練的空間，見 videos.mjs）。
+        // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」；只有傳的教練刪得掉（學生不能刪：檔案佔的是教練的空間）；不能改。
+        // 學生之後退出教室，影片照樣留著，學生和教練都還看得到
+        if (!signedIn) return false;
+        if (op === 'update') return false;
+        if (op === 'delete') return old !== null && old.from === uid;
+        if (!okId(k.id) || !hasOnly(neu, INBOX_KEYS) || !hasAll(neu, INBOX_NEED)) return false;
+        if (neu.from !== uid || uid === k.uid) return false;
+        if (typeof neu.fromName !== 'string' || !sizeIn(neu.fromName, 0, 60)) return false;
+        if (typeof neu.d !== 'string' || neu.d.length > COACHV_MAX) return false;
+        if (typeof neu._u !== 'number') return false;
+        if (has(neu, '_s') && !isTime('_s')) return false;
+        if (!okId(neu.room) || neu.room === FAM_ROOM || neu.room === 'family') return false;
+        const r = doc(`rooms/${neu.room}`);
+        return !!r && r.coach === uid && inList(r.members, k.uid);
+      }
       case 'fam':
         if (!signedIn) return false;
         if (op === 'delete') return uid === k.uid || uid === k.id;   // 兩個人都可以拆掉任何一邊
@@ -345,7 +366,7 @@ export function makeRules(user, lookup, now = Date.now()) {
     switch (k.kind) {
       case 'family': return signedIn;
       case 'room': return signedIn;
-      case 'profile': case 'store': case 'own': case 'inbox': case 'fam': return signedIn && uid === k.uid;
+      case 'profile': case 'store': case 'own': case 'inbox': case 'coachv': case 'fam': return signedIn && uid === k.uid;
       default: return false;
     }
   }
