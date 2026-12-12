@@ -430,11 +430,14 @@ async function unit(D) {
   /* 家人（兩個人之間的關係）加進來之後：list_people 的標題和說明，assign_plan 的標題、說明、room（可以不寫：不寫就是給家人）和 to 的說明、必填只剩 to、少了 to 的那句錯誤訊息改寫了。
      把這幾行拿掉之後，剩下的也要跟以前一字不差 */
   const FAMILY = ['list_people', 'assign_plan'], famBare = b => b.split('\n').filter(l => !/^    (title|description): |^      (room|to): \{|^    \}, \[|^      if \(!list\.length\) throw bad\(/.test(l)).join('\n');
-  const sameTool = b => (REWORDED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && bare(n) === bare(b))
+  /* 教練幫學生記訓練（D48）：add_past_workouts 的說明、inputSchema（多了 room、to）和最後交給 logAdd 的那一行改了；其餘每一行都還在 */
+  const COACHED = ['add_past_workouts'], coachKeep = b => b.split('\n').filter(l => !/^    (description|inputSchema): |^      return a\.logAdd\(/.test(l));
+  const sameTool = b => (COACHED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && coachKeep(b).every(l => n.split('\n').includes(l)))
+    : REWORDED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && bare(n) === bare(b))
     : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fourteen new tools and the activity schema are additions',
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fourteen new tools and the activity schema are additions',
     oldB.length === 10 && newB.length === 24 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
@@ -808,6 +811,18 @@ async function e2e(D) {
   const B = await connect(bao);
   const bPlans = await run(B.access, 'list_plans', {}), bAnn = await run(B.access, 'get_logs', { who: '小安' }), bAsg = await run(B.access, 'assign_plan', { plan, room: '週六班', to: ['all'] });
   check('E11 the student has their own (empty) account, cannot read the coach in a classroom that is not open, and cannot assign', B.tok.status === 200 && !bPlans.err && !JSON.stringify(bPlans.data).includes(plan.title) && bAnn.err && bAsg.err, [bPlans.text && bPlans.text.slice(0, 120), bAnn.text, bAsg.text]);
+  /* 教練幫學生記訓練（D48）：用教練的課表直接寫進阿寶的紀錄和動作庫，標 coach；list_people 列出可以指派、可以記的學生 */
+  const myS = ppl.data && ppl.data.myStudents;
+  const cl1 = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['阿寶'] });
+  const clLogs = (await list(bao, `users/${bao.uid}/logs`)).map(rec), clEx = (await list(bao, `users/${bao.uid}/exercises`)).map(rec), cLog = clLogs.find(l => l.coach);
+  const cl2 = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['阿寶'] }), nAfter = (await list(bao, `users/${bao.uid}/logs`)).length;
+  const clGet = await run(B.access, 'get_logs', { days: 14 }), clHalf = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班' }),
+    clStranger = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['路人'] }), clStudent = await run(B.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['all'] });
+  check('E11-0 list_people lists the students a coach can assign to and record for; add_past_workouts with room and to records the coach\'s plan straight into the student\'s records (marked with the coach, its exercises added to the student\'s library), once per day; the student reads it; half the arguments, someone not in the classroom, or a student trying it are error results',
+    Array.isArray(myS) && myS.some(x => x.room === '週六班' && x.students.includes('阿寶')) && !cl1.err && cLog && cLog.date === day(-3) && cLog.status === 'done' && cLog.coach.uid === an.uid && cLog.coach.room === 'r1' && cLog.items.length > 0
+    && cLog.items.every(it => clEx.some(e => e.id === it.exerciseId)) && clEx.every(e => e.coach && e.coach.uid === an.uid) && !cl2.err && nAfter === clLogs.length && JSON.stringify(cl2.data).includes('已經幫他記過')
+    && !clGet.err && JSON.stringify(clGet.data).includes(day(-3)) && clHalf.err && clStranger.err && clStudent.err,
+    [JSON.stringify(myS), cl1.text, cl2.text, clLogs.length, nAfter, clHalf.text, clStranger.text, clStudent.text]);
   /* 排課表之前要知道的事：阿寶自己說的存在阿寶的帳號裡（own/needs），自我檢查的結果是網頁存的（own/selfCheck）；教練（看得到阿寶的紀錄）也看不到這些 */
   const tdy = todayIn('Asia/Taipei'), needsPath = `users/${bao.uid}/own/needs`, rawRead = (who, op) => call('POST', '/api/read', { body: { ops: [op] }, cookie: who.cookie, origin: O });
   const nG0 = await run(B.access, 'get_guide', {});

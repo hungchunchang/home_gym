@@ -288,7 +288,7 @@ export const TOOLS = [
   {
     name: 'list_people',
     title: 'List my family, classrooms and people',
-    description: 'Lists the signed-in person\'s family members (two people who accepted each other; they see each other\'s progress, but cannot assign plans to each other), the classrooms they coach or belong to, pending invitations, and the people whose progress they can see.',
+    description: 'Lists the signed-in person\'s family members (two people who accepted each other; they see each other\'s progress, but cannot assign plans to each other), the classrooms they coach or belong to, pending invitations, and the people whose progress they can see. myStudents lists, for each classroom the person coaches, the students who have joined it: the only people they can assign plans to (assign_plan) and record finished workouts for (add_past_workouts with room and to).',
     inputSchema: obj({}),
     annotations: READ,
     run: (a, s) => a.people(s),
@@ -442,13 +442,20 @@ export const TOOLS = [
   {
     name: 'add_past_workouts',
     title: 'Record workouts already done',
-    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For a plan that is not saved yet, use add_plan with done instead.',
-    inputSchema: obj({ plan: { type: 'string', description: 'The plan\'s id or title.' }, done: { ...DONE, minItems: 1 } }, ['plan', 'done']),
+    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For a plan that is not saved yet, use add_plan with done instead. A coach can also record them for students who have joined one of the coach\'s classrooms (give room and to; see myStudents in list_people), for example after a class the coach ran: the plan is one of the coach\'s own, its exercises are matched by name to each student\'s library (ones the student does not have are added), and the records go straight into each student\'s records, marked as recorded by the coach. The student and that coach can change or delete them later. Family members cannot record for each other.',
+    inputSchema: obj({
+      plan: { type: 'string', description: 'The plan\'s id or title (for students: one of my own plans).' },
+      done: { ...DONE, minItems: 1 },
+      room: { type: 'string', description: 'For a coach: name or id of a classroom the signed-in person coaches. Leave out to record my own workouts.' },
+      to: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'With room: names of students in the classroom, or ["all"] for everyone in it.' },
+    }, ['plan', 'done']),
     annotations: WRITE,
     run: (a, s, x) => {
       const list = days(x.done, 'done');
       if (!text(x.plan) || !list || !list.length) throw bad('plan and done are both required.');
-      return a.logAdd(s, { plan: text(x.plan), dates: list });
+      const room = text(x.room), to = x.to == null ? null : (Array.isArray(x.to) ? x.to : String(x.to).split(/[,，]/)).map(t => String(t).trim()).filter(Boolean);
+      if ((room && !(to && to.length)) || (!room && to && to.length)) throw bad('room and to go together: the classroom I coach and the names of its students (or ["all"]).');
+      return a.logAdd(s, { plan: text(x.plan), dates: list, ...(room ? { room, to } : {}) });
     },
   },
   {

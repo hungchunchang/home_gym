@@ -297,6 +297,39 @@ export function makeRules(user, lookup, now = Date.now()) {
    * isTime(欄位)：那個欄位是不是伺服器的時間（這次請伺服器蓋的，或原本就有、這次沒動到）。
    * after(路徑)：同一批全部寫完之後那份文件的樣子（null 是刪掉）；這一批沒有動到的是 undefined。
    */
+  /* ---------- 教練幫學生記訓練（D48） ----------
+     教練可以直接寫進「自己教室裡已經加入的學生」的 users/{學生}/logs（一筆訓練紀錄）和 exercises（紀錄用到、學生動作庫裡還沒有的動作）。
+     那一筆的 d（JSON）裡要有 coach: { uid: 教練自己, room: 教室, name }；學生改過也留著這一欄。
+     教練只動得到自己記的那幾筆：紀錄可以改、刪（刪的時候同一批寫墓碑 gone/logs_{代號}，學生別台裝置才知道刪了）；動作只能新增，不能改、不能刪。
+     學生退出教室（或教練被換掉）之後，教練就再也動不到 */
+  const coachOf = rec => {
+    if (!isMap(rec) || typeof rec.d !== 'string' || rec.d.length > 900000) return null;
+    let d; try { d = JSON.parse(rec.d); } catch (e) { return null; }
+    const c = isMap(d) ? d.coach : null;
+    return isMap(c) && typeof c.uid === 'string' && okId(c.room) && typeof d.id === 'string' && d.id === rec.id ? c : null;
+  };
+  const coachRoom = (room, stu) => { if (room === FAM_ROOM || room === 'family') return false; const r = doc(`rooms/${room}`); return !!r && r.coach === uid && inList(r.members, stu); };
+  const docIdOf = id => encodeURIComponent(id).replace(/\./g, '%2E');
+  function coachStore(k, op, old, neu, isTime, after) {
+    if (!signedIn || uid === k.uid || !okId(k.uid)) return false;
+    if (k.coll === 'logs' || k.coll === 'exercises') {
+      const was = old ? coachOf(old) : null;
+      if (old && !(k.coll === 'logs' && was && was.uid === uid && coachRoom(was.room, k.uid))) return false;
+      if (op === 'delete') return true;
+      if (!hasOnly(neu, DOC_FIELDS) || typeof neu.id !== 'string' || docIdOf(neu.id) !== k.id || typeof neu._u !== 'number' || (has(neu, '_s') && !isTime('_s'))) return false;
+      const now = coachOf(neu);
+      return !!now && now.uid === uid && (!was || was.room === now.room) && typeof now.name === 'string' && sizeIn(now.name, 0, 60) && coachRoom(now.room, k.uid);
+    }
+    if (k.coll === 'gone') {   // 刪掉自己記的那一筆時的墓碑
+      if (op === 'delete' || !hasOnly(neu, ['st', 'id', '_u', '_s']) || neu.st !== 'logs' || typeof neu.id !== 'string' || typeof neu._u !== 'number' || (has(neu, '_s') && !isTime('_s'))) return false;
+      const lp = `users/${k.uid}/logs/${docIdOf(neu.id)}`;
+      if (k.id !== 'logs_' + docIdOf(neu.id) || typeof after !== 'function' || after(lp) !== null) return false;
+      const c = coachOf(doc(lp));
+      return !!c && c.uid === uid && coachRoom(c.room, k.uid);
+    }
+    return false;
+  }
+
   function canWrite(path, old, neu, isTime, after) {
     const k = docKind(path);
     const op = neu === null ? 'delete' : old === null ? 'create' : 'update';
@@ -315,7 +348,8 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'profile':
         return signedIn && uid === k.uid;
       case 'store':
-        return signedIn && uid === k.uid && (op === 'delete' || k.coll !== 'notes' || noteShape(k, neu));
+        if (signedIn && uid === k.uid) return op === 'delete' || k.coll !== 'notes' || noteShape(k, neu);
+        return coachStore(k, op, old, neu, isTime, after);
       case 'own':
         return signedIn && uid === k.uid && (op === 'delete' || ownShape(k, neu));
       case 'inbox': {

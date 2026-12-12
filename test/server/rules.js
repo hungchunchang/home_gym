@@ -581,6 +581,32 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   r = [await get(S1, 'users/uS1/notes/note_a1'), await del(S1, 'users/uS1/notes/note_a2')];
   check('P6 the note is still the one written first, and the owner can delete one', r[0].ok && JSON.parse(r[0].body.results[0].data.d).text === '膝蓋對準腳尖' && r[1].ok, r.map(x => x.st));
 
+  // ---------- Q. 教練幫學生記訓練（D48）：教練直接寫進自己教室裡學生的 logs、exercises；只動得到自己記的 ----------
+  await force('r1', room({ name: '週六早班', invited: ['s3@example.com'], members: ['uS1', 'uS2'], open: true }));
+  const CO = { uid: 'uC', room: 'r1', name: '王教練' };
+  const cl = (id, o = {}, extra) => ({ id, d: JSON.stringify({ id, date: '2026-12-10', status: 'done', items: [], coach: CO, ...o }), _u: 9, ...(extra || {}) });
+  r = await Promise.all([set(C, 'users/uS2/logs/log_c1', cl('log_c1')), commit(C, [{ set: 'users/uS2/logs/log_c2', data: { ...cl('log_c2'), _s: STAMP } }, { set: 'users/uS2/exercises/ex_c1', data: cl('ex_c1') }])]);
+  check('Q1 the coach writes a record and a new exercise into a joined student\'s account', r.every(x => x.ok), r.map(x => x.st));
+  r = [await get(S2, 'users/uS2/logs/log_c1'), await set(C, 'users/uS2/logs/log_c1', cl('log_c1', { note: '改' })), await set(S2, 'users/uS2/logs/log_c2', cl('log_c2', { note: '學生改的' })), await set(C, 'users/uS2/logs/log_c2', cl('log_c2', { note: '教練再改' }))];
+  check('Q2 the student reads it; the coach changes it, also after the student changed it', r.every(x => x.ok), r.map(x => x.st));
+  r = [await commit(C, [{ delete: 'users/uS2/logs/log_c2' }, { set: 'users/uS2/gone/logs_log_c2', data: { st: 'logs', id: 'log_c2', _u: 10, _s: STAMP } }])];
+  check('Q3 the coach deletes one they recorded, with its delete mark', r.every(x => x.ok), r.map(x => x.st));
+  await set(S2, 'users/uS2/logs/log_own', { id: 'log_own', d: JSON.stringify({ id: 'log_own', items: [] }), _u: 1 });
+  await set(S2, 'users/uS2/exercises/ex_own', { id: 'ex_own', d: JSON.stringify({ id: 'ex_own', name: '深蹲' }), _u: 1 });
+  r = await Promise.all([set(C, 'users/uS2/logs/log_own', cl('log_own')), del(C, 'users/uS2/logs/log_own'), set(C, 'users/uS2/exercises/ex_own', cl('ex_own')), set(C, 'users/uS2/exercises/ex_c1', cl('ex_c1', { name: 'x' })), del(C, 'users/uS2/exercises/ex_c1'),
+    set(C, 'users/uS2/gone/logs_log_own', { st: 'logs', id: 'log_own', _u: 2 }), set(C, 'users/uS2/gone/logs_log_c1', { st: 'logs', id: 'log_c1', _u: 2 }),
+    set(C, 'users/uS2/plans/p1', cl('p1')), set(C, 'users/uS2/activities/a1', cl('a1')), set(C, 'users/uS2/notes/n1', cl('n1')), set(C, 'users/uS2/kv/schedule', cl('schedule'))]);
+  check('Q4 but not the student\'s own records or exercises, nor change or delete an exercise, nor a delete mark without deleting their own record, nor plans, activities, notes or the schedule', r.every(x => x.denied), r.map(x => x.st));
+  r = await Promise.all([set(C, 'users/uS3/logs/l', cl('l')), set(C, 'users/uS2/logs/l', cl('l', { coach: { ...CO, room: 'r2' } })), set(C, 'users/uS2/logs/l', cl('l', { coach: { ...CO, uid: 'uO' } })), set(C, 'users/uS2/logs/l', cl('l', { coach: null })),
+    set(C, 'users/uS2/logs/l', cl('l', { id: 'other' })), set(C, 'users/uS2/logs/l', cl('l', {}, { extra: 1 })), set(C, 'users/uS2/logs/l', { ...cl('l'), d: 'nope' }), set(C, 'users/uS2/logs/log_c1', cl('log_c1', { coach: { ...CO, room: 'r2' } })),
+    set(S1, 'users/uS2/logs/l', cl('l', { coach: { ...CO, uid: 'uS1' } })), set(O, 'users/uS2/logs/l', cl('l', { coach: { ...CO, uid: 'uO' } })), set(X, 'users/uS2/logs/l', cl('l', { coach: { ...CO, uid: 'uX' } })), set(C, 'users/uS2/logs/l', cl('l', { coach: { ...CO, room: '_fam' } }))]);
+  check('Q5 refused for someone not joined, through another classroom, under another coach\'s name or none, with a wrong id, an extra field or bad data, moving it to another classroom, or written by a classmate, family or a stranger', r.every(x => x.denied), r.map(x => x.st));
+  await force('r1', room({ name: '週六早班', invited: ['s3@example.com'], members: ['uS1'], open: true }));
+  r = await Promise.all([set(C, 'users/uS2/logs/log_c1', cl('log_c1', { note: '再改' })), del(C, 'users/uS2/logs/log_c1'), set(C, 'users/uS2/logs/l2', cl('l2'))]);
+  check('Q6 once the student has left, the coach can no longer touch them', r.every(x => x.denied), r.map(x => x.st));
+  r = [await get(S2, 'users/uS2/logs/log_c1'), await del(S2, 'users/uS2/logs/log_c1')];
+  check('Q7 the record stays with the student, who can delete it', r.every(x => x.ok), r.map(x => x.st));
+
   console.log(`${pass}/${pass + fail}`);
   await srv.close();
   fs.rmSync(TMP, { recursive: true, force: true });
