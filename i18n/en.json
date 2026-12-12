@@ -1944,5 +1944,15 @@
  "已刪除": "Deleted",
  "教練的影片": "Coach's videos",
  "{name}・{w}": "{name} · {w}",
- "上傳影片": "Upload video"
+ "上傳影片": "Upload video",
+ "看不到這個人的訓練": "Can't see this person's workout",
+ "回到教室": "Back to classes",
+ "訓練中": "Training now",
+ "沒有在訓練": "Not training",
+ "{name}現在沒有在訓練": "{name} isn't training right now",
+ "第 {n} 組做完了": "Set {n} done",
+ "還剩": "Left",
+ "準備第 {0} 組": "Ready for set {0}",
+ "即時看": "Watch live",
+ "{name}在看": "{name} is watching"
 }

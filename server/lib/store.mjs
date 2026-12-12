@@ -266,7 +266,7 @@ export async function commit(env, user, writes) {
     seed.push(w.path);
     if (w.kind === 'delete') continue;
     const k = docKind(w.path);
-    if ((k.kind === 'inbox' || k.kind === 'coachv') && okId(w.data.room) && w.data.room !== FAM_ROOM && w.data.room !== 'family') seed.push(`rooms/${w.data.room}`);   // 家人不能指派，不用讀
+    if ((k.kind === 'inbox' || k.kind === 'coachv' || k.kind === 'watch') && okId(w.data.room) && w.data.room !== FAM_ROOM && w.data.room !== 'family') seed.push(`rooms/${w.data.room}`);   // 家人不能指派，不用讀
     if (k.kind === 'fam') {
       if (okId(k.id)) seed.push(`users/${k.id}/fam/${k.uid}`);
       if (okId(w.data.inv)) seed.push(`faminv/${w.data.inv}`);
