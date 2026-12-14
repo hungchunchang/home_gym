@@ -430,11 +430,14 @@ async function unit(D) {
   /* 家人（兩個人之間的關係）加進來之後：list_people 的標題和說明，assign_plan 的標題、說明、room（可以不寫：不寫就是給家人）和 to 的說明、必填只剩 to、少了 to 的那句錯誤訊息改寫了。
      把這幾行拿掉之後，剩下的也要跟以前一字不差 */
   const FAMILY = ['list_people', 'assign_plan'], famBare = b => b.split('\n').filter(l => !/^    (title|description): |^      (room|to): \{|^    \}, \[|^      if \(!list\.length\) throw bad\(/.test(l)).join('\n');
-  const sameTool = b => (REWORDED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && bare(n) === bare(b))
+  /* 教練幫學生記訓練（D48）：add_past_workouts 的說明、inputSchema（多了 room、to）和最後交給 logAdd 的那一行改了；其餘每一行都還在 */
+  const COACHED = ['add_past_workouts'], coachKeep = b => b.split('\n').filter(l => !/^    (description|inputSchema): |^      return a\.logAdd\(/.test(l));
+  const sameTool = b => (COACHED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && coachKeep(b).every(l => n.split('\n').includes(l)))
+    : REWORDED.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && bare(n) === bare(b))
     : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family) — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fourteen new tools and the activity schema are additions',
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fourteen new tools and the activity schema are additions',
     oldB.length === 10 && newB.length === 24 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
@@ -808,6 +811,32 @@ async function e2e(D) {
   const B = await connect(bao);
   const bPlans = await run(B.access, 'list_plans', {}), bAnn = await run(B.access, 'get_logs', { who: '小安' }), bAsg = await run(B.access, 'assign_plan', { plan, room: '週六班', to: ['all'] });
   check('E11 the student has their own (empty) account, cannot read the coach in a classroom that is not open, and cannot assign', B.tok.status === 200 && !bPlans.err && !JSON.stringify(bPlans.data).includes(plan.title) && bAnn.err && bAsg.err, [bPlans.text && bPlans.text.slice(0, 120), bAnn.text, bAsg.text]);
+  /* 教練幫學生記訓練（D48）：用教練的課表直接寫進阿寶的紀錄和動作庫，標 coach；list_people 列出可以指派、可以記的學生 */
+  const myS = ppl.data && ppl.data.myStudents;
+  const cl1 = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['阿寶'] });
+  const clLogs = (await list(bao, `users/${bao.uid}/logs`)).map(rec), clEx = (await list(bao, `users/${bao.uid}/exercises`)).map(rec), cLog = clLogs.find(l => l.coach);
+  const cl2 = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['阿寶'] }), nAfter = (await list(bao, `users/${bao.uid}/logs`)).length;
+  const clGet = await run(B.access, 'get_logs', { days: 14 }), clHalf = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班' }),
+    clStranger = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['路人'] }), clStudent = await run(B.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-3), session: 1 }], room: '週六班', to: ['all'] });
+  check('E11-0 list_people lists the students a coach can assign to and record for; add_past_workouts with room and to records the coach\'s plan straight into the student\'s records (marked with the coach, its exercises added to the student\'s library), once per day; the student reads it; half the arguments, someone not in the classroom, or a student trying it are error results',
+    Array.isArray(myS) && myS.some(x => x.room === '週六班' && x.students.includes('阿寶')) && !cl1.err && cLog && cLog.date === day(-3) && cLog.status === 'done' && cLog.coach.uid === an.uid && cLog.coach.room === 'r1' && cLog.items.length > 0
+    && cLog.items.every(it => clEx.some(e => e.id === it.exerciseId)) && clEx.every(e => e.coach && e.coach.uid === an.uid) && !cl2.err && nAfter === clLogs.length && JSON.stringify(cl2.data).includes('已經幫他記過')
+    && !clGet.err && JSON.stringify(clGet.data).includes(day(-3)) && clHalf.err && clStranger.err && clStudent.err,
+    [JSON.stringify(myS), cl1.text, cl2.text, clLogs.length, nAfter, clHalf.text, clStranger.text, clStudent.text]);
+  /* 教練寫在學生紀錄上的筆記（D50）：add_exercise_note 帶 who（和第幾組），寫進學生的 cnotes、標教練的名字；get_notes 每一則都有 author；學生自己讀得到，別的學生寫不了 */
+  await e.commitAs(bao, [{ set: `users/${bao.uid}/exercises/bx1`, data: { id: 'bx1', d: JSON.stringify({ id: 'bx1', name: '靠牆深蹲', bodyParts: ['腿'] }), _u: 1 } },
+    { set: `users/${bao.uid}/notes/bn1`, data: { id: 'bn1', d: JSON.stringify({ id: 'bn1', exerciseId: 'bx1', date: day(-1), at: new Date(Date.now() - 86400000).toISOString(), text: '大腿很酸' }), _u: 1 } }]);
+  const cn1 = await run(A.access, 'add_exercise_note', { who: '阿寶', exercise: '靠牆深蹲', text: '第二組膝蓋往內夾，下次放慢', date: day(-1), set: 2 });
+  const cnDocs = await list(bao, `users/${bao.uid}/cnotes`), cnd = cnDocs[0] ? JSON.parse(cnDocs[0].data.d) : {};
+  const cnA = await run(A.access, 'get_notes', { who: '阿寶' }), cnB = await run(B.access, 'get_notes', {});
+  const cnSelfSet = await run(B.access, 'add_exercise_note', { exercise: '靠牆深蹲', text: 'x', set: 1 }), cnNo = await run(B.access, 'add_exercise_note', { who: '小安', exercise: '靠牆深蹲', text: 'x' }), cnNoEx = await run(A.access, 'add_exercise_note', { who: '阿寶', exercise: '沒有這個動作', text: 'x' });
+  const authors = r => (r.data && r.data.notes || []).map(n => [n.author, n.written, n.set || null]);
+  check('E11b a coach writes a note on a student\'s record (who, set): it goes to the student\'s coach notes signed with the coach\'s name; get_notes gives every note its author, for the coach and for the student; a set without who, a student writing on the coach, and an exercise not in the student\'s library are refused',
+    !cn1.err && cn1.data.note.author === '小安' && cn1.data.note.set === 2 && cnDocs.length === 1 && cnDocs[0].data.from === an.uid && cnDocs[0].data.fromName === '小安' && cnDocs[0].data.room === 'r1' && cnd.exerciseId === 'bx1' && cnd.set === 2 && typeof cnDocs[0].data._s === 'number'
+    && !cnA.err && eq(authors(cnA), [['小安', 'by the coach', 2], ['阿寶', 'in the app', null]]) && cnA.data.notes[0].mine === true
+    && !cnB.err && eq(authors(cnB), [['小安', 'by the coach', 2], ['阿寶', 'in the app', null]])
+    && cnSelfSet.err && cnNo.err && cnNoEx.err && (await list(bao, `users/${bao.uid}/cnotes`)).length === 1,
+    [cn1.text, cnA.text && cnA.text.slice(0, 400), cnB.text && cnB.text.slice(0, 400), cnSelfSet.text, cnNo.text, cnNoEx.text]);
   /* 排課表之前要知道的事：阿寶自己說的存在阿寶的帳號裡（own/needs），自我檢查的結果是網頁存的（own/selfCheck）；教練（看得到阿寶的紀錄）也看不到這些 */
   const tdy = todayIn('Asia/Taipei'), needsPath = `users/${bao.uid}/own/needs`, rawRead = (who, op) => call('POST', '/api/read', { body: { ops: [op] }, cookie: who.cookie, origin: O });
   const nG0 = await run(B.access, 'get_guide', {});
@@ -888,11 +917,11 @@ async function e2e(D) {
     && !gbSt.err && eq(gbSt.data.activities, []) && eq(gbSt.data.strength, wantSt) && gbBad.err,
     [gb.text.slice(0, 600), gbSwim.text.slice(0, 120), gbSt.text.slice(0, 200), gbBad.text]);
   const cBest = await run(A.access, 'get_bests', { who: '阿寶' }), bOwn = await run(B.access, 'get_bests', {}), bBest = await run(B.access, 'get_bests', { who: '小安' }), docsB1 = [await nDocs(an), await nDocs(bao)];
-  check('E11h the coach reads a student\'s bests by name (the same answer the student gets); the student cannot read the coach\'s in a classroom that is not open; reading bests writes nothing; a call costs what a summary costs — the activities, the records, and the exercise library for the names that count as one exercise (statements: ' + gb.n + ' for my own, ' + gbSwim.n + ' for one kind, ' + cBest.n + ' for a student)',
+  check('E11h the coach reads a student\'s bests by name (the same answer the student gets); the student cannot read the coach\'s in a classroom that is not open; reading bests writes nothing; a call costs what a summary costs — the activities, the records, the exercise library for the names that count as one exercise, and for one\'s own the custom bests (statements: ' + gb.n + ' for my own, ' + gbSwim.n + ' for one kind, ' + cBest.n + ' for a student)',
     !cBest.err && cBest.data.who.name === '阿寶' && !cBest.data.who.me && eq(cBest.data.activities, wantBao.activities) && eq(cBest.data.strength, wantBao.strength)
     && eq(gbRow(cBest.data, 'walking', 'longestDistance'), { key: 'longestDistance', label: '最長距離', text: '2 公里', value: 2000, date: gbRow(cBest.data, 'walking', 'longestTime').date, id: gbRow(cBest.data, 'walking', 'longestTime').id }) && gbRow(cBest.data, 'walking', 'longestTime').text === '25:00'
     && !bOwn.err && bOwn.data.who.me === true && eq([bOwn.data.activities, bOwn.data.strength], [cBest.data.activities, cBest.data.strength]) && bBest.err && eq(docsB0, docsB1)
-    && gb.n <= 7 && gbSwim.n <= 3 && cBest.n <= 29 && gb.q <= 7 && cBest.q <= 29,
+    && gb.n <= 7 && gbSwim.n <= 4 && cBest.n <= 29 && gb.q <= 7 && cBest.q <= 29,
     [cBest.text.slice(0, 300), bBest.text, docsB0, docsB1, [gb.n, gb.q], [gbSwim.n, gbSwim.q], [cBest.n, cBest.q]]);
   /* Garmin 的重訓帶著每一組（exerciseSets）：連接器原樣收下，跟指令列工具一樣多記一筆沒有課表的訓練紀錄（資料是編的） */
   const gDay = day(-2), gT = (h, m) => `${gDay}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00.0`;

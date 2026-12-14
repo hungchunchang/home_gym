@@ -174,6 +174,7 @@ add     補記：以前做過、但當時沒有用網頁記錄的訓練。照那
         --date 2026-12-02      那一天做的（課表只有一次訓練，或那一天的星期對得上某一次訓練的 day）
         --date 2026-12-02=2    那一天做的是第 2 次訓練；可以寫好幾個 --date
         還沒到的日子、那一天已經記過這一次訓練的，會跳過並列在 skipped
+        --room 教室 --to 名字[,名字…|all]  教練幫教室裡的學生記（用我的課表，直接進學生的紀錄；家人不行）
         課表還不在帳號裡的話，用 plans add <檔案> --done 日期，一次加課表又補記
 
 note    替自己一筆做完的訓練寫筆記（心得、哪裡不舒服、下次想調整的地方）。之後可以在網頁的「紀錄」修改。
@@ -496,7 +497,7 @@ async function cmdLogs(pos, flags) {
   }
   if (pos[0] === 'add') {
     if (!pos[1]) throw fail('usage', '請寫是哪一份課表：home-gym logs add <我的課表 id 或名稱> --date 日期');
-    out(await A.logAdd(openSession(), { plan: { ref: pos[1] }, dates: flags.date }, CLI));
+    out(await A.logAdd(openSession(), { plan: { ref: pos[1] }, dates: flags.date, room: flags.room, to: flags.to }, CLI));
     return;
   }
   const opts = { who: flags.who, since: flags.since, until: flags.until, days: flags.days, all: flags.all };

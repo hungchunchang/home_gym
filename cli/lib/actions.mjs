@@ -8,7 +8,7 @@ import { loadPeople, findPerson, findRoom } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
 import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
-import { bestsOf } from './bests.mjs';
+import { bestsOf, customOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
 import { settingLang } from './i18n.mjs';
 import { garminLog, garminReportTotal, garminImportState } from './garmin-sets.mjs';
@@ -46,6 +46,8 @@ export async function people(session) {
     invites: ctx.invites.map(r => ({ name: r.name, coach: r.coachName })),
     family: ctx.people.filter(p => p.family).map(p => p.name),
     familyInvites: ctx.famInvites,
+    // 我當教練的教室裡已經加入的學生：可以指派課表（assign_plan）、幫他們記做過的訓練（add_past_workouts 加 room、to）
+    myStudents: ctx.rooms.filter(r => r.mine).map(r => ({ room: r.name, students: r.members.map(nameOf).filter(Boolean) })),
     people: ctx.people.map(p => ({ name: p.name, email: p.email, uid: p.uid, ...(p.me ? { me: true } : {}), ...(p.family ? { family: true } : {}), rooms: p.rooms.map(id => (ctx.rooms.find(r => r.id === id) || {}).name).filter(Boolean),
       daysThisWeek: p.days.filter(d => d >= weekStart && d <= today).length, lastTrained: p.days.slice().sort().pop() || null })),
   };
@@ -300,6 +302,21 @@ function unresolvedFail(list) {
   return fail('invalid', `有 ${list.length} 個動作要先確定是哪一個，沒有存。是表裡或動作庫裡的那一個，就在 exercises 的定義寫上它的 key，或在 items 直接用動作庫裡的 id；確定是另一個新的動作，在定義寫 "new": true。`, lines);
 }
 
+/** 教練要給教室裡的哪幾位學生（what：'assign' 指派課表、'log' 幫學生記訓練）：room 是我當教練的教室，want 是學生的名字，或 all／全班。家人不行 */
+function roomTargets(ctx, room, want, cli, what) {
+  const mine = ctx.rooms.filter(r => r.mine).map(r => r.name).join('、') || '（沒有）';
+  if (!String(room == null ? '' : room).trim()) throw fail('invalid', what === 'log' ? `家人不能互相記訓練，只有教練可以幫自己教室裡的學生記。請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${mine}`
+    : `家人不能指派課表，只有教練可以指派給自己教室裡的學生。請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${mine}`);
+  const rm = findRoom(ctx, room, { onlyMine: true });
+  const students = rm.members.map(uid => ctx.people.find(x => x.uid === uid)).filter(Boolean);
+  if (!students.length) throw fail('invalid', `「${rm.name}」還沒有已經加入的學生。`);
+  const picked = want.some(x => x.toLowerCase() === 'all' || x === '全班') ? students : want.map(x => {
+    try { return findPerson({ people: students }, x === 'me' || x === '我' ? '\u0000' : x); }
+    catch (e) { throw fail(e.code, `「${rm.name}」裡找不到學生「${x}」。這個教室的學生：${students.map(s => s.name).join('、')}`); }
+  });
+  return { rm, targets: [...new Map(picked.map(x => [x.uid, x])).values()] };
+}
+
 /**
  * 教練把課表指派給教室裡已經加入的學生（學生下次打開網頁就會收到）。
  *   plan   課表（物件或文字），或我自己的一份課表的 id／名稱
@@ -328,16 +345,7 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
   const want = (Array.isArray(to) ? to : String(to == null ? '' : to).split(/[,，]/)).map(x => String(x).trim()).filter(Boolean);
   if (!want.length) throw fail('usage', cli ? '請用 --to 寫要給誰（名字用逗號分開，或 all）。' : '請寫要給誰（to：學生的名字，或 all）。');
   const ctx = await loadPeople(session);
-  // 只有教練可以指派課表（給自己教室裡已經加入的學生）；家人不能互相指派
-  if (!String(room == null ? '' : room).trim()) throw fail('invalid', `家人不能指派課表，只有教練可以指派給自己教室裡的學生。請寫是哪個教室（${arg(cli, 'room')}）。你當教練的教室：${ctx.rooms.filter(r => r.mine).map(r => r.name).join('、') || '（沒有）'}`);
-  const rm = findRoom(ctx, room, { onlyMine: true });
-  const students = rm.members.map(uid => ctx.people.find(x => x.uid === uid)).filter(Boolean);
-  if (!students.length) throw fail('invalid', `「${rm.name}」還沒有已經加入的學生。`);
-  const picked = want.some(x => x.toLowerCase() === 'all' || x === '全班') ? students : want.map(x => {
-    try { return findPerson({ people: students }, x === 'me' || x === '我' ? '\u0000' : x); }
-    catch (e) { throw fail(e.code, `「${rm.name}」裡找不到學生「${x}」。這個教室的學生：${students.map(s => s.name).join('、')}`); }
-  });
-  const targets = [...new Map(picked.map(x => [x.uid, x])).values()];
+  const { rm, targets } = roomTargets(ctx, room, want, cli, 'assign');
   const payload = JSON.stringify({ plan: planToJson(p, lib2), days });
   if (payload.length > 300000) throw fail('invalid', '這份課表太大了，沒辦法指派。');
   const assigned = [], failed = [];
@@ -355,7 +363,8 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
  *   plan   課表的 id 或名稱（也可以給整份課表：用名稱和那一週找出我已經有的那一份）
  *   dates  哪幾天做的（今天或以前）
  */
-export async function logAdd(session, { plan, dates } = {}, { cli = false } = {}) {
+export async function logAdd(session, { plan, dates, room, to } = {}, { cli = false } = {}) {
+  if (room != null && String(room).trim() !== '' || to != null && to !== '' && !(Array.isArray(to) && !to.length)) return coachLogAdd(session, { plan, dates, room, to }, { cli });
   const me = session.uid, today = session.today();
   const ref = refOf(plan), raw = ref == null ? planRaw(plan) : null;
   const [pl, ex, lg] = await Promise.all([loadStore(session, me, 'plans'), loadStore(session, me, 'exercises'), loadStore(session, me, 'logs')]);
@@ -371,6 +380,64 @@ export async function logAdd(session, { plan, dates } = {}, { cli = false } = {}
   const r = pastLogWrites(p, days, { exercises: mapOf(ex.records), logs: lg.records, today });
   if (r.logs.length) await session.commit(logWrites(me, r.logs));
   return { ok: true, plan: { id: p.id, title: p.title, weekOf: p.weekOf }, recorded: r.recorded, skipped: r.skipped };
+}
+
+/**
+ * 教練幫教室裡的學生記做過的訓練（D48）：用我（教練）的一份課表，照上面的組數，直接記進每一位學生的紀錄（不用等學生打開網頁）。
+ *   plan   我的課表的 id 或名稱
+ *   dates  哪幾天做的（今天或以前）
+ *   room   我當教練的教室
+ *   to     學生的名字（陣列或逗號分開），或 all
+ * 動作照名稱、同義詞表對到學生自己動作庫裡的；學生沒有的就新增到學生的動作庫。每一筆紀錄和新增的動作都記 coach: { uid, room, name }，
+ * 網頁顯示「{教練}記的」；之後學生和記的教練都可以改、刪（server/lib/rules.mjs 的 coachStore）
+ */
+async function coachLogAdd(session, { plan, dates, room, to } = {}, { cli = false } = {}) {
+  const me = session.uid, today = session.today();
+  const ref = refOf(plan);
+  if (!ref) throw fail('usage', cli ? '請用 --plan 寫是我的哪一份課表（id 或名稱）。' : '請寫是我的哪一份課表（plan：id 或名稱）。');
+  const [pl, ex] = await Promise.all([loadStore(session, me, 'plans'), loadStore(session, me, 'exercises')]);
+  const p = findPlan(pl.records, ref);
+  if (!p) throw noPlan(ref, pl.records);
+  const days = resolveDays(p, dates, 'date', cli);
+  if (!days.length) throw fail('usage', cli ? '請用 --date 寫是哪一天做的（可以寫好幾個）。' : '請寫是哪幾天做的（dates）。');
+  const want = (Array.isArray(to) ? to : String(to == null ? '' : to).split(/[,，]/)).map(x => String(x).trim()).filter(Boolean);
+  if (!want.length) throw fail('usage', cli ? '請用 --to 寫幫誰記（名字用逗號分開，或 all）。' : '請寫幫誰記（to：學生的名字，或 all）。');
+  const ctx = await loadPeople(session);
+  const { rm, targets } = roomTargets(ctx, room, want, cli, 'log');
+  const coach = { uid: me, room: rm.id, name: String(ctx.me.name || session.name || '').slice(0, 60) };
+  const raw = planToJson(p, mapOf(ex.records));
+  const out = [], failed = [];
+  for (const st of targets) {
+    try {
+      const [sx, sl] = await Promise.all([loadStore(session, st.uid, 'exercises'), loadStore(session, st.uid, 'logs')]);
+      const lib = mapOf(sx.records);
+      let names = resolvePlanExercises(raw, lib);
+      if (names.unresolved.length) {   // 學生的動作庫裡有像、但說不準是不是同一個的：沒辦法問學生，當成新的動作
+        const ask = new Set(names.unresolved.map(u => normName(u.given)));
+        names = resolvePlanExercises({ ...raw, exercises: (raw.exercises || []).map(e => (e && ask.has(normName(e.name)) ? { ...e, new: true } : e)) }, lib);
+        if (names.unresolved.length) throw fail('invalid', `有動作對不到${st.name}的動作庫：${names.unresolved.map(u => u.given).join('、')}`);
+      }
+      const v = check(names.plan, lib, today);
+      const w = planWrites(v, { exercises: lib, plans: [], now: new Date() });
+      const added = w.exercisesNew.map(e => { const { photos, primaryVideoId, ...rest } = e; return { ...rest, primaryVideoId: null, coach }; });
+      const lib2 = new Map(lib); for (const e of added) lib2.set(e.id, e);
+      const r = pastLogWrites(w.plan, days.map(([d, i]) => [d, i]), { exercises: lib2, logs: [], today });
+      const have = new Set(sl.records.filter(l => l && l.coach && l.coach.uid === me).map(l => `${l.date}|${l.planTitle}|${l.sessionTitle}`));
+      const logs = [], recorded = [], skipped = [...r.skipped];
+      r.logs.forEach((l, i) => {
+        const k = `${l.date}|${l.planTitle}|${l.sessionTitle}`;
+        if (have.has(k)) { skipped.push([l.date, '這一天已經幫他記過這一次訓練了']); return; }
+        have.add(k); logs.push({ ...l, coach }); recorded.push(r.recorded[i]);
+      });
+      const usedEx = new Set(logs.flatMap(l => l.items.map(it => it.exerciseId)));
+      const exNew = added.filter(e => usedEx.has(e.id));
+      if (logs.length) await session.commit([...exNew.map(e => ({ set: `users/${st.uid}/exercises/${docId(e.id)}`, data: doc(e), serverTime: ['_s'] })),
+        ...logs.map(l => ({ set: `users/${st.uid}/logs/${docId(l.id)}`, data: doc(l), serverTime: ['_s'] }))]);
+      out.push({ name: st.name, recorded, skipped, ...(exNew.length ? { exercisesAdded: exNew.map(e => e.name) } : {}) });
+    } catch (e) { failed.push({ name: st.name, error: e.message }); }
+  }
+  if (failed.length && !out.length) throw fail('cloud', '沒有記成功。', failed.map(f => `${f.name}：${f.error}`));
+  return { ok: !failed.length, room: rm.name, plan: { title: p.title, weekOf: p.weekOf }, students: out, ...(failed.length ? { failed } : {}) };
 }
 
 /* ---------- 某一天、訓練筆記 ---------- */
@@ -456,8 +523,9 @@ export async function logNote(session, { date, note, items, replace, log } = {},
 }
 
 /* ---------- 文字筆記（每一則屬於一個動作和那一天） ----------
-   兩種：訓練時寫的（紀錄裡那個動作的備註，add_workout_note 寫的也是這種），和另外寫的（網頁動作頁的「寫字」、這裡 noteAdd 記的；users/{uid}/notes）。
-   聲音和影片筆記只有本人在網頁上看得到，這裡讀不到也寫不了。這裡只讀和新增，不改、不刪（要改要刪到網頁上） */
+   三種：訓練時寫的（紀錄裡那個動作的備註，add_workout_note 寫的也是這種）、另外寫的（網頁動作頁的「寫字」、這裡 noteAdd 記的；users/{uid}/notes），
+   和教練寫在學生紀錄上的（users/{學生}/cnotes，D50：只有學生本人和寫的教練看得到，只有寫的教練改得了、刪得掉）。每一則都標是誰寫的（author）。
+   聲音和影片筆記只在網頁上看得到，這裡讀不到也寫不了。這裡只讀和新增，不改、不刪（要改要刪到網頁上） */
 const TEXT_NOTE_MAX = 2000;
 const noteExercise = (ref, exMap, what) => {
   const r = String(ref == null ? '' : ref).trim();
@@ -466,8 +534,17 @@ const noteExercise = (ref, exMap, what) => {
   if (!e) throw fail('not-found', `動作庫裡沒有「${r}」這個動作${what ? '' : '。'}`);
   return e;
 };
+/** 教練寫的筆記：學生本人讀全部；教練只讀得到自己寫的（讀不到就當沒有） */
+async function coachNotesOf(session, uid) {
+  try {
+    const rows = uid === session.uid ? await session.listDocs(`users/${uid}/cnotes`) : await session.query(`users/${uid}/cnotes`, 'from', '==', session.uid);
+    const out = [];
+    for (const r of rows) { let d; try { d = JSON.parse(r.data.d); } catch (e) { continue; } if (d && typeof d.text === 'string' && d.text.trim()) out.push({ ...d, id: r.id, from: r.data.from, fromName: String(r.data.fromName || '') }); }
+    return out;
+  } catch (e) { if (e.code === 'permission-denied') return []; throw e; }
+}
 /**
- * 一個人的文字筆記（新的在前面）：訓練時寫的，和另外寫的。
+ * 一個人的文字筆記（新的在前面）：訓練時寫的、另外寫的、教練寫的。每一則有 author（誰寫的：那個人的名字，AI 記的是 'AI'，教練寫的是教練的名字）。
  *   exercise  只看這個動作（id 或名稱；「同一個動作」的那幾個一起算）
  *   since、until  日期範圍（YYYY-MM-DD）
  *   limit     最多幾則（預設 50，最多 500）
@@ -475,36 +552,60 @@ const noteExercise = (ref, exMap, what) => {
 export async function notesList(session, { who, exercise, since, until, limit } = {}, { cli = false } = {}) {
   const s = dateArg(since, 'since', cli), u = dateArg(until, 'until', cli), max = limit == null || limit === '' ? 50 : intArg(limit, 'limit', 1, 500, cli);
   const p = await target(session, who);
-  const [nt, lg, ex] = await Promise.all([loadStore(session, p.uid, 'notes'), loadStore(session, p.uid, 'logs'), loadStore(session, p.uid, 'exercises')]);
+  const [nt, lg, ex, cn] = await Promise.all([loadStore(session, p.uid, 'notes'), loadStore(session, p.uid, 'logs'), loadStore(session, p.uid, 'exercises'), coachNotesOf(session, p.uid)]);
   const exMap = mapOf(ex.records), e = noteExercise(exercise, exMap), want = e ? canonId(e.id, exMap) : null;
-  const name = id => { const x = exMap.get(id); return x ? x.name : undefined; };
+  const name = id => { const x = exMap.get(id); return x ? x.name : undefined; }, owner = p.name || p.email || '';
   const all = [];
   for (const n of nt.records) if (typeof n.text === 'string' && n.text.trim())
-    all.push({ id: n.id, date: n.date, at: n.at, exerciseId: n.exerciseId, exercise: name(n.exerciseId) || n.exerciseId, text: n.text, written: n.by === 'ai' ? 'by AI' : 'in the app' });
+    all.push({ id: n.id, date: n.date, at: n.at, exerciseId: n.exerciseId, exercise: name(n.exerciseId) || n.exerciseId, text: n.text, author: n.by === 'ai' ? 'AI' : owner, written: n.by === 'ai' ? 'by AI' : 'in the app' });
   for (const l of lg.records) for (const it of Array.isArray(l.items) ? l.items : []) if (it && typeof it.note === 'string' && it.note.trim())
-    all.push({ date: l.date, at: it.endedAt || it.startedAt || l.startedAt, exerciseId: it.exerciseId, exercise: it.name || name(it.exerciseId) || it.exerciseId, text: it.note, written: 'during a workout', logId: l.id, ...(l.sessionTitle ? { session: l.sessionTitle } : {}) });
+    all.push({ date: l.date, at: it.endedAt || it.startedAt || l.startedAt, exerciseId: it.exerciseId, exercise: it.name || name(it.exerciseId) || it.exerciseId, text: it.note, author: owner, written: 'during a workout', logId: l.id, ...(l.sessionTitle ? { session: l.sessionTitle } : {}) });
+  for (const n of cn)
+    all.push({ id: n.id, date: n.date, at: n.at, exerciseId: n.exerciseId, exercise: name(n.exerciseId) || n.exerciseId, text: n.text, author: n.fromName || 'coach', written: 'by the coach', ...(n.set ? { set: n.set } : {}), ...(n.logId ? { logId: n.logId } : {}), ...(n.from === session.uid && p.uid !== session.uid ? { mine: true } : {}) });
   const hit = all.filter(x => (!want || canonId(x.exerciseId, exMap) === want) && (!s || String(x.date) >= s) && (!u || String(x.date) <= u))
     .sort((a, b) => String(b.at || b.date).localeCompare(String(a.at || a.date)));
   return { who: whoOut(p), ...(e ? { exercise: { id: e.id, name: e.name } } : {}), total: hit.length, notes: hit.slice(0, max).map(({ at, ...x }) => x) };
 }
 /**
- * 替自己記一則文字筆記：屬於一個動作（動作庫裡的，id 或名稱）和一天（不寫就是今天；不能是以後的日子）。網頁上會標「AI 幫忙記的」。
+ * 記一則文字筆記：屬於一個動作（那個人動作庫裡的，id 或名稱）和一天（不寫就是今天；不能是以後的日子）。
+ *   who  不寫（或 me）：記給自己，網頁上標「AI」。寫學生的名字：教練寫在自己教室裡學生的紀錄上（D50），網頁上標教練的名字；只有學生和這位教練看得到
+ *   set  第幾組（只有寫給學生的時候用）
  * 一次一則；只新增，不改也不刪已經有的筆記。
  */
-export async function noteAdd(session, { exercise, text, date } = {}, { cli = false } = {}) {
+export async function noteAdd(session, { exercise, text, date, who, set } = {}, { cli = false } = {}) {
   const me = session.uid, today = session.today(), d = dateArg(date, 'date', cli) || today;
   if (d > today) throw fail('usage', `${d} 還沒到，筆記要記在今天或以前的日子。`);
   const body = String(text == null ? '' : text).trim();
   if (!body) throw fail('usage', cli ? '請用 --text 寫筆記的內容。' : '請寫 text（筆記的內容）。');
   if ([...body].length > TEXT_NOTE_MAX) throw fail('usage', `筆記太長了（最多 ${TEXT_NOTE_MAX} 個字）。`);
   if (!String(exercise == null ? '' : exercise).trim()) throw fail('usage', cli ? '請用 --exercise 寫是哪一個動作。' : '請寫 exercise（動作的 id 或名稱）。');
-  const exMap = mapOf((await loadStore(session, me, 'exercises')).records);
+  const w = String(who == null ? '' : who).trim(), self = !w || w.toLowerCase() === 'me' || w === '我';
+  const n0 = set == null || set === '' ? undefined : intArg(set, 'set', 1, 99, cli);
+  let ctx = null, stu = null, rm = null;
+  if (!self) {
+    ctx = await loadPeople(session);
+    stu = findPerson(ctx, w);
+    if (stu.me) stu = null;
+    else {
+      rm = ctx.rooms.find(r => r.mine && r.members.includes(stu.uid));
+      if (!rm) throw fail('invalid', `只有教練可以寫筆記在學生的紀錄上：「${stu.name || w}」不在你當教練的教室裡。你的學生：${ctx.rooms.filter(r => r.mine).flatMap(r => r.members).map(x => (ctx.people.find(p => p.uid === x) || {}).name).filter(Boolean).join('、') || '（沒有）'}`);
+    }
+  }
+  if (!stu && n0 != null) throw fail('usage', `${arg(cli, 'set')} 只有寫在學生紀錄上的時候才用。`);
+  const owner = stu ? stu.uid : me;
+  const exMap = mapOf((await loadStore(session, owner, 'exercises')).records);
   let e;
   try { e = noteExercise(exercise, exMap, true); }
   catch (x) { x.message += `。有的動作：${[...exMap.values()].slice(0, 40).map(v => v.name).join('、') || '（沒有）'}`; throw x; }
+  if (stu) {
+    const id = autoId(), at = new Date().toISOString(), fromName = String((ctx.me && ctx.me.name) || session.name || '').slice(0, 60);
+    const data = { exerciseId: e.id, date: d, at, text: body, ...(n0 ? { set: n0 } : {}) };
+    await session.commit([{ set: `users/${stu.uid}/cnotes/${id}`, data: { from: me, fromName, room: rm.id, d: JSON.stringify(data), _u: Date.now() }, serverTime: ['_s'] }]);
+    return { ok: true, who: whoOut(stu), room: rm.name, note: { id, date: d, exerciseId: e.id, exercise: e.name, text: body, author: fromName, ...(n0 ? { set: n0 } : {}) } };
+  }
   const n = { id: 'note_' + autoId(), exerciseId: e.id, date: d, at: new Date().toISOString(), text: body, by: 'ai' };
   await session.commit([{ set: `users/${me}/notes/${docId(n.id)}`, data: doc(n), serverTime: ['_s'] }, { delete: `users/${me}/gone/notes_${docId(n.id)}` }]);
-  return { ok: true, note: { id: n.id, date: n.date, exerciseId: e.id, exercise: e.name, text: n.text } };
+  return { ok: true, note: { id: n.id, date: n.date, exerciseId: e.id, exercise: e.name, text: n.text, author: 'AI' } };
 }
 
 /* ---------- 其他運動（跑步、單車、游泳、划船、走路…） ---------- */
@@ -617,10 +718,13 @@ export async function activityRemove(session, { id } = {}, { cli = false } = {})
 export async function bests(session, { who, type } = {}, { cli = false } = {}) {
   const t = typeArg(type, cli), p = await target(session, who);
   const none = { records: [] }, strength = !t || t === 'strength';
-  const [lg, ac, ex] = await Promise.all([strength ? loadStore(session, p.uid, 'logs') : none, loadStore(session, p.uid, 'activities'), strength ? loadStore(session, p.uid, 'exercises') : none]);
+  const me = p.uid === session.uid;   // 自訂的最佳（own/bests）只有本人讀得到
+  const [lg, ac, ex, cu] = await Promise.all([strength ? loadStore(session, p.uid, 'logs') : none, loadStore(session, p.uid, 'activities'), strength ? loadStore(session, p.uid, 'exercises') : none, me ? ownDoc(session, `users/${p.uid}/own/bests`) : null]);
   // 本人說是同一個動作的（sameAs），和同義詞表裡同一列的，一起比：最佳只有一列
-  const exMap = mapOf(ex.records);
-  return { who: whoOut(p), ...bestsOf({ logs: canonLogs(lg.records, exMap), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records, groupOf: bestGroupOf(exMap) }) };
+  const exMap = mapOf(ex.records), custom = customOf(inner(cu));
+  if (t) custom.items = custom.items.filter(c => (t === 'strength' ? c.m !== 'fastest' : c.sport === t));
+  const out = bestsOf({ logs: canonLogs(lg.records, exMap), activities: t ? ac.records.filter(a => a && a.type === t) : ac.records, groupOf: bestGroupOf(exMap), exercises: exMap, ...(custom.items.length ? { custom } : {}) });
+  return { who: whoOut(p), ...out };
 }
 
 /* ---------- 成效分析和個人數字（最大心率、閾值心率…） ---------- */

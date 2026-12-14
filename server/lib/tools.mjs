@@ -288,7 +288,7 @@ export const TOOLS = [
   {
     name: 'list_people',
     title: 'List my family, classrooms and people',
-    description: 'Lists the signed-in person\'s family members (two people who accepted each other; they see each other\'s progress, but cannot assign plans to each other), the classrooms they coach or belong to, pending invitations, and the people whose progress they can see.',
+    description: 'Lists the signed-in person\'s family members (two people who accepted each other; they see each other\'s progress, but cannot assign plans to each other), the classrooms they coach or belong to, pending invitations, and the people whose progress they can see. myStudents lists, for each classroom the person coaches, the students who have joined it: the only people they can assign plans to (assign_plan) and record finished workouts for (add_past_workouts with room and to).',
     inputSchema: obj({}),
     annotations: READ,
     run: (a, s) => a.people(s),
@@ -378,7 +378,7 @@ export const TOOLS = [
   {
     name: 'get_bests',
     title: 'Get personal bests',
-    description: 'Returns the person\'s personal bests. For each kind of activity: the longest distance, the longest time and the fastest effort, each with its date and the id of the activity that holds it. For each exercise of the workout plans: the best single set (the heaviest weight, the most repetitions, or the longest hold) with its date. Only a summary of each activity is stored, without splits, so a best over a set distance (for running: 5 km, 10 km, half marathon and marathon) is estimated from whole activities of about that distance, using their average pace.',
+    description: 'Returns the person\'s personal bests. For each kind of activity: the longest distance, the longest time and the fastest effort, each with its date and the id of the activity that holds it. For each exercise of the workout plans: the best single set (the heaviest weight, the most repetitions, or the longest hold) with its date. Only a summary of each activity is stored, without splits, so a best over a set distance (for running: 5 km, 10 km, half marathon and marathon) is estimated from whole activities of about that distance, using their average pace. Exercises in the same row of the exercise-name table (for example squat and back squat) are compared together. For the person\'s own bests, custom lists the bests they added themselves on the records page: the heaviest weight for at least N repetitions, the most repetitions at N kg or more, the most volume in one workout, or the fastest time over a distance they chose; text is null until there is a record for it.',
     inputSchema: obj({ who: WHO, type: { type: 'string', enum: ACTIVITY_TYPES, description: 'Only this kind of activity. strength gives the bests of the exercises in the workout plans.' } }),
     annotations: READ,
     run: (a, s, x) => a.bests(s, { who: text(x.who), type: text(x.type) }),
@@ -386,7 +386,7 @@ export const TOOLS = [
   {
     name: 'get_notes',
     title: 'Read text notes on exercises',
-    description: 'Returns text notes, newest first, of the signed-in person or of someone they can see (who). Every note belongs to one exercise and one day. Two kinds come back: notes written during a workout (the exercise\'s note in that workout record, the same notes add_workout_note writes) and notes written at other times (on the exercise\'s page in the app, or saved with add_exercise_note). Voice and video notes stay in the app with their owner and are not returned. Read them before giving advice about an exercise, to see what the person noticed before.',
+    description: 'Returns text notes, newest first, of the signed-in person or of someone they can see (who). Every note belongs to one exercise and one day. Three kinds come back: notes written during a workout (the exercise\'s note in that workout record, the same notes add_workout_note writes), notes written at other times (on the exercise\'s page in the app, or saved with add_exercise_note), and notes a coach wrote on the person\'s records (a coach only gets the ones they wrote themselves). Each note has author: the person\'s name, AI when an AI app saved it, or the coach\'s name; a coach\'s note may give the set it is about. Voice and video notes stay in the app and are not returned. Read them before giving advice about an exercise, to see what the person noticed before.',
     inputSchema: obj({
       who: WHO,
       exercise: { type: 'string', description: 'Only the notes on this exercise: its id or name.' },
@@ -442,13 +442,20 @@ export const TOOLS = [
   {
     name: 'add_past_workouts',
     title: 'Record workouts already done',
-    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For a plan that is not saved yet, use add_plan with done instead.',
-    inputSchema: obj({ plan: { type: 'string', description: 'The plan\'s id or title.' }, done: { ...DONE, minItems: 1 } }, ['plan', 'done']),
+    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For a plan that is not saved yet, use add_plan with done instead. A coach can also record them for students who have joined one of the coach\'s classrooms (give room and to; see myStudents in list_people), for example after a class the coach ran: the plan is one of the coach\'s own, its exercises are matched by name to each student\'s library (ones the student does not have are added), and the records go straight into each student\'s records, marked as recorded by the coach. The student and that coach can change or delete them later. Family members cannot record for each other.',
+    inputSchema: obj({
+      plan: { type: 'string', description: 'The plan\'s id or title (for students: one of my own plans).' },
+      done: { ...DONE, minItems: 1 },
+      room: { type: 'string', description: 'For a coach: name or id of a classroom the signed-in person coaches. Leave out to record my own workouts.' },
+      to: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'With room: names of students in the classroom, or ["all"] for everyone in it.' },
+    }, ['plan', 'done']),
     annotations: WRITE,
     run: (a, s, x) => {
       const list = days(x.done, 'done');
       if (!text(x.plan) || !list || !list.length) throw bad('plan and done are both required.');
-      return a.logAdd(s, { plan: text(x.plan), dates: list });
+      const room = text(x.room), to = x.to == null ? null : (Array.isArray(x.to) ? x.to : String(x.to).split(/[,，]/)).map(t => String(t).trim()).filter(Boolean);
+      if ((room && !(to && to.length)) || (!room && to && to.length)) throw bad('room and to go together: the classroom I coach and the names of its students (or ["all"]).');
+      return a.logAdd(s, { plan: text(x.plan), dates: list, ...(room ? { room, to } : {}) });
     },
   },
   {
@@ -482,16 +489,18 @@ export const TOOLS = [
   {
     name: 'add_exercise_note',
     title: 'Add a text note on an exercise',
-    description: 'Saves one short text note on an exercise in the signed-in person\'s own library, for one day (today when left out; not a day still to come). Use it when the person tells you something worth keeping about one exercise outside a finished workout: a cue that helped, a discomfort, what to try next time. Write what they said in their own language, in one or two plain sentences. It shows in the app with that exercise\'s other notes, marked as written by AI, the next time it syncs; family members and a coach who can see the person\'s records can read it too. It only adds a note: notes cannot be changed or deleted here. For notes on a finished workout use add_workout_note.',
+    description: 'Saves one short text note on an exercise, for one day (today when left out; not a day still to come). Without who it goes on the signed-in person\'s own exercise: use it when the person tells you something worth keeping about one exercise outside a finished workout (a cue that helped, a discomfort, what to try next time); it shows in the app with that exercise\'s other notes, marked as written by AI, and family members and a coach who can see the person\'s records can read it too. With who, a coach writes on the record of a student who has joined one of the coach\'s classrooms, for example feedback after checking the student\'s videos: it shows on that day\'s record with the coach\'s name, and only the student and this coach can read it. Write what the person said in their own language, in one or two plain sentences. It only adds a note: notes cannot be changed or deleted here. For notes on a finished workout use add_workout_note.',
     inputSchema: obj({
-      exercise: { type: 'string', description: 'The exercise: its id or name in the person\'s library (see list_exercises).' },
+      exercise: { type: 'string', description: 'The exercise: its id or name in the library of the person the note is for (see list_exercises).' },
       text: { type: 'string', maxLength: 2000, description: 'The note.' },
       date: { type: 'string', pattern: YMD, description: 'The day the note belongs to, YYYY-MM-DD. Today when left out.' },
+      who: { type: 'string', description: 'For a coach: the name or email of the student whose record the note goes on (see list_people). Leave out for the signed-in person\'s own note.' },
+      set: { type: 'integer', minimum: 1, maximum: 99, description: 'With who: the set the note is about.' },
     }, ['exercise', 'text']),
     annotations: WRITE,
     run: (a, s, x) => {
       if (!text(x.exercise) || !text(x.text)) throw bad('Give exercise (its id or name) and text (the note).');
-      return a.noteAdd(s, { exercise: text(x.exercise), text: text(x.text), date: text(x.date) });
+      return a.noteAdd(s, { exercise: text(x.exercise), text: text(x.text), date: text(x.date), who: text(x.who), set: x.set == null || x.set === '' ? undefined : x.set });
     },
   },
   {

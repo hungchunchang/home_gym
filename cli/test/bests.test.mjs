@@ -208,6 +208,34 @@ test('groupOf：同一組的動作一起比，最佳只有一列；名稱用最�
   assert.deepEqual(seen, [['squat', '深蹲'], ['bench', '臥推'], ['bsq', '背蹲舉'], ['squat', '深蹲']]);
 });
 
+test('自訂的最佳：N 下最重、N 公斤最多下、一次總量、多遠最快；同一組的動作一起算；還沒有紀錄的 text 是 null；壞掉的不算', () => {
+  const logs = [
+    log('a', '2026-11-01', [item('sq', '深蹲', [set({ reps: 5, weightKg: 60 }), set({ reps: 5, weightKg: 60 }), set({ reps: 3, weightKg: 70 }), set({ durationSec: 30, weightKg: 90 })])]),
+    log('b', '2026-11-05', [item('bsq', '背蹲舉', [set({ reps: 6, weightKg: 65 }), set({ reps: 8, weightKg: 55 })])]),
+    log('c', '2026-11-08', [item('sq', '深蹲', [set({ reps: 6, weightKg: 65 })])]),   // 平了 65 × 6：比較早的那一次留著
+    log('d', '2026-11-09', [item('sq', '深蹲', [set({ reps: 20, weightKg: 100 })])], { status: 'active' }),   // 沒做完的不算
+  ];
+  const acts = [act('running', '2026-11-03', 960, { id: 'r1', distanceM: 3050 }), act('running', '2026-11-04', 1000, { id: 'r2', distanceM: 3100 }), act('cycling', '2026-11-04', 600, { id: 'c1', distanceM: 3000 })];
+  const G = { sq: 'k', bsq: 'k' };
+  const custom = { v: 1, items: [{ id: 'a1', m: 'weightFor', ex: 'sq', n: 5 }, { id: 'a2', m: 'repsAt', ex: 'sq', n: 60 }, { id: 'a3', m: 'volume', ex: 'sq' }, { id: 'a4', m: 'fastest', sport: 'running', n: 3000 },
+    { id: 'a5', m: 'fastest', sport: 'running', n: 21000 }, { id: 'a1', m: 'volume', ex: 'x' }, { id: 'bad', m: 'max', ex: 'sq' }, { id: 'a6', m: 'weightFor', ex: 'sq', n: 0 }] };
+  const b = B.bestsOf({ logs, activities: acts, exercises: [{ id: 'sq', name: '深蹲' }], groupOf: id => G[id] || null, custom });
+  assert.deepEqual(b.custom, [
+    { id: 'a1', m: 'weightFor', ex: 'sq', n: 5, label: '5 下最重', name: '深蹲', text: '65 公斤 × 6 下', value: 65, reps: 6, date: '2026-11-05', logId: 'b', exerciseId: 'bsq' },
+    { id: 'a2', m: 'repsAt', ex: 'sq', n: 60, label: '60 公斤最多幾下', name: '深蹲', text: '6 下', value: 6, weightKg: 65, date: '2026-11-05', logId: 'b', exerciseId: 'bsq' },
+    { id: 'a3', m: 'volume', ex: 'sq', label: '一次總量最多', name: '深蹲', text: '830 公斤', value: 830, date: '2026-11-05', logId: 'b', exerciseId: 'bsq' },
+    { id: 'a4', m: 'fastest', sport: 'running', n: 3000, label: '3 公里最快', name: '跑步', text: '15:44', value: 944, date: '2026-11-03', actId: 'r1' },
+    { id: 'a5', m: 'fastest', sport: 'running', n: 21000, label: '21 公里最快', name: '跑步', text: null, value: null },
+  ]);
+  assert.ok(!('custom' in B.bestsOf({ logs })), '沒給 custom 就沒有那一項');
+  assert.deepEqual(B.bestsOf({ logs, custom: null }).custom, []);
+  const t = B.bestsText(b);
+  assert.ok(t.includes('自訂\n- 深蹲 5 下最重　65 公斤 × 6 下　2026-11-05\n') && t.includes('- 跑步 21 公里最快　（還沒有）'));
+  assert.deepEqual(B.customOf({ v: 1, items: Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i, m: 'volume', ex: 'sq' })) }).items.length, B.CUSTOM_MAX);
+  assert.deepEqual(B.customOf({ v: 1, items: [{ id: 'a', m: 'repsAt', ex: 'sq', n: 62.5 }, { id: 'b', m: 'fastest', sport: 'yoga', n: 3000 }, { id: 'c', m: 'weightFor', ex: 'sq', n: 5.4 }] }).items,
+    [{ id: 'a', m: 'repsAt', ex: 'sq', n: 62.5 }, { id: 'c', m: 'weightFor', ex: 'sq', n: 5 }]);
+});
+
 test('訓練動作的名字：用紀錄自己的；紀錄沒有名字才查動作庫，再沒有就用 id', () => {
   const logs = [log('L', '2026-10-01', [item('a', '', [set({ reps: 5 })]), item('b', undefined, [set({ reps: 5 })]), item('c', '紀錄上的名字', [set({ reps: 5 })])])];
   const names = ex => Object.fromEntries(B.bestsOf({ logs, exercises: ex }).strength.map(s => [s.exerciseId, s.name]));
@@ -254,5 +282,5 @@ test('這個檔案不用 Node 專有的東西，只從另外兩個純的檔案�
   const imports = [...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]);
   assert.deepEqual(imports, ['./activity-format.mjs']);
   assert.ok(!/\b(process|require|Buffer|__dirname)\b|node:/.test(src));
-  assert.deepEqual(Object.keys(B).sort(), ['DISTANCE_WINDOW', 'RUN_DISTANCES', 'bestHolders', 'bestRowsOf', 'bestsOf', 'bestsText', 'strengthKey']);
+  assert.deepEqual(Object.keys(B).sort(), ['CUSTOM_KINDS', 'CUSTOM_MAX', 'CUSTOM_SPORTS', 'DISTANCE_WINDOW', 'RUN_DISTANCES', 'bestHolders', 'bestRowsOf', 'bestsOf', 'bestsText', 'customLabel', 'customOf', 'strengthKey']);
 });
