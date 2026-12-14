@@ -2113,54 +2113,54 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rs-tog { width: 7rem; }
 @media (max-width: 700px) { .rs-tog { width: 6.2rem; font-size: .84rem; padding-left: .2rem; padding-right: .2rem; } }
 /* 當日影片（D51）：紀錄頁那一天、練完的畫面的「做成當日影片」；挑片段（每個動作一列：左邊直式小畫面、選第幾組、下面一條影片畫面，綠框是用的那幾秒）、做影片中、做好了 */
-.dr-go { display: grid; grid-template-columns: minmax(0, 18rem); margin: .9rem 0 .2rem; }
-.dr-frame { position: relative; aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #101512; container-type: inline-size; }
-.dr-frame > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(.55); transform: scale(1.2); }
-.dr-frame > .fg, .dr-frame > canvas, .dr-frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.dr-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
-.dr-row:first-child { border-top: 0; padding-top: .2rem; }
-.dr-row > .dr-frame { grid-row: 1 / 5; align-self: start; }
-.dr-row > :not(.dr-frame) { grid-column: 2; }
-.dr-row.off > :not(.dr-head) { opacity: .45; }
-.dr-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-width: 0; }
-.dr-head h3 { margin: 0; font-size: 1.15rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.dr-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0 .8rem; }
-.dr-sets .btn { display: flex; flex-direction: column; gap: .1rem; padding: .45rem .3rem; min-height: 0; line-height: 1.2; }
-.dr-sets .btn .s { font-size: .82rem; font-weight: 600; opacity: .85; }
-.dr-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #101512; touch-action: none; }
-.dr-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.dr-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,244,239,.62); pointer-events: none; }
-.dr-win::before, .dr-win::after { content: ''; position: absolute; top: 50%; width: .4rem; height: 1.6rem; margin-top: -.8rem; border-radius: .2rem; background: var(--primary); }
-.dr-win::before { left: -.38rem; } .dr-win::after { right: -.38rem; }
-.dr-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.dr-strip:has(.dr-range:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
-.dr-time { display: grid; grid-template-columns: 1fr auto 1fr; font-size: .86rem; color: var(--ink-2); margin-top: .3rem; font-variant-numeric: tabular-nums; }
-.dr-time b { color: var(--ink); } .dr-time span:last-child { text-align: right; }
-.modal-foot.dr-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
-.modal-foot.dr-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
-.modal-foot.dr-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
-.dr-making { display: grid; grid-template-columns: minmax(0, 12rem); justify-content: center; gap: 1rem; padding: .5rem 0 1rem; }
-.dr-bar { height: .6rem; border-radius: 99px; background: var(--line); overflow: hidden; } .dr-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; }
-.dr-pct { text-align: center; font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-.dr-done { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
-.dr-story { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
-.dr-story button { all: unset; cursor: pointer; display: grid; gap: .3rem; }
-.dr-story button:focus-visible .dr-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
-.dr-story .t { font-size: .84rem; color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; }
-.dr-story .on .dr-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
+.rl-go { display: grid; grid-template-columns: minmax(0, 18rem); margin: .9rem 0 .2rem; }
+.rl-frame { position: relative; aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #101512; container-type: inline-size; }
+.rl-frame > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(.55); transform: scale(1.2); }
+.rl-frame > .fg, .rl-frame > canvas, .rl-frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.rl-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.rl-row:first-child { border-top: 0; padding-top: .2rem; }
+.rl-row > .rl-frame { grid-row: 1 / 5; align-self: start; }
+.rl-row > :not(.rl-frame) { grid-column: 2; }
+.rl-row.off > :not(.rl-head) { opacity: .45; }
+.rl-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-width: 0; }
+.rl-head h3 { margin: 0; font-size: 1.15rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.rl-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0 .8rem; }
+.rl-sets .btn { display: flex; flex-direction: column; gap: .1rem; padding: .45rem .3rem; min-height: 0; line-height: 1.2; }
+.rl-sets .btn .s { font-size: .82rem; font-weight: 600; opacity: .85; }
+.rl-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #101512; touch-action: none; }
+.rl-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rl-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,244,239,.62); pointer-events: none; }
+.rl-win::before, .rl-win::after { content: ''; position: absolute; top: 50%; width: .4rem; height: 1.6rem; margin-top: -.8rem; border-radius: .2rem; background: var(--primary); }
+.rl-win::before { left: -.38rem; } .rl-win::after { right: -.38rem; }
+.rl-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.rl-strip:has(.rl-range:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.rl-time { display: grid; grid-template-columns: 1fr auto 1fr; font-size: .86rem; color: var(--ink-2); margin-top: .3rem; font-variant-numeric: tabular-nums; }
+.rl-time b { color: var(--ink); } .rl-time span:last-child { text-align: right; }
+.modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
+.modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
+.modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
+.rl-making { display: grid; grid-template-columns: minmax(0, 12rem); justify-content: center; gap: 1rem; padding: .5rem 0 1rem; }
+.rl-bar { height: .6rem; border-radius: 99px; background: var(--line); overflow: hidden; } .rl-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; }
+.rl-pct { text-align: center; font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.rl-done { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.rl-story { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
+.rl-story button { all: unset; cursor: pointer; display: grid; gap: .3rem; }
+.rl-story button:focus-visible .rl-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
+.rl-story .t { font-size: .84rem; color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; }
+.rl-story .on .rl-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
 @media (max-width: 560px) {
-  .dr-go { grid-template-columns: 1fr; }
-  .dr-row { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
-  .dr-row > .dr-frame { grid-row: 1; }
-  .dr-row > .dr-sets, .dr-row > .dr-strip, .dr-row > .dr-time { grid-column: 1 / -1; }
-  .dr-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; }
-  .dr-sets .btn .s { font-size: .74rem; }
-  .dr-strip { grid-template-columns: repeat(6, 1fr); height: 3rem; } .dr-strip img:nth-child(n+7) { display: none; }
-  .dr-done { grid-template-columns: 1fr; gap: 1rem; } .dr-done > .dr-frame { width: min(15rem, 100%); justify-self: center; }
-  .dr-story { gap: .35rem; } .dr-story .t { font-size: .7rem; }
-  .modal-foot.dr-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .modal-foot.dr-foot3 { grid-template-columns: 1fr; gap: .5rem; } .modal-foot.dr-foot3 .btn:first-child { order: 3; } .modal-foot.dr-foot3 .btn:last-child { order: -1; }
-  .modal-foot.dr-foot1 { grid-template-columns: 1fr; }
+  .rl-go { grid-template-columns: 1fr; }
+  .rl-row { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
+  .rl-row > .rl-frame { grid-row: 1; }
+  .rl-row > .rl-sets, .rl-row > .rl-strip, .rl-row > .rl-time { grid-column: 1 / -1; }
+  .rl-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; }
+  .rl-sets .btn .s { font-size: .74rem; }
+  .rl-strip { grid-template-columns: repeat(6, 1fr); height: 3rem; } .rl-strip img:nth-child(n+7) { display: none; }
+  .rl-done { grid-template-columns: 1fr; gap: 1rem; } .rl-done > .rl-frame { width: min(15rem, 100%); justify-self: center; }
+  .rl-story { gap: .35rem; } .rl-story .t { font-size: .7rem; }
+  .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-foot.rl-foot3 { grid-template-columns: 1fr; gap: .5rem; } .modal-foot.rl-foot3 .btn:first-child { order: 3; } .modal-foot.rl-foot3 .btn:last-child { order: -1; }
+  .modal-foot.rl-foot1 { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -10022,16 +10022,16 @@ async function openDayReel(date, keep = null) {
       m.close();
       reelRun(date, items);
     })] });
-  m.foot.classList.add('dr-foot'); eqFit(m.foot);
+  m.foot.classList.add('rl-foot'); eqFit(m.foot);
 }
 function reelRow(x) {
-  const pv = h('div', { class: 'dr-frame' }), strip = h('div', { class: 'dr-strip' }), win = h('div', { class: 'dr-win' });
-  const tm = h('b'), tEnd = h('span'), sets = h('div', { class: 'dr-sets' });
-  const range = h('input', { class: 'dr-range', type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': $t('{name}：從第幾秒開始', { name: x.it.name }) });
+  const pv = h('div', { class: 'rl-frame' }), strip = h('div', { class: 'rl-strip' }), win = h('div', { class: 'rl-win' });
+  const tm = h('b'), tEnd = h('span'), sets = h('div', { class: 'rl-sets' });
+  const range = h('input', { class: 'rl-range', type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': $t('{name}：從第幾秒開始', { name: x.it.name }) });
   const chk = h('input', { type: 'checkbox', checked: x.on });
-  const el = h('div', { class: 'dr-row' + (x.on ? '' : ' off') }, pv,
-    h('div', { class: 'dr-head' }, h('h3', null, x.it.name), h('label', { class: 'check' }, chk, h('span', null, $t('放進影片')))),
-    sets, strip, h('div', { class: 'dr-time' }, h('span', null, '0:00'), tm, tEnd));
+  const el = h('div', { class: 'rl-row' + (x.on ? '' : ' off') }, pv,
+    h('div', { class: 'rl-head' }, h('h3', null, x.it.name), h('label', { class: 'check' }, chk, h('span', null, $t('放進影片')))),
+    sets, strip, h('div', { class: 'rl-time' }, h('span', null, '0:00'), tm, tEnd));
   chk.onchange = () => { x.on = chk.checked; el.classList.toggle('off', !x.on); };
   let token = 0, probe = null;
   const place = () => {
@@ -10084,11 +10084,11 @@ async function reelRun(date, items) {
   const sm = reelSummary(date);
   const info = { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: on.filter(x => x.best).length };
   const parts = on.map(x => ({ url: x.url, start: x.start || 0, len: Math.min(REEL.seg, x.dur || REEL.seg), cap: reelCap(x) }));
-  const canvas = h('canvas', { 'aria-hidden': 'true' }), bar = h('i'), pct = h('div', { class: 'dr-pct', role: 'status' }, '0%');
+  const canvas = h('canvas', { 'aria-hidden': 'true' }), bar = h('i'), pct = h('div', { class: 'rl-pct', role: 'status' }, '0%');
   let stopped = false, wake = null;
-  const m = openModal({ title: $t('當日影片'), dismissable: false, body: h('div', { class: 'dr-making' }, h('div', { class: 'dr-frame' }, canvas), h('div', { class: 'dr-bar' }, bar), pct),
+  const m = openModal({ title: $t('當日影片'), dismissable: false, body: h('div', { class: 'rl-making' }, h('div', { class: 'rl-frame' }, canvas), h('div', { class: 'rl-bar' }, bar), pct),
     actions: [B('btn-line btn-lg', $t('取消'), () => { stopped = true; m.close(); })] });
-  m.foot.classList.add('dr-foot1');
+  m.foot.classList.add('rl-foot1');
   try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { wake = null; }
   let out = null;
   try { out = await reelMake(parts, info, { canvas, stop: () => stopped, onProg: p => { const t = Math.round(p * 100) + '%'; bar.style.width = t; if (pct.textContent !== t) pct.textContent = t; } }); }
@@ -10104,14 +10104,14 @@ function reelDone(date, items, out, info) {
   const canShare = !!(file && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
   const vid = h('video', { src: url, controls: true, playsinline: '', preload: 'metadata', 'aria-label': $t('當日影片') });
   const marks = out.shots.map((s, i) => h('button', { type: 'button', 'aria-label': fmtClock(s.at), onclick: () => { vid.currentTime = s.at + .05; vid.play().catch(() => {}); } },
-    h('div', { class: 'dr-frame' }, s.src ? h('img', { class: 'fg', src: s.src, alt: '' }) : null), h('div', { class: 't' }, fmtClock(s.at))));
+    h('div', { class: 'rl-frame' }, s.src ? h('img', { class: 'fg', src: s.src, alt: '' }) : null), h('div', { class: 't' }, fmtClock(s.at))));
   vid.ontimeupdate = () => { let k = 0; out.shots.forEach((s, i) => { if (vid.currentTime + .05 >= s.at) k = i; }); marks.forEach((b, i) => b.classList.toggle('on', i === k)); };
   const m = openModal({ title: $t('當日影片'), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
-    body: h('div', { class: 'dr-done' }, h('div', { class: 'dr-frame' }, vid), h('div', { class: 'dr-story' }, marks)),
+    body: h('div', { class: 'rl-done' }, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
     actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
       canShare ? B('btn-primary btn-lg', $t('分享'), async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } }) : null] });
-  m.foot.classList.add(canShare ? 'dr-foot3' : 'dr-foot'); eqFit(m.foot);
+  m.foot.classList.add(canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
 /* 一次訓練的心得影片（kind: 'reflection'）：不屬於哪一個動作（exerciseId 是 null），用 logId 找；在影片資料夾裡放在「心得」 */
@@ -13752,7 +13752,7 @@ function viewTrain(root, logId) {
       h('div', { class: 'tiles' },
         Tile($t('訓練時間'), fmtSpan(dur)), Tile($t('完成的動作'), `${did.length} / ${log.items.length}`, $t('個')),
         Tile($t('總組數'), sum(log.items.map(i => i.sets.length)), $t('組')), Tile($t('這次的筆記'), sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), $t('則'))),
-      reelItems(log.date).length ? h('div', { class: 'dr-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
+      reelItems(log.date).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
       h('div', { class: 'card sec' }, h('h2', null, $t('今天做了什麼')), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         c.vid ? h('span', { class: 'badge good' }, $t('影片 {vid} 段', { vid: c.vid })) : null, c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
@@ -14514,7 +14514,7 @@ function viewStats(root) {
       }
       const byCoach = [...new Set(work.filter(l => l.coach).map(logCoachName))];   // 教練幫忙記的（D48）：標題下面那一行後面標出來
       setKids(head, big('', title, byCoach.length ? [sub, ' ', ...byCoach.map(n => h('span', { class: 'badge blue' }, $t('{name}記的', { name: n })))] : sub), coachLogRow(date, work),
-        !ro && reelItems(date).length ? h('div', { class: 'dr-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(date))) : null);
+        !ro && reelItems(date).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(date))) : null);
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
       const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
       const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,

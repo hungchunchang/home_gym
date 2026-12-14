@@ -54,44 +54,44 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 
   // 挑片段
   await day(D);
-  await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .dr-strip img').length >= 20, 15000); await __t.frames(2); });
-  st = await ev(() => { const rows = [...__t.modal().querySelectorAll('.dr-row')];
-    return rows.map(r => ({ name: r.querySelector('h3').textContent, on: r.querySelector('.dr-sets .btn-primary') && r.querySelector('.dr-sets .btn-primary').textContent, sets: r.querySelectorAll('.dr-sets .btn').length,
-      max: +r.querySelector('.dr-range').max, val: +r.querySelector('.dr-range').value, time: r.querySelector('.dr-time b').textContent, imgs: r.querySelectorAll('.dr-strip img').length })); });
+  await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .rl-strip img').length >= 20, 15000); await __t.frames(2); });
+  st = await ev(() => { const rows = [...__t.modal().querySelectorAll('.rl-row')];
+    return rows.map(r => ({ name: r.querySelector('h3').textContent, on: r.querySelector('.rl-sets .btn-primary') && r.querySelector('.rl-sets .btn-primary').textContent, sets: r.querySelectorAll('.rl-sets .btn').length,
+      max: +r.querySelector('.rl-range').max, val: +r.querySelector('.rl-range').value, time: r.querySelector('.rl-time b').textContent, imgs: r.querySelectorAll('.rl-strip img').length })); });
   check('V3 the picker: one row per exercise with clips, set 3 selected with its weight, a 10-frame strip, the 4-second window in the middle of the clip',
     st.length === 2 && st[0].name === (await ev(() => __A)) && /第 3 組/.test(st[0].on) && /10 公斤 × 8 下/.test(st[0].on) && st[0].sets === 2 && st[0].imgs === 10 && Math.abs(st[0].max - (6.5 - 4)) < .6 && Math.abs(st[0].val - st[0].max / 2) < .4 && st[1].sets === 1, st);
   await p.shot(path.join(OUT, 'edit-1280.png'));
-  st = await ev(async () => { const r = __t.modal().querySelector('.dr-row'), inp = r.querySelector('.dr-range'); inp.value = '0'; inp.dispatchEvent(new Event('input')); await __t.frames(1);
-    const w = r.querySelector('.dr-win'); return { time: r.querySelector('.dr-time b').textContent, left: w.style.left }; });
+  st = await ev(async () => { const r = __t.modal().querySelector('.rl-row'), inp = r.querySelector('.rl-range'); inp.value = '0'; inp.dispatchEvent(new Event('input')); await __t.frames(1);
+    const w = r.querySelector('.rl-win'); return { time: r.querySelector('.rl-time b').textContent, left: w.style.left }; });
   check('V4 dragging the window to the start changes the time to 0:00 – 0:04', st.time === '0:00 – 0:04' && st.left === '0%', st);
-  st = await ev(async () => { const r = __t.modal().querySelectorAll('.dr-row')[0]; r.querySelectorAll('.dr-sets .btn')[0].click(); await __t.until(() => r.querySelectorAll('.dr-strip img').length >= 10 && /第 1 組/.test(r.querySelector('.dr-sets .btn-primary').textContent), 10000); await __t.frames(1);
-    return { on: r.querySelector('.dr-sets .btn-primary').textContent, val: +r.querySelector('.dr-range').value }; });
+  st = await ev(async () => { const r = __t.modal().querySelectorAll('.rl-row')[0]; r.querySelectorAll('.rl-sets .btn')[0].click(); await __t.until(() => r.querySelectorAll('.rl-strip img').length >= 10 && /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent), 10000); await __t.frames(1);
+    return { on: r.querySelector('.rl-sets .btn-primary').textContent, val: +r.querySelector('.rl-range').value }; });
   check('V5 picking another set switches the clip (window back in the middle)', /第 1 組/.test(st.on) && st.val > 1, st);
 
   // 做成影片
   await ev(async () => { await __t.click('做成影片'); });
-  st = await ev(async () => { await __t.until(() => __t.modal() && __t.modal().querySelector('.dr-making canvas'), 8000); return { pct: !!__t.modal().querySelector('.dr-pct'), cancel: !!__t.find('取消', __t.modal()) }; });
+  st = await ev(async () => { await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-making canvas'), 8000); return { pct: !!__t.modal().querySelector('.rl-pct'), cancel: !!__t.find('取消', __t.modal()) }; });
   check('V6 while making: the live picture, a progress bar and "cancel"', st.pct && st.cancel, st);
   await p.shot(path.join(OUT, 'make-1280.png'));
   st = await ev(async () => {
-    await __t.until(() => __t.modal() && __t.modal().querySelector('.dr-done video'), 40000, 200);
-    const m = __t.modal(), v = m.querySelector('.dr-done video');
+    await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000, 200);
+    const m = __t.modal(), v = m.querySelector('.rl-done video');
     await __t.until(() => v.readyState >= 1, 8000);
     if (!isFinite(v.duration)) { v.currentTime = 1e6; await __t.until(() => isFinite(v.duration), 8000); v.currentTime = 0; }
     const blob = await (await fetch(v.src)).blob();
-    return { dur: v.duration, w: v.videoWidth, h: v.videoHeight, size: blob.size, type: blob.type, shots: m.querySelectorAll('.dr-story button').length, imgs: m.querySelectorAll('.dr-story img').length,
+    return { dur: v.duration, w: v.videoWidth, h: v.videoHeight, size: blob.size, type: blob.type, shots: m.querySelectorAll('.rl-story button').length, imgs: m.querySelectorAll('.rl-story img').length,
       btns: [...m.querySelectorAll('.modal-foot .btn')].map(b => b.textContent) };
   });
   const want = 2.5 + 4 + 4 + 3;
   check('V7 the finished video plays: 720×1280, about title + 4 s per clip + ending long, one thumbnail per part', st.w === 720 && st.h === 1280 && Math.abs(st.dur - want) < 1.6 && st.size > 20000 && st.shots === 4 && st.imgs === 4, st);
   check('V8 "redo", "save to this device" (and "share" where the browser can share files)', st.btns[0] === '重做' && st.btns[1] === '存到這台裝置' && st.btns.length >= 2, st.btns);
   await p.shot(path.join(OUT, 'done-1280.png'));
-  st = await ev(async () => { await __t.click('重做'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.dr-row').length === 2, 5000);
-    const r = __t.modal().querySelector('.dr-row'); return /第 1 組/.test(r.querySelector('.dr-sets .btn-primary').textContent); });
+  st = await ev(async () => { await __t.click('重做'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 2, 5000);
+    const r = __t.modal().querySelector('.rl-row'); return /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent); });
   check('V9 "redo" goes back to the picker with the same choices', st);
   // 取消勾選：兩個都不放就做不了
-  st = await ev(async () => { for (const c of __t.modal().querySelectorAll('.dr-head input')) { c.checked = false; c.dispatchEvent(new Event('change')); }
-    await __t.click('做成影片'); return { still: !!__t.modal().querySelector('.dr-row'), toast: __t.lastToast(), off: __t.modal().querySelectorAll('.dr-row.off').length }; });
+  st = await ev(async () => { for (const c of __t.modal().querySelectorAll('.rl-head input')) { c.checked = false; c.dispatchEvent(new Event('change')); }
+    await __t.click('做成影片'); return { still: !!__t.modal().querySelector('.rl-row'), toast: __t.lastToast(), off: __t.modal().querySelectorAll('.rl-row.off').length }; });
   check('V10 unticking every exercise: nothing is made, it says to include at least one clip', st.still && st.off === 2 && st.toast === '至少要放一段影片', st);
   await ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
 
