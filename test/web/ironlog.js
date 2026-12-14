@@ -1,6 +1,8 @@
 // 從 Iron Log 學的幾件事（D43）：
 //   R 開始一個動作前：上次和估計最大（Epley）、排法（照課表｜反向金字塔｜增肌＋力竭）、熱身組（另外記，不算組數和總量）
 //   T 存成課表（紀錄頁那一天，用那天實際的重量）、新增課表裡的「照做過的一天」（排到選的那一天）
+//   B 身體紀錄：紀錄頁「看什麼」多「身體」，記一筆（日期、體重、體脂）、趨勢圖、清單（點了改、✕ 刪掉），磅照磅記
+//   H 動作說明分段：發力方向、目標肌群（第一個綠色）、動作要點（編號）、常見錯誤、呼吸；沒有的不顯示；「改」裡可以寫
 //   S 當天摘要：訓練計劃那一天標題旁邊練到的部位、下面三格（幾個動作、做完幾組／共幾組、總量／課表總量）；紀錄頁那一天多「・總量」
 // 直接用瀏覽器打開 SITE_DIR 裡的 運動筆記.html（沒有雲端）；靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
 //   node test/web/ironlog.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
@@ -97,6 +99,56 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
       const sc = S.schedule.get(on), pl = sc && S.plans.get(sc.planId); return { rows, plan: pl && pl.title, home: __x(document.querySelector('.home-title h1')), open: !!__t.modal() }; });
     check('T4 新增課表裡「照做過的一天」：最近做過的那天在最上面，寫幾個動作、幾組、總量', fd && fd.rows[0][0].includes('推日') && fd.rows[0][1] === '4 個動作、13 組・總量 3,255 公斤' && fd.rows[0][2] === '排到這一天', fd && fd.rows[0]);
     check('T5 按「排到這一天」：存成課表、排在選的那一天、回到訓練計劃', fd && fd.plan === `推日（${md} 做的）` && fd.home === '推日' && !fd.open, fd);
+    await p.close();
+  }
+  /* B：身體紀錄 */
+  {
+    const p = await open(FILE, 'ilbody', { w: 1280, h: 900 });
+    await p.ev(txt); await p.ev(SEED, 'zh');
+    const view = () => p.ev(() => ({ segs: [...document.querySelectorAll('.runit button')].map(__x), h: __x(document.querySelector('.rbig h1')), sub: __x(document.querySelector('.rbig-sub')), rows: [...document.querySelectorAll('.body-row .body-pick')].map(r => [...r.children].map(__x)),
+      lines: document.querySelectorAll('.body-svg polyline').length, over: document.documentElement.scrollWidth > innerWidth, store: S.body.items }));
+    let b = await p.ev(async () => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: null }); await __t.go('#/stats'); await __t.idle(300); [...document.querySelectorAll('.runit button')].find(x => __x(x) === '身體').click(); await __t.idle(300); return null; });
+    b = await view();
+    check('B1 紀錄頁「看什麼」多「身體」；還沒有紀錄', b.segs.includes('身體') && b.h === '還沒有身體紀錄' && !b.rows.length, b);
+    const put = (d, k, f) => p.ev(async (d, k, f) => { const q = s => document.querySelector(s); const [di, ki, fi] = q('.body-in').querySelectorAll('input'); di.value = d; ki.value = k; fi.value = f; [...q('.body-in').querySelectorAll('button')].find(x => __x(x) === '記下來').click(); await __t.idle(250); }, d, k, f);
+    const D = await p.ev(() => [ymd(addDays(new Date(), -6)), ymd(addDays(new Date(), -3)), ymd()]);
+    await put(D[0], '72.4', '24.1'); await put(D[1], '71.6', ''); await put(D[2], '70.9', '23.5');
+    b = await view();
+    check('B2 記三筆：標題是最新的體重，副標有體脂和這段時間的變化，清單新的在上面，圖有兩條線', b.h === '70.9 公斤' && /體脂 23\.5 %/.test(b.sub) && /這段時間 −1\.5 公斤/.test(b.sub) && b.rows.length === 3 && b.rows[0][1] === '70.9 公斤' && b.rows[1][2] === '—' && b.lines === 2 && !b.over, b);
+    await put(D[1], '71.5', '23.9'); b = await view();
+    check('B3 同一天再記一次就換掉那一天的', b.rows.length === 3 && eq(b.rows[1].slice(1), ['71.5 公斤', '23.9 %']), b.rows);
+    await put(D[2], '', ''); b = await view();
+    check('B4 兩個都沒填：不存', b.store.length === 3, b.store);
+    await p.ev(async () => { document.querySelectorAll('.body-del')[2].click(); await __t.idle(200); [...__t.modal().querySelectorAll('button')].find(x => __x(x) === '刪掉').click(); await __t.idle(300); }); b = await view();
+    check('B5 ✕ 問過再刪掉那一筆', b.rows.length === 2 && b.store.every(x => x.at !== D[0]), b.rows);
+    const kv = await p.ev(async () => { await new Promise(r => setTimeout(r, 300)); return DB.get('kv', 'body'); });
+    check('B6 存在這台裝置（kv 的 body），一天一筆、公斤', kv && kv.v === 1 && kv.items.length === 2 && kv.items[1].kg === 70.9 && kv.items[1].fat === 23.5, kv);
+    const lb = await p.ev(async () => { S.settings.wUnit = 'lb'; await saveSettings(); await __t.go('#/settings'); await __t.go('#/stats'); await __t.idle(300); return null; });
+    await put(D[0], '160', ''); b = await view();
+    check('B7 設成磅：照磅輸入、照磅顯示，存的是公斤', b.rows[2][1] === '160 磅' && Math.abs(b.store[0].kg - 72.57) < 0.01, { rows: b.rows, s: b.store[0] });
+    await p.close();
+  }
+  /* H：動作說明分段 */
+  for (const [lang, w] of [['zh', 1280], ['en', 390], ['ja', 1280]]) {
+    const p = await open(FILE + (lang === 'zh' ? '' : '?lang=' + lang), 'ilhow' + lang, { w, h: w < 500 ? 844 : 900 });
+    await p.ev(txt); await p.ev(SEED, lang);
+    const how = () => p.ev(async () => { location.hash = '#/exercise/bench'; await __t.idle(400); const c = document.querySelector('.ex-how');
+      return { h3: [...c.querySelectorAll('h3')].map(__x), force: __x(c.querySelector('.ex-force')), chips: [...c.querySelectorAll('.ex-mus .chip')].map(x => [__x(x), x.classList.contains('gray')]), ol: [...c.querySelectorAll('ol li')].map(__x), mist: [...c.querySelectorAll('ul.ex-mist li')].map(__x), over: document.documentElement.scrollWidth > innerWidth }; });
+    const T = { zh: [['目標肌群'], ['目標肌群', '動作要點', '常見錯誤', '呼吸'], '發力方向'], en: [['Target muscles'], ['Target muscles', 'Key points', 'Common mistakes', 'Breathing'], 'Direction of force'], ja: [['鍛える筋肉'], ['鍛える筋肉', '動作のポイント', 'よくある間違い', '呼吸'], '力の向き'] }[lang];
+    let a = await p.ev(async () => { const e = S.exercises.get('bench'); e.description = 'x'; e.bodyParts = [e.bodyParts[0], 'tri']; await persist('exercises', e); });
+    a = await how();
+    check(`H1 ${lang} 只有說明和部位：沒有的段落不顯示；第一個部位綠色、其他灰色`, eq(a.h3, T[0]) && !a.force && a.chips.length === 2 && !a.chips[0][1] && a.chips[1][1], a);
+    await p.ev(async () => { const e = S.exercises.get('bench'); Object.assign(e, { force: '水平推', cues: ['肩胛骨往後收', '槓落在胸口'], mistakes: ['屁股離開椅子'], breathing: '放下吸氣、推起吐氣' }); await persist('exercises', e); await __t.go('#/'); });
+    a = await how();
+    check(`H2 ${lang} 每一段都有：發力方向在最上面、要點有編號、常見錯誤、呼吸；不超出畫面`, eq(a.h3, T[1]) && a.force === T[2] + '水平推' && eq(a.ol, ['肩胛骨往後收', '槓落在胸口']) && eq(a.mist, ['屁股離開椅子']) && !a.over, a);
+    await p.shot(path.join(OUT, `how-${lang}-${w}.png`));
+    if (lang === 'zh') {
+      const e = await p.ev(async () => { [...document.querySelectorAll('.ex-how button')].find(b => __x(b) === '改').click(); await __t.idle(200); const m = __t.modal();
+        const f = l => [...m.querySelectorAll('.field')].find(x => __x(x.querySelector('label')) === l).querySelector('input, textarea');
+        const was = [f('發力方向').value, f('常見錯誤').value, f('呼吸').value]; f('發力方向').value = ''; f('常見錯誤').value = '屁股離開椅子\n手肘打開 90 度'; f('呼吸').value = '';
+        [...m.querySelectorAll('button')].find(b => __x(b) === '儲存').click(); await __t.idle(300); const x = S.exercises.get('bench'); return { was, force: 'force' in x, mistakes: x.mistakes, breathing: 'breathing' in x }; });
+      check('H3 「改」裡有發力方向、常見錯誤（一行一點）、呼吸；清空的那一欄就拿掉', eq(e.was, ['水平推', '屁股離開椅子', '放下吸氣、推起吐氣']) && !e.force && eq(e.mistakes, ['屁股離開椅子', '手肘打開 90 度']) && !e.breathing, e);
+    }
     await p.close();
   }
   /* S6 磅：總量照磅算 */

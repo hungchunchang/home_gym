@@ -396,7 +396,10 @@ test('沒有人指到別人的時候，讀出來的跟原本一模一樣（同�
   assert.equal(N.canonLogs(data.logs, data.exercises), data.logs);
   assert.equal(N.canonPlan(data.plans[0], data.exercises), data.plans[0]);
   assert.equal((await A.exercises(s)).count, 4);
-  assert.equal((await A.bests(s, {})).strength.length, 3);
+  // 深蹲和 Back Squat 在同義詞表的同一列：沒標成同一個，個人最佳也一起比
+  const bs = (await A.bests(s, {})).strength;
+  assert.equal(bs.length, 2);
+  assert.deepEqual(bs.find(x => x.ids.includes('bs')).names.slice().sort(), ['Back Squat', '深蹲']);
 });
 
 test('給 AI 的說明：算在別人底下的動作不單獨列，紀錄算在本尊上，最後多一段哪些名稱是同一個動作；沒有其他名稱的人沒有那一段', async () => {
@@ -419,11 +422,23 @@ test('logNote：動作可以寫其他名稱，或它底下那個本尊的 id／�
   await assert.rejects(A.logNote(s, { date: '2026-12-09', items: [{ exercise: '沒有的', note: 'x' }] }), e => e.code === 'not-found');
 });
 
+test('bestGroupOf：照同義詞表的列；先找本尊（sameAs），動作庫沒有的看名稱，都沒有就是動作自己', () => {
+  const lib = [{ id: 'squat', name: '深蹲' }, { id: 'bs', name: 'Back Squat' }, { id: 'mine', name: '我的深蹲', sameAs: 'squat' }, { id: 'odd', name: '奇怪的動作' }, { id: 'own', name: '自創', key: 'ex_0123456789' }];
+  const g = N.bestGroupOf(lib);
+  assert.equal(g('squat', '深蹲'), 'ex_41a4ea47d3');
+  assert.equal(g('bs', 'Back Squat'), 'ex_41a4ea47d3');
+  assert.equal(g('mine', '我的深蹲'), 'ex_41a4ea47d3');
+  assert.equal(g('odd', '奇怪的動作'), 'odd');
+  assert.equal(g('own', '自創'), 'ex_0123456789');
+  assert.equal(g('gone', '背蹲舉'), 'ex_41a4ea47d3');
+  assert.equal(g('gone', '沒有這個'), 'gone');
+});
+
 test('這個檔案不用 Node 專有的東西，也不從別的檔案拿東西', () => {
   const src = readFileSync(new URL('../lib/exercise-names.mjs', import.meta.url), 'utf8');
   assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), []);
   assert.ok(!/\b(process|require|Buffer|__dirname)\b|node:/.test(src));
-  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
+  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'bestGroupOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
 });
 
 /* ---------- 示範影片（YouTube） ---------- */
@@ -453,4 +468,27 @@ test('exerciseDemo：設好一支影片（只播一段）、換一段、拿掉�
   // 動作清單：示範影片和「跟著影片做」都列出來
   const out = (await A.exercises(fakeSession({ exercises: [ex('sit', '椅子坐站', { yt: { id: 'AbCdEfGhIjK', from: 12, to: 47, title: '正確姿勢' } }), ex('yt-zyxwvutsrqp', '坐著的 HIIT', { follow: { as: 'hiit' }, yt: { id: 'ZyXwVuTsRqP' } })] }))).exercises;
   assert.deepEqual(out.map(e => [e.id, e.youtube, e.followAs]), [['yt-zyxwvutsrqp', { url: 'https://www.youtube.com/watch?v=ZyXwVuTsRqP' }, 'hiit'], ['sit', { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', title: '正確姿勢', from: 12, to: 47 }, undefined]]);
+});
+
+/* ---------- 動作說明的分段 ---------- */
+test('exerciseGuide：補上發力方向、要點、常見錯誤、呼吸；給的清單整份換掉；clear 拿掉；只改那個動作那一筆；沒有變就不寫；動作清單列出來', async () => {
+  const s = fakeSession({ exercises: LIB() });
+  let r = await A.exerciseGuide(s, { exercise: '背蹲舉', force: ' 往下坐  再站起來 ', cues: ['膝蓋對準腳尖', '', '背打直'], mistakes: ['膝蓋往內夾'], breathing: '下去吸氣、上來吐氣' });
+  assert.deepEqual(r, { ok: true, changed: true, exercise: { id: 'squat', name: '深蹲', force: '往下坐 再站起來', cues: ['膝蓋對準腳尖', '背打直'], mistakes: ['膝蓋往內夾'], breathing: '下去吸氣、上來吐氣' } });
+  assert.deepEqual(paths(s.commits[0]), ['set exercises/squat', 'del gone/exercises_squat']);
+  r = await A.exerciseGuide(s, { exercise: 'squat', mistakes: ['膝蓋往內夾'] });
+  assert.deepEqual([r.changed, s.commits.length], [false, 1]);
+  r = await A.exerciseGuide(s, { exercise: 'squat', clear: ['breathing', 'force'], mistakes: ['腳跟離地'] });
+  assert.deepEqual(r.exercise, { id: 'squat', name: '深蹲', cues: ['膝蓋對準腳尖', '背打直'], mistakes: ['腳跟離地'] });
+  assert.ok(!('force' in s.one('exercises', 'squat')) && !('breathing' in s.one('exercises', 'squat')));
+  const n = s.commits.length;
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat' }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', clear: ['steps'] }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', force: 'x', clear: 'force' }), e => e.code === 'usage');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', force: 'x'.repeat(201) }), e => e.code === 'invalid');
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', cues: Array.from({ length: 11 }, (_, i) => String(i)) }), e => e.code === 'invalid');
+  await assert.rejects(A.exerciseGuide(s, { exercise: '沒有的', force: 'x' }), e => e.code === 'not-found');
+  assert.equal(s.commits.length, n, '不對的時候什麼都不寫');
+  const out = (await A.exercises(s)).exercises.find(e => e.id === 'squat');
+  assert.deepEqual([out.force, out.cues, out.mistakes, out.breathing], [undefined, ['膝蓋對準腳尖', '背打直'], ['腳跟離地'], undefined]);
 });

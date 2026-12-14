@@ -20,16 +20,31 @@ export const STORES = ['exercises', 'plans', 'logs', 'activities', 'notes', 'kv'
 /** 只有本人讀得到、寫得進的：videos（影片和聲音筆記的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
 /**
- * users/{uid}/own 只收三份，內容都是 { id, d（JSON 字串）, _u, _s }：
+ * users/{uid}/own 只收五份，內容都是 { id, d（JSON 字串）, _u, _s }：
  *   selfCheck：d 只能是 { at: 'YYYY-MM-DD', kind: 'ok' | 'see' }（只記通過或不通過和日期，不記哪一題答「是」）
  *   settings：d 只能有 SYNC_SETTINGS 這幾項，值只能是 null、是非、數字或短的字（不能是物件）。
  *     網頁設定裡「給 AI 的提示詞」那張表格（settings.needs：身體狀況那些自己打的字）、本機 AI（ai）、鏡頭、上次備份…都只留在裝置上，送上來就擋（網頁本來就不送：運動筆記.html 的 SYNC_SETTINGS）
  *   needs：排課表之前要知道的事（連接器 save_plan_needs 存的，cli/lib/actions.mjs 的 needsSave）：d 只能是 { v: 1, items }，
  *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
+ *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
+ *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
+ *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
 export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
+export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
+export const BESTS_MAX = 50, BESTS_SPORTS = ['running', 'cycling', 'swimming', 'rowing', 'walking', 'hiking'];   // 跟 cli/lib/bests.mjs 的 CUSTOM_MAX、CUSTOM_SPORTS 一樣（test/server/rules.js 比對）
+const BEST_ID = /^[a-z0-9]{1,16}$/, num = (v, lo, hi, int) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
+function bestItemOk(x) {
+  if (!isMap(x) || typeof x.id !== 'string' || !BEST_ID.test(x.id)) return false;
+  const keys = Object.keys(x).sort().join(','), ex = typeof x.ex === 'string' && x.ex.length >= 1 && x.ex.length <= 64;
+  if (x.m === 'weightFor') return keys === 'ex,id,m,n' && ex && num(x.n, 1, 100, true);
+  if (x.m === 'repsAt') return keys === 'ex,id,m,n' && ex && num(x.n, 0.5, 1000);
+  if (x.m === 'volume') return keys === 'ex,id,m' && ex;
+  if (x.m === 'fastest') return keys === 'id,m,n,sport' && BESTS_SPORTS.includes(x.sport) && num(x.n, 100, 500000, true);
+  return false;
+}
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const OWN_FIELDS = ['id', 'd', '_u', '_s'];
 function ownShape(k, neu) {
@@ -43,6 +58,11 @@ function ownShape(k, neu) {
   if (k.id === 'needs') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && isMap(d.items)
     && Object.entries(d.items).every(([f, x]) => NEED_KEYS.includes(f) && isMap(x) && Object.keys(x).sort().join(',') === 'at,t'
       && typeof x.t === 'string' && [...x.t].length <= NEED_MAX && typeof x.at === 'string' && YMD.test(x.at));
+  if (k.id === 'body') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BODY_MAX
+    && d.items.every(x => isMap(x) && typeof x.at === 'string' && YMD.test(x.at) && Object.keys(x).every(f => ['at', 'kg', 'fat'].includes(f)) && (x.kg != null || x.fat != null)
+      && (x.kg == null || (typeof x.kg === 'number' && x.kg >= 20 && x.kg <= 400)) && (x.fat == null || (typeof x.fat === 'number' && x.fat >= 2 && x.fat <= 70)));
+  if (k.id === 'bests') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BESTS_MAX
+    && d.items.every(bestItemOk) && new Set(d.items.map(x => x.id)).size === d.items.length;
   return false;   // own 裡沒有別的
 }
 export const NEED = Symbol('還有文件沒讀進來');
@@ -61,6 +81,9 @@ export function docKind(path) {
   if (p.length === 4 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && OWN.includes(p[2])) return { kind: 'own', uid: p[1], coll: p[2], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'coachv') return { kind: 'coachv', uid: p[1], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'cnotes') return { kind: 'cnote', uid: p[1], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'watch') return { kind: 'watch', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1], id: p[3] };
   if (p.length === 2 && p[0] === 'faminv') return { kind: 'faminv', id: p[1] };
   return { kind: null };   // 其他名字的集合、更深的路徑：一律不開
@@ -72,6 +95,9 @@ export function collKind(path) {
   if (p.length === 3 && p[0] === 'users' && STORES.includes(p[2])) return { kind: 'store', uid: p[1], coll: p[2] };
   if (p.length === 3 && p[0] === 'users' && OWN.includes(p[2])) return { kind: 'own', uid: p[1], coll: p[2] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'coachv') return { kind: 'coachv', uid: p[1] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'cnotes') return { kind: 'cnote', uid: p[1] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'watch') return { kind: 'watch', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1] };
   if (p.length === 1 && p[0] === 'faminv') return { kind: 'faminv' };
   return { kind: null };   // users（所有人的清單）、family、其他：不能列
@@ -117,6 +143,29 @@ function onlyChanged(old, neu, keys) {
 
 const ROOM_KEYS = ['name', 'coach', 'coachName', 'open', 'invited', 'members', '_s'], ROOM_NEED = ROOM_KEYS.slice(0, 6);
 const INBOX_KEYS = ['from', 'fromName', 'room', 'd', '_u', '_s'], INBOX_NEED = INBOX_KEYS.slice(0, 5);
+/** 教練傳給學生的影片（users/{學生}/coachv/{id}）：欄位跟收件匣一樣；d 是影片的資料（哪個動作、哪一天、第幾組、長度、縮圖…）的 JSON 字串 */
+export const COACHV_MAX = 150000;
+/**
+ * 教練寫在學生紀錄上的筆記（users/{學生}/cnotes/{id}）：{ from, fromName, room, d, _u, _s }，欄位跟收件匣一樣。
+ * d 是 JSON 字串，只能有 CNOTE_FIELDS：exerciseId（學生動作庫裡的哪個動作）、date（哪一天）、at（寫的時間）、text（1 到 NOTE_MAX 個字），
+ * 可以有 logId（哪一次訓練）、set（第幾組，1–99）、editedAt（改過的時間）。
+ * 只有學生本人和寫的教練看得到（家人、同學都看不到）；只有寫的教練改得了、刪得掉（D50 A）
+ */
+export const CNOTE_FIELDS = ['exerciseId', 'date', 'at', 'text', 'logId', 'set', 'editedAt'];
+function cnoteD(s) {
+  if (typeof s !== 'string' || s.length > 12000) return false;
+  let d; try { d = JSON.parse(s); } catch (e) { return false; }
+  if (!isMap(d) || !hasOnly(d, CNOTE_FIELDS)) return false;
+  if (typeof d.exerciseId !== 'string' || !sizeIn(d.exerciseId, 1, 120)) return false;
+  if (typeof d.date !== 'string' || !YMD.test(d.date)) return false;
+  if (typeof d.at !== 'string' || !ISO.test(d.at)) return false;
+  if (typeof d.text !== 'string' || !d.text.trim() || !sizeIn(d.text, 1, NOTE_MAX)) return false;
+  if (has(d, 'logId') && (typeof d.logId !== 'string' || !sizeIn(d.logId, 1, 120))) return false;
+  if (has(d, 'set') && !num(d.set, 1, 99, true)) return false;
+  return !has(d, 'editedAt') || (typeof d.editedAt === 'string' && ISO.test(d.editedAt));
+}
+/** 教練正在即時看學生訓練（users/{學生}/watch/{教練}）：{ room, name, _s }。學生的訓練畫面照這個顯示「{教練}在看」 */
+const WATCH_KEYS = ['room', 'name', '_s'];
 const FAM_KEYS = ['inv', 'room', '_s'];
 const INV_KEYS = ['from', 'fromName', 'fromEmail', 'to', 'exp', '_s'], INV_NEED = INV_KEYS.slice(0, 3);
 const EMAIL = /^[^,@\s]+@[^,@\s]+$/;
@@ -231,6 +280,15 @@ export function makeRules(user, lookup, now = Date.now()) {
     return !!r && inRoom(r, uid) && inRoom(r, b) && (r.coach === uid || r.open === true);
   }
   const canRead = b => signedIn && (uid === b || canSee(b));
+  /** 我是 b 的教練：透過字條上的教室（我開的、b 已經加入）。教練看得到學生自己錄的影片和聲音（videos），家人、同學看不到 */
+  function iCoach(b) {
+    if (!signedIn || !okId(b) || b === uid) return false;
+    const note = doc(`users/${uid}/sees/${b}`);
+    const id = note && has(note, 'room') ? note.room : '';
+    if (!okId(id) || id === 'family') return false;
+    const r = doc(`rooms/${id}`);
+    return !!r && r.coach === uid && inList(r.members, b);
+  }
 
   /** 讀一份文件 */
   function canGet(path) {
@@ -239,8 +297,9 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'family': return signedIn && (family() === null || onList() || isOwner());
       case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
       case 'profile': case 'store': return canRead(k.uid);
-      case 'own': return signedIn && uid === k.uid;   // 只有本人（家人、教練都不行）
-      case 'inbox': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }
+      case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && iCoach(k.uid)));   // 只有本人；影片（和聲音）多給那個教室的教練看（家人、同學不行）
+      case 'inbox': case 'coachv': case 'cnote': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }   // 教練傳的影片也一樣：只有學生本人和傳的教練（家人、同學都不行）
+      case 'watch': return signedIn && (uid === k.uid || uid === k.id);   // 學生本人和那位教練
       case 'fam': return signedIn && (uid === k.uid || uid === k.id);   // 自己的那幾邊，和別人「把我當家人」的那一邊
       case 'faminv': { if (!signedIn) return false; const d = doc(path); return d === null || d.from === uid || (has(d, 'to') ? d.to === email : true); }   // 邀請連結：拿得到連結的人都讀得到
       default: return false;
@@ -254,10 +313,10 @@ export function makeRules(user, lookup, now = Date.now()) {
       // 教室要照三種身分各查一次：我教的、我加入的、邀請我的
       case 'rooms': return signedIn && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
       case 'store': return canRead(k.uid);
-      case 'own': return signedIn && uid === k.uid;
+      case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && iCoach(k.uid)));
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
-      case 'inbox': return signedIn && (uid === k.uid || asks('from', '==', uid));
-      case 'fam': return signedIn && uid === k.uid;
+      case 'inbox': case 'coachv': case 'cnote': return signedIn && (uid === k.uid || asks('from', '==', uid));
+      case 'fam': case 'watch': return signedIn && uid === k.uid;
       // 邀請：我送出的（where from == 我）、寄給我的（where to == 我的 email）
       case 'faminv': return signedIn && (asks('from', '==', uid) || asks('to', '==', email));
       default: return false;
@@ -268,6 +327,39 @@ export function makeRules(user, lookup, now = Date.now()) {
    * isTime(欄位)：那個欄位是不是伺服器的時間（這次請伺服器蓋的，或原本就有、這次沒動到）。
    * after(路徑)：同一批全部寫完之後那份文件的樣子（null 是刪掉）；這一批沒有動到的是 undefined。
    */
+  /* ---------- 教練幫學生記訓練（D48） ----------
+     教練可以直接寫進「自己教室裡已經加入的學生」的 users/{學生}/logs（一筆訓練紀錄）和 exercises（紀錄用到、學生動作庫裡還沒有的動作）。
+     那一筆的 d（JSON）裡要有 coach: { uid: 教練自己, room: 教室, name }；學生改過也留著這一欄。
+     教練只動得到自己記的那幾筆：紀錄可以改、刪（刪的時候同一批寫墓碑 gone/logs_{代號}，學生別台裝置才知道刪了）；動作只能新增，不能改、不能刪。
+     學生退出教室（或教練被換掉）之後，教練就再也動不到 */
+  const coachOf = rec => {
+    if (!isMap(rec) || typeof rec.d !== 'string' || rec.d.length > 900000) return null;
+    let d; try { d = JSON.parse(rec.d); } catch (e) { return null; }
+    const c = isMap(d) ? d.coach : null;
+    return isMap(c) && typeof c.uid === 'string' && okId(c.room) && typeof d.id === 'string' && d.id === rec.id ? c : null;
+  };
+  const coachRoom = (room, stu) => { if (room === FAM_ROOM || room === 'family') return false; const r = doc(`rooms/${room}`); return !!r && r.coach === uid && inList(r.members, stu); };
+  const docIdOf = id => encodeURIComponent(id).replace(/\./g, '%2E');
+  function coachStore(k, op, old, neu, isTime, after) {
+    if (!signedIn || uid === k.uid || !okId(k.uid)) return false;
+    if (k.coll === 'logs' || k.coll === 'exercises') {
+      const was = old ? coachOf(old) : null;
+      if (old && !(k.coll === 'logs' && was && was.uid === uid && coachRoom(was.room, k.uid))) return false;
+      if (op === 'delete') return true;
+      if (!hasOnly(neu, DOC_FIELDS) || typeof neu.id !== 'string' || docIdOf(neu.id) !== k.id || typeof neu._u !== 'number' || (has(neu, '_s') && !isTime('_s'))) return false;
+      const now = coachOf(neu);
+      return !!now && now.uid === uid && (!was || was.room === now.room) && typeof now.name === 'string' && sizeIn(now.name, 0, 60) && coachRoom(now.room, k.uid);
+    }
+    if (k.coll === 'gone') {   // 刪掉自己記的那一筆時的墓碑
+      if (op === 'delete' || !hasOnly(neu, ['st', 'id', '_u', '_s']) || neu.st !== 'logs' || typeof neu.id !== 'string' || typeof neu._u !== 'number' || (has(neu, '_s') && !isTime('_s'))) return false;
+      const lp = `users/${k.uid}/logs/${docIdOf(neu.id)}`;
+      if (k.id !== 'logs_' + docIdOf(neu.id) || typeof after !== 'function' || after(lp) !== null) return false;
+      const c = coachOf(doc(lp));
+      return !!c && c.uid === uid && coachRoom(c.room, k.uid);
+    }
+    return false;
+  }
+
   function canWrite(path, old, neu, isTime, after) {
     const k = docKind(path);
     const op = neu === null ? 'delete' : old === null ? 'create' : 'update';
@@ -286,7 +378,8 @@ export function makeRules(user, lookup, now = Date.now()) {
       case 'profile':
         return signedIn && uid === k.uid;
       case 'store':
-        return signedIn && uid === k.uid && (op === 'delete' || k.coll !== 'notes' || noteShape(k, neu));
+        if (signedIn && uid === k.uid) return op === 'delete' || k.coll !== 'notes' || noteShape(k, neu);
+        return coachStore(k, op, old, neu, isTime, after);
       case 'own':
         return signedIn && uid === k.uid && (op === 'delete' || ownShape(k, neu));
       case 'inbox': {
@@ -304,6 +397,48 @@ export function makeRules(user, lookup, now = Date.now()) {
         if (has(neu, '_s') && !isTime('_s')) return false;
         if (!okId(neu.room)) return false;
         if (neu.room === FAM_ROOM || neu.room === 'family') return false;   // 家人不能指派課表，只有教練可以
+        const r = doc(`rooms/${neu.room}`);
+        return !!r && r.coach === uid && inList(r.members, k.uid);
+      }
+      case 'coachv': {
+        // 教練傳給學生的影片：users/{學生}/coachv/{id} = { from, fromName, room, d, _u, _s }。檔案本體在教練的 R2 資料夾（算教練的空間，見 videos.mjs）。
+        // 只有「那個教室的教練」可以放給「已經加入那個教室的學生」；只有傳的教練刪得掉（學生不能刪：檔案佔的是教練的空間）；不能改。
+        // 學生之後退出教室，影片照樣留著，學生和教練都還看得到
+        if (!signedIn) return false;
+        if (op === 'update') return false;
+        if (op === 'delete') return old !== null && old.from === uid;
+        if (!okId(k.id) || !hasOnly(neu, INBOX_KEYS) || !hasAll(neu, INBOX_NEED)) return false;
+        if (neu.from !== uid || uid === k.uid) return false;
+        if (typeof neu.fromName !== 'string' || !sizeIn(neu.fromName, 0, 60)) return false;
+        if (typeof neu.d !== 'string' || neu.d.length > COACHV_MAX) return false;
+        if (typeof neu._u !== 'number') return false;
+        if (has(neu, '_s') && !isTime('_s')) return false;
+        if (!okId(neu.room) || neu.room === FAM_ROOM || neu.room === 'family') return false;
+        const r = doc(`rooms/${neu.room}`);
+        return !!r && r.coach === uid && inList(r.members, k.uid);
+      }
+      case 'cnote': {
+        // 教練寫在學生紀錄上的筆記：只有「那個教室的教練」寫給「已經加入那個教室的學生」；寫的教練可以改內容（教室、寫的人不能換）、刪掉；學生只能看
+        if (!signedIn) return false;
+        if (op === 'delete') return old !== null && old.from === uid;
+        if (!okId(k.id) || !hasOnly(neu, INBOX_KEYS) || !hasAll(neu, INBOX_NEED)) return false;
+        if (neu.from !== uid || uid === k.uid) return false;
+        if (op === 'update' && (old.from !== uid || neu.room !== old.room)) return false;
+        if (typeof neu.fromName !== 'string' || !sizeIn(neu.fromName, 0, 60)) return false;
+        if (!cnoteD(neu.d) || typeof neu._u !== 'number') return false;
+        if (has(neu, '_s') && !isTime('_s')) return false;
+        if (!okId(neu.room) || neu.room === FAM_ROOM || neu.room === 'family') return false;
+        const r = doc(`rooms/${neu.room}`);
+        return !!r && r.coach === uid && inList(r.members, k.uid);
+      }
+      case 'watch': {
+        // 教練正在即時看學生訓練：users/{學生}/watch/{教練} = { room, name, _s }。只有「那個教室的教練」寫自己那一份（文件代號就是教練），
+        // 學生和那位教練都刪得掉（學生不能寫）
+        if (!signedIn) return false;
+        if (op === 'delete') return uid === k.uid || uid === k.id;
+        if (uid !== k.id || uid === k.uid || !hasOnly(neu, WATCH_KEYS) || !has(neu, '_s') || !isTime('_s')) return false;
+        if (typeof neu.name !== 'string' || !sizeIn(neu.name, 0, 60)) return false;
+        if (!okId(neu.room) || neu.room === FAM_ROOM || neu.room === 'family') return false;
         const r = doc(`rooms/${neu.room}`);
         return !!r && r.coach === uid && inList(r.members, k.uid);
       }
@@ -325,7 +460,7 @@ export function makeRules(user, lookup, now = Date.now()) {
     switch (k.kind) {
       case 'family': return signedIn;
       case 'room': return signedIn;
-      case 'profile': case 'store': case 'own': case 'inbox': case 'fam': return signedIn && uid === k.uid;
+      case 'profile': case 'store': case 'own': case 'inbox': case 'coachv': case 'cnote': case 'fam': case 'watch': return signedIn && uid === k.uid;
       default: return false;
     }
   }

@@ -775,8 +775,8 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const BM = await import(pathToFileURL(path.join(LIB, 'bests.mjs')).href);
   const recsOf = async (u, st) => (await rawList(`users/${u}/${st}`)).map(d => JSON.parse(d.f.d));
   const bWalk = await run('bao', ['activities', 'add', file('bao-walk.json', [{ type: 'walking', date: F(-1), durationSec: 1500, distanceM: 2000 }, { type: 'walking', date: F(-4), durationSec: 1500, distanceM: 2000 }])]);
-  const anActs = await recsOf(an.uid, 'activities'), anLogsB = await recsOf(an.uid, 'logs'), wantB = BM.bestsOf({ logs: anLogsB, activities: anActs });
-  const baoWant = BM.bestsOf({ logs: await recsOf(bao.uid, 'logs'), activities: await recsOf(bao.uid, 'activities') });
+  const anActs = await recsOf(an.uid, 'activities'), anLogsB = await recsOf(an.uid, 'logs'), wantB = BM.bestsOf({ logs: anLogsB, activities: anActs, groupOf: EXN.bestGroupOf(await recsOf(an.uid, 'exercises')) });
+  const baoWant = BM.bestsOf({ logs: await recsOf(bao.uid, 'logs'), activities: await recsOf(bao.uid, 'activities'), groupOf: EXN.bestGroupOf(await recsOf(bao.uid, 'exercises')) });
   const urls = m => P.log.slice(m).map(q => q.method + ' ' + q.url), rowB = (j, type, key) => ((((j || {}).activities || []).find(g => g.type === type) || { rows: [] }).rows.find(x => x.key === key) || null);
   let bm = P.log.length;
   const bj = await run('an', ['bests']), bjUrls = urls(bm), bjWrites = commits(bm).length;
@@ -787,16 +787,16 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const bBao = await run('an', ['bests', '--who', '阿寶']), bBaoUrls = urls(bm), bBaoTxt = await run('an', ['bests', '--who', '阿寶', '--type', 'walking', '--text']), bSelf = await run('bao', ['bests']);
   const bUp = await run('bao', ['bests', '--who', '小安']), bOut = await run('out', ['bests']), hB = await run('an', ['help', 'bests']), hOv = await run('an', ['--help']);
   const run5 = rowB(bj.json, 'running', 'fastest5k'), swim = rowB(bj.json, 'swimming', 'fastest100m');
-  check('N25 bests prints the personal bests worked out from what is stored (the same as bestsOf on the raw records): per kind of activity, each row with its date and the id of the activity; per exercise the best single set of a finished workout; it reads three lists (activities, records, and the exercise library for the names that count as one exercise) and writes nothing',
+  check('N25 bests prints the personal bests worked out from what is stored (the same as bestsOf on the raw records): per kind of activity, each row with its date and the id of the activity; per exercise the best single set of a finished workout; it reads three lists (activities, records, and the exercise library for the names that count as one exercise) and one\'s own custom bests, and writes nothing',
     bWalk.code === 0 && bj.code === 0 && bj.json.who.me === true && eq({ activities: bj.json.activities, strength: bj.json.strength }, wantB) && wantB.activities.length >= 4 && wantB.strength.length >= 1
     && eq(bj.json.activities.map(g => g.type), ['running', 'cycling', 'swimming', 'walking'].filter(t => wantB.activities.some(g => g.type === t))) && bj.json.activities.every(g => g.rows.every(x => anActs.some(v => v.id === x.id && v.date === x.date && v.type === g.type)))
     && run5 && run5.label === '5 公里最快' && /^\d+:\d\d$/.test(run5.text) && run5.value === Math.min(...anActs.filter(v => v.type === 'running' && v.distanceM >= 5000 && v.distanceM <= 5400).map(v => Math.round(v.durationSec / v.distanceM * 5000)))
     && swim && swim.value === 150 && swim.text === '2:30'
     && bj.json.strength.every(x => anLogsB.some(l => l.id === x.logId && l.status === 'done' && l.date === x.date && l.items.some(it => it.exerciseId === x.exerciseId && it.name === x.name && !it.skipped)))
-    && eq(bjUrls.filter(u => u.includes('/api/read')).length, 3) && bjWrites === 0,
+    && eq(bjUrls.filter(u => u.includes('/api/read')).length, 4) && bjWrites === 0,
     [bWalk.err, bj.out.slice(0, 500), bjUrls, wantB.activities.map(g => [g.type, g.rows.length]), wantB.strength.length]);
-  check('N26 bests --type keeps one kind (also in Chinese) and then reads only the activities; --type strength gives the exercises; --text prints a section per kind with one line per row; a kind it does not know is a usage error',
-    bRun.code === 0 && eq(bRun.json.activities, wantB.activities.filter(g => g.type === 'running')) && eq(bRun.json.strength, []) && eq(bRunUrls.filter(u => u.includes('/api/read')).length, 1)
+  check('N26 bests --type keeps one kind (also in Chinese) and then reads only the activities (and one\'s own custom bests); --type strength gives the exercises; --text prints a section per kind with one line per row; a kind it does not know is a usage error',
+    bRun.code === 0 && eq(bRun.json.activities, wantB.activities.filter(g => g.type === 'running')) && eq(bRun.json.strength, []) && eq(bRunUrls.filter(u => u.includes('/api/read')).length, 2)
     && bStr.code === 0 && eq(bStr.json.strength, wantB.strength) && eq(bStr.json.activities, wantB.activities.filter(g => g.type === 'strength'))
     && bTxt.code === 0 && bTxt.out.trim() === BM.bestsText(wantB) && bTxt.out.startsWith('跑步\n- 最長距離　') && /\n訓練動作（單獨一組最好的一次）\n- /.test(bTxt.out) && /\n- 5 公里最快　\d+:\d\d　\d{4}-\d\d-\d\d\n/.test(bTxt.out)
     && bBadT.code === 1 && bBadT.ej.code === 'usage' && /--type/.test(bBadT.ej.error) && /running（跑步）/.test(bBadT.ej.error),
@@ -921,10 +921,10 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const ns = await run('mei', ['exercises', 'alias', '背蹲舉', '--not-same']), nsC = commits(m).length, backDoc2 = await exDoc('back-squat'), ns2 = await run('mei', ['exercises', 'alias', '背蹲舉', '--not-same']);
   const st2 = (await run('mei', ['bests', '--type', 'strength'])).json.strength.map(x => [x.exerciseId, x.name, x.logId, x.date]), ls3 = await run('mei', ['exercises']);
   check('N30 exercises alias --same-as says two entries of my library are one exercise: a single commit marks that one entry (sameAs) and rewrites no plan and no record; from then on bests, logs, day, summary, plans show and the prompt count the two as the one it points to (the name it was logged under stays in loggedAs; --v1 still exports what is stored), and the library lists one entry with the other under same; the reverse and "same as itself" are refused; a note can name the exercise by any of these names; --not-same puts everything back',
-    eq(sq(st0), [['back-squat', '背蹲舉', 'lmB', D(-5)], ['squat', '深蹲', 'lmA', D(-8)]])
+    eq(sq(st0), [['back-squat', '背蹲舉', 'lmB', D(-5)]])   // 深蹲和背蹲舉在同義詞表的同一列：還沒標成同一個，個人最佳就已經一起比
     && sa.code === 0 && eq(sa.json, { ok: true, changed: true, exercise: { id: 'back-squat', name: '背蹲舉', sameAs: { id: 'squat', name: '深蹲' } } }) && saC === 1 && eq(paths(saW), ['delete gone/exercises_back-squat', 'set exercises/back-squat']) && eq(backDoc.rec, { ...mEx.back, sameAs: 'squat' })
     && sa2.code === 0 && sa2.json.changed === false
-    && eq(sq(st1), [['squat', '深蹲', 'lmB', D(-5)]]) && sqBest.kind === 'weight' && sqBest.value === 50 && st1.length === st0.length - 1
+    && eq(sq(st1), [['squat', '深蹲', 'lmB', D(-5)]]) && sqBest.kind === 'weight' && sqBest.value === 50 && st1.length === st0.length
     && lgs.code === 0 && lB.items[0].exerciseId === 'squat' && lB.items[0].name === '深蹲' && lB.items[0].loggedAs === '背蹲舉' && lA.items[0].exerciseId === 'squat' && !('loggedAs' in lA.items[0])
     && sm.code === 0 && smEx.length === 1 && smEx[0].exerciseId === 'squat' && smEx[0].name === '深蹲' && smEx[0].times === 2 && smEx[0].lastDate === D(-5)
     && ls2.code === 0 && ls2.json.count === 5 && !ls2.json.exercises.some(e => e.id === 'back-squat') && eq(sqRow.same, [{ id: 'back-squat', name: '背蹲舉' }]) && ls2T.out.includes('- squat｜深蹲｜大腿前側、臀部｜也叫 背蹲舉\n')

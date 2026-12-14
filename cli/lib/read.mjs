@@ -41,7 +41,7 @@ export function exercisesOut(records) {
   const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)));
   return libraryGroups(records).sort((a, b) => String(a.exercise.name).localeCompare(String(b.exercise.name), 'zh-Hant'))
     .map(({ exercise: e, aliases, same }) => clean({ id: e.id, name: e.name, key: keyOf(e), aliases, same: same.map(x => clean({ id: x.id, name: x.name, aliases: aliasesOf(x) })),
-      bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, cues: e.cues, catalogId: e.catalogId,
+      bodyParts: e.bodyParts, equipment: e.equipment, description: e.description, force: e.force, cues: e.cues, mistakes: e.mistakes, breathing: e.breathing, catalogId: e.catalogId,
       // 示範影片（YouTube，可能只播一段）；followAs：這一項是課表裡「跟著影片做」的那支影片，做完算成哪一種運動
       youtube: e.yt && e.yt.id ? clean({ url: ytWatch(e.yt.id), title: e.yt.title, from: e.yt.from, to: e.yt.to }) : null, followAs: e.follow && e.follow.as }));
 }

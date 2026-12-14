@@ -46,8 +46,9 @@ const TOOLS = () => {
       scrolls: (() => { const s = p.querySelector('.rpanel-scroll'); return s ? getComputedStyle(s).overflowY : null; })(), h: Math.round(p.getBoundingClientRect().height) };
   };
   window.__best = () => ({ tabs: [...document.querySelectorAll('.rtab')].map(txt).join('|'), on: document.querySelector('.rtop .rbest-b.on') ? '最佳' : txt(document.querySelector('.rtab.on')), title: txt(document.querySelector('.rbig h1')), sub: txt(document.querySelector('.rbig-sub')),
-    groups: [...document.querySelectorAll('.rbest-g')].map(g => ({ key: g.dataset.group, name: txt(g.querySelector('.rbest-h h2')), help: !!g.querySelector('.rbest-h .help-b'), dot: getComputedStyle(g.querySelector('.rbest-h > i')).backgroundColor, icon: !!g.querySelector('.rbest-h > i svg path'),
+    groups: [...document.querySelectorAll('.rbest-g:not([data-group="custom"])')].map(g => ({ key: g.dataset.group, name: txt(g.querySelector('.rbest-h h2')), help: !!g.querySelector('.rbest-h .help-b'), dot: getComputedStyle(g.querySelector('.rbest-h > i')).backgroundColor, icon: !!g.querySelector('.rbest-h > i svg path'),
       rows: [...g.querySelectorAll('.rbest-row')].map(r => ({ k: r.dataset.best, tag: r.tagName, label: txt(r.querySelector('b')), text: txt(r.querySelector('.rbest-v')), date: txt(r.querySelector('.rbest-d')), sel: r.classList.contains('sel'), pressed: r.getAttribute('aria-pressed') })) })),
+    custom: (g => g ? { first: g === document.querySelector('.rbest-g'), add: txt(g.querySelector('.rbest-add')), rows: [...g.querySelectorAll('.rbest-row')].map(r => ({ k: r.dataset.best, label: txt(r.querySelector('b').firstChild), sub: txt(r.querySelector('.rbest-sub')), text: txt(r.querySelector('.rbest-v')), date: txt(r.querySelector('.rbest-d')) })) } : null)(document.querySelector('.rbest-g[data-group="custom"]')),
     panel: window.__panel(), empty: txt(document.querySelector('#main .empty h2')), ps: document.querySelectorAll('.rbest p').length });
   window.__row = async k => { const r = document.querySelector(`.rbest-row[data-best="${k}"]`); if (!r) throw new Error('沒有這一列：' + k); r.click(); await __calm(); };
   /* 畫面上每一塊在哪裡（整頁的座標）：點來點去之後要一模一樣 */
@@ -213,7 +214,7 @@ const TOOLS = () => {
     window.__n = 0; const orig = BESTS.bestsOf; BESTS.bestsOf = (...a) => { window.__n++; return orig(...a); };
     await __t.go('#/settings'); await __stats({ tab: 'best' }); const out = { mount: window.__n };
     for (const k of ['s:bx-row', 'a:running:fastest5k', 's:bx-squat']) await __row(k); out.rows = window.__n;
-    for (const b of [...document.querySelectorAll('.rtop .rspan .rtab'), ...document.querySelectorAll('.rtop .runit button'), document.querySelector('.rtop .rbest-b')]) { b.click(); await __calm(); } out.tabs = window.__n;
+    for (const b of [...document.querySelectorAll('.rtop .rspan .rtab'), ...[...document.querySelectorAll('.rtop .runit button')].filter(x => x.textContent !== '身體'), document.querySelector('.rtop .rbest-b')]) { b.click(); await __calm(); } out.tabs = window.__n;
     document.querySelectorAll('.rtab')[0].click(); await __calm(); for (let i = 0; i < 8; i++) { await __t.click('前一天'); } out.days = window.__n;
     return out; });
   check('B8 the bests are worked out once when the page opens; picking rows, switching every time tab, 動作/肌群 and 最佳, and paging through days reuse them', once.mount === 1 && once.rows === 1 && once.tabs === 1 && once.days === 1, once);
@@ -293,6 +294,42 @@ const TOOLS = () => {
   check('B11c from there the student\'s day opens with the starred ball selected and its line in the panel; nothing to edit', peek.day.date === D(6) && peek.day.balls.find(x => x.sel).name === '椅子深蹲' && peek.day.balls.find(x => x.sel).star && peek.day.panel.best === '個人最佳：7.5 公斤 × 8 下' && !peek.dayLinks.includes('修改這一天的紀錄'), { day: peek.day.balls.map(x => [x.name, x.sel, x.star]), best: peek.day.panel.best, links: peek.dayLinks });
   const back = await A.ev(async () => { await openPerson(cloud.user.uid); await __stats({ tab: 'best' }); return { ds: DS === S, empty: (document.querySelector('#main .empty h2') || {}).textContent || null }; });
   check('B11d back on the coach\'s own records the page is theirs again (empty)', back.ds && back.empty === '還沒有訓練紀錄', back);
+
+  // ---------- B13 同義詞表同一列的動作一起比 ----------
+  const SQ = [ex('bx-sq1', '深蹲', ['大腿前側']), ex('bx-sq2', '背蹲舉', ['大腿前側'])];
+  const SQL = [log('bx-q1', D(9), '腿', [{ ...item('bx-squat', [rep(5, 60)]), exerciseId: 'bx-sq1', name: '深蹲' }]), log('bx-q2', D(7), '腿', [{ ...item('bx-squat', [rep(3, 75)]), exerciseId: 'bx-sq2', name: '背蹲舉' }]), log('bx-q3', D(5), '腿', [{ ...item('bx-squat', [rep(6, 70)]), exerciseId: 'bx-sq1', name: '深蹲' }])];
+  await E.ev(async (d) => { await __seed(d); }, { exercises: SQ, logs: SQL });
+  const mg = await E.ev(async () => { await __stats({ tab: 'best' }); const b = __best(), rows = b.groups.find(g => g.key === 'strength-sets').rows; await __row(rows.find(r => r.label === '深蹲').k);
+    return { rows: rows.map(r => [r.label, r.text]), chips: [...document.querySelectorAll('.rsplit > .rpanel .rbest-names .chip')].map(c => c.textContent), panel: __panel() }; });
+  check('B13 深蹲 and 背蹲舉 sit in one row of the synonym table, so they share one best (75 kg × 3 from 背蹲舉) under the name used most recently; the panel lists both names and the set with the star',
+    same(mg.rows.filter(r => /蹲/.test(r[0])), [['深蹲', '75 公斤 × 3 下']]) && same(mg.chips, ['深蹲', '背蹲舉']) && mg.panel.sets.some(x => x.star && x.t.includes('3 下')), mg);
+
+  // ---------- B14 自訂的最佳：新增（5 下最重、一次總量）、算出來跟 bests.mjs 一樣、存在 kv 的 bests、刪掉 ----------
+  const cu = await E.ev(async () => {
+    await __stats({ tab: 'best' });
+    const g0 = __best().custom, add = async (ex, m, n) => {
+      document.querySelector('.rbest-g[data-group="custom"] .rbest-add').click(); await __t.until(() => __t.modal());
+      const md = __t.modal(), sel = md.querySelector('select'); sel.value = [...sel.options].find(o => o.textContent === ex).value; sel.dispatchEvent(new Event('change'));
+      [...md.querySelectorAll('.cb-seg button')].find(b => b.textContent === m).click();
+      const inp = md.querySelector('.cb-num input'), boxHidden = inp.closest('.field').hidden; if (n != null) inp.value = n;
+      const btns = [...md.querySelectorAll('.modal-foot .btn')].map(b => Math.round(b.getBoundingClientRect().width));
+      md.querySelector('.modal-foot .btn-primary').click(); await __t.until(() => !__t.modal()); await __calm(); return { boxHidden, btns };
+    };
+    const bad = await (async () => { document.querySelector('.rbest-g[data-group="custom"] .rbest-add').click(); await __t.until(() => __t.modal()); const md = __t.modal(); md.querySelector('.cb-num input').value = '0'; const n = window.__toasts.length;
+      md.querySelector('.modal-foot .btn-primary').click(); await __t.frames(2); const r = { still: !!__t.modal(), toast: window.__toasts.length > n }; __t.modal().querySelector('.modal-foot .btn-line').click(); await __t.until(() => !__t.modal()); return r; })();
+    const a1 = await add('深蹲', '幾下最重', '5'), a2 = await add('深蹲', '一次總量', null);
+    const b = __best(), cg = b.custom, kv = await DB.get('kv', 'bests');
+    const subs = [...document.querySelectorAll('.rbest-g[data-group="custom"] .rbest-sub')].map(x => x.textContent);
+    await __row(cg.rows[0].k); const p1 = __panel();
+    await __t.click('刪除這一項', document.querySelector('.rsplit > .rpanel')); await __calm();
+    const after = __best().custom.rows.length, kv2 = await DB.get('kv', 'bests');
+    return { g0, bad, a1, a2, rows: cg.rows.map(r => [r.label, r.text]), subs, kv, p1, after, kv2 };
+  });
+  const wantC = BM.bestsOf({ logs: SQL, exercises: SQ, groupOf: id => ({ 'bx-sq1': 'k', 'bx-sq2': 'k' })[id] || null, custom: cu.kv }).custom;
+  check('B14 the custom group sits first with an Add button; a bad number is refused with a message; 深蹲 heaviest for 5 reps and volume are added (the number field hides for volume), worked out like bests.mjs, kept in kv bests; the panel shows the set with the star; deleting one removes it from the list and from kv; the two dialog buttons are the same width',
+    cu.g0.first && cu.g0.add === '新增' && cu.g0.rows.length === 0 && cu.bad.still && cu.bad.toast && !cu.a1.boxHidden && cu.a2.boxHidden && cu.a1.btns[0] === cu.a1.btns[1]
+    && same(cu.rows, [['深蹲', '70 公斤 × 6 下'], ['深蹲', '420 公斤']]) && same(cu.subs, ['5 下最重', '一次總量最多']) && same(cu.kv.items.map(x => [x.m, x.ex, x.n]), [['weightFor', 'bx-sq1', 5], ['volume', 'bx-sq1', undefined]])
+    && wantC[0].text === '70 公斤 × 6 下' && wantC[1].value === 420 && cu.p1.sets.some(x => x.star && x.t.includes('6 下')) && cu.after === 1 && cu.kv2.items.length === 1 && cu.kv2.items[0].m === 'volume', cu);
 
   // ---------- 收尾 ----------
   const errs = { L: L.errs, E: E.errs, A: A.errs, B: B.errs };
