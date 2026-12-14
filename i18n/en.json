@@ -1993,5 +1993,9 @@
  "存到這台裝置": "Save to this device",
  "分享": "Share",
  "沒辦法分享：": "Couldn't share: ",
- "做成當日影片": "Make a day video"
+ "做成當日影片": "Make a day video",
+ "{name}的當日影片": "{name}'s day video",
+ "{name}錄的": "By {name}",
+ "做成{name}的當日影片": "Make {name}'s day video",
+ "{name}做的當日影片": "Day video by {name}"
 }
