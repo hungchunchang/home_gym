@@ -50,17 +50,19 @@ const HELP = () => {
   const DAY = await S.ev(async () => {
     const date = ymd(addDays(new Date(), -1)), at = date + 'T04:00:00.000Z';
     const mkEx = (id, name) => ({ id, name, bodyParts: ['肩膀'], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: at, updatedAt: at });
-    const e1 = mkEx('rc-press', '啞鈴肩推'), e2 = mkEx('rc-squat', '椅子深蹲');
+    const e1 = mkEx('rc-press', '啞鈴肩推'), e2 = mkEx('rc-squat', '椅子深蹲'), e3 = mkEx('rc-row', '坐姿划船');
     const set = (w, v) => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: 8, durationSec: null, weightKg: w, ...(v ? { videoId: v } : {}) });
     const item = (ex, sets, vids) => ({ exerciseId: ex.id, name: ex.name, bodyParts: ex.bodyParts.slice(), planned: { sets: sets.length, reps: 8, durationSec: null, perSide: false, weightKg: 0, restSec: 60, note: '' }, phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0,
       startedAt: at, endedAt: at, done: true, skipped: false, sets, note: '', videoIds: vids });
     const log = { id: 'rc-log1', planId: null, sessionId: null, planTitle: '', sessionTitle: '上肢', date, startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true,
-      items: [item(e1, [set(6), set(8), set(10, 'rcv1')], ['rcv1']), item(e2, [set(0), set(0)], [])] };
-    for (const e of [e1, e2]) { S.exercises.set(e.id, e); await persist('exercises', e); }
+      items: [item(e1, [set(6), set(8), set(10, 'rcv1')], ['rcv1']), item(e2, [set(0), set(0)], []), item(e3, [set(5, 'rcv2')], ['rcv2'])] };
+    for (const e of [e1, e2, e3]) { S.exercises.set(e.id, e); await persist('exercises', e); }
     S.logs.set(log.id, log); await persist('logs', log);
     const f = await __mkfile(5, 160); const put = await fetch(vidApi('rcv1'), { method: 'PUT', headers: { 'content-type': f.type }, body: f });
     const v = { id: 'rcv1', exerciseId: e1.id, logId: log.id, recordedAt: at, durationSec: 5, thumb: null, mime: f.type, size: f.size, cloud: true, source: 'record' };
     const { doc, setDoc, serverTimestamp } = cloud.fb; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'rcv1'), { id: 'rcv1', d: JSON.stringify(v), _u: Date.now(), _s: serverTimestamp() });
+    // 坐姿划船錄了一段，還在阿寶的瀏覽器裡、沒傳上雲端
+    const v2 = { ...v, id: 'rcv2', exerciseId: e3.id, cloud: false }; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'rcv2'), { id: 'rcv2', d: JSON.stringify(v2), _u: Date.now(), _s: serverTimestamp() });
     await cloudSync(); await __settle(); return put.ok ? date : null;
   });
   check('R0 setup: the student\'s video is in the cloud', !!DAY, DAY);
@@ -81,10 +83,13 @@ const HELP = () => {
   r = await C.ev(async () => {
     await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length && [...__t.modal().querySelectorAll('.rl-strip img')].length >= 20, 30000); await __t.frames(2);
     const m = __t.modal();
-    return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.rl-row')].map(x => ({ name: x.querySelector('h3').textContent, sets: [...x.querySelectorAll('.rl-sets button')].map(b => [...b.children].map(s => s.textContent).join('/')), on: x.querySelector('input[type=checkbox]').checked })) };
+    return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.rl-row')].map(x => ({ name: x.querySelector('h3').textContent, sets: [...x.querySelectorAll('.rl-sets button')].map(b => [...b.children].map(s => s.textContent).join('/')), on: x.querySelector('input[type=checkbox]').checked,
+      pic: x.classList.contains('pic'), wait: (x.querySelector('.rl-wait') || {}).textContent || null })) };
   });
   check('R3 the picker is titled 阿寶的當日影片 and has the student\'s own clip (第 3 組, 10 kg) and the coach\'s clip (王教練錄的 / 第 1 組)',
-    r.title === '阿寶的當日影片' && r.rows.length === 2 && r.rows[0].name === '啞鈴肩推' && r.rows[0].sets.join() === '第 3 組/10 公斤 × 8 下' && r.rows[1].name === '椅子深蹲' && r.rows[1].sets.join() === '王教練錄的/第 1 組' && r.rows.every(x => x.on), r);
+    r.title === '阿寶的當日影片' && r.rows.length === 3 && r.rows[0].name === '啞鈴肩推' && r.rows[0].sets.join() === '第 3 組/10 公斤 × 8 下' && r.rows[1].name === '椅子深蹲' && r.rows[1].sets.join() === '王教練錄的/第 1 組' && r.rows[0].on && r.rows[1].on, r);
+  check('R3b an exercise whose clip is still only on the student\'s device is a demo-photo row, unticked, saying the video is not in the cloud yet',
+    r.rows[2] && r.rows[2].name === '坐姿划船' && r.rows[2].pic && !r.rows[2].on && r.rows[2].wait === '影片還在阿寶的裝置上，還沒傳上雲端', r.rows[2]);
 
   // ---------- 3 做好 → 傳給阿寶 ----------
   r = await C.ev(async () => {

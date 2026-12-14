@@ -45,26 +45,28 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   }, date);
 
   await day(D);
-  let st = await ev(() => ({ btn: !!__t.find('做成當日影片'), items: reelItems(__log.date).map(x => ({ name: x.it.name, n: x.vids.map(y => y.n), pick: x.pick })) }));
-  check('V1 the records page shows "make a day video" on a day with clips; only the exercises with clips are in it, the heaviest set (set 3) is picked',
-    st.btn && st.items.length === 2 && st.items[0].pick === 1 && st.items[0].n.join() === '0,2' && st.items[1].n.join() === '', st);
+  let st = await ev(() => ({ btn: !!__t.find('做成當日影片'), all: __log.items.filter(i => i.sets.length).length,
+    items: reelItems(__log.date).map(x => ({ name: x.it.name, n: x.vids.map(y => y.n), pick: x.pick, photo: !!x.photo, on: x.on })) }));
+  const vidRows = st.items.filter(x => !x.photo), picRows = st.items.filter(x => x.photo);
+  check('V1 the records page shows "make a day video"; every exercise done is in it, the ones with clips are ticked (heaviest set, set 3, picked), the ones without start unticked with the demo photo',
+    st.btn && st.items.length === st.all && vidRows.length === 2 && vidRows[0].pick === 1 && vidRows[0].n.join() === '0,2' && vidRows[1].n.join() === '' && vidRows.every(x => x.on) && picRows.length === st.all - 2 && picRows.every(x => !x.on), st);
   const other = await ev(async D => { const d = new Date(D + 'T12:00:00'); d.setDate(d.getDate() - 3); const D2 = ymd(d); return D2; }, D);
   await day(other);
-  check('V2 a day without clips has no button', await ev(() => !__t.find('做成當日影片')));
+  check('V2 a day without a finished workout has no button', await ev(() => !__t.find('做成當日影片')));
 
   // 挑片段
   await day(D);
   await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .rl-strip img').length >= 20, 15000); await __t.frames(2); });
-  st = await ev(() => { const rows = [...__t.modal().querySelectorAll('.rl-row')];
+  st = await ev(() => { const rows = [...__t.modal().querySelectorAll('.rl-row:not(.pic)')];
     return rows.map(r => ({ name: r.querySelector('h3').textContent, on: r.querySelector('.rl-sets .btn-primary') && r.querySelector('.rl-sets .btn-primary').textContent, sets: r.querySelectorAll('.rl-sets .btn').length,
       max: +r.querySelector('.rl-range').max, val: +r.querySelector('.rl-range').value, time: r.querySelector('.rl-time b').textContent, imgs: r.querySelectorAll('.rl-strip img').length })); });
   check('V3 the picker: one row per exercise with clips, set 3 selected with its weight, a 10-frame strip, the 4-second window in the middle of the clip',
     st.length === 2 && st[0].name === (await ev(() => __A)) && /第 3 組/.test(st[0].on) && /10 公斤 × 8 下/.test(st[0].on) && st[0].sets === 2 && st[0].imgs === 10 && Math.abs(st[0].max - (6.5 - 4)) < .6 && Math.abs(st[0].val - st[0].max / 2) < .4 && st[1].sets === 1, st);
   await p.shot(path.join(OUT, 'edit-1280.png'));
-  st = await ev(async () => { const r = __t.modal().querySelector('.rl-row'), inp = r.querySelector('.rl-range'); inp.value = '0'; inp.dispatchEvent(new Event('input')); await __t.frames(1);
+  st = await ev(async () => { const r = __t.modal().querySelector('.rl-row:not(.pic)'), inp = r.querySelector('.rl-range'); inp.value = '0'; inp.dispatchEvent(new Event('input')); await __t.frames(1);
     const w = r.querySelector('.rl-win'); return { time: r.querySelector('.rl-time b').textContent, left: w.style.left }; });
   check('V4 dragging the window to the start changes the time to 0:00 – 0:04', st.time === '0:00 – 0:04' && st.left === '0%', st);
-  st = await ev(async () => { const r = __t.modal().querySelectorAll('.rl-row')[0]; r.querySelectorAll('.rl-sets .btn')[0].click(); await __t.until(() => r.querySelectorAll('.rl-strip img').length >= 10 && /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent), 10000); await __t.frames(1);
+  st = await ev(async () => { const r = __t.modal().querySelectorAll('.rl-row:not(.pic)')[0]; r.querySelectorAll('.rl-sets .btn')[0].click(); await __t.until(() => r.querySelectorAll('.rl-strip img').length >= 10 && /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent), 10000); await __t.frames(1);
     return { on: r.querySelector('.rl-sets .btn-primary').textContent, val: +r.querySelector('.rl-range').value }; });
   check('V5 picking another set switches the clip (window back in the middle)', /第 1 組/.test(st.on) && st.val > 1, st);
 
@@ -86,19 +88,37 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   check('V7 the finished video plays: 720×1280, about title + 4 s per clip + ending long, one thumbnail per part', st.w === 720 && st.h === 1280 && Math.abs(st.dur - want) < 1.6 && st.size > 20000 && st.shots === 4 && st.imgs === 4, st);
   check('V8 "redo", "save to this device" (and "share" where the browser can share files)', st.btns[0] === '重做' && st.btns[1] === '存到這台裝置' && st.btns.length >= 2, st.btns);
   await p.shot(path.join(OUT, 'done-1280.png'));
-  st = await ev(async () => { await __t.click('重做'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 2, 5000);
-    const r = __t.modal().querySelector('.rl-row'); return /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent); });
+  st = await ev(async () => { await __t.click('重做'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row:not(.pic)').length === 2, 5000);
+    const r = __t.modal().querySelector('.rl-row:not(.pic)'); return /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent); });
   check('V9 "redo" goes back to the picker with the same choices', st);
   // 取消勾選：兩個都不放就做不了
   st = await ev(async () => { for (const c of __t.modal().querySelectorAll('.rl-head input')) { c.checked = false; c.dispatchEvent(new Event('change')); }
-    await __t.click('做成影片'); return { still: !!__t.modal().querySelector('.rl-row'), toast: __t.lastToast(), off: __t.modal().querySelectorAll('.rl-row.off').length }; });
-  check('V10 unticking every exercise: nothing is made, it says to include at least one clip', st.still && st.off === 2 && st.toast === '至少要放一段影片', st);
+    await __t.click('做成影片'); return { still: !!__t.modal().querySelector('.rl-row'), toast: __t.lastToast(), off: __t.modal().querySelectorAll('.rl-row.off').length, rows: __t.modal().querySelectorAll('.rl-row').length }; });
+  check('V10 unticking every exercise: nothing is made, it says to include at least one clip', st.still && st.off === st.rows && st.toast === '至少要放一段影片', st);
   await ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
 
   // 練完的畫面也有
   st = await ev(async () => { await __t.go('#/train/' + __log.id); await __t.until(() => __t.find('做成當日影片'), 5000); return { btn: !!__t.find('做成當日影片'), h1: document.querySelector('#main h1').textContent }; });
   check('V11 the "workout done" screen also has "make a day video"', st.btn, st);
   await p.shot(path.join(OUT, 'finish-1280.png'));
+  // 沒有錄影的一天：按鈕照樣有，每個動作用示意照片，做得出來
+  await ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
+  const D3 = await ev(async D => { const d = new Date(D + 'T12:00:00'); d.setDate(d.getDate() - 1); const D3 = ymd(d);
+    const plan = [...S.plans.values()].find(x => x.sessions.length); const log = await addPastLog(plan, plan.sessions[0], D3);
+    log.items = log.items.filter(i => i.sets.length).slice(0, 2); await persist('logs', log); return D3; }, D);
+  await day(D3);
+  st = await ev(async () => { const btn = !!__t.find('做成當日影片'); await __t.click('做成當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length, 5000); await __t.frames(2);
+    const m = __t.modal(), rows = [...m.querySelectorAll('.rl-row')];
+    return { btn, rows: rows.length, pic: rows.filter(r => r.classList.contains('pic') && !r.classList.contains('off')).length, imgs: m.querySelectorAll('.rl-row .rl-frame img').length, strip: rows.filter(r => getComputedStyle(r.querySelector('.rl-strip')).display !== 'none').length }; });
+  check('V13 a day with no clips still has the button; each exercise is a ticked demo-photo row with no clip strip', st.btn && st.rows === 2 && st.pic === 2 && st.imgs >= 2 && st.strip === 0, st);
+  await p.shot(path.join(OUT, 'pic-edit-1280.png'));
+  st = await ev(async () => { await __t.click('做成影片', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000, 200);
+    const v = __t.modal().querySelector('.rl-done video'); await __t.until(() => v.readyState >= 1, 8000);
+    if (!isFinite(v.duration)) { v.currentTime = 1e6; await __t.until(() => isFinite(v.duration), 8000); v.currentTime = 0; }
+    return { dur: v.duration, w: v.videoWidth, shots: __t.modal().querySelectorAll('.rl-story button').length }; });
+  check('V14 the photo-only video is made: opening + 2.5 s per exercise + ending', st.w === 720 && Math.abs(st.dur - (2.5 + 2.5 * 2 + 3)) < 1.6 && st.shots === 4, st);
+  await p.shot(path.join(OUT, 'pic-done-1280.png'));
+  await ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
   check('V12 no errors in the page', p.errs.length === 0, p.errs);
   await p.close(); await fr.close(); await be.close();
   console.log(`\n${pass} passed, ${fail} failed`);
