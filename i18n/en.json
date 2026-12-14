@@ -1997,5 +1997,6 @@
  "{name}的當日影片": "{name}'s day video",
  "{name}錄的": "By {name}",
  "做成{name}的當日影片": "Make {name}'s day video",
- "{name}做的當日影片": "Day video by {name}"
+ "{name}做的當日影片": "Day video by {name}",
+ "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet"
 }

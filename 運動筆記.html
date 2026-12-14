@@ -2114,6 +2114,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 @media (max-width: 700px) { .rs-tog { width: 6.2rem; font-size: .84rem; padding-left: .2rem; padding-right: .2rem; } }
 /* 當日影片（D51）：紀錄頁那一天、練完的畫面的「做成當日影片」；挑片段（每個動作一列：左邊直式小畫面、選第幾組、下面一條影片畫面，綠框是用的那幾秒）、做影片中、做好了 */
 .rl-go { display: grid; grid-template-columns: minmax(0, 18rem); margin: .9rem 0 .2rem; }
+.rl-row.pic .rl-strip, .rl-row.pic .rl-time span { display: none; }
 .rl-cards { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 .2rem; }
 .rl-card { display: flex; align-items: center; gap: .7rem; padding: .45rem .9rem .45rem .45rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .rl-card:hover { border-color: var(--accent); }
@@ -2689,6 +2690,7 @@ en: {
 "收回給 {to} 的邀請": "Withdraw the invitation to {to}",
 "分享邀請連結": "Share the invitation link",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "The browser is out of storage. Export a backup in \"Settings & backup\", then delete some old videos.",
+"{sets} 組{1}": "{sets} sets{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
 "・總量 {vol}": " · {vol} volume",
 "個人最佳": "Personal bests",
@@ -2700,6 +2702,7 @@ en: {
 "{name}：從第幾秒開始": "{name}: start time",
 "放進影片": "Include",
 "{name}錄的": "By {name}",
+"影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet",
 "影片沒有做成功：": "The video couldn't be made: ",
 "重做": "Redo",
 "存到這台裝置": "Save to this device",
@@ -3590,7 +3593,6 @@ en: {
 "個人最佳：{0}": "Personal best: {0}",
 "教練的影片": "Coach's videos",
 "{name}・{w}": "{name} · {w}",
-"{sets} 組{1}": "{sets} sets{1}",
 "做了幾下": "Reps done",
 "還沒有示範": "No demo yet",
 "自己的筆記": "My notes",
@@ -4690,6 +4692,7 @@ ja: {
 "收回給 {to} 的邀請": "{to} への招待を取り消す",
 "分享邀請連結": "招待リンクを共有",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "ブラウザーの保存容量が足りません。「設定とバックアップ」でバックアップを書き出してから、古い動画をいくつか削除してください。",
+"{sets} 組{1}": "{sets} セット{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
 "・總量 {vol}": "・総重量 {vol}",
 "個人最佳": "自己ベスト",
@@ -4701,6 +4704,7 @@ ja: {
 "{name}：從第幾秒開始": "{name}：開始位置",
 "放進影片": "動画に入れる",
 "{name}錄的": "{name}が撮影",
+"影片還在{name}的裝置上，還沒傳上雲端": "動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
 "影片沒有做成功：": "動画を作れませんでした：",
 "重做": "作り直す",
 "存到這台裝置": "この端末に保存",
@@ -5591,7 +5595,6 @@ ja: {
 "個人最佳：{0}": "自己ベスト：{0}",
 "教練的影片": "コーチの動画",
 "{name}・{w}": "{name}・{w}",
-"{sets} 組{1}": "{sets} セット{1}",
 "做了幾下": "やった回数",
 "還沒有示範": "まだお手本がありません",
 "自己的筆記": "自分のノート",
@@ -9020,8 +9023,9 @@ function openStuVideo(stu, v) {
 /* 學生自己錄的影片的資料（教練才讀得到）：Map(id → 影片的資料)。只留已經傳上雲端的（cloud: true）；聲音筆記不給教練（/api/sv 也不給） */
 async function stuVideos(stu) {
   const { collection, getDocs } = cloud.fb, out = new Map();
+  out.wait = new Set();   // 錄了、還沒傳上雲端的（還在他的裝置上）：教練拿不到，只知道有
   const snap = await cloudWait(getDocs(collection(cloud.db, 'users', stu, 'videos')));
-  for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null && r.cloud && !isVoice(r)) out.set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } }
+  for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null && !isVoice(r)) { if (r.cloud) out.set(r.id, r); else out.wait.add(r.id); } } catch (e) { /* 壞掉的那一筆跳過 */ } }
   return out;
 }
 /* 縮圖縮小一點（放在文件裡，直式的也是整張） */
@@ -9852,7 +9856,7 @@ function probeVideo(blob) {
    串成一支直式短片：片頭是日期和那一天做了什麼，每段上面是動作名稱、下面是第幾組和重量 × 下數（保持個人最佳的多一個黃標），片尾是總量。
    全部在這台裝置上做：影片照時間放到畫布上，畫布再錄成影片（MediaRecorder，跟錄影一樣的格式），不上傳、不經過伺服器。
    ===================================================================== */
-const REEL = { w: 720, h: 1280, fps: 30, seg: 4, head: 2.5, tail: 3, bps: 4000000 };
+const REEL = { w: 720, h: 1280, fps: 30, seg: 4, pic: 2.5, head: 2.5, tail: 3, bps: 4000000 };   // pic：沒有影片的動作，用示意照片放幾秒
 const reelSetTxt = s => {
   const per = s.reps == null && s.durationSec != null ? secText(s.durationSec) : $t('{reps} 下', { reps: s.reps });
   return s.weightKg ? `${fmtW(s.weightKg)} × ${per}` : per;
@@ -9885,20 +9889,24 @@ function reelItems(date, who = null, lite = false) {
       seen.add(c.id);
       vids.push({ v: { id: c.id, thumb: c.thumb, durationSec: c.durationSec, recordedAt: c.at }, n: c.set && c.set <= it.sets.length ? c.set - 1 : null, url: cvApi(c.stu, c.id), by: c.fromName });
     }
-    if (!vids.length) continue;
     if (lite) return [{ it }];
+    const photo = !vids.length;   // 沒有影片：用示意照片（沒有照片就是一張綠底的字卡），字幕一樣
+    if (photo) { const ex = src.exercises.get(it.exerciseId) || it; vids.push({ v: { id: 'pic', thumb: illusSrcs(ex)[0] || null }, n: null, photo: true }); }
+    const wait = photo && who && src.videos.wait ? [...it.sets.map(x => x.videoId), ...(it.videoIds || [])].some(id => id && src.videos.wait.has(id)) : false;   // 他錄了，但還沒傳上雲端
     vids.sort((a, b) => (a.n == null ? 1e9 : a.n) - (b.n == null ? 1e9 : b.n) || String(a.v.recordedAt).localeCompare(String(b.v.recordedAt)));
     /* 預設：最重的那一組（一樣重的取後面那一組；沒有重量的比下數）；都沒有組的取最後錄的 */
     const score = x => { const s = x.n == null ? null : it.sets[x.n]; return s ? (Number(s.weightKg) || 0) * 1e4 + (Number(s.reps) || Number(s.durationSec) || 0) : -1; };
     let pick = 0; vids.forEach((x, i) => { if (score(x) >= score(vids[pick])) pick = i; });
     const best = hold.get(BESTS.strengthKey(l.id, EXN.canonId(it.exerciseId, S.exercises))) || null;
-    out.push({ log: l, it, vids, pick, start: null, dur: null, on: true, best: !!best });
+    out.push({ log: l, it, vids, pick, start: null, dur: null, on: true, best: !!best, photo, wait: wait ? personName(who) || $t('學生') : null });
   }
+  if (out.some(x => !x.photo)) for (const x of out) if (x.photo) x.on = false;   // 有影片的日子：照片那幾段先不放，要的自己勾
   return out;
 }
 const reelBigSet = it => { const ws = it.sets.filter(s => !s.warm); return ws.length ? ws.reduce((a, s) => ((Number(s.weightKg) || 0) > (Number(a.weightKg) || 0) ? s : a), ws[ws.length - 1]) : it.sets[it.sets.length - 1]; };
 /* 一段的字幕：上面動作名稱，下面兩行「第 3 組」「10 公斤 × 8 下」 */
-const reelCap = x => { const c = x.vids[x.pick], s = c.n != null ? x.it.sets[c.n] : reelBigSet(x.it); return { top: x.it.name, bot: [c.n != null ? $t('第 {0} 組', { 0: c.n + 1 }) : '', reelSetTxt(s)].filter(Boolean), pb: x.best }; };
+const reelCap = x => { const c = x.vids[x.pick], s = c.n != null ? x.it.sets[c.n] : reelBigSet(x.it);
+  return { top: x.it.name, bot: [c.n != null ? $t('第 {0} 組', { 0: c.n + 1 }) : c.photo ? $t('{sets} 組{1}', { sets: x.it.sets.filter(y => !y.warm).length || x.it.sets.length, 1: '' }) : '', reelSetTxt(s)].filter(Boolean), pb: x.best }; };
 function reelSummary(date, who = null) {
   const did = reelLogs(reelSrc(who), date).flatMap(l => l.items).filter(i => i.sets.length);
   const vol = volOf(did.flatMap(i => i.sets));
@@ -9916,6 +9924,16 @@ function reelVideo(url, at = 0) {
     v.onseeked = () => end(true);
     v.onerror = () => end(false);
     v.src = url;
+  });
+}
+/* 示意照片（動作庫的照片可能在別的網站：要能畫進畫布，拿不到就 null，改畫字卡） */
+function reelImg(url) {
+  return new Promise(res => {
+    if (!url) { res(null); return; }
+    const im = new Image(), t = setTimeout(() => res(null), 10000);
+    if (!/^data:/.test(url)) im.crossOrigin = 'anonymous';
+    im.onload = () => { clearTimeout(t); res(im.naturalWidth ? im : null); }; im.onerror = () => { clearTimeout(t); res(null); };
+    im.src = url;
   });
 }
 const reelSeek = (v, at) => new Promise(res => { if (Math.abs(v.currentTime - at) < .01) return res(); const t = setTimeout(res, 4000); v.onseeked = () => { clearTimeout(t); res(); }; v.currentTime = at; });
@@ -9949,6 +9967,8 @@ function reelPill(ctx, text, cx, cy, px) {
 let reelSmall = null;
 function reelFrame(ctx, src, sw, sh, cap) {
   const W = REEL.w, H = REEL.h;
+  if (!src) { reelCard(ctx, 'plain', null); }
+  else {
   /* 後面：同一格放大蓋滿、糊掉、變暗（先畫到很小的畫布再放大，每個瀏覽器都糊得起來）；前面：整格放進來，不裁切 */
   if (!reelSmall) { reelSmall = document.createElement('canvas'); reelSmall.width = 27; reelSmall.height = 48; }
   const sc = reelSmall.getContext('2d'), k = Math.max(27 / sw, 48 / sh);
@@ -9957,7 +9977,12 @@ function reelFrame(ctx, src, sw, sh, cap) {
   ctx.drawImage(reelSmall, 0, 0, W, H); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, H);
   const f = Math.min(W / sw, H / sh), dw = sw * f, dh = sh * f;
   ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  if (!cap) return;
+  }
+  if (cap) reelCapDraw(ctx, cap);
+}
+/* 字幕：上面動作名稱，下面第幾組、重量 × 下數（保持個人最佳的多一個黃標） */
+function reelCapDraw(ctx, cap) {
+  const W = REEL.w, H = REEL.h;
   reelText(ctx, cap.top, W / 2, H * .085, 64);
   let y = H * .915;
   if (cap.pb) { reelPill(ctx, $t('個人最佳'), W / 2, y - 6, 34); y -= 78; }
@@ -9967,6 +9992,7 @@ function reelFrame(ctx, src, sw, sh, cap) {
 function reelCard(ctx, kind, info) {
   const W = REEL.w, H = REEL.h, g = ctx.createLinearGradient(0, 0, W * .6, H);
   g.addColorStop(0, '#0f6b58'); g.addColorStop(1, '#0a4f41'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (kind === 'plain') return;
   if (kind === 'head') {
     ctx.font = `900 96px ${reelFont()}`; let px = 96; while (px > 48 && ctx.measureText(info.date).width > W * .86) { px -= 4; ctx.font = `900 ${px}px ${reelFont()}`; }
     reelText(ctx, info.date, W / 2, H * .46, px, { weight: 900, shadow: false });
@@ -9992,9 +10018,9 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   const ctx = canvas.getContext('2d');
   canvas.width = REEL.w; canvas.height = REEL.h;
   /* 影片一段一段開：放這一段的時候先開下一段（手機上同時開太多支影片會不夠力） */
-  const loads = parts.map(() => null), load = i => i < parts.length ? (loads[i] = loads[i] || reelVideo(parts[i].url, parts[i].start)) : null;
+  const loads = parts.map(() => null), load = i => i < parts.length ? (loads[i] = loads[i] || (parts[i].photo ? reelImg(parts[i].img) : reelVideo(parts[i].url, parts[i].start))) : null;
   const first = await load(0);
-  if (stop() || !first) { reelDrop(first); return null; }
+  if (stop() || (!first && !parts[0].photo)) { reelDrop(first); return null; }
   const segs = [{ kind: 'head', len: REEL.head }, ...parts.map((p, i) => ({ kind: 'clip', len: p.len, p, i })), { kind: 'tail', len: REEL.tail }];
   const total = sum(segs.map(s => s.len)), mime = reelMime(), shots = [];
   reelCard(ctx, 'head', info);
@@ -10009,13 +10035,18 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
       if (stop()) break;
       if (s.kind === 'clip') {
         cur = await load(s.i); load(s.i + 1);
-        if (!cur) { doneSec += s.len; continue; }   // 這一段打不開：跳過
-        try { await cur.play(); } catch (e) { /* 放不了就畫停住的那一格 */ }
+        if (!cur && !s.p.photo) { doneSec += s.len; continue; }   // 這一段打不開：跳過
+        if (!s.p.photo) try { await cur.play(); } catch (e) { /* 放不了就畫停住的那一格 */ }
       }
       const t0 = performance.now(); let shot = false;
       for (;;) {
         const el = (performance.now() - t0) / 1000;
-        if (s.kind === 'clip') {
+        if (s.kind === 'clip' && s.p.photo) {
+          const k = 1 + .04 * Math.min(1, el / s.len);   // 照片慢慢放大一點點，不會像停住
+          ctx.save(); ctx.translate(REEL.w / 2, REEL.h / 2); ctx.scale(k, k); ctx.translate(-REEL.w / 2, -REEL.h / 2);
+          reelFrame(ctx, cur, cur ? cur.naturalWidth : 0, cur ? cur.naturalHeight : 0, null); ctx.restore(); reelCapDraw(ctx, s.p.cap);
+          if (el >= s.len) break;
+        } else if (s.kind === 'clip') {
           const v = cur;
           if (v.videoWidth) reelFrame(ctx, v, v.videoWidth, v.videoHeight, s.p.cap);
           if (v.currentTime >= s.p.start + s.len || v.ended || el > s.len + 2) break;
@@ -10025,7 +10056,7 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
         if (stop()) break;
         await reelNext();
       }
-      if (s.kind === 'clip') { reelDrop(cur); cur = null; }
+      if (s.kind === 'clip') { if (!s.p.photo) reelDrop(cur); cur = null; }
       doneSec += s.len;
     }
   } finally {
@@ -10033,7 +10064,7 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
     await stopped;
     stream.getTracks().forEach(t => t.stop());
     reelDrop(cur);
-    for (const l of loads) if (l) l.then(reelDrop);
+    loads.forEach((l, i) => { if (l && !parts[i].photo) l.then(reelDrop); });
   }
   if (stop()) return null;
   onProg(1);
@@ -10083,6 +10114,7 @@ function reelRow(x) {
         h('span', { class: 's' }, y.by && s ? $t('第 {0} 組', { 0: y.n + 1 }) : s ? reelSetTxt(s) : y.v.durationSec ? fmtClock(y.v.durationSec) : ' '));
     }));
     setKids(pv, c.v.thumb ? [h('img', { class: 'bg', src: c.v.thumb, alt: '' }), h('img', { class: 'fg', src: c.v.thumb, alt: '' })] : null);
+    if (c.photo) { el.classList.add('pic'); setKids(sets, x.wait ? h('p', { class: 'muted rl-wait' }, $t('影片還在{name}的裝置上，還沒傳上雲端', { name: x.wait })) : null); setKids(strip); x.url = 'pic'; x.dur = REEL.pic; x.start = 0; tm.textContent = fmtClock(REEL.pic); tEnd.textContent = ''; return; }
     setKids(strip, win, range);
     x.dur = x.dur || Number(c.v.durationSec) || null; place();
     const url = c.url || await videoUrl(c.v.id);
@@ -10118,7 +10150,7 @@ async function reelRun(date, items, who = null) {
   const on = items.filter(x => x.on && x.url);
   const sm = reelSummary(date, who);
   const info = { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: on.filter(x => x.best).length };
-  const parts = on.map(x => ({ url: x.url, start: x.start || 0, len: Math.min(REEL.seg, x.dur || REEL.seg), cap: reelCap(x) }));
+  const parts = on.map(x => x.photo ? { photo: true, img: x.vids[0].v.thumb, start: 0, len: REEL.pic, cap: reelCap(x) } : { url: x.url, start: x.start || 0, len: Math.min(REEL.seg, x.dur || REEL.seg), cap: reelCap(x) });
   const canvas = h('canvas', { 'aria-hidden': 'true' }), bar = h('i'), pct = h('div', { class: 'rl-pct', role: 'status' }, '0%');
   let stopped = false, wake = null;
   const m = openModal({ title: reelTitle(who), dismissable: false, body: h('div', { class: 'rl-making' }, h('div', { class: 'rl-frame' }, canvas), h('div', { class: 'rl-bar' }, bar), pct),
