@@ -47,7 +47,7 @@ const HELP = () => {
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
 
   // ---------- 1 阿寶還沒在練 ----------
-  let r = await C.ev(async () => { await __t.go('#/rooms'); await __t.until(() => cloud.live, 8000); await __t.frames(2); return __card('阿寶'); });
+  let r = await C.ev(async () => { await __t.go('#/rooms/r1'); await __t.until(() => cloud.live, 8000); await __t.frames(2); return __card('阿寶'); });
   check('L1 before the student trains, their card on the coach\'s room page has only 指派課表', r && r.acts.join('|') === '指派課表' && !r.href, r);
   r = await C.ev(async u => { await __t.go('#/live/' + u); await __t.until(() => document.querySelector('#main .lv-none'), 8000); return __live(); }, uidS);
   check('L2 the live page when they are not training: 阿寶 · 沒有在訓練 · 阿寶現在沒有在訓練', r.who === '阿寶' && r.badge === '沒有在訓練' && r.none === '阿寶現在沒有在訓練', r);
@@ -60,7 +60,7 @@ const HELP = () => {
   r = await C.ev(async u => { await __t.until(() => document.querySelector('#main .tr-set'), 12000); await __t.frames(2); return __live(); }, uidS);
   check('L3 within seconds the coach\'s live page shows 訓練中, 動作 1 / 2, 椅子深蹲, 準備第 1 組 · 共 3 組, the plan 8 公斤 × 10 下, a picture, and 錄影 | 上傳影片 | 寫筆記 the same width on one row',
     r.badge === '訓練中' && r.prog === '動作 1 / 2' && r.ex === '椅子深蹲' && r.big === '準備第 1 組' && r.of === '共 3 組' && r.plan === '8 公斤 × 10 下' && r.btns.join('|') === '錄影|上傳影片|寫筆記' && r.eqW, r);
-  r = await C.ev(async () => { await __t.go('#/rooms'); await __t.until(() => __card('阿寶') && __card('阿寶').href, 25000); await __t.frames(2); return __card('阿寶'); });
+  r = await C.ev(async () => { await __t.go('#/rooms/r1'); await __t.until(() => __card('阿寶') && __card('阿寶').href, 25000); await __t.frames(2); return __card('阿寶'); });
   check('L4 the room page now shows 即時看 next to 指派課表 on the student\'s card, the two the same width on one row', r && r.acts.join('|') === '即時看|指派課表' && r.eqW && r.href === '#/live/' + uidS, r);
 
   // ---------- 3 做組、休息：教練跟得上；阿寶看到「王教練在看」 ----------
@@ -117,7 +117,7 @@ const HELP = () => {
   await C.shot(`${OUT}/coach-390.png`); await C.size(1280, 900);
 
   // ---------- 7 教練離開：阿寶的「在看」消失；練完了教練看到「沒有在訓練」 ----------
-  await C.ev(async () => { await __t.go('#/rooms'); await __t.quiet(); });
+  await C.ev(async () => { await __t.go('#/rooms/r1'); await __t.quiet(); });
   r = await S.ev(async () => { await __t.until(() => __chip() === '', 15000); return { chip: __chip() }; });
   const w = await be.admin(`users/${uidS}/watch`);
   check('L12 when the coach leaves the live page, the mark is removed and 王教練在看 disappears from the student\'s screen', r.chip === '' && w.length === 0, { r, w });

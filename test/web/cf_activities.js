@@ -307,8 +307,8 @@ const TOOLS = () => {
 
   // ---------- T9 看別人的（教練看學生）：看得到、不能刪 ----------
   await A.ev(async () => { await __t.go('#/rooms'); await __t.until(() => __t.find('＋ 開一個教室')); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md);
-    await __t.until(() => __t.lastToast() === '已開了「週六班」' && [...document.querySelectorAll('.room h2')].some(x => x.textContent === '週六班'), 10000);
-    const r = [...document.querySelectorAll('.room')].find(x => x.querySelector('h2').textContent === '週六班'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r);
+    await __t.until(() => __t.lastToast() === '已開了「週六班」' && (document.querySelector('#main h1') || {}).textContent === '週六班' && document.querySelector('#main .room-inv input'), 10000);   // 開好就進到那個教室
+    const r = document.querySelector('#main'); r.querySelector('.room-inv input').value = 'bao@example.com'; await __t.click('邀請', r);
     await __t.until(() => __t.lastToast() === '已邀請 bao@example.com', 10000); });
   await B.ev(() => __signIn('b1', 'bao@example.com', '阿寶'));
   await B.ev(async () => { await __rooms(); await __t.until(() => __t.find('加入', document.querySelector('.room-invs') || undefined), 10000); await __t.click('加入', document.querySelector('.room-invs'));

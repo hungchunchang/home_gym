@@ -130,14 +130,14 @@ const b64u = s => Buffer.from(s).toString('base64url');
   const rid = await A.ev(() => cloud.rooms[0].id), bao = await be.as('b1', 'bao@example.com', '阿寶');
   const j1 = await bao.commit([{ update: 'rooms/' + rid, data: { members: { $arrayUnion: ['b1'] }, invited: { $arrayRemove: ['bao@example.com'] }, _s: { $serverTime: true } } }, { set: 'users/b1', data: { name: '阿寶', email: 'bao@example.com', photo: null, days: [], _s: { $serverTime: true } }, merge: true }]);
   await A.ev(async () => { cloud.peopleAt = 0; await cloudPeople(); await __t.go('#/rooms', 600); await __settle(); });
-  await A.reload('#/rooms'); await help(A);
+  await A.reload('#/rooms/' + rid); await help(A);   // 教室頁是一個教室一張卡片：點進去那個教室才有每個人的卡片
   const online = await A.ev(() => __now());
   net.drop = true;
   // 這裡是在看「連不上的時候，過一陣子畫面也不變」：真的要等這 2.5 秒
-  await A.reload('#/rooms'); await A.ev(HELP0); await A.ev(HELP); await sleep(2500);
+  await A.reload('#/rooms/' + rid); await A.ev(HELP0); await A.ev(HELP); await sleep(2500);
   f = await first(A); let off = await A.ev(() => ({ ...__now(), dis: [...document.querySelectorAll('#main button:not(.fam-main), #main input')].every(b => b.disabled) }));
   await A.shot(path.join(OUT, 'cf-offline-rooms-1728.png'));
-  const offSet = await A.ev(async () => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('button, input')].every(b => b.disabled) }; await __t.go('#/rooms', 400); return out; });
+  const offSet = await A.ev(async id => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('button, input')].every(b => b.disabled) }; await __t.go('#/rooms/' + id, 400); return out; }, rid);
   check('T7 offline when the page opens, having been signed in before: the page stays as it was last time (my name on the button, the classroom and its cards), nothing can be pressed, nothing turns into an error or moves',
     j1.status === 200 && online.cards === 2 && online.state === 'in' && f.state === 'loading' && f.chip === '小安' && f.cards === 2 && off.state === 'loading' && off.down === true && off.chip === '小安' && off.chipDis === true && off.cards === 2 && off.dis
     && off.h === online.h && off.tabs === online.tabs && off.roomTop === online.roomTop && off.mainTop === online.mainTop && /an@example\.com/.test(offSet.card) && /連線中…/.test(offSet.card) && offSet.dis, { j1: j1.status, online, f, off, offSet });
