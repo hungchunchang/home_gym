@@ -2112,6 +2112,56 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .big-btn, .rs-row .btn, .rs-tog { text-wrap: balance; }
 .rs-tog { width: 7rem; }
 @media (max-width: 700px) { .rs-tog { width: 6.2rem; font-size: .84rem; padding-left: .2rem; padding-right: .2rem; } }
+/* 當日影片（D51）：紀錄頁那一天、練完的畫面的「做成當日影片」；挑片段（每個動作一列：左邊直式小畫面、選第幾組、下面一條影片畫面，綠框是用的那幾秒）、做影片中、做好了 */
+.dr-go { display: grid; grid-template-columns: minmax(0, 18rem); margin: .9rem 0 .2rem; }
+.dr-frame { position: relative; aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #101512; container-type: inline-size; }
+.dr-frame > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(.55); transform: scale(1.2); }
+.dr-frame > .fg, .dr-frame > canvas, .dr-frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.dr-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.dr-row:first-child { border-top: 0; padding-top: .2rem; }
+.dr-row > .dr-frame { grid-row: 1 / 5; align-self: start; }
+.dr-row > :not(.dr-frame) { grid-column: 2; }
+.dr-row.off > :not(.dr-head) { opacity: .45; }
+.dr-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-width: 0; }
+.dr-head h3 { margin: 0; font-size: 1.15rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.dr-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0 .8rem; }
+.dr-sets .btn { display: flex; flex-direction: column; gap: .1rem; padding: .45rem .3rem; min-height: 0; line-height: 1.2; }
+.dr-sets .btn .s { font-size: .82rem; font-weight: 600; opacity: .85; }
+.dr-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #101512; touch-action: none; }
+.dr-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dr-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,244,239,.62); pointer-events: none; }
+.dr-win::before, .dr-win::after { content: ''; position: absolute; top: 50%; width: .4rem; height: 1.6rem; margin-top: -.8rem; border-radius: .2rem; background: var(--primary); }
+.dr-win::before { left: -.38rem; } .dr-win::after { right: -.38rem; }
+.dr-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.dr-strip:has(.dr-range:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.dr-time { display: grid; grid-template-columns: 1fr auto 1fr; font-size: .86rem; color: var(--ink-2); margin-top: .3rem; font-variant-numeric: tabular-nums; }
+.dr-time b { color: var(--ink); } .dr-time span:last-child { text-align: right; }
+.modal-foot.dr-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
+.modal-foot.dr-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
+.modal-foot.dr-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
+.dr-making { display: grid; grid-template-columns: minmax(0, 12rem); justify-content: center; gap: 1rem; padding: .5rem 0 1rem; }
+.dr-bar { height: .6rem; border-radius: 99px; background: var(--line); overflow: hidden; } .dr-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; }
+.dr-pct { text-align: center; font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.dr-done { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.dr-story { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
+.dr-story button { all: unset; cursor: pointer; display: grid; gap: .3rem; }
+.dr-story button:focus-visible .dr-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
+.dr-story .t { font-size: .84rem; color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; }
+.dr-story .on .dr-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .dr-go { grid-template-columns: 1fr; }
+  .dr-row { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
+  .dr-row > .dr-frame { grid-row: 1; }
+  .dr-row > .dr-sets, .dr-row > .dr-strip, .dr-row > .dr-time { grid-column: 1 / -1; }
+  .dr-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; }
+  .dr-sets .btn .s { font-size: .74rem; }
+  .dr-strip { grid-template-columns: repeat(6, 1fr); height: 3rem; } .dr-strip img:nth-child(n+7) { display: none; }
+  .dr-done { grid-template-columns: 1fr; gap: 1rem; } .dr-done > .dr-frame { width: min(15rem, 100%); justify-self: center; }
+  .dr-story { gap: .35rem; } .dr-story .t { font-size: .7rem; }
+  .modal-foot.dr-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-foot.dr-foot3 { grid-template-columns: 1fr; gap: .5rem; } .modal-foot.dr-foot3 .btn:first-child { order: 3; } .modal-foot.dr-foot3 .btn:last-child { order: -1; }
+  .modal-foot.dr-foot1 { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -2633,6 +2683,21 @@ en: {
 "收回給 {to} 的邀請": "Withdraw the invitation to {to}",
 "分享邀請連結": "Share the invitation link",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "The browser is out of storage. Export a backup in \"Settings & backup\", then delete some old videos.",
+"做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
+"・總量 {vol}": " · {vol} volume",
+"個人最佳": "Personal bests",
+"總量": "volume",
+"這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari": "This browser can't make videos. Please use the latest Chrome or Safari.",
+"當日影片": "Day video",
+"做成影片": "Make video",
+"至少要放一段影片": "Include at least one clip",
+"{name}：從第幾秒開始": "{name}: start time",
+"放進影片": "Include",
+"影片沒有做成功：": "The video couldn't be made: ",
+"重做": "Redo",
+"存到這台裝置": "Save to this device",
+"分享": "Share",
+"沒辦法分享：": "Couldn't share: ",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "Can't write to the video folder; this clip is kept in the browser for now",
 "要把這段設為「主要影片」嗎？": "Make this the main video?",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "The main video is the one that plays by default.\nOlder videos aren't deleted; you can switch back any time.",
@@ -2787,7 +2852,6 @@ en: {
 "{title}（{date} 做的）": "{title} (as done {date})",
 "訓練": "Workout",
 "{0} 個動作、{1} 組": "{0} exercises, {1} sets",
-"・總量 {vol}": " · {vol} volume",
 "存不起來": "Couldn't save",
 "課表名稱": "Plan name",
 "存成課表": "Save as plan",
@@ -2866,7 +2930,6 @@ en: {
 "去加動作": "Add exercises",
 "個動作": "exercises",
 "組做完": "sets done",
-"總量": "volume",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title} · {items} exercises, about {se} min",
 "今天做完了": "Done for today",
 "做過了": "Done",
@@ -3422,6 +3485,7 @@ en: {
 "總組數": "Total sets",
 "這次的筆記": "Notes this time",
 "則": "",
+"做成當日影片": "Make a day video",
 "筆記：": "Notes: ",
 "影片 {vid} 段": "{vid} videos",
 "聲音 {voi} 段": "{voi} recordings",
@@ -3492,7 +3556,6 @@ en: {
 "這一天沒有運動": "No exercise this day",
 "今天做到一半": "Halfway through today",
 "這一天做到一半": "Halfway through this day",
-"做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
 "，花了 {secs}": ", in {secs}",
 "；有 {left} 個沒有做": "; {left} not done",
 "；{acts}": "; {acts}",
@@ -3677,7 +3740,6 @@ en: {
 "還沒有個人最佳": "No personal bests yet",
 "刪除這一項": "Delete this one",
 "這一次的每一組": "Each set this time",
-"個人最佳": "Personal bests",
 "{weightKg} 公斤": "{weightKg} kg",
 "{what}的個人最佳": "Personal bests for {what}",
 "{name}的個人最佳": "Personal best for {name}",
@@ -4618,6 +4680,21 @@ ja: {
 "收回給 {to} 的邀請": "{to} への招待を取り消す",
 "分享邀請連結": "招待リンクを共有",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "ブラウザーの保存容量が足りません。「設定とバックアップ」でバックアップを書き出してから、古い動画をいくつか削除してください。",
+"做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
+"・總量 {vol}": "・総重量 {vol}",
+"個人最佳": "自己ベスト",
+"總量": "総重量",
+"這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari": "このブラウザでは動画を作れません。最新の Chrome か Safari を使ってください。",
+"當日影片": "今日の動画",
+"做成影片": "動画を作る",
+"至少要放一段影片": "少なくとも 1 本の動画を入れてください",
+"{name}：從第幾秒開始": "{name}：開始位置",
+"放進影片": "動画に入れる",
+"影片沒有做成功：": "動画を作れませんでした：",
+"重做": "作り直す",
+"存到這台裝置": "この端末に保存",
+"分享": "共有",
+"沒辦法分享：": "共有できませんでした：",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "動画フォルダーに書き込めないため、この動画はひとまずブラウザーに保存します",
 "要把這段設為「主要影片」嗎？": "この動画を「メイン動画」にしますか？",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "メイン動画は、ふだん最初に再生される動画です。\n古い動画は削除されず、いつでも切り替えられます。",
@@ -4772,7 +4849,6 @@ ja: {
 "{title}（{date} 做的）": "{title}（{date} の分）",
 "訓練": "トレーニング",
 "{0} 個動作、{1} 組": "{0} 種目、{1} セット",
-"・總量 {vol}": "・総重量 {vol}",
 "存不起來": "保存できませんでした",
 "課表名稱": "メニューの名前",
 "存成課表": "メニューとして保存",
@@ -4851,7 +4927,6 @@ ja: {
 "去加動作": "動作を追加する",
 "個動作": "種目",
 "組做完": "セット完了",
-"總量": "総重量",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title}・{items} 種目、約 {se} 分",
 "今天做完了": "今日は完了",
 "做過了": "実施済み",
@@ -5407,6 +5482,7 @@ ja: {
 "總組數": "合計セット数",
 "這次的筆記": "今回のノート",
 "則": "件",
+"做成當日影片": "今日の動画を作る",
 "筆記：": "ノート：",
 "影片 {vid} 段": "動画 {vid} 本",
 "聲音 {voi} 段": "音声 {voi} 件",
@@ -5477,7 +5553,6 @@ ja: {
 "這一天沒有運動": "この日は運動していません",
 "今天做到一半": "今日は途中まで",
 "這一天做到一半": "この日は途中まで",
-"做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
 "，花了 {secs}": "、{secs}",
 "；有 {left} 個沒有做": "；{left} 個はやっていません",
 "；{acts}": "；{acts}",
@@ -5662,7 +5737,6 @@ ja: {
 "還沒有個人最佳": "まだ自己ベストがありません",
 "刪除這一項": "この項目を削除",
 "這一次的每一組": "この回の各セット",
-"個人最佳": "自己ベスト",
 "{weightKg} 公斤": "{weightKg} kg",
 "{what}的個人最佳": "{what}の自己ベスト",
 "{name}的個人最佳": "{name}の自己ベスト",
@@ -9755,6 +9829,291 @@ function probeVideo(blob) {
     v.src = url;
   });
 }
+/* =====================================================================
+   當日影片（D51）：那一天每個有影片的動作挑一段（預設最重的那一組、影片中間 4 秒，可以換組、拖綠框），
+   串成一支直式短片：片頭是日期和那一天做了什麼，每段上面是動作名稱、下面是第幾組和重量 × 下數（保持個人最佳的多一個黃標），片尾是總量。
+   全部在這台裝置上做：影片照時間放到畫布上，畫布再錄成影片（MediaRecorder，跟錄影一樣的格式），不上傳、不經過伺服器。
+   ===================================================================== */
+const REEL = { w: 720, h: 1280, fps: 30, seg: 4, head: 2.5, tail: 3, bps: 4000000 };
+const reelSetTxt = s => {
+  const per = s.reps == null && s.durationSec != null ? secText(s.durationSec) : $t('{reps} 下', { reps: s.reps });
+  return s.weightKg ? `${fmtW(s.weightKg)} × ${per}` : per;
+};
+/* 那一天做完的訓練裡，有影片的動作：每一段影片記著是第幾組（n；補錄、上傳的沒有組） */
+function reelItems(date) {
+  const logs = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logHasWork(l)).sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt)));
+  if (!logs.length) return [];
+  let hold = new Map();
+  try {
+    const b = BESTS.bestsOf({ logs: canonLogs([...S.logs.values()]), activities: [], exercises: S.exercises, groupOf: EXN.bestGroupOf(S.exercises), custom: S.bests });
+    hold = BESTS.bestHolders({ ...b, strength: b.strength.map(x => ({ ...x, text: bestShow(x) })) }).strength;
+  } catch (e) { console.error(e); }
+  const out = [];
+  for (const l of logs) for (const it of l.items) {
+    if (!it.sets.length) continue;
+    const vids = [], seen = new Set();
+    it.sets.forEach((s, n) => { const v = s.videoId ? S.videos.get(s.videoId) : null; if (v && !isVoice(v) && !seen.has(v.id)) { seen.add(v.id); vids.push({ v, n }); } });
+    for (const id of it.videoIds || []) { const v = S.videos.get(id); if (v && !isVoice(v) && !isRefl(v) && !seen.has(id)) { seen.add(id); vids.push({ v, n: null }); } }
+    if (!vids.length) continue;
+    vids.sort((a, b) => (a.n == null ? 1e9 : a.n) - (b.n == null ? 1e9 : b.n) || String(a.v.recordedAt).localeCompare(String(b.v.recordedAt)));
+    /* 預設：最重的那一組（一樣重的取後面那一組；沒有重量的比下數）；都沒有組的取最後錄的 */
+    const score = x => { const s = x.n == null ? null : it.sets[x.n]; return s ? (Number(s.weightKg) || 0) * 1e4 + (Number(s.reps) || Number(s.durationSec) || 0) : -1; };
+    let pick = 0; vids.forEach((x, i) => { if (score(x) >= score(vids[pick])) pick = i; });
+    const best = hold.get(BESTS.strengthKey(l.id, EXN.canonId(it.exerciseId, S.exercises))) || null;
+    out.push({ log: l, it, vids, pick, start: null, dur: null, on: true, best: !!best });
+  }
+  return out;
+}
+const reelBigSet = it => { const ws = it.sets.filter(s => !s.warm); return ws.length ? ws.reduce((a, s) => ((Number(s.weightKg) || 0) > (Number(a.weightKg) || 0) ? s : a), ws[ws.length - 1]) : it.sets[it.sets.length - 1]; };
+/* 一段的字幕：上面動作名稱，下面兩行「第 3 組」「10 公斤 × 8 下」 */
+const reelCap = x => { const c = x.vids[x.pick], s = c.n != null ? x.it.sets[c.n] : reelBigSet(x.it); return { top: x.it.name, bot: [c.n != null ? $t('第 {0} 組', { 0: c.n + 1 }) : '', reelSetTxt(s)].filter(Boolean), pb: x.best }; };
+function reelSummary(date) {
+  const did = [...S.logs.values()].filter(l => l.date === date && l.status === 'done' && logHasWork(l)).flatMap(l => l.items).filter(i => i.sets.length);
+  const vol = volOf(did.flatMap(i => i.sets));
+  return { vol, sub: $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.filter(x => !x.warm).length)), 2: vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '', 3: '', 4: '' }) };
+}
+const reelDateTxt = date => { const d = toDate(date); return LANG === 'zh' ? `${d.getMonth() + 1}/${d.getDate()}（${wdWeek(d)}）` : intlDate(d, { month: 'numeric', day: 'numeric', weekday: 'short' }); };
+/* 影片載好、跳到 at 秒（拿不到就 null） */
+function reelVideo(url, at = 0) {
+  return new Promise(res => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+    let done = false; const end = ok => { if (done) return; done = true; clearTimeout(t); res(ok ? v : null); };
+    const t = setTimeout(() => end(false), 15000);
+    v.onloadeddata = () => { const d = isFinite(v.duration) ? v.duration : 0; const a = Math.max(0, Math.min(at, Math.max(0, d - .05))); if (Math.abs(v.currentTime - a) < .01) end(true); else v.currentTime = a; };
+    v.onseeked = () => end(true);
+    v.onerror = () => end(false);
+    v.src = url;
+  });
+}
+const reelSeek = (v, at) => new Promise(res => { if (Math.abs(v.currentTime - at) < .01) return res(); const t = setTimeout(res, 4000); v.onseeked = () => { clearTimeout(t); res(); }; v.currentTime = at; });
+function reelDrop(v) { if (!v) return; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* 沒關係 */ } }
+
+/* ---------- 畫布上畫一格 ---------- */
+const reelFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+function reelLines(ctx, text, max) {
+  if (ctx.measureText(text).width <= max) return [text];
+  const words = /\s/.test(text.trim()) ? text.split(/(\s+)/) : [...text], out = [];
+  let line = '';
+  for (const w of words) { const t = line + w; if (line && ctx.measureText(t).width > max) { out.push(line.trim()); line = w.trimStart(); } else line = t; }
+  if (line.trim()) out.push(line.trim());
+  return out;
+}
+function reelText(ctx, text, x, y, px, { max = REEL.w * .88, weight = 800, color = '#fff', shadow = true, up = false } = {}) {
+  ctx.font = `${weight} ${px}px ${reelFont()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color;
+  ctx.shadowColor = shadow ? 'rgba(0,0,0,.8)' : 'transparent'; ctx.shadowBlur = shadow ? px * .3 : 0; ctx.shadowOffsetY = shadow ? 2 : 0;
+  const lines = reelLines(ctx, text, max), lh = px * 1.25;
+  const y0 = up ? y - (lines.length - 1) * lh : y;
+  lines.forEach((l, i) => ctx.fillText(l, x, y0 + i * lh));
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  return lines.length * lh;
+}
+function reelPill(ctx, text, cx, cy, px) {
+  ctx.font = `800 ${px}px ${reelFont()}`;
+  const w = ctx.measureText(text).width + px * 1.3, hh = px * 1.6;
+  ctx.fillStyle = '#f5c542'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - w / 2, cy - hh / 2, w, hh, hh / 2); else ctx.rect(cx - w / 2, cy - hh / 2, w, hh); ctx.fill();
+  ctx.fillStyle = '#2b2100'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy + px * .05); ctx.textBaseline = 'alphabetic';
+}
+let reelSmall = null;
+function reelFrame(ctx, src, sw, sh, cap) {
+  const W = REEL.w, H = REEL.h;
+  /* 後面：同一格放大蓋滿、糊掉、變暗（先畫到很小的畫布再放大，每個瀏覽器都糊得起來）；前面：整格放進來，不裁切 */
+  if (!reelSmall) { reelSmall = document.createElement('canvas'); reelSmall.width = 27; reelSmall.height = 48; }
+  const sc = reelSmall.getContext('2d'), k = Math.max(27 / sw, 48 / sh);
+  sc.drawImage(src, (27 - sw * k) / 2, (48 - sh * k) / 2, sw * k, sh * k);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(reelSmall, 0, 0, W, H); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, H);
+  const f = Math.min(W / sw, H / sh), dw = sw * f, dh = sh * f;
+  ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  if (!cap) return;
+  reelText(ctx, cap.top, W / 2, H * .085, 64);
+  let y = H * .915;
+  if (cap.pb) { reelPill(ctx, $t('個人最佳'), W / 2, y - 6, 34); y -= 78; }
+  const px = 56, lh = px * 1.25;
+  [...cap.bot].reverse().forEach(t => { const n = reelText(ctx, t, W / 2, y, px, { up: true }); y -= n + (lh - px) ; });
+}
+function reelCard(ctx, kind, info) {
+  const W = REEL.w, H = REEL.h, g = ctx.createLinearGradient(0, 0, W * .6, H);
+  g.addColorStop(0, '#0f6b58'); g.addColorStop(1, '#0a4f41'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (kind === 'head') {
+    ctx.font = `900 96px ${reelFont()}`; let px = 96; while (px > 48 && ctx.measureText(info.date).width > W * .86) { px -= 4; ctx.font = `900 ${px}px ${reelFont()}`; }
+    reelText(ctx, info.date, W / 2, H * .46, px, { weight: 900, shadow: false });
+    reelText(ctx, info.sub, W / 2, H * .46 + 90, 42, { weight: 700, shadow: false, max: W * .8 });
+  } else {
+    if (info.vol) {
+      reelText(ctx, $t('總量'), W / 2, H * .36, 46, { weight: 700, shadow: false });
+      const t = `${volNum(info.vol)} ${wUnitText()}`; ctx.font = `900 140px ${reelFont()}`; let px = 140; while (px > 60 && ctx.measureText(t).width > W * .88) { px -= 6; ctx.font = `900 ${px}px ${reelFont()}`; }
+      reelText(ctx, t, W / 2, H * .36 + 40 + px, px, { weight: 900, shadow: false });
+    } else reelText(ctx, info.sub, W / 2, H * .45, 52, { weight: 800, shadow: false, max: W * .8 });
+    if (info.pbs) reelPill(ctx, `${$t('個人最佳')} × ${info.pbs}`, W / 2, H * .62, 40);
+    reelText(ctx, 'HomeGym', W / 2, H * .94, 34, { weight: 800, shadow: false, color: 'rgba(255,255,255,.75)' });
+  }
+}
+function reelMime() {
+  const cands = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  return cands.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+}
+const reelOk = () => typeof MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream;
+const reelNext = () => new Promise(r => requestAnimationFrame(() => r()));
+/* 做一支：parts 每一段 { url, start, len, cap }；回傳 { blob, mime, shots: [{ at, src }] }，取消了回傳 null */
+async function reelMake(parts, info, { canvas, onProg, stop }) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = REEL.w; canvas.height = REEL.h;
+  /* 影片一段一段開：放這一段的時候先開下一段（手機上同時開太多支影片會不夠力） */
+  const loads = parts.map(() => null), load = i => i < parts.length ? (loads[i] = loads[i] || reelVideo(parts[i].url, parts[i].start)) : null;
+  const first = await load(0);
+  if (stop() || !first) { reelDrop(first); return null; }
+  const segs = [{ kind: 'head', len: REEL.head }, ...parts.map((p, i) => ({ kind: 'clip', len: p.len, p, i })), { kind: 'tail', len: REEL.tail }];
+  const total = sum(segs.map(s => s.len)), mime = reelMime(), shots = [];
+  reelCard(ctx, 'head', info);
+  const stream = canvas.captureStream(REEL.fps);
+  const rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: REEL.bps });
+  const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => { rec.onstop = r; });
+  rec.start(500);
+  let doneSec = 0, cur = null;
+  try {
+    for (const s of segs) {
+      if (stop()) break;
+      if (s.kind === 'clip') {
+        cur = await load(s.i); load(s.i + 1);
+        if (!cur) { doneSec += s.len; continue; }   // 這一段打不開：跳過
+        try { await cur.play(); } catch (e) { /* 放不了就畫停住的那一格 */ }
+      }
+      const t0 = performance.now(); let shot = false;
+      for (;;) {
+        const el = (performance.now() - t0) / 1000;
+        if (s.kind === 'clip') {
+          const v = cur;
+          if (v.videoWidth) reelFrame(ctx, v, v.videoWidth, v.videoHeight, s.p.cap);
+          if (v.currentTime >= s.p.start + s.len || v.ended || el > s.len + 2) break;
+        } else { reelCard(ctx, s.kind, info); if (el >= s.len) break; }
+        if (!shot && el >= Math.min(s.len / 2, 1.2)) { shot = true; try { shots.push({ at: doneSec, src: canvas.toDataURL('image/jpeg', .7) }); } catch (e) { shots.push({ at: doneSec, src: null }); } }
+        onProg(Math.min(1, (doneSec + Math.min(el, s.len)) / total));
+        if (stop()) break;
+        await reelNext();
+      }
+      if (s.kind === 'clip') { reelDrop(cur); cur = null; }
+      doneSec += s.len;
+    }
+  } finally {
+    if (rec.state !== 'inactive') rec.stop();
+    await stopped;
+    stream.getTracks().forEach(t => t.stop());
+    reelDrop(cur);
+    for (const l of loads) if (l) l.then(reelDrop);
+  }
+  if (stop()) return null;
+  onProg(1);
+  const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+  return { blob: new Blob(chunks, { type }), mime: type, shots };
+}
+
+/* ---------- 挑片段的視窗 ---------- */
+async function openDayReel(date, keep = null) {
+  const items = keep || reelItems(date);
+  if (!items.length) return;
+  if (!reelOk()) { toast($t('這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari'), 'err', 6000); return; }
+  const rows = items.map(x => reelRow(x));
+  const m = openModal({ title: $t('當日影片'), wide: true, body: h('div', null, rows.map(r => r.el)), onClose: () => rows.forEach(r => r.drop()),
+    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('做成影片'), async () => {
+      const on = items.filter(x => x.on && x.url);
+      if (!on.length) { toast($t('至少要放一段影片'), 'err'); return; }
+      m.close();
+      reelRun(date, items);
+    })] });
+  m.foot.classList.add('dr-foot'); eqFit(m.foot);
+}
+function reelRow(x) {
+  const pv = h('div', { class: 'dr-frame' }), strip = h('div', { class: 'dr-strip' }), win = h('div', { class: 'dr-win' });
+  const tm = h('b'), tEnd = h('span'), sets = h('div', { class: 'dr-sets' });
+  const range = h('input', { class: 'dr-range', type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': $t('{name}：從第幾秒開始', { name: x.it.name }) });
+  const chk = h('input', { type: 'checkbox', checked: x.on });
+  const el = h('div', { class: 'dr-row' + (x.on ? '' : ' off') }, pv,
+    h('div', { class: 'dr-head' }, h('h3', null, x.it.name), h('label', { class: 'check' }, chk, h('span', null, $t('放進影片')))),
+    sets, strip, h('div', { class: 'dr-time' }, h('span', null, '0:00'), tm, tEnd));
+  chk.onchange = () => { x.on = chk.checked; el.classList.toggle('off', !x.on); };
+  let token = 0, probe = null;
+  const place = () => {
+    const d = x.dur || 0, len = Math.min(REEL.seg, d || REEL.seg), st = Math.max(0, Math.min(x.start || 0, Math.max(0, d - len)));
+    if (x.start != null) x.start = st;
+    win.style.left = d ? (st / d * 100) + '%' : '0'; win.style.width = d ? (len / d * 100) + '%' : '100%';
+    tm.textContent = `${fmtClock(st)} – ${fmtClock(st + len)}`; tEnd.textContent = fmtClock(d);
+  };
+  range.oninput = () => { x.start = Number(range.value) || 0; place(); };
+  const paint = async () => {
+    const my = ++token, c = x.vids[x.pick];
+    setKids(sets, x.vids.map((y, i) => {
+      const s = y.n != null ? x.it.sets[y.n] : null;
+      return h('button', { class: 'btn ' + (i === x.pick ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(i === x.pick), onclick: () => { if (x.pick === i) return; x.pick = i; x.start = null; x.dur = null; paint(); } },
+        h('span', null, y.n != null ? $t('第 {0} 組', { 0: y.n + 1 }) : fmtTime(y.v.recordedAt)), h('span', { class: 's' }, s ? reelSetTxt(s) : y.v.durationSec ? fmtClock(y.v.durationSec) : ' '));
+    }));
+    setKids(pv, c.v.thumb ? [h('img', { class: 'bg', src: c.v.thumb, alt: '' }), h('img', { class: 'fg', src: c.v.thumb, alt: '' })] : null);
+    setKids(strip, win, range);
+    x.dur = x.dur || Number(c.v.durationSec) || null; place();
+    const url = await videoUrl(c.v.id);
+    if (my !== token) return;
+    x.url = url;
+    if (!url) { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); return; }
+    chk.disabled = false;
+    reelDrop(probe); probe = await reelVideo(url, 0);
+    if (my !== token || !probe) return;
+    if (!isFinite(probe.duration)) { await reelSeek(probe, 1e7); await reelSeek(probe, 0); if (my !== token) return; }   // 瀏覽器錄的 webm 一開始不知道多長：跳到最後一次就知道了
+    const d = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : x.dur || REEL.seg;
+    x.dur = d;
+    if (x.start == null) x.start = Math.max(0, d / 2 - REEL.seg / 2);
+    range.max = String(Math.max(0, d - Math.min(REEL.seg, d))); range.value = String(x.start); place();
+    /* 一條影片畫面：平均取 10 格 */
+    const cw = 96, ch = Math.round(cw * (probe.videoHeight || 16) / (probe.videoWidth || 9)) || 96, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const imgs = [];
+    for (let i = 0; i < 10; i++) {
+      await reelSeek(probe, Math.min(d - .05, (i + .5) * d / 10));
+      if (my !== token) return;
+      try { cv.getContext('2d').drawImage(probe, 0, 0, cw, ch); imgs.push(h('img', { src: cv.toDataURL('image/jpeg', .6), alt: '' })); } catch (e) { imgs.push(h('img', { alt: '' })); }
+      setKids(strip, imgs, win, range);
+    }
+    if (!c.v.thumb) { const t = imgs[4] && imgs[4].getAttribute('src'); if (t) setKids(pv, h('img', { class: 'bg', src: t, alt: '' }), h('img', { class: 'fg', src: t, alt: '' })); }
+    reelDrop(probe); probe = null;
+  };
+  paint();
+  return { el, drop: () => { token++; reelDrop(probe); probe = null; } };
+}
+/* ---------- 做影片中 → 做好了 ---------- */
+async function reelRun(date, items) {
+  const on = items.filter(x => x.on && x.url);
+  const sm = reelSummary(date);
+  const info = { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: on.filter(x => x.best).length };
+  const parts = on.map(x => ({ url: x.url, start: x.start || 0, len: Math.min(REEL.seg, x.dur || REEL.seg), cap: reelCap(x) }));
+  const canvas = h('canvas', { 'aria-hidden': 'true' }), bar = h('i'), pct = h('div', { class: 'dr-pct', role: 'status' }, '0%');
+  let stopped = false, wake = null;
+  const m = openModal({ title: $t('當日影片'), dismissable: false, body: h('div', { class: 'dr-making' }, h('div', { class: 'dr-frame' }, canvas), h('div', { class: 'dr-bar' }, bar), pct),
+    actions: [B('btn-line btn-lg', $t('取消'), () => { stopped = true; m.close(); })] });
+  m.foot.classList.add('dr-foot1');
+  try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { wake = null; }
+  let out = null;
+  try { out = await reelMake(parts, info, { canvas, stop: () => stopped, onProg: p => { const t = Math.round(p * 100) + '%'; bar.style.width = t; if (pct.textContent !== t) pct.textContent = t; } }); }
+  catch (e) { console.error(e); if (!stopped) toast($t('影片沒有做成功：') + ((e && e.message) || e), 'err', 6000); }
+  finally { try { if (wake) wake.release(); } catch (e) { /* 沒關係 */ } }
+  m.close();
+  if (!out || stopped) return;
+  reelDone(date, items, out, info);
+}
+function reelDone(date, items, out, info) {
+  const url = URL.createObjectURL(out.blob), ext = /mp4/.test(out.mime) ? 'mp4' : 'webm';
+  const name = `HomeGym-${date}.${ext}`, file = typeof File !== 'undefined' ? new File([out.blob], name, { type: out.mime }) : null;
+  const canShare = !!(file && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
+  const vid = h('video', { src: url, controls: true, playsinline: '', preload: 'metadata', 'aria-label': $t('當日影片') });
+  const marks = out.shots.map((s, i) => h('button', { type: 'button', 'aria-label': fmtClock(s.at), onclick: () => { vid.currentTime = s.at + .05; vid.play().catch(() => {}); } },
+    h('div', { class: 'dr-frame' }, s.src ? h('img', { class: 'fg', src: s.src, alt: '' }) : null), h('div', { class: 't' }, fmtClock(s.at))));
+  vid.ontimeupdate = () => { let k = 0; out.shots.forEach((s, i) => { if (vid.currentTime + .05 >= s.at) k = i; }); marks.forEach((b, i) => b.classList.toggle('on', i === k)); };
+  const m = openModal({ title: $t('當日影片'), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
+    body: h('div', { class: 'dr-done' }, h('div', { class: 'dr-frame' }, vid), h('div', { class: 'dr-story' }, marks)),
+    actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items); }),
+      B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
+      canShare ? B('btn-primary btn-lg', $t('分享'), async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } }) : null] });
+  m.foot.classList.add(canShare ? 'dr-foot3' : 'dr-foot'); eqFit(m.foot);
+  if (marks[0]) marks[0].classList.add('on');
+}
 /* 一次訓練的心得影片（kind: 'reflection'）：不屬於哪一個動作（exerciseId 是 null），用 logId 找；在影片資料夾裡放在「心得」 */
 const REFL_DIR = { name: $t('心得') };
 const isRefl = v => !!v && v.kind === 'reflection';
@@ -13393,6 +13752,7 @@ function viewTrain(root, logId) {
       h('div', { class: 'tiles' },
         Tile($t('訓練時間'), fmtSpan(dur)), Tile($t('完成的動作'), `${did.length} / ${log.items.length}`, $t('個')),
         Tile($t('總組數'), sum(log.items.map(i => i.sets.length)), $t('組')), Tile($t('這次的筆記'), sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), $t('則'))),
+      reelItems(log.date).length ? h('div', { class: 'dr-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
       h('div', { class: 'card sec' }, h('h2', null, $t('今天做了什麼')), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         c.vid ? h('span', { class: 'badge good' }, $t('影片 {vid} 段', { vid: c.vid })) : null, c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
@@ -14153,7 +14513,8 @@ function viewStats(root) {
         sub = $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.filter(x => !x.warm).length)), 2: (vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '') + (secs >= 60 ? $t('，花了 {secs}', { secs: fmtSpan(secs) }) : ''), 3: left ? $t('；有 {left} 個沒有做', { left }) : '', 4: acts.length ? $t('；{acts}', { acts: actsText(acts) }) : '' });
       }
       const byCoach = [...new Set(work.filter(l => l.coach).map(logCoachName))];   // 教練幫忙記的（D48）：標題下面那一行後面標出來
-      setKids(head, big('', title, byCoach.length ? [sub, ' ', ...byCoach.map(n => h('span', { class: 'badge blue' }, $t('{name}記的', { name: n })))] : sub), coachLogRow(date, work));
+      setKids(head, big('', title, byCoach.length ? [sub, ' ', ...byCoach.map(n => h('span', { class: 'badge blue' }, $t('{name}記的', { name: n })))] : sub), coachLogRow(date, work),
+        !ro && reelItems(date).length ? h('div', { class: 'dr-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(date))) : null);
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
       const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
       const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,
