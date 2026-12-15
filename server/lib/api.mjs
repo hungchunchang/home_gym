@@ -5,6 +5,7 @@ import { authenticate, openSession, closeSession, createToken, listTokens, delet
 import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
 import { videoRoute, coachVideoRoute, studentVideoRoute } from './videos.mjs';
+import { stravaRoute } from './strava.mjs';
 import { HttpError, err, json, jsonText, errorResponse, internalError, requestLang, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
 
 const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
@@ -18,9 +19,12 @@ async function signedIn(request, env) {
 const onlyCookie = user => { if (user.via !== 'cookie') throw err('permission-denied', '這件事要在網頁上登入之後才能做。'); };
 const notFound = () => err('not-found', '沒有這個網址。');
 
-async function dispatch(request, env, url) {
+async function dispatch(request, env, url, ctx) {
   const path = url.pathname, method = request.method;
   const is = (m, p) => method === m && path === p;
+
+  // 連結 Strava（strava.mjs）
+  if (path.startsWith('/auth/strava/') || path === '/api/strava' || path.startsWith('/api/strava/')) { const r = await stravaRoute(request, env, url, ctx); if (r) return r; throw notFound(); }
 
   if (is('GET', '/auth/google/start')) return googleStart(request, env, url);
   if (is('GET', '/auth/google/callback')) return googleCallback(request, env, url);
@@ -89,10 +93,10 @@ async function dispatch(request, env, url) {
 }
 
 /** /auth/* 和 /api/* 的請求在這裡處理；其他的回傳 null */
-export async function route(request, env) {
+export async function route(request, env, ctx) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/auth/')) return null;
-  try { return await dispatch(request, env, url); }
+  try { return await dispatch(request, env, url, ctx); }
   catch (e) {
     const lang = requestLang(request);   // 錯誤訊息的語言（D23）
     if (e instanceof HttpError) return errorResponse(e, lang);

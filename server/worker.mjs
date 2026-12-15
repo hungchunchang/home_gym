@@ -1,5 +1,5 @@
 // 運動筆記放在 Cloudflare Workers 上的那一支程式。
-//   /auth/*、/api/*   登入和資料（server/lib/api.mjs）
+//   /auth/*、/api/*   登入和資料（server/lib/api.mjs）；連結 Strava 的 /auth/strava/*、/api/strava*（server/lib/strava.mjs）
 //   /mcp、/authorize、/token、/register、/.well-known/*、/api/connect/*、/api/grants
 //                     給 AI 應用程式連進來的連接器（server/lib/connect.mjs）
 //   其他              網頁本身（_site/ 裡的靜態檔案，env.ASSETS）
@@ -9,6 +9,7 @@
 //   ASSETS                靜態檔案
 //   GOOGLE_CLIENT_ID      Google 登入的用戶端 ID（用 wrangler secret put 設，不寫在檔案裡）
 //   GOOGLE_CLIENT_SECRET  Google 登入的用戶端密碼（同上）
+//   STRAVA_CLIENT_ID、STRAVA_CLIENT_SECRET、STRAVA_VERIFY_TOKEN（、STRAVA_SUBSCRIPTION_ID）  連結 Strava（server/lib/strava.mjs；都用 wrangler secret put 設，沒設就沒有這個功能）
 //   TIMEZONE              「今天」用哪個時區算（預設 Asia/Taipei）
 //   DEV_LOGIN             '1' 的時候開測試用的登入（只在這台電腦上才認；正式的不要設）
 //   MUSE_CHALLENGE        Muse 驗證網站用的代碼（公開的，網址上本來就看得到；逗號分開可以放好幾個）

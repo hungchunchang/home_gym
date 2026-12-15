@@ -16,6 +16,7 @@ const SUITES = [
   { name: 'server', file: 'server.js', what: '伺服器（server/dev.mjs、worker.mjs）' },
   { name: 'rules', file: 'rules.js', what: '存取規則（/api/read、/api/commit）' },
   { name: 'cli', file: 'cli.js', what: '指令列工具（cli/home-gym.mjs）' },
+  { name: 'strava', file: 'strava.mjs', what: '連結 Strava（假的 Strava）' },
   { name: 'connect', file: 'connect.js', what: 'AI 連接器（OAuth、/mcp、每個工具）' },
   { name: 'workerd', file: 'workerd.js', what: '連接器在 workerd 裡（空的資料庫）' },
   { name: 'workerd-migrate', file: 'workerd.js', args: ['--migrate'], what: '連接器在 workerd 裡（先套 migrations）' },
