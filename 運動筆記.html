@@ -745,6 +745,15 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-live i { display: block; width: .6rem; height: .6rem; border-radius: 50%; background: #ff4b3e; }
 .rs-pip.off { display: grid; place-items: center; color: #cfd6d2; background: #2b3330; }
 .rs-pip.off .ic { width: 40px; height: 40px; }
+/* 鏡頭自動計次：整個框是自己的鏡頭畫面（左右相反，像照鏡子）和骨架，右上角大字「7 / 10」，看不到整個人的時候下面一個黃色提示 */
+.vp-stage:has(.ac-view) .vp-illus-cap { visibility: hidden; }
+.ac-view { position: absolute; inset: 0; background: #26302c; overflow: hidden; }
+.ac-cam { position: absolute; inset: 0; transform: scaleX(-1); }
+.ac-cam video, .ac-cam canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ac-n { position: absolute; top: .5rem; right: 1rem; color: #fff; font-weight: 900; line-height: 1; text-shadow: 0 4px 24px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ac-n b { font-size: clamp(3.5rem, 9vw, 7rem); }
+.ac-n span { font-size: clamp(1.5rem, 3vw, 2.4rem); opacity: .8; }
+.ac-lost { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: #f5c451; color: #1d1d1d; font-weight: 800; padding: .45rem 1.1rem; border-radius: 1.3rem; white-space: nowrap; }
 .rs-nocam { flex: 1 1 auto; min-width: 0; background: rgba(255,255,255,.96); border-radius: .85rem; padding: .7rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem .9rem; flex-wrap: wrap; box-shadow: 0 4px 18px rgba(0,0,0,.2); pointer-events: auto; }
 .rs-nocam b { font-size: 1.1rem; }
 .rs-clip { position: absolute; inset: 0; background: #26302c; display: grid; }
@@ -792,6 +801,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 @media (max-width: 700px) {
   .rs-pin, .rs-top { height: auto !important; }   /* 手機上上下排：不用對齊做的時候的位置 */
   .rs-tog { width: 5.4rem; font-size: .88rem; }
+  .rs-acts { flex-wrap: wrap; }   /* 英文、日文的「和上次比｜慢動作｜刪掉」一排放不下：換行，不要超出畫面 */
   .rs-tog .ic { width: 26px; height: 26px; }
   .rs-row > .big-btn { padding: .4rem .7rem; font-size: clamp(1.25rem, 3.8vh, 1.6rem); }
   .rs-pin .rest-card .set-row { flex-wrap: wrap; gap: .3rem .6rem; }
@@ -3417,6 +3427,8 @@ en: {
 "找不到這次訓練。": "Can't find this workout.",
 "先停在這裡": "Pause here",
 "全部動作": "All exercises",
+"鏡頭自動計次載入不了": "Auto count could not load",
+"自動計次": "Auto count",
 "錄影中": "Recording",
 "錄這一組": "Record this set",
 "我上次錄的": "My last recording",
@@ -3430,6 +3442,7 @@ en: {
 "共 {0} 組熱身": "{0} warm-up sets",
 "看文字說明": "Read the instructions",
 "相機沒有打開": "The camera isn't on",
+"看不到全身": "Whole body not in view",
 "上次": "Last time",
 "估計最大": "Est. max",
 "排法": "Set scheme",
@@ -3473,6 +3486,7 @@ en: {
 "已經刪掉了": "Deleted",
 "不等了，": "Don't wait, ",
 "第 {n} 組做完了，休息一下": "Set {n} done. Take a rest",
+"鏡頭數到這一組做了": "The camera counted",
 "剛剛這一組做了": "The set you just did",
 "多休息 15 秒": "Rest 15 s more",
 "剩下的不做了，結束這個動作": "Skip the rest; finish this exercise",
@@ -5433,6 +5447,8 @@ ja: {
 "找不到這次訓練。": "このトレーニングが見つかりません。",
 "先停在這裡": "ここで中断",
 "全部動作": "すべての動作",
+"鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
+"自動計次": "自動カウント",
 "錄影中": "録画中",
 "錄這一組": "このセットを撮る",
 "我上次錄的": "前回撮ったもの",
@@ -5446,6 +5462,7 @@ ja: {
 "共 {0} 組熱身": "ウォームアップ {0} セット",
 "看文字說明": "説明を読む",
 "相機沒有打開": "カメラがオンになっていません",
+"看不到全身": "全身が映っていません",
 "上次": "前回",
 "估計最大": "推定最大",
 "排法": "セットの組み方",
@@ -5489,6 +5506,7 @@ ja: {
 "已經刪掉了": "削除しました",
 "不等了，": "待たずに",
 "第 {n} 組做完了，休息一下": "{n} セット目が終わりました。ひと休みしましょう",
+"鏡頭數到這一組做了": "カメラが数えたセット",
 "剛剛這一組做了": "今やったセット",
 "多休息 15 秒": "あと 15 秒休む",
 "剩下的不做了，結束這個動作": "残りはやらずに、この動作を終える",
@@ -11136,6 +11154,83 @@ function createSetCam(onChange) {
   };
   return C;
 }
+/* 鏡頭自動計次（D53）：深蹲、伏地挺身、硬舉。在這台裝置上用 MediaPipe 找出身體的點、算關節的角度，彎下去再回來算一下；畫面不會上傳。
+   第一次用的時候從 jsDelivr 下載程式、從 Google 下載模型（之後瀏覽器會留著）。
+   每一種動作看一個關節：深蹲看膝蓋（髖–膝–踝）、伏地挺身看手肘（肩–肘–腕）、硬舉看髖（肩–髖–膝）；第四個點是「整個人有入鏡」還要看得到的。
+   角度小於 down 算彎下去、再大於 up 算回來一下（中間不算，不會因為晃動多算） */
+const POSE_VER = '1.4.0';
+const POSE_SRC = {
+  lib: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${POSE_VER}/vision_bundle.mjs`,
+  wasm: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${POSE_VER}/wasm`,
+  model: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+};
+const POSE_KINDS = {
+  squat: { re: /深蹲|蹲舉|squat|スクワット/i, sides: [[23, 25, 27, 11], [24, 26, 28, 12]], down: 115, up: 155 },
+  pushup: { re: /伏地挺身|push[- ]?ups?|腕立て|プッシュアップ/i, sides: [[11, 13, 15, 23], [12, 14, 16, 24]], down: 100, up: 150 },
+  deadlift: { re: /硬舉|deadlift|デッドリフト/i, sides: [[11, 23, 25, 27], [12, 24, 26, 28]], down: 125, up: 160 },
+};
+const POSE_BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+const poseKind = name => { const s = String(name || ''); for (const k in POSE_KINDS) if (POSE_KINDS[k].re.test(s)) return k; return null; };
+let posePromise = null;
+/* 回傳 { detect(video, t) → 33 個點（x、y 是 0–1，visibility 是看得到的把握）或 null } */
+function loadPose() {
+  if (window.__poseStub) return Promise.resolve(window.__poseStub);   // 測試用：假的偵測
+  if (!posePromise) posePromise = (async () => {
+    const src = { ...POSE_SRC, ...(window.__poseSrc || {}) };
+    const V = await import(src.lib);
+    const files = await V.FilesetResolver.forVisionTasks(src.wasm);
+    const make = delegate => V.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: src.model, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+    let lm; try { lm = await make('GPU'); } catch (e) { lm = await make('CPU'); }
+    let last = 0;
+    return { detect: (video, t) => { t = Math.max(t, last + 1); last = t; const r = lm.detectForVideo(video, t); return r && r.landmarks && r.landmarks[0] || null; } };
+  })().catch(e => { posePromise = null; throw e; });
+  return posePromise;
+}
+/* 一組的計次：push(點, 時間毫秒, 畫面寬高比) → { reps, ang（這個關節現在的角度）, seen（整個人有入鏡）, lostFor（看不到多久了）, still（停住多久了）, at（畫角度的那個關節） } */
+function repCounter(kind) {
+  const K = POSE_KINDS[kind];
+  let st = null, reps = 0, sm = null, lastSeen = null, lastRep = 0, anchor = null, stillSince = 0;
+  const ok = p => !!p && (p.visibility == null || p.visibility >= 0.5) && p.x > -0.02 && p.x < 1.02 && p.y > -0.02 && p.y < 1.02;
+  const angle = (a, b, c, ar) => {
+    const x1 = (a.x - b.x) * ar, y1 = a.y - b.y, x2 = (c.x - b.x) * ar, y2 = c.y - b.y, d = Math.hypot(x1, y1) * Math.hypot(x2, y2);
+    return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI : null;
+  };
+  const R = { reps: 0, ang: null, seen: false, lostFor: 0, still: 0, at: null };
+  R.push = (lm, t, ar) => {
+    ar = ar || 16 / 9;
+    if (lastSeen == null) lastSeen = t;
+    const good = lm ? K.sides.filter(s => s.every(i => ok(lm[i]))) : [];
+    R.seen = good.length > 0;
+    if (!R.seen) { R.lostFor = t - lastSeen; R.ang = null; R.at = null; return R; }
+    lastSeen = t; R.lostFor = 0;
+    const vis = s => s.reduce((a, i) => a + (lm[i].visibility == null ? 1 : lm[i].visibility), 0);
+    const best = good.reduce((a, s) => vis(s) > vis(a) ? s : a);
+    const angs = good.map(s => angle(lm[s[0]], lm[s[1]], lm[s[2]], ar)).filter(a => a != null);
+    if (!angs.length) return R;
+    const a = angs.reduce((x, y) => x + y, 0) / angs.length;
+    sm = sm == null ? a : sm * 0.5 + a * 0.5;
+    if (st == null) { if (sm < K.down) st = 'down'; else if (sm > K.up) st = 'up'; }
+    else if (st === 'up' && sm < K.down) st = 'down';
+    else if (st === 'down' && sm > K.up) { st = 'up'; reps++; lastRep = t; }
+    if (anchor == null || Math.abs(sm - anchor) > 12) { anchor = sm; stillSince = t; }
+    R.reps = reps; R.ang = sm; R.at = best[1]; R.up = st === 'up';
+    R.still = st === 'up' && reps ? Math.min(t - stillSince, t - lastRep) : 0;
+    return R;
+  };
+  return R;
+}
+/* 把骨架畫在跟鏡頭畫面一樣大的畫布上（畫布和影片一樣用 object-fit: cover、一樣左右相反） */
+function drawPose(cv, lm, r) {
+  const W = cv.width, H = cv.height, g = cv.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  if (!lm) return;
+  const P = i => [lm[i].x * W, lm[i].y * H], s = Math.max(2, W / 260);
+  g.lineCap = 'round'; g.strokeStyle = '#7CFFB2'; g.lineWidth = s * 1.6;
+  for (const [a, b] of POSE_BONES) { g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); }
+  g.fillStyle = '#fff';
+  for (const i of new Set(POSE_BONES.flat())) { g.beginPath(); g.arc(...P(i), s * 2.2, 0, 7); g.fill(); }
+  if (r && r.at != null && r.ang != null) { g.strokeStyle = '#FFD166'; g.lineWidth = s * 1.3; g.beginPath(); g.arc(...P(r.at), s * 11, 0, 7); g.stroke(); }
+}
 /* =====================================================================
    畫面：今日訓練、課表、動作與影片
    ===================================================================== */
@@ -13342,9 +13437,12 @@ function viewTrain(root, logId) {
   /* 錄這一組：cam 是這個動作的相機（換動作就關）；clip 是剛剛那一組錄的（休息、做完的時候重播）；pending 是做到一半關掉「錄這一組」時已經錄到的那一段；
      geo 是做的時候大按鈕上面那一塊的高度和右邊那一欄的高度（重播的時候右邊照這個排，大按鈕留在原來的位置） */
   let cam = null, camFor = null, clip = null, pending = null, geo = null, elPip = null, elTog = null, paintRec = () => {};
+  /* 鏡頭自動計次：ac 是這一組正在數的（換組、換動作就停）；counted 是剛剛那一組是鏡頭數的（休息畫面寫「鏡頭數到這一組做了」） */
+  let ac = null, counted = null;
   const cur = () => { log.cursor = Math.min(Math.max(0, log.cursor | 0), log.items.length - 1); return log.items[log.cursor]; };
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
+  const autoKind = it => canRec(it) && !it.follow && it.planned.durationSec == null && it.planned.reps > 0 ? poseKind(exOf(it).name) || poseKind(it.name) : null;
   const where = () => $t('動作 {0} / {items}', { 0: log.cursor + 1, items: log.items.length });
   /* 排法和熱身組（借鏡 Iron Log）：開始一個動作前選「照課表｜反向金字塔｜增肌＋力竭」，可以加熱身組。
      估計最大重量用上次最好的一組（Epley：重量 ×（1 + 下數 / 30）），重量取到 2.5 公斤。熱身組另外記在 warmSets，不算組數、總量、個人最佳 */
@@ -13403,6 +13501,7 @@ function viewTrain(root, logId) {
     if (yp && ypFor !== it) dropYp();
     if (vp) vp.overlay();
     if (camFor && camFor !== it) dropCam();
+    if (ac && (ac.it !== it || it.phase !== 'set' || ac.t0 !== it.setStartedAt)) acStop();
     if (clip && clip.it !== it) dropClip();
     if (it.follow) drawFollow(); else if (it.phase === 'rest') drawRest(); else if (it.phase === 'wrap') drawWrap(); else drawDo();
     tick();
@@ -13420,7 +13519,32 @@ function viewTrain(root, logId) {
     if (camFor === it && it.phase === 'set' && it.setStartedAt && recWanted(it.exerciseId) && c.state === 'ready' && !c.held && !pending) { c.record(); return; }   // 相機晚一點才好（剛按「允許」）：好了就開始錄
     paintRec();
   }
-  function dropCam() { if (cam) { const c = cam; cam = null; camFor = null; c.close(); } }
+  function dropCam() { acStop(); if (cam) { const c = cam; cam = null; camFor = null; c.close(); } }
+  function acStop() { if (ac) { cancelAnimationFrame(ac.raf); ac = null; } }
+  /* 做的時候一直看：大約一秒 15 次。到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」 */
+  function acRun(it, kind, target) {
+    if (ac && ac.it === it && ac.t0 === it.setStartedAt) return ac;
+    acStop();
+    const my = ac = { it, t0: it.setStartedAt, kind, target, counter: repCounter(kind), raf: 0, last: 0, gap: 66, endAt: 0, v: null, cv: null, elN: null, elLost: null };
+    const step = () => {
+      if (ac !== my) return;
+      my.raf = requestAnimationFrame(step);
+      const t = performance.now(), v = my.v;
+      if (!my.P || !v || v.readyState < 2 || !v.videoWidth || t - my.last < my.gap) return;
+      my.last = t;
+      let lm = null; try { lm = my.P.detect(v, t); } catch (e) { /* 這一格沒算出來：當成沒看到 */ }
+      my.gap = Math.max(66, 2 * (performance.now() - t));   // 慢的裝置（沒有 GPU）算一格要比較久：少算幾格，畫面不會卡
+      const r = my.counter.push(lm, t, v.videoWidth / v.videoHeight);
+      if (my.cv) { if (my.cv.width !== v.videoWidth) { my.cv.width = v.videoWidth; my.cv.height = v.videoHeight; } drawPose(my.cv, r.seen ? lm : null, r); }
+      if (my.elN) my.elN.textContent = String(r.reps);
+      if (my.elLost) my.elLost.hidden = r.lostFor < 800;
+      if (r.reps >= my.target && r.up) { if (!my.endAt) my.endAt = t + 700; }
+      else my.endAt = 0;
+      if ((my.endAt && t >= my.endAt) || (r.reps >= 1 && (r.still >= 3000 || r.lostFor >= 3000))) { if (cur() === it && it.phase === 'set') finishSet(); }
+    };
+    loadPose().then(P => { if (ac !== my) return; my.P = P; step(); }, e => { console.warn($t('鏡頭自動計次載入不了'), e); if (ac === my) { my.fail = true; if (my.elN) my.elN.parentNode.hidden = true; } });
+    return my;
+  }
   function dropClip() { if (clip && clip.url) URL.revokeObjectURL(clip.url); clip = null; }
   function wantCam(it) { if (canRec(it) && recWanted(it.exerciseId)) { const c = camOf(it); if (c.state === 'off') c.open(); } }
   function recTog(it) { elTog = h('button', { class: 'rs-tog', type: 'button', onclick: () => togRec(it) }); return elTog; }
@@ -13429,7 +13553,7 @@ function viewTrain(root, logId) {
     const on = recWanted(it.exerciseId), c = camFor === it ? cam : null, live = on && !!c && c.state === 'recording', denied = on && !!c && c.state === 'denied';
     elTog.className = 'rs-tog' + (live ? ' live' : on ? ' on' : '');
     elTog.setAttribute('aria-pressed', String(on));
-    setKids(elTog, icon(denied ? 'camoff' : 'camera', 30, 2.2), live ? h('span', null, h('i', { class: 'rs-dot' }), $t('錄影中')) : h('span', null, $t('錄這一組')));
+    setKids(elTog, icon(denied ? 'camoff' : 'camera', 30, 2.2), autoKind(it) ? h('span', null, $t('自動計次')) : live ? h('span', null, h('i', { class: 'rs-dot' }), $t('錄影中')) : h('span', null, $t('錄這一組')));
   }
   function togRec(it) {
     const on = !recWanted(it.exerciseId);
@@ -13493,6 +13617,19 @@ function viewTrain(root, logId) {
       let band = null; elPip = null;
       if (on && c && c.state === 'denied')
         band = h('div', { class: 'rs-band' }, h('div', { class: 'rs-nocam' }, h('b', null, $t('相機沒有打開')), B('btn-line', [icon('upload', 20), $t('改用手機拍好的影片檔')], () => uploadSet(it))), h('div', { class: 'rs-pip off' }, icon('camoff', 40, 2.3)));
+      else if (on && doing && c && c.state !== 'off' && autoKind(it)) {   // 自動計次：整個框都是自己的鏡頭畫面、骨架、右上角「7 / 10」，看不到整個人的時候下面黃色提示
+        const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
+        if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
+        const cv = h('canvas', { class: 'ac-bones' });
+        const target = (tg && tg.reps) || p.reps, a = c.stream && it.setStartedAt ? acRun(it, autoKind(it), target) : null;
+        const elN = h('b', null, String(a ? a.counter.reps : 0)), elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
+        elLost.hidden = true;
+        if (c.state === 'recording') elPip = h('span', null, fmtClock((Date.now() - c.t0) / 1000));
+        band = h('div', { class: 'ac-view' }, h('div', { class: 'ac-cam' }, v, cv),
+          elPip ? h('div', { class: 'rec-badge' }, h('span', { class: 'rec-dot' }), $t('錄影中'), ' ', elPip) : null,
+          h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN, h('span', null, ` / ${target}`)), elLost);
+        if (a) { Object.assign(a, { v, cv, elN, elLost }); elN.parentNode.hidden = !!a.fail; }
+      }
       else if (on && doing && c && c.state !== 'off') {
         const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
         if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
@@ -13710,7 +13847,7 @@ function viewTrain(root, logId) {
     restLabel(n, restShort);
     const tog = canRec(it) ? recTog(it) : null;
     const row = tog ? h('div', { class: 'rs-row' }, elRestBtn, tog) : elRestBtn;
-    const card = h('div', { class: 'rest-card' }, h('b', null, $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
+    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
     const links = h('div', { class: 'tr-links' },
       B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)),
       B('btn-ghost', $t('剩下的不做了，結束這個動作'), endItemEarly));
@@ -13829,20 +13966,23 @@ function viewTrain(root, logId) {
   function finishSet() {
     const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
     const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000));
+    const got = ac && ac.it === it && ac.counter.reps > 0 ? ac.counter.reps : 0;   // 鏡頭數到的下數（有數到就用這個）
+    acStop(); counted = null;
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
     pending = null;
     if (tg && tg.warm) {   // 熱身組：另外記，不休息，直接下一組
-      (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: tg.reps, weightKg: tg.w });
+      (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: got || tg.reps, weightKg: tg.w });
       it.phase = 'ready'; save(); if (vp) vp.pause(); drawItem(); return;
     }
     it.sets.push({
       startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el,
-      reps: p.durationSec != null ? null : tg ? tg.reps : p.reps,
+      reps: p.durationSec != null ? null : got || (tg ? tg.reps : p.reps),
       durationSec: p.durationSec != null ? (p.perSide ? p.durationSec : Math.min(p.durationSec, el)) : null,
       weightKg: weightOf(it) || 0,
     });
     it.setStartedAt = null;
+    if (got) counted = { it, n: it.sets.length };
     if (take) catchClip(it, it.sets.length, take);
     it.restTotal = p.restSec; it.restEndsAt = end + p.restSec * 1000;   // 最後一組做完也一樣休息，倒數完接著下一個動作（做完了那一頁）
     if (it.sets.length >= p.sets) { it.phase = 'wrap'; it.endedAt = nowISO(); }
