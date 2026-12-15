@@ -2012,5 +2012,9 @@
  "沒有連結 Strava": "Strava was not linked",
  "要允許讀取活動才能連結 Strava": "Allow reading activities to link Strava",
  "這個 Strava 帳號已經連在別的 HomeGym 帳號": "This Strava account is already linked to another HomeGym account",
- "連結 Strava 沒有成功": "Linking Strava did not work"
+ "連結 Strava 沒有成功": "Linking Strava did not work",
+ "自動計次": "Auto count",
+ "看不到全身": "Whole body not in view",
+ "鏡頭數到這一組做了": "The camera counted",
+ "鏡頭自動計次載入不了": "Auto count could not load"
 }
