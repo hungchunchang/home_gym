@@ -247,11 +247,15 @@ test('resolvePlanExercises：items 寫的名稱，先看這份課表自己定義
   let r = N.resolvePlanExercises({ title: 'x', exercises: [{ name: 'Back Squat', new: true }], sessions: [{ title: 'a', items: [{ exerciseId: 'Back Squat', sets: 1, reps: 5 }] }] }, lib);
   assert.deepEqual([r.created, r.plan.sessions[0].items[0].exerciseId, r.matched], [[{ id: 'back-squat-2', name: 'Back Squat', key: N.ownKey('Back Squat') }], 'back-squat-2', []]);
   assert.deepEqual(N.resolvePlanExercises({ title: 'x', exercises: [{ name: 'Back Squat' }], sessions: [{ title: 'a', items: [{ exerciseId: 'Back Squat', sets: 1, reps: 5 }] }] }, lib).unresolved.map(u => u.given), ['Back Squat'], '沒寫 new 的話先問');
-  assert.ok(r.similar.some(x => x.given === 'Back Squat' && x.id === 'back-squat'));
-  // 寫得像名稱的（Squat）：比到記了這個名稱的那個動作；寫得像 id 的（squat）：就是那個 id；名稱比不到的（Back-Squat）才照網頁的規則當成 id
+  assert.ok(r.similar.some(x => x.given === 'Back Squat' && x.id === 'squat'), '同一列的三個自動算在「深蹲」底下，提醒的是它');
+  // 寫得像名稱的（Squat）：比到記了這個名稱的那個動作（它跟深蹲同一列，用本尊深蹲）；寫得像 id 的（squat）：就是那個 id；名稱比不到的（Back-Squat）才照網頁的規則當成 id
   r = N.resolvePlanExercises({ title: 'x', sessions: [{ title: 'a', items: [{ exerciseId: 'Squat', sets: 1, reps: 5 }, { exerciseId: 'squat', sets: 1, reps: 5 }, { exerciseId: 'Back-Squat', sets: 1, reps: 5 }] }] }, lib);
-  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['barbell-squat', 'squat', 'back-squat']);
-  assert.deepEqual(r.matched, [{ given: 'Squat', id: 'barbell-squat', name: '槓鈴深蹲', by: 'alias' }]);
+  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['squat', 'squat', 'back-squat']);
+  assert.deepEqual(r.matched, [{ given: 'Squat', id: 'squat', name: '深蹲', by: 'alias' }]);
+  // 標了「分開算」的，照原本的動作
+  const lib2 = lib.map(e => (e.id === 'barbell-squat' ? { ...e, apart: true } : e));
+  r = N.resolvePlanExercises({ title: 'x', sessions: [{ title: 'a', items: [{ exerciseId: 'Squat', sets: 1, reps: 5 }] }] }, lib2);
+  assert.deepEqual(r.plan.sessions[0].items.map(i => i.exerciseId), ['barbell-squat']);
   // 這份課表自己宣告的 id 最優先
   r = N.resolvePlanExercises({ title: 'x', exercises: [{ id: 'squat', name: '深蹲' }, { id: 'new-one', name: 'Squat 2' }], sessions: [{ title: 'a', items: [{ exerciseId: 'new-one', sets: 1, reps: 5 }, { exerciseId: 'squat', sets: 1, reps: 5 }] }] }, lib);
   assert.equal(r.plan.sessions[0].items.map(i => i.exerciseId).join(), 'new-one,squat');
@@ -389,17 +393,27 @@ test('紀錄、某一天、整理、個人最佳：算在同一個動作底下�
   assert.equal(s.commits.length, 0);
 });
 
-test('沒有人指到別人的時候，讀出來的跟原本一模一樣（同一批物件，沒有 loggedAs）', async () => {
-  const data = DATA(); data.exercises = data.exercises.map(e => { const { sameAs, ...rest } = e; return rest; });
+test('沒有人指到別人、同一列的也標了「分開算」的時候，讀出來的跟原本一模一樣（同一批物件，沒有 loggedAs），個人最佳也分開比', async () => {
+  const data = DATA(); data.exercises = data.exercises.map(e => { const { sameAs, ...rest } = e; return e.id === 'bs' ? { ...rest, apart: true } : rest; });
   const s = fakeSession(data), lg = await A.logs(s, { all: true });
   assert.deepEqual(lg.logs.map(l => l.items.map(i => [i.exerciseId, i.name, 'loggedAs' in i])), [[['squat', '深蹲', false], ['sit', '椅子坐站', false]], [['bs', 'Back Squat', false]]]);
   assert.equal(N.canonLogs(data.logs, data.exercises), data.logs);
   assert.equal(N.canonPlan(data.plans[0], data.exercises), data.plans[0]);
   assert.equal((await A.exercises(s)).count, 4);
-  // 深蹲和 Back Squat 在同義詞表的同一列：沒標成同一個，個人最佳也一起比
-  const bs = (await A.bests(s, {})).strength;
-  assert.equal(bs.length, 2);
-  assert.deepEqual(bs.find(x => x.ids.includes('bs')).names.slice().sort(), ['Back Squat', '深蹲']);
+  assert.equal((await A.bests(s, {})).strength.length, 3);
+});
+
+test('同義詞表同一列的動作（深蹲、Back Squat）沒標也自動算在一起：紀錄算在本尊上、原本的名稱留在 loggedAs，動作庫只列一個，個人最佳一起比', async () => {
+  const data = DATA(); data.exercises = data.exercises.map(e => { const { sameAs, ...rest } = e; return rest; });
+  const s = fakeSession(data), lg = await A.logs(s, { all: true });
+  assert.deepEqual(lg.logs.map(l => l.items.map(i => [i.exerciseId, i.name, i.loggedAs || null])), [[['squat', '深蹲', null], ['sit', '椅子坐站', null]], [['squat', '深蹲', 'Back Squat']]]);
+  assert.equal(N.anyGrouped(data.exercises), true);
+  assert.equal(N.canonId('bs', data.exercises), 'squat');
+  const r = await A.exercises(s);
+  assert.equal(r.count, 3);
+  assert.deepEqual(r.exercises.find(e => e.id === 'squat').same, [{ id: 'bs', name: 'Back Squat' }]);
+  const b = await A.bests(s, {});
+  assert.deepEqual(b.strength.map(x => [x.exerciseId, x.name, x.text, x.date, x.logId]).sort(), [['sit', '椅子坐站', '10 下', '2026-12-02', 'l1'], ['squat', '深蹲', '40 公斤 × 5 下', '2026-12-09', 'l2']]);
 });
 
 test('給 AI 的說明：算在別人底下的動作不單獨列，紀錄算在本尊上，最後多一段哪些名稱是同一個動作；沒有其他名稱的人沒有那一段', async () => {
@@ -438,7 +452,7 @@ test('這個檔案不用 Node 專有的東西，也不從別的檔案拿東西',
   const src = readFileSync(new URL('../lib/exercise-names.mjs', import.meta.url), 'utf8');
   assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), []);
   assert.ok(!/\b(process|require|Buffer|__dirname)\b|node:/.test(src));
-  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'bestGroupOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
+  assert.deepEqual(Object.keys(N).sort(), ['KEY_OK', 'MAX_ALIASES', 'MAX_NAME', 'aliasesOf', 'anyGrouped', 'baseName', 'bestGroupOf', 'candidatesFor', 'canonId', 'canonLogs', 'canonPlan', 'combinedParts', 'exercisesWithKey', 'findByName', 'hasName', 'idFromName', 'keyOf', 'libraryGroups', 'matchByName', 'normName', 'otherNamesText', 'ownKey', 'resolvePlanExercises', 'rowByKey', 'rowName', 'rowOfName', 'similarTo', 'synonymGroups', 'thesaurusRows', 'withAliases']);
 });
 
 /* ---------- 示範影片（YouTube） ---------- */
@@ -491,4 +505,56 @@ test('exerciseGuide：補上發力方向、要點、常見錯誤、呼吸；給�
   assert.equal(s.commits.length, n, '不對的時候什麼都不寫');
   const out = (await A.exercises(s)).exercises.find(e => e.id === 'squat');
   assert.deepEqual([out.force, out.cues, out.mistakes, out.breathing], [undefined, ['膝蓋對準腳尖', '背打直'], ['腳跟離地'], undefined]);
+});
+
+/* ---------- 名稱後面多寫的、好幾個動作寫在一起的、同一列自動算在一起 ---------- */
+test('baseName：拿掉後面的 max、easy max、3RM、重量、組數；不會動到 arm、climax 這種字', () => {
+  const t = ['深蹲 max', '相撲硬舉 easy max (205kg)', '臥推 3RM', '前蹲舉 5x5', '深蹲 3x5@100kg', '硬舉 200kg', 'スクワット MAX', 'bench press max', 'Arm', 'climax', 'MAX', '深蹲'];
+  assert.deepEqual(t.map(N.baseName), ['深蹲', '相撲硬舉', '臥推', '前蹲舉', '深蹲', '硬舉', 'スクワット', 'bench press', 'Arm', 'climax', 'MAX', '深蹲']);
+});
+
+test('「深蹲 max」「臥推 3RM」：對到動作庫裡的深蹲、臥推，也分在同一列', () => {
+  const lib = [ex('squat', '深蹲'), ex('bench', '臥推')];
+  assert.equal(N.findByName('深蹲 max', lib).id, 'squat');
+  assert.equal(N.findByName('臥推 3RM', lib).id, 'bench');
+  assert.equal(N.keyOf({ name: '深蹲 max' }), N.rowOfName('深蹲').key);
+  const r = N.resolvePlanExercises({ title: 'x', exercises: [{ id: 'squat-max', name: '深蹲 max' }], sessions: [{ title: 'a', items: [{ exerciseId: 'squat-max', sets: 1, reps: 1 }] }] }, lib);
+  assert.deepEqual([r.unresolved, r.created, r.plan.sessions[0].items[0].exerciseId], [[], [], 'squat']);
+});
+
+test('同一列自動算在一起：本尊是名稱在表裡最前面的；多寫了 max 的排後面；本人指過去的優先；分開算的不算進去', () => {
+  const lib = [ex('a', '背蹲舉', { createdAt: '2020-01-01' }), ex('b', '深蹲 max', { createdAt: '2020-01-02' }), ex('c', '深蹲', { createdAt: '2021-01-01' }), ex('d', '臥推')];
+  assert.deepEqual(lib.map(e => N.canonId(e.id, lib)), ['c', 'c', 'c', 'd']);
+  const apart = lib.map(e => (e.id === 'a' ? { ...e, apart: true } : e));
+  assert.deepEqual(apart.map(e => N.canonId(e.id, apart)), ['a', 'c', 'c', 'd']);
+  const pointed = [...lib, ex('e', 'Back Squat', { sameAs: 'a' })];
+  assert.deepEqual(pointed.map(e => N.canonId(e.id, pointed)), ['a', 'a', 'a', 'd', 'a']);
+  assert.equal(N.anyGrouped([ex('c', '深蹲'), ex('d', '臥推')]), false);
+  assert.equal(N.anyGrouped(lib), true);
+});
+
+test('好幾個動作寫成一個名稱：切開來問，不新建；真的是一個動作的寫 new 照建', () => {
+  const lib = [ex('squat', '深蹲')];
+  assert.deepEqual(N.combinedParts('深蹲 2RM 與地板臥推 2RM', lib), ['深蹲 2RM', '地板臥推 2RM']);
+  assert.deepEqual(N.combinedParts('腿推與雪橇', lib), ['腿推', '雪橇']);
+  assert.equal(N.combinedParts('分腿蹲／蹲跳', lib), null);
+  assert.equal(N.combinedParts('手臂和肩膀放鬆', lib), null);
+  let r = N.resolvePlanExercises({ title: 'x', exercises: [{ id: 'blk', name: '深蹲 2RM 與地板臥推 2RM' }], sessions: [{ title: 'a', items: [{ exerciseId: 'blk', sets: 1, reps: 1 }] }] }, lib);
+  assert.deepEqual(r.unresolved, [{ given: '深蹲 2RM 與地板臥推 2RM', candidates: [], parts: ['深蹲 2RM', '地板臥推 2RM'] }]);
+  r = N.resolvePlanExercises({ title: 'x', sessions: [{ title: 'a', items: [{ exerciseId: '深蹲與臥推', sets: 1, reps: 1 }] }] }, lib);
+  assert.equal(r.unresolved[0].parts.length, 2);
+  r = N.resolvePlanExercises({ title: 'x', exercises: [{ id: 'blk', name: '深蹲與臥推', new: true }], sessions: [{ title: 'a', items: [{ exerciseId: 'blk', sets: 1, reps: 1 }] }] }, lib);
+  assert.deepEqual([r.unresolved, r.created.map(c => c.name)], [[], ['深蹲與臥推']]);
+});
+
+test('set_exercise_names：自動算在一起的按 not_same 標成分開算；本尊反過來說跟別人同一個，就換別人當本尊', async () => {
+  const s = fakeSession({ exercises: [ex('squat', '深蹲'), ex('bs', '背蹲舉')] });
+  let r = await A.exerciseAlias(s, { exercise: 'bs', notSame: true });
+  assert.equal(r.changed, true);
+  assert.equal(s.one('exercises', 'bs').apart, true);
+  r = await A.exerciseAlias(s, { exercise: 'bs', sameAs: 'squat' });
+  assert.equal(s.one('exercises', 'bs').apart, undefined);
+  const s2 = fakeSession({ exercises: [ex('squat', '深蹲'), ex('bs', '背蹲舉')] });
+  r = await A.exerciseAlias(s2, { exercise: 'squat', sameAs: 'bs' });
+  assert.deepEqual(r.exercise.sameAs, { id: 'bs', name: '背蹲舉' });
 });

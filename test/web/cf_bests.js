@@ -301,8 +301,8 @@ const TOOLS = () => {
   await E.ev(async (d) => { await __seed(d); }, { exercises: SQ, logs: SQL });
   const mg = await E.ev(async () => { await __stats({ tab: 'best' }); const b = __best(), rows = b.groups.find(g => g.key === 'strength-sets').rows; await __row(rows.find(r => r.label === '深蹲').k);
     return { rows: rows.map(r => [r.label, r.text]), chips: [...document.querySelectorAll('.rsplit > .rpanel .rbest-names .chip')].map(c => c.textContent), panel: __panel() }; });
-  check('B13 深蹲 and 背蹲舉 sit in one row of the synonym table, so they share one best (75 kg × 3 from 背蹲舉) under the name used most recently; the panel lists both names and the set with the star',
-    same(mg.rows.filter(r => /蹲/.test(r[0])), [['深蹲', '75 公斤 × 3 下']]) && same(mg.chips, ['深蹲', '背蹲舉']) && mg.panel.sets.some(x => x.star && x.t.includes('3 下')), mg);
+  check('B13 深蹲 and 背蹲舉 sit in one row of the synonym table, so 背蹲舉 is counted under 深蹲 by itself: one best (75 kg × 3 from 背蹲舉) under 深蹲, no list of names (it is one exercise), and the set with the star',
+    same(mg.rows.filter(r => /蹲/.test(r[0])), [['深蹲', '75 公斤 × 3 下']]) && same(mg.chips, []) && mg.panel.sets.some(x => x.star && x.t.includes('3 下')), mg);
 
   // ---------- B14 自訂的最佳：新增（5 下最重、一次總量）、算出來跟 bests.mjs 一樣、存在 kv 的 bests、刪掉 ----------
   const cu = await E.ev(async () => {
