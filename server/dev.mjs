@@ -6,7 +6,7 @@
 //   靜態檔案      → --site 那個資料夾（/ 給 index.html）
 //   影片（R2）    → --r2 那個資料夾（每一段一個檔案，旁邊一個 .json 記型別）；不給就放在記憶體裡
 // 只聽 127.0.0.1。設定從環境變數拿：GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、TIMEZONE、DEV_LOGIN（=1 開測試用的登入）、
-// GOOGLE_AUTH_URL、GOOGLE_TOKEN_URL（測試的時候把 Google 換成假的）。
+// GOOGLE_AUTH_URL、GOOGLE_TOKEN_URL（測試的時候把 Google 換成假的）、STRAVA_CLIENT_ID、STRAVA_CLIENT_SECRET、STRAVA_VERIFY_TOKEN、STRAVA_SUBSCRIPTION_ID、STRAVA_URL（連結 Strava；STRAVA_URL 換成假的 Strava）。
 // --db 不給的話資料放在記憶體裡，關掉就沒了。每個回應會多一個 x-d1-statements：這個請求用了幾次資料庫查詢。
 
 import http from 'node:http';
@@ -129,7 +129,8 @@ export function serve({ port, site, db: file = ':memory:', r2, migrations = true
   if (migrations) migrate(db);
   const e = process.env;
   const env = { DB: db, ASSETS: openAssets(site), VIDEOS: openBucket(r2), GOOGLE_CLIENT_ID: e.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: e.GOOGLE_CLIENT_SECRET, TIMEZONE: e.TIMEZONE || 'Asia/Taipei',
-    DEV_LOGIN: e.DEV_LOGIN, GOOGLE_AUTH_URL: e.GOOGLE_AUTH_URL, GOOGLE_TOKEN_URL: e.GOOGLE_TOKEN_URL, VIDEO_MAX: e.VIDEO_MAX, VIDEO_CAP: e.VIDEO_CAP, ...extra };
+    DEV_LOGIN: e.DEV_LOGIN, GOOGLE_AUTH_URL: e.GOOGLE_AUTH_URL, GOOGLE_TOKEN_URL: e.GOOGLE_TOKEN_URL, VIDEO_MAX: e.VIDEO_MAX, VIDEO_CAP: e.VIDEO_CAP,
+    STRAVA_CLIENT_ID: e.STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET: e.STRAVA_CLIENT_SECRET, STRAVA_VERIFY_TOKEN: e.STRAVA_VERIFY_TOKEN, STRAVA_SUBSCRIPTION_ID: e.STRAVA_SUBSCRIPTION_ID, STRAVA_URL: e.STRAVA_URL, ...extra };
   const server = http.createServer(async (req, res) => {
     try {
       const host = req.headers.host || '';

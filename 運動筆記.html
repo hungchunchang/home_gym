@@ -2463,6 +2463,21 @@ en: {
 "{msg}（{code}）": "{msg} ({code})",
 "雲端回應 {status}": "The cloud replied {status}",
 "登入沒有成功": "Sign-in didn't work",
+"已連結 Strava": "Strava is linked",
+"沒有連結 Strava": "Strava was not linked",
+"要允許讀取活動才能連結 Strava": "Allow reading activities to link Strava",
+"這個 Strava 帳號已經連在別的 HomeGym 帳號": "This Strava account is already linked to another HomeGym account",
+"連結 Strava 沒有成功": "Linking Strava did not work",
+"家人和教練看不到從 Strava 來的活動": "Family and coaches do not see activities from Strava",
+"解除 Strava 連結？": "Unlink Strava?",
+"之後 Strava 的新活動不會再自動接進來。": "New activities on Strava will no longer come in by themselves.",
+"也刪掉從 Strava 來的 {n} 筆活動": "Also delete the {n} activities that came from Strava",
+"解除連結": "Unlink",
+"沒有成功，請再試一次": "That didn't work. Please try again.",
+"已解除連結": "Unlinked",
+"{0} 接到最新一筆": "Latest one came in {0}",
+"手錶與其他 App": "Watches and other apps",
+"連結 Strava": "Link Strava",
 "{d}連接": "Connected {d}",
 "今天 {0}:{1}": "Today {0}:{1}",
 " 用過": " used",
@@ -2470,7 +2485,6 @@ en: {
 "它之後就不能再用這個帳號。": "It won't be able to use this account any more.",
 "移除": "Remove",
 "沒有權限": "Not allowed",
-"沒有成功，請再試一次": "That didn't work. Please try again.",
 "已移除": "Removed",
 "AI 應用程式": "AI apps",
 "連接": "Connect",
@@ -4465,6 +4479,21 @@ ja: {
 "{msg}（{code}）": "{msg}（{code}）",
 "雲端回應 {status}": "クラウドの応答 {status}",
 "登入沒有成功": "ログインできませんでした",
+"已連結 Strava": "Strava と連携しました",
+"沒有連結 Strava": "Strava と連携しませんでした",
+"要允許讀取活動才能連結 Strava": "Strava と連携するには運動の読み取りを許可してください",
+"這個 Strava 帳號已經連在別的 HomeGym 帳號": "この Strava アカウントはほかの HomeGym アカウントと連携しています",
+"連結 Strava 沒有成功": "Strava と連携できませんでした",
+"家人和教練看不到從 Strava 來的活動": "Strava から来た運動は家族やコーチには見えません",
+"解除 Strava 連結？": "Strava との連携を解除しますか？",
+"之後 Strava 的新活動不會再自動接進來。": "これ以降、Strava の新しい運動は自動で入りません。",
+"也刪掉從 Strava 來的 {n} 筆活動": "Strava から来た {n} 件の運動も削除する",
+"解除連結": "連携を解除",
+"沒有成功，請再試一次": "うまくいきませんでした。もう一度お試しください",
+"已解除連結": "連携を解除しました",
+"{0} 接到最新一筆": "{0} に最新の 1 件",
+"手錶與其他 App": "ウォッチとほかのアプリ",
+"連結 Strava": "Strava と連携",
 "{d}連接": "{d}に接続",
 "今天 {0}:{1}": "今日 {0}:{1}",
 " 用過": " に使用",
@@ -4472,7 +4501,6 @@ ja: {
 "它之後就不能再用這個帳號。": "今後はこのアカウントを使えなくなります。",
 "移除": "外す",
 "沒有權限": "権限がありません",
-"沒有成功，請再試一次": "うまくいきませんでした。もう一度お試しください",
 "已移除": "外しました",
 "AI 應用程式": "AI アプリ",
 "連接": "接続",
@@ -8277,6 +8305,11 @@ function cloudLoginBack() {
   try { want = JSON.parse(sessionStorage.getItem('hgBack') || 'null'); sessionStorage.removeItem('hgBack'); } catch (e) { /* 沒有記到 */ }
   const bad = /[?&]login=failed(&|$)/, clean = t => t.replace(/([?&])login=failed(&|$)/, (m, a, b) => b ? a : ''), put = to => { try { history.replaceState(history.state, '', to); } catch (e) { /* 換不了就算了 */ } };
   if (bad.test(location.hash) || bad.test(location.search)) { put(location.pathname + clean(location.search) + clean(location.hash)); setTimeout(() => toast($t('登入沒有成功'), 'err', 7000), 0); return; }
+  /* 從 Strava 連結回來：#/settings?strava=ok|failed|denied|scope|taken|off，說一聲，把網址清乾淨 */
+  const sv = /^#\/settings\?strava=([a-z]+)$/.exec(location.hash);
+  if (sv) { put(location.pathname + location.search + '#/settings'); stravaAt = 0;
+    const say = { ok: [$t('已連結 Strava'), 'ok'], denied: [$t('沒有連結 Strava'), 'err'], scope: [$t('要允許讀取活動才能連結 Strava'), 'err'], taken: [$t('這個 Strava 帳號已經連在別的 HomeGym 帳號'), 'err'] }[sv[1]] || [$t('連結 Strava 沒有成功'), 'err'];
+    setTimeout(() => { toast(say[0], say[1], 7000); if (sv[1] === 'ok') cloudSoon(4000); }, 0); return; }
   if (want && typeof want.h === 'string' && want.h.length > 2 && Date.now() - want.t < 600000 && /^(#\/?)?$/.test(location.hash)) put(location.pathname + location.search + want.h);
 }
 /* ---------- 連到這個帳號的東西：指令列工具的鑰匙、AI 應用程式的授權 ----------
@@ -8299,6 +8332,54 @@ async function cloudLinksRun() {
   if (JSON.stringify(old || { uid: u.uid, tokens: [], grants: [] }) === JSON.stringify(next)) return false;
   await cloudLinksSave(next);
   return true;
+}
+/* ---------- 連結 Strava（D53；server/lib/strava.mjs） ----------
+   Garmin 手錶、Bryton 車表…傳到 Strava 的活動自動接進來。伺服器沒設定好（ready 是 false）就不畫這一格。
+   上次讀到的樣子記在這台裝置（localStorage），下次打開先照那樣畫，版面才不會跳。
+   Strava 的條款：從 Strava 來的活動只有本人看得到（家人、教練讀不到，伺服器濾掉） */
+const STRAVA_KEY = 'hgStrava';
+let stravaAt = 0;
+function stravaOf() {
+  const id = cloud.state === 'in' ? cloud.user.uid : cloud.state === 'loading' && cloud.seen ? cloud.seen.uid : null;
+  let v = null; try { v = JSON.parse(localStorage.getItem(STRAVA_KEY) || 'null'); } catch (e) { /* 讀不到就當沒有 */ }
+  return id && v && v.uid === id ? v : null;
+}
+async function stravaLoad() {
+  if (cloud.state !== 'in') return false;
+  const u = cloud.user, old = stravaOf();
+  const j = await cloudWait(cloudApi('GET', '/api/strava'));
+  if (cloud.user !== u) return false;
+  const next = { uid: u.uid, ready: j.ready === true, linked: j.linked === true, name: str(j.name).slice(0, 80), last: typeof j.last === 'number' ? j.last : null };
+  try { localStorage.setItem(STRAVA_KEY, JSON.stringify(next)); } catch (e) { /* 存不了就算了 */ }
+  return JSON.stringify(old) !== JSON.stringify(next);
+}
+const stravaCount = () => [...S.activities.values()].filter(a => a && a.source === 'strava').length;
+function stravaCard(line, off) {
+  if (cloud.state === 'in' && Date.now() - stravaAt > 30000) { stravaAt = Date.now(); stravaLoad().then(changed => { if (changed && /^#\/settings$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); }
+  const v = stravaOf();
+  if (!v || !v.ready) return null;
+  const hint = $t('家人和教練看不到從 Strava 來的活動');
+  const go = () => { location.href = '/auth/strava/start?back=' + encodeURIComponent('/#/settings'); };
+  const unlink = () => {
+    const n = stravaCount(); let purge = false;
+    const m = openModal({ title: $t('解除 Strava 連結？'),
+      body: h('div', { class: 'stack' }, h('p', { class: 'modal-msg' }, $t('之後 Strava 的新活動不會再自動接進來。')),
+        n ? h('label', { class: 'check' }, h('input', { type: 'checkbox', onchange: e => { purge = e.target.checked; } }), h('span', null, $t('也刪掉從 Strava 來的 {n} 筆活動', { n }))) : null),
+      actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-danger btn-lg', $t('解除連結'), async () => {
+        m.close();
+        try { await cloudWait(cloudApi('POST', '/api/strava/unlink', { purge })); }
+        catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); return; }
+        await stravaLoad().catch(e => console.error(e));
+        if (purge) cloudSoon(0);
+        toast($t('已解除連結'));
+        if (/^#\/settings$/.test(location.hash)) refresh();
+      })] });
+  };
+  const last = v.last ? new Date(v.last) : null;
+  const lastText = last && !isNaN(last) ? $t('{0} 接到最新一筆', { 0: `${fmtMDs(last)} ${pad(last.getHours())}:${pad(last.getMinutes())}` }) : '';
+  return h('div', { class: 'card sec', id: 'strava-card' }, h('h2', null, $t('手錶與其他 App')),
+    v.linked ? line(v.name ? `Strava・${v.name}` : 'Strava', h('span', { style: 'white-space:pre-line' }, [lastText, hint].filter(Boolean).join('\n')), off(B('btn-line', $t('解除連結'), unlink)))
+    : line('Strava', hint, off(B('btn-primary', $t('連結 Strava'), go))));
 }
 /* 設定的「連接的 AI」那一格（line、off 是設定頁畫一列、連線中先不能按的那兩個函式）：
    連著的 AI 應用程式一個一列（哪一天連接、最近什麼時候用過、移除）；Claude／ChatGPT／Gemini 還沒連的有「連接」；指令列工具的鑰匙，沒有的話「看做法」 */
@@ -15836,6 +15917,7 @@ function viewSettings(root) {
         acct.member ? line($t('紀錄同步到雲端'), null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? $t('連線中…') + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
       ]));
     if (acct && acct.member && cloud.state !== 'fail') addKids(root, h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, $t('連接的 AI')), cloudLinkRows(line, off)));
+    if (acct && acct.member && cloud.state !== 'fail') addKids(root, stravaCard(line, off));
   }
   addKids(root, needsCard(line));
   /* 影片資料夾 */

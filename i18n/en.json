@@ -1998,5 +1998,19 @@
  "{name}錄的": "By {name}",
  "做成{name}的當日影片": "Make {name}'s day video",
  "{name}做的當日影片": "Day video by {name}",
- "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet"
+ "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet",
+ "家人和教練看不到從 Strava 來的活動": "Family and coaches do not see activities from Strava",
+ "解除 Strava 連結？": "Unlink Strava?",
+ "之後 Strava 的新活動不會再自動接進來。": "New activities on Strava will no longer come in by themselves.",
+ "也刪掉從 Strava 來的 {n} 筆活動": "Also delete the {n} activities that came from Strava",
+ "解除連結": "Unlink",
+ "已解除連結": "Unlinked",
+ "{0} 接到最新一筆": "Latest one came in {0}",
+ "手錶與其他 App": "Watches and other apps",
+ "連結 Strava": "Link Strava",
+ "已連結 Strava": "Strava is linked",
+ "沒有連結 Strava": "Strava was not linked",
+ "要允許讀取活動才能連結 Strava": "Allow reading activities to link Strava",
+ "這個 Strava 帳號已經連在別的 HomeGym 帳號": "This Strava account is already linked to another HomeGym account",
+ "連結 Strava 沒有成功": "Linking Strava did not work"
 }
