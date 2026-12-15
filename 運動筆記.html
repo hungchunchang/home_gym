@@ -754,6 +754,13 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .ac-n b { font-size: clamp(3.5rem, 9vw, 7rem); }
 .ac-n span { font-size: clamp(1.5rem, 3vw, 2.4rem); opacity: .8; }
 .ac-lost { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: #f5c451; color: #1d1d1d; font-weight: 800; padding: .45rem 1.1rem; border-radius: 1.3rem; white-space: nowrap; }
+.ac-chip { position: absolute; left: 1rem; top: 1rem; display: flex; gap: .45rem; align-items: center; font-weight: 800; padding: .4rem 1rem; border-radius: 1.3rem; white-space: nowrap; max-width: calc(100% - 8rem); overflow: hidden; text-overflow: ellipsis; }
+.ac-chip.ok { background: #7CFFB2; color: #10301f; }
+.ac-chip.wait { background: #f5c451; color: #1d1d1d; }
+.ac-spin { width: 14px; height: 14px; flex: none; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ac-spin 1s linear infinite; }
+@keyframes ac-spin { to { transform: rotate(360deg); } }
+.tr-notit { font-size: 1rem; font-weight: 400; }
+.rs-row.fr-two > .big-btn { flex: 1 1 0; overflow-wrap: anywhere; }
 .rs-nocam { flex: 1 1 auto; min-width: 0; background: rgba(255,255,255,.96); border-radius: .85rem; padding: .7rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem .9rem; flex-wrap: wrap; box-shadow: 0 4px 18px rgba(0,0,0,.2); pointer-events: auto; }
 .rs-nocam b { font-size: 1.1rem; }
 .rs-clip { position: absolute; inset: 0; background: #26302c; display: grid; }
@@ -1429,6 +1436,8 @@ button.ry-m:hover { background: var(--surface); }
 .aip-arrive { display: flex; flex-direction: column; gap: 1rem; }
 .home-head .aip-start { display: flex; flex-wrap: wrap; gap: .6rem; }
 .home-head .aip-start > .btn { flex: 1 1 auto; }
+.home-head .aip-start.eq { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+@media (max-width: 700px) { .home-head .aip-start.eq { grid-auto-flow: row; width: 100%; } }
 .btn-start.btn-start-alt { background: var(--surface); color: var(--primary-dark); border-color: var(--line-strong); }
 .ai-set .set-line .label b { font-weight: 800; }
 /* ===== 排課表那一圈（新增課表、它打開的視窗、課表頁、設定「連接的 AI」）：同一組的按鈕一樣寬、兩邊對齊 =====
@@ -2844,6 +2853,8 @@ en: {
 "沒有存起來：": "Not saved: ",
 "聲音存好了": "Recording saved",
 "錄聲音｜{0}": "Record voice | {0}",
+"未辨識的動作 {n}": "Unrecognized exercise {n}",
+"直接開始": "Just start",
 "找不到這個頁面": "Page not found",
 "可能已經被刪除了。": "It may have been deleted.",
 "回到訓練計劃": "Back to Training",
@@ -2919,6 +2930,7 @@ en: {
 "自動排日期：日期有問題，先跳過": "Auto-scheduling: the date has a problem; skipped for now",
 "已把 {n} 次訓練排到日期": "Scheduled {n} sessions on dates",
 "有一次訓練還沒做完": "A workout isn't finished yet",
+"{date}　{sessionTitle}　做了 {n} 個動作": "{date}  {sessionTitle}  {n} exercises done",
 "{date}　{sessionTitle}　做完 {2} / {items} 個動作": "{date} · {sessionTitle} · {2} / {items} exercises done",
 "不做了，直接結束": "Stop and finish now",
 "已取消這次訓練": "Canceled this workout",
@@ -2953,6 +2965,7 @@ en: {
 "選這一天的課表": "Choose a plan for this day",
 "查看整份課表": "See the whole plan",
 "編輯課表": "Edit plan",
+"不照課表，直接開始": "Skip the plan, just start",
 "換一份課表": "Switch plan",
 "{date} 改成休息日了": "{date} is now a rest day",
 "這一天不練了": "No workout this day",
@@ -3425,9 +3438,11 @@ en: {
 "{n} 組，{1}{2}{3}": "{n} sets, {1}{2}{3}",
 "每組 ": "each ",
 "找不到這次訓練。": "Can't find this workout.",
+"第 {0} 個動作": "Exercise {0}",
 "先停在這裡": "Pause here",
 "全部動作": "All exercises",
 "鏡頭自動計次載入不了": "Auto count could not load",
+"這一組是哪個動作": "Which exercise was this set?",
 "自動計次": "Auto count",
 "錄影中": "Recording",
 "錄這一組": "Record this set",
@@ -3438,11 +3453,16 @@ en: {
 "開始熱身 {0}": "Start warm-up {0}",
 "開始第 {0} 組": "Start set {0}",
 "跳過這個動作": "Skip this exercise",
+"還不知道是什麼動作": "Exercise not known yet",
+"不是這個": "Not this",
 "熱身 {0}": "Warm-up {0}",
 "共 {0} 組熱身": "{0} warm-up sets",
+"自己挑動作": "Pick it myself",
 "看文字說明": "Read the instructions",
-"相機沒有打開": "The camera isn't on",
 "看不到全身": "Whole body not in view",
+"認動作中": "Working out the exercise",
+"認出來：{name}": "Looks like: {name}",
+"相機沒有打開": "The camera isn't on",
 "上次": "Last time",
 "估計最大": "Est. max",
 "排法": "Set scheme",
@@ -3491,6 +3511,11 @@ en: {
 "多休息 15 秒": "Rest 15 s more",
 "剩下的不做了，結束這個動作": "Skip the rest; finish this exercise",
 "{0}　{name}": "{0} · {name}",
+"{name}・第 {n} 組做完了": "{name} · set {n} done",
+"再做一組": "Another set",
+"再一組{name}": "Another set of {name}",
+"換下一個動作": "Next exercise",
+"結束這次訓練": "End this workout",
 "{name}｜每一組做了多少": "{name} | what you did in each set",
 "再多做一組": "One more set",
 "下一個動作": "Next exercise",
@@ -4864,6 +4889,8 @@ ja: {
 "沒有存起來：": "保存できませんでした：",
 "聲音存好了": "音声を保存しました",
 "錄聲音｜{0}": "音声を録る｜{0}",
+"未辨識的動作 {n}": "未認識の動作 {n}",
+"直接開始": "すぐに始める",
 "找不到這個頁面": "ページが見つかりません",
 "可能已經被刪除了。": "削除された可能性があります。",
 "回到訓練計劃": "トレーニングに戻る",
@@ -4939,6 +4966,7 @@ ja: {
 "自動排日期：日期有問題，先跳過": "自動の日付入れ：日付に問題があるため、いったん飛ばします",
 "已把 {n} 次訓練排到日期": "{n} 回分のトレーニングを日付に入れました",
 "有一次訓練還沒做完": "終わっていないトレーニングがあります",
+"{date}　{sessionTitle}　做了 {n} 個動作": "{date}　{sessionTitle}　{n} 種目実施",
 "{date}　{sessionTitle}　做完 {2} / {items} 個動作": "{date}　{sessionTitle}　{2} / {items} 種目完了",
 "不做了，直接結束": "やめて、ここで終える",
 "已取消這次訓練": "このトレーニングを取り消しました",
@@ -4973,6 +5001,7 @@ ja: {
 "選這一天的課表": "この日のメニューを選ぶ",
 "查看整份課表": "メニュー全体を見る",
 "編輯課表": "メニューを編集",
+"不照課表，直接開始": "メニューなしで始める",
 "換一份課表": "メニューを替える",
 "{date} 改成休息日了": "{date}を休みの日にしました",
 "這一天不練了": "この日はやらない",
@@ -5445,9 +5474,11 @@ ja: {
 "{n} 組，{1}{2}{3}": "{n} セット、{1}{2}{3}",
 "每組 ": "1 セット ",
 "找不到這次訓練。": "このトレーニングが見つかりません。",
+"第 {0} 個動作": "{0} つめの動作",
 "先停在這裡": "ここで中断",
 "全部動作": "すべての動作",
 "鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
+"這一組是哪個動作": "このセットはどの動作？",
 "自動計次": "自動カウント",
 "錄影中": "録画中",
 "錄這一組": "このセットを撮る",
@@ -5458,11 +5489,16 @@ ja: {
 "開始熱身 {0}": "ウォームアップ {0} を始める",
 "開始第 {0} 組": "{0} セット目を始める",
 "跳過這個動作": "この動作をスキップ",
+"還不知道是什麼動作": "まだ何の動作かわかりません",
+"不是這個": "これじゃない",
 "熱身 {0}": "アップ {0}",
 "共 {0} 組熱身": "ウォームアップ {0} セット",
+"自己挑動作": "自分で選ぶ",
 "看文字說明": "説明を読む",
-"相機沒有打開": "カメラがオンになっていません",
 "看不到全身": "全身が映っていません",
+"認動作中": "動作を認識中",
+"認出來：{name}": "認識：{name}",
+"相機沒有打開": "カメラがオンになっていません",
 "上次": "前回",
 "估計最大": "推定最大",
 "排法": "セットの組み方",
@@ -5511,6 +5547,11 @@ ja: {
 "多休息 15 秒": "あと 15 秒休む",
 "剩下的不做了，結束這個動作": "残りはやらずに、この動作を終える",
 "{0}　{name}": "{0}　{name}",
+"{name}・第 {n} 組做完了": "{name}・{n} セットめ完了",
+"再做一組": "もう 1 セット",
+"再一組{name}": "{name}をもう 1 セット",
+"換下一個動作": "次の動作へ",
+"結束這次訓練": "このトレーニングを終える",
 "{name}｜每一組做了多少": "{name}｜各セットでやった量",
 "再多做一組": "もう 1 セット",
 "下一個動作": "次の動作",
@@ -6840,7 +6881,7 @@ const logsByNewest = () => [...DS.logs.values()].sort((a, b) => b.startedAt.loca
    沒認出來的動作標著 unnamed（「未辨識的動作 1」），本人改名之前不算是一個動作（最佳、每個動作的紀錄都不算它） */
 const setTimed = (item, x) => item.planned ? item.planned.durationSec != null : x.reps == null && x.durationSec != null;
 const isTimed = item => item.planned ? item.planned.durationSec != null : item.sets.length > 0 && item.sets.every(x => setTimed(item, x));
-const noPlan = l => !l.planId || l.items.some(i => !i.planned);   // 不能當成課表接著做的紀錄
+const noPlan = l => !l.free && (!l.planId || l.items.some(i => !i.planned));   // 不能當成課表接著做的紀錄（直接開始的那一筆可以接著做）
 const logTitle = l => !l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? $t('{planTitle}（{sessionTitle}）', { planTitle: l.planTitle, sessionTitle: l.sessionTitle }) : l.sessionTitle;
 const exKey = i => i.unnamed ? `${i.exerciseId}#${i.unnamed}` : i.exerciseId;   // 算「幾個動作」：沒認出來的每一段各算一個
 /* 一次訓練（一筆紀錄）：做了的動作、時間（補記的沒有實際時間，寫「補記」）、幾個動作幾組 */
@@ -11339,6 +11380,69 @@ function repCounter(kind) {
   };
   return R;
 }
+/* 直接開始（D54）：還不知道在做什麼動作的時候，三種計次一起數，邊數邊認。
+   身體一直是橫的（肩膀到髖比較平，2.5 秒都沒有站直過）就只看伏地挺身；站著的話膝蓋彎下去數到兩下是深蹲，膝蓋沒怎麼彎、髖彎下去數到兩下是硬舉。
+   push(點, 時間, 寬高比) → { kind（認出來的，還沒有是 null）, reps（認出來的那一種數到幾下；還沒認出來是數最多的那一種）, r（那一種的計次） } */
+const GUESS_KINDS = ['squat', 'pushup', 'deadlift'];
+function poseGuesser() {
+  const cs = Object.fromEntries(GUESS_KINDS.map(k => [k, repCounter(k)]));
+  let torso = false, upAt = null;   // torso：看過肩膀和髖；upAt：上一次身體是直的（肩膀到髖比較直）是什麼時候
+  const G = { kind: null, reps: 0, r: null, cs, lock: null };
+  G.push = (lm, t, ar) => {
+    for (const k of GUESS_KINDS) cs[k].push(lm, t, ar);
+    const ok = i => lm && lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+    if (lm && ok(11) && ok(12) && ok(23) && ok(24)) {
+      const dx = ((lm[23].x + lm[24].x) - (lm[11].x + lm[12].x)) / 2 * (ar || 16 / 9), dy = ((lm[23].y + lm[24].y) - (lm[11].y + lm[12].y)) / 2;
+      torso = true;
+      if (Math.abs(dx) / (Math.hypot(dx, dy) || 1) < 0.6) upAt = t;
+    }
+    if (G.lock === false) { G.r = null; G.reps = 0; return G; }   // 自己挑了一個鏡頭不會數的動作：不數也不猜
+    const k = G.lock || G.kind;
+    if (k) { G.r = cs[k] || null; G.reps = G.r ? G.r.reps : 0; return G; }
+    const lying = torso && (upAt == null || t - upAt > 2500);
+    if (lying ? cs.pushup.reps >= 2 : cs.squat.reps >= 2) G.kind = lying ? 'pushup' : 'squat';
+    else if (!lying && cs.deadlift.reps >= 2 && cs.squat.reps === 0) G.kind = 'deadlift';
+    G.r = G.kind ? cs[G.kind] : lying ? cs.pushup : cs.squat.seen || cs.deadlift.seen ? (cs.squat.reps >= cs.deadlift.reps ? cs.squat : cs.deadlift) : null;
+    G.reps = G.r ? G.r.reps : 0;
+    return G;
+  };
+  return G;
+}
+/* 認出來的動作要記成哪一個：我的動作裡最近做過、名稱像的那一個；沒有就從動作庫加一個 */
+const GUESS_CAT = { squat: 'Bodyweight_Squat', pushup: 'Pushups', deadlift: 'Barbell_Deadlift' };
+async function exerciseForKind(kind) {
+  const mine = [...S.exercises.values()].filter(e => !e.follow && poseKind(e.name) === kind);
+  if (mine.length) {
+    const last = new Map();
+    for (const l of S.logs.values()) for (const i of l.items) if (i.sets.length && mine.some(e => e.id === i.exerciseId)) last.set(i.exerciseId, Math.max(last.get(i.exerciseId) || 0, Date.parse(l.startedAt) || 0));
+    return mine.sort((a, b) => (last.get(b.id) || 0) - (last.get(a.id) || 0))[0];
+  }
+  const c = CAT.byId.get(GUESS_CAT[kind]);
+  return c ? adoptCatalog(c) : null;
+}
+/* 直接開始：今天已經有一次開著的就接著做；沒有就開一筆沒有課表的紀錄，馬上開始第一組（鏡頭邊數邊認） */
+const FREE_UNKNOWN = 'free-unknown';
+function freeItem(log) {
+  const n = log.items.filter(i => i.unnamed).length + 1;
+  const prev = log.items[log.items.length - 1];
+  return {
+    exerciseId: FREE_UNKNOWN, name: $t('未辨識的動作 {n}', { n }), bodyParts: [], unnamed: n,
+    planned: { sets: 0, reps: 0, durationSec: null, perSide: false, weightKg: null, restSec: prev && prev.planned ? prev.planned.restSec : 90, note: '' },
+    phase: 'ready', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: null, endedAt: null, done: false, skipped: false,
+    sets: [], note: '', videoIds: [],
+  };
+}
+function startFree() {
+  const open = logsByNewest().find(l => l.status === 'active' && l.free);
+  if (open) { location.hash = '#/train/' + open.id; return; }
+  const now = new Date();
+  const log = { id: uid('log'), planId: null, sessionId: null, free: true, planTitle: '', sessionTitle: $t('直接開始'),
+    date: ymd(now), startedAt: now.toISOString(), endedAt: null, status: 'active', note: '', cursor: 0, items: [] };
+  log.items.push(freeItem(log));
+  Object.assign(log.items[0], { phase: 'set', setStartedAt: Date.now(), startedAt: now.toISOString() });
+  S.logs.set(log.id, log); persist('logs', log);
+  location.hash = '#/train/' + log.id;
+}
 /* 把骨架畫在跟鏡頭畫面一樣大的畫布上（畫布和影片一樣用 object-fit: cover、一樣左右相反） */
 function drawPose(cv, lm, r) {
   const W = cv.width, H = cv.height, g = cv.getContext('2d');
@@ -11674,6 +11778,11 @@ async function addBreath(date) {
   return plan;
 }
 async function endLog(log, endedAt) {
+  if (log.free) {   // 直接開始的：沒做的動作拿掉；沒有課表，每個動作的 planned 是 null（跟 Garmin 匯入的一樣）
+    log.items = log.items.filter(i => i.sets.length);
+    for (const i of log.items) i.planned = null;
+    log.cursor = 0;
+  }
   if (!logDone(log)) { S.logs.delete(log.id); await DB.del('logs', log.id).catch(() => {}); return 'deleted'; }
   let last = log.startedAt;
   for (const it of log.items) {
@@ -11857,13 +11966,14 @@ function viewHome(root) {
   addKids(root, wrap);
   for (const l of logsByNewest().filter(x => x.status === 'active' && !noPlan(x))) {
     addKids(wrap, h('div', { class: 'banner' },
-      h('div', null, h('strong', null, $t('有一次訓練還沒做完')), h('div', null, $t('{date}　{sessionTitle}　做完 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.done).length, items: l.items.length }))),
+      h('div', null, h('strong', null, $t('有一次訓練還沒做完')), h('div', null, l.free ? $t('{date}　{sessionTitle}　做了 {n} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, n: l.items.filter(i => i.sets.length).length })
+        : $t('{date}　{sessionTitle}　做完 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.done).length, items: l.items.length }))),
       h('div', { class: 'row ban-acts' },
         B('btn-line', $t('不做了，直接結束'), async () => { const r = await endLog(l); toast(r === 'deleted' ? $t('已取消這次訓練') : $t('已結束並存入紀錄')); route(); }),
         h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練')))));
   }
   if (!S.plans.size) {
-    addKids(wrap, emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan())]));
+    addKids(wrap, emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', $t('直接開始'), startFree)]));
     return;
   }
   const now = new Date(), today = ymd(now), thisMon = ymd(mondayOf(now));
@@ -11916,7 +12026,8 @@ function viewHome(root) {
         setKids(detail, h('div', { class: 'home-head' },
           h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, $t('課表做完了')),
             h('div', { class: 'home-meta' }, `${lastPlan.title}・${did ? $t('{0}做完', { 0: longDate(parseYmd(did)) }) : $t('排到 {0}', { 0: longDate(parseYmd(last[0])) })}`)),
-          h('div', { class: 'aip-start' }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('排課表')),
+          h('div', { class: 'aip-start eq' }, isToday ? h('button', { class: 'btn btn-start', type: 'button', onclick: startFree }, $t('直接開始')) : null,
+            h('button', { class: 'btn btn-start' + (isToday ? ' btn-start-alt' : ''), type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('排課表')),
             h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選一份課表')))));
         return;
       }
@@ -11924,12 +12035,15 @@ function viewHome(root) {
       setKids(detail, h('div', { class: 'home-head' },
         h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, extras.length ? (isToday ? $t('今天有運動') : $t('這一天有運動')) : $t('休息日')),
           h('div', { class: 'home-meta' }, extras.length && secs >= 60 ? $t('一共 {secs}', { secs: fmtSpan(secs) }) : '\u00a0')),   // 留著副標那一行，右邊的大按鈕才不會和有訓練的日子差一截
-        sel >= today ? h('button', { class: 'btn btn-start', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選這一天的課表')) : null),
+        isToday ? h('div', { class: 'aip-start eq' }, h('button', { class: 'btn btn-start', type: 'button', onclick: startFree }, $t('直接開始')),
+          h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選這一天的課表')))
+          : sel >= today ? h('button', { class: 'btn btn-start', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選這一天的課表')) : null),
         extras.length ? h('div', { class: 'hx-list' }, extras.map(extraRow)) : null);
       return;
     }
     const { plan, sess: se, done } = info;
     setKids(foot, h('a', { href: '#/plan/' + plan.id }, $t('查看整份課表')), h('a', { href: `#/plan/${plan.id}/edit` }, $t('編輯課表')),
+      isToday ? h('button', { class: 'date-link', type: 'button', onclick: startFree }, $t('不照課表，直接開始')) : null,
       info.planned && sel >= today && !done ? [h('a', { href: '#/plans/for/' + sel }, $t('換一份課表')),
         h('button', { class: 'date-link', type: 'button', onclick: async () => { await unassignTraining(sel); toast($t('{date} 改成休息日了', { date: fmtDate(sel) })); draw(); } }, $t('這一天不練了'))] : null);
     if (Array.isArray(se.steps)) {   // 耐力課（M8）：步驟一步一列，重複的框在一起；那一天有同一種運動的活動就打勾，上面一條連到那一筆
@@ -12984,8 +13098,8 @@ function openExerciseEdit(ex, onSaved, preName = '') {   // preName：新增的�
 }
 /* 未辨識的動作（Garmin 認不出來的那幾段）改成一個動作：從我的動作或動作庫挑一個，或新增一個。
    同一筆紀錄裡其他沒認出來的列在上面（預設不勾），勾了就一起改。改好存檔（跟其他修改一樣會同步），再叫 onDone 重畫 */
-function openRename(log, it, onDone) {
-  const boxes = log.items.filter(x => x !== it && x.unnamed).map(x => ({ x, el: h('input', { type: 'checkbox', 'aria-label': $t('也把「{name}」改成同一個動作', { name: x.name }) }) }));
+function openRename(log, it, onDone, { title = null, alone = false } = {}) {   // alone：不列「一起改」（直接開始的時候一次只改這一個）
+  const boxes = alone ? [] : log.items.filter(x => x !== it && x.unnamed).map(x => ({ x, el: h('input', { type: 'checkbox', 'aria-label': $t('也把「{name}」改成同一個動作', { name: x.name }) }) }));
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), coll = new Intl.Collator('zh-Hant');
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
   const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
@@ -13006,7 +13120,7 @@ function openRename(log, it, onDone) {
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
         h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))) : h('p', { class: 'muted' }, $t('找不到符合的動作。')));
   }
-  const m = openModal({ title: $t('{name}｜改成哪個動作', { name: it.name }), wide: true,
+  const m = openModal({ title: title || $t('{name}｜改成哪個動作', { name: it.name }), wide: true,
     body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, $t('一起改')), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), $t('　{x}', { x: setsShow(b.x) })))))) : null, search, grid),
     actions: [B('btn-ghost', $t('新增動作'), () => openExerciseEdit(null, ex => apply(ex), search.value.trim())), h('span', { class: 'grow' }), B('btn-line btn-lg', $t('取消'), () => m.close())] });
   draw();
@@ -13560,12 +13674,16 @@ function viewTrain(root, logId) {
      geo 是做的時候大按鈕上面那一塊的高度和右邊那一欄的高度（重播的時候右邊照這個排，大按鈕留在原來的位置） */
   let cam = null, camFor = null, clip = null, pending = null, geo = null, elPip = null, elTog = null, paintRec = () => {};
   /* 鏡頭自動計次：ac 是這一組正在數的（換組、換動作就停）；counted 是剛剛那一組是鏡頭數的（休息畫面寫「鏡頭數到這一組做了」） */
-  let ac = null, counted = null;
+  let ac = null, counted = null, elFreeR = null;   // elFreeR：直接開始的時候右邊「幾下」那一格，鏡頭數到幾下就跟著變
   const cur = () => { log.cursor = Math.min(Math.max(0, log.cursor | 0), log.items.length - 1); return log.items[log.cursor]; };
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
   const autoKind = it => canRec(it) && !it.follow && it.planned.durationSec == null && it.planned.reps > 0 ? poseKind(exOf(it).name) || poseKind(it.name) : null;
-  const where = () => $t('動作 {0} / {items}', { 0: log.cursor + 1, items: log.items.length });
+  /* 直接開始（D54）：沒有課表，一個動作做完一組就問「再一組｜換下一個動作」；鏡頭邊數邊認動作（「自動計次」開著的話），這種紀錄不錄影 */
+  const free = !!log.free;
+  const freeCamOn = () => S.settings.freeCam !== false;
+  const camWant = it => free ? freeCamOn() : recWanted(it.exerciseId);
+  const where = () => free ? $t('第 {0} 個動作', { 0: log.cursor + 1 }) : $t('動作 {0} / {items}', { 0: log.cursor + 1, items: log.items.length });
   /* 排法和熱身組（借鏡 Iron Log）：開始一個動作前選「照課表｜反向金字塔｜增肌＋力竭」，可以加熱身組。
      估計最大重量用上次最好的一組（Epley：重量 ×（1 + 下數 / 30）），重量取到 2.5 公斤。熱身組另外記在 warmSets，不算組數、總量、個人最佳 */
   const r25 = kg => Math.max(0, Math.round(kg / 2.5) * 2.5);
@@ -13598,7 +13716,7 @@ function viewTrain(root, logId) {
     const prev = it.sets[it.sets.length - 1];
     if (prev) return prev.weightKg || 0;
     if (it.planned && it.planned.weightKg != null) return it.planned.weightKg;
-    const lr = lastRecord(it.exerciseId, log.id);
+    const lr = it.unnamed ? null : lastRecord(it.exerciseId, log.id);
     return lr ? (lr.item.sets[lr.item.sets.length - 1].weightKg || 0) : 0;
   };
   const onVis = () => { if (log.status === 'active') acquireWake(); };
@@ -13611,14 +13729,14 @@ function viewTrain(root, logId) {
       h('a', { class: 'tr-back', href: '#/' }, icon('left'), $t('先停在這裡')),
       h('div', { class: 'tr-prog' },
         h('b', null, label),
-        h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === log.cursor && wrapNow) ? ' done' : i === log.cursor ? ' cur' : x.skipped ? ' skip' : '') }))),
+        free ? null : h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === log.cursor && wrapNow) ? ' done' : i === log.cursor ? ' cur' : x.skipped ? ' skip' : '') }))),
         watchChip(), B('btn-ghost', $t('全部動作'), openMenu)));
   }
   function drawItem() {
     const it = cur();
     document.body.classList.add('in-train'); acquireWake();
     document.body.classList.toggle('rest-mode', it.phase === 'rest');
-    elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = null; lastRemain = null; lastBeep = null; restGo = false; restShort = false; paintRec = () => {}; vcStop();
+    elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = elFreeR = null; lastRemain = null; lastBeep = null; restGo = false; restShort = false; paintRec = () => {}; vcStop();
     if (vp && vpFor !== it) { vp.destroy(); vp = null; vpFor = null; }
     if (yp && ypFor !== it) dropYp();
     if (vp) vp.overlay();
@@ -13638,16 +13756,19 @@ function viewTrain(root, logId) {
   function onCam(c) {
     if (c !== cam) return;
     const it = cur();
-    if (camFor === it && it.phase === 'set' && it.setStartedAt && recWanted(it.exerciseId) && c.state === 'ready' && !c.held && !pending) { c.record(); return; }   // 相機晚一點才好（剛按「允許」）：好了就開始錄
+    if (!free && camFor === it && it.phase === 'set' && it.setStartedAt && recWanted(it.exerciseId) && c.state === 'ready' && !c.held && !pending) { c.record(); return; }   // 相機晚一點才好（剛按「允許」）：好了就開始錄
     paintRec();
   }
   function dropCam() { acStop(); if (cam) { const c = cam; cam = null; camFor = null; c.close(); } }
   function acStop() { if (ac) { cancelAnimationFrame(ac.raf); ac = null; } }
   /* 做的時候一直看：大約一秒 15 次。到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」 */
+  /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數） */
   function acRun(it, kind, target) {
     if (ac && ac.it === it && ac.t0 === it.setStartedAt) return ac;
     acStop();
-    const my = ac = { it, t0: it.setStartedAt, kind, target, counter: repCounter(kind), raf: 0, last: 0, gap: 66, endAt: 0, v: null, cv: null, elN: null, elLost: null };
+    const g = kind ? null : poseGuesser();
+    if (g && !it.unnamed) g.lock = poseKind(exOf(it).name) || poseKind(it.name) || false;
+    const my = ac = { it, t0: it.setStartedAt, kind, target, g, counter: g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, endAt: 0, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, named: !!(g && g.lock !== null) };
     const step = () => {
       if (ac !== my) return;
       my.raf = requestAnimationFrame(step);
@@ -13656,7 +13777,17 @@ function viewTrain(root, logId) {
       my.last = t;
       let lm = null; try { lm = my.P.detect(v, t); } catch (e) { /* 這一格沒算出來：當成沒看到 */ }
       my.gap = Math.max(66, 2 * (performance.now() - t));   // 慢的裝置（沒有 GPU）算一格要比較久：少算幾格，畫面不會卡
-      const r = my.counter.push(lm, t, v.videoWidth / v.videoHeight);
+      const ar = v.videoWidth / v.videoHeight;
+      if (my.g) {
+        const G = my.g.push(lm, t, ar), base = G.r || G.cs.squat;
+        if (my.cv) { if (my.cv.width !== v.videoWidth) { my.cv.width = v.videoWidth; my.cv.height = v.videoHeight; } drawPose(my.cv, lm, G.r); }
+        for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
+        if (my.elLost) my.elLost.hidden = base.lostFor < 800;
+        if (G.kind && !my.named) { my.named = true; recognize(it, G.kind); }
+        if (G.r && (G.lock || G.kind) && G.reps >= 1 && (G.r.still >= 3000 || G.r.lostFor >= 3000)) { if (cur() === it && it.phase === 'set') finishSet(); }
+        return;
+      }
+      const r = my.counter.push(lm, t, ar);
       if (my.cv) { if (my.cv.width !== v.videoWidth) { my.cv.width = v.videoWidth; my.cv.height = v.videoHeight; } drawPose(my.cv, r.seen ? lm : null, r); }
       if (my.elN) my.elN.textContent = String(r.reps);
       if (my.elLost) my.elLost.hidden = r.lostFor < 800;
@@ -13667,17 +13798,47 @@ function viewTrain(root, logId) {
     loadPose().then(P => { if (ac !== my) return; my.P = P; step(); }, e => { console.warn($t('鏡頭自動計次載入不了'), e); if (ac === my) { my.fail = true; if (my.elN) my.elN.parentNode.hidden = true; } });
     return my;
   }
+  const acReps = a => a.g ? a.g.reps : a.counter.reps;
+  /* 鏡頭認出來了：記成我的動作裡那一個（沒有就從動作庫加），畫面上的名稱跟著換 */
+  async function recognize(it, kind) {
+    const ex = await exerciseForKind(kind).catch(() => null);
+    if (!ex || !it.unnamed || log.status !== 'active') return;
+    Object.assign(it, { exerciseId: ex.id, name: ex.name, bodyParts: (ex.bodyParts || []).slice(), guessed: kind }); delete it.unnamed;
+    save();
+    if (cur() === it) { if (vp) { vp.destroy(); vp = null; vpFor = null; } drawItem(); }
+  }
+  /* 自己挑（還沒認出來、或認錯了「不是這個」）：挑好了鏡頭就只數那一種 */
+  function pickEx(it) {
+    openRename(log, it, () => {
+      delete it.guessed; save();
+      if (ac && ac.it === it && ac.g) { ac.g.lock = poseKind(exOf(it).name) || poseKind(it.name) || false; ac.named = true; }
+      if (cur() === it) { if (vp) { vp.destroy(); vp = null; vpFor = null; } drawItem(); }
+    }, { title: $t('這一組是哪個動作'), alone: true });
+  }
+  function nextFree() {
+    const it = cur();
+    Object.assign(it, { done: true, phase: 'wrap', restEndsAt: null, endedAt: it.endedAt || nowISO() });
+    log.items.push(freeItem(log)); log.cursor = log.items.length - 1;
+    if (vp) { vp.destroy(); vp = null; vpFor = null; }
+    startSet(); window.scrollTo(0, 0);
+  }
   function dropClip() { if (clip && clip.url) URL.revokeObjectURL(clip.url); clip = null; }
-  function wantCam(it) { if (canRec(it) && recWanted(it.exerciseId)) { const c = camOf(it); if (c.state === 'off') c.open(); } }
+  function wantCam(it) { if (free ? freeCamOn() && it.phase === 'set' : canRec(it) && recWanted(it.exerciseId)) { const c = camOf(it); if (c.state === 'off') c.open(); } }
   function recTog(it) { elTog = h('button', { class: 'rs-tog', type: 'button', onclick: () => togRec(it) }); return elTog; }
   function paintTog(it) {
     if (!elTog) return;
-    const on = recWanted(it.exerciseId), c = camFor === it ? cam : null, live = on && !!c && c.state === 'recording', denied = on && !!c && c.state === 'denied';
+    const on = camWant(it), c = camFor === it ? cam : null, live = on && !!c && c.state === 'recording', denied = on && !!c && c.state === 'denied';
     elTog.className = 'rs-tog' + (live ? ' live' : on ? ' on' : '');
     elTog.setAttribute('aria-pressed', String(on));
-    setKids(elTog, icon(denied ? 'camoff' : 'camera', 30, 2.2), autoKind(it) ? h('span', null, $t('自動計次')) : live ? h('span', null, h('i', { class: 'rs-dot' }), $t('錄影中')) : h('span', null, $t('錄這一組')));
+    setKids(elTog, icon(denied ? 'camoff' : 'camera', 30, 2.2), free || autoKind(it) ? h('span', null, $t('自動計次')) : live ? h('span', null, h('i', { class: 'rs-dot' }), $t('錄影中')) : h('span', null, $t('錄這一組')));
   }
   function togRec(it) {
+    if (free) {
+      S.settings.freeCam = !freeCamOn(); saveSettings();
+      if (freeCamOn()) { if (it.phase === 'set') { const c = camOf(it); if (c.state === 'denied') c.close(); if (c.state === 'off') c.open(); else onCam(c); } else paintRec(); }
+      else { dropCam(); paintRec(); }
+      return;
+    }
     const on = !recWanted(it.exerciseId);
     recWant(it.exerciseId, on);
     if (on) { const c = camOf(it); if (c.state === 'denied') c.close(); if (c.state === 'off') c.open(); else onCam(c); return; }
@@ -13712,32 +13873,49 @@ function viewTrain(root, logId) {
       status = h('div', { class: 'do-status' }, h('span', null, timed ? $t('倒數') : $t('已經做了')), elTimer, elTimerSub);
       main = h('button', { class: 'big-btn', type: 'button', onclick: finishSet }, icon('check', 34, 3), $t('做完這一組'));
       under = B('btn-ghost', $t('按錯了，取消這一組'), cancelSet);
+      if (free) elFreeR = h('b', null, String(ac && ac.it === it && ac.t0 === it.setStartedAt ? acReps(ac) : 0));
     } else {
       status = h('div', { class: 'do-status' }, ' ');
       main = h('button', { class: 'big-btn', type: 'button', onclick: startSet }, warmI >= 0 ? $t('開始熱身 {0}', { 0: warmI + 1 }) : $t('開始第 {0} 組', { 0: n + 1 }));
       under = B('btn-ghost', $t('跳過這個動作'), skipItem);
       if (!n && canScheme(it)) status = planBox(it);
     }
-    const tog = canRec(it) ? recTog(it) : null;
+    const tog = free || canRec(it) ? recTog(it) : null;
+    /* 直接開始：名稱旁邊「不是這個」（還沒認出來寫「還不知道是什麼動作」），下數是鏡頭現在數到的，重量沒有就「—」 */
+    const kicker = !free ? it.name : it.unnamed ? $t('還不知道是什麼動作') : [h('span', null, it.name), ' ', h('button', { class: 'date-link tr-notit', type: 'button', onclick: () => pickEx(it) }, $t('不是這個'))];
+    const freeTargets = free && doing ? [h('div', { class: 'tr-target' }, elFreeR, h('span', null, $t('下'))),
+      h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, w ? fmtNum(wFromKg(w)) : '—'), h('span', null, wUnitText()))] : null;
     setKids(root, h('div', { class: 'tr' }, topBar(where()),
       h('div', { class: 'tr-split' },
         h('div', { class: 'tr-media' }, media, p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null, strip),
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' },
-            h('div', { class: 'tr-kicker' }, it.name),
+            h('div', { class: 'tr-kicker' }, kicker),
             h('h1', { class: 'tr-set' }, warmI >= 0 ? bigNum($t('熱身 {0}', { 0: warmI + 1 }), warmI + 1) : bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
-            h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
-          h('div', { class: 'tr-targets' },
-            h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
-            w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null),
+            free ? null : h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
+          h('div', { class: 'tr-targets' }, freeTargets ||
+            [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
+            w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null]),
           status, tog ? h('div', { class: 'rs-row' }, main, tog) : main,
-          h('div', { class: 'tr-links' }, B('btn-ghost', $t('看文字說明'), openHelp), under)))));
+          h('div', { class: 'tr-links' }, free && it.unnamed ? B('btn-ghost', $t('自己挑動作'), () => pickEx(it)) : B('btn-ghost', $t('看文字說明'), openHelp), under)))));
     /* 做的時候（有開「錄這一組」）：影片框左下角是這個動作的重點，右下角是自己的鏡頭畫面（手機上整個框都是）；相機沒有打開就換成「改用手機拍好的影片檔」 */
     paintRec = () => {
       paintTog(it);
-      const on = recWanted(it.exerciseId), c = camFor === it ? cam : null, cues = (ex.cues || []).slice(0, 3);
+      const on = camWant(it), c = camFor === it ? cam : null, cues = (ex.cues || []).slice(0, 3);
       let band = null; elPip = null;
-      if (on && c && c.state === 'denied')
+      if (free && on && doing && c && c.state !== 'off' && c.state !== 'denied') {   // 直接開始：整個框是鏡頭畫面和骨架，左上角認出來了沒，右上角數到幾下
+        const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
+        if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
+        const cv = h('canvas', { class: 'ac-bones' });
+        const a = c.stream && it.setStartedAt ? acRun(it, null, 0) : null;
+        const elN = h('b', null, String(a ? acReps(a) : 0)), elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
+        elLost.hidden = true;
+        const chip = it.unnamed ? h('div', { class: 'ac-chip wait' }, h('i', { class: 'ac-spin' }), $t('認動作中'))
+          : it.guessed ? h('div', { class: 'ac-chip ok' }, icon('check', 18, 3), $t('認出來：{name}', { name: it.name })) : null;
+        band = h('div', { class: 'ac-view' }, h('div', { class: 'ac-cam' }, v, cv), chip, h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN), elLost);
+        if (a) { Object.assign(a, { v, cv, elN, elLost, elR: elFreeR }); elN.parentNode.hidden = !!a.fail; }
+      }
+      else if (!free && on && c && c.state === 'denied')
         band = h('div', { class: 'rs-band' }, h('div', { class: 'rs-nocam' }, h('b', null, $t('相機沒有打開')), B('btn-line', [icon('upload', 20), $t('改用手機拍好的影片檔')], () => uploadSet(it))), h('div', { class: 'rs-pip off' }, icon('camoff', 40, 2.3)));
       else if (on && doing && c && c.state !== 'off' && autoKind(it)) {   // 自動計次：整個框都是自己的鏡頭畫面、骨架、右上角「7 / 10」，看不到整個人的時候下面黃色提示
         const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
@@ -13861,7 +14039,7 @@ function viewTrain(root, logId) {
         h('p', { style: 'white-space:pre-line' }, ex.description || $t('（沒有文字說明）')),
         ex.cues && ex.cues.length ? h('div', null, h('h3', null, $t('動作要點')), h('ul', { style: 'margin-top:.3rem' }, ex.cues.map(c => h('li', null, c)))) : null,
         ex.equipment ? h('div', { class: 'muted' }, $t('器材：') + $c(ex.equipment)) : null,
-        h('div', null, h('h3', null, $t('今天要做')), h('p', null, $t('{p}，組間休息 {time}', { p: rxShow(p), time: secText(p.restSec) }))),
+        free ? null : h('div', null, h('h3', null, $t('今天要做')), h('p', null, $t('{p}，組間休息 {time}', { p: rxShow(p), time: secText(p.restSec) }))),
         last ? h('div', { class: 'muted' }, $t('上次（{date}）做了 {item}', { date: fmtDate(last.log.date), item: setsShow(last.item) })) : null),
     });
   }
@@ -13872,7 +14050,7 @@ function viewTrain(root, logId) {
         h('div', { class: 'fin-list' }, log.items.map((x, i) => h('div', { class: 'fin-row' },
           h('div', { class: 'grow' }, h('strong', null, `${i + 1}. ${x.name}`),
             h('div', { class: 'muted small' }, x.sets.length ? $t('做了 ') + setsShow(x) : x.actId ? $t('做完了') : x.skipped ? $t('跳過了') : $t('還沒做：') + (x.follow ? $t('跟著影片做 {planned} 分鐘', { planned: followMin(x.planned) }) : rxShow(x.planned)))),
-          i === log.cursor ? h('span', { class: 'badge blue' }, $t('現在在這裡')) : B('btn-line btn-sm', $t('換到這個動作'), () => { m.close(); goTo(i); })))),
+          i === log.cursor ? h('span', { class: 'badge blue' }, $t('現在在這裡')) : free ? null : B('btn-line btn-sm', $t('換到這個動作'), () => { m.close(); goTo(i); })))),
         h('div', { class: 'row' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); finishSession(false); }))),
     });
   }
@@ -13962,6 +14140,7 @@ function viewTrain(root, logId) {
     if (vp) vp.pause();
     if (yp) yp.stop();
     restShort = !!c;
+    if (free) { drawFreeRest(it, n); return; }
     elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了，休息一下', { n }));
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
@@ -13983,6 +14162,25 @@ function viewTrain(root, logId) {
     }
     paintRec = () => paintTog(it); paintRec();
     wantCam(it);
+    if (!modalStack.length) elRestBtn.focus({ preventScroll: true });
+  }
+
+  /* 直接開始的休息：上面「深蹲・第 1 組做完了」和倒數，剛剛那一組可以改；下面兩顆一樣寬「再一組深蹲｜換下一個動作」，倒數到了不會自己開始 */
+  const freeRestTitle = (it, n) => it.unnamed ? $t('第 {n} 組做完了', { n }) : $t('{name}・第 {n} 組做完了', { name: it.name, n });
+  function drawFreeRest(it, n) {
+    elRestTitle = h('div', { class: 'rest-title' }, freeRestTitle(it, n));
+    elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
+    elRestBar = h('div');
+    elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet }, it.unnamed ? $t('再做一組') : $t('再一組{name}', { name: it.name }));
+    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
+    const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: nextFree }, $t('換下一個動作')));
+    const links = h('div', { class: 'tr-links' },
+      it.unnamed ? B('btn-ghost', $t('自己挑動作'), () => pickEx(it)) : null,
+      B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)),
+      B('btn-ghost', $t('結束這次訓練'), () => finishSession(true)));
+    setKids(root, h('div', { class: 'tr' }, topBar(where()),
+      h('div', { class: 'tr-rest' }, elRestTitle, elRestNum, h('div', { class: 'rest-bar' }, elRestBar), card, row, links)));
+    paintRec = () => {};
     if (!modalStack.length) elRestBtn.focus({ preventScroll: true });
   }
 
@@ -14051,13 +14249,14 @@ function viewTrain(root, logId) {
       elRestBar.style.width = (100 * Math.min(1, 1 - remain / Math.max(1, it.restTotal || 1))).toFixed(1) + '%';
       if (elRestBtn && elRestBtn.classList.contains('pulse') !== over) {
         elRestBtn.classList.toggle('pulse', over);
-        restLabel(n, over || restShort);
-        elRestTitle.textContent = over ? $t('休息結束，可以開始了') : $t('第 {n} 組做完了，休息一下', { n });
+        if (!free) restLabel(n, over || restShort);
+        elRestTitle.textContent = over ? $t('休息結束，可以開始了') : free ? freeRestTitle(it, n) : $t('第 {n} 組做完了，休息一下', { n });
       }
       /* 最後 5 秒一秒嗶一聲；倒數到了吹一聲哨子，直接開始（下一組，或下一個動作的第一組）。重新打開這一頁的時候已經過了的不算 */
       if (lastRemain != null && !over && left <= 5 && left !== lastBeep) { lastBeep = left; beep(880, 0.12); }
       if (lastRemain != null && lastRemain > 0 && over) { whistle(); restGo = true; }
       lastRemain = remain;
+      if (free) restGo = false;   // 直接開始：不知道接下來要做哪個，不自己開始
       if (restGo && !modalStack.length && !(document.activeElement && document.activeElement.matches('input, textarea, select'))) {
         restGo = false;
         if (it.phase === 'rest') startSet(true);
@@ -14072,7 +14271,7 @@ function viewTrain(root, logId) {
     Object.assign(it, { phase: 'set', setStartedAt: Date.now(), restEndsAt: null, timedStage: 0, done: false, skipped: false, endedAt: null });
     pending = null;
     save(); drawItem(); if (quiet !== true) whistle(true);
-    if (canRec(it) && recWanted(it.exerciseId)) { const c = camOf(it); if (c.state === 'ready') c.record(); }   // 開了「錄這一組」：倒數和錄影一起開始
+    if (!free && canRec(it) && recWanted(it.exerciseId)) { const c = camOf(it); if (c.state === 'ready') c.record(); }   // 開了「錄這一組」：倒數和錄影一起開始
     if (S.settings.autoplayDemo && vp) vp.play(true);
   }
   function cancelSet() {
@@ -14080,6 +14279,18 @@ function viewTrain(root, logId) {
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     if (cam && camFor === it) cam.stop();   // 按錯了：錄到的不要
     pending = null;
+    if (free) {   // 直接開始：這個動作還沒做過就拿掉，回到上一個動作休息完的樣子；一個都沒有了就取消這次
+      acStop();
+      if (n) { it.phase = 'rest'; it.restEndsAt = Date.now() - 1; }
+      else {
+        log.items.splice(log.cursor, 1);
+        if (!log.items.length) { endLog(log).then(() => { location.hash = '#/'; }); return; }
+        log.cursor = log.items.length - 1;
+        Object.assign(cur(), { phase: 'rest', done: false, endedAt: null, restEndsAt: Date.now() - 1 });
+      }
+      if (vp) { vp.destroy(); vp = null; vpFor = null; }
+      save(); drawItem(); return;
+    }
     it.phase = !n ? 'ready' : n >= it.planned.sets ? 'wrap' : 'rest';
     if (it.phase === 'rest') it.restEndsAt = Date.now() - 1;
     if (it.phase === 'wrap') it.endedAt = it.sets[n - 1].endedAt;
@@ -14087,8 +14298,8 @@ function viewTrain(root, logId) {
   }
   function finishSet() {
     const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
-    const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000));
-    const got = ac && ac.it === it && ac.counter.reps > 0 ? ac.counter.reps : 0;   // 鏡頭數到的下數（有數到就用這個）
+    const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000)), n0 = it.sets.length;
+    const got = ac && ac.it === it && acReps(ac) > 0 ? acReps(ac) : 0;   // 鏡頭數到的下數（有數到就用這個）
     acStop(); counted = null;
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
@@ -14099,7 +14310,7 @@ function viewTrain(root, logId) {
     }
     it.sets.push({
       startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el,
-      reps: p.durationSec != null ? null : got || (tg ? tg.reps : p.reps),
+      reps: p.durationSec != null ? null : got || (tg ? tg.reps : free ? (n0 ? it.sets[n0 - 1].reps || 0 : 0) : p.reps),
       durationSec: p.durationSec != null ? (p.perSide ? p.durationSec : Math.min(p.durationSec, el)) : null,
       weightKg: weightOf(it) || 0,
     });
@@ -14107,7 +14318,7 @@ function viewTrain(root, logId) {
     if (got) counted = { it, n: it.sets.length };
     if (take) catchClip(it, it.sets.length, take);
     it.restTotal = p.restSec; it.restEndsAt = end + p.restSec * 1000;   // 最後一組做完也一樣休息，倒數完接著下一個動作（做完了那一頁）
-    if (it.sets.length >= p.sets) { it.phase = 'wrap'; it.endedAt = nowISO(); }
+    if (!free && it.sets.length >= p.sets) { it.phase = 'wrap'; it.endedAt = nowISO(); }
     else it.phase = 'rest';
     save(); if (vp) vp.pause();
     drawItem();
