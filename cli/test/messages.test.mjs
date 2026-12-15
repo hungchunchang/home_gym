@@ -75,6 +75,8 @@ const SOURCES = [
 const NOT_SHOWN = new Set([
   // server/lib/signin.mjs：Google 登入沒成功的原因只寫進伺服器紀錄（console.warn），使用者看到的是網頁自己的「登入沒有成功」
   '還沒設定', '沒有開始登入的紀錄', '開始登入的紀錄被改過', '等太久了', 'state 對不上', 'Google 沒有給授權碼', '換身分的時候 Google 回 ', 'iss 不對', 'aud 不對', '身分過期了', 'nonce 對不上', 'email 沒有驗證過', 'sub 不對', '沒有 email', '出錯了（',
+  // server/lib/strava.mjs：連結 Strava 沒成功的原因也只寫進伺服器紀錄，網頁看的是網址上的 ?strava=failed
+  '沒有開始連結的紀錄', '開始連結的紀錄被改過', '不是開始連結的那個人', 'Strava 沒有給授權碼', 'Strava 給的東西不完整',
   // 程式本身的錯（不會發生；發生了回「伺服器出了問題」）
   '規則一直問不出結果', '伺服器時間沒有撥成功', '要先用 validatePlan 檢查過',
   // 拼起來的句子：一段一段看不出整句，整句在 COMPOSED
