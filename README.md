@@ -39,6 +39,13 @@ npx wrangler login       # 會開瀏覽器，按允許
 2. `./部署.sh --google <下載的 JSON>`：把用戶端 ID 和密鑰存進 Cloudflare。這個檔案有密鑰，設定完就可以刪掉，不要放進 git。
 3. 在「目標對象」把應用程式發布成正式版，否則只有列在測試使用者裡的帳號能登入。誰能登入只看這裡；網頁裡的「家人」名單不擋人。
 
+連結 Strava（可以不做；Garmin 手錶、Bryton 車表…傳到 Strava 的活動自動接進來）：
+
+1. 在 Strava 的 API 設定頁（strava.com/settings/api）建一個應用程式，「Authorization Callback Domain」填你的網址（不含 `https://`）。剛建好只有自己能連；在同一頁按升級可以到 10 個人，不用審核。
+2. `npx wrangler secret put STRAVA_CLIENT_ID`、`STRAVA_CLIENT_SECRET`、`STRAVA_VERIFY_TOKEN`（最後這個自己編一串夠長的亂碼），執行後再貼上，不會留在指令紀錄裡。
+3. 部署之後建訂閱（一個應用程式只有一個）：`curl -X POST https://www.strava.com/api/v3/push_subscriptions -F client_id=… -F client_secret=… -F callback_url=https://<你的網址>/api/strava/webhook -F verify_token=…`。回傳的 `id` 可以再存成 `STRAVA_SUBSCRIPTION_ID`，別的訂閱送來的通知就不理。
+4. Strava 的條款規定一個人的 Strava 資料只能給本人看：從 Strava 來的活動，家人和教練都讀不到。
+
 之後改東西的流程：
 
 1. 在分支上改，推上 GitHub、開 PR。PR 會自動檢查（`.github/workflows/test.yml`）：跑測試、整理要放上去的檔案、試著打包，不會部署。

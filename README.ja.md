@@ -41,6 +41,13 @@ npx wrangler login       # ブラウザが開くので「許可」を押しま�
 2. `./部署.sh --google <ダウンロードした JSON>`：クライアント ID とシークレットを Cloudflare に保存します。このファイルにはシークレットが入っているので、設定が済んだら削除し、git には入れないでください。
 3. 「対象」でアプリを本番環境に公開してください。そうしないと、テストユーザーに載っているアカウントしかログインできません。誰がログインできるかはここだけで決まります。ウェブページの「家族」の一覧は誰も締め出しません。
 
+Strava との連携（任意。Garmin のウォッチや Bryton のサイクルコンピューターなどが Strava に送った運動が自動で入ります）：
+
+1. Strava の API 設定ページ（strava.com/settings/api）でアプリケーションを作り、「Authorization Callback Domain」にあなたのアドレス（`https://` なし）を入力します。作ったばかりのアプリは作った本人しか連携できません。同じページでアップグレードすると、審査なしで 10 人まで使えます。
+2. `npx wrangler secret put STRAVA_CLIENT_ID`、`STRAVA_CLIENT_SECRET`、`STRAVA_VERIFY_TOKEN`（最後のものは自分で長いランダムな文字列を作ります）。実行してから値を貼り付けるので、コマンド履歴に残りません。
+3. デプロイ後にサブスクリプションを作ります（アプリケーションごとに 1 つ）：`curl -X POST https://www.strava.com/api/v3/push_subscriptions -F client_id=… -F client_secret=… -F callback_url=https://<あなたのアドレス>/api/strava/webhook -F verify_token=…`。返ってきた `id` を `STRAVA_SUBSCRIPTION_ID` として保存すると、ほかのサブスクリプションからの通知は無視されます。
+4. Strava の規約では、ある人の Strava のデータはその本人にしか見せられません。Strava から来た運動は、家族やコーチには読めません。
+
 その後、変更するときの流れ：
 
 1. ブランチで変更し、GitHub に push して PR を開きます。PR は自動で確認されます（`.github/workflows/test.yml`）：テストを実行し、公開するファイルをまとめ、試しにバンドルします。デプロイはしません。

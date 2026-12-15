@@ -141,7 +141,19 @@ export async function read(env, user, ops) {
   if (since.length) fill(since, await all(env.DB,
     `SELECT l.key AS li, d.path, d.id, d.data FROM json_each(?1) AS l JOIN docs AS d ON d.parent = json_extract(l.value, '$[0]') AND d.s > json_extract(l.value, '$[1]')
      WHERE typeof(d.s) IN ('integer', 'real') ORDER BY l.key, d.id`, JSON.stringify(since.map(g => g.arg))));
+  // Strava 的使用條款：一個人從 Strava 來的資料只能給他本人看（strava.mjs）。看別人的活動時，source 是 strava 的那幾筆當作沒有
+  list.forEach((op, i) => {
+    const k = op.get ? docKind(op.get) : collKind(op.list);
+    if (k.kind !== 'store' || k.coll !== 'activities' || (user && k.uid === user.uid)) return;
+    if (op.get) { if (results[i] && fromStrava(results[i].raw)) results[i] = null; }
+    else results[i] = results[i].filter(e => !fromStrava(e.raw));
+  });
   return results;
+}
+/** 一份活動的 JSON 文字是不是從 Strava 來的（d 裡面 source 是 strava） */
+function fromStrava(raw) {
+  if (!raw.includes('strava')) return false;
+  try { const d = JSON.parse(JSON.parse(raw).d); return !!d && d.source === 'strava'; } catch (e) { return false; }
 }
 const entryText = e => `{"id":${JSON.stringify(e.id)},"path":${JSON.stringify(e.path)},"data":${e.raw}}`;
 /** read() 的結果 → 回應裡 results 的 JSON 文字（文件的內容直接接上去，不拆開再包一次） */

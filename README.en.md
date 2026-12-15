@@ -41,6 +41,13 @@ Then set up Google sign-in:
 2. `./部署.sh --google <the downloaded JSON>`: stores the client ID and secret in Cloudflare. The file holds a secret: delete it once this is done, and never put it in git.
 3. Under "Audience", publish the app to production; otherwise only accounts listed as test users can sign in. This alone decides who can sign in; the "Family" list on the web page does not keep anyone out.
 
+Linking Strava (optional; activities that Garmin watches, Bryton bike computers and so on upload to Strava come in on their own):
+
+1. On Strava's API settings page (strava.com/settings/api) create an application with your address (without `https://`) as the "Authorization Callback Domain". A new application can only be linked by its owner; upgrading it on the same page allows 10 people, without review.
+2. `npx wrangler secret put STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` and `STRAVA_VERIFY_TOKEN` (make up a long random string for the last one); paste each value after running it, so it stays out of the shell history.
+3. After deploying, create the subscription (one per application): `curl -X POST https://www.strava.com/api/v3/push_subscriptions -F client_id=… -F client_secret=… -F callback_url=https://<your address>/api/strava/webhook -F verify_token=…`. You may store the `id` it returns as `STRAVA_SUBSCRIPTION_ID`; events from any other subscription are then ignored.
+4. Strava's terms allow a person's Strava data to be shown only to that person: family and coaches cannot read activities that came from Strava.
+
 How changes go in afterwards:
 
 1. Change things on a branch, push it to GitHub and open a PR. The PR is checked on its own (`.github/workflows/test.yml`): it runs the tests, gathers the files to put online and tries to bundle them, without deploying.
