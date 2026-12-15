@@ -1,0 +1,190 @@
+// 直接開始（D54）：不用先排課表，首頁今天「直接開始」→ 馬上開始第一組，鏡頭邊數邊認動作（深蹲、伏地挺身、硬舉）；
+// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再一組深蹲｜換下一個動作」一樣寬、「結束這次訓練」。
+// 結束後是一筆沒有課表的紀錄（planned 是 null），沒做的動作不留。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
+//   node test/web/free_log.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種語言、三種寬度都截圖
+const path = require('path');
+const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
+const { SITE_DIR } = prepare(); const OUT = outDir('free_log');
+const FILE = path.join(SITE_DIR, '運動筆記.html');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
+
+const HELP = () => {
+  const q = s => document.querySelector(s);
+  window.__log = () => [...S.logs.values()].find(l => l.status === 'active' && l.free) || null;
+  window.__it = () => { const l = __log(); return l ? l.items[l.cursor] : null; };
+  window.__pose = null; window.__calls = 0;
+  window.__poseStub = { detect: () => { window.__calls++; return window.__pose; } };
+  /* 做出一個人（跟 auto_count.js 一樣）：kind 那個關節彎成 deg 度；深蹲、硬舉是站著的，伏地挺身是橫的 */
+  window.__body = (kind, deg, ar) => {
+    const v = q('#main .ac-cam video'); ar = ar || (v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9);
+    const P = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.3, visibility: 0.99 }));
+    const put = (i, x, y) => { P[i] = { x, y, visibility: 0.99 }; };
+    const th = deg * Math.PI / 180, L = 0.15;
+    const bend = (b, dirX, dirY) => ({ x: b.x + L * (dirX * Math.cos(th) - dirY * Math.sin(th)) / ar, y: b.y + L * (dirX * Math.sin(th) + dirY * Math.cos(th)) });
+    for (const [k, dx] of [[0, -0.04], [1, 0.04]]) {
+      const o = (a) => a + k;
+      if (kind === 'squat') {
+        const knee = { x: 0.5 + dx, y: 0.65 }; put(o(25), knee.x, knee.y); put(o(27), knee.x, knee.y + L);
+        const hip = bend(knee, 0, 1); put(o(23), hip.x, hip.y); put(o(11), hip.x, hip.y - 0.25); put(o(13), hip.x, hip.y - 0.15); put(o(15), hip.x, hip.y - 0.05);
+      } else if (kind === 'pushup') {
+        const el = { x: 0.5 + dx, y: 0.6 }; put(o(13), el.x, el.y); put(o(15), el.x, el.y + L);
+        const sh = bend(el, 0, 1); put(o(11), sh.x, sh.y); put(o(23), sh.x + 0.25 / ar, sh.y); put(o(25), sh.x + 0.4 / ar, sh.y); put(o(27), sh.x + 0.55 / ar, sh.y);
+      } else {
+        const hip = { x: 0.5 + dx, y: 0.5 }; put(o(23), hip.x, hip.y); put(o(25), hip.x, hip.y + L); put(o(27), hip.x, hip.y + 2 * L);
+        const sh = bend(hip, 0, 1); put(o(11), sh.x, sh.y); put(o(13), sh.x, sh.y + 0.1); put(o(15), sh.x, sh.y + 0.2);
+      }
+    }
+    return P;
+  };
+  window.__tr = () => {
+    const it = __it(), tog = q('#main .rs-tog'), chip = q('#main .ac-chip'), n = q('#main .ac-n'), tg = [...document.querySelectorAll('#main .tr-target')];
+    const row = [...document.querySelectorAll('#main .fr-two > .big-btn')];
+    return {
+      phase: it && it.phase, name: it && it.name, unnamed: it && it.unnamed, guessed: it && it.guessed, reps: it && it.sets.map(s => s.reps), cursor: __log() && __log().cursor,
+      top: (q('#main .tr-prog b') || {}).textContent || null, segs: !!q('#main .tr-segs'),
+      kicker: (q('#main .tr-kicker') || {}).textContent || null, notit: !!q('#main .tr-notit'), of: !!q('#main .tr-of'),
+      targets: tg.map(x => x.textContent.replace(/\s+/g, '')),
+      chip: chip ? { text: chip.textContent.trim(), cls: chip.className } : null, n: n && !n.hidden ? n.textContent.trim() : null, view: !!q('#main .ac-view'), badge: !!q('#main .ac-view .rec-badge'),
+      tog: tog ? { text: tog.textContent.trim(), cls: tog.className } : null,
+      links: [...document.querySelectorAll('#main .tr-links .btn')].map(b => b.textContent.trim()),
+      title: (q('#main .rest-title') || {}).textContent || null, restB: (q('#main .rest-card > b') || {}).textContent || null,
+      row: row.map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]),
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  };
+  window.__play = async (kind, degs, ms = 140) => { for (const d of degs) { window.__pose = d == null ? null : __body(kind, d); await __t.sleep(ms); } };
+  window.__reps = (n, kind = 'squat') => Array.from({ length: n }, () => kind === 'deadlift' ? [100, 100, 100, 175, 175, 175] : [80, 80, 80, 170, 170, 170]).flat();
+  window.__ready = () => __t.until(() => { const v = q('#main .ac-cam video'); return v && v.videoWidth && window.__calls > 2; }, 8000);
+};
+
+(async () => {
+  const p = await open(FILE, 'free_log', { media: true });
+  const { ev } = p;
+  await ev(HELP);
+
+  // ---------- 1. 邊數邊認的規則（直接算） ----------
+  const rule = await ev(() => {
+    const run = (kind, degs, dt = 100) => { const g = poseGuesser(); let t = 0; for (const d of degs) g.push(d == null ? null : __body(kind, d, 16 / 9), t += dt, 16 / 9); return { kind: g.kind, reps: g.reps }; };
+    const rep = (a, b, n) => Array.from({ length: n }, () => [a, a, a, b, b, b]).flat();
+    const lockF = (() => { const g = poseGuesser(); g.lock = false; let t = 0; for (const d of [170, ...rep(80, 170, 3)]) g.push(__body('squat', d, 16 / 9), t += 100, 16 / 9); return { kind: g.kind, reps: g.reps }; })();
+    const lockD = (() => { const g = poseGuesser(); g.lock = 'deadlift'; let t = 0; for (const d of [175, ...rep(100, 175, 2)]) g.push(__body('deadlift', d, 16 / 9), t += 100, 16 / 9); return { kind: g.kind, reps: g.reps }; })();
+    return {
+      sq1: run('squat', [170, 170, ...rep(80, 170, 1)]), sq3: run('squat', [170, 170, ...rep(80, 170, 3)]),
+      pu: run('pushup', [170, 170, ...rep(80, 170, 2)]), dl: run('deadlift', [175, 175, ...rep(100, 175, 2)]),
+      still: run('squat', Array(30).fill(170)), none: run('squat', [null, null, null]), lockF, lockD,
+    };
+  });
+  check('G1 squats: not named after one rep; named "squat" after two and keeps counting (3)', rule.sq1.kind === null && rule.sq1.reps === 1 && rule.sq3.kind === 'squat' && rule.sq3.reps === 3, rule);
+  check('G2 a body lying flat bending the elbows is a push-up; standing with straight knees bending the hips is a deadlift', rule.pu.kind === 'pushup' && rule.pu.reps === 2 && rule.dl.kind === 'deadlift' && rule.dl.reps === 2, rule);
+  check('G3 standing still or nobody in view: nothing is named, 0 reps', rule.still.kind === null && rule.still.reps === 0 && rule.none.kind === null, rule);
+  check('G4 picked an exercise the camera cannot count: no guessing, no counting; picked deadlift: only deadlifts are counted', rule.lockF.kind === null && rule.lockF.reps === 0 && rule.lockD.reps === 2, rule);
+
+  // ---------- 2. 首頁的入口 ----------
+  let r = await ev(async () => {
+    await __t.go('#/'); await __t.until(() => document.querySelector('#main .home-head'), 4000);
+    const b = [...document.querySelectorAll('#main button')].find(x => /^(直接開始|不照課表，直接開始)$/.test(x.textContent.trim()));
+    return { has: !!b, text: b && b.textContent.trim() };
+  });
+  check('H1 the home page offers "直接開始" for today (a button on a rest day, a link under a planned day)', r.has, r);
+  r = await ev(async () => {
+    const plans = [...S.plans.keys()]; const keep = new Map(S.schedule); S.schedule.clear();   // 今天沒排：休息日，兩顆一樣寬
+    homeSel.date = ymd(); route(); await __t.until(() => document.querySelector('#main .aip-start.eq'), 3000); await __t.frames(2);
+    const bs = [...document.querySelectorAll('#main .aip-start.eq > .btn')].map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]);
+    for (const [k, v] of keep) S.schedule.set(k, v);
+    return { bs, plans: plans.length };
+  });
+  check('H2 a rest day today: "直接開始｜選這一天的課表" (or 排課表 when the plan is used up), same width', r.bs.length >= 2 && r.bs[0][0] === '直接開始' && r.bs.every(b => Math.abs(b[1] - r.bs[0][1]) <= 1), r);
+
+  // ---------- 3. 直接開始：還沒認出來 → 認出深蹲 ----------
+  r = await ev(async () => {
+    window.__pose = __body('squat', 170);
+    await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready(); await __t.sleep(200); return __tr();
+  });
+  check('F1 "直接開始" starts set 1 at once: top "第 1 個動作" without the progress bar, "還不知道是什麼動作", no "共 N 組", the whole frame is the camera with a yellow "認動作中" and 0, toggle "自動計次" on; no recording',
+    r.phase === 'set' && r.unnamed === 1 && r.top === '第 1 個動作' && !r.segs && r.kicker === '還不知道是什麼動作' && !r.of && r.chip && r.chip.text === '認動作中' && /wait/.test(r.chip.cls) && r.n === '0' && r.tog && r.tog.text === '自動計次' && /on|live/.test(r.tog.cls) && !r.badge && r.over === 0, r);
+  check('F2 below the big button: "自己挑動作｜按錯了，取消這一組"; the targets read "0 下" and "重量 — 公斤"', JSON.stringify(r.links) === JSON.stringify(['自己挑動作', '按錯了，取消這一組']) && r.targets[0] === '0下' && /^重量—/.test(r.targets[1]), r);
+  r = await ev(async () => { await __play('squat', __reps(1)); return __tr(); });
+  check('F3 one squat: still guessing, both counters read 1', r.unnamed && r.n === '1' && r.targets[0] === '1下' && r.chip.text === '認動作中', r);
+  r = await ev(async () => { await __play('squat', __reps(1)); await __t.until(() => !__it().unnamed && document.querySelector('#main .ac-chip.ok'), 3000); await __t.frames(2); return __tr(); });
+  check('F4 the second squat names it: the set becomes a squat exercise (guessed), green "認出來：…", "不是這個" beside the name, still counting 2',
+    r.phase === 'set' && !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.chip && r.chip.text === '認出來：' + r.name && r.notit && r.kicker.startsWith(r.name) && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['看文字說明', '按錯了，取消這一組']), r);
+  r = await ev(async () => { await __play('squat', __reps(1)); const t0 = Date.now(); await __t.until(() => __it().phase === 'rest', 6000); const waited = Date.now() - t0; await __t.frames(2); return { ...__tr(), waited }; });
+  check('F5 one more then standing still: the set ends by itself after about 3 s with 3 reps; the rest says "<name>・第 1 組做完了" and "鏡頭數到這一組做了"',
+    r.phase === 'rest' && JSON.stringify(r.reps) === '[3]' && r.waited >= 2300 && r.title === r.name + '・第 1 組做完了' && r.restB === '鏡頭數到這一組做了', r);
+  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; links "多休息 15 秒｜結束這次訓練"',
+    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && JSON.stringify(r.links) === JSON.stringify(['多休息 15 秒', '結束這次訓練']), r);
+  await p.shot(path.join(OUT, 'rest-1728.png'));
+  r = await ev(async () => { const it = __it(); it.restEndsAt = Date.now() + 600; await __t.sleep(1500); return __tr(); });
+  check('F7 when the rest runs out it does not start a set by itself', r.phase === 'rest', r);
+
+  // 第 2 組：再一組深蹲，沒數到就自己按「做完這一組」→ 照上一組的下數
+  r = await ev(async () => {
+    window.__pose = null; document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __t.sleep(300);
+    const mid = __tr(); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(2); return { mid, ...__tr() };
+  });
+  check('F8 "再一組": set 2 of the same exercise, no yellow guessing chip; pressing "做完這一組" with nothing counted keeps the last reps (3)', r.mid.phase === 'set' && !(r.mid.chip && /wait/.test(r.mid.chip.cls)) && JSON.stringify(r.reps) === '[3,3]' && r.phase === 'rest', r);
+
+  // ---------- 4. 換下一個動作、自己挑 ----------
+  r = await ev(async () => { window.__pose = __body('squat', 170); await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1 && document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return __tr(); });
+  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && r.top === '第 2 個動作' && r.phase === 'set' && r.unnamed === 1 && r.kicker === '還不知道是什麼動作' && r.chip && r.chip.text === '認動作中', r);
+  r = await ev(async () => {
+    await __t.click('自己挑動作'); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
+    const mtitle = (m.querySelector('.modal-head h2') || {}).textContent; const also = !!m.querySelector('.rn-also');
+    const inp = m.querySelector('input[type=search]'); inp.value = '划船'; inp.dispatchEvent(new Event('input')); await __t.frames(2);
+    const pick = m.querySelector('.pick-it'); const want = pick.querySelector('b').textContent; pick.click();
+    await __t.until(() => !__it().unnamed, 3000); await __t.frames(3); return { ...__tr(), mtitle, also, want };
+  });
+  check('P2 "自己挑動作": the picker is titled "這一組是哪個動作" without the "一起改" list; picking a row turns this set into it, "不是這個" beside the name, no green chip (not guessed)',
+    r.mtitle === '這一組是哪個動作' && !r.also && r.name === r.want && !r.unnamed && r.notit && !r.guessed && !r.chip && r.phase === 'set', r);
+  r = await ev(async () => { await __play('squat', __reps(2)); return __tr(); });
+  check('P3 after picking an exercise the camera cannot count, squatting does not rename it or count', r.name !== '深蹲' && !r.guessed && r.n === '0', r);
+
+  // 自動計次關掉 → 鏡頭關了；再打開
+  r = await ev(async () => { document.querySelector('#main .rs-tog').click(); await __t.frames(3); const off = { ...__tr(), set: S.settings.freeCam };
+    document.querySelector('#main .rs-tog').click(); await __t.until(() => document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return { off, on: __tr(), set: S.settings.freeCam }; });
+  check('P4 turning "自動計次" off closes the camera view (remembered in settings); on again brings it back', !r.off.view && r.off.set === false && r.on.view && r.set === true, r);
+
+  // ---------- 5. 結束 ----------
+  r = await ev(async () => {
+    window.__pose = null; document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000);
+    await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 2, 3000);
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000);
+    const l = __log(); await __t.click('結束這次訓練'); await __t.until(() => l.status === 'done' && document.querySelector('#main .page-head'), 4000); await __t.frames(2);
+    return { status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
+  });
+  check('E1 "結束這次訓練" saves a record without a plan: 3 exercises (the third still unnamed for renaming later), planned is null, finish page shown',
+    r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[2,1,1]' && r.h1 === '訓練完成，辛苦了！', r);
+
+  r = await ev(async () => {
+    await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(2);
+    startFree(); await __t.until(() => __log() && document.querySelector('#main .tr-panel .big-btn'), 4000); const id = __log().id;
+    await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000);
+    return { gone: !S.logs.has(id), hash: location.hash };
+  });
+  check('E2 "按錯了，取消這一組" on the very first set cancels the whole thing (no record left) and goes home', r.gone && (r.hash === '#/' || r.hash === ''), r);
+
+  // ---------- 6. 截圖：三種語言、三種寬度（SHOTS=1） ----------
+  if (process.env.SHOTS) {
+    for (const lang of ['zh', 'en', 'ja']) {
+      if (lang !== 'zh') { await ev(l => { setLang(l); }, lang).catch(() => {}); await sleep(1500); await p.inject(); await ev(HELP); }
+      for (const w of [1728, 1280, 390]) {
+        await p.size(w, w === 390 ? 844 : 1000);
+        await ev(async () => { for (const l of [...S.logs.values()]) if (l.status === 'active') await endLog(l, nowISO()); const keep = new Map(S.schedule); window.__keepS = keep; S.schedule.clear(); await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(3); });
+        await sleep(300); await p.shot(path.join(OUT, `home-${lang}-${w}.png`));
+        await ev(async () => { for (const [k, v] of window.__keepS) S.schedule.set(k, v); window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .ac-view'), 8000); await __ready(); await __play('squat', [80, 80, 80, 170, 170, 170, 110, 100]); });
+        await sleep(300); await p.shot(path.join(OUT, `guess-${lang}-${w}.png`));
+        await ev(async () => { await __play('squat', [170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 100, 95, 92]); await __t.until(() => document.querySelector('#main .ac-chip.ok'), 3000); await __t.frames(2); });
+        await sleep(300); await p.shot(path.join(OUT, `set-${lang}-${w}.png`));
+        const o = await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); return __tr(); });
+        await sleep(300); await p.shot(path.join(OUT, `rest-${lang}-${w}.png`));
+        check(`S ${lang} ${w}: no sideways overflow; the two rest buttons are the same width and translated`, o.over === 0 && o.row.length === 2 && Math.abs(o.row[0][1] - o.row[1][1]) <= 1 && (lang === 'zh' || o.row[1][0] !== '換下一個動作'), o);
+      }
+    }
+  }
+
+  check('Z no page errors', p.errs.length === 0, p.errs);
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await p.close();
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

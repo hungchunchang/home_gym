@@ -59,7 +59,7 @@ const TOOLS = () => {
   window.__homeView = () => ({
     days: [...document.querySelectorAll('.wk-btn')].map(b => ({ date: b.dataset.date, t: txt(b.querySelector('.t')), tick: !!b.querySelector('.t svg'), rest: b.classList.contains('rest'), on: b.classList.contains('on') })),
     eye: txt(document.querySelector('.home-eyebrow')), h1: txt(document.querySelector('.home h1')), meta: (document.querySelector('.home-meta') || {}).textContent || null,
-    btn: txt(document.querySelector('.home .btn-start')), footHidden: document.querySelector('.home-foot').hidden,
+    btn: txt([...document.querySelectorAll('.home .btn-start')].pop() || null), btns: [...document.querySelectorAll('.home .btn-start')].map(txt), footHidden: document.querySelector('.home-foot').hidden,
     rows: [...document.querySelectorAll('.home .hx-row')].map(r => ({ extra: r.classList.contains('hx-extra'), ic: r.querySelector('.hx-thumb.hx-ic') ? (r.querySelector('.hx-thumb.act') ? 'act' : 'strength') : null, name: txt(r.querySelector('.hx-name b')), sub: txt(r.querySelector('.hx-name span')), rx: txt(r.querySelector('.hx-rx')), hr: txt(r.querySelector('.hx-hr')), end: txt(r.querySelector('.hx-vid')) })),
     geom: { nav: box(document.querySelector('.wk-nav')), strip: box(document.querySelector('.wk')), eye: box(document.querySelector('.home-eyebrow')), h1: box(document.querySelector('.home h1')), meta: box(document.querySelector('.home-meta')) },
   });
@@ -217,7 +217,7 @@ const SEED = async () => {
     for (const l of keep) S.logs.delete(l.id); S.schedule.delete(d);
     await __home(d); const out = __homeView();
     for (const l of keep) S.logs.set(l.id, l); S.schedule.set(d, sch); return out; }, D.today);
-  check('H6 today with only a walk: 今天有運動, 一共 25 分鐘, the walk row, and 選這一天的課表 stays where it is on a rest day', t6.h1 === '今天有運動' && t6.meta === '一共 25 分鐘' && t6.btn === '選這一天的課表' && t6.rows.length === 1 && t6.rows[0].name === '散步'
+  check('H6 today with only a walk: 今天有運動, 一共 25 分鐘, the walk row, and 選這一天的課表 stays where it is on a rest day', t6.h1 === '今天有運動' && t6.meta === '一共 25 分鐘' && t6.btn === '選這一天的課表' && t6.btns[0] === '直接開始' && t6.rows.length === 1 && t6.rows[0].name === '散步'
     && (d => d.t === '有運動' && d.tick && !d.rest)(t6.days.find(d => d.date === D.today)), t6);
 
   /* ---------- W 三種寬度 ---------- */
