@@ -812,14 +812,14 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     [bBao.out.slice(0, 300), bBaoUrls, bBaoTxt.out, bUp.err, bOut.err, hB.out.length]);
   }
   // ---------- N28–N31 動作的其他名稱（exercises alias）；存課表時照名稱對動作 ----------
-  // 用小美的帳號：她的動作庫是這裡放的四個動作（深蹲和背蹲舉是分開建的兩筆，各有一筆做完的紀錄）
+  // 用小美的帳號：她的動作庫是這裡放的四個動作（深蹲和背蹲舉是分開建的兩筆，各有一筆做完的紀錄；背蹲舉標了分開算）
   {
   const EN = await import(pathToFileURL(path.join(LIB, 'exercise-names.mjs')).href);
   const mEx = {
     chair: { id: 'chair-squat', name: '椅子深蹲', bodyParts: ['大腿前側', '臀部'], description: '坐下再站起來。', cues: ['膝蓋對準腳尖'], equipment: '椅子', primaryVideoId: null, createdAt: '2026-11-01T00:00:00.000Z' },
     plank: { id: 'plank', name: '棒式', bodyParts: ['核心'], description: '撐住。', cues: [], equipment: '', primaryVideoId: 'vid1', createdAt: '2026-11-01T00:00:00.000Z', catalogId: 'Plank' },
     squat: { id: 'squat', name: '深蹲', bodyParts: ['大腿前側', '臀部'], description: '', cues: [], equipment: '槓鈴', primaryVideoId: null, createdAt: '2026-11-01T00:00:00.000Z' },
-    back: { id: 'back-squat', name: '背蹲舉', bodyParts: ['大腿前側'], description: '', cues: [], equipment: '槓鈴', primaryVideoId: null, createdAt: '2026-11-02T00:00:00.000Z' },
+    back: { id: 'back-squat', name: '背蹲舉', bodyParts: ['大腿前側'], description: '', cues: [], equipment: '槓鈴', primaryVideoId: null, createdAt: '2026-11-02T00:00:00.000Z', apart: true },   // 跟深蹲同義詞表同一列，本來會自己算在一起：先標分開算
   };
   for (const e of Object.values(mEx)) await seedRec(mei.uid, 'exercises', e);
   const mp = { id: 'mp1', title: '小美的重訓', weekOf: D(-7), notes: '', sessions: [{ id: 's1', title: '腿', day: '', items: [{ exerciseId: 'back-squat', ...Pn(2, 5, { kg: 50 }) }, { exerciseId: 'squat', ...Pn(3, 8, { kg: 40 }) }] }], importedAt: D(-7) + 'T00:00:00.000Z' };
@@ -921,10 +921,10 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
   const ns = await run('mei', ['exercises', 'alias', '背蹲舉', '--not-same']), nsC = commits(m).length, backDoc2 = await exDoc('back-squat'), ns2 = await run('mei', ['exercises', 'alias', '背蹲舉', '--not-same']);
   const st2 = (await run('mei', ['bests', '--type', 'strength'])).json.strength.map(x => [x.exerciseId, x.name, x.logId, x.date]), ls3 = await run('mei', ['exercises']);
   check('N30 exercises alias --same-as says two entries of my library are one exercise: a single commit marks that one entry (sameAs) and rewrites no plan and no record; from then on bests, logs, day, summary, plans show and the prompt count the two as the one it points to (the name it was logged under stays in loggedAs; --v1 still exports what is stored), and the library lists one entry with the other under same; the reverse and "same as itself" are refused; a note can name the exercise by any of these names; --not-same puts everything back',
-    eq(sq(st0), [['back-squat', '背蹲舉', 'lmB', D(-5)]])   // 深蹲和背蹲舉在同義詞表的同一列：還沒標成同一個，個人最佳就已經一起比
-    && sa.code === 0 && eq(sa.json, { ok: true, changed: true, exercise: { id: 'back-squat', name: '背蹲舉', sameAs: { id: 'squat', name: '深蹲' } } }) && saC === 1 && eq(paths(saW), ['delete gone/exercises_back-squat', 'set exercises/back-squat']) && eq(backDoc.rec, { ...mEx.back, sameAs: 'squat' })
+    eq(sq(st0), [['back-squat', '背蹲舉', 'lmB', D(-5)], ['squat', '深蹲', 'lmA', D(-8)]])   // 背蹲舉標了分開算：個人最佳也各比各的
+    && sa.code === 0 && eq(sa.json, { ok: true, changed: true, exercise: { id: 'back-squat', name: '背蹲舉', sameAs: { id: 'squat', name: '深蹲' } } }) && saC === 1 && eq(paths(saW), ['delete gone/exercises_back-squat', 'set exercises/back-squat']) && eq(backDoc.rec, (({ apart, ...rest }) => ({ ...rest, sameAs: 'squat' }))(mEx.back))   // 標成同一個就拿掉分開算
     && sa2.code === 0 && sa2.json.changed === false
-    && eq(sq(st1), [['squat', '深蹲', 'lmB', D(-5)]]) && sqBest.kind === 'weight' && sqBest.value === 50 && st1.length === st0.length
+    && eq(sq(st1), [['squat', '深蹲', 'lmB', D(-5)]]) && sqBest.kind === 'weight' && sqBest.value === 50 && st1.length === st0.length - 1
     && lgs.code === 0 && lB.items[0].exerciseId === 'squat' && lB.items[0].name === '深蹲' && lB.items[0].loggedAs === '背蹲舉' && lA.items[0].exerciseId === 'squat' && !('loggedAs' in lA.items[0])
     && sm.code === 0 && smEx.length === 1 && smEx[0].exerciseId === 'squat' && smEx[0].name === '深蹲' && smEx[0].times === 2 && smEx[0].lastDate === D(-5)
     && ls2.code === 0 && ls2.json.count === 5 && !ls2.json.exercises.some(e => e.id === 'back-squat') && eq(sqRow.same, [{ id: 'back-squat', name: '背蹲舉' }]) && ls2T.out.includes('- squat｜深蹲｜大腿前側、臀部｜也叫 背蹲舉\n')
