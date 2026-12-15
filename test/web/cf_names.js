@@ -17,9 +17,9 @@ const NO_DIALOG = `window.__dlg = []; for (const k of ['alert', 'confirm', 'prom
 const PRE = `(() => { ${NO_VOICE} ${NO_DIALOG} })();`;
 const EX = 'chair-sit-to-stand';
 
-/* 椅上坐站做過 2 次；另一個自己加的「椅子深蹲」做過 3 次（其中一次 12 下，是兩個裡最多的） */
+/* 椅上坐站做過 2 次；另一個自己加的「椅子深蹲」做過 3 次（其中一次 12 下，是兩個裡最多的）。椅子深蹲標了「分開算」，這裡試的是本人自己標同一個 */
 const SEED = async EX => {
-  const twin = { id: 'custom-twin', name: '椅子深蹲', bodyParts: ['大腿前側'], equipment: '', description: '', cues: [], primaryVideoId: null, createdAt: new Date().toISOString() };
+  const twin = { id: 'custom-twin', name: '椅子深蹲', bodyParts: ['大腿前側'], equipment: '', description: '', cues: [], primaryVideoId: null, createdAt: new Date().toISOString(), apart: true };   // 兩個在同義詞表同一列，本來會自己算在一起：先標分開算
   const ex = { ...twin, id: EX, name: '椅上坐站', bodyParts: ['大腿前側', '臀部'] };
   for (const e of [ex, twin]) { S.exercises.set(e.id, e); await persist('exercises', e); }
   const mk = async (n, id, name, reps) => {
@@ -116,6 +116,30 @@ const LIB = async (P, q) => P.ev(async q => { libFilter.q = q; libFilter.tab = '
   check('N9 the merged exercise\'s page says "算在「椅上坐站」底下" (a link) with "分開算", its own records only (3), and its menu has no "和別的動作是同一個"; "分開算" undoes it (the other names stay) and both are listed again',
     p3.h1 === '椅子深蹲' && p3.under === '算在「椅上坐站」底下' && p3.split === '分開算' && p3.rec === '3 次' && !menu3.includes('和別的動作是同一個') && menu3.includes('其他名稱')
     && p4.under === null && after.twin === null && same(after.main, ['起立坐下', '坐站']) && lib4.some(r => r[0] === '椅子深蹲' && /^做過 3 次/.test(r[1])) && lib4.some(r => r[0] === '椅上坐站' && /^做過 2 次/.test(r[1])), [p3, menu3, p4, after]);
+
+  // ---------- 同義詞表同一列的，自己算在一起（深蹲、背蹲舉）；貼上 AI 回覆匯入時照同義詞表對名稱 ----------
+  await P.ev(async () => {
+    for (const [id, name, n] of [['auto-sq', '深蹲', 1], ['auto-bs', '背蹲舉', 2]]) {
+      const e = { id, name, bodyParts: ['大腿前側'], equipment: '', description: '', cues: [], primaryVideoId: null, createdAt: new Date().toISOString() };
+      S.exercises.set(id, e); await persist('exercises', e);
+      const d = new Date(); d.setDate(d.getDate() - n); const date = ymd(d);
+      const l = { id: 'log_' + id, date, startedAt: date + 'T08:00:00.000Z', endedAt: date + 'T08:30:00.000Z', status: 'done', planId: null, items: [{ exerciseId: id, name, bodyParts: [], sets: [{ reps: 5, weightKg: 60 }] }] };
+      S.logs.set(l.id, l); await persist('logs', l);
+    }
+  });
+  const libA = await LIB(P, '蹲');
+  await P.ev(async () => { location.hash = '#/exercise/auto-bs'; route(true); await __t.idle(400); });
+  const pA = await P.ev(PAGE);
+  const imp = await P.ev(() => {
+    const mk = name => ({ schema: APP.schema, title: 't', weekOf: '2026-12-14', exercises: [{ id: 'x-new', name, bodyParts: ['腿'], description: '' }], sessions: [{ title: 'a', items: [{ exerciseId: 'x-new', sets: 1, reps: 1 }] }] });
+    return ['深蹲 max', 'Back Squat', '背蹲舉', '前蹲舉'].map(n => { const v = validatePlan(matchImportDefs(mk(n))); return v.errors.length ? v.errors : v.plan.sessions[0].items[0].exerciseId; });
+  });
+  check('N12 深蹲 and 背蹲舉 are one row of the table: with nothing marked, 背蹲舉 counts under 深蹲 by itself (the banner with 分開算, one entry in the list with both workouts)',
+    pA.under === '算在「深蹲」底下' && pA.split === '分開算' && libA.filter(r => /蹲舉?$/.test(r[0]) && ['深蹲', '背蹲舉'].includes(r[0])).length === 1 && libA.some(r => r[0] === '深蹲' && /^做過 2 次/.test(r[1])), { pA, libA });
+  check('N13 a pasted plan from an AI: 「深蹲 max」 and 「Back Squat」 go to 深蹲 instead of a new exercise, 「背蹲舉」 to the exercise of that name (counted under 深蹲 anyway); 「前蹲舉」 (another row) is new', same(imp, ['auto-sq', 'auto-sq', 'auto-bs', 'x-new']), imp);
+  await P.ev(async () => { document.querySelector('#main .exh-under .btn').click(); await __t.idle(400); });
+  const pB = await P.ev(PAGE), apart = await P.ev(() => S.exercises.get('auto-bs').apart === true);
+  check('N14 分開算 on it marks it apart: no banner any more, and it stays apart', pB.under === null && apart, { pB, apart });
 
   // ---------- 寬度、語言 ----------
   await P.ev(async EX => { S.exercises.get('custom-twin').sameAs = EX; await persist('exercises', S.exercises.get('custom-twin')); }, EX);

@@ -296,7 +296,7 @@ export const TOOLS = [
   {
     name: 'list_exercises',
     title: 'List exercises',
-    description: 'Lists the exercise library: id, name, body parts and how each exercise is done, with the row of the shared exercise table each one belongs to (key), the other names recorded for an exercise (aliases) and the entries the person has marked as the same exercise (same). It is not needed before add_plan, which matches exercises by name.',
+    description: 'Lists the exercise library: id, name, body parts and how each exercise is done, with the row of the shared exercise table each one belongs to (key), the other names recorded for an exercise (aliases) and the entries counted as the same exercise (same): those the person marked, and those in the same row of the table, which are counted together by themselves. It is not needed before add_plan, which matches exercises by name.',
     inputSchema: obj({ who: WHO }),
     annotations: READ,
     run: (a, s, x) => a.exercises(s, { who: text(x.who) }),
@@ -544,7 +544,7 @@ export const TOOLS = [
   {
     name: 'set_exercise_names',
     title: 'Record other names for an exercise',
-    description: 'Records, in the signed-in person\'s own exercise library, that an exercise goes by other names, or that two entries of the library are the same exercise. Use it when the person says so, for example that 背蹲舉 and 深蹲 are the same thing. add puts further names on the exercise, so that a plan or a note using one of them is matched to it instead of creating a second exercise. same_as marks this entry as the same exercise as another entry that is already in the library: from then on the records, summaries and personal bests of the two are counted together and the library lists them as one. Nothing in the plans or records is rewritten, and not_same takes the mark off again. Whether two ways of doing a movement (bodyweight, with a barbell, with a band) count as one exercise is for the person to say: ask instead of guessing.',
+    description: 'Records, in the signed-in person\'s own exercise library, that an exercise goes by other names, or that two entries of the library are the same exercise. Use it when the person says so, for example that 背蹲舉 and 深蹲 are the same thing. add puts further names on the exercise, so that a plan or a note using one of them is matched to it instead of creating a second exercise. same_as marks this entry as the same exercise as another entry that is already in the library: from then on the records, summaries and personal bests of the two are counted together and the library lists them as one. Entries in the same row of the exercise table (for example 深蹲 and 背蹲舉) are already counted together without it. Nothing in the plans or records is rewritten, and not_same takes the mark off again, or keeps an entry of the same row apart. Whether two ways of doing a movement (bodyweight, with a barbell, with a band) count as one exercise is for the person to say: ask instead of guessing.',
     inputSchema: obj({
       exercise: { type: 'string', description: 'The exercise to change: its id or any of its names.' },
       add: { type: 'array', items: { type: 'string', maxLength: 60 }, maxItems: 20, description: 'Other names to record for this exercise.' },
