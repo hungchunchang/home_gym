@@ -83,7 +83,7 @@ const SEED = async P => {
   const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；'));
   const plan = await commitPlanImport(v), se = plan.sessions[0];
   const sq = v.idMap.get('xt_sq'), nw = v.idMap.get('xt_new'), ex = S.exercises.get(sq);
-  ex.catalogId = 'Bodyweight_Squat'; await persist('exercises', ex);
+  ex.catalogId = 'Bodyweight_Squat'; ex.apart = true; await persist('exercises', ex);   // 跟範例的「椅上坐站」同義詞表同一列，本來會自己算在一起：這裡只看它自己的
   S.exercises.get(nw).catalogId = ''; await persist('exercises', S.exercises.get(nw));
   const day = n => ymd(new Date(Date.now() - n * 864e5));
   const logs = [[9, [10, 10], ''], [6, [10, 12], '右膝有點緊'], [2, [12, 12], '']].map(([n, reps, note], i) => {

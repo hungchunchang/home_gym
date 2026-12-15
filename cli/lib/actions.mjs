@@ -297,7 +297,8 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
 /** 對不到、要先選的動作：整份課表不存，列出每一個的候選（names.unresolved） */
 function unresolvedFail(list) {
   const cand = c => c.id ? `「${c.name}」(id: ${c.id}${c.key ? `, key: ${c.key}` : ''})` : `「${c.names.join(' / ')}」(key: ${c.key})`;
-  const lines = list.map(u => (u.candidates.length ? `「${u.given}」對不到動作庫裡的動作，可能是：${u.candidates.map(cand).join(', ')}`
+  const lines = list.map(u => (u.parts ? `「${u.given}」看起來是好幾個動作寫在一起（${u.parts.join('、')}）：請拆成好幾個動作，各自寫組數、次數、重量；名稱只寫動作本身，max、2RM 之類寫在 note。真的是一個動作的話，在定義寫 "new": true。`
+    : u.candidates.length ? `「${u.given}」對不到動作庫裡的動作，可能是：${u.candidates.map(cand).join(', ')}`
     : `「${u.given}」寫的 key 不在同義詞表裡，也不是動作庫裡的動作：${u.key}`));
   return fail('invalid', `有 ${list.length} 個動作要先確定是哪一個，沒有存。是表裡或動作庫裡的那一個，就在 exercises 的定義寫上它的 key，或在 items 直接用動作庫裡的 id；確定是另一個新的動作，在定義寫 "new": true。`, lines);
 }
@@ -788,7 +789,7 @@ export async function exerciseFind(session, { names } = {}) {
  *   add       要加的其他名稱（陣列）：之後課表、筆記裡用這些名稱，都會對到這個動作
  *   remove    要拿掉的其他名稱（陣列）
  *   sameAs    它跟哪個動作是同一個（id 或名稱）：之後讀紀錄、整理、個人最佳的時候，它算在那個動作底下，動作庫也只列那一個
- *   notSame   true：拿掉 sameAs，恢復成各算各的
+ *   notSame   true：拿掉 sameAs，恢復成各算各的（同義詞表同一列自動算在一起的，標 apart）
  */
 export async function exerciseAlias(session, { exercise, add, remove, sameAs, notSame } = {}, { cli = false } = {}) {
   const me = session.uid, ref = String(exercise == null ? '' : exercise).trim();
@@ -825,12 +826,13 @@ export async function exerciseAlias(session, { exercise, add, remove, sameAs, no
   }
   if (list.length > MAX_ALIASES) throw fail('invalid', `一個動作最多 ${MAX_ALIASES} 個其他名稱（現在有 ${aliasesOf(cur).length} 個）。`);
   if (list.length) next.aliases = list; else delete next.aliases;
-  if (notSame) delete next.sameAs;
+  if (notSame) { delete next.sameAs; const after = new Map(exMap); after.set(next.id, next); if (canonId(next.id, after) !== next.id) next.apart = true; }   // 同義詞表同一列自動算在一起的：標「分開算」
   if (same) {
     const to = find(same), top = exMap.get(root(to.id)) || to;
     if (to.id === cur.id) throw fail('invalid', '不能說一個動作跟它自己是同一個。');
-    if (top.id === cur.id) throw fail('invalid', `「${to.name}」已經算在「${cur.name}」底下了。要反過來的話，先把那一邊拿掉${cli ? `：home-gym exercises alias ${to.id} --not-same` : '（對它用 not_same）'}。`);
-    next.sameAs = top.id;
+    let end = to; for (const seen = new Set(); end.sameAs && exMap.has(end.sameAs) && !seen.has(end.id);) { seen.add(end.id); end = exMap.get(end.sameAs); }   // 只順著本人標的 sameAs 走
+    if (top.id === cur.id && end.id === cur.id) throw fail('invalid', `「${to.name}」已經算在「${cur.name}」底下了。要反過來的話，先把那一邊拿掉${cli ? `：home-gym exercises alias ${to.id} --not-same` : '（對它用 not_same）'}。`);
+    next.sameAs = top.id === cur.id ? end.id : top.id; delete next.apart;   // 同義詞表自動把它當本尊的：反過來算在 to 底下，本人指過去的那個就變成本尊
   }
   const changed = JSON.stringify(next) !== JSON.stringify(cur);
   if (changed) {
