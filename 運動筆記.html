@@ -8869,8 +8869,8 @@ async function cloudInboxRun() {
       const v = own ? { errors: [] } : raw && typeof raw === 'object' && raw.plan ? validatePlan(raw.plan) : { errors: [$t('不是指派的課表')] };
       if (v.errors.length) console.warn($t('指派來的課表格式有問題，丟掉這一份'), id, v.errors);
       else if (own) {   // 教練再派一次我自己的那一份（D55）：只排日子
-        const name = str(x.fromName).slice(0, 40) || $t('教練');
-        for (const e of Array.isArray(raw.days) ? raw.days.slice(0, 60) : []) {
+        const name = str(x.fromName).slice(0, 40) || $t('教練'), ownDays = Array.isArray(raw.days) ? raw.days.slice(0, 60) : [];   // 哪些日子不排：跟下面收整份課表的一樣
+        for (const e of ownDays) {
           const date = Array.isArray(e) ? e[0] : null, se = Array.isArray(e) ? own.sessions[e[1]] : null;
           if (!isYmd(date) || ymd(parseYmd(date)) !== date || date < today || !se) continue;
           if ([...S.logs.values()].some(l => l.date === date && l.status === 'done' && logHasWork(l))) continue;
