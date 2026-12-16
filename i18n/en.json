@@ -2033,5 +2033,13 @@
  "再一組{name}": "Another set of {name}",
  "換下一個動作": "Next exercise",
  "結束這次訓練": "End this workout",
- "換鏡頭": "Switch camera"
+ "換鏡頭": "Switch camera",
+ "{title}（{date} 做過）": "{title} (done {date})",
+ "{name}的課表": "{name}'s plans",
+ "我的課表": "My plans",
+ "今天：{title}": "Today: {title}",
+ "今天沒有排課表": "No plan today",
+ "下次 {date}": "Next {date}",
+ "{name}已經沒有這一份課表了": "{name} no longer has this plan",
+ "再派一次": "Assign again"
 }

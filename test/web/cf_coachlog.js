@@ -67,8 +67,8 @@ const HELP = () => {
   check('CL2 the dialog: date, the coach\'s plan, who (阿寶 ticked, 小美 not), each exercise with sets / reps or seconds / kg from the plan, a note; 取消 | 記下來 the same width',
     r.title === '幫阿寶記訓練' && r.sel === '老人家週六課' && r.who.join('|') === '阿寶*|小美' && r.names.join('|') === '椅子深蹲|扶牆棒式|彈力帶划船' && r.nums.join('|') === '3組 10下 公斤|2組 30秒 公斤|2組 12下 5公斤' && r.foot.join('|') === '取消|記下來' && r.eqW
     && ['哪一天', '課表', '記給誰', '做了什麼', '備註'].every(l => r.labels.includes(l)), r);
-  check('CL3 saved for both: the toast names them and the coach now sees the day with 王教練記的 and 幫阿寶記訓練 | 改我記的 (same width, one row), then 做成阿寶的當日影片 (D52)',
-    r.toast === '已記給 阿寶、小美' && r.head.title === '這一天有運動' && r.head.badges.join('|') === '王教練記的' && r.head.btns.join('|') === '幫阿寶記訓練|改我記的|做成阿寶的當日影片' && r.head.eqW, r);
+  check('CL3 saved for both: the toast names them and the coach now sees the day with 王教練記的 and 再派一次 (D55) | 幫阿寶記訓練, then 改我記的 | 做成阿寶的當日影片 (D52), all the same width',
+    r.toast === '已記給 阿寶、小美' && r.head.title === '這一天有運動' && r.head.badges.join('|') === '王教練記的' && r.head.btns.join('|') === '再派一次|幫阿寶記訓練|改我記的|做成阿寶的當日影片' && r.head.eqW, r);
 
   // ---------- 3 學生那邊 ----------
   const mine = p => p.ev(async d => { await cloudSync(); await __settle(); const l = [...S.logs.values()].find(x => x.coach); await __day(null, d);
