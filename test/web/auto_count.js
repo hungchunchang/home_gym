@@ -106,9 +106,9 @@ const PLAN = { schema: 'workout-plan/v1', title: '自動計次測試', notes: ''
     return { plan: plan.id, sq: v.idMap.get('ac_sq') };
   }, PLAN);
   let r = await ev(() => __tr());
-  check('A1 squat: the toggle beside the big button reads "自動計次" (off); nothing over the video yet', r.tog && r.tog.text === '自動計次' && r.tog.cls === 'rs-tog' && !r.view, r);
-  r = await ev(async () => { document.querySelector('#main .rs-tog').click(); await __t.until(() => document.querySelector('#main .ac-view') && document.querySelector('#main .ac-cam video').videoWidth, 8000); window.__pose = __body('squat', 170); await __t.sleep(400); return __tr(); });
-  check('P1 before the set: turning auto count on shows the own camera in the whole frame right away (to set the phone up), skeleton drawn, mirrored front camera; no counter, no recording badge; a "換鏡頭" button',
+  check('A1 squat: the toggle beside the big button reads "自動計次" and is on by default for a new exercise (the camera opens by itself)', r.tog && r.tog.text === '自動計次' && r.tog.cls === 'rs-tog on', r);
+  r = await ev(async () => { await __t.until(() => document.querySelector('#main .ac-view') && document.querySelector('#main .ac-cam video').videoWidth, 8000); window.__pose = __body('squat', 170); await __t.sleep(400); return __tr(); });
+  check('P1 before the set: auto count on shows the own camera in the whole frame right away (to set the phone up), skeleton drawn, mirrored front camera; no counter, no recording badge; a "換鏡頭" button',
     r.phase === 'ready' && r.view && r.n === null && !r.badge && r.flip === '換鏡頭' && !r.back && r.mirror !== 'none' && r.ink > 20 && !r.lost, r);
   r = await ev(async () => { await __play('squat', [null, null, null, null, null, null, null, null]); return __tr(); });
   check('P2 before the set, out of view: "看不到全身" shows already', r.lost && r.phase === 'ready', r);
@@ -121,10 +121,13 @@ const PLAN = { schema: 'workout-plan/v1', title: '自動計次測試', notes: ''
   check('P5 back to a landscape picture: the frame is 16:9 again', !r.tall && r.stage && r.stage[0] > r.stage[1], r);
   r = await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click();
     await __t.until(() => document.querySelector('#main .ac-view .rec-badge') && document.querySelector('#main .ac-cam video').videoWidth, 8000); window.__pose = __body('squat', 170); await __t.until(() => window.__calls > 2, 4000); await __t.sleep(200); return __tr(); });
-  check('A2 the set starts: the whole frame is the own camera with a skeleton drawn on a canvas the size of the camera, "0 / 3" top right, recording badge, toggle stays "自動計次" (live); no corner pip',
-    r.phase === 'set' && r.view && r.n === '0 / 3' && !r.flip && /錄影中/.test(r.badge) && r.tog.text === '自動計次' && /live/.test(r.tog.cls) && !r.pip && r.cv && r.cv[0] > 0 && r.ink > 20 && !r.lost && r.over === 0, r);
+  check('A2 the set starts: the whole frame is the own camera with a skeleton drawn on a canvas the size of the camera, "0 / 3" top right, recording badge, toggle stays "自動計次" (live); no corner pip; "換鏡頭" still there',
+    r.phase === 'set' && r.view && r.n === '0 / 3' && r.flip === '換鏡頭' && /錄影中/.test(r.badge) && r.tog.text === '自動計次' && /live/.test(r.tog.cls) && !r.pip && r.cv && r.cv[0] > 0 && r.ink > 20 && !r.lost && r.over === 0, r);
   r = await ev(async () => { await __play('squat', [80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170]); return __tr(); });
   check('A3 two squats: the counter reads "2 / 3"; the set goes on', r.phase === 'set' && r.n === '2 / 3', r);
+  r = await ev(async () => { const was = S.settings.camFacing, n = __gums.length; window.__pose = null; document.querySelector('#main .ac-flip').click(); await __t.until(() => __gums.length > n && document.querySelector('#main .ac-view .rec-badge') && document.querySelector('#main .ac-cam video').videoWidth, 8000);
+    await __play('squat', Array(30).fill(170)); return { ...__tr(), was, now: S.settings.camFacing }; });
+  check('A3b "換鏡頭" during the set (while recording): the other camera opens, recording starts again, the count stays "2 / 3"; walking to the phone and standing still afterwards does not end the set', r.phase === 'set' && r.was !== r.now && /錄影中/.test(r.badge || '') && r.n === '2 / 3', r);
   r = await ev(async () => { await __play('squat', [null, null, null, null, null, null, null, null]); return __tr(); });
   check('A4 out of view for about a second: the yellow "看不到全身" shows; the set goes on', r.lost && r.lostText === '看不到全身' && r.phase === 'set' && r.n === '2 / 3', r);
   r = await ev(async () => { await __play('squat', [170, 170, 170]); return __tr(); });
@@ -151,6 +154,20 @@ const PLAN = { schema: 'workout-plan/v1', title: '自動計次測試', notes: ''
   check('B1 an exercise the camera cannot count keeps "錄這一組"', r.tog && r.tog.text === '錄這一組', r);
   r = await ev(async () => { await __t.click('跳過這個動作'); await __t.until(() => __it().name === '伏地挺身' && document.querySelector('#main .rs-tog'), 4000); await __t.frames(2); return __tr(); });
   check('B2 a timed push-up (20 s) keeps "錄這一組" (only reps are counted)', r.tog && r.tog.text === '錄這一組', r);
+  r = await ev(async () => { document.querySelector('#main .rs-tog').click(); await __t.until(() => { const v = document.querySelector('#main .rs-pip video'); return v && v.videoWidth && document.querySelector('#main .rs-pip .ac-flip'); }, 8000); await __t.frames(2);
+    const v = document.querySelector('#main .rs-pip video'); return { ...__tr(), fit: getComputedStyle(v).objectFit, flipIn: !!document.querySelector('#main .rs-pip .ac-flip'), cam: !!document.querySelector('#main .tr.cam') }; });
+  check('B3 "錄這一組" on: the own camera shows before the set, whole picture (contain), with "換鏡頭"', r.pip && r.flipIn && r.fit === 'contain' && r.cam && r.phase === 'ready', r);
+  await p.size(390, 844);
+  r = await ev(async () => { window.__tall = true; const n = __gums.length; document.querySelector('#main .ac-flip').click(); await __t.until(() => __gums.length > n && document.querySelector('#main .rs-pip video') && document.querySelector('#main .rs-pip video').videoHeight > document.querySelector('#main .rs-pip video').videoWidth, 8000); await __t.frames(3);
+    const b = document.querySelector('#main .tr-panel .big-btn').getBoundingClientRect(), st = document.querySelector('#main .tr-media .vp-stage').getBoundingClientRect();
+    return { ...__tr(), H: innerHeight, sh: document.scrollingElement.scrollHeight, btnBottom: Math.round(b.bottom), stageH: Math.round(st.height) }; });
+  check('B4 phone (390×844), upright camera: the whole page fits one screen (no scrolling), the big button is on screen, the camera frame takes most of the height', r.sh <= r.H + 1 && r.btnBottom <= r.H && r.stageH > r.H * 0.5 && r.over === 0, r);
+  r = await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => document.querySelector('#main .rs-live'), 6000); await __t.frames(3);
+    const b = document.querySelector('#main .tr-panel .big-btn').getBoundingClientRect(); return { ...__tr(), H: innerHeight, sh: document.scrollingElement.scrollHeight, btnBottom: Math.round(b.bottom) }; });
+  check('B5 phone, recording: still one screen, "換鏡頭" still there', r.sh <= r.H + 1 && r.btnBottom <= r.H && r.flip === '換鏡頭', r);
+  await p.size(1728, 1000);
+  r = await ev(() => { const x = 'zz_test_ex'; const a = recWanted(x, true); recWant(x, false); const b = recWanted(x, true); recWant(x, true); const c = recWanted(x, false); const m = { ...S.settings.recSet }; delete m[x]; S.settings.recSet = m; saveSettings(); return [a, b, c]; });
+  check('B6 auto count on by default; turning it off is remembered (stays off), turning on is remembered', JSON.stringify(r) === '[true,false,true]', r);
 
   // ---------- 4. 截圖：三種語言、三種寬度（SHOTS=1） ----------
   if (process.env.SHOTS) {

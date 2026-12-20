@@ -74,8 +74,8 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   await jpg('rec-set-off-1728');
   r = await ev(async () => { await __press('#main .rs-tog'); return __wait(() => window.__gum > 0 && document.querySelector('#main .rs-tog.on')); });
   const pref = await ev(id => S.settings.recSet && S.settings.recSet[id], ids.sq);
-  check('R2 pressing it: red outline, pressed, remembered for this exercise; the camera is asked for right away (so the browser asks before the set); still nothing over the video before the set starts',
-    r.tog.cls === 'rs-tog on' && r.tog.pressed === 'true' && pref === true && !r.band && same(r.bigR, ready.bigR) && same(r.togR, ready.togR), { r, pref });
+  check('R2 pressing it: red outline, pressed, remembered for this exercise; the camera is asked for right away (so the browser asks before the set); before the set the own camera already shows in the corner (no cues, not recording yet), to set the phone up',
+    r.tog.cls === 'rs-tog on' && r.tog.pressed === 'true' && pref === true && r.band && r.band.pip && !r.band.cues.length && !r.band.live && same(r.bigR, ready.bigR) && same(r.togR, ready.togR), { r, pref });
   await jpg('rec-set-on-1728');
 
   // ---------- 2. 做的時候在錄 ----------
