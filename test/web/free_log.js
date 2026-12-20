@@ -109,9 +109,10 @@ const HELP = () => {
   r = await ev(async () => { await __play('squat', __reps(1)); await __t.until(() => !__it().unnamed && document.querySelector('#main .ac-chip.ok'), 3000); await __t.frames(2); return __tr(); });
   check('F4 the second squat names it: the set becomes a squat exercise (guessed), green "認出來：…", "不是這個" beside the name, still counting 2',
     r.phase === 'set' && !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.chip && r.chip.text === '認出來：' + r.name && r.notit && r.kicker.startsWith(r.name) && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['看文字說明', '按錯了，取消這一組']), r);
-  r = await ev(async () => { await __play('squat', __reps(1)); const t0 = Date.now(); await __t.until(() => __it().phase === 'rest', 6000); const waited = Date.now() - t0; await __t.frames(2); return { ...__tr(), waited }; });
-  check('F5 one more then standing still: the set ends by itself after about 3 s with 3 reps; the rest says "<name>・第 1 組做完了" and "鏡頭數到這一組做了"',
-    r.phase === 'rest' && JSON.stringify(r.reps) === '[3]' && r.waited >= 2300 && r.title === r.name + '・第 1 組做完了' && r.restB === '鏡頭數到這一組做了', r);
+  r = await ev(async () => { await __play('squat', __reps(1)); window.__pose = null; await __t.sleep(4500); const mid = { phase: __it().phase, n: __tr().n };
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(2); return { ...__tr(), mid }; });
+  check('F5 one more, then standing still or walking out of view for 4.5 s does not end the set (still counting 3); "做完這一組" ends it with the 3 counted reps; the rest says "<name>・第 1 組做完了" and "鏡頭數到這一組做了"',
+    r.mid.phase === 'set' && r.mid.n === '3' && r.phase === 'rest' && JSON.stringify(r.reps) === '[3]' && r.title === r.name + '・第 1 組做完了' && r.restB === '鏡頭數到這一組做了', r);
   check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; links "多休息 15 秒｜結束這次訓練"',
     r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && JSON.stringify(r.links) === JSON.stringify(['多休息 15 秒', '結束這次訓練']), r);
   await p.shot(path.join(OUT, 'rest-1728.png'));

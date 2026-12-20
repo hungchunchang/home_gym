@@ -13932,7 +13932,7 @@ function viewTrain(root, logId) {
   /* 一直看：大約一秒 15 次。開始前（key 是 null）只畫骨架、看整個人有沒有入鏡，好架手機；
      做的時候（key 是這一組開始的時間）也數：到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」
      （做到一半按了「換鏡頭」：人要走去手機那邊，停住、走出畫面都不算，等換好再多做一下才照常；waitRep 是換的時候數到幾下） */
-  /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數） */
+  /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數）。直接開始不會自己結束這一組 */
   function acRun(it, kind, target, key = it.setStartedAt) {
     if (ac && ac.it === it && ac.t0 === key) return ac;
     acStop();
@@ -13954,7 +13954,7 @@ function viewTrain(root, logId) {
         for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
         if (my.elLost) my.elLost.hidden = base.lostFor < 800;
         if (G.kind && !my.named) { my.named = true; recognize(it, G.kind); }
-        if (G.r && (G.lock || G.kind) && G.reps >= 1 && G.reps > (my.waitRep ?? -1) && (G.r.still >= 3000 || G.r.lostFor >= 3000)) { if (cur() === it && it.phase === 'set') finishSet(); }
+        /* 直接開始：沒有要做幾下，停住、走出畫面也不自己結束（使用者 12-20 選的），一組做完自己按「做完這一組」，下數照鏡頭數到的 */
         return;
       }
       const r = my.counter.push(lm, t, ar);
