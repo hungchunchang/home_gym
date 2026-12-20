@@ -2041,5 +2041,6 @@
  "今天沒有排課表": "No plan today",
  "下次 {date}": "Next {date}",
  "{name}已經沒有這一份課表了": "{name} no longer has this plan",
- "再派一次": "Assign again"
+ "再派一次": "Assign again",
+ "用這個名稱": "Use this name"
 }

@@ -245,8 +245,8 @@ const TOOLS = () => {
   check('G6b the rename dialog: title names the item; the other unknown run is a checkbox, unchecked; my exercises and the catalog are listed (not the placeholder itself); footer is 新增動作 and 取消',
     m0.a.title === '未辨識的動作 1｜改成哪個動作' && same(m0.a.also, [{ t: '未辨識的動作 2　2 組：15、15 下', on: false }]) && m0.a.search && m0.a.picks.includes('椅子深蹲|我的動作') && m0.a.picks.includes('伏地挺身|我的動作') &&
     !m0.a.picks.some(p => p.startsWith('未辨識的動作|')) && m0.a.picks.some(p => /\|動作庫・/.test(p)) && same(m0.a.foot, ['新增動作', '取消']) && m0.a.n === 1, m0.a);
-  check('G6c typing filters the list (searchable like the other pickers) and the dialog does not change size while typing, even with no match',
-    m0.b.picks.includes('椅子深蹲|我的動作') && m0.b.picks.every(p => /深蹲|squat/i.test(p)) && m0.c.picks.length === 0 && m0.c.empty === '找不到符合的動作。' && wide.every(x => x.m.a.h === x.m.b.h && x.m.b.h === x.m.c.h && x.m.a.gridH === x.m.c.gridH),
+  check('G6c typing filters the list (searchable like the other pickers) and the dialog does not change size while typing; with no match the only row is "用這個名稱" (the typed name)',
+    m0.b.picks.includes('椅子深蹲|我的動作') && m0.b.picks.every(p => /深蹲|squat/i.test(p)) && same(m0.c.picks, ['找不到的名稱zz|用這個名稱']) && !m0.c.empty && wide.every(x => x.m.a.h === x.m.b.h && x.m.b.h === x.m.c.h && x.m.a.gridH === x.m.c.gridH),
     wide.map(x => [x.w, x.m.a.h, x.m.b.h, x.m.c.h, x.m.a.gridH, x.m.c.gridH, x.m.b.picks.length]));
 
   const lst = x => x.a.list, ph = wide.find(x => x.w === 390), desk = wide.filter(x => x.w !== 390);
@@ -336,8 +336,8 @@ const TOOLS = () => {
     const ex = [...S.exercises.values()].find(e => e.name === '彈力帶外旋');
     return { a, b, pre, title, modals: document.querySelectorAll('#modal-root .modal').length, toasts: __toasts.slice(-2), ex: ex ? JSON.parse(JSON.stringify(ex)) : null, card: __cardInfo('午間重訓（Garmin）'), bad: __bad() }; }, D2);
   const l3 = await A.ev(async id => ({ mem: __mem(id), db: await __db('logs', id) }), L3.id), it3 = l3.mem.items[1];
-  check('G9a only unknown run in its log: no "一起改" list; nothing matches the typed name; "新增動作" opens the normal new-exercise dialog with that name filled in',
-    nw.a.title === '未辨識的動作 1｜改成哪個動作' && nw.a.also.length === 0 && nw.b.picks.length === 0 && nw.title === '新增動作' && nw.pre === '彈力帶外旋', { a: nw.a.also, b: nw.b.picks, title: nw.title, pre: nw.pre });
+  check('G9a only unknown run in its log: no "一起改" list; nothing matches the typed name, so the only row is "用這個名稱"; "新增動作" still opens the normal new-exercise dialog with that name filled in',
+    nw.a.title === '未辨識的動作 1｜改成哪個動作' && nw.a.also.length === 0 && same(nw.b.picks, ['彈力帶外旋|用這個名稱']) && nw.title === '新增動作' && nw.pre === '彈力帶外旋', { a: nw.a.also, b: nw.b.picks, title: nw.title, pre: nw.pre });
   check('G9b saving creates the exercise (as the page normally does) and renames the item to it, body parts included; both dialogs close and the card redraws without the rename button',
     nw.ex && /^custom-/.test(nw.ex.id) && same(nw.ex.bodyParts, ['肩膀']) && nw.modals === 0 && same(nw.toasts, ['已儲存', '已改成「彈力帶外旋」']) && it3.exerciseId === nw.ex.id && it3.name === '彈力帶外旋' && same(it3.bodyParts, ['肩膀']) && !('unnamed' in it3) && it3.garmin === 'UNKNOWN' &&
     same(l3.db, l3.mem) && nw.card.items[1].name === '彈力帶外旋' && !nw.card.items[1].rn && nw.card.items[1].link && !nw.bad.length, { ex: nw.ex, it3, toasts: nw.toasts, card: nw.card && nw.card.items });
