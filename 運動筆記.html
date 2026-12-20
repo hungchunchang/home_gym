@@ -769,6 +769,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .tr.cam .rs-pip { aspect-ratio: var(--car, 16 / 9); flex-basis: min(30%, calc(var(--car, 1.7778) * 50%)); }   /* 直的鏡頭畫面：小框不會比影片框高 */
 .tr.cam .vp-stage:has(.ac-view) { aspect-ratio: var(--car, 16 / 9); width: min(100%, max(18rem, calc((100dvh - 9rem) * var(--car, 1.7778)))); max-height: none; margin-inline: auto; }
 .rs-pip .ac-flip { left: .45rem; top: .45rem; min-height: 2.4rem; padding: .25rem .8rem; font-size: .9rem; }
+.ac-view .rec-badge ~ .ac-flip { top: 4.2rem; }   /* 錄影中：換鏡頭在「錄影中」下面 */
+.rs-live ~ .ac-flip { top: 2.4rem; }
 @media (max-width: 700px) {
   /* 手機：鏡頭畫面佔掉剩下的高度，下面一行「動作・第幾組・下數・重量」和按鈕，整頁一個畫面放得下 */
   .tr.cam { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
@@ -11416,9 +11418,10 @@ function createSetCam(onChange) {
     if (my !== token) { got.getTracks().forEach(t => t.stop()); return; }
     stream = got; C.stream = got; set('ready');
   };
-  /* 換前、後鏡頭（還沒開始錄的時候）：記在這台裝置，關掉再用另一個打開 */
+  /* 換前、後鏡頭：記在這台裝置，關掉再用另一個打開。錄到一半換的話，換之前那一段不要（通常是剛開始發現拍錯邊），換好之後重新開始錄這一組 */
   C.flip = () => {
-    if (C.state === 'recording' || C.state === 'init') return;
+    if (C.state === 'init') return;
+    if (C.state === 'recording') { clearTimeout(capT); if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } } rec = null; pending = null; chunks = []; C.held = false; }
     S.settings.camFacing = C.facing === 'environment' ? 'user' : 'environment'; saveSettings();
     token++; if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; C.stream = null; C.state = 'off';
@@ -13905,7 +13908,8 @@ function viewTrain(root, logId) {
   function dropCam() { acStop(); if (cam) { const c = cam; cam = null; camFor = null; c.close(); } }
   function acStop() { if (ac) { cancelAnimationFrame(ac.raf); ac = null; } }
   /* 一直看：大約一秒 15 次。開始前（key 是 null）只畫骨架、看整個人有沒有入鏡，好架手機；
-     做的時候（key 是這一組開始的時間）也數：到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」 */
+     做的時候（key 是這一組開始的時間）也數：到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」
+     （做到一半按了「換鏡頭」：人要走去手機那邊，停住、走出畫面都不算，等換好再多做一下才照常；waitRep 是換的時候數到幾下） */
   /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數） */
   function acRun(it, kind, target, key = it.setStartedAt) {
     if (ac && ac.it === it && ac.t0 === key) return ac;
@@ -13928,7 +13932,7 @@ function viewTrain(root, logId) {
         for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
         if (my.elLost) my.elLost.hidden = base.lostFor < 800;
         if (G.kind && !my.named) { my.named = true; recognize(it, G.kind); }
-        if (G.r && (G.lock || G.kind) && G.reps >= 1 && (G.r.still >= 3000 || G.r.lostFor >= 3000)) { if (cur() === it && it.phase === 'set') finishSet(); }
+        if (G.r && (G.lock || G.kind) && G.reps >= 1 && G.reps > (my.waitRep ?? -1) && (G.r.still >= 3000 || G.r.lostFor >= 3000)) { if (cur() === it && it.phase === 'set') finishSet(); }
         return;
       }
       const r = my.counter.push(lm, t, ar);
@@ -13938,7 +13942,7 @@ function viewTrain(root, logId) {
       if (my.elN) my.elN.textContent = String(r.reps);
       if (r.reps >= my.target && r.up) { if (!my.endAt) my.endAt = t + 700; }
       else my.endAt = 0;
-      if ((my.endAt && t >= my.endAt) || (r.reps >= 1 && (r.still >= 3000 || r.lostFor >= 3000))) { if (cur() === it && it.phase === 'set') finishSet(); }
+      if ((my.endAt && t >= my.endAt) || (r.reps >= 1 && r.reps > (my.waitRep ?? -1) && (r.still >= 3000 || r.lostFor >= 3000))) { if (cur() === it && it.phase === 'set') finishSet(); }
     };
     loadPose().then(P => { if (ac !== my) return; my.P = P; step(); }, e => { console.warn($t('鏡頭自動計次載入不了'), e); if (ac === my) { my.fail = true; if (my.elN) my.elN.parentNode.hidden = true; } });
     return my;
@@ -14090,8 +14094,8 @@ function viewTrain(root, logId) {
       const trEl = root.querySelector('.tr');
       if (trEl) trEl.classList.toggle('cam', !!(band && band.querySelector('video')));
     };
-    /* 換鏡頭：有兩個以上的鏡頭、沒有在錄的時候 */
-    const flipBtn = c => c.flips && c.state === 'ready' ? h('button', { class: 'ac-flip', type: 'button', onclick: () => c.flip() }, icon('flip', 22, 2.4), $t('換鏡頭')) : null;
+    /* 換鏡頭：有兩個以上的鏡頭的時候（錄到一半也可以換，換好重新開始錄） */
+    const flipBtn = c => c.flips && (c.state === 'ready' || c.state === 'recording') ? h('button', { class: 'ac-flip', type: 'button', onclick: () => { if (ac && ac.count) ac.waitRep = acReps(ac); c.flip(); } }, icon('flip', 22, 2.4), $t('換鏡頭')) : null;
     /* 鏡頭畫面的長寬比：直的（手機直著放）框跟著變直的；框照畫面的比例，整個畫面都看得到、不裁掉 */
     const camShape = v => {
       const put = () => { if (!v.videoWidth) return; const trEl = root.querySelector('.tr'), view = v.closest('.ac-view');

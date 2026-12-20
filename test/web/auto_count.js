@@ -121,10 +121,13 @@ const PLAN = { schema: 'workout-plan/v1', title: '自動計次測試', notes: ''
   check('P5 back to a landscape picture: the frame is 16:9 again', !r.tall && r.stage && r.stage[0] > r.stage[1], r);
   r = await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click();
     await __t.until(() => document.querySelector('#main .ac-view .rec-badge') && document.querySelector('#main .ac-cam video').videoWidth, 8000); window.__pose = __body('squat', 170); await __t.until(() => window.__calls > 2, 4000); await __t.sleep(200); return __tr(); });
-  check('A2 the set starts: the whole frame is the own camera with a skeleton drawn on a canvas the size of the camera, "0 / 3" top right, recording badge, toggle stays "自動計次" (live); no corner pip',
-    r.phase === 'set' && r.view && r.n === '0 / 3' && !r.flip && /錄影中/.test(r.badge) && r.tog.text === '自動計次' && /live/.test(r.tog.cls) && !r.pip && r.cv && r.cv[0] > 0 && r.ink > 20 && !r.lost && r.over === 0, r);
+  check('A2 the set starts: the whole frame is the own camera with a skeleton drawn on a canvas the size of the camera, "0 / 3" top right, recording badge, toggle stays "自動計次" (live); no corner pip; "換鏡頭" still there',
+    r.phase === 'set' && r.view && r.n === '0 / 3' && r.flip === '換鏡頭' && /錄影中/.test(r.badge) && r.tog.text === '自動計次' && /live/.test(r.tog.cls) && !r.pip && r.cv && r.cv[0] > 0 && r.ink > 20 && !r.lost && r.over === 0, r);
   r = await ev(async () => { await __play('squat', [80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170]); return __tr(); });
   check('A3 two squats: the counter reads "2 / 3"; the set goes on', r.phase === 'set' && r.n === '2 / 3', r);
+  r = await ev(async () => { const was = S.settings.camFacing, n = __gums.length; window.__pose = null; document.querySelector('#main .ac-flip').click(); await __t.until(() => __gums.length > n && document.querySelector('#main .ac-view .rec-badge') && document.querySelector('#main .ac-cam video').videoWidth, 8000);
+    await __play('squat', Array(30).fill(170)); return { ...__tr(), was, now: S.settings.camFacing }; });
+  check('A3b "換鏡頭" during the set (while recording): the other camera opens, recording starts again, the count stays "2 / 3"; walking to the phone and standing still afterwards does not end the set', r.phase === 'set' && r.was !== r.now && /錄影中/.test(r.badge || '') && r.n === '2 / 3', r);
   r = await ev(async () => { await __play('squat', [null, null, null, null, null, null, null, null]); return __tr(); });
   check('A4 out of view for about a second: the yellow "看不到全身" shows; the set goes on', r.lost && r.lostText === '看不到全身' && r.phase === 'set' && r.n === '2 / 3', r);
   r = await ev(async () => { await __play('squat', [170, 170, 170]); return __tr(); });
@@ -161,7 +164,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '自動計次測試', notes: ''
   check('B4 phone (390×844), upright camera: the whole page fits one screen (no scrolling), the big button is on screen, the camera frame takes most of the height', r.sh <= r.H + 1 && r.btnBottom <= r.H && r.stageH > r.H * 0.5 && r.over === 0, r);
   r = await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => document.querySelector('#main .rs-live'), 6000); await __t.frames(3);
     const b = document.querySelector('#main .tr-panel .big-btn').getBoundingClientRect(); return { ...__tr(), H: innerHeight, sh: document.scrollingElement.scrollHeight, btnBottom: Math.round(b.bottom) }; });
-  check('B5 phone, recording: still one screen, no "換鏡頭" while recording', r.sh <= r.H + 1 && r.btnBottom <= r.H && !r.flip, r);
+  check('B5 phone, recording: still one screen, "換鏡頭" still there', r.sh <= r.H + 1 && r.btnBottom <= r.H && r.flip === '換鏡頭', r);
   await p.size(1728, 1000);
   r = await ev(() => { const x = 'zz_test_ex'; const a = recWanted(x, true); recWant(x, false); const b = recWanted(x, true); recWant(x, true); const c = recWanted(x, false); const m = { ...S.settings.recSet }; delete m[x]; S.settings.recSet = m; saveSettings(); return [a, b, c]; });
   check('B6 auto count on by default; turning it off is remembered (stays off), turning on is remembered', JSON.stringify(r) === '[true,false,true]', r);
