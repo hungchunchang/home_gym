@@ -1680,10 +1680,10 @@ body.in-game { overflow: hidden; }
 .gm.back .gm-v { transform: none; }
 .gm-cv { width: 100%; height: 100%; display: block; pointer-events: none; }
 .gm-ov { position: relative; overflow: hidden; }
-.gm-hud { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 1rem; padding: 1rem 1.2rem; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+.gm-hud { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1rem 1.2rem; background: linear-gradient(rgba(0,0,0,.55), transparent); }
 .gm-sc { display: flex; flex-direction: column; line-height: 1; }
 .gm-sc b { font-size: clamp(2.6rem, 7vw, 4.6rem); font-variant-numeric: tabular-nums; }
-.gm-hud.race .gm-sc b { font-size: clamp(1.3rem, 3vw, 1.8rem); }
+.gm-hud.race .gm-sc b { font-size: clamp(1.15rem, 3vw, 1.8rem); line-height: 1.15; overflow-wrap: anywhere; }
 .gm-sc span { font-size: 1rem; opacity: .85; margin-top: .2rem; }
 .gm-t { font-size: clamp(1.6rem, 4vw, 2.4rem); font-variant-numeric: tabular-nums; padding: .25rem .9rem; border-radius: 999px; background: rgba(0,0,0,.45); }
 .gm-ib { display: flex; gap: .6rem; justify-content: flex-end; }
@@ -11790,7 +11790,7 @@ function viewGamePlay(root, id, kind) {
   const vis = (lm, i) => !!lm && lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
 
   function reset() {
-    Object.assign(G, { state: 'ready', score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
+    Object.assign(G, { headY: null, state: 'ready', score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
     cs = id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
     base = null; nextSpawn = 0; lastReps = 0;
     paint();
@@ -11878,7 +11878,10 @@ function viewGamePlay(root, id, kind) {
     let hipY = null, leg = null, kneeAng = sq.ang;
     if (lm && vis(lm, 23) && vis(lm, 24) && vis(lm, 27) && vis(lm, 28)) {
       hipY = (lm[23].y + lm[24].y) / 2; leg = Math.max(0.05, (lm[27].y + lm[28].y) / 2 - hipY);
-      if (kneeAng != null && kneeAng > 155) base = base == null ? { hip: hipY, leg } : { hip: base.hip * 0.9 + hipY * 0.1, leg: base.leg * 0.9 + leg * 0.1 };   // 站直的時候記下髖的高度
+      if (kneeAng != null && kneeAng > 155) {   // 站直的時候記下髖和頭的高度（頭那麼高的桿子照站直的頭畫，蹲下去就在頭上面）
+        base = base == null ? { hip: hipY, leg } : { hip: base.hip * 0.9 + hipY * 0.1, leg: base.leg * 0.9 + leg * 0.1 };
+        if (vis(lm, 0)) G.headY = G.headY == null ? lm[0].y : G.headY * 0.9 + lm[0].y * 0.1;
+      }
     }
     const down = (kneeAng != null && kneeAng < 130) || (base && hipY != null && hipY > base.hip + base.leg * 0.25);
     const up = !!(base && hipY != null && hipY < base.hip - base.leg * 0.08);
@@ -11913,12 +11916,13 @@ function viewGamePlay(root, id, kind) {
       }
       for (const p of G.pops) {
         const k = (t - p.at) / 600;
+        if (k >= 1) continue;
         c.fillStyle = p.c; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = 20 + k * 50; c.beginPath(); c.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 5 * (1 - k) + 1, 0, 7); c.fill(); }
         c.fillStyle = '#ffe066'; c.font = `800 ${Math.round(22 + 8 * (1 - k))}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText('+' + p.pts, p.x, p.y - 30 - k * 30);
       }
     }
     if (id === 'bar') {
-      const head = lm && vis(lm, 0) ? P(lm[0])[1] : H * 0.3, foot = lm && vis(lm, 27) && vis(lm, 28) ? (P(lm[27])[1] + P(lm[28])[1]) / 2 : H * 0.85;
+      const head = G.headY != null ? P({ x: 0.5, y: G.headY })[1] : lm && vis(lm, 0) ? P(lm[0])[1] : H * 0.3, foot = lm && vis(lm, 27) && vis(lm, 28) ? (P(lm[27])[1] + P(lm[28])[1]) / 2 : H * 0.85;
       const hor = H * 0.22;
       for (const b of [...G.bars].sort((x, y) => y.at - x.at)) {
         const k = Math.max(0, Math.min(1.15, (t - b.t0) / (b.at - b.t0))), ty = b.kind === 'low' ? head : foot - 10;
@@ -11994,7 +11998,7 @@ function viewGamePlay(root, id, kind) {
     const rows = [];
     if (id === 'balloon') rows.push([$t('打破氣球'), String(G.popped || 0)]);
     if (id === 'bar') rows.push([$t('躲過'), String(G.passed)], [$t('沒躲過'), String(G.missed)]);
-    for (const k in G.reps) if (!race) rows.push([GAME_KIND[k], $t('{n} 下', { n: G.reps[k] })]);
+    for (const k in G.reps) if (!race && G.reps[k]) rows.push([GAME_KIND[k], $t('{n} 下', { n: G.reps[k] })]);
     rows.push([$t('時間'), fmtClock(dur)]);
     const nb = G.score > 0 && G.score > G.best;
     setKids(endEl, h('div', { class: 'gm-card' },

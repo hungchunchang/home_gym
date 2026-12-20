@@ -79,7 +79,7 @@ const HELP = () => {
 
   // ---------- 3. 打氣球 ----------
   r = await ev(async () => {
-    window.__gameSec = 6; S.settings.camFacing = 'user';
+    window.__gameSec = 6; window.__gameRand = () => 0.99; S.settings.camFacing = 'user';   // 自己冒出來的氣球都在右下角，碰不到
     location.hash = '#/game/balloon';
     await __t.until(() => document.querySelector('.gm video') && document.querySelector('.gm video').videoWidth && window.__game && !document.querySelector('.gm-start').disabled, 8000);
     await __t.sleep(300); return __gm();

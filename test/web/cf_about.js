@@ -152,18 +152,18 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     a.risk && a.risk.h === '風險提醒' && a.risk.icon && eq(a.risk.li, RISKS) && a.risk.bg === 'rgb(255, 241, 227)' && a.risk.border === '2px' && a.risk.short === SHORT && wb.open && wb.exp === 'true' && wb.tog === '收起' && wb.arrow && wb.ctl === 'ab-wb-more' && wb.more && wb.li === 4 && !wb.short && wb.stat === null &&
     wb.check && wb.check.h === '運動前自我檢查' && wb.check.res === '還沒做過' && wb.check.again === null && wb.check.btn === '開始檢查' && wb.check.ref === REF, { risk: a.risk, wb });
   check('A6 the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener)', a.foot === FOOT, { foot: a.foot });
-  check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
+  check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
   let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'),  risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
   check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav, beside ☰; the name, the sentence, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
-    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
+    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.tabs9 && lay.chipFit && lay.rows === 9 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
   await A.shot(path.join(OUT, 'about-out-1728.png'));
   await A.size(1280, 800); lay = await A.ev(() => __lay());
   check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.chipFit, lay);
   await A.shot(path.join(OUT, 'about-out-1280.png'));
   await A.size(390, 844); lay = await A.ev(() => __lay());
   check('A10 390: no sideways scrolling; the top bar is one row 52px high: ☰ at the left, the page name in the middle, the sign-in button whole at the right; the brand and the tabs are in the menu, which is shut, with nothing cut',
-    lay.over === 0 && lay.barH === 52 && lay.oneRow && lay.menu[0] <= 8 && Math.abs(lay.titleMid) <= 1 && lay.chipFit && lay.chipIn && lay.shut && lay.brandFit && lay.oneLine && lay.tabsFit && lay.rows === 8, lay);
+    lay.over === 0 && lay.barH === 52 && lay.oneRow && lay.menu[0] <= 8 && Math.abs(lay.titleMid) <= 1 && lay.chipFit && lay.chipIn && lay.shut && lay.brandFit && lay.oneLine && lay.tabsFit && lay.rows === 9, lay);
   await A.shot(path.join(OUT, 'about-out-390.png'));
   await A.ev(async () => { window.scrollTo(0, 99999); await __t.sleep(200); }); await A.shot(path.join(OUT, 'about-out-390-bottom.png'));
   // 字放到最大（設定裡的「特大」）
@@ -389,7 +389,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('B2 a signed-in person opening the site: the training page from the first paint, no intro at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && eq(f.acts, []) && a.view === 'home' && a.state === 'in', { f, a: { view: a.view, state: a.state } });
   r = await B.ev(async () => { await __t.click('說明'); const a1 = __ab(), note = !!document.querySelector('#main .sign-note'), hero = document.querySelectorAll('.ab-hero > *').length; await __feat('connect'); const w = __ways(); await __feat('train'); await __t.click('看今天的訓練', document.querySelector('#ab-f-train')); return { a1, note, hero, w, a2: __ab() }; });
   check('B3 signed in, "說明" shows the same page without the sign-in buttons and their line (only "重新看新手教學" beside the name); the nine features, the connector address and the two links are still there, and "看今天的訓練" in the first panel goes home',
-    r.a1.view === 'about' && r.a1.on === '說明' && r.a1.acts === ONE && !r.note && r.hero === 2 && r.a1.foot === FOOT && r.a1.addr === be.url + '/mcp' && eq(r.a1.risk.li, RISKS) && r.a1.tabs === '訓練計劃|課表|動作影片|紀錄|家人|教室|說明|設定' && r.a1.feats === NINE && r.a2.view === 'home' && r.a2.hash === '#/' &&
+    r.a1.view === 'about' && r.a1.on === '說明' && r.a1.acts === ONE && !r.note && r.hero === 2 && r.a1.foot === FOOT && r.a1.addr === be.url + '/mcp' && eq(r.a1.risk.li, RISKS) && r.a1.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|家人|教室|說明|設定' && r.a1.feats === NINE && r.a2.view === 'home' && r.a2.hash === '#/' &&
     r.a1.direct === '連接 AI 應用程式' && r.w.tabs === 'Gemini|Claude|ChatGPT|指令列' && r.w.sel === 'Gemini' && r.w.shown === 1 && r.w.say.length === 3, { a1: { acts: r.a1.acts, foot: r.a1.foot, tabs: r.a1.tabs, feats: r.a1.feats, direct: r.a1.direct }, hero: r.hero, w: { tabs: r.w.tabs, sel: r.w.sel }, a2: r.a2.view });
   r = await B.ev(async () => { await __t.go('#/about'); const calls = [], real = window.startTour; window.startTour = (...a) => calls.push(a.join(',') || 'all'); route(); await __t.sleep(150); const b = __t.find('重新看新手教學'), h1 = document.querySelector('#main h1').getBoundingClientRect(), br = b && b.getBoundingClientRect();
     b && b.click(); await __feat('import'); const lk = __t.find('在新手教學裡做一次'); lk && lk.click(); const out = { btn: !!b, icon: !!(b && b.querySelector('svg')), side: !!br && br.left > h1.right && br.top < h1.bottom + 60, link: !!lk, calls: calls.slice() };
@@ -445,7 +445,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   }
   await B.size(1728, 1000); await B.ev(() => window.scrollTo(0, 0));
   await B.size(390, 844); lay = await B.ev(() => __lay());
-  check('B4 390, the person who manages the family list (sees every tab, eight of them): the bar is still one row (☰, page name, the round initial), the eight tabs are in the menu with nothing cut, no sideways scrolling', lay.rows === 8 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.barH === 52 && lay.oneRow && lay.shut && Math.abs(lay.titleMid) <= 1, lay);
+  check('B4 390, the person who manages the family list (sees every tab, nine of them): the bar is still one row (☰, page name, the round initial), the nine tabs are in the menu with nothing cut, no sideways scrolling', lay.rows === 9 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.barH === 52 && lay.oneRow && lay.shut && Math.abs(lay.titleMid) <= 1, lay);
   await B.shot(path.join(OUT, 'about-in-390.png')); await B.size(1728, 1000); await steady(B, 1728);
   await B.reload('#/about'); f = await first(B); await help(B);
   check('B5 a signed-in person reloading on "說明": the two signed-out buttons never show, not even for a moment (only "重新看新手教學")', eq(f.views, ['about']) && eq(f.acts, [ONE]), f);
@@ -522,7 +522,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await E.ev(INJ); await E.ev(HELP); await E.ev(() => __t.until(() => !CLOUD_OK && cloud.state === 'off', 5000)); f = await first(E); a = await ab(E);   // 等網站回答「這裡沒有雲端」
   r = await E.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __t.go('#/settings'); const acct = [...document.querySelectorAll('#main .card h2')].some(x => x.textContent === '帳號'); return { a1, acct, note: !!document.querySelector('.sign-note') }; });
   check('E1 on a plain file host (no backend): the training page as before; "說明" is in the nav and shows the risk notice and the seven features that work there (no family and classes, no AI connector, no command line), without the connector address, without the two links, with no button beside the name',
-    eq(f.views, ['home']) && a.view === 'home' && a.ok === false && a.tabs === '訓練計劃|課表|動作影片|紀錄|說明|設定' && r.a1.view === 'about' && r.a1.feats === SIXF && r.a1.direct === null && r.a1.ways === 0 && r.a1.addr === undefined && r.a1.foot === '' && r.a1.acts === ONE && eq(r.a1.risk.li, RISKS) && !r.acct && !r.note, { f, tabs: a.tabs, a1: { feats: r.a1.feats, d: r.a1.direct, foot: r.a1.foot, acts: r.a1.acts }, acct: r.acct });
+    eq(f.views, ['home']) && a.view === 'home' && a.ok === false && a.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|說明|設定' && r.a1.view === 'about' && r.a1.feats === SIXF && r.a1.direct === null && r.a1.ways === 0 && r.a1.addr === undefined && r.a1.foot === '' && r.a1.acts === ONE && eq(r.a1.risk.li, RISKS) && !r.acct && !r.note, { f, tabs: a.tabs, a1: { feats: r.a1.feats, d: r.a1.direct, foot: r.a1.foot, acts: r.a1.acts }, acct: r.acct });
   // 名稱變長、多一個分頁之後，其他東西的位置沒有被擠動：跟同一頁換回舊的短名稱（運動筆記）、拿掉「說明」分頁的樣子比
   const before = async () => { const br = document.querySelector('#drawer .brand'), ab = document.querySelector('#tabs [data-tab="about"]'), html = br.innerHTML, hid = ab.hidden; br.textContent = '運動筆記'; ab.hidden = true; await __t.frames(2); const o = __lay(); br.innerHTML = html; ab.hidden = hid; await __t.frames(2); return o; };
   const moved = [];
