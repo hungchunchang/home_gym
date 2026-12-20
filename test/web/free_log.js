@@ -164,6 +164,24 @@ const HELP = () => {
   });
   check('E2 "按錯了，取消這一組" on the very first set cancels the whole thing (no record left) and goes home', r.gone && (r.hash === '#/' || r.hash === ''), r);
 
+  // 動作名稱自己打：清單裡沒有一模一樣的，第一格就是「用這個名稱」，按 Enter 也可以
+  r = await ev(async () => {
+    startFree(); await __t.until(() => __log() && document.querySelector('#main .tr-panel .big-btn'), 4000);
+    await __t.click('自己挑動作'); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
+    const inp = m.querySelector('input[type=search]'), type = async v => { inp.value = v; inp.dispatchEvent(new Event('input')); await __t.frames(2); };
+    const first = () => { const b = m.querySelector('.pick-grid .pick-it'); return b ? [b.classList.contains('pick-new'), b.querySelector('b').textContent, (b.querySelector(':scope > span') || {}).textContent] : null; };
+    const exName = [...S.exercises.values()].find(e => !e.follow).name;
+    await type(exName.toUpperCase()); const same = first();
+    await type('阿嬤的毛巾操'); const own = first(), nEx = S.exercises.size;
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await __t.until(() => !__it().unnamed, 3000); await __t.frames(3);
+    const ex = S.exercises.get(__it().exerciseId);
+    return { same, own, added: S.exercises.size - nEx, name: __it().name, ex: ex && [ex.name, ex.bodyParts.length, /^custom-/.test(ex.id)], modal: !!__t.modal(), ...__tr() };
+  });
+  check('E3 "自己挑動作" takes a typed name: an exercise already in my list by that exact name has no extra row; a new name is the first row "用這個名稱", Enter adds it to my exercises and names this set',
+    r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.notit, r);
+  await ev(async () => { await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); });
+
   // ---------- 6. 截圖：三種語言、三種寬度（SHOTS=1） ----------
   if (process.env.SHOTS) {
     for (const lang of ['zh', 'en', 'ja']) {
@@ -174,6 +192,9 @@ const HELP = () => {
         await sleep(300); await p.shot(path.join(OUT, `home-${lang}-${w}.png`));
         await ev(async () => { for (const [k, v] of window.__keepS) S.schedule.set(k, v); window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .ac-view'), 8000); await __ready(); await __play('squat', [80, 80, 80, 170, 170, 170, 110, 100]); });
         await sleep(300); await p.shot(path.join(OUT, `guess-${lang}-${w}.png`));
+        await ev(async () => { document.querySelector('#main .tr-links .btn-ghost').click(); await __t.until(() => __t.modal(), 3000); const i = __t.modal().querySelector('input[type=search]'); i.value = { zh: '毛巾操', en: 'Towel stretch', ja: 'タオル体操' }[LANG]; i.dispatchEvent(new Event('input')); await __t.frames(3); });
+        await sleep(300); await p.shot(path.join(OUT, `type-${lang}-${w}.png`));
+        await ev(async () => { const m = __t.modal(); [...m.querySelectorAll('button')].find(b => b.textContent.trim() === $t('取消')).click(); await __t.until(() => !__t.modal(), 3000); });
         await ev(async () => { await __play('squat', [170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 100, 95, 92]); await __t.until(() => document.querySelector('#main .ac-chip.ok'), 3000); await __t.frames(2); });
         await sleep(300); await p.shot(path.join(OUT, `set-${lang}-${w}.png`));
         const o = await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); return __tr(); });
