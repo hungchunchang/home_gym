@@ -83,6 +83,23 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
   r = await ev(async exId => { await __t.go('#/exercise/' + exId); await __t.until(() => document.querySelector('#main .vc-text'), 4000); await __t.frames(2); return [...document.querySelectorAll('#main .vc-text')].map(x => x.textContent); }, ids.a);
   check('T8 the saved voice note shows its text under the player', r.includes('膝蓋有點緊，下次減一點重量'), r);
 
+  /* 手機：麥克風已經給錄音用了，語音辨識一開就結束（或出錯）。以前會馬上一直重開，一直跳出麥克風的提示，「停」按不到 */
+  for (const [name, err] of [['ends at once', null], ['audio-capture error', 'audio-capture']]) {
+    r = await ev(async ([exId, err]) => {
+      const keep = window.SpeechRecognition; let n = 0;
+      window.SpeechRecognition = window.webkitSpeechRecognition = function () { const x = this; x.start = () => { n++; setTimeout(() => { if (err && x.onerror) x.onerror({ error: err }); if (x.onend) x.onend(); }, 20); }; x.stop = () => {}; };
+      const pr = openVoiceRecorder(S.exercises.get(exId));
+      await __t.until(() => { const m = __t.modal(); return m && m.querySelector('.vr-btn:not([disabled])'); }, 5000); await __t.sleep(3500);
+      const m = __t.modal(), b = m.querySelector('.vr-btn'), R = b.getBoundingClientRect(), hit = b.contains(document.elementFromPoint(R.left + R.width / 2, R.top + R.height / 2));
+      b.click(); await __t.until(() => m.querySelector('.vc'), 3000); const stopped = !!m.querySelector('.vc'), text = m.querySelector('.vr-text') ? m.querySelector('.vr-text').value : null;
+      await __t.click('存好了', m); const meta = await pr;
+      window.SpeechRecognition = window.webkitSpeechRecognition = keep;
+      return { n, hit, stopped, text, saved: !!(meta && S.videos.get(meta.id)) };
+    }, [ids.a, err]);
+    check(`T8b speech recognition that ${name} (phones, where the recording already holds the microphone) is not restarted over and over: at most 3 tries, "停" can still be pressed and the sound is kept`,
+      r.n >= 1 && r.n <= (err ? 1 : 3) && r.hit && r.stopped && r.saved, r);
+  }
+
   // ---------- 5. 截圖：做完了、還在休息（三種寬 × 三種語言） ----------
   for (const lang of ['zh', 'en', 'ja']) {
     await ev(l => localStorage.setItem('homegym-lang', l), lang);
