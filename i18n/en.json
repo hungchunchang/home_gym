@@ -2072,5 +2072,16 @@
  "新紀錄": "New best",
  "記到今天的紀錄": "Saved to today's log",
  "再玩一次": "Play again",
- "得分": "pts"
+ "得分": "pts",
+ "超慢跑": "Super-slow jog",
+ "鏡頭": "Camera",
+ "手機感應": "Phone sensor",
+ "怎麼數步": "Step counting",
+ "{n} 分鐘": "{n} min",
+ "最多 {n} 步": "Most {n} steps",
+ "{n} 步": "{n} steps",
+ "步頻 {n}": "Cadence {n}",
+ "目標 {n} 步／分": "Target {n} steps/min",
+ "手機感應沒有打開": "The phone's motion sensor isn't on",
+ "{n} 步／分": "{n} steps/min"
 }

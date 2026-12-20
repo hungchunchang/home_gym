@@ -1710,6 +1710,22 @@ body.in-game { overflow: hidden; }
 .gm-sel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
 .gm-k { border: 2px solid var(--line-strong); border-radius: .6rem; padding: .3rem .2rem; min-height: 2.6rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; cursor: pointer; }
 .gm-k.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.gm-sel[style*="--n:4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gm-sel[style*="--n:2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gm-sels { display: flex; flex-direction: column; gap: .5rem; }
+.gm-art-n small { font-size: 1rem; font-weight: 700; margin-left: .3rem; opacity: .8; }
+.gm.motion { background: radial-gradient(circle at 50% 40%, #24332d, #0e1411); }
+.gm.motion .gm-v, .gm.motion .gm-cv { display: none; }
+.gm-jog { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .3rem; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+.gm-jog b { font-size: clamp(5rem, 18vw, 10rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.gm-jog .u { font-size: clamp(1.1rem, 3vw, 1.5rem); opacity: .9; white-space: nowrap; }
+.gm-jog.ok b { color: #7CFFB2; }
+.gm-jog.low b { color: #ffd23f; }
+.gm-beat { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #7CFFB2; animation: gm-beat calc(120s / 180) ease-out infinite; }
+@keyframes gm-beat { 0% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(.6); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .gm-beat { animation: none; } }
+.gm:not(.motion) .gm-jog { top: auto; bottom: clamp(1.2rem, 5vh, 3rem); left: auto; right: clamp(1rem, 5vw, 4rem); transform: none; }
+.gm:not(.motion) .gm-jog b { font-size: clamp(3.5rem, 10vw, 6.5rem); }
 .gm { position: fixed; inset: 0; z-index: 400; background: #111; display: grid; color: #fff; font-weight: 800; overflow: hidden; }
 .gm > * { grid-area: 1 / 1; }
 .gm-v { width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX(-1); }
@@ -2968,18 +2984,29 @@ en: {
 "躲橫桿": "Duck the Bar",
 "跳": "Jump",
 "60 秒挑戰": "60-second Challenge",
+"超慢跑": "Super-slow jog",
+"鏡頭": "Camera",
+"手機感應": "Phone sensor",
 "伏地挺身": "Push-up",
 "最高 {n} 下": "Best {n} reps",
 "最高 {n} 分": "Best {n} pts",
 "開始": "Start",
+"步／分": "spm",
 "動作": "Exercises",
+"怎麼數步": "Step counting",
+"{n} 分鐘": "{n} min",
+"最多 {n} 步": "Most {n} steps",
+"{n} 步": "{n} steps",
 "{n} 下": "{n} reps",
 "{n} 分": "{n} pts",
+"步頻 {n}": "Cadence {n}",
 "打破氣球 {n}": "{n} balloons popped",
 "躲過 {n}": "{n} dodged",
 "換鏡頭": "Switch camera",
 "結束": "End",
+"步": "steps",
 "得分": "pts",
+"目標 {n} 步／分": "Target {n} steps/min",
 "連續 {n}": "Streak {n}",
 "蹲！": "Squat!",
 "跳！": "Jump!",
@@ -2987,11 +3014,14 @@ en: {
 "準備中": "Getting ready",
 "整個人站進框裡": "Step fully into the frame",
 "看到了": "Got you",
+"手機感應沒有打開": "The phone's motion sensor isn't on",
 "相機沒有打開": "The camera isn't on",
 "換一個遊戲": "Another game",
 "打破氣球": "Balloons popped",
 "躲過": "Dodged",
 "沒躲過": "Missed",
+"平均步頻": "Avg cadence",
+"{n} 步／分": "{n} steps/min",
 "時間到": "Time's up",
 "新紀錄": "New best",
 "記到今天的紀錄": "Saved to today's log",
@@ -4261,10 +4291,7 @@ en: {
 "公尺": "m",
 "爬升": "Climb",
 "下降": "Descent",
-"平均步頻": "Avg cadence",
-"步／分": "spm",
 "步數": "Steps",
-"步": "steps",
 "平均功率": "Avg power",
 "瓦": "W",
 "平均划頻": "Avg stroke rate",
@@ -5044,18 +5071,29 @@ ja: {
 "躲橫桿": "バーをよけろ",
 "跳": "ジャンプ",
 "60 秒挑戰": "60 秒チャレンジ",
+"超慢跑": "スーパースロージョギング",
+"鏡頭": "カメラ",
+"手機感應": "スマホのセンサー",
 "伏地挺身": "腕立て伏せ",
 "最高 {n} 下": "最高 {n} 回",
 "最高 {n} 分": "最高 {n} 点",
 "開始": "始める",
+"步／分": "歩/分",
 "動作": "動作",
+"怎麼數步": "歩数の数え方",
+"{n} 分鐘": "{n} 分",
+"最多 {n} 步": "最多 {n} 歩",
+"{n} 步": "{n} 歩",
 "{n} 下": "{n} 回",
 "{n} 分": "{n} 点",
+"步頻 {n}": "ピッチ {n}",
 "打破氣球 {n}": "割った風船 {n}",
 "躲過 {n}": "よけた {n}",
 "換鏡頭": "カメラ切替",
 "結束": "終了",
+"步": "歩",
 "得分": "点",
+"目標 {n} 步／分": "目標 {n} 歩／分",
 "連續 {n}": "連続 {n}",
 "蹲！": "しゃがめ！",
 "跳！": "跳べ！",
@@ -5063,11 +5101,14 @@ ja: {
 "準備中": "準備中",
 "整個人站進框裡": "全身が枠に入るように立つ",
 "看到了": "見えました",
+"手機感應沒有打開": "スマホのモーションセンサーがオンになっていません",
 "相機沒有打開": "カメラがオンになっていません",
 "換一個遊戲": "ほかのゲーム",
 "打破氣球": "割った風船",
 "躲過": "よけた",
 "沒躲過": "よけられなかった",
+"平均步頻": "平均ピッチ",
+"{n} 步／分": "{n} 歩／分",
 "時間到": "時間です",
 "新紀錄": "新記録",
 "記到今天的紀錄": "今日の記録に保存",
@@ -6337,10 +6378,7 @@ ja: {
 "公尺": "m",
 "爬升": "上昇",
 "下降": "下降",
-"平均步頻": "平均ピッチ",
-"步／分": "歩/分",
 "步數": "歩数",
-"步": "歩",
 "平均功率": "平均パワー",
 "瓦": "W",
 "平均划頻": "平均ストロークレート",
@@ -6631,6 +6669,7 @@ function s(tag, attrs, ...kids) {
 const ICONS = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9s1.3-6.6 3.8-9',
   check: 'M4 12l6 6L20 6', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', chevL: 'M15 5l-7 7 7 7', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
+  phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
   game: 'M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01',
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
@@ -11725,14 +11764,19 @@ function drawPose(cv, lm, r) {
   if (r && r.at != null && r.ang != null) { g.strokeStyle = '#FFD166'; g.lineWidth = s * 1.3; g.beginPath(); g.arc(...P(r.at), s * 11, 0, 7); g.stroke(); }
 }
 /* =====================================================================
-   運動遊戲：用鏡頭找到的身體點玩（打氣球、躲橫桿、60 秒挑戰）。身體的點在這台裝置上算，畫面不上傳、不錄影。
+   運動遊戲：用鏡頭找到的身體點玩（打氣球、躲橫桿、60 秒挑戰、超慢跑；超慢跑也可以用手機的動作感應數步）。身體的點在這台裝置上算，畫面不上傳、不錄影。
    玩完記成一筆其他運動（source 'game'，game：{ id, kind, score, reps, … }），各遊戲的最高分從這些紀錄算
    ===================================================================== */
 const GAMES = [
   { id: 'balloon', name: $t('打氣球'), sec: 120, moves: [$t('手'), $t('深蹲'), $t('開合跳')] },
   { id: 'bar', name: $t('躲橫桿'), sec: 60, moves: [$t('深蹲'), $t('跳')] },
   { id: 'race', name: $t('60 秒挑戰'), sec: 60, kinds: ['squat', 'pushup', 'jack'] },
+  { id: 'jog', name: $t('超慢跑'), sec: 600, modes: ['cam', 'motion'], mins: [5, 10, 20, 30] },
 ];
+const GAME_MODE = { cam: $t('鏡頭'), motion: $t('手機感應') };
+const JOG_TARGET = 180;   // 超慢跑的步頻：一分鐘 180 步左右，小步、腳前掌著地
+const jogMin = () => [5, 10, 20, 30].includes(S.settings.jogMin) ? S.settings.jogMin : 10;
+const jogMode = () => S.settings.jogMode === 'motion' ? 'motion' : 'cam';
 const GAME_KIND = { squat: $t('深蹲'), pushup: $t('伏地挺身'), jack: $t('開合跳') };
 const gameOf = id => GAMES.find(g => g.id === id) || null;
 /* 這個遊戲（60 秒挑戰是那一種動作）的最高分；沒玩過是 0 */
@@ -11757,6 +11801,39 @@ function jackCounter() {
   return R;
 }
 const gameCounter = kind => kind === 'jack' ? jackCounter() : repCounter(kind);
+/* 步頻：最近 10 秒內的步，一分鐘幾步（不到 4 步是 0） */
+const cadenceOf = (at, t) => { const r = at.filter(x => t - x <= 10000); return r.length >= 4 ? Math.round((r.length - 1) * 60000 / Math.max(1, r[r.length - 1] - r[0])) : 0; };
+/* 鏡頭數步：左右腳（腳踝＋膝蓋）輪流比較高，換邊一次算一步；差要超過腿長的 4% 才算（站著晃不算） */
+function stepCounter() {
+  let side = 0;
+  const R = { reps: 0, at: [], seen: false };
+  const ok = (lm, i) => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+  R.push = (lm, t) => {
+    R.seen = !!lm && [23, 24, 25, 26, 27, 28].every(i => ok(lm, i));
+    if (!R.seen) return R;
+    const leg = Math.max(0.05, (lm[27].y + lm[28].y - lm[23].y - lm[24].y) / 2), d = (lm[27].y - lm[28].y) + (lm[25].y - lm[26].y), th = leg * 0.04;
+    const s2 = d > th ? 1 : d < -th ? -1 : 0;
+    if (s2 && s2 !== side) { if (side) { R.reps++; R.at.push(t); if (R.at.length > 60) R.at.shift(); } side = s2; }
+    return R;
+  };
+  return R;
+}
+/* 手機感應數步：加速度（含重力）的大小，平滑以後比慢慢跟著走的基準高出 0.8 m/s² 算一步的落地，兩步至少隔 0.25 秒 */
+function motionSteps() {
+  let sm = null, base = null, high = false, last = -1e9;
+  const R = { reps: 0, at: [], n: 0 };
+  R.push = (a, t) => {
+    if (!a || a.x == null) return R;
+    const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    R.n++;
+    sm = sm == null ? m : sm * 0.5 + m * 0.5; base = base == null ? m : base * 0.97 + m * 0.03;
+    const d = sm - base;
+    if (!high && d > 0.8 && t - last >= 250) { high = true; last = t; R.reps++; R.at.push(t); if (R.at.length > 60) R.at.shift(); }
+    else if (high && d < 0.3) high = false;
+    return R;
+  };
+  return R;
+}
 const GAME_BODY = [11, 12, 23, 24, 25, 26, 27, 28];
 const bodySeen = lm => !!lm && GAME_BODY.every(i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5) && lm[i].y > -0.02 && lm[i].y < 1.02);
 const BALLOON_COLORS = ['#ff5a7a', '#3fb6ff', '#ffd23f', '#7CFFB2', '#c38bff'];
@@ -11772,31 +11849,44 @@ function viewGame(root) {
     if (k === 'balloon') [['#ff5a7a', 18, 30, 54], ['#3fb6ff', 48, 12, 46], ['#ffd23f', 72, 38, 50], ['#7CFFB2', 34, 58, 40]].forEach(([c, x, y, s]) => d.append(h('span', { class: 'gm-bal', style: `left:${x}%;top:${y}%;width:${s}px;height:${s * 1.18}px;background:${c}` })));
     if (k === 'bar') d.append(h('span', { class: 'gm-bar far', style: 'top:28%' }), h('span', { class: 'gm-bar', style: 'top:58%' }));
     if (k === 'race') d.append(h('span', { class: 'gm-art-n' }, '60'));
+    if (k === 'jog') d.append(h('span', { class: 'gm-art-n' }, h('span', null, String(JOG_TARGET)), h('small', null, $t('步／分'))));
     return d;
   };
-  const race = GAMES[2];
-  const sel = h('div', { class: 'gm-sel', role: 'group', 'aria-label': $t('動作') }, race.kinds.map(k => h('button', { type: 'button', class: 'gm-k' + (k === gameRaceKind ? ' on' : ''), 'aria-pressed': String(k === gameRaceKind), onclick: () => { gameRaceKind = k; refresh(); } }, GAME_KIND[k])));
+  const race = GAMES[2], jog = GAMES[3];
+  const pick = (label, list, on, name, set) => h('div', { class: 'gm-sel', role: 'group', 'aria-label': label, style: `--n:${list.length}` }, list.map(k => h('button', { type: 'button', class: 'gm-k' + (k === on ? ' on' : ''), 'aria-pressed': String(k === on), onclick: () => { set(k); refresh(); } }, name(k))));
+  const sel = pick($t('動作'), race.kinds, gameRaceKind, k => GAME_KIND[k], k => { gameRaceKind = k; });
+  const jogSel = h('div', { class: 'gm-sels' },
+    pick($t('怎麼數步'), jog.modes, jogMode(), k => GAME_MODE[k], k => { S.settings.jogMode = k; saveSettings(); }),
+    pick($t('時間'), jog.mins, jogMin(), k => $t('{n} 分鐘', { n: k }), k => { S.settings.jogMin = k; saveSettings(); }));
+  const jogCard = h('div', { class: 'card room-card gm-card-l', 'data-game': 'jog' }, art('jog'),
+    h('div', { class: 'rc-top' }, h('h2', null, jog.name)),
+    h('div', { class: 'rc-n gm-best' }, $t('最多 {n} 步', { n: gameBest('jog') })),
+    jogSel,
+    h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode() }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
   setKids(root, h('div', { class: 'page-head' }, h('h1', null, $t('遊戲'))),
-    h('div', { class: 'room-grid gm-list' }, card(GAMES[0], art('balloon')), card(GAMES[1], art('bar')), card(race, art('race'), sel)));
+    h('div', { class: 'room-grid gm-list' }, card(GAMES[0], art('balloon')), card(GAMES[1], art('bar')), card(race, art('race'), sel), jogCard));
 }
 
 function viewGamePlay(root, id, kind) {
   const g = gameOf(id);
   if (!g) { location.hash = '#/game'; return null; }
   if (g.kinds) { kind = g.kinds.includes(kind) ? kind : 'squat'; gameRaceKind = kind; }
+  if (g.modes) kind = g.modes.includes(kind) ? kind : 'cam';
+  const jog = id === 'jog', motion = jog && kind === 'motion';   // motion：不開鏡頭，用手機的動作感應數步
   viewGame(root);
-  const SEC = window.__gameSec || g.sec;
+  const SEC = window.__gameSec || (jog ? jogMin() * 60 : g.sec);
   const video = h('video', { class: 'gm-v', playsinline: '', muted: '', autoplay: '' });
   video.muted = true;
   const cv = h('canvas', { class: 'gm-cv', 'aria-hidden': 'true' });
   const ov = h('div', { class: 'gm-ov' });
-  const el = h('div', { class: 'gm', 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': g.name }, video, cv, ov);
+  const el = h('div', { class: 'gm' + (motion ? ' motion' : ''), 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': g.name }, video, cv, ov);
   document.body.append(el);
   document.body.classList.add('in-game');
   let stream = null, token = 0, raf = 0, dead = false, pose = null, poseErr = false, facing = S.settings.camFacing || 'user', flips = false, camErr = false;
   /* 遊戲的狀態：ready（站進框裡）→ count（3、2、1）→ play → end */
   const G = window.__game = { id, kind, state: 'ready', score: 0, t0: 0, end: 0, seen: false, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, lm: null, saved: null, best: 0, flash: 0 };
-  let cs = {}, base = null, nextSpawn = 0, lastReps = 0;
+  let cs = {}, base = null, nextSpawn = 0, lastReps = 0, motErr = false, lock = null;
+  const onMotion = e => { if (G.state === 'play' && cs.step) cs.step.push(e.accelerationIncludingGravity, now()); };
   const now = () => performance.now();
   async function open() {
     const my = ++token;
@@ -11836,12 +11926,23 @@ function viewGamePlay(root, id, kind) {
 
   function reset() {
     Object.assign(G, { headY: null, state: 'ready', score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
-    cs = id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
+    cs = jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
     base = null; nextSpawn = 0; lastReps = 0;
     paint();
   }
   function start() {
     if (G.state !== 'ready') return;
+    if (motion) {   // iPhone 要先問過才收得到動作感應（一定要在按下去的時候問）
+      const D = window.DeviceMotionEvent;
+      const ask = D && typeof D.requestPermission === 'function' ? D.requestPermission() : Promise.resolve(D ? 'granted' : 'denied');
+      ask.then(r => {
+        if (r !== 'granted' || dead) { motErr = true; paint(); return; }
+        motErr = false; window.addEventListener('devicemotion', onMotion);
+        try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch (e) { /* 螢幕可能會自己關 */ }
+        G.state = 'count'; G.t0 = now() + 3000; paint();
+      }, () => { motErr = true; paint(); });
+      return;
+    }
     G.state = 'count'; G.t0 = now() + 3000; paint();
   }
   function stop() {
@@ -11851,20 +11952,24 @@ function viewGamePlay(root, id, kind) {
   async function finish() {
     if (G.state !== 'play') return;
     G.state = 'end'; G.end = now();
-    for (const k in cs) G.reps[k] = cs[k].reps;
+    if (!jog) for (const k in cs) G.reps[k] = cs[k].reps;
     if (id === 'race') G.score = cs[kind].reps;
+    if (jog) { G.score = cs.step.reps; window.removeEventListener('devicemotion', onMotion); if (lock) { lock.release().catch(() => {}); lock = null; } }
     const dur = Math.max(1, Math.round((G.end - G.t0) / 1000));
+    if (jog) G.avgCad = Math.round(G.score * 60 / dur);
     G.best = gameBest(id, id === 'race' ? kind : null);
     paint();
     if (dur < 5) return;   // 才剛開始就結束：不記
     const t0 = new Date(Date.now() - dur * 1000), aid = uid('act');
-    const parts = [id === 'race' ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
+    const parts = [jog ? $t('{n} 步', { n: G.score }) : id === 'race' ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
+    if (jog) parts.push($t('步頻 {n}', { n: G.avgCad }), GAME_MODE[kind]);
     if (id === 'balloon') parts.push($t('打破氣球 {n}', { n: G.popped || 0 }));
     if (id === 'bar') parts.push($t('躲過 {n}', { n: G.passed }));
-    for (const k in G.reps) if (G.reps[k] && !(id === 'race')) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
-    const a = { id: aid, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: 'cardio',
+    for (const k in G.reps) if (G.reps[k] && !(id === 'race') && !jog) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
+    const a = { id: aid, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: jog ? 'running' : 'cardio',
       title: id === 'race' ? `${g.name}・${GAME_KIND[kind]}` : g.name, durationSec: dur, note: parts.join('・'), source: 'game', sourceId: `${id}.${aid}`, addedAt: nowISO(),
-      game: { id, ...(id === 'race' ? { kind } : {}), score: G.score, reps: { ...G.reps }, ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
+      ...(jog ? { steps: G.score, avgCadence: G.avgCad } : {}),
+      game: { id, ...(id === 'race' || jog ? { kind } : {}), score: G.score, ...(jog ? {} : { reps: { ...G.reps } }), ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
     try { S.activities.set(a.id, a); await persist('activities', a); G.saved = a.id; }
     catch (e) { console.error(e); G.saved = false; }
     paint();
@@ -11877,18 +11982,19 @@ function viewGamePlay(root, id, kind) {
     layout();
     const t = now();
     let lm = null;
-    if (pose && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
+    if (pose && !motion && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
     G.lm = lm; G.seen = bodySeen(lm);
     const ar = vw / vh;
     if (G.state === 'count' && t >= G.t0) { G.state = 'play'; G.t0 = t; nextSpawn = t + 400; }
     if (G.state === 'play') {
-      for (const k in cs) cs[k].push(lm, t, ar);
+      if (!motion) for (const k in cs) cs[k].push(lm, t, ar);
       const rep = Object.values(cs).reduce((a, r) => a + r.reps, 0);
       if (rep > lastReps) { G.streak = t - G.lastRep < 3500 || !G.lastRep ? G.streak + (rep - lastReps) : rep - lastReps; G.lastRep = t; lastReps = rep; }
       else if (id === 'race' && G.lastRep && t - G.lastRep > 3500) G.streak = 0;
       if (id === 'balloon') stepBalloons(lm, t);
       if (id === 'bar') stepBars(lm, t);
       if (id === 'race') G.score = cs[kind].reps;
+      if (jog) { G.score = cs.step.reps; G.cad = cadenceOf(cs.step.at, t); }
       if (t - G.t0 >= SEC * 1000) finish();
     }
     draw(lm, t);
@@ -11994,43 +12100,52 @@ function viewGamePlay(root, id, kind) {
   function hud(t) {
     const left = G.state === 'play' ? Math.max(0, SEC - (t - G.t0) / 1000) : G.state === 'end' ? 0 : SEC;
     const race = id === 'race';
-    const key = [G.state, G.score, Math.ceil(left), G.streak, G.seen, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
+    const key = [G.state, G.score, G.cad, motErr, Math.ceil(left), G.streak, G.seen, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
     if (key === lastHud) return;
     lastHud = key;
     const playing = G.state === 'play' || G.state === 'count';
     hudEl.hidden = !playing;
     q('.gm-sc b').textContent = race ? GAME_KIND[kind] : String(G.score);
-    q('.gm-sc span').textContent = race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : $t('得分');
+    q('.gm-sc span').textContent = race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : jog ? $t('步') : $t('得分');
     hudEl.classList.toggle('race', race);
     q('.gm-t').textContent = fmtClock(Math.ceil(left));
-    q('.gm-flip').hidden = !flips;
+    q('.gm-flip').hidden = !flips || motion;
     bigEl.hidden = !(G.state === 'count' || (race && G.state === 'play'));
     bigEl.classList.toggle('race', race && G.state === 'play');
     bigEl.textContent = G.state === 'count' ? String(Math.max(1, Math.ceil((G.t0 - t) / 1000))) : String(G.score);
     ring.style.display = race && G.state === 'play' ? '' : 'none';
     ring.querySelector('.gm-ring-on').setAttribute('stroke-dashoffset', String(289 * (1 - left / SEC)));
-    comboEl.hidden = !(G.state === 'play' && G.streak >= 3);
+    comboEl.hidden = !(G.state === 'play' && G.streak >= 3) || jog;
+    jogEl.hidden = !jog || G.state === 'end' || G.state === 'count' || (G.state === 'ready' && !motion);
+    if (jog) {
+      const cad = G.state === 'play' ? G.cad || 0 : 0;
+      jogEl.querySelector('b').textContent = G.state === 'play' ? String(cad) : String(JOG_TARGET);
+      jogEl.querySelector('.u').textContent = G.state === 'play' ? $t('步／分') : $t('目標 {n} 步／分', { n: JOG_TARGET });
+      jogEl.classList.toggle('ok', G.state === 'play' && cad >= JOG_TARGET - 15 && cad <= JOG_TARGET + 15);
+      jogEl.classList.toggle('low', G.state === 'play' && cad > 0 && cad < JOG_TARGET - 15);
+    }
     comboEl.textContent = $t('連續 {n}', { n: G.streak });
     const nb = id === 'bar' && G.state === 'play' ? G.bars.filter(b => !b.ok).sort((a, b) => a.at - b.at)[0] : null;
     cueEl.hidden = !nb;
     if (nb) cueEl.textContent = nb.kind === 'low' ? $t('蹲！') : $t('跳！');
-    chipEl.hidden = !(G.state === 'ready' && !camErr) && !poseErr;
+    chipEl.hidden = (!(G.state === 'ready' && !camErr) && !poseErr) || motion;
     chipEl.textContent = poseErr ? $t('鏡頭辨識載入不了') : !pose ? $t('準備中') : $t('整個人站進框裡');
     chipEl.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
     if (G.state === 'ready' && G.seen && pose) chipEl.textContent = $t('看到了');
-    foot.hidden = G.state !== 'ready' || camErr;
-    frame.hidden = G.state !== 'ready' || camErr;
-    q('.gm-start').disabled = !pose;
-    q('.gm-flip2').hidden = !flips;
-    foot.classList.toggle('one', !flips);
-    errEl.hidden = !camErr;
+    foot.hidden = G.state !== 'ready' || camErr || motErr;
+    frame.hidden = G.state !== 'ready' || camErr || motion;
+    q('.gm-start').disabled = !pose && !motion;
+    q('.gm-flip2').hidden = !flips || motion;
+    foot.classList.toggle('one', !flips || motion);
+    errEl.hidden = !camErr && !motErr;
+    errEl.querySelector('h2').textContent = motErr ? $t('手機感應沒有打開') : $t('相機沒有打開');
     paintEnd();
   }
   const frame = h('div', { class: 'gm-frame', 'aria-hidden': 'true' });
   const foot = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn gm-start', type: 'button', onclick: start }, $t('開始')),
     h('button', { class: 'big-btn line gm-flip2', type: 'button', onclick: flip }, icon('flip', 22, 2.4), $t('換鏡頭')));
   const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
-    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => open() }, $t('再試一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else open(); } }, $t('再試一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
   const endEl = h('div', { class: 'gm-res gm-end' });
   let endKey = null;
   function paintEnd() {
@@ -12043,25 +12158,31 @@ function viewGamePlay(root, id, kind) {
     const rows = [];
     if (id === 'balloon') rows.push([$t('打破氣球'), String(G.popped || 0)]);
     if (id === 'bar') rows.push([$t('躲過'), String(G.passed)], [$t('沒躲過'), String(G.missed)]);
-    for (const k in G.reps) if (!race && G.reps[k]) rows.push([GAME_KIND[k], $t('{n} 下', { n: G.reps[k] })]);
+    for (const k in G.reps) if (!race && !jog && G.reps[k]) rows.push([GAME_KIND[k], $t('{n} 下', { n: G.reps[k] })]);
+    if (jog) rows.push([$t('平均步頻'), $t('{n} 步／分', { n: G.avgCad || 0 })], [$t('怎麼數步'), GAME_MODE[kind]]);
     rows.push([$t('時間'), fmtClock(dur)]);
     const nb = G.score > 0 && G.score > G.best;
     setKids(endEl, h('div', { class: 'gm-card' },
       h('h2', null, (race ? `${g.name}・${GAME_KIND[kind]}` : g.name) + (G.end - G.t0 >= SEC * 1000 - 50 ? ' · ' + $t('時間到') : '')),
-      h('div', { class: 'sc' }, h('b', null, String(G.score)), h('span', { class: 'u' }, race ? $t('下') : $t('得分')), nb ? h('span', { class: 'gm-nb' }, $t('新紀錄')) : null),
+      h('div', { class: 'sc' }, h('b', null, String(G.score)), h('span', { class: 'u' }, jog ? $t('步') : race ? $t('下') : $t('得分')), nb ? h('span', { class: 'gm-nb' }, $t('新紀錄')) : null),
       h('div', { class: 'gm-rows' }, rows.flatMap(([a, b]) => [h('span', null, a), h('b', null, b)])),
       G.saved ? h('div', { class: 'gm-ok' }, icon('check', 20, 3), $t('記到今天的紀錄')) : null,
       h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再玩一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
   }
-  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, foot, endEl, errEl);
+  const jogEl = h('div', { class: 'gm-jog' }, h('span', { class: 'gm-beat', 'aria-hidden': 'true' }), h('b'), h('span', { class: 'u' }));
+  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, foot, endEl, errEl);
   function paint() { lastHud = ''; hud(now()); }
   reset();
-  open();
-  loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
+  if (!motion) {
+    open();
+    loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
+  }
   raf = requestAnimationFrame(tick);
   return () => {
     dead = true; token++; cancelAnimationFrame(raf);
     if (stream) stream.getTracks().forEach(t => t.stop());
+    window.removeEventListener('devicemotion', onMotion);
+    if (lock) lock.release().catch(() => {});
     el.remove(); document.body.classList.remove('in-game');
     if (window.__game === G) window.__game = null;
   };

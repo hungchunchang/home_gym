@@ -17,14 +17,15 @@ const HELP = () => {
   md.enumerateDevices = async () => { const ds = await en(); const v = ds.find(d => d.kind === 'videoinput'); return v ? [...ds, { kind: 'videoinput', deviceId: 'back', label: 'back', groupId: 'b' }] : ds; };
   md.getUserMedia = c => { const v = c && c.video && typeof c.video === 'object' ? { ...c.video } : c.video; window.__gums.push(v && v.facingMode ? v.facingMode.ideal : null); return gum({ ...c, video: v }); };
   /* 一個站著的人（點是影片的 0–1）：knee 膝蓋的角度、lift 整個人往上（跳）、jack 手舉起來腳張開 */
-  window.__body = ({ knee = 175, lift = 0, jack = false } = {}, ar) => {
+  window.__body = ({ knee = 175, lift = 0, jack = false, step = 0 } = {}, ar) => {
     const v = q('.gm video'); ar = ar || (v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9);
     const P = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
     const put = (i, x, y) => { P[i] = { x, y: y - lift, visibility: 0.99 }; };
     const th = knee * Math.PI / 180, L = 0.14;
     for (const [k, dx] of [[0, -0.03], [1, 0.03]]) {
       const kn = { x: 0.5 + dx, y: 0.7 };
-      put(25 + k, kn.x, kn.y); put(27 + k, jack ? 0.5 + dx * 3.5 : kn.x, kn.y + L);
+      const up = (step === 1 && k === 0) || (step === -1 && k === 1) ? 0.05 : 0;   // 超慢跑：這一隻腳抬起來
+      put(25 + k, kn.x, kn.y - up); put(27 + k, jack ? 0.5 + dx * 3.5 : kn.x, kn.y + L - up);
       const hip = { x: kn.x - L * Math.sin(th) / ar, y: kn.y + L * Math.cos(th) };
       put(23 + k, hip.x, hip.y); put(11 + k, hip.x, hip.y - 0.24); put(13 + k, hip.x + dx, hip.y - (jack ? 0.32 : 0.12));
       put(15 + k, hip.x + dx * (jack ? 2.5 : 1.3), hip.y + (jack ? -0.42 : 0)); put(19 + k, P[15 + k].x, P[15 + k].y + lift);
@@ -59,7 +60,19 @@ const HELP = () => {
     const run = seq => { const c = jackCounter(); let t = 0, x; for (const j of seq) x = c.push(__body({ jack: j }, 16 / 9), t += 100, 16 / 9); return x.reps; };
     return { three: run([false, true, false, true, false, true, false]), open: run([false, true, true, true]), none: run([false, false, false]) };
   });
-  check('J1 jumping jacks: arms up and feet apart then back counts one (3 cycles = 3); staying open or never opening counts nothing', r.three === 3 && r.open === 0 && r.none === 0, r);
+  const j1 = r;
+  r = await ev(() => {
+    const c = stepCounter(); let t = 0;
+    for (const st of [0, 1, -1, 1, -1, 1, -1, 1, -1, 0, 0]) c.push(__body({ step: st }, 16 / 9), t += 333);
+    const still = stepCounter(); for (let i = 0; i < 10; i++) still.push(__body(), i * 100);
+    const m = motionSteps(); let tt = 0;
+    for (let i = 0; i < 120; i++) { tt += 50; m.push({ x: 0, y: i % 7 === 3 ? 13.5 : 9.8, z: 0.2 }, tt); }   // 每 0.35 秒落地一次，6 秒
+    const calm = motionSteps(); for (let i = 0; i < 60; i++) calm.push({ x: 0, y: 9.8 + (i % 2 ? 0.2 : -0.2), z: 0 }, i * 50);
+    return { cam: c.reps, still: still.reps, mot: m.reps, cad: cadenceOf(m.at, tt), calm: calm.reps };
+  });
+  check('J2 slow jog: alternating feet count a step per switch (8 switches = 7 steps), standing counts none; phone motion counts each landing (17 in 6 s, about 171 steps/min), holding still counts none',
+    r.cam === 7 && r.still === 0 && r.mot === 17 && r.cad >= 165 && r.cad <= 180 && r.calm === 0, r);
+  check('J1 jumping jacks: arms up and feet apart then back counts one (3 cycles = 3); staying open or never opening counts nothing', j1.three === 3 && j1.open === 0 && j1.none === 0, j1);
 
   // ---------- 2. 遊戲頁 ----------
   r = await ev(async () => {
@@ -70,8 +83,9 @@ const HELP = () => {
       kinds: [...document.querySelectorAll('#main .gm-k')].map(b => [b.textContent, b.getAttribute('aria-pressed')]), over: __t.overflow() };
   });
   check('L1 the side menu has "遊戲" right after "紀錄"; the page lists 打氣球, 躲橫桿, 60 秒挑戰 with their best (0 to start) and a start link each',
-    r.tab === '遊戲' && r.on && r.after === 'stats' && JSON.stringify(r.cards) === JSON.stringify([['打氣球', '最高 0 分', '#/game/balloon'], ['躲橫桿', '最高 0 分', '#/game/bar'], ['60 秒挑戰', '最高 0 下', '#/game/race/squat']]) && r.over === 0, r);
-  check('L2 60 秒挑戰 picks the exercise: 深蹲 (picked), 伏地挺身, 開合跳', JSON.stringify(r.kinds) === JSON.stringify([['深蹲', 'true'], ['伏地挺身', 'false'], ['開合跳', 'false']]), r.kinds);
+    r.tab === '遊戲' && r.on && r.after === 'stats' && JSON.stringify(r.cards) === JSON.stringify([['打氣球', '最高 0 分', '#/game/balloon'], ['躲橫桿', '最高 0 分', '#/game/bar'], ['60 秒挑戰', '最高 0 下', '#/game/race/squat'], ['超慢跑', '最多 0 步', '#/game/jog/cam']]) && r.over === 0, r);
+  check('L4 超慢跑 picks how to count steps (鏡頭 | 手機感應) and the time (5 | 10 | 20 | 30 分鐘, 10 picked)', JSON.stringify(r.kinds.slice(3)) === JSON.stringify([['鏡頭', 'true'], ['手機感應', 'false'], ['5 分鐘', 'false'], ['10 分鐘', 'true'], ['20 分鐘', 'false'], ['30 分鐘', 'false']]), r.kinds);
+  check('L2 60 秒挑戰 picks the exercise: 深蹲 (picked), 伏地挺身, 開合跳', JSON.stringify(r.kinds.slice(0, 3)) === JSON.stringify([['深蹲', 'true'], ['伏地挺身', 'false'], ['開合跳', 'false']]), r.kinds);
   await p.shot(path.join(OUT, 'list-1728.png'));
   r = await ev(async () => { [...document.querySelectorAll('#main .gm-k')][2].click(); await __t.until(() => document.querySelector('#main .gm-k.on') && document.querySelector('#main .gm-k.on').textContent === '開合跳', 3000);
     return document.querySelector('#main .gm-list .room-card:nth-child(3) .gm-go').getAttribute('href'); });
@@ -154,7 +168,41 @@ const HELP = () => {
   check('C3 換一個遊戲 goes back to the list, camera closed; the bests show (60 秒挑戰 with 開合跳 picked: 3 下, 打氣球 5 分); the activity source reads 遊戲',
     r.gone && !r.inGame && r.best === '最高 3 下' && r.bal === '最高 5 分' && r.act === '遊戲', r);
 
-  // ---------- 6. 英文、日文、手機 ----------
+  // ---------- 6. 超慢跑 ----------
+  r = await ev(async () => {
+    window.__gameSec = 8; window.__pose = __body();
+    location.hash = '#/game/jog/cam';
+    await __t.until(() => window.__game && __game.id === 'jog' && !document.querySelector('.gm-start').disabled && document.querySelector('.gm video').videoWidth, 8000);
+    document.querySelector('.gm-start').click(); await __t.until(() => __game.state === 'play', 5000);
+    for (let i = 0; i < 12; i++) { window.__pose = __body({ step: i % 2 ? -1 : 1 }); await __t.sleep(330); }
+    const mid = { ...__gm(), cad: document.querySelector('.gm-jog b').textContent, ok: !!document.querySelector('.gm-jog.ok'), sc: document.querySelector('.gm-sc').textContent };
+    window.__pose = __body();
+    await __t.until(() => __game.state === 'end' && __game.saved, 8000);
+    return { mid, g: __gm(), a: __acts().find(a => a.game.id === 'jog') };
+  });
+  check('S1 超慢跑 with the camera: alternating feet count steps; the steps top left, the cadence big at the bottom right, green near 180',
+    r.mid.state === 'play' && r.mid.score === 11 && /^11步$/.test(r.mid.sc) && +r.mid.cad >= 165 && +r.mid.cad <= 195 && r.mid.ok, r.mid);
+  check('S2 the result: steps, average cadence, how they were counted; saved as running with steps and avgCadence',
+    /超慢跑 · 時間到/.test(r.g.end) && /平均步頻/.test(r.g.end) && /鏡頭/.test(r.g.end) && !/下/.test(r.g.end) && r.a && r.a.type === 'running' && r.a.steps === 11 && r.a.avgCadence > 0 && r.a.game.kind === 'cam' && r.a.game.score === 11, { end: r.g.end, a: r.a });
+  r = await ev(async () => {
+    location.hash = '#/game'; await __t.until(() => document.querySelector('#main .gm-list'), 4000);
+    [...document.querySelectorAll('#main .gm-k')].find(b => b.textContent === '手機感應').click();
+    await __t.until(() => document.querySelector('#main [data-game="jog"] .gm-go').getAttribute('href') === '#/game/jog/motion', 3000);
+    const href = document.querySelector('#main [data-game="jog"] .gm-go').getAttribute('href'), kept = S.settings.jogMode;
+    const n = __gums.length;
+    location.hash = href; await __t.until(() => window.__game && __game.id === 'jog' && document.querySelector('.gm.motion'), 5000); await __t.sleep(300);
+    const ready = { ...__gm(), jog: document.querySelector('.gm-jog').innerText.replace(/\s+/g, ' ').trim(), cams: __gums.length - n };
+    document.querySelector('.gm-start').click(); await __t.until(() => __game.state === 'play', 5000);
+    for (let i = 0; i < 100; i++) { window.dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 0, y: i % 7 === 3 ? 13.5 : 9.8, z: 0.2 }, interval: 50 })); await __t.sleep(50); }
+    const mid = { ...__gm(), cad: document.querySelector('.gm-jog b').textContent };
+    await __t.until(() => __game.state === 'end' && __game.saved, 8000);
+    return { href, kept, ready, mid, g: __gm(), a: __acts().filter(a => a.game.id === 'jog').find(a => a.game.kind === 'motion') };
+  });
+  check('S3 手機感應: the start link and the choice are kept; no camera is opened; the start screen shows the target 180 steps/min and one 開始 button, no 換鏡頭',
+    r.href === '#/game/jog/motion' && r.kept === 'motion' && r.ready.cams === 0 && r.ready.jog === '180 目標 180 步／分' && r.ready.foot && r.ready.foot.length === 1 && r.ready.foot[0][0] === '開始' && !r.ready.flipHud, r.ready);
+  check('S4 phone motion: each landing counts a step, the cadence shows; the result is saved with kind motion', r.mid.score >= 12 && +r.mid.cad > 100 && r.a && r.a.steps >= 12 && /手機感應/.test(r.g.end), { mid: r.mid, a: r.a });
+
+  // ---------- 7. 英文、日文、手機 ----------
   for (const [lang, w, hh] of [['zh', 390, 844], ['en', 390, 844], ['ja', 390, 844], ['en', 1280, 900], ['ja', 1280, 900]]) {
     if (!process.env.SHOTS && !(lang === 'zh' && w === 390)) continue;
     await p.size(w, hh);
