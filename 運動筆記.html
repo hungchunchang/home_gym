@@ -1700,6 +1700,74 @@ body.modal-open { overflow: hidden; }
   .hm-name { flex-basis: 8rem; width: 8rem; }
 }
 @media print { #topbar, #acctbar, .btn, .filter-row { display: none !important; } body { background: #fff; } #main { margin: 0 auto; } }
+/* 運動遊戲：遊戲頁的卡片、玩的時候整個畫面是鏡頭（前鏡頭左右相反），上面疊分數、時間、換鏡頭和結束 */
+body.in-game { overflow: hidden; }
+.gm-art { height: 8.5rem; border-radius: .8rem; position: relative; overflow: hidden; background: linear-gradient(#2c3a35, #1d2622); }
+.gm-art-n { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.6rem; font-weight: 900; color: #fff; }
+.gm-bal { position: absolute; border-radius: 50% 50% 48% 48%; box-shadow: inset -10px -12px 0 rgba(0,0,0,.18); }
+.gm-bal::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 60%; background: rgba(255,255,255,.6); }
+.gm-bar { position: absolute; left: 4%; right: 4%; height: 1.3rem; border-radius: 999px; background: repeating-linear-gradient(45deg, #ff5a36 0 24px, #ffd23f 24px 48px); box-shadow: 0 0 0 4px rgba(0,0,0,.35); }
+.gm-bar.far { left: 30%; right: 30%; opacity: .55; height: .9rem; }
+.gm-list .room-card .gm-go { width: 100%; margin-top: auto; }
+.gm-sel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.gm-k { border: 2px solid var(--line-strong); border-radius: .6rem; padding: .3rem .2rem; min-height: 2.6rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; cursor: pointer; }
+.gm-k.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.gm-sel[style*="--n:4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gm-sel[style*="--n:2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gm-sels { display: flex; flex-direction: column; gap: .5rem; }
+.gm-art-n small { font-size: 1rem; font-weight: 700; margin-left: .3rem; opacity: .8; }
+.gm.motion { background: radial-gradient(circle at 50% 40%, #24332d, #0e1411); }
+.gm.motion .gm-v, .gm.motion .gm-cv { display: none; }
+.gm-jog { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .3rem; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+.gm-jog b { font-size: clamp(5rem, 18vw, 10rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.gm-jog .u { font-size: clamp(1.1rem, 3vw, 1.5rem); opacity: .9; white-space: nowrap; }
+.gm-jog.ok b { color: #7CFFB2; }
+.gm-jog.low b { color: #ffd23f; }
+.gm-beat { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #7CFFB2; animation: gm-beat calc(120s / 180) ease-out infinite; }
+@keyframes gm-beat { 0% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(.6); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .gm-beat { animation: none; } }
+.gm:not(.motion) .gm-jog { top: auto; bottom: clamp(1.2rem, 5vh, 3rem); left: auto; right: clamp(1rem, 5vw, 4rem); transform: none; }
+.gm:not(.motion) .gm-jog b { font-size: clamp(3.5rem, 10vw, 6.5rem); }
+.gm { position: fixed; inset: 0; z-index: 400; background: #111; display: grid; color: #fff; font-weight: 800; overflow: hidden; }
+.gm > * { grid-area: 1 / 1; }
+.gm-v { width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX(-1); }
+.gm.back .gm-v { transform: none; }
+.gm-cv { width: 100%; height: 100%; display: block; pointer-events: none; }
+.gm-ov { position: relative; overflow: hidden; }
+.gm-hud { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1rem 1.2rem; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+.gm-sc { display: flex; flex-direction: column; line-height: 1; }
+.gm-sc b { font-size: clamp(2.6rem, 7vw, 4.6rem); font-variant-numeric: tabular-nums; }
+.gm-hud.race .gm-sc b { font-size: clamp(1.15rem, 3vw, 1.8rem); line-height: 1.15; overflow-wrap: anywhere; }
+.gm-sc span { font-size: 1rem; opacity: .85; margin-top: .2rem; }
+.gm-t { font-size: clamp(1.6rem, 4vw, 2.4rem); font-variant-numeric: tabular-nums; padding: .25rem .9rem; border-radius: 999px; background: rgba(0,0,0,.45); }
+.gm-ib { display: flex; gap: .6rem; justify-content: flex-end; }
+.gm-ib button { width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.gm-ib button:hover { background: rgba(255,255,255,.3); }
+.gm-cue { position: absolute; left: 50%; top: max(6rem, 12%); transform: translateX(-50%); font-size: clamp(2.4rem, 8vw, 4.5rem); text-shadow: 0 4px 20px rgba(0,0,0,.7); white-space: nowrap; }
+.gm-big { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: clamp(7rem, 24vw, 14rem); line-height: 1; text-shadow: 0 6px 30px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+.gm-big.race { left: auto; top: auto; transform: none; right: clamp(1rem, 5vw, 4rem); bottom: clamp(1.2rem, 5vh, 3rem); width: clamp(9rem, 24vw, 15rem); height: clamp(9rem, 24vw, 15rem); display: grid; place-items: center; font-size: clamp(4rem, 10vw, 7.5rem); }
+.gm-ring { position: absolute; right: clamp(1rem, 5vw, 4rem); bottom: clamp(1.2rem, 5vh, 3rem); width: clamp(9rem, 24vw, 15rem); aspect-ratio: 1; }
+.gm-combo { position: absolute; left: clamp(1rem, 5vw, 4rem); bottom: clamp(1.6rem, 6vh, 3.6rem); padding: .35rem 1.1rem; border-radius: 999px; background: #7CFFB2; color: #10301f; font-size: 1.2rem; white-space: nowrap; }
+.gm-frame { position: absolute; left: 50%; top: 7%; transform: translateX(-50%); height: calc(93% - 7rem); aspect-ratio: 9 / 16; max-width: 84%; border: 4px dashed rgba(255,255,255,.75); border-radius: 1.5rem; pointer-events: none; }
+.gm-chip { position: absolute; left: 50%; top: 1.2rem; transform: translateX(-50%); padding: .4rem 1.1rem; border-radius: 999px; background: #f5c451; color: #1d1d1d; white-space: nowrap; max-width: calc(100% - 2rem); overflow: hidden; text-overflow: ellipsis; }
+.gm-chip.ok { background: #7CFFB2; color: #10301f; }
+.gm-foot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; padding: 1rem 1.2rem 1.4rem; max-width: 42rem; margin: 0 auto; }
+.gm-foot.one { grid-template-columns: 1fr; }
+.gm-foot .big-btn { min-height: 4rem; font-size: 1.35rem; }
+.gm-res { position: absolute; inset: 0; background: rgba(10,14,12,.72); display: grid; place-items: center; padding: 1rem; }
+.gm-card { background: var(--surface); color: var(--ink); border-radius: 1.4rem; padding: 1.6rem 1.6rem 1.4rem; width: min(100%, 30rem); display: flex; flex-direction: column; gap: 1rem; font-weight: 500; }
+.gm-card h2 { font-size: 1.25rem; color: var(--ink-2); font-weight: 700; }
+.gm-card .sc { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.gm-card .sc b { font-size: 4rem; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.gm-card .sc .u { font-size: 1.3rem; font-weight: 700; }
+.gm-nb { padding: .2rem .8rem; border-radius: 999px; background: #ffd23f; color: #3b2a00; font-weight: 800; align-self: center; }
+.gm-rows { display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; border-top: 1px solid var(--line); padding-top: .9rem; font-variant-numeric: tabular-nums; }
+.gm-rows b { text-align: right; }
+.gm-ok { display: flex; gap: .4rem; align-items: center; color: var(--good); font-weight: 700; }
+.gm-two { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.gm-two .btn { min-width: 0; }
+@media (max-width: 700px) { .gm-hud { padding: .7rem .8rem; gap: .5rem; } .gm-ib button { width: 2.8rem; height: 2.8rem; } }
+@media (max-width: 380px) { .gm-two { grid-template-columns: 1fr; } }
 /* 教室、家人：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」（家人的卡片是「指派課表」和「移除」） */
 .room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
 .page-head + .room { margin-top: 0; }
@@ -2261,6 +2329,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
       <a class="tab" data-tab="plans" href="#/plans"><span class="lbl">課表</span></a>
       <a class="tab" data-tab="library" href="#/library"><span class="lbl">動作影片</span></a>
       <a class="tab" data-tab="stats" href="#/stats"><span class="lbl">紀錄</span></a>
+      <a class="tab" data-tab="game" href="#/game"><span class="lbl">遊戲</span></a>
       <a class="tab" data-tab="family" href="#/family" hidden><span class="lbl">家人</span></a>
       <a class="tab" data-tab="rooms" href="#/rooms" hidden><span class="lbl">教室</span></a>
       <span class="tabs-sep" aria-hidden="true"></span>
@@ -2319,6 +2388,7 @@ en: {
 "課表": "Plans",
 "動作影片": "Exercises",
 "紀錄": "Records",
+"遊戲": "Games",
 "家人": "Family",
 "教室": "Classes",
 "說明": "Help",
@@ -2909,6 +2979,55 @@ en: {
 "錄聲音｜{0}": "Record voice | {0}",
 "未辨識的動作 {n}": "Unrecognized exercise {n}",
 "直接開始": "Just start",
+"打氣球": "Balloon Pop",
+"手": "Hands",
+"深蹲": "Squat",
+"開合跳": "Jumping jacks",
+"躲橫桿": "Duck the Bar",
+"跳": "Jump",
+"60 秒挑戰": "60-second Challenge",
+"超慢跑": "Super-slow jog",
+"鏡頭": "Camera",
+"手機感應": "Phone sensor",
+"伏地挺身": "Push-up",
+"最高 {n} 下": "Best {n} reps",
+"最高 {n} 分": "Best {n} pts",
+"開始": "Start",
+"步／分": "spm",
+"動作": "Exercises",
+"怎麼數步": "Step counting",
+"{n} 分鐘": "{n} min",
+"最多 {n} 步": "Most {n} steps",
+"{n} 步": "{n} steps",
+"{n} 下": "{n} reps",
+"{n} 分": "{n} pts",
+"步頻 {n}": "Cadence {n}",
+"打破氣球 {n}": "{n} balloons popped",
+"躲過 {n}": "{n} dodged",
+"換鏡頭": "Switch camera",
+"結束": "End",
+"步": "steps",
+"得分": "pts",
+"目標 {n} 步／分": "Target {n} steps/min",
+"連續 {n}": "Streak {n}",
+"蹲！": "Squat!",
+"跳！": "Jump!",
+"鏡頭辨識載入不了": "Body tracking couldn't load",
+"準備中": "Getting ready",
+"整個人站進框裡": "Step fully into the frame",
+"看到了": "Got you",
+"手機感應沒有打開": "The phone's motion sensor isn't on",
+"相機沒有打開": "The camera isn't on",
+"換一個遊戲": "Another game",
+"打破氣球": "Balloons popped",
+"躲過": "Dodged",
+"沒躲過": "Missed",
+"平均步頻": "Avg cadence",
+"{n} 步／分": "{n} steps/min",
+"時間到": "Time's up",
+"新紀錄": "New best",
+"記到今天的紀錄": "Saved to today's log",
+"再玩一次": "Play again",
 "找不到這個頁面": "Page not found",
 "可能已經被刪除了。": "It may have been deleted.",
 "回到訓練計劃": "Back to Training",
@@ -3316,7 +3435,6 @@ en: {
 "刪除「{title}」這一次訓練": "Delete the session \"{title}\"",
 "＋ 再加一次訓練": "＋ Add another session",
 "每次訓練都做一樣的動作": "Do the same exercises every session",
-"動作": "Exercises",
 "每次訓練都做這些（{0}）・": "Do these every session ({0}) · ",
 "「{title}」的動作": "Exercises in \"{title}\"",
 "「{title}」的步驟": "Steps of \"{title}\"",
@@ -3517,8 +3635,6 @@ en: {
 "看不到全身": "Whole body not in view",
 "認動作中": "Working out the exercise",
 "認出來：{name}": "Looks like: {name}",
-"相機沒有打開": "The camera isn't on",
-"換鏡頭": "Switch camera",
 "上次": "Last time",
 "估計最大": "Est. max",
 "排法": "Set scheme",
@@ -3580,7 +3696,6 @@ en: {
 "第一邊": "First side",
 "換邊，準備": "Switch sides, get ready",
 "第二邊": "Second side",
-"時間到": "Time's up",
 "可以按「做完這一組」": "You can press \"Finish this set\"",
 "休息結束，可以開始了": "Rest's over; you can start",
 "請先按「做完這一組」，再換動作": "Press \"Finish this set\" first, then change exercises",
@@ -4141,7 +4256,6 @@ en: {
 "指令列登入": "Command-line sign-in",
 "第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。": "First time here? Press where it lights up, and finish your first workout in five minutes.",
 "之後再說": "Later",
-"開始": "Start",
 "你有以前的運動紀錄嗎？": "Do you have past exercise records?",
 "有": "Yes",
 "以前的紀錄從「設定」匯入，先按這裡。": "Past records are imported in \"Settings\"; press here first.",
@@ -4180,10 +4294,7 @@ en: {
 "公尺": "m",
 "爬升": "Climb",
 "下降": "Descent",
-"平均步頻": "Avg cadence",
-"步／分": "spm",
 "步數": "Steps",
-"步": "steps",
 "平均功率": "Avg power",
 "瓦": "W",
 "平均划頻": "Avg stroke rate",
@@ -4365,6 +4476,7 @@ ja: {
 "課表": "メニュー表",
 "動作影片": "運動動画",
 "紀錄": "記録",
+"遊戲": "ゲーム",
 "家人": "家族",
 "教室": "教室",
 "說明": "ヘルプ",
@@ -4955,6 +5067,55 @@ ja: {
 "錄聲音｜{0}": "音声を録る｜{0}",
 "未辨識的動作 {n}": "未認識の動作 {n}",
 "直接開始": "すぐに始める",
+"打氣球": "風船わり",
+"手": "手",
+"深蹲": "スクワット",
+"開合跳": "ジャンピングジャック",
+"躲橫桿": "バーをよけろ",
+"跳": "ジャンプ",
+"60 秒挑戰": "60 秒チャレンジ",
+"超慢跑": "スーパースロージョギング",
+"鏡頭": "カメラ",
+"手機感應": "スマホのセンサー",
+"伏地挺身": "腕立て伏せ",
+"最高 {n} 下": "最高 {n} 回",
+"最高 {n} 分": "最高 {n} 点",
+"開始": "始める",
+"步／分": "歩/分",
+"動作": "動作",
+"怎麼數步": "歩数の数え方",
+"{n} 分鐘": "{n} 分",
+"最多 {n} 步": "最多 {n} 歩",
+"{n} 步": "{n} 歩",
+"{n} 下": "{n} 回",
+"{n} 分": "{n} 点",
+"步頻 {n}": "ピッチ {n}",
+"打破氣球 {n}": "割った風船 {n}",
+"躲過 {n}": "よけた {n}",
+"換鏡頭": "カメラ切替",
+"結束": "終了",
+"步": "歩",
+"得分": "点",
+"目標 {n} 步／分": "目標 {n} 歩／分",
+"連續 {n}": "連続 {n}",
+"蹲！": "しゃがめ！",
+"跳！": "跳べ！",
+"鏡頭辨識載入不了": "体の認識を読み込めません",
+"準備中": "準備中",
+"整個人站進框裡": "全身が枠に入るように立つ",
+"看到了": "見えました",
+"手機感應沒有打開": "スマホのモーションセンサーがオンになっていません",
+"相機沒有打開": "カメラがオンになっていません",
+"換一個遊戲": "ほかのゲーム",
+"打破氣球": "割った風船",
+"躲過": "よけた",
+"沒躲過": "よけられなかった",
+"平均步頻": "平均ピッチ",
+"{n} 步／分": "{n} 歩／分",
+"時間到": "時間です",
+"新紀錄": "新記録",
+"記到今天的紀錄": "今日の記録に保存",
+"再玩一次": "もう一度",
 "找不到這個頁面": "ページが見つかりません",
 "可能已經被刪除了。": "削除された可能性があります。",
 "回到訓練計劃": "トレーニングに戻る",
@@ -5362,7 +5523,6 @@ ja: {
 "刪除「{title}」這一次訓練": "「{title}」の回を削除",
 "＋ 再加一次訓練": "＋ もう 1 回追加",
 "每次訓練都做一樣的動作": "毎回同じ動作をする",
-"動作": "動作",
 "每次訓練都做這些（{0}）・": "毎回これをする（{0}）・",
 "「{title}」的動作": "「{title}」の動作",
 "「{title}」的步驟": "「{title}」のステップ",
@@ -5563,8 +5723,6 @@ ja: {
 "看不到全身": "全身が映っていません",
 "認動作中": "動作を認識中",
 "認出來：{name}": "認識：{name}",
-"相機沒有打開": "カメラがオンになっていません",
-"換鏡頭": "カメラ切替",
 "上次": "前回",
 "估計最大": "推定最大",
 "排法": "セットの組み方",
@@ -5626,7 +5784,6 @@ ja: {
 "第一邊": "片側目",
 "換邊，準備": "反対側へ、準備",
 "第二邊": "反対側",
-"時間到": "時間です",
 "可以按「做完這一組」": "「このセットを終える」を押せます",
 "休息結束，可以開始了": "休憩終わり。始められます",
 "請先按「做完這一組」，再換動作": "先に「このセットを終える」を押してから、動作を替えてください",
@@ -6187,7 +6344,6 @@ ja: {
 "指令列登入": "コマンドラインのログイン",
 "第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。": "はじめてですか？光っているところを押していけば、5 分で最初のトレーニングが終わります。",
 "之後再說": "あとで",
-"開始": "始める",
 "你有以前的運動紀錄嗎？": "これまでの運動の記録はありますか？",
 "有": "ある",
 "以前的紀錄從「設定」匯入，先按這裡。": "これまでの記録は「設定」から取り込みます。まずここを押してください。",
@@ -6226,10 +6382,7 @@ ja: {
 "公尺": "m",
 "爬升": "上昇",
 "下降": "下降",
-"平均步頻": "平均ピッチ",
-"步／分": "歩/分",
 "步數": "歩数",
-"步": "歩",
 "平均功率": "平均パワー",
 "瓦": "W",
 "平均划頻": "平均ストロークレート",
@@ -6520,6 +6673,8 @@ function s(tag, attrs, ...kids) {
 const ICONS = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9s1.3-6.6 3.8-9',
   check: 'M4 12l6 6L20 6', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', chevL: 'M15 5l-7 7 7 7', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
+  phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+  game: 'M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01',
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
@@ -7089,7 +7244,7 @@ const bestActText = (type, r) => r.key === 'longestDistance' ? distShow(r.value)
 /* 球下面那一行、標題下面那一句：有距離寫距離，沒有就寫做了多久 */
 const actShort = a => distShow(a.distanceM) || fmtSpan(Number(a.durationSec) || 0);
 const actsText = list => list.length > 3 ? $t('{0}等 {list} 項運動', { 0: actsText(list.slice(0, 2)), list: list.length }) : list.map(a => `${actLabel(a)} ${actShort(a)}`).join($t('、'));   // 一天很多筆的時候只寫前兩筆，那一句才不會長到把下面的東西往下擠
-const actSource = a => { const v = String(a.source == null ? '' : a.source).trim(); return v ? ({ garmin: 'Garmin', strava: 'Strava', apple: 'Apple', manual: $t('手動輸入'), youtube: $t('跟著影片做') })[v.toLowerCase()] || v : ''; };
+const actSource = a => { const v = String(a.source == null ? '' : a.source).trim(); return v ? ({ garmin: 'Garmin', strava: 'Strava', apple: 'Apple', manual: $t('手動輸入'), youtube: $t('跟著影片做'), game: $t('遊戲') })[v.toLowerCase()] || v : ''; };
 const actAll = () => DS.activities ? [...DS.activities.values()].filter(a => a && a.id != null && isYmd(a.date)) : [];
 /* Garmin 匯入的重訓：活動那一筆和訓練紀錄那一筆是同一次（活動的 logId 指著紀錄）。紀錄還在，活動就不另外畫一顆球、不另外算；
    它的時間、心率、熱量寫在紀錄那裡（logActText）。紀錄刪掉了，活動照原本的樣子出現。個人最佳照算（actAll） */
@@ -11611,6 +11766,430 @@ function drawPose(cv, lm, r) {
   g.fillStyle = '#fff';
   for (const i of new Set(POSE_BONES.flat())) { g.beginPath(); g.arc(...P(i), s * 2.2, 0, 7); g.fill(); }
   if (r && r.at != null && r.ang != null) { g.strokeStyle = '#FFD166'; g.lineWidth = s * 1.3; g.beginPath(); g.arc(...P(r.at), s * 11, 0, 7); g.stroke(); }
+}
+/* =====================================================================
+   運動遊戲：用鏡頭找到的身體點玩（打氣球、躲橫桿、60 秒挑戰、超慢跑；超慢跑也可以用手機的動作感應數步）。身體的點在這台裝置上算，畫面不上傳、不錄影。
+   玩完記成一筆其他運動（source 'game'，game：{ id, kind, score, reps, … }），各遊戲的最高分從這些紀錄算
+   ===================================================================== */
+const GAMES = [
+  { id: 'balloon', name: $t('打氣球'), sec: 120, moves: [$t('手'), $t('深蹲'), $t('開合跳')] },
+  { id: 'bar', name: $t('躲橫桿'), sec: 60, moves: [$t('深蹲'), $t('跳')] },
+  { id: 'race', name: $t('60 秒挑戰'), sec: 60, kinds: ['squat', 'pushup', 'jack'] },
+  { id: 'jog', name: $t('超慢跑'), sec: 600, modes: ['cam', 'motion'], mins: [5, 10, 20, 30] },
+];
+const GAME_MODE = { cam: $t('鏡頭'), motion: $t('手機感應') };
+const JOG_TARGET = 180;   // 超慢跑的步頻：一分鐘 180 步左右，小步、腳前掌著地
+const jogMin = () => [5, 10, 20, 30].includes(S.settings.jogMin) ? S.settings.jogMin : 10;
+const jogMode = () => S.settings.jogMode === 'motion' ? 'motion' : 'cam';
+const GAME_KIND = { squat: $t('深蹲'), pushup: $t('伏地挺身'), jack: $t('開合跳') };
+const gameOf = id => GAMES.find(g => g.id === id) || null;
+/* 這個遊戲（60 秒挑戰是那一種動作）的最高分；沒玩過是 0 */
+const gameBest = (id, kind) => Math.max(0, ...[...S.activities.values()].filter(a => a && a.source === 'game' && a.game && a.game.id === id && (!kind || a.game.kind === kind)).map(a => Number(a.game.score) || 0));
+let gameRaceKind = 'squat';
+/* 開合跳：兩手舉過肩膀、兩腳張開比髖寬很多算打開；手放下、腳收回來算一下 */
+function jackCounter() {
+  let st = null, reps = 0;
+  const R = { reps: 0, seen: false };
+  const ok = (lm, i) => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+  R.push = (lm, t, ar) => {
+    ar = ar || 16 / 9;
+    R.seen = !!lm && [11, 12, 15, 16, 23, 24, 27, 28].every(i => ok(lm, i));
+    if (!R.seen) return R;
+    const hipW = Math.max(0.01, Math.abs(lm[23].x - lm[24].x) * ar), feet = Math.abs(lm[27].x - lm[28].x) * ar / hipW;
+    const up = lm[15].y < lm[11].y && lm[16].y < lm[12].y, down = lm[15].y > lm[11].y + 0.03 && lm[16].y > lm[12].y + 0.03;
+    if (up && feet > 1.6) st = 'open';
+    else if (down && feet < 1.3) { if (st === 'open') reps++; st = 'closed'; }
+    R.reps = reps; R.open = st === 'open';
+    return R;
+  };
+  return R;
+}
+const gameCounter = kind => kind === 'jack' ? jackCounter() : repCounter(kind);
+/* 步頻：最近 10 秒內的步，一分鐘幾步（不到 4 步是 0） */
+const cadenceOf = (at, t) => { const r = at.filter(x => t - x <= 10000); return r.length >= 4 ? Math.round((r.length - 1) * 60000 / Math.max(1, r[r.length - 1] - r[0])) : 0; };
+/* 鏡頭數步：左右腳（腳踝＋膝蓋）輪流比較高，換邊一次算一步；差要超過腿長的 4% 才算（站著晃不算） */
+function stepCounter() {
+  let side = 0;
+  const R = { reps: 0, at: [], seen: false };
+  const ok = (lm, i) => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+  R.push = (lm, t) => {
+    R.seen = !!lm && [23, 24, 25, 26, 27, 28].every(i => ok(lm, i));
+    if (!R.seen) return R;
+    const leg = Math.max(0.05, (lm[27].y + lm[28].y - lm[23].y - lm[24].y) / 2), d = (lm[27].y - lm[28].y) + (lm[25].y - lm[26].y), th = leg * 0.04;
+    const s2 = d > th ? 1 : d < -th ? -1 : 0;
+    if (s2 && s2 !== side) { if (side) { R.reps++; R.at.push(t); if (R.at.length > 60) R.at.shift(); } side = s2; }
+    return R;
+  };
+  return R;
+}
+/* 手機感應數步：加速度（含重力）的大小，平滑以後比慢慢跟著走的基準高出 0.8 m/s² 算一步的落地，兩步至少隔 0.25 秒 */
+function motionSteps() {
+  let sm = null, base = null, high = false, last = -1e9;
+  const R = { reps: 0, at: [], n: 0 };
+  R.push = (a, t) => {
+    if (!a || a.x == null) return R;
+    const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    R.n++;
+    sm = sm == null ? m : sm * 0.5 + m * 0.5; base = base == null ? m : base * 0.97 + m * 0.03;
+    const d = sm - base;
+    if (!high && d > 0.8 && t - last >= 250) { high = true; last = t; R.reps++; R.at.push(t); if (R.at.length > 60) R.at.shift(); }
+    else if (high && d < 0.3) high = false;
+    return R;
+  };
+  return R;
+}
+const GAME_BODY = [11, 12, 23, 24, 25, 26, 27, 28];
+const bodySeen = lm => !!lm && GAME_BODY.every(i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5) && lm[i].y > -0.02 && lm[i].y < 1.02);
+const BALLOON_COLORS = ['#ff5a7a', '#3fb6ff', '#ffd23f', '#7CFFB2', '#c38bff'];
+
+function viewGame(root) {
+  const card = (g, art, extra) => h('div', { class: 'card room-card gm-card-l', 'data-game': g.id }, art,
+    h('div', { class: 'rc-top' }, h('h2', null, g.name)),
+    h('div', { class: 'rc-n gm-best' }, g.kinds ? $t('最高 {n} 下', { n: gameBest(g.id, gameRaceKind) }) : $t('最高 {n} 分', { n: gameBest(g.id) })),
+    extra || h('div', { class: 'rc-ppl' }, g.moves.map(x => h('span', { class: 'rc-av' }, x))),
+    h('a', { class: 'btn btn-primary gm-go', href: '#/game/' + g.id + (g.kinds ? '/' + gameRaceKind : '') }, icon('camera', 20), $t('開始')));
+  const art = k => {
+    const d = h('div', { class: 'gm-art', 'aria-hidden': 'true' });
+    if (k === 'balloon') [['#ff5a7a', 18, 30, 54], ['#3fb6ff', 48, 12, 46], ['#ffd23f', 72, 38, 50], ['#7CFFB2', 34, 58, 40]].forEach(([c, x, y, s]) => d.append(h('span', { class: 'gm-bal', style: `left:${x}%;top:${y}%;width:${s}px;height:${s * 1.18}px;background:${c}` })));
+    if (k === 'bar') d.append(h('span', { class: 'gm-bar far', style: 'top:28%' }), h('span', { class: 'gm-bar', style: 'top:58%' }));
+    if (k === 'race') d.append(h('span', { class: 'gm-art-n' }, '60'));
+    if (k === 'jog') d.append(h('span', { class: 'gm-art-n' }, h('span', null, String(JOG_TARGET)), h('small', null, $t('步／分'))));
+    return d;
+  };
+  const race = GAMES[2], jog = GAMES[3];
+  const pick = (label, list, on, name, set) => h('div', { class: 'gm-sel', role: 'group', 'aria-label': label, style: `--n:${list.length}` }, list.map(k => h('button', { type: 'button', class: 'gm-k' + (k === on ? ' on' : ''), 'aria-pressed': String(k === on), onclick: () => { set(k); refresh(); } }, name(k))));
+  const sel = pick($t('動作'), race.kinds, gameRaceKind, k => GAME_KIND[k], k => { gameRaceKind = k; });
+  const jogSel = h('div', { class: 'gm-sels' },
+    pick($t('怎麼數步'), jog.modes, jogMode(), k => GAME_MODE[k], k => { S.settings.jogMode = k; saveSettings(); }),
+    pick($t('時間'), jog.mins, jogMin(), k => $t('{n} 分鐘', { n: k }), k => { S.settings.jogMin = k; saveSettings(); }));
+  const jogCard = h('div', { class: 'card room-card gm-card-l', 'data-game': 'jog' }, art('jog'),
+    h('div', { class: 'rc-top' }, h('h2', null, jog.name)),
+    h('div', { class: 'rc-n gm-best' }, $t('最多 {n} 步', { n: gameBest('jog') })),
+    jogSel,
+    h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode() }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
+  setKids(root, h('div', { class: 'page-head' }, h('h1', null, $t('遊戲'))),
+    h('div', { class: 'room-grid gm-list' }, card(GAMES[0], art('balloon')), card(GAMES[1], art('bar')), card(race, art('race'), sel), jogCard));
+}
+
+function viewGamePlay(root, id, kind) {
+  const g = gameOf(id);
+  if (!g) { location.hash = '#/game'; return null; }
+  if (g.kinds) { kind = g.kinds.includes(kind) ? kind : 'squat'; gameRaceKind = kind; }
+  if (g.modes) kind = g.modes.includes(kind) ? kind : 'cam';
+  const jog = id === 'jog', motion = jog && kind === 'motion';   // motion：不開鏡頭，用手機的動作感應數步
+  viewGame(root);
+  const SEC = window.__gameSec || (jog ? jogMin() * 60 : g.sec);
+  const video = h('video', { class: 'gm-v', playsinline: '', muted: '', autoplay: '' });
+  video.muted = true;
+  const cv = h('canvas', { class: 'gm-cv', 'aria-hidden': 'true' });
+  const ov = h('div', { class: 'gm-ov' });
+  const el = h('div', { class: 'gm' + (motion ? ' motion' : ''), 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': g.name }, video, cv, ov);
+  document.body.append(el);
+  document.body.classList.add('in-game');
+  let stream = null, token = 0, raf = 0, dead = false, pose = null, poseErr = false, facing = S.settings.camFacing || 'user', flips = false, camErr = false;
+  /* 遊戲的狀態：ready（站進框裡）→ count（3、2、1）→ play → end */
+  const G = window.__game = { id, kind, state: 'ready', score: 0, t0: 0, end: 0, seen: false, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, lm: null, saved: null, best: 0, flash: 0 };
+  let cs = {}, base = null, nextSpawn = 0, lastReps = 0, motErr = false, lock = null;
+  const onMotion = e => { if (G.state === 'play' && cs.step) cs.step.push(e.accelerationIncludingGravity, now()); };
+  const now = () => performance.now();
+  async function open() {
+    const my = ++token;
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { camErr = true; paint(); return; }
+    let got = null;
+    try { got = await md.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false }); }
+    catch (e) { if (my === token) { camErr = true; paint(); } return; }
+    if (my !== token || dead) { got.getTracks().forEach(t => t.stop()); return; }
+    stream = got; camErr = false;
+    const tr = got.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+    facing = st.facingMode || facing;
+    el.classList.toggle('back', facing === 'environment');   // 後鏡頭的畫面不用左右相反
+    video.srcObject = got; video.play().catch(() => {});
+    try { flips = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput').length > 1; } catch (e) { flips = false; }
+    paint();
+  }
+  function flip() {
+    facing = facing === 'environment' ? 'user' : 'environment';
+    S.settings.camFacing = facing; saveSettings();
+    open();
+  }
+  /* 身體的點 → 畫面上的位置（CSS px；影片是 object-fit: cover，前鏡頭左右相反） */
+  let W = 0, H = 0, sc = 1, ox = 0, oy = 0, vw = 16, vh = 9;
+  function layout() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = el.clientWidth; H = el.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    vw = video.videoWidth || 16; vh = video.videoHeight || 9;
+    sc = Math.max(W / vw, H / vh); ox = (W - vw * sc) / 2; oy = (H - vh * sc) / 2;
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const P = p => { const x = ox + p.x * vw * sc, y = oy + p.y * vh * sc; return [facing === 'environment' ? x : W - x, y]; };
+  G.P = P;   // 測試用：身體的點在畫面上的哪裡
+  const vis = (lm, i) => !!lm && lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+
+  function reset() {
+    Object.assign(G, { headY: null, state: 'ready', score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
+    cs = jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
+    base = null; nextSpawn = 0; lastReps = 0;
+    paint();
+  }
+  function start() {
+    if (G.state !== 'ready') return;
+    if (motion) {   // iPhone 要先問過才收得到動作感應（一定要在按下去的時候問）
+      const D = window.DeviceMotionEvent;
+      const ask = D && typeof D.requestPermission === 'function' ? D.requestPermission() : Promise.resolve(D ? 'granted' : 'denied');
+      ask.then(r => {
+        if (r !== 'granted' || dead) { motErr = true; paint(); return; }
+        motErr = false; window.addEventListener('devicemotion', onMotion);
+        try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch (e) { /* 螢幕可能會自己關 */ }
+        G.state = 'count'; G.t0 = now() + 3000; paint();
+      }, () => { motErr = true; paint(); });
+      return;
+    }
+    G.state = 'count'; G.t0 = now() + 3000; paint();
+  }
+  function stop() {
+    if (G.state === 'play') finish();
+    else location.hash = '#/game';
+  }
+  async function finish() {
+    if (G.state !== 'play') return;
+    G.state = 'end'; G.end = now();
+    if (!jog) for (const k in cs) G.reps[k] = cs[k].reps;
+    if (id === 'race') G.score = cs[kind].reps;
+    if (jog) { G.score = cs.step.reps; window.removeEventListener('devicemotion', onMotion); if (lock) { lock.release().catch(() => {}); lock = null; } }
+    const dur = Math.max(1, Math.round((G.end - G.t0) / 1000));
+    if (jog) G.avgCad = Math.round(G.score * 60 / dur);
+    G.best = gameBest(id, id === 'race' ? kind : null);
+    paint();
+    if (dur < 5) return;   // 才剛開始就結束：不記
+    const t0 = new Date(Date.now() - dur * 1000), aid = uid('act');
+    const parts = [jog ? $t('{n} 步', { n: G.score }) : id === 'race' ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
+    if (jog) parts.push($t('步頻 {n}', { n: G.avgCad }), GAME_MODE[kind]);
+    if (id === 'balloon') parts.push($t('打破氣球 {n}', { n: G.popped || 0 }));
+    if (id === 'bar') parts.push($t('躲過 {n}', { n: G.passed }));
+    for (const k in G.reps) if (G.reps[k] && !(id === 'race') && !jog) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
+    const a = { id: aid, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: jog ? 'running' : 'cardio',
+      title: id === 'race' ? `${g.name}・${GAME_KIND[kind]}` : g.name, durationSec: dur, note: parts.join('・'), source: 'game', sourceId: `${id}.${aid}`, addedAt: nowISO(),
+      ...(jog ? { steps: G.score, avgCadence: G.avgCad } : {}),
+      game: { id, ...(id === 'race' || jog ? { kind } : {}), score: G.score, ...(jog ? {} : { reps: { ...G.reps } }), ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
+    try { S.activities.set(a.id, a); await persist('activities', a); G.saved = a.id; }
+    catch (e) { console.error(e); G.saved = false; }
+    paint();
+  }
+
+  /* ---- 每一格 ---- */
+  function tick() {
+    if (dead) return;
+    raf = requestAnimationFrame(tick);
+    layout();
+    const t = now();
+    let lm = null;
+    if (pose && !motion && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
+    G.lm = lm; G.seen = bodySeen(lm);
+    const ar = vw / vh;
+    if (G.state === 'count' && t >= G.t0) { G.state = 'play'; G.t0 = t; nextSpawn = t + 400; }
+    if (G.state === 'play') {
+      if (!motion) for (const k in cs) cs[k].push(lm, t, ar);
+      const rep = Object.values(cs).reduce((a, r) => a + r.reps, 0);
+      if (rep > lastReps) { G.streak = t - G.lastRep < 3500 || !G.lastRep ? G.streak + (rep - lastReps) : rep - lastReps; G.lastRep = t; lastReps = rep; }
+      else if (id === 'race' && G.lastRep && t - G.lastRep > 3500) G.streak = 0;
+      if (id === 'balloon') stepBalloons(lm, t);
+      if (id === 'bar') stepBars(lm, t);
+      if (id === 'race') G.score = cs[kind].reps;
+      if (jog) { G.score = cs.step.reps; G.cad = cadenceOf(cs.step.at, t); }
+      if (t - G.t0 >= SEC * 1000) finish();
+    }
+    draw(lm, t);
+    hud(t);
+  }
+  /* 打氣球：手（手腕、食指）碰到就破；低的要蹲下去才碰得到。每 0.9 秒冒一顆，最多 4 顆，5 秒沒打到就飛走 */
+  function stepBalloons(lm, t) {
+    const r0 = Math.max(26, Math.min(W, H) * 0.055);
+    if (t >= nextSpawn && G.balloons.length < 4) {
+      nextSpawn = t + 900;
+      let cx = W / 2, top = H * 0.12, bot = H * 0.8, span = W * 0.4;
+      if (lm && vis(lm, 11) && vis(lm, 12) && vis(lm, 23) && vis(lm, 24)) {
+        const [ax, ay] = P(lm[11]), [bx, by] = P(lm[12]), [hx, hy] = P(lm[23]);
+        const torso = Math.max(40, Math.abs(hy - (ay + by) / 2));
+        cx = (ax + bx) / 2; top = Math.max(r0 * 1.5 + 70, (ay + by) / 2 - torso * 1.5); bot = Math.min(H - r0 * 1.5, hy + torso * 0.9); span = Math.min(W / 2 - r0, torso * 1.9);
+      }
+      const rnd = window.__gameRand || Math.random;
+      const gold = rnd() < 0.12;
+      G.balloons.push({ x: Math.max(r0, Math.min(W - r0, cx + (rnd() * 2 - 1) * span)), y: top + rnd() * Math.max(10, bot - top), r: gold ? r0 * 0.8 : r0, born: t, color: gold ? '#ffd700' : BALLOON_COLORS[Math.floor(rnd() * BALLOON_COLORS.length)], pts: gold ? 10 : 5, gold });
+    }
+    const hands = lm ? [15, 16, 19, 20].filter(i => vis(lm, i)).map(i => P(lm[i])) : [];
+    G.balloons = G.balloons.filter(b => {
+      b.y -= 0.15;   // 慢慢飄上去
+      if (hands.some(([x, y]) => Math.hypot(x - b.x, y - b.y) < b.r * 1.15)) { G.score += b.pts; G.popped = (G.popped || 0) + 1; G.pops.push({ x: b.x, y: b.y, c: b.color, at: t, pts: b.pts }); return false; }
+      return t - b.born < 5000;
+    });
+    G.pops = G.pops.filter(p => t - p.at < 600);
+  }
+  /* 躲橫桿：桿子從遠處飛過來，頭那麼高的要蹲下去、地上的要跳起來；到的那一刻（前後 0.3 秒內）有做到就算躲過 */
+  function stepBars(lm, t) {
+    const sq = cs.squat;
+    let hipY = null, leg = null, kneeAng = sq.ang;
+    if (lm && vis(lm, 23) && vis(lm, 24) && vis(lm, 27) && vis(lm, 28)) {
+      hipY = (lm[23].y + lm[24].y) / 2; leg = Math.max(0.05, (lm[27].y + lm[28].y) / 2 - hipY);
+      if (kneeAng != null && kneeAng > 155) {   // 站直的時候記下髖和頭的高度（頭那麼高的桿子照站直的頭畫，蹲下去就在頭上面）
+        base = base == null ? { hip: hipY, leg } : { hip: base.hip * 0.9 + hipY * 0.1, leg: base.leg * 0.9 + leg * 0.1 };
+        if (vis(lm, 0)) G.headY = G.headY == null ? lm[0].y : G.headY * 0.9 + lm[0].y * 0.1;
+      }
+    }
+    const down = (kneeAng != null && kneeAng < 130) || (base && hipY != null && hipY > base.hip + base.leg * 0.25);
+    const up = !!(base && hipY != null && hipY < base.hip - base.leg * 0.08);
+    G.down = !!down; G.up = up;
+    const travel = 2200, gap = Math.max(1700, 3000 - (t - G.t0) / 40);
+    if (t >= nextSpawn) { nextSpawn = t + gap; const rnd = window.__gameRand || Math.random; G.bars.push({ kind: rnd() < 0.62 ? 'low' : 'feet', t0: t, at: t + travel, ok: false }); }
+    G.bars = G.bars.filter(b => {
+      if (Math.abs(t - b.at) <= 300 && (b.kind === 'low' ? down : up)) b.ok = true;
+      if (t > b.at + 300) {
+        if (b.ok) { G.passed++; G.score += 1 + (G.streak >= 5 ? 1 : 0); G.streak++; }
+        else { G.missed++; G.streak = 0; G.flash = t; }
+        return false;
+      }
+      return true;
+    });
+  }
+  function draw(lm, t) {
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, W, H);
+    if (lm) {   // 骨架
+      const s = Math.max(2, Math.min(W, H) / 200);
+      c.lineCap = 'round'; c.strokeStyle = '#7CFFB2'; c.lineWidth = s * 1.5;
+      for (const [a, b] of POSE_BONES) if (vis(lm, a) && vis(lm, b)) { c.beginPath(); c.moveTo(...P(lm[a])); c.lineTo(...P(lm[b])); c.stroke(); }
+      c.fillStyle = '#fff';
+      for (const i of new Set(POSE_BONES.flat())) if (vis(lm, i)) { c.beginPath(); c.arc(...P(lm[i]), s * 2.2, 0, 7); c.fill(); }
+    }
+    if (id === 'balloon') {
+      for (const b of G.balloons) {
+        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(b.x, b.y + b.r * 1.15); c.lineTo(b.x, b.y + b.r * 2.2); c.stroke();
+        c.fillStyle = b.color; c.beginPath(); c.ellipse(b.x, b.y, b.r, b.r * 1.18, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(b.x - b.r * 0.35, b.y - b.r * 0.45, b.r * 0.2, b.r * 0.3, -0.5, 0, 7); c.fill();
+      }
+      for (const p of G.pops) {
+        const k = (t - p.at) / 600;
+        if (k >= 1) continue;
+        c.fillStyle = p.c; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = 20 + k * 50; c.beginPath(); c.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 5 * (1 - k) + 1, 0, 7); c.fill(); }
+        c.fillStyle = '#ffe066'; c.font = `800 ${Math.round(22 + 8 * (1 - k))}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText('+' + p.pts, p.x, p.y - 30 - k * 30);
+      }
+    }
+    if (id === 'bar') {
+      const head = G.headY != null ? P({ x: 0.5, y: G.headY })[1] : lm && vis(lm, 0) ? P(lm[0])[1] : H * 0.3, foot = lm && vis(lm, 27) && vis(lm, 28) ? (P(lm[27])[1] + P(lm[28])[1]) / 2 : H * 0.85;
+      const hor = H * 0.22;
+      for (const b of [...G.bars].sort((x, y) => y.at - x.at)) {
+        const k = Math.max(0, Math.min(1.15, (t - b.t0) / (b.at - b.t0))), ty = b.kind === 'low' ? head : foot - 10;
+        const y = hor + (ty - hor) * k, half = W * (0.12 + 0.34 * Math.min(1, k)), th = 6 + 22 * Math.min(1, k);
+        c.globalAlpha = 0.45 + 0.55 * Math.min(1, k);
+        c.save(); c.beginPath(); c.roundRect ? c.roundRect(W / 2 - half, y - th / 2, half * 2, th, th / 2) : c.rect(W / 2 - half, y - th / 2, half * 2, th); c.clip();
+        for (let x = W / 2 - half - th * 2, i = 0; x < W / 2 + half + th; x += th * 1.2, i++) { c.fillStyle = i % 2 ? '#ffd23f' : '#ff5a36'; c.beginPath(); c.moveTo(x, y + th); c.lineTo(x + th * 1.2, y + th); c.lineTo(x + th * 2.2, y - th); c.lineTo(x + th, y - th); c.fill(); }
+        c.restore(); c.globalAlpha = 1;
+      }
+      if (G.flash && t - G.flash < 350) { c.fillStyle = 'rgba(220,40,40,.25)'; c.fillRect(0, 0, W, H); }
+    }
+  }
+  /* ---- 畫面上的字和按鈕 ---- */
+  const q = s => ov.querySelector(s);
+  const hudEl = h('div', { class: 'gm-hud' },
+    h('div', { class: 'gm-sc' }, h('b'), h('span')), h('div', { class: 'gm-t' }),
+    h('div', { class: 'gm-ib' }, h('button', { type: 'button', class: 'gm-flip', 'aria-label': $t('換鏡頭'), title: $t('換鏡頭'), onclick: flip }, icon('flip', 22, 2.4)),
+      h('button', { type: 'button', class: 'gm-x', 'aria-label': $t('結束'), title: $t('結束'), onclick: stop }, icon('x', 22, 2.6))));
+  const bigEl = h('div', { class: 'gm-big', 'aria-live': 'off' }), cueEl = h('div', { class: 'gm-cue' }), comboEl = h('div', { class: 'gm-combo' }), chipEl = h('div', { class: 'gm-chip' });
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ring.setAttribute('viewBox', '0 0 100 100'); ring.setAttribute('class', 'gm-ring'); ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = '<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="5"/><circle class="gm-ring-on" cx="50" cy="50" r="46" fill="none" stroke="#7CFFB2" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>';
+  let lastHud = '';
+  function hud(t) {
+    const left = G.state === 'play' ? Math.max(0, SEC - (t - G.t0) / 1000) : G.state === 'end' ? 0 : SEC;
+    const race = id === 'race';
+    const key = [G.state, G.score, G.cad, motErr, Math.ceil(left), G.streak, G.seen, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
+    if (key === lastHud) return;
+    lastHud = key;
+    const playing = G.state === 'play' || G.state === 'count';
+    hudEl.hidden = !playing;
+    q('.gm-sc b').textContent = race ? GAME_KIND[kind] : String(G.score);
+    q('.gm-sc span').textContent = race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : jog ? $t('步') : $t('得分');
+    hudEl.classList.toggle('race', race);
+    q('.gm-t').textContent = fmtClock(Math.ceil(left));
+    q('.gm-flip').hidden = !flips || motion;
+    bigEl.hidden = !(G.state === 'count' || (race && G.state === 'play'));
+    bigEl.classList.toggle('race', race && G.state === 'play');
+    bigEl.textContent = G.state === 'count' ? String(Math.max(1, Math.ceil((G.t0 - t) / 1000))) : String(G.score);
+    ring.style.display = race && G.state === 'play' ? '' : 'none';
+    ring.querySelector('.gm-ring-on').setAttribute('stroke-dashoffset', String(289 * (1 - left / SEC)));
+    comboEl.hidden = !(G.state === 'play' && G.streak >= 3) || jog;
+    jogEl.hidden = !jog || G.state === 'end' || G.state === 'count' || (G.state === 'ready' && !motion);
+    if (jog) {
+      const cad = G.state === 'play' ? G.cad || 0 : 0;
+      jogEl.querySelector('b').textContent = G.state === 'play' ? String(cad) : String(JOG_TARGET);
+      jogEl.querySelector('.u').textContent = G.state === 'play' ? $t('步／分') : $t('目標 {n} 步／分', { n: JOG_TARGET });
+      jogEl.classList.toggle('ok', G.state === 'play' && cad >= JOG_TARGET - 15 && cad <= JOG_TARGET + 15);
+      jogEl.classList.toggle('low', G.state === 'play' && cad > 0 && cad < JOG_TARGET - 15);
+    }
+    comboEl.textContent = $t('連續 {n}', { n: G.streak });
+    const nb = id === 'bar' && G.state === 'play' ? G.bars.filter(b => !b.ok).sort((a, b) => a.at - b.at)[0] : null;
+    cueEl.hidden = !nb;
+    if (nb) cueEl.textContent = nb.kind === 'low' ? $t('蹲！') : $t('跳！');
+    chipEl.hidden = (!(G.state === 'ready' && !camErr) && !poseErr) || motion;
+    chipEl.textContent = poseErr ? $t('鏡頭辨識載入不了') : !pose ? $t('準備中') : $t('整個人站進框裡');
+    chipEl.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
+    if (G.state === 'ready' && G.seen && pose) chipEl.textContent = $t('看到了');
+    foot.hidden = G.state !== 'ready' || camErr || motErr;
+    frame.hidden = G.state !== 'ready' || camErr || motion;
+    q('.gm-start').disabled = !pose && !motion;
+    q('.gm-flip2').hidden = !flips || motion;
+    foot.classList.toggle('one', !flips || motion);
+    errEl.hidden = !camErr && !motErr;
+    errEl.querySelector('h2').textContent = motErr ? $t('手機感應沒有打開') : $t('相機沒有打開');
+    paintEnd();
+  }
+  const frame = h('div', { class: 'gm-frame', 'aria-hidden': 'true' });
+  const foot = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn gm-start', type: 'button', onclick: start }, $t('開始')),
+    h('button', { class: 'big-btn line gm-flip2', type: 'button', onclick: flip }, icon('flip', 22, 2.4), $t('換鏡頭')));
+  const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
+    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else open(); } }, $t('再試一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+  const endEl = h('div', { class: 'gm-res gm-end' });
+  let endKey = null;
+  function paintEnd() {
+    const key = G.state === 'end' ? [G.score, G.saved, G.best].join('|') : '';
+    if (key === endKey) return;
+    endKey = key;
+    endEl.hidden = G.state !== 'end';
+    if (G.state !== 'end') return;
+    const race = id === 'race', dur = Math.round((G.end - G.t0) / 1000);
+    const rows = [];
+    if (id === 'balloon') rows.push([$t('打破氣球'), String(G.popped || 0)]);
+    if (id === 'bar') rows.push([$t('躲過'), String(G.passed)], [$t('沒躲過'), String(G.missed)]);
+    for (const k in G.reps) if (!race && !jog && G.reps[k]) rows.push([GAME_KIND[k], $t('{n} 下', { n: G.reps[k] })]);
+    if (jog) rows.push([$t('平均步頻'), $t('{n} 步／分', { n: G.avgCad || 0 })], [$t('怎麼數步'), GAME_MODE[kind]]);
+    rows.push([$t('時間'), fmtClock(dur)]);
+    const nb = G.score > 0 && G.score > G.best;
+    setKids(endEl, h('div', { class: 'gm-card' },
+      h('h2', null, (race ? `${g.name}・${GAME_KIND[kind]}` : g.name) + (G.end - G.t0 >= SEC * 1000 - 50 ? ' · ' + $t('時間到') : '')),
+      h('div', { class: 'sc' }, h('b', null, String(G.score)), h('span', { class: 'u' }, jog ? $t('步') : race ? $t('下') : $t('得分')), nb ? h('span', { class: 'gm-nb' }, $t('新紀錄')) : null),
+      h('div', { class: 'gm-rows' }, rows.flatMap(([a, b]) => [h('span', null, a), h('b', null, b)])),
+      G.saved ? h('div', { class: 'gm-ok' }, icon('check', 20, 3), $t('記到今天的紀錄')) : null,
+      h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再玩一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+  }
+  const jogEl = h('div', { class: 'gm-jog' }, h('span', { class: 'gm-beat', 'aria-hidden': 'true' }), h('b'), h('span', { class: 'u' }));
+  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, foot, endEl, errEl);
+  function paint() { lastHud = ''; hud(now()); }
+  reset();
+  if (!motion) {
+    open();
+    loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
+  }
+  raf = requestAnimationFrame(tick);
+  return () => {
+    dead = true; token++; cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    window.removeEventListener('devicemotion', onMotion);
+    if (lock) lock.release().catch(() => {});
+    el.remove(); document.body.classList.remove('in-game');
+    if (window.__game === G) window.__game = null;
+  };
 }
 /* =====================================================================
    畫面：今日訓練、課表、動作與影片
@@ -16664,6 +17243,8 @@ const ROUTES = [
   [/^#\/catalog\/([^/]+)$/, 'library', viewCatalog, $t('動作')],
   [/^#\/train\/([^/]+)$/, 'home', viewTrain, $t('訓練')],
   [/^#\/stats$/, 'stats', viewStats, $t('紀錄')],
+  [/^#\/game$/, 'game', viewGame, $t('遊戲')],
+  [/^#\/game\/([a-z]+)(?:\/([a-z]+))?$/, 'game', viewGamePlay, $t('遊戲')],
   [/^#\/family$/, 'family', viewFamily, $t('家人')],
   [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'family', viewFamily, $t('家人')],
   [/^#\/rooms$/, 'rooms', viewRooms, $t('教室')],
