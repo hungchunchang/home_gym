@@ -1653,6 +1653,8 @@ button.ry-m:hover { background: var(--surface); }
 .pick-it .thumb { border-radius: 0; }
 .pick-it b { padding: 0 .6rem; line-height: 1.3; }
 .pick-it span { padding: 0 .6rem; font-size: .78rem; color: var(--ink-2); line-height: 1.3; }
+.pick-new { border-color: var(--primary); border-style: dashed; }   /* 自己打的名字：「用這個名稱」 */
+.pick-new .thumb { background: var(--primary-soft); color: var(--primary); }
 .pick-grid.fixed { height: min(52vh, 30rem); grid-auto-rows: max-content; align-content: start; }   /* 打字找動作的時候，視窗不跟著變高變矮（高度固定，每一格照內容的高度，不被擠扁） */
 /* 手機上挑動作（加入動作、未辨識的動作改名稱）：一列一個、左邊小圖、右邊名稱，一次看得到比較多個；整列都是按鈕 */
 @media (max-width: 700px) {
@@ -3468,6 +3470,7 @@ en: {
 "請填寫動作名稱": "Please enter the exercise name",
 "也把「{name}」改成同一個動作": "Also change \"{name}\" to the same exercise",
 "已改成「{name}」": "Changed to \"{name}\"",
+"用這個名稱": "Use this name",
 "{name}｜改成哪個動作": "{name} | change to which exercise",
 "一起改": "Change these too",
 "　{x}": " {x}",
@@ -5555,6 +5558,7 @@ ja: {
 "請填寫動作名稱": "動作の名前を入力してください",
 "也把「{name}」改成同一個動作": "「{name}」も同じ動作に変える",
 "已改成「{name}」": "「{name}」に変えました",
+"用這個名稱": "この名前にする",
 "{name}｜改成哪個動作": "{name}｜どの動作に変えるか",
 "一起改": "一緒に変える",
 "　{x}": "　{x}",
@@ -13833,9 +13837,17 @@ function openExerciseEdit(ex, onSaved, preName = '') {   // preName：新增的�
 function openRename(log, it, onDone, { title = null, alone = false } = {}) {   // alone：不列「一起改」（直接開始的時候一次只改這一個）
   const boxes = alone ? [] : log.items.filter(x => x !== it && x.unnamed).map(x => ({ x, el: h('input', { type: 'checkbox', 'aria-label': $t('也把「{name}」改成同一個動作', { name: x.name }) }) }));
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), coll = new Intl.Collator('zh-Hant');
-  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
+  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw(),
+    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const b = grid.querySelector('.pick-it'); if (b) b.click(); } } });   // Enter：第一個（打的名字沒有一模一樣的動作，第一個就是「用這個名字」）
   const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
   let busy = false;
+  /* 自己打的名字：我的動作裡沒有一模一樣的，就直接新增一個這個名字的動作（部位、說明之後在動作頁補） */
+  const typed = async nm => {
+    if (busy) return; busy = true;
+    const ex = { id: 'custom-' + Date.now().toString(36), name: nm, bodyParts: [], equipment: '', description: '', cues: [], primaryVideoId: null, createdAt: nowISO() };
+    S.exercises.set(ex.id, ex); await persist('exercises', ex);
+    busy = false; apply(ex);
+  };
   const apply = async ex => {
     if (busy || !ex) return; busy = true;
     for (const x of [it, ...boxes.filter(b => b.el.checked).map(b => b.x)]) { x.exerciseId = ex.id; x.name = ex.name; x.bodyParts = (ex.bodyParts || []).slice(); delete x.unnamed; }
@@ -13847,10 +13859,12 @@ function openRename(log, it, onDone, { title = null, alone = false } = {}) {   /
     const mine = [...S.exercises.values()].filter(e => e.id !== it.exerciseId && !e.follow && (!q || has(e.name) || has(e.id) || (e.aliases || []).some(has))).sort((a, b) => coll.compare(a.name, b.name));
     const cat = CAT.items.filter(c => !used.has(c.id) && (!q || catHas(c, q)));
     const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])).slice(0, 48);
-    setKids(grid, rows.length ? rows.map(([e, c]) => e
+    const nm = search.value.trim().slice(0, 80), same = nm && [...S.exercises.values()].some(e => !e.follow && e.name.toLowerCase() === nm.toLowerCase());
+    const own = nm && !same ? h('button', { class: 'pick-it pick-new', type: 'button', onclick: () => typed(nm) }, h('div', { class: 'thumb' }, icon('plus', 28, 2.6)), h('b', null, nm), h('span', null, $t('用這個名稱'))) : null;
+    setKids(grid, own, rows.length ? rows.map(([e, c]) => e
       ? h('button', { class: 'pick-it', type: 'button', onclick: () => apply(e) }, thumbOf(e), h('b', null, e.name), h('span', null, $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
-        h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))) : h('p', { class: 'muted' }, $t('找不到符合的動作。')));
+        h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
   }
   const m = openModal({ title: title || $t('{name}｜改成哪個動作', { name: it.name }), wide: true,
     body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, $t('一起改')), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), $t('　{x}', { x: setsShow(b.x) })))))) : null, search, grid),
@@ -14497,7 +14511,7 @@ function viewTrain(root, logId) {
   /* 一直看：大約一秒 15 次。開始前（key 是 null）只畫骨架、看整個人有沒有入鏡，好架手機；
      做的時候（key 是這一組開始的時間）也數：到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」
      （做到一半按了「換鏡頭」：人要走去手機那邊，停住、走出畫面都不算，等換好再多做一下才照常；waitRep 是換的時候數到幾下） */
-  /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數） */
+  /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數）。直接開始不會自己結束這一組 */
   function acRun(it, kind, target, key = it.setStartedAt) {
     if (ac && ac.it === it && ac.t0 === key) return ac;
     acStop();
@@ -14519,7 +14533,7 @@ function viewTrain(root, logId) {
         for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
         if (my.elLost) my.elLost.hidden = base.lostFor < 800;
         if (G.kind && !my.named) { my.named = true; recognize(it, G.kind); }
-        if (G.r && (G.lock || G.kind) && G.reps >= 1 && G.reps > (my.waitRep ?? -1) && (G.r.still >= 3000 || G.r.lostFor >= 3000)) { if (cur() === it && it.phase === 'set') finishSet(); }
+        /* 直接開始：沒有要做幾下，停住、走出畫面也不自己結束（使用者 12-20 選的），一組做完自己按「做完這一組」，下數照鏡頭數到的 */
         return;
       }
       const r = my.counter.push(lm, t, ar);
