@@ -2084,5 +2084,17 @@
  "目標 {n} 步／分": "Target {n} steps/min",
  "手機感應沒有打開": "The phone's motion sensor isn't on",
  "{n} 步／分": "{n} steps/min",
- "用這個名稱": "Use this name"
+ "用這個名稱": "Use this name",
+ "iPhone 健康 App": "iPhone Health",
+ "步數（含小米手環）": "Steps (Xiaomi band included)",
+ "{0} 收到・{1} 步": "{0} · {1} steps",
+ "還沒收到": "Nothing received yet",
+ "加入捷徑": "Add shortcut",
+ "從 iPhone 接步數": "Steps from iPhone",
+ "1　通行碼": "1　Setup code",
+ "2　捷徑": "2　Shortcut",
+ "停止接步數？": "Stop receiving steps?",
+ "之後捷徑送來的步數不會再收。": "Steps the shortcut sends after this will not be received.",
+ "也刪掉已經收到的 {n} 天步數": "Also delete the steps already received ({n} days)",
+ "已停止": "Stopped"
 }

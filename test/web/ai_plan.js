@@ -222,7 +222,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   // ---------- 設定：連接的 AI ----------
   let set = await A.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings', 450); cloud.linksAt = 0; await __t.go('#/stats'); await __t.go('#/settings', 450); await __t.until(() => !cloudLinksBusy, 3000); await __t.idle(300); return __settingsRows(); });
   check('S1 settings has "連接的 AI" right after the account card: Claude and Gemini with the day they connected and when last used, and "移除"; ChatGPT with "連接"; then the command-line tool with "看做法"; no sentences',
-    !!set && set.after === '帳號' && set.next === '排課表之前要知道的事' && set.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接・今天 \d\d:\d\d 用過移除$/.test(set.rows[0]) && set.rows[1] === 'ChatGPT連接'
+    !!set && set.after === '帳號' && set.next === '手錶與其他 App' && set.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接・今天 \d\d:\d\d 用過移除$/.test(set.rows[0]) && set.rows[1] === 'ChatGPT連接'
     && /^Gemini\d+ 月 \d+ 日連接・今天 \d\d:\d\d 用過移除$/.test(set.rows[2]) && set.rows[3] === '指令列工具看做法' && set.p === 0, set);
   fit = await shots('settings', () => { const c = [...document.querySelectorAll('#main .card')].find(c => (c.querySelector('h2') || {}).textContent === '連接的 AI'); window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + scrollY - 120)); });
   const inside = {}; for (const [w, hh] of WIDTHS) { await A.size(w, hh); await steady(A, w); inside[w] = await A.ev(() => __settingsRows().inside); }

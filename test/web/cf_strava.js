@@ -30,7 +30,7 @@ const HELP = () => {
   window.__card = () => document.querySelector('#strava-card');
   window.__view = () => { const c = __card(); if (!c) return null; const prev = c.previousElementSibling;
     return { h2: c.querySelector('h2').textContent, label: c.querySelector('.label').textContent, hint: (c.querySelector('.muted.small') || {}).textContent || '',
-      btn: [...c.querySelectorAll('button')].map(b => b.textContent), prev: prev && prev.id }; };
+      btn: [...c.querySelector('.set-line').querySelectorAll('button')].map(b => b.textContent), prev: prev && prev.id }; };   // 只看第一列（Strava）；下面那列是步數
   window.__strava = () => [...S.activities.values()].filter(a => a.source === 'strava').map(a => ({ title: a.title, type: a.type, date: a.date }));
 };
 
