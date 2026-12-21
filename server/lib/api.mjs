@@ -6,6 +6,7 @@ import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
 import { videoRoute, coachVideoRoute, studentVideoRoute } from './videos.mjs';
 import { stravaRoute } from './strava.mjs';
+import { stepsRoute } from './steps.mjs';
 import { HttpError, err, json, jsonText, errorResponse, internalError, requestLang, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
 
 const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
@@ -25,6 +26,9 @@ async function dispatch(request, env, url, ctx) {
 
   // 連結 Strava（strava.mjs）
   if (path.startsWith('/auth/strava/') || path === '/api/strava' || path.startsWith('/api/strava/')) { const r = await stravaRoute(request, env, url, ctx); if (r) return r; throw notFound(); }
+
+  // 每天的步數：iPhone 的捷徑用個人通行碼送過來（steps.mjs）
+  if (path === '/api/steps' || path === '/api/steps/stop') { const r = await stepsRoute(request, env, await signedIn(request, env), path); if (r) return r; throw notFound(); }
 
   if (is('GET', '/auth/google/start')) return googleStart(request, env, url);
   if (is('GET', '/auth/google/callback')) return googleCallback(request, env, url);
