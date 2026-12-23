@@ -50,6 +50,9 @@ const HELP = () => {
       links: [...document.querySelectorAll('#main .tr-links .btn')].map(b => b.textContent.trim()),
       title: (q('#main .rest-title') || {}).textContent || null, restB: (q('#main .rest-card > b') || {}).textContent || null,
       row: row.map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]),
+      rec: q('#main .ac-rec') ? { text: q('#main .ac-rec').textContent.trim(), on: q('#main .ac-rec').classList.contains('on') } : null,
+      ask: q('#main .fr-ask') ? { q: q('#main .fr-ask > b').textContent, bs: [...document.querySelectorAll('#main .fr-ask .btn')].map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]) } : null,
+      clip: !!q('#main .rs-clip video, #main .rs-two video'),
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   };
@@ -77,6 +80,8 @@ const HELP = () => {
   });
   check('G1 squats: not named after one rep; named "squat" after two and keeps counting (3)', rule.sq1.kind === null && rule.sq1.reps === 1 && rule.sq3.kind === 'squat' && rule.sq3.reps === 3, rule);
   check('G2 a body lying flat bending the elbows is a push-up; standing with straight knees bending the hips is a deadlift', rule.pu.kind === 'pushup' && rule.pu.reps === 2 && rule.dl.kind === 'deadlift' && rule.dl.reps === 2, rule);
+  const walk = await ev(() => { const g = poseGuesser(); let t = 0; for (const d of [170, 80, 80, 80, 170, 170, 170]) g.push(__body('squat', d, 16 / 9), t += 100, 16 / 9); const a = g.reps; for (let i = 0; i < 20; i++) g.push(null, t += 100, 16 / 9); return [a, g.reps, g.kind]; });
+  check('G3b one rep, not named yet, then the person walks out of view (to press the phone): the count stays 1, not back to 0', walk[0] === 1 && walk[1] === 1 && walk[2] === null, walk);
   check('G3 standing still or nobody in view: nothing is named, 0 reps', rule.still.kind === null && rule.still.reps === 0 && rule.none.kind === null, rule);
   check('G4 picked an exercise the camera cannot count: no guessing, no counting; picked deadlift: only deadlifts are counted', rule.lockF.kind === null && rule.lockF.reps === 0 && rule.lockD.reps === 2, rule);
 
@@ -96,50 +101,70 @@ const HELP = () => {
   });
   check('H2 a rest day today: "直接開始｜選這一天的課表" (or 排課表 when the plan is used up), same width', r.bs.length >= 2 && r.bs[0][0] === '直接開始' && r.bs.every(b => Math.abs(b[1] - r.bs[0][1]) <= 1), r);
 
-  // ---------- 3. 直接開始：還沒認出來 → 認出深蹲 ----------
+  // ---------- 3. 直接開始：做的時候只數、只錄；做完這一組才問是哪個動作 ----------
   r = await ev(async () => {
     window.__pose = __body('squat', 170);
-    await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready(); await __t.sleep(200); return __tr();
+    await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready();
+    await __t.until(() => document.querySelector('#main .ac-view .rec-badge'), 4000).catch(() => {}); await __t.sleep(200); return { ...__tr(), set: S.settings.camRec };
   });
-  check('F1 "直接開始" starts set 1 at once: top "第 1 個動作" without the progress bar, "還不知道是什麼動作", no "共 N 組", the whole frame is the camera with a yellow "認動作中" and 0, toggle "自動計次" on; no recording',
-    r.phase === 'set' && r.unnamed === 1 && r.top === '第 1 個動作' && !r.segs && r.kicker === '還不知道是什麼動作' && !r.of && r.chip && r.chip.text === '認動作中' && /wait/.test(r.chip.cls) && r.n === '0' && r.tog && r.tog.text === '自動計次' && /on|live/.test(r.tog.cls) && !r.badge && r.over === 0, r);
-  check('F2 below the big button: "自己挑動作｜按錯了，取消這一組"; the targets read "0 下" and "重量 — 公斤"', JSON.stringify(r.links) === JSON.stringify(['自己挑動作', '按錯了，取消這一組']) && r.targets[0] === '0下' && /^重量—/.test(r.targets[1]), r);
+  check('F1 "直接開始" starts set 1 at once: top "第 1 個動作" without the progress bar, no name and nothing to rename, no "共 N 組", the whole frame is the camera with 0, toggle "自動計次" on; it records by default ("錄影中", the pill reads "會錄影")',
+    r.phase === 'set' && r.unnamed === 1 && r.top === '第 1 個動作' && !r.segs && !r.kicker && !r.notit && !r.of && !r.chip && r.n === '0' && r.tog && r.tog.text === '自動計次' && /on|live/.test(r.tog.cls) && r.badge && r.rec && r.rec.text === '會錄影' && r.rec.on && r.over === 0, r);
+  check('F2 below the big button only "按錯了，取消這一組"; the targets read "0 下" and "重量 — 公斤"', JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']) && r.targets[0] === '0下' && /^重量—/.test(r.targets[1]), r);
   r = await ev(async () => { await __play('squat', __reps(1)); return __tr(); });
-  check('F3 one squat: still guessing, both counters read 1', r.unnamed && r.n === '1' && r.targets[0] === '1下' && r.chip.text === '認動作中', r);
-  r = await ev(async () => { await __play('squat', __reps(1)); await __t.until(() => !__it().unnamed && document.querySelector('#main .ac-chip.ok'), 3000); await __t.frames(2); return __tr(); });
-  check('F4 the second squat names it: the set becomes a squat exercise (guessed), green "認出來：…", "不是這個" beside the name, still counting 2',
-    r.phase === 'set' && !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.chip && r.chip.text === '認出來：' + r.name && r.notit && r.kicker.startsWith(r.name) && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['看文字說明', '按錯了，取消這一組']), r);
+  check('F3 one squat: both counters read 1', r.unnamed && r.n === '1' && r.targets[0] === '1下', r);
+  r = await ev(async () => { await __play('squat', __reps(1)); await __t.until(() => __it().guess, 3000); await __t.frames(2); return { ...__tr(), guess: __it().guess, modal: !!__t.modal() }; });
+  check('F4 the second squat: the camera has a guess (squat) but the screen does not change while doing the set — still no name, nothing to press, counting 2',
+    r.phase === 'set' && r.unnamed === 1 && r.guess === 'squat' && !r.kicker && !r.chip && !r.notit && !r.modal && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']), r);
   r = await ev(async () => { await __play('squat', __reps(1)); window.__pose = null; await __t.sleep(4500); const mid = { phase: __it().phase, n: __tr().n };
-    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(2); return { ...__tr(), mid }; });
-  check('F5 one more, then standing still or walking out of view for 4.5 s does not end the set (still counting 3); "做完這一組" ends it with the 3 counted reps; the rest says "<name>・第 1 組做完了" and "鏡頭數到這一組做了"',
-    r.mid.phase === 'set' && r.mid.n === '3' && r.phase === 'rest' && JSON.stringify(r.reps) === '[3]' && r.title === r.name + '・第 1 組做完了' && r.restB === '鏡頭數到這一組做了', r);
-  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; links "多休息 15 秒｜結束這次訓練"',
-    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && JSON.stringify(r.links) === JSON.stringify(['多休息 15 秒', '結束這次訓練']), r);
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video, #main .rs-two video'), 4000).catch(() => {}); await __t.frames(2); return { ...__tr(), mid }; });
+  check('F5 one more, then standing still or walking out of view for 4.5 s does not end the set (still counting 3); "做完這一組" ends it with the 3 counted reps',
+    r.mid.phase === 'set' && r.mid.n === '3' && r.phase === 'rest' && JSON.stringify(r.reps) === '[3]' && r.restB === '鏡頭數到這一組做了', r);
+  check('F5a the rest screen is where it asks: "這一組是哪個動作" with the camera\'s guess first and "其他動作" beside it, the same width; the set just recorded plays on the left; still unnamed',
+    r.unnamed === 1 && r.title === '第 1 組做完了' && r.ask && r.ask.q === '這一組是哪個動作' && r.ask.bs.length === 2 && /深蹲|squat/i.test(r.ask.bs[0][0]) && r.ask.bs[1][0] === '其他動作' && Math.abs(r.ask.bs[0][1] - r.ask.bs[1][1]) <= 1 && r.clip && r.over === 0, r);
+  await p.shot(path.join(OUT, 'rest-ask-1728.png'));
+  r = await ev(async () => { document.querySelector('#main .fr-ask .btn').click(); await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3);
+    const it = __it(), v = S.videos.get(it.sets[0].videoId); return { ...__tr(), vid: v ? [v.exerciseId === it.exerciseId, v.logId === __log().id, v.source] : null }; });
+  check('F5b pressing the guess names the set (a squat exercise of mine) and the held recording is saved on that exercise; the title becomes "<name>・第 1 組做完了" and the question is gone',
+    !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.title === r.name + '・第 1 組做完了' && !r.ask && r.vid && r.vid[0] && r.vid[1] && r.vid[2] === 'camera', r);
+  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; links "改動作名稱｜多休息 15 秒｜結束這次訓練"',
+    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && JSON.stringify(r.links) === JSON.stringify(['改動作名稱', '多休息 15 秒', '結束這次訓練']), r);
   await p.shot(path.join(OUT, 'rest-1728.png'));
   r = await ev(async () => { const it = __it(); it.restEndsAt = Date.now() + 600; await __t.sleep(1500); return __tr(); });
   check('F7 when the rest runs out it does not start a set by itself', r.phase === 'rest', r);
 
-  // 第 2 組：再一組深蹲，沒數到就自己按「做完這一組」→ 照上一組的下數
+  // 第 2 組：再一組深蹲，沒數到就自己按「做完這一組」→ 照上一組的下數；「不錄影」之後這一組不錄
   r = await ev(async () => {
     window.__pose = null; document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __t.sleep(300);
     const mid = __tr(); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(2); return { mid, ...__tr() };
   });
-  check('F8 "再一組": set 2 of the same exercise, no yellow guessing chip; pressing "做完這一組" with nothing counted keeps the last reps (3)', r.mid.phase === 'set' && !(r.mid.chip && /wait/.test(r.mid.chip.cls)) && JSON.stringify(r.reps) === '[3,3]' && r.phase === 'rest', r);
-
-  // ---------- 4. 換下一個動作、自己挑 ----------
-  r = await ev(async () => { window.__pose = __body('squat', 170); await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1 && document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return __tr(); });
-  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && r.top === '第 2 個動作' && r.phase === 'set' && r.unnamed === 1 && r.kicker === '還不知道是什麼動作' && r.chip && r.chip.text === '認動作中', r);
+  check('F8 "再一組": set 2 shows the name above (nothing to rename); pressing "做完這一組" with nothing counted keeps the last reps (3)', r.mid.phase === 'set' && r.mid.kicker === r.name && !r.mid.notit && JSON.stringify(r.reps) === '[3,3]' && r.phase === 'rest', r);
   r = await ev(async () => {
-    await __t.click('自己挑動作'); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
+    document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => document.querySelector('#main .ac-view .rec-badge'), 6000);
+    document.querySelector('#main .ac-rec').click(); await __t.frames(3); const off = { ...__tr(), set: S.settings.camRec };
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.sleep(600);
+    document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __t.sleep(500); const next = __tr();
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.sleep(400); const n4 = __it().sets.length, v4 = __it().sets[3].videoId || null, clip4 = __tr().clip;
+    S.settings.camRec = true; saveSettings();
+    return { off, next, n4, v4, clip4 };
+  });
+  check('F9 the "會錄影" pill turns recording off without closing the camera or the counting (remembered in settings): it reads "不錄影", no "錄影中"; the next set is counted but not recorded',
+    r.off.view && !r.off.badge && r.off.rec && r.off.rec.text === '不錄影' && !r.off.rec.on && r.off.set === false && r.next.view && !r.next.badge && r.next.n === '0' && r.n4 === 4 && !r.v4 && !r.clip4, r);
+
+  // ---------- 4. 換下一個動作、做完才挑 ----------
+  r = await ev(async () => { window.__pose = __body('squat', 170); await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1 && document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return __tr(); });
+  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && r.top === '第 2 個動作' && r.phase === 'set' && r.unnamed === 1 && !r.kicker, r);
+  r = await ev(async () => {
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
+    document.querySelector('#main .fr-ask .btn').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
     const mtitle = (m.querySelector('.modal-head h2') || {}).textContent; const also = !!m.querySelector('.rn-also');
     const inp = m.querySelector('input[type=search]'); inp.value = '划船'; inp.dispatchEvent(new Event('input')); await __t.frames(2);
-    const pick = m.querySelector('.pick-it'); const want = pick.querySelector('b').textContent; pick.click();
-    await __t.until(() => !__it().unnamed, 3000); await __t.frames(3); return { ...__tr(), mtitle, also, want };
+    const pick = [...m.querySelectorAll('.pick-it')].find(b => !b.classList.contains('pick-new')); const want = pick.querySelector('b').textContent; pick.click();
+    await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3); return { ...__tr(), rest, mtitle, also, want, vid: !!__it().sets[0].videoId };
   });
-  check('P2 "自己挑動作": the picker is titled "這一組是哪個動作" without the "一起改" list; picking a row turns this set into it, "不是這個" beside the name, no green chip (not guessed)',
-    r.mtitle === '這一組是哪個動作' && !r.also && r.name === r.want && !r.unnamed && r.notit && !r.guessed && !r.chip && r.phase === 'set', r);
-  r = await ev(async () => { await __play('squat', __reps(2)); return __tr(); });
-  check('P3 after picking an exercise the camera cannot count, squatting does not rename it or count', r.name !== '深蹲' && !r.guessed && r.n === '0', r);
+  check('P2 nothing guessed: the rest screen asks with one button "挑動作"; the picker is titled "這一組是哪個動作" without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
+    r.rest.ask && r.rest.ask.bs.length === 1 && r.rest.ask.bs[0][0] === '挑動作' && r.mtitle === '這一組是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && !r.ask && r.vid && r.phase === 'rest', r);
+  r = await ev(async () => { document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __ready(); await __play('squat', __reps(2)); return { ...__tr(), guess: __it().guess || null }; });
+  check('P3 after picking an exercise the camera cannot count, squatting does not rename it or count', r.name !== '深蹲' && !r.guessed && !r.guess && r.n === '0', r);
 
   // 自動計次關掉 → 鏡頭關了；再打開
   r = await ev(async () => { document.querySelector('#main .rs-tog').click(); await __t.frames(3); const off = { ...__tr(), set: S.settings.freeCam };
@@ -149,13 +174,15 @@ const HELP = () => {
   // ---------- 5. 結束 ----------
   r = await ev(async () => {
     window.__pose = null; document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000);
-    await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 2, 3000);
-    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000);
-    const l = __log(); await __t.click('結束這次訓練'); await __t.until(() => l.status === 'done' && document.querySelector('#main .page-head'), 4000); await __t.frames(2);
-    return { status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
+    await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 2 && document.querySelector('#main .ac-view .rec-badge'), 6000); await __t.sleep(1200);
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {});
+    const l = __log(), nv = S.videos.size; await __t.click('結束這次訓練'); await __t.until(() => __t.modal(), 3000).catch(() => {}); const m = __t.modal(), asked = m ? (m.querySelector('.modal-head h2') || {}).textContent : null;
+    if (m) await __t.click('取消', m);
+    await __t.until(() => l.status === 'done' && document.querySelector('#main .page-head'), 4000); await __t.frames(2);
+    return { asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
   });
-  check('E1 "結束這次訓練" saves a record without a plan: 3 exercises (the third still unnamed for renaming later), planned is null, finish page shown',
-    r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[2,1,1]' && r.h1 === '訓練完成，辛苦了！', r);
+  check('E1 "結束這次訓練" with the last exercise unnamed and recorded asks once which exercise it was; cancelling still saves the record without a plan: 3 exercises (the third unnamed for renaming later, its recording not kept), planned is null, finish page shown',
+    r.asked === '這一組是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
 
   r = await ev(async () => {
     await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(2);
@@ -168,7 +195,8 @@ const HELP = () => {
   // 動作名稱自己打：清單裡沒有一模一樣的，第一格就是「用這個名稱」，按 Enter 也可以
   r = await ev(async () => {
     startFree(); await __t.until(() => __log() && document.querySelector('#main .tr-panel .big-btn'), 4000);
-    await __t.click('自己挑動作'); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest' && document.querySelector('#main .fr-ask'), 3000);
+    document.querySelector('#main .fr-ask .btn').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
     const inp = m.querySelector('input[type=search]'), type = async v => { inp.value = v; inp.dispatchEvent(new Event('input')); await __t.frames(2); };
     const first = () => { const b = m.querySelector('.pick-grid .pick-it'); return b ? [b.classList.contains('pick-new'), b.querySelector('b').textContent, (b.querySelector(':scope > span') || {}).textContent] : null; };
     const exName = [...S.exercises.values()].find(e => !e.follow).name;
@@ -179,9 +207,9 @@ const HELP = () => {
     const ex = S.exercises.get(__it().exerciseId);
     return { same, own, added: S.exercises.size - nEx, name: __it().name, ex: ex && [ex.name, ex.bodyParts.length, /^custom-/.test(ex.id)], modal: !!__t.modal(), ...__tr() };
   });
-  check('E3 "自己挑動作" takes a typed name: an exercise already in my list by that exact name has no extra row; a new name is the first row "用這個名稱", Enter adds it to my exercises and names this set',
-    r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.notit, r);
-  await ev(async () => { await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); });
+  check('E3 the picker takes a typed name: an exercise already in my list by that exact name has no extra row; a new name is the first row "用這個名稱", Enter adds it to my exercises and names this exercise',
+    r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.links[0] === '改動作名稱', r);
+  await ev(async () => { const l = __log(); await __t.click('結束這次訓練'); await __t.until(() => l.status === 'done', 4000); });
 
   // ---------- 6. 截圖：三種語言、三種寬度（SHOTS=1） ----------
   if (process.env.SHOTS) {
@@ -191,16 +219,16 @@ const HELP = () => {
         await p.size(w, w === 390 ? 844 : 1000);
         await ev(async () => { for (const l of [...S.logs.values()]) if (l.status === 'active') await endLog(l, nowISO()); const keep = new Map(S.schedule); window.__keepS = keep; S.schedule.clear(); await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(3); });
         await sleep(300); await p.shot(path.join(OUT, `home-${lang}-${w}.png`));
-        await ev(async () => { for (const [k, v] of window.__keepS) S.schedule.set(k, v); window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .ac-view'), 8000); await __ready(); await __play('squat', [80, 80, 80, 170, 170, 170, 110, 100]); });
-        await sleep(300); await p.shot(path.join(OUT, `guess-${lang}-${w}.png`));
-        await ev(async () => { document.querySelector('#main .tr-links .btn-ghost').click(); await __t.until(() => __t.modal(), 3000); const i = __t.modal().querySelector('input[type=search]'); i.value = { zh: '毛巾操', en: 'Towel stretch', ja: 'タオル体操' }[LANG]; i.dispatchEvent(new Event('input')); await __t.frames(3); });
-        await sleep(300); await p.shot(path.join(OUT, `type-${lang}-${w}.png`));
-        await ev(async () => { const m = __t.modal(); [...m.querySelectorAll('button')].find(b => b.textContent.trim() === $t('取消')).click(); await __t.until(() => !__t.modal(), 3000); });
-        await ev(async () => { await __play('squat', [170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 100, 95, 92]); await __t.until(() => document.querySelector('#main .ac-chip.ok'), 3000); await __t.frames(2); });
+        await ev(async () => { for (const [k, v] of window.__keepS) S.schedule.set(k, v); window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .ac-view .rec-badge'), 8000); await __ready();
+          await __play('squat', [80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 80, 80, 80, 170, 170, 170, 100, 95, 92]); await __t.frames(2); });
         await sleep(300); await p.shot(path.join(OUT, `set-${lang}-${w}.png`));
-        const o = await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); return __tr(); });
-        await sleep(300); await p.shot(path.join(OUT, `rest-${lang}-${w}.png`));
-        check(`S ${lang} ${w}: no sideways overflow; the two rest buttons are the same width and translated`, o.over === 0 && o.row.length === 2 && Math.abs(o.row[0][1] - o.row[1][1]) <= 1 && (lang === 'zh' || o.row[1][0] !== '換下一個動作'), o);
+        await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {}); await __t.frames(3); });
+        await sleep(400); await p.shot(path.join(OUT, `ask-${lang}-${w}.png`));
+        const a = await ev(() => __tr());
+        const o = await ev(async () => { document.querySelector('#main .fr-ask .btn').click(); await __t.until(() => !__it().unnamed, 3000); await __t.frames(3); return __tr(); });
+        await sleep(400); await p.shot(path.join(OUT, `rest-${lang}-${w}.png`));
+        check(`S ${lang} ${w}: no sideways overflow on the rest screen before and after naming; the question's two buttons and the two rest buttons are each the same width and translated`,
+          a.over === 0 && o.over === 0 && a.ask && a.ask.bs.length === 2 && Math.abs(a.ask.bs[0][1] - a.ask.bs[1][1]) <= 1 && o.row.length === 2 && Math.abs(o.row[0][1] - o.row[1][1]) <= 1 && (lang === 'zh' || (o.row[1][0] !== '換下一個動作' && a.ask.q !== '這一組是哪個動作')), { a, o });
       }
     }
   }
