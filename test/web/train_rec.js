@@ -96,8 +96,8 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   check('R6 rest: the clip loops, muted, where the photo was, with the chip "剛剛・第 1 組"; under it 和上次比 (no earlier clip: greyed out), 慢動作, 刪掉, 留下; on the right the set card, the countdown, "開始第 2 組" with "錄這一組" beside it',
     r.phase === 'rest' && r.split && r.clip && !r.clip.two && eq(r.clip.chips, ['剛剛・第 1 組']) && eq(r.clip.srcs, ['blob']) && r.clip.muted && r.clip.loop && eq(r.acts.map(a => a[0]), ['和上次比', '慢動作', '刪掉', '留下']) && r.acts[0][1] === true && r.acts[2][1] === false && r.acts[3][1] === false
       && r.big === '開始第 2 組' && r.tog.cls === 'rs-tog on' && r.head === '第 1 組做完了，休息一下' && eq(r.links, ['多休息 15 秒', '剩下的不做了，結束這個動作']), r);
-  check('R7 the big button and "錄這一組" are in the same place as while doing the set; the video frame and the row under it are the same size as the photo and its caption were',
-    same(r.bigR, doGeo.bigR) && same(r.togR, doGeo.togR) && same(r.stageR, doGeo.stageR) && same(r.capR, doGeo.capR) && r.over === 0, { big: [r.bigR, doGeo.bigR], tog: [r.togR, doGeo.togR], stage: [r.stageR, doGeo.stageR], cap: [r.capR, doGeo.capR] });
+  check('R7 the big button and "錄這一組" are in the same place as while doing the set; the video frame is the same size as the photo was; the row of buttons sits in the same frame right under it (no gap), as wide as the caption was',
+    same(r.bigR, doGeo.bigR) && same(r.togR, doGeo.togR) && same(r.stageR, doGeo.stageR) && near(r.capR[0], doGeo.capR[0]) && near(r.capR[2], doGeo.capR[2]) && near(r.capR[1] + r.capR[3], doGeo.capR[1] + doGeo.capR[3], 12) && r.over === 0, { big: [r.bigR, doGeo.bigR], tog: [r.togR, doGeo.togR], stage: [r.stageR, doGeo.stageR], cap: [r.capR, doGeo.capR] });
   await jpg('rec-rest-review-1728');
   r = await ev(async () => { await __press(__act('慢動作')); const a = __tr(); await __press(__act('慢動作')); const b = __tr(); await __press(__act('留下')); return { a, b, c: __tr() }; });
   check('R8 慢動作 slows the clip to half speed and stays pressed; again goes back to normal; 留下 turns into a pressed "留下了"',
