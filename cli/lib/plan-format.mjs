@@ -565,7 +565,7 @@ function promptText({ exercises, logs = [], days = 14, today = ymd(new Date()) }
 }
 
 /* 補記：以前做過、但沒有用網頁記錄的訓練。days：[[日期, 第幾次訓練（從 0 算）], …]；logs：這個人現有的紀錄。
-   回傳要寫的紀錄（整筆，跟網頁「補記做過的日子」做出來的一樣）、補記了的 [[日期, 那一次訓練的名稱]]、沒補的 [[日期, 原因]]。
+   回傳要寫的紀錄（整筆，跟網頁「新增為訓練紀錄」做出來的一樣）、補記了的 [[日期, 那一次訓練的名稱]]、沒補的 [[日期, 原因]]。
    不補的：不存在的日期、還沒到的日子、課表沒有的那一次、那一次沒有動作、同一份課表的同一次訓練在那一天已經有紀錄（網頁自動補記時的規則） */
 function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date()), now = new Date() } = {}) {
   S.exercises = toMap(exercises); S.logs = new Map(); SINK = []; NOW = now;

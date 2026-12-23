@@ -194,7 +194,7 @@ const SEED = async () => {
   await P.ev(d => __home(d), D.mon);
   let hm = await P.ev(() => __homeView());
   check('H2 that day: 這一天有運動, 一共 1 小時 10 分, one row per exercise (watch strength: 名稱（Garmin）, 5 個動作・10 組, 40 分鐘, 平均心率 112, 看紀錄; run: 4 公里・30 分鐘, 平均心率 135), no plan links',
-    hm.h1 === '這一天有運動' && hm.meta === '一共 1 小時 10 分' && hm.btn === null && hm.footHidden
+    hm.h1 === '這一天有運動' && hm.meta === '一共 1 小時 10 分' && hm.btn === '新增紀錄' && hm.footHidden
     && same(hm.rows, [{ extra: true, ic: 'strength', name: '早上重訓（Garmin）', sub: '5 個動作・10 組', rx: '40 分鐘', hr: '平均心率 112', end: '看紀錄' }, { extra: true, ic: 'act', name: '傍晚慢跑', sub: '跑步', rx: '4 公里・30 分鐘', hr: '平均心率 135', end: '看紀錄' }]), hm);
   const at = g => Object.fromEntries(Object.entries(g).map(([k, b]) => [k, k === 'nav' || k === 'strip' ? b : [b[0], b[1], b[3]]]));   // 字的寬度跟著內容；左上角和高度不變
   check('H3 the week row, the strip, the date, the big title and the line under it are exactly where they are on a rest day', same(at(hm.geom), at(rest.geom)), { rest: rest.geom, moved: hm.geom });
@@ -217,7 +217,7 @@ const SEED = async () => {
     for (const l of keep) S.logs.delete(l.id); S.schedule.delete(d);
     await __home(d); const out = __homeView();
     for (const l of keep) S.logs.set(l.id, l); S.schedule.set(d, sch); return out; }, D.today);
-  check('H6 today with only a walk: 今天有運動, 一共 25 分鐘, the walk row, and 選這一天的課表 stays where it is on a rest day', t6.h1 === '今天有運動' && t6.meta === '一共 25 分鐘' && t6.btn === '選這一天的課表' && t6.btns[0] === '直接開始' && t6.rows.length === 1 && t6.rows[0].name === '散步'
+  check('H6 today with only a walk: 今天有運動, 一共 25 分鐘, the walk row, and 選這一天的課表 stays where it is on a rest day', t6.h1 === '今天有運動' && t6.meta === '一共 25 分鐘' && t6.btn === '新增紀錄' && t6.btns[1] === '選這一天的課表' && t6.btns[0] === '直接開始' && t6.rows.length === 1 && t6.rows[0].name === '散步'
     && (d => d.t === '有運動' && d.tick && !d.rest)(t6.days.find(d => d.date === D.today)), t6);
 
   /* ---------- W 三種寬度 ---------- */
