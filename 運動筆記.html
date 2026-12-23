@@ -768,15 +768,16 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .tr.cam .ac-cam video, .tr.cam .ac-cam canvas, .tr.cam .rs-pip video { object-fit: contain; }
 .tr.cam .rs-pip { aspect-ratio: var(--car, 16 / 9); flex-basis: min(30%, calc(var(--car, 1.7778) * 50%)); }   /* 直的鏡頭畫面：小框不會比影片框高 */
 .tr.cam .vp-stage:has(.ac-view) { aspect-ratio: var(--car, 16 / 9); width: min(100%, max(18rem, calc((100dvh - 9rem) * var(--car, 1.7778)))); max-height: none; margin-inline: auto; }
-.rs-row:has(.sw-row) { flex-direction: column; gap: .55rem; }
-.sw-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .55rem; }
-.sw { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 3rem; min-width: 0; padding: .35rem .6rem .35rem .75rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; text-align: left; }
+.sw-only { position: absolute; inset: 0; }
+.sw-row { position: absolute; left: .75rem; bottom: .75rem; z-index: 2; pointer-events: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; max-width: calc(100% - 1.5rem); }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 2.9rem; min-width: 0; padding: .3rem .5rem .3rem .75rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; text-align: left; }
 .sw span { min-width: 0; line-height: 1.2; text-wrap: balance; }
-.sw i { flex: 0 0 auto; position: relative; width: 2.9rem; height: 1.7rem; border-radius: 1rem; background: #b9c0b6; transition: background .15s; }
+.sw i { flex: 0 0 auto; position: relative; width: 2.8rem; height: 1.7rem; border-radius: 1rem; background: rgba(255,255,255,.34); transition: background .15s; }
 .sw i::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; transition: left .15s; }
-.sw.on i { background: var(--primary); }
-.sw.on i::after { left: 1.4rem; }
-.sw-rec.on i { background: var(--danger); }
+.sw.on i { background: #2fa37f; }
+.sw.on i::after { left: 1.3rem; }
+.sw-rec.on i { background: #e0443a; }
+.ac-view:has(.sw-row) .ac-lost { bottom: 4.4rem; }
 .sw-rec.live i::after { animation: blink 1s steps(2) infinite; }
 .fr-name { display: flex; align-items: center; gap: .5rem; min-width: 0; text-align: left; }
 .fr-name b { font-size: 1.5rem; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
@@ -14781,7 +14782,7 @@ function viewTrain(root, logId) {
           h('div', { class: 'tr-targets' }, freeTargets ||
             [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null]),
-          status, tog ? h('div', { class: 'rs-row' }, main, tog) : main,
+          status, tog && !two(it) ? h('div', { class: 'rs-row' }, main, tog) : main,   // 兩個開關疊在鏡頭畫面上，不另外佔一排
           h('div', { class: 'tr-links' }, free && it.unnamed ? null : B('btn-ghost', $t('看文字說明'), openHelp), under)))));
     /* 做的時候（有開「錄這一組」）：影片框左下角是這個動作的重點，右下角是自己的鏡頭畫面（手機上整個框都是）；相機沒有打開就換成「改用手機拍好的影片檔」 */
     paintRec = () => {
@@ -14822,6 +14823,7 @@ function viewTrain(root, logId) {
           h('div', { class: 'rs-pip' + (c.facing === 'environment' ? ' back' : '') }, v, elPip ? h('span', { class: 'rs-live' }, h('i'), elPip) : null, flipBtn(c)));
         camShape(v);
       }
+      if (elTog && two(it)) { if (band && band.classList.contains('ac-view')) band.append(elTog); else band = h('div', { class: 'sw-only' }, band, elTog); }   // 兩個開關疊在畫面左下角（鏡頭關著的時候也在同一個地方）
       if (band) vp.overlay(band); else vp.overlay();
       /* 有鏡頭畫面的時候整頁換成「鏡頭版」：鏡頭畫面整個看得到、其他東西縮小，一頁放得下（手機上） */
       const trEl = root.querySelector('.tr');
@@ -15048,7 +15050,7 @@ function viewTrain(root, logId) {
     elRestBar = h('div');
     elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet });
     restLabel(n, restShort);
-    const tog = canRec(it) ? recTog(it) : null;
+    const tog = canRec(it) && !two(it) ? recTog(it) : null;
     const row = tog ? h('div', { class: 'rs-row' }, elRestBtn, tog) : elRestBtn;
     const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
     const links = h('div', { class: 'tr-links' },
