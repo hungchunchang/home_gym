@@ -100,6 +100,19 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
       r.n >= 1 && r.n <= (err ? 1 : 3) && r.hit && r.stopped && r.saved, r);
   }
 
+  /* 按了「停」，錄音那邊一直不回「停好了」（手機上麥克風被拿走的時候）：1.2 秒後自己收尾，錄到的照樣留著 */
+  r = await ev(async exId => {
+    const keep = MediaRecorder.prototype.stop; MediaRecorder.prototype.stop = function () { this.__stuck = true; };
+    const pr = openVoiceRecorder(S.exercises.get(exId));
+    await __t.until(() => { const m = __t.modal(); return m && m.querySelector('.vr-btn:not([disabled])'); }, 5000); await __t.sleep(1300);
+    const m = __t.modal(); m.querySelector('.vr-btn').click(); await __t.sleep(300); const soon = !!m.querySelector('.vc');
+    await __t.until(() => m.querySelector('.vc'), 3000).catch(() => {}); const done = !!m.querySelector('.vc');
+    MediaRecorder.prototype.stop = keep;
+    if (done) { await __t.click('存好了', m); } const meta = done ? await pr : null;
+    return { soon, done, saved: !!(meta && S.videos.get(meta.id)) };
+  }, ids.a);
+  check('T8c "停" when the recorder never reports that it stopped: the page finishes by itself after about a second and the sound is kept', !r.soon && r.done && r.saved, r);
+
   // ---------- 5. 截圖：做完了、還在休息（三種寬 × 三種語言） ----------
   for (const lang of ['zh', 'en', 'ja']) {
     await ev(l => localStorage.setItem('homegym-lang', l), lang);
