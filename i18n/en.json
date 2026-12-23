@@ -2023,7 +2023,6 @@
  "不照課表，直接開始": "Skip the plan, just start",
  "第 {0} 個動作": "Exercise {0}",
  "這一組是哪個動作": "Which exercise was this set?",
- "{name}・第 {n} 組做完了": "{name} · set {n} done",
  "再做一組": "Another set",
  "再一組{name}": "Another set of {name}",
  "換下一個動作": "Next exercise",
@@ -2092,10 +2091,7 @@
  "之後捷徑送來的步數不會再收。": "Steps the shortcut sends after this will not be received.",
  "也刪掉已經收到的 {n} 天步數": "Also delete the steps already received ({n} days)",
  "已停止": "Stopped",
- "會錄影": "Recording on",
- "不錄影": "Recording off",
- "其他動作": "Another exercise",
- "挑動作": "Choose exercise",
  "改動作名稱": "Change exercise",
- "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept"
+ "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
+ "還沒有名稱": "No name yet"
 }
