@@ -11573,6 +11573,8 @@ function openTextNote({ title, value = '', canDelete = false }) {
 
 /* 錄聲音：一打開就開始錄（瀏覽器問的話按「允許」）；最長 3 分鐘；錄好了可以先聽，「重錄」或「存好了」。
    麥克風沒有打開：上面一條「麥克風沒有打開」＋「再試一次」，下面可以「改用寫的」（onWrite）。不轉成文字。回傳存好的那一段，或 null */
+/* 手機、平板（iPad 的 Safari 自稱 Mac，用觸控點數分） */
+const PHONE_MIC = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 function pickVoiceMime() {
   for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* ignore */ } }
   return '';
@@ -11592,7 +11594,7 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
     function stopSr() { const x = sr; sr = null; if (x) { x.onend = null; try { x.stop(); } catch (e) { /* ignore */ } } }
     function startSr() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return;
+      if (!SR || PHONE_MIC) return;   // 手機、平板：麥克風一次只給一個用，語音辨識一開，錄音那邊就收不到聲音、也停不下來 → 只錄聲音，不轉文字
       try {
         const x = new SR(); sr = x;
         const t1 = Date.now(), my = token; let got = false;
@@ -11673,10 +11675,14 @@ function VoiceRec(ex, { logId = null, when = null, kind = null, onWrite = null, 
       if (st !== 'rec') return;
       clearInterval(iv); iv = null;
       dur = Math.min(VOICE_MAX, (Date.now() - t0) / 1000);
-      if (rec && rec.state !== 'inactive') rec.stop(); else onStop();
+      stopSr();
+      /* 有的手機按了停，錄音那邊一直不回「停好了」（麥克風被別的東西拿走的時候）：等 1.2 秒沒回就自己收尾，不會卡在錄音的畫面 */
+      const my = token;
+      try { if (rec && rec.state !== 'inactive') { rec.stop(); setTimeout(() => { if (my === token && st === 'rec') onStop(); }, 1200); } else onStop(); }
+      catch (e) { onStop(); }
     }
     function onStop() {
-      if (dead) return;
+      if (dead || st !== 'rec') return;
       const type = ((rec && rec.mimeType) || 'audio/webm').split(';')[0];
       blob = new Blob(chunks, { type: /^audio\//.test(type) ? type : 'audio/webm' }); chunks = [];
       elSaid.value = saidText();
