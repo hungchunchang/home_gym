@@ -104,6 +104,16 @@ const START = async P => {
     await __play('squat', __rep('squat', { shin: 30, knee: 85, trunk: 36 })); const a = __st(); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase !== 'set', 3000); S.settings.formOn = true; return { a, form: __it().sets[1].form || null, reps: __it().sets[1].reps }; });
   check('H4 turned off in settings: counted, no score on screen or in the record', r.reps === 1 && r.a.form === null && r.form === null, r);
 
+  // ---------- 直接開始 ----------
+  r = await ev(async g => { for (const l of [...S.logs.values()]) if (l.status === 'active') await endLog(l, nowISO()); window.__pose = __side('squat', __UP.squat); startFree();
+    await __t.until(() => __log() && __log().free && document.querySelector('#main .ac-cam video') && document.querySelector('#main .ac-cam video').videoWidth, 8000); await __t.sleep(300);
+    for (let i = 0; i < 3; i++) await __play('squat', __rep('squat', g)); const a = __st(); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest' && !__it().unnamed, 4000); await __t.frames(3);
+    return { a, b: __st(), f: __it().sets[0].form, name: __it().name }; }, good);
+  check('J1 "直接開始": once the camera knows it is a squat the score shows; the rest screen has the score row', /^100 分$/.test(r.a.form) && r.f && r.f.k === 'squat' && /^100 分/.test(r.b.row), r);
+  await sleep(400); await p.shot(path.join(OUT, 'free-rest.png'));
+  r = await ev(async () => { const b = document.querySelector('#main .tr-notit, #main [aria-label="改動作名稱"]'); b.click(); await __t.until(() => document.querySelector('.modal input'), 3000); const i = document.querySelector('.modal input'); i.value = '划船測試'; i.dispatchEvent(new Event('input', { bubbles: true })); await __t.sleep(300); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await __t.until(() => __it().name === '划船測試', 3000); await __t.frames(3); return { name: __it().name, form: __it().sets[0].form || null, row: __st().row }; });
+  check('J2 renamed to another kind of exercise: the squat score is dropped', r.name === '划船測試' && r.form === null && r.row === null, r);
+
   // ---------- 4. 截圖 ----------
   if (process.env.SHOTS) for (const lang of (process.env.LANGS || 'zh,en,ja').split(',')) {
     if (lang !== 'zh') { await ev(l => { setLang(l); }, lang).catch(() => {}); await sleep(1500); await p.inject(); await ev(HELP); }
