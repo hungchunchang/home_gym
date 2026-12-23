@@ -23,6 +23,9 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   r = await read('今天天氣很好\n我們去散步吧');
   check('T4 text with no exercise in it is refused with an example of what to write', /一行寫一個動作/.test(r.bad || ''), r);
 
+  r = await P.ev(t => textPlan(t).raw.sessions.map(s => s.title), LINE_PLAN);
+  check('T5 a day of the week is not used as the name of a workout (it read "today: Tuesday" on a Wednesday)', eq(r, ['第 1 次訓練', '第 2 次訓練']), r);
+
   /* ---------- I 貼上課表的視窗：貼了就讀，不用按檢查 ---------- */
   r = await P.ev(async t => { await __t.go('#/plans'); openAddPlan({ date: null }); await __t.frames(2); const top = [...document.querySelectorAll('.add-way')].map(b => b.textContent); document.querySelector('.add-way').click(); await __t.frames(2);
     const m = __t.modal(), ta = m.querySelector('textarea'); ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok'), 2000); await __t.frames(2);
@@ -35,6 +38,21 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   r = await P.ev(async id => { await __t.go(`#/plan/${id}/edit`); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '換動作'); b.click(); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(), s = m.querySelector('input'); s.value = '伏地挺身'; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.idle(300);
     const title = m.querySelector('h2').textContent, text = m.querySelector('.modal-body').textContent; m.querySelector('.modal-x').click(); return { title, hit: text.includes('伏地挺身') }; }, id);
   check('E1 every exercise in the editor has 換動作; it opens the picker', /換成哪個動作/.test(r.title) && r.hit, r);
+
+  r = await P.ev(async id => { await __t.go('#/plan/' + id); const names = () => S.plans.get(id).sessions.map(s => exName(s.items[1].exerciseId) + s.items[1].sets + 'x' + s.items[1].reps), was = names();
+    [...document.querySelectorAll('#main .item-row')][1].querySelector('button').click(); await __t.until(() => __t.modal()); await __t.click('換動作', __t.modal()); await __t.until(() => __t.modal() && /換成哪個動作/.test(__t.modal().textContent)); const t = __t.modal().querySelector('h2').textContent; __t.modal().querySelector('.modal-x').click();
+    const p = S.plans.get(id), ex = [...S.exercises.values()].find(e => !p.sessions[0].items.some(i => i.exerciseId === e.id)); return { was, t, ex: !!ex, left: !!__t.modal() }; }, id);
+  check('E2 調整 on the plan page can also swap the exercise', /把「扶牆伏地挺身」換成哪個動作/.test(r.t) && !r.left, r);
+  r = await P.ev(async () => { await __t.go('#/'); await __t.frames(2); const b = [...document.querySelectorAll('.home-foot button')].find(x => x.textContent === '新增課表'); if (!b) return { none: document.querySelector('.home').textContent.slice(0, 200) }; b.click(); await __t.until(() => __t.modal()); const n = __t.modal().querySelectorAll('.add-way').length; __t.modal().querySelector('.modal-x').click(); return { n }; });
+  check('E3 with a plan already there, 新增課表 is still on the home page', r.n === 3, r);
+
+  /* ---------- V 直的影片整個看得到 ---------- */
+  r = await P.ev(async () => {
+    const c = document.createElement('canvas'); c.width = 90; c.height = 160; const v = document.createElement('video'); v.muted = true; v.srcObject = c.captureStream(5); const g = c.getContext('2d'); g.fillRect(0, 0, 90, 160);
+    v.className = 'vp-video'; const m = openModal({ title: 'x', wide: true, body: vpFit(v) }); v.play().catch(() => {}); const iv = setInterval(() => g.fillRect(0, 0, 90, 160), 50); await __t.until(() => v.videoWidth > 0, 4000); await __t.frames(3);
+    const s = m.body ? m.body.querySelector('.vp-stage').getBoundingClientRect() : document.querySelector('.vp-stage.fit').getBoundingClientRect(), b = v.getBoundingClientRect(); clearInterval(iv); v.srcObject = null; document.querySelector('#modal-root .modal-x').click();
+    return { ratio: s.width / s.height, over: b.height - s.height, h: s.height, vh: innerHeight }; });
+  check('V1 a portrait video opens in a portrait frame, all of it inside', Math.abs(r.ratio - 90 / 160) < 0.02 && r.over <= 1 && r.h < r.vh, r);
 
   /* ---------- D 訓練畫面（手機） ---------- */
   await P.size(390, 844);
@@ -55,6 +73,13 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   /* ---------- H 首頁那一條：直接結束也到完成頁 ---------- */
   r = await P.ev(async id => { const s = S.plans.get(id).sessions[1]; startSession(S.plans.get(id), s); await __t.until(() => document.querySelector('.tr .big-btn')); document.querySelector('.tr .big-btn').click(); await __t.idle(200); document.querySelector('.tr .big-btn').click(); await __t.idle(200); await __t.go('#/'); const b = document.querySelector('.banner').textContent; await __t.click('不做了，直接結束'); await __t.until(() => document.querySelector('.fin-h')); return { b, h1: document.querySelector('#main h1').textContent }; }, id);
   check('H1 the unfinished workout on the home page counts the exercise already started (1 / 5), and ending it there shows the finish page', /做了 1 \/ 5 個動作/.test(r.b) && /今天做了 1 組/.test(r.h1), r);
+  /* ---------- F 沒有課表、直接開始練完：完成頁和首頁都可以存成課表 ---------- */
+  r = await P.ev(async () => { await deletePlans([...S.plans.keys()]); const ex = [...S.exercises.values()][0], at = nowISO();
+    const log = { id: uid('log'), planId: null, sessionId: null, free: true, planTitle: '', sessionTitle: '直接開始', date: ymd(), startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, items: [{ exerciseId: ex.id, name: ex.name, bodyParts: [], planned: null, phase: 'wrap', done: true, startedAt: at, endedAt: at, sets: [{ startedAt: at, endedAt: at, elapsedSec: 9, reps: 8, durationSec: null, weightKg: 0 }], note: '', videoIds: [] }] };
+    for (const l of [...S.logs.keys()]) S.logs.delete(l); S.logs.set(log.id, log); await persist('logs', log); await __t.go('#/train/' + log.id); await __t.until(() => document.querySelector('.fin-h')); const fin = document.querySelector('.fin-h').textContent;
+    await __t.go('#/'); await __t.frames(2); const b = document.querySelector('.home .banner'); return { fin, home: b && b.textContent }; });
+  check('F1 a workout done without a plan can be saved as a plan from the finish page and from the home page', /存成課表/.test(r.fin) && /今天做了 1 組/.test(r.home || '') && /存成課表/.test(r.home || ''), r);
+  await P.shot(path.join(OUT, 'home-free-390.png'));
   check('Z1 no errors on the page', P.errs.length === 0, P.errs);
   await P.close();
   console.log(`\n${pass} 項通過，${fail} 項沒過`);

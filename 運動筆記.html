@@ -608,7 +608,8 @@ a.chip { text-decoration: none; }
 
 /* ---------- video panel ---------- */
 .vp { display: flex; flex-direction: column; gap: .55rem; }
-.vp-stage { aspect-ratio: 16 / 9; background: #151515; border-radius: var(--radius); overflow: hidden; display: grid; }
+.vp-stage { aspect-ratio: 16 / 9; background: #151515; border-radius: var(--radius); overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr); }
+.vp-stage.fit { aspect-ratio: var(--far, 16 / 9); width: min(100%, calc(68dvh * var(--far, 1.7778))); margin-inline: auto; }   /* 彈出視窗裡的影片：框照影片的長寬，直的影片整個人都看得到 */
 .vp-video { width: 100%; height: 100%; object-fit: contain; background: #151515; display: block; }
 .vp-empty { display: grid; place-content: center; justify-items: center; gap: .3rem; text-align: center; background: #e3e6de; color: var(--ink); padding: 1rem; }
 .vp-empty-ic { font-size: 2.4rem; line-height: 1; }
@@ -945,6 +946,7 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 .nt-th { position: relative; width: 11rem; aspect-ratio: 16 / 9; border-radius: .7rem; background: #26302c; display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; border: 0; padding: 0; cursor: pointer; }
 .nt-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .cv-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .2rem; }
+.cv-btns > :only-child { grid-column: 1 / -1; }
 .cv-prev { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 45vh; object-fit: contain; background: #151515; border-radius: var(--radius); }
 .cv-pick { display: flex; flex-direction: column; gap: .3rem; margin-top: .9rem; }
 .modal-foot.cv-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
@@ -3211,6 +3213,9 @@ en: {
 "不做了，直接結束": "Stop and finish now",
 "已取消這次訓練": "Canceled this workout",
 "繼續訓練": "Continue the workout",
+"今天做了 {n} 組": "{n} sets today",
+"{date} 做了 {n} 組": "{date}: {n} sets",
+"看紀錄": "See records",
 "＋ 新增課表": "＋ New plan",
 "這一週的訓練": "This week's workouts",
 "步數": "Steps",
@@ -3227,7 +3232,6 @@ en: {
 "今天・": "Today · ",
 "{0} 個動作・{1} 組": "{0} exercises · {1} sets",
 "平均心率 {hr}": "Avg heart rate {hr}",
-"看紀錄": "See records",
 "課表做完了": "Plan finished",
 "{0}做完": "Finished {0}",
 "排到 {0}": "Scheduled to {0}",
@@ -3255,7 +3259,6 @@ en: {
 "組做完": "sets done",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title} · {items} exercises, about {se} min",
 "做過了": "Done",
-"今天做了 {n} 組": "{n} sets today",
 "今天做完了": "Done for today",
 "再做一次": "Do it again",
 "開始訓練": "Start workout",
@@ -3435,6 +3438,7 @@ en: {
 "這個動作本週的提醒（選填）": "This exercise's note for the week (optional)",
 "{0}每組{1}": "{1} per set {0}",
 "每邊": "each side",
+"換動作": "Swap",
 "怎麼算": "Count by",
 "算幾下": "Reps",
 "算時間": "Time",
@@ -3446,6 +3450,8 @@ en: {
 "組間休息": "Rest between sets",
 "本週提醒": "Note for the week",
 "調整｜{exerciseId}": "Adjust | {exerciseId}",
+"「{nm}」換成「{name}」了": "\"{nm}\" is now \"{name}\"",
+"把「{nm}」換成哪個動作": "Swap \"{nm}\" for which exercise?",
 "這次訓練還沒有動作，沒辦法補記": "This session has no exercises yet, so it can't be logged",
 "哪一天做的": "Which day you did it",
 "補記做過的訓練｜{title}": "Log a past workout | {title}",
@@ -3553,9 +3559,6 @@ en: {
 "只是不排在這份課表裡。\n做過的紀錄都會保留。": "It just won't be in this plan.\nRecords you've already made are kept.",
 "只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。": "It just won't be in this plan.\nThis exercise's video notes and past records are kept.",
 "從課表拿掉「{nm}」": "Remove \"{nm}\" from the plan",
-"換動作": "Swap",
-"「{nm}」換成「{name}」了": "\"{nm}\" is now \"{name}\"",
-"把「{nm}」換成哪個動作": "Swap \"{nm}\" for which exercise?",
 "把「{nm}」換成別的動作": "Swap \"{nm}\" for another exercise",
 "＋ 加入動作": "＋ Add exercise",
 "已把「{name}」加進課表": "Added \"{name}\" to the plan",
@@ -3826,7 +3829,7 @@ en: {
 "完成的動作": "Exercises done",
 "個": "",
 "總組數": "Total sets",
-"這次的筆記": "Notes this time",
+"影片和筆記": "Videos and notes",
 "則": "",
 "做成當日影片": "Make a day video",
 "修改": "Edit",
@@ -3929,11 +3932,11 @@ en: {
 "個人最佳：{0}": "Personal best: {0}",
 "教練的影片": "Coach's videos",
 "{name}・{w}": "{name} · {w}",
-"做了幾下": "Reps done",
-"還沒有示範": "No demo yet",
 "自己的筆記": "My notes",
 "沒有筆記": "No notes",
 "看這個動作的所有筆記": "See all notes for this exercise",
+"做了幾下": "Reps done",
+"還沒有示範": "No demo yet",
 "訓練到的肌群": "Muscles worked",
 "，有練到": ", worked",
 "沒有寫訓練部位": "No body parts listed",
@@ -5337,6 +5340,9 @@ ja: {
 "不做了，直接結束": "やめて、ここで終える",
 "已取消這次訓練": "このトレーニングを取り消しました",
 "繼續訓練": "トレーニングを続ける",
+"今天做了 {n} 組": "今日は {n} セット",
+"{date} 做了 {n} 組": "{date} は {n} セット",
+"看紀錄": "記録を見る",
 "＋ 新增課表": "＋ 新しいメニュー",
 "這一週的訓練": "今週のトレーニング",
 "步數": "歩数",
@@ -5353,7 +5359,6 @@ ja: {
 "今天・": "今日・",
 "{0} 個動作・{1} 組": "{0} 種目・{1} セット",
 "平均心率 {hr}": "平均心拍数 {hr}",
-"看紀錄": "記録を見る",
 "課表做完了": "メニューが終わりました",
 "{0}做完": "{0}に完了",
 "排到 {0}": "{0}まで予定",
@@ -5381,7 +5386,6 @@ ja: {
 "組做完": "セット完了",
 "{title}・{items} 個動作，大約 {se} 分鐘": "{title}・{items} 種目、約 {se} 分",
 "做過了": "実施済み",
-"今天做了 {n} 組": "今日は {n} セット",
 "今天做完了": "今日は完了",
 "再做一次": "もう一度やる",
 "開始訓練": "トレーニングを始める",
@@ -5561,6 +5565,7 @@ ja: {
 "這個動作本週的提醒（選填）": "この動作の今週のメモ（なくても可）",
 "{0}每組{1}": "{0}1 セットの{1}",
 "每邊": "左右それぞれ",
+"換動作": "動作を替える",
 "怎麼算": "数え方",
 "算幾下": "回数",
 "算時間": "時間",
@@ -5572,6 +5577,8 @@ ja: {
 "組間休息": "セット間の休憩",
 "本週提醒": "今週のメモ",
 "調整｜{exerciseId}": "調整｜{exerciseId}",
+"「{nm}」換成「{name}」了": "「{nm}」を「{name}」に替えました",
+"把「{nm}」換成哪個動作": "「{nm}」をどの動作に替えますか",
 "這次訓練還沒有動作，沒辦法補記": "この回にはまだ動作がないため、記録できません",
 "哪一天做的": "やった日",
 "補記做過的訓練｜{title}": "やったトレーニングをあとから記録｜{title}",
@@ -5679,9 +5686,6 @@ ja: {
 "只是不排在這份課表裡。\n做過的紀錄都會保留。": "このメニューに入らなくなるだけです。\nこれまでの記録はそのまま残ります。",
 "只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。": "このメニューに入らなくなるだけです。\nこの動作の動画ノートとこれまでの記録はそのまま残ります。",
 "從課表拿掉「{nm}」": "「{nm}」をメニューから外す",
-"換動作": "動作を替える",
-"「{nm}」換成「{name}」了": "「{nm}」を「{name}」に替えました",
-"把「{nm}」換成哪個動作": "「{nm}」をどの動作に替えますか",
 "把「{nm}」換成別的動作": "「{nm}」を別の動作に替える",
 "＋ 加入動作": "＋ 動作を追加",
 "已把「{name}」加進課表": "「{name}」をメニューに追加しました",
@@ -5952,7 +5956,7 @@ ja: {
 "完成的動作": "できた動作",
 "個": "種目",
 "總組數": "合計セット数",
-"這次的筆記": "今回のノート",
+"影片和筆記": "動画とノート",
 "則": "件",
 "做成當日影片": "今日の動画を作る",
 "修改": "直す",
@@ -6055,11 +6059,11 @@ ja: {
 "個人最佳：{0}": "自己ベスト：{0}",
 "教練的影片": "コーチの動画",
 "{name}・{w}": "{name}・{w}",
-"做了幾下": "やった回数",
-"還沒有示範": "まだお手本がありません",
 "自己的筆記": "自分のノート",
 "沒有筆記": "ノートなし",
 "看這個動作的所有筆記": "この動作のノートをすべて見る",
+"做了幾下": "やった回数",
+"還沒有示範": "まだお手本がありません",
 "訓練到的肌群": "鍛えた筋肉",
 "，有練到": "、鍛えた",
 "沒有寫訓練部位": "鍛える部位が書かれていません",
@@ -8425,7 +8429,7 @@ function textPlan(text) {
   }
   const used = groups.filter(g => g.items.length);
   if (!used.length) throw new Error($t('看不出有哪些動作。一行寫一個動作，例如：深蹲 3組x10下'));
-  const sessions = used.flatMap(g => (g.days.length ? g.days : ['']).map(day => ({ title: g.t || (day ? dayName(day) : ''), day, items: g.items.map(i => ({ ...i })) })));
+  const sessions = used.flatMap(g => (g.days.length ? g.days : ['']).map(day => ({ title: g.t || '', day, items: g.items.map(i => ({ ...i })) })));
   sessions.forEach((se, i) => { if (!se.title) se.title = sessions.length > 1 ? $t('第 {0} 次訓練', { 0: i + 1 }) : title || $t('訓練'); });
   const weekOf = ymd(mondayOf(new Date()));
   return { raw: { schema: APP.schema, title: title || weekTitle(weekOf), weekOf, notes: rest.join('\n'), exercises: [...defs.values()], sessions }, rest };
@@ -8465,6 +8469,7 @@ function openImportDialog(prefill, { ai = false } = {}) {
       return;
     }
     checked = v; importBtn.disabled = false;
+    document.querySelectorAll('#toast-root .toast').forEach(t => t.remove());   // 「複製好了」的提示不要蓋住匯入
     const used = new Set(v.plan.sessions.flatMap(se => se.items.map(i => i.exerciseId))), known = [...used].filter(id => S.exercises.has(id));
     const nameOf = id => (S.exercises.get(id) || [...v.defs.values()].find(d => v.idMap.get(d.id) === id) || { name: id }).name;
     const dup = [...S.plans.values()].find(p => p.title === v.plan.title && p.weekOf === v.plan.weekOf);
@@ -9701,17 +9706,29 @@ window.addEventListener('online', () => { if (cloud.state === 'in' && cloud.sync
 /* 瀏覽器把整個網頁留著給「上一頁」用、後來又回到這一頁（例如按了登入又按上一頁回來）：登入的人可能換了，再問一次；有在同步的話順便同步 */
 window.addEventListener('pageshow', e => { if (!e.persisted || !CLOUD_OK) return; cloudAgain(); cloudAsk(); if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 setInterval(() => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync && !cloud.busy) cloudSoon(0); }, 300000);   // 網頁一直開著的話，每五分鐘看一次別台裝置有沒有新的紀錄
-/* 教練剛剛給我的東西一分鐘內就看得到：只問「收件匣有沒有東西、有沒有比上次新的筆記」，沒有的話各讀一筆，不整份重讀 */
+/* 教練剛剛給我的東西、學生剛剛加入教室：換頁的時候和每半分鐘看一次。只問「收件匣有沒有東西、有沒有比上次新的筆記」，沒有的話各讀一筆，不整份重讀；
+   我是教練、還有人沒接受邀請的話，看他加入了沒 */
+let glanceAt = 0;
 async function cloudGlance() {
-  if (document.visibilityState !== 'visible' || cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.busy || document.body.classList.contains('in-train') || !(cloud.rooms || []).some(r => r.coach !== cloudMe())) return;
-  const { collection, getDocs, query, where } = cloud.fb, u = cloud.user;
+  if (document.visibilityState !== 'visible' || cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.busy || document.body.classList.contains('in-train') || Date.now() - glanceAt < 5000) return;
+  const rooms = cloud.rooms || [], u = cloud.user, wait = rooms.some(r => r.coach === cloudMe() && r.id !== FAM_ROOM && (r.invited || []).length) && Date.now() - cloud.peopleAt > 15000;
+  if (!wait && !rooms.some(r => r.coach !== cloudMe())) return;
+  glanceAt = Date.now();
+  const { collection, getDocs, query, where } = cloud.fb;
   try {
+    if (wait) {
+      const who = () => JSON.stringify((cloud.rooms || []).map(r => [r.id, r.members])), was = who();
+      await cloudPeople();
+      if (cloud.user === u && who() !== was && cloudCanPaint()) refresh();
+    }
+    if (cloud.user !== u || !rooms.some(r => r.coach !== cloudMe())) return;
     await cloudInbox();
     const sn = await cloudWait(getDocs(query(collection(cloud.db, 'users', u.uid, 'cnotes'), where('_u', '>', cloud.cnotesU || 0))));
     if (cloud.user === u && !sn.empty && await cloudCnotes() && cloudCanPaint()) refresh();
   } catch (e) { console.error(e); }
 }
-setInterval(cloudGlance, 60000);
+window.addEventListener('hashchange', () => setTimeout(cloudGlance, 0));
+setInterval(cloudGlance, 30000);
 
 /* ---------- 教室 ----------
    一個教室有一位教練（開教室的人）和教練邀請、自己按「加入」的學生。教練看得到每個學生的進度；
@@ -9849,7 +9866,7 @@ const svApi = (stu, id) => '/api/sv/' + encodeURIComponent(stu) + '/' + encodeUR
 function openStuVideo(stu, v) {
   const ex = (cloud.cache.get(stu) || { exercises: new Map() }).exercises.get(v.exerciseId);
   const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, src: svApi(stu, v.id) });
-  openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true, body: h('div', { class: 'vp-stage' }, video),
+  openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true, body: vpFit(video),
     onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
 }
 /* 學生自己錄的影片的資料（教練才讀得到）：Map(id → 影片的資料)。只留已經傳上雲端的（cloud: true）；聲音筆記不給教練（/api/sv 也不給） */
@@ -10057,7 +10074,7 @@ function openCoachVideo(v) {
       m.close(); toast($t('已刪除')); refresh();
     } catch (e) { console.error(e); toast((e && e.message) || String(e), 'err', 6000); }
   };
-  const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: v.kind === 'reel' ? $t('當日影片') : ex ? ex.name : $t('影片'), recordedAt: fmtDate(v.date) }), wide: true, body: h('div', { class: 'vp-stage' }, video),
+  const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: v.kind === 'reel' ? $t('當日影片') : ex ? ex.name : $t('影片'), recordedAt: fmtDate(v.date) }), wide: true, body: vpFit(video),
     actions: mine ? [B('btn-ghost danger btn-lg', $t('刪除'), del)] : [], onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
 }
 /* ---------- 教練即時看學生訓練（D48） ----------
@@ -11427,6 +11444,12 @@ function openVoiceModal(v) {
   openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : (S.exercises.get(v.exerciseId) || {}).name || $t('聲音'), recordedAt: fmtDateTime(v.recordedAt) }), body: h('div', { class: 'vr-main' }, clip), onClose: vcStop });
   const b = clip.querySelector('.vc-pl'); if (b) b.click();
 }
+/* 彈出視窗的影片框：讀到影片的大小，框就跟著變成一樣的長寬 */
+function vpFit(video) {
+  const el = h('div', { class: 'vp-stage fit' }, video), fit = () => { if (video.videoWidth > 0 && video.videoHeight > 0) el.style.setProperty('--far', String(video.videoWidth / video.videoHeight)); };
+  video.addEventListener('loadedmetadata', fit); video.addEventListener('resize', fit); fit();
+  return el;
+}
 async function openVideoModal(videoId) {
   const v = S.videos.get(videoId); if (!v) return;
   const ex = S.exercises.get(v.exerciseId);
@@ -11435,7 +11458,7 @@ async function openVideoModal(videoId) {
   if (url) video.src = url;
   const m = openModal({
     title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true,
-    body: h('div', { class: 'vp-stage' }, url ? video : videoGone(v, () => { m.close(); openVideoModal(videoId); })),
+    body: url ? vpFit(video) : h('div', { class: 'vp-stage' }, videoGone(v, () => { m.close(); openVideoModal(videoId); })),
     onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } },
   });
 }
@@ -13101,6 +13124,10 @@ function viewHome(root) {
         h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練')))));
   }
   if (!S.plans.size) {
+    const last = doneDays(1)[0], did = last ? dayPlanItems(last) : null;   // 沒有課表，但練過：先看到做過的那一天，可以存成課表
+    if (did && did.items.length) addKids(wrap, h('div', { class: 'banner' },
+      h('div', null, h('strong', null, last === ymd() ? $t('今天做了 {n} 組', { n: setsDid(did.logs.flatMap(l => l.items)) }) : $t('{date} 做了 {n} 組', { date: fmtDate(last), n: setsDid(did.logs.flatMap(l => l.items)) })), h('div', null, did.items.map(i => exName(i.exerciseId)).join('、'))),
+      h('div', { class: 'row ban-acts' }, B('btn-line', $t('看紀錄'), () => goRecord(last)), B('btn-primary', $t('存成課表'), () => openSaveDayPlan(last)))));
     addKids(wrap, emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', $t('直接開始'), startFree)]));
     return;
   }
@@ -13136,7 +13163,8 @@ function viewHome(root) {
     }));
     const info = dayInfo(sel), isToday = sel === today;
     const eyebrow = $t('{0}{selD}（{wd}）', { 0: isToday ? $t('今天・') : '', selD: longDate(selD), wd: wdOf(selD) });
-    foot.hidden = !info;   // 休息日沒有課表可以看
+    const addLink = () => sel >= today ? h('button', { class: 'date-link', type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('新增課表')) : null;
+    foot.hidden = false;
     /* 課表以外那天做的運動：一次一列（重訓寫幾個動作幾組，其他運動寫距離），後面是多久、平均心率，點了到紀錄頁那一天 */
     const extras = dayExtras(sel, info);
     const extraRow = x => {
@@ -13149,13 +13177,14 @@ function viewHome(root) {
         h('div', { class: 'hx-vid' }, $t('看紀錄')));
     };
     if (!info) {
-      setKids(foot);
+      foot.hidden = sel < today; setKids(foot, addLink());
       /* 課表做完了：今天以後什麼都沒排、之前照課表練過（排過日期或做過）。兩個一樣大的按鈕並排：「排課表」打開新增課表（請 AI 排、呼吸、自己排、本機 AI、匯入），「選一份課表」從現有的課表挑一份排到這一天 */
       const ahead = CLOUD_OK && sel >= today && !extras.length ? [...S.schedule.keys()].some(d => d >= today) : true;
       const last = ahead ? null : [...[...S.schedule].filter(([d]) => d < today).map(([d, x]) => [d, x.planId]),
         ...[...S.logs.values()].filter(l => l.status === 'done' && l.planId && l.date < today).map(l => [l.date, l.planId])].filter(([, id]) => S.plans.has(id)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).pop();
       const lastPlan = last ? S.plans.get(last[1]) : null;
       if (lastPlan) {
+        foot.hidden = true; setKids(foot);   // 上面已經有「排課表」
         const did = [...S.logs.values()].filter(l => l.planId === lastPlan.id && l.status === 'done' && l.date < today).map(l => l.date).sort().pop();
         setKids(detail, h('div', { class: 'home-head' },
           h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, $t('課表做完了')),
@@ -13180,7 +13209,7 @@ function viewHome(root) {
       done ? h('button', { class: 'date-link', type: 'button', onclick: () => goEditDay(done.date) }, $t('修改紀錄')) : null,
       isToday ? h('button', { class: 'date-link', type: 'button', onclick: startFree }, $t('不照課表，直接開始')) : null,
       info.planned && sel >= today && !done ? [h('a', { href: '#/plans/for/' + sel }, $t('換一份課表')),
-        h('button', { class: 'date-link', type: 'button', onclick: async () => { await unassignTraining(sel); toast($t('{date} 改成休息日了', { date: fmtDate(sel) })); draw(); } }, $t('這一天不練了'))] : null);
+        h('button', { class: 'date-link', type: 'button', onclick: async () => { await unassignTraining(sel); toast($t('{date} 改成休息日了', { date: fmtDate(sel) })); draw(); } }, $t('這一天不練了'))] : null, addLink());
     if (Array.isArray(se.steps)) {   // 耐力課（M8）：步驟一步一列，重複的框在一起；那一天有同一種運動的活動就打勾，上面一條連到那一筆
       const act = info.act, tot = stepsTotal(se.steps), n = se.steps.reduce((k, x) => k + (x.repeat ? x.repeat * x.steps.length : 1), 0);
       const mark = async () => {
@@ -13860,7 +13889,7 @@ const sessionsSame = plan => plan.sessions.length > 1 && plan.sessions.every(se 
 const planDoneLogs = (plan, se) => [...S.logs.values()].filter(l => l.planId === plan.id && (!se || l.sessionId === se.id) && l.status === 'done' && logDone(l)).sort((a, b) => b.date.localeCompare(a.date));
 
 /* 一個動作在課表裡的組數、下數或秒數、重量、休息和提醒。按儲存時把新的內容交給 onSave */
-function openItemEdit(it, onSave, { title, okText = $t('儲存') } = {}) {
+function openItemEdit(it, onSave, { title, okText = $t('儲存'), onSwap } = {}) {
   const d = { ...it };
   let timed = d.durationSec != null;
   if (d.reps == null) d.reps = 10;
@@ -13872,6 +13901,7 @@ function openItemEdit(it, onSave, { title, okText = $t('儲存') } = {}) {
   function draw() {
     const durL = $t('{0}每組{1}', { 0: d.perSide ? $t('每邊') : '', 1: minUnit() ? $t('時間') : $t('秒數') });
     setKids(body,
+      onSwap ? h('div', { class: 'row', style: 'margin-bottom:.4rem' }, B('btn-line', $t('換動作'), () => { m.close(); onSwap(); })) : null,
       line($t('怎麼算'), Seg([['reps', $t('算幾下')], ['time', minUnit() ? $t('算時間') : $t('算幾秒')]], timed ? 'time' : 'reps', v => { timed = v === 'time'; draw(); })),
       line($t('組數'), Stepper({ value: d.sets, min: 1, max: 20, unit: $t('組'), onChange: v => { d.sets = Math.round(v); } })),
       timed ? line(durL, Stepper({ value: d.durationSec, step: 5, min: 1, max: 3600, unit: $t('秒'), time: true, label: durL, onChange: v => { d.durationSec = Math.round(v); } }))
@@ -13889,6 +13919,14 @@ function openItemEdit(it, onSave, { title, okText = $t('儲存') } = {}) {
     })],
   });
   draw();
+}
+/* 換成別的動作：組數、下數、休息照舊；重量和提醒是原本那個動作的，不帶過去 */
+function swapItem(it, inPlan, put) {
+  const nm = exName(it.exerciseId);
+  openExercisePicker(async ex => {
+    if (ex.id === it.exerciseId) return;
+    await put(ex); toast($t('「{nm}」換成「{name}」了', { nm, name: ex.name }));
+  }, { inPlan, title: $t('把「{nm}」換成哪個動作', { nm }) });
 }
 /* 新加進課表的動作先帶什麼組數：沿用最近一份有排這個動作的課表，再不然看上次的紀錄 */
 function defaultRx(exId) {
@@ -14066,7 +14104,7 @@ function viewPlan(root, id) {
         h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
         it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
       eqFit(h('div', { class: 'row' },
-        B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); })),
+        B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); }, { onSwap: () => swapItem(it, new Set(se.items.map(x => x.exerciseId)), async ex => { for (const t of targets) Object.assign(t.items[i], { exerciseId: ex.id, weightKg: null, note: '' }); await persist('plans', plan); refresh(); }) })),
         h('a', { class: 'btn btn-soft btn-sm', href: '#/exercise/' + it.exerciseId }, $t('看影片與說明')))));
   }));
   if (same) {
@@ -14201,10 +14239,7 @@ function viewPlanEdit(root, id) {
               h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
               it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
             h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }),
-              B('btn-line btn-sm', $t('換動作'), () => openExercisePicker(async ex => {   // 組數、下數、休息照舊；重量和提醒是原本那個動作的，不帶過去
-                if (ex.id === it.exerciseId) return;
-                await change(a => { a[i] = { ...a[i], exerciseId: ex.id, weightKg: null, note: '' }; }); toast($t('「{nm}」換成「{name}」了', { nm, name: ex.name }));
-              }, { inPlan, title: $t('把「{nm}」換成哪個動作', { nm }) }), { 'aria-label': $t('把「{nm}」換成別的動作', { nm }) }), dropBtn));
+              B('btn-line btn-sm', $t('換動作'), () => swapItem(it, inPlan, ex => change(a => { a[i] = { ...a[i], exerciseId: ex.id, weightKg: null, note: '' }; })), { 'aria-label': $t('把「{nm}」換成別的動作', { nm }) }), dropBtn));
         })),
         items.length ? null : h('p', { class: 'muted' }, $t('還沒有動作。')),
         eqFit(h('div', { class: 'row plan-add', style: 'margin-top:.9rem' }, B('btn-line btn-lg', $t('＋ 加入動作'), () => openExercisePicker(ex => {
@@ -15632,9 +15667,9 @@ function viewTrain(root, logId) {
         h('h1', null, setsShort(log.items) ? $t('今天做了 {n} 組，辛苦了！', { n: setsDid(log.items) }) : $t('訓練完成，辛苦了！')), h('p', null, logTitle(log)))),
       h('div', { class: 'tiles' },
         Tile($t('訓練時間'), fmtSpan(dur)), Tile($t('完成的動作'), `${did.length} / ${log.items.length}`, $t('個')),
-        Tile($t('總組數'), sum(log.items.map(i => i.sets.length)), $t('組')), Tile($t('這次的筆記'), sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), $t('則'))),
+        Tile($t('總組數'), sum(log.items.map(i => i.sets.length)), $t('組')), Tile($t('影片和筆記'), sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), $t('則'))),
       reelItems(log.date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
-      h('div', { class: 'card sec' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, noPlan(log) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
+      h('div', { class: 'card sec' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, (log.free || noPlan(log)) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         (it.videoIds || []).filter(id => S.videos.has(id)).map((id, k) => B('btn-soft btn-sm', [playIcon(14), c.vid > 1 ? $t('看影片 {0}', { 0: k + 1 }) : $t('看影片')], () => openVideoModal(id))), c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
         it.sets.length && !it.unnamed ? B('btn-line btn-sm', c.vid ? $t('再錄一段影片') : $t('補錄影片'), async () => {
@@ -16528,12 +16563,15 @@ function viewStats(root) {
     if (demo) { yd = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null }); vps.push(yd); }
     const notes = log ? notesIn(log, it) : [], own = !ro && !it.unnamed && S.exercises.has(ex.id);
     const room = ro && log && !it.unnamed && CLOUD_OK && cloud.state === 'in' && cloud.member ? coachRoomOf(statsState.who) : null;   // 我是他的教練：可以寫筆記給他（D50）
+    const noteSec = () => sec(ro || notes.some(x => x.cn) ? $t('筆記') : $t('自己的筆記'), notes.length ? h('div', { class: 'nt-rp' }, notes.map(noteRow)) : h('p', { class: 'muted' }, ro ? $t('沒有筆記') : $t('還沒有筆記')),
+          own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, $t('看這個動作的所有筆記')) : null);
     if (!ro && notes.length) coachNewsSeen(notes.filter(x => x.cn).map(x => 'n' + x.cn.id));
     return [
       h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameBtn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, ex.name),
         h('p', { class: 'muted' }, $t('{sets} 組{1}', { sets: it.sets.length, 1: ex.equipment ? `・${$c(ex.equipment)}` : '' })), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         room ? h('div', { class: 'cv-btns' }, B('btn-primary', [icon('note', 20, 2.5), $t('寫筆記給{name}', { name: personName(statsState.who) })], () => openCnote(statsState.who, room, log, it))) : null,
+        room && notes.length ? noteSec() : null,
         sec($t('做了幾下'), h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, $t('第 {0} 組', { 0: i + 1 })),
           h('b', null, setTimed(it, x) ? secText(x.durationSec) : $t('{reps} 下', { reps: fmtNum(x.reps) })), h('span', null, x.weightKg ? `${fmtW(x.weightKg)}` : '')))),
           own && log ? h('button', { class: 'rlink', type: 'button', onclick: () => { st.detail = true; st.showEdit = true; if (st.tab !== 'today') Object.assign(st, { tab: 'today', day: log.date === ymd() ? null : log.date }); draw(); } }, icon('edit', 17, 2.4), $t('修改')) : null),
@@ -16542,8 +16580,7 @@ function viewStats(root) {
           : srcs.length ? illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null, ex.description ? h('p', null, ex.description) : null,
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
           !yd && !srcs.length && !ex.description && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, $t('還沒有示範')) : null),
-        sec(ro || notes.some(x => x.cn) ? $t('筆記') : $t('自己的筆記'), notes.length ? h('div', { class: 'nt-rp' }, notes.map(noteRow)) : h('p', { class: 'muted' }, ro ? $t('沒有筆記') : $t('還沒有筆記')),
-          own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, $t('看這個動作的所有筆記')) : null),
+        room && notes.length ? null : noteSec(),
         sec($t('訓練到的肌群'), mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? $t('，有練到') : '') }).el, chipsOf(mu.labels))
           : h('p', { class: 'muted' }, $t('沒有寫訓練部位'))))];
   }
