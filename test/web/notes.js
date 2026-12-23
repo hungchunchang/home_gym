@@ -218,8 +218,8 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     const tiles = [...document.querySelectorAll('#main .tile')].map(t => t.textContent.replace(/\s+/g, ''));
     const rows = [...document.querySelectorAll('#main .fin-row')].map(x => ({ badges: [...x.querySelectorAll('.badge')].map(b => b.textContent), btn: (x.querySelector('.btn') || {}).textContent }));
     return { tiles, rows, refl: __btns(document.querySelector('#main .rs-refl-cam')), more: __btns(document.querySelector('#main .rs-refl-head')), ta: !!document.querySelector('#main .rs-refl textarea'), over: __over() }; });
-  check('D1 the finish page counts "這次的筆記" (voice and text, 2 則); each exercise lists its notes (聲音 1 段, 文字 1 則) and "補錄影片"; 今天的心得 offers 錄影片 and 錄聲音 next to the text box',
-    r.tiles.includes('這次的筆記2則') && eq(r.rows[0], { badges: ['聲音 1 段', '文字 1 則'], btn: '補錄影片' }) && eq(r.rows[1].badges, []) && eq(r.refl, ['錄影片', '錄聲音']) && eq(r.more, []) && r.ta && r.over === 0, r);
+  check('D1 the finish page counts "影片和筆記" (voice and text, 2 則); each exercise lists its notes (聲音 1 段, 文字 1 則) and "補錄影片"; 今天的心得 offers 錄影片 and 錄聲音 next to the text box',
+    r.tiles.includes('影片和筆記2則') && eq(r.rows[0], { badges: ['聲音 1 段', '文字 1 則'], btn: '補錄影片' }) && eq(r.rows[1].badges, []) && eq(r.refl, ['錄影片', '錄聲音']) && eq(r.more, []) && r.ta && r.over === 0, r);
   await shots('d1-finish', { full: true });
   r = await ev(async () => { await __t.click('錄聲音', document.querySelector('#main .rs-refl-cam')); const t = __vr().title; await __rec(1100); await __save();
     const l = [...S.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0], v = reflOf(l.id);

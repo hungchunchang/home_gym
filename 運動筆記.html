@@ -9706,7 +9706,7 @@ window.addEventListener('online', () => { if (cloud.state === 'in' && cloud.sync
 /* 瀏覽器把整個網頁留著給「上一頁」用、後來又回到這一頁（例如按了登入又按上一頁回來）：登入的人可能換了，再問一次；有在同步的話順便同步 */
 window.addEventListener('pageshow', e => { if (!e.persisted || !CLOUD_OK) return; cloudAgain(); cloudAsk(); if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 setInterval(() => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync && !cloud.busy) cloudSoon(0); }, 300000);   // 網頁一直開著的話，每五分鐘看一次別台裝置有沒有新的紀錄
-/* 教練剛剛給我的東西、學生剛剛加入教室：換頁的時候和每半分鐘看一次。只問「收件匣有沒有東西、有沒有比上次新的筆記」，沒有的話各讀一筆，不整份重讀；
+/* 教練剛剛給我的東西、學生剛剛加入教室：換頁的時候和每 15 秒看一次。只問「收件匣有沒有東西、有沒有比上次新的筆記」，沒有的話各讀一筆，不整份重讀；
    我是教練、還有人沒接受邀請的話，看他加入了沒 */
 let glanceAt = 0;
 async function cloudGlance() {
@@ -9728,7 +9728,7 @@ async function cloudGlance() {
   } catch (e) { console.error(e); }
 }
 window.addEventListener('hashchange', () => setTimeout(cloudGlance, 0));
-setInterval(cloudGlance, 30000);
+setInterval(cloudGlance, 15000);
 
 /* ---------- 教室 ----------
    一個教室有一位教練（開教室的人）和教練邀請、自己按「加入」的學生。教練看得到每個學生的進度；
@@ -16044,7 +16044,7 @@ function fitPanels() {
   const wide = matchMedia('(min-width: 1180px)').matches, pad = parseFloat(getComputedStyle($('#main')).paddingBottom) || 0;
   for (const p of document.querySelectorAll('.rsplit > .rpanel')) {
     const top = p.parentElement.getBoundingClientRect().top + window.scrollY;
-    p.style.height = wide ? Math.max(360, window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
+    p.style.height = wide ? Math.max(Math.min(560, window.innerHeight - 40), window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
   }
 }
 window.addEventListener('resize', fitPanels);
