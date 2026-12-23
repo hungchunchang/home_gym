@@ -34,7 +34,7 @@ const HELP = () => {
     for (const href of [...document.querySelectorAll('.room-card')].map(c => c.getAttribute('href'))) { await __nav(href); await __t.quiet(); const r = document.querySelector('#main');
       out.push({ name: r.querySelector('h1').textContent, badges: [...r.querySelectorAll('.room-badges .badge')].map(b => b.textContent).join('|'), btns: [...r.querySelectorAll('.room-acts button')].map(b => b.textContent).join('|'),
         cards: [...r.querySelectorAll('.fam-card')].map(c => c.querySelector('.fam-top strong').textContent + (c.querySelector(':scope > .btn') ? '+' + c.querySelector(':scope > .btn').textContent : '')), note: [...r.querySelectorAll('.room > p')].map(p => p.textContent).join('|'),
-        chips: [...r.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), inv: !!r.querySelector('.room-inv input') }); }
+        chips: [...r.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), inv: !!r.querySelector('.room-inv input'), leave: !!r.querySelector('.room-leave .btn') }); }
     if (out.length) await __nav('#/rooms');
     return out; };
   /* 點那個教室的卡片進去，回傳那一頁 */
@@ -88,7 +88,7 @@ const HELP = () => {
   await B.ev(async () => { await __t.click('加入'); await __t.quiet(); });
   b = await B.ev(() => __rooms());
   docs = (await admin('rooms')).map(plain);
-  check('R3b after "join" the invitation is gone, the classroom is listed with the coach\'s name and "only the coach sees progress", no cards; the cloud has me as a member and no longer invited', b.n === null && b.invites.length === 0 && b.rooms.length === 1 && b.rooms[0].badges === '教練：小安|只有教練看得到進度' && b.rooms[0].btns === '退出' && b.rooms[0].cards.length === 0 && !b.rooms[0].inv && docs[0].members.join() === uidB && docs[0].invited.join() === 'chi@example.com', { b, docs });
+  check('R3b after "join" the invitation is gone, the classroom is listed with the coach\'s name and "only the coach sees progress", no cards; the cloud has me as a member and no longer invited', b.n === null && b.invites.length === 0 && b.rooms.length === 1 && b.rooms[0].badges === '教練：小安|只有教練看得到進度' && b.rooms[0].btns === '' && b.rooms[0].leave && b.rooms[0].cards.length === 0 && !b.rooms[0].inv && docs[0].members.join() === uidB && docs[0].invited.join() === 'chi@example.com', { b, docs });
   await C.ev(() => __signIn('c1', 'chi@example.com', '小琪'));
   const uidC = await C.ev(() => cloud.user.uid);
   await C.ev(async () => { await __rooms(); await __t.click('加入'); await __t.quiet(); });
@@ -105,7 +105,7 @@ const HELP = () => {
   asg = await A.ev(async () => { [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector(':scope > .btn').click(); const md = await __modal(); const title = md.querySelector('select').selectedOptions[0].textContent; await __t.click('指派', md); await __t.until(() => !__t.modal(), 10000); await __t.quiet(); return { title, toast: __t.lastToast(), open: !!__t.modal() }; });
   const inboxBefore = (await admin(`users/${uidB}/inbox`)).length;
   let got = await B.ev(async t => { await cloudSync(); await __settle(); const p = [...S.plans.values()].find(x => x.title === t); await __t.go('#/plans'); return { has: !!p, from: p && p.from && p.from.name, ex: p ? new Set(p.sessions.flatMap(se => se.items.map(i => i.exerciseId))).size : 0, exHave: p ? p.sessions.flatMap(se => se.items).every(i => S.exercises.has(i.exerciseId)) : false, badge: [...document.querySelectorAll('.plan-row .badge')].map(x => x.textContent).join(), toast: __t.lastToast() }; }, asg.title);
-  check('R3e the coach assigns a plan: it reaches the student\'s device on the next sync with its exercises, marked as assigned by the coach, and the waiting copy in the cloud is cleared', asg.toast === '已指派給 1 個人' && !asg.open && inboxBefore === 1 && got.has && got.from === '小安' && got.ex > 0 && got.exHave && got.badge === '小安指派' && (await admin(`users/${uidB}/inbox`)).length === 0, { asg, inboxBefore, got });
+  check('R3e the coach assigns a plan: it reaches the student\'s device on the next sync with its exercises, marked as assigned by the coach, and the waiting copy in the cloud is cleared', asg.toast === '已指派給 阿寶' && !asg.open && inboxBefore === 1 && got.has && got.from === '小安' && got.ex > 0 && got.exHave && got.badge === '小安指派' && (await admin(`users/${uidB}/inbox`)).length === 0, { asg, inboxBefore, got });
 
   // ---------- R4 關著的教室：學生之間看不到；教練看得到學生的紀錄 ----------
   den = await B.ev((u, c) => Promise.all([__denied((fb, db) => fb.getDoc(fb.doc(db, 'users', c))), __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), __denied(async (fb, db) => { await fb.setDoc(fb.doc(db, 'users', cloud.user.uid, 'sees', c), { room: cloud.rooms[0].id }); return fb.getDoc(fb.doc(db, 'users', c)); })]), uidA, uidC);
@@ -137,7 +137,7 @@ const HELP = () => {
   den = await C.ev(u => __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), uidA);
   let sees2 = (await admin(`users/${uidA}/sees`)).map(d => d.id);
   check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有教室' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
-  m = await B.ev(async () => { await __rooms(); await __t.click('退出', await __room('週六班')); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
+  m = await B.ev(async () => { await __rooms(); await __room('週六班'); await __t.click('退出教室'); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
   b = await B.ev(() => __rooms()); a = await A.ev(() => __rooms());
   check('R8b a student leaves (asked first): gone on both sides', m.title === '退出「週六班」？' && b.rooms.length === 0 && a.rooms[0].cards.length === 1 && a.rooms[0].cards[0] === '小安（我）', { m, b, a: a.rooms[0] });
   await A.ev(async () => { await __invite('週六班', 'bao@example.com'); });

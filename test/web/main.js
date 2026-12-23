@@ -67,7 +67,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('B1 the button jumps to the plans page in "choose for this day" mode: one add button beside the title (no option rows on the page), and every existing plan can be picked', pg.hash === '#/plans/for/' + TODAY && /^幫 \d+\/\d+（.）選課表$/.test(pg.h1) && pg.tab === 'plans' && pg.rows.length === 3 && pg.rows.every(r => r === '排到這一天|查看') && pg.cks === 0 && pg.ways.length === 0 && pg.addBtn.join() === '＋ 新增課表', pg);
   await ev(async () => { await __t.click('＋ 新增課表'); });
   pg = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.way-row')].map(r => r.querySelector('strong').textContent + '=' + [...r.querySelectorAll('.btn')].map(b => b.textContent).join('|')), notes: m.querySelectorAll('.muted').length }; });
-  check('B1b in pick mode the add dialog names the day and holds "先試一個動作", the three ways and "照做過的一天" (there are past workouts; no explanatory text)', /^新增課表，排在 \d+\/\d+（.）$/.test(pg.title) && pg.rows.join(';') === '先試一個動作=呼吸 1 分鐘;自己排=＋ 手動新增;照做過的一天=選一天;請自己電腦上的 AI 排=請 AI 排課表;匯入課表=給 AI 的提示詞|＋ 匯入課表' && pg.notes === 0, pg);
+  check('B1b in pick mode the add dialog names the day and holds the other ways, "照做過的一天" first (there are past workouts; no explanatory text)', /^新增課表，排在 \d+\/\d+（.）$/.test(pg.title) && pg.rows.join(';') === '照做過的一天=選一天;先試一個動作=呼吸 1 分鐘;請自己電腦上的 AI 排=自己電腦上的 AI' && pg.notes === 0, pg);
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   await p.shot(path.join(OUT, 'plans-pick-1728.png'));
   const needAsk = wd(TODAY) !== 2 && wd(TODAY) !== 5;
@@ -91,17 +91,17 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('B6 "not training this day" turns it back into a rest day, and it is saved', home.h1 === '休息日' && home.n === 1 && home.saved === 1, home);
 
   // ---------- C. 從日期過來，直接建立一份 ----------
-  await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('＋ 手動新增', __t.modal()); }, SAT);
+  await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('自己加動作', __t.modal()); }, SAT);
   let mt = await ev(() => document.querySelectorAll('#modal-root .modal').length + '|' + __t.modal().textContent);
   check('C1 choosing "manual" closes the chooser and opens the new-plan dialog, whose title says it will be put on that day', mt.startsWith('1|手動新增課表，排在') && !mt.includes('建立後就用這份課表') && !mt.includes('選那一週裡的任何一天'), mt.slice(0, 200));
   await ev(async () => { await __t.click('建立，開始排動作', __t.modal()); await __t.idle(400); });
   st = await ev(d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId); return { hash: location.hash, title: pl && pl.title, sess: pl && pl.sessions.find(x => x.id === e.sessionId).title, plans: S.plans.size, toast: __t.lastToast() }; }, SAT);
-  check('C2 the new plan is created, scheduled on that Saturday as the Saturday session, and opens for editing', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '陪練' && st.plans === 4 && st.toast.includes('排在'), st);
+  check('C2 the new plan is created, blank (it no longer copies another plan by itself), scheduled on that Saturday, and opens for editing', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '訓練' && st.plans === 4 && st.toast.includes('排在'), st);
   const NEWID = await ev(() => location.hash.split('/')[2]);
 
   // ---------- C'. 從日期過來，用匯入的 ----------
   const SUN = add(SAT, 1);
-  await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('＋ 匯入課表', __t.modal()); const m = __t.modal(); await __t.click('填入範例課表', m); await __t.idle(200); await __t.click('匯入', m); await __t.idle(500); }, SUN);
+  await ev(async d => { await __t.go('#/plans/for/' + d); await __t.click('＋ 新增課表'); await __t.click('貼上我的課表', __t.modal()); const m = __t.modal(); await __t.click('填入範例課表', m); await __t.idle(200); await __t.click('匯入', m); await __t.idle(500); }, SUN);
   st = await ev(d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId); return { hash: location.hash, on: (document.querySelector('.wk-btn.on') || {}).dataset && document.querySelector('.wk-btn.on').dataset.date, title: pl && pl.title, plans: S.plans.size }; }, SUN);
   check('C3 importing a plan from the day\'s page schedules it on that day and returns to the training plan', (st.hash === '#/' || st.hash === '') && st.on === SUN && !!st.title && st.plans === 5, st);
   const SAMPLE = st.title;
@@ -324,14 +324,14 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await p.shot(path.join(OUT, 'plans-1728.png'));
   await ev(async () => { await __t.click('＋ 新增課表'); });
   st = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.way-row')].map(r => r.querySelector('strong').textContent + '=' + [...r.querySelectorAll('.btn')].map(b => b.textContent).join('|')) }; });
-  check('L2 the button opens a dialog: "先試一個動作" (呼吸 1 分鐘) first, then the three ways and "照做過的一天"; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '先試一個動作=呼吸 1 分鐘;自己排=＋ 手動新增;照做過的一天=選一天;請自己電腦上的 AI 排=請 AI 排課表;匯入課表=給 AI 的提示詞|＋ 匯入課表', st);
+  check('L2 the button opens a dialog with the other ways under the three big buttons, "照做過的一天" first; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '照做過的一天=選一天;先試一個動作=呼吸 1 分鐘;請自己電腦上的 AI 排=自己電腦上的 AI', st);
   await p.shot(path.join(OUT, 'plans-add-1728.png'));
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   const opened = [];
-  for (const btn of ['＋ 手動新增', '請 AI 排課表', '給 AI 的提示詞', '＋ 匯入課表']) {
+  for (const btn of ['自己加動作', '自己電腦上的 AI', '請 AI 排', '貼上我的課表']) {
     opened.push(await ev(async b => { await __t.click('＋ 新增課表'); await __t.click(b, __t.modal()); const all = document.querySelectorAll('#modal-root .modal'); const t = all.length + ':' + all[all.length - 1].querySelector('h2').textContent; all[all.length - 1].querySelector('.modal-x').click(); await __t.idle(200); return t + ':' + document.querySelectorAll('#modal-root .modal').length; }, btn));
   }
-  check('L3 each choice closes the chooser and opens its own dialog (one dialog at a time)', opened.join('|') === '1:手動新增課表:0|1:請 AI 排課表:0|1:給 AI 的提示詞:0|1:匯入課表:0', opened);
+  check('L3 each choice closes the chooser and opens its own dialog (one dialog at a time)', opened.join('|') === '1:手動新增課表:0|1:請 AI 排課表:0|1:請 AI 排：1 複製提示詞:0|1:貼上課表:0', opened);
 
   // ---------- M. 不必要的說明拿掉了 ----------
   const GONE = ['新增課表有三種方式', '每改一樣就會自動存起來', '開始做、休息結束、時間到的時候吹哨子', '自己的動作和影片筆記，加上', '選那一週裡的任何一天', '從空白開始，或複製一份', '還原時會把備份檔的內容加回來', '會顯示在訓練計劃的動作清單上面', '打勾的時候，下面改動作', '把表格填一填', '退後一點，讓全身都在畫面裡', '準備好就按開始', '示意照片來自公開的動作資料庫'];
