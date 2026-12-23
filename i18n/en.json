@@ -2093,5 +2093,11 @@
  "已停止": "Stopped",
  "改動作名稱": "Change exercise",
  "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
- "還沒有名稱": "No name yet"
+ "還沒有名稱": "No name yet",
+ "加筆記": "Add a note",
+ "用說的": "Say it",
+ "看影片": "View clip",
+ "等一下繼續": "Continue later",
+ "少休息 15 秒": "Rest 15 s less",
+ "{name}・第 {n} 組": "{name} · set {n}"
 }

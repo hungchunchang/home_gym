@@ -779,6 +779,17 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .sw-rec.on i { background: #e0443a; }
 .ac-view:has(.sw-row) .ac-lost { bottom: 4.4rem; }
 .sw-rec.live i::after { animation: blink 1s steps(2) infinite; }
+.vp-compact { position: relative; }
+.vp-compact:not(.in-modal) { background: none; box-shadow: none; overflow: visible; }
+.vp-compact:not(.in-modal) > .vp-stage { border-radius: var(--radius); }
+.vp-compact:not(.in-modal) > .vp-cap, .vp-compact .rs-keep, .vp-compact.in-modal > .rs-open { display: none; }
+.vp-compact.in-modal { box-shadow: none; }
+.rs-open { position: absolute; right: .75rem; bottom: .75rem; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .9rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.fr-num { display: flex; align-items: center; gap: .75rem; width: 100%; }
+.tr .fr-num > .rest-num.rest-num { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: clamp(4rem, 16vh, 6rem); }
+.fr-adj { flex: 0 0 auto; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.fr-stop { display: flex; gap: .75rem; }
+.fr-stop > .btn { flex: 1 1 0; min-width: 0; }
 .fr-name { display: flex; align-items: center; gap: .5rem; min-width: 0; text-align: left; }
 .fr-name b { font-size: 1.5rem; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
 .fr-edit { flex: 0 0 auto; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -3002,6 +3013,7 @@ en: {
 "找不到這段聲音的檔案": "Can't find this recording's file",
 "文字筆記": "Text note",
 "例如：右腳比較沒力，下次先做右邊；覺得可以加重量…": "For example: my right leg felt weaker, do the right side first next time; I think I can add weight…",
+"用說的": "Say it",
 "存好了": "Saved",
 "轉成的文字": "Transcript",
 "停止錄音": "Stop recording",
@@ -3649,6 +3661,8 @@ en: {
 "第 {0} 個動作": "Exercise {0}",
 "先停在這裡": "Pause here",
 "全部動作": "All exercises",
+"等一下繼續": "Continue later",
+"結束這次訓練": "End this workout",
 "鏡頭自動計次載入不了": "Auto count could not load",
 "這一組是哪個動作": "Which exercise was this set?",
 "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
@@ -3677,6 +3691,7 @@ en: {
 "YouTube・{min} 分鐘": "YouTube · {min} min",
 "{min} 分鐘": "{min} min",
 "跳過這個": "Skip this",
+"加筆記": "Add a note",
 "說一句": "Say something",
 "寫一句": "Write something",
 "{0}｜{name}": "{0} | {name}",
@@ -3695,6 +3710,8 @@ en: {
 "換到這個動作": "Go to this exercise",
 "結束今天的訓練": "End today's workout",
 "剛剛那一段沒有存起來：": "The last clip wasn't saved: ",
+"{name}・第 {n} 組": "{name} · set {n}",
+"看影片": "View clip",
 "剛剛・第 {n} 組": "Just now · set {n}",
 "上次・": "Last time · ",
 "左邊放什麼": "What to show on the left",
@@ -3719,7 +3736,7 @@ en: {
 "再做一組": "Another set",
 "再一組{name}": "Another set of {name}",
 "換下一個動作": "Next exercise",
-"結束這次訓練": "End this workout",
+"少休息 15 秒": "Rest 15 s less",
 "{name}｜每一組做了多少": "{name} | what you did in each set",
 "再多做一組": "One more set",
 "下一個動作": "Next exercise",
@@ -5099,6 +5116,7 @@ ja: {
 "找不到這段聲音的檔案": "この音声のファイルが見つかりません",
 "文字筆記": "テキストノート",
 "例如：右腳比較沒力，下次先做右邊；覺得可以加重量…": "例：右脚のほうが力が入りにくい。次は右側から。重さを足してもよさそう…",
+"用說的": "声で残す",
 "存好了": "保存しました",
 "轉成的文字": "文字起こし",
 "停止錄音": "録音を止める",
@@ -5746,6 +5764,8 @@ ja: {
 "第 {0} 個動作": "{0} つめの動作",
 "先停在這裡": "ここで中断",
 "全部動作": "すべての動作",
+"等一下繼續": "あとで続ける",
+"結束這次訓練": "このトレーニングを終える",
 "鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
 "這一組是哪個動作": "このセットはどの動作？",
 "沒有名稱的動作，錄的影片沒有留下": "名前のない動作の動画は残していません",
@@ -5774,6 +5794,7 @@ ja: {
 "YouTube・{min} 分鐘": "YouTube・{min} 分",
 "{min} 分鐘": "{min} 分",
 "跳過這個": "これをスキップ",
+"加筆記": "メモを追加",
 "說一句": "ひとこと話す",
 "寫一句": "ひとこと書く",
 "{0}｜{name}": "{0}｜{name}",
@@ -5792,6 +5813,8 @@ ja: {
 "換到這個動作": "この動作に移る",
 "結束今天的訓練": "今日のトレーニングを終える",
 "剛剛那一段沒有存起來：": "さっきの動画は保存されませんでした：",
+"{name}・第 {n} 組": "{name}・{n} セット目",
+"看影片": "動画を見る",
 "剛剛・第 {n} 組": "さっき・{n} セット目",
 "上次・": "前回・",
 "左邊放什麼": "左に表示するもの",
@@ -5816,7 +5839,7 @@ ja: {
 "再做一組": "もう 1 セット",
 "再一組{name}": "{name}をもう 1 セット",
 "換下一個動作": "次の動作へ",
-"結束這次訓練": "このトレーニングを終える",
+"少休息 15 秒": "休憩を 15 秒短く",
 "{name}｜每一組做了多少": "{name}｜各セットでやった量",
 "再多做一組": "もう 1 セット",
 "下一個動作": "次の動作",
@@ -11504,13 +11527,13 @@ const noteK = kind => h('span', { class: 'nt-k', 'aria-hidden': 'true' }, icon({
 const voiceOf = v => v.text ? h('div', { class: 'vc-box' }, VoiceClip(v.id, v.durationSec), h('p', { class: 'vc-text' }, v.text)) : VoiceClip(v.id, v.durationSec);   // 有轉成文字的：播放器底下就是那段文字
 
 /* 寫一則文字筆記（網頁自己的視窗）。回傳 { text }（存好了）、{ del: true }（按了刪除），或 null（取消） */
-function openTextNote({ title, value = '', canDelete = false }) {
+function openTextNote({ title, value = '', canDelete = false, say = false }) {   // say：下面多一顆「用說的」（回傳 { say: true }，由呼叫的人開錄音）
   return new Promise(res => {
     let out = null;
     const ta = h('textarea', { class: 'input', 'data-focus': '1', 'aria-label': $t('文字筆記'), maxlength: NOTE_MAX, style: 'min-height:9rem', placeholder: $t('例如：右腳比較沒力，下次先做右邊；覺得可以加重量…') });
     ta.value = value || '';
     const m = openModal({
-      title, body: ta, dismissable: false, onClose: () => res(out),
+      title, body: say ? h('div', { class: 'stack' }, ta, B('btn-line btn-lg nt-say', [icon('mic', 20, 2.5), $t('用說的')], () => { out = { say: true }; m.close(); })) : ta, dismissable: false, onClose: () => res(out),
       actions: [canDelete ? B('btn-ghost danger btn-lg', $t('刪除'), () => { out = { del: true }; m.close(); }) : B('btn-line btn-lg', $t('取消'), () => m.close()), h('span', { class: 'grow' }),
         B('btn-primary btn-lg', $t('存好了'), () => { out = { text: ta.value.trim() }; m.close(); })],
     });
@@ -11852,7 +11875,7 @@ function freeItem(log) {
   const prev = log.items[log.items.length - 1];
   return {
     exerciseId: FREE_UNKNOWN, name: $t('未辨識的動作 {n}', { n }), bodyParts: [], unnamed: n,
-    planned: { sets: 0, reps: 0, durationSec: null, perSide: false, weightKg: null, restSec: prev && prev.planned ? prev.planned.restSec : 90, note: '' },
+    planned: { sets: 0, reps: 0, durationSec: null, perSide: false, weightKg: null, restSec: prev && prev.planned ? prev.planned.restSec : (S.settings.freeRest || 90), note: '' },
     phase: 'ready', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: null, endedAt: null, done: false, skipped: false,
     sets: [], note: '', videoIds: [],
   };
@@ -14600,11 +14623,17 @@ function viewTrain(root, logId) {
   function topBar(label) {
     const wrapNow = cur().phase === 'wrap';
     return h('div', { class: 'tr-top' },
-      h('a', { class: 'tr-back', href: '#/' }, icon('left'), $t('先停在這裡')),
+      h('a', { class: 'tr-back', href: '#/', onclick: free ? e => { e.preventDefault(); stopAsk(); } : null }, icon('left'), $t('先停在這裡')),
       h('div', { class: 'tr-prog' },
         h('b', null, label),
         free ? null : h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === log.cursor && wrapNow) ? ' done' : i === log.cursor ? ' cur' : x.skipped ? ' skip' : '') }))),
         watchChip(), B('btn-ghost', $t('全部動作'), openMenu)));
+  }
+  /* 直接開始：「先停在這裡」先問，等一下繼續（回首頁）還是結束這次訓練 */
+  function stopAsk() {
+    const m = openModal({ title: $t('先停在這裡'), body: h('div', { class: 'fr-stop' },
+      B('btn-line btn-lg', $t('等一下繼續'), () => { m.close(); location.hash = '#/'; }),
+      B('btn-primary btn-lg', $t('結束這次訓練'), () => { m.close(); leaveItem(cur(), () => finishSession(true)); })) });
   }
   function drawItem() {
     const it = cur();
@@ -14912,12 +14941,19 @@ function viewTrain(root, logId) {
     const box = h('div', { class: 'nt-quick' });
     const paint = () => {
       const said = canRec(it) ? voicesIn(log.id, it.exerciseId).find(v => v.when === when) : null;
+      if (free) {   // 直接開始：一顆「加筆記」，打開可以打字，也可以按「用說的」
+        setKids(box, said ? [VoiceClip(said.id, said.durationSec, { mini: true }), said.text ? h('span', { class: 'nt-said-t' }, said.text) : null] : null,
+          B('btn-line', [icon('note', 20, 2.5), it.note ? $t('改筆記') : $t('加筆記')], write));
+        return;
+      }
       setKids(box, said ? [VoiceClip(said.id, said.durationSec, { mini: true }), said.text ? h('span', { class: 'nt-said-t' }, said.text) : null] : canRec(it) ? B('btn-line', [icon('mic', 20, 2.5), $t('說一句')], say) : null,
         B('btn-line', [icon('note', 20, 2.5), $t('寫一句')], write));
     };
     const write = async () => {
-      const r = await openTextNote({ title: $t('{0}｜{name}', { 0: it.note ? $t('改筆記') : $t('寫筆記'), name: it.name }), value: it.note || '', canDelete: !!it.note });
+      const sayToo = free && canRec(it) && !voicesIn(log.id, it.exerciseId).some(v => v.when === when);
+      const r = await openTextNote({ title: $t('{0}｜{name}', { 0: it.note ? $t('改筆記') : $t('寫筆記'), name: it.name }), value: it.note || '', canDelete: !!it.note, say: sayToo });
       if (!r) return;
+      if (r.say) { say(); return; }
       it.note = r.del ? '' : r.text;
       if (it.note) it.noteWhen = when; else delete it.noteWhen;
       save(); paint();
@@ -14989,14 +15025,20 @@ function viewTrain(root, logId) {
   }
   /* 「和上次比」：這個動作在以前的訓練裡錄的，最近的那一段 */
   const prevVid = it => videosOf(it.exerciseId).find(v => v.logId !== log.id) || null;
-  function clipMedia(it, c) {
+  function clipMedia(it, c, compact) {   // compact（直接開始的休息畫面）：框下面不放按鈕，右下角「看影片」開視窗才有（和上次比、慢動作、刪掉）
     const media = h('div', { class: 'tr-media' });
     if (c.gone) {   // 刪掉了：框裡換回這個動作平常的樣子，右邊不動
       if (!vp) { vp = VideoPanel(exOf(it), { simple: true }); vpFor = it; } else vp.refresh();
       addKids(media, vp.el); return media;
     }
     const stage = h('div', { class: 'vp-stage' }), cap = h('div', { class: 'vp-cap' }), prev = prevVid(it), ex = exOf(it), demo = ytDemo(ex);
-    addKids(media, h('div', { class: 'vp vp-simple' }, stage, cap));
+    const vpEl = h('div', { class: 'vp vp-simple' + (compact ? ' vp-compact' : '') }, stage, cap);
+    addKids(media, vpEl);
+    if (compact) vpEl.append(h('button', { class: 'rs-open', type: 'button', onclick: () => {
+      vpEl.classList.add('in-modal');
+      c.modal = openModal({ title: $t('{name}・第 {n} 組', { name: it.name, n: c.n }), wide: true, body: vpEl, onClose: () => { c.modal = null; vpEl.classList.remove('in-modal'); if (media.isConnected) media.append(vpEl); } });
+      vids.forEach(v => v.play().catch(() => {}));
+    } }, icon('cols', 20, 2.3), $t('看影片')));
     let vids = [], yd = null;   // yd：左邊放示範影片（YouTube）的時候那個框
     const mk = () => { const v = h('video', { playsinline: true, autoplay: true, loop: true, preload: 'auto' }); v.muted = true; v.playbackRate = c.slow ? .5 : 1; vids.push(v); return v; };
     const play = (v, u) => { if (!u) return; if (v.getAttribute('src') !== u) v.src = u; v.playbackRate = c.slow ? .5 : 1; v.play().catch(() => {}); };
@@ -15024,7 +15066,7 @@ function viewTrain(root, logId) {
       const on = (b, v) => { b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', String(!!v)); return b; };
       const cmpB = on(B('btn-line', [icon('cols', 20, 2.3), c.cmp ? $t('只看剛剛的') : demo ? $t('和示範比') : $t('和上次比')], () => { c.cmp = !c.cmp; paintStage(); paintActs(); }, { disabled: !prev && !demo }), c.cmp);
       const slowB = on(B('btn-line', [icon('slow', 20, 2.3), $t('慢動作')], () => { c.slow = !c.slow; vids.forEach(v => { v.playbackRate = c.slow ? .5 : 1; }); on(slowB, c.slow); }), c.slow);
-      const delB = B('btn-line', [icon('trash', 20, 2.3), $t('刪掉')], () => delClip(it, c), { disabled: !c.id });
+      const delB = B('btn-line', [icon('trash', 20, 2.3), $t('刪掉')], async () => { await delClip(it, c); if (c.gone && c.modal) c.modal.close(); }, { disabled: !c.id });
       const keepB = on(B((c.kept ? 'btn-line' : 'btn-primary') + ' rs-keep', [icon('check', 20, 3), c.kept ? $t('留下了') : $t('留下')], () => { c.kept = true; paintActs(); }, { disabled: !c.id }), c.kept);
       setKids(cap, h('div', { class: 'rs-acts' }, cmpB, slowB, h('span', { class: 'sp' }), delB, keepB));
     };
@@ -15086,16 +15128,16 @@ function viewTrain(root, logId) {
     elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet }, it.unnamed ? $t('再做一組') : $t('再一組{name}', { name: it.name }));
     const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
     const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: () => leaveItem(it, nextFree) }, $t('換下一個動作')));
-    const links = h('div', { class: 'tr-links' },
-      B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)),
-      B('btn-ghost', $t('結束這次訓練'), () => leaveItem(it, () => finishSession(true))));
+    /* 倒數旁邊的減號、加號：一次 15 秒，調過就記成直接開始的休息時間 */
+    const adj = d => h('button', { class: 'fr-adj', type: 'button', 'aria-label': d < 0 ? $t('少休息 15 秒') : $t('多休息 15 秒'), onclick: () => freeRestAdj(it, d) }, icon(d < 0 ? 'minus' : 'plus', 24, 2.6));
+    const numRow = h('div', { class: 'fr-num' }, elRestNum, adj(-15), adj(15));
     if (!c) setKids(root, h('div', { class: 'tr' }, topBar(where()),
-      h('div', { class: 'tr-rest' }, nameRow, elRestTitle, elRestNum, h('div', { class: 'rest-bar' }, elRestBar), card, row, links)));
+      h('div', { class: 'tr-rest' }, nameRow, elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar), card, row)));
     else {   // 這一組有錄：左邊重播剛剛那一段，跟照課表的休息畫面一樣
-      const top = h('div', { class: 'rs-top' }, nameRow, card, h('div', { class: 'rs-sp' }), elRestTitle, elRestNum, h('div', { class: 'rest-bar' }, elRestBar));
-      const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, links);
+      const top = h('div', { class: 'rs-top' }, nameRow, card, h('div', { class: 'rs-sp' }), elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar));
+      const panel = h('div', { class: 'tr-panel rs-pin' }, top, row);
       pinPanel(top, panel);
-      setKids(root, h('div', { class: 'tr' }, topBar(where()), h('div', { class: 'tr-split' }, clipMedia(it, c), panel)));
+      setKids(root, h('div', { class: 'tr' }, topBar(where()), h('div', { class: 'tr-split' }, clipMedia(it, c, true), panel)));
     }
     paintRec = () => {};
     if (!modalStack.length) elRestBtn.focus({ preventScroll: true });
@@ -15180,6 +15222,13 @@ function viewTrain(root, logId) {
         else { const nxt = nextIndex(); it.done = true; it.restEndsAt = null; log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); if (cur().phase !== 'set' && !cur().follow) startSet(true); }
       }
     }
+  }
+  function freeRestAdj(it, d) {
+    const left = Math.max(0, (it.restEndsAt || 0) - Date.now()), total = Math.max(15, Math.min(900, (it.restTotal || 90) + d));
+    if (total === it.restTotal) return;
+    it.restEndsAt = Date.now() + Math.max(0, left + (total - it.restTotal) * 1000); it.restTotal = total; it.planned.restSec = total;
+    S.settings.freeRest = total; saveSettings();
+    lastRemain = null; lastBeep = null; restGo = false; save(); tick();
   }
   function moreRest(it) { it.restEndsAt = Math.max(Date.now(), it.restEndsAt || 0) + 15000; it.restTotal = Math.max(15, Math.ceil((it.restEndsAt - Date.now()) / 1000)); lastRemain = null; lastBeep = null; restGo = false; save(); if (it.phase === 'wrap' && !elRestNum) drawItem(); tick(); }
   function startSet(quiet) {   // quiet === true：休息倒數完自己開始的（哨子已經吹過了，不再吹一次）；按按鈕的時候 quiet 是點擊事件
