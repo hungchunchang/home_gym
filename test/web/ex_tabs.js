@@ -190,7 +190,7 @@ const SEED = async P => {
   r = await ev(async () => { await __pick('加備註'); const m = __t.modal(); m.querySelector('input').value = '教練在旁邊'; await __t.click('存好了', m); await __t.until(() => !__t.modal(), 2000); await __t.frames(2); return __ex(); });
   check('X18 加備註: the note shows in the list and under the frame', r.list.rows.find(x => x[0] === 'video')[2] === '訓練時・教練在旁邊' && r.src[1] === '訓練時・教練在旁邊', r);
   r = await ev(async id => { await __row('第 1 組後'); document.querySelector('#main .ex-pane:not([hidden]) .ex-acts .mm-btn').click(); await __t.frames(2); await __pick('刪除這段聲音');
-    const m = __t.modal(), t = m.querySelector('h2').textContent; await __t.click('刪除', m); await __t.until(() => !S.videos.has(id), 3000); await __t.frames(3); return { t, gone: !S.videos.has(id), blob: await DB.has('blobs', id), ex: __ex() }; }, ids.voice);
+    const m = __t.modal(), t = m.querySelector('h2').textContent; await __t.click('刪除', m); await __t.until(() => !S.videos.has(id) && __ex().tabs[1] === '我的筆記 5', 3000); await __t.frames(3); return { t, gone: !S.videos.has(id), blob: await DB.has('blobs', id), ex: __ex() }; }, ids.voice);
   check('X19 刪除這段聲音 asks in the page\'s own window, then removes it (and its sound); 我的筆記 5', r.t === '刪除這段聲音？' && r.gone && !r.blob && r.ex.tabs[1] === '我的筆記 5' && r.ex.alerts === 0, r);
 
   // 右上角「⋯」
