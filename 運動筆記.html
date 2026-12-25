@@ -2426,6 +2426,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
 .modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
+.modal-foot.rl-keep { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 14rem)); justify-content: end; }
 .rl-making { display: grid; grid-template-columns: minmax(0, 12rem); justify-content: center; gap: 1rem; padding: .5rem 0 1rem; }
 .rl-bar { height: .6rem; border-radius: 99px; background: var(--line); overflow: hidden; } .rl-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; }
 .rl-pct { text-align: center; font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -2448,6 +2449,9 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-foot.rl-foot3 { grid-template-columns: 1fr; gap: .5rem; } .modal-foot.rl-foot3 .btn:first-child { order: 3; } .modal-foot.rl-foot3 .btn:last-child { order: -1; }
   .modal-foot.rl-foot1 { grid-template-columns: 1fr; }
+  /* 重看當日影片：按鈕同一排，整支直式影片（和播放鍵）不用捲就看得到 */
+  .modal-foot.rl-keep { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .5rem; } .modal-foot.rl-keep .btn { padding-left: .3rem; padding-right: .3rem; font-size: .95rem; line-height: 1.2; text-wrap: balance; }
+  .modal-body:has(+ .rl-keep) .vp-stage.fit { width: min(100%, calc((100dvh - 14rem) * var(--far, .5625))); max-height: none; margin-inline: auto; }
 }
 </style>
 </head>
@@ -3044,10 +3048,11 @@ en: {
 "{name}錄的": "By {name}",
 "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet",
 "影片沒有做成功：": "The video couldn't be made: ",
-"重做": "Redo",
+"已留在 {date} 的紀錄": "Kept in your records for {date}",
+"沒辦法分享：": "Couldn't share: ",
 "存到這台裝置": "Save to this device",
 "分享": "Share",
-"沒辦法分享：": "Couldn't share: ",
+"重做": "Redo",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "Can't write to the video folder; this clip is kept in the browser for now",
 "要把這段設為「主要影片」嗎？": "Make this the main video?",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "The main video is the one that plays by default.\nOlder videos aren't deleted; you can switch back any time.",
@@ -5252,10 +5257,11 @@ ja: {
 "{name}錄的": "{name}が撮影",
 "影片還在{name}的裝置上，還沒傳上雲端": "動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
 "影片沒有做成功：": "動画を作れませんでした：",
-"重做": "作り直す",
+"已留在 {date} 的紀錄": "{date}の記録に残しました",
+"沒辦法分享：": "共有できませんでした：",
 "存到這台裝置": "この端末に保存",
 "分享": "共有",
-"沒辦法分享：": "共有できませんでした：",
+"重做": "作り直す",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "動画フォルダーに書き込めないため、この動画はひとまずブラウザーに保存します",
 "要把這段設為「主要影片」嗎？": "この動画を「メイン動画」にしますか？",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "メイン動画は、ふだん最初に再生される動画です。\n古い動画は削除されず、いつでも切り替えられます。",
@@ -8947,8 +8953,8 @@ async function vdirSyncRun(say) {
   if (vdir.state !== 'ok') return out;
   const dir = vdir.h, data = await fsData(dir), theirs = new Map(((data && data.videos) || []).filter(v => v && v.id && v.file).map(v => [v.id, v])), touched = new Set();
   for (const v of theirs.values()) {
-    if (S.videos.has(v.id) || vdir.dropped.has(v.id) || !(isRefl(v) ? S.logs.has(v.logId) : S.exercises.has(v.exerciseId)) || !await fsHas(dir, v.file)) continue;
-    await DB.put('videos', v); S.videos.set(v.id, v); if (!isRefl(v) && !isVoice(v)) touched.add(v.exerciseId); out.adopted++;
+    if (S.videos.has(v.id) || vdir.dropped.has(v.id) || !(isReel(v) ? isYmd(v.date) : isRefl(v) ? S.logs.has(v.logId) : S.exercises.has(v.exerciseId)) || !await fsHas(dir, v.file)) continue;
+    await DB.put('videos', v); S.videos.set(v.id, v); if (!isRefl(v) && !isReel(v) && !isVoice(v)) touched.add(v.exerciseId); out.adopted++;
   }
   for (const id of touched) {   // 認回來的影片：原本沒有主要影片的動作，照資料夾裡記的那一段
     const ex = S.exercises.get(id), was = ((data.exercises || []).find(e => e && e.id === id) || {}).primaryVideoId;
@@ -8962,7 +8968,7 @@ async function vdirSyncRun(say) {
     if (say) say($t('正在把影片搬進資料夾… {0} / {mine}', { 0: i + 1, mine: mine.length }));
     const same = theirs.get(v.id);
     let file = same && same.size === blob.size && await fsHas(dir, same.file) ? same.file : null;   // 資料夾裡本來就有這一段：不用再寫一次
-    if (!file) { file = await fsNewPath(dir, isRefl(v) ? REFL_DIR : S.exercises.get(v.exerciseId), v.recordedAt, v.mime); await fsWrite(dir, file, blob); }
+    if (!file) { file = await fsNewPath(dir, isReel(v) ? REEL_DIR : isRefl(v) ? REFL_DIR : S.exercises.get(v.exerciseId), v.recordedAt, v.mime); await fsWrite(dir, file, blob); }
     v.file = file; await DB.put('videos', v); await DB.del('blobs', v.id); out.moved++;
   }
   await vdirSave();
@@ -11209,7 +11215,8 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
 
 /* ---------- 挑片段的視窗 ---------- */
 const reelTitle = who => who ? $t('{name}的當日影片', { name: personName(who) || $t('學生') }) : $t('當日影片');
-async function openDayReel(date, keep = null, who = null) {
+/* was：「重做」的時候，剛剛做好、已經留在那一天的那一支；新的做好了才換掉它 */
+async function openDayReel(date, keep = null, who = null, was = null) {
   const items = keep || reelItems(date, who);
   if (!items.length) return;
   if (!reelOk()) { toast($t('這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari'), 'err', 6000); return; }
@@ -11219,7 +11226,7 @@ async function openDayReel(date, keep = null, who = null) {
       const on = items.filter(x => x.on && x.url);
       if (!on.length) { toast($t('至少要放一段影片'), 'err'); return; }
       m.close();
-      reelRun(date, items, who);
+      reelRun(date, items, who, was);
     })] });
   m.foot.classList.add('rl-foot'); eqFit(m.foot);
 }
@@ -11281,7 +11288,7 @@ function reelRow(x) {
   return { el, drop: () => { token++; reelDrop(probe); probe = null; } };
 }
 /* ---------- 做影片中 → 做好了 ---------- */
-async function reelRun(date, items, who = null) {
+async function reelRun(date, items, who = null, was = null) {
   const on = items.filter(x => x.on && x.url);
   const sm = reelSummary(date, who);
   const info = { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: on.filter(x => x.best).length };
@@ -11298,7 +11305,17 @@ async function reelRun(date, items, who = null) {
   finally { try { if (wake) wake.release(); } catch (e) { /* 沒關係 */ } }
   m.close();
   if (!out || stopped) return;
-  reelDone(date, items, out, info, who);
+  let kept = null;
+  if (!who) {   // 自己的：做好就留在紀錄那一天；存不下的話還是可以存到裝置、分享
+    try {
+      const shot = out.shots[1] || out.shots[0];
+      kept = await addVideo(null, out.blob, { source: 'reel', kind: 'reel', date, probe: { thumb: await cvThumb(shot && shot.src), duration: out.duration } });
+      if (was) await deleteVideo(was);
+      toast($t('已留在 {date} 的紀錄', { date: reelDateTxt(date) }));
+    } catch (e) { console.error(e); toast(storageErrText(e), 'err', 8000); }
+    reelPaint();
+  }
+  reelDone(date, items, out, info, who, kept ? kept.id : was);
 }
 /* 教練做好的：傳給學生（D52，跟教練傳的影片一樣：只有學生和這位教練看得到、算教練的空間、教練刪得掉） */
 async function reelSend(stu, date, out) {
@@ -11309,10 +11326,52 @@ async function reelSend(stu, date, out) {
   const hit = cloud.cache.get(stu); if (hit) { hit.coachv = hit.coachv || new Map(); hit.coachv.set(v.id, v); }
   return v;
 }
-function reelDone(date, items, out, info, who = null) {
-  const url = URL.createObjectURL(out.blob), ext = /mp4/.test(out.mime) ? 'mp4' : 'webm';
-  const name = `HomeGym-${date}.${ext}`, file = typeof File !== 'undefined' ? new File([out.blob], name, { type: out.mime }) : null;
-  const canShare = !!(file && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
+/* 存檔、分享用的檔案；canShare：這個瀏覽器可以分享影片檔 */
+function reelFile(blob, date, mime) {
+  const name = `HomeGym-${date}.${extOf(mime)}`, file = typeof File !== 'undefined' ? new File([blob], name, { type: mime }) : null;
+  return { name, file, canShare: !!(file && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })()) };
+}
+const reelShare = async file => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } };
+/* 留在那一天的當日影片：每一支一張卡片（紀錄頁那一天、練完的畫面），點了重看 */
+const reelBoxes = new Set();
+function reelBox(date) {
+  const el = h('div', { class: 'rl-cards' });
+  el._paint = () => {
+    const vs = reelsOf(date); el.hidden = !vs.length;
+    setKids(el, vs.map(v => h('button', { class: 'rl-card', type: 'button', onclick: () => openMyReel(v.id) },
+      h('span', { class: 'nt-th' }, v.thumb ? h('img', { src: v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), v.durationSec ? h('em', null, fmtClock(v.durationSec)) : null),
+      h('span', { class: 'rl-card-t' }, h('b', null, $t('當日影片')), h('span', { class: 'muted' }, fmtDate(date) + (vs.length > 1 ? ' ' + fmtTime(v.recordedAt) : ''))))));
+  };
+  el._paint(); reelBoxes.add(el);
+  return el;
+}
+function reelPaint() { for (const el of [...reelBoxes]) if (el.isConnected) el._paint(); else reelBoxes.delete(el); }
+/* 重看：刪除｜存到這台裝置｜分享。檔案先拿好（可能在雲端），按了分享才來得及叫出系統的分享（按下去之後不能等太久） */
+async function openMyReel(id) {
+  const v = S.videos.get(id); if (!v) return;
+  const url = await videoUrl(id), vid = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, 'aria-label': $t('當日影片') });
+  vid.addEventListener('loadedmetadata', () => { if (!isFinite(vid.duration)) fixInfDuration(vid); }, { once: true });
+  if (url) vid.src = url;
+  let f = null;
+  const probe = reelFile(new Blob(['0'], { type: v.mime }), v.date, v.mime);
+  const save = B(probe.canShare ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || f.blob, f.name), { disabled: true });
+  const share = probe.canShare ? B('btn-primary btn-lg', $t('分享'), () => reelShare(f.file), { disabled: true }) : null;
+  const del = async () => {
+    if (!await confirmDialog({ title: $t('刪除這段影片？'), message: fmtDateLong(v.date), okText: $t('刪除'), danger: true })) return;
+    if (!await vdirNeed([v])) return;
+    await deleteVideo(id); m.close(); toast($t('已刪除')); reelPaint();
+  };
+  const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: $t('當日影片'), recordedAt: fmtDate(v.date) }), wide: true,
+    body: url ? vpFit(vid) : h('div', { class: 'vp-stage' }, videoGone(v, () => { m.close(); openMyReel(id); })),
+    actions: [B('btn-ghost danger btn-lg', $t('刪除'), del), save, share], onClose: () => { try { vid.pause(); } catch (e) { /* ignore */ } } });
+  m.foot.classList.add('rl-keep'); m.foot.style.setProperty('--n', share ? 3 : 2);
+  const blob = url ? await videoFile(id) : null;
+  if (!blob) return;
+  f = { blob, ...reelFile(blob, v.date, v.mime) };
+  save.disabled = false; if (share) share.disabled = !f.canShare;
+}
+function reelDone(date, items, out, info, who = null, kept = null) {
+  const url = URL.createObjectURL(out.blob), { name, file, canShare } = reelFile(out.blob, date, out.mime);
   const vid = h('video', { src: url, controls: true, playsinline: '', preload: 'metadata', 'aria-label': $t('當日影片') });
   const marks = out.shots.map((s, i) => h('button', { type: 'button', 'aria-label': fmtClock(s.at), onclick: () => { vid.currentTime = s.at + .05; vid.play().catch(() => {}); } },
     h('div', { class: 'rl-frame' }, s.src ? h('img', { class: 'fg', src: s.src, alt: '' }) : null), h('div', { class: 't' }, fmtClock(s.at))));
@@ -11328,9 +11387,9 @@ function reelDone(date, items, out, info, who = null) {
   const sendBtn = who ? B('btn-primary btn-lg', $t('傳給{name}', { name: stuName }), send) : null;
   const m = openModal({ title: reelTitle(who), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
     body: h('div', { class: 'rl-done' }, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
-    actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who); }),
+    actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
-      sendBtn || (canShare ? B('btn-primary btn-lg', $t('分享'), async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } }) : null)] });
+      sendBtn || (canShare ? B('btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null)] });
   m.foot.classList.add(sendBtn || canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
@@ -11338,12 +11397,16 @@ function reelDone(date, items, out, info, who = null) {
 const REFL_DIR = { name: $t('心得') };
 const isRefl = v => !!v && v.kind === 'reflection';
 const reflOf = logId => [...S.videos.values()].filter(v => isRefl(v) && v.logId === logId).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))[0] || null;
-async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null, kind = null, when = null, text = '' } = {}) {   // text：聲音筆記轉成的文字
+/* 自己做的當日影片（kind: 'reel'）：不屬於哪一個動作，用 date（那一天）找；檔案跟其他影片放在一樣的地方（這台裝置、影片資料夾的「當日影片」、雲端），紀錄頁那一天隨時可以重看 */
+const REEL_DIR = { name: $t('當日影片') };
+const isReel = v => !!v && v.kind === 'reel';
+const reelsOf = date => [...S.videos.values()].filter(v => isReel(v) && v.date === date).sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
+async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null, kind = null, when = null, text = '', date = null } = {}) {   // text：聲音筆記轉成的文字
   const voice = /^audio\//.test(blob.type || ''), id = uid(voice ? 'voi' : 'vid'), at = recordedAt || nowISO();   // when：訓練時錄的聲音是第幾組做完之後（'end' 是這個動作做完的時候）
   let file = null;
   if (vdir.state === 'ok') {   // 有資料夾：直接存成裡面的檔案；寫不進去的話先存在瀏覽器裡，下次整理資料夾時再搬
     let path = null;
-    try { path = await fsNewPath(vdir.h, ex || REFL_DIR, at, blob.type); await fsWrite(vdir.h, path, blob); file = path; }
+    try { path = await fsNewPath(vdir.h, ex || (kind === 'reel' ? REEL_DIR : REFL_DIR), at, blob.type); await fsWrite(vdir.h, path, blob); file = path; }
     catch (e) { console.error(e); if (path) await fsRemove(vdir.h, path).catch(() => {}); toast($t('沒辦法寫進影片資料夾，這一段先存在瀏覽器裡'), 'err', 6000); }
   }
   if (!file) await DB.put('blobs', blob, id);
@@ -11353,6 +11416,7 @@ async function addVideo(ex, blob, { source, durationSec = null, logId = null, re
     durationSec: durationSec != null ? durationSec : (probe.duration ? Math.round(probe.duration) : null), logId, label: '', thumb: probe.thumb,
   };
   if (kind) meta.kind = kind;
+  if (date) meta.date = date;
   if (when != null) meta.when = when;
   if (text) meta.text = text;
   if (file) meta.file = file;
@@ -16407,7 +16471,7 @@ function viewTrain(root, logId) {
       h('div', { class: 'tiles' },
         Tile($t('訓練時間'), fmtSpan(dur)), Tile($t('完成的動作'), `${did.length} / ${log.items.length}`, $t('個')),
         Tile($t('總組數'), sum(log.items.map(i => i.sets.length)), $t('組')), Tile($t('影片和筆記'), sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), $t('則'))),
-      reelItems(log.date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
+      reelBox(log.date), reelItems(log.date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
       h('div', { class: 'card sec' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, (log.free || noPlan(log)) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         (it.videoIds || []).filter(id => S.videos.has(id)).map((id, k) => B('btn-soft btn-sm', [playIcon(14), c.vid > 1 ? $t('看影片 {0}', { 0: k + 1 }) : $t('看影片')], () => openVideoModal(id))), c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
@@ -17191,7 +17255,7 @@ function viewStats(root) {
       }
       const byCoach = [...new Set(work.filter(l => l.coach).map(logCoachName))];   // 教練幫忙記的（D48）：標題下面那一行後面標出來
       setKids(head, big('', title, byCoach.length ? [sub, ' ', ...byCoach.map(n => h('span', { class: 'badge blue' }, $t('{name}記的', { name: n })))] : sub), coachLogRow(date, work),
-        reelCards(date), !ro && reelItems(date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(date))) : null);
+        reelCards(date), ro ? null : reelBox(date), !ro && reelItems(date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(date))) : null);
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
       const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
       const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,
@@ -17690,7 +17754,7 @@ function viewStats(root) {
       if ((kg == null || kg < 20 || kg > 400) && (f == null || f < 2 || f > 70)) { toast($t('體重或體脂至少要填一項'), 'err'); return; }
       if (kg != null && (kg < 20 || kg > 400)) { toast($t('體重的數字不對'), 'err'); return; }
       if (f != null && (f < 2 || f > 70)) { toast($t('體脂的數字不對'), 'err'); return; }
-      await bodyPut({ v: 1, items: [...all.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
+      await bodyPut({ v: 1, items: [...S.body.items.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
       draw();
     };
     const entry = h('div', { class: 'card body-in' },

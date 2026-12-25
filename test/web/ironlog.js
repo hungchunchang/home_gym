@@ -110,7 +110,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     let b = await p.ev(async () => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: null }); await __t.go('#/stats'); await __t.idle(300); [...document.querySelectorAll('.runit button')].find(x => __x(x) === '身體').click(); await __t.idle(300); return null; });
     b = await view();
     check('B1 紀錄頁「看什麼」多「身體」；還沒有紀錄', b.segs.includes('身體') && b.h === '還沒有身體紀錄' && !b.rows.length, b);
-    const put = (d, k, f) => p.ev(async (d, k, f) => { const q = s => document.querySelector(s); const [di, ki, fi] = q('.body-in').querySelectorAll('input'); di.value = d; ki.value = k; fi.value = f; [...q('.body-in').querySelectorAll('button')].find(x => __x(x) === '記下來').click(); await __t.idle(250); }, d, k, f);
+    const put = (d, k, f) => p.ev(async (d, k, f) => { const q = s => document.querySelector(s), form = q('.body-in'); const [di, ki, fi] = q('.body-in').querySelectorAll('input'); di.value = d; ki.value = k; fi.value = f; [...q('.body-in').querySelectorAll('button')].find(x => __x(x) === '記下來').click(); if (k || f) await __t.until(() => !form.isConnected, 8000); await __t.idle(250); }, d, k, f);
     const D = await p.ev(() => [ymd(addDays(new Date(), -6)), ymd(addDays(new Date(), -3)), ymd()]);
     await put(D[0], '72.4', '24.1'); await put(D[1], '71.6', ''); await put(D[2], '70.9', '23.5');
     b = await view();
@@ -119,7 +119,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     check('B3 同一天再記一次就換掉那一天的', b.rows.length === 3 && eq(b.rows[1].slice(1), ['71.5 公斤', '23.9 %']), b.rows);
     await put(D[2], '', ''); b = await view();
     check('B4 兩個都沒填：不存', b.store.length === 3, b.store);
-    await p.ev(async () => { document.querySelectorAll('.body-del')[2].click(); await __t.idle(200); [...__t.modal().querySelectorAll('button')].find(x => __x(x) === '刪掉').click(); await __t.idle(300); }); b = await view();
+    await p.ev(async () => { const form = document.querySelector('.body-in'); document.querySelectorAll('.body-del')[2].click(); await __t.idle(200); [...__t.modal().querySelectorAll('button')].find(x => __x(x) === '刪掉').click(); await __t.until(() => !form.isConnected, 8000); await __t.idle(300); }); b = await view();
     check('B5 ✕ 問過再刪掉那一筆', b.rows.length === 2 && b.store.every(x => x.at !== D[0]), b.rows);
     const kv = await p.ev(async () => { await new Promise(r => setTimeout(r, 300)); return DB.get('kv', 'body'); });
     check('B6 存在這台裝置（kv 的 body），一天一筆、公斤', kv && kv.v === 1 && kv.items.length === 2 && kv.items[1].kg === 70.9 && kv.items[1].fat === 23.5, kv);
