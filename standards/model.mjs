@@ -5,7 +5,7 @@ const R = Math.PI / 180;
 export const HEIGHT_RATIO = { thigh: 0.245, shank: 0.246, trunk: 0.288, foot: 0.152 }; // 占身高的比例
 const MASS = { hat: 0.678, thigh: 0.2, shank: 0.093, foot: 0.029 };
 const COM = { hat: 0.626, thigh: 0.433, shank: 0.433 };
-const MID = 0.25; // 腳踝到腳掌中間的水平距離，占腳長
+export const MID = 0.25; // 腳踝到腳掌中間的水平距離，占腳長
 
 export const fromHeight = h => Object.fromEntries(Object.entries(HEIGHT_RATIO).map(([k, v]) => [k, v * h]));
 

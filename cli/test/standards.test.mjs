@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { load, problems } from '../../standards/check.mjs';
 import { overview } from '../../standards/build.mjs';
 import { fromHeight, squatLean, splitStep, benchGrip } from '../../standards/model.mjs';
+import { POSES, GENERAL, SQUAT_LOAD, fullBody, angle } from '../../standards/poses.mjs';
+import { PAGE, blockSpan, blockText } from '../../standards/embed.mjs';
 
 test('動作標準：格式、出處、打分數的條件都對', () => assert.deepEqual(problems(load()), []));
 
@@ -33,4 +35,26 @@ test('深蹲前傾的公式：跟身高無關、大腿長或腳踝緊會更前�
 test('前後腳距離、握距', () => {
   assert.deepEqual(splitStep(80), { min: 80, max: 96, std: 80 });
   assert.deepEqual(benchGrip(40), { min: 40, max: 60 });
+});
+
+test('動作標準：網頁裡的 const STD 是最新的（改完要跑 node standards/embed.mjs）', () => {
+  const html = readFileSync(PAGE, 'utf8'), [i, j] = blockSpan(html);
+  assert.ok(html.slice(i, j) === blockText());
+});
+
+test('姿勢圖：每個動作都有，畫出來的角度在標準裡面，腳和身體不會跑到地面下', () => {
+  const tall = fullBody({ thigh: 48, shank: 44, trunk: 47, shoulders: 42, ankle: 28 });
+  for (const m of load().moves) for (const b of [GENERAL, tall]) {
+    const p = POSES[m.id](b), at = `${m.id}`;
+    for (const c of m.checks.filter(c => c.unit === 'deg' && !c.personal)) for (const k of p.marks.filter(k => k.id === c.id)) {
+      const v = angle(k.from, k.at, k.to);
+      assert.ok(v >= (c.min ?? 0) - 0.5 && v <= (c.max ?? 180) + 0.5, `${at} ${c.id} 畫成 ${v}`);
+    }
+    for (const [k, q] of Object.entries(p)) if (!['marks', 'grip', 'bench'].includes(k) && Array.isArray(q)) assert.ok(Number.isFinite(q[0]) && q[1] >= -4, `${at} ${k} ${q}`);
+  }
+});
+
+test('深蹲的圖：重心公式算的上身角度就是圖上的角度', () => {
+  const p = POSES.squat(GENERAL), k = p.marks.find(x => x.id === 'lean');
+  assert.ok(Math.abs(angle(k.from, k.at, k.to) - squatLean(GENERAL, GENERAL.ankle, SQUAT_LOAD).trunk) < 0.01);
 });
