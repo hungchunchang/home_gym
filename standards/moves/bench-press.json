@@ -1,0 +1,60 @@
+{
+ "id": "bench-press",
+ "order": 8,
+ "zh": "臥推",
+ "en": "Bench press",
+ "keys": [
+  "ex_39a19ae274"
+ ],
+ "camera": null,
+ "checks": [
+  {
+   "id": "grip",
+   "zh": "握距是肩寬的",
+   "at": "setup",
+   "unit": "ratio",
+   "min": 1,
+   "max": 1.5,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "noteboom2024",
+     "says": "握距超過 1.5 倍肩寬，肩關節和肩鎖關節的力會變大；肩峰下疼痛的人也要避開剛好 1 倍"
+    }
+   ],
+   "personal": {
+    "fn": "benchGrip",
+    "inputs": [
+     "shoulders"
+    ],
+    "ok": true,
+    "why": "兩邊肩峰的距離直接乘以研究用的比例"
+   }
+  }
+ ],
+ "teach": [
+  {
+   "zh": "肩胛骨往後夾。",
+   "refs": [
+    {
+     "src": "noteboom2024",
+     "says": "肩胛後夾時，肩關節的壓力、往後的剪力和旋轉肌出力都比較小"
+    }
+   ]
+  },
+  {
+   "zh": "握得越窄，手肘自然越靠近身體。",
+   "refs": [
+    {
+     "src": "larsen2021",
+     "says": "最低點時，窄握的上臂外展角度比中、寬握小"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "躺著、又有槓片擋住，手機鏡頭量不準，所以不打分數。",
+  "肩膀的力是電腦模型用空槓算的，不能證明哪一種握距比較不會受傷。"
+ ]
+}

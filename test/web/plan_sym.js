@@ -42,7 +42,7 @@ const HELP = () => {
     return { fits: r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5, innerX: b ? b.scrollWidth - b.clientWidth : 0, box: [r.left, r.top, r.width, r.height].map(Math.round) }; };
   window.__closeAll = async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); };
   window.__aip = () => { const m = __t.modal(); return m && m.querySelector('.aip'); };
-  window.__add = async () => { await __closeAll(); openAddPlan({ date: null }); await __t.until(() => __t.modal()); await __t.idle(250); await __t.frames(2); };
+  window.__add = async () => { await __closeAll(); openAddPlan({ date: null }); await __t.until(() => __t.modal()); await __t.idle(250); const lk = __t.find('連接 AI', __t.modal()); if (lk && lk.getClientRects().length) { lk.click(); await __t.idle(200); } await __t.frames(2); };
   /* 這個畫面上所有看得到的按鈕、連結按鈕：字掉到只剩一個字、或擠成三行以上的 */
   window.__ragged = root => { const out = []; for (const b of root.querySelectorAll('.btn, .aip-app, button.date-link')) { if (!vis(b)) continue; const n = __lines(b); if (n >= 3 || (n >= 2 && __orphan(b))) out.push(b.textContent.trim() + ':' + n); } return out; };
   /* 一行標籤（way-row strong、set-line .label…）擠成三行以上、或只剩一個字 */
@@ -147,11 +147,11 @@ const steady = (p) => p.ev(async () => { const fr = () => new Promise(r => reque
     await A.ev(async () => { __t.modal().querySelector('.modal-foot .btn').click(); await __t.until(() => document.querySelectorAll('#modal-root .modal').length === 2); await __t.idle(250); });
     await shots('assign', dlgM);
     // ---------- 其他方式打開的視窗 ----------
-    const way = async (row, k, name) => { await A.ev(async (row, k) => { await __add(); document.querySelectorAll('.way-row')[row].querySelectorAll('button')[k].click(); await __t.until(() => __t.modal() && !__t.modal().querySelector('.aip')); await __t.idle(300); }, row, k); await shots(name, dlgM); };
-    await way(1, 0, 'new-plan');
-    await way(2, 0, 'local-ai');
-    await way(3, 0, 'prompt');
-    await way(3, 1, 'import');
+    const way = async (sel, k, name) => { await A.ev(async (sel, k) => { await __add(); [...document.querySelectorAll(sel)].filter(b => b.getClientRects().length).at(k).click(); await __t.until(() => __t.modal() && !__t.modal().querySelector('.aip')); await __t.idle(300); }, sel, k); await shots(name, dlgM); };
+    await way('.add-way', 2, 'new-plan');
+    await way('.way-row button', -1, 'local-ai');
+    await way('.add-way', 1, 'prompt');
+    await way('.add-way', 0, 'import');
     await A.ev(async () => { __t.modal().querySelectorAll('.modal-foot .btn')[1].click(); await __t.until(() => __t.modal().querySelector('.msg-ok')); await __t.idle(250); });
     await shots('import-checked', dlgM);
     await A.ev(() => __closeAll());

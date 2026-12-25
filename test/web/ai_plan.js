@@ -55,7 +55,7 @@ const HELP = () => {
       reads: vis(m.querySelector('.aip-reads')) ? [...m.querySelectorAll('.aip-reads dt')].map((dt, i) => dt.textContent + '=' + m.querySelectorAll('.aip-reads dd')[i].textContent) : null,
       readsS: vis(m.querySelector('.aip-reads-s')) ? m.querySelector('.aip-reads-s').textContent : null,
       other: m.querySelector('.aip-other h3') ? m.querySelector('.aip-other h3').textContent : null,
-      ways: [...m.querySelectorAll('.way-row')].map(w => w.querySelector('strong').textContent + '=' + [...w.querySelectorAll('button')].map(b => b.textContent).join('|')),
+      ways: [...m.querySelectorAll('.way-row')].filter(w => !w.hidden).map(w => w.querySelector('strong').textContent + '=' + [...w.querySelectorAll('button')].map(b => b.textContent).join('|')),
       miss: m.querySelector('.aip-miss') ? { h: m.querySelector('.aip-miss h3').textContent, btn: (m.querySelector('.aip-miss .btn') || {}).textContent || null, rows: [...m.querySelectorAll('.aip-miss li')].map(li => li.querySelector('b').textContent + '=' + li.querySelector('span').textContent) } : null,
       plan: m.querySelector('.aip-plan') ? { title: m.querySelector('.aip-plan-h b').textContent, badge: (m.querySelector('.aip-plan-h .badge') || {}).textContent || null, dates: m.querySelector('.aip-plan > .muted').textContent,
         sess: [...m.querySelectorAll('.aip-sess')].map(x => [...x.children].map(c => c.textContent).join('|')) } : null,
@@ -64,7 +64,9 @@ const HELP = () => {
       fits: r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5, innerX: body.scrollWidth - body.clientWidth, over: __t.overflow(), box: [r.left, r.top, r.width, r.height].map(Math.round),
     };
   };
-  window.__openAdd = async () => { await __t.go('#/plans', 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1500, 15); await __t.idle(300); return __state(); };
+  window.__openAdd = async () => { await __t.go('#/plans', 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1500, 15);
+    /* 還沒連過 AI 的話，「請 AI 排課表」那一塊收在「讓 AI 直接存進來 › 連接 AI」後面 */
+    await __t.idle(300); const lk = __t.find('連接 AI', __t.modal()); if (lk && lk.getClientRects().length) { lk.click(); await __t.idle(200); } return __state(); };
   window.__closeAll = async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); };
   /* 後面那一頁有沒有動：視窗開著的時候數 #main 裡的變動 */
   window.__watchMain = () => { window.__mut = 0; if (window.__mo) window.__mo.disconnect(); window.__mo = new MutationObserver(l => { window.__mut += l.length; }); window.__mo.observe(document.querySelector('#main'), { subtree: true, childList: true, characterData: true, attributes: true }); };
@@ -95,11 +97,11 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   };
   const fitsAll = o => Object.values(o).every(x => x.over <= 0 && (x.fits === undefined || (x.fits && x.innerX <= 0)));
   const boxes = {};   // 每一個狀態、每一種寬度，視窗的位置和大小（換狀態不能跳）
-  const WAYS = ['先試一個動作=呼吸 1 分鐘', '自己排=＋ 手動新增', '請自己電腦上的 AI 排=本機 AI', '匯入課表=給 AI 的提示詞|＋ 匯入課表'];
+  const WAYS = ['先試一個動作=呼吸 1 分鐘', '請自己電腦上的 AI 排=自己電腦上的 AI'];
 
   // ---------- 沒登入：只有「先登入」 ----------
   let st = await A.ev(() => __openAdd());
-  check('O1 not signed in: "新增課表" has "請 AI 排課表" on top with only "先登入" (no apps, no status, no "AI 會讀的"), then "其他方式" with the four other ways (the local-AI one is now "本機 AI"); "關閉" at the bottom',
+  check('O1 not signed in: "新增課表" has "請 AI 排課表" on top with only "先登入" (no apps, no status, no "AI 會讀的"), then "其他方式" with the other ways; "關閉" at the bottom',
     st.title === '新增課表' && st.head === '請 AI 排課表' && st.chip === null && eq(st.apps, []) && eq(st.btns.filter(b => b !== '風險提醒' && b !== '隱私權政策' && b !== '服務條款'), ['先登入']) && st.reads === null && st.readsS === null
     && st.other === '其他方式' && eq(st.ways, WAYS) && eq(st.foot, ['關閉']), st);
   let fit = await shots('signed-out');
@@ -174,8 +176,8 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   st = await A.ev(async () => { await __t.until(() => __state() && __state().title === 'Claude 排好了', 15000, 100); await __t.idle(300); return { ...__state(), mut: window.__mut, syncs: window.__syncs }; });
   const gapsWant = await A.ev(t => { const p = [...S.plans.values()].find(x => x.title === t); return p ? planGaps(p, id => S.exercises.get(id)).map(g => g.label + '=' + g.text) : null; }, TITLE);
   check('A1 when the plan arrives (the page syncs only while waiting) the same dialog becomes "Claude 排好了"', !add.err && st.title === 'Claude 排好了' && st.label === 'Claude 排好了' && st.syncs >= 1, { add: add.text.slice(0, 120), title: st.title, syncs: st.syncs });
-  check('A2 what is still missing comes first: "還缺 N 項" (the same list as the plan editor) with "請 Claude 補上"',
-    !!gapsWant && gapsWant.length >= 1 && st.miss && st.miss.h === `還缺 ${gapsWant.length} 項` && st.miss.btn === '請 Claude 補上' && eq(st.miss.rows, gapsWant), { miss: st.miss, gapsWant });
+  check('A2 what is still missing comes first: "可以再補 N 項" (the same list as the plan editor) with "請 Claude 補上"',
+    !!gapsWant && gapsWant.length >= 1 && st.miss && st.miss.h === `可以再補 ${gapsWant.length} 項` && st.miss.btn === '請 Claude 補上' && eq(st.miss.rows, gapsWant), { miss: st.miss, gapsWant });
   check('A3 then the plan: its name, "Claude 排的", the days it is already on ("已排到 …"), and each session (day, name, how many exercises and minutes) in the order they happen, the same as the dates above',
     st.plan && st.plan.title === TITLE && st.plan.badge === 'Claude 排的' && st.plan.dates === `已排到 ${[WED, SAT].sort((a, b) => a - b).map(short).join('、')}` && st.plan.sess.length === 2 && st.plan.sess.every((x, i) => (WED < SAT ? [/^週三\|腿和手\|2 個動作・\d+ 分鐘$/, /^週六\|再一次\|1 個動作・\d+ 分鐘$/] : [/^週六\|再一次\|1 個動作・\d+ 分鐘$/, /^週三\|腿和手\|2 個動作・\d+ 分鐘$/])[i].test(x)), st.plan);
   check('A4 under the plan the same one-line risk warning as every dialog where an AI plan comes in; at the bottom: "改日期", "看課表", and "好了"', st.risk === 'AI 產生的課表可能有風險，開始前請先請教專業人員。風險提醒' && eq(st.foot, ['改日期', '看課表', '', '好了']), { risk: st.risk, foot: st.foot });

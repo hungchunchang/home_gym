@@ -67,16 +67,16 @@ const HELP = () => {
 
   // ---------- 1 教練看阿寶的那一天：阿寶錄的影片、阿寶的筆記，都標「阿寶」；「寫筆記」 ----------
   let r = await C.ev(async (u, d) => { await openPerson(u); await __day(u, d); const n = __notes(); const play = await __play(svApi(u, 'cnv1'));
-    const mark = !!document.querySelector('.rdone-it.sel .rvid-mark'); return { n, play, mark }; }, uidS, DAY);
-  check('CN1 the coach opens the student\'s day: 筆記 lists the student\'s own set-1 video (阿寶・第 1 組) and note (阿寶), with 寫筆記; the ball has the video mark',
-    r.n && r.n.title === '筆記' && JSON.stringify(r.n.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]) && r.n.btns.join('|') === '寫筆記' && r.mark, r);
+    const mark = !!document.querySelector('.rdone-it.sel .rvid-mark'), top = document.querySelector('.rpanel-scroll > .cv-btns:first-child').textContent; return { n, play, mark, top }; }, uidS, DAY);
+  check('CN1 the coach opens the student\'s day: 筆記 lists the student\'s own set-1 video (阿寶・第 1 組) and note (阿寶), with 寫筆記給阿寶 on top; the ball has the video mark',
+    r.n && r.n.title === '筆記' && JSON.stringify(r.n.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]) && r.top === '寫筆記給阿寶' && r.mark, r);
   check('CN2 the coach plays the student\'s video from the cloud (/api/sv/)', r.play.ok === true && r.play.w === 90 && r.play.h === 160, r.play);
   r = await C.ev(async () => { document.querySelector('.rpanel-scroll .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(); const out = { src: m.querySelector('video').getAttribute('src'), foot: m.querySelectorAll('.modal-foot button').length }; m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
   check('CN3 clicking it opens a player on /api/sv/ with no delete button', /^\/api\/sv\//.test(r.src || '') && r.foot === 0, r);
 
   // ---------- 2 教練寫筆記（第 2 組） ----------
   r = await C.ev(async () => {
-    await __t.click('寫筆記', document.querySelector('.rpanel-scroll')); await __t.until(() => __t.modal() && __t.modal().querySelector('textarea')); await __t.frames(2);
+    await __t.click('寫筆記給阿寶', document.querySelector('.rpanel-scroll')); await __t.until(() => __t.modal() && __t.modal().querySelector('textarea')); await __t.frames(2);
     const m = __t.modal(), sel = m.querySelector('select'), bs = [...m.querySelectorAll('.modal-foot button')], rc = b => b.getBoundingClientRect();
     const out = { title: m.querySelector('h2').textContent, opts: [...sel.options].map(o => o.textContent), btns: bs.map(b => b.textContent), eqW: Math.abs(rc(bs[0]).width - rc(bs[1]).width) < 1 && Math.abs(rc(bs[0]).top - rc(bs[1]).top) < 1 };
     sel.value = '2'; m.querySelector('textarea').value = '第二組膝蓋往內夾';

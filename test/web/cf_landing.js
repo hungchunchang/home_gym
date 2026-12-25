@@ -7,7 +7,7 @@ const PORT = +(process.env.CF_PORT || 9676);
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const NAME = 'HomeGym家裡健身';
-const FEATS = [['import', '匯入以前的紀錄', 'activities'], ['plans', '用 AI 排課表', 'import'], ['train', '照課表訓練', 'train'], ['records', '看成果', 'records'], ['rooms', '家人與教室', null], ['connect', '連接 AI 應用程式', 'connect']];
+const FEATS = [['plans', '用 AI 排課表', 'import'], ['train', '照課表訓練', 'train'], ['records', '看成果', 'records'], ['rooms', '家人與教室', null], ['connect', '連接 AI 應用程式', 'connect'], ['import', '匯入以前的紀錄', null]];
 /* 每次載入網頁都記：#main 裡依序出現過哪些畫面 */
 const PRE = `(() => { if (!/^(http|file):$/.test(location.protocol)) return;
   const f = window.__first = { views: [] }, kind = el => el.classList.contains('land') ? 'landing' : el.classList.contains('about') ? 'about' : el.classList.contains('home') ? 'home' : (el.className || el.tagName);
@@ -61,12 +61,12 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('L1 first visit, nobody signed in: the landing page is painted at / and nothing else before or after it', eq(f.views, ['landing']) && a.view === 'landing' && a.body && a.state === 'out' && a.ok, { f, view: a.view, state: a.state });
   check('L2 the bar at the top holds only the name and "登入" (with its icon): no tabs, no back button, no sidebar, no second account button; the name is marked as the current page and leads to #/welcome',
     eq(a.bar, [NAME, '登入']) && !a.tabs && !a.back && !a.side && a.tabsOn === 0 && a.chip && a.chip.text === '登入' && a.chip.icon && a.brand === NAME && a.brandHref === '#/welcome' && a.brandCur === 'page', a);
-  check('L3 from the top: the name as the heading and one sentence, the risk notice (open, four sentences, the self-check box), the six features, "想開始用了嗎？", the footer',
-    a.h1 === NAME && a.line === '居家運動的筆記本：排課表、照著做、把每次做的記下來。' && a.order === 'lhero|wb|lsecs|lcta|lfoot' && a.wb.open && a.wb.li === 4 && a.wb.h3 === '開始之前，先做自我檢查' &&
-    a.wb.what === '7 個是非題，大約 2 分鐘。有一題是「是」，就先請醫師或物理治療師看過。' && a.wb.res === null && a.wb.btn === '做自我檢查', { order: a.order, wb: a.wb });
+  check('L3 from the top: the name as the heading and one sentence, the risk notice (folded, four sentences inside), the six features, "想開始用了嗎？", the footer',
+    a.h1 === NAME && a.line === '幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。' && a.order === 'lhero|wb|lsecs|lcta|lfoot' && !a.wb.open && a.wb.li === 4 && a.wb.h3 === '開始之前，先做自我檢查' &&
+    a.wb.btn === '做自我檢查', { order: a.order, wb: a.wb });
   check('L4 the six features in order, numbered 1–6, each a section named by its heading with one sentence and "在說明裡看" (to #/about), every other one flipped',
     eq(a.secs.map(s => [s.k, s.n, s.h, s.labelled === s.h, s.flip, s.link]), FEATS.map(([k, h], i) => [k, String(i + 1), h, true, i % 2 === 1, '在說明裡看→#/about'])) && a.secs.every(s => s.p.length > 10), a.secs.map(s => [s.k, s.n, s.h, s.flip, s.link]));
-  check('L5 five features show a demo clip (only its first picture until play is pressed: poster, preload none, muted, inside the page, no controls yet, a named play button); "家人與教室" shows the people icon',
+  check('L5 four features show a demo clip (only its first picture until play is pressed: poster, preload none, muted, inside the page, no controls yet, a named play button); "家人與教室" and "匯入以前的紀錄" show an icon',
     a.secs.every((s, i) => FEATS[i][2] ? s.v && s.v.poster === `示範/${FEATS[i][2]}.jpg` && s.v.src === `示範/${FEATS[i][2]}.mp4` && s.v.pre === 'none' && s.v.muted && s.v.inline && !s.v.auto && !s.v.controls && s.v.play === '播放示範影片：' + s.h && !s.icon : !s.v && s.icon), a.secs.map(s => [s.k, s.v, s.icon]));
   check('L6 at the bottom: "想開始用了嗎？", one short paragraph, "用 Google 帳號登入" and "先試試看", the line "登入即表示你已閱讀…" with its three links; the footer links 說明, the privacy policy and the terms',
     a.cta && a.cta.h2 === '想開始用了嗎？' && /^登入之後，課表和紀錄存在你的帳號裡/.test(a.cta.p) && a.cta.btns === '用 Google 帳號登入|先試試看' && a.cta.note === '登入即表示你已閱讀風險提醒、隱私權政策和服務條款。' &&
@@ -88,7 +88,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   await L.size(1728, 1000); await steady(L, 1728);
 
   // ---------- 風險提醒：條款那一行的連結就地打開它；自我檢查在這裡做，說明頁看到的是同一份 ----------
-  r = await L.ev(async () => { document.querySelector('.land .wb-tog').click(); await __t.frames(2); const closed = __land().wb.open; document.querySelector('.lcta .sign-note a[href="#/about"]').click(); await __t.frames(2); await __still();
+  r = await L.ev(async () => { const closed = __land().wb.open; document.querySelector('.lcta .sign-note a[href="#/about"]').click(); await __t.frames(2); await __still();
     const b = document.querySelector('.land .wb').getBoundingClientRect(); return { closed, open: __land().wb.open, hash: location.hash, focus: document.activeElement && document.activeElement.className, inView: b.top >= 0 && b.top < innerHeight }; });
   check('L12 the "風險提醒" link in the line at the bottom opens the notice right there (no page change) and puts the focus on its button', r.closed === false && r.open && (r.hash === '' || r.hash === '#/') && r.focus === 'wb-tog' && r.inView, r);
   r = await L.ev(async () => { await __t.click('做自我檢查', document.querySelector('.land .wb-check')); const m = __t.modal(); const title = m && m.querySelector('.modal-head h2').textContent;
@@ -142,7 +142,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   r = await F.ev(async () => { const home = __land().view; await __to('#/welcome'); return { home, ...__land() }; });
   const posters = await F.ev(() => Promise.all([...document.querySelectorAll('.lmedia video')].map(v => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = v.poster; }))));
   check('L22 the file opened directly: the home page is the training page as before; the name opens the landing page with the four features that work there (no family and classes, no AI connector), the posters load from the 示範 folder, no sign-in, the footer only links 說明',
-    eq(f.views, ['home']) && r.home === 'home' && r.view === 'landing' && r.ok === false && eq(r.secs.map(s => s.k), ['import', 'plans', 'train', 'records']) && eq(r.secs.map(s => s.n), ['1', '2', '3', '4']) && posters.length === 4 && posters.every(x => x > 0) &&
+    eq(f.views, ['home']) && r.home === 'home' && r.view === 'landing' && r.ok === false && eq(r.secs.map(s => s.k), ['plans', 'train', 'records', 'import']) && eq(r.secs.map(s => s.n), ['1', '2', '3', '4']) && posters.length === 3 && posters.every(x => x > 0) &&
     eq(r.bar, [NAME]) && r.cta && r.cta.btns === '看訓練計劃→#/' && r.foot === '說明,#/about,', { f, home: r.home, view: r.view, secs: r.secs.map(s => s.k), posters, bar: r.bar, cta: r.cta, foot: r.foot });
   const fo = []; for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await F.size(w, hh); await steady(F, w); fo.push(await F.ev(() => [__land().over, __land().out])); }
   check('L23 …no sideways scrolling at the three widths', fo.every(x => x[0] === 0 && x[1] === 0), fo);

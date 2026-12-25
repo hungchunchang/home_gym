@@ -1,4 +1,4 @@
-// 編輯課表最上面的「還缺 N 項」（M15、D33 A）：一份課表還缺什麼，一項一列（項目／缺什麼／去改的連結）。
+// 編輯課表最上面的「可以再補 N 項」（M15、D33 A）：一份課表還缺什麼，一項一列（項目／缺什麼／去改的連結）。
 // 邊改邊更新（整週的提醒邊打字就算、存了動作也算）、只提醒不擋存檔、什麼都不缺就整塊不見；連結跳到要改的那一格（調整、加入動作直接打開那個視窗）；
 // ? 打開「排課表的參考」（說明頁那兩段：一份課表該寫清楚什麼、長輩的課表）；匯入課表檢查之後也列同一份（沒有連結）；沒有跳出瀏覽器的對話框；三種寬度都不會橫向溢出。
 // 只開本機的網頁（沒有登入、沒有後端）；課表、動作都是編的。瀏覽器是靜音的無頭 Chrome，語音朗讀整個擋掉。
@@ -54,8 +54,8 @@ const SEED = async () => {
   /* ---------- G1 樣品那份課表：五項，最上面 ---------- */
   await P.ev(id => __edit(id), D.a);
   let g = await P.ev(() => __gaps());
-  check('G1 the plan editor opens with 還缺 5 項 right under the page title (before 基本資料), one row per item: 項目, 缺什麼, a link to fix it; and a ? button',
-    g.shown && g.afterHead && g.h2 === '還缺 5 項' && g.q && same(g.rows, [
+  check('G1 the plan editor opens with 可以再補 5 項 right under the page title (before 基本資料), one row per item: 項目, 缺什麼, a link to fix it; and a ? button',
+    g.shown && g.afterHead && g.h2 === '可以再補 5 項' && g.q && same(g.rows, [
       ['what', '做什麼', '沒有平衡動作', '加平衡動作'],
       ['dose', '每次多久', '扶椅踮腳尖一組 20 下，超過 15 下', '調整'],
       ['freq', '多久練一次', '一週只排了 1 天肌力（建議 2–3 天）', '再排一天'],
@@ -76,7 +76,7 @@ const SEED = async () => {
   g = await P.ev(() => __gaps()); f = await P.ev(() => __focus());
   const saved0 = await P.ev(id => S.plans.get(id).notes, D.a);
   check('G4 typing the progression into the notes removes 怎麼往上加 at once (still typing, cursor still there), the section stays in the same place, nothing is saved before leaving the box',
-    g.h2 === '還缺 4 項' && !g.rows.some(x => x[0] === 'prog') && f.label === '整週的提醒' && g.top === top0 && saved0 === '', { g, f, saved0 });
+    g.h2 === '可以再補 4 項' && !g.rows.some(x => x[0] === 'prog') && f.label === '整週的提醒' && g.top === top0 && saved0 === '', { g, f, saved0 });
   r = await P.ev(async id => { document.activeElement.blur(); await __t.idle(400); return { notes: S.plans.get(id).notes, toast: __t.lastToast() }; }, D.a);
   check('G5 leaving the notes saves them as usual (only a reminder: saving is never held back while items are still missing)', r.notes === '每個動作都能輕鬆做完的話，下一週每組多做 2 下。' && r.toast === '已儲存', r);
 
@@ -85,7 +85,7 @@ const SEED = async () => {
   r = await P.ev(() => __modal());
   check('G6 調整 on 每次多久 opens 調整｜扶椅踮腳尖 (the exercise named in the row)', r === '調整｜扶椅踮腳尖', r);
   r = await P.ev(async () => { const m = __t.modal(), inp = m.querySelector('input[aria-label="下"]'); inp.value = '12'; inp.dispatchEvent(new Event('change', { bubbles: true })); await __t.click('儲存', m); await __t.idle(300); return __gaps(); });
-  check('G7 changing it to 12 and saving removes 每次多久', r.h2 === '還缺 3 項' && !r.rows.some(x => x[0] === 'dose'), r);
+  check('G7 changing it to 12 and saving removes 每次多久', r.h2 === '可以再補 3 項' && !r.rows.some(x => x[0] === 'dose'), r);
   await P.ev(() => __go('load'));
   r = await P.ev(async () => { const t = __modal(), m = __t.modal(); m.querySelector('textarea').value = '做完還能再做兩三下'; await __t.click('儲存', m); await __t.idle(300); return { t, g: __gaps() }; });
   check('G8 調整 on 多費力 opens the first exercise without a weight or an effort note; writing how tiring it should feel counts it',
@@ -97,7 +97,7 @@ const SEED = async () => {
   check('G9 加平衡動作 opens the exercise picker of this plan (加入哪個動作)', r === '加入哪個動作', r);
   r = await P.ev(async () => { const m = __t.modal(); [...m.querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === '扶椅單腳站').click(); await __t.idle(300);
     const t = __modal(); await __t.click('加進課表', __t.modal()); await __t.idle(400); return { t, g: __gaps() }; });
-  check('G10 adding a balance exercise removes 做什麼', r.t === '加入課表｜扶椅單腳站' && r.g.h2 === '還缺 2 項' && !r.g.rows.some(x => x[0] === 'what'), r);
+  check('G10 adding a balance exercise removes 做什麼', r.t === '加入課表｜扶椅單腳站' && r.g.h2 === '可以再補 2 項' && !r.g.rows.some(x => x[0] === 'what'), r);
 
   /* ---------- G11 再排一天：只有一次訓練時直接多加一次，游標到新的那一次的星期幾 ---------- */
   await P.ev(() => __go('freq'));
@@ -105,7 +105,7 @@ const SEED = async () => {
   check('G11 再排一天 with only one session adds a second one (same exercises) and puts the cursor on its weekday; the row now says it has no day yet',
     r.n === 2 && r.f.tag === 'SELECT' && r.f.day === '1' && r.modal === null && same(r.g.rows.find(x => x[0] === 'freq'), ['freq', '多久練一次', '「第 2 次訓練」還沒排星期幾', '排星期幾']), r);
   r = await P.ev(async () => { const s = document.activeElement; s.value = 'wed'; s.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(400); return __gaps(); });
-  check('G12 picking Wednesday removes 多久練一次', r.h2 === '還缺 1 項' && same(r.rows.map(x => x[0]), ['load']), r);
+  check('G12 picking Wednesday removes 多久練一次', r.h2 === '可以再補 1 項' && same(r.rows.map(x => x[0]), ['load']), r);
   r = await P.ev(async () => { for (let k = 0; k < 2; k++) { await __go('load'); const m = __t.modal(); if (!m) break; m.querySelector('textarea').value = '做完有點累、還能再做兩下'; await __t.click('儲存', m); await __t.idle(300); } return __gaps(); });
   const done = await P.ev(() => ({ g: __gaps(), first: document.querySelector('#main .page-head').nextElementSibling.className }));
   check('G13 with nothing missing the whole section is gone (the page starts with 基本資料 as before)', !r.shown && r.rows.length === 0 && /\bgaps\b/.test(done.first) && !done.g.shown, { r, done });
@@ -121,7 +121,7 @@ const SEED = async () => {
   /* ---------- G15 匯入課表：檢查之後列同一份（沒有連結）；範例課表什麼都不缺 ---------- */
   r = await P.ev(async raw => {
     await __t.go('#/plans'); openImportDialog(); await __t.idle(300);
-    const m = __t.modal(), ta = m.querySelector('textarea'); ta.value = JSON.stringify(raw); await __t.click('檢查格式', m); await __t.idle(300);
+    const m = __t.modal(), ta = m.querySelector('textarea'); ta.value = JSON.stringify(raw); ta.dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok, .msg-err'), 2000); await __t.idle(300);
     const box = m.querySelector('.gaps'), rows = box ? [...box.querySelectorAll('.gaps-l li')].map(li => [li.dataset.gap, li.querySelector('b').textContent, li.querySelector('span').textContent]) : [];
     const out = { title: __modal(), shown: !!box && !box.hidden, h2: box ? box.querySelector('h2').textContent : null, rows, links: box ? box.querySelectorAll('.gaps-go').length : -1 };
     await __t.click('填入範例課表', m); await __t.idle(300);
@@ -129,7 +129,7 @@ const SEED = async () => {
     return out;
   }, D.thin);
   check('G15 importing a plan shows the same list after the check (no links, since it is not saved yet); the built-in sample plan has nothing missing',
-    r.title === '匯入課表' && r.shown && r.h2 === '還缺 5 項' && r.links === 0 && same(r.rows.map(x => x[0]), ['what', 'dose', 'freq', 'load', 'prog']) && r.rows[1][2] === '扶椅踮腳尖一組 20 下，超過 15 下' && r.sample.ok && !r.sample.shown, r);
+    r.title === '貼上課表' && r.shown && r.h2 === '可以再補 5 項' && r.links === 0 && same(r.rows.map(x => x[0]), ['what', 'dose', 'freq', 'load', 'prog']) && r.rows[1][2] === '扶椅踮腳尖一組 20 下，超過 15 下' && r.sample.ok && !r.sample.shown, r);
   await P.ev(() => __closeModals());
 
   /* ---------- W 三種寬度（截圖）---------- */
@@ -144,7 +144,7 @@ const SEED = async () => {
     await P.ev(id => __edit(id), D.b); over[w].gaps = await P.ev(() => __t.overflow()); over[w].rows = await P.ev(() => __gaps().rows.length); await shot('edit-gaps', w, h, true);
     await P.ev(async () => { window.scrollTo(0, 0); document.querySelector('#main .gaps-q').click(); await __t.idle(300); }); over[w].guide = await P.ev(() => { const m = __t.modal(); return __t.overflow() + Math.max(0, m.scrollWidth - m.clientWidth); }); await shot('guide', w, h, false); await P.ev(() => __closeModals());
     await P.ev(id => __edit(id), D.a); over[w].done = await P.ev(() => __t.overflow()); await shot('edit-done', w, h, true);
-    await P.ev(async raw => { await __t.go('#/plans'); openImportDialog(); await __t.idle(300); const m = __t.modal(); m.querySelector('textarea').value = JSON.stringify(raw); await __t.click('檢查格式', m); await __t.idle(300); m.querySelector('.gaps').scrollIntoView({ block: 'center' }); await __t.frames(2); }, D.thin);
+    await P.ev(async raw => { await __t.go('#/plans'); openImportDialog(); await __t.idle(300); const m = __t.modal(); m.querySelector('textarea').value = JSON.stringify(raw); m.querySelector('textarea').dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok, .msg-err'), 2000); await __t.idle(300); m.querySelector('.gaps').scrollIntoView({ block: 'center' }); await __t.frames(2); }, D.thin);
     over[w].imp = await P.ev(() => { const m = __t.modal(); return __t.overflow() + Math.max(0, m.scrollWidth - m.clientWidth); }); await shot('import-gaps', w, h, false);
     await P.ev(() => __closeModals());
   }

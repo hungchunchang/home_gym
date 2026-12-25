@@ -1,6 +1,6 @@
 // 耐力課（M8，D 選 B）：跑步、騎車這類的一次訓練用步驟寫（熱身 → 重複 5 次［快跑／恢復］→ 緩和），不列動作。
 // 訓練計劃那一天：上面一張強度圖（寬是時間、高是強度），下面一步一列、重複的框在一起；「記成做完了」記一筆那種運動的活動，
-// 那一天有同一種運動的活動就自動打勾、最上面一條連到那一筆；課表頁、編輯課表只看步驟（沒有「開始訓練」「補記做過的日子」）。
+// 那一天有同一種運動的活動就自動打勾、最上面一條連到那一筆；課表頁、編輯課表只看步驟（沒有「開始訓練」「新增為訓練紀錄」）。
 // 匯出 JSON 再匯入一樣。三種寬度、英文、日文不會擠出去。沒有跳出瀏覽器的對話框，網頁沒有錯誤。
 // 只開本機的網頁（沒有登入、沒有後端）；課表、活動都是編的。瀏覽器是靜音的無頭 Chrome，語音朗讀整個擋掉。
 //   node test/web/cf_endurance.js      DEPLOY_DIR=放網頁的資料夾（沒給就自己準備一份；這個測試不會改它）
@@ -53,7 +53,7 @@ const HOME = () => {
   const pl = await P.ev(() => ({ btns: [...document.querySelectorAll('#main .day-row .btn')].map(b => b.textContent.trim()), rows: document.querySelectorAll('#main .en-row').length, oks: document.querySelectorAll('#main .en-ok').length, graph: !!document.querySelector('#main .en-graph') }));
   await P.ev(async id => { location.hash = `#/plan/${id}/edit`; await __t.idle(400); }, D.id);
   const ed = await P.ev(() => ({ h2: [...document.querySelectorAll('#main [data-g] h2')].map(x => x.textContent.trim()), rows: document.querySelectorAll('#main [data-g] .en-row').length, add: !!document.querySelector('#main [data-g] .btn-add, #main [data-g] .add-ex') }));
-  check('E4 the plan page shows the graph and the steps without ticks, and only "排到日期" (no "開始訓練" or "補記做過的日子"); the editor shows the steps as they are',
+  check('E4 the plan page shows the graph and the steps without ticks, and only "排到日期" (no "開始訓練" or "新增為訓練紀錄"); the editor shows the steps as they are',
     same(pl.btns, ['排到日期']) && pl.rows === 4 && pl.oks === 0 && pl.graph && same(ed.h2, ['「跑步間歇」的步驟']) && ed.rows === 4, [pl, ed]);
   const rt = await P.ev(id => { const p = S.plans.get(id), j = planToJson(p), v = validatePlan(j); return { errs: v.errors, same: JSON.stringify(v.plan.sessions[0].steps) === JSON.stringify(p.sessions[0].steps), sport: v.plan.sessions[0].sport }; }, D.id);
   check('E5 the plan exported as JSON imports back the same (sport and every step)', rt.errs.length === 0 && rt.same && rt.sport === 'running', rt);

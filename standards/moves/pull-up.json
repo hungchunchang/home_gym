@@ -1,0 +1,69 @@
+{
+ "id": "pull-up",
+ "order": 12,
+ "zh": "引體向上",
+ "en": "Pull-up",
+ "keys": [
+  "ex_0e9a74cdde"
+ ],
+ "camera": "front",
+ "checks": [
+  {
+   "id": "elbowLow",
+   "zh": "最低點・手肘",
+   "at": "low",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "definition",
+   "refs": [],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "chin",
+   "zh": "下巴到槓的高度",
+   "at": "top",
+   "unit": "yes",
+   "min": 1,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "snarr2017",
+     "says": "拉到下巴和槓一樣高才算一下"
+    }
+   ]
+  },
+  {
+   "id": "grip",
+   "zh": "握距是肩寬的",
+   "at": "setup",
+   "unit": "ratio",
+   "min": 1,
+   "max": 1.5,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "snarr2017",
+     "says": "用肩寬的 1.5 倍"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。",
+   "refs": [
+    {
+     "src": "prinold2016",
+     "says": "寬握、反握的動作型態和較高的肩峰下夾擠風險有關；11 個人的小研究，沒有追蹤受傷"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "手肘角度只有動作的定義，沒有研究給度數。",
+  "滑輪下拉沒讀到可以用的研究，所以先不放。"
+ ]
+}

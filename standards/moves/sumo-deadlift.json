@@ -1,0 +1,62 @@
+{
+ "id": "sumo-deadlift",
+ "order": 5,
+ "zh": "相撲硬舉",
+ "en": "Sumo deadlift",
+ "keys": [
+  "ex_fb5d966c1c"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "trunk",
+   "zh": "離地・上身前傾",
+   "at": "low",
+   "unit": "deg",
+   "min": 57,
+   "max": 66,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "ramirez2022",
+     "says": "整理到的研究裡，相撲硬舉離地時約 57–66°"
+    },
+    {
+     "src": "escamilla2000",
+     "says": "上身比傳統硬舉直 5–10°"
+    }
+   ]
+  },
+  {
+   "id": "foot",
+   "zh": "腳尖外開",
+   "at": "setup",
+   "unit": "deg",
+   "min": 34,
+   "max": 50,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "escamilla2000",
+     "says": "比賽選手的腳尖外開 42 ± 8°"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "比傳統硬舉多用膝蓋和大腿內側，少用一點髖。",
+   "refs": [
+    {
+     "src": "hanen2025",
+     "says": "槓過膝前，相撲的伸膝力矩 80 對 53 Nm、髖內收 101 對 30 Nm，伸髖 276 對 303 Nm"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "站得很寬，從側面拍膝蓋和髖的角度會失真，所以先不打分數。"
+ ]
+}

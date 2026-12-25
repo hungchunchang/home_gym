@@ -1,0 +1,34 @@
+// 從 sources.json 和 moves/*.json 做出 overview.md（給人看的總表）。改完資料跑一次：node standards/build.mjs
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { load, problems, BASIS, READ } from './check.mjs';
+
+export const range = c => {
+  const u = { deg: '°', ratio: ' 倍', yes: '' }[c.unit] ?? '';
+  if (c.unit === 'yes') return '有做到';
+  if (c.min != null && c.max != null) return `${c.min}–${c.max}${u}`;
+  return c.min != null ? `≥ ${c.min}${u}` : c.max != null ? `≤ ${c.max}${u}` : '照身材算';
+};
+export function overview({ sources, moves }) {
+  const cite = r => { const s = sources[r.src]; return `[${s.authors} ${s.year}](${s.url})${s.read === 'full' ? '' : `（${READ[s.read]}）`}`; };
+  const says = r => `${cite(r)}：${r.says}`;
+  const L = ['<!-- 這個檔案是 node standards/build.mjs 做出來的，不要直接改 -->', '# 各動作的標準和出處', '', '角度是關節的夾角，打直是 180°。「打分數」是鏡頭可以拿來算分的；「只顯示」是給人參考、不扣分。', '',
+    '| 動作 | 打分數 | 只顯示 | 照身材算 |', '|---|---|---|---|',
+    ...moves.map(m => { const n = u => m.checks.filter(c => c.use === u).map(c => c.zh).join('、') || '—', p = m.checks.filter(c => c.personal).map(c => c.zh + (c.personal.ok ? '' : '（還沒驗證）')).join('、') || '—'; return `| ${m.zh} | ${n('score')} | ${n('show')} | ${p} |`; })];
+  for (const m of moves) {
+    L.push('', `## ${m.zh}`, '', m.camera === 'side' ? '從側面拍。' : m.camera === 'front' ? '從正面或背面拍。' : '鏡頭量不到這裡的標準。');
+    if (m.checks.length) {
+      L.push('', '| 項目 | 標準 | 用途 | 依據 |', '|---|---|---|---|');
+      for (const c of m.checks) L.push(`| ${c.zh} | ${range(c)} | ${c.use === 'score' ? '打分數' : '只顯示'} | ${[BASIS[c.basis], ...(c.refs || []).map(says), c.note, c.personal && `照身材算：${c.personal.why}`].filter(Boolean).join('。')} |`);
+    }
+    if (m.teach?.length) L.push('', '教學重點：', '', ...m.teach.map(t => `- ${t.zh}${t.refs?.length ? `（${t.refs.map(says).join('；')}）` : ''}`));
+    L.push('', '還不知道的：', '', ...m.gaps.map(g => `- ${g}`));
+  }
+  L.push('', '## 出處', '', ...Object.values(sources).map(s => `- ${s.authors} ${s.year}. [${s.title}](${s.url})。${s.about}。${READ[s.read]}。`), '');
+  return L.join('\n');
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const d = load(), bad = problems(d);
+  if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+  writeFileSync(fileURLToPath(new URL('overview.md', import.meta.url)), overview(d));
+}

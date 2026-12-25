@@ -1,0 +1,55 @@
+{
+ "id": "overhead-press",
+ "order": 10,
+ "zh": "肩推",
+ "en": "Overhead press",
+ "keys": [
+  "ex_e3bb928b90",
+  "ex_1306b84222"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "elbowTop",
+   "zh": "推到頂・手肘",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "definition",
+   "refs": [],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "elbowStart",
+   "zh": "起點・手肘",
+   "at": "low",
+   "unit": "deg",
+   "min": 80,
+   "max": 100,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "dicus2018",
+     "says": "單手肩推從手肘 90°、前臂垂直地面開始"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。",
+   "refs": [
+    {
+     "src": "coratella2022",
+     "says": "頸後槓鈴肩推的側、後三角肌活動較高；這篇沒有量關節角度，也沒有比受傷風險"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "沒找到量真人肩推時上身後仰幾度的研究，所以後仰不給標準。",
+  "起點 90° 來自啞鈴和壺鈴的單手肩推，槓鈴可能不同，只給參考。"
+ ]
+}

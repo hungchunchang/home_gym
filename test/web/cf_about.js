@@ -270,7 +270,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 兩顆按鈕做的是真的事（在「排課表」那一格）
   r = await A.ev(async () => { await __feat('plans'); await __t.click('複製提示詞', document.querySelector('#ab-f-plans')); await __t.sleep(300); return { clip: window.__clip.slice(), same: window.__clip[0] === buildPrompt(), toast: __t.lastToast(), modals: document.querySelectorAll('#modal-root .modal').length, btns: [...document.querySelectorAll('#ab-f-plans .flinks button')].map(b => b.textContent).join('|') }; });
   check('A11 the "排課表" panel has "copy the prompt" and "import a plan"; copying hands the clipboard the same text the prompt dialog builds and says so with the usual toast (no dialog opens)',
-    r.btns === '複製提示詞|匯入課表' && r.clip.length === 1 && r.same && r.clip[0].includes(`會直接匯入「${NAME}」網頁`) && !r.clip[0].includes('運動筆記') && r.toast === '整份提示詞已經複製了，可以貼給 AI' && r.modals === 0, { n: r.clip.length, same: r.same, toast: r.toast, btns: r.btns, head: (r.clip[0] || '').slice(0, 200) });
+    r.btns === '複製提示詞|貼上課表' && r.clip.length === 1 && r.same && r.clip[0].includes(`會直接匯入「${NAME}」網頁`) && !r.clip[0].includes('運動筆記') && r.toast === '整份提示詞已經複製了，可以貼給 AI' && r.modals === 0, { n: r.clip.length, same: r.same, toast: r.toast, btns: r.btns, head: (r.clip[0] || '').slice(0, 200) });
   check('A12 the prompt now asks for exactly one sentence after the code block reminding that the plan is AI-made, may be wrong or unsuitable, and to ask a doctor, physiotherapist or qualified coach first; nothing else besides',
     /放在 ```json 程式碼區塊裡；程式碼區塊後面只加一句話，提醒我這份課表是 AI 產生的，可能有錯、也可能不適合我，開始之前要先請教醫師、物理治療師或合格的教練。除此之外不要有其他文字。/.test(r.clip[0] || ''), (r.clip[0] || '').slice(0, 220));
   r = await A.ev(async () => { await __feat('connect'); await __t.click('複製網址', document.querySelector('#ab-f-connect')); await __t.sleep(200); return { clip: window.__clip.slice(-1)[0], toast: __t.lastToast() }; });
@@ -324,9 +324,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await A.ev(async () => { await __way(2); await __t.go('#/plans'); await __t.go('#/about'); const back = [aboutTab, __ways().sel, __ways().panel].join(','); await __way(0); window.scrollTo(0, 0); return back; });
   check('A30 the choice is kept while the site stays open: leave the page and come back, the same feature and the same AI are still chosen', r === 'connect,ChatGPT,ab-way-chatgpt', r);
   await A.ev(() => __noToast());   // 提示收掉，截圖才乾淨（以前等滿 3.6 秒）
-  r = await A.ev(async () => { await __feat('plans'); await __t.click('匯入課表', document.querySelector('#ab-f-plans')); const m = __t.modal(); const ta = m.querySelector('textarea'); ta.value = '打到一半的內容';
+  r = await A.ev(async () => { await __feat('plans'); await __t.click('貼上課表', document.querySelector('#ab-f-plans')); const m = __t.modal(); const ta = m.querySelector('textarea'); ta.value = '打到一半的內容';
     const out = { title: m.querySelector('h2, .modal-title, header').textContent.trim(), ta: !!ta, line: __line(m), n: document.querySelectorAll('#modal-root .modal').length }; return out; });
-  check('A14 "import a plan" opens the existing import dialog; under the text box is the one-line warning with a link to #/about', /匯入課表/.test(r.title) && r.ta && r.n === 1 && r.line && r.line.text === LINE && r.line.href === '#/about' && r.line.shown, r);
+  check('A14 "import a plan" opens the existing import dialog; under the text box is the one-line warning with a link to #/about', /貼上課表/.test(r.title) && r.ta && r.n === 1 && r.line && r.line.text === LINE && r.line.href === '#/about' && r.line.shown, r);
   await A.shot(path.join(OUT, 'about-dialog-1728.png'));
   r = await A.ev(async () => { __t.modal().querySelector('.risk-line a').click(); await __t.until(() => document.querySelectorAll('#modal-root .modal').length === 2); await __t.frames(2); const ms = [...document.querySelectorAll('#modal-root .modal')], top = ms[ms.length - 1];
     return { n: ms.length, hash: location.hash, li: [...top.querySelectorAll('.ab-risk li')].map(x => x.textContent), btn: [...top.querySelectorAll('button')].map(b => b.textContent.trim()).filter(Boolean).join('|'), kept: ms[0].querySelector('textarea').value }; });
@@ -335,10 +335,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // AI 的回覆前後各有一句話（提示詞現在要 AI 在最後加一句提醒），貼進去照樣匯得進來
   r = await A.ev(async () => { await __t.click('知道了'); const m = __t.modal(), ta = m.querySelector('textarea'), plan = samplePlan(); plan.title = '貼回來的課表';
     ta.value = '好的，這是幫你排的課表：\n\n```json\n' + JSON.stringify(plan, null, 2) + '\n```\n\n提醒：這份課表是 AI 產生的，可能有錯、也可能不適合你，開始之前請先請教醫師、物理治療師或合格的教練。';
-    await __t.click('檢查格式', m); const ok = (m.querySelector('.msg-ok') || {}).textContent || '', err = (m.querySelector('.msg-err') || {}).textContent || ''; const n0 = S.plans.size;
+    ta.dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok, .msg-err'), 2000); const ok = (m.querySelector('.msg-ok') || {}).textContent || '', err = (m.querySelector('.msg-err') || {}).textContent || ''; const n0 = S.plans.size;
     const old = document.querySelector('#main > *'); await __t.click('匯入', m); await __t.until(() => /^#\/plan\//.test(location.hash) && !document.querySelector('#modal-root .modal') && document.querySelector('#main > *') !== old); await __t.frames(2);   // 匯入之後換到新的課表
     return { left: document.querySelectorAll('#modal-root .modal').length, ok, err, added: S.plans.size - n0, title: [...S.plans.values()].map(p => p.title).join('|'), hash: location.hash, h1: (document.querySelector('#main h1') || {}).textContent }; });
-  check('A16 a reply with a sentence before the code block and the reminder sentence after it passes the check and is imported (lands on the new plan)', /格式正確/.test(r.ok) && !r.err && r.added === 1 && r.title === '貼回來的課表' && /^#\/plan\//.test(r.hash) && r.left === 0, r);
+  check('A16 a reply with a sentence before the code block and the reminder sentence after it passes the check and is imported (lands on the new plan)', /讀到了「貼回來的課表」/.test(r.ok) && !r.err && r.added === 1 && r.title === '貼回來的課表' && /^#\/plan\//.test(r.hash) && r.left === 0, r);
   r = await A.ev(() => { const plan = samplePlan(), j = JSON.stringify(plan, null, 2), tail = '\n\n提醒：這份課表是 AI 產生的，可能有錯或不適合你，開始之前請先請教醫師、物理治療師或合格的教練。', same = t => JSON.stringify(extractJson(t)) === JSON.stringify(plan);
     let none = null; try { extractJson('這是一份課表，但是我忘了附上內容。'); } catch (e) { none = e.message; }
     return { fenceTail: same('```json\n' + j + '\n```' + tail), leadFenceTail: same('以下是課表。\n```json\n' + j + '\n```' + tail), plainFence: same('以下是課表。\n```\n' + j + '\n```' + tail), noFence: same('以下是課表：\n' + j + tail), bare: same(j), none }; });
@@ -368,9 +368,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('A22 every screen that asks to sign in first (classrooms, connecting an AI app, the command-line tool) has the same line under its button',
     ['rooms', 'connect', 'cli'].every(k => r[k] && r[k].h === '還沒登入' && r[k].btn && r[k].note && r[k].note.text === NOTE && r[k].note.links === '風險提醒,#/about,,|' + FOOT && r[k].order === 'below'), r);
   await A.ev(() => __t.go('#/rooms')); await A.shot(path.join(OUT, 'about-gate-1728.png'));
-  r = await A.ev(async () => { await __t.go('#/plans'); await __t.click('＋ 新增課表'); await __t.click('＋ 匯入課表'); const imp = __line(__t.modal()), t1 = __t.modal().textContent.includes('匯入課表');
+  r = await A.ev(async () => { await __t.go('#/plans'); await __t.click('＋ 新增課表'); await __t.click('貼上我的課表'); const imp = __line(__t.modal()), t1 = __t.modal().textContent.includes('貼上課表');
     while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2);
-    await __t.click('＋ 新增課表'); await __t.click('本機 AI'); const m = __t.modal(), ai = __line(m), t2 = m.textContent.includes('請 AI 排課表'), go = !!__t.find('開始排課表', m); return { imp, t1, ai, t2, go }; });
+    await __t.click('＋ 新增課表'); await __t.click('自己電腦上的 AI'); const m = __t.modal(), ai = __line(m), t2 = m.textContent.includes('請 AI 排課表'), go = !!__t.find('開始排課表', m); return { imp, t1, ai, t2, go }; });
   check('A23 the two dialogs where an AI plan comes in — "import a plan" (paste) and "ask the local AI" — each carry the one-line warning linking to #/about', r.t1 && r.imp && r.imp.text === LINE && r.imp.href === '#/about' && r.t2 && r.ai && r.ai.text === LINE && r.ai.href === '#/about' && r.ai.shown && r.go, r);
   await A.ev(async () => { __t.modal().querySelector('.risk-line').scrollIntoView({ block: 'center' }); await __still(); }); await A.shot(path.join(OUT, 'about-ai-dialog-1728.png'));
   await A.ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); });
@@ -416,7 +416,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await B.ev(async () => { await __t.go('#/plans'); openImportDialog(); await __t.sleep(150); return { title: __t.modal().querySelector('.modal-head h2').textContent, q: !!__t.modal().querySelector('.modal-head .qhelp') }; });
   await B.shot(path.join(OUT, 'qhelp-import-1728.png'));
   r2 = await B.ev(eval('(async () => (' + QGO + ')())'));
-  check('Q4 "匯入課表" has "?" beside its title too; it opens "排課表" with the "匯入課表" row lit up', r.q && r.title === '匯入課表' && r2.feat === 'plans' && r2.modals === 0 && r2.hit === '匯入課表', { r, r2 });
+  check('Q4 "貼上課表" has "?" beside its title too; it opens "排課表" with the "貼上我的課表" row lit up', r.q && r.title === '貼上課表' && r2.feat === 'plans' && r2.modals === 0 && r2.hit === '貼上我的課表', { r, r2 });
   await B.shot(path.join(OUT, 'qhelp-arrive-1728.png'));
   await B.size(390, 844);
   r = await B.ev(async QH => { const qh = eval(QH); await __t.go('#/library'); await __t.sleep(100); return qh(); }, '(' + QH + ')');
@@ -538,7 +538,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await E.close(); plain.close();
   const F = await open(path.join(SITE, '運動筆記.html'), 'aboutF', { pre: PRE });
   await F.ev(HELP); f = await first(F); a = await ab(F);
-  r = await F.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __feat('plans'); await __t.click('匯入課表', document.querySelector('#ab-f-plans')); const line = __line(__t.modal()); while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.sleep(200);
+  r = await F.ev(async () => { await __t.click('說明'); const a1 = __ab(); await __feat('plans'); await __t.click('貼上課表', document.querySelector('#ab-f-plans')); const line = __line(__t.modal()); while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.sleep(200);
     await __t.click('複製提示詞', document.querySelector('#ab-f-plans')); await __t.sleep(300);
     const posters = await Promise.all([...document.querySelectorAll('.fmedia video')].map(v => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = v.poster; })));
     return { a1, line, clip: window.__clip.length === 1 && window.__clip[0] === buildPrompt(), toast: __t.lastToast(), posters }; });

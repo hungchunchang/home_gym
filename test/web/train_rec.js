@@ -137,7 +137,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     return { h2: card.querySelector('h2').textContent, btn: [...cam.querySelectorAll('button')].map(b => [b.textContent.trim(), b.className]), ta: ta && ta.getAttribute('aria-label'), old: /今天的整體筆記/.test(document.querySelector('#main').textContent), side: cam.getBoundingClientRect().right <= ta.getBoundingClientRect().left,
       tiles: [...document.querySelectorAll('#main .tile')].map(t => t.textContent), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   check('R15 the finish page: the old "今天的整體筆記" card is now "今天的心得" — a dark box with a red "錄影片" and a "錄聲音" on the left, the text box on the right; the tile counts the 3 clips kept as notes',
-    r.h2 === '今天的心得' && eq(r.btn.map(b => b[0]), ['錄影片', '錄聲音']) && /\br\b/.test(r.btn[0][1]) && r.ta === '今天的心得（文字）' && !r.old && r.side && r.tiles.some(t => /這次的筆記\s*3\s*則/.test(t)) && r.over === 0, r);
+    r.h2 === '今天的心得' && eq(r.btn.map(b => b[0]), ['錄影片', '錄聲音']) && /\br\b/.test(r.btn[0][1]) && r.ta === '今天的心得（文字）' && !r.old && r.side && r.tiles.some(t => /影片和筆記\s*3\s*則/.test(t)) && r.over === 0, r);
   await jpg('rec-finish-1728');
   r = await ev(async () => { const ta = document.querySelector('#main .rs-refl textarea'); ta.value = '今天腿比較有力'; ta.dispatchEvent(new Event('change'));
     await __t.click('錄影片', document.querySelector('#main .rs-refl-cam')); const m = __t.modal(); await __t.until(() => __t.find('開始錄影', m) && !__t.find('開始錄影', m).disabled, 6000);
