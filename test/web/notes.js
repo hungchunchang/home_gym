@@ -202,7 +202,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
 
   // 做完了
   r = await ev(async () => { await __set(); return __train(); });
-  check('C6 the last set done ("做完了"): "說一句" / "寫一句" sit under how many were done, and the links no longer have "寫文字筆記" (多休息 15 秒 is there while resting before the next exercise)', r.phase === 'wrap' && eq(r.quick, ['說一句', '寫一句']) && eq(r.links, ['修改這幾組', '多休息 15 秒']) && r.over === 0, r);
+  check('C6 the last set done ("做完了"): "說一句" / "寫一句" sit under how many were done, and the links no longer have "寫文字筆記" (多休息 15 秒 is there while resting before the next exercise)', r.phase === 'wrap' && eq(r.quick, ['說一句', '寫一句']) && eq(r.links, ['修改這幾組', '多休息 15 秒', '回到上一步']) && r.over === 0, r);
   await shots('c5-wrap');
   r = await ev(async () => { await __t.click('寫一句'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent, val: m.querySelector('textarea').value, foot: __btns(m.querySelector('.modal-foot')) };
     await __write('第 2 組膝蓋有點緊，下次先不加重量。'); const it = __it(); return { ...o, note: it.note, when: it.noteWhen }; });
