@@ -124,8 +124,8 @@ const HELP = () => {
     const it = __it(), v = S.videos.get(it.sets[0].videoId); return { ...__tr(), vid: v ? [v.exerciseId === it.exerciseId, v.logId === __log().id, v.source] : null }; });
   check('F5a finishing the set fills in the camera\'s guess: on the rest screen the name (a squat exercise of mine) has a pencil button beside it, the title is "第 1 組做完了", the set just recorded plays and is saved on that exercise',
     !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.nm === r.name && r.edit === '改動作名稱' && r.title === '第 1 組做完了' && r.clip && r.vid && r.vid[0] && r.vid[1] && r.vid[2] === 'camera' && r.over === 0, r);
-  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; no links under them ("結束這次訓練" is behind "先停在這裡")',
-    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
+  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; only "回到上一步" under them ("結束這次訓練" is behind "先停在這裡")',
+    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && JSON.stringify(r.links) === JSON.stringify(['回到上一步']), r);
   r = await ev(async () => {
     const vis = e => !!e && e.getClientRects().length > 0, q = x => document.querySelector(x);
     const acts0 = vis(q('#main .rs-acts')), open = q('#main .rs-open'); open.click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);

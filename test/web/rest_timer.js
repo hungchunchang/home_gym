@@ -57,7 +57,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
   // ---------- 2. 最後一組做完：做完了那一頁倒數，到了直接開始下一個動作 ----------
   r = await ev(async () => { __snd = []; await __press(__big()); return __tr(); });
   check('T3 the last set of an exercise: "做完了" with a rest countdown under it, the big "下一個動作" button, and 多休息 15 秒 beside 修改這幾組',
-    r.phase === 'wrap' && r.head === '做完了' && /^休息0:0[67]$/.test(r.wr) && r.big === '下一個動作休息測試乙' && eq(r.links, ['修改這幾組', '多休息 15 秒']) && r.over === 0, r);
+    r.phase === 'wrap' && r.head === '做完了' && /^休息0:0[67]$/.test(r.wr) && r.big === '下一個動作休息測試乙' && eq(r.links, ['修改這幾組', '多休息 15 秒', '回到上一步']) && r.over === 0, r);
   await p.shot(path.join(OUT, 'wrap-rest-zh-1728.png'));
   r = await ev(async () => { await __t.until(() => __log().cursor === 1 && __it().phase === 'set', 10000, 50); await __t.frames(2); return { snd: __snd.slice(), tr: __tr(), a: __log().items[0] }; });
   check('T4 when it runs out: beeps for the last 5 seconds, one long whistle, and the next exercise\'s first set is already going',
@@ -67,7 +67,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
   r = await ev(async () => { await __press(__big()); __snd = []; await __press(__t.find('多休息 15 秒')); const it = __it(), left = Math.round((it.restEndsAt - Date.now()) / 1000); await __press(__big()); return { left, snd: __snd.slice(), tr: __tr() }; });
   check('T5 多休息 15 秒 adds 15 seconds; "不等了，開始第 2 組" starts at once with one short whistle', r.left >= 20 && r.left <= 22 && eq(r.snd, [['short']]) && r.tr.phase === 'set' && r.tr.head === '第 2 組', r);
   r = await ev(async () => { await __press(__big()); __snd = []; await __t.sleep(400); return __tr(); });
-  check('T6 the last exercise\'s last set has no next exercise to rest for: "做完了" with no countdown and no 多休息 15 秒', r.phase === 'wrap' && r.cursor === 1 && r.wr === null && eq(r.links, ['修改這幾組']) && r.big === '完成今天的訓練', r);
+  check('T6 the last exercise\'s last set has no next exercise to rest for: "做完了" with no countdown and no 多休息 15 秒', r.phase === 'wrap' && r.cursor === 1 && r.wr === null && eq(r.links, ['修改這幾組', '回到上一步']) && r.big === '完成今天的訓練', r);
 
   // ---------- 4. 聲音筆記轉成文字 ----------
   r = await ev(async exId => {

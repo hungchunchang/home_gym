@@ -1,0 +1,117 @@
+// 回到上一步：訓練中不小心按了「做完這一組」「結束這個動作」「下一個動作」「跳過」「完成今天的訓練」，都可以回到按之前的樣子；
+// 做完的那一組拿掉、時間和鏡頭數到的下數接著算；中間改過的東西不會不見。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
+//   node test/web/step_back.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種寬度都截圖，L=en、L=ja 換語言（只為了截圖：檢查看的是中文的字）
+const path = require('path');
+const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
+const { SITE_DIR } = prepare(); const OUT = outDir('step_back');
+const FILE = path.join(SITE_DIR, '運動筆記.html');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + JSON.stringify(x) : '')); };
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const HELP = () => {
+  const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+  window.__id = null;
+  window.__log = () => S.logs.get(__id);
+  window.__it = () => __log().items[__log().cursor];
+  window.__back = async () => { q('#main .tr-back1').click(); await __t.frames(2); return __st(); };
+  window.__big = async () => { q('#main .big-btn:not(.dark)').click(); await __t.frames(2); return __st(); };
+  window.__link = async t => { all('#main .tr-links .btn').find(b => b.textContent.trim() === $t(t)).click(); await __t.frames(2); return __st(); };
+  window.__st = () => { const l = __log(), it = __it(), T = q('#main .do-timer');
+    return { status: l.status, cursor: l.cursor, phase: it.phase, sets: l.items.map(i => i.sets.length), done: l.items.map(i => !!i.done), skipped: l.items.map(i => !!i.skipped),
+      back: all('#main .tr-back1').length, big: (q('#main .big-btn') || { textContent: '' }).textContent.trim(), timer: T && T.textContent, rest: it.restEndsAt ? Math.round((it.restEndsAt - Date.now()) / 1000) : null,
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth, train: document.body.classList.contains('in-train') }; };
+  window.__pose = null; window.__poseStub = { detect: () => window.__pose };
+  /* 站著的人，膝蓋彎成 deg 度 */
+  window.__squat = deg => {
+    const v = q('#main .ac-cam video'), ar = v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, th = deg * Math.PI / 180, L = 0.15;
+    const P = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.3, visibility: 0.99 })), put = (i, x, y) => { P[i] = { x, y, visibility: 0.99 }; };
+    for (const [k, dx] of [[0, -0.04], [1, 0.04]]) {
+      const kx = 0.5 + dx, ky = 0.65, hx = kx - L * Math.sin(th) / ar, hy = ky + L * Math.cos(th);
+      put(25 + k, kx, ky); put(27 + k, kx, ky + L); put(23 + k, hx, hy); put(11 + k, hx, hy - 0.25); put(13 + k, hx, hy - 0.15); put(15 + k, hx, hy - 0.05);
+    }
+    return P;
+  };
+  window.__reps = async n => { for (let i = 0; i < n; i++) for (const d of [80, 80, 80, 170, 170, 170]) { window.__pose = __squat(d); await __t.sleep(140); } };
+  window.__cam = () => __t.until(() => { const v = q('#main .ac-cam video'); return v && v.videoWidth; }, 8000);
+  window.__n = () => (q('#main .ac-n b') || {}).textContent;
+};
+const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
+  exercises: [{ id: 'sb_row', name: '啞鈴划船', bodyParts: ['背'], cues: ['背打直'] }, { id: 'sb_calf', name: '踮腳尖', bodyParts: ['腿'] }, { id: 'sb_sq', name: '深蹲', bodyParts: ['腿'] }],
+  sessions: [{ title: 'A', items: [{ exerciseId: 'sb_row', sets: 2, reps: 10, weightKg: 12, restSec: 60 }, { exerciseId: 'sb_calf', sets: 1, reps: 15, restSec: 30 }] },
+    { title: 'B', items: [{ exerciseId: 'sb_sq', sets: 2, reps: 3, restSec: 60 }] }] };
+
+(async () => {
+  const p = await open(FILE, 'step_back', { media: true });
+  const { ev } = p;
+  if (process.env.L) { await ev(l => setLang(l), process.env.L).catch(() => {}); await sleep(1500); await p.inject(); }
+  await ev(HELP);
+  const pid = await ev(async P => { P.weekOf = ymd(mondayOf(new Date())); P.sessions.forEach(s => { s.day = dayKeyOf(ymd()); });
+    const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；')); const plan = await commitPlanImport(v); S.settings.recCountdown = 0; saveSettings(); return plan.id; }, PLAN);
+  const start = k => ev(async (id, k) => { const plan = S.plans.get(id); startSession(plan, plan.sessions[k]); await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2);
+    __id = [...S.logs.values()].find(l => l.status === 'active' && l.sessionId === plan.sessions[k].id).id; return __st(); }, pid, k);
+  const shots = async name => {
+    if (process.env.SHOTS !== '1') return;
+    await ev(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
+    for (const w of [1728, 1280, 390]) { await p.size(w, w === 390 ? 844 : w === 1280 ? 800 : 1000); await sleep(250); await p.shot(path.join(OUT, `${name}-${process.env.L || 'zh'}-${w}.png`)); }
+    await p.size(1728, 1000);
+  };
+
+  // ---------- 1. 照課表 ----------
+  let r = await start(0);
+  check('B1 nothing done yet: no "回到上一步"', r.back === 0 && r.phase === 'ready', r);
+  r = await ev(async () => { await __big(); __it().setStartedAt -= 20000; return __big(); });
+  const rest = r;
+  check('B2 "做完這一組": the rest screen has one "回到上一步"', r.phase === 'rest' && r.back === 1 && eq(r.sets, [1, 0]), r);
+  await shots('rest');
+  r = await ev(async () => { await __t.sleep(1500); return __back(); });
+  check('B3 back from the rest: the set is running again, taken off the record, and the clock goes on from where it was stopped (not counting the rest)', r.phase === 'set' && eq(r.sets, [0, 0]) && /^0:2[01]$/.test(r.timer) && r.big === '做完這一組' && r.back === 0, r);
+  r = await ev(async () => { await __big(); __it().sets[0].reps = 8; return __link('剩下的不做了，結束這個動作'); });
+  const wrap = r;
+  await shots('wrap');
+  r = await ev(() => __back());
+  check('B4 "剩下的不做了，結束這個動作" then back: the rest goes on, the set and the number changed meanwhile stay', wrap.phase === 'wrap' && wrap.back === 1 && r.phase === 'rest' && r.rest > 50 && eq(r.sets, [1, 0]) && await ev(() => __it().sets[0].reps) === 8, { wrap, r });
+  r = await ev(async () => { await __link('剩下的不做了，結束這個動作'); return __big(); });
+  const nxt = r;
+  await shots('next');
+  r = await ev(async () => { const a = await __back(), b = await __back(), c = await __back(); return [a, b, c]; });
+  check('B5 "下一個動作" then back three times: the finished page of the first exercise, its rest, its set', nxt.cursor === 1 && nxt.phase === 'ready' && nxt.back === 1 && r[0].cursor === 0 && r[0].phase === 'wrap' && !r[0].done[0] && r[1].phase === 'rest' && r[2].phase === 'set' && eq(r[2].sets, [0, 0]) && r[2].back === 0, { nxt, r });
+  r = await ev(async () => { await __big(); document.querySelector('#main .big-btn').click(); await __t.frames(2); await __big(); __it().restEndsAt = Date.now() + 1200; await __t.until(() => __log().cursor === 1 && __it().phase === 'set', 5000); const a = __st(); const b = await __link('按錯了，取消這一組'); return [a, b, await __back()]; });
+  check('B6 the countdown started the next exercise by itself: cancel that set, then back to the first exercise; it does not run on again by itself', r[0].phase === 'set' && r[1].phase === 'ready' && r[1].back === 1 && r[2].cursor === 0 && r[2].phase === 'wrap', r);
+  await sleep(900);
+  r = await ev(async () => { const still = __st(); await __big(); const sk = await __link('跳過這個動作'); return [still, sk]; });
+  check('B7 skipping the last exercise ends the training; the finish page has "回到上一步"', r[0].cursor === 0 && r[1].status === 'done' && r[1].back === 1 && !r[1].train, r);
+  await shots('finish');
+  r = await ev(() => __back());
+  check('B8 back from the finish page: the training is open again at the exercise that was skipped, and saved so', r.status === 'active' && r.cursor === 1 && r.phase === 'ready' && !r.skipped[1] && r.train && await ev(async () => (await DB.get('logs', __id)).status) === 'active', r);
+  r = await ev(async () => { await __big(); await __big(); await __big(); const fin = __st(); const w = await __back(); await __big(); return [fin, w, __st()]; });
+  check('B9 "完成今天的訓練" then back: the finished page of the last exercise; finishing again works and keeps the same sets', r[0].status === 'done' && r[1].status === 'active' && r[1].phase === 'wrap' && eq(r[1].sets, [2, 1]) && r[2].status === 'done' && eq(r[2].sets, [2, 1]), r);
+
+  // ---------- 2. 鏡頭自動計次：回來接著數、接著錄 ----------
+  await start(1);
+  r = await ev(async () => { await __cam(); window.__pose = __squat(170); await __big(); await __cam(); await __reps(2); const n = __n(); const a = await __big(); await __t.sleep(800); const vid = __it().videoIds.length;
+    const b = await __back(); await __t.until(() => document.querySelector('#main .sw-rec.live'), 5000); await __t.sleep(400); const n2 = __n(), phase = __it().phase; await __reps(1); await __t.until(() => __it().phase === 'rest', 4000);
+    await __t.until(() => __it().sets[0] && __it().sets[0].videoId, 5000); return { n, a, b, n2, phase, vid, sets: __it().sets.map(s => s.reps), vids: __it().videoIds.length }; });
+  check('B10 camera counting: back in the set it goes on from 2, records again, and one more rep ends the set at 3; the part recorded first is kept', r.n === '2' && r.b.phase === 'set' && r.n2 === '2' && r.phase === 'set' && eq(r.sets, [3]) && r.vid === 1 && r.vids === 2, r);
+  r = await ev(async () => { await __back(); await __cam(); window.__pose = __squat(170); await __t.sleep(4200); const st = __st(); await __reps(1); await __t.sleep(1200); const more = __it().phase, n = __n(); return { st, more, n }; });
+  check('B11 back in a set the camera ended at the target: standing still does not end it again, and further reps count past the target', r.st.phase === 'set' && r.more === 'set' && r.n === '4', r);
+  await ev(async () => { __log().items.forEach(i => { i.phase = 'rest'; i.setStartedAt = null; }); await endLog(__log(), nowISO()); location.hash = '#/'; await __t.sleep(400); });
+
+  // ---------- 3. 直接開始 ----------
+  await ev(async () => { S.settings.freeCam = false; S.settings.camRec = false; await saveSettings(); startFree(); await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2); __id = [...S.logs.values()].find(l => l.status === 'active' && l.free).id; });
+  r = await ev(() => __big());
+  await shots('free-rest');
+  check('B12 直接開始: the rest screen has "回到上一步"; it goes back into the set', r.phase === 'rest' && r.back === 1 && r.over === 0, r);
+  r = await ev(async () => { const a = await __back(); await __big(); await __big(); const nx = __st(); const c = await __link('按錯了，取消這一組'); const d = await __back(); return [a, nx, c, d]; });
+  check('B13 直接開始: "換下一個動作" by mistake: cancel brings back the rest of the one before, and back again resumes its set', r[0].phase === 'set' && eq(r[1].sets, [1, 0]) && eq(r[2].sets, [1]) && r[2].phase === 'rest' && r[3].phase === 'set' && eq(r[3].sets, [0]), r);
+  r = await ev(async () => { await __big(); document.querySelector('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.click($t('結束這次訓練'), __t.modal()); await __t.frames(3); const a = __st(); const pl = __it().planned; const b = await __back(); return [a, pl, b, !!__it().planned, __log().items.length]; });
+  check('B14 直接開始: ended by mistake: back to the rest, and the training can go on', r[0].status === 'done' && r[1] === null && r[2].status === 'active' && r[2].phase === 'rest' && r[3] && r[4] === 1, r);
+
+  await p.size(390, 844);
+  r = await ev(async () => { await __t.frames(2); return __st(); });
+  check('B15 390: nothing sticks out', r.over === 0 && r.back === 1, r);
+  check('B16 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await p.close();
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('CRASH', e); process.exit(1); });
