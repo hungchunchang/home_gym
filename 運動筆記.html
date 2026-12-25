@@ -836,6 +836,29 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .vp-stage:has(.ac-view.tall) { aspect-ratio: 3 / 4; width: min(100%, 54vh); max-height: none; margin-inline: auto; }
 .ac-flip { position: absolute; left: 1rem; top: 1rem; pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.9rem; padding: .35rem 1rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .ac-lost { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: #f5c451; color: #1d1d1d; font-weight: 800; padding: .45rem 1.1rem; border-radius: 1.3rem; white-space: nowrap; }
+.ac-form { position: absolute; right: 1rem; top: clamp(4.4rem, calc(9vw + 1rem), 8.2rem); display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; padding: .3rem .9rem; border-radius: 1rem; font-weight: 800; line-height: 1.25; text-align: right; max-width: calc(100% - 2rem); }
+.ac-form[hidden] { display: none; }
+.ac-form b { font-size: clamp(1.4rem, 2.6vw, 2rem); font-variant-numeric: tabular-nums; }
+.ac-form span { font-size: .95rem; font-weight: 700; }
+.ac-form.ok { background: #7CFFB2; color: #10301f; }
+.ac-form.low { background: #f5c451; color: #1d1d1d; }
+/* 動作評分：左邊幾分，右邊每一項「哪裡 幾度 標準」 */
+.fs-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .4rem .9rem; flex: 1 1 100%; width: 100%; font-variant-numeric: tabular-nums; }
+.fs-s { display: flex; align-items: baseline; gap: .2rem; padding: .3rem .9rem; border-radius: .9rem; background: #7CFFB2; color: #10301f; font-weight: 800; }
+.fs-s.low { background: #f5c451; color: #1d1d1d; }
+.fs-s b { font-size: 1.9rem; line-height: 1.1; }
+.fs-cs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.fs-cs li { display: grid; grid-template-columns: minmax(0, 1fr) 2.8rem 3.4rem; align-items: baseline; gap: .4rem; line-height: 1.4; text-align: left; }
+.fs-cs b, .fs-cs small { text-align: right; white-space: nowrap; }
+.fs-cs small { font-size: .9rem; color: var(--ink-2); }
+.fs-cs li.low b { text-decoration: underline; text-decoration-color: #e0a100; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.rset-f { grid-column: 1 / -1; padding-bottom: .4rem; }
+.rset-f .fs-s b { font-size: 1.3rem; }
+.fs-std { display: inline-flex; align-items: center; gap: .7rem; }
+.fs-set > .seg.eq { display: grid; }
+.fs-two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.fs-two > .btn { width: 100%; }
+.fs-src { flex: 0 0 7rem; }
 .ac-chip { position: absolute; left: 1rem; top: 1rem; display: flex; gap: .45rem; align-items: center; font-weight: 800; padding: .4rem 1rem; border-radius: 1.3rem; white-space: nowrap; max-width: calc(100% - 8rem); overflow: hidden; text-overflow: ellipsis; }
 .ac-chip.ok { background: #7CFFB2; color: #10301f; }
 .ac-chip.wait { background: #f5c451; color: #1d1d1d; }
@@ -3138,11 +3161,37 @@ en: {
 "沒有存起來：": "Not saved: ",
 "聲音存好了": "Recording saved",
 "錄聲音｜{0}": "Record voice | {0}",
+"蹲到底・膝蓋": "Bottom · knee",
+"膝蓋": "Knees",
+"蹲到底・上身比小腿前傾": "Bottom · torso lean beyond the shin",
+"前傾": "Lean",
+"最低點・手肘": "Bottom · elbow",
+"手肘": "Elbow",
+"推起來・手肘": "Top · elbow",
+"推直": "Lockout",
+"最低點・肩髖腳一直線": "Bottom · shoulder, hip and foot in line",
+"一直線": "Body line",
+"最低點・髖": "Bottom · hip",
+"髖": "Hips",
+"最低點・膝蓋": "Bottom · knee",
+"站直・髖": "Standing · hip",
+"髖站直": "Hip, standing",
+"站直・膝蓋": "Standing · knee",
+"膝站直": "Knee, standing",
+"{n} 分": "{n} pts",
+"深蹲": "Squat",
+"伏地挺身": "Push-up",
+"硬舉": "Deadlift",
+"做動作時評分": "Score while exercising",
+"改回建議值": "Reset to suggested",
+"最多": "At most",
+"最少": "At least",
+"建議值的來源": "Where these come from",
+"動作評分": "Form score",
 "未辨識的動作 {n}": "Unrecognized exercise {n}",
 "直接開始": "Just start",
 "打氣球": "Balloon Pop",
 "手": "Hands",
-"深蹲": "Squat",
 "開合跳": "Jumping jacks",
 "躲橫桿": "Duck the Bar",
 "跳": "Jump",
@@ -3150,7 +3199,6 @@ en: {
 "超慢跑": "Super-slow jog",
 "鏡頭": "Camera",
 "手機感應": "Phone sensor",
-"伏地挺身": "Push-up",
 "最高 {n} 下": "Best {n} reps",
 "最高 {n} 分": "Best {n} pts",
 "開始": "Start",
@@ -3161,7 +3209,6 @@ en: {
 "最多 {n} 步": "Most {n} steps",
 "{n} 步": "{n} steps",
 "{n} 下": "{n} reps",
-"{n} 分": "{n} pts",
 "步頻 {n}": "Cadence {n}",
 "打破氣球 {n}": "{n} balloons popped",
 "躲過 {n}": "{n} dodged",
@@ -3804,6 +3851,7 @@ en: {
 "等一下繼續": "Continue later",
 "結束這次訓練": "End this workout",
 "鏡頭自動計次載入不了": "Auto count could not load",
+"要從側面拍才能評分": "Film from the side to score",
 "這一組是哪個動作": "Which exercise was this set?",
 "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
 "錄影中": "Recording",
@@ -4623,8 +4671,6 @@ en: {
 "健力": "Powerlifting",
 "舉重": "Olympic weightlifting",
 "大力士": "Strongman",
-"蹲到底・膝蓋": "Bottom · knee",
-"蹲到底・上身比小腿前傾": "Bottom · torso lean beyond the shin",
 "蹲到底・上身前傾": "Bottom · torso lean",
 "蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。": "Squatting deeper builds more glute and inner thigh muscle. Not everyone needs the same depth.",
 "大腿比較長的人可以站寬一點。": "If you have longer thighs, a wider stance may suit you.",
@@ -4635,10 +4681,6 @@ en: {
 "前後腳距離": "Step length",
 "步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。": "A longer step works the glutes and hamstrings more. A shorter step bends the knee more.",
 "上身稍微前傾不算錯，但下背會多出力。": "Leaning forward a little is not wrong, but your lower back works harder.",
-"最低點・髖": "Bottom · hip",
-"最低點・膝蓋": "Bottom · knee",
-"站直・髖": "Standing · hip",
-"站直・膝蓋": "Standing · knee",
 "離地・上身前傾": "Off the floor · torso lean",
 "下背不可能完全不動，重點是不要越拉越彎。": "Your lower back will always move a little. Just don't let it round more as you pull.",
 "重量越重下背的壓力越大，次數多的時候重量要保守。": "Heavier weights put more pressure on your lower back. Keep the weight modest for high reps.",
@@ -4655,9 +4697,6 @@ en: {
 "握距": "Grip width",
 "肩胛骨往後夾。": "Pull your shoulder blades back.",
 "握得越窄，手肘自然越靠近身體。": "The narrower your grip, the closer your elbows stay to your body.",
-"最低點・手肘": "Bottom · elbow",
-"推起來・手肘": "Top · elbow",
-"最低點・肩髖腳一直線": "Bottom · shoulder, hip and foot in line",
 "做不到標準的可以先跪著做。": "If you can't reach the standard yet, start on your knees.",
 "推到頂・手肘": "Top · elbow",
 "起點・手肘": "Start · elbow",
@@ -4678,7 +4717,6 @@ en: {
 "{0}一組 {1} 下，超過 15 下": "{0}: {1} reps per set, more than 15",
 "胸": "Chest",
 "背": "Back",
-"髖": "Hips",
 "髖關節": "Hip joints",
 "大腿": "Thighs",
 "腿": "Legs",
@@ -4691,7 +4729,6 @@ en: {
 "二頭肌": "Biceps",
 "三頭肌": "Triceps",
 "腰": "Lower back",
-"膝蓋": "Knees",
 "足部": "Feet",
 "上肢": "Upper body",
 "下肢": "Lower body",
@@ -5332,11 +5369,37 @@ ja: {
 "沒有存起來：": "保存できませんでした：",
 "聲音存好了": "音声を保存しました",
 "錄聲音｜{0}": "音声を録る｜{0}",
+"蹲到底・膝蓋": "一番下・膝",
+"膝蓋": "ひざ",
+"蹲到底・上身比小腿前傾": "一番下・すねより上体が前傾",
+"前傾": "前傾",
+"最低點・手肘": "一番下・肘",
+"手肘": "肘",
+"推起來・手肘": "押し上げ・肘",
+"推直": "伸ばし",
+"最低點・肩髖腳一直線": "一番下・肩、股関節、足が一直線",
+"一直線": "一直線",
+"最低點・髖": "一番下・股関節",
+"髖": "股関節",
+"最低點・膝蓋": "一番下・膝",
+"站直・髖": "直立・股関節",
+"髖站直": "股関節・直立",
+"站直・膝蓋": "直立・膝",
+"膝站直": "膝・直立",
+"{n} 分": "{n} 点",
+"深蹲": "スクワット",
+"伏地挺身": "腕立て伏せ",
+"硬舉": "デッドリフト",
+"做動作時評分": "動作中に採点",
+"改回建議值": "推奨値に戻す",
+"最多": "最大",
+"最少": "最小",
+"建議值的來源": "推奨値の出典",
+"動作評分": "フォームの採点",
 "未辨識的動作 {n}": "未認識の動作 {n}",
 "直接開始": "すぐに始める",
 "打氣球": "風船わり",
 "手": "手",
-"深蹲": "スクワット",
 "開合跳": "ジャンピングジャック",
 "躲橫桿": "バーをよけろ",
 "跳": "ジャンプ",
@@ -5344,7 +5407,6 @@ ja: {
 "超慢跑": "スーパースロージョギング",
 "鏡頭": "カメラ",
 "手機感應": "スマホのセンサー",
-"伏地挺身": "腕立て伏せ",
 "最高 {n} 下": "最高 {n} 回",
 "最高 {n} 分": "最高 {n} 点",
 "開始": "始める",
@@ -5355,7 +5417,6 @@ ja: {
 "最多 {n} 步": "最多 {n} 歩",
 "{n} 步": "{n} 歩",
 "{n} 下": "{n} 回",
-"{n} 分": "{n} 点",
 "步頻 {n}": "ピッチ {n}",
 "打破氣球 {n}": "割った風船 {n}",
 "躲過 {n}": "よけた {n}",
@@ -5998,6 +6059,7 @@ ja: {
 "等一下繼續": "あとで続ける",
 "結束這次訓練": "このトレーニングを終える",
 "鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
+"要從側面拍才能評分": "横から撮ると採点できます",
 "這一組是哪個動作": "このセットはどの動作？",
 "沒有名稱的動作，錄的影片沒有留下": "名前のない動作の動画は残していません",
 "錄影中": "録画中",
@@ -6817,8 +6879,6 @@ ja: {
 "健力": "パワーリフティング",
 "舉重": "ウエイトリフティング",
 "大力士": "ストロングマン",
-"蹲到底・膝蓋": "一番下・膝",
-"蹲到底・上身比小腿前傾": "一番下・すねより上体が前傾",
 "蹲到底・上身前傾": "一番下・上体の前傾",
 "蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。": "深くしゃがむほど、お尻と内ももの筋肉がつきやすくなります。全員が同じ深さでなくてかまいません。",
 "大腿比較長的人可以站寬一點。": "太ももが長い人は、足幅を少し広めにしてもよいでしょう。",
@@ -6829,10 +6889,6 @@ ja: {
 "前後腳距離": "前後の足の距離",
 "步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。": "歩幅が広いとお尻と太もも裏を多く使い、狭いと膝がより曲がります。",
 "上身稍微前傾不算錯，但下背會多出力。": "上体が少し前に傾いても間違いではありませんが、腰の負担は増えます。",
-"最低點・髖": "一番下・股関節",
-"最低點・膝蓋": "一番下・膝",
-"站直・髖": "直立・股関節",
-"站直・膝蓋": "直立・膝",
 "離地・上身前傾": "床から離れるとき・上体の前傾",
 "下背不可能完全不動，重點是不要越拉越彎。": "腰がまったく動かないことはありません。引くほど丸まっていかないことが大切です。",
 "重量越重下背的壓力越大，次數多的時候重量要保守。": "重くなるほど腰への圧力が増えます。回数が多いときは重さを控えめにしましょう。",
@@ -6849,9 +6905,6 @@ ja: {
 "握距": "手幅",
 "肩胛骨往後夾。": "肩甲骨を後ろに寄せます。",
 "握得越窄，手肘自然越靠近身體。": "手幅が狭いほど、肘は自然に体に近づきます。",
-"最低點・手肘": "一番下・肘",
-"推起來・手肘": "押し上げ・肘",
-"最低點・肩髖腳一直線": "一番下・肩、股関節、足が一直線",
 "做不到標準的可以先跪著做。": "まだできない人は、膝をついて始めましょう。",
 "推到頂・手肘": "上げきり・肘",
 "起點・手肘": "始め・肘",
@@ -6872,7 +6925,6 @@ ja: {
 "{0}一組 {1} 下，超過 15 下": "{0}：1 セット {1} 回、15 回を超えています",
 "胸": "胸",
 "背": "背中",
-"髖": "股関節",
 "髖關節": "股関節",
 "大腿": "太もも",
 "腿": "脚",
@@ -6885,7 +6937,6 @@ ja: {
 "二頭肌": "上腕二頭筋",
 "三頭肌": "上腕三頭筋",
 "腰": "腰",
-"膝蓋": "ひざ",
 "足部": "足",
 "上肢": "上半身",
 "下肢": "下半身",
@@ -7198,7 +7249,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', build: null, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -9021,11 +9072,11 @@ let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
 const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests'];
-/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅、我的身材）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
+/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅、動作評分開不開和改過的標準、我的身材）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'build'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -12237,6 +12288,130 @@ function repCounter(kind) {
     return R;
   };
   return R;
+}
+/* 動作評分：鏡頭自動計次的時候，每一下照關節角度打分數（只在這台裝置上算）。角度是關節的夾角，打直是 180°。
+   at：什麼時候量（low＝彎到最低的那一格、top＝回到最高的時候）；max：最多幾度、min：最少幾度；std 是建議值，設定頁可以改（S.settings.formStd）。
+   建議值的來源（FORM_SRC）：
+   ・深蹲 knee：大腿平行地面大約是膝蓋彎 90–110°（夾角 90–70°）；lean：上身和小腿的前傾差 10° 以內是髖、膝平均出力（Straub & Powers 2024）。
+   ・伏地挺身 elbow：彎到 90°；top：手打直；line：頭到腳一直線（FitnessGram 的規則；身體大約 180° 也見 San Juan 2015）。打直、一直線留了 15° 給鏡頭的誤差。
+   ・硬舉 hip、knee：從離地到站直，髖大約動 88°、膝蓋大約動 53°（Hanen 2025，傳統硬舉、85% 1RM），由站直往回推離地時大約 92°、127°，各留一點給個人差異；hipTop、kneeTop：站直，一樣留 15°。
+   一般鏡頭算的角度大約差 10° 上下，所以超過標準 5° 以內不扣分，再來每差 1° 扣 4 分（差 30° 是 0 分）；一下的分數是各項平均，一組是各下平均。
+   要從側面拍：正面看不出彎幾度，肩膀在畫面上太寬（正面、斜的）的那一下不打分數 */
+const FORM = {
+  squat: [
+    { id: 'knee', key: 'sk', at: 'low', max: true, std: 90, lo: 40, hi: 130, label: () => $t('蹲到底・膝蓋'), short: () => $t('膝蓋') },
+    { id: 'lean', key: 'sl', at: 'low', max: true, std: 10, lo: 0, hi: 60, label: () => $t('蹲到底・上身比小腿前傾'), short: () => $t('前傾') }],
+  pushup: [
+    { id: 'elbow', key: 'pe', at: 'low', max: true, std: 90, lo: 40, hi: 130, label: () => $t('最低點・手肘'), short: () => $t('手肘') },
+    { id: 'top', key: 'pt', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('推起來・手肘'), short: () => $t('推直') },
+    { id: 'line', key: 'pl', at: 'low', std: 165, lo: 120, hi: 180, label: () => $t('最低點・肩髖腳一直線'), short: () => $t('一直線') }],
+  deadlift: [
+    { id: 'hip', key: 'dh', at: 'low', max: true, std: 100, lo: 40, hi: 140, label: () => $t('最低點・髖'), short: () => $t('髖') },
+    { id: 'knee', key: 'dk', at: 'low', std: 110, lo: 60, hi: 170, label: () => $t('最低點・膝蓋'), short: () => $t('膝蓋') },
+    { id: 'hipTop', key: 'dt', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('站直・髖'), short: () => $t('髖站直') },
+    { id: 'kneeTop', key: 'du', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('站直・膝蓋'), short: () => $t('膝站直') }],
+};
+const FORM_SRC = [
+  ['squat', 'Straub & Powers 2024', 'https://doi.org/10.26603/001c.94600'],
+  ['pushup', 'FitnessGram 90° Push-Up', 'https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf'],
+  ['pushup', 'San Juan et al. 2015', 'https://doi.org/10.1186/s12891-015-0486-5'],
+  ['deadlift', 'Hanen et al. 2025', 'https://doi.org/10.3389/fbioe.2025.1597209'],
+];
+const FORM_FREE = 5, FORM_PER = 4, FORM_SIDE = 0.55;
+const formOn = () => S.settings.formOn !== false;
+/* 改過的標準存成短短一行字（key=度數，伺服器一項設定最多收 80 個字）：「sk=80;pt=160」，沒改的不寫 */
+const formEdits = () => Object.fromEntries(String(S.settings.formStd || '').split(';').map(x => x.split('=')).filter(x => x.length === 2 && Number.isFinite(Number(x[1]))));
+const formStd = kind => { const e = formEdits(); return Object.fromEntries(FORM[kind].map(c => [c.id, Math.min(c.hi, Math.max(c.lo, Number(e[c.key] ?? c.std)))])); };
+function setFormStd(kind, id, v) {
+  const e = formEdits(), c = FORM[kind].find(x => x.id === id);
+  if (v == null || v === c.std) delete e[c.key]; else e[c.key] = Math.round(v);
+  S.settings.formStd = Object.entries(e).map(x => x.join('=')).join(';') || null; saveSettings();
+}
+const formPts = (c, v, std) => Math.round(Math.max(0, Math.min(100, 100 - (Math.max(0, c.max ? v - std : std - v) - FORM_FREE) * FORM_PER)));
+/* 一格的角度：用離鏡頭近（看得比較清楚）的那一邊；side 是肩膀寬 ÷ 上身長（側面很小，正面大約 0.7 以上） */
+function formAngles(kind, lm, ar) {
+  const L = POSE_KINDS[kind].sides, vis = s => s.reduce((a, i) => a + (lm[i].visibility == null ? 1 : lm[i].visibility), 0), k = vis(L[0]) >= vis(L[1]) ? 0 : 1;
+  const p = i => ({ x: lm[i + k].x * ar, y: lm[i + k].y }), seen = i => lm[i + k].visibility == null || lm[i + k].visibility >= 0.5;
+  const ang = (a, b, c) => { const x1 = a.x - b.x, y1 = a.y - b.y, x2 = c.x - b.x, y2 = c.y - b.y, d = Math.hypot(x1, y1) * Math.hypot(x2, y2); return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI : null; };
+  const sh = p(11), el = p(13), wr = p(15), hip = p(23), kn = p(25), an = p(27);
+  const side = Math.hypot((lm[11].x - lm[12].x) * ar, lm[11].y - lm[12].y) / (Math.hypot(sh.x - hip.x, sh.y - hip.y) || 1);
+  if (kind === 'pushup') { const e = ang(sh, el, wr); return { side, main: e, elbow: e, top: e, line: seen(27) ? ang(sh, hip, an) : null }; }
+  const knee = ang(hip, kn, an), hp = ang(sh, hip, kn);
+  if (kind === 'deadlift') return { side, main: hp, hip: hp, knee, hipTop: hp, kneeTop: knee };
+  const deg = 180 / Math.PI, face = kn.x >= hip.x ? 1 : -1;   // 膝蓋在髖的前面：那一邊是前面
+  return { side, main: knee, knee, lean: face * (Math.atan2(sh.x - hip.x, hip.y - sh.y) - Math.atan2(kn.x - an.x, an.y - kn.y)) * deg };
+}
+/* 一組的評分：跟著 repCounter 一起餵（r 是它剛算好的）。result() → { k, s（這一組幾分）, r（每一下幾分）, a（各項平均幾度）, std（當時的標準） }，沒有打到分數是 null */
+function formScorer(kind) {
+  const C = FORM[kind], std = formStd(kind), ids = C.map(c => c.id), done = [];
+  let low = null, sides = [], reps = 0, buf = [], turned = 0;
+  const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  const F = { side: true, turnedFor: 0 };
+  const scoreOf = x => { const pt = C.filter(c => x[c.id] != null).map(c => formPts(c, x[c.id], std[c.id])); return pt.length ? Math.round(pt.reduce((a, b) => a + b, 0) / pt.length) : null; };
+  F.push = (lm, t, ar, r) => {
+    if (!lm || !r.seen) { buf = []; turned = 0; F.turnedFor = 0; return F; }
+    const now = formAngles(kind, lm, ar || 16 / 9);
+    if (now.main == null) return F;
+    F.side = now.side <= FORM_SIDE;
+    if (F.side) turned = 0; else if (!turned) turned = t;
+    F.turnedFor = turned ? t - turned : 0;
+    buf.push(now); if (buf.length > 3) buf.shift();   // 三格取中間：一格跳掉的點不算
+    const v = Object.fromEntries(['main', ...ids].map(id => { const a = buf.map(b => b[id]).filter(x => x != null); return [id, a.length ? mid(a) : null]; }));
+    if (r.reps > reps) {   // 剛算完一下：最低點記好了，最高點接下來繼續看
+      reps = r.reps;
+      done.push(low && sides.length && mid(sides) <= FORM_SIDE ? { ...low } : null);
+      low = null; sides = [];
+    }
+    if (r.up === true) { const x = done[done.length - 1]; if (x) for (const c of C) if (c.at === 'top' && v[c.id] != null) x[c.id] = Math.max(x[c.id] ?? 0, v[c.id]); }
+    else if (r.up === false) {
+      sides.push(now.side);
+      if (!low || v.main < low.main) low = { main: v.main, ...Object.fromEntries(C.filter(c => c.at === 'low').map(c => [c.id, v[c.id]])) };
+    }
+    return F;
+  };
+  /* 最近那一下：{ s, bad（差最多、沒有滿分的那一項）} */
+  F.last = () => {
+    const x = done[done.length - 1]; if (!x) return null;
+    const off = C.filter(c => x[c.id] != null).map(c => ({ c, v: x[c.id], p: formPts(c, x[c.id], std[c.id]) })).sort((a, b) => a.p - b.p)[0];
+    return { s: scoreOf(x), bad: off && off.p < 100 ? off : null };
+  };
+  F.result = () => {
+    const ok = done.filter(Boolean); if (!ok.length) return null;
+    const r = done.map(x => x ? scoreOf(x) : null), n = r.filter(x => x != null);
+    if (!n.length) return null;
+    const a = {}; for (const id of ids) { const xs = ok.map(x => x[id]).filter(x => x != null); if (xs.length) a[id] = Math.round(xs.reduce((p, q) => p + q, 0) / xs.length); }
+    return { k: kind, s: Math.round(n.reduce((p, q) => p + q, 0) / n.length), r, a, std };
+  };
+  return F;
+}
+const formTone = s => s >= 80 ? 'ok' : 'low';
+/* 一組的評分列：幾分，和每一項平均幾度、標準幾度 */
+function formRow(f) {
+  if (!f || !FORM[f.k]) return null;
+  return h('div', { class: 'fs-row' }, h('div', { class: 'fs-s ' + formTone(f.s) }, h('b', null, $t('{n} 分', { n: f.s }))),
+    h('ul', { class: 'fs-cs' }, FORM[f.k].filter(c => f.a[c.id] != null).map(c => { const ok = formPts(c, f.a[c.id], f.std[c.id]) === 100;
+      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`), h('small', null, `${c.max ? '≤' : '≥'} ${f.std[c.id]}°`)); })));
+}
+/* 設定頁「動作評分」：開關、三種動作各自的標準（±1 度，也可以直接打）、改回建議值、建議值的來源 */
+let formTab = 'squat';
+function formCard(line, onoff) {
+  const body = h('div', { class: 'stack fs-set' }), names = [['squat', $t('深蹲')], ['pushup', $t('伏地挺身')], ['deadlift', $t('硬舉')]];
+  const draw = () => {
+    if (!formOn()) { setKids(body, line($t('做動作時評分'), null, onoff('formOn', draw))); return; }
+    const back = B('btn-line', $t('改回建議值'), () => { for (const c of FORM[formTab]) setFormStd(formTab, c.id, null); draw(); });
+    const mark = () => { const e = formEdits(); back.disabled = !FORM[formTab].some(c => e[c.key] != null); };
+    mark();
+    setKids(body, line($t('做動作時評分'), null, onoff('formOn', draw)), segEq(Seg(names, formTab, v => { formTab = v; draw(); })),
+      h('div', null, FORM[formTab].map(c => line(c.label(), null, h('div', { class: 'fs-std' }, h('span', { class: 'muted' }, c.max ? $t('最多') : $t('最少')),
+        Stepper({ value: formStd(formTab)[c.id], step: 1, min: c.lo, max: c.hi, unit: '°', label: c.label(), onChange: v => { setFormStd(formTab, c.id, v); mark(); } }))))),
+      h('div', { class: 'fs-two' }, back, B('btn-line', $t('建議值的來源'), openFormSrc)));
+  };
+  draw();
+  return h('div', { class: 'card sec', id: 'form-card' }, h('h2', null, $t('動作評分')), body);
+}
+function openFormSrc() {
+  const name = { squat: $t('深蹲'), pushup: $t('伏地挺身'), deadlift: $t('硬舉') };
+  openModal({ title: $t('建議值的來源'), body: h('div', { class: 'fin-list' }, FORM_SRC.map(([k, t, u]) => h('div', { class: 'fin-row' }, h('strong', { class: 'fs-src' }, name[k]), h('a', { class: 'rlink', href: u, target: '_blank', rel: 'noopener' }, t)))) });
 }
 /* 直接開始（D54）：還不知道在做什麼動作的時候，三種計次一起數，邊數邊認。
    身體一直是橫的（肩膀到髖比較平，2.5 秒都沒有站直過）就只看伏地挺身；站著的話膝蓋彎下去數到兩下是深蹲，膝蓋沒怎麼彎、髖彎下去數到兩下是硬舉。
@@ -15510,7 +15685,17 @@ function viewTrain(root, logId) {
     acStop();
     const g = kind ? null : poseGuesser();
     if (g && !it.unnamed) g.lock = poseKind(exOf(it).name) || poseKind(it.name) || false;
-    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, endAt: 0, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, named: !!(g && g.lock !== null) };
+    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, endAt: 0, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
+      form: formOn() ? Object.fromEntries((g ? GUESS_KINDS : [kind]).map(k => [k, formScorer(k)])) : null };
+    /* 動作評分：每一下算完，右上角「幾分」和差最多的那一項；不是從側面拍的，下面黃色提示（看不到全身的時候先寫那個） */
+    const paintForm = (k, lm, t, ar, lost) => {
+      if (!my.form) return;
+      if (my.g) for (const x of GUESS_KINDS) my.form[x].push(lm, t, ar, my.g.cs[x]); else my.form[k].push(lm, t, ar, my.counter);
+      const F = my.form[k]; if (!F) return;
+      if (my.elSide) my.elSide.hidden = lost || F.turnedFor < 800;
+      const x = my.count && F.last();
+      if (my.elForm) { my.elForm.hidden = !x; if (x) { my.elForm.className = 'ac-form ' + formTone(x.s); setKids(my.elForm, h('b', null, $t('{n} 分', { n: x.s })), x.bad ? h('span', null, `${x.bad.c.short()} ${Math.round(x.bad.v)}°`) : null); } }
+    };
     const step = () => {
       if (ac !== my) return;
       my.raf = requestAnimationFrame(step);
@@ -15525,6 +15710,8 @@ function viewTrain(root, logId) {
         if (my.cv) { if (my.cv.width !== v.videoWidth) { my.cv.width = v.videoWidth; my.cv.height = v.videoHeight; } drawPose(my.cv, lm, G.r); }
         for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
         if (my.elLost) my.elLost.hidden = base.lostFor < 800;
+        paintForm(G.lock || G.kind || 'squat', lm, t, ar, base.lostFor >= 800);
+        if (!G.lock && !G.kind) { if (my.elForm) my.elForm.hidden = true; if (my.elSide) my.elSide.hidden = true; }   // 還沒認出來：先不寫分數
         if (G.kind && !my.named) { my.named = true; recognize(it, G.kind); }
         /* 直接開始：沒有要做幾下，停住、走出畫面也不自己結束（使用者 12-20 選的），一組做完自己按「做完這一組」，下數照鏡頭數到的 */
         return;
@@ -15532,6 +15719,7 @@ function viewTrain(root, logId) {
       const r = my.counter.push(lm, t, ar);
       if (my.cv) { if (my.cv.width !== v.videoWidth) { my.cv.width = v.videoWidth; my.cv.height = v.videoHeight; } drawPose(my.cv, r.seen ? lm : null, r); }
       if (my.elLost) my.elLost.hidden = r.lostFor < 800;
+      paintForm(my.kind, lm, t, ar, r.lostFor >= 800);
       if (!my.count) return;
       if (my.elN) my.elN.textContent = String(r.reps);
       if (r.reps >= my.target && r.up) { if (!my.endAt) my.endAt = t + 700; }
@@ -15542,6 +15730,8 @@ function viewTrain(root, logId) {
     return my;
   }
   const acReps = a => a.g ? a.g.reps : a.counter.reps;
+  const acForm = a => { const k = a.g ? a.g.lock || a.g.kind : a.kind, F = a.form && k ? a.form[k] : null; return F ? F.result() : null; };
+  const formEls = () => { const e = { elForm: h('div', { class: 'ac-form' }), elSide: h('div', { class: 'ac-lost' }, $t('要從側面拍才能評分')) }; e.elForm.hidden = e.elSide.hidden = true; return e; };
   /* 鏡頭猜出來了：先記著（it.guess），做的時候畫面不動；做完這一組才填成那個動作（finishSet），休息畫面名稱旁邊的筆可以改 */
   function recognize(it, kind) { if (it.unnamed && log.status === 'active') { it.guess = kind; save(); } }
   async function useGuess(it) {
@@ -15554,7 +15744,9 @@ function viewTrain(root, logId) {
   /* 自己挑（還沒認出來、或認錯了「不是這個」）：挑好了鏡頭就只數那一種 */
   function pickEx(it, after = null, onCancel = null) {
     openRename(log, it, () => {
-      delete it.guessed; delete it.guess; save(); flushHeld(it);
+      delete it.guessed; delete it.guess;
+      const k = poseKind(exOf(it).name) || poseKind(it.name); for (const x of it.sets) if (x.form && x.form.k !== k) delete x.form;   // 改成別種動作：照原本那一種打的分數不算了
+      save(); flushHeld(it);
       if (ac && ac.it === it && ac.g) { ac.g.lock = poseKind(exOf(it).name) || poseKind(it.name) || false; ac.named = true; }
       if (cur() === it) { if (vp) { vp.destroy(); vp = null; vpFor = null; } drawItem(); }
       if (after) after();
@@ -15667,10 +15859,11 @@ function viewTrain(root, logId) {
         const a = cntOn(it) && c.stream && it.setStartedAt ? acRun(it, null, 0) : null;
         const elN = h('b', null, String(a ? acReps(a) : 0)), elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
         elLost.hidden = true;
+        const fe = formEls();
         band = h('div', { class: 'ac-view' + (c.facing === 'environment' ? ' back' : '') }, h('div', { class: 'ac-cam' }, v, cv),
-          cntOn(it) ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN) : null, elLost, flipBtn(c));
+          cntOn(it) ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN) : null, fe.elForm, elLost, fe.elSide, flipBtn(c));
         camShape(v);
-        if (a) { Object.assign(a, { v, cv, elN, elLost, elR: elFreeR }); elN.parentNode.hidden = !!a.fail; }
+        if (a) { Object.assign(a, { v, cv, elN, elLost, elR: elFreeR, ...fe }); elN.parentNode.hidden = !!a.fail; }
       }
       else if (!free && on && c && c.state === 'denied')
         band = h('div', { class: 'rs-band' }, h('div', { class: 'rs-nocam' }, h('b', null, $t('相機沒有打開')), B('btn-line', [icon('upload', 20), $t('改用手機拍好的影片檔')], () => uploadSet(it))), h('div', { class: 'rs-pip off' }, icon('camoff', 40, 2.3)));
@@ -15681,10 +15874,11 @@ function viewTrain(root, logId) {
         const target = (tg && tg.reps) || p.reps, a = cntOn(it) && c.stream && (!doing || it.setStartedAt) ? acRun(it, autoKind(it), target, doing ? it.setStartedAt : null) : null;
         const elN = doing && cntOn(it) ? h('b', null, String(a ? a.counter.reps : 0)) : null, elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
         elLost.hidden = true;
+        const fe = formEls();
         band = h('div', { class: 'ac-view' + (c.facing === 'environment' ? ' back' : '') }, h('div', { class: 'ac-cam' }, v, cv),
-          elN ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN, h('span', null, ` / ${target}`)) : null, elLost, flipBtn(c));
+          elN ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN, h('span', null, ` / ${target}`)) : null, fe.elForm, elLost, fe.elSide, flipBtn(c));
         camShape(v);
-        if (a) { Object.assign(a, { v, cv, elN, elLost }); if (elN) elN.parentNode.hidden = !!a.fail; }
+        if (a) { Object.assign(a, { v, cv, elN, elLost, ...fe }); if (elN) elN.parentNode.hidden = !!a.fail; }
       }
       else if (on && c && c.state !== 'off') {   // 錄這一組：還沒開始就看得到自己的鏡頭畫面（好架手機、換鏡頭），做的時候左下角是重點
         const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
@@ -15936,7 +16130,7 @@ function viewTrain(root, logId) {
     restLabel(n, restShort);
     const tog = canRec(it) && !two(it) ? recTog(it) : null;
     const row = tog ? h('div', { class: 'rs-row' }, elRestBtn, tog) : elRestBtn;
-    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
+    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
     const links = h('div', { class: 'tr-links' },
       B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)),
       B('btn-ghost', $t('剩下的不做了，結束這個動作'), endItemEarly));
@@ -15963,7 +16157,7 @@ function viewTrain(root, logId) {
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
     elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet }, it.unnamed ? $t('再做一組') : $t('再一組{name}', { name: it.name }));
-    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), noteQuick(it, n));
+    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
     const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: () => leaveItem(it, nextFree) }, $t('換下一個動作')));
     /* 倒數旁邊的減號、加號：一次 15 秒，調過就記成直接開始的休息時間 */
     const adj = d => h('button', { class: 'fr-adj', type: 'button', 'aria-label': d < 0 ? $t('少休息 15 秒') : $t('多休息 15 秒'), onclick: () => freeRestAdj(it, d) }, icon(d < 0 ? 'minus' : 'plus', 24, 2.6));
@@ -16010,7 +16204,7 @@ function viewTrain(root, logId) {
     const resting = nxt >= 0 && it.restEndsAt > Date.now() && !log.items[nxt].follow;
     if (resting) { elRestNum = h('b', { role: 'timer' }, ''); elRestBar = h('div'); }
     const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary),
-      resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, h('div', { class: 'rest-bar' }, elRestBar)) : null, noteQuick(it, 'end'));
+      resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
     const panel = h('div', { class: 'tr-panel rs-pin' }, top, big, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit), resting ? B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)) : null));
     pinPanel(top, panel);
     let media;
@@ -16103,6 +16297,7 @@ function viewTrain(root, logId) {
     const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
     const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000)), n0 = it.sets.length;
     const got = ac && ac.it === it && acReps(ac) > 0 ? acReps(ac) : 0;   // 鏡頭數到的下數（有數到就用這個）
+    const form = got ? acForm(ac) : null;   // 動作評分（鏡頭有數到、從側面拍的才有）
     acStop(); counted = null;
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
@@ -16116,6 +16311,7 @@ function viewTrain(root, logId) {
       reps: p.durationSec != null ? null : got || (tg ? tg.reps : free ? (n0 ? it.sets[n0 - 1].reps || 0 : 0) : p.reps),
       durationSec: p.durationSec != null ? (p.perSide ? p.durationSec : Math.min(p.durationSec, el)) : null,
       weightKg: weightOf(it) || 0,
+      ...(form ? { form } : {}),
     });
     it.setStartedAt = null;
     if (got) counted = { it, n: it.sets.length };
@@ -17113,7 +17309,7 @@ function viewStats(root) {
         room ? h('div', { class: 'cv-btns' }, B('btn-primary', [icon('note', 20, 2.5), $t('寫筆記給{name}', { name: personName(statsState.who) })], () => openCnote(statsState.who, room, log, it))) : null,
         room && notes.length ? noteSec() : null,
         sec($t('做了幾下'), h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, $t('第 {0} 組', { 0: i + 1 })),
-          h('b', null, setTimed(it, x) ? secText(x.durationSec) : $t('{reps} 下', { reps: fmtNum(x.reps) })), h('span', null, x.weightKg ? `${fmtW(x.weightKg)}` : '')))),
+          h('b', null, setTimed(it, x) ? secText(x.durationSec) : $t('{reps} 下', { reps: fmtNum(x.reps) })), h('span', null, x.weightKg ? `${fmtW(x.weightKg)}` : ''), x.form && FORM[x.form.k] ? h('div', { class: 'rset-f' }, formRow(x.form)) : null))),
           own && log ? h('button', { class: 'rlink', type: 'button', onclick: () => { st.detail = true; st.showEdit = true; if (st.tab !== 'today') Object.assign(st, { tab: 'today', day: log.date === ymd() ? null : log.date }); draw(); } }, icon('edit', 17, 2.4), $t('修改')) : null),
         coachSec(),
         sec($t('示範'), yd ? [yd.el, demo.title || ytSeg(demo) ? h('div', { class: 'yt-title' }, demo.title ? h('b', null, demo.title) : null, ytSeg(demo) ? h('span', { class: 'muted' }, ytSeg(demo)) : null) : null]
@@ -18183,7 +18379,7 @@ function viewSettings(root) {
   const set = (k, v) => { S.settings[k] = v; saveSettings(); applySettings(); };
   const wideCtl = c => !!(c && c.classList && (c.classList.contains('seg') || c.classList.contains('input') || c.classList.contains('set-pair')));
   const line = (label, hint, ctl) => h('div', { class: 'set-line cfg-row' + (wideCtl(ctl) ? ' wide' : '') }, h('div', { class: 'set-lbl' }, h('div', { class: 'label', style: 'font-size:1rem' }, label), hint ? h('div', { class: 'muted small' }, hint) : null), ctl);
-  const onoff = k => segEq(Seg([[true, $t('開')], [false, $t('關')]], !!S.settings[k], v => set(k, v)));
+  const onoff = (k, then) => segEq(Seg([[true, $t('開')], [false, $t('關')]], !!S.settings[k], v => { set(k, v); if (then) then(); }));
   addKids(root, h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
     line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v))))));
@@ -18195,6 +18391,7 @@ function viewSettings(root) {
   addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('錄影')),
     line($t('錄影前倒數'), null, segEq(Seg([[0, $t('不倒數')], [3, $t('3 秒')], [5, $t('5 秒')], [10, $t('10 秒')]], S.settings.recCountdown, v => set('recCountdown', v)))),
     line($t('最長錄影時間'), null, segEq(Seg([[60, $t('1 分鐘')], [120, $t('2 分鐘')], [180, $t('3 分鐘')]], recMax(), v => set('recMaxSec', v))))));
+  addKids(root, formCard(line, onoff));
 
   const vBytes = sum([...S.videos.values()].map(v => v.size || 0)), nVoice = [...S.videos.values()].filter(isVoice).length;
   const quota = h('span', null, '');
