@@ -1,5 +1,5 @@
 // 直接開始（D54）：不用先排課表，首頁今天「直接開始」→ 馬上開始第一組，鏡頭邊數邊認動作（深蹲、伏地挺身、硬舉）；
-// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再一組深蹲｜換下一個動作」一樣寬、「結束這次訓練」。
+// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再一組深蹲｜換下一個動作」一樣寬；「結束這次訓練」在「先停在這裡」後面。
 // 結束後是一筆沒有課表的紀錄（planned 是 null），沒做的動作不留。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
 //   node test/web/free_log.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種語言、三種寬度都截圖
 const path = require('path');
@@ -14,6 +14,7 @@ const HELP = () => {
   window.__log = () => [...S.logs.values()].find(l => l.status === 'active' && l.free) || null;
   window.__it = () => { const l = __log(); return l ? l.items[l.cursor] : null; };
   window.__pose = null; window.__calls = 0;
+  window.__end = async () => { q('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.click('結束這次訓練', __t.modal()); await __t.frames(2); };
   window.__poseStub = { detect: () => { window.__calls++; return window.__pose; } };
   /* 做出一個人（跟 auto_count.js 一樣）：kind 那個關節彎成 deg 度；深蹲、硬舉是站著的，伏地挺身是橫的 */
   window.__body = (kind, deg, ar) => {
@@ -123,8 +124,26 @@ const HELP = () => {
     const it = __it(), v = S.videos.get(it.sets[0].videoId); return { ...__tr(), vid: v ? [v.exerciseId === it.exerciseId, v.logId === __log().id, v.source] : null }; });
   check('F5a finishing the set fills in the camera\'s guess: on the rest screen the name (a squat exercise of mine) has a pencil button beside it, the title is "第 1 組做完了", the set just recorded plays and is saved on that exercise',
     !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.nm === r.name && r.edit === '改動作名稱' && r.title === '第 1 組做完了' && r.clip && r.vid && r.vid[0] && r.vid[1] && r.vid[2] === 'camera' && r.over === 0, r);
-  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; links "多休息 15 秒｜結束這次訓練"',
-    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && JSON.stringify(r.links) === JSON.stringify(['多休息 15 秒', '結束這次訓練']), r);
+  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; no links under them ("結束這次訓練" is behind "先停在這裡")',
+    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
+  r = await ev(async () => {
+    const vis = e => !!e && e.getClientRects().length > 0, q = x => document.querySelector(x);
+    const acts0 = vis(q('#main .rs-acts')), open = q('#main .rs-open'); open.click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);
+    let m = __t.modal(); const vm = { title: m.querySelector('.modal-head h2').textContent, btns: [...m.querySelectorAll('.rs-acts .btn')].filter(vis).map(b => b.textContent.trim()), video: !!m.querySelector('video'), openHid: !vis(m.querySelector('.rs-open')) };
+    m.querySelector('.modal-x').click(); await __t.frames(3); const back = !!q('#main .vp-compact video') && !vis(q('#main .rs-acts'));
+    const nb = [...document.querySelectorAll('#main .nt-quick .btn')].map(b => b.textContent.trim()); q('#main .nt-quick .btn').click(); await __t.until(() => __t.modal(), 3000); m = __t.modal();
+    const note = { ta: !!m.querySelector('textarea'), say: (m.querySelector('.nt-say') || {}).textContent }; await __t.click('取消', m); await __t.frames(2);
+    const it = __it(), t0 = it.restTotal, e0 = it.restEndsAt, adj = [...document.querySelectorAll('#main .fr-adj')];
+    adj[1].click(); await __t.frames(2); const up = [it.restTotal, Math.round((it.restEndsAt - e0) / 1000), S.settings.freeRest, it.planned.restSec];
+    adj[0].click(); adj[0].click(); await __t.frames(2); const down = [it.restTotal, S.settings.freeRest];
+    adj[1].click(); await __t.frames(2);
+    return { acts0, vm, back, nb, note, t0, up, down, labels: adj.map(b => b.getAttribute('aria-label')), end: it.restTotal, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  check('F6a the clip has no row of buttons under it: "看影片" opens a window with the clip and 和上次比｜慢動作｜刪掉 (no 留下); closing puts the clip back',
+    !r.acts0 && /第 1 組/.test(r.vm.title) && r.vm.video && JSON.stringify(r.vm.btns) === JSON.stringify(['和上次比', '慢動作', '刪掉']) && r.vm.openHid && r.back, r);
+  check('F6b one note button "加筆記": the window has the text box and "用說的"', JSON.stringify(r.nb) === JSON.stringify(['加筆記']) && r.note.ta && r.note.say === '用說的', r);
+  check('F6c − and + beside the countdown change the rest by 15 s and are remembered as the rest for "直接開始"',
+    r.t0 === 90 && JSON.stringify(r.up) === '[105,15,105,105]' && JSON.stringify(r.down) === '[75,75]' && r.end === 90 && r.labels[0] === '少休息 15 秒' && r.labels[1] === '多休息 15 秒' && r.over === 0, r);
   await p.shot(path.join(OUT, 'rest-1728.png'));
   r = await ev(async () => { const it = __it(); it.restEndsAt = Date.now() + 600; await __t.sleep(1500); return __tr(); });
   check('F7 when the rest runs out it does not start a set by itself', r.phase === 'rest', r);
@@ -176,7 +195,7 @@ const HELP = () => {
     window.__pose = null; document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000);
     await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 2 && document.querySelector('#main .sw-rec.live'), 6000); await __t.sleep(1200);
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {});
-    const l = __log(), nv = S.videos.size; await __t.click('結束這次訓練'); await __t.until(() => __t.modal(), 3000).catch(() => {}); const m = __t.modal(), asked = m ? (m.querySelector('.modal-head h2') || {}).textContent : null;
+    const l = __log(), nv = S.videos.size; await __end(); await __t.until(() => __t.modal(), 3000).catch(() => {}); const m = __t.modal(), asked = m ? (m.querySelector('.modal-head h2') || {}).textContent : null;
     if (m) await __t.click('取消', m);
     await __t.until(() => l.status === 'done' && document.querySelector('#main .page-head'), 4000); await __t.frames(2);
     return { asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
@@ -209,7 +228,7 @@ const HELP = () => {
   });
   check('E3 the picker takes a typed name: an exercise already in my list by that exact name has no extra row; a new name is the first row "用這個名稱", Enter adds it to my exercises and names this exercise',
     r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.nm === '阿嬤的毛巾操', r);
-  await ev(async () => { const l = __log(); await __t.click('結束這次訓練'); await __t.until(() => l.status === 'done', 4000); });
+  await ev(async () => { const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); });
 
   // ---------- 6. 截圖：三種語言、三種寬度（SHOTS=1） ----------
   if (process.env.SHOTS) {
@@ -225,6 +244,12 @@ const HELP = () => {
         await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {}); await __t.frames(3); });
         const o = await ev(async () => { await __t.until(() => !__it().unnamed, 3000); await __t.frames(3); return __tr(); });
         await sleep(400); await p.shot(path.join(OUT, `rest-${lang}-${w}.png`));
+        if (w === 390) {   // 三個視窗：看影片、加筆記、先停在這裡
+          await ev(async () => { document.querySelector('#main .rs-open').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(400); await p.shot(path.join(OUT, `clipwin-${lang}-${w}.png`));
+          await ev(async () => { __t.modal().querySelector('.modal-x').click(); await __t.frames(2); document.querySelector('#main .nt-quick .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `notewin-${lang}-${w}.png`));
+          await ev(async () => { await __t.click(__t.modal().querySelector('.modal-foot .btn-line').textContent.trim(), __t.modal()); await __t.frames(2); document.querySelector('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `stopwin-${lang}-${w}.png`));
+          await ev(async () => { __t.modal().querySelector('.modal-x').click(); await __t.frames(2); });
+        }
         const a = await ev(async () => { window.__pose = null; document.querySelector('#main .fr-two > .big-btn:last-child').click(); await __t.until(() => __log().items.length === 2 && document.querySelector('#main .sw-rec.live'), 6000); await __t.sleep(1200);
           document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {}); await __t.frames(3); return __tr(); });
         await sleep(400); await p.shot(path.join(OUT, `noname-${lang}-${w}.png`));
