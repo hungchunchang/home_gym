@@ -1,0 +1,202 @@
+{
+ "straub2024": {
+  "authors": "Straub & Powers",
+  "year": 2024,
+  "title": "A Biomechanical Review of the Squat Exercise: Implications for Clinical Practice",
+  "url": "https://doi.org/10.26603/001c.94600",
+  "read": "full",
+  "about": "深蹲的整理文章，不是系統性回顧"
+ },
+ "fuglsang2017": {
+  "authors": "Fuglsang et al.",
+  "year": 2017,
+  "title": "Effect of Ankle Mobility and Segment Ratios on Trunk Lean in the Barbell Back Squat",
+  "url": "https://doi.org/10.1519/jsc.0000000000001872",
+  "read": "secondary",
+  "about": "腳踝活動度、肢段比例和背蹲舉的上身前傾"
+ },
+ "demers2018": {
+  "authors": "Demers et al.",
+  "year": 2018,
+  "title": "The Effect of Stance Width and Anthropometrics on Joint Range of Motion in the Lower Extremities during a Back Squat",
+  "url": "https://doi.org/10.70252/bwze8275",
+  "read": "full",
+  "about": "32 位健康成人，沒有負重的深蹲"
+ },
+ "schoenfeld2020": {
+  "authors": "Schoenfeld & Grgic",
+  "year": 2020,
+  "title": "Effects of range of motion on muscle development during resistance training interventions: A systematic review",
+  "url": "https://doi.org/10.1177/2050312120901559",
+  "read": "full",
+  "about": "6 個隨機試驗、135 人"
+ },
+ "song2023": {
+  "authors": "Song et al.",
+  "year": 2023,
+  "title": "Effects of step lengths on biomechanical characteristics of lower extremity during split squat movement",
+  "url": "https://doi.org/10.3389/fbioe.2023.1277493",
+  "read": "full",
+  "about": "20 位男學生，前後腳距離是腿長的 50、70、100、120%"
+ },
+ "arakawa2025": {
+  "authors": "Arakawa et al.",
+  "year": 2025,
+  "title": "Rear Leg-derived Moment Contributes to Resistance Against Hip Extension in Bulgarian Split Squats",
+  "url": "https://doi.org/10.70252/NEXQ5666",
+  "read": "full",
+  "about": "約 10 位男學生，徒手保加利亞分腿蹲，換前後腳距離和上身前傾"
+ },
+ "bezerra2021": {
+  "authors": "Bezerra et al.",
+  "year": 2021,
+  "title": "Influence of Trunk Position during Three Lunge Exercises on Muscular Activation in Trained Women",
+  "url": "https://doi.org/10.70252/IGJM9937",
+  "read": "full",
+  "about": "12 位有訓練的女性，三種弓箭步，比上身直立和前傾"
+ },
+ "lee2018": {
+  "authors": "Lee et al.",
+  "year": 2018,
+  "title": "An electromyographic and kinetic comparison of conventional and Romanian deadlifts",
+  "url": "https://doi.org/10.1016/j.jesf.2018.08.001",
+  "read": "full",
+  "about": "21 位有訓練的男性，傳統和羅馬尼亞硬舉，羅馬尼亞硬舉 1RM 的 70%"
+ },
+ "hanen2025": {
+  "authors": "Hanen et al.",
+  "year": 2025,
+  "title": "Biomechanical analysis of conventional and sumo deadlift",
+  "url": "https://doi.org/10.3389/fbioe.2025.1597209",
+  "read": "full",
+  "about": "30 位男性，85% 1RM，傳統和相撲硬舉"
+ },
+ "escamilla2000": {
+  "authors": "Escamilla et al.",
+  "year": 2000,
+  "title": "A three-dimensional biomechanical analysis of sumo and conventional style deadlifts",
+  "url": "https://doi.org/10.1097/00005768-200007000-00013",
+  "read": "abstract",
+  "about": "全國健力比賽的 24 位選手，相撲和傳統各 12 位"
+ },
+ "ramirez2022": {
+  "authors": "Ramirez et al.",
+  "year": 2022,
+  "title": "Low Back Biomechanics during Repetitive Deadlifts: A Narrative Review",
+  "url": "https://doi.org/10.1080/24725838.2021.2015642",
+  "read": "full",
+  "about": "17 篇的敘述性回顧，硬舉和其他重複搬舉的下背負荷"
+ },
+ "bengtsson2022": {
+  "authors": "Bengtsson et al.",
+  "year": 2022,
+  "title": "Thoracolumbar And Lumbopelvic Spinal Alignment During The Deadlift Exercise: A Comparison Between Men And Women",
+  "url": "https://doi.org/10.26603/001c.37859",
+  "read": "full",
+  "about": "24 位健力、舉重選手，70% 1RM"
+ },
+ "cholewa2019": {
+  "authors": "Cholewa et al.",
+  "year": 2019,
+  "title": "Anthropometrical Determinants of Deadlift Variant Performance",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6683626/",
+  "read": "full",
+  "about": "47 位沒練過硬舉的人，量肢段長度"
+ },
+ "brazil2021": {
+  "authors": "Brazil et al.",
+  "year": 2021,
+  "title": "A comprehensive biomechanical analysis of the barbell hip thrust",
+  "url": "https://doi.org/10.1371/journal.pone.0249307",
+  "read": "full",
+  "about": "19 位有訓練的男性，70% 1RM"
+ },
+ "krause2019": {
+  "authors": "Krause Neto et al.",
+  "year": 2019,
+  "title": "Barbell Hip Thrust, Muscular Activation and Performance: A Systematic Review",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6544005",
+  "read": "full",
+  "about": "12 篇研究的系統性回顧"
+ },
+ "contreras2011": {
+  "authors": "Contreras et al.",
+  "year": 2011,
+  "title": "Barbell Hip Thrust",
+  "url": "https://doi.org/10.1519/ssc.0b013e31822fa09d",
+  "read": "full",
+  "about": "臀推做法的技術文章，不是實驗"
+ },
+ "noteboom2024": {
+  "authors": "Noteboom et al.",
+  "year": 2024,
+  "title": "Effects of bench press technique variations on musculoskeletal shoulder loads and potential injury risk",
+  "url": "https://doi.org/10.3389/fphys.2024.1393235",
+  "read": "full",
+  "about": "10 位有經驗的人，16 公斤空槓，用電腦模型算肩膀的力"
+ },
+ "larsen2021": {
+  "authors": "Larsen et al.",
+  "year": 2021,
+  "title": "A Biomechanical Analysis of Wide, Medium, and Narrow Grip Width Effects on Kinematics, Horizontal Kinetics, and Muscle Activity on the Sticking Region in Recreationally Trained Males During 1-RM Bench Pressing",
+  "url": "https://doi.org/10.3389/fspor.2020.637066",
+  "read": "full",
+  "about": "14 位有訓練的男性，1RM，三種握距"
+ },
+ "sanjuan2015": {
+  "authors": "San Juan et al.",
+  "year": 2015,
+  "title": "The effects of exercise type and elbow angle on vertical ground reaction force and muscle activity during a push-up plus exercise",
+  "url": "https://doi.org/10.1186/s12891-015-0486-5",
+  "read": "full",
+  "about": "22 位健康成人"
+ },
+ "dicus2018": {
+  "authors": "Dicus et al.",
+  "year": 2018,
+  "title": "Stability of Resistance Training Implement alters EMG Activity during the Overhead Press",
+  "url": "https://doi.org/10.70252/CUDK5288",
+  "read": "full",
+  "about": "21 位學生，單手肩推，壺鈴和啞鈴"
+ },
+ "coratella2022": {
+  "authors": "Coratella et al.",
+  "year": 2022,
+  "title": "Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training",
+  "url": "https://doi.org/10.3389/fphys.2022.825880",
+  "read": "full",
+  "about": "8 位健美選手，頸前、頸後、機械式肩推"
+ },
+ "fenwick2009": {
+  "authors": "Fenwick et al.",
+  "year": 2009,
+  "title": "Comparison of Different Rowing Exercises: Trunk Muscle Activation and Lumbar Spine Motion, Load, and Stiffness",
+  "url": "https://doi.org/10.1519/jsc.0b013e3181b07334",
+  "read": "full",
+  "about": "7 位男性，反式划船、俯身划船、單手滑輪划船"
+ },
+ "prinold2016": {
+  "authors": "Prinold & Bull",
+  "year": 2016,
+  "title": "Scapula kinematics of pull-up techniques: Avoiding impingement risk with training changes",
+  "url": "https://doi.org/10.1016/j.jsams.2015.08.002",
+  "read": "full",
+  "about": "11 位男性，正握、寬握、反握引體向上"
+ },
+ "snarr2017": {
+  "authors": "Snarr et al.",
+  "year": 2017,
+  "title": "Electromyographical Comparison of a Traditional, Suspension Device, and Towel Pull-Up",
+  "url": "https://doi.org/10.1515/hukin-2017-0068",
+  "read": "full",
+  "about": "15 位有訓練的人"
+ },
+ "schoenfeld2014": {
+  "authors": "Schoenfeld et al.",
+  "year": 2014,
+  "title": "An electromyographic comparison of a modified version of the plank with a long lever and posterior tilt versus the traditional plank exercise",
+  "url": "https://doi.org/10.1080/14763141.2014.942355",
+  "read": "abstract",
+  "about": "19 人，四種棒式"
+ }
+}

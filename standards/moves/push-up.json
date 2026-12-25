@@ -1,0 +1,73 @@
+{
+ "id": "push-up",
+ "order": 9,
+ "zh": "伏地挺身",
+ "en": "Push-up",
+ "keys": [
+  "ex_71e137e016"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "elbow",
+   "zh": "最低點・手肘",
+   "at": "low",
+   "unit": "deg",
+   "max": 90,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "胸口降到離地 10 公分的方塊，手肘彎到約 100°，也就是夾角 80°"
+    }
+   ]
+  },
+  {
+   "id": "top",
+   "zh": "推起來・手肘",
+   "at": "top",
+   "unit": "deg",
+   "min": 160,
+   "use": "score",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "每個人都沒有完全打直，最直還彎約 20°，也就是夾角約 160°"
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "zh": "最低點・肩髖腳一直線",
+   "at": "low",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "要求上半身和下半身約 180°"
+    }
+   ],
+   "note": "180° 留 15° 給鏡頭的誤差（我們自己定的）"
+  }
+ ],
+ "teach": [
+  {
+   "zh": "做不到標準的可以先跪著做。",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "手撐的重量：標準約體重 70–76%，跪姿約 53–58%"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "跪姿、扶牆的角度標準還沒找。",
+  "從側面看不出手肘有沒有往外開太多。"
+ ]
+}
