@@ -471,6 +471,41 @@ a.chip { text-decoration: none; }
 .al-add .btn { flex: 0 0 auto; }
 .pick-it .al-maybe { display: inline; padding: 0 .5rem; margin-right: .3rem; font-size: inherit; }
 .rtabs.ex-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.15rem; }
+.rtabs.ex-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.exf.exf-pose { background: var(--surface); border: 1px solid var(--line); color: var(--ink); place-items: stretch; --pose: var(--primary); --pose-mark: #c77700; }
+.exf-pose svg { width: 100%; height: 100%; display: block; }
+.exf-pose .ps-b, .exf-pose .ps-b2, .exf-pose .ps-arm, .bd-fig .ps-b { stroke: var(--pose); stroke-linecap: round; }
+.exf-pose .ps-b2 { opacity: .5; }
+.exf-pose .ps-arm { stroke: color-mix(in srgb, var(--pose) 72%, #000); }
+.ps-bf { fill: var(--pose); }
+.ps-ink { stroke: var(--ink); stroke-linecap: round; }
+.ps-inkf { fill: var(--ink); }
+.ps-plate { fill: var(--line); stroke: var(--line-strong); stroke-width: 1; }
+.ps-prop { fill: var(--line); }
+.ps-m { stroke: var(--pose-mark); stroke-linecap: round; }
+.ps-arc { fill: none; stroke: var(--pose-mark); stroke-width: 1.5; }
+.ps-dash { stroke: var(--line-strong); stroke-width: .7; stroke-dasharray: 2 2; }
+.ps-floor { stroke: var(--line-strong); stroke-width: 1; }
+.ps-t { fill: var(--pose-mark); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sd-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; flex: 1 1 100%; }
+.sd-seg .btn { padding-inline: .4rem; }
+.sd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.4rem; gap: .7rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.sd-row b { font-size: 1.35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-row .chip { justify-content: center; white-space: nowrap; }
+.sd-src { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.sd-src a { display: inline-flex; align-items: center; min-height: 2rem; }
+.bd { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.bd-fig { --pose: var(--primary); --pose-mark: #c77700; }
+.bd-fig svg { width: 100%; height: auto; display: block; }
+.bd-fig .ps-arc { stroke-width: 5; }
+.bd-fig .ps-dash { stroke-width: 3; stroke-dasharray: 8 8; }
+.bd-fig .ps-floor { stroke-width: 4; }
+.bd-l { display: grid; gap: .6rem; }
+.bd-l > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.bd-l .bd-n { font-weight: 700; }
+.bd-l .on .bd-n { color: #a35f00; }
+.bd-l .st-unit { min-width: 2.4rem; }
+.modal-foot.foot-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ex-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
 .ex-col { min-width: 0; }
 .exf { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #26302c; color: #fff; display: grid; place-items: center; min-width: 0; }
@@ -580,6 +615,12 @@ a.chip { text-decoration: none; }
 }
 @media (max-width: 700px) {
   .rtabs.ex-tabs { gap: .35rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rtabs.ex-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ex-tabs.four .rtab { font-size: .92rem; }
+  .ex-tabs.four .rtab small { display: none; }
+  html[lang=ja] .ex-tabs.four .rtab { font-size: .74rem; padding-inline: 0; }
+  .bd { grid-template-columns: minmax(0, 1fr); }
+  .bd-fig svg { max-height: 9rem; }
   .ex-tabs .rtab { min-height: 3.1rem; font-size: 1.02rem; padding: .3rem .2rem; white-space: nowrap; }
   .exh-t h1 { font-size: 1.45rem; }
   .exn-add .btn { font-size: .95rem; gap: .25rem; }
@@ -3122,13 +3163,13 @@ en: {
 "錄聲音｜{0}": "Record voice | {0}",
 "蹲到底・膝蓋": "Bottom · knee",
 "膝蓋": "Knees",
-"蹲到底・上身比小腿前傾": "Bottom · torso lean beyond shin",
+"蹲到底・上身比小腿前傾": "Bottom · torso lean beyond the shin",
 "前傾": "Lean",
 "最低點・手肘": "Bottom · elbow",
 "手肘": "Elbow",
 "推起來・手肘": "Top · elbow",
 "推直": "Lockout",
-"最低點・肩髖腳一直線": "Bottom · shoulder–hip–ankle line",
+"最低點・肩髖腳一直線": "Bottom · shoulder, hip and foot in line",
 "一直線": "Body line",
 "最低點・髖": "Bottom · hip",
 "髖": "Hips",
@@ -3676,6 +3717,24 @@ en: {
 "做法說明（英文原文）": "Instructions (original English)",
 "做法說明": "Instructions",
 "動作庫代號：": "Library ID: ",
+"大腿長": "Thigh",
+"小腿長": "Lower leg",
+"上身長": "Torso",
+"肩寬": "Shoulder width",
+"腳踝往前彎": "Ankle bend",
+"公分": "cm",
+"姿勢圖": "Posture diagram",
+"我的身材": "My build",
+"有做到": "Yes",
+"倍": "×",
+"打分數": "Scored",
+"估計": "Estimate",
+"參考": "Guide",
+"一般身材": "Average",
+"改身材": "Edit build",
+"教學重點": "Coaching points",
+"出處": "Sources",
+"動作標準": "Form",
 "示範": "Demo",
 "我的筆記": "My notes",
 "更多": "More",
@@ -4612,6 +4671,41 @@ en: {
 "健力": "Powerlifting",
 "舉重": "Olympic weightlifting",
 "大力士": "Strongman",
+"蹲到底・上身前傾": "Bottom · torso lean",
+"蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。": "Squatting deeper builds more glute and inner thigh muscle. Not everyone needs the same depth.",
+"大腿比較長的人可以站寬一點。": "If you have longer thighs, a wider stance may suit you.",
+"腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。": "If your ankles are stiff, raising your heels lets the shins move farther forward and works the knees more.",
+"重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。": "With the weight in front, your torso usually stays more upright than in a back squat, and the knees take a larger share of the work.",
+"蹲到底・前腳膝蓋": "Bottom · front knee",
+"前後腳距離是腿長的": "Step length vs. leg length",
+"前後腳距離": "Step length",
+"步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。": "A longer step works the glutes and hamstrings more. A shorter step bends the knee more.",
+"上身稍微前傾不算錯，但下背會多出力。": "Leaning forward a little is not wrong, but your lower back works harder.",
+"離地・上身前傾": "Off the floor · torso lean",
+"下背不可能完全不動，重點是不要越拉越彎。": "Your lower back will always move a little. Just don't let it round more as you pull.",
+"重量越重下背的壓力越大，次數多的時候重量要保守。": "Heavier weights put more pressure on your lower back. Keep the weight modest for high reps.",
+"選傳統還是相撲，不要用手腳長度決定。": "Don't choose between conventional and sumo by arm or leg length.",
+"腳尖外開": "Toes turned out",
+"比傳統硬舉多用膝蓋和大腿內側，少用一點髖。": "Compared with the conventional deadlift, it uses the knees and inner thighs more and the hips a little less.",
+"膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。": "Bend your knees slightly and keep them there, then push your hips back. Come up when your hamstrings feel tight; you don't need to touch the floor.",
+"頂端・髖": "Top · hip",
+"頂端・膝蓋": "Top · knee",
+"腳放遠一點，大腿後側會用得比較多。": "Placing your feet farther away works the hamstrings more.",
+"最吃力的是剛離開底部，不是頂端。": "The hardest part is just off the bottom, not the top.",
+"頂端不要用下背往上頂。": "Don't push up with your lower back at the top.",
+"握距是肩寬的": "Grip width vs. shoulder width",
+"握距": "Grip width",
+"肩胛骨往後夾。": "Pull your shoulder blades back.",
+"握得越窄，手肘自然越靠近身體。": "The narrower your grip, the closer your elbows stay to your body.",
+"做不到標準的可以先跪著做。": "If you can't reach the standard yet, start on your knees.",
+"推到頂・手肘": "Top · elbow",
+"起點・手肘": "Start · elbow",
+"頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。": "Pressing in front and behind the neck train slightly different areas. Behind the neck uses the side and rear shoulders more.",
+"下背不舒服的人，反式划船比俯身划船輕鬆。": "If your lower back is uncomfortable, inverted rows are easier on it than bent-over rows.",
+"下巴到槓的高度": "Chin reaches the bar",
+"握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。": "A very wide or underhand grip puts the shoulders in more extreme positions. If your shoulders are uncomfortable, start overhand at about shoulder width.",
+"肩髖腳一直線": "Shoulder, hip and foot in line",
+"覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。": "If it feels too easy, move your elbows forward, squeeze your glutes and tuck your pelvis. Your abs will work harder.",
 "JSON 語法有錯：{0}": "JSON syntax error: {0}",
 "{0}（還有 {1} 個動作）": "{0} (and {1} more exercises)",
 "沒有肌力動作": "No strength exercises",
@@ -5275,22 +5369,22 @@ ja: {
 "沒有存起來：": "保存できませんでした：",
 "聲音存好了": "音声を保存しました",
 "錄聲音｜{0}": "音声を録る｜{0}",
-"蹲到底・膝蓋": "しゃがんだ所・膝",
+"蹲到底・膝蓋": "一番下・膝",
 "膝蓋": "ひざ",
-"蹲到底・上身比小腿前傾": "しゃがんだ所・すねより上体の前傾",
+"蹲到底・上身比小腿前傾": "一番下・すねより上体が前傾",
 "前傾": "前傾",
 "最低點・手肘": "一番下・肘",
 "手肘": "肘",
-"推起來・手肘": "上がった所・肘",
+"推起來・手肘": "押し上げ・肘",
 "推直": "伸ばし",
-"最低點・肩髖腳一直線": "一番下・肩から足まで一直線",
+"最低點・肩髖腳一直線": "一番下・肩、股関節、足が一直線",
 "一直線": "一直線",
 "最低點・髖": "一番下・股関節",
 "髖": "股関節",
 "最低點・膝蓋": "一番下・膝",
-"站直・髖": "立った所・股関節",
+"站直・髖": "直立・股関節",
 "髖站直": "股関節・直立",
-"站直・膝蓋": "立った所・膝",
+"站直・膝蓋": "直立・膝",
 "膝站直": "膝・直立",
 "{n} 分": "{n} 点",
 "深蹲": "スクワット",
@@ -5831,6 +5925,24 @@ ja: {
 "做法說明（英文原文）": "やり方（英語の原文）",
 "做法說明": "やり方",
 "動作庫代號：": "ライブラリの ID：",
+"大腿長": "太もも",
+"小腿長": "すね",
+"上身長": "上体",
+"肩寬": "肩幅",
+"腳踝往前彎": "足首の曲がり",
+"公分": "cm",
+"姿勢圖": "姿勢の図",
+"我的身材": "自分の体格",
+"有做到": "できている",
+"倍": "倍",
+"打分數": "採点",
+"估計": "推定",
+"參考": "参考",
+"一般身材": "平均の体格",
+"改身材": "体格を直す",
+"教學重點": "ポイント",
+"出處": "出典",
+"動作標準": "フォーム",
 "示範": "お手本",
 "我的筆記": "自分のノート",
 "更多": "その他",
@@ -6767,6 +6879,41 @@ ja: {
 "健力": "パワーリフティング",
 "舉重": "ウエイトリフティング",
 "大力士": "ストロングマン",
+"蹲到底・上身前傾": "一番下・上体の前傾",
+"蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。": "深くしゃがむほど、お尻と内ももの筋肉がつきやすくなります。全員が同じ深さでなくてかまいません。",
+"大腿比較長的人可以站寬一點。": "太ももが長い人は、足幅を少し広めにしてもよいでしょう。",
+"腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。": "足首が硬い人は、かかとを上げるとすねがより前に出て、膝の負担が増えます。",
+"重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。": "重りが体の前にあるので、バックスクワットより上体が起き、膝の負担の割合が高くなります。",
+"蹲到底・前腳膝蓋": "一番下・前の膝",
+"前後腳距離是腿長的": "前後の足の距離（脚の長さ比）",
+"前後腳距離": "前後の足の距離",
+"步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。": "歩幅が広いとお尻と太もも裏を多く使い、狭いと膝がより曲がります。",
+"上身稍微前傾不算錯，但下背會多出力。": "上体が少し前に傾いても間違いではありませんが、腰の負担は増えます。",
+"離地・上身前傾": "床から離れるとき・上体の前傾",
+"下背不可能完全不動，重點是不要越拉越彎。": "腰がまったく動かないことはありません。引くほど丸まっていかないことが大切です。",
+"重量越重下背的壓力越大，次數多的時候重量要保守。": "重くなるほど腰への圧力が増えます。回数が多いときは重さを控えめにしましょう。",
+"選傳統還是相撲，不要用手腳長度決定。": "通常のデッドリフトか相撲かは、手足の長さで決めないでください。",
+"腳尖外開": "つま先の開き",
+"比傳統硬舉多用膝蓋和大腿內側，少用一點髖。": "通常のデッドリフトより膝と内ももを多く使い、股関節の負担は少し減ります。",
+"膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。": "膝を軽く曲げたまま固定し、お尻を後ろに引きます。太もも裏が張ったら戻ります。床につける必要はありません。",
+"頂端・髖": "一番上・股関節",
+"頂端・膝蓋": "一番上・膝",
+"腳放遠一點，大腿後側會用得比較多。": "足を遠くに置くと、太もも裏を多く使います。",
+"最吃力的是剛離開底部，不是頂端。": "一番きついのは上ではなく、下から動き出すところです。",
+"頂端不要用下背往上頂。": "一番上で腰を反らせて押し上げないでください。",
+"握距是肩寬的": "手幅（肩幅比）",
+"握距": "手幅",
+"肩胛骨往後夾。": "肩甲骨を後ろに寄せます。",
+"握得越窄，手肘自然越靠近身體。": "手幅が狭いほど、肘は自然に体に近づきます。",
+"做不到標準的可以先跪著做。": "まだできない人は、膝をついて始めましょう。",
+"推到頂・手肘": "上げきり・肘",
+"起點・手肘": "始め・肘",
+"頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。": "フロントとバックでは鍛えられる部位が少し違い、バックは肩の横と後ろを多く使います。",
+"下背不舒服的人，反式划船比俯身划船輕鬆。": "腰に不安がある人は、ベントオーバーロウよりインバーテッドロウのほうが楽です。",
+"下巴到槓的高度": "あごがバーの高さまで",
+"握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。": "手幅が広すぎたり逆手だったりすると、肩の角度が大きくなります。肩に不安がある人は、順手で肩幅くらいから始めましょう。",
+"肩髖腳一直線": "肩、股関節、足が一直線",
+"覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。": "楽に感じたら、肘を前に置き、お尻を締めて骨盤を後ろに傾けると、お腹にもっと効きます。",
 "JSON 語法有錯：{0}": "JSON の書き方にエラーがあります：{0}",
 "{0}（還有 {1} 個動作）": "{0}（ほかに {1} 個の動作）",
 "沒有肌力動作": "筋力の動作がありません",
@@ -7102,7 +7249,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -8925,11 +9072,11 @@ let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
 const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests'];
-/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅、動作評分開不開和改過的標準）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
+/* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅、動作評分開不開和改過的標準、我的身材）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -14693,15 +14840,284 @@ function viewCatalog(root, id) {
       h('div', { class: 'muted small' }, $t('動作庫代號：'), h('span', { class: 'mono' }, c.id)))));
 }
 
+/* ---------- 動作標準：角度、教學重點、出處、照身材算的公式、火柴人的姿勢 ----------
+   這一段是 node standards/embed.mjs 從 standards/ 放進來的，不要直接改；那邊改了就再跑一次 */
+const STD = (() => {
+// 照身材算動作角度的公式（平面、靜止的簡化模型）。長度單位隨意，同一個人用同一種就好；角度都是度。
+// 算出來的是「這個身材大約會落在哪裡」，不能拿來判斷會不會受傷。每條公式有沒有跟真人量的數字對過，寫在 moves/*.json 的 personal.ok。
+// 身體各段的重量和重心位置：Winter, Biomechanics and Motor Control of Human Movement（人體測量表）。
+const R = Math.PI / 180;
+const HEIGHT_RATIO = { thigh: 0.245, shank: 0.246, trunk: 0.288, foot: 0.152 }; // 占身高的比例
+const MASS = { hat: 0.678, thigh: 0.2, shank: 0.093, foot: 0.029 };
+const COM = { hat: 0.626, thigh: 0.433, shank: 0.433 };
+const MID = 0.25; // 腳踝到腳掌中間的水平距離，占腳長
+
+const fromHeight = h => Object.fromEntries(Object.entries(HEIGHT_RATIO).map(([k, v]) => [k, v * h]));
+
+const solve = (f, lo, hi) => {
+  let a = f(lo);
+  if (a * f(hi) > 0) return null;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, v = f(m); if (a * v <= 0) hi = m; else { lo = m; a = v; } }
+  return (lo + hi) / 2;
+};
+
+/* 深蹲到大腿平行地面：重心在腳掌中間時，上身要前傾幾度（跟鉛直線的夾角）。
+   body：thigh、shank、trunk、foot；ankle：腳踝能往前彎幾度；load：槓鈴是體重的幾倍（放在肩膀的高度）。
+   回傳 { trunk, diff（上身減小腿）}；這個身材和腳踝蹲不到那麼低（會往後倒）是 null */
+function squatLean(body, ankle, load = 0) {
+  const { thigh, shank, trunk, foot } = body, mid = MID * foot, kx = shank * Math.sin(ankle * R), hx = kx - thigh;
+  const f = t => {
+    const s = Math.sin(t * R);
+    return (MASS.hat * (hx + COM.hat * trunk * s) + MASS.thigh * (kx - COM.thigh * thigh) + MASS.shank * kx * (1 - COM.shank) + MASS.foot * mid + load * (hx + trunk * s)) / (1 + load) - mid;
+  };
+  const t = solve(f, 0, 90);
+  return t == null ? null : { trunk: t, diff: t - ankle };
+}
+
+/* 分腿蹲的前後腳距離：差不多一個腿長（Song 2023 比過 50–120%，建議 100%） */
+const splitStep = leg => ({ min: leg, max: leg * 1.2, std: leg });
+
+/* 臥推握距：肩寬（兩邊肩峰的距離）的 1 倍以上、1.5 倍以下（Noteboom 2024） */
+const benchGrip = shoulders => ({ min: shoulders, max: shoulders * 1.5 });
+
+// 每個動作畫成火柴人的樣子：照身材（公分）算出每個關節的位置。網頁的「標準」分頁照這個畫。
+// 座標：x 往前（往右）、y 往上，地面是 y = 0。方向的角度：0 是往上，90 是往前，-90 是往後。
+// 畫出來的角度要在 moves/*.json 的標準裡面（cli/test/standards.test.mjs 會檢查）。
+
+const RAD = Math.PI / 180;
+const go = (p, len, deg) => [p[0] + len * Math.sin(deg * RAD), p[1] + len * Math.cos(deg * RAD)];
+/** a—at—b 三點在 at 的夾角（度） */
+const angle = (a, at, b) => {
+  const d = Math.abs(Math.atan2(a[0] - at[0], a[1] - at[1]) - Math.atan2(b[0] - at[0], b[1] - at[1])) / RAD;
+  return d > 180 ? 360 - d : d;
+};
+/* 兩段連起來（l1、l2）從 a 到 b，中間那個關節在哪裡；side 選彎向哪一邊。搆不到就拉直 */
+const joint = (a, b, l1, l2, side) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, e = Math.min(d, l1 + l2 - 0.01), m = (l1 * l1 - l2 * l2 + e * e) / (2 * e), q = Math.sqrt(Math.max(0, l1 * l1 - m * m));
+  return [a[0] + (dx / d) * m - (dy / d) * q * side, a[1] + (dy / d) * m + (dx / d) * q * side];
+};
+
+/** 自己量的五個數字，補上沒量的（腳長、手臂照這三段加起來推身高） */
+function fullBody(b) {
+  const height = (b.thigh + b.shank + b.trunk) / (HEIGHT_RATIO.thigh + HEIGHT_RATIO.shank + HEIGHT_RATIO.trunk);
+  return { ...b, foot: HEIGHT_RATIO.foot * height, upper: 0.186 * height, fore: 0.17 * height };
+}
+/** 一般身材（170 公分的平均比例）；肩寬是概略的平均值，只用來畫圖，不寫出公分數 */
+const GENERAL = fullBody({ ...fromHeight(170), shoulders: 38, ankle: 35 });
+/** 背槓深蹲的重量當成體重的一半（畫圖和估計上身前傾用） */
+const SQUAT_LOAD = 0.5;
+
+/* 站著或蹲著的人：小腿往前 a 度、膝蓋的夾角 k、上身往前 t 度；wide：從側面看大腿變短多少（相撲站得開） */
+const stand = (b, a, k, t, wide = 1) => {
+  const ankle = [0, 0], knee = go(ankle, b.shank, a), hip = go(knee, b.thigh * wide, a - (180 - k)), shoulder = go(hip, b.trunk, t);
+  return { ankle, knee, hip, shoulder };
+};
+const mark = (id, at, from, to) => ({ id, at, from, to });
+const trunkMark = (id, j) => mark(id, j.hip, [j.hip[0], j.hip[1] + 10], j.shoulder);
+/* 手往下拿著槓：槓在腳掌中間的正上方；手一樣長，太低的話手就打直 */
+const hang = (b, j) => { const s = j.shoulder, r = b.upper + b.fore, x = MID * b.foot + 4, d = Math.min(Math.abs(s[0] - x), r * 0.9), hand = [x, s[1] - Math.sqrt(r * r - d * d)]; return { hand, elbow: go(s, b.upper, Math.atan2(hand[0] - s[0], hand[1] - s[1]) / RAD) }; };
+
+const POSES = {
+  squat(b) {
+    const lean = squatLean(b, b.ankle, SQUAT_LOAD), j = stand(b, b.ankle, 90 - b.ankle, lean ? lean.trunk : 80);
+    return { ...j, bar: [j.shoulder[0] - 2.5, j.shoulder[1] + 3], plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip), ...(lean ? [trunkMark('lean', j)] : [])] };
+  },
+  'front-squat'(b) {
+    const j = stand(b, b.ankle, 90 - b.ankle, 25), bar = go(j.shoulder, 8, 80);
+    return { ...j, elbow: go(j.shoulder, b.upper, 100), hand: bar, bar, plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip)] };
+  },
+  'split-squat'(b) {
+    const j = stand(b, 15, 75, 8), step = splitStep(b.thigh + b.shank).std, ankle2 = [-step, 11];
+    return { ...j, ankle2, toe2: [-step + b.foot * 0.45, 1.5], knee2: joint(j.hip, ankle2, b.thigh, b.shank, 1), span: { id: 'step', x: [-step, 0] }, marks: [mark('knee', j.knee, j.ankle, j.hip)] };
+  },
+  deadlift(b) { const j = stand(b, 8, 120, 70), h = hang(b, j); return { ...j, ...h, plate: h.hand, marks: [mark('knee', j.knee, j.ankle, j.hip), trunkMark('trunk', j), mark('hip', j.hip, j.knee, j.shoulder)] }; },
+  'sumo-deadlift'(b) { const j = stand(b, 3, 112, 61, 0.75), h = hang(b, j); return { ...j, ...h, plate: h.hand, marks: [trunkMark('trunk', j)] }; },
+  rdl(b) { const j = stand(b, 0, 160, 72), h = hang(b, j); return { ...j, ...h, plate: h.hand, marks: [mark('knee', j.knee, j.ankle, j.hip), mark('hip', j.hip, j.knee, j.shoulder)] }; },
+  'hip-thrust'(b) {
+    const ankle = [0, 0], knee = go(ankle, b.shank, 0), hip = go(knee, b.thigh, -90), shoulder = go(hip, b.trunk, -90);
+    return { ankle, knee, hip, shoulder, bench: [shoulder[0] - 14, shoulder[0] + 16, shoulder[1] - 5], bar: [hip[0], hip[1] + 10], marks: [mark('hipTop', hip, knee, shoulder), mark('kneeTop', knee, ankle, hip)] };
+  },
+  'push-up'(b) {
+    const h = b.fore, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], up = 90 - Math.asin((h - 7) / len) / RAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up), elbow = go(shoulder, b.upper, -90);
+    return { ankle, knee, hip, shoulder, elbow, hand: [elbow[0], 0], toes: true, marks: [mark('elbow', elbow, shoulder, [elbow[0], 0]), mark('line', hip, ankle, shoulder)] };
+  },
+  plank(b) {
+    const h = b.upper, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], up = 90 - Math.asin((h - 7) / len) / RAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up), elbow = [shoulder[0], 2];
+    return { ankle, knee, hip, shoulder, elbow, hand: [elbow[0] + b.fore, 2], toes: true, marks: [mark('line', hip, ankle, shoulder)] };
+  },
+  'overhead-press'(b) { const j = stand(b, 0, 180, 0), elbow = go(j.shoulder, b.upper, 0), hand = go(elbow, b.fore, 0); return { ...j, elbow, hand, bar: hand, marks: [mark('elbowTop', elbow, j.shoulder, hand)] }; },
+  row(b) { const j = stand(b, 5, 150, 55), hand = [j.hip[0] + 14, j.hip[1] - 1]; return { ...j, hand, elbow: joint(j.shoulder, hand, b.upper, b.fore, -1), plate: hand, marks: [] }; },
+  /* 從正面看：half 是一邊的握距；grip 是兩手可以握的範圍 */
+  'bench-press'(b) { const g = benchGrip(b.shoulders); return { front: 'bench', shoulders: b.shoulders, trunk: b.trunk, upper: b.upper, grip: [g.min, g.max], gripId: 'grip', marks: [] }; },
+  'pull-up'(b) { const g = benchGrip(b.shoulders); return { front: 'hang', shoulders: b.shoulders, trunk: b.trunk, upper: b.upper, fore: b.fore, thigh: b.thigh, shank: b.shank, grip: [g.min, g.max], gripId: 'grip', marks: [] }; },
+};
+
+const MOVES = [
+{"id":"squat","keys":["ex_41a4ea47d3","ex_9eb4ce985a"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","unit":"deg","max":90,"use":"score"},{"id":"lean","zh":"蹲到底・上身比小腿前傾","unit":"deg","max":10,"use":"show","fn":"squatLean","ok":false,"me":"蹲到底・上身前傾"}],"teach":["蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。","大腿比較長的人可以站寬一點。","腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。"],"src":["straub2024","fuglsang2017","schoenfeld2020","demers2018"]},
+{"id":"front-squat","keys":["ex_666249934c","ex_e51071f994"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","unit":"deg","max":90,"use":"score"}],"teach":["重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。"],"src":["straub2024"]},
+{"id":"split-squat","keys":["ex_c57087c137","ex_9130b4935c"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","unit":"deg","max":90,"use":"score"},{"id":"step","zh":"前後腳距離是腿長的","unit":"ratio","min":1,"max":1.2,"use":"show","fn":"splitStep","ok":true,"me":"前後腳距離"}],"teach":["步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。","上身稍微前傾不算錯，但下背會多出力。"],"src":["song2023","bezerra2021","arakawa2025"]},
+{"id":"deadlift","keys":["ex_56438487fa"],"checks":[{"id":"hip","zh":"最低點・髖","unit":"deg","max":100,"use":"score"},{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":90,"use":"score"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"離地・上身前傾","unit":"deg","min":67,"max":73,"use":"show"}],"teach":["下背不可能完全不動，重點是不要越拉越彎。","重量越重下背的壓力越大，次數多的時候重量要保守。","選傳統還是相撲，不要用手腳長度決定。"],"src":["lee2018","hanen2025","ramirez2022","bengtsson2022","cholewa2019"]},
+{"id":"sumo-deadlift","keys":["ex_fb5d966c1c"],"checks":[{"id":"trunk","zh":"離地・上身前傾","unit":"deg","min":57,"max":66,"use":"show"},{"id":"foot","zh":"腳尖外開","unit":"deg","min":34,"max":50,"use":"show"}],"teach":["比傳統硬舉多用膝蓋和大腿內側，少用一點髖。"],"src":["ramirez2022","escamilla2000","hanen2025"]},
+{"id":"rdl","keys":["ex_4437fe926a"],"checks":[{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":145,"use":"score"},{"id":"hip","zh":"最低點・髖","unit":"deg","max":100,"use":"show"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"}],"teach":["膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。"],"src":["lee2018"]},
+{"id":"hip-thrust","keys":["ex_04eb7e65c2"],"checks":[{"id":"hipTop","zh":"頂端・髖","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"頂端・膝蓋","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳放遠一點，大腿後側會用得比較多。","最吃力的是剛離開底部，不是頂端。","頂端不要用下背往上頂。"],"src":["contreras2011","krause2019","brazil2021"]},
+{"id":"bench-press","keys":["ex_39a19ae274"],"checks":[{"id":"grip","zh":"握距是肩寬的","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["肩胛骨往後夾。","握得越窄，手肘自然越靠近身體。"],"src":["noteboom2024","larsen2021"]},
+{"id":"push-up","keys":["ex_71e137e016"],"checks":[{"id":"elbow","zh":"最低點・手肘","unit":"deg","max":90,"use":"score"},{"id":"top","zh":"推起來・手肘","unit":"deg","min":160,"use":"score"},{"id":"line","zh":"最低點・肩髖腳一直線","unit":"deg","min":165,"use":"score"}],"teach":["做不到標準的可以先跪著做。"],"src":["sanjuan2015"]},
+{"id":"overhead-press","keys":["ex_e3bb928b90","ex_1306b84222"],"checks":[{"id":"elbowTop","zh":"推到頂・手肘","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。"],"src":["dicus2018","coratella2022"]},
+{"id":"row","keys":["ex_bbe4de17e6","ex_b0f4016026"],"checks":[],"teach":["下背不舒服的人，反式划船比俯身划船輕鬆。"],"src":["fenwick2009"]},
+{"id":"pull-up","keys":["ex_0e9a74cdde"],"checks":[{"id":"elbowLow","zh":"最低點・手肘","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","unit":"yes","min":1,"use":"show"},{"id":"grip","zh":"握距是肩寬的","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。"],"src":["snarr2017","prinold2016"]},
+{"id":"plank","keys":["ex_e5e158a918"],"checks":[{"id":"line","zh":"肩髖腳一直線","unit":"deg","min":165,"use":"score"}],"teach":["覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。"],"src":["schoenfeld2014"]}
+];
+const SOURCES = {
+"straub2024": {"t":"Straub & Powers 2024","url":"https://doi.org/10.26603/001c.94600"},
+"fuglsang2017": {"t":"Fuglsang et al. 2017","url":"https://doi.org/10.1519/jsc.0000000000001872"},
+"demers2018": {"t":"Demers et al. 2018","url":"https://doi.org/10.70252/bwze8275"},
+"schoenfeld2020": {"t":"Schoenfeld & Grgic 2020","url":"https://doi.org/10.1177/2050312120901559"},
+"song2023": {"t":"Song et al. 2023","url":"https://doi.org/10.3389/fbioe.2023.1277493"},
+"arakawa2025": {"t":"Arakawa et al. 2025","url":"https://doi.org/10.70252/NEXQ5666"},
+"bezerra2021": {"t":"Bezerra et al. 2021","url":"https://doi.org/10.70252/IGJM9937"},
+"lee2018": {"t":"Lee et al. 2018","url":"https://doi.org/10.1016/j.jesf.2018.08.001"},
+"hanen2025": {"t":"Hanen et al. 2025","url":"https://doi.org/10.3389/fbioe.2025.1597209"},
+"escamilla2000": {"t":"Escamilla et al. 2000","url":"https://doi.org/10.1097/00005768-200007000-00013"},
+"ramirez2022": {"t":"Ramirez et al. 2022","url":"https://doi.org/10.1080/24725838.2021.2015642"},
+"bengtsson2022": {"t":"Bengtsson et al. 2022","url":"https://doi.org/10.26603/001c.37859"},
+"cholewa2019": {"t":"Cholewa et al. 2019","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6683626/"},
+"brazil2021": {"t":"Brazil et al. 2021","url":"https://doi.org/10.1371/journal.pone.0249307"},
+"krause2019": {"t":"Krause Neto et al. 2019","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6544005"},
+"contreras2011": {"t":"Contreras et al. 2011","url":"https://doi.org/10.1519/ssc.0b013e31822fa09d"},
+"noteboom2024": {"t":"Noteboom et al. 2024","url":"https://doi.org/10.3389/fphys.2024.1393235"},
+"larsen2021": {"t":"Larsen et al. 2021","url":"https://doi.org/10.3389/fspor.2020.637066"},
+"sanjuan2015": {"t":"San Juan et al. 2015","url":"https://doi.org/10.1186/s12891-015-0486-5"},
+"dicus2018": {"t":"Dicus et al. 2018","url":"https://doi.org/10.70252/CUDK5288"},
+"coratella2022": {"t":"Coratella et al. 2022","url":"https://doi.org/10.3389/fphys.2022.825880"},
+"fenwick2009": {"t":"Fenwick et al. 2009","url":"https://doi.org/10.1519/jsc.0b013e3181b07334"},
+"prinold2016": {"t":"Prinold & Bull 2016","url":"https://doi.org/10.1016/j.jsams.2015.08.002"},
+"snarr2017": {"t":"Snarr et al. 2017","url":"https://doi.org/10.1515/hukin-2017-0068"},
+"schoenfeld2014": {"t":"Schoenfeld et al. 2014","url":"https://doi.org/10.1080/14763141.2014.942355"}
+};
+return { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, angle, squatLean, splitStep, benchGrip };
+})();
+/* 這個動作屬於哪一類標準（動作同義詞表同一列的都算；沒有的話動作頁就沒有「標準」分頁） */
+const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && STD.MOVES.find(m => m.keys.includes(k))) || null; };
+/* 「我的身材」：存在設定的 build（跟著帳號走，只有本人看得到），是一串短字「大腿,小腿,上身,肩寬,腳踝往前彎」（公分，最後一個是度） */
+const BUILD_FIELDS = [['thigh', $t('大腿長'), 25, 65], ['shank', $t('小腿長'), 25, 65], ['trunk', $t('上身長'), 30, 75], ['shoulders', $t('肩寬'), 25, 60], ['ankle', $t('腳踝往前彎'), 5, 50]];
+function myBuild() {
+  const v = String(S.settings.build || '').split(',').map(Number);
+  return v.length === BUILD_FIELDS.length && BUILD_FIELDS.every(([, , lo, hi], i) => v[i] >= lo && v[i] <= hi) ? Object.fromEntries(BUILD_FIELDS.map(([k], i) => [k, v[i]])) : null;
+}
+/* 火柴人：關節的位置從 STD.POSES 來（公分、往上是正的），這裡放大縮小到剛好放進框裡 */
+function poseSvg(move, body, { cm = false } = {}) {
+  const p = STD.POSES[move.id](body), W = 800, H = 450, g = [];
+  const line = (a, b, w, cls = 'ps-b') => g.push(['line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls, 'stroke-width': w }]);
+  const dot = (c, r, cls = 'ps-bf') => g.push(['circle', { cx: c[0], cy: c[1], r, class: cls }]);
+  const box = (x, y, w, h, cls) => g.push(['rect', { x, y: y - h, width: w, height: h, rx: 1.5, class: cls }]);
+  const labels = [], show = new Set(move.checks.map(c => c.id));
+  let area;   // 要放進框裡的範圍：左、下、右、上（公分）
+  if (p.front) {   // 從正面看，兩手握在可以握的範圍中間
+    const s2 = p.shoulders / 2, lo = p.grip[0] / 2, hi = p.grip[1] / 2, mid = (lo + hi) / 2;
+    let bar, y;
+    if (p.front === 'bench') { bar = 0; y = 14; } else { const r = p.upper + p.fore, dx = mid - s2; bar = Math.sqrt(r * r - dx * dx); y = 0; }
+    if (p.front === 'bench') { box(-13, -8, 26, p.trunk - 6, 'ps-prop'); line([0, y], [0, y - p.trunk * .6], 17); dot([0, y + 17], 6.5); } else {
+      dot([0, y + 15], 8.5); line([0, y - 2], [0, y - p.trunk], 19);
+      for (const d of [-1, 1]) { line([d * 6, y - p.trunk - 3], [d * 7, y - p.trunk - p.thigh], 9); line([d * 7, y - p.trunk - p.thigh], [d * 7, y - p.trunk - p.thigh - p.shank], 7); }
+    }
+    line([-s2, y], [s2, y], 8);
+    line([-hi - 24, bar], [hi + 24, bar], 2.4, 'ps-ink');
+    if (p.front === 'bench') for (const d of [-1, 1]) line([d * (hi + 24), bar - 12], [d * (hi + 24), bar + 12], 4, 'ps-ink');
+    for (const d of [-1, 1]) {
+      line([d * lo, bar], [d * hi, bar], 5, 'ps-m');
+      if (p.front === 'bench') { const e = [d * (mid + 7), y - 9]; line([d * s2, y], e, 5.5); line(e, [d * mid, bar], 5.5); } else line([d * s2, y], [d * mid, bar], 6);
+    }
+    if (cm) labels.push([p.front === 'bench' ? [18, -26] : [0, bar + 9], `${Math.round(p.grip[0])}–${Math.round(p.grip[1])} ${$t('公分')}`, p.front === 'bench' ? 'start' : 'middle']);
+    area = p.front === 'bench' ? [-hi - 30, -34, hi + 30, y + 26] : [-hi - 30, y - p.trunk - p.thigh - p.shank - 4, hi + 30, bar + (cm ? 28 : 6)];
+  } else {
+    const { ankle: A, knee: K, hip: Hp, shoulder: Sh } = p, up = (b, a) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+    const u = up(Sh, Hp), head = [Sh[0] + u[0] * 14, Sh[1] + u[1] * 14 + (Math.abs(u[1]) < .7 ? 4 : 0)];
+    if (p.bench) box(p.bench[0], p.bench[2], p.bench[1] - p.bench[0], p.bench[2] + 3, 'ps-prop');
+    if (p.plate) { dot(p.plate, 22.5, 'ps-plate'); }
+    if (p.plumb != null) g.push(['line', { x1: p.plumb, y1: -2, x2: p.plumb, y2: Math.max(head[1] + 16, 100), class: 'ps-dash' }]);
+    if (p.knee2) { line(Hp, p.knee2, 7, 'ps-b2'); line(p.knee2, p.ankle2, 6, 'ps-b2'); line(p.ankle2, p.toe2, 4, 'ps-b2'); }
+    if (p.toes) line(A, [A[0] + 5, .5], 4.5); else line([A[0] - body.foot * .25, -.6], [A[0] + body.foot * .75, -.6], 4.4);
+    line(A, K, 6.5); line(K, Hp, 7.6); line(Hp, Sh, 9.2); dot(head, 7.4);
+    if (p.elbow) { line(Sh, p.elbow, 5, 'ps-arm'); line(p.elbow, p.hand, 4.4, 'ps-arm'); }
+    if (p.bar) dot(p.bar, 4, 'ps-inkf'); else if (p.plate) dot(p.plate, 2.4, 'ps-inkf');
+    const pts = [A, K, Hp, Sh, [head[0], head[1] + 9], [A[0] + body.foot, 0], p.elbow, p.hand, p.knee2, p.toe2, p.bar, p.plate && [p.plate[0] + 23, 0], p.bench && [p.bench[0], 0]].filter(Boolean);
+    area = [Math.min(...pts.map(q => q[0])) - 16, -8, Math.max(...pts.map(q => q[0])) + 16, Math.max(...pts.map(q => q[1])) + 6];
+    g.unshift(['line', { x1: area[0] - 40, y1: -3.4, x2: area[2] + 40, y2: -3.4, class: 'ps-floor' }]);
+    if (p.span && cm) { labels.push([[(p.span.x[0] + p.span.x[1]) / 2, -20], `${Math.round(p.span.x[1] - p.span.x[0])} ${$t('公分')}`, 'middle']); area[1] = -24; }
+    if (p.span) { const [a, b] = p.span.x; line([a, -7], [b, -7], 1.2, 'ps-m'); line([a, -9], [a, -5], 1.2, 'ps-m'); line([b, -9], [b, -5], 1.2, 'ps-m'); area[1] = Math.min(area[1], -12); }
+    for (const m of p.marks) {
+      if (!show.has(m.id)) continue;
+      const deg = Math.round(STD.angle(m.from, m.at, m.to)), dir = q => Math.atan2(q[1] - m.at[1], q[0] - m.at[0]);
+      let a1 = dir(m.from), a2 = dir(m.to), d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      if (Math.abs(d) > 3) d = Math.sin(a1 + d / 2) < 0 ? d - Math.sign(d) * 2 * Math.PI : d;   // 打直的關節：弧線畫在上面，不壓到地面
+      const r = Math.abs(d) < 1 ? 22 : 14, n = 24, at = k => [m.at[0] + r * Math.cos(a1 + d * k), m.at[1] + r * Math.sin(a1 + d * k)];
+      g.push(['path', { d: 'M' + Array.from({ length: n + 1 }, (_, i) => at(i / n).map(v => v.toFixed(2)).join(' ')).join('L'), class: 'ps-arc' }]);
+      const mid = a1 + d / 2, lr = r + 9; labels.push([[m.at[0] + lr * Math.cos(mid) , m.at[1] + lr * Math.sin(mid) - 2.5], deg + '°', Math.cos(mid) > .35 ? 'start' : Math.cos(mid) < -.35 ? 'end' : 'middle']);
+      if (m.id === 'lean' || m.id === 'trunk') g.push(['line', { x1: m.at[0], y1: m.at[1], x2: m.at[0], y2: m.at[1] + 34, class: 'ps-dash' }]);
+    }
+  }
+  const k = Math.min(W / (area[2] - area[0]), (H - 24) / (area[3] - area[1]), 3.9), ox = W / 2 - k * (area[0] + area[2]) / 2, oy = H - 12 + k * area[1] - Math.max(0, (H - 24 - k * (area[3] - area[1])) / 2);
+  return s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': $t('姿勢圖') },
+    s('g', { transform: `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${k.toFixed(3)} ${(-k).toFixed(3)})` }, g.map(([tag, at]) => s(tag, at))),
+    labels.map(([q, text, anchor]) => s('text', { x: (ox + q[0] * k).toFixed(1), y: (oy - q[1] * k).toFixed(1), class: 'ps-t', 'text-anchor': anchor }, text)));
+}
+/* 我的身材：五個數字，左邊的圖標出現在這一項是量哪裡 */
+function openBuild(onDone) {
+  const cur = myBuild() || Object.fromEntries(BUILD_FIELDS.map(([k]) => [k, Math.round(STD.GENERAL[k])])), fig = h('div', { class: 'bd-fig' }), list = h('div', { class: 'bd-l' });
+  const at = { thigh: [[158, 170], [158, 240]], shank: [[158, 240], [158, 305]], trunk: [[158, 72], [158, 170]], shoulders: [[70, 58], [130, 58]] };
+  function pick(k) {
+    for (const r of list.children) r.classList.toggle('on', r.dataset.k === k);
+    const L = (x1, y1, x2, y2, w, cls = 'ps-b') => s('line', { x1, y1, x2, y2, class: cls, 'stroke-width': w }), side = k === 'ankle', m = at[k];
+    setKids(fig, s('svg', { viewBox: '0 0 200 330', 'aria-hidden': 'true' }, side
+      ? [L(50, 290, 140, 290, 20), L(72, 280, 122, 130, 24), s('line', { x1: 72, y1: 280, x2: 72, y2: 120, class: 'ps-dash' }), s('path', { d: 'M72 180 A100 100 0 0 1 103.6 185.1', class: 'ps-arc' }), s('line', { x1: 20, y1: 303, x2: 180, y2: 303, class: 'ps-floor' })]
+      : [s('circle', { cx: 100, cy: 30, r: 21, class: 'ps-bf' }), L(70, 74, 130, 74, 16), L(100, 74, 100, 165, 38), L(70, 74, 58, 160, 13), L(130, 74, 142, 160, 13), L(87, 170, 81, 240, 20), L(113, 170, 119, 240, 20), L(81, 240, 79, 305, 16), L(119, 240, 121, 305, 16),
+        L(...m[0], ...m[1], 5, 'ps-m'), ...m.map(q => k === 'shoulders' ? L(q[0], q[1] - 9, q[0], q[1] + 9, 5, 'ps-m') : L(q[0] - 9, q[1], q[0] + 9, q[1], 5, 'ps-m'))]));
+  }
+  setKids(list, BUILD_FIELDS.map(([k, label, min, max]) => {
+    const row = h('div', { 'data-k': k }, h('span', { class: 'bd-n' }, label), Stepper({ value: cur[k], min, max, unit: k === 'ankle' ? '°' : $t('公分'), label, onChange: v => { cur[k] = v; } }));
+    for (const e of ['pointerdown', 'focusin']) row.addEventListener(e, () => pick(k));
+    return row;
+  }));
+  const m = openModal({ title: $t('我的身材'), body: h('div', { class: 'bd' }, fig, list),
+    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('儲存'), () => {
+      S.settings.build = BUILD_FIELDS.map(([k]) => cur[k]).join(','); saveSettings(); m.close(); onDone();
+    }, { 'data-focus': '' })] });
+  m.foot.classList.add('foot-2'); pick('thigh');
+}
+/* 「標準」分頁：左邊是姿勢圖和三顆一樣寬的按鈕，右邊是標準、教學重點、出處 */
+const stdMe = new Set();   // 這次打開網頁以來，哪些動作在看「我的身材」
+function drawStandard(pane, ex) {
+  const move = stdOf(ex), redraw = () => drawStandard(pane, ex), mine = myBuild(), me = !!mine && stdMe.has(ex.id), body = me ? STD.fullBody(mine) : STD.GENERAL;
+  const useMe = () => { stdMe.add(ex.id); if (mine) redraw(); else openBuild(redraw); };
+  const num = (c, u) => c.min != null && c.max != null ? `${fmtNum(c.min)}–${fmtNum(c.max)}${u}` : c.min != null ? `≥ ${fmtNum(c.min)}${u}` : `≤ ${fmtNum(c.max)}${u}`;
+  const row = c => {
+    let label = c.zh, val = c.unit === 'yes' ? $t('有做到') : num(c, c.unit === 'deg' ? '°' : ' ' + $t('倍'));
+    if (c.fn === 'squatLean') { const r = STD.squatLean(body, body.ankle, STD.SQUAT_LOAD); label = c.me; val = r ? `≈ ${Math.round(r.trunk)}°` : '—'; }
+    else if (c.fn && me) { const r = c.fn === 'splitStep' ? STD.splitStep(body.thigh + body.shank) : STD.benchGrip(body.shoulders); label = c.me; val = `${Math.round(r.min)}–${Math.round(r.max)} ${$t('公分')}`; }
+    const kind = c.use === 'score' ? $t('打分數') : c.fn && !c.ok ? $t('估計') : $t('參考');
+    return h('div', { class: 'sd-row', 'data-c': c.id }, h('span', null, $c(label)), h('b', null, val), h('span', { class: 'chip' + (c.use === 'score' ? '' : ' gray') }, kind));
+  };
+  const btn = (on, text, fn) => h('button', { class: 'btn ' + (on ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(on), onclick: fn }, text);
+  setKids(pane, h('div', { class: 'ex-two' },
+    h('div', { class: 'ex-col' }, h('div', { class: 'exf exf-pose' }, poseSvg(move, body, { cm: me })),
+      h('div', { class: 'ex-under' }, h('div', { class: 'sd-seg' }, btn(!me, $t('一般身材'), () => { stdMe.delete(ex.id); redraw(); }), btn(me, $t('我的身材'), useMe),
+        h('button', { class: 'btn btn-line', type: 'button', onclick: () => openBuild(() => { stdMe.add(ex.id); redraw(); }) }, $t('改身材'))))),
+    h('section', { class: 'card ex-how' }, h('div', { class: 'ex-sh' }, h('h2', null, stdTab())),
+      move.checks.map(row),
+      move.teach.length ? [h('h3', null, $t('教學重點')), h('ul', null, move.teach.map(t => h('li', null, $c(t))))] : null,
+      h('h3', null, $t('出處')), h('div', { class: 'sd-src' }, move.src.map(id => h('a', { href: STD.SOURCES[id].url, target: '_blank', rel: 'noopener noreferrer' }, STD.SOURCES[id].t))))));
+}
+const stdTab = () => LANG === 'zh' ? '標準' : $t('動作標準');   // 「標準」在設定頁是字的大小，別的語言是另一個字
+
 /* =====================================================================
-   動作頁（D40 A）：上面三個分頁「示範｜我的筆記 N｜紀錄 N 次」（跟紀錄頁同一種分頁）。
+   動作頁（D40 A）：上面的分頁「示範｜標準｜我的筆記 N｜紀錄 N 次」（跟紀錄頁同一種分頁；沒有標準的動作就沒有「標準」）。
    示範：一個大框（YouTube 示範影片或示意照片，下面一排小圖可以換），右邊「怎麼做」。
    我的筆記：左邊固定大小的框放選到的那一則（影片、文字、聲音），寫字、錄聲音也在這個框裡做；右邊是清單（錄影片／寫字／錄聲音、全部／影片／文字／聲音），不會動。
    紀錄：做過的每一次（圖和表）。改名稱、上傳影片檔、刪除這個動作收在右上角「⋯」；一則筆記的下載、備註、刪除收在它下面的「⋯」
    ===================================================================== */
 const exTabOf = new Map(), exSelOf = new Map();   // 這次打開網頁以來，每個動作上次看的是哪一頁、選到哪一則筆記（回上一頁、改完重畫都還是那裡）
 let exTabNext = null;   // 從紀錄頁「看這個動作的所有筆記」過來：直接到「我的筆記」
-const EX_TABS = [['demo', $t('示範')], ['notes', $t('我的筆記')], ['rec', $t('紀錄')]];
+const EX_TABS = [['demo', $t('示範')], ['std', stdTab()], ['notes', $t('我的筆記')], ['rec', $t('紀錄')]];
 /* 「⋯」：按了在下面展開一小張選單；點外面、按 Esc 或選了一項就收起來。items() 每次打開時才算：[[字, 做什麼, 'danger'?], …] */
 function MoreMenu(items, { label = $t('更多'), small = false } = {}) {
   const list = h('div', { class: 'mm-list', role: 'menu', hidden: true });
@@ -14782,6 +15198,8 @@ function viewExercise(root, id) {
   const ex = S.exercises.get(id);
   if (!ex) { addKids(root, notFound($t('找不到這個動作。'))); return; }
   let tab = exTabNext || exTabOf.get(ex.id) || 'demo';
+  const std = stdOf(ex), tabList = EX_TABS.filter(([k]) => k !== 'std' || std);
+  if (tab === 'std' && !std) tab = 'demo';
   exTabNext = null; exTabOf.set(ex.id, tab);
   const recs = logsByNewest().map(l => ({ log: l, item: exerciseIn(l, ex.id) })).filter(r => r.item);
   const demoYt = () => ex.follow ? (ex.yt && ex.yt.id ? ex.yt : null) : ytDemo(ex);   // 「跟著影片做」本身就是一支影片：示範就放它
@@ -14821,13 +15239,14 @@ function viewExercise(root, id) {
     ])),
     topEx ? h('div', { class: 'exh-under' }, h('span', { class: 'exh-u-t' }, icon('f_link', 20, 2.4), h('a', { href: '#/exercise/' + topEx.id }, $t('算在「{name}」底下', { name: topEx.name }))),
       B('btn-line btn-sm', $t('分開算'), split)) : null);
-  const tabsEl = h('div', { class: 'rtabs ex-tabs', role: 'tablist', 'aria-label': $t('看什麼') });
+  const tabsEl = h('div', { class: 'rtabs ex-tabs' + (std ? ' four' : ''), role: 'tablist', 'aria-label': $t('看什麼') });
   const panes = { demo: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-demo', 'aria-labelledby': 'ext-demo' }),
+    ...(std ? { std: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-std', 'aria-labelledby': 'ext-std' }) } : {}),
     notes: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-notes', 'aria-labelledby': 'ext-notes' }),
     rec: h('div', { class: 'ex-pane', role: 'tabpanel', id: 'exp-rec', 'aria-labelledby': 'ext-rec' }) };
   function drawTabs() {
     const n = noteItems().length;
-    setKids(tabsEl, ...EX_TABS.map(([k, t]) => h('button', { class: 'rtab' + (tab === k ? ' on' : ''), type: 'button', role: 'tab', id: 'ext-' + k, 'aria-selected': String(tab === k), 'aria-controls': 'exp-' + k, onclick: () => go(k) },
+    setKids(tabsEl, ...tabList.map(([k, t]) => h('button', { class: 'rtab' + (tab === k ? ' on' : ''), type: 'button', role: 'tab', id: 'ext-' + k, 'aria-selected': String(tab === k), 'aria-controls': 'exp-' + k, onclick: () => go(k) },
       t, k === 'notes' ? h('small', null, String(n)) : k === 'rec' ? h('small', null, $t('{recs} 次', { recs: recs.length })) : null)));
     for (const [k, p] of Object.entries(panes)) p.hidden = k !== tab;
   }
@@ -14840,7 +15259,7 @@ function viewExercise(root, id) {
     if (k === 'notes' && !compose) drawView();
   }
   function pauseAll() { vcStop(); if (ytp) ytp.stop(); for (const v of root.querySelectorAll('video')) { try { v.pause(); } catch (e) { /* ignore */ } } }
-  addKids(root, tabsEl, panes.demo, panes.notes, panes.rec);
+  addKids(root, tabsEl, panes.demo, panes.std, panes.notes, panes.rec);
 
   /* ---------- 示範 ---------- */
   let demoSel = 0, ytp = null;
@@ -15088,7 +15507,7 @@ function viewExercise(root, id) {
     setKids(panes.rec, h('div', { class: 'ex-recs' }, kids));
   }
 
-  drawDemo(); drawList(); drawView(); drawRec(); drawTabs();
+  drawDemo(); if (std) drawStandard(panes.std, ex); drawList(); drawView(); drawRec(); drawTabs();
   return () => { leaveCompose(); stopView(); if (ytp) ytp.destroy(); };
 }
 function exerciseMetric(recs) {
