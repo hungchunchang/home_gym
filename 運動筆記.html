@@ -12292,22 +12292,23 @@ function repCounter(kind) {
 /* 動作評分：鏡頭自動計次的時候，每一下照關節角度打分數（只在這台裝置上算）。角度是關節的夾角，打直是 180°。
    at：什麼時候量（low＝彎到最低的那一格、top＝回到最高的時候）；max：最多幾度、min：最少幾度；std 是建議值，設定頁可以改（S.settings.formStd）。
    建議值的來源（FORM_SRC）：
-   ・深蹲 knee：大腿平行地面大約是膝蓋彎 90–110°（夾角 90–70°）；lean：上身和小腿的前傾差 10° 以內是髖、膝平均出力（Straub & Powers 2024）。
-   ・伏地挺身 elbow：彎到 90°；top：手打直；line：頭到腳一直線（FitnessGram 的規則；身體大約 180° 也見 San Juan 2015）。打直、一直線留了 15° 給鏡頭的誤差。
-   ・硬舉 hip、knee：從離地到站直，髖大約動 88°、膝蓋大約動 53°（Hanen 2025，傳統硬舉、85% 1RM），由站直往回推離地時大約 92°、127°，各留一點給個人差異；hipTop、kneeTop：站直，一樣留 15°。
+   ・深蹲 knee：大腿平行地面大約是膝蓋彎 90–110°（夾角 90–70°）；lean：上身比小腿多前傾幾度，是偏用髖還是偏用膝，不是對錯，所以只顯示（show），不打分數、設定頁也沒有標準（Straub & Powers 2024）。
+   ・伏地挺身 elbow：彎到 90°；line：頭到腳一直線（FitnessGram 的規則；身體大約 180° 也見 San Juan 2015），留 15° 給鏡頭的誤差；top：手推直，量到最直大約是 160°（San Juan 2015）。
+   ・硬舉 hip、knee：最低點髖大約 89°、膝蓋大約 95°（Lee 2018，傳統硬舉），各留一點給個人差異；hipTop、kneeTop：站直，一樣留 15°。
+   改建議值的時候，standards/moves/ 裡的要一起改。
    一般鏡頭算的角度大約差 10° 上下，所以超過標準 5° 以內不扣分，再來每差 1° 扣 4 分（差 30° 是 0 分）；一下的分數是各項平均，一組是各下平均。
    要從側面拍：正面看不出彎幾度，肩膀在畫面上太寬（正面、斜的）的那一下不打分數 */
 const FORM = {
   squat: [
     { id: 'knee', key: 'sk', at: 'low', max: true, std: 90, lo: 40, hi: 130, label: () => $t('蹲到底・膝蓋'), short: () => $t('膝蓋') },
-    { id: 'lean', key: 'sl', at: 'low', max: true, std: 10, lo: 0, hi: 60, label: () => $t('蹲到底・上身比小腿前傾'), short: () => $t('前傾') }],
+    { id: 'lean', key: 'sl', at: 'low', max: true, std: 10, lo: 0, hi: 60, show: true, label: () => $t('蹲到底・上身比小腿前傾'), short: () => $t('前傾') }],
   pushup: [
     { id: 'elbow', key: 'pe', at: 'low', max: true, std: 90, lo: 40, hi: 130, label: () => $t('最低點・手肘'), short: () => $t('手肘') },
-    { id: 'top', key: 'pt', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('推起來・手肘'), short: () => $t('推直') },
+    { id: 'top', key: 'pt', at: 'top', std: 160, lo: 120, hi: 180, label: () => $t('推起來・手肘'), short: () => $t('推直') },
     { id: 'line', key: 'pl', at: 'low', std: 165, lo: 120, hi: 180, label: () => $t('最低點・肩髖腳一直線'), short: () => $t('一直線') }],
   deadlift: [
     { id: 'hip', key: 'dh', at: 'low', max: true, std: 100, lo: 40, hi: 140, label: () => $t('最低點・髖'), short: () => $t('髖') },
-    { id: 'knee', key: 'dk', at: 'low', std: 110, lo: 60, hi: 170, label: () => $t('最低點・膝蓋'), short: () => $t('膝蓋') },
+    { id: 'knee', key: 'dk', at: 'low', std: 90, lo: 60, hi: 170, label: () => $t('最低點・膝蓋'), short: () => $t('膝蓋') },
     { id: 'hipTop', key: 'dt', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('站直・髖'), short: () => $t('髖站直') },
     { id: 'kneeTop', key: 'du', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('站直・膝蓋'), short: () => $t('膝站直') }],
 };
@@ -12315,9 +12316,11 @@ const FORM_SRC = [
   ['squat', 'Straub & Powers 2024', 'https://doi.org/10.26603/001c.94600'],
   ['pushup', 'FitnessGram 90° Push-Up', 'https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf'],
   ['pushup', 'San Juan et al. 2015', 'https://doi.org/10.1186/s12891-015-0486-5'],
+  ['deadlift', 'Lee et al. 2018', 'https://doi.org/10.1016/j.jesf.2018.08.001'],
   ['deadlift', 'Hanen et al. 2025', 'https://doi.org/10.3389/fbioe.2025.1597209'],
 ];
 const FORM_FREE = 5, FORM_PER = 4, FORM_SIDE = 0.55;
+const formScored = kind => FORM[kind].filter(c => !c.show);   // 有標準、會打分數的那幾項
 const formOn = () => S.settings.formOn !== false;
 /* 改過的標準存成短短一行字（key=度數，伺服器一項設定最多收 80 個字）：「sk=80;pt=160」，沒改的不寫 */
 const formEdits = () => Object.fromEntries(String(S.settings.formStd || '').split(';').map(x => x.split('=')).filter(x => x.length === 2 && Number.isFinite(Number(x[1]))));
@@ -12343,11 +12346,11 @@ function formAngles(kind, lm, ar) {
 }
 /* 一組的評分：跟著 repCounter 一起餵（r 是它剛算好的）。result() → { k, s（這一組幾分）, r（每一下幾分）, a（各項平均幾度）, std（當時的標準） }，沒有打到分數是 null */
 function formScorer(kind) {
-  const C = FORM[kind], std = formStd(kind), ids = C.map(c => c.id), done = [];
+  const C = FORM[kind], G = formScored(kind), std = formStd(kind), ids = C.map(c => c.id), done = [];
   let low = null, sides = [], reps = 0, buf = [], turned = 0;
   const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
   const F = { side: true, turnedFor: 0 };
-  const scoreOf = x => { const pt = C.filter(c => x[c.id] != null).map(c => formPts(c, x[c.id], std[c.id])); return pt.length ? Math.round(pt.reduce((a, b) => a + b, 0) / pt.length) : null; };
+  const scoreOf = x => { const pt = G.filter(c => x[c.id] != null).map(c => formPts(c, x[c.id], std[c.id])); return pt.length ? Math.round(pt.reduce((a, b) => a + b, 0) / pt.length) : null; };
   F.push = (lm, t, ar, r) => {
     if (!lm || !r.seen) { buf = []; turned = 0; F.turnedFor = 0; return F; }
     const now = formAngles(kind, lm, ar || 16 / 9);
@@ -12372,7 +12375,7 @@ function formScorer(kind) {
   /* 最近那一下：{ s, bad（差最多、沒有滿分的那一項）} */
   F.last = () => {
     const x = done[done.length - 1]; if (!x) return null;
-    const off = C.filter(c => x[c.id] != null).map(c => ({ c, v: x[c.id], p: formPts(c, x[c.id], std[c.id]) })).sort((a, b) => a.p - b.p)[0];
+    const off = G.filter(c => x[c.id] != null).map(c => ({ c, v: x[c.id], p: formPts(c, x[c.id], std[c.id]) })).sort((a, b) => a.p - b.p)[0];
     return { s: scoreOf(x), bad: off && off.p < 100 ? off : null };
   };
   F.result = () => {
@@ -12389,8 +12392,8 @@ const formTone = s => s >= 80 ? 'ok' : 'low';
 function formRow(f) {
   if (!f || !FORM[f.k]) return null;
   return h('div', { class: 'fs-row' }, h('div', { class: 'fs-s ' + formTone(f.s) }, h('b', null, $t('{n} 分', { n: f.s }))),
-    h('ul', { class: 'fs-cs' }, FORM[f.k].filter(c => f.a[c.id] != null).map(c => { const ok = formPts(c, f.a[c.id], f.std[c.id]) === 100;
-      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`), h('small', null, `${c.max ? '≤' : '≥'} ${f.std[c.id]}°`)); })));
+    h('ul', { class: 'fs-cs' }, FORM[f.k].filter(c => f.a[c.id] != null).map(c => { const ok = c.show || formPts(c, f.a[c.id], f.std[c.id]) === 100;
+      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`), h('small', null, c.show ? '' : `${c.max ? '≤' : '≥'} ${f.std[c.id]}°`)); })));
 }
 /* 設定頁「動作評分」：開關、三種動作各自的標準（±1 度，也可以直接打）、改回建議值、建議值的來源 */
 let formTab = 'squat';
@@ -12399,10 +12402,10 @@ function formCard(line, onoff) {
   const draw = () => {
     if (!formOn()) { setKids(body, line($t('做動作時評分'), null, onoff('formOn', draw))); return; }
     const back = B('btn-line', $t('改回建議值'), () => { for (const c of FORM[formTab]) setFormStd(formTab, c.id, null); draw(); });
-    const mark = () => { const e = formEdits(); back.disabled = !FORM[formTab].some(c => e[c.key] != null); };
+    const mark = () => { const e = formEdits(); back.disabled = !formScored(formTab).some(c => e[c.key] != null); };
     mark();
     setKids(body, line($t('做動作時評分'), null, onoff('formOn', draw)), segEq(Seg(names, formTab, v => { formTab = v; draw(); })),
-      h('div', null, FORM[formTab].map(c => line(c.label(), null, h('div', { class: 'fs-std' }, h('span', { class: 'muted' }, c.max ? $t('最多') : $t('最少')),
+      h('div', null, formScored(formTab).map(c => line(c.label(), null, h('div', { class: 'fs-std' }, h('span', { class: 'muted' }, c.max ? $t('最多') : $t('最少')),
         Stepper({ value: formStd(formTab)[c.id], step: 1, min: c.lo, max: c.hi, unit: '°', label: c.label(), onChange: v => { setFormStd(formTab, c.id, v); mark(); } }))))),
       h('div', { class: 'fs-two' }, back, B('btn-line', $t('建議值的來源'), openFormSrc)));
   };
