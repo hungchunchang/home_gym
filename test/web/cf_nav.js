@@ -74,14 +74,14 @@ const NAVHELP = () => {
   window.__ways = () => {
     const m = __t.modal(); if (!m) return null; const mr = m.getBoundingClientRect(), body = m.querySelector('.modal-body');
     const rel = (el, box) => { const a = box.getBoundingClientRect(), b = el.getBoundingClientRect(); return [b.left - a.left, b.top - a.top, b.width, b.height].map(v => Math.round(v * 10) / 10); };
-    const rows = [...m.querySelectorAll('.way-row')].map(w => ({ title: w.querySelector('strong').textContent, btns: [...w.querySelectorAll('button')].map(b => b.textContent), cls: [...w.querySelectorAll('button')].map(b => b.className).join(','),
+    const rows = [...m.querySelectorAll('.way-row')].filter(w => !w.hidden).map(w => ({ title: w.querySelector('strong').textContent, btns: [...w.querySelectorAll('button')].map(b => b.textContent), cls: [...w.querySelectorAll('button')].map(b => b.className).join(','),
       seen: w.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 0.5 && w.getBoundingClientRect().top >= body.getBoundingClientRect().top - 0.5, at: rel(w, m), bt: [...w.querySelectorAll('button')].map(b => rel(b, w)), kids: w.children.length, text: w.textContent, right: Math.round((w.getBoundingClientRect().right - w.querySelector('button:last-of-type').getBoundingClientRect().right) * 10) / 10 }));
-    return { title: m.querySelector('h2').textContent, rows, box: [mr.left, mr.top, mr.width, mr.height].map(v => Math.round(v * 10) / 10), mid: Math.round((mr.top + mr.height / 2) * 10) / 10, vw: innerWidth, vh: innerHeight,
+    return { title: m.querySelector('h2').textContent, top3: [...m.querySelectorAll('.add-way')].map(b => b.textContent), rows, box: [mr.left, mr.top, mr.width, mr.height].map(v => Math.round(v * 10) / 10), mid: Math.round((mr.top + mr.height / 2) * 10) / 10, vw: innerWidth, vh: innerHeight,
       maxH: Math.round((innerHeight - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize)) * 10) / 10, footSeen: m.querySelector('.modal-foot').getBoundingClientRect().bottom <= innerHeight, fits: mr.left >= 0 && mr.right <= innerWidth + 0.5 && mr.top >= 0 && mr.bottom <= innerHeight + 0.5, inner: body.scrollHeight - body.clientHeight, innerX: body.scrollWidth - body.clientWidth,
       foot: [...m.querySelectorAll('.modal-foot > *')].map(b => b.textContent), over: __t.overflow(), bodyText: body.textContent, notes: (m.querySelector('.aip-other') || body).querySelectorAll('p, small, .muted, .small').length,
       aip: (a => a ? { head: a.querySelector('.aip-h h2').textContent, btns: [...a.querySelectorAll('.aip-apps button, :scope > .btn')].map(b => b.textContent), seen: a.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 0.5 && a.getBoundingClientRect().top >= body.getBoundingClientRect().top - 0.5, at: rel(a, m) } : null)(m.querySelector('.aip')) };
   };
-  window.__openAdd = async hash => { if (hash) await __t.go(hash, 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1000, 15); await __t.idle(300); return __ways(); };
+  window.__openAdd = async hash => { if (hash) await __t.go(hash, 450); const b = [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '＋ 新增課表' && x.getClientRects().length); if (!b) throw new Error('找不到「＋ 新增課表」'); b.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.way-row'), 1000, 15); await __t.idle(300); const lk = __t.find('連接 AI', __t.modal()); if (lk && lk.getClientRects().length) { lk.click(); await __t.idle(200); } return __ways(); };
   window.__closeModal = async () => { const m = __t.modal(); if (m) { await __t.click('關閉', m); } };
   /* 設定「連接的 AI」裡指令列工具的「看做法」：記下換頁後第一個畫面的捲動位置，和穩定之後的 */
   window.__howBtn = () => { const c = [...document.querySelectorAll('#main .card')].find(c => (c.querySelector('h2') || {}).textContent === '連接的 AI'); return c ? __t.find('看做法', c) : null; };
@@ -155,8 +155,8 @@ const same = (name, n, extra = true) => {
 const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
   return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
 const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '家人', '教室', '說明', '設定'];
-const WAY3 = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=請 AI 排課表', '匯入課表=給 AI 的提示詞|＋ 匯入課表'], WAY_B = '先試一個動作=呼吸 1 分鐘';
-const WAY3C = ['自己排=＋ 手動新增', '請自己電腦上的 AI 排=本機 AI', '匯入課表=給 AI 的提示詞|＋ 匯入課表'];   // 放在網站上的：請本機 AI 排那一排的按鈕叫「本機 AI」（最上面那一塊才是「請 AI 排課表」）
+const WAY3 = ['請自己電腦上的 AI 排=自己電腦上的 AI'], WAY_B = '先試一個動作=呼吸 1 分鐘';
+const WAY3C = WAY3, TOP3 = ['貼上我的課表', '請 AI 排', '自己加動作'];   // 最上面三個一樣大的按鈕
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
 /* 視窗裡一排一排由上往下、不重疊，每一排一樣寬、靠同一邊；視窗在畫面裡、左右置中 */
 const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d.vw / 2, 1) && d.rows.every((w, i) => w.at[0] === d.rows[0].at[0] && w.at[2] === d.rows[0].at[2] && (i === 0 || w.at[1] >= d.rows[i - 1].at[1] + d.rows[i - 1].at[3] - 0.6));
@@ -287,11 +287,11 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-192.png'))), [192, 192, 6]) && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-512.png'))), [512, 512, 6]) && eq(pngSize(iconFiles.touch), [180, 180, 2]), { ents: ents.map(e => [e.w, e.h, pngSize(e.data)]) });
   // 新增課表（沒有雲端：沒有連接器，所以沒有那一排）
   let dn = await NF.ev(() => __openAdd('#/plans'));
-  check('F10 file: "新增課表" starts with "先試一個動作" (呼吸 1 分鐘), then the three ways (with "照做過的一天" after 自己排, since there are past workouts); the last is called "匯入課表"; no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
-    eq(ways(dn), [WAY_B, WAY3[0], '照做過的一天=選一天', ...WAY3.slice(1)]) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));   // 這裡有做過的紀錄：多「照做過的一天」
+  check('F10 file: "新增課表" has the three big ways on top, then the other ways ("照做過的一天" first, since there are past workouts); no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
+    eq(ways(dn), ['照做過的一天=選一天', WAY_B, ...WAY3]) && eq(dn.top3, TOP3) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));   // 這裡有做過的紀錄：多「照做過的一天」
   check('F10b file: the dialog is centred and inside the window; its rows run top to bottom without overlapping, all the same width, and at this width the last button of every row on the same right edge', dialogOk(dn) && dn.rows.every(w => w.right === dn.rows[0].right), { box: dn.box, vw: dn.vw, rows: dn.rows.map(w => [w.at, w.right]) });
-  let imp = await NF.ev(async () => { await __t.click('＋ 匯入課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 1000, 15); await __t.idle(200); return o; });
-  check('F10c "＋ 匯入課表" opens the dialog with the same name, "匯入課表"', imp.title === '匯入課表' && imp.count === 1, imp);
+  let imp = await NF.ev(async () => { await __t.click('貼上我的課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 1000, 15); await __t.idle(200); return o; });
+  check('F10c "貼上我的課表" opens "貼上課表"', imp.title === '貼上課表' && imp.count === 1, imp);
   const src = fs.readFileSync(path.join(DEPLOY_DIR, 'index.html'), 'utf8'), head = await NF.ev(() => PROMPT_HEAD);
   check('F11 the old name is nowhere in the page any more; the text given to the AI (PROMPT_HEAD) is the same as the copy in cli/lib/plan-format.mjs', !/匯入別的 AI 寫好的課表/.test(src) && head === PF.PROMPT_HEAD, { old: /匯入別的 AI 寫好的課表/.test(src), sameAsCli: head === PF.PROMPT_HEAD });
   check('F12 the file page raised no errors', NF.errs.length === 0, NF.errs);
@@ -325,7 +325,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   pinned('H4b not signed in (using it without an account), 1728×1000', n);
   dn = await N.ev(() => __openAdd('#/plans'));
   check('H5 not signed in: the dialog starts with "請 AI 排課表", which holds only "先登入"; under it the other ways — "先試一個動作" first, then the three (the local AI one is "本機 AI"); the name "MCP" is not shown; no notes among the ways',
-    !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['先登入']) && eq(ways(dn), [WAY_B, ...WAY3C]) && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0 && dialogOk(dn), { aip: dn.aip, ways: ways(dn) });
+    !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['先登入']) && eq(ways(dn), [WAY_B, ...WAY3C]) && eq(dn.top3, TOP3) && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0 && dialogOk(dn), { aip: dn.aip, ways: ways(dn) });
   await N.ev(() => __closeModal());
   const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && (x.ys[1] > 0 || x.maxY === 0) && x.back === 0;
@@ -357,7 +357,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await N.size(w, h);
     dn = await N.ev(() => __openAdd('#/plans'));
-    check(`A1 ${w}: "請 AI 排課表" on top (the three AI apps to pick from), then "先試一個動作" and the three ways, in that order; no connector row among them any more`, !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['Claude', 'ChatGPT', 'Gemini']) && eq(ways(dn), [WAY_B, ...WAY3C]) && dn.notes === 0 && dn.title === '新增課表', { aip: dn.aip, ways: ways(dn) });
+    check(`A1 ${w}: "請 AI 排課表" on top (the three AI apps to pick from), then "先試一個動作" and the three ways, in that order; no connector row among them any more`, !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['Claude', 'ChatGPT', 'Gemini']) && eq(ways(dn), [WAY_B, ...WAY3C]) && eq(dn.top3, TOP3) && dn.notes === 0 && dn.title === '新增課表', { aip: dn.aip, ways: ways(dn) });
     check(`A2 ${w}: the ways are laid out alike, one under the other, every row the same width (buttons on one right edge; the import row may wrap its two on a phone); the AI block above them`, dialogOk(dn) && dn.rows.slice(0, 3).every(w2 => w2.right === dn.rows[0].right) && dn.aip.at[1] + dn.aip.at[3] <= dn.rows[0].at[1], { rows: dn.rows.map(r => [r.title, r.at, r.right]), aip: dn.aip.at });
     const capped = dn.inner > 0;   // 視窗最高到「畫面高度減掉上下各 1rem」，超過就在裡面捲
     check(`A3 ${w}: the dialog is centred and inside the window; ${capped ? `it is as tall as a dialog may be (${dn.maxH}px) and scrolls inside: the AI block and "關閉" are visible without scrolling` : 'it fits the window with nothing to scroll inside'}`,
@@ -387,7 +387,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });
   dn = await N.ev(x => __openAdd('#/plans/for/' + x), day);
-  check('A8 picking a plan for a date: the title names the day; "請 AI 排課表" on top, then "先試一個動作" (for that date) and the three ways', !!dn.aip && eq(ways(dn), [WAY_B, ...WAY3C]) && /^新增課表，排在 /.test(dn.title) && dn.notes === 0 && dn.fits, { n: ways(dn), title: dn.title });
+  check('A8 picking a plan for a date: the title names the day; "請 AI 排課表" on top, then "先試一個動作" (for that date) and the three ways', !!dn.aip && eq(ways(dn), [WAY_B, ...WAY3C]) && eq(dn.top3, TOP3) && /^新增課表，排在 /.test(dn.title) && dn.notes === 0 && dn.fits, { n: ways(dn), title: dn.title });
   await N.ev(() => __closeModal());
   // 已經在說明頁的時候（視窗不會在那一頁開，但函式自己要撐得住）
   let direct = await N.ev(async () => { await __t.go('#/about'); window.scrollTo(0, 0); goAboutConnect(); await __t.idle(300, 100); return { ys: [1, 1], ...__where() }; });

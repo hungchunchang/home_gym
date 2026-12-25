@@ -72,7 +72,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   await C.shot(`${OUT}/assign.png`);
   r = await C.ev(async wed => { const m = __t.modal(), date = m.querySelector('input[type=date]'); date.value = wed; date.dispatchEvent(new Event('change')); await __t.click('排進去', m); await __t.frames(2);
     await __t.click('指派', m); await __t.until(() => !__t.modal(), 15000); await __t.quiet(); return __toasts[__toasts.length - 1]; }, WED);
-  check('R5 assigned to 阿寶', r === '已指派給 1 個人', r);
+  check('R5 assigned to 阿寶', /^已指派給 阿寶，排在 \d+\/\d+$/.test(r), r);
   r = await S.ev(async wed => { const n0 = S.plans.size; let got = await cloudInbox(); await __settle(); if (!got && S.schedule.has(wed)) got = 1; /* 自己同步的時候可能已經先收了 */ return { got, n0, n: S.plans.size, sched: Object.fromEntries([...S.schedule].map(([d, e]) => [d, e.planId + '/' + e.sessionId])), toast: __toasts[__toasts.length - 1], from: S.plans.get('ra-plan').from || null }; }, WED);
   check('R6 阿寶 gets it: still one plan, next Wednesday now has session 2, today unchanged', r.got === 1 && r.n0 === 1 && r.n === 1 && r.sched[WED] === 'ra-plan/s2' && r.sched[TODAY] === 'ra-plan/s1' && r.toast === '王教練指派了課表「高齡居家負重」' && !r.from, r);
 

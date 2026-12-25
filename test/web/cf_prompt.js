@@ -53,13 +53,13 @@ const HELP = () => {
   // ---------- 貼回來照樣匯得進去（notes 第一句是請醫師看過的那一句） ----------
   // 「已經複製了」的提示框要 3.6 秒才自己消失；這裡不是在測它，直接拿掉（以前是等滿 3.6 秒）
   await A.ev(() => { document.querySelectorAll('#toast-root .toast').forEach(t => t.remove()); });
-  r = await A.ev(async () => { document.querySelector('#ab-t-plans').click(); await __t.click('匯入課表', document.querySelector('#ab-f-plans')); const m = __t.modal(), ta = m.querySelector('textarea'), plan = samplePlan(); plan.title = '照原則排的課表';
+  r = await A.ev(async () => { document.querySelector('#ab-t-plans').click(); await __t.click('貼上課表', document.querySelector('#ab-f-plans')); const m = __t.modal(), ta = m.querySelector('textarea'), plan = samplePlan(); plan.title = '照原則排的課表';
     plan.notes = '開始之前，請先給醫師或物理治療師看過這份課表。下一週每個動作多做 1 到 2 下；胸悶、胸痛、頭暈、喘不過氣或關節劇痛就停下來。';
     ta.value = '```json\n' + JSON.stringify(plan, null, 2) + '\n```\n\n提醒：這份課表是 AI 產生的，可能有錯、也可能不適合你，開始之前請先請教醫師、物理治療師或合格的教練。';
-    await __t.click('檢查格式', m); const ok = (m.querySelector('.msg-ok') || {}).textContent || '', err = (m.querySelector('.msg-err') || {}).textContent || ''; const n0 = S.plans.size;
+    m.querySelector('textarea').dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok, .msg-err'), 2000); const ok = (m.querySelector('.msg-ok') || {}).textContent || '', err = (m.querySelector('.msg-err') || {}).textContent || ''; const n0 = S.plans.size;
     await __t.click('匯入', m); await __t.until(() => [...S.plans.values()].some(x => x.title === '照原則排的課表') && /^#\/plan\//.test(location.hash) && !__t.modal() && document.querySelector('#main').textContent.includes('請先給醫師或物理治療師看過這份課表'), 3000, 15); await __t.idle(200); const p = [...S.plans.values()].find(x => x.title === '照原則排的課表');
     return { left: document.querySelectorAll('#modal-root .modal').length, ok, err, added: S.plans.size - n0, notes: p && p.notes, hash: location.hash, shown: document.querySelector('#main').textContent.includes('請先給醫師或物理治療師看過這份課表') }; });
-  check('S18 a reply written to these rules (the doctor sentence first in notes) passes the check and is imported; the plan page shows the note', /格式正確/.test(r.ok) && !r.err && r.added === 1 && /^開始之前，請先給醫師或物理治療師看過這份課表。/.test(r.notes || '') && /^#\/plan\//.test(r.hash) && r.left === 0 && r.shown, r);
+  check('S18 a reply written to these rules (the doctor sentence first in notes) passes the check and is imported; the plan page shows the note', /讀到了/.test(r.ok) && !r.err && r.added === 1 && /^開始之前，請先給醫師或物理治療師看過這份課表。/.test(r.notes || '') && /^#\/plan\//.test(r.hash) && r.left === 0 && r.shown, r);
 
   // ---------- 登入之後 ----------
   const B = await open(be.url + '/', 'promptB', { plans: 0 });
