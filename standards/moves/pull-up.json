@@ -48,7 +48,16 @@
      "src": "snarr2017",
      "says": "用肩寬的 1.5 倍"
     }
-   ]
+   ],
+   "personal": {
+    "fn": "benchGrip",
+    "inputs": [
+     "shoulders"
+    ],
+    "ok": true,
+    "why": "肩寬直接乘以研究用的比例",
+    "zh": "握距"
+   }
   }
  ],
  "teach": [

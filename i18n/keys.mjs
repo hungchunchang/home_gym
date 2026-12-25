@@ -98,6 +98,9 @@ export function dataKeys(html) {
   const c0 = html.indexOf('<script type="application/json" id="cat-builtin">'), c1 = html.indexOf('</script>', c0);
   const L = JSON.parse(html.slice(html.indexOf('>', c0) + 1, c1)).labels;
   for (const g of ['muscle', 'equipment', 'level', 'category']) found.push(...Object.values(L[g]));
+  // 動作標準（const STD）：每個項目的名稱、教學重點（出處是人名和年份，不翻）
+  const m0 = js.indexOf('\nconst MOVES = [', js.indexOf('\nconst STD = (() => {')), m1 = js.indexOf('\n];', m0);
+  for (const m of JSON.parse(js.slice(js.indexOf('[', m0), m1 + 2))) found.push(...m.checks.flatMap(c => [c.zh, c.me].filter(Boolean)), ...m.teach);
   return [...new Set([...found, ...COPIED_EXTRA, ...COMMON_PARTS])];
 }
 export const holes = s => [...String(s).matchAll(/\{([\w$]+)\}/g)].map(m => m[1]).sort();
