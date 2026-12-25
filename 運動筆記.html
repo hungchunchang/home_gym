@@ -688,7 +688,7 @@ a.chip { text-decoration: none; }
 .cue-card .c { font-size: 1.12rem; line-height: 1.5; }
 
 /* ---------- training flow：一個畫面一件事 ---------- */
-.tr { min-height: 100vh; display: flex; flex-direction: column; }
+.tr { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .tr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding: .7rem 2.5rem; }
 .tr-back { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; font-size: 1.05rem; font-weight: 500; color: var(--ink); text-decoration: none; }
 .tr-prog { display: flex; align-items: center; gap: .3rem .85rem; flex-wrap: wrap; min-width: 0; max-width: 100%; }
@@ -783,7 +783,7 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
   .tr:not(.cam):has(.big-btn)::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(5.8rem + env(safe-area-inset-bottom)); background: var(--page); border-top: 1px solid var(--line); z-index: 4; }
   body.rest-mode .tr:not(.cam)::after { background: var(--rest-bg); border-top-color: var(--rest-track); }
   .tr:not(.cam) :is(.tr-panel, .tr-rest) :is(.big-btn, .rs-tog) { min-height: 4.2rem; font-size: 1.35rem; }
-  .tr:not(.cam) :is(.tr-panel, .tr-rest) .rs-row > .rs-tog { font-size: .92rem; padding-top: .3rem; padding-bottom: .3rem; }
+  .tr:not(.cam) :is(.tr-panel, .tr-rest) .rs-row > .rs-tog { font-size: .85rem; line-height: 1.2; padding: .3rem; }
   .tr:not(.cam) .tr-segs { flex: 1 1 0; } .tr:not(.cam) .tr-seg { flex: 1 1 0; width: auto; }
   .tr-top { padding-top: .35rem; padding-bottom: .35rem; gap: 0 .8rem; }
   .tr:not(.cam) .tr-prog { order: 3; flex: 1 1 100%; justify-content: space-between; }
@@ -959,11 +959,20 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 .rs-top .rest-bar { width: 100%; }
 .rs-pin .rest-card { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; padding: .5rem .85rem; }
 .rs-pin .rest-card > b { font-size: 1rem; flex: 1 1 100%; }
-.rs-pin .rest-card .set-row { gap: .3rem .9rem; flex-wrap: nowrap; }
-.rs-pin .st-btn { width: 2.3rem; height: 2.3rem; }
-.rs-pin .st-in { width: 2.4rem; height: 2.3rem; font-size: 1.45rem; }
-.rs-pin .st-unit { font-size: .95rem; }
-.rs-pin .stepper.clock .st-in { width: 2rem; }
+/* 剛剛這一組：幾下（幾秒）和重量永遠同一排、一樣寬，單位在數字下面（「22.5」「1 分 30 秒」也放得下） */
+.rest-card .sets { flex: 1 1 18rem; max-width: 30rem; }
+.rs-pin .rest-card .sets { flex-basis: 100%; }
+.rest-card .set-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.rest-card .stepper { --sb: 2.9rem; display: grid; grid-template-columns: var(--sb) minmax(0, 1fr) var(--sb); gap: 0 .2rem; min-width: 0; }
+.rest-card .stepper.clock { grid-template-columns: var(--sb) repeat(2, minmax(0, 1fr)) var(--sb); gap: 0 .2rem; }
+.rs-pin .rest-card .stepper { --sb: 2.5rem; }
+.rest-card .stepper > .st-btn.st-btn { width: var(--sb); height: var(--sb); margin: 0; grid-row: 1 / 3; }
+.rest-card .stepper > .st-btn:last-child { grid-column: -2; }
+.rest-card .stepper > .st-in.st-in { grid-row: 1; width: 100%; height: 1.9rem; margin: 0; font-size: 1.45rem; }
+.rest-card .stepper.clock > .st-in.st-in { font-size: 1.3rem; }
+.rest-card .stepper > .st-unit { grid-row: 2; margin: 0; font-size: .85rem; line-height: 1.2; text-align: center; }
+.rest-card .stepper.clock > :nth-child(2), .rest-card .stepper.clock > :nth-child(3) { grid-column: 2; }
+.rest-card .stepper.clock > :nth-child(4), .rest-card .stepper.clock > :nth-child(5) { grid-column: 3; }
 .rs-done-h { font-size: clamp(2.6rem, 7vh, 4.2rem); line-height: 1.1; font-weight: 900; margin: 0; }
 /* 動作做完了、還有下一個動作：做完了底下是到下一個動作之前的休息倒數 */
 .wr-rest { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; margin-top: .6rem; color: var(--rest-ink); }
@@ -984,7 +993,32 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
   .rs-acts { flex-wrap: wrap; }   /* 英文、日文的「和上次比｜慢動作｜刪掉」一排放不下：換行，不要超出畫面 */
   .rs-tog .ic { width: 26px; height: 26px; }
   .rs-row > .big-btn { padding: .4rem .7rem; font-size: clamp(1.25rem, 3.8vh, 1.6rem); }
-  .rs-pin .rest-card .set-row { flex-wrap: wrap; gap: .3rem .6rem; }
+  /* 休息畫面一頁放得下、不用捲：倒數小一點；有重播的話影片佔剩下的高度，「第 1 組做完了」和倒數同一排 */
+  .tr:not(.cam) .tr-rest { gap: .5rem; padding-bottom: .5rem; }
+  .tr:not(.cam) .tr-rest .rest-num { font-size: clamp(3.6rem, 13vh, 6.2rem); }
+  .tr-rest .rest-title { font-size: 1.2rem; line-height: 1.3; text-wrap: balance; }
+  .tr-rest .rest-card { padding: .6rem .85rem; gap: .3rem .8rem; }
+  .rest-card .stepper { --sb: 2.5rem; }
+  .tr-links > .tr-back1 { order: -1; }   /* 「回到上一步」跟短的「多休息 15 秒」同一排 */
+  .tr:not(.cam):has(.rs-pin .rest-card) .tr-split { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .6rem; padding-top: 0; padding-bottom: .4rem; }
+  .tr:not(.cam):has(.rs-pin .rest-card) .tr-media { flex: 1 1 auto; }
+  .tr:not(.cam):has(.rs-pin .rest-card) .tr-media > .vp { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .tr:not(.cam):has(.rs-pin .rest-card) .vp-stage { flex: 1 1 6rem; min-height: 6rem; max-height: none; width: 100%; aspect-ratio: auto; }
+  .tr:not(.cam):has(.rs-pin .rest-card) .tr-panel { flex: 0 0 auto; gap: .3rem; }
+  .rs-top:has(.rest-card) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem .75rem; }
+  .rs-top:has(.rest-card) > :is(.fr-name, .rest-card, .rest-bar) { grid-column: 1 / -1; }
+  .rs-top:has(.rest-card) > .rs-sp { display: none; }
+  .tr:not(.cam) .rs-top:has(.rest-card) .rest-num.rest-num { font-size: 3.2rem; }
+  .rs-top:has(.rest-card) .fr-num { gap: .5rem; }
+  .rs-top:has(.rest-card) .fr-adj { width: 2.75rem; height: 2.75rem; }
+  .rs-pin .rest-card > b { font-size: .95rem; line-height: 1.3; }
+  .rs-pin .rest-card .nt-quick .btn { min-height: 2.6rem; padding-top: .15rem; padding-bottom: .15rem; line-height: 1.15; }
+  .rs-top:has(.rest-card) > .rest-title { font-size: 1.05rem; line-height: 1.3; text-wrap: balance; }
+  :is(.tr-rest, .rs-pin:has(.rest-card)) .tr-links { gap: 0 .9rem; }
+  :is(.tr-rest, .rs-pin:has(.rest-card)) .tr-links .btn { min-height: 2.2rem; padding-left: .2rem; padding-right: .2rem; font-size: .92rem; }
+  .tr:has(.rs-pin .rest-card) .rs-acts { display: grid; grid-auto-flow: column; grid-auto-columns: auto; }
+  .tr:has(.rs-pin .rest-card) .rs-acts .sp { display: none; }
+  .tr:has(.rs-pin .rest-card) .rs-acts .btn { white-space: normal; text-wrap: balance; line-height: 1.15; min-width: 0; padding: .2rem .45rem; font-size: .92rem; }
   .rs-band { left: 0; right: 0; bottom: 0; top: 0; padding: .5rem; gap: .5rem; }
   .rs-cues { padding: .4rem .6rem; }
   .rs-cues .c { font-size: .92rem; line-height: 1.35; }
