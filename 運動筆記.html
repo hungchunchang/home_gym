@@ -17754,7 +17754,7 @@ function viewStats(root) {
       if ((kg == null || kg < 20 || kg > 400) && (f == null || f < 2 || f > 70)) { toast($t('體重或體脂至少要填一項'), 'err'); return; }
       if (kg != null && (kg < 20 || kg > 400)) { toast($t('體重的數字不對'), 'err'); return; }
       if (f != null && (f < 2 || f > 70)) { toast($t('體脂的數字不對'), 'err'); return; }
-      await bodyPut({ v: 1, items: [...all.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
+      await bodyPut({ v: 1, items: [...S.body.items.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
       draw();
     };
     const entry = h('div', { class: 'card body-in' },
