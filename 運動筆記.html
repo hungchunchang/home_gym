@@ -9081,7 +9081,7 @@ const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
 /* 影片的檔案本體上傳到雲端的情形：left 還有幾段沒上傳（這台裝置上有的）、big 太大只留在這台裝置的、full 雲端的影片空間滿了 */
-const cloudVid = { busy: null, left: 0, big: 0, full: false, known: false };   // known：這個帳號的 left、big 算過了
+const cloudVid = { busy: null, left: 0, big: 0, full: false, known: false, bad: new Map(), retryT: null };   // known：這個帳號的 left、big 算過了；bad：這次開著網頁時傳失敗過的（id → { n 幾次, at 什麼時候再試 }）
 /* state：off 沒有啟用／loading 連線中／fail 連不上／out 還沒登入／in 已登入。sync：這台裝置的紀錄要不要跟這個帳號同步 */
 const cloud = { state: CLOUD_OK ? 'loading' : 'off', fb: null, auth: null, db: null, user: null, fam: null, member: false, owner: false, sync: false, name: '',
   people: [], peopleAt: 0, rooms: [], invites: [], fams: [], famIn: [], famOut: [], famPair: new Set(), oldFam: null, sees: null, loaded: false, roomsErr: null, auto: null, cache: new Map(), dirty: new Map(), cursor: {}, pushT: null, saveT: null, busy: null, lastSync: null, err: null, profiled: false, seen: null, tries: 0, retryT: null, hello: null, host: null, down: false, links: null, linksAt: 0, peek: null, skip: false };
@@ -9533,7 +9533,8 @@ async function cloudAuth(u) {
     await cloudSaveState();
   }
   cloud.sync = !bound || bound === u.uid;
-  Object.assign(cloudVid, { left: 0, big: 0, full: false, known: false });
+  clearTimeout(cloudVid.retryT);
+  Object.assign(cloudVid, { left: 0, big: 0, full: false, known: false, bad: new Map(), retryT: null });
   /* 影片、自我檢查、設定開始跟著帳號走之前就在這一份裡的：排進去上傳一次（雲端已經有同一筆的話，留雲端的） */
   if (cloud.sync && await DB.get('kv', 'cloudOwnInit').catch(() => null) !== u.uid) {
     for (const id of S.videos.keys()) if (!cloud.dirty.has('videos/' + id)) cloud.dirty.set('videos/' + id, { u: 1 });
@@ -9851,7 +9852,7 @@ async function cloudPush() {
 /* ---------- 影片的檔案本體：放到雲端（R2），只有本人拿得到 ----------
    /api/videos/{id}：PUT 放、GET 拿（可以只拿一段，<video> 直接用這個網址放）、DELETE 刪。一次傳一段，在背景傳，不擋同步、不擋訓練；
    傳好了在影片的資料上記 cloud: true（跟著同步，別台裝置、或瀏覽器被清掉之後，就從雲端放）。
-   傳不上去的下次同步再試；太大的（伺服器說 413）記 tooBig，只留在這台裝置；雲端的影片空間滿了（507）先不傳，刪掉影片之後再試 */
+   傳不上去的先傳別段（一段壞掉不會擋住其他的），30 秒、1 分鐘…最多 10 分鐘後自己再試（不會每次同步都重傳）；連續兩段都失敗就先停；太大的（伺服器說 413）記 tooBig，只留在這台裝置；雲端的影片空間滿了（507）先不傳，刪掉影片之後再試 */
 const vidApi = id => '/api/videos/' + encodeURIComponent(id);
 async function cloudVideoDel(id) {
   let res;
@@ -9865,27 +9866,36 @@ async function cloudVideosRun() {
   const me = cloud.user.uid, same = () => cloud.state === 'in' && !!cloud.user && cloud.user.uid === me && cloud.sync && !dbAcct.moving;
   const here = v => (v.file ? (vdir.state === 'ok' ? fsHas(vdir.h, v.file) : Promise.resolve(false)) : DB.has('blobs', v.id).catch(() => false));   // 檔案本體在這台裝置上
   const pending = async () => { const out = []; for (const v of [...S.videos.values()]) if (!v.cloud && !v.tooBig && await here(v)) out.push(v); return out.sort((a, b) => String(a.recordedAt).localeCompare(String(b.recordedAt))); };
-  const count = async () => { const n = (await pending()).length; if (!same()) return; cloudVid.left = n; cloudVid.big = [...S.videos.values()].filter(v => v.tooBig && !v.cloud).length; cloudVid.known = true; cloudSyncText(); };
+  const locked = () => vdir.h && vdir.state !== 'ok' ? [...S.videos.values()].filter(v => v.file && !v.cloud && !v.tooBig).length : 0;   // 在影片資料夾裡、還沒按「允許」：現在讀不到，可是也還沒上傳
+  const count = async () => { const n = (await pending()).length + locked(); if (!same()) return; cloudVid.left = n; cloudVid.big = [...S.videos.values()].filter(v => v.tooBig && !v.cloud).length; cloudVid.known = true; cloudSyncText(); };
   await count();
   if (cloudVid.full) return;
+  clearTimeout(cloudVid.retryT);
+  let miss = 0;   // 連續幾段沒傳成功
+  const fail = v => { const n = ((cloudVid.bad.get(v.id) || {}).n || 0) + 1; cloudVid.bad.set(v.id, { n, at: Date.now() + Math.min(600000, 30000 * 2 ** (n - 1)) }); return ++miss >= 2; };
   for (const v of await pending()) {
+    if ((cloudVid.bad.get(v.id) || { at: 0 }).at > Date.now()) continue;   // 剛失敗過：時間到了再試
     if (!same()) return;
     const blob = await videoBlob(v.id).catch(() => null);
     if (!blob || !same() || !S.videos.has(v.id)) continue;
     let res;
     try { res = await fetch(vidApi(v.id), { method: 'PUT', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': v.mime || blob.type || 'video/mp4' }, body: blob }); }
-    catch (e) { break; }   // 連不上：下次同步再試
+    catch (e) { console.warn('影片沒有傳上去', v.id, e); if (!same()) return; if (fail(v)) break; continue; }   // 連不上，或這一段的檔案讀不出來
     if (!same()) return;
     if (res.status === 401) { cloudAsk(); break; }
     const cur = S.videos.get(v.id);
     if (res.status === 413) { if (cur) { cur.tooBig = true; await persist('videos', cur); } await count(); continue; }
     if (res.status === 507) { cloudVid.full = true; break; }
-    if (!res.ok) break;
+    if (!res.ok) { console.warn('影片沒有傳上去', v.id, res.status); if (fail(v)) break; continue; }
+    miss = 0; cloudVid.bad.delete(v.id);
     if (!cur) { await cloudVideoDel(v.id).catch(() => {}); continue; }   // 傳的時候被刪掉了
     cur.cloud = true; await persist('videos', cur);
     await count();
   }
   await count();
+  if (!same()) return;
+  for (const id of [...cloudVid.bad.keys()]) if (!S.videos.has(id)) cloudVid.bad.delete(id);
+  if (cloudVid.bad.size) cloudVid.retryT = setTimeout(cloudVideos, Math.max(1000, Math.min(...[...cloudVid.bad.values()].map(x => x.at)) - Date.now()));
 }
 /* 別台裝置刪掉的影片：這台裝置上也刪掉（資料、瀏覽器裡的檔案、影片資料夾裡的檔案） */
 async function videoDropHere(id) {
@@ -9941,7 +9951,7 @@ async function openPerson(uid) {
   if (/^#\/stats$/.test(location.hash)) refresh(); else location.hash = '#/stats';
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync) cloudSoon(300); });
-window.addEventListener('online', () => { if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
+window.addEventListener('online', () => { cloudVid.bad.clear(); if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 /* 瀏覽器把整個網頁留著給「上一頁」用、後來又回到這一頁（例如按了登入又按上一頁回來）：登入的人可能換了，再問一次；有在同步的話順便同步 */
 window.addEventListener('pageshow', e => { if (!e.persisted || !CLOUD_OK) return; cloudAgain(); cloudAsk(); if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 setInterval(() => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync && !cloud.busy) cloudSoon(0); }, 300000);   // 網頁一直開著的話，每五分鐘看一次別台裝置有沒有新的紀錄
@@ -12180,8 +12190,12 @@ function createSetCam(onChange) {
     C.facing = st.facingMode || S.settings.camFacing || 'user';   // 後鏡頭（environment）的畫面不用左右相反
     if (C.flips == null) { try { C.flips = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput').length > 1; } catch (e) { C.flips = false; } }
     if (my !== token) { got.getTracks().forEach(t => t.stop()); return; }
-    stream = got; C.stream = got; set('ready');
+    stream = got; C.stream = got;
+    /* 鏡頭被系統關掉（螢幕鎖住、來電、別的 App 拿去用）：錄到的那一段留著，畫面不再寫「錄影中」；下一組重新打開鏡頭 */
+    if (tr) tr.addEventListener('ended', () => { if (stream === got) lost(); });
+    set('ready');
   };
+  const lost = () => { clearTimeout(capT); if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) { /* 自己停了 */ } } if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; C.stream = null; set('off'); };
   /* 換前、後鏡頭：記在這台裝置，關掉再用另一個打開。錄到一半換的話，換之前那一段不要（通常是剛開始發現拍錯邊），換好之後重新開始錄這一組 */
   C.flip = () => {
     if (C.state === 'init') return;
@@ -12193,6 +12207,7 @@ function createSetCam(onChange) {
   };
   C.record = () => {
     if (!stream || C.state !== 'ready') return false;
+    if (!stream.getVideoTracks().some(t => t.readyState === 'live')) { lost(); C.open(); return false; }   // 鏡頭已經斷了：重新打開，好了就開始錄（onCam）
     chunks = [];
     const mime = pickRecMime();
     try { rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }); }
@@ -12203,7 +12218,8 @@ function createSetCam(onChange) {
       r.onstop = () => { const blob = new Blob(chunks, { type: ((r.mimeType || 'video/webm').split(';')[0]) }); chunks = []; res(blob.size ? { blob, dur: Math.max(1, Math.round((Date.now() - t0) / 1000)) } : null); };
       r.onerror = () => res(null);
     });
-    r.start(1000); C.t0 = t0; C.held = true;
+    try { r.start(1000); } catch (e) { console.error(e); rec = null; pending = null; lost(); return false; }
+    C.t0 = t0; C.held = true;
     capT = setTimeout(() => { if (r.state !== 'inactive') r.stop(); if (C.state === 'recording') set('ready'); }, recMax() * 1000);   // 到了最長的時間就停（這一組照樣在算）
     set('recording');
     return true;
