@@ -34,10 +34,11 @@ const HELP = () => {
 };
 (async () => {
   const be = await backend(PORT);
-  const net = { put: 0, slow: 0 };   // put：給 PUT /api/videos 的回應（0 是照常）；slow：PUT 慢幾毫秒
+  const net = { put: 0, slow: 0, first: 0, firstId: null };   // put：給 PUT /api/videos 的回應（0 是照常）；slow：PUT 慢幾毫秒；first：只有第一段傳不上去（回應這個代碼）
   const hook = async req => {
     if (req.method === 'PUT' && req.url.startsWith('/api/videos/')) {
       if (net.slow) await new Promise(r => setTimeout(r, net.slow));
+      if (net.first) { const id = req.url.split('/').pop(); net.firstId = net.firstId || id; if (id === net.firstId) return { status: net.first, body: { error: { code: 'unavailable', message: 'test' } } }; }
       if (net.put) return { status: net.put, body: { error: { code: net.put === 413 ? 'too-large' : net.put === 507 ? 'resource-exhausted' : 'unavailable', message: 'test' } } };
     }
     return null;
@@ -143,11 +144,11 @@ const HELP = () => {
   check('V10 when the cloud cannot take it, the video stays here and the sync status line in settings says how many are left — the only place it shows (1728 and 390 wide, nothing overflows)',
     !pend.v.cloud && /\n影片還有 1 段沒上傳$/.test(pend.line) && box1728.over === 0 && box390.over === 0, { pend, box1728, box390 });
   net.put = 0;
-  const after = await A.ev(async id => { await cloudSync(); await __vsettle(); return { v: __vid(id), line: await __syncLine() }; }, pend.id);
+  const after = await A.ev(async id => { dispatchEvent(new Event('online')); await cloudSync(); await __vsettle(); return { v: __vid(id), line: await __syncLine() }; }, pend.id);
   const box390b = await lineBox(A);
   await A.shot(path.join(OUT, 'videos-settings-done-390.png'));
   await A.size(1728, 1000);
-  check('V11 on the next sync it is uploaded and the line says "影片都已上傳"; the row keeps its height (nothing jumps)', after.v.cloud && /\n影片都已上傳$/.test(after.line) && be.r2.keys().includes(`u/${uid}/${pend.id}`) && box390b.rowH === box390.rowH, { after, box390, box390b });
+  check('V11 back online, on the next sync it is uploaded and the line says "影片都已上傳"; the row keeps its height (nothing jumps)', after.v.cloud && /\n影片都已上傳$/.test(after.line) && be.r2.keys().includes(`u/${uid}/${pend.id}`) && box390b.rowH === box390.rowH, { after, box390, box390b });
   net.put = 413;
   const big = await A.ev(async () => { const v = await __mkvid(); await __vsettle(); return { id: v.id, v: __vid(v.id), line: await __syncLine() }; });
   net.put = 0;
@@ -159,6 +160,17 @@ const HELP = () => {
   check('V13 when this account\'s cloud space is full, the status line says so and the video stays here', !full.v.cloud && /\n雲端的影片空間滿了，還有 1 段沒上傳・1 段太大，只存在這台裝置$/.test(full.line), full);
   const del0 = await A.ev(async (a, b) => { await deleteVideo(a); await deleteVideo(b); cloudVid.full = false; await __vsettle(); return await __syncLine(); }, big.id, full.id);
   check('V14 deleting those, the line is back to "影片都已上傳"', /\n影片都已上傳$/.test(del0), del0);
+
+  // 一段傳不上去，不能擋住後面的（以前會：後面的全部等著，教練一段都看不到）
+  net.first = 500;
+  const queue = await A.ev(async () => { const ids = []; for (let i = 0; i < 3; i++) ids.push((await __mkvid()).id); await cloudSync(); await __vsettle(); return { ids, v: ids.map(__vid), line: await __syncLine() }; });
+  const stuck = queue.ids.indexOf(net.firstId);
+  check('V14b one video that will not upload does not hold up the others: the rest are in the cloud, the status line counts only that one', stuck >= 0 && queue.v.every((v, i) => v.cloud === (i !== stuck)) && /\n影片還有 1 段沒上傳$/.test(queue.line), { queue, stuck });
+  const tries = srvA.seen.filter(x => x.method === 'PUT' && x.url === `/api/videos/${net.firstId}`).length;
+  check('V14d the one that failed is not sent again on every sync', tries === 1, tries);
+  net.first = 0;
+  const later = await A.ev(async ids => { for (const x of cloudVid.bad.values()) x.at = 0; await cloudVideos(); await __vsettle(); const v = ids.map(__vid), line = await __syncLine(); for (const id of ids) await deleteVideo(id); await __vsettle(); return { v, line }; }, queue.ids);
+  check('V14c once it can be uploaded, it goes up on the next try', later.v.every(v => v.cloud) && /\n影片都已上傳$/.test(later.line), later);
 
   // ---------- 7. 影片資料夾：照樣存成檔案，也傳上去 ----------
   const fold = await A.ev(async () => {

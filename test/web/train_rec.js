@@ -46,7 +46,7 @@ const HELP = () => {
     rec.start(); await __t.sleep(900); rec.stop(); await done; st.getTracks().forEach(t => t.stop());
     return addVideo(S.exercises.get(exId), new Blob(ch, { type: rec.mimeType.split(';')[0] }), { source: 'camera', logId: 'log_before', recordedAt: at });
   };
-  window.__gum = 0; const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  window.__gum = 0; const g0 = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices), g = async c => (window.__stream = await g0(c));
   navigator.mediaDevices.getUserMedia = c => { window.__gum++; if (window.__deny) return Promise.reject(new DOMException('拒絕', 'NotAllowedError')); return g(c); };
 };
 const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
@@ -217,6 +217,26 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   check('R28 records on a day with several trainings (piles): no reflection row above the piles; opening the training that has one shows it inside, between its title row and its balls, and its balls have the camera mark',
     r.n >= 2 && !r.top && eq(r.kids, ['rsess-head', 'rrefl', 'rdone']) && r.t === '今天的心得' && r.marks >= 1 && r.over === 0, r);
   await jpg('rec-records-stack-1728');
+  // ---------- 12. 鏡頭被系統關掉（螢幕鎖住、來電）：錄到的留著，下一組重新打開鏡頭照樣錄 ----------
+  r = await ev(async () => {
+    const at = nowISO(), ex = { id: 'rt_lost', name: '鏡頭斷掉測試', bodyParts: ['腿'], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: at, updatedAt: at };
+    S.exercises.set(ex.id, ex); await persist('exercises', ex); S.settings.recSet = { ...(S.settings.recSet || {}), rt_lost: true };
+    const plan = { id: 'rt_lostp', title: '斷掉', sessions: [{ id: 's1', title: '斷掉', items: [{ exerciseId: 'rt_lost', sets: 3, reps: 5, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' }] }] };
+    S.plans.set(plan.id, plan); startSession(plan, plan.sessions[0]);
+    const live = () => /錄影中/.test((document.querySelector('#main .rs-tog') || {}).textContent || ''), out = [];
+    await __t.until(() => document.querySelector('#main .rs-pip video'), 4000);
+    const kill = fire => { for (const t of document.querySelector('#main .rs-pip video').srcObject.getTracks()) { t.stop(); if (fire) t.dispatchEvent(new Event('ended')); } };
+    __big().click(); await __t.until(live, 4000); await __t.sleep(1500);
+    kill(true); await __t.frames(2); out.push(live());   // 第 1 組做到一半斷掉
+    __big().click(); await __t.until(() => __it().sets[0] && __it().sets[0].videoId, 12000);
+    __big().click(); out.push(!!await __t.until(live, 4000)); await __t.sleep(1200);   // 第 2 組
+    __big().click(); await __t.until(() => __it().sets[1] && __it().sets[1].videoId, 12000);
+    const v = document.querySelector('#main .rs-pip video'); if (v) kill(false); else for (const t of (window.__stream || { getTracks: () => [] }).getTracks()) t.stop();
+    __big().click(); out.push(!!await __t.until(live, 4000)); await __t.sleep(1200);   // 第 3 組：開始的時候才發現鏡頭斷了
+    __big().click(); await __t.until(() => __it().sets[2] && __it().sets[2].videoId, 12000);
+    return { live: out, vids: __it().sets.map(s => !!(s.videoId && S.videos.get(s.videoId).size > 0)) };
+  });
+  check('R29 the camera cut off in the middle of a set: what was recorded is kept, 錄影中 goes off, and the next sets open the camera again and record', eq(r, { live: [false, true, true], vids: [true, true, true] }), r);
   check('R27 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await p.close();
