@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, problems } from '../../standards/check.mjs';
 import { overview } from '../../standards/build.mjs';
-import { fromHeight, squatLean, splitStep, benchGrip } from '../../standards/model.mjs';
+import { fromHeight, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip } from '../../standards/model.mjs';
 import { POSES, GENERAL, SQUAT_LOAD, fullBody, angle } from '../../standards/poses.mjs';
 import { PAGE, blockSpan, blockText } from '../../standards/embed.mjs';
 
@@ -35,6 +35,8 @@ test('深蹲前傾的公式：跟身高無關、大腿長或腳踝緊會更前�
 test('前後腳距離、握距', () => {
   assert.deepEqual(splitStep(80), { min: 80, max: 96, std: 80 });
   assert.deepEqual(benchGrip(40), { min: 40, max: 60 });
+  assert.deepEqual(narrowGrip(40), { min: 38, max: 40 });
+  assert.deepEqual(pulldownGrip(40), { min: 40, max: 80 });
 });
 
 test('動作標準：網頁裡的 const STD 是最新的（改完要跑 node standards/embed.mjs）', () => {
@@ -50,7 +52,8 @@ test('姿勢圖：每個動作都有，畫出來的角度在標準裡面，腳�
       const v = angle(k.from, k.at, k.to);
       assert.ok(v >= (c.min ?? 0) - 0.5 && v <= (c.max ?? 180) + 0.5, `${at} ${c.id} 畫成 ${v}`);
     }
-    for (const [k, q] of Object.entries(p)) if (!['marks', 'grip', 'bench'].includes(k) && Array.isArray(q)) assert.ok(Number.isFinite(q[0]) && q[1] >= -4, `${at} ${k} ${q}`);
+    for (const [k, q] of Object.entries(p)) if (!['marks', 'grip', 'bench', 'boxes', 'ropes', 'limbs', 'dots'].includes(k) && Array.isArray(q)) assert.ok(Number.isFinite(q[0]) && q[1] >= -4, `${at} ${k} ${q}`);
+    for (const q of [...(p.limbs || []).flatMap(l => l.pts), ...(p.dots || []).map(d => d.at), ...(p.ropes || []).flat(), ...(p.boxes || []).flatMap(x => [[x[0], x[1]], [x[2], x[3]]])]) assert.ok(q.every(Number.isFinite) && q[1] >= -4, `${at} ${q}`);
   }
 });
 

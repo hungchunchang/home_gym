@@ -1,4 +1,4 @@
-// 動作頁的「標準」分頁和「我的身材」：13 類動作都有姿勢圖、標準、出處；沒有標準的動作還是三個分頁；身材存在跟著帳號走的設定裡。
+// 動作頁的「標準」分頁和「我的身材」：58 類動作都有姿勢圖、標準、出處；沒有標準的動作還是三個分頁；身材存在跟著帳號走的設定裡。
 //   node test/web/std.js      OUT_DIR=截圖放哪裡
 const path = require('path');
 const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js'); const { serve } = require('./lib/serve.js');
@@ -22,7 +22,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const ids = await seed(P);
 
   const all = await P.ev(async ids => { const out = {}; for (const id of ids) { await __go('s-' + id); const svg = document.querySelector('#exp-std svg'); out[id] = { ...__std(), shapes: svg ? svg.querySelectorAll('line, circle').length : 0, bad: /NaN|undefined|Infinity/.test(document.querySelector('#exp-std').innerHTML), checks: STD.MOVES.find(m => m.id === id).checks.length }; } return out; }, ids);
-  check('A1 13 類動作都有「標準」分頁：姿勢圖、每一項標準、教學重點、出處的連結', ids.length === 13 && ids.every(i => all[i].shapes > 5 && !all[i].bad && all[i].rows.length === all[i].checks && all[i].tips > 0 && all[i].links.length && all[i].links.every(l => l.startsWith('https://'))), all);
+  check('A1 58 類動作都有「標準」分頁：姿勢圖、每一項標準；有教學重點的都有出處的連結', ids.length === 58 && ids.every(i => all[i].shapes > 5 && !all[i].bad && all[i].rows.length === all[i].checks && all[i].rows.length + all[i].tips > 0 && (all[i].links.length > 0 || !all[i].tips) && all[i].links.every(l => l.startsWith('https://'))), Object.fromEntries(ids.filter(i => !(all[i].shapes > 5 && !all[i].bad && all[i].rows.length === all[i].checks)).map(i => [i, all[i]])));
+  const more = await P.ev(async () => { const out = {}; for (const id of ['single-leg-stand', 'close-grip-bench', 'lat-pulldown', 'floor-press']) { await __go('s-' + id); out[id] = __std().rows; } S.settings.build = '46,41,47,40,33'; await __go('s-close-grip-bench'); await __btn('我的身材'); out.mine = __std().rows; stdMe.clear(); S.settings.build = ''; return out; });
+  check('A3 新的單位和握距：單腳站寫秒、窄握臥推和滑輪下拉照肩寬算、沒有研究的地板臥推只寫動作的定義', eq(more, { 'single-leg-stand': [['站多久', '≥ 10 秒', '參考']], 'close-grip-bench': [['握距是肩寬的', '0.95–1 倍', '參考']], 'lat-pulldown': [['握距是肩寬的', '1–2 倍', '參考']], 'floor-press': [['最低點・上臂碰到地板', '有做到', '參考']], mine: [['握距', '38–40 公分', '參考']] }), more);
   const none = await P.ev(async () => { await __go('s-none'); return [...document.querySelectorAll('.ex-tabs .rtab')].map(b => b.firstChild.textContent); });
   check('A2 沒有標準的動作還是「示範｜我的筆記｜紀錄」', eq(none, ['示範', '我的筆記', '紀錄']), none);
 

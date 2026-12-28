@@ -1,0 +1,81 @@
+{
+ "id": "knee-push-up",
+ "order": 28,
+ "zh": "跪姿伏地挺身",
+ "en": "Knee push-up",
+ "keys": [
+  "ex_6334dce058"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "elbow",
+   "zh": "最低點・手肘",
+   "at": "low",
+   "unit": "deg",
+   "max": 90,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "標準和跪姿都要把胸口降到離地 10 公分的方塊"
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "zh": "最低點・肩髖膝一直線",
+   "at": "low",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "標準和跪姿都要求上半身和下半身約 180°"
+    }
+   ],
+   "note": "180° 留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "top",
+   "zh": "推起來・手肘",
+   "at": "top",
+   "unit": "deg",
+   "min": 160,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "標準伏地挺身量到最直約 160°；跪姿沒有另外寫"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "跪著做，手撐的重量大約少體重的兩成。",
+   "refs": [
+    {
+     "src": "sanjuan2015",
+     "says": "手撐的重量：標準約體重 70–76%，跪姿約 53–58%"
+    },
+    {
+     "src": "ebben2011",
+     "says": "標準約 64%，跪姿約 49%"
+    },
+    {
+     "src": "mier2014",
+     "says": "停在最低點：標準 70–75%，跪姿 57–60%"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "跪姿推起來手肘多直，研究沒有另外量。",
+  "從側面看不出手肘有沒有往外開太多。"
+ ]
+}

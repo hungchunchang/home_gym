@@ -34,3 +34,9 @@ export const splitStep = leg => ({ min: leg, max: leg * 1.2, std: leg });
 
 /* 臥推握距：肩寬（兩邊肩峰的距離）的 1 倍以上、1.5 倍以下（Noteboom 2024） */
 export const benchGrip = shoulders => ({ min: shoulders, max: shoulders * 1.5 });
+
+/* 窄握臥推：肩寬的 0.95–1 倍（Lockie 2017、Saeterbakken 2017 用的握距） */
+export const narrowGrip = shoulders => ({ min: shoulders * 0.95, max: shoulders });
+
+/* 滑輪下拉：肩寬的 1–2 倍，背闊肌的用力差不多（Buonsenso 2025、Andersen 2014） */
+export const pulldownGrip = shoulders => ({ min: shoulders, max: shoulders * 2 });
