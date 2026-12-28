@@ -54,7 +54,7 @@ const SEED = async () => {
   /* ---------- G1 樣品那份課表：五項，最上面 ---------- */
   await P.ev(id => __edit(id), D.a);
   let g = await P.ev(() => __gaps());
-  check('G1 the plan editor opens with 可以再補 5 項 right under the page title (before 基本資料), one row per item: 項目, 缺什麼, a link to fix it; and a ? button',
+  check('G1 the plan editor opens with 可以再補 5 項 right under the page title (before the exercises), one row per item: 項目, 缺什麼, a link to fix it; and a ? button',
     g.shown && g.afterHead && g.h2 === '可以再補 5 項' && g.q && same(g.rows, [
       ['what', '做什麼', '沒有平衡動作', '加平衡動作'],
       ['dose', '每次多久', '扶椅踮腳尖一組 20 下，超過 15 下', '調整'],
@@ -108,7 +108,7 @@ const SEED = async () => {
   check('G12 picking Wednesday removes 多久練一次', r.h2 === '可以再補 1 項' && same(r.rows.map(x => x[0]), ['load']), r);
   r = await P.ev(async () => { for (let k = 0; k < 2; k++) { await __go('load'); const m = __t.modal(); if (!m) break; m.querySelector('textarea').value = '做完有點累、還能再做兩下'; await __t.click('儲存', m); await __t.idle(300); } return __gaps(); });
   const done = await P.ev(() => ({ g: __gaps(), first: document.querySelector('#main .page-head').nextElementSibling.className }));
-  check('G13 with nothing missing the whole section is gone (the page starts with 基本資料 as before)', !r.shown && r.rows.length === 0 && /\bgaps\b/.test(done.first) && !done.g.shown, { r, done });
+  check('G13 with nothing missing the whole section is gone (the page starts with the exercises)', !r.shown && r.rows.length === 0 && /\bgaps\b/.test(done.first) && !done.g.shown, { r, done });
 
   /* ---------- G14 總共多少：一次超過 60 分鐘，連結跳到那一次訓練 ---------- */
   await P.ev(id => __edit(id), D.c);
@@ -141,7 +141,14 @@ const SEED = async () => {
   const over = {};
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await P.size(w, h); over[w] = {};
-    await P.ev(id => __edit(id), D.b); over[w].gaps = await P.ev(() => __t.overflow()); over[w].rows = await P.ev(() => __gaps().rows.length); await shot('edit-gaps', w, h, true);
+    await P.ev(id => __edit(id), D.b);
+    if (w === 390) {   // 手機：先收成一行，第一個動作的按鈕第一個畫面就看得到；按標題打開、再按收起來
+      const st = () => P.ev(() => { const b = document.querySelector('#main .gaps-t'), l = document.querySelector('#main .gaps-l'), sw = document.querySelector('#main .item-ctl').getBoundingClientRect(); return { open: b.getAttribute('aria-expanded'), list: l.getClientRects().length > 0, h: Math.round(document.querySelector('#main .gaps').getBoundingClientRect().height), sw: Math.round(sw.bottom), vh: innerHeight }; });
+      const s0 = await st(); await shot('edit-gaps-shut', w, h, true); await P.ev(async () => { document.querySelector('#main .gaps-t').click(); await __t.frames(2); }); const s1 = await st();
+      await P.ev(async () => { document.querySelector('#main .gaps-t').click(); await __t.frames(2); }); const s2 = await st(); await P.ev(async () => { document.querySelector('#main .gaps-t').click(); await __t.frames(2); });
+      check('W0 390: 可以再補 5 項 is one line at first, so the first exercise and its buttons are on the first screen; its title opens the list and shuts it again', s0.open === 'false' && !s0.list && s0.h < 70 && s0.sw < s0.vh && s1.open === 'true' && s1.list && s2.open === 'false' && !s2.list, { s0, s1, s2 });
+    }
+    over[w].gaps = await P.ev(() => __t.overflow()); over[w].rows = await P.ev(() => __gaps().rows.length); await shot('edit-gaps', w, h, true);
     await P.ev(async () => { window.scrollTo(0, 0); document.querySelector('#main .gaps-q').click(); await __t.idle(300); }); over[w].guide = await P.ev(() => { const m = __t.modal(); return __t.overflow() + Math.max(0, m.scrollWidth - m.clientWidth); }); await shot('guide', w, h, false); await P.ev(() => __closeModals());
     await P.ev(id => __edit(id), D.a); over[w].done = await P.ev(() => __t.overflow()); await shot('edit-done', w, h, true);
     await P.ev(async raw => { await __t.go('#/plans'); openImportDialog(); await __t.idle(300); const m = __t.modal(); m.querySelector('textarea').value = JSON.stringify(raw); m.querySelector('textarea').dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok, .msg-err'), 2000); await __t.idle(300); m.querySelector('.gaps').scrollIntoView({ block: 'center' }); await __t.frames(2); }, D.thin);

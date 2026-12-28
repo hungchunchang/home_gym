@@ -91,6 +91,11 @@ const FAM = () => {
   check('F3 the invited person sees the invitation at the top of their family page (name and email, accept / no), the tab shows 1; before accepting they cannot see the inviter',
     b.n === '1' && eq(b.invites, [{ name: '小安', email: 'an@example.com', btns: '接受|不要' }]) && b.status === '還沒有家人' && den === 'permission-denied/permission-denied', { b, den });
   await B.shot(path.join(OUT, 'family-invited-1728.png'));
+  /* 首頁那一列（跟教室的邀請同一種）：誰、email、不要｜接受 */
+  const homeInv = p => p.ev(async () => { location.hash = '#/settings'; await __t.quiet(); location.hash = '#/'; await __t.quiet(); return [...document.querySelectorAll('#main .news-row')].map(l => ({ text: l.querySelector('.news-t b').textContent, small: (l.querySelector('.news-t small') || {}).textContent || '', btns: [...l.querySelectorAll('button')].map(b => b.textContent).join('|'), over: __t.overflow() })); });
+  t = await homeInv(B);
+  check('F3b the home page shows it too, at the top: who (and their email), no / accept', eq(t, [{ text: '小安邀請你當家人', small: 'an@example.com', btns: '不要|接受', over: 0 }]), t);
+  await B.ev(() => __fam());
 
   // ---------- F4 接受：畫面不動（不會先變成「連線中…」、標題和邀請列的位置和寬度都不變）；兩邊互相看得到 ----------
   t = await B.ev(async () => {
@@ -182,6 +187,15 @@ const FAM = () => {
   await A.size(1728, 1000);
   t = await A.ev(async () => { const l = [...document.querySelectorAll('.room-invs .set-line')].find(x => /小琪/.test(x.textContent)); await __t.click('不要', l); await __t.quiet(); return { n: document.querySelector('#tabs [data-tab="family"]').dataset.n || null, inv: document.querySelectorAll('.room-invs').length }; });
   check('F9b "no" turns an invitation down: it goes away and the tab count with it', !t.n && t.inv === 0 && (await admin('faminv/qinv1')).length === 0, t);
+  await A.size(390, 844); await homeInv(A);
+  await asD.commit([{ set: 'faminv/qinv2', data: { from: 'd1', fromName: '小琪', fromEmail: 'qi@example.com', to: 'an@example.com', _s: T } }]);
+  t = await A.ev(async () => { const n0 = document.querySelectorAll('#main .news-row').length; cloud.peopleAt = 0; await cloudSync(); await __t.until(() => document.querySelector('#main .news-acts'), 3000); await __t.quiet(); const row = document.querySelector('#main .news-row'), w = [...row.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().width));
+    const o = { n0, text: row.querySelector('b').textContent, w, over: __t.overflow() }; return o; });
+  await A.shot(path.join(OUT, 'home-family-390.png'));
+  const t9 = await A.ev(async () => { await __t.click('不要', document.querySelector('#main .news-row')); await __t.quiet(); return { hash: location.hash, left: document.querySelectorAll('#main .news-row').length }; });
+  check('F9c 390: an invitation that comes in while the home page is open shows up there by itself; "no" there turns it down and stays on the home page', t.n0 === 0 && t.text === '小琪邀請你當家人' && t.w[0] === t.w[1] && t.over === 0 && /^(#\/)?$/.test(t9.hash) && t9.left === 0 && (await admin('faminv/qinv2')).length === 0, { t, t9 });
+  await A.size(1728, 1000);
+  await A.ev(() => __fam());
 
   // ---------- F10 移除：網頁自己的確認視窗；兩邊馬上看不到 ----------
   t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /爸爸/.test(c.textContent)); await __t.click('移除', card); await __t.quiet(); const m = __t.modal();
@@ -228,6 +242,9 @@ const FAM = () => {
   check('F11f running it again changes nothing (the same documents, untouched)', eq(v0, v1) && v0.length === 6, { v0, v1 });
   e = await as2('e4');
   check('F11g the person who was invited to the old classroom but never joined finds a family invitation from the coach', eq(e.invites, [{ name: '阿宏', email: 'hung@example.com', btns: '接受|不要' }]) && e.n === '1', e);
+  t = await homeInv(E);
+  const t11 = await E.ev(async () => { await __t.click('接受', document.querySelector('#main .news-row')); await __t.quiet(); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
+  check('F11h accepting on the home page makes them family and goes to the family page', t.length === 1 && t[0].text === '阿宏邀請你當家人' && t11.hash === '#/family' && t11.toast === '已和阿宏成為家人' && eq(t11.cards, ['阿琳（我）', '阿宏']) && eq(await ids('users/e4/fam'), ['e1']) && (await admin('faminv')).every(d => d.data.to !== 'lin@example.com'), { t, t11 });
   check('F12 no errors on any page', [A, B, C, E].every(p => !p.errs.length), [A, B, C, E].map(p => p.errs));
 
   for (const p of [A, B, C, E]) await p.close();

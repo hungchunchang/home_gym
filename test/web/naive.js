@@ -1,6 +1,7 @@
 // 新手測試找到的地方（12-23）：貼一行一個動作的課表就讀得進來、空白課表真的是空白、挑動作先列最像的、換動作、
 // 手機的大按鈕一直在畫面最下面、訓練畫面看得到「結束訓練」、提早結束寫「今天做了 N 組」、完成頁改得到、改了寫「已儲存」。
 // 第二輪（12-28）：換動作先列相近的、新的空白課表直接開挑動作的清單、首頁的「直接開始」是按鈕、一個動作做完那一頁有「結束訓練」。
+// 重測之後（12-28）：換動作一樣像的先列簡單的、編輯課表動作排最前面、完成頁的四個數字一排、「錄心得」。
 // 只開本機的網頁（沒有登入、沒有後端）；課表是編的；瀏覽器是靜音的無頭 Chrome。
 //   node test/web/naive.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
 const path = require('path');
@@ -65,6 +66,10 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   check('D1 390: the main button stays at the bottom of the screen before, during and after a set (scrolling does not move it), and 結束訓練 is always there', r.every(okBar), r);
   await P.shot(path.join(OUT, 'rest-390.png'));
   r = await P.ev(async () => { document.querySelector('.tr-end').click(); await __t.until(() => __t.modal()); const t = __t.modal().textContent; await __t.click('結束訓練', __t.modal()); await __t.until(() => document.querySelector('.fin-h')); await __t.frames(2); return { t, h1: document.querySelector('#main h1').textContent }; });
+  const fin = await P.ev(() => { const ts = [...document.querySelectorAll('.fin-tiles .home-tile')], b = [...document.querySelectorAll('.nt-refl2 .btn')]; return { tiles: ts.map(t => [t.querySelector('b').textContent, t.querySelector('span').textContent]), rows: new Set(ts.map(t => Math.round(t.getBoundingClientRect().top))).size, cut: ts.some(t => t.scrollWidth > t.clientWidth + 1),
+    list: Math.round(document.querySelector('.fin-row').getBoundingClientRect().bottom), H: innerHeight, refl: b.map(x => x.textContent), w: b.map(x => Math.round(x.getBoundingClientRect().width)), over: document.documentElement.scrollWidth - innerWidth }; });
+  check('D2b 390: on the finish page the four numbers are one row of small boxes, so 今天做了什麼 is on the first screen; the reflection buttons say 錄心得 and 只錄聲音, the same width', eq(fin.tiles.slice(1), [['1/ 5', '完成的動作'], ['1', '總組數'], ['0', '影片和筆記']]) && fin.tiles[0][1] === '訓練時間' && fin.rows === 1 && !fin.cut && fin.list < fin.H && eq(fin.refl, ['錄心得', '只錄聲音']) && fin.w[0] === fin.w[1] && fin.over <= 0, fin);
+  await P.shot(path.join(OUT, 'finish-390.png'));
   check('D2 結束訓練 asks once (four exercises left) and lands on the finish page, which says what was done, not that it is complete', /還有 4 個動作沒做/.test(r.t) && r.h1 === '今天做了 1 組，辛苦了！', r);
   r = await P.ev(async () => { await __t.click('修改', document.querySelector('.fin-h')); const m = __t.modal(); m.querySelector('.st-btn').click(); await __t.frames(2); const mark = m.querySelector('.saved-mark').textContent; await __t.click('好了', m); await __t.frames(2); const l = S.logs.get(location.hash.split('/')[2]); return { mark, reps: l.items[0].sets[0].reps, page: document.querySelector('.fin-row').textContent, bad: location.hash }; });
   check('D3 修改 on the finish page changes the set, says 已儲存, and the page shows the new number', r.mark === '已儲存' && r.reps === 9 && /9 下/.test(r.page), r);
@@ -81,6 +86,23 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
     const m = __t.modal(), names = [...m.querySelectorAll('.pick-it b')].map(x => x.textContent), title = m.querySelector('h2').textContent; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal());
     const inPlan = S.plans.get(id).sessions[0].items.map(i => exName(i.exerciseId)); return { title, first: names.slice(0, 10), n: names.length, breath: names.indexOf('呼吸'), mine: [...S.exercises.values()].map(e => e.name), inPlan, lastMine: names.filter(n => inPlan.includes(n)) }; }, id);
   check('R1 換動作 lists the similar exercises first: for 扶牆伏地挺身 the first ten are all push-ups; 呼吸 and the ones already in the plan are not among them', /把「扶牆伏地挺身」換成哪個動作/.test(r.title) && r.first.length === 10 && r.first.every(n => /伏地挺身/.test(n)) && !r.first.some(n => r.inPlan.includes(n)) && (r.breath < 0 || r.breath >= 10), r);
+
+  // 一樣像的，簡單的在前（動作庫寫的難度；腳墊高、單手、跳的再往後）
+  r = await P.ev(async () => { const plan = await commitPlanImport(validatePlan(matchImportDefs(textPlan('換換看\n1. 伏地挺身 3組x8下').raw)), {}); await __t.go(`#/plan/${plan.id}/edit`); [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '換動作').click(); await __t.until(() => __t.modal()); await __t.frames(2);
+    const m = __t.modal(), rows = [...m.querySelectorAll('.pick-it')].map(b => [b.querySelector('b').textContent, b.querySelector('span').textContent]); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); await deletePlans([plan.id]);
+    const lib = rows.filter(x => /^動作庫/.test(x[1])).map(x => x[0]); return { lib: lib.slice(0, 12), at: ['上斜伏地挺身', '下斜伏地挺身', '時鐘伏地挺身', '倒立伏地挺身'].map(n => lib.indexOf(n)) }; });
+  check('R1b among equally similar ones the easier come first: for 伏地挺身 the library list starts with 上斜伏地挺身; 下斜, then 時鐘, then 倒立 come later', r.lib[0] === '上斜伏地挺身' && r.at[0] < r.at[1] && r.at[1] < r.at[2] && (r.at[3] === -1 || r.at[2] < r.at[3]) && r.lib.slice(0, 8).every(n => !/倒立|單手|腳墊高|下斜/.test(n)), r);
+
+  // 編輯課表：動作排最前面（原本要捲兩三下才看得到）；在下面的訓練日改東西，手指按的地方不會跑掉
+  r = await P.ev(async id => { await __t.go(`#/plan/${id}/edit`); await __t.frames(3); window.scrollTo(0, 0); const main = document.querySelector('#main'), sw = [...main.querySelectorAll('button')].find(b => b.textContent.trim() === '換動作').getBoundingClientRect();
+    const heads = [...main.querySelectorAll('h2')].map(h => h.textContent), name = main.querySelector('.page-head p').textContent, y = Math.round(sw.bottom), H = innerHeight;
+    const link = [...main.querySelectorAll('label.check')].find(l => /每次訓練都做一樣的動作/.test(l.textContent)), out = { heads, name, y, H, link: !!link, jump: [] };
+    const box = () => [...main.querySelectorAll('label.check input')].find(i => /每次訓練都做一樣的動作/.test(i.closest('label').textContent));
+    box().scrollIntoView({ block: 'center' }); await __t.frames(3);
+    for (let k = 0; k < 2; k++) { const a = box().getBoundingClientRect().top, n = main.querySelectorAll('[data-g]').length; box().click(); await __t.idle(300); await __t.frames(4); out.jump.push([n, main.querySelectorAll('[data-g]').length, Math.round(box().getBoundingClientRect().top - a)]); }
+    const t = main.querySelector('input[aria-label="課表名稱"]'); t.value = '陳美 在家練'; t.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(200); out.renamed = main.querySelector('.page-head p').textContent; t.value = '陳美 居家'; t.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(200); return out; }, id);
+  check('R1c 390: the editor starts with the exercises (the first 換動作 is on the first screen), then 訓練日, then 基本資料; the plan\'s name is under the title and follows a rename', r.name === '陳美 居家' && r.renamed === '陳美 在家練' && r.y < r.H && eq(r.heads.map(h => h.replace(/（.*/, '').replace(/ \d+ /, ' N ')), ['可以再補 N 項', '動作', '訓練日', '基本資料']), r);
+  check('R1d ticking 每次訓練都做一樣的動作 off and on makes two exercise cards and one again above it, and the box stays under the finger', eq(r.jump.map(x => x.slice(0, 2)), [[1, 2], [2, 1]]) && r.jump.every(x => Math.abs(x[2]) <= 2), r.jump);
 
   // 新的空白課表：建好就開挑動作的清單；還沒有動作的時候課表頁給「去加動作」，不是按了沒反應的「開始訓練」
   r = await P.ev(async () => { await __t.go('#/plans'); openAddPlan({ date: null }); await __t.until(() => __t.modal()); const m1 = __t.modal(); m1.querySelectorAll('.add-way')[2].click(); await __t.until(() => __t.modal() && __t.modal() !== m1); await __t.click('建立，開始排動作', __t.modal());
