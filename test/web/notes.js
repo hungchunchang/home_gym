@@ -215,17 +215,17 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
 
   // ---------- 4. 完成頁 ----------
   r = await ev(async () => { await __set(); await __press(__big()); await __t.until(() => document.querySelector('#main .rs-refl-cam'), 6000); await __t.frames(3); window.scrollTo(0, 0);
-    const tiles = [...document.querySelectorAll('#main .tile')].map(t => t.textContent.replace(/\s+/g, ''));
+    const tiles = [...document.querySelectorAll('#main .fin-tiles .home-tile')].map(t => t.textContent.replace(/\s+/g, ''));
     const rows = [...document.querySelectorAll('#main .fin-row')].map(x => ({ badges: [...x.querySelectorAll('.badge')].map(b => b.textContent), btn: (x.querySelector('.btn') || {}).textContent }));
     return { tiles, rows, refl: __btns(document.querySelector('#main .rs-refl-cam')), more: __btns(document.querySelector('#main .rs-refl-head')), ta: !!document.querySelector('#main .rs-refl textarea'), over: __over() }; });
-  check('D1 the finish page counts "影片和筆記" (voice and text, 2 則); each exercise lists its notes (聲音 1 段, 文字 1 則) and "補錄影片"; 今天的心得 offers 錄影片 and 錄聲音 next to the text box',
-    r.tiles.includes('影片和筆記2則') && eq(r.rows[0], { badges: ['聲音 1 段', '文字 1 則'], btn: '補錄影片' }) && eq(r.rows[1].badges, []) && eq(r.refl, ['錄影片', '錄聲音']) && eq(r.more, []) && r.ta && r.over === 0, r);
+  check('D1 the finish page counts "影片和筆記" (voice and text, 2); each exercise lists its notes (聲音 1 段, 文字 1 則) and "補錄影片"; 今天的心得 offers 錄心得 and 只錄聲音 next to the text box',
+    r.tiles.includes('2影片和筆記') && eq(r.rows[0], { badges: ['聲音 1 段', '文字 1 則'], btn: '補錄影片' }) && eq(r.rows[1].badges, []) && eq(r.refl, ['錄心得', '只錄聲音']) && eq(r.more, []) && r.ta && r.over === 0, r);
   await shots('d1-finish', { full: true });
-  r = await ev(async () => { await __t.click('錄聲音', document.querySelector('#main .rs-refl-cam')); const t = __vr().title; await __rec(1100); await __save();
+  r = await ev(async () => { await __t.click('只錄聲音', document.querySelector('#main .rs-refl-cam')); const t = __vr().title; await __rec(1100); await __save();
     const l = [...S.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0], v = reflOf(l.id);
     const ta = document.querySelector('#main .rs-refl textarea'); ta.value = '今天腿比較有力，第 3 組有點喘。'; ta.dispatchEvent(new Event('input')); ta.dispatchEvent(new Event('change'));
     return { t, v: v && { kind: v.kind, ex: v.exerciseId, audio: isVoice(v) }, box: !!document.querySelector('#main .rs-refl-cam .nt-reflv .vc'), more: __btns(document.querySelector('#main .rs-refl-head')), over: __over() }; });
-  check('D2 "錄聲音" records today\'s reflection as voice (one for this training, no exercise); the box then plays it, with "重錄一段"', r.t === '錄今天的心得' && eq(r.v, { kind: 'reflection', ex: null, audio: true }) && r.box && eq(r.more, ['重錄一段']) && r.over === 0, r);
+  check('D2 "只錄聲音" records today\'s reflection as voice (one for this training, no exercise); the box then plays it, with "重錄一段"', r.t === '錄今天的心得' && eq(r.v, { kind: 'reflection', ex: null, audio: true }) && r.box && eq(r.more, ['重錄一段']) && r.over === 0, r);
   await ev(() => window.scrollTo(0, 0));
   await shots('d2-finish-voice', { full: true });
 

@@ -1,6 +1,6 @@
 // 新手導覽（第二版）：第一次登入自動開始；暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡。按的是真的滑鼠（CDP 的滑鼠事件），所以洞外面按不到、洞裡面按得到。
 //   歡迎 → 自我檢查（網頁本身的對話框）→ 有沒有以前的紀錄（有：設定 → 從備份檔還原 → 說明的連接 AI；沒有：跳過）→ 課表 → 新增課表 → 呼吸 1 分鐘（真的建立、排在今天）
-//   → 開始訓練 → 錄這一組（每個動作本來就開著，只是告訴他會錄、可以關）→ 開始第 1 組 → 一邊錄一邊倒數 → 做完這一組 → 完成今天的訓練 → 心得 → 紀錄 → 球 → 說明（完成）。
+//   → 開始訓練 → 問要不要錄影（答了才開鏡頭；電腦選「要錄」、手機選「不錄」各走一次）→ 開始第 1 組 → （一邊錄）一邊倒數 → 做完這一組 → 完成今天的訓練 → 心得 → 紀錄 → 球 → 說明（完成）。
 //   之後再說、略過、做完都記在這個帳號，不再自動開始；說明頁「重新看新手教學」從自我檢查開始；「在新手教學裡做一次」只做匯入那一段；手機（390）也走一次。
 // 接本機的後端（server/dev.mjs，資料庫是這一次新開的暫存檔），帳號和資料都是假的。瀏覽器是靜音的無頭 Chrome，相機和麥克風是 Chrome 假的那一組（不會碰到真的相機）。
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
@@ -85,12 +85,14 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   r = await A.ev(() => { const tr = trainingOn(ymd()), p = tr && tr.plan, it = p && p.sessions[0].items[0]; return { title: p && p.title, n: [...S.plans.values()].length, it: it && [it.exerciseId, it.sets, it.durationSec, it.restSec], ex: (S.exercises.get('breathing') || {}).name, cues: (S.exercises.get('breathing') || {}).cues }; });
   check('T13 the plan is real: "呼吸 1 分鐘", one exercise 呼吸, 1 set of 60 seconds, scheduled today; it stays like any plan', r.title === '呼吸 1 分鐘' && r.n === 1 && eq(r.it, ['breathing', 1, 60, 0]) && r.ex === '呼吸' && r.cues.length === 2, r);
   await tap(A, t.tap);
-  t = await step(A, 'tog', 'T14 training: the hole is on "錄這一組", which is already on (every exercise is recorded unless it is turned off); the bubble says so and has "下一步"',
-    t => /錄這一組/.test(t.hit) && t.text === '每一組都會錄下來。瀏覽器問能不能用相機的時候，請按「允許」；不想錄就按這裡關掉。' && eq(t.btns, ['下一步']), null, 'tour2-d04b-record-1728');
-  r = await A.ev(() => ({ on: document.querySelector('#main .rs-tog').classList.contains('on'), set: S.settings.camRec !== false }));
-  check('T14b the switch is on (red) without pressing it', r.on && r.set, r);
-  await A.ev(x => __tbtn(x), '下一步');
-  await step(A, 'set', 'T15 "下一步" moves the hole to "開始第 1 組"', t => t.hit === '開始第 1 組' && t.text === '按下去，跟著慢慢呼吸 1 分鐘，一邊錄。', 'tap', 'tour2-d04c-set-1728');
+  t = await step(A, 'tog', 'T14 training: asks first whether to record ("不錄" or "要錄", no 略過: leaving the tour here used to leave the recording on), centred',
+    t => t.c && t.text === '做的時候要錄影嗎？要錄的話，瀏覽器會問能不能用相機，請按「允許」。' && eq(t.btns, ['不錄', '要錄']) && !t.skip, null, 'tour2-d04b-record-1728');
+  r = await A.ev(async () => { await __t.sleep(500); return { on: document.querySelector('#main .rs-tog').classList.contains('on'), set: S.settings.camRec !== false, cam: document.querySelectorAll('#main video').length }; });
+  check('T14b the switch is on by itself (every exercise is recorded unless it is turned off), but the camera is not opened before the answer', r.on && r.set && r.cam === 0, r);
+  await A.ev(x => __tbtn(x), '要錄');
+  r = await A.ev(async () => { await __t.until(() => document.querySelector('#main .rs-pip video'), 6000); return { cam: !!document.querySelector('#main .rs-pip video'), set: S.settings.camRec }; });
+  check('T14c "要錄" opens the camera', r.cam && r.set === true, r);
+  await step(A, 'set', 'T15 and the hole moves to "開始第 1 組"', t => t.hit === '開始第 1 組' && t.text === '按下去，跟著慢慢呼吸 1 分鐘，一邊錄。', 'tap', 'tour2-d04c-set-1728');
   t = await step(A, 'count', 'T16 counting down while recording: the hole is on the countdown, the bubble above it, no buttons (only 略過); the video frame shows the live camera', t => t.btns.length === 0 && t.skip && t.bub[3] <= t.hole[1], null);
   r = await A.ev(async () => { await __t.until(() => document.querySelector('#main .rs-live'), 6000); await __t.frames(2); return { text: __tour().text, pip: !!document.querySelector('#main .rs-pip video') }; });
   check('T17 the bubble says it is recording ("正在錄。慢慢吸氣、慢慢吐氣，時間到會有哨聲。")', r.text === '正在錄。慢慢吸氣、慢慢吐氣，時間到會有哨聲。' && r.pip, r);
@@ -98,7 +100,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await A.ev(async () => { await __t.sleep(1200); const l = S.logs.get(tour.logId), it = l.items[l.cursor]; it.setStartedAt -= 59000; });   // 一分鐘：測試不用真的等
   await step(A, 'finish', 'T18 time up: the bubble moves to "做完這一組" by itself', t => t.hit === '做完這一組' && t.text === '時間到了，按「做完這一組」。', 'tap', 'tour2-d04e-finish-1728');
   await step(A, 'done', 'T20 the clip just recorded plays where the photo was; the hole is on "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit) && t.text === '按「完成今天的訓練」。', 'tap', 'tour2-d04g-done-1728');
-  await step(A, 'refl', 'T21 the finish page: the hole is on the reflection box ("錄影片" / "錄聲音"), with "下一步" (no need to record)', t => /錄影片.*錄聲音/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d04h-reflection-1728');
+  await step(A, 'refl', 'T21 the finish page: the hole is on the reflection box ("錄心得" / "只錄聲音"), with "下一步" (no need to record)', t => /錄心得.*只錄聲音/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d04h-reflection-1728');
   await step(A, 'records', 'T22 fourth part: "紀錄" in the side bar', t => t.hit === '紀錄' && eq(t.dots, [5, 4]), 'tap', 'tour2-d05a-records-nav-1728');
   await step(A, 'ball', 'T23 on 紀錄 the hole is on today\'s ball, 呼吸, with its small camera', t => /^呼吸/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d05b-ball-1728');
   r = await A.ev(() => !!document.querySelector('#main .rdone-it .rvid-mark'));
@@ -173,15 +175,21 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await step(C, 'add', 'P4 "＋ 新增課表"', t => t.hit === '＋ 新增課表', 'tap', 'tour2-p03b-add-390');
   await step(C, 'breath', 'P5 "呼吸 1 分鐘" in the dialog', t => t.hit === '呼吸 1 分鐘', 'tap', 'tour2-p03c-breath-390');
   await step(C, 'start', 'P6 "開始訓練"', t => t.hit === '開始訓練' && eq(t.dots, [4, 2]), 'tap', 'tour2-p04a-start-390');
-  await step(C, 'tog', 'P7 "錄這一組" (scrolled into view, already on)', t => /錄這一組/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-p04b-record-390');
-  await step(C, 'set', 'P8 "開始第 1 組"', t => t.hit === '開始第 1 組', 'tap', 'tour2-p04c-set-390');
-  await step(C, 'count', 'P9 the countdown', t => t.btns.length === 0, null);
-  await C.ev(async () => { await __t.until(() => document.querySelector('#main .rs-live'), 6000); await __t.frames(2); });
+  await step(C, 'tog', 'P7 the question about recording fits on a phone', t => t.c && eq(t.btns, ['不錄', '要錄']) && !t.skip, '不錄', 'tour2-p04b-record-390');
+  await step(C, 'set', 'P8 "不錄": the tour goes on, "開始第 1 組" without a word about recording', t => t.hit === '開始第 1 組' && t.text === '按下去，跟著慢慢呼吸 1 分鐘。', null, 'tour2-p04c-set-390');
+  r = await C.ev(() => ({ on: document.querySelector('#main .rs-tog').classList.contains('on'), set: S.settings.camRec, cam: document.querySelectorAll('#main video').length }));
+  check('P8b and the switch is really off: 錄這一組 is not red, the camera stays shut', !r.on && r.set === false && r.cam === 0, r);
+  await tap(C, (await C.ev(() => __at('set'))).tap);
+  await step(C, 'count', 'P9 the countdown, not recording', t => t.btns.length === 0 && t.text === '慢慢吸氣、慢慢吐氣，時間到會有哨聲。', null);
+  r = await C.ev(async () => { await __t.sleep(800); return { live: !!document.querySelector('#main .rs-live'), cam: document.querySelectorAll('#main video').length }; });
+  check('P9b still no camera while breathing', !r.live && r.cam === 0, r);
   await shot(C, 'tour2-p04d-count-390');
   await C.ev(async () => { await __t.sleep(1200); const l = S.logs.get(tour.logId), it = l.items[l.cursor]; it.setStartedAt -= 59000; });
   await step(C, 'finish', 'P10 "做完這一組"', t => t.hit === '做完這一組', 'tap', 'tour2-p04e-finish-390');
   await step(C, 'done', 'P12 "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit), 'tap', 'tour2-p04g-done-390');
-  await step(C, 'refl', 'P13 the reflection box', t => /錄影片.*錄聲音/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
+  await step(C, 'refl', 'P13 the reflection box', t => /錄心得.*只錄聲音/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
+  r = await C.ev(() => [...S.logs.values()].map(l => [l.status, l.items[0].sets.length, !!l.items[0].sets[0].videoId]));
+  check('P13b the set is in the record, with no video', eq(r, [['done', 1, false]]), r);
   await step(C, 'records', 'P14 on a phone it is the finish page\'s own "看紀錄"', t => t.hit === '看紀錄' && t.text === '按「看紀錄」看看今天做的。', 'tap', 'tour2-p05a-records-390');
   await step(C, 'ball', 'P15 today\'s ball', t => /^呼吸/.test(t.hit), '下一步', 'tour2-p05b-ball-390');
   await step(C, 'about', 'P16 the last step: ☰ first (with "完成" already there)', t => t.menu && t.text === '先按 ☰ 打開選單。' && eq(t.btns, ['完成']), 'tap');
