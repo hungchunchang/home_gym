@@ -21,7 +21,8 @@ const HELP = () => {
     return { status: l.status, cursor: l.cursor, phase: it.phase, sets: l.items.map(i => i.sets.length), done: l.items.map(i => !!i.done), skipped: l.items.map(i => !!i.skipped),
       back: all('#main .tr-back1').length, big: (q('#main .big-btn') || { textContent: '' }).textContent.trim(), timer: T && T.textContent, rest: it.restEndsAt ? Math.round((it.restEndsAt - Date.now()) / 1000) : null,
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth, train: document.body.classList.contains('in-train') }; };
-  window.__pose = null; window.__poseStub = { detect: () => window.__pose };
+  let shown = null, since = 0;   // 網頁現在看到的是哪一個姿勢、從什麼時候開始看到的
+  window.__pose = null; window.__poseStub = { detect: () => { if (shown !== window.__pose) { shown = window.__pose; since = performance.now(); } return shown; } };
   /* 站著的人，膝蓋彎成 deg 度 */
   window.__squat = deg => {
     const v = q('#main .ac-cam video'), ar = v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, th = deg * Math.PI / 180, L = 0.15;
@@ -32,7 +33,9 @@ const HELP = () => {
     }
     return P;
   };
-  window.__reps = async n => { for (let i = 0; i < n; i++) for (const d of [80, 80, 80, 170, 170, 170]) { window.__pose = __squat(d); await __t.sleep(140); } };
+  /* 時間從網頁真的看到那個姿勢才開始算：電腦慢的時候，這一組的計次還沒開始看人就蹲下去，網頁沒看過站著的樣子，第一下就不會算 */
+  window.__hold = async (d, ms) => { const p = window.__pose = __squat(d); await __t.until(() => shown === p && performance.now() - since >= ms, 8000); };
+  window.__reps = async n => { await __hold(170, 300); for (let i = 0; i < n; i++) { await __hold(80, 420); await __hold(170, 420); } };
   window.__cam = () => __t.until(() => { const v = q('#main .ac-cam video'); return v && v.videoWidth; }, 8000);
   window.__n = () => (q('#main .ac-n b') || {}).textContent;
 };
