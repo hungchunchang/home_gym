@@ -17,7 +17,7 @@ const HELP = () => {
   md.enumerateDevices = async () => { const ds = await en(); const v = ds.find(d => d.kind === 'videoinput'); return v ? [...ds, { kind: 'videoinput', deviceId: 'back', label: 'back', groupId: 'b' }] : ds; };
   md.getUserMedia = c => { const v = c && c.video && typeof c.video === 'object' ? { ...c.video } : c.video; window.__gums.push(v && v.facingMode ? v.facingMode.ideal : null); return gum({ ...c, video: v }); };
   /* 一個站著的人（點是影片的 0–1）：knee 膝蓋的角度、lift 整個人往上（跳）、jack 手舉起來腳張開 */
-  window.__body = ({ knee = 175, lift = 0, jack = false, step = 0 } = {}, ar) => {
+  window.__body = ({ knee = 175, lift = 0, jack = false, step = 0, hk = 0 } = {}, ar) => {
     const v = q('.gm video'); ar = ar || (v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9);
     const P = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
     const put = (i, x, y) => { P[i] = { x, y: y - lift, visibility: 0.99 }; };
@@ -26,6 +26,7 @@ const HELP = () => {
       const kn = { x: 0.5 + dx, y: 0.7 };
       const up = (step === 1 && k === 0) || (step === -1 && k === 1) ? 0.05 : 0;   // 超慢跑：這一隻腳抬起來
       put(25 + k, kn.x, kn.y - up); put(27 + k, jack ? 0.5 + dx * 3.5 : kn.x, kn.y + L - up);
+      if ((hk === 1 && k === 0) || (hk === -1 && k === 1)) { put(25 + k, kn.x + 0.08, kn.y - 0.16); put(27 + k, kn.x + 0.08, kn.y - 0.02); }   // 高抬腿：這一隻膝蓋抬到髖那麼高
       const hip = { x: kn.x - L * Math.sin(th) / ar, y: kn.y + L * Math.cos(th) };
       put(23 + k, hip.x, hip.y); put(11 + k, hip.x, hip.y - 0.24); put(13 + k, hip.x + dx, hip.y - (jack ? 0.32 : 0.12));
       put(15 + k, hip.x + dx * (jack ? 2.5 : 1.3), hip.y + (jack ? -0.42 : 0)); put(19 + k, P[15 + k].x, P[15 + k].y + lift);
@@ -72,6 +73,16 @@ const HELP = () => {
   });
   check('J2 slow jog: alternating feet count a step per switch (8 switches = 7 steps), standing counts none; phone motion counts each landing (17 in 6 s, about 171 steps/min), holding still counts none',
     r.cam === 7 && r.still === 0 && r.mot === 17 && r.cad >= 165 && r.cad <= 180 && r.calm === 0, r);
+  r = await ev(() => {
+    const run = (c, seq) => { let t = 0; for (const b of seq) c.push(__body(b, 16 / 9), t += 150, 16 / 9); return c.reps; };
+    const S = {}, D = { knee: 90 };
+    return {
+      lunge: run(lungeCounter(), [S, D, S, D, S, D, S]), half: run(lungeCounter(), [S, { knee: 140 }, S, { knee: 140 }, S]),
+      knees: run(kneeCounter(), [S, { hk: 1 }, S, { hk: -1 }, S, { hk: 1 }, { hk: 1 }, S, { hk: -1 }, S]), still: run(kneeCounter(), [S, S, { step: 1 }, S, { step: -1 }]),
+    };
+  });
+  check('J3 lunge: both knees bent then straight counts one (3), half bends count none; high knees: each knee up to hip height counts one (4, holding it up counts once), small steps count none',
+    r.lunge === 3 && r.half === 0 && r.knees === 4 && r.still === 0, r);
   check('J1 jumping jacks: arms up and feet apart then back counts one (3 cycles = 3); staying open or never opening counts nothing', j1.three === 3 && j1.open === 0 && j1.none === 0, j1);
 
   // ---------- 2. 遊戲頁 ----------
@@ -84,8 +95,8 @@ const HELP = () => {
   });
   check('L1 the side menu has "遊戲" right after "紀錄"; the page lists 打氣球, 躲橫桿, 60 秒挑戰 with their best (0 to start) and a start link each',
     r.tab === '遊戲' && r.on && r.after === 'stats' && JSON.stringify(r.cards) === JSON.stringify([['打氣球', '最高 0 分', '#/game/balloon'], ['躲橫桿', '最高 0 分', '#/game/bar'], ['60 秒挑戰', '最高 0 下', '#/game/race/squat'], ['超慢跑', '最多 0 步', '#/game/jog/cam']]) && r.over === 0, r);
-  check('L4 超慢跑 picks how to count steps (鏡頭 | 手機感應) and the time (5 | 10 | 20 | 30 分鐘, 10 picked)', JSON.stringify(r.kinds.slice(3)) === JSON.stringify([['鏡頭', 'true'], ['手機感應', 'false'], ['5 分鐘', 'false'], ['10 分鐘', 'true'], ['20 分鐘', 'false'], ['30 分鐘', 'false']]), r.kinds);
-  check('L2 60 秒挑戰 picks the exercise: 深蹲 (picked), 伏地挺身, 開合跳', JSON.stringify(r.kinds.slice(0, 3)) === JSON.stringify([['深蹲', 'true'], ['伏地挺身', 'false'], ['開合跳', 'false']]), r.kinds);
+  check('L4 超慢跑 picks how to count steps (鏡頭 | 手機感應) and the time (5 | 10 | 20 | 30 分鐘, 10 picked)', JSON.stringify(r.kinds.slice(5)) === JSON.stringify([['鏡頭', 'true'], ['手機感應', 'false'], ['5 分鐘', 'false'], ['10 分鐘', 'true'], ['20 分鐘', 'false'], ['30 分鐘', 'false']]), r.kinds);
+  check('L2 60 秒挑戰 picks the exercise: 深蹲 (picked), 伏地挺身, 開合跳, 弓箭步, 高抬腿', JSON.stringify(r.kinds.slice(0, 5)) === JSON.stringify([['深蹲', 'true'], ['伏地挺身', 'false'], ['開合跳', 'false'], ['弓箭步', 'false'], ['高抬腿', 'false']]), r.kinds);
   await p.shot(path.join(OUT, 'list-1728.png'));
   r = await ev(async () => { [...document.querySelectorAll('#main .gm-k')][2].click(); await __t.until(() => document.querySelector('#main .gm-k.on') && document.querySelector('#main .gm-k.on').textContent === '開合跳', 3000);
     return document.querySelector('#main .gm-list .room-card:nth-child(3) .gm-go').getAttribute('href'); });
@@ -175,13 +186,20 @@ const HELP = () => {
     await __t.until(() => window.__game && __game.id === 'jog' && !document.querySelector('.gm-start').disabled && document.querySelector('.gm video').videoWidth, 8000);
     document.querySelector('.gm-start').click(); await __t.until(() => __game.state === 'play', 5000);
     for (let i = 0; i < 12; i++) { window.__pose = __body({ step: i % 2 ? -1 : 1 }); await __t.sleep(330); }
-    const mid = { ...__gm(), cad: document.querySelector('.gm-jog b').textContent, ok: !!document.querySelector('.gm-jog.ok'), sc: document.querySelector('.gm-sc').textContent };
+    const bb = document.querySelector('.gm-beatb');
+    const mid = { ...__gm(), cad: document.querySelector('.gm-jog b').textContent, ok: !!document.querySelector('.gm-jog.ok'), sc: document.querySelector('.gm-sc').textContent,
+      beat: { shown: !!bb && !bb.hidden, on: bb && bb.classList.contains('on'), pressed: bb && bb.getAttribute('aria-pressed'), playing: __game.beat.on, n: __game.beat.n } };
+    bb.click(); await __t.sleep(100);
+    mid.off = { setting: S.settings.jogBeat, playing: __game.beat.on, on: bb.classList.contains('on') };
+    bb.click(); await __t.sleep(100);
     window.__pose = __body();
     await __t.until(() => __game.state === 'end' && __game.saved, 8000);
     return { mid, g: __gm(), a: __acts().find(a => a.game.id === 'jog') };
   });
   check('S1 超慢跑 with the camera: alternating feet count steps; the steps top left, the cadence big at the bottom right, green near 180',
     r.mid.state === 'play' && r.mid.score === 11 && /^11步$/.test(r.mid.sc) && +r.mid.cad >= 165 && +r.mid.cad <= 195 && r.mid.ok, r.mid);
+  check('S5 超慢跑 plays a 180-a-minute beat (on by default, the round 節拍聲 button lit); tapping it stops the beat and remembers off',
+    r.mid.beat.shown && r.mid.beat.on && r.mid.beat.pressed === 'true' && r.mid.beat.playing && r.mid.beat.n > 10 && r.mid.off.setting === false && !r.mid.off.playing && !r.mid.off.on, { beat: r.mid.beat, off: r.mid.off });
   check('S2 the result: steps, average cadence, how they were counted; saved as running with steps and avgCadence',
     /超慢跑 · 時間到/.test(r.g.end) && /平均步頻/.test(r.g.end) && /鏡頭/.test(r.g.end) && !/下/.test(r.g.end) && r.a && r.a.type === 'running' && r.a.steps === 11 && r.a.avgCadence > 0 && r.a.game.kind === 'cam' && r.a.game.score === 11, { end: r.g.end, a: r.a });
   r = await ev(async () => {
