@@ -22,7 +22,7 @@ export function pageData({ sources, moves }) {
 }
 export function blockText(data = load()) {
   const d = pageData(data), row = o => JSON.stringify(o);
-  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nreturn { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };\n})();\n`;
+  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nreturn { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };\n})();\n`;
 }
 /* 網頁裡那一段的位置：從 const STD = 到它自己的 })(); */
 export function blockSpan(html) {
