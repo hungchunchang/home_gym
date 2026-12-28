@@ -510,9 +510,32 @@ a.chip { text-decoration: none; }
 .bd-fig .ps-floor { stroke-width: 4; }
 .bd-l { display: grid; gap: .6rem; }
 .bd-l > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-.bd-l .bd-n { font-weight: 700; }
+.bd-l .bd-n { font-weight: 700; display: grid; justify-items: start; gap: .1rem; min-width: 0; line-height: 1.2; }
+.bd-l .bd-n .chip { padding: 0 .5rem; font-size: .78rem; line-height: 1.45; }   /* 「估計」放在名稱下面：一列還是一樣高 */
 .bd-l .on .bd-n { color: #a35f00; }
 .bd-l .st-unit { min-width: 2.4rem; }
+.bd-l .st-in { width: 4rem; }   /* 身高是三位數；每一列一樣寬，加減的按鈕才對得齊 */
+.bd-l > [data-k="height"] { padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+.bd-a { display: grid; gap: .8rem; min-width: 0; }
+.bd-cam { width: 100%; }
+/* 用鏡頭量身材：鏡頭畫面用遊戲那一套（.gm），拍下來那一張（.shot）上面一排數字、中間是可以拖點的圖 */
+.ms.shot .gm-v, .ms.shot .gm-cv { display: none; }
+.ms .gm-foot:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 字比較長的語言，兩顆還是一樣寬 */
+.ms .gm-foot .big-btn { padding: .4rem .8rem; }
+.ms-rv { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 6.6rem; }
+.ms-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; width: 100%; max-width: 42rem; margin: 0 auto; padding: .8rem 1.2rem; }
+.ms-nums > div { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: .1rem; padding: .45rem .3rem .5rem; border-radius: .8rem; background: rgba(255,255,255,.12); text-align: center; min-width: 0; }
+.ms-nums span { align-self: center; font-size: .9rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.ms-nums b { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ms-nums small { margin-left: .25rem; font-size: .85rem; font-weight: 600; }
+.ms-pic { min-height: 0; }
+.ms-svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ms-ln { stroke: #7CFFB2; stroke-linecap: round; }
+.ms-lv { stroke: #fff; }
+.ms-pt { fill: #fff; stroke: #10301f; }
+.ms-hit { fill: transparent; cursor: grab; }
+.ms-hy { cursor: ns-resize; }
+.ms-tx { fill: #fff; font-weight: 800; paint-order: stroke; stroke: rgba(0,0,0,.5); stroke-width: .16em; stroke-linejoin: round; }
 .modal-foot.foot-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ex-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
 .ex-col { min-width: 0; }
@@ -3820,11 +3843,15 @@ en: {
 "腳踝往前彎": "Ankle bend",
 "公分": "cm",
 "姿勢圖": "Posture diagram",
+"估計": "Estimate",
+"身高": "Height",
+"用鏡頭量": "Measure by camera",
 "我的身材": "My build",
+"手機立直": "Stand the phone upright",
+"重拍": "Retake",
 "有做到": "Yes",
 "倍": "×",
 "打分數": "Scored",
-"估計": "Estimate",
 "參考": "Guide",
 "一般身材": "Average",
 "改身材": "Edit build",
@@ -6151,11 +6178,15 @@ ja: {
 "腳踝往前彎": "足首の曲がり",
 "公分": "cm",
 "姿勢圖": "姿勢の図",
+"估計": "推定",
+"身高": "身長",
+"用鏡頭量": "カメラで測る",
 "我的身材": "自分の体格",
+"手機立直": "スマホをまっすぐ立てる",
+"重拍": "撮り直す",
 "有做到": "できている",
 "倍": "倍",
 "打分數": "採点",
-"估計": "推定",
 "參考": "参考",
 "一般身材": "平均の体格",
 "改身材": "体格を直す",
@@ -15571,6 +15602,10 @@ const COM = { hat: 0.626, thigh: 0.433, shank: 0.433 };
 const MID = 0.25; // 腳踝到腳掌中間的水平距離，占腳長
 
 const fromHeight = h => Object.fromEntries(Object.entries(HEIGHT_RATIO).map(([k, v]) => [k, v * h]));
+// 肩寬（兩邊肩峰之間）占身高的比例：Heinz 等 2003 量的 507 位成人，女 0.222、男 0.232，這裡不分男女取整體的平均。
+const SHOULDER_RATIO = 0.227;
+/** 只知道身高：「我的身材」那四個長度照平均比例估。同身高的人大腿、小腿各差 1.5 公分上下（Simon 等 2023），所以只是估計；角度跟一般身材算出來一樣，會變的只有公分數 */
+const byHeight = h => ({ thigh: HEIGHT_RATIO.thigh * h, shank: HEIGHT_RATIO.shank * h, trunk: HEIGHT_RATIO.trunk * h, shoulders: SHOULDER_RATIO * h });
 
 const solve = (f, lo, hi) => {
   let a = f(lo);
@@ -16019,16 +16054,30 @@ const SOURCES = {
 "archila2021": {"t":"Archila et al. 2021","url":"https://doi.org/10.70252/WEQD2681"},
 "mckay2005": {"t":"McKay et al. 2005","url":"https://doi.org/10.1136/bjsm.2003.008615"}
 };
-return { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
+return { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
 })();
 /* 這個動作屬於哪一類標準（動作同義詞表同一列的都算；沒有的話動作頁就沒有「標準」分頁） */
 const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && STD.MOVES.find(m => m.keys.includes(k))) || null; };
-/* 「我的身材」：存在設定的 build（跟著帳號走，只有本人看得到），是一串短字「大腿,小腿,上身,肩寬,腳踝往前彎」（公分，最後一個是度） */
+/* 「我的身材」：存在設定的 build（跟著帳號走，只有本人看得到），是一串短字「大腿,小腿,上身,肩寬,腳踝往前彎,身高,估計」（公分，腳踝那一個是度）。
+   後面兩個是後來加的：只知道身高的時候四個長度照平均比例估（STD.byHeight），「估計」記的是哪幾個還是估的（BUILD_EST 的順序，大腿 1、小腿 2、上身 4、肩寬 8 加起來）。
+   以前存的只有五個數字：都當成自己量的，身高從三段的長度推回去 */
 const BUILD_FIELDS = [['thigh', $t('大腿長'), 25, 65], ['shank', $t('小腿長'), 25, 65], ['trunk', $t('上身長'), 30, 75], ['shoulders', $t('肩寬'), 25, 60], ['ankle', $t('腳踝往前彎'), 5, 50]];
+const BUILD_H = [120, 220], BUILD_EST = ['thigh', 'shank', 'trunk', 'shoulders'];
+const buildNums = () => String(S.settings.build || '').split(',').map(Number);
 function myBuild() {
-  const v = String(S.settings.build || '').split(',').map(Number);
-  return v.length === BUILD_FIELDS.length && BUILD_FIELDS.every(([, , lo, hi], i) => v[i] >= lo && v[i] <= hi) ? Object.fromEntries(BUILD_FIELDS.map(([k], i) => [k, v[i]])) : null;
+  const v = buildNums();
+  return v.length >= BUILD_FIELDS.length && v.length <= BUILD_FIELDS.length + 2 && BUILD_FIELDS.every(([, , lo, hi], i) => v[i] >= lo && v[i] <= hi) ? Object.fromEntries(BUILD_FIELDS.map(([k], i) => [k, v[i]])) : null;
 }
+const buildFit = (k, v) => { const f = BUILD_FIELDS.find(x => x[0] === k); return Math.min(f[3], Math.max(f[2], Math.round(v))); };
+/* 這個身高的人，四個長度大約是多少（整數公分） */
+const buildGuess = hgt => Object.fromEntries(Object.entries(STD.byHeight(hgt)).map(([k, v]) => [k, buildFit(k, v)]));
+function myHeight(b) {
+  const v = buildNums()[BUILD_FIELDS.length], r = STD.byHeight(1);
+  return Math.min(BUILD_H[1], Math.max(BUILD_H[0], Math.round(v >= BUILD_H[0] && v <= BUILD_H[1] ? v : (b.thigh + b.shank + b.trunk) / (r.thigh + r.shank + r.trunk))));
+}
+const myEst = () => { const v = buildNums()[BUILD_FIELDS.length + 1]; return new Set(BUILD_EST.filter((k, i) => Number.isInteger(v) && v >> i & 1)); };
+/* 算角度和公分數用的身材：還標著「估計」的那幾項直接照身高的比例算，不用畫面上四捨五入過的整數。只填身高的人，角度就跟一般身材一模一樣 */
+function calcBuild(b) { const g = STD.byHeight(myHeight(b)); return { ...b, ...Object.fromEntries([...myEst()].map(k => [k, g[k]])) }; }
 /* 火柴人：關節的位置從 STD.POSES 來（公分、往上是正的），這裡放大縮小到剛好放進框裡 */
 function poseSvg(move, body, { cm = false } = {}) {
   const p = STD.POSES[move.id](body), W = 800, H = 450, g = [], GAP = 1.2;
@@ -16108,10 +16157,13 @@ function poseSvg(move, body, { cm = false } = {}) {
     s('g', { transform: `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${k.toFixed(3)} ${(-k).toFixed(3)})` }, g.map(([tag, at]) => s(tag, at))),
     labels.map(([q, text, anchor]) => s('text', { x: (ox + q[0] * k).toFixed(1), y: (oy - q[1] * k).toFixed(1), class: 'ps-t', 'text-anchor': anchor }, text)));
 }
-/* 我的身材：五個數字，左邊的圖標出現在這一項是量哪裡 */
+/* 我的身材：身高和五個數字，左邊的圖標出現在這一項是量哪裡。還照著身高估的那幾列（est）標「估計」，身高一改就跟著變；
+   自己改過、鏡頭量過的不標，也不再跟著變（改回跟估的一樣就又算估計） */
 function openBuild(onDone) {
-  const cur = myBuild() || Object.fromEntries(BUILD_FIELDS.map(([k]) => [k, Math.round(STD.GENERAL[k])])), fig = h('div', { class: 'bd-fig' }), list = h('div', { class: 'bd-l' });
-  const at = { thigh: [[158, 170], [158, 240]], shank: [[158, 240], [158, 305]], trunk: [[158, 72], [158, 170]], shoulders: [[70, 58], [130, 58]] };
+  const mine = myBuild(), cur = mine || { ...buildGuess(170), ankle: Math.round(STD.GENERAL.ankle) }, fig = h('div', { class: 'bd-fig' }), list = h('div', { class: 'bd-l' });
+  let hgt = mine ? myHeight(mine) : 170;
+  const est = mine ? myEst() : new Set(BUILD_EST);
+  const at = { height: [[158, 8], [158, 313]], thigh: [[158, 170], [158, 240]], shank: [[158, 240], [158, 305]], trunk: [[158, 72], [158, 170]], shoulders: [[70, 58], [130, 58]] };
   function pick(k) {
     for (const r of list.children) r.classList.toggle('on', r.dataset.k === k);
     const L = (x1, y1, x2, y2, w, cls = 'ps-b') => s('line', { x1, y1, x2, y2, class: cls, 'stroke-width': w }), side = k === 'ankle', m = at[k];
@@ -16124,21 +16176,183 @@ function openBuild(onDone) {
           J(100 + d * 30, 74), J(100 + d * 36, 117, 4), J(100 + d * 13, 170, 5.6), J(100 + d * 19, 240, 5), J(100 + d * 21, 305, 4)]),
         L(...m[0], ...m[1], 5, 'ps-m'), ...m.map(q => k === 'shoulders' ? L(q[0], q[1] - 9, q[0], q[1] + 9, 5, 'ps-m') : L(q[0] - 9, q[1], q[0] + 9, q[1], 5, 'ps-m'))]));
   }
-  setKids(list, BUILD_FIELDS.map(([k, label, min, max]) => {
-    const row = h('div', { 'data-k': k }, h('span', { class: 'bd-n' }, label), Stepper({ value: cur[k], min, max, unit: k === 'ankle' ? '°' : $t('公分'), label, onChange: v => { cur[k] = v; } }));
-    for (const e of ['pointerdown', 'focusin']) row.addEventListener(e, () => pick(k));
-    return row;
-  }));
-  const m = openModal({ title: $t('我的身材'), body: h('div', { class: 'bd' }, fig, list),
+  const sync = () => { for (const r of list.children) { const k = r.dataset.k; if (!BUILD_EST.includes(k)) continue; r.querySelector('.st-in').value = fmtNum(cur[k]); r.querySelector('.chip').hidden = !est.has(k); } };
+  const row = (k, label, min, max, value, onChange) => {
+    const r = h('div', { 'data-k': k }, h('span', { class: 'bd-n' }, label, BUILD_EST.includes(k) ? h('span', { class: 'chip gray' }, $t('估計')) : null), Stepper({ value, min, max, unit: k === 'ankle' ? '°' : $t('公分'), label, onChange }));
+    for (const e of ['pointerdown', 'focusin']) r.addEventListener(e, () => pick(k));
+    return r;
+  };
+  setKids(list, row('height', $t('身高'), ...BUILD_H, hgt, v => { hgt = v; const g = buildGuess(v); for (const k of est) cur[k] = g[k]; sync(); }),
+    BUILD_FIELDS.map(([k, label, min, max]) => row(k, label, min, max, cur[k], v => { cur[k] = v; if (BUILD_EST.includes(k)) est[v === buildGuess(hgt)[k] ? 'add' : 'delete'](k); sync(); })));
+  sync();
+  const cam = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? B('btn-line bd-cam', [icon('camera', 20, 2.2), $t('用鏡頭量')], () => openMeasure(hgt, v => { Object.assign(cur, v); est.clear(); sync(); })) : null;
+  const m = openModal({ title: $t('我的身材'), body: h('div', { class: 'bd' }, h('div', { class: 'bd-a' }, fig, cam), list),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('儲存'), () => {
-      S.settings.build = BUILD_FIELDS.map(([k]) => cur[k]).join(','); saveSettings(); m.close(); onDone();
+      S.settings.build = [...BUILD_FIELDS.map(([k]) => cur[k]), hgt, BUILD_EST.reduce((n, k, i) => n + (est.has(k) ? 1 << i : 0), 0)].join(','); saveSettings(); m.close(); onDone();
     }, { 'data-focus': '' })] });
-  m.foot.classList.add('foot-2'); pick('thigh');
+  m.foot.classList.add('foot-2'); pick('height');
+}
+/* 用鏡頭量身材：人正面站直、整個人入鏡。肩、髖、膝、踝之間差多高，占「頭頂到腳底」的幾分之幾，乘上身高就是公分。
+   頭頂沒有點：眼睛的高度是身高的 0.936（Drillis & Contini 1966），從眼睛往上推；腳底用腳跟。拍下來那一張可以把點和兩條線拖到對的位置再套用。
+   只算透視（手機在腰部高度、離 2–3 公尺）：往後仰 10 度，小腿會多 2–3 公分、上身少 2–3 公分；往前傾 3 度小腿少 1.5–2 公分，往後仰 3 度差不到 1 公分。
+   所以有傾斜感應的裝置要立直（差 MS_TILT 度以內）才拍；手機放多高沒有檢查。
+   鏡頭找到的髖和膝跟真正的關節可以差到 3–5 公分（Needham 2021、Vafadar 2019），所以量出來只是填進去的起點，不是比皮尺準 */
+const MS_EYE = 0.936, MS_TILT = 3, MS_HOLD = 3000, MS_NEED = [2, 5, 11, 12, 23, 24, 25, 26, 27, 28, 29, 30], MS_PTS = [11, 12, 23, 24, 25, 26, 27, 28];
+const msMidY = (lm, a, b) => (lm[a].y + lm[b].y) / 2;
+/* 站好了沒：要用的點都看得到、都在畫面裡，人夠大，面向鏡頭（肩膀在畫面上夠寬），膝蓋打直。ar 是畫面的寬 ÷ 高 */
+function msReady(lm, ar) {
+  if (!lm || MS_NEED.some(i => !lm[i] || (lm[i].visibility != null && lm[i].visibility < 0.5) || lm[i].x < 0.02 || lm[i].x > 0.98 || lm[i].y < 0.02 || lm[i].y > 0.98)) return false;
+  const trunk = msMidY(lm, 23, 24) - msMidY(lm, 11, 12), q = i => [lm[i].x * ar, lm[i].y];
+  return msMidY(lm, 29, 30) - msMidY(lm, 2, 5) >= 0.5 && trunk > 0 && Math.abs(lm[11].x - lm[12].x) * ar >= trunk * 0.55 && STD.angle(q(23), q(25), q(27)) > 165 && STD.angle(q(24), q(26), q(28)) > 165;
+}
+/* 拍下來那一張要量的位置（畫面的 0–1）：肩、髖、膝、踝各兩個點，頭頂和腳底各一條橫線 */
+function msPoints(lm) {
+  const eye = msMidY(lm, 2, 5), heel = msMidY(lm, 29, 30);
+  return { pts: MS_PTS.map(i => ({ x: lm[i].x, y: lm[i].y })), top: eye - (heel - eye) * (1 - MS_EYE) / MS_EYE, floor: heel };
+}
+/* 那些位置 → 公分（大腿、小腿、上身量的是高度差，肩寬量的是兩個肩膀的距離） */
+function msBody(p, ar, height) {
+  const k = height / Math.max(0.05, p.floor - p.top), y = i => (p.pts[i].y + p.pts[i + 1].y) / 2;
+  return { thigh: buildFit('thigh', (y(4) - y(2)) * k), shank: buildFit('shank', (y(6) - y(4)) * k), trunk: buildFit('trunk', (y(2) - y(0)) * k), shoulders: buildFit('shoulders', Math.hypot((p.pts[0].x - p.pts[1].x) * ar, p.pts[0].y - p.pts[1].y) * k) };
+}
+function openMeasure(height, onDone) {
+  const video = h('video', { class: 'gm-v', playsinline: '', muted: '', autoplay: '' }), cv = h('canvas', { class: 'gm-cv', 'aria-hidden': 'true' }), ov = h('div', { class: 'gm-ov' });
+  video.muted = true;
+  const el = h('div', { class: 'gm ms', role: 'dialog', 'aria-modal': 'true', 'aria-label': $t('用鏡頭量') }, video, cv, ov);
+  let stream = null, token = 0, raf = 0, dead = false, pose = null, poseErr = false, camErr = false, flips = false, facing = S.settings.camFacing || 'user';
+  let tilt = null, hold = null, shot = null, state = '';   // hold：站好之後 { t0, ref, sum, n }；shot：拍下來那一張 { src, w, h, p }
+  const from = document.activeElement;
+  const onTilt = e => { if (e.beta != null && e.gamma != null) tilt = Math.asin(Math.cos(e.beta * Math.PI / 180) * Math.cos(e.gamma * Math.PI / 180)) * 180 / Math.PI; };   // 螢幕立直是 0 度
+  async function open() {
+    const my = ++token;
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    let got = null;
+    try { got = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+    catch (e) { if (my === token) { camErr = true; paint(); } return; }
+    if (my !== token || dead) { got.getTracks().forEach(t => t.stop()); return; }
+    stream = got; camErr = false;
+    const tr = got.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+    facing = st.facingMode || facing;
+    el.classList.toggle('back', facing === 'environment');
+    video.srcObject = got; video.play().catch(() => {});
+    try { flips = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput').length > 1; } catch (e) { flips = false; }
+    paint();
+  }
+  function flip() { facing = facing === 'environment' ? 'user' : 'environment'; S.settings.camFacing = facing; saveSettings(); hold = null; open(); }
+  const mirror = () => facing !== 'environment';
+  function tick() {
+    if (dead) return;
+    raf = requestAnimationFrame(tick);
+    if (shot || !pose || video.readyState < 2 || !video.videoWidth) { if (state !== 'wait') paint(); return; }
+    const t = performance.now(), vw = video.videoWidth, vh = video.videoHeight, ar = vw / vh;
+    let lm = null; try { lm = pose.detect(video, t); } catch (e) { lm = null; }
+    /* 骨架畫在影片上面（影片是 object-fit: cover，前鏡頭左右相反） */
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = el.clientWidth, H = el.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'), sc = Math.max(W / vw, H / vh), ox = (W - vw * sc) / 2, oy = (H - vh * sc) / 2, P = p => { const x = ox + p.x * vw * sc; return [mirror() ? W - x : x, oy + p.y * vh * sc]; };
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    if (lm) {
+      const w = Math.max(2, Math.min(W, H) / 200), vis = i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+      c.lineCap = 'round'; c.strokeStyle = '#7CFFB2'; c.lineWidth = w * 1.5;
+      for (const [a, b] of POSE_BONES) if (vis(a) && vis(b)) { c.beginPath(); c.moveTo(...P(lm[a])); c.lineTo(...P(lm[b])); c.stroke(); }
+      c.fillStyle = '#fff';
+      for (const i of new Set(POSE_BONES.flat())) if (vis(i)) { c.beginPath(); c.arc(...P(lm[i]), w * 2.2, 0, 7); c.fill(); }
+    }
+    const up = tilt == null || Math.abs(tilt) <= MS_TILT, ok = up && msReady(lm, ar);
+    if (!ok) hold = null;
+    else {
+      const p = msPoints(lm), far = hold && p.pts.some((q, i) => Math.hypot((q.x - hold.ref.pts[i].x) * ar, q.y - hold.ref.pts[i].y) > 0.02);
+      if (!hold || far) hold = { t0: t, ref: p, sum: null, n: 0 };
+      if (t - hold.t0 > MS_HOLD - 1000) {   // 最後一秒的每一格平均起來，點才不會抖
+        if (!hold.sum) hold.sum = { pts: p.pts.map(() => ({ x: 0, y: 0 })), top: 0, floor: 0 };
+        p.pts.forEach((q, i) => { hold.sum.pts[i].x += q.x; hold.sum.pts[i].y += q.y; }); hold.sum.top += p.top; hold.sum.floor += p.floor; hold.n++;
+      }
+      if (t - hold.t0 >= MS_HOLD && hold.n) { snap({ pts: hold.sum.pts.map(q => ({ x: q.x / hold.n, y: q.y / hold.n })), top: hold.sum.top / hold.n, floor: hold.sum.floor / hold.n }); return; }
+    }
+    const left = hold ? Math.ceil((MS_HOLD - (t - hold.t0)) / 1000) : 0, key = [up, !!lm && ok, left].join();
+    if (key !== state) { state = key; chipEl.textContent = !up ? $t('手機立直') : ok ? $t('看到了') : $t('整個人站進框裡'); chipEl.classList.toggle('ok', ok); bigEl.textContent = left ? String(left) : ''; }
+  }
+  /* 拍下來：這一格存成圖（前鏡頭左右相反，跟剛剛看到的一樣），點的位置跟著反過來 */
+  function snap(p) {
+    const w = video.videoWidth, hh = video.videoHeight, c = h('canvas', { width: w, height: hh }), g = c.getContext('2d');
+    if (mirror()) { g.translate(w, 0); g.scale(-1, 1); p.pts.forEach(q => { q.x = 1 - q.x; }); }
+    g.drawImage(video, 0, 0, w, hh);
+    shot = { src: c.toDataURL('image/jpeg', 0.85), w, h: hh, p }; hold = null;
+    paint();
+  }
+  /* 拍下來那一張：圖上面是八個點和頭頂、腳底兩條線，都可以拖；上面一排是照現在的位置算出來的公分 */
+  const numEl = h('div', { class: 'ms-nums' }), picEl = h('div', { class: 'ms-pic' }), rvEl = h('div', { class: 'ms-rv' }, numEl, picEl);
+  function review() {
+    const { w, h: hh, p } = shot, u = hh / 100, ar = w / hh, X = q => q.x * w, Y = q => q.y * hh;
+    const ln = [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 6], [5, 7]].map(() => s('line', { class: 'ms-ln', 'stroke-width': u * 0.7 }));
+    const lv = ['top', 'floor'].map(k => [s('line', { class: 'ms-lv', 'stroke-width': u * 0.5, 'stroke-dasharray': `${u * 1.6} ${u * 1.6}` }), s('rect', { class: 'ms-hit ms-hy', 'data-k': k, height: u * 7 })]);
+    const pt = p.pts.map((q, i) => [s('circle', { class: 'ms-pt', r: u * 1.3, 'stroke-width': u * 0.35 }), s('circle', { class: 'ms-hit', 'data-i': i, r: u * 4.5 })]);
+    const tx = s('text', { class: 'ms-tx', 'font-size': u * 3.4, 'text-anchor': 'end' }, `${fmtNum(height)} ${$t('公分')}`);
+    const svg = s('svg', { class: 'ms-svg', viewBox: `0 0 ${w} ${hh}`, preserveAspectRatio: 'xMidYMid meet' }, s('image', { href: shot.src, width: w, height: hh }), lv.map(x => x[0]), ln, tx, pt.map(x => x[0]), lv.map(x => x[1]), pt.map(x => x[1]));
+    const draw = () => {
+      [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 6], [5, 7]].forEach(([a, b], i) => { const l = ln[i]; l.setAttribute('x1', X(p.pts[a])); l.setAttribute('y1', Y(p.pts[a])); l.setAttribute('x2', X(p.pts[b])); l.setAttribute('y2', Y(p.pts[b])); });
+      p.pts.forEach((q, i) => pt[i].forEach(c => { c.setAttribute('cx', X(q)); c.setAttribute('cy', Y(q)); }));
+      const xs = p.pts.map(X), x1 = Math.max(0, Math.min(...xs) - u * 9), x2 = Math.min(w, Math.max(...xs) + u * 9);
+      ['top', 'floor'].forEach((k, i) => { const y = p[k] * hh, [l, r] = lv[i]; l.setAttribute('x1', x1); l.setAttribute('x2', x2); l.setAttribute('y1', y); l.setAttribute('y2', y); r.setAttribute('x', x1); r.setAttribute('width', x2 - x1); r.setAttribute('y', y - u * 3.5); });
+      tx.setAttribute('x', x2); tx.setAttribute('y', Math.max(u * 3.6, p.top * hh - u * 1.4));
+      const b = msBody(p, ar, height);
+      setKids(numEl, BUILD_FIELDS.filter(([k]) => k in b).map(([k, label]) => h('div', { 'data-k': k }, h('span', null, label), h('b', null, fmtNum(b[k]), h('small', null, $t('公分'))))));
+    };
+    let drag = null;
+    const at = e => { const m = svg.getScreenCTM(); return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : { x: 0, y: 0 }; };
+    svg.addEventListener('pointerdown', e => { const t = e.target.closest('.ms-hit'); if (!t) return; drag = t; try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const q = at(e), x = Math.min(1, Math.max(0, q.x / w)), y = Math.min(1, Math.max(0, q.y / hh));
+      if (drag.dataset.k) p[drag.dataset.k] = drag.dataset.k === 'top' ? Math.min(y, p.floor - 0.2) : Math.max(y, p.top + 0.2); else Object.assign(p.pts[+drag.dataset.i], { x, y });
+      draw();
+    });
+    for (const e of ['pointerup', 'pointercancel']) svg.addEventListener(e, () => { drag = null; });
+    setKids(picEl, svg); draw();
+  }
+  const chipEl = h('div', { class: 'gm-chip' }), bigEl = h('div', { class: 'gm-big', 'aria-live': 'polite' }), frame = h('div', { class: 'gm-frame', 'aria-hidden': 'true' });
+  const live = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn line', type: 'button', onclick: () => close() }, $t('取消')), h('button', { class: 'big-btn line ms-flip', type: 'button', onclick: flip }, icon('flip', 22, 2.4), $t('換鏡頭')));
+  const done = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn line', type: 'button', onclick: () => { shot = null; state = ''; paint(); } }, $t('重拍')),
+    h('button', { class: 'big-btn', type: 'button', onclick: () => { const b = msBody(shot.p, shot.w / shot.h, height); close(); onDone(b); } }, $t('套用')));
+  const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
+    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: open }, $t('再試一次')), h('button', { class: 'btn btn-line', type: 'button', onclick: () => close() }, $t('取消')))));
+  let was = null;
+  function paint() {
+    state = 'wait';
+    el.classList.toggle('shot', !!shot);
+    for (const [e, on] of [[frame, !shot && !camErr], [chipEl, !shot && !camErr], [bigEl, !shot && !camErr], [live, !shot && !camErr], [done, !!shot], [rvEl, !!shot], [errEl, camErr && !shot]]) e.hidden = !on;
+    chipEl.classList.remove('ok'); chipEl.textContent = poseErr ? $t('鏡頭辨識載入不了') : !pose ? $t('準備中') : $t('整個人站進框裡'); bigEl.textContent = '';
+    live.querySelector('.ms-flip').hidden = !flips; live.classList.toggle('one', !flips);
+    if (shot !== was) { was = shot; if (shot) { review(); done.lastChild.focus(); } }
+  }
+  const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+  function close() {
+    if (dead) return;
+    dead = true; token++; cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    window.removeEventListener('deviceorientation', onTilt); window.removeEventListener('keydown', onKey, true);
+    el.remove();
+    if (from && from.focus) from.focus();
+  }
+  ov.append(frame, chipEl, bigEl, rvEl, live, done, errEl);
+  document.body.append(el);
+  window.addEventListener('keydown', onKey, true);
+  /* iPhone 要先問過才收得到傾斜感應：一定要在按下去的當下問，回答完才開鏡頭，兩個詢問就不會疊在一起。不給、或沒有感應的裝置就不管歪不歪 */
+  const D = window.DeviceOrientationEvent;
+  new Promise(r => r(D && typeof D.requestPermission === 'function' ? D.requestPermission() : D ? 'granted' : 'denied')).catch(() => 'denied').then(r => {
+    if (dead) return;
+    if (r === 'granted') window.addEventListener('deviceorientation', onTilt);
+    open();
+  });
+  paint();
+  loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
+  raf = requestAnimationFrame(tick);
+  live.firstChild.focus();
 }
 /* 「標準」分頁：左邊是姿勢圖和三顆一樣寬的按鈕，右邊是標準、教學重點、出處 */
 const stdMe = new Set();   // 這次打開網頁以來，哪些動作在看「我的身材」
 function drawStandard(pane, ex) {
-  const move = stdOf(ex), redraw = () => drawStandard(pane, ex), mine = myBuild(), me = !!mine && stdMe.has(ex.id), body = me ? STD.fullBody(mine) : STD.GENERAL;
+  const move = stdOf(ex), redraw = () => drawStandard(pane, ex), mine = myBuild(), me = !!mine && stdMe.has(ex.id), body = me ? STD.fullBody(calcBuild(mine)) : STD.GENERAL;
   const useMe = () => { stdMe.add(ex.id); if (mine) redraw(); else openBuild(redraw); };
   const num = (c, u) => c.min != null && c.max != null ? `${fmtNum(c.min)}–${fmtNum(c.max)}${u}` : c.min != null ? `≥ ${fmtNum(c.min)}${u}` : `≤ ${fmtNum(c.max)}${u}`;
   const row = c => {
