@@ -1,5 +1,6 @@
 // 新手測試找到的地方（12-23）：貼一行一個動作的課表就讀得進來、空白課表真的是空白、挑動作先列最像的、換動作、
 // 手機的大按鈕一直在畫面最下面、訓練畫面看得到「結束訓練」、提早結束寫「今天做了 N 組」、完成頁改得到、改了寫「已儲存」。
+// 第二輪（12-28）：換動作先列相近的、新的空白課表直接開挑動作的清單、首頁的「直接開始」是按鈕、一個動作做完那一頁有「結束訓練」。
 // 只開本機的網頁（沒有登入、沒有後端）；課表是編的；瀏覽器是靜音的無頭 Chrome。
 //   node test/web/naive.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
 const path = require('path');
@@ -73,6 +74,48 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   /* ---------- H 首頁那一條：直接結束也到完成頁 ---------- */
   r = await P.ev(async id => { const s = S.plans.get(id).sessions[1]; startSession(S.plans.get(id), s); await __t.until(() => document.querySelector('.tr .big-btn')); document.querySelector('.tr .big-btn').click(); await __t.idle(200); document.querySelector('.tr .big-btn').click(); await __t.idle(200); await __t.go('#/'); const b = document.querySelector('.banner').textContent; await __t.click('不做了，直接結束'); await __t.until(() => document.querySelector('.fin-h')); return { b, h1: document.querySelector('#main h1').textContent }; }, id);
   check('H1 the unfinished workout on the home page counts the exercise already started (1 / 5), and ending it there shows the finish page', /做了 1 \/ 5 個動作/.test(r.b) && /今天做了 1 組/.test(r.h1), r);
+  /* ---------- R 第二輪新手測試（12-28，29 位模擬新手：中英日、長輩／成人／教練）卡住的地方 ---------- */
+  // 換動作：相近的排最前面（原本「我的動作」照筆畫排，10 位有 4 位換成了排第一個的「呼吸」）
+  r = await P.ev(async id => { await commitPlanImport(validatePlan(breathPlan(ymd()))); await __t.go(`#/plan/${id}/edit`);   // 新手教學會加的「呼吸 1 分鐘」：我的動作裡多一個「呼吸」
+     const b = [...document.querySelectorAll('#main button')].filter(x => x.textContent.trim() === '換動作')[1]; b.click(); await __t.until(() => __t.modal()); await __t.frames(2);
+    const m = __t.modal(), names = [...m.querySelectorAll('.pick-it b')].map(x => x.textContent), title = m.querySelector('h2').textContent; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal());
+    const inPlan = S.plans.get(id).sessions[0].items.map(i => exName(i.exerciseId)); return { title, first: names.slice(0, 10), n: names.length, breath: names.indexOf('呼吸'), mine: [...S.exercises.values()].map(e => e.name), inPlan, lastMine: names.filter(n => inPlan.includes(n)) }; }, id);
+  check('R1 換動作 lists the similar exercises first: for 扶牆伏地挺身 the first ten are all push-ups; 呼吸 and the ones already in the plan are not among them', /把「扶牆伏地挺身」換成哪個動作/.test(r.title) && r.first.length === 10 && r.first.every(n => /伏地挺身/.test(n)) && !r.first.some(n => r.inPlan.includes(n)) && (r.breath < 0 || r.breath >= 10), r);
+
+  // 新的空白課表：建好就開挑動作的清單；還沒有動作的時候課表頁給「去加動作」，不是按了沒反應的「開始訓練」
+  r = await P.ev(async () => { await __t.go('#/plans'); openAddPlan({ date: null }); await __t.until(() => __t.modal()); const m1 = __t.modal(); m1.querySelectorAll('.add-way')[2].click(); await __t.until(() => __t.modal() && __t.modal() !== m1); await __t.click('建立，開始排動作', __t.modal());
+    await __t.until(() => /^#\/plan\/.+\/edit$/.test(location.hash) && __t.modal() && /加入哪個動作/.test(__t.modal().textContent), 4000); const pid = location.hash.split('/')[2], pick = __t.modal().querySelector('h2').textContent, n = document.querySelectorAll('#modal-root .modal').length;
+    __t.modal().querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); await __t.go('#/plan/' + pid); await __t.frames(2);
+    const main = document.querySelector('#main'), a = main.querySelector('a.btn-primary'), out = { pick, n, items: S.plans.get(pid).sessions[0].items.length, a: a && [a.textContent, a.getAttribute('href') === `#/plan/${pid}/edit`], start: [...main.querySelectorAll('button')].some(b => b.textContent.trim() === '開始訓練') };
+    await __t.go(`#/plan/${pid}/edit`); await __t.idle(300); out.again = !!__t.modal(); await deletePlans([pid]); await __t.go('#/plans'); return out; });
+  check('R2 a new blank plan opens the exercise list at once (only that once); while it has no exercises the plan page offers 去加動作, not a 開始訓練 that starts nothing', r.pick === '加入哪個動作' && r.n === 1 && r.items === 0 && eq(r.a, ['去加動作', true]) && !r.start && !r.again, r);
+
+  // 今天有排課表：首頁的「直接開始」是按鈕，不是最下面的小字（12 位只有 2 位找到）
+  const rid = await P.ev(async () => { const plan = await commitPlanImport(validatePlan(matchImportDefs(textPlan('週末快練\n1. 深蹲 2組x10下\n2. 伏地挺身 2組x8下\n3. 棒式 30秒 2組').raw)), {}); await assignTraining(ymd(), plan, plan.sessions[0]); return plan.id; });
+  const homeBtns = () => P.ev(async () => { await __t.go('#/plans'); await __t.go('#/'); await __t.frames(3); const row = document.querySelector('.home-head .aip-start');
+    return { bs: [...row.querySelectorAll('.btn')].map(b => { const x = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(x.width), Math.round(x.top)]; }), link: [...document.querySelectorAll('#main .date-link')].map(b => b.textContent).filter(t => /直接開始/.test(t)).length, over: document.documentElement.scrollWidth - innerWidth }; });
+  r = await homeBtns();
+  check('R3 390: with a workout planned today, 直接開始 is a button on the home page (under 開始訓練, beside 新增紀錄 and as wide), and the small link at the bottom is gone', eq(r.bs.map(b => b[0]), ['開始訓練', '直接開始', '新增紀錄']) && r.bs[1][1] === r.bs[2][1] && r.bs[1][2] === r.bs[2][2] && r.bs[0][2] < r.bs[1][2] && r.bs[0][1] > r.bs[1][1] * 1.9 && !r.link && r.over <= 0, r);
+  await P.shot(path.join(OUT, 'home-planned-390.png'));
+  await P.size(1280, 800); r = await homeBtns(); await P.size(390, 844);
+  check('R4 1280: the three buttons are in one row, all the same width', eq(r.bs.map(b => b[0]), ['開始訓練', '直接開始', '新增紀錄']) && r.bs.every(b => b[1] === r.bs[0][1] && b[2] === r.bs[0][2]) && !r.link && r.over <= 0, r);
+
+  // 一個動作做完（後面還有動作）：「下一個動作」旁邊有一樣大的「結束訓練」（12 位有 6 位看到「做完了」就停在這一頁）
+  const wrapRow = () => P.ev(() => { const row = document.querySelector('.tr .wr-two'); return { h1: (document.querySelector('.rs-done-h') || {}).textContent, over: document.documentElement.scrollWidth - innerWidth,
+    bs: row ? [...row.querySelectorAll('.big-btn')].map(b => { const x = b.getBoundingClientRect(); return [b.textContent, Math.round(x.width), Math.round(x.left), Math.round(x.top), Math.round(innerHeight - x.bottom)]; }) : [] }; });
+  await P.ev(async id => { const p = S.plans.get(id); startSession(p, p.sessions[0]); await __t.until(() => document.querySelector('.tr .big-btn')); await __t.idle(200);
+    for (let i = 0; i < 6 && !document.querySelector('.rs-done-h'); i++) { document.querySelector('.tr .big-btn').click(); await __t.idle(250); } }, rid);
+  r = await wrapRow();
+  check('R5 390: after the last set of an exercise (做完了), 結束訓練 sits beside 下一個動作 at the bottom of the screen, the same size', r.h1 === '做完了' && r.bs.length === 2 && /^下一個動作/.test(r.bs[0][0]) && r.bs[1][0] === '結束訓練' && r.bs[0][1] === r.bs[1][1] && r.bs[0][3] === r.bs[1][3] && r.bs[1][2] < r.bs[0][2] && r.bs[1][4] >= 0 && r.bs[1][4] < 40 && r.over <= 0, r);
+  await P.shot(path.join(OUT, 'exercise-done-390.png'));
+  await P.size(1280, 800); r = await wrapRow(); await P.size(390, 844);
+  check('R6 1280: the two are one above the other, the same width, 下一個動作 first', r.bs.length === 2 && r.bs[0][1] === r.bs[1][1] && r.bs[0][2] === r.bs[1][2] && r.bs[0][3] < r.bs[1][3] && r.over <= 0, r);
+  r = await P.ev(async () => { document.querySelector('.tr .wr-two [data-end]').click(); await __t.until(() => __t.modal()); const ask = __t.modal().textContent; await __t.click('結束訓練', __t.modal()); await __t.until(() => document.querySelector('.fin-h')); await __t.frames(2);
+    const l = S.logs.get(location.hash.split('/')[2]); return { ask, fin: document.querySelector('#main h1').textContent, status: l && l.status, sets: l && l.items.map(i => i.sets.length) }; });
+  check('R7 that 結束訓練 asks once (two exercises left) and ends the workout: the record is done, with the two sets', /還有 2 個動作沒做/.test(r.ask) && r.status === 'done' && eq(r.sets, [2, 0, 0]) && /今天做了 2 組/.test(r.fin), r);
+  r = await homeBtns();
+  check('R8 390: after that the home page says 再做一次, with 直接開始 under it, the same width', eq(r.bs.map(b => b[0]), ['再做一次', '直接開始']) && r.bs[0][1] === r.bs[1][1] && r.bs[0][2] < r.bs[1][2] && r.over <= 0, r);
+
   /* ---------- F 沒有課表、直接開始練完：完成頁和首頁都可以存成課表 ---------- */
   r = await P.ev(async () => { await deletePlans([...S.plans.keys()]); const ex = [...S.exercises.values()][0], at = nowISO();
     const log = { id: uid('log'), planId: null, sessionId: null, free: true, planTitle: '', sessionTitle: '直接開始', date: ymd(), startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, items: [{ exerciseId: ex.id, name: ex.name, bodyParts: [], planned: null, phase: 'wrap', done: true, startedAt: at, endedAt: at, sets: [{ startedAt: at, endedAt: at, elapsedSec: 9, reps: 8, durationSec: null, weightKg: 0 }], note: '', videoIds: [] }] };
