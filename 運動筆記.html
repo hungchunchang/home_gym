@@ -943,6 +943,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 @media (max-width: 700px) {
   .rs-row.wr-two { flex-direction: row-reverse; }
   .rs-row.wr-two > .big-btn { flex: 1 1 0; width: auto; overflow-wrap: anywhere; }
+  .tr:not(.cam) .rs-row.wr-two > .big-btn { font-size: 1.2rem; padding: .4rem .5rem; }   /* 英文的「Next exercise →」也放得下一排，不會比底下那一條高 */
+  .rs-row.wr-two .bb-main { gap: .4rem; } .rs-row.wr-two .bb-main svg { width: 24px; height: 24px; }
 }
 .rs-nocam { flex: 1 1 auto; min-width: 0; background: rgba(255,255,255,.96); border-radius: .85rem; padding: .7rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem .9rem; flex-wrap: wrap; box-shadow: 0 4px 18px rgba(0,0,0,.2); pointer-events: auto; }
 .rs-nocam b { font-size: 1.1rem; }
