@@ -31,7 +31,8 @@ const stand = (b, a, k, t, wide = 1) => {
   const ankle = [0, 0], knee = go(ankle, b.shank, a), hip = go(knee, b.thigh * wide, a - (180 - k)), shoulder = go(hip, b.trunk, t);
   return { ankle, knee, hip, shoulder };
 };
-const mark = (id, at, from, to) => ({ id, at, from, to });
+/* 角度標在哪個關節（at）、夾的是哪兩段（from、to）。lab：度數的字放哪裡（不給就放在弧線外面）；anchor：字靠哪一邊（start、middle、end） */
+const mark = (id, at, from, to, lab, anchor = 'start') => ({ id, at, from, to, ...(lab ? { lab, anchor } : {}) });
 const trunkMark = (id, j) => mark(id, j.hip, [j.hip[0], j.hip[1] + 10], j.shoulder);
 /* 手往下拿著槓：槓在腳掌中間的正上方；手一樣長，太低的話手就打直 */
 const hang = (b, j) => { const s = j.shoulder, r = b.upper + b.fore, x = MID * b.foot + 4, d = Math.min(Math.abs(s[0] - x), r * 0.9), hand = [x, s[1] - Math.sqrt(r * r - d * d)]; return { hand, elbow: go(s, b.upper, Math.atan2(hand[0] - s[0], hand[1] - s[1]) / RAD) }; };
@@ -158,7 +159,7 @@ export const POSES = {
     const q = { hand: [0, 0], elbow: [0, b.fore] }; q.shoulder = go(q.elbow, b.upper, 115); q.hip = go(q.shoulder, b.trunk, -143); q.knee = go(q.hip, b.thigh, 180); q.ankle = go(q.knee, b.shank, -120);
     const dy = 10 - q.ankle[1]; for (const k in q) q[k] = [q[k][0], q[k][1] + dy];
     return { ...q, foot: go(q.ankle, 10, -170), limbs: [{ pts: [[-25, dy - 2.5], [32, dy - 2.5]], w: 3, cls: 'ps-ink' }], ropes: [[[-22, dy - 2.5], [-22, 0]], [[29, dy - 2.5], [29, 0]]],
-      marks: [mark('elbow', q.elbow, q.hand, q.shoulder)] };
+      marks: [mark('elbow', q.elbow, q.hand, q.shoulder, [q.elbow[0] - 9, q.elbow[1] - 15], 'end')] };
   },
   'bench-dip'(b) {
     const hand = [-6, 43], elbow = [-6, 43 + b.fore], shoulder = [-6, elbow[1] + b.upper], hip = go(shoulder, b.trunk, 172), L = b.thigh + b.shank, ankle = [hip[0] + Math.sqrt(L * L - (hip[1] - 3) ** 2), 3];
@@ -175,7 +176,7 @@ export const POSES = {
   },
   'triceps-pushdown'(b) {
     const j = tall(b), a = arm(b, j.shoulder, 178, 172), hand2 = go(a.elbow, b.fore, 55);
-    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, ropes: [[hand2, [hand2[0] + 5, j.shoulder[1] + 40]]], marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowStart', a.elbow, j.shoulder, hand2)] };
+    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, ropes: [[hand2, [hand2[0] + 5, j.shoulder[1] + 40]]], marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowStart', a.elbow, j.shoulder, hand2, [hand2[0] + 11, hand2[1] + 6])] };
   },
   'triceps-extension'(b) {
     const j = tall(b), a = arm(b, j.shoulder, 8, 14), hand2 = go(a.elbow, b.fore, -110);
@@ -198,7 +199,7 @@ export const POSES = {
   'face-pull'(b) { const j = tall(b), a = arm(b, j.shoulder, 78, -20, .9); return { ...j, ...a, ropes: [[a.hand, [a.hand[0] + 75, a.hand[1] + 4]]], marks: [] }; },
   'biceps-curl'(b) {
     const j = tall(b), a = arm(b, j.shoulder, 180, 170), hand2 = go(a.elbow, b.fore, 38);
-    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowTop', a.elbow, j.shoulder, hand2)] };
+    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowTop', a.elbow, j.shoulder, hand2, [hand2[0] + 7, hand2[1] + 1])] };
   },
 
   /* 核心 */

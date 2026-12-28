@@ -1,4 +1,4 @@
-// 動作頁的「標準」分頁和「我的身材」：58 類動作都有姿勢圖、標準、出處；沒有標準的動作還是三個分頁；身材存在跟著帳號走的設定裡。
+// 動作頁的「標準」分頁和「我的身材」：58 類動作都有姿勢圖（每一段分開、關節有圓點）、標準、出處；沒有標準的動作還是三個分頁；身材存在跟著帳號走的設定裡。
 //   node test/web/std.js      OUT_DIR=截圖放哪裡
 const path = require('path');
 const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js'); const { serve } = require('./lib/serve.js');
@@ -23,6 +23,11 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   const all = await P.ev(async ids => { const out = {}; for (const id of ids) { await __go('s-' + id); const svg = document.querySelector('#exp-std svg'); out[id] = { ...__std(), shapes: svg ? svg.querySelectorAll('line, circle').length : 0, bad: /NaN|undefined|Infinity/.test(document.querySelector('#exp-std').innerHTML), checks: STD.MOVES.find(m => m.id === id).checks.length }; } return out; }, ids);
   check('A1 58 類動作都有「標準」分頁：姿勢圖、每一項標準；有教學重點的都有出處的連結', ids.length === 58 && ids.every(i => all[i].shapes > 5 && !all[i].bad && all[i].rows.length === all[i].checks && all[i].rows.length + all[i].tips > 0 && (all[i].links.length > 0 || !all[i].tips) && all[i].links.every(l => l.startsWith('https://'))), Object.fromEntries(ids.filter(i => !(all[i].shapes > 5 && !all[i].bad && all[i].rows.length === all[i].checks)).map(i => [i, all[i]])));
+  const fig = await P.ev(ids => { const same = (a, b) => ['x1', 'y1', 'x2', 'y2'].every(k => a.getAttribute(k) === b.getAttribute(k)), out = {};
+    for (const id of ids) { const v = poseSvg(STD.MOVES.find(m => m.id === id), STD.GENERAL), parts = [...v.querySelectorAll('line.ps-b, line.ps-b2, line.ps-arm')];
+      out[id] = [parts.length, parts.filter(l => l.previousElementSibling && l.previousElementSibling.matches('.ps-h') && same(l, l.previousElementSibling)).length, v.querySelectorAll('.ps-j, .ps-j2').length]; }
+    return out; }, ids);
+  check('A4 姿勢圖：身體每一段底下都先畫一圈底色（跟別段接著、疊著都分得開），每張圖至少三個關節圓點', ids.every(i => fig[i][0] > 3 && fig[i][0] === fig[i][1] && fig[i][2] >= 3), Object.fromEntries(ids.filter(i => !(fig[i][0] > 3 && fig[i][0] === fig[i][1] && fig[i][2] >= 3)).map(i => [i, fig[i]])));
   const more = await P.ev(async () => { const out = {}; for (const id of ['single-leg-stand', 'close-grip-bench', 'lat-pulldown', 'floor-press']) { await __go('s-' + id); out[id] = __std().rows; } S.settings.build = '46,41,47,40,33'; await __go('s-close-grip-bench'); await __btn('我的身材'); out.mine = __std().rows; stdMe.clear(); S.settings.build = ''; return out; });
   check('A3 新的單位和握距：單腳站寫秒、窄握臥推和滑輪下拉照肩寬算、沒有研究的地板臥推只寫動作的定義', eq(more, { 'single-leg-stand': [['站多久', '≥ 10 秒', '參考']], 'close-grip-bench': [['握距是肩寬的', '0.95–1 倍', '參考']], 'lat-pulldown': [['握距是肩寬的', '1–2 倍', '參考']], 'floor-press': [['最低點・上臂碰到地板', '有做到', '參考']], mine: [['握距', '38–40 公分', '參考']] }), more);
   const none = await P.ev(async () => { await __go('s-none'); return [...document.querySelectorAll('.ex-tabs .rtab')].map(b => b.firstChild.textContent); });
@@ -30,8 +35,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   const gen = await P.ev(async () => { await __go('s-squat'); return __std(); });
   check('B1 深蹲一般身材：膝蓋 ≤ 90° 打分數、上身前傾約 38° 是估計，圖上也是 38°', eq(gen.rows, [['蹲到底・膝蓋', '≤ 90°', '打分數'], ['蹲到底・上身前傾', '≈ 38°', '估計']]) && gen.marks.includes('38°') && eq(gen.on, ['true', 'false', null]), gen);
-  const first = await P.ev(async () => { await __btn('我的身材'); const t = document.querySelector('.modal h2').textContent, n = document.querySelectorAll('.modal .stepper').length; const i = document.querySelectorAll('.modal .st-in'); [46, 41, 47, 40, 33].forEach((v, k) => { i[k].value = v; i[k].dispatchEvent(new Event('change')); }); await __btn('儲存'); return { t, n, build: S.settings.build, ...__std() }; });
-  check('B2 還沒填過：按「我的身材」先跳出五個數字；存好了就照自己的身材重畫，上身比較前傾', first.t === '我的身材' && first.n === 5 && first.build === '46,41,47,40,33' && first.rows[1][1] === '≈ 56°' && first.marks.includes('56°') && first.on[1] === 'true', first);
+  const first = await P.ev(async () => { await __btn('我的身材'); const t = document.querySelector('.modal h2').textContent, n = document.querySelectorAll('.modal .stepper').length, pins = document.querySelectorAll('.modal .bd-fig .ps-j').length; const i = document.querySelectorAll('.modal .st-in'); [46, 41, 47, 40, 33].forEach((v, k) => { i[k].value = v; i[k].dispatchEvent(new Event('change')); }); await __btn('儲存'); return { t, n, pins, build: S.settings.build, ...__std() }; });
+  check('B2 還沒填過：按「我的身材」先跳出五個數字和一個小人（肩、肘、髖、膝、踝各兩個圓點）；存好了就照自己的身材重畫，上身比較前傾', first.t === '我的身材' && first.n === 5 && first.pins === 10 && first.build === '46,41,47,40,33' && first.rows[1][1] === '≈ 56°' && first.marks.includes('56°') && first.on[1] === 'true', first);
   const bench = await P.ev(async () => { await __go('s-bench-press'); const a = __std().rows; await __btn('我的身材'); return [a, __std().rows, !!document.querySelector('.modal')]; });
   check('B3 臥推：一般身材寫肩寬的 1–1.5 倍，我的身材寫 40–60 公分；填過了就不再問', eq(bench, [[['握距是肩寬的', '1–1.5 倍', '參考']], [['握距', '40–60 公分', '參考']], false]), bench);
   const cancel = await P.ev(async () => { await __btn('改身材'); document.querySelectorAll('.modal .st-btn')[1].click(); await __btn('取消'); return S.settings.build; });
