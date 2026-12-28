@@ -7,6 +7,18 @@ const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('.
 const { SITE_DIR } = prepare(); const OUT = outDir('game');
 const FILE = path.join(SITE_DIR, '運動筆記.html');
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
+// 截圖上那幾個位置（CSS px）的顏色。畫布上有畫不代表看得到（前鏡頭的影片曾經整個蓋在畫布上面），所以要看真的畫出來的畫面
+const pixels = async (p, pts) => {
+  const r = await p.send('Page.captureScreenshot', { format: 'png' });
+  return p.ev(async (b64, pts) => {
+    const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const k = im.width / innerWidth;
+    return pts.map(([x, y]) => [...g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3));
+  }, r.result.data, pts);
+};
+const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
 
 const HELP = () => {
   const q = s => document.querySelector(s);
@@ -17,7 +29,7 @@ const HELP = () => {
   md.enumerateDevices = async () => { const ds = await en(); const v = ds.find(d => d.kind === 'videoinput'); return v ? [...ds, { kind: 'videoinput', deviceId: 'back', label: 'back', groupId: 'b' }] : ds; };
   md.getUserMedia = c => { const v = c && c.video && typeof c.video === 'object' ? { ...c.video } : c.video; window.__gums.push(v && v.facingMode ? v.facingMode.ideal : null); return gum({ ...c, video: v }); };
   /* 一個站著的人（點是影片的 0–1）：knee 膝蓋的角度、lift 整個人往上（跳）、jack 手舉起來腳張開 */
-  window.__body = ({ knee = 175, lift = 0, jack = false, step = 0 } = {}, ar) => {
+  window.__body = ({ knee = 175, lift = 0, jack = false, step = 0, hk = 0 } = {}, ar) => {
     const v = q('.gm video'); ar = ar || (v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9);
     const P = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
     const put = (i, x, y) => { P[i] = { x, y: y - lift, visibility: 0.99 }; };
@@ -26,6 +38,7 @@ const HELP = () => {
       const kn = { x: 0.5 + dx, y: 0.7 };
       const up = (step === 1 && k === 0) || (step === -1 && k === 1) ? 0.05 : 0;   // 超慢跑：這一隻腳抬起來
       put(25 + k, kn.x, kn.y - up); put(27 + k, jack ? 0.5 + dx * 3.5 : kn.x, kn.y + L - up);
+      if ((hk === 1 && k === 0) || (hk === -1 && k === 1)) { put(25 + k, kn.x + 0.08, kn.y - 0.16); put(27 + k, kn.x + 0.08, kn.y - 0.02); }   // 高抬腿：這一隻膝蓋抬到髖那麼高
       const hip = { x: kn.x - L * Math.sin(th) / ar, y: kn.y + L * Math.cos(th) };
       put(23 + k, hip.x, hip.y); put(11 + k, hip.x, hip.y - 0.24); put(13 + k, hip.x + dx, hip.y - (jack ? 0.32 : 0.12));
       put(15 + k, hip.x + dx * (jack ? 2.5 : 1.3), hip.y + (jack ? -0.42 : 0)); put(19 + k, P[15 + k].x, P[15 + k].y + lift);
@@ -72,6 +85,43 @@ const HELP = () => {
   });
   check('J2 slow jog: alternating feet count a step per switch (8 switches = 7 steps), standing counts none; phone motion counts each landing (17 in 6 s, about 171 steps/min), holding still counts none',
     r.cam === 7 && r.still === 0 && r.mot === 17 && r.cad >= 165 && r.cad <= 180 && r.calm === 0, r);
+  r = await ev(() => {
+    /* 站著的人，再把髖（連肩膀）、膝蓋、腳踝在畫面上往下（正）或往上（負）移；每個姿勢連續 4 格（一格 0.1 秒） */
+    const pose = (o = {}) => { const P = __body({}, 16 / 9), mv = (i, dy) => { P[i] = { ...P[i], y: P[i].y + (dy || 0) }; };
+      for (const i of [11, 12, 23, 24]) mv(i, o.hip); mv(25, o.kL); mv(26, o.kR); mv(27, o.aL); mv(28, o.aR); return P; };
+    const run = (c, seq) => { let t = 0; for (const o of seq) for (let i = 0; i < 4; i++) c.push(pose(o), t += 100, 16 / 9); return c.reps; };
+    const S = {}, SIDE = { hip: 0.11 }, FRONT = { hip: 0.15, aL: 0.15, aR: -0.01, kL: 0.1 }, DIP = { hip: 0.03 }, HOP = { hip: -0.03, kL: -0.03, kR: -0.03, aL: -0.03, aR: -0.03 };
+    const KL = { kL: -0.16, aL: -0.16 }, KR = { kR: -0.16, aR: -0.16 }, STL = { kL: -0.05, aL: -0.05 }, STR = { kR: -0.05, aR: -0.05 };
+    const P0 = pose(), leg = (P0[27].y + P0[28].y) / 2 - (P0[23].y + P0[24].y) / 2;
+    return {
+      leg: +leg.toFixed(3),
+      side: run(lungeCounter(), [S, SIDE, S, SIDE, S, SIDE, S]), front: run(lungeCounter(), [S, FRONT, S, FRONT, S]),
+      lungeKnees: run(lungeCounter(), [S, KL, S, KR, S, KL, S, KR, S]), lungeSmall: run(lungeCounter(), [S, DIP, S, DIP, S, HOP, S, HOP, S]),
+      knees: run(kneeCounter(), [S, KL, S, KR, S, KL, KL, S, KR, S]), steps: run(kneeCounter(), [S, STL, S, STR, S, STL, S, STR, S]), kneeLunge: run(kneeCounter(), [S, SIDE, S, FRONT, S, SIDE, S]),
+    };
+  });
+  check('J3 lunge: the hips dropping toward the floor and back counts one, from the side (3) and facing the camera with the front foot lower in the picture (2); lifted knees, a small dip and hops count none',
+    r.side === 3 && r.front === 2 && r.lungeKnees === 0 && r.lungeSmall === 0, r);
+  check('J4 high knees: each knee lifted well above where it stands counts one (4, holding it up counts once); small steps and lunges count none',
+    r.knees === 4 && r.steps === 0 && r.kneeLunge === 0, r);
+  r = await ev(async () => {
+    /* 節拍聲的排法：假的 AudioContext，時間自己撥 */
+    const real = window.AudioContext; let now = 0, live = 0; const made = [];
+    window.AudioContext = function () { return { get currentTime() { return now; }, state: 'running', resume: () => Promise.resolve(), close: () => Promise.resolve(), destination: {},
+      createGain: () => ({ gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() { live++; }, disconnect() { live--; } }),
+      createOscillator: () => ({ frequency: {}, connect() {}, start: t => made.push(+t.toFixed(3)), stop() {} }) }; };
+    const b = beatMaker(180); b.start();
+    const first = made.slice(); now = 5; await __t.sleep(250);
+    const later = made.slice(first.length); b.stop(); const n = made.length; now = 7; await __t.sleep(250);
+    const res = { first, later, on: b.on, after: made.length - n };
+    b.close(); window.AudioContext = real;
+    const was = { sound: S.settings.sound, has: 'jogBeat' in S.settings, beat: S.settings.jogBeat };
+    delete S.settings.jogBeat; S.settings.sound = false; res.quiet = jogBeatOn(); S.settings.jogBeat = true; res.asked = jogBeatOn(); delete S.settings.jogBeat; S.settings.sound = true; res.dflt = jogBeatOn();
+    S.settings.sound = was.sound; if (was.has) S.settings.jogBeat = was.beat; else delete S.settings.jogBeat;
+    return res;
+  });
+  check('S6 the beat is laid out on the audio clock a third of a second apart, about 0.8 s ahead; beats missed while the page was busy are skipped without shifting the grid; off stops laying out more; with 提示音 off the beat starts off unless its button was pressed',
+    JSON.stringify(r.first) === '[0.05,0.383,0.717]' && r.later.length === 3 && r.later[0] >= 5 && r.later[0] < 5.34 && Math.abs(((r.later[0] - 0.05) * 3) % 1 - 0.5) > 0.49 && !r.on && r.after === 0 && r.quiet === false && r.asked === true && r.dflt === true, r);
   check('J1 jumping jacks: arms up and feet apart then back counts one (3 cycles = 3); staying open or never opening counts nothing', j1.three === 3 && j1.open === 0 && j1.none === 0, j1);
 
   // ---------- 2. 遊戲頁 ----------
@@ -84,8 +134,8 @@ const HELP = () => {
   });
   check('L1 the side menu has "遊戲" right after "紀錄"; the page lists 打氣球, 躲橫桿, 60 秒挑戰 with their best (0 to start) and a start link each',
     r.tab === '遊戲' && r.on && r.after === 'stats' && JSON.stringify(r.cards) === JSON.stringify([['打氣球', '最高 0 分', '#/game/balloon'], ['躲橫桿', '最高 0 分', '#/game/bar'], ['60 秒挑戰', '最高 0 下', '#/game/race/squat'], ['超慢跑', '最多 0 步', '#/game/jog/cam']]) && r.over === 0, r);
-  check('L4 超慢跑 picks how to count steps (鏡頭 | 手機感應) and the time (5 | 10 | 20 | 30 分鐘, 10 picked)', JSON.stringify(r.kinds.slice(3)) === JSON.stringify([['鏡頭', 'true'], ['手機感應', 'false'], ['5 分鐘', 'false'], ['10 分鐘', 'true'], ['20 分鐘', 'false'], ['30 分鐘', 'false']]), r.kinds);
-  check('L2 60 秒挑戰 picks the exercise: 深蹲 (picked), 伏地挺身, 開合跳', JSON.stringify(r.kinds.slice(0, 3)) === JSON.stringify([['深蹲', 'true'], ['伏地挺身', 'false'], ['開合跳', 'false']]), r.kinds);
+  check('L4 超慢跑 picks how to count steps (鏡頭 | 手機感應) and the time (5 | 10 | 20 | 30 分鐘, 10 picked)', JSON.stringify(r.kinds.slice(5)) === JSON.stringify([['鏡頭', 'true'], ['手機感應', 'false'], ['5 分鐘', 'false'], ['10 分鐘', 'true'], ['20 分鐘', 'false'], ['30 分鐘', 'false']]), r.kinds);
+  check('L2 60 秒挑戰 picks the exercise: 深蹲 (picked), 伏地挺身, 開合跳, 弓箭步, 高抬腿', JSON.stringify(r.kinds.slice(0, 5)) === JSON.stringify([['深蹲', 'true'], ['伏地挺身', 'false'], ['開合跳', 'false'], ['弓箭步', 'false'], ['高抬腿', 'false']]), r.kinds);
   await p.shot(path.join(OUT, 'list-1728.png'));
   r = await ev(async () => { [...document.querySelectorAll('#main .gm-k')][2].click(); await __t.until(() => document.querySelector('#main .gm-k.on') && document.querySelector('#main .gm-k.on').textContent === '開合跳', 3000);
     return document.querySelector('#main .gm-list .room-card:nth-child(3) .gm-go').getAttribute('href'); });
@@ -103,8 +153,13 @@ const HELP = () => {
   await p.shot(path.join(OUT, 'ready-1728.png'));
   r = await ev(async () => { window.__pose = __body(); await __t.sleep(300); return __gm(); });
   check('B2 a whole body in view: the chip turns green "看到了" and the skeleton is drawn', r.chip === '看到了' && r.chipOk && r.ink > 20, r);
+  const JOINTS = () => ({ pts: [11, 12, 23, 24].map(i => __game.P(__pose[i])), left: __game.P({ x: 0.25, y: 0.5 })[0], mid: innerWidth / 2 });
+  let j = await ev(JOINTS), px = await pixels(p, j.pts);
+  check('B2b own camera: the skeleton shows on screen on top of the mirrored camera picture (white dots at the shoulders and hips), and a point on the camera\'s left is drawn on the right', white(px) && j.left > j.mid, { px, j });
   r = await ev(async () => { const n = __gums.length; document.querySelector('.gm-flip2').click(); await __t.until(() => __gums.length > n && document.querySelector('.gm.back') && document.querySelector('.gm video').videoWidth, 8000); await __t.sleep(200); return { ...__gm(), asked: __gums.slice(n), kept: S.settings.camFacing }; });
   check('B3 "換鏡頭" reopens asking for the back camera, remembered on this device; the back camera is not mirrored', r.back && r.mirror === 'none' && r.asked[0] === 'environment' && r.kept === 'environment', r);
+  j = await ev(JOINTS); px = await pixels(p, j.pts);
+  check('B3b back camera: the skeleton shows on screen too, and a point on the camera\'s left stays on the left', white(px) && j.left < j.mid, { px, j });
   r = await ev(async () => { document.querySelector('.gm-start').click(); await __t.sleep(200); const c = __gm(); await __t.until(() => __game.state === 'play', 5000); await __t.sleep(100); return { c, p: __gm() }; });
   check('B4 開始 counts down 3-2-1 then plays: score, time, and round 換鏡頭 / 結束 buttons on top', r.c.state === 'count' && /^[123]$/.test(r.c.big) && r.p.state === 'play' && r.p.hud && r.p.flipHud && !r.p.foot && /^0:0[56]$/.test(r.p.t), r);
   r = await ev(async () => {
@@ -175,13 +230,21 @@ const HELP = () => {
     await __t.until(() => window.__game && __game.id === 'jog' && !document.querySelector('.gm-start').disabled && document.querySelector('.gm video').videoWidth, 8000);
     document.querySelector('.gm-start').click(); await __t.until(() => __game.state === 'play', 5000);
     for (let i = 0; i < 12; i++) { window.__pose = __body({ step: i % 2 ? -1 : 1 }); await __t.sleep(330); }
-    const mid = { ...__gm(), cad: document.querySelector('.gm-jog b').textContent, ok: !!document.querySelector('.gm-jog.ok'), sc: document.querySelector('.gm-sc').textContent };
+    const bb = document.querySelector('.gm-beatb');
+    const mid = { ...__gm(), cad: document.querySelector('.gm-jog b').textContent, ok: !!document.querySelector('.gm-jog.ok'), sc: document.querySelector('.gm-sc').textContent,
+      beat: { shown: !!bb && !bb.hidden, on: bb && bb.classList.contains('on'), pressed: bb && bb.getAttribute('aria-pressed'), playing: __game.beat.on, n: __game.beat.n } };
+    bb.click(); await __t.sleep(100);
+    mid.off = { setting: S.settings.jogBeat, playing: __game.beat.on, on: bb.classList.contains('on') };
+    bb.click(); await __t.sleep(100);
+    mid.again = { setting: S.settings.jogBeat, playing: __game.beat.on, on: bb.classList.contains('on') };
     window.__pose = __body();
     await __t.until(() => __game.state === 'end' && __game.saved, 8000);
     return { mid, g: __gm(), a: __acts().find(a => a.game.id === 'jog') };
   });
   check('S1 超慢跑 with the camera: alternating feet count steps; the steps top left, the cadence big at the bottom right, green near 180',
     r.mid.state === 'play' && r.mid.score === 11 && /^11步$/.test(r.mid.sc) && +r.mid.cad >= 165 && +r.mid.cad <= 195 && r.mid.ok, r.mid);
+  check('S5 超慢跑 plays a 180-a-minute beat (on by default, the round 節拍聲 button lit); tapping it stops the beat and remembers off, tapping again brings it back',
+    r.mid.beat.shown && r.mid.beat.on && r.mid.beat.pressed === 'true' && r.mid.beat.playing && r.mid.beat.n > 10 && r.mid.off.setting === false && !r.mid.off.playing && !r.mid.off.on && r.mid.again.setting === true && r.mid.again.playing && r.mid.again.on, { beat: r.mid.beat, off: r.mid.off, again: r.mid.again });
   check('S2 the result: steps, average cadence, how they were counted; saved as running with steps and avgCadence',
     /超慢跑 · 時間到/.test(r.g.end) && /平均步頻/.test(r.g.end) && /鏡頭/.test(r.g.end) && !/下/.test(r.g.end) && r.a && r.a.type === 'running' && r.a.steps === 11 && r.a.avgCadence > 0 && r.a.game.kind === 'cam' && r.a.game.score === 11, { end: r.g.end, a: r.a });
   r = await ev(async () => {

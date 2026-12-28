@@ -1,0 +1,59 @@
+{
+ "id": "bulgarian-split-squat",
+ "order": 16,
+ "zh": "保加利亞分腿蹲",
+ "en": "Bulgarian split squat",
+ "keys": [
+  "ex_486283395b"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "knee",
+   "zh": "蹲到底・前腳膝蓋",
+   "at": "low",
+   "unit": "deg",
+   "max": 90,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "mackey2021",
+     "says": "規定蹲到膝蓋彎約 90°；實際平均彎 96°，也就是夾角 84°"
+    },
+    {
+     "src": "arakawa2025",
+     "says": "規定前腳大腿蹲到平行地面"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "後腳墊在大約膝蓋高的椅子上。",
+   "refs": [
+    {
+     "src": "mackey2021",
+     "says": "後腳放在和髕骨一樣高的箱子上"
+    },
+    {
+     "src": "arakawa2025",
+     "says": "用 40 公分的箱子"
+    }
+   ]
+  },
+  {
+   "zh": "和背蹲舉比，膝蓋彎得比較少、髖出的力比例比較高。",
+   "refs": [
+    {
+     "src": "mackey2021",
+     "says": "膝蓋平均彎 96°，背蹲舉 105°；髖和腳踝的角度差不多"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "前後腳該離多遠沒有定論，Arakawa 2025 只比了腿長的 100% 和 130%。",
+  "後腳墊多高最好，沒有研究比較。"
+ ]
+}

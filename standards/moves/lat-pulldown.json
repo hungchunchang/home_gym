@@ -1,0 +1,69 @@
+{
+ "id": "lat-pulldown",
+ "order": 39,
+ "zh": "滑輪下拉",
+ "en": "Lat pulldown",
+ "keys": [
+  "ex_887ad5d6e8"
+ ],
+ "camera": null,
+ "checks": [
+  {
+   "id": "grip",
+   "zh": "握距是肩寬的",
+   "at": "setup",
+   "unit": "ratio",
+   "min": 1,
+   "max": 2,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "buonsenso2025",
+     "says": "肩寬的 1 倍和 1.5 倍，背闊肌活動沒有差別"
+    },
+    {
+     "src": "andersen2014",
+     "says": "1 倍、1.5 倍、2 倍的背闊肌活動差不多；2 倍能拉的重量稍微少一點"
+    }
+   ],
+   "personal": {
+    "fn": "pulldownGrip",
+    "inputs": [
+     "shoulders"
+    ],
+    "ok": true,
+    "why": "肩寬直接乘以研究用的比例",
+    "zh": "握距"
+   }
+  }
+ ],
+ "teach": [
+  {
+   "zh": "握寬握窄、正手反手，背闊肌的用力都差不多，選順手的。",
+   "refs": [
+    {
+     "src": "buonsenso2025",
+     "says": "40 位男性、七種握法，背闊肌活動沒有顯著差別"
+    },
+    {
+     "src": "lehman2004",
+     "says": "寬握 26%、反握 22% 最大用力，差別很小"
+    }
+   ]
+  },
+  {
+   "zh": "上身往後躺會多用到後三角肌。",
+   "refs": [
+    {
+     "src": "buonsenso2025",
+     "says": "寬握正手、上身後仰 30° 時後三角肌活動較高"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "槓要拉到多低（下巴或胸口）沒有讀到比較。",
+  "Andersen 2014 只讀到摘要。"
+ ]
+}

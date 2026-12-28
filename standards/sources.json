@@ -198,5 +198,469 @@
   "url": "https://doi.org/10.1080/14763141.2014.942355",
   "read": "abstract",
   "about": "19 人，四種棒式"
+ },
+ "mckenzie2022a": {
+  "authors": "McKenzie et al.",
+  "year": 2022,
+  "title": "Bench, Bar, and Ring Dips: Do Kinematics and Muscle Activity Differ?",
+  "url": "https://doi.org/10.3390/ijerph192013211",
+  "read": "full",
+  "about": "13 位有經驗的男性，深度自己選"
+ },
+ "mckenzie2022b": {
+  "authors": "McKenzie et al.",
+  "year": 2022,
+  "title": "Fatigue Increases Muscle Activations but Does Not Change Maximal Joint Angles during the Bar Dip",
+  "url": "https://doi.org/10.3390/ijerph192114390",
+  "read": "full",
+  "about": "15 位男性做雙槓撐體到力竭，深度自己選"
+ },
+ "ebben2011": {
+  "authors": "Ebben et al.",
+  "year": 2011,
+  "title": "Kinetic Analysis of Several Variations of Push-Ups",
+  "url": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4457",
+  "read": "full",
+  "about": "23 人、六種伏地挺身的地面反作用力；讀的是研討會論文，同一個研究後來刊在 J Strength Cond Res 2011"
+ },
+ "mier2014": {
+  "authors": "Mier et al.",
+  "year": 2014,
+  "title": "Differences between men and women in percentage of body weight supported during push-up exercise",
+  "url": "https://doi.org/10.70252/TGVX7403",
+  "read": "abstract",
+  "about": "37 位男女，標準和跪姿伏地挺身"
+ },
+ "lockie2017": {
+  "authors": "Lockie et al.",
+  "year": 2017,
+  "title": "An Investigation of the Mechanics and Sticking Region of a One-Repetition Maximum Close-Grip Bench Press versus the Traditional Bench Press",
+  "url": "https://doi.org/10.3390/sports5030046",
+  "read": "full",
+  "about": "27 位有訓練的人（21 男 6 女）"
+ },
+ "saeterbakken2017": {
+  "authors": "Saeterbakken et al.",
+  "year": 2017,
+  "title": "The Effects of Bench Press Variations in Competitive Athletes on Muscle Activity and Performance",
+  "url": "https://doi.org/10.1515/hukin-2017-0047",
+  "read": "full",
+  "about": "12 位臥推選手，三種握距"
+ },
+ "solstad2020": {
+  "authors": "Solstad et al.",
+  "year": 2020,
+  "title": "A Comparison of Muscle Activation between Barbell Bench Press and Dumbbell Flyes in Resistance-Trained Males",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/",
+  "read": "full",
+  "about": "17 位有訓練的男性"
+ },
+ "coratella2020": {
+  "authors": "Coratella et al.",
+  "year": 2020,
+  "title": "An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders",
+  "url": "https://doi.org/10.3390/ijerph17176015",
+  "read": "full",
+  "about": "10 位健美選手"
+ },
+ "nakamura2016": {
+  "authors": "Nakamura et al.",
+  "year": 2016,
+  "title": "Electromyographic Activity of Scapular Muscle Control in Free-Motion Exercise",
+  "url": "https://doi.org/10.4085/1062-6050-51.4.10",
+  "read": "full",
+  "about": "15 位男性；動作是手肘彎著往後拉並夾肩胛骨，不是面拉"
+ },
+ "lehman2004": {
+  "authors": "Lehman et al.",
+  "year": 2004,
+  "title": "Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study",
+  "url": "https://doi.org/10.1186/1476-5918-3-4",
+  "read": "full",
+  "about": "12 位男性，量的是停在定點時的肌肉活動"
+ },
+ "buonsenso2025": {
+  "authors": "Buonsenso et al.",
+  "year": 2025,
+  "title": "Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation",
+  "url": "https://doi.org/10.3390/jfmk10030345",
+  "read": "full",
+  "about": "40 位男性，七種握法"
+ },
+ "andersen2014": {
+  "authors": "Andersen et al.",
+  "year": 2014,
+  "title": "Effects of Grip Width on Muscle Strength and Activation in the Lat Pull-Down",
+  "url": "https://doi.org/10.1097/JSC.0000000000000232",
+  "read": "abstract",
+  "about": "15 位男性，三種握距"
+ },
+ "edelburg2017": {
+  "authors": "Edelburg",
+  "year": 2017,
+  "title": "Electromyographic analysis of the back muscles during various back exercises",
+  "url": "https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download",
+  "read": "full",
+  "about": "碩士論文（沒有經過期刊審查）；19 位有訓練的男性，八種背部動作"
+ },
+ "yoshioka2014": {
+  "authors": "Yoshioka et al.",
+  "year": 2014,
+  "title": "Peak hip and knee joint moments during a sit-to-stand movement are invariant to the change of seat height within the range of low to normal seat height",
+  "url": "https://doi.org/10.1186/1475-925X-13-27",
+  "read": "full",
+  "about": "8 位年輕人，椅子 10–60 公分"
+ },
+ "tsekoura2020": {
+  "authors": "Tsekoura et al.",
+  "year": 2020,
+  "title": "What is most appropriate number of repetitions of the sit-to-stand test in older adults: a reliability study",
+  "url": "https://doi.org/10.22540/JFSF-05-109",
+  "read": "full",
+  "about": "年長者的坐到站測驗"
+ },
+ "bohannon2010": {
+  "authors": "Bohannon et al.",
+  "year": 2010,
+  "title": "Sit-to-stand test: Performance and determinants across the age-span",
+  "url": "https://doi.org/10.3233/IES-2010-0389",
+  "read": "full",
+  "about": "14–85 歲，五次坐到站"
+ },
+ "otago2024": {
+  "authors": "CDC & UNC",
+  "year": 2024,
+  "title": "Tools to Implement the Otago Exercise Program: A Program to Reduce Falls",
+  "url": "https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf",
+  "read": "full",
+  "about": "給年長者防跌的居家運動手冊，不是研究"
+ },
+ "wiles2018": {
+  "authors": "Wiles et al.",
+  "year": 2018,
+  "title": "The safety of isometric exercise: Rethinking the exercise prescription paradigm for those with stage 1 hypertension",
+  "url": "https://doi.org/10.1097/MD.0000000000010105",
+  "read": "full",
+  "about": "26 位第一期高血壓的男性，靠牆坐"
+ },
+ "mackey2021": {
+  "authors": "Mackey & Riemann",
+  "year": 2021,
+  "title": "Biomechanical Differences Between the Bulgarian Split-Squat and Back Squat",
+  "url": "https://doi.org/10.70252/CIYT8956",
+  "read": "full",
+  "about": "20 位有訓練的男性"
+ },
+ "wang2003": {
+  "authors": "Wang et al.",
+  "year": 2003,
+  "title": "Lower-extremity biomechanics during forward and lateral stepping activities in older adults",
+  "url": "https://doi.org/10.1016/s0268-0033(02)00204-8",
+  "read": "full",
+  "about": "21 位 70–85 歲的人，21 公分的階"
+ },
+ "boren2011": {
+  "authors": "Boren et al.",
+  "year": 2011,
+  "title": "Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/",
+  "read": "full",
+  "about": "24 位健康的人，量臀中肌和臀大肌"
+ },
+ "martinfuentes2020a": {
+  "authors": "Martín-Fuentes et al.",
+  "year": 2020,
+  "title": "Evaluation of the Lower Limb Muscles' Electromyographic Activity during the Leg Press Exercise and Its Variants: A Systematic Review",
+  "url": "https://doi.org/10.3390/ijerph17134626",
+  "read": "full",
+  "about": "腿推的系統性回顧"
+ },
+ "maeo2021": {
+  "authors": "Maeo et al.",
+  "year": 2021,
+  "title": "Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths",
+  "url": "https://doi.org/10.1249/MSS.0000000000002523",
+  "read": "full",
+  "about": "坐姿和俯臥腿彎舉各練 12 週"
+ },
+ "larsen2024": {
+  "authors": "Larsen et al.",
+  "year": 2024,
+  "title": "The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise",
+  "url": "https://doi.org/10.51224/SRXIV.407",
+  "read": "full",
+  "about": "22 位沒練過的男性；讀的是預印本，後來刊在 J Sports Sci"
+ },
+ "kinoshita2023": {
+  "authors": "Kinoshita et al.",
+  "year": 2023,
+  "title": "Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training",
+  "url": "https://doi.org/10.3389/fphys.2023.1272106",
+  "read": "full",
+  "about": "14 位沒練過的人，站姿和坐姿提踵各練 12 週"
+ },
+ "kassiano2023": {
+  "authors": "Kassiano et al.",
+  "year": 2023,
+  "title": "Greater Gastrocnemius Muscle Hypertrophy After Partial Range of Motion Training Performed at Long Muscle Lengths",
+  "url": "https://doi.org/10.1519/JSC.0000000000004460",
+  "read": "abstract",
+  "about": "42 位年輕女性練 8 週"
+ },
+ "swinton2011": {
+  "authors": "Swinton et al.",
+  "year": 2011,
+  "title": "A Biomechanical Analysis of Straight and Hexagonal Barbell Deadlifts Using Submaximal Loads",
+  "url": "https://doi.org/10.1519/JSC.0b013e3181e73f87",
+  "read": "full",
+  "about": "19 位健力選手"
+ },
+ "lake2017": {
+  "authors": "Lake et al.",
+  "year": 2017,
+  "title": "Effect of a Hexagonal Barbell on the Mechanical Demand of Deadlift Performance",
+  "url": "https://doi.org/10.3390/sports5040082",
+  "read": "full",
+  "about": "11 位有訓練的男性"
+ },
+ "martinfuentes2020b": {
+  "authors": "Martín-Fuentes et al.",
+  "year": 2020,
+  "title": "Electromyographic activity in deadlift exercise and its variants. A systematic review",
+  "url": "https://doi.org/10.1371/journal.pone.0229507",
+  "read": "full",
+  "about": "硬舉和變化的系統性回顧"
+ },
+ "coratella2022b": {
+  "authors": "Coratella et al.",
+  "year": 2022,
+  "title": "An Electromyographic Analysis of Romanian, Step-Romanian, and Stiff-Leg Deadlift: Implication for Resistance Training",
+  "url": "https://doi.org/10.3390/ijerph19031903",
+  "read": "full",
+  "about": "10 位健美選手"
+ },
+ "vigotsky2015": {
+  "authors": "Vigotsky et al.",
+  "year": 2015,
+  "title": "Effects of load on good morning kinematics and EMG activity",
+  "url": "https://doi.org/10.7717/peerj.708",
+  "read": "full",
+  "about": "15 位有訓練的男性，50–90% 最大重量"
+ },
+ "schellenberg2013": {
+  "authors": "Schellenberg et al.",
+  "year": 2013,
+  "title": "Kinetic and kinematic differences between deadlifts and goodmornings",
+  "url": "https://doi.org/10.1186/2052-1847-5-27",
+  "read": "full",
+  "about": "13 人，早安式用體重的 25%"
+ },
+ "mcgill2012": {
+  "authors": "McGill & Marshall",
+  "year": 2012,
+  "title": "Kettlebell Swing, Snatch, and Bottoms-Up Carry: Back and Hip Muscle Activation, Motion, and Low Back Loads",
+  "url": "https://doi.org/10.1519/JSC.0b013e31823a4063",
+  "read": "full",
+  "about": "7 位男性，16 公斤壺鈴"
+ },
+ "vangelder2015": {
+  "authors": "Van Gelder et al.",
+  "year": 2015,
+  "title": "EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/",
+  "read": "full",
+  "about": "19 位新手"
+ },
+ "ross2017": {
+  "authors": "Ross et al.",
+  "year": 2017,
+  "title": "External kinetics of the kettlebell snatch in amateur lifters",
+  "url": "https://doi.org/10.7717/peerj.3111",
+  "read": "full",
+  "about": "12 位男性，24 公斤做 6 分鐘"
+ },
+ "winwood2014": {
+  "authors": "Winwood et al.",
+  "year": 2014,
+  "title": "A Biomechanical Analysis of the Farmers Walk, and Comparison with the Deadlift and Unloaded Walk",
+  "url": "https://doi.org/10.1260/1747-9541.9.5.1127",
+  "read": "full",
+  "about": "6 位大力士選手"
+ },
+ "attarieh2025": {
+  "authors": "Attarieh et al.",
+  "year": 2025,
+  "title": "Comparison Between Shoulder Flexed and Extended Positions in Elbow Flexion Resistance Training on Regional Hypertrophy and Maximum Strength: Preacher versus Bayesian Cable Curls",
+  "url": "https://doi.org/10.1002/ejsc.12279",
+  "read": "full",
+  "about": "15 位男性練 10 週"
+ },
+ "pedrosa2023": {
+  "authors": "Pedrosa et al.",
+  "year": 2023,
+  "title": "Training in the Initial Range of Motion Promotes Greater Muscle Adaptations Than at Final in the Arm Curl",
+  "url": "https://doi.org/10.3390/sports11020039",
+  "read": "full",
+  "about": "19 位沒練過的女性練 8 週"
+ },
+ "maeo2022": {
+  "authors": "Maeo et al.",
+  "year": 2022,
+  "title": "Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position",
+  "url": "https://doi.org/10.1080/17461391.2022.2100279",
+  "read": "full",
+  "about": "21 人練 12 週，滑輪的手肘伸直"
+ },
+ "escamilla2016": {
+  "authors": "Escamilla et al.",
+  "year": 2016,
+  "title": "Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball",
+  "url": "https://doi.org/10.1177/1941738116653931",
+  "read": "full",
+  "about": "18 位健康成人，十種核心動作"
+ },
+ "brumitt2013": {
+  "authors": "Brumitt et al.",
+  "year": 2013,
+  "title": "Core Stabilization Exercise Prescription, Part I: Current Concepts in Assessment and Intervention",
+  "url": "https://doi.org/10.1177/1941738113502451",
+  "read": "full",
+  "about": "核心運動的整理文章"
+ },
+ "lehecka2017": {
+  "authors": "Lehecka et al.",
+  "year": 2017,
+  "title": "Building a better gluteal bridge: electromyographic analysis of hip muscle activity during modified single-leg bridges",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5534144/",
+  "read": "full",
+  "about": "26 位健康成人，單腳橋式"
+ },
+ "colonna2025": {
+  "authors": "Colonna et al.",
+  "year": 2025,
+  "title": "Supine Bridge Exercise: A Narrative Review of the Literature (Part I)",
+  "url": "https://doi.org/10.7759/cureus.80349",
+  "read": "full",
+  "about": "橋式的整理文章，不是系統性回顧"
+ },
+ "dafkou2021": {
+  "authors": "Dafkou et al.",
+  "year": 2021,
+  "title": "Lumbar Multifidus Muscle Thickness During Graded Quadruped And Prone Exercises",
+  "url": "https://doi.org/10.70252/PVLQ9812",
+  "read": "full",
+  "about": "21 位男性，用超音波量多裂肌"
+ },
+ "stevens2007": {
+  "authors": "Stevens et al.",
+  "year": 2007,
+  "title": "Electromyographic activity of trunk and hip muscles during stabilization exercises in four-point kneeling in healthy volunteers",
+  "url": "https://doi.org/10.1007/s00586-006-0181-1",
+  "read": "full",
+  "about": "30 位健康的人"
+ },
+ "kelly2016": {
+  "authors": "Kelly et al.",
+  "year": 2016,
+  "title": "Comparison of electromyographic activities of lumbar iliocostalis and lumbar multifidus muscles during stabilization exercises in prone, quadruped, and sitting positions",
+  "url": "https://doi.org/10.1589/jpts.28.2950",
+  "read": "full",
+  "about": "12 位健康的人"
+ },
+ "mcgill1998": {
+  "authors": "McGill",
+  "year": 1998,
+  "title": "Low Back Exercises: Evidence for Improving Exercise Regimens",
+  "url": "https://doi.org/10.1093/ptj/78.7.754",
+  "read": "full",
+  "about": "下背運動的整理文章，數字來自作者實驗室的研究"
+ },
+ "konrad2001": {
+  "authors": "Konrad et al.",
+  "year": 2001,
+  "title": "Neuromuscular Evaluation of Trunk-Training Exercises",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/",
+  "read": "full",
+  "about": "10 位成人"
+ },
+ "hildenbrand2004": {
+  "authors": "Hildenbrand & Noble",
+  "year": 2004,
+  "title": "Abdominal Muscle Activity While Performing Trunk-Flexion Exercises Using the Ab Roller, ABslide, FitBall, and Conventionally Performed Trunk Curls",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC385260/",
+  "read": "full",
+  "about": "比較幾種捲腹"
+ },
+ "yamane2019": {
+  "authors": "Yamane et al.",
+  "year": 2019,
+  "title": "Understanding the Muscle Activity Pattern of the Hip Flexors during Straight Leg Raising in Healthy Subjects",
+  "url": "https://doi.org/10.2490/prm.20190007",
+  "read": "full",
+  "about": "10 位男性"
+ },
+ "mcbeth2012": {
+  "authors": "McBeth et al.",
+  "year": 2012,
+  "title": "Hip Muscle Activity During 3 Side-Lying Hip-Strengthening Exercises in Distance Runners",
+  "url": "https://doi.org/10.4085/1062-6050-47.1.15",
+  "read": "full",
+  "about": "20 位跑者"
+ },
+ "distefano2009": {
+  "authors": "Distefano et al.",
+  "year": 2009,
+  "title": "Gluteal Muscle Activation During Common Therapeutic Exercises",
+  "url": "https://doi.org/10.2519/jospt.2009.2796",
+  "read": "abstract",
+  "about": "21 位健康的人，12 種動作"
+ },
+ "yun2017": {
+  "authors": "Yun et al.",
+  "year": 2017,
+  "title": "Changes in muscle activity of the abdominal muscles according to exercise method and speed during dead bug exercise",
+  "url": "https://doi.org/10.14474/ptrs.2017.6.1.1",
+  "read": "full",
+  "about": "30 位健康成人"
+ },
+ "springer2007": {
+  "authors": "Springer et al.",
+  "year": 2007,
+  "title": "Normative Values for the Unipedal Stance Test with Eyes Open and Closed",
+  "url": "https://doi.org/10.1519/00139143-200704000-00003",
+  "read": "full",
+  "about": "549 位 18 歲以上的人"
+ },
+ "rikli1999": {
+  "authors": "Rikli & Jones",
+  "year": 1999,
+  "title": "Development and Validation of a Functional Fitness Test for Community-Residing Older Adults",
+  "url": "https://doi.org/10.1123/japa.7.2.129",
+  "read": "secondary",
+  "about": "年長者體適能測驗（含 2 分鐘踏步）"
+ },
+ "bellissimo2022": {
+  "authors": "Bellissimo et al.",
+  "year": 2022,
+  "title": "The Acute Physiological and Perceptual Responses Between Bodyweight and Treadmill Running High-Intensity Interval Exercises",
+  "url": "https://doi.org/10.3389/fphys.2022.824154",
+  "read": "full",
+  "about": "12 位成人，徒手間歇和跑步機間歇"
+ },
+ "archila2021": {
+  "authors": "Archila et al.",
+  "year": 2021,
+  "title": "Simple Bodyweight Training Improves Cardiorespiratory Fitness With Minimal Time Commitment: A Contemporary Application of the 5BX Approach",
+  "url": "https://doi.org/10.70252/WEQD2681",
+  "read": "full",
+  "about": "少動的成人，每次 11 分鐘的徒手課表"
+ },
+ "mckay2005": {
+  "authors": "McKay et al.",
+  "year": 2005,
+  "title": "Ground reaction forces associated with an effective elementary school based jumping intervention",
+  "url": "https://doi.org/10.1136/bjsm.2003.008615",
+  "read": "abstract",
+  "about": "70 位 8–12 歲的小孩"
  }
 }

@@ -1,0 +1,27 @@
+{
+ "id": "floor-press",
+ "order": 31,
+ "zh": "地板臥推",
+ "en": "Floor press",
+ "keys": [
+  "ex_90c1d3848f"
+ ],
+ "camera": null,
+ "checks": [
+  {
+   "id": "arm",
+   "zh": "最低點・上臂碰到地板",
+   "at": "low",
+   "unit": "yes",
+   "min": 1,
+   "use": "show",
+   "basis": "definition",
+   "refs": [],
+   "note": "躺在地上推，上臂碰到地板就是最低點（動作的定義，沒有研究給度數）"
+  }
+ ],
+ "teach": [],
+ "gaps": [
+  "沒有找到研究地板臥推的文獻：行程比較短、能推多重、肌肉用力有沒有不同都還不知道。"
+ ]
+}

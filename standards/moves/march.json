@@ -1,0 +1,42 @@
+{
+ "id": "march",
+ "order": 55,
+ "zh": "原地踏步",
+ "en": "March in place",
+ "keys": [
+  "ex_b182017814"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "knee",
+   "zh": "膝蓋抬到大腿一半高",
+   "at": "top",
+   "unit": "yes",
+   "min": 1,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "rikli1999",
+     "says": "2 分鐘踏步測驗：膝蓋要抬到髕骨和骨盆上緣中間的高度才算一步"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "怕不穩可以扶著牆或桌子。",
+   "refs": [
+    {
+     "src": "rikli1999",
+     "says": "測驗允許扶牆或桌子"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "Rikli & Jones 1999 只讀到別人的整理。",
+  "2 分鐘踏幾步算好，這裡沒有放。"
+ ]
+}

@@ -13,8 +13,8 @@ export function pageData({ sources, moves }) {
   const used = m => [...new Set([...m.checks, ...(m.teach || [])].flatMap(x => (x.refs || []).map(r => r.src)))];
   return {
     moves: moves.map(m => ({
-      id: m.id, keys: m.keys || [],
-      checks: m.checks.map(c => ({ id: c.id, zh: c.zh, unit: c.unit, min: c.min, max: c.max, use: c.use, ...(c.personal ? { fn: c.personal.fn, ok: c.personal.ok, me: c.personal.zh } : {}) })),
+      id: m.id, keys: m.keys || [], ...(m.camera === 'front' ? { camera: 'front' } : {}),   // camera：鏡頭評分要從正面拍的（沒寫是側面）
+      checks: m.checks.map(c => ({ id: c.id, zh: c.zh, at: c.at, unit: c.unit, min: c.min, max: c.max, use: c.use, ...(c.personal ? { fn: c.personal.fn, ok: c.personal.ok, me: c.personal.zh } : {}) })),
       teach: (m.teach || []).map(t => t.zh), src: used(m),
     })),
     sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url }])),
@@ -22,7 +22,7 @@ export function pageData({ sources, moves }) {
 }
 export function blockText(data = load()) {
   const d = pageData(data), row = o => JSON.stringify(o);
-  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nreturn { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, angle, squatLean, splitStep, benchGrip };\n})();\n`;
+  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nreturn { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };\n})();\n`;
 }
 /* 網頁裡那一段的位置：從 const STD = 到它自己的 })(); */
 export function blockSpan(html) {

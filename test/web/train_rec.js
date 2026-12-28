@@ -1,4 +1,4 @@
-// 做的時候錄（「錄這一組」）和做完的心得：開始第 N 組旁邊的「錄這一組」（全新的動作是關的，之後每個動作記得上次的選擇）、做的時候左下角重點＋右下角鏡頭畫面（手機上整個框）、
+// 做的時候錄（「錄這一組」）和做完的心得：開始第 N 組旁邊的「錄這一組」（預設開著；每個動作都看同一個設定，關掉就都不錄）、做的時候左下角重點＋右下角鏡頭畫面（手機上整個框）、
 // 組間休息重播剛剛那一組（和上次比、慢動作、刪掉、留下）、最後一組做完先看剛剛那一段、有時間的動作也能錄、相機沒有打開、按錯了取消、一段最長的時間、
 // 完成頁「今天的心得」（影片＋文字）、紀錄頁的小相機和心得、三種寬度不會往旁邊多出來、大按鈕不會跳。
 // 直接用瀏覽器打開 SITE_DIR 裡的 運動筆記.html（沒有雲端）。相機和麥克風是 Chrome 假的那一組（不會碰到真的相機）；瀏覽器是靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
@@ -50,7 +50,7 @@ const HELP = () => {
   navigator.mediaDevices.getUserMedia = c => { window.__gum++; if (window.__deny) return Promise.reject(new DOMException('拒絕', 'NotAllowedError')); return g(c); };
 };
 const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
-  exercises: [{ id: 'rt_sq', name: '錄影測試坐站', bodyParts: ['腿'], cues: ['腳跟踩穩', '慢慢坐下', '膝蓋不要內夾', '第四點不會出現'] }, { id: 'rt_pl', name: '錄影測試平板', bodyParts: ['核心'], cues: ['身體一直線'] }],
+  exercises: [{ id: 'rt_sq', name: '錄影測試甲', bodyParts: ['腿'], cues: ['腳跟踩穩', '慢慢坐下', '膝蓋不要內夾', '第四點不會出現'] }, { id: 'rt_pl', name: '錄影測試平板', bodyParts: ['核心'], cues: ['身體一直線'] }],
   sessions: [{ title: '錄影', items: [{ exerciseId: 'rt_sq', sets: 3, reps: 5, restSec: 30 }, { exerciseId: 'rt_pl', sets: 1, durationSec: 3, restSec: 0 }] }] };
 
 (async () => {
@@ -66,15 +66,20 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   }, PLAN);
   const start = () => ev(async id => { const plan = S.plans.get(id); startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('#main .tr-panel .big-btn'), 4000); await __t.frames(2); return __tr(); }, ids.plan);
 
-  // ---------- 1. 開始第 1 組旁邊的「錄這一組」：全新的動作是關的 ----------
+  // ---------- 1. 開始第 1 組旁邊的「錄這一組」：預設就是開的（每個動作都錄） ----------
   let r = await start();
-  check('R1 a new exercise: "錄這一組" sits beside "開始第 1 組", same row and height, switched off (camera icon, not pressed); nothing over the video yet; the camera is not asked for',
-    r.big === '開始第 1 組' && r.tog && r.tog.text === '錄這一組' && r.tog.cls === 'rs-tog' && r.tog.pressed === 'false' && r.rowSame && !r.band && r.over === 0 && await ev(() => window.__gum) === 0, r);
+  r = await ev(() => __wait(() => window.__gum > 0 && document.querySelector('#main .rs-pip video')));
+  check('R1 a new exercise: "錄這一組" sits beside "開始第 1 組", same row and height, already on (red outline, pressed) without touching anything; the camera is asked for right away and the own camera shows in the corner',
+    r.big === '開始第 1 組' && r.tog && r.tog.text === '錄這一組' && r.tog.cls === 'rs-tog on' && r.tog.pressed === 'true' && r.rowSame && r.band && r.band.pip && r.over === 0, r);
   const ready = r;
+  r = await ev(async () => { await __press('#main .rs-tog'); return __wait(() => !document.querySelector('#main .rs-tog.on') && !document.querySelector('#main .rs-band')); });
+  const off = await ev(() => S.settings.camRec);
+  check('R1b pressing it turns recording off (kept in the one setting every exercise shares): no outline, not pressed, the camera picture goes away; the buttons do not move',
+    r.tog.cls === 'rs-tog' && r.tog.pressed === 'false' && off === false && !r.band && same(r.bigR, ready.bigR) && same(r.togR, ready.togR), { r, off });
   await jpg('rec-set-off-1728');
-  r = await ev(async () => { await __press('#main .rs-tog'); return __wait(() => window.__gum > 0 && document.querySelector('#main .rs-tog.on')); });
-  const pref = await ev(id => S.settings.recSet && S.settings.recSet[id], ids.sq);
-  check('R2 pressing it: red outline, pressed, remembered for this exercise; the camera is asked for right away (so the browser asks before the set); before the set the own camera already shows in the corner (no cues, not recording yet), to set the phone up',
+  r = await ev(async () => { const n = window.__gum; await __press('#main .rs-tog'); return __wait(() => window.__gum > n && document.querySelector('#main .rs-tog.on') && document.querySelector('#main .rs-pip video')); });
+  const pref = await ev(() => S.settings.camRec);
+  check('R2 pressing it again: red outline, pressed, remembered; the camera is asked for right away (so the browser asks before the set); before the set the own camera already shows in the corner (no cues, not recording yet), to set the phone up',
     r.tog.cls === 'rs-tog on' && r.tog.pressed === 'true' && pref === true && r.band && r.band.pip && !r.band.cues.length && !r.band.live && same(r.bigR, ready.bigR) && same(r.togR, ready.togR), { r, pref });
   await jpg('rec-set-on-1728');
 
@@ -123,10 +128,10 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   await ev(async () => { await __press(__act('和上次比')); await __wait(() => document.querySelectorAll('#main .rs-two video[src]').length === 2); });
   await jpg('rec-compare-1728');
 
-  // ---------- 6. 下一個動作（有時間的）：全新的動作又是關的；打開也能錄 ----------
-  r = await ev(async () => { await __press(__big()); return __wait(() => __it().exerciseId !== undefined && document.querySelector('#main .tr-set')); });
-  check('R12 the next exercise is new, so "錄這一組" starts off again (each exercise remembers its own choice); the camera from the last exercise is closed', r.big === '開始第 1 組' && r.tog.cls === 'rs-tog' && !r.band, r);
-  r = await ev(async () => { await __press('#main .rs-tog'); await __wait(() => document.querySelector('#main .rs-tog.on')); await __press(__big()); return __wait(() => document.querySelector('#main .rs-live')); });
+  // ---------- 6. 下一個動作（有時間的）：一樣是開的，也能錄 ----------
+  r = await ev(async () => { const n = window.__gum; await __press(__big()); return __wait(() => __it().exerciseId !== undefined && document.querySelector('#main .tr-set') && window.__gum > n && document.querySelector('#main .rs-pip video')); });
+  check('R12 the next exercise records too (one setting for every exercise): "錄這一組" is on and its own camera opens', r.big === '開始第 1 組' && r.tog.cls === 'rs-tog on' && r.band && r.band.pip && !r.band.live, r);
+  r = await ev(async () => { await __wait(() => document.querySelector('#main .rs-tog.on')); await __press(__big()); return __wait(() => document.querySelector('#main .rs-live')); });
   check('R13 a timed exercise records too: the countdown and the recording run together', r.phase === 'set' && r.tog.cls === 'rs-tog live' && r.band && r.band.stream && eq(r.band.cues, ['身體一直線']), r);
   r = await ev(async () => { await __wait(() => (__it().timedStage || 0) >= 3, 6000); await __press(__big()); return __wait(() => !__act('留下').disabled); });
   check('R14 time up, "做完這一組": "做完了", "1 組，3 秒", the clip, and "完成今天的訓練"', r.phase === 'wrap' && r.head === '做完了' && r.of === '1 組，3 秒' && r.big === '完成今天的訓練' && r.clip && eq(r.clip.chips, ['剛剛・第 1 組']), r);
@@ -159,9 +164,9 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     r.balls.length >= 2 && r.balls.filter(b => /^錄影測試/.test(b[0])).every(b => b[1]) && r.refl && r.refl.t === '今天的心得' && r.refl.s === '今天腿比較有力' && r.refl.thumb && /^0:0\d$/.test(r.refl.len) && r.refl.first && /^心得｜/.test(r.modal) && r.vid && r.over === 0, r);
   await jpg('rec-records-1728');
 
-  // ---------- 9. 再練一次：每個動作記得上次的選擇；相機沒有打開；按錯了取消；最長的時間 ----------
+  // ---------- 9. 再練一次：還是開的；相機沒有打開；按錯了取消；最長的時間 ----------
   r = await start();
-  check('R18 a new training of the same plan: both exercises remember "錄這一組" was on', r.tog.cls === 'rs-tog on' && await ev(id => recWanted(id), ids.pl), r);
+  check('R18 a new training of the same plan: "錄這一組" is still on', r.tog.cls === 'rs-tog on' && await ev(() => S.settings.camRec !== false), r);
   r = await ev(async () => { const n0 = S.videos.size; await __wait(() => document.querySelector('#main .rs-tog.on')); await __press(__big()); await __wait(() => document.querySelector('#main .rs-live')); await __t.sleep(400); await __press(document.querySelector('#main .tr-links .btn:last-child'));
     const a = await __wait(() => __it().phase === 'ready'); await __t.sleep(300); return { a, n0, n1: S.videos.size }; });
   check('R19 "按錯了，取消這一組" while recording: back to set 1, nothing saved', r.a.phase === 'ready' && r.a.sets === 0 && r.n1 === r.n0 && r.a.tog.cls === 'rs-tog on', r);
