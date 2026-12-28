@@ -127,7 +127,7 @@ const HELP = () => {
   check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; no links under them ("結束這次訓練" is behind "先停在這裡")',
     r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
   r = await ev(async () => {
-    const vis = e => !!e && e.getClientRects().length > 0, q = x => document.querySelector(x);
+    const vis = e => !!e && e.checkVisibility({ visibilityProperty: true }), q = x => document.querySelector(x);
     const acts0 = vis(q('#main .rs-acts')), open = q('#main .rs-open'); open.click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);
     let m = __t.modal(); const vm = { title: m.querySelector('.modal-head h2').textContent, btns: [...m.querySelectorAll('.rs-acts .btn')].filter(vis).map(b => b.textContent.trim()), video: !!m.querySelector('video'), openHid: !vis(m.querySelector('.rs-open')) };
     m.querySelector('.modal-x').click(); await __t.frames(3); const back = !!q('#main .vp-compact video') && !vis(q('#main .rs-acts'));

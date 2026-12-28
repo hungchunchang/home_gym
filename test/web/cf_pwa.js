@@ -16,7 +16,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   const { ev } = p;
   let st = await ev(async () => { const reg = await navigator.serviceWorker.ready; await __t.until(() => navigator.serviceWorker.controller || null, 4000);
     return { href: (document.querySelector('link[rel=manifest]') || {}).href, theme: (document.querySelector('meta[name=theme-color]') || {}).content, scope: reg.scope, ctl: !!navigator.serviceWorker.controller }; });
-  check('P2 on the web address the page links the Chinese manifest, and the service worker is installed for the whole site', /\/manifest\.webmanifest$/.test(st.href) && st.theme === '#0f6b58' && st.scope === srv.url + '/' && st.ctl, st);
+  check('P2 on the web address the page links the Chinese manifest, and the service worker is installed for the whole site', /\/manifest\.webmanifest$/.test(st.href) && st.theme === '#1f4fbf' && st.scope === srv.url + '/' && st.ctl, st);
   st = await ev(async () => { const c = await caches.open('home-gym-page-v1'); return (await c.keys()).map(r => decodeURIComponent(new URL(r.url).pathname)).sort(); });
   check('P3 the page and the exercise library are kept for when there is no network', st.includes('/') && st.includes('/圖示/動作庫.js'), st);
   const api = await ev(async () => { const c = await caches.open('home-gym-page-v1'); await fetch('/api/nothing').catch(() => {}); return (await c.keys()).some(r => new URL(r.url).pathname.startsWith('/api/')); });
