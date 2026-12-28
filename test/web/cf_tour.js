@@ -41,8 +41,8 @@ const HELP = () => {
   window.__tourKv = () => DB.get('kv', 'tour').catch(() => 'err');
   window.__tbtn = text => { const b = all('.tour-bub button').find(x => x.textContent.trim() === text); if (!b) throw new Error('導覽沒有這個按鈕：' + text); b.click(); };
 };
-/* 真的滑鼠：在畫面上 (x, y) 按一下 */
-const tap = async (p, [x, y]) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); };
+/* 真的滑鼠：在畫面上 (x, y) 按一下（剛換畫面的 0.6 秒，訓練畫面的大按鈕不收，人也不會按那麼快） */
+const tap = async (p, [x, y]) => { await new Promise(r => setTimeout(r, 650)); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); };
 const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.through && t.blocked && t.clear);
 
 (async () => {
