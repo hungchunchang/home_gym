@@ -475,7 +475,13 @@ a.chip { text-decoration: none; }
 .exf.exf-pose { background: var(--surface); border: 1px solid var(--line); color: var(--ink); place-items: stretch; --pose: var(--primary); --pose-mark: #c77700; }
 .exf-pose svg { width: 100%; height: 100%; display: block; }
 .exf-pose .ps-b, .exf-pose .ps-b2, .exf-pose .ps-arm, .bd-fig .ps-b { stroke: var(--pose); stroke-linecap: round; }
-.exf-pose .ps-b2 { opacity: .5; }
+.exf-pose .ps-b2 { stroke: color-mix(in srgb, var(--pose) 42%, var(--surface)); }
+.ps-h { stroke: var(--surface); stroke-linecap: round; }
+.ps-hf { fill: var(--surface); }
+.ps-armf { fill: color-mix(in srgb, var(--pose) 72%, #000); }
+.ps-bf2 { fill: color-mix(in srgb, var(--pose) 42%, var(--surface)); }
+.ps-j, .ps-j2 { fill: var(--surface); stroke: color-mix(in srgb, var(--pose) 55%, #000); stroke-width: .9; }
+.ps-j2 { stroke: color-mix(in srgb, var(--pose) 60%, var(--surface)); }
 .exf-pose .ps-arm { stroke: color-mix(in srgb, var(--pose) 72%, #000); }
 .ps-bf { fill: var(--pose); }
 .ps-ink { stroke: var(--ink); stroke-linecap: round; }
@@ -486,7 +492,7 @@ a.chip { text-decoration: none; }
 .ps-arc { fill: none; stroke: var(--pose-mark); stroke-width: 1.5; }
 .ps-dash { stroke: var(--line-strong); stroke-width: .7; stroke-dasharray: 2 2; }
 .ps-floor { stroke: var(--line-strong); stroke-width: 1; }
-.ps-t { fill: var(--pose-mark); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ps-t { fill: var(--pose-mark); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 7px; stroke-linejoin: round; }
 .sd-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; flex: 1 1 100%; }
 .sd-seg .btn { padding-inline: .4rem; }
 .sd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.4rem; gap: .7rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line); }
@@ -498,6 +504,8 @@ a.chip { text-decoration: none; }
 .bd-fig { --pose: var(--primary); --pose-mark: #c77700; }
 .bd-fig svg { width: 100%; height: auto; display: block; }
 .bd-fig .ps-arc { stroke-width: 5; }
+.bd-fig .ps-j { stroke-width: 2.4; }
+.bd-fig .ps-flat { stroke-linecap: butt; }
 .bd-fig .ps-dash { stroke-width: 3; stroke-dasharray: 8 8; }
 .bd-fig .ps-floor { stroke-width: 4; }
 .bd-l { display: grid; gap: .6rem; }
@@ -15433,7 +15441,8 @@ const stand = (b, a, k, t, wide = 1) => {
   const ankle = [0, 0], knee = go(ankle, b.shank, a), hip = go(knee, b.thigh * wide, a - (180 - k)), shoulder = go(hip, b.trunk, t);
   return { ankle, knee, hip, shoulder };
 };
-const mark = (id, at, from, to) => ({ id, at, from, to });
+/* 角度標在哪個關節（at）、夾的是哪兩段（from、to）。lab：度數的字放哪裡（不給就放在弧線外面）；anchor：字靠哪一邊（start、middle、end） */
+const mark = (id, at, from, to, lab, anchor = 'start') => ({ id, at, from, to, ...(lab ? { lab, anchor } : {}) });
 const trunkMark = (id, j) => mark(id, j.hip, [j.hip[0], j.hip[1] + 10], j.shoulder);
 /* 手往下拿著槓：槓在腳掌中間的正上方；手一樣長，太低的話手就打直 */
 const hang = (b, j) => { const s = j.shoulder, r = b.upper + b.fore, x = MID * b.foot + 4, d = Math.min(Math.abs(s[0] - x), r * 0.9), hand = [x, s[1] - Math.sqrt(r * r - d * d)]; return { hand, elbow: go(s, b.upper, Math.atan2(hand[0] - s[0], hand[1] - s[1]) / RAD) }; };
@@ -15560,7 +15569,7 @@ const POSES = {
     const q = { hand: [0, 0], elbow: [0, b.fore] }; q.shoulder = go(q.elbow, b.upper, 115); q.hip = go(q.shoulder, b.trunk, -143); q.knee = go(q.hip, b.thigh, 180); q.ankle = go(q.knee, b.shank, -120);
     const dy = 10 - q.ankle[1]; for (const k in q) q[k] = [q[k][0], q[k][1] + dy];
     return { ...q, foot: go(q.ankle, 10, -170), limbs: [{ pts: [[-25, dy - 2.5], [32, dy - 2.5]], w: 3, cls: 'ps-ink' }], ropes: [[[-22, dy - 2.5], [-22, 0]], [[29, dy - 2.5], [29, 0]]],
-      marks: [mark('elbow', q.elbow, q.hand, q.shoulder)] };
+      marks: [mark('elbow', q.elbow, q.hand, q.shoulder, [q.elbow[0] - 9, q.elbow[1] - 15], 'end')] };
   },
   'bench-dip'(b) {
     const hand = [-6, 43], elbow = [-6, 43 + b.fore], shoulder = [-6, elbow[1] + b.upper], hip = go(shoulder, b.trunk, 172), L = b.thigh + b.shank, ankle = [hip[0] + Math.sqrt(L * L - (hip[1] - 3) ** 2), 3];
@@ -15577,7 +15586,7 @@ const POSES = {
   },
   'triceps-pushdown'(b) {
     const j = tall(b), a = arm(b, j.shoulder, 178, 172), hand2 = go(a.elbow, b.fore, 55);
-    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, ropes: [[hand2, [hand2[0] + 5, j.shoulder[1] + 40]]], marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowStart', a.elbow, j.shoulder, hand2)] };
+    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, ropes: [[hand2, [hand2[0] + 5, j.shoulder[1] + 40]]], marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowStart', a.elbow, j.shoulder, hand2, [hand2[0] + 11, hand2[1] + 6])] };
   },
   'triceps-extension'(b) {
     const j = tall(b), a = arm(b, j.shoulder, 8, 14), hand2 = go(a.elbow, b.fore, -110);
@@ -15600,7 +15609,7 @@ const POSES = {
   'face-pull'(b) { const j = tall(b), a = arm(b, j.shoulder, 78, -20, .9); return { ...j, ...a, ropes: [[a.hand, [a.hand[0] + 75, a.hand[1] + 4]]], marks: [] }; },
   'biceps-curl'(b) {
     const j = tall(b), a = arm(b, j.shoulder, 180, 170), hand2 = go(a.elbow, b.fore, 38);
-    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowTop', a.elbow, j.shoulder, hand2)] };
+    return { ...j, ...a, elbow2: a.elbow, hand2, bar: a.hand, marks: [mark('elbowLow', a.elbow, j.shoulder, a.hand), mark('elbowTop', a.elbow, j.shoulder, hand2, [hand2[0] + 7, hand2[1] + 1])] };
   },
 
   /* 核心 */
@@ -15827,9 +15836,12 @@ function myBuild() {
 }
 /* 火柴人：關節的位置從 STD.POSES 來（公分、往上是正的），這裡放大縮小到剛好放進框裡 */
 function poseSvg(move, body, { cm = false } = {}) {
-  const p = STD.POSES[move.id](body), W = 800, H = 450, g = [];
+  const p = STD.POSES[move.id](body), W = 800, H = 450, g = [], GAP = 1.2;
   const line = (a, b, w, cls = 'ps-b') => g.push(['line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls, 'stroke-width': w }]);
   const dot = (c, r, cls = 'ps-bf') => g.push(['circle', { cx: c[0], cy: c[1], r, class: cls }]);
+  const seg = (a, b, w, cls = 'ps-b') => { line(a, b, w + GAP * 2, 'ps-h'); line(a, b, w, cls); };   // 身體的一段：外面留一圈底色，跟別段接在一起、疊在一起都看得出界線
+  const pin = (c, r, cls = 'ps-j') => g.push(['circle', { cx: c[0], cy: c[1], r, class: cls }]);   // 關節：一個小圓點
+  const hand = (c, r, cls = 'ps-bf') => { dot(c, r + GAP, 'ps-hf'); dot(c, r, cls); };   // 頭、手：一個圓，外面一樣留一圈
   const box = (x, y, w, h, cls) => g.push(['rect', { x, y: y - h, width: w, height: h, rx: 1.5, class: cls }]);
   const labels = [], show = new Set(move.checks.map(c => c.id));
   let area;   // 要放進框裡的範圍：左、下、右、上（公分）
@@ -15837,16 +15849,17 @@ function poseSvg(move, body, { cm = false } = {}) {
     const s2 = p.shoulders / 2, lo = p.grip[0] / 2, hi = p.grip[1] / 2, mid = (lo + hi) / 2;
     let bar, y;
     if (p.front === 'bench') { bar = 0; y = 14; } else { const r = p.upper + p.fore, dx = mid - s2; bar = Math.sqrt(r * r - dx * dx); y = 0; }
-    if (p.front === 'bench') { box(-13, -8, 26, p.trunk - 6, 'ps-prop'); line([0, y], [0, y - p.trunk * .6], 17); dot([0, y + 17], 6.5); } else {
-      dot([0, y + 15], 8.5); line([0, y - 2], [0, y - p.trunk], 19);
-      for (const d of [-1, 1]) { line([d * 6, y - p.trunk - 3], [d * 7, y - p.trunk - p.thigh], 9); line([d * 7, y - p.trunk - p.thigh], [d * 7, y - p.trunk - p.thigh - p.shank], 7); }
+    if (p.front === 'bench') { box(-13, -8, 26, p.trunk - 6, 'ps-prop'); seg([0, y], [0, y - p.trunk * .6], 17); hand([0, y + 17], 6.5); } else {
+      hand([0, y + 15], 8.5); seg([0, y - 2], [0, y - p.trunk], 19);
+      for (const d of [-1, 1]) { const hp = [d * 6, y - p.trunk - 3], kn = [d * 7, y - p.trunk - p.thigh]; seg(hp, kn, 9); seg(kn, [d * 7, kn[1] - p.shank], 7.4); pin(hp, 2.9); pin(kn, 2.6); }
     }
-    line([-s2, y], [s2, y], 8);
+    seg([-s2, y], [s2, y], 8);
     line([-hi - 24, bar], [hi + 24, bar], 2.4, 'ps-ink');
     if (p.front === 'bench') for (const d of [-1, 1]) line([d * (hi + 24), bar - 12], [d * (hi + 24), bar + 12], 4, 'ps-ink');
     for (const d of [-1, 1]) {
       if (hi - lo > .1) line([d * lo, bar], [d * hi, bar], 5, 'ps-m');
-      if (p.front === 'bench') { const e = [d * (mid + 7), y - 9]; line([d * s2, y], e, 5.5); line(e, [d * mid, bar], 5.5); } else line([d * s2, y], [d * mid, bar], 6);
+      const sh = [d * s2, y], hd = [d * mid, bar], e = p.front === 'bench' ? [d * (mid + 7), y - 9] : [sh[0] + (hd[0] - sh[0]) * p.upper / (p.upper + p.fore), sh[1] + (hd[1] - sh[1]) * p.upper / (p.upper + p.fore)];   // 吊著的手是直的，手肘在上臂的長度那裡
+      seg(sh, e, 6, 'ps-arm'); seg(e, hd, 5.4, 'ps-arm'); hand(hd, 3.2, 'ps-armf'); pin(sh, 2.2); pin(e, 1.9);
     }
     if (cm && p.gripId) labels.push([p.front === 'bench' ? [18, -26] : [0, bar + 9], `${Math.round(p.grip[0])}–${Math.round(p.grip[1])} ${$t('公分')}`, p.front === 'bench' ? 'start' : 'middle']);
     area = p.front === 'bench' ? [-hi - 30, -34, hi + 30, y + 26] : [-hi - 30, y - p.trunk - p.thigh - p.shank - 4, hi + 30, bar + (cm ? 28 : 6)];
@@ -15859,19 +15872,29 @@ function poseSvg(move, body, { cm = false } = {}) {
       if (p.bench) box(p.bench[0], p.bench[2], p.bench[1] - p.bench[0], p.bench[2] + 3, 'ps-prop');
       if (p.plate) { dot(p.plate, 22.5, 'ps-plate'); }
       if (p.plumb != null) g.push(['line', { x1: p.plumb, y1: -2, x2: p.plumb, y2: Math.max(head[1] + 16, 100), class: 'ps-dash' }]);
-      if (p.knee2) { line(Hp, p.knee2, 7, 'ps-b2'); line(p.knee2, p.ankle2, 6, 'ps-b2'); line(p.ankle2, p.toe2, 4, 'ps-b2'); }
-      if (p.elbow2) { line(Sh, p.elbow2, 5, 'ps-b2'); line(p.elbow2, p.hand2, 4.4, 'ps-b2'); }
-      if (p.toes) line(A, [A[0] + 5, .5], 4.5); else if (p.foot) line(A, p.foot, 4.4); else line([A[0] - body.foot * .25, -.6], [A[0] + body.foot * .75, -.6], 4.4);
-      line(A, K, 6.5); line(K, Hp, 7.6); line(Hp, Sh, 9.2); dot(head, 7.4);
-      if (p.elbow) { line(Sh, p.elbow, 5, 'ps-arm'); line(p.elbow, p.hand, 4.4, 'ps-arm'); }
+      /* 先畫遠的那一側（淺色），再畫上身、近的腿、近的手；每一段分開畫，關節上各一個圓點 */
+      if (p.knee2) { seg(Hp, p.knee2, 8.2, 'ps-b2'); seg(p.knee2, p.ankle2, 6.8, 'ps-b2'); seg(p.ankle2, p.toe2, 4.8, 'ps-b2'); pin(p.knee2, 2.5, 'ps-j2'); pin(p.ankle2, 1.9, 'ps-j2'); }
+      if (p.elbow2) { seg(Sh, p.elbow2, 5.6, 'ps-b2'); seg(p.elbow2, p.hand2, 4.8, 'ps-b2'); hand(p.hand2, 2.9, 'ps-bf2'); pin(p.elbow2, 1.7, 'ps-j2'); }
+      seg(Hp, Sh, 10.4);
+      seg(Hp, K, 8.8); seg(K, A, 7.2);
+      if (p.toes) seg(A, [A[0] + 5, .5], 5); else if (p.foot) seg(A, p.foot, 5); else seg([A[0] - body.foot * .25, -.6], [A[0] + body.foot * .75, -.6], 5);
+      pin(Hp, 3.1); pin(K, 2.7); pin(A, 2.1);
+      if (p.elbow) { seg(Sh, p.elbow, 6, 'ps-arm'); seg(p.elbow, p.hand, 5.2, 'ps-arm'); hand(p.hand, 3.1, 'ps-armf'); if (Math.hypot(p.elbow[0] - Sh[0], p.elbow[1] - Sh[1]) > 8) pin(Sh, 2.2); pin(p.elbow, 1.9); }
+      hand(head, 7.4);   // 頭最後畫：手舉過頭的時候頭還是完整的
       if (p.bar) dot(p.bar, 4, 'ps-inkf'); else if (p.plate) dot(p.plate, 2.4, 'ps-inkf');
       extra.push(A, K, Hp, Sh, [head[0], head[1] + 9], [A[0] + (p.foot ? 0 : body.foot), 0], p.foot, p.elbow, p.hand, p.elbow2, p.hand2, p.knee2, p.ankle2, p.toe2, p.bar, p.plate && [p.plate[0] + 23, 0], p.bench && [p.bench[0], 0]);
     }
-    for (const l of p.limbs || []) { for (let i = 1; i < l.pts.length; i++) line(l.pts[i - 1], l.pts[i], l.w, l.cls || 'ps-b'); extra.push(...l.pts); }   // 正面的圖、器材的線
+    for (const l of p.limbs || []) {   // 正面的圖、器材的線。三個點以上的是手或腳：起點和中間的點是關節
+      const part = l.cls !== 'ps-ink';
+      for (let i = 1; i < l.pts.length; i++) (part ? seg : line)(l.pts[i - 1], l.pts[i], l.w, l.cls || 'ps-b');
+      if (part && l.pts.length > 2) for (const q of l.pts.slice(0, -1)) pin(q, l.w * .33, l.cls === 'ps-b2' ? 'ps-j2' : 'ps-j');
+      if (l.cls === 'ps-arm' && l.pts.length > 2) hand(l.pts[l.pts.length - 1], l.w * .6, 'ps-armf');
+      extra.push(...l.pts);
+    }
     for (const d of p.dots || []) { dot(d.at, d.r, d.cls); extra.push([d.at[0], d.at[1] + d.r + 2]); }
     const pts = extra.filter(Boolean);
     area = [Math.min(...pts.map(q => q[0])) - 16, -8, Math.max(...pts.map(q => q[0])) + 16, Math.max(...pts.map(q => q[1])) + 6];
-    g.unshift(['line', { x1: area[0] - 40, y1: -3.4, x2: area[2] + 40, y2: -3.4, class: 'ps-floor' }]);
+    g.push(['line', { x1: area[0] - 40, y1: -3.4, x2: area[2] + 40, y2: -3.4, class: 'ps-floor' }]);   // 地面畫在人的上面：腳外面那一圈底色才不會把地面切斷
     if (p.span && cm) { labels.push([[(p.span.x[0] + p.span.x[1]) / 2, -20], `${Math.round(p.span.x[1] - p.span.x[0])} ${$t('公分')}`, 'middle']); area[1] = -24; }
     if (p.span) { const [a, b] = p.span.x; line([a, -7], [b, -7], 1.2, 'ps-m'); line([a, -9], [a, -5], 1.2, 'ps-m'); line([b, -9], [b, -5], 1.2, 'ps-m'); area[1] = Math.min(area[1], -12); }
     for (const m of p.marks) {
@@ -15881,7 +15904,7 @@ function poseSvg(move, body, { cm = false } = {}) {
       if (Math.abs(d) > 3) d = Math.sin(a1 + d / 2) < 0 ? d - Math.sign(d) * 2 * Math.PI : d;   // 打直的關節：弧線畫在上面，不壓到地面
       const r = Math.abs(d) < 1 ? 22 : 14, n = 24, at = k => [m.at[0] + r * Math.cos(a1 + d * k), m.at[1] + r * Math.sin(a1 + d * k)];
       g.push(['path', { d: 'M' + Array.from({ length: n + 1 }, (_, i) => at(i / n).map(v => v.toFixed(2)).join(' ')).join('L'), class: 'ps-arc' }]);
-      const mid = a1 + d / 2, lr = r + 9; labels.push([[m.at[0] + lr * Math.cos(mid) , m.at[1] + lr * Math.sin(mid) - 2.5], deg + '°', Math.cos(mid) > .35 ? 'start' : Math.cos(mid) < -.35 ? 'end' : 'middle']);
+      const mid = a1 + d / 2, lr = r + 9; labels.push(m.lab ? [m.lab, deg + '°', m.anchor] : [[m.at[0] + lr * Math.cos(mid) , m.at[1] + lr * Math.sin(mid) - 2.5], deg + '°', Math.cos(mid) > .35 ? 'start' : Math.cos(mid) < -.35 ? 'end' : 'middle']);
       if (m.id === 'lean' || m.id === 'trunk') g.push(['line', { x1: m.at[0], y1: m.at[1], x2: m.at[0], y2: m.at[1] + 34, class: 'ps-dash' }]);
     }
   }
@@ -15897,9 +15920,13 @@ function openBuild(onDone) {
   function pick(k) {
     for (const r of list.children) r.classList.toggle('on', r.dataset.k === k);
     const L = (x1, y1, x2, y2, w, cls = 'ps-b') => s('line', { x1, y1, x2, y2, class: cls, 'stroke-width': w }), side = k === 'ankle', m = at[k];
+    const P = (x1, y1, x2, y2, w, flat = '') => [L(x1, y1, x2, y2, w + 7, 'ps-h' + flat), L(x1, y1, x2, y2, w, 'ps-b' + flat)], J = (cx, cy, r = 4.6) => s('circle', { cx, cy, r, class: 'ps-j' });   // 跟姿勢圖一樣：每一段分開、關節一個圓點
     setKids(fig, s('svg', { viewBox: '0 0 200 330', 'aria-hidden': 'true' }, side
-      ? [L(50, 290, 140, 290, 20), L(72, 280, 122, 130, 24), s('line', { x1: 72, y1: 280, x2: 72, y2: 120, class: 'ps-dash' }), s('path', { d: 'M72 180 A100 100 0 0 1 103.6 185.1', class: 'ps-arc' }), s('line', { x1: 20, y1: 303, x2: 180, y2: 303, class: 'ps-floor' })]
-      : [s('circle', { cx: 100, cy: 30, r: 21, class: 'ps-bf' }), L(70, 74, 130, 74, 16), L(100, 74, 100, 165, 38), L(70, 74, 58, 160, 13), L(130, 74, 142, 160, 13), L(87, 170, 81, 240, 20), L(113, 170, 119, 240, 20), L(81, 240, 79, 305, 16), L(119, 240, 121, 305, 16),
+      ? [P(72, 280, 122, 130, 24), P(50, 290, 140, 290, 20), J(72, 282, 6), s('line', { x1: 72, y1: 280, x2: 72, y2: 120, class: 'ps-dash' }), s('path', { d: 'M72 180 A100 100 0 0 1 103.6 185.1', class: 'ps-arc' }), s('line', { x1: 20, y1: 303, x2: 180, y2: 303, class: 'ps-floor' })]
+      : [P(100, 74, 100, 156.5, 38, ' ps-flat'), P(70, 74, 130, 74, 16), L(100, 52, 100, 68, 13, 'ps-b ps-flat'),   // 上身和脖子兩頭是平的，肩膀蓋在上身上面
+        s('circle', { cx: 100, cy: 30, r: 24.5, class: 'ps-hf' }), s('circle', { cx: 100, cy: 30, r: 21, class: 'ps-bf' }),
+        [-1, 1].map(d => [P(100 + d * 30, 74, 100 + d * 36, 117, 13), P(100 + d * 36, 117, 100 + d * 42, 160, 12), P(100 + d * 13, 170, 100 + d * 19, 240, 20), P(100 + d * 19, 240, 100 + d * 21, 305, 16),
+          J(100 + d * 30, 74), J(100 + d * 36, 117, 4), J(100 + d * 13, 170, 5.6), J(100 + d * 19, 240, 5), J(100 + d * 21, 305, 4)]),
         L(...m[0], ...m[1], 5, 'ps-m'), ...m.map(q => k === 'shoulders' ? L(q[0], q[1] - 9, q[0], q[1] + 9, 5, 'ps-m') : L(q[0] - 9, q[1], q[0] + 9, q[1], 5, 'ps-m'))]));
   }
   setKids(list, BUILD_FIELDS.map(([k, label, min, max]) => {
