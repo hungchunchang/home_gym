@@ -64,9 +64,9 @@ const HELP = () => {
   check('R1a signed in with no classroom yet: says so, offers "open a classroom"; the "family" tab is there; no classroom and no family list were created on their own', a.status === '還沒有教室' && a.headBtn === '＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
 
   // ---------- R2 開教室、邀請 ----------
-  let m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, text: md.querySelector('.modal-body').textContent, btns: [...md.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), open: md.querySelector('input[type=checkbox]').checked };
+  let m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, text: md.querySelector('.modal-body').textContent, btns: [...md.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), open: md.querySelector('input[type=checkbox]').checked, fields: [...md.querySelectorAll('.field')].map(f => f.querySelector('label').textContent + ':' + f.querySelector('input').type + ':' + f.querySelector('input').placeholder).join('|') };
     await __t.click('建立', md); out.toast = __t.lastToast(); out.still = !!__t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.quiet(); out.closed = !__t.modal(); out.toast2 = __t.lastToast(); return out; });
-  check('R2a "open a classroom" asks for a name and whether students can see each other (off by default); an empty name is refused', m.title === '開一個教室' && /名稱/.test(m.text) && /學生可以互相看進度/.test(m.text) && m.btns === '取消|建立' && m.open === false && m.toast === '請輸入教室名稱' && m.still && m.closed && m.toast2 === '已開了「週六班」', m);
+  check('R2a "open a classroom" asks for a name, a student to invite (an email; it can stay empty) and whether students can see each other (off by default); an empty name is refused', m.title === '開一個教室' && m.fields === '名稱:text:|邀請學生:email:Google 帳號的 email' && /學生可以互相看進度/.test(m.text) && m.btns === '取消|建立' && m.open === false && m.toast === '請輸入教室名稱' && m.still && m.closed && m.toast2 === '已開了「週六班」', m);
   a = await A.ev(() => __rooms());
   let docs = (await admin('rooms')).map(plain);
   check('R2b the classroom shows up with me as coach, "no students yet", an invite box and settings; in the cloud it has no members', a.rooms.length === 1 && a.rooms[0].name === '週六班' && a.rooms[0].badges === '我是教練|只有教練看得到進度' && a.rooms[0].btns === '設定' && a.rooms[0].note === '還沒有學生' && a.rooms[0].inv && docs.length === 1 && docs[0].coach === uidA && docs[0].coachName === '小安' && docs[0].open === false && docs[0].members.length === 0 && docs[0].invited.length === 0, { a, docs });
@@ -180,6 +180,20 @@ const HELP = () => {
   await asA.commit([{ set: 'family/main', data: { owner: uidA, emails: ['an@example.com', 'chi@example.com'] } }]);
   den = await B.ev(u => Promise.all([__denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), __denied((fb, db) => fb.getDocs(fb.query(fb.collection(db, 'rooms'), fb.where('members', 'array-contains', cloud.user.uid))))]), uidA);
   check('R10 taken off the old family list: nothing changes, they are still in the classroom and still see what it allows', den.every(x => x === 'allowed'), den);
+
+  // ---------- R11 開教室的時候順便邀請第一位學生 ----------
+  // 新手測試（12-28）：教練看不出「開一個教室」和「加學生」有關，5 位有 3 位沒把學生加進教室
+  m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = await __modal(), [name, mail] = md.querySelectorAll('.field input'), out = {}; name.value = '晚上班';
+    mail.value = 'abc'; await __t.click('建立', md); out.bad = __t.lastToast(); mail.value = 'An@Example.com'; await __t.click('建立', md); out.self = __t.lastToast(); out.still = __t.modal() === md;
+    mail.value = ' Chi@Example.com '; await __t.click('建立', md); await __t.until(() => !__t.modal() && /^#\/rooms\/.+/.test(location.hash), 6000); await __t.quiet();
+    return { ...out, toast: __t.lastToast(), h1: document.querySelector('#main h1').textContent, chips: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent) }; });
+  docs = (await admin('rooms')).map(plain).filter(r => r.name === '晚上班');
+  check('R11a the email in "open a classroom" is checked like an invitation (a bad one and my own are refused, nothing is created); a good one creates the classroom with that account already invited, and opens it', m.bad === '請輸入完整的 email' && m.self === '這是你自己的帳號' && m.still && m.toast === '已開了「晚上班」，已邀請 chi@example.com' && m.h1 === '晚上班' && m.chips.join() === 'chi@example.com・還沒加入'
+    && docs.length === 1 && docs[0].coach === uidA && docs[0].invited.join() === 'chi@example.com' && docs[0].members.length === 0, { m, docs });
+  c = await C.ev(() => __rooms()); const inv11 = c.invites.filter(x => /晚上班/.test(x));
+  await C.ev(async () => { const l = [...document.querySelectorAll('.room-invs .set-line')].find(x => /晚上班/.test(x.textContent)); await __t.click('加入', l); await __t.quiet(); });
+  docs = (await admin('rooms')).map(plain).filter(r => r.name === '晚上班');
+  check('R11b that student sees the invitation and joins like any other', inv11.length === 1 && /教練：小安/.test(inv11[0]) && docs[0].members.join() === uidC && docs[0].invited.length === 0, { inv11, docs });
 
   console.log(`\n${pass}/${pass + fail} checks passed`);
   for (const p of [A, B, C]) await p.close();
