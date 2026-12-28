@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { load, problems, BASIS, READ } from './check.mjs';
 
 export const range = c => {
-  const u = { deg: '°', ratio: ' 倍', yes: '' }[c.unit] ?? '';
+  const u = { deg: '°', ratio: ' 倍', sec: ' 秒', yes: '' }[c.unit] ?? '';
   if (c.unit === 'yes') return '有做到';
   if (c.min != null && c.max != null) return `${c.min}–${c.max}${u}`;
   return c.min != null ? `≥ ${c.min}${u}` : c.max != null ? `≤ ${c.max}${u}` : '照身材算';
