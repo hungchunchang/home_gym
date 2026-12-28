@@ -1981,7 +1981,7 @@ body.in-game { overflow: hidden; }
 /* 手機橫放：高度不夠用，「開始｜換鏡頭」排到右邊、提示放左上角，不要蓋到人（placeFrame 的 side 用同一個條件） */
 @media (max-height: 520px) and (orientation: landscape) {
   .gm[data-game] .gm-foot { left: auto; right: 0; top: 0; width: 10rem; margin: 0; padding: .8rem; grid-template-columns: minmax(0, 1fr); align-content: center; }
-  .gm[data-game] .gm-foot .big-btn { font-size: 1.15rem; min-height: 3.6rem; }
+  .gm[data-game] .gm-foot .big-btn { font-size: 1.1rem; min-height: 3.6rem; gap: .45rem; padding-inline: .4rem; }
   .gm[data-game] .gm-chip { left: .8rem; top: .8rem; transform: none; max-width: 9.4rem; white-space: normal; text-align: center; border-radius: 1.2rem; }
 }
 @media (max-width: 380px) { .gm-two { grid-template-columns: 1fr; } }
