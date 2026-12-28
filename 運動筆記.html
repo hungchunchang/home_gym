@@ -3213,6 +3213,8 @@ en: {
 "髖站直": "Hip, standing",
 "站直・膝蓋": "Standing · knee",
 "膝站直": "Knee, standing",
+"手肘伸直": "Elbow, straight",
+"髖伸直": "Hip, extended",
 "{n} 分": "{n} pts",
 "深蹲": "Squat",
 "伏地挺身": "Push-up",
@@ -3888,8 +3890,9 @@ en: {
 "結束訓練": "End workout",
 "等一下繼續": "Continue later",
 "結束這次訓練": "End this workout",
-"鏡頭自動計次載入不了": "Auto count could not load",
+"要從正面拍才能評分": "Film from the front to score",
 "要從側面拍才能評分": "Film from the side to score",
+"鏡頭自動計次載入不了": "Auto count could not load",
 "這一組是哪個動作": "Which exercise was this set?",
 "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
 "錄影中": "Recording",
@@ -4541,7 +4544,7 @@ en: {
 "按這裡新增一份課表。": "Press here to add a plan.",
 "先試最簡單的：呼吸 1 分鐘。": "Try the simplest one first: breathe for 1 minute.",
 "排好了，就在今天。按「開始訓練」。": "It's scheduled for today. Press \"Start workout\".",
-"按這裡，這一組會錄下來。接下來瀏覽器會問能不能用相機，請按「允許」。": "Press here and this set will be recorded. The browser will then ask whether it can use the camera; press \"Allow\".",
+"每一組都會錄下來。瀏覽器問能不能用相機的時候，請按「允許」；不想錄就按這裡關掉。": "Every set is recorded. When the browser asks whether it can use the camera, press \"Allow\". If you would rather not record, turn it off here.",
 "按下去，跟著慢慢呼吸 1 分鐘，一邊錄。": "Press it, then breathe slowly along for 1 minute while it records.",
 "正在錄。": "Recording.",
 "慢慢吸氣、慢慢吐氣，時間到會有哨聲。": "Breathe in slowly, breathe out slowly; a whistle sounds when time's up.",
@@ -5538,6 +5541,8 @@ ja: {
 "髖站直": "股関節・直立",
 "站直・膝蓋": "直立・膝",
 "膝站直": "膝・直立",
+"手肘伸直": "肘・伸ばし",
+"髖伸直": "股関節・伸ばし",
 "{n} 分": "{n} 点",
 "深蹲": "スクワット",
 "伏地挺身": "腕立て伏せ",
@@ -6213,8 +6218,9 @@ ja: {
 "結束訓練": "トレーニングを終える",
 "等一下繼續": "あとで続ける",
 "結束這次訓練": "このトレーニングを終える",
-"鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
+"要從正面拍才能評分": "正面から撮ると採点できます",
 "要從側面拍才能評分": "横から撮ると採点できます",
+"鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
 "這一組是哪個動作": "このセットはどの動作？",
 "沒有名稱的動作，錄的影片沒有留下": "名前のない動作の動画は残していません",
 "錄影中": "録画中",
@@ -6866,7 +6872,7 @@ ja: {
 "按這裡新增一份課表。": "ここを押してメニューを追加します。",
 "先試最簡單的：呼吸 1 分鐘。": "いちばん簡単なものから：1 分間の呼吸。",
 "排好了，就在今天。按「開始訓練」。": "今日に入りました。「トレーニングを始める」を押してください。",
-"按這裡，這一組會錄下來。接下來瀏覽器會問能不能用相機，請按「允許」。": "ここを押すと、このセットが録画されます。次にブラウザーがカメラを使ってよいか聞くので、「許可」を押してください。",
+"每一組都會錄下來。瀏覽器問能不能用相機的時候，請按「允許」；不想錄就按這裡關掉。": "どのセットも録画されます。ブラウザーがカメラを使ってよいか聞いたら、「許可」を押してください。録画したくないときは、ここを押してオフにします。",
 "按下去，跟著慢慢呼吸 1 分鐘，一邊錄。": "押したら、録画しながら 1 分間ゆっくり呼吸します。",
 "正在錄。": "録画中です。",
 "慢慢吸氣、慢慢吐氣，時間到會有哨聲。": "ゆっくり吸って、ゆっくり吐きます。時間になると笛が鳴ります。",
@@ -12494,25 +12500,86 @@ function createSetCam(onChange) {
   };
   return C;
 }
-/* 鏡頭自動計次（D53）：深蹲、伏地挺身、硬舉。在這台裝置上用 MediaPipe 找出身體的點、算關節的角度，彎下去再回來算一下；畫面不會上傳。
+/* 鏡頭自動計次（D53）。在這台裝置上用 MediaPipe 找出身體的點、算關節的角度，動過去再回來算一下；畫面不會上傳。
    第一次用的時候從 jsDelivr 下載程式、從 Google 下載模型（之後瀏覽器會留著）。
-   每一種動作看一個關節：深蹲看膝蓋（髖–膝–踝）、伏地挺身看手肘（肩–肘–腕）、硬舉看髖（肩–髖–膝）；第四個點是「整個人有入鏡」還要看得到的。
-   角度小於 down 算彎下去、再大於 up 算回來一下（中間不算，不會因為晃動多算） */
+   每一種動作（POSE_KINDS）看一個關節（j）：膝蓋（髖–膝–踝）、髖（肩–髖–膝）、手肘（肩–肘–腕）、手臂和身體（髖–肩–肘）；see 是「整個人有入鏡」還要看得到的點。
+   哪個動作是哪一種是照名稱分的（poseKind）；自己取的名稱看不出來的，再看其他名稱、動作庫和同義詞表裡的名稱（exKind）。
+   bend：彎起來算一下（引體向上、彎舉、划船），沒寫的是伸直算一下；first：一開始就在另一頭（硬舉從地上拉、彎舉手是放下的），第一次做到就算一下；
+   each：左右各自數（可以輪流做），兩邊一起動的算同一下；amp：至少要動幾度（沒寫是 POSE_AMP）；move：人本來就會移動（弓箭步走），不管有沒有留在原地 */
 const POSE_VER = '1.4.0';
 const POSE_SRC = {
   lib: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${POSE_VER}/vision_bundle.mjs`,
   wasm: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${POSE_VER}/wasm`,
   model: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
 };
-const POSE_KINDS = {
-  squat: { re: /深蹲|蹲舉|squat|スクワット/i, sides: [[23, 25, 27, 11], [24, 26, 28, 12]], down: 115, up: 155 },
-  pushup: { re: /伏地挺身|push[- ]?ups?|腕立て|プッシュアップ/i, sides: [[11, 13, 15, 23], [12, 14, 16, 24]], down: 100, up: 150 },
-  deadlift: { re: /硬舉|deadlift|デッドリフト/i, sides: [[11, 23, 25, 27], [12, 24, 26, 28]], down: 125, up: 160 },
-};
+const POSE_JOINTS = { knee: [23, 25, 27], hip: [11, 23, 25], elbow: [11, 13, 15], arm: [23, 11, 13] };
+/* 名稱裡有這些字的不數：走跑跳、伸展放鬆、撐著不動的、動得太小的（提踵、聳肩、腕彎舉、捲腹）、好幾個動作連在一起的（上膊、抓舉、火箭推、波比）、手臂不彎的（直臂下拉、俯身平舉、飛鳥） */
+const POSE_SKIP = /(?<!弓箭?步.{0,3})走(?!.{0,3}弓)|跑|騎|跳|衝刺|爬|划船機|(?<!三頭肌?|(?<![伸跨抱抬拉壓屈])腿部?|(?<!跨)膝)伸展|拉伸|拉筋|滾筒|放鬆|按摩|熱身|腕彎舉|手腕|腕屈|腕伸|前臂|擺盪|甩|上膊(?!式|握)|抓舉(?!式|握|硬舉)|挺舉|高拉|聳肩|提踵|踮腳|小腿|捲腹|卷腹|捲起|蹲推|火箭推|波比|土耳其|農夫|熊|雪橇|拖行|丟|拋|砸|戰繩|帕洛夫|支撐|棒式|平板(?![椅凳])|側橋|單腳站|靠牆(?!伏)|直臂|飛鳥|夾胸|後踢|後伸|後抬腿|前滾|(?:俯身|俯臥|反向|後束|後三角).{0,6}平舉|\b(?:run|jog|walk(?!ing lunge)|carry|jump|hop|skip|sprint|stretch|smr|foam|wrist|swing|high pull|shrug|clean(?! deadlift|[- ]grip)|snatch(?! deadlift|[- ]grip)|thruster|burpee|get[- ]?up|muscle[- ]?up|cal(?:f|ves)|crunch|curl[- ]?up|back curl|roll[- ]?out|throw|slam|sled|drag(?! curl)|pallof|plank|hold|wall sit|crawl|climber|bound|straight[- ]arm|fl(?:y|ys|ies|ye|yes)|rowing|kick|circle|rotation|twist)|(?:bent[- ]over|rear|reverse|prone|lying).{0,20}(?:lateral|delt)|ストレッチ|リスト|ジャンプ|スイング|カーフ|シュラッグ|クリーン(?!デッド|グリップ)|スナッチ(?!デッド|グリップ)|スラスター|クランチ|プランク|ウォーク|ランニング|スプリント|バーピー|フライ|キック|スロー|スレッド|ゲットアップ|ストレートアーム|リアレッグ|バックカール|ローイングマシン/i;
+const POSE_SEP = /[、，,／\/+＋&＆]|與|和|及/;
+/* 順序就是先後：名稱同時像兩種的時候算前面那一種（「伏地挺身」先於「蹲」、「羅馬尼亞硬舉」先於「硬舉」、「肩推」先於一般的「press」） */
+const POSE_KINDS = (() => {
+  const K = {
+    legext: { re: /腿(?:部)?伸展|腿屈伸|膝伸展|伸膝|坐姿(?:抬|踢)腿|(?:leg|knee) extensions?|レッグエクステンション/i, j: 'knee', first: true, each: true },
+    legcurl: { re: /腿後勾|腿後?(?:部)?彎舉|腿屈|(?:leg|hamstring) curls?|レッグカール|ハムストリングカール/i, j: 'knee', bend: true, first: true, each: true },
+    legpress: { re: /腿推|腿舉|蹬腿|leg press|レッグプレス/i, j: 'knee' },
+    split: { re: /分腿|弓步|弓箭步|箭步|跨步|側蹲|哥薩克|登階|踏階|上階|台階|單腳蹲|單腿蹲|槍式|lunges?|split squat|bulgarian|step[- ]?ups?|cossack|side squat|pistol|(?:single|one)[- ]leg(?:ged)? squat|ランジ|スプリットスクワット|ブルガリアン|ステップアップ|ピストル/i, j: 'knee', see: [11], move: true },
+    sitstand: { re: /坐站|坐到站|起立坐下|椅子起立|sit[- ]to[- ]stand|chair (?:stand|squat)s?|椅子立ち|立ち座り|立ち上がり/i, j: 'knee', see: [11], first: true },
+    pushup: { re: /伏地挺身|俯臥撐|掌上壓|push[- ]?ups?|press[- ]?ups?|腕立て|プッシュアップ/i, j: 'elbow', see: [23] },
+    squat: { re: /蹲|squat|スクワット/i, j: 'knee', see: [11] },
+    hinge: { re: /相撲硬舉|早安|sumo deadlift|good ?mornings?|hyper ?extensions?|back extensions?|pull[- ]?throughs?|グッドモーニング|バックエクステンション|スモウデッド/i, j: 'hip', see: [27], first: true },
+    rdl: { re: /羅馬尼亞|直腿硬舉|直膝硬舉|rdl|romanian|stiff[- ]?leg|straight[- ]?leg(?:ged)? deadlift|ルーマニアン|スティッフ/i, j: 'hip', see: [27], first: true, each: true },
+    deadlift: { re: /硬舉|deadlifts?|rack pulls?|デッドリフト/i, j: 'hip', see: [27], first: true },
+    hipthrust: { re: /臀推|臀橋|橋式|hip thrusts?|(?:glute|hip) bridges?|ヒップスラスト|ヒップリフト|グルートブリッジ/i, j: 'hip', amp: 25, first: true },
+    pullup: { re: /引體|pull[- ]?ups?|chin[- ]?ups?|\bchins\b|懸垂|プルアップ|チンアップ|チンニング/i, j: 'elbow', bend: true, first: true },
+    pulldown: { re: /下拉|pull[- ]?downs?|プルダウン/i, j: 'elbow', bend: true, first: true },
+    row: { re: /划船|\brows?\b|臉拉|face pulls?|ローイング|ロウ|ロー(?=$|[\s（(・])|フェイスプル/i, j: 'elbow', bend: true, first: true, each: true },
+    dip: { re: /撐體|雙槓(?:臂屈伸|撐)|\bdips?\b|ディップ/i, j: 'elbow' },
+    triceps: { re: /三頭|臂屈伸|下壓|triceps?|skull ?crushers?|push ?downs?|press ?downs?|トライセプス|スカルクラッシャー|プッシュダウン|プレスダウン/i, j: 'elbow', first: true, each: true },
+    curl: { re: /彎舉|二頭|\bcurls?\b|カール/i, j: 'elbow', bend: true, first: true, each: true },
+    press: { re: /肩推|肩上推|推舉|借力推|爆發推|過頭推|上推|(?:shoulder|overhead|military|push|arnold|landmine|log|standing|seated|kettlebell|see-?saw|bradford|cuban|neck|anti-gravity|para|bent|palms?-in|alternating) (?:[a-z()-]+ )*press|\bjerks?\b|(?:ショルダー|ミリタリー|プッシュ|オーバーヘッド|ランドマイン|ケトルベル|シーテッド|スタンディング|ネック|シーソー|ブラッドフォード|キューバン|アンチグラビティ|ベント|パラ).{0,14}プレス|アーノルド/i, j: 'elbow', first: true, each: true },
+    bench: { re: /臥推(?![椅架凳])|胸推|\bpress(?:es)?\b|ベンチプレス|チェストプレス|フロアプレス|ダンベルプレス/i, j: 'elbow' },
+    legraise: { re: /抬腿|舉腿|提膝|抬膝|(?:leg|knee) (?:raise|lift)s?|レッグレイズ|ニーレイズ/i, j: 'hip', bend: true, first: true, each: true },
+    raise: { re: /平舉|側舉|肩外展|(?:lateral|side|front|deltoid) (?:[a-z-]+ )*raises?|side laterals?|\blaterals\b|サイドレイズ|デルトイドレイズ|フロントレイズ|ラテラルレイズ/i, j: 'arm', amp: 35, first: true, each: true },
+    situp: { re: /起坐|sit[- ]?ups?|シットアップ|上体起こし/i, j: 'hip', bend: true, first: true },
+  };
+  for (const k in K) { const o = K[k], s = POSE_JOINTS[o.j]; o.sides = [0, 1].map(i => [...s, ...(o.see || [])].map(p => p + i)); }
+  return K;
+})();
 const POSE_BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
-const poseKind = name => { const s = String(name || ''); for (const k in POSE_KINDS) if (POSE_KINDS[k].re.test(s)) return k; return null; };
+const POSE_MEMO = new Map();
+function poseKind(name) {
+  const s = String(name || '').trim().toLowerCase();
+  if (!s) return null;
+  if (POSE_MEMO.has(s)) return POSE_MEMO.get(s);
+  const one = t => {
+    if (POSE_SKIP.test(t)) return null;
+    for (const k in POSE_KINDS) {
+      const m = POSE_KINDS[k].re.exec(t); if (!m) continue;
+      const rest = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length);   // 名稱裡還有另一個關節的動作（深蹲推舉、硬舉划船）：連在一起做的，不數
+      for (const x in POSE_KINDS) if (POSE_KINDS[x].j !== POSE_KINDS[k].j && POSE_KINDS[x].re.test(rest)) return null;
+      return k;
+    }
+    return null;
+  };
+  /* 「深蹲、硬舉與划船」這種一次記好幾個動作的：不知道在做哪一個，不數（括號裡的「窄握與寬握」不算） */
+  const outer = s.replace(/[（(][^）)]*[）)]/g, ' ');
+  const ks = POSE_SEP.test(outer) ? outer.split(POSE_SEP).map(x => x.trim()).filter(Boolean).map(one) : [one(s)];
+  const out = ks.length && ks.every(k => k && k === ks[0]) ? ks[0] : null;
+  if (POSE_MEMO.size > 3000) POSE_MEMO.clear();
+  POSE_MEMO.set(s, out);
+  return out;
+}
+/* 一個動作鏡頭怎麼數：先看自己取的名稱（寫明了不數的就不數）；看不出來的再看課表上的名稱（alt）、其他名稱、動作庫的名稱、同義詞表那一列的名稱 */
+function exKind(ex, alt) {
+  if (!ex) return poseKind(alt);
+  const own = poseKind(ex.name);
+  if (own || POSE_SKIP.test(String(ex.name || '').toLowerCase())) return own;
+  const c = catOf(ex), row = ex.follow ? null : EXN.rowByKey(EXN.keyOf(ex));
+  for (const n of [alt, ...EXN.aliasesOf(ex), ...(c ? [c.zh, c.en, c.ja] : []), ...(row ? [...row.zh, ...row.en, ...row.ja] : [])]) { const k = poseKind(n); if (k) return k; }
+  return null;
+}
 let posePromise = null;
-/* 回傳 { detect(video, t) → 33 個點（x、y 是 0–1，visibility 是看得到的把握）或 null } */
+/* 回傳 { detect(video, t) → 33 個點（x、y 是 0–1，visibility 是看得到的把握；.w 是同一批點的立體位置，單位公尺）或 null } */
 function loadPose() {
   if (window.__poseStub) return Promise.resolve(window.__poseStub);   // 測試用：假的偵測
   if (!posePromise) posePromise = (async () => {
@@ -12522,52 +12589,121 @@ function loadPose() {
     const make = delegate => V.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: src.model, delegate }, runningMode: 'VIDEO', numPoses: 1 });
     let lm; try { lm = await make('GPU'); } catch (e) { lm = await make('CPU'); }
     let last = 0;
-    return { detect: (video, t) => { t = Math.max(t, last + 1); last = t; const r = lm.detectForVideo(video, t); return r && r.landmarks && r.landmarks[0] || null; } };
+    return { detect: (video, t) => {
+      t = Math.max(t, last + 1); last = t;
+      const r = lm.detectForVideo(video, t), p = r && r.landmarks && r.landmarks[0] || null;
+      if (p && r.worldLandmarks && r.worldLandmarks[0]) p.w = r.worldLandmarks[0];
+      return p;
+    } };
   })().catch(e => { posePromise = null; throw e; });
   return posePromise;
 }
-/* 一組的計次：push(點, 時間毫秒, 畫面寬高比) → { reps, ang（這個關節現在的角度）, seen（整個人有入鏡）, lostFor（看不到多久了）, still（停住多久了）, at（畫角度的那個關節） } */
+/* 一組的計次：push(點, 時間毫秒, 畫面寬高比) → { reps, ang（這個關節現在的角度）, seen（整個人有入鏡）, lostFor（看不到多久了）, still（做過至少一下之後，停住多久了）, at（畫角度的那個關節）, up（在算一下的那一頭） }
+   不用固定的角度當門檻：離開原本那一頭至少 POSE_AMP 度、再回來至少那麼多（而且是這一趟的三分之二）算一下，所以蹲得淺、手肘伸不直的人也數得到。
+   同一個關節平面的角度（畫面上量的）和立體的角度（模型估的）各數各的：正面拍深蹲平面看不出膝蓋彎，躺著的時候立體的估不準，兩個互補；時間大半重疊的算同一下。
+   兩邊一起做的動作（深蹲、伏地挺身）：腿看兩邊的平均（走路是輪流彎，平均起來不到門檻），手看比較彎的那一邊；each 的動作左右各自數。
+   不算的：離開到回來不到 POSE_MIN_MS（抖動）；這一趟上身移動超過 POSE_STAY 公尺（走路；要有立體的點才量得出來，POSE_SEGS 是拿來換算畫面比例的幾段骨頭）。
+   用 20 段固定鏡頭、知道做了幾下的影片（一秒 15、7.5、5、3.75 格各跑一次）試過，都數對 */
+const POSE_AMP = 40, POSE_MIN_MS = 300, POSE_STAY = 0.5, POSE_PAIR = 0.6, POSE_NEAR = 300;
+const POSE_MID = { knee: [130, 115], hip: [140, 115], elbow: [125, 115], arm: [60, 40] };   // first 的動作第一次要做到幾度才算（伸直算一下的、彎起來算一下的）
+const POSE_SEGS = [[11, 12], [23, 24], [11, 23], [12, 24], [23, 25], [24, 26], [25, 27], [26, 28], [11, 13], [12, 14], [13, 15], [14, 16]];
 function repCounter(kind) {
-  const K = POSE_KINDS[kind];
-  let st = null, reps = 0, sm = null, lastSeen = null, lastRep = 0, anchor = null, stillSince = 0;
+  const K = POSE_KINDS[kind], sg = K.bend ? -1 : 1, A = K.amp || POSE_AMP, mid = sg * POSE_MID[K.j][K.bend ? 1 : 0], legs = K.j === 'knee' || K.j === 'hip';
   const ok = p => !!p && (p.visibility == null || p.visibility >= 0.5) && p.x > -0.02 && p.x < 1.02 && p.y > -0.02 && p.y < 1.02;
-  const angle = (a, b, c, ar) => {
-    const x1 = (a.x - b.x) * ar, y1 = a.y - b.y, x2 = (c.x - b.x) * ar, y2 = c.y - b.y, d = Math.hypot(x1, y1) * Math.hypot(x2, y2);
-    return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI : null;
+  const deg = (x1, y1, z1, x2, y2, z2) => { const d = Math.hypot(x1, y1, z1) * Math.hypot(x2, y2, z2); return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2 + z1 * z2) / d))) * 180 / Math.PI : null; };
+  const ang2 = (a, b, c, ar) => deg((a.x - b.x) * ar, a.y - b.y, 0, (c.x - b.x) * ar, c.y - b.y, 0);
+  const ang3 = (a, b, c) => a && b && c ? deg(a.x - b.x, a.y - b.y, a.z - b.z, c.x - b.x, c.y - b.y, c.z - b.z) : null;
+  const ease = (old, v, dt) => old == null ? v : old + (v - old) * (1 - Math.pow(0.5, Math.min(1000, dt) / 66));   // 一格 66 毫秒的時候和以前一樣是各半；格數少的裝置跟得一樣快
+  /* 上身在畫面的哪裡（x、y）和畫面上一公尺有多長（s）：拿畫面上的骨頭長度比立體的長度，取第三長的（斜對著鏡頭的骨頭在畫面上會變短，最長的那幾段才準） */
+  const where = (lm, ar) => {
+    const w = lm.w; if (!w || K.move) return null;
+    const rs = [];
+    for (const [a, b] of POSE_SEGS) { if (!ok(lm[a]) || !ok(lm[b]) || !w[a] || !w[b]) continue; const l = Math.hypot(w[a].x - w[b].x, w[a].y - w[b].y, w[a].z - w[b].z); if (l >= 0.1) rs.push(Math.hypot((lm[a].x - lm[b].x) * ar, lm[a].y - lm[b].y) / l); }
+    const ps = [11, 12, 23, 24].filter(i => ok(lm[i]));
+    if (rs.length < 3 || ps.length < 2) return null;
+    rs.sort((x, y) => y - x);
+    return { x: ps.reduce((q, i) => q + lm[i].x, 0) / ps.length * ar, y: ps.reduce((q, i) => q + lm[i].y, 0) / ps.length, s: rs[2], n: ps.length };
   };
+  const moved = (a, b) => !!a && !!b && a.n === b.n && Math.hypot(a.x - b.x, a.y - b.y) / Math.max(a.s, b.s) > POSE_STAY;
+  let pos = null, nid = 0;
+  /* 一台數的機器：st 是在哪一頭（hi＝算一下的那一頭）；v 是角度（彎起來算一下的動作取負的，這樣兩種都是「變大算一下」）；
+     c 是這一趟什麼時候離開的、at 是那時候人在哪裡；b 是什麼時候開始往回走的（最後一次還在最遠那一頭附近） */
+  const mk = () => ({ id: nid++, st: null, sm: null, last: null, mx: null, mn: null, top: null, lo: null, c: 0, b: 0, at: null });
+  const feed = (M, a, t) => {
+    M.sm = ease(M.sm, a, M.last == null ? 0 : t - M.last); M.last = t;
+    const v = sg * M.sm;
+    if (M.st == null) {
+      M.mx = M.mx == null ? v : Math.max(M.mx, v);
+      if (M.mn == null || v <= M.mn + 5) M.c = t;
+      M.mn = M.mn == null ? v : Math.min(M.mn, v);
+      if (v <= M.mx - A) { M.st = 'lo'; M.top = M.mx; M.lo = v; M.c = M.b = t; M.at = pos; }
+      else if (K.first && v >= M.mn + A && v >= mid) { M.st = 'hi'; M.top = v; M.b = M.c; return true; }
+    } else if (M.st === 'hi') {
+      M.top = Math.max(M.top, v);
+      if (v <= M.top - A) { M.st = 'lo'; M.lo = v; M.c = M.b = t; M.at = pos; }
+    } else {
+      M.lo = Math.min(M.lo, v);
+      if (v <= M.lo + 5) M.b = t;
+      if (v >= M.lo + Math.max(A, 0.67 * (M.top - M.lo))) { M.st = 'hi'; M.top = v; return t - M.c >= POSE_MIN_MS && !moved(M.at, pos); }
+    }
+    return false;
+  };
+  /* 同一下會被好幾台機器看到（左邊、右邊；平面的、立體的）：往回走的那一段時間大半重疊、或算到的時間差不到 POSE_NEAR 毫秒的，算同一下（左右輪流做的不會重疊，各算各的） */
+  const groups = [];
+  const fresh = (M, t) => {
+    const a = M.b, b = t;
+    for (let i = groups.length - 1; i >= 0 && i >= groups.length - 4; i--) {
+      const g = groups[i]; if (g.ids.has(M.id)) continue;
+      const ov = Math.min(b, g.b) - Math.max(a, g.a);
+      if ((ov > 0 && ov >= POSE_PAIR * Math.min(b - a, g.b - g.a)) || Math.abs(b - g.e) <= POSE_NEAR) { g.ids.add(M.id); g.a = Math.min(g.a, a); g.b = Math.max(g.b, b); return false; }
+    }
+    groups.push({ a, b, e: b, ids: new Set([M.id]) }); if (groups.length > 8) groups.shift();
+    return true;
+  };
+  const sides = K.sides.map(s => ({ s, M2: mk(), M3: mk() })), all2 = mk(), all3 = mk();
+  const both = as => { const d = as.filter(a => a != null); return !d.length ? null : legs ? d.reduce((x, y) => x + y, 0) / d.length : Math.min(...d); };
+  let reps = 0, sm = null, last = null, lastSeen = null, lastRep = 0, anchor = null, stillSince = 0;
   const R = { reps: 0, ang: null, seen: false, lostFor: 0, still: 0, at: null };
   R.push = (lm, t, ar) => {
     ar = ar || 16 / 9;
     if (lastSeen == null) lastSeen = t;
-    const good = lm ? K.sides.filter(s => s.every(i => ok(lm[i]))) : [];
+    const good = lm ? sides.filter(S => S.s.every(i => ok(lm[i]))) : [];
     R.seen = good.length > 0;
     if (!R.seen) { R.lostFor = t - lastSeen; R.ang = null; R.at = null; return R; }
     lastSeen = t; R.lostFor = 0;
-    const vis = s => s.reduce((a, i) => a + (lm[i].visibility == null ? 1 : lm[i].visibility), 0);
-    const best = good.reduce((a, s) => vis(s) > vis(a) ? s : a);
-    const angs = good.map(s => angle(lm[s[0]], lm[s[1]], lm[s[2]], ar)).filter(a => a != null);
-    if (!angs.length) return R;
-    const a = angs.reduce((x, y) => x + y, 0) / angs.length;
-    sm = sm == null ? a : sm * 0.5 + a * 0.5;
-    if (st == null) { if (sm < K.down) st = 'down'; else if (sm > K.up) st = 'up'; }
-    else if (st === 'up' && sm < K.down) st = 'down';
-    else if (st === 'down' && sm > K.up) { st = 'up'; reps++; lastRep = t; }
+    const vis = S => S.s.reduce((a, i) => a + (lm[i].visibility == null ? 1 : lm[i].visibility), 0);
+    const best = good.reduce((a, S) => vis(S) > vis(a) ? S : a), w = lm.w;
+    const flat = good.map(S => ang2(lm[S.s[0]], lm[S.s[1]], lm[S.s[2]], ar)), deep = w ? good.map(S => ang3(w[S.s[0]], w[S.s[1]], w[S.s[2]])) : null;
+    const f2 = flat.filter(a => a != null);
+    if (!f2.length) return R;
+    sm = ease(sm, f2.reduce((x, y) => x + y, 0) / f2.length, last == null ? 0 : t - last); last = t;
+    pos = where(lm, ar);
+    let hit = 0;
+    const run = (M3, a3, M2, a2) => { const h3 = a3 != null && feed(M3, a3, t), h2 = a2 != null && feed(M2, a2, t); if (h3 && fresh(M3, t)) hit++; if (h2 && fresh(M2, t)) hit++; };
+    if (K.each) good.forEach((S, i) => run(S.M3, deep ? deep[i] : null, S.M2, flat[i]));
+    else run(all3, deep ? both(deep) : null, all2, both(flat));
+    if (hit) { reps += hit; lastRep = t; }
+    const st = (K.each ? (deep ? best.M3 : best.M2) : (deep ? all3 : all2)).st;
     if (anchor == null || Math.abs(sm - anchor) > 12) { anchor = sm; stillSince = t; }
-    R.reps = reps; R.ang = sm; R.at = best[1]; R.up = st === 'up';
-    R.still = st === 'up' && reps ? Math.min(t - stillSince, t - lastRep) : 0;
+    R.reps = reps; R.ang = sm; R.at = best.s[1]; R.up = st == null ? undefined : st === 'hi';
+    R.still = reps ? Math.min(t - stillSince, t - lastRep) : 0;
     return R;
   };
   return R;
 }
 /* 動作評分：鏡頭自動計次的時候，每一下照關節角度打分數（只在這台裝置上算）。角度是關節的夾角，打直是 180°。
-   at：什麼時候量（low＝彎到最低的那一格、top＝回到最高的時候）；max：最多幾度、min：最少幾度；std 是建議值，設定頁可以改（S.settings.formStd）。
-   建議值的來源（FORM_SRC）：
+   量什麼、標準幾度照這個動作在 standards/ 的那一類（stdOf）：use 是 score 的打分數、show 的只顯示；沒有對到的動作照這一種最常見的那一類（FORM_MOVE）；
+   沒有可以打分數的項目（划船、臥推、相撲硬舉…）就只數不評分。每一項的 id 量的是哪個角度寫在 FORM_ANG。
+   at 是什麼時候量：low 是離開「算一下」那一頭最遠的時候（蹲到底、引體向上手放到底），top 是算一下的那一頭（站直、拉到頂）。
+   彎起來那一頭量的是最彎那一格的角度；伸直那一頭「至少幾度」的項目取那一段裡最直的。
+   深蹲、伏地挺身、硬舉的標準設定頁可以改（FORM：std 是建議值，存在 S.settings.formStd），改了也算在同一種的其他動作上（高腳杯深蹲、跪姿伏地挺身）。
+   FORM 的建議值的來源（FORM_SRC）：
    ・深蹲 knee：大腿平行地面大約是膝蓋彎 90–110°（夾角 90–70°）；lean：上身比小腿多前傾幾度，是偏用髖還是偏用膝，不是對錯，所以只顯示（show），不打分數、設定頁也沒有標準（Straub & Powers 2024）。
    ・伏地挺身 elbow：彎到 90°；line：頭到腳一直線（FitnessGram 的規則；身體大約 180° 也見 San Juan 2015），留 15° 給鏡頭的誤差；top：手推直，量到最直大約是 160°（San Juan 2015）。
    ・硬舉 hip、knee：最低點髖大約 89°、膝蓋大約 95°（Lee 2018，傳統硬舉），各留一點給個人差異；hipTop、kneeTop：站直，一樣留 15°。
-   改建議值的時候，standards/moves/ 裡的要一起改。
+   改建議值的時候，standards/moves/ 裡的要一起改（test/web/form_score.js 會對）。
    一般鏡頭算的角度大約差 10° 上下，所以超過標準 5° 以內不扣分，再來每差 1° 扣 4 分（差 30° 是 0 分）；一下的分數是各項平均，一組是各下平均。
-   要從側面拍：正面看不出彎幾度，肩膀在畫面上太寬（正面、斜的）的那一下不打分數 */
+   大部分要從側面拍：正面看不出彎幾度，肩膀在畫面上太寬（正面、斜的）的那一下不打分數；引體向上是從正面拍（standards/ 的 camera 是 front），反過來 */
 const FORM = {
   squat: [
     { id: 'knee', key: 'sk', at: 'low', max: true, std: 90, lo: 40, hi: 130, label: () => $t('蹲到底・膝蓋'), short: () => $t('膝蓋') },
@@ -12589,8 +12725,13 @@ const FORM_SRC = [
   ['deadlift', 'Lee et al. 2018', 'https://doi.org/10.1016/j.jesf.2018.08.001'],
   ['deadlift', 'Hanen et al. 2025', 'https://doi.org/10.3389/fbioe.2025.1597209'],
 ];
+const FORM_MOVE = { squat: 'squat', pushup: 'push-up', deadlift: 'deadlift', split: 'split-squat', sitstand: 'sit-to-stand', rdl: 'rdl', hipthrust: 'hip-thrust', press: 'overhead-press', pullup: 'pull-up', dip: 'dip', triceps: 'triceps-pushdown', curl: 'biceps-curl' };
+const FORM_ANG = { knee: 'knee', kneeTop: 'knee', hip: 'hip', hipTop: 'hip', elbow: 'elbow', top: 'elbow', elbowTop: 'elbow', elbowLow: 'elbow', elbowStart: 'elbow', elbowEnd: 'elbow', line: 'line', lean: 'lean' };
+/* 評分列和鏡頭畫面上的短名稱：量的是哪裡（FORM_SHORT）；kneeTop、hipTop、elbowTop、elbowLow 這種「伸直那一頭至少幾度」的寫成站直、伸直（FORM_STRAIGHT） */
+const FORM_SHORT = { knee: () => $t('膝蓋'), hip: () => $t('髖'), elbow: () => $t('手肘'), line: () => $t('一直線'), lean: () => $t('前傾') };
+const FORM_STRAIGHT = { knee: () => $t('膝站直'), hip: () => $t('髖站直'), elbow: () => $t('手肘伸直'), top: () => $t('推直'), hipthrust: () => $t('髖伸直') };   // top：伏地挺身推起來；hipthrust：躺著做的臀推、橋式不是「站直」
 const FORM_FREE = 5, FORM_PER = 4, FORM_SIDE = 0.55;
-const formScored = kind => FORM[kind].filter(c => !c.show);   // 有標準、會打分數的那幾項
+const formScored = kind => FORM[kind].filter(c => !c.show);   // 設定頁：有標準、會打分數的那幾項
 const formOn = () => S.settings.formOn !== false;
 /* 改過的標準存成短短一行字（key=度數，伺服器一項設定最多收 80 個字）：「sk=80;pt=160」，沒改的不寫 */
 const formEdits = () => Object.fromEntries(String(S.settings.formStd || '').split(';').map(x => x.split('=')).filter(x => x.length === 2 && Number.isFinite(Number(x[1]))));
@@ -12601,45 +12742,77 @@ function setFormStd(kind, id, v) {
   S.settings.formStd = Object.entries(e).map(x => x.join('=')).join(';') || null; saveSettings();
 }
 const formPts = (c, v, std) => Math.round(Math.max(0, Math.min(100, 100 - (Math.max(0, c.max ? v - std : std - v) - FORM_FREE) * FORM_PER)));
-/* 一格的角度：用離鏡頭近（看得比較清楚）的那一邊；side 是肩膀寬 ÷ 上身長（側面很小，正面大約 0.7 以上） */
-function formAngles(kind, lm, ar) {
-  const L = POSE_KINDS[kind].sides, vis = s => s.reduce((a, i) => a + (lm[i].visibility == null ? 1 : lm[i].visibility), 0), k = vis(L[0]) >= vis(L[1]) ? 0 : 1;
-  const p = i => ({ x: lm[i + k].x * ar, y: lm[i + k].y }), seen = i => lm[i + k].visibility == null || lm[i + k].visibility >= 0.5;
-  const ang = (a, b, c) => { const x1 = a.x - b.x, y1 = a.y - b.y, x2 = c.x - b.x, y2 = c.y - b.y, d = Math.hypot(x1, y1) * Math.hypot(x2, y2); return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI : null; };
-  const sh = p(11), el = p(13), wr = p(15), hip = p(23), kn = p(25), an = p(27);
-  const side = Math.hypot((lm[11].x - lm[12].x) * ar, lm[11].y - lm[12].y) / (Math.hypot(sh.x - hip.x, sh.y - hip.y) || 1);
-  if (kind === 'pushup') { const e = ang(sh, el, wr); return { side, main: e, elbow: e, top: e, line: seen(27) ? ang(sh, hip, an) : null }; }
-  const knee = ang(hip, kn, an), hp = ang(sh, hip, kn);
-  if (kind === 'deadlift') return { side, main: hp, hip: hp, knee, hipTop: hp, kneeTop: knee };
-  const deg = 180 / Math.PI, face = kn.x >= hip.x ? 1 : -1;   // 膝蓋在髖的前面：那一邊是前面
-  return { side, main: knee, knee, lean: face * (Math.atan2(sh.x - hip.x, hip.y - sh.y) - Math.atan2(kn.x - an.x, an.y - kn.y)) * deg };
+/* 這個動作評分的項目：{ move（standards/ 的哪一類）, front（要從正面拍）, list：[{ id, m（量哪個角度）, at, max（最多幾度；不是的話是最少）, std（幾度；一個範圍的沒有）, show（只顯示）, label, short }] }；
+   沒有可以打分數的是 null。ex 是動作（沒有就照這一種最常見的那一類）；move 是紀錄裡記的那一類（畫以前的紀錄用） */
+function formPlan(kind, ex, move) {
+  const mv = (move && STD.MOVES.find(m => m.id === move)) || (!move && ex && stdOf(ex)) || STD.MOVES.find(m => m.id === FORM_MOVE[kind]) || null;
+  if (!mv || !POSE_KINDS[kind]) return null;
+  const e = formEdits(), mine = FORM[kind] || [];
+  const list = mv.checks.filter(c => c.unit === 'deg' && FORM_ANG[c.id] && (c.at === 'low' || c.at === 'top') && (c.use === 'score' || c.use === 'show')).map(c => {
+    const one = (c.min == null) !== (c.max == null), b = mine.find(x => x.id === c.id), own = b && e[b.key] != null ? Math.min(b.hi, Math.max(b.lo, Number(e[b.key]))) : null;
+    return { id: c.id, m: kind === 'split' && c.id === 'kneeTop' ? 'kneeHi' : mv.id === 'knee-push-up' && c.id === 'line' ? 'lineK' : FORM_ANG[c.id], at: c.at, max: one && c.max != null,
+      std: one ? own ?? (c.max != null ? c.max : c.min) : null, show: c.use !== 'score' || !one, label: () => $c(c.zh),
+      short: one && c.min != null && c.id !== FORM_ANG[c.id] ? (c.id === 'top' ? FORM_STRAIGHT.top : kind === 'hipthrust' && c.id === 'hipTop' ? FORM_STRAIGHT.hipthrust : FORM_STRAIGHT[FORM_ANG[c.id]]) : FORM_SHORT[FORM_ANG[c.id]] };
+  });
+  return list.some(c => !c.show) ? { move: mv.id, front: mv.camera === 'front', list } : null;
 }
-/* 一組的評分：跟著 repCounter 一起餵（r 是它剛算好的）。result() → { k, s（這一組幾分）, r（每一下幾分）, a（各項平均幾度）, std（當時的標準） }，沒有打到分數是 null */
-function formScorer(kind) {
-  const C = FORM[kind], G = formScored(kind), std = formStd(kind), ids = C.map(c => c.id), done = [];
-  let low = null, sides = [], reps = 0, buf = [], turned = 0;
+/* 一格的角度：用離鏡頭近（看得比較清楚）的那一邊；side 是肩膀寬 ÷ 上身長（側面很小，正面大約 0.7 以上）。
+   分腿蹲、弓箭步的 knee 是前腳的膝蓋（小腿比較直的那一隻），kneeHi 是兩腳裡比較直的膝蓋（登階站上去）；lineK 是肩–髖–膝（跪姿伏地挺身） */
+function formAngles(kind, lm, ar) {
+  const K = POSE_KINDS[kind], L = K.sides, vis = s => s.reduce((a, i) => a + (lm[i].visibility == null ? 1 : lm[i].visibility), 0), k = vis(L[0]) >= vis(L[1]) ? 0 : 1;
+  const pt = i => ({ x: lm[i].x * ar, y: lm[i].y }), seen = i => !!lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
+  const ang = (a, b, c) => { const x1 = a.x - b.x, y1 = a.y - b.y, x2 = c.x - b.x, y2 = c.y - b.y, d = Math.hypot(x1, y1) * Math.hypot(x2, y2); return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI : null; };
+  const of = (a, b, c, s = k) => seen(a + s) && seen(b + s) && seen(c + s) ? ang(pt(a + s), pt(b + s), pt(c + s)) : null;
+  const sh = pt(11 + k), hip = pt(23 + k), kn = pt(25 + k), an = pt(27 + k);
+  const o = { side: Math.hypot((lm[11].x - lm[12].x) * ar, lm[11].y - lm[12].y) / (Math.hypot(sh.x - hip.x, sh.y - hip.y) || 1),
+    knee: of(23, 25, 27), hip: of(11, 23, 25), elbow: of(11, 13, 15), line: of(11, 23, 27), lineK: of(11, 23, 25) };
+  if (kind === 'split') {
+    const ks = [0, 1].map(s => of(23, 25, 27, s)), tilt = s => Math.abs(lm[25 + s].x - lm[27 + s].x) * ar / (Math.hypot((lm[25 + s].x - lm[27 + s].x) * ar, lm[25 + s].y - lm[27 + s].y) || 1);
+    const both = ks[0] != null && ks[1] != null;
+    o.knee = both ? ks[tilt(0) <= tilt(1) ? 0 : 1] : ks[0] ?? ks[1];
+    o.kneeHi = both ? Math.max(ks[0], ks[1]) : o.knee;
+    o.main = both ? (ks[0] + ks[1]) / 2 : o.knee;
+    return o;
+  }
+  o.main = K.j === 'arm' ? of(23, 11, 13) : o[K.j];
+  if (kind === 'squat' && o.knee != null && seen(11 + k)) { const deg = 180 / Math.PI, face = kn.x >= hip.x ? 1 : -1;   // 膝蓋在髖的前面：那一邊是前面
+    o.lean = face * (Math.atan2(sh.x - hip.x, hip.y - sh.y) - Math.atan2(kn.x - an.x, an.y - kn.y)) * deg; }
+  return o;
+}
+/* 一組的評分：跟著 repCounter 一起餵（r 是它剛算好的）。result() → { k, m（standards/ 的哪一類）, s（這一組幾分）, r（每一下幾分）, a（各項平均幾度）, std（當時的標準） }，沒有打到分數是 null。
+   這個動作沒有可以打分數的項目的話，formScorer 回傳 null */
+function formScorer(kind, ex) {
+  const P = formPlan(kind, ex); if (!P) return null;
+  const C = P.list, G = C.filter(c => !c.show), std = Object.fromEntries(C.filter(c => c.std != null).map(c => [c.id, c.std])), ids = C.map(c => c.id), ms = ['main', ...new Set(C.map(c => c.m))], done = [];
+  const bend = !!POSE_KINDS[kind].bend, viewOk = s => P.front ? s > FORM_SIDE : s <= FORM_SIDE;
+  /* 一段時間裡某一頭的角度。flexed：彎起來那一頭，記 main 最小那一格的；不是的話是伸直那一頭，「至少幾度」的項目取最大的，其他的記 main 最大那一格的 */
+  const bag = (cs, flexed) => { let m = null; const o = {};
+    return { any: () => m != null, get: () => o, add: v => {
+      const far = m == null || (flexed ? v.main < m : v.main > m); if (far) m = v.main;
+      for (const c of cs) { const x = v[c.m]; if (x == null) continue; if (!flexed && c.std != null && !c.max) o[c.id] = Math.max(o[c.id] ?? 0, x); else if (far) o[c.id] = x; } } }; };
+  const lows = C.filter(c => c.at === 'low'), tops = C.filter(c => c.at === 'top');
+  let pre = bag(lows, !bend), post = null, sides = [], reps = 0, buf = [], turned = 0;   // pre：算到這一下之前（low 的項目）；post：算到之後（top 的項目，寫回剛算完的那一下）
   const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
-  const F = { side: true, turnedFor: 0 };
+  const F = { side: true, turnedFor: 0, front: P.front };
   const scoreOf = x => { const pt = G.filter(c => x[c.id] != null).map(c => formPts(c, x[c.id], std[c.id])); return pt.length ? Math.round(pt.reduce((a, b) => a + b, 0) / pt.length) : null; };
   F.push = (lm, t, ar, r) => {
-    if (!lm || !r.seen) { buf = []; turned = 0; F.turnedFor = 0; return F; }
+    if (!lm || !r || !r.seen) { buf = []; turned = 0; F.turnedFor = 0; return F; }
     const now = formAngles(kind, lm, ar || 16 / 9);
     if (now.main == null) return F;
-    F.side = now.side <= FORM_SIDE;
+    F.side = viewOk(now.side);
     if (F.side) turned = 0; else if (!turned) turned = t;
     F.turnedFor = turned ? t - turned : 0;
     buf.push(now); if (buf.length > 3) buf.shift();   // 三格取中間：一格跳掉的點不算
-    const v = Object.fromEntries(['main', ...ids].map(id => { const a = buf.map(b => b[id]).filter(x => x != null); return [id, a.length ? mid(a) : null]; }));
-    if (r.reps > reps) {   // 剛算完一下：最低點記好了，最高點接下來繼續看
+    const v = Object.fromEntries(ms.map(m => { const a = buf.map(b => b[m]).filter(x => x != null); return [m, a.length ? mid(a) : null]; }));
+    if (v.main == null) return F;
+    if (r.reps > reps) {   // 剛算完一下：之前那一段記好了，之後那一段接下來繼續看
       reps = r.reps;
-      done.push(low && sides.length && mid(sides) <= FORM_SIDE ? { ...low } : null);
-      low = null; sides = [];
+      done.push(pre.any() && sides.length && viewOk(mid(sides)) ? { ...pre.get() } : null);
+      pre = bag(lows, !bend); post = bag(tops, bend); sides = [];
     }
-    if (r.up === true) { const x = done[done.length - 1]; if (x) for (const c of C) if (c.at === 'top' && v[c.id] != null) x[c.id] = Math.max(x[c.id] ?? 0, v[c.id]); }
-    else if (r.up === false) {
-      sides.push(now.side);
-      if (!low || v.main < low.main) low = { main: v.main, ...Object.fromEntries(C.filter(c => c.at === 'low').map(c => [c.id, v[c.id]])) };
-    }
+    sides.push(now.side); pre.add(v);
+    const x = done[done.length - 1];
+    if (x && post) { post.add(v); Object.assign(x, post.get()); }
     return F;
   };
   /* 最近那一下：{ s, bad（差最多、沒有滿分的那一項）} */
@@ -12653,17 +12826,19 @@ function formScorer(kind) {
     const r = done.map(x => x ? scoreOf(x) : null), n = r.filter(x => x != null);
     if (!n.length) return null;
     const a = {}; for (const id of ids) { const xs = ok.map(x => x[id]).filter(x => x != null); if (xs.length) a[id] = Math.round(xs.reduce((p, q) => p + q, 0) / xs.length); }
-    return { k: kind, s: Math.round(n.reduce((p, q) => p + q, 0) / n.length), r, a, std };
+    return { k: kind, m: P.move, s: Math.round(n.reduce((p, q) => p + q, 0) / n.length), r, a, std };
   };
   return F;
 }
 const formTone = s => s >= 80 ? 'ok' : 'low';
-/* 一組的評分列：幾分，和每一項平均幾度、標準幾度 */
+/* 一組的評分列：幾分，和每一項平均幾度、標準幾度（以前的紀錄沒有記是哪一類：照那一種最常見的那一類） */
 function formRow(f) {
-  if (!f || !FORM[f.k]) return null;
+  const P = f && f.a && POSE_KINDS[f.k] ? formPlan(f.k, null, f.m || FORM_MOVE[f.k]) : null;
+  if (!P) return null;
+  const sd = f.std || {};
   return h('div', { class: 'fs-row' }, h('div', { class: 'fs-s ' + formTone(f.s) }, h('b', null, $t('{n} 分', { n: f.s }))),
-    h('ul', { class: 'fs-cs' }, FORM[f.k].filter(c => f.a[c.id] != null).map(c => { const ok = c.show || formPts(c, f.a[c.id], f.std[c.id]) === 100;
-      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`), h('small', null, c.show ? '' : `${c.max ? '≤' : '≥'} ${f.std[c.id]}°`)); })));
+    h('ul', { class: 'fs-cs' }, P.list.filter(c => f.a[c.id] != null).map(c => { const show = c.show || sd[c.id] == null, ok = show || formPts(c, f.a[c.id], sd[c.id]) === 100;
+      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`), h('small', null, show ? '' : `${c.max ? '≤' : '≥'} ${sd[c.id]}°`)); })));
 }
 /* 設定頁「動作評分」：開關、三種動作各自的標準（±1 度，也可以直接打）、改回建議值、建議值的來源 */
 let formTab = 'squat';
@@ -12686,7 +12861,7 @@ function openFormSrc() {
   const name = { squat: $t('深蹲'), pushup: $t('伏地挺身'), deadlift: $t('硬舉') };
   openModal({ title: $t('建議值的來源'), body: h('div', { class: 'fin-list' }, FORM_SRC.map(([k, t, u]) => h('div', { class: 'fin-row' }, h('strong', { class: 'fs-src' }, name[k]), h('a', { class: 'rlink', href: u, target: '_blank', rel: 'noopener' }, t)))) });
 }
-/* 直接開始（D54）：還不知道在做什麼動作的時候，三種計次一起數，邊數邊認。
+/* 直接開始（D54）：還不知道在做什麼動作的時候，三種計次一起數，邊數邊認（只認深蹲、伏地挺身、硬舉；自己挑了動作就照那個動作的數法，lock）。
    身體一直是橫的（肩膀到髖比較平，2.5 秒都沒有站直過）就只看伏地挺身；站著的話膝蓋彎下去數到兩下是深蹲，膝蓋沒怎麼彎、髖彎下去數到兩下是硬舉。
    push(點, 時間, 寬高比) → { kind（認出來的，還沒有是 null）, reps（認出來的那一種數到幾下；還沒認出來是數最多的那一種）, r（那一種的計次） } */
 const GUESS_KINDS = ['squat', 'pushup', 'deadlift'];
@@ -12695,7 +12870,8 @@ function poseGuesser() {
   let torso = false, upAt = null;   // torso：看過肩膀和髖；upAt：上一次身體是直的（肩膀到髖比較直）是什麼時候
   const G = { kind: null, reps: 0, r: null, cs, lock: null };
   G.push = (lm, t, ar) => {
-    for (const k of GUESS_KINDS) cs[k].push(lm, t, ar);
+    if (G.lock && !cs[G.lock]) cs[G.lock] = repCounter(G.lock);   // 自己挑的動作不是這三種：從現在開始數那一種
+    for (const k in cs) cs[k].push(lm, t, ar);
     const ok = i => lm && lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
     if (lm && ok(11) && ok(12) && ok(23) && ok(24)) {
       const dx = ((lm[23].x + lm[24].x) - (lm[11].x + lm[12].x)) / 2 * (ar || 16 / 9), dy = ((lm[23].y + lm[24].y) - (lm[11].y + lm[12].y)) / 2;
@@ -12718,13 +12894,13 @@ function poseGuesser() {
 const GUESS_CAT = { squat: 'Bodyweight_Squat', pushup: 'Pushups', deadlift: 'Barbell_Deadlift' };
 /* 鏡頭猜的那個動作叫什麼（還沒記成它）：我的動作裡名稱像的最近那一個，沒有就是動作庫的名稱 */
 function guessName(kind) {
-  const mine = [...S.exercises.values()].filter(e => !e.follow && poseKind(e.name) === kind);
+  const mine = [...S.exercises.values()].filter(e => !e.follow && exKind(e) === kind);
   if (mine.length) return mine[mine.length - 1].name;
   const c = CAT.byId.get(GUESS_CAT[kind]);
   return c ? catName(c) : '';
 }
 async function exerciseForKind(kind) {
-  const mine = [...S.exercises.values()].filter(e => !e.follow && poseKind(e.name) === kind);
+  const mine = [...S.exercises.values()].filter(e => !e.follow && exKind(e) === kind);
   if (mine.length) {
     const last = new Map();
     for (const l of S.logs.values()) for (const i of l.items) if (i.sets.length && mine.some(e => e.id === i.exerciseId)) last.set(i.exerciseId, Math.max(last.get(i.exerciseId) || 0, Date.parse(l.startedAt) || 0));
@@ -15495,64 +15671,64 @@ const POSES = {
 };
 
 const MOVES = [
-{"id":"squat","keys":["ex_41a4ea47d3","ex_9eb4ce985a"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","unit":"deg","max":90,"use":"score"},{"id":"lean","zh":"蹲到底・上身比小腿前傾","unit":"deg","max":10,"use":"show","fn":"squatLean","ok":false,"me":"蹲到底・上身前傾"}],"teach":["蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。","大腿比較長的人可以站寬一點。","腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。"],"src":["straub2024","fuglsang2017","schoenfeld2020","demers2018"]},
-{"id":"front-squat","keys":["ex_666249934c","ex_e51071f994"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","unit":"deg","max":90,"use":"score"}],"teach":["重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。"],"src":["straub2024"]},
-{"id":"split-squat","keys":["ex_c57087c137","ex_9130b4935c"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","unit":"deg","max":90,"use":"score"},{"id":"step","zh":"前後腳距離是腿長的","unit":"ratio","min":1,"max":1.2,"use":"show","fn":"splitStep","ok":true,"me":"前後腳距離"}],"teach":["步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。","上身稍微前傾不算錯，但下背會多出力。"],"src":["song2023","bezerra2021","arakawa2025"]},
-{"id":"deadlift","keys":["ex_56438487fa"],"checks":[{"id":"hip","zh":"最低點・髖","unit":"deg","max":100,"use":"score"},{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":90,"use":"score"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"離地・上身前傾","unit":"deg","min":67,"max":73,"use":"show"}],"teach":["下背不可能完全不動，重點是不要越拉越彎。","重量越重下背的壓力越大，次數多的時候重量要保守。","選傳統還是相撲，不要用手腳長度決定。"],"src":["lee2018","hanen2025","ramirez2022","bengtsson2022","cholewa2019"]},
-{"id":"sumo-deadlift","keys":["ex_fb5d966c1c"],"checks":[{"id":"trunk","zh":"離地・上身前傾","unit":"deg","min":57,"max":66,"use":"show"},{"id":"foot","zh":"腳尖外開","unit":"deg","min":34,"max":50,"use":"show"}],"teach":["比傳統硬舉多用膝蓋和大腿內側，少用一點髖。"],"src":["ramirez2022","escamilla2000","hanen2025"]},
-{"id":"rdl","keys":["ex_4437fe926a"],"checks":[{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":145,"use":"score"},{"id":"hip","zh":"最低點・髖","unit":"deg","max":100,"use":"show"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"}],"teach":["膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。"],"src":["lee2018"]},
-{"id":"hip-thrust","keys":["ex_04eb7e65c2"],"checks":[{"id":"hipTop","zh":"頂端・髖","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"頂端・膝蓋","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳放遠一點，大腿後側會用得比較多。","最吃力的是剛離開底部，不是頂端。","頂端不要用下背往上頂。"],"src":["contreras2011","krause2019","brazil2021"]},
-{"id":"bench-press","keys":["ex_39a19ae274"],"checks":[{"id":"grip","zh":"握距是肩寬的","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["肩胛骨往後夾。","握得越窄，手肘自然越靠近身體。"],"src":["noteboom2024","larsen2021"]},
-{"id":"push-up","keys":["ex_71e137e016"],"checks":[{"id":"elbow","zh":"最低點・手肘","unit":"deg","max":90,"use":"score"},{"id":"top","zh":"推起來・手肘","unit":"deg","min":160,"use":"score"},{"id":"line","zh":"最低點・肩髖腳一直線","unit":"deg","min":165,"use":"score"}],"teach":["做不到標準的可以先跪著做。"],"src":["sanjuan2015"]},
-{"id":"overhead-press","keys":["ex_e3bb928b90","ex_1306b84222"],"checks":[{"id":"elbowTop","zh":"推到頂・手肘","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。"],"src":["dicus2018","coratella2022"]},
+{"id":"squat","keys":["ex_41a4ea47d3","ex_9eb4ce985a"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score"},{"id":"lean","zh":"蹲到底・上身比小腿前傾","at":"low","unit":"deg","max":10,"use":"show","fn":"squatLean","ok":false,"me":"蹲到底・上身前傾"}],"teach":["蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。","大腿比較長的人可以站寬一點。","腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。"],"src":["straub2024","fuglsang2017","schoenfeld2020","demers2018"]},
+{"id":"front-squat","keys":["ex_666249934c","ex_e51071f994"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score"}],"teach":["重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。"],"src":["straub2024"]},
+{"id":"split-squat","keys":["ex_c57087c137","ex_9130b4935c"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","at":"low","unit":"deg","max":90,"use":"score"},{"id":"step","zh":"前後腳距離是腿長的","at":"setup","unit":"ratio","min":1,"max":1.2,"use":"show","fn":"splitStep","ok":true,"me":"前後腳距離"}],"teach":["步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。","上身稍微前傾不算錯，但下背會多出力。"],"src":["song2023","bezerra2021","arakawa2025"]},
+{"id":"deadlift","keys":["ex_56438487fa"],"checks":[{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":100,"use":"score"},{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":90,"use":"score"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"離地・上身前傾","at":"low","unit":"deg","min":67,"max":73,"use":"show"}],"teach":["下背不可能完全不動，重點是不要越拉越彎。","重量越重下背的壓力越大，次數多的時候重量要保守。","選傳統還是相撲，不要用手腳長度決定。"],"src":["lee2018","hanen2025","ramirez2022","bengtsson2022","cholewa2019"]},
+{"id":"sumo-deadlift","keys":["ex_fb5d966c1c"],"checks":[{"id":"trunk","zh":"離地・上身前傾","at":"low","unit":"deg","min":57,"max":66,"use":"show"},{"id":"foot","zh":"腳尖外開","at":"setup","unit":"deg","min":34,"max":50,"use":"show"}],"teach":["比傳統硬舉多用膝蓋和大腿內側，少用一點髖。"],"src":["ramirez2022","escamilla2000","hanen2025"]},
+{"id":"rdl","keys":["ex_4437fe926a"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":145,"use":"score"},{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":100,"use":"show"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。"],"src":["lee2018"]},
+{"id":"hip-thrust","keys":["ex_04eb7e65c2"],"checks":[{"id":"hipTop","zh":"頂端・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"頂端・膝蓋","at":"top","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳放遠一點，大腿後側會用得比較多。","最吃力的是剛離開底部，不是頂端。","頂端不要用下背往上頂。"],"src":["contreras2011","krause2019","brazil2021"]},
+{"id":"bench-press","keys":["ex_39a19ae274"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["肩胛骨往後夾。","握得越窄，手肘自然越靠近身體。"],"src":["noteboom2024","larsen2021"]},
+{"id":"push-up","keys":["ex_71e137e016"],"checks":[{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"score"},{"id":"top","zh":"推起來・手肘","at":"top","unit":"deg","min":160,"use":"score"},{"id":"line","zh":"最低點・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["做不到標準的可以先跪著做。"],"src":["sanjuan2015"]},
+{"id":"overhead-press","keys":["ex_e3bb928b90","ex_1306b84222"],"checks":[{"id":"elbowTop","zh":"推到頂・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","at":"low","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。"],"src":["dicus2018","coratella2022"]},
 {"id":"row","keys":["ex_bbe4de17e6","ex_b0f4016026"],"checks":[],"teach":["下背不舒服的人，反式划船比俯身划船輕鬆。"],"src":["fenwick2009"]},
-{"id":"pull-up","keys":["ex_0e9a74cdde"],"checks":[{"id":"elbowLow","zh":"最低點・手肘","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","unit":"yes","min":1,"use":"show"},{"id":"grip","zh":"握距是肩寬的","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。"],"src":["snarr2017","prinold2016"]},
-{"id":"plank","keys":["ex_e5e158a918"],"checks":[{"id":"line","zh":"肩髖腳一直線","unit":"deg","min":165,"use":"score"}],"teach":["覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。"],"src":["schoenfeld2014"]},
-{"id":"sit-to-stand","keys":["ex_993155e277"],"checks":[{"id":"kneeTop","zh":"站直・膝蓋","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"起身・上身前傾","unit":"deg","min":29,"max":39,"use":"show"}],"teach":["椅子低於 40 公分會明顯變難；太吃力就先墊高。","測驗用的是沒有扶手、約 43 公分高的椅子，雙手抱胸。","還站不起來，先用兩手撐，再一手，最後不用手。"],"src":["tsekoura2020","bohannon2010","yoshioka2014","otago2024"]},
-{"id":"wall-sit","keys":["ex_0388f273dc"],"checks":[{"id":"knee","zh":"膝蓋","unit":"deg","min":95,"max":135,"use":"show"}],"teach":["膝蓋彎得越多越吃力，用角度調強度。","背貼牆、小腿垂直地面、雙腳與肩同寬。","研究的做法是每次撐 2 分鐘、休息 2 分鐘，做 4 次。"],"src":["wiles2018"]},
-{"id":"bulgarian-split-squat","keys":["ex_486283395b"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","unit":"deg","max":90,"use":"score"}],"teach":["後腳墊在大約膝蓋高的椅子上。","和背蹲舉比，膝蓋彎得比較少、髖出的力比例比較高。"],"src":["mackey2021","arakawa2025"]},
-{"id":"step-up","keys":["ex_0cc1fb82d6"],"checks":[{"id":"kneeTop","zh":"站上去・膝蓋","unit":"deg","min":165,"use":"score"},{"id":"knee","zh":"踩上去・膝蓋","unit":"deg","min":97,"max":109,"use":"show"}],"teach":["階越高膝蓋彎越多；先從矮的開始。","側著踩上去，膝蓋和腳踝彎得比往前踩多。","練臀部兩側，側踩比前踩稍微多一點。"],"src":["wang2003","boren2011"]},
-{"id":"calf-raise","keys":["ex_8d3aee9c82"],"checks":[{"id":"knee","zh":"膝蓋","unit":"deg","min":165,"use":"show"}],"teach":["想練小腿肚（腓腸肌）要站著、膝蓋打直做；坐著做主要練到比目魚肌。","腳跟放到最低的那一半比踮到最高的那一半更有用。","怕不穩先扶著椅子，再進階到不扶。"],"src":["kinoshita2023","kassiano2023","otago2024"]},
-{"id":"leg-press","keys":["ex_185dd89a1f"],"checks":[{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳踩高一點臀部用得多，踩低一點大腿前側用得多。","兩腳踩多寬，肌肉用力差不多，選舒服的就好。"],"src":["martinfuentes2020a"]},
-{"id":"leg-extension","keys":["ex_af6441130f"],"checks":[{"id":"kneeTop","zh":"踢直・膝蓋","unit":"deg","min":165,"use":"show"}],"teach":["椅背往後躺一點，大腿正中間那條（股直肌）長得比較多。"],"src":["larsen2024"]},
-{"id":"leg-curl","keys":["ex_305da19012"],"checks":[{"id":"knee","zh":"彎到底・膝蓋","unit":"deg","max":90,"use":"show"}],"teach":["有得選的話，坐著做比趴著做長得多。"],"src":["maeo2021"]},
-{"id":"trap-bar-deadlift","keys":["ex_45553e1184"],"checks":[{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","unit":"deg","min":165,"use":"score"}],"teach":["比直槓硬舉少吃下背、多吃膝蓋。","通常可以拉得比直槓重一點。"],"src":["swinton2011","martinfuentes2020b","lake2017"]},
-{"id":"stiff-leg-deadlift","keys":["ex_873e04e98b"],"checks":[{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"}],"teach":["和羅馬尼亞硬舉比，臀部多用一點、大腿後側內側少用一點。","大腿後側內側（半腱肌）出力比外側（股二頭肌）多。"],"src":["coratella2022b","martinfuentes2020b"]},
-{"id":"good-morning","keys":["ex_efc771fbf7"],"checks":[{"id":"hip","zh":"最低點・髖","unit":"deg","max":110,"use":"show"},{"id":"knee","zh":"最低點・膝蓋","unit":"deg","min":150,"use":"show"},{"id":"hipTop","zh":"站直・髖","unit":"deg","min":165,"use":"score"}],"teach":["重量越重膝蓋會彎越多，這是正常的。","和硬舉不同，膝蓋幾乎不出力，全靠髖和背。"],"src":["vigotsky2015","schellenberg2013"]},
-{"id":"kettlebell-swing","keys":["ex_95ef6c2150"],"checks":[{"id":"hipTop","zh":"盪到頂・髖","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"盪到頂・膝蓋","unit":"deg","min":165,"use":"score"},{"id":"hip","zh":"最低點・髖","unit":"deg","max":105,"use":"show"}],"teach":["新手常常沒把髖頂直就往下盪。","壺鈴盪到胸口高就好。","下背受的力方向和一般舉重不同：壓力不大，但往後的剪力比較明顯。"],"src":["mcgill2012","vangelder2015"]},
-{"id":"kettlebell-snatch","keys":["ex_747d1eda20"],"checks":[{"id":"elbowTop","zh":"舉到頂・手肘","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"舉到頂・髖","unit":"deg","min":165,"use":"show"}],"teach":["連續做很吃握力。","下半段和擺盪一樣是髖在出力。"],"src":["ross2017","mcgill2012"]},
+{"id":"pull-up","keys":["ex_0e9a74cdde"],"camera":"front","checks":[{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","at":"top","unit":"yes","min":1,"use":"show"},{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。"],"src":["snarr2017","prinold2016"]},
+{"id":"plank","keys":["ex_e5e158a918"],"checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。"],"src":["schoenfeld2014"]},
+{"id":"sit-to-stand","keys":["ex_993155e277"],"checks":[{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"起身・上身前傾","at":"low","unit":"deg","min":29,"max":39,"use":"show"}],"teach":["椅子低於 40 公分會明顯變難；太吃力就先墊高。","測驗用的是沒有扶手、約 43 公分高的椅子，雙手抱胸。","還站不起來，先用兩手撐，再一手，最後不用手。"],"src":["tsekoura2020","bohannon2010","yoshioka2014","otago2024"]},
+{"id":"wall-sit","keys":["ex_0388f273dc"],"checks":[{"id":"knee","zh":"膝蓋","at":"low","unit":"deg","min":95,"max":135,"use":"show"}],"teach":["膝蓋彎得越多越吃力，用角度調強度。","背貼牆、小腿垂直地面、雙腳與肩同寬。","研究的做法是每次撐 2 分鐘、休息 2 分鐘，做 4 次。"],"src":["wiles2018"]},
+{"id":"bulgarian-split-squat","keys":["ex_486283395b"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","at":"low","unit":"deg","max":90,"use":"score"}],"teach":["後腳墊在大約膝蓋高的椅子上。","和背蹲舉比，膝蓋彎得比較少、髖出的力比例比較高。"],"src":["mackey2021","arakawa2025"]},
+{"id":"step-up","keys":["ex_0cc1fb82d6"],"checks":[{"id":"kneeTop","zh":"站上去・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"knee","zh":"踩上去・膝蓋","at":"low","unit":"deg","min":97,"max":109,"use":"show"}],"teach":["階越高膝蓋彎越多；先從矮的開始。","側著踩上去，膝蓋和腳踝彎得比往前踩多。","練臀部兩側，側踩比前踩稍微多一點。"],"src":["wang2003","boren2011"]},
+{"id":"calf-raise","keys":["ex_8d3aee9c82"],"checks":[{"id":"knee","zh":"膝蓋","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["想練小腿肚（腓腸肌）要站著、膝蓋打直做；坐著做主要練到比目魚肌。","腳跟放到最低的那一半比踮到最高的那一半更有用。","怕不穩先扶著椅子，再進階到不扶。"],"src":["kinoshita2023","kassiano2023","otago2024"]},
+{"id":"leg-press","keys":["ex_185dd89a1f"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳踩高一點臀部用得多，踩低一點大腿前側用得多。","兩腳踩多寬，肌肉用力差不多，選舒服的就好。"],"src":["martinfuentes2020a"]},
+{"id":"leg-extension","keys":["ex_af6441130f"],"checks":[{"id":"kneeTop","zh":"踢直・膝蓋","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["椅背往後躺一點，大腿正中間那條（股直肌）長得比較多。"],"src":["larsen2024"]},
+{"id":"leg-curl","keys":["ex_305da19012"],"checks":[{"id":"knee","zh":"彎到底・膝蓋","at":"low","unit":"deg","max":90,"use":"show"}],"teach":["有得選的話，坐著做比趴著做長得多。"],"src":["maeo2021"]},
+{"id":"trap-bar-deadlift","keys":["ex_45553e1184"],"checks":[{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["比直槓硬舉少吃下背、多吃膝蓋。","通常可以拉得比直槓重一點。"],"src":["swinton2011","martinfuentes2020b","lake2017"]},
+{"id":"stiff-leg-deadlift","keys":["ex_873e04e98b"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["和羅馬尼亞硬舉比，臀部多用一點、大腿後側內側少用一點。","大腿後側內側（半腱肌）出力比外側（股二頭肌）多。"],"src":["coratella2022b","martinfuentes2020b"]},
+{"id":"good-morning","keys":["ex_efc771fbf7"],"checks":[{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":110,"use":"show"},{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":150,"use":"show"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["重量越重膝蓋會彎越多，這是正常的。","和硬舉不同，膝蓋幾乎不出力，全靠髖和背。"],"src":["vigotsky2015","schellenberg2013"]},
+{"id":"kettlebell-swing","keys":["ex_95ef6c2150"],"checks":[{"id":"hipTop","zh":"盪到頂・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"盪到頂・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":105,"use":"show"}],"teach":["新手常常沒把髖頂直就往下盪。","壺鈴盪到胸口高就好。","下背受的力方向和一般舉重不同：壓力不大，但往後的剪力比較明顯。"],"src":["mcgill2012","vangelder2015"]},
+{"id":"kettlebell-snatch","keys":["ex_747d1eda20"],"checks":[{"id":"elbowTop","zh":"舉到頂・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"舉到頂・髖","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["連續做很吃握力。","下半段和擺盪一樣是髖在出力。"],"src":["ross2017","mcgill2012"]},
 {"id":"farmer-walk","keys":["ex_48e908ddb0"],"checks":[],"teach":["拿重的時候步伐自然會變小、變快，上身稍微前傾。","從地上拿起來時，上身比硬舉直。"],"src":["winwood2014"]},
-{"id":"knee-push-up","keys":["ex_6334dce058"],"checks":[{"id":"elbow","zh":"最低點・手肘","unit":"deg","max":90,"use":"score"},{"id":"line","zh":"最低點・肩髖膝一直線","unit":"deg","min":165,"use":"score"},{"id":"top","zh":"推起來・手肘","unit":"deg","min":160,"use":"show"}],"teach":["跪著做，手撐的重量大約少體重的兩成。"],"src":["sanjuan2015","ebben2011","mier2014"]},
-{"id":"wall-push-up","keys":["ex_acfead1cef"],"checks":[{"id":"line","zh":"肩髖腳一直線","unit":"deg","min":165,"use":"show"}],"teach":["手撐得越高越輕；站得離牆越遠越重。"],"src":["ebben2011"]},
-{"id":"close-grip-bench","keys":["ex_d28c354b22"],"checks":[{"id":"grip","zh":"握距是肩寬的","unit":"ratio","min":0.95,"max":1,"use":"show","fn":"narrowGrip","ok":true,"me":"握距"}],"teach":["能推的重量會比一般握距少一點。","胸和肩的用力和一般握距差不多，二頭用得比較少。"],"src":["lockie2017","saeterbakken2017"]},
-{"id":"floor-press","keys":["ex_90c1d3848f"],"checks":[{"id":"arm","zh":"最低點・上臂碰到地板","unit":"yes","min":1,"use":"show"}],"teach":[],"src":[]},
-{"id":"chest-fly","keys":["ex_ce434a444c"],"checks":[{"id":"elbow","zh":"手肘","unit":"deg","min":150,"max":160,"use":"show"}],"teach":["放到啞鈴和胸口差不多高就好。","練胸的效果不會比臥推好；當成補充。"],"src":["solstad2020"]},
-{"id":"dip","keys":["ex_98922b9253"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","unit":"deg","min":165,"use":"score"},{"id":"elbow","zh":"最低點・手肘","unit":"deg","min":57,"max":74,"use":"show"},{"id":"trunk","zh":"最低點・上身前傾","unit":"deg","min":27,"max":47,"use":"show"}],"teach":["最低點肩膀往後伸得很多，接近自己能伸的極限；剛開始不用勉強降到最低。","做到累了，深度不會變，只是肌肉更用力。"],"src":["mckenzie2022b","mckenzie2022a"]},
-{"id":"bench-dip","keys":["ex_8efd565c03"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","unit":"deg","min":165,"use":"score"}],"teach":["最低點肩膀往後伸到極限，比雙槓還多；不用硬降到最低。","三頭肌的用力比雙槓撐體少。","研究的作者不建議把它當成固定的訓練動作，建議改練雙槓撐體。"],"src":["mckenzie2022a"]},
-{"id":"lateral-raise","keys":["ex_bf490aa3bc"],"checks":[{"id":"arm","zh":"舉到頂・手臂和身體","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["大拇指朝前（手掌朝下）最能練到三角肌中間那一束。","大拇指朝下會變成練後三角肌和斜方肌上部。"],"src":["coratella2020"]},
-{"id":"triceps-pushdown","keys":["ex_12512cdc7c"],"checks":[{"id":"elbowLow","zh":"壓到底・手肘","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","unit":"deg","max":90,"use":"show"}],"teach":["想讓三頭肌長更多，可以加手舉過頭的三頭肌伸展。"],"src":["maeo2022"]},
-{"id":"triceps-extension","keys":["ex_2d2df4f2cd"],"checks":[{"id":"elbowTop","zh":"伸直・手肘","unit":"deg","min":165,"use":"score"},{"id":"elbowLow","zh":"最低點・手肘","unit":"deg","max":90,"use":"show"}],"teach":["手舉過頭做，三頭肌長得比手放身體旁邊做多。"],"src":["maeo2022"]},
-{"id":"chin-up","keys":["ex_7255c54863"],"checks":[{"id":"elbowLow","zh":"最低點・手肘","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","unit":"yes","min":1,"use":"show"}],"teach":["反手和正手練背的效果差不多。"],"src":["snarr2017","edelburg2017"]},
-{"id":"lat-pulldown","keys":["ex_887ad5d6e8"],"checks":[{"id":"grip","zh":"握距是肩寬的","unit":"ratio","min":1,"max":2,"use":"show","fn":"pulldownGrip","ok":true,"me":"握距"}],"teach":["握寬握窄、正手反手，背闊肌的用力都差不多，選順手的。","上身往後躺會多用到後三角肌。"],"src":["buonsenso2025","andersen2014","lehman2004"]},
-{"id":"seated-row","keys":["ex_e22009f2bc"],"checks":[{"id":"elbowEnd","zh":"拉到底・手肘","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["拉到底時把肩胛骨往中間夾，中斜方肌和菱形肌用得比較多。","練背闊肌不輸滑輪下拉，還多練到肩胛骨中間。"],"src":["lehman2004","edelburg2017"]},
+{"id":"knee-push-up","keys":["ex_6334dce058"],"checks":[{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"score"},{"id":"line","zh":"最低點・肩髖膝一直線","at":"low","unit":"deg","min":165,"use":"score"},{"id":"top","zh":"推起來・手肘","at":"top","unit":"deg","min":160,"use":"show"}],"teach":["跪著做，手撐的重量大約少體重的兩成。"],"src":["sanjuan2015","ebben2011","mier2014"]},
+{"id":"wall-push-up","keys":["ex_acfead1cef"],"checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":["手撐得越高越輕；站得離牆越遠越重。"],"src":["ebben2011"]},
+{"id":"close-grip-bench","keys":["ex_d28c354b22"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":0.95,"max":1,"use":"show","fn":"narrowGrip","ok":true,"me":"握距"}],"teach":["能推的重量會比一般握距少一點。","胸和肩的用力和一般握距差不多，二頭用得比較少。"],"src":["lockie2017","saeterbakken2017"]},
+{"id":"floor-press","keys":["ex_90c1d3848f"],"checks":[{"id":"arm","zh":"最低點・上臂碰到地板","at":"low","unit":"yes","min":1,"use":"show"}],"teach":[],"src":[]},
+{"id":"chest-fly","keys":["ex_ce434a444c"],"checks":[{"id":"elbow","zh":"手肘","at":"low","unit":"deg","min":150,"max":160,"use":"show"}],"teach":["放到啞鈴和胸口差不多高就好。","練胸的效果不會比臥推好；當成補充。"],"src":["solstad2020"]},
+{"id":"dip","keys":["ex_98922b9253"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","min":57,"max":74,"use":"show"},{"id":"trunk","zh":"最低點・上身前傾","at":"low","unit":"deg","min":27,"max":47,"use":"show"}],"teach":["最低點肩膀往後伸得很多，接近自己能伸的極限；剛開始不用勉強降到最低。","做到累了，深度不會變，只是肌肉更用力。"],"src":["mckenzie2022b","mckenzie2022a"]},
+{"id":"bench-dip","keys":["ex_8efd565c03"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["最低點肩膀往後伸到極限，比雙槓還多；不用硬降到最低。","三頭肌的用力比雙槓撐體少。","研究的作者不建議把它當成固定的訓練動作，建議改練雙槓撐體。"],"src":["mckenzie2022a"]},
+{"id":"lateral-raise","keys":["ex_bf490aa3bc"],"camera":"front","checks":[{"id":"arm","zh":"舉到頂・手臂和身體","at":"top","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["大拇指朝前（手掌朝下）最能練到三角肌中間那一束。","大拇指朝下會變成練後三角肌和斜方肌上部。"],"src":["coratella2020"]},
+{"id":"triceps-pushdown","keys":["ex_12512cdc7c"],"checks":[{"id":"elbowLow","zh":"壓到底・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","at":"setup","unit":"deg","max":90,"use":"show"}],"teach":["想讓三頭肌長更多，可以加手舉過頭的三頭肌伸展。"],"src":["maeo2022"]},
+{"id":"triceps-extension","keys":["ex_2d2df4f2cd"],"checks":[{"id":"elbowTop","zh":"伸直・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"show"}],"teach":["手舉過頭做，三頭肌長得比手放身體旁邊做多。"],"src":["maeo2022"]},
+{"id":"chin-up","keys":["ex_7255c54863"],"camera":"front","checks":[{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","at":"top","unit":"yes","min":1,"use":"show"}],"teach":["反手和正手練背的效果差不多。"],"src":["snarr2017","edelburg2017"]},
+{"id":"lat-pulldown","keys":["ex_887ad5d6e8"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":2,"use":"show","fn":"pulldownGrip","ok":true,"me":"握距"}],"teach":["握寬握窄、正手反手，背闊肌的用力都差不多，選順手的。","上身往後躺會多用到後三角肌。"],"src":["buonsenso2025","andersen2014","lehman2004"]},
+{"id":"seated-row","keys":["ex_e22009f2bc"],"checks":[{"id":"elbowEnd","zh":"拉到底・手肘","at":"top","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["拉到底時把肩胛骨往中間夾，中斜方肌和菱形肌用得比較多。","練背闊肌不輸滑輪下拉，還多練到肩胛骨中間。"],"src":["lehman2004","edelburg2017"]},
 {"id":"dumbbell-row","keys":["ex_1c692938cd"],"checks":[],"teach":["單手拉的時候身體會被帶著轉一點。"],"src":["fenwick2009"]},
 {"id":"face-pull","keys":["ex_081e4f7cbf"],"checks":[],"teach":["手肘抬到肩膀高、往後拉時夾肩胛骨，比手肘放低更能練到下斜方肌和肩膀後側的小肌肉。","這些肌肉很容易就用到很大力，重量從很輕開始。"],"src":["nakamura2016"]},
-{"id":"biceps-curl","keys":["ex_4f1737e738"],"checks":[{"id":"elbowLow","zh":"放到底・手肘","unit":"deg","min":160,"use":"score"},{"id":"elbowTop","zh":"彎到頂・手肘","unit":"deg","max":50,"use":"show"}],"teach":["手快伸直的那一半最重要，不要只做上半段。","上臂在身體前面或後面做，二頭肌長得差不多。"],"src":["attarieh2025","pedrosa2023"]},
-{"id":"side-plank","keys":["ex_e509362452"],"checks":[{"id":"line","zh":"肩髖腳一直線","unit":"deg","min":165,"use":"score"}],"teach":["太難可以先用膝蓋撐地。","上面那隻腳往上抬，臀部兩側會很用力。"],"src":["brumitt2013","escamilla2016","boren2011"]},
-{"id":"bridge","keys":["ex_1e39af311a"],"checks":[{"id":"hipTop","zh":"頂端・髖","unit":"deg","min":165,"use":"score"}],"teach":["腳跟拉近屁股，大腿後側就不會搶著出力，比較練得到臀部。","兩腳太輕鬆就換單腳。"],"src":["lehecka2017","colonna2025","boren2011"]},
-{"id":"bird-dog","keys":["ex_7e0b40750f"],"checks":[{"id":"hipTop","zh":"抬腿・髖","unit":"deg","min":165,"use":"score"},{"id":"arm","zh":"抬手・手臂和身體","unit":"deg","min":165,"use":"show"}],"teach":["先只抬手，再只抬腿，最後手腳一起。","它是輕度的穩定練習，不是練力量的。","下背不舒服可以先只抬腿，脊椎受的壓力比較小。"],"src":["dafkou2021","stevens2007","kelly2016","mcgill1998"]},
-{"id":"dead-bug","keys":["ex_06d602d0fa"],"checks":[{"id":"hip","zh":"起始・髖","unit":"deg","min":80,"max":100,"use":"show"},{"id":"knee","zh":"起始・膝蓋","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["主要是腳的動作在練肚子；只動手幾乎沒有練到。","做快一點肚子更用力，但要先能保持下背不離地。"],"src":["yun2017"]},
+{"id":"biceps-curl","keys":["ex_4f1737e738"],"checks":[{"id":"elbowLow","zh":"放到底・手肘","at":"low","unit":"deg","min":160,"use":"score"},{"id":"elbowTop","zh":"彎到頂・手肘","at":"top","unit":"deg","max":50,"use":"show"}],"teach":["手快伸直的那一半最重要，不要只做上半段。","上臂在身體前面或後面做，二頭肌長得差不多。"],"src":["attarieh2025","pedrosa2023"]},
+{"id":"side-plank","keys":["ex_e509362452"],"camera":"front","checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["太難可以先用膝蓋撐地。","上面那隻腳往上抬，臀部兩側會很用力。"],"src":["brumitt2013","escamilla2016","boren2011"]},
+{"id":"bridge","keys":["ex_1e39af311a"],"checks":[{"id":"hipTop","zh":"頂端・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["腳跟拉近屁股，大腿後側就不會搶著出力，比較練得到臀部。","兩腳太輕鬆就換單腳。"],"src":["lehecka2017","colonna2025","boren2011"]},
+{"id":"bird-dog","keys":["ex_7e0b40750f"],"checks":[{"id":"hipTop","zh":"抬腿・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"arm","zh":"抬手・手臂和身體","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["先只抬手，再只抬腿，最後手腳一起。","它是輕度的穩定練習，不是練力量的。","下背不舒服可以先只抬腿，脊椎受的壓力比較小。"],"src":["dafkou2021","stevens2007","kelly2016","mcgill1998"]},
+{"id":"dead-bug","keys":["ex_06d602d0fa"],"checks":[{"id":"hip","zh":"起始・髖","at":"setup","unit":"deg","min":80,"max":100,"use":"show"},{"id":"knee","zh":"起始・膝蓋","at":"setup","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["主要是腳的動作在練肚子；只動手幾乎沒有練到。","做快一點肚子更用力，但要先能保持下背不離地。"],"src":["yun2017"]},
 {"id":"superman","keys":["ex_abdbb0525e"],"checks":[],"teach":["下背肌肉的用力比鳥狗式大很多。","脊椎受的壓力也大，下背有狀況的人改做鳥狗式。"],"src":["kelly2016","dafkou2021","mcgill1998"]},
-{"id":"crunch","keys":["ex_972dec2df6"],"checks":[{"id":"lift","zh":"肩胛骨離地","unit":"yes","min":1,"use":"show"}],"teach":["捲到肩胛骨離地就夠了，不用整個坐起來。"],"src":["hildenbrand2004","konrad2001","escamilla2016"]},
+{"id":"crunch","keys":["ex_972dec2df6"],"checks":[{"id":"lift","zh":"肩胛骨離地","at":"top","unit":"yes","min":1,"use":"show"}],"teach":["捲到肩胛骨離地就夠了，不用整個坐起來。"],"src":["hildenbrand2004","konrad2001","escamilla2016"]},
 {"id":"sit-up","keys":["ex_0ebba5d326"],"checks":[],"teach":["整個坐起來，後半段主要是髖的肌肉在拉，不是肚子。","腰椎受的壓力不小，彎膝蓋也不會比較少。"],"src":["konrad2001","escamilla2016","mcgill1998"]},
-{"id":"straight-leg-raise","keys":["ex_0a0811e7f6"],"checks":[{"id":"knee","zh":"膝蓋","unit":"deg","min":165,"use":"score"},{"id":"hip","zh":"抬到頂・髖","unit":"deg","min":120,"max":150,"use":"show"}],"teach":["抬越高，髖深處的肌肉（腰大肌、髂肌）越用力；大腿前側則差不多。"],"src":["yamane2019"]},
-{"id":"clamshell","keys":["ex_5bd68b5942"],"checks":[{"id":"hip","zh":"起始・髖","unit":"deg","min":125,"max":145,"use":"show"},{"id":"knee","zh":"起始・膝蓋","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["它練臀部兩側的效果普通；練得動之後換側躺抬腿。","做的時候大腿前面也很容易用力。","有比較難的做法可以進階。"],"src":["mcbeth2012","distefano2009","boren2011"]},
-{"id":"single-leg-stand","keys":["ex_b87f2d5d59"],"checks":[{"id":"hold","zh":"站多久","unit":"sec","min":10,"use":"show"}],"teach":["一般人睜眼能站多久：60 幾歲約 32 秒、70 幾歲約 22 秒、80 歲以上約 9 秒。","閉眼會難很多。","怕跌倒先扶著椅子或桌子。"],"src":["otago2024","springer2007"]},
+{"id":"straight-leg-raise","keys":["ex_0a0811e7f6"],"checks":[{"id":"knee","zh":"膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hip","zh":"抬到頂・髖","at":"top","unit":"deg","min":120,"max":150,"use":"show"}],"teach":["抬越高，髖深處的肌肉（腰大肌、髂肌）越用力；大腿前側則差不多。"],"src":["yamane2019"]},
+{"id":"clamshell","keys":["ex_5bd68b5942"],"checks":[{"id":"hip","zh":"起始・髖","at":"setup","unit":"deg","min":125,"max":145,"use":"show"},{"id":"knee","zh":"起始・膝蓋","at":"setup","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["它練臀部兩側的效果普通；練得動之後換側躺抬腿。","做的時候大腿前面也很容易用力。","有比較難的做法可以進階。"],"src":["mcbeth2012","distefano2009","boren2011"]},
+{"id":"single-leg-stand","keys":["ex_b87f2d5d59"],"camera":"front","checks":[{"id":"hold","zh":"站多久","at":"top","unit":"sec","min":10,"use":"show"}],"teach":["一般人睜眼能站多久：60 幾歲約 32 秒、70 幾歲約 22 秒、80 歲以上約 9 秒。","閉眼會難很多。","怕跌倒先扶著椅子或桌子。"],"src":["otago2024","springer2007"]},
 {"id":"tandem-walk","keys":["ex_2ec63b31a4"],"checks":[],"teach":["先扶著走 10 步，穩了再不扶。","走之前可以先練腳跟接腳尖站 10 秒。"],"src":["otago2024"]},
-{"id":"march","keys":["ex_b182017814"],"checks":[{"id":"knee","zh":"膝蓋抬到大腿一半高","unit":"yes","min":1,"use":"show"}],"teach":["怕不穩可以扶著牆或桌子。"],"src":["rikli1999"]},
-{"id":"jumping-jack","keys":["ex_59dac007d7"],"checks":[],"teach":["小孩量到的落地衝擊約體重的 3.5 倍，比一般往上跳小。","常拿來當暖身。"],"src":["mckay2005","archila2021"]},
-{"id":"mountain-climber","keys":["ex_c0243db23c"],"checks":[{"id":"line","zh":"撐地的腳・肩髖腳一直線","unit":"deg","min":165,"use":"show"}],"teach":[],"src":[]},
-{"id":"burpee","keys":["ex_65fcfc2427"],"checks":[{"id":"hipTop","zh":"跳起來・髖","unit":"deg","min":165,"use":"show"},{"id":"line","zh":"撐地・肩髖腳一直線","unit":"deg","min":165,"use":"show"}],"teach":["研究常用的是不加伏地挺身的版本：蹲下、腳往後跳成棒式、跳回來、往上跳。","很喘是正常的，強度和跑步間歇差不多或更高。"],"src":["bellissimo2022","archila2021"]}
+{"id":"march","keys":["ex_b182017814"],"checks":[{"id":"knee","zh":"膝蓋抬到大腿一半高","at":"top","unit":"yes","min":1,"use":"show"}],"teach":["怕不穩可以扶著牆或桌子。"],"src":["rikli1999"]},
+{"id":"jumping-jack","keys":["ex_59dac007d7"],"camera":"front","checks":[],"teach":["小孩量到的落地衝擊約體重的 3.5 倍，比一般往上跳小。","常拿來當暖身。"],"src":["mckay2005","archila2021"]},
+{"id":"mountain-climber","keys":["ex_c0243db23c"],"checks":[{"id":"line","zh":"撐地的腳・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":[],"src":[]},
+{"id":"burpee","keys":["ex_65fcfc2427"],"checks":[{"id":"hipTop","zh":"跳起來・髖","at":"top","unit":"deg","min":165,"use":"show"},{"id":"line","zh":"撐地・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":["研究常用的是不加伏地挺身的版本：蹲下、腳往後跳成棒式、跳回來、往上跳。","很喘是正常的，強度和跑步間歇差不多或更高。"],"src":["bellissimo2022","archila2021"]}
 ];
 const SOURCES = {
 "straub2024": {"t":"Straub & Powers 2024","url":"https://doi.org/10.26603/001c.94600"},
@@ -16203,7 +16379,8 @@ function SetsEditor(item, { onChange, highlightLast = false, allowDelete = false
   draw();
   return el;
 }
-/* 「錄這一組」每個動作記得上次開了沒（存在設定裡，跟著帳號走）；全新的動作照 dflt（鏡頭會數的動作是開的，其他是關的）。關掉記成 false，才不會又變回預設的開 */
+/* 「自動計次」每個動作記得上次開了沒（存在設定的 recSet 裡）；沒動過的照 dflt（開的）。關掉記成 false，才不會又變回預設的開。
+   （以前鏡頭不會數的動作，這裡記的是「錄這一組」開了沒；現在錄不錄影每個動作都看同一個設定 camRec，預設開） */
 const recWanted = (exId, dflt = false) => { const m = S.settings.recSet || {}; return exId in m ? !!m[exId] : dflt; };
 function recWant(exId, on) { const m = { ...(S.settings.recSet || {}) }; m[exId] = !!on; S.settings.recSet = m; saveSettings(); }
 /* 最後一組做完的那一行：「3 組，每組 10 下」「1 組，60 秒」；每組不一樣就照原本的寫法 */
@@ -16231,19 +16408,19 @@ function viewTrain(root, logId) {
   const cur = () => { log.cursor = Math.min(Math.max(0, log.cursor | 0), log.items.length - 1); return log.items[log.cursor]; };
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
-  const autoKind = it => canRec(it) && !it.follow && it.planned.durationSec == null && it.planned.reps > 0 ? poseKind(exOf(it).name) || poseKind(it.name) : null;
+  const autoKind = it => canRec(it) && !it.follow && it.planned.durationSec == null && it.planned.reps > 0 ? exKind(exOf(it), it.name) : null;
   /* 直接開始（D54）：沒有課表，一個動作做完一組就問「再一組｜換下一個動作」；鏡頭邊數邊認動作（「自動計次」開著的話），這種紀錄不錄影 */
   const free = !!log.free;
   const freeCamOn = () => S.settings.freeCam !== false;
-  /* 鏡頭開著的時候要不要錄影（鏡頭會數的動作、直接開始：計次和錄影分開管，預設開鏡頭就錄；記在設定裡）。其他動作的那顆本來就是「錄這一組」 */
+  /* 要不要錄影：每個動作都看同一個設定（camRec），預設開，所以每一組都會錄；鏡頭會數的動作、直接開始是「錄影」那個開關，其他動作是「錄這一組」那一顆 */
   const recOn = () => S.settings.camRec !== false;
   /* 兩個開關：「自動計次」（鏡頭數下數；直接開始、鏡頭會數的動作才有）和「錄影」。各管各的，任何一個開著鏡頭就開著 */
   const two = it => free || !!autoKind(it);
-  const cntOn = it => free ? freeCamOn() : !!autoKind(it) && wantsRec(it);
-  const recSw = it => two(it) ? recOn() : wantsRec(it);
+  const cntOn = it => free ? freeCamOn() : !!autoKind(it) && wantsCnt(it);
+  const recSw = () => recOn();
   const recNow = it => (free || canRec(it)) && recSw(it);
   const held = [];   // 直接開始還沒有名稱的那幾組錄的：有名稱了才存得進去（影片是掛在動作上的）
-  const wantsRec = it => recWanted(it.exerciseId, !!autoKind(it));   // 深蹲、伏地挺身、硬舉（算下數的）：自動計次預設開著
+  const wantsCnt = it => recWanted(it.exerciseId, true);   // 鏡頭會數的動作：自動計次預設開著
   const camWant = it => cntOn(it) || recSw(it);
   const where = () => free ? $t('第 {0} 個動作', { 0: log.cursor + 1 }) : $t('動作 {0} / {items}', { 0: log.cursor + 1, items: log.items.length });
   /* 排法和熱身組（借鏡 Iron Log）：開始一個動作前選「照課表｜反向金字塔｜增肌＋力竭」，可以加熱身組。
@@ -16330,22 +16507,28 @@ function viewTrain(root, logId) {
   function dropCam() { acStop(); if (cam) { const c = cam; cam = null; camFor = null; c.close(); } }
   function acStop() { if (ac) { cancelAnimationFrame(ac.raf); ac = null; } }
   /* 一直看：大約一秒 15 次。開始前（key 是 null）只畫骨架、看整個人有沒有入鏡，好架手機；
-     做的時候（key 是這一組開始的時間）也數：到了要做的下數（多等一下讓人站直）、或至少做了一下之後停住 3 秒／走出畫面 3 秒，就自己按「做完這一組」
+     做的時候（key 是這一組開始的時間）也數：做到要做的下數、而且停下來或走出畫面 AC_END 毫秒，才自己按「做完這一組」
+     （還在動就讓他做完，影片不會被切掉；沒做到要做的下數不會自己結束，中間停下來喘口氣也不會）
      （做到一半按了「換鏡頭」：人要走去手機那邊，停住、走出畫面都不算，等換好再多做一下才照常；waitRep 是換的時候數到幾下） */
   /* kind 是 null：直接開始的，三種一起數、邊數邊認（認出來就把這個動作改成那一個）；自己挑過的就只數那一種（鏡頭不會數的不數）。直接開始不會自己結束這一組 */
+  const AC_END = 2000;
   function acRun(it, kind, target, key = it.setStartedAt) {
     if (ac && ac.it === it && ac.t0 === key) return ac;
     acStop();
     const g = kind ? null : poseGuesser();
-    if (g && !it.unnamed) g.lock = poseKind(exOf(it).name) || poseKind(it.name) || false;
-    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, endAt: 0, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
-      form: formOn() ? Object.fromEntries((g ? GUESS_KINDS : [kind]).map(k => [k, formScorer(k)])) : null };
-    /* 動作評分：每一下算完，右上角「幾分」和差最多的那一項；不是從側面拍的，下面黃色提示（看不到全身的時候先寫那個） */
+    if (g && !it.unnamed) g.lock = exKind(exOf(it), it.name) || false;
+    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
+      form: formOn() ? Object.fromEntries((g ? GUESS_KINDS : [kind]).map(k => [k, formScorer(k, !g || g.lock === k ? exOf(it) : null)])) : null };   // 這個動作沒有可以打分數的項目：那一格是 null
+    /* 動作評分：每一下算完，右上角「幾分」和差最多的那一項；拍的方向不對（大部分要從側面），下面黃色提示（看不到全身的時候先寫那個） */
     const paintForm = (k, lm, t, ar, lost) => {
       if (!my.form) return;
-      if (my.g) for (const x of GUESS_KINDS) my.form[x].push(lm, t, ar, my.g.cs[x]); else my.form[k].push(lm, t, ar, my.counter);
-      const F = my.form[k]; if (!F) return;
-      if (my.elSide) my.elSide.hidden = lost || F.turnedFor < 800;
+      if (my.g) {
+        if (my.g.lock && !(my.g.lock in my.form)) my.form[my.g.lock] = formScorer(my.g.lock, exOf(it));   // 自己挑的動作不是那三種：照那個動作的項目
+        for (const x in my.form) if (my.form[x] && my.g.cs[x]) my.form[x].push(lm, t, ar, my.g.cs[x]);
+      } else if (my.form[k]) my.form[k].push(lm, t, ar, my.counter);
+      const F = my.form[k];
+      if (!F) { if (my.elForm) my.elForm.hidden = true; if (my.elSide) my.elSide.hidden = true; return; }
+      if (my.elSide) { my.elSide.hidden = lost || F.turnedFor < 800; if (!my.elSide.hidden) my.elSide.textContent = F.front ? $t('要從正面拍才能評分') : $t('要從側面拍才能評分'); }
       const x = my.count && F.last();
       if (my.elForm) { my.elForm.hidden = !x; if (x) { my.elForm.className = 'ac-form ' + formTone(x.s); setKids(my.elForm, h('b', null, $t('{n} 分', { n: x.s })), x.bad ? h('span', null, `${x.bad.c.short()} ${Math.round(x.bad.v)}°`) : null); } }
     };
@@ -16375,9 +16558,7 @@ function viewTrain(root, logId) {
       paintForm(my.kind, lm, t, ar, r.lostFor >= 800);
       if (!my.count) return;
       if (my.elN) my.elN.textContent = String(r.reps);
-      if (r.reps >= my.target && r.up) { if (!my.endAt) my.endAt = t + 700; }
-      else my.endAt = 0;
-      if ((my.endAt && t >= my.endAt) || (r.reps >= 1 && r.reps > (my.waitRep ?? -1) && (r.still >= 3000 || r.lostFor >= 3000))) { if (cur() === it && it.phase === 'set') finishSet(); }
+      if (r.reps >= my.target && r.reps > (my.waitRep ?? -1) && (r.still >= AC_END || r.lostFor >= AC_END) && cur() === it && it.phase === 'set') finishSet();
     };
     loadPose().then(P => { if (ac !== my) return; my.P = P; step(); }, e => { console.warn($t('鏡頭自動計次載入不了'), e); if (ac === my) { my.fail = true; if (my.elN) my.elN.parentNode.hidden = true; } });
     return my;
@@ -16398,9 +16579,9 @@ function viewTrain(root, logId) {
   function pickEx(it, after = null, onCancel = null) {
     openRename(log, it, () => {
       delete it.guessed; delete it.guess;
-      const k = poseKind(exOf(it).name) || poseKind(it.name); for (const x of it.sets) if (x.form && x.form.k !== k) delete x.form;   // 改成別種動作：照原本那一種打的分數不算了
+      const k = exKind(exOf(it), it.name); for (const x of it.sets) if (x.form && x.form.k !== k) delete x.form;   // 改成別種動作：照原本那一種打的分數不算了
       save(); flushHeld(it);
-      if (ac && ac.it === it && ac.g) { ac.g.lock = poseKind(exOf(it).name) || poseKind(it.name) || false; ac.named = true; }
+      if (ac && ac.it === it && ac.g) { ac.g.lock = k || false; ac.named = true; if (ac.form && k) delete ac.form[k]; }   // 評分照新挑的這個動作重來
       if (cur() === it) { if (vp) { vp.destroy(); vp = null; vpFor = null; } drawItem(); }
       if (after) after();
     }, { title: $t('這一組是哪個動作'), alone: true, onCancel });
@@ -16437,10 +16618,10 @@ function viewTrain(root, logId) {
   }
   function togSw(it, which) {
     if (which === 'cnt') {
-      if (free) { S.settings.freeCam = !freeCamOn(); saveSettings(); } else recWant(it.exerciseId, !wantsRec(it));
+      if (free) { S.settings.freeCam = !freeCamOn(); saveSettings(); } else recWant(it.exerciseId, !wantsCnt(it));
       if (!cntOn(it)) acStop();
     } else {
-      if (two(it)) { S.settings.camRec = !recOn(); saveSettings(); } else recWant(it.exerciseId, !wantsRec(it));
+      S.settings.camRec = !recOn(); saveSettings();
       if (!recSw(it) && cam && camFor === it && cam.held) pending = { it, p: cam.stop() };   // 做到一半關掉：已經錄到的那一段照樣留著，做完這一組一起看
     }
     if (!camWant(it)) { dropCam(); paintRec(); return; }
@@ -16524,7 +16705,7 @@ function viewTrain(root, logId) {
         const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
         if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
         const cv = h('canvas', { class: 'ac-bones' });
-        const target = (tg && tg.reps) || p.reps, a = cntOn(it) && c.stream && (!doing || it.setStartedAt) ? acRun(it, autoKind(it), target, doing ? it.setStartedAt : null) : null;
+        const target = ((tg && tg.reps) || p.reps) * (p.perSide ? 2 : 1), a = cntOn(it) && c.stream && (!doing || it.setStartedAt) ? acRun(it, autoKind(it), target, doing ? it.setStartedAt : null) : null;
         const elN = doing && cntOn(it) ? h('b', null, String(a ? a.counter.reps : 0)) : null, elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
         elLost.hidden = true;
         const fe = formEls();
@@ -16949,7 +17130,7 @@ function viewTrain(root, logId) {
   function finishSet() {
     const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
     const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000)), n0 = it.sets.length;
-    const got = ac && ac.it === it && acReps(ac) > 0 ? acReps(ac) : 0;   // 鏡頭數到的下數（有數到就用這個）
+    const cnt = ac && ac.it === it ? acReps(ac) : 0, got = cnt > 0 ? (p.perSide ? Math.max(1, Math.round(cnt / 2)) : cnt) : 0;   // 鏡頭數到的下數（有數到就用這個；「每邊幾下」的動作兩邊都數，記的是一邊的）
     const form = got ? acForm(ac) : null;   // 動作評分（鏡頭有數到、從側面拍的才有）
     acStop(); counted = null;
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
@@ -17962,7 +18143,7 @@ function viewStats(root) {
         room ? h('div', { class: 'cv-btns' }, B('btn-primary', [icon('note', 20, 2.5), $t('寫筆記給{name}', { name: personName(statsState.who) })], () => openCnote(statsState.who, room, log, it))) : null,
         room && notes.length ? noteSec() : null,
         sec($t('做了幾下'), h('div', { class: 'rsets' }, it.sets.map((x, i) => h('div', { class: 'rset' }, h('span', null, $t('第 {0} 組', { 0: i + 1 })),
-          h('b', null, setTimed(it, x) ? secText(x.durationSec) : $t('{reps} 下', { reps: fmtNum(x.reps) })), h('span', null, x.weightKg ? `${fmtW(x.weightKg)}` : ''), x.form && FORM[x.form.k] ? h('div', { class: 'rset-f' }, formRow(x.form)) : null))),
+          h('b', null, setTimed(it, x) ? secText(x.durationSec) : $t('{reps} 下', { reps: fmtNum(x.reps) })), h('span', null, x.weightKg ? `${fmtW(x.weightKg)}` : ''), (fr => fr ? h('div', { class: 'rset-f' }, fr) : null)(x.form ? formRow(x.form) : null)))),
           own && log ? h('button', { class: 'rlink', type: 'button', onclick: () => { st.detail = true; st.showEdit = true; if (st.tab !== 'today') Object.assign(st, { tab: 'today', day: log.date === ymd() ? null : log.date }); draw(); } }, icon('edit', 17, 2.4), $t('修改')) : null),
         coachSec(),
         sec($t('示範'), yd ? [yd.el, demo.title || ytSeg(demo) ? h('div', { class: 'yt-title' }, demo.title ? h('b', null, demo.title) : null, ytSeg(demo) ? h('span', { class: 'muted' }, ytSeg(demo)) : null) : null]
@@ -19212,7 +19393,7 @@ const TOUR_STEPS = [
   /* 訓練：打開「錄這一組」，一邊錄一邊呼吸 1 分鐘 */
   { id: 'start', seg: 'train', when: () => !tour.only, target: tourQ('#main .btn-start'), text: $t('排好了，就在今天。按「開始訓練」。'),
     done: () => { const m = /^#\/train\/(.+)$/.exec(location.hash); if (m && S.logs.has(m[1])) { tour.logId = m[1]; return true; } return false; } },
-  { id: 'tog', seg: 'train', when: () => !tour.only, target: tourQ('#main .rs-tog, #main .sw-rec'), pad: 4, text: $t('按這裡，這一組會錄下來。接下來瀏覽器會問能不能用相機，請按「允許」。'), done: () => { const it = tourItem(); return !it || recWanted(it.exerciseId) || it.phase !== 'ready'; } },
+  { id: 'tog', seg: 'train', when: () => !tour.only, target: tourQ('#main .rs-tog, #main .sw-rec'), pad: 4, text: $t('每一組都會錄下來。瀏覽器問能不能用相機的時候，請按「允許」；不想錄就按這裡關掉。'), next: true, done: () => { const it = tourItem(); return !it || it.phase !== 'ready'; } },
   { id: 'set', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: $t('按下去，跟著慢慢呼吸 1 分鐘，一邊錄。'), done: () => { const it = tourItem(); return !it || it.phase !== 'ready'; } },
   { id: 'count', seg: 'train', when: () => !tour.only, target: tourQ('#main .do-status'), place: 'above', text: () => (document.querySelector('#main .rs-live') ? $t('正在錄。') : '') + $t('慢慢吸氣、慢慢吐氣，時間到會有哨聲。'),
     done: () => { const it = tourItem(); return !it || it.phase !== 'set' || it.planned.durationSec == null || (it.timedStage || 0) >= 3; } },

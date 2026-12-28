@@ -89,7 +89,7 @@ const HELP = () => {
   });
 };
 const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
-  exercises: [{ id: 'nt_sq', name: '筆記測試坐站', bodyParts: ['腿'], cues: ['腳跟踩穩', '慢慢坐下'] }, { id: 'nt_hr', name: '筆記測試踮腳', bodyParts: ['小腿'], cues: ['慢慢放下'] }],
+  exercises: [{ id: 'nt_sq', name: '筆記測試伸展', bodyParts: ['腿'], cues: ['腳跟踩穩', '慢慢坐下'] }, { id: 'nt_hr', name: '筆記測試踮腳', bodyParts: ['小腿'], cues: ['慢慢放下'] }],
   sessions: [{ title: '筆記', items: [{ exerciseId: 'nt_sq', sets: 2, reps: 5, restSec: 90 }, { exerciseId: 'nt_hr', sets: 1, reps: 5, restSec: 0 }] }] };
 
 (async () => {
@@ -99,7 +99,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
   const ids = await ev(async P => {
     P.weekOf = ymd(mondayOf(new Date())); P.sessions[0].day = dayKeyOf(ymd());
     const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；'));
-    const plan = await commitPlanImport(v); S.settings.recCountdown = 0; saveSettings();
+    const plan = await commitPlanImport(v); S.settings.recCountdown = 0; S.settings.camRec = false; saveSettings();   // 這裡不錄每一組（預設是錄的，那個在 train_rec 測），要錄的那一組自己按「錄這一組」
     return { plan: plan.id, sq: v.idMap.get('nt_sq'), hr: v.idMap.get('nt_hr') };
   }, PLAN);
   /* 一個畫面：三種寬各截一張；回傳每一種寬有沒有往旁邊多出來 */
@@ -195,10 +195,10 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
   r = await ev(async () => { await __t.click('說一句'); const t = __vr().title; await __rec(1100); await __save(); const tr = __train(); const l = __log(), it = __it();
     const v = voicesIn(l.id, it.exerciseId)[0]; return { t, tr, v: v && { when: v.when, log: v.logId === l.id, ex: v.exerciseId === it.exerciseId, audio: isVoice(v) }, vids: it.videoIds.length }; });
   check('C4 "說一句" records a voice note for this set (after set 1, in this training); then the button becomes the clip just said (play, length) and nothing else moves',
-    r.t === '錄聲音｜筆記測試坐站' && eq(r.v, { when: 1, log: true, ex: true, audio: true }) && r.vids === 0 && /^0:0\d$/.test(r.tr.said) && eq(r.tr.quick, ['播放剛剛說的', '寫一句']) && eq(r.tr.bigR, rest0.bigR), r);
+    r.t === '錄聲音｜筆記測試伸展' && eq(r.v, { when: 1, log: true, ex: true, audio: true }) && r.vids === 0 && /^0:0\d$/.test(r.tr.said) && eq(r.tr.quick, ['播放剛剛說的', '寫一句']) && eq(r.tr.bigR, rest0.bigR), r);
   await shots('c4-rest-said');
   r = await ev(async () => { await __t.click('寫一句'); const m = __t.modal(), t = m.querySelector('h2').textContent; await __write('第 1 組膝蓋有點緊。'); const it = __it(); return { t, note: it.note, when: it.noteWhen, tr: __train() }; });
-  check('C5 "寫一句" writes this exercise\'s note for this training (after set 1)', r.t === '寫筆記｜筆記測試坐站' && r.note === '第 1 組膝蓋有點緊。' && r.when === 1 && eq(r.tr.bigR, rest0.bigR), r);
+  check('C5 "寫一句" writes this exercise\'s note for this training (after set 1)', r.t === '寫筆記｜筆記測試伸展' && r.note === '第 1 組膝蓋有點緊。' && r.when === 1 && eq(r.tr.bigR, rest0.bigR), r);
 
   // 做完了
   r = await ev(async () => { await __set(); return __train(); });
@@ -206,7 +206,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
   await shots('c5-wrap');
   r = await ev(async () => { await __t.click('寫一句'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent, val: m.querySelector('textarea').value, foot: __btns(m.querySelector('.modal-foot')) };
     await __write('第 2 組膝蓋有點緊，下次先不加重量。'); const it = __it(); return { ...o, note: it.note, when: it.noteWhen }; });
-  check('C7 "寫一句" again opens the same note ("改筆記", with 刪除) — one text note per exercise per training — now marked as written at the end', r.t === '改筆記｜筆記測試坐站' && r.val === '第 1 組膝蓋有點緊。' && eq(r.foot, ['刪除', '存好了']) && r.note === '第 2 組膝蓋有點緊，下次先不加重量。' && r.when === 'end', r);
+  check('C7 "寫一句" again opens the same note ("改筆記", with 刪除) — one text note per exercise per training — now marked as written at the end', r.t === '改筆記｜筆記測試伸展' && r.val === '第 1 組膝蓋有點緊。' && eq(r.foot, ['刪除', '存好了']) && r.note === '第 2 組膝蓋有點緊，下次先不加重量。' && r.when === 'end', r);
 
   // 有影片的動作：影片照舊，下面一排是最近的文字和聲音
   r = await ev(async () => { await __press(__big()); await __t.until(() => /踮腳/.test((document.querySelector('#main .tr-kicker') || {}).textContent || ''), 6000); await __t.until(() => document.querySelector('#main .tr-media video'), 4000); await __t.frames(3); return __train(); });
@@ -240,7 +240,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     if (rf) { rf.click(); await __t.until(() => __t.modal(), 2000); await __t.frames(2); const m = __t.modal(); o.modal = { t: m.querySelector('h2').textContent, vc: !!m.querySelector('.vc'), video: !!m.querySelector('video') }; m.querySelector('.modal-x').click(); await __t.frames(2); }
     o.mic = ICONS.mic; o.camera = ICONS.camera; o.over = __over(); return o; });
   check('E1 records, today: the ball of the exercise with notes but no video has a small mark (a microphone: it has a voice note); the one with a video has the camera',
-    eq(r.balls, [['筆記測試坐站', r.mic], ['筆記測試踮腳', null]]) || eq(r.balls.map(b => b[1]), [r.mic, null]), r.balls);
+    eq(r.balls, [['筆記測試伸展', r.mic], ['筆記測試踮腳', null]]) || eq(r.balls.map(b => b[1]), [r.mic, null]), r.balls);
   check('E2 the reflection row is the voice one: a microphone with its length, "今天的心得" and the text; it plays in a window (no video)', r.refl && r.refl.mic && /^0:0\d$/.test(r.refl.len) && r.refl.t === '今天的心得' && r.refl.s === '今天腿比較有力，第 3 組有點喘。' && r.modal && /^心得｜/.test(r.modal.t) && r.modal.vc && !r.modal.video, r);
   check('E3 the right side lists this day\'s notes on the exercise in order: the one written on its page today, the voice after set 1 (第 1 組後), the text written at the end (做完); and links to all its notes',
     eq(r.panel.rows, [['', 'text', '坐下時數到 3 再站起來，膝蓋對準腳尖。'], ['第 1 組後', 'voice', null], ['做完', 'text', '第 2 組膝蓋有點緊，下次先不加重量。']]) && eq(r.panel.link, [['看這個動作的所有筆記', '#/exercise/' + ids.sq]]) && r.over === 0, r.panel);
