@@ -1391,10 +1391,7 @@ button.fam-card:hover { border-color: var(--ink); }
 /* 每日：最上面換日期的那一排；做過的動作是可以點的球；右邊是選到的那個動作 */
 .rday-box { width: 100%; max-width: 44rem; container-type: inline-size; }
 .rday-nav { width: 100%; }
-@container (max-width: 34rem) { .rday-nav { flex-wrap: wrap; } .rday-nav .wk-range { order: -1; flex: 1 1 100%; } }   /* 一排放不下：日期在上面一排，兩個按鈕在下面一排 */
-.rday-nav .wk-range { align-items: center; flex-wrap: nowrap; }
-.rday-nav .wk-range > :last-child { min-width: 5.2rem; text-align: left; white-space: nowrap; }   /* 「今天」和「回到今天」佔一樣寬，日期才不會左右移 */
-.rday-nav .btn { gap: .4rem; flex: 0 0 auto; white-space: nowrap; }
+.rday-nav .wk-range > :last-child { text-align: left; white-space: nowrap; }
 .rday-date { width: auto; min-width: 9.6rem; min-height: 2.7rem; padding: 0 .6rem; border: 1px solid var(--line-strong); border-radius: .65rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* 一週、一個月右邊那一天的動作：整列可以點，連到那個動作 */
 a.rpitem { color: inherit; text-decoration: none; }
@@ -2381,20 +2378,41 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rtop > .rend { flex: 0 0 auto; margin-left: auto; }   /* 一排放不下（1280 寬、英文、日文）就換到下一排、靠右 */
 .rend > .btn { min-width: 0; }
 .rnav-b { width: 5.4rem; }
-/* 每日的「前一天」「後一天」：兩邊一樣寬，日期在正中間；窄的時候日期一排、兩顆按鈕下面各佔一半 */
-.rday-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.rday-nav > .btn { min-width: 0; padding-left: .6rem; padding-right: .6rem; }
-@container (max-width: 34rem) { .rday-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rday-nav .wk-range { grid-column: 1 / -1; } }
+/* 每日換日期：左右兩個小圓鈕夾著日期，後面接星期幾和「回到今天」，全部在同一排（哪一種寬度都一樣） */
+.rday-nav { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .4rem; }
+.rday-nav .wk-range { display: contents; }
+.rday-nav .wk-range > strong { margin-left: .3rem; }
+.rday-nav > .btn { order: 0; flex: 0 0 auto; width: 2.6rem; height: 2.6rem; min-height: 0; padding: 0; border-width: 1px; border-radius: 999px; }
+.rday-nav > .btn:last-child { order: 1; } .rday-nav .wk-range > :not(.rday-pick) { order: 2; }
+.rday-nav .wl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rtop .mi, .rday-pick > span { display: none; }
 .rdone-it b { text-wrap: balance; overflow-wrap: anywhere; }
 @media (max-width: 700px) {
   .rtop > .runit { display: none; }
-  .rtop > .rend { flex: 1 1 100%; min-width: 0; margin-left: 0; }   /* 手機上時間和看什麼是下拉選單；「最佳｜匯出紀錄」一排，兩格一樣寬（哪一種語言都一樣） */
-  .rend > .btn { padding-left: .8rem; padding-right: .8rem; white-space: nowrap; }
+  /* 手機上最上面只有一排：時間、看什麼（下拉選單），後面兩個一樣大的小圖示（最佳、匯出紀錄） */
+  .rtop { flex-wrap: nowrap; gap: .4rem; }
+  .rtop > .rdrop { flex: 1 1 0; min-width: 0; gap: .4rem; }
+  .rdrop > label > span, .rtop .rend .wl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rdrop > label:first-child { flex-grow: .8; } .rdrop > label:last-child { flex-grow: 1.2; }   /* 「運動類型」、Exercise type 比「日」長 */
+  .rdrop select { min-height: 2.6rem; padding: 0 .4rem; border-width: 1px; border-color: var(--line-strong); font-size: 1rem; }
+  .rtop > .rend { flex: 0 0 auto; margin-left: 0; gap: .4rem; }
+  .rend > .btn { width: 2.6rem; height: 2.6rem; min-height: 0; padding: 0; border-width: 1px; }
+  .rtop .mi { display: inline-flex; }
+  /* 日期寫短的（12/27（日）），透明的日期格蓋在上面：點了一樣是選日期 */
+  .rday-pick { position: relative; display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0 .7rem; border: 1px solid var(--line-strong); border-radius: .65rem; background: var(--surface); }
+  .rday-pick > span { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rday-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .rday-pick > .rday-date { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; opacity: 0; }
+  .rday-nav .wk-range > strong { display: none; }
+  /* 週、月、年的「上一…／下一…」：圖上面一排小字，不是兩顆大按鈕 */
+  .rnav { gap: .3rem .5rem; }
+  .rnav-b { min-height: 2.6rem; padding: 0 .3rem; border: 0; background: none; color: var(--primary); }
+  .rnav-b:first-child { justify-content: flex-start; } .rnav-b:last-child { justify-content: flex-start; }
   .rnav-b { width: auto; max-width: none; justify-self: stretch; white-space: nowrap; }
   .rnav-b:last-child { justify-self: stretch; }
 }
 /* 左邊那一欄窄的時候（例如 1280 寬、右邊還有一欄）：上一週／下一週放上面一排，七個圓圈和日期用整欄的寬度，不擠在兩顆按鈕中間 */
-@container rmain (max-width: 36rem) {
+@media (min-width: 701px) { @container rmain (max-width: 36rem) {
   .rnav { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem .5rem; }
   .rnav > .rweek, .rnav > .rcal, .rnav > .bm { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .rnav > .bm { width: 100%; }
@@ -2404,7 +2422,8 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .rnav-b { width: auto; max-width: none; justify-self: stretch; white-space: nowrap; }
   .rnav-b:last-child { justify-self: stretch; }
   .rnav.rslot > :not(.rnav-b) { grid-column: 1 / -1; grid-row: 2; }
-}
+} }
+@media (max-width: 700px) { .rnav.rslot > :not(.rnav-b) { grid-column: 1 / -1; grid-row: 2; } }
 @media (min-width: 701px) { @container rmain (max-width: 36rem) {   /* 圖的格子還是固定高度（換時間、換看什麼不跳）；年一排四個月 */
   .rnav.rslot { min-height: 0; grid-template-rows: auto minmax(29.2rem, auto); align-content: start; align-items: start; }
   .rnav.rslot .ryear { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2459,7 +2478,9 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rs-tog { width: 7rem; }
 @media (max-width: 700px) { .rs-tog { width: 6.2rem; font-size: .84rem; padding-left: .2rem; padding-right: .2rem; } }
 /* 當日影片（D51）：紀錄頁那一天、練完的畫面的「做成當日影片」；挑片段（每個動作一列：左邊直式小畫面、選第幾組、下面一條影片畫面，綠框是用的那幾秒）、做影片中、做好了 */
-.rl-go { display: grid; grid-template-columns: minmax(0, 18rem); margin: .6rem 0 0; }
+.rl-line { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .6rem 0 0; } .rl-line:empty { display: none; }
+.rl-line > .rl-cards { margin: 0; }
+.rl-line .rl-card .nt-th { width: 2.7rem; height: 3.6rem; } .rl-line .rl-card .pl { transform: scale(.75); }
 .rl-row.pic .rl-strip, .rl-row.pic .rl-time span { display: none; }
 .rl-cards { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 .2rem; }
 .rl-card { display: flex; align-items: center; gap: .7rem; padding: .45rem .9rem .45rem .45rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -2491,6 +2512,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
 .modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
+.modal-foot.rl-keep { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 14rem)); justify-content: end; }
 .rl-making { display: grid; grid-template-columns: minmax(0, 12rem); justify-content: center; gap: 1rem; padding: .5rem 0 1rem; }
 .rl-bar { height: .6rem; border-radius: 99px; background: var(--line); overflow: hidden; } .rl-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; }
 .rl-pct { text-align: center; font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -2501,7 +2523,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-story .t { font-size: .84rem; color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; }
 .rl-story .on .rl-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
 @media (max-width: 560px) {
-  .rl-go { grid-template-columns: 1fr; }
+  .rl-line { gap: .5rem; } .rl-line .rl-card { gap: .5rem; padding-right: .7rem; } .rl-line .rl-go .btn { padding-left: .8rem; padding-right: .8rem; }
   .rl-row { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
   .rl-row > .rl-frame { grid-row: 1; }
   .rl-row > .rl-sets, .rl-row > .rl-strip, .rl-row > .rl-time { grid-column: 1 / -1; }
@@ -2513,6 +2535,9 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-foot.rl-foot3 { grid-template-columns: 1fr; gap: .5rem; } .modal-foot.rl-foot3 .btn:first-child { order: 3; } .modal-foot.rl-foot3 .btn:last-child { order: -1; }
   .modal-foot.rl-foot1 { grid-template-columns: 1fr; }
+  /* 重看當日影片：按鈕同一排，整支直式影片（和播放鍵）不用捲就看得到 */
+  .modal-foot.rl-keep { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .5rem; } .modal-foot.rl-keep .btn { padding-left: .3rem; padding-right: .3rem; font-size: .95rem; line-height: 1.2; text-wrap: balance; }
+  .modal-body:has(+ .rl-keep) .vp-stage.fit { width: min(100%, calc((100dvh - 14rem) * var(--far, .5625))); max-height: none; margin-inline: auto; }
 }
 </style>
 </head>
@@ -3109,10 +3134,12 @@ en: {
 "{name}錄的": "By {name}",
 "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet",
 "影片沒有做成功：": "The video couldn't be made: ",
-"重做": "Redo",
+"已留在 {date} 的紀錄": "Kept in your records for {date}",
+"沒辦法分享：": "Couldn't share: ",
+"做成當日影片": "Make a day video",
 "存到這台裝置": "Save to this device",
 "分享": "Share",
-"沒辦法分享：": "Couldn't share: ",
+"重做": "Redo",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "Can't write to the video folder; this clip is kept in the browser for now",
 "要把這段設為「主要影片」嗎？": "Make this the main video?",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "The main video is the one that plays by default.\nOlder videos aren't deleted; you can switch back any time.",
@@ -4032,7 +4059,6 @@ en: {
 "總組數": "Total sets",
 "影片和筆記": "Videos and notes",
 "則": "",
-"做成當日影片": "Make a day video",
 "修改": "Edit",
 "筆記：": "Notes: ",
 "看影片 {0}": "Video {0}",
@@ -5441,10 +5467,12 @@ ja: {
 "{name}錄的": "{name}が撮影",
 "影片還在{name}的裝置上，還沒傳上雲端": "動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
 "影片沒有做成功：": "動画を作れませんでした：",
-"重做": "作り直す",
+"已留在 {date} 的紀錄": "{date}の記録に残しました",
+"沒辦法分享：": "共有できませんでした：",
+"做成當日影片": "今日の動画を作る",
 "存到這台裝置": "この端末に保存",
 "分享": "共有",
-"沒辦法分享：": "共有できませんでした：",
+"重做": "作り直す",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "動画フォルダーに書き込めないため、この動画はひとまずブラウザーに保存します",
 "要把這段設為「主要影片」嗎？": "この動画を「メイン動画」にしますか？",
 "主要影片是平常預設會播放的那一段。\n舊的影片不會被刪除，之後隨時可以切換回來。": "メイン動画は、ふだん最初に再生される動画です。\n古い動画は削除されず、いつでも切り替えられます。",
@@ -6364,7 +6392,6 @@ ja: {
 "總組數": "合計セット数",
 "影片和筆記": "動画とノート",
 "則": "件",
-"做成當日影片": "今日の動画を作る",
 "修改": "直す",
 "筆記：": "ノート：",
 "看影片 {0}": "動画 {0}",
@@ -7376,7 +7403,7 @@ const ICONS = {
   sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
   game: 'M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01',
-  camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
+  camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16', download: 'M12 4v12M6 10l6 6 6-6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   rooms: 'M4 5h16v10.5H4zM12 15.5v4M7.5 19.5h9M8 9h6M8 12h3.5',
@@ -9261,8 +9288,8 @@ async function vdirSyncRun(say) {
   if (vdir.state !== 'ok') return out;
   const dir = vdir.h, data = await fsData(dir), theirs = new Map(((data && data.videos) || []).filter(v => v && v.id && v.file).map(v => [v.id, v])), touched = new Set();
   for (const v of theirs.values()) {
-    if (S.videos.has(v.id) || vdir.dropped.has(v.id) || !(isRefl(v) ? S.logs.has(v.logId) : S.exercises.has(v.exerciseId)) || !await fsHas(dir, v.file)) continue;
-    await DB.put('videos', v); S.videos.set(v.id, v); if (!isRefl(v) && !isVoice(v)) touched.add(v.exerciseId); out.adopted++;
+    if (S.videos.has(v.id) || vdir.dropped.has(v.id) || !(isReel(v) ? isYmd(v.date) : isRefl(v) ? S.logs.has(v.logId) : S.exercises.has(v.exerciseId)) || !await fsHas(dir, v.file)) continue;
+    await DB.put('videos', v); S.videos.set(v.id, v); if (!isRefl(v) && !isReel(v) && !isVoice(v)) touched.add(v.exerciseId); out.adopted++;
   }
   for (const id of touched) {   // 認回來的影片：原本沒有主要影片的動作，照資料夾裡記的那一段
     const ex = S.exercises.get(id), was = ((data.exercises || []).find(e => e && e.id === id) || {}).primaryVideoId;
@@ -9276,7 +9303,7 @@ async function vdirSyncRun(say) {
     if (say) say($t('正在把影片搬進資料夾… {0} / {mine}', { 0: i + 1, mine: mine.length }));
     const same = theirs.get(v.id);
     let file = same && same.size === blob.size && await fsHas(dir, same.file) ? same.file : null;   // 資料夾裡本來就有這一段：不用再寫一次
-    if (!file) { file = await fsNewPath(dir, isRefl(v) ? REFL_DIR : S.exercises.get(v.exerciseId), v.recordedAt, v.mime); await fsWrite(dir, file, blob); }
+    if (!file) { file = await fsNewPath(dir, isReel(v) ? REEL_DIR : isRefl(v) ? REFL_DIR : S.exercises.get(v.exerciseId), v.recordedAt, v.mime); await fsWrite(dir, file, blob); }
     v.file = file; await DB.put('videos', v); await DB.del('blobs', v.id); out.moved++;
   }
   await vdirSave();
@@ -11523,7 +11550,8 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
 
 /* ---------- 挑片段的視窗 ---------- */
 const reelTitle = who => who ? $t('{name}的當日影片', { name: personName(who) || $t('學生') }) : $t('當日影片');
-async function openDayReel(date, keep = null, who = null) {
+/* was：「重做」的時候，剛剛做好、已經留在那一天的那一支；新的做好了才換掉它 */
+async function openDayReel(date, keep = null, who = null, was = null) {
   const items = keep || reelItems(date, who);
   if (!items.length) return;
   if (!reelOk()) { toast($t('這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari'), 'err', 6000); return; }
@@ -11533,7 +11561,7 @@ async function openDayReel(date, keep = null, who = null) {
       const on = items.filter(x => x.on && x.url);
       if (!on.length) { toast($t('至少要放一段影片'), 'err'); return; }
       m.close();
-      reelRun(date, items, who);
+      reelRun(date, items, who, was);
     })] });
   m.foot.classList.add('rl-foot'); eqFit(m.foot);
 }
@@ -11595,7 +11623,7 @@ function reelRow(x) {
   return { el, drop: () => { token++; reelDrop(probe); probe = null; } };
 }
 /* ---------- 做影片中 → 做好了 ---------- */
-async function reelRun(date, items, who = null) {
+async function reelRun(date, items, who = null, was = null) {
   const on = items.filter(x => x.on && x.url);
   const sm = reelSummary(date, who);
   const info = { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: on.filter(x => x.best).length };
@@ -11612,7 +11640,17 @@ async function reelRun(date, items, who = null) {
   finally { try { if (wake) wake.release(); } catch (e) { /* 沒關係 */ } }
   m.close();
   if (!out || stopped) return;
-  reelDone(date, items, out, info, who);
+  let kept = null;
+  if (!who) {   // 自己的：做好就留在紀錄那一天；存不下的話還是可以存到裝置、分享
+    try {
+      const shot = out.shots[1] || out.shots[0];
+      kept = await addVideo(null, out.blob, { source: 'reel', kind: 'reel', date, probe: { thumb: await cvThumb(shot && shot.src), duration: out.duration } });
+      if (was) await deleteVideo(was);
+      toast($t('已留在 {date} 的紀錄', { date: reelDateTxt(date) }));
+    } catch (e) { console.error(e); toast(storageErrText(e), 'err', 8000); }
+    reelPaint();
+  }
+  reelDone(date, items, out, info, who, kept ? kept.id : was);
 }
 /* 教練做好的：傳給學生（D52，跟教練傳的影片一樣：只有學生和這位教練看得到、算教練的空間、教練刪得掉） */
 async function reelSend(stu, date, out) {
@@ -11623,10 +11661,56 @@ async function reelSend(stu, date, out) {
   const hit = cloud.cache.get(stu); if (hit) { hit.coachv = hit.coachv || new Map(); hit.coachv.set(v.id, v); }
   return v;
 }
-function reelDone(date, items, out, info, who = null) {
-  const url = URL.createObjectURL(out.blob), ext = /mp4/.test(out.mime) ? 'mp4' : 'webm';
-  const name = `HomeGym-${date}.${ext}`, file = typeof File !== 'undefined' ? new File([out.blob], name, { type: out.mime }) : null;
-  const canShare = !!(file && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
+/* 存檔、分享用的檔案；canShare：這個瀏覽器可以分享影片檔 */
+function reelFile(blob, date, mime) {
+  const name = `HomeGym-${date}.${extOf(mime)}`, file = typeof File !== 'undefined' ? new File([blob], name, { type: mime }) : null;
+  return { name, file, canShare: !!(file && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })()) };
+}
+const reelShare = async file => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } };
+/* 留在那一天的當日影片：每一支一張卡片（紀錄頁那一天、練完的畫面），點了重看 */
+const reelBoxes = new Set();
+function reelBox(date) {
+  const el = h('div', { class: 'rl-cards' });
+  el._paint = () => {
+    const vs = reelsOf(date); el.hidden = !vs.length;
+    setKids(el, vs.map(v => h('button', { class: 'rl-card', type: 'button', onclick: () => openMyReel(v.id) },
+      h('span', { class: 'nt-th' }, v.thumb ? h('img', { src: v.thumb, alt: '' }) : null, h('span', { class: 'pl' }, playIcon(20)), v.durationSec ? h('em', null, fmtClock(v.durationSec)) : null),
+      h('span', { class: 'rl-card-t' }, h('b', null, $t('當日影片')), vs.length > 1 ? h('span', { class: 'muted' }, fmtTime(v.recordedAt)) : null))));
+  };
+  el._paint(); reelBoxes.add(el);
+  return el;
+}
+/* 卡片和「做成當日影片」同一排 */
+function reelLine(date) {
+  return h('div', { class: 'rl-line' }, reelBox(date), reelItems(date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-line', $t('做成當日影片'), () => openDayReel(date))) : null);
+}
+function reelPaint() { for (const el of [...reelBoxes]) if (el.isConnected) el._paint(); else reelBoxes.delete(el); }
+/* 重看：刪除｜存到這台裝置｜分享。檔案先拿好（可能在雲端），按了分享才來得及叫出系統的分享（按下去之後不能等太久） */
+async function openMyReel(id) {
+  const v = S.videos.get(id); if (!v) return;
+  const url = await videoUrl(id), vid = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, 'aria-label': $t('當日影片') });
+  vid.addEventListener('loadedmetadata', () => { if (!isFinite(vid.duration)) fixInfDuration(vid); }, { once: true });
+  if (url) vid.src = url;
+  let f = null;
+  const probe = reelFile(new Blob(['0'], { type: v.mime }), v.date, v.mime);
+  const save = B(probe.canShare ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || f.blob, f.name), { disabled: true });
+  const share = probe.canShare ? B('btn-primary btn-lg', $t('分享'), () => reelShare(f.file), { disabled: true }) : null;
+  const del = async () => {
+    if (!await confirmDialog({ title: $t('刪除這段影片？'), message: fmtDateLong(v.date), okText: $t('刪除'), danger: true })) return;
+    if (!await vdirNeed([v])) return;
+    await deleteVideo(id); m.close(); toast($t('已刪除')); reelPaint();
+  };
+  const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: $t('當日影片'), recordedAt: fmtDate(v.date) }), wide: true,
+    body: url ? vpFit(vid) : h('div', { class: 'vp-stage' }, videoGone(v, () => { m.close(); openMyReel(id); })),
+    actions: [B('btn-ghost danger btn-lg', $t('刪除'), del), save, share], onClose: () => { try { vid.pause(); } catch (e) { /* ignore */ } } });
+  m.foot.classList.add('rl-keep'); m.foot.style.setProperty('--n', share ? 3 : 2);
+  const blob = url ? await videoFile(id) : null;
+  if (!blob) return;
+  f = { blob, ...reelFile(blob, v.date, v.mime) };
+  save.disabled = false; if (share) share.disabled = !f.canShare;
+}
+function reelDone(date, items, out, info, who = null, kept = null) {
+  const url = URL.createObjectURL(out.blob), { name, file, canShare } = reelFile(out.blob, date, out.mime);
   const vid = h('video', { src: url, controls: true, playsinline: '', preload: 'metadata', 'aria-label': $t('當日影片') });
   const marks = out.shots.map((s, i) => h('button', { type: 'button', 'aria-label': fmtClock(s.at), onclick: () => { vid.currentTime = s.at + .05; vid.play().catch(() => {}); } },
     h('div', { class: 'rl-frame' }, s.src ? h('img', { class: 'fg', src: s.src, alt: '' }) : null), h('div', { class: 't' }, fmtClock(s.at))));
@@ -11642,9 +11726,9 @@ function reelDone(date, items, out, info, who = null) {
   const sendBtn = who ? B('btn-primary btn-lg', $t('傳給{name}', { name: stuName }), send) : null;
   const m = openModal({ title: reelTitle(who), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
     body: h('div', { class: 'rl-done' }, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
-    actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who); }),
+    actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
-      sendBtn || (canShare ? B('btn-primary btn-lg', $t('分享'), async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } }) : null)] });
+      sendBtn || (canShare ? B('btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null)] });
   m.foot.classList.add(sendBtn || canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
@@ -11652,12 +11736,16 @@ function reelDone(date, items, out, info, who = null) {
 const REFL_DIR = { name: $t('心得') };
 const isRefl = v => !!v && v.kind === 'reflection';
 const reflOf = logId => [...S.videos.values()].filter(v => isRefl(v) && v.logId === logId).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))[0] || null;
-async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null, kind = null, when = null, text = '' } = {}) {   // text：聲音筆記轉成的文字
+/* 自己做的當日影片（kind: 'reel'）：不屬於哪一個動作，用 date（那一天）找；檔案跟其他影片放在一樣的地方（這台裝置、影片資料夾的「當日影片」、雲端），紀錄頁那一天隨時可以重看 */
+const REEL_DIR = { name: $t('當日影片') };
+const isReel = v => !!v && v.kind === 'reel';
+const reelsOf = date => [...S.videos.values()].filter(v => isReel(v) && v.date === date).sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
+async function addVideo(ex, blob, { source, durationSec = null, logId = null, recordedAt = null, probe = null, kind = null, when = null, text = '', date = null } = {}) {   // text：聲音筆記轉成的文字
   const voice = /^audio\//.test(blob.type || ''), id = uid(voice ? 'voi' : 'vid'), at = recordedAt || nowISO();   // when：訓練時錄的聲音是第幾組做完之後（'end' 是這個動作做完的時候）
   let file = null;
   if (vdir.state === 'ok') {   // 有資料夾：直接存成裡面的檔案；寫不進去的話先存在瀏覽器裡，下次整理資料夾時再搬
     let path = null;
-    try { path = await fsNewPath(vdir.h, ex || REFL_DIR, at, blob.type); await fsWrite(vdir.h, path, blob); file = path; }
+    try { path = await fsNewPath(vdir.h, ex || (kind === 'reel' ? REEL_DIR : REFL_DIR), at, blob.type); await fsWrite(vdir.h, path, blob); file = path; }
     catch (e) { console.error(e); if (path) await fsRemove(vdir.h, path).catch(() => {}); toast($t('沒辦法寫進影片資料夾，這一段先存在瀏覽器裡'), 'err', 6000); }
   }
   if (!file) await DB.put('blobs', blob, id);
@@ -11667,6 +11755,7 @@ async function addVideo(ex, blob, { source, durationSec = null, logId = null, re
     durationSec: durationSec != null ? durationSec : (probe.duration ? Math.round(probe.duration) : null), logId, label: '', thumb: probe.thumb,
   };
   if (kind) meta.kind = kind;
+  if (date) meta.date = date;
   if (when != null) meta.when = when;
   if (text) meta.text = text;
   if (file) meta.file = file;
@@ -17506,7 +17595,7 @@ function viewTrain(root, logId) {
       h('div', { class: 'tiles' },
         Tile($t('訓練時間'), fmtSpan(dur)), Tile($t('完成的動作'), `${did.length} / ${log.items.length}`, $t('個')),
         Tile($t('總組數'), sum(log.items.map(i => i.sets.length)), $t('組')), Tile($t('影片和筆記'), sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; })), $t('則'))),
-      reelItems(log.date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(log.date))) : null,
+      reelLine(log.date),
       h('div', { class: 'card sec' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, (log.free || noPlan(log)) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         (it.videoIds || []).filter(id => S.videos.has(id)).map((id, k) => B('btn-soft btn-sm', [playIcon(14), c.vid > 1 ? $t('看影片 {0}', { 0: k + 1 }) : $t('看影片')], () => openVideoModal(id))), c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
@@ -18185,7 +18274,7 @@ function viewStats(root) {
   const spanSel = h('select', { 'aria-label': $t('時間'), onchange: () => go({ tab: spanSel.value, sub: null, week: null, month: null, year: null, ym: null, list: false, pick: 0, day: null }) }, SPANS.map(([k, label]) => h('option', { value: k }, label)));
   const unitSel = h('select', { 'aria-label': $t('看什麼'), onchange: () => go({ unit: unitSel.value, tab: st.last }) }, UNITS.map(([k, label]) => h('option', { value: k }, label)));
   const dropEl = h('div', { class: 'rdrop' }, h('label', null, h('span', null, $t('時間')), spanSel), h('label', null, h('span', null, $t('看什麼')), unitSel));
-  const bestEl = h('button', { class: 'btn btn-line rbest-b', type: 'button', 'aria-pressed': 'false', onclick: () => go(st.tab === 'best' ? { tab: st.last } : { tab: 'best' }) }, $t('最佳'));
+  const bestEl = h('button', { class: 'btn btn-line rbest-b', type: 'button', 'aria-pressed': 'false', onclick: () => go(st.tab === 'best' ? { tab: st.last } : { tab: 'best' }), title: $t('最佳') }, h('span', { class: 'mi' }, starIcon(20)), h('span', { class: 'wl' }, $t('最佳')));
   const big = (eyebrow, title, sub, help) => h('div', { class: 'rbig' }, eyebrow ? h('div', { class: 'rbig-eye' }, eyebrow) : null,
     h('div', { class: 'rbig-h' }, h('h1', null, title), help || null), sub ? h('p', { class: 'rbig-sub' }, sub) : null);
   const more = (text, fn) => h('button', { class: 'rlink', type: 'button', onclick: fn }, text);
@@ -18234,12 +18323,13 @@ function viewStats(root) {
   /* 換日期的那一排（前一天／日期／後一天，位置固定）：日的「動作」和「肌群」共用 */
   function dayNav(date) {
     const d = toDate(date), isToday = date === todayYmd, setDay = v => go({ day: isYmd(v) && v < todayYmd ? v : null, pick: 0 });
-    const pickDay = h('input', { class: 'rday-date', type: 'date', value: date, max: todayYmd, 'aria-label': $t('選日期'), onchange: () => { if (isYmd(pickDay.value)) setDay(pickDay.value); } });
+    const pickDay = h('input', { class: 'rday-date', type: 'date', value: date, max: todayYmd, 'aria-label': $t('選日期'), onchange: () => { if (isYmd(pickDay.value)) setDay(pickDay.value); },
+      onclick: () => { if (matchMedia('(max-width: 700px)').matches) try { pickDay.showPicker(); } catch (e) { /* 手機本來就會打開 */ } } });
     return h('div', { class: 'wk-nav rday-nav' },
-      B('btn-line', [icon('left', 18, 2.5), $t('前一天')], () => setDay(ymd(addDays(d, -1)))),
-      h('div', { class: 'wk-range' }, pickDay, h('strong', null, `${wdWeek(d)}`),
+      B('btn-line', [icon('left', 18, 2.5), h('span', { class: 'wl' }, $t('前一天'))], () => setDay(ymd(addDays(d, -1))), { title: $t('前一天') }),
+      h('div', { class: 'wk-range' }, h('label', { class: 'rday-pick' }, h('span', { 'aria-hidden': 'true' }, d.getFullYear() === new Date().getFullYear() ? fmtDate(date) : fmtYMDs(d), icon('chevD', 16, 2.6)), pickDay), h('strong', null, `${wdWeek(d)}`),
         isToday ? h('span', { class: 'muted' }, $t('今天')) : h('button', { class: 'date-link', type: 'button', onclick: () => setDay(null) }, $t('回到今天'))),
-      B('btn-line', [$t('後一天'), icon('right', 18, 2.5)], () => setDay(ymd(addDays(d, 1))), { disabled: isToday }));
+      B('btn-line', [h('span', { class: 'wl' }, $t('後一天')), icon('right', 18, 2.5)], () => setDay(ymd(addDays(d, 1))), { disabled: isToday, title: $t('後一天') }));
   }
 
   /* 教練看自己教室裡的學生（D48）：標題下面「幫{學生}記訓練」；那一天有我記的，旁邊「改我記的」 */
@@ -18290,7 +18380,7 @@ function viewStats(root) {
       }
       const byCoach = [...new Set(work.filter(l => l.coach).map(logCoachName))];   // 教練幫忙記的（D48）：標題下面那一行後面標出來
       setKids(head, big('', title, byCoach.length ? [sub, ' ', ...byCoach.map(n => h('span', { class: 'badge blue' }, $t('{name}記的', { name: n })))] : sub), coachLogRow(date, work),
-        reelCards(date), !ro && reelItems(date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-primary btn-lg', $t('做成當日影片'), () => openDayReel(date))) : null);
+        reelCards(date), ro ? null : reelLine(date));
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
       const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
       const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,
@@ -18789,7 +18879,7 @@ function viewStats(root) {
       if ((kg == null || kg < 20 || kg > 400) && (f == null || f < 2 || f > 70)) { toast($t('體重或體脂至少要填一項'), 'err'); return; }
       if (kg != null && (kg < 20 || kg > 400)) { toast($t('體重的數字不對'), 'err'); return; }
       if (f != null && (f < 2 || f > 70)) { toast($t('體脂的數字不對'), 'err'); return; }
-      await bodyPut({ v: 1, items: [...all.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
+      await bodyPut({ v: 1, items: [...S.body.items.filter(x => x.at !== at), { at, ...(kg != null ? { kg } : {}), ...(f != null ? { fat: f } : {}) }] });
       draw();
     };
     const entry = h('div', { class: 'card body-in' },
@@ -18960,7 +19050,7 @@ function viewStats(root) {
     addKids(body, split([big('', $t('{all} 項個人最佳', { all: all.length }), $t('最近一次是 {date}：{what}。', { date: dateText(newest.date), what: newest.what })), list], panel));
   }
 
-  const exp = B('btn-line rexp-b', $t('匯出紀錄'), exportLogs);
+  const exp = B('btn-line rexp-b', [h('span', { class: 'mi' }, icon('download', 20, 2.4)), h('span', { class: 'wl' }, $t('匯出紀錄'))], exportLogs, { title: $t('匯出紀錄') });
   if (ro) { exp.disabled = true; exp.style.visibility = 'hidden'; }   // 位置留著，上面那排標籤才不會變寬
   addKids(root, h('div', { class: 'rtop' }, tabsEl, unitEl, dropEl, h('div', { class: 'rend' }, bestEl, exp)), body);   // 「最佳」和「匯出紀錄」一樣寬
   draw();
