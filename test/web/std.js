@@ -120,9 +120,13 @@ const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
   check('B11 照片上的點可以拖：一邊膝蓋往下拖，大腿變長、小腿變短、上身和肩寬不變；按「套用」填回「我的身材」、不再標「估計」，存起來', drag.n.thigh > 43 && drag.n.shank < 39 && Math.abs(drag.n.thigh + drag.n.shank - 82) <= 1 && drag.n.trunk === 47 && drag.n.shoulders === 36 && drag.gone
     && eq(drag.rows, { height: '164', thigh: String(drag.n.thigh), shank: String(drag.n.shank), trunk: '47', shoulders: '36', ankle: '35' }) && drag.build === [drag.n.thigh, drag.n.shank, 47, 36, 35, 164, 0].join(',') && drag.on === 'true', drag);
   const deny = await P.ev(async () => {
-    const real = navigator.mediaDevices.getUserMedia; let st = null;
+    const real = navigator.mediaDevices.getUserMedia, zoom = []; let st = null;
     DeviceOrientationEvent.requestPermission = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
-    navigator.mediaDevices.getUserMedia = async () => (st = await real());
+    navigator.mediaDevices.getUserMedia = async () => {   // 假裝這顆鏡頭可以變焦（0.5–4，現在 1）
+      st = await real(); const t = st.getVideoTracks()[0], gs = t.getSettings.bind(t);
+      t.getCapabilities = () => ({ zoom: { min: 0.5, max: 4 } }); t.getSettings = () => ({ ...gs(), zoom: 1 }); t.applyConstraints = async c => { zoom.push(c.advanced[0].zoom); };
+      return st;
+    };
     await __btn('改身材'); const was = JSON.stringify(__rows());
     document.querySelector('.modal .bd-cam').click(); await __t.frames(2); __lean(40);
     await __t.until(() => document.querySelector('.ms .gm-chip').textContent === '看到了', 5000);
@@ -135,9 +139,9 @@ const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
     const err = [document.querySelector('.ms .gm-err h2').textContent, ...[...document.querySelectorAll('.ms .gm-err .btn')].map(b => b.textContent)];
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await __t.frames(2);
     const back = [!!document.querySelector('.ms'), !!document.querySelector('.modal .bd')]; await __btn('取消');
-    return { chip, off, same, err, back };
+    return { chip, off, same, err, back, zoom };
   });
-  check('B12 不給傾斜感應也能量（不會卡在「手機立直」）；按取消就關掉鏡頭、數字不變；不給鏡頭寫「相機沒有打開」，按 Esc 回到「我的身材」', eq(deny, { chip: '看到了', off: true, same: true, err: ['相機沒有打開', '再試一次', '取消'], back: [false, true] }), deny);
+  check('B12 不給傾斜感應也能量（不會卡在「手機立直」）；鏡頭可以拉遠就拉到最遠；按取消就關掉鏡頭、數字不變；不給鏡頭寫「相機沒有打開」，按 Esc 回到「我的身材」', eq(deny, { chip: '看到了', off: true, same: true, err: ['相機沒有打開', '再試一次', '取消'], back: [false, true], zoom: [0.5] }), deny);
   await P.ev(() => { saveSettings(); });
 
   const over = {}, foot = {};
