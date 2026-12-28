@@ -102,7 +102,7 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
     box().scrollIntoView({ block: 'center' }); await __t.frames(3);
     for (let k = 0; k < 2; k++) { const a = box().getBoundingClientRect().top, n = main.querySelectorAll('[data-g]').length; box().click(); await __t.idle(300); await __t.frames(4); out.jump.push([n, main.querySelectorAll('[data-g]').length, Math.round(box().getBoundingClientRect().top - a)]); }
     const t = main.querySelector('input[aria-label="課表名稱"]'); t.value = '陳美 在家練'; t.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(200); out.renamed = main.querySelector('.page-head p').textContent; t.value = '陳美 居家'; t.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(200); return out; }, id);
-  check('R1c 390: the editor starts with the exercises (the first 換動作 is on the first screen), then 訓練日, then 基本資料; the plan\'s name is under the title and follows a rename', r.name === '陳美 居家' && r.renamed === '陳美 在家練' && r.y < r.H && eq(r.heads.map(h => h.replace(/（.*/, '').replace(/ \d+ /, ' N ')), ['可以再補 N 項', '動作', '訓練日', '基本資料']), r);
+  check('R1c 390: the editor starts with the exercises (the first 換動作 is on the first screen), then 訓練日, then 基本資料; the plan\'s name is under the title and follows a rename', r.name === '陳美 居家' && r.renamed === '陳美 在家練' && r.y < r.H && eq(r.heads.map(h => h.replace(/（.*/, '')), ['課表建議', '動作', '訓練日', '基本資料']), r);
   check('R1d ticking 每次訓練都做一樣的動作 off and on makes two exercise cards and one again above it, and the box stays under the finger', eq(r.jump.map(x => x.slice(0, 2)), [[1, 2], [2, 1]]) && r.jump.every(x => Math.abs(x[2]) <= 2), r.jump);
 
   // 新的空白課表：建好就開挑動作的清單；還沒有動作的時候課表頁給「去加動作」，不是按了沒反應的「開始訓練」

@@ -2339,5 +2339,10 @@
  "身高": "Height",
  "用鏡頭量": "Measure by camera",
  "手機立直": "Stand the phone upright",
- "重拍": "Retake"
+ "重拍": "Retake",
+ "{v}以上": "{v}+",
+ "{v}以下": "up to {v}",
+ "約 {v}": "about {v}",
+ "還有 {n} 題": "{n} left",
+ "課表建議（{n}）": "Suggestions ({n})"
 }

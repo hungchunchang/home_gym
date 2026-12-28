@@ -471,7 +471,7 @@ a.chip { text-decoration: none; }
 .al-add { display: flex; gap: .5rem; }
 .al-add .input { flex: 1 1 auto; min-width: 0; }
 .al-add .btn { flex: 0 0 auto; }
-.pick-it .al-maybe { display: inline; padding: 0 .5rem; margin-right: .3rem; font-size: inherit; }
+:is(.pick-it, .ex-en) .al-maybe { display: inline; padding: 0 .5rem; margin-right: .3rem; font-size: inherit; }
 .rtabs.ex-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.15rem; }
 .rtabs.ex-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .exf.exf-pose { background: var(--surface); border: 1px solid var(--line); color: var(--ink); place-items: stretch; }
@@ -791,6 +791,10 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .rest-bar > div { height: 100%; width: 0; border-radius: .4rem; background: var(--rest); transition: width .25s linear; }
 .rest-card { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .75rem 1.25rem; background: var(--surface); border-radius: 1.05rem; }
 .rest-card > b { font-size: 1.15rem; }
+.rc-ok { display: inline-flex; align-items: center; gap: .2rem; margin-left: .7rem; font-size: .85rem; line-height: 1; vertical-align: middle; font-weight: 700; color: var(--primary); white-space: nowrap; }
+.rc-ok.hit { animation: rc-hit .5s ease-out; }
+@keyframes rc-hit { 30% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .rc-ok.hit { animation: none; } }
 body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .wrap-h { font-size: 2.05rem; line-height: 1.25; font-weight: 900; margin: 0; }
 .wrap-ctrl { display: flex; flex-direction: column; gap: .5rem; }
@@ -1037,6 +1041,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rest-card .stepper > .st-btn:last-child { grid-column: -2; }
 .rest-card .stepper > .st-in.st-in { grid-row: 1; width: 100%; height: 1.9rem; margin: 0; font-size: 1.45rem; }
 .rest-card .stepper.clock > .st-in.st-in { font-size: 1.3rem; }
+.rest-card .stepper > .st-in.st-in:focus-visible { outline-width: 2px; outline-offset: -2px; border-radius: .5rem; }   /* 單位就在數字下面：框畫在裡面，不然會蓋到「下」「公斤」 */
 .rest-card .stepper > .st-unit { grid-row: 2; margin: 0; font-size: .85rem; line-height: 1.2; text-align: center; }
 .rest-card .stepper.clock > :nth-child(2), .rest-card .stepper.clock > :nth-child(3) { grid-column: 2; }
 .rest-card .stepper.clock > :nth-child(4), .rest-card .stepper.clock > :nth-child(5) { grid-column: 3; }
@@ -2232,6 +2237,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .pq-warn.off { visibility: hidden; }
 .pq-row { display: flex; align-items: center; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
 .pq-row:last-child { border-bottom: 0; }
+.pq-done { min-width: 9.5rem; }
 .pq-row.miss .seg { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: .6rem; }   /* 按了「好了」還沒答的那幾題 */
 .pq-q { flex: 1 1 auto; min-width: 0; font-size: .95rem; line-height: 1.45; }
 .pq-row .seg { flex: 0 0 auto; }
@@ -3800,6 +3806,7 @@ en: {
 "參考：": "Sources: ",
 "ICFSR 高齡者運動建議（2021）": "ICFSR exercise recommendations for older adults (2021)",
 "世界衛生組織身體活動指引（2020）": "WHO guidelines on physical activity (2020)",
+"課表建議（{n}）": "Suggestions ({n})",
 "排課表的參考": "Guidelines for making plans",
 "整週的提醒": "Note for the whole week",
 "課表名稱不能空白": "The plan name can't be blank",
@@ -3900,8 +3907,11 @@ en: {
 "我的身材": "My build",
 "手機立直": "Stand the phone upright",
 "重拍": "Retake",
+"{v}以上": "{v}+",
+"{v}以下": "up to {v}",
 "有做到": "Yes",
 "倍": "×",
+"約 {v}": "about {v}",
 "打分數": "Scored",
 "參考": "Guide",
 "一般身材": "Average",
@@ -4451,6 +4461,7 @@ en: {
 "骨頭、關節或肌肉有問題，活動會讓它更糟嗎？": "Do you have a bone, joint or muscle problem that activity could make worse?",
 "醫生說過你只能在醫療人員看著的時候運動嗎？": "Has a doctor ever said you should only exercise under medical supervision?",
 "有{0}題答「是」：開始運動前，先問過醫師。": "{0} answered \"yes\": ask a doctor before you start exercising.",
+"還有 {n} 題": "{n} left",
 "是": "Yes",
 "否": "No",
 "開始前，先看看身體狀況": "Before you start, check your health",
@@ -6134,6 +6145,7 @@ ja: {
 "參考：": "参考：",
 "ICFSR 高齡者運動建議（2021）": "ICFSR 高齢者の運動の推奨（2021）",
 "世界衛生組織身體活動指引（2020）": "WHO 身体活動ガイドライン（2020）",
+"課表建議（{n}）": "メニューへの提案（{n}）",
 "排課表的參考": "メニュー作りの参考",
 "整週的提醒": "1 週間全体のメモ",
 "課表名稱不能空白": "メニューの名前を空にはできません",
@@ -6234,8 +6246,11 @@ ja: {
 "我的身材": "自分の体格",
 "手機立直": "スマホをまっすぐ立てる",
 "重拍": "撮り直す",
+"{v}以上": "{v}以上",
+"{v}以下": "{v}以下",
 "有做到": "できている",
 "倍": "倍",
+"約 {v}": "約 {v}",
 "打分數": "採点",
 "參考": "参考",
 "一般身材": "平均の体格",
@@ -6785,6 +6800,7 @@ ja: {
 "骨頭、關節或肌肉有問題，活動會讓它更糟嗎？": "体を動かすと悪化しそうな骨・関節・筋肉の問題がありますか？",
 "醫生說過你只能在醫療人員看著的時候運動嗎？": "医療スタッフが見ているときだけ運動するよう、医師に言われたことがありますか？",
 "有{0}題答「是」：開始運動前，先問過醫師。": "「はい」が {0} 問あります：運動を始める前に医師に相談してください。",
+"還有 {n} 題": "あと {n} 問",
 "是": "はい",
 "否": "いいえ",
 "開始前，先看看身體狀況": "始める前に、体の状態をチェック",
@@ -8428,28 +8444,28 @@ function resolvePlanExercises(raw, exercises, { lang = 'zh' } = {}) {
    匯入課表時 AI 可以替每個動作寫上 key（find_exercises 查得到），寫了就分到那一列、跟動作庫裡同一列的那個動作算同一個。 */
 const THESAURUS = [
   { key: 'ex_41a4ea47d3', zh: ['深蹲', '背蹲舉', '槓鈴深蹲', '後蹲舉', '頸後深蹲', '高背蹲舉', '高槓深蹲'], en: ['squat', 'back squat', 'barbell squat'], ja: ['スクワット', 'バックスクワット', 'バーベルスクワット'] },
-  { key: 'ex_666249934c', zh: ['前蹲舉', '頸前深蹲', '前槓深蹲', '前抱式深蹲', '前抱蹲'], en: ['front squat', 'barbell front squat'], ja: ['フロントスクワット'] },
+  { key: 'ex_666249934c', zh: ['前蹲舉', '頸前深蹲', '前槓深蹲', '前抱式深蹲', '前抱蹲', '槓鈴前蹲舉'], en: ['front squat', 'barbell front squat', 'front barbell squat'], ja: ['フロントスクワット', 'バーベルフロントスクワット'] },
   { key: 'ex_e51071f994', zh: ['高腳杯深蹲', '酒杯深蹲', '杯式深蹲', '酒杯式深蹲'], en: ['goblet squat'], ja: ['ゴブレットスクワット'] },
   { key: 'ex_9eb4ce985a', zh: ['徒手深蹲', '自體重深蹲'], en: ['bodyweight squat', 'air squat'], ja: ['自重スクワット', 'エアスクワット'] },
   { key: 'ex_993155e277', zh: ['坐到站', '椅子深蹲', '椅子坐站', '椅上坐站', '坐站', '坐姿起立', '椅子起立', '起立坐下'], en: ['sit to stand', 'chair squat', 'chair stand'], ja: ['椅子からの立ち上がり', '椅子スクワット', 'チェアスクワット'] },
   { key: 'ex_0388f273dc', zh: ['靠牆坐', '靠牆蹲', '靠牆深蹲', '靠牆半蹲'], en: ['wall sit'], ja: ['ウォールシット', '空気椅子'] },
   { key: 'ex_56438487fa', zh: ['硬舉', '傳統硬舉', '槓鈴硬舉'], en: ['deadlift', 'conventional deadlift', 'barbell deadlift'], ja: ['デッドリフト'] },
   { key: 'ex_4437fe926a', zh: ['羅馬尼亞硬舉', '羅馬尼亞式硬舉'], en: ['romanian deadlift', 'rdl'], ja: ['ルーマニアンデッドリフト'] },
-  { key: 'ex_39a19ae274', zh: ['臥推', '仰臥推舉', '槓鈴臥推'], en: ['bench press', 'barbell bench press'], ja: ['ベンチプレス', 'バーベルベンチプレス'] },
-  { key: 'ex_e3bb928b90', zh: ['肩推', '肩上推舉', '過頭推舉', '肩上推'], en: ['overhead press', 'shoulder press', 'military press', 'ohp'], ja: ['ショルダープレス', 'オーバーヘッドプレス', 'ミリタリープレス'] },
+  { key: 'ex_39a19ae274', zh: ['臥推', '仰臥推舉', '槓鈴臥推', '中握槓鈴臥推'], en: ['bench press', 'barbell bench press', 'barbell bench press medium grip'], ja: ['ベンチプレス', 'バーベルベンチプレス', 'バーベル・ベンチプレス（ミディアムグリップ）'] },
+  { key: 'ex_e3bb928b90', zh: ['肩推', '肩上推舉', '過頭推舉', '肩上推', '軍式肩推', '站姿軍式肩推'], en: ['overhead press', 'shoulder press', 'military press', 'ohp', 'standing military press'], ja: ['ショルダープレス', 'オーバーヘッドプレス', 'ミリタリープレス', 'スタンディング・ミリタリープレス'] },
   { key: 'ex_71e137e016', zh: ['伏地挺身', '掌上壓', '俯臥撐'], en: ['push up', 'press up'], ja: ['腕立て伏せ', 'プッシュアップ'] },
   { key: 'ex_acfead1cef', zh: ['扶牆伏地挺身', '牆壁伏地挺身', '牆上伏地挺身', '推牆'], en: ['wall push up'], ja: ['壁腕立て伏せ', 'ウォールプッシュアップ'] },
   { key: 'ex_6334dce058', zh: ['跪姿伏地挺身', '跪膝伏地挺身', '膝蓋著地伏地挺身'], en: ['knee push up', 'kneeling push up'], ja: ['膝つき腕立て伏せ', 'ニープッシュアップ'] },
   { key: 'ex_0e9a74cdde', zh: ['引體向上', '正手引體向上', '拉單槓'], en: ['pull up'], ja: ['懸垂', 'プルアップ'] },
   { key: 'ex_7255c54863', zh: ['反手引體向上'], en: ['chin up'], ja: ['逆手懸垂', 'チンアップ'] },
-  { key: 'ex_887ad5d6e8', zh: ['滑輪下拉', '高位下拉', '背闊肌下拉'], en: ['lat pulldown', 'lat pull down'], ja: ['ラットプルダウン'] },
+  { key: 'ex_887ad5d6e8', zh: ['滑輪下拉', '高位下拉', '背闊肌下拉', '寬握背闊肌下拉'], en: ['lat pulldown', 'lat pull down', 'wide grip lat pulldown'], ja: ['ラットプルダウン', 'ワイドグリップ・ラットプルダウン'] },
   { key: 'ex_e22009f2bc', zh: ['坐姿划船', '坐姿拉', '坐姿繩索划船'], en: ['seated row', 'seated cable row'], ja: ['シーテッドロー', 'シーテッドケーブルロー'] },
-  { key: 'ex_bbe4de17e6', zh: ['俯身划船', '槓鈴划船', '屈體划船'], en: ['bent over row', 'barbell row'], ja: ['ベントオーバーロー', 'バーベルロー'] },
+  { key: 'ex_bbe4de17e6', zh: ['俯身划船', '槓鈴划船', '屈體划船', '俯身槓鈴划船'], en: ['bent over row', 'barbell row', 'bent over barbell row'], ja: ['ベントオーバーロー', 'バーベルロー', 'ベントオーバー・バーベルロウ'] },
   { key: 'ex_1c692938cd', zh: ['單臂啞鈴划船', '單手啞鈴划船', '啞鈴划船'], en: ['one arm dumbbell row', 'single arm dumbbell row', 'dumbbell row'], ja: ['ワンハンドダンベルロー', 'ダンベルロー'] },
   { key: 'ex_081e4f7cbf', zh: ['面拉', '臉拉'], en: ['face pull'], ja: ['フェイスプル'] },
   { key: 'ex_e5e158a918', zh: ['棒式', '平板支撐', '平板式'], en: ['plank', 'front plank'], ja: ['プランク', 'フロントプランク'] },
   { key: 'ex_e509362452', zh: ['側棒式', '側平板', '側平板支撐'], en: ['side plank'], ja: ['サイドプランク'] },
-  { key: 'ex_1e39af311a', zh: ['橋式', '臀橋', '仰臥抬臀'], en: ['bridge', 'glute bridge', 'hip bridge'], ja: ['ブリッジ', 'グルートブリッジ', 'ヒップリフト'] },
+  { key: 'ex_1e39af311a', zh: ['橋式', '臀橋', '仰臥抬臀', '橋式抬臀'], en: ['bridge', 'glute bridge', 'hip bridge', 'butt lift bridge'], ja: ['ブリッジ', 'グルートブリッジ', 'ヒップリフト', 'ヒップリフト（ブリッジ）'] },
   { key: 'ex_04eb7e65c2', zh: ['臀推', '臀部推舉', '槓鈴臀推'], en: ['hip thrust', 'barbell hip thrust'], ja: ['ヒップスラスト'] },
   { key: 'ex_9130b4935c', zh: ['弓箭步', '弓步', '弓步蹲'], en: ['lunge', 'lunges'], ja: ['ランジ', 'フロントランジ'] },
   { key: 'ex_c57087c137', zh: ['分腿蹲'], en: ['split squat'], ja: ['スプリットスクワット'] },
@@ -8481,15 +8497,15 @@ const THESAURUS = [
   { key: 'ex_65fcfc2427', zh: ['波比跳', '立臥撐跳'], en: ['burpee', 'burpees'], ja: ['バーピー', 'バーピージャンプ'] },
   { key: 'ex_45553e1184', zh: ['六角槓硬舉', '菱形槓硬舉'], en: ['trap bar deadlift', 'hex bar deadlift'], ja: ['トラップバーデッドリフト', 'ヘックスバーデッドリフト'] },
   { key: 'ex_fb5d966c1c', zh: ['相撲硬舉'], en: ['sumo deadlift'], ja: ['スモウデッドリフト', '相撲デッドリフト'] },
-  { key: 'ex_873e04e98b', zh: ['直腿硬舉', '僵腿硬舉'], en: ['stiff leg deadlift', 'straight leg deadlift'], ja: ['スティッフレッグデッドリフト'] },
+  { key: 'ex_873e04e98b', zh: ['直腿硬舉', '僵腿硬舉', '槓鈴直腿硬舉'], en: ['stiff leg deadlift', 'straight leg deadlift', 'stiff legged deadlift', 'stiff legged barbell deadlift'], ja: ['スティッフレッグデッドリフト', 'バーベル・スティッフレッグド・デッドリフト'] },
   { key: 'ex_efc771fbf7', zh: ['早安', '早安式'], en: ['good morning'], ja: ['グッドモーニング'] },
   { key: 'ex_90c1d3848f', zh: ['地板臥推'], en: ['floor press'], ja: ['フロアプレス'] },
-  { key: 'ex_d28c354b22', zh: ['窄臥推', '窄握臥推', '窄距臥推'], en: ['close grip bench press'], ja: ['ナローベンチプレス', 'クローズグリップベンチプレス'] },
+  { key: 'ex_d28c354b22', zh: ['窄臥推', '窄握臥推', '窄距臥推', '窄握槓鈴臥推'], en: ['close grip bench press', 'close grip barbell bench press'], ja: ['ナローベンチプレス', 'クローズグリップベンチプレス', 'ナローグリップ・ベンチプレス'] },
   { key: 'ex_1306b84222', zh: ['啞鈴肩推', '坐姿啞鈴肩推', '啞鈴肩上推舉'], en: ['dumbbell shoulder press', 'seated dumbbell shoulder press'], ja: ['ダンベルショルダープレス'] },
   { key: 'ex_b0f4016026', zh: ['反式划船', '反向划船', '澳洲式引體向上'], en: ['inverted row', 'australian pull up'], ja: ['インバーテッドロウ'] },
   { key: 'ex_8efd565c03', zh: ['板凳撐體', '椅子撐體'], en: ['bench dip', 'bench dips'], ja: ['ベンチディップス'] },
-  { key: 'ex_2d2df4f2cd', zh: ['三頭肌伸展', '三頭伸展'], en: ['triceps extension', 'tricep extension', 'overhead triceps extension'], ja: ['トライセプスエクステンション'] },
-  { key: 'ex_747d1eda20', zh: ['壺鈴抓舉'], en: ['kettlebell snatch'], ja: ['ケトルベルスナッチ'] },
+  { key: 'ex_2d2df4f2cd', zh: ['三頭肌伸展', '三頭伸展', '站姿啞鈴三頭肌伸展'], en: ['triceps extension', 'tricep extension', 'overhead triceps extension', 'standing dumbbell triceps extension'], ja: ['トライセプスエクステンション', 'スタンディング・ダンベル・トライセプスエクステンション'] },
+  { key: 'ex_747d1eda20', zh: ['壺鈴抓舉', '單手壺鈴抓舉'], en: ['kettlebell snatch', 'one arm kettlebell snatch'], ja: ['ケトルベルスナッチ', 'ワンアーム・ケトルベルスナッチ'] },
 ];
 const KEY_OK = /^ex_[0-9a-f]{10}$/;
 const ROW_OF_KEY = new Map(THESAURUS.map(r => [r.key, { ...r, norm: [...r.zh, ...r.en, ...r.ja].map(normName) }]));
@@ -13853,6 +13869,14 @@ const catSteps = c => { const t = LANG === 'zh' ? c.zhSteps : LANG === 'ja' ? c.
    同一級裡，同義詞表有的（常見的）在前，再來是名稱短的 */
 const SYN_ROWS = EXN.thesaurusRows(), SYN = SYN_ROWS.map(r => [r.zh, r.en, r.ja].map(l => l.map(EXN.normName)));
 const SYN_AT = new Map(SYN.flatMap((r, i) => r.flat().map(n => [n, i])));
+/* 動作庫的名稱有的寫得很細（「中握槓鈴臥推」），其實就是大家說的那個動作（「臥推」）：畫面上用大家說的名稱。
+   原本的名稱也在同義詞表那一列裡，打原本的一樣找得到 */
+for (const [id, zh, en] of [['Front_Barbell_Squat', '前蹲舉', 'Front Squat'], ['Barbell_Bench_Press_-_Medium_Grip', '臥推', 'Bench Press'], ['Standing_Military_Press', '肩推', 'Overhead Press'],
+  ['Wide-Grip_Lat_Pulldown', '滑輪下拉', 'Lat Pulldown'], ['Bent_Over_Barbell_Row', '俯身划船', 'Bent-Over Row'], ['Butt_Lift_Bridge', '橋式', 'Glute Bridge'], ['Stiff-Legged_Barbell_Deadlift', '直腿硬舉', 'Stiff-Leg Deadlift'],
+  ['Close-Grip_Barbell_Bench_Press', '窄臥推', 'Close-Grip Bench Press'], ['Standing_Dumbbell_Triceps_Extension', '三頭肌伸展', 'Triceps Extension'], ['One-Arm_Kettlebell_Snatch', '壺鈴抓舉', 'Kettlebell Snatch']]) {
+  const c = CAT.byId.get(id);
+  if (c) Object.assign(c, { zh, en, ja: SYN_ROWS[SYN_AT.get(EXN.normName(zh))].ja[0] });
+}
 const NORMED = new Map(), normed = n => { let t = NORMED.get(n); if (t == null) NORMED.set(n, t = EXN.normName(n)); return t; };
 /* 這幾個名稱在同義詞表的第幾列（英文最後的 s 不管）；都不在是 -1。動作庫的「椅式深蹲」Chair Squat 是坐在機器上做的，不是「坐到站」那一列 */
 const synAt = names => { if (names.includes('椅式深蹲')) return -1; for (const n of names) { const t = normed(n), i = SYN_AT.get(t) ?? SYN_AT.get(t.replace(/s$/, '')); if (i != null) return i; } return -1; };
@@ -13876,6 +13900,16 @@ function finder(text) {
   };
 }
 const catNames = c => [c.zh, c.en, c.ja].filter(Boolean), exNames = e => [e.name, ...EXN.aliasesOf(e), e.id];
+/* 打的字在畫面上的名稱（shown）裡看不到、是靠別的叫法找到的：把那個叫法標在名稱下面（打「臀橋」：橋式［臀橋］）。
+   沒標的話看不出第一個就是要找的，新手測試裡打 hip bridge 的兩位都挑了名稱裡有這兩個字的抗力球動作 */
+function askedAs(text, shown, names) {
+  const words = String(text || '').split(/\s+/).map(EXN.normName).filter(Boolean), q = words.join('').replace(/([a-z]{3})s$/, '$1');
+  const has = n => { const t = normed(n); return t.includes(q) || words.every(w => t.includes(w)); };
+  if (!q || shown.filter(Boolean).some(has)) return null;
+  const at = synAt(names), row = at < 0 ? null : SYN_ROWS[at], n = [...names, ...(row ? [...row.zh, ...row.en, ...row.ja] : [])].filter(has).sort((a, b) => a.length - b.length)[0];
+  return n ? h('span', { class: 'chip gray al-maybe' }, n) : null;
+}
+const exAsked = (text, e) => askedAs(text, [e.name], [e.name, ...EXN.aliasesOf(e)]), catAsked = (text, c) => askedAs(text, [catName(c), catSub(c)], catNames(c));
 /* 清單照打的字篩選、排好；沒打字就是原本的清單 */
 const found = (list, text, names) => { const f = finder(text); return f ? list.map((x, i) => [f(names(x)), i, x]).filter(r => r[0] < Infinity).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2]) : list; };
 /* 我的動作用的是動作庫裡哪一筆的示意照片：自己選過的優先；沒選過就用動作庫附的對照表；選了「不用示意照片」就沒有 */
@@ -13971,7 +14005,7 @@ function openCatalogPicker(ex, onDone, { onPick = null, on = false } = {}) {   /
     const list = found(CAT.items, search.value, catNames);
     info.textContent = list.length > 40 ? $t('符合的有 {list} 個，先顯示前 40 個。', { list: list.length }) : $t('符合的有 {list} 個。', { list: list.length });
     setKids(grid, ...list.slice(0, 40).map(c => h('button', { class: 'pick-it', type: 'button', onclick: () => choose(c.id) },
-      catThumb(c), h('b', null, catName(c)), h('span', null, catSub(c)))));
+      catThumb(c), h('b', null, catName(c)), h('span', null, catAsked(search.value, c), catSub(c)))));
   }
   const m = openModal({ title: $t('選示意照片｜{name}', { name: ex.name }), wide: true, body: h('div', { class: 'stack' }, search, info, grid),
     actions: (onPick ? [on ? B('btn-ghost danger', $t('不用動作庫的照片'), () => choose('')) : null, h('span', { class: 'grow' }), B('btn-line btn-lg', $t('取消'), () => m.close())]
@@ -15337,9 +15371,9 @@ function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪�
     }
     info.textContent = !rows.length ? $t('找不到符合的動作。') : rows.length > MAX ? $t('符合的有 {rows} 個，先顯示前 {MAX} 個。', { rows: rows.length, MAX }) : $t('符合的有 {rows} 個。', { rows: rows.length });
     setKids(grid, rows.slice(0, MAX).map(([e, c]) => e
-      ? h('button', { class: 'pick-it', type: 'button', onclick: () => choose(e) }, thumbOf(e), h('b', null, e.name), h('span', null, inPlan.has(e.id) ? $t('我的動作・課表裡已經有了') : $t('我的動作')))
+      ? h('button', { class: 'pick-it', type: 'button', onclick: () => choose(e) }, thumbOf(e), h('b', null, e.name), h('span', null, exAsked(q, e), inPlan.has(e.id) ? $t('我的動作・課表裡已經有了') : $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => choose(await adoptCatalog(c)) },
-        catThumb(c), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))));
+        catThumb(c), h('b', null, catName(c)), h('span', null, catAsked(q, c), $t('動作庫・') + catSub(c)))));
   }
   const m = openModal({ title, wide: true, body: h('div', { class: 'stack' }, search, info, grid),
     actions: [B('btn-ghost', $t('新增自己的動作'), () => { const q = search.value.trim(); m.close(); openExerciseEdit(null, ex => onPick(ex), q); }), h('span', { class: 'grow' }), B('btn-line btn-lg', $t('取消'), () => m.close())] });
@@ -15486,9 +15520,9 @@ function gapsBox(onGo) {
   const flip = () => { open = !open; draw(now); box.querySelector('.gaps-t').focus({ preventScroll: true }); };
   const draw = gaps => {
     now = gaps; box.hidden = !gaps.length; box.classList.toggle('shut', !open);
-    const title = $t('可以再補 {gaps} 項', { gaps: gaps.length });
+    const title = $t('課表建議（{n}）', { n: gaps.length });   // 本來寫「可以再補 4 項」：新手測試裡要加動作的 3 位都點了這裡
     setKids(box, gaps.length ? [
-      h('div', { class: 'gaps-h' }, icon('edit', 22, 2.2), h('h2', null, onGo ? h('button', { class: 'gaps-t', type: 'button', 'aria-expanded': String(open), onclick: flip }, title, icon(open ? 'chevU' : 'chevD', 20, 2.6)) : title),
+      h('div', { class: 'gaps-h' }, icon('about', 22, 2.2), h('h2', null, onGo ? h('button', { class: 'gaps-t', type: 'button', 'aria-expanded': String(open), onclick: flip }, title, icon(open ? 'chevU' : 'chevD', 20, 2.6)) : title),
         !open ? null : h('button', { class: 'gaps-q', type: 'button', 'aria-label': $t('排課表的參考'), onclick: () => { const m = openModal({ title: $t('排課表的參考'), wide: true, body: h('div', { class: 'stack' }, planGuide()), actions: [B('btn-line btn-lg', $t('關閉'), () => m.close())] }); } }, '?')),
       h('ul', { class: 'gaps-l', hidden: !open }, gaps.map(g => h('li', { 'data-gap': g.key }, h('b', null, $c(g.label)), h('span', null, $c(g.text)), onGo ? h('button', { class: 'gaps-go', type: 'button', onclick: () => onGo(g.at) }, $c(g.fix)) : null)))] : []);
   };
@@ -15678,9 +15712,9 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
     const nm = search.value.trim().slice(0, 80), same = nm && [...S.exercises.values()].some(e => !e.follow && e.name.toLowerCase() === nm.toLowerCase());
     const own = nm && !same ? h('button', { class: 'pick-it pick-new', type: 'button', onclick: () => typed(nm) }, h('div', { class: 'thumb' }, icon('plus', 28, 2.6)), h('b', null, nm), h('span', null, $t('用這個名稱'))) : null;
     setKids(grid, own, rows.length ? rows.map(([e, c]) => e
-      ? h('button', { class: 'pick-it', type: 'button', onclick: () => apply(e) }, thumbOf(e), h('b', null, e.name), h('span', null, $t('我的動作')))
+      ? h('button', { class: 'pick-it', type: 'button', onclick: () => apply(e) }, thumbOf(e), h('b', null, e.name), h('span', null, exAsked(nm, e), $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
-        catThumb(c), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
+        catThumb(c), h('b', null, catName(c)), h('span', null, catAsked(nm, c), $t('動作庫・') + catSub(c)))) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
   }
   const m = openModal({ title: title || $t('{name}｜改成哪個動作', { name: it.name }), wide: true, onClose: () => { if (!named && onCancel) onCancel(); },
     body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, $t('一起改')), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), $t('　{x}', { x: setsShow(b.x) })))))) : null, search, grid),
@@ -15735,7 +15769,7 @@ function viewLibrary(root) {
   };
   const card = r => h('a', { class: 'card ex-card', href: r.href },
     r.mine ? thumbOf(r.mine) : catThumb(r.cat),
-    h('div', { class: 'ex-body' }, h('h3', null, r.name), r.sub ? h('div', { class: 'ex-en' }, r.sub) : null,
+    h('div', { class: 'ex-body' }, h('h3', null, r.name), (as => (as || r.sub ? h('div', { class: 'ex-en' }, as, r.sub) : null))(r.mine ? askedAs(libFilter.q, [r.name], r.names.filter(n => n !== r.mine.id)) : catAsked(libFilter.q, r.cat)),
       h('div', { class: 'chips' }, r.parts.slice(0, 3).map(t => h('span', { class: 'chip' }, $c(t))), r.mine ? null : h('span', { class: 'chip gray' }, $c(r.eqs[0]))),
       h('div', { class: 'muted small' }, r.n ? $t('做過 {n} 次・上次 {date}', { n: r.n, date: fmtDate(r.last) }) : $t('還沒做過'))));
   function draw() {
@@ -16247,16 +16281,10 @@ const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && S
    加進來就是一個普通的動作（不記動作庫代號）；名稱在同義詞表裡，所以有「標準」分頁、鏡頭也認得。
    一列：[中文（同義詞表那一列的第一個）, 英文, 主要部位, 也會用到, 器材, 種類, 難度]，後三項沒寫是徒手、肌力、入門；日文照同義詞表 */
 const COMMON = !CAT.ok ? [] : [
-  ['前蹲舉', 'Front Squat', 'quadriceps', 'calves,glutes,hamstrings', 'barbell', 'strength', 'intermediate'],
   ['坐到站', 'Sit to Stand', 'quadriceps', 'glutes,hamstrings'],
   ['靠牆坐', 'Wall Sit', 'quadriceps', 'glutes,hamstrings'],
-  ['臥推', 'Bench Press', 'chest', 'shoulders,triceps', 'barbell'],
-  ['肩推', 'Overhead Press', 'shoulders', 'triceps', 'barbell'],
   ['扶牆伏地挺身', 'Wall Push-Up', 'chest', 'shoulders,triceps'],
   ['跪姿伏地挺身', 'Knee Push-Up', 'chest', 'shoulders,triceps'],
-  ['滑輪下拉', 'Lat Pulldown', 'lats', 'biceps,middle back,shoulders', 'cable'],
-  ['俯身划船', 'Bent-Over Row', 'middle back', 'biceps,lats,shoulders', 'barbell'],
-  ['橋式', 'Glute Bridge', 'glutes', 'hamstrings'],
   ['弓箭步', 'Lunge', 'quadriceps', 'calves,glutes,hamstrings'],
   ['保加利亞分腿蹲', 'Bulgarian Split Squat', 'quadriceps', 'glutes,hamstrings', 'body only', 'strength', 'intermediate'],
   ['登階', 'Step-Up', 'quadriceps', 'calves,glutes,hamstrings'],
@@ -16270,10 +16298,6 @@ const COMMON = !CAT.ok ? [] : [
   ['壺鈴擺盪', 'Kettlebell Swing', 'hamstrings', 'glutes,lower back,shoulders', 'kettlebells', 'strength', 'intermediate'],
   ['開合跳', 'Jumping Jack', 'quadriceps', 'calves,shoulders', 'body only', 'cardio'],
   ['波比跳', 'Burpee', 'quadriceps', 'chest,shoulders,triceps', 'body only', 'cardio', 'intermediate'],
-  ['直腿硬舉', 'Stiff-Leg Deadlift', 'hamstrings', 'glutes,lower back', 'barbell', 'strength', 'intermediate'],
-  ['窄臥推', 'Close-Grip Bench Press', 'triceps', 'chest,shoulders', 'barbell'],
-  ['三頭肌伸展', 'Triceps Extension', 'triceps', '', 'dumbbell'],
-  ['壺鈴抓舉', 'Kettlebell Snatch', 'shoulders', 'glutes,hamstrings,lower back,triceps', 'kettlebells', 'strength', 'expert'],
 ].map(([zh, en, pm, sm, eq = 'body only', cat = 'strength', lv = 'beginner']) => {
   const key = EXN.keyOf({ name: zh });
   return { id: en.toLowerCase().replace(/ /g, '-'), key, pose: STD.MOVES.find(m => m.keys.includes(key)), zh, en, ja: EXN.rowByKey(key).ja[0], pm: pm.split(','), sm: sm ? sm.split(',') : [], eq, cat, lv, steps: [] };
@@ -16570,15 +16594,15 @@ function openMeasure(height, onDone) {
   raf = requestAnimationFrame(tick);
   live.firstChild.focus();
 }
-/* 「標準」分頁：左邊是姿勢圖和三顆一樣寬的按鈕，右邊是標準、教學重點、出處 */
+/* 「標準」分頁：左邊是姿勢圖和三顆一樣寬的按鈕，右邊是教學重點、標準、出處 */
 const stdMe = new Set();   // 這次打開網頁以來，哪些動作在看「我的身材」
 function drawStandard(pane, ex) {
   const move = stdOf(ex), redraw = () => drawStandard(pane, ex), mine = myBuild(), me = !!mine && stdMe.has(ex.id), body = me ? STD.fullBody(calcBuild(mine)) : STD.GENERAL;
   const useMe = () => { stdMe.add(ex.id); if (mine) redraw(); else openBuild(redraw); };
-  const num = (c, u) => c.min != null && c.max != null ? `${fmtNum(c.min)}–${fmtNum(c.max)}${u}` : c.min != null ? `≥ ${fmtNum(c.min)}${u}` : `≤ ${fmtNum(c.max)}${u}`;
+  const num = (c, u) => c.min != null && c.max != null ? `${fmtNum(c.min)}–${fmtNum(c.max)}${u}` : c.min != null ? $t('{v}以上', { v: fmtNum(c.min) + u }) : $t('{v}以下', { v: fmtNum(c.max) + u });
   const row = c => {
     let label = c.zh, val = c.unit === 'yes' ? $t('有做到') : num(c, c.unit === 'deg' ? '°' : ' ' + (c.unit === 'sec' ? $t('秒') : $t('倍')));
-    if (c.fn === 'squatLean') { const r = STD.squatLean(body, body.ankle, STD.SQUAT_LOAD); label = c.me; val = r ? `≈ ${Math.round(r.trunk)}°` : '—'; }
+    if (c.fn === 'squatLean') { const r = STD.squatLean(body, body.ankle, STD.SQUAT_LOAD); label = c.me; val = r ? $t('約 {v}', { v: `${Math.round(r.trunk)}°` }) : '—'; }
     else if (c.fn && me) { const r = c.fn === 'splitStep' ? STD.splitStep(body.thigh + body.shank) : STD[c.fn](body.shoulders); label = c.me; val = `${Math.round(r.min)}–${Math.round(r.max)} ${$t('公分')}`; }
     const kind = c.use === 'score' ? $t('打分數') : c.fn && !c.ok ? $t('估計') : $t('參考');
     return h('div', { class: 'sd-row', 'data-c': c.id }, h('span', null, $c(label)), h('b', null, val), h('span', { class: 'chip' + (c.use === 'score' ? '' : ' gray') }, kind));
@@ -16588,9 +16612,9 @@ function drawStandard(pane, ex) {
     h('div', { class: 'ex-col' }, h('div', { class: 'exf exf-pose' }, poseSvg(move, body, { cm: me })),
       h('div', { class: 'ex-under' }, h('div', { class: 'sd-seg' }, btn(!me, $t('一般身材'), () => { stdMe.delete(ex.id); redraw(); }), btn(me, $t('我的身材'), useMe),
         h('button', { class: 'btn btn-line', type: 'button', onclick: () => openBuild(() => { stdMe.add(ex.id); redraw(); }) }, $t('改身材'))))),
-    h('section', { class: 'card ex-how' }, h('div', { class: 'ex-sh' }, h('h2', null, stdTab())),
-      move.checks.map(row),
-      move.teach.length ? [h('h3', null, $t('教學重點')), h('ul', null, move.teach.map(t => h('li', null, $c(t))))] : null,
+    h('section', { class: 'card ex-how' },
+      move.teach.length ? [h('div', { class: 'ex-sh' }, h('h2', null, $t('教學重點'))), h('ul', null, move.teach.map(t => h('li', null, $c(t))))] : null,   // 先看怎麼做，再看幾度（新手測試）
+      h('div', { class: 'ex-sh' }, h('h2', null, stdTab())), move.checks.map(row),
       move.src.length ? [h('h3', null, $t('出處')), h('div', { class: 'sd-src' }, move.src.map(id => h('a', { href: STD.SOURCES[id].url, target: '_blank', rel: 'noopener noreferrer' }, STD.SOURCES[id].t)))] : null)));
 }
 const stdTab = () => LANG === 'zh' ? '標準' : $t('動作標準');   // 「標準」在設定頁是字的大小，別的語言是另一個字
@@ -17612,7 +17636,14 @@ function viewTrain(root, logId) {
 
   /* ---- 組間休息：整個畫面就是倒數；這一組有錄的話，左邊重播剛剛那一組，右邊倒數（大按鈕和「錄這一組」在做的時候那個位置） ---- */
   /* 休息時的大按鈕：「不等了，開始第 N 組」（放不下就在逗號後面換行） */
-  function restLabel(n, short) { setKids(elRestBtn, h('span', null, short ? null : h('span', { class: 'nw' }, $t('不等了，')), h('span', { class: 'nw' }, $t('開始第 {0} 組', { 0: n + 1 })))); }
+  function restLabel(n, short) { setKids(elRestBtn, h('span', null, short ? null : [h('span', { class: 'nw' }, $t('不等了，')), LANG === 'en' ? ' ' : null], h('span', { class: 'nw' }, $t('開始第 {0} 組', { 0: n + 1 })))); }
+  /* 剛剛那一組：按「做完這一組」就存了，改數字也是馬上存。旁邊寫「已儲存」，改了就閃一下（新手測試裡 8 位有 3 位改完不確定有沒有存） */
+  function restCard(it, n) {
+    const ok = h('span', { class: 'rc-ok' }, icon('check', 16, 3), $t('已儲存'));
+    const onChange = () => { save(); ok.classList.remove('hit'); void ok.offsetWidth; ok.classList.add('hit'); };
+    return h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了'), ok),
+      SetsEditor(it, { onChange, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
+  }
   function drawRest() {
     const it = cur(), n = it.sets.length, c = clipOf(it);
     if (vp) vp.pause();
@@ -17627,8 +17658,7 @@ function viewTrain(root, logId) {
     restLabel(n, restShort);
     const tog = canRec(it) && !two(it) ? recTog(it) : null;
     const row = tog ? h('div', { class: 'rs-row' }, elRestBtn, tog) : elRestBtn;
-    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
-    const numRow = h('div', { class: 'fr-num' }, elRestNum, restAdj(it, -15), restAdj(it, 15));
+    const card = restCard(it, n), numRow = h('div', { class: 'fr-num' }, elRestNum, restAdj(it, -15), restAdj(it, 15));
     const links = h('div', { class: 'tr-links' },
       B('btn-ghost', $t('剩下的不做了，結束這個動作'), endItemEarly));
     if (!c) setKids(root, h('div', { class: 'tr' }, topBar(where()),
@@ -17655,9 +17685,8 @@ function viewTrain(root, logId) {
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
     elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet }, it.unnamed ? $t('再做一組') : $t('再一組{name}', { name: it.name }));
-    const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
     const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: () => leaveItem(it, nextFree) }, $t('換下一個動作')));
-    const numRow = h('div', { class: 'fr-num' }, elRestNum, restAdj(it, -15), restAdj(it, 15));
+    const card = restCard(it, n), numRow = h('div', { class: 'fr-num' }, elRestNum, restAdj(it, -15), restAdj(it, 15));
     if (!c) setKids(root, h('div', { class: 'tr' }, topBar(where()),
       h('div', { class: 'tr-rest' }, nameRow, elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar), card, row)));
     else {   // 這一組有錄：左邊重播剛剛那一段，跟照課表的休息畫面一樣
@@ -19665,12 +19694,15 @@ function openSelfCheck(onDone, onClose) {
     const n = ans.filter(x => x === true).length;
     warn.textContent = $t('有{0}題答「是」：開始運動前，先問過醫師。', { 0: CN ? CN[Math.max(1, n)] : Math.max(1, n) }); warn.classList.toggle('off', !n);   // 沒有「是」的時候也留著位置（看不見），題目不會被往下推
     rows.forEach((r, i) => r.classList.toggle('miss', asked && ans[i] === null));
+    const left = asked ? ans.filter(x => x === null).length : 0;   // 按過一次還沒答完：按鈕寫出還有幾題，答完變回「好了」
+    done.textContent = left ? $t('還有 {n} 題', { n: left }) : $t('好了');
   };
   const rows = SELF_Q.map((q, i) => {
     const btns = [[true, $t('是')], [false, $t('否')]].map(([v, t]) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => {
       ans[i] = v; btns.forEach((b, j) => { const on = (j === 0) === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); } }, t));
     return h('div', { class: 'pq-row' }, h('div', { class: 'pq-q', id: 'pq-q' + i }, q), h('div', { class: 'seg eq', role: 'group', 'aria-labelledby': 'pq-q' + i }, btns));
   });
+  done.classList.add('pq-done');   // 字會變（「好了」↔「還有 3 題」），寬度不變
   const m = openModal({ title: $t('開始前，先看看身體狀況'), body: h('div', { class: 'pq' }, warn, rows), actions: [B('btn-ghost btn-lg', $t('略過'), () => m.close()), done], onClose });
   const pqH = m.el.querySelector('.modal-head h2'); pqH.classList.add('pq-h'); pqH.append(h('span', { class: 'pq-tag' }, $t('可略過')));
   paint();

@@ -64,7 +64,7 @@ const HELP = () => {
       mirror: (() => { const e = q('#main .ac-cam'); return e ? getComputedStyle(e).transform : null; })(), n: n && !n.hidden ? n.textContent.replace(/\s+/g, ' ').trim() : null, lost: !!(lost && !lost.hidden && lost.getClientRects().length), lostText: lost ? lost.textContent : null,
       badge: q('#main .sw-rec.live') ? '錄影中' : null, rec: q('#main .sw-rec') ? q('#main .sw-rec').getAttribute('aria-checked') : null, pip: !!q('#main .rs-pip'), cv: cv ? [cv.width, cv.height] : null,
       ink: cv && cv.width ? (() => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let c = 0; for (let i = 3; i < d.length; i += 4 * 16) if (d[i]) c++; return c; })() : 0,
-      restB: (q('#main .rest-card > b') || {}).textContent || null,
+      restB: ((q('#main .rest-card > b') || {}).firstChild || {}).textContent || null,
       big: ((q('#main .tr-panel .big-btn') || q('#main .tr-rest .big-btn')) || {}).textContent || null,
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
