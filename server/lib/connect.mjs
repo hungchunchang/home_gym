@@ -70,7 +70,7 @@ const rpcErr = (id, code, message) => ({ jsonrpc: '2.0', id: id === undefined ? 
 const PAGE_LANG = { zh: ['zh-Hant', 'HomeGym家裡健身', '"PingFang TC","Noto Sans TC",'], en: ['en', 'HomeGym', ''], ja: ['ja', 'HomeGym おうちで運動', '"Hiragino Sans","Noto Sans JP",'] };
 const page = (status, title, text, lang = 'zh') => { const [tag, brand, font] = PAGE_LANG[lang] || PAGE_LANG.zh; return new Response(
   `<!doctype html><html lang="${tag}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(brand)}</title>`
-  + `<style>body{margin:0;font:1.15rem/1.7 system-ui,-apple-system,${font}sans-serif;background:#f2f2ee;color:#1d2420}main{max-width:34rem;margin:18vh auto 0;padding:1.6rem 1.8rem;background:#fff;border-radius:1rem;border:1px solid #dcdcd4}h1{font-size:1.4rem;margin:0 0 .6rem}p{margin:.4rem 0}</style></head>`
+  + `<style>body{margin:0;font:1.15rem/1.7 system-ui,-apple-system,${font}sans-serif;background:#f3f5f9;color:#141b2b}main{max-width:34rem;margin:18vh auto 0;padding:1.6rem 1.8rem;background:#fff;border-radius:1rem;border:1px solid #dcdcd4}h1{font-size:1.4rem;margin:0 0 .6rem}p{margin:.4rem 0}</style></head>`
   + `<body><main><h1>${esc(tr(title, lang))}</h1>${text ? `<p>${esc(tr(text, lang))}</p>` : ''}</main></body></html>`,
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } }); };
 

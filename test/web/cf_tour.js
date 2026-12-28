@@ -1,6 +1,6 @@
 // 新手導覽（第二版）：第一次登入自動開始；暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡。按的是真的滑鼠（CDP 的滑鼠事件），所以洞外面按不到、洞裡面按得到。
 //   歡迎 → 自我檢查（網頁本身的對話框）→ 有沒有以前的紀錄（有：設定 → 從備份檔還原 → 說明的連接 AI；沒有：跳過）→ 課表 → 新增課表 → 呼吸 1 分鐘（真的建立、排在今天）
-//   → 開始訓練 → 錄這一組（每個動作本來就開著，只是告訴他會錄、可以關）→ 開始第 1 組 → 一邊錄一邊倒數 → 做完這一組 → 留下 → 完成今天的訓練 → 心得 → 紀錄 → 球 → 說明（完成）。
+//   → 開始訓練 → 錄這一組（每個動作本來就開著，只是告訴他會錄、可以關）→ 開始第 1 組 → 一邊錄一邊倒數 → 做完這一組 → 完成今天的訓練 → 心得 → 紀錄 → 球 → 說明（完成）。
 //   之後再說、略過、做完都記在這個帳號，不再自動開始；說明頁「重新看新手教學」從自我檢查開始；「在新手教學裡做一次」只做匯入那一段；手機（390）也走一次。
 // 接本機的後端（server/dev.mjs，資料庫是這一次新開的暫存檔），帳號和資料都是假的。瀏覽器是靜音的無頭 Chrome，相機和麥克風是 Chrome 假的那一組（不會碰到真的相機）。
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
@@ -41,8 +41,8 @@ const HELP = () => {
   window.__tourKv = () => DB.get('kv', 'tour').catch(() => 'err');
   window.__tbtn = text => { const b = all('.tour-bub button').find(x => x.textContent.trim() === text); if (!b) throw new Error('導覽沒有這個按鈕：' + text); b.click(); };
 };
-/* 真的滑鼠：在畫面上 (x, y) 按一下 */
-const tap = async (p, [x, y]) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); };
+/* 真的滑鼠：在畫面上 (x, y) 按一下（剛換畫面的 0.6 秒，訓練畫面的大按鈕不收，人也不會按那麼快） */
+const tap = async (p, [x, y]) => { await new Promise(r => setTimeout(r, 650)); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); };
 const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.through && t.blocked && t.clear);
 
 (async () => {
@@ -97,8 +97,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await shot(A, 'tour2-d04d-count-1728');
   await A.ev(async () => { await __t.sleep(1200); const l = S.logs.get(tour.logId), it = l.items[l.cursor]; it.setStartedAt -= 59000; });   // 一分鐘：測試不用真的等
   await step(A, 'finish', 'T18 time up: the bubble moves to "做完這一組" by itself', t => t.hit === '做完這一組' && t.text === '時間到了，按「做完這一組」。', 'tap', 'tour2-d04e-finish-1728');
-  await step(A, 'keep', 'T19 the clip just recorded plays where the photo was; the hole is on "留下"', t => t.hit === '留下' && /剛剛錄的/.test(t.text), 'tap', 'tour2-d04f-keep-1728');
-  await step(A, 'done', 'T20 kept ("留下了"); the hole is on "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit) && t.text === '按「完成今天的訓練」。', 'tap', 'tour2-d04g-done-1728');
+  await step(A, 'done', 'T20 the clip just recorded plays where the photo was; the hole is on "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit) && t.text === '按「完成今天的訓練」。', 'tap', 'tour2-d04g-done-1728');
   await step(A, 'refl', 'T21 the finish page: the hole is on the reflection box ("錄影片" / "錄聲音"), with "下一步" (no need to record)', t => /錄影片.*錄聲音/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d04h-reflection-1728');
   await step(A, 'records', 'T22 fourth part: "紀錄" in the side bar', t => t.hit === '紀錄' && eq(t.dots, [5, 4]), 'tap', 'tour2-d05a-records-nav-1728');
   await step(A, 'ball', 'T23 on 紀錄 the hole is on today\'s ball, 呼吸, with its small camera', t => /^呼吸/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d05b-ball-1728');
@@ -181,7 +180,6 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await shot(C, 'tour2-p04d-count-390');
   await C.ev(async () => { await __t.sleep(1200); const l = S.logs.get(tour.logId), it = l.items[l.cursor]; it.setStartedAt -= 59000; });
   await step(C, 'finish', 'P10 "做完這一組"', t => t.hit === '做完這一組', 'tap', 'tour2-p04e-finish-390');
-  await step(C, 'keep', 'P11 "留下"', t => t.hit === '留下', 'tap', 'tour2-p04f-keep-390');
   await step(C, 'done', 'P12 "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit), 'tap', 'tour2-p04g-done-390');
   await step(C, 'refl', 'P13 the reflection box', t => /錄影片.*錄聲音/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
   await step(C, 'records', 'P14 on a phone it is the finish page\'s own "看紀錄"', t => t.hit === '看紀錄' && t.text === '按「看紀錄」看看今天做的。', 'tap', 'tour2-p05a-records-390');
