@@ -7,6 +7,18 @@ const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('.
 const { SITE_DIR } = prepare(); const OUT = outDir('game');
 const FILE = path.join(SITE_DIR, '運動筆記.html');
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
+// 截圖上那幾個位置（CSS px）的顏色。畫布上有畫不代表看得到（前鏡頭的影片曾經整個蓋在畫布上面），所以要看真的畫出來的畫面
+const pixels = async (p, pts) => {
+  const r = await p.send('Page.captureScreenshot', { format: 'png' });
+  return p.ev(async (b64, pts) => {
+    const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const k = im.width / innerWidth;
+    return pts.map(([x, y]) => [...g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3));
+  }, r.result.data, pts);
+};
+const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
 
 const HELP = () => {
   const q = s => document.querySelector(s);
@@ -141,8 +153,13 @@ const HELP = () => {
   await p.shot(path.join(OUT, 'ready-1728.png'));
   r = await ev(async () => { window.__pose = __body(); await __t.sleep(300); return __gm(); });
   check('B2 a whole body in view: the chip turns green "看到了" and the skeleton is drawn', r.chip === '看到了' && r.chipOk && r.ink > 20, r);
+  const JOINTS = () => ({ pts: [11, 12, 23, 24].map(i => __game.P(__pose[i])), left: __game.P({ x: 0.25, y: 0.5 })[0], mid: innerWidth / 2 });
+  let j = await ev(JOINTS), px = await pixels(p, j.pts);
+  check('B2b own camera: the skeleton shows on screen on top of the mirrored camera picture (white dots at the shoulders and hips), and a point on the camera\'s left is drawn on the right', white(px) && j.left > j.mid, { px, j });
   r = await ev(async () => { const n = __gums.length; document.querySelector('.gm-flip2').click(); await __t.until(() => __gums.length > n && document.querySelector('.gm.back') && document.querySelector('.gm video').videoWidth, 8000); await __t.sleep(200); return { ...__gm(), asked: __gums.slice(n), kept: S.settings.camFacing }; });
   check('B3 "換鏡頭" reopens asking for the back camera, remembered on this device; the back camera is not mirrored', r.back && r.mirror === 'none' && r.asked[0] === 'environment' && r.kept === 'environment', r);
+  j = await ev(JOINTS); px = await pixels(p, j.pts);
+  check('B3b back camera: the skeleton shows on screen too, and a point on the camera\'s left stays on the left', white(px) && j.left < j.mid, { px, j });
   r = await ev(async () => { document.querySelector('.gm-start').click(); await __t.sleep(200); const c = __gm(); await __t.until(() => __game.state === 'play', 5000); await __t.sleep(100); return { c, p: __gm() }; });
   check('B4 開始 counts down 3-2-1 then plays: score, time, and round 換鏡頭 / 結束 buttons on top', r.c.state === 'count' && /^[123]$/.test(r.c.big) && r.p.state === 'play' && r.p.hud && r.p.flipHud && !r.p.foot && /^0:0[56]$/.test(r.p.t), r);
   r = await ev(async () => {
