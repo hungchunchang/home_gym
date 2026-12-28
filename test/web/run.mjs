@@ -23,7 +23,7 @@ const OUT = path.join(HERE, 'out');
 const WEIGHT = {
   main: 240, run: 240, cf_family: 60, cf_activities: 200, cf_activities_env: 200, cf_records: 120, cf_nav: 160, cf_about: 150, cf_records17: 120, cf_cloud: 110,
   cf_bests: 100, cf_garmin: 70, cf_rooms: 90, cf_invite: 90, cf_boot: 80, cf_assign: 70, cf_coachv: 40, cf_cnotes: 40, cf_coachlog: 45, cf_reassign: 40, cf_live: 50, cf_reel: 40, cf_reelcoach: 50, run_fs: 60, cf_clipage: 40,
-  ex_tabs: 60, cf_connectpage: 40, cf_prompt: 40, cf_prompt16: 40, run_web: 25, cf_pwa: 20, cf_videos: 60, cf_tour: 90, train_rec: 60, notes: 70, cf_needs: 35, time_fmt: 40, i18n: 50, yt_video: 70, ai_plan: 90, plan_sym: 150, cf_names: 15, cf_endurance: 15, ironlog: 40, rest_timer: 40, cf_strava: 25, auto_count: 30, form_score: 30, free_log: 40, step_back: 40, past_log: 20, game: 45, game_start: 45, game_sim: 15, std: 45,
+  ex_tabs: 60, cf_connectpage: 40, cf_prompt: 40, cf_prompt16: 40, run_web: 25, cf_pwa: 20, cf_videos: 60, cf_tour: 90, train_rec: 60, notes: 70, cf_needs: 35, time_fmt: 40, i18n: 50, yt_video: 70, ai_plan: 90, plan_sym: 150, cf_names: 15, find_move: 10, cf_endurance: 15, ironlog: 40, rest_timer: 40, cf_strava: 25, auto_count: 30, form_score: 30, free_log: 40, step_back: 40, past_log: 20, game: 45, game_start: 45, game_sim: 15, std: 45,
 };
 
 const args = process.argv.slice(2);
@@ -64,7 +64,8 @@ function runOne(name) {
   return new Promise(resolve => {
     const out = path.join(OUT, name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
     const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-cfg-'));
-    const port = (+process.env.WEB_PORT_BASE || 9100) + 20 * all.indexOf(name);   // WEB_PORT_BASE：同一台電腦上兩份測試同時跑的時候，各用一段不同的埠
+    const base = +process.env.WEB_PORT_BASE || 9100, at = base + 20 * all.indexOf(name);   // WEB_PORT_BASE：同一台電腦上兩份測試同時跑的時候，各用一段不同的埠
+    const port = at + (base <= 10080 && at + 20 > 10080 ? 20 : 0);   // 10080 是瀏覽器和 fetch 不准連的埠，從那一段起往後移一段
 
     const env = { ...process.env, ...dirs, OUT_DIR: out, CF_PORT: String(port), HOME_GYM_CONFIG_DIR: cfg, NODE_NO_WARNINGS: '1' };
     const start = Date.now(); const chunks = [];
