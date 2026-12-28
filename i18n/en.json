@@ -2349,5 +2349,7 @@
  "已儲存：「{title}」平常{day}練": "Saved: \"{title}\" is usually on {day}",
  "已儲存：「{title}」不固定星期幾": "Saved: \"{title}\" has no fixed weekday",
  "不固定": "No fixed day",
- "平常星期幾": "Usual weekday"
+ "平常星期幾": "Usual weekday",
+ "{name}（{also}）": "{name} ({also})",
+ "記下 {n} 個動作": "Log {n} exercises"
 }

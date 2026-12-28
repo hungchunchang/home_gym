@@ -62,10 +62,10 @@ const HELP = () => {
     its[1].querySelector('.cl-nm input').click(); const sets = its[0].querySelector('.cl-n input'); sets.value = '2';
     [...m.querySelectorAll('.cl-who label')].find(l => l.textContent === '小美').querySelector('input').click();
     m.querySelector('textarea').value = '膝蓋有點緊，慢慢做';
-    await __t.click('記下來', m); await __t.until(() => !__t.modal(), 15000); await __t.quiet();
+    await __t.click('記下 2 個動作', m); await __t.until(() => !__t.modal(), 15000); await __t.quiet();
     out.toast = __toasts[__toasts.length - 1]; out.head = __head(); return out; }, DAY);
-  check('CL2 the dialog: date, the coach\'s plan, who (阿寶 ticked, 小美 not), each exercise with sets / reps or seconds / kg from the plan, a note; 取消 | 記下來 the same width',
-    r.title === '幫阿寶記訓練' && r.sel === '老人家週六課' && r.who.join('|') === '阿寶*|小美' && r.names.join('|') === '椅子深蹲|扶牆棒式|彈力帶划船' && r.nums.join('|') === '3組 10下 公斤|2組 30秒 公斤|2組 12下 5公斤' && r.foot.join('|') === '取消|記下來' && r.eqW
+  check('CL2 the dialog: date, the coach\'s plan, who (阿寶 ticked, 小美 not), each exercise with sets / reps or seconds / kg from the plan, a note; 取消 | 記下 3 個動作 (how many are ticked) the same width',
+    r.title === '幫阿寶記訓練' && r.sel === '老人家週六課' && r.who.join('|') === '阿寶*|小美' && r.names.join('|') === '椅子深蹲|扶牆棒式|彈力帶划船' && r.nums.join('|') === '3組 10下 公斤|2組 30秒 公斤|2組 12下 5公斤' && r.foot.join('|') === '取消|記下 3 個動作' && r.eqW
     && ['哪一天', '課表', '記給誰', '做了什麼', '備註'].every(l => r.labels.includes(l)), r);
   check('CL3 saved for both: the toast names them and the coach now sees the day with 王教練記的 and 再派一次 (D55) | 幫阿寶記訓練, then 改我記的 | 做成阿寶的當日影片 (D52), all the same width',
     r.toast === '已記給 阿寶、小美' && r.head.title === '這一天有運動' && r.head.badges.join('|') === '王教練記的' && r.head.btns.join('|') === '再派一次|幫阿寶記訓練|改我記的|做成阿寶的當日影片' && r.head.eqW, r);

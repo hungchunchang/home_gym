@@ -51,6 +51,9 @@ const SETUP = async () => {
   r = await P.ev(async () => { await __home(3); document.querySelector('.home-when').click(); await __t.until(() => __t.modal()); const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = __D(-3); __toasts.length = 0; [...m.querySelectorAll('.modal-foot button')].pop().click(); await __t.frames(3); const o = { min: i.min === __D(0), open: !!__t.modal(), say: __toasts.join(), sched: __sched() }; m.querySelector('.modal-foot button').click(); await __t.until(() => !__t.modal()); return o; });
   check('A6 it can not be moved into the past', r.min && r.open && /已經過去的日子不能排/.test(r.say) && r.sched === '-1:one 1:one 3:one', r);
 
+  r = await P.ev(async () => { const o = await __move(3, 1); S.schedule.set(__D(3), { ...S.schedule.get(__D(1)) }); await saveSchedule(); return o; });
+  check('A7 onto a day that already has this very workout: it says so, and the day it came from is free (they do not just change places)', /已經排了這一次訓練/.test(r.note) && r.sched === '-1:one 1:one' && r.at === 1, r);
+
   /* ---------- B 編輯課表的訓練日 ---------- */
   r = await P.ev(async () => {
     await __t.go('#/plan/' + __one.id + '/edit'); await __t.until(() => document.querySelector('.sess-row')); const row = () => document.querySelector('.sess-row'), day = row().querySelector('select'), T = e => e.textContent.replace(/\s+/g, ' ').trim();
