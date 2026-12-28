@@ -1,0 +1,69 @@
+{
+ "id": "close-grip-bench",
+ "order": 30,
+ "zh": "窄握臥推",
+ "en": "Close-grip bench press",
+ "keys": [
+  "ex_d28c354b22"
+ ],
+ "camera": null,
+ "checks": [
+  {
+   "id": "grip",
+   "zh": "握距是肩寬的",
+   "at": "setup",
+   "unit": "ratio",
+   "min": 0.95,
+   "max": 1,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "lockie2017",
+     "says": "窄握定為肩寬（兩邊肩峰的距離）的 95%；一般握距平均 175%"
+    },
+    {
+     "src": "saeterbakken2017",
+     "says": "窄握定為和肩寬一樣（平均 42 公分）"
+    }
+   ],
+   "personal": {
+    "fn": "narrowGrip",
+    "inputs": [
+     "shoulders"
+    ],
+    "ok": true,
+    "why": "肩寬直接乘以研究用的比例",
+    "zh": "握距"
+   }
+  }
+ ],
+ "teach": [
+  {
+   "zh": "能推的重量會比一般握距少一點。",
+   "refs": [
+    {
+     "src": "lockie2017",
+     "says": "最大重量少約 5%（83.0 比 87.4 公斤），但速度和功率峰值較高"
+    },
+    {
+     "src": "saeterbakken2017",
+     "says": "寬握的 6 下最大重量比中、窄握高 6–11%"
+    }
+   ]
+  },
+  {
+   "zh": "胸和肩的用力和一般握距差不多，二頭用得比較少。",
+   "refs": [
+    {
+     "src": "saeterbakken2017",
+     "says": "窄握的二頭肌活動低 26–31%；胸大肌、前後三角肌沒有顯著差別"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "握得比肩寬還窄會怎樣，沒有讀到。",
+  "手肘該夾多緊沒有度數。"
+ ]
+}

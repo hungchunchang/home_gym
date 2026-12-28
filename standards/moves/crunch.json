@@ -1,0 +1,49 @@
+{
+ "id": "crunch",
+ "order": 49,
+ "zh": "捲腹",
+ "en": "Crunch",
+ "keys": [
+  "ex_972dec2df6"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "lift",
+   "zh": "肩胛骨離地",
+   "at": "top",
+   "unit": "yes",
+   "min": 1,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "hildenbrand2004",
+     "says": "膝蓋彎 90°、腳踩地，把頭和肩膀抬到肩胛骨離開地面"
+    },
+    {
+     "src": "konrad2001",
+     "says": "指尖放太陽穴，抬起頭和肩膀，腳不固定"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "捲到肩胛骨離地就夠了，不用整個坐起來。",
+   "refs": [
+    {
+     "src": "escamilla2016",
+     "says": "腹直肌上段：捲腹 53%、仰臥起坐 40% 最大用力；大腿前側（股直肌）：6% 比 23%"
+    },
+    {
+     "src": "konrad2001",
+     "says": "捲腹的腹直肌約 52% 最大用力"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "捲多高、多快沒有度數標準。"
+ ]
+}

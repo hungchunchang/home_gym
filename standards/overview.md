@@ -18,6 +18,51 @@
 | 划船 | — | — | — |
 | 引體向上 | 最低點・手肘 | 下巴到槓的高度、握距是肩寬的 | 握距是肩寬的 |
 | 棒式 | 肩髖腳一直線 | — | — |
+| 坐到站 | 站直・膝蓋、站直・髖 | 起身・上身前傾 | — |
+| 靠牆坐 | — | 膝蓋 | — |
+| 保加利亞分腿蹲 | 蹲到底・前腳膝蓋 | — | — |
+| 登階 | 站上去・膝蓋 | 踩上去・膝蓋 | — |
+| 提踵 | — | 膝蓋 | — |
+| 腿推 | — | 最低點・膝蓋 | — |
+| 腿伸展 | — | 踢直・膝蓋 | — |
+| 腿彎舉 | — | 彎到底・膝蓋 | — |
+| 六角槓硬舉 | 站直・髖、站直・膝蓋 | — | — |
+| 直腿硬舉 | 最低點・膝蓋、站直・髖 | — | — |
+| 早安式 | 站直・髖 | 最低點・髖、最低點・膝蓋 | — |
+| 壺鈴擺盪 | 盪到頂・髖、盪到頂・膝蓋 | 最低點・髖 | — |
+| 壺鈴抓舉 | 舉到頂・手肘 | 舉到頂・髖 | — |
+| 農夫走路 | — | — | — |
+| 跪姿伏地挺身 | 最低點・手肘、最低點・肩髖膝一直線 | 推起來・手肘 | — |
+| 扶牆伏地挺身 | — | 肩髖腳一直線 | — |
+| 窄握臥推 | — | 握距是肩寬的 | 握距是肩寬的 |
+| 地板臥推 | — | 最低點・上臂碰到地板 | — |
+| 飛鳥 | — | 手肘 | — |
+| 雙槓撐體 | 撐直・手肘 | 最低點・手肘、最低點・上身前傾 | — |
+| 板凳撐體 | 撐直・手肘 | — | — |
+| 側平舉 | — | 舉到頂・手臂和身體 | — |
+| 三頭下壓 | 壓到底・手肘 | 起點・手肘 | — |
+| 三頭肌伸展 | 伸直・手肘 | 最低點・手肘 | — |
+| 反手引體向上 | 最低點・手肘 | 下巴到槓的高度 | — |
+| 滑輪下拉 | — | 握距是肩寬的 | 握距是肩寬的 |
+| 坐姿划船 | — | 拉到底・手肘 | — |
+| 單臂啞鈴划船 | — | — | — |
+| 面拉 | — | — | — |
+| 二頭彎舉 | 放到底・手肘 | 彎到頂・手肘 | — |
+| 側棒式 | 肩髖腳一直線 | — | — |
+| 橋式 | 頂端・髖 | — | — |
+| 鳥狗式 | 抬腿・髖 | 抬手・手臂和身體 | — |
+| 死蟲式 | — | 起始・髖、起始・膝蓋 | — |
+| 超人式 | — | — | — |
+| 捲腹 | — | 肩胛骨離地 | — |
+| 仰臥起坐 | — | — | — |
+| 直腿抬高 | 膝蓋 | 抬到頂・髖 | — |
+| 蚌殼式 | — | 起始・髖、起始・膝蓋 | — |
+| 單腳站 | — | 站多久 | — |
+| 腳跟接腳尖走 | — | — | — |
+| 原地踏步 | — | 膝蓋抬到大腿一半高 | — |
+| 開合跳 | — | — | — |
+| 登山者 | — | 撐地的腳・肩髖腳一直線 | — |
+| 波比跳 | — | 跳起來・髖、撐地・肩髖腳一直線 | — |
 
 ## 深蹲
 
@@ -190,7 +235,6 @@
 
 還不知道的：
 
-- 跪姿、扶牆的角度標準還沒找。
 - 從側面看不出手肘有沒有往外開太多。
 
 ## 肩推
@@ -222,7 +266,7 @@
 還不知道的：
 
 - 沒找到研究比較「上身該前傾幾度」，所以沒有角度標準。
-- 單手啞鈴划船、坐姿划船還沒找到關節角度的研究。
+- 手肘要拉多高、肩胛骨夾多少沒有度數標準。
 
 ## 引體向上
 
@@ -241,7 +285,6 @@
 還不知道的：
 
 - 手肘角度只有動作的定義，沒有研究給度數。
-- 滑輪下拉沒讀到可以用的研究，所以先不放。
 
 ## 棒式
 
@@ -258,7 +301,784 @@
 還不知道的：
 
 - 沒找到研究比較身體彎幾度以內算好。
-- 側棒式還沒找。
+
+## 坐到站
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 站直・膝蓋 | ≥ 165° | 打分數 | 研究規定的做法。[Tsekoura et al. 2020](https://doi.org/10.22540/JFSF-05-109)：膝蓋伸直才算站起來，屁股碰到椅子才算坐下。[Bohannon et al. 2010](https://doi.org/10.3233/IES-2010-0389)：每一下都要完全站直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 站直・髖 | ≥ 165° | 打分數 | 研究規定的做法。[Bohannon et al. 2010](https://doi.org/10.3233/IES-2010-0389)：每一下都要完全站直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 起身・上身前傾 | 29–39° | 只顯示 | 研究量到的。[Yoshioka et al. 2014](https://doi.org/10.1186/1475-925X-13-27)：上身最多前傾：椅子 30 公分約 39°、40 公分約 35°、50 公分約 29° |
+
+教學重點：
+
+- 椅子低於 40 公分會明顯變難；太吃力就先墊高。（[Yoshioka et al. 2014](https://doi.org/10.1186/1475-925X-13-27)：椅子從 60 降到 40 公分，髖和膝要出的力一路變大；40 公分以下差不多）
+- 測驗用的是沒有扶手、約 43 公分高的椅子，雙手抱胸。（[Bohannon et al. 2010](https://doi.org/10.3233/IES-2010-0389)：椅子 43 公分、沒有扶手，雙手交叉在胸前）
+- 還站不起來，先用兩手撐，再一手，最後不用手。（[CDC & UNC 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)：手冊的進階順序：兩手撐、一手撐、不用手）
+
+還不知道的：
+
+- 沒有研究說上身前傾幾度以內才算好，這裡只是年輕人量到的數字。
+- 膝蓋往內夾從側面看不出來。
+
+## 靠牆坐
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 膝蓋 | 95–135° | 只顯示 | 研究規定的做法。[Wiles et al. 2018](https://doi.org/10.1097/MD.0000000000010105)：從 135° 開始，每 2 分鐘再蹲低 10°，最低到 95°；訓練用的角度平均 106° |
+
+教學重點：
+
+- 膝蓋彎得越多越吃力，用角度調強度。（[Wiles et al. 2018](https://doi.org/10.1097/MD.0000000000010105)：研究用膝蓋角度訂每個人的強度：從 135° 開始，每 2 分鐘再蹲低 10°）
+- 背貼牆、小腿垂直地面、雙腳與肩同寬。（[Wiles et al. 2018](https://doi.org/10.1097/MD.0000000000010105)：研究規定的姿勢）
+- 研究的做法是每次撐 2 分鐘、休息 2 分鐘，做 4 次。（[Wiles et al. 2018](https://doi.org/10.1097/MD.0000000000010105)：26 位高血壓男性照這樣做，收縮壓最高約 173 mmHg，沒有人出狀況）
+
+還不知道的：
+
+- 撐多久、蹲多低對肌力最有效，沒有讀到。
+- 研究對象是高血壓的男性，其他人的反應可能不同。
+
+## 保加利亞分腿蹲
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 蹲到底・前腳膝蓋 | ≤ 90° | 打分數 | 研究規定的做法。[Mackey & Riemann 2021](https://doi.org/10.70252/CIYT8956)：規定蹲到膝蓋彎約 90°；實際平均彎 96°，也就是夾角 84°。[Arakawa et al. 2025](https://doi.org/10.70252/NEXQ5666)：規定前腳大腿蹲到平行地面 |
+
+教學重點：
+
+- 後腳墊在大約膝蓋高的椅子上。（[Mackey & Riemann 2021](https://doi.org/10.70252/CIYT8956)：後腳放在和髕骨一樣高的箱子上；[Arakawa et al. 2025](https://doi.org/10.70252/NEXQ5666)：用 40 公分的箱子）
+- 和背蹲舉比，膝蓋彎得比較少、髖出的力比例比較高。（[Mackey & Riemann 2021](https://doi.org/10.70252/CIYT8956)：膝蓋平均彎 96°，背蹲舉 105°；髖和腳踝的角度差不多）
+
+還不知道的：
+
+- 前後腳該離多遠沒有定論，Arakawa 2025 只比了腿長的 100% 和 130%。
+- 後腳墊多高最好，沒有研究比較。
+
+## 登階
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 站上去・膝蓋 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 踩上去・膝蓋 | 97–109° | 只顯示 | 研究量到的。[Wang et al. 2003](https://doi.org/10.1016/s0268-0033(02)00204-8)：21 公分的階，往前踩上去時膝蓋最多彎 77°（±6°），也就是夾角約 103° |
+
+教學重點：
+
+- 階越高膝蓋彎越多；先從矮的開始。（[Wang et al. 2003](https://doi.org/10.1016/s0268-0033(02)00204-8)：年長者用 21 公分的階，髖彎 79°、膝彎 77°）
+- 側著踩上去，膝蓋和腳踝彎得比往前踩多。（[Wang et al. 2003](https://doi.org/10.1016/s0268-0033(02)00204-8)：側踩：膝彎 83°、腳踝 32°；前踩：膝彎 77°、腳踝 23°）
+- 練臀部兩側，側踩比前踩稍微多一點。（[Boren et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/)：臀中肌：側踩約 60%、前踩約 55% 最大用力（20 公分的階））
+
+還不知道的：
+
+- 站上去要多直只有動作的定義，沒有研究給度數。
+- 階高和身高的比例沒有找到建議值。
+
+## 提踵
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 膝蓋 | ≥ 165° | 只顯示 | 研究規定的做法。[Kinoshita et al. 2023](https://doi.org/10.3389/fphys.2023.1272106)：站姿是膝蓋伸直（0°），坐姿是膝蓋彎 90°。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 想練小腿肚（腓腸肌）要站著、膝蓋打直做；坐著做主要練到比目魚肌。（[Kinoshita et al. 2023](https://doi.org/10.3389/fphys.2023.1272106)：練 12 週：腓腸肌外側站姿 +12.4%、坐姿 +1.7%；內側 +9.2% 比 +0.6%；比目魚肌兩種差不多）
+- 腳跟放到最低的那一半比踮到最高的那一半更有用。（[Kassiano et al. 2023](https://doi.org/10.1519/JSC.0000000000004460)（只讀摘要）：只做下半段：腓腸肌內側 +15.2%，全程 +6.7%，只做上半段 +3.4%（年輕女性，8 週））
+- 怕不穩先扶著椅子，再進階到不扶。（[CDC & UNC 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)：手冊：扶椅子做 10 下，進階到不扶）
+
+還不知道的：
+
+- 踮多高、腳跟放多低沒有度數標準。
+- Kassiano 2023 只讀到摘要。
+
+## 腿推
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 最低點・膝蓋 | 80–100° | 只顯示 | 回顧文章的分類。[Martín-Fuentes et al. 2020](https://doi.org/10.3390/ijerph17134626)：多數研究是從膝蓋彎約 90° 推到快要伸直 |
+
+教學重點：
+
+- 腳踩高一點臀部用得多，踩低一點大腿前側用得多。（[Martín-Fuentes et al. 2020](https://doi.org/10.3390/ijerph17134626)：回顧裡的一篇研究：80% 最大重量時，腳踩高臀大肌活動較高，踩低股直肌較高）
+- 兩腳踩多寬，肌肉用力差不多，選舒服的就好。（[Martín-Fuentes et al. 2020](https://doi.org/10.3390/ijerph17134626)：回顧裡的一篇研究：寬站和窄站的肌肉活動沒有差別）
+
+還不知道的：
+
+- 膝蓋該彎到幾度沒有研究比較，90° 只是研究常用的做法。
+- 機器的椅背角度每台不同，沒有找到建議值。
+
+## 腿伸展
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 踢直・膝蓋 | ≥ 165° | 只顯示 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 椅背往後躺一點，大腿正中間那條（股直肌）長得比較多。（[Larsen et al. 2024](https://doi.org/10.51224/SRXIV.407)：髖彎 40° 比 90°：股直肌長得比較多，股外側肌差不多（22 位沒練過的男性；預印本））
+
+還不知道的：
+
+- 膝蓋要踢多直、放多低，沒有讀到研究。
+- 只讀到一篇，而且讀的是預印本。
+
+## 腿彎舉
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 彎到底・膝蓋 | ≤ 90° | 只顯示 | 研究規定的做法。[Maeo et al. 2021](https://doi.org/10.1249/MSS.0000000000002523)：兩種機器都從膝蓋伸直做到彎 90° |
+
+教學重點：
+
+- 有得選的話，坐著做比趴著做長得多。（[Maeo et al. 2021](https://doi.org/10.1249/MSS.0000000000002523)：練 12 週：大腿後側整體坐姿 +14.1%、俯臥 +9.3%；股二頭肌長頭 +14.4% 比 +6.5%）
+
+還不知道的：
+
+- 彎超過 90° 有沒有差，沒有讀到。
+
+## 六角槓硬舉
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 站直・髖 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 站直・膝蓋 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 比直槓硬舉少吃下背、多吃膝蓋。（[Swinton et al. 2011](https://doi.org/10.1519/JSC.0b013e3181e73f87)：很輕的重量時下背力矩：直槓 245、六角槓 209 N·m；膝的力矩六角槓較大（80% 最大重量時 183 比 96 N·m）；[Martín-Fuentes et al. 2020](https://doi.org/10.1371/journal.pone.0229507)：回顧：六角槓的股外側肌活動較高，股二頭肌和豎脊肌較低）
+- 通常可以拉得比直槓重一點。（[Lake et al. 2017](https://doi.org/10.3390/sports5040082)：11 位男性的最大重量：六角槓 194 公斤、直槓 183 公斤；槓走的距離一樣；[Swinton et al. 2011](https://doi.org/10.1519/JSC.0b013e3181e73f87)：六角槓的力量、速度、功率峰值都比較高）
+
+還不知道的：
+
+- 起始姿勢的角度：Swinton 2011 有數字，但讀到的版本沒寫清楚角度怎麼量，所以沒放。
+- 站直只有動作的定義，沒有研究給度數。
+
+## 直腿硬舉
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 最低點・膝蓋 | ≥ 165° | 打分數 | 研究規定的做法。[Coratella et al. 2022](https://doi.org/10.3390/ijerph19031903)：整個動作膝蓋都保持伸直；羅馬尼亞硬舉才是膝蓋微彎。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 站直・髖 | ≥ 165° | 打分數 | 研究規定的做法。[Coratella et al. 2022](https://doi.org/10.3390/ijerph19031903)：每一下結束在膝蓋和髖完全伸直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 和羅馬尼亞硬舉比，臀部多用一點、大腿後側內側少用一點。（[Coratella et al. 2022](https://doi.org/10.3390/ijerph19031903)：直腿的臀大肌活動較高（起身時），羅馬尼亞的半腱肌較高）
+- 大腿後側內側（半腱肌）出力比外側（股二頭肌）多。（[Martín-Fuentes et al. 2020](https://doi.org/10.1371/journal.pone.0229507)：回顧：直腿硬舉的半腱肌活動高於股二頭肌，豎脊肌最高）
+
+還不知道的：
+
+- 槓要放到多低、髖彎幾度，沒有讀到數字。
+- 下背有沒有拱起來，側面拍的關節點看不出來。
+
+## 早安式
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 最低點・髖 | ≤ 110° | 只顯示 | 研究量到的。[Vigotsky et al. 2015](https://doi.org/10.7717/peerj.708)：各種重量髖都彎約 75°，也就是夾角約 105°。[Schellenberg et al. 2013](https://doi.org/10.1186/2052-1847-5-27)：髖最多彎 75°（±9°） |
+| 最低點・膝蓋 | ≥ 150° | 只顯示 | 研究量到的。[Vigotsky et al. 2015](https://doi.org/10.7717/peerj.708)：膝蓋彎 17°（輕）到 25°（重），也就是夾角 163–155°。[Schellenberg et al. 2013](https://doi.org/10.1186/2052-1847-5-27)：膝蓋幾乎不彎，最多約 5° |
+| 站直・髖 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 重量越重膝蓋會彎越多，這是正常的。（[Vigotsky et al. 2015](https://doi.org/10.7717/peerj.708)：從 50% 加到 90% 最大重量，膝蓋從彎 17° 變成 25°，髖的角度沒變）
+- 和硬舉不同，膝蓋幾乎不出力，全靠髖和背。（[Schellenberg et al. 2013](https://doi.org/10.1186/2052-1847-5-27)：早安式的膝蓋幾乎打直、沒有彎曲力矩；硬舉膝蓋彎到約 108°）
+
+還不知道的：
+
+- Vigotsky 2015 量到下背彎了 25–28°，但沒有研究說幾度以內才算好。
+
+## 壺鈴擺盪
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 盪到頂・髖 | ≥ 165° | 打分數 | 研究量到的。[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：盪到頂時髖伸到約 1° 過直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 盪到頂・膝蓋 | ≥ 165° | 打分數 | 研究量到的。[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：盪到頂時膝蓋伸到約 2° 過直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 最低點・髖 | ≤ 105° | 只顯示 | 研究量到的。[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：有經驗的人最低點髖彎約 75°，也就是夾角 105°。[Van Gelder et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/)：新手最低點髖彎約 85°，也就是夾角 95° |
+
+教學重點：
+
+- 新手常常沒把髖頂直就往下盪。（[Van Gelder et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/)：19 位新手盪到頂時髖平均還差約 10° 才直，沒有一個人到全直）
+- 壺鈴盪到胸口高就好。（[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：研究的做法是盪到胸口高）
+- 下背受的力方向和一般舉重不同：壓力不大，但往後的剪力比較明顯。（[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：16 公斤：腰椎壓力開始時約 3195 N，往後的剪力約 461 N）
+
+還不知道的：
+
+- 最低點膝蓋該彎多少：有經驗的人約彎 69°，但只有 7 個人的數字，沒放成標準。
+- 盪過頭（盪到頭頂）的做法沒有另外找。
+
+## 壺鈴抓舉
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 舉到頂・手肘 | ≥ 165° | 打分數 | 研究規定的做法。[Ross et al. 2017](https://doi.org/10.7717/peerj.3111)：手在頭頂鎖直、停住不動才算一下。[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：手臂伸直把壺鈴撐在頭頂，停約 2 秒。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 舉到頂・髖 | ≥ 165° | 只顯示 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 連續做很吃握力。（[Ross et al. 2017](https://doi.org/10.7717/peerj.3111)：24 公斤連做 6 分鐘後，握力掉了約 9.8 公斤）
+- 下半段和擺盪一樣是髖在出力。（[McGill & Marshall 2012](https://doi.org/10.1519/JSC.0b013e31823a4063)：抓舉下半段的關節動作和擺盪相似）
+
+還不知道的：
+
+- 壺鈴往上的路線、翻腕的時機沒有度數標準。
+
+## 農夫走路
+
+從側面拍。
+
+教學重點：
+
+- 拿重的時候步伐自然會變小、變快，上身稍微前傾。（[Winwood et al. 2014](https://doi.org/10.1260/1747-9541.9.5.1127)：和空手走比：步長短 27%（1.04 比 1.43 公尺）、步頻高 61%、腳著地時上身多前傾約 12°）
+- 從地上拿起來時，上身比硬舉直。（[Winwood et al. 2014](https://doi.org/10.1260/1747-9541.9.5.1127)：離地時上身和地面的夾角：農夫走路約 41°、硬舉約 14°（6 位大力士選手））
+
+還不知道的：
+
+- 一般人該拿多重、走多遠，沒有讀到。
+- 只有 6 位大力士選手的研究，數字不一定適用一般人。
+
+## 跪姿伏地挺身
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 最低點・手肘 | ≤ 90° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：標準和跪姿都要把胸口降到離地 10 公分的方塊 |
+| 最低點・肩髖膝一直線 | ≥ 165° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：標準和跪姿都要求上半身和下半身約 180°。180° 留 15° 給鏡頭的誤差（我們自己定的） |
+| 推起來・手肘 | ≥ 160° | 只顯示 | 研究量到的。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：標準伏地挺身量到最直約 160°；跪姿沒有另外寫 |
+
+教學重點：
+
+- 跪著做，手撐的重量大約少體重的兩成。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 53–58%；[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：標準約 64%，跪姿約 49%；[Mier et al. 2014](https://doi.org/10.70252/TGVX7403)（只讀摘要）：停在最低點：標準 70–75%，跪姿 57–60%）
+
+還不知道的：
+
+- 跪姿推起來手肘多直，研究沒有另外量。
+- 從側面看不出手肘有沒有往外開太多。
+
+## 扶牆伏地挺身
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 肩髖腳一直線 | ≥ 165° | 只顯示 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 手撐得越高越輕；站得離牆越遠越重。（[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手撐的重量：手墊高 61 公分約體重 41%，墊高 30 公分約 55%，地板約 64%）
+
+還不知道的：
+
+- 沒有讀到直接量扶牆伏地挺身的研究，所以沒有重量和角度的數字。
+
+## 窄握臥推
+
+鏡頭量不到這裡的標準。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 握距是肩寬的 | 0.95–1 倍 | 只顯示 | 研究規定的做法。[Lockie et al. 2017](https://doi.org/10.3390/sports5030046)：窄握定為肩寬（兩邊肩峰的距離）的 95%；一般握距平均 175%。[Saeterbakken et al. 2017](https://doi.org/10.1515/hukin-2017-0047)：窄握定為和肩寬一樣（平均 42 公分）。照身材算：肩寬直接乘以研究用的比例 |
+
+教學重點：
+
+- 能推的重量會比一般握距少一點。（[Lockie et al. 2017](https://doi.org/10.3390/sports5030046)：最大重量少約 5%（83.0 比 87.4 公斤），但速度和功率峰值較高；[Saeterbakken et al. 2017](https://doi.org/10.1515/hukin-2017-0047)：寬握的 6 下最大重量比中、窄握高 6–11%）
+- 胸和肩的用力和一般握距差不多，二頭用得比較少。（[Saeterbakken et al. 2017](https://doi.org/10.1515/hukin-2017-0047)：窄握的二頭肌活動低 26–31%；胸大肌、前後三角肌沒有顯著差別）
+
+還不知道的：
+
+- 握得比肩寬還窄會怎樣，沒有讀到。
+- 手肘該夾多緊沒有度數。
+
+## 地板臥推
+
+鏡頭量不到這裡的標準。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 最低點・上臂碰到地板 | 有做到 | 只顯示 | 動作的定義。躺在地上推，上臂碰到地板就是最低點（動作的定義，沒有研究給度數） |
+
+還不知道的：
+
+- 沒有找到研究地板臥推的文獻：行程比較短、能推多重、肌肉用力有沒有不同都還不知道。
+
+## 飛鳥
+
+鏡頭量不到這裡的標準。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 手肘 | 150–160° | 只顯示 | 研究規定的做法。[Solstad et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/)：最低點手肘固定在 150–160°，整個動作不變 |
+
+教學重點：
+
+- 放到啞鈴和胸口差不多高就好。（[Solstad et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/)：研究規定放到和臥推一樣的深度）
+- 練胸的效果不會比臥推好；當成補充。（[Solstad et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/)：同樣做到 6 下的重量：臥推的胸大肌活動高 16%、前三角肌高 25%、三頭肌高 75%；飛鳥的二頭肌高 76%）
+
+還不知道的：
+
+- 手肘彎多少最好沒有研究比較，150–160° 是研究規定的做法。
+- 手放到比胸口更低會怎樣，沒有讀到。
+
+## 雙槓撐體
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 撐直・手肘 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 最低點・手肘 | 57–74° | 只顯示 | 研究量到的。[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192114390)：有經驗的人自己選的深度：手肘最多彎 115°（±9°），也就是夾角約 65° |
+| 最低點・上身前傾 | 27–47° | 只顯示 | 研究量到的。[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192114390)：上身前傾 37°（±10°） |
+
+教學重點：
+
+- 最低點肩膀往後伸得很多，接近自己能伸的極限；剛開始不用勉強降到最低。（[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192013211)：雙槓撐體最低點，肩膀往後伸到自己最大活動度的 88%；吊環約 69%）
+- 做到累了，深度不會變，只是肌肉更用力。（[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192114390)：做到力竭時手肘和肩膀的最大角度沒有變，肌肉活動變高）
+
+還不知道的：
+
+- 要降多低才夠沒有研究比較，這裡只是有經驗的人自己選的深度。
+- 撐直只有動作的定義。
+
+## 板凳撐體
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 撐直・手肘 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 最低點肩膀往後伸到極限，比雙槓還多；不用硬降到最低。（[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192013211)：板凳撐體最低點肩膀往後伸 88°，是自己最大活動度的 101%；雙槓是 88%）
+- 三頭肌的用力比雙槓撐體少。（[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192013211)：三頭肌活動峰值：板凳 0.83、雙槓 1.04 mV）
+- 研究的作者不建議把它當成固定的訓練動作，建議改練雙槓撐體。（[McKenzie et al. 2022](https://doi.org/10.3390/ijerph192013211)：作者的看法；研究沒有追蹤有沒有人受傷）
+
+還不知道的：
+
+- 降到多低比較合適，沒有研究比較。
+- 腳伸直或彎著做的差別沒有讀到。
+
+## 側平舉
+
+從正面或背面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 舉到頂・手臂和身體 | 80–100° | 只顯示 | 研究規定的做法。[Coratella et al. 2020](https://doi.org/10.3390/ijerph17176015)：舉到手臂和身體成 90°，手肘幾乎伸直 |
+
+教學重點：
+
+- 大拇指朝前（手掌朝下）最能練到三角肌中間那一束。（[Coratella et al. 2020](https://doi.org/10.3390/ijerph17176015)：手掌朝下時中三角肌活動最高，比大拇指朝上、手肘彎 90°、前平舉都高）
+- 大拇指朝下會變成練後三角肌和斜方肌上部。（[Coratella et al. 2020](https://doi.org/10.3390/ijerph17176015)：大拇指朝下時後三角肌、上斜方肌、三頭肌的活動最高）
+
+還不知道的：
+
+- 舉超過肩膀高會怎樣，沒有讀到。
+- 只有 10 位健美選手的研究。
+
+## 三頭下壓
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 壓到底・手肘 | ≥ 165° | 打分數 | 研究規定的做法。[Maeo et al. 2022](https://doi.org/10.1080/17461391.2022.2100279)：每一下從手肘彎 90° 做到完全伸直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 起點・手肘 | ≤ 90° | 只顯示 | 研究規定的做法。[Maeo et al. 2022](https://doi.org/10.1080/17461391.2022.2100279)：起點是手肘彎 90° |
+
+教學重點：
+
+- 想讓三頭肌長更多，可以加手舉過頭的三頭肌伸展。（[Maeo et al. 2022](https://doi.org/10.1080/17461391.2022.2100279)：練 12 週：手舉過頭比手放身體旁邊，三頭肌長頭 +28.5% 比 +19.6%，整塊 +19.9% 比 +13.9%）
+
+還不知道的：
+
+- 起點手肘彎超過 90° 有沒有差，沒有讀到。
+- 上臂有沒有夾在身體旁邊沒有度數標準。
+
+## 三頭肌伸展
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 伸直・手肘 | ≥ 165° | 打分數 | 研究規定的做法。[Maeo et al. 2022](https://doi.org/10.1080/17461391.2022.2100279)：每一下從手肘彎 90° 做到完全伸直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 最低點・手肘 | ≤ 90° | 只顯示 | 研究規定的做法。[Maeo et al. 2022](https://doi.org/10.1080/17461391.2022.2100279)：最低點是手肘彎 90° |
+
+教學重點：
+
+- 手舉過頭做，三頭肌長得比手放身體旁邊做多。（[Maeo et al. 2022](https://doi.org/10.1080/17461391.2022.2100279)：練 12 週：長頭 +28.5% 比 +19.6%，整塊 +19.9% 比 +13.9%（21 人，滑輪））
+
+還不知道的：
+
+- 研究用的是滑輪；啞鈴或躺著做有沒有一樣的效果沒有讀到。
+
+## 反手引體向上
+
+從正面或背面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 最低點・手肘 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 下巴到槓的高度 | 有做到 | 只顯示 | 動作的定義。[Snarr et al. 2017](https://doi.org/10.1515/hukin-2017-0068)：正手引體向上的研究：拉到下巴和槓一樣高才算一下。用和正手引體向上一樣的算法；沒有讀到反手自己的研究 |
+
+教學重點：
+
+- 反手和正手練背的效果差不多。（[Edelburg 2017](https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download)：背闊肌活動：正手 108%、反手 105% 最大用力（碩士論文，19 人））
+
+還不知道的：
+
+- 沒有讀到專門量反手引體向上的期刊研究（Youdas 2010 打不開）。
+- 握距沒有建議值。
+
+## 滑輪下拉
+
+鏡頭量不到這裡的標準。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 握距是肩寬的 | 1–2 倍 | 只顯示 | 研究量到的。[Buonsenso et al. 2025](https://doi.org/10.3390/jfmk10030345)：肩寬的 1 倍和 1.5 倍，背闊肌活動沒有差別。[Andersen et al. 2014](https://doi.org/10.1097/JSC.0000000000000232)（只讀摘要）：1 倍、1.5 倍、2 倍的背闊肌活動差不多；2 倍能拉的重量稍微少一點。照身材算：肩寬直接乘以研究用的比例 |
+
+教學重點：
+
+- 握寬握窄、正手反手，背闊肌的用力都差不多，選順手的。（[Buonsenso et al. 2025](https://doi.org/10.3390/jfmk10030345)：40 位男性、七種握法，背闊肌活動沒有顯著差別；[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：寬握 26%、反握 22% 最大用力，差別很小）
+- 上身往後躺會多用到後三角肌。（[Buonsenso et al. 2025](https://doi.org/10.3390/jfmk10030345)：寬握正手、上身後仰 30° 時後三角肌活動較高）
+
+還不知道的：
+
+- 槓要拉到多低（下巴或胸口）沒有讀到比較。
+- Andersen 2014 只讀到摘要。
+
+## 坐姿划船
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 拉到底・手肘 | 80–100° | 只顯示 | 研究規定的做法。[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：研究量的位置：上臂拉到貼著身體、手肘 90° |
+
+教學重點：
+
+- 拉到底時把肩胛骨往中間夾，中斜方肌和菱形肌用得比較多。（[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：夾肩胛骨時中斜方肌／菱形肌 36%、不夾 30% 最大用力；背闊肌 37% 比 30%）
+- 練背闊肌不輸滑輪下拉，還多練到肩胛骨中間。（[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：背闊肌：坐姿划船 30–37%、下拉 22–26% 最大用力；[Edelburg 2017](https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download)：背闊肌：坐姿划船 90%、下拉 88%；中斜方肌 99% 比 61%（碩士論文））
+
+還不知道的：
+
+- 上身該不該前後晃、晃幾度，沒有讀到。
+- Lehman 2004 量的是停在定點，不是連續動作。
+
+## 單臂啞鈴划船
+
+從側面拍。
+
+教學重點：
+
+- 單手拉的時候身體會被帶著轉一點。（[Fenwick et al. 2009](https://doi.org/10.1519/jsc.0b013e3181b07334)：站姿單手拉滑輪（不是啞鈴）：軀幹轉約 7°；下背肌肉用力是三種划船裡最少的）
+
+還不知道的：
+
+- 沒有找到直接量單臂啞鈴划船的研究，上面是站姿單手滑輪划船的數字。
+- 上身前傾幾度、手肘拉多高都沒有標準。
+
+## 面拉
+
+從側面拍。
+
+教學重點：
+
+- 手肘抬到肩膀高、往後拉時夾肩胛骨，比手肘放低更能練到下斜方肌和肩膀後側的小肌肉。（[Nakamura et al. 2016](https://doi.org/10.4085/1062-6050-51.4.10)：類似的動作（不是面拉）：手肘抬到肩膀高時，下斜方肌、棘下肌等的活動比手肘放低時高）
+- 這些肌肉很容易就用到很大力，重量從很輕開始。（[Nakamura et al. 2016](https://doi.org/10.4085/1062-6050-51.4.10)：只拿體重的 7%，棘下肌就到最大用力的 76%；作者建議從體重的 3% 以下開始）
+
+還不知道的：
+
+- 沒有找到直接研究面拉的文獻，上面是類似動作的數字。
+
+## 二頭彎舉
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 放到底・手肘 | ≥ 160° | 打分數 | 研究規定的做法。[Attarieh et al. 2025](https://doi.org/10.1002/ejsc.12279)：每一下從手肘彎 10° 做到 140°，也就是夾角 170° 到 40°。[Pedrosa et al. 2023](https://doi.org/10.3390/sports11020039)：全程是從完全伸直到彎 135°。研究的起點是夾角 170°，留 10° 給鏡頭的誤差（我們自己定的） |
+| 彎到頂・手肘 | ≤ 50° | 只顯示 | 研究規定的做法。[Attarieh et al. 2025](https://doi.org/10.1002/ejsc.12279)：舉到手肘彎 140°，也就是夾角 40° |
+
+教學重點：
+
+- 手快伸直的那一半最重要，不要只做上半段。（[Pedrosa et al. 2023](https://doi.org/10.3390/sports11020039)：只做下半段（伸直到彎 68°）比只做上半段：最大重量 +42.8% 比 +19.0%，靠近手肘那端的二頭肌長得比較多（19 位女性，8 週））
+- 上臂在身體前面或後面做，二頭肌長得差不多。（[Attarieh et al. 2025](https://doi.org/10.1002/ejsc.12279)：牧師椅（上臂在前）和上臂在身體後面的滑輪彎舉，練 10 週肌肉長得一樣多）
+
+還不知道的：
+
+- 身體晃、聳肩借力沒有度數標準。
+
+## 側棒式
+
+從正面或背面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 肩髖腳一直線 | ≥ 165° | 打分數 | 研究規定的做法。[Brumitt et al. 2013](https://doi.org/10.1177/1941738113502451)：測驗的姿勢：一邊手肘彎 90° 撐地，雙腿伸直、和上身成一直線。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 太難可以先用膝蓋撐地。（[Escamilla et al. 2016](https://doi.org/10.1177/1941738116653931)：腹外斜肌：腳撐約 62%、膝蓋撐約 37% 最大用力）
+- 上面那隻腳往上抬，臀部兩側會很用力。（[Boren et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/)：側棒式加抬腿：臀中肌約 103% 最大用力，是這個研究裡最高的）
+
+還不知道的：
+
+- 撐多久算夠沒有讀到側棒式自己的數字。
+- 身體有沒有往前或往後轉，從正面拍看不出來。
+
+## 橋式
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 頂端・髖 | ≥ 165° | 打分數 | 研究規定的做法。[Lehecka et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5534144/)：每一下把髖頂到打直。[Colonna et al. 2025](https://doi.org/10.7759/cureus.80349)：把骨盆抬到髖打直為止。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 腳跟拉近屁股，大腿後側就不會搶著出力，比較練得到臀部。（[Lehecka et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5534144/)：單腳橋式：膝蓋彎 135° 比彎 90°，股二頭肌從 75% 降到 23% 最大用力，臀大肌差不多（47% 比 51%））
+- 兩腳太輕鬆就換單腳。（[Colonna et al. 2025](https://doi.org/10.7759/cureus.80349)：整理文章：單腳橋式的臀肌活動比雙腳高；[Boren et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/)：單腳橋式：臀中肌約 55%、臀大肌約 54% 最大用力）
+
+還不知道的：
+
+- 頂太高（腰往後凹）沒有度數標準。
+
+## 鳥狗式
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 抬腿・髖 | ≥ 165° | 打分數 | 研究規定的做法。[Dafkou et al. 2021](https://doi.org/10.70252/PVLQ9812)：腿往後抬到髖打直（0°）。[Stevens et al. 2007](https://doi.org/10.1007/s00586-006-0181-1)：腿抬到水平。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 抬手・手臂和身體 | ≥ 165° | 只顯示 | 研究規定的做法。[Dafkou et al. 2021](https://doi.org/10.70252/PVLQ9812)：手抬到水平。[Stevens et al. 2007](https://doi.org/10.1007/s00586-006-0181-1)：對側的手抬到水平。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 先只抬手，再只抬腿，最後手腳一起。（[Dafkou et al. 2021](https://doi.org/10.70252/PVLQ9812)：下背多裂肌變厚的程度：只抬手 4–6%、只抬腿 31%、手腳一起 36%）
+- 它是輕度的穩定練習，不是練力量的。（[Stevens et al. 2007](https://doi.org/10.1007/s00586-006-0181-1)：所有肌肉的活動都在最大用力的 32% 以下；[Kelly et al. 2016](https://doi.org/10.1589/jpts.28.2950)：下背肌肉約 23–46% 最大用力）
+- 下背不舒服可以先只抬腿，脊椎受的壓力比較小。（[McGill 1998](https://doi.org/10.1093/ptj/78.7.754)：跪姿只抬一隻腿：腰椎壓力不到 2500 N；加上抬對側的手會超過 3000 N）
+
+還不知道的：
+
+- 骨盆有沒有歪掉或轉掉，沒有度數標準。
+
+## 死蟲式
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 起始・髖 | 80–100° | 只顯示 | 研究規定的做法。[Yun et al. 2017](https://doi.org/10.14474/ptrs.2017.6.1.1)：起始姿勢：肩、髖、膝都彎 90° |
+| 起始・膝蓋 | 80–100° | 只顯示 | 研究規定的做法。[Yun et al. 2017](https://doi.org/10.14474/ptrs.2017.6.1.1)：起始姿勢：肩、髖、膝都彎 90° |
+
+教學重點：
+
+- 主要是腳的動作在練肚子；只動手幾乎沒有練到。（[Yun et al. 2017](https://doi.org/10.14474/ptrs.2017.6.1.1)：腹直肌：手腳一起約 32%、只動腳差不多、只動手約 9–11% 最大用力）
+- 做快一點肚子更用力，但要先能保持下背不離地。（[Yun et al. 2017](https://doi.org/10.14474/ptrs.2017.6.1.1)：節拍從每分鐘 60 加到 120，腹直肌從 32% 升到 38%，腹斜肌升得更多；研究要求全程收小腹、脊椎保持不動）
+
+還不知道的：
+
+- 腳要放多低沒有度數。
+- 下背有沒有離地，鏡頭量不到。
+
+## 超人式
+
+從側面拍。
+
+教學重點：
+
+- 下背肌肉的用力比鳥狗式大很多。（[Kelly et al. 2016](https://doi.org/10.1589/jpts.28.2950)：下背肌肉：趴著挺身約 80–106%、鳥狗式約 23–46% 最大用力；[Dafkou et al. 2021](https://doi.org/10.70252/PVLQ9812)：多裂肌變厚：趴著手腳一起抬 43%，鳥狗式 36%）
+- 脊椎受的壓力也大，下背有狀況的人改做鳥狗式。（[McGill 1998](https://doi.org/10.1093/ptj/78.7.754)：趴著手腳一起抬：腰椎壓力約 4000 N 以上，作者認為下背有受傷風險的人不適合；跪姿只抬腿不到 2500 N）
+
+還不知道的：
+
+- 要抬多高沒有度數標準。
+
+## 捲腹
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 肩胛骨離地 | 有做到 | 只顯示 | 研究規定的做法。[Hildenbrand & Noble 2004](https://pmc.ncbi.nlm.nih.gov/articles/PMC385260/)：膝蓋彎 90°、腳踩地，把頭和肩膀抬到肩胛骨離開地面。[Konrad et al. 2001](https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/)：指尖放太陽穴，抬起頭和肩膀，腳不固定 |
+
+教學重點：
+
+- 捲到肩胛骨離地就夠了，不用整個坐起來。（[Escamilla et al. 2016](https://doi.org/10.1177/1941738116653931)：腹直肌上段：捲腹 53%、仰臥起坐 40% 最大用力；大腿前側（股直肌）：6% 比 23%；[Konrad et al. 2001](https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/)：捲腹的腹直肌約 52% 最大用力）
+
+還不知道的：
+
+- 捲多高、多快沒有度數標準。
+
+## 仰臥起坐
+
+從側面拍。
+
+教學重點：
+
+- 整個坐起來，後半段主要是髖的肌肉在拉，不是肚子。（[Konrad et al. 2001](https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/)：坐到直立時股直肌從不到 5% 升到 32% 最大用力；[Escamilla et al. 2016](https://doi.org/10.1177/1941738116653931)：仰臥起坐的股直肌 23%，捲腹 6%；腹直肌反而是捲腹高（53% 比 40%））
+- 腰椎受的壓力不小，彎膝蓋也不會比較少。（[McGill 1998](https://doi.org/10.1093/ptj/78.7.754)：腰椎壓力：直腿約 3230 N、彎膝約 3410 N（12 位年輕男性））
+
+還不知道的：
+
+- 沒有找到角度標準。
+- 腳要不要固定的差別沒有另外找。
+
+## 直腿抬高
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 膝蓋 | ≥ 165° | 打分數 | 研究規定的做法。[Yamane et al. 2019](https://doi.org/10.2490/prm.20190007)：全程膝蓋完全伸直。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 抬到頂・髖 | 120–150° | 只顯示 | 研究量到的。[Yamane et al. 2019](https://doi.org/10.2490/prm.20190007)：研究比了抬高 30°、45°、60°，也就是夾角 150°、135°、120° |
+
+教學重點：
+
+- 抬越高，髖深處的肌肉（腰大肌、髂肌）越用力；大腿前側則差不多。（[Yamane et al. 2019](https://doi.org/10.2490/prm.20190007)：腰大肌：抬 60° 時約 61%、30° 時約 34% 最大用力；股直肌三個角度沒有差別（10 位男性））
+
+還不知道的：
+
+- 另一隻腳要彎還是伸直、下背有沒有離地，沒有讀到。
+
+## 蚌殼式
+
+鏡頭量不到這裡的標準。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 起始・髖 | 125–145° | 只顯示 | 研究規定的做法。[McBeth et al. 2012](https://doi.org/10.4085/1062-6050-47.1.15)：側躺，髖彎 45°，也就是夾角 135° |
+| 起始・膝蓋 | 80–100° | 只顯示 | 研究規定的做法。[McBeth et al. 2012](https://doi.org/10.4085/1062-6050-47.1.15)：膝蓋彎 90°，兩腳併在一起 |
+
+教學重點：
+
+- 它練臀部兩側的效果普通；練得動之後換側躺抬腿。（[McBeth et al. 2012](https://doi.org/10.4085/1062-6050-47.1.15)：臀中肌：蚌殼式約 33%、側躺抬腿約 79% 最大用力；[Distefano et al. 2009](https://doi.org/10.2519/jospt.2009.2796)（只讀摘要）：臀中肌：側躺抬腿 81%、蚌殼式 38–40% 最大用力）
+- 做的時候大腿前面也很容易用力。（[McBeth et al. 2012](https://doi.org/10.4085/1062-6050-47.1.15)：蚌殼式時髖屈肌約 54% 最大用力，比臀中肌還高）
+- 有比較難的做法可以進階。（[Boren et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/)：四種蚌殼式的臀中肌從約 47% 到 77% 最大用力）
+
+還不知道的：
+
+- 膝蓋要開多大沒有度數。
+- 骨盆有沒有跟著往後倒，鏡頭量不到。
+- Distefano 2009 只讀到摘要。
+
+## 單腳站
+
+從正面或背面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 站多久 | ≥ 10 秒 | 只顯示 | 研究規定的做法。[CDC & UNC 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)：手冊：先扶著站 10 秒，再不扶 10 秒，最後不扶 30 秒 |
+
+教學重點：
+
+- 一般人睜眼能站多久：60 幾歲約 32 秒、70 幾歲約 22 秒、80 歲以上約 9 秒。（[Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003)：三次取最好的平均：18–39 歲 44.7、40–49 歲 41.9、50–59 歲 41.2、60–69 歲 32.1、70–79 歲 21.5、80–99 歲 9.4 秒（最多計到 45 秒））
+- 閉眼會難很多。（[Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003)：閉眼：18–39 歲 15.2 秒、60–69 歲 4.4 秒、80–99 歲 1.9 秒）
+- 怕跌倒先扶著椅子或桌子。（[CDC & UNC 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)：手冊的進階順序：扶著、不扶）
+
+還不知道的：
+
+- 站幾秒以下代表容易跌倒，這裡沒有放（那是篩檢，不是動作標準）。
+- 身體晃多少算穩，沒有度數。
+
+## 腳跟接腳尖走
+
+從側面拍。
+
+教學重點：
+
+- 先扶著走 10 步，穩了再不扶。（[CDC & UNC 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)：手冊：腳跟接腳尖走 10 步，先扶、再不扶，轉身再走回來）
+- 走之前可以先練腳跟接腳尖站 10 秒。（[CDC & UNC 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)：手冊：腳跟接腳尖站 10 秒）
+
+還不知道的：
+
+- 沒有找到角度或步數的研究標準，上面是防跌手冊的做法。
+
+## 原地踏步
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 膝蓋抬到大腿一半高 | 有做到 | 只顯示 | 研究規定的做法。[Rikli & Jones 1999](https://doi.org/10.1123/japa.7.2.129)（只讀到別人的整理）：2 分鐘踏步測驗：膝蓋要抬到髕骨和骨盆上緣中間的高度才算一步 |
+
+教學重點：
+
+- 怕不穩可以扶著牆或桌子。（[Rikli & Jones 1999](https://doi.org/10.1123/japa.7.2.129)（只讀到別人的整理）：測驗允許扶牆或桌子）
+
+還不知道的：
+
+- Rikli & Jones 1999 只讀到別人的整理。
+- 2 分鐘踏幾步算好，這裡沒有放。
+
+## 開合跳
+
+從正面或背面拍。
+
+教學重點：
+
+- 小孩量到的落地衝擊約體重的 3.5 倍，比一般往上跳小。（[McKay et al. 2005](https://doi.org/10.1136/bjsm.2003.008615)（只讀摘要）：8–12 歲小孩：開合跳的地面反作用力約體重的 3.5 倍，落地跳和下蹲跳約 5 倍）
+- 常拿來當暖身。（[Archila et al. 2021](https://doi.org/10.70252/WEQD2681)：研究的 11 分鐘徒手課表用 1 分鐘開合跳暖身）
+
+還不知道的：
+
+- 沒有找到大人的數字，也沒有手腳該開多大的標準。
+- McKay 2005 只讀到摘要。
+
+## 登山者
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 撐地的腳・肩髖腳一直線 | ≥ 165° | 只顯示 | 動作的定義。起始姿勢就是伏地挺身推起來的姿勢；打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+還不知道的：
+
+- 沒有找到研究登山者的文獻：膝蓋抬多高、屁股可以多高都還不知道。
+
+## 波比跳
+
+從側面拍。
+
+| 項目 | 標準 | 用途 | 依據 |
+|---|---|---|---|
+| 跳起來・髖 | ≥ 165° | 只顯示 | 研究規定的做法。[Bellissimo et al. 2022](https://doi.org/10.3389/fphys.2022.824154)：跳起來時膝蓋和髖要伸直、手舉過頭。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+| 撐地・肩髖腳一直線 | ≥ 165° | 只顯示 | 研究規定的做法。[Bellissimo et al. 2022](https://doi.org/10.3389/fphys.2022.824154)：腳往後跳成手臂伸直的棒式。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
+
+教學重點：
+
+- 研究常用的是不加伏地挺身的版本：蹲下、腳往後跳成棒式、跳回來、往上跳。（[Bellissimo et al. 2022](https://doi.org/10.3389/fphys.2022.824154)：研究規定的做法；[Archila et al. 2021](https://doi.org/10.70252/WEQD2681)：11 分鐘徒手課表也是不加伏地挺身的波比跳）
+- 很喘是正常的，強度和跑步間歇差不多或更高。（[Bellissimo et al. 2022](https://doi.org/10.3389/fphys.2022.824154)：含波比跳的徒手間歇：平均約 77% 最大攝氧量，乳酸 11.2（跑步機 6.9），自覺強度 16 比 14）
+
+還不知道的：
+
+- 沒有讀到好的研究量波比跳的關節角度和落地衝擊。
 
 ## 出處
 
@@ -287,3 +1107,61 @@
 - Prinold & Bull 2016. [Scapula kinematics of pull-up techniques: Avoiding impingement risk with training changes](https://doi.org/10.1016/j.jsams.2015.08.002)。11 位男性，正握、寬握、反握引體向上。全文。
 - Snarr et al. 2017. [Electromyographical Comparison of a Traditional, Suspension Device, and Towel Pull-Up](https://doi.org/10.1515/hukin-2017-0068)。15 位有訓練的人。全文。
 - Schoenfeld et al. 2014. [An electromyographic comparison of a modified version of the plank with a long lever and posterior tilt versus the traditional plank exercise](https://doi.org/10.1080/14763141.2014.942355)。19 人，四種棒式。只讀摘要。
+- McKenzie et al. 2022. [Bench, Bar, and Ring Dips: Do Kinematics and Muscle Activity Differ?](https://doi.org/10.3390/ijerph192013211)。13 位有經驗的男性，深度自己選。全文。
+- McKenzie et al. 2022. [Fatigue Increases Muscle Activations but Does Not Change Maximal Joint Angles during the Bar Dip](https://doi.org/10.3390/ijerph192114390)。15 位男性做雙槓撐體到力竭，深度自己選。全文。
+- Ebben et al. 2011. [Kinetic Analysis of Several Variations of Push-Ups](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)。23 人、六種伏地挺身的地面反作用力；讀的是研討會論文，同一個研究後來刊在 J Strength Cond Res 2011。全文。
+- Mier et al. 2014. [Differences between men and women in percentage of body weight supported during push-up exercise](https://doi.org/10.70252/TGVX7403)。37 位男女，標準和跪姿伏地挺身。只讀摘要。
+- Lockie et al. 2017. [An Investigation of the Mechanics and Sticking Region of a One-Repetition Maximum Close-Grip Bench Press versus the Traditional Bench Press](https://doi.org/10.3390/sports5030046)。27 位有訓練的人（21 男 6 女）。全文。
+- Saeterbakken et al. 2017. [The Effects of Bench Press Variations in Competitive Athletes on Muscle Activity and Performance](https://doi.org/10.1515/hukin-2017-0047)。12 位臥推選手，三種握距。全文。
+- Solstad et al. 2020. [A Comparison of Muscle Activation between Barbell Bench Press and Dumbbell Flyes in Resistance-Trained Males](https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/)。17 位有訓練的男性。全文。
+- Coratella et al. 2020. [An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders](https://doi.org/10.3390/ijerph17176015)。10 位健美選手。全文。
+- Nakamura et al. 2016. [Electromyographic Activity of Scapular Muscle Control in Free-Motion Exercise](https://doi.org/10.4085/1062-6050-51.4.10)。15 位男性；動作是手肘彎著往後拉並夾肩胛骨，不是面拉。全文。
+- Lehman et al. 2004. [Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study](https://doi.org/10.1186/1476-5918-3-4)。12 位男性，量的是停在定點時的肌肉活動。全文。
+- Buonsenso et al. 2025. [Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation](https://doi.org/10.3390/jfmk10030345)。40 位男性，七種握法。全文。
+- Andersen et al. 2014. [Effects of Grip Width on Muscle Strength and Activation in the Lat Pull-Down](https://doi.org/10.1097/JSC.0000000000000232)。15 位男性，三種握距。只讀摘要。
+- Edelburg 2017. [Electromyographic analysis of the back muscles during various back exercises](https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download)。碩士論文（沒有經過期刊審查）；19 位有訓練的男性，八種背部動作。全文。
+- Yoshioka et al. 2014. [Peak hip and knee joint moments during a sit-to-stand movement are invariant to the change of seat height within the range of low to normal seat height](https://doi.org/10.1186/1475-925X-13-27)。8 位年輕人，椅子 10–60 公分。全文。
+- Tsekoura et al. 2020. [What is most appropriate number of repetitions of the sit-to-stand test in older adults: a reliability study](https://doi.org/10.22540/JFSF-05-109)。年長者的坐到站測驗。全文。
+- Bohannon et al. 2010. [Sit-to-stand test: Performance and determinants across the age-span](https://doi.org/10.3233/IES-2010-0389)。14–85 歲，五次坐到站。全文。
+- CDC & UNC 2024. [Tools to Implement the Otago Exercise Program: A Program to Reduce Falls](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)。給年長者防跌的居家運動手冊，不是研究。全文。
+- Wiles et al. 2018. [The safety of isometric exercise: Rethinking the exercise prescription paradigm for those with stage 1 hypertension](https://doi.org/10.1097/MD.0000000000010105)。26 位第一期高血壓的男性，靠牆坐。全文。
+- Mackey & Riemann 2021. [Biomechanical Differences Between the Bulgarian Split-Squat and Back Squat](https://doi.org/10.70252/CIYT8956)。20 位有訓練的男性。全文。
+- Wang et al. 2003. [Lower-extremity biomechanics during forward and lateral stepping activities in older adults](https://doi.org/10.1016/s0268-0033(02)00204-8)。21 位 70–85 歲的人，21 公分的階。全文。
+- Boren et al. 2011. [Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/)。24 位健康的人，量臀中肌和臀大肌。全文。
+- Martín-Fuentes et al. 2020. [Evaluation of the Lower Limb Muscles' Electromyographic Activity during the Leg Press Exercise and Its Variants: A Systematic Review](https://doi.org/10.3390/ijerph17134626)。腿推的系統性回顧。全文。
+- Maeo et al. 2021. [Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths](https://doi.org/10.1249/MSS.0000000000002523)。坐姿和俯臥腿彎舉各練 12 週。全文。
+- Larsen et al. 2024. [The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise](https://doi.org/10.51224/SRXIV.407)。22 位沒練過的男性；讀的是預印本，後來刊在 J Sports Sci。全文。
+- Kinoshita et al. 2023. [Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training](https://doi.org/10.3389/fphys.2023.1272106)。14 位沒練過的人，站姿和坐姿提踵各練 12 週。全文。
+- Kassiano et al. 2023. [Greater Gastrocnemius Muscle Hypertrophy After Partial Range of Motion Training Performed at Long Muscle Lengths](https://doi.org/10.1519/JSC.0000000000004460)。42 位年輕女性練 8 週。只讀摘要。
+- Swinton et al. 2011. [A Biomechanical Analysis of Straight and Hexagonal Barbell Deadlifts Using Submaximal Loads](https://doi.org/10.1519/JSC.0b013e3181e73f87)。19 位健力選手。全文。
+- Lake et al. 2017. [Effect of a Hexagonal Barbell on the Mechanical Demand of Deadlift Performance](https://doi.org/10.3390/sports5040082)。11 位有訓練的男性。全文。
+- Martín-Fuentes et al. 2020. [Electromyographic activity in deadlift exercise and its variants. A systematic review](https://doi.org/10.1371/journal.pone.0229507)。硬舉和變化的系統性回顧。全文。
+- Coratella et al. 2022. [An Electromyographic Analysis of Romanian, Step-Romanian, and Stiff-Leg Deadlift: Implication for Resistance Training](https://doi.org/10.3390/ijerph19031903)。10 位健美選手。全文。
+- Vigotsky et al. 2015. [Effects of load on good morning kinematics and EMG activity](https://doi.org/10.7717/peerj.708)。15 位有訓練的男性，50–90% 最大重量。全文。
+- Schellenberg et al. 2013. [Kinetic and kinematic differences between deadlifts and goodmornings](https://doi.org/10.1186/2052-1847-5-27)。13 人，早安式用體重的 25%。全文。
+- McGill & Marshall 2012. [Kettlebell Swing, Snatch, and Bottoms-Up Carry: Back and Hip Muscle Activation, Motion, and Low Back Loads](https://doi.org/10.1519/JSC.0b013e31823a4063)。7 位男性，16 公斤壺鈴。全文。
+- Van Gelder et al. 2015. [EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/)。19 位新手。全文。
+- Ross et al. 2017. [External kinetics of the kettlebell snatch in amateur lifters](https://doi.org/10.7717/peerj.3111)。12 位男性，24 公斤做 6 分鐘。全文。
+- Winwood et al. 2014. [A Biomechanical Analysis of the Farmers Walk, and Comparison with the Deadlift and Unloaded Walk](https://doi.org/10.1260/1747-9541.9.5.1127)。6 位大力士選手。全文。
+- Attarieh et al. 2025. [Comparison Between Shoulder Flexed and Extended Positions in Elbow Flexion Resistance Training on Regional Hypertrophy and Maximum Strength: Preacher versus Bayesian Cable Curls](https://doi.org/10.1002/ejsc.12279)。15 位男性練 10 週。全文。
+- Pedrosa et al. 2023. [Training in the Initial Range of Motion Promotes Greater Muscle Adaptations Than at Final in the Arm Curl](https://doi.org/10.3390/sports11020039)。19 位沒練過的女性練 8 週。全文。
+- Maeo et al. 2022. [Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position](https://doi.org/10.1080/17461391.2022.2100279)。21 人練 12 週，滑輪的手肘伸直。全文。
+- Escamilla et al. 2016. [Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball](https://doi.org/10.1177/1941738116653931)。18 位健康成人，十種核心動作。全文。
+- Brumitt et al. 2013. [Core Stabilization Exercise Prescription, Part I: Current Concepts in Assessment and Intervention](https://doi.org/10.1177/1941738113502451)。核心運動的整理文章。全文。
+- Lehecka et al. 2017. [Building a better gluteal bridge: electromyographic analysis of hip muscle activity during modified single-leg bridges](https://pmc.ncbi.nlm.nih.gov/articles/PMC5534144/)。26 位健康成人，單腳橋式。全文。
+- Colonna et al. 2025. [Supine Bridge Exercise: A Narrative Review of the Literature (Part I)](https://doi.org/10.7759/cureus.80349)。橋式的整理文章，不是系統性回顧。全文。
+- Dafkou et al. 2021. [Lumbar Multifidus Muscle Thickness During Graded Quadruped And Prone Exercises](https://doi.org/10.70252/PVLQ9812)。21 位男性，用超音波量多裂肌。全文。
+- Stevens et al. 2007. [Electromyographic activity of trunk and hip muscles during stabilization exercises in four-point kneeling in healthy volunteers](https://doi.org/10.1007/s00586-006-0181-1)。30 位健康的人。全文。
+- Kelly et al. 2016. [Comparison of electromyographic activities of lumbar iliocostalis and lumbar multifidus muscles during stabilization exercises in prone, quadruped, and sitting positions](https://doi.org/10.1589/jpts.28.2950)。12 位健康的人。全文。
+- McGill 1998. [Low Back Exercises: Evidence for Improving Exercise Regimens](https://doi.org/10.1093/ptj/78.7.754)。下背運動的整理文章，數字來自作者實驗室的研究。全文。
+- Konrad et al. 2001. [Neuromuscular Evaluation of Trunk-Training Exercises](https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/)。10 位成人。全文。
+- Hildenbrand & Noble 2004. [Abdominal Muscle Activity While Performing Trunk-Flexion Exercises Using the Ab Roller, ABslide, FitBall, and Conventionally Performed Trunk Curls](https://pmc.ncbi.nlm.nih.gov/articles/PMC385260/)。比較幾種捲腹。全文。
+- Yamane et al. 2019. [Understanding the Muscle Activity Pattern of the Hip Flexors during Straight Leg Raising in Healthy Subjects](https://doi.org/10.2490/prm.20190007)。10 位男性。全文。
+- McBeth et al. 2012. [Hip Muscle Activity During 3 Side-Lying Hip-Strengthening Exercises in Distance Runners](https://doi.org/10.4085/1062-6050-47.1.15)。20 位跑者。全文。
+- Distefano et al. 2009. [Gluteal Muscle Activation During Common Therapeutic Exercises](https://doi.org/10.2519/jospt.2009.2796)。21 位健康的人，12 種動作。只讀摘要。
+- Yun et al. 2017. [Changes in muscle activity of the abdominal muscles according to exercise method and speed during dead bug exercise](https://doi.org/10.14474/ptrs.2017.6.1.1)。30 位健康成人。全文。
+- Springer et al. 2007. [Normative Values for the Unipedal Stance Test with Eyes Open and Closed](https://doi.org/10.1519/00139143-200704000-00003)。549 位 18 歲以上的人。全文。
+- Rikli & Jones 1999. [Development and Validation of a Functional Fitness Test for Community-Residing Older Adults](https://doi.org/10.1123/japa.7.2.129)。年長者體適能測驗（含 2 分鐘踏步）。只讀到別人的整理。
+- Bellissimo et al. 2022. [The Acute Physiological and Perceptual Responses Between Bodyweight and Treadmill Running High-Intensity Interval Exercises](https://doi.org/10.3389/fphys.2022.824154)。12 位成人，徒手間歇和跑步機間歇。全文。
+- Archila et al. 2021. [Simple Bodyweight Training Improves Cardiorespiratory Fitness With Minimal Time Commitment: A Contemporary Application of the 5BX Approach](https://doi.org/10.70252/WEQD2681)。少動的成人，每次 11 分鐘的徒手課表。全文。
+- McKay et al. 2005. [Ground reaction forces associated with an effective elementary school based jumping intervention](https://doi.org/10.1136/bjsm.2003.008615)。70 位 8–12 歲的小孩。只讀摘要。

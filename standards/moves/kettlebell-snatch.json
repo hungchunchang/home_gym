@@ -1,0 +1,66 @@
+{
+ "id": "kettlebell-snatch",
+ "order": 26,
+ "zh": "壺鈴抓舉",
+ "en": "Kettlebell snatch",
+ "keys": [
+  "ex_747d1eda20"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "elbowTop",
+   "zh": "舉到頂・手肘",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "ross2017",
+     "says": "手在頭頂鎖直、停住不動才算一下"
+    },
+    {
+     "src": "mcgill2012",
+     "says": "手臂伸直把壺鈴撐在頭頂，停約 2 秒"
+    }
+   ],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "hipTop",
+   "zh": "舉到頂・髖",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "show",
+   "basis": "definition",
+   "refs": [],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  }
+ ],
+ "teach": [
+  {
+   "zh": "連續做很吃握力。",
+   "refs": [
+    {
+     "src": "ross2017",
+     "says": "24 公斤連做 6 分鐘後，握力掉了約 9.8 公斤"
+    }
+   ]
+  },
+  {
+   "zh": "下半段和擺盪一樣是髖在出力。",
+   "refs": [
+    {
+     "src": "mcgill2012",
+     "says": "抓舉下半段的關節動作和擺盪相似"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "壺鈴往上的路線、翻腕的時機沒有度數標準。"
+ ]
+}

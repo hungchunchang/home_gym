@@ -1,4 +1,4 @@
-// 動作頁（D40 A）：上面三個分頁「示範｜我的筆記 N｜紀錄 N 次」。
+// 動作頁（D40 A）：上面的分頁「示範｜我的筆記 N｜紀錄 N 次」；有動作標準的（例如這裡的坐到站）多一個「標準」。
 // 示範：一個大框（YouTube 示範影片或示意照片，下面一排小圖換著看）＋右邊「怎麼做」；「改示範」的視窗 YouTube 和照片可以同時勾。
 // 我的筆記：左邊固定大小的框放選到的那一則，右邊清單（錄影片／寫字／錄聲音、全部／影片／文字／聲音）；寫字、錄聲音都在左邊的框裡，清單不動。
 // 紀錄：做過的每一次（筆記那一格按了到那一則）。改名稱、上傳影片檔、刪除這個動作在右上角「⋯」；一則筆記的下載、備註、刪除在它下面的「⋯」。
@@ -120,8 +120,8 @@ const SEED = async P => {
 
   // ---------- 1. 示範 ----------
   let r = await go(ids.sq);
-  check('X1 the exercise page: the name and its parts, a "⋯" (更多) on the right, and three tabs 示範｜我的筆記 4｜紀錄 3 次 — 示範 first',
-    r.h1 === '椅子坐站' && eq(r.tabs, ['示範', '我的筆記 4', '紀錄 3 次']) && r.on === '示範' && r.sel === 'true,false,false' && await ev(() => !!document.querySelector('#main .exh .mm-btn[aria-label="更多"]')), r);
+  check('X1 the exercise page: the name and its parts, a "⋯" (更多) on the right, and the tabs 示範｜標準｜我的筆記 4｜紀錄 3 次 (坐到站 has a standard) — 示範 first',
+    r.h1 === '椅子坐站' && eq(r.tabs, ['示範', '標準', '我的筆記 4', '紀錄 3 次']) && r.on === '示範' && r.sel === 'true,false,false,false' && await ev(() => !!document.querySelector('#main .exh .mm-btn[aria-label="更多"]')), r);
   check('X2 示範: one big frame with the YouTube demo (not loaded: a poster with the segment it repeats and "YouTube・title"), a row of small pictures under it (the video and the two photos) and 改示範; 怎麼做 on the right (with 目標肌群 from the body parts)',
     r.frame && r.frame.poster && r.frame.tag === '0:12–0:47' && r.frame.cap === 'YouTube・椅子坐站示範' && eq(r.strip, ['yt*', 'photo', 'photo']) && eq(r.under.slice(-1), ['改示範'])
     && r.how && eq(r.how.h, ['怎麼做', '目標肌群', '動作要點', '器材']) && eq(r.how.btns, ['改']) && await ev(() => __yt.frames.length === 0), r);
@@ -159,7 +159,7 @@ const SEED = async P => {
   await shots('x6-write');
   r = await ev(async () => { await __t.click('存好了'); await __t.until(() => !document.querySelector('#main .exf-compose'), 3000); await __t.frames(2); return __ex(); });
   check('X10 存好了: the new note is kept and shown in the frame, first in the list and picked; the tab says 我的筆記 5',
-    r.frame.text === '今天站起來比較穩，下次試試看不扶椅子。' && r.list.rows[0][0] === 'text' && r.list.rows[0][4] && r.tabs[1] === '我的筆記 5' && eq(r.list.addOn, []) && eq(r.acts, ['改', '⋯']), r);
+    r.frame.text === '今天站起來比較穩，下次試試看不扶椅子。' && r.list.rows[0][0] === 'text' && r.list.rows[0][4] && r.tabs[2] === '我的筆記 5' && eq(r.list.addOn, []) && eq(r.acts, ['改', '⋯']), r);
   r = await ev(async () => { await __t.click('改'); const t = document.querySelector('#main .exf-compose textarea'); const a = { val: t.value, src: __ex().src };
     t.value = '今天站起來比較穩，下次試試看不扶椅子（教練說可以）。'; await __t.click('存好了'); await __t.until(() => !document.querySelector('#main .exf-compose'), 3000); await __t.frames(2);
     return { ...a, after: __ex(), n: [...S.notes.values()].filter(x => /教練說可以/.test(x.text)).length }; });
@@ -175,7 +175,7 @@ const SEED = async P => {
   check('X13 停: the recording plays back in the same frame, with 重錄 / 存好了', /^0:0\d$/.test(r.frame.vc) && eq(r.acts, ['重錄', '存好了']) && same(r.frame.r, demoR), r);
   await shots('x8-voice-done');
   r = await ev(async () => { await __t.click('存好了'); await __t.until(() => !document.querySelector('#main .exf-rec'), 6000); await __t.frames(2); return __ex(); });
-  check('X14 存好了: the voice note is kept, first in the list, picked and playable in the frame; 我的筆記 6', r.list.rows[0][0] === 'voice' && r.list.rows[0][4] && r.list.rows[0][2] === '錄聲音' && /^0:0\d$/.test(r.frame.vc) && r.tabs[1] === '我的筆記 6', r);
+  check('X14 存好了: the voice note is kept, first in the list, picked and playable in the frame; 我的筆記 6', r.list.rows[0][0] === 'voice' && r.list.rows[0][4] && r.list.rows[0][2] === '錄聲音' && /^0:0\d$/.test(r.frame.vc) && r.tabs[2] === '我的筆記 6', r);
   r = await ev(async () => { window.__deny = true; await __t.click('錄聲音'); await __t.until(() => document.querySelector('#main .exf-rec .vr-warn'), 4000); await __t.frames(2);
     const a = __ex(); a.warn = document.querySelector('#main .exf-rec .vr-warn b').textContent; a.warnBtn = __btns(document.querySelector('#main .exf-rec .vr-warn')); return a; });
   check('X15 the microphone refused: "麥克風沒有打開" with 再試一次 inside the frame, 改用寫的 / 關閉 under it — no browser dialog', r.warn === '麥克風沒有打開' && eq(r.warnBtn, ['再試一次']) && eq(r.acts, ['改用寫的', '關閉']) && same(r.frame.r, demoR) && r.alerts === 0, r);
@@ -191,7 +191,7 @@ const SEED = async P => {
   check('X18 加備註: the note shows in the list and under the frame', r.list.rows.find(x => x[0] === 'video')[2] === '訓練時・教練在旁邊' && r.src[1] === '訓練時・教練在旁邊', r);
   r = await ev(async id => { await __row('第 1 組後'); document.querySelector('#main .ex-pane:not([hidden]) .ex-acts .mm-btn').click(); await __t.frames(2); await __pick('刪除這段聲音');
     const m = __t.modal(), t = m.querySelector('h2').textContent; await __t.click('刪除', m); await __t.until(() => !S.videos.has(id) && __ex().tabs[1] === '我的筆記 5', 3000); await __t.frames(3); return { t, gone: !S.videos.has(id), blob: await DB.has('blobs', id), ex: __ex() }; }, ids.voice);
-  check('X19 刪除這段聲音 asks in the page\'s own window, then removes it (and its sound); 我的筆記 5', r.t === '刪除這段聲音？' && r.gone && !r.blob && r.ex.tabs[1] === '我的筆記 5' && r.ex.alerts === 0, r);
+  check('X19 刪除這段聲音 asks in the page\'s own window, then removes it (and its sound); 我的筆記 5', r.t === '刪除這段聲音？' && r.gone && !r.blob && r.ex.tabs[2] === '我的筆記 5' && r.ex.alerts === 0, r);
 
   // 右上角「⋯」
   r = await ev(async () => { const b = document.querySelector('#main .exh .mm-btn'); b.click(); await __t.frames(2); const a = __menu(document.querySelector('#main .exh')); return { a, ex: __ex() }; });

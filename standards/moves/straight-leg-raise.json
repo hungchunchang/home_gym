@@ -1,0 +1,58 @@
+{
+ "id": "straight-leg-raise",
+ "order": 51,
+ "zh": "直腿抬高",
+ "en": "Straight leg raise",
+ "keys": [
+  "ex_0a0811e7f6"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "knee",
+   "zh": "膝蓋",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "yamane2019",
+     "says": "全程膝蓋完全伸直"
+    }
+   ],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "hip",
+   "zh": "抬到頂・髖",
+   "at": "top",
+   "unit": "deg",
+   "min": 120,
+   "max": 150,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "yamane2019",
+     "says": "研究比了抬高 30°、45°、60°，也就是夾角 150°、135°、120°"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "抬越高，髖深處的肌肉（腰大肌、髂肌）越用力；大腿前側則差不多。",
+   "refs": [
+    {
+     "src": "yamane2019",
+     "says": "腰大肌：抬 60° 時約 61%、30° 時約 34% 最大用力；股直肌三個角度沒有差別（10 位男性）"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "另一隻腳要彎還是伸直、下背有沒有離地，沒有讀到。"
+ ]
+}

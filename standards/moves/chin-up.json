@@ -1,0 +1,54 @@
+{
+ "id": "chin-up",
+ "order": 38,
+ "zh": "反手引體向上",
+ "en": "Chin-up",
+ "keys": [
+  "ex_7255c54863"
+ ],
+ "camera": "front",
+ "checks": [
+  {
+   "id": "elbowLow",
+   "zh": "最低點・手肘",
+   "at": "low",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "definition",
+   "refs": [],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "chin",
+   "zh": "下巴到槓的高度",
+   "at": "top",
+   "unit": "yes",
+   "min": 1,
+   "use": "show",
+   "basis": "definition",
+   "refs": [
+    {
+     "src": "snarr2017",
+     "says": "正手引體向上的研究：拉到下巴和槓一樣高才算一下"
+    }
+   ],
+   "note": "用和正手引體向上一樣的算法；沒有讀到反手自己的研究"
+  }
+ ],
+ "teach": [
+  {
+   "zh": "反手和正手練背的效果差不多。",
+   "refs": [
+    {
+     "src": "edelburg2017",
+     "says": "背闊肌活動：正手 108%、反手 105% 最大用力（碩士論文，19 人）"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "沒有讀到專門量反手引體向上的期刊研究（Youdas 2010 打不開）。",
+  "握距沒有建議值。"
+ ]
+}
