@@ -113,6 +113,25 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
   }, ids.a);
   check('T8c "停" when the recorder never reports that it stopped: the page finishes by itself after about a second and the sound is kept', !r.soon && r.done && r.saved, r);
 
+  // ---------- 休息畫面：幾下和公斤同一排、放得下，手機（Safari 有網址列的高度）不用捲 ----------
+  for (const lang of ['zh', 'en', 'ja']) {
+    await ev(l => localStorage.setItem('homegym-lang', l), lang);
+    await p.reload();
+    await ev(HELP);
+    for (const timed of [false, true]) {
+      await ev(async timed => { const l = __log(); l.cursor = 0; const it = l.items[0], x = it.sets[0]; it.planned = timed ? { sets: 3, durationSec: 90 } : { sets: 3, reps: 10 }; Object.assign(x, timed ? { reps: null, durationSec: 90 } : { reps: 10, durationSec: null }, { weightKg: 22.5 });
+        it.sets = [x]; it.phase = 'rest'; it.done = false; it.restTotal = 90; it.restEndsAt = Date.now() + 75000; await persist('logs', l); await __t.go('#/'); await __t.go('#/train/' + l.id); await __t.until(() => document.querySelector('#main .rest-card'), 4000); }, timed);
+      for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 664], [360, 640]]) {
+        await p.size(w, hh); await ev(() => __t.frames(3));
+        const o = await ev(() => { const d = document.documentElement, c = document.querySelector('.rest-card').getBoundingClientRect(), s = [...document.querySelectorAll('.rest-card .stepper')].map(e => e.getBoundingClientRect());
+          return { n: s.length, dy: Math.round(s[1].top - s[0].top), dw: Math.round(s[1].width - s[0].width), out: s[1].right > c.right, cut: [...document.querySelectorAll('.rest-card .st-in')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.value), over: d.scrollWidth - d.clientWidth, scroll: d.scrollHeight - innerHeight }; });
+        check(`T10 ${lang} ${w}px ${timed ? 'seconds' : 'reps'}: what you did and the weight sit in one row, same width, numbers not cut off, and the rest screen does not scroll`,
+          o.n === 2 && o.dy === 0 && o.dw === 0 && !o.out && !o.cut.length && o.over === 0 && o.scroll <= 0, o);
+      }
+    }
+    await p.size(1728, 1000);
+  }
+
   // ---------- 5. 截圖：做完了、還在休息（三種寬 × 三種語言） ----------
   for (const lang of ['zh', 'en', 'ja']) {
     await ev(l => localStorage.setItem('homegym-lang', l), lang);
