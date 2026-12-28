@@ -945,6 +945,15 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr.cam .ac-n b { font-size: 3.4rem; }
 }
 .rs-row.fr-two > .big-btn { flex: 1 1 0; overflow-wrap: anywhere; }
+/* 一個動作做完那一頁的「下一個動作｜結束訓練」：寬的畫面上下排、一樣寬；手機並排（結束在左、下一個在右） */
+.rs-row.wr-two { flex-direction: column; }
+.rs-row.wr-two > .big-btn { flex: 0 0 auto; width: 100%; }
+@media (max-width: 700px) {
+  .rs-row.wr-two { flex-direction: row-reverse; }
+  .rs-row.wr-two > .big-btn { flex: 1 1 0; width: auto; overflow-wrap: anywhere; }
+  .tr:not(.cam) .rs-row.wr-two > .big-btn { font-size: 1.2rem; padding: .4rem .5rem; }   /* 英文的「Next exercise →」也放得下一排，不會比底下那一條高 */
+  .rs-row.wr-two .bb-main { gap: .4rem; } .rs-row.wr-two .bb-main svg { width: 24px; height: 24px; }
+}
 .rs-nocam { flex: 1 1 auto; min-width: 0; background: rgba(255,255,255,.96); border-radius: .85rem; padding: .7rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem .9rem; flex-wrap: wrap; box-shadow: 0 4px 18px rgba(0,0,0,.2); pointer-events: auto; }
 .rs-nocam b { font-size: 1.1rem; }
 .rs-clip { position: absolute; inset: 0; background: #252b38; display: grid; }
@@ -1676,7 +1685,15 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
 .home-head .aip-start > .btn { flex: 1 1 auto; }
 .home-head:has(> .aip-start) > .home-title { flex: 1 1 18rem; }
 .home-head .aip-start.eq { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-@media (max-width: 700px) { .home-head .aip-start.eq { grid-auto-flow: row; width: 100%; } }
+/* 今天有排課表時多一顆「直接開始」：電腦上這一組按鈕窄一點，標題旁邊放得下（1280 不會整組掉到標題下面，標題那一欄也不會被擠到換行） */
+@media (min-width: 701px) { .home-head .aip-start.eq.fb > .btn-start { padding: 0 1.25rem; } }
+@media (max-width: 700px) {
+  .home-head .aip-start.eq { grid-auto-flow: row; width: 100%; }
+  /* 三顆（開始訓練、直接開始、新增紀錄）：大的一整排，另外兩顆並排一樣寬，不多佔一排 */
+  .home-head .aip-start.eq.duo { grid-template-columns: 1fr 1fr; }
+  .home-head .aip-start.eq.duo > .btn:first-child { grid-column: 1 / -1; }
+  .home-head .aip-start.eq.duo > .btn-start-alt { padding: 0 .5rem; }
+}
 .btn-start.btn-start-alt { background: var(--surface); color: var(--primary-dark); border-color: var(--line-strong); }
 .ai-set .set-line .label b { font-weight: 800; }
 /* ===== 排課表那一圈（新增課表、它打開的視窗、課表頁、設定「連接的 AI」）：同一組的按鈕一樣寬、兩邊對齊 =====
@@ -2152,6 +2169,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .pq-warn.off { visibility: hidden; }
 .pq-row { display: flex; align-items: center; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
 .pq-row:last-child { border-bottom: 0; }
+.pq-row.miss .seg { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: .6rem; }   /* 按了「好了」還沒答的那幾題 */
 .pq-q { flex: 1 1 auto; min-width: 0; font-size: .95rem; line-height: 1.45; }
 .pq-row .seg { flex: 0 0 auto; }
 @media (max-width: 1300px) {   /* 分頁排成兩排 */
@@ -3063,7 +3081,9 @@ en: {
 "用 LINE 傳": "Send by LINE",
 "寄電子郵件": "Send by email",
 "教室名稱": "Class name",
+"邀請學生": "Invite a student",
 "請輸入教室名稱": "Enter a class name",
+"已開了「{v}」，已邀請 {e}": "Started \"{v}\" and invited {e}",
 "已開了「{v}」": "Started \"{v}\"",
 "建立": "Create",
 "開一個教室": "Start a class",
@@ -5386,7 +5406,9 @@ ja: {
 "用 LINE 傳": "LINE で送る",
 "寄電子郵件": "メールで送る",
 "教室名稱": "教室の名前",
+"邀請學生": "生徒を招待",
 "請輸入教室名稱": "教室の名前を入力してください",
+"已開了「{v}」，已邀請 {e}": "「{v}」を作り、{e} を招待しました",
 "已開了「{v}」": "「{v}」を作りました",
 "建立": "作成",
 "開一個教室": "教室を作る",
@@ -10298,7 +10320,7 @@ function cloudTabs() {
   tab(q('rooms'), $t('教室'), v ? (v.invites || []).length : 0);
 }
 const roomRef = id => cloud.fb.doc(cloud.db, 'rooms', id);
-const roomCreate = (name, open) => cloudWait(cloud.fb.addDoc(cloud.fb.collection(cloud.db, 'rooms'), { name, coach: cloud.user.uid, coachName: cloudMyName(), open: !!open, invited: [], members: [], _s: cloud.fb.serverTimestamp() }));
+const roomCreate = (name, open, invited = []) => cloudWait(cloud.fb.addDoc(cloud.fb.collection(cloud.db, 'rooms'), { name, coach: cloud.user.uid, coachName: cloudMyName(), open: !!open, invited, members: [], _s: cloud.fb.serverTimestamp() }));
 const roomUpdate = (r, patch) => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { ...patch, _s: cloud.fb.serverTimestamp() }));   // 教練：改名、開關、邀請、把學生移出去
 const roomJoin = r => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { members: cloud.fb.arrayUnion(cloud.user.uid), invited: cloud.fb.arrayRemove((cloud.user.email || '').toLowerCase()), _s: cloud.fb.serverTimestamp() }));
 const roomLeave = r => cloudWait(cloud.fb.updateDoc(roomRef(r.id), { members: cloud.fb.arrayRemove(cloud.user.uid), _s: cloud.fb.serverTimestamp() }));
@@ -11029,17 +11051,21 @@ function openInviteShare({ title, text, subject, to, key }) {
 function openRoomNew() {
   if (cloud.state !== 'in' || !cloud.member) return;
   const name = h('input', { class: 'input', maxlength: 40, 'data-focus': '', 'aria-label': $t('教室名稱') }), open = h('input', { type: 'checkbox' });
+  /* 開教室的時候順便邀請第一位學生（可以不填，之後在教室裡再邀請）。新手測試裡教練看不出「開一個教室」和「加學生」有關：5 位有 3 位沒把學生加進教室，其中 2 位跑去「家人」邀請 */
+  const mail = h('input', { class: 'input', type: 'email', placeholder: $t('Google 帳號的 email'), autocomplete: 'off', 'aria-label': $t('邀請學生') });
   const go = async () => {
-    const v = name.value.trim();
+    const v = name.value.trim(), e = mail.value.trim().toLowerCase();
     if (!v) { toast($t('請輸入教室名稱'), 'err'); name.focus(); return; }
+    if (e && !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(e)) { toast($t('請輸入完整的 email'), 'err'); mail.focus(); return; }
+    if (e && e === (cloud.user && cloud.user.email || '').toLowerCase()) { toast($t('這是你自己的帳號'), 'err'); mail.focus(); return; }
     ok.disabled = true;
     let id = null;   // 開好就進到那個教室（接著邀請人）
-    if (await roomDo(async () => { const ref = await roomCreate(v, open.checked); id = ref && ref.id; }, $t('已開了「{v}」', { v }))) { m.close(); if (id) location.hash = '#/rooms/' + encodeURIComponent(id); } else ok.disabled = false;
+    if (await roomDo(async () => { const ref = await roomCreate(v, open.checked, e ? [e] : []); id = ref && ref.id; }, e ? $t('已開了「{v}」，已邀請 {e}', { v, e }) : $t('已開了「{v}」', { v }))) { m.close(); if (id) location.hash = '#/rooms/' + encodeURIComponent(id); } else ok.disabled = false;
   };
   const ok = B('btn-primary btn-lg', $t('建立'), go);
-  const m = openModal({ title: $t('開一個教室'), body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, $t('名稱')), name), h('label', { class: 'check' }, open, h('span', null, $t('學生可以互相看進度')))),
+  const m = openModal({ title: $t('開一個教室'), body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, $t('名稱')), name), h('div', { class: 'field' }, h('label', null, $t('邀請學生')), mail), h('label', { class: 'check' }, open, h('span', null, $t('學生可以互相看進度')))),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), ok] });
-  name.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  for (const el of [name, mail]) el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
 }
 /* 教練：改名、開關「學生可以互相看進度」、把學生移出去、刪除教室 */
 function openRoomEdit(r) {
@@ -14216,9 +14242,12 @@ function viewHome(root) {
       return;
     }
     const { plan, sess: se, done } = info;
+    const active = Array.isArray(se.steps) || !se.items.length ? null : logsByNewest().find(l => l.status === 'active' && l.planId === plan.id && l.sessionId === se.id) || null;
+    /* 今天排了課表、還沒開始練（或已經做完）：「直接開始」是大按鈕旁邊的按鈕。新手測試裡它放在最下面的小字，12 位只有 2 位找到。正在練、耐力課、還沒有動作的時候照舊是下面的連結 */
+    const freeBtn = isToday && !active && !Array.isArray(se.steps) && se.items.length > 0;
     setKids(foot, h('a', { href: '#/plan/' + plan.id }, $t('查看整份課表')), h('a', { href: `#/plan/${plan.id}/edit` }, $t('編輯課表')),
       done ? h('button', { class: 'date-link', type: 'button', onclick: () => goEditDay(done.date) }, $t('修改紀錄')) : null,
-      isToday ? h('button', { class: 'date-link', type: 'button', onclick: startFree }, $t('不照課表，直接開始')) : null,
+      isToday && !freeBtn ? h('button', { class: 'date-link', type: 'button', onclick: startFree }, $t('不照課表，直接開始')) : null,
       done || info.act || Array.isArray(se.steps) || !se.items.length ? pastLink() : null,
       info.planned && sel >= today && !done ? [h('a', { href: '#/plans/for/' + sel }, $t('換一份課表')),
         h('button', { class: 'date-link', type: 'button', onclick: async () => { await unassignTraining(sel); toast($t('{date} 改成休息日了', { date: fmtDate(sel) })); draw(); } }, $t('這一天不練了'))] : null, addLink());
@@ -14250,7 +14279,6 @@ function viewHome(root) {
         h('a', { class: 'btn btn-start', href: `#/plan/${plan.id}/edit` }, $t('去加動作'))));
       return;
     }
-    const active = logsByNewest().find(l => l.status === 'active' && l.planId === plan.id && l.sessionId === se.id) || null;
     const refLog = active || done;
     /* 當天摘要（借鏡 Iron Log）：標題旁邊練到的部位；標題下面三格：幾個動作、做完幾組／共幾組、總量做了多少／課表的總量（沒拿重量的課表不放總量） */
     const rows = se.items.filter(it => !followOf(it.exerciseId));
@@ -14266,7 +14294,8 @@ function viewHome(root) {
           h('div', { class: 'home-meta' }, $t('{title}・{items} 個動作，大約 {se} 分鐘', { title: plan.title, items: se.items.length, se: estMinutes(se) }),
             done ? h('span', { class: 'badge good' }, done.date !== today ? $t('做過了') : setsShort(done.items) ? $t('今天做了 {n} 組', { n: setsDid(done.items) }) : $t('今天做完了')) : null,
             parts.length ? h('span', { class: 'home-mus' }, parts.map(x => h('span', { class: 'chip' }, $c(x)))) : null)),
-        h('div', { class: 'aip-start eq' }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => startSession(plan, se) }, active ? $t('繼續訓練') : done ? $t('再做一次') : $t('開始訓練')),
+        h('div', { class: 'aip-start eq' + (freeBtn ? ' fb' : '') + (freeBtn && !done ? ' duo' : '') }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => startSession(plan, se) }, active ? $t('繼續訓練') : done ? $t('再做一次') : $t('開始訓練')),
+          freeBtn ? h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: startFree, 'data-free': '' }, $t('直接開始')) : null,
           active || done ? null : pastBtn(true))),
       tiles.length > 1 ? h('div', { class: 'home-tiles', style: `--n:${tiles.length}` }, tiles) : null,
       plan.notes ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), plan.notes) : null,
@@ -14939,7 +14968,7 @@ function swapItem(it, inPlan, put) {
   openExercisePicker(async ex => {
     if (ex.id === it.exerciseId) return;
     await put(ex); toast($t('「{nm}」換成「{name}」了', { nm, name: ex.name }));
-  }, { inPlan, title: $t('把「{nm}」換成哪個動作', { nm }) });
+  }, { inPlan, title: $t('把「{nm}」換成哪個動作', { nm }), like: it.exerciseId });
 }
 /* 新加進課表的動作先帶什麼組數：沿用最近一份有排這個動作的課表，再不然看上次的紀錄 */
 function defaultRx(exId) {
@@ -15045,17 +15074,51 @@ async function adoptCatalog(c) {
   S.exercises.set(ex.id, ex); await persist('exercises', ex);
   return ex;
 }
-function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪個動作') } = {}) {
+/* like：換動作的時候，原本那個動作的代號。沒打字搜尋時照「像不像」排（怎麼比寫在下面），課表裡已經有的排最後。
+   新手測試裡清單照名稱排，10 位換成功的有 4 位把伏地挺身換成了排第一個的「呼吸」 */
+function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪個動作'), like = null } = {}) {
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), info = h('div', { class: 'muted small' });
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
   const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
   const coll = new Intl.Collator(LANG_TAG[LANG]);
+  /* 換動作（like 是原本那個動作）：相近的排前面。
+     先看名稱：名稱裡有原本那個名字的（「伏地挺身」→「上斜伏地挺身」）；原本的名字比較長、動作庫裡沒有的（「扶牆伏地挺身」），改用它裡面包含的、最長的那個動作庫名稱（「伏地挺身」）來比。
+     再看部位、種類（肌力／伸展…）和器材：照動作庫裡對得到的那一筆（沒對到就用名稱找到的那一筆） */
+  const base = like ? S.exercises.get(like) : null;
+  const flat = s => String(s || '').toLowerCase().replace(/[\s\-_・·\/()（）]+/g, '').replace(/s$/, ''), longEnough = k => k.length >= (/[^\x00-\x7f]/.test(k) ? 2 : 4);
+  const catKeys = c => [c.zh, c.en, c.ja].map(flat).filter(longEnough);
+  const baseName = base ? flat(base.name) : '';
+  let baseKey = baseName, baseCat = base && CAT.ok ? catOf(base) : null;
+  if (base && CAT.ok && longEnough(baseKey)) {
+    const has = CAT.items.filter(c => catKeys(c).some(k => k.includes(baseKey)));
+    if (has.length) baseCat = baseCat || has.sort((x, y) => catName(x).length - catName(y).length)[0];
+    else {
+      let best = '', hit = null;
+      for (const c of CAT.items) for (const k of catKeys(c)) if (k.length > best.length && baseKey.includes(k)) { best = k; hit = c; }
+      if (hit) { baseKey = best; baseCat = baseCat || hit; }
+    }
+  }
+  const baseEq = baseCat ? baseCat.eq : null;
+  const named = keys => longEnough(baseKey) && keys.some(k => k.includes(baseKey) || (longEnough(k) && baseName.includes(k)));
+  const partsOf = e => { const c = CAT.ok ? catOf(e) : null; return [...(e.bodyParts || []), ...(c ? catParts(c) : [])]; };
+  const parts = new Set(base ? [...(base.bodyParts || []), ...(baseCat ? catParts(baseCat) : [])] : []);
   const choose = ex => { m.close(); onPick(ex); };
   function draw() {
     const q = search.value.trim().toLowerCase();
     const mine = [...S.exercises.values()].filter(e => !e.follow && (!q || e.name.toLowerCase().includes(q) || e.id.includes(q))).sort((a, b) => (q ? nameRank([a.name], q) - nameRank([b.name], q) : 0) || coll.compare(a.name, b.name));   // 「跟著影片做」的影片不是動作，不列
     const cat = catRanked(CAT.items.filter(c => !used.has(c.id) && (!q || catHas(c, q))), q);
-    const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])), MAX = 48;
+    let rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c]));
+    const MAX = 48;
+    if (base && !q) {
+      const near = ps => (ps || []).some(x => parts.has(x)), NEAR = 12, free = e => e.id !== base.id && !inPlan.has(e.id);
+      const mineName = mine.filter(e => free(e) && named([flat(e.name)])), mineNear = mine.filter(e => free(e) && !mineName.includes(e) && near(partsOf(e))), mineRest = mine.filter(e => free(e) && !mineName.includes(e) && !mineNear.includes(e));
+      const score = new Map(cat.map(c => [c, (longEnough(baseKey) && catKeys(c).some(k => k.includes(baseKey)) ? 4 : 0) + (baseCat && c.cat === baseCat.cat ? 2 : 0) + (c.eq === baseEq ? 1 : 0)]));   // 名稱裡有原本那個動作的 4 分，同一種 2 分，器材一樣 1 分
+      const byScore = (x, y) => score.get(y) - score.get(x);   // sort 是穩定的：分數一樣的照原本的順序
+      const top = [...cat.filter(c => score.get(c) >= 4).sort(byScore), ...cat.filter(c => score.get(c) < 4 && near(catParts(c))).sort(byScore)].slice(0, NEAR), topSet = new Set(top);
+      /* 名稱像的（我的、動作庫的）→ 部位一樣的（我的、動作庫的）→ 其他我的動作 → 動作庫其他的 → 原本那個動作和課表裡已經有的 */
+      rows = mineName.map(e => [e, null]).concat(top.filter(c => score.get(c) >= 4).map(c => [null, c]), mineNear.map(e => [e, null]), top.filter(c => score.get(c) < 4).map(c => [null, c]),
+        mineRest.map(e => [e, null]), cat.filter(c => !topSet.has(c)).map(c => [null, c]), mine.filter(e => !free(e)).map(e => [e, null]));
+    }
     info.textContent = !rows.length ? $t('找不到符合的動作。') : rows.length > MAX ? $t('符合的有 {rows} 個，先顯示前 {MAX} 個。', { rows: rows.length, MAX }) : $t('符合的有 {rows} 個。', { rows: rows.length });
     setKids(grid, rows.slice(0, MAX).map(([e, c]) => e
       ? h('button', { class: 'pick-it', type: 'button', onclick: () => choose(e) }, thumbOf(e), h('b', null, e.name), h('span', null, inPlan.has(e.id) ? $t('我的動作・課表裡已經有了') : $t('我的動作')))
@@ -15114,6 +15177,7 @@ function openNewPlan() {
       const from0 = mode === 'copy' ? S.plans.get(from.value) : null;
       const sessions = from0 ? from0.sessions.map(se => ({ id: se.id, title: se.title, day: se.day || '', ...(Array.isArray(se.steps) ? { sport: se.sport, steps: JSON.parse(JSON.stringify(se.steps)) } : {}), items: se.items.map(i => ({ ...i })) })) : [{ id: 's1', title: $t('訓練'), day: '', items: [] }];
       const plan = await createPlan({ title: t, weekOf: week.value, notes: from0 ? from0.notes || '' : '', sessions });
+      if (!from0) planEditAdd = plan.id;   // 空白的課表：到了編輯頁就直接打開挑動作的清單（按鈕寫的就是「開始排動作」）
       m.close(); await afterPlanAdded(plan, $t('課表建立好了'), { edit: true });
     })],
   });
@@ -15150,8 +15214,9 @@ function viewPlan(root, id) {
     h('div', { class: 'grow' }, h('strong', null, se.title), planDayLine(plan, se)),
     eqFit(h('div', { class: 'row day-act' }, B('btn-line', $t('排到日期'), () => openAssign(plan, se, refresh)),
       Array.isArray(se.steps) ? null : B('btn-line', $t('新增為訓練紀錄'), () => openPastLog({ plan, se, onDone: refresh })),   // 耐力課：做完了是記成活動（手錶、匯入或那一天按「記成做完了」），不用補記、不用照著練
-      Array.isArray(se.steps) ? null : B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
-  const itemRows = (se, targets) => Array.isArray(se.steps) ? h('div', { class: 'en-list' }, stepsGraph(se.steps), stepsList(se.steps, null)) : !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。'), h('a', { href: `#/plan/${plan.id}/edit` }, $t('去加動作'))) : h('div', null, se.items.map((it, i) => {
+      Array.isArray(se.steps) ? null : !se.items.length ? h('a', { class: 'btn btn-primary', href: `#/plan/${plan.id}/edit` }, $t('去加動作'))   // 還沒有動作：按了沒用的「開始訓練」換成「去加動作」（首頁也是這樣）
+        : B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
+  const itemRows = (se, targets) => Array.isArray(se.steps) ? h('div', { class: 'en-list' }, stepsGraph(se.steps), stepsList(se.steps, null)) : !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。')) : h('div', null, se.items.map((it, i) => {
     const ex = S.exercises.get(it.exerciseId), fx = followOf(it.exerciseId);
     if (fx) return followRow(it, i, fx, eqFit(h('div', { class: 'row' },
       B('btn-line btn-sm', $t('調整'), () => openFollowDialog(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); })),
@@ -15212,6 +15277,9 @@ function gapsBox(onGo) {
 }
 
 /* 編輯課表：名稱、哪一週、提醒、每一次訓練排在星期幾、動作的增減和順序。每改一樣就直接存起來 */
+/* 剛用「空白，自己加動作」建好的課表（代號）：編輯頁畫好之後直接打開挑動作的清單，只做一次。
+   新手測試裡有人把三個動作名稱打進「整週的提醒」，存出一份 0 個動作的課表 */
+let planEditAdd = null;
 function viewPlanEdit(root, id) {
   const plan = S.plans.get(id);
   if (!plan) { addKids(root, notFound($t('找不到這份課表。'))); return; }
@@ -15328,6 +15396,11 @@ function viewPlanEdit(root, id) {
     h('div', { class: 'card', style: 'margin-bottom:1.1rem' }, h('h2', null, $t('訓練日')), sessBox),
     itemsBox);
   drawSessions(); drawItems(); drawGaps();
+  if (planEditAdd === plan.id) {
+    planEditAdd = null;
+    const se0 = plan.sessions[0];
+    if (se0 && !Array.isArray(se0.steps) && !se0.items.length) requestAnimationFrame(() => { if (S.plans.get(id) === plan && !modalStack.length && itemsBox.isConnected) goGap({ field: 'add', session: 0 }); });
+  }
 }
 
 function openExerciseEdit(ex, onSaved, preName = '') {   // preName：新增的時候先填好的名稱
@@ -17179,7 +17252,9 @@ function viewTrain(root, logId) {
     if (resting) { elRestNum = h('b', { role: 'timer' }, ''); elRestBar = h('div'); }
     const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary),
       resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, restAdj(it, -15), restAdj(it, 15), h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
-    const panel = h('div', { class: 'tr-panel rs-pin' }, top, big, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit)));
+    /* 後面還有動作：「下一個動作」旁邊放一樣寬的「結束訓練」。新手測試裡做完兩組想收工的人，12 位有 6 位看到「做完了」就停在這一頁，紀錄一直是進行中 */
+    const row = nxt >= 0 && !free ? h('div', { class: 'rs-row wr-two' }, big, h('button', { class: 'big-btn line', type: 'button', onclick: endNow, 'data-end': '' }, $t('結束訓練'))) : big;
+    const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit)));
     pinPanel(top, panel);
     let media;
     if (c) media = clipMedia(it, c);
@@ -19090,8 +19165,12 @@ const selfCheckKind = v => (!v ? 'none' : v.kind);
 /* 自我檢查的視窗（說明頁的「再做一次」；新手教學也用這一個）。每次打開都從空白開始；按「好了」才存，「略過」或關掉不改原本的結果。onClose：怎麼關掉的都會叫（新手教學接著往下） */
 function openSelfCheck(onDone, onClose) {
   const ans = SELF_Q.map(() => null), CN = LANG === 'zh' ? ['', '一', '兩', '三', '四', '五', '六', '七'] : null;   // 中文寫「有兩題」，其他語言寫數字
+  let asked = false;   // 按過「好了」、還有沒答的：沒答的那幾題標出來
   const warn = h('div', { class: 'pq-warn off', role: 'status' });
   const done = B('btn-primary btn-lg', $t('好了'), () => {
+    /* 還有沒答的：不存，把沒答的那幾題標出來、捲到第一題。原本是答完才能按（灰的），新手測試裡有人以為都答了、按了三次按不下去就放棄 */
+    const miss = ans.findIndex(x => x === null);
+    if (miss >= 0) { asked = true; paint(); rows[miss].scrollIntoView({ block: 'center' }); rows[miss].querySelector('button').focus({ preventScroll: true }); return; }
     const v = { at: ymd(), kind: ans.some(x => x === true) ? 'see' : 'ok' };   // 哪一題答「是」不記
     S.selfCheck = v; DB.put('kv', v, 'selfCheck').catch(e => console.error(e));
     m.close(); if (onDone) onDone(v);
@@ -19099,7 +19178,7 @@ function openSelfCheck(onDone, onClose) {
   const paint = () => {
     const n = ans.filter(x => x === true).length;
     warn.textContent = $t('有{0}題答「是」：開始運動前，先問過醫師。', { 0: CN ? CN[Math.max(1, n)] : Math.max(1, n) }); warn.classList.toggle('off', !n);   // 沒有「是」的時候也留著位置（看不見），題目不會被往下推
-    done.disabled = ans.some(x => x === null);
+    rows.forEach((r, i) => r.classList.toggle('miss', asked && ans[i] === null));
   };
   const rows = SELF_Q.map((q, i) => {
     const btns = [[true, $t('是')], [false, $t('否')]].map(([v, t]) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => {
