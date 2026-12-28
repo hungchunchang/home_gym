@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f6b58">
+<meta name="theme-color" content="#1f4fbf">
 <title>HomeGym家裡健身</title>
 <!-- 網站圖示：房子裡一支啞鈴。直接寫在這個檔案裡，不用另外帶圖檔。依序是：PNG（不吃 SVG 的瀏覽器用）、SVG、手機「加入主畫面」用的 -->
-<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAAAAAAAAQCEeRdzAAAB1ElEQVR4nO1XsU7DMBS0K4uVfgJLB7KyoX4B6lYGOiJoJQQIFhALEwtjESAkAmIMA90qJkbExtqFpZ8Q1laq8Tl1a0ra5KVWYOAkS1by6ju/92rnOLNQPNxYkj25wwuFipTSYw7BOe/IwaDNF/hN2HzsmufCTBZ3a9uyL30VyRS5S24NvSHOPdlnR4qr8Xkd3I0EgFyF+M5Z48HBpTgZRAid9r68zYncgvQV94tAzVGgLEuUS1GbvH50sklQ3GLYcOQfn6ytq1HV8/PnlhpP5DXALbJ0e/vgdLT7SIwRQhMBbpEcNgZIQWaT2yIwKhdnpJKkFmCnfBaQHUpJUglISz6OT1+SRAGT9XYtYqqAWfWmiCiXlnVJpvVFrACQYucuEK3lTe2LHwKo9U4LrIksTGaC9DecF8gGWcDWwyVrvb/peXVlld1v7juNTxRgFjPzpAWp8bmWwImA4l7tdwW4xr8AsoDwKpj5ntojfz8DOEzsg8V1fKIAHCRJh8k88UI7Fuu7MDqr3V9GcQC3gF2CY7EF4Op0jbibENwCXk3ZpWP7RZZP7AyQ4BYwisom1XO0ZkPwRtgMuroJ4dHg1ZQIWLRMLolIXv9mTo0IeLV87HnQNc+/AAl98uedhAnmAAAAAElFTkSuQmCC">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZjZiNTgiLz48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMyIDExIDUzIDI4djI1SDExVjI4eiIvPjxnIGZpbGw9IiMwZjZiNTgiPjxyZWN0IHg9IjE2IiB5PSIzMCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIyLjUiLz48cmVjdCB4PSIyMyIgeT0iMzYiIHdpZHRoPSIxOCIgaGVpZ2h0PSI4Ii8+PHJlY3QgeD0iNDAiIHk9IjMwIiB3aWR0aD0iOCIgaGVpZ2h0PSIyMCIgcng9IjIuNSIvPjwvZz48L3N2Zz4=">
-<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABpElEQVR4nO2XsW7CMBCG/4vyAEyspB0RAyNLJbKDYMwDNEgMlSLxCqyVkBg6lAfICCo7lbrwAChja9ZOvMF1aEINSTAOVrL0m6zk7Pt9d7Z8BAlnuHGYMSZCjxlNGIQIETPWRHgRS1ccvyeDxmDzCODVpNMcGMBov3IXRwElOpfx9yt3QXHYPyFFoyyIcGcxY1zUeadVQ6dVKyyAGWM7LjhtAs9B4DkAgFkoMAuF9hpE6NlFqj2ctk92LgvRgRlNS2dCp1VLOZdFiGVXOyVXCwg8J9e5TDhtHyNiTICcb9P2tsrgml3niQDUdZEbgUv51hGhWoMag03qECbOTZJ3VFMRSFSbJvCczEhoHcNbyRKgLMKn5whvH98AgP5DHfPJ5XtL114ZgWSx87Ep+1JTkIUyBec4w3ejAiqPwL8A7RoQy+7F/7o1UnkElAL6D/XMsSl7ZQrmk6byNrvF3iJCJH/Y7g5XT74VIkQ2M9bA38N0uzsUeuGq2O4Oqc0xY500Jl/GPaphItxbcaPoVyBgJJausAAgbhR9/DaOZeCfNKcJVbTnP74Yq7texZj5AAAAAElFTkSuQmCC">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxZjRmYmYiLz48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMyIDExIDUzIDI4djI1SDExVjI4eiIvPjxnIGZpbGw9IiMxZjRmYmYiPjxyZWN0IHg9IjE2IiB5PSIzMCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIyLjUiLz48cmVjdCB4PSIyMyIgeT0iMzYiIHdpZHRoPSIxOCIgaGVpZ2h0PSI4Ii8+PHJlY3QgeD0iNDAiIHk9IjMwIiB3aWR0aD0iOCIgaGVpZ2h0PSIyMCIgcng9IjIuNSIvPjwvZz48L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
 :root {
   color-scheme: light;
@@ -16,17 +16,17 @@
   --side: 13.5rem;
   --rail: 4.6rem;
   --bar: 3.25rem;
-  --page: #f3f4ef;
+  --page: #f3f5f9;
   --surface: #ffffff;
-  --ink: #17211d;
-  --ink-2: #55615b;
-  --line: #d9ddd3;
-  --line-strong: #9aa39d;
-  --primary: #0f6b58;
-  --primary-dark: #0a4f41;
-  --primary-soft: #e1f0eb;
-  --good: #0f6b58;
-  --good-soft: #e1f0eb;
+  --ink: #141b2b;
+  --ink-2: #525b6b;
+  --line: #d6dbe4;
+  --line-strong: #969fb0;
+  --primary: #1f4fbf;
+  --primary-dark: #163a8f;
+  --primary-soft: #e4ecfb;
+  --good: #1f4fbf;
+  --good-soft: #e4ecfb;
   --warn: #c2570f;
   --warn-soft: #fff1e3;
   --warn-ink: #6e2905;
@@ -38,9 +38,10 @@
   --danger-soft: #fbe9e7;
   --series-1: #257de0;
   --seq-1: #84b9f3; --seq-2: #519ced; --seq-3: #257de0; --seq-4: #1b64be; --seq-5: #0e3d7e;
-  --cell-empty: #e6e9e1;
-  --grid: #e3e6de;
-  --axis: #b9c0b8;
+  --act: #0b7a6b;
+  --cell-empty: #e4e8f0;
+  --grid: #e0e5ed;
+  --axis: #b6bdca;
   --radius: 16px;
   --shadow: none;
 }
@@ -95,7 +96,7 @@ html { scrollbar-gutter: stable; }   /* 捲軸的位置一直留著：換到要�
 .back-link:hover > span { text-decoration: underline; text-underline-offset: 3px; }
 .brand { font-weight: 900; font-size: 1.05rem; letter-spacing: .02em; text-decoration: none; color: var(--ink); white-space: nowrap; }
 .tb-brand { display: none; }   /* 介紹頁的那一條才有（沒有選單，名稱放在上面這一條） */
-.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(23, 33, 29, .45); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(20, 27, 43, .45); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
 .drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 31; width: min(19rem, 85vw); display: flex; flex-direction: column; padding: .5rem .6rem 1rem; overflow-y: auto; background: var(--surface); box-shadow: 0 0 2rem rgba(0, 0, 0, .18); transform: translateX(-105%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
 body.menu-open { overflow: hidden; }
 body.menu-open .drawer { transform: none; visibility: visible; transition: transform .2s ease, visibility 0s; }   /* 打開：馬上看得到（才能把焦點放進去），再滑進來；收起來：滑出去之後才藏起來 */
@@ -181,7 +182,7 @@ body.rest-mode { background: var(--rest-bg); }
   .wk-pin .wk-btn .n { display: block; font-size: 1.02rem; font-weight: 800; }
   .wk-pin .wk-btn .dot { display: block; width: .4rem; height: .4rem; margin-top: .25rem; border-radius: 999px; }
   .wk-pin .wk-btn.has .dot { background: var(--primary); }
-  .wk-pin .wk-btn.on .w { color: #d8ded9; }
+  .wk-pin .wk-btn.on .w { color: #d8dde8; }
   .wk-pin .wk-btn.on.has .dot { background: #fff; }
 }
 @media (max-width: 899.98px) { html { scroll-padding-top: var(--bar); } }
@@ -235,7 +236,7 @@ body.rest-mode { background: var(--rest-bg); }
 .btn-xl { min-height: 4.8rem; font-size: 1.5rem; padding: .8rem 1.6rem; border-radius: 1.1rem; width: 100%; }
 .btn-sm { min-height: 2.4rem; padding: .25rem .8rem; font-size: .9rem; border-radius: .65rem; white-space: nowrap; }
 .pulse { animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(23,33,29,.4); } 50% { box-shadow: 0 0 0 .7rem rgba(23,33,29,0); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(20,27,43,.4); } 50% { box-shadow: 0 0 0 .7rem rgba(20,27,43,0); } }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 4px solid var(--warn); } }
 
 /* ---------- generic blocks ---------- */
@@ -293,7 +294,7 @@ button.news-row:hover { border-color: var(--ink); }
 .room-from h2 { margin-top: .6rem; }
 .room-leave { margin-top: 1.4rem; }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--warn-soft); border: 2px solid var(--warn); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
-.note-box { background: #e6e9e1; border-radius: .65rem; padding: .6rem .9rem; }
+.note-box { background: #e4e8f0; border-radius: .65rem; padding: .6rem .9rem; }
 .empty { text-align: center; padding: 2.6rem 1.25rem; }
 .empty-ic { font-size: 2.6rem; line-height: 1; }
 .empty h2 { margin: .7rem 0 .4rem; }
@@ -379,7 +380,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .body-in .btn { min-height: 3rem; }
 .body-chart { display: flex; flex-direction: column; gap: .5rem; width: 100%; }
 .body-key { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 1rem; }
-.body-key i { display: inline-block; width: 1.3rem; height: 0; border-top: 3px solid #0f6b58; vertical-align: middle; margin-right: .35rem; }
+.body-key i { display: inline-block; width: 1.3rem; height: 0; border-top: 3px solid #1f4fbf; vertical-align: middle; margin-right: .35rem; }
 .body-key i.f { border-top: 3px dashed #c2570f; }
 .body-svg svg { width: 100%; height: auto; display: block; }
 .body-none { min-height: 8rem; display: grid; place-items: center; }
@@ -389,7 +390,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .body-pick { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: .8rem; padding: .5rem 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .body-del { border: 0; background: none; color: var(--ink-2); padding: .4rem; cursor: pointer; border-radius: .5rem; }
 .body-del:hover { background: var(--sunk, #ecebe6); }
-.home-note { padding: .65rem .85rem; border-radius: .65rem; background: #e6e9e1; font-size: .95rem; white-space: pre-line; }
+.home-note { padding: .65rem .85rem; border-radius: .65rem; background: #e4e8f0; font-size: .95rem; white-space: pre-line; }
 .hx-list { display: flex; flex-direction: column; gap: .4rem; }
 /* 耐力課（M8）：步驟一步一列，重複的那幾步框在一起；上面是強度圖，做完了最上面一條連到那一筆活動 */
 .en-list { display: flex; flex-direction: column; gap: .5rem; }
@@ -420,7 +421,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
 }
 .hx-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; padding: .6rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; text-decoration: none; color: var(--ink); }
 .hx-row:hover { border-color: var(--line-strong); }
-.hx-thumb { flex: none; width: 5rem; height: 3.15rem; border-radius: .42rem; background: #26302c; overflow: hidden; display: grid; place-items: center; color: #fff; }
+.hx-thumb { flex: none; width: 5rem; height: 3.15rem; border-radius: .42rem; background: #252b38; overflow: hidden; display: grid; place-items: center; color: #fff; }
 .hx-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .hx-thumb.none { background: transparent; border: 2px dashed var(--line-strong); color: var(--ink-2); font-size: .72rem; }
 .hx-name { flex: 1 1 11rem; min-width: 0; display: flex; flex-direction: column; }
@@ -443,10 +444,10 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .ex-card { display: flex; flex-direction: column; gap: .55rem; padding: 0; overflow: hidden; text-decoration: none; color: inherit; transition: transform .1s, box-shadow .1s; }
 .ex-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 10px 24px rgba(0,0,0,.09); }
 .ex-card .ex-body { padding: .2rem 1rem 1rem; display: flex; flex-direction: column; gap: .45rem; }
-.thumb { position: relative; aspect-ratio: 16 / 9; background: #e3e6de; border-radius: .6rem; overflow: hidden; display: grid; place-items: center; color: var(--ink-2); font-size: .85rem; }
+.thumb { position: relative; aspect-ratio: 16 / 9; background: #e0e5ed; border-radius: .6rem; overflow: hidden; display: grid; place-items: center; color: var(--ink-2); font-size: .85rem; }
 .ex-card .thumb { border-radius: 0; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }   /* 直式影片：整個畫面都看得到，兩邊留底色，不放大裁切 */
-.thumb:not(.illus):has(> img) { background: #26302c; }
+.thumb:not(.illus):has(> img) { background: #252b38; }
 a.thumb-link { display: block; text-decoration: none; }
 .thumb .thumb-n { position: absolute; right: .35rem; bottom: .35rem; background: rgba(0,0,0,.72); color: #fff; font-size: .74rem; font-weight: 700; padding: .05rem .45rem; border-radius: .4rem; }
 .ex-detail { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
@@ -539,9 +540,9 @@ a.chip { text-decoration: none; }
 .modal-foot.foot-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ex-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
 .ex-col { min-width: 0; }
-.exf { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #26302c; color: #fff; display: grid; place-items: center; min-width: 0; }
+.exf { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #252b38; color: #fff; display: grid; place-items: center; min-width: 0; }
 .exf-empty { background: transparent; border: 2px dashed var(--line-strong); color: var(--ink); }
-.exf-photo { background: #e6e9e1; }
+.exf-photo { background: #e4e8f0; }
 .exf-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .exf-yt { display: block; }
 .exf-yt > .yt { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
@@ -578,9 +579,9 @@ a.chip { text-decoration: none; }
 .ex-acts { flex-wrap: nowrap; margin-left: auto; }
 .ex-acts .btn:not(.btn-sm) { min-height: 3rem; }
 .exd-strip { display: flex; gap: .5rem; flex-wrap: wrap; min-width: 0; }
-.exd-tb { width: 5.2rem; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; border: 3px solid transparent; padding: 0; background: #e6e9e1; display: grid; place-items: center; cursor: pointer; }
+.exd-tb { width: 5.2rem; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; border: 3px solid transparent; padding: 0; background: #e4e8f0; display: grid; place-items: center; cursor: pointer; }
 .exd-tb.on { border-color: var(--primary); }
-.exd-tb.dark { background: #26302c; }
+.exd-tb.dark { background: #252b38; }
 .exd-tb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .exd-pl { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; }
 .exd-pl .ic { margin-left: 2px; }
@@ -633,8 +634,8 @@ a.chip { text-decoration: none; }
 .dm-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
 .dm-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .6rem .5rem .7rem; border: 2px solid var(--line-strong); border-radius: .9rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; min-width: 0; }
 .dm-opt.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); box-shadow: inset 0 0 0 1px var(--primary); }
-.dm-ot { width: 100%; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; display: grid; place-items: center; background: #e6e9e1; color: var(--ink-2); }
-.dm-ot.dark { background: #26302c; }
+.dm-ot { width: 100%; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; display: grid; place-items: center; background: #e4e8f0; color: var(--ink-2); }
+.dm-ot.dark { background: #252b38; }
 .dm-ot img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dm-use { position: absolute; top: .35rem; right: .35rem; z-index: 1; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; }
 .yt-off > .field, .yt-off > .yt-err { opacity: .55; }
@@ -683,7 +684,7 @@ a.chip { text-decoration: none; }
 .vp-stage { aspect-ratio: 16 / 9; background: #151515; border-radius: var(--radius); overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr); }
 .vp-stage.fit { aspect-ratio: var(--far, 16 / 9); width: min(100%, calc(68dvh * var(--far, 1.7778))); margin-inline: auto; }   /* 彈出視窗裡的影片：框照影片的長寬，直的影片整個人都看得到 */
 .vp-video { width: 100%; height: 100%; object-fit: contain; background: #151515; display: block; }
-.vp-empty { display: grid; place-content: center; justify-items: center; gap: .3rem; text-align: center; background: #e3e6de; color: var(--ink); padding: 1rem; }
+.vp-empty { display: grid; place-content: center; justify-items: center; gap: .3rem; text-align: center; background: #e0e5ed; color: var(--ink); padding: 1rem; }
 .vp-empty-ic { font-size: 2.4rem; line-height: 1; }
 .vp-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .vp-versions { display: flex; gap: .35rem; overflow-x: auto; padding: .15rem; }
@@ -692,14 +693,14 @@ a.chip { text-decoration: none; }
 .vp-tools { display: flex; gap: .4rem; flex-wrap: wrap; }
 .vp-meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .88rem; color: var(--ink-2); min-height: 2.4rem; }
 
-.vp-simple .vp-stage { border-radius: 1.25rem; background: #26302c; max-height: 66vh; }
-.vp-simple .vp-video { background: #26302c; }
+.vp-simple .vp-stage { border-radius: 1.25rem; background: #252b38; max-height: 66vh; }
+.vp-simple .vp-video { background: #252b38; }
 .vp-cap { display: flex; align-items: center; justify-content: space-between; gap: .2rem .8rem; flex-wrap: wrap; min-height: 2.4rem; font-size: .95rem; color: var(--ink-2); }
 
 /* ---------- recorder ---------- */
 .rec { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); gap: 1.25rem; align-items: start; }
-.rec-stage { position: relative; aspect-ratio: 16 / 9; background: #26302c; border-radius: 1.25rem; overflow: hidden; }
-.rec-video { width: 100%; height: 100%; object-fit: contain; display: block; background: #26302c; }
+.rec-stage { position: relative; aspect-ratio: 16 / 9; background: #252b38; border-radius: 1.25rem; overflow: hidden; }
+.rec-video { width: 100%; height: 100%; object-fit: contain; display: block; background: #252b38; }
 .rec-video.mirror { transform: scaleX(-1); }
 .rec-overlay { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; }
 .rec-count { font-size: 9rem; font-weight: 900; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.6); line-height: 1; }
@@ -725,10 +726,10 @@ a.chip { text-decoration: none; }
 .tr-prog { display: flex; align-items: center; gap: .3rem .85rem; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .tr-prog b { font-size: 1.05rem; }
 .tr-segs { display: flex; gap: .3rem; min-width: 0; max-width: 100%; }
-.tr-seg { flex: 0 1 auto; width: 2.3rem; min-width: .35rem; height: .55rem; border-radius: .3rem; background: #c9cec4; }
+.tr-seg { flex: 0 1 auto; width: 2.3rem; min-width: .35rem; height: .55rem; border-radius: .3rem; background: #c6ccd8; }
 .tr-seg.done { background: var(--primary); }
 .tr-seg.cur { background: var(--ink); }
-.tr-seg.skip { background: transparent; box-shadow: inset 0 0 0 2px #c9cec4; }
+.tr-seg.skip { background: transparent; box-shadow: inset 0 0 0 2px #c6ccd8; }
 body.rest-mode .tr-seg { background: #d8c9ba; }
 body.rest-mode .tr-seg.done { background: var(--primary); }
 body.rest-mode .tr-seg.cur { background: var(--ink); }
@@ -830,7 +831,7 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .rs-row { display: flex; gap: .75rem; align-items: stretch; width: 100%; }
 .rs-row > .big-btn { flex: 1 1 auto; width: auto; min-width: 0; }
 .big-btn .nw { display: inline-block; white-space: nowrap; }   /* 放不下的時候只在這裡換行 */
-.rs-tog { flex: 0 0 auto; width: 6.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; border-radius: 1.15rem; border: 2px solid #b9c0b6; background: var(--surface); color: var(--ink-2); font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.2; cursor: pointer; padding: .4rem .3rem; margin: 0; text-align: center; }
+.rs-tog { flex: 0 0 auto; width: 6.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; border-radius: 1.15rem; border: 2px solid #b6bdca; background: var(--surface); color: var(--ink-2); font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.2; cursor: pointer; padding: .4rem .3rem; margin: 0; text-align: center; }
 .rs-tog .ic { width: 30px; height: 30px; }
 .rs-tog.on { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
 .rs-tog.live { border-color: var(--danger); background: var(--danger); color: #fff; }
@@ -848,15 +849,15 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-cues { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; background: rgba(255,255,255,.95); color: var(--ink); border-radius: .85rem; padding: .65rem .95rem; display: flex; flex-direction: column; gap: .1rem; box-shadow: 0 4px 18px rgba(0,0,0,.2); }
 .rs-cues .c { font-size: 1.1rem; line-height: 1.45; font-weight: 600; }
 .rs-cues .c::before { content: "・"; }
-.rs-pip { position: relative; flex: 0 0 30%; aspect-ratio: 16 / 9; border-radius: .8rem; overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 6px 20px rgba(0,0,0,.3); background: #3a4440; }
+.rs-pip { position: relative; flex: 0 0 30%; aspect-ratio: 16 / 9; border-radius: .8rem; overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 6px 20px rgba(0,0,0,.3); background: #3a4152; }
 .rs-pip video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .rs-live { position: absolute; left: .45rem; top: .45rem; display: inline-flex; align-items: center; gap: .35rem; background: rgba(0,0,0,.6); color: #fff; border-radius: 999px; padding: .1rem .6rem; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rs-live i { display: block; width: .6rem; height: .6rem; border-radius: 50%; background: #ff4b3e; }
-.rs-pip.off { display: grid; place-items: center; color: #cfd6d2; background: #2b3330; }
+.rs-pip.off { display: grid; place-items: center; color: #cfd5e0; background: #2a3040; }
 .rs-pip.off .ic { width: 40px; height: 40px; }
 /* 鏡頭自動計次：整個框是自己的鏡頭畫面（左右相反，像照鏡子）和骨架，右上角大字「7 / 10」，看不到整個人的時候下面一個黃色提示 */
 .vp-stage:has(.ac-view) .vp-illus-cap { visibility: hidden; }
-.ac-view { position: absolute; inset: 0; background: #26302c; overflow: hidden; }
+.ac-view { position: absolute; inset: 0; background: #252b38; overflow: hidden; }
 .ac-cam { position: absolute; inset: 0; transform: scaleX(-1); }
 .ac-cam video, .ac-cam canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .ac-n { position: absolute; top: .5rem; right: 1rem; color: #fff; font-weight: 900; line-height: 1; text-shadow: 0 4px 24px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -906,15 +907,22 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .sw span { min-width: 0; line-height: 1.2; text-wrap: balance; }
 .sw i { flex: 0 0 auto; position: relative; width: 2.8rem; height: 1.7rem; border-radius: 1rem; background: rgba(255,255,255,.34); transition: background .15s; }
 .sw i::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; transition: left .15s; }
-.sw.on i { background: #2fa37f; }
+.sw.on i { background: #4b7df0; }
 .sw.on i::after { left: 1.3rem; }
 .sw-rec.on i { background: #e0443a; }
 .ac-view:has(.sw-row) .ac-lost { bottom: 4.4rem; }
 .sw-rec.live i::after { animation: blink 1s steps(2) infinite; }
 .vp-compact { position: relative; }
-.vp-compact:not(.in-modal) { background: none; box-shadow: none; overflow: visible; }
-.vp-compact:not(.in-modal) > .vp-stage { border-radius: var(--radius); }
-.vp-compact:not(.in-modal) > .vp-cap, .vp-compact .rs-keep, .vp-compact.in-modal > .rs-open { display: none; }
+.vp.vp-compact.vp-simple:not(.in-modal) { background: none; box-shadow: none; overflow: visible; }
+.vp.vp-compact.vp-simple:not(.in-modal) > .vp-stage { border-radius: var(--radius); }
+.vp-compact:not(.in-modal) > .vp-cap { visibility: hidden; }   /* 電腦上留著那一排的高度：影片框跟做的時候在同一個位置 */
+.vp-compact.in-modal > .rs-open { display: none; }
+@media (max-width: 700px) { .vp-compact:not(.in-modal) > .vp-cap { display: none; } }
+@media (min-width: 701px) {
+  .vp-compact:not(.in-modal) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vp-compact:not(.in-modal) > .vp-stage { grid-area: 1 / 1; }
+  .vp-compact:not(.in-modal) > .rs-open { position: relative; right: auto; bottom: auto; grid-area: 1 / 1; place-self: end; margin: .75rem; }
+}
 .vp-compact.in-modal { box-shadow: none; }
 .rs-open { position: absolute; right: .75rem; bottom: .75rem; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .9rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .fr-num { display: flex; align-items: center; gap: .75rem; width: 100%; }
@@ -971,20 +979,19 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 }
 .rs-nocam { flex: 1 1 auto; min-width: 0; background: rgba(255,255,255,.96); border-radius: .85rem; padding: .7rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem .9rem; flex-wrap: wrap; box-shadow: 0 4px 18px rgba(0,0,0,.2); pointer-events: auto; }
 .rs-nocam b { font-size: 1.1rem; }
-.rs-clip { position: absolute; inset: 0; background: #26302c; display: grid; }
+.rs-clip { position: absolute; inset: 0; background: #252b38; display: grid; }
 .rs-clip video { display: block; width: 100%; height: 100%; object-fit: contain; min-height: 0; }
 .rs-chip { position: absolute; left: .8rem; top: .8rem; display: inline-flex; align-items: center; gap: .35rem; background: rgba(0,0,0,.58); color: #fff; border-radius: 999px; padding: .2rem .75rem; font-size: .95rem; font-weight: 700; }
 .rs-chip .ic { width: 18px; height: 18px; }
 .rs-prog { position: absolute; left: 0; right: 0; bottom: 0; height: .4rem; background: rgba(255,255,255,.22); }
 .rs-prog i { display: block; height: 100%; width: 0; background: #fff; }
-.rs-two { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #1b2220; }
-.rs-two > div { position: relative; background: #26302c; overflow: hidden; min-width: 0; min-height: 0; }
+.rs-two { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #1a1f2a; }
+.rs-two > div { position: relative; background: #252b38; overflow: hidden; min-width: 0; min-height: 0; }
 .rs-two video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 /* 剛剛錄的那一段和管它的四顆按鈕在同一個框裡 */
 .vp:has(> .vp-cap > .rs-acts) { gap: 0; background: var(--surface); box-shadow: 0 0 0 1px var(--line); border-radius: var(--radius); overflow: hidden; }
 .vp:has(> .vp-cap > .rs-acts) > .vp-stage { border-radius: 0; }
 .vp:has(> .vp-cap > .rs-acts) > .vp-cap { padding: .5rem .6rem; }
-body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 .rs-acts { display: flex; align-items: center; gap: .6rem; width: 100%; flex-wrap: nowrap; }
 .rs-acts .sp { flex: 1; }
 .rs-acts .btn { min-height: 3rem; padding: .4rem 1rem; font-size: 1.05rem; white-space: nowrap; }
@@ -1018,12 +1025,14 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 .wr-rest { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; margin-top: .6rem; color: var(--rest-ink); }
 .wr-rest > span { font-size: 1.25rem; font-weight: 700; }
 .wr-rest > b { font-size: clamp(2.4rem, 6vh, 3.4rem); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
+.wr-rest > .fr-adj { align-self: center; width: 2.75rem; height: 2.75rem; }
+.wr-rest > b + .fr-adj { margin-left: auto; }
 .wr-rest > .rest-bar { flex: 1 1 100%; }
 /* 完成頁：今天的心得（左邊錄影、右邊打字） */
 .rs-refl { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: stretch; }
 .rs-refl textarea { min-height: 100%; height: 100%; }
-.rs-refl-cam { position: relative; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden; background: #26302c; display: grid; place-items: center; }
-.rs-refl-cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #26302c; }
+.rs-refl-cam { position: relative; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden; background: #252b38; display: grid; place-items: center; }
+.rs-refl-cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #252b38; }
 .rs-refl-cam > .btn { position: relative; z-index: 1; background: var(--danger); border-color: var(--danger); color: #fff; font-size: 1.15rem; min-height: 3.4rem; padding: .5rem 1.3rem; }
 .rs-refl-cam > .btn .ic { width: 24px; height: 24px; }
 .rs-refl-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
@@ -1040,11 +1049,11 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
   .tr-rest .rest-card { padding: .6rem .85rem; gap: .3rem .8rem; }
   .rest-card .stepper { --sb: 2.5rem; }
   .tr-links > .tr-back1 { order: -1; }   /* 「回到上一步」跟短的「多休息 15 秒」同一排 */
-  .tr:not(.cam):has(.rs-pin .rest-card) .tr-split { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .6rem; padding-top: 0; padding-bottom: .4rem; }
-  .tr:not(.cam):has(.rs-pin .rest-card) .tr-media { flex: 1 1 auto; }
-  .tr:not(.cam):has(.rs-pin .rest-card) .tr-media > .vp { flex: 1 1 auto; display: flex; flex-direction: column; }
-  .tr:not(.cam):has(.rs-pin .rest-card) .vp-stage { flex: 1 1 6rem; min-height: 6rem; max-height: none; width: 100%; aspect-ratio: auto; }
-  .tr:not(.cam):has(.rs-pin .rest-card) .tr-panel { flex: 0 0 auto; gap: .3rem; }
+  .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-split { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .6rem; padding-top: 0; padding-bottom: .4rem; }
+  .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-media { flex: 1 1 auto; }
+  .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-media > .vp { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .vp-stage { flex: 1 1 6rem; min-height: 6rem; max-height: none; width: 100%; aspect-ratio: auto; }
+  .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-panel { flex: 0 0 auto; gap: .3rem; }
   .rs-top:has(.rest-card) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem .75rem; }
   .rs-top:has(.rest-card) > :is(.fr-name, .rest-card, .rest-bar) { grid-column: 1 / -1; }
   .rs-top:has(.rest-card) > .rs-sp { display: none; }
@@ -1079,7 +1088,7 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 .rvid-mark { position: absolute; right: -.3rem; bottom: -.3rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--page); }
 .rvid-mark .ic { width: 15px; height: 15px; }
 .rrefl { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .6rem .7rem; border-radius: .9rem; background: var(--surface); border: 1px solid var(--line); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.rrefl-th { position: relative; flex: 0 0 auto; width: 8.5rem; aspect-ratio: 16 / 9; border-radius: .6rem; overflow: hidden; background: #26302c; display: grid; place-items: center; }
+.rrefl-th { position: relative; flex: 0 0 auto; width: 8.5rem; aspect-ratio: 16 / 9; border-radius: .6rem; overflow: hidden; background: #252b38; display: grid; place-items: center; }
 .rrefl-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .rrefl-th .pl { position: relative; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; color: var(--ink); }
 .rrefl-th .pl .ic { margin-left: 3px; }
@@ -1092,7 +1101,7 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 .nt-k { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-dark); }
 .nt-k .ic { width: 18px; height: 18px; }
 .nt-text { font-size: 1.12rem; line-height: 1.6; white-space: pre-line; margin: 0; overflow-wrap: anywhere; }
-.nt-th { position: relative; width: 11rem; aspect-ratio: 16 / 9; border-radius: .7rem; background: #26302c; display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; border: 0; padding: 0; cursor: pointer; }
+.nt-th { position: relative; width: 11rem; aspect-ratio: 16 / 9; border-radius: .7rem; background: #252b38; display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; border: 0; padding: 0; cursor: pointer; }
 .nt-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .cv-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .2rem; }
 .cv-btns > :only-child { grid-column: 1 / -1; }
@@ -1195,22 +1204,22 @@ body.rest-mode .vp:has(> .vp-cap > .rs-acts) { background: #fff; }
 }
 /* ---------- 新手導覽：暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡 ---------- */
 .tour-root { position: fixed; inset: 0; z-index: 5000; pointer-events: none; }
-.tour-dim { position: fixed; inset: 0; background: rgba(15,23,20,.62); pointer-events: auto; }
+.tour-dim { position: fixed; inset: 0; background: rgba(15,20,32,.62); pointer-events: auto; }
 .tour-blk { position: fixed; pointer-events: auto; }
-.tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(255,255,255,.22), 0 0 0 9999px rgba(15,23,20,.62); pointer-events: none; }
-.tour-bub { position: fixed; box-sizing: border-box; background: #fff; color: #17211d; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.28); padding: 16px 18px 12px; width: max-content; max-width: min(400px, calc(100vw - 24px)); font-size: 18px; line-height: 1.5; text-align: left; letter-spacing: normal; pointer-events: auto; }
+.tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(255,255,255,.22), 0 0 0 9999px rgba(15,20,32,.62); pointer-events: none; }
+.tour-bub { position: fixed; box-sizing: border-box; background: #fff; color: #141b2b; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.28); padding: 16px 18px 12px; width: max-content; max-width: min(400px, calc(100vw - 24px)); font-size: 18px; line-height: 1.5; text-align: left; letter-spacing: normal; pointer-events: auto; }
 .tour-bub.c { left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: min(540px, calc(100vw - 32px)); padding: 22px 24px 16px; }
 .tour-t { margin: 0 0 14px; font-weight: 700; font-size: inherit; line-height: 1.5; text-wrap: pretty; }
 .tour-bub.c .tour-t { font-size: 20px; }
 .tour-row { display: flex; align-items: center; gap: 10px; }
 .tour-sp { flex: 1; }
 .tour-dots { display: flex; gap: 6px; align-items: center; }
-.tour-dots i { display: block; width: 8px; height: 8px; border-radius: 4px; background: #d9ddd3; }
-.tour-dots i.done { background: #9cc7bb; }
-.tour-dots i.on { width: 20px; background: #0f6b58; }
-.tour-skip { background: none; border: 0; color: #55615b; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; margin: 0; cursor: pointer; min-height: 0; }
-.tour-b { font: inherit; font-size: 16px; font-weight: 700; border-radius: 10px; padding: 8px 16px; min-height: 42px; cursor: pointer; border: 1.5px solid #0f6b58; background: #fff; color: #0f6b58; margin: 0; white-space: nowrap; }
-.tour-b.p { background: #0f6b58; color: #fff; }
+.tour-dots i { display: block; width: 8px; height: 8px; border-radius: 4px; background: #d6dbe4; }
+.tour-dots i.done { background: #a3b8e8; }
+.tour-dots i.on { width: 20px; background: #1f4fbf; }
+.tour-skip { background: none; border: 0; color: #525b6b; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; margin: 0; cursor: pointer; min-height: 0; }
+.tour-b { font: inherit; font-size: 16px; font-weight: 700; border-radius: 10px; padding: 8px 16px; min-height: 42px; cursor: pointer; border: 1.5px solid #1f4fbf; background: #fff; color: #1f4fbf; margin: 0; white-space: nowrap; }
+.tour-b.p { background: #1f4fbf; color: #fff; }
 .tour-arrow { position: absolute; display: block; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
 @media (max-width: 700px) {
   .tour-bub { max-width: calc(100vw - 32px); font-size: 16px; padding: 14px 16px 10px; }
@@ -1281,7 +1290,7 @@ button.rwdot { cursor: pointer; }
 .rcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, 2.7rem); gap: .42rem; width: 100%; max-width: 25rem; }
 .rcal-wd { text-align: center; font-size: .82rem; font-weight: 700; color: var(--ink-2); }
 .rcal-d { height: 2.7rem; border-radius: .65rem; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.rcal-d.future { color: #7b857f; }
+.rcal-d.future { color: #626b7c; }
 button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; cursor: pointer; }
 .rcal-d.today { box-shadow: 0 0 0 3px var(--page), 0 0 0 5px var(--ink); }
 .rpick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
@@ -1390,7 +1399,7 @@ button.fam-card:hover { border-color: var(--ink); }
 .fam-n { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fam-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
 /* 教練看學生的卡片：這一週下面「今天排了什麼」（D55）；沒排是虛線框 */
-.fam-plan { display: flex; flex-direction: column; gap: .15rem; padding: .6rem .75rem; border-radius: .6rem; background: var(--soft, #f2f4f3); border: 1px solid transparent; }
+.fam-plan { display: flex; flex-direction: column; gap: .15rem; padding: .6rem .75rem; border-radius: .6rem; background: var(--soft, #f2f4f8); border: 1px solid transparent; }
 .fam-plan b { font-size: 1rem; }
 .fam-plan span { color: var(--ink-2); font-size: .92rem; }
 .fam-plan.none { background: transparent; border: 1px dashed var(--line); }
@@ -1438,7 +1447,7 @@ button.rstack:hover .rpile-c.c1 { filter: brightness(1.12); }
 .rsess-sub .rpitem:first-child { border-top: 1px solid var(--line); }
 /* Garmin 匯入的那一次：手錶記的時間、心率、熱量（一行，前面是那一種運動的藍色圖示）；未辨識的動作旁邊的「改名稱」 */
 .rlogact { display: flex; align-items: center; gap: .4rem; }   /* 字太長的時候在自己那一格裡換行，圖示留在左邊 */
-.rlogact > svg.ic { flex: 0 0 auto; color: var(--seq-4); }
+.rlogact > svg.ic { flex: 0 0 auto; color: var(--act); }
 .rlogact .rbest-mark { display: inline-flex; vertical-align: -.12rem; margin-left: .35rem; color: var(--ink); }
 .rn-b { gap: .3rem; flex: 0 0 auto; }
 .rn-also { display: flex; flex-direction: column; gap: .45rem; }
@@ -1450,8 +1459,8 @@ button.rstack:hover .rpile-c.c1 { filter: brightness(1.12); }
 .rset > span { color: var(--ink-2); }
 .rset > b { font-size: 1.2rem; }
 /* 課表以外的運動（跑步、單車、游泳…）：每日那一頁的球、那一天清單裡的那一列、右邊那一欄的每一列數字。
-   球是藍色的、裡面是那一種運動的圖示（課表裡的動作是綠色打勾） */
-.rdot.ract, .rpdot.ract { background: var(--seq-4); }
+   球是青綠色的、裡面是那一種運動的圖示（課表裡的動作是藍色打勾） */
+.rdot.ract, .rpdot.ract { background: var(--act); }
 .ract-it b { overflow-wrap: anywhere; }
 button.rpitem { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; }
@@ -1467,7 +1476,7 @@ button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; 
 .rbest { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; max-width: 44rem; }
 .rbest-g { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .8rem .4rem; }
 .rbest-h { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 2.6rem; padding: 0 .5rem .5rem; border-bottom: 2px solid var(--ink); }
-.rbest-h > i { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--seq-4); color: #fff; }
+.rbest-h > i { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--act); color: #fff; }
 .rbest-h > i.ex { background: var(--primary); }
 .rbest-h > h2 { font-size: 1.25rem; line-height: 1.2; }
 .rbest-h .help-b { width: 1.9rem; height: 1.9rem; border-width: 1.5px; font-size: 1.05rem; }
@@ -1547,7 +1556,7 @@ button.rpitem:hover b { text-decoration: underline; text-underline-offset: 3px; 
 /* 運動類型：一類一列（跟肌群右邊那一欄同樣子），左邊一個小圖示 */
 .rnav > .rtypes { flex: 1 1 0; min-width: 0; align-self: stretch; justify-content: center; }
 .rty-ic { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; margin-right: .5rem; border-radius: 50%; background: var(--primary); color: #fff; vertical-align: -.35rem; }
-.rty-ic.ract { background: var(--seq-4); }
+.rty-ic.ract { background: var(--act); }
 .rtypes-none { text-align: center; }
 /* 一類一列要矮：組數、次數寫在名稱旁邊（不另外一行），七、八類也放得進圖的格子（跟人形圖一樣高），整頁不會變長 */
 .rtypes > .mrow { gap: .3rem; padding: .4rem .5rem; }
@@ -1789,7 +1798,7 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
   .aip-plan-h { flex-direction: column; align-items: flex-start; gap: .3rem; }
 }
 .ai-conn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
-.ai-status { padding: .6rem .85rem; border-radius: .65rem; background: #e6e9e1; }
+.ai-status { padding: .6rem .85rem; border-radius: .65rem; background: #e4e8f0; }
 .ai-status.ok { background: var(--good-soft); color: var(--good); font-weight: 600; }
 .ai-status.err { background: var(--warn-soft); color: var(--warn-ink); }
 .ai-wait { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 2.2rem 0; text-align: center; }
@@ -1863,14 +1872,14 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
 .hx-thumb.illus img { position: absolute; inset: 0; object-fit: contain; }
 /* 訓練計劃上，課表以外那天做的運動（D28 A）：一次一列，圖示代替縮圖；心率放在組數那一格，最後是「看紀錄」 */
 .hx-thumb.hx-ic { background: var(--primary); }
-.hx-thumb.hx-ic.act { background: var(--seq-4); }
+.hx-thumb.hx-ic.act { background: var(--act); }
 .hx-hr { font-size: .95rem; color: var(--ink-2); white-space: nowrap; }
 .illus2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .illus2 img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: .75rem; }
 .vp-illus { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: #fff; }
 .vp-illus-imgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; min-height: 0; }
 .vp-illus-imgs img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.vp-illus-cap { padding: .4rem .9rem; background: #e3e6de; color: var(--ink); font-size: .9rem; text-align: center; }
+.vp-illus-cap { padding: .4rem .9rem; background: #e0e5ed; color: var(--ink); font-size: .9rem; text-align: center; }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .6rem; max-height: 52vh; overflow: auto; padding: 2px; }
 .pick-it { display: flex; flex-direction: column; gap: .25rem; padding: 0 0 .5rem; border: 2px solid var(--line); border-radius: .8rem; background: var(--surface); text-align: left; cursor: pointer; overflow: hidden; }
 .pick-it:hover { border-color: var(--ink); }
@@ -1906,7 +1915,7 @@ body.modal-open { overflow: hidden; }
 .toast.err { background: var(--danger); }
 .toast.out { opacity: 0; transform: translateY(.5rem); }
 .toast-undo { display: flex; align-items: center; gap: 1rem; padding-right: .5rem; }
-.toast-act { pointer-events: auto; border: 0; background: transparent; color: #9ee6c8; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; min-height: 2.75rem; padding: .3rem .7rem; cursor: pointer; border-radius: .5rem; }
+.toast-act { pointer-events: auto; border: 0; background: transparent; color: #a9c4ff; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; min-height: 2.75rem; padding: .3rem .7rem; cursor: pointer; border-radius: .5rem; }
 .toast-act:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .nd-in { width: min(34rem, 100%); }
 .nd-check { display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; }
@@ -1926,7 +1935,7 @@ body.modal-open { overflow: hidden; }
 @media print { #topbar, #acctbar, .btn, .filter-row { display: none !important; } body { background: #fff; } #main { margin: 0 auto; } }
 /* 運動遊戲：遊戲頁的卡片、玩的時候整個畫面是鏡頭（前鏡頭左右相反），上面疊分數、時間、換鏡頭和結束 */
 body.in-game { overflow: hidden; }
-.gm-art { height: 8.5rem; border-radius: .8rem; position: relative; overflow: hidden; background: linear-gradient(#2c3a35, #1d2622); }
+.gm-art { height: 8.5rem; border-radius: .8rem; position: relative; overflow: hidden; background: linear-gradient(#2a3348, #1b2130); }
 .gm-art-n { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.6rem; font-weight: 900; color: #fff; }
 .gm-bal { position: absolute; border-radius: 50% 50% 48% 48%; box-shadow: inset -10px -12px 0 rgba(0,0,0,.18); }
 .gm-bal::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 60%; background: rgba(255,255,255,.6); }
@@ -1940,7 +1949,7 @@ body.in-game { overflow: hidden; }
 .gm-sel[style*="--n:2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gm-sels { display: flex; flex-direction: column; gap: .5rem; }
 .gm-art-n small { font-size: 1rem; font-weight: 700; margin-left: .3rem; opacity: .8; }
-.gm.motion { background: radial-gradient(circle at 50% 40%, #24332d, #0e1411); }
+.gm.motion { background: radial-gradient(circle at 50% 40%, #232c42, #0d111a); }
 .gm.motion .gm-v, .gm.motion .gm-cv { display: none; }
 .gm-jog { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .3rem; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
 .gm-jog b { font-size: clamp(5rem, 18vw, 10rem); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -1980,7 +1989,7 @@ body.in-game { overflow: hidden; }
 .gm-foot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; padding: 1rem 1.2rem 1.4rem; max-width: 42rem; margin: 0 auto; }
 .gm-foot.one { grid-template-columns: 1fr; }
 .gm-foot .big-btn { min-height: 4rem; font-size: 1.35rem; }
-.gm-res { position: absolute; inset: 0; background: rgba(10,14,12,.72); display: grid; place-items: center; padding: 1rem; }
+.gm-res { position: absolute; inset: 0; background: rgba(10,13,20,.72); display: grid; place-items: center; padding: 1rem; }
 .gm-card { background: var(--surface); color: var(--ink); border-radius: 1.4rem; padding: 1.6rem 1.6rem 1.4rem; width: min(100%, 30rem); display: flex; flex-direction: column; gap: 1rem; font-weight: 500; }
 .gm-card h2 { font-size: 1.25rem; color: var(--ink-2); font-weight: 700; }
 .gm-card .sc { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
@@ -2122,7 +2131,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .bdd { display: none; position: relative; }
 .bdd-btn { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.6rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: .85rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.15rem; font-weight: 800; text-align: left; cursor: pointer; }
 .bdd-btn .grow, .bdd-list .grow { flex: 1 1 auto; }
-.bdd-list { display: none; position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + .35rem); margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: .85rem; box-shadow: 0 12px 30px rgba(23, 33, 29, .18); }
+.bdd-list { display: none; position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + .35rem); margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: .85rem; box-shadow: 0 12px 30px rgba(20, 27, 43, .18); }
 .bdd.open .bdd-list { display: block; }
 .bdd-list button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.2rem; padding: 0 .8rem; border: 0; border-radius: .6rem; background: transparent; color: var(--ink); font: inherit; font-size: 1.08rem; font-weight: 700; text-align: left; cursor: pointer; }
 .bdd-list button.on { background: var(--primary-soft); color: var(--primary-dark); }
@@ -2152,7 +2161,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .flinks { margin-top: 1rem; display: flex; align-items: center; gap: .5rem 1.3rem; flex-wrap: wrap; }
 .fmedia { position: relative; margin: 0; border-radius: .8rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 10; background: var(--page); }
 .fmedia video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--page); }
-.fplay { position: absolute; left: .8rem; bottom: .8rem; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; padding: 0; border: 0; border-radius: 999px; background: rgba(23, 33, 29, .82); color: #fff; cursor: pointer; }
+.fplay { position: absolute; left: .8rem; bottom: .8rem; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; padding: 0; border: 0; border-radius: 999px; background: rgba(20, 27, 43, .82); color: #fff; cursor: pointer; }
 .fplay:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
 .fmedia.noclip { display: grid; place-items: center; color: var(--line-strong); }
 .fextra { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 2.4rem; }
@@ -2301,27 +2310,27 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
   .lcta-acts .btn { width: 100%; }
 }
 /* ---------- YouTube：示範影片、跟著影片做（按了播放才載入；不能在這裡播就換成「到 YouTube 看」，框的大小不變） ---------- */
-.yt { position: relative; aspect-ratio: 16 / 9; border-radius: 1.25rem; overflow: hidden; background: #1f2624; color: #fff; display: grid; min-width: 0; container-type: inline-size; }
+.yt { position: relative; aspect-ratio: 16 / 9; border-radius: 1.25rem; overflow: hidden; background: #1e232e; color: #fff; display: grid; min-width: 0; container-type: inline-size; }
 .vp-stage > .yt, .rs-two .yt { aspect-ratio: auto; border-radius: 0; min-height: 0; }   /* 在影片框裡：照框的大小 */
 .rs-two .yt { position: absolute; inset: 0; }
 .yt-poster { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; border: 0; padding: 0; margin: 0; background: transparent; color: #fff; cursor: pointer; font: inherit; }
 .yt-play { width: 4.4rem; height: 4.4rem; border-radius: 50%; border: 3px solid #fff; background: rgba(255,255,255,.12); display: grid; place-items: center; padding-left: .2rem; }
 .yt-poster:hover .yt-play, .yt-poster:focus-visible .yt-play { background: rgba(255,255,255,.26); }
 .yt-cap { position: absolute; left: 1rem; bottom: .8rem; font-size: .95rem; color: rgba(255,255,255,.92); }
-.yt-frame, .yt-wait { display: block; width: 100%; height: 100%; border: 0; background: #1f2624; }
+.yt-frame, .yt-wait { display: block; width: 100%; height: 100%; border: 0; background: #1e232e; }
 .yt.bad { background: #fff; color: var(--ink); grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
 .yt-bad { display: flex; align-items: center; gap: .6rem; margin: .8rem; padding: .5rem .6rem .5rem 1rem; border: 2px solid var(--warn); border-radius: .9rem; background: var(--warn-soft); color: var(--warn-ink); }
 .yt-bad b { flex: 1 1 auto; min-width: 0; }
 .yt-bad .btn { flex: none; }
 .yt-fb { min-height: 0; display: grid; }
 .yt-fb > .illus2 { align-content: center; padding: 0 .8rem .8rem; }
-.yt.bad.solo { background: #1f2624; color: #fff; grid-template-rows: none; place-items: center; }   /* 沒有示意照片可以換（跟著影片做）：框裡一句話和「到 YouTube 看」 */
+.yt.bad.solo { background: #1e232e; color: #fff; grid-template-rows: none; place-items: center; }   /* 沒有示意照片可以換（跟著影片做）：框裡一句話和「到 YouTube 看」 */
 .yt.bad.solo .yt-bad { flex-direction: column; text-align: center; border: 0; background: none; color: #fff; gap: .9rem; font-size: 1.2rem; }
 .yt.bad.solo .yt-bad .btn { background: #fff; }
 .yt-title { display: flex; flex-wrap: wrap; gap: .2rem .7rem; align-items: baseline; }
 .yt-under { display: flex; justify-content: flex-end; }
 .yt-under .rlink { min-height: 2.2rem; font-size: 1rem; }
-.thumb.yt-th, .hx-thumb.yt-th { background: #1f2624; color: #fff; }
+.thumb.yt-th, .hx-thumb.yt-th { background: #1e232e; color: #fff; }
 /* 連結的對話框 */
 .yt-err { display: flex; align-items: center; gap: .55rem; padding: .7rem 1rem; border: 2px solid var(--warn); border-radius: .9rem; background: var(--warn-soft); color: var(--warn-ink); font-weight: 700; }
 .yt-err[hidden] { display: none; }
@@ -2507,7 +2516,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-card:hover { border-color: var(--accent); }
 .rl-card .nt-th { width: 3.6rem; height: 4.8rem; flex: none; }
 .rl-card-t { display: flex; flex-direction: column; gap: .15rem; }
-.rl-frame { position: relative; aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #101512; container-type: inline-size; }
+.rl-frame { position: relative; aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #10131b; container-type: inline-size; }
 .rl-frame > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(.55); transform: scale(1.2); }
 .rl-frame > .fg, .rl-frame > canvas, .rl-frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .rl-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
@@ -2520,9 +2529,9 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0 .8rem; }
 .rl-sets .btn { display: flex; flex-direction: column; gap: .1rem; padding: .45rem .3rem; min-height: 0; line-height: 1.2; }
 .rl-sets .btn .s { font-size: .82rem; font-weight: 600; opacity: .85; }
-.rl-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #101512; touch-action: none; }
+.rl-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #10131b; touch-action: none; }
 .rl-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rl-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,244,239,.62); pointer-events: none; }
+.rl-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,245,249,.62); pointer-events: none; }
 .rl-win::before, .rl-win::after { content: ''; position: absolute; top: 50%; width: .4rem; height: 1.6rem; margin-top: -.8rem; border-radius: .2rem; background: var(--primary); }
 .rl-win::before { left: -.38rem; } .rl-win::after { right: -.38rem; }
 .rl-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
@@ -4004,8 +4013,6 @@ en: {
 "{min} 分鐘": "{min} min",
 "跳過這個": "Skip this",
 "加筆記": "Add a note",
-"說一句": "Say something",
-"寫一句": "Write something",
 "{0}｜{name}": "{0} | {name}",
 "{name}｜文字說明": "{name} | instructions",
 "（沒有文字說明）": "(No instructions)",
@@ -4031,29 +4038,26 @@ en: {
 "和示範比": "Compare with the demo",
 "和上次比": "Compare with last time",
 "刪掉": "Delete",
-"留下了": "Kept",
-"留下": "Keep",
 "刪掉剛剛錄的這一段？": "Delete the clip you just recorded?",
 "刪掉之後就找不回來了。": "Once deleted, it can't be recovered.",
 "已經刪掉了": "Deleted",
 "不等了，": "Don't wait, ",
-"第 {n} 組做完了，休息一下": "Set {n} done. Take a rest",
 "鏡頭數到這一組做了": "The camera counted",
 "剛剛這一組做了": "The set you just did",
-"多休息 15 秒": "Rest 15 s more",
 "剩下的不做了，結束這個動作": "Skip the rest; finish this exercise",
-"{0}　{name}": "{0} · {name}",
+"少休息 15 秒": "Rest 15 s less",
+"多休息 15 秒": "Rest 15 s more",
 "還沒有名稱": "No name yet",
 "改動作名稱": "Change exercise",
 "再做一組": "Another set",
 "再一組{name}": "Another set of {name}",
 "換下一個動作": "Next exercise",
-"少休息 15 秒": "Rest 15 s less",
 "{name}｜每一組做了多少": "{name} | what you did in each set",
 "再多做一組": "One more set",
 "下一個動作": "Next exercise",
 "完成今天的訓練": "Finish today's workout",
 "修改這幾組": "Edit these sets",
+"{0}　{name}": "{0} · {name}",
 "第一邊": "First side",
 "換邊，準備": "Switch sides, get ready",
 "第二邊": "Second side",
@@ -4224,7 +4228,7 @@ en: {
 "前一個月": "The month before",
 "運動了 {nPrev} 天": "active on {nPrev} days",
 "{date}，有運動，看這一天做了什麼": "{date}, active; see what you did that day",
-"綠色是有運動的日子。": "Green days are days you exercised.",
+"藍色是有運動的日子。": "Blue days are days you exercised.",
 "今年": "This year",
 "{y} 年": "{y}",
 "{L}運動了 {n} 天": "{L}: active on {n} days",
@@ -4237,7 +4241,7 @@ en: {
 "{days} 天": "{days} days",
 "{month}，運動了 {days} 天，看這個月做了什麼": "{month}, active on {days} days; see what you did that month",
 "{month}，{1}": "{month}, {1}",
-"一格是一天，綠色是有運動的日子。": "Each square is a day; green days are days you exercised.",
+"一格是一天，藍色是有運動的日子。": "Each square is a day; blue days are days you exercised.",
 "點一個月，看那個月做了什麼。": "Tap a month to see what you did that month.",
 "沒有": "No",
 "訓練 {logs} 次": "{logs} workouts",
@@ -4631,7 +4635,6 @@ en: {
 "正在錄。": "Recording.",
 "慢慢吸氣、慢慢吐氣，時間到會有哨聲。": "Breathe in slowly, breathe out slowly; a whistle sounds when time's up.",
 "時間到了，按「做完這一組」。": "Time's up. Press \"Finish this set\".",
-"這是剛剛錄的。要留下就按「留下」。": "This is what you just recorded. To keep it, press \"Keep\".",
 "按「下一個動作」。": "Press \"Next exercise\".",
 "按「完成今天的訓練」。": "Press \"Finish today's workout\".",
 "做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。": "Afterwards you can record a reflection about how today felt. To skip, press \"Next\".",
@@ -6339,8 +6342,6 @@ ja: {
 "{min} 分鐘": "{min} 分",
 "跳過這個": "これをスキップ",
 "加筆記": "メモを追加",
-"說一句": "ひとこと話す",
-"寫一句": "ひとこと書く",
 "{0}｜{name}": "{0}｜{name}",
 "{name}｜文字說明": "{name}｜説明",
 "（沒有文字說明）": "（説明はありません）",
@@ -6366,29 +6367,26 @@ ja: {
 "和示範比": "お手本と比べる",
 "和上次比": "前回と比べる",
 "刪掉": "削除",
-"留下了": "残しました",
-"留下": "残す",
 "刪掉剛剛錄的這一段？": "今撮った動画を削除しますか？",
 "刪掉之後就找不回來了。": "削除すると元に戻せません。",
 "已經刪掉了": "削除しました",
 "不等了，": "待たずに",
-"第 {n} 組做完了，休息一下": "{n} セット目が終わりました。ひと休みしましょう",
 "鏡頭數到這一組做了": "カメラが数えたセット",
 "剛剛這一組做了": "今やったセット",
-"多休息 15 秒": "あと 15 秒休む",
 "剩下的不做了，結束這個動作": "残りはやらずに、この動作を終える",
-"{0}　{name}": "{0}　{name}",
+"少休息 15 秒": "休憩を 15 秒短く",
+"多休息 15 秒": "あと 15 秒休む",
 "還沒有名稱": "名前はまだありません",
 "改動作名稱": "動作を変える",
 "再做一組": "もう 1 セット",
 "再一組{name}": "{name}をもう 1 セット",
 "換下一個動作": "次の動作へ",
-"少休息 15 秒": "休憩を 15 秒短く",
 "{name}｜每一組做了多少": "{name}｜各セットでやった量",
 "再多做一組": "もう 1 セット",
 "下一個動作": "次の動作",
 "完成今天的訓練": "今日のトレーニングを終える",
 "修改這幾組": "このセットを直す",
+"{0}　{name}": "{0}　{name}",
 "第一邊": "片側目",
 "換邊，準備": "反対側へ、準備",
 "第二邊": "反対側",
@@ -6559,7 +6557,7 @@ ja: {
 "前一個月": "前の月",
 "運動了 {nPrev} 天": "{nPrev} 日運動しました",
 "{date}，有運動，看這一天做了什麼": "{date}、運動あり。この日にやったことを見る",
-"綠色是有運動的日子。": "緑の日が運動した日です。",
+"藍色是有運動的日子。": "青い日が運動した日です。",
 "今年": "今年",
 "{y} 年": "{y} 年",
 "{L}運動了 {n} 天": "{L}は {n} 日運動しました",
@@ -6572,7 +6570,7 @@ ja: {
 "{days} 天": "{days} 日",
 "{month}，運動了 {days} 天，看這個月做了什麼": "{month}、{days} 日運動。この月にやったことを見る",
 "{month}，{1}": "{month}、{1}",
-"一格是一天，綠色是有運動的日子。": "1 マスが 1 日で、緑が運動した日です。",
+"一格是一天，藍色是有運動的日子。": "1 マスが 1 日で、青が運動した日です。",
 "點一個月，看那個月做了什麼。": "月を押すと、その月にやったことが見られます。",
 "沒有": "なし",
 "訓練 {logs} 次": "トレーニング {logs} 回",
@@ -6966,7 +6964,6 @@ ja: {
 "正在錄。": "録画中です。",
 "慢慢吸氣、慢慢吐氣，時間到會有哨聲。": "ゆっくり吸って、ゆっくり吐きます。時間になると笛が鳴ります。",
 "時間到了，按「做完這一組」。": "時間です。「このセットを終える」を押してください。",
-"這是剛剛錄的。要留下就按「留下」。": "今撮った動画です。残すなら「残す」を押してください。",
 "按「下一個動作」。": "「次の動作」を押してください。",
 "按「完成今天的訓練」。": "「今日のトレーニングを終える」を押してください。",
 "做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。": "終わったら、今日の感じをふりかえりとして撮れます。撮らないなら「次へ」を押してください。",
@@ -11356,7 +11353,7 @@ function probeVideo(blob) {
   });
 }
 /* =====================================================================
-   當日影片（D51）：那一天每個有影片的動作挑一段（預設最重的那一組、影片中間 4 秒，可以換組、拖綠框），
+   當日影片（D51）：那一天每個有影片的動作挑一段（預設最重的那一組、影片中間 4 秒，可以換組、拖藍框），
    串成一支直式短片：片頭是日期和那一天做了什麼，每段上面是動作名稱、下面是第幾組和重量 × 下數（保持個人最佳的多一個黃標），片尾是總量。
    全部在這台裝置上做：影片照時間放到畫布上，畫布再錄成影片（MediaRecorder，跟錄影一樣的格式），不上傳、不經過伺服器。
    ===================================================================== */
@@ -11394,7 +11391,7 @@ function reelItems(date, who = null, lite = false) {
       vids.push({ v: { id: c.id, thumb: c.thumb, durationSec: c.durationSec, recordedAt: c.at }, n: c.set && c.set <= it.sets.length ? c.set - 1 : null, url: cvApi(c.stu, c.id), by: c.fromName });
     }
     if (lite) return [{ it }];
-    const photo = !vids.length;   // 沒有影片：用示意照片（沒有照片就是一張綠底的字卡），字幕一樣
+    const photo = !vids.length;   // 沒有影片：用示意照片（沒有照片就是一張藍底的字卡），字幕一樣
     if (photo) { const ex = src.exercises.get(it.exerciseId) || it; vids.push({ v: { id: 'pic', thumb: illusSrcs(ex)[0] || null }, n: null, photo: true }); }
     const wait = photo && who && src.videos.wait ? [...it.sets.map(x => x.videoId), ...(it.videoIds || [])].some(id => id && src.videos.wait.has(id)) : false;   // 他錄了，但還沒傳上雲端
     vids.sort((a, b) => (a.n == null ? 1e9 : a.n) - (b.n == null ? 1e9 : b.n) || String(a.v.recordedAt).localeCompare(String(b.v.recordedAt)));
@@ -11495,7 +11492,7 @@ function reelCapDraw(ctx, cap) {
 }
 function reelCard(ctx, kind, info) {
   const W = REEL.w, H = REEL.h, g = ctx.createLinearGradient(0, 0, W * .6, H);
-  g.addColorStop(0, '#0f6b58'); g.addColorStop(1, '#0a4f41'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  g.addColorStop(0, '#1f4fbf'); g.addColorStop(1, '#163a8f'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (kind === 'plain') return;
   if (kind === 'head') {
     ctx.font = `900 96px ${reelFont()}`; let px = 96; while (px > 48 && ctx.measureText(info.date).width > W * .86) { px -= 4; ctx.font = `900 ${px}px ${reelFont()}`; }
@@ -16551,7 +16548,7 @@ function viewExercise(root, id) {
   }
   function howCard() {
     const edit = () => openExerciseEdit(ex, refresh);
-    /* 分段（借鏡 Iron Log）：發力方向、說明、目標肌群（第一個是主要的，綠色）、動作要點（有編號）、常見錯誤、呼吸、器材。沒有的那一段不顯示；可以自己按「改」寫，或讓 AI 用連接器補（set_exercise_guide） */
+    /* 分段（借鏡 Iron Log）：發力方向、說明、目標肌群（第一個是主要的，藍色）、動作要點（有編號）、常見錯誤、呼吸、器材。沒有的那一段不顯示；可以自己按「改」寫，或讓 AI 用連接器補（set_exercise_guide） */
     const cues = (ex.cues || []).filter(Boolean), mist = (ex.mistakes || []).filter(Boolean), parts = (ex.bodyParts || []).filter(Boolean);
     const has = !!(ex.description || cues.length || ex.equipment || ex.force || mist.length || ex.breathing);
     return h('section', { class: 'card ex-how' },
@@ -17237,21 +17234,16 @@ function viewTrain(root, logId) {
       tn ? h('div', { class: 'nt-sn' }, noteK('text'), h('div', null, h('span', { class: 'nt-sd' }, mdZh(tn.date)), h('p', null, tn.text))) : null,
       vn ? h('div', { class: 'nt-sv' }, noteK('voice'), h('div', { class: 'nt-svb' }, h('span', { class: 'nt-sd' }, mdZh(vn.recordedAt)), voiceOf(vn))) : null);
   }
-  /* 組間休息、做完了：「說一句」（錄聲音）、「寫一句」（這個動作這一次的文字筆記，就是紀錄裡的備註）。說過了就換成剛剛說的那一段 */
+  /* 組間休息、做完了：一顆「加筆記」，打開可以打字（這個動作這一次的文字筆記，就是紀錄裡的備註），也可以按「用說的」錄聲音。說過了旁邊多剛剛說的那一段 */
   function noteQuick(it, when) {
     const box = h('div', { class: 'nt-quick' });
     const paint = () => {
       const said = canRec(it) ? voicesIn(log.id, it.exerciseId).find(v => v.when === when) : null;
-      if (free) {   // 直接開始：一顆「加筆記」，打開可以打字，也可以按「用說的」
-        setKids(box, said ? [VoiceClip(said.id, said.durationSec, { mini: true }), said.text ? h('span', { class: 'nt-said-t' }, said.text) : null] : null,
-          B('btn-line', [icon('note', 20, 2.5), it.note ? $t('改筆記') : $t('加筆記')], write));
-        return;
-      }
-      setKids(box, said ? [VoiceClip(said.id, said.durationSec, { mini: true }), said.text ? h('span', { class: 'nt-said-t' }, said.text) : null] : canRec(it) ? B('btn-line', [icon('mic', 20, 2.5), $t('說一句')], say) : null,
-        B('btn-line', [icon('note', 20, 2.5), $t('寫一句')], write));
+      setKids(box, said ? [VoiceClip(said.id, said.durationSec, { mini: true }), said.text ? h('span', { class: 'nt-said-t' }, said.text) : null] : null,
+        B('btn-line', [icon('note', 20, 2.5), it.note ? $t('改筆記') : $t('加筆記')], write));
     };
     const write = async () => {
-      const sayToo = free && canRec(it) && !voicesIn(log.id, it.exerciseId).some(v => v.when === when);
+      const sayToo = canRec(it) && !voicesIn(log.id, it.exerciseId).some(v => v.when === when);
       const r = await openTextNote({ title: $t('{0}｜{name}', { 0: it.note ? $t('改筆記') : $t('寫筆記'), name: it.name }), value: it.note || '', canDelete: !!it.note, say: sayToo });
       if (!r) return;
       if (r.say) { say(); return; }
@@ -17296,7 +17288,7 @@ function viewTrain(root, logId) {
     });
   }
 
-  /* ---- 剛剛那一組錄的：做完這一組就存起來（沒按「留下」也留著，等自己刪），休息和做完的時候在影片框裡重播 ---- */
+  /* ---- 剛剛那一組錄的：做完這一組就存起來（留著，等自己刪），休息和做完的時候在影片框裡重播 ---- */
   function catchClip(it, n, take) {
     dropClip();
     const c = clip = { it, n, url: null, id: null, kept: false, cmp: false, slow: false, gone: false, paint: null };
@@ -17326,16 +17318,16 @@ function viewTrain(root, logId) {
   }
   /* 「和上次比」：這個動作在以前的訓練裡錄的，最近的那一段 */
   const prevVid = it => videosOf(it.exerciseId).find(v => v.logId !== log.id) || null;
-  function clipMedia(it, c, compact) {   // compact（直接開始的休息畫面）：框下面不放按鈕，右下角「看影片」開視窗才有（和上次比、慢動作、刪掉）
+  function clipMedia(it, c) {   // 框下面不放按鈕，右下角「看影片」開視窗才有（和上次比、慢動作、刪掉）
     const media = h('div', { class: 'tr-media' });
     if (c.gone) {   // 刪掉了：框裡換回這個動作平常的樣子，右邊不動
       if (!vp) { vp = VideoPanel(exOf(it), { simple: true }); vpFor = it; } else vp.refresh();
       addKids(media, vp.el); return media;
     }
     const stage = h('div', { class: 'vp-stage' }), cap = h('div', { class: 'vp-cap' }), prev = prevVid(it), ex = exOf(it), demo = ytDemo(ex);
-    const vpEl = h('div', { class: 'vp vp-simple' + (compact ? ' vp-compact' : '') }, stage, cap);
+    const vpEl = h('div', { class: 'vp vp-simple vp-compact' }, stage, cap);
     addKids(media, vpEl);
-    if (compact) vpEl.append(h('button', { class: 'rs-open', type: 'button', onclick: () => {
+    vpEl.append(h('button', { class: 'rs-open', type: 'button', onclick: () => {
       vpEl.classList.add('in-modal');
       c.modal = openModal({ title: $t('{name}・第 {n} 組', { name: it.name, n: c.n }), wide: true, body: vpEl, onClose: () => { c.modal = null; vpEl.classList.remove('in-modal'); if (media.isConnected) media.append(vpEl); } });
       vids.forEach(v => v.play().catch(() => {}));
@@ -17368,8 +17360,7 @@ function viewTrain(root, logId) {
       const cmpB = on(B('btn-line', [icon('cols', 20, 2.3), c.cmp ? $t('只看剛剛的') : demo ? $t('和示範比') : $t('和上次比')], () => { c.cmp = !c.cmp; paintStage(); paintActs(); }, { disabled: !prev && !demo }), c.cmp);
       const slowB = on(B('btn-line', [icon('slow', 20, 2.3), $t('慢動作')], () => { c.slow = !c.slow; vids.forEach(v => { v.playbackRate = c.slow ? .5 : 1; }); on(slowB, c.slow); }), c.slow);
       const delB = B('btn-line', [icon('trash', 20, 2.3), $t('刪掉')], async () => { await delClip(it, c); if (c.gone && c.modal) c.modal.close(); }, { disabled: !c.id });
-      const keepB = on(B((c.kept ? 'btn-line' : 'btn-primary') + ' rs-keep', [icon('check', 20, 3), c.kept ? $t('留下了') : $t('留下')], () => { c.kept = true; paintActs(); }, { disabled: !c.id }), c.kept);
-      setKids(cap, h('div', { class: 'rs-acts' }, cmpB, slowB, h('span', { class: 'sp' }), delB, keepB));
+      setKids(cap, h('div', { class: 'rs-acts' }, cmpB, slowB, h('span', { class: 'sp' }), delB));
     };
     c.paint = stageToo => { if (stageToo) paintStage(); paintActs(); };
     paintStage(); paintActs();
@@ -17393,7 +17384,8 @@ function viewTrain(root, logId) {
     if (yp) yp.stop();
     restShort = !!c;
     if (free) { drawFreeRest(it, n); return; }
-    elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了，休息一下', { n }));
+    const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.name));
+    elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了', { n }));
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
     elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet });
@@ -17401,16 +17393,16 @@ function viewTrain(root, logId) {
     const tog = canRec(it) && !two(it) ? recTog(it) : null;
     const row = tog ? h('div', { class: 'rs-row' }, elRestBtn, tog) : elRestBtn;
     const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
+    const numRow = h('div', { class: 'fr-num' }, elRestNum, restAdj(it, -15), restAdj(it, 15));
     const links = h('div', { class: 'tr-links' },
-      B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)),
       B('btn-ghost', $t('剩下的不做了，結束這個動作'), endItemEarly));
-    if (!c) setKids(root, h('div', { class: 'tr' }, topBar($t('{0}　{name}', { 0: where(), name: it.name })),
-      h('div', { class: 'tr-rest' }, elRestTitle, elRestNum, h('div', { class: 'rest-bar' }, elRestBar), card, row, links)));
+    if (!c) setKids(root, h('div', { class: 'tr' }, topBar(where()),
+      h('div', { class: 'tr-rest' }, nameRow, elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar), card, row, links)));
     else {
-      const top = h('div', { class: 'rs-top' }, card, h('div', { class: 'rs-sp' }), elRestTitle, elRestNum, h('div', { class: 'rest-bar' }, elRestBar));
+      const top = h('div', { class: 'rs-top' }, nameRow, card, h('div', { class: 'rs-sp' }), elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar));
       const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, links);
       pinPanel(top, panel);
-      setKids(root, h('div', { class: 'tr' }, topBar($t('{0}　{name}', { 0: where(), name: it.name })), h('div', { class: 'tr-split' }, clipMedia(it, c), panel)));
+      setKids(root, h('div', { class: 'tr' }, topBar(where()), h('div', { class: 'tr-split' }, clipMedia(it, c), panel)));
     }
     paintRec = () => paintTog(it); paintRec();
     wantCam(it);
@@ -17418,6 +17410,7 @@ function viewTrain(root, logId) {
   }
 
   /* 直接開始的休息：上面「深蹲・第 1 組做完了」和倒數，剛剛那一組可以改；下面兩顆一樣寬「再一組深蹲｜換下一個動作」，倒數到了不會自己開始 */
+  function restAdj(it, d) { return h('button', { class: 'fr-adj', type: 'button', 'aria-label': d < 0 ? $t('少休息 15 秒') : $t('多休息 15 秒'), onclick: () => adjRest(it, d) }, icon(d < 0 ? 'minus' : 'plus', 24, 2.6)); }   // 倒數旁邊的減號、加號：一次 15 秒
   function drawFreeRest(it, n) {
     const c = clipOf(it) || (clip && clip.it === it && clip.n === n ? clip : null);
     /* 動作名稱旁邊一支筆：按了從動作清單挑（或自己打）。鏡頭猜到的話做完這一組就先填好；沒猜到寫「還沒有名稱」 */
@@ -17429,16 +17422,14 @@ function viewTrain(root, logId) {
     elRestBtn = h('button', { class: 'big-btn dark', type: 'button', onclick: startSet }, it.unnamed ? $t('再做一組') : $t('再一組{name}', { name: it.name }));
     const card = h('div', { class: 'rest-card' }, h('b', null, counted && counted.it === it && counted.n === n ? $t('鏡頭數到這一組做了') : $t('剛剛這一組做了')), SetsEditor(it, { onChange: save, onlyLast: true, plain: true }), formRow(it.sets[n - 1] && it.sets[n - 1].form), noteQuick(it, n));
     const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: () => leaveItem(it, nextFree) }, $t('換下一個動作')));
-    /* 倒數旁邊的減號、加號：一次 15 秒，調過就記成直接開始的休息時間 */
-    const adj = d => h('button', { class: 'fr-adj', type: 'button', 'aria-label': d < 0 ? $t('少休息 15 秒') : $t('多休息 15 秒'), onclick: () => freeRestAdj(it, d) }, icon(d < 0 ? 'minus' : 'plus', 24, 2.6));
-    const numRow = h('div', { class: 'fr-num' }, elRestNum, adj(-15), adj(15));
+    const numRow = h('div', { class: 'fr-num' }, elRestNum, restAdj(it, -15), restAdj(it, 15));
     if (!c) setKids(root, h('div', { class: 'tr' }, topBar(where()),
       h('div', { class: 'tr-rest' }, nameRow, elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar), card, row)));
     else {   // 這一組有錄：左邊重播剛剛那一段，跟照課表的休息畫面一樣
       const top = h('div', { class: 'rs-top' }, nameRow, card, h('div', { class: 'rs-sp' }), elRestTitle, numRow, h('div', { class: 'rest-bar' }, elRestBar));
       const panel = h('div', { class: 'tr-panel rs-pin' }, top, row);
       pinPanel(top, panel);
-      setKids(root, h('div', { class: 'tr' }, topBar(where()), h('div', { class: 'tr-split' }, clipMedia(it, c, true), panel)));
+      setKids(root, h('div', { class: 'tr' }, topBar(where()), h('div', { class: 'tr-split' }, clipMedia(it, c), panel)));
     }
     paintRec = () => {};
     if (!modalStack.length) elRestBtn.focus({ preventScroll: true });
@@ -17474,10 +17465,10 @@ function viewTrain(root, logId) {
     const resting = nxt >= 0 && it.restEndsAt > Date.now() && !log.items[nxt].follow;
     if (resting) { elRestNum = h('b', { role: 'timer' }, ''); elRestBar = h('div'); }
     const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary),
-      resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
+      resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, restAdj(it, -15), restAdj(it, 15), h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
     /* 後面還有動作：「下一個動作」旁邊放一樣寬的「結束訓練」。新手測試裡做完兩組想收工的人，12 位有 6 位看到「做完了」就停在這一頁，紀錄一直是進行中 */
     const row = nxt >= 0 && !free ? h('div', { class: 'rs-row wr-two' }, big, h('button', { class: 'big-btn line', type: 'button', onclick: endNow, 'data-end': '' }, $t('結束訓練'))) : big;
-    const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit), resting ? B('btn-ghost', $t('多休息 15 秒'), () => moreRest(it)) : null));
+    const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, h('div', { class: 'tr-links' }, B('btn-ghost', $t('修改這幾組'), openSetsEdit)));
     pinPanel(top, panel);
     let media;
     if (c) media = clipMedia(it, c);
@@ -17512,7 +17503,7 @@ function viewTrain(root, logId) {
       if (elRestBtn && elRestBtn.classList.contains('pulse') !== over) {
         elRestBtn.classList.toggle('pulse', over);
         if (!free) restLabel(n, over || restShort);
-        elRestTitle.textContent = over ? $t('休息結束，可以開始了') : free ? $t('第 {n} 組做完了', { n }) : $t('第 {n} 組做完了，休息一下', { n });
+        elRestTitle.textContent = over ? $t('休息結束，可以開始了') : $t('第 {n} 組做完了', { n });
       }
       /* 最後 5 秒一秒嗶一聲；倒數到了吹一聲哨子，直接開始（下一組，或下一個動作的第一組）。重新打開這一頁的時候已經過了的不算 */
       if (lastRemain != null && !over && left <= 5 && left !== lastBeep) { lastBeep = left; beep(880, 0.12); }
@@ -17526,14 +17517,14 @@ function viewTrain(root, logId) {
       }
     }
   }
-  function freeRestAdj(it, d) {
+  /* 休息多 15 秒、少 15 秒：直接開始的記成以後的休息時間；照課表的只有這一次訓練的這個動作照新的，課表不改 */
+  function adjRest(it, d) {
     const left = Math.max(0, (it.restEndsAt || 0) - Date.now()), total = Math.max(15, Math.min(900, (it.restTotal || 90) + d));
     if (total === it.restTotal) return;
-    it.restEndsAt = Date.now() + Math.max(0, left + (total - it.restTotal) * 1000); it.restTotal = total; it.planned.restSec = total;
-    S.settings.freeRest = total; saveSettings();
+    it.restEndsAt = Date.now() + Math.max(free ? 0 : 1000, left + (total - it.restTotal) * 1000); it.restTotal = total;   // 照課表的留 1 秒：倒數到了才會自己開始下一組
+    if (free) { it.planned.restSec = total; S.settings.freeRest = total; saveSettings(); } else it.restSec = total;
     lastRemain = null; lastBeep = null; restGo = false; save(); tick();
   }
-  function moreRest(it) { it.restEndsAt = Math.max(Date.now(), it.restEndsAt || 0) + 15000; it.restTotal = Math.max(15, Math.ceil((it.restEndsAt - Date.now()) / 1000)); lastRemain = null; lastBeep = null; restGo = false; save(); if (it.phase === 'wrap' && !elRestNum) drawItem(); tick(); }
   function startSet(quiet) {   // quiet === true：休息倒數完自己開始的（哨子已經吹過了，不再吹一次）；按按鈕的時候 quiet 是點擊事件
     const it = cur();
     if (!it.startedAt) it.startedAt = nowISO();
@@ -17589,7 +17580,8 @@ function viewTrain(root, logId) {
     if (got) counted = { it, n: it.sets.length };
     if (free && it.unnamed && it.guess) useGuess(it);
     if (take) catchClip(it, it.sets.length, take);
-    it.restTotal = p.restSec; it.restEndsAt = end + p.restSec * 1000;   // 最後一組做完也一樣休息，倒數完接著下一個動作（做完了那一頁）
+    const rest = it.restSec != null ? it.restSec : p.restSec;   // 休息的時候調過就照調過的
+    it.restTotal = rest; it.restEndsAt = end + rest * 1000;   // 最後一組做完也一樣休息，倒數完接著下一個動作（做完了那一頁）
     if (!free && it.sets.length >= p.sets) { it.phase = 'wrap'; it.endedAt = nowISO(); }
     else it.phase = 'rest';
     save(); if (vp) vp.pause();
@@ -18723,7 +18715,7 @@ function viewStats(root) {
         st.list ? list : null], sel ? dayPanel(sel) : null));
   }
 
-  /* 一個月：月曆，有運動的日子塗綠色；上個月、下個月在兩側。沒有另外選的話，右邊顯示這個月最近一次運動的那一天 */
+  /* 一個月：月曆，有運動的日子塗藍色；上個月、下個月在兩側。沒有另外選的話，右邊顯示這個月最近一次運動的那一天 */
   function drawMonth() {
     const cur = new Date(today.getFullYear(), today.getMonth(), 1), m = st.month || cur, y = m.getFullYear(), mi = m.getMonth();
     const isCur = y === cur.getFullYear() && mi === cur.getMonth(), by = byDay(), prev = new Date(y, mi - 1, 1), next = new Date(y, mi + 1, 1);
@@ -18741,12 +18733,12 @@ function viewStats(root) {
           ? h('button', { class: cls, type: 'button', 'aria-pressed': String(k === sel), 'aria-label': $t('{date}，有運動，看這一天做了什麼', { date: fmtMD(new Date(y, mi, i + 1)) }), onclick: () => go({ sub: k, jump: true }) }, String(i + 1))
           : h('div', { class: cls }, String(i + 1));
       }));
-    addKids(body, split([big(`${fmtYM(new Date(y, mi, 1))}`, title, sub, n ? Help($t('這張圖怎麼看'), $t('綠色是有運動的日子。'), $t('點一下，看那天做了什麼。')) : null),
+    addKids(body, split([big(`${fmtYM(new Date(y, mi, 1))}`, title, sub, n ? Help($t('這張圖怎麼看'), $t('藍色是有運動的日子。'), $t('點一下，看那天做了什麼。')) : null),
         h('div', { class: 'rnav rslot' }, navBtn('left', `${fmtMon(prev.getMonth())}`, () => go({ month: prev, sub: null })), cal, navBtn('right', `${fmtMon(next.getMonth())}`, isCur ? null : () => go({ month: next, sub: null })))],
         sel ? dayPanel(sel) : null));
   }
 
-  /* 一年：十二個小月曆（一格一天，有運動的塗綠色）；前一年、後一年在兩側。點一個月，右邊換成那個月做了什麼。
+  /* 一年：十二個小月曆（一格一天，有運動的塗藍色）；前一年、後一年在兩側。點一個月，右邊換成那個月做了什麼。
      沒有另外選的話，右邊是這一年最近有運動的那個月 */
   function drawYear() {
     const y = st.year || today.getFullYear(), isCur = y === today.getFullYear(), keys = [...byDay().keys()].sort();
@@ -18773,7 +18765,7 @@ function viewStats(root) {
         ? h('button', { class: 'ry-m' + (mi === sel ? ' sel' : ''), type: 'button', 'aria-pressed': String(mi === sel), 'aria-label': $t('{month}，運動了 {days} 天，看這個月做了什麼', { month: fmtMon(mi), days: days.length }), onclick: () => go({ ym: `${y}-${pad(mi + 1)}`, jump: true }) }, head, cal)
         : h('div', { class: 'ry-m', role: 'img', 'aria-label': $t('{month}，{1}', { month: fmtMon(mi), 1: first > todayYmd ? $t('還沒到') : $t('沒有運動') }) }, head, cal);
     }));
-    addKids(body, split([big($t('{y} 年', { y }), title, sub, n ? Help($t('這張圖怎麼看'), $t('一格是一天，綠色是有運動的日子。'), $t('點一個月，看那個月做了什麼。')) : null),
+    addKids(body, split([big($t('{y} 年', { y }), title, sub, n ? Help($t('這張圖怎麼看'), $t('一格是一天，藍色是有運動的日子。'), $t('點一個月，看那個月做了什麼。')) : null),
         h('div', { class: 'rnav rslot' }, navBtn('left', String(y - 1), () => go({ year: y - 1, ym: null })), grid, navBtn('right', String(y + 1), isCur ? null : () => go({ year: y + 1, ym: null }))),
         h('div', { class: 'ry-legend' }, h('span', null, h('i', { class: 'did' }), $t('有運動')), h('span', null, h('i'), $t('沒有')))],
       sel != null ? monthPanel(y, sel) : null));
@@ -18979,7 +18971,7 @@ function viewStats(root) {
       return `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"${dash ? ' stroke-dasharray="6 5"' : ''} points="${xy.join(' ')}"/>` + xy.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="4" fill="${color}"/>`).join('');
     };
     const svgBox = h('div', { class: 'body-svg' });
-    svgBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img"><g stroke="#d9ddd3">${[0, 1, 2, 3].map(k => `<line x1="${P}" x2="${W - P}" y1="${P + k * (H - 2 * P) / 3}" y2="${P + k * (H - 2 * P) / 3}"/>`).join('')}</g>${line(kgs, 'kg', '#0f6b58')}${line(fats, 'fat', '#c2570f', true)}</svg>`;
+    svgBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img"><g stroke="#d6dbe4">${[0, 1, 2, 3].map(k => `<line x1="${P}" x2="${W - P}" y1="${P + k * (H - 2 * P) / 3}" y2="${P + k * (H - 2 * P) / 3}"/>`).join('')}</g>${line(kgs, 'kg', '#1f4fbf')}${line(fats, 'fat', '#c2570f', true)}</svg>`;
     svgBox.firstChild.setAttribute('aria-label', $t('體重和體脂的變化'));
     const lastK = kgs[kgs.length - 1], lastF = fats[fats.length - 1];
     const chart = h('div', { class: 'card body-chart' },
@@ -19802,7 +19794,7 @@ let viewCleanup = null;
 /* =====================================================================
    新手導覽（第二版）：第一次登入自動開始。暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡，照著按就做完第一次訓練：
    自我檢查 → 有沒有以前的紀錄（有：到「設定」匯入；手錶或其他 App 的，請 AI 搬，停在說明頁）→ 建立「呼吸 1 分鐘」→ 開始訓練、打開「錄這一組」、一邊錄一邊呼吸
-   → 看剛剛錄的、留下 → 完成頁的心得 → 紀錄頁的球 → 說明。
+   → 完成頁的心得 → 紀錄頁的球 → 說明。
    要按的那一步只有亮起來的地方按得到，按了（或畫面已經是下一步要的樣子）就往下；只看的那一步有「下一步」；每一步都可以「略過」（整個結束）。
    做完、略過、「之後再說」都記在這個帳號的那一份（kv 'tour'），之後不再自動開始；說明頁的「重新看新手教學」隨時可以再看
    ===================================================================== */
@@ -19841,8 +19833,6 @@ const TOUR_STEPS = [
   { id: 'count', seg: 'train', when: () => !tour.only, target: tourQ('#main .do-status'), place: 'above', text: () => (document.querySelector('#main .rs-live') ? $t('正在錄。') : '') + $t('慢慢吸氣、慢慢吐氣，時間到會有哨聲。'),
     done: () => { const it = tourItem(); return !it || it.phase !== 'set' || it.planned.durationSec == null || (it.timedStage || 0) >= 3; } },
   { id: 'finish', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: $t('時間到了，按「做完這一組」。'), done: () => { const it = tourItem(); return !it || it.phase !== 'set'; } },
-  { id: 'keep', seg: 'train', when: () => !tour.only && !!document.querySelector('#main .rs-keep'), target: tourQ('#main .rs-keep'), pad: 4, text: $t('這是剛剛錄的。要留下就按「留下」。'),
-    done: () => { const b = document.querySelector('#main .rs-keep'); return !b || b.getAttribute('aria-pressed') === 'true'; } },
   { id: 'done', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: () => { const it = tourItem(), l = tourLog(); return l && it && l.items.some(x => x !== it && !x.done && !x.skipped) ? $t('按「下一個動作」。') : $t('按「完成今天的訓練」。'); },
     done: () => { const l = tourLog(); return !l || l.status === 'done'; } },
   { id: 'refl', seg: 'train', when: () => !tour.only, target: tourQ('#main .rs-refl-cam'), pad: 4, text: $t('做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。'), next: true },
