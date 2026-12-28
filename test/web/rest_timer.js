@@ -42,7 +42,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
   const ids = await ev(async P => {
     P.weekOf = ymd(mondayOf(new Date())); P.sessions[0].day = dayKeyOf(ymd());
     const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；'));
-    const plan = await commitPlanImport(v); S.settings.sound = true; saveSettings();
+    const plan = await commitPlanImport(v); S.settings.sound = true; S.settings.camRec = false; saveSettings();   // 這裡不錄每一組（預設是錄的，那個在 train_rec 測）
     return { plan: plan.id, a: v.idMap.get('rt_a'), b: v.idMap.get('rt_b') };
   }, PLAN);
   await ev(async id => { const plan = S.plans.get(id); startSession(plan, plan.sessions[0]); await __t.until(() => __big(), 4000); await __t.frames(2); }, ids.plan);

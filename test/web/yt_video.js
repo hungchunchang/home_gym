@@ -73,7 +73,7 @@ const HELP = () => {
 };
 const PLAN = { schema: 'workout-plan/v1', title: '影片測試', notes: '',
   exercises: [
-    { id: 'yv_sq', name: '影片測試坐站', catalogId: 'Bodyweight_Squat', bodyParts: ['腿'], cues: ['腳跟踩穩'], youtube: { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', title: '椅子坐站示範', from: 12, to: 47 } },
+    { id: 'yv_sq', name: '影片測試提踵', catalogId: 'Bodyweight_Squat', bodyParts: ['腿'], cues: ['腳跟踩穩'], youtube: { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', title: '椅子坐站示範', from: 12, to: 47 } },
     { id: 'yv_pl', name: '影片測試平板', catalogId: 'Plank', bodyParts: ['核心'], cues: ['身體一直線'] }],
   sessions: [{ title: '影片', items: [{ exerciseId: 'yv_sq', sets: 2, reps: 5, restSec: 30 }, { exerciseId: 'yv_pl', sets: 1, durationSec: 3, restSec: 0 }] }] };
 const frameOf = src => { try { const u = new URL(src); return { host: u.host, path: u.pathname, q: Object.fromEntries(u.searchParams) }; } catch (e) { return null; } };
@@ -90,7 +90,7 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   const ids = await ev(async P => {
     P.weekOf = ymd(mondayOf(new Date()));
     const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；'));
-    const plan = await commitPlanImport(v); S.settings.recCountdown = 0; saveSettings();
+    const plan = await commitPlanImport(v); S.settings.recCountdown = 0; S.settings.camRec = false; saveSettings();   // 這裡不錄每一組（預設是錄的，那個在 train_rec 測），要錄的那一組自己按「錄這一組」
     await assignTraining(ymd(), plan, plan.sessions[0]);
     return { plan: plan.id, sq: v.idMap.get('yv_sq'), pl: v.idMap.get('yv_pl') };
   }, PLAN);
@@ -287,12 +287,12 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   r = await ev(async () => {
     await __t.go('#/stats'); await __t.until(() => document.querySelector('.rdone-it'), 3000);
     const balls = [...document.querySelectorAll('.rdone-it')].map(b => b.querySelector('b').textContent);
-    const sq = [...document.querySelectorAll('.rdone-it')].find(b => b.querySelector('b').textContent === '影片測試坐站'); sq.click(); await __t.frames(3);
+    const sq = [...document.querySelectorAll('.rdone-it')].find(b => b.querySelector('b').textContent === '影片測試提踵'); sq.click(); await __t.frames(3);
     const sec = [...document.querySelectorAll('.rpanel .rsec')].find(s => s.querySelector('h3').textContent === '示範');
     return { balls, v: sec && __yv(sec.querySelector('.yt')), title: sec && (sec.querySelector('.yt-title') || {}).textContent, imgs: sec ? sec.querySelectorAll(':scope > .illus2 img').length : -1, over: __t.overflow() };
   });
   check('Y27 records: the day has the squat and the HIIT activity; the squat\'s "示範" is the YouTube demo (a play button, not loaded) with its name and segment instead of the photos',
-    r.balls.includes('影片測試坐站') && r.balls.some(b => /HIIT|有氧/.test(b)) && r.v && r.v.poster === '播放 YouTube 影片「椅子坐站示範」' && r.title === '椅子坐站示範0:12–0:47' && r.imgs === 0 && r.over === 0, r);
+    r.balls.includes('影片測試提踵') && r.balls.some(b => /HIIT|有氧/.test(b)) && r.v && r.v.poster === '播放 YouTube 影片「椅子坐站示範」' && r.title === '椅子坐站示範0:12–0:47' && r.imgs === 0 && r.over === 0, r);
   await shot('records-demo-1728');
   r = await ev(async () => {
     const b = [...document.querySelectorAll('.rdone-it')].find(x => /HIIT|有氧/.test(x.querySelector('b').textContent)); b.click(); await __t.frames(3);
