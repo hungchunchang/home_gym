@@ -59,7 +59,8 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   /* ---------- D 訓練畫面（手機） ---------- */
   await P.size(390, 844);
   const bar = () => P.ev(() => { const b = document.querySelector('.tr .big-btn').getBoundingClientRect(), e = [...document.querySelectorAll('.tr-end')].find(x => x.getClientRects().length); window.scrollTo(0, 9999); const c = document.querySelector('.tr .big-btn').getBoundingClientRect(); window.scrollTo(0, 0); return { bottom: innerHeight - b.bottom, still: Math.abs(c.top - b.top) < 1, w: b.width, end: e && e.textContent, over: document.documentElement.scrollWidth - innerWidth }; });
-  await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .big-btn')); await __t.idle(200); }, id);
+  await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .big-btn'));
+    await __t.until(() => !document.querySelector('.tr.cam'), 8000); await __t.idle(200); }, id);   // 這個瀏覽器沒有鏡頭：等它試完、換回沒有鏡頭的排法再量（機器慢的時候會晚一點）
   const okBar = b => b.bottom >= 0 && b.bottom < 40 && b.still && b.end === '結束訓練' && b.over <= 0;
   r = [await bar()]; await P.ev(async () => { document.querySelector('.tr .big-btn').click(); await __t.idle(200); }); r.push(await bar());
   await P.ev(async () => { document.querySelector('.tr .big-btn').click(); await __t.idle(200); }); r.push(await bar());
