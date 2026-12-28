@@ -83,22 +83,24 @@ const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
     };
     window.__pose = null; window.__poseStub = { detect: () => window.__pose };
     navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'videoinput', deviceId: 'a' }];
-    navigator.mediaDevices.getUserMedia = async () => { const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'), draw = () => { g.fillStyle = '#4b5852'; g.fillRect(0, 0, 1280, 720); }; draw(); const iv = setInterval(draw, 60), st = c.captureStream(15); st.getTracks()[0].addEventListener('ended', () => clearInterval(iv)); return st; };
+    window.__asked = []; window.__lean = deg => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90 - deg, gamma: 0 }));   // 手機往後仰幾度
+    DeviceOrientationEvent.requestPermission = () => { __asked.push('傾斜'); return new Promise(r => setTimeout(() => { __asked.push('答了'); r('granted'); }, 80)); };
+    navigator.mediaDevices.getUserMedia = async () => { __asked.push('鏡頭'); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'), draw = () => { g.fillStyle = '#4b5852'; g.fillRect(0, 0, 1280, 720); }; draw(); const iv = setInterval(draw, 60), st = c.captureStream(15); st.getTracks()[0].addEventListener('ended', () => clearInterval(iv)); return st; };
     S.settings.build = ''; stdMe.clear(); await __go('s-squat'); await __btn('我的身材'); __put('height', 164);
     document.querySelector('.modal .bd-cam').click();
     await __t.until(() => { const v = document.querySelector('.ms video'); return v && v.videoWidth && document.querySelector('.ms .gm-chip').textContent === '整個人站進框裡'; }, 6000);
     const wait = document.querySelector('.ms .gm-chip').textContent;
-    window.__tilt = 12; window.__pose = front({ height: 164, thigh: 43, shank: 39, trunk: 47, shoulders: 36 });
+    __lean(12); window.__pose = front({ height: 164, thigh: 43, shank: 39, trunk: 47, shoulders: 36 });
     await __t.until(() => document.querySelector('.ms .gm-chip').textContent === '手機立直', 3000); await __t.sleep(400);
     const tilt = [document.querySelector('.ms .gm-chip').textContent, !!document.querySelector('.ms.shot')];
     /* 肩、髖四個點在螢幕上的位置：影片是 object-fit: cover，前鏡頭左右相反 */
     const el = document.querySelector('.ms'), v = el.querySelector('video'), W = el.clientWidth, H = el.clientHeight, sc = Math.max(W / v.videoWidth, H / v.videoHeight), ox = (W - v.videoWidth * sc) / 2, oy = (H - v.videoHeight * sc) / 2;
-    return { wait, tilt, mirror: !el.classList.contains('back'), pts: [11, 12, 23, 24].map(i => { const q = window.__pose[i], x = ox + q.x * v.videoWidth * sc; return [el.classList.contains('back') ? x : W - x, oy + q.y * v.videoHeight * sc]; }) };
+    return { wait, tilt, asked: __asked, mirror: !el.classList.contains('back'), pts: [11, 12, 23, 24].map(i => { const q = window.__pose[i], x = ox + q.x * v.videoWidth * sc; return [el.classList.contains('back') ? x : W - x, oy + q.y * v.videoHeight * sc]; }) };
   });
   const seen = await pixels(P, cam.pts);
-  check('B10 用鏡頭量：還沒看到人寫「整個人站進框裡」；手機歪著不拍、寫「手機立直」；骨架畫在（左右相反的）鏡頭畫面上面，肩和髖的白點真的看得到', cam.wait === '整個人站進框裡' && eq(cam.tilt, ['手機立直', false]) && cam.mirror && white(seen), { cam, seen });
+  check('B10 用鏡頭量：先問傾斜感應、回答了才開鏡頭；還沒看到人寫「整個人站進框裡」；手機歪著不拍、寫「手機立直」；骨架畫在（左右相反的）鏡頭畫面上面，肩和髖的白點真的看得到', eq(cam.asked, ['傾斜', '答了', '鏡頭']) && cam.wait === '整個人站進框裡' && eq(cam.tilt, ['手機立直', false]) && cam.mirror && white(seen), { cam, seen });
   const snap = await P.ev(async () => {
-    window.__tilt = 2;
+    __lean(2);
     await __t.until(() => document.querySelector('.ms .gm-big').textContent === '3', 3000);
     const ok = [document.querySelector('.ms .gm-chip').textContent, document.querySelector('.ms .gm-big').textContent];
     await __t.until(() => document.querySelector('.ms.shot'), 8000); await __t.frames(3);
@@ -117,9 +119,28 @@ const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
   });
   check('B11 照片上的點可以拖：一邊膝蓋往下拖，大腿變長、小腿變短、上身和肩寬不變；按「套用」填回「我的身材」、不再標「估計」，存起來', drag.n.thigh > 43 && drag.n.shank < 39 && Math.abs(drag.n.thigh + drag.n.shank - 82) <= 1 && drag.n.trunk === 47 && drag.n.shoulders === 36 && drag.gone
     && eq(drag.rows, { height: '164', thigh: String(drag.n.thigh), shank: String(drag.n.shank), trunk: '47', shoulders: '36', ankle: '35' }) && drag.build === [drag.n.thigh, drag.n.shank, 47, 36, 35, 164, 0].join(',') && drag.on === 'true', drag);
+  const deny = await P.ev(async () => {
+    const real = navigator.mediaDevices.getUserMedia; let st = null;
+    DeviceOrientationEvent.requestPermission = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+    navigator.mediaDevices.getUserMedia = async () => (st = await real());
+    await __btn('改身材'); const was = JSON.stringify(__rows());
+    document.querySelector('.modal .bd-cam').click(); await __t.frames(2); __lean(40);
+    await __t.until(() => document.querySelector('.ms .gm-chip').textContent === '看到了', 5000);
+    const chip = document.querySelector('.ms .gm-chip').textContent;
+    document.querySelector('.ms .gm-foot:not([hidden]) .big-btn').click(); await __t.frames(2);
+    const off = st.getTracks().every(t => t.readyState === 'ended'), same = JSON.stringify(__rows()) === was;
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); };
+    document.querySelector('.modal .bd-cam').click();
+    await __t.until(() => { const e = document.querySelector('.ms .gm-err'); return e && !e.hidden; }, 3000);
+    const err = [document.querySelector('.ms .gm-err h2').textContent, ...[...document.querySelectorAll('.ms .gm-err .btn')].map(b => b.textContent)];
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await __t.frames(2);
+    const back = [!!document.querySelector('.ms'), !!document.querySelector('.modal .bd')]; await __btn('取消');
+    return { chip, off, same, err, back };
+  });
+  check('B12 不給傾斜感應也能量（不會卡在「手機立直」）；按取消就關掉鏡頭、數字不變；不給鏡頭寫「相機沒有打開」，按 Esc 回到「我的身材」', eq(deny, { chip: '看到了', off: true, same: true, err: ['相機沒有打開', '再試一次', '取消'], back: [false, true] }), deny);
   await P.ev(() => { saveSettings(); });
 
-  const over = {};
+  const over = {}, foot = {};
   for (const lang of ['zh', 'en', 'ja']) {
     const Q = lang === 'zh' ? P : await open(url + '?lang=' + lang, 'std-' + lang, { plans: 0 });
     if (lang !== 'zh') await seed(Q);
@@ -130,8 +151,21 @@ const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
         if (LANG === 'en' && /[\u3400-\u9fff]/.test(document.querySelector('#exp-std').textContent)) bad.push(m.id + ' 有中文'); } await __go('s-squat'); return bad; });
       await Q.shot(path.join(OUT, `squat-${lang}-${w}.png`));
     }
+    /* 用鏡頭量（390 寬，有兩個鏡頭、下面兩顆按鈕的時候） */
+    foot[lang] = await Q.ev(async () => {
+      window.__poseStub = { detect: () => null }; delete DeviceOrientationEvent.requestPermission;
+      navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'videoinput', deviceId: 'a' }, { kind: 'videoinput', deviceId: 'b' }];
+      navigator.mediaDevices.getUserMedia = async () => { const c = document.createElement('canvas'); c.width = 720; c.height = 1280; c.getContext('2d').fillRect(0, 0, 720, 1280); return c.captureStream(5); };
+      [...document.querySelectorAll('.sd-seg .btn')].pop().click(); await __t.frames(2); document.querySelector('.modal .bd-cam').click();
+      const btns = () => [...document.querySelectorAll('.ms .gm-foot:not([hidden]) .big-btn')].filter(b => !b.hidden);
+      await __t.until(() => btns().length === 2, 5000); await __t.frames(2);
+      const r = btns().map(b => [Math.round(b.getBoundingClientRect().width), b.scrollWidth <= b.clientWidth + 1]);
+      btns()[0].click(); await __t.frames(2); document.querySelector('.modal-foot .btn').click(); await __t.frames(2);
+      return r;
+    });
     if (Q.errs.length) check('網頁沒有錯誤 ' + lang, false, Q.errs);
   }
   check('C1 中英日文、三種寬度都不會多出來，英文沒有剩下中文', Object.values(over).every(v => !v.length), over);
+  check('C2 用鏡頭量在 390 寬：中英日文下面兩顆按鈕都一樣寬、字不會超出去', Object.values(foot).every(([a, b]) => a && b && a[0] === b[0] && a[1] && b[1]), foot);
   console.log(`\n${pass} 過，${fail} 沒過`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

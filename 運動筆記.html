@@ -520,6 +520,8 @@ a.chip { text-decoration: none; }
 .bd-cam { width: 100%; }
 /* 用鏡頭量身材：鏡頭畫面用遊戲那一套（.gm），拍下來那一張（.shot）上面一排數字、中間是可以拖點的圖 */
 .ms.shot .gm-v, .ms.shot .gm-cv { display: none; }
+.ms .gm-foot:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 字比較長的語言，兩顆還是一樣寬 */
+.ms .gm-foot .big-btn { padding: .4rem .8rem; }
 .ms-rv { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 6.6rem; }
 .ms-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; width: 100%; max-width: 42rem; margin: 0 auto; padding: .8rem 1.2rem; }
 .ms-nums > div { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: .1rem; padding: .45rem .3rem .5rem; border-radius: .8rem; background: rgba(255,255,255,.12); text-align: center; min-width: 0; }
@@ -16183,7 +16185,7 @@ function openMeasure(height, onDone) {
       c.fillStyle = '#fff';
       for (const i of new Set(POSE_BONES.flat())) if (vis(i)) { c.beginPath(); c.arc(...P(lm[i]), w * 2.2, 0, 7); c.fill(); }
     }
-    const tl = window.__tilt != null ? window.__tilt : tilt, up = tl == null || Math.abs(tl) <= MS_TILT, ok = up && msReady(lm, ar);
+    const up = tilt == null || Math.abs(tilt) <= MS_TILT, ok = up && msReady(lm, ar);
     if (!ok) hold = null;
     else {
       const p = msPoints(lm), far = hold && p.pts.some((q, i) => Math.hypot((q.x - hold.ref.pts[i].x) * ar, q.y - hold.ref.pts[i].y) > 0.02);
@@ -16262,10 +16264,14 @@ function openMeasure(height, onDone) {
   ov.append(frame, chipEl, bigEl, rvEl, live, done, errEl);
   document.body.append(el);
   window.addEventListener('keydown', onKey, true);
-  /* iPhone 要先問過才收得到傾斜感應（一定要在按下去的時候問）；沒有感應的裝置就不管歪不歪 */
+  /* iPhone 要先問過才收得到傾斜感應：一定要在按下去的當下問，回答完才開鏡頭，兩個詢問就不會疊在一起。不給、或沒有感應的裝置就不管歪不歪 */
   const D = window.DeviceOrientationEvent;
-  (D && typeof D.requestPermission === 'function' ? D.requestPermission().catch(() => 'denied') : Promise.resolve(D ? 'granted' : 'denied')).then(r => { if (r === 'granted' && !dead) window.addEventListener('deviceorientation', onTilt); });
-  paint(); open();
+  new Promise(r => r(D && typeof D.requestPermission === 'function' ? D.requestPermission() : D ? 'granted' : 'denied')).catch(() => 'denied').then(r => {
+    if (dead) return;
+    if (r === 'granted') window.addEventListener('deviceorientation', onTilt);
+    open();
+  });
+  paint();
   loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
   raf = requestAnimationFrame(tick);
   live.firstChild.focus();
