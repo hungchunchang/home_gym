@@ -63,9 +63,9 @@ const NAVHELP = () => {
       const img = new Image(); const ok = await new Promise(res => { img.onload = () => res(true); img.onerror = () => res(false); img.src = l.href; });
       let px = null;
       if (ok) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 64, 64); const at = (x, y) => [...g.getImageData(x, y, 1, 1).data];
-        const all = g.getImageData(0, 0, 64, 64).data; let green = 0, white = 0, opaque = 0;
-        for (let i = 0; i < all.length; i += 4) { if (all[i + 3] === 255) opaque++; if (Math.abs(all[i] - 15) <= 3 && Math.abs(all[i + 1] - 107) <= 3 && Math.abs(all[i + 2] - 88) <= 3 && all[i + 3] === 255) green++; if (all[i] >= 250 && all[i + 1] >= 250 && all[i + 2] >= 250 && all[i + 3] === 255) white++; }
-        px = { corner: at(1, 1), tile: at(32, 5), house: at(32, 20), bar: at(32, 40), green: green / 4096, white: white / 4096, opaque: opaque === 4096 }; }
+        const all = g.getImageData(0, 0, 64, 64).data; let blue = 0, white = 0, opaque = 0;
+        for (let i = 0; i < all.length; i += 4) { if (all[i + 3] === 255) opaque++; if (Math.abs(all[i] - 31) <= 3 && Math.abs(all[i + 1] - 79) <= 3 && Math.abs(all[i + 2] - 191) <= 3 && all[i + 3] === 255) blue++; if (all[i] >= 250 && all[i + 1] >= 250 && all[i + 2] >= 250 && all[i + 3] === 255) white++; }
+        px = { corner: at(1, 1), tile: at(32, 5), house: at(32, 20), bar: at(32, 40), blue: blue / 4096, white: white / 4096, opaque: opaque === 4096 }; }
       out.push({ rel: l.rel, type: l.type, sizes: l.getAttribute('sizes'), inline: l.href.startsWith('data:'), href: l.href, ok, w: img.naturalWidth, h: img.naturalHeight, px });
     }
     return out;
@@ -269,14 +269,14 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const ico32 = (ents.find(e => e.w === 32) || {}).data;
   const iconFiles = { png: ico32, svg: fs.readFileSync(path.join(ICONS, 'icon.svg'), 'utf8').trim(), touch: fs.readFileSync(path.join(ICONS, 'apple-touch-icon.png')) };
   const dataOf = href => Buffer.from(href.slice(href.indexOf(',') + 1), 'base64');
-  const green = p => p && near(p[0], 15, 3) && near(p[1], 107, 3) && near(p[2], 88, 3) && p[3] === 255, white = p => p && p[0] >= 250 && p[1] >= 250 && p[2] >= 250 && p[3] === 255;
+  const blue = p => p && near(p[0], 31, 3) && near(p[1], 79, 3) && near(p[2], 191, 3) && p[3] === 255, white = p => p && p[0] >= 250 && p[1] >= 250 && p[2] >= 250 && p[3] === 255;
   const iconCheck = async (P, name) => {
     const ic = await P.ev(() => __icons()); const [png, svg, touch] = ic;
     check(name + ' three icon links, all written inside the file and all decode: PNG 32×32, SVG, and a 180×180 one for the phone home screen',
       ic.length === 3 && ic.every(i => i.inline && i.ok) && png.rel === 'icon' && png.type === 'image/png' && png.sizes === '32x32' && png.w === 32 && png.h === 32 && svg.rel === 'icon' && svg.type === 'image/svg+xml' && svg.w > 0 && touch.rel === 'apple-touch-icon' && touch.w === 180 && touch.h === 180,
       ic.map(i => ({ rel: i.rel, type: i.type, sizes: i.sizes, inline: i.inline, ok: i.ok, w: i.w, h: i.h })));
-    check(name + ' the drawing: a rounded green tile with a white house and a green dumbbell; the tab icons have transparent corners, the home-screen one is opaque on the page colour with the same green and white in it',
-      [png, svg].every(i => i.px && i.px.corner[3] === 0 && green(i.px.tile) && white(i.px.house) && green(i.px.bar)) && touch.px && touch.px.opaque && eq(touch.px.corner, [243, 244, 239, 255]) && white(touch.px.house) && touch.px.green > 0.1 && touch.px.white > 0.05, ic.map(i => i.px));
+    check(name + ' the drawing: a rounded blue tile with a white house and a blue dumbbell; the tab icons have transparent corners, the home-screen one is opaque on the page colour with the same blue and white in it',
+      [png, svg].every(i => i.px && i.px.corner[3] === 0 && blue(i.px.tile) && white(i.px.house) && blue(i.px.bar)) && touch.px && touch.px.opaque && eq(touch.px.corner, [243, 245, 249, 255]) && white(touch.px.house) && touch.px.blue > 0.1 && touch.px.white > 0.05, ic.map(i => i.px));
     check(name + ' the three are byte for byte the repository files: the 32×32 picture inside icons/favicon.ico, icons/icon.svg and icons/apple-touch-icon.png',
       !!iconFiles.png && dataOf(png.href).equals(iconFiles.png) && dataOf(svg.href).toString('utf8') === iconFiles.svg && dataOf(touch.href).equals(iconFiles.touch), { png: dataOf(png.href).length, svg: dataOf(svg.href).length, touch: dataOf(touch.href).length });
   };
@@ -312,7 +312,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   pinned('H1b not signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-out-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('H1c not signed in, 1280×800', n);
   await N.size(390, 844); n = await N.ev(() => __nav());
-  same('H1d not signed in, 390×844: one row at the top (☰, the page name, the green "登入" whole at the right), the tabs in the closed menu', n, n.bar[3] === 52 && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM && (await N.ev(() => document.querySelector('#acct-m').textContent)) === '登入'); await N.shot(path.join(OUT, 'nav-out-390.png'));
+  same('H1d not signed in, 390×844: one row at the top (☰, the page name, the blue "登入" whole at the right), the tabs in the closed menu', n, n.bar[3] === 52 && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM && (await N.ev(() => document.querySelector('#acct-m').textContent)) === '登入'); await N.shot(path.join(OUT, 'nav-out-390.png'));
   await N.size(1728, 1000);
   await iconCheck(N, 'H2 on the site:');
   let ab = await N.ev(async () => { await __t.click('說明', document.querySelector('#tabs')); return { ...__nav(), has: !!document.querySelector('#main .ab-connect'), login: !!__t.find('用 Google 帳號登入') }; });

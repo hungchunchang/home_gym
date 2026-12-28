@@ -1,5 +1,5 @@
 // 文字和聲音筆記（D39）：動作頁「我的筆記」的「寫字」「錄聲音」（都在左邊的框裡）和筆記清單、錄聲音（錄的時候、錄好了、麥克風沒有打開、最長 3 分鐘）、
-// 訓練時這個動作最近的筆記（沒有影片放在中間、有影片放在下面一排）、組間休息和做完了的「說一句」「寫一句」、完成頁的心得（影片或聲音＋文字）、
+// 訓練時這個動作最近的筆記（沒有影片放在中間、有影片放在下面一排）、組間休息和做完了的「加筆記」、完成頁的心得（影片或聲音＋文字）、
 // 紀錄頁的小記號和右邊這一天的筆記、備份裡有文字筆記；三種寬度不會往旁邊多出來、按了之後東西不會跳；不跳出瀏覽器的對話框（語音辨識打不開也照樣錄得成，轉文字在 rest_timer.js）。
 // 直接用瀏覽器打開 SITE_DIR 裡的 運動筆記.html（沒有雲端）。相機和麥克風是 Chrome 假的那一組；瀏覽器是靜音的無頭 Chrome，資料只在暫時的瀏覽器設定檔裡。
 //   node test/web/notes.js      OUT_DIR=截圖放哪裡（每個畫面 1728、1280、390 三種寬）
@@ -187,26 +187,26 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     r.nin && r.nin.text === '坐下時數到 3 再站起來，膝蓋對準腳尖。' && /^0:0\d$/.test(r.nin.voice) && r.nin.dates.length === 2 && r.nin.dates.every(d => /^\d+ 月 \d+ 日$/.test(d)) && !r.strip && r.over === 0, r);
   await shots('c1-train-notes');
 
-  // 組間休息：說一句、寫一句
+  // 組間休息：加筆記（打字、用說的）
   r = await ev(async () => { await __set(); return __train(); });
-  check('C3 resting after set 1: under "剛剛這一組做了" there are "說一句" and "寫一句"', r.phase === 'rest' && eq(r.quick, ['說一句', '寫一句']) && r.over === 0, r);
+  check('C3 resting after set 1: under "剛剛這一組做了" there is one button "加筆記"', r.phase === 'rest' && eq(r.quick, ['加筆記']) && r.over === 0, r);
   const rest0 = r;
   await shots('c3-rest');
-  r = await ev(async () => { await __t.click('說一句'); const t = __vr().title; await __rec(1100); await __save(); const tr = __train(); const l = __log(), it = __it();
+  r = await ev(async () => { await __t.click('加筆記'); await __t.click('用說的', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.vr'), 3000); const t = __vr().title; await __rec(1100); await __save(); const tr = __train(); const l = __log(), it = __it();
     const v = voicesIn(l.id, it.exerciseId)[0]; return { t, tr, v: v && { when: v.when, log: v.logId === l.id, ex: v.exerciseId === it.exerciseId, audio: isVoice(v) }, vids: it.videoIds.length }; });
-  check('C4 "說一句" records a voice note for this set (after set 1, in this training); then the button becomes the clip just said (play, length) and nothing else moves',
-    r.t === '錄聲音｜筆記測試伸展' && eq(r.v, { when: 1, log: true, ex: true, audio: true }) && r.vids === 0 && /^0:0\d$/.test(r.tr.said) && eq(r.tr.quick, ['播放剛剛說的', '寫一句']) && eq(r.tr.bigR, rest0.bigR), r);
+  check('C4 "加筆記" → "用說的" records a voice note for this set (after set 1, in this training); then the clip just said (play, length) sits beside the button and nothing else moves',
+    r.t === '錄聲音｜筆記測試伸展' && eq(r.v, { when: 1, log: true, ex: true, audio: true }) && r.vids === 0 && /^0:0\d$/.test(r.tr.said) && eq(r.tr.quick, ['播放剛剛說的', '加筆記']) && eq(r.tr.bigR, rest0.bigR), r);
   await shots('c4-rest-said');
-  r = await ev(async () => { await __t.click('寫一句'); const m = __t.modal(), t = m.querySelector('h2').textContent; await __write('第 1 組膝蓋有點緊。'); const it = __it(); return { t, note: it.note, when: it.noteWhen, tr: __train() }; });
-  check('C5 "寫一句" writes this exercise\'s note for this training (after set 1)', r.t === '寫筆記｜筆記測試伸展' && r.note === '第 1 組膝蓋有點緊。' && r.when === 1 && eq(r.tr.bigR, rest0.bigR), r);
+  r = await ev(async () => { await __t.click('加筆記'); const m = __t.modal(), say = !!m.querySelector('.nt-say'), t = m.querySelector('h2').textContent; await __write('第 1 組膝蓋有點緊。'); const it = __it(); return { t, say, note: it.note, when: it.noteWhen, tr: __train() }; });
+  check('C5 "加筆記" writes this exercise\'s note for this training (after set 1); no "用說的" when this set already has a voice note', !r.say && r.t === '寫筆記｜筆記測試伸展' && r.note === '第 1 組膝蓋有點緊。' && r.when === 1 && eq(r.tr.bigR, rest0.bigR), r);
 
   // 做完了
   r = await ev(async () => { await __set(); return __train(); });
-  check('C6 the last set done ("做完了"): "說一句" / "寫一句" sit under how many were done, and the links no longer have "寫文字筆記" (多休息 15 秒 is there while resting before the next exercise)', r.phase === 'wrap' && eq(r.quick, ['說一句', '寫一句']) && eq(r.links, ['修改這幾組', '多休息 15 秒']) && r.over === 0, r);
+  check('C6 the last set done ("做完了"): the note button (now "改筆記") sits under how many were done, and the links no longer have "寫文字筆記" (− / + 15 seconds are beside the countdown)', r.phase === 'wrap' && eq(r.quick, ['改筆記']) && eq(r.links, ['修改這幾組']) && r.over === 0, r);
   await shots('c5-wrap');
-  r = await ev(async () => { await __t.click('寫一句'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent, val: m.querySelector('textarea').value, foot: __btns(m.querySelector('.modal-foot')) };
+  r = await ev(async () => { await __t.click('改筆記'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent, val: m.querySelector('textarea').value, foot: __btns(m.querySelector('.modal-foot')) };
     await __write('第 2 組膝蓋有點緊，下次先不加重量。'); const it = __it(); return { ...o, note: it.note, when: it.noteWhen }; });
-  check('C7 "寫一句" again opens the same note ("改筆記", with 刪除) — one text note per exercise per training — now marked as written at the end', r.t === '改筆記｜筆記測試伸展' && r.val === '第 1 組膝蓋有點緊。' && eq(r.foot, ['刪除', '存好了']) && r.note === '第 2 組膝蓋有點緊，下次先不加重量。' && r.when === 'end', r);
+  check('C7 pressing it opens the same note ("改筆記", with 刪除) — one text note per exercise per training — now marked as written at the end', r.t === '改筆記｜筆記測試伸展' && r.val === '第 1 組膝蓋有點緊。' && eq(r.foot, ['刪除', '存好了']) && r.note === '第 2 組膝蓋有點緊，下次先不加重量。' && r.when === 'end', r);
 
   // 有影片的動作：影片照舊，下面一排是最近的文字和聲音
   r = await ev(async () => { await __press(__big()); await __t.until(() => /踮腳/.test((document.querySelector('#main .tr-kicker') || {}).textContent || ''), 6000); await __t.until(() => document.querySelector('#main .tr-media video'), 4000); await __t.frames(3); return __train(); });
