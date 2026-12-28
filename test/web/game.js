@@ -1,68 +1,14 @@
 // 運動遊戲：側欄「遊戲」→ 打氣球、躲橫桿、60 秒挑戰三張卡片（最高分、60 秒挑戰挑動作）；玩的時候整個畫面是鏡頭＋骨架，
 // 開始前「整個人站進框裡」、「開始｜換鏡頭」；玩的時候右上角換鏡頭、結束；玩完結果卡片「再玩一次｜換一個遊戲」，記成一筆其他運動（source game）。
+// 站進框裡自己開始、前鏡頭怎麼選、手機的排法在 game_start.js。
 // 偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組（假裝有前後兩個）。
 //   node test/web/game.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種語言、三種寬度都截圖
 const path = require('path');
 const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
+const { HELP, pixels, white } = require('./lib/game_help.js');
 const { SITE_DIR } = prepare(); const OUT = outDir('game');
 const FILE = path.join(SITE_DIR, '運動筆記.html');
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
-// 截圖上那幾個位置（CSS px）的顏色。畫布上有畫不代表看得到（前鏡頭的影片曾經整個蓋在畫布上面），所以要看真的畫出來的畫面
-const pixels = async (p, pts) => {
-  const r = await p.send('Page.captureScreenshot', { format: 'png' });
-  return p.ev(async (b64, pts) => {
-    const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    const k = im.width / innerWidth;
-    return pts.map(([x, y]) => [...g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3));
-  }, r.result.data, pts);
-};
-const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
-
-const HELP = () => {
-  const q = s => document.querySelector(s);
-  window.__pose = null;
-  window.__poseStub = { detect: () => window.__pose };
-  const md = navigator.mediaDevices, gum = md.getUserMedia.bind(md), en = md.enumerateDevices.bind(md);
-  window.__gums = [];
-  md.enumerateDevices = async () => { const ds = await en(); const v = ds.find(d => d.kind === 'videoinput'); return v ? [...ds, { kind: 'videoinput', deviceId: 'back', label: 'back', groupId: 'b' }] : ds; };
-  md.getUserMedia = c => { const v = c && c.video && typeof c.video === 'object' ? { ...c.video } : c.video; window.__gums.push(v && v.facingMode ? v.facingMode.ideal : null); return gum({ ...c, video: v }); };
-  /* 一個站著的人（點是影片的 0–1）：knee 膝蓋的角度、lift 整個人往上（跳）、jack 手舉起來腳張開 */
-  window.__body = ({ knee = 175, lift = 0, jack = false, step = 0, hk = 0 } = {}, ar) => {
-    const v = q('.gm video'); ar = ar || (v && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9);
-    const P = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
-    const put = (i, x, y) => { P[i] = { x, y: y - lift, visibility: 0.99 }; };
-    const th = knee * Math.PI / 180, L = 0.14;
-    for (const [k, dx] of [[0, -0.03], [1, 0.03]]) {
-      const kn = { x: 0.5 + dx, y: 0.7 };
-      const up = (step === 1 && k === 0) || (step === -1 && k === 1) ? 0.05 : 0;   // 超慢跑：這一隻腳抬起來
-      put(25 + k, kn.x, kn.y - up); put(27 + k, jack ? 0.5 + dx * 3.5 : kn.x, kn.y + L - up);
-      if ((hk === 1 && k === 0) || (hk === -1 && k === 1)) { put(25 + k, kn.x + 0.08, kn.y - 0.16); put(27 + k, kn.x + 0.08, kn.y - 0.02); }   // 高抬腿：這一隻膝蓋抬到髖那麼高
-      const hip = { x: kn.x - L * Math.sin(th) / ar, y: kn.y + L * Math.cos(th) };
-      put(23 + k, hip.x, hip.y); put(11 + k, hip.x, hip.y - 0.24); put(13 + k, hip.x + dx, hip.y - (jack ? 0.32 : 0.12));
-      put(15 + k, hip.x + dx * (jack ? 2.5 : 1.3), hip.y + (jack ? -0.42 : 0)); put(19 + k, P[15 + k].x, P[15 + k].y + lift);
-      if (k === 0) put(0, 0.5, hip.y - 0.36);
-    }
-    return P;
-  };
-  window.__gm = () => {
-    const G = window.__game, vis = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
-    return {
-      on: !!q('.gm'), state: G && G.state, score: G && G.score, back: !!q('.gm.back'), inGame: document.body.classList.contains('in-game'),
-      mirror: q('.gm-v') ? getComputedStyle(q('.gm-v')).transform : null,
-      chip: vis(q('.gm-chip')) ? q('.gm-chip').textContent : null, chipOk: !!q('.gm-chip.ok'),
-      foot: vis(q('.gm-foot')) ? [...q('.gm-foot').children].filter(vis).map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width), b.disabled]) : null,
-      hud: vis(q('.gm-hud')), flipHud: vis(q('.gm-flip')), t: (q('.gm-t') || {}).textContent, big: vis(q('.gm-big')) ? q('.gm-big').textContent : null, cue: vis(q('.gm-cue')) ? q('.gm-cue').textContent : null,
-      end: vis(q('.gm-end')) ? q('.gm-end').innerText.replace(/\s+/g, ' ').trim() : null,
-      endBtns: vis(q('.gm-end')) ? [...q('.gm-end .gm-two').children].map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]) : null,
-      ink: (() => { const cv = q('.gm-cv'); if (!cv || !cv.width) return 0; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let c = 0; for (let i = 3; i < d.length; i += 4 * 16) if (d[i]) c++; return c; })(),
-      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    };
-  };
-  window.__acts = () => [...S.activities.values()].filter(a => a.source === 'game');
-};
-
 (async () => {
   const p = await open(FILE, 'game', { media: true, plans: 0 });
   const { ev } = p;
@@ -107,6 +53,7 @@ const HELP = () => {
   r = await ev(async () => {
     /* 節拍聲的排法：假的 AudioContext，時間自己撥 */
     const real = window.AudioContext; let now = 0, live = 0; const made = [];
+    beatCtx = null;   // 節拍聲共用一個 AudioContext：這一段用假的，做完要丟掉
     window.AudioContext = function () { return { get currentTime() { return now; }, state: 'running', resume: () => Promise.resolve(), close: () => Promise.resolve(), destination: {},
       createGain: () => ({ gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() { live++; }, disconnect() { live--; } }),
       createOscillator: () => ({ frequency: {}, connect() {}, start: t => made.push(+t.toFixed(3)), stop() {} }) }; };
@@ -114,7 +61,7 @@ const HELP = () => {
     const first = made.slice(); now = 5; await __t.sleep(250);
     const later = made.slice(first.length); b.stop(); const n = made.length; now = 7; await __t.sleep(250);
     const res = { first, later, on: b.on, after: made.length - n };
-    b.close(); window.AudioContext = real;
+    b.close(); beatCtx = null; window.AudioContext = real;
     const was = { sound: S.settings.sound, has: 'jogBeat' in S.settings, beat: S.settings.jogBeat };
     delete S.settings.jogBeat; S.settings.sound = false; res.quiet = jogBeatOn(); S.settings.jogBeat = true; res.asked = jogBeatOn(); delete S.settings.jogBeat; S.settings.sound = true; res.dflt = jogBeatOn();
     S.settings.sound = was.sound; if (was.has) S.settings.jogBeat = was.beat; else delete S.settings.jogBeat;

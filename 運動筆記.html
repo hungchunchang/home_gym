@@ -1915,9 +1915,10 @@ body.in-game { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .gm-beat { animation: none; } }
 .gm:not(.motion) .gm-jog { top: auto; bottom: clamp(1.2rem, 5vh, 3rem); left: auto; right: clamp(1rem, 5vw, 4rem); transform: none; }
 .gm:not(.motion) .gm-jog b { font-size: clamp(3.5rem, 10vw, 6.5rem); }
-.gm { position: fixed; inset: 0; z-index: 400; background: #111; display: grid; color: #fff; font-weight: 800; overflow: hidden; }
+.gm { position: fixed; inset: 0; z-index: 400; background: #111; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); color: #fff; font-weight: 800; overflow: hidden; }   /* 那一格一定要剛好一個螢幕高：不然螢幕比鏡頭畫面扁的時候（手機橫放、很寬的視窗）會被影片撐高，下面的按鈕跑到螢幕外、骨架也對不到人 */
 .gm > * { grid-area: 1 / 1; }
 .gm-v { width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX(-1); }
+.gm[data-game] .gm-v { object-fit: contain; }   /* 遊戲：鏡頭照到的全部都看得到，不裁掉邊邊（layout() 的 sc 要跟著用 Math.min） */
 .gm.back .gm-v { transform: none; }
 /* 畫布一定要有 position：前鏡頭的影片有 transform，會畫在沒有定位的東西上面，骨架、氣球、橫桿就整個被影片蓋住看不到 */
 .gm-cv { position: relative; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -1938,11 +1939,18 @@ body.in-game { overflow: hidden; }
 .gm-ring { position: absolute; right: clamp(1rem, 5vw, 4rem); bottom: clamp(1.2rem, 5vh, 3rem); width: clamp(9rem, 24vw, 15rem); aspect-ratio: 1; }
 .gm-combo { position: absolute; left: clamp(1rem, 5vw, 4rem); bottom: clamp(1.6rem, 6vh, 3.6rem); padding: .35rem 1.1rem; border-radius: 999px; background: #7CFFB2; color: #10301f; font-size: 1.2rem; white-space: nowrap; }
 .gm-frame { position: absolute; left: 50%; top: 7%; transform: translateX(-50%); height: calc(93% - 7rem); aspect-ratio: 9 / 16; max-width: 84%; border: 4px dashed rgba(255,255,255,.75); border-radius: 1.5rem; pointer-events: none; }
+.gm[data-game] .gm-frame { transform: none; aspect-ratio: auto; max-width: none; box-sizing: border-box; }   /* 遊戲：位置和大小由 placeFrame() 照鏡頭畫面算 */
+.gm-frame.ok { border-style: solid; border-color: #7CFFB2; }   /* 看到整個人了：框變成綠色實線，站得遠也看得出來 */
 .gm-chip { position: absolute; left: 50%; top: 1.2rem; transform: translateX(-50%); padding: .4rem 1.1rem; border-radius: 999px; background: #f5c451; color: #1d1d1d; white-space: nowrap; max-width: calc(100% - 2rem); overflow: hidden; text-overflow: ellipsis; }
 .gm-chip.ok { background: #7CFFB2; color: #10301f; }
-.gm-foot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; padding: 1rem 1.2rem 1.4rem; max-width: 42rem; margin: 0 auto; }
+.gm-foot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; padding: 1rem 1.2rem 1.4rem; max-width: 42rem; margin: 0 auto; }   /* minmax(0, …)：字比較長的那一顆（日文「カメラ切替」）也不會比另一顆寬 */
 .gm-foot.one { grid-template-columns: 1fr; }
-.gm-foot .big-btn { min-height: 4rem; font-size: 1.35rem; }
+.gm-foot .big-btn { min-height: 4rem; font-size: 1.35rem; min-width: 0; padding-inline: .6rem; }
+/* 站進框裡、快要自己開始：「開始」按鈕從左到右填滿（--hold 那麼久），填滿就開始倒數；人走出去就退回去 */
+.gm-start { position: relative; overflow: hidden; isolation: isolate; }
+.gm-start.auto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255,255,255,.38); transform-origin: left center; animation: gm-hold var(--hold, 1.5s) linear both; }
+@keyframes gm-hold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .gm-start.auto::before { animation: none; } }
 .gm-res { position: absolute; inset: 0; background: rgba(10,14,12,.72); display: grid; place-items: center; padding: 1rem; }
 .gm-card { background: var(--surface); color: var(--ink); border-radius: 1.4rem; padding: 1.6rem 1.6rem 1.4rem; width: min(100%, 30rem); display: flex; flex-direction: column; gap: 1rem; font-weight: 500; }
 .gm-card h2 { font-size: 1.25rem; color: var(--ink-2); font-weight: 700; }
@@ -1956,6 +1964,12 @@ body.in-game { overflow: hidden; }
 .gm-two { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .gm-two .btn { min-width: 0; }
 @media (max-width: 700px) { .gm-hud { padding: .7rem .8rem; gap: .5rem; } .gm-ib button { width: 2.8rem; height: 2.8rem; } }
+/* 手機橫放：高度不夠用，「開始｜換鏡頭」排到右邊、提示放左上角，不要蓋到人（placeFrame 的 side 用同一個條件） */
+@media (max-height: 520px) and (orientation: landscape) {
+  .gm[data-game] .gm-foot { left: auto; right: 0; top: 0; width: 10rem; margin: 0; padding: .8rem; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .gm[data-game] .gm-foot .big-btn { font-size: 1.15rem; min-height: 3.6rem; }
+  .gm[data-game] .gm-chip { left: .8rem; top: .8rem; transform: none; max-width: 9.4rem; white-space: normal; text-align: center; border-radius: 1.2rem; }
+}
 @media (max-width: 380px) { .gm-two { grid-template-columns: 1fr; } }
 /* 教室、家人：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」（家人的卡片是「指派課表」和「移除」） */
 .room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
@@ -13054,12 +13068,23 @@ const gameCounter = kind => kind === 'jack' ? jackCounter() : kind === 'lunge' ?
 /* 超慢跑的節拍聲：一分鐘 180 下的短「滴」，一高一低。照 Web Audio 自己的時間排（畫面再忙拍子也不會忽快忽慢），每次先排好接下來 0.8 秒的；
    關掉的時候把總音量那一格拔掉，已經排好的也不會再響。沒按過喇叭鈕的話照設定頁的「提示音」；iPhone 開靜音模式的時候不會響（跟其他提示音一樣） */
 const jogBeatOn = () => S.settings.jogBeat != null ? !!S.settings.jogBeat : S.settings.sound !== false;
+/* 節拍聲從頭到尾用同一個 AudioContext。瀏覽器規定聲音要在手指按下去的那一下打開過，之後才能自己響；
+   站進框裡自己開始的時候沒有人按「開始」，所以在遊戲頁按超慢跑的「開始」、在遊戲畫面上碰一下、按「開始」或喇叭鈕的時候都先叫 beatUnlock()。
+   離開遊戲的時候只暫停、不關掉：關掉再開新的，又要重新按一次才會響 */
+let beatCtx = null;
+function beatUnlock() {
+  try {
+    if (!beatCtx || beatCtx.state === 'closed') { const A = window.AudioContext || window.webkitAudioContext; beatCtx = A ? new A() : null; }
+    if (beatCtx && beatCtx.state !== 'running') beatCtx.resume().catch(() => {});
+  } catch (e) { beatCtx = null; }
+  return beatCtx;
+}
 function beatMaker(bpm) {
   const step = 60 / bpm;
   let ctx = null, out = null, timer = null, next = 0;
   const B = { n: 0, on: false };
   /* 聲音一定要在「按下去」的當下打開（瀏覽器的規定）：按開始、按喇叭鈕的時候先叫這個 */
-  B.prime = () => { try { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); } catch (e) { ctx = null; } };
+  B.prime = () => { ctx = beatUnlock(); };
   const tick = () => {
     if (!ctx || !out) return;
     if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }   // 還沒打開、或被來電打斷：再試一次，回來以後接著響
@@ -13075,7 +13100,7 @@ function beatMaker(bpm) {
   };
   B.start = () => { B.prime(); if (!ctx || timer) return; out = ctx.createGain(); out.connect(ctx.destination); next = ctx.currentTime + 0.05; B.on = true; tick(); timer = setInterval(tick, 100); };
   B.stop = () => { clearInterval(timer); timer = null; B.on = false; if (out) { try { out.disconnect(); } catch (e) { /* 已經拔掉了 */ } out = null; } };
-  B.close = () => { B.stop(); if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
+  B.close = () => { B.stop(); if (ctx) { try { const r = ctx.suspend && ctx.suspend(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 已經停了 */ } ctx = null; } };
   return B;
 }
 /* 步頻：最近 10 秒內的步，一分鐘幾步（不到 4 步是 0） */
@@ -13112,6 +13137,27 @@ function motionSteps() {
   return R;
 }
 const GAME_BODY = [11, 12, 23, 24, 25, 26, 27, 28];
+/* 前鏡頭有兩顆的（iPhone 17 以後、有些平板）要用超廣角那一顆：瀏覽器給的如果不是，回傳超廣角那一顆的 deviceId；已經是、或只有一顆就回傳 null。
+   名稱會照手機的語言翻譯，所以也看感光元件：正方形的就是超廣角那一顆 */
+const WIDE_CAM = /ultra[\s-]?wide|超[廣広]角/i;
+function widerFront(track, devs) {
+  const caps = x => { try { return (x && x.getCapabilities && x.getCapabilities()) || {}; } catch (e) { return {}; } };
+  const wide = x => { const c = caps(x); return WIDE_CAM.test(x.label || '') || !!(c.width && c.height && c.width.max > 0 && c.width.max === c.height.max); };
+  const front = d => { const f = caps(d).facingMode; return f && f.length ? [].concat(f).includes('user') : /front|前/i.test(d.label || ''); };
+  if (!track || wide(track)) return null;
+  const d = devs.find(d => d.kind === 'videoinput' && d.deviceId && front(d) && wide(d));
+  return d ? d.deviceId : null;
+}
+/* 這顆鏡頭的變焦可以調、而且現在不是最小，就調到最小。大部分手機的前鏡頭本來就在最小，這時候什麼都不做 */
+function camWidest(track) {
+  try {
+    const caps = track && track.getCapabilities ? track.getCapabilities() : null, cur = track && track.getSettings ? track.getSettings() : {};
+    if (!caps || !caps.zoom || typeof caps.zoom.min !== 'number') return;
+    if (typeof cur.zoom === 'number' && cur.zoom <= caps.zoom.min + 1e-3) return;
+    const r = track.applyConstraints({ ...(track.getConstraints ? track.getConstraints() : {}), advanced: [{ zoom: caps.zoom.min }] });   // 原本要的大小要一起再說一次，不然會變回預設的大小
+    if (r && r.catch) r.catch(() => {});
+  } catch (e) { /* 這台不能調：照原來的 */ }
+}
 const bodySeen = lm => !!lm && GAME_BODY.every(i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5) && lm[i].y > -0.02 && lm[i].y < 1.02);
 const BALLOON_COLORS = ['#ff5a7a', '#3fb6ff', '#ffd23f', '#7CFFB2', '#c38bff'];
 
@@ -13139,7 +13185,7 @@ function viewGame(root) {
     h('div', { class: 'rc-top' }, h('h2', null, jog.name)),
     h('div', { class: 'rc-n gm-best' }, $t('最多 {n} 步', { n: gameBest('jog') })),
     jogSel,
-    h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode() }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
+    h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode(), onclick: () => { if (jogBeatOn()) beatUnlock(); } }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
   setKids(root, h('div', { class: 'page-head' }, h('h1', null, $t('遊戲'))),
     h('div', { class: 'room-grid gm-list' }, card(GAMES[0], art('balloon')), card(GAMES[1], art('bar')), card(race, art('race'), sel), jogCard));
 }
@@ -13160,10 +13206,17 @@ function viewGamePlay(root, id, kind) {
   document.body.append(el);
   document.body.classList.add('in-game');
   let stream = null, token = 0, raf = 0, dead = false, pose = null, poseErr = false, facing = S.settings.camFacing || 'user', flips = false, camErr = false;
+  let wideId = null, camLand = false, turnT = 0;   // wideId：超廣角前鏡頭的 deviceId；camLand：開鏡頭的時候手機是不是橫的
+  const lying = () => PHONE_MIC && window.innerWidth > window.innerHeight;   // 手機、平板橫著放
   /* 遊戲的狀態：ready（站進框裡）→ count（3、2、1）→ play → end */
   const G = window.__game = { id, kind, state: 'ready', score: 0, t0: 0, end: 0, seen: false, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, lm: null, saved: null, best: 0, flash: 0 };
   let cs = {}, base = null, nextSpawn = 0, lastReps = 0, motErr = false, lock = null;
+  /* 整個人站進框裡滿 AUTO_MS 就自己倒數開始（站得遠按不到「開始」）。seenAt：從什麼時候開始一直看得到整個人；lostAt：從什麼時候開始看不到 */
+  const AUTO_MS = window.__gameAutoMs != null ? window.__gameAutoMs : 1500;
+  let seenAt = 0, lostAt = 0;
+  el.style.setProperty('--hold', AUTO_MS + 'ms');
   const beat = beatMaker(JOG_TARGET); G.beat = beat;
+  if (jog) el.addEventListener('pointerdown', () => { if (jogBeatOn()) beat.prime(); });   // 碰一下畫面也算「按下去」：聲音趁這一下開好
   const onMotion = e => { if (G.state === 'play' && cs.step) cs.step.push(e.accelerationIncludingGravity, now()); };
   const now = () => performance.now();
   async function open() {
@@ -13171,16 +13224,35 @@ function viewGamePlay(root, id, kind) {
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) { camErr = true; paint(); return; }
+    camLand = lying();
+    /* 手機直的放：16:9，長的那一邊就是高，照得到的高度最多。橫的放：4:3，上下比 16:9 多照三分之一 */
+    const ask = cam => md.getUserMedia({ video: { ...cam, width: { ideal: 1280 }, height: { ideal: camLand ? 960 : 720 }, frameRate: { ideal: 30 } }, audio: false });
+    const list = async () => { try { return await md.enumerateDevices(); } catch (e) { return []; } };
+    const off = s => { if (s) s.getTracks().forEach(t => t.stop()); };
+    const wide = facing === 'user' && wideId, usual = { facingMode: { ideal: facing } };
     let got = null;
-    try { got = await md.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false }); }
+    try { got = await ask(wide ? { deviceId: { exact: wideId } } : usual).catch(e => { if (!wide) throw e; wideId = null; return ask(usual); }); }
     catch (e) { if (my === token) { camErr = true; paint(); } return; }
-    if (my !== token || dead) { got.getTracks().forEach(t => t.stop()); return; }
-    stream = got; camErr = false;
-    const tr = got.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+    if (my !== token || dead) { off(got); return; }
+    let tr = got.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
     facing = st.facingMode || facing;
+    const devs = await list();   // 名稱要允許用相機以後才看得到
+    if (my !== token || dead) { off(got); return; }
+    if (facing === 'user' && !wideId) {   // 前鏡頭常常照不到整個人：有超廣角的就換成那一顆（同一時間只能開一顆，先關再開；開不起來就用原來的）
+      wideId = widerFront(tr, devs);
+      if (wideId) {
+        off(got);
+        try { got = await ask({ deviceId: { exact: wideId } }).catch(() => { wideId = null; return ask(usual); }); }
+        catch (e) { if (my === token) { camErr = true; paint(); } return; }
+        if (my !== token || dead) { off(got); return; }
+        tr = got.getVideoTracks()[0];
+      }
+    }
+    stream = got; camErr = false;
     el.classList.toggle('back', facing === 'environment');   // 後鏡頭的畫面不用左右相反
+    if (facing !== 'environment') camWidest(tr);
     video.srcObject = got; video.play().catch(() => {});
-    try { flips = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput').length > 1; } catch (e) { flips = false; }
+    flips = devs.filter(d => d.kind === 'videoinput').length > 1;
     paint();
   }
   function flip() {
@@ -13188,29 +13260,46 @@ function viewGamePlay(root, id, kind) {
     S.settings.camFacing = facing; saveSettings();
     open();
   }
-  /* 身體的點 → 畫面上的位置（CSS px；影片是 object-fit: cover，前鏡頭左右相反） */
-  let W = 0, H = 0, sc = 1, ox = 0, oy = 0, vw = 16, vh = 9;
+  /* 身體的點 → 畫面上的位置（CSS px；影片是 object-fit: contain，前鏡頭左右相反）。V：鏡頭畫面在螢幕上的那一塊；F：「站進框裡」的框 */
+  let W = 0, H = 0, sc = 1, ox = 0, oy = 0, vw = 16, vh = 9, placed = '';
+  const V = { x: 0, y: 0, w: 0, h: 0 }, F = { x: 0, y: 0, w: 0, h: 0 };
   function layout() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     W = el.clientWidth; H = el.clientHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     vw = video.videoWidth || 16; vh = video.videoHeight || 9;
-    sc = Math.max(W / vw, H / vh); ox = (W - vw * sc) / 2; oy = (H - vh * sc) / 2;
+    sc = Math.min(W / vw, H / vh); ox = (W - vw * sc) / 2; oy = (H - vh * sc) / 2;
+    V.x = ox; V.y = oy; V.w = vw * sc; V.h = vh * sc;
     cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (G.state === 'ready') { const key = [W, H, vw, vh, foot.hidden, foot.offsetHeight, chipEl.hidden].join(); if (key !== placed) { placed = key; placeFrame(); } }
+    /* 還沒開始就把手機轉了方向：重開鏡頭，換成照得比較廣的比例 */
+    if (stream && G.state === 'ready' && lying() !== camLand && !turnT) turnT = setTimeout(() => { turnT = 0; if (!dead && G.state === 'ready' && lying() !== camLand) open(); }, 500);
+  }
+  /* 框在鏡頭畫面裡面，上面不碰到提示、下面不碰到按鈕（手機橫放的時候提示和按鈕在兩邊，框就用整個高度） */
+  function placeFrame() {
+    const side = H <= 520 && W > H, gap = 8;
+    const top = Math.max(V.y + gap, side || chipEl.hidden ? 0 : chipEl.offsetTop + chipEl.offsetHeight + 2);
+    const bot = Math.min(V.y + V.h - gap, side || foot.hidden ? H : foot.offsetTop + parseFloat(getComputedStyle(foot).paddingTop) - gap);
+    F.h = Math.max(60, bot - top); F.w = Math.min(V.w * 0.92, F.h * 0.62); F.x = W / 2 - F.w / 2; F.y = top;
+    Object.assign(frame.style, { left: F.x + 'px', top: F.y + 'px', width: F.w + 'px', height: F.h + 'px' });
   }
   const P = p => { const x = ox + p.x * vw * sc, y = oy + p.y * vh * sc; return [facing === 'environment' ? x : W - x, y]; };
-  G.P = P;   // 測試用：身體的點在畫面上的哪裡
+  G.P = P; G.V = V; G.F = F;   // 測試用：身體的點、鏡頭畫面、框在螢幕上的哪裡
+  /* 站在框裡：身體中間（兩邊肩膀和髖）在框的左右兩條線裡面 */
+  const inFrame = lm => { const x = [11, 12, 23, 24].reduce((a, i) => a + P(lm[i])[0], 0) / 4; return x >= F.x && x <= F.x + F.w; };
   const vis = (lm, i) => !!lm && lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
 
   function reset() {
-    Object.assign(G, { headY: null, state: 'ready', score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
+    Object.assign(G, { headY: null, state: 'ready', auto: false, score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
+    seenAt = 0; lostAt = 0;   // 再玩一次：重新站好 AUTO_MS 才開始
     cs = jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
     base = null; nextSpawn = 0; lastReps = 0;
     paint();
   }
-  function start() {
+  function start(auto) {   // auto === true：站進框裡自己開始的（不是按的）
     if (G.state !== 'ready') return;
-    if (jog && jogBeatOn()) beat.prime();   // 聲音一定要在按下去的時候先打開
+    G.auto = auto === true;
+    if (jog && jogBeatOn()) beat.prime();   // 聲音一定要在按下去的時候先打開（自己開始的話，用進遊戲那一下先開好的）
     if (motion) {   // iPhone 要先問過才收得到動作感應（一定要在按下去的時候問）
       const D = window.DeviceMotionEvent;
       const ask = D && typeof D.requestPermission === 'function' ? D.requestPermission() : Promise.resolve(D ? 'granted' : 'denied');
@@ -13262,8 +13351,16 @@ function viewGamePlay(root, id, kind) {
     const t = now();
     let lm = null;
     if (pose && !motion && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
-    G.lm = lm; G.seen = bodySeen(lm);
+    G.lm = lm;
+    const whole = bodySeen(lm);
+    G.seen = whole && (G.state !== 'ready' || inFrame(lm));   // 開始之前還要站在框裡
     const ar = vw / vh;
+    /* 站好了：開始算時間。看不到超過 0.4 秒才算走掉（辨識偶爾閃一下不算）；已經在倒數就等 1 秒，不要動不動就取消 */
+    if (G.seen) { if (!seenAt) seenAt = t; lostAt = 0; }
+    else if (seenAt) { if (!lostAt) lostAt = t; if (t - lostAt > (G.state === 'count' ? 1000 : 400)) seenAt = 0; }
+    G.hold = G.state === 'ready' && seenAt && pose && !motion ? Math.min(1, (t - seenAt) / AUTO_MS) : 0;
+    if (G.state === 'ready' && G.hold >= 1 && G.seen) { start(true); if (G.state === 'count') G.t0 = t + 3000; }   // 滿了、而且這一格真的看得到人；倒數從這一格的時間算（不然第一格會閃一下「4」）
+    else if (G.state === 'count' && G.auto && !seenAt) { G.state = 'ready'; G.auto = false; paint(); }   // 自己開始的倒數：人走出去就取消
     if (G.state === 'count' && t >= G.t0) { G.state = 'play'; G.t0 = t; nextSpawn = t + 400; if (jog && jogBeatOn()) beat.start(); }
     if (G.state === 'play') {
       if (!motion) for (const k in cs) cs[k].push(lm, t, ar);
@@ -13284,15 +13381,15 @@ function viewGamePlay(root, id, kind) {
     const r0 = Math.max(26, Math.min(W, H) * 0.055);
     if (t >= nextSpawn && G.balloons.length < 4) {
       nextSpawn = t + 900;
-      let cx = W / 2, top = H * 0.12, bot = H * 0.8, span = W * 0.4;
+      let cx = W / 2, top = V.y + V.h * 0.12, bot = V.y + V.h * 0.8, span = V.w * 0.4;   // 只在鏡頭畫面裡：外面的手碰不到
       if (lm && vis(lm, 11) && vis(lm, 12) && vis(lm, 23) && vis(lm, 24)) {
         const [ax, ay] = P(lm[11]), [bx, by] = P(lm[12]), [hx, hy] = P(lm[23]);
         const torso = Math.max(40, Math.abs(hy - (ay + by) / 2));
-        cx = (ax + bx) / 2; top = Math.max(r0 * 1.5 + 70, (ay + by) / 2 - torso * 1.5); bot = Math.min(H - r0 * 1.5, hy + torso * 0.9); span = Math.min(W / 2 - r0, torso * 1.9);
+        cx = (ax + bx) / 2; top = Math.max(r0 * 1.5 + 70, V.y + r0 * 1.5, (ay + by) / 2 - torso * 1.5); bot = Math.min(V.y + V.h - r0 * 1.5, hy + torso * 0.9); span = Math.min(V.w / 2 - r0, torso * 1.9);
       }
       const rnd = window.__gameRand || Math.random;
       const gold = rnd() < 0.12;
-      G.balloons.push({ x: Math.max(r0, Math.min(W - r0, cx + (rnd() * 2 - 1) * span)), y: top + rnd() * Math.max(10, bot - top), r: gold ? r0 * 0.8 : r0, born: t, color: gold ? '#ffd700' : BALLOON_COLORS[Math.floor(rnd() * BALLOON_COLORS.length)], pts: gold ? 10 : 5, gold });
+      G.balloons.push({ x: Math.max(V.x + r0, Math.min(V.x + V.w - r0, cx + (rnd() * 2 - 1) * span)), y: top + rnd() * Math.max(10, bot - top), r: gold ? r0 * 0.8 : r0, born: t, color: gold ? '#ffd700' : BALLOON_COLORS[Math.floor(rnd() * BALLOON_COLORS.length)], pts: gold ? 10 : 5, gold });
     }
     const hands = lm ? [15, 16, 19, 20].filter(i => vis(lm, i)).map(i => P(lm[i])) : [];
     G.balloons = G.balloons.filter(b => {
@@ -13352,11 +13449,11 @@ function viewGamePlay(root, id, kind) {
       }
     }
     if (id === 'bar') {
-      const head = G.headY != null ? P({ x: 0.5, y: G.headY })[1] : lm && vis(lm, 0) ? P(lm[0])[1] : H * 0.3, foot = lm && vis(lm, 27) && vis(lm, 28) ? (P(lm[27])[1] + P(lm[28])[1]) / 2 : H * 0.85;
-      const hor = H * 0.22;
+      const head = G.headY != null ? P({ x: 0.5, y: G.headY })[1] : lm && vis(lm, 0) ? P(lm[0])[1] : V.y + V.h * 0.3, foot = lm && vis(lm, 27) && vis(lm, 28) ? (P(lm[27])[1] + P(lm[28])[1]) / 2 : V.y + V.h * 0.85;
+      const hor = V.y + V.h * 0.22;
       for (const b of [...G.bars].sort((x, y) => y.at - x.at)) {
         const k = Math.max(0, Math.min(1.15, (t - b.t0) / (b.at - b.t0))), ty = b.kind === 'low' ? head : foot - 10;
-        const y = hor + (ty - hor) * k, half = W * (0.12 + 0.34 * Math.min(1, k)), th = 6 + 22 * Math.min(1, k);
+        const y = hor + (ty - hor) * k, half = V.w * (0.12 + 0.34 * Math.min(1, k)), th = 6 + 22 * Math.min(1, k);
         c.globalAlpha = 0.45 + 0.55 * Math.min(1, k);
         c.save(); c.beginPath(); c.roundRect ? c.roundRect(W / 2 - half, y - th / 2, half * 2, th, th / 2) : c.rect(W / 2 - half, y - th / 2, half * 2, th); c.clip();
         for (let x = W / 2 - half - th * 2, i = 0; x < W / 2 + half + th; x += th * 1.2, i++) { c.fillStyle = i % 2 ? '#ffd23f' : '#ff5a36'; c.beginPath(); c.moveTo(x, y + th); c.lineTo(x + th * 1.2, y + th); c.lineTo(x + th * 2.2, y - th); c.lineTo(x + th, y - th); c.fill(); }
@@ -13384,7 +13481,7 @@ function viewGamePlay(root, id, kind) {
   function hud(t) {
     const left = G.state === 'play' ? Math.max(0, SEC - (t - G.t0) / 1000) : G.state === 'end' ? 0 : SEC;
     const race = id === 'race';
-    const key = [G.state, G.score, G.cad, motErr, jogBeatOn(), Math.ceil(left), G.streak, G.seen, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
+    const key = [G.state, G.score, G.cad, motErr, jogBeatOn(), Math.ceil(left), G.streak, G.seen, G.hold > 0, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
     if (key === lastHud) return;
     lastHud = key;
     const playing = G.state === 'play' || G.state === 'count';
@@ -13421,7 +13518,9 @@ function viewGamePlay(root, id, kind) {
     if (G.state === 'ready' && G.seen && pose) chipEl.textContent = $t('看到了');
     foot.hidden = G.state !== 'ready' || camErr || motErr;
     frame.hidden = G.state !== 'ready' || camErr || motion;
+    frame.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
     q('.gm-start').disabled = !pose && !motion;
+    q('.gm-start').classList.toggle('auto', G.hold > 0);
     q('.gm-flip2').hidden = !flips || motion;
     foot.classList.toggle('one', !flips || motion);
     errEl.hidden = !camErr && !motErr;
@@ -13429,7 +13528,7 @@ function viewGamePlay(root, id, kind) {
     paintEnd();
   }
   const frame = h('div', { class: 'gm-frame', 'aria-hidden': 'true' });
-  const foot = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn gm-start', type: 'button', onclick: start }, $t('開始')),
+  const foot = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn gm-start', type: 'button', onclick: () => start() }, $t('開始')),
     h('button', { class: 'big-btn line gm-flip2', type: 'button', onclick: flip }, icon('flip', 22, 2.4), $t('換鏡頭')));
   const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
     h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else open(); } }, $t('再試一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
@@ -13466,7 +13565,7 @@ function viewGamePlay(root, id, kind) {
   }
   raf = requestAnimationFrame(tick);
   return () => {
-    dead = true; token++; cancelAnimationFrame(raf);
+    dead = true; token++; cancelAnimationFrame(raf); clearTimeout(turnT);
     if (stream) stream.getTracks().forEach(t => t.stop());
     window.removeEventListener('devicemotion', onMotion);
     beat.close();
