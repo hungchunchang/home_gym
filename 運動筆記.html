@@ -741,6 +741,13 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-set .w { font-size: .5em; font-weight: 800; }   /* 「Set 1」「セット 1」：字比較長的語言，只有數字是大字 */
 .tr-of { font-size: 1.25rem; color: var(--ink-2); }
 .tr-head3 { display: flex; flex-direction: column; gap: .15rem; }
+/* 休息、「做完了」、下一個動作開始前：動作名稱右邊都是「回到上一步」，按錯了一眼就看得到 */
+.tr-head3:has(> .tr-back1) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem .75rem; }
+.tr-head3:has(> .tr-back1) > * { grid-column: 1 / -1; }
+.tr-head3:has(> .tr-back1) > .tr-kicker { grid-area: 1 / 1; }
+:is(.tr-head3, .fr-name) > .tr-back1 { flex: 0 0 auto; grid-area: 1 / 2; min-height: 2.6rem; margin: -.3rem 0; padding: .2rem .8rem; font-size: 1rem; }
+.rs-top > .fr-name > .tr-back1 { margin-left: auto; }
+.tr-rest > .fr-name:has(> .tr-back1) { gap: .5rem 1rem; }
 .tr-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
 .tr-target { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
 .tr-target span { font-size: 1.05rem; color: var(--ink-2); }
@@ -773,6 +780,8 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .bb-sub { max-width: 100%; font-size: .62em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nb { display: inline-block; }
 .tr-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1rem 1.2rem; }
+.fin-back { margin-bottom: .4rem; }
+.fin-back .btn { padding-left: 0; }
 .tr-rest { flex: 1 1 auto; width: 100%; max-width: 50rem; margin: 0 auto; padding: .3rem 2.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(.55rem, 2.5vh, 1.25rem); }
 .rest-title { font-size: 1.55rem; font-weight: 700; color: var(--rest-ink); text-align: center; }
 .rest-num { font-size: clamp(6rem, 26vh, 10.5rem); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin: 0; }
@@ -951,6 +960,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr.cam .rs-pip { aspect-ratio: auto; }
   .tr.cam .tr-panel { flex: 0 0 auto; gap: .45rem; }
   .tr.cam .tr-head3 { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+  .tr.cam .tr-head3:has(> .tr-back1) { display: flex; position: relative; min-height: 2.6rem; align-content: center; padding-right: 9.2rem; }   /* 字排左邊、按鈕靠右，不多佔鏡頭畫面 */
+  .tr.cam .tr-head3 > .tr-back1 { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; min-height: 2.4rem; padding: .2rem .6rem; font-size: .92rem; }
   .tr.cam .tr-kicker { font-size: 1.05rem; }
   .tr.cam .tr-set { font-size: 1.6rem; }
   .tr.cam .tr-of { font-size: 1rem; }
@@ -1048,7 +1059,6 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr-rest .rest-title { font-size: 1.2rem; line-height: 1.3; text-wrap: balance; }
   .tr-rest .rest-card { padding: .6rem .85rem; gap: .3rem .8rem; }
   .rest-card .stepper { --sb: 2.5rem; }
-  .tr-links > .tr-back1 { order: -1; }   /* 「回到上一步」跟短的「多休息 15 秒」同一排 */
   .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-split { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .6rem; padding-top: 0; padding-bottom: .4rem; }
   .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-media { flex: 1 1 auto; }
   .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-media > .vp { flex: 1 1 auto; display: flex; flex-direction: column; }
@@ -4063,6 +4073,7 @@ en: {
 "第二邊": "Second side",
 "可以按「做完這一組」": "You can press \"Finish this set\"",
 "休息結束，可以開始了": "Rest's over; you can start",
+"回到上一步": "Undo last step",
 "請先按「做完這一組」，再換動作": "Press \"Finish this set\" first, then change exercises",
 "請先按「做完這一組」": "Press \"Finish this set\" first",
 "還沒有做任何動作": "You haven't done any exercises yet",
@@ -6392,6 +6403,7 @@ ja: {
 "第二邊": "反対側",
 "可以按「做完這一組」": "「このセットを終える」を押せます",
 "休息結束，可以開始了": "休憩終わり。始められます",
+"回到上一步": "ひとつ前に戻る",
 "請先按「做完這一組」，再換動作": "先に「このセットを終える」を押してから、動作を替えてください",
 "請先按「做完這一組」": "先に「このセットを終える」を押してください",
 "還沒有做任何動作": "まだ何も動作をしていません",
@@ -7444,6 +7456,7 @@ const ICONS = {
   /* 錄影：剛剛那一段的按鈕（和上次比、慢動作、刪掉）、一直重播、相機沒有打開 */
   cols: 'M3 5h8v14H3zM13 5h8v14h-8z', slow: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 7v5l3 2', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   flip: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
+  undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   loop: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3', camoff: 'M3 3l18 18M3 8a2 2 0 0 1 2-2h2M10 6h4a2 2 0 0 1 2 2v3M16 14.5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6M16 10l5-3v10l-3-1.8',
 };
 function icon(name, size = 22, sw = 2.5) {
@@ -16838,6 +16851,9 @@ function viewTrain(root, logId) {
   let cam = null, camFor = null, clip = null, pending = null, geo = null, elPip = null, elTog = null, paintRec = () => {};
   /* 鏡頭自動計次：ac 是這一組正在數的（換組、換動作就停）；counted 是剛剛那一組是鏡頭數的（休息畫面寫「鏡頭數到這一組做了」） */
   let ac = null, counted = null, elFreeR = null;   // elFreeR：直接開始的時候右邊「幾下」那一格，鏡頭數到幾下就跟著變
+  /* 回到上一步：back 是走過的每一步之前的樣子（做完一組、結束動作、下一個動作、跳過、換動作、結束訓練），最早只到最後做完的那一組。
+     carry：回到做到一半的那一組時，鏡頭接著原本數到的下數 */
+  let back = [], carry = null;
   const cur = () => { log.cursor = Math.min(Math.max(0, log.cursor | 0), log.items.length - 1); return log.items[log.cursor]; };
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
@@ -16893,6 +16909,10 @@ function viewTrain(root, logId) {
   };
   const onVis = () => { if (log.status === 'active') acquireWake(); };
   document.addEventListener('visibilitychange', onVis);
+  /* 剛換畫面的 0.6 秒，手指點到大按鈕不算：「開始第 2 組」「做完這一組」「下一個動作」都在同一個位置，連點兩下動作就結束了 */
+  let shown = '', shownAt = 0;
+  const onTap = e => { if (e.isTrusted && e.detail && performance.now() - shownAt < 600 && e.target.closest('.big-btn')) { e.preventDefault(); e.stopPropagation(); } };
+  root.addEventListener('click', onTap, true);
 
   function render() { if (log.status === 'done' || noPlan(log)) renderFinish(); else drawItem(); }   // 沒有課表的紀錄（Garmin 匯入的）不能接著做
   function topBar(label) {
@@ -16911,7 +16931,8 @@ function viewTrain(root, logId) {
       B('btn-primary btn-lg', $t('結束這次訓練'), () => { m.close(); leaveItem(cur(), () => finishSession(true)); })) });
   }
   function drawItem() {
-    const it = cur();
+    const it = cur(), key = [log.cursor, it.phase, it.sets.length, (it.warmSets || []).length].join();
+    if (key !== shown) { shown = key; shownAt = performance.now(); }
     document.body.classList.add('in-train'); acquireWake();
     document.body.classList.toggle('rest-mode', it.phase === 'rest');
     elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = elFreeR = null; lastRemain = null; lastBeep = null; restGo = false; restShort = false; paintRec = () => {}; vcStop();
@@ -16948,10 +16969,13 @@ function viewTrain(root, logId) {
   function acRun(it, kind, target, key = it.setStartedAt) {
     if (ac && ac.it === it && ac.t0 === key) return ac;
     acStop();
-    const g = kind ? null : poseGuesser();
+    const old = key != null && carry && carry.key === key && carry.ac.it === it && carry.ac.kind === kind ? carry.ac : null;   // 回到這一組：接著數
+    if (old && acReps(old) >= target) target = Infinity;   // 已經數到要做的下數了還回來，就是還要做：不再照下數自己結束
+    const g = old ? old.g : kind ? null : poseGuesser();
     if (g && !it.unnamed) g.lock = exKind(exOf(it), it.name) || false;
-    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
-      form: formOn() ? Object.fromEntries((g ? GUESS_KINDS : [kind]).map(k => [k, formScorer(k, !g || g.lock === k ? exOf(it) : null)])) : null };   // 這個動作沒有可以打分數的項目：那一格是 null
+    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: old ? old.counter : g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
+      form: old ? old.form : formOn() ? Object.fromEntries((g ? GUESS_KINDS : [kind]).map(k => [k, formScorer(k, !g || g.lock === k ? exOf(it) : null)])) : null };   // 這個動作沒有可以打分數的項目：那一格是 null
+    if (old) my.waitRep = acReps(old);   // 人剛走回來：再多做一下，停住才算做完
     /* 動作評分：每一下算完，右上角「幾分」和差最多的那一項；拍的方向不對（大部分要從側面），下面黃色提示（看不到全身的時候先寫那個） */
     const paintForm = (k, lm, t, ar, lost) => {
       if (!my.form) return;
@@ -17108,7 +17132,7 @@ function viewTrain(root, logId) {
           h('div', { class: 'tr-head3' },
             h('div', { class: 'tr-kicker' }, kicker),
             h('h1', { class: 'tr-set' }, warmI >= 0 ? bigNum($t('熱身 {0}', { 0: warmI + 1 }), warmI + 1) : bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
-            free ? null : h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) }))),
+            free ? null : h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) })), doing ? null : backBtn('btn-line')),
           h('div', { class: 'tr-targets' }, freeTargets ||
             [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null]),
@@ -17201,26 +17225,26 @@ function viewTrain(root, logId) {
         h('div', { class: 'tr-media' }, yp ? yp.el : null, fx ? h('div', { class: 'yt-under' }, ytGo('rlink', $t('到 YouTube 看'), fx.yt.id)) : null,
           p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null),
         h('div', { class: 'tr-panel' },
-          h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, $t('跟著影片做')), h('h1', { class: 'tr-set' }, $t('{min} 分鐘', { min })), h('div', { class: 'tr-of' }, it.name)),
+          h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, $t('跟著影片做')), h('h1', { class: 'tr-set' }, $t('{min} 分鐘', { min })), h('div', { class: 'tr-of' }, it.name), backBtn('btn-line')),
           h('div', { class: 'do-status' }, ' '), main,
           h('div', { class: 'tr-links' }, B('btn-ghost', $t('跳過這個'), skipItem))))));
     if (!modalStack.length) main.focus({ preventScroll: true });
   }
   async function followDone(it) {
-    const ex = exOf(it), p = it.planned, dur = Math.max(60, Number(p.durationSec) || 0);
+    const ex = exOf(it), p = it.planned, dur = Math.max(60, Number(p.durationSec) || 0), st = stepNow();
     if (!(it.actId && S.activities.has(it.actId)) && ex.yt && ex.yt.id) {   // 回頭再按一次不會多記一筆
       const k = followKind(ex.follow ? ex.follow.as : 'other', ex.name), end = Date.now();
       const t0 = new Date(Math.max(new Date(log.startedAt).getTime(), end - dur * 1000)), id = uid('act');
       const a = { id, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: k.type, ...(k.title ? { title: k.title } : {}),
         durationSec: dur, note: ex.name, source: 'youtube', sourceId: `${ex.yt.id}.${id}`, addedAt: nowISO() };   // sourceId：哪一支影片（點、之後是這一筆自己的代號，每做一次都是不同的一筆）
       S.activities.set(a.id, a); await persist('activities', a);
-      it.actId = a.id;
+      it.actId = st.act = a.id;
     }
     Object.assign(it, { done: true, skipped: false, endedAt: nowISO() });
     dropYp();
     const nxt = nextIndex();
-    if (nxt >= 0) { log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
-    else { save(); finishSession(true); }
+    if (nxt >= 0) { back.push(st); log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
+    else { save(); finishSession(true, st); }
   }
   /* 這個動作最近的一則文字筆記和一段聲音：沒有影片也沒有示意照片的話放在畫面中間（字大一點），不然放在影片下面一排。回傳要放在影片下面的那一排 */
   function latestNotes(it) {
@@ -17384,7 +17408,7 @@ function viewTrain(root, logId) {
     if (yp) yp.stop();
     restShort = !!c;
     if (free) { drawFreeRest(it, n); return; }
-    const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.name));
+    const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.name), backBtn('btn-line'));
     elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了', { n }));
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
@@ -17415,7 +17439,7 @@ function viewTrain(root, logId) {
     const c = clipOf(it) || (clip && clip.it === it && clip.n === n ? clip : null);
     /* 動作名稱旁邊一支筆：按了從動作清單挑（或自己打）。鏡頭猜到的話做完這一組就先填好；沒猜到寫「還沒有名稱」 */
     const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.unnamed ? $t('還沒有名稱') : it.name),
-      h('button', { class: 'fr-edit', type: 'button', 'aria-label': $t('改動作名稱'), onclick: () => pickEx(it) }, icon('edit', 22, 2.4)));
+      h('button', { class: 'fr-edit', type: 'button', 'aria-label': $t('改動作名稱'), onclick: () => pickEx(it) }, icon('edit', 22, 2.4)), backBtn('btn-line'));
     elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了', { n }));
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
@@ -17442,9 +17466,10 @@ function viewTrain(root, logId) {
     if (yp) yp.stop();
     dropCam();
     const goNext = () => {
+      const st = stepNow();
       it.done = true; it.restEndsAt = null;
-      if (nxt >= 0) { log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
-      else { save(); finishSession(true); }
+      if (nxt >= 0) { back.push(st); log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
+      else { save(); finishSession(true, st); }
     };
     const summary = h('div', { class: 'tr-of' });
     const drawSummary = () => { summary.textContent = wrapLine(it); };
@@ -17464,7 +17489,7 @@ function viewTrain(root, logId) {
     /* 還有下一個動作：先休息（這個動作的組間休息），倒數完直接開始下一個動作的第一組；按大按鈕就不等了 */
     const resting = nxt >= 0 && it.restEndsAt > Date.now() && !log.items[nxt].follow;
     if (resting) { elRestNum = h('b', { role: 'timer' }, ''); elRestBar = h('div'); }
-    const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary),
+    const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary, backBtn('btn-line')),
       resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, restAdj(it, -15), restAdj(it, 15), h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
     /* 後面還有動作：「下一個動作」旁邊放一樣寬的「結束訓練」。新手測試裡做完兩組想收工的人，12 位有 6 位看到「做完了」就停在這一頁，紀錄一直是進行中 */
     const row = nxt >= 0 && !free ? h('div', { class: 'rs-row wr-two' }, big, h('button', { class: 'big-btn line', type: 'button', onclick: endNow, 'data-end': '' }, $t('結束訓練'))) : big;
@@ -17513,7 +17538,7 @@ function viewTrain(root, logId) {
       if (restGo && !modalStack.length && !(document.activeElement && document.activeElement.matches('input, textarea, select'))) {
         restGo = false;
         if (it.phase === 'rest') startSet(true);
-        else { const nxt = nextIndex(); it.done = true; it.restEndsAt = null; log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); if (cur().phase !== 'set' && !cur().follow) startSet(true); }
+        else { const nxt = nextIndex(); back.push(stepNow()); it.done = true; it.restEndsAt = null; log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); if (cur().phase !== 'set' && !cur().follow) startSet(true); }
       }
     }
   }
@@ -17559,6 +17584,7 @@ function viewTrain(root, logId) {
   function finishSet() {
     const it = cur(), p = it.planned, end = Date.now(), tg = targetOf(it);
     const t0 = it.setStartedAt, el = Math.max(1, Math.round((end - t0) / 1000)), n0 = it.sets.length;
+    const st = stepNow(); Object.assign(st, { it, ms: end - t0, ac: ac && ac.it === it ? ac : null }); back = [st];
     const cnt = ac && ac.it === it ? acReps(ac) : 0, got = cnt > 0 ? (p.perSide ? Math.max(1, Math.round(cnt / 2)) : cnt) : 0;   // 鏡頭數到的下數（有數到就用這個；「每邊幾下」的動作兩邊都數，記的是一邊的）
     const form = got ? acForm(ac) : null;   // 動作評分（鏡頭有數到、從側面拍的才有）
     acStop(); counted = null;
@@ -17567,6 +17593,7 @@ function viewTrain(root, logId) {
     pending = null;
     if (tg && tg.warm) {   // 熱身組：另外記，不休息，直接下一組
       (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: got || tg.reps, weightKg: tg.w });
+      st.set = it.warmSets[it.warmSets.length - 1];
       it.phase = 'ready'; save(); if (vp) vp.pause(); drawItem(); return;
     }
     it.sets.push({
@@ -17576,6 +17603,7 @@ function viewTrain(root, logId) {
       weightKg: weightOf(it) || 0,
       ...(form ? { form } : {}),
     });
+    st.set = it.sets[it.sets.length - 1];
     it.setStartedAt = null;
     if (got) counted = { it, n: it.sets.length };
     if (free && it.unnamed && it.guess) useGuess(it);
@@ -17587,22 +17615,53 @@ function viewTrain(root, logId) {
     save(); if (vp) vp.pause();
     drawItem();
   }
-  function endItemEarly() { const it = cur(); it.phase = 'wrap'; it.restEndsAt = null; it.endedAt = nowISO(); save(); drawItem(); }
+  /* ---- 回到上一步 ---- */
+  const STEP_KEYS = ['phase', 'setStartedAt', 'restEndsAt', 'restTotal', 'timedStage', 'startedAt', 'endedAt', 'done', 'skipped', 'actId', 'planned'];
+  const stepNow = () => ({ cursor: log.cursor, status: log.status, endedAt: log.endedAt, items: log.items.slice(), was: log.items.map(x => STEP_KEYS.map(k => x[k])) });
+  /* 離開過、重新整理過訓練畫面，走過的步就沒了：休息和「做完了」這兩頁照紀錄退一步。組數沒做滿就結束的回到休息，其他的把最後一組拿掉、接著做 */
+  function lastStep() {
+    const it = cur(), s = it.sets[it.sets.length - 1];
+    if (log.status !== 'active' || !s || it.follow || !(it.phase === 'rest' || it.phase === 'wrap')) return null;
+    const early = it.phase === 'wrap' && it.sets.length < it.planned.sets, st = stepNow();
+    const to = { phase: early ? 'rest' : 'set', restEndsAt: early ? Date.now() - 1 : null, timedStage: 0, endedAt: null, done: false };
+    STEP_KEYS.forEach((k, j) => { if (k in to) st.was[log.cursor][j] = to[k]; });
+    return early ? st : Object.assign(st, { set: s, ms: (s.elapsedSec || 0) * 1000 });
+  }
+  const backBtn = (cls = 'btn-ghost') => back.length || lastStep() ? B(cls + ' tr-back1', [icon('undo', 20, 2.4), $t('回到上一步')], goBack) : null;
+  /* 只還原走到哪裡；這中間改的下數、名稱、筆記都留著。做完一組的那一步：那一組拿掉、接著做（時間、鏡頭的下數接著算），已經錄到的那一段留在這個動作的影片裡 */
+  function goBack() {
+    const st = back.pop() || lastStep();
+    if (!st) return;
+    acStop(); counted = null; pending = null;
+    log.items = st.items; log.cursor = st.cursor; log.status = st.status; log.endedAt = st.endedAt;
+    st.items.forEach((x, i) => STEP_KEYS.forEach((k, j) => { const v = st.was[i][j]; if (v === undefined) delete x[k]; else x[k] = v; }));
+    if (st.act) { S.activities.delete(st.act); DB.del('activities', st.act).catch(e => console.error(e)); }   // 跟著影片做：剛剛記的那一筆其他運動
+    const it = cur();
+    if (st.set) {
+      for (const xs of [it.sets, it.warmSets || []]) { const i = xs.indexOf(st.set); if (i >= 0) xs.splice(i, 1); }
+      it.setStartedAt = Date.now() - st.ms;
+      carry = st.ac ? { key: it.setStartedAt, ac: st.ac } : null;
+      dropClip();
+    }
+    save(); drawItem(); window.scrollTo(0, 0);
+    if (st.set && recNow(it)) { const c = camOf(it); if (c.state === 'ready') c.record(); }   // 鏡頭還開著：接著錄（關了的話，打開好了會自己開始）
+  }
+  function endItemEarly() { const it = cur(); back.push(stepNow()); it.phase = 'wrap'; it.restEndsAt = null; it.endedAt = nowISO(); save(); drawItem(); }
   function nextIndex() {
     const n = log.items.length;
     for (let k = 1; k < n; k++) { const i = (log.cursor + k) % n, x = log.items[i]; if (!x.done && !x.skipped) return i; }
     return -1;
   }
   function skipItem() {
-    const it = cur(); it.skipped = true; it.done = false;
+    const it = cur(), st = stepNow(); it.skipped = true; it.done = false;
     const nxt = nextIndex();
-    if (nxt < 0) { save(); finishSession(true); return; }
-    log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0);
+    if (nxt < 0) { save(); finishSession(true, st); return; }
+    back.push(st); log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0);
   }
   function goTo(i) {
     if (i === log.cursor) return;
     if (cur().phase === 'set') { toast($t('請先按「做完這一組」，再換動作'), 'err'); return; }
-    log.cursor = i; cur().skipped = false; save(); drawItem(); window.scrollTo(0, 0);
+    back.push(stepNow()); log.cursor = i; cur().skipped = false; save(); drawItem(); window.scrollTo(0, 0);
   }
   /* 上面那一排的「結束訓練」：做到一半按的話，這一組先算做完（按錯了、5 秒內的不算），到完成頁還可以改 */
   function endNow() {
@@ -17613,7 +17672,7 @@ function viewTrain(root, logId) {
     }
     if (free) leaveItem(cur(), () => finishSession(true)); else finishSession(false);
   }
-  async function finishSession(auto) {
+  async function finishSession(auto, st = stepNow()) {   // st：結束之前的樣子（跳過、下一個動作接著結束的，是按那一下之前）
     if (log.items.some(i => i.phase === 'set')) { toast($t('請先按「做完這一組」'), 'err'); return; }
     if (!logDone(log)) {
       if (!await confirmDialog({ title: $t('還沒有做任何動作'), message: $t('要取消這次訓練嗎？（不會留下紀錄）'), okText: $t('取消這次訓練'), cancelText: $t('繼續做') })) { if (cur().skipped) { cur().skipped = false; save(); drawItem(); } return; }
@@ -17621,6 +17680,7 @@ function viewTrain(root, logId) {
     }
     const pendingN = log.items.filter(i => !i.sets.length && !i.skipped && !i.actId).length;
     if (!auto && pendingN && !await confirmDialog({ title: $t('要結束今天的訓練嗎？'), message: $t('還有 {pendingN} 個動作沒做。', { pendingN }), okText: $t('結束訓練'), cancelText: $t('繼續做') })) return;
+    back.push(st);
     await endLog(log, nowISO());
     whistle();
     render(); window.scrollTo(0, 0);
@@ -17656,12 +17716,13 @@ function viewTrain(root, logId) {
       setKids(reflBox, url ? vid : videoGone(v, paintRefl));
     };
     function openFinEdit() {
+      back = [];   // 在這裡改過、刪過的為準，不再回到訓練中
       const m = openModal({ title: $t('修改這次的紀錄'), body: LogCard(log, { open: true, onChange: gone => { if (gone === true && !S.logs.has(log.id)) { m.close(); location.hash = '#/'; } } }),
         actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())], onClose: () => { if (S.logs.has(log.id) && root.isConnected) renderFinish(); } });
     }
     /* 這次的筆記：每個動作的影片、聲音、文字 */
     const nOf = it => ({ vid: (it.videoIds || []).filter(id => S.videos.has(id)).length, voi: voicesIn(log.id, it.exerciseId).length, txt: it.note && String(it.note).trim() ? 1 : 0 });
-    setKids(root,
+    setKids(root, back.length ? h('div', { class: 'fin-back' }, backBtn()) : null,
       h('div', { class: 'page-head' }, h('div', null,
         h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) })),
         h('h1', null, setsShort(log.items) ? $t('今天做了 {n} 組，辛苦了！', { n: setsDid(log.items) }) : $t('訓練完成，辛苦了！')), h('p', null, logTitle(log)))),
@@ -17690,6 +17751,7 @@ function viewTrain(root, logId) {
     dropYp();
     dropCam(); dropClip();
     document.removeEventListener('visibilitychange', onVis);
+    root.removeEventListener('click', onTap, true);
     document.body.classList.remove('in-train', 'rest-mode'); releaseWake();
     if (S.logs.has(log.id)) persist('logs', log);
   };
