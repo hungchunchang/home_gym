@@ -72,7 +72,7 @@ const HELP = () => {
   window.__pq = () => { const m = [...document.querySelectorAll('#modal-root .modal')].pop(); if (!m || !m.querySelector('.pq')) return null; const w = m.querySelector('.pq-warn');
     return { title: m.querySelector('.modal-head h2').textContent, label: m.getAttribute('aria-label'), tag: (m.querySelector('.pq-tag') || {}).textContent, qs: [...m.querySelectorAll('.pq-q')].map(x => x.textContent), groups: [...m.querySelectorAll('.pq-row .seg')].map(g => g.getAttribute('role') + ':' + (document.getElementById(g.getAttribute('aria-labelledby')) || {}).textContent).length,
       pressed: [...m.querySelectorAll('.pq-row')].map(r => [...r.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? b.textContent : '').join('') || '-').join(''), warn: getComputedStyle(w).visibility === 'visible' ? w.textContent : null, warnH: Math.round(w.getBoundingClientRect().height),
-      rowTops: [...m.querySelectorAll('.pq-row')].map(r => Math.round(r.getBoundingClientRect().top)), done: (() => { const b = [...m.querySelectorAll('.modal-foot button')].find(x => x.textContent === '好了'); return b ? !b.disabled : null; })(), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
+      rowTops: [...m.querySelectorAll('.pq-row')].map(r => Math.round(r.getBoundingClientRect().top)), done: (() => { const b = [...m.querySelectorAll('.modal-foot button')].find(x => x.textContent === '好了'); return b ? !b.disabled : null; })(), miss: m.querySelectorAll('.pq-row.miss').length, foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   window.__ans = async (i, yes) => { const m = [...document.querySelectorAll('#modal-root .modal')].pop(); m.querySelectorAll('.pq-row')[i].querySelectorAll('button')[yes ? 0 : 1].click(); await new Promise(r => setTimeout(r, 60)); };
   /* 等捲動停下來（不是固定等幾百毫秒） */
   window.__still = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
@@ -195,13 +195,17 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---------- 運動前自我檢查：七題，「是」只提醒、不擋；答案只在這台裝置 ----------
   await A.ev(async () => { await __t.click('開始檢查', document.querySelector('.wb-check')); await __t.sleep(150); });
   let pq = await A.ev(() => __pq());
-  check('S1 "開始檢查" opens the self-check dialog: "開始前，先看看身體狀況" with the small "可略過" tag, the seven yes/no questions in order (each pair a group named by its question), nothing answered, no warning shown (its place is kept), "好了" not pressable yet, "略過" beside it',
-    pq && pq.title === '開始前，先看看身體狀況可略過' && pq.label === '開始前，先看看身體狀況' && pq.tag === '可略過' && eq(pq.qs, PQ) && pq.groups === 7 && pq.pressed === '-------' && pq.warn === null && pq.warnH > 20 && pq.done === false && pq.foot === '略過|好了' && pq.over === 0, pq);
+  check('S1 "開始檢查" opens the self-check dialog: "開始前，先看看身體狀況" with the small "可略過" tag, the seven yes/no questions in order (each pair a group named by its question), nothing answered, no warning shown (its place is kept), "好了" can be pressed from the start (it is not grey) and no question is marked yet, "略過" beside it',
+    pq && pq.title === '開始前，先看看身體狀況可略過' && pq.label === '開始前，先看看身體狀況' && pq.tag === '可略過' && eq(pq.qs, PQ) && pq.groups === 7 && pq.pressed === '-------' && pq.warn === null && pq.warnH > 20 && pq.done === true && pq.miss === 0 && pq.foot === '略過|好了' && pq.over === 0, pq);
   await A.shot(path.join(OUT, 'about-check-1728.png'));
   const tops0 = pq.rowTops; await A.ev(() => __ans(0, true)); pq = await A.ev(() => __pq());
-  check('S2 answering "是" to the first question shows at the top "有一題答「是」：開始運動前，先問過醫師。" — the questions do not move down (that place was already kept)', pq.warn === '有一題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是------' && eq(pq.rowTops, tops0) && pq.done === false, { pq, tops0 });
+  check('S2 answering "是" to the first question shows at the top "有一題答「是」：開始運動前，先問過醫師。" — the questions do not move down (that place was already kept)', pq.warn === '有一題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是------' && eq(pq.rowTops, tops0) && pq.miss === 0, { pq, tops0 });
+  // 還沒答完就按「好了」：不存、不關，沒答的六題框起來，跳到第一題沒答的（原本「好了」是灰的，新手測試裡有人按了三次沒反應就放棄）
+  const early = await A.ev(async () => { await __t.click('好了', __t.modal()); await __t.sleep(150); const m = __t.modal(), rows = [...m.querySelectorAll('.pq-row')], a = document.activeElement, r = a && a.closest('.pq-row'), box = rows[1].getBoundingClientRect(), mb = m.getBoundingClientRect();
+    return { open: !!m.querySelector('.pq'), miss: rows.map(x => x.classList.contains('miss') ? 'x' : '-').join(''), focus: r ? rows.indexOf(r) + ':' + a.textContent : null, seen: box.top >= mb.top && box.bottom <= mb.bottom, outline: getComputedStyle(rows[1].querySelector('.seg')).outlineStyle, clean: getComputedStyle(rows[0].querySelector('.seg')).outlineStyle, kv: (await DB.get('kv', 'selfCheck').catch(() => 'err')) || null }; });
+  check('S2b pressing "好了" before every question is answered saves nothing and keeps the dialog open: the six unanswered questions are outlined and the first of them gets the focus, in view', early.open && early.miss === '-xxxxxx' && early.focus === '1:是' && early.seen && early.outline === 'solid' && early.clean === 'none' && early.kv === null, early);
   await A.ev(async () => { await __ans(2, true); for (const i of [1, 3, 4, 5, 6]) await __ans(i, false); }); pq = await A.ev(() => __pq());
-  check('S3 two "是" say so ("有兩題…"); with all seven answered "好了" can be pressed — a "是" never blocks', pq.warn === '有兩題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是否是否否否否' && pq.done === true, pq);
+  check('S3 two "是" say so ("有兩題…"); with all seven answered nothing is outlined any more and "好了" goes through — a "是" never blocks', pq.warn === '有兩題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是否是否否否否' && pq.done === true && pq.miss === 0, pq);
   await A.shot(path.join(OUT, 'about-check-yes-1728.png'));
   await A.ev(async () => { await __t.click('好了', __t.modal()); await __t.sleep(200); });
   const today = await A.ev(() => { const d = new Date(); return `${d.getMonth() + 1} 月 ${d.getDate()} 日：`; });
@@ -211,7 +215,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.shot(path.join(OUT, 'about-check-result-1728.png'));
   await A.ev(async () => { await __t.click('再做一次', document.querySelector('.wb-check')); await __t.sleep(150); }); pq = await A.ev(() => __pq());
   await A.ev(async () => { await __ans(0, false); await __t.click('略過', __t.modal()); await __t.sleep(150); }); sc = await A.ev(() => ({ wb: __wb(), modal: !!__t.modal() }));
-  check('S5 "再做一次" starts from blank (nothing pressed, no warning, "好了" not pressable); "略過" leaves the earlier result as it was', pq.pressed === '-------' && pq.warn === null && pq.done === false && !sc.modal && sc.wb.check.res === today + '先問過醫師，再開始', { pq, wb: sc.wb.check });
+  check('S5 "再做一次" starts from blank (nothing pressed, no warning, nothing outlined); "略過" leaves the earlier result as it was', pq.pressed === '-------' && pq.warn === null && pq.miss === 0 && !sc.modal && sc.wb.check.res === today + '先問過醫師，再開始', { pq, wb: sc.wb.check });
   await A.ev(async () => { await __t.click('再做一次', document.querySelector('.wb-check')); for (let i = 0; i < 7; i++) await __ans(i, false); await __t.click('好了', __t.modal()); await __t.sleep(150); document.querySelector('#main .wb-tog').click(); await __t.sleep(150); });
   sc = await A.ev(() => __wb());
   check('S6 all "否" → "可以開始，從輕的開始"; folded, the line shows "自我檢查：可以開始"', sc.stat === '自我檢查：可以開始' && !sc.open, sc);
