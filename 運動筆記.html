@@ -13331,7 +13331,7 @@ function viewGamePlay(root, id, kind) {
   let seenAt = 0, lostAt = 0;
   el.style.setProperty('--hold', AUTO_MS + 'ms');
   const beat = beatMaker(JOG_TARGET); G.beat = beat;
-  if (jog) el.addEventListener('pointerdown', () => { if (jogBeatOn()) beat.prime(); });   // 碰一下畫面也算「按下去」：聲音趁這一下開好
+  if (jog) for (const n of ['touchend', 'click']) el.addEventListener(n, () => { if (jogBeatOn()) beat.prime(); }, { passive: true });   // 碰一下畫面也算「按下去」，聲音趁這一下開好（手指的話瀏覽器只認放開的那一下，pointerdown 不算）
   const onMotion = e => { if (G.state === 'play' && cs.step) cs.step.push(e.accelerationIncludingGravity, now()); };
   const now = () => performance.now();
   async function open() {
@@ -13382,7 +13382,8 @@ function viewGamePlay(root, id, kind) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     W = el.clientWidth; H = el.clientHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    vw = video.videoWidth || 16; vh = video.videoHeight || 9;
+    vw = video.videoWidth; vh = video.videoHeight;
+    if (!vw || !vh) [vw, vh] = lying() ? [4, 3] : PHONE_MIC ? [9, 16] : [16, 9];   // 相機還沒打開：先照等一下會拿到的比例排，框才不會打開以後又跳一下
     sc = Math.min(W / vw, H / vh); ox = (W - vw * sc) / 2; oy = (H - vh * sc) / 2;
     V.x = ox; V.y = oy; V.w = vw * sc; V.h = vh * sc;
     cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);

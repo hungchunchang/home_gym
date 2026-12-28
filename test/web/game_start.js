@@ -166,6 +166,33 @@ const IPHONE = `Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozi
   check('M3 turning the phone on its side before the start reopens the camera at 4:3 (1280x960, a third more top to bottom); the buttons stand at the right, the same width, and the frame uses the whole height without touching them or the hint',
     r.sizes === '1280x720,1280x960' && r.start.r - r.start.l === r.flip.r - r.flip.l && r.start.l > r.w / 2 && r.start.b <= r.flip.t && r.flip.b <= r.h && apart(r.frame, r.start) && apart(r.frame, r.flip) && apart(r.frame, r.chip) && r.frame.b - r.frame.t > r.h * 0.85 && r.cv.b === r.h && r.cv.r === r.w && r.over === 0, r);
   await pj.shot(path.join(OUT, 'ready-ja-844.png'));
+  await pj.size(390, 844);
+  r = await pj.ev(async () => {
+    /* 相機還沒打開（等人按「允許」）的時候，框就已經在之後的位置：不會先小小一個、打開以後才變大 */
+    const q = x => document.querySelector(x), md = navigator.mediaDevices, g0 = md.getUserMedia, bx = () => { const r = q('.gm-frame').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+    const c = Object.assign(document.createElement('canvas'), { width: 720, height: 1280 }), x = c.getContext('2d'); let n = 0, give = null;
+    const iv = setInterval(() => { x.fillStyle = n++ % 2 ? '#456' : '#465'; x.fillRect(0, 0, 720, 1280); }, 40);
+    md.getUserMedia = () => new Promise(res => { give = () => res(c.captureStream(25)); });
+    location.hash = '#/game'; await __t.until(() => q('#main .gm-list'), 4000); location.hash = '#/game/balloon';
+    await __t.until(() => give && q('.gm-frame'), 4000); await __t.sleep(300);
+    const wait = bx(); give(); await __t.until(() => q('.gm video').videoWidth === 720, 5000); await __t.sleep(300); const on = bx();
+    clearInterval(iv); md.getUserMedia = g0; location.hash = '#/game'; await __t.sleep(200);
+    return { wait, on, h: innerHeight };
+  });
+  check('M4 while the camera is still being opened the frame already has the place and size it will have (upright phone), so it does not jump',
+    r.wait.every((v, i) => Math.abs(v - r.on[i]) <= 2) && r.on[3] > r.h * 0.6, r);
+  await pj.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  await pj.ev(async () => {
+    /* 超慢跑直接從網址打開（沒按過遊戲頁的「開始」）：手指碰一下畫面，聲音要在瀏覽器認得的那一下打開 */
+    window.__real = window.AudioContext; window.__acts = []; beatCtx = null; S.settings.jogBeat = true; window.__gameAutoMs = 1e9;
+    window.AudioContext = function () { const note = () => __acts.push(!!(navigator.userActivation && navigator.userActivation.isActive)); note(); return { currentTime: 0, state: 'suspended', resume: () => { note(); return Promise.resolve(); }, suspend: () => Promise.resolve(), close: () => Promise.resolve() }; };
+    location.hash = '#/game/jog/cam'; await __t.until(() => window.__game && __game.id === 'jog' && document.querySelector('.gm'), 5000); await __t.sleep(5200);   // 前面按過的那一下過期（瀏覽器大約 5 秒）
+    window.__acts = [];
+  });
+  await pj.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 330 }] });
+  await pj.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  r = await pj.ev(async () => { await __t.sleep(200); const acts = window.__acts; window.AudioContext = window.__real; beatCtx = null; location.hash = '#/game'; await __t.sleep(200); return acts; });
+  check('A7 超慢跑 opened from its address: touching the screen with a finger opens the sound at the moment the browser accepts as a tap', r.length >= 2 && r[0] === true && r[1] === true, r);
   check('E2 no page errors (phone)', !pj.errs.length, pj.errs);
   await pj.close();
 
