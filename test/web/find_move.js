@@ -1,7 +1,7 @@
 // 找動作（12-28，新手測試：想換成跪姿伏地挺身，打「跪姿」什麼都沒有）：
 // 同義詞表裡的每一種叫法（掌上壓、平板支撐、面拉、OHP…）都找得到，第一個就是那個動作；大小寫、空白、標點不管，好幾個詞分開打也可以。
 // 照片動作庫沒有的常見動作（跪姿伏地挺身、開合跳、鳥狗式…）也在加動作、換動作、改名稱、動作頁的清單裡，圖用「標準」的姿勢圖；加進來就是普通的動作，照名稱有「標準」。
-// 沒有照片也沒有影片的動作：課表、清單、訓練畫面放姿勢圖，動作頁先開「標準」。相機打不開的那一塊不壓到兩個開關。
+// 沒有照片也沒有影片的動作：課表、清單、訓練畫面放姿勢圖，動作頁先開「標準」。相機打不開的時候，提示、兩個開關、圖互相不蓋到。
 // 只開本機的網頁（沒有登入、沒有後端、沒有鏡頭）；課表是編的；瀏覽器是靜音的無頭 Chrome。
 //   node test/web/find_move.js      DEPLOY_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
 const path = require('path');
@@ -15,6 +15,18 @@ const TOOLS = () => {
   window.__rows = () => [...__t.modal().querySelectorAll('.pick-it')].map(b => [b.querySelector('b').textContent, b.querySelector(':scope > span').textContent, !!b.querySelector('.thumb.pose svg'), !!b.querySelector('.thumb img')]);
   window.__type = async q => { const s = __t.modal().querySelector('input[type=search]'); s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.frames(2); return __rows(); };
   window.__plan = async t => { const p = await commitPlanImport(validatePlan(textPlan(t).raw)); return p.id; };
+  window.__stop = async () => { for (const l of [...S.logs.values()]) if (l.status !== 'done') { S.logs.delete(l.id); await DB.del('logs', l.id); } await __t.go('#/'); };
+  /* 訓練畫面沒開相機的那個框：圖（姿勢圖看線條，照片看照片本身）、提示、兩個開關，有沒有互相蓋到、跑到框外 */
+  window.__frame = () => {
+    const q = s => document.querySelector('.tr ' + s), box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
+    const all = bs => [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...bs.map(b => b[i])));
+    const img = e => { const [l, t, r, b] = box(e), k = Math.min((r - l) / e.naturalWidth, (b - t) / e.naturalHeight), w = e.naturalWidth * k, h = e.naturalHeight * k; return [(l + r - w) / 2, (t + b - h) / 2, (l + r + w) / 2, (t + b + h) / 2]; };
+    const svg = q('.vp-pose svg'), imgs = [...document.querySelectorAll('.tr .vp-illus-imgs img')].filter(e => e.naturalWidth), off = q('.rs-pip.off'), st = box(q('.vp-stage'));
+    const m = { no: q('.rs-nocam'), sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('.ps-b, .ps-b2, .ps-arm, circle')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
+    for (const k in m) if (m[k]) p[k] = box(m[k]);
+    const ks = Object.keys(p).filter(k => p[k]), bad = ks.flatMap((a, i) => ks.slice(i + 1).filter(b => hit(p[a], p[b])).map(b => a + '+' + b)).concat(ks.filter(k => p[k][0] < st[0] - 1 || p[k][1] < st[1] - 1 || p[k][2] > st[2] + 1 || p[k][3] > st[3] + 1).map(k => k + ' out'));
+    return { pic: !!p.pic, two: !!m.sw, high: p.pic ? Math.round(p.pic[3] - p.pic[1]) : 0, bad };
+  };
 };
 
 async function chinese(url) {
@@ -67,13 +79,10 @@ async function chinese(url) {
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     await P.size(w, h);
     r = await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .rs-nocam'), 9000); await __t.idle(300);
-      const q = s => document.querySelector(s), box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-      const no = box(q('.rs-nocam')), sw = box(q('.sw-row')), st = box(q('.tr .vp-stage')), off = q('.rs-pip.off');
-      const out = { pose: !!q('.tr .vp-pose svg'), hit: hit(no, sw), inside: [no, sw].every(b => b[0] >= st[0] && b[1] >= st[1] && b[2] <= st[2] + 1 && b[3] <= st[3] + 1), dark: !!off && off.getClientRects().length > 0 };
-      return out; }, id);
-    check(`P2 ${w}: no camera: the frame shows the drawing, the "camera is not on" box is clear of the two switches${w < 700 ? ', and no dark box covers the picture' : ''}`, r.pose && !r.hit && r.inside && r.dark === (w > 700), r);
+      return { ...__frame(), scroll: document.documentElement.scrollHeight - innerHeight }; }, id);
+    check(`P2 ${w}: no camera: the frame shows the drawing, the "camera is not on" box is clear of the two switches and nothing covers the picture; no scrolling`, r.pic && r.two && !r.bad.length && r.scroll <= 0, r);
     await P.shot(path.join(OUT, `nocam-${w}.png`));
-    await P.ev(async () => { for (const l of [...S.logs.values()]) if (l.status !== 'done') { S.logs.delete(l.id); await DB.del('logs', l.id); } await __t.go('#/'); });
+    await P.ev(() => __stop());
   }
   check('Z1 no errors on the page', !P.errs.length, P.errs);
   await P.close();
@@ -82,16 +91,19 @@ async function chinese(url) {
 /* 三種寬度、三種語言：換動作的視窗、動作頁、動作庫裡的一個動作，不會往旁邊擠出去，名稱是那個語言的 */
 async function wide(url, lang) {
   const P = await open(url + '/?lang=' + lang, 'find-' + lang, { plans: 0 }); await P.ev(TOOLS);
-  const id = await P.ev(t => __plan(t), PLAN[lang]), bad = []; let names = null;
+  const id = await P.ev(t => __plan(t), PLAN[lang]), bad = [], cover = []; let names = null;
   for (const [w, h] of [[390, 844], [1280, 800], [1728, 1000]]) {
     await P.size(w, h);
     const r = await P.ev(async id => { const out = {}, over = e => e.scrollWidth - e.clientWidth; const like = S.plans.get(id).sessions[0].items[0].exerciseId;
       openExercisePicker(() => {}, { inPlan: new Set([like]), like }); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(); out.modal = over(m); out.cut = [...m.querySelectorAll('.pick-it')].slice(0, 12).filter(b => b.getBoundingClientRect().right > m.getBoundingClientRect().right + 1).length; out.rows = __rows().slice(0, 2).map(x => x[0]); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal());
       for (const p of ['#/library', '#/catalog/knee-push-up', '#/plan/' + id]) { await __t.go(p); await __t.frames(2); out[p.slice(0, 9)] = over(document.documentElement); }
       return out; }, id);
+    const frames = await P.ev(async id => { const p = S.plans.get(id), out = []; for (const it of p.sessions[0].items.slice(0, 2)) { startSession(p, { ...p.sessions[0], items: [it] }); await __t.until(() => document.querySelector('.tr .rs-nocam'), 9000); await __t.idle(200); out.push(__frame()); await __stop(); } return out; }, id);
+    if (frames.some(f => !f.pic || f.bad.length || f.high < (w < 700 ? 35 : 90)) || frames[0].two === frames[1].two) cover.push([w, frames]);
     names = r.rows; const { rows, ...n } = r; if (Object.values(n).some(v => v > 1)) bad.push([w, n]);
   }
   check(`Q1 ${lang}: nothing sticks out at 390, 1280 and 1728`, !bad.length, bad);
+  check(`Q4 ${lang}: no camera, at all three widths, with the two switches (push-up; the photo in Chinese) and without them (bird dog): the notice and the switches never cover the picture`, !cover.length, cover);
   check(`Q2 ${lang}: the two easier push-ups lead the list under their ${lang} names`, eq(names, { zh: ['扶牆伏地挺身', '跪姿伏地挺身'], en: ['Wall Push-Up', 'Knee Push-Up'], ja: ['壁腕立て伏せ', '膝つき腕立て伏せ'] }[lang]), names);
   const std = await P.ev(async () => { const bad = [], all = catFree().filter(c => synAt(catNames(c)) >= 0); for (const c of all) { const e = await adoptCatalog(c); if (!stdOf(e) || !stdOf(e).keys.includes(SYN_ROWS[synAt(catNames(c))].key)) bad.push(e.name); S.exercises.delete(e.id); await DB.del('exercises', e.id); } return { n: all.length, bad }; });
   check(`Q3 ${lang}: every common move added from the lists has its 標準, also when the library uses another name (Pushups, 坐姿滑輪划船)`, std.n >= 60 && !std.bad.length, std);

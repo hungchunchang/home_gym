@@ -916,6 +916,10 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .sw-only { position: absolute; inset: 0; }
 .sw-only > .rs-band { top: .9rem; }
 .sw-only .rs-nocam { align-self: flex-start; }   /* 「相機沒有打開」放上面，不壓到左下角的兩個開關 */
+.vp-stage:has(.sw-only) :is(.vp-pose, .vp-illus) { padding-bottom: 3.9rem; }   /* 姿勢圖、示意照片縮到提示和開關中間，整個人都看得到；右下角的黑框、照片下面的字不放 */
+.vp-stage:has(.sw-only .rs-nocam) :is(.vp-pose, .vp-illus) { padding-top: 5.5rem; }
+.vp-stage:has(.rs-nocam):not(:has(.sw-only)) :is(.vp-pose, .vp-illus) { padding-bottom: 5.5rem; }
+.vp-stage:has(.vp-pose, .vp-illus) .rs-pip.off, .vp-stage:has(.sw-only, .rs-nocam) .vp-illus-cap { display: none; }
 .sw-row { position: absolute; left: .75rem; bottom: .75rem; z-index: 2; pointer-events: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; max-width: calc(100% - 1.5rem); }
 .sw { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 2.9rem; min-width: 0; padding: .3rem .5rem .3rem .75rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; text-align: left; }
 .sw span { min-width: 0; line-height: 1.2; text-wrap: balance; }
@@ -1095,6 +1099,9 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .rs-top .rest-num { font-size: 4.6rem; }
   .rs-nocam { position: relative; z-index: 1; padding: .45rem .6rem; }
   .sw-only > .rs-band { top: 0; }
+  .vp-stage:has(.rs-nocam) { aspect-ratio: auto; height: clamp(12.5rem, 100dvh - 38.5rem, 18rem); }   /* 多了一塊提示：手機夠高，圖就多一點地方 */
+  .vp-stage:has(.sw-only .rs-nocam) :is(.vp-pose, .vp-illus) { padding-top: 4.1rem; }
+  .vp-stage:has(.rs-nocam):not(:has(.sw-only)) :is(.vp-pose, .vp-illus) { padding-bottom: 4.1rem; }
   .rs-pip.off { display: none; }   /* 沒有鏡頭畫面可以看：底下的示範、姿勢圖留著 */
   .rs-nocam b { font-size: .95rem; }
   .rs-nocam .btn { font-size: .85rem; min-height: 2.5rem; padding: .25rem .55rem; white-space: nowrap; }
@@ -3294,7 +3301,7 @@ en: {
 "可以邊做邊說這幾點": "You could talk about these as you go",
 "心得存好了": "Reflection saved",
 "影片筆記存好了": "Video note saved",
-"改用手機拍好的影片檔": "Use a video file from your phone instead",
+"改用手機拍好的影片檔": "Use a saved video",
 "不錄了，關閉": "Stop recording, close",
 "做完": "Done",
 "第 {w} 組後": "After set {w}",
@@ -3386,7 +3393,7 @@ en: {
 "整個人站進框裡": "Step fully into the frame",
 "看到了": "Got you",
 "手機感應沒有打開": "The phone's motion sensor isn't on",
-"相機沒有打開": "The camera isn't on",
+"相機沒有打開": "Camera is off",
 "換一個遊戲": "Another game",
 "打破氣球": "Balloons popped",
 "躲過": "Dodged",
@@ -5628,7 +5635,7 @@ ja: {
 "可以邊做邊說這幾點": "動きながら話すとよいこと",
 "心得存好了": "ふりかえりを保存しました",
 "影片筆記存好了": "動画ノートを保存しました",
-"改用手機拍好的影片檔": "スマホで撮った動画ファイルを使う",
+"改用手機拍好的影片檔": "撮った動画を使う",
 "不錄了，關閉": "撮らずに閉じる",
 "做完": "完了",
 "第 {w} 組後": "{w} セット目のあと",
@@ -5720,7 +5727,7 @@ ja: {
 "整個人站進框裡": "全身が枠に入るように立つ",
 "看到了": "見えました",
 "手機感應沒有打開": "スマホのモーションセンサーがオンになっていません",
-"相機沒有打開": "カメラがオンになっていません",
+"相機沒有打開": "カメラはオフです",
 "換一個遊戲": "ほかのゲーム",
 "打破氣球": "割った風船",
 "躲過": "よけた",
