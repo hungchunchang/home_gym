@@ -13,8 +13,8 @@ export function pageData({ sources, moves }) {
   const used = m => [...new Set([...m.checks, ...(m.teach || [])].flatMap(x => (x.refs || []).map(r => r.src)))];
   return {
     moves: moves.map(m => ({
-      id: m.id, keys: m.keys || [],
-      checks: m.checks.map(c => ({ id: c.id, zh: c.zh, unit: c.unit, min: c.min, max: c.max, use: c.use, ...(c.personal ? { fn: c.personal.fn, ok: c.personal.ok, me: c.personal.zh } : {}) })),
+      id: m.id, keys: m.keys || [], ...(m.camera === 'front' ? { camera: 'front' } : {}),   // camera：鏡頭評分要從正面拍的（沒寫是側面）
+      checks: m.checks.map(c => ({ id: c.id, zh: c.zh, at: c.at, unit: c.unit, min: c.min, max: c.max, use: c.use, ...(c.personal ? { fn: c.personal.fn, ok: c.personal.ok, me: c.personal.zh } : {}) })),
       teach: (m.teach || []).map(t => t.zh), src: used(m),
     })),
     sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url }])),
