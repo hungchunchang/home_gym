@@ -64,7 +64,8 @@ function runOne(name) {
   return new Promise(resolve => {
     const out = path.join(OUT, name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
     const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-cfg-'));
-    const port = (+process.env.WEB_PORT_BASE || 9100) + 20 * all.indexOf(name);   // WEB_PORT_BASE：同一台電腦上兩份測試同時跑的時候，各用一段不同的埠
+    const base = +process.env.WEB_PORT_BASE || 9100, at = base + 20 * all.indexOf(name);   // WEB_PORT_BASE：同一台電腦上兩份測試同時跑的時候，各用一段不同的埠
+    const port = at + (base <= 10080 && at + 20 > 10080 ? 20 : 0);   // 10080 是瀏覽器和 fetch 不准連的埠，從那一段起往後移一段
 
     const env = { ...process.env, ...dirs, OUT_DIR: out, CF_PORT: String(port), HOME_GYM_CONFIG_DIR: cfg, NODE_NO_WARNINGS: '1' };
     const start = Date.now(); const chunks = [];
