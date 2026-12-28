@@ -24,7 +24,7 @@ const HELP = () => {
     if (c) { const e = document.elementFromPoint(5, vh - 5); o.blocked = !!e && e.classList.contains('tour-dim'); return o; }
     const hr = R(hole); o.hole = hr;
     const cx = (hr[0] + hr[2]) / 2, cy = (hr[1] + hr[3]) / 2, at = document.elementFromPoint(cx, cy);
-    o.through = !!at && !at.closest('.tour-root'); o.menu = !!at && !!at.closest('#menu-btn'); o.hit = at ? (at.closest('button, a, input, .rdone-it, .ab-addr, .ab-seg, .do-status, .rs-refl-cam') || at).textContent.trim().slice(0, 30) : null;
+    o.through = !!at && !at.closest('.tour-root'); o.menu = !!at && !!at.closest('#menu-btn'); o.help = !!at && !!at.closest('#qhelp-m'); o.hit = at ? (at.closest('button, a, input, .rdone-it, .ab-addr, .ab-seg, .do-status, .rs-refl-cam') || at).textContent.trim().slice(0, 30) : null;
     const inside = (x, y, r) => x >= r[0] - 2 && x <= r[2] + 2 && y >= r[1] - 2 && y <= r[3] + 2;
     const pts = [[6, 6], [vw - 6, vh - 6], [6, vh - 6], [vw - 6, 6], [vw / 2, 6], [vw / 2, vh - 6]].filter(([x, y]) => !inside(x, y, hr) && !inside(x, y, bub));
     const e = pts.length ? document.elementFromPoint(pts[0][0], pts[0][1]) : null; o.blocked = !!e && e.classList.contains('tour-blk');
@@ -192,11 +192,15 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   check('P13b the set is in the record, with no video', eq(r, [['done', 1, false]]), r);
   await step(C, 'records', 'P14 on a phone it is the finish page\'s own "看紀錄"', t => t.hit === '看紀錄' && t.text === '按「看紀錄」看看今天做的。', 'tap', 'tour2-p05a-records-390');
   await step(C, 'ball', 'P15 today\'s ball', t => /^呼吸/.test(t.hit), '下一步', 'tour2-p05b-ball-390');
-  await step(C, 'about', 'P16 the last step: ☰ first (with "完成" already there)', t => t.menu && t.text === '先按 ☰ 打開選單。' && eq(t.btns, ['完成']), 'tap');
-  await step(C, 'about', 'P16b then "說明" inside the open menu, "完成"', t => t.hit === '說明' && t.text === '其他功能都在這裡。' && eq(t.btns, ['完成']), '完成', 'tour2-p06-about-390');
+  await step(C, 'about', 'P16 the last step on a phone: the "?" at the top right, not ☰ again, "其他功能都在這裡。", "完成"', t => t.help && !t.menu && t.text === '其他功能都在這裡。' && eq(t.btns, ['完成']) && eq(t.dots, [4, 4]), '完成', 'tour2-p06-about-390');
   r = await C.ev(async () => { await __t.until(() => !tour, 3000); return { tour: !!tour, hash: location.hash, kv: await __tourKv() }; });
   r.menu = await C.ev(() => document.body.classList.contains('menu-open'));
   check('P17 done on 說明, and the menu is shut again', !r.tour && r.hash === '#/about' && r.kv === 'done' && !r.menu, r);
+  // 按亮起來的「?」也一樣：到說明，導覽結束（不會留一個指著空的地方的氣泡）
+  await C.ev(async () => { await __t.go('#/stats'); await DB.del('kv', 'tour'); startTour(); while (modalStack.length) modalStack[modalStack.length - 1].close(); tourGo('about'); });
+  await step(C, 'about', 'P17b the last step once more', t => t.help, 'tap');
+  r = await C.ev(async () => { await __t.until(() => !tour && /^#\/about/.test(location.hash), 3000); return { tour: !!tour, root: !!document.querySelector('.tour-root'), hash: location.hash, kv: await __tourKv() }; });
+  check('P17c pressing the lit "?" itself also ends the tour on 說明', !r.tour && !r.root && /^#\/about/.test(r.hash) && r.kv === 'done', r);
   check('P18 no page errors (390)', C.errs.length === 0, C.errs.slice(0, 5));
   await C.close();
 

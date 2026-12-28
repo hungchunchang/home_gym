@@ -1,0 +1,101 @@
+// 找動作（12-28，新手測試：想換成跪姿伏地挺身，打「跪姿」什麼都沒有）：
+// 同義詞表裡的每一種叫法（掌上壓、平板支撐、面拉、OHP…）都找得到，第一個就是那個動作；大小寫、空白、標點不管，好幾個詞分開打也可以。
+// 照片動作庫沒有的常見動作（跪姿伏地挺身、開合跳、鳥狗式…）也在加動作、換動作、改名稱、動作頁的清單裡，圖用「標準」的姿勢圖；加進來就是普通的動作，照名稱有「標準」。
+// 沒有照片也沒有影片的動作：課表、清單、訓練畫面放姿勢圖，動作頁先開「標準」。相機打不開的那一塊不壓到兩個開關。
+// 只開本機的網頁（沒有登入、沒有後端、沒有鏡頭）；課表是編的；瀏覽器是靜音的無頭 Chrome。
+//   node test/web/find_move.js      DEPLOY_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
+const path = require('path');
+const { open } = require('./lib/cdp.js'); const { serve } = require('./lib/serve.js'); const { prepare, outDir } = require('./lib/site.js');
+const { DEPLOY_DIR } = prepare(); const OUT = outDir('find_move');
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !ok ? '  ' + JSON.stringify(x) : '')); };
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const PLAN = { zh: '家裡練\n伏地挺身 3x8\n鳥狗式 2x10\n奶奶抬腿 2x10', en: 'Home day\nPush up 3x8\nBird dog 2x10\nGrandma kick 2x10', ja: '家トレ\nプッシュアップ 3x8\nバードドッグ 2x10\nおばあちゃんキック 2x10' };
+/* 網頁裡用的：打開的那份清單（名稱、下面那一行、是不是姿勢圖）、打字、一份三個動作的課表 */
+const TOOLS = () => {
+  window.__rows = () => [...__t.modal().querySelectorAll('.pick-it')].map(b => [b.querySelector('b').textContent, b.querySelector(':scope > span').textContent, !!b.querySelector('.thumb.pose svg'), !!b.querySelector('.thumb img')]);
+  window.__type = async q => { const s = __t.modal().querySelector('input[type=search]'); s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.frames(2); return __rows(); };
+  window.__plan = async t => { const p = await commitPlanImport(validatePlan(textPlan(t).raw)); return p.id; };
+};
+
+async function chinese(url) {
+  const P = await open(url + '/?lang=zh', 'find', { plans: 0 }); await P.ev(TOOLS);
+
+  /* ---------- F 找得到 ---------- */
+  let r = await P.ev(() => { const lib = catFree(), none = [], off = []; let n = 0;
+    EXN.thesaurusRows().forEach((row, i) => { for (const w of [...row.zh, ...row.en, ...row.ja]) { n++; const f = found(lib, w, catNames); if (!f.length) none.push(w); else if (synAt(catNames(f[0])) !== i) off.push([w, f[0].zh]); } });
+    return { n, none, off }; });
+  check('F1 every name in the synonym table finds something, and the first one is that exercise', r.n >= 399 && eq(r.none, []) && eq(r.off, []), r);
+  r = await P.ev(() => Object.fromEntries(['跪姿', '掌上壓', '平板支撐', '面拉', 'PUSH-UP', 'push up', 'pushups', '啞鈴 臥推', '臥推　啞鈴', 'ＯＨＰ', '找不到的名稱zz', '  '].map(q => [q, found(catFree(), q, catNames).map(c => c.zh)])));
+  check('F2 capitals, spaces, hyphens and full-width letters do not matter; words can come in any order; nonsense finds nothing, an empty box lists everything',
+    r['跪姿'][0] === '跪姿伏地挺身' && r['掌上壓'][0] === '伏地挺身' && r['掌上壓'].includes('上斜伏地挺身') && r['平板支撐'][0] === '棒式' && r['面拉'][0] === '臉拉' && ['PUSH-UP', 'push up', 'pushups'].every(q => r[q][0] === '伏地挺身')
+      && r['啞鈴 臥推'].includes('上斜啞鈴臥推') && r['臥推　啞鈴'].includes('上斜啞鈴臥推') && r['ＯＨＰ'][0] === '肩推' && !r['找不到的名稱zz'].length && r['  '].length > 850, Object.entries(r).map(([k, v]) => [k, v.length, v.slice(0, 3)]));
+  r = await P.ev(() => ({ n: COMMON.length, bad: COMMON.filter(c => !c.pose || !c.key || [c.zh, c.en, c.ja].some(x => EXN.keyOf({ name: x }) !== c.key) || [...c.pm, ...c.sm].some(m => !CAT.muscle[m]) || !CAT.equipment[c.eq] || !CAT.level[c.lv] || !CAT.category[c.cat] || CAT.byId.has(c.id) || CAT.items.some(x => x.zh === c.zh || x.en === c.en)).map(c => c.zh),
+    left: EXN.thesaurusRows().filter((row, i) => ![...COMMON, ...CAT.items].some(c => synAt(catNames(c)) === i)).map(row => row.zh[0]), ids: new Set(COMMON.map(c => c.id)).size }));
+  check('F3 the common moves without a library photo: each has a drawing, a key in all three languages, known labels, its own id, and is not in the library; no row of the table is left without a move', r.n === 27 && r.ids === 27 && eq(r.bad, []) && eq(r.left, []), r);
+
+  /* ---------- W 換動作 ---------- */
+  const id = await P.ev(t => __plan(t), PLAN.zh);
+  r = await P.ev(async id => { await __t.go(`#/plan/${id}/edit`); [...document.querySelectorAll('#main button')].find(x => x.textContent.trim() === '換動作').click(); await __t.until(() => __t.modal()); await __t.frames(2);
+    const first = __rows().slice(0, 4), typed = await __type('跪姿'); __t.modal().querySelector('.pick-it').click(); await __t.until(() => !__t.modal()); await __t.idle(200);
+    const ex = [...S.exercises.values()].find(e => e.name === '跪姿伏地挺身');
+    openExercisePicker(() => {}, {}); await __t.until(() => __t.modal()); const again = (await __type('跪姿伏地挺身')).filter(x => x[0] === '跪姿伏地挺身'); __t.modal().querySelector('.modal-x').click();
+    return { first, typed: typed.slice(0, 3), page: document.querySelector('#main').textContent.includes('跪姿伏地挺身'), ex: ex && [ex.id, ex.bodyParts, ex.equipment, ex.catalogId, !!stdOf(ex)], again }; }, id);
+  check('W1 swapping 伏地挺身: the wall and the knee versions come first, each with a drawing', eq(r.first.slice(0, 2), [['扶牆伏地挺身', '動作庫・Wall Push-Up', true, false], ['跪姿伏地挺身', '動作庫・Knee Push-Up', true, false]]), r.first);
+  check('W2 typing 跪姿 finds 跪姿伏地挺身 first; picking it puts it in the plan as an ordinary exercise with its body part and 標準; it is then listed once, as mine', r.typed[0][0] === '跪姿伏地挺身' && r.page && eq(r.ex, ['knee-push-up', ['胸部'], '', '', true]) && eq(r.again, [['跪姿伏地挺身', '我的動作', true, false]]), r);
+  r = await P.ev(async () => { const out = {}; const like = async n => { const e = { id: 'x-' + n, name: n, bodyParts: [], equipment: '', description: '', cues: [], primaryVideoId: null, createdAt: nowISO() }; S.exercises.set(e.id, e); openExercisePicker(() => {}, { inPlan: new Set([e.id]), like: e.id }); await __t.until(() => __t.modal()); await __t.frames(2); const a = __rows().slice(0, 5).map(x => x[0]); __t.modal().querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); S.exercises.delete(e.id); return a; };
+    for (const n of ['平板支撐', '掌上壓']) out[n] = await like(n); return out; });
+  check('W3 a plan that uses another name (平板支撐, 掌上壓) still gets the similar moves first', r['平板支撐'].some(n => /棒式/.test(n)) && r['掌上壓'].filter(n => /伏地挺身/.test(n)).length >= 4, r);
+
+  /* ---------- L 加動作、改名稱、動作頁、挑照片 ---------- */
+  r = await P.ev(async () => { const mine = [...S.exercises.values()].filter(e => !e.follow).length; openExercisePicker(() => {}, {}); await __t.until(() => __t.modal()); await __t.frames(2); const rows = __rows(); __t.modal().querySelector('.modal-x').click(); return { mine, rows: rows.slice(0, mine + 12).map(x => x[0] + (x[1].startsWith('我的動作') ? '＊' : '')) }; });
+  check('L1 adding without typing: mine first, then the common moves (squat, front squat, …), not 四分之三仰臥起坐', r.rows.slice(0, r.mine).every(n => n.endsWith('＊')) && r.rows[r.mine] === '槓鈴深蹲' && r.rows.includes('坐到站') && !r.rows.includes('四分之三仰臥起坐'), r);
+  r = await P.ev(async () => { await __t.go('#/library'); await __t.until(() => document.querySelector('.lib-tools')); const s = document.querySelector('.lib-tools input'), names = () => [...document.querySelectorAll('.ex-card h3')].map(x => x.textContent), type = async q => { s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.frames(2); return names(); };
+    const out = { mine: [...S.exercises.values()].filter(e => !e.follow).length, all: names(), plank: await type('平板支撐'), push: await type('掌上壓'), jack: await type('開合跳') }; out.pose = !!document.querySelector('.ex-card .thumb.pose svg'); out.href = document.querySelector('.ex-card').getAttribute('href'); await type(''); return out; });
+  check('L2 the exercise page finds other names too, mine first; common moves come before the rest', r.plank[0] === '棒式' && eq(r.push.slice(0, 2).sort(), ['伏地挺身', '跪姿伏地挺身'].sort()) && r.jack[0] === '開合跳' && r.pose && r.href === '#/catalog/jumping-jack' && r.all[r.mine] === '槓鈴深蹲', r);
+  r = await P.ev(async () => { await __t.go('#/catalog/jumping-jack'); const m = document.querySelector('#main'), out = { h1: m.querySelector('h1').textContent, svg: !!m.querySelector('.exf-pose svg'), img: m.querySelectorAll('img').length, code: /動作庫代號/.test(m.textContent), teach: /教學重點/.test(m.textContent) };
+    await __t.click('加進我的動作', m); await __t.until(() => /^#\/exercise\//.test(location.hash) && document.querySelector('#main .ex-tabs')); await __t.idle(200); out.hash = location.hash; out.on = document.querySelector('#main .rtab.on').textContent; out.draw = !!document.querySelector('#exp-std svg'); await __t.go('#/catalog/jumping-jack'); out.back = document.querySelector('#main .note-box a').getAttribute('href'); return out; });
+  check('L3 its page in the library shows the drawing and what to watch, no photos and no library code; adding it opens 標準 (there is no 示範 yet); the library page then links to it', r.h1 === '開合跳' && r.svg && !r.img && !r.code && r.teach && r.hash === '#/exercise/jumping-jack' && r.on === '標準' && r.draw && r.back === '#/exercise/jumping-jack', r);
+  r = await P.ev(async () => { const ex = [...S.exercises.values()].find(e => e.name === '奶奶抬腿'); openCatalogPicker(ex, () => {}); await __t.until(() => __t.modal()); const a = await __type('平板支撐'), b = await __type('跪姿伏地挺身'); __t.modal().querySelector('.modal-x').click(); return { a: a.map(x => x[0]), b, demo: (exTabOf.clear(), await __t.go('#/exercise/' + ex.id), document.querySelector('#main .rtab.on').textContent) }; });
+  check('L4 choosing a photo: other names work, and only moves that have photos are listed; an exercise with neither photo nor standard still opens 示範', r.a[0] === '棒式' && !r.b.length && r.demo === '示範', r);
+
+  r = await P.ev(() => ({ chair: found(catFree(), 'chair squat', catNames).slice(0, 2).map(c => c.zh), press: found(catFree(), '坐姿啞鈴肩推', catNames).slice(0, 2).map(c => c.zh) }));
+  check('L5 "chair squat" is 坐到站 first (the library\'s Chair Squat is a machine); of two moves in one row, the one with exactly that name is first', eq(r, { chair: ['坐到站', '椅式深蹲'], press: ['坐姿啞鈴肩推', '啞鈴肩推'] }), r);
+
+  /* ---------- P 課表、訓練畫面 ---------- */
+  r = await P.ev(async id => { await __t.go('#/plan/' + id); return [...document.querySelectorAll('#main .item-row')].map(x => [!!x.querySelector('.thumb.pose svg'), !!x.querySelector('.thumb img'), x.querySelector('.thumb').textContent]); }, id);
+  check('P1 in the plan, a move without a photo shows its drawing; one the app does not know still says 還沒有影片', eq(r, [[true, false, ''], [true, false, ''], [false, false, '還沒有影片']]), r);
+  for (const [w, h] of [[390, 844], [1280, 800]]) {
+    await P.size(w, h);
+    r = await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .rs-nocam'), 9000); await __t.idle(300);
+      const q = s => document.querySelector(s), box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const no = box(q('.rs-nocam')), sw = box(q('.sw-row')), st = box(q('.tr .vp-stage')), off = q('.rs-pip.off');
+      const out = { pose: !!q('.tr .vp-pose svg'), hit: hit(no, sw), inside: [no, sw].every(b => b[0] >= st[0] && b[1] >= st[1] && b[2] <= st[2] + 1 && b[3] <= st[3] + 1), dark: !!off && off.getClientRects().length > 0 };
+      return out; }, id);
+    check(`P2 ${w}: no camera: the frame shows the drawing, the "camera is not on" box is clear of the two switches${w < 700 ? ', and no dark box covers the picture' : ''}`, r.pose && !r.hit && r.inside && r.dark === (w > 700), r);
+    await P.shot(path.join(OUT, `nocam-${w}.png`));
+    await P.ev(async () => { for (const l of [...S.logs.values()]) if (l.status !== 'done') { S.logs.delete(l.id); await DB.del('logs', l.id); } await __t.go('#/'); });
+  }
+  check('Z1 no errors on the page', !P.errs.length, P.errs);
+  await P.close();
+}
+
+/* 三種寬度、三種語言：換動作的視窗、動作頁、動作庫裡的一個動作，不會往旁邊擠出去，名稱是那個語言的 */
+async function wide(url, lang) {
+  const P = await open(url + '/?lang=' + lang, 'find-' + lang, { plans: 0 }); await P.ev(TOOLS);
+  const id = await P.ev(t => __plan(t), PLAN[lang]), bad = []; let names = null;
+  for (const [w, h] of [[390, 844], [1280, 800], [1728, 1000]]) {
+    await P.size(w, h);
+    const r = await P.ev(async id => { const out = {}, over = e => e.scrollWidth - e.clientWidth; const like = S.plans.get(id).sessions[0].items[0].exerciseId;
+      openExercisePicker(() => {}, { inPlan: new Set([like]), like }); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(); out.modal = over(m); out.cut = [...m.querySelectorAll('.pick-it')].slice(0, 12).filter(b => b.getBoundingClientRect().right > m.getBoundingClientRect().right + 1).length; out.rows = __rows().slice(0, 2).map(x => x[0]); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal());
+      for (const p of ['#/library', '#/catalog/knee-push-up', '#/plan/' + id]) { await __t.go(p); await __t.frames(2); out[p.slice(0, 9)] = over(document.documentElement); }
+      return out; }, id);
+    names = r.rows; const { rows, ...n } = r; if (Object.values(n).some(v => v > 1)) bad.push([w, n]);
+  }
+  check(`Q1 ${lang}: nothing sticks out at 390, 1280 and 1728`, !bad.length, bad);
+  check(`Q2 ${lang}: the two easier push-ups lead the list under their ${lang} names`, eq(names, { zh: ['扶牆伏地挺身', '跪姿伏地挺身'], en: ['Wall Push-Up', 'Knee Push-Up'], ja: ['壁腕立て伏せ', '膝つき腕立て伏せ'] }[lang]), names);
+  const std = await P.ev(async () => { const bad = [], all = catFree().filter(c => synAt(catNames(c)) >= 0); for (const c of all) { const e = await adoptCatalog(c); if (!stdOf(e) || !stdOf(e).keys.includes(SYN_ROWS[synAt(catNames(c))].key)) bad.push(e.name); S.exercises.delete(e.id); await DB.del('exercises', e.id); } return { n: all.length, bad }; });
+  check(`Q3 ${lang}: every common move added from the lists has its 標準, also when the library uses another name (Pushups, 坐姿滑輪划船)`, std.n >= 60 && !std.bad.length, std);
+  check(`Z1 ${lang}: no errors on the page`, !P.errs.length, P.errs);
+  await P.close();
+}
+serve(DEPLOY_DIR).then(({ url }) => Promise.all([chinese(url), ...['zh', 'en', 'ja'].map(l => wide(url, l))])).then(() => { console.log(`\n${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0); }).catch(e => { console.error('ERR', e); process.exit(2); });

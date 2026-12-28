@@ -474,17 +474,20 @@ a.chip { text-decoration: none; }
 .pick-it .al-maybe { display: inline; padding: 0 .5rem; margin-right: .3rem; font-size: inherit; }
 .rtabs.ex-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.15rem; }
 .rtabs.ex-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.exf.exf-pose { background: var(--surface); border: 1px solid var(--line); color: var(--ink); place-items: stretch; --pose: var(--primary); --pose-mark: #c77700; }
-.exf-pose svg { width: 100%; height: 100%; display: block; }
-.exf-pose .ps-b, .exf-pose .ps-b2, .exf-pose .ps-arm, .bd-fig .ps-b { stroke: var(--pose); stroke-linecap: round; }
-.exf-pose .ps-b2 { stroke: color-mix(in srgb, var(--pose) 42%, var(--surface)); }
+.exf.exf-pose { background: var(--surface); border: 1px solid var(--line); color: var(--ink); place-items: stretch; }
+.exf-pose, .thumb.pose, .vp-pose { --pose: var(--primary); --pose-mark: #c77700; }
+.exf-pose svg, .thumb.pose svg, .vp-pose svg { width: 100%; height: 100%; display: block; }
+.thumb.pose { background: var(--surface); }   /* 清單裡的小圖、訓練畫面的框：沒有照片也沒有影片的動作放姿勢圖 */
+.vp-pose { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--line); border-radius: inherit; }
+.ps-b, .ps-b2, .ps-arm { stroke: var(--pose); stroke-linecap: round; }
+.ps-b2 { stroke: color-mix(in srgb, var(--pose) 42%, var(--surface)); }
 .ps-h { stroke: var(--surface); stroke-linecap: round; }
 .ps-hf { fill: var(--surface); }
 .ps-armf { fill: color-mix(in srgb, var(--pose) 72%, #000); }
 .ps-bf2 { fill: color-mix(in srgb, var(--pose) 42%, var(--surface)); }
 .ps-j, .ps-j2 { fill: var(--surface); stroke: color-mix(in srgb, var(--pose) 55%, #000); stroke-width: .9; }
 .ps-j2 { stroke: color-mix(in srgb, var(--pose) 60%, var(--surface)); }
-.exf-pose .ps-arm { stroke: color-mix(in srgb, var(--pose) 72%, #000); }
+.ps-arm { stroke: color-mix(in srgb, var(--pose) 72%, #000); }
 .ps-bf { fill: var(--pose); }
 .ps-ink { stroke: var(--ink); stroke-linecap: round; }
 .ps-inkf { fill: var(--ink); }
@@ -911,6 +914,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .tr.cam .rs-pip { aspect-ratio: var(--car, 16 / 9); flex-basis: min(30%, calc(var(--car, 1.7778) * 50%)); }   /* 直的鏡頭畫面：小框不會比影片框高 */
 .tr.cam .vp-stage:has(.ac-view) { aspect-ratio: var(--car, 16 / 9); width: min(100%, max(18rem, calc((100dvh - 9rem) * var(--car, 1.7778)))); max-height: none; margin-inline: auto; }
 .sw-only { position: absolute; inset: 0; }
+.sw-only > .rs-band { top: .9rem; }
+.sw-only .rs-nocam { align-self: flex-start; }   /* 「相機沒有打開」放上面，不壓到左下角的兩個開關 */
 .sw-row { position: absolute; left: .75rem; bottom: .75rem; z-index: 2; pointer-events: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; max-width: calc(100% - 1.5rem); }
 .sw { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 2.9rem; min-width: 0; padding: .3rem .5rem .3rem .75rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; text-align: left; }
 .sw span { min-width: 0; line-height: 1.2; text-wrap: balance; }
@@ -1089,6 +1094,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .rs-top .rest-title { font-size: 1.15rem; }
   .rs-top .rest-num { font-size: 4.6rem; }
   .rs-nocam { position: relative; z-index: 1; padding: .45rem .6rem; }
+  .sw-only > .rs-band { top: 0; }
+  .rs-pip.off { display: none; }   /* 沒有鏡頭畫面可以看：底下的示範、姿勢圖留著 */
   .rs-nocam b { font-size: .95rem; }
   .rs-nocam .btn { font-size: .85rem; min-height: 2.5rem; padding: .25rem .55rem; white-space: nowrap; }
   .rs-refl { grid-template-columns: minmax(0, 1fr); }
@@ -3298,7 +3305,7 @@ en: {
 "文字筆記": "Text note",
 "例如：右腳比較沒力，下次先做右邊；覺得可以加重量…": "For example: my right leg felt weaker, do the right side first next time; I think I can add weight…",
 "用說的": "Say it",
-"存好了": "Saved",
+"存好了": "Save",
 "轉成的文字": "Transcript",
 "停止錄音": "Stop recording",
 "錄音": "Record",
@@ -3406,7 +3413,7 @@ en: {
 "自己的示意照片｜{name}": "Your own illustration photo | {name}",
 "影片 {n} 段": "{n} videos",
 "還沒有影片": "No videos yet",
-"輸入動作名稱找照片，中文、英文都可以": "Type an exercise name to find photos (Chinese or English)",
+"輸入動作名稱找照片，中文、英文都可以": "Type an exercise name to find photos",
 "搜尋動作庫": "Search the exercise library",
 "示意照片換好了": "Illustration changed",
 "已經拿掉示意照片": "Removed the illustration",
@@ -3717,7 +3724,7 @@ en: {
 "{date} 已經有這次訓練的紀錄了": "{date} already has a record of this session",
 "已補記 {date} 的「{title}」": "Logged \"{title}\" on {date}",
 "加入哪個動作": "Which exercise to add",
-"輸入動作名稱，中文、英文都可以": "Type an exercise name (Chinese or English)",
+"輸入動作名稱，中文、英文都可以": "Type an exercise name",
 "搜尋動作": "Search exercises",
 "找不到符合的動作。": "No matching exercises.",
 "符合的有 {rows} 個，先顯示前 {MAX} 個。": "{rows} matches; showing the first {MAX}.",
@@ -3871,6 +3878,7 @@ en: {
 "{0}・難度{1}": "{0} · level {1}",
 "做法說明（英文原文）": "Instructions (original English)",
 "做法說明": "Instructions",
+"教學重點": "Coaching points",
 "動作庫代號：": "Library ID: ",
 "大腿長": "Thigh",
 "小腿長": "Lower leg",
@@ -3891,7 +3899,6 @@ en: {
 "參考": "Guide",
 "一般身材": "Average",
 "改身材": "Edit build",
-"教學重點": "Coaching points",
 "出處": "Sources",
 "動作標準": "Form",
 "示範": "Demo",
@@ -5632,7 +5639,7 @@ ja: {
 "文字筆記": "テキストノート",
 "例如：右腳比較沒力，下次先做右邊；覺得可以加重量…": "例：右脚のほうが力が入りにくい。次は右側から。重さを足してもよさそう…",
 "用說的": "声で残す",
-"存好了": "保存しました",
+"存好了": "保存する",
 "轉成的文字": "文字起こし",
 "停止錄音": "録音を止める",
 "錄音": "録音",
@@ -5740,7 +5747,7 @@ ja: {
 "自己的示意照片｜{name}": "自分のイラスト写真｜{name}",
 "影片 {n} 段": "動画 {n} 本",
 "還沒有影片": "まだ動画がありません",
-"輸入動作名稱找照片，中文、英文都可以": "動作の名前を入れて写真を探します（日本語・英語・中国語）",
+"輸入動作名稱找照片，中文、英文都可以": "動作の名前を入れて写真を探します",
 "搜尋動作庫": "動作ライブラリを検索",
 "示意照片換好了": "イラスト写真を替えました",
 "已經拿掉示意照片": "イラスト写真を外しました",
@@ -6051,7 +6058,7 @@ ja: {
 "{date} 已經有這次訓練的紀錄了": "{date}にはすでにこの回の記録があります",
 "已補記 {date} 的「{title}」": "{date}の「{title}」を記録しました",
 "加入哪個動作": "追加する動作",
-"輸入動作名稱，中文、英文都可以": "動作の名前を入力（日本語・英語・中国語）",
+"輸入動作名稱，中文、英文都可以": "動作の名前を入力",
 "搜尋動作": "動作を検索",
 "找不到符合的動作。": "当てはまる動作がありません。",
 "符合的有 {rows} 個，先顯示前 {MAX} 個。": "{rows} 件見つかりました。最初の {MAX} 件を表示します。",
@@ -6205,6 +6212,7 @@ ja: {
 "{0}・難度{1}": "{0}・難しさ {1}",
 "做法說明（英文原文）": "やり方（英語の原文）",
 "做法說明": "やり方",
+"教學重點": "ポイント",
 "動作庫代號：": "ライブラリの ID：",
 "大腿長": "太もも",
 "小腿長": "すね",
@@ -6225,7 +6233,6 @@ ja: {
 "參考": "参考",
 "一般身材": "平均の体格",
 "改身材": "体格を直す",
-"教學重點": "ポイント",
 "出處": "出典",
 "動作標準": "フォーム",
 "示範": "お手本",
@@ -8563,7 +8570,7 @@ function candidatesFor(name, exercises, { limit = 6, lang = 'zh' } = {}) {
   for (const r of rows) if (!had.has(r.key)) out.push({ key: r.key, names: [rowName(r, lang), ...[...r.zh, ...r.en, ...r.ja].filter(x => x !== rowName(r, lang))].slice(0, 6) });
   return out.slice(0, limit);
 }
-return { normName, baseName, aliasesOf, hasName, canonId, anyGrouped, canonLogs, matchByName, similarTo, keyOf, rowByKey, exercisesWithKey, bestGroupOf, MAX_ALIASES, MAX_NAME };
+return { normName, baseName, aliasesOf, hasName, canonId, anyGrouped, canonLogs, matchByName, similarTo, keyOf, rowByKey, thesaurusRows, exercisesWithKey, bestGroupOf, MAX_ALIASES, MAX_NAME };
 })();
 /* 有沒有哪個動作算在別的動作底下（標成「和別的動作是同一個」，或同義詞表同一列自動算在一起）：都沒有的話，紀錄照原本的動作算，不用一個個查 */
 const sameAsAny = () => EXN.anyGrouped(DS.exercises);
@@ -11873,7 +11880,7 @@ function VideoPanel(ex, opts = {}) {
   const ytp = demo ? YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: illus.length ? illusImgsEl : null, onBad: () => queueMicrotask(() => { if (!destroyed) drawBar(); }) }) : null;
   const empty = ytp ? ytp.el : illus.length
     ? h('div', { class: 'vp-illus' }, illusImgsEl(), h('div', { class: 'vp-illus-cap' }, h('strong', null, $t('示意照片')), $t('　還沒有自己的影片筆記')))
-    : h('div', { class: 'vp-empty' }, h('strong', null, $t('這個動作還沒有影片筆記')));
+    : h('div', { class: 'vp-empty' }, simple && stdOf(ex) ? h('div', { class: 'vp-pose' }, poseSvg(stdOf(ex), STD.GENERAL, { mini: true })) : h('strong', null, $t('這個動作還沒有影片筆記')));
   const over = h('div', { class: 'vp-over' });   // 疊在畫面上的東西（訓練時錄影的重點和鏡頭畫面）：換影片也留著
   const stage = h('div', { class: 'vp-stage' }, empty, over);
   const versions = h('div', { class: 'vp-versions' });
@@ -13832,10 +13839,38 @@ const catEquip = c => CAT.equipment[c.eq] || c.eq;
 const catName = c => LANG === 'zh' ? c.zh : LANG === 'ja' ? c.ja || c.en : c.en;
 const catSub = c => LANG === 'en' ? '' : c.en;
 const catSteps = c => { const t = LANG === 'zh' ? c.zhSteps : LANG === 'ja' ? c.jaSteps : null; return Array.isArray(t) && t.length === c.steps.length ? t : c.steps; };
-/* 搜尋動作的名次（越小越前面）：一模一樣 → 開頭一樣 → 結尾一樣（「啞鈴深蹲」）→ 其他；同一級短的在前 */
-const nameRank = (names, q) => Math.min(...names.filter(Boolean).map(n => { const t = n.toLowerCase(); return (t === q ? 0 : t.startsWith(q) ? 2 : t.endsWith(q) ? 1 : t.includes(q) ? 3 : 9) * 100 + Math.min(99, t.length); }));
-const catRanked = (list, q) => (q ? list.map((c, i) => [nameRank([c.zh, c.en, c.ja], q), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : list);
-const catHas = (c, q) => [c.zh, c.en, c.ja].some(t => t && t.toLowerCase().includes(q));
+/* ---------- 打字找動作 ----------
+   大小寫、空白、標點都不管；打了好幾個詞（「啞鈴 臥推」），每個詞都要有。名次越小越前面：
+   先是同義詞表同一列的（打「squat」先列深蹲，不是 Hack Squat）→ 名稱一模一樣 → 結尾一樣（「啞鈴深蹲」）→ 開頭一樣 → 中間有 → 詞分開放的；
+   再來是名稱裡沒有、有別的叫法的：打「掌上壓」找得到「伏地挺身」「上斜伏地挺身」，打「平板支撐」找得到「棒式」。
+   同一級裡，同義詞表有的（常見的）在前，再來是名稱短的 */
+const SYN_ROWS = EXN.thesaurusRows(), SYN = SYN_ROWS.map(r => [r.zh, r.en, r.ja].map(l => l.map(EXN.normName)));
+const SYN_AT = new Map(SYN.flatMap((r, i) => r.flat().map(n => [n, i])));
+const NORMED = new Map(), normed = n => { let t = NORMED.get(n); if (t == null) NORMED.set(n, t = EXN.normName(n)); return t; };
+/* 這幾個名稱在同義詞表的第幾列（英文最後的 s 不管）；都不在是 -1。動作庫的「椅式深蹲」Chair Squat 是坐在機器上做的，不是「坐到站」那一列 */
+const synAt = names => { if (names.includes('椅式深蹲')) return -1; for (const n of names) { const t = normed(n), i = SYN_AT.get(t) ?? SYN_AT.get(t.replace(/s$/, '')); if (i != null) return i; } return -1; };
+function finder(text) {
+  const words = String(text || '').split(/\s+/).map(EXN.normName).filter(Boolean), q = words.join('');
+  if (!q) return null;
+  const at = synAt([text]), part = new Set(), whole = new Set();   // 別的叫法：跟打的字同一種語言的，名稱裡有就算；別種語言的要一模一樣（bridge 也會出現在 Side Bridge 裡）
+  if (q.length >= (/[^\x00-\x7f]/.test(q) ? 2 : 3)) for (const row of SYN) {
+    const hit = row.map(l => l.some(n => n.includes(q)));
+    if (hit.includes(true)) row.forEach((l, i) => l.forEach(n => (hit[i] ? part : whole).add(n)));
+  }
+  const grade = (t, n) => (t === n ? 0 : t.endsWith(n) ? 1 : t.startsWith(n) ? 2 : t.includes(n) ? 3 : 9);
+  return names => {
+    const ts = names.filter(Boolean).map(normed);
+    const mate = at >= 0 && synAt(names) === at;
+    let g = mate ? 0 : 9, len = mate && !ts.includes(q) ? 1 : 0;
+    const take = (x, t) => { if (x < g || (x === g && t.length < len)) { g = x; len = t.length; } };
+    for (const t of ts) { const x = grade(t, q) || .5; take(x === 9 && words.every(w => t.includes(w)) ? 4 : x, t); }
+    if (g === 9) for (const t of ts) { if (whole.has(t) || whole.has(t.replace(/s$/, ''))) take(5, t); for (const n of part) { const x = grade(t, n); if (x < 9) take(5 + x * .5, t); } }
+    return g === 9 ? Infinity : g * 100 + (synAt(names) < 0 ? 20 : 0) + Math.min(19, len);
+  };
+}
+const catNames = c => [c.zh, c.en, c.ja].filter(Boolean), exNames = e => [e.name, ...EXN.aliasesOf(e), e.id];
+/* 清單照打的字篩選、排好；沒打字就是原本的清單 */
+const found = (list, text, names) => { const f = finder(text); return f ? list.map((x, i) => [f(names(x)), i, x]).filter(r => r[0] < Infinity).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2]) : list; };
 /* 我的動作用的是動作庫裡哪一筆的示意照片：自己選過的優先；沒選過就用動作庫附的對照表；選了「不用示意照片」就沒有 */
 function catOf(ex) {
   if (!ex || !CAT.ok || ex.catalogId === '') return null;
@@ -13914,19 +13949,22 @@ function thumbOf(ex) {
   const count = n ? h('span', { class: 'thumb-n' }, $t('影片 {n} 段', { n })) : null;
   if (pv && pv.thumb) return h('div', { class: 'thumb' }, h('img', { src: pv.thumb, alt: '', loading: 'lazy' }), count);
   if (ph) return h('div', { class: 'thumb illus' }, h('img', { src: ph, alt: '', loading: 'lazy' }), count);
+  const std = ex ? stdOf(ex) : null;
+  if (std) return poseThumb(std, count);   // 沒有影片也沒有照片：「標準」的姿勢圖
   return h('div', { class: 'thumb' }, h('span', null, n ? $t('影片') : $t('還沒有影片')), count);
 }
+const poseThumb = (move, count = null) => h('div', { class: 'thumb pose' }, poseSvg(move, STD.GENERAL, { mini: true }), count);
+const catThumb = c => (c.pose ? poseThumb(c.pose) : h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })));
 /* 從動作庫挑一組示意照片給自己的動作 */
 function openCatalogPicker(ex, onDone, { onPick = null, on = false } = {}) {   // onPick：只挑不存（動作庫「改示範」視窗裡），拿到選的代號，'' 是不用動作庫的照片；on：現在有在用動作庫的照片
   const grid = h('div', { class: 'pick-grid' }), info = h('div', { class: 'muted small' });
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱找照片，中文、英文都可以'), 'aria-label': $t('搜尋動作庫'), 'data-focus': '', oninput: () => draw() });
   const choose = async id => { if (onPick) { m.close(); onPick(id); return; } ex.catalogId = id; await persist('exercises', ex); m.close(); toast(id ? $t('示意照片換好了') : $t('已經拿掉示意照片')); onDone(); };
   function draw() {
-    const q = search.value.trim().toLowerCase();
-    const list = catRanked(CAT.items.filter(c => !q || catHas(c, q)), q);
+    const list = found(CAT.items, search.value, catNames);
     info.textContent = list.length > 40 ? $t('符合的有 {list} 個，先顯示前 40 個。', { list: list.length }) : $t('符合的有 {list} 個。', { list: list.length });
     setKids(grid, ...list.slice(0, 40).map(c => h('button', { class: 'pick-it', type: 'button', onclick: () => choose(c.id) },
-      h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, catName(c)), h('span', null, catSub(c)))));
+      catThumb(c), h('b', null, catName(c)), h('span', null, catSub(c)))));
   }
   const m = openModal({ title: $t('選示意照片｜{name}', { name: ex.name }), wide: true, body: h('div', { class: 'stack' }, search, info, grid),
     actions: (onPick ? [on ? B('btn-ghost danger', $t('不用動作庫的照片'), () => choose('')) : null, h('span', { class: 'grow' }), B('btn-line btn-lg', $t('取消'), () => m.close())]
@@ -15221,12 +15259,20 @@ function openPastLog({ plan = null, se = null, date = null, onDone }) {
   drawSeg(); drawRows(); eqFit(m.foot);
 }
 
+/* 動作庫裡還沒加進「我的動作」的：有照片的，加上 COMMON。常見的排前面（照同義詞表的順序），其他照動作庫原本的順序 */
+function catFree() {
+  const ids = new Set(), keys = new Set();
+  for (const e of S.exercises.values()) { const c = catOf(e), k = e.follow ? null : EXN.keyOf(e); if (c) ids.add(c.id); if (k) keys.add(k); }
+  return [...COMMON.filter(c => !keys.has(c.key)), ...CAT.items.filter(c => !ids.has(c.id))]
+    .map((c, i) => { const at = synAt(catNames(c)); return [at < 0 ? SYN.length : at, i, c]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2]);
+}
 /* 幫課表挑一個動作：先列我的動作，再列動作庫裡還沒加進來的（選了會自動加進我的動作） */
 async function adoptCatalog(c) {
   const base = c.id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'exercise';
   let nid = base, k = 2;
   while (S.exercises.has(nid)) nid = `${base}-${k++}`;
-  const ex = { id: nid, name: catName(c), bodyParts: catParts(c), equipment: c.eq === 'body only' ? '' : catEquip(c), description: '', cues: [], catalogId: c.id, primaryVideoId: null, createdAt: nowISO() };
+  const at = synAt(catNames(c)), key = at >= 0 && !EXN.keyOf({ name: catName(c) }) ? { key: SYN_ROWS[at].key } : null;   // 動作庫的名稱不在同義詞表裡、可是就是那個動作（Pushups、坐姿滑輪划船）：記著是哪一列，「標準」和個人最佳才對得上
+  const ex = { id: nid, name: catName(c), bodyParts: catParts(c), equipment: c.eq === 'body only' ? '' : catEquip(c), description: '', cues: [], catalogId: c.pose ? '' : c.id, ...key, primaryVideoId: null, createdAt: nowISO() };   // COMMON 的沒有照片：'' 是不用示意照片
   S.exercises.set(ex.id, ex); await persist('exercises', ex);
   return ex;
 }
@@ -15235,8 +15281,7 @@ async function adoptCatalog(c) {
 function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪個動作'), like = null } = {}) {
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), info = h('div', { class: 'muted small' });
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
-  const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
-  const coll = new Intl.Collator(LANG_TAG[LANG]);
+  const lib = catFree(), coll = new Intl.Collator(LANG_TAG[LANG]);
   /* 換動作（like 是原本那個動作）：相近的排前面。
      先看名稱：名稱裡有原本那個名字的（「伏地挺身」→「上斜伏地挺身」）；原本的名字比較長、動作庫裡沒有的（「扶牆伏地挺身」），改用它裡面包含的、最長的那個動作庫名稱（「伏地挺身」）來比。
      再看部位、種類（肌力／伸展…）和器材：照動作庫裡對得到的那一筆（沒對到就用名稱找到的那一筆） */
@@ -15245,7 +15290,7 @@ function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪�
   const catKeys = c => [c.zh, c.en, c.ja].map(flat).filter(longEnough);
   const baseName = base ? flat(base.name) : '';
   /* same：動作庫裡就是原本這個動作的那一筆（對到了、或名稱一模一樣，括號裡的別名也算：「プッシュアップ（腕立て伏せ）」）。它三種語言的名稱都拿來比，自己不列在前面 */
-  const same = !base || !CAT.ok ? null : catOf(base) || CAT.items.find(c => [c.zh, c.en, c.ja].some(n => flat(n) === baseName || String(n || '').split(/[()（）]/).some(x => flat(x) === baseName))) || null;
+  let same = !base || !CAT.ok ? null : catOf(base) || CAT.items.find(c => [c.zh, c.en, c.ja].some(n => flat(n) === baseName || String(n || '').split(/[()（）]/).some(x => flat(x) === baseName))) || null;
   let baseKey = baseName, baseCat = same;
   if (base && CAT.ok && longEnough(baseKey)) {
     const has = CAT.items.filter(c => catKeys(c).some(k => k.includes(baseKey)));
@@ -15256,15 +15301,20 @@ function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪�
       if (hit) { baseKey = best; baseCat = baseCat || hit; }
     }
   }
+  if (base && !baseCat) {   // 動作庫裡是別的叫法（「掌上壓」「平板支撐」），或動作庫沒有、COMMON 才有的（「開合跳」）
+    const at = synAt([base.name]);
+    same = baseCat = (at >= 0 && [...COMMON, ...CAT.items].find(c => synAt(catNames(c)) === at)) || null;
+    if (same) baseKey = flat(catName(same));
+  }
   const baseEq = baseCat ? baseCat.eq : null, baseKeys = [baseKey, ...(same ? catKeys(same) : [])].filter(longEnough);
   const named = keys => longEnough(baseKey) && keys.some(k => k.includes(baseKey) || (longEnough(k) && baseName.includes(k)));
   const partsOf = e => { const c = CAT.ok ? catOf(e) : null; return [...(e.bodyParts || []), ...(c ? catParts(c) : [])]; };
   const parts = new Set(base ? [...(base.bodyParts || []), ...(baseCat ? catParts(baseCat) : [])] : []);
   const choose = ex => { m.close(); onPick(ex); };
   function draw() {
-    const q = search.value.trim().toLowerCase();
-    const mine = [...S.exercises.values()].filter(e => !e.follow && (!q || e.name.toLowerCase().includes(q) || e.id.includes(q))).sort((a, b) => (q ? nameRank([a.name], q) - nameRank([b.name], q) : 0) || coll.compare(a.name, b.name));   // 「跟著影片做」的影片不是動作，不列
-    const cat = catRanked(CAT.items.filter(c => !used.has(c.id) && (!q || catHas(c, q))), q);
+    const q = search.value.trim();
+    const mine = found([...S.exercises.values()].filter(e => !e.follow).sort((a, b) => coll.compare(a.name, b.name)), q, exNames);   // 「跟著影片做」的影片不是動作，不列
+    const cat = found(lib, q, catNames);
     let rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c]));
     const MAX = 48;
     if (base && !q) {
@@ -15282,7 +15332,7 @@ function openExercisePicker(onPick, { inPlan = new Set(), title = $t('加入哪�
     setKids(grid, rows.slice(0, MAX).map(([e, c]) => e
       ? h('button', { class: 'pick-it', type: 'button', onclick: () => choose(e) }, thumbOf(e), h('b', null, e.name), h('span', null, inPlan.has(e.id) ? $t('我的動作・課表裡已經有了') : $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => choose(await adoptCatalog(c)) },
-        h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))));
+        catThumb(c), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))));
   }
   const m = openModal({ title, wide: true, body: h('div', { class: 'stack' }, search, info, grid),
     actions: [B('btn-ghost', $t('新增自己的動作'), () => { const q = search.value.trim(); m.close(); openExerciseEdit(null, ex => onPick(ex), q); }), h('span', { class: 'grow' }), B('btn-line btn-lg', $t('取消'), () => m.close())] });
@@ -15599,7 +15649,7 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), coll = new Intl.Collator('zh-Hant');
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw(),
     onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const b = grid.querySelector('.pick-it'); if (b) b.click(); } } });   // Enter：第一個（打的名字沒有一模一樣的動作，第一個就是「用這個名字」）
-  const used = new Set([...S.exercises.values()].map(e => { const c = catOf(e); return c ? c.id : ''; }));
+  const lib = catFree();
   let busy = false, named = false;
   /* 自己打的名字：我的動作裡沒有一模一樣的，就直接新增一個這個名字的動作（部位、說明之後在動作頁補） */
   const typed = async nm => {
@@ -15615,16 +15665,15 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
     named = true; m.close(); toast($t('已改成「{name}」', { name: ex.name })); onDone();
   };
   function draw() {
-    const q = search.value.trim().toLowerCase(), has = t => String(t || '').toLowerCase().includes(q);
-    const mine = [...S.exercises.values()].filter(e => e.id !== it.exerciseId && !e.follow && (!q || has(e.name) || has(e.id) || (e.aliases || []).some(has))).sort((a, b) => coll.compare(a.name, b.name));
-    const cat = CAT.items.filter(c => !used.has(c.id) && (!q || catHas(c, q)));
+    const mine = found([...S.exercises.values()].filter(e => e.id !== it.exerciseId && !e.follow).sort((a, b) => coll.compare(a.name, b.name)), search.value, exNames);
+    const cat = found(lib, search.value, catNames);
     const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])).slice(0, 48);
     const nm = search.value.trim().slice(0, 80), same = nm && [...S.exercises.values()].some(e => !e.follow && e.name.toLowerCase() === nm.toLowerCase());
     const own = nm && !same ? h('button', { class: 'pick-it pick-new', type: 'button', onclick: () => typed(nm) }, h('div', { class: 'thumb' }, icon('plus', 28, 2.6)), h('b', null, nm), h('span', null, $t('用這個名稱'))) : null;
     setKids(grid, own, rows.length ? rows.map(([e, c]) => e
       ? h('button', { class: 'pick-it', type: 'button', onclick: () => apply(e) }, thumbOf(e), h('b', null, e.name), h('span', null, $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
-        h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
+        catThumb(c), h('b', null, catName(c)), h('span', null, $t('動作庫・') + catSub(c)))) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
   }
   const m = openModal({ title: title || $t('{name}｜改成哪個動作', { name: it.name }), wide: true, onClose: () => { if (!named && onCancel) onCancel(); },
     body: h('div', { class: 'stack' }, boxes.length ? h('div', { class: 'field' }, h('label', null, $t('一起改')), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), $t('　{x}', { x: setsShow(b.x) })))))) : null, search, grid),
@@ -15644,19 +15693,19 @@ function libRows() {
   }
   for (const v of S.videos.values()) if (!isVoice(v)) nVid.set(v.exerciseId, (nVid.get(v.exerciseId) || 0) + 1);
   const NONE = CAT.equipment['body only'] || '徒手', OTHER = CAT.equipment.other || '其他器材';   // 篩選用的是中文的分類名稱，畫面上才換
-  const eqLabels = Object.entries(CAT.equipment).filter(([k]) => k !== 'body only' && k !== 'other').map(([, t]) => t), used = new Set(), rows = [];
+  const eqLabels = Object.entries(CAT.equipment).filter(([k]) => k !== 'body only' && k !== 'other').map(([, t]) => t), rows = [];
   for (const e of S.exercises.values()) {
     if (e.follow) continue;   // 「跟著影片做」的影片：在課表裡，不是動作庫裡的動作
-    if (top(e.id) !== e.id) { const c = catOf(e); if (c) used.add(c.id); continue; }
-    const names = [e.name, ...EXN.aliasesOf(e), ...[...S.exercises.values()].filter(x => x !== e && top(x.id) === e.id).flatMap(x => [x.name, ...EXN.aliasesOf(x)])];
+    if (top(e.id) !== e.id) continue;
+    const names = [...exNames(e), ...[...S.exercises.values()].filter(x => x !== e && top(x.id) === e.id).flatMap(x => [x.name, ...EXN.aliasesOf(x)])];
     const c = catOf(e), d = done.get(e.id), eqs = eqLabels.filter(t => (e.equipment || '').includes(t));
-    if (c) used.add(c.id);
-    rows.push({ mine: e, cat: c, name: e.name, sub: '', q: [...names, e.id, ...(c ? [c.zh, c.en, c.ja] : [])].filter(Boolean).join('\n').toLowerCase(), href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
+    rows.push({ mine: e, cat: c, name: e.name, sub: '', names: [...names, ...(c ? catNames(c) : [])], href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
       partKeys: [...new Set([...e.bodyParts, ...(c ? catParts(c) : [])])], eqs: eqs.length ? eqs : [e.equipment ? OTHER : NONE], n: d ? d.n : 0, last: d ? d.last : '', vids: nVid.get(e.id) || 0 });
   }
-  for (const c of CAT.items) if (!used.has(c.id)) rows.push({ mine: null, cat: c, name: catName(c), sub: catSub(c), q: [c.zh, c.en, c.ja].filter(Boolean).join('\n').toLowerCase(), href: '#/catalog/' + c.id, parts: catParts(c), partKeys: catParts(c), eqs: [catEquip(c)], n: 0, last: '', vids: 0 });
+  for (const c of catFree()) rows.push({ mine: null, cat: c, at: synAt(catNames(c)), name: catName(c), sub: catSub(c), names: catNames(c), href: '#/catalog/' + c.id, parts: catParts(c), partKeys: catParts(c), eqs: [catEquip(c)], n: 0, last: '', vids: 0 });
   const cmp = new Intl.Collator(LANG_TAG[LANG]).compare;
-  return rows.sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0) || cmp(a.name, b.name));
+  const at = r => (r.at >= 0 ? r.at : SYN.length);   // 動作庫的：常見的在前（照同義詞表的順序），其他照名稱
+  return rows.sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0) || at(a) - at(b) || cmp(a.name, b.name));
 }
 function viewLibrary(root) {
   addKids(root, h('div', { class: 'page-head' },
@@ -15678,14 +15727,13 @@ function viewLibrary(root) {
     return sel;
   };
   const card = r => h('a', { class: 'card ex-card', href: r.href },
-    r.mine ? thumbOf(r.mine) : h('div', { class: 'thumb illus' }, h('img', { src: catImg(r.cat, 0), alt: '', loading: 'lazy' })),
+    r.mine ? thumbOf(r.mine) : catThumb(r.cat),
     h('div', { class: 'ex-body' }, h('h3', null, r.name), r.sub ? h('div', { class: 'ex-en' }, r.sub) : null,
       h('div', { class: 'chips' }, r.parts.slice(0, 3).map(t => h('span', { class: 'chip' }, $c(t))), r.mine ? null : h('span', { class: 'chip gray' }, $c(r.eqs[0]))),
       h('div', { class: 'muted small' }, r.n ? $t('做過 {n} 次・上次 {date}', { n: r.n, date: fmtDate(r.last) }) : $t('還沒做過'))));
   function draw() {
-    const q = libFilter.q.trim().toLowerCase();
-    const base = rows.filter(r => (!libFilter.part || r.partKeys.includes(libFilter.part)) && (!libFilter.eq || r.eqs.includes(libFilter.eq))
-      && (!q || r.q.includes(q)));
+    const base = found(rows.filter(r => (!libFilter.part || r.partKeys.includes(libFilter.part)) && (!libFilter.eq || r.eqs.includes(libFilter.eq))), libFilter.q, r => r.names)
+      .sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));   // 我的動作在前
     setKids(tabsEl, ...TABS.map(([k, label, f]) => h('button', { class: 'rtab' + (libFilter.tab === k ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(libFilter.tab === k),
       onclick: () => { libFilter.tab = k; libFilter.shown = 60; draw(); } }, label, h('small', null, String(base.filter(f).length)))));
     const list = base.filter(TABS.find(t => t[0] === libFilter.tab)[2]);
@@ -15698,15 +15746,15 @@ function viewLibrary(root) {
 }
 /* 動作庫裡單一個動作：兩張示意照片、部位、器材；按「加進我的動作」之後才會有影片筆記和紀錄 */
 function viewCatalog(root, id) {
-  const c = CAT.byId.get(id);
+  const c = CAT.byId.get(id) || COMMON.find(x => x.id === id);
   if (!c) { addKids(root, notFound($t('動作庫裡找不到這個動作。'))); return; }
-  const mine = [...S.exercises.values()].filter(e => { const x = catOf(e); return x && x.id === c.id; });
+  const mine = [...S.exercises.values()].filter(e => { const x = catOf(e); return c.pose ? !e.follow && EXN.keyOf(e) === c.key : x && x.id === c.id; });
   const add = async () => { const ex = await adoptCatalog(c); toast($t('已把「{name}」加進我的動作', { name: ex.name })); location.hash = '#/exercise/' + ex.id; };
   addKids(root, h('div', { class: 'page-head' },
     h('div', null, h('h1', null, catName(c)), catSub(c) ? h('div', { class: 'muted' }, catSub(c)) : null,
       h('div', { class: 'row', style: 'margin-top:.4rem' }, chipsOf(catParts(c)), h('span', { class: 'chip gray' }, $c(catEquip(c))), h('span', { class: 'chip gray' }, $t('難度：') + $c(CAT.level[c.lv] || c.lv))))));
   addKids(root, h('div', { class: 'ex-detail' },
-    h('div', { class: 'stack' }, illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
+    h('div', { class: 'stack' }, c.pose ? h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)) : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
       mine.length
         ? h('div', { class: 'note-box' }, $t('已經在我的動作：'), h('a', { href: '#/exercise/' + mine[0].id }, mine[0].name))
         : h('div', { class: 'row' }, B('btn-primary btn-lg', $t('加進我的動作'), add))),
@@ -15715,7 +15763,8 @@ function viewCatalog(root, id) {
       h('div', null, h('h3', null, $t('器材')), h('p', { style: 'margin-top:.3rem' }, $c(catEquip(c)))),
       h('div', null, h('h3', null, $t('類型')), h('p', { style: 'margin-top:.3rem' }, $t('{0}・難度{1}', { 0: $c(CAT.category[c.cat] || c.cat), 1: $c(CAT.level[c.lv] || c.lv) }))),
       c.steps.length ? (st => h('details', null, h('summary', null, st === c.steps && LANG !== 'en' ? $t('做法說明（英文原文）') : $t('做法說明')), h('ol', { lang: st === c.steps ? 'en' : LANG_TAG[LANG], style: 'margin-top:.4rem' }, st.map(t => h('li', null, t)))))(catSteps(c)) : null,
-      h('div', { class: 'muted small' }, $t('動作庫代號：'), h('span', { class: 'mono' }, c.id)))));
+      c.pose ? (c.pose.teach.length ? h('div', null, h('h3', null, $t('教學重點')), h('ul', { style: 'margin-top:.3rem' }, c.pose.teach.map(t => h('li', null, $c(t))))) : null)
+        : h('div', { class: 'muted small' }, $t('動作庫代號：'), h('span', { class: 'mono' }, c.id)))));
 }
 
 /* ---------- 動作標準：角度、教學重點、出處、照身材算的公式、火柴人的姿勢 ----------
@@ -16187,6 +16236,41 @@ return { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, 
 })();
 /* 這個動作屬於哪一類標準（動作同義詞表同一列的都算；沒有的話動作頁就沒有「標準」分頁） */
 const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && STD.MOVES.find(m => m.keys.includes(k))) || null; };
+/* 常見、可是有照片的動作庫裡沒有的動作（跪姿伏地挺身、開合跳、鳥狗式…）：加動作、換動作、改名稱、動作頁的清單都跟動作庫的一起列，圖用上面「標準」的姿勢圖。
+   加進來就是一個普通的動作（不記動作庫代號）；名稱在同義詞表裡，所以有「標準」分頁、鏡頭也認得。
+   一列：[中文（同義詞表那一列的第一個）, 英文, 主要部位, 也會用到, 器材, 種類, 難度]，後三項沒寫是徒手、肌力、入門；日文照同義詞表 */
+const COMMON = !CAT.ok ? [] : [
+  ['前蹲舉', 'Front Squat', 'quadriceps', 'calves,glutes,hamstrings', 'barbell', 'strength', 'intermediate'],
+  ['坐到站', 'Sit to Stand', 'quadriceps', 'glutes,hamstrings'],
+  ['靠牆坐', 'Wall Sit', 'quadriceps', 'glutes,hamstrings'],
+  ['臥推', 'Bench Press', 'chest', 'shoulders,triceps', 'barbell'],
+  ['肩推', 'Overhead Press', 'shoulders', 'triceps', 'barbell'],
+  ['扶牆伏地挺身', 'Wall Push-Up', 'chest', 'shoulders,triceps'],
+  ['跪姿伏地挺身', 'Knee Push-Up', 'chest', 'shoulders,triceps'],
+  ['滑輪下拉', 'Lat Pulldown', 'lats', 'biceps,middle back,shoulders', 'cable'],
+  ['俯身划船', 'Bent-Over Row', 'middle back', 'biceps,lats,shoulders', 'barbell'],
+  ['橋式', 'Glute Bridge', 'glutes', 'hamstrings'],
+  ['弓箭步', 'Lunge', 'quadriceps', 'calves,glutes,hamstrings'],
+  ['保加利亞分腿蹲', 'Bulgarian Split Squat', 'quadriceps', 'glutes,hamstrings', 'body only', 'strength', 'intermediate'],
+  ['登階', 'Step-Up', 'quadriceps', 'calves,glutes,hamstrings'],
+  ['提踵', 'Calf Raise', 'calves', ''],
+  ['直腿抬高', 'Straight Leg Raise', 'quadriceps', 'abdominals'],
+  ['蚌殼式', 'Clamshell', 'abductors', 'glutes'],
+  ['鳥狗式', 'Bird Dog', 'lower back', 'abdominals,glutes'],
+  ['單腳站', 'Single-Leg Stand', 'calves', 'abductors,quadriceps'],
+  ['腳跟接腳尖走', 'Tandem Walk', 'calves', 'abductors,quadriceps'],
+  ['原地踏步', 'March in Place', 'quadriceps', 'calves', 'body only', 'cardio'],
+  ['壺鈴擺盪', 'Kettlebell Swing', 'hamstrings', 'glutes,lower back,shoulders', 'kettlebells', 'strength', 'intermediate'],
+  ['開合跳', 'Jumping Jack', 'quadriceps', 'calves,shoulders', 'body only', 'cardio'],
+  ['波比跳', 'Burpee', 'quadriceps', 'chest,shoulders,triceps', 'body only', 'cardio', 'intermediate'],
+  ['直腿硬舉', 'Stiff-Leg Deadlift', 'hamstrings', 'glutes,lower back', 'barbell', 'strength', 'intermediate'],
+  ['窄臥推', 'Close-Grip Bench Press', 'triceps', 'chest,shoulders', 'barbell'],
+  ['三頭肌伸展', 'Triceps Extension', 'triceps', '', 'dumbbell'],
+  ['壺鈴抓舉', 'Kettlebell Snatch', 'shoulders', 'glutes,hamstrings,lower back,triceps', 'kettlebells', 'strength', 'expert'],
+].map(([zh, en, pm, sm, eq = 'body only', cat = 'strength', lv = 'beginner']) => {
+  const key = EXN.keyOf({ name: zh });
+  return { id: en.toLowerCase().replace(/ /g, '-'), key, pose: STD.MOVES.find(m => m.keys.includes(key)), zh, en, ja: EXN.rowByKey(key).ja[0], pm: pm.split(','), sm: sm ? sm.split(',') : [], eq, cat, lv, steps: [] };
+});
 /* 「我的身材」：存在設定的 build（跟著帳號走，只有本人看得到），是一串短字「大腿,小腿,上身,肩寬,腳踝往前彎,身高,估計」（公分，腳踝那一個是度）。
    後面兩個是後來加的：只知道身高的時候四個長度照平均比例估（STD.byHeight），「估計」記的是哪幾個還是估的（BUILD_EST 的順序，大腿 1、小腿 2、上身 4、肩寬 8 加起來）。
    以前存的只有五個數字：都當成自己量的，身高從三段的長度推回去 */
@@ -16208,7 +16292,7 @@ const myEst = () => { const v = buildNums()[BUILD_FIELDS.length + 1]; return new
 /* 算角度和公分數用的身材：還標著「估計」的那幾項直接照身高的比例算，不用畫面上四捨五入過的整數。只填身高的人，角度就跟一般身材一模一樣 */
 function calcBuild(b) { const g = STD.byHeight(myHeight(b)); return { ...b, ...Object.fromEntries([...myEst()].map(k => [k, g[k]])) }; }
 /* 火柴人：關節的位置從 STD.POSES 來（公分、往上是正的），這裡放大縮小到剛好放進框裡 */
-function poseSvg(move, body, { cm = false } = {}) {
+function poseSvg(move, body, { cm = false, mini = false } = {}) {   // mini：清單裡的小圖，不畫角度和字
   const p = STD.POSES[move.id](body), W = 800, H = 450, g = [], GAP = 1.2;
   const line = (a, b, w, cls = 'ps-b') => g.push(['line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls, 'stroke-width': w }]);
   const dot = (c, r, cls = 'ps-bf') => g.push(['circle', { cx: c[0], cy: c[1], r, class: cls }]);
@@ -16216,7 +16300,7 @@ function poseSvg(move, body, { cm = false } = {}) {
   const pin = (c, r, cls = 'ps-j') => g.push(['circle', { cx: c[0], cy: c[1], r, class: cls }]);   // 關節：一個小圓點
   const hand = (c, r, cls = 'ps-bf') => { dot(c, r + GAP, 'ps-hf'); dot(c, r, cls); };   // 頭、手：一個圓，外面一樣留一圈
   const box = (x, y, w, h, cls) => g.push(['rect', { x, y: y - h, width: w, height: h, rx: 1.5, class: cls }]);
-  const labels = [], show = new Set(move.checks.map(c => c.id));
+  const labels = [], show = new Set(mini ? [] : move.checks.map(c => c.id));
   let area;   // 要放進框裡的範圍：左、下、右、上（公分）
   if (p.front) {   // 從正面看，兩手握在可以握的範圍中間
     const s2 = p.shoulders / 2, lo = p.grip[0] / 2, hi = p.grip[1] / 2, mid = (lo + hi) / 2;
@@ -16244,7 +16328,7 @@ function poseSvg(move, body, { cm = false } = {}) {
       const { ankle: A, knee: K, hip: Hp, shoulder: Sh } = p, u = up(Sh, Hp), head = [Sh[0] + u[0] * 14, Sh[1] + u[1] * 14 + (Math.abs(u[1]) < .7 ? 4 : 0)];
       if (p.bench) box(p.bench[0], p.bench[2], p.bench[1] - p.bench[0], p.bench[2] + 3, 'ps-prop');
       if (p.plate) { dot(p.plate, 22.5, 'ps-plate'); }
-      if (p.plumb != null) g.push(['line', { x1: p.plumb, y1: -2, x2: p.plumb, y2: Math.max(head[1] + 16, 100), class: 'ps-dash' }]);
+      if (p.plumb != null && !mini) g.push(['line', { x1: p.plumb, y1: -2, x2: p.plumb, y2: Math.max(head[1] + 16, 100), class: 'ps-dash' }]);
       /* 先畫遠的那一側（淺色），再畫上身、近的腿、近的手；每一段分開畫，關節上各一個圓點 */
       if (p.knee2) { seg(Hp, p.knee2, 8.2, 'ps-b2'); seg(p.knee2, p.ankle2, 6.8, 'ps-b2'); seg(p.ankle2, p.toe2, 4.8, 'ps-b2'); pin(p.knee2, 2.5, 'ps-j2'); pin(p.ankle2, 1.9, 'ps-j2'); }
       if (p.elbow2) { seg(Sh, p.elbow2, 5.6, 'ps-b2'); seg(p.elbow2, p.hand2, 4.8, 'ps-b2'); hand(p.hand2, 2.9, 'ps-bf2'); pin(p.elbow2, 1.7, 'ps-j2'); }
@@ -16282,7 +16366,7 @@ function poseSvg(move, body, { cm = false } = {}) {
     }
   }
   const k = Math.min(W / (area[2] - area[0]), (H - 24) / (area[3] - area[1]), 3.9), ox = W / 2 - k * (area[0] + area[2]) / 2, oy = H - 12 + k * area[1] - Math.max(0, (H - 24 - k * (area[3] - area[1])) / 2);
-  return s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': $t('姿勢圖') },
+  return s('svg', { viewBox: `0 0 ${W} ${H}`, ...(mini ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': $t('姿勢圖') }) },
     s('g', { transform: `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${k.toFixed(3)} ${(-k).toFixed(3)})` }, g.map(([tag, at]) => s(tag, at))),
     labels.map(([q, text, anchor]) => s('text', { x: (ox + q[0] * k).toFixed(1), y: (oy - q[1] * k).toFixed(1), class: 'ps-t', 'text-anchor': anchor }, text)));
 }
@@ -16592,8 +16676,8 @@ function openSameAs(ex, onDone) {
 function viewExercise(root, id) {
   const ex = S.exercises.get(id);
   if (!ex) { addKids(root, notFound($t('找不到這個動作。'))); return; }
-  let tab = exTabNext || exTabOf.get(ex.id) || 'demo';
-  const std = stdOf(ex), tabList = EX_TABS.filter(([k]) => k !== 'std' || std);
+  const std = stdOf(ex), tabList = EX_TABS.filter(([k]) => k !== 'std' || std), noDemo = !ytDemo(ex) && !illusSrcs(ex).length;
+  let tab = exTabNext || exTabOf.get(ex.id) || (std && noDemo ? 'std' : 'demo');   // 還沒有示範：先看「標準」的姿勢圖，不是一個空的框
   if (tab === 'std' && !std) tab = 'demo';
   exTabNext = null; exTabOf.set(ex.id, tab);
   const recs = logsByNewest().map(l => ({ log: l, item: exerciseIn(l, ex.id) })).filter(r => r.item);
@@ -20021,8 +20105,9 @@ const TOUR_STEPS = [
   { id: 'records', seg: 'rec', when: () => !tour.only, target: () => tourPhone() ? tourText($t('看紀錄'), '#main')() || tourNav('stats')() : tourNav('stats')(), place: 'right', pad: 4,
     text: () => tourPhone() && tourText($t('看紀錄'), '#main')() ? $t('按「看紀錄」看看今天做的。') : $t('以後的紀錄都在「紀錄」，按這裡看看。'), done: () => tourAt(/^#\/stats/) },
   { id: 'ball', seg: 'rec', when: () => !tour.only, target: tourQ('#main .rdone-it'), pad: 8, text: $t('今天做的動作變成一顆球；有小相機的，點進去看得到錄影。'), next: true },
-  /* 最後：其他功能都在「說明」 */
-  { id: 'about', seg: 'about', when: () => !tour.only, target: tourNav('about'), place: 'right', pad: 4, text: $t('其他功能都在這裡。'), skip: false, buttons: [[$t('完成'), () => { tourEnd('done'); location.hash = '#/about'; }, true]] },
+  /* 最後：其他功能都在「說明」。選單收著的時候亮右上角的「?」（一樣到說明頁）：這裡再說一次「先按 ☰」，新手會以為又回到開頭 */
+  { id: 'about', seg: 'about', when: () => !tour.only, target: () => tourMenuShut() ? document.querySelector('#qhelp-m') : tourNav('about')(), place: 'right', pad: 4, text: $t('其他功能都在這裡。'), skip: false,
+    buttons: [[$t('完成'), () => { tourEnd('done'); location.hash = '#/about'; }, true]], done: () => tourAt(/^#\/about/) },
 ];
 const tourStep = () => tour ? TOUR_STEPS.find(s => s.id === tour.step) || null : null;
 /* 要不要錄影：先問，選了才開鏡頭（瀏覽器這時候才會問能不能用相機）。兩個答案改的就是訓練畫面上那個錄影開關，之後在那裡隨時可以改。
