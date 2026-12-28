@@ -74,15 +74,42 @@ const HELP = () => {
   check('J2 slow jog: alternating feet count a step per switch (8 switches = 7 steps), standing counts none; phone motion counts each landing (17 in 6 s, about 171 steps/min), holding still counts none',
     r.cam === 7 && r.still === 0 && r.mot === 17 && r.cad >= 165 && r.cad <= 180 && r.calm === 0, r);
   r = await ev(() => {
-    const run = (c, seq) => { let t = 0; for (const b of seq) c.push(__body(b, 16 / 9), t += 150, 16 / 9); return c.reps; };
-    const S = {}, D = { knee: 90 };
+    /* 站著的人，再把髖（連肩膀）、膝蓋、腳踝在畫面上往下（正）或往上（負）移；每個姿勢連續 4 格（一格 0.1 秒） */
+    const pose = (o = {}) => { const P = __body({}, 16 / 9), mv = (i, dy) => { P[i] = { ...P[i], y: P[i].y + (dy || 0) }; };
+      for (const i of [11, 12, 23, 24]) mv(i, o.hip); mv(25, o.kL); mv(26, o.kR); mv(27, o.aL); mv(28, o.aR); return P; };
+    const run = (c, seq) => { let t = 0; for (const o of seq) for (let i = 0; i < 4; i++) c.push(pose(o), t += 100, 16 / 9); return c.reps; };
+    const S = {}, SIDE = { hip: 0.11 }, FRONT = { hip: 0.15, aL: 0.15, aR: -0.01, kL: 0.1 }, DIP = { hip: 0.03 }, HOP = { hip: -0.03, kL: -0.03, kR: -0.03, aL: -0.03, aR: -0.03 };
+    const KL = { kL: -0.16, aL: -0.16 }, KR = { kR: -0.16, aR: -0.16 }, STL = { kL: -0.05, aL: -0.05 }, STR = { kR: -0.05, aR: -0.05 };
+    const P0 = pose(), leg = (P0[27].y + P0[28].y) / 2 - (P0[23].y + P0[24].y) / 2;
     return {
-      lunge: run(lungeCounter(), [S, D, S, D, S, D, S]), half: run(lungeCounter(), [S, { knee: 140 }, S, { knee: 140 }, S]),
-      knees: run(kneeCounter(), [S, { hk: 1 }, S, { hk: -1 }, S, { hk: 1 }, { hk: 1 }, S, { hk: -1 }, S]), still: run(kneeCounter(), [S, S, { step: 1 }, S, { step: -1 }]),
+      leg: +leg.toFixed(3),
+      side: run(lungeCounter(), [S, SIDE, S, SIDE, S, SIDE, S]), front: run(lungeCounter(), [S, FRONT, S, FRONT, S]),
+      lungeKnees: run(lungeCounter(), [S, KL, S, KR, S, KL, S, KR, S]), lungeSmall: run(lungeCounter(), [S, DIP, S, DIP, S, HOP, S, HOP, S]),
+      knees: run(kneeCounter(), [S, KL, S, KR, S, KL, KL, S, KR, S]), steps: run(kneeCounter(), [S, STL, S, STR, S, STL, S, STR, S]), kneeLunge: run(kneeCounter(), [S, SIDE, S, FRONT, S, SIDE, S]),
     };
   });
-  check('J3 lunge: both knees bent then straight counts one (3), half bends count none; high knees: each knee up to hip height counts one (4, holding it up counts once), small steps count none',
-    r.lunge === 3 && r.half === 0 && r.knees === 4 && r.still === 0, r);
+  check('J3 lunge: the hips dropping toward the floor and back counts one, from the side (3) and facing the camera with the front foot lower in the picture (2); lifted knees, a small dip and hops count none',
+    r.side === 3 && r.front === 2 && r.lungeKnees === 0 && r.lungeSmall === 0, r);
+  check('J4 high knees: each knee lifted well above where it stands counts one (4, holding it up counts once); small steps and lunges count none',
+    r.knees === 4 && r.steps === 0 && r.kneeLunge === 0, r);
+  r = await ev(async () => {
+    /* 節拍聲的排法：假的 AudioContext，時間自己撥 */
+    const real = window.AudioContext; let now = 0, live = 0; const made = [];
+    window.AudioContext = function () { return { get currentTime() { return now; }, state: 'running', resume: () => Promise.resolve(), close: () => Promise.resolve(), destination: {},
+      createGain: () => ({ gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() { live++; }, disconnect() { live--; } }),
+      createOscillator: () => ({ frequency: {}, connect() {}, start: t => made.push(+t.toFixed(3)), stop() {} }) }; };
+    const b = beatMaker(180); b.start();
+    const first = made.slice(); now = 5; await __t.sleep(250);
+    const later = made.slice(first.length); b.stop(); const n = made.length; now = 7; await __t.sleep(250);
+    const res = { first, later, on: b.on, after: made.length - n };
+    b.close(); window.AudioContext = real;
+    const was = { sound: S.settings.sound, has: 'jogBeat' in S.settings, beat: S.settings.jogBeat };
+    delete S.settings.jogBeat; S.settings.sound = false; res.quiet = jogBeatOn(); S.settings.jogBeat = true; res.asked = jogBeatOn(); delete S.settings.jogBeat; S.settings.sound = true; res.dflt = jogBeatOn();
+    S.settings.sound = was.sound; if (was.has) S.settings.jogBeat = was.beat; else delete S.settings.jogBeat;
+    return res;
+  });
+  check('S6 the beat is laid out on the audio clock a third of a second apart, about 0.8 s ahead; beats missed while the page was busy are skipped without shifting the grid; off stops laying out more; with 提示音 off the beat starts off unless its button was pressed',
+    JSON.stringify(r.first) === '[0.05,0.383,0.717]' && r.later.length === 3 && r.later[0] >= 5 && r.later[0] < 5.34 && Math.abs(((r.later[0] - 0.05) * 3) % 1 - 0.5) > 0.49 && !r.on && r.after === 0 && r.quiet === false && r.asked === true && r.dflt === true, r);
   check('J1 jumping jacks: arms up and feet apart then back counts one (3 cycles = 3); staying open or never opening counts nothing', j1.three === 3 && j1.open === 0 && j1.none === 0, j1);
 
   // ---------- 2. 遊戲頁 ----------
@@ -192,14 +219,15 @@ const HELP = () => {
     bb.click(); await __t.sleep(100);
     mid.off = { setting: S.settings.jogBeat, playing: __game.beat.on, on: bb.classList.contains('on') };
     bb.click(); await __t.sleep(100);
+    mid.again = { setting: S.settings.jogBeat, playing: __game.beat.on, on: bb.classList.contains('on') };
     window.__pose = __body();
     await __t.until(() => __game.state === 'end' && __game.saved, 8000);
     return { mid, g: __gm(), a: __acts().find(a => a.game.id === 'jog') };
   });
   check('S1 超慢跑 with the camera: alternating feet count steps; the steps top left, the cadence big at the bottom right, green near 180',
     r.mid.state === 'play' && r.mid.score === 11 && /^11步$/.test(r.mid.sc) && +r.mid.cad >= 165 && +r.mid.cad <= 195 && r.mid.ok, r.mid);
-  check('S5 超慢跑 plays a 180-a-minute beat (on by default, the round 節拍聲 button lit); tapping it stops the beat and remembers off',
-    r.mid.beat.shown && r.mid.beat.on && r.mid.beat.pressed === 'true' && r.mid.beat.playing && r.mid.beat.n > 10 && r.mid.off.setting === false && !r.mid.off.playing && !r.mid.off.on, { beat: r.mid.beat, off: r.mid.off });
+  check('S5 超慢跑 plays a 180-a-minute beat (on by default, the round 節拍聲 button lit); tapping it stops the beat and remembers off, tapping again brings it back',
+    r.mid.beat.shown && r.mid.beat.on && r.mid.beat.pressed === 'true' && r.mid.beat.playing && r.mid.beat.n > 10 && r.mid.off.setting === false && !r.mid.off.playing && !r.mid.off.on && r.mid.again.setting === true && r.mid.again.playing && r.mid.again.on, { beat: r.mid.beat, off: r.mid.off, again: r.mid.again });
   check('S2 the result: steps, average cadence, how they were counted; saved as running with steps and avgCadence',
     /超慢跑 · 時間到/.test(r.g.end) && /平均步頻/.test(r.g.end) && /鏡頭/.test(r.g.end) && !/下/.test(r.g.end) && r.a && r.a.type === 'running' && r.a.steps === 11 && r.a.avgCadence > 0 && r.a.game.kind === 'cam' && r.a.game.score === 11, { end: r.g.end, a: r.a });
   r = await ev(async () => {

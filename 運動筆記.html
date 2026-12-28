@@ -12989,60 +12989,92 @@ function jackCounter() {
   };
   return R;
 }
-/* 弓箭步：兩邊膝蓋都彎到 125 度以下算下去（一隻腳彎不算），兩邊都伸直到 155 度以上算站起來一下 */
+/* 弓箭步、高抬腿不看關節角度（正面拍看不出彎幾度），看「髖離地多高」「膝蓋抬多高」，正面、斜的、側面拍都能數。
+   recentPct：最近 6 秒裡第 pct 百分位的值（當「站直時」的基準：不怕單格跳動，人走近走遠幾秒後會跟上）；eased：照時間平滑，隔太久就重來 */
+function recentPct(pct, win = 6000) {
+  const h = [];
+  return { push(t, v) { h.push([t, v]); while (t - h[0][0] > win) h.shift(); const s = h.map(x => x[1]).sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * pct))]; }, clear() { h.length = 0; } };
+}
+function eased(tau) {
+  let v = null, last = 0;
+  return { push(t, x) { v = v == null || t - last > 1500 || t < last ? x : v + (x - v) * (1 - Math.exp(-(t - last) / tau)); last = t; return v; } };
+}
+const legPt = (lm, i) => !!lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5) && lm[i].y > -0.02 && lm[i].y < 1.02;
+/* 站姿：leg＝站直時髖到腳踝在畫面上的高度；r＝現在是站直時的幾成；drop＝髖在畫面上比站直時低了多少（幾個 leg）；hip＝髖現在的高度。
+   腳踝取兩腳平均：弓箭步跨出去的那隻腳離鏡頭比較近（遠），在畫面上會比較低（高），髖在兩腳中間，平均起來差不多就是髖正下方的地板。
+   用立體人形模擬過：正面到背面、鏡頭高 5–140 公分、距離 2–3.5 公尺，蹲到大腿接近水平的弓箭步都數得對，原地踏步、高抬腿、開合跳不會算進去 */
+function stanceTracker() {
+  let last = null;
+  const top = recentPct(0.9), high = recentPct(0.2), sq = eased(120), sh = eased(120), T = { r: 1, leg: 0.05, hip: 0, drop: 0 };
+  T.push = (lm, t) => {
+    if (last != null && (t - last > 1500 || t < last)) { top.clear(); high.clear(); }   // 離開畫面一陣子再回來：站的位置可能不一樣了，基準重新抓
+    last = t;
+    const hip = (lm[23].y + lm[24].y) / 2, q = sq.push(t, (lm[27].y + lm[28].y) / 2 - hip), hs = sh.push(t, hip);
+    T.leg = Math.max(0.05, top.push(t, q)); T.r = q / T.leg; T.hip = hip; T.drop = (hs - high.push(t, hs)) / T.leg;
+    return T;
+  };
+  return T;
+}
+/* 弓箭步：髖離地的高度降到站直時的 82% 以下（髖在畫面上也真的有往下，抬腳不算）算下去，回到 92% 以上算一下 */
 function lungeCounter() {
-  let st = null;
-  const R = { reps: 0, seen: false };
-  const ok = (lm, i) => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
-  const ang = (a, b, c, ar) => { const x1 = (a.x - b.x) * ar, y1 = a.y - b.y, x2 = (c.x - b.x) * ar, y2 = c.y - b.y, d = Math.hypot(x1, y1) * Math.hypot(x2, y2); return d ? Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI : 180; };
-  R.push = (lm, t, ar) => {
-    ar = ar || 16 / 9;
-    R.seen = !!lm && [23, 24, 25, 26, 27, 28].every(i => ok(lm, i));
+  let st = 'up';
+  const stance = stanceTracker(), R = { reps: 0, seen: false };
+  R.push = (lm, t) => {
+    R.seen = !!lm && [23, 24, 27, 28].every(i => legPt(lm, i));
     if (!R.seen) return R;
-    const k = Math.max(ang(lm[23], lm[25], lm[27], ar), ang(lm[24], lm[26], lm[28], ar));
-    if (k < 125) st = 'down';
-    else if (k > 155) { if (st === 'down') R.reps++; st = 'up'; }
+    const T = stance.push(lm, t);
+    if (st === 'up' && T.r < 0.82 && T.drop > 0.1) st = 'down';
+    else if (st === 'down' && T.r > 0.92) { st = 'up'; R.reps++; }
     return R;
   };
   return R;
 }
-/* 高抬腿：膝蓋抬到髖下面一點點（大腿差不多平）算抬起來一下，放回去低於大腿一半才算放下；左右各自算 */
+/* 高抬腿：膝蓋比自己站著的時候高出腿長的 25% 以上算一下（側面看大約是大腿抬到 60 度；鏡頭放得高要抬更高、放地上可以低一點），
+   而且那隻腳的腳踝也比另一隻高（腳有離地）、髖沒有往下（蹲下去不算）；降回 12% 以內才能再算，同一隻腳兩下至少隔 0.25 秒。左右各自算 */
 function kneeCounter() {
-  const up = [false, false];
-  const R = { reps: 0, seen: false };
-  const ok = (lm, i) => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5);
-  R.push = lm => {
-    R.seen = !!lm && [23, 24, 25, 26, 27, 28].every(i => ok(lm, i));
+  let last = null;
+  const st = [false, false], at = [-1e9, -1e9], stance = stanceTracker(), sm = [eased(35), eased(35)], base = [recentPct(0.8), recentPct(0.8)], R = { reps: 0, seen: false };
+  R.push = (lm, t) => {
+    R.seen = !!lm && [23, 24, 25, 26, 27, 28].every(i => legPt(lm, i));
     if (!R.seen) return R;
-    const hip = (lm[23].y + lm[24].y) / 2, leg = Math.max(0.05, Math.max(lm[27].y, lm[28].y) - hip);
-    [25, 26].forEach((kn, i) => {
-      const d = lm[kn].y - hip;
-      if (!up[i] && d < leg * 0.12) { up[i] = true; R.reps++; }
-      else if (up[i] && d > leg * 0.3) up[i] = false;
-    });
+    if (last != null && (t - last > 1500 || t < last)) base.forEach(b => b.clear());
+    last = t;
+    const T = stance.push(lm, t);
+    for (let i = 0; i < 2; i++) {
+      const d = sm[i].push(t, lm[25 + i].y - T.hip), rise = (base[i].push(t, d) - d) / T.leg, foot = (lm[28 - i].y - lm[27 + i].y) / T.leg;
+      if (!st[i] && rise > 0.25 && foot > 0.12 && T.drop < 0.15 && t - at[i] >= 250) { st[i] = true; at[i] = t; R.reps++; }
+      else if (st[i] && rise < 0.12) st[i] = false;
+    }
     return R;
   };
   return R;
 }
 const gameCounter = kind => kind === 'jack' ? jackCounter() : kind === 'lunge' ? lungeCounter() : kind === 'knee' ? kneeCounter() : repCounter(kind);
-/* 超慢跑的節拍聲：一分鐘 180 下的短「滴」（Web Audio，先排好接下來 0.3 秒的） */
-const jogBeatOn = () => S.settings.jogBeat !== false;
+/* 超慢跑的節拍聲：一分鐘 180 下的短「滴」，一高一低。照 Web Audio 自己的時間排（畫面再忙拍子也不會忽快忽慢），每次先排好接下來 0.8 秒的；
+   關掉的時候把總音量那一格拔掉，已經排好的也不會再響。沒按過喇叭鈕的話照設定頁的「提示音」；iPhone 開靜音模式的時候不會響（跟其他提示音一樣） */
+const jogBeatOn = () => S.settings.jogBeat != null ? !!S.settings.jogBeat : S.settings.sound !== false;
 function beatMaker(bpm) {
-  let ctx = null, timer = null, next = 0;
-  const B = { n: 0 };
-  B.prime = () => { try { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); } catch (e) { ctx = null; } };
+  const step = 60 / bpm;
+  let ctx = null, out = null, timer = null, next = 0;
+  const B = { n: 0, on: false };
+  /* 聲音一定要在「按下去」的當下打開（瀏覽器的規定）：按開始、按喇叭鈕的時候先叫這個 */
+  B.prime = () => { try { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); } catch (e) { ctx = null; } };
   const tick = () => {
-    if (!ctx) return;
-    while (next < ctx.currentTime + 0.3) {
+    if (!ctx || !out) return;
+    if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }   // 還沒打開、或被來電打斷：再試一次，回來以後接著響
+    const now = ctx.currentTime;
+    if (next < now) { const k = Math.ceil((now - next) / step); next += k * step; B.n += k; }   // 來不及排的那幾下跳過，拍子的位置不變
+    while (next < now + 0.8) {
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = B.n % 2 ? 1400 : 1000; g.gain.setValueAtTime(0.0001, next); g.gain.exponentialRampToValueAtTime(0.25, next + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, next + 0.05);
-      o.connect(g); g.connect(ctx.destination); o.start(next); o.stop(next + 0.06);
-      next += 60 / bpm; B.n++;
+      o.frequency.value = B.n % 2 ? 1400 : 1000;
+      g.gain.setValueAtTime(0.0001, next); g.gain.exponentialRampToValueAtTime(0.4, next + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, next + 0.05);
+      o.connect(g); g.connect(out); o.start(next); o.stop(next + 0.06);
+      next += step; B.n++;
     }
   };
-  B.start = () => { B.prime(); if (!ctx || timer) return; next = ctx.currentTime + 0.05; tick(); timer = setInterval(tick, 100); B.on = true; };
-  B.stop = () => { clearInterval(timer); timer = null; B.on = false; };
-  B.close = () => { B.stop(); if (ctx) ctx.close().catch(() => {}); ctx = null; };
+  B.start = () => { B.prime(); if (!ctx || timer) return; out = ctx.createGain(); out.connect(ctx.destination); next = ctx.currentTime + 0.05; B.on = true; tick(); timer = setInterval(tick, 100); };
+  B.stop = () => { clearInterval(timer); timer = null; B.on = false; if (out) { try { out.disconnect(); } catch (e) { /* 已經拔掉了 */ } out = null; } };
+  B.close = () => { B.stop(); if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
   return B;
 }
 /* 步頻：最近 10 秒內的步，一分鐘幾步（不到 4 步是 0） */
@@ -13338,7 +13370,7 @@ function viewGamePlay(root, id, kind) {
     h('div', { class: 'gm-sc' }, h('b'), h('span')), h('div', { class: 'gm-t' }),
     h('div', { class: 'gm-ib' }, h('button', { type: 'button', class: 'gm-beatb', 'aria-label': $t('節拍聲'), title: $t('節拍聲'), onclick: () => {
       S.settings.jogBeat = !jogBeatOn(); saveSettings();
-      if (jogBeatOn() && G.state === 'play') beat.start(); else beat.stop();
+      if (!jogBeatOn()) beat.stop(); else { beat.prime(); if (G.state === 'play') beat.start(); }   // 倒數的時候才打開：聲音先在這一下按的時候開好，倒數完才響
       paint();
     } }, icon('sound', 22, 2.4)),
       h('button', { type: 'button', class: 'gm-flip', 'aria-label': $t('換鏡頭'), title: $t('換鏡頭'), onclick: flip }, icon('flip', 22, 2.4)),
