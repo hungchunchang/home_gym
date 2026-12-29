@@ -14625,6 +14625,8 @@ function recItemState(log, exId, logs, cn = null) {   // cn：教練的哪一則
     dopen: many ? { date: log.date, id: log.id } : null, dsel: many ? { date: log.date, kind: 'i', id: log.id, n } : null };
 }
 const goRecItem = (log, exId, cn = null) => { Object.assign(statsState, { who: null, ...recItemState(log, exId, S.logs.values(), cn) }); location.hash = '#/stats'; };
+/* 練完按「看紀錄」：到那一天、選好剛剛做完的這一次。同一天練兩次以上的，本來會選到最早的那一次（新手測試裡有人就把早上那一次的組數當成剛剛做的）；之前在看年、看家人的，也回到自己的這一天 */
+const goLogDay = log => Object.assign(statsState, { tab: 'today', unit: 'ex', day: log.date === ymd() ? null : log.date, who: null, pick: 0, detail: false, showEdit: false, list: false, jump: false, dopen: null, dsel: { date: log.date, kind: 's', id: log.id } });
 const goRecord = date => { Object.assign(statsState, { tab: 'week', unit: 'ex', week: mondayOf(parseYmd(date)), sub: date, month: null, year: null, ym: null, detail: false, list: false }); location.hash = '#/stats'; };
 
 /* 訓練計劃（首頁）：上面一排是一週七天，點哪一天就看那天排的訓練；沒排的日子是休息日，可以從那一天去選課表 */
@@ -18359,7 +18361,7 @@ function viewTrain(root, logId) {
       Tiles([Tile(fmtSpan(dur), null, $t('訓練時間')), Tile(String(did.length), '/ ' + log.items.length, $t('完成的動作')), Tile(String(sum(log.items.map(i => i.sets.length))), null, $t('總組數')),
         Tile(String(sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; }))), null, $t('影片和筆記'))], ' fin-tiles'),
       h('div', { class: 'card sec fin-did' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, (log.free || noPlan(log)) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
-        h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
+        h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'fin-sets' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         (it.videoIds || []).filter(id => S.videos.has(id)).map((id, k) => B('btn-soft btn-sm', [playIcon(14), c.vid > 1 ? $t('看影片 {0}', { 0: k + 1 }) : $t('看影片')], () => openVideoModal(id))), c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
         it.sets.length && !it.unnamed ? B('btn-line btn-sm', c.vid ? $t('再錄一段影片') : $t('補錄影片'), async () => {
           const meta = await openRecorder(exOf(it), { logId: log.id });
@@ -18367,7 +18369,7 @@ function viewTrain(root, logId) {
         }) : null); }))),
       reelLine(log.date),
       h('div', { class: 'card sec' }, h('div', { class: 'rs-refl-head' }, h('h2', null, $t('今天的心得')), reflMore), h('div', { class: 'rs-refl' }, reflBox, ta)),
-      h('div', { class: 'row sec' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, $t('完成，回到訓練計劃')), h('a', { class: 'btn btn-line btn-lg', href: '#/stats' }, $t('看紀錄'))));
+      h('div', { class: 'row sec' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, $t('完成，回到訓練計劃')), h('a', { class: 'btn btn-line btn-lg', href: '#/stats', onclick: () => goLogDay(log) }, $t('看紀錄'))));
     paintRefl();
   }
   const iv = setInterval(tick, 250);
