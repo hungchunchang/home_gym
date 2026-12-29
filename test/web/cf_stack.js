@@ -204,13 +204,13 @@ const SEED = async () => {
   await P.ev(d => __home(d), D.mon);
   let hm = await P.ev(() => __homeView());
   check('H2 that day: 這一天有運動, 一共 1 小時 10 分, one row per exercise (watch strength: 名稱（Garmin）, 5 個動作・10 組, 40 分鐘, 平均心率 112, 看紀錄; run: 4 公里・30 分鐘, 平均心率 135), no plan links',
-    hm.h1 === '這一天有運動' && hm.meta === '一共 1 小時 10 分' && hm.btn === '新增紀錄' && hm.footHidden
+    /^(昨天|前天|這一天)有運動$/.test(hm.h1) && hm.meta === '一共 1 小時 10 分' && hm.btn === '新增紀錄' && hm.footHidden
     && same(hm.rows, [{ extra: true, ic: 'strength', name: '早上重訓（Garmin）', sub: '5 個動作・10 組', rx: '40 分鐘', hr: '平均心率 112', end: '看紀錄' }, { extra: true, ic: 'act', name: '傍晚慢跑', sub: '跑步', rx: '4 公里・30 分鐘', hr: '平均心率 135', end: '看紀錄' }]), hm);
   const at = g => Object.fromEntries(Object.entries(g).map(([k, b]) => [k, k === 'nav' || k === 'strip' ? b : [b[0], b[1], b[3]]]));   // 字的寬度跟著內容；左上角和高度不變
   check('H3 the week row, the strip, the date, the big title and the line under it are exactly where they are on a rest day', same(at(hm.geom), at(rest.geom)), { rest: rest.geom, moved: hm.geom });
   await P.ev(async () => { document.querySelector('.home .hx-extra').click(); await __t.until(() => document.querySelector('.rtop')); await __calm(); });
-  const to = await P.ev(() => ({ hash: location.hash, tab: statsState.tab, sub: statsState.sub }));
-  check('H4 tapping a row opens the records page on that day', to.hash === '#/stats' && to.tab === 'week' && to.sub === D.mon, to);
+  const to = await P.ev(() => ({ hash: location.hash, tab: statsState.tab, day: statsState.day }));
+  check('H4 tapping a row opens the records page on that day', to.hash === '#/stats' && to.tab === 'today' && to.day === D.mon, to);
 
   /* ---------- H5 排了課表的今天：另外做的運動接在最後 ---------- */
   await P.ev(d => __home(d), D.today);

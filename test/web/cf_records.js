@@ -261,9 +261,9 @@ const TOOLS = () => {
   const legacy = await L.ev(async () => { const out = {}; await __stats({ tab: 'muscle', unit: undefined }); out.mus = { ...__view(), ...__top() }; await __stats({ tab: 'exercise', unit: 'part' }); out.ex = { ...__view(), ...__top() };
     await __stats({ tab: 'nonsense', last: 'nonsense' }); out.bad = { ...__view(), ...__top() };
     await __stats({ unit: 'part', tab: 'year' }); await __t.go('#/'); await __t.until(() => !document.querySelector('.rtop')); goRecord(ymd()); await __t.until(() => document.querySelector('.rtop')); await __calm(); out.home = { ...__view(), ...__top(), sub: statsState.sub }; return out; });
-  check('R10 the old tab names still land on their place in the new grid (各個動作 → 全部 × 動作, 肌群 → 週 × 肌群); an unknown one falls back to 日; a day clicked on the home page opens 週 × 動作 even if 肌群 was showing',
+  check('R10 the old tab names still land on their place in the new grid (各個動作 → 全部 × 動作, 肌群 → 週 × 肌群); an unknown one falls back to 日; a day clicked on the home page opens 日 × 動作 on that day even if 肌群 was showing',
     legacy.mus.kind === 'body' && same(legacy.mus.on, ['週']) && same(legacy.mus.segOn, ['肌群']) && legacy.ex.kind === 'bubbles' && same(legacy.ex.on, ['全部']) && same(legacy.ex.segOn, ['動作']) && legacy.bad.kind === 'day' && same(legacy.bad.on, ['日'])
-    && legacy.home.kind === 'week' && same(legacy.home.on, ['週']) && same(legacy.home.segOn, ['動作']) && legacy.home.sub === TODAY, Object.fromEntries(Object.entries(legacy).map(([k, x]) => [k, [x.kind, x.on, x.segOn]])));
+    && legacy.home.kind === 'day' && same(legacy.home.on, ['日']) && same(legacy.home.segOn, ['動作']) && legacy.home.date === TODAY, Object.fromEntries(Object.entries(legacy).map(([k, x]) => [k, [x.kind, x.on, x.segOn]])));
 
   /* ---------- R11 看家人的時候（唯讀） ---------- */
   const ro = await L.ev(async () => { cloud.cache.set('rx-peek', { uid: 'rx-peek', at: Date.now(), logs: new Map(S.logs), exercises: new Map(S.exercises), activities: new Map(S.activities) });

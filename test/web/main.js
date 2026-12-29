@@ -157,8 +157,8 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
 
   // ---------- E. 做過的日子連到紀錄 ----------
   await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); const b = [...row.querySelectorAll('.plan-days .date-link')].find(x => x.textContent === l); b.click(); await __t.idle(500); }, lab(D2_OLD));
-  st = await ev(() => ({ hash: location.hash, tab: statsState.tab, sub: statsState.sub, panel: (document.querySelector('.rpanel') || document.querySelector('#main')).textContent.slice(0, 160), on: (document.querySelector('.rtab.on') || {}).textContent }));
-  check('E1 clicking a done date opens the records page on that day', st.hash === '#/stats' && st.tab === 'week' && st.sub === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
+  st = await ev(() => ({ hash: location.hash, tab: statsState.tab, day: statsState.day, panel: (document.querySelector('.rpanel') || document.querySelector('#main')).textContent.slice(0, 160), on: (document.querySelector('.rtab.on') || {}).textContent }));
+  check('E1 clicking a done date opens the records page on that day', st.hash === '#/stats' && st.tab === 'today' && st.day === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
   await p.shot(path.join(OUT, 'stats-day-1728.png'));
   await ev(async () => { const pl = [...S.plans.values()].find(x => x.title === __T.T2); await __t.go('#/plan/' + pl.id); });
   pg = await ev(() => ({ head: document.querySelector('.page-head .plan-days').textContent, rows: [...document.querySelectorAll('.day-row')].map(r => [r.querySelector('strong').textContent, r.querySelector('.plan-days').textContent, [...r.querySelectorAll('button.btn')].map(b => b.textContent).join('|')]), btns: [...document.querySelectorAll('.page-head .btn')].map(b => b.textContent.trim()) }));
@@ -267,8 +267,8 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   st = await ev(() => ({ hash: location.hash, intrain: document.body.classList.contains('in-train'), log: [...S.logs.values()].filter(l => l.status === 'active').map(l => [l.sessionTitle, l.date, l.items.length]) }));
   check('I1 starting the scheduled session opens the training screen', /^#\/train\//.test(st.hash) && st.log.length === 1 && st.log[0][0] === '自主訓練' && st.log[0][2] === 12, st);
   await ev(async () => { await __t.go('#/'); });
-  st = await ev(() => ({ banner: !!document.querySelector('.banner'), btn: document.querySelector('.home .btn-start').textContent }));
-  check('I2 back on the plan: the unfinished-session notice and "continue" are shown', st.banner && st.btn === '繼續訓練', st);
+  st = await ev(() => ({ on: document.querySelector('.wk-btn.on').dataset.date, btns: [...document.querySelectorAll('.banner button, .banner a')].map(x => x.textContent.trim()) }));
+  check('I2 back on the plan: today is shown (not the day the session was planned for), with the unfinished-session notice and "continue" on top', st.on === TODAY && st.btns.includes('繼續訓練'), st);
   await ev(async () => { await __t.click('不做了，直接結束'); await __t.idle(400); });
   check('I3 ending it without doing anything removes the empty record', (await ev(() => S.logs.size)) === 4 && !(await ev(() => !!document.querySelector('.banner:not(.ban-gone)'))));
 
@@ -464,12 +464,12 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async () => { await __t.click('前一天'); await __t.idle(300); });
   dy = await dayState();
   const yest = add(TODAY, -1), prevWork = await ev(d => [...new Set([...S.logs.values()].filter(logHasWork).map(l => l.date))].filter(k => k < d).sort().pop(), yest);
-  check('O2 previous day: shows that day (no training → says so, no balls, no panel, links to the trainings before and after); the date row, the title line and the line under it stay where they were', dy.date === yest && dy.h1 === '這一天沒有運動' && dy.balls === 0 && dy.panel === 0 && dy.btns.join('|') === '前一天|後一天' && dy.mid.endsWith('回到今天') && dy.links.some(t => t.startsWith('上一次運動：')) && dy.links.some(t => t.startsWith('下一次運動：')) && (await navRects()) === navA && dy.h1Top === topA && dy.subH === subA, dy);
+  check('O2 previous day: shows that day (no training → says so, no balls, no panel, links to the trainings before and after); the date row, the title line and the line under it stay where they were', dy.date === yest && /^(昨天|前天|這一天)沒有運動$/.test(dy.h1) && dy.balls === 0 && dy.panel === 0 && dy.btns.join('|') === '前一天|後一天' && dy.mid.endsWith('回到今天') && dy.links.some(t => t.startsWith('上一次運動：')) && dy.links.some(t => t.startsWith('下一次運動：')) && (await navRects()) === navA && dy.h1Top === topA && dy.subH === subA, dy);
   await p.shot(path.join(OUT, 'rec-daily-empty-1728.png'));
   await ev(async () => { [...document.querySelectorAll('.rmain > .rlinks > *')].find(x => x.textContent.startsWith('上一次運動：')).click(); await __t.idle(400); });
   dy = await dayState();
   const prevN = await ev(d => [...S.logs.values()].filter(l => l.date === d).flatMap(l => l.items).filter(i => i.sets.length).length, prevWork);
-  check('O3 "previous training" jumps to that day: its balls and its side panel appear, the date row has not moved', dy.date === prevWork && dy.balls === prevN && prevN > 0 && dy.panel === 1 && dy.h1 === '這一天有運動' && (await navRects()) === navA && dy.h1Top === topA, { dy, prevWork, prevN });
+  check('O3 "previous training" jumps to that day: its balls and its side panel appear, the date row has not moved', dy.date === prevWork && dy.balls === prevN && prevN > 0 && dy.panel === 1 && /^(昨天|前天|這一天)有運動$/.test(dy.h1) && (await navRects()) === navA && dy.h1Top === topA, { dy, prevWork, prevN });
   await p.shot(path.join(OUT, 'rec-daily-past-1728.png'));
   await ev(async d => { const i = document.querySelector('.rday-date'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(400); }, D2_OLD);
   dy = await dayState();
@@ -485,7 +485,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await tab('這個月');
   st = await ev(() => { const pn = document.querySelector('.rsplit > .rpanel'); const rows = [...pn.querySelectorAll('.rplist > *')];
     return { n: rows.length, links: rows.filter(r => r.tagName === 'A').length, btns: rows.map((r, i) => (r.tagName === 'BUTTON' ? i : null)).filter(i => i !== null).join(), says: rows[0].getAttribute('aria-label'), href: (rows.find(r => r.tagName === 'A') || rows[0]).getAttribute('href'), id: [...S.logs.values()].find(l => l.date === statsState.sub || l.date === ymd()).items[0].exerciseId, arrows: pn.querySelectorAll('.rplist .rpitem > svg').length, eye: pn.querySelector('.rbig-eye').textContent, more: [...pn.querySelectorAll('.rlinks > *')].map(x => x.textContent) }; });
-  check('P1 in the day panel the done exercises (the first five) open that day\'s record, and the not-done ones are links to that exercise', st.n === 12 && st.links === 7 && st.btns === '0,1,2,3,4' && st.arrows === 12 && st.says.startsWith(info.names[0] + '，') && st.says.endsWith('，看這一天的紀錄') && /^#\/exercise\/.+/.test(st.href) && st.more.join('|') === '到每日看這一天|修改這一天的紀錄', st);
+  check('P1 in the day panel the done exercises (the first five) open that day\'s record, and the not-done ones are links to that exercise', st.n === 12 && st.links === 7 && st.btns === '0,1,2,3,4' && st.arrows === 12 && st.says.startsWith(info.names[0] + '，') && st.says.endsWith('，看這一天的紀錄') && /^#\/exercise\/.+/.test(st.href) && /^到每日看這一天\|修改(今天|昨天|前天| \d+\/\d+ )的紀錄$/.test(st.more.join('|')), st);
   const eyeBefore = st.eye;
   await ev(async () => { document.querySelector('.rsplit > .rpanel .rplist').scrollIntoView(); const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 0; document.querySelectorAll('.rplist a.rpitem')[2].click(); await __t.idle(500); });
   st = await ev(() => { const b = document.querySelector('#back-d'), cs = getComputedStyle(b), r = b.getBoundingClientRect(), bar = document.querySelector('#acctbar').getBoundingClientRect();

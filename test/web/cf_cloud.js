@@ -102,7 +102,7 @@ const HELP = () => {
   // ---------- C4 點卡片：用紀錄頁看那個人 ----------
   await A.ev(async () => { await __fam(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); });
   let pk = await A.ev(async () => { const tabs = [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '月').click(); await __t.frames();
-    const h1 = document.querySelector('.rbig h1').textContent, exp = document.querySelector('.rtop .rexp-b'); const links = document.querySelectorAll('#main a[href^="#/exercise/"]').length, edit = !!__t.find('修改這一天的紀錄'), rows = document.querySelectorAll('.rplist > *').length;
+    const h1 = document.querySelector('.rbig h1').textContent, exp = document.querySelector('.rtop .rexp-b'); const links = document.querySelectorAll('#main a[href^="#/exercise/"]').length, edit = !!__t.find(/^修改.+的紀錄$/), rows = document.querySelectorAll('.rplist > *').length;
     [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '日').click(); await __t.frames();
     const balls = document.querySelectorAll('.rdone button.rdone-it').length, sec = [...document.querySelectorAll('.rpanel .rsec > h3')].map(x => x.textContent), vid = !!document.querySelector('.rpanel video, .rpanel .vp-stage');
     return { hash: location.hash, tabs, h1, exp: exp.textContent + '/' + getComputedStyle(exp).visibility + '/' + exp.disabled, links, edit, rows, balls, sec, vid, who: statsState.who, ds: DS === S, n: DS.logs.size, overflow: __t.overflow() }; });
