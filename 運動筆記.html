@@ -592,6 +592,8 @@ a.chip { text-decoration: none; }
 .ex-src b { font-size: 1.08rem; }
 .ex-src span { color: var(--ink-2); font-size: .9rem; overflow-wrap: anywhere; }
 .ex-acts { flex-wrap: nowrap; margin-left: auto; }
+.rlinks.ex-links { gap: 0 clamp(.9rem, 5vw, 1.5rem); min-height: 2.75rem; } .ex-links .rlink { font-size: 1rem; min-height: 2.75rem; }   /* 在寫字、錄聲音的時候這一排是空的，留著一樣高：框和右邊的清單不會忽高忽低 */
+.rlink.danger { color: var(--danger); }
 .ex-acts .btn:not(.btn-sm) { min-height: 3rem; }
 .exd-strip { display: flex; gap: .5rem; flex-wrap: wrap; min-width: 0; }
 .exd-tb { width: 5.2rem; aspect-ratio: 16 / 9; border-radius: .55rem; overflow: hidden; border: 3px solid transparent; padding: 0; background: #e4e8f0; display: grid; place-items: center; cursor: pointer; }
@@ -612,14 +614,17 @@ a.chip { text-decoration: none; }
 .ex-blank { flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; border: 2px dashed var(--line); border-radius: .8rem; }
 .exn-list { position: relative; padding: 0; min-height: 26rem; min-width: 0; }
 .exn-in { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.exn-top { display: flex; flex-direction: column; gap: .65rem; padding: 1rem 1rem .8rem; border-bottom: 1px solid var(--line); }
+.exn-top { display: flex; flex-direction: column; gap: .65rem; padding: 1rem 1rem .8rem; border-bottom: 1px solid var(--line); container-type: inline-size; }
 .exn-top:has(.exn-filter[hidden]) { border-bottom: 0; }
 .exn-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
-.exn-add .btn { min-height: 3.1rem; padding: .35rem .4rem; gap: .35rem; white-space: nowrap; }
+.exn-add .btn { min-height: 3.1rem; padding: .35rem .4rem; gap: .15rem .35rem; flex-wrap: wrap; align-content: center; line-height: 1.15; text-align: center; text-wrap: balance; }   /* 英日文的字比較長，放不下一行就小圖在上面、字在下面 */
 .exn-add .btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .exn-filter { display: flex; width: 100%; flex-wrap: nowrap; }
 .exn-filter[hidden] { display: none; }
 .exn-filter button { flex: 1 1 0; min-height: 2.5rem; padding: .3rem .4rem; font-size: .92rem; white-space: nowrap; }
+@media (min-width: 761px) { @container (max-width: 16rem) { .exn-filter { display: grid; grid-template-columns: 1fr 1fr; } .exn-filter[hidden] { display: none; } } }   /* 清單只有兩百多 px 寬的時候，四格一排最後一格會被切掉 */
+/* 平板（左邊有選單的時候只剩六、七百 px）：一欄，影片在上、清單在下 */
+@media (min-width: 761px) and (max-width: 1140px) { .ex-two:has(> .exn-list) { grid-template-columns: minmax(0, 1fr); } .exn-list { min-height: 0; } .exn-in { position: static; } .exn-rows { overflow: visible; } }
 .exn-rows { list-style: none; margin: 0; padding: .45rem .5rem .6rem; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: .15rem; }
 .exn-r { width: 100%; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .7rem; align-items: center; padding: .55rem .6rem; border: 0; border-radius: .75rem; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .exn-r:hover { background: var(--page); }
@@ -689,7 +694,7 @@ a.chip { text-decoration: none; }
   .exd-tb { width: 4.4rem; }
   .exf .yt-cap { font-size: .82rem; }
   .dm-use { width: 1.3rem; height: 1.3rem; }
-  .ex-under:has(> div:only-child:empty) { display: none; }
+  .ex-under:has(> div:only-child:empty), .ex-links:empty { display: none; }
   .ex-acts .btn-lg { min-height: 2.75rem; padding: .3rem .85rem; font-size: 1rem; }   /* 錄聲音的「改用寫的／關閉」「重錄／存好了」和日期放得下一行：框下面不會忽高忽低 */
   .ex-acts .btn-lg .ic { display: none; }
 }
@@ -2789,7 +2794,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 /* 動作頁（手機）：三個分頁的次數放在名稱下面；「錄影片／寫字／錄聲音」圖示在字上面，三顆一樣寬不會擠出去；改示範的三個來源名稱可以換行 */
 @media (max-width: 700px) {
   .ex-tabs .rtab { flex-direction: column; gap: 0; line-height: 1.2; }
-  .exn-add .btn { flex-direction: column; gap: .15rem; white-space: normal; line-height: 1.15; text-wrap: balance; text-align: center; }
+  .exn-add .btn { flex-direction: column; flex-wrap: nowrap; gap: .15rem; white-space: normal; line-height: 1.15; text-wrap: balance; text-align: center; }
   .dm-opt { white-space: normal; text-wrap: balance; text-align: center; overflow-wrap: anywhere; }
 }
 /* 訓練：大按鈕的字平均分兩行；「錄這一組」最多兩行（日文不會擠成三行） */
@@ -2986,6 +2991,7 @@ en: {
 "關閉": "Close",
 "確定": "OK",
 "取消": "Cancel",
+"開始下載：{name}": "Downloading {name}",
 "時間": "Time",
 "{name}（分）": "{name} (min)",
 "{name}（秒）": "{name} (sec)",
@@ -3542,8 +3548,10 @@ en: {
 "{it} 分鐘": "{it} min",
 "提醒：": "Note: ",
 "聲音": "Voice",
-"{what}已刪除": "{what} deleted",
+"_聲音": "_voice",
 "{recordedAt} 錄的{what}會永久刪除，無法復原。": "The {what} recorded {recordedAt} will be permanently deleted; this can't be undone.",
+"刪除這段{what}？": "Delete this {what}?",
+"{what}已刪除": "{what} deleted",
 "做了幾下的紀錄會留著。": "Your sets and reps stay in the record.",
 "影片處理中，請稍等…": "Processing the video, please wait…",
 "影片已加入": "Video added",
@@ -4284,23 +4292,19 @@ en: {
 "文字": "Text",
 "★ 主要": "★ Main",
 "還沒有筆記": "No notes yet",
-"改這則筆記": "Edit this note",
 "刪除這則筆記": "Delete this note",
-"這則筆記的更多動作": "More actions for this note",
-"下載": "Download",
+"修改": "Edit",
+"改這則筆記": "Edit this note",
+"刪除這段{what}": "Delete this {what}",
 "改備註": "Edit caption",
 "加備註": "Add caption",
-"刪除這段{what}": "Delete this {what}",
-"這段{what}的更多動作": "More actions for this {what}",
 "重複播放": "Repeat",
 "★ 設為主要": "★ Make main",
 "找不到聲音檔": "Can't find the audio file",
 "找不到影片檔": "Can't find the video file",
-"_聲音": "_voice",
 "例如：教練說的重點": "For example: what the coach pointed out",
 "例如：教練在場": "For example: coach was there",
 "備註｜{name}": "Caption | {name}",
-"刪除這段{what}？": "Delete this {what}?",
 "{date}寫的筆記會永久刪除，無法復原。": "The note written {date} will be permanently deleted; this can't be undone.",
 "筆記已刪除": "Note deleted",
 "筆記存好了": "Note saved",
@@ -4452,7 +4456,6 @@ en: {
 "完成的動作": "Exercises done",
 "總組數": "Total sets",
 "影片和筆記": "Videos and notes",
-"修改": "Edit",
 "筆記：": "Notes: ",
 "看影片 {0}": "Video {0}",
 "聲音 {voi} 段": "{voi} recordings",
@@ -5410,6 +5413,7 @@ ja: {
 "關閉": "閉じる",
 "確定": "OK",
 "取消": "キャンセル",
+"開始下載：{name}": "ダウンロードを始めました：{name}",
 "時間": "時間",
 "{name}（分）": "{name}（分）",
 "{name}（秒）": "{name}（秒）",
@@ -5966,8 +5970,10 @@ ja: {
 "{it} 分鐘": "{it} 分",
 "提醒：": "注意：",
 "聲音": "音声",
-"{what}已刪除": "{what}を削除しました",
+"_聲音": "_音声",
 "{recordedAt} 錄的{what}會永久刪除，無法復原。": "{recordedAt}に撮った{what}は完全に削除され、元に戻せません。",
+"刪除這段{what}？": "この{what}を削除しますか？",
+"{what}已刪除": "{what}を削除しました",
 "做了幾下的紀錄會留著。": "回数の記録は残ります。",
 "影片處理中，請稍等…": "動画を処理しています。少々お待ちください…",
 "影片已加入": "動画を追加しました",
@@ -6708,23 +6714,19 @@ ja: {
 "文字": "テキスト",
 "★ 主要": "★ メイン",
 "還沒有筆記": "まだノートがありません",
-"改這則筆記": "このノートを変える",
 "刪除這則筆記": "このノートを削除",
-"這則筆記的更多動作": "このノートのその他の操作",
-"下載": "ダウンロード",
+"修改": "直す",
+"改這則筆記": "このノートを変える",
+"刪除這段{what}": "この{what}を削除",
 "改備註": "メモを変える",
 "加備註": "メモを付ける",
-"刪除這段{what}": "この{what}を削除",
-"這段{what}的更多動作": "この{what}のその他の操作",
 "重複播放": "くり返し再生",
 "★ 設為主要": "★ メインにする",
 "找不到聲音檔": "音声ファイルが見つかりません",
 "找不到影片檔": "動画ファイルが見つかりません",
-"_聲音": "_音声",
 "例如：教練說的重點": "例：コーチに言われたポイント",
 "例如：教練在場": "例：コーチが立ち会い",
 "備註｜{name}": "メモ｜{name}",
-"刪除這段{what}？": "この{what}を削除しますか？",
 "{date}寫的筆記會永久刪除，無法復原。": "{date}に書いたノートは完全に削除され、元に戻せません。",
 "筆記已刪除": "ノートを削除しました",
 "筆記存好了": "ノートを保存しました",
@@ -6876,7 +6878,6 @@ ja: {
 "完成的動作": "できた動作",
 "總組數": "合計セット数",
 "影片和筆記": "動画とノート",
-"修改": "直す",
 "筆記：": "ノート：",
 "看影片 {0}": "動画 {0}",
 "聲音 {voi} 段": "音声 {voi} 件",
@@ -8242,11 +8243,13 @@ function bindTip(el, make) {
   el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); showTip(make(), r.left + r.width / 2, r.bottom - 8); });
   el.addEventListener('blur', hideTip);
 }
-function downloadBlob(blob, name) {
+/* 存一個檔案到這台裝置；quiet：外面自己有進度（備份）。畫面上寫出檔名：新手測試裡按了「存到這台裝置」，畫面沒有變，有兩位不確定存了沒有 */
+function downloadBlob(blob, name, quiet = false) {
   const u = URL.createObjectURL(blob);
   const a = h('a', { href: u, download: name });
   addKids(document.body, a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 120000);
+  if (!quiet) toast($t('開始下載：{name}', { name }));
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
@@ -12240,7 +12243,6 @@ async function reelSend(stu, date, out) {
   const hit = cloud.cache.get(stu); if (hit) { hit.coachv = hit.coachv || new Map(); hit.coachv.set(v.id, v); }
   return v;
 }
-/* 存檔、分享用的檔案；canShare：這個瀏覽器可以分享影片檔 */
 /* 要存下來、分享出去的一個檔案；canShare：這台裝置能不能分享這種檔 */
 function shareFile(blob, base, mime) {
   const name = `${base}.${extOf(mime)}`, file = typeof File !== 'undefined' ? new File([blob], name, { type: mime }) : null;
@@ -12650,9 +12652,10 @@ function followRow(it, i, ex, ctl) {
     ctl);
 }
 /* 放一段聲音（紀錄頁的心得是聲音的時候） */
-function openVoiceModal(v) {
-  const clip = voiceOf(v);
-  openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : (S.exercises.get(v.exerciseId) || {}).name || $t('聲音'), recordedAt: fmtDateTime(v.recordedAt) }), body: h('div', { class: 'vr-main' }, clip), onClose: vcStop });
+function openVoiceModal(v, gone = null) {
+  const clip = voiceOf(v), name = isRefl(v) ? $t('心得') : (S.exercises.get(v.exerciseId) || {}).name || $t('聲音');
+  takeWin(v, { title: $t('{0}｜{recordedAt}', { 0: name, recordedAt: fmtDateTime(v.recordedAt) }), body: h('div', { class: 'vr-main' }, clip), base: `${name}_${ymd(new Date(v.recordedAt))}${$t('_聲音')}`,
+    ask: $t('{recordedAt} 錄的{what}會永久刪除，無法復原。', { recordedAt: fmtDateTime(v.recordedAt), what: $t('聲音') }), gone, onClose: vcStop });
   const b = clip.querySelector('.vc-pl'); if (b) b.click();
 }
 /* 彈出視窗的影片框：讀到影片的大小，框就跟著變成一樣的長寬 */
@@ -12661,28 +12664,30 @@ function vpFit(video) {
   video.addEventListener('loadedmetadata', fit); video.addEventListener('resize', fit); fit();
   return el;
 }
-/* 看自己的一段影片（訓練時錄的、心得、當日影片）：下面「刪除｜存到這台裝置｜分享」。檔案先拿好（可能在雲端），按了分享才來得及叫出系統的分享（按下去之後不能等太久）。
+/* 看自己的一段影片、聽一段聲音（訓練時錄的、心得、當日影片）：下面「刪除｜存到這台裝置｜分享」。檔案先拿好（可能在雲端），按了分享才來得及叫出系統的分享（按下去之後不能等太久）。
    刪除本來只有當日影片有，訓練時錄的要到動作頁的「⋯」裡面：新手測試裡要刪掉一段、紀錄留著的 8 位，都找到那一段、打開來看了，只有 1 位刪掉，5 位放棄。
-   base：存下來的檔名；main：做好要給別人看的（當日影片），「分享」或「存到這台裝置」是藍色的那一顆；訓練時錄的都不塗，早就存好了，塗了會以為還沒存；ask：問要不要刪的時候寫的；gone：刪掉以後，後面那一頁重畫；again：剛允許讀影片資料夾，再打開一次 */
-async function videoWin(v, { title, label, base, ask, gone, again, main = false }) {
-  const url = await videoUrl(v.id), vid = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, 'aria-label': label, 'data-focus': '' });
-  vid.addEventListener('loadedmetadata', () => { if (!isFinite(vid.duration)) fixInfDuration(vid); }, { once: true });
-  if (url) vid.src = url;
-  const pack = blob => shareFile(blob, base, v.mime), can = pack(new Blob(['0'], { type: v.mime })).canShare;
+   base：存下來的檔名；main：做好要給別人看的（當日影片），「分享」或「存到這台裝置」是藍色的那一顆；訓練時錄的都不塗，早就存好了，塗了會以為還沒存；ask：問要不要刪的時候寫的；gone：刪掉以後，後面那一頁重畫；has：檔案找得到 */
+function takeWin(v, { title, body, base, ask, gone, onClose, main = false, has = true }) {
+  const voice = isVoice(v), what = voice ? $t('聲音') : $t('影片'), pack = blob => shareFile(blob, base, v.mime), can = pack(new Blob(['0'], { type: v.mime })).canShare;
   let blob = null, f = null;
   const save = B((main && !can ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || blob, f.name), { disabled: true });
   const share = can ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => reelShare(f.file), { disabled: true }) : null;
   const del = async () => {
-    if (!await confirmDialog({ title: $t('刪除這段影片？'), message: ask, okText: $t('刪除'), danger: true })) return;
+    if (!await confirmDialog({ title: voice ? $t('刪除這段{what}？', { what }) : $t('刪除這段影片？'), message: ask, okText: $t('刪除'), danger: true })) return;
     if (!await vdirNeed([v])) return;
-    await deleteVideo(v.id); m.close(); toast($t('{what}已刪除', { what: $t('影片') })); if (gone) gone();
+    await deleteVideo(v.id); m.close(); toast($t('{what}已刪除', { what })); if (gone) gone();
   };
-  const m = openModal({ title, wide: true, body: url ? vpFit(vid) : h('div', { class: 'vp-stage' }, videoGone(v, () => { m.close(); again(); })),
-    actions: [B('btn-ghost danger btn-lg', $t('刪除'), del), save, share], onClose: () => { try { vid.pause(); } catch (e) { /* ignore */ } } });
+  const m = openModal({ title, wide: !voice, body, actions: [B('btn-ghost danger btn-lg', $t('刪除'), del), save, share], onClose });
   m.foot.classList.add('rl-keep'); m.foot.style.setProperty('--n', share ? 3 : 2);
-  blob = url ? await videoFile(v.id) : null;
-  if (!blob) return;
-  f = pack(blob); save.disabled = false; if (share) share.disabled = !f.canShare;
+  (async () => { blob = has ? await videoFile(v.id) : null; if (blob) { f = pack(blob); save.disabled = false; if (share) share.disabled = !f.canShare; } })();
+  return m;
+}
+/* 影片的：again：剛允許讀影片資料夾，再打開一次 */
+async function videoWin(v, { title, label, base, ask, gone, again, main = false }) {
+  const url = await videoUrl(v.id), vid = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, 'aria-label': label, 'data-focus': '' });
+  vid.addEventListener('loadedmetadata', () => { if (!isFinite(vid.duration)) fixInfDuration(vid); }, { once: true });
+  if (url) vid.src = url;
+  const m = takeWin(v, { title, body: url ? vpFit(vid) : h('div', { class: 'vp-stage' }, videoGone(v, () => { m.close(); again(); })), base, ask, gone, main, has: !!url, onClose: () => { try { vid.pause(); } catch (e) { /* ignore */ } } });
 }
 async function openVideoModal(id, gone = null) {   // gone：在這裡刪掉以後，後面那一頁重畫
   const v = S.videos.get(id); if (!v) return;
@@ -14952,7 +14957,7 @@ function viewHome(root) {
     const open = [...S.logs.values()].some(l => l.free && l.status === 'active');   // 還沒結束的已經在上面那一條，不要兩條
     const last = open ? null : doneDays(1)[0], did = last ? dayPlanItems(last) : null;   // 沒有課表，但練過：先看到做過的那一天，可以存成課表
     if (did && did.items.length) addKids(wrap, h('div', { class: 'banner' },
-      h('div', null, h('strong', null, last === ymd() ? $t('今天做了 {n} 組', { n: setsDid(did.logs.flatMap(l => l.items)) }) : $t('{date} 做了 {n} 組', { date: fmtDate(last), n: setsDid(did.logs.flatMap(l => l.items)) })), h('div', null, did.items.map(i => exName(i.exerciseId)).join('、'))),
+      h('div', null, h('strong', null, last === ymd() ? $t('今天做了 {n} 組', { n: setsDid(did.logs.flatMap(l => l.items)) }) : $t('{date} 做了 {n} 組', { date: fmtDate(last), n: setsDid(did.logs.flatMap(l => l.items)) })), h('div', null, [...new Set(did.items.map(i => exName(i.exerciseId)))].join($t('、')))),
       h('div', { class: 'row ban-acts' }, B('btn-line', $t('看紀錄'), () => goRecord(last)), B('btn-primary', $t('存成課表'), () => openSaveDayPlan(last)))));
     addKids(wrap, emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', icB(filmIc(), $t('直接開始')), startFree),
       B('btn-line btn-lg', icB(penIc(), $t('新增紀錄')), () => openPastLog({ onDone: d => goRecord(d) }))]));
@@ -17322,7 +17327,7 @@ const stdTab = () => LANG === 'zh' ? '標準' : $t('動作標準');   // 「標�
    動作頁（D40 A）：上面的分頁「示範｜標準｜我的筆記 N｜紀錄 N 次」（跟紀錄頁同一種分頁；沒有標準的動作就沒有「標準」）。
    示範：一個大框（YouTube 示範影片或示意照片，下面一排小圖可以換），右邊「怎麼做」。
    我的筆記：左邊固定大小的框放選到的那一則（影片、文字、聲音），寫字、錄聲音也在這個框裡做；右邊是清單（錄影片／寫字／錄聲音、全部／影片／文字／聲音），不會動。
-   紀錄：做過的每一次（圖和表）。改名稱、上傳影片檔、刪除這個動作收在右上角「⋯」；一則筆記的下載、備註、刪除收在它下面的「⋯」
+   紀錄：做過的每一次（圖和表）。改名稱、上傳影片檔、刪除這個動作收在右上角「⋯」；一則筆記的刪除、存到這台裝置、備註直接寫在它下面（.ex-links）
    ===================================================================== */
 const exTabOf = new Map(), exSelOf = new Map();   // 這次打開網頁以來，每個動作上次看的是哪一頁、選到哪一則筆記（回上一頁、改完重畫都還是那裡）
 let exTabNext = null;   // 從紀錄頁「看這個動作的所有筆記」過來：直接到「我的筆記」
@@ -17586,27 +17591,31 @@ function viewExercise(root, id) {
       h('button', { type: 'button', class: filt === k ? 'on' : '', 'aria-pressed': String(filt === k), onclick: () => { filt = k; drawList(); } }, `${t} ${c}`)));
     setKids(rowsEl, ...all.filter(i => filt === 'all' || i.k === filt).map(it => h('li', null, h('button', {
       class: 'exn-r' + (it.id === sel && !compose ? ' on' : ''), type: 'button', 'aria-pressed': String(it.id === sel && !compose), 'data-id': it.id, 'data-k': it.k,
-      onclick: () => { leaveCompose(); sel = it.id; drawList(); drawView(true); } },
+      onclick: () => { leaveCompose(); sel = it.id; drawList(); drawView(true); seeView(); } },
       noteK(it.k), h('span', { class: 'exn-rt' }, h('b', null, titleOf(it), it.prim ? h('em', { class: 'exn-star' }, $t('★ 主要')) : null), h('span', null, it.k === 'text' ? it.x.text : srcOf(it))),
       h('span', { class: 'exn-rp' }, it.k !== 'text' && it.v.durationSec ? fmtClock(it.v.durationSec) : '')))));
     for (const b of addBtns) { const on = !!compose && compose.kind === b.dataset.k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
     drawTabs();
   }
   function stopView() { viewTok++; vcStop(); for (const v of viewBox.querySelectorAll('video')) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* ignore */ } } }
-  const under = (title, sub, ...acts) => h('div', { class: 'ex-under' }, h('div', { class: 'ex-src' }, h('b', null, title), h('span', null, sub)), h('div', { class: 'row ex-acts' }, acts));
+  const under = (title, sub, ...acts) => h('div', { class: 'ex-under' }, h('div', { class: 'ex-src' }, h('b', null, title), h('span', null, sub)), acts.length ? h('div', { class: 'row ex-acts' }, acts) : null);
+  /* 這一則可以做的事，直接寫在它下面。本來收在它旁邊的「⋯」：新手測試裡走到這一頁要刪影片、要存一份的，6 次有 5 次先按了右上角那個「⋯」，看到「刪除這個動作」就不敢再按 */
+  const links = (...list) => h('div', { class: 'rlinks ex-links' }, list.map(([t, fn, cls = '', label = null]) => h('button', { class: 'rlink' + (cls ? ' ' + cls : ''), type: 'button', 'aria-label': label, onclick: fn }, t)));
+  /* 清單比畫面長的時候，點了下面的一則，上面那一格在畫面外：捲回去看得到 */
+  const seeView = () => { const t = viewBox.getBoundingClientRect().top - 68; if (t < 0) window.scrollBy({ top: t, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   function drawView(play = false) {   // play：自己點了那一段影片，放上來就開始播（本來要再找一次播放鍵；點已經選著的那一段也沒有反應）
     stopView();
     const it = cur(), my = viewTok;
-    if (!it) { setKids(viewBox, h('div', { class: 'exf exf-empty' }, h('span', { class: 'muted' }, $t('還沒有筆記'))), h('div', { class: 'ex-under' })); return; }
+    if (!it) { setKids(viewBox, h('div', { class: 'exf exf-empty' }, h('span', { class: 'muted' }, $t('還沒有筆記'))), h('div', { class: 'ex-under' }), links()); return; }
     if (it.k === 'text') {
       setKids(viewBox, h('div', { class: 'exf exf-text' }, h('p', { class: 'nt-text' }, it.x.text)),
-        under(titleOf(it), srcOf(it), B('btn-line btn-sm', $t('改'), () => startWrite(it), { 'aria-label': $t('改這則筆記') }), MoreMenu(() => [[$t('刪除這則筆記'), () => dropText(it), 'danger']], { label: $t('這則筆記的更多動作'), small: true })));
+        under(titleOf(it), srcOf(it)), links([$t('刪除'), () => dropText(it), 'danger', $t('刪除這則筆記')], [$t('修改'), () => startWrite(it), '', $t('改這則筆記')]));
       return;
     }
     const v = it.v, what = it.k === 'video' ? $t('影片') : $t('聲音');
-    const menu = MoreMenu(() => [[$t('下載'), () => dl(v)], [v.label ? $t('改備註') : $t('加備註'), () => editLabel(v)], [$t('刪除這段{what}', { what }), () => dropMedia(v), 'danger']], { label: $t('這段{what}的更多動作', { what }), small: true });
+    const can = links([$t('刪除'), () => dropMedia(v), 'danger', $t('刪除這段{what}', { what })], [$t('存到這台裝置'), () => dl(v)], [v.label ? $t('改備註') : $t('加備註'), () => editLabel(v)]);
     if (it.k === 'voice') {
-      setKids(viewBox, h('div', { class: 'exf exf-voice' }, h('div', { class: 'exf-vin' }, h('span', { class: 'exf-mic', 'aria-hidden': 'true' }, icon('mic', 34, 2.2)), voiceOf(v))), under(titleOf(it), srcOf(it), menu));
+      setKids(viewBox, h('div', { class: 'exf exf-voice' }, h('div', { class: 'exf-vin' }, h('span', { class: 'exf-mic', 'aria-hidden': 'true' }, icon('mic', 34, 2.2)), voiceOf(v))), under(titleOf(it), srcOf(it)), can);
       return;
     }
     const video = h('video', { class: 'vp-video', controls: true, playsinline: true, preload: 'metadata' });
@@ -17618,7 +17627,7 @@ function viewExercise(root, id) {
     paint();
     const pills = h('div', { class: 'exf-pills' }, spdB, loopB), stage = h('div', { class: 'exf vp-stage exf-vid' });
     setKids(viewBox, stage, under(titleOf(it), srcOf(it),
-      it.prim ? h('span', { class: 'badge blue' }, $t('★ 主要影片')) : B('btn-line btn-sm', $t('★ 設為主要'), async () => { await setPrimary(ex, v.id); drawList(); drawView(); toast($t('已設為主要影片')); }), menu));
+      it.prim ? h('span', { class: 'badge blue' }, $t('★ 主要影片')) : B('btn-line btn-sm', $t('★ 設為主要'), async () => { await setPrimary(ex, v.id); drawList(); drawView(); toast($t('已設為主要影片')); })), can);
     (async () => {
       const url = await videoUrl(v.id);
       if (my !== viewTok) return;
@@ -17669,7 +17678,7 @@ function viewExercise(root, id) {
       else if (t !== it.x.text) { if (it.x.note) await editTextNote(it.x.note, t); else { it.x.item.note = t; await persist('logs', it.x.log); } toast($t('筆記改好了')); }
       back();
     };
-    setKids(viewBox, h('div', { class: 'exf exf-compose' }, ta), under(mdZh(it ? it.x.date : ymd()), it ? $t('改筆記') : $t('寫字'), B('btn-line', $t('取消'), back), B('btn-primary', $t('存好了'), save)));
+    setKids(viewBox, h('div', { class: 'exf exf-compose' }, ta), under(mdZh(it ? it.x.date : ymd()), it ? $t('改筆記') : $t('寫字'), B('btn-line', $t('取消'), back), B('btn-primary', $t('存好了'), save)), links());
     viewBox.querySelector('.ex-acts').classList.add('eq2');
     drawList();
     ta.focus();
@@ -17678,7 +17687,7 @@ function viewExercise(root, id) {
   function startVoice() {
     leaveCompose(); stopView();
     const body = h('div', { class: 'exf exf-rec vr' }), acts = h('div', { class: 'row ex-acts eq2' });
-    setKids(viewBox, body, h('div', { class: 'ex-under' }, h('div', { class: 'ex-src' }, h('b', null, mdZh(ymd())), h('span', null, $t('錄聲音'))), acts));
+    setKids(viewBox, body, h('div', { class: 'ex-under' }, h('div', { class: 'ex-src' }, h('b', null, mdZh(ymd())), h('span', null, $t('錄聲音'))), acts), links());
     const R = VoiceRec(ex, { body, setFoot: kids => setKids(acts, ...kids.filter(k => !(k && k.classList && k.classList.contains('grow')))), onWrite: () => startWrite(null), focusOk: () => !modalStack.length && tab === 'notes',
       done: saved => { if (compose && compose.R === R) compose = null; R.cleanup(); if (saved) sel = saved.id; drawList(); drawView(); } });
     compose = { kind: 'voice', R };
@@ -19779,7 +19788,7 @@ function viewStats(root) {
       };
       /* 那一次訓練錄了心得：小影片＋打的字（點了播放）；只有一次訓練的日子在球的上面，好幾次的在打開的那一疊裡面 */
       const refl = l => { const v = ro ? null : reflOf(l.id); if (!v) return null;
-        if (isVoice(v)) return h('button', { class: 'rrefl', type: 'button', onclick: () => openVoiceModal(v) },   // 心得是聲音的：一個麥克風，點了放
+        if (isVoice(v)) return h('button', { class: 'rrefl', type: 'button', onclick: () => openVoiceModal(v, () => stay(draw)) },   // 心得是聲音的：一個麥克風，點了放
           h('span', { class: 'rrefl-th nt-v' }, icon('mic', 30, 2.4), v.durationSec ? h('em', null, fmtClock(v.durationSec)) : null),
           h('span', { class: 'rrefl-t' }, h('b', null, isToday ? $t('今天的心得') : $t('這一天的心得')), l.note ? h('span', null, l.note) : null));
         return h('button', { class: 'rrefl', type: 'button', onclick: () => openVideoModal(v.id, () => stay(draw)) },
@@ -20571,7 +20580,7 @@ async function exportBackup(statusEl) {
     const files = [{ name: 'data.json', blob: jsonBlob({ ...data, part: gi + 1, parts: groups.length }) }];
     for (const v of groups[gi]) { const blob = await videoFile(v.id); if (blob) files.push({ name: `videos/${v.id}.${extOf(v.mime)}`, blob }); }
     const zip = await makeZip(files, (i, n) => { if (statusEl) statusEl.textContent = $t('正在打包… {i} / {n}{2}', { i, n, 2: groups.length > 1 ? $t('（第 {0} / {groups} 個檔案）', { 0: gi + 1, groups: groups.length }) : '' }); });
-    downloadBlob(zip, $t('運動筆記備份_{0}{1}.zip', { 0: ymd(), 1: groups.length > 1 ? `_${gi + 1}of${groups.length}` : '' }));
+    downloadBlob(zip, $t('運動筆記備份_{0}{1}.zip', { 0: ymd(), 1: groups.length > 1 ? `_${gi + 1}of${groups.length}` : '' }), true);
     if (groups.length > 1) await new Promise(r => setTimeout(r, 1200));
   }
   S.settings.lastBackupAt = nowISO(); await saveSettings();

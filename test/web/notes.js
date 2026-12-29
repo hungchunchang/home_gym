@@ -63,7 +63,7 @@ const HELP = () => {
       rows: all('#main .exn-r').map(x => [x.dataset.k, x.querySelector('.exn-rt > span').textContent, x.classList.contains('on')]), modal: !!__t.modal() };
   };
   window.__ntRow = async i => { all('#main .exn-r')[i].click(); await __t.frames(3); };
-  window.__ntMenu = async item => { q('#main .exn-view .ex-acts .mm-btn').click(); await __t.frames(2); const b = all('#main .exn-view .mm-it').find(x => x.textContent.trim() === item); if (!b) throw new Error('選單裡沒有 ' + item); b.click(); await __t.frames(2); };
+  window.__ntLink = async item => { await __t.click(item, q('#main .exn-view .ex-links')); await __t.frames(2); };
   /* 用假的麥克風錄一小段，當成以前錄的聲音 */
   window.__oldVoice = async (exId, at) => {
     const st = await g({ audio: true }); const rec = new MediaRecorder(st), ch = [];
@@ -159,8 +159,8 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
   check('B7 "再試一次" asks again and records; "改用寫的" switches the frame to writing instead', r.retried && r.ta && eq(r.addOn, ['寫字']) && !r.modal, r);
 
   // 改一則文字筆記
-  r = await ev(async () => { await __ntRow(__nt().rows.findIndex(x => x[0] === 'text')); await __t.click('改', document.querySelector('#main .exn-view .ex-acts')); const o = __nt(); return { val: o.ta && o.ta.value, src: o.src, acts: o.acts }; });
-  check('A4 "改" opens the note\'s text in the frame ("改筆記") with 取消 / 存好了', r.val === '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。' && r.src[1] === '改筆記' && eq(r.acts, ['取消', '存好了']), r);
+  r = await ev(async () => { await __ntRow(__nt().rows.findIndex(x => x[0] === 'text')); await __ntLink('修改'); const o = __nt(); return { val: o.ta && o.ta.value, src: o.src, acts: o.acts }; });
+  check('A4 "修改" opens the note\'s text in the frame ("改筆記") with 取消 / 存好了', r.val === '坐下時心裡數到 3 再站起來，膝蓋對準腳尖。' && r.src[1] === '改筆記' && eq(r.acts, ['取消', '存好了']), r);
   await shots('a3-edit');
   r = await ev(async () => { await __write('坐下時數到 3 再站起來，膝蓋對準腳尖。'); const n = [...S.notes.values()][0]; return { text: n.text, edited: !!n.editedAt, shown: __nt().text }; });
   check('A5 saved: the same note now has the new text (and when it was changed)', r.text === '坐下時數到 3 再站起來，膝蓋對準腳尖。' && r.edited && r.shown === r.text, r);
@@ -251,13 +251,13 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     const o = __nt(); await __ntRow(0); o.first = __nt().src; return o; });
   check('F1 "看這個動作的所有筆記" opens 我的筆記, which lists every note newest first: the text written at the end of training, the voice after set 1 (訓練時・第 1 組後), the voice and the text from its page; the training one says 訓練時・做完 under the frame',
     r.on && r.n === 4 && eq(r.rows.map(c => c[0]), ['text', 'voice', 'voice', 'text']) && r.rows[0][1] === '第 2 組膝蓋有點緊，下次先不加重量。' && r.rows[1][1] === '訓練時・第 1 組後' && r.rows[2][1] === '錄聲音' && eq(r.first, [r.first[0], '訓練時・做完']), r);
-  r = await ev(async () => { await __ntMenu('刪除這則筆記'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent }; await __t.click('刪除', m); await __t.frames(3);
+  r = await ev(async () => { await __ntLink('刪除'); const m = __t.modal(), o = { t: m.querySelector('h2').textContent }; await __t.click('刪除', m); await __t.frames(3);
     const l = [...S.logs.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
     return { ...o, note: l.items[0].note, n: __nt().n, alerts: __alerts }; });
-  check('F2 deleting the training\'s text note ("⋯" → 刪除這則筆記, in the page\'s own window) clears that exercise\'s note in the record', r.t === '刪除這則筆記？' && r.note === '' && r.n === 3 && r.alerts === 0, r);
+  check('F2 deleting the training\'s text note (刪除, in the page\'s own window) clears that exercise\'s note in the record', r.t === '刪除這則筆記？' && r.note === '' && r.n === 3 && r.alerts === 0, r);
   r = await ev(async () => { const id = [...S.videos.values()].filter(isVoice).sort(byNewest).find(v => !isRefl(v)).id;
-    await __ntRow(__nt().rows.findIndex(x => x[1] === '訓練時・第 1 組後')); await __ntMenu('刪除這段聲音'); await __t.click('刪除', __t.modal()); await __t.frames(3); return { gone: !S.videos.has(id), blob: await DB.has('blobs', id), n: __nt().n }; });
-  check('F3 deleting a voice note ("⋯" → 刪除這段聲音) removes it and its sound', r.gone && !r.blob && r.n === 2, r);
+    await __ntRow(__nt().rows.findIndex(x => x[1] === '訓練時・第 1 組後')); await __ntLink('刪除'); await __t.click('刪除', __t.modal()); await __t.frames(3); return { gone: !S.videos.has(id), blob: await DB.has('blobs', id), n: __nt().n }; });
+  check('F3 deleting a voice note (刪除) removes it and its sound', r.gone && !r.blob && r.n === 2, r);
 
   // ---------- 7. 備份、設定、不會發出聲音或用語音辨識 ----------
   r = await ev(() => { const b = backupData(); return { notes: b.notes.length, voices: b.videos.filter(isVoice).length, ext: extOf('audio/webm'), ext2: extOf('audio/mp4') }; });

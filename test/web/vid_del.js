@@ -67,6 +67,25 @@ const J = JSON.stringify;
   check('V6 on the finish page: after deleting one, its row offers to record one again, the count goes down by one, the other row still has its own',
     J(r.a) === J([['看影片', '再錄一段影片'], ['看影片', '再錄一段影片']]) && J(r.b) === J([['看影片', '再錄一段影片'], ['補錄影片']]) && /^2/.test(r.t0) && /^1/.test(r.t1) && J(r.v2) === J([1, 0]) && r.keep && J(r.sets) === J([1, 1]) && r.hash && r.done === 'done', r);
 
+  // ---------- 6. 心得是聲音的：同一排 ----------
+  r = await ev(async () => { location.hash = '#/stats'; await __t.sleep(200); const l = await __mk('v-3', -3, [[0, [9]]], { note: '有點喘' }), ch = new Uint8Array(4000).fill(7); await addVideo(null, new Blob([ch], { type: 'audio/webm' }), { source: 'camera', logId: 'v-3', recordedAt: nowISO(), kind: 'reflection', durationSec: 6 });
+    let name = null; const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) name = this.download; else c.call(this); };
+    await __see(-3); const m = await __open(__q('.rrefl')), o = { h2: __q('h2', m).textContent, f: __foot(m) }; await __t.click('存到這台裝置', m); HTMLAnchorElement.prototype.click = c; o.name = name; o.said = __t.lastToast();
+    await __t.click('刪除', m); await __t.until(() => /刪除這段聲音/.test(__q('h2', __t.modal()).textContent), 3000); await __t.click('刪除', __t.modal()); await __t.until(() => !__t.modal(), 4000); await __t.sleep(200); o.refl = [!!__q('.rrefl'), !!reflOf('v-3')]; o.note = document.querySelector('#main').textContent.includes('有點喘'); o.sets = __sets(l); o.toast = __t.lastToast(); o.day = ymd(); return o; });
+  check('V7 a spoken reflection has the same two buttons in its window; saving says which file is being downloaded; deleting it keeps what was written and the sets',
+    r.h2.startsWith('心得｜') && J(r.f.map(x => x.t)) === J(['刪除', '存到這台裝置']) && new Set(r.f.map(x => x.w)).size === 1 && r.f.every(x => !x.cut) && r.name === `心得_${r.day}_聲音.webm` && r.said === '開始下載：' + r.name && J(r.refl) === J([false, false]) && r.note && J(r.sets) === J([[9]]) && r.toast === '聲音已刪除', r);
+
+  // ---------- 7. 動作頁「我的筆記」：清單比畫面長，點下面的一則，看得到上面那一格換了 ----------
+  r = await ev(async () => { const ex = S.exercises.get('vd_1'); for (let i = 0; i < 14; i++) await addTextNote(ex, '第 ' + (i + 1) + ' 則筆記'); exTabNext = 'notes'; location.hash = '#/exercise/vd_1'; await __t.until(() => __all('.exn-r').length > 13, 4000); await __t.sleep(200);
+    const rows = __all('.exn-r'), last = rows[rows.length - 1]; last.scrollIntoView({ block: 'center' }); await __t.sleep(200); const box = () => { const b = __q('.exn-view .exf').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }, o = { a: box(), h: innerHeight }; last.click(); await __t.sleep(900); o.b = box(); o.text = __q('.exn-view .nt-text').textContent; o.on = __all('.exn-r')[rows.length - 1].classList.contains('on');
+    o.links = __all('.exn-view .ex-links .rlink').map(b => { const r = b.getBoundingClientRect(); return [b.textContent, Math.round(r.height), Math.round(r.top)]; }); return o; });
+  check('V8 on the exercise page of a phone, picking a note far down the list brings the box above it back onto the screen; what can be done with the note is written under it, big enough to press',
+    r.a[1] < 60 && r.b[0] >= 50 && r.b[1] <= r.h && r.text === '第 1 則筆記' && r.on && J(r.links.map(x => x[0])) === J(['刪除', '修改']) && r.links.every(x => x[1] >= 40) && new Set(r.links.map(x => x[2])).size === 1, r);
+
+  // ---------- 8. 沒有課表的首頁：同一個動作記了兩次，名稱只寫一次 ----------
+  r = await ev(async () => { for (const l of [...S.logs.values()]) S.logs.delete(l.id); for (const k of [...S.plans.keys()]) S.plans.delete(k); await __mk('v-5', 0, [[0, [8]], [1, [5]]]); await __mk('v-6', 0, [[0, [15, 15]]]); location.hash = '#/'; await __t.until(() => __q('.banner'), 4000); await __t.frames(3); return [...__q('.banner > div').children].map(x => x.textContent); });
+  check('V9 with no plan, the line about today names each exercise once even when it was recorded twice, and counts all the sets', J(r) === J(['今天做了 4 組', '測試深蹲、測試伏地挺身']) || J(r) === J(['今天做了 4 組', '測試伏地挺身、測試深蹲']), r);
+
   check('Z no errors on the page', !p.errs.length, p.errs.slice(0, 3));
   await p.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

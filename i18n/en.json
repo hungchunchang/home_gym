@@ -956,12 +956,9 @@
  "還沒有筆記": "No notes yet",
  "改這則筆記": "Edit this note",
  "刪除這則筆記": "Delete this note",
- "這則筆記的更多動作": "More actions for this note",
- "下載": "Download",
  "改備註": "Edit caption",
  "加備註": "Add caption",
  "刪除這段{what}": "Delete this {what}",
- "這段{what}的更多動作": "More actions for this {what}",
  "重複播放": "Repeat",
  "★ 設為主要": "★ Make main",
  "找不到聲音檔": "Can't find the audio file",
@@ -2420,5 +2417,6 @@
  "把這筆紀錄搬到別天": "Move this record to another day",
  "做了幾下的紀錄會留著。": "Your sets and reps stay in the record.",
  "第 {0} 組刪掉了": "Set {0} deleted",
- "日期 {date}，搬到別天": "Date {date}, move to another day"
+ "日期 {date}，搬到別天": "Date {date}, move to another day",
+ "開始下載：{name}": "Downloading {name}"
 }
