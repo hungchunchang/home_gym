@@ -73,7 +73,6 @@ const TOOLS = () => {
     days: Object.fromEntries([...document.querySelectorAll('.rcal-d')].map(x => [txt(x), { btn: x.tagName === 'BUTTON', sel: x.classList.contains('sel') }])), panel: window.__panel() });
   /* 有運動的日子（做了課表的，或有其他運動的），照這台裝置上的資料算 */
   window.__days = () => [...new Set([...[...S.logs.values()].filter(logHasWork).map(l => l.date), ...[...S.activities.values()].map(a => a.date)])].sort();
-  window.__sync = async () => { await cloudSync(); await window.__settle(); };
   window.__local = async () => ({ mem: [...S.activities.keys()].sort(), db: (await DB.all('activities')).map(a => a.id).sort(), ver: _db.version, stores: [..._db.objectStoreNames].sort().join(',') });
 };
 

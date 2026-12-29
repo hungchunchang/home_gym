@@ -16,6 +16,7 @@ const HELP = () => {
   /* 換到某一頁：等那一頁真的畫出來（#main 裡換成新的東西）；本來就在那一頁的話不用等 */
   window.__nav = async hash => { const m = document.querySelector('#main'), old = m.firstElementChild; if (location.hash === hash) return; location.hash = hash; await __t.until(() => m.firstElementChild && m.firstElementChild !== old); await __t.frames(2); };
   window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); return __t.modal(); };   // 等（另一個）視窗打開
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -105,7 +106,7 @@ const HELP = () => {
   check('R3d "assign a plan" on a card opens the assign window with that student ticked; the one in the heading starts with everyone ticked', asg.one && asg.one.title === '指派課表' && asg.one.who === '小琪,阿寶✓' && asg.all.who === '小琪✓,阿寶✓', asg);
   asg = await A.ev(async () => { [...document.querySelectorAll('.fam-card')].find(c => /阿寶/.test(c.textContent)).querySelector(':scope > .btn').click(); const md = await __modal(); const title = md.querySelector('select').selectedOptions[0].textContent; await __t.click('指派', md); await __t.until(() => !__t.modal(), 10000); await __t.quiet(); return { title, toast: __t.lastToast(), open: !!__t.modal() }; });
   const inboxBefore = (await admin(`users/${uidB}/inbox`)).length;
-  let got = await B.ev(async t => { await cloudSync(); await __settle(); const p = [...S.plans.values()].find(x => x.title === t); await __t.go('#/plans'); return { has: !!p, from: p && p.from && p.from.name, ex: p ? new Set(p.sessions.flatMap(se => se.items.map(i => i.exerciseId))).size : 0, exHave: p ? p.sessions.flatMap(se => se.items).every(i => S.exercises.has(i.exerciseId)) : false, badge: [...document.querySelectorAll('.plan-row .badge')].map(x => x.textContent).join(), toast: __t.lastToast() }; }, asg.title);
+  let got = await B.ev(async t => { await __sync(); const p = [...S.plans.values()].find(x => x.title === t); await __t.go('#/plans'); return { has: !!p, from: p && p.from && p.from.name, ex: p ? new Set(p.sessions.flatMap(se => se.items.map(i => i.exerciseId))).size : 0, exHave: p ? p.sessions.flatMap(se => se.items).every(i => S.exercises.has(i.exerciseId)) : false, badge: [...document.querySelectorAll('.plan-row .badge')].map(x => x.textContent).join(), toast: __t.lastToast() }; }, asg.title);
   check('R3e the coach assigns a plan: it reaches the student\'s device on the next sync with its exercises, marked as assigned by the coach, and the waiting copy in the cloud is cleared', asg.toast === '已指派給 阿寶' && !asg.open && inboxBefore === 1 && got.has && got.from === '小安' && got.ex > 0 && got.exHave && got.badge === '小安指派' && (await admin(`users/${uidB}/inbox`)).length === 0, { asg, inboxBefore, got });
 
   // ---------- R4 關著的教室：學生之間看不到；教練看得到學生的紀錄 ----------

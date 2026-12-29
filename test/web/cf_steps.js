@@ -45,7 +45,7 @@ const HELP = () => {
   const res = await fetch(code.split('#')[0], { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ days: [{ date: yday, steps: 6100 }, { date: today, steps: 8432 }] }) });
   check('T4 the shortcut sends two days with the code', res.status === 200 && (await res.json()).saved === 2);
 
-  r = await A.ev(async () => { document.querySelectorAll('.modal .btn').forEach(b => { if (b.textContent === '好了') b.click(); }); await cloudSync(); await __settle();
+  r = await A.ev(async () => { document.querySelectorAll('.modal .btn').forEach(b => { if (b.textContent === '好了') b.click(); }); await __sync();
     await __t.go('#/about'); await __t.go('#/settings'); await __t.quiet(); await __t.sleep(300); await __t.quiet(); return { row: __row(), ai: __ai(), steps: S.steps.days }; });
   check('T5 after syncing, the row says when and how many steps came in, with 「停止」', r.row && /^今天 \d\d:\d\d 收到・8,432 步$/.test(r.row.hint) && JSON.stringify(r.row.btn) === '["停止"]' && r.steps[today] === 8432 && r.steps[yday] === 6100, r);
   check('T6 the shortcut token is not listed under 「連接的 AI」', !r.ai.includes('HomeGym 步數捷徑') && r.ai.includes('指令列工具'), r.ai);
@@ -63,7 +63,7 @@ const HELP = () => {
     const m = document.querySelector('.modal'), lbl = m.querySelector('label.check span').textContent;
     m.querySelector('label.check input').click(); [...m.querySelectorAll('button')].find(b => b.textContent === '停止').click();
     for (let i = 0; i < 200 && !(window.__toasts || []).includes('已停止'); i++) await __t.sleep(25);
-    await cloudSync(); await __settle(); await __t.go('#/about'); await __t.go('#/settings'); await __t.quiet(); await __t.sleep(300); await __t.quiet();
+    await __sync(); await __t.go('#/about'); await __t.go('#/settings'); await __t.quiet(); await __t.sleep(300); await __t.quiet();
     return { lbl, row: __row(), steps: S.steps.days };
   });
   check('T8 「停止」 can also delete the received days; then the row is back to 「設定」 and no steps are left here', r.lbl === '也刪掉已經收到的 2 天步數' && r.row && JSON.stringify(r.row.btn) === '["設定"]' && Object.keys(r.steps).length === 0, r);

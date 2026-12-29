@@ -70,7 +70,6 @@ const TOOLS = () => {
   window.__pick = async name => { const b = [...__t.modal().querySelectorAll('.pick-grid .pick-it')].find(x => txt(x.querySelector('b')) === name); if (!b) throw new Error('沒有這個動作：' + name); b.click(); await sl(600); };
   window.__best = () => ({ rows: [...document.querySelectorAll('.rbest-row')].map(r => ({ k: r.dataset.best, label: txt(r.querySelector('b')), text: txt(r.querySelector('.rbest-v')), date: txt(r.querySelector('.rbest-d')) })), panel: window.__panel() });
   window.__row = async k => { const r = document.querySelector(`.rbest-row[data-best="${k}"]`); if (!r) throw new Error('沒有這一列：' + k); r.click(); await sl(250); };
-  window.__sync = async () => { await cloudSync(); await window.__settle(); };
   /* 截圖前把那一塊捲到上面（窄螢幕上面有一條固定的導航列，不要被它蓋住） */
   window.__show = el => { const top = el.getBoundingClientRect().top + scrollY, bar = innerWidth < 700 ? 200 : 16; window.scrollTo(0, Math.max(0, top - bar)); };
   window.__mem = id => JSON.parse(JSON.stringify(S.logs.get(id) || null));

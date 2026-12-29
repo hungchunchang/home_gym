@@ -1104,7 +1104,6 @@
  "繼續這次訓練": "Continue this workout",
  "刪除這筆紀錄": "Delete this record",
  "刪除這筆訓練紀錄？": "Delete this workout record?",
- "{date}「{log}」的紀錄會永久刪除。\n這次錄的影片筆記會保留在動作裡。": "The record of \"{log}\" on {date} will be permanently deleted.\nVideo notes recorded this time stay with the exercises.",
  "紀錄已刪除": "Record deleted",
  "訓練紀錄_{0}.json": "workout_{0}.json",
  "昨天": "yesterday",
@@ -2340,7 +2339,7 @@
  "暫停或結束": "Pause or end",
  "{name}，{i}，看這一天的紀錄": "{name}, {i}, see this day's record",
  "今天練過的學生": "Trained today",
- "選動作": "Choose",
+ "選動作": "Choose exercise",
  "剛剛做的是哪個動作": "Which exercise did you just do?",
  "在「設定」的「手錶與其他 App」連結 Strava，手錶、車表記的活動會自己進來": "Link Strava in \"Settings\", under \"Watches and other apps\": activities from your watch or bike computer then come in by themselves",
  "從 Garmin Connect 匯出的檔案，用指令列工具放進來：": "Files exported from Garmin Connect go in with the command-line tool:",
@@ -2397,5 +2396,7 @@
  "改這一組的重量": "Change the weight for this set",
  "這一組的重量": "Weight for this set",
  "還沒有名稱的動作": "Exercise without a name",
- "還沒有名稱的動作錄的影片會一起刪掉。": "Videos of exercises that don't have a name yet are deleted too."
+ "還沒有名稱的動作錄的影片會一起刪掉。": "Videos of exercises that don't have a name yet are deleted too.",
+ "做完再填": "Enter reps after",
+ "這次錄的影片筆記會保留在動作裡。": "Video notes recorded this time stay with the exercises."
 }

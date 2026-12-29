@@ -998,6 +998,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .sw.on i::after { left: 1.3rem; }
 .sw-rec.on i { background: #e0443a; }
 @media (max-width: 700px) { .sw { padding: .3rem .4rem .3rem .65rem; gap: .25rem; } .sw i { width: 2.6rem; } .sw.on i::after { left: 1.1rem; } }   /* 日文的「自動カウント」一行放得下 */
+@media (max-width: 380px) { .sw { padding: .3rem .35rem .3rem .55rem; gap: .2rem; font-size: .85rem; } .sw i { width: 2.4rem; } .sw.on i::after { left: .9rem; } }
 .ac-view:has(.sw-row) .ac-lost { bottom: 4.4rem; }
 .sw-rec.live i::after { animation: blink 1s steps(2) infinite; }
 .vp-compact { position: relative; }
@@ -1337,7 +1338,10 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 
 /* ---------- stats ---------- */
 .logcard { padding: 0; overflow: hidden; }
-.logcard-head { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .9rem 1.15rem; cursor: pointer; background: transparent; border: 0; width: 100%; text-align: left; }
+.logcard-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem .9rem; padding: .9rem 1.15rem; cursor: pointer; background: transparent; border: 0; width: 100%; text-align: left; }   /* 左邊幾點、做了什麼上下排，「展開」一律在右邊（本來一排放不下就掉到下一行，每一筆長得不一樣） */
+.logcard-head > * { grid-column: 1; }
+.logcard-head > .badge { justify-self: start; }
+.logcard-head > :last-child { grid-column: 2; grid-row: 1 / span 2; }
 .logcard-head:hover { background: #faf9f6; }
 .logcard-date { font-weight: 800; font-size: 1.08rem; white-space: nowrap; }
 .logcard-body { padding: .2rem 1.15rem 1.15rem; border-top: 1px solid var(--line); }
@@ -4283,6 +4287,7 @@ en: {
 "要從正面拍才能評分": "Film from the front to score",
 "要從側面拍才能評分": "Film from the side to score",
 "鏡頭自動計次載入不了": "Auto count could not load",
+"做完再填": "Enter reps after",
 "第 {n} 個動作記成「{name}」": "Saved exercise {n} as \"{name}\"",
 "第 {n} 組錄的影片": "Video of set {n}",
 "做了幾下？": "How many reps?",
@@ -4296,7 +4301,7 @@ en: {
 "上一個動作是哪個": "Which was the last exercise?",
 "上一個動作記成「{name}」": "Saved the last exercise as \"{name}\"",
 "上一個動作是哪個？": "Which was the last exercise?",
-"選動作": "Choose",
+"選動作": "Choose exercise",
 "上一個動作也是「{name}」嗎？": "Was the last exercise also \"{name}\"?",
 "前 {k} 組是哪個動作": "Which exercise were the first {k} sets?",
 "第 1 組是哪個動作": "Which exercise was set 1?",
@@ -4417,8 +4422,8 @@ en: {
 "今天的心得": "Today's reflection",
 "完成，回到訓練計劃": "Done, back to Training",
 "折線圖，共 {points} 次紀錄，最近一次 {1} {unit}。可以用左右鍵逐點查看，完整數字在下方表格。": "Line chart, {points} records, most recent {1} {unit}. Use the left and right keys to go point by point; the full numbers are in the table below.",
-"{0}{nDid} 個動作・{nSets} 組{3}": "{0}{nDid} exercises · {nSets} sets{3}",
 "・影片 {nVid} 段": " · {nVid} videos",
+"{0}{nDid} 個動作・{nSets} 組{3}": "{0}{nDid} exercises · {nSets} sets{3}",
 "還沒做完": "Not finished",
 "▲ 收起": "▲ Hide",
 "▼ 展開": "▼ Show",
@@ -4431,7 +4436,8 @@ en: {
 "繼續這次訓練": "Continue this workout",
 "刪除這筆紀錄": "Delete this record",
 "刪除這筆訓練紀錄？": "Delete this workout record?",
-"{date}「{log}」的紀錄會永久刪除。\n這次錄的影片筆記會保留在動作裡。": "The record of \"{log}\" on {date} will be permanently deleted.\nVideo notes recorded this time stay with the exercises.",
+"{date}「{a}」的紀錄會永久刪除。": "The record of \"{a}\" on {date} will be permanently deleted.",
+"這次錄的影片筆記會保留在動作裡。": "Video notes recorded this time stay with the exercises.",
 "還沒有名稱的動作錄的影片會一起刪掉。": "Videos of exercises that don't have a name yet are deleted too.",
 "紀錄已刪除": "Record deleted",
 "訓練紀錄_{0}.json": "workout_{0}.json",
@@ -4517,7 +4523,6 @@ en: {
 "沒有寫訓練部位": "No body parts listed",
 "{name}，{i}，打開這一次看這個動作": "{name}, {i}, open this workout to see this exercise",
 "刪除這筆運動紀錄？": "Delete this activity record?",
-"{date}「{a}」的紀錄會永久刪除。": "The record of \"{a}\" on {date} will be permanently deleted.",
 "來源": "Source",
 "做了 {0} 個動作": "Did {0} exercises",
 "一共 {0} 組{1}{2}{3}": "{0} sets in all{1}{2}{3}",
@@ -6684,6 +6689,7 @@ ja: {
 "要從正面拍才能評分": "正面から撮ると採点できます",
 "要從側面拍才能評分": "横から撮ると採点できます",
 "鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
+"做完再填": "回数はあとで入力",
 "第 {n} 個動作記成「{name}」": "{n} つめの動作を「{name}」として記録しました",
 "第 {n} 組錄的影片": "セット {n} の動画",
 "做了幾下？": "何回やった？",
@@ -6818,8 +6824,8 @@ ja: {
 "今天的心得": "今日のふりかえり",
 "完成，回到訓練計劃": "完了、トレーニングに戻る",
 "折線圖，共 {points} 次紀錄，最近一次 {1} {unit}。可以用左右鍵逐點查看，完整數字在下方表格。": "折れ線グラフ、記録 {points} 回、最新は {1} {unit}。左右キーで 1 点ずつ確認できます。すべての数値は下の表にあります。",
-"{0}{nDid} 個動作・{nSets} 組{3}": "{0}{nDid} 種目・{nSets} セット{3}",
 "・影片 {nVid} 段": "・動画 {nVid} 本",
+"{0}{nDid} 個動作・{nSets} 組{3}": "{0}{nDid} 種目・{nSets} セット{3}",
 "還沒做完": "未完了",
 "▲ 收起": "▲ 閉じる",
 "▼ 展開": "▼ 開く",
@@ -6832,7 +6838,8 @@ ja: {
 "繼續這次訓練": "このトレーニングを続ける",
 "刪除這筆紀錄": "この記録を削除",
 "刪除這筆訓練紀錄？": "このトレーニング記録を削除しますか？",
-"{date}「{log}」的紀錄會永久刪除。\n這次錄的影片筆記會保留在動作裡。": "{date}の「{log}」の記録は完全に削除されます。\n今回撮った動画ノートは動作に残ります。",
+"{date}「{a}」的紀錄會永久刪除。": "{date}の「{a}」の記録は完全に削除されます。",
+"這次錄的影片筆記會保留在動作裡。": "今回撮った動画ノートは動作に残ります。",
 "還沒有名稱的動作錄的影片會一起刪掉。": "まだ名前のない動作の動画は一緒に削除されます。",
 "紀錄已刪除": "記録を削除しました",
 "訓練紀錄_{0}.json": "トレーニング記録_{0}.json",
@@ -6918,7 +6925,6 @@ ja: {
 "沒有寫訓練部位": "鍛える部位が書かれていません",
 "{name}，{i}，打開這一次看這個動作": "{name}、{i}、このトレーニングを開いてこの動作を見る",
 "刪除這筆運動紀錄？": "この運動の記録を削除しますか？",
-"{date}「{a}」的紀錄會永久刪除。": "{date}の「{a}」の記録は完全に削除されます。",
 "來源": "取得元",
 "做了 {0} 個動作": "{0} 種目実施",
 "一共 {0} 組{1}{2}{3}": "合計 {0} セット{1}{2}{3}",
@@ -8278,6 +8284,9 @@ const logCoachName = l => (l && l.coach && typeof l.coach.name === 'string' && l
 const backTag = l => (l.coach ? $t('{name}記的', { name: logCoachName(l) }) : $t('補記'));
 const sessWhen = l => l.backfilled ? backTag(l) : `${fmtTime(l.startedAt)}${l.endedAt ? ' – ' + fmtTime(l.endedAt) : ''}`;
 const sessMeta = l => { const d = sessDid(l); return $t('{l}・{1} 個動作・{2} 組', { l: sessWhen(l), 1: new Set(d.map(exKey)).size, 2: d.reduce((n, i) => n + i.sets.length, 0) }); };
+/* 還沒打開的時候，一行就要看得出是哪一次：只做一兩個動作的直接寫名稱（「徒手行走弓箭步 2 組」），三個以上寫幾個動作、幾組 */
+const didFew = l => { const n = new Set(sessDid(l).map(exKey)).size; return n && n < 3 ? didText([l]) : ''; };
+const sessLine = l => { const t = didFew(l); return t ? `${sessWhen(l)}・${t}` : sessMeta(l); };
 const sessShort = l => $t('{0}・{1} 個動作', { 0: l.backfilled ? backTag(l) : fmtTime(l.startedAt), 1: new Set(sessDid(l).map(exKey)).size });
 /* 照實際做的組數當成一份計畫（沒有課表的那一筆，新加進課表時的預設值） */
 const rxOfSets = it => { const t = isTimed(it), x = it.sets[it.sets.length - 1] || {}, r = it.sets.find(y => y.reps > 0), w = it.sets.find(y => y.restSec != null);
@@ -12235,6 +12244,7 @@ const reflOf = logId => [...S.videos.values()].filter(v => isRefl(v) && v.logId 
 const REEL_DIR = { name: $t('當日影片') };
 const isReel = v => !!v && v.kind === 'reel';
 const reelsOf = date => [...S.videos.values()].filter(v => isReel(v) && v.date === date).sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
+const NO_COUNT = { ms: 12000 };   // 直接開始：鏡頭看了這麼久一下都沒數到，畫面上就不再寫 0（acWait）。放在物件裡，測試可以改短
 /* 直接開始、還沒選名稱的動作錄的：先掛在 FREE_UNKNOWN 底下、跟著那一筆紀錄（logId），選了名稱就搬到那個動作（moveTakes）。
    本來拿在手上等名稱，沒選就離開的話就沒了：新手測試裡有人把深蹲留著沒選名稱，那一段影片也跟著不見。動作或整筆紀錄拿掉的時候一起刪（別的地方看不到它） */
 const FREE_UNKNOWN = 'free-unknown', UNK_DIR = { id: FREE_UNKNOWN, name: $t('還沒有名稱的動作') };
@@ -17850,7 +17860,9 @@ function viewTrain(root, logId) {
       if (my.g) {
         const G = my.g.push(lm, t, ar), base = G.r || G.cs.squat;
         if (my.cv) { if (my.cv.width !== v.videoWidth) { my.cv.width = v.videoWidth; my.cv.height = v.videoHeight; } drawPose(my.cv, lm, G.r); }
-        for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
+        const none = !G.reps && t - my.first > NO_COUNT.ms;
+        if (none !== !!my.none) { my.none = none; acWait(my); }
+        if (!none) for (const el of [my.elN, my.elR]) if (el) el.textContent = String(G.reps);
         if (my.elLost) my.elLost.hidden = base.lostFor < 800;
         paintForm(G.lock || G.kind || 'squat', lm, t, ar, base.lostFor >= 800);
         if (!G.lock && !G.kind) { if (my.elForm) my.elForm.hidden = true; if (my.elSide) my.elSide.hidden = true; }   // 還沒認出來：先不寫分數
@@ -17871,11 +17883,12 @@ function viewTrain(root, logId) {
   }
   /* 數動作的程式第一次要先下載、啟動（手機上可能要好幾秒），那時候做的不會算：先寫「準備中」，真的開始看了才出現數字。
      本來從頭寫 0，看起來像在數；新手測試裡有一輪 8 位的第一組都是 0 下 */
+  /* 直接開始，看了 NO_COUNT.ms 毫秒一下都沒數到（鏡頭不會數的動作、拍的方向不對）：數字換成「做完再填」，數到了再換回來。一直寫 0，新手測試裡有人以為會記成 0 下，就不練了 */
   function acWait(a) {
-    const w = !poseOn && !a.fail;
-    if (a.elWait) a.elWait.hidden = !w;
-    if (a.elN) a.elN.parentNode.hidden = w || !!a.fail;
-    if (a.elR) a.elR.textContent = w ? '—' : String(acReps(a));
+    const load = !poseOn && !a.fail, none = !!a.g && (a.fail || a.none);
+    if (a.elWait) { a.elWait.hidden = !(load || none); a.elWait.textContent = load ? $t('準備中') : $t('做完再填'); }
+    if (a.elN) a.elN.parentNode.hidden = load || none || !!a.fail;
+    if (a.elR) a.elR.textContent = load || none ? '—' : String(acReps(a));
   }
   const acReps = a => a.g ? a.g.reps : a.counter.reps;
   const acForm = a => { const k = a.g ? a.g.lock || a.g.kind : a.kind, F = a.form && k ? a.form[k] : null; return F ? F.result() : null; };
@@ -18097,7 +18110,7 @@ function viewTrain(root, logId) {
       status = h('div', { class: 'do-status' }, h('span', null, timed ? $t('倒數') : $t('已經做了')), elTimer, elTimerSub);
       main = h('button', { class: 'big-btn', type: 'button', onclick: finishSet }, icon('check', 34, 3), $t('做完這一組'));
       under = B('btn-ghost', $t('按錯了，取消這一組'), cancelSet);
-      if (free) elFreeR = h('b', null, String(ac && ac.it === it && ac.t0 === it.setStartedAt ? acReps(ac) : 0));
+      if (free) elFreeR = h('b', null, ac && ac.it === it && ac.t0 === it.setStartedAt && !ac.none ? String(acReps(ac)) : '—');   // 沒有在數（自動計次關著、相機還在開）也是「—」，不寫 0
     } else {
       status = h('div', { class: 'do-status' }, ' ');
       main = h('button', { class: 'big-btn', type: 'button', onclick: startSet }, warmI >= 0 ? $t('開始熱身 {0}', { 0: warmI + 1 }) : $t('開始第 {0} 組', { 0: n + 1 }));
@@ -18923,11 +18936,12 @@ function LogCard(log, { open = false, onChange = () => {}, onDone = null, onMove
   function drawHead() {
     const dur = log.endedAt && !log.backfilled ? (new Date(log.endedAt).getTime() - new Date(log.startedAt).getTime()) / 1000 : null;
     const nSets = sum(log.items.map(i => i.sets.length)), nDid = log.items.filter(i => i.sets.length).length, nVid = sum(log.items.map(i => (i.videoIds || []).length)), a = logAct(log);
+    const few = didFew(log), more = { 0: dur != null ? fmtSpan(dur) + '・' : '', 3: nVid ? $t('・影片 {nVid} 段', { nVid }) : '' };
     head.setAttribute('aria-expanded', String(isOpen));
     setKids(head,
       h('span', { class: 'logcard-date' }, log.backfilled ? backTag(log) : `${fmtTime(log.startedAt)}${log.endedAt ? ' – ' + fmtTime(log.endedAt) : ''}`),
       h('span', { class: 'grow' }, h('strong', null, logTitle(log)),
-        h('span', { class: 'muted small', style: 'display:block' }, $t('{0}{nDid} 個動作・{nSets} 組{3}', { 0: dur != null ? fmtSpan(dur) + '・' : '', nDid, nSets, 3: nVid ? $t('・影片 {nVid} 段', { nVid }) : '' })),
+        h('span', { class: 'muted small', style: 'display:block' }, few ? more[0] + few + more[3] : $t('{0}{nDid} 個動作・{nSets} 組{3}', { nDid, nSets, ...more })),
         a && logActText(a) ? h('span', { class: 'muted small rlogact' }, actIcon(a, 16, 2.2), logActText(a)) : null),
       log.status === 'active' ? h('span', { class: 'badge warn' }, $t('還沒做完')) : null,
       h('span', { class: 'muted small nowrap', 'aria-hidden': 'true' }, isOpen ? $t('▲ 收起') : $t('▼ 展開')));
@@ -18954,7 +18968,9 @@ function LogCard(log, { open = false, onChange = () => {}, onDone = null, onMove
         log.status === 'active' && !noPlan(log) ? h('a', { class: 'btn btn-line', href: '#/train/' + log.id }, $t('繼續這次訓練')) : null,
         B('btn-ghost danger right', $t('刪除這筆紀錄'), async () => {
           const unk = unkOf(log.items).length;
-          if (!await confirmDialog({ title: $t('刪除這筆訓練紀錄？'), message: $t('{date}「{log}」的紀錄會永久刪除。\n這次錄的影片筆記會保留在動作裡。', { date: fmtDate(log.date), log: logTitle(log) }) + (unk ? '\n' + $t('還沒有名稱的動作錄的影片會一起刪掉。') : ''), okText: $t('刪除'), danger: true })) return;
+          const did = didText([log]), kept = log.items.flatMap(i => i.videoIds || []).filter(id => S.videos.has(id)).length > unk;   // 第二行：幾點、做了什麼。同一天同一個名稱的有兩筆，光看日期和名稱分不出是哪一筆
+          if (!await confirmDialog({ title: $t('刪除這筆訓練紀錄？'), message: [$t('{date}「{a}」的紀錄會永久刪除。', { date: fmtDate(log.date), a: logTitle(log) }), [sessWhen(log), did].filter(Boolean).join('・'),
+            kept ? $t('這次錄的影片筆記會保留在動作裡。') : null, unk ? $t('還沒有名稱的動作錄的影片會一起刪掉。') : null].filter(Boolean).join('\n'), okText: $t('刪除'), danger: true })) return;
           S.logs.delete(log.id); await dropUnk(log.items); await DB.del('logs', log.id); toast($t('紀錄已刪除')); card.remove(); onChange(true);
         })));
     return b;
@@ -18965,6 +18981,7 @@ function LogCard(log, { open = false, onChange = () => {}, onDone = null, onMove
     if (isOpen) { bodyEl = buildBody(); addKids(card, bodyEl); }
   }
   draw();
+  card._open = () => { if (!isOpen) { isOpen = true; draw(); } };
   return card;
 }
 function exportLogs() {
@@ -19493,9 +19510,12 @@ function viewStats(root) {
   /* 打開修改的時候捲到哪裡：那一個動作（.log-item 的 data-at）。是那一筆的第一個就捲到那一筆的最上面（.logcard 的 data-log），看得到日期和「改到別天」：
      新手測試裡有人要把記錯日子的那一筆改到昨天，打開的時候日期剛好捲過去了，就沒找到 */
   const editAt = (l, it) => sessDid(l)[0] === it ? l.id : `${l.id}|${l.items.indexOf(it)}`;
+  const logOfAt = at => String(at || '').split('|')[0];
   const go = patch => { Object.assign(st, { detail: false, back: false }, patch); draw(); };
   /* 「改好了」：從訓練計劃那一天過來的就回那裡（那一天的動作寫的是改過的數字）；不是的話收起來，回到上面看那一天 */
   const moved = day => { bestsDrop(); go({ tab: 'today', day: day < todayYmd ? day : null, pick: 0 }); window.scrollTo(0, 0); };   // 紀錄改到別天了：換到那一天看
+  /* 改紀錄的那幾格。同一天好幾筆的時候只打開要改的那一筆（at：editAt），其他的收著：本來全部攤開，新手測試裡同一次記了兩筆、要拿掉一筆，8 位有 3 位分不出「刪除這筆紀錄」刪的是哪一筆 */
+  const editCards = (logs, at, onEdit) => h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: logs.length < 2 || l.id === logOfAt(at), onMove: moved, onChange: deleted => { bestsDrop(); if (!deleted) { onEdit(); return; } if (st.tab === 'today' && logs.length > 1) st.showEdit = '-'; draw(); }, onDone: editDone })));   // 刪掉一筆以後：剩下的都收著，從第一筆看起
   const editDone = () => { if (st.back) { st.back = false; location.hash = '#/'; return; } st.detail = false; draw(); window.scrollTo(0, 0); };
   /* 在同一頁換一種看法（依日期／依重量、展開每一次的紀錄）：畫面停在原來的地方。重畫的時候整塊先清空，沒有這樣會跳回最上面 */
   const stay = fn => { const y = window.scrollY; body.style.minHeight = body.offsetHeight + 'px'; fn(); window.scrollTo(0, y); requestAnimationFrame(() => requestAnimationFrame(() => { body.style.minHeight = ''; })); };
@@ -19594,7 +19614,8 @@ function viewStats(root) {
     let seen = null;   // 正在看的是哪一筆的第幾個動作（editAt）：按「修改這一天的紀錄」就捲到那一個
     const had = didOf(dayLogs()).length + dayActs().length > 0;
     /* 改紀錄打開的時候，手機上不放 panel（.ed）：它是同一個動作、同樣的數字，只是不能改；新手測試裡 8 位有 3 位按了那裡的名稱，跑到說明頁就沒改成。這時候按上面的球，捲到表格裡的那一個動作 */
-    const toForm = at => requestAnimationFrame(() => { const x = [...body.querySelectorAll('.logcard, .log-item')].find(e => (e.dataset.at || e.dataset.log) === at) || body.querySelector('.rdetail'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    const toForm = at => requestAnimationFrame(() => { const c = [...body.querySelectorAll('.logcard')].find(e => e.dataset.log === logOfAt(at)); if (c) c._open();
+      const x = [...body.querySelectorAll('.logcard, .log-item')].find(e => (e.dataset.at || e.dataset.log) === at) || body.querySelector('.rdetail'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
     const showIt = () => { if (!ro && st.detail && panel.isConnected && !panel.offsetParent) toForm(seen); else jumpTo(panel); };
     function fill() {
       const logs = dayLogs(), work = logs.filter(logHasWork), active = logs.some(l => l.status === 'active');
@@ -19692,7 +19713,7 @@ function viewStats(root) {
       !ro && dayPlanItems(date).items.length ? more($t('存成課表'), () => openSaveDayPlan(date)) : null,
       none && before ? more($t('上一次運動：{date}', { date: fmtDate(before) }), () => setDay(before)) : null,
       none && after ? more($t('下一次運動：{date}', { date: fmtDate(after) }), () => setDay(after)) : null),
-      !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onMove: moved, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); }, onDone: editDone }))) : null], had ? panel : null));
+      !ro && st.detail ? editCards(logs, st.showEdit || seen, fill) : null], had ? panel : null));
     if (!ro && st.detail) body.querySelector('.rsplit').classList.add('ed');
     if (st.showEdit) { const at = st.showEdit; st.showEdit = false; toForm(at); }   // 從某一個動作的「修改」過來的：捲到那個動作
   }
@@ -19827,9 +19848,9 @@ function viewStats(root) {
         const on = l.id === wopen, n = new Set(sessDid(l).map(exKey)).size;
         const flip = () => { st.wopen = on ? null : { date, id: l.id }; drawSum(); const b = sumBox.querySelectorAll('.rsess-r')[at]; b.focus({ preventScroll: true }); if (!on) b.nextElementSibling.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
         const edit = () => go({ tab: 'today', day: date === todayYmd ? null : date, pick: 0, dopen: null, dsel: { date, kind: 's', id: l.id }, detail: true, showEdit: l.id });
-        return [h('button', { class: 'rpitem rsess-r', type: 'button', 'aria-expanded': String(on), 'aria-label': $t('{l}，{l2}', { l: logTitle(l), l2: sessMeta(l) }), onclick: flip },
+        return [h('button', { class: 'rpitem rsess-r', type: 'button', 'aria-expanded': String(on), 'aria-label': $t('{l}，{l2}', { l: logTitle(l), l2: sessLine(l) }), onclick: flip },
           h('span', { class: 'rpile-s', 'aria-hidden': 'true' }, h('i', { class: 'c3' }), h('i', { class: 'c2' }), h('i', null, String(n))),
-          h('div', null, h('b', null, logTitle(l)), h('span', null, sessMeta(l))), icon(on ? 'up' : 'down', 18, 2.5)),
+          h('div', null, h('b', null, logTitle(l)), h('span', null, sessLine(l))), icon(on ? 'up' : 'down', 18, 2.5)),
           on ? h('div', { class: 'rsess-sub' }, l.items.map(i => itemRow(l, i)), ro ? null : h('button', { class: 'rlink', type: 'button', onclick: edit }, icon('edit', 17, 2.4), $t('修改'))) : null];
       });
       setKids(sumBox,
@@ -19846,7 +19867,7 @@ function viewStats(root) {
     const kids = [h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, dayText), sumTop),
       h('div', { class: 'rpanel-scroll' }, sumBox,
         h('div', { class: 'rlinks' }, more($t('到每日看這一天'), () => go({ tab: 'today', day: date, pick: 0 })), ro || !dayLogs().length ? null : more(st.detail ? $t('收起修改') : $t('修改這一天的紀錄'), () => { st.detail = !st.detail; st.showEdit = st.detail; draw(); })),
-        !ro && st.detail ? h('div', { class: 'stack' }, dayLogs().map(l => LogCard(l, { open: true, onMove: moved, onChange: deleted => { bestsDrop(); if (deleted) draw(); else drawSum(); }, onDone: editDone }))) : null)];
+        !ro && st.detail ? editCards(dayLogs(), st.wopen && st.wopen.date === date ? st.wopen.id : null, drawSum) : null)];
     const aside = h('aside', { class: 'rpanel', 'aria-label': $t('{date}做了什麼', { date: fmtMD(d) }) }, kids);
     return aside;
   }

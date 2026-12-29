@@ -89,7 +89,7 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
   const wrote = await ai.commit([{ set: `users/${uid}/own/needs`, data: { id: 'needs', _s: { $serverTime: true }, _u: Date.now(), d: JSON.stringify({ v: 1, items: {
     who: { t: '78 歲，女性', at: OLD }, goal: { t: '腿有力一點，不容易跌倒', at: today }, freq: { t: '一週三次：週一、週三、週六', at: RECENT }, mins: { t: '30 分鐘', at: today }, gear: { t: '椅子、1 公斤啞鈴', at: today } } }) } }]);
   const pulled = await A.ev(async () => {
-    await cloudSync(); await __settle(); await __t.go('#/settings'); await __t.quiet();
+    await __sync(); await __t.go('#/settings'); await __t.quiet();
     return __rows().map(r => ({ l: r.label, v: r.value, hint: r.hint, old: r.old }));
   });
   const md = x => A.ev(at => __md(at), x);

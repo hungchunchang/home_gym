@@ -6,6 +6,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9671), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -60,7 +61,7 @@ const HELP = () => {
     const f = await __mkfile(); const put = await fetch(vidApi('cnv1'), { method: 'PUT', headers: { 'content-type': f.type }, body: f });
     const v = { id: 'cnv1', exerciseId: ex.id, logId: log.id, recordedAt: at, durationSec: 1, thumb: null, mime: f.type, size: f.size, cloud: true, source: 'record' };
     const { doc, setDoc, serverTimestamp } = cloud.fb; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'cnv1'), { id: 'cnv1', d: JSON.stringify(v), _u: Date.now(), _s: serverTimestamp() });
-    await cloudSync(); await __settle(); return put.ok ? date : null;
+    await __sync(); return put.ok ? date : null;
   });
   check('CN0 setup: the student\'s video is in the cloud', !!DAY, DAY);
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
@@ -95,7 +96,7 @@ const HELP = () => {
     const day = async x => { homeSel.date = x; if (location.hash === '#/' || !location.hash) refresh(); else await __t.go('#/'); await __t.until(() => document.querySelector('#main .home .hx-row')); await __t.frames(3); };
     const said = () => [...document.querySelectorAll('#main .hx-row .hx-said')].map(x => x.textContent), news = () => [...document.querySelectorAll('#main .news-row')].map(x => x.textContent);
     await commitPlanImport(validatePlan(textPlan('下肢練習\n椅子深蹲 3x10').raw));   // 一份課表都沒有的首頁不列每一天
-    await cloudSync(); await __settle(); await __t.go('#/plans'); await day(d); const o = { news0: news(), said0: said() };
+    await __sync(); await __t.go('#/plans'); await day(d); const o = { news0: news(), said0: said() };
     document.querySelector('#main .news-row').click(); o.a = await see();
     await day(d); o.news1 = news(); o.said1 = said(); o.over = __t.overflow();
     document.querySelector('#main .hx-said').click(); o.b = await see(); return o; }, DAY);
@@ -105,7 +106,7 @@ const HELP = () => {
   await S.size(1280, 900);
 
   // ---------- 3 阿寶看得到、刪不掉 ----------
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); const n = __notes();
+  r = await S.ev(async d => { await __sync(); await __day(null, d); const n = __notes();
     let gone; try { const { doc, deleteDoc } = cloud.fb; await deleteDoc(doc(cloud.db, 'users', cloud.user.uid, 'cnotes', [...cloud.cnotes.keys()][0])); gone = 'allowed'; } catch (e) { gone = e.code || String(e); }
     return { n, gone }; }, DAY);
   check('CN6 after syncing, the student\'s own day lists 王教練・第 2 組 next to the student\'s own note (阿寶) under 影片和筆記, not editable; the student cannot delete it',
@@ -129,7 +130,7 @@ const HELP = () => {
     await __t.click('刪除', __t.modal()); await __t.until(() => !__t.modal(), 8000); await __t.quiet(); return { msg, n: __notes() }; });
   const docs3 = await be.admin(`users/${uidS}/cnotes`);
   check('CN9 deleting asks first (「阿寶那邊也會看不到。」) and removes it', r.msg === '阿寶那邊也會看不到。' && docs3.length === 0 && r.n.edits === 0, { r, n: docs3.length });
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); return __notes(); }, DAY);
+  r = await S.ev(async d => { await __sync(); await __day(null, d); return __notes(); }, DAY);
   check('CN10 after syncing the student no longer has it', r && r.title === '影片和筆記' && JSON.stringify(r.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]), r);
 
   for (const [p, n] of [[C, 'coach'], [S, 'student']]) await p.shot(`${OUT}/${n}.png`);

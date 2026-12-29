@@ -8,6 +8,7 @@ const PRE = `(() => { if (location.protocol !== 'http:') return; })();`;
 let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
 const HELP = () => {
   window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); await __t.frames(); return __t.modal(); };   // 等（另一個）視窗打開、畫好
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -121,7 +122,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('E3 after all of this the plan the person had as "current" is still the same one', act === r0Active(pre, got), { act, first: got.id });
 
   // ---------- D2 「幫某一天選課表」：有學生的教練分成「排給自己」「排給學生」 ----------
-  await St.ev(async () => { await cloudSync(); await __settle(); });
+  await St.ev(async () => { await __sync(); });
   const schedC = await C.ev(async () => { await cloudPeople(); await __settle(); return __sched(); });   // 教室是直接寫進雲端的，重讀一次名單
   r = await C.ev(async on => { await __t.go('#/plans/for/' + on); const row = [...document.querySelectorAll('#main .plan-row')].find(x => /週六班/.test(x.textContent));
     const btns = [...row.querySelectorAll('.btn')].map(b => b.textContent), link = row.querySelector('a[href^="#/plan/"]'); await __t.click('排給學生', row); const el = await __modal();
@@ -161,15 +162,15 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('G3 a room with no students yet: no window, just a message', !r.open && r.toast.join() === '這個教室還沒有學生', r);
 
   // ---------- H 同一個帳號的兩台裝置同時收到：只會是同一份 ----------
-  await St.ev(async () => { await cloudSync(); await __settle(); });
+  await St.ev(async () => { await __sync(); });
   await St2.ev(() => __signIn('s1', 'bao@example.com', '阿寶'));
   const P3 = { ...P2, title: '第三份：平衡', exercises: [{ id: 'as-one-leg', name: '單腳站（教練版）', bodyParts: ['平衡'] }], sessions: [{ title: '平衡', day: 'sat', items: [{ exerciseId: 'as-one-leg', sets: 3, durationSec: 20, restSec: 20 }] }] };
   const idP3 = await C.ev(raw => __import(raw), P3);
   const two0 = await St2.ev(() => ({ sync: cloud.sync, plans: S.plans.size }));
   await C.ev(async (r, u, id, sat) => { await cloudAssign(r, [u], S.plans.get(id), [[sat, 0]]); }, ROOM, uidS, idP3, SAT);
   const [h1, h2] = await Promise.all([St.ev(() => cloudInbox()), St2.ev(() => cloudInbox())]);
-  for (const p of [St, St2]) await p.ev(async () => { await cloudSync(); await __settle(); });
-  for (const p of [St, St2]) await p.ev(async () => { await cloudSync(); await __settle(); });
+  for (const p of [St, St2]) await p.ev(async () => { await __sync(); });
+  for (const p of [St, St2]) await p.ev(async () => { await __sync(); });
   const a = await St.ev(t => ({ ids: __plans().filter(p => p.title === t).map(p => p.id), n: S.plans.size, sched: __sched() }), P3.title), b = await St2.ev(t => ({ ids: __plans().filter(p => p.title === t).map(p => p.id), n: S.plans.size, sched: __sched() }), P3.title);
   const inCloud = (await admin(`users/${uidS}/plans`)).filter(d => JSON.parse(d.data.d).title === P3.title);
   check('H1 two devices of the same account taking the same item in at the same moment end up with one and the same plan (not two copies), on both devices and in the cloud', two0.sync && h1 + h2 >= 1 && a.ids.length === 1 && b.ids.length === 1 && a.ids[0] === b.ids[0] && /^plan_as_/.test(a.ids[0]) && inCloud.length === 1 && a.n === b.n && a.sched[SAT][0] === P3.title && b.sched[SAT][0] === P3.title, { h1, h2, a, b, inCloud: inCloud.length, two0 });

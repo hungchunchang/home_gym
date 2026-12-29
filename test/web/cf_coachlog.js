@@ -7,6 +7,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9681), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -41,9 +42,9 @@ const HELP = () => {
     for (const e of [mk('cl-squat', '椅子深蹲', ['大腿前側']), mk('cl-plank', '扶牆棒式', ['腹部']), mk('cl-row', '彈力帶划船', ['上背'])]) { S.exercises.set(e.id, e); await persist('exercises', e); }
     const it = (exerciseId, o) => ({ exerciseId, sets: 3, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '', ...o });
     const plan = { id: 'cl-plan', title: '老人家週六課', weekOf: ymd(mondayOf(new Date())), importedAt: at, sessions: [{ id: 'cl-s1', title: '陪練', day: null, items: [it('cl-squat'), it('cl-plank', { sets: 2, reps: null, durationSec: 30 }), it('cl-row', { sets: 2, reps: 12, weightKg: 5 })] }] };
-    S.plans.set(plan.id, plan); await persist('plans', plan); await cloudSync(); await __settle();
+    S.plans.set(plan.id, plan); await persist('plans', plan); await __sync();
   });
-  await M.ev(async () => { const e = { id: 'mei-sq', name: '椅子深蹲', bodyParts: ['大腿前側'], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: nowISO() }; S.exercises.set(e.id, e); await persist('exercises', e); await cloudSync(); await __settle(); });
+  await M.ev(async () => { const e = { id: 'mei-sq', name: '椅子深蹲', bodyParts: ['大腿前側'], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: nowISO() }; S.exercises.set(e.id, e); await persist('exercises', e); await __sync(); });
   for (const p of [C, S, M]) await p.ev(async () => { await cloudPeople(); await __settle(); });
   const DAY = await C.ev(() => ymd(addDays(new Date(), -1)));
 
@@ -72,7 +73,7 @@ const HELP = () => {
     r.toast === '已記給 阿寶、小美' && r.head.title === '這一天有運動' && r.head.badges.join('|') === '王教練記的' && r.head.btns.join('|') === '再派一次|幫阿寶記訓練|改我記的|做成阿寶的當日影片' && r.head.eqW, r);
 
   // ---------- 3 學生那邊 ----------
-  const mine = p => p.ev(async d => { await cloudSync(); await __settle(); const l = [...S.logs.values()].find(x => x.coach); await __day(null, d);
+  const mine = p => p.ev(async d => { await __sync(); const l = [...S.logs.values()].find(x => x.coach); await __day(null, d);
     return { log: l ? { date: l.date, note: l.note, coach: l.coach.name, items: l.items.map(i => `${i.name}:${i.sets.length}x${i.sets[0].reps}${i.sets[0].weightKg ? '@' + i.sets[0].weightKg : ''}`) } : null, n: S.logs.size,
       ex: [...S.exercises.values()].map(e => e.name + (e.coach ? '*' : '')).sort(), head: __head() }; }, DAY);
   r = await mine(S);

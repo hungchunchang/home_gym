@@ -62,7 +62,6 @@ const TOOLS = () => {
   window.__tabsRow = () => { const t = [...document.querySelectorAll('.rtop .rtab')].map(e => e.getBoundingClientRect()), e = document.querySelector('.rtop .rexp-b').getBoundingClientRect();
     return { n: t.length, rows: [...new Set(t.map(b => Math.round(b.top)))].length, perRow: t.filter(b => Math.round(b.top) === Math.round(t[0].top)).length, minW: Math.round(Math.min(...t.map(b => b.width))), expSameRow: Math.abs(e.top - t[0].top) < 2, expRight: e.left >= t[t.length - 1].right - 1, expEdge: Math.abs(e.right - document.querySelector('.rtop').getBoundingClientRect().right) < 2,
       clipped: [...document.querySelectorAll('.rtop .rtab')].filter(b => b.scrollWidth > b.clientWidth + 1).length }; };
-  window.__sync = async () => { await cloudSync(); await window.__settle(); };
 };
 
 (async () => {

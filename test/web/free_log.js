@@ -120,6 +120,15 @@ const HELP = () => {
     await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); return { before, after, was, on: poseOn, left: !!__log() };
   });
   check('F0 while the counting model is still loading the camera view says "準備中" and the reps read "—" instead of 0; once it has looked at the first frame the numbers appear', JSON.stringify(r.before) === JSON.stringify(['準備中', null, '—']) && JSON.stringify(r.after) === JSON.stringify([null, '0', '0']) && r.on && !r.left, r);
+  /* 鏡頭看了一陣子一下都沒數到（彎舉、站著不動）：不要一直寫 0。第三十一輪有人以為會記成 0 下，還沒做完就離開了 */
+  r = await ev(async () => {
+    const see = () => { const w = document.querySelector('#main .ac-wait'), n = document.querySelector('#main .ac-n'); return [w && !w.hidden ? w.textContent : null, n && !n.hidden ? n.textContent : null, document.querySelector('#main .tr-target b').textContent]; };
+    const was = NO_COUNT.ms, o = { was }; NO_COUNT.ms = 900; window.__pose = __body('squat', 170); startFree(); await __t.until(() => { const n = document.querySelector('#main .ac-n'); return n && !n.hidden; }, 8000); o.first = see();
+    await __t.until(() => see()[0], 4000).catch(() => {}); o.none = see(); const w = document.querySelector('#main .ac-wait').getBoundingClientRect(), v = document.querySelector('#main .ac-view').getBoundingClientRect(); o.inside = w.left >= v.left && w.right <= v.right && w.height < 60;
+    await __play('squat', __reps(2)); await __t.frames(2); o.counted = see(); NO_COUNT.ms = was;
+    await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); return { ...o, left: !!__log() };
+  });
+  check('F0b nothing counted for a while: the "0" turns into "做完再填" and "—"; as soon as something is counted the numbers are back', r.was === 12000 && JSON.stringify(r.first) === JSON.stringify([null, '0', '0']) && JSON.stringify(r.none) === JSON.stringify(['做完再填', null, '—']) && r.inside && r.counted[0] === null && +r.counted[1] >= 1 && r.counted[1] === r.counted[2] && !r.left, r);
   r = await ev(async () => {
     window.__pose = __body('squat', 170);
     await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready();
