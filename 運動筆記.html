@@ -1360,7 +1360,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rbig h1 { font-size: clamp(2.3rem, 7vw, 3.5rem); line-height: 1.15; }
 .rbig-sub { font-size: clamp(1.15rem, 3.2vw, 1.4rem); }
 .rlinks { display: flex; flex-wrap: wrap; gap: .2rem 1.7rem; align-items: center; }
-.rlink { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0; border: 0; background: none; color: var(--primary); font-size: 1.1rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.rlink { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.9rem; padding: 0; border: 0; background: none; color: var(--primary); font-size: 1.1rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .rhint { font-size: .95rem; color: var(--ink-2); }
 .rdone { display: flex; flex-wrap: wrap; gap: 1.1rem .4rem; }
 .rdone-it { width: 7.6rem; display: flex; flex-direction: column; align-items: center; gap: .4rem; text-align: center; }
@@ -1417,6 +1417,7 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 .help:hover .help-pop, .help.open .help-pop { display: flex; }
 .rsplit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.6rem; width: 100%; align-items: start; }
 @media (min-width: 1180px) { .rsplit { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+@media (max-width: 1179px) { .rsplit.ed > .rpanel { display: none; } }   /* 改紀錄打開的時候：上面的表格就有這一天的每一個動作 */
 .rby { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
 .rmain { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; min-width: 0; container: rmain / inline-size; }
 .rmain > * { max-width: 100%; }
@@ -1550,6 +1551,8 @@ button.rstack:hover .rpile-c.c1 { filter: brightness(1.12); }
 button.lc-nm { display: inline-flex; align-items: center; gap: .45rem; flex: 0 1 auto; min-width: 0; min-height: 2.4rem; padding: 0; border: 0; background: transparent; color: var(--primary); font-family: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
 button.lc-nm > svg { flex: none; }
 button.lc-nm:hover { color: var(--primary-dark); }
+.rn-i { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin: -.5rem 0 -.5rem .15rem; padding: 0; border: 0; border-radius: .6rem; background: transparent; color: var(--primary); vertical-align: middle; cursor: pointer; }
+.rn-i:hover { background: var(--primary-soft); color: var(--primary-dark); }
 .rn-also { display: flex; flex-direction: column; gap: .45rem; }
 .rsec { display: flex; flex-direction: column; gap: .5rem; }
 .rsec > h3 { font-size: 1.05rem; }
@@ -1809,13 +1812,14 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
 .home-head:has(> .aip-start) > .home-title { flex: 1 1 18rem; }
 .home-head .aip-start.eq { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 /* 今天有排課表時多一顆「直接開始」：電腦上這一組按鈕窄一點，標題旁邊放得下（1280 不會整組掉到標題下面，標題那一欄也不會被擠到換行） */
-@media (min-width: 701px) { .home-head .aip-start.eq.fb > .btn-start { padding: 0 1.25rem; } }
+@media (min-width: 701px) { .home-head .aip-start.eq.fb > .btn-start { padding: 0 .68rem; gap: .35rem; } }
 @media (max-width: 700px) {
   .home-head .aip-start.eq { grid-auto-flow: row; width: 100%; }
   /* 三顆（開始訓練、直接開始、新增紀錄）：大的一整排，另外兩顆並排一樣寬，不多佔一排 */
   .home-head .aip-start.eq.duo { grid-template-columns: 1fr 1fr; }
   .home-head .aip-start.eq.duo > .btn:first-child { grid-column: 1 / -1; }
-  .home-head .aip-start.eq.duo > .btn-start-alt { padding: 0 .5rem; }
+  .home-head .aip-start.eq.duo > .btn-start-alt { padding: 0 .35rem; gap: .35rem; font-size: 1.2rem; }   /* 前面有小圖，字小一點：英文的 Add a record 在 360 寬也是一行 */
+  @media (max-width: 380px) { .home-head .aip-start.eq.duo > .btn-start-alt { font-size: 1.12rem; } }
 }
 .btn-start.btn-start-alt { background: var(--surface); color: var(--primary-dark); border-color: var(--line-strong); }
 .ai-set .set-line .label b { font-weight: 800; }
@@ -2674,6 +2678,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .rday-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
   .rday-pick > .rday-date { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; opacity: 0; }
   .rday-nav .wk-range > strong { display: none; }
+  .rday-nav .wk-range > :last-child { flex: 0 1 auto; min-width: 0; line-height: 1.2; white-space: normal; }   /* 360 寬的英文、字調大的日文：「回到今天」放不下就自己換行，整頁才不會左右多出幾 px */
   /* 週、月、年的「上一…／下一…」：圖上面一排小字，不是兩顆大按鈕 */
   .rnav { gap: .3rem .5rem; }
   .rnav-b { min-height: 2.6rem; padding: 0 .3rem; border: 0; background: none; color: var(--primary); }
@@ -14813,6 +14818,10 @@ const openBanner = l => h('div', { class: 'banner' },
   h('div', { class: 'row ban-acts' },
     B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), () => endLeft(l)),
     h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練'))));
+/* 首頁那幾顆：會開鏡頭錄的（開始訓練、直接開始）前面一台攝影機，自己填的（新增紀錄）前面一支筆。
+   新手測試裡說好要錄下來的 8 位有 6 位按了「新增紀錄」，做完才知道沒有影片。錄影關掉的、沒有相機可以用的，就不放攝影機 */
+const filmIc = () => S.settings.camRec !== false && navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? icon('camera', 23, 2.2) : null;
+const penIc = () => icon('edit', 20, 2.2);
 function viewHome(root) {
   const wrap = h('div', { class: 'home' });
   addKids(root, wrap);
@@ -14824,8 +14833,8 @@ function viewHome(root) {
     if (did && did.items.length) addKids(wrap, h('div', { class: 'banner' },
       h('div', null, h('strong', null, last === ymd() ? $t('今天做了 {n} 組', { n: setsDid(did.logs.flatMap(l => l.items)) }) : $t('{date} 做了 {n} 組', { date: fmtDate(last), n: setsDid(did.logs.flatMap(l => l.items)) })), h('div', null, did.items.map(i => exName(i.exerciseId)).join('、'))),
       h('div', { class: 'row ban-acts' }, B('btn-line', $t('看紀錄'), () => goRecord(last)), B('btn-primary', $t('存成課表'), () => openSaveDayPlan(last)))));
-    addKids(wrap, emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', $t('直接開始'), startFree),
-      B('btn-line btn-lg', $t('新增紀錄'), () => openPastLog({ onDone: d => goRecord(d) }))]));
+    addKids(wrap, emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', [filmIc(), $t('直接開始')], startFree),
+      B('btn-line btn-lg', [penIc(), $t('新增紀錄')], () => openPastLog({ onDone: d => goRecord(d) }))]));
     return;
   }
   const now = new Date(), today = ymd(now), thisMon = ymd(mondayOf(now));
@@ -14868,7 +14877,7 @@ function viewHome(root) {
     const addLink = () => sel >= today ? h('button', { class: 'date-link', type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('新增課表')) : null;
     /* 已經做完的訓練直接記成一筆：還沒做的日子是大按鈕，做過了（或大按鈕已經很多顆）就是下面的連結；還沒到的日子沒有 */
     const addPast = () => openPastLog({ ...(info && !info.done && !Array.isArray(info.sess.steps) && info.sess.items.length ? { plan: info.plan, se: info.sess } : {}), date: sel, onDone: d => { homeSel.date = d; draw(); } });
-    const pastBtn = alt => sel <= today ? h('button', { class: 'btn btn-start' + (alt ? ' btn-start-alt' : ''), type: 'button', onclick: addPast }, $t('新增紀錄')) : null;
+    const pastBtn = alt => sel <= today ? h('button', { class: 'btn btn-start' + (alt ? ' btn-start-alt' : ''), type: 'button', onclick: addPast }, penIc(), $t('新增紀錄')) : null;
     const pastLink = () => sel <= today ? h('button', { class: 'date-link', type: 'button', onclick: addPast }, $t('新增紀錄')) : null;
     foot.hidden = false;
     /* 課表以外那天做的運動：一次一列（重訓寫幾個動作幾組，其他運動寫距離），後面是多久、平均心率，點了到紀錄頁那一天 */
@@ -14896,7 +14905,7 @@ function viewHome(root) {
         setKids(detail, h('div', { class: 'home-head' },
           h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, $t('課表做完了')),
             h('div', { class: 'home-meta' }, `${lastPlan.title}・${did ? $t('{0}做完', { 0: longDate(parseYmd(did)) }) : $t('排到 {0}', { 0: longDate(parseYmd(last[0])) })}`)),
-          h('div', { class: 'aip-start eq' }, isToday ? h('button', { class: 'btn btn-start', type: 'button', onclick: startFree }, $t('直接開始')) : null,
+          h('div', { class: 'aip-start eq' }, isToday ? h('button', { class: 'btn btn-start', type: 'button', onclick: startFree }, filmIc(), $t('直接開始')) : null,
             h('button', { class: 'btn btn-start' + (isToday ? ' btn-start-alt' : ''), type: 'button', onclick: () => openAddPlan({ date: null }) }, $t('排課表')),
             h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選一份課表')))));
         return;
@@ -14905,7 +14914,7 @@ function viewHome(root) {
       setKids(detail, h('div', { class: 'home-head' },
         h('div', { class: 'home-title' }, h('div', { class: 'home-eyebrow' }, eyebrow), h('h1', null, extras.length ? (isToday ? $t('今天有運動') : $t('這一天有運動')) : $t('休息日')),
           h('div', { class: 'home-meta' }, extras.length && secs >= 60 ? $t('一共 {secs}', { secs: fmtSpan(secs) }) : '\u00a0')),   // 留著副標那一行，右邊的大按鈕才不會和有訓練的日子差一截
-        isToday ? h('div', { class: 'aip-start eq' }, h('button', { class: 'btn btn-start', type: 'button', onclick: startFree }, $t('直接開始')),
+        isToday ? h('div', { class: 'aip-start eq' }, h('button', { class: 'btn btn-start', type: 'button', onclick: startFree }, filmIc(), $t('直接開始')),
           h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選這一天的課表')), pastBtn(true))
           : sel < today ? pastBtn(true) : h('button', { class: 'btn btn-start', type: 'button', onclick: () => { location.hash = '#/plans/for/' + sel; } }, $t('選這一天的課表'))),
         extras.length ? h('div', { class: 'hx-list' }, extras.map(extraRow)) : null);
@@ -14962,8 +14971,8 @@ function viewHome(root) {
           h('div', { class: 'home-meta' }, $t('{title}・{items} 個動作，大約 {se} 分鐘', { title: plan.title, items: se.items.length, se: estMinutes(se) }),
             done ? h('span', { class: 'badge good' }, done.date !== today ? $t('做過了') : setsShort(done.items) ? $t('今天做了 {n} 組', { n: setsDid(done.items) }) : $t('今天做完了')) : null,
             parts.length ? h('span', { class: 'home-mus' }, parts.map(x => h('span', { class: 'chip' }, $c(x)))) : null)),
-        h('div', { class: 'aip-start eq' + (freeBtn ? ' fb' : '') + (freeBtn && !done ? ' duo' : '') }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => startSession(plan, se) }, active ? $t('繼續訓練') : done ? $t('再做一次') : $t('開始訓練')),
-          freeBtn ? h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: startFree, 'data-free': '' }, $t('直接開始')) : null,
+        h('div', { class: 'aip-start eq' + (freeBtn ? ' fb' : '') + (freeBtn && !done ? ' duo' : '') }, h('button', { class: 'btn btn-start', type: 'button', onclick: () => startSession(plan, se) }, filmIc(), active ? $t('繼續訓練') : done ? $t('再做一次') : $t('開始訓練')),
+          freeBtn ? h('button', { class: 'btn btn-start btn-start-alt', type: 'button', onclick: startFree, 'data-free': '' }, filmIc(), $t('直接開始')) : null,
           active || done ? null : pastBtn(true))),
       tiles.length > 1 ? Tiles(tiles) : null,
       plan.notes ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), plan.notes) : null,
@@ -16252,6 +16261,8 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
 const renameBtn = (log, it, onDone) => it.unnamed
   ? [h('b', { class: 'lc-nm' }, it.name), renameUn(log, it, onDone)]
   : h('button', { class: 'lc-nm rn-b', type: 'button', onclick: () => openRename(log, it, onDone, { alone: true }), 'aria-label': $t('把「{nm}」換成別的動作', { nm: it.name }) }, it.name, icon('edit', 18, 2.4));
+/* 紀錄那一天，看那一個動作的時候：名稱還是到動作頁，後面多一支鉛筆，直接換成別的動作（新手測試裡 16 位有 10 位按了名稱想換，跑到說明頁） */
+const renameIc = (log, it, onDone) => h('button', { class: 'rn-i', type: 'button', onclick: () => openRename(log, it, onDone, { alone: true }), 'aria-label': $t('把「{nm}」換成別的動作', { nm: it.name }) }, icon('edit', 22, 2.2));
 const renameUn = (log, it, onDone) => B('btn-line btn-sm rn-b', [icon('edit', 16, 2.4), $t('改名稱')], () => openRename(log, it, onDone), { 'aria-label': $t('「{name}」改成哪個動作', { name: it.name }) });
 let libFilter = { tab: 'all', q: '', part: '', eq: '', shown: 60 };
 /* 動作頁的清單：我的動作（課表帶進來的、自己新增的）＋動作庫裡還沒用到的動作 */
@@ -19511,6 +19522,9 @@ function viewStats(root) {
     let seen = null;
     const atOf = (l, it) => l && it && !(l === dayLogs()[0] && l.items[0] === it) ? `${l.id}|${l.items.indexOf(it)}` : null;
     const had = didOf(dayLogs()).length + dayActs().length > 0;
+    /* 改紀錄打開的時候，手機上不放 panel（.ed）：它是同一個動作、同樣的數字，只是不能改；新手測試裡 8 位有 3 位按了那裡的名稱，跑到說明頁就沒改成。這時候按上面的球，捲到表格裡的那一個動作 */
+    const toForm = at => requestAnimationFrame(() => { const x = [...body.querySelectorAll('.log-item')].find(e => e.dataset.at === at) || body.querySelector('.rdetail'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    const showIt = () => { if (!ro && st.detail && panel.isConnected && !panel.offsetParent) toForm(seen); else jumpTo(panel); };
     function fill() {
       const logs = dayLogs(), work = logs.filter(logHasWork), active = logs.some(l => l.status === 'active');
       const its = work.flatMap(l => l.items), did = its.filter(i => i.sets.length), rest = its.filter(i => !i.sets.length && !i.actId), acts = dayActs();
@@ -19531,7 +19545,7 @@ function viewStats(root) {
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
       const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
       const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,
-        onclick: () => { st.pick = n; st.jump = true; fill(); jumpTo(panel); } }, dot, h('b', null, name), h('span', null, line));
+        onclick: () => { st.pick = n; st.jump = true; fill(); showIt(); } }, dot, h('b', null, name), h('span', null, line));
       /* 保持著個人最佳的球：右上角一顆星（疊在球上，球的大小和位置都不變） */
       const hold = bests().hold, logOf = new Map(work.flatMap(l => l.items.map(i => [i, l.id])));
       const heldBy = i => hold.strength.get(BESTS.strengthKey(logOf.get(i), EXN.canonId(i.exerciseId, DS.exercises))) || null;   // 最佳是照「算在哪個動作底下」算的
@@ -19564,7 +19578,7 @@ function viewStats(root) {
         const ids = new Set(work.map(l => l.id)), opened = st.dopen && st.dopen.date === date && ids.has(st.dopen.id) ? st.dopen.id : null;
         const okSel = c => !!c && c.date === date && (c.kind === 's' ? ids.has(c.id) : c.kind === 'i' ? c.id === opened && !!sessDid(DS.logs.get(c.id))[c.n] : c.kind === 'a' && !!acts[c.n]);
         const cur = okSel(st.dsel) ? st.dsel : opened ? { date, kind: 'i', id: opened, n: 0 } : { date, kind: 's', id: work[0].id };
-        const pick = c => { st.dsel = { date, ...c }; st.jump = true; fill(); jumpTo(panel); };
+        const pick = c => { st.dsel = { date, ...c }; st.jump = true; fill(); showIt(); };
         const openS = (id, n = 0) => { st.dopen = { date, id }; pick({ kind: 'i', id, n }); };
         const one = (on, cls, extra, onclick, dot, name, line) => h('button', { class: 'rdone-it' + cls + (on ? ' sel' : ''), type: 'button', 'aria-pressed': String(on), ...extra, onclick }, dot, h('b', null, name), h('span', null, line));
         const pile = n => h('i', { class: 'rpile' }, h('i', { class: 'rpile-c c3' }), h('i', { class: 'rpile-c c2' }), h('i', { class: 'rpile-c c1' }, h('em', null, String(n))));
@@ -19608,7 +19622,8 @@ function viewStats(root) {
       none && before ? more($t('上一次運動：{date}', { date: fmtDate(before) }), () => setDay(before)) : null,
       none && after ? more($t('下一次運動：{date}', { date: fmtDate(after) }), () => setDay(after)) : null),
       !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); }, onDone: editDone }))) : null], had ? panel : null));
-    if (st.showEdit) { const at = st.showEdit; st.showEdit = false; requestAnimationFrame(() => { const x = [...body.querySelectorAll('.log-item')].find(e => e.dataset.at === at) || body.querySelector('.rdetail'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }   // 從某一個動作的「修改」過來的：捲到那個動作
+    if (!ro && st.detail) body.querySelector('.rsplit').classList.add('ed');
+    if (st.showEdit) { const at = st.showEdit; st.showEdit = false; toForm(at); }   // 從某一個動作的「修改」過來的：捲到那個動作
   }
   /* Garmin 匯入的那一次：手錶那一筆活動的時間、心率、熱量寫成一行；那一筆活動保持著個人最佳的話後面一顆星 */
   function logActLine(l, hold) {
@@ -19644,7 +19659,7 @@ function viewStats(root) {
           own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, $t('看這個動作的所有筆記')) : null);
     if (!ro && notes.length) coachNewsSeen(notes.filter(x => x.cn).map(x => 'n' + x.cn.id));
     return [
-      h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameUn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, own ? h('a', { href: '#/exercise/' + ex.id }, ex.name) : ex.name),
+      h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameUn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, own ? h('a', { href: '#/exercise/' + ex.id }, ex.name) : ex.name, own && log ? renameIc(log, it, () => { bestsDrop(); draw(); }) : null),
         h('p', { class: 'muted' }, $t('{sets} 組{1}', { sets: it.sets.length, 1: ex.equipment ? `・${$c(ex.equipment)}` : '' })), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         room ? h('div', { class: 'cv-btns' }, B('btn-primary', [icon('note', 20, 2.5), $t('寫筆記給{name}', { name: personName(statsState.who) })], () => openCnote(statsState.who, room, log, it))) : null,
