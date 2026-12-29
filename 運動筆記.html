@@ -733,15 +733,15 @@ a.chip { text-decoration: none; }
 
 /* ---------- training flow：一個畫面一件事 ---------- */
 .tr { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-.tr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding: .7rem 2.5rem; }
-.tr-back { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; font-size: 1.05rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+/* 最上面一排：左「回到上一步」、中間第幾個動作、右「全部動作｜暫停或結束」，三顆一樣寬；中間那一格一直在正中間 */
+.tr-top { --tb: clamp(7.3rem, 11.5vw, 9rem); display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; gap: .4rem 1rem; padding: .7rem 2.5rem; }
+.tr-top .btn { width: var(--tb); min-height: 2.6rem; padding: .2rem .3rem; font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.tr-top > .tr-back1 { grid-area: 1 / 1; justify-self: start; }
+.tr-top > .tr-prog { grid-area: 1 / 2; justify-content: center; }
+.tr-ctl { grid-area: 1 / 3; justify-self: end; display: flex; gap: .7rem; }
+.tr-at { display: none; }
 .tr-prog { display: flex; align-items: center; gap: .3rem .85rem; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .tr-prog b { font-size: 1.05rem; }
-/* 直接開始：一行，「暫停或結束｜第 2 個動作｜全部動作」，兩邊的按鈕一樣寬 */
-.fr-top { gap: .4rem .7rem; }
-.fr-top > .tr-prog { display: contents; }
-.fr-top .btn { flex: 1 1 0; min-width: 0; max-width: 9rem; min-height: 2.6rem; padding: .2rem .3rem; font-size: 1rem; font-weight: 500; white-space: nowrap; }
-.fr-top .tr-prog > b { flex: 0 0 auto; }
 .tr-segs { display: flex; gap: .3rem; min-width: 0; max-width: 100%; }
 .tr-seg { flex: 0 1 auto; width: 2.3rem; min-width: .35rem; height: .55rem; border-radius: .3rem; background: #c6ccd8; }
 .tr-seg.done { background: var(--primary); }
@@ -759,13 +759,6 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-set .w { font-size: .5em; font-weight: 800; }   /* 「Set 1」「セット 1」：字比較長的語言，只有數字是大字 */
 .tr-of { font-size: 1.25rem; color: var(--ink-2); }
 .tr-head3 { display: flex; flex-direction: column; gap: .15rem; }
-/* 休息、「做完了」、下一個動作開始前：動作名稱右邊都是「回到上一步」，按錯了一眼就看得到 */
-.tr-head3:has(> .tr-back1) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem .75rem; }
-.tr-head3:has(> .tr-back1) > * { grid-column: 1 / -1; }
-.tr-head3:has(> .tr-back1) > .tr-kicker { grid-area: 1 / 1; }
-:is(.tr-head3, .fr-name) > .tr-back1 { flex: 0 0 auto; grid-area: 1 / 2; min-height: 2.6rem; margin: -.3rem 0; padding: .2rem .8rem; font-size: 1rem; }
-.rs-top > .fr-name > .tr-back1 { margin-left: auto; }
-.tr-rest > .fr-name:has(> .tr-back1) { gap: .5rem 1rem; }
 .tr-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
 .tr-target { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
 .tr-target span { font-size: 1.05rem; color: var(--ink-2); }
@@ -850,18 +843,23 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
   .tr:not(.cam) :is(.tr-panel, .tr-rest) :is(.big-btn, .rs-tog) { min-height: 4.2rem; font-size: 1.35rem; }
   .tr:not(.cam) :is(.tr-panel, .tr-rest) .rs-row > .rs-tog { font-size: .85rem; line-height: 1.2; padding: .3rem; }
   .tr:not(.cam) .tr-segs { flex: 1 1 0; } .tr:not(.cam) .tr-seg { flex: 1 1 0; width: auto; }
-  .tr-top { padding-top: .35rem; padding-bottom: .35rem; gap: 0 .8rem; }
-  .tr:not(.cam) .tr-prog { order: 3; flex: 1 1 100%; justify-content: space-between; }
-  .tr-end { padding-right: 0; }
+  /* 手機：一排三顆一樣寬的按鈕（沒有上一步的時候左邊空著），下面細細一條是做到第幾個動作；「動作 2 / 5」在動作名稱那一行的右邊 */
+  .tr-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem .5rem; padding-top: .35rem; padding-bottom: .35rem; }
+  .tr-top .btn { width: 100%; min-width: 0; font-size: min(.95rem, 3.9vw); gap: .25rem; } .tr-top .btn .ic { width: 17px; height: 17px; }
+  .tr-ctl { display: contents; }
+  .tr-ctl > :first-child { grid-area: 1 / 2; } .tr-ctl > .tr-stop { grid-area: 1 / 3; }
+  .tr-top > .tr-prog { grid-area: 2 / 1 / 3 / -1; }
+  .tr-top > .tr-prog > b { display: none; }
+  .tr-top > .tr-prog:not(:has(.tr-segs, .lv-watch:not([hidden]))) { display: none; }
+  .tr-at { display: inline; margin-left: auto; font-size: 1rem; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+  .tr-head3:has(> .tr-at) { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; }
+  .tr-head3:has(> .tr-at) > * { flex: 1 1 100%; }
+  .tr-head3:has(> .tr-at) > .tr-kicker { flex: 0 1 auto; order: -2; } .tr-head3 > .tr-at { flex: 0 0 auto; order: -1; }
   .tr:not(.cam) .tr-split { gap: .7rem; align-items: flex-start; align-content: flex-start; }
   .tr:not(.cam) .tr-media .vp-cap:not(:has(*)) { min-height: 0; }
   .tr:not(.cam) .tr-set { font-size: 2.7rem; }
   .tr:not(.cam) .tr-rest { justify-content: flex-start; }
   .tr:not(.cam) .rest-num { font-size: 6.2rem; }
-  .tr.cam .tr-back span { display: none; }
-  .fr-top .btn { max-width: 7.3rem; }
-  .tr.cam .fr-top { flex-wrap: wrap; }
-  .fr-top .lv-watch { order: 1; flex: 1 1 100%; justify-content: center; }   /* 教練在看：自己一行，不擠到兩邊的按鈕 */
 }
 /* ---------- 做的時候錄：「錄這一組」、做的時候的重點和鏡頭畫面、休息時重播剛剛那一組、和上次比 ---------- */
 .rs-row { display: flex; gap: .75rem; align-items: stretch; width: 100%; }
@@ -985,8 +983,9 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 @media (max-width: 700px) {
   /* 手機：鏡頭畫面佔掉剩下的高度，下面一行「動作・第幾組・下數・重量」和按鈕，整頁一個畫面放得下 */
   .tr.cam { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-  .tr.cam .tr-top { flex-wrap: nowrap; padding-top: .3rem; padding-bottom: .3rem; }
+  .tr.cam .tr-top { padding-top: .3rem; padding-bottom: .3rem; }
   .tr.cam .tr-top .tr-segs { display: none; }
+  .tr.cam .tr-top > .tr-prog:not(:has(.lv-watch:not([hidden]))) { display: none; }
   .tr.cam .tr-split { flex: 1 1 0; min-height: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .55rem; padding-top: 0; padding-bottom: .7rem; }
   .tr.cam .tr-media { flex: 1 1 0; min-height: 0; gap: 0; }
   .tr.cam .tr-media > :not(.vp):not(.tr-two), .tr.cam .vp > :not(.vp-stage), .tr.cam .tr-two > .tr-pane:first-child, .tr.cam .tr-pane-h { display: none; }
@@ -995,8 +994,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr.cam .rs-pip { aspect-ratio: auto; }
   .tr.cam .tr-panel { flex: 0 0 auto; gap: .45rem; }
   .tr.cam .tr-head3 { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
-  .tr.cam .tr-head3:has(> .tr-back1) { display: flex; position: relative; min-height: 2.6rem; align-content: center; padding-right: 9.2rem; }   /* 字排左邊、按鈕靠右，不多佔鏡頭畫面 */
-  .tr.cam .tr-head3 > .tr-back1 { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; min-height: 2.4rem; padding: .2rem .6rem; font-size: .92rem; }
+  .tr.cam .tr-head3:has(> .tr-at) > * { flex: 0 1 auto; order: 0; }   /* 名稱、第幾組、共幾組排一行，第幾個動作靠右 */
   .tr.cam .tr-kicker { font-size: 1.05rem; }
   .tr.cam .tr-kicker.no { font-size: 1.6rem; }   /* 跟旁邊的「第 1 組」一樣大 */
   .tr.cam .tr-set { font-size: 1.6rem; }
@@ -1438,6 +1436,7 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 .rwho-l { display: inline-flex; align-items: center; gap: .3rem; color: var(--ink-2); font-size: .92rem; font-weight: 600; white-space: nowrap; }
 @media (max-width: 600px) { .rwho-g + .rwho-g { margin-left: 0; padding-left: 0; border-left: 0; } .rwho-g { flex: 1 1 100%; } }
 .rwho-b { min-height: 2.7rem; padding: 0 1.1rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.soc-today { margin-bottom: .9rem; }
 .rwho-b.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 /* 家人：一人一張卡片 */
 .fam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
@@ -3230,6 +3229,7 @@ en: {
 "這個邀請連結已經用過或過期了": "This invitation link has been used or has expired",
 "這是你自己的邀請連結": "This is your own invitation link",
 "你們已經是家人了": "You're already family",
+"今天練過的學生": "Trained today",
 "加入": "Join",
 "已加入「{name}」": "Joined \"{name}\"",
 "＋ 開一個教室": "＋ Start a class",
@@ -3542,7 +3542,6 @@ en: {
 "傳了一段影片給你": "Sent you a video",
 "{0}邀請你當家人": "{0} invited you to be family",
 "{coachName}邀請你加入「{name}」": "{coachName} invited you to join \"{name}\"",
-"今天練過的學生": "Trained today",
 "有一次訓練還沒結束": "A workout hasn't been ended yet",
 "有一次訓練還沒做完": "A workout isn't finished yet",
 "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date} · {sessionTitle} · {2} / {items} exercises done",
@@ -4096,10 +4095,9 @@ en: {
 "每組 ": "each ",
 "找不到這次訓練。": "Can't find this workout.",
 "第 {0} 個動作": "Exercise {0}",
-"暫停或結束": "Pause or end",
 "全部動作": "All exercises",
-"先停在這裡": "Pause here",
-"結束訓練": "End workout",
+"暫停或結束": "Pause or end",
+"還有 {pendingN} 個動作沒做。": "{pendingN} exercises not done yet.",
 "等一下繼續": "Continue later",
 "要從正面拍才能評分": "Film from the front to score",
 "要從側面拍才能評分": "Film from the side to score",
@@ -4177,8 +4175,8 @@ en: {
 "再多做一組": "One more set",
 "下一個動作": "Next exercise",
 "完成今天的訓練": "Finish today's workout",
+"結束訓練": "End workout",
 "修改這幾組": "Edit these sets",
-"{0}　{name}": "{0} · {name}",
 "第一邊": "First side",
 "換邊，準備": "Switch sides, get ready",
 "第二邊": "Second side",
@@ -4192,7 +4190,6 @@ en: {
 "取消這次訓練": "Cancel this workout",
 "繼續做": "Keep going",
 "要結束今天的訓練嗎？": "End today's workout?",
-"還有 {pendingN} 個動作沒做。": "{pendingN} exercises not done yet.",
 "今天的心得（文字）": "Today's reflection (text)",
 "例如：今天精神不錯、哪裡不舒服、下次想調整的地方…": "For example: felt energetic today, anything uncomfortable, what to change next time…",
 "錄心得": "Record reflection",
@@ -5591,6 +5588,7 @@ ja: {
 "這個邀請連結已經用過或過期了": "この招待リンクは使用済みか期限切れです",
 "這是你自己的邀請連結": "これはあなた自身の招待リンクです",
 "你們已經是家人了": "すでに家族です",
+"今天練過的學生": "今日運動した生徒",
 "加入": "参加",
 "已加入「{name}」": "「{name}」に参加しました",
 "＋ 開一個教室": "＋ 教室を作る",
@@ -5903,7 +5901,6 @@ ja: {
 "傳了一段影片給你": "動画を送りました",
 "{0}邀請你當家人": "{0}さんから家族への招待",
 "{coachName}邀請你加入「{name}」": "{coachName}さんから「{name}」への招待",
-"今天練過的學生": "今日運動した生徒",
 "有一次訓練還沒結束": "未終了のトレーニングがあります",
 "有一次訓練還沒做完": "終わっていないトレーニングがあります",
 "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date}　{sessionTitle}　{2} / {items} 種目実施",
@@ -6457,10 +6454,9 @@ ja: {
 "每組 ": "1 セット ",
 "找不到這次訓練。": "このトレーニングが見つかりません。",
 "第 {0} 個動作": "{0} つめの動作",
-"暫停或結束": "中断・終了",
 "全部動作": "すべての動作",
-"先停在這裡": "ここで中断",
-"結束訓練": "終了する",
+"暫停或結束": "中断・終了",
+"還有 {pendingN} 個動作沒做。": "まだやっていない動作が {pendingN} 個あります。",
 "等一下繼續": "あとで続ける",
 "要從正面拍才能評分": "正面から撮ると採点できます",
 "要從側面拍才能評分": "横から撮ると採点できます",
@@ -6538,8 +6534,8 @@ ja: {
 "再多做一組": "もう 1 セット",
 "下一個動作": "次の動作",
 "完成今天的訓練": "今日のトレーニングを終える",
+"結束訓練": "終了する",
 "修改這幾組": "このセットを直す",
-"{0}　{name}": "{0}　{name}",
 "第一邊": "片側目",
 "換邊，準備": "反対側へ、準備",
 "第二邊": "反対側",
@@ -6553,7 +6549,6 @@ ja: {
 "取消這次訓練": "このトレーニングを取り消す",
 "繼續做": "続ける",
 "要結束今天的訓練嗎？": "今日のトレーニングを終えますか？",
-"還有 {pendingN} 個動作沒做。": "まだやっていない動作が {pendingN} 個あります。",
 "今天的心得（文字）": "今日のふりかえり（テキスト）",
 "例如：今天精神不錯、哪裡不舒服、下次想調整的地方…": "例：今日は元気だった、どこか気になるところ、次に変えたいこと…",
 "錄心得": "ふりかえりを撮る",
@@ -11412,6 +11407,16 @@ async function famLinkLoad(id) {
 const SOCIAL_RE = /^#\/(?:social|family|rooms)$/;
 const socTag = (txt, cls) => h('span', { class: 'badge soc-tag ' + cls }, txt);
 const socHead = (ic, t, btn) => h('div', { class: 'page-head soc-head' }, h('h2', null, icon(ic, 26, 2.2), t), btn || null);
+/* 教練的「教室」那一段：今天練過的學生（各個教室合起來），點名字看他今天的紀錄。每個人的簡介裡就有哪幾天有運動，不用另外讀紀錄。
+   新手測試裡有一位教練找不到學生今天做了什麼；原本放在首頁，使用者說留在社群（12-29） */
+function stuToday(rooms, meUid, who) {
+  const today = ymd(), ids = new Set(rooms.filter(r => r.coach === meUid).flatMap(r => r.members));
+  const did = [...ids].map(x => who.get(x)).filter(p => p && (p.days || []).includes(today)).sort(byPersonName);
+  if (!did.length) return null;
+  const see = p => { const hit = cloud.cache.get(p.uid); if (hit && ![...hit.logs.values(), ...hit.activities.values()].some(x => x && x.date === today)) cloud.cache.delete(p.uid); openPerson(p.uid); };   // 剛剛讀過的是他練之前的：重讀
+  return h('div', { class: 'rwho-g soc-today' }, h('span', { class: 'rwho-l' }, $t('今天練過的學生')),
+    did.map(p => h('button', { class: 'rwho-b', type: 'button', 'aria-label': $t('看{name}的紀錄', { name: p.name }), onclick: () => see(p) }, p.name)));
+}
 function viewSocial(root, jid) {
   const live = cloud.state === 'in' && cloud.member, v = cloudView();
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('社群')))));
@@ -11427,7 +11432,7 @@ function viewSocial(root, jid) {
     h('div', null, h('div', { class: 'soc-inv-n' }, h('div', { class: 'label', style: 'font-size:1.1rem' }, r.name), socTag($t('教室'), 'blue')), h('div', { class: 'muted small' }, $t('教練：{coachName}', { coachName: r.coachName }))),
     h('div', { class: 'row' }, B('btn-primary', $t('加入'), () => roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))), B('btn-ghost', $t('不要'), () => roomDo(() => roomDecline(r))))));
   if (inv.length || rinv.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), inv, rinv));
-  const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)),
+  const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)), stuToday(rooms, meUid, who),
     rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有學生')));
   if (rooms.some(r => r.coach === meUid)) addKids(root, rsec, sec); else addKids(root, sec, rsec);   // 自己開了教室（教練）：教室放前面
   if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開（卡片照樣點得進去）
@@ -14529,22 +14534,6 @@ function homeNews() {
         B('btn-primary', $t('加入'), async () => { if (await roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))) location.hash = '#/rooms/' + encodeURIComponent(r.id); })))),
     news.map(newsRow));
 }
-/* 教練的首頁：今天練過的學生，點名字看他的紀錄。每個人的簡介裡就有最近哪幾天有運動，不用另外讀紀錄；放了一分鐘以上再問一次。
-   教練打開看到的是自己的休息日，新手測試裡有一位在這一頁找學生今天做了什麼，問了人還是沒找到 */
-const stuToday = () => { const ids = new Set(coachRooms().flatMap(r => r.members)), d = ymd(); return (cloud.people || []).filter(p => ids.has(p.uid) && (p.days || []).includes(d)).sort(byPersonName); };
-function homeStudents() {
-  if (!coachRooms().length) return null;
-  const did = stuToday(), key = a => a.map(p => p.uid).join(), MAX = 8;
-  if (Date.now() - cloud.peopleAt > 60000) {
-    cloud.peopleAt = Date.now();
-    cloudPeople().then(() => { if (key(stuToday()) !== key(did) && /^#?\/?$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e));
-  }
-  if (!did.length) return null;
-  const see = p => { const hit = cloud.cache.get(p.uid); if (hit && ![...hit.logs.values(), ...hit.activities.values()].some(x => x && x.date === ymd())) cloud.cache.delete(p.uid); openPerson(p.uid); };   // 剛剛讀過的是他練之前的：重讀
-  return h('div', { class: 'rwho-g home-stu' }, h('span', { class: 'rwho-l' }, icon('rooms', 18, 2.2), $t('今天練過的學生')),
-    did.slice(0, MAX).map(p => h('button', { class: 'rwho-b', type: 'button', 'aria-label': $t('看{name}的紀錄', { name: p.name }), onclick: () => see(p) }, p.name)),
-    did.length > MAX ? h('a', { class: 'rwho-b more', href: '#/social' }, '+' + (did.length - MAX)) : null);
-}
 /* 那一天教練說的話（寫給我的筆記、幫我記訓練時的備註）：首頁那一天的那個動作下面。還沒看過的已經列在最上面，這裡先不重複。
    新手測試裡學生都先點最上面那一條，到了紀錄頁沒看到那句話，5 位退回來，它已經不見了（7 位） */
 function coachSaid(date) {
@@ -14559,7 +14548,6 @@ function viewHome(root) {
   addKids(root, wrap);
   closeIdle();
   addKids(wrap, homeNews());
-  addKids(wrap, homeStudents());
   for (const l of logsByNewest().filter(x => x.status === 'active' && !noPlan(x))) {
     addKids(wrap, h('div', { class: 'banner' },
       h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
@@ -17380,24 +17368,24 @@ function viewTrain(root, logId) {
   root.addEventListener('click', onTap, true);
 
   function render() { if (log.status === 'done' || noPlan(log)) renderFinish(); else drawItem(); }   // 沒有課表的紀錄（Garmin 匯入的）不能接著做
+  /* 最上面一排，每一個畫面、直接開始和照課表都一樣：左上角「回到上一步」（正在做、沒有上一步的時候空著），中間第幾個動作，右上角「全部動作｜暫停或結束」。
+     左上角只給「回到上一步」（使用者 12-29）：同一個位置不要這一頁是停、下一頁是退回去。手機上一排只放按鈕，第幾個動作在動作名稱那一行的右邊（atMark） */
   function topBar(label) {
-    const wrapNow = cur().phase === 'wrap';
-    /* 直接開始：一行，兩邊各一顆一樣寬的按鈕，中間是第幾個動作；結束在「暫停或結束」裡面。
-       本來是兩行沒有框的字、左邊那個還有「回上一頁」的箭頭，新手測試裡沒按結束的人都沒注意到它 */
-    if (free) return h('div', { class: 'tr-top fr-top' }, B('btn-line tr-back', $t('暫停或結束'), stopAsk),
-      h('div', { class: 'tr-prog' }, label ? h('b', null, label) : null, watchChip(), B('btn-line', $t('全部動作'), openMenu)));
-    return h('div', { class: 'tr-top' },
-      h('a', { class: 'tr-back', href: '#/' }, icon('left'), h('span', null, $t('先停在這裡'))),
-      h('div', { class: 'tr-prog' },
-        label ? h('b', null, label) : null,
-        h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === log.cursor && wrapNow) ? ' done' : i === log.cursor ? ' cur' : x.skipped ? ' skip' : '') }))),
-        watchChip(), B('btn-ghost', $t('全部動作'), openMenu)), B('btn-ghost tr-end', $t('結束訓練'), endNow));
+    const it = cur(), wrapNow = it.phase === 'wrap';
+    return h('div', { class: 'tr-top' }, it.phase === 'set' && !it.follow ? null : backBtn('btn-line'),
+      h('div', { class: 'tr-prog' }, label ? h('b', null, label) : null,
+        free ? null : h('div', { class: 'tr-segs', 'aria-hidden': 'true' }, log.items.map((x, i) => h('div', { class: 'tr-seg' + (x.done || (i === log.cursor && wrapNow) ? ' done' : i === log.cursor ? ' cur' : x.skipped ? ' skip' : '') }))),
+        watchChip()),
+      h('div', { class: 'tr-ctl' }, B('btn-line', $t('全部動作'), openMenu), B('btn-line tr-stop', $t('暫停或結束'), stopAsk)));
   }
-  /* 直接開始：左上角「暫停或結束」先問，等一下繼續（回首頁）還是結束這次訓練。本來叫「先停在這裡」：新手測試裡要結束的 8 位沒有人按它 */
+  const atMark = () => h('span', { class: 'tr-at' }, where());
+  /* 「暫停或結束」先問：等一下繼續（回首頁）還是結束這次訓練；照課表的話寫還有幾個動作沒做，按了結束就不再問一次 */
   function stopAsk() {
-    const m = openModal({ title: $t('暫停或結束'), body: h('div', { class: 'fr-stop' },
-      B('btn-line btn-lg', $t('等一下繼續'), () => { m.close(); log.pausedAt = nowISO(); save(); location.hash = '#/'; }),
-      B('btn-primary btn-lg', $t('結束這次訓練'), () => { m.close(); leaveItem(cur(), () => finishSession(true)); })) });
+    const now = cur(), doing = now.phase === 'set' && !now.follow && now.setStartedAt && Date.now() - now.setStartedAt >= 5000;   // 做到一半的這一組會先算做完（endNow）
+    const left = free ? 0 : log.items.filter(i => !i.sets.length && !i.skipped && !i.actId && !(doing && i === now)).length;
+    const m = openModal({ title: $t('暫停或結束'), body: h('div', { class: 'stack' }, left ? h('p', null, $t('還有 {pendingN} 個動作沒做。', { pendingN: left })) : null, h('div', { class: 'fr-stop' },
+      B('btn-line btn-lg', $t('等一下繼續'), () => { m.close(); if (free) { log.pausedAt = nowISO(); save(); } location.hash = '#/'; }),
+      B('btn-primary btn-lg', $t('結束這次訓練'), () => { m.close(); endNow(true); }))) });
   }
   function drawItem() {
     const it = cur(), key = [log.cursor, it.phase, it.sets.length, (it.warmSets || []).length].join();
@@ -17612,7 +17600,7 @@ function viewTrain(root, logId) {
           h('div', { class: 'tr-head3' },
             h('div', { class: 'tr-kicker' + (nameless ? ' no' : '') }, kicker),
             h('h1', { class: 'tr-set' }, warmI >= 0 ? bigNum($t('熱身 {0}', { 0: warmI + 1 }), warmI + 1) : bigNum($t('第 {0} 組', { 0: n + 1 }), n + 1)),
-            free ? null : h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) })), doing ? null : backBtn('btn-line')),
+            free ? null : h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) })), nameless ? null : atMark()),
           h('div', { class: 'tr-targets' }, freeTargets ||
             [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null]),
@@ -17705,7 +17693,7 @@ function viewTrain(root, logId) {
         h('div', { class: 'tr-media' }, yp ? yp.el : null, fx ? h('div', { class: 'yt-under' }, ytGo('rlink', $t('到 YouTube 看'), fx.yt.id)) : null,
           p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null),
         h('div', { class: 'tr-panel' },
-          h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, $t('跟著影片做')), h('h1', { class: 'tr-set' }, $t('{min} 分鐘', { min })), h('div', { class: 'tr-of' }, it.name), backBtn('btn-line')),
+          h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, $t('跟著影片做')), h('h1', { class: 'tr-set' }, $t('{min} 分鐘', { min })), h('div', { class: 'tr-of' }, it.name), atMark()),
           h('div', { class: 'do-status' }, ' '), main,
           h('div', { class: 'tr-links' }, B('btn-ghost', $t('跳過這個'), skipItem))))));
     if (!modalStack.length) main.focus({ preventScroll: true });
@@ -17910,7 +17898,7 @@ function viewTrain(root, logId) {
     if (yp) yp.stop();
     restShort = !!c;
     if (free) { drawFreeRest(it, n); return; }
-    const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.name), backBtn('btn-line'));
+    const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.name), atMark());
     elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了', { n }));
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
@@ -17940,7 +17928,7 @@ function viewTrain(root, logId) {
     const c = clipOf(it) || (clip && clip.it === it && clip.n === n ? clip : null);
     /* 動作名稱旁邊一支筆：按了從動作清單挑（或自己打）。鏡頭猜到的話做完這一組就先填好；沒猜到寫「還沒有名稱」 */
     const nameRow = h('div', { class: 'fr-name' }, h('b', null, it.unnamed ? $t('還沒有名稱') : it.name),
-      h('button', { class: 'fr-edit', type: 'button', 'aria-label': $t('改動作名稱'), onclick: () => pickEx(it) }, icon('edit', 22, 2.4)), backBtn('btn-line'));
+      h('button', { class: 'fr-edit', type: 'button', 'aria-label': $t('改動作名稱'), onclick: () => pickEx(it) }, icon('edit', 22, 2.4)), atMark());
     elRestTitle = h('div', { class: 'rest-title' }, $t('第 {n} 組做完了', { n }));
     elRestNum = h('h1', { class: 'rest-num', role: 'timer' }, '');
     elRestBar = h('div');
@@ -17990,7 +17978,7 @@ function viewTrain(root, logId) {
     /* 還有下一個動作：先休息（這個動作的組間休息），倒數完直接開始下一個動作的第一組；按大按鈕就不等了 */
     const resting = nxt >= 0 && it.restEndsAt > Date.now() && !log.items[nxt].follow;
     if (resting) { elRestNum = h('b', { role: 'timer' }, ''); elRestBar = h('div'); }
-    const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary, backBtn('btn-line')),
+    const top = h('div', { class: 'rs-top' }, h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, it.name), h('h1', { class: 'rs-done-h' }, $t('做完了')), summary, atMark()),
       resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, restAdj(it, -15), restAdj(it, 15), h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
     /* 後面還有動作：「下一個動作」旁邊放一樣寬的「結束訓練」。新手測試裡做完兩組想收工的人，12 位有 6 位看到「做完了」就停在這一頁，紀錄一直是進行中 */
     const row = nxt >= 0 && !free ? h('div', { class: 'rs-row wr-two' }, big, h('button', { class: 'big-btn line', type: 'button', onclick: endNow, 'data-end': '' }, $t('結束訓練'))) : big;
@@ -17999,7 +17987,7 @@ function viewTrain(root, logId) {
     let media;
     if (c) media = clipMedia(it, c);
     else { if (!vp) { vp = VideoPanel(exOf(it), { simple: true }); vpFor = it; } else vp.refresh(); media = h('div', { class: 'tr-media' }, vp.el); }
-    setKids(root, h('div', { class: 'tr' }, topBar($t('{0}　{name}', { 0: where(), name: it.name })), h('div', { class: 'tr-split' }, media, panel)));
+    setKids(root, h('div', { class: 'tr' }, topBar(where()), h('div', { class: 'tr-split' }, media, panel)));
     drawSummary();
     if (!modalStack.length) big.focus({ preventScroll: true });
   }
@@ -18165,13 +18153,13 @@ function viewTrain(root, logId) {
     back.push(stepNow()); log.cursor = i; cur().skipped = false; save(); drawItem(); window.scrollTo(0, 0);
   }
   /* 上面那一排的「結束訓練」：做到一半按的話，這一組先算做完（按錯了、5 秒內的不算），到完成頁還可以改 */
-  function endNow() {
+  function endNow(asked) {   // asked === true：已經問過了
     const it = cur();
     if (it.phase === 'set' && !it.follow) {
       if (it.setStartedAt && Date.now() - it.setStartedAt >= 5000) finishSet(); else cancelSet();
       if (!S.logs.has(log.id) || !log.items.length) return;   // 直接開始、一組都沒做：這一次已經取消了
     }
-    if (free) leaveItem(cur(), () => finishSession(true)); else finishSession(false);
+    if (free) leaveItem(cur(), () => finishSession(true)); else finishSession(asked === true);
   }
   async function finishSession(auto, st = stepNow()) {   // st：結束之前的樣子（跳過、下一個動作接著結束的，是按那一下之前）
     if (log.items.some(i => i.phase === 'set')) { toast($t('請先按「做完這一組」'), 'err'); return; }

@@ -107,7 +107,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
   check('B12 直接開始: the rest screen has "回到上一步"; it goes back into the set', r.phase === 'rest' && r.back === 1 && r.over === 0, r);
   r = await ev(async () => { const a = await __back(); await __big(); await __big(); const nx = __st(); const c = await __link('按錯了，取消這一組'); const d = await __back(); return [a, nx, c, d]; });
   check('B13 直接開始: "換下一個動作" by mistake: cancel brings back the rest of the one before, and back again resumes its set', r[0].phase === 'set' && eq(r[1].sets, [1, 0]) && eq(r[2].sets, [1]) && r[2].phase === 'rest' && r[3].phase === 'set' && eq(r[3].sets, [0]), r);
-  r = await ev(async () => { await __big(); document.querySelector('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.click($t('結束這次訓練'), __t.modal()); await __t.frames(3); const a = __st(); const pl = __it().planned; const b = await __back(); return [a, pl, b, !!__it().planned, __log().items.length]; });
+  r = await ev(async () => { await __big(); document.querySelector('#main .tr-stop').click(); await __t.until(() => __t.modal(), 3000); await __t.click($t('結束這次訓練'), __t.modal()); await __t.frames(3); const a = __st(); const pl = __it().planned; const b = await __back(); return [a, pl, b, !!__it().planned, __log().items.length]; });
   check('B14 直接開始: ended by mistake: back to the rest, and the training can go on', r[0].status === 'done' && r[1] === null && r[2].status === 'active' && r[2].phase === 'rest' && r[3] && r[4] === 1, r);
 
   // ---------- 4. 離開過訓練畫面再回來：走過的步不記得了，照紀錄退 ----------
@@ -132,9 +132,25 @@ const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
   r = [await tap(1)]; await sleep(700); r.push(await tap(1));
   check('B18 a second tap right after "開始第 1 組" does not finish the set; one after a moment does', r[0].phase === 'set' && r[1].phase === 'wrap' && eq(r[1].sets, [2, 1]), r);
 
-  await p.size(390, 844);
-  r = await ev(async () => { await __t.frames(2); const k = document.querySelector('#main .tr-kicker').getBoundingClientRect(), t = document.querySelector('#main .tr-back1').getBoundingClientRect(); return { ...__st(), row: Math.abs((k.top + k.bottom) / 2 - (t.top + t.bottom) / 2) < 4, right: Math.round(innerWidth - t.right) }; });
-  check('B19 390, "做完了": the button sits beside the name of the exercise, at the right edge; nothing sticks out', r.over === 0 && r.back === 1 && r.row && r.right > 0 && r.right < 30, r);
+  // ---------- 6. 按鈕的位置：每一頁都在左上角同一個地方；正在做的時候沒有，那個角落空著（使用者 12-29） ----------
+  {
+    const o = {}, at = () => { const b = document.querySelector('#main .tr-back1'), r = b && b.getBoundingClientRect(), el = document.elementFromPoint(r ? r.left + r.width / 2 : 60, r ? r.top + r.height / 2 : 26); const s = __st();
+      return { phase: s.phase, n: s.back, box: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null, hit: r ? b.contains(el) : !(el && el.closest('button, a')), over: s.over }; };
+    for (const [w, hh] of [[390, 664], [1280, 800]]) {
+      await p.size(w, hh); const pos = () => ev(async f => { await __t.frames(2); return new Function('return (' + f + ')()')(); }, String(at)), a = [];
+      await ev(async () => { for (const l of [...S.logs.values()].filter(l => l.status === 'active')) await endLog(l, nowISO()); location.hash = '#/'; await __t.sleep(200); });
+      await start(0); await ev(() => __big()); a.push(await pos());
+      await ev(() => __big()); a.push(await pos());
+      await ev(() => __link('剩下的不做了，結束這個動作')); a.push(await pos());
+      await ev(() => __big()); a.push(await pos());
+      await ev(async () => { await endLog(__log(), nowISO()); location.hash = '#/'; await __t.sleep(200); startFree(); await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2); __id = [...S.logs.values()].find(l => l.status === 'active' && l.free).id; }); a.push(await pos());
+      await ev(() => __big()); a.push(await pos());
+      await ev(async () => { await endLog(__log(), nowISO()); location.hash = '#/'; await __t.sleep(200); });
+      o[w] = a;
+    }
+    const good = a => eq(a.map(x => x.phase), ['set', 'rest', 'wrap', 'ready', 'set', 'rest']) && eq(a.map(x => x.n), [0, 1, 1, 1, 0, 1]) && a.every(x => x.hit && x.over === 0) && [2, 3, 5].every(i => Math.abs(a[i].box[0] - a[1].box[0]) <= 1 && Math.abs(a[i].box[1] - a[1].box[1]) <= 1 && a[i].box[2] === a[1].box[2]) && a[1].box[0] < 50 && a[1].box[1] < 20;
+    check('B19 phone and laptop: on every page (rest, "做完了", the next exercise, the rest of 直接開始) the button is in the same spot in the top left corner; during a set that corner is empty', good(o[390]) && good(o[1280]), o);
+  }
   check('B20 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await p.close();

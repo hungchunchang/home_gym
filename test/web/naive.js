@@ -1,5 +1,5 @@
 // 新手測試找到的地方（12-23）：貼一行一個動作的課表就讀得進來、空白課表真的是空白、挑動作先列最像的、換動作、
-// 手機的大按鈕一直在畫面最下面、訓練畫面看得到「結束訓練」、提早結束寫「今天做了 N 組」、完成頁改得到、改了寫「已儲存」。
+// 手機的大按鈕一直在畫面最下面、訓練畫面看得到「暫停或結束」、提早結束寫「今天做了 N 組」、完成頁改得到、改了寫「已儲存」。
 // 第二輪（12-28）：換動作先列相近的、新的空白課表直接開挑動作的清單、首頁的「直接開始」是按鈕、一個動作做完那一頁有「結束訓練」。
 // 重測之後（12-28）：換動作一樣像的先列簡單的、編輯課表動作排最前面、完成頁的四個數字一排、「錄心得」。
 // 只開本機的網頁（沒有登入、沒有後端）；課表是編的；瀏覽器是靜音的無頭 Chrome。
@@ -58,20 +58,20 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
 
   /* ---------- D 訓練畫面（手機） ---------- */
   await P.size(390, 844);
-  const bar = () => P.ev(() => { const b = document.querySelector('.tr .big-btn').getBoundingClientRect(), e = [...document.querySelectorAll('.tr-end')].find(x => x.getClientRects().length); window.scrollTo(0, 9999); const c = document.querySelector('.tr .big-btn').getBoundingClientRect(); window.scrollTo(0, 0); return { bottom: innerHeight - b.bottom, still: Math.abs(c.top - b.top) < 1, w: b.width, end: e && e.textContent, over: document.documentElement.scrollWidth - innerWidth }; });
+  const bar = () => P.ev(() => { const b = document.querySelector('.tr .big-btn').getBoundingClientRect(), e = [...document.querySelectorAll('.tr-stop')].find(x => x.getClientRects().length); window.scrollTo(0, 9999); const c = document.querySelector('.tr .big-btn').getBoundingClientRect(); window.scrollTo(0, 0); return { bottom: innerHeight - b.bottom, still: Math.abs(c.top - b.top) < 1, w: b.width, end: e && e.textContent, over: document.documentElement.scrollWidth - innerWidth }; });
   await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .big-btn'));
     await __t.until(() => !document.querySelector('.tr.cam'), 8000); await __t.idle(200); }, id);   // 這個瀏覽器沒有鏡頭：等它試完、換回沒有鏡頭的排法再量（機器慢的時候會晚一點）
-  const okBar = b => b.bottom >= 0 && b.bottom < 40 && b.still && b.end === '結束訓練' && b.over <= 0;
+  const okBar = b => b.bottom >= 0 && b.bottom < 40 && b.still && b.end === '暫停或結束' && b.over <= 0;
   r = [await bar()]; await P.ev(async () => { document.querySelector('.tr .big-btn').click(); await __t.idle(200); }); r.push(await bar());
   await P.ev(async () => { document.querySelector('.tr .big-btn').click(); await __t.idle(200); }); r.push(await bar());
-  check('D1 390: the main button stays at the bottom of the screen before, during and after a set (scrolling does not move it), and 結束訓練 is always there', r.every(okBar), r);
+  check('D1 390: the main button stays at the bottom of the screen before, during and after a set (scrolling does not move it), and 暫停或結束 is always there', r.every(okBar), r);
   await P.shot(path.join(OUT, 'rest-390.png'));
-  r = await P.ev(async () => { document.querySelector('.tr-end').click(); await __t.until(() => __t.modal()); const t = __t.modal().textContent; await __t.click('結束訓練', __t.modal()); await __t.until(() => document.querySelector('.fin-h')); await __t.frames(2); return { t, h1: document.querySelector('#main h1').textContent }; });
+  r = await P.ev(async () => { document.querySelector('.tr-stop').click(); await __t.until(() => __t.modal()); const t = __t.modal().textContent; await __t.click('結束這次訓練', __t.modal()); await __t.until(() => document.querySelector('.fin-h')); await __t.frames(2); return { t, h1: document.querySelector('#main h1').textContent }; });
   const fin = await P.ev(() => { const ts = [...document.querySelectorAll('.fin-tiles .home-tile')], b = [...document.querySelectorAll('.nt-refl2 .btn')]; return { tiles: ts.map(t => [t.querySelector('b').textContent, t.querySelector('span').textContent]), rows: new Set(ts.map(t => Math.round(t.getBoundingClientRect().top))).size, cut: ts.some(t => t.scrollWidth > t.clientWidth + 1),
     list: Math.round(document.querySelector('.fin-row').getBoundingClientRect().bottom), H: innerHeight, refl: b.map(x => x.textContent), w: b.map(x => Math.round(x.getBoundingClientRect().width)), over: document.documentElement.scrollWidth - innerWidth }; });
   check('D2b 390: on the finish page the four numbers are one row of small boxes, so 今天做了什麼 is on the first screen; the reflection buttons say 錄心得 and 只錄聲音, the same width', eq(fin.tiles.slice(1), [['1/ 5', '完成的動作'], ['1', '總組數'], ['0', '影片和筆記']]) && fin.tiles[0][1] === '訓練時間' && fin.rows === 1 && !fin.cut && fin.list < fin.H && eq(fin.refl, ['錄心得', '只錄聲音']) && fin.w[0] === fin.w[1] && fin.over <= 0, fin);
   await P.shot(path.join(OUT, 'finish-390.png'));
-  check('D2 結束訓練 asks once (four exercises left) and lands on the finish page, which says what was done, not that it is complete', /還有 4 個動作沒做/.test(r.t) && r.h1 === '今天做了 1 組，辛苦了！', r);
+  check('D2 暫停或結束 asks once (four exercises left), and 結束這次訓練 there lands on the finish page, which says what was done, not that it is complete', /還有 4 個動作沒做/.test(r.t) && r.h1 === '今天做了 1 組，辛苦了！', r);
   r = await P.ev(async () => { await __t.click('修改', document.querySelector('.fin-h')); const m = __t.modal(); m.querySelector('.st-btn').click(); await __t.frames(2); const mark = m.querySelector('.saved-mark').textContent; await __t.click('好了', m); await __t.frames(2); const l = S.logs.get(location.hash.split('/')[2]); return { mark, reps: l.items[0].sets[0].reps, page: document.querySelector('.fin-row').textContent, bad: location.hash }; });
   check('D3 修改 on the finish page changes the set, says 已儲存, and the page shows the new number', r.mark === '已儲存' && r.reps === 9 && /9 下/.test(r.page), r);
   r = await P.ev(async () => { await __t.go('#/stats'); await __t.idle(300); const h = document.querySelector('#main .rbig, #main h1').textContent, t = document.querySelector('#main').textContent; const b = [...document.querySelectorAll('.rpanel .rlink')].find(x => x.textContent.trim() === '修改'); b.click(); await __t.until(() => document.querySelector('.rdetail .set-row'), 2000); await __t.idle(600); const y = document.querySelector('.rdetail .log-item').getBoundingClientRect().top; return { h, sum: /今天做了 1 組/.test(t), y, vh: innerHeight }; });   // 捲到那個動作那一格

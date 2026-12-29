@@ -1,7 +1,7 @@
 // 教練幫學生記訓練（D48）：接本機的後端（server/dev.mjs，暫存的資料庫），帳號和資料都是假的；瀏覽器是靜音的。
 // 王教練看還沒有紀錄的學生阿寶：「幫阿寶記訓練」，用自己的課表記一筆（拿掉一個動作、改組數），一起記給小美；
 // 阿寶、小美同步之後自己的紀錄裡就有，標「王教練記的」，動作庫多了沒有的動作；教練「改我記的」改數字、刪掉，學生那邊跟著變。
-// 最後：學生今天練過，教練的首頁就有「今天練過的學生」，點名字看他的紀錄。
+// 最後：學生今天練過，教練「社群」的教室那一段就有「今天練過的學生」，點名字看他的紀錄（首頁不放）。
 const { open } = require('./lib/cdp.js'); const { backend, front } = require('./lib/env.js');
 const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = prepare(); const OUT = outDir('cf_coachlog');
 const PORT = +(process.env.CF_PORT || 9681), SITE = DEPLOY_DIR;
@@ -98,19 +98,21 @@ const HELP = () => {
   r = await mine(S);
   check('CL9 it is gone from 阿寶\'s records too; 小美\'s stays', !r.log && r.n === 0 && (await mine(M)).n === 1, r);
 
-  // ---------- 4 教練的首頁：今天練過的學生 ----------
-  const strip = () => { const e = document.querySelector('#main .home-stu'); return e ? { l: e.querySelector('.rwho-l').textContent, who: [...e.querySelectorAll('.rwho-b')].map(b => b.textContent), top: e.getBoundingClientRect().top < document.querySelector('#main .btn-start, #main .empty').getBoundingClientRect().top } : null; };
-  r = await C.ev(async f => { statsState.who = null; await cloudPeople(); await __t.go('#/'); await __t.quiet(); return new Function('return (' + f + ')()')(); }, String(strip));
-  check('CL10 nobody trained today: nothing extra on the coach\'s home page', r === null, r);
+  // ---------- 4 教練的「社群」：今天練過的學生（首頁不放，使用者 12-29） ----------
+  const strip = () => { const e = document.querySelector('#main .soc-rooms .soc-today'), c = document.querySelector('#main .soc-rooms .room-grid'); return e ? { l: e.querySelector('.rwho-l').textContent, who: [...e.querySelectorAll('.rwho-b')].map(b => b.textContent), above: !!c && e.getBoundingClientRect().bottom < c.getBoundingClientRect().top } : null; };
+  r = await C.ev(async f => { statsState.who = null; await cloudPeople(); await __t.go('#/social'); await __t.quiet(); return { rooms: !!document.querySelector('#main .soc-rooms .room-grid'), row: new Function('return (' + f + ')()')() }; }, String(strip));
+  check('CL10 nobody trained today: nothing extra on the coach\'s community page', r.rooms && r.row === null, r);
   await M.ev(async () => { const at = nowISO(), l = { id: 'mei-today', date: ymd(), planId: null, sessionId: null, sessionTitle: '直接開始', free: true, startedAt: at, endedAt: at, status: 'done', note: '',
     items: [{ exerciseId: 'mei-sq', name: '椅子深蹲', planned: { sets: 1, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' }, sets: [{ reps: 10, durationSec: null, weightKg: null, warm: false, at }], videoIds: [], note: '', done: true }] };
     S.logs.set(l.id, l); await persist('logs', l); await cloudSync(); await cloudProfile(); await __settle(); });
-  r = await C.ev(async f => { cloud.peopleAt = 1; await __t.go('#/library'); await __t.go('#/'); await __t.until(() => document.querySelector('#main .home-stu'), 15000); return new Function('return (' + f + ')()')(); }, String(strip));
-  check('CL11 小美 trained today: the home page finds out by itself and lists her (not 阿寶) above the buttons of the day', r && r.l === '今天練過的學生' && r.who.join('|') === '小美' && r.top, r);
-  r = await C.ev(async () => { document.querySelector('#main .home-stu .rwho-b').click(); await __t.until(() => location.hash === '#/stats' && document.querySelector('#main .rbig'), 15000); await __t.quiet(); return { who: statsState.who, h: __head().title }; });
+  r = await C.ev(async f => { cloud.peopleAt = 1; await __t.go('#/library'); await __t.go('#/social'); await __t.until(() => document.querySelector('#main .soc-today'), 15000); return new Function('return (' + f + ')()')(); }, String(strip));
+  check('CL11 小美 trained today: the community page finds out by itself and lists her (not 阿寶) above the class cards', r && r.l === '今天練過的學生' && r.who.join('|') === '小美' && r.above, r);
+  r = await C.ev(async () => { await __t.go('#/'); await __t.quiet(); return { day: !!document.querySelector('#main .btn-start, #main .empty'), txt: /今天練過/.test(document.querySelector('#main').textContent) }; });
+  check('CL11b the coach\'s home page does not have this row', r.day && !r.txt, r);
+  r = await C.ev(async () => { await __t.go('#/social'); document.querySelector('#main .soc-today .rwho-b').click(); await __t.until(() => location.hash === '#/stats' && document.querySelector('#main .rbig'), 15000); await __t.quiet(); return { who: statsState.who, h: __head().title }; });
   check('CL12 pressing her name opens her records of today (read again: the copy from before the workout is not used)', r.who === uidM && r.h === '今天做完了', r);
-  r = await S.ev(async f => { await cloudPeople(); await __t.go('#/'); await __t.quiet(); return new Function('return (' + f + ')()')(); }, String(strip));
-  check('CL13 a student does not get this row', r === null, r);
+  r = await S.ev(async f => { await cloudPeople(); await __t.go('#/social'); await __t.quiet(); return { rooms: !!document.querySelector('#main .soc-rooms .room-grid'), row: new Function('return (' + f + ')()')() }; }, String(strip));
+  check('CL13 a student does not get this row', r.rooms && r.row === null, r);
 
   for (const [p, n] of [[C, 'coach'], [S, 'student']]) await p.shot(`${OUT}/${n}.png`);
   const errs = [...C.errs, ...S.errs, ...M.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));
