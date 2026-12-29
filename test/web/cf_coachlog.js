@@ -1,7 +1,8 @@
 // 教練幫學生記訓練（D48）：接本機的後端（server/dev.mjs，暫存的資料庫），帳號和資料都是假的；瀏覽器是靜音的。
 // 王教練看還沒有紀錄的學生阿寶：「幫阿寶記訓練」，用自己的課表記一筆（拿掉一個動作、改組數），一起記給小美；
 // 阿寶、小美同步之後自己的紀錄裡就有，標「王教練記的」，動作庫多了沒有的動作；教練「改我記的」改數字、刪掉，學生那邊跟著變。
-// 最後：學生今天練過，教練「社群」的教室那一段就有「今天練過的學生」，點名字看他的紀錄（首頁不放）。
+// 學生今天練過，教練「社群」的教室那一段就有「今天練過的學生」，點名字看他的紀錄（首頁不放）。
+// 最後：教練自己首頁的「新增紀錄」和「排到日期」先選是誰的（我自己、每一位學生），按鈕寫著記給誰；沒有教學生的人沒有這一排。
 const { open } = require('./lib/cdp.js'); const { backend, front } = require('./lib/env.js');
 const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = prepare(); const OUT = outDir('cf_coachlog');
 const PORT = +(process.env.CF_PORT || 9681), SITE = DEPLOY_DIR;
@@ -114,6 +115,46 @@ const HELP = () => {
   check('CL12 pressing her name opens her records of today (read again: the copy from before the workout is not used)', r.who === uidM && r.h === '今天做完了', r);
   r = await S.ev(async f => { await cloudPeople(); await __t.go('#/social'); await __t.quiet(); return { rooms: !!document.querySelector('#main .soc-rooms .room-grid'), row: new Function('return (' + f + ')()')() }; }, String(strip));
   check('CL13 a student does not get this row', r.rooms && r.row === null, r);
+
+  // ---------- 5 教練自己的「新增紀錄」「排到日期」：先選是誰的（新手測試第三十七輪：8 位教練都記進自己的紀錄，還以為記給學生了） ----------
+  await C.ev(() => {
+    window.__who = () => [...__t.modal().querySelectorAll('.who-f .rwho-b')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : ''));
+    window.__foot = () => [...__t.modal().querySelectorAll('.modal-foot button')].map(b => b.textContent);
+    window.__pick = async n => { [...__t.modal().querySelectorAll('.who-f .rwho-b')].find(b => b.textContent === n).click(); await __t.sleep(50); };
+    window.__add = async () => { statsState.who = null; await __t.go('#/'); await __t.quiet(); await __t.click('新增紀錄'); await __t.until(() => __t.modal() && __t.modal().querySelector('.cl-list')); await __t.frames(2); return __t.modal(); };
+    window.__date = (m, d) => { const i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); };
+  });
+  r = await C.ev(async () => {
+    const m = await __add(), had = m.querySelector('.cl-had'), o = { label: m.querySelector('.who-f label').textContent, who: __who(), foot: __foot(), had: had.hidden };
+    await __pick('小美'); await __t.until(() => !had.hidden, 8000); Object.assign(o, { who2: __who(), foot2: __foot(), had2: had.textContent });
+    const bs = [...m.querySelectorAll('.modal-foot button')].map(b => b.getBoundingClientRect()); o.eq = Math.abs(bs[0].width - bs[1].width) < 1;
+    await __pick('我自己'); Object.assign(o, { foot3: __foot()[1], had3: had.hidden }); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return o; });
+  check('CL14 新增紀錄 on the coach\'s own page first asks whose record: 我自己 (chosen) or one of the students; the button says for whom, and what is already recorded that day is that person\'s',
+    r.label === '誰的紀錄' && r.who.join('|') === '我自己*|小美|阿寶' && r.foot.join('|') === '取消|記給自己（3 個動作）' && r.had && r.who2.join('|') === '我自己|小美*|阿寶' && r.foot2[1] === '記給小美（3 個動作）' && r.had2 === '這一天已經記了：椅子深蹲 1 組' && r.eq && r.foot3 === '記給自己（3 個動作）' && r.had3, r);
+  r = await C.ev(async d => {
+    const n = S.logs.size, m = await __add(); await __pick('小美'); await __t.sleep(400); __date(m, d); await __t.click(__foot()[1], m); await __t.sleep(200); const o = { dup: __toasts[__toasts.length - 1], open: __t.modal() === m };
+    const d2 = ymd(addDays(parseYmd(d), -1)); __date(m, d2); [...m.querySelectorAll('.cl-it')].slice(1).forEach(x => x.querySelector('.cl-nm input').click()); o.ok = __foot()[1]; await __t.click(o.ok, m); await __t.until(() => !__t.modal(), 15000); await __t.until(() => location.hash === '#/stats' && document.querySelector('#main .rdone-it'), 8000); await __t.quiet();
+    Object.assign(o, { toast: __toasts[__toasts.length - 1], own: S.logs.size - n, who: statsState.who, day: statsState.day === d2, head: __head(), balls: [...document.querySelectorAll('#main .rdone-it')].map(b => b.innerText.replace(/\s+/g, ' ').trim()) });
+    history.back(); await __t.until(() => location.hash === '#/' || !location.hash, 5000); o.back = location.hash; return o; }, DAY);
+  check('CL15 recorded for 小美: refused when she already has that workout on that day; otherwise it goes into her records (none into the coach\'s own), says so, and opens her page on that day; Back returns to the coach\'s own page',
+    /已經有這次訓練的紀錄了/.test(r.dup) && r.open && r.ok === '記給小美（1 個動作）' && r.toast === '已記給 小美' && r.own === 0 && r.who === uidM && r.day && r.head.title === '前天有運動' && r.head.badges.join() === '王教練記的' && r.balls.join() === '椅子深蹲 3 組 × 10 下' && /^#?\/?$/.test(r.back), r);
+  r = await C.ev(async d => {
+    const m = await __add(), sel = m.querySelector('select'); await __pick('阿寶'); __date(m, d); sel.value = ''; sel.dispatchEvent(new Event('change')); const o = { none: __foot()[1] };
+    await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); [...__t.modal().querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === '椅子深蹲').click(); await __t.click('都選好了（1 個）', __t.modal()); await __t.until(() => __t.modal() === m && m.querySelector('.cl-it'));
+    const n = m.querySelectorAll('.cl-it input[type=number]'); n[0].value = '2'; n[1].value = '15'; o.ok = __foot()[1]; await __t.click(o.ok, m); await __t.until(() => !__t.modal(), 15000); await __t.until(() => location.hash === '#/stats' && document.querySelector('#main .rdone-it'), 8000); await __t.quiet(); return { ...o, btns: __head().btns }; }, DAY);
+  const free = await S.ev(async d => { await __sync(); const l = [...S.logs.values()].find(x => x.coach && x.date === d); await __day(null, d); return l ? { plan: l.planId, title: l.sessionTitle, planned: l.items[0].planned, sets: l.items[0].sets.map(x => x.reps), n: l.items.length, head: __head(), balls: [...document.querySelectorAll('#main .rdone-it')].map(b => b.innerText.replace(/\s+/g, ' ').trim()) } : null; }, DAY);
+  check('CL16 without a plan (不照課表) works for a student too: one exercise, 2 sets of 15; 阿寶 has it after syncing, marked 王教練記的; nothing to assign again, the coach can still edit it',
+    r.none === '記給阿寶' && r.ok === '記給阿寶（1 個動作）' && r.btns.join('|') === '幫阿寶記訓練|改我記的|做成阿寶的當日影片' && free && free.plan === null && free.title === '訓練' && free.planned === null && free.sets.join() === '15,15' && free.n === 1 && free.head.badges.join() === '王教練記的' && free.balls.join() === '椅子深蹲 2 組 × 15 下', { r, free });
+  r = await S.ev(async () => { await __t.go('#/'); await __t.quiet(); await __t.click('新增紀錄'); await __t.until(() => __t.modal() && __t.modal().querySelector('.cl-list')); await __t.frames(2); const m = __t.modal(), o = { who: !!m.querySelector('.who-f'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) }; m.querySelector('.modal-x').click(); return o; });
+  check('CL17 someone who teaches nobody does not get this row, and the button stays as it was', !r.who && r.foot.join('|') === '取消|記下來', r);
+  r = await C.ev(async () => {
+    const p = S.plans.get('cl-plan'), n = S.schedule.size; openAssign(p, null, () => {}); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(), o = { h: m.querySelector('h2').textContent, label: m.querySelector('.who-f label').textContent, who: __who(), foot: __foot() };
+    const d = ymd(addDays(new Date(), 3)); __date(m, d); await __pick('阿寶'); await __t.until(() => __t.modal() && __t.modal() !== m); await __t.frames(2); const a = __t.modal();
+    Object.assign(o, { h2: a.querySelector('h2').textContent, sel: a.querySelector('select').selectedOptions[0].textContent, tick: [...a.querySelectorAll('.asg-who label')].map(l => l.textContent + (l.querySelector('input').checked ? '*' : '')), day: a.querySelector('input[type=date]').value === d, foot2: __foot() });
+    await __t.click('指派', a); await __t.until(() => !__t.modal(), 15000); o.toast = __toasts[__toasts.length - 1]; o.mine = S.schedule.size - n; return o; });
+  const got = await S.ev(async () => { await __sync(); const d = ymd(addDays(new Date(), 3)), e = S.schedule.get(d), p = e && S.plans.get(e.planId); return p ? { t: p.title, from: p.from && p.from.name } : null; });
+  check('CL18 排到日期 asks for whom as well (排給自己 on the button); choosing a student goes on to 指派課表 with that plan, only that student and the chosen day filled in, and it lands on the student\'s calendar, not the coach\'s',
+    r.h === '排到日期｜老人家週六課' && r.label === '排給誰' && r.who.join('|') === '我自己*|小美|阿寶' && r.foot.join('|') === '關閉|排給自己' && r.h2 === '指派課表' && r.sel === '老人家週六課' && r.tick.slice().sort().join('|') === ['小美', '阿寶*'].sort().join('|') && r.day && r.foot2.join('|') === '取消|指派' && /^已指派給 阿寶，排在 /.test(r.toast) && r.mine === 0 && got && got.t === '老人家週六課' && got.from === '王教練', { r, got });
 
   for (const [p, n] of [[C, 'coach'], [S, 'student']]) await p.shot(`${OUT}/${n}.png`);
   const errs = [...C.errs, ...S.errs, ...M.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));

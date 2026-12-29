@@ -90,6 +90,23 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
     sel.value = 'o:ra-plan'; sel.dispatchEvent(new Event('change')); await __t.frames(2); out.who2 = [...m.querySelectorAll('.asg-who label')].map(l => [l.textContent, l.querySelector('input').disabled]); m.querySelector('.modal-x, [aria-label="關閉"]') ? m.querySelector('.modal-x, [aria-label="關閉"]').click() : modalStack[modalStack.length - 1].close(); await __t.frames(2); return out; });
   check('R8 the card\'s 指派課表: my plan first, 阿寶\'s listed too; picking his locks it to him', r.val === 'm:ra-cplan' && r.groups.join('|') === '阿寶的課表|我的課表' && JSON.stringify(r.who) === '[["阿寶",true,false]]' && JSON.stringify(r.who2) === '[["阿寶",true]]', r);
 
+  // ---------- R9 教練自己排的課表（只有一次、預設叫「訓練」）：學生首頁的大字是課表的名稱，旁邊寫是誰指派的 ----------
+  await C.ev(async u => {
+    const plan = { id: 'ra-own', title: '阿寶今天在家練', weekOf: ymd(mondayOf(new Date())), importedAt: nowISO(), sessions: [{ id: 's1', title: '訓練', day: '', items: [{ exerciseId: 'ra-c-sq', sets: 2, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' }] }] };
+    S.plans.set(plan.id, plan); await persist('plans', plan); await cloudPeople(); await cloudAssign(cloud.rooms.find(x => x.coach === cloud.user.uid), [u], plan, [[ymd(), 0]]); await __settle();
+  }, uidS);
+  const home = () => S.ev(async () => { await __t.go('#/plans'); await __t.go('#/'); await __t.until(() => document.querySelector('#main .home-title')); await __t.frames(2);
+    return { h1: document.querySelector('.home h1').textContent, meta: [...document.querySelector('.home-meta').childNodes].map(x => x.textContent) }; });
+  await S.ev(async t => { await cloudInbox(); await __settle(); await __t.until(() => trainingOn(t), 8000); }, TODAY);
+  r = await home();
+  check('R9 a plan the coach put together by hand: the student\'s home shows the plan\'s name (not just 訓練) and who gave it', r.h1 === '阿寶今天在家練' && /^1 個動作，大約 \d+ 分鐘$/.test(r.meta[0]) && r.meta[1] === '王教練指派', r);
+  await S.shot(`${OUT}/home-given.png`);
+  r = await C.ev(async () => { cloud.planPeek.clear(); await __t.go('#/plans'); await __t.go('#/rooms/r1'); await __t.until(() => document.querySelector('#main .fam-plan b'), 15000); await __t.frames(2); return __cards(); });
+  check('R10 the coach\'s card says that name once', JSON.stringify(r) === JSON.stringify([['阿寶', ['今天：阿寶今天在家練']]]), r);
+  await S.ev(async t => { const p = trainingOn(t).plan; p.title = weekTitle(p.weekOf); await persist('plans', p); }, TODAY);
+  r = await home();
+  check('R11 the plan still has its ready-made name too: the heading stays 訓練', r.h1 === '訓練' && /這一週的課表・1 個動作，大約 \d+ 分鐘$/.test(r.meta[0]) && r.meta[1] === '王教練指派', r);
+
   const errs = [...C.errs, ...S.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));
   check('Z no unexpected errors in any page', errs.length === 0, errs);
   console.log(`\n${pass}/${pass + fail} checks passed`);

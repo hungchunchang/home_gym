@@ -179,6 +179,12 @@ const J = JSON.stringify;
     return { ready, rn, doing, set: __it().sets[0].weightKg, plan: __it().planned.weightKg, left: l.items.some(x => 'kg' in x), pl: pl.sessions[0].items[0].weightKg }; });
   check('K3 a planned exercise with a weight: the same button before starting; it changes what was done, not the plan', r.ready === '重量7.5公斤' && r.doing === '重量9公斤' && r.set === 9 && r.plan === 7.5 && r.pl === 7.5 && !r.left, r);
 
+  // ---------- 4. 修改開著就去了別頁，再從說明頁的「看紀錄」過來：是看的，不是改到一半的那一格（第三十七輪有一位因此沒看到教練的話） ----------
+  r = await ev(async () => { const q = s => document.querySelector(s); __end(); await __t.sleep(100); const m0 = __t.modal(); if (m0) { m0.querySelector('.modal-x').click(); await __t.sleep(200); }
+    const l = [...S.logs.values()].filter(x => x.status === 'done' && logHasWork(x)).pop(); location.hash = '#/plans'; await __t.sleep(200); goEditDay(l.date); await __t.until(() => q('#main .rdetail .logcard'), 5000); const o = { form: !!q('#main .rdetail') };
+    location.hash = '#/about'; await __t.until(() => q('#main a[href="#/stats"]'), 5000); await __t.sleep(200); q('#main a[href="#/stats"]').click(); await __t.until(() => location.hash === '#/stats' && q('#main .rbig'), 5000); await __t.sleep(200); return { ...o, after: !!q('#main .rdetail'), day: statsState.day }; });
+  check('K4 leaving the records page with 修改 open and coming back by 看紀錄 on the help page shows today\'s records, not the form', r.form && !r.after && r.day === null, r);
+
   check('Z no errors on the page', !p.errs.length, p.errs.slice(0, 3));
   await p.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

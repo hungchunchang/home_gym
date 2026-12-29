@@ -113,6 +113,16 @@ const SETUP = async () => {
     const lines = document.querySelectorAll('.plan-days').length, bad = []; for (const s of document.querySelectorAll('.plan-days .nowrap')) if (s.getClientRects().length !== 1 || !/^\d/.test(s.textContent)) bad.push(s.textContent); return { lines, head: document.querySelectorAll('.page-head .plan-days').length, bad, n: document.querySelectorAll('.plan-days .nowrap').length, wide: document.documentElement.scrollWidth <= innerWidth }; });
   check('G1 the comma stays with the day before it, on the same line; a plan with one workout lists its days once', r.head === 0 && r.lines >= 1 && r.n > 4 && !r.bad.length && r.wide, r);
 
+
+  /* ---------- I 球下面那一行：做了幾下，不用點進去 ---------- */
+  r = await P.ev(async () => {
+    const it = (sets, planned) => ({ planned, sets: sets.map(x => Array.isArray(x) ? { durationSec: x[0], reps: null } : { reps: x, durationSec: null }) }), p = { sets: 3, reps: 10, durationSec: null }, t = { sets: 3, reps: null, durationSec: 30 };
+    const say = x => ballText(x).replace(/\u00a0/g, ' '), o = { a: [[12, 11, 9], [10, 10, 10], [15], [12, 10, 8, 10, 12], [12, 0, 9]].map(a => say(it(a, p))), b: [[[30], [30]], [[40], [30]], [[20], [30], [40], [50]]].map(a => say(it(a, t))), c: say(it([10, [30]], null)) };
+    Object.assign(statsState, { tab: 'today', unit: 'ex', day: __D(-1), who: null, pick: 0, detail: false, showEdit: false, list: false, dopen: null, dsel: null }); if (location.hash === '#/stats') refresh(); else await __t.go('#/stats'); await __t.until(() => document.querySelector('.rdone-it')); await __t.frames(2);
+    o.page = [...document.querySelectorAll('#main .rdone-it')].map(b => [b.querySelector('b').textContent, b.querySelector(':scope > span').textContent.replace(/\u00a0/g, ' ')]);
+    o.over = [...document.querySelectorAll('#main .rdone-it > span')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); return o; });
+  check('I1 the line under each ball says how many: each set when there are up to three, "3 組 × 10 下" when all are the same, a range for four or more; only the number of sets when one was not counted or reps and seconds are mixed',
+    eq(r.a, ['12、11、9 下', '3 組 × 10 下', '15 下', '5 組 × 8–12 下', '3 組']) && eq(r.b, ['2 組 × 30 秒', '40、30 秒', '4 組 × 20–50 秒']) && r.c === '2 組' && eq(r.page, [['深蹲', '13、12、10 下'], ['伏地挺身', '19、8、8 下']]) && !r.over, r);
   check('Z no errors', !P.errs.length, P.errs);
   console.log(`day_record：${pass} 過、${fail} 沒過`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

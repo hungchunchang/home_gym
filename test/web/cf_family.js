@@ -175,7 +175,7 @@ const FAM = () => {
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, h); await A.ev(async () => { location.hash = '#/settings'; await __t.quiet(); location.hash = '#/stats'; await __t.quiet(); document.querySelectorAll('#toast-root > *').forEach(t => t.remove()); });   // 前面「已指派」的提示拿掉，截圖才乾淨
     const l = await A.ev(() => ({ ...__lay('.rwho'), rows: [...document.querySelectorAll('.rwho-g')].map(g => Math.round(g.getBoundingClientRect().top)) }));
-    check(`F8b records switcher at ${w}: nothing sticks out; ${w === 390 ? 'each group on its own line' : 'the groups sit on one line'}`, l.over === 0 && !l.outside.length && !l.clipped.length && (w === 390 ? new Set(l.rows).size === 3 : new Set(l.rows).size === 1), l);
+    check(`F8b records switcher at ${w}: nothing sticks out; ${w === 390 ? 'me and the first group share a line when they fit, the next group has its own' : 'the groups sit on one line'}`, l.over === 0 && !l.outside.length && !l.clipped.length && (w === 390 ? l.rows[0] === l.rows[1] && l.rows[2] > l.rows[1] : new Set(l.rows).size === 1), l);
     if (w !== 1280) await A.shot(path.join(OUT, `records-who-${w}.png`));
   }
   await A.size(1728, 1000);
