@@ -38,7 +38,9 @@ const FREE = () => {
   window.__done = () => __t.until(() => !q('.rc-look'), 15000);
   window.__next = async () => { const n = __log().cursor; await __t.click('換下一個動作'); await __t.until(() => __t.modal() || __log().cursor === n + 1, 4000); };
   window.__pick = async name => { const m = __t.modal(), i = m.querySelector('input[type=search]'); i.value = name; i.dispatchEvent(new Event('input')); await __t.frames(2); [...m.querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === name && !b.classList.contains('pick-new')).click(); await __t.until(() => !__t.modal(), 3000); };
-  window.__fin = () => all('.fin-row').map(x => [x.querySelector('strong').textContent, x.querySelector('.fin-sets').firstChild.textContent, (x.querySelector('.rc-look') || {}).textContent || null, [...x.querySelectorAll('.btn')].map(b => b.textContent.trim()).join()]);
+  /* 完成頁一列一列：名稱、做了多少、正在從錄影看什麼、按鈕、還在問什麼（後面是那一格現在的數字） */
+  window.__fin = () => all('.fin-row').map(x => [x.querySelector('strong').textContent, x.querySelector('.fin-sets').textContent, (x.querySelector('.rc-look') || {}).textContent || null, [...x.querySelectorAll('.btn')].map(b => b.textContent.trim()).join(),
+    [...x.querySelectorAll('.fin-who, .fin-ask')].map(e => e.matches('.fin-who') ? e.textContent : e.querySelector('b').textContent + '|' + e.querySelector('.st-in').value)]);
   window.__end = async () => { const l = __log(); q('#main .tr-stop').click(); await __t.until(() => __t.modal(), 3000); await __t.click('結束這次訓練', __t.modal()); await __t.until(() => l.status === 'done' || (__t.modal() && __t.modal().querySelector('.pick-grid')), 4000); await __t.frames(2); };
 };
 

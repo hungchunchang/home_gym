@@ -96,9 +96,28 @@ const J = JSON.stringify;
   check('E12 a note stays when another record of that day has the same exercise; what the coach wrote about this record follows it, a note without a record stays with the day; the same session of a plan twice on one day is refused; no such line for an unfinished record or one from a watch',
     r.stay && J(r.a) === J(['c1']) && J(r.b) === J(['c2']) && J(r.days) === J([9, 7]) && r.dup[0] && r.dup[1] && /已經有這次訓練的紀錄了$/.test(r.dup[2]) && !r.active && !r.watch, r);
 
+  // ---------- 2b2. 同一天兩次以上：看一週的時候打開某一次，內容和「修改」要看得到；打開修改先看到那一次的日期 ----------
+  for (const [w, h] of [[390, 664], [1280, 800]]) {
+    await p.size(w, h);
+    r = await ev(async () => { const q = x => document.querySelector(x), all = (x, e = document) => [...e.querySelectorAll(x)];
+      for (const [id, hh] of [['log-w1', 7], ['log-w2', 12], ['log-w3', 18]]) await __mk(id, -1, 0, 2, { startedAt: __at(-1, hh, 0), endedAt: __at(-1, hh, 30) });
+      Object.assign(statsState, { tab: 'week', unit: 'ex', last: 'week', ty: null, sub: __day(-1), week: mondayOf(parseYmd(__day(-1))), month: null, year: null, ym: null, exId: null, detail: false, showEdit: false, wopen: null, list: false, jump: false, day: null, who: null }); location.hash = '#/stats'; refresh(); await __t.until(() => all('.rsess-r').length === 3, 4000); await __t.sleep(200);
+      const inView = e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }, last = all('.rsess-r')[2]; last.scrollIntoView({ block: 'end' }); await __t.sleep(150); last.click(); await __t.sleep(900);
+      const sub = q('.rsess-sub'), o = { sub: inView(sub), rows: [...sub.children].map(x => (x.querySelector('b') || x).textContent.trim()), foc: document.activeElement === all('.rsess-r')[2], exp: all('.rsess-r').map(x => x.getAttribute('aria-expanded')) };
+      sub.lastElementChild.click(); await __t.until(() => q('.rdetail .logcard'), 3000); await __t.sleep(1000); const c = q('.rdetail .logcard[data-log="log-w3"]'), d = c.querySelector('.lc-when'), n = c.querySelector('.lc-nm');
+      return { ...o, tab: statsState.tab, day: statsState.day === __day(-1), n: all('.rdetail .logcard').length, date: d.querySelector('b').textContent === fmtDate(__day(-1)) && inView(d), name: inView(n), top: Math.round(c.getBoundingClientRect().top) }; });
+    check(`E13 ${w}: a day with three workouts in the week view: pressing the last one brings its exercises into view, with "修改" at the end; that opens the form at that very record, its date ("改到別天") and first exercise in view`,
+      r.sub && r.rows.length === 3 && r.rows[2] === '修改' && r.foc && J(r.exp) === J(['false', 'false', 'true']) && r.tab === 'today' && r.day && r.n === 3 && r.date && r.name && r.top >= 0, r);
+  }
+  await p.size(390, 664);
+  r = await ev(async () => { const q = x => document.querySelector(x), l = S.logs.get('log-w2'), o = [], look = async n => { Object.assign(statsState, { tab: 'today', day: __day(-1), detail: false, showEdit: false, dopen: { date: l.date, id: l.id }, dsel: { date: l.date, kind: 'i', id: l.id, n } }); refresh(); await __t.until(() => __t.find('修改這一天的紀錄'), 4000); await __t.sleep(200); await __t.click('修改這一天的紀錄'); await __t.until(() => q('.rdetail .logcard'), 3000); await __t.sleep(1000);
+      const c = q('.rdetail .logcard[data-log="log-w2"]'), t = e => Math.round(e.getBoundingClientRect().top); return [t(c), t(c.querySelector('.lc-when')), t(c.querySelectorAll('.log-item')[n]), innerHeight]; };
+    o.push(await look(0), await look(1)); for (const id of ['log-w1', 'log-w2', 'log-w3']) { S.logs.delete(id); await DB.del('logs', id); } return o; });
+  check('E14 "修改這一天的紀錄" from the first exercise of the second workout starts at the top of that record (the date in view); from its second exercise, at that exercise', r[0][0] >= 0 && r[0][1] < r[0][3] / 2 && r[0][2] < r[0][3] && r[1][0] < 0 && r[1][2] >= 0 && r[1][2] < r[1][3] / 3, r);
+
   // ---------- 2c. 首頁：會錄影的前面一台攝影機，自己填的前面一支筆 ----------
   const homeB = () => ev(async () => { location.hash = '#/'; await __t.sleep(200); refresh(); await __t.frames(3); const CAM = ICONS.camera, PEN = ICONS.edit;
-    return [...document.querySelectorAll('.home-head .btn')].map(b => { const g = document.createRange(), t = [...b.childNodes].find(n => n.nodeType === 3); g.selectNodeContents(t); const d = (b.querySelector('svg path') || { getAttribute: () => '' }).getAttribute('d'); return [t.textContent, d === CAM ? 'cam' : d === PEN ? 'pen' : d ? '?' : '', new Set([...g.getClientRects()].map(x => Math.round(x.top / 8))).size, b.scrollWidth > b.clientWidth + 1]; }); });
+    return [...document.querySelectorAll('.home-head .btn')].map(b => { const g = document.createRange(), t = [...(b.querySelector('.b-ic') || b).childNodes].find(n => n.nodeType === 3); g.selectNodeContents(t); const d = (b.querySelector('svg path') || { getAttribute: () => '' }).getAttribute('d'); return [t.textContent, d === CAM ? 'cam' : d === PEN ? 'pen' : d ? '?' : '', new Set([...g.getClientRects()].map(x => Math.round(x.top / 8))).size, b.scrollWidth > b.clientWidth + 1]; }); });
   await p.size(360, 640); await ev(async () => { const pl = [...S.plans.values()][0]; homeSel.date = ymd(); S.schedule.set(ymd(), { planId: pl.id, sessionId: pl.sessions[0].id }); }); r = { on: await homeB() };
   await ev(async () => { S.settings.camRec = false; saveSettings(); }); r.off = await homeB(); await ev(async () => { delete S.settings.camRec; saveSettings(); S.schedule.delete(ymd()); });
   check('H1 360: 開始訓練 and 直接開始 show a camera, 新增紀錄 a pen, each on one line; with recording turned off there is no camera', J(r.on.map(x => x.slice(0, 2))) === J([['開始訓練', 'cam'], ['直接開始', 'cam'], ['新增紀錄', 'pen']]) && r.on.every(x => x[2] === 1 && !x[3]) && J(r.off.map(x => x[1])) === J(['', '', 'pen']), r);

@@ -2064,7 +2064,6 @@
  "膝站直": "Knee, standing",
  "手肘伸直": "Elbow, straight",
  "改動作名稱": "Change exercise",
- "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
  "每組 {range} 秒": "{range} sec per set",
  "每組 {range} 下": "{range} reps per set",
  "看不出有哪些動作。一行寫一個動作，例如：深蹲 3組x10下": "Couldn't find any exercises. Write one per line, for example: Squat 3x10",
@@ -2130,7 +2129,7 @@
  "等一下繼續": "Continue later",
  "少休息 15 秒": "Rest 15 s less",
  "{name}・第 {n} 組": "{name} · set {n}",
- "新增紀錄": "Add a record",
+ "新增紀錄": "Log past workout",
  "新增為訓練紀錄": "Add to my records",
  "不照課表": "No plan",
  "請先加入動作": "Add an exercise first",
@@ -2396,5 +2395,7 @@
  "第 {n} 個動作記成「{name}」": "Saved exercise {n} as \"{name}\"",
  "第 {n} 個動作是哪個": "Which was exercise {n}?",
  "改這一組的重量": "Change the weight for this set",
- "這一組的重量": "Weight for this set"
+ "這一組的重量": "Weight for this set",
+ "還沒有名稱的動作": "Exercise without a name",
+ "還沒有名稱的動作錄的影片會一起刪掉。": "Videos of exercises that don't have a name yet are deleted too."
 }
