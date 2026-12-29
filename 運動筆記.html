@@ -1018,7 +1018,9 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .tr .fr-num > .rest-num.rest-num { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: clamp(4rem, 16vh, 6rem); }
 .fr-adj { flex: 0 0 auto; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
 .fr-stop { display: flex; gap: .75rem; }
+.fr-out { text-align: center; }
 .fr-stop > .btn { flex: 1 1 0; min-width: 0; padding-inline: .6rem; text-wrap: balance; }   /* 手機上「結束這次訓練」本來會斷成「結束這次訓／練」 */
+.fr-stop > .btn:lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }   /* 放不下一行的在逗號後面斷：「先離開，／等一下繼續」 */
 .fr-name { display: flex; align-items: center; gap: .5rem; min-width: 0; text-align: left; }
 .fr-name b { font-size: 1.5rem; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
 .fr-edit { flex: 0 0 auto; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -4282,8 +4284,8 @@ en: {
 "找不到這次訓練。": "Can't find this workout.",
 "全部動作": "All exercises",
 "暫停或結束": "Pause or end",
+"先離開，等一下繼續": "Leave for now, continue later",
 "還有 {pendingN} 個動作沒做。": "{pendingN} exercises not done yet.",
-"等一下繼續": "Continue later",
 "要從正面拍才能評分": "Film from the front to score",
 "要從側面拍才能評分": "Film from the side to score",
 "鏡頭自動計次載入不了": "Auto count could not load",
@@ -4422,6 +4424,7 @@ en: {
 "今天的心得": "Today's reflection",
 "完成，回到訓練計劃": "Done, back to Training",
 "折線圖，共 {points} 次紀錄，最近一次 {1} {unit}。可以用左右鍵逐點查看，完整數字在下方表格。": "Line chart, {points} records, most recent {1} {unit}. Use the left and right keys to go point by point; the full numbers are in the table below.",
+"紀錄已刪除": "Record deleted",
 "・影片 {nVid} 段": " · {nVid} videos",
 "{0}{nDid} 個動作・{nSets} 組{3}": "{0}{nDid} exercises · {nSets} sets{3}",
 "還沒做完": "Not finished",
@@ -4439,7 +4442,6 @@ en: {
 "{date}「{a}」的紀錄會永久刪除。": "The record of \"{a}\" on {date} will be permanently deleted.",
 "這次錄的影片筆記會保留在動作裡。": "Video notes recorded this time stay with the exercises.",
 "還沒有名稱的動作錄的影片會一起刪掉。": "Videos of exercises that don't have a name yet are deleted too.",
-"紀錄已刪除": "Record deleted",
 "訓練紀錄_{0}.json": "workout_{0}.json",
 "昨天": "yesterday",
 "{d} 天前": "{d} days ago",
@@ -6684,8 +6686,8 @@ ja: {
 "找不到這次訓練。": "このトレーニングが見つかりません。",
 "全部動作": "すべての動作",
 "暫停或結束": "中断・終了",
+"先離開，等一下繼續": "一旦出て、あとで続ける",
 "還有 {pendingN} 個動作沒做。": "まだやっていない動作が {pendingN} 個あります。",
-"等一下繼續": "あとで続ける",
 "要從正面拍才能評分": "正面から撮ると採点できます",
 "要從側面拍才能評分": "横から撮ると採点できます",
 "鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
@@ -6824,6 +6826,7 @@ ja: {
 "今天的心得": "今日のふりかえり",
 "完成，回到訓練計劃": "完了、トレーニングに戻る",
 "折線圖，共 {points} 次紀錄，最近一次 {1} {unit}。可以用左右鍵逐點查看，完整數字在下方表格。": "折れ線グラフ、記録 {points} 回、最新は {1} {unit}。左右キーで 1 点ずつ確認できます。すべての数値は下の表にあります。",
+"紀錄已刪除": "記録を削除しました",
 "・影片 {nVid} 段": "・動画 {nVid} 本",
 "{0}{nDid} 個動作・{nSets} 組{3}": "{0}{nDid} 種目・{nSets} セット{3}",
 "還沒做完": "未完了",
@@ -6841,7 +6844,6 @@ ja: {
 "{date}「{a}」的紀錄會永久刪除。": "{date}の「{a}」の記録は完全に削除されます。",
 "這次錄的影片筆記會保留在動作裡。": "今回撮った動画ノートは動作に残ります。",
 "還沒有名稱的動作錄的影片會一起刪掉。": "まだ名前のない動作の動画は一緒に削除されます。",
-"紀錄已刪除": "記録を削除しました",
 "訓練紀錄_{0}.json": "トレーニング記録_{0}.json",
 "昨天": "昨日",
 "{d} 天前": "{d} 日前",
@@ -13566,7 +13568,7 @@ function freeItem(log) {
     sets: [], note: '', videoIds: [],
   };
 }
-/* 直接開始、忘了按結束的：最後一次動它（做完一組、按「等一下繼續」）過了 3 小時，就照最後一組的時間收好，做過的都留著。
+/* 直接開始、忘了按結束的：最後一次動它（做完一組、按「先離開」）過了 3 小時，就照最後一組的時間收好，做過的都留著。
    不收的話，隔天按「直接開始」會接著記到昨天那一筆；也常常被當成還沒記、又補記一次（新手測試裡 8 位有 4 位沒按結束，後來都重複記了） */
 const FREE_IDLE = 3 * 3600000;
 const lastTouch = l => Math.max(0, ...[l.startedAt, l.pausedAt, ...l.items.flatMap(i => [i.startedAt, i.setStartedAt, ...i.sets.map(x => x.endedAt)])].map(x => x ? new Date(x).getTime() || 0 : 0));
@@ -14585,6 +14587,7 @@ async function addBreath(date) {
 const setsDid = items => sum(items.map(i => i.sets.filter(x => !x.warm).length));
 const setsShort = items => sum(items.map(i => i.actId || !i.planned || i.follow ? 0 : Math.max(0, (Number(i.planned.sets) || 0) - i.sets.filter(x => !x.warm).length)));
 async function endLog(log, endedAt) {
+  for (const i of log.items) if (i.had) { if (i.phase === 'set') i.sets.push(i.had); delete i.had; }   // 做完一組、按了「回到上一步」就離開的：照退回去之前的算（goBack），不然那一組和錄的影片都不見
   if (log.free) {   // 直接開始的：沒做的動作拿掉；沒有課表，每個動作的 planned 是 null（跟 Garmin 匯入的一樣）
     dropUnk(log.items.filter(i => !i.sets.length));
     log.items = log.items.filter(i => i.sets.length);
@@ -14608,7 +14611,8 @@ const stepOf = log => ({ cursor: log.cursor, status: log.status, endedAt: log.en
 /* 在外面收掉（訓練計劃、介紹頁最上面那一條）。按錯了救得回來：做過的到完成頁，左上角一樣有「回到上一步」（leftStep 帶過去）；一組都沒做的整個拿掉，那一條原地換成「已取消這次訓練｜復原」，離開這一頁才不見（本來是下面 6 秒就不見的提示，動作慢的人來不及按） */
 let leftStep = null, leftGone = null;
 async function endLeft(log) {
-  const st = stepOf(log), was = structuredClone(log);
+  const st = stepOf(log), was = structuredClone(log), it = log.items[log.cursor];
+  if (it && it.had && it.phase === 'set') Object.assign(st, { set: it.had, ms: Date.now() - it.setStartedAt });   // 按錯了再退回去：還是在做那一組
   if (await endLog(log) !== 'deleted') { leftStep = { id: log.id, st }; location.hash = '#/train/' + log.id; return; }
   leftGone = { was, nav: navIdx }; route();
 }
@@ -14850,7 +14854,7 @@ const saidLine = x => h('div', { class: 'hx-said' }, icon('note', 18, 2.4), h('p
 /* 還沒做完的訓練：訓練計劃和介紹頁的最上面是同一條，可以接著練或直接收掉 */
 const openLogs = () => { closeIdle(); return logsByNewest().filter(x => x.status === 'active' && !noPlan(x)); };
 const openBanner = l => h('div', { class: 'banner' },
-  h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, (l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
+  h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, (l.free ? [fmtDate(l.date), didText([{ ...l, items: l.items.map(i => i.had ? { ...i, sets: [...i.sets, i.had] } : i) }])].filter(Boolean).join('　')
     : $t('{date}　{sessionTitle}　做了 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.sets.length || i.actId).length, items: l.items.length })).split(/(　| · )/).map((x, i) => i % 2 ? x : h('span', { class: 'ban-bit' }, x)))),
   h('div', { class: 'row ban-acts' },
     B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), () => endLeft(l)),
@@ -17699,7 +17703,7 @@ function viewTrain(root, logId) {
   let ac = null, counted = null, elFreeR = null;   // elFreeR：直接開始的時候右邊「幾下」那一格，鏡頭數到幾下就跟著變
   /* 回到上一步：back 是走過的每一步之前的樣子（做完一組、結束動作、下一個動作、跳過、換動作、結束訓練），最早只到最後做完的那一組。
      carry：回到做到一半的那一組時，鏡頭接著原本數到的下數 */
-  let back = leftStep && leftStep.id === logId ? [leftStep.st] : [], carry = null;
+  let back = leftStep && leftStep.id === logId ? [leftStep.st] : [], carry = null, hadGot = null;   // hadGot：退回來那時候鏡頭數到幾下
   leftStep = null;
   const cur = () => { log.cursor = Math.min(Math.max(0, log.cursor | 0), log.items.length - 1); return log.items[log.cursor]; };
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
@@ -17777,12 +17781,14 @@ function viewTrain(root, logId) {
       h('div', { class: 'tr-ctl' }, B('btn-line', $t('全部動作'), openMenu), B('btn-line tr-stop', $t('暫停或結束'), stopAsk)));
   }
   const atMark = () => h('span', { class: 'tr-at' }, where());
-  /* 「暫停或結束」先問：等一下繼續（回首頁）還是結束這次訓練；照課表的話寫還有幾個動作沒做，按了結束就不再問一次 */
+  /* 先離開（回訓練計劃，那裡最上面有「繼續訓練」）。本來只有「暫停或結束」裡的「等一下繼續」：練完沒按結束、想去別的地方的人看不出那是出口，新手測試裡 8 位有 4 位找不到路出去，而且都是先打開「全部動作」，所以兩個視窗都有 */
+  const leaveB = (m, cls) => B(cls, $t('先離開，等一下繼續'), () => { m().close(); if (free) { log.pausedAt = nowISO(); save(); } location.hash = '#/'; });
+  /* 「暫停或結束」先問：先離開還是結束這次訓練；照課表的話寫還有幾個動作沒做，按了結束就不再問一次 */
   function stopAsk() {
     const now = cur(), doing = now.phase === 'set' && !now.follow && now.setStartedAt && Date.now() - now.setStartedAt >= 5000;   // 做到一半的這一組會先算做完（endNow）
     const left = free ? 0 : log.items.filter(i => !i.sets.length && !i.skipped && !i.actId && !(doing && i === now)).length;
     const m = openModal({ title: $t('暫停或結束'), body: h('div', { class: 'stack' }, left ? h('p', null, $t('還有 {pendingN} 個動作沒做。', { pendingN: left })) : null, h('div', { class: 'fr-stop' },
-      B('btn-line btn-lg', $t('等一下繼續'), () => { m.close(); if (free) { log.pausedAt = nowISO(); save(); } location.hash = '#/'; }),
+      leaveB(() => m, 'btn-line btn-lg'),
       B('btn-primary btn-lg', $t('結束這次訓練'), () => { m.close(); endNow(true); }))) });
   }
   function drawItem() {
@@ -18326,7 +18332,8 @@ function viewTrain(root, logId) {
           ? h('div', { class: 'fr-stop' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }), B('btn-primary', $t('換下一個動作'), () => { m.close(); leaveItem(cur(), nextFree); }))
           : free && cur().phase === 'set' && cur().sets.length   // 按了「再做一組」才想到要換動作：這一組拿掉、直接換（第一組還沒做完的，本來就是新的動作）
             ? h('div', { class: 'fr-stop' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }), B('btn-primary', $t('這一組不算，換下一個動作'), () => { m.close(); cancelSet(); leaveItem(cur(), nextFree); }))
-            : h('div', { class: 'row' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }))),
+            : h('div', { class: 'fr-stop' }, leaveB(() => m, 'btn-line'), B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); })),
+        free && (cur().phase === 'rest' || cur().phase === 'set' && cur().sets.length) ? h('div', { class: 'fr-out' }, leaveB(() => m, 'btn-ghost')) : null),
     });
     /* 直接開始：到目前為止做過的。還沒有名稱的寫「第 2 個動作」，旁邊可以選是哪一個（做的畫面不問，要先選的人會到這裡找）。
        本來寫「未辨識的動作 1」「還沒做：0 組 × 0 下」，新手測試裡來這裡找「伏地挺身」的人看不懂，有人就停在這裡 */
@@ -18341,7 +18348,7 @@ function viewTrain(root, logId) {
   /* ---- 剛剛那一組錄的：做完這一組就存起來（留著，等自己刪），休息和做完的時候在影片框裡重播 ---- */
   function catchClip(it, n, take, again = null) {   // again：這一組要從錄影再數一次（lookOn）
     dropClip();
-    const c = clip = { it, n, url: null, id: null, kept: false, cmp: false, slow: false, gone: false, paint: null };
+    const c = clip = { it, n, set: it.sets[n - 1], url: null, id: null, kept: false, cmp: false, slow: false, gone: false, paint: null };
     c.done = take.then(async res => {
       if (!res) { if (clip === c) { clip = null; if (cur() === it && log.status === 'active') drawItem(); } return; }
       if (clip === c) { c.url = URL.createObjectURL(res.blob); if (c.paint) c.paint(true); }
@@ -18351,7 +18358,7 @@ function viewTrain(root, logId) {
   }
   async function saveClip(it, n, c, res) {
     try {
-      const s = it.sets[n - 1], ex = S.exercises.get(it.exerciseId) || UNK_DIR, meta = await addVideo(ex, res.blob, { source: 'camera', durationSec: res.dur, logId: log.id });   // 哪一組先記著：存的時候前面幾組可能分到別的動作去了，順序會變
+      const s = c.set, ex = S.exercises.get(it.exerciseId) || UNK_DIR, meta = await addVideo(ex, res.blob, { source: 'camera', durationSec: res.dur, logId: log.id });   // 哪一組做完的時候就記著：錄影還沒收好，那一組可能已經按「回到上一步」退回去了，前面幾組也可能分到別的動作去，照順序找會找錯
       const at = log.items.find(i => i.sets.includes(s)) || it, to = S.exercises.get(at.exerciseId);
       if (isUnk(meta) && !(S.logs.has(log.id) && log.items.includes(at))) { await deleteVideo(meta.id); return; }   // 存的這段時間，這個動作（或整筆）拿掉了
       at.videoIds.push(meta.id); if (s) s.videoId = meta.id;
@@ -18604,6 +18611,7 @@ function viewTrain(root, logId) {
   function startSet(quiet) {   // quiet === true：休息倒數完自己開始的（哨子已經吹過了，不再吹一次）；按按鈕的時候 quiet 是點擊事件
     const it = cur();
     if (!it.startedAt) it.startedAt = nowISO();
+    delete it.had;
     Object.assign(it, { phase: 'set', setStartedAt: Date.now(), restEndsAt: null, timedStage: 0, done: false, skipped: false, endedAt: null });
     pending = null;
     save(); drawItem(); if (quiet !== true) whistle(true);
@@ -18611,7 +18619,7 @@ function viewTrain(root, logId) {
     if (S.settings.autoplayDemo && vp) vp.play(true);
   }
   function cancelSet() {
-    const it = cur(), n = it.sets.length;
+    const it = cur(), n = it.sets.length; delete it.had;
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     if (cam && camFor === it) cam.stop();   // 按錯了：錄到的不要
     pending = null;
@@ -18638,7 +18646,9 @@ function viewTrain(root, logId) {
     const st = stepNow(); Object.assign(st, { it, ms: end - t0, ac: ac && ac.it === it ? ac : null }); back = [st];
     const A = ac && ac.it === it ? ac : null, late = !!A && !(A.g && A.g.lock === false) && !p.durationSec && (!A.first || A.first - A.born > LOOK_LATE);   // late：數動作的程式那時候還沒準備好，前面幾下（或整組）沒數到
     const cnt = ac && ac.it === it ? acReps(ac) : 0, got = cnt > 0 ? (p.perSide ? Math.max(1, Math.round(cnt / 2)) : cnt) : 0;   // 鏡頭數到的下數（有數到就用這個；「每邊幾下」的動作兩邊都數，記的是一邊的）
+    st.got = got;
     const form = got ? acForm(ac) : null;   // 動作評分（鏡頭有數到、從側面拍的才有）
+    const had = it.had; delete it.had;
     acStop(); counted = null; delete it.cut;
     it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
@@ -18650,10 +18660,10 @@ function viewTrain(root, logId) {
     }
     it.sets.push({
       startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el,
-      reps: p.durationSec != null ? null : got || (tg ? tg.reps : free ? (n0 ? it.sets[n0 - 1].reps || 0 : 0) : p.reps),
+      reps: p.durationSec != null ? null : (had && (!got || got === hadGot) && had.reps) || got || (tg ? tg.reps : free ? (n0 ? it.sets[n0 - 1].reps || 0 : 0) : p.reps),   // had：退回來再做完的，鏡頭沒有再多數到就用剛剛填的（改過的不會變回鏡頭的）
       durationSec: p.durationSec != null ? (p.perSide ? p.durationSec : Math.min(p.durationSec, el)) : null,
       weightKg: weightOf(it) || 0,
-      ...(form ? { form } : {}),
+      ...(form ? { form } : {}), ...(had && had.videoId && !take ? { videoId: had.videoId } : {}),   // 退回來再做完、這次沒錄的：還是連到剛剛錄的那一段
     });
     delete it.kg;
     st.set = it.sets[it.sets.length - 1];
@@ -18690,9 +18700,9 @@ function viewTrain(root, logId) {
     if (st.act) { S.activities.delete(st.act); DB.del('activities', st.act).catch(e => console.error(e)); }   // 跟著影片做：剛剛記的那一筆其他運動
     const it = cur();
     if (st.set) {
-      for (const xs of [it.sets, it.warmSets || []]) { const i = xs.indexOf(st.set); if (i >= 0) { xs.splice(i, 1); it.kg = st.set.weightKg; } }   // 那一組改過的重量也留著
+      for (const xs of [it.sets, it.warmSets || []]) { const i = xs.indexOf(st.set); if (i >= 0) { xs.splice(i, 1); it.kg = st.set.weightKg; if (xs === it.sets) it.had = st.set; } }   // 那一組改過的重量也留著；整組先收在 had，沒有再按「做完這一組」就離開的時候放回去（endLog）
       it.setStartedAt = Date.now() - st.ms;
-      carry = st.ac ? { key: it.setStartedAt, ac: st.ac } : null;
+      carry = st.ac ? { key: it.setStartedAt, ac: st.ac } : null; hadGot = st.got || null;
       dropClip();
     }
     save(); drawItem(); window.scrollTo(0, 0);
@@ -18721,9 +18731,9 @@ function viewTrain(root, logId) {
   }
   /* 上面那一排的「結束訓練」：做到一半按的話，這一組先算做完（按錯了、5 秒內的不算），到完成頁還可以改 */
   function endNow(asked) {   // asked === true：已經問過了
-    const it = cur(), cut = free && it.phase === 'set' && !it.sets.length && log.items.length > 1;   // 直接開始：第二個以後的動作才剛開始第一組就按結束。有人按「換下一個動作」是在找結束，這一組其實沒做，問名稱的時候多一個「這一組沒有做」
+    const it = cur(), cut = free && it.phase === 'set' && !it.sets.length && !it.had && log.items.length > 1;   // 直接開始：第二個以後的動作才剛開始第一組就按結束。有人按「換下一個動作」是在找結束，這一組其實沒做，問名稱的時候多一個「這一組沒有做」
     if (it.phase === 'set' && !it.follow) {
-      if (it.setStartedAt && Date.now() - it.setStartedAt >= 5000) finishSet(); else cancelSet();
+      if (it.had || (it.setStartedAt && Date.now() - it.setStartedAt >= 5000)) finishSet(); else cancelSet();
       if (!S.logs.has(log.id) || !log.items.length) return;   // 直接開始、一組都沒做：這一次已經取消了
     }
     if (cut && cur() === it) it.cut = true;
@@ -18776,8 +18786,9 @@ function viewTrain(root, logId) {
     function openFinEdit() {
       back = [];   // 在這裡改過、刪過的為準，不再回到訓練中
       const m = openModal({ title: $t('修改這次的紀錄'), body: LogCard(log, { open: true, onMove: () => m.close(), onChange: gone => { if (gone === true && !S.logs.has(log.id)) { m.close(); location.hash = '#/'; } } }),
-        actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())], onClose: () => {
+        actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())], onClose: async () => {
           for (const it of log.items) if (!it.unnamed) lookFor(it);   // 在這裡選好名稱的：錄影只數那一種
+          if (S.logs.has(log.id) && await dropBare(log)) { if (root.isConnected) location.hash = '#/'; return; }
           if (S.logs.has(log.id) && root.isConnected) renderFinish(); } });
     }
     /* 每一組都不知道幾下的只寫「1 組」（寫「1 組：— 下」手機上會斷成兩行），下面一組一行問「做了幾下？」，直接在那裡填，跟休息畫面一樣格子空著、一圈藍框。
@@ -18928,6 +18939,11 @@ function savedMark(stay = false) {
   let t = null;
   return { el, show() { setKids(el, icon('check', 15, 3.2), $t('已儲存')); clearTimeout(t); if (!stay) t = setTimeout(() => setKids(el), 2500); } };
 }
+/* 每一組都刪光、也沒有筆記和影片的紀錄：什麼都沒剩，整筆拿掉。留著空的看不到，可是那一天會算成「已經有這次訓練的紀錄了」（新手測試裡有人把重複的那一筆一組一組刪） */
+async function dropBare(log) {
+  if (log.status === 'active' || logDone(log) || logAct(log) || log.note || reflOf(log.id) || log.items.some(i => i.note || (i.videoIds || []).some(id => S.videos.has(id)))) return false;
+  S.logs.delete(log.id); await DB.del('logs', log.id); toast($t('紀錄已刪除')); return true;
+}
 function LogCard(log, { open = false, onChange = () => {}, onDone = null, onMove = null } = {}) {   // onDone：最下面多一顆「改好了」；onMove(哪一天)：最上面多一行日期，可以整筆改到別天
   let isOpen = open;
   const head = h('button', { class: 'logcard-head', type: 'button', onclick: () => { isOpen = !isOpen; draw(); } });
@@ -18964,7 +18980,7 @@ function LogCard(log, { open = false, onChange = () => {}, onDone = null, onMove
     ln.value = log.note || '';
     addKids(b, h('div', { class: 'field', style: 'margin-top:.4rem' }, h('label', null, $t('整體筆記')), ln),
       h('div', { class: 'row', style: 'margin-top:.8rem' },
-        onDone ? B('btn-primary', $t('改好了'), onDone) : null,
+        onDone ? B('btn-primary', $t('改好了'), async () => { if (await dropBare(log)) onChange(true); onDone(); }) : null,
         log.status === 'active' && !noPlan(log) ? h('a', { class: 'btn btn-line', href: '#/train/' + log.id }, $t('繼續這次訓練')) : null,
         B('btn-ghost danger right', $t('刪除這筆紀錄'), async () => {
           const unk = unkOf(log.items).length;

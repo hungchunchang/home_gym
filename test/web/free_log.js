@@ -254,7 +254,7 @@ const HELP = () => {
     const o = {}; let [a, nm] = mk('idle-a', 1 * H, 2); o.nm = nm; o.near = await banner(); o.nearSt = a.status;
     a.items[0].unnamed = 1; o.noname = (await banner()).s; a.items[0].unnamed = false;
     a.pausedAt = null; a.startedAt = new Date(Date.now() - 5 * H).toISOString(); a.items[0].startedAt = a.startedAt; a.items[0].sets.forEach((x, k) => { x.endedAt = new Date(Date.now() - 4 * H + k * 60000).toISOString(); }); o.wantEnd = a.items[0].sets[1].endedAt;
-    a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「等一下繼續」：還留著
+    a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「先離開，等一下繼續」：還留著
     a.pausedAt = null; o.gone = await banner(); o.a = [a.status, a.endedAt === o.wantEnd, a.items.length, a.items[0].sets.length, a.items[0].planned];
     const [b] = mk('idle-b', 20 * H, 1); homeSel.date = ymd(); startFree(); await __t.until(() => __log() && __log().id !== 'idle-b' && document.querySelector('#main .tr-panel .big-btn'), 4000);
     o.b = [b.status, __log().id !== b.id, __log().date === ymd()]; const id = __log().id; await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); o.clean = !S.logs.has(id);
@@ -262,7 +262,7 @@ const HELP = () => {
   });
   check('E2b an unfinished "直接開始" on the home page: "有一次訓練還沒結束", the day and what was done so far (an exercise without a name: "第 1 個動作 2 組", as on the training screen), 結束這次訓練｜繼續訓練',
     r.nearSt === 'active' && r.noname.endsWith('　第 1 個動作 2 組') && r.near && r.near.t === '有一次訓練還沒結束' && r.near.s.endsWith('　' + r.nm + ' 2 組') && JSON.stringify(r.near.btns) === JSON.stringify(['結束這次訓練', '繼續訓練']), r);
-  check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
+  check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 先離開，等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
   check('E2d 直接開始 the next day starts a new record of today instead of adding to yesterday\'s', JSON.stringify(r.b) === '["done",true,true]' && r.clean, r);
 
   // 動作名稱自己打：清單裡沒有一模一樣的，第一格就是「用這個名稱」，按 Enter 也可以

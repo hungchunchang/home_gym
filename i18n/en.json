@@ -2125,7 +2125,6 @@
  "一行一個動作就讀得懂，AI 的回覆也可以": "One exercise per line is enough; an AI's reply works too",
  "加筆記": "Add a note",
  "用說的": "Say it",
- "等一下繼續": "Continue later",
  "少休息 15 秒": "Rest 15 s less",
  "{name}・第 {n} 組": "{name} · set {n}",
  "新增紀錄": "Log past workout",
@@ -2398,5 +2397,6 @@
  "還沒有名稱的動作": "Exercise without a name",
  "還沒有名稱的動作錄的影片會一起刪掉。": "Videos of exercises that don't have a name yet are deleted too.",
  "做完再填": "Enter reps after",
- "這次錄的影片筆記會保留在動作裡。": "Video notes recorded this time stay with the exercises."
+ "這次錄的影片筆記會保留在動作裡。": "Video notes recorded this time stay with the exercises.",
+ "先離開，等一下繼續": "Leave for now, continue later"
 }

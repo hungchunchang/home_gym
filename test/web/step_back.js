@@ -13,6 +13,7 @@ const HELP = () => {
   const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
   window.__id = null;
   window.__log = () => S.logs.get(__id);
+  window.__kept = () => { const l = __log(); return l ? [l.status, l.items.map(i => i.sets.map(s => [s.reps, s.weightKg, s.videoId || ''])), l.items.some(i => 'had' in i)] : null; };
   window.__it = () => __log().items[__log().cursor];
   window.__back = async () => { q('#main .tr-back1').click(); await __t.frames(2); return __st(); };
   window.__big = async () => { q('#main .big-btn:not(.dark)').click(); await __t.frames(2); return __st(); };
@@ -183,6 +184,50 @@ const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
   check('B23b every exercise skipped, "還沒有做任何動作" is asked, and the phone\'s back button leaves the page instead: the training plan is there, not the training screen drawn over it',
     r.ask === '還沒有做任何動作' && r.home && !r.tr && !/in-train/.test(r.body) && r.status === 'active' && r.modals === 0, r);
   await ev(async () => { await endLog(__log(), nowISO()); route(); });
+
+  // ---------- 8. 退回去以後就離開：那一組還在（第三十二輪：8 位有 2 位做完一組、按了「回到上一步」，後來訓練在外面收掉，那一組連影片都不見） ----------
+  const redo = () => ev(async () => { location.hash = '#/'; await __t.sleep(200); startFree(); await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2); __id = [...S.logs.values()].find(l => l.status === 'active' && l.free).id;
+    __it().setStartedAt -= 40000; await __big(); Object.assign(__it().sets[0], { reps: 10, weightKg: 5, videoId: 'sb_v' }); __it().videoIds.push('sb_v'); await __back(); return [__it().phase, __kept()]; });
+  const stop = n => ev(async n => { document.querySelector('#main .tr-stop').click(); await __t.until(() => __t.modal(), 3000); const bs = [...__t.modal().querySelectorAll('.fr-stop .btn')], t = bs.map(b => b.textContent.trim()); bs[n].click(); await __t.sleep(300); return t; }, n);
+  const one = [[[10, 5, 'sb_v']]], again1 = x => eq(x, ['set', ['active', [[]], true]]);
+  r = { a: await redo(), win: await stop(0) };
+  r.ban = await ev(async () => { await __t.until(() => document.querySelector('.home > .banner'), 4000); await __t.frames(2); return document.querySelector('.home > .banner strong').nextSibling.textContent; }); r.out = await out();
+  Object.assign(r, await ev(async () => { await __t.until(() => document.querySelector('.fin-back .tr-back1'), 4000); const fin = __kept(), db = (await DB.get('logs', __id)).items.map(i => [i.sets.length, 'had' in i]), b = await __back(), open = [b.phase, __kept()]; await __big(); return { fin, db, open, end: __kept() }; }));
+  check('B25 a set done, "回到上一步", then away through "先離開，等一下繼續": the notice counts that set, "結束這次訓練" there keeps it with its reps, weight and video; back from the finish page the set is open again, and finishing it gives the same one set',
+    again1(r.a) && eq(r.win, ['先離開，等一下繼續', '結束這次訓練']) && r.ban.endsWith('　第 1 個動作 1 組') && r.out === '結束這次訓練' && eq(r.fin, ['done', one, false]) && eq(r.db, [[1, false]]) && again1(r.open) && eq(r.end, ['active', one, false]), r);
+  await ev(async () => { await endLog(__log(), nowISO()); });
+  r = { a: await redo() };
+  r.b = await ev(async () => { location.hash = '#/settings'; await __t.sleep(300); const H = 3600000, l = __log(), t = new Date(Date.now() - 4 * H).toISOString(); l.startedAt = l.items[0].startedAt = new Date(Date.now() - 5 * H).toISOString(); l.items[0].setStartedAt = Date.now() - 4 * H; l.items[0].had.endedAt = t; closeIdle(); await __t.sleep(200); return [__kept(), l.endedAt === t]; });
+  r.c = await redo(); r.cancel = await ev(async () => { await __link('按錯了，取消這一組').catch(() => {}); await __t.sleep(300); return [__kept(), !!(await DB.get('logs', __id)), location.hash]; });
+  r.d = await redo(); r.win = await stop(1); r.e = await ev(() => __kept());
+  check('B26 left alone for 3 hours it is kept too (ending when that set ended); "按錯了，取消這一組" after going back does drop it; "結束這次訓練" right after going back keeps it', [r.a, r.c, r.d].every(again1) && eq(r.b, [['done', one, false], true]) && r.cancel[0] === null && !r.cancel[1] && r.cancel[2] === '#/' && eq(r.e, ['done', one, false]), r);
+  await start(0);
+  r = { a: await ev(async () => { await __big(); __it().setStartedAt -= 20000; await __big(); __it().sets[0].reps = 7; await __back(); return [__it().phase, __kept()]; }), out: await out() };
+  r.b = await ev(async () => { await __t.until(() => document.querySelector('.fin-back .tr-back1'), 4000); return __kept(); });
+  check('B27 the same with a plan', eq(r.a, ['set', ['active', [[], []], true]]) && r.out === '不做了，直接結束' && eq(r.b, ['done', [[[7, 12, '']], []], false]), r);
+  await ev(() => { delete S.settings.camRec; delete S.settings.freeCam; saveSettings(); }); await start(1);
+  r = await ev(async () => { await __cam(); window.__pose = __squat(170); await __big(); await __cam(); await __reps(2); await __big(); const a = __it().sets[0].reps; __it().sets[0].reps = 5; await __t.sleep(800); await __back(); await __t.sleep(800); const n = __n(); await __big(); const b = __it().sets[0].reps; await __t.sleep(800);
+    await __back(); await __t.until(() => document.querySelector('#main .sw-rec.live'), 5000); await __reps(1); await __t.until(() => __it().phase === 'rest', 4000); return { a, n, b, c: __it().sets.map(s => s.reps) }; });
+  check('B28 the camera counted 2, corrected to 5, then back and done again: still 5; back and one more rep counted: 3', r.a === 2 && r.n === '2' && r.b === 5 && eq(r.c, [3]), r);
+
+  // ---------- 9. 離開訓練畫面的路：「暫停或結束」「全部動作」兩個視窗都寫得出來 ----------
+  const wins = () => ev(async () => { const lines = b => { const g = document.createRange(); g.selectNodeContents(b); return new Set([...g.getClientRects()].map(x => Math.round(x.top / 8))).size; }, o = [];
+    const first = b => { const n = b.firstChild, g = document.createRange(), top = i => { g.setStart(n, i); g.setEnd(n, i + 1); return g.getBoundingClientRect().top; }; let i = 1; while (i < n.length && top(i) < top(0) + 8) i++; return n.data.slice(0, i); };   // 第一行寫到哪裡
+    for (const i of [0, 1]) { document.querySelectorAll('#main .tr-ctl .btn')[i].click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2); const m = __t.modal(); o.push([...m.querySelectorAll('.fr-stop .btn, .fr-out .btn')].map(b => ({ t: b.textContent.trim(), w: Math.round(b.getBoundingClientRect().width), n: lines(b), cut: b.scrollWidth > b.clientWidth + 1, l1: first(b) }))); m.querySelector('.modal-x, .modal-head .btn').click(); await __t.until(() => !__t.modal(), 3000); } return o; });
+  const go = (id, l) => ev(async (id, h) => { __id = id; location.hash = h; await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2); }, id, '#/train/' + id);
+  await ev(async () => { await endLog(__log(), nowISO()); }); await start(0); const planId = await ev(async () => { await __big(); __it().setStartedAt -= 20000; await __big(); return __id; });
+  const freeId = await ev(async () => { location.hash = '#/'; await __t.sleep(200); startFree(); await __t.until(() => document.querySelector('#main .big-btn') && [...S.logs.values()].some(l => l.status === 'active' && l.free), 4000); __id = [...S.logs.values()].find(l => l.status === 'active' && l.free).id; await __t.frames(2); __it().setStartedAt -= 20000; await __big(); return __id; });
+  const seen = {};
+  for (const l of ['zh', 'en', 'ja']) {
+    if (l !== 'zh') { await ev(l => setLang(l), l).catch(() => {}); await sleep(1500); await p.inject(); await ev(HELP); }
+    const T = await ev(() => [$t('先離開，等一下繼續'), $t('結束這次訓練'), $t('結束今天的訓練'), $t('換下一個動作')]);
+    for (const w of [360, 390, 1280]) { await p.size(w, w === 1280 ? 800 : 640); await go(freeId); const f = await wins(); await go(planId); seen[l + w] = { T, f, pl: await wins() }; }
+  }
+  const fits = a => a.every(b => b.n <= 2 && !b.cut), same = (a, b) => Math.abs(a.w - b.w) <= 1, ts = a => a.map(b => b.t);
+  check('B29 zh, en, ja at 360, 390, 1280: "暫停或結束" is "先離開，等一下繼續｜結束這次訓練"; "全部動作" has the way out too, under "結束今天的訓練｜換下一個動作" while resting in 直接開始 and beside "結束今天的訓練" with a plan; buttons side by side are the same width, two lines at most (Chinese breaks after the comma), nothing cut off',
+    Object.values(seen).every(({ T: [out, end, end2, next], f, pl }) => eq(ts(f[0]), [end2, next, out]) && eq(ts(f[1]), [out, end]) && eq(ts(pl[0]), [out, end2]) && eq(ts(pl[1]), [out, end]) && [f[0].slice(0, 2), f[1], pl[0], pl[1]].every(a => same(a[0], a[1])) && [f, pl].flat().every(fits)) && ['zh360', 'zh390'].every(k => [seen[k].f[1][0], seen[k].pl[0][0], seen[k].pl[1][0]].every(b => b.l1 === '先離開，')), seen);
+  r = await ev(async () => { document.querySelector('#main .tr-ctl .btn').click(); await __t.until(() => __t.modal(), 3000); __t.modal().querySelector('.fr-stop .btn').click(); await __t.until(() => document.querySelector('.home > .banner'), 4000); await __t.frames(2); return [__log().status, __t.modal() ? 1 : 0, document.body.classList.contains('in-train')]; });
+  check('B30 the one in "全部動作" goes to the training plan with the workout still open', eq(r, ['active', 0, false]), r);
   check('B24 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await p.close();
