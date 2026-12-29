@@ -1,5 +1,5 @@
 // 直接開始（D54）：不用先排課表，首頁今天「直接開始」→ 馬上開始第一組，鏡頭邊數邊認動作（深蹲、伏地挺身、硬舉）；
-// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再一組深蹲｜換下一個動作」一樣寬；「結束這次訓練」在「先停在這裡」後面。
+// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再做一組（深蹲）｜換下一個動作」一樣寬；「結束這次訓練」在左上角「暫停或結束」後面。
 // 結束後是一筆沒有課表的紀錄（planned 是 null），沒做的動作不留。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
 //   node test/web/free_log.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種語言、三種寬度都截圖
 const path = require('path');
@@ -15,6 +15,12 @@ const HELP = () => {
   window.__it = () => { const l = __log(); return l ? l.items[l.cursor] : null; };
   window.__pose = null; window.__calls = 0;
   window.__end = async () => { q('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.click('結束這次訓練', __t.modal()); await __t.frames(2); };
+  /* 「全部動作」那個視窗：每一列寫什麼、有什麼按鈕 */
+  window.__menu = async () => { q('#main .fr-top .tr-prog .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2); const m = __t.modal();
+    return { all: m.textContent, rows: [...m.querySelectorAll('.fin-row')].map(x => [x.querySelector('strong').textContent, x.querySelector('.badge') ? x.querySelector('.badge').textContent : null, x.querySelector('.muted') ? x.querySelector('.muted').textContent : null, [...x.querySelectorAll('.btn')].map(b => b.textContent.trim()).join()]) }; };
+  /* 最上面那一行：兩顆按鈕的寬和高低、中間的字 */
+  window.__top = () => { const a = [...document.querySelectorAll('#main .fr-top .btn')].map(b => b.getBoundingClientRect()), l = q('#main .fr-top .tr-prog > b'), r = l && l.getBoundingClientRect();
+    return { n: a.length, dw: Math.abs(a[0].width - a[1].width), dy: Math.abs(a[0].top - a[1].top), mid: r ? r.left >= a[0].right && r.right <= a[1].left && r.top < a[0].bottom && r.bottom > a[0].top : null, cut: [...document.querySelectorAll('#main .fr-top .btn')].some(b => b.scrollWidth > b.clientWidth + 1), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   window.__poseStub = { detect: () => { window.__calls++; return window.__pose; } };
   /* 做出一個人（跟 auto_count.js 一樣）：kind 那個關節彎成 deg 度；深蹲、硬舉是站著的，伏地挺身是橫的 */
   window.__body = (kind, deg, ar) => {
@@ -103,19 +109,28 @@ const HELP = () => {
   check('H2 a rest day today: "直接開始｜選這一天的課表" (or 排課表 when the plan is used up), same width', r.bs.length >= 2 && r.bs[0][0] === '直接開始' && r.bs.every(b => Math.abs(b[1] - r.bs[0][1]) <= 1), r);
 
   // ---------- 3. 直接開始：做的時候只數、只錄；做完這一組才問是哪個動作 ----------
+  /* 數動作的程式還在下載、啟動：右上角寫「準備中」，下數寫「—」，不寫 0（那時候做的不會算）；看到第一格畫面才換成數字 */
+  r = await ev(async () => {
+    const stub = window.__poseStub, was = poseOn; let ok; poseOn = false; window.__poseStub = null; const src = window.__poseSrc; posePromise = new Promise(f => { ok = f; });
+    const see = () => { const w = document.querySelector('#main .ac-wait'), n = document.querySelector('#main .ac-n'); return [w && !w.hidden ? w.textContent : null, n && !n.hidden ? n.textContent : null, document.querySelector('#main .tr-target b').textContent]; };
+    window.__pose = __body('squat', 170); startFree(); await __t.until(() => { const v = document.querySelector('#main .ac-cam video'); return v && v.videoWidth; }, 8000); await __t.sleep(400); const before = see();
+    ok(stub); await __t.until(() => !document.querySelector('#main .ac-n').hidden, 4000).catch(() => {}); await __t.frames(2); const after = see(); window.__poseStub = stub; posePromise = null; window.__poseSrc = src;
+    await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); return { before, after, was, on: poseOn, left: !!__log() };
+  });
+  check('F0 while the counting model is still loading the camera view says "準備中" and the reps read "—" instead of 0; once it has looked at the first frame the numbers appear', JSON.stringify(r.before) === JSON.stringify(['準備中', null, '—']) && JSON.stringify(r.after) === JSON.stringify([null, '0', '0']) && r.on && !r.left, r);
   r = await ev(async () => {
     window.__pose = __body('squat', 170);
     await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready();
     await __t.until(() => document.querySelector('#main .sw-rec.live'), 4000).catch(() => {}); await __t.sleep(200); return { ...__tr(), set: S.settings.camRec };
   });
-  check('F1 "直接開始" starts set 1 at once: top "第 1 個動作" without the progress bar, no name and nothing to rename, no "共 N 組", the whole frame is the camera with 0, two switches "自動計次" and "錄影", both on; it records by default (the "錄影" switch blinks)',
-    r.phase === 'set' && r.unnamed === 1 && r.top === '第 1 個動作' && !r.segs && !r.kicker && !r.notit && !r.of && !r.chip && r.n === '0' && r.tog && r.tog.text === '自動計次' && / on/.test(r.tog.cls) && r.badge && r.rec && r.rec.text === '錄影' && r.rec.on && r.over === 0, r);
+  check('F1 "直接開始" starts set 1 at once: "第 1 個動作" where the name goes (not a second time at the top), no progress bar, no name and nothing to rename, no "共 N 組", the whole frame is the camera with 0, two switches "自動計次" and "錄影", both on; it records by default (the "錄影" switch blinks)',
+    r.phase === 'set' && r.unnamed === 1 && !r.top && !r.segs && r.kicker === '第 1 個動作' && !r.notit && !r.of && !r.chip && r.n === '0' && r.tog && r.tog.text === '自動計次' && / on/.test(r.tog.cls) && r.badge && r.rec && r.rec.text === '錄影' && r.rec.on && r.over === 0, r);
   check('F2 below the big button only "按錯了，取消這一組"; the targets read "0 下" and "重量 — 公斤"', JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']) && r.targets[0] === '0下' && /^重量—/.test(r.targets[1]), r);
   r = await ev(async () => { await __play('squat', __reps(1)); return __tr(); });
   check('F3 one squat: both counters read 1', r.unnamed && r.n === '1' && r.targets[0] === '1下', r);
   r = await ev(async () => { await __play('squat', __reps(1)); await __t.until(() => __it().guess, 3000); await __t.frames(2); return { ...__tr(), guess: __it().guess, modal: !!__t.modal() }; });
   check('F4 the second squat: the camera has a guess (squat) but the screen does not change while doing the set — still no name, nothing to press, counting 2',
-    r.phase === 'set' && r.unnamed === 1 && r.guess === 'squat' && !r.kicker && !r.chip && !r.notit && !r.modal && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']), r);
+    r.phase === 'set' && r.unnamed === 1 && r.guess === 'squat' && r.kicker === '第 1 個動作' && !r.chip && !r.notit && !r.modal && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']), r);
   r = await ev(async () => { await __play('squat', __reps(1)); window.__pose = null; await __t.sleep(4500); const mid = { phase: __it().phase, n: __tr().n };
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video, #main .rs-two video'), 4000).catch(() => {}); await __t.frames(2); return { ...__tr(), mid }; });
   check('F5 one more, then standing still or walking out of view for 4.5 s does not end the set (still counting 3); "做完這一組" ends it with the 3 counted reps',
@@ -124,8 +139,8 @@ const HELP = () => {
     const it = __it(), v = S.videos.get(it.sets[0].videoId); return { ...__tr(), vid: v ? [v.exerciseId === it.exerciseId, v.logId === __log().id, v.source] : null }; });
   check('F5a finishing the set fills in the camera\'s guess: on the rest screen the name (a squat exercise of mine) has a pencil button beside it, the title is "第 1 組做完了", the set just recorded plays and is saved on that exercise',
     !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.nm === r.name && r.edit === '改動作名稱' && r.title === '第 1 組做完了' && r.clip && r.vid && r.vid[0] && r.vid[1] && r.vid[2] === 'camera' && r.over === 0, r);
-  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; no links under them ("結束這次訓練" is behind "先停在這裡")',
-    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
+  check('F6 two buttons of the same width: "再做一組" with the name on a line of its own｜"換下一個動作"; no links under them ("結束這次訓練" is behind "暫停或結束")',
+    r.row.length === 2 && r.row[0][0] === '再做一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
   r = await ev(async () => {
     const vis = e => !!e && e.checkVisibility({ visibilityProperty: true }), q = x => document.querySelector(x);
     const acts0 = vis(q('#main .rs-acts')), open = q('#main .rs-open'); open.click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);
@@ -168,17 +183,22 @@ const HELP = () => {
 
   // ---------- 4. 換下一個動作、做完才挑 ----------
   r = await ev(async () => { window.__pose = __body('squat', 170); await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1 && document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return __tr(); });
-  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && r.top === '第 2 個動作' && r.phase === 'set' && r.unnamed === 1 && !r.kicker, r);
+  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && !r.top && r.phase === 'set' && r.unnamed === 1 && r.kicker === '第 2 個動作', r);
+  r = await ev(async () => { const m = await __menu(); __t.modal().querySelector('.modal-x').click(); await __t.frames(2); return { m, first: __log().items[0].name, ...__tr() }; });
+  check('P1b "全部動作" lists what was done and the exercise being done now as "第 2 個動作" (not "未辨識的動作 1", no "0 組 × 0 下") with a "選動作" button; closing it leaves the set running and unnamed',
+    JSON.stringify(r.m.rows.map(x => [x[0], x[1], x[3]])) === JSON.stringify([['1. ' + r.first, null, ''], ['第 2 個動作', '現在在這裡', '選動作']]) && /^做了 4 組/.test(r.m.rows[0][2]) && r.m.rows[1][2] === null && !/未辨識|0 組/.test(r.m.all) && r.phase === 'set' && r.unnamed === 1, r);
   r = await ev(async () => {
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
+    const menu = (await __menu()).rows; __t.modal().querySelector('.modal-x').click(); await __t.frames(2);
     document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
     const mtitle = (m.querySelector('.modal-head h2') || {}).textContent; const also = !!m.querySelector('.rn-also');
     const inp = m.querySelector('input[type=search]'); inp.value = '划船'; inp.dispatchEvent(new Event('input')); await __t.frames(2);
     const pick = [...m.querySelectorAll('.pick-it')].find(b => !b.classList.contains('pick-new')); const want = pick.querySelector('b').textContent; pick.click();
-    await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3); return { ...__tr(), rest, mtitle, also, want, vid: !!__it().sets[0].videoId };
+    await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3); return { ...__tr(), rest, menu, mtitle, also, want, vid: !!__it().sets[0].videoId };
   });
-  check('P2 nothing guessed: the rest screen reads "還沒有名稱" with the pencil; the picker (my exercises and the catalog) is titled "這一組是哪個動作" without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
-    r.rest.nm === '還沒有名稱' && r.rest.edit && r.mtitle === '這一組是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && r.nm === r.want && r.vid && r.phase === 'rest', r);
+  check('P1c on the rest screen of a set without a name, "全部動作" says how much was done and the button is "改名稱" (naming what was done), not "選動作" (choosing what to do)', JSON.stringify(r.menu[1]) === JSON.stringify(['第 2 個動作', '現在在這裡', r.menu[1][2], '改名稱']) && /^做了 1 組/.test(r.menu[1][2]), r.menu);
+  check('P2 nothing guessed: the rest screen reads "還沒有名稱" with the pencil; the picker (my exercises and the catalog) is titled "剛剛做的是哪個動作" (a set already done, not the next one) without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
+    r.rest.nm === '還沒有名稱' && r.rest.edit && r.mtitle === '剛剛做的是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && r.nm === r.want && r.vid && r.phase === 'rest', r);
   r = await ev(async () => { document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __ready(); await __play('squat', __reps(2)); return { ...__tr(), guess: __it().guess || null }; });
   check('P3 after picking an exercise the camera cannot count, squatting does not rename it or count', r.name !== '深蹲' && !r.guessed && !r.guess && r.n === '0', r);
 
@@ -201,7 +221,7 @@ const HELP = () => {
     return { asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
   });
   check('E1 "結束這次訓練" with the last exercise unnamed and recorded asks once which exercise it was; cancelling still saves the record without a plan: 3 exercises (the third unnamed for renaming later, its recording not kept), planned is null, finish page shown',
-    r.asked === '這一組是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
+    r.asked === '剛剛做的是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
 
   r = await ev(async () => {
     await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(2);
@@ -210,6 +230,25 @@ const HELP = () => {
     return { gone: !S.logs.has(id), hash: location.hash };
   });
   check('E2 "按錯了，取消這一組" on the very first set cancels the whole thing (no record left) and goes home', r.gone && (r.hash === '#/' || r.hash === ''), r);
+
+  // 忘了按「結束這次訓練」：回首頁看得到還沒結束的那一次做了什麼；放著 3 小時自己收好；隔天按「直接開始」是新的一筆，不會接著記到昨天
+  r = await ev(async () => {
+    const H = 3600000, name = '深蹲', set = t => ({ startedAt: new Date(t - 30000).toISOString(), endedAt: new Date(t).toISOString(), reps: 8, durationSec: null, weightKg: 0 });
+    const mk = (id, ago, n) => { const t0 = Date.now() - ago, ex = [...S.exercises.values()].find(e => e.name === name) || [...S.exercises.values()].find(e => !e.follow), l = { id, planId: null, sessionId: null, free: true, planTitle: '', sessionTitle: '直接開始', date: ymd(new Date(t0)), startedAt: new Date(t0 - 10 * 60000).toISOString(), endedAt: null, status: 'active', note: '', cursor: 0,
+      items: [{ ...freeItem({ items: [] }), exerciseId: ex.id, name: exName(ex.id), unnamed: false, phase: 'rest', startedAt: new Date(t0 - 10 * 60000).toISOString(), sets: Array.from({ length: n }, (_, k) => set(t0 - (n - 1 - k) * 60000)) }] }; S.logs.set(id, l); return [l, exName(ex.id)]; };
+    const banner = async () => { homeSel.date = ymd(); await __t.go('#/settings'); await __t.go('#/'); await __t.frames(3); const b = document.querySelector('#main .banner'); return b ? { t: b.querySelector('strong').textContent, s: b.querySelector('strong').nextSibling.textContent, btns: [...b.querySelectorAll('.btn')].map(x => x.textContent.trim()) } : null; };
+    const o = {}; let [a, nm] = mk('idle-a', 1 * H, 2); o.nm = nm; o.near = await banner(); o.nearSt = a.status;
+    a.pausedAt = null; a.startedAt = new Date(Date.now() - 5 * H).toISOString(); a.items[0].startedAt = a.startedAt; a.items[0].sets.forEach((x, k) => { x.endedAt = new Date(Date.now() - 4 * H + k * 60000).toISOString(); }); o.wantEnd = a.items[0].sets[1].endedAt;
+    a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「等一下繼續」：還留著
+    a.pausedAt = null; o.gone = await banner(); o.a = [a.status, a.endedAt === o.wantEnd, a.items.length, a.items[0].sets.length, a.items[0].planned];
+    const [b] = mk('idle-b', 20 * H, 1); homeSel.date = ymd(); startFree(); await __t.until(() => __log() && __log().id !== 'idle-b' && document.querySelector('#main .tr-panel .big-btn'), 4000);
+    o.b = [b.status, __log().id !== b.id, __log().date === ymd()]; const id = __log().id; await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); o.clean = !S.logs.has(id);
+    for (const x of ['idle-a', 'idle-b']) S.logs.delete(x); return o;
+  });
+  check('E2b an unfinished "直接開始" on the home page: "有一次訓練還沒結束", the day and what was done so far, 結束這次訓練｜繼續訓練',
+    r.nearSt === 'active' && r.near && r.near.t === '有一次訓練還沒結束' && r.near.s.endsWith('　' + r.nm + ' 2 組') && JSON.stringify(r.near.btns) === JSON.stringify(['結束這次訓練', '繼續訓練']), r);
+  check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
+  check('E2d 直接開始 the next day starts a new record of today instead of adding to yesterday\'s', JSON.stringify(r.b) === '["done",true,true]' && r.clean, r);
 
   // 動作名稱自己打：清單裡沒有一模一樣的，第一格就是「用這個名稱」，按 Enter 也可以
   r = await ev(async () => {
@@ -230,6 +269,46 @@ const HELP = () => {
     r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.nm === '阿嬤的毛巾操', r);
   await ev(async () => { const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); });
 
+  // 做到一半先選是哪個動作（全部動作 → 選動作）：同一組接著做，鏡頭和錄影不斷，只數選的那一種；做完影片存在那個動作
+  r = await ev(async () => {
+    window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .sw-rec.live'), 8000); await __ready(); await __play('squat', __reps(1));
+    const at = __it().setStartedAt, before = __tr(); await __menu(); [...__t.modal().querySelectorAll('.fin-row .btn')].pop().click(); await __t.sleep(300); const m = __t.modal(), title = m.querySelector('.modal-head h2').textContent;
+    const inp = m.querySelector('input[type=search]'); inp.value = '伏地挺身'; inp.dispatchEvent(new Event('input')); await __t.frames(2); const pick = [...m.querySelectorAll('.pick-it')].find(b => !b.classList.contains('pick-new') && /伏地挺身/.test(b.textContent)), want = pick.querySelector('b').textContent; pick.click();
+    await __t.until(() => !__it().unnamed && !__t.modal(), 3000); await __t.sleep(400); const mid = { ...__tr(), same: __it().setStartedAt === at };
+    await __play('squat', __reps(2)); const sq = __tr().n; await __play('pushup', [170, 170, ...__reps(3)]); const pu = __tr().n;
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3);
+    const v = S.videos.get(__it().sets[0].videoId), end = __tr(), l = __log(), o = { before, title, want, mid, sq, pu, end, vid: v ? v.exerciseId === __it().exerciseId : null, menu: (await __menu()).rows };
+    __t.modal().querySelector('.modal-x').click(); await __t.frames(2); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return o;
+  });
+  check('E3b choosing the exercise during the set ("全部動作" → "選動作"): the same set goes on with the camera and the recording, the name appears on the screen, only that exercise is counted from then on, and the recording is saved on it',
+    r.before.unnamed === 1 && r.title === '這一組是哪個動作' && r.mid.same && r.mid.phase === 'set' && r.mid.name === r.want && r.mid.kicker === r.want && r.mid.top === '第 1 個動作' && r.mid.view && r.mid.badge && r.sq === r.mid.n && Number(r.pu) - Number(r.sq) === 3 && r.end.phase === 'rest' && r.end.nm === r.want && r.vid === true && r.menu.length === 1 && r.menu[0][0] === '1. ' + r.want && r.menu[0][3] === '', r);
+
+  // 最上面一行：「暫停或結束｜第 1 個動作｜全部動作」，兩顆一樣寬、同一排，字沒有被切掉（做的時候、休息的時候）
+  {
+    const o = {};
+    for (const [w, hh] of [[390, 844], [1280, 800]]) {
+      await p.size(w, hh);
+      o[w] = await ev(async () => { window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .ac-view'), 8000); await __ready(); await __t.frames(2); const set = __top(); await __play('squat', [170, 170, ...__reps(2)]);
+        document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => !__it().unnamed, 3000).catch(() => {}); await __t.frames(3); const rest = __top();
+        document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __t.frames(3); const again = __top();
+        document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return { set, rest, again }; });
+    }
+    const good = (x, mid) => x.n === 2 && x.dw <= 1 && x.dy <= 1 && x.mid === mid && !x.cut && x.over === 0;
+    check('E3c the top row is one line on a phone and on a laptop: "暫停或結束" and "全部動作" the same width, the exercise number between them (not while the name is still open: it is in large type below), nothing cut off',
+      [390, 1280].every(w => good(o[w].set, null) && good(o[w].rest, true) && good(o[w].again, true)), o);
+  }
+
+  // 筆電（1280×800）：休息畫面多了評分的時候，名稱不會被擠到畫面外面，大按鈕也看得到
+  await p.size(1280, 800);
+  r = await ev(async () => {
+    startFree(); await __t.until(() => __log() && document.querySelector('#main .ac-view'), 6000); await __ready(); await __play('squat', [170, 170, ...__reps(3)]);
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => !__it().unnamed, 3000).catch(() => {}); await __t.sleep(700);
+    const box = s => { const b = document.querySelector('#main ' + s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }, o = { score: !!document.querySelector('#main .rest-card .fs-row, #main .rest-card .rs-score, #main .rest-card [class*=score]'), card: box('.rest-card'), name: box('.fr-name'), split: box('.tr-split'), btn: box('.fr-two > .big-btn'), h: innerHeight };
+    const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return o;
+  });
+  check('E4 on a 1280×800 laptop the rest screen with a score keeps the name on the screen, above the card, and the buttons too', r.name[0] >= r.split[0] && r.name[1] <= r.card[0] + 1 && r.btn[1] <= r.h, r);
+  await p.size(1728, 1000);
+
   // ---------- 6. 截圖：三種語言、三種寬度（SHOTS=1） ----------
   if (process.env.SHOTS) {
     for (const lang of ['zh', 'en', 'ja']) {
@@ -244,7 +323,7 @@ const HELP = () => {
         await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {}); await __t.frames(3); });
         const o = await ev(async () => { await __t.until(() => !__it().unnamed, 3000); await __t.frames(3); return __tr(); });
         await sleep(400); await p.shot(path.join(OUT, `rest-${lang}-${w}.png`));
-        if (w === 390) {   // 三個視窗：看影片、加筆記、先停在這裡
+        if (w === 390) {   // 三個視窗：看影片、加筆記、暫停或結束
           await ev(async () => { document.querySelector('#main .rs-open').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(400); await p.shot(path.join(OUT, `clipwin-${lang}-${w}.png`));
           await ev(async () => { __t.modal().querySelector('.modal-x').click(); await __t.frames(2); document.querySelector('#main .nt-quick .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `notewin-${lang}-${w}.png`));
           await ev(async () => { await __t.click(__t.modal().querySelector('.modal-foot .btn-line').textContent.trim(), __t.modal()); await __t.frames(2); document.querySelector('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `stopwin-${lang}-${w}.png`));

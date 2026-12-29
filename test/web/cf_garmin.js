@@ -43,7 +43,7 @@ const TOOLS = () => {
     const p = document.querySelector('.rsplit > .rpanel'); if (!p) return null;
     return { h2: txt(p.querySelector('.rpanel-top h2')), sub: txt(p.querySelector('.rpanel-top p.muted')), best: txt(p.querySelector('.rbest-line')), label: p.getAttribute('aria-label'),
       sets: [...p.querySelectorAll('.rset')].map(r => [...r.children].map(c => c.textContent.trim()).join('|')), btns: [...p.querySelectorAll('button')].map(txt), links: [...p.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
-      rn: !!p.querySelector('.rpanel-top .rn-b'), list: [...p.querySelectorAll('.rplist > *')].map(r => ({ tag: r.tagName, name: txt(r.querySelector('b')), line: txt(r.querySelector(':scope > div > span')), act: r.dataset.act || null, href: r.getAttribute('href') })),
+      rn: !!p.querySelector('.rpanel-top .rn-b'), list: [...p.querySelectorAll('.rplist > *')].map(r => ({ tag: r.tagName, name: txt(r.querySelector('b')), line: txt(r.querySelector(':scope > div > span')), act: r.dataset.act || null, href: r.getAttribute('href'), say: r.getAttribute('aria-label') })),
       h: txt(p.querySelector('.stack > h2')), lead: txt(p.querySelector('.stack > p.muted')), logact: [...p.querySelectorAll('.rlogact')].map(txt), text: p.innerText };
   };
   window.__day = () => ({ title: txt(document.querySelector('.rbig h1')), sub: txt(document.querySelector('.rbig-sub')), date: (document.querySelector('.rday-date') || {}).value,
@@ -157,8 +157,8 @@ const TOOLS = () => {
 
   /* ---------- 週、月、年、肌群、各個動作 ---------- */
   const wk = await A.ev(async d => { await __stats({ tab: 'week', last: 'week', week: mondayOf(toDate(d)), sub: d }); return { p: __panel(), bad: __bad() }; }, D1);
-  check('G3a week view, that day\'s panel: 5 exercises, the run listed once, no strength activity row; the unknown runs are buttons (rename), the others link to their exercise; the heart-rate line is there',
-    wk.p.h === '做了 5 個動作' && !wk.bad.length && same(wk.p.list.map(r => r.name), [...names1, '傍晚慢跑']) && same(wk.p.list.map(r => r.act), [null, null, null, null, null, 'running']) && wk.p.list[1].tag === 'BUTTON' && wk.p.list[4].tag === 'BUTTON' && wk.p.list[0].tag === 'A' &&
+  check('G3a week view, that day\'s panel: 5 exercises, the run listed once, no strength activity row; the unknown runs are for renaming, the others open that day\'s record of the exercise; the heart-rate line is there',
+    wk.p.h === '做了 5 個動作' && !wk.bad.length && same(wk.p.list.map(r => r.name), [...names1, '傍晚慢跑']) && same(wk.p.list.map(r => r.act), [null, null, null, null, null, 'running']) && [1, 4].every(i => wk.p.list[i].tag === 'BUTTON' && /改成哪個動作$/.test(wk.p.list[i].say)) && [0, 2, 3].every(i => wk.p.list[i].tag === 'BUTTON' && /，看這一天的紀錄$/.test(wk.p.list[i].say)) &&
     wk.p.list[3].line === '3 組：10、12 下、45 秒' && wk.p.list[2].line === '2 組：30、40 秒' && wk.p.logact.length === 1 && /平均心率 112/.test(wk.p.logact[0]) && !/重訓/.test(wk.p.lead), wk);
   const ym = D1.slice(0, 7), mon = await A.ev(async (d, ym) => { const [y, m] = ym.split('-').map(Number), out = {};
     await __stats({ tab: 'month', last: 'month', month: new Date(y, m - 1, 1), sub: d }); out.month = { p: __panel(), bad: __bad() };

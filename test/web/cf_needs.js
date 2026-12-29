@@ -45,12 +45,12 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
   const out0 = await A.ev(async () => {
     await __t.go('#/settings'); await __t.quiet();
     const card = __card(), rows = __rows();
-    return { h2: card && card.querySelector('h2').textContent, labels: rows.map(r => r.label), hints: rows.map(r => r.hint), wipe: __wipeBtn().disabled, check: __checkRow(),
+    return { h2: card && card.querySelector('h2').textContent, second: [...document.querySelectorAll('#main .card h2')][1].textContent, labels: rows.map(r => r.label), hints: rows.map(r => r.hint), wipe: __wipeBtn().disabled, check: __checkRow(),
       after: card && card.previousElementSibling && card.previousElementSibling.querySelector('h2').textContent, next: card && card.nextElementSibling && card.nextElementSibling.querySelector('h2').textContent };
   });
-  check('S1 the settings page has 「排課表之前要知道的事」 right after the account card, with the eight rows in order; nothing saved yet: no dates (the date line is kept, blank), 「全部刪除」 cannot be pressed',
+  check('S1 the settings page has 「排課表之前要知道的事」 after 動作評分 (the account card is now the second card), with the eight rows in order; nothing saved yet: no dates (the date line is kept, blank), 「全部刪除」 cannot be pressed',
     out0.h2 === '排課表之前要知道的事' && eq(out0.labels, ['運動的人', '身體狀況', '目標', '一週幾次', '每次多久', '器材', '要避開的', '這次想調整的'])
-    && out0.hints.filter((x, i) => i !== 1).every(x => x === '·') && out0.wipe === true && out0.after === '帳號' && out0.next === '影片資料夾', out0);
+    && out0.hints.filter((x, i) => i !== 1).every(x => x === '·') && out0.wipe === true && out0.after === '動作評分' && out0.second === '帳號' && out0.next === '影片資料夾', out0);
   check('S2 the body-condition row is the self-check result, not a text box: 「還沒做過」 and 「做自我檢查」', out0.hints[1] === '運動前自我檢查' && out0.check.text === '還沒做過' && out0.check.btn === '做自我檢查', out0.check);
   const local0 = await A.ev(async () => {
     const before = __rows()[0];

@@ -68,8 +68,8 @@ const HELP = () => {
   // ---------- 1 教練看阿寶的那一天：阿寶錄的影片、阿寶的筆記，都標「阿寶」；「寫筆記」 ----------
   let r = await C.ev(async (u, d) => { await openPerson(u); await __day(u, d); const n = __notes(); const play = await __play(svApi(u, 'cnv1'));
     const mark = !!document.querySelector('.rdone-it.sel .rvid-mark'), top = document.querySelector('.rpanel-scroll > .cv-btns:first-child').textContent; return { n, play, mark, top }; }, uidS, DAY);
-  check('CN1 the coach opens the student\'s day: 筆記 lists the student\'s own set-1 video (阿寶・第 1 組) and note (阿寶), with 寫筆記給阿寶 on top; the ball has the video mark',
-    r.n && r.n.title === '筆記' && JSON.stringify(r.n.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]) && r.top === '寫筆記給阿寶' && r.mark, r);
+  check('CN1 the coach opens the student\'s day: 影片和筆記 lists the student\'s own set-1 video (阿寶・第 1 組) and note (阿寶), with 寫筆記給阿寶 on top; the ball has the video mark',
+    r.n && r.n.title === '影片和筆記' && JSON.stringify(r.n.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]) && r.top === '寫筆記給阿寶' && r.mark, r);
   check('CN2 the coach plays the student\'s video from the cloud (/api/sv/)', r.play.ok === true && r.play.w === 90 && r.play.h === 160, r.play);
   r = await C.ev(async () => { document.querySelector('.rpanel-scroll .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(); const out = { src: m.querySelector('video').getAttribute('src'), foot: m.querySelectorAll('.modal-foot button').length }; m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
   check('CN3 clicking it opens a player on /api/sv/ with no delete button', /^\/api\/sv\//.test(r.src || '') && r.foot === 0, r);
@@ -88,12 +88,28 @@ const HELP = () => {
     r.toast === '已寫給阿寶' && docs.length === 1 && docs[0].data.from === uidC && docs[0].data.fromName === '王教練' && docs[0].data.room === 'r1' && d0.date === DAY && d0.exerciseId === 'cn-squat' && d0.logId === 'cn-log1' && d0.set === 2 && d0.text === '第二組膝蓋往內夾'
     && r.n.rows.some(x => x[0] === '王教練・第 2 組' && x[1] === '第二組膝蓋往內夾') && r.n.edits === 1, { r, docs });
 
+  // ---------- 2b 阿寶的首頁（手機）：點教練的話直接看到那一則；看過之後它留在那個動作下面 ----------
+  await S.size(390, 844);
+  r = await S.ev(async d => {
+    const see = async () => { await __t.until(() => location.hash === '#/stats' && document.querySelector('.rsplit > .rpanel .cn-from'), 6000); await __t.sleep(900); const c = document.querySelector('.rsplit > .rpanel .cn-from'), b = c.getBoundingClientRect(); return { hit: c.classList.contains('hit'), text: c.textContent, inView: b.top >= 0 && b.bottom <= innerHeight }; };
+    const day = async x => { homeSel.date = x; if (location.hash === '#/' || !location.hash) refresh(); else await __t.go('#/'); await __t.until(() => document.querySelector('#main .home .hx-row')); await __t.frames(3); };
+    const said = () => [...document.querySelectorAll('#main .hx-row .hx-said')].map(x => x.textContent), news = () => [...document.querySelectorAll('#main .news-row')].map(x => x.textContent);
+    await commitPlanImport(validatePlan(textPlan('下肢練習\n椅子深蹲 3x10').raw));   // 一份課表都沒有的首頁不列每一天
+    await cloudSync(); await __settle(); await __t.go('#/plans'); await day(d); const o = { news0: news(), said0: said() };
+    document.querySelector('#main .news-row').click(); o.a = await see();
+    await day(d); o.news1 = news(); o.said1 = said(); o.over = __t.overflow();
+    document.querySelector('#main .hx-said').click(); o.b = await see(); return o; }, DAY);
+  check('CN5b a tap on the coach\'s words at the top of the home page shows that very note on the screen, marked for a moment',
+    r.news0.length === 1 && /王教練/.test(r.news0[0]) && /第二組膝蓋往內夾/.test(r.news0[0]) && r.said0.length === 0 && r.a.hit && r.a.inView && /第二組膝蓋往內夾/.test(r.a.text), r);
+  check('CN5c once seen it is gone from the top but stays under that exercise on that day; a tap there shows the same note again', r.news1.length === 0 && JSON.stringify(r.said1) === JSON.stringify(['王教練第二組膝蓋往內夾']) && r.over <= 0 && r.b.hit && r.b.inView && /第二組膝蓋往內夾/.test(r.b.text), r);
+  await S.size(1280, 900);
+
   // ---------- 3 阿寶看得到、刪不掉 ----------
   r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); const n = __notes();
     let gone; try { const { doc, deleteDoc } = cloud.fb; await deleteDoc(doc(cloud.db, 'users', cloud.user.uid, 'cnotes', [...cloud.cnotes.keys()][0])); gone = 'allowed'; } catch (e) { gone = e.code || String(e); }
     return { n, gone }; }, DAY);
-  check('CN6 after syncing, the student\'s own day lists 王教練・第 2 組 next to the student\'s own note (阿寶) under 筆記, not editable; the student cannot delete it',
-    r.n && r.n.title === '筆記' && r.n.rows.some(x => x[0] === '王教練・第 2 組' && x[1] === '第二組膝蓋往內夾') && r.n.rows.some(x => x[0] === '阿寶' && x[1] === '大腿很酸') && r.n.edits === 0 && r.n.btns.length === 0 && r.gone === 'permission-denied', r);
+  check('CN6 after syncing, the student\'s own day lists 王教練・第 2 組 next to the student\'s own note (阿寶) under 影片和筆記, not editable; the student cannot delete it',
+    r.n && r.n.title === '影片和筆記' && r.n.rows.some(x => x[0] === '王教練・第 2 組' && x[1] === '第二組膝蓋往內夾') && r.n.rows.some(x => x[0] === '阿寶' && x[1] === '大腿很酸') && r.n.edits === 0 && r.n.btns.length === 0 && r.gone === 'permission-denied', r);
 
   // ---------- 4 家人看不到 ----------
   r = await F.ev(async (u, d) => { await openPerson(u); await __day(u, d); const n = __notes(); let list; try { const { collection, getDocs } = cloud.fb; await getDocs(collection(cloud.db, 'users', u, 'cnotes')); list = 'allowed'; } catch (e) { list = e.code || String(e); }
@@ -114,7 +130,7 @@ const HELP = () => {
   const docs3 = await be.admin(`users/${uidS}/cnotes`);
   check('CN9 deleting asks first (「阿寶那邊也會看不到。」) and removes it', r.msg === '阿寶那邊也會看不到。' && docs3.length === 0 && r.n.edits === 0, { r, n: docs3.length });
   r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); return __notes(); }, DAY);
-  check('CN10 after syncing the student no longer has it', r && r.title === '自己的筆記' && JSON.stringify(r.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]), r);
+  check('CN10 after syncing the student no longer has it', r && r.title === '影片和筆記' && JSON.stringify(r.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]), r);
 
   for (const [p, n] of [[C, 'coach'], [S, 'student']]) await p.shot(`${OUT}/${n}.png`);
   const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));

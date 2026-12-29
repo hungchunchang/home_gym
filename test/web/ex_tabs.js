@@ -139,6 +139,11 @@ const SEED = async P => {
     && eq(r.list.rows.map(x => [x[0], x[4]]), [['video', true], ['text', false], ['voice', false], ['text', false]]) && r.list.rows[0][2] === '訓練時' && r.list.rows[1][2] === '起立前先把腳往後收一點，比較好站。'
     && r.list.rows[2][2] === '訓練時・第 1 組後' && r.list.rows[2][3] === '0:21' && /★ 主要/.test(r.list.rows[0][1]) && r.src && r.src[1] === '訓練時', r);
   check('X5 under the video: ★ 主要影片 (it is the only one) and a small "⋯"', eq(r.acts, ['★ 主要影片', '⋯']), r.acts);
+  // 真的按一下（用程式按的，瀏覽器不讓有聲音的影片自己播）
+  const at = await ev(() => { const v = document.querySelector('#main .ex-pane:not([hidden]) video.vp-video'), b = [...document.querySelectorAll('#main .ex-pane:not([hidden]) .exn-r')].find(x => x.textContent.includes('訓練時')); b.scrollIntoView({ block: 'nearest' }); const q = b.getBoundingClientRect(); return { was: v.paused, x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
+  for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+  let play = await ev(async () => { const v = () => document.querySelector('#main .ex-pane:not([hidden]) video.vp-video'); await __t.until(() => v() && !v().paused, 4000).catch(() => {}); const now = v().paused; v().pause(); window.scrollTo(0, 0); await __t.frames(2); return { now }; }); play.was = at.was;
+  check('X5b the video waits until it is asked for; a tap on its row plays it', play.was === true && play.now === false, play);
   const list0 = r.list.r, rows0 = r.list.rowsR;
   await shots('x3-notes');
   r = await ev(async () => { await __row('起立前'); return __ex(); });

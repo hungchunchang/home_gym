@@ -61,6 +61,10 @@ const HELP = () => {
   }, D);
   check('P6 nothing is saved for the same session twice on a day, a day still to come, an empty number, or no exercise at all', /已經有這次訓練的紀錄了/.test(r.dup) && /還沒到/.test(r.future) && /組數、下數要填/.test(r.blank) && /請先加入動作/.test(r.none) && r.ok === '記下來' && r.names === 0 && r.open && r.n === 1, r);
 
+  r = await ev(async D => { const had = () => { const e = __t.modal().querySelector('.cl-had'); return e.hidden ? null : e.textContent.trim(); }, i = __t.modal().querySelector('input[type=date]'), at = async d => { i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.frames(2); return had(); };
+    const l = [...S.logs.values()][0], o = { y: await at(D.y), want: l.items.filter(x => x.sets.length).map(x => `${exName(x.exerciseId)} ${x.sets.length} 組`), rest: await at(D.rest) }; return o; }, D);
+  check('P6b the window says what is already recorded on the chosen day (each exercise and its sets), and nothing on a day without a record', r.y === '這一天已經記了：' + r.want.join('、') && r.rest === null, r);
+
   // ---------- 4 不照課表 ----------
   r = await ev(async D => {
     const m = __t.modal(); await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); __t.modal().querySelector('.pick-it').click(); await __t.until(() => __t.modal() === m && m.querySelector('.cl-it')); await __save();
