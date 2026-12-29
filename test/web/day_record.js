@@ -4,6 +4,7 @@
 // D 改紀錄：「已儲存」留著，最下面「改好了」回到剛剛那一天；右邊那一塊的「修改」捲到那個動作。
 // E 紀錄頁：依日期／依重量、看每一次的紀錄，畫面停在原來的地方；長條上的黑框捲動就收起來。
 // G 日子的頓號不會在一行的開頭；H 紀錄表的日期點了到那一天。
+// J 編輯課表：幾組、幾下（幾秒、幾公斤）直接在那一列打；選了平常星期幾、還沒排的，按鈕寫排到哪一天（第三十九輪新手測試）。
 // 只開本機的網頁（沒有登入、沒有後端、沒有鏡頭）；課表和紀錄是編的；瀏覽器是靜音的無頭 Chrome。
 //   node test/web/day_record.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
 const path = require('path');
@@ -123,6 +124,32 @@ const SETUP = async () => {
     o.over = [...document.querySelectorAll('#main .rdone-it > span')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); return o; });
   check('I1 the line under each ball says how many: each set when there are up to three, "3 組 × 10 下" when all are the same, a range for four or more; only the number of sets when one was not counted or reps and seconds are mixed',
     eq(r.a, ['12、11、9 下', '3 組 × 10 下', '15 下', '5 組 × 8–12 下', '3 組']) && eq(r.b, ['2 組 × 30 秒', '40、30 秒', '4 組 × 20–50 秒']) && r.c === '2 組' && eq(r.page, [['深蹲', '13、12、10 下'], ['伏地挺身', '19、8、8 下']]) && !r.over, r);
+  /* ---------- J 編輯課表：一列裡直接打數字；選了平常星期幾、還沒排到日期 ---------- */
+  r = await P.ev(async () => {
+    const T = e => e.textContent.replace(/\s+/g, ' ').trim(), p = await commitPlanImport(validatePlan(textPlan('隨手練\n深蹲 3x10\n棒式 30秒 2組\n啞鈴肩推 3x8').raw)), se = p.sessions[0]; se.day = ''; se.items[2].weightKg = 7.5; await persist('plans', p); window.__p3 = p;
+    await __t.go('#/plan/' + p.id + '/edit'); await __t.until(() => document.querySelector('.rx-ed'));
+    const W = () => T(document.querySelector('.sess-when')), day = document.querySelector('.sess-row select'), k = dayKeyOf(__D(2)), o = { none: W() }; __toasts.length = 0;
+    day.value = k; day.dispatchEvent(new Event('change', { bubbles: true })); await __t.frames(3); const free = nextFreeDay({ day: k }); o.want = fmtDate(free); o.on = dayKeyOf(free) === k && !trainingOn(free); o.picked = W(); o.say = __toasts.join(); o.sched = [...S.schedule.values()].some(x => x.planId === p.id);
+    document.querySelector('.sess-when .btn').click(); await __t.until(() => __t.modal()); const m = __t.modal(); o.pre = m.querySelector('input[type=date]').value === free; [...m.querySelectorAll('.modal-foot button')].pop().click(); await __t.until(() => /已排到/.test(__toasts.join())); m.querySelector('.modal-foot button').click(); await __t.until(() => !__t.modal()); await __t.frames(2); o.after = W(); return o; });
+  check('J1 a usual weekday picked while the workout is on no day yet: the button names the next free such day and the toast says it is not on a day yet; nothing is scheduled until that button is pressed', r.none === '排到日期還沒排日子' && r.on && r.picked === `排到 ${r.want}還沒排日子` && /日子還沒排$/.test(r.say) && !r.sched && r.pre && r.after.startsWith('排到日期排在 ' + r.want), r);
+  await P.ev(() => { const o = document.querySelectorAll('#toasts > *'); o.forEach(x => x.remove()); });
+  r = await P.ev(async () => {
+    const T = e => e.textContent.replace(/\s+/g, ' ').trim(), row = k => document.querySelectorAll('#main .item-row')[k], ins = k => [...row(k).querySelectorAll('.rx-ed .st-in')], it = k => __p3.sessions[0].items[k], vals = k => ins(k).map(x => x.value), mins = () => T(document.querySelector('#main [data-g] .muted.small'));
+    const type = async (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); await __t.frames(2); };
+    const o = { v: [0, 1, 2].map(vals), rx: [0, 1, 2].map(k => T(row(k).querySelector('.rx-ed'))), lab: ins(0).map(x => x.getAttribute('aria-label')), m0: mins() }, first = ins(0)[0]; __toasts.length = 0;
+    await type(ins(0)[0], '8'); await type(ins(0)[1], '15'); o.kept = first.isConnected; o.set = [it(0).sets, it(0).reps]; o.db = (await DB.get('plans', __p3.id)).sessions[0].items[0]; o.m1 = mins(); o.say = [...__toasts];
+    await type(ins(0)[0], ''); o.empty = [vals(0)[0], it(0).sets]; await type(ins(0)[1], '999'); o.big = [vals(0)[1], it(0).reps]; await type(ins(0)[1], '0'); o.zero = [vals(0)[1], it(0).reps]; await type(ins(0)[1], '12');
+    await type(ins(1)[1], '1'); o.sec = [vals(1), it(1).durationSec, it(1).reps]; await type(ins(1)[1], ''); await type(ins(1)[2], ''); o.secEmpty = [vals(1), it(1).durationSec]; await type(ins(2)[2], '10'); o.kg = it(2).weightKg;
+    row(0).querySelector('[data-adj]').click(); await __t.until(() => __t.modal()); o.adj = [...__t.modal().querySelectorAll('.st-in')].slice(0, 2).map(x => x.value); __t.modal().querySelector('.modal-foot button').click(); await __t.until(() => !__t.modal()); return o; });
+  check('J2 the sets, reps, seconds and weight in a row of the plan are boxes: a weight box only where there is a weight', eq(r.v, [['3', '10'], ['2', '0', '30'], ['3', '8', '7.5']]) && eq(r.rx, ['組×下', '組×分秒', '組×下公斤']) && eq(r.lab, ['「深蹲」的組數', '「深蹲」的下數']), r);
+  check('J3 typing saves at once, keeps the list as it is (the next box stays where it was), and the minutes at the top follow', r.kept && eq(r.set, [8, 15]) && r.db.sets === 8 && r.db.reps === 15 && r.m0 !== r.m1 && eq(r.say, ['已儲存', '已儲存']), r);
+  check('J4 a box left empty goes back to what it was; too much or 0 becomes the nearest allowed; minutes and seconds add up; 調整 opens with the new numbers', eq(r.empty, ['8', 8]) && eq(r.big, ['500', 500]) && eq(r.zero, ['1', 1]) && eq(r.sec, [['2', '1', '30'], 90, null]) && eq(r.secEmpty, [['2', '0', '30'], 30]) && r.kg === 10 && eq(r.adj, ['8', '12']), r);
+  r = await P.ev(async () => { document.querySelector('[data-add-sess]').click(); await __t.until(() => document.querySelectorAll('.sess-row').length === 2); await __t.frames(2); const i = document.querySelectorAll('#main .rx-ed')[1].querySelector('.st-in'); i.value = '4'; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.frames(2); return __p3.sessions.map(se => se.items[1].sets); });
+  check('J5 with two workouts that are the same, a number typed goes to both', eq(r, [4, 4]), r);
+  r = [];
+  for (const w of [360, 390]) { await P.size(w, 780); r.push(await P.ev(async () => { await __t.frames(3); const lines = (q, el) => new Set([...el.querySelectorAll(q)].map(e => { const b = e.getBoundingClientRect(); return Math.round((b.top + b.bottom) / 2); })).size; return { over: document.documentElement.scrollWidth - innerWidth, rows: [...document.querySelectorAll('#main .item-row')].map(x => [lines('.st-in', x), lines('.item-ctl > *', x)]) }; })); }
+  check('J6 on a phone the boxes of a row are on one line, and 拿掉 on the same line as the other buttons (360 and 390 wide)', r.every(x => x.over <= 0 && x.rows.length === 3 && x.rows.every(y => eq(y, [1, 1]))), r);
+  await P.ev(() => scrollTo(0, 0)); await P.shot(path.join(OUT, 'plan-edit-390.png'));
   check('Z no errors', !P.errs.length, P.errs);
   console.log(`day_record：${pass} 過、${fail} 沒過`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

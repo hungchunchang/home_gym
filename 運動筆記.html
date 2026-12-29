@@ -453,6 +453,21 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .item-row { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--line); }
 .item-row:first-child { border-top: 0; }
 .item-row .rx { font-weight: 700; }
+/* 編輯課表：幾組、幾下（幾秒、幾公斤）是可以直接打的格子，跟改紀錄的那一格同樣大小 */
+.rx-ed { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; margin: .3rem 0 .2rem; }
+.rx-ed .rx-g { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.rx-ed .st-in { width: 2.8rem; height: 2.4rem; font-size: 1.12rem; font-weight: 800; border: 2px solid var(--line-strong); background: var(--surface); }
+.rx-ed .clock .st-in { width: 2.5rem; }
+.rx-ed .st-unit { margin: 0; font-size: 1rem; color: inherit; }
+@media (max-width: 560px) {   /* 手機：格子排在照片和名稱下面，跟卡片一樣寬，「3 組 × 8 下 7.5 公斤」才排得下一行 */
+  .item-row.ed { gap: 0 1rem; }
+  .item-row.ed > :first-child { grid-row: 1 / 3; }
+  .item-row.ed > .ed-tx { display: contents; }
+  .item-row.ed strong { align-self: end; }
+  .item-row.ed .ed-rest { align-self: start; }
+  .item-row.ed .rx-ed, .item-row.ed .ed-rest ~ * { order: 1; grid-column: 1 / -1; margin: .55rem 0 0; }
+  .item-row.ed > .item-ctl { order: 2; margin-top: .6rem; }
+}
 .plan-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .9rem 0; border-top: 1px solid var(--line); }
 .plan-row:first-child { border-top: 0; }
 
@@ -2085,6 +2100,15 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
   html:not([lang^="zh"]) .item-ctl .btn-sm { padding: .25rem .45rem; }
   html:not([lang^="zh"]) .item-ctl > .btn-ghost { margin-left: auto; padding: .3rem .1rem; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {   /* 最窄的手機：再收一點，「拿掉」留在同一排 */
+  .item-ctl { gap: .25rem; }
+  .item-ctl > .icon-btn { width: 2.4rem; }
+  .item-ctl .btn-sm { padding: .25rem .45rem; }
+  .item-ctl > .btn-ghost { margin-left: auto; padding: .3rem .1rem; }
+  html:not([lang^="zh"]) .item-ctl { gap: .2rem; }
+  html:not([lang^="zh"]) .item-ctl > .icon-btn { width: 2.2rem; }
+  html:not([lang^="zh"]) .item-ctl > .btn-sm { padding-inline: .28rem; }
 }
 
 /* ---------- 動作庫與示意照片 ---------- */
@@ -4098,9 +4122,10 @@ en: {
 "{sessions} 次訓練・{1} 個動作": "{sessions} sessions · {1} exercises",
 "排給學生": "For a student",
 "查看": "View",
+"「{nm}」的{what}": "{what} for \"{nm}\"",
+"每邊": "each side",
 "這個動作本週的提醒（選填）": "This exercise's note for the week (optional)",
 "{0}每組{1}": "{1} per set {0}",
-"每邊": "each side",
 "換動作": "Swap",
 "怎麼算": "Count by",
 "算幾下": "Reps",
@@ -4215,8 +4240,10 @@ en: {
 "會把「{title}」的動作套用到每一次訓練，其他幾次原本排的動作會被換掉。": "This applies the exercises from \"{title}\" to every session; the exercises scheduled in the other sessions will be replaced.",
 "套用": "Apply",
 "名稱不能空白": "The name can't be blank",
-"已儲存：「{title}」平常{day}練": "Saved: \"{title}\" is usually on {day}",
+"排到 {date}": "Schedule on {date}",
 "已儲存：「{title}」不固定星期幾": "Saved: \"{title}\" has no fixed weekday",
+"已儲存：「{title}」平常{day}練": "Saved: \"{title}\" is usually on {day}",
+"已儲存：「{title}」平常{day}練，日子還沒排": "Saved: \"{title}\" is usually on {day}. No date set yet",
 "不固定": "No fixed day",
 "第 {0} 次訓練的名稱": "Name of session {0}",
 "平常星期幾": "Usual weekday",
@@ -4228,8 +4255,8 @@ en: {
 "每次訓練都做這些（{0}）・": "Do these every session ({0}) · ",
 "「{title}」的動作": "Exercises in \"{title}\"",
 "「{title}」的步驟": "Steps of \"{title}\"",
-"{label}（{items} 個）": "{label} ({items})",
 "{sub}大約 {se} 分鐘": "{sub}about {se} min",
+"{label}（{items} 個）": "{label} ({items})",
 "把「{nm}」往上移": "Move \"{nm}\" up",
 "往上移": "Move up",
 "把「{nm}」往下移": "Move \"{nm}\" down",
@@ -4238,6 +4265,7 @@ en: {
 "只是不排在這份課表裡。\n做過的紀錄都會保留。": "It just won't be in this plan.\nRecords you've already made are kept.",
 "只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。": "It just won't be in this plan.\nThis exercise's video notes and past records are kept.",
 "從課表拿掉「{nm}」": "Remove \"{nm}\" from the plan",
+"組間休息 {time}": "Rest {time} between sets",
 "把「{nm}」換成別的動作": "Swap \"{nm}\" for another exercise",
 "已把 {n} 個動作加進課表": "Added {n} exercises to the plan",
 "已把「{name}」加進課表": "Added \"{name}\" to the plan",
@@ -6525,9 +6553,10 @@ ja: {
 "{sessions} 次訓練・{1} 個動作": "{sessions} 回・{1} 種目",
 "排給學生": "生徒の予定に",
 "查看": "見る",
+"「{nm}」的{what}": "「{nm}」の{what}",
+"每邊": "左右それぞれ",
 "這個動作本週的提醒（選填）": "この動作の今週のメモ（なくても可）",
 "{0}每組{1}": "{0}1 セットの{1}",
-"每邊": "左右それぞれ",
 "換動作": "動作を替える",
 "怎麼算": "数え方",
 "算幾下": "回数",
@@ -6642,8 +6671,10 @@ ja: {
 "會把「{title}」的動作套用到每一次訓練，其他幾次原本排的動作會被換掉。": "「{title}」の動作をすべての回に当てはめます。ほかの回に入っていた動作は置き換わります。",
 "套用": "当てはめる",
 "名稱不能空白": "名前を空にはできません",
-"已儲存：「{title}」平常{day}練": "保存しました：「{title}」はいつも{day}",
+"排到 {date}": "{date}に入れる",
 "已儲存：「{title}」不固定星期幾": "保存しました：「{title}」は曜日を決めません",
+"已儲存：「{title}」平常{day}練": "保存しました：「{title}」はいつも{day}",
+"已儲存：「{title}」平常{day}練，日子還沒排": "保存しました：「{title}」はいつも{day}。日付はまだです",
 "不固定": "決めない",
 "第 {0} 次訓練的名稱": "{0} 回目のトレーニングの名前",
 "平常星期幾": "いつもの曜日",
@@ -6655,8 +6686,8 @@ ja: {
 "每次訓練都做這些（{0}）・": "毎回これをする（{0}）・",
 "「{title}」的動作": "「{title}」の動作",
 "「{title}」的步驟": "「{title}」のステップ",
-"{label}（{items} 個）": "{label}（{items} 個）",
 "{sub}大約 {se} 分鐘": "{sub}約 {se} 分",
+"{label}（{items} 個）": "{label}（{items} 個）",
 "把「{nm}」往上移": "「{nm}」を上へ",
 "往上移": "上へ",
 "把「{nm}」往下移": "「{nm}」を下へ",
@@ -6665,6 +6696,7 @@ ja: {
 "只是不排在這份課表裡。\n做過的紀錄都會保留。": "このメニューに入らなくなるだけです。\nこれまでの記録はそのまま残ります。",
 "只是不排在這份課表裡。\n這個動作的影片筆記和做過的紀錄都會保留。": "このメニューに入らなくなるだけです。\nこの動作の動画ノートとこれまでの記録はそのまま残ります。",
 "從課表拿掉「{nm}」": "「{nm}」をメニューから外す",
+"組間休息 {time}": "セット間の休憩 {time}",
 "把「{nm}」換成別的動作": "「{nm}」を別の動作に替える",
 "已把 {n} 個動作加進課表": "{n} 種目をメニューに追加しました",
 "已把「{name}」加進課表": "「{name}」をメニューに追加しました",
@@ -8408,11 +8440,10 @@ function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', t
   const box = (aria, v) => { const el = h('input', { type: 'number', class: 'st-in', inputmode: 'decimal', min: clock ? 0 : min, max: clock ? undefined : max, step: 'any', 'aria-label': aria, value: v });
     el.addEventListener('change', () => commit(cur(true))); el.addEventListener('focus', () => el.select()); return el; };
   const num = el => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : NaN; };
-  let input, mIn, sIn;
+  let input, mIn, sIn, last = value;   // last：至少要 1 的（幾組、幾下），清空了沒有打，就放回原來的，不要變成 1
   const show = v => { if (clock) { const t = Math.round(v); mIn.value = String(Math.floor(t / 60)); sIn.value = String(t % 60); } else input.value = blank && !v ? '' : fmtNum(v); };
-  const cur = typed => { if (clock) { const m = num(mIn), sc = num(sIn); return (Number.isFinite(m) ? m : 0) * 60 + (Number.isFinite(sc) ? sc : 0); }
-    const v = num(input); return Number.isFinite(v) ? v : typed ? min : 0; };
-  const commit = v => { v = Math.min(max, Math.max(min, Math.round(v * 100) / 100)); show(v); onChange(v); };
+  const cur = typed => { const a = (clock ? [mIn, sIn] : [input]).map(num), v = a.reduce((t, x) => t * 60 + (x || 0), 0); return typed && v < min && a.some(Number.isNaN) ? last : v; };
+  const commit = v => { v = last = Math.min(max, Math.max(min, Math.round(v * 100) / 100)); show(v); onChange(v); };
   if (clock) { mIn = box($t('{name}（分）', { name }), ''); sIn = box($t('{name}（秒）', { name }), ''); show(value); } else { input = box(name, ''); if (blank) input.placeholder = '—'; show(value); }
   return h('div', { class: 'stepper' + (clock ? ' clock' : '') },
     bare ? null : h('button', { class: 'st-btn', type: 'button', 'aria-label': $t('{name} 減少', { name }), onclick: () => commit(cur() - step) }, icon('minus', 20, 3)),
@@ -15911,6 +15942,18 @@ const itemsKey = se => JSON.stringify(Array.isArray(se.steps) ? [se.sport, se.st
 const sessionsSame = plan => plan.sessions.length > 1 && plan.sessions.every(se => itemsKey(se) === itemsKey(plan.sessions[0]));
 const planDoneLogs = (plan, se) => [...S.logs.values()].filter(l => l.planId === plan.id && (!se || l.sessionId === se.id) && l.status === 'done' && logDone(l)).sort((a, b) => b.date.localeCompare(a.date));
 
+/* 編輯課表那一列的「3 組 × 10 下・7.5 公斤」：看得到的數字直接打。算幾下還是幾秒、每邊、休息、提醒，還是按「調整」。
+   新手測試裡教練自己排三個動作要 22 到 29 步，其中 9 步是一個一個打開「調整」、改兩個數字、儲存 */
+function rxBoxes(it, nm, put) {
+  const timed = it.durationSec != null, L = what => $t('「{nm}」的{what}', { nm, what });
+  const box = o => Stepper({ min: 1, bare: true, ...o });
+  return h('div', { class: 'rx rx-ed' },
+    box({ value: it.sets, max: 20, unit: $t('組'), label: L($t('組數')), onChange: v => put({ sets: Math.round(v) }) }),
+    h('span', { class: 'rx-g' }, h('span', null, '×'), it.perSide ? h('span', null, $t('每邊')) : null,
+      timed ? box({ value: it.durationSec, max: 3600, unit: $t('秒'), time: true, label: L(minUnit() ? $t('時間') : $t('秒數')), onChange: v => put({ durationSec: Math.round(v) }) })
+        : box({ value: it.reps, max: 500, unit: $t('下'), label: L($t('下數')), onChange: v => put({ reps: Math.round(v) }) })),
+    it.weightKg ? box({ value: wFromKg(it.weightKg), min: 0, max: wLb() ? 1100 : 500, unit: wUnitText(), label: L($t('重量')), onChange: v => put({ weightKg: wToKg(v) }) }) : null);
+}
 /* 一個動作在課表裡的組數、下數或秒數、重量、休息和提醒。按儲存時把新的內容交給 onSave */
 function openItemEdit(it, onSave, { onSwap } = {}) {
   const d = { ...it };
@@ -16302,7 +16345,7 @@ function viewPlan(root, id) {
     return h('div', { class: 'item-row' },
       h('a', { href: '#/exercise/' + it.exerciseId, 'aria-label': $t('看「{exerciseId}」的影片', { exerciseId: exName(it.exerciseId) }) }, thumbOf(ex)),
       h('div', null,
-        h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${exName(it.exerciseId)}`), ex ? chipsOf(ex.bodyParts) : null),
+        h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}.\u00a0${exName(it.exerciseId)}`), ex ? chipsOf(ex.bodyParts) : null),
         h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
         it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
       eqFit(h('div', { class: 'row' },
@@ -16404,10 +16447,18 @@ function viewPlanEdit(root, id) {
           if (!v) { name.value = se.title; toast($t('名稱不能空白'), 'err'); return; }
           se.title = v; await save(); redrawAbove(); toast($t('已儲存'));
         } });
-        const day = h('select', { class: 'input', 'data-day': si, onchange: async () => { se.day = day.value; await save(); toast(se.day ? $t('已儲存：「{title}」平常{day}練', { title: se.title, day: dayName(se.day) }) : $t('已儲存：「{title}」不固定星期幾', { title: se.title })); } },
+        /* 真的排在哪幾天：上面選的只是平常星期幾，日曆不會跟著動。新手測試裡有人選了「週二」，以為今天的就改到明天了；
+           也有教練選了「平常星期二」（那天就是星期二），以為學生今天就看得到。所以選了星期幾、還沒排的，按鈕直接寫排到哪一天 */
+        const when = h('div', { class: 'sess-when' }), coming = () => planDates(plan, se).map(x => x.date).filter(d => d >= ymd());
+        const drawWhen = () => {
+          const next = coming();
+          setKids(when, B('btn-line btn-sm', se.day && !next.length ? $t('排到 {date}', { date: fmtDate(nextFreeDay(se)) }) : $t('排到日期'), () => openAssign(plan, se, drawSessions)),
+            h('span', { class: 'muted' }, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子')));
+        };
+        const day = h('select', { class: 'input', 'data-day': si, onchange: async () => { se.day = day.value; await save(); drawWhen();
+          toast(!se.day ? $t('已儲存：「{title}」不固定星期幾', { title: se.title }) : coming().length ? $t('已儲存：「{title}」平常{day}練', { title: se.title, day: dayName(se.day) }) : $t('已儲存：「{title}」平常{day}練，日子還沒排', { title: se.title, day: dayName(se.day) })); } },
           h('option', { value: '' }, $t('不固定')), DAY_KEYS.map(k => h('option', { value: k }, dayName(k))));
-        day.value = se.day || '';
-        const next = planDates(plan, se).map(x => x.date).filter(d => d >= ymd());
+        day.value = se.day || ''; drawWhen();
         return h('div', { class: 'sess-row' }, F($t('第 {0} 次訓練的名稱', { 0: si + 1 }), name), F($t('平常星期幾'), day),
           many ? B('btn-ghost danger', $t('刪除'), async () => {
             if (!await confirmDialog({ title: $t('刪除「{title}」這一次訓練？', { title: se.title }), message: $t('課表裡會少掉這一次訓練。\n已經做過的紀錄和影片筆記都會保留。'), okText: $t('刪除'), danger: true })) return;
@@ -16415,8 +16466,7 @@ function viewPlanEdit(root, id) {
             if (plan.sessions.length < 2) linked = false;
             await save(); drawSessions(); redrawAbove();
           }, { 'aria-label': $t('刪除「{title}」這一次訓練', { title: se.title }) }) : null,
-          /* 真的排在哪幾天：上面選的只是平常星期幾，日曆不會跟著動。新手測試裡有人選了「週二」，以為今天的就改到明天了 */
-          h('div', { class: 'sess-when' }, B('btn-line btn-sm', $t('排到日期'), () => openAssign(plan, se, drawSessions)), h('span', { class: 'muted' }, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子'))));
+          when);
       }),
       h('div', { class: 'row', style: 'margin-top:.9rem' }, B('btn-line', $t('＋ 再加一次訓練'), addSession, { 'data-add-sess': '' })),
       many ? h('label', { class: 'check', style: 'margin-top:.9rem' }, link, h('span', null, $t('每次訓練都做一樣的動作'))) : null);
@@ -16431,8 +16481,12 @@ function viewPlanEdit(root, id) {
         h('h2', { tabindex: '-1' }, $t('「{title}」的步驟', { title: g.se.title })), h('div', { class: 'en-list' }, stepsGraph(g.se.steps), stepsList(g.se.steps, null)));
       const items = g.se.items, inPlan = new Set(items.map(i => i.exerciseId));
       const change = async fn => { for (const t of g.targets) fn(t.items); await save(); drawItems(); };
+      const mins = h('span', { class: 'muted small' }), drawMins = () => { mins.textContent = $t('{sub}大約 {se} 分鐘', { sub: g.sub, se: estMinutes(g.se) }); };
+      /* 直接在那一列打的數字：存好就好，不重畫整串（重畫的話，正要按的下一格會不見） */
+      const put = async (i, out) => { const it = items[i]; if (Object.keys(out).every(k => it[k] === out[k])) return; for (const t of g.targets) Object.assign(t.items[i], out); drawMins(); await save(); toast($t('已儲存')); };
+      drawMins();
       return h('div', { class: 'card', 'data-g': gi },
-        h('div', { class: 'row' }, h('h2', { class: 'grow', tabindex: '-1' }, $t('{label}（{items} 個）', { label: g.label, items: items.length })), h('span', { class: 'muted small' }, $t('{sub}大約 {se} 分鐘', { sub: g.sub, se: estMinutes(g.se) }))),
+        h('div', { class: 'row' }, h('h2', { class: 'grow', tabindex: '-1' }, $t('{label}（{items} 個）', { label: g.label, items: items.length })), mins),
         h('div', null, items.map((it, i) => {
           const nm = exName(it.exerciseId), fx = followOf(it.exerciseId);
           const moveBtns = [
@@ -16443,9 +16497,9 @@ function viewPlanEdit(root, id) {
             change(a => { a.splice(i, 1); });
           }, { 'aria-label': $t('從課表拿掉「{nm}」', { nm }) });
           if (fx) return followRow(it, i, fx, h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', $t('調整'), () => openFollowDialog(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }), dropBtn));
-          return h('div', { class: 'item-row', 'data-i': i }, thumbOf(S.exercises.get(it.exerciseId)),
-            h('div', null, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}. ${nm}`),
-              h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
+          return h('div', { class: 'item-row ed', 'data-i': i }, thumbOf(S.exercises.get(it.exerciseId)),
+            h('div', { class: 'ed-tx' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}.\u00a0${nm}`), rxBoxes(it, nm, out => put(i, out)),
+              h('div', { class: 'small muted ed-rest' }, $t('組間休息 {time}', { time: secText(it.restSec) })),
               it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
             h('div', { class: 'row item-ctl' }, moveBtns, B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, out => change(a => { a[i] = { ...out }; })), { 'data-adj': '' }),
               B('btn-line btn-sm', $t('換動作'), () => swapItem(it, inPlan, ex => change(a => { a[i] = { ...a[i], exerciseId: ex.id, weightKg: null, note: '' }; })), { 'aria-label': $t('把「{nm}」換成別的動作', { nm }) }), dropBtn));

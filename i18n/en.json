@@ -2423,5 +2423,9 @@
  "{n} 組 × {per}": "{n} × {per}",
  "{items} 個動作，大約 {se} 分鐘": "{items} exercises, about {se} min",
  "{sport}・{n} 個步驟": "{sport} · {n} steps",
- "這次訓練還沒有動作。": "This session has no exercises yet."
+ "這次訓練還沒有動作。": "This session has no exercises yet.",
+ "「{nm}」的{what}": "{what} for \"{nm}\"",
+ "組間休息 {time}": "Rest {time} between sets",
+ "排到 {date}": "Schedule on {date}",
+ "已儲存：「{title}」平常{day}練，日子還沒排": "Saved: \"{title}\" is usually on {day}. No date set yet"
 }
