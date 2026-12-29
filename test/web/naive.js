@@ -108,11 +108,11 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
 
   // 新的空白課表：建好就開挑動作的清單；還沒有動作的時候課表頁給「去加動作」，不是按了沒反應的「開始訓練」
   r = await P.ev(async () => { await __t.go('#/plans'); openAddPlan({ date: null }); await __t.until(() => __t.modal()); const m1 = __t.modal(); m1.querySelectorAll('.add-way')[2].click(); await __t.until(() => __t.modal() && __t.modal() !== m1); await __t.click('建立，開始排動作', __t.modal());
-    await __t.until(() => /^#\/plan\/.+\/edit$/.test(location.hash) && __t.modal() && /加入哪個動作/.test(__t.modal().textContent), 4000); const pid = location.hash.split('/')[2], pick = __t.modal().querySelector('h2').textContent, n = document.querySelectorAll('#modal-root .modal').length;
+    await __t.until(() => /^#\/plan\/.+\/edit$/.test(location.hash) && __t.modal() && /加入動作/.test(__t.modal().textContent), 4000); const pid = location.hash.split('/')[2], pick = __t.modal().querySelector('h2').textContent, n = document.querySelectorAll('#modal-root .modal').length;
     __t.modal().querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); await __t.go('#/plan/' + pid); await __t.frames(2);
     const main = document.querySelector('#main'), a = main.querySelector('a.btn-primary'), out = { pick, n, items: S.plans.get(pid).sessions[0].items.length, a: a && [a.textContent, a.getAttribute('href') === `#/plan/${pid}/edit`], start: [...main.querySelectorAll('button')].some(b => b.textContent.trim() === '開始訓練') };
     await __t.go(`#/plan/${pid}/edit`); await __t.idle(300); out.again = !!__t.modal(); await deletePlans([pid]); await __t.go('#/plans'); return out; });
-  check('R2 a new blank plan opens the exercise list at once (only that once); while it has no exercises the plan page offers 去加動作, not a 開始訓練 that starts nothing', r.pick === '加入哪個動作' && r.n === 1 && r.items === 0 && eq(r.a, ['去加動作', true]) && !r.start && !r.again, r);
+  check('R2 a new blank plan opens the exercise list at once (only that once); while it has no exercises the plan page offers 去加動作, not a 開始訓練 that starts nothing', r.pick === '加入動作' && r.n === 1 && r.items === 0 && eq(r.a, ['去加動作', true]) && !r.start && !r.again, r);
 
   // 今天有排課表：首頁的「直接開始」是按鈕，不是最下面的小字（12 位只有 2 位找到）
   const rid = await P.ev(async () => { const plan = await commitPlanImport(validatePlan(matchImportDefs(textPlan('週末快練\n1. 深蹲 2組x10下\n2. 伏地挺身 2組x8下\n3. 棒式 30秒 2組').raw)), {}); await assignTraining(ymd(), plan, plan.sessions[0]); return plan.id; });

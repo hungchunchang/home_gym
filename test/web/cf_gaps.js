@@ -91,13 +91,13 @@ const SEED = async () => {
   check('G8 調整 on 多費力 opens the first exercise without a weight or an effort note; writing how tiring it should feel counts it',
     r.t === '調整｜椅子坐站' && same(r.g.rows.find(x => x[0] === 'load'), ['load', '多費力', '2 個動作都沒寫用多重，或做完該有多累', '調整']), r);
 
-  /* ---------- G9 加平衡動作：打開「加入哪個動作」，加進去就不缺了 ---------- */
+  /* ---------- G9 加平衡動作：打開「加入動作」，加進去就不缺了 ---------- */
   await P.ev(() => __go('what'));
   r = await P.ev(() => __modal());
-  check('G9 加平衡動作 opens the exercise picker of this plan (加入哪個動作)', r === '加入哪個動作', r);
+  check('G9 加平衡動作 opens the exercise picker of this plan (加入動作)', r === '加入動作', r);
   r = await P.ev(async () => { const m = __t.modal(); [...m.querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === '扶椅單腳站').click(); await __t.idle(300);
-    const t = __modal(); await __t.click('加進課表', __t.modal()); await __t.idle(400); return { t, g: __gaps() }; });
-  check('G10 adding a balance exercise removes 做什麼', r.t === '加入課表｜扶椅單腳站' && r.g.h2 === '課表建議（2）' && !r.g.rows.some(x => x[0] === 'what'), r);
+    const t = __t.modal().querySelector('.modal-foot .btn-primary').textContent; await __t.click('都選好了（1 個）', __t.modal()); await __t.idle(400); return { t, open: !!__t.modal(), g: __gaps() }; });
+  check('G10 adding a balance exercise removes 做什麼', r.t === '都選好了（1 個）' && !r.open && r.g.h2 === '課表建議（2）' && !r.g.rows.some(x => x[0] === 'what'), r);
 
   /* ---------- G11 再排一天：只有一次訓練時直接多加一次，游標到新的那一次的星期幾 ---------- */
   await P.ev(() => __go('freq'));

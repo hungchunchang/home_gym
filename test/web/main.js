@@ -97,7 +97,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async () => { await __t.click('建立，開始排動作', __t.modal()); await __t.idle(400); });
   st = await ev(async d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId), m = __t.modal(), out = { hash: location.hash, title: pl && pl.title, sess: pl && pl.sessions.find(x => x.id === e.sessionId).title, plans: S.plans.size, toast: __t.lastToast(), picker: m && m.querySelector('h2').textContent };
     if (m) { m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 2000); } out.left = !!__t.modal(); return out; }, SAT);
-  check('C2 the new plan is created, blank (it no longer copies another plan by itself), scheduled on that Saturday, and opens for editing with the exercise list already open (a blank plan has nothing else to do first)', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '訓練' && st.plans === 4 && st.toast.includes('排在') && st.picker === '加入哪個動作' && !st.left, st);
+  check('C2 the new plan is created, blank (it no longer copies another plan by itself), scheduled on that Saturday, and opens for editing with the exercise list already open (a blank plan has nothing else to do first)', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '訓練' && st.plans === 4 && st.toast.includes('排在') && st.picker === '加入動作' && !st.left, st);
   const NEWID = await ev(() => location.hash.split('/')[2]);
 
   // ---------- C'. 從日期過來，用匯入的 ----------

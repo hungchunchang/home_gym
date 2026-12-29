@@ -3,6 +3,7 @@
 // 動作庫裡名稱寫得很細的十個（中握槓鈴臥推、橋式抬臀…）用大家說的名稱（臥推、橋式），同一個動作不列兩次；靠別的叫法找到的，把打的那個叫法接在名稱後面（打「臀橋」：橋式（臀橋））。
 // 照片動作庫沒有的常見動作（跪姿伏地挺身、開合跳、鳥狗式…）也在加動作、換動作、改名稱、動作頁的清單裡，圖用「標準」的姿勢圖；加進來就是普通的動作，照名稱有「標準」。
 // 沒有照片也沒有影片的動作：課表、清單、訓練畫面放姿勢圖，動作頁先開「標準」。相機打不開的時候，提示、兩個開關、圖互相不蓋到。
+// 加進課表、新增紀錄可以一次勾好幾個（M1–M3、Q5）；換動作還是一次一個。
 // 只開本機的網頁（沒有登入、沒有後端、沒有鏡頭）；課表是編的；瀏覽器是靜音的無頭 Chrome。
 //   node test/web/find_move.js      DEPLOY_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
 const path = require('path');
@@ -90,6 +91,24 @@ async function chinese(url) {
   check('A1 adding: typing 臀橋 (or hip bridge) shows 橋式 first with the typed name right after it, in the name itself; nothing extra when the name on screen already has the word', eq(r['臀橋'][0].slice(0, 2), ['橋式（臀橋）', '槓鈴橋式']) && eq(r['hip bridge'][0].slice(0, 2), ['橋式（hip bridge）', '抗力球橋式']) && r['橋式'][0].every(x => !/（/.test(x)) && r.OHP[0][0] === '肩推（ohp）', r);
   check('A2 the same on my own exercises, when choosing a photo, and on the exercise page', r['掌上壓'][0][0] === '伏地挺身（掌上壓）' && r['臀橋'][1][0] === '橋式（臀橋）' && r['臀橋'][2][0] === '橋式（臀橋）' && r['掌上壓'][1][0] === '伏地挺身（掌上壓）' && r['橋式'][1].every(x => !/（/.test(x)) && r[''][0].every(x => !/（/.test(x)), r);
 
+  /* ---------- M 一次加好幾個動作（課表編輯的「加入動作」；新增紀錄用的是同一份清單） ---------- */
+  const mid = await P.ev(async () => { const p = await commitPlanImport(validatePlan(textPlan('一次加\n扶牆伏地挺身 3x8').raw)); await __t.go(`#/plan/${p.id}/edit`); document.querySelector('[data-add]').click(); await __t.until(() => __t.modal()); await __t.frames(2);
+    window.__many = () => { const m = __t.modal(), b = [...m.querySelectorAll('.pick-it')], ok = m.querySelector('.modal-foot .btn-primary'), w = [...m.querySelectorAll('.modal-foot .btn')].map(x => Math.round(x.getBoundingClientRect().width));
+      return { title: m.querySelector('h2').textContent, names: b.slice(0, 6).map(x => x.querySelector('b').textContent), on: b.filter(x => x.getAttribute('aria-checked') === 'true').map(x => x.querySelector('b').textContent), box: b.every(x => x.getAttribute('role') === 'checkbox'), ok: [ok.textContent, !ok.disabled], w, q: m.querySelector('input[type=search]').value }; };
+    window.__pickRow = async n => { [...__t.modal().querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === n).click(); await __t.frames(2); };
+    return p.id; });
+  r = await P.ev(async () => { const a = __many(), [x, y] = a.names.slice(-2); await __pickRow(x); await __pickRow(y); const b = __many(); await __pickRow(x); const c = __many(); await __pickRow(y); return { a, b, c, d: __many(), x, y }; });
+  check('M1 "＋ 加入動作" opens one list to tick several exercises: nothing ticked, the button is off; ticking rows of the list keeps the window and the order, the button counts them; ticking again takes one off',
+    r.a.title === '加入動作' && r.a.box && !r.a.on.length && eq(r.a.ok, ['都選好了', false]) && r.a.w[0] === r.a.w[1] && eq(r.b.on, [r.x, r.y]) && eq(r.b.names, r.a.names) && eq(r.b.ok, ['都選好了（2 個）', true]) && eq(r.c.on, [r.y]) && eq(r.c.ok, ['都選好了（1 個）', true]) && eq(r.d.ok, ['都選好了', false]), r);
+  r = await P.ev(async () => { const n = S.exercises.size; await __type('徒手深蹲'); await __pickRow('徒手深蹲'); const a = __many(); await __type('棒式'); await __pickRow('棒式'); const b = __many(); await __type('壺鈴抓舉'); await __pickRow('壺鈴抓舉'); await __pickRow('壺鈴抓舉');
+    await __type('阿嬤的毛巾操'); await __t.click('新增自己的動作', __t.modal()); await __t.until(() => document.querySelectorAll('#modal-root .modal').length === 2); const nm = [...__t.modal().querySelectorAll('input')].find(i => i.value === '阿嬤的毛巾操'); await __t.click('儲存', __t.modal()); await __t.until(() => document.querySelectorAll('#modal-root .modal').length === 1); await __t.frames(2);
+    return { a, b, c: __many(), filled: !!nm, early: S.exercises.size - n }; });
+  check('M2 ticking something found by typing clears the box for the next name and puts the ticked ones on top, in the order they were ticked; "新增自己的動作" takes the typed name and comes back with the new one ticked; library exercises are not added to mine yet',
+    r.a.q === '' && r.a.names[0] === '徒手深蹲' && eq(r.b.names.slice(0, 2), ['徒手深蹲', '棒式']) && r.filled && eq(r.c.names.slice(0, 3), ['徒手深蹲', '棒式', '阿嬤的毛巾操']) && eq(r.c.on, ['徒手深蹲', '棒式', '阿嬤的毛巾操']) && eq(r.c.ok, ['都選好了（3 個）', true]) && r.early === 1, r);
+  r = await P.ev(async id => { await __t.click('都選好了（3 個）', __t.modal()); await __t.until(() => !__t.modal()); await __t.idle(200); const it = S.plans.get(id).sessions[0].items;
+    const o = { items: it.map(i => [exName(i.exerciseId), i.sets, i.reps, i.durationSec]), rows: document.querySelectorAll('#main .item-row').length, toast: __t.lastToast(), no: [...S.exercises.values()].some(e => e.name === '壺鈴抓舉') }; await deletePlans([id]); await __t.go('#/plans'); return o; }, mid);
+  check('M3 the button adds them all, after what is there, with the usual 2 sets of 10 (seconds for a hold); the one ticked and taken off again is not added to mine', eq(r.items, [['扶牆伏地挺身', 3, 8, null], ['徒手深蹲', 2, 10, null], ['棒式', 2, null, 30], ['阿嬤的毛巾操', 2, 10, null]]) && r.rows === 4 && r.toast === '已把 3 個動作加進課表' && !r.no, r);
+
   /* ---------- P 課表、訓練畫面 ---------- */
   r = await P.ev(async id => { await __t.go('#/plan/' + id); return [...document.querySelectorAll('#main .item-row')].map(x => [!!x.querySelector('.thumb.pose svg'), !!x.querySelector('.thumb img'), x.querySelector('.thumb').textContent]); }, id);
   check('P1 in the plan, a move without a photo shows its drawing; one the app does not know still says 還沒有影片', eq(r, [[true, false, ''], [true, false, ''], [false, false, '還沒有影片']]), r);
@@ -122,6 +141,13 @@ async function wide(url, lang) {
   check(`Q1 ${lang}: nothing sticks out at 390, 1280 and 1728`, !bad.length, bad);
   check(`Q4 ${lang}: no camera, at all three widths, with the two switches (push-up; the photo in Chinese) and without them (bird dog): the notice and the switches never cover the picture`, !cover.length, cover);
   check(`Q2 ${lang}: the two easier push-ups lead the list under their ${lang} names`, eq(names, { zh: ['扶牆伏地挺身', '跪姿伏地挺身'], en: ['Wall Push-Up', 'Knee Push-Up'], ja: ['壁腕立て伏せ', '膝つき腕立て伏せ'] }[lang]), names);
+  const foot = [];
+  for (const [w, h] of [[390, 664], [390, 844], [1280, 800]]) { await P.size(w, h);
+    const r = await P.ev(async () => { openExercisePicker(() => {}, { many: true }); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(); for (const b of [...m.querySelectorAll('.pick-it')].slice(0, 2)) b.click(); await __t.frames(2);
+      const bs = [...m.querySelectorAll('.modal-foot .btn')], R = bs.map(b => b.getBoundingClientRect()), body = m.querySelector('.modal-body'), ck = m.querySelector('.pick-it .pick-ck').getBoundingClientRect(), it = m.querySelector('.pick-it').getBoundingClientRect();
+      const o = { cut: bs.some(b => b.scrollWidth > b.clientWidth + 1), same: Math.abs(R[0].width - R[1].width) <= 1 && Math.abs(R[0].top - R[1].top) <= 1, scroll: body.scrollHeight - body.clientHeight, ck: ck.right <= it.right && ck.left > it.left && ck.width > 20, over: m.scrollWidth - m.clientWidth }; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return o; });
+    if (r.cut || !r.same || r.scroll > 1 || !r.ck || r.over > 1) foot.push([w, h, r]); }
+  check(`Q5 ${lang}: ticking several exercises: the two buttons have the same width and nothing cut off, the tick is inside its row, only the list scrolls (390×664, 390×844, 1280×800)`, !foot.length, foot);
   const std = await P.ev(async () => { const bad = [], all = catFree().filter(c => synAt(catNames(c)) >= 0); for (const c of all) { const e = await adoptCatalog(c); if (!stdOf(e) || !stdOf(e).keys.includes(SYN_ROWS[synAt(catNames(c))].key)) bad.push(e.name); S.exercises.delete(e.id); await DB.del('exercises', e.id); } return { n: all.length, bad }; });
   check(`Q3 ${lang}: every common move added from the lists has its 標準, also when the library uses another name (Pushups, 坐姿滑輪划船)`, std.n >= 60 && !std.bad.length, std);
   check(`Z1 ${lang}: no errors on the page`, !P.errs.length, P.errs);

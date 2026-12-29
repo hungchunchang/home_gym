@@ -41,7 +41,7 @@ const HELP = () => {
     const m = __t.modal(), its = [...m.querySelectorAll('.cl-it')], n = its[0].querySelectorAll('input[type=number]'); n[0].value = '4'; n[1].value = '7'; n[2].value = '6.5';
     its[1].querySelector('input[type=checkbox]').click(); const oks = [__ok()];
     await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); const inPlan = new Set([...S.plans.values()].flatMap(x => x.sessions.flatMap(se => se.items.map(i => exName(i.exerciseId)))));
-    const pick = [...__t.modal().querySelectorAll('.pick-it')].find(b => !inPlan.has(b.querySelector('b').textContent)), name = pick.querySelector('b').textContent; pick.click(); await __t.until(() => __t.modal() === m && m.querySelectorAll('.cl-it').length > its.length);
+    const pick = [...__t.modal().querySelectorAll('.pick-it')].find(b => !inPlan.has(b.querySelector('b').textContent)), name = pick.querySelector('b').textContent; pick.click(); await __t.click('都選好了（1 個）', __t.modal()); await __t.until(() => __t.modal() === m && m.querySelectorAll('.cl-it').length > its.length);
     m.querySelector('textarea').value = '公園做的'; const f = __form(); oks.push(f.ok); await __save(); const l = [...S.logs.values()][0];
     return { name, oks, last: f.names[f.names.length - 1], n: S.logs.size, open: !!__t.modal(), l, noPlan: noPlan(l), tick: !!document.querySelector('.wk-btn.on svg'), title: document.querySelector('.home h1').textContent, head: (await __home(l.date)) };
   });
@@ -67,7 +67,7 @@ const HELP = () => {
 
   // ---------- 4 不照課表 ----------
   r = await ev(async D => {
-    const m = __t.modal(); await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); __t.modal().querySelector('.pick-it').click(); await __t.until(() => __t.modal() === m && m.querySelector('.cl-it')); await __save();
+    const m = __t.modal(); await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); __t.modal().querySelector('.pick-it').click(); await __t.click('都選好了（1 個）', __t.modal()); await __t.until(() => __t.modal() === m && m.querySelector('.cl-it')); await __save();
     const l = [...S.logs.values()].find(x => x.date === D.rest); const day = homeSel.date; await __t.go('#/train/' + l.id); await __t.frames(3);
     return { l, day, err: !document.querySelector('#main .page-head') };
   }, D);

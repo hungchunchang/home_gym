@@ -177,6 +177,12 @@ const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
     eq(r.btn, ['結束今天的訓練', '這一組不算，換下一個動作']) && Math.abs(r.w[0] - r.w[1]) <= 1 && r.sets === 1 && r.a.cursor === 1 && r.a.phase === 'set' && eq(r.a.sets, [1, 0]) && eq(r.a.done, [true, false]) && r.b.cursor === 0 && r.b.phase === 'rest' && r.b.sets[0] === 1 && r.vids === 0, r);
   r = await ev(async () => { await endLog(__log(), nowISO()); await __t.go('#/'); await __t.go('#/train/' + __id); await __t.frames(3); return document.querySelectorAll('.fin-back').length; });
   check('B23 opening a finished workout later has no "回到上一步"', r === 0, r);
+  await start(0);
+  r = await ev(async () => { await __link('跳過這個動作'); [...document.querySelectorAll('#main .tr-links .btn')].find(b => b.textContent.trim() === '跳過這個動作').click(); await __t.until(() => __t.modal(), 3000); const ask = __t.modal().querySelector('h2').textContent;
+    location.hash = '#/'; await __t.until(() => document.querySelector('.home'), 4000); await __t.sleep(500); return { ask, home: !!document.querySelector('.home'), tr: !!document.querySelector('#main .tr-top'), body: document.body.className, status: __log().status, modals: document.querySelectorAll('.modal').length }; });
+  check('B23b every exercise skipped, "還沒有做任何動作" is asked, and the phone\'s back button leaves the page instead: the training plan is there, not the training screen drawn over it',
+    r.ask === '還沒有做任何動作' && r.home && !r.tr && !/in-train/.test(r.body) && r.status === 'active' && r.modals === 0, r);
+  await ev(async () => { await endLog(__log(), nowISO()); route(); });
   check('B24 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await p.close();
