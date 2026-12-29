@@ -1970,12 +1970,12 @@ body.modal-open { overflow: hidden; }
 .modal-body { padding: .4rem 1.25rem 1.1rem; overflow-y: auto; }
 .modal-foot { display: flex; justify-content: flex-end; gap: .7rem; flex-wrap: wrap; padding: .8rem 1.25rem 1.1rem; border-top: 1px solid var(--line); }
 .modal-msg { font-size: 1.05rem; white-space: pre-line; }
-#toast-root { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; gap: .5rem; align-items: center; pointer-events: none; }
+#toast-root { position: fixed; left: 0; right: 0; bottom: 1.5rem; z-index: 90; display: flex; flex-direction: column; gap: .5rem; align-items: center; pointer-events: none; }
 .toast { background: #191919; color: #fff; padding: .7rem 1.2rem; border-radius: .8rem; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: opacity .35s, transform .35s; max-width: 90vw; }
 .toast.err { background: var(--danger); }
 .toast.out { opacity: 0; transform: translateY(.5rem); }
 .toast-undo { display: flex; align-items: center; gap: 1rem; padding-right: .5rem; }
-.toast-act { pointer-events: auto; border: 0; background: transparent; color: #a9c4ff; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; min-height: 2.75rem; padding: .3rem .7rem; cursor: pointer; border-radius: .5rem; }
+.toast-act { flex: none; white-space: nowrap; pointer-events: auto; border: 0; background: transparent; color: #a9c4ff; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; min-height: 2.75rem; padding: .3rem .7rem; cursor: pointer; border-radius: .5rem; }
 .toast-act:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .nd-in { width: min(34rem, 100%); }
 .nd-check { display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; }
@@ -14331,6 +14331,17 @@ async function endLog(log, endedAt) {
   await persist('logs', log);
   return 'done';
 }
+/* 「回到上一步」記的樣子：走到哪裡、每個動作在哪個階段。下數、名稱、筆記不在裡面，退回去的時候留著 */
+const STEP_KEYS = ['phase', 'setStartedAt', 'restEndsAt', 'restTotal', 'timedStage', 'startedAt', 'endedAt', 'done', 'skipped', 'actId', 'planned'];
+const stepOf = log => ({ cursor: log.cursor, status: log.status, endedAt: log.endedAt, items: log.items.slice(), was: log.items.map(x => STEP_KEYS.map(k => x[k])) });
+/* 在外面收掉（訓練計劃、介紹頁最上面那一條）。按錯了救得回來：做過的到完成頁，左上角一樣有「回到上一步」（leftStep 帶過去）；一組都沒做的整個拿掉，下面幾秒有「復原」 */
+let leftStep = null;
+async function endLeft(log) {
+  const st = stepOf(log), was = structuredClone(log);
+  if (await endLog(log) !== 'deleted') { leftStep = { id: log.id, st }; location.hash = '#/train/' + log.id; return; }
+  route();
+  undoToast($t('已取消這次訓練'), () => { S.logs.set(was.id, was); persist('logs', was); route(); });
+}
 function startSession(plan, sess) {
   if (!sess.items.length) { toast($t('這次訓練還沒有動作，請先到「編輯課表」加動作'), 'err'); return; }
   const existing = logsByNewest().find(l => l.status === 'active' && l.planId === plan.id && l.sessionId === sess.id);
@@ -14568,7 +14579,7 @@ const openBanner = l => h('div', { class: 'banner' },
   h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
     : $t('{date}　{sessionTitle}　做了 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.sets.length || i.actId).length, items: l.items.length }))),
   h('div', { class: 'row ban-acts' },
-    B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), async () => { const r = await endLog(l); if (r === 'deleted') { toast($t('已取消這次訓練')); route(); } else location.hash = '#/train/' + l.id; }),
+    B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), () => endLeft(l)),
     h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練'))));
 function viewHome(root) {
   const wrap = h('div', { class: 'home' });
@@ -17325,7 +17336,8 @@ function viewTrain(root, logId) {
   let ac = null, counted = null, elFreeR = null;   // elFreeR：直接開始的時候右邊「幾下」那一格，鏡頭數到幾下就跟著變
   /* 回到上一步：back 是走過的每一步之前的樣子（做完一組、結束動作、下一個動作、跳過、換動作、結束訓練），最早只到最後做完的那一組。
      carry：回到做到一半的那一組時，鏡頭接著原本數到的下數 */
-  let back = [], carry = null;
+  let back = leftStep && leftStep.id === logId ? [leftStep.st] : [], carry = null;
+  leftStep = null;
   const cur = () => { log.cursor = Math.min(Math.max(0, log.cursor | 0), log.items.length - 1); return log.items[log.cursor]; };
   const exOf = it => S.exercises.get(it.exerciseId) || { id: it.exerciseId, name: it.name, bodyParts: it.bodyParts || [], description: '', cues: [], equipment: '', primaryVideoId: null };
   const canRec = it => S.exercises.has(it.exerciseId) && !it.unnamed;
@@ -18124,8 +18136,7 @@ function viewTrain(root, logId) {
     drawItem();
   }
   /* ---- 回到上一步 ---- */
-  const STEP_KEYS = ['phase', 'setStartedAt', 'restEndsAt', 'restTotal', 'timedStage', 'startedAt', 'endedAt', 'done', 'skipped', 'actId', 'planned'];
-  const stepNow = () => ({ cursor: log.cursor, status: log.status, endedAt: log.endedAt, items: log.items.slice(), was: log.items.map(x => STEP_KEYS.map(k => x[k])) });
+  const stepNow = () => stepOf(log);
   /* 離開過、重新整理過訓練畫面，走過的步就沒了：休息和「做完了」這兩頁照紀錄退一步。組數沒做滿就結束的回到休息，其他的把最後一組拿掉、接著做 */
   function lastStep() {
     const it = cur(), s = it.sets[it.sets.length - 1];

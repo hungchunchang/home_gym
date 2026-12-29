@@ -142,6 +142,10 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('L20b with a workout left half-way, the same notice as on the training page is right under the heading: "繼續訓練" goes straight back to it; "不做了，直接結束" ends it (nothing done: the empty record goes away) and the way to the training page takes its place',
     r.go === '有一次訓練還沒做完|不做了，直接結束|繼續訓練→#/train/' + r.id && r.order === 'lhero|banner|wb|lsecs|lfoot' && r.same && r.on === '#/train/' + r.id && r.left === 0 && r.hash === '#/welcome' && r.after === '今天要練什麼？|看訓練計劃→#/', r);
   check('L20c pressing the name while already on the landing page goes back to its top', eq(r.y, [true, 0]), r.y);
+  r = await L.ev(async () => { const plan = [...S.plans.values()].pop(); startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('#main .big-btn')); const id = location.hash.slice(8); await __to('#/welcome'); document.querySelectorAll('#toast-root > *').forEach(t => t.remove());
+    await __t.click('不做了，直接結束'); await __t.until(() => document.querySelector('.land > .lgo')); const text = document.querySelector('#toast-root').textContent; document.querySelector('.toast-act').click(); await __t.until(() => document.querySelector('.land > .banner')); const back = [location.hash, S.logs.has(id) && S.logs.get(id).status, __land().go];
+    document.querySelector('.land > .banner .btn-line').click(); await __t.until(() => document.querySelector('.land > .lgo')); return { id, text, back, left: S.logs.has(id) }; });
+  check('L20d ended by mistake: "復原" brings the workout and its notice back on the same page', r.text === '已取消這次訓練復原' && eq(r.back, ['#/welcome', 'active', '有一次訓練還沒做完|不做了，直接結束|繼續訓練→#/train/' + r.id]) && r.left === false, r);
   r = await L.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __to('#/welcome'); await __t.quiet(); const x = __land(); return { state: x.state, cta: x.cta && x.cta.btns, chip: x.chip && x.chip.text }; });
   check('L21 signing out while on it brings the sign-in buttons back at the bottom', r.state === 'out' && r.cta === '用 Google 帳號登入|先試試看' && r.chip === '登入', r);
 
