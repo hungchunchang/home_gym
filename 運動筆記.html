@@ -20416,10 +20416,10 @@ function setList(root, cards) {
   }
   const box = h('div', { class: 'setl', style: `--n:${rows.length}` }, rows.map(r => r.el));
   for (const ev of ['click', 'change']) box.addEventListener(ev, () => setTimeout(vals, 0));   // 在裡面改了什麼，那一行的值跟著換
-  const ro = new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; paint(); } });   // 視窗、字的大小、左邊選單變了
-  ro.observe($('#main'));
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; paint(); } }) : null;   // 視窗、字的大小、左邊選單變了
+  if (ro) ro.observe($('#main'));
   vals(); paint(); addKids(root, box);
-  return () => ro.disconnect();
+  return () => { if (ro) ro.disconnect(); };
 }
 /* 打開的那一格在畫面外面的話捲進來：最多捲到它的名稱貼著上面那一條（內容不在 el 裡面的話，end 是內容） */
 function setInView(el, now, end = el) {
