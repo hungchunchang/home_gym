@@ -83,7 +83,7 @@ const HELP = () => {
   window.__train = () => ({
     phase: __it() && __it().phase, nin: q('#main .vp-empty.nt-has') ? { text: (q('#main .nt-in-p') || {}).textContent || null, voice: (q('#main .nt-in-v .vc-t') || {}).textContent || null, dates: all('#main .nt-in .nt-sd').map(x => x.textContent) } : null,
     empty: (q('#main .vp-empty') || {}).textContent || null,
-    strip: q('#main .nt-strip') ? { text: (q('#main .nt-sn p') || {}).textContent || null, voice: (q('#main .nt-sv .vc-t') || {}).textContent || null, video: !!q('#main .tr-media video') } : null,
+    strip: (x => x && x.offsetParent)(q('#main .nt-strip')) ? { text: (q('#main .nt-sn p') || {}).textContent || null, voice: (q('#main .nt-sv .vc-t') || {}).textContent || null, video: !!q('#main .tr-media video') } : null,
     quick: q('#main .nt-quick') ? __btns(q('#main .nt-quick')) : null, said: (q('#main .nt-said .vc-t') || {}).textContent || null,
     links: all('#main .tr-links .btn').map(b => b.textContent.trim()), bigR: r(__big()), over: __over(),
   });

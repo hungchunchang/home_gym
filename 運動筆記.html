@@ -137,6 +137,9 @@ body.rest-mode { background: var(--rest-bg); }
 .rail-tip { position: fixed; z-index: 40; transform: translateY(-50%); padding: .3rem .6rem; border-radius: .45rem; background: var(--ink); color: #fff; font-size: .82rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
 .img-missing { visibility: hidden; }
 /* 訓練計劃：換週的那一排；課表的日子（排在哪幾天、哪幾天做過）；課表頁的勾選 */
+.wk-in { display: flex; align-items: center; gap: .3rem .9rem; flex-wrap: wrap; }
+.wk-in .input { flex: 1 1 9.5rem; min-width: 0; max-width: 16rem; }
+.wk-span { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wk-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .wk-range { display: flex; align-items: baseline; justify-content: center; gap: .2rem .7rem; flex-wrap: wrap; font-size: 1.02rem; text-align: center; }
 .wk-range strong { white-space: nowrap; }
@@ -1258,8 +1261,11 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .nt-sd { color: var(--ink-2); font-size: .88rem; }
 .nt-svb { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .35rem; }
 .nt-svb .vc { flex: 0 0 auto; width: 100%; }
-.tr-media:has(.nt-strip) .vp-simple .vp-stage { max-height: calc(100vh - 21rem); }
+.nt-strip.dup { display: none; }
+.tr-media:has(.ac-view) > .nt-strip.dup { display: grid; }
+.tr-media:has(> .nt-strip:not(.dup)) .vp-simple .vp-stage, .tr-media:has(> .nt-strip) .vp-simple .vp-stage:has(.ac-view) { max-height: calc(100vh - 21rem); }
 .nt-sv .vc, .nt-in .vc { max-width: none; }
+.nt-by { color: var(--primary); margin-right: .6em; }
 .vp-empty.nt-has { display: grid; place-content: stretch; place-items: center; }
 .nt-in { width: 100%; max-width: 42rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1rem; text-align: left; }
 .nt-in-t { display: flex; align-items: center; gap: .6rem; }
@@ -1312,6 +1318,11 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .nt-sn p { font-size: 1rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .nt-sv .vc { border: 0; padding: 0; gap: .45rem; } .nt-sv .vc-bar { display: none; }
   .nt-in-p { font-size: 1.25rem; }
+  /* 鏡頭開著：開始這一組之前看得到那一句，做的時候整格讓給鏡頭畫面 */
+  .tr.cam .tr-media > .nt-strip:has(.nt-sn):not(.mid) { display: grid; margin-top: .5rem; }
+  .tr.cam .tr-media > .nt-strip > .nt-sv { display: none; }
+  .tr.cam .tr-media > .nt-strip > .nt-sn { grid-column: 1 / -1; }
+  .tr.cam .tr-media:has(> .nt-strip) .vp-simple .vp-stage, .tr.cam .tr-media:has(> .nt-strip) .vp-simple .vp-stage:has(.ac-view) { max-height: none; }
   .vp-simple .vp-stage:has(.vp-empty.nt-has) { aspect-ratio: auto; }
   .vp-empty.nt-has { padding: 1rem .4rem; }
   .rs-refl-cam:has(.nt-reflv) { aspect-ratio: auto; }
@@ -11221,6 +11232,7 @@ async function openCoachSend(stu, room, log, it, camera, file = null, cur = null
 /* 放教練傳的影片。傳的教練可以刪掉 */
 function openCoachVideo(v) {
   const ex = DS.exercises.get(v.exerciseId), mine = v.from === cloudMe();
+  if (!mine) coachNewsSeen(['v' + v.id]);
   const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true, src: cvApi(v.stu, v.id) });
   const del = async () => {
     if (!await confirmDialog({ title: $t('刪除這段影片？'), message: $t('{name}那邊也會看不到。', { name: personName(v.stu) || $t('學生') }), okText: $t('刪除'), danger: true })) return;
@@ -14928,6 +14940,20 @@ function coachNewsSeen(ids) {
   if (!add.length) return;
   try { localStorage.setItem(newsKey(), JSON.stringify([...was, ...add].slice(-300))); } catch (e) { /* 記不了就每次都列 */ }
 }
+/* 教練的話真的出現在畫面上（停了快一秒，沒有被別的視窗蓋住）才算看過。本來一畫出來就算：排在畫面下面的、手機上改紀錄時藏起來的，學生還沒看到，首頁最上面那一條就先不見了 */
+const newsIO = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => { for (const { target: el, isIntersecting } of es) {
+  clearTimeout(el._seenT); el._seenOn = isIntersecting;
+  const look = () => {
+    if (!el._seenOn || !el.isConnected) return;
+    if (document.visibilityState !== 'visible' || modalStack.length) { el._seenT = setTimeout(look, 1000); return; }
+    newsIO.unobserve(el); coachNewsSeen(el._news);
+  };
+  if (isIntersecting) el._seenT = setTimeout(look, 800);
+} }, { rootMargin: '-10% 0px' }) : null;
+function seenHere(el, ids) {
+  if (newsIO) { el._news = ids; newsIO.observe(el); } else coachNewsSeen(ids);
+  return el;
+}
 function coachNews() {
   if (!CLOUD_OK || cloud.state !== 'in' || !cloud.member) return [];
   const me = cloudMe(), seen = newsSeen(), from = Date.now() - 7 * 86400000, out = [];
@@ -15310,7 +15336,7 @@ function openAiPlan() {
   req.value = needsDefaults().change || '';
   const ref = h('select', { class: 'input', 'aria-label': $t('參考哪一份課表') }, plans.map(p => h('option', { value: p.id }, $t('{title}（{weekOf} 這一週）', { title: p.title, weekOf: p.weekOf }))), h('option', { value: '' }, $t('不參考，從頭排')));
   ref.value = cur ? cur.id : '';
-  const logs = h('input', { type: 'checkbox' }), week = WeekInput();
+  const logs = h('input', { type: 'checkbox' }), week = WeekInput(null, pickDate || ymd());
   const setStatus = (kind, ...kids) => { status.className = 'ai-status' + (kind ? ' ' + kind : ''); setKids(status, kids); };
   const remember = () => { S.settings.ai = { addr: addr.value.trim(), model: model.value || saved.model || '' }; saveSettings(); };
   const cmd = t => h('code', { class: 'cmd' }, t);
@@ -15322,7 +15348,7 @@ function openAiPlan() {
     h('details', null, h('summary', null, $t('運動的人、身體狀況、器材')), NeedsForm({ skip: ['freq', 'change'] })),
     F($t('參考哪一份課表'), ref),
     h('label', { class: 'check' }, logs, h('span', null, $t('附上最近實際做的紀錄'))),
-    F($t('哪一週的課表'), week),
+    F($t('哪一週的課表'), week.el),
     h('details', null, h('summary', null, $t('第一次用？怎麼準備 AI')),
       h('ol', { class: 'ai-steps' },
         h('li', null, $t('在有顯示卡的那台電腦安裝 Ollama（ollama.com）；已經裝過的話請更新到最新版。')),
@@ -16124,22 +16150,25 @@ function sessionShells(items = []) {
   return base.map((b, i) => ({ id: 's' + (i + 1), ...b, items: items.map(x => ({ ...x })) }));
 }
 const weekTitle = w => { const d = parseYmd(w); return $t('{date} 這一週的課表', { date: fmtMDs(d) }); };
-/* 「哪一週」的日期欄位：選哪一天都會換成那一週的週一 */
-function WeekInput(onChange) {
-  let last = ymd(mondayOf(new Date()));
-  const el = h('input', { class: 'input', type: 'date', value: last, 'aria-label': $t('哪一週的課表'), onchange: () => {
-    const v = el.value;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(parseYmd(v))) last = ymd(mondayOf(parseYmd(v)));
-    el.value = last; if (onChange) onChange(last);
+/* 「哪一週」：選那一週的哪一天都可以，旁邊寫出那一週是幾號到幾號；value 是那一週的週一。
+   本來選了會自己跳回週一，新手測試裡看起來像沒有選到（選了今天 12/29，格子還是 12/28） */
+function WeekInput(onChange, day = ymd()) {
+  let last = day;
+  const mon = () => ymd(mondayOf(parseYmd(last))), span = h('span', { class: 'wk-span', 'aria-live': 'polite' });
+  const paint = () => { const d = parseYmd(mon()); span.textContent = `${fmtMDs(d)} – ${fmtMDs(addDays(d, 6))}`; };
+  const inp = h('input', { class: 'input', type: 'date', value: last, 'aria-label': $t('哪一週的課表'), onchange: () => {
+    if (!isYmd(inp.value)) { inp.value = last; return; }
+    last = inp.value; paint(); if (onChange) onChange(mon());
   } });
-  return el;
+  paint();
+  return { el: h('div', { class: 'wk-in' }, inp, span), get value() { return mon(); } };
 }
 function openNewPlan() {
   const plans = [...S.plans.values()].sort((a, b) => (b.weekOf + b.importedAt).localeCompare(a.weekOf + a.importedAt));
   const cur = currentPlan();
   const F = (label, node, hint) => h('div', { class: 'field' }, h('label', null, label), node, hint ? h('div', { class: 'muted small' }, hint) : null);
   let mode = 'blank', touched = false;
-  const week = WeekInput(w => { if (!touched) title.value = weekTitle(w); });
+  const week = WeekInput(w => { if (!touched) title.value = weekTitle(w); }, pickDate || ymd());   // 從某一天過來的：那一天的那一週
   const title = h('input', { class: 'input', type: 'text', value: weekTitle(week.value), 'aria-label': $t('課表名稱'), 'data-focus': '', oninput: () => { touched = true; } });
   const from = h('select', { class: 'input', 'aria-label': $t('複製哪一份課表') }, plans.map(p => h('option', { value: p.id }, $t('{title}（{weekOf} 這一週）', { title: p.title, weekOf: p.weekOf }))));
   if (cur) from.value = cur.id;
@@ -16147,7 +16176,7 @@ function openNewPlan() {
   const drawSrc = () => setKids(src, mode === 'copy' ? F($t('複製哪一份'), from) : null);
   const m = openModal({
     title: pickDate ? $t('手動新增課表，排在 {date}', { date: fmtDate(pickDate) }) : $t('手動新增課表'),
-    body: h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week),
+    body: h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week.el),
       plans.length ? F($t('內容'), eqFit(Seg([['blank', $t('空白，自己加動作')], ['copy', $t('複製現有的課表')]], mode, v => { mode = v; drawSrc(); }))) : null, src),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('建立，開始排動作'), async () => {
       const t = title.value.trim();
@@ -16275,11 +16304,7 @@ function viewPlanEdit(root, id) {
     if (!v) { title.value = plan.title; toast($t('課表名稱不能空白'), 'err'); return; }
     plan.title = nameEl.textContent = v; await save(); toast($t('已儲存'));
   } }), nameEl = h('p', null, plan.title);   // 基本資料在最下面，標題下面先寫是哪一份
-  const week = h('input', { class: 'input', type: 'date', value: plan.weekOf, 'aria-label': $t('哪一週的課表'), onchange: async () => {
-    const v = week.value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(parseYmd(v))) { week.value = plan.weekOf; return; }
-    plan.weekOf = ymd(mondayOf(parseYmd(v))); week.value = plan.weekOf; await save(); toast($t('已儲存：{date} 開始的這一週', { date: fmtDate(plan.weekOf) }));
-  } });
+  const week = WeekInput(async w => { plan.weekOf = w; await save(); toast($t('已儲存：{date} 開始的這一週', { date: fmtDate(w) })); }, plan.weekOf);
   notes.value = plan.notes || '';
   const sessBox = h('div'), itemsBox = h('div', { class: 'stack-lg' });
 
@@ -16380,7 +16405,7 @@ function viewPlanEdit(root, id) {
     gaps.box, itemsBox,   // 動作排最前面：來這一頁多半是要換動作、改組數（新手測試裡每一次都要捲兩三下才看得到動作）
     h('div', { class: 'card', style: 'margin-top:1.1rem' }, h('h2', null, $t('訓練日')), sessBox),
     h('div', { class: 'card', style: 'margin-top:1.1rem' }, h('h2', null, $t('基本資料')),
-      h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week), F($t('整週的提醒'), notes))),
+      h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week.el), F($t('整週的提醒'), notes))),
     h('div', { class: 'row pe-end' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id }, $t('改好了'))));   // 加完動作人在下面，上面那一顆看不到
   drawSessions(); drawItems(); drawGaps();
   if (planEditAdd === plan.id) {
@@ -17626,23 +17651,27 @@ function viewExercise(root, id) {
   setKids(panes.notes, h('div', { class: 'ex-two' }, viewBox,
     h('section', { class: 'card exn-list' }, h('div', { class: 'exn-in' }, h('div', { class: 'exn-top' }, h('div', { class: 'exn-add' }, addBtns), filtEl), rowsEl))));
   const textId = x => x.note ? x.note.id : `log:${x.log.id}:${x.log.items.indexOf(x.item)}`;
+  /* 教練寫給我的字、傳給我的影片（只能看）。新手測試裡學生在教練寫了話之後，按「看這個動作的所有筆記」過來，這裡寫 0 */
+  const told = src => CLOUD_OK && cloud.state === 'in' && cloud.member && src ? [...src.values()].filter(n => n.exerciseId === ex.id && n.from !== cloudMe() && n.kind !== 'reel') : [];
   function noteItems() {
     const prim = primaryVideo(ex);
     return [
       ...videosOf(ex.id).map(v => ({ k: 'video', id: v.id, at: v.recordedAt, v, prim: !!prim && prim.id === v.id })),
       ...voicesOf(ex.id).filter(v => !isRefl(v)).map(v => ({ k: 'voice', id: v.id, at: v.recordedAt, v })),
       ...textNotesOf(ex.id).map(x => ({ k: 'text', id: textId(x), at: x.at, x })),
+      ...told(cloud.cnotes).map(n => ({ k: 'text', id: 'cn:' + n.id, at: n.at, cn: n })),
+      ...told(cloud.coachv).map(n => ({ k: 'video', id: 'cv:' + n.id, at: n.at, cn: n })),
     ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   }
   const fromTrain = (logId, when) => logId ? [$t('訓練時'), whenText(when)].filter(Boolean).join('・') : '';
-  const srcOf = it => it.k === 'text' ? (it.x.log ? fromTrain(it.x.log.id, it.x.when) : $t('寫字'))
+  const srcOf = it => it.cn ? [it.cn.fromName, it.cn.set ? $t('第 {0} 組', { 0: it.cn.set }) : ''].filter(Boolean).join('・') : it.k === 'text' ? (it.x.log ? fromTrain(it.x.log.id, it.x.when) : $t('寫字'))
     : [fromTrain(it.v.logId, it.v.when), it.v.label].filter(Boolean).join('・') || (it.k === 'voice' ? $t('錄聲音') : it.v.source === 'upload' ? $t('上傳的影片') : $t('錄的影片'));
-  const titleOf = it => it.k === 'text' ? mdZh(it.x.date) : `${mdZh(it.at)} ${fmtTime(it.at)}`;
+  const titleOf = it => it.cn ? mdZh(noteDay(it.cn)) : it.k === 'text' ? mdZh(it.x.date) : `${mdZh(it.at)} ${fmtTime(it.at)}`;
   const cur = () => noteItems().find(i => i.id === sel) || null;
   function drawList() {
     const all = noteItems();
     if (sel && !all.some(i => i.id === sel)) sel = null;
-    if (!sel && all.length) sel = (all.find(i => i.k === 'video') || all[0]).id;   // 沒選過：最新的影片（沒有影片就最新的一則）
+    if (!sel && all.length) sel = (all.find(i => i.k === 'video' && !i.cn) || all[0]).id;   // 沒選過：最新的影片（沒有影片就最新的一則）
     exSelOf.set(ex.id, sel);
     const n = k => all.filter(i => i.k === k).length;
     filtEl.hidden = !all.length;
@@ -17651,8 +17680,8 @@ function viewExercise(root, id) {
     setKids(rowsEl, ...all.filter(i => filt === 'all' || i.k === filt).map(it => h('li', null, h('button', {
       class: 'exn-r' + (it.id === sel && !compose ? ' on' : ''), type: 'button', 'aria-pressed': String(it.id === sel && !compose), 'data-id': it.id, 'data-k': it.k,
       onclick: () => { leaveCompose(); sel = it.id; drawList(); drawView(true); seeView(); } },
-      noteK(it.k), h('span', { class: 'exn-rt' }, h('b', null, titleOf(it), it.prim ? h('em', { class: 'exn-star' }, $t('★ 主要')) : null), h('span', null, it.k === 'text' ? it.x.text : srcOf(it))),
-      h('span', { class: 'exn-rp' }, it.k !== 'text' && it.v.durationSec ? fmtClock(it.v.durationSec) : '')))));
+      noteK(it.k), h('span', { class: 'exn-rt' }, h('b', null, titleOf(it), it.prim ? h('em', { class: 'exn-star' }, $t('★ 主要')) : it.cn && it.k === 'text' ? h('em', { class: 'exn-star' }, it.cn.fromName) : null), h('span', null, it.k !== 'text' ? srcOf(it) : it.cn ? it.cn.text : it.x.text)),
+      h('span', { class: 'exn-rp' }, (n => n ? fmtClock(n) : '')((it.v || it.cn || {}).durationSec))))));
     for (const b of addBtns) { const on = !!compose && compose.kind === b.dataset.k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
     drawTabs();
   }
@@ -17666,6 +17695,14 @@ function viewExercise(root, id) {
     stopView();
     const it = cur(), my = viewTok;
     if (!it) { setKids(viewBox, h('div', { class: 'exf exf-empty' }, h('span', { class: 'muted' }, $t('還沒有筆記'))), h('div', { class: 'ex-under' }), links()); return; }
+    if (it.cn) {   // 教練寫的、傳的：只能看
+      const seen = [(it.k === 'text' ? 'n' : 'v') + it.cn.id];
+      const el = it.k === 'text' ? seenHere(h('div', { class: 'exf exf-text' }, h('p', { class: 'nt-text' }, it.cn.text)), seen)
+        : h('div', { class: 'exf vp-stage exf-vid' }, h('video', { class: 'vp-video', controls: true, playsinline: true, preload: 'metadata', poster: it.cn.thumb, src: cvApi(it.cn.stu, it.cn.id), onplay: () => coachNewsSeen(seen) }));
+      setKids(viewBox, el, under(titleOf(it), srcOf(it)), links());
+      if (play && it.k === 'video') el.firstChild.play().catch(() => { /* 瀏覽器不讓自動播：按播放鍵就好 */ });
+      return;
+    }
     if (it.k === 'text') {
       setKids(viewBox, h('div', { class: 'exf exf-text' }, h('p', { class: 'nt-text' }, it.x.text)),
         under(titleOf(it), srcOf(it)), links([$t('刪除'), () => dropText(it), 'danger', $t('刪除這則筆記')], [$t('修改'), () => startWrite(it), '', $t('改這則筆記')]));
@@ -17776,11 +17813,11 @@ function viewExercise(root, id) {
       h('thead', null, h('tr', null, [$t('日期'), $t('課表'), $t('實際完成'), metric.label, $t('筆記')].map(t => h('th', null, t)))),
       h('tbody', null, recs.map(r => {
         const mine = media.filter(v => v.logId === r.log.id).sort(byNewest);
-        const txt = r.item.note && String(r.item.note).trim() ? [textId({ log: r.log, item: r.item })] : [];
+        const txt = r.item.note && String(r.item.note).trim() ? [textId({ log: r.log, item: r.item })] : [], from = (src, k) => told(src).filter(n => ofLog(n, r.log)).map(n => k + n.id);
         return h('tr', null,
           h('td', { class: 'num' }, h('button', { class: 'date-link', type: 'button', onclick: () => goRecItem(r.log, r.item.exerciseId) }, fmtDate(r.log.date))), h('td', null, logTitle(r.log)),
           h('td', null, setsShow(r.item)), h('td', { class: 'num' }, metric.show(metric.of(r.item))),
-          h('td', { class: 'ex-nbs' }, nb('camera', mine.filter(v => !isVoice(v)).map(v => v.id), $t('影片')), nb('mic', mine.filter(isVoice).map(v => v.id), $t('聲音')), nb('note', txt, $t('文字'))));
+          h('td', { class: 'ex-nbs' }, nb('camera', [...mine.filter(v => !isVoice(v)).map(v => v.id), ...from(cloud.coachv, 'cv:')], $t('影片')), nb('mic', mine.filter(isVoice).map(v => v.id), $t('聲音')), nb('note', [...txt, ...from(cloud.cnotes, 'cn:')], $t('文字'))));
       })))));
     setKids(panes.rec, h('div', { class: 'ex-recs' }, kids));
   }
@@ -18418,16 +18455,19 @@ function viewTrain(root, logId) {
     if (nxt >= 0) { back.push(st); log.cursor = nxt; save(); drawItem(); window.scrollTo(0, 0); }
     else { save(); finishSession(true, st); }
   }
-  /* 這個動作最近的一則文字筆記和一段聲音：沒有影片也沒有示意照片的話放在畫面中間（字大一點），不然放在影片下面一排。回傳要放在影片下面的那一排 */
+  /* 這個動作最近的一則文字（自己寫的，或教練寫給我的：前面標教練的名字）和一段聲音：沒有影片也沒有示意照片的話放在畫面中間（字大一點），不然放在影片下面一排。
+     回傳影片下面的那一排：dup 是中間已經有了（鏡頭畫面蓋住中間的時候才顯示），mid 是正在做這一組（手機上鏡頭開著的時候讓給鏡頭畫面） */
   function latestNotes(it) {
-    const tn = it.unnamed ? null : textNotesOf(it.exerciseId)[0], vn = canRec(it) ? voicesOf(it.exerciseId).find(v => !isRefl(v)) : null;
+    const said = it.unnamed || !CLOUD_OK || cloud.state !== 'in' || !cloud.member ? [] : [...(cloud.cnotes || new Map()).values()].filter(n => n.exerciseId === it.exerciseId && n.from !== cloudMe()).map(n => ({ at: n.at, date: noteDay(n), text: n.text, by: n.fromName }));
+    const tn = it.unnamed ? null : [...textNotesOf(it.exerciseId).slice(0, 1), ...said].sort((a, b) => String(b.at).localeCompare(String(a.at)))[0], words = () => tn.by ? [h('b', { class: 'nt-by' }, tn.by), tn.text] : tn.text;
+    const vn = canRec(it) ? voicesOf(it.exerciseId).find(v => !isRefl(v)) : null;
     if (!tn && !vn) { vp.notes(null); return null; }
-    if (vp.notes(h('div', { class: 'nt-in' },
+    const dup = vp.notes(h('div', { class: 'nt-in' },
       tn ? h('div', { class: 'nt-in-t' }, noteK('text'), h('span', { class: 'nt-sd' }, mdZh(tn.date))) : null,
-      tn ? h('p', { class: 'nt-in-p' }, tn.text) : null,
-      vn ? h('div', { class: 'nt-in-v' }, noteK('voice'), h('span', { class: 'nt-sd' }, mdZh(vn.recordedAt)), voiceOf(vn)) : null))) return null;
-    return h('div', { class: 'nt-strip' },
-      tn ? h('div', { class: 'nt-sn' }, noteK('text'), h('div', null, h('span', { class: 'nt-sd' }, mdZh(tn.date)), h('p', null, tn.text))) : null,
+      tn ? h('p', { class: 'nt-in-p' }, words()) : null,
+      vn ? h('div', { class: 'nt-in-v' }, noteK('voice'), h('span', { class: 'nt-sd' }, mdZh(vn.recordedAt)), voiceOf(vn)) : null));
+    return h('div', { class: 'nt-strip' + (dup ? ' dup' : '') + (it.phase === 'set' ? ' mid' : '') },
+      tn ? h('div', { class: 'nt-sn' }, noteK('text'), h('div', null, h('span', { class: 'nt-sd' }, mdZh(tn.date)), h('p', null, words()))) : null,
       vn ? h('div', { class: 'nt-sv' }, noteK('voice'), h('div', { class: 'nt-svb' }, h('span', { class: 'nt-sd' }, mdZh(vn.recordedAt)), voiceOf(vn))) : null);
   }
   /* 組間休息、做完了：一顆「加筆記」，打開可以打字（這個動作這一次的文字筆記，就是紀錄裡的備註），也可以按「用說的」錄聲音。說過了旁邊多剛剛說的那一段 */
@@ -19855,8 +19895,8 @@ function viewStats(root) {
           h('span', { class: 'rrefl-t' }, h('b', null, isToday ? $t('今天的心得') : $t('這一天的心得')), l.note ? h('span', null, l.note) : null)); };
       /* 整次訓練的備註：教練寫的標教練的名字，自己打的心得（有錄心得的已經在上面那一張裡） */
       const dayNote = l => { const t = String(l.note || '').trim(); if (!t || (ro && !(l.coach && l.coach.uid === cloudMe())) || (!l.coach && reflOf(l.id))) return null;
-        if (!ro && l.coach) coachNewsSeen(['l' + l.id]);
-        return h('div', { class: 'rday-note' }, icon('note', 20, 2.4), h('p', null, h('b', null, l.coach ? logCoachName(l) : isToday ? $t('今天的心得') : $t('這一天的心得')), t)); };
+        const el = h('div', { class: 'rday-note' }, icon('note', 20, 2.4), h('p', null, h('b', null, l.coach ? logCoachName(l) : isToday ? $t('今天的心得') : $t('這一天的心得')), t));
+        return !ro && l.coach ? seenHere(el, ['l' + l.id]) : el; };
       const restLine = rest.length ? h('p', { class: 'rrest' }, $t('沒有做：{0}', { 0: rest.map(i => i.name).join($t('、')) })) : null;
       const actAria = a => ({ 'data-act': actKind(a), 'aria-label': $t('{a}：{a2}，{a3}{3}', { a: actLabel(a), a2: actName(a), a3: actShort(a), 3: hold.activities.has(a.id) ? $t('，個人最佳') : '' }) });
       /* 同一天兩次以上的訓練（D22 A）：每一次疊成一疊球（數字是幾個動作），點了在原地攤開成那一次的球、外面框起來，有「收起」；一次只打開一疊。
@@ -19943,9 +19983,8 @@ function viewStats(root) {
     if (demo) { yd = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, $t('{name}的示意照片', { name: ex.name })) : null }); vps.push(yd); }
     const notes = log ? notesIn(log, it) : [], own = !ro && !it.unnamed && S.exercises.has(ex.id);
     const room = ro && log && !it.unnamed && CLOUD_OK && cloud.state === 'in' && cloud.member ? coachRoomOf(statsState.who) : null;   // 我是他的教練：可以寫筆記給他（D50）
-    const noteSec = () => sec(notes.some(x => x.kind === 'video') ? $t('影片和筆記') : ro || notes.some(x => x.cn) ? $t('筆記') : $t('自己的筆記'), notes.length ? h('div', { class: 'nt-rp' }, notes.map(noteRow)) : h('p', { class: 'muted' }, ro ? $t('沒有筆記') : $t('還沒有筆記')),
+    const noteSec = () => sec(notes.some(x => x.kind === 'video') ? $t('影片和筆記') : ro || notes.some(x => x.cn) ? $t('筆記') : $t('自己的筆記'), notes.length ? h('div', { class: 'nt-rp' }, notes.map(x => !ro && x.cn ? seenHere(noteRow(x), ['n' + x.cn.id]) : noteRow(x))) : h('p', { class: 'muted' }, ro ? $t('沒有筆記') : $t('還沒有筆記')),
           own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, $t('看這個動作的所有筆記')) : null);
-    if (!ro && notes.length) coachNewsSeen(notes.filter(x => x.cn).map(x => 'n' + x.cn.id));
     return [
       h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameUn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, own ? h('a', { href: '#/exercise/' + ex.id }, ex.name) : ex.name, own && log ? renameIc(log, it, () => { bestsDrop(); draw(); }) : null),
         h('p', { class: 'muted' }, (log ? dayPre(log.date) || `${fmtDate(log.date)}・` : '') + $t('{sets} 組{1}', { sets: it.sets.length, 1: ex.equipment ? `・${$c(ex.equipment)}` : '' })), best ? bestLine(best) : null),   // 手機上捲到這一塊的時候，最上面的日期已經看不到了

@@ -114,6 +114,18 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
     await __t.go(`#/plan/${pid}/edit`); await __t.idle(300); out.again = !!__t.modal(); await deletePlans([pid]); await __t.go('#/plans'); return out; });
   check('R2 a new blank plan opens the exercise list at once (only that once); while it has no exercises the plan page offers 去加動作, not a 開始訓練 that starts nothing', r.pick === '加入動作' && r.n === 1 && r.items === 0 && eq(r.a, ['去加動作', true]) && !r.start && !r.again, r);
 
+  // 「哪一週的課表」：選了哪一天就留在那一天，旁邊寫那一週是幾號到幾號（本來自己跳回週一，16 位教練有 9 位選了今天，格子還是週一）
+  r = await P.ev(async () => { const wed = ymd(addDays(mondayOf(new Date()), 9)), mon = ymd(addDays(mondayOf(new Date()), 7)), out = { wed, mon };
+    const say = m => `${parseYmd(m).getMonth() + 1}/${parseYmd(m).getDate()} – ${addDays(parseYmd(m), 6).getMonth() + 1}/${addDays(parseYmd(m), 6).getDate()}`, put = async (el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(200); };
+    const f = root => ({ el: root.querySelector('input[aria-label="哪一週的課表"]'), span: root.querySelector('.wk-span') });
+    openNewPlan(); await __t.until(() => __t.modal()); const m = __t.modal(), w = f(m); out.first = [w.el.value === ymd(), w.span.textContent === say(ymd(mondayOf(new Date())))];
+    await put(w.el, wed); out.picked = [w.el.value, w.span.textContent === say(mon), m.querySelector('input[aria-label="課表名稱"]').value === weekTitle(mon)];
+    await __t.click('建立，開始排動作', m); await __t.until(() => /^#\/plan\/.+\/edit$/.test(location.hash) && __t.modal(), 4000); const pid = location.hash.split('/')[2]; __t.modal().querySelector('.modal-x').click(); await __t.until(() => !__t.modal());
+    out.plan = S.plans.get(pid).weekOf; const e = f(document.querySelector('#main')); out.edit = [e.el.value, e.span.textContent === say(mon)];
+    await put(e.el, ymd()); out.moved = [e.el.value === ymd(), S.plans.get(pid).weekOf === ymd(mondayOf(new Date())), e.span.textContent === say(ymd(mondayOf(new Date())))]; out.over = document.documentElement.scrollWidth - innerWidth;
+    await deletePlans([pid]); await __t.go('#/plans'); return out; });
+  check('R2b the week field keeps the day that was picked and shows that week beside it; the plan is saved under its Monday, in the new-plan window and on the edit page', r.first.every(Boolean) && eq(r.picked, [r.wed, true, true]) && r.plan === r.mon && eq(r.edit, [r.mon, true]) && r.moved.every(Boolean) && r.over <= 0, r);
+
   // 今天有排課表：首頁的「直接開始」是按鈕，不是最下面的小字（12 位只有 2 位找到）
   const rid = await P.ev(async () => { const plan = await commitPlanImport(validatePlan(matchImportDefs(textPlan('週末快練\n1. 深蹲 2組x10下\n2. 伏地挺身 2組x8下\n3. 棒式 30秒 2組').raw)), {}); await assignTraining(ymd(), plan, plan.sessions[0]); return plan.id; });
   const homeBtns = () => P.ev(async () => { await __t.go('#/plans'); await __t.go('#/'); await __t.frames(3); const row = document.querySelector('.home-head .aip-start');
