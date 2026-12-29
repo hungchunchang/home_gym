@@ -3214,6 +3214,7 @@ en: {
 "要邀請的家人的 email": "Email of the family member to invite",
 "已經是家人了": "Already family",
 "最多同時邀請 30 個人": "You can invite up to 30 people at a time",
+"邀請家人": "Invite family",
 "分享家人的邀請連結": "Share the family invitation link",
 "邀請你當家人｜{SHARE_APP}": "Invitation to be family | {SHARE_APP}",
 "{to}・還沒接受": "{to} · hasn't accepted yet",
@@ -5566,6 +5567,7 @@ ja: {
 "要邀請的家人的 email": "招待する家族のメールアドレス",
 "已經是家人了": "すでに家族です",
 "最多同時邀請 30 個人": "同時に招待できるのは 30 人までです",
+"邀請家人": "家族を招待",
 "分享家人的邀請連結": "家族の招待リンクを共有",
 "邀請你當家人｜{SHARE_APP}": "家族への招待｜{SHARE_APP}",
 "{to}・還沒接受": "{to}・まだ受けていません",
@@ -11375,8 +11377,9 @@ function viewSocial(root, jid) {
     h('div', null, h('div', { class: 'soc-inv-n' }, h('div', { class: 'label', style: 'font-size:1.1rem' }, r.name), socTag($t('教室'), 'blue')), h('div', { class: 'muted small' }, $t('教練：{coachName}', { coachName: r.coachName }))),
     h('div', { class: 'row' }, B('btn-primary', $t('加入'), () => roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))), B('btn-ghost', $t('不要'), () => roomDo(() => roomDecline(r))))));
   if (inv.length || rinv.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), inv, rinv));
-  addKids(root, sec, h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)),
-    rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有教室'))));
+  const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)),
+    rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有教室')));
+  if (rooms.some(r => r.coach === meUid)) addKids(root, rsec, sec); else addKids(root, sec, rsec);   // 自己開了教室（教練）：教室放前面
   if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開（卡片照樣點得進去）
 }
 /* 社群頁的家人那一段：收到的邀請（放到最上面那張）、每一位家人的卡片（看紀錄、移除）、家人看得到什麼、加家人 */
@@ -11413,13 +11416,13 @@ function famPart(v, jid, live, meUid, who) {
     finally { famSending.delete(e); if (invBtn.isConnected) { invBtn.disabled = false; inp.disabled = false; } }
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
-  const invBtn = B('btn-line', $t('邀請'), add);
+  const invBtn = B('btn-line', $t('邀請家人'), add);
   const share = async () => {
     let id;
     try { id = await famLinkNew(); } catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); return; }
     openInviteShare({ title: $t('分享家人的邀請連結'), text: shareFamText(famLinkUrl(id)), subject: $t('邀請你當家人｜{SHARE_APP}', { SHARE_APP }), to: [], key: 'fam-link' });
   };
-  addKids(sec, famShareCard(), h('div', { class: 'room-inv' },
+  addKids(sec, fams.length || out.length ? famShareCard() : null, h('div', { class: 'room-inv' },   // 還沒有家人、也沒送出邀請：先不放，教室才排得進第一個畫面
     out.length ? h('div', { class: 'chips' }, out.map(x => h('span', { class: 'chip gray room-chip' }, h('span', null, $t('{to}・還沒接受', { to: x.to })),
       h('button', { class: 'chip-x', type: 'button', 'aria-label': $t('收回給 {to} 的邀請', { to: x.to }), onclick: () => roomDo(() => famDecline(x)) }, '✕')))) : null,
     h('div', { class: 'row inv-row' }, h('div', { class: 'grow' }, inp), invBtn, B('btn-line', $t('分享邀請連結'), share, { 'data-share': 'fam-link' }))));
