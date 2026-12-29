@@ -14295,7 +14295,7 @@ function finder(text) {
   }
   const grade = (t, n) => (t === n ? 0 : t.endsWith(n) ? 1 : t.startsWith(n) ? 2 : t.includes(n) ? 3 : 9);
   return names => {
-    const ts = names.filter(Boolean).map(normed);
+    const ts = names.filter(Boolean).flatMap(n => [n, ...[...String(n).matchAll(/[（(]([^（）()]+)[）)]/g)].map(m => m[1])]).map(normed);   // 括號裡的叫法也自己算一個名稱：打「腕立て」，「プッシュアップ（腕立て伏せ）」要排在「壁腕立て伏せ」前面
     const mate = at >= 0 && synAt(names) === at;
     let g = mate ? 0 : 9, len = mate && !ts.includes(q) ? 1 : 0;
     const take = (x, t) => { if (x < g || (x === g && t.length < len)) { g = x; len = t.length; } };
