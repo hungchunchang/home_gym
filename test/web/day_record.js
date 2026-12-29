@@ -63,6 +63,10 @@ const SETUP = async () => {
   check('B1 the weekday is called 平常星期幾 and says so when it is saved; the calendar does not move, and the days it is really on are written below', r.labels[1] === '平常星期幾' && r.none === '不固定' && /^排到日期 ?排在 /.test(r.when) && /平常(週|星期)二練/.test(r.say) && r.sched === '-1:one 1:one 3:one', r);
   check('B2 排到日期 is right there, for this workout; the line below shows the new day', /^排到日期｜/.test(r.title) && r.after.includes(r.last) && /5:one/.test(r.sched2), r);
 
+  r = await P.ev(async () => { const main = document.querySelector('#main'), all = [...main.querySelectorAll('a.btn')].filter(a => a.textContent.trim() === '改好了'), end = main.querySelector('.pe-end a'), add = [...main.querySelectorAll('button')].filter(b => /加入動作/.test(b.textContent)).pop();
+    const o = { n: all.length, last: all[all.length - 1] === end, below: end.getBoundingClientRect().top > add.getBoundingClientRect().bottom }; end.click(); await __t.until(() => location.hash === '#/plan/' + __one.id); o.hash = location.hash; o.want = '#/plan/' + __one.id; return o; });
+  check('B3 改好了 is on top and once more at the very bottom, under 加入動作; it goes back to the plan', r.n === 2 && r.last && r.below && r.hash === r.want, r);
+
   /* ---------- C 做過的那一天 ---------- */
   r = await P.ev(() => __home(-1));
   check('C1 a done day: 修改紀錄 by the date, where 改到別天 is before it is done, and not a second time at the bottom', eq(r.btns, ['再做一次']) && /日）修改紀錄$|（.）修改紀錄$/.test(r.eyebrow) && !r.foot.includes('修改紀錄') && r.foot.includes('編輯課表'), r);

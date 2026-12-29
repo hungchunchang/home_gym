@@ -1,5 +1,5 @@
 // 直接開始（D54）：不用先排課表，首頁今天「直接開始」→ 馬上開始第一組，鏡頭邊數邊認動作（深蹲、伏地挺身、硬舉）；
-// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再一組深蹲｜換下一個動作」一樣寬；「結束這次訓練」在「先停在這裡」後面。
+// 認出來左上角「認出來：深蹲」、名稱旁邊「不是這個」，還沒認出來「認動作中」、下面「自己挑動作」；休息畫面「再做一組（深蹲）｜換下一個動作」一樣寬；「結束這次訓練」在左上角「暫停或結束」後面。
 // 結束後是一筆沒有課表的紀錄（planned 是 null），沒做的動作不留。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
 //   node test/web/free_log.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種語言、三種寬度都截圖
 const path = require('path');
@@ -124,8 +124,8 @@ const HELP = () => {
     const it = __it(), v = S.videos.get(it.sets[0].videoId); return { ...__tr(), vid: v ? [v.exerciseId === it.exerciseId, v.logId === __log().id, v.source] : null }; });
   check('F5a finishing the set fills in the camera\'s guess: on the rest screen the name (a squat exercise of mine) has a pencil button beside it, the title is "第 1 組做完了", the set just recorded plays and is saved on that exercise',
     !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.nm === r.name && r.edit === '改動作名稱' && r.title === '第 1 組做完了' && r.clip && r.vid && r.vid[0] && r.vid[1] && r.vid[2] === 'camera' && r.over === 0, r);
-  check('F6 two buttons of the same width: "再一組<name>｜換下一個動作"; no links under them ("結束這次訓練" is behind "先停在這裡")',
-    r.row.length === 2 && r.row[0][0] === '再一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
+  check('F6 two buttons of the same width: "再做一組" with the name on a line of its own｜"換下一個動作"; no links under them ("結束這次訓練" is behind "暫停或結束")',
+    r.row.length === 2 && r.row[0][0] === '再做一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
   r = await ev(async () => {
     const vis = e => !!e && e.checkVisibility({ visibilityProperty: true }), q = x => document.querySelector(x);
     const acts0 = vis(q('#main .rs-acts')), open = q('#main .rs-open'); open.click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);
@@ -211,6 +211,25 @@ const HELP = () => {
   });
   check('E2 "按錯了，取消這一組" on the very first set cancels the whole thing (no record left) and goes home', r.gone && (r.hash === '#/' || r.hash === ''), r);
 
+  // 忘了按「結束這次訓練」：回首頁看得到還沒結束的那一次做了什麼；放著 3 小時自己收好；隔天按「直接開始」是新的一筆，不會接著記到昨天
+  r = await ev(async () => {
+    const H = 3600000, name = '深蹲', set = t => ({ startedAt: new Date(t - 30000).toISOString(), endedAt: new Date(t).toISOString(), reps: 8, durationSec: null, weightKg: 0 });
+    const mk = (id, ago, n) => { const t0 = Date.now() - ago, ex = [...S.exercises.values()].find(e => e.name === name) || [...S.exercises.values()].find(e => !e.follow), l = { id, planId: null, sessionId: null, free: true, planTitle: '', sessionTitle: '直接開始', date: ymd(new Date(t0)), startedAt: new Date(t0 - 10 * 60000).toISOString(), endedAt: null, status: 'active', note: '', cursor: 0,
+      items: [{ ...freeItem({ items: [] }), exerciseId: ex.id, name: exName(ex.id), unnamed: false, phase: 'rest', startedAt: new Date(t0 - 10 * 60000).toISOString(), sets: Array.from({ length: n }, (_, k) => set(t0 - (n - 1 - k) * 60000)) }] }; S.logs.set(id, l); return [l, exName(ex.id)]; };
+    const banner = async () => { homeSel.date = ymd(); await __t.go('#/settings'); await __t.go('#/'); await __t.frames(3); const b = document.querySelector('#main .banner'); return b ? { t: b.querySelector('strong').textContent, s: b.querySelector('strong').nextSibling.textContent, btns: [...b.querySelectorAll('.btn')].map(x => x.textContent.trim()) } : null; };
+    const o = {}; let [a, nm] = mk('idle-a', 1 * H, 2); o.nm = nm; o.near = await banner(); o.nearSt = a.status;
+    a.pausedAt = null; a.startedAt = new Date(Date.now() - 5 * H).toISOString(); a.items[0].startedAt = a.startedAt; a.items[0].sets.forEach((x, k) => { x.endedAt = new Date(Date.now() - 4 * H + k * 60000).toISOString(); }); o.wantEnd = a.items[0].sets[1].endedAt;
+    a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「等一下繼續」：還留著
+    a.pausedAt = null; o.gone = await banner(); o.a = [a.status, a.endedAt === o.wantEnd, a.items.length, a.items[0].sets.length, a.items[0].planned];
+    const [b] = mk('idle-b', 20 * H, 1); homeSel.date = ymd(); startFree(); await __t.until(() => __log() && __log().id !== 'idle-b' && document.querySelector('#main .tr-panel .big-btn'), 4000);
+    o.b = [b.status, __log().id !== b.id, __log().date === ymd()]; const id = __log().id; await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); o.clean = !S.logs.has(id);
+    for (const x of ['idle-a', 'idle-b']) S.logs.delete(x); return o;
+  });
+  check('E2b an unfinished "直接開始" on the home page: "有一次訓練還沒結束", the day and what was done so far, 結束這次訓練｜繼續訓練',
+    r.nearSt === 'active' && r.near && r.near.t === '有一次訓練還沒結束' && r.near.s.endsWith('　' + r.nm + ' 2 組') && JSON.stringify(r.near.btns) === JSON.stringify(['結束這次訓練', '繼續訓練']), r);
+  check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
+  check('E2d 直接開始 the next day starts a new record of today instead of adding to yesterday\'s', JSON.stringify(r.b) === '["done",true,true]' && r.clean, r);
+
   // 動作名稱自己打：清單裡沒有一模一樣的，第一格就是「用這個名稱」，按 Enter 也可以
   r = await ev(async () => {
     startFree(); await __t.until(() => __log() && document.querySelector('#main .tr-panel .big-btn'), 4000);
@@ -230,6 +249,17 @@ const HELP = () => {
     r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.nm === '阿嬤的毛巾操', r);
   await ev(async () => { const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); });
 
+  // 筆電（1280×800）：休息畫面多了評分的時候，名稱不會被擠到畫面外面，大按鈕也看得到
+  await p.size(1280, 800);
+  r = await ev(async () => {
+    startFree(); await __t.until(() => __log() && document.querySelector('#main .ac-view'), 6000); await __ready(); await __play('squat', [170, 170, ...__reps(3)]);
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => !__it().unnamed, 3000).catch(() => {}); await __t.sleep(700);
+    const box = s => { const b = document.querySelector('#main ' + s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }, o = { score: !!document.querySelector('#main .rest-card .fs-row, #main .rest-card .rs-score, #main .rest-card [class*=score]'), card: box('.rest-card'), name: box('.fr-name'), split: box('.tr-split'), btn: box('.fr-two > .big-btn'), h: innerHeight };
+    const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return o;
+  });
+  check('E4 on a 1280×800 laptop the rest screen with a score keeps the name on the screen, above the card, and the buttons too', r.name[0] >= r.split[0] && r.name[1] <= r.card[0] + 1 && r.btn[1] <= r.h, r);
+  await p.size(1728, 1000);
+
   // ---------- 6. 截圖：三種語言、三種寬度（SHOTS=1） ----------
   if (process.env.SHOTS) {
     for (const lang of ['zh', 'en', 'ja']) {
@@ -244,7 +274,7 @@ const HELP = () => {
         await ev(async () => { window.__pose = __body('squat', 170); await __t.sleep(200); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {}); await __t.frames(3); });
         const o = await ev(async () => { await __t.until(() => !__it().unnamed, 3000); await __t.frames(3); return __tr(); });
         await sleep(400); await p.shot(path.join(OUT, `rest-${lang}-${w}.png`));
-        if (w === 390) {   // 三個視窗：看影片、加筆記、先停在這裡
+        if (w === 390) {   // 三個視窗：看影片、加筆記、暫停或結束
           await ev(async () => { document.querySelector('#main .rs-open').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(400); await p.shot(path.join(OUT, `clipwin-${lang}-${w}.png`));
           await ev(async () => { __t.modal().querySelector('.modal-x').click(); await __t.frames(2); document.querySelector('#main .nt-quick .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `notewin-${lang}-${w}.png`));
           await ev(async () => { await __t.click(__t.modal().querySelector('.modal-foot .btn-line').textContent.trim(), __t.modal()); await __t.frames(2); document.querySelector('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `stopwin-${lang}-${w}.png`));

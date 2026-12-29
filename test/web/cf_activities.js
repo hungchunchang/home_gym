@@ -232,7 +232,7 @@ const TOOLS = () => {
   const allAct = days.filter(x => x >= weekOf(D_ACT) && x <= add(weekOf(D_ACT), 6)).every(x => !logDates.includes(x));
   check('T5c the "sets per exercise this week" link is only offered when the week has a workout', wk.links.some(t => /每個動作做了幾組/.test(t)) === !allAct, { links: wk.links, allAct });
   const gw0 = await A.ev(() => __geom());
-  await A.ev(async () => { window.__aside = document.querySelector('.rsplit > .rpanel'); document.querySelector('.rpanel button.rpitem').click(); await __calm(); });
+  await A.ev(async () => { window.__aside = document.querySelector('.rsplit > .rpanel'); document.querySelector('.rpanel button.rpitem[data-act]').click(); await __calm(); });
   pn = await A.ev(() => __panel());
   check('T5d opening it shows the same details in the same panel (the panel itself is not replaced and nothing moves), with a button back to the day', pn.h2 === '晚飯後散步' && pn.sub === '走路・19:30' && same(pn.rows.slice(0, 3), [['時間', '30 分鐘'], ['距離', '2.4 公里'], ['配速', '12:30／公里']]) && pn.back.startsWith(eye(D_ACT)) && same(pn.btns, [pn.back, '刪除']) && await A.ev(() => window.__aside === document.querySelector('.rsplit > .rpanel')) && await A.ev(() => __geom()) === gw0, pn);
   await A.ev(async () => { document.querySelector('.ract-back').click(); await __calm(); });
@@ -254,7 +254,7 @@ const TOOLS = () => {
     moSeen.push([d, cell, m.title]); if (!cell || cell.btn !== want || !new RegExp(`運動了 ${n} 天$`).test(m.title) || Object.values(m.days).filter(x => x.btn).length !== n) moOk = false;
   }
   check('T6a this month: the same days are coloured and counted', moOk, moSeen);
-  let mo = await A.ev(async x => { await __stats({ tab: 'month', month: x, sub: x }); const g = __geom(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return { m: __month(), still: __geom() === g }; }, D_ACT);
+  let mo = await A.ev(async x => { await __stats({ tab: 'month', month: x, sub: x }); const g = __geom(); document.querySelector('.rpanel button.rpitem[data-act]').click(); await __calm(); return { m: __month(), still: __geom() === g }; }, D_ACT);
   check('T6b choosing the activity-only day in the month and opening its activity works the same way', mo.m.days[dayNo(D_ACT)].sel && mo.m.panel.h2 === '晚飯後散步' && mo.m.panel.back.startsWith(eye(D_ACT)) && mo.still, mo);
   await A.ev(async x => { await __stats({ tab: 'month', month: x, sub: x }); }, D_ACT);
   await A.shot(path.join(OUT, 'act-month-1728.png'));
@@ -271,8 +271,8 @@ const TOOLS = () => {
     if (w !== 1728) { await A.ev(async (d, n) => { await __stats({ day: d, pick: n }); }, D_BOTH, nEx); await full(A, path.join(OUT, `act-day-${w}.png`)); }
     else { await A.ev(async d => { await __stats({ day: d, pick: 3 }); }, D_TYPES); await shotActs(A, path.join(OUT, 'act-types-1728.png')); }
     o.types = await A.ev(async d => { await __stats({ day: d }); await __ball(5); return { over: __t.overflow(), n: document.querySelectorAll('.ract-it').length }; }, D_TYPES);
-    o.week = await A.ev(async d => { await __stats({ tab: 'week', week: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
-    o.month = await A.ev(async d => { await __stats({ tab: 'month', month: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
+    o.week = await A.ev(async d => { await __stats({ tab: 'week', week: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem[data-act]').click(); await __calm(); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
+    o.month = await A.ev(async d => { await __stats({ tab: 'month', month: d, sub: d }); const a = __t.overflow(); document.querySelector('.rpanel button.rpitem[data-act]').click(); await __calm(); return { over: Math.max(a, __t.overflow()) }; }, D_BOTH);
     wide[w] = o;
   }
   check('T7a 1728, 1280 and 390 wide: no sideways overflow in daily (both kinds, and all ten types), this week and this month, with an activity open', Object.values(wide).every(o => o.day.over <= 0 && o.types.over <= 0 && o.types.n === 10 && o.week.over <= 0 && o.month.over <= 0 && o.day.rowOk), wide);
@@ -302,7 +302,7 @@ const TOOLS = () => {
   srv = await admin(`users/${an.uid}/activities`); gone = await admin(`users/${an.uid}/gone/activities_${docId(swimId)}`);
   await A.ev(() => __sync());
   check('T8g a record put back on one device (restored from a backup) is uploaded, its "gone" mark is cleared, and the other device gets it again', up.r === 1 && up.has && up.dirty === 0 && srv.length === 14 && same(JSON.parse(srv.find(d => d.data.id === swimId).data.d), swimRec) && gone.length === 0 && await A.ev(id => S.activities.has(id), swimId), { up, n: srv.length, gone });
-  del = await A.ev(async (d, id) => { await __stats({ tab: 'week', week: d, sub: d }); document.querySelector('.rpanel button.rpitem').click(); await __calm(); await __del(document.querySelector('.rsplit > .rpanel')); const w = __week(); await __settle(); return { has: S.activities.has(id), w }; }, D_ACT, idOf(D_ACT, 'walking'));
+  del = await A.ev(async (d, id) => { await __stats({ tab: 'week', week: d, sub: d }); document.querySelector('.rpanel button.rpitem[data-act]').click(); await __calm(); await __del(document.querySelector('.rsplit > .rpanel')); const w = __week(); await __settle(); return { has: S.activities.has(id), w }; }, D_ACT, idOf(D_ACT, 'walking'));
   check('T8f deleting the only activity of a day from the week view: that day is no longer a day with exercise', !del.has && del.w.dots[wdIdx(D_ACT)].did === false && (await admin(`users/${an.uid}/gone`)).filter(g => g.data.st === 'activities').length === 2 && !((await admin(`users/${an.uid}`))[0].data.days || []).includes(D_ACT), del.w);
 
   // ---------- T9 看別人的（教練看學生）：看得到、不能刪 ----------
@@ -325,7 +325,7 @@ const TOOLS = () => {
   check('T9c their summary lists the activity days, so the classroom card shows them', same(bProf, [add(TODAY, -1), TODAY]), bProf);
   let peek = await A.ev(async uid => { cloud.cache.clear(); await __rooms(); await __t.until(() => cloud.people.some(p => p.uid === uid), 10000);
     await openPerson(uid); await __t.until(() => document.querySelector('.rtop'), 10000); await __stats({ who: uid }); const d = __day(); const out = { who: [...document.querySelectorAll('.rwho-b.on')].map(b => b.textContent).join(), ds: DS !== S, day: d, toast: __t.lastToast(), people: cloud.people.map(p => p.name), card: [...document.querySelectorAll('.fam-card')].length };
-    await __stats({ tab: 'week', who: uid }); const w = __week(); document.querySelector('.rpanel button.rpitem').click(); await __calm(); out.week = w; out.opened = __panel(); return out; }, bao.uid);
+    await __stats({ tab: 'week', who: uid }); const w = __week(); document.querySelector('.rpanel button.rpitem[data-act]').click(); await __calm(); out.week = w; out.opened = __panel(); return out; }, bao.uid);
   check('T9d the coach looking at the student sees the activities in daily and in the week, with their details', peek.who === '阿寶' && peek.ds && peek.day.title === '今天有運動' && peek.day.balls.length === 1 && peek.day.balls[0].act === 'cardio' && same(peek.day.panel.rows, [['時間', '40 分鐘'], ['平均心率', '131 下／分'], ['卡路里', '280 大卡'], ['來源', '手動輸入']]) && peek.week.dots.filter(d => d.did).length >= 1 && peek.opened.rows.length >= 2, peek);
   check('T9e …read-only: no delete button anywhere', !!peek.day.panel && !peek.day.panel.btns.includes('刪除') && !peek.opened.btns.includes('刪除') && peek.opened.btns.length === 1 && (await admin(`users/${bao.uid}/activities`)).length === bRecs.length, { day: peek.day.panel && peek.day.panel.btns, opened: peek.opened.btns });
   await A.ev(async () => { await openPerson(cloud.user.uid); await __calm(); });

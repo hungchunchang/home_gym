@@ -234,7 +234,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '筆記測試', notes: '',
     const mark = b => { const m = b.querySelector('.rvid-mark path'); return m ? m.getAttribute('d') : null; };
     const balls = [...document.querySelectorAll('#main .rdone-it')].map(b => [b.querySelector('b').textContent, mark(b)]);
     const rf = document.querySelector('#main .rrefl'), o = { balls, refl: rf ? { mic: !!rf.querySelector('.rrefl-th.nt-v'), len: (rf.querySelector('em') || {}).textContent, t: rf.querySelector('b').textContent, s: (rf.querySelector('.rrefl-t span') || {}).textContent } : null };
-    const pn = document.querySelector('.rsplit > .rpanel'), sec = [...pn.querySelectorAll('.rsec')].find(s => /自己的筆記/.test(s.querySelector('h3').textContent));
+    const pn = document.querySelector('.rsplit > .rpanel'), sec = [...pn.querySelectorAll('.rsec')].find(s => /筆記$/.test(s.querySelector('h3').textContent));
     o.panel = { rows: [...sec.querySelectorAll('.nt-rpi')].map(x => [(x.querySelector('.nt-rpw') || {}).textContent || '', x.querySelector('.nt-k path').getAttribute('d') === ICONS.note ? 'text' : x.querySelector('.vc') ? 'voice' : 'video', (x.querySelector('p') || {}).textContent || null]),
       link: [...sec.querySelectorAll('a.rlink')].map(a => [a.textContent, a.getAttribute('href')]) };
     if (rf) { rf.click(); await __t.until(() => __t.modal(), 2000); await __t.frames(2); const m = __t.modal(); o.modal = { t: m.querySelector('h2').textContent, vc: !!m.querySelector('.vc'), video: !!m.querySelector('video') }; m.querySelector('.modal-x').click(); await __t.frames(2); }
