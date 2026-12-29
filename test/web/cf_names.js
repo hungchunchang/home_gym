@@ -107,8 +107,8 @@ const LIB = async (P, q) => P.ev(async q => { libFilter.q = q; libFilter.tab = '
     same(p2.aka, ['起立坐下', '坐站', '椅子深蹲']) && same(p2.akaLinks, ['#/exercise/custom-twin']) && p2.rec === '5 次'
     && same(merged.totals, [[EX, 5]]) && same(merged.best, [[EX, '12 下']]) && merged.last === 'log_n1', [p2, merged]);
   const lib1 = await LIB(P, ''), lib2 = await LIB(P, '椅子深蹲'), lib3 = await LIB(P, '起立坐下');
-  check('N8 the exercise list shows only the main one, done 5 times; searching the merged name or another name finds it',
-    lib1.some(r => r[0] === '椅上坐站' && /^做過 5 次/.test(r[1])) && !lib1.some(r => r[0] === '椅子深蹲') && same(lib2.map(r => r[0]), ['椅上坐站']) && same(lib3.map(r => r[0]), ['椅上坐站']), [lib1, lib2, lib3]);
+  check('N8 the exercise list shows only the main one, done 5 times; searching the merged name or another name finds it, with the name that was typed after its own',
+    lib1.some(r => r[0] === '椅上坐站' && /^做過 5 次/.test(r[1])) && !lib1.some(r => r[0] === '椅子深蹲') && same(lib2.map(r => r[0]), ['椅上坐站（椅子深蹲）']) && same(lib3.map(r => r[0]), ['椅上坐站（起立坐下）']), [lib1, lib2, lib3]);
   await P.ev(async () => { location.hash = '#/exercise/custom-twin'; await __t.idle(400); });
   const p3 = await P.ev(PAGE), menu3 = await MENU(P);
   await P.ev(async () => { document.querySelector('#main .exh-under .btn').click(); await __t.idle(400); });

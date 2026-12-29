@@ -49,7 +49,7 @@ const HELP = () => {
       chip: chip ? { text: chip.textContent.trim(), cls: chip.className } : null, n: n && !n.hidden ? n.textContent.trim() : null, view: !!q('#main .ac-view'), badge: !!q('#main .sw-rec.live'),
       tog: tog ? { text: tog.textContent.trim(), cls: tog.className } : null,
       links: [...document.querySelectorAll('#main .tr-links .btn')].map(b => b.textContent.trim()),
-      title: (q('#main .rest-title') || {}).textContent || null, restB: (q('#main .rest-card > b') || {}).textContent || null,
+      title: (q('#main .rest-title') || {}).textContent || null, restB: ((q('#main .rest-card > b') || {}).firstChild || {}).textContent || null,
       row: row.map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]),
       rec: q('#main .sw-rec') ? { text: q('#main .sw-rec').textContent.trim(), on: q('#main .sw-rec').getAttribute('aria-checked') === 'true' } : null,
       nm: q('#main .fr-name b') ? q('#main .fr-name b').textContent : null, edit: q('#main .fr-edit') ? q('#main .fr-edit').getAttribute('aria-label') : null,

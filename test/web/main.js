@@ -135,17 +135,17 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   const SAT2 = add(SAT, 7);   // 這個週六已經排了 C 的新課表，所以預設跳到下一個週六
   check('D3 assign dialog: defaults to the first session and its next free usual weekday', mt.title.startsWith('排到日期') && mt.min === TODAY && mt.date === SAT2 && mt.seg.find(x => x[1])[0] === '陪練' && mt.body.includes('還沒有。'), mt);
   await p.shot(path.join(OUT, 'assign-1728.png'));
-  await ev(async () => { await __t.click('排進去', __t.modal()); });
+  await ev(async () => { await __t.click('排進去', __t.modal()); await __t.until(() => __t.modal().querySelectorAll('.assign-row').length === 1); });   // 存好才會列出來：等畫面更新，不要讀太快
   mt = await ev(() => { const m = __t.modal(); return { date: m.querySelector('input[type=date]').value, seg: [...m.querySelectorAll('.seg button')].find(b => b.classList.contains('on')).textContent, rows: [...m.querySelectorAll('.assign-row')].map(r => r.textContent) }; });
   const WED2 = nextDow(add(SAT2, 1), 2);
   check('D4 after assigning, it lists the day and moves on to the other session on its usual weekday after that', mt.rows.length === 1 && mt.rows[0].includes('陪練') && mt.seg === '自主訓練' && mt.date === WED2, mt);
   await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); }, SAT);
   mt = await ev(() => { const m = __t.modal(); return { note: m.querySelector('.modal-body .muted.small').textContent, seg: [...m.querySelectorAll('.seg button')].find(b => b.classList.contains('on')).textContent }; });
   check('D5 choosing a day that already has another plan warns that it will be replaced, and the session follows the weekday', mt.note.includes('排進去會換掉') && mt.seg === '陪練', mt);
-  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); await __t.click('排進去', m); }, WED2);
+  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); await __t.click('排進去', m); await __t.until(() => __t.modal().querySelectorAll('.assign-row').length === 2); }, WED2);
   mt = await ev(() => [...__t.modal().querySelectorAll('.assign-row')].map(r => r.textContent));
   check('D6 second session assigned; both days listed', mt.length === 2 && mt[1].includes('自主訓練'), mt);
-  await ev(async () => { await __t.click('拿掉', __t.modal().querySelectorAll('.assign-row')[1]); });
+  await ev(async () => { await __t.click('拿掉', __t.modal().querySelectorAll('.assign-row')[1]); await __t.until(() => __t.modal().querySelectorAll('.assign-row').length === 1); });
   mt = await ev(d => ({ rows: __t.modal().querySelectorAll('.assign-row').length, has: S.schedule.has(d) }), WED2);
   check('D7 a scheduled day can be removed from the dialog', mt.rows === 1 && mt.has === false, mt);
   await ev(async () => { await __t.click('關閉', __t.modal()); await __t.idle(300); });

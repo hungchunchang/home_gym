@@ -10,10 +10,11 @@ const HELP = () => {
   window.__home = async d => { homeSel.date = d; if (location.hash === '#/' || !location.hash) route(); else await __t.go('#/'); await __t.until(() => document.querySelector('#main .home-head')); await __t.frames(2);
     const bs = [...document.querySelectorAll('#main .home-head .btn')];
     return { h1: txt(document.querySelector('#main .home h1')), btns: bs.map(txt), w: bs.map(b => Math.round(b.getBoundingClientRect().width)), foot: document.querySelector('.home-foot').hidden ? [] : [...document.querySelectorAll('.home-foot > *')].map(txt) }; };
-  window.__form = () => { const m = __t.modal(); return m && { title: txt(m.querySelector('h2')), date: m.querySelector('input[type=date]').value, sel: m.querySelector('select') ? txt(m.querySelector('select').selectedOptions[0]) : null, seg: [...m.querySelectorAll('.seg .on')].map(txt).join(),
+  window.__form = () => { const m = __t.modal(); return m && { title: txt(m.querySelector('h2')), ok: __ok(), date: m.querySelector('input[type=date]').value, sel: m.querySelector('select') ? txt(m.querySelector('select').selectedOptions[0]) : null, seg: [...m.querySelectorAll('.seg .on')].map(txt).join(),
     names: [...m.querySelectorAll('.cl-nm span')].map(txt), nums: [...m.querySelectorAll('.cl-it')].map(x => [...x.querySelectorAll('input[type=number]')].map(i => i.value)) }; };
   window.__open = async label => { await __t.click(label); await __t.until(() => __t.modal() && __t.modal().querySelector('.cl-list')); await __t.frames(2); return __form(); };
-  window.__save = async () => { await __t.click('記下來', __t.modal()); await __t.frames(3); };
+  window.__ok = () => [...__t.modal().querySelectorAll('.modal-foot button')].pop().textContent.trim();
+  window.__save = async () => { await __t.click(__ok(), __t.modal()); await __t.frames(3); };
 };
 (async () => {
   const p = await open(path.join(SITE_DIR, '運動筆記.html'), 'past_log', { w: 1280, h: 900 }), { ev } = p;
@@ -34,16 +35,18 @@ const HELP = () => {
   // ---------- 2 排了課表的那一天 ----------
   r = await ev(async d => { await __home(d); return __open('新增紀錄'); }, D.y);
   check('P2 from a planned day: that date, that plan and that session are already chosen, every exercise with the planned numbers', r.title === '新增紀錄' && r.date === D.y && r.sel === D.title && r.seg === D.s1 && r.names.join() === D.items.map(i => i.name).join() && r.nums.every((x, i) => +x[0] === D.items[i].sets && +x[1] === D.items[i].n), r);
+  check('P2b the button says how many exercises will be recorded: all of them to start with', r.ok === `記下 ${D.items.length} 個動作`, r.ok);
   await p.shot(path.join(OUT, 'form-1280.png'));
   r = await ev(async () => {
     const m = __t.modal(), its = [...m.querySelectorAll('.cl-it')], n = its[0].querySelectorAll('input[type=number]'); n[0].value = '4'; n[1].value = '7'; n[2].value = '6.5';
-    its[1].querySelector('input[type=checkbox]').click();
+    its[1].querySelector('input[type=checkbox]').click(); const oks = [__ok()];
     await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); const inPlan = new Set([...S.plans.values()].flatMap(x => x.sessions.flatMap(se => se.items.map(i => exName(i.exerciseId)))));
     const pick = [...__t.modal().querySelectorAll('.pick-it')].find(b => !inPlan.has(b.querySelector('b').textContent)), name = pick.querySelector('b').textContent; pick.click(); await __t.until(() => __t.modal() === m && m.querySelectorAll('.cl-it').length > its.length);
-    m.querySelector('textarea').value = '公園做的'; const f = __form(); await __save(); const l = [...S.logs.values()][0];
-    return { name, last: f.names[f.names.length - 1], n: S.logs.size, open: !!__t.modal(), l, noPlan: noPlan(l), tick: !!document.querySelector('.wk-btn.on svg'), title: document.querySelector('.home h1').textContent, head: (await __home(l.date)) };
+    m.querySelector('textarea').value = '公園做的'; const f = __form(); oks.push(f.ok); await __save(); const l = [...S.logs.values()][0];
+    return { name, oks, last: f.names[f.names.length - 1], n: S.logs.size, open: !!__t.modal(), l, noPlan: noPlan(l), tick: !!document.querySelector('.wk-btn.on svg'), title: document.querySelector('.home h1').textContent, head: (await __home(l.date)) };
   });
   const L = r.l || { items: [] };
+  check('P2c the number follows: one less when an exercise is unticked, one more when one is added', r.oks.join() === `記下 ${D.items.length - 1} 個動作,記下 ${D.items.length} 個動作`, r.oks);
   check('P3 changed numbers are saved: 4 sets of 7 with 6.5 kg, a done record on that date with the note', r.n === 1 && !r.open && L.date === D.y && L.status === 'done' && L.backfilled && L.planId === D.id && L.note === '公園做的' && L.items[0].sets.length === 4 && L.items[0].sets.every(s => (s.reps === 7 || s.durationSec === 7) && s.weightKg === 6.5), L);
   check('P4 the unticked exercise is kept as not done, the added one comes last; the plan itself is not changed', L.items[1].sets.length === 0 && L.items[1].skipped && !L.items[1].done && r.last === r.name && L.items[L.items.length - 1].name === r.name && L.items.length === D.items.length + 1 && !r.noPlan, { L, name: r.name });
   check('P5 back on that day it is ticked as done, and 新增紀錄 moves to the links below', r.tick && r.title === D.s1 && r.head.btns.join() === '再做一次' && r.head.foot.includes('新增紀錄'), r.head);
@@ -54,9 +57,9 @@ const HELP = () => {
     sel.value = D.id; sel.dispatchEvent(new Event('change')); [...m.querySelectorAll('.seg button')].find(b => b.textContent === D.s1).click(); m.querySelector('input[type=date]').value = D.y; await __save(); out.dup = __toasts.splice(0).join();
     m.querySelector('input[type=date]').value = D.next; await __save(); out.future = __toasts.splice(0).join();
     m.querySelector('input[type=date]').value = D.rest; m.querySelectorAll('.cl-it input[type=number]')[0].value = ''; await __save(); out.blank = __toasts.splice(0).join();
-    sel.value = ''; sel.dispatchEvent(new Event('change')); await __save(); out.none = __toasts.splice(0).join(); out.names = __form().names.length; out.open = __t.modal() === m; out.n = S.logs.size; return out;
+    sel.value = ''; sel.dispatchEvent(new Event('change')); await __save(); out.none = __toasts.splice(0).join(); out.names = __form().names.length; out.ok = __ok(); out.open = __t.modal() === m; out.n = S.logs.size; return out;
   }, D);
-  check('P6 nothing is saved for the same session twice on a day, a day still to come, an empty number, or no exercise at all', /已經有這次訓練的紀錄了/.test(r.dup) && /還沒到/.test(r.future) && /組數、下數要填/.test(r.blank) && /請先加入動作/.test(r.none) && r.names === 0 && r.open && r.n === 1, r);
+  check('P6 nothing is saved for the same session twice on a day, a day still to come, an empty number, or no exercise at all', /已經有這次訓練的紀錄了/.test(r.dup) && /還沒到/.test(r.future) && /組數、下數要填/.test(r.blank) && /請先加入動作/.test(r.none) && r.ok === '記下來' && r.names === 0 && r.open && r.n === 1, r);
 
   // ---------- 4 不照課表 ----------
   r = await ev(async D => {

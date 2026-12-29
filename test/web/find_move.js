@@ -1,5 +1,6 @@
 // 找動作（12-28，新手測試：想換成跪姿伏地挺身，打「跪姿」什麼都沒有）：
 // 同義詞表裡的每一種叫法（掌上壓、平板支撐、面拉、OHP…）都找得到，第一個就是那個動作；大小寫、空白、標點不管，好幾個詞分開打也可以。
+// 動作庫裡名稱寫得很細的十個（中握槓鈴臥推、橋式抬臀…）用大家說的名稱（臥推、橋式），同一個動作不列兩次；靠別的叫法找到的，把打的那個叫法接在名稱後面（打「臀橋」：橋式（臀橋））。
 // 照片動作庫沒有的常見動作（跪姿伏地挺身、開合跳、鳥狗式…）也在加動作、換動作、改名稱、動作頁的清單裡，圖用「標準」的姿勢圖；加進來就是普通的動作，照名稱有「標準」。
 // 沒有照片也沒有影片的動作：課表、清單、訓練畫面放姿勢圖，動作頁先開「標準」。相機打不開的時候，提示、兩個開關、圖互相不蓋到。
 // 只開本機的網頁（沒有登入、沒有後端、沒有鏡頭）；課表是編的；瀏覽器是靜音的無頭 Chrome。
@@ -8,11 +9,12 @@ const path = require('path');
 const { open } = require('./lib/cdp.js'); const { serve } = require('./lib/serve.js'); const { prepare, outDir } = require('./lib/site.js');
 const { DEPLOY_DIR } = prepare(); const OUT = outDir('find_move');
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !ok ? '  ' + JSON.stringify(x) : '')); };
-const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), bare = n => n.replace(/（.*）$/, '');   // bare：拿掉名稱後面括號裡打的叫法
 const PLAN = { zh: '家裡練\n伏地挺身 3x8\n鳥狗式 2x10\n奶奶抬腿 2x10', en: 'Home day\nPush up 3x8\nBird dog 2x10\nGrandma kick 2x10', ja: '家トレ\nプッシュアップ 3x8\nバードドッグ 2x10\nおばあちゃんキック 2x10' };
 /* 網頁裡用的：打開的那份清單（名稱、下面那一行、是不是姿勢圖）、打字、一份三個動作的課表 */
 const TOOLS = () => {
   window.__rows = () => [...__t.modal().querySelectorAll('.pick-it')].map(b => [b.querySelector('b').textContent, b.querySelector(':scope > span').textContent, !!b.querySelector('.thumb.pose svg'), !!b.querySelector('.thumb img')]);
+  window.__as = (box, one, name) => [...box.querySelectorAll(one)].slice(0, 3).map(b => b.querySelector(name).textContent);
   window.__type = async q => { const s = __t.modal().querySelector('input[type=search]'); s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.frames(2); return __rows(); };
   window.__plan = async t => { const p = await commitPlanImport(validatePlan(textPlan(t).raw)); return p.id; };
   window.__stop = async () => { for (const l of [...S.logs.values()]) if (l.status !== 'done') { S.logs.delete(l.id); await DB.del('logs', l.id); } await __t.go('#/'); };
@@ -43,7 +45,13 @@ async function chinese(url) {
       && r['啞鈴 臥推'].includes('上斜啞鈴臥推') && r['臥推　啞鈴'].includes('上斜啞鈴臥推') && r['ＯＨＰ'][0] === '肩推' && !r['找不到的名稱zz'].length && r['  '].length > 850, Object.entries(r).map(([k, v]) => [k, v.length, v.slice(0, 3)]));
   r = await P.ev(() => ({ n: COMMON.length, bad: COMMON.filter(c => !c.pose || !c.key || [c.zh, c.en, c.ja].some(x => EXN.keyOf({ name: x }) !== c.key) || [...c.pm, ...c.sm].some(m => !CAT.muscle[m]) || !CAT.equipment[c.eq] || !CAT.level[c.lv] || !CAT.category[c.cat] || CAT.byId.has(c.id) || CAT.items.some(x => x.zh === c.zh || x.en === c.en)).map(c => c.zh),
     left: EXN.thesaurusRows().filter((row, i) => ![...COMMON, ...CAT.items].some(c => synAt(catNames(c)) === i)).map(row => row.zh[0]), ids: new Set(COMMON.map(c => c.id)).size }));
-  check('F3 the common moves without a library photo: each has a drawing, a key in all three languages, known labels, its own id, and is not in the library; no row of the table is left without a move', r.n === 27 && r.ids === 27 && eq(r.bad, []) && eq(r.left, []), r);
+  check('F3 the common moves without a library photo: each has a drawing, a key in all three languages, known labels, its own id, and is not in the library; no row of the table is left without a move', r.n === 17 && r.ids === 17 && eq(r.bad, []) && eq(r.left, []), r);
+  r = await P.ev(() => { const TEN = { 前蹲舉: ['槓鈴前蹲舉', 'Front Barbell Squat'], 臥推: ['中握槓鈴臥推', 'Barbell Bench Press - Medium Grip'], 肩推: ['站姿軍式肩推', 'Standing Military Press'], 滑輪下拉: ['寬握背闊肌下拉', 'Wide-Grip Lat Pulldown'], 俯身划船: ['俯身槓鈴划船', 'Bent Over Barbell Row'],
+      橋式: ['橋式抬臀', 'Butt Lift (Bridge)'], 直腿硬舉: ['槓鈴直腿硬舉', 'Stiff-Legged Barbell Deadlift'], 窄臥推: ['窄握槓鈴臥推', 'Close-Grip Barbell Bench Press'], 三頭肌伸展: ['站姿啞鈴三頭肌伸展', 'Standing Dumbbell Triceps Extension'], 壺鈴抓舉: ['單手壺鈴抓舉', 'One-Arm Kettlebell Snatch'] };
+    const bad = [], lib = catFree(); for (const n in TEN) { const mine = lib.filter(c => c.zh === n); if (mine.length !== 1 || mine[0].pose || !CAT.byId.has(mine[0].id) || lib.some(c => TEN[n].includes(c.zh) || TEN[n].includes(c.en))) bad.push([n, mine.length]); for (const w of [n, ...TEN[n]]) if ((found(lib, w, catNames)[0] || {}).zh !== n) bad.push([w, (found(lib, w, catNames)[0] || {}).zh]); }
+    const seen = {}; for (const c of lib) for (const k of ['zh', 'en', 'ja']) (seen[k + ' ' + EXN.normName(c[k])] ||= []).push(c.id);
+    return { bad, same: Object.entries(seen).filter(([, v]) => v.length > 1) }; });
+  check('F4 the ten library moves with long names go by the common name, once each, with their photos; the long name still finds them; no two entries share a name in any language', eq(r.bad, []) && eq(r.same, []), r);
 
   /* ---------- W 換動作 ---------- */
   const id = await P.ev(t => __plan(t), PLAN.zh);
@@ -63,15 +71,24 @@ async function chinese(url) {
   check('L1 adding without typing: mine first, then the common moves (squat, front squat, …), not 四分之三仰臥起坐', r.rows.slice(0, r.mine).every(n => n.endsWith('＊')) && r.rows[r.mine] === '槓鈴深蹲' && r.rows.includes('坐到站') && !r.rows.includes('四分之三仰臥起坐'), r);
   r = await P.ev(async () => { await __t.go('#/library'); await __t.until(() => document.querySelector('.lib-tools')); const s = document.querySelector('.lib-tools input'), names = () => [...document.querySelectorAll('.ex-card h3')].map(x => x.textContent), type = async q => { s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.frames(2); return names(); };
     const out = { mine: [...S.exercises.values()].filter(e => !e.follow).length, all: names(), plank: await type('平板支撐'), push: await type('掌上壓'), jack: await type('開合跳') }; out.pose = !!document.querySelector('.ex-card .thumb.pose svg'); out.href = document.querySelector('.ex-card').getAttribute('href'); await type(''); return out; });
-  check('L2 the exercise page finds other names too, mine first; common moves come before the rest', r.plank[0] === '棒式' && eq(r.push.slice(0, 2).sort(), ['伏地挺身', '跪姿伏地挺身'].sort()) && r.jack[0] === '開合跳' && r.pose && r.href === '#/catalog/jumping-jack' && r.all[r.mine] === '槓鈴深蹲', r);
+  check('L2 the exercise page finds other names too, mine first; common moves come before the rest', r.plank[0] === '棒式（平板支撐）' && eq(r.push.slice(0, 2).map(bare).sort(), ['伏地挺身', '跪姿伏地挺身'].sort()) && r.jack[0] === '開合跳' && r.pose && r.href === '#/catalog/jumping-jack' && r.all[r.mine] === '槓鈴深蹲', r);
   r = await P.ev(async () => { await __t.go('#/catalog/jumping-jack'); const m = document.querySelector('#main'), out = { h1: m.querySelector('h1').textContent, svg: !!m.querySelector('.exf-pose svg'), img: m.querySelectorAll('img').length, code: /動作庫代號/.test(m.textContent), teach: /教學重點/.test(m.textContent) };
     await __t.click('加進我的動作', m); await __t.until(() => /^#\/exercise\//.test(location.hash) && document.querySelector('#main .ex-tabs')); await __t.idle(200); out.hash = location.hash; out.on = document.querySelector('#main .rtab.on').textContent; out.draw = !!document.querySelector('#exp-std svg'); await __t.go('#/catalog/jumping-jack'); out.back = document.querySelector('#main .note-box a').getAttribute('href'); return out; });
   check('L3 its page in the library shows the drawing and what to watch, no photos and no library code; adding it opens 標準 (there is no 示範 yet); the library page then links to it', r.h1 === '開合跳' && r.svg && !r.img && !r.code && r.teach && r.hash === '#/exercise/jumping-jack' && r.on === '標準' && r.draw && r.back === '#/exercise/jumping-jack', r);
   r = await P.ev(async () => { const ex = [...S.exercises.values()].find(e => e.name === '奶奶抬腿'); openCatalogPicker(ex, () => {}); await __t.until(() => __t.modal()); const a = await __type('平板支撐'), b = await __type('跪姿伏地挺身'); __t.modal().querySelector('.modal-x').click(); return { a: a.map(x => x[0]), b, demo: (exTabOf.clear(), await __t.go('#/exercise/' + ex.id), document.querySelector('#main .rtab.on').textContent) }; });
-  check('L4 choosing a photo: other names work, and only moves that have photos are listed; an exercise with neither photo nor standard still opens 示範', r.a[0] === '棒式' && !r.b.length && r.demo === '示範', r);
+  check('L4 choosing a photo: other names work, and only moves that have photos are listed; an exercise with neither photo nor standard still opens 示範', r.a[0] === '棒式（平板支撐）' && !r.b.length && r.demo === '示範', r);
 
   r = await P.ev(() => ({ chair: found(catFree(), 'chair squat', catNames).slice(0, 2).map(c => c.zh), press: found(catFree(), '坐姿啞鈴肩推', catNames).slice(0, 2).map(c => c.zh) }));
   check('L5 "chair squat" is 坐到站 first (the library\'s Chair Squat is a machine); of two moves in one row, the one with exactly that name is first', eq(r, { chair: ['坐到站', '椅式深蹲'], press: ['坐姿啞鈴肩推', '啞鈴肩推'] }), r);
+
+  /* ---------- A 打的叫法接在名稱後面 ---------- */
+  r = await P.ev(async () => { const out = {}, shut = async () => { __t.modal().querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); }, ask = async qs => { await __t.until(() => __t.modal()); for (const q of qs) { await __type(q); (out[q] ||= []).push(__as(__t.modal(), '.pick-it', 'b')); } await shut(); };
+    openExercisePicker(() => {}, {}); await ask(['臀橋', '橋式', 'hip bridge', 'OHP', '掌上壓']);
+    openCatalogPicker([...S.exercises.values()][0], () => {}); await ask(['臀橋']);
+    await __t.go('#/library'); await __t.until(() => document.querySelector('.lib-tools')); const s = document.querySelector('.lib-tools input'); for (const q of ['臀橋', '掌上壓', '橋式', '']) { s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); await __t.frames(2); (out[q] ||= []).push(__as(document, '.ex-card', 'h3')); }
+    return out; });
+  check('A1 adding: typing 臀橋 (or hip bridge) shows 橋式 first with the typed name right after it, in the name itself; nothing extra when the name on screen already has the word', eq(r['臀橋'][0].slice(0, 2), ['橋式（臀橋）', '槓鈴橋式']) && eq(r['hip bridge'][0].slice(0, 2), ['橋式（hip bridge）', '抗力球橋式']) && r['橋式'][0].every(x => !/（/.test(x)) && r.OHP[0][0] === '肩推（ohp）', r);
+  check('A2 the same on my own exercises, when choosing a photo, and on the exercise page', r['掌上壓'][0][0] === '伏地挺身（掌上壓）' && r['臀橋'][1][0] === '橋式（臀橋）' && r['臀橋'][2][0] === '橋式（臀橋）' && r['掌上壓'][1][0] === '伏地挺身（掌上壓）' && r['橋式'][1].every(x => !/（/.test(x)) && r[''][0].every(x => !/（/.test(x)), r);
 
   /* ---------- P 課表、訓練畫面 ---------- */
   r = await P.ev(async id => { await __t.go('#/plan/' + id); return [...document.querySelectorAll('#main .item-row')].map(x => [!!x.querySelector('.thumb.pose svg'), !!x.querySelector('.thumb img'), x.querySelector('.thumb').textContent]); }, id);
