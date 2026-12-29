@@ -198,8 +198,8 @@ const EMAILS = /an@example\.com|bao@example\.com|qi@example\.com|@/;
     const line = [...document.querySelectorAll('.room-invs .set-line')].find(l => /週六班/.test(l.textContent)); await __t.click('加入', line); await __t.quiet(); await __goto('#/rooms');
     const joined = { shares: __shares(), cards: (await __each()).map(r => r.name + ':' + r.inv) };
     await __nav('#/family'); await __t.quiet(); return { invited, joined, famHash: location.hash, famShares: __shares() }; });
-  check('V7a a student never sees the classroom button: not on an invitation, not on a classroom they joined; their own family page has only the family link button',
-    eq(b.invited.shares, []) && b.invited.invs >= 1 && eq(b.joined.shares, []) && b.joined.cards.some(x => x === '週六班:false') && b.famHash === '#/family' && eq(b.famShares, ['fam-link']), b);
+  check('V7a a student never sees the classroom button: not on an invitation, not on a classroom they joined; the community page has only the family link button',
+    eq(b.invited.shares, ['fam-link']) && b.invited.invs >= 1 && eq(b.joined.shares, ['fam-link']) && b.joined.cards.some(x => x === '週六班:false') && b.famHash === '#/family' && eq(b.famShares, ['fam-link']), b);
   /* 阿寶加入了：週六班的信只剩小琪 */
   let af = await A.ev(async () => { await __goto('#/rooms'); await __t.click('分享邀請', await __in('週六班')); await __dlgOpen(); const room = __dlg(); __t.modal().querySelector('.modal-x').click(); await __dlgClosed(); const chips = [...__room('週六班').querySelectorAll('.room-chip')].length;
     return { room: room.foot[2].href, chips }; });

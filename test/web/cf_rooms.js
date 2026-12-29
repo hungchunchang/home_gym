@@ -24,7 +24,7 @@ const HELP = () => {
   window.__denied = async fn => { try { await fn(cloud.fb, cloud.db); return 'allowed'; } catch (e) { return e.code || String(e); } };
   /* 到教室那一頁、重讀一次，回傳畫面上的樣子 */
   window.__rooms = async () => { await __nav('#/settings'); const live = cloud.state === 'in' && cloud.member; cloud.peopleAt = 0; await __nav('#/rooms'); if (live) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet();   // 重讀教室和人：讀完、畫好就往下
-    const tab = document.querySelector('#tabs [data-tab="rooms"]'), fam = document.querySelector('#tabs [data-tab="family"]');
+    const tab = document.querySelector('#tabs [data-tab="social"]'), fam = document.querySelector('#tabs [data-tab="social"]');
     return { tab: !tab.hidden, n: tab.dataset.n || null, famTab: !fam.hidden, h1: document.querySelector('#main h1').textContent, status: [...document.querySelectorAll('#main [role=status], #main .empty h2')].map(x => x.textContent).join('|'),
       headBtn: [...document.querySelectorAll('#main .page-head button')].map(b => b.textContent + (b.disabled ? '(x)' : '')).join('|'),
       invites: [...document.querySelectorAll('.room-invs .set-line')].map(l => l.textContent),
@@ -55,13 +55,13 @@ const HELP = () => {
 
   // ---------- R0 還沒登入 ----------
   let a = await A.ev(() => __rooms());
-  check('R0 not signed in: the "classroom" tab is there with a sign-in button, and so is the "family" tab', a.tab && a.famTab && a.h1 === '教室' && a.status === '還沒登入' && a.headBtn === '', a);
+  check('R0 not signed in: the "classroom" tab is there with a sign-in button, and so is the "family" tab', a.tab && a.famTab && a.h1 === '社群' && a.status === '還沒登入' && a.headBtn === '', a);
 
   // ---------- R1 登入，還沒有教室 ----------
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   const uidA = await A.ev(() => cloud.user.uid);
   a = await A.ev(() => __rooms());
-  check('R1a signed in with no classroom yet: says so, offers "open a classroom"; the "family" tab is there; no classroom and no family list were created on their own', a.status === '還沒有教室' && a.headBtn === '＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
+  check('R1a signed in with no classroom yet: says so (no family either), offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有家人|還沒有教室' && a.headBtn === '＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
 
   // ---------- R2 開教室、邀請 ----------
   let m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, text: md.querySelector('.modal-body').textContent, btns: [...md.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), open: md.querySelector('input[type=checkbox]').checked, fields: [...md.querySelectorAll('.field')].map(f => f.querySelector('label').textContent + ':' + f.querySelector('input').type + ':' + f.querySelector('input').placeholder).join('|') };
@@ -125,7 +125,7 @@ const HELP = () => {
   const roomB = await B.ev(() => cloud.rooms[0].id);
   await B.reload('#/rooms/' + roomB); await B.ev(HELP); await B.ev(() => __settle());
   let first = await B.ev(() => { const f = window.__first; return { state: f.state, rooms: f.rooms, cards: f.cards, top0: f.top, tabs0: f.tabs, now: document.querySelectorAll('.fam-card').length, top: Math.round(document.querySelector('.room').getBoundingClientRect().top), tabs: [...document.querySelectorAll('#tabs .tab')].filter(x => !x.hidden).map(x => x.textContent).join('|') }; });
-  check('R6 reloading inside a classroom: the very first paint already has the classroom and its cards in place (while still connecting), and nothing moves afterwards', first.state === 'loading' && first.rooms === 1 && first.cards === 3 && first.now === 3 && first.top0 === first.top && first.tabs0 === first.tabs && /教室/.test(first.tabs) && /家人/.test(first.tabs), first);
+  check('R6 reloading inside a classroom: the very first paint already has the classroom and its cards in place (while still connecting), and nothing moves afterwards', first.state === 'loading' && first.rooms === 1 && first.cards === 3 && first.now === 3 && first.top0 === first.top && first.tabs0 === first.tabs && /社群/.test(first.tabs), first);
 
   // ---------- R7 窄螢幕 ----------
   for (const w of [1280, 390]) { await A.size(w, w === 390 ? 844 : 900); await A.ev(() => __rooms()); const o = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, `rooms-dash-${w}.png`)); await A.ev(() => __room('週六班')); const o2 = await A.ev(() => __t.overflow()); await A.shot(path.join(OUT, `rooms-coach-${w}.png`)); check(`R7 no sideways scrolling at ${w}px, on the classroom cards and inside a classroom`, o === 0 && o2 === 0, { o, o2 }); }
@@ -136,7 +136,7 @@ const HELP = () => {
   a = await A.ev(() => __rooms()); let c = await C.ev(() => __rooms());
   den = await C.ev(u => __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), uidA);
   let sees2 = (await admin(`users/${uidA}/sees`)).map(d => d.id);
-  check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有教室' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
+  check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有家人|還沒有教室' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
   m = await B.ev(async () => { await __rooms(); await __room('週六班'); await __t.click('退出教室'); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
   b = await B.ev(() => __rooms()); a = await A.ev(() => __rooms());
   check('R8b a student leaves (asked first): gone on both sides', m.title === '退出「週六班」？' && b.rooms.length === 0 && a.rooms[0].cards.length === 1 && a.rooms[0].cards[0] === '小安（我）', { m, b, a: a.rooms[0] });
@@ -164,7 +164,7 @@ const HELP = () => {
   await be.put('family/main', { owner: uidA, emails: ['an@example.com', 'bao@example.com', 'chi@example.com'] });
   const old = async (p) => { await p.ev(async () => { const s = { ...cloud.seen }; delete s.rooms; delete s.invites; delete s.owner; await rawPut('kv', s, 'cloudSeen'); await rawDel('kv', 'roomsAuto'); window.__keep = true; }); await p.reload(); await p.ev(HELP); await p.ev(() => __settle()); };
   const famPage = p => p.ev(async () => { await __nav('#/settings'); await cloudPeople(); await __nav('#/family'); await __t.quiet();
-    return { n: document.querySelector('#tabs [data-tab="family"]').dataset.n || null, invites: [...document.querySelectorAll('.room-invs .set-line')].map(l => l.querySelector('.label').textContent + '|' + ((l.querySelector('.muted') || {}).textContent || '')) }; });
+    return { n: document.querySelector('#tabs [data-tab="social"]').dataset.n || null, invites: [...document.querySelectorAll('.room-invs .set-line')].map(l => l.querySelector('.label').textContent + '|' + ((l.querySelector('.muted') || {}).textContent || '')) }; });
   await old(A); for (let i = 0; i < 100 && (await admin('faminv')).length === 0; i++) await wait(50); await old(B);   // 等管理名單的那台把邀請送出去，另一台再換過來
   const sent = () => admin('faminv').then(d => d.map(x => x.data).filter(x => x.from === uidA).map(x => x.to).sort().join());
   let fb = await famPage(B), fc = await famPage(C);
