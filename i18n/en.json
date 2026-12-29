@@ -2356,5 +2356,6 @@
  "暫停或結束": "Pause or end",
  "{name}，{i}，看這一天的紀錄": "{name}, {i}, see this day's record",
  "今天練過的學生": "Trained today",
- "選動作": "Choose"
+ "選動作": "Choose",
+ "剛剛做的是哪個動作": "Which exercise did you just do?"
 }

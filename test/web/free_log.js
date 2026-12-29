@@ -109,6 +109,15 @@ const HELP = () => {
   check('H2 a rest day today: "直接開始｜選這一天的課表" (or 排課表 when the plan is used up), same width', r.bs.length >= 2 && r.bs[0][0] === '直接開始' && r.bs.every(b => Math.abs(b[1] - r.bs[0][1]) <= 1), r);
 
   // ---------- 3. 直接開始：做的時候只數、只錄；做完這一組才問是哪個動作 ----------
+  /* 數動作的程式還在下載、啟動：右上角寫「準備中」，下數寫「—」，不寫 0（那時候做的不會算）；看到第一格畫面才換成數字 */
+  r = await ev(async () => {
+    const stub = window.__poseStub, was = poseOn; let ok; poseOn = false; window.__poseStub = null; const src = window.__poseSrc; posePromise = new Promise(f => { ok = f; });
+    const see = () => { const w = document.querySelector('#main .ac-wait'), n = document.querySelector('#main .ac-n'); return [w && !w.hidden ? w.textContent : null, n && !n.hidden ? n.textContent : null, document.querySelector('#main .tr-target b').textContent]; };
+    window.__pose = __body('squat', 170); startFree(); await __t.until(() => { const v = document.querySelector('#main .ac-cam video'); return v && v.videoWidth; }, 8000); await __t.sleep(400); const before = see();
+    ok(stub); await __t.until(() => !document.querySelector('#main .ac-n').hidden, 4000).catch(() => {}); await __t.frames(2); const after = see(); window.__poseStub = stub; posePromise = null; window.__poseSrc = src;
+    await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); return { before, after, was, on: poseOn, left: !!__log() };
+  });
+  check('F0 while the counting model is still loading the camera view says "準備中" and the reps read "—" instead of 0; once it has looked at the first frame the numbers appear', JSON.stringify(r.before) === JSON.stringify(['準備中', null, '—']) && JSON.stringify(r.after) === JSON.stringify([null, '0', '0']) && r.on && !r.left, r);
   r = await ev(async () => {
     window.__pose = __body('squat', 170);
     await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready();
@@ -180,14 +189,16 @@ const HELP = () => {
     JSON.stringify(r.m.rows.map(x => [x[0], x[1], x[3]])) === JSON.stringify([['1. ' + r.first, null, ''], ['第 2 個動作', '現在在這裡', '選動作']]) && /^做了 4 組/.test(r.m.rows[0][2]) && r.m.rows[1][2] === null && !/未辨識|0 組/.test(r.m.all) && r.phase === 'set' && r.unnamed === 1, r);
   r = await ev(async () => {
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
+    const menu = (await __menu()).rows; __t.modal().querySelector('.modal-x').click(); await __t.frames(2);
     document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
     const mtitle = (m.querySelector('.modal-head h2') || {}).textContent; const also = !!m.querySelector('.rn-also');
     const inp = m.querySelector('input[type=search]'); inp.value = '划船'; inp.dispatchEvent(new Event('input')); await __t.frames(2);
     const pick = [...m.querySelectorAll('.pick-it')].find(b => !b.classList.contains('pick-new')); const want = pick.querySelector('b').textContent; pick.click();
-    await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3); return { ...__tr(), rest, mtitle, also, want, vid: !!__it().sets[0].videoId };
+    await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3); return { ...__tr(), rest, menu, mtitle, also, want, vid: !!__it().sets[0].videoId };
   });
-  check('P2 nothing guessed: the rest screen reads "還沒有名稱" with the pencil; the picker (my exercises and the catalog) is titled "這一組是哪個動作" without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
-    r.rest.nm === '還沒有名稱' && r.rest.edit && r.mtitle === '這一組是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && r.nm === r.want && r.vid && r.phase === 'rest', r);
+  check('P1c on the rest screen of a set without a name, "全部動作" says how much was done and the button is "改名稱" (naming what was done), not "選動作" (choosing what to do)', JSON.stringify(r.menu[1]) === JSON.stringify(['第 2 個動作', '現在在這裡', r.menu[1][2], '改名稱']) && /^做了 1 組/.test(r.menu[1][2]), r.menu);
+  check('P2 nothing guessed: the rest screen reads "還沒有名稱" with the pencil; the picker (my exercises and the catalog) is titled "剛剛做的是哪個動作" (a set already done, not the next one) without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
+    r.rest.nm === '還沒有名稱' && r.rest.edit && r.mtitle === '剛剛做的是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && r.nm === r.want && r.vid && r.phase === 'rest', r);
   r = await ev(async () => { document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __ready(); await __play('squat', __reps(2)); return { ...__tr(), guess: __it().guess || null }; });
   check('P3 after picking an exercise the camera cannot count, squatting does not rename it or count', r.name !== '深蹲' && !r.guessed && !r.guess && r.n === '0', r);
 
@@ -210,7 +221,7 @@ const HELP = () => {
     return { asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
   });
   check('E1 "結束這次訓練" with the last exercise unnamed and recorded asks once which exercise it was; cancelling still saves the record without a plan: 3 exercises (the third unnamed for renaming later, its recording not kept), planned is null, finish page shown',
-    r.asked === '這一組是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
+    r.asked === '剛剛做的是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
 
   r = await ev(async () => {
     await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(2);

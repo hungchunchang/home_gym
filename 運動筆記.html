@@ -903,6 +903,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .ac-view.tall .ac-cam video, .ac-view.tall .ac-cam canvas { object-fit: contain; }
 .vp-stage:has(.ac-view.tall) { aspect-ratio: 3 / 4; width: min(100%, 54vh); max-height: none; margin-inline: auto; }
 .ac-flip { position: absolute; left: 1rem; top: 1rem; pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.9rem; padding: .35rem 1rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.ac-wait { position: absolute; top: .9rem; right: 1.1rem; color: #fff; font-weight: 800; font-size: clamp(1.5rem, 3vw, 2.4rem); line-height: 1.2; text-shadow: 0 2px 14px rgba(0,0,0,.75); white-space: nowrap; }   /* 在數字的位置，數字出來就換掉 */
 .ac-lost { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: #f5c451; color: #1d1d1d; font-weight: 800; padding: .45rem 1.1rem; border-radius: 1.3rem; white-space: nowrap; }
 .ac-form { position: absolute; right: 1rem; top: clamp(4.4rem, calc(9vw + 1rem), 8.2rem); display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; padding: .3rem .9rem; border-radius: 1rem; font-weight: 800; line-height: 1.25; text-align: right; max-width: calc(100% - 2rem); }
 .ac-form[hidden] { display: none; }
@@ -4103,6 +4104,7 @@ en: {
 "要從正面拍才能評分": "Film from the front to score",
 "要從側面拍才能評分": "Film from the side to score",
 "鏡頭自動計次載入不了": "Auto count could not load",
+"剛剛做的是哪個動作": "Which exercise did you just do?",
 "這一組是哪個動作": "Which exercise is this set?",
 "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
 "錄影中": "Recording",
@@ -6463,6 +6465,7 @@ ja: {
 "要從正面拍才能評分": "正面から撮ると採点できます",
 "要從側面拍才能評分": "横から撮ると採点できます",
 "鏡頭自動計次載入不了": "自動カウントを読み込めませんでした",
+"剛剛做的是哪個動作": "さっきの動作はどれ？",
 "這一組是哪個動作": "このセットはどの動作？",
 "沒有名稱的動作，錄的影片沒有留下": "名前のない動作の動画は残していません",
 "錄影中": "録画中",
@@ -12929,7 +12932,7 @@ function exKind(ex, alt) {
   for (const n of [alt, ...EXN.aliasesOf(ex), ...(c ? [c.zh, c.en, c.ja] : []), ...(row ? [...row.zh, ...row.en, ...row.ja] : [])]) { const k = poseKind(n); if (k) return k; }
   return null;
 }
-let posePromise = null;
+let posePromise = null, poseOn = false;   // poseOn：這一頁開著以來，已經真的看過至少一格畫面（下載、啟動都好了）
 /* 回傳 { detect(video, t) → 33 個點（x、y 是 0–1，visibility 是看得到的把握；.w 是同一批點的立體位置，單位公尺）或 null } */
 function loadPose() {
   if (window.__poseStub) return Promise.resolve(window.__poseStub);   // 測試用：假的偵測
@@ -17439,7 +17442,7 @@ function viewTrain(root, logId) {
     if (old && acReps(old) >= target) target = Infinity;   // 已經數到要做的下數了還回來，就是還要做：不再照下數自己結束
     const g = old ? old.g : kind ? null : poseGuesser();
     if (g && !it.unnamed) g.lock = exKind(exOf(it), it.name) || false;
-    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: old ? old.counter : g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, v: null, cv: null, elN: null, elLost: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
+    const my = ac = { it, t0: key, count: key != null, kind, target, g, counter: old ? old.counter : g ? null : repCounter(kind), raf: 0, last: 0, gap: 66, v: null, cv: null, elN: null, elLost: null, elWait: null, elChip: null, elR: null, elForm: null, elSide: null, named: !!(g && g.lock !== null),
       form: old ? old.form : formOn() ? Object.fromEntries((g ? GUESS_KINDS : [kind]).map(k => [k, formScorer(k, !g || g.lock === k ? exOf(it) : null)])) : null };   // 這個動作沒有可以打分數的項目：那一格是 null
     if (old) my.waitRep = acReps(old);   // 人剛走回來：再多做一下，停住才算做完
     /* 動作評分：每一下算完，右上角「幾分」和差最多的那一項；拍的方向不對（大部分要從側面），下面黃色提示（看不到全身的時候先寫那個） */
@@ -17462,6 +17465,7 @@ function viewTrain(root, logId) {
       if (!my.P || !v || v.readyState < 2 || !v.videoWidth || t - my.last < my.gap) return;
       my.last = t;
       let lm = null; try { lm = my.P.detect(v, t); } catch (e) { /* 這一格沒算出來：當成沒看到 */ }
+      if (!poseOn) { poseOn = true; acWait(my); }
       my.gap = Math.max(66, 2 * (performance.now() - t));   // 慢的裝置（沒有 GPU）算一格要比較久：少算幾格，畫面不會卡
       const ar = v.videoWidth / v.videoHeight;
       if (my.g) {
@@ -17483,8 +17487,16 @@ function viewTrain(root, logId) {
       if (my.elN) my.elN.textContent = String(r.reps);
       if (r.reps >= my.target && r.reps > (my.waitRep ?? -1) && (r.still >= AC_END || r.lostFor >= AC_END) && cur() === it && it.phase === 'set') finishSet();
     };
-    loadPose().then(P => { if (ac !== my) return; my.P = P; step(); }, e => { console.warn($t('鏡頭自動計次載入不了'), e); if (ac === my) { my.fail = true; if (my.elN) my.elN.parentNode.hidden = true; } });
+    loadPose().then(P => { if (ac !== my) return; my.P = P; step(); }, e => { console.warn($t('鏡頭自動計次載入不了'), e); if (ac === my) { my.fail = true; acWait(my); } });
     return my;
+  }
+  /* 數動作的程式第一次要先下載、啟動（手機上可能要好幾秒），那時候做的不會算：先寫「準備中」，真的開始看了才出現數字。
+     本來從頭寫 0，看起來像在數；新手測試裡有一輪 8 位的第一組都是 0 下 */
+  function acWait(a) {
+    const w = !poseOn && !a.fail;
+    if (a.elWait) a.elWait.hidden = !w;
+    if (a.elN) a.elN.parentNode.hidden = w || !!a.fail;
+    if (a.elR) a.elR.textContent = w ? '—' : String(acReps(a));
   }
   const acReps = a => a.g ? a.g.reps : a.counter.reps;
   const acForm = a => { const k = a.g ? a.g.lock || a.g.kind : a.kind, F = a.form && k ? a.form[k] : null; return F ? F.result() : null; };
@@ -17507,7 +17519,7 @@ function viewTrain(root, logId) {
       if (ac && ac.it === it && ac.g) { ac.g.lock = k || false; ac.named = true; if (ac.form && k) delete ac.form[k]; }   // 評分照新挑的這個動作重來
       if (cur() === it) { if (vp) { vp.destroy(); vp = null; vpFor = null; } drawItem(); }
       if (after) after();
-    }, { title: $t('這一組是哪個動作'), alone: true, onCancel });
+    }, { title: it.sets.length ? $t('剛剛做的是哪個動作') : $t('這一組是哪個動作'), alone: true, onCancel });   // 做完才問的寫「剛剛做的」：本來都寫「這一組」，按「換下一個動作」跳出來時，有人以為是在選下一個，把深蹲記成伏地挺身
   }
   /* 要離開這個動作（換下一個、結束）：還沒有名稱、又錄了影片，先問一次是哪個動作；不回答的話那幾段就不留 */
   async function leaveItem(it, go) {
@@ -17616,13 +17628,13 @@ function viewTrain(root, logId) {
         if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
         const cv = h('canvas', { class: 'ac-bones' });
         const a = cntOn(it) && c.stream && it.setStartedAt ? acRun(it, null, 0) : null;
-        const elN = h('b', null, String(a ? acReps(a) : 0)), elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
+        const elN = h('b', null, String(a ? acReps(a) : 0)), elLost = h('div', { class: 'ac-lost' }, $t('看不到全身')), elWait = cntOn(it) ? h('div', { class: 'ac-wait', role: 'status' }, $t('準備中')) : null;
         elLost.hidden = true;
         const fe = formEls();
         band = h('div', { class: 'ac-view' + (c.facing === 'environment' ? ' back' : '') }, h('div', { class: 'ac-cam' }, v, cv),
-          cntOn(it) ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN) : null, fe.elForm, elLost, fe.elSide, flipBtn(c));
+          cntOn(it) ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN) : null, elWait, fe.elForm, elLost, fe.elSide, flipBtn(c));
         camShape(v);
-        if (a) { Object.assign(a, { v, cv, elN, elLost, elR: elFreeR, ...fe }); elN.parentNode.hidden = !!a.fail; }
+        if (a) { Object.assign(a, { v, cv, elN, elLost, elWait, elR: elFreeR, ...fe }); acWait(a); } else elN.parentNode && (elN.parentNode.hidden = true);   // 相機還在開：也是「準備中」
       }
       else if (!free && on && c && c.state === 'denied')
         band = h('div', { class: 'rs-band' }, h('div', { class: 'rs-nocam' }, h('b', null, $t('相機沒有打開')), B('btn-line', [icon('upload', 20), $t('改用手機拍好的影片檔')], () => uploadSet(it))), h('div', { class: 'rs-pip off' }, icon('camoff', 40, 2.3)));
@@ -17631,13 +17643,13 @@ function viewTrain(root, logId) {
         if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
         const cv = h('canvas', { class: 'ac-bones' });
         const target = ((tg && tg.reps) || p.reps) * (p.perSide ? 2 : 1), a = cntOn(it) && c.stream && (!doing || it.setStartedAt) ? acRun(it, autoKind(it), target, doing ? it.setStartedAt : null) : null;
-        const elN = doing && cntOn(it) ? h('b', null, String(a ? a.counter.reps : 0)) : null, elLost = h('div', { class: 'ac-lost' }, $t('看不到全身'));
+        const elN = doing && cntOn(it) ? h('b', null, String(a ? a.counter.reps : 0)) : null, elLost = h('div', { class: 'ac-lost' }, $t('看不到全身')), elWait = cntOn(it) ? h('div', { class: 'ac-wait', role: 'status' }, $t('準備中')) : null;
         elLost.hidden = true;
         const fe = formEls();
         band = h('div', { class: 'ac-view' + (c.facing === 'environment' ? ' back' : '') }, h('div', { class: 'ac-cam' }, v, cv),
-          elN ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN, h('span', null, ` / ${target}`)) : null, fe.elForm, elLost, fe.elSide, flipBtn(c));
+          elN ? h('div', { class: 'ac-n', 'aria-live': 'polite' }, elN, h('span', null, ` / ${target}`)) : null, elWait, fe.elForm, elLost, fe.elSide, flipBtn(c));
         camShape(v);
-        if (a) { Object.assign(a, { v, cv, elN, elLost, ...fe }); if (elN) elN.parentNode.hidden = !!a.fail; }
+        if (a) { Object.assign(a, { v, cv, elN, elLost, elWait, ...fe }); acWait(a); } else if (elN) elN.parentNode.hidden = true;
       }
       else if (on && c && c.state !== 'off') {   // 錄這一組：還沒開始就看得到自己的鏡頭畫面（好架手機、換鏡頭），做的時候左下角是重點
         const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
@@ -17791,7 +17803,7 @@ function viewTrain(root, logId) {
       return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('div', { class: 'fr-row-t' }, h('strong', null, x.unnamed ? $t('第 {0} 個動作', { 0: i + 1 }) : `${i + 1}. ${x.name}`), i === log.cursor ? h('span', { class: 'badge blue' }, $t('現在在這裡')) : null),
           x.sets.length ? h('div', { class: 'muted small' }, $t('做了 ') + setsShow(x)) : null),
-        x.unnamed ? B('btn-line btn-sm', $t('選動作'), () => { m.close(); pickEx(x); }) : null);
+        !x.unnamed ? null : x.sets.length ? B('btn-line btn-sm rn-b', [icon('edit', 16, 2.4), $t('改名稱')], () => { m.close(); pickEx(x); }) : B('btn-line btn-sm', $t('選動作'), () => { m.close(); pickEx(x); }));   // 做過的是改名稱，正要做的是選動作
     }
   }
 
