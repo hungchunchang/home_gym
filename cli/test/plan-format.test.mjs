@@ -33,6 +33,7 @@ const SPEC = {
   validatePlan: { at: 'function validatePlan(', until: '\n}' },
   commitPlanImport: { at: 'async function commitPlanImport(', until: '\n}', sync: true },
   planToJson: { at: 'function planToJson(', until: '\n}' },
+  planMark: { at: 'const asgHash = ', lines: 5 },             // asgHash、planMark（一份課表內容的記號，指派的時候跟著送）
   estMinutes: { at: 'function estMinutes(', until: '\n}' },   // 一次訓練大約幾分鐘（planGaps 用）
   planGaps: { at: 'function planGaps(', until: '\n}' },       // 一份課表還缺什麼（M15）
   days: { at: 'const DAY_KEYS = ', lines: 4 },              // DAY_KEYS、isYmd、dayKeyOf、sessOf

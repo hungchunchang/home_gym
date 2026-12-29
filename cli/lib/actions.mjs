@@ -6,7 +6,7 @@
 import { fail, docId, autoId } from './store.mjs';
 import { loadPeople, findPerson, findRoom } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
-import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
+import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planMark, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf, customOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
@@ -347,7 +347,7 @@ export async function planAssign(session, { plan, room, to, dates } = {}, { cli 
   if (!want.length) throw fail('usage', cli ? '請用 --to 寫要給誰（名字用逗號分開，或 all）。' : '請寫要給誰（to：學生的名字，或 all）。');
   const ctx = await loadPeople(session);
   const { rm, targets } = roomTargets(ctx, room, want, cli, 'assign');
-  const payload = JSON.stringify({ plan: planToJson(p, lib2), days });
+  const payload = JSON.stringify({ plan: planToJson(p, lib2), days, ...(ref != null ? { src: p.id, sig: planMark(p, lib2) } : {}) });   // 自己存好的那一份：跟網頁指派一樣，記著是哪一份、這時候的內容
   if (payload.length > 300000) throw fail('invalid', '這份課表太大了，沒辦法指派。');
   const assigned = [], failed = [];
   for (const x of targets) {   // 一個人送一次（雲端的規則是一筆一筆核對的）

@@ -29,6 +29,14 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
   r = await P.ev(t => textPlan(t).raw.sessions.map(s => s.title), LINE_PLAN);
   check('T5 a day of the week is not used as the name of a workout (it read "today: Tuesday" on a Wednesday)', eq(r, ['第 1 次訓練', '第 2 次訓練']), r);
 
+  /* 標題寫「第 1 次訓練」（網頁自己取的名稱就是這樣）：以前「1 次」被當成做 1 下，多出一個叫「第」的動作 */
+  const heads = t => P.ev(t => { const p = textPlan(t).raw, nm = id => p.exercises.find(e => e.id === id).name; return [p.title, p.sessions.map(s => [s.title, s.day || '', s.items.map(i => [nm(i.exerciseId), i.sets, i.reps || i.durationSec])])]; }, t);
+  r = [await heads('阿公的課表\n第 1 次（週二）：下肢\n1. 椅子坐站 3組x10下\n第 2 次（週五）：上肢\n1. 扶牆伏地挺身 3組x8下'), await heads('第 1 次訓練\n深蹲 3組x10下\n第 2 次訓練\n棒式 30秒 2組'), await heads('Home plan\nDay 1: Legs\n- Squat 3x10\nWorkout B\n- Push-up 3x8'), await heads('家トレ\n1回目\nスクワット 3セット×10回\n2日目：上半身\n腕立て伏せ 3セット×8回')];
+  check('T6 headings that hold a number ("第 1 次", "1回目", "Day 1", "Workout B") start a workout and are not read as an exercise done once', eq(r[0], ['阿公的課表', [['第 1 次：下肢', 'tue', [['椅子坐站', 3, 10]]], ['第 2 次：上肢', 'fri', [['扶牆伏地挺身', 3, 8]]]]]) && eq(r[1][1], [['第 1 次訓練', '', [['深蹲', 3, 10]]], ['第 2 次訓練', '', [['棒式', 2, 30]]]])
+    && eq(r[2], ['Home plan', [['Day 1: Legs', '', [['Squat', 3, 10]]], ['Workout B', '', [['Push-up', 3, 8]]]]]) && eq(r[3][1].map(x => x[0]), ['1回目', '2日目：上半身']), r);
+  r = [await heads('居家\n第一次 深蹲 3組x10下\n第二次：棒式 30秒 2組'), await heads('居家\n第一天：上肢（約 30 分鐘）\nA. 伏地挺身 3x8\nB. 划船 3x10')];
+  check('T7 a heading and an exercise on one line give both; how long the workout takes is not an exercise; "A." in front of an exercise is not part of its name', eq(r[0][1], [['第一次', '', [['深蹲', 3, 10]]], ['第二次', '', [['棒式', 2, 30]]]]) && eq(r[1][1], [['第一天：上肢（約 30 分鐘）', '', [['伏地挺身', 3, 8], ['划船', 3, 10]]]]), r);
+
   /* ---------- I 貼上課表的視窗：貼了就讀，不用按檢查 ---------- */
   r = await P.ev(async t => { await __t.go('#/plans'); openAddPlan({ date: null }); await __t.frames(2); const top = [...document.querySelectorAll('.add-way')].map(b => b.textContent); document.querySelector('.add-way').click(); await __t.frames(2);
     const m = __t.modal(), ta = m.querySelector('textarea'); ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); await __t.until(() => m.querySelector('.msg-ok'), 2000); await __t.frames(2);

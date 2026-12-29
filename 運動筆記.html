@@ -151,6 +151,17 @@ body.rest-mode { background: var(--rest-bg); }
 .date-link { background: none; border: 0; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .plan-row > .grow { flex: 1 1 11rem; }   /* 窄螢幕：勾選框和課表名稱留在同一行，按鈕才往下排 */
 .plan-days { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; margin-top: .2rem; font-size: .86rem; color: var(--ink-2); }
+.gv { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .1rem .5rem; }   /* 給了誰：名字、他排在哪一天、還是舊的 */
+.gv b { color: var(--ink); }
+.gv-card { margin-bottom: 1.1rem; }
+.gv-card .assign-row { flex-wrap: wrap; }
+.gv-card .assign-row > .gv { flex: 1 1 11rem; min-width: 0; }
+@media (max-width: 700px) { .gv-card .gv:has(.badge) > span:not(.badge) { order: 1; flex: 1 0 100%; } }   /* 手機：名字和「還是舊的」一行，日子一行 */
+@media (min-width: 701px) {   /* 電腦、平板：「學生」和名字同一排，不另外佔一行 */
+  .gv-card:not([hidden]) { display: flex; align-items: baseline; gap: 1.2rem; padding-block: .7rem; }
+  .gv-card > h2 { font-size: 1.12rem; }
+  .gv-card > h2 + div { flex: 1 1 0; min-width: 0; margin-top: 0; }
+}
 .plan-ck, .plan-all input { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--primary); flex: 0 0 auto; }
 .plan-all { align-items: center; gap: .4rem; font-size: .92rem; }
 .assign-row { display: flex; align-items: center; gap: .6rem; padding: .25rem 0; border-top: 1px solid var(--line); }
@@ -453,6 +464,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .item-row { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--line); }
 .item-row:first-child { border-top: 0; }
 .item-row .rx { font-weight: 700; }
+.item-row strong:lang(ja) { word-break: normal; line-break: strict; }   /* 很長的片假名整串不斷會超出手機：放不下就照字斷，不斷在「ー」前面 */
 /* 編輯課表：幾組、幾下（幾秒、幾公斤）是可以直接打的格子，跟改紀錄的那一格同樣大小 */
 .rx-ed { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; margin: .3rem 0 .2rem; }
 .rx-ed .rx-g { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
@@ -1602,6 +1614,7 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 .rwho-l { display: inline-flex; align-items: center; gap: .3rem; color: var(--ink-2); font-size: .92rem; font-weight: 600; white-space: nowrap; }
 @media (max-width: 600px) { .rwho-g + .rwho-g { margin-left: 0; padding-left: 0; border-left: 0; } .rwho-g { flex: 1 1 100%; } .rwho-g:nth-child(-n + 2) { flex: 0 1 auto; } }   /* 「我」和第一組放得下就排同一排 */
 .who-f .rwho { margin-bottom: 0; }
+.aip-dlg .who-f { margin-bottom: .9rem; }
 .rwho-b { min-height: 2.7rem; padding: 0 1.1rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .soc-today { margin-bottom: .9rem; }
 .rwho-b.on { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -1973,7 +1986,7 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
 .ai-set .nw { white-space: nowrap; }
 .risk-line a { margin-left: .25em; }
 /* 課表內容：每一次訓練「排到日期」「開始訓練」一樣寬，「新增為訓練紀錄」也一樣寬 */
-.day-act { flex: 0 0 auto; }
+.day-act { flex: 0 1 auto; max-width: 100%; }   /* 日文、英文的三顆一樣寬會比那一格寬：放不下就排成兩欄（eqCheck） */
 .day-row > .grow { flex: 1 1 11rem; min-width: 0; }   /* 日子很多就在自己那一欄折行，不把按鈕擠到下一行；真的放不下時每一次訓練一起換行 */
 .seg.eqf { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .seg.eqf button { white-space: nowrap; min-width: 0; }
@@ -3363,6 +3376,17 @@ en: {
 "帳號": "Account",
 "登出": "Sign out",
 "只有教練可以指派課表": "Only a coach can assign plans",
+" 等 {dates} 天": " and {dates} days in all",
+"還沒排日子": "Not scheduled yet",
+"還是舊的": "Old version",
+"給了 {n} 位學生": "Given to {n} students",
+"沒有指派成功：": "Not assigned: ",
+"{names}的「{title}」換成新的了": "{names} now has the new “{title}”",
+"{uids} 個人": "{uids} people",
+"換成新的": "Give the new version",
+"{name}那邊還是舊的": "{name} still has the old version",
+"學生那邊還是舊的": "Your students still have the old version",
+"先不要": "Not now",
 "不是指派的課表": "Not an assigned plan",
 "指派來的課表格式有問題，丟掉這一份": "The assigned plan has a format problem; discarding it",
 "{0}指派了課表「{1}」": "{0} assigned you the plan \"{1}\"",
@@ -3387,9 +3411,7 @@ en: {
 "已經過去的日子不能排": "You can't schedule a day that has passed",
 "請選要給誰": "Choose who it's for",
 "沒有指派成功：對方不在這個教室裡": "Not assigned: they're not in this class",
-"沒有指派成功：": "Not assigned: ",
 "已指派給 {0}": "Assigned to {0}",
-"{uids} 個人": "{uids} people",
 "，排在 {0}": ", on {0}",
 "{n} 天": "{n} days",
 "指派": "Assign",
@@ -4021,9 +4043,7 @@ en: {
 "已經停止。可以改一下需求再試一次。": "Stopped. You can change the request and try again.",
 "連線中斷了。請確認 AI 程式還開著，再試一次。": "The connection dropped. Check that the AI program is still running and try again.",
 "沒有成功。{message}": "That didn't work. {message}",
-" 等 {dates} 天": " and {dates} days in all",
 "排在 ": "Scheduled ",
-"還沒排日子": "Not scheduled yet",
 "做過 ": "Done ",
 "還沒做過": "Not done yet",
 "{msg}，排在 {date}": "{msg}, scheduled {date}",
@@ -4071,14 +4091,16 @@ en: {
 "第 {0} 次": "Session {0}",
 "{items} 個動作・{se} 分鐘": "{items} exercises · {se} min",
 "還沒有動作": "No exercises yet",
+"幫{name}新增課表，排在 {date}": "New plan for {name}, {date}",
+"幫{name}新增課表": "New plan for {name}",
 "新增課表，排在 {date}": "New plan, scheduled on {date}",
 "貼上我的課表": "Paste my plan",
 "請 AI 排": "Ask AI to make one",
 "自己加動作": "Add exercises myself",
 "讓 AI 直接存進來": "Let AI save plans here directly",
 "連接 AI": "Connect an AI",
-"選一天": "Choose a day",
 "先試一個動作": "Try one exercise first",
+"選一天": "Choose a day",
 "請自己電腦上的 AI 排": "Ask the AI on my own computer",
 "自己電腦上的 AI": "AI on my own computer",
 "其他方式": "Other ways",
@@ -4099,6 +4121,7 @@ en: {
 "這份課表還缺什麼": "What this plan is still missing",
 "可以再補 {gaps} 項": "{gaps} more things you could add",
 "請 {name} 補上": "Ask {name} to fill in",
+"指派給{name}": "Assign to {name}",
 "改日期": "Change dates",
 "排到日期": "Schedule on dates",
 "看課表": "See the plan",
@@ -4138,6 +4161,8 @@ en: {
 "組間休息": "Rest between sets",
 "本週提醒": "Note for the week",
 "調整｜{exerciseId}": "Adjust | {exerciseId}",
+"剛剛改的要存嗎？": "Save your changes?",
+"不要存": "Don't save",
 "「{nm}」換成「{name}」了": "\"{nm}\" is now \"{name}\"",
 "把「{nm}」換成哪個動作": "Swap \"{nm}\" for which exercise?",
 "這一天已經記了：{0}": "Already recorded on this day: {0}",
@@ -4194,9 +4219,11 @@ en: {
 "課表已刪除": "Plan deleted",
 "AI 排的草稿，請先看過": "A draft from the AI; look it over first",
 "去修改": "Go edit",
+"我看過了，指派給{name}": "Looks good, assign to {name}",
 "我看過了，排到 {date}": "I've looked it over; schedule on {date}",
 "我看過了": "I've looked it over",
 "好了，可以排到日期了": "All set; you can schedule it now",
+"已送出": "Sent",
 "不固定星期幾": "No fixed day",
 "新增為訓練紀錄": "Add to my records",
 "還沒有動作。": "No exercises yet.",
@@ -4234,6 +4261,8 @@ en: {
 "課表建議（{n}）": "Suggestions ({n})",
 "排課表的參考": "Guidelines for making plans",
 "整週的提醒": "Note for the whole week",
+"改好了，指派給{name}": "Done, assign to {name}",
+"改好了": "Done",
 "課表名稱不能空白": "The plan name can't be blank",
 "已儲存：{date} 開始的這一週": "Saved: the week starting {date}",
 "每次訓練都改成一樣的動作？": "Make every session the same exercises?",
@@ -4271,7 +4300,6 @@ en: {
 "已把「{name}」加進課表": "Added \"{name}\" to the plan",
 "＋ 跟著影片做": "＋ Follow a video",
 "已把「{exerciseId}」加進課表": "Added \"{exerciseId}\" to the plan",
-"改好了": "Done",
 "基本資料": "Basics",
 "大腿前側、臀部": "Front of thighs, buttocks",
 "一行寫一點": "One point per line",
@@ -5794,6 +5822,17 @@ ja: {
 "帳號": "アカウント",
 "登出": "ログアウト",
 "只有教練可以指派課表": "メニューを割り当てられるのはコーチだけです",
+" 等 {dates} 天": " など {dates} 日",
+"還沒排日子": "まだ日付が入っていません",
+"還是舊的": "前の内容",
+"給了 {n} 位學生": "{n} 人の生徒に渡しました",
+"沒有指派成功：": "割り当てできませんでした：",
+"{names}的「{title}」換成新的了": "{names} の「{title}」を新しい内容にしました",
+"{uids} 個人": "{uids} 人",
+"換成新的": "新しい内容にする",
+"{name}那邊還是舊的": "{name} はまだ前の内容です",
+"學生那邊還是舊的": "生徒はまだ前の内容です",
+"先不要": "今はしない",
 "不是指派的課表": "割り当てられたメニューではありません",
 "指派來的課表格式有問題，丟掉這一份": "割り当てられたメニューの形式に問題があるため、破棄します",
 "{0}指派了課表「{1}」": "{0}がメニュー「{1}」を割り当てました",
@@ -5818,9 +5857,7 @@ ja: {
 "已經過去的日子不能排": "過ぎた日には入れられません",
 "請選要給誰": "誰に送るか選んでください",
 "沒有指派成功：對方不在這個教室裡": "割り当てできませんでした：相手はこの教室にいません",
-"沒有指派成功：": "割り当てできませんでした：",
 "已指派給 {0}": "{0} に割り当てました",
-"{uids} 個人": "{uids} 人",
 "，排在 {0}": "、{0} に予定",
 "{n} 天": "{n} 日",
 "指派": "割り当て",
@@ -6452,9 +6489,7 @@ ja: {
 "已經停止。可以改一下需求再試一次。": "停止しました。希望を少し変えて、もう一度試せます。",
 "連線中斷了。請確認 AI 程式還開著，再試一次。": "接続が切れました。AI のプログラムが起動したままか確認して、もう一度お試しください。",
 "沒有成功。{message}": "うまくいきませんでした。{message}",
-" 等 {dates} 天": " など {dates} 日",
 "排在 ": "予定 ",
-"還沒排日子": "まだ日付が入っていません",
 "做過 ": "実施 ",
 "還沒做過": "まだやっていません",
 "{msg}，排在 {date}": "{msg}、{date}に入れました",
@@ -6502,14 +6537,16 @@ ja: {
 "第 {0} 次": "{0} 回目",
 "{items} 個動作・{se} 分鐘": "{items} 種目・{se} 分",
 "還沒有動作": "まだ動作がありません",
+"幫{name}新增課表，排在 {date}": "{name} のメニューを追加（{date}）",
+"幫{name}新增課表": "{name} のメニューを追加",
 "新增課表，排在 {date}": "新しいメニュー（{date}に入れる）",
 "貼上我的課表": "自分のメニューを貼る",
 "請 AI 排": "AI に頼む",
 "自己加動作": "自分で動作を追加",
 "讓 AI 直接存進來": "AI から直接保存できるようにする",
 "連接 AI": "AI を接続",
-"選一天": "日を選ぶ",
 "先試一個動作": "まず 1 つの動作から",
+"選一天": "日を選ぶ",
 "請自己電腦上的 AI 排": "自分のパソコンの AI に頼む",
 "自己電腦上的 AI": "自分のパソコンの AI",
 "其他方式": "ほかの方法",
@@ -6530,6 +6567,7 @@ ja: {
 "這份課表還缺什麼": "このメニューに足りないもの",
 "可以再補 {gaps} 項": "あと {gaps} 件足せます",
 "請 {name} 補上": "{name} に補ってもらう",
+"指派給{name}": "{name} に割り当てる",
 "改日期": "日付を変える",
 "排到日期": "日付に入れる",
 "看課表": "メニューを見る",
@@ -6569,6 +6607,8 @@ ja: {
 "組間休息": "セット間の休憩",
 "本週提醒": "今週のメモ",
 "調整｜{exerciseId}": "調整｜{exerciseId}",
+"剛剛改的要存嗎？": "変えた内容を保存しますか？",
+"不要存": "保存しない",
 "「{nm}」換成「{name}」了": "「{nm}」を「{name}」に替えました",
 "把「{nm}」換成哪個動作": "「{nm}」をどの動作に替えますか",
 "這一天已經記了：{0}": "この日はもう記録があります：{0}",
@@ -6625,9 +6665,11 @@ ja: {
 "課表已刪除": "メニューを削除しました",
 "AI 排的草稿，請先看過": "AI が作った下書きです。先に確認してください",
 "去修改": "直す",
+"我看過了，指派給{name}": "確認したので {name} に割り当てる",
 "我看過了，排到 {date}": "確認しました。{date}に入れる",
 "我看過了": "確認しました",
 "好了，可以排到日期了": "OK、日付に入れられます",
+"已送出": "送りました",
 "不固定星期幾": "曜日は決めない",
 "新增為訓練紀錄": "記録に追加",
 "還沒有動作。": "まだ動作がありません。",
@@ -6665,6 +6707,8 @@ ja: {
 "課表建議（{n}）": "メニューへの提案（{n}）",
 "排課表的參考": "メニュー作りの参考",
 "整週的提醒": "1 週間全体のメモ",
+"改好了，指派給{name}": "できました。{name} に割り当てる",
+"改好了": "できました",
 "課表名稱不能空白": "メニューの名前を空にはできません",
 "已儲存：{date} 開始的這一週": "保存しました：{date}から始まる週",
 "每次訓練都改成一樣的動作？": "毎回同じ動作にしますか？",
@@ -6702,7 +6746,6 @@ ja: {
 "已把「{name}」加進課表": "「{name}」をメニューに追加しました",
 "＋ 跟著影片做": "＋ 動画に合わせて",
 "已把「{exerciseId}」加進課表": "「{exerciseId}」をメニューに追加しました",
-"改好了": "できました",
 "基本資料": "基本情報",
 "大腿前側、臀部": "太もも前、お尻",
 "一行寫一點": "1 行に 1 つ",
@@ -9645,6 +9688,9 @@ function textItem(line) {
 /* 這個名稱是不是現成的動作：我的動作（含同義詞）或動作庫裡一模一樣的 */
 const catExact = n => { const q = n.replace(/\s+/g, '').toLowerCase(); return CAT.ok ? CAT.items.find(c => [c.zh, c.en, c.ja].some(t => t && t.replace(/\s+/g, '').toLowerCase() === q)) || null : null; };
 const HOLD_RE = /棒式|平板支撐|撐體|靠牆坐|靜態|單腳站|plank|hold|wall sit|プランク/i;   // 沒寫幾下幾秒的時候算秒數的動作
+/* 哪一次訓練的標題：「第 1 次訓練：下肢」「1回目」「Day 1」「Workout A」。裡面的「1 次」「1回」不是做幾下（以前「第 1 次訓練」會讀成一個叫「第」的動作） */
+const HEAD_RE = /^(?:第\s*[一二三四五六七八九十\d]+\s*(?:次|天|回|日|課)\s*(?:目の?)?(?:訓練|課|トレーニング)?|\d{1,2}\s*(?:回|日)目(?:の(?:トレーニング|日))?|(?:day|session|workout)\s*\d+|workout\s*[A-D]\b|訓練\s*[一二三四五六七\dA-D](?=$|[\s:,、(]))/i;
+const cjkP = t => t.replace(/\s*:\s*(?=[\u3040-\u30ff\u4e00-\u9fff])/g, '：').replace(/\(([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*)\)/g, '（$1）');   // 前面整理過全形半形：標題的冒號、括號換回來
 function textPlan(text) {
   const lines = String(text || '').replace(/[①-⑳]/g, c => c.charCodeAt(0) - 0x245f + '. ').normalize('NFKC').split(/\r?\n/).map(x => x.trim()).filter(Boolean), BUL = /^(?:[-*•●▪☐✅✔・◦]+|[(（]?\d{1,2}\s*[.)）、:](?!\d))\s*/, stamp = Date.now().toString(36);
   const defs = new Map(), groups = [], rest = [];
@@ -9656,18 +9702,26 @@ function textPlan(text) {
     defs.set(k, { id, name, ...(c ? { catalogId: c.id, bodyParts: catParts(c) } : {}) });
     return id;
   };
+  const isEx = n => EXN.matchByName(n, S.exercises) || catExact(n), many = lines.filter(l => HEAD_RE.test(l.replace(BUL, ''))).length > 1;
   for (const raw of lines) {
-    const bul = BUL.test(raw), line = raw.replace(BUL, '').trim(); if (!line) continue;
-    const x = textItem(line), known = !x.dose && line.length <= 24 && (EXN.matchByName(line, S.exercises) || catExact(line));
-    if ((x.dose || known || (bul && line.length <= 16 && !/[。！？!?]/.test(line))) && x.name && x.name.length <= 60) {
+    const bul = BUL.test(raw); let line = raw.replace(BUL, '').trim(); if (!line) continue;
+    const hm = HEAD_RE.exec(line);
+    if (hm) {   // 標題和動作寫在同一行（「第一次 深蹲 3組x10下」）：先開這一次，動作照下面的讀。「第一天：上肢（約 30 分鐘）」寫的是這一次要多久，不是動作
+      const tail = line.slice(hm[0].length).replace(/^[\s:,、.\-–]+/, ''), y = textItem(tail);
+      if (y.dose && y.name && (y.it.sets != null || y.it.reps != null || isEx(y.name) || !/[(約]|^(?:[上下]肢|[上下]半身|全身|腿|胸|背|肩|核心|推|拉)/.test(tail))) { open(cjkP(hm[0].trim()), []); line = tail; }
+      else if (title || groups.length || many) { const d = textDays(line); open(cjkP(d.rest), d.days); continue; }
+    }
+    const x = textItem(line), known = !x.dose && line.length <= 24 && isEx(line);
+    if (x.dose) x.name = x.name.replace(/^[A-H]\d?\s*[.)、:]\s*(?=\S)/i, '');   // 「A. 深蹲 3x10」「A1. 深蹲」：編號不是名稱
+    if (!(hm && line === raw.replace(BUL, '').trim()) && (x.dose || known || (bul && line.length <= 16 && !/[。！？!?]/.test(line))) && x.name && x.name.length <= 60) {
       if (!group) open('', headDays);
       const it = x.it, hold = it.reps == null && it.durationSec == null && HOLD_RE.test(x.name);
       group.items.push({ exerciseId: defOf(x.name), sets: it.sets || 2, reps: it.durationSec != null || hold ? null : it.reps || 10, durationSec: hold ? 30 : it.durationSec, perSide: it.perSide, weightKg: it.weightKg, restSec: it.restSec == null ? 60 : it.restSec, note: x.note });
       continue;
     }
-    const d = textDays(line), head = d.days.length || /^(?:第\s*[一二三四五六七\d]+\s*(?:次|天|回)|day\s*\d+|[A-D]\s*[日天課組]?$|(?:上半身|下半身|全身|推|拉|腿)日?$)/i.test(line);
-    if (!title && !groups.length) { title = d.days.length ? d.rest : line; headDays = d.days; if (title.length > 60) { rest.push(title); title = ''; } continue; }
-    if (head && line.length <= 40) { open(d.rest, d.days); continue; }
+    const d = textDays(line), head = d.days.length || /^(?:[A-D]\s*[日天課組]?$|[A-D](?:\s*[:、.]\s*|\s+)\S{1,10}$|(?:上半身|下半身|上肢|下肢|全身|推|拉|腿)日?$|(?:胸|背|肩|手|核心)日$)/i.test(line);
+    if (!title && !groups.length) { title = cjkP(d.days.length ? d.rest : line); headDays = d.days; if (title.length > 60) { rest.push(title); title = ''; } continue; }
+    if (head && line.length <= 40) { open(cjkP(d.rest), d.days); continue; }
     rest.push(line);
   }
   const used = groups.filter(g => g.items.length);
@@ -10569,6 +10623,10 @@ async function cloudAuth(u) {
    指派＝把課表（和要排的日子）放進學生的收件匣 users/{學生}/inbox；學生那邊同步的時候收進自己的課表、排到日期，收完就把那一份刪掉。
    同名、同一週的課表再指派一次，會換掉學生原本那一份（教練改了課表就是這樣更新的）。影片和示意照片不會跟著過去 */
 const asgHash = t => { let a = 0, b = 0; for (let i = 0; i < t.length; i++) { a = (a * 31 + t.charCodeAt(i)) | 0; b = (b * 131 + t.charCodeAt(t.length - 1 - i)) | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+/* 一份課表內容的記號（名稱、提醒、每一次訓練的動作和數字）。指派的時候跟著送，學生那一份記著（from.sig）；教練之後改了自己這一份，記號就不一樣，看得出學生那邊還是舊的。
+   動作照名稱算：兩邊動作庫的代號不一樣。cli/lib/plan-format.mjs 抄過去 */
+const planMark = p => asgHash(JSON.stringify([p.title, p.notes || '', p.sessions.map(se => [se.title, se.day || '', Array.isArray(se.steps) ? [se.sport || '', se.steps]
+  : se.items.map(i => [(S.exercises.get(i.exerciseId) || { name: i.exerciseId }).name, i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0, i.restSec, i.note || ''])])]));
 const cloudMyName = () => cloud.name || (cloud.user ? cloud.user.displayName || (cloud.user.email || '').split('@')[0] : '');
 /* 指派的這一邊（只有教練可以；家人不能互相指派）：每個人一份。days 是 [日期, 第幾次訓練（從 0 算）]，可以是空的。
    以前家人指派的課表 room 寫 FAM_ROOM：現在不能再放，已經在收件匣裡的照樣收 */
@@ -10576,15 +10634,15 @@ const FAM_ROOM = '_fam';
 /* 剛送出去、學生的裝置還沒收進去的日子：教室頁先照這個寫「今天：…・已送出」。只記在這台裝置，三天後不算 */
 const sentKey = () => 'hgSent:' + (cloudMe() || '');
 function sentAll() { try { const x = JSON.parse(localStorage.getItem(sentKey()) || '[]'); return (Array.isArray(x) ? x : []).filter(e => e && Date.now() - e.t < 3 * 86400000); } catch (e) { return []; } }
-function sentAdd(uids, plan, days) {
+function sentAdd(uids, plan, days, own = false) {
   const add = uids.flatMap(u => (days || []).map(([date, k]) => ({ u, date, title: plan.title, se: (plan.sessions[k] || {}).title || plan.title, t: Date.now() })));
   try { localStorage.setItem(sentKey(), JSON.stringify([...sentAll().filter(e => !add.some(a => a.u === e.u && a.date === e.date)), ...add].slice(-200))); } catch (e) { /* 記不了就等學生收 */ }
-  for (const u of uids) { const hit = cloud.planPeek && cloud.planPeek.get(u); if (hit) hit.at = 0; }
+  for (const u of uids) { const hit = cloud.planPeek && cloud.planPeek.get(u); if (hit) { hit.at = 0; hit.pend.push({ at: Date.now(), own: own ? plan.id : null, src: own ? '' : plan.id, sig: own ? '' : planMark(plan), title: plan.title, weekOf: plan.weekOf, sess: plan.sessions.map(se => ({ title: se.title })), days: days || [] }); } }   // 下次重讀；還沒讀到之前先照剛送出去的寫
 }
 async function cloudAssign(room, uids, plan, days) {
   const { collection, doc, setDoc, serverTimestamp } = cloud.fb, me = cloud.user;
   if (!room || room.id === FAM_ROOM || room.coach !== me.uid) throw cloudErr('permission-denied', $t('只有教練可以指派課表'));
-  const d = JSON.stringify({ plan: planToJson(plan), days: (days || []).map(x => [x[0], x[1]]) });
+  const d = JSON.stringify({ plan: planToJson(plan), days: (days || []).map(x => [x[0], x[1]]), src: plan.id, sig: planMark(plan) });   // src：教練的哪一份；sig：這時候的內容
   await cloudWait(Promise.all(uids.map(u => setDoc(doc(collection(cloud.db, 'users', u, 'inbox')),
     { from: me.uid, fromName: cloudMyName(), room: room.id, d, _u: Date.now(), _s: serverTimestamp() }))));
   sentAdd(uids, plan, days);
@@ -10595,7 +10653,69 @@ async function cloudAssignOwn(room, stu, plan, days) {
   if (!room || room.id === FAM_ROOM || room.coach !== me.uid) throw cloudErr('permission-denied', $t('只有教練可以指派課表'));
   const d = JSON.stringify({ own: plan.id, title: plan.title, days: (days || []).map(x => [x[0], x[1]]) });
   await cloudWait(setDoc(doc(collection(cloud.db, 'users', stu, 'inbox')), { from: me.uid, fromName: cloudMyName(), room: room.id, d, _u: Date.now(), _s: serverTimestamp() }));
-  sentAdd([stu], plan, days);   // 教室頁的「今天排了什麼」重讀
+  sentAdd([stu], plan, days, true);   // 教室頁的「今天排了什麼」重讀
+}
+/* 這一份課表給了哪些學生（只有教練有）：看學生自己的課表和日曆（cloudPlanPeek），加上送出去、他還沒打開網站收的。
+   days 是 [日期, 第幾次訓練]，今天以後的；old：他拿到的跟現在這一份不一樣。以前送的沒有記號：was 是剛才打開時的內容，有改過就當成舊的。
+   第四十一輪：教練在自己的課表加了一個動作，8 位都沒有再給學生，以為學生自己會看到；也有 5 位怕改到「每一天」，另外複製一份再改 */
+/* 同一份課表的兩個版本：a 的第 i 次訓練是 b 的第幾次。名稱一樣的就是它；沒有一樣的，看同一個位置是不是改了名稱；都不是（刪掉了）就是 -1 */
+function sessNow(a, i, b) {
+  const t = x => String(x.title || '').trim(); if (!a[i]) return -1;
+  const hit = b.map((x, k) => k).filter(k => t(b[k]) === t(a[i]));
+  if (hit.length) return hit.length === 1 ? hit[0] : hit.includes(i) ? i : -1;
+  return b[i] && !a.some(x => t(x) === t(b[i])) ? i : -1;
+}
+function givenTo(plan, was = null) {
+  const me = cloudMe(), today = ymd(), mark = planMark(plan), hit = x => (x.src ? x.src === plan.id : x.title === plan.title && x.weekOf === plan.weekOf);
+  return myStudents().flatMap(p => {
+    const pk = cloud.planPeek && cloud.planPeek.get(p.uid); if (!pk) return [];
+    const copy = [...pk.plans.values()].find(x => x.from && x.from.uid === me && hit({ src: x.from.src, title: x.title, weekOf: x.weekOf })) || null;
+    const mine = pk.pend.filter(x => (x.own ? !!copy && x.own === copy.id : hit(x))), last = mine.filter(x => !x.own).pop();
+    if (!copy && !last) return [];
+    const at = (ses, i) => sessNow(ses || plan.sessions, i, plan.sessions);   // 他那一份的第幾次，是我現在這一份的第幾次
+    const days = new Map(copy ? [...pk.sched].filter(([, e]) => e.planId === copy.id).map(([d, e]) => [d, at(copy.sessions, copy.sessions.findIndex(se => se.id === e.sessionId))]) : []);
+    for (const x of mine) for (const [d, k] of x.days) days.set(d, at(x.own ? copy.sessions : x.sess, k));
+    const sig = last ? last.sig : copy.from.sig;
+    return [{ uid: p.uid, name: p.name, sent: mine.length > 0, old: sig ? sig !== mark : !!was && was !== mark, days: [...days].filter(([d]) => d >= today).sort((a, b) => a[0].localeCompare(b[0])) }];
+  });
+}
+/* 讀我每一位學生的課表（一分鐘內讀過的不重讀）。有讀到新的就回傳 true */
+let givenBusy = null;
+function givenLoad() {
+  const need = myStudents().filter(p => { const pk = cloud.planPeek && cloud.planPeek.get(p.uid); return !pk || Date.now() - pk.at > 60000; });
+  if (!need.length) return Promise.resolve(false);
+  return givenBusy || (givenBusy = Promise.all(need.map(p => cloudPlanPeek(p.uid).catch(e => console.error(e)))).then(() => true).finally(() => { givenBusy = null; }));
+}
+/* 畫面上寫給了誰的那一塊：先照讀過的畫，讀到新的、剛指派完再畫一次 */
+const givenSpots = new Set();
+function givenSpot(el, draw) {   // draw 裡的 this.el 就是那一塊
+  const me = { el, draw }; me.draw();
+  if (coachRooms().length) { givenSpots.add(me); givenLoad().then(ch => { if (ch) me.draw(); }); }
+  return el;
+}
+const givenAgain = () => givenLoad().then(() => { for (const x of givenSpots) if (x.el.isConnected) x.draw(); });
+const givenDays = (x, k = null) => { const d = x.days.filter(y => k == null || y[1] === k).map(y => y[0]); return d.length ? [d.slice(0, 3).map((y, i, a) => h('span', { class: 'nowrap' }, fmtDate(y) + (i < a.length - 1 ? $t('、') : ''))), d.length > 3 ? $t(' 等 {dates} 天', { dates: d.length }) : null] : $t('還沒排日子'); };   // 一個日子不拆成兩行
+/* 一行寫完：「陳美 12/31（四）」；四位以上只寫幾位。k：只寫這一次訓練的日子（「還是舊的」說的是整份，寫在上面就好） */
+const givenLine = (rows, k = null) => { const mark = on => (on && k == null ? h('span', { class: 'badge warn' }, $t('還是舊的')) : null);
+  return rows.length > 3 ? [h('span', null, $t('給了 {n} 位學生', { n: rows.length })), mark(rows.some(x => x.old))] : rows.map(x => h('span', { class: 'gv' }, h('b', null, x.name), h('span', null, givenDays(x, k)), mark(x.old))); };
+/* 把現在這一份再送過去，換掉他們原本那一份。不帶日子：排好的日子照舊 */
+async function giveNew(plan, rows) {
+  const by = new Map(); for (const x of rows) { const r = coachRoomOf(x.uid); if (r) by.set(r, [...(by.get(r) || []), x.uid]); }
+  try { for (const [r, uids] of by) await cloudAssign(r, uids, plan, []); }
+  catch (e) { console.error(e); toast($t('沒有指派成功：') + (e && e.message || e), 'err', 6000); return false; }
+  toast($t('{names}的「{title}」換成新的了', { names: rows.length > 3 ? $t('{uids} 個人', { uids: rows.length }) : rows.map(x => x.name).join($t('、')), title: plan.title }), 'ok', 5000);
+  givenAgain(); return true;
+}
+/* 改好了，學生那邊還是舊的：問要不要換成新的（好幾位就可以挑） */
+function askGiveNew(plan, rows) {
+  return new Promise(res => {
+    const on = new Set(rows.map(x => x.uid)), one = rows.length === 1, ok = B('btn-primary btn-lg', $t('換成新的'), async () => { ok.disabled = true; await giveNew(plan, rows.filter(x => on.has(x.uid))); m.close(); });
+    const m = openModal({ title: one ? $t('{name}那邊還是舊的', { name: rows[0].name }) : $t('學生那邊還是舊的'), onClose: () => res(),
+      body: h('div', { class: 'stack' }, h('b', null, plan.title), rows.map(x => { const t = one ? givenDays(x) : `${x.name}　${givenDays(x)}`; if (one) return h('div', null, t);
+        const ck = h('input', { type: 'checkbox', checked: true, onchange: () => { if (ck.checked) on.add(x.uid); else on.delete(x.uid); ok.disabled = !on.size; } }); return h('label', { class: 'check' }, ck, h('span', null, t)); })),
+      actions: [B('btn-line btn-lg', $t('先不要'), () => m.close()), ok] });
+    eqFit(m.foot);
+  });
 }
 /* 學生這邊：把收件匣裡的課表收進來。同步的時候叫；同時叫兩次只會跑一次。回傳收了幾份 */
 let cloudInboxBusy = null;
@@ -10629,13 +10749,25 @@ async function cloudInboxRun() {
         got.push({ name, title: own.title });
       } else {
         const from = { uid: str(x.from), name: str(x.fromName).slice(0, 40) || (str(x.room) === FAM_ROOM ? $t('家人') : $t('教練')), room: str(x.room) };
+        if (raw.src) from.src = str(raw.src).slice(0, 80);
+        if (raw.sig) from.sig = str(raw.sig).slice(0, 40);
+        /* 同一位教練的同一份再送一次：換掉原本那一份，已經排好的日子照舊（學生自己改到別天的也是）。教練把名稱改了，也還是同一份 */
+        const same = p => p.title === v.plan.title && p.weekOf === v.plan.weekOf, old = from.src ? [...S.plans.values()].find(p => p.from && p.from.uid === from.uid && p.from.src === from.src) : null;
+        if (old && ![...S.plans.values()].some(same)) { old.title = v.plan.title; old.weekOf = v.plan.weekOf; }
+        const was = ([...S.plans.values()].find(same) || { sessions: [] }).sessions.map(se => ({ id: se.id, title: se.title }));
         /* 第一次收到的課表，id 由「誰指派的、課表名稱、哪一週」決定：同一個帳號的兩台裝置剛好同時收到，也只會是同一份 */
         const pid = 'plan_as_' + asgHash(`${from.uid}|${v.plan.title}|${v.plan.weekOf}`);
-        const stub = !S.plans.has(pid) && ![...S.plans.values()].some(p => p.title === v.plan.title && p.weekOf === v.plan.weekOf);
+        const stub = !S.plans.has(pid) && ![...S.plans.values()].some(same);
         if (stub) S.plans.set(pid, { id: pid, title: v.plan.title, weekOf: v.plan.weekOf, sessions: [] });
         let plan;
         try { plan = await commitPlanImport(v, { overwriteDefs: true }); }
         catch (e) { if (stub && !(S.plans.get(pid) || {}).importedAt) S.plans.delete(pid); throw e; }
+        /* 每一次訓練沿用原本那一份的代號（排好的日子、做過的紀錄記的是代號）：教練刪掉中間一次，後面的不會整個錯一格 */
+        if (was.length) {
+          const ids = new Set(was.map(x => x.id)), next = () => { let n = 1; while (ids.has('s' + n)) n++; ids.add('s' + n); return 's' + n; };
+          const at = new Map(was.map((x, i) => [sessNow(was, i, plan.sessions), x.id]));
+          plan.sessions.forEach((se, k) => { se.id = at.has(k) ? at.get(k) : next(); });
+        }
         plan.from = from; await persist('plans', plan);
         for (const e of Array.isArray(raw.days) ? raw.days.slice(0, 60) : []) {
           const date = Array.isArray(e) ? e[0] : null, se = Array.isArray(e) ? plan.sessions[e[1]] : null;
@@ -10681,10 +10813,10 @@ function openRoomAssign(room, students, pre, from) {
   let cur = (from && from.planId != null && plans.find(x => x.k === 'o:' + from.planId)) || (from && from.mineId != null && plans.find(x => x.k === 'm:' + from.mineId)) || plans.find(x => !x.own) || plans[0];
   const keepSid = !!(from && from.sid && sessOf(cur.p, from.sid) && (cur.k === 'o:' + from.planId || cur.k === 'm:' + from.mineId));
   const on = from && isYmd(from.on) && from.on >= today ? from.on : '', sidOn = p => ((on && sessFor(p, on)) || p.sessions[0]).id;
-  let plan = cur.p, sid = keepSid ? from.sid : sidOn(plan), sessTouched = keepSid, days = [], busy = false;
+  let plan = cur.p, sid = keepSid ? from.sid : sidOn(plan), sessTouched = keepSid, days = [], busy = false, fresh = !!on;   // fresh：日期那一格選了、還沒按「排進去」
   const opt = x => h('option', { value: x.k, selected: x === cur }, from && x.own && from.date && x.p.id === from.planId ? $t('{title}（{date} 做過）', { title: x.p.title, date: fmtDate(from.date) }) : x.p.title);
   const sel = h('select', { class: 'input', 'aria-label': $t('課表'), 'data-focus': '', onchange: () => {
-    cur = plans.find(x => x.k === sel.value) || plans[0]; plan = cur.p; sid = sidOn(plan); sessTouched = false; days = []; date.value = on; drawWho(); draw();
+    cur = plans.find(x => x.k === sel.value) || plans[0]; plan = cur.p; sid = sidOn(plan); sessTouched = false; days = []; date.value = on; fresh = !!on; drawWho(); draw();
   } }, theirs.length ? [h('optgroup', { label: $t('{name}的課表', { name: from.name }) }, plans.filter(x => x.own).map(opt)), mine.length ? h('optgroup', { label: $t('我的課表') }, plans.filter(x => !x.own).map(opt)) : null]
     : plans.map(opt));
   const who = h('div', { class: 'asg-who' });
@@ -10695,14 +10827,14 @@ function openRoomAssign(room, students, pre, from) {
   }));
   drawWho();
   const date = h('input', { class: 'input', type: 'date', min: today, value: on, 'aria-label': $t('排在哪一天'),
-    onchange: () => { if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) { sid = hit.id; draw(); } } } });
+    onchange: () => { fresh = true; if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) { sid = hit.id; draw(); } } } });
   const segBox = h('div'), segField = F($t('哪一次訓練'), segBox), list = h('div', { class: 'stack' });
   function draw() {
     segField.hidden = plan.sessions.length < 2;
     setKids(segBox, plan.sessions.length > 1 ? Seg(plan.sessions.map(se => [se.id, se.title]), sid, v => { sid = v; sessTouched = true; }) : null);
     setKids(list, h('div', { class: 'label' }, $t('要排的日子')), days.length
       ? h('div', null, days.map(x => h('div', { class: 'assign-row' }, h('span', { class: 'grow' }, $t('{date}　{1}', { date: fmtDate(x.date), 1: sessOf(plan, x.sid).title })),
-        B('btn-ghost btn-sm', $t('拿掉'), () => { days = days.filter(y => y !== x); draw(); }))))
+        B('btn-ghost btn-sm', $t('拿掉'), () => { days = days.filter(y => y !== x); if (date.value === x.date) { date.value = ''; fresh = false; } draw(); }))))
       : h('div', { class: 'muted' }, $t('還沒有。')));
   }
   const add = () => {
@@ -10710,15 +10842,15 @@ function openRoomAssign(room, students, pre, from) {
     if (!isYmd(v)) { toast($t('請選一個日期'), 'err'); return false; }
     if (v < today) { toast($t('已經過去的日子不能排'), 'err'); return false; }
     days = days.filter(x => x.date !== v).concat({ date: v, sid }).sort((a, b) => a.date.localeCompare(b.date));
-    // 接著排下一次：還有沒排日子的訓練，就換到那一次。日期清掉，留著的話按「指派」會被當成也要排
+    // 接著排下一次：還有沒排日子的訓練，就換到那一次、日期清掉。都排了就把日期留著（新手測試裡日期一按就變空的，好幾位以為沒排進去，又填一次）
     const rest = plan.sessions.find(x => !days.some(d => d.sid === x.id));
-    if (rest) sid = rest.id;
-    sessTouched = false; date.value = '';
+    if (rest) { sid = rest.id; date.value = ''; }
+    sessTouched = false; fresh = false;
     draw(); return true;
   };
   const go = async () => {
     if (busy) return;
-    if (isYmd(date.value) && !days.some(x => x.date === date.value) && !add()) return;   // 日期選了但還沒按「排進去」：一起算進去
+    if (fresh && isYmd(date.value) && !days.some(x => x.date === date.value) && !add()) return;   // 日期選了但還沒按「排進去」：一起算進去
     const uids = cur.own ? [from.uid] : students.filter(st => picked.has(st.uid)).map(st => st.uid);
     if (!uids.length) { toast($t('請選要給誰'), 'err'); return; }
     if (cur.own && !days.length) { toast($t('請選一個日期'), 'err'); return; }   // 他自己的那一份：沒有日子就什麼都沒變
@@ -10731,7 +10863,8 @@ function openRoomAssign(room, students, pre, from) {
       return;
     }
     m.close(); toast($t('已指派給 {0}', { 0: uids.length > 3 ? $t('{uids} 個人', { uids: uids.length }) : students.filter(x => uids.includes(x.uid)).map(x => x.name).join($t('、')) }) + (days.length ? $t('，排在 {0}', { 0: days.length > 3 ? $t('{n} 天', { n: days.length }) : days.map(x => fmtMDs(parseYmd(x.date))).join($t('、')) }) : ''), 'ok', 5000);
-    if (ROOMS_RE.test(location.hash) && cloudCanPaint()) refresh();
+    if (!cur.own && planFor.has(plan.id) && uids.includes(planFor.get(plan.id).uid)) planFor.delete(plan.id);   // 說好要給的那一位給了
+    if ((ROOMS_RE.test(location.hash) || /^#\/plans?(\/|$)/.test(location.hash)) && cloudCanPaint()) refresh(); else givenAgain();
   };
   const ok = B('btn-primary btn-lg', $t('指派'), go);
   const m = openModal({ title: $t('指派課表'),
@@ -11678,9 +11811,12 @@ async function cloudPlanPeek(uid) {
   if (!cloud.planPeek) cloud.planPeek = new Map();
   const hit = cloud.planPeek.get(uid);
   if (hit && Date.now() - hit.at < 60000) return hit;
-  const { collection, doc, getDoc, getDocs } = cloud.fb, u = cloud.user;
-  const [sn, ps] = await Promise.all([cloudWait(getDoc(doc(cloud.db, 'users', uid, 'kv', 'schedule'))), cloudWait(getDocs(collection(cloud.db, 'users', uid, 'plans')))]);
-  const out = { uid, at: Date.now(), sched: new Map(), plans: new Map() };
+  const { collection, doc, getDoc, getDocs, query, where } = cloud.fb, u = cloud.user;
+  const [sn, ps, ib] = await Promise.all([cloudWait(getDoc(doc(cloud.db, 'users', uid, 'kv', 'schedule'))), cloudWait(getDocs(collection(cloud.db, 'users', uid, 'plans'))),
+    cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'inbox'), where('from', '==', u.uid)))).catch(e => { console.error(e); return null; })]);
+  const out = { uid, at: Date.now(), sched: new Map(), plans: new Map(), pend: [] };   // pend：我送過去、他還沒打開網站收的（舊的在前面）
+  for (const d of ib ? ib.docs : []) { try { const x = d.data(), r = JSON.parse(x.d), p = r.plan || {}; out.pend.push({ at: x._u || 0, own: r.own || null, src: r.src || '', sig: r.sig || '', title: p.title || '', weekOf: p.weekOf || '', sess: Array.isArray(p.sessions) ? p.sessions : null, days: (Array.isArray(r.days) ? r.days : []).filter(e => Array.isArray(e) && isYmd(e[0])) }); } catch (e) { /* 壞掉的跳過 */ } }
+  out.pend.sort((a, b) => a.at - b.at);
   if (sn.exists()) { try { const rec = JSON.parse(sn.data().d); for (const [d, e] of Object.entries(rec && typeof rec === 'object' ? rec : {})) if (isYmd(d) && e && e.planId) out.sched.set(d, e); } catch (e) { /* 壞掉的當成沒排 */ } }
   for (const d of ps.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null && Array.isArray(r.sessions)) out.plans.set(r.id, r); } catch (e) { /* 壞掉的那一份跳過 */ } }
   if (cloud.user === u) cloud.planPeek.set(uid, out);
@@ -14780,7 +14916,8 @@ function openFromDay(on) {
   const days = doneDays();
   const m = openModal({ title: on ? $t('照做過的一天，排在 {date}', { date: fmtDate(on) }) : $t('照做過的一天'), body: h('div', { class: 'ways' }, days.map(d => h('div', { class: 'way-row' },
     h('div', { class: 'grow day-pick' }, h('strong', null, `${fmtDate(d)}　${dayPlanItems(d).logs.map(logTitle).filter((x, i, a) => a.indexOf(x) === i).join($t('、'))}`), h('span', { class: 'muted' }, dayPlanLine(d))),
-    eqFit(h('div', { class: 'row' }, B('btn-line', on ? $t('排到這一天') : $t('存成課表'), async () => {
+    eqFit(h('div', { class: 'row' }, B('btn-line', on && !pickFor ? $t('排到這一天') : $t('存成課表'), async () => {
+      if (pickFor) { const plan = await saveDayPlan(d, null, on); if (!plan) return; m.close(); await afterPlanAdded(plan, $t('已存成課表「{title}」', { title: plan.title })); return; }   // 給學生的：存好就打開指派的視窗
       if (!on) { m.close(); openSaveDayPlan(d); return; }
       const plan = await saveDayPlan(d, null, on); if (!plan) return;
       await assignTraining(on, plan, plan.sessions[0]); m.close();
@@ -15498,7 +15635,8 @@ function openAiPlan() {
     try {
       const plan = await aiMakePlan({ conn, model: model.value, request: req.value.trim(), ref: S.plans.get(ref.value) || null, withLogs: logs.checked, weekOf: week.value, signal: mine.signal });
       ctl = null; clearInterval(tick);
-      if (pickDate) { plan.pendingDate = pickDate; await persist('plans', plan); }   // 從某一天過來的：看過之後再排到那一天
+      if (pickFor) { planFor.set(plan.id, { uid: pickFor, date: pickDate }); pickFor = null; }   // 給學生的：看過之後再指派
+      else if (pickDate) { plan.pendingDate = pickDate; await persist('plans', plan); }   // 從某一天過來的：看過之後再排到那一天
       m.close(); toast($t('AI 排好了，請先看過再用')); location.hash = '#/plan/' + plan.id;
     } catch (e) {
       ctl = null; clearInterval(tick);
@@ -15511,20 +15649,35 @@ function openAiPlan() {
 }
 
 let pickDate = null;          // 正在幫哪一天選課表（#/plans/for/日期）；不是從日期過來的就是 null
+let pickFor = null;           // 「新增課表」最上面選的是哪一位學生；給自己的是 null
+/* 正在幫哪一位學生做的課表：課表的代號 → { uid, date }。編輯頁的「改好了」就直接是「改好了，指派給 陳美」，指派了就拿掉 */
+const planFor = new Map();
+const planTo = plan => { const x = planFor.get(plan.id), p = x && myStudents().find(s => s.uid === x.uid); return p ? { ...x, name: p.name } : null; };
+const giveTo = plan => { const x = planTo(plan); if (x) assignTo(coachRoomOf(x.uid), plan, x.date, x.uid); };
+/* 換到那一頁，畫好之後再做 fn（本來就在那一頁：直接做） */
+function goThen(hash, fn) { if (location.hash === hash) { fn(); return; } window.addEventListener('hashchange', fn, { once: true }); location.hash = hash; }
 const planSel = new Set();    // 課表頁勾起來、準備一起刪掉的課表
 let planEdit = false;         // 課表頁是不是按了「編輯」（按了才看得到勾選框、全選和刪除；離開這一頁就收起來）
 const dateLinks = (dates, fn, max) => [dates.slice(0, max).map((d, i, a) => h('span', { class: 'nowrap' }, h('button', { type: 'button', class: 'date-link', onclick: () => fn(d) }, fmtDate(d)), i < a.length - 1 ? $t('、') : '')).flatMap(x => [x, h('wbr')]), dates.length > max ? $t(' 等 {dates} 天', { dates: dates.length }) : ''];
 /* 一份課表（或其中一次訓練）的日子：接下來排在哪幾天（點了到訓練計劃的那一天）、哪幾天做過（點了到那一天的紀錄） */
-function planDayLine(plan, se) {
+function planDayLine(plan, se, names = true) {   // names：要不要列出給了哪些學生（課表那一頁上面有自己的一塊，就不重複）
   const today = ymd(), next = planDates(plan, se).map(x => x.date).filter(d => d >= today);
   const did = [...new Set(planDoneLogs(plan, se).map(l => l.date))];   // 由新到舊
-  return h('div', { class: 'plan-days' },
-    h('span', null, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子')),
-    h('span', null, did.length ? [$t('做過 '), dateLinks(did, goRecord, 6)] : $t('還沒做過')));
+  /* 給了學生的：寫學生的名字和他排在哪一天；自己沒有排、沒有做過就不寫（本來指派完還寫「還沒排日子」，有人又回去看是不是沒排到） */
+  return givenSpot(h('div', { class: 'plan-days' }), function () {
+    const gv = givenTo(plan), k = se ? plan.sessions.indexOf(se) : null;
+    setKids(this.el, next.length || !gv.length ? h('span', null, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子')) : null,
+      names ? givenLine(gv, k) : null, did.length || !gv.length ? h('span', null, did.length ? [$t('做過 '), dateLinks(did, goRecord, 6)] : $t('還沒做過')) : null);
+  });
 }
 /* 新課表加進來之後：是從某一天過來選課表的，就直接排到那一天；不是的話到那份課表的頁面 */
 async function afterPlanAdded(plan, msg, { edit = false } = {}) {
-  const d = pickDate;
+  const d = pickDate, u = pickFor; pickFor = null;
+  if (u && myStudents().some(p => p.uid === u)) {   // 給學生的：不要排進自己的日曆（新手測試裡有 3 位把學生的課表留在自己的日曆上，之後改的都是自己的）
+    planFor.set(plan.id, { uid: u, date: d }); toast(msg);
+    if (edit) location.hash = `#/plan/${plan.id}/edit`; else goThen('#/plan/' + plan.id, () => giveTo(plan));
+    return;
+  }
   if (d && plan.sessions.length) {
     await assignTraining(d, plan, sessFor(plan, d) || plan.sessions[0]);
     toast($t('{msg}，排在 {date}', { msg, date: fmtDate(d) }));
@@ -15751,21 +15904,24 @@ function aiPlanCard(plan) {
    opt.date：從某一天過來的（課表頁「幫 X 選課表」），沒給就照課表頁現在的 pickDate */
 function openAddPlan(opt = {}) {
   const day = opt.date !== undefined ? opt.date : pickDate;
-  const title = day ? $t('新增課表，排在 {date}', { date: fmtDate(day) }) : $t('新增課表');
-  let m = null;
-  const pick = fn => () => { m.close(); fn(); };
+  /* 有教學生的：先選排給誰。給學生的就不排進自己的日曆，做好了直接指派給那一位 */
+  let m = null, whom = null; pickFor = null;
+  const whoEl = whoField($t('排給誰'), myStudents(), u => { whom = u; tryRow.hidden = !!u; setTitle(titleOf()); });
+  const titleOf = () => { const nm = whom ? personName(whom) : ''; return nm ? (day ? $t('幫{name}新增課表，排在 {date}', { name: nm, date: fmtDate(day) }) : $t('幫{name}新增課表', { name: nm })) : day ? $t('新增課表，排在 {date}', { date: fmtDate(day) }) : $t('新增課表'); };
+  const pick = fn => () => { pickFor = whom; m.close(); fn(); };
   const way = (t, ...btns) => h('div', { class: 'way-row' }, h('strong', { class: 'grow' }, t), eqFit(h('div', { class: 'row' }, btns)));
   /* 最上面三個一樣大的：手上有課表、請 AI 排（複製提示詞、貼回覆，不用連接）、自己加動作 */
   const big = (ic, t, fn) => h('button', { class: 'add-way', type: 'button', ...(ic === 'paste' ? { 'data-focus': '' } : {}), onclick: pick(fn) }, icon(ic, 30, 2.2), h('b', null, t));
   const top3 = h('div', { class: 'add-ways' }, big('paste', $t('貼上我的課表'), () => openImportDialog()), big('spark', $t('請 AI 排'), openPromptDialog), big('plus', $t('自己加動作'), openNewPlan));
   const linkRow = CLOUD_OK ? way($t('讓 AI 直接存進來'), B('btn-line', $t('連接 AI'), () => { showSec(); })) : null;
+  const tryRow = way($t('先試一個動作'), B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(day))));   // 自己先試一下的：選了學生就不列
   const ways = h('div', { class: 'ways' }, [
     doneDays(1).length ? way($t('照做過的一天'), B('btn-line', $t('選一天'), pick(() => openFromDay(day)))) : null,
-    way($t('先試一個動作'), B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(day)))),
+    tryRow,
     linkRow,
     way($t('請自己電腦上的 AI 排'), B('btn-line', $t('自己電腦上的 AI'), pick(openAiPlan)))]);
   if (!CLOUD_OK) {   // 沒有雲端（直接打開檔案的那一版）：連接器用不了，照舊只有幾種方式
-    m = openModal({ title, body: h('div', null, top3, h('div', { class: 'aip-other' }, h('h3', null, $t('其他方式')), ways)), actions: [B('btn-line btn-lg', $t('關閉'), () => m.close())] });
+    m = openModal({ title: titleOf(), body: h('div', null, top3, h('div', { class: 'aip-other' }, h('h3', null, $t('其他方式')), ways)), actions: [B('btn-line btn-lg', $t('關閉'), () => m.close())] });
     m.el.querySelector('.modal-head h2').after(qhelp('plans'));
     eqFit(m.foot);
     return m;
@@ -15832,7 +15988,7 @@ function openAddPlan(opt = {}) {
     const gaps = gapsShown(plan, id => S.exercises.get(id));
     const fix = () => {
       const say = $t('「{title}」還缺：{1}。請補上之後，用同一個名稱和同一週再存一次。', { title: plan.title, 1: gaps.map(g => $t('{label}（{text}）', { label: $c(g.label), text: $c(g.text) })).join($t('；')) });
-      app = a; setTitle(title); setKids(body, wrap, top3, other); send((a.at || '') + say); setKids(m.foot, closeBtn); eqFit(m.foot);
+      app = a; setTitle(titleOf()); setKids(body, whoEl, wrap, top3, other); send((a.at || '') + say); setKids(m.foot, closeBtn); eqFit(m.foot);
     };
     setTitle($t('{who} 排好了', { who }));
     setKids(body, h('div', { class: 'aip-arrive' },
@@ -15841,7 +15997,8 @@ function openAddPlan(opt = {}) {
         h('ul', null, gaps.map(g => h('li', null, h('b', null, $c(g.label)), h('span', null, $c(g.text)))))) : null,
       aiPlanCard(plan), riskLine()));
     const again = () => { if (mode === 'arrived' && S.plans.has(plan.id)) showArrived(S.plans.get(plan.id)); };
-    setKids(m.foot, B('btn-line btn-lg', aiDates(plan).length ? $t('改日期') : $t('排到日期'), () => openAssign(plan, null, again)),
+    if (whom) planFor.set(plan.id, { uid: whom, date: day });
+    setKids(m.foot, whom ? B('btn-line btn-lg', $t('指派給{name}', { name: personName(whom) }), () => giveTo(plan)) : B('btn-line btn-lg', aiDates(plan).length ? $t('改日期') : $t('排到日期'), () => openAssign(plan, null, again)),
       h('a', { class: 'btn btn-line btn-lg', href: '#/plan/' + plan.id, onclick: () => m.close() }, $t('看課表')),
       h('span', { class: 'grow' }), B('btn-primary btn-lg', $t('好了'), () => m.close()));
     eqFit(m.foot);
@@ -15858,8 +16015,8 @@ function openAddPlan(opt = {}) {
   const showSec = () => { wrap.hidden = false; linkRow.hidden = true; m.body.scrollTop = 0; const b = sec.querySelector('button'); if (b) b.focus({ preventScroll: true }); };
   const canSec = () => { const on = aiLinked().size > 0 || !!opt.link; wrap.hidden = !on; linkRow.hidden = on; };
   canSec();
-  setKids(body, wrap, top3, other);
-  m = openModal({ title, wide: true, body, actions: [closeBtn],
+  setKids(body, whoEl, wrap, top3, other);
+  m = openModal({ title: titleOf(), wide: true, body, actions: [closeBtn],
     onClose: () => { quiet(); mode = null; if ((got || base) && cloudCanPaint()) refresh(); } });
   m.el.classList.add('aip-dlg');
   m.el.querySelector('.modal-head h2').after(qhelp('plans'));
@@ -15944,6 +16101,9 @@ const planDoneLogs = (plan, se) => [...S.logs.values()].filter(l => l.planId ===
 
 /* 編輯課表那一列的「3 組 × 10 下・7.5 公斤」：看得到的數字直接打。算幾下還是幾秒、每邊、休息、提醒，還是按「調整」。
    新手測試裡教練自己排三個動作要 22 到 29 步，其中 9 步是一個一個打開「調整」、改兩個數字、儲存 */
+/* 用重量的動作（啞鈴、槓鈴、壺鈴、機械…）：看動作庫的器材，自己寫的動作看器材和名稱 */
+const LOAD_EQ = new Set(['dumbbell', 'barbell', 'e-z curl bar', 'kettlebells', 'cable', 'machine', 'medicine ball']), LOAD_RE = /啞鈴|槓鈴|槓片|壺鈴|滑輪|機械|藥球|沙袋|dumbbell|barbell|kettlebell|cable|machine|ダンベル|バーベル|ケトルベル|ケーブル|マシン/i;
+const usesLoad = id => { const e = S.exercises.get(id), c = e && catOf(e); return !!e && (c ? LOAD_EQ.has(c.eq) : false) || !!e && LOAD_RE.test(`${e.equipment || ''} ${e.name}`); };
 function rxBoxes(it, nm, put) {
   const timed = it.durationSec != null, L = what => $t('「{nm}」的{what}', { nm, what });
   const box = o => Stepper({ min: 1, bare: true, ...o });
@@ -15952,7 +16112,7 @@ function rxBoxes(it, nm, put) {
     h('span', { class: 'rx-g' }, h('span', null, '×'), it.perSide ? h('span', null, $t('每邊')) : null,
       timed ? box({ value: it.durationSec, max: 3600, unit: $t('秒'), time: true, label: L(minUnit() ? $t('時間') : $t('秒數')), onChange: v => put({ durationSec: Math.round(v) }) })
         : box({ value: it.reps, max: 500, unit: $t('下'), label: L($t('下數')), onChange: v => put({ reps: Math.round(v) }) })),
-    it.weightKg ? box({ value: wFromKg(it.weightKg), min: 0, max: wLb() ? 1100 : 500, unit: wUnitText(), label: L($t('重量')), onChange: v => put({ weightKg: wToKg(v) }) }) : null);
+    it.weightKg || usesLoad(it.exerciseId) ? box({ value: wFromKg(it.weightKg || 0), min: 0, max: wLb() ? 1100 : 500, blank: true, unit: wUnitText(), label: L($t('重量')), onChange: v => put({ weightKg: wToKg(v) || null }) }) : null);
 }
 /* 一個動作在課表裡的組數、下數或秒數、重量、休息和提醒。按儲存時把新的內容交給 onSave */
 function openItemEdit(it, onSave, { onSwap } = {}) {
@@ -15967,7 +16127,7 @@ function openItemEdit(it, onSave, { onSwap } = {}) {
   function draw() {
     const durL = $t('{0}每組{1}', { 0: d.perSide ? $t('每邊') : '', 1: minUnit() ? $t('時間') : $t('秒數') });
     setKids(body,
-      onSwap ? h('div', { class: 'row', style: 'margin-bottom:.4rem' }, B('btn-line', $t('換動作'), () => { m.close(); onSwap(); })) : null,
+      onSwap ? h('div', { class: 'row', style: 'margin-bottom:.4rem' }, B('btn-line', $t('換動作'), async () => { if (!same()) await save(); done = true; m.close(); onSwap(); })) : null,
       line($t('怎麼算'), Seg([['reps', $t('算幾下')], ['time', minUnit() ? $t('算時間') : $t('算幾秒')]], timed ? 'time' : 'reps', v => { timed = v === 'time'; draw(); })),
       line($t('組數'), Stepper({ value: d.sets, min: 1, max: 20, unit: $t('組'), onChange: v => { d.sets = Math.round(v); } })),
       timed ? line(durL, Stepper({ value: d.durationSec, step: 5, min: 1, max: 3600, unit: $t('秒'), time: true, label: durL, onChange: v => { d.durationSec = Math.round(v); } }))
@@ -15977,12 +16137,19 @@ function openItemEdit(it, onSave, { onSwap } = {}) {
       line($t('組間休息'), Stepper({ value: d.restSec, step: 15, min: 0, max: 900, unit: $t('秒'), time: true, label: $t('組間休息'), onChange: v => { d.restSec = Math.round(v); } })),
       h('div', { class: 'field', style: 'margin-top:.6rem' }, h('label', null, $t('本週提醒')), note));
   }
+  /* 按 ✕ 關掉、改過還沒存的：問要不要存。按上一頁離開的來不及問，直接存。
+     新手測試裡有人填了 3 公斤、找不到「儲存」就按 ✕，以為存好了，學生收到的那一份沒有重量 */
+  const out = () => ({ ...d, reps: timed ? null : d.reps, durationSec: timed ? d.durationSec : null, perSide: !!d.perSide, note: note.value.trim() }), was = JSON.stringify(out()), at = location.hash;
+  let done = false;
+  const same = () => JSON.stringify(out()) === was, save = async () => { done = true; await onSave(out()); };
   const m = openModal({
     title: $t('調整｜{exerciseId}', { exerciseId: exName(it.exerciseId) }), body,
-    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('儲存'), async () => {
-      await onSave({ ...d, reps: timed ? null : d.reps, durationSec: timed ? d.durationSec : null, perSide: !!d.perSide, note: note.value.trim() });
-      m.close();
-    })],
+    actions: [B('btn-line btn-lg', $t('取消'), () => { done = true; m.close(); }), B('btn-primary btn-lg', $t('儲存'), async () => { await save(); m.close(); })],
+    onClose: async () => {
+      if (done || same()) return;
+      if (location.hash !== at) { await save(); toast($t('已儲存')); }
+      else if (await confirmDialog({ title: $t('剛剛改的要存嗎？'), message: exName(it.exerciseId), okText: $t('儲存'), cancelText: $t('不要存') })) await save();
+    },
   });
   draw();
 }
@@ -16289,7 +16456,7 @@ function openNewPlan() {
   const src = h('div');
   const drawSrc = () => setKids(src, mode === 'copy' ? F($t('複製哪一份'), from) : null);
   const m = openModal({
-    title: pickDate ? $t('手動新增課表，排在 {date}', { date: fmtDate(pickDate) }) : $t('手動新增課表'),
+    title: pickFor ? (pickDate ? $t('幫{name}新增課表，排在 {date}', { name: personName(pickFor), date: fmtDate(pickDate) }) : $t('幫{name}新增課表', { name: personName(pickFor) })) : pickDate ? $t('手動新增課表，排在 {date}', { date: fmtDate(pickDate) }) : $t('手動新增課表'),
     body: h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week.el),
       plans.length ? F($t('內容'), eqFit(Seg([['blank', $t('空白，自己加動作')], ['copy', $t('複製現有的課表')]], mode, v => { mode = v; drawSrc(); }))) : null, src),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('建立，開始排動作'), async () => {
@@ -16309,11 +16476,12 @@ function openNewPlan() {
 function viewPlan(root, id) {
   const plan = S.plans.get(id);
   if (!plan) { addKids(root, notFound($t('找不到這份課表。'))); return; }
+  const to = planTo(plan);   // 正在幫哪一位學生做的
   const same = sessionsSame(plan), today = ymd(), pend = isYmd(plan.pendingDate) && plan.pendingDate >= today ? plan.pendingDate : null;
   addKids(root, h('div', { class: 'page-head ph-stack' },
-    h('div', null, h('h1', null, plan.title), planFromBadge(plan) || planByBadge(plan) ? h('div', { class: 'row' }, planFromBadge(plan), planByBadge(plan)) : null, plan.sessions.length > 1 ? planDayLine(plan) : null),   // 只有一次訓練：下面那一格就寫了
+    h('div', null, h('h1', null, plan.title), planFromBadge(plan) || planByBadge(plan) ? h('div', { class: 'row' }, planFromBadge(plan), planByBadge(plan)) : null, plan.sessions.length > 1 ? planDayLine(plan, null, false) : null),   // 只有一次訓練：下面那一格就寫了
     h('div', { class: 'row ph-act' },
-      coachRooms().length && plan.sessions.length ? B('btn-primary', $t('指派給學生'), () => openAssignRoom(plan), { 'data-asg': '' }) : null,
+      coachRooms().length && plan.sessions.length ? B('btn-primary', to ? $t('指派給{name}', { name: to.name }) : $t('指派給學生'), () => { if (to) giveTo(plan); else openAssignRoom(plan); }, { 'data-asg': '' }) : null,
       eqFit(h('div', { class: 'row' }, h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), $t('編輯課表')),
         B('btn-line', $t('匯出課表檔'), () => downloadBlob(jsonBlob(planToJson(plan)), $t('課表_{weekOf}.json', { weekOf: plan.weekOf }))))),
       B('btn-ghost danger', $t('刪除課表'), async () => {
@@ -16325,14 +16493,20 @@ function viewPlan(root, id) {
   if (plan.aiDraft) addKids(root, h('div', { class: 'banner' },
     h('div', null, h('strong', null, $t('AI 排的草稿，請先看過'))),
     h('div', { class: 'row' }, h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, $t('去修改')),
-      B('btn-primary', pend ? $t('我看過了，排到 {date}', { date: fmtDate(pend) }) : $t('我看過了'), async () => {
+      B('btn-primary', to ? $t('我看過了，指派給{name}', { name: to.name }) : pend ? $t('我看過了，排到 {date}', { date: fmtDate(pend) }) : $t('我看過了'), async () => {
         delete plan.aiDraft; delete plan.pendingDate; await persist('plans', plan);
+        if (to) { refresh(); giveTo(plan); return; }
         if (pend && plan.sessions.length) { const se = sessFor(plan, pend) || plan.sessions[0]; await assignTraining(pend, plan, se); toast($t('{date} 排好了：{title}', { date: fmtDate(pend), title: seName(plan, se) })); goDay(pend); }
         else { toast($t('好了，可以排到日期了')); refresh(); }
       }))));
+  if (coachRooms().length) addKids(root, givenSpot(h('div', { class: 'card gv-card', hidden: true }), function () {   // 給了哪些學生；教練改過、學生那邊還是舊的，就有一顆「換成新的」
+    const rows = givenTo(plan); this.el.hidden = !rows.length;
+    setKids(this.el, h('h2', null, $t('學生')), h('div', null, rows.map(x => { const go = x.old ? B('btn-primary btn-sm', $t('換成新的'), async () => { go.disabled = true; if (!await giveNew(plan, [x])) go.disabled = false; }) : null;
+      return h('div', { class: 'assign-row' }, h('span', { class: 'grow gv' }, h('b', null, x.name), h('span', null, givenDays(x)), x.old ? h('span', { class: 'badge warn' }, $t('還是舊的')) : x.sent ? h('span', { class: 'badge blue' }, $t('已送出')) : null), go); })));
+  }));
   const dayRow = se => h('div', { class: 'day-row' },
     h('span', { class: 'chip' + (se.day ? '' : ' gray') }, se.day ? dayName(se.day) : $t('不固定星期幾')),
-    h('div', { class: 'grow' }, h('strong', null, se.title), planDayLine(plan, se)),
+    h('div', { class: 'grow' }, h('strong', null, se.title), planDayLine(plan, se, plan.sessions.length > 1)),
     eqFit(h('div', { class: 'row day-act' }, B('btn-line', $t('排到日期'), () => openAssign(plan, se, refresh)),
       Array.isArray(se.steps) ? null : B('btn-line', $t('新增為訓練紀錄'), () => openPastLog({ plan, se, onDone: refresh })),   // 耐力課：做完了是記成活動（手錶、匯入或那一天按「記成做完了」），不用補記、不用照著練
       Array.isArray(se.steps) ? null : !se.items.length ? h('a', { class: 'btn btn-primary', href: `#/plan/${plan.id}/edit` }, $t('去加動作'))   // 還沒有動作：按了沒用的「開始訓練」換成「去加動作」（首頁也是這樣）
@@ -16411,7 +16585,20 @@ function viewPlanEdit(root, id) {
   const gaps = gapsBox(at => goGap(at)), notes = h('textarea', { class: 'input', 'aria-label': $t('整週的提醒'), oninput: () => drawGaps(), onchange: async () => { plan.notes = notes.value.trim(); await save(); toast($t('已儲存')); } });
   /* 還缺什麼：每存一次就重算；整週的提醒邊打字邊算（還沒存的字也算進去） */
   const drawGaps = () => gaps.draw(gapsShown({ ...plan, notes: notes.value }, id => S.exercises.get(id)));
-  const save = async () => { await persist('plans', plan); drawGaps(); };
+  const save = async () => { await persist('plans', plan); drawGaps(); gvEl.draw(); };
+  /* 給了學生的：標題下面寫給了誰、他排在哪一天，改了就多一個「還是舊的」；按「改好了」問要不要換成新的 */
+  const mark0 = planMark(plan), gv = () => givenTo(plan, mark0), gvEl = { el: h('div', { class: 'plan-days' }), draw() { const r = gv(); this.el.hidden = !r.length; setKids(this.el, givenLine(r)); } };
+  givenSpot(gvEl.el, () => gvEl.draw());
+  const leave = async e => {
+    if (planTo(plan)) { if (!plan.sessions.some(se => se.items.length || (se.steps && se.steps.length))) return; e.preventDefault(); goThen('#/plan/' + plan.id, () => giveTo(plan)); return; }
+    if (planMark(plan) === mark0 || !myStudents().length) return;
+    e.preventDefault();
+    if (myStudents().some(p => !(cloud.planPeek && cloud.planPeek.get(p.uid)))) await Promise.race([givenLoad(), new Promise(r => setTimeout(r, 2000))]);
+    const old = gv().filter(x => x.old);
+    if (old.length) await askGiveNew(plan, old);
+    location.hash = '#/plan/' + plan.id;
+  };
+  const doneBtn = () => { const to = planTo(plan); return h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id, onclick: leave }, to ? $t('改好了，指派給{name}', { name: to.name }) : $t('改好了')); };
   const F = (label, node, hint) => h('div', { class: 'field' }, h('label', null, label), node, hint ? h('div', { class: 'muted small' }, hint) : null);
   const title = h('input', { class: 'input', type: 'text', value: plan.title, 'aria-label': $t('課表名稱'), onchange: async () => {
     const v = title.value.trim();
@@ -16451,14 +16638,14 @@ function viewPlanEdit(root, id) {
            也有教練選了「平常星期二」（那天就是星期二），以為學生今天就看得到。所以選了星期幾、還沒排的，按鈕直接寫排到哪一天 */
         const when = h('div', { class: 'sess-when' }), coming = () => planDates(plan, se).map(x => x.date).filter(d => d >= ymd());
         const drawWhen = () => {
-          const next = coming();
-          setKids(when, B('btn-line btn-sm', se.day && !next.length ? $t('排到 {date}', { date: fmtDate(nextFreeDay(se)) }) : $t('排到日期'), () => openAssign(plan, se, drawSessions)),
-            h('span', { class: 'muted' }, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子')));
+          const next = coming(), given = gv();
+          setKids(when, B('btn-line btn-sm', se.day && !next.length && !given.length ? $t('排到 {date}', { date: fmtDate(nextFreeDay(se)) }) : $t('排到日期'), () => openAssign(plan, se, drawSessions)),
+            next.length || !given.length ? h('span', { class: 'muted' }, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子')) : null, givenLine(given, plan.sessions.indexOf(se)));
         };
         const day = h('select', { class: 'input', 'data-day': si, onchange: async () => { se.day = day.value; await save(); drawWhen();
           toast(!se.day ? $t('已儲存：「{title}」不固定星期幾', { title: se.title }) : coming().length ? $t('已儲存：「{title}」平常{day}練', { title: se.title, day: dayName(se.day) }) : $t('已儲存：「{title}」平常{day}練，日子還沒排', { title: se.title, day: dayName(se.day) })); } },
           h('option', { value: '' }, $t('不固定')), DAY_KEYS.map(k => h('option', { value: k }, dayName(k))));
-        day.value = se.day || ''; drawWhen();
+        day.value = se.day || ''; givenSpot(when, drawWhen);
         return h('div', { class: 'sess-row' }, F($t('第 {0} 次訓練的名稱', { 0: si + 1 }), name), F($t('平常星期幾'), day),
           many ? B('btn-ghost danger', $t('刪除'), async () => {
             if (!await confirmDialog({ title: $t('刪除「{title}」這一次訓練？', { title: se.title }), message: $t('課表裡會少掉這一次訓練。\n已經做過的紀錄和影片筆記都會保留。'), okText: $t('刪除'), danger: true })) return;
@@ -16525,13 +16712,13 @@ function viewPlanEdit(root, id) {
   }
 
   addKids(root, h('div', { class: 'page-head ph-stack' },
-    h('div', null, h('h1', null, $t('編輯課表')), nameEl),
-    h('div', { class: 'row' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id }, $t('改好了')))),
+    h('div', null, h('h1', null, $t('編輯課表')), nameEl, gvEl.el),
+    h('div', { class: 'row' }, doneBtn())),
     gaps.box, itemsBox,   // 動作排最前面：來這一頁多半是要換動作、改組數（新手測試裡每一次都要捲兩三下才看得到動作）
     h('div', { class: 'card', style: 'margin-top:1.1rem' }, h('h2', null, $t('訓練日')), sessBox),
     h('div', { class: 'card', style: 'margin-top:1.1rem' }, h('h2', null, $t('基本資料')),
       h('div', { class: 'stack' }, F($t('課表名稱'), title), F($t('哪一週的課表'), week.el), F($t('整週的提醒'), notes))),
-    h('div', { class: 'row pe-end' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/plan/' + plan.id }, $t('改好了'))));   // 加完動作人在下面，上面那一顆看不到
+    h('div', { class: 'row pe-end' }, doneBtn()));   // 加完動作人在下面，上面那一顆看不到
   drawSessions(); drawItems(); drawGaps();
   if (planEditAdd === plan.id) {
     planEditAdd = null;
@@ -21623,7 +21810,7 @@ function route(keepScroll) {
   if (viewCleanup) { try { viewCleanup(); } catch (e) { console.error(e); } viewCleanup = null; }
   hideTip(); vcStop();
   while (modalStack.length) modalStack[modalStack.length - 1].close();
-  pickDate = null;
+  pickDate = pickFor = null; givenSpots.clear();
   const main = $('#main');
   setKids(main);
   document.body.classList.remove('in-train', 'rest-mode', 'landing');

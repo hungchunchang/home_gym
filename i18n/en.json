@@ -2427,5 +2427,20 @@
  "「{nm}」的{what}": "{what} for \"{nm}\"",
  "組間休息 {time}": "Rest {time} between sets",
  "排到 {date}": "Schedule on {date}",
- "已儲存：「{title}」平常{day}練，日子還沒排": "Saved: \"{title}\" is usually on {day}. No date set yet"
+ "已儲存：「{title}」平常{day}練，日子還沒排": "Saved: \"{title}\" is usually on {day}. No date set yet",
+ "{names}的「{title}」換成新的了": "{names} now has the new “{title}”",
+ "給了 {n} 位學生": "Given to {n} students",
+ "還是舊的": "Old version",
+ "換成新的": "Give the new version",
+ "{name}那邊還是舊的": "{name} still has the old version",
+ "學生那邊還是舊的": "Your students still have the old version",
+ "先不要": "Not now",
+ "已送出": "Sent",
+ "剛剛改的要存嗎？": "Save your changes?",
+ "不要存": "Don't save",
+ "幫{name}新增課表": "New plan for {name}",
+ "幫{name}新增課表，排在 {date}": "New plan for {name}, {date}",
+ "指派給{name}": "Assign to {name}",
+ "我看過了，指派給{name}": "Looks good, assign to {name}",
+ "改好了，指派給{name}": "Done, assign to {name}"
 }

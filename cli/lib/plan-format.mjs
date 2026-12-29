@@ -377,6 +377,13 @@ function planToJson(plan) {
   };
 }
 /* </page:planToJson> */
+/* <page:planMark> */
+const asgHash = t => { let a = 0, b = 0; for (let i = 0; i < t.length; i++) { a = (a * 31 + t.charCodeAt(i)) | 0; b = (b * 131 + t.charCodeAt(t.length - 1 - i)) | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+/* 一份課表內容的記號（名稱、提醒、每一次訓練的動作和數字）。指派的時候跟著送，學生那一份記著（from.sig）；教練之後改了自己這一份，記號就不一樣，看得出學生那邊還是舊的。
+   動作照名稱算：兩邊動作庫的代號不一樣。cli/lib/plan-format.mjs 抄過去 */
+const planMark = p => asgHash(JSON.stringify([p.title, p.notes || '', p.sessions.map(se => [se.title, se.day || '', Array.isArray(se.steps) ? [se.sport || '', se.steps]
+  : se.items.map(i => [(S.exercises.get(i.exerciseId) || { name: i.exerciseId }).name, i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0, i.restSec, i.note || ''])])]));
+/* </page:planMark> */
 /* <page:estMinutes> */
 function estMinutes(sess) {
   if (Array.isArray(sess.steps)) { const t = stepsTotal(sess.steps).sec; return t ? Math.max(1, Math.round(t / 60)) : 0; }   // 耐力課：照步驟寫的時間加起來（只寫距離的不算）
@@ -529,6 +536,11 @@ function planToJsonWith(plan, exercises) {
   S.exercises = toMap(exercises);
   try { return planToJson(plan); } finally { clear(); }
 }
+/* 一份課表內容的記號：教練指派的時候跟著送，之後改了課表，網頁看得出學生那邊還是舊的 */
+function planMarkWith(plan, exercises) {
+  S.exercises = toMap(exercises);
+  try { return planMark(plan); } finally { clear(); }
+}
 
 /* 紀錄的名稱：沒有課表的（Garmin 匯入的）是「活動名稱（Garmin）」（跟網頁的 logTitle 一樣） */
 const logTitle = l => !l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? `${l.planTitle}（${l.sessionTitle}）` : l.sessionTitle;
@@ -585,7 +597,7 @@ function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date(
 }
 
 export {
-  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, planGapsWith as planGaps, logText, promptText,
+  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, planMarkWith as planMark, planGapsWith as planGaps, logText, promptText,
   // 順便給指令列工具用的小工具（都是網頁那一份）
   DAYS, ymd, parseYmd, isYmd, mondayOf, addDays, sessFor, rxText, setsText, logHasWork,
   // YouTube 的網址（示範影片、跟著影片做）
