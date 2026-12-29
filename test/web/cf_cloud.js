@@ -69,7 +69,7 @@ const HELP = () => {
   check('C1d settings show the account, the name others see, when the records were last synced, and a sign-out button', /an@example\.com/.test(set.text) && set.name === '小安' && /^\d{4}\/\d+\/\d+ /.test(set.sync) && set.btns.join('|') === '登出', set);
   await A.shot(path.join(OUT, 'cloud-settings-in-1728.png'));
   const chipIn = await A.ev(async () => { const d = document.querySelector('#acct-d'); const a = { text: d.textContent, out: d.classList.contains('out') }; d.click(); const m = await __modal(); a.modal = m ? m.textContent : null; a.btns = m ? [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) : []; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return a; });
-  check('C1e after signing in the top-right button shows my name; clicking it shows which account this is, with "settings" and "sign out"', chipIn.text === '小安' && !chipIn.out && /小安/.test(chipIn.modal) && /an@example\.com/.test(chipIn.modal) && chipIn.btns.join('|') === '設定|登出', chipIn);
+  check('C1e after signing in the top-right button shows my name; clicking it shows which account this is, with "community", "settings" and "sign out"', chipIn.text === '小安' && !chipIn.out && /小安/.test(chipIn.modal) && /an@example\.com/.test(chipIn.modal) && chipIn.btns.join('|') === '社群|設定|登出', chipIn);
 
   // ---------- C2 不在家人名單裡的人：家人名單不再擋人（能不能登入只看 Google 登入），他是一般的使用者 ----------
   await B.ev(async t => { const plan = await commitPlanImport(validatePlan(samplePlan())); await assignComingWeek(plan); await __t.frames(); await addPastLog(plan, plan.sessions[0], t); await addPastLog(plan, plan.sessions[0], ymd(addDays(new Date(), -1))); }, TODAY);

@@ -108,8 +108,8 @@ const STATE = () => ({ LANG, html: document.documentElement.lang, saved: localSt
   /* ---------- 設定：語言與單位 ---------- */
   await P.ev(() => __settings());
   let card = await P.ev(() => __card());
-  check('S1 settings start with 「語言與單位」 (before 顯示與提示): 語言 繁體中文 / English / 日本語 (each written in its own language) and 重量單位 公斤 / 磅, set to 繁體中文 and 公斤',
-    card.first && same(card.h2, ['語言與單位', '顯示與提示']) && same(card.labels, ['語言', '重量單位']) && same(card.segs, [['繁體中文*', 'English', '日本語'], ['公斤*', '磅']]) && same(card.langs, ['zh-Hant', 'en', 'ja']), card);
+  check('S1 settings start with 「語言與單位」, then 「帳號」: 語言 繁體中文 / English / 日本語 (each written in its own language) and 重量單位 公斤 / 磅, set to 繁體中文 and 公斤',
+    card.first && same(card.h2, ['語言與單位', '帳號']) && same(card.labels, ['語言', '重量單位']) && same(card.segs, [['繁體中文*', 'English', '日本語'], ['公斤*', '磅']]) && same(card.langs, ['zh-Hant', 'en', 'ja']), card);
   const sync = await P.ev(() => [SYNC_SETTINGS.includes('lang'), SYNC_SETTINGS.includes('wUnit'), DEFAULT_SETTINGS.lang, DEFAULT_SETTINGS.wUnit]);
   check('S2 language and weight unit follow the account (in the synced settings); by default no language is chosen (the browser decides) and the unit is 公斤', same(sync, [true, true, null, 'kg']), sync);
 
