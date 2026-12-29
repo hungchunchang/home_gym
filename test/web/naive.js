@@ -1,6 +1,7 @@
 // 新手測試找到的地方（12-23）：貼一行一個動作的課表就讀得進來、空白課表真的是空白、挑動作先列最像的、換動作、
 // 手機的大按鈕一直在畫面最下面、訓練畫面看得到「暫停或結束」、提早結束寫「今天做了 N 組」、完成頁改得到、改了寫「已儲存」。
 // 第二輪（12-28）：換動作先列相近的、新的空白課表直接開挑動作的清單、首頁的「直接開始」是按鈕、一個動作做完那一頁有「結束訓練」。
+// 第九批（12-29）：首頁那一排七天，每一格的日期都是一行。
 // 重測之後（12-28）：換動作一樣像的先列簡單的、編輯課表動作排最前面、完成頁的四個數字一排、「錄心得」。
 // 只開本機的網頁（沒有登入、沒有後端）；課表是編的；瀏覽器是靜音的無頭 Chrome。
 //   node test/web/naive.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡
@@ -146,6 +147,16 @@ const LINE_PLAN = '陳美 週二週五 居家\n1. 椅子坐站 3組x10下 休60�
     await __t.go('#/'); await __t.frames(2); const b = document.querySelector('.home .banner'); return { fin, home: b && b.textContent }; });
   check('F1 a workout done without a plan can be saved as a plan from the finish page and from the home page', /存成課表/.test(r.fin) && /今天做了 1 組/.test(r.home || '') && /存成課表/.test(r.home || ''), r);
   await P.shot(path.join(OUT, 'home-free-390.png'));
+  /* ---------- W 首頁那一排七天：每一格的日期都是一行（1280 寬時「今天・12/29」以前會變兩行，整排變高） ---------- */
+  const weeks = await Promise.all(['zh', 'en', 'ja'].map(async lang => {
+    const G = await open(path.join(SITE_DIR, '運動筆記.html') + '?lang=' + lang, 'naivewk' + lang, { plans: 0 }); const out = [];
+    await G.ev(async () => { await commitPlanImport(validatePlan(textPlan('腿和核心\n週二\n1. 徒手深蹲 3組x10下').raw)); const p = [...S.plans.values()][0]; await assignTraining(ymd(), p, p.sessions[0]); await __t.go('#/'); });
+    for (const w of [900, 1024, 1180, 1280, 1366, 1728]) { await G.size(w, 900); out.push(await G.ev(async w => { await __t.frames(2); const bs = [...document.querySelectorAll('.wk-btn')], ds = bs.map(b => b.querySelector('.d')), line = d => parseFloat(getComputedStyle(d).fontSize) * 1.9;
+      return { w, n: bs.length, tall: ds.filter(d => d.getBoundingClientRect().height > line(d)).map(d => d.textContent), cut: ds.filter(d => { const r = document.createRange(); r.selectNodeContents(d); return r.getBoundingClientRect().right > d.parentElement.getBoundingClientRect().right - 2; }).map(d => d.textContent), small: ds.some(d => parseFloat(getComputedStyle(d).fontSize) < 12.5) }; }, w)); }
+    const errs = G.errs.slice(); await G.close(); return { lang, out, errs };
+  }));
+  check('W1 the seven days on the home page: the date is one line in every box, not cut and not tiny, in the three languages from 900 to 1728 wide', weeks.every(x => x.errs.length === 0 && x.out.every(o => o.n === 7 && !o.tall.length && !o.cut.length && !o.small)), weeks);
+
   check('Z1 no errors on the page', P.errs.length === 0, P.errs);
   await P.close();
   console.log(`\n${pass} 項通過，${fail} 項沒過`);

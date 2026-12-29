@@ -42,8 +42,8 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   if (!port) throw new Error('Chrome 沒有開起來（' + chrome() + '）');
   const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page');
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
-  let seq = 0; const pend = new Map(); const errs = [];
-  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.text + ' ' + ((d.params.exceptionDetails.exception || {}).description || '').slice(0, 300)); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push('console.error: ' + d.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300)); };
+  let seq = 0; const pend = new Map(); const errs = [], subs = new Map();
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.text + ' ' + ((d.params.exceptionDetails.exception || {}).description || '').slice(0, 300)); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push('console.error: ' + d.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300)); else if (subs.has(d.method)) subs.get(d.method)(d.params); };
   const send = (method, params = {}) => new Promise(res => { const id = ++seq; pend.set(id, res); ws.send(JSON.stringify({ id, method, params })); });
   const ev = async (fn, ...a) => { const r = (await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(a)})`, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text); return r.result.value; };
   // 網頁靜下來就往下（最多等 cap 毫秒，跟以前固定等的一樣久）；網頁裡沒有 __idle（例如換到別的網站）就等滿。
@@ -97,6 +97,7 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   // 關完等 Chrome 真的結束了（最多 1 秒，還沒結束就砍掉），再刪掉暫時的設定檔
   const close = async () => { try { await Promise.race([send('Browser.close'), exited, sleep(3000)]); } catch (e) {} try { ws.close(); } catch (e) {} await Promise.race([exited, sleep(1000)]); try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(1000)]); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
   // inject：整頁換到別的地方再回來之後（例如登入），把 __t 這組小工具裝回去
-  return { ev, shot, close, errs, size, send, reload, inject };
+  // on：DevTools 的事件（錄示範短片用：Page.screencastFrame）
+  return { ev, shot, close, errs, size, send, reload, inject, on: (m, f) => subs.set(m, f) };
 }
 module.exports = { open, sleep, chrome };
