@@ -2060,6 +2060,7 @@ body.in-game { overflow: hidden; }
 .page-head + .soc-sec { margin-top: 0; }
 .soc-head { align-items: center; margin-bottom: .9rem; }
 .soc-head .btn { min-width: 12rem; }
+@media (max-width: 480px) { .soc-head .btn { min-width: 11rem; padding-inline: 1rem; } }
 .soc-head h2 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.5rem; font-weight: 800; }
 .soc-inv-n { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .fam-last { display: flex; gap: .6rem; align-items: baseline; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .98rem; }
@@ -3205,7 +3206,6 @@ en: {
 "加入": "Join",
 "已加入「{name}」": "Joined \"{name}\"",
 "＋ 開一個教室": "＋ Start a class",
-"還沒有教室": "No classes yet",
 "接受": "Accept",
 "已和{0}成為家人": "You and {0} are now family",
 "＋ 邀請家人": "＋ Invite family",
@@ -5560,7 +5560,6 @@ ja: {
 "加入": "参加",
 "已加入「{name}」": "「{name}」に参加しました",
 "＋ 開一個教室": "＋ 教室を作る",
-"還沒有教室": "まだ教室がありません",
 "接受": "受ける",
 "已和{0}成為家人": "{0}と家族になりました",
 "＋ 邀請家人": "＋ 家族を招待",
@@ -11388,7 +11387,7 @@ function viewSocial(root, jid) {
     h('div', { class: 'row' }, B('btn-primary', $t('加入'), () => roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))), B('btn-ghost', $t('不要'), () => roomDo(() => roomDecline(r))))));
   if (inv.length || rinv.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), inv, rinv));
   const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)),
-    rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有教室')));
+    rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有學生')));
   if (rooms.some(r => r.coach === meUid)) addKids(root, rsec, sec); else addKids(root, sec, rsec);   // 自己開了教室（教練）：教室放前面
   if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開（卡片照樣點得進去）
 }

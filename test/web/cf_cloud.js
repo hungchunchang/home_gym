@@ -64,7 +64,7 @@ const HELP = () => {
   check('C1b what was already on this device is uploaded: every record, plan and exercise, and the scheduled days', up.logs === local.logs && up.plans === local.plans && up.ex === local.ex && up.kv === (local.sched ? 1 : 0) && cl.dirty === 0, { up: { ...up, fam: undefined }, local });
   st = await A.ev(() => __fam());
   const wkDays = await A.ev(() => { const mon = mondayOf(new Date()); const w = new Set(Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i)))); return new Set([...S.logs.values()].filter(logHasWork).map(l => l.date).filter(d => w.has(d))).size; });
-  check('C1c the classroom page says there is no classroom yet, with no cards and no list of any kind', st.cards.length === 0 && st.h.includes('還沒有教室') && st.list.length === 0 && !st.h.some(x => /名單/.test(x)), st);
+  check('C1c the classroom page says there is no classroom yet, with no cards and no list of any kind', st.cards.length === 0 && st.h.includes('還沒有學生') && st.list.length === 0 && !st.h.some(x => /名單/.test(x)), st);
   set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { text: c.textContent, name: c.querySelector('input').value, sync: c.querySelector('#cloud-sync').textContent, btns: [...c.querySelectorAll('button')].map(b => b.textContent) }; });
   check('C1d settings show the account, the name others see, when the records were last synced, and a sign-out button', /an@example\.com/.test(set.text) && set.name === '小安' && /^\d{4}\/\d+\/\d+ /.test(set.sync) && set.btns.join('|') === '登出', set);
   await A.shot(path.join(OUT, 'cloud-settings-in-1728.png'));

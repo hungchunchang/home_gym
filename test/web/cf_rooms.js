@@ -62,7 +62,7 @@ const HELP = () => {
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   const uidA = await A.ev(() => cloud.user.uid);
   a = await A.ev(() => __rooms());
-  check('R1a signed in with no classroom yet: says so (no family either), offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有家人|還沒有教室' && a.headBtn === '＋ 邀請家人|＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
+  check('R1a signed in with no classroom yet: says so (no family either), offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有家人|還沒有學生' && a.headBtn === '＋ 邀請家人|＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
 
   // ---------- R2 開教室、邀請 ----------
   let m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, text: md.querySelector('.modal-body').textContent, btns: [...md.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), open: md.querySelector('input[type=checkbox]').checked, fields: [...md.querySelectorAll('.field')].map(f => f.querySelector('label').textContent + ':' + f.querySelector('input').type + ':' + f.querySelector('input').placeholder).join('|') };
@@ -137,7 +137,7 @@ const HELP = () => {
   a = await A.ev(() => __rooms()); let c = await C.ev(() => __rooms());
   den = await C.ev(u => __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), uidA);
   let sees2 = (await admin(`users/${uidA}/sees`)).map(d => d.id);
-  check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有家人|還沒有教室' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
+  check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有家人|還沒有學生' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
   m = await B.ev(async () => { await __rooms(); await __room('週六班'); await __t.click('退出教室'); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
   b = await B.ev(() => __rooms()); a = await A.ev(() => __rooms());
   check('R8b a student leaves (asked first): gone on both sides', m.title === '退出「週六班」？' && b.rooms.length === 0 && a.rooms[0].cards.length === 1 && a.rooms[0].cards[0] === '小安（我）', { m, b, a: a.rooms[0] });
