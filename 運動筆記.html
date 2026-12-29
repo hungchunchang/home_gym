@@ -2211,6 +2211,18 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .wb.open .wb-short, .wb.open .wb-stat { display: none; }
 .wb-more ul { margin: 0; padding-left: 1.2rem; }
 .wb-more li + li { margin-top: .25rem; }
+/* 平板、有側欄的小筆電：標題、那句話、結果、按鈕一行放不下，那句話自己一行（以前會被擠成一個字一行）。日文那句話比較長，早一點換 */
+.wb { container-type: inline-size; }
+@media (min-width: 700.02px) {
+  @container (max-width: 48rem) {
+    .wb-bar { flex-wrap: wrap; gap: .25rem .6rem; } .wb-bar h2 { flex: 1 1 auto; }
+    .wb-stat { order: 1; } .wb-tog { order: 2; margin-left: 0; } .wb-short { order: 3; flex: 1 1 100%; }
+  }
+  @container (max-width: 56rem) {
+    .wb-bar:lang(ja) { flex-wrap: wrap; gap: .25rem .6rem; } .wb-bar:lang(ja) h2 { flex: 1 1 auto; }
+    .wb-stat:lang(ja) { order: 1; } .wb-tog:lang(ja) { order: 2; margin-left: 0; } .wb-short:lang(ja) { order: 3; flex: 1 1 100%; }
+  }
+}
 .wb-check { display: flex; flex-direction: column; gap: .55rem; padding: 1rem 1.1rem; border-radius: .9rem; background: rgba(255, 255, 255, .7); border: 1px solid rgba(194, 87, 15, .35); }
 .wb-check h3 { font-size: 1.12rem; }
 .wb-check .res { display: flex; align-items: center; gap: .45rem; font-weight: 800; }
@@ -2222,6 +2234,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .btabs { grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); }
 .btabs .rtab { font-size: 1.02rem; padding: .3rem .35rem; }
 .btabs .rtab:focus-visible { outline-offset: -6px; outline-color: currentColor; }
+@media (max-width: 1000px), (min-width: 1300.02px) and (max-width: 1500px) { .btabs .rtab:lang(ja) { font-size: .82rem; padding-inline: .1rem; } }   /* 「メニューどおりに」一行放得下，不會超出按鈕 */
 .bdd { display: none; position: relative; }
 .bdd-btn { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.6rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: .85rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.15rem; font-weight: 800; text-align: left; cursor: pointer; }
 .bdd-btn .grow, .bdd-list .grow { flex: 1 1 auto; }
@@ -2370,6 +2383,10 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
 .lcta > div:first-child { flex: 1 1 22rem; display: flex; flex-direction: column; gap: .4rem; }
 .lcta > div:first-child p { color: var(--ink-2); font-size: 1.05rem; }
 .lcta-acts { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.lcta.lgo { flex-wrap: nowrap; gap: 1rem; padding: 1rem 1.4rem; }
+.lcta.lgo h2 { flex: 1 1 auto; min-width: 0; font-size: 1.35rem; text-wrap: balance; }
+.lcta.lgo .btn { flex: 0 0 auto; }
+.land > .banner { margin-bottom: 0; }
 .lhero-btns { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: flex-end; }
 .lfoot { display: flex; gap: .5rem 1.6rem; flex-wrap: wrap; padding: 1.2rem 0 .4rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .95rem; }
 .lfoot a { color: var(--ink-2); }
@@ -2403,6 +2420,8 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
   .lcta-acts { align-items: stretch; width: 100%; }
   .lhero-btns { flex-direction: column; }
   .lcta-acts .btn { width: 100%; }
+  .lcta.lgo { padding: .8rem 1rem; gap: .8rem; }
+  .lcta.lgo h2 { font-size: 1.15rem; }
 }
 /* ---------- YouTube：示範影片、跟著影片做（按了播放才載入；不能在這裡播就換成「到 YouTube 看」，框的大小不變） ---------- */
 .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 1.25rem; overflow: hidden; background: #1e232e; color: #fff; display: grid; min-width: 0; container-type: inline-size; }
@@ -14543,19 +14562,19 @@ function coachSaid(date) {
     .sort((a, b) => String(a.at).localeCompare(String(b.at))).map(n => ({ id: n.id, name: n.fromName, text: String(n.text).trim(), exerciseId: n.exerciseId, logId: n.logId }));
 }
 const saidLine = x => h('div', { class: 'hx-said' }, icon('note', 18, 2.4), h('p', null, h('b', null, x.name), x.text));
+/* 還沒做完的訓練：訓練計劃和介紹頁的最上面是同一條，可以接著練或直接收掉 */
+const openLogs = () => { closeIdle(); return logsByNewest().filter(x => x.status === 'active' && !noPlan(x)); };
+const openBanner = l => h('div', { class: 'banner' },
+  h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
+    : $t('{date}　{sessionTitle}　做了 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.sets.length || i.actId).length, items: l.items.length }))),
+  h('div', { class: 'row ban-acts' },
+    B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), async () => { const r = await endLog(l); if (r === 'deleted') { toast($t('已取消這次訓練')); route(); } else location.hash = '#/train/' + l.id; }),
+    h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練'))));
 function viewHome(root) {
   const wrap = h('div', { class: 'home' });
   addKids(root, wrap);
-  closeIdle();
-  addKids(wrap, homeNews());
-  for (const l of logsByNewest().filter(x => x.status === 'active' && !noPlan(x))) {
-    addKids(wrap, h('div', { class: 'banner' },
-      h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
-        : $t('{date}　{sessionTitle}　做了 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.sets.length || i.actId).length, items: l.items.length }))),
-      h('div', { class: 'row ban-acts' },
-        B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), async () => { const r = await endLog(l); if (r === 'deleted') { toast($t('已取消這次訓練')); route(); } else location.hash = '#/train/' + l.id; }),
-        h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練')))));
-  }
+  const left = openLogs();
+  addKids(wrap, homeNews(), left.map(openBanner));
   if (!S.plans.size) {
     const open = [...S.logs.values()].some(l => l.free && l.status === 'active');   // 還沒結束的已經在上面那一條，不要兩條
     const last = open ? null : doneDays(1)[0], did = last ? dayPlanItems(last) : null;   // 沒有課表，但練過：先看到做過的那一天，可以存成課表
@@ -20139,7 +20158,8 @@ function viewAbout(root) {
 }
 /* =====================================================================
    首頁（介紹頁）：還沒登入的人打開網站先看到的（homeIntro），也是按左上角「HomeGym家裡健身」到的那一頁（#/welcome）。
-   上面只有名稱和登入（body.landing 把導航、上一頁收掉）；名稱、一句話、風險提醒、六個功能一路往下，登入的按鈕放在最下面
+   上面只有名稱和登入（body.landing 把導航、上一頁收掉）；名稱、一句話、風險提醒、六個功能一路往下，登入的按鈕放在最下面；
+   已經在用的人，回訓練計劃（或接著練）的那一格在最上面
    ===================================================================== */
 function viewLanding(root) {
   const mode = aboutShown = aboutMode();
@@ -20162,11 +20182,15 @@ function viewLanding(root) {
       h('div', null, h('h2', { id: 'ld-cta-h' }, $t('想開始用了嗎？')), h('p', null, $t('登入之後，課表和紀錄存在你的帳號裡，換裝置也看得到。'), tour ? $t('不想先登入，可以先走一次新手教學。') : $t('不想先登入，可以先試試看，資料先存在這台裝置。'))),
       h('div', { class: 'lcta-acts' }, h('div', { class: 'lhero-btns' }, B('btn-primary btn-lg', $t('用 Google 帳號登入'), cloudSignIn), B('btn-line btn-lg', $t('先試試看'), () => tour ? startTour() : aboutSkip())),
         h('p', { class: 'small muted' }, hook(signNote()))))
-    : h('section', { class: 'lcta', 'aria-labelledby': 'ld-cta-h' }, h('div', null, h('h2', { id: 'ld-cta-h' }, $t('今天要練什麼？'))),
-      h('div', { class: 'lcta-acts' }, h('div', { class: 'lhero-btns' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, $t('看訓練計劃')))));
+    : null;
+  /* 已經在用的人（登入了，或這台裝置按過「先試試看」）按名稱也會來這一頁：回去的路放在最上面，練到一半的直接接著練。
+     以前只有最下面一顆「看訓練計劃」，上面又沒有選單，新手測試裡練到一半走到這裡的 8 位有 3 位找不到路回去 */
+  const using = mode !== 'out' || cloud.skip, open = using ? openLogs() : [];
+  const go = !using ? null : open.length ? open.map(openBanner) : h('section', { class: 'lcta lgo', 'aria-labelledby': 'ld-go-h' },
+    h('h2', { id: 'ld-go-h' }, $t('今天要練什麼？')), h('a', { class: 'btn btn-primary', href: '#/' }, $t('看訓練計劃')));
   addKids(root, h('div', { class: 'land' },
     h('div', { class: 'lhero' }, h('div', null, h('h1', null, $t('HomeGym家裡健身')), h('p', { class: 'lline' }, $t('幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。')))),
-    band, h('div', { class: 'lsecs' }, secs), cta,
+    go, band, h('div', { class: 'lsecs' }, secs), cta,
     h('footer', { class: 'lfoot' }, h('a', { href: '#/about' }, $t('說明')), CLOUD_OK ? [pageLink('/privacy', $t('隱私權政策')), pageLink('/terms', $t('服務條款'))] : null)));
   return () => { aboutShown = null; for (const v of root.querySelectorAll('video')) v.pause(); };
 }
@@ -20626,6 +20650,8 @@ function showRailTip(a) {
 }
 function hideRailTip() { if (railTipEl) railTipEl.hidden = true; }
 $('#menu-btn').addEventListener('click', () => menuOpen(true));
+/* 已經在介紹頁上又按了名稱：網址沒變，瀏覽器不會動，捲回最上面（回訓練計劃的那一格在那裡） */
+for (const b of document.querySelectorAll('#topbar .brand')) b.addEventListener('click', () => { if (document.body.classList.contains('landing')) window.scrollTo(0, 0); });
 $('#drawer-x').addEventListener('click', () => menuOpen(false));
 $('#scrim').addEventListener('click', () => menuOpen(false));
 $('#drawer').addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) menuOpen(false); });   // 選了一頁（就算是現在這一頁）
