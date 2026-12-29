@@ -8360,8 +8360,9 @@ function qhelpPaint(page) {
 
 /* ---------- 提示、對話框、tooltip ---------- */
 function toast(msg, kind = 'ok', ms = 3200) {
-  const t = h('div', { class: 'toast ' + kind, role: 'status' }, msg);
-  $('#toast-root').append(t);
+  const t = h('div', { class: 'toast ' + kind, role: 'status' }, msg), root = $('#toast-root');
+  for (const x of [...root.children]) if (x.textContent === t.textContent) x.remove();   // 一樣的話只留一句（連打好幾格的「已儲存」不要疊成一排）
+  root.append(t);
   setTimeout(() => t.classList.add('out'), ms);
   setTimeout(() => t.remove(), ms + 450);
 }
