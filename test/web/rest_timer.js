@@ -124,9 +124,14 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
       for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 664], [360, 640]]) {
         await p.size(w, hh); await ev(() => __t.frames(3));
         const o = await ev(() => { const d = document.documentElement, c = document.querySelector('.rest-card').getBoundingClientRect(), s = [...document.querySelectorAll('.rest-card .stepper')].map(e => e.getBoundingClientRect());
-          return { n: s.length, dy: Math.round(s[1].top - s[0].top), dw: Math.round(s[1].width - s[0].width), out: s[1].right > c.right, cut: [...document.querySelectorAll('.rest-card .st-in')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.value), over: d.scrollWidth - d.clientWidth, scroll: d.scrollHeight - innerHeight }; });
-        check(`T10 ${lang} ${w}px ${timed ? 'seconds' : 'reps'}: what you did and the weight sit in one row, same width, numbers not cut off, and the rest screen does not scroll`,
-          o.n === 2 && o.dy === 0 && o.dw === 0 && !o.out && !o.cut.length && o.over === 0 && o.scroll <= 0, o);
+          return { n: s.length, dy: Math.round(s[1].top - s[0].top), dw: Math.round(s[1].width - s[0].width), out: s[1].right > c.right, cut: [...document.querySelectorAll('.rest-card .st-in')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.value), mark: (m => m.width > 0 && m.left >= c.left && m.right <= c.right && (m.bottom <= s[0].top || m.right <= s[0].left))(document.querySelector('.rest-card .rc-ok').getBoundingClientRect()), over: d.scrollWidth - d.clientWidth, scroll: d.scrollHeight - innerHeight }; });
+        check(`T10 ${lang} ${w}px ${timed ? 'seconds' : 'reps'}: what you did and the weight sit in one row, same width, numbers not cut off, 已儲存 fits above or beside them, and the rest screen does not scroll`,
+          o.n === 2 && o.dy === 0 && o.dw === 0 && !o.out && !o.cut.length && o.mark && o.over === 0 && o.scroll <= 0, o);
+      }
+      if (lang === 'zh') {
+        const o = await ev(async () => { const l = __log(), x = l.items[0].sets[0], v = x.durationSec || x.reps, m = document.querySelector('.rest-card .rc-ok'), was = m.classList.contains('hit'); document.querySelectorAll('.rest-card .stepper')[0].querySelectorAll('.st-btn')[1].click(); await __t.until(async () => { const y = (await DB.get('logs', l.id)).items[0].sets[0]; return (y.durationSec || y.reps) > v; }, 3000);
+          return { text: m.textContent, was, hit: m.classList.contains('hit'), same: m === document.querySelector('.rest-card .rc-ok') }; });
+        check(`T10b ${timed ? 'seconds' : 'reps'}: beside the title it says 已儲存; pressing + is kept at once and the mark moves for a moment`, o.text === '已儲存' && !o.was && o.hit && o.same, o);
       }
     }
     await p.size(1728, 1000);
