@@ -352,7 +352,8 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .wk-btn:hover { border-color: var(--line-strong); }
 .wk-btn.rest { background: transparent; color: var(--ink-2); }
 .wk-btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-.wk-btn .d { font-weight: 700; font-size: min(.92rem, 14cqw); white-space: nowrap; }   /* 格子窄的時候字小一點，「今天・12/29」「Today・12/29」都排一行，整排才不會變高 */
+.wk-btn .d { font-weight: 700; font-size: min(.92rem, 15.5cqw); white-space: nowrap; }   /* 格子窄的時候字小一點，「今天・12/29」「Today・12/29」都排一行，整排才不會變高 */
+.wk-btn .d:lang(en) { font-size: min(.92rem, 14.5cqw); }
 .wk-btn .t { font-size: .76rem; display: flex; align-items: center; gap: .25rem; white-space: nowrap; min-width: 0; }
 .wk-btn .t > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .wk-btn .t > svg { flex: 0 0 auto; }
@@ -4166,6 +4167,7 @@ en: {
 "現在在這裡": "You are here",
 "換到這個動作": "Go to this exercise",
 "結束今天的訓練": "End today's workout",
+"換下一個動作": "Next exercise",
 "選動作": "Choose",
 "剛剛那一段沒有存起來：": "The last clip wasn't saved: ",
 "{name}・第 {n} 組": "{name} · set {n}",
@@ -4190,7 +4192,6 @@ en: {
 "改動作名稱": "Change exercise",
 "再做一組": "Another set",
 "再一組{name}": "Another set of {name}",
-"換下一個動作": "Next exercise",
 "{name}｜每一組做了多少": "{name} | what you did in each set",
 "再多做一組": "One more set",
 "下一個動作": "Next exercise",
@@ -6526,7 +6527,8 @@ ja: {
 "跟著影片做 {planned} 分鐘": "動画に合わせて {planned} 分",
 "現在在這裡": "今ここ",
 "換到這個動作": "この動作に移る",
-"結束今天的訓練": "今日のトレーニングを終える",
+"結束今天的訓練": "トレーニングを終える",
+"換下一個動作": "次の動作へ",
 "選動作": "動作を選ぶ",
 "剛剛那一段沒有存起來：": "さっきの動画は保存されませんでした：",
 "{name}・第 {n} 組": "{name}・{n} セット目",
@@ -6551,7 +6553,6 @@ ja: {
 "改動作名稱": "動作を変える",
 "再做一組": "もう 1 セット",
 "再一組{name}": "{name}をもう 1 セット",
-"換下一個動作": "次の動作へ",
 "{name}｜每一組做了多少": "{name}｜各セットでやった量",
 "再多做一組": "もう 1 セット",
 "下一個動作": "次の動作",
@@ -17819,7 +17820,9 @@ function viewTrain(root, logId) {
           h('div', { class: 'grow' }, h('strong', null, `${i + 1}. ${x.name}`),
             h('div', { class: 'muted small' }, x.sets.length ? $t('做了 ') + setsShow(x) : x.actId ? $t('做完了') : x.skipped ? $t('跳過了') : $t('還沒做：') + (x.follow ? $t('跟著影片做 {planned} 分鐘', { planned: followMin(x.planned) }) : rxShow(x.planned)))),
           i === log.cursor ? h('span', { class: 'badge blue' }, $t('現在在這裡')) : B('btn-line btn-sm', $t('換到這個動作'), () => { m.close(); goTo(i); })))),
-        h('div', { class: 'row' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }))),
+        free && cur().phase === 'rest'   // 直接開始的休息：要換動作的人常常先來這裡找（新手測試 8 位有 5 位），這裡也換得到
+          ? h('div', { class: 'fr-stop' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }), B('btn-primary', $t('換下一個動作'), () => { m.close(); leaveItem(cur(), nextFree); }))
+          : h('div', { class: 'row' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }))),
     });
     /* 直接開始：到目前為止做過的。還沒有名稱的寫「第 2 個動作」，旁邊可以選是哪一個（做的畫面不問，要先選的人會到這裡找）。
        本來寫「未辨識的動作 1」「還沒做：0 組 × 0 下」，新手測試裡來這裡找「伏地挺身」的人看不懂，有人就停在這裡 */
