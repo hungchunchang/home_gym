@@ -1,6 +1,6 @@
 // 新手測試（12-28，第七輪）找到的：
 // A 今天的課表要改到明天：日期旁邊「改到別天」，選一天就換過去；那一天已經排了別的，兩天對調。編輯課表選的是「平常星期幾」，旁邊看得到真的排在哪幾天。
-// C 做過的那一天：每個動作寫實際做的（不是課表排的），點了到那一天的紀錄、直接看那個動作；「修改紀錄」在日期旁邊（還沒做的那一天是「改到別天」）；沒有照片的放姿勢圖，不寫「還沒錄」。
+// C 做過的那一天：每個動作寫實際做的（不是課表排的），點了到那一天的紀錄、直接看那個動作；「修改昨天的紀錄」在日期旁邊（還沒做的那一天是「改到別天」）；沒有照片的放姿勢圖，不寫「還沒錄」。
 // D 改紀錄：「已儲存」留著，最下面「改好了」回到剛剛那一天；右邊那一塊的「修改」捲到那個動作。
 // E 紀錄頁：依日期／依重量、看每一次的紀錄，畫面停在原來的地方；長條上的黑框捲動就收起來。
 // G 日子的頓號不會在一行的開頭；H 紀錄表的日期點了到那一天。
@@ -39,7 +39,7 @@ const SETUP = async () => {
 
   /* ---------- A 改到別天 ---------- */
   let r = { today: await P.ev(() => __home(0)), missed: await P.ev(() => __home(-2)), done: await P.ev(() => __home(-1)), rest: await P.ev(() => __home(1)), next: await P.ev(() => __home(3)) };
-  check('A1 改到別天 sits by the date on every planned day that is not done yet, and only there', r.today.move === '改到別天' && r.missed.move === '改到別天' && r.next.move === '改到別天' && r.done.move === '修改紀錄' && r.rest.move === null && /^今天・.+改到別天$/.test(r.today.eyebrow), r);
+  check('A1 改到別天 sits by the date on every planned day that is not done yet, and only there', r.today.move === '改到別天' && r.missed.move === '改到別天' && r.next.move === '改到別天' && /^修改(今天|昨天|前天|\s*\d+\/\d+\s*)的紀錄$/.test(r.done.move) && r.rest.move === null && /^今天・.+改到別天$/.test(r.today.eyebrow), r);
   r = await P.ev(async () => { const plan = __one; startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('.tr')); await __t.frames(2); const x = await __home(0); for (const l of [...S.logs.values()]) if (l.status !== 'done') { S.logs.delete(l.id); await DB.del('logs', l.id); } return x; });
   check('A2 not while that workout is under way', r.btns[0] === '繼續訓練' && r.move === null, r);
   r = await P.ev(() => __move(0));
@@ -69,7 +69,7 @@ const SETUP = async () => {
 
   /* ---------- C 做過的那一天 ---------- */
   r = await P.ev(() => __home(-1));
-  check('C1 a done day: 修改紀錄 by the date, where 改到別天 is before it is done, and not a second time at the bottom', eq(r.btns, ['再做一次']) && /日）修改紀錄$|（.）修改紀錄$/.test(r.eyebrow) && !r.foot.includes('修改紀錄') && r.foot.includes('編輯課表'), r);
+  check('C1 a done day: 修改昨天的紀錄 by the date, where 改到別天 is before it is done, and not a second time at the bottom', eq(r.btns, ['再做一次']) && /（.）修改昨天的紀錄$/.test(r.eyebrow) && !r.foot.some(x => /^修改/.test(x)) && r.foot.includes('編輯課表'), r);
   check('C2 the cards say what was really done, with the weight; the one left out says 沒有做', eq(r.cards.map(c => c[1]), ['3 組：12、12、10 下・10 公斤', '3 組，每組 8 下', '沒有做']), r.cards);
   check('C3 no card says 還沒錄: the posture drawing where there is no photo, a plain icon where there is no standard either', r.cards.every(c => c[3] === '') && r.cards[0][2] === 'pose' && r.cards[2][2] === 'none', r.cards);
   check('C4 the total is only what was lifted when the plan has no weight', r.tiles.some(t => /^340 ?公斤總量$/.test(t)), r.tiles);
@@ -82,7 +82,7 @@ const SETUP = async () => {
   check('C7 two workouts on one day: the right one is opened, on that exercise', r.r.open === 1 && r.r.h2 === '深蹲' && eq(r.r.sets, ['5 下', '5 下']), r);
   r = await P.ev(async () => { const tops = () => ['.home-eyebrow', '.home h1', '.home-head .btn', '.home-tiles', '.hx-row'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)); S.schedule.set(__D(0), { planId: __one.id, sessionId: __one.sessions[0].id }); const a = await __home(0), o = { before: a.eyebrow, t0: tops() };
     const l = { ...S.logs.get('Ly'), id: 'Lt', date: __D(0), startedAt: __D(0) + 'T00:10:00.000Z', endedAt: __D(0) + 'T00:20:00.000Z' }; S.logs.set('Lt', l); const b = await __home(0); o.after = b.eyebrow; o.btns = b.btns; o.t1 = tops(); S.logs.delete('Lt'); S.schedule.delete(__D(0)); return o; });
-  check('C8 today, done: 改到別天 turns into 修改紀錄 in the same place, with the same two buttons as ever', /改到別天$/.test(r.before) && /修改紀錄$/.test(r.after) && eq(r.btns, ['再做一次', '直接開始']) && eq(r.t0.slice(0, 2), r.t1.slice(0, 2)), r);
+  check('C8 today, done: 改到別天 turns into 修改今天的紀錄 in the same place, with the same two buttons as ever', /改到別天$/.test(r.before) && /修改今天的紀錄$/.test(r.after) && eq(r.btns, ['再做一次', '直接開始']) && eq(r.t0.slice(0, 2), r.t1.slice(0, 2)), r);
 
   /* ---------- D 改紀錄 ---------- */
   r = await P.ev(async () => { await __home(-1); document.querySelector('.home-when').click(); await __t.until(() => document.querySelector('.rdetail .st-in')); await __t.sleep(700); const it = document.querySelector('.log-item'), y = () => [...document.querySelectorAll('.log-item')].map(e => Math.round(e.getBoundingClientRect().height)).join(), a = y();

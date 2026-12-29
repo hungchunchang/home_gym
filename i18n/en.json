@@ -2095,7 +2095,6 @@
  "{coachName}邀請你加入「{name}」": "{coachName} invited you to join \"{name}\"",
  "{0}邀請你當家人": "{0} invited you to be family",
  "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date} · {sessionTitle} · {2} / {items} exercises done",
- "修改紀錄": "Edit record",
  "今天做了 {n} 組": "{n} sets today",
  "{date} 做了 {n} 組": "{date}: {n} sets",
  "指派給哪個教室的學生": "Which class to assign to",
@@ -2412,5 +2411,12 @@
  "修改前天的紀錄": "Edit records from 2 days ago",
  "修改 {date} 的紀錄": "Edit records for {date}",
  "還有 {n} 個動作": "{n} more exercises",
- "上次（{day}）": "Last time ({day})"
+ "上次（{day}）": "Last time ({day})",
+ "搬到 {date}": "Move to {date}",
+ "搬到這一天": "Move to this day",
+ "搬到哪一天": "Move to which day",
+ "看那一天的紀錄": "See that day's records",
+ "「{title}」搬到 {date} 了": "\"{title}\" moved to {date}",
+ "把這筆紀錄搬到別天": "Move this record to another day",
+ "日期記錯了，搬到別天": "Wrong day? Move it"
 }
