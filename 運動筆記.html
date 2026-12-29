@@ -2161,7 +2161,7 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .cn-who > .btn { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-width: 560px) { .cn-who .cn-mail { grid-column: 1 / -1; } .cn-who > .btn { grid-row: 1; } }
 /* 說明頁 */
-/* 說明頁（提案 B 改）：名稱、風險提醒（可以收起來）、功能的分頁（手機上是一個下拉選單）、每個功能一格 */
+/* 說明頁（提案 B 改）：名稱、風險提醒（可以收起來）、功能的分頁（手機上是一列一列，按了在原地打開）、每個功能一格 */
 .about { display: flex; flex-direction: column; gap: 1.3rem; }
 .ab-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
 .ab-hero h1 { font-size: 2.1rem; }
@@ -2185,7 +2185,6 @@ body.pg-about .wb-bar { min-height: 3.2rem; padding: .35rem .5rem .35rem 1rem; }
 body.pg-about .wb-bar h2 { font-size: 1.08rem; }
 body.pg-about .wb-tog { min-height: 2.4rem; align-self: center; }
 body.pg-about .btabs .rtab { min-height: 2.9rem; }
-body.pg-about .bdd-btn { min-height: 3rem; }
 body.pg-about .bpanels { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
 .ab-hit { background: var(--primary-soft); border-radius: .6rem; box-shadow: 0 0 0 .45rem var(--primary-soft); }
@@ -2236,14 +2235,14 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .btabs .rtab { font-size: 1.02rem; padding: .3rem .35rem; }
 .btabs .rtab:focus-visible { outline-offset: -6px; outline-color: currentColor; }
 @media (max-width: 1000px), (min-width: 1300.02px) and (max-width: 1500px) { .btabs .rtab:lang(ja) { font-size: .82rem; padding-inline: .1rem; } }   /* 「メニューどおりに」一行放得下，不會超出按鈕 */
-.bdd { display: none; position: relative; }
-.bdd-btn { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.6rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: .85rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.15rem; font-weight: 800; text-align: left; cursor: pointer; }
-.bdd-btn .grow, .bdd-list .grow { flex: 1 1 auto; }
-.bdd-list { display: none; position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + .35rem); margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: .85rem; box-shadow: 0 12px 30px rgba(20, 27, 43, .18); }
-.bdd.open .bdd-list { display: block; }
-.bdd-list button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.2rem; padding: 0 .8rem; border: 0; border-radius: .6rem; background: transparent; color: var(--ink); font: inherit; font-size: 1.08rem; font-weight: 700; text-align: left; cursor: pointer; }
-.bdd-list button.on { background: var(--primary-soft); color: var(--primary-dark); }
-.bdd-list button:focus-visible { outline-offset: -3px; }
+/* 手機：每個功能一列（跟設定頁一樣），按了在原地打開 */
+.ab-fold { display: none; margin: 0; font-size: 1rem; font-weight: 700; }
+.ab-fb { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: .35rem .95rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ab-fb > .ic { flex: 0 0 auto; color: var(--primary-dark); }
+.ab-fb > .grow { flex: 1 1 auto; min-width: 0; }
+.ab-fb:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: .6rem; }
+.ab-fold.on > .ab-fb { background: var(--primary-soft); color: var(--primary-dark); }
+.ab-fold.on .set-chev { transform: rotate(180deg); }
 .bpanels { display: grid; grid-template-columns: minmax(0, 1fr); }
 .bpanels > .fsec { grid-area: 1 / 1; visibility: hidden; }
 .bpanels > .fsec.on { visibility: visible; }
@@ -2312,7 +2311,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
   .fsec { grid-template-columns: minmax(0, 1fr); }
   .fextra { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 700px) {   /* 手機：分頁改成一個下拉選單；風險提醒那一行折成幾行 */
+@media (max-width: 700px) {   /* 手機：分頁改成一列一列；風險提醒那一行折成幾行 */
   .ab-hero h1 { font-size: 1.7rem; }
   .ab-hero-acts { align-items: stretch; width: 100%; }
   .ab-note { text-align: left; }
@@ -2323,7 +2322,6 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
   .wb-short { order: 3; flex: 1 1 100%; font-size: .98rem; }
   .wb-stat { order: 4; }
   .wb-more { padding: .2rem 1rem 1rem; }
-  .bdd { display: block; }
   .btabs { display: none !important; }
   .fopts li { grid-template-columns: minmax(0, 1fr); }
   .fh { font-size: 1.3rem; }
@@ -2343,6 +2341,26 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
   body.pg-about .wb-tog { order: 2; min-height: 2.2rem; padding: 0 .6rem; font-size: .9rem; }
   body.pg-about .wb-short { order: 3; flex: 1 1 100%; font-size: .84rem; }
   body.pg-about .bpanels > .fsec { padding: 1rem; }
+}
+@media (max-width: 700px) {   /* 手機的說明頁：名稱和「重新看新手教學」同一排；十個功能一列一列，整頁照常捲（以前只有下面那一塊在捲） */
+  body.pg-about #main { padding-bottom: 2.4rem; }
+  body.pg-about .about { height: auto; }
+  body.pg-about .ab-hero { justify-content: space-between; gap: .35rem .5rem; }
+  body.pg-about .ab-hero > div:first-child { display: contents; }
+  body.pg-about .ab-hero h1 { flex: 0 0 auto; font-size: 1.25rem; white-space: nowrap; }
+  body.pg-about .ab-hero > div > .muted { order: 2; flex: 1 1 100%; margin: 0; }
+  body.pg-about .ab-hero-acts { order: 1; width: auto; }   /* 放得下就跟名稱同一排，放不下自己一排 */
+  body.pg-about .ab-acts { display: block; width: auto; }
+  body.pg-about .ab-acts .btn { width: auto; min-height: 2.2rem; padding: .15rem .6rem; font-size: .86rem; gap: .35rem; }
+  body.pg-about .bpanels { flex: none; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  body.pg-about .ab-fold { display: block; }
+  body.pg-about .fsec + .ab-fold { border-top: 1px solid var(--line); }
+  body.pg-about .bpanels > .fsec { display: none; visibility: visible; height: auto; overflow: visible; padding: .7rem .95rem 1.1rem; border: 0; border-radius: 0; box-shadow: none; }
+  body.pg-about .bpanels.open > .fsec.on { display: grid; }
+  body.pg-about .fsec .fh { display: none; }
+  body.pg-about .fsec .fline { margin-top: 0; }
+  body.pg-about .fsec .fline + .dots { margin-top: .6rem; }
+  body.pg-about .fmedia.noclip { display: none; }   /* 沒有影片的功能：手機上不放那一大塊圖案 */
 }
 @media (max-width: 560px) {   /* 手機：四個選項排成兩排；指令的名稱和「複製」一排，指令在下面 */
   .ab-cmds li { grid-template-columns: minmax(0, 1fr) auto; }
@@ -2511,6 +2529,42 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   :not(.ai-set) > .cfg-row.wide > .set-lbl { flex: 0 0 auto; }
   :not(.ai-set) > .cfg-row.wide > :last-child { width: 100%; }
   :not(.ai-set) > .cfg-row.wide > .seg.eq { display: grid; }
+}
+/* 設定頁：每一格一行（圖案、名稱、現在的值），按了在原地打開；整排都按得到（.set-h 的 ::after 蓋住整排）。名稱和值放不下一行時，值換到名稱下面 */
+.setl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.card.set-sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; }
+.set-sec + .set-sec { border-top: 1px solid var(--line); }
+.set-top { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .35rem .95rem; }
+.set-top > .ic { flex: 0 0 auto; color: var(--primary-dark); }
+.set-nv { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .8rem; }
+.set-nv > h2 { margin: 0; font-size: 1rem; font-weight: 700; text-wrap: wrap; }
+.set-h { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.set-h::after { content: ''; position: absolute; inset: 0; }
+.set-h:focus-visible { outline: 0; }
+.set-h:focus-visible::after { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: .6rem; }
+.set-v { min-width: 0; max-width: 100%; color: var(--ink-2); font-size: .92rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-chev { flex: 0 0 auto; display: grid; color: var(--ink-2); }
+.set-sec.on .set-chev { transform: rotate(180deg); }
+.set-b { display: none; padding: .1rem .95rem 1.1rem; }
+.set-sec.on > .set-b { display: block; }
+.set-sec.on > .set-b.ai-set { display: grid; }
+.set-ttl { display: none; margin: 0; }
+.ai-set > .set-ttl { grid-column: 1 / -1; }
+.set-ttl + .soc-share.in-set { border-top: 0; padding-top: 0; }
+.set-b .seg.eq > button, .set-b .seg.seg-lang > button { padding-inline: .5rem; }
+@media (max-width: 1099.98px) { .set-sec.on > .set-top { background: var(--primary-soft); color: var(--primary-dark); } .set-sec.on > .set-b { padding-top: .5rem; } }
+@media (min-width: 1100px) {   /* 寬的畫面：左邊清單、右邊打開的那一格。最後一列是空的 1fr，右邊比較長的時候清單的列不會被撐開 */
+  .setl { display: grid; grid-template-columns: 19.5rem minmax(0, 42rem); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: 1.4rem; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+  .card.set-sec { display: contents; }
+  .set-top { grid-column: 1; min-height: 2.5rem; padding: .2rem .8rem; border-radius: .7rem; }
+  .set-sec.on > .set-top { background: var(--primary-soft); color: var(--primary-dark); }
+  .set-chev { display: none; }
+  .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .set-ttl { display: block; margin-bottom: .5rem; font-size: 1.25rem; font-weight: 800; }
+  #who-card.on > .set-b { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.6rem; }
+  #who-card .set-ttl { grid-column: 1 / -1; margin-bottom: 0; }
+  #who-card .soc-share.in-set { border-top: 0; padding-top: 0; }
+  .setl .set-b > .cfg-row.wide > :last-child, .setl .set-b .fs-set > .cfg-row.wide > :last-child { flex-basis: min(22rem, 66%); width: min(22rem, 66%); }
 }
 /* 設定裡一排好幾顆的大按鈕（備份、政策和條款）：一樣寬；手機上一顆一排、整排寬 */
 .set-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: fit-content; max-width: 100%; }
@@ -2993,7 +3047,8 @@ en: {
 "要允許讀取活動才能連結 Strava": "Allow reading activities to link Strava",
 "這個 Strava 帳號已經連在別的 HomeGym 帳號": "This Strava account is already linked to another HomeGym account",
 "連結 Strava 沒有成功": "Linking Strava did not work",
-"家人和教練看不到從 Strava 來的活動": "Family and coaches do not see activities from Strava",
+"跑步、單車、游泳": "Running, cycling, swimming",
+"家人和教練看不到": "Family and coaches do not see these",
 "解除 Strava 連結？": "Unlink Strava?",
 "之後 Strava 的新活動不會再自動接進來。": "New activities on Strava will no longer come in by themselves.",
 "也刪掉從 Strava 來的 {n} 筆活動": "Also delete the {n} activities that came from Strava",
@@ -3002,9 +3057,10 @@ en: {
 "已解除連結": "Unlinked",
 "{0} 接到最新一筆": "Latest one came in {0}",
 "手錶與其他 App": "Watches and other apps",
+"從 Strava 進來（Garmin、Bryton 先連到 Strava）": "Through Strava (link Garmin or Bryton to Strava first)",
 "連結 Strava": "Link Strava",
-"iPhone 健康 App": "iPhone Health",
-"步數（含小米手環）": "Steps (Xiaomi band included)",
+"步數": "Steps",
+"從 iPhone 健康 App 進來（含小米手環）": "Through iPhone Health (Xiaomi band included)",
 "今天": "Today",
 "{0} 收到・{1} 步": "{0} · {1} steps",
 "還沒收到": "Nothing received yet",
@@ -3271,6 +3327,9 @@ en: {
 "{to}・還沒接受": "{to} · hasn't accepted yet",
 "收回給 {to} 的邀請": "Withdraw the invitation to {to}",
 "家人看得到": "Family can see",
+"教練看得到": "Coaches can see",
+"同學看得到": "Classmates can see",
+"學生看得到": "Students can see",
 "訓練紀錄": "Workouts",
 "跑步、騎車等活動": "Runs, rides & other activities",
 "體重、體脂": "Weight & body fat",
@@ -3575,7 +3634,6 @@ en: {
 "＋ 新增課表": "＋ New plan",
 "新增紀錄": "Add a record",
 "這一週的訓練": "This week's workouts",
-"步數": "Steps",
 "上一週": "Previous week",
 " 日": "",
 "這一週": "This week",
@@ -4600,14 +4658,12 @@ en: {
 "週、月、年、全部": "Week, Month, Year, All",
 "：哪幾天有練，每個動作或部位做了多少": ": which days you trained, and how much of each exercise or body part",
 "：每個動作和每種運動的個人最佳": ": personal bests for each exercise and each kind of activity",
-"跑步、單車、游泳": "Running, cycling, swimming",
 "課表以外的運動也記進來，和訓練一起出現在紀錄裡。": "Log activities outside your plans too; they show up in your records alongside your workouts.",
 "在「設定」的「手錶與其他 App」連結 Strava，手錶、車表記的活動會自己進來": "Link Strava in \"Settings\", under \"Watches and other apps\": activities from your watch or bike computer then come in by themselves",
 "跟連上的 AI 說「今天跑了 5 公里、30 分鐘」，也可以直接貼 Strava、Garmin 的截圖": "Tell the connected AI \"I ran 5 km in 30 minutes today\"; you can also paste a Strava or Garmin screenshot",
 "從 Garmin Connect 匯出的檔案，用指令列工具放進來：": "Files exported from Garmin Connect go in with the command-line tool:",
 "home-gym activities add 檔案": "home-gym activities add file",
 "同一筆傳兩次不會變兩筆": "Uploading the same one twice won't make two entries",
-"打開設定": "Open settings",
 "家人與教室": "Family & classes",
 "開一個教室，邀請一起運動的人。": "Start a class and invite people to exercise with.",
 "在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方": "In \"Community\", press \"＋ Start a class\", enter a name and the other person's email, then press \"Share the invitation\" to send it by LINE or email",
@@ -4623,6 +4679,7 @@ en: {
 "連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "Once connected, paste records from your notebook or Excel and ask it to save them",
 "home-gym activities add 活動.json": "home-gym activities add activities.json",
 "home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add past-workouts.json --done date",
+"資料與備份": "Data & backup",
 "在新手教學裡做一次": "Try it once in the tutorial",
 "把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。": "Add this link to an AI app, then just ask it to make plans and log workouts.",
 "連接器說明文件": "Connector documentation",
@@ -4648,6 +4705,7 @@ en: {
 "運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」": "The pre-exercise self-check only records passed or not and the date, not which questions were answered \"yes\"",
 "「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳": "Health details you write in the \"Prompt for the AI\" stay in this browser only and aren't uploaded",
 "在「設定」可以匯出完整備份": "You can export a full backup in \"Settings\"",
+"誰看得到我的紀錄和影片": "Who can see my records and videos",
 "整份提示詞已經複製了，可以貼給 AI": "The whole prompt is copied. You can paste it to the AI.",
 "重新看新手教學": "See the tutorial again",
 "居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。": "A notebook for exercising at home: plan each week, follow along, and record every workout.",
@@ -4677,16 +4735,29 @@ en: {
 "{at}：{1}": "{at}: {1}",
 "排課表之前要知道的事": "What to know before making a plan",
 "復原": "Undo",
-"設定與備份": "Settings & backup",
+"只有你": "Only you",
+"字：{0}・提示音：{1}": "Text: {0} · Sounds: {1}",
+"標準": "Standard",
+"特大": "Extra large",
+"大": "Large",
 "開": "On",
 "關": "Off",
+"倒數 {0} 秒・最長 {1} 分鐘": "{0} s countdown · up to {1} min",
+"不倒數・最長 {0} 分鐘": "No countdown · up to {0} min",
+"已連接": "Connected",
+"還沒連接": "Not connected",
+"還沒連結": "Not linked",
+"{n} 項": "{n} filled in",
+"還沒填": "Not filled in",
+"上次 {0}": "Last: {0}",
+"還沒備份過": "Not backed up yet",
+"瀏覽器裡": "The browser",
+"同學": "Classmates",
+"設定與備份": "Settings & backup",
 "語言與單位": "Language & units",
 "重量單位": "Weight unit",
 "顯示與提示": "Display & sounds",
 "字的大小": "Text size",
-"標準": "Standard",
-"大": "Large",
-"特大": "Extra large",
 "提示音": "Sound cues",
 "試聽": "Preview",
 "開始做動作時自動播放示範": "Play the demo automatically when an exercise starts",
@@ -4726,13 +4797,12 @@ en: {
 "影片資料夾": "Video folder",
 "影片存在": "Videos are saved in",
 "「{name}」資料夾": "\"{name}\" folder",
-"瀏覽器裡": "The browser",
 "還沒允許讀取": "Access not allowed yet",
 "紀錄也存一份在資料夾": "Also save records in the folder",
 "還沒存過": "Not saved yet",
 "這個瀏覽器不能指定資料夾。": "This browser can't choose a folder.",
-"資料與備份": "Data & backup",
 "資料存在這台電腦的瀏覽器儲存區{0}，請定期匯出備份。": "Data is kept in this computer's browser storage{0}; please export a backup regularly.",
+"只匯出訓練紀錄": "Export workout records only",
 "目前有：動作 {size} 個、課表 {size2} 份、訓練紀錄 {size3} 筆、其他運動 {size4} 筆、{4}（{size5}）{6}": "Now: {size} exercises, {size2} plans, {size3} workout records, {size4} other activities, {4} ({size5}){6}",
 "影片 {0} 段、聲音 {nVoice} 段": "{0} videos, {nVoice} recordings",
 "影片 {size} 段": "{size} videos",
@@ -4741,7 +4811,6 @@ en: {
 "示意照片：從網路載入": "Illustrations: loaded from the web",
 "上次備份：{last}": "Last backup: {last}",
 "還沒有備份過。": "Never backed up.",
-"只匯出訓練紀錄": "Export workout records only",
 "隱私權政策與服務條款": "Privacy Policy & Terms of Service",
 "清除資料": "Clear data",
 "清除全部資料…": "Clear all data…",
@@ -5354,7 +5423,8 @@ ja: {
 "要允許讀取活動才能連結 Strava": "Strava と連携するには運動の読み取りを許可してください",
 "這個 Strava 帳號已經連在別的 HomeGym 帳號": "この Strava アカウントはほかの HomeGym アカウントと連携しています",
 "連結 Strava 沒有成功": "Strava と連携できませんでした",
-"家人和教練看不到從 Strava 來的活動": "Strava から来た運動は家族やコーチには見えません",
+"跑步、單車、游泳": "ランニング・サイクリング・水泳",
+"家人和教練看不到": "家族やコーチには見えません",
 "解除 Strava 連結？": "Strava との連携を解除しますか？",
 "之後 Strava 的新活動不會再自動接進來。": "これ以降、Strava の新しい運動は自動で入りません。",
 "也刪掉從 Strava 來的 {n} 筆活動": "Strava から来た {n} 件の運動も削除する",
@@ -5363,9 +5433,10 @@ ja: {
 "已解除連結": "連携を解除しました",
 "{0} 接到最新一筆": "{0} に最新の 1 件",
 "手錶與其他 App": "ウォッチとほかのアプリ",
+"從 Strava 進來（Garmin、Bryton 先連到 Strava）": "Strava から入ります（Garmin・Bryton は先に Strava と連携）",
 "連結 Strava": "Strava と連携",
-"iPhone 健康 App": "iPhone ヘルスケア",
-"步數（含小米手環）": "歩数（Xiaomi バンドを含む）",
+"步數": "歩数",
+"從 iPhone 健康 App 進來（含小米手環）": "iPhone のヘルスケアから入ります（Xiaomi バンドも可）",
 "今天": "今日",
 "{0} 收到・{1} 步": "{0} に受信・{1} 歩",
 "還沒收到": "まだ受信していません",
@@ -5632,6 +5703,9 @@ ja: {
 "{to}・還沒接受": "{to}・まだ受けていません",
 "收回給 {to} 的邀請": "{to} への招待を取り消す",
 "家人看得到": "家族に見せるもの",
+"教練看得到": "コーチに見えるもの",
+"同學看得到": "同じ教室の人に見えるもの",
+"學生看得到": "生徒に見えるもの",
 "訓練紀錄": "トレーニング記録",
 "跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
 "體重、體脂": "体重・体脂肪",
@@ -5936,7 +6010,6 @@ ja: {
 "＋ 新增課表": "＋ 新しいメニュー",
 "新增紀錄": "記録を追加",
 "這一週的訓練": "今週のトレーニング",
-"步數": "歩数",
 "上一週": "前の週",
 " 日": "日",
 "這一週": "今週",
@@ -6961,14 +7034,12 @@ ja: {
 "週、月、年、全部": "週・月・年・すべて",
 "：哪幾天有練，每個動作或部位做了多少": "：どの日に運動したか、動作や部位ごとにどれだけやったか",
 "：每個動作和每種運動的個人最佳": "：動作ごと、運動の種類ごとの自己ベスト",
-"跑步、單車、游泳": "ランニング・サイクリング・水泳",
 "課表以外的運動也記進來，和訓練一起出現在紀錄裡。": "メニュー以外の運動も記録でき、トレーニングと一緒に記録に表示されます。",
 "在「設定」的「手錶與其他 App」連結 Strava，手錶、車表記的活動會自己進來": "「設定」の「ウォッチとほかのアプリ」で Strava と連携すると、ウォッチやサイクルコンピューターの記録が自動で入ります",
 "跟連上的 AI 說「今天跑了 5 公里、30 分鐘」，也可以直接貼 Strava、Garmin 的截圖": "接続した AI に「今日は 5 km を 30 分走った」と伝えます。Strava や Garmin のスクリーンショットを貼っても大丈夫です",
 "從 Garmin Connect 匯出的檔案，用指令列工具放進來：": "Garmin Connect から書き出したファイルは、コマンドラインツールで取り込みます：",
 "home-gym activities add 檔案": "home-gym activities add ファイル",
 "同一筆傳兩次不會變兩筆": "同じものを 2 回送っても 2 件にはなりません",
-"打開設定": "設定を開く",
 "家人與教室": "家族と教室",
 "開一個教室，邀請一起運動的人。": "教室を作って、一緒に運動する人を招待します。",
 "在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方": "「コミュニティ」で「＋ 教室を作る」を押し、名前と相手のメールアドレスを入れてから、「招待を共有」で LINE かメールで送る",
@@ -6984,6 +7055,7 @@ ja: {
 "連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "接続したら、ノートや Excel の記録を貼り付けて保存を頼む",
 "home-gym activities add 活動.json": "home-gym activities add 運動.json",
 "home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add 以前のトレーニング.json --done 日付",
+"資料與備份": "データとバックアップ",
 "在新手教學裡做一次": "はじめてガイドで一度やってみる",
 "把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。": "この URL を AI アプリに追加すれば、メニュー作りやトレーニングの記録をそのまま頼めます。",
 "連接器說明文件": "コネクタの説明",
@@ -7009,6 +7081,7 @@ ja: {
 "運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」": "運動前セルフチェックは、問題なしかどうかと日付だけを記録し、どの質問に「はい」と答えたかは記録しません",
 "「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳": "「AI へのプロンプト」に書いた体の状態などは、このブラウザーにだけ保存され、アップロードされません",
 "在「設定」可以匯出完整備份": "「設定」で完全なバックアップを書き出せます",
+"誰看得到我的紀錄和影片": "記録と動画を見られる人",
 "整份提示詞已經複製了，可以貼給 AI": "プロンプト全文をコピーしました。AI に貼り付けられます",
 "重新看新手教學": "はじめてガイドをもう一度見る",
 "居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。": "自宅での運動ノート：毎週のメニューを作り、そのとおりに行い、毎回の内容を記録します。",
@@ -7038,16 +7111,29 @@ ja: {
 "{at}：{1}": "{at}：{1}",
 "排課表之前要知道的事": "メニューを作る前に知っておくこと",
 "復原": "元に戻す",
-"設定與備份": "設定とバックアップ",
+"只有你": "あなただけ",
+"字：{0}・提示音：{1}": "文字：{0}・合図の音：{1}",
+"標準": "標準",
+"特大": "特大",
+"大": "大",
 "開": "オン",
 "關": "オフ",
+"倒數 {0} 秒・最長 {1} 分鐘": "カウントダウン {0} 秒・最長 {1} 分",
+"不倒數・最長 {0} 分鐘": "カウントダウンなし・最長 {0} 分",
+"已連接": "接続済み",
+"還沒連接": "未接続",
+"還沒連結": "未連携",
+"{n} 項": "{n} 項目",
+"還沒填": "未記入",
+"上次 {0}": "前回 {0}",
+"還沒備份過": "未作成",
+"瀏覽器裡": "ブラウザー",
+"同學": "同じ教室の人",
+"設定與備份": "設定とバックアップ",
 "語言與單位": "言語と単位",
 "重量單位": "重さの単位",
 "顯示與提示": "表示と音",
 "字的大小": "文字の大きさ",
-"標準": "標準",
-"大": "大",
-"特大": "特大",
 "提示音": "合図の音",
 "試聽": "試しに聞く",
 "開始做動作時自動播放示範": "動作を始めるときにお手本を自動再生",
@@ -7087,13 +7173,12 @@ ja: {
 "影片資料夾": "動画フォルダー",
 "影片存在": "動画の保存先",
 "「{name}」資料夾": "「{name}」フォルダー",
-"瀏覽器裡": "ブラウザー",
 "還沒允許讀取": "まだアクセスが許可されていません",
 "紀錄也存一份在資料夾": "記録もフォルダーに保存する",
 "還沒存過": "まだ保存していません",
 "這個瀏覽器不能指定資料夾。": "このブラウザーではフォルダーを指定できません。",
-"資料與備份": "データとバックアップ",
 "資料存在這台電腦的瀏覽器儲存區{0}，請定期匯出備份。": "データはこのパソコンのブラウザーの保存領域にあります{0}。定期的にバックアップを書き出してください。",
+"只匯出訓練紀錄": "トレーニング記録だけ書き出す",
 "目前有：動作 {size} 個、課表 {size2} 份、訓練紀錄 {size3} 筆、其他運動 {size4} 筆、{4}（{size5}）{6}": "現在：動作 {size} 個、メニュー {size2} 件、トレーニング記録 {size3} 件、ほかの運動 {size4} 件、{4}（{size5}）{6}",
 "影片 {0} 段、聲音 {nVoice} 段": "動画 {0} 本、音声 {nVoice} 件",
 "影片 {size} 段": "動画 {size} 本",
@@ -7102,7 +7187,6 @@ ja: {
 "示意照片：從網路載入": "イラスト写真：ネットから読み込み",
 "上次備份：{last}": "最後のバックアップ：{last}",
 "還沒有備份過。": "まだバックアップしていません。",
-"只匯出訓練紀錄": "トレーニング記録だけ書き出す",
 "隱私權政策與服務條款": "プライバシーポリシーと利用規約",
 "清除資料": "データを消す",
 "清除全部資料…": "すべてのデータを消す…",
@@ -7623,6 +7707,8 @@ const ICONS = {
   ok: 'M5 12.5l4.5 4.5L19 7', chevD: 'M6 9.5l6 6 6-6', chevU: 'M6 14.5l6-6 6 6', redo: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5', play: 'M9 6.5v11l9-5.5z',
   /* 錄影：剛剛那一段的按鈕（和上次比、慢動作、刪掉）、一直重播、相機沒有打開 */
   cols: 'M3 5h8v14H3zM13 5h8v14h-8z', slow: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 7v5l3 2', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6', watch: 'M8 7h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 16 17H8a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 8 7zM9 7l.6-4h4.8L15 7M9 17l.6 4h4.8l.6-4M12 10v2.3l1.5 1',
+  folder: 'M3.5 6h6l2 2.5h9V19h-17z', star: 'M12 4l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.6l-5.1 2.8L8 13.8 3.8 9.9l5.7-.7z', text: 'M3 18.5L8 6l5 12.5M4.8 14.3h6.4M14 18.5l3.2-8.3 3.3 8.3M15.2 15.6h4',
   flip: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
   undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   loop: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3', camoff: 'M3 3l18 18M3 8a2 2 0 0 1 2-2h2M10 6h4a2 2 0 0 1 2 2v3M16 14.5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6M16 10l5-3v10l-3-1.8',
@@ -9733,7 +9819,7 @@ function cloudLoginBack() {
   if (bad.test(location.hash) || bad.test(location.search)) { put(location.pathname + clean(location.search) + clean(location.hash)); setTimeout(() => toast($t('登入沒有成功'), 'err', 7000), 0); return; }
   /* 從 Strava 連結回來：#/settings?strava=ok|failed|denied|scope|taken|off，說一聲，把網址清乾淨 */
   const sv = /^#\/settings\?strava=([a-z]+)$/.exec(location.hash);
-  if (sv) { put(location.pathname + location.search + '#/settings'); stravaAt = 0;
+  if (sv) { put(location.pathname + location.search + '#/settings'); stravaAt = 0; setWant = 'watch';
     const say = { ok: [$t('已連結 Strava'), 'ok'], denied: [$t('沒有連結 Strava'), 'err'], scope: [$t('要允許讀取活動才能連結 Strava'), 'err'], taken: [$t('這個 Strava 帳號已經連在別的 HomeGym 帳號'), 'err'] }[sv[1]] || [$t('連結 Strava 沒有成功'), 'err'];
     setTimeout(() => { toast(say[0], say[1], 7000); if (sv[1] === 'ok') cloudSoon(4000); }, 0); return; }
   if (want && typeof want.h === 'string' && want.h.length > 2 && Date.now() - want.t < 600000 && /^(#\/?)?$/.test(location.hash)) put(location.pathname + location.search + want.h);
@@ -9765,6 +9851,7 @@ async function cloudLinksRun() {
    Strava 的條款：從 Strava 來的活動只有本人看得到（家人、教練讀不到，伺服器濾掉） */
 const STRAVA_KEY = 'hgStrava';
 let stravaAt = 0;
+let setOpen = null, setNav = null, setWant = null;   // 設定頁現在打開哪一格、是哪一次進來的、下次畫的時候要打開哪一格（看 setList）
 function stravaOf() {
   const id = cloud.state === 'in' ? cloud.user.uid : cloud.state === 'loading' && cloud.seen ? cloud.seen.uid : null;
   let v = null; try { v = JSON.parse(localStorage.getItem(STRAVA_KEY) || 'null'); } catch (e) { /* 讀不到就當沒有 */ }
@@ -9783,7 +9870,8 @@ const stravaCount = () => [...S.activities.values()].filter(a => a && a.source =
 function stravaCard(line, off) {
   if (cloud.state === 'in' && Date.now() - stravaAt > 30000) { stravaAt = Date.now(); stravaLoad().then(changed => { if (changed && /^#\/settings$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); }
   const v = stravaOf();
-  const hint = $t('家人和教練看不到從 Strava 來的活動');
+  const what = $t('跑步、單車、游泳'), hint = $t('家人和教練看不到');   // 先寫進來的是什麼、再寫從哪裡來：以前只寫 Strava，戴 Garmin 的人看到了也不確定是不是這裡（新手測試）
+  const lines = (...a) => h('span', { style: 'white-space:pre-line' }, a.filter(Boolean).join('\n'));
   const go = () => { location.href = '/auth/strava/start?back=' + encodeURIComponent('/#/settings'); };
   const unlink = () => {
     const n = stravaCount(); let purge = false;
@@ -9805,8 +9893,8 @@ function stravaCard(line, off) {
   const steps = stepsLine(line, off);
   if ((!v || !v.ready) && !steps) return null;
   return h('div', { class: 'card sec', id: 'strava-card' }, h('h2', null, $t('手錶與其他 App')),
-    !v || !v.ready ? null : v.linked ? line(v.name ? `Strava・${v.name}` : 'Strava', h('span', { style: 'white-space:pre-line' }, [lastText, hint].filter(Boolean).join('\n')), off(B('btn-line', $t('解除連結'), unlink)))
-    : line('Strava', hint, off(B('btn-primary', $t('連結 Strava'), go))),
+    !v || !v.ready ? null : v.linked ? line(what, lines(v.name ? `Strava・${v.name}` : 'Strava', lastText, hint), off(B('btn-line', $t('解除連結'), unlink)))
+    : line(what, lines($t('從 Strava 進來（Garmin、Bryton 先連到 Strava）'), hint), off(B('btn-primary', $t('連結 Strava'), go))),
     steps);
 }
 
@@ -9825,10 +9913,10 @@ function stepsRecOf(rec) {
 const stepsTokens = () => ((cloudLinksOf() || { tokens: [] }).tokens || []).filter(x => x.label === STEPS_LABEL);
 function stepsLine(line, off) {
   const at = S.steps.at ? new Date(S.steps.at) : null, on = stepsTokens().length > 0;
-  if (!on) return line($t('iPhone 健康 App'), $t('步數（含小米手環）'), off(B('btn-primary', $t('設定'), openStepsSetup)));
+  if (!on) return line($t('步數'), $t('從 iPhone 健康 App 進來（含小米手環）'), off(B('btn-primary', $t('設定'), openStepsSetup)));
   const last = Object.keys(S.steps.days).sort().pop();
   const when = at && !isNaN(at) ? `${ymd(at) === ymd() ? $t('今天') : fmtMDs(at)} ${pad(at.getHours())}:${pad(at.getMinutes())}` : '';
-  return line($t('iPhone 健康 App'), when && last ? $t('{0} 收到・{1} 步', { 0: when, 1: stepsNum(S.steps.days[last]) }) : $t('還沒收到'), off(B('btn-line', $t('停止'), stopSteps)));
+  return line($t('步數'), when && last ? $t('{0} 收到・{1} 步', { 0: when, 1: stepsNum(S.steps.days[last]) }) : $t('還沒收到'), off(B('btn-line', $t('停止'), stopSteps)));
 }
 function openStepsSetup() {
   /* 一打開就換一組新的通行碼（舊的那組刪掉）：iPhone 的 Safari 只在按下去的當下讓網頁寫剪貼簿，等連線回來再複製會失敗 */
@@ -11514,16 +11602,17 @@ function famPart(v, jid, live, meUid, who) {
 /* 家人看得到什麼：紀錄一定看得到；筆記、跑步等活動可以自己關掉（記在設定，也寫進自己的簡介 famHide，雲端照這個擋）；體重和影片家人本來就看不到 */
 let famInvOpen = false;   // 社群頁按過「＋ 邀請家人」：之後畫的時候 email 格子還開著
 const FAM_HIDE = ['notes', 'activities'];
-function famShareCard(inSet) {   // inSet：放在「設定」的帳號卡片裡（不再框一層）
-  const hide = new Set(S.settings.famHide || []);
+const famShareCard = () => shareCard('fam');
+function shareCard(who, inSet) {   // inSet：放在「設定」的「誰看得到我的紀錄和影片」裡（不再框一層）。只有教練看得到影片；家人以外的只是列出來，改不了
+  const fam = who === 'fam', hide = new Set(fam ? S.settings.famHide || [] : []);
   const row = (label, key, fixed) => {
     const cb = h('input', { type: 'checkbox' });
     if (key) { cb.checked = !hide.has(key); cb.onchange = () => { if (cb.checked) hide.delete(key); else hide.add(key); S.settings.famHide = FAM_HIDE.filter(k => hide.has(k)); saveSettings(); cloudProfile().then(() => { if (!dbAcct.moving) toast($t('已儲存')); }, e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); }); }; }   // 存到雲端才算（家人那邊照雲端的擋）；這裡沒有「儲存」可以按，要說一聲
     else { cb.checked = fixed; cb.disabled = true; }
     return h('label', { class: 'set-line check' }, cb, h('span', null, label));
   };
-  return h('div', { class: inSet ? 'soc-share in-set' : 'card soc-share' }, h('h3', null, $t('家人看得到')),
-    row($t('訓練紀錄'), null, true), row($t('筆記'), 'notes'), row($t('跑步、騎車等活動'), 'activities'), row($t('體重、體脂'), null, false), row($t('影片'), null, false));
+  return h('div', { class: inSet ? 'soc-share in-set' : 'card soc-share' }, h('h3', null, { fam: $t('家人看得到'), coach: $t('教練看得到'), mate: $t('同學看得到'), stu: $t('學生看得到') }[who]),
+    row($t('訓練紀錄'), null, true), row($t('筆記'), fam ? 'notes' : null, true), row($t('跑步、騎車等活動'), fam ? 'activities' : null, true), row($t('體重、體脂'), null, false), row($t('影片'), null, who === 'coach'));
 }
 /* =====================================================================
    影片筆記：每次錄影都保留成一個「版本」，其中一個標成「主要影片」
@@ -14770,7 +14859,7 @@ function viewHome(root) {
   else if (vdir.state !== 'ok' && !(cloud.state === 'in' && cloud.sync) && (S.videos.size || S.logs.size)) {   // 有資料夾的話紀錄會自動存一份、登入的話都在雲端上，不用提醒
     const last = S.settings.lastBackupAt, days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
     if (days == null || days >= 14) addKids(wrap, h('p', { class: 'muted small' },
-      days == null ? $t('提醒：影片和紀錄存在瀏覽器的儲存區{0}，還沒有備份過。', { 0: location.protocol === 'file:' ? $t('，不在這個資料夾裡') : '' }) : $t('提醒：已經 {days} 天沒有備份了。', { days }), ' ', h('a', { href: '#/settings' }, $t('前往備份'))));
+      days == null ? $t('提醒：影片和紀錄存在瀏覽器的儲存區{0}，還沒有備份過。', { 0: location.protocol === 'file:' ? $t('，不在這個資料夾裡') : '' }) : $t('提醒：已經 {days} 天沒有備份了。', { days }), ' ', setLink('backup', $t('前往備份'))));
   }
   draw();
 }
@@ -15097,11 +15186,13 @@ function openMoveDay(from, onDone) {
 /* 到「說明」頁的某一個功能（連接 AI、匯入紀錄…）：先選好那個分頁，換頁之後直接捲到那一格（手機上要讓開黏在最上面的導航列），焦點放在那一格的標題上。
    換頁是 hashchange 之後才畫的，所以等它畫完（我們這個是後來才掛上去的，排在網頁自己那個的後面）再捲；同一輪做完，中間不會先看到頁首 */
 function goAboutTab(k, hit) {
-  aboutTab = k; aboutHit = hit || null;
+  aboutTab = k; aboutHit = hit || null; aboutWant = true;
   const jump = () => {
     const c = document.querySelector(`#main [data-feat="${k}"].fsec`); if (!c) return;
+    const b = document.querySelector('#ab-b-' + k), fold = !!b && b.offsetParent !== null;   // 手機：名稱是上面那一列（按鈕），捲到它貼著上面那一條
     const tb = $('#topbar'), off = tb && getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0;
-    window.scrollTo(0, Math.max(0, Math.round(c.getBoundingClientRect().top + window.scrollY - off - 16)));
+    window.scrollTo(0, Math.max(0, Math.round((fold ? b : c).getBoundingClientRect().top + window.scrollY - off - (fold ? 0 : 16))));
+    if (fold) { b.focus({ preventScroll: true }); return; }
     const hd = c.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); }
   };
   if (/^#\/about$/.test(location.hash)) { route(true); jump(); return; }
@@ -15180,12 +15271,7 @@ function aiReads(go) {
     old ? h('span', { class: 'aip-old' }, $t('{old} 項超過 3 個月', { old })) : null, icon('right', 18, 2.4))];
 }
 /* 到設定的「排課表之前要知道的事」那一格 */
-function goNeeds() {
-  const jump = () => { const c = document.querySelector('#needs-card'); if (!c) return; c.scrollIntoView({ block: 'start' }); const i = c.querySelector('input'); if (i) i.focus({ preventScroll: true }); };
-  if (location.hash === '#/settings') { jump(); return; }
-  window.addEventListener('hashchange', () => setTimeout(jump, 0), { once: true });
-  location.hash = '#/settings';
-}
+const goNeeds = () => goSet('needs', 'input');
 /* 在「新增課表」裡按了「先登入」：登入回來、還在同一頁，就再打開新增課表（十分鐘內、只開一次；有別的視窗或新手導覽開著就不開） */
 function aiReopen() {
   let w = null;
@@ -20057,6 +20143,7 @@ function riskBand(pre, land) {
 }
 /* 說明頁的功能：分頁的名字、圖示、內容。沒有雲端（直接打開檔案、只放檔案的網站）的時候，家人與教室、連接 AI、指令列這三個用不到，不列 */
 let aboutTab = 'train';   // 說明頁現在看的是哪一個功能；離開再回來還是那一個
+let aboutOpen = false, aboutNav = null, aboutWant = false;   // 手機上那一個功能有沒有打開：從選單進來都收著（先看到全部的功能），從「?」和別頁的連結進來（aboutWant）就打開
 let aboutHit = null;      // 從「?」過來的時候，那個功能裡要亮起來的那一列（data-hit）；畫過一次就清掉
 let signAsked = false;    // 這次打開網頁，說明頁已經自己彈出過登入的視窗了（關掉之後不再彈）
 /* 登入的視窗：說明頁（沒登入、第一次打開）和右上角的「登入」都用這一個。「先不登入，直接用」按過了就不再放 */
@@ -20099,7 +20186,7 @@ function aboutFeats(addr, copyPrompt) {
         links(h('a', { href: '#/stats' }, $t('看紀錄')))], media: media('records', $t('紀錄')) },
     { k: 'activities', tab: $t('其他運動'), ic: 'f_act', h: $t('跑步、單車、游泳'), line: $t('課表以外的運動也記進來，和訓練一起出現在紀錄裡。'),
       body: [fsteps([CLOUD_OK ? $t('在「設定」的「手錶與其他 App」連結 Strava，手錶、車表記的活動會自己進來') : null, $t('跟連上的 AI 說「今天跑了 5 公里、30 分鐘」，也可以直接貼 Strava、Garmin 的截圖'), [$t('從 Garmin Connect 匯出的檔案，用指令列工具放進來：'), cmd($t('home-gym activities add 檔案'))], $t('同一筆傳兩次不會變兩筆')].filter(Boolean)),
-        CLOUD_OK ? links(h('a', { href: '#/settings' }, $t('打開設定'))) : null], media: noclip('f_act') },
+        CLOUD_OK ? links(setLink('watch', $t('手錶與其他 App'))) : null], media: noclip('f_act') },
     CLOUD_OK ? { k: 'rooms', tab: $t('家人與教室'), ic: 'family', h: $t('家人與教室'), line: $t('開一個教室，邀請一起運動的人。'),
       body: [fsteps([$t('在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方'), $t('對方用自己的 Google 帳號登入，在「社群」按「加入」'),
         $t('教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」')]),
@@ -20107,7 +20194,7 @@ function aboutFeats(addr, copyPrompt) {
     { k: 'import', tab: $t('匯入紀錄'), ic: 'f_import', h: $t('匯入以前的紀錄'), line: $t('以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。'),
       body: [opts([[$t('從備份檔還原'), $t('這個網頁匯出的備份（.zip），在「設定」的「資料與備份」')], CLOUD_OK ? [$t('連結 Strava'), $t('手錶、車表的活動，最近 14 天和之後的會自己進來，在「設定」的「手錶與其他 App」')] : null, [$t('AI 應用程式'), $t('連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來')],
         [$t('指令列工具'), [cmd($t('home-gym activities add 活動.json')), $t('、'), cmd($t('home-gym plans add 以前的訓練.json --done 日期'))]]].filter(Boolean)),
-        typeof startTour === 'function' ? links(h('a', { href: '#/about', onclick: e => { e.preventDefault(); startTour('import'); } }, $t('在新手教學裡做一次'))) : null], media: media('activities', $t('匯入以前的紀錄')) },
+        links(setLink('backup', $t('資料與備份')), CLOUD_OK ? setLink('watch', $t('手錶與其他 App')) : null, typeof startTour === 'function' ? h('a', { href: '#/about', onclick: e => { e.preventDefault(); startTour('import'); } }, $t('在新手教學裡做一次')) : null)], media: media('activities', $t('匯入以前的紀錄')) },
     CLOUD_OK ? { k: 'connect', tab: $t('連接 AI'), ic: 'f_link', h: $t('連接 AI 應用程式'), line: $t('把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。'), cls: 'ab-connect',
       body: [h('div', { class: 'ab-addr' }, cmd(addr), B('btn-line', $t('複製網址'), async () => toast(await copyText(addr) ? $t('網址已經複製了') : $t('複製失敗，請手動選起來複製'), 'ok'))), aboutWays(addr),
         links(pageLink('/docs', $t('連接器說明文件')))], media: media('connect', $t('連接 AI 應用程式')),
@@ -20119,12 +20206,14 @@ function aboutFeats(addr, copyPrompt) {
     { k: 'data', tab: $t('資料與隱私'), ic: 'f_lock', h: $t('資料與隱私'), line: $t('登入後紀錄、課表和影片都會同步；影片只有你和你的教練看得到。'),
       body: [h('ul', { class: 'dots' }, h('li', null, $t('影片和聲音存在這個瀏覽器，或你在「設定」選的影片資料夾；登入的話也存到雲端，只有你自己看得到（影片你加入的教室的教練也看得到）')), h('li', null, $t('登入後，動作、課表、紀錄和文字筆記會同步到雲端；看得到的只有你、你的家人和教練，和教練允許的同學')),
         h('li', null, $t('運動前自我檢查只記通過或不通過和日期，不記哪一題答「是」')), h('li', null, $t('「給 AI 的提示詞」裡填的身體狀況這些字只存在這個瀏覽器，不會上傳')), h('li', null, $t('在「設定」可以匯出完整備份'))),
-        CLOUD_OK ? links(pageLink('/privacy', $t('隱私權政策')), pageLink('/terms', $t('服務條款'))) : null], media: noclip('f_lock') },
+        links(cloudView() ? setLink('who', $t('誰看得到我的紀錄和影片')) : null, setLink('backup', $t('資料與備份')), CLOUD_OK ? [pageLink('/privacy', $t('隱私權政策')), pageLink('/terms', $t('服務條款'))] : null)], media: noclip('f_lock') },
   ];
   return F.filter(Boolean);
 }
 function viewAbout(root) {
   const mode = aboutShown = aboutMode();
+  if (aboutWant) { aboutOpen = true; aboutWant = false; } else if (aboutNav !== navIdx) aboutOpen = false;
+  aboutNav = navIdx;
   const copyPrompt = async () => {
     const ok = await copyText(buildPrompt());
     if (!ok) openPromptDialog();   // 複製不了：打開提示詞的視窗，可以自己選起來複製
@@ -20137,31 +20226,27 @@ function viewAbout(root) {
   const { band } = riskBand('ab', false);
   const hero = h('div', { class: 'ab-hero' }, h('div', null, h('h1', null, $t('HomeGym家裡健身')), h('p', { class: 'muted' }, $t('居家運動的筆記本：安排每週的課表、照著做、把每次做的記下來。'))),
     acts.length ? h('div', { class: 'ab-hero-acts' }, h('div', { class: 'ab-acts' }, acts)) : null);
-  // ---------- 功能：上面一排分頁（手機上是下拉選單），下面每個功能一格，疊在同一格裡 ----------
+  // ---------- 功能：上面一排分頁，下面每個功能一格，疊在同一格裡（手機上是一列一列，見 folds） ----------
   const feats = aboutFeats(addr, copyPrompt), keys = feats.map(f => f.k);
   if (!keys.includes(aboutTab)) aboutTab = keys[0];
   const tabs = feats.map(f => h('button', { class: 'rtab', type: 'button', role: 'tab', id: 'ab-t-' + f.k, 'aria-controls': 'ab-f-' + f.k, onclick: () => pick(f.k) }, f.tab));
   const panels = feats.map(f => h('section', { class: 'card fsec' + (f.cls ? ' ' + f.cls : ''), id: 'ab-f-' + f.k, role: 'tabpanel', 'aria-labelledby': 'ab-t-' + f.k, 'data-feat': f.k },
     h('div', { class: 'ftext' }, h('h2', { class: 'fh' }, h('span', { class: 'ficon' }, icon(f.ic, 24, 2.1)), f.h), h('p', { class: 'fline' }, f.line), f.body), f.media,
     f.extra ? h('div', { class: 'fextra' }, f.extra) : null));
-  const ddLabel = h('span', { class: 'grow' }), ddIcon = h('span', { class: 'ficon' }), ddChev = h('span', { style: 'display:contents' });
-  const ddBtn = h('button', { class: 'bdd-btn', type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': 'ab-dd-list', onclick: () => ddOpen(!dd.classList.contains('open')) }, ddIcon, ddLabel, ddChev);
-  const ddItems = feats.map((f, i) => h('button', { type: 'button', role: 'option', 'data-feat': f.k, tabindex: '-1', onclick: () => { pick(f.k); ddOpen(false); ddBtn.focus(); },
-    onkeydown: e => { const n = feats.length, to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key]; if (e.key === 'Escape' || e.key === 'Tab') { ddOpen(false); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ddBtn.focus(); } return; } if (to === undefined) return; e.preventDefault(); ddItems[(to + n) % n].focus(); } },
-    icon(f.ic, 20, 2.1), h('span', { class: 'grow' }, f.tab), h('span', { class: 'ddok' })));
-  const dd = h('div', { class: 'bdd' }, ddBtn, h('div', { class: 'bdd-list', id: 'ab-dd-list', role: 'listbox', 'aria-label': $t('功能') }, ddItems));
-  function ddOpen(open) {
-    dd.classList.toggle('open', open); ddBtn.setAttribute('aria-expanded', String(open)); ddChev.replaceChildren(icon(open ? 'chevU' : 'chevD', 22, 2.6));
-    if (open) { const cur = ddItems[keys.indexOf(aboutTab)]; if (cur) cur.focus(); }
+  /* 手機：每個功能一列（跟設定頁一樣），按了在原地打開、一次開一個。以前是一個下拉選單加下面一塊會自己捲的格子，畫面有一半捲不動，新手測試裡 8 位有 6 位沒看到裡面的內容 */
+  const folds = feats.map(f => h('h2', { class: 'ab-fold' }, h('button', { class: 'ab-fb', type: 'button', id: 'ab-b-' + f.k, 'aria-controls': 'ab-f-' + f.k, onclick: () => fold(f.k) }, icon(f.ic, 22, 2.1), h('span', { class: 'grow' }, f.tab), h('span', { class: 'set-chev' }, icon('chevD', 20, 2.6)))));
+  function fold(k) {
+    const b = folds[keys.indexOf(k)], was = b.getBoundingClientRect().top;
+    aboutOpen = !(aboutOpen && aboutTab === k); pick(k);
+    window.scrollBy(0, b.getBoundingClientRect().top - was);   // 上面那一個收起來的時候，按的那一列留在原地
+    if (aboutOpen) setInView(b, false, panels[keys.indexOf(k)]);
   }
-  const outside = e => { if (dd.classList.contains('open') && !dd.contains(e.target)) ddOpen(false); };
-  document.addEventListener('click', outside, true);
   function pick(k, focus) {
     aboutTab = k; const i = keys.indexOf(k);
     tabs.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
     panels.forEach((p, j) => { p.classList.toggle('on', j === i); if (j === i) p.removeAttribute('aria-hidden'); else { p.setAttribute('aria-hidden', 'true'); for (const v of p.querySelectorAll('video')) v.pause(); } });
-    ddItems.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.lastChild.replaceChildren(...(j === i ? [icon('ok', 20, 3)] : [])); });
-    ddIcon.replaceChildren(icon(feats[i].ic, 22, 2.1)); ddLabel.textContent = feats[i].tab;
+    folds.forEach((x, j) => { const on = aboutOpen && j === i; x.classList.toggle('on', on); x.firstChild.setAttribute('aria-expanded', String(on)); });
+    box.classList.toggle('open', aboutOpen);
     if (focus) tabs[i].focus();
   }
   const onKey = e => {
@@ -20170,11 +20255,12 @@ function viewAbout(root) {
     e.preventDefault(); pick(keys[(to + n) % n], true);
   };
   const tabRow = h('div', { class: 'rtabs btabs', role: 'tablist', 'aria-label': $t('功能'), style: `--n:${feats.length};--n2:${Math.ceil(feats.length / 2)}`, onkeydown: onKey }, tabs);
-  pick(aboutTab); ddOpen(false);
-  addKids(root, h('div', { class: 'about' }, hero, band, tabRow, dd, h('div', { class: 'bpanels' }, panels)));
+  const box = h('div', { class: 'bpanels' }, feats.map((f, i) => [folds[i], panels[i]]));
+  pick(aboutTab);
+  addKids(root, h('div', { class: 'about' }, hero, band, tabRow, box));
   if (aboutHit) { const r = root.querySelector(`#ab-f-${aboutTab} [data-hit="${aboutHit}"]`); if (r) r.classList.add('ab-hit'); aboutHit = null; }   // 從「?」過來：亮起那一列
   if (mode === 'out' && !cloud.skip && !signAsked) { signAsked = true; setTimeout(() => { if (aboutShown === 'out' && !modalStack.length) openSignIn(); }, 0); }
-  return () => { aboutShown = null; document.removeEventListener('click', outside, true); for (const v of root.querySelectorAll('video')) v.pause(); };
+  return () => { aboutShown = null; for (const v of root.querySelectorAll('video')) v.pause(); };
 }
 /* =====================================================================
    首頁（介紹頁）：還沒登入的人打開網站先看到的（homeIntro），也是按左上角「HomeGym家裡健身」到的那一頁（#/welcome）。
@@ -20184,7 +20270,7 @@ function viewAbout(root) {
 function viewLanding(root) {
   const mode = aboutShown = aboutMode();
   const { band, hook } = riskBand('ld', true);
-  const see = k => h('p', { class: 'flinks' }, h('a', { href: '#/about', onclick: () => { aboutTab = k; } }, $t('在說明裡看')));
+  const see = k => h('p', { class: 'flinks' }, h('a', { href: '#/about', onclick: () => { aboutTab = k; aboutWant = true; } }, $t('在說明裡看')));
   const FEATS = [
     ['plans', 'import', $t('用 AI 排課表'), $t('填一張表，複製給 ChatGPT、Claude 或 Gemini；把它的回覆貼回來，就是一份課表。')],
     ['train', 'train', $t('照課表訓練'), $t('一組一組做，組間休息會倒數，做完自動記下來；可以錄自己的影片，下次先看上次的。')],
@@ -20255,24 +20341,105 @@ function undoToast(msg, onUndo, ms = 6000) {
   setTimeout(() => { used = true; t.classList.add('out'); }, ms);
   setTimeout(() => t.remove(), ms + 450);
 }
+/* ---------- 設定頁的清單 ----------
+   以前十三張卡片一路排下去，手機上有六個螢幕長：新手測試裡要找備份的 8 位都捲到一半就走了。
+   現在每一格收成一行（圖案、名稱、現在的值），整頁一眼看得完；按了在原地打開，一次開一格。寬的畫面左邊是這張清單、右邊是那一格。
+   setOpen 是打開的那一格（null：都收著，寬的畫面先放第一格）。換到別頁再回來會收起來；同一頁重畫、按瀏覽器的上一頁回來都照舊 */
+const setWideMQ = window.matchMedia('(min-width: 1100px)');
+const SET_ROWS = [
+  ['lang', 'globe', () => `${(LANG_NAMES.find(x => x[0] === LANG) || LANG_NAMES[0])[1]}・${wLb() ? $t('磅') : $t('公斤')}`],
+  ['acct', 'user', () => { const a = cloud.state === 'in' ? { email: cloud.user.email, name: cloud.member ? cloud.name : '' } : cloud.state === 'loading' ? cloud.seen : null; return cloud.state === 'fail' ? $t('連不上雲端') : a ? a.name || a.email : cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'); }],
+  ['who', 'eye', () => whoSees().join($t('、')) || $t('只有你')],
+  ['show', 'text', () => $t('字：{0}・提示音：{1}', { 0: { m: $t('標準'), xl: $t('特大') }[S.settings.fontScale] || $t('大'), 1: S.settings.sound ? $t('開') : $t('關') })],
+  ['rec', 'camera', () => S.settings.recCountdown ? $t('倒數 {0} 秒・最長 {1} 分鐘', { 0: S.settings.recCountdown, 1: recMax() / 60 }) : $t('不倒數・最長 {0} 分鐘', { 0: recMax() / 60 })],
+  ['form', 'star', () => formOn() ? $t('開') : $t('關')],
+  ['ai', 'f_link', () => { const l = cloudLinksOf(), on = l ? AI_APPS.filter(a => l.grants.some(x => aiKindOf(x) === a.k)).map(a => a.name) : []; return on.join($t('、')) || (l && (l.grants.length || l.tokens.some(x => x.label !== STEPS_LABEL)) ? $t('已連接') : $t('還沒連接')); }],
+  ['watch', 'watch', () => [(stravaOf() || {}).linked ? 'Strava' : '', stepsTokens().length ? $t('步數') : ''].filter(Boolean).join($t('、')) || $t('還沒連結')],
+  ['needs', 'plans', () => { const n = Object.keys(S.needs.items).length; return n ? $t('{n} 項', { n }) : $t('還沒填'); }],
+  ['backup', 'f_import', () => { const d = S.settings.lastBackupAt ? new Date(S.settings.lastBackupAt) : null; return d && !isNaN(d) ? $t('上次 {0}', { 0: fmtMD(d) }) : $t('還沒備份過'); }],
+  ['folder', 'folder', () => vdir.h ? vdir.h.name : $t('瀏覽器裡')],
+  ['legal', 'f_lock', null],
+  ['wipe', 'trash', null],
+];
+function setList(root, cards) {
+  if (setWant) { setOpen = setWant; setWant = null; } else if (setNav !== navIdx) setOpen = null;
+  setNav = navIdx;
+  const rows = SET_ROWS.filter(r => cards[r[0]]).map(([key, ic, val]) => {
+    const el = cards[key], h2 = el.firstElementChild, title = h2.textContent, body = h('div', { class: 'set-b', id: 'set-b-' + key }), v = h('span', { class: 'set-v', id: 'set-v-' + key });
+    body.append(h('p', { class: 'set-ttl', 'aria-hidden': 'true' }, title), ...[...el.childNodes].slice(1));
+    if (el.classList.contains('ai-set')) { el.classList.remove('ai-set'); body.classList.add('ai-set'); }   // 右邊一欄按鈕對齊的格線跟著裡面的列走
+    const btn = h('button', { class: 'set-h', type: 'button', 'aria-controls': body.id, 'aria-describedby': v.id, onclick: () => toggle(key) }, title);
+    setKids(h2, btn);
+    el.classList.remove('sec'); el.classList.add('set-sec'); el.dataset.set = key;
+    setKids(el, h('div', { class: 'set-top' }, icon(ic, 22, 2.1), h('div', { class: 'set-nv' }, h2, v), h('span', { class: 'set-chev' }, icon('chevD', 20, 2.6))), body);
+    return { key, el, btn, v, val };
+  });
+  if (!rows.some(r => r.key === setOpen)) setOpen = null;
+  const vals = () => { for (const r of rows) { const t = r.val ? r.val() : ''; if (r.v.textContent !== t) r.v.textContent = t; } };
+  const paint = () => { const cur = setOpen || (setWideMQ.matches ? rows[0].key : null); for (const r of rows) { const on = r.key === cur; r.el.classList.toggle('on', on); r.btn.setAttribute('aria-expanded', String(on)); } };
+  function toggle(key) {
+    const r = rows.find(x => x.key === key), was = r.btn.getBoundingClientRect().top;
+    setOpen = setOpen === key && !setWideMQ.matches ? null : key;
+    paint();
+    window.scrollBy(0, r.btn.getBoundingClientRect().top - was);   // 上面那一格收起來的時候，按的那一行留在原地
+    if (setOpen && !setWideMQ.matches) setInView(r.el);
+  }
+  const box = h('div', { class: 'setl', style: `--n:${rows.length}` }, rows.map(r => r.el));
+  for (const ev of ['click', 'change']) box.addEventListener(ev, () => setTimeout(vals, 0));   // 在裡面改了什麼，那一行的值跟著換
+  setWideMQ.addEventListener('change', paint);
+  vals(); paint(); addKids(root, box);
+  return () => setWideMQ.removeEventListener('change', paint);
+}
+/* 打開的那一格在畫面外面的話捲進來：最多捲到它的名稱貼著上面那一條（內容不在 el 裡面的話，end 是內容） */
+function setInView(el, now, end = el) {
+  const r = { top: el.getBoundingClientRect().top, bottom: end.getBoundingClientRect().bottom }, tb = $('#topbar'), top = tb && getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0;
+  const dy = now ? r.top - top : Math.min(r.top - top, r.bottom - innerHeight + 16);
+  if (dy > 1 || (now && dy < -1)) window.scrollBy({ top: dy, behavior: now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+/* 到設定的某一格：打開它、捲過去；focus 是那一格裡要先停在哪裡（選擇器），沒給就停在那一格的名稱 */
+function goSet(key, focus) {
+  setWant = key;
+  const jump = () => {
+    const el = document.querySelector(`#main [data-set="${key}"]`); if (!el) return;
+    if (setWideMQ.matches) window.scrollTo(0, 0); else setInView(el, true);
+    const f = (focus && el.querySelector(focus)) || el.querySelector('.set-h'); if (f) f.focus({ preventScroll: true });
+  };
+  if (location.hash === '#/settings') { refresh(); jump(); return; }
+  window.addEventListener('hashchange', () => setTimeout(jump, 0), { once: true });
+  location.hash = '#/settings';
+}
+const setLink = (key, label) => h('a', { href: '#/settings', onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); goSet(key); } }, label);
+/* 誰看得到我的紀錄和影片：現在有哪些人（家人、我加入的教室的教練、互相看得到進度的同學），每一種人看得到什麼。跟 server/lib/rules.mjs 的規則一樣 */
+function whoSees() {
+  const v = cloudView(), me = cloudMe(), rooms = ((v && v.rooms) || []).filter(r => (r.members || []).includes(me));
+  return [v && (v.fams || []).length ? $t('家人') : '', rooms.length ? $t('教練') : '', rooms.some(r => r.open && r.members.length > 1) ? $t('同學') : '',
+    ((v && v.rooms) || []).some(r => r.coach === me && r.open && (r.members || []).length) ? $t('學生') : ''].filter(Boolean);   // 我開的教室選了「大家互相看得到進度」：學生也看得到我的
+}
+function whoCard(live) {
+  const now = whoSees();
+  const el = h('div', { class: 'card sec', id: 'who-card' }, h('h2', null, $t('誰看得到我的紀錄和影片')), shareCard('fam', true), shareCard('coach', true), now.includes($t('同學')) ? shareCard('mate', true) : null, now.includes($t('學生')) ? shareCard('stu', true) : null);
+  if (!live) for (const x of el.querySelectorAll('input')) x.disabled = true;   // 連線中也照上次的樣子畫，先不能按
+  return el;
+}
 function viewSettings(root) {
   addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('設定與備份')))));
   const set = (k, v) => { S.settings[k] = v; saveSettings(); applySettings(); };
   const wideCtl = c => !!(c && c.classList && (c.classList.contains('seg') || c.classList.contains('input') || c.classList.contains('set-pair')));
   const line = (label, hint, ctl) => h('div', { class: 'set-line cfg-row' + (wideCtl(ctl) ? ' wide' : '') }, h('div', { class: 'set-lbl' }, h('div', { class: 'label', style: 'font-size:1rem' }, label), hint ? h('div', { class: 'muted small' }, hint) : null), ctl);
   const onoff = (k, then) => segEq(Seg([[true, $t('開')], [false, $t('關')]], !!S.settings[k], v => { set(k, v); if (then) then(); }));
-  addKids(root, h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
+  const cards = {};   // 每一格先做好，最後照 SET_ROWS 的順序收成一行一行（setList）
+  cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
-    line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v))))));
-  addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('顯示與提示')),
+    line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))));
+  cards.show = h('div', { class: 'card sec' }, h('h2', null, $t('顯示與提示')),
     line($t('字的大小'), null, segEq(Seg([['m', $t('標準')], ['l', $t('大')], ['xl', $t('特大')]], S.settings.fontScale, v => set('fontScale', v)))),
     line($t('提示音'), null, h('div', { class: 'row set-pair' }, onoff('sound'), B('btn-line btn-sm', $t('試聽'), () => { const was = S.settings.sound; S.settings.sound = true; whistle(); S.settings.sound = was; }))),
     line($t('開始做動作時自動播放示範'), null, onoff('autoplayDemo')),
-    line($t('時間'), null, segEq(Seg([['min', $t('超過一分鐘寫分鐘')], ['sec', $t('都寫秒')]], minUnit() ? 'min' : 'sec', v => set('timeUnit', v))))));
-  addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('錄影')),
+    line($t('時間'), null, segEq(Seg([['min', $t('超過一分鐘寫分鐘')], ['sec', $t('都寫秒')]], minUnit() ? 'min' : 'sec', v => set('timeUnit', v)))));
+  cards.rec = h('div', { class: 'card sec' }, h('h2', null, $t('錄影')),
     line($t('錄影前倒數'), null, segEq(Seg([[0, $t('不倒數')], [3, $t('3 秒')], [5, $t('5 秒')], [10, $t('10 秒')]], S.settings.recCountdown, v => set('recCountdown', v)))),
-    line($t('最長錄影時間'), null, segEq(Seg([[60, $t('1 分鐘')], [120, $t('2 分鐘')], [180, $t('3 分鐘')]], recMax(), v => set('recMaxSec', v))))));
-  addKids(root, formCard(line, onoff));
+    line($t('最長錄影時間'), null, segEq(Seg([[60, $t('1 分鐘')], [120, $t('2 分鐘')], [180, $t('3 分鐘')]], recMax(), v => set('recMaxSec', v)))));
+  cards.form = formCard(line, onoff);
 
   const vBytes = sum([...S.videos.values()].map(v => v.size || 0)), nVoice = [...S.videos.values()].filter(isVoice).length;
   const quota = h('span', null, '');
@@ -20298,22 +20465,20 @@ function viewSettings(root) {
     const off = b => { b.disabled = !live && cloud.state === 'loading'; return b; };
     const nameIn = h('input', { class: 'input', type: 'text', maxlength: 20, value: acct ? acct.name : '', 'aria-label': $t('家人看到的名字'),
       onchange: async () => { const v = nameIn.value.trim(); if (!v) { nameIn.value = cloud.name; return; } cloud.name = v; try { await cloudProfile(); toast($t('名字改好了')); } catch (e) { console.error(e); toast($t('沒有存成功'), 'err'); } } });
-    /* 家人看得到什麼：跟社群頁那一張同一個設定（有家人或送出邀請才有）。連線中也照上次的樣子畫，先不能按 */
-    const v = cloudView(), share = acct && acct.member && v && ((v.fams || []).length || (v.famOut || []).length) ? famShareCard(true) : null;
-    if (share && !live) for (const el of share.querySelectorAll('input')) el.disabled = true;
-    /* 排在「語言與單位」下面：要改「誰看得到我的紀錄」的人都先來設定，以前要往下捲三、四次才看得到這一張（新手測試裡 8 位有 3 位捲到一半就走了） */
-    root.querySelector('#lang-card').after(h('div', { class: 'card sec' }, h('h2', null, $t('帳號')),
+    cards.acct = h('div', { class: 'card sec' }, h('h2', null, $t('帳號')),
       cloud.state === 'fail' ? line($t('連不上雲端'), null, B('btn-line', $t('再試一次'), () => location.reload()))
       : !acct ? line(h('span', { role: 'status' }, cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入')), signNote(), off(B('btn-primary', $t('用 Google 帳號登入'), cloudSignIn)))
       : [line(acct.email, null, off(B('btn-line', $t('登出'), cloudSignOut))),
         acct.member ? line($t('家人看到的名字'), null, off(nameIn)) : null,
-        share,
         acct.member ? line($t('紀錄同步到雲端'), null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? $t('連線中…') + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
-      ]));
-    if (acct && acct.member && cloud.state !== 'fail') addKids(root, h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, $t('連接的 AI')), cloudLinkRows(line, off)));
-    if (acct && acct.member && cloud.state !== 'fail') addKids(root, stravaCard(line, off));
+      ]);
+    if (acct && acct.member && cloud.state !== 'fail') {
+      cards.who = whoCard(live);
+      cards.ai = h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, $t('連接的 AI')), cloudLinkRows(line, off));
+      cards.watch = stravaCard(line, off);
+    }
   }
-  addKids(root, needsCard(line));
+  cards.needs = needsCard(line);
   /* 影片資料夾 */
   const fsStatus = h('div', { class: 'muted', role: 'status' }), fsSay = t => { fsStatus.textContent = t; };
   const fsDo = (cls, label, fn, done) => { const b = B(cls, label, async () => {
@@ -20330,27 +20495,27 @@ function viewSettings(root) {
         if (!await confirmDialog({ title: $t('改回存在瀏覽器裡？'), message: $t('資料夾裡的 {n} 段影片會搬回瀏覽器，資料夾裡的檔案會拿掉。', { n }), okText: $t('改回') })) return false;
         return vdirBack(fsSay);
       }, $t('影片改回存在瀏覽器裡了'))];
-  addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('影片資料夾')),
+  cards.folder = h('div', { class: 'card sec' }, h('h2', null, $t('影片資料夾')),
     line($t('影片存在'), null, h('div', { class: 'row' }, h('strong', { id: 'fs-where' }, vdir.h ? $t('「{name}」資料夾', { name: vdir.h.name }) : $t('瀏覽器裡')), vdir.state === 'ask' ? h('span', { class: 'muted' }, $t('還沒允許讀取')) : null, fsBtns)),
     vdir.state === 'ok' ? line($t('紀錄也存一份在資料夾'), null, h('span', { class: 'muted', id: 'fs-saved' }, vdir.savedAt ? fmtDateTime(vdir.savedAt) : $t('還沒存過'))) : null,
     FS_OK ? null : h('p', { class: 'muted' }, $t('這個瀏覽器不能指定資料夾。')),
-    fsStatus));
+    fsStatus);
 
-  addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('資料與備份')),
-    vdir.state === 'ok' ? null : h('div', { class: 'note-box' }, $t('資料存在這台電腦的瀏覽器儲存區{0}，請定期匯出備份。', { 0: location.protocol === 'file:' ? $t('，不在這個資料夾裡') : '' })),
-    h('p', { style: 'margin-top:.8rem' }, $t('目前有：動作 {size} 個、課表 {size2} 份、訓練紀錄 {size3} 筆、其他運動 {size4} 筆、{4}（{size5}）{6}', { size: S.exercises.size, size2: S.plans.size, size3: S.logs.size, size4: S.activities.size, 4: nVoice ? $t('影片 {0} 段、聲音 {nVoice} 段', { 0: S.videos.size - nVoice, nVoice }) : $t('影片 {size} 段', { size: S.videos.size }), size5: fmtSize(vBytes), 6: S.notes.size ? $t('、文字筆記 {size} 則', { size: S.notes.size }) : '' }), quota),
-    CAT.ok ? h('p', { class: 'muted small' }, catLocal ? $t('示意照片：本機的「圖示」資料夾') : $t('示意照片：從網路載入')) : null,
-    h('p', { class: 'muted small' }, last ? $t('上次備份：{last}', { last: fmtDateTime(last) }) : $t('還沒有備份過。')),
+  cards.backup = h('div', { class: 'card sec' }, h('h2', null, $t('資料與備份')),
+    vdir.state === 'ok' || (cloud.state === 'in' && cloud.sync) ? null : h('div', { class: 'note-box' }, $t('資料存在這台電腦的瀏覽器儲存區{0}，請定期匯出備份。', { 0: location.protocol === 'file:' ? $t('，不在這個資料夾裡') : '' })),
     h('div', { class: 'row set-btns', style: 'margin-top:.9rem' }, exportBtn, restoreBtn, restoreInput, B('btn-line btn-lg', $t('只匯出訓練紀錄'), exportLogs)),
-    status));
+    status,
+    h('p', { style: 'margin-top:.9rem' }, $t('目前有：動作 {size} 個、課表 {size2} 份、訓練紀錄 {size3} 筆、其他運動 {size4} 筆、{4}（{size5}）{6}', { size: S.exercises.size, size2: S.plans.size, size3: S.logs.size, size4: S.activities.size, 4: nVoice ? $t('影片 {0} 段、聲音 {nVoice} 段', { 0: S.videos.size - nVoice, nVoice }) : $t('影片 {size} 段', { size: S.videos.size }), size5: fmtSize(vBytes), 6: S.notes.size ? $t('、文字筆記 {size} 則', { size: S.notes.size }) : '' }), quota),
+    CAT.ok ? h('p', { class: 'muted small' }, catLocal ? $t('示意照片：本機的「圖示」資料夾') : $t('示意照片：從網路載入')) : null,
+    h('p', { class: 'muted small' }, last ? $t('上次備份：{last}', { last: fmtDateTime(last) }) : $t('還沒有備份過。')));
 
   /* 隱私權政策和服務條款是網站上另外兩頁，放在網路上（有雲端）才有 */
-  if (CLOUD_OK) addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('隱私權政策與服務條款')),
+  if (CLOUD_OK) cards.legal = h('div', { class: 'card sec' }, h('h2', null, $t('隱私權政策與服務條款')),
     h('div', { class: 'row set-btns', style: 'margin-top:.8rem' },
       h('a', { class: 'btn btn-line btn-lg', href: langHref('/privacy'), target: '_blank', rel: 'noopener' }, $t('隱私權政策')),
-      h('a', { class: 'btn btn-line btn-lg', href: langHref('/terms'), target: '_blank', rel: 'noopener' }, $t('服務條款')))));
+      h('a', { class: 'btn btn-line btn-lg', href: langHref('/terms'), target: '_blank', rel: 'noopener' }, $t('服務條款'))));
 
-  addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('清除資料')),
+  cards.wipe = h('div', { class: 'card sec' }, h('h2', null, $t('清除資料')),
     h('div', { class: 'row', style: 'margin-top:.8rem' }, B('btn-ghost danger', $t('清除全部資料…'), async () => {
       if (!await vdirNeed([...S.videos.values()])) return;
       const inp = h('input', { class: 'input', type: 'text', placeholder: $t('全部刪除'), 'data-focus': '', 'aria-label': $t('請輸入「全部刪除」') });
@@ -20376,7 +20541,8 @@ function viewSettings(root) {
           urlCache.clear(); await loadAll(); applySettings(); m.close(); toast($t('已清除全部資料')); location.hash = '#/';
         })],
       });
-    }))));
+    })));
+  return setList(root, cards);
 }
 
 /* =====================================================================
@@ -20432,7 +20598,7 @@ const TOUR_STEPS = [
   { id: 'history', text: $t('你有以前的運動紀錄嗎？'), buttons: [[$t('沒有'), () => { tour.imp = false; tourGo('plans'); }], [$t('有'), () => { tour.imp = true; tourGo('settings'); }, true]] },
   /* 匯入：設定 → 從備份檔還原；手錶或其他 App 的紀錄請 AI 搬（說明頁的「讓 AI 直接連進來」，停在這裡，不走到「允許連接」） */
   { id: 'settings', seg: 'imp', target: tourNav('settings'), place: 'right', pad: 4, text: $t('以前的紀錄從「設定」匯入，先按這裡。'), done: () => tourAt(/^#\/settings/) },
-  { id: 'restore', seg: 'imp', target: tourText($t('從備份檔還原'), '#main'), text: $t('有 HomeGym 的備份檔（.zip），從這裡還原。'), next: true },
+  { id: 'restore', seg: 'imp', enter: () => goSet('backup'), target: tourText($t('從備份檔還原'), '#main'), text: $t('有 HomeGym 的備份檔（.zip），從這裡還原。'), next: true },
   { id: 'aiAbout', seg: 'imp', when: () => CLOUD_OK, target: tourNav('about'), place: 'right', pad: 4, text: $t('手錶或其他 App 的紀錄，可以請 AI 幫你搬進來：按「說明」。'), buttons: [[$t('不用'), () => tourGo('plans')]], done: () => tourAt(/^#\/about/) },
   { id: 'aiUrl', seg: 'imp', when: () => CLOUD_OK, enter: () => goAboutTab('connect'), target: tourQ('#main .ab-addr'), text: $t('複製這個網址，貼到你用的 AI 的「連接器」設定。'), next: true },
   { id: 'aiApps', seg: 'imp', when: () => CLOUD_OK, target: [tourQ('#main .ab-seg'), tourQ('#main .ab-way')], pad: 10, text: $t('選你用的 AI 照著做。連上以後，跟它說「幫我匯入紀錄」就好。'), next: true },
