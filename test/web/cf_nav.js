@@ -102,8 +102,7 @@ const NAVHELP = () => {
       over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, back: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length };
   };
 };
-/* 側欄收起來記在 localStorage：用 P.reload（先到 about:blank 再回來）的話，換了一個 renderer，還沒交出去的那一筆寫入有時候會掉（同時跑很多個 Chrome 的時候），
-   第二次打開就變成展開的（不是網頁的問題）。這裡用瀏覽器自己的「重新載入」，同一個 renderer，寫進去的一定讀得到 */
+/* 側欄收起來記在 localStorage：不用 P.reload（先到 about:blank 再回來），用瀏覽器自己的「重新載入」，跟人按的一樣 */
 const softReload = async (P, hash) => {
   await P.ev(h => { history.replaceState(null, '', h); }, hash); await P.send('Page.reload', {}); await sleep(150);
   for (let i = 0; i < 200; i++) { if (await P.ev(() => typeof S !== 'undefined' && !!S.plans && !!document.querySelector('#main > *') && !!document.querySelector('#menu-btn svg')).catch(() => false)) break; await sleep(25); }
@@ -154,7 +153,7 @@ const same = (name, n, extra = true) => {
 /* 側欄的寬高、位置都量完之後，換頁前後：側欄收起來的時候，每一個分頁是一顆圖示（名字只給讀螢幕的人），在同一條中線上 */
 const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
   return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
-const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '家人', '教室', '說明', '設定'];
+const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '社群', '說明', '設定'];
 const WAY3 = ['請自己電腦上的 AI 排=自己電腦上的 AI'], WAY_B = '先試一個動作=呼吸 1 分鐘';
 const WAY3C = WAY3, TOP3 = ['貼上我的課表', '請 AI 排', '自己加動作'];   // 最上面三個一樣大的按鈕
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
@@ -167,7 +166,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const NF = await open(path.join(SITE_DIR, '運動筆記.html'), 'navNF', { pre: PRE });
   await NF.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await NF.ev(NAVHELP);
   let n = await NF.ev(() => __nav());
-  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,family,rooms,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
+  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,social,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
   let info = pinned('F1 file, 1728×1000', n);
   check('F1b at 1728×1000 there is real empty space between "紀錄" and "說明" (the two are pushed down, not just reordered)', info.free > 200, info);
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F2 file, 1280×800', n);
@@ -238,14 +237,20 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); check('R1c rail at 1280×800 too', railOk(n) && n.docOver === 0, { side: n.topbar, main: n.main }); pinned('R1d rail, 1280×800', n);
   await NF.size(390, 844); n = await NF.ev(() => __nav()); same('R1e with the sidebar folded, the phone bar is unchanged (the fold is a desktop thing)', n, n.bar[3] === 52 && !n.side);
   await NF.size(1728, 1000);
-  await softReload(NF, '#/plans'); await NF.ev(NAVHELP);
-  let fp = await NF.ev(() => window.__firstPaint); n = await NF.ev(() => __nav());
-  check('R2 remembered on this device: opened again, the sidebar is already folded on the very first paint (no wide-then-narrow jump)', fp && fp.rail && fp.side === 87 && n.rail && railOk(n), { fp, rail: n.rail });
   await NF.ev(async () => { document.querySelector('#side-btn').click(); await __t.frames(2); });
   n = await NF.ev(() => __nav());
   check('R3 ☰ again unfolds it, exactly as wide as before, and the button says "收起側欄"', !n.rail && eq(n.topbar, wide.topbar) && eq(n.tabs, wide.tabs) && eq(n.main, wide.main) && (await NF.ev(() => document.querySelector('#side-btn').getAttribute('aria-label'))) === '收起側欄', { side: n.topbar, was: wide.topbar });
-  await softReload(NF, '#/plans'); await NF.ev(NAVHELP); fp = await NF.ev(() => window.__firstPaint);
+  /* 記不記得住：用 http 開的網站試（大家用的就是這一種）。直接開檔案的話，電腦很忙的時候剛開的 Chrome 重新載入會讀到空的 localStorage，不是網頁的問題：
+     12-29 同時開 7 個 Chrome 量過，檔案 42 次有 13 次忘記，http 42 次都記得 */
+  const srvR = await front(DEPLOY_DIR), NR = await open(srvR.url + '/', 'navNR', { pre: PRE, plans: 0 });
+  await NR.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await NR.ev(NAVHELP); await NR.ev(() => __t.go('#/plans'));
+  const foldNR = () => NR.ev(async () => { document.querySelector('#side-btn').click(); await __t.frames(2); });
+  await foldNR(); await softReload(NR, '#/plans'); await NR.ev(NAVHELP);
+  let fp = await NR.ev(() => window.__firstPaint); n = await NR.ev(() => __nav());
+  check('R2 remembered on this device: opened again, the sidebar is already folded on the very first paint (no wide-then-narrow jump)', fp && fp.rail && fp.side === 87 && n.rail && railOk(n), { fp, rail: n.rail });
+  await foldNR(); await softReload(NR, '#/plans'); await NR.ev(NAVHELP); fp = await NR.ev(() => window.__firstPaint);
   check('R3b and that too is remembered', fp && !fp.rail && fp.side > 250, fp);
+  await NR.close(); await srvR.close();
   // 上一頁：只在點進去的頁面
   const bk0 = await NF.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); return __nav(); });
   const pid = await NF.ev(() => [...S.plans.values()][0].id);

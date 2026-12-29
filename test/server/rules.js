@@ -423,6 +423,24 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('M23 nor use their own link to write the other person\'s side', await commit(X, [{ delete: `faminv/${'x'.repeat(24)}` }, { set: 'users/uF1/fam/uX', data: { inv: 'x'.repeat(24) } }, { set: 'users/uX/fam/uF1', data: { inv: 'x'.repeat(24) } }]));
   putDoc('users/uX/fam/uF1', {});
   check('M24 one side alone gives nothing (put there directly)', await blind(X, 'uF1') && await blind(F1, 'uX'));
+  // 家人看得到哪些（社群頁）：自己的簡介 famHide 關掉的筆記、活動，只靠家人看得到的人拿到空的；紀錄照樣看得到；也透過教室看得到的照教室
+  const delDoc = p => sql.prepare('DELETE FROM docs WHERE path = ?').run(p);
+  const rec = (id, o = {}) => ({ id, d: JSON.stringify({ id, ...o }), _u: 1 });
+  putDoc('users/uF3/notes/n1', rec('n1', { exerciseId: 'squat', date: '2026-12-01', at: '2026-12-01T10:00:00Z', text: '膝蓋有點緊' }));
+  putDoc('users/uF3/activities/a1', rec('a1', { date: '2026-12-01', sport: 'run' }));
+  putDoc('users/uF3/logs/l1', rec('l1', { date: '2026-12-01', items: [] }));
+  const peek = async () => { const q = await read(F2, { list: 'users/uF3/notes' }), w = await read(F2, { list: 'users/uF3/activities' }), g = await read(F2, { get: 'users/uF3/notes/n1' }), l = await read(F2, { list: 'users/uF3/logs' });
+    return [q, w, g, l].map(x => (x.ok ? (Array.isArray(x.body.results[0]) ? x.body.results[0].length : x.body.results[0] === null ? 'null' : 'doc') : x.st)).join(); };
+  check('M24b family reads notes and activities by default', (r = await peek()) === '1,1,doc,1', r);
+  yes('M24c someone turns notes off for family in their own profile', await set(F3, 'users/uF3', { name: 'uF3', famHide: ['notes'] }));
+  check('M24d family then gets no notes (empty, not an error) but still activities and records', (r = await peek()) === '0,1,null,1', r);
+  yes('M24e activities off too', await set(F3, 'users/uF3', { name: 'uF3', famHide: ['notes', 'activities'] }));
+  check('M24f family gets neither, records still there; the owner still reads their own', (r = await peek()) === '0,0,null,1' && (await read(F3, { list: 'users/uF3/notes' })).body.results[0].length === 1, r);
+  putDoc('rooms/rmh', { name: '班', coach: 'uF2', coachName: '小美', open: false, members: ['uF3'], invited: [] }); putDoc('users/uF2/sees/uF3', { room: 'rmh' });
+  check('M24g someone who is also their coach (through a classroom) still reads them', (r = await peek()) === '1,1,doc,1', r);
+  delDoc('users/uF2/sees/uF3'); delDoc('rooms/rmh');
+  yes('M24h turned back on', await set(F3, 'users/uF3', { name: 'uF3', famHide: [] }));
+  check('M24i family reads them again', (r = await peek()) === '1,1,doc,1', r);
   // 指派課表
   const fbox = (o = {}) => ({ from: 'uF2', fromName: '小美', room: '_fam', d: '{"schema":"workout-plan/v1"}', _u: 1765000000000, _s: STAMP, ...o });
   // 家人不能互相指派課表，只有教練可以（透過自己的教室）
