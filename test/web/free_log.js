@@ -108,14 +108,14 @@ const HELP = () => {
     await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready();
     await __t.until(() => document.querySelector('#main .sw-rec.live'), 4000).catch(() => {}); await __t.sleep(200); return { ...__tr(), set: S.settings.camRec };
   });
-  check('F1 "直接開始" starts set 1 at once: top "第 1 個動作" without the progress bar, no name and nothing to rename, no "共 N 組", the whole frame is the camera with 0, two switches "自動計次" and "錄影", both on; it records by default (the "錄影" switch blinks)',
-    r.phase === 'set' && r.unnamed === 1 && r.top === '第 1 個動作' && !r.segs && !r.kicker && !r.notit && !r.of && !r.chip && r.n === '0' && r.tog && r.tog.text === '自動計次' && / on/.test(r.tog.cls) && r.badge && r.rec && r.rec.text === '錄影' && r.rec.on && r.over === 0, r);
+  check('F1 "直接開始" starts set 1 at once: "第 1 個動作" where the name goes (not a second time at the top), no progress bar, no name and nothing to rename, no "共 N 組", the whole frame is the camera with 0, two switches "自動計次" and "錄影", both on; it records by default (the "錄影" switch blinks)',
+    r.phase === 'set' && r.unnamed === 1 && !r.top && !r.segs && r.kicker === '第 1 個動作' && !r.notit && !r.of && !r.chip && r.n === '0' && r.tog && r.tog.text === '自動計次' && / on/.test(r.tog.cls) && r.badge && r.rec && r.rec.text === '錄影' && r.rec.on && r.over === 0, r);
   check('F2 below the big button only "按錯了，取消這一組"; the targets read "0 下" and "重量 — 公斤"', JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']) && r.targets[0] === '0下' && /^重量—/.test(r.targets[1]), r);
   r = await ev(async () => { await __play('squat', __reps(1)); return __tr(); });
   check('F3 one squat: both counters read 1', r.unnamed && r.n === '1' && r.targets[0] === '1下', r);
   r = await ev(async () => { await __play('squat', __reps(1)); await __t.until(() => __it().guess, 3000); await __t.frames(2); return { ...__tr(), guess: __it().guess, modal: !!__t.modal() }; });
   check('F4 the second squat: the camera has a guess (squat) but the screen does not change while doing the set — still no name, nothing to press, counting 2',
-    r.phase === 'set' && r.unnamed === 1 && r.guess === 'squat' && !r.kicker && !r.chip && !r.notit && !r.modal && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']), r);
+    r.phase === 'set' && r.unnamed === 1 && r.guess === 'squat' && r.kicker === '第 1 個動作' && !r.chip && !r.notit && !r.modal && r.n === '2' && JSON.stringify(r.links) === JSON.stringify(['按錯了，取消這一組']), r);
   r = await ev(async () => { await __play('squat', __reps(1)); window.__pose = null; await __t.sleep(4500); const mid = { phase: __it().phase, n: __tr().n };
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video, #main .rs-two video'), 4000).catch(() => {}); await __t.frames(2); return { ...__tr(), mid }; });
   check('F5 one more, then standing still or walking out of view for 4.5 s does not end the set (still counting 3); "做完這一組" ends it with the 3 counted reps',
@@ -168,7 +168,7 @@ const HELP = () => {
 
   // ---------- 4. 換下一個動作、做完才挑 ----------
   r = await ev(async () => { window.__pose = __body('squat', 170); await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1 && document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return __tr(); });
-  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && r.top === '第 2 個動作' && r.phase === 'set' && r.unnamed === 1 && !r.kicker, r);
+  check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && !r.top && r.phase === 'set' && r.unnamed === 1 && r.kicker === '第 2 個動作', r);
   r = await ev(async () => {
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
     document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
