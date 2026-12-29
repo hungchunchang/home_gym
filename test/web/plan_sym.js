@@ -156,7 +156,7 @@ const steady = (p) => p.ev(async () => { const fr = () => new Promise(r => reque
     await shots('import-checked', dlgM);
     await A.ev(() => __closeAll());
     // ---------- 設定：連接的 AI ----------
-    await A.ev(async () => { await __t.go('#/settings', 450); await __t.until(() => document.querySelector('#ai-card')); await __t.idle(300); });
+    await A.ev(async () => { await __t.go('#/settings', 450); await __t.sec('ai'); await __t.idle(300); });
     await shots('settings-ai', () => { const c = document.querySelector('#ai-card');
       return { over: __t.overflow(), eq: [], col: __col([...c.querySelectorAll('.set-line > .btn')]), ragged: __ragged(c), clip: __clip(c), labels: __labels(c, '.label, .set-line .muted') }; },
       () => { const c = document.querySelector('#ai-card'); window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + scrollY - 90)); });

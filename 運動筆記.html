@@ -726,6 +726,9 @@ a.chip { text-decoration: none; }
 .rec-msg { color: #fff; padding: 1.25rem; text-align: center; font-size: 1.1rem; line-height: 1.6; }
 .rec-side { display: flex; flex-direction: column; gap: .9rem; }
 .rec-ctrl { display: flex; flex-direction: column; gap: .6rem; }
+.rec-ctrl > p, .rec-cd { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 2.6rem; }   /* 錄影鍵下面那一行：每個階段一樣高 */
+.rec-cd { color: var(--ink-2); font-size: .95rem; }
+.rec-cd-s { font: inherit; font-weight: 700; color: var(--ink); min-height: 2.6rem; padding: .2rem .5rem; border: 1px solid var(--line-strong); border-radius: .6rem; background: var(--surface); }
 .rec-ball { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; flex: 0 0 auto; }
 .rec-sq { width: 1.25rem; height: 1.25rem; border-radius: .2rem; background: #fff; flex: 0 0 auto; }
 .cue-card { display: flex; flex-direction: column; gap: .25rem; padding: .9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
@@ -829,6 +832,8 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .fin-h .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .saved-mark { display: inline-flex; align-items: center; gap: .25rem; margin-left: auto; font-size: .95rem; font-weight: 700; color: var(--primary-dark); }
 .fin-list { display: flex; flex-direction: column; }
+/* 訓練完成頁，手機：先看到做了哪幾個動作，「存成課表｜修改」放在清單下面。本來兩顆按鈕和「做成當日影片」都在清單上面，第一個畫面常常只看得到第一個動作，新手測試裡有人以為第二個沒存到 */
+@media (max-width: 600px) { .fin-did { display: flex; flex-direction: column; } .fin-did > .fin-h { display: contents; } .fin-did .fin-h .row { order: 2; align-self: flex-start; margin-top: .3rem; } }
 .fin-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .7rem 0; border-top: 1px solid var(--line); }
 .fin-row:first-child { border-top: 0; }
 .fr-row-t { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; }
@@ -2632,6 +2637,8 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 /* 還沒做完的那一次（訓練計劃、介紹頁）：「不做了」和「繼續訓練」一樣寬、一樣高；手機上並排、兩顆合起來整排寬，不要疊成兩大條 */
 .ban-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
 .ban-acts > .btn { min-width: 0; min-height: 3.6rem; white-space: normal; text-wrap: balance; text-align: center; }
+.ban-gone { flex-wrap: nowrap; background: var(--surface); border-color: var(--line-strong); }
+.ban-gone > .btn { flex: 0 0 auto; }
 .ban-bit { display: inline-block; }   /* 「日期　課表　做了幾個」：換行換在中間的空格，不要把課表的名字切成兩半 */
 @media (max-width: 700px) { .banner { padding: .85rem 1rem; gap: .7rem; } .ban-acts { width: 100%; } .ban-acts > .btn { min-height: 3.2rem; padding-inline: .35rem; font-size: 1rem; } }
 /* 筆記：「取消」「存好了」（「重錄」「存好了」）一樣寬 */
@@ -3426,8 +3433,12 @@ en: {
 "沒辦法開始錄影：": "Couldn't start recording: ",
 "錄影時發生錯誤：": "Error while recording: ",
 "沒有錄到畫面，請再試一次。": "Nothing was recorded. Please try again.",
+"錄影前倒數": "Countdown before recording",
+"不倒數": "None",
+"3 秒": "3 s",
+"5 秒": "5 s",
+"10 秒": "10 s",
 "開始錄影": "Start recording",
-"倒數 {cd} 秒後開始": "Starting in {cd} s",
 "準備開始…": "Getting ready…",
 "錄好了，停止": "Done, stop",
 "存起來": "Save it",
@@ -3603,6 +3614,7 @@ en: {
 "不要換": "Don't switch",
 "已建立「{BREATH_TITLE}」，排在{1}": "Created \"{BREATH_TITLE}\", scheduled {1}",
 "已取消這次訓練": "Canceled this workout",
+"復原": "Undo",
 "這次訓練還沒有動作，請先到「編輯課表」加動作": "This session has no exercises yet. Add some in \"Edit plan\" first.",
 "熱身": "Warm-up",
 "間歇": "Interval",
@@ -4226,6 +4238,7 @@ en: {
 "換到這個動作": "Go to this exercise",
 "結束今天的訓練": "End today's workout",
 "換下一個動作": "Next exercise",
+"這一組不算，換下一個動作": "Skip this set, next exercise",
 "選動作": "Choose",
 "剛剛那一段沒有存起來：": "The last clip wasn't saved: ",
 "{name}・第 {n} 組": "{name} · set {n}",
@@ -4734,7 +4747,6 @@ en: {
 "已經全部刪除": "Everything deleted",
 "{at}：{1}": "{at}: {1}",
 "排課表之前要知道的事": "What to know before making a plan",
-"復原": "Undo",
 "只有你": "Only you",
 "字：{0}・提示音：{1}": "Text: {0} · Sounds: {1}",
 "標準": "Standard",
@@ -4763,11 +4775,6 @@ en: {
 "開始做動作時自動播放示範": "Play the demo automatically when an exercise starts",
 "超過一分鐘寫分鐘": "Minutes when over a minute",
 "都寫秒": "Always seconds",
-"錄影前倒數": "Countdown before recording",
-"不倒數": "None",
-"3 秒": "3 s",
-"5 秒": "5 s",
-"10 秒": "10 s",
 "最長錄影時間": "Longest recording",
 "1 分鐘": "1 min",
 "2 分鐘": "2 min",
@@ -5802,8 +5809,12 @@ ja: {
 "沒辦法開始錄影：": "録画を始められません：",
 "錄影時發生錯誤：": "録画中にエラーが起きました：",
 "沒有錄到畫面，請再試一次。": "映像が撮れていません。もう一度お試しください。",
+"錄影前倒數": "録画前のカウントダウン",
+"不倒數": "なし",
+"3 秒": "3 秒",
+"5 秒": "5 秒",
+"10 秒": "10 秒",
 "開始錄影": "録画開始",
-"倒數 {cd} 秒後開始": "{cd} 秒後に開始",
 "準備開始…": "準備中…",
 "錄好了，停止": "撮れたので停止",
 "存起來": "保存する",
@@ -5979,6 +5990,7 @@ ja: {
 "不要換": "替えない",
 "已建立「{BREATH_TITLE}」，排在{1}": "「{BREATH_TITLE}」を作り、{1}に入れました",
 "已取消這次訓練": "このトレーニングを取り消しました",
+"復原": "元に戻す",
 "這次訓練還沒有動作，請先到「編輯課表」加動作": "この回にはまだ動作がありません。先に「メニューを編集」で動作を追加してください",
 "熱身": "ウォームアップ",
 "間歇": "インターバル",
@@ -6602,6 +6614,7 @@ ja: {
 "換到這個動作": "この動作に移る",
 "結束今天的訓練": "トレーニングを終える",
 "換下一個動作": "次の動作へ",
+"這一組不算，換下一個動作": "このセットは数えず次の種目へ",
 "選動作": "動作を選ぶ",
 "剛剛那一段沒有存起來：": "さっきの動画は保存されませんでした：",
 "{name}・第 {n} 組": "{name}・{n} セット目",
@@ -7110,7 +7123,6 @@ ja: {
 "已經全部刪除": "すべて削除しました",
 "{at}：{1}": "{at}：{1}",
 "排課表之前要知道的事": "メニューを作る前に知っておくこと",
-"復原": "元に戻す",
 "只有你": "あなただけ",
 "字：{0}・提示音：{1}": "文字：{0}・合図の音：{1}",
 "標準": "標準",
@@ -7139,11 +7151,6 @@ ja: {
 "開始做動作時自動播放示範": "動作を始めるときにお手本を自動再生",
 "超過一分鐘寫分鐘": "1 分を超えたら分で",
 "都寫秒": "いつも秒で",
-"錄影前倒數": "録画前のカウントダウン",
-"不倒數": "なし",
-"3 秒": "3 秒",
-"5 秒": "5 秒",
-"10 秒": "10 秒",
 "最長錄影時間": "いちばん長い録画時間",
 "1 分鐘": "1 分",
 "2 分鐘": "2 分",
@@ -12637,14 +12644,21 @@ function createRecorder(ex, { logId = null, kind = null, onChange = () => {}, on
   }
   return R;
 }
+/* 錄影鍵下面：按了之後等幾秒才開始，在這裡就改得到（跟設定頁是同一個設定）。新手測試裡嫌太快開始拍的人，都先來錄影的地方找 */
+function cdPick() {
+  const sel = h('select', { class: 'rec-cd-s', onchange: () => { S.settings.recCountdown = Number(sel.value); saveSettings(); } }, REC_CDS.map(([v, t]) => h('option', { value: String(v) }, t)));
+  sel.value = String(S.settings.recCountdown);
+  return h('label', { class: 'rec-cd' }, $t('錄影前倒數'), sel);
+}
+const REC_CDS = [[0, $t('不倒數')], [3, $t('3 秒')], [5, $t('5 秒')], [10, $t('10 秒')]];
 /* 依錄影狀態畫出主要按鈕；big = 訓練流程那種整排的大按鈕 */
 function recControls(R, { big = false } = {}) {
   const mk = (cls, kids, fn, dis) => h('button', { class: (big ? 'big-btn ' : 'btn btn-xl ') + cls, type: 'button', onclick: fn, disabled: !!dis }, kids);
   const red = big ? 'rec' : 'btn-danger', go = big ? '' : 'btn-primary', plain = big ? 'dark' : 'btn-line';
-  const st = R.state, cd = S.settings.recCountdown;
+  const st = R.state;
   const hint = t => h('p', { class: 'muted small', style: 'text-align:center' }, t);
   if (st === 'init') return [mk(red, [h('span', { class: 'rec-ball' }), $t('開始錄影')], null, true), hint($t('正在打開攝影機…'))];
-  if (st === 'live') return [mk(red, [h('span', { class: 'rec-ball' }), $t('開始錄影')], R.beginCountdown), hint(cd ? $t('倒數 {cd} 秒後開始', { cd }) : '\u00a0')];
+  if (st === 'live') return [mk(red, [h('span', { class: 'rec-ball' }), $t('開始錄影')], R.beginCountdown), cdPick()];
   if (st === 'countdown') return [mk(plain, $t('取消'), R.cancelCountdown), hint($t('準備開始…'))];
   if (st === 'recording') return [mk(red, [h('span', { class: 'rec-sq' }), $t('錄好了，停止')], R.stopRecord), hint('\u00a0')];
   if (st === 'review') return [mk(go, [icon('check', big ? 34 : 24, 3), $t('存起來')], R.saveRecording), h('div', { class: 'tr-links' }, B('btn-ghost', $t('重錄一次'), R.retake))];
@@ -14429,14 +14443,15 @@ async function endLog(log, endedAt) {
 /* 「回到上一步」記的樣子：走到哪裡、每個動作在哪個階段。下數、名稱、筆記不在裡面，退回去的時候留著 */
 const STEP_KEYS = ['phase', 'setStartedAt', 'restEndsAt', 'restTotal', 'timedStage', 'startedAt', 'endedAt', 'done', 'skipped', 'actId', 'planned'];
 const stepOf = log => ({ cursor: log.cursor, status: log.status, endedAt: log.endedAt, items: log.items.slice(), was: log.items.map(x => STEP_KEYS.map(k => x[k])) });
-/* 在外面收掉（訓練計劃、介紹頁最上面那一條）。按錯了救得回來：做過的到完成頁，左上角一樣有「回到上一步」（leftStep 帶過去）；一組都沒做的整個拿掉，下面幾秒有「復原」 */
-let leftStep = null;
+/* 在外面收掉（訓練計劃、介紹頁最上面那一條）。按錯了救得回來：做過的到完成頁，左上角一樣有「回到上一步」（leftStep 帶過去）；一組都沒做的整個拿掉，那一條原地換成「已取消這次訓練｜復原」，離開這一頁才不見（本來是下面 6 秒就不見的提示，動作慢的人來不及按） */
+let leftStep = null, leftGone = null;
 async function endLeft(log) {
   const st = stepOf(log), was = structuredClone(log);
   if (await endLog(log) !== 'deleted') { leftStep = { id: log.id, st }; location.hash = '#/train/' + log.id; return; }
-  route();
-  undoToast($t('已取消這次訓練'), () => { S.logs.set(was.id, was); persist('logs', was); route(); });
+  leftGone = { was, nav: navIdx }; route();
 }
+const goneBanner = () => leftGone && leftGone.nav === navIdx ? h('div', { class: 'banner ban-gone', role: 'status' }, h('strong', null, $t('已取消這次訓練')),
+  B('btn-line', [icon('undo', 20, 2.4), $t('復原')], () => { const w = leftGone.was; leftGone = null; S.logs.set(w.id, w); persist('logs', w); route(); })) : null;
 function startSession(plan, sess) {
   if (!sess.items.length) { toast($t('這次訓練還沒有動作，請先到「編輯課表」加動作'), 'err'); return; }
   const existing = logsByNewest().find(l => l.status === 'active' && l.planId === plan.id && l.sessionId === sess.id);
@@ -14680,7 +14695,7 @@ function viewHome(root) {
   const wrap = h('div', { class: 'home' });
   addKids(root, wrap);
   const left = openLogs();
-  addKids(wrap, homeNews(), left.map(openBanner));
+  addKids(wrap, homeNews(), goneBanner(), left.map(openBanner));
   if (!S.plans.size) {
     const open = [...S.logs.values()].some(l => l.free && l.status === 'active');   // 還沒結束的已經在上面那一條，不要兩條
     const last = open ? null : doneDays(1)[0], did = last ? dayPlanItems(last) : null;   // 沒有課表，但練過：先看到做過的那一天，可以存成課表
@@ -17908,7 +17923,9 @@ function viewTrain(root, logId) {
           i === log.cursor ? h('span', { class: 'badge blue' }, $t('現在在這裡')) : B('btn-line btn-sm', $t('換到這個動作'), () => { m.close(); goTo(i); })))),
         free && cur().phase === 'rest'   // 直接開始的休息：要換動作的人常常先來這裡找（新手測試 8 位有 5 位），這裡也換得到
           ? h('div', { class: 'fr-stop' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }), B('btn-primary', $t('換下一個動作'), () => { m.close(); leaveItem(cur(), nextFree); }))
-          : h('div', { class: 'row' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }))),
+          : free && cur().phase === 'set' && cur().sets.length   // 按了「再做一組」才想到要換動作：這一組拿掉、直接換（第一組還沒做完的，本來就是新的動作）
+            ? h('div', { class: 'fr-stop' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }), B('btn-primary', $t('這一組不算，換下一個動作'), () => { m.close(); cancelSet(); leaveItem(cur(), nextFree); }))
+            : h('div', { class: 'row' }, B('btn-line', $t('結束今天的訓練'), () => { m.close(); endNow(); }))),
     });
     /* 直接開始：到目前為止做過的。還沒有名稱的寫「第 2 個動作」，旁邊可以選是哪一個（做的畫面不問，要先選的人會到這裡找）。
        本來寫「未辨識的動作 1」「還沒做：0 組 × 0 下」，新手測試裡來這裡找「伏地挺身」的人看不懂，有人就停在這裡 */
@@ -18337,18 +18354,18 @@ function viewTrain(root, logId) {
     const nOf = it => ({ vid: (it.videoIds || []).filter(id => S.videos.has(id)).length, voi: voicesIn(log.id, it.exerciseId).length, txt: it.note && String(it.note).trim() ? 1 : 0 });
     setKids(root, back.length ? h('div', { class: 'fin-back' }, backBtn()) : null,
       h('div', { class: 'page-head' }, h('div', null,
-        h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) })),
+        h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) }).replace(/ – /g, '\u00a0–\u00a0')),
         h('h1', null, setsShort(log.items) ? $t('今天做了 {n} 組，辛苦了！', { n: setsDid(log.items) }) : $t('訓練完成，辛苦了！')), h('p', null, logTitle(log)))),
       Tiles([Tile(fmtSpan(dur), null, $t('訓練時間')), Tile(String(did.length), '/ ' + log.items.length, $t('完成的動作')), Tile(String(sum(log.items.map(i => i.sets.length))), null, $t('總組數')),
         Tile(String(sum(log.items.map(i => { const c = nOf(i); return c.vid + c.voi + c.txt; }))), null, $t('影片和筆記'))], ' fin-tiles'),
-      reelLine(log.date),
-      h('div', { class: 'card sec' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, (log.free || noPlan(log)) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
+      h('div', { class: 'card sec fin-did' }, h('div', { class: 'fin-h' }, h('h2', null, $t('今天做了什麼')), eqFit(h('div', { class: 'row' }, (log.free || noPlan(log)) && dayPlanItems(log.date).items.length ? B('btn-line', $t('存成課表'), () => openSaveDayPlan(log.date)) : null, B('btn-line', $t('修改'), openFinEdit)))), h('div', { class: 'fin-list' }, log.items.map(it => { const c = nOf(it); return h('div', { class: 'fin-row' },
         h('div', { class: 'grow' }, h('strong', null, it.name), h('div', { class: 'muted' }, setsShow(it)), it.note ? h('div', { class: 'small' }, $t('筆記：') + it.note) : null),
         (it.videoIds || []).filter(id => S.videos.has(id)).map((id, k) => B('btn-soft btn-sm', [playIcon(14), c.vid > 1 ? $t('看影片 {0}', { 0: k + 1 }) : $t('看影片')], () => openVideoModal(id))), c.voi ? h('span', { class: 'badge good' }, $t('聲音 {voi} 段', { voi: c.voi })) : null, c.txt ? h('span', { class: 'badge good' }, $t('文字 1 則')) : null,
         it.sets.length && !it.unnamed ? B('btn-line btn-sm', c.vid ? $t('再錄一段影片') : $t('補錄影片'), async () => {
           const meta = await openRecorder(exOf(it), { logId: log.id });
           if (meta) { it.videoIds.push(meta.id); save(); renderFinish(); }
         }) : null); }))),
+      reelLine(log.date),
       h('div', { class: 'card sec' }, h('div', { class: 'rs-refl-head' }, h('h2', null, $t('今天的心得')), reflMore), h('div', { class: 'rs-refl' }, reflBox, ta)),
       h('div', { class: 'row sec' }, h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, $t('完成，回到訓練計劃')), h('a', { class: 'btn btn-line btn-lg', href: '#/stats' }, $t('看紀錄'))));
     paintRefl();
@@ -20292,8 +20309,8 @@ function viewLanding(root) {
   /* 已經在用的人（登入了，或這台裝置按過「先試試看」）按名稱也會來這一頁：回去的路放在最上面，練到一半的直接接著練。
      以前只有最下面一顆「看訓練計劃」，上面又沒有選單，新手測試裡練到一半走到這裡的 8 位有 3 位找不到路回去 */
   const using = mode !== 'out' || cloud.skip, open = using ? openLogs() : [];
-  const go = !using ? null : open.length ? open.map(openBanner) : h('section', { class: 'lcta lgo', 'aria-labelledby': 'ld-go-h' },
-    h('h2', { id: 'ld-go-h' }, $t('今天要練什麼？')), h('a', { class: 'btn btn-primary', href: '#/' }, $t('看訓練計劃')));
+  const go = !using ? null : [goneBanner(), open.length ? open.map(openBanner) : h('section', { class: 'lcta lgo', 'aria-labelledby': 'ld-go-h' },
+    h('h2', { id: 'ld-go-h' }, $t('今天要練什麼？')), h('a', { class: 'btn btn-primary', href: '#/' }, $t('看訓練計劃')))];
   addKids(root, h('div', { class: 'land' },
     h('div', { class: 'lhero' }, h('div', null, h('h1', null, $t('HomeGym家裡健身')), h('p', { class: 'lline' }, $t('幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。')))),
     go, band, h('div', { class: 'lsecs' }, secs), cta,
@@ -20404,9 +20421,9 @@ function goSet(key, focus) {
     if (setWideMQ.matches) window.scrollTo(0, 0); else setInView(el, true);
     const f = (focus && el.querySelector(focus)) || el.querySelector('.set-h'); if (f) f.focus({ preventScroll: true });
   };
-  if (location.hash === '#/settings') { refresh(); jump(); return; }
+  if (location.hash === '#/settings' && document.querySelector('#main .setl')) { refresh(); jump(); return; }
   window.addEventListener('hashchange', () => setTimeout(jump, 0), { once: true });
-  location.hash = '#/settings';
+  location.hash = '#/settings';   // 新手教學：剛按「設定」，網址換了、畫面還沒畫，這時候就等那一次 hashchange
 }
 const setLink = (key, label) => h('a', { href: '#/settings', onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); goSet(key); } }, label);
 /* 誰看得到我的紀錄和影片：現在有哪些人（家人、我加入的教室的教練、互相看得到進度的同學），每一種人看得到什麼。跟 server/lib/rules.mjs 的規則一樣 */
@@ -20437,7 +20454,7 @@ function viewSettings(root) {
     line($t('開始做動作時自動播放示範'), null, onoff('autoplayDemo')),
     line($t('時間'), null, segEq(Seg([['min', $t('超過一分鐘寫分鐘')], ['sec', $t('都寫秒')]], minUnit() ? 'min' : 'sec', v => set('timeUnit', v)))));
   cards.rec = h('div', { class: 'card sec' }, h('h2', null, $t('錄影')),
-    line($t('錄影前倒數'), null, segEq(Seg([[0, $t('不倒數')], [3, $t('3 秒')], [5, $t('5 秒')], [10, $t('10 秒')]], S.settings.recCountdown, v => set('recCountdown', v)))),
+    line($t('錄影前倒數'), null, segEq(Seg(REC_CDS, S.settings.recCountdown, v => set('recCountdown', v)))),
     line($t('最長錄影時間'), null, segEq(Seg([[60, $t('1 分鐘')], [120, $t('2 分鐘')], [180, $t('3 分鐘')]], recMax(), v => set('recMaxSec', v)))));
   cards.form = formCard(line, onoff);
 

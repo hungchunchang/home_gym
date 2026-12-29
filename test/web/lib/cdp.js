@@ -80,6 +80,8 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
       modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; },
       // 換頁：等 hashchange 真的發生（網址沒變就不會發生），再等網頁靜下來，全部最多 ms 毫秒（沒給就是 350）
       go: async (hash, ms = 350) => { const t0 = performance.now(); const changed = new Promise(r => { addEventListener('hashchange', () => r(), { once: true }); sl(ms).then(r); }); const before = location.href; location.hash = hash; if (location.href !== before) await changed; await idle(ms, t0); },
+      // 設定頁的某一格：到設定頁，那一格收著的話按它的名稱打開（SET_ROWS 的代號：acct、ai、rec、backup…）
+      sec: async (key, ms = 350) => { if (location.hash !== '#/settings') await window.__t.go('#/settings', ms); const b = document.querySelector(`#main [data-set="${key}"] .set-h`); if (!b) throw new Error('設定頁沒有這一格：' + key); if (b.getAttribute('aria-expanded') !== 'true') { const t0 = performance.now(); b.click(); await idle(ms, t0); } },
       // 等網頁靜下來（最多 ms 毫秒）：取代「做了什麼之後固定等一下」
       idle: (ms = 300, quiet) => idle(ms, performance.now(), quiet),
       // 按了會連到後端的東西之後用：等網頁靜下來（網路和回應內容、本機資料庫、1.5 秒以內的計時器（撞到別人同時在改、0.25 秒後重送也算）、畫面變動），

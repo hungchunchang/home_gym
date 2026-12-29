@@ -440,7 +440,6 @@
  "錄影時發生錯誤：": "Error while recording: ",
  "沒有錄到畫面，請再試一次。": "Nothing was recorded. Please try again.",
  "開始錄影": "Start recording",
- "倒數 {cd} 秒後開始": "Starting in {cd} s",
  "準備開始…": "Getting ready…",
  "錄好了，停止": "Done, stop",
  "存起來": "Save it",
@@ -2372,5 +2371,6 @@
  "誰看得到我的紀錄和影片": "Who can see my records and videos",
  "家人和教練看不到": "Family and coaches do not see these",
  "從 Strava 進來（Garmin、Bryton 先連到 Strava）": "Through Strava (link Garmin or Bryton to Strava first)",
- "從 iPhone 健康 App 進來（含小米手環）": "Through iPhone Health (Xiaomi band included)"
+ "從 iPhone 健康 App 進來（含小米手環）": "Through iPhone Health (Xiaomi band included)",
+ "這一組不算，換下一個動作": "Skip this set, next exercise"
 }

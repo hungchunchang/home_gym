@@ -48,8 +48,8 @@ const HELP = () => {
   // ---------- 登入：還沒連結 ----------
   await A.ev(() => __signIn('sv1', 'sv@example.com', '小安'));
   r = await A.ev(async () => { await __t.go('#/about'); await __t.go('#/settings'); await __t.quiet(); await __t.sleep(400); await __t.quiet(); return __view(); });
-  check('V2 signed in: 「手錶與其他 App」 right after 「連接的 AI」, one row 「Strava」 with the note that family and coaches do not see it, and 「連結 Strava」',
-    r && r.h2 === '手錶與其他 App' && r.prev === 'ai-card' && r.label === 'Strava' && r.hint === '家人和教練看不到從 Strava 來的活動' && JSON.stringify(r.btn) === '["連結 Strava"]', r);
+  check('V2 signed in: 「手錶與其他 App」 right after 「連接的 AI」, one row for runs, rides and swims saying they come in from Strava, that a Garmin or Bryton watch goes to Strava first and that family and coaches do not see them, and 「連結 Strava」',
+    r && r.h2 === '手錶與其他 App' && r.prev === 'ai-card' && r.label === '跑步、單車、游泳' && r.hint === '從 Strava 進來（Garmin、Bryton 先連到 Strava）\n家人和教練看不到' && JSON.stringify(r.btn) === '["連結 Strava"]', r);
   if (SHOTS) for (const w of [1728, 1280, 390]) { await A.size(w, w < 500 ? 844 : 900); await A.ev(() => { __card().scrollIntoView({ block: 'center' }); }); await A.ev(() => __t.frames(2)); await A.shot(path.join(SHOTS, `strava-off-zh-${w}.png`)); }
   await A.size(1728, 1000);
 
@@ -60,7 +60,7 @@ const HELP = () => {
   r = await A.ev(async () => { for (let i = 0; i < 200 && !(cloud.state === 'in' && cloud.loaded); i++) await __t.sleep(50); await __t.quiet(); await __t.sleep(400); await __t.quiet();
     return { hash: location.hash, toasts: [...document.querySelectorAll('.toast')].map(t => t.textContent), view: __view() }; });
   check('V3 back from Strava: on the settings page with a clean address, 「已連結 Strava」 said, the card shows the Strava name, when the latest one came in, and 「解除連結」',
-    r.hash === '#/settings' && r.toasts.includes('已連結 Strava') && r.view && r.view.label === 'Strava・小 安' && /接到最新一筆\n家人和教練看不到從 Strava 來的活動$/.test(r.view.hint) && JSON.stringify(r.view.btn) === '["解除連結"]', r);
+    r.hash === '#/settings' && r.toasts.includes('已連結 Strava') && r.view && r.view.label === '跑步、單車、游泳' && /^Strava・小 安\n.*接到最新一筆\n家人和教練看不到$/.test(r.view.hint) && JSON.stringify(r.view.btn) === '["解除連結"]', r);
   r = await A.ev(async () => { await cloudSync(); await __settle(); return __strava(); });
   check('V4 the recent run from Strava is in the records after syncing', r.length === 1 && r[0].title === '河濱慢跑' && r[0].type === 'running' && r[0].date === new Date(Date.now() - 86400000).toLocaleDateString('sv'), r);
   if (SHOTS) for (const [lang, ws] of [['zh', [1728, 1280, 390]], ['en', [1280, 390]], ['ja', [1280, 390]]]) {

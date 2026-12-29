@@ -148,11 +148,17 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   r = await ev(async () => { const ta = document.querySelector('#main .rs-refl textarea'); ta.value = '今天腿比較有力'; ta.dispatchEvent(new Event('change'));
     await __t.click('錄心得', document.querySelector('#main .rs-refl-cam')); const m = __t.modal(); await __t.until(() => __t.find('開始錄影', m) && !__t.find('開始錄影', m).disabled, 6000);
     const o = { title: m.querySelector('h2').textContent, hints: [...m.querySelectorAll('.cue-card .c')].map(c => c.textContent) };
+    /* 錄影前倒數：在這裡就改得到，跟設定頁是同一個設定；改完按「開始錄影」照新的秒數數，那一行每個階段一樣高（按鈕不會跳） */
+    const sel = () => m.querySelector('.rec-cd-s'), ht = () => Math.round(m.querySelector('.rec-ctrl').children[1].getBoundingClientRect().height), pick = v => { sel().value = v; sel().dispatchEvent(new Event('change')); };
+    const cd = { label: m.querySelector('.rec-cd').firstChild.textContent, opts: [...sel().options].map(x => x.textContent), was: sel().value, h: [ht()] };
+    pick('3'); cd.set = S.settings.recCountdown; await __t.click('開始錄影', m); await __t.until(() => m.querySelector('.rec-count'), 3000); cd.n = m.querySelector('.rec-count').textContent; cd.h.push(ht());
+    await __t.click('取消', m); await __t.until(() => sel(), 3000); cd.again = sel().value; pick('0'); cd.end = S.settings.recCountdown; o.cd = cd;
     await __t.click('開始錄影', m); await __t.until(() => __t.find('錄好了，停止', m), 4000); await __t.sleep(1200); await __t.click('錄好了，停止', m); await __t.until(() => __t.find('存起來', m), 4000); await __t.click('存起來', m);
     await __t.until(() => !__t.modal() && document.querySelector('#main .rs-refl-cam video[src]'), 8000); await __t.frames(2);
     const v = reflOf(__lastLog().id); return { ...o, kind: v && v.kind, ex: v && v.exerciseId, dur: v && v.durationSec, more: [...document.querySelectorAll('#main .rs-refl-head .btn')].map(b => b.textContent), note: __lastLog().note }; });
   check('R16 "錄心得" opens the page\'s recorder for the reflection (its own three hints); saved, it is one video for this training that belongs to no exercise, the box plays it, and "重錄一段" appears; the typed text is the training\'s note',
     r.title === '錄今天的心得' && eq(r.hints, ['今天做了什麼', '身體的感覺', '下次想調整的地方']) && r.kind === 'reflection' && r.ex === null && r.dur >= 1 && eq(r.more, ['重錄一段']) && r.note === '今天腿比較有力', r);
+  check('R16b the recorder has "錄影前倒數" right under the button (the same setting as in settings): pick 3 seconds and it counts from 3; the line keeps its height, so the button does not move', r.cd.label === '錄影前倒數' && eq(r.cd.opts, ['不倒數', '3 秒', '5 秒', '10 秒']) && r.cd.was === '0' && r.cd.set === 3 && r.cd.n === '3' && r.cd.again === '3' && r.cd.end === 0 && Math.abs(r.cd.h[0] - r.cd.h[1]) <= 1, r.cd);
   await jpg('rec-finish-reflection-1728');
 
   // ---------- 8. 紀錄頁：小相機和心得 ----------

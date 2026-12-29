@@ -21,9 +21,9 @@ const TOOLS = () => {
   const txt = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
   window.__txt = txt;
   window.__calm = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
-  window.__settings = async () => { await __t.go('#/settings'); await __t.until(() => document.querySelector('#lang-card .seg')); await __calm(); };
+  window.__settings = async () => { await __t.go('#/settings'); await __t.until(() => document.querySelector('#lang-card .seg')); await __t.sec('lang'); await __calm(); };
   window.__card = () => { const c = document.querySelector('#lang-card'); const segs = [...c.querySelectorAll('.seg')];
-    return { first: document.querySelector('#main .card') === c, h2: [...document.querySelectorAll('#main .card > h2')].slice(0, 2).map(txt), labels: [...c.querySelectorAll('.set-line .label')].map(txt),
+    return { first: document.querySelector('#main .card') === c, h2: [...document.querySelectorAll('#main .card h2')].slice(0, 2).map(txt), labels: [...c.querySelectorAll('.set-line .label')].map(txt),
       segs: segs.map(s => [...s.children].map(b => txt(b) + (b.classList.contains('on') ? '*' : ''))), langs: [...segs[0].children].map(b => b.lang) }; };
   /* 換語言會整頁重新載入：先回來，再按 */
   window.__pickLang = label => { const b = [...document.querySelectorAll('#lang-card .seg')[0].children].find(x => txt(x) === label); setTimeout(() => b.click(), 30); return !!b; };

@@ -110,7 +110,7 @@ const HELP = () => {
     await __settle(); return { dirty, kv: (await DB.get('kv', 'settings')).needs, own: S.needs.items };
   }, HEALTH, WHO, AVOID);
   const setA = await A.ev(async () => {
-    await __t.go('#/settings'); await __t.quiet(); await __t.click('特大');
+    await __t.sec('show'); await __t.quiet(); await __t.click('特大');
     S.settings.sound = false; S.settings.cameraId = 'camA'; S.settings.ai = { addr: 'http://127.0.0.1:1', model: 'm' }; await saveSettings(); await __vsettle();
     return { font: getComputedStyle(document.documentElement).fontSize };
   });
