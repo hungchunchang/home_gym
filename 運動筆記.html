@@ -9867,7 +9867,7 @@ function cloudSoon(ms = 2000) { clearTimeout(cloud.pushT); cloud.pushT = setTime
 const cloudCanPaint = () => !modalStack.length && !document.body.classList.contains('in-train') && !/^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)
   && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
 /* 登入狀態有變之後：把跟它有關的畫面重畫一次 */
-function cloudPaint() { if ((aboutShown ? aboutShown !== aboutMode() : /^#\/(social|family|rooms|settings|stats)$|^#\/rooms\/|^#\/family\/join\/|^#\/(cli|connect)\b/.test(location.hash) || (/^(#\/?)?$/.test(location.hash) && cloud.state === 'in' && ((cloud.invites || []).length + (cloud.famIn || []).length > 0 || !!document.querySelector('#main .news-acts')))) && cloudCanPaint()) refresh(); }
+function cloudPaint() { if ((aboutShown ? aboutShown !== aboutMode() : /^#\/(social|family|rooms|settings|stats)$|^#\/rooms\/|^#\/family\/join\/|^#\/(cli|connect)\b/.test(location.hash) || (/^(#\/?)?$/.test(location.hash) && cloud.state === 'in' && ((cloud.invites || []).length + (cloud.famIn || []).length > 0 || !!document.querySelector('#main .news-acts'))) || (/^#\/plans?\//.test(location.hash) && coachRooms().length > 0 && !document.querySelector('#main [data-asg]'))) && cloudCanPaint()) refresh(); }
 /* 我看得到的人（自己排第一個）。連線的那一兩秒照上次的樣子列 */
 const cloudFolks = () => { const v = cloudView(); return v ? v.people || [] : []; };
 const cloudMe = () => cloud.user ? cloud.user.uid : cloud.seen ? cloud.seen.uid : null;
@@ -9917,12 +9917,14 @@ function nameMark(name) {
   if (!ch.length) return '?';
   return /[\u3400-\u9fff\uf900-\ufaff]/.test(ch[ch.length - 1]) ? ch[ch.length - 1] : ch[0].toUpperCase();
 }
-/* 按名字：看是哪個帳號、登出 */
+/* 按名字：看是哪個帳號、去社群和設定、登出 */
 function cloudAccount() {
   if (cloud.state !== 'in') return;
   const u = cloud.user, m = openModal({ title: $t('帳號'),
     body: h('div', { class: 'stack' }, h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloud.name || u.displayName || ''), h('div', { class: 'muted' }, u.email))),
-    actions: [B('btn-line', $t('設定'), () => { m.close(); location.hash = '#/settings'; }), B('btn-line', $t('登出'), () => { m.close(); cloudSignOut(); })] });
+    actions: [cloud.member ? B('btn-line', $t('社群'), () => { m.close(); location.hash = '#/social'; }) : null,   // 找家人、找學生的人多半先按這裡
+      B('btn-line', $t('設定'), () => { m.close(); location.hash = '#/settings'; }), B('btn-line', $t('登出'), () => { m.close(); cloudSignOut(); })] });
+  eqFit(m.foot);
 }
 /* 打開網頁、畫第一個畫面之前：把上次存的狀態讀回來（要上傳的清單、同步到哪裡、上次登入的是誰和家人有誰） */
 /* 現在用的那一份裡，跟雲端有關的狀態：要上傳的清單、同步到哪裡、上次登入的是誰和看得到誰（要跟這一份是誰的對得上） */
@@ -15288,7 +15290,7 @@ function viewPlans(root, forDate) {
         h('div', { class: 'muted small' }, $t('{sessions} 次訓練・{1} 個動作', { sessions: p.sessions.length, 1: new Set(p.sessions.flatMap(x => x.items.map(i => i.exerciseId))).size })),
         planDayLine(p)),
       eqFit(h('div', { class: 'row' }, pickDate
-        ? [B('btn-primary btn-sm', coach ? $t('排給自己') : $t('排到這一天'), () => pickPlan(p)), coach ? B('btn-line btn-sm', $t('排給學生'), () => openAssignRoom(p, pickDate), { disabled: !p.sessions.length }) : h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))]
+        ? [B('btn-primary btn-sm', coach ? $t('排給自己') : $t('排到這一天'), () => pickPlan(p)), coach ? B('btn-line btn-sm', $t('排給學生'), () => openAssignRoom(p, pickDate), { disabled: !p.sessions.length, 'data-asg': '' }) : h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))]
         : [B('btn-line btn-sm', $t('排到日期'), () => openAssign(p, null, refresh)), h('a', { class: 'btn btn-line btn-sm', href: `#/plan/${p.id}/edit` }, $t('編輯')), h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))])));
   })));
   addKids(root, sec);
@@ -15579,7 +15581,7 @@ function viewPlan(root, id) {
   addKids(root, h('div', { class: 'page-head ph-stack' },
     h('div', null, h('h1', null, plan.title), planFromBadge(plan) || planByBadge(plan) ? h('div', { class: 'row' }, planFromBadge(plan), planByBadge(plan)) : null, plan.sessions.length > 1 ? planDayLine(plan) : null),   // 只有一次訓練：下面那一格就寫了
     h('div', { class: 'row ph-act' },
-      coachRooms().length && plan.sessions.length ? B('btn-primary', $t('指派給學生'), () => openAssignRoom(plan)) : null,
+      coachRooms().length && plan.sessions.length ? B('btn-primary', $t('指派給學生'), () => openAssignRoom(plan), { 'data-asg': '' }) : null,
       eqFit(h('div', { class: 'row' }, h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), $t('編輯課表')),
         B('btn-line', $t('匯出課表檔'), () => downloadBlob(jsonBlob(planToJson(plan)), $t('課表_{weekOf}.json', { weekOf: plan.weekOf }))))),
       B('btn-ghost danger', $t('刪除課表'), async () => {
@@ -20135,12 +20137,16 @@ function viewSettings(root) {
     const off = b => { b.disabled = !live && cloud.state === 'loading'; return b; };
     const nameIn = h('input', { class: 'input', type: 'text', maxlength: 20, value: acct ? acct.name : '', 'aria-label': $t('家人看到的名字'),
       onchange: async () => { const v = nameIn.value.trim(); if (!v) { nameIn.value = cloud.name; return; } cloud.name = v; try { await cloudProfile(); toast($t('名字改好了')); } catch (e) { console.error(e); toast($t('沒有存成功'), 'err'); } } });
-    addKids(root, h('div', { class: 'card sec' }, h('h2', null, $t('帳號')),
+    /* 家人看得到什麼：跟社群頁那一張同一個設定（有家人或送出邀請才有）。連線中也照上次的樣子畫，先不能按 */
+    const v = cloudView(), share = acct && acct.member && v && ((v.fams || []).length || (v.famOut || []).length) ? famShareCard(true) : null;
+    if (share && !live) for (const el of share.querySelectorAll('input')) el.disabled = true;
+    /* 排在「語言與單位」下面：要改「誰看得到我的紀錄」的人都先來設定，以前要往下捲三、四次才看得到這一張（新手測試裡 8 位有 3 位捲到一半就走了） */
+    root.querySelector('#lang-card').after(h('div', { class: 'card sec' }, h('h2', null, $t('帳號')),
       cloud.state === 'fail' ? line($t('連不上雲端'), null, B('btn-line', $t('再試一次'), () => location.reload()))
       : !acct ? line(h('span', { role: 'status' }, cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入')), signNote(), off(B('btn-primary', $t('用 Google 帳號登入'), cloudSignIn)))
       : [line(acct.email, null, off(B('btn-line', $t('登出'), cloudSignOut))),
         acct.member ? line($t('家人看到的名字'), null, off(nameIn)) : null,
-        acct.member && live && ((cloud.fams || []).length || (cloud.famOut || []).length) ? famShareCard(true) : null,   // 跟社群頁那一張同一個設定（有家人或送出邀請才有）
+        share,
         acct.member ? line($t('紀錄同步到雲端'), null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? $t('連線中…') + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
       ]));
     if (acct && acct.member && cloud.state !== 'fail') addKids(root, h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, $t('連接的 AI')), cloudLinkRows(line, off)));
