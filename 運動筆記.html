@@ -767,6 +767,10 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-target { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
 .tr-target span { font-size: 1.05rem; color: var(--ink-2); }
 .tr-target b { font-size: 2.1rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tr-kg { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tr-kg:hover { border-color: var(--primary); }
+.tr-kg > svg { flex: none; align-self: center; margin-left: auto; color: var(--primary); }
+.kg-box { display: flex; justify-content: center; }
 .tr-plan { display: flex; flex-direction: column; gap: .45rem; }
 .tr-hist { display: flex; flex-wrap: wrap; gap: .4rem .6rem; font-size: 1.02rem; color: var(--ink-2); }
 .tr-hist b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -822,6 +826,25 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .set-row.hl { box-shadow: inset 0 0 0 2px var(--primary); background: var(--surface); }
 .sets.plain .set-row { background: transparent; padding: 0; }
 .sets.stacked .set-row { flex-direction: column; align-items: flex-start; }
+/* 改紀錄：一組一行，不放加減的圓鈕，直接打數字，手機和電腦一樣。本來手機上一組要三行，一個動作三組就佔滿一個螢幕，新手測試裡大家都要一直往下找要改的那個動作 */
+.sets.line { gap: .3rem; container-type: inline-size; }
+.sets.line .set-row { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: .3rem .4rem; padding: .3rem .1rem .3rem .6rem; }
+.sets.line .set-n { min-width: 3.2rem; font-size: .97rem; }
+.sets.line .st-in { width: 3.3rem; height: 2.6rem; font-size: 1.12rem; font-weight: 800; border: 2px solid var(--line-strong); background: var(--surface); }
+.sets.line .set-n + .stepper .st-in { width: 2.8rem; }
+.sets.line .st-unit { margin: 0; font-size: .97rem; }
+.sets.line .set-row .btn { min-width: 0; margin: 0; padding: .3rem; grid-row: 1; grid-column: -2; justify-self: end; }
+@container (min-width: 26rem) { .sets.line .set-row { gap: .3rem 1rem; } }
+@container (max-width: 24rem) {   /* 分、秒兩格的：公斤放到下一行 */
+  .sets.line .clock { grid-column: 2 / span 2; }
+  .sets.line .clock + .stepper { grid-row: 2; grid-column: 2 / span 2; }
+}
+@container (max-width: 16.8rem) {   /* 很窄的手機、字調到特大：第幾組和刪除一行，數字一行 */
+  .sets.line .set-row { grid-template-columns: auto auto minmax(0, 1fr); }
+  .sets.line .set-n { grid-column: 1 / span 2; }
+  .sets.line .stepper.stepper { grid-row: 2; grid-column: auto; }
+  .sets.line .clock + .stepper.stepper { grid-row: 3; grid-column: 1; }
+}
 .set-n { font-weight: 700; min-width: 3.6rem; }
 .stepper { display: inline-flex; align-items: center; gap: .3rem; }
 .st-btn { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0; flex: 0 0 auto; }
@@ -1308,6 +1331,10 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .logcard-head:hover { background: #faf9f6; }
 .logcard-date { font-weight: 800; font-size: 1.08rem; white-space: nowrap; }
 .logcard-body { padding: .2rem 1.15rem 1.15rem; border-top: 1px solid var(--line); }
+@media (max-width: 600px) { .logcard-body { padding: .2rem .8rem 1rem; } }
+.modal .logcard { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }   /* 完成頁的「修改」：視窗本身就是一張卡片，裡面不再框一層，也沒有要收起來的東西 */
+.modal .logcard-head { display: none; }
+.modal .logcard-body { padding: 0; border-top: 0; }
 .log-item { padding: .9rem 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .5rem; }
 .log-item:first-child { border-top: 0; }
 .chart { position: relative; width: 100%; }
@@ -1394,6 +1421,7 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 .rmain { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; min-width: 0; container: rmain / inline-size; }
 .rmain > * { max-width: 100%; }
 .rmain > .rdetail, .rmain > .bub { width: 100%; }
+@media (max-width: 600px) { .rmain > .rdetail { width: calc(100% + 1.2rem); max-width: none; margin-inline: -.6rem; } }   /* 改紀錄的卡片：手機上寬一點，一組才放得下一行 */
 .rnav { display: flex; align-items: center; gap: .7rem; width: 100%; }
 .rnav > .rweek, .rnav > .rcal, .rnav > .bm { flex: 1 1 0; min-width: 0; }
 .rnav-b { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; min-width: 4.2rem; min-height: 4.6rem; padding: .4rem .3rem; border-radius: .9rem; border: 2px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: .86rem; font-weight: 700; cursor: pointer; max-width: 5.4rem; text-align: center; text-wrap: balance; }
@@ -1518,6 +1546,10 @@ button.rstack:hover .rpile-c.c1 { filter: brightness(1.12); }
 .rlogact > svg.ic { flex: 0 0 auto; color: var(--act); }
 .rlogact .rbest-mark { display: inline-flex; vertical-align: -.12rem; margin-left: .35rem; color: var(--ink); }
 .rn-b { gap: .3rem; flex: 0 0 auto; }
+.lc-nm { font-size: 1.05rem; font-weight: 800; }
+button.lc-nm { display: inline-flex; align-items: center; gap: .45rem; flex: 0 1 auto; min-width: 0; min-height: 2.4rem; padding: 0; border: 0; background: transparent; color: var(--primary); font-family: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+button.lc-nm > svg { flex: none; }
+button.lc-nm:hover { color: var(--primary-dark); }
 .rn-also { display: flex; flex-direction: column; gap: .45rem; }
 .rsec { display: flex; flex-direction: column; gap: .5rem; }
 .rsec > h3 { font-size: 1.05rem; }
@@ -4262,6 +4294,7 @@ en: {
 "開始熱身 {0}": "Start warm-up {0}",
 "開始第 {0} 組": "Start set {0}",
 "跳過這個動作": "Skip this exercise",
+"改這一組的重量": "Change the weight for this set",
 "熱身 {0}": "Warm-up {0}",
 "共 {0} 組熱身": "{0} warm-up sets",
 "看文字說明": "Read the instructions",
@@ -4279,6 +4312,7 @@ en: {
 "跳過這個": "Skip this",
 "加筆記": "Add a note",
 "{0}｜{name}": "{0} | {name}",
+"這一組的重量": "Weight for this set",
 "{name}｜文字說明": "{name} | instructions",
 "（沒有文字說明）": "(No instructions)",
 "器材：": "Equipment: ",
@@ -6660,6 +6694,7 @@ ja: {
 "開始熱身 {0}": "ウォームアップ {0} を始める",
 "開始第 {0} 組": "{0} セット目を始める",
 "跳過這個動作": "この動作をスキップ",
+"改這一組的重量": "このセットの重さを変える",
 "熱身 {0}": "アップ {0}",
 "共 {0} 組熱身": "ウォームアップ {0} セット",
 "看文字說明": "説明を読む",
@@ -6677,6 +6712,7 @@ ja: {
 "跳過這個": "これをスキップ",
 "加筆記": "メモを追加",
 "{0}｜{name}": "{0}｜{name}",
+"這一組的重量": "このセットの重さ",
 "{name}｜文字說明": "{name}｜説明",
 "（沒有文字說明）": "（説明はありません）",
 "器材：": "器具：",
@@ -8162,7 +8198,7 @@ function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).m
 function emptyState(title, text, actions) {
   return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? h('div', { class: 'row' }, actions) : null);
 }
-function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', time = false, blank = false, onChange }) {   // blank：0 是「不知道」，格子空著、淡淡的寫「—」
+function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', time = false, blank = false, bare = false, onChange }) {   // blank：0 是「不知道」，格子空著、淡淡的寫「—」；bare：不放加減兩顆，只打數字
   /* time：數的是秒。設定的「時間」是「超過一分鐘寫分鐘」的話分成「分」「秒」兩格（不到一分鐘也是兩格，按到一分鐘寬度不會變）；加減還是照 step 秒 */
   const clock = time && minUnit(), name = label || (time ? $t('時間') : unit);
   const box = (aria, v) => { const el = h('input', { type: 'number', class: 'st-in', inputmode: 'decimal', min: clock ? 0 : min, max: clock ? undefined : max, step: 'any', 'aria-label': aria, value: v });
@@ -8175,9 +8211,9 @@ function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', t
   const commit = v => { v = Math.min(max, Math.max(min, Math.round(v * 100) / 100)); show(v); onChange(v); };
   if (clock) { mIn = box($t('{name}（分）', { name }), ''); sIn = box($t('{name}（秒）', { name }), ''); show(value); } else { input = box(name, ''); if (blank) input.placeholder = '—'; show(value); }
   return h('div', { class: 'stepper' + (clock ? ' clock' : '') },
-    h('button', { class: 'st-btn', type: 'button', 'aria-label': $t('{name} 減少', { name }), onclick: () => commit(cur() - step) }, icon('minus', 20, 3)),
+    bare ? null : h('button', { class: 'st-btn', type: 'button', 'aria-label': $t('{name} 減少', { name }), onclick: () => commit(cur() - step) }, icon('minus', 20, 3)),
     clock ? [mIn, h('span', { class: 'st-unit' }, $t('分')), sIn, h('span', { class: 'st-unit' }, $t('秒'))] : [input, unit ? h('span', { class: 'st-unit' }, unit) : null],
-    h('button', { class: 'st-btn', type: 'button', 'aria-label': $t('{name} 增加', { name }), onclick: () => commit(cur() + step) }, icon('plus', 20, 3)));
+    bare ? null : h('button', { class: 'st-btn', type: 'button', 'aria-label': $t('{name} 增加', { name }), onclick: () => commit(cur() + step) }, icon('plus', 20, 3)));
 }
 function Seg(options, value, onChange) {
   const el = h('div', { class: 'seg', role: 'group' });
@@ -14517,7 +14553,7 @@ async function endLog(log, endedAt) {
   let last = log.startedAt;
   for (const it of log.items) {
     for (const st of it.sets) if (st.endedAt && st.endedAt > last) last = st.endedAt;
-    it.phase = it.sets.length ? 'wrap' : 'ready'; it.setStartedAt = null; it.restEndsAt = null; delete it.asks;
+    it.phase = it.sets.length ? 'wrap' : 'ready'; it.setStartedAt = null; it.restEndsAt = null; delete it.asks; delete it.kg;
     if (it.sets.length) { it.done = true; if (!it.endedAt) it.endedAt = it.sets[it.sets.length - 1].endedAt; }
   }
   log.status = 'done'; log.endedAt = endedAt || last;
@@ -16166,7 +16202,7 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
   const boxes = alone ? [] : log.items.filter(x => x !== it && x.unnamed).map(x => ({ x, el: h('input', { type: 'checkbox', 'aria-label': $t('也把「{name}」改成同一個動作', { name: x.name }) }) }));
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), coll = new Intl.Collator('zh-Hant');
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw(),
-    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const b = grid.querySelector('.pick-it'); if (b) b.click(); } } });   // Enter：第一個（打的名字沒有一模一樣的動作，第一個就是「用這個名字」）
+    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const b = grid.querySelector('.pick-it'); if (b) b.click(); } } });   // Enter：第一個（清單上沒有叫這個名字的動作，第一個就是「用這個名稱」）
   const lib = catFree();
   let busy = false, named = false;
   /* 已經有名稱的（鏡頭認出來的）：現在這個也列，沒打字的時候在第一個，按了就是不改。
@@ -16197,20 +16233,26 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
     const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])).slice(0, 48);
     const nm = search.value.trim().slice(0, 80), same = nm && [...S.exercises.values()].some(e => !e.follow && e.name.toLowerCase() === nm.toLowerCase());
     const own = nm && !same ? h('button', { class: 'pick-it pick-new', type: 'button', onclick: () => typed(nm) }, h('div', { class: 'thumb' }, icon('plus', 28, 2.6)), h('b', null, nm), h('span', null, $t('用這個名稱'))) : null;
-    setKids(grid, own, rows.length ? rows.map(([e, c]) => e
+    /* 打的名字就是清單上某一個的名稱（或它的別的叫法）：那一個排第一，「用這個名稱」放它後面。
+       本來「用這個名稱」一律第一個，新手測試裡打「啞鈴彎舉」的 6 位有 2 位按了它，動作庫明明有，又多一個沒有示範、紀錄分開算的 */
+    const f = own ? finder(nm) : null, hit = ([e, c]) => f(e ? exNames(e) : catNames(c)) < 100, top = f ? rows.filter(hit) : [];
+    const row = ([e, c]) => e
       ? h('button', { class: 'pick-it' + (e === now ? ' on' : ''), type: 'button', onclick: () => { if (e === now) m.close(); else apply(e); } }, thumbOf(e), h('b', null, exAsked(nm, e)), h('span', null, e === now ? $t('現在是這個') : $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
-        catThumb(c), h('b', null, catAsked(nm, c)), h('span', null, $t('動作庫・') + catSub(c)))) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
+        catThumb(c), h('b', null, catAsked(nm, c)), h('span', null, $t('動作庫・') + catSub(c)));
+    setKids(grid, top.map(row), own, rows.length ? rows.filter(r => !top.includes(r)).map(row) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
   }
   const m = openModal({ title: title || $t('{name}｜改成哪個動作', { name: it.name }), wide: true, onClose: () => { if (!named && onCancel) onCancel(); },
     body: h('div', { class: 'stack' }, head, boxes.length ? h('div', { class: 'field' }, h('label', null, $t('一起改')), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), $t('　{x}', { x: setsShow(b.x) })))))) : null, search, grid),
     actions: [B('btn-ghost', $t('新增動作'), () => openExerciseEdit(null, ex => apply(ex), search.value.trim())), h('span', { class: 'grow' }), none ? B('btn-line btn-lg', $t('這一組沒有做'), () => { named = true; m.close(); none(); }) : B('btn-line btn-lg', $t('取消'), () => m.close())] });
   draw();
 }
-/* 紀錄裡改是哪個動作的按鈕：未辨識的寫「改名稱」；有名稱的寫「換動作」，只換這一筆，不動動作庫（新手測試裡有人把深蹲記成伏地挺身，事後找不到地方改，怕改到整個動作庫） */
+/* 紀錄裡改是哪個動作：未辨識的，名稱旁邊一顆「改名稱」；有名稱的，名稱本身（後面一支鉛筆）就是按鈕，只換這一筆，不動動作庫。
+   本來名稱是到動作頁的連結、旁邊另外一顆「換動作」：新手測試裡 8 位有 6 位先按名稱，跑到說明頁去，兩位因此沒改成 */
 const renameBtn = (log, it, onDone) => it.unnamed
-  ? B('btn-line btn-sm rn-b', [icon('edit', 16, 2.4), $t('改名稱')], () => openRename(log, it, onDone), { 'aria-label': $t('「{name}」改成哪個動作', { name: it.name }) })
-  : B('btn-line btn-sm rn-b', $t('換動作'), () => openRename(log, it, onDone, { alone: true }), { 'aria-label': $t('把「{nm}」換成別的動作', { nm: it.name }) });
+  ? [h('b', { class: 'lc-nm' }, it.name), renameUn(log, it, onDone)]
+  : h('button', { class: 'lc-nm rn-b', type: 'button', onclick: () => openRename(log, it, onDone, { alone: true }), 'aria-label': $t('把「{nm}」換成別的動作', { nm: it.name }) }, it.name, icon('edit', 18, 2.4));
+const renameUn = (log, it, onDone) => B('btn-line btn-sm rn-b', [icon('edit', 16, 2.4), $t('改名稱')], () => openRename(log, it, onDone), { 'aria-label': $t('「{name}」改成哪個動作', { name: it.name }) });
 let libFilter = { tab: 'all', q: '', part: '', eq: '', shown: 60 };
 /* 動作頁的清單：我的動作（課表帶進來的、自己新增的）＋動作庫裡還沒用到的動作 */
 function libRows() {
@@ -17529,16 +17571,16 @@ function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /
 /* 一排小格子的摘要（首頁當天的課表、完成頁）：n 做了多少，of 後面小字的「/ 多少」 */
 const Tile = (n, of, label) => h('div', { class: 'home-tile' }, h('b', null, n, of ? h('small', null, of) : null), h('span', null, label));
 const Tiles = (tiles, cls = '') => h('div', { class: 'home-tiles' + cls, style: `--n:${tiles.length}` }, tiles);
-function SetsEditor(item, { onChange, highlightLast = false, allowDelete = false, allowAdd = false, onlyLast = false, plain = false, stacked = false, tail = null }) {   // tail：放在「加一組」那一行右邊的（已儲存）
-  const el = h('div', { class: 'sets' + (plain ? ' plain' : '') + (stacked ? ' stacked' : '') });
+function SetsEditor(item, { onChange, highlightLast = false, allowDelete = false, allowAdd = false, onlyLast = false, plain = false, stacked = false, tail = null, line = false }) {   // tail：放在「加一組」那一行右邊的（已儲存）；line：一組一行，直接打數字（改紀錄的地方）
+  const el = h('div', { class: 'sets' + (plain ? ' plain' : '') + (stacked ? ' stacked' : '') + (line ? ' line' : '') });
   const draw = () => {
     const rows = item.sets.map((st, i) => ({ st, i, timed: setTimed(item, st) })).filter(r => !onlyLast || r.i === item.sets.length - 1);   // 沒有課表的：每一組各自是幾下或幾秒
     setKids(el, ...rows.map(({ st, i, timed }) => h('div', { class: 'set-row' + (highlightLast && i === item.sets.length - 1 ? ' hl' : '') },
       plain ? null : h('div', { class: 'set-n' }, $t('第 {0} 組', { 0: i + 1 })),
-      Stepper({ value: timed ? (st.durationSec || 0) : (st.reps || 0), blank: !timed, step: timed ? 5 : 1, min: 0, max: timed ? 3600 : 500, unit: timed ? $t('秒') : $t('下'), time: timed, label: $t('第 {0} 組{1}', { 0: i + 1, 1: timed ? (minUnit() ? $t('時間') : $t('秒數')) : $t('下數') }),
+      Stepper({ value: timed ? (st.durationSec || 0) : (st.reps || 0), blank: !timed, step: timed ? 5 : 1, min: 0, max: timed ? 3600 : 500, unit: timed ? $t('秒') : $t('下'), time: timed, bare: line, label: $t('第 {0} 組{1}', { 0: i + 1, 1: timed ? (minUnit() ? $t('時間') : $t('秒數')) : $t('下數') }),
         onChange: v => { if (timed) st.durationSec = Math.round(v); else st.reps = Math.round(v); onChange(false); } }),
-      Stepper({ value: wFromKg(st.weightKg || 0), step: wLb() ? 1 : 0.5, min: 0, max: wLb() ? 1100 : 500, unit: wUnitText(), label: $t('第 {0} 組重量', { 0: i + 1 }), onChange: v => { st.weightKg = wToKg(v); onChange(false); } }),
-      allowDelete ? h('button', { class: 'btn btn-ghost danger btn-sm right', type: 'button', 'aria-label': $t('刪除第 {0} 組', { 0: i + 1 }), onclick: () => { item.sets.splice(i, 1); draw(); onChange(true); } }, $t('刪除')) : null)));
+      Stepper({ value: wFromKg(st.weightKg || 0), blank: true, step: wLb() ? 1 : 0.5, min: 0, max: wLb() ? 1100 : 500, unit: wUnitText(), bare: line, label: $t('第 {0} 組重量', { 0: i + 1 }), onChange: v => { st.weightKg = wToKg(v); onChange(false); } }),
+      allowDelete ? h('button', { class: 'btn btn-ghost danger btn-sm right', type: 'button', 'aria-label': $t('刪除第 {0} 組', { 0: i + 1 }), onclick: () => { item.sets.splice(i, 1); draw(); onChange(true); } }, line ? icon('trash', 20, 2.2) : $t('刪除')) : null)));
     if (!item.sets.length) addKids(el, h('div', { class: 'row' }, h('div', { class: 'muted small' }, $t('沒有紀錄')), tail));
     /* 再加一組：照最後一組（幾下或幾秒、重量都一樣），再自己改 */
     else if (allowAdd) addKids(el, h('div', { class: 'row' }, B('btn-ghost btn-sm', [icon('plus', 16, 3), $t('加一組')], () => {
@@ -17623,7 +17665,10 @@ function viewTrain(root, logId) {
     if (!it.scheme || !canScheme(it)) return null;
     const wp = workPlan(it); return wp[Math.min(it.sets.length, wp.length - 1)];
   };
+  /* it.kg：做之前或做的時候先改好的重量，只算這一組；做完記進那一組，下一組就照它。
+     本來要做完、到休息畫面才能填：新手測試裡做啞鈴彎舉的 6 位都先在這一頁找地方填公斤，那一格只能看、按不到 */
   const weightOf = it => {
+    if (it.kg != null) return it.kg;
     const tg = targetOf(it);
     const wp = tg ? workPlan(it) : [], lw = it.sets.length ? it.sets[it.sets.length - 1].weightKg : null;
     if (tg && (tg.warm || lw == null || (wp[it.sets.length - 1] && lw === wp[it.sets.length - 1].w))) return tg.w;   // 照排法的重量；上一組自己改了重量就跟著改的
@@ -17997,8 +18042,10 @@ function viewTrain(root, logId) {
     /* 直接開始：做的時候不改名稱，做完這一組在休息畫面才問。還沒有名稱的時候，名稱的位置寫「第 2 個動作」：
        本來只有最上面一行小字，按了「換下一個動作」大字還是「第 1 組」，新手測試的 8 位裡 6 位停下來找這是哪一個動作 */
     const nameless = free && it.unnamed, kicker = nameless ? where() : it.name;
-    const freeTargets = free && doing ? [h('div', { class: 'tr-target' }, elFreeR, h('span', null, $t('下'))),
-      h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, w ? fmtNum(wFromKg(w)) : '—'), h('span', null, wUnitText()))] : null;
+    const kgNum = h('b', null, w ? fmtNum(wFromKg(w)) : '—');
+    const kgTile = () => h('button', { class: 'tr-target tr-kg', type: 'button', 'aria-label': $t('改這一組的重量'), onclick: () => openKg(it, v => { kgNum.textContent = v ? fmtNum(wFromKg(v)) : '—'; }) },
+      h('span', null, $t('重量')), kgNum, h('span', null, wUnitText()), icon('edit', 18, 2.4));
+    const freeTargets = free && doing ? [h('div', { class: 'tr-target' }, elFreeR, h('span', null, $t('下'))), kgTile()] : null;
     setKids(root, h('div', { class: 'tr' }, topBar(nameless ? null : where()),
       h('div', { class: 'tr-split' },
         h('div', { class: 'tr-media' }, media, p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null, strip),
@@ -18009,7 +18056,7 @@ function viewTrain(root, logId) {
             free ? null : h('div', { class: 'tr-of' }, warmI >= 0 ? $t('共 {0} 組熱身', { 0: warmPlan(it).length }) : $t('共 {0} 組', { 0: Math.max(p.sets, n + 1) })), nameless ? null : atMark()),
           h('div', { class: 'tr-targets' }, freeTargets ||
             [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
-            w ? h('div', { class: 'tr-target' }, h('span', null, $t('重量')), h('b', null, fmtNum(wFromKg(w))), h('span', null, wUnitText())) : null]),
+            w ? kgTile() : null]),
           status, tog && !two(it) ? h('div', { class: 'rs-row' }, main, tog) : main,   // 兩個開關疊在鏡頭畫面上，不另外佔一排
           h('div', { class: 'tr-links' }, free && it.unnamed ? null : B('btn-ghost', $t('看文字說明'), openHelp), under)))));
     /* 做的時候（有開「錄這一組」）：影片框左下角是這個動作的重點，右下角是自己的鏡頭畫面（手機上整個框都是）；相機沒有打開就換成「改用手機拍好的影片檔」 */
@@ -18168,6 +18215,12 @@ function viewTrain(root, logId) {
       const split = top.closest('.tr-split'), first = top.firstElementChild;
       if (split && first && first.getBoundingClientRect().top < split.getBoundingClientRect().top) top.style.height = panel.style.height = '';
     });
+  }
+  /* 做之前、做的時候改這一組的重量：鏡頭照樣數、照樣錄 */
+  function openKg(it, show) {
+    const box = Stepper({ value: wFromKg(weightOf(it)), blank: true, step: wLb() ? 1 : 0.5, min: 0, max: wLb() ? 1100 : 500, unit: wUnitText(), label: $t('這一組的重量'), onChange: v => { it.kg = wToKg(v); save(); show(it.kg); } });
+    box.querySelector('.st-in').setAttribute('data-focus', '');
+    const m = openModal({ title: $t('這一組的重量'), body: h('div', { class: 'kg-box' }, box), actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())] });
   }
   function openHelp() {
     const it = cur(), ex = exOf(it), p = it.planned, last = lastRecord(it.exerciseId, log.id);
@@ -18512,7 +18565,7 @@ function viewTrain(root, logId) {
     const take = pending && pending.it === it ? pending.p : cam && camFor === it ? cam.stop() : null;
     pending = null;
     if (tg && tg.warm) {   // 熱身組：另外記，不休息，直接下一組
-      (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: got || tg.reps, weightKg: tg.w });
+      (it.warmSets = it.warmSets || []).push({ startedAt: new Date(t0).toISOString(), endedAt: new Date(end).toISOString(), elapsedSec: el, reps: got || tg.reps, weightKg: weightOf(it) }); delete it.kg;
       st.set = it.warmSets[it.warmSets.length - 1];
       it.phase = 'ready'; save(); if (vp) vp.pause(); drawItem(); return;
     }
@@ -18523,6 +18576,7 @@ function viewTrain(root, logId) {
       weightKg: weightOf(it) || 0,
       ...(form ? { form } : {}),
     });
+    delete it.kg;
     st.set = it.sets[it.sets.length - 1];
     it.setStartedAt = null;
     if (got) counted = { it, n: it.sets.length };
@@ -18557,7 +18611,7 @@ function viewTrain(root, logId) {
     if (st.act) { S.activities.delete(st.act); DB.del('activities', st.act).catch(e => console.error(e)); }   // 跟著影片做：剛剛記的那一筆其他運動
     const it = cur();
     if (st.set) {
-      for (const xs of [it.sets, it.warmSets || []]) { const i = xs.indexOf(st.set); if (i >= 0) xs.splice(i, 1); }
+      for (const xs of [it.sets, it.warmSets || []]) { const i = xs.indexOf(st.set); if (i >= 0) { xs.splice(i, 1); it.kg = st.set.weightKg; } }   // 那一組改過的重量也留著
       it.setStartedAt = Date.now() - st.ms;
       carry = st.ac ? { key: it.setStartedAt, ac: st.ac } : null;
       dropClip();
@@ -18803,13 +18857,13 @@ function LogCard(log, { open = false, onChange = () => {}, onDone = null } = {})
   function buildBody() {
     const b = h('div', { class: 'logcard-body' });
     for (const [n, it] of log.items.entries()) {
-      const note = h('textarea', { class: 'input', style: 'min-height:2.8rem', placeholder: $t('這個動作的文字筆記'), 'aria-label': $t('{name} 的文字筆記', { name: it.name }), onchange: () => { it.note = note.value.trim(); persist('logs', log); saved.show(); } });
+      const note = h('textarea', { class: 'input', rows: it.note ? 2 : 1, style: 'min-height:2.8rem', placeholder: $t('這個動作的文字筆記'), 'aria-label': $t('{name} 的文字筆記', { name: it.name }), onchange: () => { it.note = note.value.trim(); persist('logs', log); saved.show(); } });
       note.value = it.note || '';
       const vids = (it.videoIds || []).filter(id => S.videos.has(id)), saved = savedMark(true);   // 在「加一組」右邊、留著不收：新手測試裡有人改完一直往下找存檔的按鈕
       addKids(b, h('div', { class: 'log-item', 'data-at': `${log.id}|${n}` },
-        h('div', { class: 'row' }, it.unnamed ? h('b', { style: 'font-size:1.05rem' }, it.name) : h('a', { href: '#/exercise/' + it.exerciseId, style: 'font-weight:800;font-size:1.05rem' }, it.name), it.unnamed || it.sets.length ? renameBtn(log, it, () => { draw(); onChange(); }) : null,
+        h('div', { class: 'row' }, it.unnamed || it.sets.length ? renameBtn(log, it, () => { draw(); onChange(); }) : h('b', { class: 'lc-nm' }, it.name),
           it.planned ? h('span', { class: 'muted small' }, $t('計畫 ') + rxShow(it.planned)) : null, !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? $t('跳過') : $t('沒有做')) : null),
-        it.sets.length ? SetsEditor(it, { allowDelete: true, allowAdd: true, tail: saved.el, onChange: () => { persist('logs', log); saved.show(); drawHead(); onChange(); } }) : null,
+        it.sets.length ? SetsEditor(it, { allowDelete: true, allowAdd: true, line: true, tail: saved.el, onChange: () => { persist('logs', log); saved.show(); drawHead(); onChange(); } }) : null,
         vids.length ? h('div', { class: 'row' }, vids.map(id => B('btn-soft btn-sm', $t('這次錄的影片（{time}）', { time: fmtTime(S.videos.get(id).recordedAt) }), () => openVideoModal(id)))) : null,
         it.sets.length ? note : null));
     }
@@ -19453,6 +19507,9 @@ function viewStats(root) {
     const dayLogs = () => logsByNewest().filter(l => l.date === date).reverse();
     const didOf = logs => logs.filter(logHasWork).flatMap(l => l.items).filter(i => i.sets.length);
     const dayActs = () => actsOn(date);
+    /* 正在看的是哪一筆的第幾個動作：按「修改這一天的紀錄」就捲到那一個（第一筆的第一個不用捲） */
+    let seen = null;
+    const atOf = (l, it) => l && it && !(l === dayLogs()[0] && l.items[0] === it) ? `${l.id}|${l.items.indexOf(it)}` : null;
     const had = didOf(dayLogs()).length + dayActs().length > 0;
     function fill() {
       const logs = dayLogs(), work = logs.filter(logHasWork), active = logs.some(l => l.status === 'active');
@@ -19524,6 +19581,7 @@ function viewStats(root) {
         setKids(pic, h('div', { class: 'rdone' }, sess, acts.map((a, n) => one(cur.kind === 'a' && cur.n === n, ' ract-it' + (hold.activities.has(a.id) ? ' rbest-on' : ''), actAria(a), () => pick({ kind: 'a', n }),
           h('i', { class: 'rdot ract' }, actIcon(a, 34, 2), star(hold.activities.has(a.id))), actName(a), actShort(a)))), restLine, work.map(l => logActLine(l, hold)), work.map(dayNote));
         dropVps();
+        seen = cur.kind === 'a' ? null : atOf(DS.logs.get(cur.id), sessDid(DS.logs.get(cur.id))[cur.kind === 'i' ? cur.n : 0]);
         if (cur.kind === 's') { const l = DS.logs.get(cur.id); setKids(panel, sessKids(l, n => openS(l.id, n))); panel.setAttribute('aria-label', $t('{l}做了什麼', { l: logTitle(l) })); }
         else if (cur.kind === 'i') { const l = DS.logs.get(cur.id), it = sessDid(l)[cur.n]; setKids(panel, itemKids(it, heldBy(it), l)); panel.setAttribute('aria-label', $t('{name}做了什麼', { name: it.name })); }
         else { const a = acts[cur.n]; setKids(panel, actKids(a, { gone: fill })); panel.setAttribute('aria-label', $t('{a}的紀錄', { a: actName(a) })); }
@@ -19534,6 +19592,7 @@ function viewStats(root) {
         restLine, work.map(l => logActLine(l, hold)));   // Garmin 匯入的那一次：手錶記的時間、心率、熱量（那一筆活動不另外畫一顆球）
       addKids(pic, work.map(dayNote));
       dropVps();
+      seen = sel ? atOf(DS.logs.get(logOf.get(sel)), sel) : null;
       setKids(panel, sel ? itemKids(sel, heldBy(sel), DS.logs.get(logOf.get(sel))) : selAct ? actKids(selAct, { gone: fill }) : null);
       if (sel) panel.setAttribute('aria-label', $t('{name}做了什麼', { name: sel.name }));
       else if (selAct) panel.setAttribute('aria-label', $t('{selAct}的紀錄', { selAct: actName(selAct) }));
@@ -19543,7 +19602,7 @@ function viewStats(root) {
     const nav = dayNav(date);
     fill();
     addKids(body, split([h('div', { class: 'rday-box' }, nav), head, pic, h('div', { class: 'rlinks' },
-      !ro && logs.length ? more(st.detail ? $t('收起修改') : $t('修改這一天的紀錄'), () => { st.detail = !st.detail; st.showEdit = st.detail; draw(); }) : null,
+      !ro && logs.length ? more(st.detail ? $t('收起修改') : $t('修改這一天的紀錄'), () => { st.detail = !st.detail; st.showEdit = st.detail && (seen || true); draw(); }) : null,
       !ro && !work.length && isToday ? h('a', { class: 'rlink', href: '#/' }, $t('回到訓練計劃開始訓練')) : null,
       !ro && dayPlanItems(date).items.length ? more($t('存成課表'), () => openSaveDayPlan(date)) : null,
       none && before ? more($t('上一次運動：{date}', { date: fmtDate(before) }), () => setDay(before)) : null,
@@ -19585,7 +19644,7 @@ function viewStats(root) {
           own ? h('a', { class: 'rlink', href: '#/exercise/' + ex.id, onclick: () => { exTabNext = 'notes'; } }, $t('看這個動作的所有筆記')) : null);
     if (!ro && notes.length) coachNewsSeen(notes.filter(x => x.cn).map(x => 'n' + x.cn.id));
     return [
-      h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameBtn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, own ? h('a', { href: '#/exercise/' + ex.id }, ex.name) : ex.name),
+      h('div', { class: 'rpanel-top' }, it.unnamed ? h('div', { class: 'rpanel-head' }, h('h2', null, it.name), !ro && log ? renameUn(log, it, () => { bestsDrop(); draw(); }) : null) : h('h2', null, own ? h('a', { href: '#/exercise/' + ex.id }, ex.name) : ex.name),
         h('p', { class: 'muted' }, $t('{sets} 組{1}', { sets: it.sets.length, 1: ex.equipment ? `・${$c(ex.equipment)}` : '' })), best ? bestLine(best) : null),
       h('div', { class: 'rpanel-scroll' },
         room ? h('div', { class: 'cv-btns' }, B('btn-primary', [icon('note', 20, 2.5), $t('寫筆記給{name}', { name: personName(statsState.who) })], () => openCnote(statsState.who, room, log, it))) : null,

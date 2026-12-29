@@ -1,5 +1,5 @@
 // 直接開始：動作記錯了怎麼改。新手測試 8 位有 2 位把跳出來的「剛剛做的是哪個動作」當成在選下一個動作，深蹲記成伏地挺身，事後也找不到地方改。
-// 下一個又是同一個動作就再問一次；紀錄裡「換動作」；錄的影片跟著名稱走；不小心多開始一組再按結束，可以說「這一組沒有做」。
+// 下一個又是同一個動作就再問一次；紀錄裡按動作的名稱就能換；錄的影片跟著名稱走；不小心多開始一組再按結束，可以說「這一組沒有做」。
 //   node test/web/name_fix.js      SITE_DIR（沒給就自己準備一份）
 const path = require('path');
 const { open } = require('./lib/cdp.js'); const { prepare } = require('./lib/site.js'); const { FREE } = require('./lib/free.js');
@@ -39,16 +39,16 @@ const J = JSON.stringify;
   check('N3 "換下一個動作" was pressed by mistake and then "結束這次訓練": the naming window has "這一組沒有做"; pressing it leaves only what was really done (2 exercises), and that recording is not kept',
     r.t === '剛剛做的是哪個動作' && J(r.foot) === J(['新增動作', '這一組沒有做']) && J(r.fin) === J([[NM.sq, '1 組：8 下'], [NM.pu, '1 組：4 下']]) && r.it.length === 2 && r.nv === 0 && !r.cut && r.h1 === '訓練完成，辛苦了！', r);
 
-  // ---------- 3. 紀錄裡「換動作」 ----------
+  // ---------- 3. 紀錄裡按名稱換動作 ----------
   r = await ev(async () => {
     const l = __log(), it = l.items[1], ex = S.exercises.get(__pu); it.sets[0].form = { k: 'pushup', score: 80, n: 4, items: [] };
     await addVideo(ex, new Blob(['x'], { type: 'audio/webm' }), { source: 'voice', logId: l.id }); const old = await addVideo(ex, new Blob(['y'], { type: 'video/webm' }), { source: 'camera', logId: 'before', recordedAt: '2026-01-01T00:00:00.000Z', probe: { thumb: null, duration: 1 } });
-    await __t.click('修改'); await __t.until(() => __t.modal(), 3000); await __t.sleep(300); const m = __t.modal(), rows = [...m.querySelectorAll('.log-item')].map(x => [...x.querySelectorAll('.rn-b')].map(b => [b.textContent.trim(), b.getAttribute('aria-label')])), nEx = S.exercises.size;
+    await __t.click('修改'); await __t.until(() => __t.modal(), 3000); await __t.sleep(300); const m = __t.modal(), rows = [...m.querySelectorAll('.log-item')].map(x => [...x.querySelectorAll('.rn-b')].map(b => [b.textContent.trim(), b.getAttribute('aria-label'), !!b.querySelector('svg'), x.querySelectorAll('a').length])), nEx = S.exercises.size;
     m.querySelectorAll('.log-item')[1].querySelector('.rn-b').click(); await __t.until(() => __t.modal() !== m, 3000); const w = __t.modal(), t = w.querySelector('h2').textContent, also = !!w.querySelector('.rn-also'); await __pick(exName(__sq)).catch(() => {}); await __t.until(() => it.exerciseId === __sq, 3000); await __t.sleep(300);
     const o = { rows, t, also, it: __items(), form: !!it.sets[0].form, voice: voicesIn(l.id, __sq).length, left: voicesIn(l.id, __pu).length, main: S.exercises.get(__pu).primaryVideoId === old.id, name: S.exercises.get(__pu).name, same: S.exercises.size === nEx, db: (await DB.get('videos', it.videoIds[0])).exerciseId === __sq, card: [...m.querySelectorAll('.log-item')].map(x => x.querySelector('.rn-b').parentElement.textContent) };
     await __t.click('好了', m); await __t.until(() => !__t.modal(), 3000); return o; });
-  check('N4 a finished record: "換動作" beside each exercise changes that record only (the exercise itself keeps its name); its recordings and voice notes move with it, the score for the other kind of exercise goes, and the old exercise shows its newest remaining recording',
-    r.rows.length === 2 && r.rows.every(x => x.length === 1 && x[0][0] === '換動作') && r.rows[1][0][1] === `把「${NM.pu}」換成別的動作` && !r.also && r.it[1][0] === NM.sq && J(r.it[1][2]) === '[true]' && !r.form && r.voice === 1 && r.left === 0 && r.main && r.name === NM.pu && r.same && r.db, r);
+  check('N4 a finished record: the name of each exercise is a button (with a pencil, no link to the exercise page) that changes that record only (the exercise itself keeps its name); its recordings and voice notes move with it, the score for the other kind of exercise goes, and the old exercise shows its newest remaining recording',
+    J(r.rows) === J([[[NM.sq, `把「${NM.sq}」換成別的動作`, true, 0]], [[NM.pu, `把「${NM.pu}」換成別的動作`, true, 0]]]) && !r.also && r.it[1][0] === NM.sq && J(r.it[1][2]) === '[true]' && !r.form && r.voice === 1 && r.left === 0 && r.main && r.name === NM.pu && r.same && r.db, r);
 
   // ---------- 4. 是同一個動作、鉛筆改名稱 ----------
   r = await ev(async () => { await __slip(); const a = __ask(); document.querySelector('#main .fr-ask .btn').click(); await __t.frames(2); const b = __ask(), it = __items(); document.querySelector('#main .fr-two > .big-btn').click(); await __set(600); await __t.sleep(400); return { a, b, c: __ask(), it, late: __log().items.map(x => !!x.late) }; });

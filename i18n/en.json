@@ -2394,5 +2394,7 @@
  "是哪個動作？": "Which exercise?",
  "上一個動作是哪個？": "Which was the last exercise?",
  "第 {n} 個動作記成「{name}」": "Saved exercise {n} as \"{name}\"",
- "第 {n} 個動作是哪個": "Which was exercise {n}?"
+ "第 {n} 個動作是哪個": "Which was exercise {n}?",
+ "改這一組的重量": "Change the weight for this set",
+ "這一組的重量": "Weight for this set"
 }
