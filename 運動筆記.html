@@ -3528,7 +3528,7 @@ en: {
 "這一天有運動": "Active this day",
 "休息日": "Rest day",
 "一共 {secs}": "Total {secs}",
-"選這一天的課表": "Choose a plan for this day",
+"選這一天的課表": "Choose a plan",
 "查看整份課表": "See the whole plan",
 "編輯課表": "Edit plan",
 "不照課表，直接開始": "Skip the plan, just start",
@@ -3724,6 +3724,8 @@ en: {
 "AI 草稿": "AI draft",
 "這一天現在排的": "Currently scheduled on this day",
 "{sessions} 次訓練・{1} 個動作": "{sessions} sessions · {1} exercises",
+"排給自己": "For me",
+"排給學生": "For a student",
 "查看": "View",
 "這個動作本週的提醒（選填）": "This exercise's note for the week (optional)",
 "{0}每組{1}": "{1} per set {0}",
@@ -6070,6 +6072,8 @@ ja: {
 "AI 草稿": "AI の下書き",
 "這一天現在排的": "この日に今入っているもの",
 "{sessions} 次訓練・{1} 個動作": "{sessions} 回・{1} 種目",
+"排給自己": "自分の予定に",
+"排給學生": "生徒の予定に",
 "查看": "見る",
 "這個動作本週的提醒（選填）": "この動作の今週のメモ（なくても可）",
 "{0}每組{1}": "{0}1 セットの{1}",
@@ -10106,7 +10110,8 @@ const planByBadge = plan => plan && typeof plan.by === 'string' && plan.by.trim(
 function openRoomAssign(room, students, pre, from) {
   const byNew = (a, b) => (String(b.weekOf) + (b.importedAt || '')).localeCompare(String(a.weekOf) + (a.importedAt || ''));
   const mine = [...S.plans.values()].filter(p => p.sessions.length).sort(byNew);
-  /* from：一位學生自己的課表（D55）{ uid, name, plans, planId?, sid?, date? }。選了他的那一份，就只派給他（只加日子） */
+  /* from：一位學生自己的課表（D55）{ uid, name, plans, planId?, sid?, date? }。選了他的那一份，就只派給他（只加日子）。
+     on：從某一天過來的（「幫 X 選課表」），那一天先填在日期那一格 */
   const theirs = from ? [...from.plans.values()].filter(p => p.sessions.length).sort(byNew) : [];
   const plans = [...theirs.map(p => ({ k: 'o:' + p.id, p, own: true })), ...mine.map(p => ({ k: 'm:' + p.id, p, own: false }))];
   if (!room || room.id === FAM_ROOM || room.coach !== cloudMe()) { toast($t('只有教練可以指派課表'), 'err'); return; }
@@ -10116,10 +10121,11 @@ function openRoomAssign(room, students, pre, from) {
   const F = (label, node) => h('div', { class: 'field' }, h('label', null, label), node);
   let cur = (from && from.planId != null && plans.find(x => x.k === 'o:' + from.planId)) || (from && from.mineId != null && plans.find(x => x.k === 'm:' + from.mineId)) || plans.find(x => !x.own) || plans[0];
   const keepSid = !!(from && from.sid && sessOf(cur.p, from.sid) && (cur.k === 'o:' + from.planId || cur.k === 'm:' + from.mineId));
-  let plan = cur.p, sid = keepSid ? from.sid : plan.sessions[0].id, sessTouched = keepSid, days = [], busy = false;
+  const on = from && isYmd(from.on) && from.on >= today ? from.on : '', sidOn = p => ((on && sessFor(p, on)) || p.sessions[0]).id;
+  let plan = cur.p, sid = keepSid ? from.sid : sidOn(plan), sessTouched = keepSid, days = [], busy = false;
   const opt = x => h('option', { value: x.k, selected: x === cur }, from && x.own && from.date && x.p.id === from.planId ? $t('{title}（{date} 做過）', { title: x.p.title, date: fmtDate(from.date) }) : x.p.title);
   const sel = h('select', { class: 'input', 'aria-label': $t('課表'), 'data-focus': '', onchange: () => {
-    cur = plans.find(x => x.k === sel.value) || plans[0]; plan = cur.p; sid = plan.sessions[0].id; sessTouched = false; days = []; date.value = ''; drawWho(); draw();
+    cur = plans.find(x => x.k === sel.value) || plans[0]; plan = cur.p; sid = sidOn(plan); sessTouched = false; days = []; date.value = on; drawWho(); draw();
   } }, theirs.length ? [h('optgroup', { label: $t('{name}的課表', { name: from.name }) }, plans.filter(x => x.own).map(opt)), mine.length ? h('optgroup', { label: $t('我的課表') }, plans.filter(x => !x.own).map(opt)) : null]
     : plans.map(opt));
   const who = h('div', { class: 'asg-who' });
@@ -10129,7 +10135,7 @@ function openRoomAssign(room, students, pre, from) {
     return h('label', { class: 'check' }, ck, h('span', null, st.name));
   }));
   drawWho();
-  const date = h('input', { class: 'input', type: 'date', min: today, 'aria-label': $t('排在哪一天'),
+  const date = h('input', { class: 'input', type: 'date', min: today, value: on, 'aria-label': $t('排在哪一天'),
     onchange: () => { if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) { sid = hit.id; draw(); } } } });
   const segBox = h('div'), segField = F($t('哪一次訓練'), segBox), list = h('div', { class: 'stack' });
   function draw() {
@@ -14839,16 +14845,16 @@ function chooseSession(plan, date) {
       actions: [B('btn-line btn-lg', $t('取消'), () => m.close(null))], onClose: v => res(v || null) });
   });
 }
-/* 我當教練、有學生的教室：把這一份課表指派給學生 */
+/* 我當教練、有學生的教室：把這一份課表指派給學生。on：已經知道是哪一天（從那一天過來的、或在「排到日期」選過了） */
 const coachRooms = () => CLOUD_OK && cloud.state === 'in' && cloud.member ? (cloud.rooms || []).filter(r => r.coach === cloudMe() && r.id !== FAM_ROOM && (r.members || []).length) : [];
-function assignTo(r, plan) {
+function assignTo(r, plan, on) {
   const who = new Map((cloud.people || []).map(p => [p.uid, p])), stus = r.members.map(x => who.get(x)).filter(Boolean).sort(byPersonName).map(p => ({ uid: p.uid, name: p.name }));
-  openRoomAssign(r, stus, stus.length === 1 ? [stus[0].uid] : [], { uid: null, name: '', plans: new Map(), mineId: plan.id });
+  openRoomAssign(r, stus, stus.length === 1 ? [stus[0].uid] : [], { uid: null, name: '', plans: new Map(), mineId: plan.id, on });
 }
-function openAssignRoom(plan) {
+function openAssignRoom(plan, on) {
   const rs = coachRooms();
-  if (rs.length === 1) { assignTo(rs[0], plan); return; }
-  const m = openModal({ title: $t('指派給哪個教室的學生'), body: h('div', { class: 'ways' }, rs.map(r => h('button', { class: 'news-row', type: 'button', onclick: () => { m.close(); assignTo(r, plan); } }, h('span', { class: 'news-t' }, h('b', null, r.name)), icon('right', 20, 2.5)))) });
+  if (rs.length === 1) { assignTo(rs[0], plan, on); return; }
+  const m = openModal({ title: $t('指派給哪個教室的學生'), body: h('div', { class: 'ways' }, rs.map(r => h('button', { class: 'news-row', type: 'button', onclick: () => { m.close(); assignTo(r, plan, on); } }, h('span', { class: 'news-t' }, h('b', null, r.name)), icon('right', 20, 2.5)))) });
 }
 /* 把一份課表排到日期：選哪一天、哪一次訓練；下面列出已經排好的日子，可以拿掉 */
 function openAssign(plan, sess0, onDone) {
@@ -14886,7 +14892,7 @@ function openAssign(plan, sess0, onDone) {
   };
   const coach = coachRooms().length > 0;
   const m = openModal({ title: coach ? $t('排到我自己的日曆｜{title}', { title: plan.title }) : $t('排到日期｜{title}', { title: plan.title }),
-    body: h('div', { class: 'stack' }, coach ? B('btn-line', [icon('rooms', 20, 2.2), $t('改成指派給學生')], () => { m.close(); openAssignRoom(plan); }) : null, F($t('哪一天'), date), plan.sessions.length > 1 ? F($t('哪一次訓練'), segBox) : null, note, list),
+    body: h('div', { class: 'stack' }, coach ? B('btn-line', [icon('rooms', 20, 2.2), $t('改成指派給學生')], () => { m.close(); openAssignRoom(plan, dateTouched ? date.value : null); }) : null, F($t('哪一天'), date), plan.sessions.length > 1 ? F($t('哪一次訓練'), segBox) : null, note, list),
     actions: [B('btn-line btn-lg', $t('關閉'), () => m.close()), B('btn-primary btn-lg', $t('排進去'), add)],
     onClose: () => { if (changed && onDone) onDone(); } });
   eqFit(m.foot);
@@ -15178,6 +15184,7 @@ function viewPlans(root, forDate) {
   for (const id of [...planSel]) if (!S.plans.has(id)) planSel.delete(id);
   if (!plans.length) planEdit = false;
   const editing = planEdit && !pickDate;
+  const coach = coachRooms().length > 0;   // 有學生的教練：那一天是排給自己、還是指派給學生，兩個分開（新手測試裡教練按「排到這一天」，以為學生就收到了）
   const cks = [];
   const delBtn = B('btn-ghost danger', $t('刪除勾選的課表'), async () => {
     const list = plans.filter(p => planSel.has(p.id));
@@ -15217,7 +15224,7 @@ function viewPlans(root, forDate) {
         h('div', { class: 'muted small' }, $t('{sessions} 次訓練・{1} 個動作', { sessions: p.sessions.length, 1: new Set(p.sessions.flatMap(x => x.items.map(i => i.exerciseId))).size })),
         planDayLine(p)),
       eqFit(h('div', { class: 'row' }, pickDate
-        ? [B('btn-primary btn-sm', $t('排到這一天'), () => pickPlan(p)), h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))]
+        ? [B('btn-primary btn-sm', coach ? $t('排給自己') : $t('排到這一天'), () => pickPlan(p)), coach ? B('btn-line btn-sm', $t('排給學生'), () => openAssignRoom(p, pickDate), { disabled: !p.sessions.length }) : h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))]
         : [B('btn-line btn-sm', $t('排到日期'), () => openAssign(p, null, refresh)), h('a', { class: 'btn btn-line btn-sm', href: `#/plan/${p.id}/edit` }, $t('編輯')), h('a', { class: 'btn btn-line btn-sm', href: '#/plan/' + p.id }, $t('查看'))])));
   })));
   addKids(root, sec);

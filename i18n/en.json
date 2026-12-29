@@ -557,7 +557,7 @@
  "這一天有運動": "Active this day",
  "休息日": "Rest day",
  "一共 {secs}": "Total {secs}",
- "選這一天的課表": "Choose a plan for this day",
+ "選這一天的課表": "Choose a plan",
  "查看整份課表": "See the whole plan",
  "編輯課表": "Edit plan",
  "換一份課表": "Switch plan",
@@ -2351,5 +2351,7 @@
  "不固定": "No fixed day",
  "平常星期幾": "Usual weekday",
  "{name}（{also}）": "{name} ({also})",
- "記下 {n} 個動作": "Log {n} exercises"
+ "記下 {n} 個動作": "Log {n} exercises",
+ "排給自己": "For me",
+ "排給學生": "For a student"
 }
