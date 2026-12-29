@@ -54,7 +54,7 @@ const TOOLS = () => {
   window.__item = (card, name) => [...card.querySelectorAll('.log-item')].find(x => txt(x.querySelector(':scope > .row > b, :scope > .row > a')) === name) || null;
   window.__cardInfo = title => { const c = window.__card(title); if (!c) return null;
     return { head: txt(c.querySelector('.logcard-head strong')), act: txt(c.querySelector('.logcard-head .rlogact')), line: txt(c.querySelector('.logcard-head .muted.small')), text: c.innerText,
-      items: [...c.querySelectorAll('.log-item')].map(x => ({ name: txt(x.querySelector(':scope > .row > b, :scope > .row > a')), link: !!x.querySelector(':scope > .row > a'), rn: !!x.querySelector('.rn-b'), plan: [...x.querySelectorAll(':scope > .row > .muted')].map(txt),
+      items: [...c.querySelectorAll('.log-item')].map(x => ({ name: txt(x.querySelector(':scope > .row > b, :scope > .row > a')), link: !!x.querySelector(':scope > .row > a'), rn: txt(x.querySelector('.rn-b')), plan: [...x.querySelectorAll(':scope > .row > .muted')].map(txt),
         sets: [...x.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.stepper')].map(s => [...s.querySelectorAll('input, .st-unit')].map(e => e.tagName === 'INPUT' ? e.value : txt(e)).join(' ')).join(' / ')), add: !!x.querySelector('button[aria-label$="加一組"]') })),
       cont: [...c.querySelectorAll('a')].some(a => txt(a) === '繼續這次訓練') }; };
   window.__press = async (card, name, label) => { const it = window.__item(card, name), b = it && it.querySelector(`button[aria-label="${label}"]`); if (!b) throw new Error('找不到按鈕：' + name + ' ' + label); b.click(); await sl(350); };
@@ -257,9 +257,9 @@ const TOOLS = () => {
 
   /* ---------- 修改這一天：沒有課表的那一筆 ---------- */
   let card = await A.ev(async d => { await __stats({ day: d, detail: true }); return __cardInfo('早上重訓（Garmin）'); }, D1);
-  check('G7a edit view of the Garmin log: title "早上重訓（Garmin）", the watch line in the header, no "計畫 …" and no "繼續這次訓練"; unknown runs have "改名稱"; each set edits seconds or reps on its own',
+  check('G7a edit view of the Garmin log: title "早上重訓（Garmin）", the watch line in the header, no "計畫 …" and no "繼續這次訓練"; unknown runs have "改名稱", the others "換動作"; each set edits seconds or reps on its own',
     card && card.head === '早上重訓（Garmin）' && /^40 分鐘・平均心率 112・最大心率 141・236 大卡$/.test(card.act || '') && !/計畫|undefined|NaN/.test(card.text) && !card.cont &&
-    same(card.items.map(i => i.rn), [false, true, false, false, true]) && same(card.items.map(i => i.link), [true, false, true, true, false]) && card.items.every(i => !i.plan.length && i.add) &&
+    same(card.items.map(i => i.rn), ['換動作', '改名稱', '換動作', '換動作', '改名稱']) && same(card.items.map(i => i.link), [true, false, true, true, false]) && card.items.every(i => !i.plan.length && i.add) &&
     same(card.items[3].sets, ['10 下 / 0 公斤', '12 下 / 0 公斤', '0 分 45 秒 / 0 公斤']) && same(card.items[2].sets, ['0 分 30 秒 / 0 公斤', '0 分 40 秒 / 0 公斤']), card);
   const L1id = L1.id;
   const ed = await A.ev(async id => { const c = __card('早上重訓（Garmin）');
@@ -338,9 +338,9 @@ const TOOLS = () => {
   const l3 = await A.ev(async id => ({ mem: __mem(id), db: await __db('logs', id) }), L3.id), it3 = l3.mem.items[1];
   check('G9a only unknown run in its log: no "一起改" list; nothing matches the typed name, so the only row is "用這個名稱"; "新增動作" still opens the normal new-exercise dialog with that name filled in',
     nw.a.title === '未辨識的動作 1｜改成哪個動作' && nw.a.also.length === 0 && same(nw.b.picks, ['彈力帶外旋|用這個名稱']) && nw.title === '新增動作' && nw.pre === '彈力帶外旋', { a: nw.a.also, b: nw.b.picks, title: nw.title, pre: nw.pre });
-  check('G9b saving creates the exercise (as the page normally does) and renames the item to it, body parts included; both dialogs close and the card redraws without the rename button',
+  check('G9b saving creates the exercise (as the page normally does) and renames the item to it, body parts included; both dialogs close and the card redraws with "換動作" instead of "改名稱"',
     nw.ex && /^custom-/.test(nw.ex.id) && same(nw.ex.bodyParts, ['肩膀']) && nw.modals === 0 && same(nw.toasts, ['已儲存', '已改成「彈力帶外旋」']) && it3.exerciseId === nw.ex.id && it3.name === '彈力帶外旋' && same(it3.bodyParts, ['肩膀']) && !('unnamed' in it3) && it3.garmin === 'UNKNOWN' &&
-    same(l3.db, l3.mem) && nw.card.items[1].name === '彈力帶外旋' && !nw.card.items[1].rn && nw.card.items[1].link && !nw.bad.length, { ex: nw.ex, it3, toasts: nw.toasts, card: nw.card && nw.card.items });
+    same(l3.db, l3.mem) && nw.card.items[1].name === '彈力帶外旋' && nw.card.items[1].rn === '換動作' && nw.card.items[1].link && !nw.bad.length, { ex: nw.ex, it3, toasts: nw.toasts, card: nw.card && nw.card.items });
   await A.ev(() => __sync());
   const c3 = await cloudLog(L3.id), cx = nw.ex ? await cloudEx(nw.ex.id) : null;
   check('G9c the new exercise and the renamed log both sync', !!c3 && c3.items[1].exerciseId === (nw.ex && nw.ex.id) && !!cx && cx.name === '彈力帶外旋' && await A.ev(() => cloud.dirty.size) === 0, { c3: c3 && c3.items.map(i => i.exerciseId), cx });

@@ -2065,7 +2065,6 @@
  "手肘伸直": "Elbow, straight",
  "改動作名稱": "Change exercise",
  "沒有名稱的動作，錄的影片沒有留下": "The unnamed exercise's videos were not kept",
- "還沒有名稱": "No name yet",
  "每組 {range} 秒": "{range} sec per set",
  "每組 {range} 下": "{range} reps per set",
  "看不出有哪些動作。一行寫一個動作，例如：深蹲 3組x10下": "Couldn't find any exercises. Write one per line, for example: Squat 3x10",
@@ -2384,5 +2383,16 @@
  "做了幾下？": "How many reps?",
  "剛剛做的記成「{name}」": "Saved what you just did as \"{name}\"",
  "前 {k} 組記成「{name}」": "Saved the first {k} sets as \"{name}\"",
- "第 1 組記成「{name}」": "Saved set 1 as \"{name}\""
+ "第 1 組記成「{name}」": "Saved set 1 as \"{name}\"",
+ "剛剛做的是哪個動作？": "Which exercise was that?",
+ "上一個動作也是「{name}」嗎？": "Was the last exercise also \"{name}\"?",
+ "上一個動作是哪個": "Which was the last exercise?",
+ "上一個動作記成「{name}」": "Saved the last exercise as \"{name}\"",
+ "這一組沒有做": "I didn't do this set",
+ "正在從錄影數": "Counting from the video",
+ "正在從錄影認動作": "Checking the video",
+ "是哪個動作？": "Which exercise?",
+ "上一個動作是哪個？": "Which was the last exercise?",
+ "第 {n} 個動作記成「{name}」": "Saved exercise {n} as \"{name}\"",
+ "第 {n} 個動作是哪個": "Which was exercise {n}?"
 }
