@@ -14,13 +14,15 @@ const HELP = () => {
   window.__log = () => [...S.logs.values()].find(l => l.status === 'active' && l.free) || null;
   window.__it = () => { const l = __log(); return l ? l.items[l.cursor] : null; };
   window.__pose = null; window.__calls = 0;
-  window.__end = async () => { q('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.click('結束這次訓練', __t.modal()); await __t.frames(2); };
+  window.__end = async () => { q('#main .tr-stop').click(); await __t.until(() => __t.modal(), 3000); await __t.click('結束這次訓練', __t.modal()); await __t.frames(2); };
   /* 「全部動作」那個視窗：每一列寫什麼、有什麼按鈕 */
-  window.__menu = async () => { q('#main .fr-top .tr-prog .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2); const m = __t.modal();
+  window.__menu = async () => { q('#main .tr-ctl .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2); const m = __t.modal();
     return { all: m.textContent, rows: [...m.querySelectorAll('.fin-row')].map(x => [x.querySelector('strong').textContent, x.querySelector('.badge') ? x.querySelector('.badge').textContent : null, x.querySelector('.muted') ? x.querySelector('.muted').textContent : null, [...x.querySelectorAll('.btn')].map(b => b.textContent.trim()).join()]) }; };
-  /* 最上面那一行：兩顆按鈕的寬和高低、中間的字 */
-  window.__top = () => { const a = [...document.querySelectorAll('#main .fr-top .btn')].map(b => b.getBoundingClientRect()), l = q('#main .fr-top .tr-prog > b'), r = l && l.getBoundingClientRect();
-    return { n: a.length, dw: Math.abs(a[0].width - a[1].width), dy: Math.abs(a[0].top - a[1].top), mid: r ? r.left >= a[0].right && r.right <= a[1].left && r.top < a[0].bottom && r.bottom > a[0].top : null, cut: [...document.querySelectorAll('#main .fr-top .btn')].some(b => b.scrollWidth > b.clientWidth + 1), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
+  /* 最上面那一行：按鈕由左到右寫什麼、寬和高低差多少；第幾個動作那幾個字在哪（top＝那一行裡、按鈕的中間；name＝動作名稱那一行，手機） */
+  window.__top = () => { const bs = [...document.querySelectorAll('#main .tr-top .btn')], a = bs.map(b => b.getBoundingClientRect()), d = k => Math.max(...a.map(r => r[k])) - Math.min(...a.map(r => r[k])), seen = e => { const r = e && e.getBoundingClientRect(); return r && r.width ? r : null; };
+    const r = seen(q('#main .tr-top .tr-prog > b')), at = seen(q('#main .tr-at')), end = a[a.length - 1], back = q('#main .tr-top .tr-back1'), b = back && back.getBoundingClientRect(), stop = q('#main .tr-stop').getBoundingClientRect();
+    return { txt: bs.map(b => b.textContent.trim()), order: a.every((r, i) => !i || r.left >= a[i - 1].right), dw: d('width'), dy: d('top'), back: b && [Math.round(b.left), Math.round(b.top)], stop: Math.round(innerWidth - stop.right), label: r ? (a.every(x => r.left >= x.right || r.right <= x.left) && r.top < end.bottom && r.bottom > end.top ? 'top' : 'bad') : at ? 'name' : null,
+      cut: bs.some(b => b.scrollWidth > b.clientWidth + 1), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   window.__poseStub = { detect: () => { window.__calls++; return window.__pose; } };
   /* 做出一個人（跟 auto_count.js 一樣）：kind 那個關節彎成 deg 度；深蹲、硬舉是站著的，伏地挺身是橫的 */
   window.__body = (kind, deg, ar) => {
@@ -283,7 +285,7 @@ const HELP = () => {
   check('E3b choosing the exercise during the set ("全部動作" → "選動作"): the same set goes on with the camera and the recording, the name appears on the screen, only that exercise is counted from then on, and the recording is saved on it',
     r.before.unnamed === 1 && r.title === '這一組是哪個動作' && r.mid.same && r.mid.phase === 'set' && r.mid.name === r.want && r.mid.kicker === r.want && r.mid.top === '第 1 個動作' && r.mid.view && r.mid.badge && r.sq === r.mid.n && Number(r.pu) - Number(r.sq) === 3 && r.end.phase === 'rest' && r.end.nm === r.want && r.vid === true && r.menu.length === 1 && r.menu[0][0] === '1. ' + r.want && r.menu[0][3] === '', r);
 
-  // 最上面一行：「暫停或結束｜第 1 個動作｜全部動作」，兩顆一樣寬、同一排，字沒有被切掉（做的時候、休息的時候）
+  // 最上面一行：左上角「回到上一步」（正在做的時候空著），右上角「全部動作｜暫停或結束」，一樣寬、同一排，字沒有被切掉（做的時候、休息的時候）
   {
     const o = {};
     for (const [w, hh] of [[390, 844], [1280, 800]]) {
@@ -293,9 +295,9 @@ const HELP = () => {
         document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __t.frames(3); const again = __top();
         document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return { set, rest, again }; });
     }
-    const good = (x, mid) => x.n === 2 && x.dw <= 1 && x.dy <= 1 && x.mid === mid && !x.cut && x.over === 0;
-    check('E3c the top row is one line on a phone and on a laptop: "暫停或結束" and "全部動作" the same width, the exercise number between them (not while the name is still open: it is in large type below), nothing cut off',
-      [390, 1280].every(w => good(o[w].set, null) && good(o[w].rest, true) && good(o[w].again, true)), o);
+    const good = (x, back, label) => x.txt.join('|') === (back ? '回到上一步|' : '') + '全部動作|暫停或結束' && x.order && x.dw <= 1 && x.dy <= 1 && x.label === label && !x.cut && x.over === 0 && (!back || (x.back[0] < 50 && x.back[1] < 20)) && x.stop < 50;
+    check('E3c the top row is one line on a phone and on a laptop: "回到上一步" in the top left corner (nothing there during a set), "全部動作" and "暫停或結束" on the right in the same place, all the same width, nothing cut off; the exercise number is in the row on a laptop, beside the name on a phone (not while the name is still open: it is in large type below)',
+      [390, 1280].every(w => { const l = w === 390 ? 'name' : 'top'; return good(o[w].set, false, null) && good(o[w].rest, true, l) && good(o[w].again, false, l) && o[w].set.stop === o[w].rest.stop; }), o);
   }
 
   // 筆電（1280×800）：休息畫面多了評分的時候，名稱不會被擠到畫面外面，大按鈕也看得到
@@ -326,7 +328,7 @@ const HELP = () => {
         if (w === 390) {   // 三個視窗：看影片、加筆記、暫停或結束
           await ev(async () => { document.querySelector('#main .rs-open').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(400); await p.shot(path.join(OUT, `clipwin-${lang}-${w}.png`));
           await ev(async () => { __t.modal().querySelector('.modal-x').click(); await __t.frames(2); document.querySelector('#main .nt-quick .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `notewin-${lang}-${w}.png`));
-          await ev(async () => { await __t.click(__t.modal().querySelector('.modal-foot .btn-line').textContent.trim(), __t.modal()); await __t.frames(2); document.querySelector('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `stopwin-${lang}-${w}.png`));
+          await ev(async () => { await __t.click(__t.modal().querySelector('.modal-foot .btn-line').textContent.trim(), __t.modal()); await __t.frames(2); document.querySelector('#main .tr-stop').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(3); }); await sleep(300); await p.shot(path.join(OUT, `stopwin-${lang}-${w}.png`));
           await ev(async () => { __t.modal().querySelector('.modal-x').click(); await __t.frames(2); });
         }
         const a = await ev(async () => { window.__pose = null; document.querySelector('#main .fr-two > .big-btn:last-child').click(); await __t.until(() => __log().items.length === 2 && document.querySelector('#main .sw-rec.live'), 6000); await __t.sleep(1200);

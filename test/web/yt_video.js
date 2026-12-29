@@ -268,7 +268,7 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
     PLR.v && PLR.v.poster === '播放 YouTube 影片「影片測試平板」' && PLR.v.cap === 'YouTube' && PLR.cap === '示範影片' && !PLR.two, PLR);
   await shot('demo-train-1728');
   r = await ev(async () => {
-    document.querySelector('#main .tr-prog .btn').click(); await __t.until(() => __t.modal(), 2000); const m = __t.modal();
+    document.querySelector('#main .tr-ctl .btn').click(); await __t.until(() => __t.modal(), 2000); const m = __t.modal();
     const rows = [...m.querySelectorAll('.fin-row')].map(x => x.querySelector('.muted').textContent);
     await __t.click('換到這個動作', m); await __t.until(() => /跟著影片做/.test((document.querySelector('#main .tr-kicker') || {}).textContent || ''), 3000); await __t.frames(2);
     const n0 = S.activities.size; __big().click(); await __t.until(() => document.querySelector('#main .tr-media .vp-stage .yt'), 3000); await __t.frames(2);
