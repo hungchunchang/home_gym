@@ -77,7 +77,7 @@ html { scrollbar-gutter: stable; }   /* 捲軸的位置一直留著：換到要�
 /* 字的大小：手機 15／16／18，電腦 17／19／22（設定裡的「標準／大／特大」） */
 :root[data-fs="m"] { --fs: 17px; }
 :root[data-fs="xl"] { --fs: 22px; }
-@media (max-width: 560px) {
+@media (max-width: 560px), (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {   /* 手機橫著放也是手機 */
   :root { --fs: 16px; }
   :root[data-fs="m"] { --fs: 15px; }
   :root[data-fs="xl"] { --fs: 18px; }
@@ -765,6 +765,9 @@ body.rest-mode .tr-seg { background: #d8c9ba; }
 body.rest-mode .tr-seg.done { background: var(--primary); }
 body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-split { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2.5rem; padding: .5rem 2.5rem 1.5rem; }
+/* 橫的螢幕一定是左右兩欄（平板橫放、字放到特大的筆電）：本來放不下就換行，整欄掉到影片下面，「做完這一組」要往下滑 400 點才按得到。
+   直的平板跟手機同一套（訓練畫面的 700px 那幾段都多了 1100px 以下的直的螢幕）：一頁放得下，大按鈕在最下面。手機橫著放（矮的）：左右兩欄、字和按鈕照手機的大小 */
+@media (min-width: 701px) and (orientation: landscape) { body.in-train .tr-split { flex-wrap: nowrap; } }
 .tr-media { flex: 999 1 29rem; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
 .tr-panel { flex: 1 1 18rem; min-width: 0; display: flex; flex-direction: column; gap: clamp(.6rem, 2.3vh, 1.4rem); }
 .tr-kicker { font-size: 1.45rem; font-weight: 700; color: var(--ink-2); line-height: 1.3; }
@@ -773,7 +776,22 @@ body.rest-mode .tr-seg.cur { background: var(--ink); }
 .tr-set .w { font-size: .5em; font-weight: 800; }   /* 「Set 1」「セット 1」：字比較長的語言，只有數字是大字 */
 .tr-of { font-size: 1.25rem; color: var(--ink-2); }
 .tr-head3 { display: flex; flex-direction: column; gap: .15rem; }
-.tr-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
+.tr-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; container-type: inline-size; }
+.tr-targets:has(.tr-kg) { grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); }
+.tr-targets:has(.tr-kg):has(b ~ b) { grid-template-columns: minmax(0, 1fr); }   /* 「每邊 1 分 30 秒」這種長的一格一排 */
+.tr-target > span { white-space: nowrap; }
+/* 左邊那一格前面還有「每邊」（日文是「左右それぞれ」）的時候比較長，早一點縮 */
+@container (max-width: 24.5rem) {
+  .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-kg > span:first-child { display: none; }
+  .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-target { gap: .35rem; }
+  .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-target b { font-size: 1.7rem; }
+}
+@container (max-width: 21rem) {
+  .tr-kg > span:first-child { display: none; }
+  .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-target { padding-left: .7rem; padding-right: .7rem; }
+  .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-target > span { font-size: .95rem; }
+}
+@container (max-width: 19.4rem) { .tr-targets > .tr-target { gap: .35rem; padding-left: .7rem; padding-right: .7rem; } .tr-targets > .tr-target b { font-size: 1.7rem; } }
 .tr-target { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
 .tr-target span { font-size: 1.05rem; color: var(--ink-2); }
 .tr-target b { font-size: 2.1rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -888,7 +906,7 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .fr-row-t { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; }
 @media (max-width: 600px) { .fin-tiles ~ .card .fin-row > .grow { flex: 1 1 7rem; text-wrap: balance; } }   /* 訓練完成頁：文字長的那一列也把按鈕留在右邊，每一列對齊 */
 .fin-tiles ~ .card .fin-row:has(.fin-ask, .fin-who) > .grow { flex: 1 1 100%; }   /* 有東西要填的那一列：先問，「看影片」放到下面 */
-@media (max-width: 700px) {
+@media (max-width: 559px), (max-width: 700px) and (min-height: 481px), (max-width: 1100px) and (orientation: portrait) {
   .tr-top, .tr-split, .tr-rest { padding-left: 1.1rem; padding-right: 1.1rem; }
   .tr-foot { padding: 0 1.1rem 1.3rem; }
   /* 手機：大按鈕一直在畫面最下面（鏡頭版本來就一頁放得下，不用） */
@@ -1000,6 +1018,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .vp-stage:has(.rs-nocam):not(:has(.sw-only)) :is(.vp-pose, .vp-illus) { padding-bottom: 5.5rem; }
 .vp-stage:has(.vp-pose, .vp-illus) .rs-pip.off, .vp-stage:has(.sw-only, .rs-nocam) .vp-illus-cap { display: none; }
 .sw-row { position: absolute; left: .75rem; bottom: .75rem; z-index: 2; pointer-events: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; max-width: calc(100% - 1.5rem); }
+.vp-stage:has(> .vp-video, > .yt) .sw-only:not(:has(.rs-nocam)) > .sw-row { bottom: auto; top: .75rem; }   /* 沒開鏡頭、框裡是影片：放上面，不蓋到影片下面的播放鍵 */
 .sw { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 2.9rem; min-width: 0; padding: .3rem .5rem .3rem .75rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; text-align: left; }
 .sw span { min-width: 0; line-height: 1.2; text-wrap: balance; }
 .sw i { flex: 0 0 auto; position: relative; width: 2.8rem; height: 1.7rem; border-radius: 1rem; background: rgba(255,255,255,.34); transition: background .15s; }
@@ -1009,6 +1028,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .sw-rec.on i { background: #e0443a; }
 @media (max-width: 700px) { .sw { padding: .3rem .4rem .3rem .65rem; gap: .25rem; } .sw i { width: 2.6rem; } .sw.on i::after { left: 1.1rem; } }   /* 日文的「自動カウント」一行放得下 */
 @media (max-width: 380px) { .sw { padding: .3rem .35rem .3rem .55rem; gap: .2rem; font-size: .85rem; } .sw i { width: 2.4rem; } .sw.on i::after { left: .9rem; } }
+.tr-two .sw { padding: .3rem .4rem .3rem .65rem; gap: .25rem; } .tr-two .sw i { width: 2.6rem; } .tr-two .sw.on i::after { left: 1.1rem; }   /* 示範和鏡頭並排的時候框比較小：「自動計次」一行放得下 */
 .ac-view:has(.sw-row) .ac-lost { bottom: 4.4rem; }
 .sw-rec.live i::after { animation: blink 1s steps(2) infinite; }
 .vp-compact { position: relative; }
@@ -1016,8 +1036,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .vp.vp-compact.vp-simple:not(.in-modal) > .vp-stage { border-radius: var(--radius); }
 .vp-compact:not(.in-modal) > .vp-cap { visibility: hidden; }   /* 電腦上留著那一排的高度：影片框跟做的時候在同一個位置 */
 .vp-compact.in-modal > .rs-open { display: none; }
-@media (max-width: 700px) { .vp-compact:not(.in-modal) > .vp-cap { display: none; } }
-@media (min-width: 701px) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) and (orientation: landscape) { .vp-compact:not(.in-modal) > .vp-cap { display: none; } }
+@media (min-width: 1101px) and (min-height: 481px), (min-width: 701px) and (min-height: 481px) and (orientation: landscape) {
   .vp-compact:not(.in-modal) { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vp-compact:not(.in-modal) > .vp-stage { grid-area: 1 / 1; }
   .vp-compact:not(.in-modal) > .rs-open { position: relative; right: auto; bottom: auto; grid-area: 1 / 1; place-self: end; margin: .75rem; }
@@ -1026,6 +1046,11 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-open { position: absolute; right: .75rem; bottom: .75rem; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .9rem; border: 0; border-radius: 1.5rem; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .fr-num { display: flex; align-items: center; gap: .75rem; width: 100%; }
 .tr .fr-num > .rest-num.rest-num { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: clamp(4rem, 16vh, 6rem); }
+@media (min-width: 701px) and (min-height: 481px) and (orientation: landscape) {   /* 左右兩欄時右邊那一欄不寬：數字照這一欄的寬度縮，不要壓到旁邊的 − ＋ */
+  .tr .rs-pin .fr-num { container-type: inline-size; }
+  .tr .rs-pin .fr-num > .rest-num.rest-num { font-size: min(clamp(4rem, 16vh, 6rem), (100cqw - 8.2rem) / 2.25); }
+  .tr .rs-pin .fr-num > .rest-num.rest-num.long { font-size: min(clamp(4rem, 16vh, 6rem), (100cqw - 8.2rem) / 2.9); }
+}
 .fr-adj { flex: 0 0 auto; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
 .fr-stop { display: flex; gap: .75rem; }
 .fr-out { text-align: center; }
@@ -1045,7 +1070,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-pip .ac-flip { left: .45rem; top: .45rem; min-height: 2.4rem; padding: .25rem .8rem; font-size: .9rem; }
 .ac-view .rec-badge ~ .ac-flip { top: 4.2rem; }   /* 錄影中：換鏡頭在「錄影中」下面 */
 .rs-live ~ .ac-flip { top: 2.4rem; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
   /* 手機：鏡頭畫面佔掉剩下的高度，下面一行「動作・第幾組・下數・重量」和按鈕，整頁一個畫面放得下 */
   .tr.cam { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
   .tr.cam .tr-top { padding-top: .3rem; padding-bottom: .3rem; }
@@ -1054,7 +1079,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr.cam .tr-split { flex: 1 1 0; min-height: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .55rem; padding-top: 0; padding-bottom: .7rem; }
   .tr.cam .tr-media { flex: 1 1 0; min-height: 0; gap: 0; }
   .tr.cam .tr-media > :not(.vp):not(.tr-two), .tr.cam .vp > :not(.vp-stage), .tr.cam .tr-two > .tr-pane:first-child, .tr.cam .tr-pane-h { display: none; }
-  .tr.cam .tr-media > .vp, .tr.cam .tr-two, .tr.cam .tr-two > .tr-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .tr.cam .tr-media > .vp, .tr.cam .tr-two, .tr.cam .tr-two > .tr-pane, .tr.cam .tr-pane > .vp { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
   .tr.cam .vp-stage, .tr.cam .vp-stage:has(.ac-view), .tr.cam .vp-stage:has(.ac-view.tall) { flex: 1 1 0; min-height: 0; aspect-ratio: auto; width: auto; max-height: none; margin: 0; }
   .tr.cam .rs-pip { aspect-ratio: auto; }
   .tr.cam .tr-panel { flex: 0 0 auto; gap: .45rem; }
@@ -1064,8 +1089,10 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr.cam .tr-kicker.no { font-size: 1.6rem; }   /* 跟旁邊的「第 1 組」一樣大 */
   .tr.cam .tr-set { font-size: 1.6rem; }
   .tr.cam .tr-of { font-size: 1rem; }
-  .tr.cam .tr-targets { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .45rem; }
-  .tr.cam .tr-target { padding: .2rem .7rem; }
+  .tr.cam .tr-targets { gap: .45rem; }
+  .tr.cam .tr-targets:not(:has(> .tr-target:first-child > span:first-child)) > .tr-kg > span:first-child { display: block; }   /* 字小，放得下就留著「重量」 */
+  .tr.cam .tr-targets:not(:has(.tr-kg)) { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
+  .tr.cam .tr-target { padding: .2rem .7rem; gap: .4rem; }
   .tr.cam .tr-target b { font-size: 1.45rem; }
   .tr.cam .tr-target span { font-size: .95rem; }
   .tr.cam .tr-plan, .tr.cam .do-status:not(:has(.do-timer)) { display: none; }
@@ -1081,7 +1108,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 /* 一個動作做完那一頁的「下一個動作｜結束訓練」：寬的畫面上下排、一樣寬；手機並排（結束在左、下一個在右） */
 .rs-row.wr-two { flex-direction: column; }
 .rs-row.wr-two > .big-btn { flex: 0 0 auto; width: 100%; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 700px) and (orientation: landscape) {
   .rs-row.wr-two { flex-direction: row-reverse; }
   .rs-row.wr-two > .big-btn { flex: 1 1 0; width: auto; overflow-wrap: anywhere; }
   .tr:not(.cam) .rs-row.wr-two > .big-btn { font-size: 1.2rem; padding: .4rem .5rem; }   /* 英文的「Next exercise →」也放得下一排，不會比底下那一條高 */
@@ -1147,7 +1174,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .rs-refl-cam > .btn { position: relative; z-index: 1; background: var(--danger); border-color: var(--danger); color: #fff; font-size: 1.15rem; min-height: 3.4rem; padding: .5rem 1.3rem; }
 .rs-refl-cam > .btn .ic { width: 24px; height: 24px; }
 .rs-refl-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
   .rs-pin, .rs-top { height: auto !important; }   /* 手機上上下排：不用對齊做的時候的位置 */
   .rs-tog { width: 5.4rem; font-size: .88rem; }
   .rs-acts { flex-wrap: wrap; }   /* 英文、日文的「和上次比｜慢動作｜刪掉」一排放不下：換行，不要超出畫面 */
@@ -1198,6 +1225,45 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .rs-nocam .btn { font-size: .85rem; min-height: 2.5rem; padding: .25rem .55rem; white-space: nowrap; }
   .rs-refl { grid-template-columns: minmax(0, 1fr); }
   .rs-refl textarea { min-height: 7rem; }
+}
+/* 矮的畫面（橫的平板扣掉瀏覽器的工具列、矮的筆電、橫著放的手機）：間距小一點，字大的時候按鈕也在畫面裡 */
+@media (min-width: 560px) and (max-height: 700px) and (orientation: landscape) {
+  .tr .tr-split { padding-bottom: .6rem; }
+  .tr .tr-panel { gap: .55rem; }
+  .tr .wr-rest { margin-top: 0; }
+  /* 休息：「加筆記」跟「剛剛這一組做了」同一排 */
+  .tr .rest-card { gap: .2rem .6rem; padding: .4rem .7rem; }
+  .tr .rest-card > b { flex: 1 1 0; min-width: 5.5rem; }
+  .tr .rest-card > .nt-quick { order: 1; flex: 0 1 auto; padding-top: 0; border-top: 0; }
+  .tr .rest-card > .nt-quick .btn { min-height: 2.2rem; padding: .1rem .7rem; }
+  .rs-pin .rest-card > :not(b, .nt-quick) { order: 2; }
+}
+/* 手機橫著放（架在腳架上從旁邊拍）：左邊鏡頭畫面或影片，右邊一欄，一個畫面放得下 */
+@media (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
+  .tr .tr-top { padding-top: .3rem; padding-bottom: .3rem; }
+  .tr.cam .tr-split, .tr:not(.cam) .tr-split, .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-split { flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 1.1rem; padding: 0 1.1rem .6rem; }
+  .tr .tr-media, .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-media { flex: 1 1 0; }
+  .tr.cam .tr-panel, .tr:not(.cam) .tr-panel, .tr:not(.cam):has(.rs-pin :is(.rest-card, .wr-rest)) .tr-panel { flex: 0 0 min(19rem, 46%); justify-content: center; gap: .4rem; }
+  .tr:not(.cam) .tr-media { justify-content: center; }
+  .tr .tr-head3 { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+  .tr .tr-kicker { font-size: 1.05rem; }
+  .tr .tr-set, .tr .tr-kicker.no { font-size: 1.6rem; }
+  .tr .tr-of { font-size: 1rem; }
+  .tr .tr-target { padding: .2rem .7rem; }
+  .tr .tr-target b { font-size: 1.45rem; }
+  .tr .do-status { min-height: 0; }
+  .tr .do-status:not(:has(.do-timer)) { display: none; }
+  .tr :is(.tr-panel, .tr-rest) :is(.big-btn, .rs-tog) { min-height: 3.2rem; font-size: 1.2rem; padding-top: .2rem; padding-bottom: .2rem; }
+  .tr .tr-links .btn { min-height: 2.1rem; }
+  .tr .wrap-h { font-size: 1.6rem; }
+  .tr .wr-rest > b { font-size: 2.1rem; }
+  .tr .tr-target > span { font-size: .95rem; }
+  .tr .tr-targets { gap: .45rem; }
+  .tr .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-target { gap: .3rem; padding-left: .5rem; padding-right: .5rem; }
+  .tr .tr-targets:has(> .tr-target:first-child > span:first-child) > .tr-target b { font-size: 1.45rem; }
+  .tr .tr-targets:not(:has(> .tr-target:first-child > span:first-child)) > .tr-kg > span:first-child { display: block; }
+  .tr:not(.cam) .rs-top:has(.rest-card) .rest-num.rest-num, .tr:not(.cam) .tr-rest .rest-num.rest-num { font-size: 2.8rem; }
+  .tr:not(.cam) .tr-rest { gap: .35rem; padding: 0 1.1rem .4rem; }
 }
 /* 紀錄頁：有錄影的球右下角一個小相機；那一次訓練的心得（小影片＋文字，點了播放） */
 .rvid-mark { position: absolute; right: -.3rem; bottom: -.3rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--page); }
@@ -1310,7 +1376,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .cn-pick { margin-top: 0; }
 .modal-foot.cv-foot.cn-foot3 { grid-template-columns: repeat(3, minmax(0, 11rem)); }
 @media (max-width: 640px) { .modal-foot.cv-foot.cn-foot3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
   .nt-th { width: 9rem; }
   .nt-strip { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
   .nt-sn, .nt-sv { padding: .55rem .7rem; align-items: center; }
@@ -2610,7 +2676,12 @@ body.landing #main { max-width: 1200px; margin: 0 auto; padding: 2.4rem 1.7rem 3
 .tr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; align-items: start; }
 .tr-pane { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
 .tr-pane-h { font-weight: 700; font-size: .95rem; }
+.tr.cam .pn-rec, .tr:not(.cam) .pn-cam { display: none; }
 .tr-two .vp-cap { display: none; }
+@media (min-width: 701px) and (max-width: 1180px) and (min-height: 481px) and (orientation: landscape) {   /* 平板橫放：兩格並排太小，開著鏡頭就跟手機一樣只放鏡頭畫面 */
+  .tr.cam .tr-two { grid-template-columns: minmax(0, 1fr); }
+  .tr.cam .tr-two > .tr-pane:first-child, .tr.cam .tr-pane-h { display: none; }
+}
 /* 休息時「和示範比」：左邊那一格的切換（示範／上次） */
 .rs-sw { position: absolute; left: .8rem; top: .8rem; z-index: 2; display: inline-flex; gap: .1rem; background: rgba(0,0,0,.62); border-radius: 999px; padding: .2rem; }
 .rs-sw button { border: 0; background: none; color: #fff; font: inherit; font-size: .95rem; font-weight: 700; padding: .1rem .75rem; border-radius: 999px; cursor: pointer; min-height: 2rem; }
@@ -18303,7 +18374,7 @@ function viewTrain(root, logId) {
     if (demo && mine && yp) {
       const d = new Date(mine.recordedAt), newest = videosOf(ex.id).every(v => v.recordedAt <= mine.recordedAt);
       media = h('div', { class: 'tr-two' }, h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, $t('示範')), yp.el),
-        h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, `${newest ? $t('我上次錄的') : $t('我錄的')}・${fmtMD(d)}`), vp.el));
+        h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, h('span', { class: 'pn-rec' }, `${newest ? $t('我上次錄的') : $t('我錄的')}・${fmtMD(d)}`), h('span', { class: 'pn-cam' }, $t('鏡頭'))), vp.el));
     }
     const strip = latestNotes(it);
     let status, main, under;
@@ -18500,7 +18571,7 @@ function viewTrain(root, logId) {
     return { topH: Math.round(kids[bi - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top), panelH: Math.round(panel.getBoundingClientRect().height) };
   }
   function pinPanel(top, panel) {
-    if (!geo || innerWidth <= 700) return;
+    if (!geo || matchMedia('(max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) and (orientation: landscape)').matches) return;   // 上下排的那一套不用對齊
     top.style.height = geo.topH + 'px'; panel.style.height = geo.panelH + 'px';
     requestAnimationFrame(() => {   // 螢幕矮（1280×800）又多了評分的時候，上面放不下，名稱會跑到畫面外面：這時候不對齊大按鈕，整欄照自己的高度排
       const split = top.closest('.tr-split'), first = top.firstElementChild;
@@ -18786,7 +18857,7 @@ function viewTrain(root, logId) {
       }
     } else if ((it.phase === 'rest' || it.phase === 'wrap') && elRestNum) {
       const remain = Math.max(0, ((it.restEndsAt || 0) - Date.now()) / 1000), over = remain <= 0, n = it.sets.length, left = Math.ceil(remain);
-      elRestNum.textContent = fmtClock(left);
+      elRestNum.textContent = fmtClock(left); elRestNum.classList.toggle('long', elRestNum.textContent.length > 4);
       elRestBar.style.width = (100 * Math.min(1, 1 - remain / Math.max(1, it.restTotal || 1))).toFixed(1) + '%';
       if (elRestBtn && elRestBtn.classList.contains('pulse') !== over) {
         elRestBtn.classList.toggle('pulse', over);

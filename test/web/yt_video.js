@@ -61,7 +61,7 @@ const HELP = () => {
     v: __yv('#main .tr-media .yt'), frames: all('iframe').length, over: __t.overflow() });
   window.__two = () => {
     const t = q('#main .tr-two'); if (!t) return null; const panes = [...t.querySelectorAll('.tr-pane')];
-    return { heads: panes.map(p => p.querySelector('.tr-pane-h').textContent), left: __yv(panes[0].querySelector('.yt')), right: !!panes[1].querySelector('video.vp-video'), rs: panes.map(p => __r(p)), over: __t.overflow() };
+    return { heads: panes.map(p => p.querySelector('.tr-pane-h').innerText.trim()), left: __yv(panes[0].querySelector('.yt')), right: !!panes[1].querySelector('video.vp-video'), rs: panes.map(p => __r(p)), over: __t.overflow() };
   };
   /* 用假的相機錄一小段，當成「以前的訓練」錄的 */
   window.__oldClip = async (exId, at) => {
