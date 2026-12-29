@@ -2211,7 +2211,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .wb.open .wb-short, .wb.open .wb-stat { display: none; }
 .wb-more ul { margin: 0; padding-left: 1.2rem; }
 .wb-more li + li { margin-top: .25rem; }
-/* 平板、有側欄的小筆電：標題、那句話、結果、按鈕一行放不下，那句話自己一行（以前會被擠成一個字一行）。日文那句話比較長，早一點換 */
+/* 平板、有側欄的小筆電：標題、那句話、結果、按鈕一行放不下，那句話自己一行（以前會被擠成一個字一行）。英文、日文的字比較長，早一點換 */
 .wb { container-type: inline-size; }
 @media (min-width: 700.02px) {
   @container (max-width: 48rem) {
@@ -2219,8 +2219,8 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
     .wb-stat { order: 1; } .wb-tog { order: 2; margin-left: 0; } .wb-short { order: 3; flex: 1 1 100%; }
   }
   @container (max-width: 56rem) {
-    .wb-bar:lang(ja) { flex-wrap: wrap; gap: .25rem .6rem; } .wb-bar:lang(ja) h2 { flex: 1 1 auto; }
-    .wb-stat:lang(ja) { order: 1; } .wb-tog:lang(ja) { order: 2; margin-left: 0; } .wb-short:lang(ja) { order: 3; flex: 1 1 100%; }
+    .wb-bar:not(:lang(zh)) { flex-wrap: wrap; gap: .25rem .6rem; } .wb-bar:not(:lang(zh)) h2 { flex: 1 1 auto; }
+    .wb-stat:not(:lang(zh)) { order: 1; } .wb-tog:not(:lang(zh)) { order: 2; margin-left: 0; } .wb-short:not(:lang(zh)) { order: 3; flex: 1 1 100%; }
   }
 }
 .wb-check { display: flex; flex-direction: column; gap: .55rem; padding: 1rem 1.1rem; border-radius: .9rem; background: rgba(255, 255, 255, .7); border: 1px solid rgba(194, 87, 15, .35); }
