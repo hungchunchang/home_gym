@@ -313,6 +313,7 @@ button.news-row:hover { border-color: var(--ink); }
 .empty-ic { font-size: 2.6rem; line-height: 1; }
 .empty h2 { margin: .7rem 0 .4rem; }
 .empty .row { justify-content: center; margin-top: 1.2rem; }
+.empty .eqf.wrap { max-width: 27rem; margin-inline: auto; }   /* 排成兩欄的時候不要撐滿整張卡片 */
 .field { display: flex; flex-direction: column; gap: .3rem; }
 .field > label, .label { font-weight: 700; font-size: .92rem; }
 .input, textarea.input, select.input { width: 100%; padding: .6rem .8rem; border: 2px solid var(--line-strong); border-radius: .7rem; background: var(--surface); min-height: 3rem; }
@@ -8475,7 +8476,7 @@ function whistle(short = false) {
 /* ---------- 共用元件 ---------- */
 function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).map(t => h('span', { class: 'chip' + (cls ? ' ' + cls : '') }, $c(t)))); }   // 部位這些：動作庫的分類名稱照語言換，自己寫的原樣
 function emptyState(title, text, actions) {
-  return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? h('div', { class: 'row' }, actions) : null);
+  return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? eqFit(h('div', { class: 'row' }, actions)) : null);   // 按鈕一樣寬；放不下一排就兩欄
 }
 function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', time = false, blank = false, bare = false, onChange }) {   // blank：0 是「不知道」，格子空著、淡淡的寫「—」；bare：不放加減兩顆，只打數字
   /* time：數的是秒。設定的「時間」是「超過一分鐘寫分鐘」的話分成「分」「秒」兩格（不到一分鐘也是兩格，按到一分鐘寬度不會變）；加減還是照 step 秒 */
