@@ -2239,7 +2239,8 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 .btabs { grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); }
 .btabs .rtab { font-size: 1.02rem; padding: .3rem .35rem; }
 .btabs .rtab:focus-visible { outline-offset: -6px; outline-color: currentColor; }
-@media (max-width: 1000px), (min-width: 1300.02px) and (max-width: 1500px) { .btabs .rtab:lang(ja) { font-size: .82rem; padding-inline: .1rem; } }   /* 「メニューどおりに」一行放得下，不會超出按鈕 */
+@media (max-width: 1000px) { .btabs .rtab:lang(ja) { font-size: .82rem; padding-inline: .1rem; } }   /* 「メニューどおりに」一行放得下，不會超出按鈕 */
+.btabs:lang(ja) { grid-template-columns: repeat(var(--n2, 5), minmax(0, 1fr)); }   /* 十格排成一排，日文每一格都太窄（1310～1728 寬都超出按鈕）：一律兩排 */
 /* 手機：每個功能一列（跟設定頁一樣），按了在原地打開 */
 .ab-fold { display: none; margin: 0; font-size: 1rem; font-weight: 700; }
 .ab-fb { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: .35rem .95rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -2312,6 +2313,8 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
   .btabs { grid-template-columns: repeat(var(--n2, 5), minmax(0, 1fr)); }
   .wb-more { grid-template-columns: minmax(0, 1fr); }
 }
+@media (min-width: 900px) and (max-width: 1250px) { .btabs:lang(ja) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .btabs .rtab:lang(ja) { font-size: .92rem; } }   /* 左邊有選單、又窄：日文一排四格才放得下 */
+@media (min-width: 900px) and (max-width: 1040px) { .btabs .rtab:lang(ja) { font-size: .78rem; } }
 @media (max-width: 1000px) {
   .fsec { grid-template-columns: minmax(0, 1fr); }
   .fextra { grid-template-columns: minmax(0, 1fr); }
@@ -2547,7 +2550,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .set-h::after { content: ''; position: absolute; inset: 0; }
 .set-h:focus-visible { outline: 0; }
 .set-h:focus-visible::after { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: .6rem; }
-.set-v { min-width: 0; max-width: 100%; color: var(--ink-2); font-size: .92rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-v { min-width: 0; max-width: 100%; color: var(--ink-2); font-size: .92rem; line-height: 1.4; overflow-wrap: anywhere; }
 .set-chev { flex: 0 0 auto; display: grid; color: var(--ink-2); }
 .set-sec.on .set-chev { transform: rotate(180deg); }
 .set-b { display: none; padding: .1rem .95rem 1.1rem; }
@@ -2555,26 +2558,32 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .set-sec.on > .set-b.ai-set { display: grid; }
 .set-ttl { display: none; margin: 0; }
 .ai-set > .set-ttl { grid-column: 1 / -1; }
-.set-ttl + .soc-share.in-set { border-top: 0; padding-top: 0; }
+.who2 > .soc-share.in-set:first-child { border-top: 0; padding-top: 0; }
 .set-b .seg.eq > button, .set-b .seg.seg-lang > button { padding-inline: .5rem; }
-@media (max-width: 1099.98px) { .set-sec.on > .set-top { background: var(--primary-soft); color: var(--primary-dark); } .set-sec.on > .set-b { padding-top: .5rem; } }
-@media (min-width: 1100px) {   /* 寬的畫面：左邊清單、右邊打開的那一格。最後一列是空的 1fr，右邊比較長的時候清單的列不會被撐開 */
-  .setl { display: grid; grid-template-columns: 19.5rem minmax(0, 42rem); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: 1.4rem; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-  .card.set-sec { display: contents; }
-  .set-top { grid-column: 1; min-height: 2.5rem; padding: .2rem .8rem; border-radius: .7rem; }
-  .set-sec.on > .set-top { background: var(--primary-soft); color: var(--primary-dark); }
-  .set-chev { display: none; }
-  .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-  .set-ttl { display: block; margin-bottom: .5rem; font-size: 1.25rem; font-weight: 800; }
-  #who-card.on > .set-b { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.6rem; }
-  #who-card .set-ttl { grid-column: 1 / -1; margin-bottom: 0; }
-  #who-card .soc-share.in-set { border-top: 0; padding-top: 0; }
-  .setl .set-b > .cfg-row.wide > :last-child, .setl .set-b .fs-set > .cfg-row.wide > :last-child { flex-basis: min(22rem, 66%); width: min(22rem, 66%); }
+/* 寬的畫面（.two，setList 量過放得下才加）：左邊清單、右邊打開的那一格。最後一列是空的 1fr，右邊比較長的時候清單的列不會被撐開 */
+.set-sec.on > .set-top { background: var(--primary-soft); color: var(--primary-dark); }
+.setl:not(.two) .set-sec.on > .set-b { padding-top: .5rem; }
+.setl.two { display: grid; grid-template-columns: 19.5rem minmax(0, 42rem); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: 1.4rem; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+.setl.two .set-sec { display: contents; }
+.setl.two .set-top { grid-column: 1; min-height: 2.5rem; padding: .2rem .8rem; border-radius: .7rem; }
+.setl.two .set-chev { display: none; }
+.setl.two .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.setl.two .set-ttl { display: block; margin-bottom: .5rem; font-size: 1.25rem; font-weight: 800; }
+.setl.two .set-b > .cfg-row.wide > :last-child, .setl.two .set-b .fs-set > .cfg-row.wide > :last-child { flex-basis: min(22rem, 66%); width: min(22rem, 66%); }
+/* 打開的那一格比較窄的時候（1100 多寬、字調到特大）：名稱在上、整排寬的選擇在下，語言那三顆才放得下；一排兩顆的大按鈕改成一顆一排 */
+.set-sec > .set-b { container-type: inline-size; }
+@container (max-width: 25rem) {
+  .setl .set-b .cfg-row.wide { flex-direction: column; align-items: stretch; gap: .55rem; }
+  .setl .set-b .cfg-row.wide > .set-lbl { flex: 0 0 auto; }
+  .setl .set-b .cfg-row.wide > :last-child:last-child:last-child { flex: 0 0 auto; width: 100%; }
+  .set-b .set-btns.set-btns { grid-auto-flow: row; }
 }
+@container (min-width: 25rem) { .who2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.6rem; } .who2 > .soc-share.in-set { border-top: 0; padding-top: 0; } }   /* 誰看得到：家人、教練並排 */
 /* 設定裡一排好幾顆的大按鈕（備份、政策和條款）：一樣寬；手機上一顆一排、整排寬 */
 .set-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: fit-content; max-width: 100%; }
 .set-btns > .btn { min-width: 0; white-space: normal; text-wrap: balance; text-align: center; }
 @media (max-width: 700px) { .set-btns { grid-auto-flow: row; width: 100%; } }
+.set-btns.col { grid-auto-flow: row; }   /* 三顆字比較長的：一顆一排、一樣寬，日文才不會超出框 */
 /* 紀錄最上面：「動作｜肌群｜運動類型」每格一樣寬；「最佳」和「匯出紀錄」一樣寬 */
 .seg.runit { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .rend { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .6rem; }
@@ -20364,7 +20373,8 @@ function undoToast(msg, onUndo, ms = 6000) {
    以前十三張卡片一路排下去，手機上有六個螢幕長：新手測試裡要找備份的 8 位都捲到一半就走了。
    現在每一格收成一行（圖案、名稱、現在的值），整頁一眼看得完；按了在原地打開，一次開一格。寬的畫面左邊是這張清單、右邊是那一格。
    setOpen 是打開的那一格（null：都收著，寬的畫面先放第一格）。換到別頁再回來會收起來；同一頁重畫、按瀏覽器的上一頁回來都照舊 */
-const setWideMQ = window.matchMedia('(min-width: 1100px)');
+/* 左右兩欄放不放得下：內容區的寬跟字的大小一起算（字「大」的時候大約是視窗 1100 寬），字調到特大、視窗又窄的，先用一欄 */
+const setTwo = () => { const m = $('#main'), c = getComputedStyle(m); return m.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) >= 39 * parseFloat(getComputedStyle(document.documentElement).fontSize); };
 const SET_ROWS = [
   ['lang', 'globe', () => `${(LANG_NAMES.find(x => x[0] === LANG) || LANG_NAMES[0])[1]}・${wLb() ? $t('磅') : $t('公斤')}`],
   ['acct', 'user', () => { const a = cloud.state === 'in' ? { email: cloud.user.email, name: cloud.member ? cloud.name : '' } : cloud.state === 'loading' ? cloud.seen : null; return cloud.state === 'fail' ? $t('連不上雲端') : a ? a.name || a.email : cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'); }],
@@ -20395,19 +20405,21 @@ function setList(root, cards) {
   });
   if (!rows.some(r => r.key === setOpen)) setOpen = null;
   const vals = () => { for (const r of rows) { const t = r.val ? r.val() : ''; if (r.v.textContent !== t) r.v.textContent = t; } };
-  const paint = () => { const cur = setOpen || (setWideMQ.matches ? rows[0].key : null); for (const r of rows) { const on = r.key === cur; r.el.classList.toggle('on', on); r.btn.setAttribute('aria-expanded', String(on)); } };
+  let two = setTwo();
+  const paint = () => { box.classList.toggle('two', two); const cur = setOpen || (two ? rows[0].key : null); for (const r of rows) { const on = r.key === cur; r.el.classList.toggle('on', on); r.btn.setAttribute('aria-expanded', String(on)); } };
   function toggle(key) {
     const r = rows.find(x => x.key === key), was = r.btn.getBoundingClientRect().top;
-    setOpen = setOpen === key && !setWideMQ.matches ? null : key;
+    setOpen = setOpen === key && !two ? null : key;
     paint();
     window.scrollBy(0, r.btn.getBoundingClientRect().top - was);   // 上面那一格收起來的時候，按的那一行留在原地
-    if (setOpen && !setWideMQ.matches) setInView(r.el);
+    if (setOpen && !two) setInView(r.el);
   }
   const box = h('div', { class: 'setl', style: `--n:${rows.length}` }, rows.map(r => r.el));
   for (const ev of ['click', 'change']) box.addEventListener(ev, () => setTimeout(vals, 0));   // 在裡面改了什麼，那一行的值跟著換
-  setWideMQ.addEventListener('change', paint);
+  const ro = new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; paint(); } });   // 視窗、字的大小、左邊選單變了
+  ro.observe($('#main'));
   vals(); paint(); addKids(root, box);
-  return () => setWideMQ.removeEventListener('change', paint);
+  return () => ro.disconnect();
 }
 /* 打開的那一格在畫面外面的話捲進來：最多捲到它的名稱貼著上面那一條（內容不在 el 裡面的話，end 是內容） */
 function setInView(el, now, end = el) {
@@ -20420,7 +20432,7 @@ function goSet(key, focus) {
   setWant = key;
   const jump = () => {
     const el = document.querySelector(`#main [data-set="${key}"]`); if (!el) return;
-    if (setWideMQ.matches) window.scrollTo(0, 0); else setInView(el, true);
+    if (el.closest('.two')) window.scrollTo(0, 0); else setInView(el, true);
     const f = (focus && el.querySelector(focus)) || el.querySelector('.set-h'); if (f) f.focus({ preventScroll: true });
   };
   if (location.hash === '#/settings' && document.querySelector('#main .setl')) { refresh(); jump(); return; }
@@ -20436,7 +20448,7 @@ function whoSees() {
 }
 function whoCard(live) {
   const now = whoSees();
-  const el = h('div', { class: 'card sec', id: 'who-card' }, h('h2', null, $t('誰看得到我的紀錄和影片')), shareCard('fam', true), shareCard('coach', true), now.includes($t('同學')) ? shareCard('mate', true) : null, now.includes($t('學生')) ? shareCard('stu', true) : null);
+  const el = h('div', { class: 'card sec', id: 'who-card' }, h('h2', null, $t('誰看得到我的紀錄和影片')), h('div', { class: 'who2' }, shareCard('fam', true), shareCard('coach', true), now.includes($t('同學')) ? shareCard('mate', true) : null, now.includes($t('學生')) ? shareCard('stu', true) : null));
   if (!live) for (const x of el.querySelectorAll('input')) x.disabled = true;   // 連線中也照上次的樣子畫，先不能按
   return el;
 }
@@ -20522,7 +20534,7 @@ function viewSettings(root) {
 
   cards.backup = h('div', { class: 'card sec' }, h('h2', null, $t('資料與備份')),
     vdir.state === 'ok' || (cloud.state === 'in' && cloud.sync) ? null : h('div', { class: 'note-box' }, $t('資料存在這台電腦的瀏覽器儲存區{0}，請定期匯出備份。', { 0: location.protocol === 'file:' ? $t('，不在這個資料夾裡') : '' })),
-    h('div', { class: 'row set-btns', style: 'margin-top:.9rem' }, exportBtn, restoreBtn, restoreInput, B('btn-line btn-lg', $t('只匯出訓練紀錄'), exportLogs)),
+    h('div', { class: 'row set-btns col', style: 'margin-top:.9rem' }, exportBtn, restoreBtn, restoreInput, B('btn-line btn-lg', $t('只匯出訓練紀錄'), exportLogs)),
     status,
     h('p', { style: 'margin-top:.9rem' }, $t('目前有：動作 {size} 個、課表 {size2} 份、訓練紀錄 {size3} 筆、其他運動 {size4} 筆、{4}（{size5}）{6}', { size: S.exercises.size, size2: S.plans.size, size3: S.logs.size, size4: S.activities.size, 4: nVoice ? $t('影片 {0} 段、聲音 {nVoice} 段', { 0: S.videos.size - nVoice, nVoice }) : $t('影片 {size} 段', { size: S.videos.size }), size5: fmtSize(vBytes), 6: S.notes.size ? $t('、文字筆記 {size} 則', { size: S.notes.size }) : '' }), quota),
     CAT.ok ? h('p', { class: 'muted small' }, catLocal ? $t('示意照片：本機的「圖示」資料夾') : $t('示意照片：從網路載入')) : null,
