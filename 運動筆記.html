@@ -2574,10 +2574,11 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 /* 紀錄的「年」：月份和天數上下放（哪一種語言、多寬都一樣，不會被切掉） */
 .ry-h { flex-direction: column; align-items: flex-start; gap: 0; }
 .ry-h > b, .ry-h > span { line-height: 1.25; }
-/* 訓練計劃：還沒做完的那一次，「不做了」和「繼續訓練」一樣寬、一樣高；手機上一顆一排、整排寬 */
+/* 還沒做完的那一次（訓練計劃、介紹頁）：「不做了」和「繼續訓練」一樣寬、一樣高；手機上並排、兩顆合起來整排寬，不要疊成兩大條 */
 .ban-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
 .ban-acts > .btn { min-width: 0; min-height: 3.6rem; white-space: normal; text-wrap: balance; text-align: center; }
-@media (max-width: 700px) { .ban-acts { grid-auto-flow: row; width: 100%; } }
+.ban-bit { display: inline-block; }   /* 「日期　課表　做了幾個」：換行換在中間的空格，不要把課表的名字切成兩半 */
+@media (max-width: 700px) { .banner { padding: .85rem 1rem; gap: .7rem; } .ban-acts { width: 100%; } .ban-acts > .btn { min-height: 3.2rem; padding-inline: .35rem; font-size: 1rem; } }
 /* 筆記：「取消」「存好了」（「重錄」「存好了」）一樣寬 */
 .ex-acts.eq2 { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .ex-acts.eq2 > .btn { min-width: 0; }
@@ -3541,6 +3542,7 @@ en: {
 "換成呼吸 1 分鐘": "Switch to breathing for 1 minute",
 "不要換": "Don't switch",
 "已建立「{BREATH_TITLE}」，排在{1}": "Created \"{BREATH_TITLE}\", scheduled {1}",
+"已取消這次訓練": "Canceled this workout",
 "這次訓練還沒有動作，請先到「編輯課表」加動作": "This session has no exercises yet. Add some in \"Edit plan\" first.",
 "熱身": "Warm-up",
 "間歇": "Interval",
@@ -3566,7 +3568,6 @@ en: {
 "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date} · {sessionTitle} · {2} / {items} exercises done",
 "結束這次訓練": "End this workout",
 "不做了，直接結束": "Stop and finish now",
-"已取消這次訓練": "Canceled this workout",
 "繼續訓練": "Continue the workout",
 "今天做了 {n} 組": "{n} sets today",
 "{date} 做了 {n} 組": "{date}: {n} sets",
@@ -3821,6 +3822,7 @@ en: {
 "請先加入動作": "Add an exercise first",
 "{date} 已經有這次訓練的紀錄了": "{date} already has a record of this session",
 "已補記 {date} 的「{title}」": "Logged \"{title}\" on {date}",
+"第 {0} 個動作": "Exercise {0}",
 "{name} {n} 組": "{name} {n} sets",
 "加入哪個動作": "Which exercise to add",
 "輸入動作名稱，中文、英文都可以": "Type an exercise name",
@@ -4113,7 +4115,6 @@ en: {
 "{n} 組，{1}{2}{3}": "{n} sets, {1}{2}{3}",
 "每組 ": "each ",
 "找不到這次訓練。": "Can't find this workout.",
-"第 {0} 個動作": "Exercise {0}",
 "全部動作": "All exercises",
 "暫停或結束": "Pause or end",
 "還有 {pendingN} 個動作沒做。": "{pendingN} exercises not done yet.",
@@ -5900,6 +5901,7 @@ ja: {
 "換成呼吸 1 分鐘": "1 分間の呼吸に替える",
 "不要換": "替えない",
 "已建立「{BREATH_TITLE}」，排在{1}": "「{BREATH_TITLE}」を作り、{1}に入れました",
+"已取消這次訓練": "このトレーニングを取り消しました",
 "這次訓練還沒有動作，請先到「編輯課表」加動作": "この回にはまだ動作がありません。先に「メニューを編集」で動作を追加してください",
 "熱身": "ウォームアップ",
 "間歇": "インターバル",
@@ -5925,7 +5927,6 @@ ja: {
 "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date}　{sessionTitle}　{2} / {items} 種目実施",
 "結束這次訓練": "トレーニングを終える",
 "不做了，直接結束": "やめて、ここで終える",
-"已取消這次訓練": "このトレーニングを取り消しました",
 "繼續訓練": "トレーニングを続ける",
 "今天做了 {n} 組": "今日は {n} セット",
 "{date} 做了 {n} 組": "{date} は {n} セット",
@@ -6180,6 +6181,7 @@ ja: {
 "請先加入動作": "先に動作を追加してください",
 "{date} 已經有這次訓練的紀錄了": "{date}にはすでにこの回の記録があります",
 "已補記 {date} 的「{title}」": "{date}の「{title}」を記録しました",
+"第 {0} 個動作": "{0} つめの動作",
 "{name} {n} 組": "{name} {n} セット",
 "加入哪個動作": "追加する動作",
 "輸入動作名稱，中文、英文都可以": "動作の名前を入力",
@@ -6472,7 +6474,6 @@ ja: {
 "{n} 組，{1}{2}{3}": "{n} セット、{1}{2}{3}",
 "每組 ": "1 セット ",
 "找不到這次訓練。": "このトレーニングが見つかりません。",
-"第 {0} 個動作": "{0} つめの動作",
 "全部動作": "すべての動作",
 "暫停或結束": "中断・終了",
 "還有 {pendingN} 個動作沒做。": "まだやっていない動作が {pendingN} 個あります。",
@@ -14576,8 +14577,8 @@ const saidLine = x => h('div', { class: 'hx-said' }, icon('note', 18, 2.4), h('p
 /* 還沒做完的訓練：訓練計劃和介紹頁的最上面是同一條，可以接著練或直接收掉 */
 const openLogs = () => { closeIdle(); return logsByNewest().filter(x => x.status === 'active' && !noPlan(x)); };
 const openBanner = l => h('div', { class: 'banner' },
-  h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
-    : $t('{date}　{sessionTitle}　做了 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.sets.length || i.actId).length, items: l.items.length }))),
+  h('div', null, h('strong', null, l.free ? $t('有一次訓練還沒結束') : $t('有一次訓練還沒做完')), h('div', null, (l.free ? [fmtDate(l.date), didText([l])].filter(Boolean).join('　')
+    : $t('{date}　{sessionTitle}　做了 {2} / {items} 個動作', { date: fmtDate(l.date), sessionTitle: l.sessionTitle, 2: l.items.filter(i => i.sets.length || i.actId).length, items: l.items.length })).split(/(　| · )/).map((x, i) => i % 2 ? x : h('span', { class: 'ban-bit' }, x)))),
   h('div', { class: 'row ban-acts' },
     B('btn-line', l.free ? $t('結束這次訓練') : $t('不做了，直接結束'), () => endLeft(l)),
     h('a', { class: 'btn btn-primary btn-lg', href: '#/train/' + l.id }, $t('繼續訓練'))));
@@ -15544,10 +15545,10 @@ function catFree() {
   return [...COMMON.filter(c => !keys.has(c.key)), ...CAT.items.filter(c => !ids.has(c.id))]
     .map((c, i) => { const at = synAt(catNames(c)); return [at < 0 ? SYN.length : at, i, c]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2]);
 }
-/* 幾筆紀錄裡做了什麼：「徒手深蹲 1 組、伏地挺身 2 組」（同一個動作加在一起） */
+/* 幾筆紀錄裡做了什麼：「徒手深蹲 1 組、伏地挺身 2 組」（同一個動作加在一起）。還沒有名稱的寫「第 2 個動作 1 組」，跟訓練畫面一樣（「未辨識的動作 1 1 組」兩個數字連在一起看不懂） */
 function didText(logs) {
   const m = new Map();
-  for (const i of logs.flatMap(sessDid)) { const k = exKey(i); m.set(k, { name: i.name, n: (m.has(k) ? m.get(k).n : 0) + i.sets.length }); }
+  for (const l of logs) for (const i of sessDid(l)) { const k = (i.unnamed ? l.id : '') + exKey(i); m.set(k, { name: i.unnamed ? $t('第 {0} 個動作', { 0: l.items.indexOf(i) + 1 }) : i.name, n: (m.has(k) ? m.get(k).n : 0) + i.sets.length }); }
   return [...m.values()].map(x => $t('{name} {n} 組', x)).join($t('、'));
 }
 /* 幫課表挑一個動作：先列我的動作，再列動作庫裡還沒加進來的（選了會自動加進我的動作） */
