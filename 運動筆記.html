@@ -11447,7 +11447,7 @@ function famShareCard(inSet) {   // inSet：放在「設定」的帳號卡片裡
   const hide = new Set(S.settings.famHide || []);
   const row = (label, key, fixed) => {
     const cb = h('input', { type: 'checkbox' });
-    if (key) { cb.checked = !hide.has(key); cb.onchange = () => { if (cb.checked) hide.delete(key); else hide.add(key); S.settings.famHide = FAM_HIDE.filter(k => hide.has(k)); saveSettings(); cloudProfile().catch(e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); }); }; }
+    if (key) { cb.checked = !hide.has(key); cb.onchange = () => { if (cb.checked) hide.delete(key); else hide.add(key); S.settings.famHide = FAM_HIDE.filter(k => hide.has(k)); saveSettings(); cloudProfile().then(() => { if (!dbAcct.moving) toast($t('已儲存')); }, e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); }); }; }   // 存到雲端才算（家人那邊照雲端的擋）；這裡沒有「儲存」可以按，要說一聲
     else { cb.checked = fixed; cb.disabled = true; }
     return h('label', { class: 'set-line check' }, cb, h('span', null, label));
   };
