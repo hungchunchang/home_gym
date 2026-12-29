@@ -210,6 +210,10 @@ const HELP = () => {
       nameHidden: getComputedStyle(m.querySelector('.nm')).display === 'none', sameRow: Math.abs((r.top + r.bottom) / 2 - (menu.top + menu.bottom) / 2) < 1, inBar: r.top >= bar.top && r.bottom <= bar.bottom, right: Math.round(innerWidth - r.right), clear: r.left >= title.right, barH: Math.round(bar.height) }; });
   await A.ev(() => scrollTo(0, 0)); await A.shot(path.join(OUT, 'cloud-chip-390.png'));
   check('C9b phone width: the account is a round initial ("安" for 小安) at the right end of the one-row bar, level with ☰; its accessible name is still the full name', !chipM.desktopShown && chipM.text === '小安' && chipM.label === '帳號：小安' && chipM.ini === '"安"' && chipM.round && chipM.nameHidden && chipM.sameRow && chipM.inBar && chipM.right >= 0 && chipM.right <= 12 && chipM.clear && chipM.barH === 52, chipM);
+  const foot = await A.ev(async () => { document.querySelector('#acct-m').click(); const m = await __modal(), bs = [...m.querySelectorAll('.modal-foot button')], wait = () => new Promise(r => setTimeout(r, 150));
+    const see = () => ({ t: bs.map(b => b.textContent).join('|'), rows: new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size, w: bs.map(b => Math.round(b.getBoundingClientRect().width)) });
+    await wait(); const one = see(); bs[0].textContent = 'コミュニティ'; await wait(); const two = see(); m.querySelector('.modal-x').click(); return { one, two }; });
+  check('C9c phone width: the three buttons of the account window share one row, all the same width; a label that would touch its frame (Japanese) moves them to two columns', foot.one.t === '社群|設定|登出' && foot.one.rows === 1 && Math.max(...foot.one.w) - Math.min(...foot.one.w) <= 1 && foot.two.rows === 2 && foot.two.w[0] === foot.two.w[1], foot);
 
   // ---------- C10 連線的那一兩秒：照上次的樣子畫，版面不跳 ----------
   await A.size(1728, 1000);

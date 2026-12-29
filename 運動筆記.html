@@ -1787,6 +1787,8 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
   .modal-foot.eqf > .grow { display: none; }
   .eqf > .btn { min-width: 0; white-space: nowrap; padding-left: .6rem; padding-right: .6rem; }
   .modal-foot.eqf > .eq-last { grid-column: 1 / -1; }
+  .modal-foot.eqf.eq-row:not(.wrap) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }   /* 字都很短的三顆：排成一排，放不下才兩欄 */
+  .modal-foot.eqf.eq-row:not(.wrap) > .eq-last { grid-column: auto; }
   .eqf.stack { grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; }
   .eqf.stack > .btn { white-space: normal; text-wrap: balance; }
   .seg.eqf { display: grid; width: 100%; }
@@ -9923,7 +9925,7 @@ function cloudAccount() {
     body: h('div', { class: 'stack' }, h('div', null, h('strong', { style: 'font-size:1.3rem' }, cloud.name || u.displayName || ''), h('div', { class: 'muted' }, u.email))),
     actions: [cloud.member ? B('btn-line', $t('社群'), () => { m.close(); location.hash = '#/social'; }) : null,   // 找家人、找學生的人多半先按這裡
       B('btn-line', $t('設定'), () => { m.close(); location.hash = '#/settings'; }), B('btn-line', $t('登出'), () => { m.close(); cloudSignOut(); })] });
-  eqFit(m.foot);
+  m.foot.classList.add('eq-row'); eqFit(m.foot);
 }
 /* 打開網頁、畫第一個畫面之前：把上次存的狀態讀回來（要上傳的清單、同步到哪裡、上次登入的是誰和家人有誰） */
 /* 現在用的那一份裡，跟雲端有關的狀態：要上傳的清單、同步到哪裡、上次登入的是誰和看得到誰（要跟這一份是誰的對得上） */
@@ -13873,6 +13875,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const B = (cls, text, fn, extra) => h('button', { class: 'btn ' + cls, type: 'button', onclick: fn, ...(extra || {}) }, text);
 /* 一組按鈕一樣寬（排課表那一圈的視窗底下、課表頁的按鈕）：
    電腦上每一顆都撐到最寬那一顆的寬度；手機上（700px 以下）排成兩欄、單數的最後一顆占一整列，字放不下就一顆一列（.stack），每一顆都一樣寬。
+   加上 .eq-row 的先試一排，放不下才兩欄。
    寬度變了（轉手機、換大小）才重新量；同一個寬度不會來回切換 */
 const eqRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { for (const e of es) eqCheck(e.target); }) : null;
 function eqCheck(el, force) {
@@ -13883,9 +13886,9 @@ function eqCheck(el, force) {
   el.classList.remove('stack', 'wrap'); for (const b of bs) b.style.minWidth = '';
   el.dataset.n = String(bs.length);
   bs.forEach((b, i) => b.classList.toggle('eq-last', bs.length % 2 === 1 && i === bs.length - 1));
-  const tight = () => { if (bs.some(b => b.scrollWidth > b.clientWidth + 1)) el.classList.add('stack'); };
+  const over = () => bs.some(b => b.scrollWidth > b.clientWidth + 1), tight = () => { if (over()) el.classList.add('stack'); };
   const cs = getComputedStyle(el);
-  if (/grid/.test(cs.display)) tight();
+  if (/grid/.test(cs.display)) { if (el.classList.contains('eq-row') && bs.some(b => { const r = document.createRange(), s = getComputedStyle(b); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1; })) el.classList.add('wrap'); tight(); }   // 一排的：字貼到框也算放不下
   else if (bs.length > 1) {
     const mw = Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width))); for (const b of bs) b.style.minWidth = mw + 'px';
     /* 一樣寬之後一排放不下（例如日文的匯入課表，四顆）：改成兩欄的格子排滿，不要掉一顆到下一行 */
