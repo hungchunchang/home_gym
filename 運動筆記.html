@@ -1337,6 +1337,8 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .modal .logcard-body { padding: 0; border-top: 0; }
 .log-item { padding: .9rem 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .5rem; }
 .log-item:first-child { border-top: 0; }
+.lc-when { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .9rem; min-height: 2.4rem; padding-top: .5rem; }
+.lc-when .date-link { min-height: 2.4rem; }
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { font-family: inherit; fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -3958,12 +3960,12 @@ en: {
 "調整｜{exerciseId}": "Adjust | {exerciseId}",
 "「{nm}」換成「{name}」了": "\"{nm}\" is now \"{name}\"",
 "把「{nm}」換成哪個動作": "Swap \"{nm}\" for which exercise?",
-"這次訓練還沒有動作，沒辦法補記": "This session has no exercises yet, so it can't be logged",
 "這一天已經記了：{0}": "Already recorded on this day: {0}",
+"{date} 已經有這次訓練的紀錄了": "{date} already has a record of this session",
+"這次訓練還沒有動作，沒辦法補記": "This session has no exercises yet, so it can't be logged",
 "不照課表": "No plan",
 "＋ 加入動作": "＋ Add exercise",
 "請先加入動作": "Add an exercise first",
-"{date} 已經有這次訓練的紀錄了": "{date} already has a record of this session",
 "已補記 {date} 的「{title}」": "Logged \"{title}\" on {date}",
 "第 {0} 個動作": "Exercise {0}",
 "{name} {n} 組": "{name} {n} sets",
@@ -6358,12 +6360,12 @@ ja: {
 "調整｜{exerciseId}": "調整｜{exerciseId}",
 "「{nm}」換成「{name}」了": "「{nm}」を「{name}」に替えました",
 "把「{nm}」換成哪個動作": "「{nm}」をどの動作に替えますか",
-"這次訓練還沒有動作，沒辦法補記": "この回にはまだ動作がないため、記録できません",
 "這一天已經記了：{0}": "この日はもう記録があります：{0}",
+"{date} 已經有這次訓練的紀錄了": "{date}にはすでにこの回の記録があります",
+"這次訓練還沒有動作，沒辦法補記": "この回にはまだ動作がないため、記録できません",
 "不照課表": "メニューなし",
 "＋ 加入動作": "＋ 動作を追加",
 "請先加入動作": "先に動作を追加してください",
-"{date} 已經有這次訓練的紀錄了": "{date}にはすでにこの回の記録があります",
 "已補記 {date} 的「{title}」": "{date}の「{title}」を記録しました",
 "第 {0} 個動作": "{0} つめの動作",
 "{name} {n} 組": "{name} {n} セット",
@@ -10838,9 +10840,12 @@ async function cloudCnotes() {
   cloud.cnotes = m;
   return sig(was) !== sig(m);
 }
+/* 教練的一則筆記、一段影片是不是這一筆紀錄的：有寫是哪一筆的照那一筆（學生把紀錄改到別天，它也跟著），沒寫的看日期 */
+const ofLog = (n, log) => (n.logId != null && log.id != null ? n.logId === String(log.id) : n.date === log.date);
+const noteDay = n => ((n.logId != null && S.logs.get(n.logId)) || n).date;   // 教練寫給我的這一則，現在算在哪一天
 /* 這一天這個動作的教練筆記（學生看自己的、教練看學生的） */
 function cnotesFor(src, log, it) {
-  return [...((src && src.values()) || [])].filter(n => n.date === log.date && n.exerciseId === it.exerciseId && (n.logId == null || log.id == null || n.logId === String(log.id)));
+  return [...((src && src.values()) || [])].filter(n => n.exerciseId === it.exerciseId && ofLog(n, log));
 }
 /* 寫（或改）一則筆記給學生：哪一組、內容。old：要改的那一則（可以刪） */
 function openCnote(stu, room, log, it, old = null, cur = null) {
@@ -11831,14 +11836,14 @@ function reelItems(date, who = null, lite = false) {
     const b = BESTS.bestsOf({ logs: canonLogs([...src.logs.values()]), activities: [], exercises: src.exercises, groupOf: EXN.bestGroupOf(src.exercises), custom: src.custom });
     hold = BESTS.bestHolders({ ...b, strength: b.strength.map(x => ({ ...x, text: bestShow(x) })) }).strength;
   } catch (e) { console.error(e); }
-  const out = [], cvs = [...((src.coachv && src.coachv.values()) || [])].filter(v => v.kind !== 'reel' && v.date === date);
+  const out = [], cvs = [...((src.coachv && src.coachv.values()) || [])].filter(v => v.kind !== 'reel');
   for (const l of logs) for (const it of l.items) {
     if (!it.sets.length) continue;
     const vids = [], seen = new Set(), at = v => src.url ? src.url(v) : null;
     it.sets.forEach((s, n) => { const v = s.videoId ? src.videos.get(s.videoId) : null; if (v && !isVoice(v) && !seen.has(v.id)) { seen.add(v.id); vids.push({ v, n, url: at(v) }); } });
     for (const id of it.videoIds || []) { const v = src.videos.get(id); if (v && !isVoice(v) && !isRefl(v) && !seen.has(id)) { seen.add(id); vids.push({ v, n: null, url: at(v) }); } }
     /* 教練傳給這次這個動作的影片（教練做的時候也可以挑） */
-    for (const c of cvs) if (c.exerciseId === it.exerciseId && (c.logId == null || l.id == null || c.logId === String(l.id)) && !seen.has(c.id)) {
+    for (const c of cvs) if (c.exerciseId === it.exerciseId && ofLog(c, l) && !seen.has(c.id)) {
       seen.add(c.id);
       vids.push({ v: { id: c.id, thumb: c.thumb, durationSec: c.durationSec, recordedAt: c.at }, n: c.set && c.set <= it.sets.length ? c.set - 1 : null, url: cvApi(c.stu, c.id), by: c.fromName });
     }
@@ -14396,10 +14401,13 @@ function thumbOf(ex) {
 }
 const poseThumb = (move, count = null) => h('div', { class: 'thumb pose' }, poseSvg(move, STD.GENERAL, { mini: true }), count);
 const catThumb = c => (c.pose ? poseThumb(c.pose) : h('div', { class: 'thumb illus' }, h('img', { src: catImg(c, 0), alt: '', loading: 'lazy' })));
+/* 打字找動作：每打一個字，清單回到最上面。最像的排第一個，但清單先往下捲過的話它會在看得到的範圍外面
+   （新手測試裡有人捲過才打「啞鈴臥推」，只看到第二個「用這個名稱」，就多了一個同名的動作） */
+const typing = (grid, draw) => () => { draw(); grid.scrollTop = 0; };
 /* 從動作庫挑一組示意照片給自己的動作 */
 function openCatalogPicker(ex, onDone, { onPick = null, on = false } = {}) {   // onPick：只挑不存（動作庫「改示範」視窗裡），拿到選的代號，'' 是不用動作庫的照片；on：現在有在用動作庫的照片
   const grid = h('div', { class: 'pick-grid' }), info = h('div', { class: 'muted small' });
-  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱找照片，中文、英文都可以'), 'aria-label': $t('搜尋動作庫'), 'data-focus': '', oninput: () => draw() });
+  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱找照片，中文、英文都可以'), 'aria-label': $t('搜尋動作庫'), 'data-focus': '', oninput: typing(grid, () => draw()) });
   const choose = async id => { if (onPick) { m.close(); onPick(id); return; } ex.catalogId = id; await persist('exercises', ex); m.close(); toast(id ? $t('示意照片換好了') : $t('已經拿掉示意照片')); onDone(); };
   function draw() {
     const list = found(CAT.items, search.value, catNames);
@@ -14770,8 +14778,8 @@ function coachNews() {
   if (!CLOUD_OK || cloud.state !== 'in' || !cloud.member) return [];
   const me = cloudMe(), seen = newsSeen(), from = Date.now() - 7 * 86400000, out = [];
   const add = (id, at, name, text, date, exerciseId, logId, cn) => { if (!seen.has(id) && new Date(at).getTime() >= from) out.push({ id, at, name, text, date, exerciseId, logId, cn }); };
-  for (const n of (cloud.cnotes || new Map()).values()) if (n.from !== me) add('n' + n.id, n.editedAt || n.at, n.fromName, n.text, n.date, n.exerciseId, n.logId, n.id);
-  for (const v of (cloud.coachv || new Map()).values()) if (v.from !== me) add('v' + v.id, v.at, v.fromName, $t('傳了一段影片給你'), v.date, v.exerciseId, v.logId);
+  for (const n of (cloud.cnotes || new Map()).values()) if (n.from !== me) add('n' + n.id, n.editedAt || n.at, n.fromName, n.text, noteDay(n), n.exerciseId, n.logId, n.id);
+  for (const v of (cloud.coachv || new Map()).values()) if (v.from !== me) add('v' + v.id, v.at, v.fromName, $t('傳了一段影片給你'), noteDay(v), v.exerciseId, v.logId);
   for (const l of S.logs.values()) if (l.coach && l.coach.uid !== me && String(l.note || '').trim()) add('l' + l.id, l.endedAt || l.startedAt, logCoachName(l), String(l.note).trim(), l.date, null, l.id);
   return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
@@ -14806,7 +14814,7 @@ function homeNews() {
 function coachSaid(date) {
   if (!CLOUD_OK || cloud.state !== 'in' || !cloud.member) return [];
   const me = cloudMe(), top = new Set(coachNews().slice(0, 3).map(x => x.id));
-  return [...(cloud.cnotes || new Map()).values()].filter(n => n.date === date && n.from !== me && String(n.text || '').trim() && !top.has('n' + n.id))
+  return [...(cloud.cnotes || new Map()).values()].filter(n => noteDay(n) === date && n.from !== me && String(n.text || '').trim() && !top.has('n' + n.id))
     .sort((a, b) => String(a.at).localeCompare(String(b.at))).map(n => ({ id: n.id, name: n.fromName, text: String(n.text).trim(), exerciseId: n.exerciseId, logId: n.logId }));
 }
 const saidLine = x => h('div', { class: 'hx-said' }, icon('note', 18, 2.4), h('p', null, h('b', null, x.name), x.text));
@@ -15725,6 +15733,39 @@ async function savePastLog(plan, se, date, rows, note) {
   S.logs.set(log.id, log); await persist('logs', log);
   return log;
 }
+/* 那一天已經記了什麼（新增紀錄、紀錄改到別天）：新手測試裡有 4 位把剛剛練的又記了一次。skip：正在改的那一筆自己不列 */
+function dayHad(dateIn, skip = null) {
+  const el = h('p', { class: 'cl-had', role: 'status' });
+  const draw = () => { const t = didText([...S.logs.values()].filter(l => l !== skip && l.date === dateIn.value).sort((a, b) => a.startedAt.localeCompare(b.startedAt))); el.hidden = !t; setKids(el, icon('check', 18, 3), h('span', null, $t('這一天已經記了：{0}', { 0: t }))); };
+  return { el, draw };
+}
+/* 記錯日子的那一筆整個改到別天：時間差幾天一起移，組數、影片、評分不動。那一天這些動作的文字筆記也跟著（那一天還有別的紀錄做同一個動作的，留在原本那一天）。
+   教練的筆記和影片不是自己的，不能改；有寫是哪一筆的，照那一筆的日子算（noteDay、ofLog） */
+async function moveLog(log, to) {
+  const from = log.date, days = Math.round((parseYmd(to) - parseYmd(from)) / 86400000);
+  const shift = x => { for (const k of ['startedAt', 'endedAt', 'setStartedAt']) if (x[k]) { const t = new Date(x[k]); t.setDate(t.getDate() + days); x[k] = t.toISOString(); } };
+  shift(log); for (const it of log.items) { shift(it); it.sets.forEach(shift); }
+  log.date = to; await persist('logs', log);
+  const ids = new Set(log.items.filter(i => i.sets.length).map(i => i.exerciseId));
+  for (const l of S.logs.values()) if (l !== log && l.date === from) for (const i of l.items) if (i.sets.length) ids.delete(i.exerciseId);
+  for (const n of S.notes.values()) if (n.date === from && ids.has(n.exerciseId)) { n.date = to; await persist('notes', n); }
+}
+/* 改紀錄那一格最上面的「改到別天」。新手測試裡有人用「直接開始」把昨天的訓練記成今天，找了二十步沒有地方改日期，只好再記一次，今天那一筆還留著 */
+function openMoveLog(log, onDone) {
+  const today = ymd(), date = h('input', { class: 'input', type: 'date', max: today, value: log.date, 'aria-label': $t('改到哪一天'), 'data-focus': '', oninput: () => had.draw(), onchange: () => had.draw() }), had = dayHad(date, log);
+  const go = async () => {
+    const v = date.value;
+    if (!isYmd(v) || isNaN(parseYmd(v))) { toast($t('請選一個日期'), 'err'); return; }
+    if (v > ymd()) { toast($t('不能選還沒到的日子'), 'err'); return; }
+    if (v === log.date) { m.close(); return; }
+    if (log.planId && [...S.logs.values()].some(l => l !== log && l.planId === log.planId && l.sessionId === log.sessionId && l.date === v && logHasWork(l))) { toast($t('{date} 已經有這次訓練的紀錄了', { date: fmtDate(v) }), 'err'); return; }
+    await moveLog(log, v);
+    m.close(); toast($t('「{title}」改到 {date} 了', { title: logTitle(log), date: fmtDate(v) })); onDone(v);
+  };
+  const m = openModal({ title: $t('改到別天｜{title}', { title: logTitle(log) }), body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, $t('改到哪一天')), date), had.el),
+    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('改到這一天'), go)] });
+  eqFit(m.foot); had.draw();
+}
 /* 新增紀錄：已經做完、當時沒有用這個網頁記的訓練。訓練計劃那一天（date，那天排的課表先選好）和課表的每一次訓練（plan、se）都打開這一個。
    課表可以換，也可以選「不照課表」自己加動作；加了的動作換課表也留著。存好以後 onDone(哪一天) */
 function openPastLog({ plan = null, se = null, date = null, onDone }) {
@@ -15734,10 +15775,7 @@ function openPastLog({ plan = null, se = null, date = null, onDone }) {
   const pickSe = p => usable(p).find(x => x.day && x.day === dayKeyOf(dateIn.value)) || usable(p)[0];
   if (!date && se && se.day) date = ymd(addDays(parseYmd(today), -(((new Date().getDay() + 6) % 7 - DAY_KEYS.indexOf(se.day) + 7) % 7)));   // 課表上寫星期幾：先放最近的那一天
   const F = (label, node) => h('div', { class: 'field' }, h('label', null, label), node);
-  /* 那一天已經記了什麼：新手測試裡有 4 位把剛剛練的又記了一次 */
-  const had = h('p', { class: 'cl-had', role: 'status' });
-  const drawHad = () => { const t = didText([...S.logs.values()].filter(l => l.date === dateIn.value).sort((a, b) => a.startedAt.localeCompare(b.startedAt))); had.hidden = !t; setKids(had, icon('check', 18, 3), h('span', null, $t('這一天已經記了：{0}', { 0: t }))); };
-  const dateIn = h('input', { class: 'input', type: 'date', max: today, value: isYmd(date) && date <= today ? date : today, 'aria-label': $t('哪一天'), 'data-focus': '', onchange: drawHad });
+  const dateIn = h('input', { class: 'input', type: 'date', max: today, value: isYmd(date) && date <= today ? date : today, 'aria-label': $t('哪一天'), 'data-focus': '', onchange: () => had.draw() }), had = dayHad(dateIn);
   if (!plan) { const cur = currentPlan(); plan = cur && plans.includes(cur) ? cur : plans[0] || null; }
   if (plan && !se) se = pickSe(plan);
   let rows = [], busy = false;
@@ -15770,10 +15808,10 @@ function openPastLog({ plan = null, se = null, date = null, onDone }) {
     m.close(); toast($t('已補記 {date} 的「{title}」', { date: fmtDate(d), title: log.sessionTitle })); onDone(d);
   });
   const m = openModal({ title: $t('新增紀錄'), wide: true,
-    body: h('div', { class: 'stack' }, h('div', { class: 'cl-top' }, F($t('哪一天'), dateIn), sel ? F($t('課表'), sel) : null), had, segField,
+    body: h('div', { class: 'stack' }, h('div', { class: 'cl-top' }, F($t('哪一天'), dateIn), sel ? F($t('課表'), sel) : null), had.el, segField,
       h('div', null, h('div', { class: 'label' }, $t('做了什麼')), list, h('div', { class: 'cl-add' }, add)), F($t('備註'), note)),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), ok] });
-  drawSeg(); drawRows(); drawHad(); eqFit(m.foot);
+  drawSeg(); drawRows(); had.draw(); eqFit(m.foot);
 }
 
 /* 動作庫裡還沒加進「我的動作」的：有照片的，加上 COMMON。常見的排前面（照同義詞表的順序），其他照動作庫原本的順序 */
@@ -15805,7 +15843,7 @@ async function adoptCatalog(c) {
    本來一次只能加一個，每一個都要再打開一次、再按一次確定，新手測試裡排三個動作要 18 到 22 步 */
 function openExercisePicker(onPick, { inPlan = new Set(), title = null, like = null, many = false } = {}) {
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), info = h('div', { class: 'muted small' });
-  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
+  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: typing(grid, () => draw()) });
   const lib = catFree(), coll = new Intl.Collator(LANG_TAG[LANG]);
   /* 換動作（like 是原本那個動作）：相近的排前面。
      先看名稱：名稱裡有原本那個名字的（「伏地挺身」→「上斜伏地挺身」）；原本的名字比較長、動作庫裡沒有的（「扶牆伏地挺身」），改用它裡面包含的、最長的那個動作庫名稱（「伏地挺身」）來比。
@@ -16210,7 +16248,7 @@ async function moveTakes(log, it, from, ex) {
 function openRename(log, it, onDone, { title = null, alone = false, onCancel = null, head = null, said = null, none = null } = {}) {   // onCancel：沒改就關掉的時候；head：放在最上面的（剛剛那一組的錄影）；said：改好以後的那一句；none：「這一組沒有做」（按結束的時候剛好開始了一個新的動作），有的話放在「取消」的位置   // alone：不列「一起改」（直接開始的時候一次只改這一個）
   const boxes = alone ? [] : log.items.filter(x => x !== it && x.unnamed).map(x => ({ x, el: h('input', { type: 'checkbox', 'aria-label': $t('也把「{name}」改成同一個動作', { name: x.name }) }) }));
   const grid = h('div', { class: 'pick-grid pick-list fixed' }), coll = new Intl.Collator('zh-Hant');
-  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw(),
+  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱，中文、英文都可以'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: typing(grid, () => draw()),
     onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const b = grid.querySelector('.pick-it'); if (b) b.click(); } } });   // Enter：第一個（清單上沒有叫這個名字的動作，第一個就是「用這個名稱」）
   const lib = catFree();
   let busy = false, named = false;
@@ -16242,14 +16280,14 @@ function openRename(log, it, onDone, { title = null, alone = false, onCancel = n
     const rows = mine.map(e => [e, null]).concat(cat.map(c => [null, c])).slice(0, 48);
     const nm = search.value.trim().slice(0, 80), same = nm && [...S.exercises.values()].some(e => !e.follow && e.name.toLowerCase() === nm.toLowerCase());
     const own = nm && !same ? h('button', { class: 'pick-it pick-new', type: 'button', onclick: () => typed(nm) }, h('div', { class: 'thumb' }, icon('plus', 28, 2.6)), h('b', null, nm), h('span', null, $t('用這個名稱'))) : null;
-    /* 打的名字就是清單上某一個的名稱（或它的別的叫法）：那一個排第一，「用這個名稱」放它後面。
-       本來「用這個名稱」一律第一個，新手測試裡打「啞鈴彎舉」的 6 位有 2 位按了它，動作庫明明有，又多一個沒有示範、紀錄分開算的 */
+    /* 打的名字就是清單上某一個的名稱（或它的別的叫法）：那一個排第一，不放「用這個名稱」（真的要另外一個同名的，下面有「新增動作」）。
+       新手測試裡它排第一個的時候，打「啞鈴彎舉」的 6 位有 2 位按了它；換到第二個，兩輪又有 2 位按，動作庫明明有，又多一個沒有示範的 */
     const f = own ? finder(nm) : null, hit = ([e, c]) => f(e ? exNames(e) : catNames(c)) < 100, top = f ? rows.filter(hit) : [];
     const row = ([e, c]) => e
       ? h('button', { class: 'pick-it' + (e === now ? ' on' : ''), type: 'button', onclick: () => { if (e === now) m.close(); else apply(e); } }, thumbOf(e), h('b', null, exAsked(nm, e)), h('span', null, e === now ? $t('現在是這個') : $t('我的動作')))
       : h('button', { class: 'pick-it', type: 'button', onclick: async () => { if (busy) return; busy = true; const ex = await adoptCatalog(c); busy = false; apply(ex); } },   // 動作庫的：先加進我的動作（按兩下也只加一次）
         catThumb(c), h('b', null, catAsked(nm, c)), h('span', null, $t('動作庫・') + catSub(c)));
-    setKids(grid, top.map(row), own, rows.length ? rows.filter(r => !top.includes(r)).map(row) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
+    setKids(grid, top.map(row), top.length ? null : own, rows.length ? rows.filter(r => !top.includes(r)).map(row) : (own ? null : h('p', { class: 'muted' }, $t('找不到符合的動作。'))));
   }
   const m = openModal({ title: title || $t('{name}｜改成哪個動作', { name: it.name }), wide: true, onClose: () => { if (!named && onCancel) onCancel(); },
     body: h('div', { class: 'stack' }, head, boxes.length ? h('div', { class: 'field' }, h('label', null, $t('一起改')), h('div', { class: 'rn-also' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, h('b', null, b.x.name), $t('　{x}', { x: setsShow(b.x) })))))) : null, search, grid),
@@ -17228,7 +17266,7 @@ function openSameAs(ex, onDone) {
   const all = [...S.exercises.values()].filter(e => e.id !== ex.id && !e.follow && top(e.id) === e.id);
   const likely = new Set(all.filter(e => key && EXN.keyOf(e) === key).map(e => e.id));
   const grid = h('div', { class: 'pick-grid pick-list fixed' });
-  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: () => draw() });
+  const search = h('input', { class: 'input', type: 'search', placeholder: $t('輸入動作名稱'), 'aria-label': $t('搜尋動作'), 'data-focus': '', oninput: typing(grid, () => draw()) });
   async function pick(e) {
     if (!await confirmDialog({ title: $t('「{0}」算在「{1}」底下？', { 0: e.name, 1: ex.name }), message: $t('紀錄和最佳會合在一起算。原本的紀錄不會改，之後也可以分開。'), okText: $t('算成同一個') })) return;
     for (const x of S.exercises.values()) if (x.sameAs === e.id && x.id !== ex.id) { x.sameAs = ex.id; await persist('exercises', x); }   // 原本算在它底下的，也直接算到這個動作底下
@@ -18708,7 +18746,7 @@ function viewTrain(root, logId) {
     };
     function openFinEdit() {
       back = [];   // 在這裡改過、刪過的為準，不再回到訓練中
-      const m = openModal({ title: $t('修改這次的紀錄'), body: LogCard(log, { open: true, onChange: gone => { if (gone === true && !S.logs.has(log.id)) { m.close(); location.hash = '#/'; } } }),
+      const m = openModal({ title: $t('修改這次的紀錄'), body: LogCard(log, { open: true, onMove: () => m.close(), onChange: gone => { if (gone === true && !S.logs.has(log.id)) { m.close(); location.hash = '#/'; } } }),
         actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())], onClose: () => {
           for (let i = held.length - 1; i >= 0; i--) if (!log.items.includes(held[i].it)) held.splice(i, 1);   // 整個動作刪掉了：錄的也不要
           for (const it of log.items) if (!it.unnamed) { flushHeld(it); lookFor(it); }   // 在這裡選好名稱的：錄的存起來
@@ -18848,7 +18886,7 @@ function savedMark(stay = false) {
   let t = null;
   return { el, show() { setKids(el, icon('check', 15, 3.2), $t('已儲存')); clearTimeout(t); if (!stay) t = setTimeout(() => setKids(el), 2500); } };
 }
-function LogCard(log, { open = false, onChange = () => {}, onDone = null } = {}) {   // onDone：最下面多一顆「改好了」
+function LogCard(log, { open = false, onChange = () => {}, onDone = null, onMove = null } = {}) {   // onDone：最下面多一顆「改好了」；onMove(哪一天)：最上面多一行日期，可以整筆改到別天
   let isOpen = open;
   const head = h('button', { class: 'logcard-head', type: 'button', onclick: () => { isOpen = !isOpen; draw(); } });
   const card = h('div', { class: 'card logcard' }, head);
@@ -18867,6 +18905,7 @@ function LogCard(log, { open = false, onChange = () => {}, onDone = null } = {})
   }
   function buildBody() {
     const b = h('div', { class: 'logcard-body' });
+    if (onMove && log.status !== 'active' && !logAct(log)) addKids(b, h('div', { class: 'lc-when' }, h('b', null, fmtDate(log.date)), h('button', { class: 'date-link', type: 'button', onclick: () => openMoveLog(log, onMove) }, $t('改到別天'))));   // 還沒做完的不列；手錶匯入的照那一筆活動的日子
     for (const [n, it] of log.items.entries()) {
       const note = h('textarea', { class: 'input', rows: it.note ? 2 : 1, style: 'min-height:2.8rem', placeholder: $t('這個動作的文字筆記'), 'aria-label': $t('{name} 的文字筆記', { name: it.name }), onchange: () => { it.note = note.value.trim(); persist('logs', log); saved.show(); } });
       note.value = it.note || '';
@@ -19423,6 +19462,7 @@ function viewStats(root) {
   const more = (text, fn) => h('button', { class: 'rlink', type: 'button', onclick: fn }, text);
   const go = patch => { Object.assign(st, { detail: false, back: false }, patch); draw(); };
   /* 「改好了」：從訓練計劃那一天過來的就回那裡（那一天的動作寫的是改過的數字）；不是的話收起來，回到上面看那一天 */
+  const moved = day => { bestsDrop(); go({ tab: 'today', day: day < todayYmd ? day : null, pick: 0 }); window.scrollTo(0, 0); };   // 紀錄改到別天了：換到那一天看
   const editDone = () => { if (st.back) { st.back = false; location.hash = '#/'; return; } st.detail = false; draw(); window.scrollTo(0, 0); };
   /* 在同一頁換一種看法（依日期／依重量、展開每一次的紀錄）：畫面停在原來的地方。重畫的時候整塊先清空，沒有這樣會跳回最上面 */
   const stay = fn => { const y = window.scrollY; body.style.minHeight = body.offsetHeight + 'px'; fn(); window.scrollTo(0, y); requestAnimationFrame(() => requestAnimationFrame(() => { body.style.minHeight = ''; })); };
@@ -19621,7 +19661,7 @@ function viewStats(root) {
       !ro && dayPlanItems(date).items.length ? more($t('存成課表'), () => openSaveDayPlan(date)) : null,
       none && before ? more($t('上一次運動：{date}', { date: fmtDate(before) }), () => setDay(before)) : null,
       none && after ? more($t('下一次運動：{date}', { date: fmtDate(after) }), () => setDay(after)) : null),
-      !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); }, onDone: editDone }))) : null], had ? panel : null));
+      !ro && st.detail ? h('div', { class: 'stack rdetail' }, logs.map(l => LogCard(l, { open: true, onMove: moved, onChange: deleted => { bestsDrop(); if (deleted) draw(); else fill(); }, onDone: editDone }))) : null], had ? panel : null));
     if (!ro && st.detail) body.querySelector('.rsplit').classList.add('ed');
     if (st.showEdit) { const at = st.showEdit; st.showEdit = false; toForm(at); }   // 從某一個動作的「修改」過來的：捲到那個動作
   }
@@ -19639,7 +19679,7 @@ function viewStats(root) {
     const coachSec = () => {
       if (!log || !CLOUD_OK || cloud.state !== 'in' || !cloud.member || it.unnamed) return null;
       const stu = ro ? statsState.who : cloudMe(), room = ro ? coachRoomOf(stu) : null, src = ro ? peek && peek.coachv : cloud.coachv;
-      const vs = [...((src && src.values()) || [])].filter(v => v.date === log.date && v.exerciseId === it.exerciseId && (v.logId == null || log.id == null || v.logId === String(log.id)))
+      const vs = [...((src && src.values()) || [])].filter(v => v.exerciseId === it.exerciseId && ofLog(v, log))
         .sort((a, b) => (a.set || 0) - (b.set || 0) || a.at.localeCompare(b.at));
       if (!vs.length && !room) return null;
       return sec($t('教練的影片'), vs.length ? h('div', { class: 'nt-rp' }, vs.map(v => {
@@ -19772,7 +19812,7 @@ function viewStats(root) {
     const kids = [h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, dayText), sumTop),
       h('div', { class: 'rpanel-scroll' }, sumBox,
         h('div', { class: 'rlinks' }, more($t('到每日看這一天'), () => go({ tab: 'today', day: date, pick: 0 })), ro || !dayLogs().length ? null : more(st.detail ? $t('收起修改') : $t('修改這一天的紀錄'), () => { st.detail = !st.detail; st.showEdit = st.detail; draw(); })),
-        !ro && st.detail ? h('div', { class: 'stack' }, dayLogs().map(l => LogCard(l, { open: true, onChange: deleted => { bestsDrop(); if (deleted) draw(); else drawSum(); }, onDone: editDone }))) : null)];
+        !ro && st.detail ? h('div', { class: 'stack' }, dayLogs().map(l => LogCard(l, { open: true, onMove: moved, onChange: deleted => { bestsDrop(); if (deleted) draw(); else drawSum(); }, onDone: editDone }))) : null)];
     const aside = h('aside', { class: 'rpanel', 'aria-label': $t('{date}做了什麼', { date: fmtMD(d) }) }, kids);
     return aside;
   }
