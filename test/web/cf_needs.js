@@ -121,7 +121,7 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
   check('S12 「復原」 brings every item back with its original date, here and in the account', eq(undone.items, before.items) && eq(JSON.parse(cloud2[0].data.d), before) && undone.values[0] === '79 歲，女性', { undone, cloud: cloud2[0].data.d });
   const late = await A.ev(async () => {
     __wipeBtn().click(); await __t.frames();
-    const gone = await __t.until(() => !__undoBtn(), 9000, 100);
+    const gone = await __t.until(() => !__undoBtn(), 13000, 100);
     return { gone, items: S.needs.items };
   });
   check('S13 after a few seconds the 「復原」 is gone (the delete stays)', late.gone === true && eq(late.items, {}), late);

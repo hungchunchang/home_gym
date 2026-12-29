@@ -2418,5 +2418,7 @@
  "看那一天的紀錄": "See that day's records",
  "「{title}」搬到 {date} 了": "\"{title}\" moved to {date}",
  "把這筆紀錄搬到別天": "Move this record to another day",
- "日期記錯了，搬到別天": "Wrong day? Move it"
+ "做了幾下的紀錄會留著。": "Your sets and reps stay in the record.",
+ "第 {0} 組刪掉了": "Set {0} deleted",
+ "日期 {date}，搬到別天": "Date {date}, move to another day"
 }
