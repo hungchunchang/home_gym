@@ -154,7 +154,7 @@ const same = (name, n, extra = true) => {
 /* 側欄的寬高、位置都量完之後，換頁前後：側欄收起來的時候，每一個分頁是一顆圖示（名字只給讀螢幕的人），在同一條中線上 */
 const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
   return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
-const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '家人', '教室', '說明', '設定'];
+const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '社群', '說明', '設定'];
 const WAY3 = ['請自己電腦上的 AI 排=自己電腦上的 AI'], WAY_B = '先試一個動作=呼吸 1 分鐘';
 const WAY3C = WAY3, TOP3 = ['貼上我的課表', '請 AI 排', '自己加動作'];   // 最上面三個一樣大的按鈕
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
@@ -167,7 +167,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const NF = await open(path.join(SITE_DIR, '運動筆記.html'), 'navNF', { pre: PRE });
   await NF.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await NF.ev(NAVHELP);
   let n = await NF.ev(() => __nav());
-  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,family,rooms,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
+  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,social,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
   let info = pinned('F1 file, 1728×1000', n);
   check('F1b at 1728×1000 there is real empty space between "紀錄" and "說明" (the two are pushed down, not just reordered)', info.free > 200, info);
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F2 file, 1280×800', n);

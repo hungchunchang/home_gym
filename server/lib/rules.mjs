@@ -16,6 +16,7 @@
 
 import { deepEqual, has, isMap } from './util.mjs';
 
+export const FAM_HIDE = ['notes', 'activities'];   // 家人看得到的，每個人自己可以關掉的（簡介的 famHide）；紀錄一定看得到，體重和影片本來就只有自己（影片多給教練）
 export const STORES = ['exercises', 'plans', 'logs', 'activities', 'notes', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣；notes：文字筆記（只收 noteShape 那幾欄）
 /** 只有本人讀得到、寫得進的：videos（影片和聲音筆記的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
@@ -270,8 +271,8 @@ export function makeRules(user, lookup, now = Date.now()) {
   /* ---------- 每個人的資料 ----------
      家人：兩邊都在就看得到（上面）。教室：得先在自己這邊寫一張「我透過哪個教室看他」的字條 users/{我}/sees/{他} = { room }，
      每次讀的時候都拿那個教室現在的內容來核對，所以字條亂寫沒有用，被移出教室或關掉開關就馬上看不到 */
-  function canSee(b) {
-    if (famPair(b)) return true;
+  function canSee(b) { return famPair(b) || roomSee(b); }
+  function roomSee(b) {
     const note = doc(`users/${uid}/sees/${b}`);
     if (!note) return false;
     const id = has(note, 'room') ? note.room : '';
@@ -280,6 +281,15 @@ export function makeRules(user, lookup, now = Date.now()) {
     return !!r && inRoom(r, uid) && inRoom(r, b) && (r.coach === uid || r.open === true);
   }
   const canRead = b => signedIn && (uid === b || canSee(b));
+  /** 家人看得到哪些（社群頁「家人看得到」）：b 在自己的簡介 users/{b} 的 famHide 關掉的集合（筆記、活動），
+      只靠家人看得到 b 的人讀到的是空的（讀得進來、拿不到東西，網頁和 AI 都不會出錯）；也透過教室看得到的，照教室 */
+  function famHidden(path, isList) {
+    const k = isList ? collKind(path) : docKind(path);
+    if (k.kind !== 'store' || !FAM_HIDE.includes(k.coll) || !signedIn || uid === k.uid || !okId(k.uid)) return false;
+    const p = doc(`users/${k.uid}`);
+    if (!p || !Array.isArray(p.famHide) || !p.famHide.includes(k.coll)) return false;
+    return !roomSee(k.uid);
+  }
   /** 我是 b 的教練：透過字條上的教室（我開的、b 已經加入）。教練看得到學生自己錄的影片和聲音（videos），家人、同學看不到 */
   function iCoach(b) {
     if (!signedIn || !okId(b) || b === uid) return false;
@@ -464,5 +474,5 @@ export function makeRules(user, lookup, now = Date.now()) {
       default: return false;
     }
   }
-  return { uid, email, signedIn, missing, canGet, canList, canWrite, mayKnowMissing };
+  return { uid, email, signedIn, missing, canGet, canList, canWrite, mayKnowMissing, famHidden };
 }

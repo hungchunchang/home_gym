@@ -115,7 +115,9 @@ export async function read(env, user, ops) {
   await snap.load(seed);
   const answers = await settle(snap, rules, () => {
     const out = list.map(op => verdict(() => (op.get ? rules.canGet(op.get) : rules.canList(op.list, op.where))));
-    return out.includes(undefined) ? undefined : out;
+    if (out.includes(undefined)) return undefined;
+    const hid = list.map((op, i) => out[i] && verdict(() => rules.famHidden(op.get || op.list, !op.get)));
+    return hid.includes(undefined) ? undefined : out.map((ok, i) => (ok ? (hid[i] ? 'hide' : true) : false));
   });
   const no = answers.indexOf(false);
   if (no >= 0) throw denied(no);
@@ -141,6 +143,8 @@ export async function read(env, user, ops) {
   if (since.length) fill(since, await all(env.DB,
     `SELECT l.key AS li, d.path, d.id, d.data FROM json_each(?1) AS l JOIN docs AS d ON d.parent = json_extract(l.value, '$[0]') AND d.s > json_extract(l.value, '$[1]')
      WHERE typeof(d.s) IN ('integer', 'real') ORDER BY l.key, d.id`, JSON.stringify(since.map(g => g.arg))));
+  // 家人關掉的（筆記、活動）：只靠家人看得到的人拿到空的
+  answers.forEach((a, i) => { if (a === 'hide') results[i] = list[i].get ? null : []; });
   // Strava 的使用條款：一個人從 Strava 來的資料只能給他本人看（strava.mjs）。看別人的活動時，source 是 strava 的那幾筆當作沒有
   list.forEach((op, i) => {
     const k = op.get ? docKind(op.get) : collKind(op.list);

@@ -2056,6 +2056,23 @@ body.in-game { overflow: hidden; }
 /* 教室、家人：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」（家人的卡片是「指派課表」和「移除」） */
 .room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
 .page-head + .room { margin-top: 0; }
+.soc-sec { margin-top: 2rem; }
+.page-head + .soc-sec { margin-top: 0; }
+.soc-head { align-items: center; margin-bottom: .9rem; }
+.soc-head .btn { min-width: 12rem; }
+.soc-head h2 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.5rem; font-weight: 800; }
+.soc-inv-n { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.fam-last { display: flex; gap: .6rem; align-items: baseline; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .98rem; }
+.fam-last b { color: var(--ink-2); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fam-last span { min-width: 0; overflow-wrap: anywhere; }
+.soc-act { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
+.soc-act .btn { width: 100%; }
+.soc-share { margin-top: 1rem; }
+.soc-share h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.soc-share.in-set { margin-top: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.soc-share .check { justify-content: flex-start; gap: .8rem; flex-wrap: nowrap; padding: .65rem 0; cursor: pointer; }
+.soc-share .check input:disabled { cursor: default; }
+.soc-share .check input:disabled + span { color: var(--ink-2); }
 .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
 .room-card { display: flex; flex-direction: column; gap: .8rem; color: inherit; text-decoration: none; }
 .room-card:hover { border-color: var(--ink); }
@@ -2647,8 +2664,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
       <a class="tab" data-tab="library" href="#/library"><span class="lbl">動作影片</span></a>
       <a class="tab" data-tab="stats" href="#/stats"><span class="lbl">紀錄</span></a>
       <a class="tab" data-tab="game" href="#/game"><span class="lbl">遊戲</span></a>
-      <a class="tab" data-tab="family" href="#/family" hidden><span class="lbl">家人</span></a>
-      <a class="tab" data-tab="rooms" href="#/rooms" hidden><span class="lbl">教室</span></a>
+      <a class="tab" data-tab="social" href="#/social" hidden><span class="lbl">社群</span></a>
       <span class="tabs-sep" aria-hidden="true"></span>
       <a class="tab" data-tab="about" href="#/about"><span class="lbl">說明</span></a>
       <a class="tab" data-tab="settings" href="#/settings"><span class="lbl">設定</span></a>
@@ -2706,8 +2722,7 @@ en: {
 "動作影片": "Exercises",
 "紀錄": "Records",
 "遊戲": "Games",
-"家人": "Family",
-"教室": "Classes",
+"社群": "Community",
 "說明": "Help",
 "設定": "Settings",
 "原文": "Original",
@@ -2980,6 +2995,7 @@ en: {
 "影片都已上傳": "All videos uploaded",
 "沒有同步成功": "Sync didn't work",
 "同步中…": "Syncing…",
+"家人": "Family",
 "用 Google 帳號登入": "Sign in with Google",
 "帳號：{name}": "Account: {name}",
 "登入": "Sign in",
@@ -3102,23 +3118,19 @@ en: {
 "看{name}的紀錄": "See {name}'s records",
 "（我）": "(me)",
 "這週 {n} 天": "{n} days this week",
+"…等 {n} 項": " … {n} in all",
 "上次運動 {date}": "Last exercised {date}",
 "還沒有紀錄": "No records yet",
 "這個月 {inMonth} 天": "{inMonth} days this month",
 "再試一次": "Try again",
 "還沒登入": "Not signed in",
 "連線中…": "Connecting…",
-"＋ 開一個教室": "＋ Start a class",
-"邀請": "Invite",
-"教練：{coachName}": "Coach: {coachName}",
-"加入": "Join",
-"已加入「{name}」": "Joined \"{name}\"",
-"不要": "No thanks",
-"還沒有教室": "No classes yet",
 "我是教練": "I'm the coach",
+"教練：{coachName}": "Coach: {coachName}",
 "{n} 位學生": "{n} students",
 "{n} 人還沒加入": "{n} not joined yet",
 "這週 {k} / {n} 人有運動": "{k} of {n} exercised this week",
+"教室": "Classes",
 "大家互相看得到進度": "Everyone sees each other's progress",
 "只有教練看得到進度": "Only the coach sees progress",
 "退出「{name}」？": "Leave \"{name}\"?",
@@ -3138,6 +3150,7 @@ en: {
 "這個人已經在教室裡了": "This person is already in the class",
 "一個教室最多 60 個人": "A class can have at most 60 people",
 "已邀請 {e}": "Invited {e}",
+"邀請": "Invite",
 "{e}・還沒加入": "{e} · hasn't joined yet",
 "取消邀請 {e}": "Cancel the invitation to {e}",
 "分享邀請": "Share the invitation",
@@ -3179,6 +3192,7 @@ en: {
 "請回到終端機，重新執行一次登入的指令。": "Go back to the terminal and run the sign-in command again.",
 "讓這台電腦上的指令列工具用這個帳號？": "Let the command-line tool on this computer use this account?",
 "它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號的家人和在教室裡看得到的人。": "It can read and change this account's plans and records, and see this account's family and the people visible in its classes.",
+"不要": "No thanks",
 "連接 AI 應用程式": "Connect an AI app",
 "請回到 AI 應用程式，重新連接一次。": "Go back to the AI app and connect again.",
 "換帳號": "Switch account",
@@ -3188,20 +3202,30 @@ en: {
 "這個邀請連結已經用過或過期了": "This invitation link has been used or has expired",
 "這是你自己的邀請連結": "This is your own invitation link",
 "你們已經是家人了": "You're already family",
+"加入": "Join",
+"已加入「{name}」": "Joined \"{name}\"",
+"＋ 開一個教室": "＋ Start a class",
+"還沒有教室": "No classes yet",
 "接受": "Accept",
 "已和{0}成為家人": "You and {0} are now family",
+"＋ 邀請家人": "＋ Invite family",
 "把{name}從家人移除？": "Remove {name} from your family?",
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "You won't see each other's records any more. Both of your own records and plans are kept.",
 "已把{name}從家人移除": "Removed {name} from your family",
+"看紀錄": "See records",
 "還沒有家人": "No family yet",
 "要邀請的家人的 email": "Email of the family member to invite",
 "已經是家人了": "Already family",
 "最多同時邀請 30 個人": "You can invite up to 30 people at a time",
 "分享家人的邀請連結": "Share the family invitation link",
 "邀請你當家人｜{SHARE_APP}": "Invitation to be family | {SHARE_APP}",
+"分享邀請連結": "Share the invitation link",
 "{to}・還沒接受": "{to} · hasn't accepted yet",
 "收回給 {to} 的邀請": "Withdraw the invitation to {to}",
-"分享邀請連結": "Share the invitation link",
+"家人看得到": "Family can see",
+"訓練紀錄": "Workouts",
+"跑步、騎車等活動": "Runs, rides & other activities",
+"體重、體脂": "Weight & body fat",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "The browser is out of storage. Export a backup in \"Settings & backup\", then delete some old videos.",
 "{sets} 組{1}": "{sets} sets{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
@@ -3499,7 +3523,6 @@ en: {
 "繼續訓練": "Continue the workout",
 "今天做了 {n} 組": "{n} sets today",
 "{date} 做了 {n} 組": "{date}: {n} sets",
-"看紀錄": "See records",
 "＋ 新增課表": "＋ New plan",
 "新增紀錄": "Add a record",
 "這一週的訓練": "This week's workouts",
@@ -5054,8 +5077,7 @@ ja: {
 "動作影片": "運動動画",
 "紀錄": "記録",
 "遊戲": "ゲーム",
-"家人": "家族",
-"教室": "教室",
+"社群": "コミュニティ",
 "說明": "ヘルプ",
 "設定": "設定",
 "原文": "原文",
@@ -5328,6 +5350,7 @@ ja: {
 "影片都已上傳": "動画はすべてアップロード済み",
 "沒有同步成功": "同期できませんでした",
 "同步中…": "同期中…",
+"家人": "家族",
 "用 Google 帳號登入": "Google アカウントでログイン",
 "帳號：{name}": "アカウント：{name}",
 "登入": "ログイン",
@@ -5450,23 +5473,19 @@ ja: {
 "看{name}的紀錄": "{name}の記録を見る",
 "（我）": "（自分）",
 "這週 {n} 天": "今週 {n} 日",
+"…等 {n} 項": "…ほか、計 {n} 種目",
 "上次運動 {date}": "前回の運動 {date}",
 "還沒有紀錄": "まだ記録がありません",
 "這個月 {inMonth} 天": "今月 {inMonth} 日",
 "再試一次": "もう一度",
 "還沒登入": "まだログインしていません",
 "連線中…": "接続中…",
-"＋ 開一個教室": "＋ 教室を作る",
-"邀請": "招待",
-"教練：{coachName}": "コーチ：{coachName}",
-"加入": "参加",
-"已加入「{name}」": "「{name}」に参加しました",
-"不要": "参加しない",
-"還沒有教室": "まだ教室がありません",
 "我是教練": "コーチをしている",
+"教練：{coachName}": "コーチ：{coachName}",
 "{n} 位學生": "生徒 {n} 人",
 "{n} 人還沒加入": "未参加 {n} 人",
 "這週 {k} / {n} 人有運動": "今週運動した人 {k} / {n}",
+"教室": "教室",
 "大家互相看得到進度": "お互いの進み具合が見られます",
 "只有教練看得到進度": "進み具合を見られるのはコーチだけ",
 "退出「{name}」？": "「{name}」から抜けますか？",
@@ -5486,6 +5505,7 @@ ja: {
 "這個人已經在教室裡了": "この人はすでに教室にいます",
 "一個教室最多 60 個人": "教室は最大 60 人です",
 "已邀請 {e}": "{e} を招待しました",
+"邀請": "招待",
 "{e}・還沒加入": "{e}・まだ参加していません",
 "取消邀請 {e}": "{e} への招待を取り消す",
 "分享邀請": "招待を共有",
@@ -5527,6 +5547,7 @@ ja: {
 "請回到終端機，重新執行一次登入的指令。": "ターミナルに戻って、ログインのコマンドをもう一度実行してください。",
 "讓這台電腦上的指令列工具用這個帳號？": "このパソコンのコマンドラインツールにこのアカウントを使わせますか？",
 "它可以讀寫這個帳號的課表和紀錄，也看得到這個帳號的家人和在教室裡看得到的人。": "このアカウントのメニューと記録を読み書きでき、家族や教室で見られる人も見られます。",
+"不要": "参加しない",
 "連接 AI 應用程式": "AI アプリを接続",
 "請回到 AI 應用程式，重新連接一次。": "AI アプリに戻って、もう一度接続してください。",
 "換帳號": "アカウントを切り替える",
@@ -5536,20 +5557,30 @@ ja: {
 "這個邀請連結已經用過或過期了": "この招待リンクは使用済みか期限切れです",
 "這是你自己的邀請連結": "これはあなた自身の招待リンクです",
 "你們已經是家人了": "すでに家族です",
+"加入": "参加",
+"已加入「{name}」": "「{name}」に参加しました",
+"＋ 開一個教室": "＋ 教室を作る",
+"還沒有教室": "まだ教室がありません",
 "接受": "受ける",
 "已和{0}成為家人": "{0}と家族になりました",
+"＋ 邀請家人": "＋ 家族を招待",
 "把{name}從家人移除？": "{name}を家族から外しますか？",
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "お互いの記録が見られなくなります。二人それぞれの記録とメニューはそのまま残ります。",
 "已把{name}從家人移除": "{name}を家族から外しました",
+"看紀錄": "記録を見る",
 "還沒有家人": "まだ家族がいません",
 "要邀請的家人的 email": "招待する家族のメールアドレス",
 "已經是家人了": "すでに家族です",
 "最多同時邀請 30 個人": "同時に招待できるのは 30 人までです",
 "分享家人的邀請連結": "家族の招待リンクを共有",
 "邀請你當家人｜{SHARE_APP}": "家族への招待｜{SHARE_APP}",
+"分享邀請連結": "招待リンクを共有",
 "{to}・還沒接受": "{to}・まだ受けていません",
 "收回給 {to} 的邀請": "{to} への招待を取り消す",
-"分享邀請連結": "招待リンクを共有",
+"家人看得到": "家族に見せるもの",
+"訓練紀錄": "トレーニング記録",
+"跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
+"體重、體脂": "体重・体脂肪",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "ブラウザーの保存容量が足りません。「設定とバックアップ」でバックアップを書き出してから、古い動画をいくつか削除してください。",
 "{sets} 組{1}": "{sets} セット{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
@@ -5847,7 +5878,6 @@ ja: {
 "繼續訓練": "トレーニングを続ける",
 "今天做了 {n} 組": "今日は {n} セット",
 "{date} 做了 {n} 組": "{date} は {n} セット",
-"看紀錄": "記録を見る",
 "＋ 新增課表": "＋ 新しいメニュー",
 "新增紀錄": "記録を追加",
 "這一週的訓練": "今週のトレーニング",
@@ -7518,6 +7548,7 @@ const ICONS = {
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   rooms: 'M4 5h16v10.5H4zM12 15.5v4M7.5 19.5h9M8 9h6M8 12h3.5',
   family: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14.6c2.2.5 3.6 2.2 3.6 4.9',
+  social: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14.6c2.2.5 3.6 2.2 3.6 4.9',
   user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4.5 20c0-3.4 3.2-5.8 7.5-5.8s7.5 2.4 7.5 5.8',
   about: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M12 11v5.5M12 7.6v.1', warn: 'M12 4.5L3 20h18zM12 10.5v4.5M12 17.4v.1',
   stats: 'M4 20h16M7 16v-4M12 16V7M17 16v-7', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
@@ -7775,7 +7806,7 @@ function mountLang() {
   $('#acctbar').insertBefore(qd, mm); $('#acct-slot').insertBefore(qm, $('#acct-m'));
 }
 /* 每一頁的「?」到說明頁的哪一個功能；說明頁、介紹頁不放 */
-const QHELP_FEAT = { home: 'train', plans: 'plans', library: 'library', stats: 'records', family: 'rooms', rooms: 'rooms', connect: 'connect', cli: 'cli', settings: 'data' };
+const QHELP_FEAT = { home: 'train', plans: 'plans', library: 'library', stats: 'records', social: 'rooms', connect: 'connect', cli: 'cli', settings: 'data' };
 function qhelpPaint(page) {
   let k = QHELP_FEAT[page] || ''; if (!CLOUD_OK && /^(rooms|connect|cli)$/.test(k)) k = 'train';
   for (const a of document.querySelectorAll('#acctbar .qhelp, #acct-slot .qhelp')) { a.dataset.feat = k; a.hidden = !k; }
@@ -9836,7 +9867,7 @@ function cloudSoon(ms = 2000) { clearTimeout(cloud.pushT); cloud.pushT = setTime
 const cloudCanPaint = () => !modalStack.length && !document.body.classList.contains('in-train') && !/^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)
   && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
 /* 登入狀態有變之後：把跟它有關的畫面重畫一次 */
-function cloudPaint() { if ((aboutShown ? aboutShown !== aboutMode() : /^#\/(family|rooms|settings|stats)$|^#\/rooms\/|^#\/family\/join\/|^#\/(cli|connect)\b/.test(location.hash) || (/^(#\/?)?$/.test(location.hash) && cloud.state === 'in' && ((cloud.invites || []).length + (cloud.famIn || []).length > 0 || !!document.querySelector('#main .news-acts')))) && cloudCanPaint()) refresh(); }
+function cloudPaint() { if ((aboutShown ? aboutShown !== aboutMode() : /^#\/(social|family|rooms|settings|stats)$|^#\/rooms\/|^#\/family\/join\/|^#\/(cli|connect)\b/.test(location.hash) || (/^(#\/?)?$/.test(location.hash) && cloud.state === 'in' && ((cloud.invites || []).length + (cloud.famIn || []).length > 0 || !!document.querySelector('#main .news-acts')))) && cloudCanPaint()) refresh(); }
 /* 我看得到的人（自己排第一個）。連線的那一兩秒照上次的樣子列 */
 const cloudFolks = () => { const v = cloudView(); return v ? v.people || [] : []; };
 const cloudMe = () => cloud.user ? cloud.user.uid : cloud.seen ? cloud.seen.uid : null;
@@ -10204,7 +10235,7 @@ async function cloudSyncRun() {
     const wrote = await cloudPush();
     cloud.lastSync = nowISO(); cloud.err = null; cloud.tries = 0;
     if (changed) folderSoon();
-    if ((changed || wrote.profile) && cloudCanPaint() && (changed || /^#\/(family|rooms)$|^#\/rooms\//.test(location.hash))) refresh();
+    if ((changed || wrote.profile) && cloudCanPaint() && (changed || (SOCIAL_RE.test(location.hash) || /^#\/rooms\//.test(location.hash)))) refresh();
     cloudVideos();   // 影片的檔案本體在背景一段一段傳，不擋同步
   } catch (e) { console.error(e); cloud.err = e; cloudRetry(() => { cloudSync().catch(() => {}); }); }
   cloudSyncText();
@@ -10350,11 +10381,22 @@ async function videoDropHere(id) {
   S.videos.delete(id); await rawDel('videos', id); await rawDel('blobs', id).catch(() => {});
   const u = urlCache.get(id); if (u) { if (u.startsWith('blob:')) URL.revokeObjectURL(u); urlCache.delete(id); }
 }
+/* 最近一次運動做了什麼（家人、教室卡片上那一行）：最後一天的紀錄裡有做的動作名稱；那天沒有做課表、只有跑步等活動的話寫活動（家人看不到活動的話不寫） */
+function lastWorkout() {
+  const logs = [...S.logs.values()].filter(logHasWork), acts = (S.settings.famHide || []).includes('activities') ? [] : [...S.activities.values()].filter(a => a && isYmd(a.date));
+  const d = [...logs.map(l => l.date), ...acts.map(a => a.date)].sort().pop();
+  if (!d) return null;
+  const t = [];
+  for (const l of logs.filter(l => l.date === d)) for (const it of l.items) if (it.sets.length) { const n = String((S.exercises.get(it.exerciseId) || it).name || '').trim(); if (n && !t.includes(n)) t.push(n); }
+  for (const a of acts.filter(a => a.date === d)) { const n = actName(a); if (n && !t.includes(n)) t.push(n); }
+  return { d, t: t.slice(0, 12).map(n => n.slice(0, 40)) };
+}
 /* 自己那一份簡介：名字、最近哪幾天有運動（家人頁的卡片只讀這一份，不用把每個人的紀錄全部讀下來） */
 async function cloudProfile() {
   if (dbAcct.moving) return false;
   const { doc, setDoc, serverTimestamp } = cloud.fb, u = cloud.user;
   const mine = { name: cloud.name, email: (u.email || '').toLowerCase(), photo: u.photoURL || null };
+  if (cloud.sync) { mine.last = lastWorkout(); mine.famHide = FAM_HIDE.filter(k => (S.settings.famHide || []).includes(k)); }
   if (cloud.sync) mine.days = [...new Set([...[...S.logs.values()].filter(logHasWork).map(l => l.date), ...[...S.activities.values()].map(a => a && a.date).filter(isYmd)])].sort().slice(-200);   // 有做課表、或有其他運動的日子
   const at = cloud.people.find(p => p.uid === u.uid), cur = at && !at.fresh ? at : null;
   if (cur && Object.keys(mine).every(k => JSON.stringify(cur[k] === undefined ? null : cur[k]) === JSON.stringify(mine[k]))) { cloud.profiled = true; return false; }   // 跟雲端上的一樣：不用寫
@@ -10440,8 +10482,7 @@ function cloudTabs() {
     el.hidden = !CLOUD_OK;
     if (n) { el.dataset.n = n; el.setAttribute('aria-label', $t('{label}（{n} 個邀請）', { label, n })); } else { delete el.dataset.n; el.removeAttribute('aria-label'); }
   };
-  tab(q('family'), $t('家人'), v ? (v.famIn || []).length : 0);
-  tab(q('rooms'), $t('教室'), v ? (v.invites || []).length : 0);
+  tab(q('social'), $t('社群'), v ? (v.famIn || []).length + (v.invites || []).length : 0);
 }
 const roomRef = id => cloud.fb.doc(cloud.db, 'rooms', id);
 const roomCreate = (name, open, invited = []) => cloudWait(cloud.fb.addDoc(cloud.fb.collection(cloud.db, 'rooms'), { name, coach: cloud.user.uid, coachName: cloudMyName(), open: !!open, invited, members: [], _s: cloud.fb.serverTimestamp() }));
@@ -10456,14 +10497,14 @@ async function roomDo(fn, okMsg) {
   catch (e) {
     if (e && e.code === 'already-exists') {   // 雲端擋下重複的邀請（別的裝置或分頁剛剛送過）：說一聲，重讀一次讓「還沒接受」那一排出現
       toast($t('已經邀請過了'), 'err');
-      cloudPeople().then(() => { if (/^#\/(rooms|family)$|^#\/rooms\//.test(location.hash) && cloudCanPaint()) refresh(); }).catch(er => console.error(er));
+      cloudPeople().then(() => { if ((SOCIAL_RE.test(location.hash) || /^#\/rooms\//.test(location.hash)) && cloudCanPaint()) refresh(); }).catch(er => console.error(er));
       return false;
     }
     console.error(e);
     toast(e && e.code === 'permission-denied' ? $t('沒有權限') : $t('沒有成功，請再試一次'), 'err'); return false;
   }
   if (okMsg) toast(okMsg);
-  if (/^#\/(rooms|family)$|^#\/rooms\//.test(location.hash)) refresh();
+  if ((SOCIAL_RE.test(location.hash) || /^#\/rooms\//.test(location.hash))) refresh();
   return true;
 }
 /* ---------- 教練傳給學生的影片（D47） ----------
@@ -10841,7 +10882,7 @@ function watchStop() { watchers.on = false; clearTimeout(watchers.t); watchers.n
 function viewLive(root, stu) {
   if (cloudGate(root, true)) return;
   const room = coachRoomOf(stu), name = personName(stu) || $t('學生');
-  if (!room) { addKids(root, emptyState($t('看不到這個人的訓練'), null, [h('a', { class: 'btn btn-line btn-lg', href: '#/rooms' }, $t('回到教室'))])); return; }
+  if (!room) { addKids(root, emptyState($t('看不到這個人的訓練'), null, [h('a', { class: 'btn btn-line btn-lg', href: '#/social' }, $t('回到教室'))])); return; }
   let vidsAt = Date.now(), stop = false, said = 0, pollT = null, tickT = null, since = Date.now() - LIVE_FRESH - 600000, log = null, person = null, shown = '', elT = null, elBar = null, drawn = null;
   const box = h('div', { class: 'tr lv' });
   addKids(root, box);
@@ -11010,12 +11051,14 @@ async function cloudPeopleRun() {
 function famCard(p, meUid, act, extra) {
   const mon = mondayOf(new Date()), week = Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i))), today = ymd(), ym = today.slice(0, 7), WK = WK_SHORT;
   const days = new Set(p.days || []), n = week.filter(d => days.has(d)).length, last = [...days].sort().pop(), inMonth = [...days].filter(d => d.startsWith(ym)).length, me = p.uid === meUid;
+  const lastT = p.last && isYmd(p.last.d) && Array.isArray(p.last.t) && p.last.t.length > 0;   // 最近一次做了什麼（那個人自己的簡介寫的）
   return h('div', { class: 'card fam-card' },
     h('button', { class: 'fam-main', type: 'button', 'aria-label': $t('看{name}的紀錄', { name: p.name }), onclick: () => openPerson(p.uid) },
       h('div', { class: 'fam-top' }, h('strong', null, p.name, me ? h('span', { class: 'muted' }, $t('（我）')) : null), h('span', { class: 'fam-n' }, $t('這週 {n} 天', { n }))),
       h('div', { class: 'fam-week' }, week.map((d, i) => h('div', { class: 'fam-day' + (days.has(d) ? ' on' : '') + (d === today ? ' today' : '') }, h('span', null, WK[i]), h('i', null, days.has(d) ? icon('check', 15, 3.5) : null)))),
       extra || null,
-      h('div', { class: 'fam-foot' }, h('span', null, last ? $t('上次運動 {date}', { date: fmtDate(last) }) : $t('還沒有紀錄')), h('span', null, $t('這個月 {inMonth} 天', { inMonth })))),
+      lastT ? h('div', { class: 'fam-last' }, h('b', null, fmtDate(p.last.d)), h('span', null, p.last.t.slice(0, 3).join('・') + (p.last.t.length > 3 ? $t('…等 {n} 項', { n: p.last.t.length }) : ''))) : null,
+      h('div', { class: 'fam-foot' }, h('span', null, lastT && p.last.d === last ? '' : last ? $t('上次運動 {date}', { date: fmtDate(last) }) : $t('還沒有紀錄')), h('span', null, $t('這個月 {inMonth} 天', { inMonth })))),
     act || null);
 }
 /* 沒辦法列東西的時候（沒連上、沒登入）：畫出那個狀態，回傳 true */
@@ -11033,20 +11076,8 @@ function cloudGate(root, rooms) {
 }
 /* 教室：一個教室一張卡片（名稱、教練、幾位學生、這週誰有運動），點進去才是那個教室的人和設定 */
 const roomsNow = () => { const live = cloud.state === 'in' && cloud.member; if (live && Date.now() - cloud.peopleAt > 30000) { cloud.peopleAt = Date.now(); cloudPeople().then(() => { if (ROOMS_RE.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); } return live; };
-const ROOMS_RE = /^#\/rooms(\/[^/]+)?$/;
+const ROOMS_RE = /^#\/(social|family|rooms)$|^#\/rooms\/[^/]+$|^#\/family\/join\//;
 const byPersonName = (x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant');
-function viewRooms(root) {
-  const v = cloudView();
-  addKids(root, h('div', { class: 'page-head', style: 'align-items:center' }, h('div', null, h('h1', null, $t('教室'))), v ? B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew) : null));
-  if (cloudGate(root, true)) return;
-  const live = roomsNow(), meUid = cloudMe(), rooms = v.rooms || [], invites = v.invites || [], who = new Map((v.people || []).map(p => [p.uid, p]));
-  if (invites.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), invites.map(r => h('div', { class: 'set-line' },
-    h('div', null, h('div', { class: 'label', style: 'font-size:1.1rem' }, r.name), h('div', { class: 'muted small' }, $t('教練：{coachName}', { coachName: r.coachName }))),
-    h('div', { class: 'row' }, B('btn-primary', $t('加入'), () => roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))), B('btn-ghost', $t('不要'), () => roomDo(() => roomDecline(r))))))));
-  if (!rooms.length && !invites.length) addKids(root, h('p', { class: 'muted', role: 'status' }, $t('還沒有教室')));
-  if (rooms.length) addKids(root, h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))));
-  if (!live) for (const el of root.querySelectorAll('button, input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開（卡片是連結，照樣點得進去）
-}
 /* 一個教室的卡片：名稱、我是教練／教練是誰、幾位學生（教練另外看到還沒加入的）；看得到進度的話，列出看得到的人，這週有運動的是綠的 */
 function roomCard(r, meUid, who) {
   const mine = r.coach === meUid, mon = mondayOf(new Date()), week = Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i)));
@@ -11061,7 +11092,7 @@ function roomCard(r, meUid, who) {
 /* 點進去的一個教室：上面是名稱、教練、誰看得到進度和按鈕；下面是看得到的人（點了看那個人的紀錄）；教練另外有邀請 */
 function viewRoom(root, id) {
   const v = cloudView(), r = v && (v.rooms || []).find(x => x.id === id);
-  if (!r && cloud.state === 'in' && cloud.member && cloud.loaded) { location.replace('#/rooms'); return; }   // 已經退出、刪掉，或沒有這個教室：回到教室
+  if (!r && cloud.state === 'in' && cloud.member && cloud.loaded) { location.replace('#/social'); return; }   // 已經退出、刪掉，或沒有這個教室：回到教室
   const meUid = cloudMe(), mine = !!r && r.coach === meUid;
   addKids(root, h('div', { class: 'page-head room-head' }, h('div', null, h('h1', null, r ? r.name : $t('教室')),
     r ? h('div', { class: 'room-badges' }, h('span', { class: 'badge ' + (mine ? 'blue' : 'gray') }, mine ? $t('我是教練') : $t('教練：{coachName}', { coachName: r.coachName })),
@@ -11331,33 +11362,52 @@ async function famLinkLoad(id) {
   try { const sn = await cloudWait(cloud.fb.getDoc(cloud.fb.doc(cloud.db, 'faminv', id))); x = sn.exists() ? sn.data() : null; } catch (e) { console.error(e); bad = $t('讀不到這個邀請連結，請再試一次'); }
   if (famLink.id !== id || cloud.state !== 'in') return;
   if (!bad) bad = !x || typeof x.exp !== 'number' || x.exp <= Date.now() ? $t('這個邀請連結已經用過或過期了') : x.from === cloud.user.uid ? $t('這是你自己的邀請連結') : cloud.famPair.has(x.from) ? $t('你們已經是家人了') : null;
-  if (bad) { famLink.id = null; toast(bad, 'err', 6000); if (location.hash === '#/family/join/' + id) location.replace('#/family'); return; }
+  if (bad) { famLink.id = null; toast(bad, 'err', 6000); if (location.hash === '#/family/join/' + id) location.replace('#/social'); return; }
   famLink.x = { id, from: x.from, name: String(x.fromName || ''), email: String(x.fromEmail || ''), link: true };
   if (location.hash === '#/family/join/' + id && cloudCanPaint()) refresh();
 }
-function viewFamily(root, jid) {
+/* 社群：家人和教室放在同一頁。最上面是收到的邀請（家人的、教室的放在一起，每一列標是哪一種），下面先家人、再教室 */
+const SOCIAL_RE = /^#\/(?:social|family|rooms)$/;
+const socTag = (txt, cls) => h('span', { class: 'badge soc-tag ' + cls }, txt);
+const socHead = (ic, t, btn) => h('div', { class: 'page-head soc-head' }, h('h2', null, icon(ic, 26, 2.2), t), btn || null);
+function viewSocial(root, jid) {
   const live = cloud.state === 'in' && cloud.member, v = cloudView();
-  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('家人')))));
+  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('社群')))));
   if (cloudGate(root, true)) return;
   if (jid && (!live || famLink.id !== jid || !famLink.x)) {
     if (live && famLink.id !== jid) famLinkLoad(jid);
     addKids(root, h('p', { class: 'muted', role: 'status' }, $t('連線中…'))); return;
   }
-  if (live && Date.now() - cloud.peopleAt > 30000) { cloud.peopleAt = Date.now(); cloudPeople().then(() => { if (/^#\/family$/.test(location.hash) && cloudCanPaint()) refresh(); }).catch(e => console.error(e)); }
-  const meUid = cloudMe(), who = new Map((v.people || []).map(p => [p.uid, p])), byName = (x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant');
+  roomsNow();
+  const meUid = cloudMe(), who = new Map((v.people || []).map(p => [p.uid, p])), rooms = v.rooms || [];
+  const { inv, sec } = famPart(v, jid, live, meUid, who);
+  const rinv = (v.invites || []).map(r => h('div', { class: 'set-line' },
+    h('div', null, h('div', { class: 'soc-inv-n' }, h('div', { class: 'label', style: 'font-size:1.1rem' }, r.name), socTag($t('教室'), 'blue')), h('div', { class: 'muted small' }, $t('教練：{coachName}', { coachName: r.coachName }))),
+    h('div', { class: 'row' }, B('btn-primary', $t('加入'), () => roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))), B('btn-ghost', $t('不要'), () => roomDo(() => roomDecline(r))))));
+  if (inv.length || rinv.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), inv, rinv));
+  const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)),
+    rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有教室')));
+  if (rooms.some(r => r.coach === meUid)) addKids(root, rsec, sec); else addKids(root, sec, rsec);   // 自己開了教室（教練）：教室放前面
+  if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開（卡片照樣點得進去）
+}
+/* 社群頁的家人那一段：收到的邀請（放到最上面那張）、每一位家人的卡片（看紀錄、移除）、家人看得到什麼、加家人 */
+function famPart(v, jid, live, meUid, who) {
+  const byName = (x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant');
   const fams = (v.fams || []).map(x => who.get(x)).filter(Boolean).sort(byName);
   const received = [...(jid ? [famLink.x] : []), ...(v.famIn || [])], out = v.famOut || [];
-  const leave = () => { famLink.id = null; famLink.x = null; if (jid) location.replace('#/family'); };
+  const leave = () => { famLink.id = null; famLink.x = null; if (jid) location.replace('#/social'); };
   // 收到的邀請放最上面（要處理的事先看到），跟教室頁的「邀請」同一種卡片
-  if (received.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), received.map(x => h('div', { class: 'set-line' },
-    h('div', null, h('div', { class: 'label', style: 'font-size:1.1rem' }, x.name || x.email), x.email && x.name ? h('div', { class: 'muted small' }, x.email) : null),
+  const inv = received.map(x => h('div', { class: 'set-line' },
+    h('div', null, h('div', { class: 'soc-inv-n' }, h('div', { class: 'label', style: 'font-size:1.1rem' }, x.name || x.email), socTag($t('家人'), 'gray')), x.email && x.name ? h('div', { class: 'muted small' }, x.email) : null),
     h('div', { class: 'row' }, B('btn-primary', $t('接受'), async () => { if (await roomDo(() => famAccept(x), $t('已和{0}成為家人', { 0: x.name || x.email })) && x.link) leave(); }),
-      B('btn-ghost', $t('不要'), () => { if (x.link) leave(); else roomDo(() => famDecline(x)); }))))));
+      B('btn-ghost', $t('不要'), () => { if (x.link) leave(); else roomDo(() => famDecline(x)); }))));
   // 家人：我在最前面，再來是每一位家人；卡片下面是「移除」（家人不能指派課表，只有教練可以，在「教室」那一頁）
-  const sec = h('section', { class: 'room' }), me = who.get(meUid);
+  // 加家人跟開教室一樣：標題右邊一顆「＋ 邀請家人」，按了才出現 email 格子和「分享邀請連結」（頁面上不會只有一個 email 格子讓教練把學生填進來）
+  const openInv = () => { famInvOpen = true; invRow.hidden = false; inp.focus(); };
+  const sec = h('section', { class: 'soc-sec soc-fam room' }, socHead('family', $t('家人'), B('btn-primary btn-lg', $t('＋ 邀請家人'), openInv))), me = who.get(meUid);
   const remove = async p => { if (await confirmDialog({ title: $t('把{name}從家人移除？', { name: p.name }), message: $t('你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。'), okText: $t('移除'), danger: true })) roomDo(() => famRemove(p), $t('已把{name}從家人移除', { name: p.name })); };
-  if (fams.length) addKids(sec, h('div', { class: 'fam-grid' }, me ? famCard(me, meUid) : null, fams.map(p => famCard(p, meUid, h('div', { class: 'row' },
-    B('btn-ghost btn-sm', $t('移除'), () => remove(p)))))));
+  const acts = p => h('div', { class: 'soc-act' }, B('btn-line', $t('看紀錄'), () => openPerson(p.uid)), p.uid === meUid ? null : B('btn-line', $t('移除'), () => remove(p)));
+  if (fams.length) addKids(sec, h('div', { class: 'fam-grid' }, me ? famCard(me, meUid, acts(me)) : null, fams.map(p => famCard(p, meUid, acts(p)))));
   else addKids(sec, h('p', { class: 'muted', role: 'status' }, $t('還沒有家人')));
   // 加家人：跟教室頁的邀請列一樣（送出、還沒接受的放在上面，可以收回）
   const mine = (cloud.user && cloud.user.email || '').toLowerCase();
@@ -11382,12 +11432,26 @@ function viewFamily(root, jid) {
     try { id = await famLinkNew(); } catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); return; }
     openInviteShare({ title: $t('分享家人的邀請連結'), text: shareFamText(famLinkUrl(id)), subject: $t('邀請你當家人｜{SHARE_APP}', { SHARE_APP }), to: [], key: 'fam-link' });
   };
-  addKids(sec, h('div', { class: 'room-inv' },
+  const invRow = h('div', { class: 'row inv-row', hidden: !famInvOpen }, h('div', { class: 'grow' }, inp), invBtn, B('btn-line', $t('分享邀請連結'), share, { 'data-share': 'fam-link' }));
+  addKids(sec, fams.length || out.length ? famShareCard() : null, h('div', { class: 'room-inv' },   // 還沒有家人、也沒送出邀請：先不放，教室才排得進第一個畫面
     out.length ? h('div', { class: 'chips' }, out.map(x => h('span', { class: 'chip gray room-chip' }, h('span', null, $t('{to}・還沒接受', { to: x.to })),
       h('button', { class: 'chip-x', type: 'button', 'aria-label': $t('收回給 {to} 的邀請', { to: x.to }), onclick: () => roomDo(() => famDecline(x)) }, '✕')))) : null,
-    h('div', { class: 'row inv-row' }, h('div', { class: 'grow' }, inp), invBtn, B('btn-line', $t('分享邀請連結'), share, { 'data-share': 'fam-link' }))));
-  addKids(root, sec);
-  if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開
+    invRow));
+  return { inv, sec };
+}
+/* 家人看得到什麼：紀錄一定看得到；筆記、跑步等活動可以自己關掉（記在設定，也寫進自己的簡介 famHide，雲端照這個擋）；體重和影片家人本來就看不到 */
+let famInvOpen = false;   // 社群頁按過「＋ 邀請家人」：之後畫的時候 email 格子還開著
+const FAM_HIDE = ['notes', 'activities'];
+function famShareCard(inSet) {   // inSet：放在「設定」的帳號卡片裡（不再框一層）
+  const hide = new Set(S.settings.famHide || []);
+  const row = (label, key, fixed) => {
+    const cb = h('input', { type: 'checkbox' });
+    if (key) { cb.checked = !hide.has(key); cb.onchange = () => { if (cb.checked) hide.delete(key); else hide.add(key); S.settings.famHide = FAM_HIDE.filter(k => hide.has(k)); saveSettings(); cloudProfile().catch(e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); }); }; }
+    else { cb.checked = fixed; cb.disabled = true; }
+    return h('label', { class: 'set-line check' }, cb, h('span', null, label));
+  };
+  return h('div', { class: inSet ? 'soc-share in-set' : 'card soc-share' }, h('h3', null, $t('家人看得到')),
+    row($t('訓練紀錄'), null, true), row($t('筆記'), 'notes'), row($t('跑步、騎車等活動'), 'activities'), row($t('體重、體脂'), null, false), row($t('影片'), null, false));
 }
 /* =====================================================================
    影片筆記：每次錄影都保留成一個「版本」，其中一個標成「主要影片」
@@ -14410,7 +14474,7 @@ function homeNews() {
   return h('div', { class: 'news' },
     fam.map(x => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('family', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{0}邀請你當家人', { 0: x.name || x.email })), x.name && x.email ? h('small', null, x.email) : null),
       h('div', { class: 'row news-acts' }, B('btn-line', $t('不要'), async () => { if (await roomDo(() => famDecline(x))) refresh(); }),
-        B('btn-primary', $t('接受'), async () => { if (await roomDo(() => famAccept(x), $t('已和{0}成為家人', { 0: x.name || x.email }))) location.hash = '#/family'; })))),
+        B('btn-primary', $t('接受'), async () => { if (await roomDo(() => famAccept(x), $t('已和{0}成為家人', { 0: x.name || x.email }))) location.hash = '#/social'; })))),
     inv.map(r => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('rooms', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{coachName}邀請你加入「{name}」', { coachName: r.coachName, name: r.name }))),
       h('div', { class: 'row news-acts' }, B('btn-line', $t('不要'), async () => { if (await roomDo(() => roomDecline(r))) refresh(); }),
         B('btn-primary', $t('加入'), async () => { if (await roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))) location.hash = '#/rooms/' + encodeURIComponent(r.id); })))),
@@ -20076,6 +20140,7 @@ function viewSettings(root) {
       : !acct ? line(h('span', { role: 'status' }, cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入')), signNote(), off(B('btn-primary', $t('用 Google 帳號登入'), cloudSignIn)))
       : [line(acct.email, null, off(B('btn-line', $t('登出'), cloudSignOut))),
         acct.member ? line($t('家人看到的名字'), null, off(nameIn)) : null,
+        acct.member && live && ((cloud.fams || []).length || (cloud.famOut || []).length) ? famShareCard(true) : null,   // 跟社群頁那一張同一個設定（有家人或送出邀請才有）
         acct.member ? line($t('紀錄同步到雲端'), null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? $t('連線中…') + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
       ]));
     if (acct && acct.member && cloud.state !== 'fail') addKids(root, h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, $t('連接的 AI')), cloudLinkRows(line, off)));
@@ -20164,11 +20229,10 @@ const ROUTES = [
   [/^#\/stats$/, 'stats', viewStats, $t('紀錄')],
   [/^#\/game$/, 'game', viewGame, $t('遊戲')],
   [/^#\/game\/([a-z]+)(?:\/([a-z]+))?$/, 'game', viewGamePlay, $t('遊戲')],
-  [/^#\/family$/, 'family', viewFamily, $t('家人')],
-  [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'family', viewFamily, $t('家人')],
-  [/^#\/rooms$/, 'rooms', viewRooms, $t('教室')],
-  [/^#\/rooms\/([^/]+)$/, 'rooms', viewRoom, $t('教室')],
-  [/^#\/live\/([A-Za-z0-9_-]{1,64})$/, 'rooms', viewLive, $t('即時看')],
+  [SOCIAL_RE, 'social', viewSocial, $t('社群')],
+  [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'social', viewSocial, $t('社群')],
+  [/^#\/rooms\/([^/]+)$/, 'social', viewRoom, $t('教室')],
+  [/^#\/live\/([A-Za-z0-9_-]{1,64})$/, 'social', viewLive, $t('即時看')],
   [/^#\/cli(\?.*)?$/, 'cli', viewCli, $t('指令列登入')],
   [/^#\/connect(\?.*)?$/, 'connect', viewConnect, $t('連接 AI')],
   [/^#\/about$/, 'about', viewAbout, $t('說明')],
