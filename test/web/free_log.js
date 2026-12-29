@@ -15,6 +15,12 @@ const HELP = () => {
   window.__it = () => { const l = __log(); return l ? l.items[l.cursor] : null; };
   window.__pose = null; window.__calls = 0;
   window.__end = async () => { q('#main .tr-back').click(); await __t.until(() => __t.modal(), 3000); await __t.click('結束這次訓練', __t.modal()); await __t.frames(2); };
+  /* 「全部動作」那個視窗：每一列寫什麼、有什麼按鈕 */
+  window.__menu = async () => { q('#main .fr-top .tr-prog .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2); const m = __t.modal();
+    return { all: m.textContent, rows: [...m.querySelectorAll('.fin-row')].map(x => [x.querySelector('strong').textContent, x.querySelector('.badge') ? x.querySelector('.badge').textContent : null, x.querySelector('.muted') ? x.querySelector('.muted').textContent : null, [...x.querySelectorAll('.btn')].map(b => b.textContent.trim()).join()]) }; };
+  /* 最上面那一行：兩顆按鈕的寬和高低、中間的字 */
+  window.__top = () => { const a = [...document.querySelectorAll('#main .fr-top .btn')].map(b => b.getBoundingClientRect()), l = q('#main .fr-top .tr-prog > b'), r = l && l.getBoundingClientRect();
+    return { n: a.length, dw: Math.abs(a[0].width - a[1].width), dy: Math.abs(a[0].top - a[1].top), mid: r ? r.left >= a[0].right && r.right <= a[1].left && r.top < a[0].bottom && r.bottom > a[0].top : null, cut: [...document.querySelectorAll('#main .fr-top .btn')].some(b => b.scrollWidth > b.clientWidth + 1), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   window.__poseStub = { detect: () => { window.__calls++; return window.__pose; } };
   /* 做出一個人（跟 auto_count.js 一樣）：kind 那個關節彎成 deg 度；深蹲、硬舉是站著的，伏地挺身是橫的 */
   window.__body = (kind, deg, ar) => {
@@ -169,6 +175,9 @@ const HELP = () => {
   // ---------- 4. 換下一個動作、做完才挑 ----------
   r = await ev(async () => { window.__pose = __body('squat', 170); await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1 && document.querySelector('#main .ac-view'), 6000); await __t.frames(2); return __tr(); });
   check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && !r.top && r.phase === 'set' && r.unnamed === 1 && r.kicker === '第 2 個動作', r);
+  r = await ev(async () => { const m = await __menu(); __t.modal().querySelector('.modal-x').click(); await __t.frames(2); return { m, first: __log().items[0].name, ...__tr() }; });
+  check('P1b "全部動作" lists what was done and the exercise being done now as "第 2 個動作" (not "未辨識的動作 1", no "0 組 × 0 下") with a "選動作" button; closing it leaves the set running and unnamed',
+    JSON.stringify(r.m.rows.map(x => [x[0], x[1], x[3]])) === JSON.stringify([['1. ' + r.first, null, ''], ['第 2 個動作', '現在在這裡', '選動作']]) && /^做了 4 組/.test(r.m.rows[0][2]) && r.m.rows[1][2] === null && !/未辨識|0 組/.test(r.m.all) && r.phase === 'set' && r.unnamed === 1, r);
   r = await ev(async () => {
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
     document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
@@ -248,6 +257,35 @@ const HELP = () => {
   check('E3 the picker takes a typed name: an exercise already in my list by that exact name has no extra row; a new name is the first row "用這個名稱", Enter adds it to my exercises and names this exercise',
     r.same && !r.same[0] && r.own && r.own[0] && r.own[1] === '阿嬤的毛巾操' && r.own[2] === '用這個名稱' && r.added === 1 && r.name === '阿嬤的毛巾操' && r.ex && r.ex[0] === '阿嬤的毛巾操' && r.ex[2] && !r.modal && r.nm === '阿嬤的毛巾操', r);
   await ev(async () => { const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); });
+
+  // 做到一半先選是哪個動作（全部動作 → 選動作）：同一組接著做，鏡頭和錄影不斷，只數選的那一種；做完影片存在那個動作
+  r = await ev(async () => {
+    window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .sw-rec.live'), 8000); await __ready(); await __play('squat', __reps(1));
+    const at = __it().setStartedAt, before = __tr(); await __menu(); [...__t.modal().querySelectorAll('.fin-row .btn')].pop().click(); await __t.sleep(300); const m = __t.modal(), title = m.querySelector('.modal-head h2').textContent;
+    const inp = m.querySelector('input[type=search]'); inp.value = '伏地挺身'; inp.dispatchEvent(new Event('input')); await __t.frames(2); const pick = [...m.querySelectorAll('.pick-it')].find(b => !b.classList.contains('pick-new') && /伏地挺身/.test(b.textContent)), want = pick.querySelector('b').textContent; pick.click();
+    await __t.until(() => !__it().unnamed && !__t.modal(), 3000); await __t.sleep(400); const mid = { ...__tr(), same: __it().setStartedAt === at };
+    await __play('squat', __reps(2)); const sq = __tr().n; await __play('pushup', [170, 170, ...__reps(3)]); const pu = __tr().n;
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3);
+    const v = S.videos.get(__it().sets[0].videoId), end = __tr(), l = __log(), o = { before, title, want, mid, sq, pu, end, vid: v ? v.exerciseId === __it().exerciseId : null, menu: (await __menu()).rows };
+    __t.modal().querySelector('.modal-x').click(); await __t.frames(2); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return o;
+  });
+  check('E3b choosing the exercise during the set ("全部動作" → "選動作"): the same set goes on with the camera and the recording, the name appears on the screen, only that exercise is counted from then on, and the recording is saved on it',
+    r.before.unnamed === 1 && r.title === '這一組是哪個動作' && r.mid.same && r.mid.phase === 'set' && r.mid.name === r.want && r.mid.kicker === r.want && r.mid.top === '第 1 個動作' && r.mid.view && r.mid.badge && r.sq === r.mid.n && Number(r.pu) - Number(r.sq) === 3 && r.end.phase === 'rest' && r.end.nm === r.want && r.vid === true && r.menu.length === 1 && r.menu[0][0] === '1. ' + r.want && r.menu[0][3] === '', r);
+
+  // 最上面一行：「暫停或結束｜第 1 個動作｜全部動作」，兩顆一樣寬、同一排，字沒有被切掉（做的時候、休息的時候）
+  {
+    const o = {};
+    for (const [w, hh] of [[390, 844], [1280, 800]]) {
+      await p.size(w, hh);
+      o[w] = await ev(async () => { window.__pose = __body('squat', 170); startFree(); await __t.until(() => document.querySelector('#main .ac-view'), 8000); await __ready(); await __t.frames(2); const set = __top(); await __play('squat', [170, 170, ...__reps(2)]);
+        document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => !__it().unnamed, 3000).catch(() => {}); await __t.frames(3); const rest = __top();
+        document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __t.frames(3); const again = __top();
+        document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); S.logs.delete(l.id); return { set, rest, again }; });
+    }
+    const good = (x, mid) => x.n === 2 && x.dw <= 1 && x.dy <= 1 && x.mid === mid && !x.cut && x.over === 0;
+    check('E3c the top row is one line on a phone and on a laptop: "暫停或結束" and "全部動作" the same width, the exercise number between them (not while the name is still open: it is in large type below), nothing cut off',
+      [390, 1280].every(w => good(o[w].set, null) && good(o[w].rest, true) && good(o[w].again, true)), o);
+  }
 
   // 筆電（1280×800）：休息畫面多了評分的時候，名稱不會被擠到畫面外面，大按鈕也看得到
   await p.size(1280, 800);

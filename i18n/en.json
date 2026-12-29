@@ -1982,7 +1982,7 @@
  "直接開始": "Just start",
  "不照課表，直接開始": "Skip the plan, just start",
  "第 {0} 個動作": "Exercise {0}",
- "這一組是哪個動作": "Which exercise was this set?",
+ "這一組是哪個動作": "Which exercise is this set?",
  "再做一組": "Another set",
  "再一組{name}": "Another set of {name}",
  "換下一個動作": "Next exercise",
@@ -2355,5 +2355,6 @@
  "{name} {n} 組": "{name} {n} sets",
  "暫停或結束": "Pause or end",
  "{name}，{i}，看這一天的紀錄": "{name}, {i}, see this day's record",
- "今天練過的學生": "Trained today"
+ "今天練過的學生": "Trained today",
+ "選動作": "Choose"
 }
