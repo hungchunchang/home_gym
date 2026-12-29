@@ -34,12 +34,13 @@ const FAM = () => {
       rooms: [...document.querySelectorAll('#tabs [data-tab="social"]')].map(t => t.dataset.n || '').join() };
   };
   window.__see = async uid => { const r = await __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', uid))), l = await __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', uid, 'logs'))); return r + '/' + l; };
-  window.__email = async e => { const i = document.querySelector('.room-inv input'); i.value = e; await __t.click('邀請家人'); await __t.quiet(); return __t.lastToast(); };
+  window.__famOpen = async () => { if (document.querySelector('.room-inv .inv-row').hidden) { await __t.click('＋ 邀請家人'); await __t.frames(); } };
+  window.__email = async e => { await __famOpen(); const i = document.querySelector('.room-inv input'); i.value = e; await __t.click('邀請'); await __t.quiet(); return __t.lastToast(); };
   /* 版面量一量：超出畫面多少、每一塊有沒有超出 #main、卡片是不是一樣寬 */
   window.__lay = (sel = '#main') => {
     const main = document.querySelector('#main').getBoundingClientRect(), out = el => { const r = el.getBoundingClientRect(); return r.left < main.left - 1 || r.right > main.right + 1; };
     const root = document.querySelector(sel) || document.querySelector('#main');
-    const els = [...root.querySelectorAll('.card, .fam-card, .room-inv, .room-inv .row > *, .chip, .rwho-g, .rwho-b, .rwho-l, .fam-card button, .set-line button')];
+    const els = [...root.querySelectorAll('.card, .fam-card, .room-inv, .room-inv .row > *, .chip, .rwho-g, .rwho-b, .rwho-l, .fam-card button, .set-line button')].filter(el => el.getClientRects().length);
     const cards = [...document.querySelectorAll('.fam-card')].map(c => Math.round(c.getBoundingClientRect().width));
     return { over: __t.overflow(), outside: els.filter(out).map(e => e.className + ':' + e.textContent.slice(0, 20)), cards, sameW: cards.every(w => w === cards[0]),
       clipped: [...root.querySelectorAll('button')].filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) };
@@ -64,7 +65,7 @@ const FAM = () => {
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   a = await A.ev(() => __fam());
   check('F1 signed in with no family: "no family yet" (no "family can see" card yet; family comes before classrooms when I coach none), then the email box with "invite" and "share an invite link"; no cards, no invitations; no family list was created',
-    a.tab && a.status === '還沒有家人' && !a.share && a.order === 'fam,rooms' && a.cards.length === 0 && a.invites.length === 0 && a.row === '邀請家人|分享邀請連結' && a.ph === 'Google 帳號的 email' && (await admin('family/main')).length === 0, a);
+    a.tab && a.status === '還沒有家人' && !a.share && a.order === 'fam,rooms' && a.cards.length === 0 && a.invites.length === 0 && a.row === '邀請|分享邀請連結' && a.ph === 'Google 帳號的 email' && (await admin('family/main')).length === 0, a);
   for (const [w, h] of [[1728, 1000], [390, 844]]) { await A.size(w, h); await A.ev(() => __fam()); const l = await A.ev(() => __lay()); check(`F1b empty page at ${w}: nothing sticks out`, l.over === 0 && !l.outside.length && !l.clipped.length, l); await A.shot(path.join(OUT, `family-empty-${w}.png`)); }
   await A.size(1728, 1000);
 
@@ -77,7 +78,7 @@ const FAM = () => {
     && inv.length === 1 && inv[0].to === 'mom@example.com' && inv[0].from === 'a1' && inv[0].fromName === '小安' && inv[0].fromEmail === 'an@example.com' && !('exp' in inv[0]), { t, a, inv });
   t = await A.ev(async () => { await __email('ken@example.com'); const before = document.querySelectorAll('.room-chip').length; [...document.querySelectorAll('.room-chip')].find(c => /ken@/.test(c.textContent)).querySelector('button').click(); await __t.quiet(); return { before, after: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent), toast: __t.lastToast() }; });
   check('F2b ✕ takes an invitation back', t.before === 2 && eq(t.after, ['mom@example.com・還沒接受']) && (await admin('faminv')).length === 1, t);
-  t = await A.ev(async () => { window.__toasts = []; const i = document.querySelector('.room-inv input'), btn = [...document.querySelectorAll('.room-inv .row button')].find(b => b.textContent === '邀請家人');
+  t = await A.ev(async () => { window.__toasts = []; await __famOpen(); const i = document.querySelector('.room-inv input'), btn = [...document.querySelectorAll('.room-inv .row button')].find(b => b.textContent === '邀請');
     i.value = 'twice@example.com'; btn.click(); const off = btn.disabled && i.disabled; btn.click(); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await __t.quiet();
     return { off, toasts: window.__toasts.slice(), chips: [...document.querySelectorAll('.room-chip')].map(c => c.querySelector('span').textContent) }; });
   const twice = (await admin('faminv')).filter(d => d.data.to === 'twice@example.com');

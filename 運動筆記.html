@@ -2059,6 +2059,7 @@ body.in-game { overflow: hidden; }
 .soc-sec { margin-top: 2rem; }
 .page-head + .soc-sec { margin-top: 0; }
 .soc-head { align-items: center; margin-bottom: .9rem; }
+.soc-head .btn { min-width: 12rem; }
 .soc-head h2 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.5rem; font-weight: 800; }
 .soc-inv-n { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .fam-last { display: flex; gap: .6rem; align-items: baseline; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .98rem; }
@@ -3207,6 +3208,7 @@ en: {
 "還沒有教室": "No classes yet",
 "接受": "Accept",
 "已和{0}成為家人": "You and {0} are now family",
+"＋ 邀請家人": "＋ Invite family",
 "把{name}從家人移除？": "Remove {name} from your family?",
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "You won't see each other's records any more. Both of your own records and plans are kept.",
 "已把{name}從家人移除": "Removed {name} from your family",
@@ -3215,12 +3217,11 @@ en: {
 "要邀請的家人的 email": "Email of the family member to invite",
 "已經是家人了": "Already family",
 "最多同時邀請 30 個人": "You can invite up to 30 people at a time",
-"邀請家人": "Invite family",
 "分享家人的邀請連結": "Share the family invitation link",
 "邀請你當家人｜{SHARE_APP}": "Invitation to be family | {SHARE_APP}",
+"分享邀請連結": "Share the invitation link",
 "{to}・還沒接受": "{to} · hasn't accepted yet",
 "收回給 {to} 的邀請": "Withdraw the invitation to {to}",
-"分享邀請連結": "Share the invitation link",
 "家人看得到": "Family can see",
 "訓練紀錄": "Workouts",
 "跑步、騎車等活動": "Runs, rides & other activities",
@@ -5560,6 +5561,7 @@ ja: {
 "還沒有教室": "まだ教室がありません",
 "接受": "受ける",
 "已和{0}成為家人": "{0}と家族になりました",
+"＋ 邀請家人": "＋ 家族を招待",
 "把{name}從家人移除？": "{name}を家族から外しますか？",
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "お互いの記録が見られなくなります。二人それぞれの記録とメニューはそのまま残ります。",
 "已把{name}從家人移除": "{name}を家族から外しました",
@@ -5568,12 +5570,11 @@ ja: {
 "要邀請的家人的 email": "招待する家族のメールアドレス",
 "已經是家人了": "すでに家族です",
 "最多同時邀請 30 個人": "同時に招待できるのは 30 人までです",
-"邀請家人": "家族を招待",
 "分享家人的邀請連結": "家族の招待リンクを共有",
 "邀請你當家人｜{SHARE_APP}": "家族への招待｜{SHARE_APP}",
+"分享邀請連結": "招待リンクを共有",
 "{to}・還沒接受": "{to}・まだ受けていません",
 "收回給 {to} 的邀請": "{to} への招待を取り消す",
-"分享邀請連結": "招待リンクを共有",
 "家人看得到": "家族に見せるもの",
 "訓練紀錄": "トレーニング記録",
 "跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
@@ -11395,7 +11396,9 @@ function famPart(v, jid, live, meUid, who) {
     h('div', { class: 'row' }, B('btn-primary', $t('接受'), async () => { if (await roomDo(() => famAccept(x), $t('已和{0}成為家人', { 0: x.name || x.email })) && x.link) leave(); }),
       B('btn-ghost', $t('不要'), () => { if (x.link) leave(); else roomDo(() => famDecline(x)); }))));
   // 家人：我在最前面，再來是每一位家人；卡片下面是「移除」（家人不能指派課表，只有教練可以，在「教室」那一頁）
-  const sec = h('section', { class: 'soc-sec soc-fam room' }, socHead('family', $t('家人'))), me = who.get(meUid);
+  // 加家人跟開教室一樣：標題右邊一顆「＋ 邀請家人」，按了才出現 email 格子和「分享邀請連結」（頁面上不會只有一個 email 格子讓教練把學生填進來）
+  const openInv = () => { famInvOpen = true; invRow.hidden = false; inp.focus(); };
+  const sec = h('section', { class: 'soc-sec soc-fam room' }, socHead('family', $t('家人'), B('btn-primary btn-lg', $t('＋ 邀請家人'), openInv))), me = who.get(meUid);
   const remove = async p => { if (await confirmDialog({ title: $t('把{name}從家人移除？', { name: p.name }), message: $t('你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。'), okText: $t('移除'), danger: true })) roomDo(() => famRemove(p), $t('已把{name}從家人移除', { name: p.name })); };
   const acts = p => h('div', { class: 'soc-act' }, B('btn-line', $t('看紀錄'), () => openPerson(p.uid)), p.uid === meUid ? null : B('btn-line', $t('移除'), () => remove(p)));
   if (fams.length) addKids(sec, h('div', { class: 'fam-grid' }, me ? famCard(me, meUid, acts(me)) : null, fams.map(p => famCard(p, meUid, acts(p)))));
@@ -11417,19 +11420,21 @@ function famPart(v, jid, live, meUid, who) {
     finally { famSending.delete(e); if (invBtn.isConnected) { invBtn.disabled = false; inp.disabled = false; } }
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
-  const invBtn = B('btn-line', $t('邀請家人'), add);
+  const invBtn = B('btn-line', $t('邀請'), add);
   const share = async () => {
     let id;
     try { id = await famLinkNew(); } catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); return; }
     openInviteShare({ title: $t('分享家人的邀請連結'), text: shareFamText(famLinkUrl(id)), subject: $t('邀請你當家人｜{SHARE_APP}', { SHARE_APP }), to: [], key: 'fam-link' });
   };
+  const invRow = h('div', { class: 'row inv-row', hidden: !famInvOpen }, h('div', { class: 'grow' }, inp), invBtn, B('btn-line', $t('分享邀請連結'), share, { 'data-share': 'fam-link' }));
   addKids(sec, fams.length || out.length ? famShareCard() : null, h('div', { class: 'room-inv' },   // 還沒有家人、也沒送出邀請：先不放，教室才排得進第一個畫面
     out.length ? h('div', { class: 'chips' }, out.map(x => h('span', { class: 'chip gray room-chip' }, h('span', null, $t('{to}・還沒接受', { to: x.to })),
       h('button', { class: 'chip-x', type: 'button', 'aria-label': $t('收回給 {to} 的邀請', { to: x.to }), onclick: () => roomDo(() => famDecline(x)) }, '✕')))) : null,
-    h('div', { class: 'row inv-row' }, h('div', { class: 'grow' }, inp), invBtn, B('btn-line', $t('分享邀請連結'), share, { 'data-share': 'fam-link' }))));
+    invRow));
   return { inv, sec };
 }
 /* 家人看得到什麼：紀錄一定看得到；筆記、跑步等活動可以自己關掉（記在設定，也寫進自己的簡介 famHide，雲端照這個擋）；體重和影片家人本來就看不到 */
+let famInvOpen = false;   // 社群頁按過「＋ 邀請家人」：之後畫的時候 email 格子還開著
 const FAM_HIDE = ['notes', 'activities'];
 function famShareCard(inSet) {   // inSet：放在「設定」的帳號卡片裡（不再框一層）
   const hide = new Set(S.settings.famHide || []);

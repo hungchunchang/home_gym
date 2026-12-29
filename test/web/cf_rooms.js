@@ -62,7 +62,7 @@ const HELP = () => {
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   const uidA = await A.ev(() => cloud.user.uid);
   a = await A.ev(() => __rooms());
-  check('R1a signed in with no classroom yet: says so (no family either), offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有家人|還沒有教室' && a.headBtn === '＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
+  check('R1a signed in with no classroom yet: says so (no family either), offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有家人|還沒有教室' && a.headBtn === '＋ 邀請家人|＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
 
   // ---------- R2 開教室、邀請 ----------
   let m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, text: md.querySelector('.modal-body').textContent, btns: [...md.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), open: md.querySelector('input[type=checkbox]').checked, fields: [...md.querySelectorAll('.field')].map(f => f.querySelector('label').textContent + ':' + f.querySelector('input').type + ':' + f.querySelector('input').placeholder).join('|') };
