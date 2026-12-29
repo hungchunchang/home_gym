@@ -209,6 +209,8 @@ const FAM = () => {
   const seen = await A.ev(async () => { cloud.cache.clear(); const r = await __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', 'b1', 'notes'))); const p = await cloudPerson('b1'); return r + '/' + p.notes.size; });
   check('F9b "family can see": records always (fixed), notes and activities on by default, weight and video off (fixed); turning notes off is saved to my profile and family then reads no notes (without an error)',
     eq(t.rows, ['訓練紀錄:1x', '筆記:1', '跑步、騎車等活動:1', '體重、體脂:0x', '影片:0x']) && eq(t.set, ['notes']) && eq(hid, ['notes']) && seen === 'allowed/0', { t, hid, seen });
+  const inSet = await B.ev(async () => { location.hash = '#/settings'; await __t.quiet(); const c = document.querySelector('#main .soc-share.in-set'); const out = c ? [...c.querySelectorAll('label')].map(l => l.textContent + ':' + (l.querySelector('input').checked ? 1 : 0)) : null; location.hash = '#/social'; await __t.quiet(); return out; });
+  check('F9c the same "family can see" is also in settings, in the account card under the name, showing the same choice', eq(inSet, ['訓練紀錄:1', '筆記:0', '跑步、騎車等活動:1', '體重、體脂:0', '影片:0']), inSet);
   await B.ev(async () => { [...document.querySelectorAll('.soc-share label')].find(l => l.textContent === '筆記').querySelector('input').click(); await __t.until(() => !(cloud.people.find(p => p.uid === cloud.user.uid).famHide || []).includes('notes')); await __t.quiet(); });
 
   // ---------- F10 移除：網頁自己的確認視窗；兩邊馬上看不到 ----------

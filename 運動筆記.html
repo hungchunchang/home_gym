@@ -2068,6 +2068,7 @@ body.in-game { overflow: hidden; }
 .soc-act .btn { width: 100%; }
 .soc-share { margin-top: 1rem; }
 .soc-share h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.soc-share.in-set { margin-top: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
 .soc-share .check { justify-content: flex-start; gap: .8rem; flex-wrap: nowrap; padding: .65rem 0; cursor: pointer; }
 .soc-share .check input:disabled { cursor: default; }
 .soc-share .check input:disabled + span { color: var(--ink-2); }
@@ -11430,7 +11431,7 @@ function famPart(v, jid, live, meUid, who) {
 }
 /* 家人看得到什麼：紀錄一定看得到；筆記、跑步等活動可以自己關掉（記在設定，也寫進自己的簡介 famHide，雲端照這個擋）；體重和影片家人本來就看不到 */
 const FAM_HIDE = ['notes', 'activities'];
-function famShareCard() {
+function famShareCard(inSet) {   // inSet：放在「設定」的帳號卡片裡（不再框一層）
   const hide = new Set(S.settings.famHide || []);
   const row = (label, key, fixed) => {
     const cb = h('input', { type: 'checkbox' });
@@ -11438,7 +11439,7 @@ function famShareCard() {
     else { cb.checked = fixed; cb.disabled = true; }
     return h('label', { class: 'set-line check' }, cb, h('span', null, label));
   };
-  return h('div', { class: 'card soc-share' }, h('h3', null, $t('家人看得到')),
+  return h('div', { class: inSet ? 'soc-share in-set' : 'card soc-share' }, h('h3', null, $t('家人看得到')),
     row($t('訓練紀錄'), null, true), row($t('筆記'), 'notes'), row($t('跑步、騎車等活動'), 'activities'), row($t('體重、體脂'), null, false), row($t('影片'), null, false));
 }
 /* =====================================================================
@@ -20127,6 +20128,7 @@ function viewSettings(root) {
       : !acct ? line(h('span', { role: 'status' }, cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入')), signNote(), off(B('btn-primary', $t('用 Google 帳號登入'), cloudSignIn)))
       : [line(acct.email, null, off(B('btn-line', $t('登出'), cloudSignOut))),
         acct.member ? line($t('家人看到的名字'), null, off(nameIn)) : null,
+        acct.member && live && ((cloud.fams || []).length || (cloud.famOut || []).length) ? famShareCard(true) : null,   // 跟社群頁那一張同一個設定（有家人或送出邀請才有）
         acct.member ? line($t('紀錄同步到雲端'), null, h('span', { class: 'muted', id: 'cloud-sync', role: 'status', style: 'white-space:pre-line' }, !live ? $t('連線中…') + (S.videos.size ? '\n\u00a0' : '') : cloudSyncLabel())) : null,
       ]));
     if (acct && acct.member && cloud.state !== 'fail') addKids(root, h('div', { class: 'card sec ai-set', id: 'ai-card' }, h('h2', null, $t('連接的 AI')), cloudLinkRows(line, off)));
