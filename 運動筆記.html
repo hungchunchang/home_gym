@@ -20680,7 +20680,7 @@ function fitPanels() {
   const wide = matchMedia('(min-width: 1180px)').matches, pad = parseFloat(getComputedStyle($('#main')).paddingBottom) || 0;
   for (const p of document.querySelectorAll('.rsplit > .rpanel')) {
     let top = p.parentElement.getBoundingClientRect().top + window.scrollY;
-    if (top > window.innerHeight * .6) top = 16;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
+    if (top > window.innerHeight * .6 && document.querySelector('.rbody > .me-best')) top = 16;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
     p.style.height = wide ? Math.max(Math.min(560, window.innerHeight - 40), window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
   }
 }
