@@ -69,13 +69,13 @@ export const kept = days => Math.pow(KEEP_WEEK, Math.max(0, days) / 7);
  *   infoOf (那一筆的動作) → { group（算同一個動作的鑰匙）, name, lift（bench／legpress／squat／deadlift，沒有就不給）, parts: [[部位, 比重 0–1], …] }，不算的回 null
  *   sex 'f'／'m'、birth 出生年、kgAt(日期) → 體重；少一樣就都跟自己比
  *   today 'YYYY-MM-DD'：算到哪一天（沒給就是最後一筆紀錄那天，也就是不算最後一次之後停了多久）
- * 回傳 { leg, chest, back, arm }，每一個是 { score, level, top, rest }；rest 是這個部位到 today 已經幾天沒練（沒練過是 null）；
+ * 回傳 { leg, chest, back, arm }，每一個是 { score, level, peak, top, rest }；peak 是沒有消風的話會是幾分（比 score 大就是消風了）；rest 是這個部位到 today 已經幾天沒練（沒練過是 null）；
  *   top 是撐起這個分數的那個動作：
  *   { name, group, kind（weight／reps／time）, value（現在大約：推估最大公斤、下數、秒數，停練掉的已經扣掉）, best（這個動作做到過最多的；比 value 大就是消風了）,
  *     first, date, norm（第 2 級起的公斤數，跟自己比的是 null）, w }；還沒有紀錄是 null
  */
 export function strength({ logs, infoOf, sex, birth, kgAt, today }) {
-  const out = Object.fromEntries(PARTS.map(p => [p, { score: 1, level: 1, top: null, rest: null }])), seen = new Map(), peak = new Map(), recs = [], days = Object.fromEntries(PARTS.map(p => [p, new Set()]));
+  const out = Object.fromEntries(PARTS.map(p => [p, { score: 1, level: 1, peak: 1, top: null, rest: null }])), seen = new Map(), peak = new Map(), recs = [], days = Object.fromEntries(PARTS.map(p => [p, new Set()]));
   const list = [...logs].filter(l => l && l.status === 'done' && Array.isArray(l.items) && /^\d{4}-\d\d-\d\d/.test(l.date || '')).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.startedAt || '') < String(b.startedAt || '') ? -1 : 1));
   for (const l of list) for (const it of l.items) {
     if (!it || it.unnamed || it.skipped || !Array.isArray(it.sets) || !it.sets.length) continue;
@@ -105,9 +105,9 @@ export function strength({ logs, infoOf, sex, birth, kgAt, today }) {
     if (dayNo(r.date) > end) continue;
     for (const [part, w] of r.info.parts) {
       const k = kept(idle(part, dayNo(r.date))), now = Math.max(Math.min(r.first, r.v), r.v * k);
-      let score = selfScore(now, r.first), norm = null, value = now;
-      if (r.lv) { const s = scoreOf(r.raw * (now / r.v) / r.kg, r.lv); if (s >= score) { score = s; norm = r.lv.map(x => x * r.kg); value = r.raw * (now / r.v); } }
-      const sc = 1 + (score - 1) * w, o = out[part];
+      let score = selfScore(now, r.first), norm = null, value = now, full = selfScore(r.v, r.first);
+      if (r.lv) { const s = scoreOf(r.raw * (now / r.v) / r.kg, r.lv); if (s >= score) { score = s; norm = r.lv.map(x => x * r.kg); value = r.raw * (now / r.v); } full = Math.max(full, scoreOf(r.raw / r.kg, r.lv)); }
+      const sc = 1 + (score - 1) * w, o = out[part]; o.peak = Math.max(o.peak, 1 + (full - 1) * w);
       if (!o.top || sc > o.score || (sc === o.score && w > o.top.w)) Object.assign(o, { score: sc, level: Math.floor(sc + 1e-9), top: { name: r.info.name, group: r.info.group, kind: r.kind, value, best: Math.max(value, norm ? peak.get(r.id) : r.v), first: r.first, date: r.date, norm, w } });
     }
   }

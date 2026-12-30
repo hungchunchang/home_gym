@@ -6,7 +6,7 @@
 import { fail, docId, autoId } from './store.mjs';
 import { loadPeople, findPerson, findRoom } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
-import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, planMark, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
+import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, recordLogWrites, planToJson, planMark, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf, customOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
@@ -232,6 +232,28 @@ const outline = plan => ({ id: plan.id, title: plan.title, weekOf: plan.weekOf, 
 const logWrites = (me, list) => list.flatMap(l => [{ set: `users/${me}/logs/${docId(l.id)}`, data: doc(l), serverTime: ['_s'] }, { delete: `users/${me}/gone/logs_${docId(l.id)}` }]);
 
 /* ---------- 寫：新增課表、指派、補記 ---------- */
+/** 動作庫要寫的東西：新建的、補上內容的、多了其他名稱或 key 的動作（新增課表、匯入紀錄共用）。
+    ex 是 loadStore 讀到的那一份、names 是 resolvePlanExercises 的結果、w 是 planWrites 的結果。touched：動作的 id → 要寫的那一份 */
+function libWrites(me, ex, exMap, names, w) {
+  const touched = new Map([...w.exercisesNew, ...w.exercisesChanged].map(e => [e.id, e]));
+  for (const [id, more] of names.aliases) {   // 用 catalogId 或 key 對上、名稱不一樣的：把那個名稱記成它的其他名稱
+    const base = touched.get(id) || exMap.get(id), next = base ? withAliases(base, more) : null;
+    if (next && next !== base) touched.set(id, next);
+  }
+  /* 同義詞表的哪一列（key）：新建的記上它那一列；動作庫裡原本沒記、這次照 key 對到的補上 */
+  const keyFor = new Map([...names.created.filter(c => c.key).map(c => [c.id, c.key]), ...names.keys]);
+  for (const [id, key] of keyFor) {
+    const base = touched.get(id) || exMap.get(id);
+    if (base && base.key !== key && (!exMap.has(id) || names.keys.has(id))) touched.set(id, { ...base, key });
+  }
+  const writes = [];
+  for (const e of touched.values()) {
+    const m = ex.meta.get(e.id);
+    writes.push({ set: `users/${me}/exercises/${docId(e.id)}`, data: doc(e, m && m.nophoto ? { nophoto: true } : null), serverTime: ['_s'] }, { delete: `users/${me}/gone/exercises_${docId(e.id)}` });
+  }
+  return { touched, keyFor, writes };
+}
+
 /**
  * 把一份課表加進我的帳號（同名同週的會取代舊的那一份；新的動作會加進動作庫）。
  *   plan    課表：物件，或一段裡面有 JSON 的文字
@@ -259,22 +281,7 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
   /* 從 AI 應用程式（連接器）存的：記下是哪一個，網頁上標「Claude 排的」。指令列工具沒有這一欄；同一份重存的話照這次的 */
   if (session.app) p.by = String(session.app).slice(0, 40); else delete p.by;
   const days = resolveDays(p, dates, 'date', cli), past = resolveDays(p, done, 'done', cli);
-  const touched = new Map([...w.exercisesNew, ...w.exercisesChanged].map(e => [e.id, e]));
-  for (const [id, more] of names.aliases) {   // 用 catalogId 或 key 對上、名稱不一樣的：把那個名稱記成它的其他名稱
-    const base = touched.get(id) || exMap.get(id), next = base ? withAliases(base, more) : null;
-    if (next && next !== base) touched.set(id, next);
-  }
-  /* 同義詞表的哪一列（key）：新建的記上它那一列；動作庫裡原本沒記、這次照 key 對到的補上 */
-  const keyFor = new Map([...names.created.filter(c => c.key).map(c => [c.id, c.key]), ...names.keys]);
-  for (const [id, key] of keyFor) {
-    const base = touched.get(id) || exMap.get(id);
-    if (base && base.key !== key && (!exMap.has(id) || names.keys.has(id))) touched.set(id, { ...base, key });
-  }
-  const writes = [];
-  for (const e of touched.values()) {
-    const m = ex.meta.get(e.id);
-    writes.push({ set: `users/${me}/exercises/${docId(e.id)}`, data: doc(e, m && m.nophoto ? { nophoto: true } : null), serverTime: ['_s'] }, { delete: `users/${me}/gone/exercises_${docId(e.id)}` });
-  }
+  const { touched, keyFor, writes } = libWrites(me, ex, exMap, names, w);
   writes.push({ set: `users/${me}/plans/${docId(p.id)}`, data: doc(p), serverTime: ['_s'] }, { delete: `users/${me}/gone/plans_${docId(p.id)}` });
   let sched = { scheduled: [], skipped: [] }, rec = { logs: [], recorded: [], skipped: [] };
   if (days.length || past.length) {
@@ -294,6 +301,166 @@ export async function planAdd(session, { plan, dates, done, dryRun } = {}, { cli
     scheduled: sched.scheduled, skipped: sched.skipped, recorded: rec.recorded, skippedDone: rec.skipped, warnings, gaps: planGaps(p, id => touched.get(id) || exMap.get(id)),
     matched: names.matched, created: w.exercisesNew.map(e => ({ id: e.id, name: e.name, ...(keyFor.get(e.id) ? { key: keyFor.get(e.id) } : {}) })), similar: names.similar };
 }
+/* ---------- 寫：以前的訓練直接存成紀錄（不建課表） ---------- */
+export const RECORDS_MAX = 60;
+const sameWork = l => JSON.stringify([l.date, (l.items || []).filter(i => i.sets && i.sets.length).map(i => [i.exerciseId, i.sets.map(x => x.reps != null ? [x.reps, x.weightKg || 0] : [null, x.weightKg || 0, x.durationSec])])]);
+/** 檢查要匯入的紀錄。回傳 { errors, list, defs }；list 的 items[].name 還沒對到動作庫 */
+function checkRecords(input, today) {
+  const errors = [], list = [], defs = new Map();
+  const err = (path, msg) => { errors.push(`${path}：${msg}`); };
+  const has = v => v != null && v !== '';
+  input.forEach((r, i) => {
+    const p = `records[${i}]`;
+    if (!isObj(r)) { err(p, '必須是物件'); return; }
+    if (!isYmd(r.date) || ymd(parseYmd(r.date)) !== r.date) err(`${p}.date`, '要寫成 YYYY-MM-DD，而且要有這一天');
+    else if (r.date > today) err(`${p}.date`, '還沒到的日子不能記成做過');
+    if (!Array.isArray(r.items) || !r.items.length) { err(`${p}.items`, '必填，至少要有一個動作'); return; }
+    const items = [];
+    r.items.forEach((it, j) => {
+      const q = `${p}.items[${j}]`;
+      if (!isObj(it)) { err(q, '必須是物件'); return; }
+      const name = String(it.exercise == null ? '' : it.exercise).trim();
+      if (!name) { err(`${q}.exercise`, '必填，請寫動作名稱'); return; }
+      const k = normName(name), d = defs.get(k) || { name };
+      if (has(it.key)) d.key = String(it.key);
+      if (it.new === true || it.new === 'true') d.new = true;
+      if (Array.isArray(it.bodyParts) && it.bodyParts.length && !d.bodyParts) d.bodyParts = it.bodyParts;
+      defs.set(k, d);
+      if (!Array.isArray(it.sets) || !it.sets.length) { err(`${q}.sets`, '必填，至少要有一組'); return; }
+      const sets = [];
+      it.sets.forEach((x, n) => {
+        const t = `${q}.sets[${n}]`;
+        if (!isObj(x)) { err(t, '必須是物件'); return; }
+        const num = v => (!has(v) || typeof v === 'boolean' ? NaN : Number(v)), whole = (v, max) => Number.isInteger(num(v)) && num(v) >= 1 && num(v) <= max;
+        const reps = has(x.reps), timed = has(x.durationSec), count = has(x.count) ? num(x.count) : 1, kg = has(x.weightKg) ? num(x.weightKg) : 0;
+        if (reps === timed) { err(t, 'reps（幾下）和 durationSec（幾秒）要寫一個，而且只能寫一個'); return; }
+        if (reps && !whole(x.reps, 500)) { err(`${t}.reps`, '必須是 1 到 500 的整數（只寫數字，不要加「下」）'); return; }
+        if (timed && !whole(x.durationSec, 3600)) { err(`${t}.durationSec`, '必須是 1 到 3600 的整數（秒）'); return; }
+        if (!(kg >= 0 && kg <= 500)) { err(`${t}.weightKg`, '必須是 0 到 500 的數字（公斤，只寫數字）'); return; }
+        if (!whole(count, 50)) { err(`${t}.count`, '必須是 1 到 50 的整數'); return; }
+        for (let c = 0; c < count; c++) sets.push({ reps: reps ? Number(x.reps) : null, durationSec: timed ? Number(x.durationSec) : null, weightKg: kg });
+      });
+      if (sets.length > 50) err(`${q}.sets`, '一個動作最多 50 組');
+      items.push({ k, sets, note: String(it.note == null ? '' : it.note).trim().slice(0, 2000) });
+    });
+    list.push({ date: r.date, title: String(r.title == null ? '' : r.title).trim().slice(0, 100), note: String(r.note == null ? '' : r.note).trim().slice(0, 2000), items });
+  });
+  return { errors, list, defs };
+}
+/** 把 checkRecords 看過的動作對到動作庫（recordsAdd、recordsChange 共用）：對不準就丟出候選。回傳 { names, w, writes 動作庫要寫的, lib 寫完之後的動作庫 } */
+function matchRecords(me, ex, exMap, c, { today, lang }) {
+  /* 對動作的規則只有課表那一套：借一份不會存的課表來對（一筆紀錄是一次訓練） */
+  const raw = { schema: SCHEMA, title: '-', weekOf: ymd(mondayOf(parseYmd(today))), exercises: [...c.defs.values()].filter(d => d.key || d.new || !exMap.has(d.name)),
+    sessions: c.list.map(r => ({ title: '-', items: r.items.map(it => ({ exerciseId: c.defs.get(it.k).name, sets: 1, reps: 1 })) })) };
+  const names = resolvePlanExercises(raw, exMap, { lang });
+  if (names.unresolved.length) throw unresolvedFail(names.unresolved);
+  const w = planWrites(check(names.plan, exMap, today), { exercises: exMap, plans: [], now: new Date() });
+  const { touched, writes } = libWrites(me, ex, exMap, names, w), lib = new Map(exMap);
+  for (const e of touched.values()) lib.set(e.id, e);
+  return { names, w, writes, lib };
+}
+/**
+ * 以前做過的訓練直接存成紀錄：不建課表，每一筆就是一次訓練，每一組各自的次數和重量。
+ *   records  [{ date, title?, note?, items: [{ exercise 名稱、id, key?, new?, bodyParts?, note?, sets: [{ reps 或 durationSec, weightKg?, count? }] }] }]
+ *   dryRun   只檢查，不寫
+ * 動作照名稱對到動作庫（跟新增課表同一套），對不準的先列候選、整批不存。同一天已經有一模一樣的動作和組數，就不再記一次
+ */
+export async function recordsAdd(session, { records, dryRun } = {}) {
+  if (!Array.isArray(records) || !records.length) throw fail('invalid', '請給要匯入的紀錄（records：一串 { date, items }）。');
+  if (records.length > RECORDS_MAX) throw fail('usage', `一次最多匯入 ${RECORDS_MAX} 次訓練，剩下的分幾次送。`);
+  const me = session.uid, today = session.today(), c = checkRecords(records, today);
+  if (c.errors.length) throw fail('invalid', `紀錄有 ${c.errors.length} 個地方要改，沒有存。`, c.errors);
+  const [ex, lg, lang0] = await Promise.all([loadStore(session, me, 'exercises'), loadStore(session, me, 'logs'), appLang(session)]);
+  const exMap = mapOf(ex.records), lang = lang0 || 'zh';
+  const { names, w, writes, lib } = matchRecords(me, ex, exMap, c, { today, lang });
+  const plain = { zh: '訓練', en: 'Workout', ja: 'トレーニング' }[lang] || '訓練';
+  const list = c.list.map((r, i) => ({ ...r, title: r.title || plain, items: r.items.map((it, j) => ({ ...it, exerciseId: w.plan.sessions[i].items[j].exerciseId })) }));
+  const had = new Set(lg.records.map(sameWork)), out = [], recorded = [], skipped = [];
+  for (const l of recordLogWrites(list, { exercises: lib })) {
+    const k = sameWork(l);
+    if (had.has(k)) { skipped.push([l.date, '這一天已經有一樣的紀錄了']); continue; }
+    had.add(k); out.push(l); recorded.push([l.date, l.sessionTitle]);
+  }
+  const used = new Set(out.flatMap(l => l.items.map(it => it.exerciseId))), created = w.exercisesNew.filter(e => used.has(e.id)).map(e => ({ id: e.id, name: e.name }));
+  if (!dryRun && out.length) await session.commit([...writes, ...logWrites(me, out)]);
+  return { ok: true, saved: !dryRun && out.length > 0, ...(dryRun ? { dryRun: true } : {}), recorded, skipped, matched: names.matched, created, similar: names.similar };
+}
+
+/** 紀錄裡的第幾個動作：照 id、名稱、名稱開頭找；都不是就看是不是算在同一個動作底下。找不到回傳 -1 */
+function itemAt(list, ref, exMap) {
+  let k = list.findIndex(it => it.exerciseId === ref);
+  if (k === -1) k = list.findIndex(it => it.name === ref);
+  if (k === -1) { const starts = list.map((it, n) => n).filter(n => String(list[n].name || '').startsWith(ref)); if (starts.length === 1) k = starts[0]; }
+  if (k !== -1 || !exMap) return k;
+  const e = exMap.get(ref) || findByName(ref, exMap), c = e ? canonId(e.id, exMap) : null;
+  return c == null ? -1 : list.findIndex(it => canonId(it.exerciseId, exMap) === c);
+}
+const setKind = x => (x.reps == null && x.durationSec != null ? 'sec' : 'reps');
+/**
+ * 改已經存好的紀錄：把某一筆裡的某個動作，換成照實際做的那幾組（也可以拆成好幾個動作）。沒提到的動作、日期、整次的筆記都不動。
+ *   changes  [{ record 紀錄的 id, exercises: [{ exercise 紀錄裡那個動作的 id 或名稱, to: [{ exercise? 沒寫就是同一個動作, key?, new?, bodyParts?, note?, sets }] }] }]
+ *   dryRun   只檢查，不寫
+ * 有一個地方不對就整批不存。只改自己的、做完的紀錄
+ */
+export async function recordsChange(session, { changes, dryRun } = {}) {
+  if (!Array.isArray(changes) || !changes.length) throw fail('invalid', '請給要改的紀錄（changes：一串 { record, exercises }）。');
+  if (changes.length > RECORDS_MAX) throw fail('usage', `一次最多改 ${RECORDS_MAX} 筆紀錄，剩下的分幾次送。`);
+  const me = session.uid, today = session.today();
+  const [ex, lg, lang0] = await Promise.all([loadStore(session, me, 'exercises'), loadStore(session, me, 'logs'), appLang(session)]);
+  const exMap = mapOf(ex.records), logs = mapOf(lg.records), errors = [], plan = [], seen = new Set(), stubs = new Map(exMap);
+  const err = (path, msg) => { errors.push(`${path}：${msg}`); };
+  changes.forEach((g, i) => {
+    const p = `changes[${i}]`, rec = isObj(g) ? logs.get(String(g.record == null ? '' : g.record).trim()) : null;
+    if (!rec) { err(`${p}.record`, '找不到這一筆紀錄，請寫 get_logs 給的 id'); return; }
+    if (rec.status !== 'done') { err(`${p}.record`, '這一筆還在進行中，做完再改'); return; }
+    if (seen.has(rec.id)) { err(`${p}.record`, '同一筆紀錄寫了兩次，請合在一起'); return; }
+    seen.add(rec.id);
+    if (!Array.isArray(g.exercises) || !g.exercises.length) { err(`${p}.exercises`, '必填，至少要有一個動作'); return; }
+    const items = Array.isArray(rec.items) ? rec.items : [], hit = new Set();
+    g.exercises.forEach((x, j) => {
+      const q = `${p}.exercises[${j}]`, ref = String(isObj(x) && x.exercise != null ? x.exercise : '').trim(), at = ref ? itemAt(items, ref, exMap) : -1;
+      if (at === -1) { err(`${q}.exercise`, `那一次訓練沒有「${ref}」這個動作。有的動作：${items.map(it => `${it.name}（${it.exerciseId}）`).join('、')}`); return; }
+      if (hit.has(at)) { err(`${q}.exercise`, '同一個動作寫了兩次，請合在一起'); return; }
+      hit.add(at);
+      if (!Array.isArray(x.to) || !x.to.length) { err(`${q}.to`, '必填，至少要有一個動作'); return; }
+      const old = items[at];
+      if (!stubs.has(old.exerciseId)) stubs.set(old.exerciseId, { id: old.exerciseId, name: old.name, bodyParts: old.bodyParts || [] });   // 動作庫裡已經刪掉的動作，也可以只改組數
+      const c = checkRecords([{ date: rec.date, items: x.to.map(t => (isObj(t) && (t.exercise == null || t.exercise === '') ? { ...t, exercise: old.exerciseId } : t)) }], today);
+      for (const e of c.errors) errors.push(e.replace(/^records\[0\]\.items/, `${q}.to`).replace(/^records\[0\]/, q));
+      if (!c.errors.length) plan.push({ rec, at, c, noted: x.to.map(t => t.note != null) });
+    });
+  });
+  if (errors.length) throw fail('invalid', `有 ${errors.length} 個地方要改，沒有存。`, errors);
+  const defs = new Map();
+  for (const { c } of plan) for (const [k, d] of c.defs) defs.set(k, { ...defs.get(k), ...d });
+  const m = matchRecords(me, ex, stubs, { list: plan.map(x => x.c.list[0]), defs }, { today, lang: lang0 || 'zh' });
+  const next = new Map();
+  plan.forEach(({ rec, at, c, noted }, i) => {
+    const made = recordLogWrites([{ ...c.list[0], items: c.list[0].items.map((it, j) => ({ ...it, exerciseId: m.w.plan.sessions[i].items[j].exerciseId })) }], { exercises: m.lib })[0].items;
+    const old = rec.items[at], same = made.findIndex(it => canonId(it.exerciseId, m.lib) === canonId(old.exerciseId, m.lib)), heir = same === -1 ? 0 : same;   // 原本的影片、時間留給哪一個
+    const t = { startedAt: old.startedAt || rec.startedAt, endedAt: old.endedAt || rec.endedAt };
+    const out = made.map((it, j) => {
+      const src = j === heir ? old.sets || [] : [];
+      const sets = it.sets.map((x, n) => ({ ...t, elapsedSec: 0, ...src[n], reps: x.reps, durationSec: x.durationSec, weightKg: x.weightKg }));
+      if (j !== heir) return { ...it, ...t, sets };
+      const kinds = new Set(sets.map(setKind)), p = same !== -1 ? old.planned : null;
+      return { ...old, ...(same === -1 ? { exerciseId: it.exerciseId, name: it.name, bodyParts: it.bodyParts } : {}), skipped: false, done: true, sets, note: noted[j] ? it.note : old.note || '',
+        planned: p && kinds.size === 1 && kinds.has(p.durationSec != null ? 'sec' : 'reps') ? p : null };
+    });
+    if (!next.has(rec.id)) next.set(rec.id, { rec, at: new Map() });
+    next.get(rec.id).at.set(at, out);
+  });
+  const done = [], same = [], put = [];
+  for (const { rec, at } of next.values()) {
+    const l = { ...rec, items: rec.items.flatMap((it, k) => at.get(k) || [it]) }, moved = JSON.stringify(l) !== JSON.stringify(rec);
+    (moved ? done : same).push([rec.date, rec.sessionTitle || rec.id]);
+    if (moved) put.push(l);
+  }
+  const used = new Set(put.flatMap(l => l.items.map(it => it.exerciseId))), created = m.w.exercisesNew.filter(e => used.has(e.id)).map(e => ({ id: e.id, name: e.name }));
+  if (!dryRun && put.length) await session.commit([...m.writes, ...logWrites(me, put)]);
+  return { ok: true, saved: !dryRun && put.length > 0, ...(dryRun ? { dryRun: true } : {}), changed: done, unchanged: same, matched: m.names.matched, created, similar: m.names.similar };
+}
+
 /** 對不到、要先選的動作：整份課表不存，列出每一個的候選（names.unresolved） */
 function unresolvedFail(list) {
   const cand = c => c.id ? `「${c.name}」(id: ${c.id}${c.key ? `, key: ${c.key}` : ''})` : `「${c.names.join(' / ')}」(key: ${c.key})`;
@@ -497,19 +664,12 @@ export async function logNote(session, { date, note, items, replace, log } = {},
     return t;
   };
   const list = Array.isArray(rec.items) ? rec.items : [];
-  const direct = x => {
-    let k = list.findIndex(it => it.exerciseId === x.ref);
-    if (k === -1) k = list.findIndex(it => it.name === x.ref);
-    if (k === -1) { const starts = list.map((it, n) => n).filter(n => String(list[n].name || '').startsWith(x.ref)); if (starts.length === 1) k = starts[0]; }
-    return k;
-  };
-  const found = per.map(direct);
+  const found = per.map(x => itemAt(list, x.ref));
   if (found.includes(-1)) {   // 紀錄裡沒有這個 id 或名稱：也許寫的是動作的其他名稱，或它算在別的動作底下——這時候才去讀動作庫
     const exMap = mapOf((await loadStore(session, me, 'exercises')).records);
     per.forEach((x, i) => {
       if (found[i] !== -1) return;
-      const e = exMap.get(x.ref) || findByName(x.ref, exMap), c = e ? canonId(e.id, exMap) : null;
-      if (c != null) found[i] = list.findIndex(it => canonId(it.exerciseId, exMap) === c);
+      found[i] = itemAt(list, x.ref, exMap);
       if (found[i] === -1) throw fail('not-found', `那一次訓練沒有「${x.ref}」這個動作。有的動作：${list.map(it => `${it.name}（${it.exerciseId}）`).join('、')}`);
     });
   }

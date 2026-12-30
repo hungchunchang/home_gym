@@ -38,7 +38,7 @@ test('力量五級：整個部位停下來，三週內不掉，之後每週掉�
   const logs = [log('2026-09-01', 'bench', 5, 20), log('2026-10-01', 'bench', 5, 45)], at = (today, more = []) => run([...logs, ...more], { today }).chest;
   const full = at('2026-10-01'), d21 = at('2026-10-22'), d50 = at('2026-11-20'), far = at('2028-10-01');
   assert.equal(d21.score, full.score); assert.equal(d21.rest, 21);
-  assert.ok(Math.abs(kept(29.4) - .855) < 1e-9); assert.ok(Math.abs(d50.top.value / full.top.value - kept(29)) < 1e-9); assert.ok(d50.score < full.score); assert.equal(d50.top.best, full.top.value);
+  assert.ok(Math.abs(kept(29.4) - .855) < 1e-9); assert.ok(Math.abs(d50.top.value / full.top.value - kept(29)) < 1e-9); assert.ok(d50.score < full.score); assert.equal(d50.peak, full.score); assert.equal(full.peak, full.score); assert.equal(d50.top.best, full.top.value);
   for (let n = 22, last = full.score; n < 400; n += 7) { const s = at(new Date(Date.UTC(2026, 9, 1 + n)).toISOString().slice(0, 10)).score; assert.ok(s <= last + 1e-12); last = s; }
   assert.ok(Math.abs(far.top.value - full.top.first) < 1e-9); assert.ok(far.score >= 1);
   const back = at('2026-12-02', [log('2026-12-01', 'bench', 5, 45)]); assert.equal(back.score, full.score); assert.equal(back.rest, 1);
@@ -55,7 +55,7 @@ test('力量五級：沒有常模的動作、沒填性別年齡體重的人，�
 });
 
 test('力量五級：沒有紀錄、熱身、還沒取名的都不算', () => {
-  const none = run([]); for (const p of PARTS) assert.deepEqual(none[p], { score: 1, level: 1, top: null, rest: null });
+  const none = run([]); for (const p of PARTS) assert.deepEqual(none[p], { score: 1, level: 1, peak: 1, top: null, rest: null });
   assert.deepEqual(muscle(none), { leg: 0, chest: 0, back: 0, arm: 0 });
   assert.equal(run([{ date: '2026-12-01', status: 'done', items: [{ id: 'bench', sets: [{ reps: 5, weightKg: 50, warm: true }] }, { id: 'bench', unnamed: true, sets: [{ reps: 5, weightKg: 50 }] }] }]).chest.top, null);
 });

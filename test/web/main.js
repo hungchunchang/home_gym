@@ -326,7 +326,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await p.shot(path.join(OUT, 'plans-1728.png'));
   await ev(async () => { await __t.click('＋ 新增課表'); });
   st = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.way-row')].map(r => r.querySelector('strong').textContent + '=' + [...r.querySelectorAll('.btn')].map(b => b.textContent).join('|')) }; });
-  check('L2 the button opens a dialog with the other ways under the three big buttons, "照做過的一天" first; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '照做過的一天=選一天;先試一個動作=呼吸 1 分鐘;請自己電腦上的 AI 排=自己電腦上的 AI', st);
+  check('L2 the button opens a dialog with the other ways under the three big buttons, "從紀錄存成課表" first; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '從紀錄存成課表=選紀錄;先試一個動作=呼吸 1 分鐘;請自己電腦上的 AI 排=自己電腦上的 AI', st);
   await p.shot(path.join(OUT, 'plans-add-1728.png'));
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   const opened = [];

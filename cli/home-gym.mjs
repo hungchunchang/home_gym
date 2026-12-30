@@ -53,6 +53,8 @@ const HELP = `HomeGym家裡健身 指令列工具（home-gym）
                                     教練把課表指派給教室裡的學生（對方下次打開網頁就會收到；家人不能指派）
   logs add <我的課表 id 或名稱> --date 日期[=第幾次] ...
                                     補記：這份課表在那幾天已經做過了（照課表上的組數記成做完的紀錄）
+  logs import <檔案 或 -> [--dry-run]
+                                    以前的訓練直接存成紀錄，不會多一份課表；一次最多 60 次訓練
   logs note [--date 日期] [--note 文字] [--item 動作=文字 ...] [--replace]
                                     替那一天（不寫就是今天）做完的訓練寫筆記；--item 是某個動作的筆記
   exercises alias <動作的 id 或名稱> [--add 名稱 ...] [--remove 名稱 ...] [--same-as 動作 | --not-same]
@@ -164,6 +166,7 @@ assign  教練指派給教室裡已經加入的學生（只有教練可以，家
 `,
   logs: `home-gym logs [--who 誰] [--since 日期] [--until 日期] [--days N] [--all] [--text]
 home-gym logs add <我的課表 id 或名稱> --date 日期[=第幾次] ...
+home-gym logs import <檔案 或 -> [--dry-run]
 home-gym logs note [--date 日期] [--note 文字] [--item 動作=文字 ...] [--replace] [--log 哪一筆]
 
 訓練紀錄，舊的在前面。每一筆：日期、哪份課表的哪一次訓練、每個動作計畫做多少和實際每一組做了多少、筆記。
@@ -176,6 +179,11 @@ add     補記：以前做過、但當時沒有用網頁記錄的訓練。照那
         還沒到的日子、那一天已經記過這一次訓練的，會跳過並列在 skipped
         --room 教室 --to 名字[,名字…|all]  教練幫教室裡的學生記（用我的課表，直接進學生的紀錄；家人不行）
         課表還不在帳號裡的話，用 plans add <檔案> --done 日期，一次加課表又補記
+
+import  以前的訓練（筆記本、Excel、別的 App）直接存成紀錄，不會多一份課表。檔案是 JSON，一次最多 60 次訓練：
+        [{ "date": "2026-11-03", "title": "下肢", "items": [{ "exercise": "深蹲", "sets": [{ "reps": 10, "weightKg": 40, "count": 2 }, { "reps": 6, "weightKg": 50 }] }] }]
+        每一組寫 reps（幾下）或 durationSec（幾秒）；count 是連續幾組一樣；title、note 可以不寫
+        同一天已經有一樣的紀錄會跳過並列在 skipped；--dry-run 只檢查、不存
 
 note    替自己一筆做完的訓練寫筆記（心得、哪裡不舒服、下次想調整的地方）。之後可以在網頁的「紀錄」修改。
         --date 2026-12-09      哪一天的訓練；不寫就是今天
@@ -493,6 +501,15 @@ async function cmdLogs(pos, flags) {
     if (flags.date.length > 1) throw fail('usage', 'logs note 一次寫一天：--date 只能有一個。');
     const items = flags.item.map(t => { const i = t.indexOf('='); return i === -1 ? { exercise: t, note: '' } : { exercise: t.slice(0, i), note: t.slice(i + 1) }; });
     out(await A.logNote(openSession(), { date: flags.date[0], note: flags.note, items: items.length ? items : undefined, replace: flags.replace === true, log: flags.log }, CLI));
+    return;
+  }
+  if (pos[0] === 'import') {
+    if (!pos[1]) throw fail('usage', '請寫紀錄的檔案（或 - 從標準輸入讀）：home-gym logs import <檔案 或 ->');
+    let src, data;
+    try { src = fs.readFileSync(pos[1] === '-' ? 0 : pos[1], 'utf8'); }
+    catch (e) { throw fail('not-found', pos[1] === '-' ? '標準輸入讀不到東西。' : `讀不到檔案 ${pos[1]}。`); }
+    try { data = JSON.parse(src); } catch (e) { throw fail('invalid', '檔案不是 JSON，讀不懂。'); }
+    out(await A.recordsAdd(openSession(), { records: data && !Array.isArray(data) ? data.records : data, dryRun: flags['dry-run'] === true }));
     return;
   }
   if (pos[0] === 'add') {
