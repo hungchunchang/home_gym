@@ -2590,5 +2590,8 @@
  "深棕色": "Dark brown",
  "淺棕色": "Light brown",
  "紅棕色": "Auburn",
- "灰色": "Gray"
+ "灰色": "Gray",
+ "人物、肌力、寵物": "Character, strength, pet",
+ "美幣和買的東西": "Meibi and things bought",
+ "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought"
 }
