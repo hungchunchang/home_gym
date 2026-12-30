@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f4fbf">
+<meta name="build" content="">
 <title>HomeGym家裡健身</title>
 <!-- 網站圖示：房子裡一支啞鈴。直接寫在這個檔案裡，不用另外帶圖檔。依序是：PNG（不吃 SVG 的瀏覽器用）、SVG、手機「加入主畫面」用的 -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABpElEQVR4nO2XsW7CMBCG/4vyAEyspB0RAyNLJbKDYMwDNEgMlSLxCqyVkBg6lAfICCo7lbrwAChja9ZOvMF1aEINSTAOVrL0m6zk7Pt9d7Z8BAlnuHGYMSZCjxlNGIQIETPWRHgRS1ccvyeDxmDzCODVpNMcGMBov3IXRwElOpfx9yt3QXHYPyFFoyyIcGcxY1zUeadVQ6dVKyyAGWM7LjhtAs9B4DkAgFkoMAuF9hpE6NlFqj2ctk92LgvRgRlNS2dCp1VLOZdFiGVXOyVXCwg8J9e5TDhtHyNiTICcb9P2tsrgml3niQDUdZEbgUv51hGhWoMag03qECbOTZJ3VFMRSFSbJvCczEhoHcNbyRKgLMKn5whvH98AgP5DHfPJ5XtL114ZgWSx87Ep+1JTkIUyBec4w3ejAiqPwL8A7RoQy+7F/7o1UnkElAL6D/XMsSl7ZQrmk6byNrvF3iJCJH/Y7g5XT74VIkQ2M9bA38N0uzsUeuGq2O4Oqc0xY500Jl/GPaphItxbcaPoVyBgJJausAAgbhR9/DaOZeCfNKcJVbTnP74Yq7texZj5AAAAAElFTkSuQmCC">
@@ -22112,6 +22113,43 @@ function dayTurn() {
   if (location.hash === '#/stats' ? !statsState.detail : !location.hash || location.hash === '#/') route(true);
 }
 document.addEventListener('visibilitychange', dayTurn); window.addEventListener('pageshow', dayTurn); setInterval(dayTurn, 60000);
+/* 網頁一直開著（放在背景的 app、沒關掉的分頁）：網站換了新的一版，這裡還是舊的，要整個關掉重開才看得到改動。
+   每一版有一個代號（部署.sh 寫在上面的 meta 和 /version.txt；直接打開檔案的沒有）。離開五分鐘以上再回來的時候問一次，不一樣就重新載入；
+   一直開著看的，等按選單換頁的時候再換。訓練還沒結束、開著視窗、有東西打到一半、有「復原」可以按的時候不動 */
+const SITE_VER = (document.querySelector('meta[name="build"]') || {}).content || '', siteVer = { next: '', asked: 0, left: 0 };
+async function verAsk() {
+  if (!SITE_VER || siteVer.next || Date.now() - siteVer.asked < 60000) return;
+  siteVer.asked = Date.now();
+  try {
+    const r = await fetch('/version.txt', { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
+    if (/^[0-9a-f]{12}$/.test(v) && v !== SITE_VER) siteVer.next = v;
+  } catch (e) { /* 沒有網路：下次再問 */ }
+}
+const verFree = () => !!siteVer.next && cloudCanPaint() && !tour && !document.querySelector('.toast-undo:not(.out)') && ![...S.logs.values()].some(l => l.status === 'active');
+/* 回來的時候還要看這一頁有沒有做到一半、網址上看不出來的東西（按選單換頁的話本來就會離開，不用看） */
+const verRest = () => !/^#\/(game\/|live\/|cli\b|connect\b|family\/join\/)/.test(location.hash) && !(/^#\/stats/.test(location.hash) && statsState.detail)
+  && ![...document.querySelectorAll('#main textarea, #main input')].some(x => !/^(checkbox|radio|file|range|date)$/.test(x.type) && x.value !== x.defaultValue)
+  && ![...document.querySelectorAll('#main video, #main audio')].some(x => !x.paused);
+/* 正在存的都存完：後開的寫入要等前面的寫完才輪得到 */
+const dbDone = () => new Promise(res => { try { const t = _db.transaction([..._db.objectStoreNames], 'readwrite'); t.oncomplete = t.onabort = t.onerror = () => res(); } catch (e) { res(); } });
+async function verLoad(rest) {
+  await new Promise(r => setTimeout(r, 300)); await dbDone(); await dbDone();   // 剛離開的那一頁最後改的先存好（第二次等的是「還沒上傳」的記號）
+  if (!verFree() || (rest && !verRest())) return;
+  try {   // 剛為了這一版重新載入過，拿到的還是舊的（網站還沒整個換好）：先不要一直重來
+    const t = JSON.parse(sessionStorage.getItem('hgVer') || 'null');
+    if (t && t[0] === siteVer.next && Date.now() - t[1] < 600000) return;
+    sessionStorage.setItem('hgVer', JSON.stringify([siteVer.next, Date.now()]));
+  } catch (e) { return; }
+  location.reload();
+}
+async function verBack() {
+  if (document.visibilityState !== 'visible') { siteVer.left = Date.now(); return; }
+  const back = Date.now(), long = siteVer.left > 0 && back - siteVer.left >= 300000;
+  siteVer.left = 0;
+  await verAsk();
+  if (long && Date.now() - back < 3000) verLoad(true);   // 問太久才有答案：人已經在用了，等按選單的時候再換
+}
+document.addEventListener('visibilitychange', verBack); setInterval(() => { if (document.visibilityState === 'visible') verAsk(); }, 600000);
 function route(keepScroll) {
   if (drawnOn !== ymd()) { if (homeSel.date === drawnOn) homeSel.date = null; drawnOn = ymd(); }
   const y = window.scrollY;
@@ -22247,6 +22285,7 @@ for (const b of document.querySelectorAll('#topbar .brand')) b.addEventListener(
 $('#drawer-x').addEventListener('click', () => menuOpen(false));
 $('#scrim').addEventListener('click', () => menuOpen(false));
 $('#drawer').addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; menuOpen(false);   // 選了一頁（就算是現在這一頁）
+  if (siteVer.next && !(e.ctrlKey || e.metaKey || e.shiftKey)) verLoad();   // 網站有新的一版：到了那一頁就換
   if (!/^(home|stats)$/.test(a.dataset.tab || '') || e.ctrlKey || e.metaKey || e.shiftKey) return;
   fromToday(a.dataset.tab); if ((location.hash || '#/') === a.getAttribute('href')) route(false); });   // 已經在這一頁：網址沒變，自己重畫
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open') && !modalStack.length) { e.preventDefault(); menuOpen(false); } });
