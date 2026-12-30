@@ -20383,7 +20383,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
     ln.value = log.note || '';
     addKids(b, h('div', { class: 'field', style: 'margin-top:.4rem' }, h('label', null, $t('整體筆記')), ln),
       h('div', { class: 'row', style: 'margin-top:.8rem' },
-        onDone ? B('btn-primary', $t('改好了'), async () => { if (await dropBare(log)) onChange(true); onDone(); }) : null,
+        onDone ? B('btn-primary', $t('改好了'), async () => { clearInterval(bareT); bareT = null;   /* 這裡自己收，不要等 watchBare：不然按了「復原」以後它才跑，會把放回來的紀錄裡空的動作又拿掉（有時候有、有時候沒有） */ if (await dropBare(log)) onChange(true); onDone(); }) : null,
         log.status === 'active' && !noPlan(log) ? h('a', { class: 'btn btn-line', href: '#/train/' + log.id }, $t('繼續這次訓練')) : null,
         B('btn-ghost danger right', $t('刪除這筆紀錄'), async () => {
           const unk = unkOf(log.items).length;
