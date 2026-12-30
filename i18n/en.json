@@ -2431,7 +2431,7 @@
  "{names}的「{title}」換成新的了": "{names} now has the new “{title}”",
  "給了 {n} 位學生": "Given to {n} students",
  "還是舊的": "Old version",
- "換成新的": "Give the new version",
+ "換成新的": "Send new version",
  "{name}那邊還是舊的": "{name} still has the old version",
  "學生那邊還是舊的": "Your students still have the old version",
  "先不要": "Not now",
@@ -2442,5 +2442,9 @@
  "幫{name}新增課表，排在 {date}": "New plan for {name}, {date}",
  "指派給{name}": "Assign to {name}",
  "我看過了，指派給{name}": "Looks good, assign to {name}",
- "改好了，指派給{name}": "Done, assign to {name}"
+ "改好了，指派給{name}": "Done, assign to {name}",
+ "只有 {date}": "{date} only",
+ "拿掉了": "Removed",
+ "新加的": "New",
+ "{name}已經有的課表": "{name}'s current plans"
 }
