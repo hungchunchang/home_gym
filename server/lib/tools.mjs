@@ -272,6 +272,12 @@ function recordsSaid(r, x) {
   if (!n) return `Nothing was saved.${skip}`;
   return `Saved: ${many(n)} in the person's records (${pairs(o.recorded)}). No plan was made.${skip}`;
 }
+function changesSaid(r, x) {
+  const o = r && typeof r === 'object' ? r : {}, n = (o.changed || []).length, many = k => `${k} record${k === 1 ? '' : 's'}`;
+  const same = o.unchanged && o.unchanged.length ? ` Already that way: ${o.unchanged.map(v => v.join(' ')).join(', ')}.` : '';
+  if (o.dryRun === true) return `Nothing was saved: this was only a check (dry_run); ${many(n)} would change. Call change_workout_records again without dry_run to save.${same}`;
+  return n ? `Saved: changed ${many(n)} (${o.changed.map(v => v.join(' ')).join(', ')}).${same}` : `Nothing was changed.${same}`;
+}
 function namesSaid(r) {
   const e = r && r.exercise ? r.exercise : null;
   if (!e) return '';
@@ -520,6 +526,33 @@ export const TOOLS = [
     run: (a, s, x) => {
       if (!Array.isArray(x.records) || !x.records.length) throw bad('records is required: a list of workouts, each with date and items.');
       return a.recordsAdd(s, { records: x.records, dryRun: x.dry_run === true || x.dry_run === 'true' });
+    },
+  },
+  {
+    name: 'change_workout_records',
+    title: 'Correct saved workout records',
+    description: 'Corrects the sets of workouts already in the signed-in person\'s records. Use it when a record does not match what was done: wrong repetitions or weights, sets that were not all alike, or several exercises written as one. Name the record by its id from get_logs, then for each exercise to correct give what should stand in its place: one entry without exercise keeps the same exercise and changes only its sets, and several entries split it into separate exercises. The sets given replace all sets of that exercise, so send every set. Exercises not mentioned, the date and the workout\'s own note stay as they are. Exercises are matched by name as in add_workout_records. Send up to 60 records in one call. When anything is wrong nothing is saved and the answer lists what to fix. The earlier numbers are not kept, so change only what the person asked for, and use dry_run to check a large batch first. It does not delete records.',
+    inputSchema: obj({
+      changes: { type: 'array', minItems: 1, maxItems: 60, description: 'The records to correct, one object for each.', items: {
+        type: 'object', required: ['record', 'exercises'], properties: {
+          record: { type: 'string', description: 'The record\'s id, from get_logs or get_day.' },
+          exercises: { type: 'array', minItems: 1, description: 'The exercises of that record to correct.', items: {
+            type: 'object', required: ['exercise', 'to'], properties: {
+              exercise: { type: 'string', description: 'The exercise as it is in the record now: its id or name.' },
+              to: { type: 'array', minItems: 1, description: 'What stands in its place, in order.', items: {
+                type: 'object', required: ['sets'], properties: { ...RECORD.properties.items.items.properties,
+                  exercise: { type: 'string', description: 'Name or id of the exercise. Leave out to keep the same one.' },
+                  note: { type: 'string', maxLength: 2000, description: 'A note on this exercise. When left out, the note already there stays (after a split, with the first entry or the one that keeps the exercise).' } } } },
+            } } },
+        } } },
+      dry_run: { type: 'boolean', description: 'Check the changes and report problems without saving anything.' },
+    }, ['changes']),
+    annotations: { ...WRITE, destructiveHint: true },
+    say: changesSaid,
+    fails: 'Nothing was saved. ',
+    run: (a, s, x) => {
+      if (!Array.isArray(x.changes) || !x.changes.length) throw bad('changes is required: a list of { record, exercises }.');
+      return a.recordsChange(s, { changes: x.changes, dryRun: x.dry_run === true || x.dry_run === 'true' });
     },
   },
   {
