@@ -2446,5 +2446,13 @@
  "只有 {date}": "{date} only",
  "拿掉了": "Removed",
  "新加的": "New",
- "{name}已經有的課表": "{name}'s current plans"
+ "{name}已經有的課表": "{name}'s current plans",
+ "改過": "Changed",
+ "{0}改了課表「{1}」": "{0} changed the plan “{1}”",
+ "還沒選日子": "No day chosen",
+ "{names}的日曆上不會出現「{title}」": "“{title}” won't show on {names}'s calendar",
+ "照樣指派": "Assign anyway",
+ "選日子": "Choose a day",
+ "{date} 已經排了「{title}」，會換掉": "{date} already has “{title}”; it will be replaced",
+ "「{title}」會換掉": "“{title}” will be replaced"
 }

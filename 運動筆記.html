@@ -311,7 +311,9 @@ button.news-row:hover, a.news-row:hover { border-color: var(--ink); }
 .news-t { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; gap: .1rem; line-height: 1.4; }
 .news-t > span { font-size: 1.1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .news-t small { color: var(--ink-2); font-size: .92rem; }
-.news-acts { display: grid; grid-template-columns: 1fr 1fr; }
+.news-acts { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+.news-acts > .btn { text-align: center; }
+@media (max-width: 480px) { .news-acts > .btn { padding-inline: .6rem; } }
 .rday-note { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem 1rem; border-radius: .85rem; background: var(--surface); border: 1px solid var(--line); }
 .rday-note .ic { flex: 0 0 auto; margin-top: .15rem; }
 .rday-note p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
@@ -459,6 +461,8 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .hx-name { flex: 1 1 11rem; min-width: 0; display: flex; flex-direction: column; }
 .hx-name b { font-size: 1.16rem; line-height: 1.3; }
 .hx-name span { font-size: .8rem; color: var(--ink-2); }
+.badge.blue.nw-tag { background: var(--primary); color: #fff; }   /* 教練改過的：新加的、改過。實心的，才不會跟旁邊練哪裡的標籤混在一起 */
+.hx-name b > .nw-tag { margin-left: .15rem; vertical-align: .14em; }
 .hx-rx { flex: 0 1 15rem; font-size: 1.05rem; }
 .hx-rx > span { display: inline-block; white-space: pre-wrap; }
 @media (max-width: 640px) { .hx-rx { flex-basis: 100%; } }
@@ -2396,6 +2400,8 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .asg-who .check { align-items: center; }
 .asg-who .check input { margin: 0; }
 .asg-date { display: flex; align-items: center; gap: .6rem; }
+.asg-note { margin-top: .35rem; font-size: .92rem; color: var(--warn-ink); }   /* 那一天他已經排了別的 */
+.assign-row .asg-note { margin-top: 0; }
 .asg-date .input { flex: 1 1 0; min-width: 0; }
 .asg-date .btn { flex: 0 0 auto; white-space: nowrap; }
 /* 指令列工具登入 */
@@ -3403,13 +3409,19 @@ en: {
 "學生那邊還是舊的": "Your students still have the old version",
 "換成新的": "Send new version",
 "先不要": "Not now",
+"改過": "Changed",
 "不是指派的課表": "Not an assigned plan",
 "指派來的課表格式有問題，丟掉這一份": "The assigned plan has a format problem; discarding it",
+"{0}改了課表「{1}」": "{0} changed the plan “{1}”",
 "{0}指派了課表「{1}」": "{0} assigned you the plan \"{1}\"",
 "{0}指派了 {got} 份課表": "{0} assigned you {got} plans",
 "收到 {got} 份指派的課表": "Got {got} assigned plans",
 "{name}指派": "Assigned by {name}",
 "{0} 排的": "Made by {0}",
+"還沒選日子": "No day chosen",
+"{names}的日曆上不會出現「{title}」": "“{title}” won't show on {names}'s calendar",
+"照樣指派": "Assign anyway",
+"選日子": "Choose a day",
 "這個教室還沒有學生": "This class has no students yet",
 "還沒有可以指派的課表": "No plans to assign yet",
 "先做好一份課表，再指派給學生。": "Make a plan first, then assign it to a student.",
@@ -3419,6 +3431,9 @@ en: {
 "我的課表": "My plans",
 "排在哪一天": "Which day",
 "哪一次訓練": "Which session",
+"{date} 已經排了這一次訓練。": "This session is already scheduled on {date}.",
+"「{title}」會換掉": "“{title}” will be replaced",
+"{date} 已經排了「{title}」，會換掉": "{date} already has “{title}”; it will be replaced",
 "要排的日子": "Days to schedule",
 "{date}　{1}": "{date} · {1}",
 "拿掉": "Remove",
@@ -3929,6 +3944,7 @@ en: {
 "傳了一段影片給你": "Sent you a video",
 "{0}邀請你當家人": "{0} invited you to be family",
 "{coachName}邀請你加入「{name}」": "{coachName} invited you to join \"{name}\"",
+"看課表": "See the plan",
 "有一次訓練還沒結束": "A workout hasn't been ended yet",
 "有一次訓練還沒做完": "A workout isn't finished yet",
 "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date} · {sessionTitle} · {2} / {items} exercises done",
@@ -4067,7 +4083,6 @@ en: {
 "我自己": "Myself",
 "指派給哪個教室的學生": "Which class to assign to",
 "這份課表還沒有訓練，請先編輯": "This plan has no sessions yet; edit it first",
-"{date} 已經排了這一次訓練。": "This session is already scheduled on {date}.",
 "{date} 已經排了「{title}」的{title2}，排進去會換掉。": "{date} already has {title2} of \"{title}\"; scheduling this will replace it.",
 "已經排的日子": "Days already scheduled",
 "{date}　{title}": "{date} · {title}",
@@ -4141,7 +4156,6 @@ en: {
 "指派給{name}": "Assign to {name}",
 "改日期": "Change dates",
 "排到日期": "Schedule on dates",
-"看課表": "See the plan",
 "幫 {date}選課表": "Choose a plan for {date}",
 "刪除勾選的課表": "Delete the checked plans",
 "刪除這 {list} 份課表？": "Delete these {list} plans?",
@@ -5853,13 +5867,19 @@ ja: {
 "學生那邊還是舊的": "生徒はまだ前の内容です",
 "換成新的": "新しくする",
 "先不要": "今はしない",
+"改過": "変更",
 "不是指派的課表": "割り当てられたメニューではありません",
 "指派來的課表格式有問題，丟掉這一份": "割り当てられたメニューの形式に問題があるため、破棄します",
+"{0}改了課表「{1}」": "{0} がメニュー「{1}」を変更しました",
 "{0}指派了課表「{1}」": "{0}がメニュー「{1}」を割り当てました",
 "{0}指派了 {got} 份課表": "{0}がメニューを {got} 件割り当てました",
 "收到 {got} 份指派的課表": "割り当てられたメニューを {got} 件受け取りました",
 "{name}指派": "{name}が割り当て",
 "{0} 排的": "{0} が作成",
+"還沒選日子": "日付がまだです",
+"{names}的日曆上不會出現「{title}」": "{names} のカレンダーに「{title}」は出ません",
+"照樣指派": "割り当てる",
+"選日子": "日付を選ぶ",
 "這個教室還沒有學生": "この教室にはまだ生徒がいません",
 "還沒有可以指派的課表": "割り当てられるメニューがまだありません",
 "先做好一份課表，再指派給學生。": "先にメニューを作ってから、生徒に割り当ててください。",
@@ -5869,6 +5889,9 @@ ja: {
 "我的課表": "自分のメニュー",
 "排在哪一天": "何日に入れるか",
 "哪一次訓練": "どの回",
+"{date} 已經排了這一次訓練。": "{date}にはすでにこの回が入っています。",
+"「{title}」會換掉": "「{title}」は置き換わります",
+"{date} 已經排了「{title}」，會換掉": "{date} には「{title}」が入っています。置き換わります",
 "要排的日子": "入れる日",
 "{date}　{1}": "{date}　{1}",
 "拿掉": "外す",
@@ -6379,6 +6402,7 @@ ja: {
 "傳了一段影片給你": "動画を送りました",
 "{0}邀請你當家人": "{0}さんから家族への招待",
 "{coachName}邀請你加入「{name}」": "{coachName}さんから「{name}」への招待",
+"看課表": "メニューを見る",
 "有一次訓練還沒結束": "未終了のトレーニングがあります",
 "有一次訓練還沒做完": "終わっていないトレーニングがあります",
 "{date}　{sessionTitle}　做了 {2} / {items} 個動作": "{date}　{sessionTitle}　{2} / {items} 種目実施",
@@ -6517,7 +6541,6 @@ ja: {
 "我自己": "自分",
 "指派給哪個教室的學生": "どの教室の生徒に割り当てますか",
 "這份課表還沒有訓練，請先編輯": "このメニューにはまだトレーニングがありません。先に編集してください",
-"{date} 已經排了這一次訓練。": "{date}にはすでにこの回が入っています。",
 "{date} 已經排了「{title}」的{title2}，排進去會換掉。": "{date}にはすでに「{title}」の{title2}が入っています。入れると置き換わります。",
 "已經排的日子": "すでに入っている日",
 "{date}　{title}": "{date}　{title}",
@@ -6591,7 +6614,6 @@ ja: {
 "指派給{name}": "{name} に割り当てる",
 "改日期": "日付を変える",
 "排到日期": "日付に入れる",
-"看課表": "メニューを見る",
 "幫 {date}選課表": "{date}のメニューを選ぶ",
 "刪除勾選的課表": "チェックしたメニューを削除",
 "刪除這 {list} 份課表？": "この {list} 件のメニューを削除しますか？",
@@ -10763,6 +10785,28 @@ function askGiveNew(plan, rows, snap0 = null) {   // snap0：打開編輯頁的�
 /* 學生這邊：把收件匣裡的課表收進來。同步的時候叫；同時叫兩次只會跑一次。回傳收了幾份 */
 let cloudInboxBusy = null;
 function cloudInbox() { return cloudInboxBusy || (cloudInboxBusy = cloudInboxRun().finally(() => { cloudInboxBusy = null; })); }
+/* 教練改過課表之後，哪幾個動作是新加的、哪幾個改過：收到的時候跟我原本那一份比一次，記在 from.news { at, s: { 哪一次訓練: { 動作: 0（新加的）或原本的做法 } } }，練過那一次就不標了。
+   第四十三輪：教練說加了一個動作，學生 7 位都看得到，有 2 位不確定哪一個是新的（「只有這一個有寫重量，所以猜是它」） */
+const rxKey = i => JSON.stringify([i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0]);
+function planNews(plan, se) {
+  const n = plan.from && plan.from.news, o = n && n.s && n.s[se.id]; if (!o) return null;
+  return [...S.logs.values()].some(l => l.planId === plan.id && l.sessionId === se.id && logHasWork(l) && new Date(l.startedAt) >= new Date(n.at)) ? null : o;
+}
+function newsMake(prev, plan) {   // prev：換掉的那一份。diff：內容有沒有變（只加日子的不算）
+  const s = {}; let diff = prev.sessions.some(w => !plan.sessions.some(se => se.id === w.id));
+  for (const se of plan.sessions) {
+    const w = prev.sessions.find(x => x.id === se.id); if (!w || !Array.isArray(w.items) || !Array.isArray(se.items)) { diff = true; continue; }
+    const left = [...w.items], before = planNews(prev, w) || {}, o = {};
+    for (const it of se.items) {
+      const n = left.findIndex(x => x.exerciseId === it.exerciseId), y = n < 0 ? null : left.splice(n, 1)[0], now = rxKey(it); if (!y || rxKey(y) !== now) diff = true;
+      const was = it.exerciseId in before ? before[it.exerciseId] : y ? rxKey(y) : 0;   // 上一次改的還沒練到：跟更早的那一份比
+      if (was !== now) o[it.exerciseId] = was;
+    }
+    if (left.length) diff = true; if (Object.keys(o).length) s[se.id] = o;
+  }
+  return { diff, news: Object.keys(s).length ? { at: nowISO(), s } : null };
+}
+const newsTag = (o, exId) => o && exId in o ? h('span', { class: 'badge blue nw-tag' }, o[exId] ? $t('改過') : $t('新加的')) : null;
 async function cloudInboxRun() {
   // 訓練進行中、正在編輯課表的時候先不收（課表會被換掉），下一次同步再收
   if (cloud.state !== 'in' || !cloud.sync || document.body.classList.contains('in-train') || /^#\/(plan\/[^/]+\/edit|train\/)/.test(location.hash)) return 0;
@@ -10797,7 +10841,7 @@ async function cloudInboxRun() {
         /* 同一位教練的同一份再送一次：換掉原本那一份，已經排好的日子照舊（學生自己改到別天的也是）。教練把名稱改了，也還是同一份 */
         const same = p => p.title === v.plan.title && p.weekOf === v.plan.weekOf, old = from.src ? [...S.plans.values()].find(p => p.from && p.from.uid === from.uid && p.from.src === from.src) : null;
         if (old && ![...S.plans.values()].some(same)) { old.title = v.plan.title; old.weekOf = v.plan.weekOf; }
-        const was = ([...S.plans.values()].find(same) || { sessions: [] }).sessions.map(se => ({ id: se.id, title: se.title }));
+        const prev = [...S.plans.values()].find(same) || null, was = (prev || { sessions: [] }).sessions.map(se => ({ id: se.id, title: se.title }));
         /* 第一次收到的課表，id 由「誰指派的、課表名稱、哪一週」決定：同一個帳號的兩台裝置剛好同時收到，也只會是同一份 */
         const pid = 'plan_as_' + asgHash(`${from.uid}|${v.plan.title}|${v.plan.weekOf}`);
         const stub = !S.plans.has(pid) && ![...S.plans.values()].some(same);
@@ -10811,6 +10855,7 @@ async function cloudInboxRun() {
           const at = new Map(was.map((x, i) => [sessNow(was, i, plan.sessions), x.id]));
           plan.sessions.forEach((se, k) => { se.id = at.has(k) ? at.get(k) : next(); });
         }
+        const upd = was.length ? newsMake(prev, plan) : null; if (upd && upd.news) from.news = upd.news;
         plan.from = from; await persist('plans', plan);
         for (const e of Array.isArray(raw.days) ? raw.days.slice(0, 60) : []) {
           const date = Array.isArray(e) ? e[0] : null, se = Array.isArray(e) ? plan.sessions[e[1]] : null;
@@ -10818,7 +10863,7 @@ async function cloudInboxRun() {
           if ([...S.logs.values()].some(l => l.date === date && l.status === 'done' && logHasWork(l))) continue;   // 那一天已經做完了：不動
           await assignTraining(date, plan, se);
         }
-        got.push({ name: from.name, title: plan.title });
+        got.push({ name: from.name, title: plan.title, upd: !!upd && upd.diff });
       }
       done.push(id); await rawPut('kv', done.slice(-200), 'cloudInboxDone').catch(e => console.error(e));
     }
@@ -10827,7 +10872,7 @@ async function cloudInboxRun() {
   if (!got.length) return 0;
   if (keep && S.plans.has(keep) && S.settings.activePlanId !== keep) { S.settings.activePlanId = keep; await saveSettings(); }
   const names = [...new Set(got.map(g => g.name))];
-  toast(got.length === 1 ? $t('{0}指派了課表「{1}」', { 0: got[0].name, 1: got[0].title }) : names.length === 1 ? $t('{0}指派了 {got} 份課表', { 0: names[0], got: got.length }) : $t('收到 {got} 份指派的課表', { got: got.length }), 'ok', 6000);
+  toast(got.every(g => g.name === got[0].name && g.title === got[0].title) ? (got.every(g => g.upd) ? $t('{0}改了課表「{1}」', { 0: got[0].name, 1: got[0].title }) : $t('{0}指派了課表「{1}」', { 0: got[0].name, 1: got[0].title })) : names.length === 1 ? $t('{0}指派了 {got} 份課表', { 0: names[0], got: got.length }) : $t('收到 {got} 份指派的課表', { got: got.length }), 'ok', 6000);
   if (cloudCanPaint()) refresh();
   return got.length;
 }
@@ -10839,6 +10884,19 @@ const seName = (plan, se) => plan && plan.title && plan.sessions.length === 1 &&
 const planFromBadge = plan => plan && plan.from && plan.from.name ? h('span', { class: 'badge blue' }, $t('{name}指派', { name: plan.from.name })) : null;
 /* AI 應用程式透過連接器存的課表：伺服器記下是哪一個（plan.by，例如 Claude），標「Claude 排的」 */
 const planByBadge = plan => plan && typeof plan.by === 'string' && plan.by.trim() ? h('span', { class: 'badge good' }, $t('{0} 排的', { 0: plan.by.trim().slice(0, 40) })) : null;
+/* 學生那一天已經排了什麼（讀過的日曆，加上我送過去、他還沒收的）：{ p: 我現在這一份嗎, k: 第幾次, title } */
+function stuDay(uid, date, plan, own = false) {
+  const pk = cloud.planPeek && cloud.planPeek.get(uid); if (!pk) return null;
+  for (const x of [...pk.pend].reverse()) { const e = x.days.find(y => y[0] === date); if (e) return { same: own ? x.own === plan.id : x.src === plan.id, k: e[1], title: x.title || (pk.plans.get(x.own) || {}).title || '' }; }
+  const e = pk.sched.get(date), p = e && date >= ymd() ? pk.plans.get(e.planId) : null; if (!p) return null;
+  return { same: own ? p.id === plan.id : !!p.from && p.from.uid === cloudMe() && p.from.src === plan.id, k: (p.sessions || []).findIndex(se => se.id === e.sessionId), title: str(p.title) };
+}
+/* 一天都沒選就按「指派」：學生的日曆上不會出現，先問一次。回傳 'give'（照樣給）、'pick'（去選日子）或 null（關掉） */
+const askNoDay = (names, title) => new Promise(res => {
+  let a = null; const done = x => () => { a = x; m.close(); };
+  const m = openModal({ title: $t('還沒選日子'), onClose: () => res(a), body: h('p', { class: 'modal-msg' }, $t('{names}的日曆上不會出現「{title}」', { names, title })), actions: [B('btn-line btn-lg', $t('照樣指派'), done('give')), B('btn-primary btn-lg', $t('選日子'), done('pick'))] });
+  eqFit(m.foot);
+});
 /* 指派課表的視窗：哪一份課表、給誰、要不要順便排日子（跟「排到日期」一樣：選一天、選哪一次訓練、排進去）。
    room 是我當教練的教室（只有教練可以指派）；students 是這個教室已經加入的學生 [{ uid, name }]，pre 是一開始就勾起來的人 */
 function openRoomAssign(room, students, pre, from) {
@@ -10864,19 +10922,25 @@ function openRoomAssign(room, students, pre, from) {
     : plans.map(opt));
   const who = h('div', { class: 'asg-who' });
   const drawWho = () => setKids(who, students.filter(st => !cur.own || st.uid === from.uid).map(st => {
-    const ck = h('input', { type: 'checkbox', disabled: cur.own, onchange: () => { if (ck.checked) picked.add(st.uid); else picked.delete(st.uid); } });
+    const ck = h('input', { type: 'checkbox', disabled: cur.own, onchange: () => { if (ck.checked) picked.add(st.uid); else picked.delete(st.uid); draw(); } });
     ck.checked = cur.own || picked.has(st.uid);
     return h('label', { class: 'check' }, ck, h('span', null, st.name));
   }));
   drawWho();
   const date = h('input', { class: 'input', type: 'date', min: today, value: on, 'aria-label': $t('排在哪一天'),
-    onchange: () => { fresh = true; if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) { sid = hit.id; draw(); } } } });
-  const segBox = h('div'), segField = F($t('哪一次訓練'), segBox), list = h('div', { class: 'stack' });
+    onchange: () => { fresh = true; if (!sessTouched && isYmd(date.value)) { const hit = sessFor(plan, date.value); if (hit) sid = hit.id; } draw(); } });
+  const segBox = h('div'), segField = F($t('哪一次訓練'), segBox), list = h('div', { class: 'stack' }), note = h('div', { class: 'asg-note', role: 'status', hidden: true });
+  /* 那一天他已經排了別的，指派過去會換掉：先寫出來（自己的日曆本來就會寫，學生的以前不會） */
+  const clash = (d, id, row) => { const k = plan.sessions.findIndex(se => se.id === id), many = students.length > 1;
+    return !isYmd(d) ? [] : students.filter(st => (cur.own ? st.uid === from.uid : picked.has(st.uid))).flatMap(st => { const x = stuDay(st.uid, d, plan, cur.own); if (!x || !x.title) return [];
+      return [(many ? st.name + ' ' : '') + (x.same && (x.k === k || plan.sessions.length < 2) ? $t('{date} 已經排了這一次訓練。', { date: fmtDate(d) }) : row ? $t('「{title}」會換掉', { title: x.title }) : $t('{date} 已經排了「{title}」，會換掉', { date: fmtDate(d), title: x.title }))]; }); };
+  const drawNote = () => { const t = days.some(x => x.date === date.value) ? [] : clash(date.value, sid); note.hidden = !t.length; setKids(note, t.map(x => h('div', null, x))); };
   function draw() {
+    drawNote();
     segField.hidden = plan.sessions.length < 2;
-    setKids(segBox, plan.sessions.length > 1 ? Seg(plan.sessions.map(se => [se.id, se.title]), sid, v => { sid = v; sessTouched = true; }) : null);
+    setKids(segBox, plan.sessions.length > 1 ? Seg(plan.sessions.map(se => [se.id, se.title]), sid, v => { sid = v; sessTouched = true; drawNote(); }) : null);
     setKids(list, h('div', { class: 'label' }, $t('要排的日子')), days.length
-      ? h('div', null, days.map(x => h('div', { class: 'assign-row' }, h('span', { class: 'grow' }, $t('{date}　{1}', { date: fmtDate(x.date), 1: sessOf(plan, x.sid).title })),
+      ? h('div', null, days.map(x => h('div', { class: 'assign-row' }, h('span', { class: 'grow' }, $t('{date}　{1}', { date: fmtDate(x.date), 1: sessOf(plan, x.sid).title }), clash(x.date, x.sid, true).map(t => h('div', { class: 'asg-note' }, t))),
         B('btn-ghost btn-sm', $t('拿掉'), () => { days = days.filter(y => y !== x); if (date.value === x.date) { date.value = ''; fresh = false; } draw(); }))))
       : h('div', { class: 'muted' }, $t('還沒有。')));
   }
@@ -10897,6 +10961,11 @@ function openRoomAssign(room, students, pre, from) {
     const uids = cur.own ? [from.uid] : students.filter(st => picked.has(st.uid)).map(st => st.uid);
     if (!uids.length) { toast($t('請選要給誰'), 'err'); return; }
     if (cur.own && !days.length) { toast($t('請選一個日期'), 'err'); return; }   // 他自己的那一份：沒有日子就什麼都沒變
+    if (!days.length) {   // 他的日曆上已經有這一份的（只是把改好的再給一次）不問
+      const has = new Set(givenTo(plan).filter(x => x.days.length).map(x => x.uid)), none = students.filter(st => uids.includes(st.uid) && !has.has(st.uid));
+      const a = none.length ? await askNoDay(none.length > 3 ? $t('{uids} 個人', { uids: none.length }) : none.map(x => x.name).join($t('、')), plan.title) : 'give';
+      if (a !== 'give') { if (a) { date.focus(); try { date.showPicker(); } catch (e) { /* 不能自己打開的瀏覽器：停在那一格就好 */ } } return; }
+    }
     busy = true; ok.disabled = true;
     const dd = days.map(x => [x.date, plan.sessions.findIndex(se => se.id === x.sid)]);
     try { if (cur.own) await cloudAssignOwn(room, from.uid, plan, dd); else await cloudAssign(room, uids, plan, dd); }
@@ -10911,9 +10980,9 @@ function openRoomAssign(room, students, pre, from) {
   };
   const ok = B('btn-primary btn-lg', $t('指派'), go);
   const m = openModal({ title: $t('指派課表'),
-    body: h('div', { class: 'stack' }, F($t('課表'), sel), F($t('給誰'), who), F($t('哪一天'), h('div', { class: 'asg-date' }, date, B('btn-line', $t('排進去'), add))), segField, list),
+    body: h('div', { class: 'stack' }, F($t('課表'), sel), F($t('給誰'), who), F($t('哪一天'), h('div', null, h('div', { class: 'asg-date' }, date, B('btn-line', $t('排進去'), add)), note)), segField, list),
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), ok] });
-  draw();
+  draw(); givenLoad().then(ch => { if (ch && !m.closed) draw(); });
 }
 /* 登入：整頁帶到 Google，登入完回到原來這一頁（網址 # 後面的也一樣）。
    # 後面很長的時候（AI 應用程式要連接的那一頁）雲端記不下來，所以在這個分頁裡自己也記一份，回來的時候接回去（見 cloudLoginBack） */
@@ -15268,9 +15337,13 @@ function newsRow(x) {
   return h('button', { class: 'news-row', type: 'button', onclick: () => goNews(x) }, h('span', { class: 'news-ic' }, icon('note', 22, 2.4)),
     h('span', { class: 'news-t' }, h('b', null, x.name), h('span', null, x.text), h('small', null, [x.exerciseId && S.exercises.has(x.exerciseId) ? exName(x.exerciseId) : null, fmtDate(x.date)].filter(Boolean).join('・'))), icon('right', 20, 2.5));
 }
+/* 教練給的課表，一天都還沒排、也沒練過：一個星期內列在首頁最上面。本來只有收到的那一下閃過一句話，第四十三輪的學生聽教練說加了一個動作，在日曆上找了 11 步都找不到 */
+const noDayPlans = () => { const from = Date.now() - 7 * 86400000, me = cloudMe();
+  return [...S.plans.values()].filter(p => p.from && p.from.uid && p.from.uid !== me && new Date(p.importedAt || 0).getTime() >= from && p.sessions.some(se => (se.items || se.steps || []).length) && !planDates(p).length && ![...S.logs.values()].some(l => l.planId === p.id))
+    .sort((a, b) => String(b.importedAt).localeCompare(String(a.importedAt))).slice(0, 2); };
 function homeNews() {
-  const v = CLOUD_OK && cloud.state === 'in' && cloud.member ? cloud : null, inv = v ? v.invites || [] : [], fam = v ? v.famIn || [] : [], news = coachNews().slice(0, 3);
-  if (!inv.length && !fam.length && !news.length) return null;
+  const v = CLOUD_OK && cloud.state === 'in' && cloud.member ? cloud : null, inv = v ? v.invites || [] : [], fam = v ? v.famIn || [] : [], news = coachNews().slice(0, 3), todo = v ? noDayPlans() : [];
+  if (!inv.length && !fam.length && !news.length && !todo.length) return null;
   return h('div', { class: 'news' },
     fam.map(x => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('family', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{0}邀請你當家人', { 0: x.name || x.email })), x.name && x.email ? h('small', null, x.email) : null),
       h('div', { class: 'row news-acts' }, B('btn-line', $t('不要'), async () => { if (await roomDo(() => famDecline(x))) refresh(); }),
@@ -15278,6 +15351,8 @@ function homeNews() {
     inv.map(r => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('rooms', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{coachName}邀請你加入「{name}」', { coachName: r.coachName, name: r.name }))),
       h('div', { class: 'row news-acts' }, B('btn-line', $t('不要'), async () => { if (await roomDo(() => roomDecline(r))) refresh(); }),
         B('btn-primary', $t('加入'), async () => { if (await roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))) location.hash = '#/rooms/' + encodeURIComponent(r.id); })))),
+    todo.map(p => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('plans', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{0}指派了課表「{1}」', { 0: p.from.name, 1: p.title })), h('small', null, $t('還沒排日期'))),
+      h('div', { class: 'row news-acts' }, h('a', { class: 'btn btn-line', href: '#/plan/' + p.id }, $t('看課表')), B('btn-primary', $t('選日子'), () => openAssign(p, null, refresh))))),
     news.map(newsRow));
 }
 /* 那一天教練說的話（寫給我的筆記、幫我記訓練時的備註）：首頁那一天的那個動作下面。還沒看過的已經列在最上面，這裡先不重複。
@@ -15440,7 +15515,7 @@ function viewHome(root) {
         h('a', { class: 'btn btn-start', href: `#/plan/${plan.id}/edit` }, $t('去加動作'))));
       return;
     }
-    const refLog = active || done;
+    const refLog = active || done, fresh = done ? null : planNews(plan, se);
     /* 當天摘要（借鏡 Iron Log）：標題旁邊練到的部位；標題下面三格：幾個動作、做完幾組／共幾組、總量做了多少／課表的總量（沒拿重量的課表不放總量） */
     const rows = se.items.filter(it => !followOf(it.exerciseId));
     const doneSets = refLog ? refLog.items.flatMap(i => i.sets.filter(x => !x.warm)) : [];
@@ -15476,7 +15551,7 @@ function viewHome(root) {
         const told = rec ? said.filter(n => n.exerciseId === it.exerciseId && (n.logId == null || n.logId === String(done.id))) : [];
         return h('a', { class: 'hx-row', href: rec ? '#/stats' : '#/exercise/' + it.exerciseId, ...(rec ? { onclick: e => { e.preventDefault(); goRecItem(done, it.exerciseId, told.length ? told[0].id : null); } } : {}) },
           pv && pv.thumb ? h('div', { class: 'hx-thumb' }, h('img', { src: pv.thumb, alt: '', loading: 'lazy' })) : nv ? h('div', { class: 'hx-thumb' }, playIcon(20)) : ph ? h('div', { class: 'hx-thumb illus' }, h('img', { src: ph, alt: '', loading: 'lazy' })) : std ? h('div', { class: 'hx-thumb pose' }, poseSvg(std, STD.GENERAL, { mini: true })) : h('div', { class: 'hx-thumb none' }, icon('act-strength', 26, 2.2)),   // 本來寫「還沒錄」：新手測試裡有 3 位以為是這個動作還沒記
-          h('div', { class: 'hx-name' }, h('b', null, exName(it.exerciseId)), ex && ex.bodyParts.length ? h('span', null, ex.bodyParts.map($c).join($t('、'))) : null),
+          h('div', { class: 'hx-name' }, h('b', null, exName(it.exerciseId), fresh ? ' ' : null, newsTag(fresh, it.exerciseId)), ex && ex.bodyParts.length ? h('span', null, ex.bodyParts.map($c).join($t('、'))) : null),
           h('div', { class: 'hx-rx' }, (rec ? wrapLine(li) : done ? $t('沒有做') : rxShow(it)).match(/[^・·]+[・·]?\s?/g).map(x => h('span', null, x))),   // 放不下的時候在「・」後面換行，不會把「10 下」拆開
           h('div', { class: 'hx-dots', role: 'img', 'aria-label': $t('做完 {did} 組，共 {sets} 組', { did, sets: it.sets }) },
             Array.from({ length: total }, (_, k) => h('span', { class: 'hx-dot' + (k < did ? ' done' : '') }, k < did ? icon('check', 16, 3.5) : null))),
@@ -16571,7 +16646,7 @@ function viewPlan(root, id) {
       Array.isArray(se.steps) ? null : B('btn-line', $t('新增為訓練紀錄'), () => openPastLog({ plan, se, onDone: refresh })),   // 耐力課：做完了是記成活動（手錶、匯入或那一天按「記成做完了」），不用補記、不用照著練
       Array.isArray(se.steps) ? null : !se.items.length ? h('a', { class: 'btn btn-primary', href: `#/plan/${plan.id}/edit` }, $t('去加動作'))   // 還沒有動作：按了沒用的「開始訓練」換成「去加動作」（首頁也是這樣）
         : B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
-  const itemRows = (se, targets) => Array.isArray(se.steps) ? h('div', { class: 'en-list' }, stepsGraph(se.steps), stepsList(se.steps, null)) : !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。')) : h('div', null, se.items.map((it, i) => {
+  const itemRows = (se, targets, fresh = planNews(plan, se)) => Array.isArray(se.steps) ? h('div', { class: 'en-list' }, stepsGraph(se.steps), stepsList(se.steps, null)) : !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。')) : h('div', null, se.items.map((it, i) => {
     const ex = S.exercises.get(it.exerciseId), fx = followOf(it.exerciseId);
     if (fx) return followRow(it, i, fx, eqFit(h('div', { class: 'row' },
       B('btn-line btn-sm', $t('調整'), () => openFollowDialog(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); })),
@@ -16579,7 +16654,7 @@ function viewPlan(root, id) {
     return h('div', { class: 'item-row' },
       h('a', { href: '#/exercise/' + it.exerciseId, 'aria-label': $t('看「{exerciseId}」的影片', { exerciseId: exName(it.exerciseId) }) }, thumbOf(ex)),
       h('div', null,
-        h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}.\u00a0${exName(it.exerciseId)}`), ex ? chipsOf(ex.bodyParts) : null),
+        h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}.\u00a0${exName(it.exerciseId)}`), newsTag(fresh, it.exerciseId), ex ? chipsOf(ex.bodyParts) : null),
         h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
         it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
       eqFit(h('div', { class: 'row' },
@@ -16723,6 +16798,8 @@ function viewPlanEdit(root, id) {
       many ? h('label', { class: 'check', style: 'margin-top:.9rem' }, link, h('span', null, $t('每次訓練都做一樣的動作'))) : null);
   }
 
+  /* 剛加的那一列捲到畫面中間：接下來多半要改組數、填重量。第四十三輪手機上 4 位有 2 位加完先往下捲過頭，再捲回來找 */
+  const toNew = (gi, n) => requestAnimationFrame(() => { const r = itemsBox.querySelector(`[data-g="${gi}"] [data-i="${n}"]`); if (r) r.scrollIntoView({ block: 'center' }); });
   function drawItems() {
     const many = plan.sessions.length > 1;
     const groups = linked ? [{ se: plan.sessions[0], targets: plan.sessions, label: $t('動作'), sub: $t('每次訓練都做這些（{0}）・', { 0: plan.sessions.map(s => s.title).join($t('、')) }) }]
@@ -16757,10 +16834,10 @@ function viewPlanEdit(root, id) {
         })),
         items.length ? null : h('p', { class: 'muted' }, $t('還沒有動作。')),
         eqFit(h('div', { class: 'row plan-add', style: 'margin-top:.9rem' }, B('btn-line btn-lg', $t('＋ 加入動作'), () => openExercisePicker(async exs => {   // 先帶預設的組數和下數，要改的按那一列的「調整」
-          await change(a => { for (const ex of exs) { const rx = defaultRx(ex.id); a.push({ ...rx, perSide: !!rx.perSide }); } });
+          const n = items.length; await change(a => { for (const ex of exs) { const rx = defaultRx(ex.id); a.push({ ...rx, perSide: !!rx.perSide }); } }); toNew(gi, n);
           toast(exs.length > 1 ? $t('已把 {n} 個動作加進課表', { n: exs.length }) : $t('已把「{name}」加進課表', { name: exs[0].name }));
         }, { inPlan, many: true }), { 'data-add': '' }),
-          B('btn-line btn-lg', $t('＋ 跟著影片做'), () => openFollowDialog(null, async out => { await change(a => { a.push({ ...out }); }); toast($t('已把「{exerciseId}」加進課表', { exerciseId: exName(out.exerciseId) })); })))));
+          B('btn-line btn-lg', $t('＋ 跟著影片做'), () => openFollowDialog(null, async out => { const n = items.length; await change(a => { a.push({ ...out }); }); toNew(gi, n); toast($t('已把「{exerciseId}」加進課表', { exerciseId: exName(out.exerciseId) })); })))));
     }));
   }
   /* 「還缺 N 項」的連結：跳到要改的那一格。動作的「調整」和「加入動作」直接打開那個視窗；「再排一天」只有一次訓練時直接多加一次 */
