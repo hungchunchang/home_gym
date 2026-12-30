@@ -2547,6 +2547,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 @media (max-width: 1000px) { .btabs .rtab:lang(ja) { font-size: .82rem; padding-inline: .1rem; } }   /* 「メニューどおりに」一行放得下，不會超出按鈕 */
 .btabs:lang(ja) { grid-template-columns: repeat(var(--n2, 5), minmax(0, 1fr)); }   /* 十格排成一排，日文每一格都太窄（1310～1728 寬都超出按鈕）：一律兩排 */
 /* 手機：每個功能一列（跟設定頁一樣），按了在原地打開 */
+body.pg-about .row-tail { display: none; }
 .ab-fold { display: none; margin: 0; font-size: 1rem; font-weight: 700; }
 .ab-fb { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: .35rem .95rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ab-fb > .ic { flex: 0 0 auto; color: var(--primary-dark); }
@@ -2666,6 +2667,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
   body.pg-about .ab-acts { display: block; width: auto; }
   body.pg-about .ab-acts .btn { width: auto; min-height: 2.2rem; padding: .15rem .6rem; font-size: .86rem; gap: .35rem; }
   body.pg-about .bpanels { flex: none; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  body.pg-about .row-tail { display: block; }
   body.pg-about .ab-fold { display: block; }
   body.pg-about .fsec + .ab-fold { border-top: 1px solid var(--line); }
   body.pg-about .bpanels > .fsec { display: none; visibility: visible; height: auto; overflow: visible; padding: .7rem .95rem 1.1rem; border: 0; border-radius: 0; box-shadow: none; }
@@ -22138,7 +22140,7 @@ function riskBand(pre, land) {
 }
 /* 說明頁的功能：分頁的名字、圖示、內容。沒有雲端（直接打開檔案、只放檔案的網站）的時候，家人與教室、連接 AI、指令列這三個用不到，不列 */
 let aboutTab = 'train';   // 說明頁現在看的是哪一個功能；離開再回來還是那一個
-let aboutOpen = false, aboutNav = null, aboutWant = false;   // 手機上那一個功能有沒有打開：從選單進來都收著（先看到全部的功能），從「?」和別頁的連結進來（aboutWant）就打開
+let aboutOpen = false, aboutNav = null, aboutWant = false, aboutTail = 0;   // 手機上那一個功能有沒有打開：從選單進來都收著（先看到全部的功能），從「?」和別頁的連結進來（aboutWant）就打開
 let aboutHit = null;      // 從「?」過來的時候，那個功能裡要亮起來的那一列（data-hit）；畫過一次就清掉
 let signAsked = false;    // 這次打開網頁，說明頁已經自己彈出過登入的視窗了（關掉之後不再彈）
 /* 登入的視窗：說明頁（沒登入、第一次打開）和右上角的「登入」都用這一個。「先不登入，直接用」按過了就不再放 */
@@ -22207,7 +22209,7 @@ function aboutFeats(addr, copyPrompt) {
 }
 function viewAbout(root) {
   const mode = aboutShown = aboutMode();
-  if (aboutWant) { aboutOpen = true; aboutWant = false; } else if (aboutNav !== navIdx) aboutOpen = false;
+  if (aboutWant) { aboutOpen = true; aboutWant = false; aboutTail = 0; } else if (aboutNav !== navIdx) { aboutOpen = false; aboutTail = 0; }
   aboutNav = navIdx;
   const copyPrompt = async () => {
     const ok = await copyText(buildPrompt());
@@ -22230,10 +22232,10 @@ function viewAbout(root) {
     f.extra ? h('div', { class: 'fextra' }, f.extra) : null));
   /* 手機：每個功能一列（跟設定頁一樣），按了在原地打開、一次開一個。以前是一個下拉選單加下面一塊會自己捲的格子，畫面有一半捲不動，新手測試裡 8 位有 6 位沒看到裡面的內容 */
   const folds = feats.map(f => h('h2', { class: 'ab-fold' }, h('button', { class: 'ab-fb', type: 'button', id: 'ab-b-' + f.k, 'aria-controls': 'ab-f-' + f.k, onclick: () => fold(f.k) }, icon(f.ic, 22, 2.1), h('span', { class: 'grow' }, f.tab), h('span', { class: 'set-chev' }, icon('chevD', 20, 2.6)))));
+  const tail = rowTail(aboutTail, n => { aboutTail = n; });
   function fold(k) {
-    const b = folds[keys.indexOf(k)], was = b.getBoundingClientRect().top;
-    aboutOpen = !(aboutOpen && aboutTab === k); pick(k);
-    window.scrollBy(0, b.getBoundingClientRect().top - was);   // 上面那一個收起來的時候，按的那一列留在原地
+    const b = folds[keys.indexOf(k)];
+    tail.hold(b, () => { aboutOpen = !(aboutOpen && aboutTab === k); pick(k); });
     if (aboutOpen) setInView(b, false, panels[keys.indexOf(k)]);
   }
   function pick(k, focus) {
@@ -22252,10 +22254,10 @@ function viewAbout(root) {
   const tabRow = h('div', { class: 'rtabs btabs', role: 'tablist', 'aria-label': $t('功能'), style: `--n:${feats.length};--n2:${Math.ceil(feats.length / 2)}`, onkeydown: onKey }, tabs);
   const box = h('div', { class: 'bpanels' }, feats.map((f, i) => [folds[i], panels[i]]));
   pick(aboutTab);
-  addKids(root, h('div', { class: 'about' }, hero, band, tabRow, box));
+  addKids(root, h('div', { class: 'about' }, hero, band, tabRow, box), tail.el);
   if (aboutHit) { const r = root.querySelector(`#ab-f-${aboutTab} [data-hit="${aboutHit}"]`); if (r) r.classList.add('ab-hit'); aboutHit = null; }   // 從「?」過來：亮起那一列
   if (mode === 'out' && !cloud.skip && !signAsked) { signAsked = true; setTimeout(() => { if (aboutShown === 'out' && !modalStack.length) openSignIn(); }, 0); }
-  return () => { aboutShown = null; for (const v of root.querySelectorAll('video')) v.pause(); };
+  return () => { aboutShown = null; tail.stop(); for (const v of root.querySelectorAll('video')) v.pause(); };
 }
 /* =====================================================================
    首頁（介紹頁）：還沒登入的人打開網站先看到的（homeIntro），也是按左上角「HomeGym家裡健身」到的那一頁（#/welcome）。
@@ -22375,28 +22377,34 @@ function setList(root, cards) {
   const vals = () => { for (const r of rows) { const t = r.val ? r.val() : ''; if (r.v.textContent !== t) r.v.textContent = t; } };
   let two = setTwo();
   const paint = () => { box.classList.toggle('two', two); const cur = setOpen || (two ? rows[0].key : null); for (const r of rows) { const on = r.key === cur; r.el.classList.toggle('on', on); r.btn.setAttribute('aria-expanded', String(on)); } };
-  /* 收起一格以後整頁變短，剩下的不夠捲到現在的位置，按的那一行就會往下跳。清單下面補一塊空白，剛好夠它留在原地；往回捲的時候，空白跟著收掉（收的都是畫面外面的） */
-  const tail = h('div', { 'aria-hidden': 'true' });
-  const setTailTo = n => { setTail = n; tail.style.height = n + 'px'; };
-  const trimTail = y => { if (setTail) setTailTo(Math.min(setTail, Math.max(0, Math.ceil(y + innerHeight - (document.documentElement.scrollHeight - setTail))))); };
-  const onScroll = () => trimTail(window.scrollY);
+  const tail = rowTail(setTail, n => { setTail = n; });
   function toggle(key) {
-    const r = rows.find(x => x.key === key), was = r.btn.getBoundingClientRect().top;
-    setOpen = setOpen === key && !two ? null : key;
-    paint();
-    if (!two) setTailTo(Math.ceil(window.scrollY + innerHeight));   // 先留夠高，整頁變短的時候瀏覽器才不會自己往回捲
-    const y = window.scrollY + r.btn.getBoundingClientRect().top - was;
-    trimTail(y);
-    window.scrollTo({ top: y, behavior: 'instant' });   // 不管是上面那一格收起來、還是收起自己這一格，按的那一行都留在原地
+    const r = rows.find(x => x.key === key);
+    tail.hold(r.btn, () => { setOpen = setOpen === key && !two ? null : key; paint(); }, !two);
     if (setOpen && !two) setInView(r.el);
   }
   const box = h('div', { class: 'setl', style: `--n:${rows.length}` }, rows.map(r => r.el));
   for (const ev of ['click', 'change']) box.addEventListener(ev, () => setTimeout(vals, 0));   // 在裡面改了什麼，那一行的值跟著換
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; if (two) setTailTo(0); paint(); } }) : null;   // 視窗、字的大小、左邊選單變了
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; if (two) tail.set(0); paint(); } }) : null;   // 視窗、字的大小、左邊選單變了
   if (ro) ro.observe($('#main'));
-  vals(); setTailTo(two ? 0 : setTail); paint(); addKids(root, box, tail);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  return () => { window.removeEventListener('scroll', onScroll); if (ro) ro.disconnect(); };
+  vals(); if (two) tail.set(0); paint(); addKids(root, box, tail.el);
+  return () => { tail.stop(); if (ro) ro.disconnect(); };
+}
+/* 一行一格的清單（設定頁、手機的說明頁）：不管是上面那一格收起來、還是收起自己這一格，按的那一行都留在畫面上原本的位置。
+   收起一格以後整頁變短，剩下的不夠捲到現在的位置，那一行就會往下跳：清單下面補一塊空白，剛好夠它留在原地；往回捲的時候空白跟著收掉（收的都是畫面外面的）。
+   n0、keep：同一頁重畫的時候空白要留著，高度記在外面；pad 是 false 就不補 */
+function rowTail(n0, keep) {
+  let n = 0;
+  const el = h('div', { class: 'row-tail', 'aria-hidden': 'true' }), set = x => { n = x; keep(x); el.style.height = x + 'px'; };
+  const trim = y => { if (n) set(Math.min(n, Math.max(0, Math.ceil(y + innerHeight - (document.documentElement.scrollHeight - n))))); }, onScroll = () => trim(window.scrollY);
+  set(n0); window.addEventListener('scroll', onScroll, { passive: true });
+  return { el, set, stop: () => window.removeEventListener('scroll', onScroll), hold: (row, change, pad = true) => {
+    const was = row.getBoundingClientRect().top;
+    change();
+    if (pad) set(Math.ceil(window.scrollY + innerHeight));   // 先留夠高，整頁變短的時候瀏覽器才不會自己往回捲
+    const y = window.scrollY + row.getBoundingClientRect().top - was;
+    trim(y); window.scrollTo({ top: y, behavior: 'instant' });
+  } };
 }
 /* 打開的那一格在畫面外面的話捲進來：最多捲到它的名稱貼著上面那一條（內容不在 el 裡面的話，end 是內容） */
 function setInView(el, now, end = el) {
