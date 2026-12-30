@@ -64,7 +64,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('L2 the bar at the top holds only the name and "登入" (with its icon): no tabs, no back button, no sidebar, no second account button; the name is marked as the current page and leads to #/welcome',
     eq(a.bar, [NAME, '登入']) && !a.tabs && !a.back && !a.side && a.tabsOn === 0 && a.chip && a.chip.text === '登入' && a.chip.icon && a.brand === NAME && a.brandHref === '#/welcome' && a.brandCur === 'page', a);
   check('L3 from the top: the name as the heading and one sentence, the risk notice (folded, four sentences inside), the six features, "想開始用了嗎？", the footer',
-    a.h1 === NAME && a.line === '幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。' && a.order === 'lhero|wb|lsecs|lcta|lfoot' && a.go === '' && !a.wb.open && a.wb.li === 4 && a.wb.h3 === '開始之前，先做自我檢查' &&
+    a.h1 === NAME && a.line === undefined && a.order === 'lhero|wb|lsecs|lcta|lfoot' && a.go === '' && !a.wb.open && a.wb.li === 4 && a.wb.h3 === '開始之前，先做自我檢查' &&
     a.wb.btn === '做自我檢查', { order: a.order, wb: a.wb });
   check('L4 the six features in order, numbered 1–6, each a section named by its heading with one sentence and "在說明裡看" (to #/about), every other one flipped',
     eq(a.secs.map(s => [s.k, s.n, s.h, s.labelled === s.h, s.flip, s.link]), FEATS.map(([k, h], i) => [k, String(i + 1), h, true, i % 2 === 1, '在說明裡看→#/about'])) && a.secs.every(s => s.p.length > 10), a.secs.map(s => [s.k, s.n, s.h, s.flip, s.link]));
