@@ -402,6 +402,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   }
   await N.size(1728, 1000);
   // 從課表過去「說明」、再回來：說明是選單上的頁面，沒有「‹ 上一頁」；瀏覽器的上一頁照樣回得去
+  await N.size(390, 844);
   const aiHold = await N.ev(async () => {
     await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); await __t.idle(700);
     const top = () => Math.round(document.querySelector('#main [data-set="ai"] .set-h').getBoundingClientRect().top);
@@ -409,6 +410,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   });
   await N.shot(path.join(OUT, 'set-shut-390.png'));
   check('F7b 390, signed in: shutting "連接的 AI" after scrolling down to it leaves that row where it was', Math.abs(aiHold[0] - aiHold[1]) <= 1 && aiHold[2] > 0, aiHold);
+  await N.size(1728, 1000);
   let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
   check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to settings, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/settings' && !bk.modal && bk.now === 0, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
