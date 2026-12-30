@@ -65,7 +65,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
 
   // ---------- 3. 不等了、多休息 15 秒、視窗開著的時候 ----------
   r = await ev(async () => { await __press(__big()); __snd = []; const adj = document.querySelectorAll('#main .fr-adj'), free0 = S.settings.freeRest; await __press(adj[1]); const it = __it(), left = Math.round((it.restEndsAt - Date.now()) / 1000), kept = [it.restSec - it.planned.restSec, S.settings.freeRest === free0, S.plans.get(__log().planId).sessions[0].items[__log().cursor].restSec === it.planned.restSec]; await __press(__big()); return { left, kept, snd: __snd.slice(), tr: __tr() }; });
-  check('T5 + beside the countdown adds 15 seconds, for this exercise in this training only (the plan and the "直接開始" rest stay); "不等了，開始第 2 組" starts at once with one short whistle', r.left >= 20 && r.left <= 22 && eq(r.kept, [15, true, true]) && eq(r.snd, [['short']]) && r.tr.phase === 'set' && r.tr.head === '第 2 組', r);
+  check('T5 + beside the countdown adds 15 seconds, for this exercise in this training only (the plan and the "直接開始" rest stay); "直接開始第 2 組" starts at once with one short whistle', r.left >= 20 && r.left <= 22 && eq(r.kept, [15, true, true]) && eq(r.snd, [['short']]) && r.tr.phase === 'set' && r.tr.head === '第 2 組', r);
   r = await ev(async () => { await __press(__big()); __snd = []; await __t.sleep(400); return __tr(); });
   check('T6 the last exercise\'s last set has no next exercise to rest for: "做完了" with no countdown and no − / +', r.phase === 'wrap' && r.cursor === 1 && r.wr === null && !r.adj.length && eq(r.links, ['修改這幾組']) && r.big === '完成今天的訓練', r);
 

@@ -36,13 +36,13 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const s0 = await p.ev(() => ({ tiles: [...document.querySelectorAll('.home-tile')].map(e => [__n(e.querySelector('b')), __x(e.querySelector('span'))]), chips: [...document.querySelectorAll('.home-meta .home-mus .chip')].map(__x),
       over: document.documentElement.scrollWidth > innerWidth, same: (() => { const r = [...document.querySelectorAll('.home-tile')].map(e => Math.round(e.getBoundingClientRect().width)); return r.every(x => Math.abs(x - r[0]) <= 1); })() }));
     const U = { zh: ['個動作', '組做完', '總量', '公斤', ['胸部', '肩膀', '手臂']], en: ['exercises', 'sets done', 'volume', 'kg', ['Chest', 'Shoulders', 'Arms']], ja: ['種目', 'セット完了', '総重量', 'kg', ['胸', '肩', '腕']] }[lang];
-    check(`S1 ${tag} 三格：4 個動作、0 / 13 組、0 / 3,270 總量`, eq(s0.tiles, [['4', U[0]], ['0/13', U[1]], [`0/3,270${U[3]}`, U[2]]]), s0.tiles);
+    check(`S1 ${tag} 三格：4 個動作、0 / 13 組、0 / 3,270 總量`, eq(s0.tiles, [['4', U[0]], ['0/13', U[1]], ['0/3,270', `${U[2]} ${U[3]}`]]), s0.tiles);
     check(`S2 ${tag} 標題旁邊練到的部位（不重複）`, eq(s0.chips, U[4]), s0.chips);
     check(`S3 ${tag} 三格一樣寬、不超出畫面`, s0.same && !s0.over, s0);
     /* S4 做完兩組：1 組臥推 60×6 → 做完 1 組、360 */
     const s1 = await p.ev(async () => { await startSession(__pl, __pl.sessions[0]); await __t.idle(300); document.querySelector('.big-btn').click(); await __t.idle(200); document.querySelector('.big-btn').click(); await __t.idle(200);
       await __t.go('#/'); await __t.idle(300); return [...document.querySelectorAll('.home-tile b')].map(__n); });
-    check(`S4 ${tag} 做了一組：1 / 13、360 / 3,270`, eq(s1.slice(1), ['1/13', `360/3,270${U[3]}`]), s1);
+    check(`S4 ${tag} 做了一組：1 / 13、360 / 3,270`, eq(s1.slice(1), ['1/13', `360/3,270`]), s1);
     await p.shot(path.join(OUT, `sum-${lang}-${w}.png`));
     /* S5 紀錄頁那一天：副標多「總量 3,270」 */
     const sub = await p.ev(async () => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: ymd(addDays(new Date(), -2)), pick: 0 }); await __t.go('#/stats'); await __t.idle(400); return __x(document.querySelector('.rbig-sub')); });
@@ -74,7 +74,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     await p.ev(async () => { document.querySelector('.big-btn').click(); await __t.idle(200); }); a = await st();
     check('R8 第 2 組照反向金字塔：55 公斤 × 8 下', a.set === '第 2 組' && eq(a.tg, ['8下', '重量55公斤']), a);
     const t = await p.ev(async () => { await __t.go('#/'); await __t.idle(300); return [...document.querySelectorAll('.home-tile b')].map(__n); });
-    check('R9 熱身組不算組數、總量', eq(t.slice(1), ['1/13', '360/3,270公斤']), t);
+    check('R9 熱身組不算組數、總量', eq(t.slice(1), ['1/13', '360/3,270']), t);
     await p.close();
   }
   /* T：存成課表、照做過的一天 */
@@ -156,7 +156,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const p = await open(FILE, 'illb', { w: 1280, h: 900 });
     await p.ev(txt); await p.ev(SEED, 'zh');
     const t = await p.ev(async () => { S.settings.wUnit = 'lb'; await saveSettings(); await __t.go('#/settings'); await __t.go('#/'); await __t.idle(300); return __n([...document.querySelectorAll('.home-tile b')][2]); });
-    check('S6 設成磅：總量換成磅', /^0\/7,209磅$/.test(t || ''), t);
+    check('S6 設成磅：總量換成磅', /^0\/7,209$/.test(t || ''), t);
     await p.close();
   }
   console.log(`\n${pass} 項通過，${fail} 項沒過`);

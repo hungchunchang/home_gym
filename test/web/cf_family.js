@@ -21,6 +21,8 @@ const fullShot = async (P, f) => { const [w, h] = await P.ev(() => [innerWidth, 
 
 /* 網頁裡用的小工具：到家人頁（先把家人和教室重讀一次），回傳畫面上的樣子 */
 const FAM = () => {
+  window.__who = async name => { const s = document.querySelector('.rtop .rwho-s'), o = [...s.options].find(x => x.textContent === name); if (!o) throw new Error('選單裡沒有：' + name); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); await __t.quiet(); };
+  window.__bell = async () => { const b = [...document.querySelectorAll('.bell-b')].find(x => x.offsetParent); if (b && b.getAttribute('aria-expanded') !== 'true') { b.click(); await __t.frames(); } return !!b; };   // 打開右上角的通知
   window.__fam = async () => {
     if (cloud.state === 'in') await cloudPeople(); location.hash = '#/settings'; await __t.quiet(); location.hash = '#/social'; await __t.quiet();
     const tab = document.querySelector('#tabs [data-tab="social"]'), row = document.querySelector('.room-inv .row');
@@ -95,9 +97,9 @@ const FAM = () => {
     b.n === '1' && eq(b.invites, [{ name: '小安', email: 'an@example.com', btns: '接受|不要' }]) && b.status === '還沒有家人' && den === 'permission-denied/permission-denied', { b, den });
   await B.shot(path.join(OUT, 'family-invited-1728.png'));
   /* 首頁那一列（跟教室的邀請同一種）：誰、email、不要｜接受 */
-  const homeInv = p => p.ev(async () => { location.hash = '#/settings'; await __t.quiet(); location.hash = '#/'; await __t.quiet(); return [...document.querySelectorAll('#main .news-row')].map(l => ({ text: l.querySelector('.news-t b').textContent, small: (l.querySelector('.news-t small') || {}).textContent || '', btns: [...l.querySelectorAll('button')].map(b => b.textContent).join('|'), over: __t.overflow() })); });
+  const homeInv = p => p.ev(async () => { location.hash = '#/settings'; await __t.quiet(); location.hash = '#/'; await __t.quiet(); await __bell(); return [...document.querySelectorAll('.bell-list:not([hidden]) .news-row')].map(l => ({ text: l.querySelector('.news-t b').textContent, small: (l.querySelector('.news-t small') || {}).textContent || '', btns: [...l.querySelectorAll('button')].map(b => b.textContent).join('|'), over: __t.overflow() })); });
   t = await homeInv(B);
-  check('F3b the home page shows it too, at the top: who (and their email), no / accept', eq(t, [{ text: '小安邀請你當家人', small: 'an@example.com', btns: '不要|接受', over: 0 }]), t);
+  check('F3b the bell at the top right shows it too, and the home page itself has no card for it: who (and their email), no / accept', eq(t, [{ text: '小安邀請你當家人', small: 'an@example.com', btns: '不要|接受', over: 0 }]) && await B.ev(() => !document.querySelector('#main .news-row')), t);
   await B.ev(() => __fam());
 
   // ---------- F4 接受：畫面不動（不會先變成「連線中…」、標題和邀請列的位置和寬度都不變）；兩邊互相看得到 ----------
@@ -120,7 +122,7 @@ const FAM = () => {
   check('F5 both see each other\'s records at once; the inviter\'s page shows the family card with "assign a plan" and "remove" and no pending chip',
     den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+移除']) && a.chips.length === 0, { den, denA, a });
   t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent)); await __t.click('看紀錄', card); await __t.until(() => location.hash === '#/stats'); await __t.quiet();
-    const out = { hash: location.hash, who: statsState.who, on: [...document.querySelectorAll('.rwho-b.on')].map(b => b.textContent) }; await __t.click('我'); await __t.quiet(); location.hash = '#/social'; await __t.quiet(); return out; });
+    const out = { hash: location.hash, who: statsState.who, on: [...document.querySelectorAll('.rtop .rwho-s option:checked')].map(b => b.textContent) }; await __who('我'); location.hash = '#/social'; await __t.quiet(); return out; });
   check('F5b every family card (mine too) has a "see records" button; on someone else\'s card it opens the records page on that person', a.see && t.hash === '#/stats' && t.who === 'b1' && eq(t.on, ['媽媽']), t);
 
   // ---------- F6 邀請連結 ----------
@@ -167,15 +169,15 @@ const FAM = () => {
   for (const [x, e] of [[asD, 'qi@example.com'], [asB, 'mom@example.com']]) await x.commit([{ update: 'rooms/r1', data: { members: { $arrayUnion: [e === 'qi@example.com' ? 'd1' : 'b1'] }, invited: { $arrayRemove: [e] }, _s: T } }]);
   await asD.commit([{ set: 'users/d1', data: { name: '小琪', email: 'qi@example.com', photo: '', days: [], _s: T } }]);
   t = await A.ev(async () => { await cloudPeople(); location.hash = '#/settings'; await __t.quiet(); location.hash = '#/stats'; await __t.quiet();
-    const g = () => [...document.querySelectorAll('.rwho-g')].map(x => ((x.querySelector('.rwho-l') || {}).textContent || '') + ':' + [...x.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(','));
-    const before = g(); await __t.click('媽媽'); await __t.quiet(); return { before, after: g(), who: statsState.who }; });
+    const g = () => [...document.querySelector('.rtop .rwho-s').children].map(x => (x.label && x.tagName === 'OPTGROUP' ? x.label : '') + ':' + (x.tagName === 'OPTGROUP' ? [...x.children] : [x]).map(b => b.textContent + (b.selected ? '*' : '')).join(','));
+    const before = g(); await __who('媽媽'); return { before, after: g(), who: statsState.who }; });
   check('F8a the records page groups who I can look at: me | family | each classroom; someone who is both family and in the classroom shows once, under family; picking one shows their records',
     eq(t.before, [':我*', '家人:' + zh(['媽媽', '爸爸']).join(','), '週六班:小琪']) && eq(t.after, [':我', '家人:' + zh(['媽媽', '爸爸']).join(',').replace('媽媽', '媽媽*'), '週六班:小琪']) && t.who === 'b1', t);
-  await A.ev(async () => { await __t.click('我'); await __t.quiet(); });
+  await A.ev(async () => { await __who('我'); });
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, h); await A.ev(async () => { location.hash = '#/settings'; await __t.quiet(); location.hash = '#/stats'; await __t.quiet(); document.querySelectorAll('#toast-root > *').forEach(t => t.remove()); });   // 前面「已指派」的提示拿掉，截圖才乾淨
-    const l = await A.ev(() => ({ ...__lay('.rwho'), rows: [...document.querySelectorAll('.rwho-g')].map(g => Math.round(g.getBoundingClientRect().top)) }));
-    check(`F8b records switcher at ${w}: nothing sticks out; ${w === 390 ? 'me and the first group share a line when they fit, the next group has its own' : 'the groups sit on one line'}`, l.over === 0 && !l.outside.length && !l.clipped.length && (w === 390 ? l.rows[0] === l.rows[1] && l.rows[2] > l.rows[1] : new Set(l.rows).size === 1), l);
+    const l = await A.ev(() => ({ ...__lay('.rtop'), rows: [...document.querySelectorAll('.rtop > *, .rtop .rdrop select')].filter(g => g.getClientRects().length).map(g => Math.round(g.getBoundingClientRect().top)) }));
+    check(`F8b records switcher at ${w}: one menu on the same line as the time, what to look at, 最佳 and 匯出紀錄; nothing sticks out`, l.over === 0 && !l.outside.length && !l.clipped.length && new Set(l.rows).size === 1, l);
     if (w !== 1280) await A.shot(path.join(OUT, `records-who-${w}.png`));
   }
   await A.size(1728, 1000);
@@ -195,11 +197,11 @@ const FAM = () => {
   check('F9b "no" turns an invitation down: it goes away and the tab count with it', !t.n && t.inv === 0 && (await admin('faminv/qinv1')).length === 0, t);
   await A.size(390, 844); await homeInv(A);
   await asD.commit([{ set: 'faminv/qinv2', data: { from: 'd1', fromName: '小琪', fromEmail: 'qi@example.com', to: 'an@example.com', _s: T } }]);
-  t = await A.ev(async () => { const n0 = document.querySelectorAll('#main .news-row').length; cloud.peopleAt = 0; await cloudSync(); await __t.until(() => document.querySelector('#main .news-acts'), 3000); await __t.quiet(); const row = document.querySelector('#main .news-row'), w = [...row.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().width));
+  t = await A.ev(async () => { const n0 = [...document.querySelectorAll('.bell-b')].filter(b => b.offsetParent).length; cloud.peopleAt = 0; await cloudSync(); await __t.until(() => [...document.querySelectorAll('.bell-b')].some(b => b.offsetParent), 3000); await __t.quiet(); await __bell(); const row = document.querySelector('.bell-list:not([hidden]) .news-row'), w = [...row.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().width));
     const o = { n0, text: row.querySelector('b').textContent, w, over: __t.overflow() }; return o; });
   await A.shot(path.join(OUT, 'home-family-390.png'));
-  const t9 = await A.ev(async () => { await __t.click('不要', document.querySelector('#main .news-row')); await __t.quiet(); return { hash: location.hash, left: document.querySelectorAll('#main .news-row').length }; });
-  check('F9c 390: an invitation that comes in while the home page is open shows up there by itself; "no" there turns it down and stays on the home page', t.n0 === 0 && t.text === '小琪邀請你當家人' && t.w[0] === t.w[1] && t.over === 0 && /^(#\/)?$/.test(t9.hash) && t9.left === 0 && (await admin('faminv/qinv2')).length === 0, { t, t9 });
+  const t9 = await A.ev(async () => { await __t.click('不要', document.querySelector('.bell-list:not([hidden]) .news-row')); await __t.quiet(); return { hash: location.hash, left: [...document.querySelectorAll('.bell-b')].filter(b => b.offsetParent).length }; });
+  check('F9c 390: an invitation that comes in while the home page is open brings up the bell by itself; "no" there turns it down, stays on the home page and the bell goes away', t.n0 === 0 && t.text === '小琪邀請你當家人' && t.w[0] === t.w[1] && t.over === 0 && /^(#\/)?$/.test(t9.hash) && t9.left === 0 && (await admin('faminv/qinv2')).length === 0, { t, t9 });
   await A.size(1728, 1000);
   await A.ev(() => __fam());
 
@@ -260,8 +262,8 @@ const FAM = () => {
   e = await as2('e4');
   check('F11g the person who was invited to the old classroom but never joined finds a family invitation from the coach', eq(e.invites, [{ name: '阿宏', email: 'hung@example.com', btns: '接受|不要' }]) && e.n === '1', e);
   t = await homeInv(E);
-  const t11 = await E.ev(async () => { await __t.click('接受', document.querySelector('#main .news-row')); await __t.quiet(); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
-  check('F11h accepting on the home page makes them family and goes to the family page', t.length === 1 && t[0].text === '阿宏邀請你當家人' && t11.hash === '#/social' && t11.toast === '已和阿宏成為家人' && eq(t11.cards, ['阿琳（我）', '阿宏']) && eq(await ids('users/e4/fam'), ['e1']) && (await admin('faminv')).every(d => d.data.to !== 'lin@example.com'), { t, t11 });
+  const t11 = await E.ev(async () => { await __t.click('接受', document.querySelector('.bell-list:not([hidden]) .news-row')); await __t.quiet(); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
+  check('F11h accepting under the bell makes them family and goes to the family page', t.length === 1 && t[0].text === '阿宏邀請你當家人' && t11.hash === '#/social' && t11.toast === '已和阿宏成為家人' && eq(t11.cards, ['阿琳（我）', '阿宏']) && eq(await ids('users/e4/fam'), ['e1']) && (await admin('faminv')).every(d => d.data.to !== 'lin@example.com'), { t, t11 });
   check('F12 no errors on any page', [A, B, C, E].every(p => !p.errs.length), [A, B, C, E].map(p => p.errs));
 
   for (const p of [A, B, C, E]) await p.close();
