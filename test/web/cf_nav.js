@@ -226,6 +226,17 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   });
   check('F7 390: closing a section on the settings page leaves its row exactly where it was on the screen, also when the page gets too short to stay scrolled there and when the page is drawn again; scrolling back up leaves no empty space at the bottom',
     setHold.rows.length > 8 && setHold.rows.every(([, a, b, c, d, x]) => [b, c, d].every(v => Math.abs(v - a) <= 1) && x === 'false') && Math.abs(setHold.high[1] - setHold.high[0]) <= 1 && setHold.high[2] > 0 && setHold.doc1 === setHold.doc0, { high: setHold.high, doc: [setHold.doc0, setHold.doc1], bad: setHold.rows.filter(r => r.slice(2, 5).some(v => Math.abs(v - r[1]) > 1) || r[5] !== "false"), n: setHold.rows.length });
+  const abHold = await NF.ev(async () => {
+    const q = id => document.getElementById(id), top = b => Math.round(b.getBoundingClientRect().top), doc = () => document.documentElement.scrollHeight, rows = [];
+    await __t.go('#/stats'); await __t.go('#/about'); await __t.idle(300); const doc0 = doc();
+    for (const id of [...document.querySelectorAll('.ab-fb')].map(b => b.id)) {
+      q(id).click(); await __t.idle(500); window.scrollBy(0, top(q(id)) - 70); await __t.idle(100);
+      const a = top(q(id)); q(id).click(); const b = top(q(id)); await __t.idle(200); refresh(); await __t.idle(200); rows.push([id, a, b, top(q(id)), Math.round(scrollY)]);
+    }
+    window.scrollTo(0, 0); await __t.idle(300); return { rows, doc: [doc0, doc()] };
+  });
+  check('F7c 390: the same on "說明": closing a feature leaves its row where it was, and no empty space stays once you scroll back up',
+    abHold.rows.length > 5 && abHold.rows.every(([, a, b, c]) => Math.abs(a - b) <= 1 && Math.abs(a - c) <= 1) && abHold.rows.some(r => r[4] > 0) && abHold.doc[0] === abHold.doc[1], abHold);
   // 手機的選單：從左邊滑出來、灰色的那一層、按旁邊或選了一頁就收回去
   const before = await NF.ev(async () => { await __t.go('#/'); await __t.sec('needs'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
   await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
