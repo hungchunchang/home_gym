@@ -18146,7 +18146,7 @@ function viewTrain(root, logId) {
   }
 
   function tick() {
-    if (log.status !== 'active') return;
+    if (log.status !== 'active' || !log.items.length) return;   // 第一組就按錯取消：整次正在收掉，已經沒有動作了
     const it = cur(), p = it.planned;
     if (it.phase === 'set' && elPip && cam && cam.state === 'recording') elPip.textContent = fmtClock((Date.now() - cam.t0) / 1000);
     if (it.phase === 'set' && elTimer) {

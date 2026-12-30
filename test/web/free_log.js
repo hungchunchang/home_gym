@@ -235,6 +235,15 @@ const HELP = () => {
     return { gone: !S.logs.has(id), hash: location.hash };
   });
   check('E2 "按錯了，取消這一組" on the very first set cancels the whole thing (no record left) and goes home', r.gone && (r.hash === '#/' || r.hash === ''), r);
+  /* 收掉的時候存檔慢（0.7 秒）：計時器還在跑，可是那一次已經沒有動作了，不可以出錯 */
+  const errs0 = p.errs.length;
+  r = await ev(async () => {
+    startFree(); await __t.until(() => __log() && document.querySelector('#main .tr-panel .big-btn'), 4000); const id = __log().id, del = DB.del;
+    DB.del = async (...a) => { await __t.sleep(700); return del(...a); };
+    await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 4000); DB.del = del;
+    return { gone: !S.logs.has(id) };
+  });
+  check('E2b the same while saving takes 0.7 s: the timer keeps running with no exercise left and nothing throws', r.gone && p.errs.length === errs0, p.errs.slice(errs0, errs0 + 2));
 
   // 忘了按「結束這次訓練」：回首頁看得到還沒結束的那一次做了什麼；放著 3 小時自己收好；隔天按「直接開始」是新的一筆，不會接著記到昨天
   r = await ev(async () => {
