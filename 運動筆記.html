@@ -16301,7 +16301,7 @@ function viewPlans(root, forDate) {
   const today = ymd();
   pickDate = isYmd(forDate) && forDate >= today ? forDate : null;
   const now = pickDate ? trainingOn(pickDate) : null;
-  addKids(root, h('div', { class: 'page-head ph-line' }, pickDate
+  addKids(root, h('div', { class: 'page-head ' + (pickDate ? 'ph-stack' : 'ph-line') }, pickDate
     ? h('div', null, h('h1', null, $t('幫 {date}選課表', { date: fmtDate(pickDate) })))
     : h('div', null, h('h1', null, $t('課表'))),
     B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan)));
