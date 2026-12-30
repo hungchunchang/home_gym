@@ -28,7 +28,7 @@ const J = JSON.stringify;
     return { a: a.slice(0, 5), b: b.slice(0, 5), c: c.slice(0, 5), d: d.slice(0, 5), bal: [b0, b1, b2], blue: [f1 !== f0 && f1.split('#2f62cf').length > f0.split('#2f62cf').length, f2 !== f0], kv: await DB.get('kv', 'shop'), over: document.documentElement.scrollWidth > innerWidth,
       h2: [...document.querySelectorAll('.shop h2')].map(x => x.textContent), n: document.querySelectorAll('.shop-it').length }; });
   check('S4 商店：用著的寫「用著」；買了扣美幣、馬上換上（房間裡的人物跟著換）；剩下的不夠的按不了；可以換回原本的；手機上不會往右超出去',
-    J(r.h2) === J(['服裝', '傢俱']) && r.n === 20 && r.a[0][1] === 'on' && r.a[1][1] === '60' && J(r.bal) === J(['125', '65', '65']) && r.b[1][1] === 'on' && r.b[0][1] === '換這個' && r.c[4][1] === 'no' && r.d[0][1] === 'on' && r.d[1][1] === '換這個'
+    J(r.h2) === J(['服裝', '傢俱', '寵物']) && r.n === 22 && r.a[0][1] === 'on' && r.a[1][1] === '60' && J(r.bal) === J(['125', '65', '65']) && r.b[1][1] === 'on' && r.b[0][1] === '換這個' && r.c[4][1] === 'no' && r.d[0][1] === 'on' && r.d[1][1] === '換這個'
     && r.blue[0] && !r.blue[1] && J(r.kv.own) === J(['shirt-blue']) && !r.kv.use.shirt && !r.over, r);
   r = await ev(async () => { __it('綠地墊').querySelector('.btn').click(); await __t.sleep(200); await __t.go('#/', 500);
     const c = document.querySelector('.coin-chip'), st = c.getBoundingClientRect(), hr = document.querySelector('.hroom').getBoundingClientRect();
