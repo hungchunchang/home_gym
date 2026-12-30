@@ -596,8 +596,26 @@ function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date(
   } finally { clear(); }
 }
 
+/* 以前的訓練直接存成紀錄，不經過課表：planId、每個動作的 planned 都是 null（跟網頁「新增紀錄」選「不照課表」、Garmin 匯入的一樣）。
+   list：[{ date, title, note, items: [{ exerciseId, note, sets: [{ reps, durationSec, weightKg }] }] }]，已經檢查過的 */
+function recordLogWrites(list, { exercises }) {
+  const lib = toMap(exercises);
+  return list.map(r => {
+    const at = new Date(parseYmd(r.date).getTime() + 12 * 3600 * 1000).toISOString();
+    return {
+      id: uid('log'), planId: null, sessionId: null, planTitle: '', sessionTitle: r.title, date: r.date, startedAt: at, endedAt: at, status: 'done', note: r.note || '', cursor: 0, backfilled: true,
+      items: r.items.map(it => {
+        const ex = lib.get(it.exerciseId);
+        return { exerciseId: it.exerciseId, name: ex ? ex.name : it.exerciseId, bodyParts: ex ? (ex.bodyParts || []).slice() : [], planned: null,
+          phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: at, endedAt: at, done: true, skipped: false,
+          sets: it.sets.map(x => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: x.reps, durationSec: x.durationSec, weightKg: x.weightKg })), note: it.note || '', videoIds: [] };
+      }),
+    };
+  });
+}
+
 export {
-  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, planMarkWith as planMark, planGapsWith as planGaps, logText, promptText,
+  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, recordLogWrites, planToJsonWith as planToJson, planMarkWith as planMark, planGapsWith as planGaps, logText, promptText,
   // 順便給指令列工具用的小工具（都是網頁那一份）
   DAYS, ymd, parseYmd, isYmd, mondayOf, addDays, sessFor, rxText, setsText, logHasWork,
   // YouTube 的網址（示範影片、跟著影片做）

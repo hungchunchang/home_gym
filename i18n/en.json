@@ -1402,7 +1402,6 @@
  "匯入以前的紀錄": "Import past records",
  "以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。": "Bring in your past records, and the records page and personal bests count from then on.",
  "home-gym activities add 活動.json": "home-gym activities add activities.json",
- "home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add past-workouts.json --done date",
  "連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "Once connected, paste records from your notebook or Excel and ask it to save them",
  "在新手教學裡做一次": "Try it once in the tutorial",
  "上面選時間（日、週、月、年、全部），旁邊選看動作還是肌群。": "At the top, choose the time span (Day, Week, Month, Year, All); next to it, choose exercises or muscles.",
@@ -2458,5 +2457,12 @@
  "已加入「{names}」，做完這一組就可以換過去": "Added \"{names}\". Finish this set, then you can go to it",
  "已加入「{names}」": "Added \"{names}\"",
  "，還有 {n} 組": ", {n} sets left",
- "這個動作拿掉了": "Exercise removed"
+ "這個動作拿掉了": "Exercise removed",
+ "從紀錄存成課表": "Save records as plans",
+ "選紀錄": "Choose records",
+ "存成 {n} 份課表": "Save as {n} plans",
+ "存成 1 份課表": "Save as 1 plan",
+ "已存成 {n} 份課表": "Saved {n} plans",
+ "已存成課表": "Saved as plan",
+ "home-gym logs import 以前的訓練.json": "home-gym logs import past-workouts.json"
 }

@@ -407,6 +407,15 @@ table.tbl { width: 100%; border-collapse: collapse; }
 @media (max-width: 600px) { .fin-tiles { gap: .4rem; } .fin-tiles .home-tile { padding: .45rem .25rem; text-align: center; } .fin-tiles .home-tile b { font-size: 1.12rem; } .fin-tiles .home-tile b small { display: inline; margin-left: .2rem; } .fin-tiles .home-tile span { font-size: .82rem; line-height: 1.3; } }   /* 完成頁：四格一排 */
 .day-items { display: flex; flex-wrap: wrap; gap: .3rem; font-size: .98rem; font-variant-numeric: tabular-nums; }
 .day-items span { padding: .15rem .55rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--line); }
+.lp-m { display: flex; align-items: center; justify-content: space-between; margin: 1rem 0 .3rem; color: var(--ink-2); font-weight: 800; }
+.lp-m:first-child { margin-top: 0; }
+.lp-all { display: flex; align-items: center; gap: .5rem; color: var(--ink); font-weight: 400; cursor: pointer; }
+.lp-r { display: flex; align-items: center; gap: .9rem; padding: .65rem 0; border-top: 1px solid var(--line); cursor: pointer; }
+.lp-r > span:not(.badge) { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.lp-r .muted { font-size: .95rem; }
+.lp-r .badge { flex: none; }
+.lp-r.was { cursor: default; }
+.lp input { flex: none; width: 1.4rem; height: 1.4rem; }
 .day-pick { display: flex; flex-direction: column; min-width: 0; }
 .day-pick .muted { font-size: .95rem; }
 .body-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; align-items: end; width: 100%; }
@@ -3915,9 +3924,16 @@ en: {
 "{title}（{date} 做的）": "{title} (as done {date})",
 "{0} 個動作、{1} 組": "{0} exercises, {1} sets",
 "存不起來": "Couldn't save",
-"課表名稱": "Plan name",
+"{title}（{1}）": "{title} ({1})",
 "存成課表": "Save as plan",
 "已存成課表「{title}」": "Saved as plan \"{title}\"",
+"已存成 {n} 份課表": "Saved {n} plans",
+"存成 {n} 份課表": "Save as {n} plans",
+"存成 1 份課表": "Save as 1 plan",
+"全選": "Select all",
+"已存成課表": "Saved as plan",
+"從紀錄存成課表": "Save records as plans",
+"課表名稱": "Plan name",
 "照做過的一天，排在 {date}": "Same as a day you did, on {date}",
 "照做過的一天": "Same as a day you did",
 "排到這一天": "Schedule on this day",
@@ -4139,6 +4155,7 @@ en: {
 "連接 AI": "Connect an AI",
 "先試一個動作": "Try one exercise first",
 "選一天": "Choose a day",
+"選紀錄": "Choose records",
 "請自己電腦上的 AI 排": "Ask the AI on my own computer",
 "自己電腦上的 AI": "AI on my own computer",
 "其他方式": "Other ways",
@@ -4172,7 +4189,6 @@ en: {
 "{date} 排好了：{title}": "{date} scheduled: {title}",
 "選一份現有的課表（{plans}）": "Choose an existing plan ({plans})",
 "所有課表（{plans}）": "All plans ({plans})",
-"全選": "Select all",
 "完成": "Done",
 "編輯": "Edit",
 "還沒有任何課表。": "No plans yet.",
@@ -4233,7 +4249,6 @@ en: {
 "加入動作": "Add exercises",
 "加入哪個動作": "Which exercise to add",
 "新增自己的動作": "Add my own exercise",
-"{title}（{1}）": "{title} ({1})",
 "{date} 這一週的課表": "Plan for the week of {date}",
 "複製哪一份課表": "Which plan to copy",
 "複製哪一份": "Copy which one",
@@ -5048,7 +5063,7 @@ en: {
 "手錶、車表的活動，最近 14 天和之後的會自己進來，在「設定」的「手錶與其他 App」": "Activities from your watch or bike computer: the last 14 days and everything after that come in by themselves. In \"Settings\" under \"Watches and other apps\"",
 "連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "Once connected, paste records from your notebook or Excel and ask it to save them",
 "home-gym activities add 活動.json": "home-gym activities add activities.json",
-"home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add past-workouts.json --done date",
+"home-gym logs import 以前的訓練.json": "home-gym logs import past-workouts.json",
 "資料與備份": "Data & backup",
 "在新手教學裡做一次": "Try it once in the tutorial",
 "把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。": "Add this link to an AI app, then just ask it to make plans and log workouts.",
@@ -6377,9 +6392,16 @@ ja: {
 "{title}（{date} 做的）": "{title}（{date} の分）",
 "{0} 個動作、{1} 組": "{0} 種目、{1} セット",
 "存不起來": "保存できませんでした",
-"課表名稱": "メニューの名前",
+"{title}（{1}）": "{title}（{1}）",
 "存成課表": "メニューとして保存",
 "已存成課表「{title}」": "メニュー「{title}」として保存しました",
+"已存成 {n} 份課表": "{n} 件のメニューを保存しました",
+"存成 {n} 份課表": "{n} 件のメニューにする",
+"存成 1 份課表": "1 件のメニューにする",
+"全選": "すべて選択",
+"已存成課表": "保存済み",
+"從紀錄存成課表": "記録からメニューを作る",
+"課表名稱": "メニューの名前",
 "照做過的一天，排在 {date}": "やった日と同じにする（{date}）",
 "照做過的一天": "やった日と同じにする",
 "排到這一天": "この日に入れる",
@@ -6601,6 +6623,7 @@ ja: {
 "連接 AI": "AI を接続",
 "先試一個動作": "まず 1 つの動作から",
 "選一天": "日を選ぶ",
+"選紀錄": "記録を選ぶ",
 "請自己電腦上的 AI 排": "自分のパソコンの AI に頼む",
 "自己電腦上的 AI": "自分のパソコンの AI",
 "其他方式": "ほかの方法",
@@ -6634,7 +6657,6 @@ ja: {
 "{date} 排好了：{title}": "{date}に入れました：{title}",
 "選一份現有的課表（{plans}）": "今あるメニューから選ぶ（{plans}）",
 "所有課表（{plans}）": "すべてのメニュー（{plans}）",
-"全選": "すべて選択",
 "完成": "完了",
 "編輯": "編集",
 "還沒有任何課表。": "まだメニューがありません。",
@@ -6695,7 +6717,6 @@ ja: {
 "加入動作": "動作を追加",
 "加入哪個動作": "追加する動作",
 "新增自己的動作": "自分の動作を追加",
-"{title}（{1}）": "{title}（{1}）",
 "{date} 這一週的課表": "{date}の週のメニュー",
 "複製哪一份課表": "どのメニューをコピーするか",
 "複製哪一份": "どれをコピー",
@@ -7510,7 +7531,7 @@ ja: {
 "手錶、車表的活動，最近 14 天和之後的會自己進來，在「設定」的「手錶與其他 App」": "ウォッチやサイクルコンピューターの記録。直近 14 日分とそのあとの分が自動で入ります。「設定」の「ウォッチとほかのアプリ」から",
 "連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來": "接続したら、ノートや Excel の記録を貼り付けて保存を頼む",
 "home-gym activities add 活動.json": "home-gym activities add 運動.json",
-"home-gym plans add 以前的訓練.json --done 日期": "home-gym plans add 以前のトレーニング.json --done 日付",
+"home-gym logs import 以前的訓練.json": "home-gym logs import 以前のトレーニング.json",
 "資料與備份": "データとバックアップ",
 "在新手教學裡做一次": "はじめてガイドで一度やってみる",
 "把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。": "この URL を AI アプリに追加すれば、メニュー作りやトレーニングの記録をそのまま頼めます。",
@@ -14999,10 +15020,11 @@ const breathPlan = date => ({ schema: APP.schema, title: BREATH_TITLE, weekOf: y
 let breathBusy = false;   // 正在建立（新手導覽要知道：對話框關了、還沒回到訓練計劃的那一下）
 const breathOn = date => { const t = trainingOn(date || ymd()); return !!t && t.plan.title === BREATH_TITLE; };
 /* 存成課表、照做過的一天（借鏡 Iron Log）：把做過的那一天（只算自己的、有做的動作）變成一份課表，重量用那天實際的。
-   名稱是「推日（12/8 做的）」；同一天再存一次會換掉同名的那一份（commitPlanImport 同名同週） */
+   名稱是「推日（12/8 做的）」；同一天再存一次會換掉同名的那一份（commitPlanImport 同名同週）。
+   下面這幾個的 x 是一天（YYYY-MM-DD，那天的都算）或一筆紀錄（只算那一筆：一次訓練存成一份課表）。課表的 madeFrom 記著是從哪一筆紀錄來的 */
 const doneDays = (limit = 8) => [...new Set(logsByNewest().filter(l => (l.status === 'done' || l.free) && logHasWork(l)).map(l => l.date))].slice(0, limit);   // 直接開始的還沒按結束也算
-function dayPlanItems(date) {
-  const logs = [...S.logs.values()].filter(l => l.date === date && (l.status === 'done' || l.free) && logHasWork(l)).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+function dayPlanItems(x) {
+  const logs = typeof x !== 'string' ? [x] : [...S.logs.values()].filter(l => l.date === x && (l.status === 'done' || l.free) && logHasWork(l)).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   const items = logs.flatMap(l => l.items).filter(i => i.sets.length && !i.unnamed && S.exercises.has(i.exerciseId)).map(i => {
     const p = i.planned || {}, timed = i.sets.every(x => x.reps == null && x.durationSec != null);
     const reps = i.sets.map(x => x.reps).filter(x => x > 0), mode = reps.length ? reps.slice().sort((a, b) => reps.filter(x => x === b).length - reps.filter(x => x === a).length || b - a)[0] : null;
@@ -15012,21 +15034,66 @@ function dayPlanItems(date) {
   });
   return { logs, items };
 }
-const dayPlanTitle = date => { const { logs } = dayPlanItems(date); return $t('{title}（{date} 做的）', { title: logs.length ? logTitle(logs[0]) : $t('訓練'), date: fmtMDs(parseYmd(date)) }); };
-const dayPlanLine = date => {
-  const { logs, items } = dayPlanItems(date), vol = volOf(logs.flatMap(l => l.items.flatMap(i => i.sets)));
+const dayPlanTitle = x => {   // 名稱裡已經有日期的（匯入的「2023-03-03 訓練紀錄」）不再加；不是今年的寫年份
+  const { logs } = dayPlanItems(x), title = logs.length ? logTitle(logs[0]) : $t('訓練'), d = parseYmd(typeof x === 'string' ? x : x.date);
+  return /\d{4}[-./]\d{1,2}[-./]\d{1,2}/.test(title) ? title : $t('{title}（{date} 做的）', { title, date: d.getFullYear() === new Date().getFullYear() ? fmtMDs(d) : fmtYMDs(d) });
+};
+const dayPlanLine = x => {
+  const { logs, items } = dayPlanItems(x), vol = volOf(logs.flatMap(l => l.items.flatMap(i => i.sets)));
   return $t('{0} 個動作、{1} 組', { 0: new Set(items.map(x => x.exerciseId)).size, 1: sum(items.map(x => x.sets)) }) + (vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '');
 };
-async function saveDayPlan(date, title, on) {
-  const { logs, items } = dayPlanItems(date);
+async function saveDayPlan(x, title, on) {
+  const { logs, items } = dayPlanItems(x);
   if (!items.length) return null;
-  const v = validatePlan({ schema: APP.schema, title: title || dayPlanTitle(date), weekOf: ymd(mondayOf(parseYmd(on || ymd()))), notes: '', exercises: [], sessions: [{ title: logTitle(logs[0]) || title || dayPlanTitle(date), day: dayKeyOf(on || date), items }] });
+  const v = validatePlan({ schema: APP.schema, title: title || dayPlanTitle(x), weekOf: ymd(mondayOf(parseYmd(on || ymd()))), notes: '', exercises: [], sessions: [{ title: logTitle(logs[0]) || title || dayPlanTitle(x), day: dayKeyOf(on || logs[0].date), items }] });
   if (v.errors.length) { console.error(v.errors); toast($t('存不起來'), 'err'); return null; }
-  return commitPlanImport(v);
+  const plan = await commitPlanImport(v); plan.madeFrom = logs[0].id; await persist('plans', plan);
+  return plan;
+}
+/* 從紀錄存成課表：勾好幾次訓練，一次訓練存成一份。已經存過的那一筆不能再勾（再存會蓋掉改過的課表）。pre：先勾好的紀錄 */
+const planLogs = () => logsByNewest().filter(l => (l.status === 'done' || l.free) && logHasWork(l) && dayPlanItems(l).items.length).sort((a, b) => b.date.localeCompare(a.date));
+async function saveLogPlans(list) {
+  const out = [], week = ymd(mondayOf(new Date()));
+  for (const l of list.slice().sort((a, b) => a.date.localeCompare(b.date) || a.startedAt.localeCompare(b.startedAt))) {   // 舊的先存，新的排在課表頁上面
+    const base = dayPlanTitle(l); let t = base, k = 2;
+    while ([...S.plans.values()].some(p => p.title === t && p.weekOf === week)) t = $t('{title}（{1}）', { title: base, 1: k++ });   // 同名的不要蓋掉別的
+    const plan = await saveDayPlan(l, t); if (!plan) continue;
+    plan.importedAt = new Date(Date.now() + out.length).toISOString(); await persist('plans', plan); out.push(plan);
+  }
+  return out;
+}
+function openLogPlans(pre = []) {
+  const saved = new Set([...S.plans.values()].map(p => p.madeFrom).filter(Boolean)), logs = planLogs(), sel = new Set(pre.filter(l => !saved.has(l.id)).map(l => l.id)), cks = new Map(), free = logs.filter(l => !saved.has(l.id));
+  const all = h('input', { type: 'checkbox', onchange: () => { sel.clear(); if (all.checked) for (const l of free) sel.add(l.id); sync(); } });
+  const ok = B('btn-primary btn-lg', $t('存成課表'), async () => {
+    ok.disabled = true;
+    const plans = await saveLogPlans(free.filter(l => sel.has(l.id)));
+    if (!plans.length) { sync(); return; }
+    m.close(); toast(plans.length === 1 ? $t('已存成課表「{title}」', { title: plans[0].title }) : $t('已存成 {n} 份課表', { n: plans.length }));
+    const to = plans.length === 1 ? '#/plan/' + plans[0].id : '#/plans'; if (location.hash === to) refresh(); else location.hash = to;
+  });
+  const sync = () => {
+    for (const [id, el] of cks) el.checked = sel.has(id);
+    all.checked = free.length > 0 && sel.size === free.length; all.indeterminate = sel.size > 0 && sel.size < free.length; all.disabled = !free.length;
+    ok.disabled = !sel.size; ok.textContent = sel.size > 1 ? $t('存成 {n} 份課表', { n: sel.size }) : sel.size ? $t('存成 1 份課表') : $t('存成課表');
+  };
+  let mon = '';
+  const rows = logs.flatMap((l, i) => {
+    const d = parseYmd(l.date), mk = l.date.slice(0, 7), was = saved.has(l.id), out = [];
+    if (mk !== mon) { mon = mk; out.push(h('div', { class: 'lp-m' }, h('span', null, fmtYM(d)), i ? null : h('label', { class: 'lp-all' }, all, h('span', null, $t('全選'))))); }
+    const ck = was ? h('input', { type: 'checkbox', checked: true, disabled: true }) : h('input', { type: 'checkbox', onchange: () => { if (ck.checked) sel.add(l.id); else sel.delete(l.id); sync(); } });
+    if (!was) cks.set(l.id, ck);
+    out.push(h('label', { class: 'lp-r' + (was ? ' was' : '') }, ck, h('span', null, h('strong', null, `${fmtDate(l.date)}　${logTitle(l)}`), h('span', { class: 'muted' }, dayPlanLine(l))), was ? h('span', { class: 'badge gray' }, $t('已存成課表')) : null));
+    return out;
+  });
+  const m = openModal({ title: $t('從紀錄存成課表'), body: h('div', { class: 'lp' }, rows), actions: [ok] });
+  eqFit(m.foot); sync();
+  return m;
 }
 const dayItemText = it => `${exName(it.exerciseId)} ${it.sets}×${it.durationSec != null ? secText(it.durationSec) : it.reps}${it.weightKg ? '・' + fmtW(it.weightKg) : ''}`;
 function openSaveDayPlan(date) {
-  const { items } = dayPlanItems(date);
+  const { items, logs } = dayPlanItems(date), each = logs.filter(l => dayPlanItems(l).items.length);
+  if (each.length > 1) return openLogPlans(each);   // 那天有好幾次訓練：各存成一份，先幫忙勾好
   const inp = h('input', { class: 'input', value: dayPlanTitle(date), maxlength: 60, 'aria-label': $t('課表名稱') });
   const m = openModal({ title: $t('存成課表'), body: h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, $t('課表名稱')), inp),
     h('div', { class: 'day-items' }, items.map(it => h('span', null, dayItemText(it))))),
@@ -15821,7 +15888,7 @@ function planDayLine(plan, se, names = true) {   // names：要不要列出給�
   return givenSpot(h('div', { class: 'plan-days' }), function () {
     const gv = givenTo(plan), k = se ? plan.sessions.indexOf(se) : null;
     setKids(this.el, next.length || !gv.length ? h('span', null, next.length ? [$t('排在 '), dateLinks(next, goDay, 4)] : $t('還沒排日子')) : null,
-      names ? givenLine(gv, k) : null, did.length || !gv.length ? h('span', null, did.length ? [$t('做過 '), dateLinks(did, goRecord, 6)] : $t('還沒做過')) : null);
+      names ? givenLine(gv, k) : null, did.length || !gv.length ? h('span', null, did.length ? [$t('做過 '), dateLinks(did, goRecord, 6)] : plan.madeFrom ? null : $t('還沒做過')) : null);
   });
 }
 /* 新課表加進來之後：是從某一天過來選課表的，就直接排到那一天；不是的話到那份課表的頁面 */
@@ -16075,7 +16142,7 @@ function openAddPlan(opt = {}) {
   const linkRow = CLOUD_OK ? way($t('讓 AI 直接存進來'), B('btn-line', $t('連接 AI'), () => { showSec(); })) : null;
   const tryRow = way($t('先試一個動作'), B('btn-line', BREATH_TITLE, pick(() => addBreathPlan(day))));   // 自己先試一下的：選了學生就不列
   const ways = h('div', { class: 'ways' }, [
-    doneDays(1).length ? way($t('照做過的一天'), B('btn-line', $t('選一天'), pick(() => openFromDay(day)))) : null,
+    !doneDays(1).length ? null : day ? way($t('照做過的一天'), B('btn-line', $t('選一天'), pick(() => openFromDay(day)))) : way($t('從紀錄存成課表'), B('btn-line', $t('選紀錄'), pick(() => (pickFor ? openFromDay(day) : openLogPlans())))),
     tryRow,
     linkRow,
     way($t('請自己電腦上的 AI 排'), B('btn-line', $t('自己電腦上的 AI'), pick(openAiPlan)))]);
@@ -21448,7 +21515,7 @@ function aboutFeats(addr, copyPrompt) {
         h('p', { class: 'ffam' }, $t('家人之間互相看得到彼此的進度。'))], media: noclip('family') } : null,
     { k: 'import', tab: $t('匯入紀錄'), ic: 'f_import', h: $t('匯入以前的紀錄'), line: $t('以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。'),
       body: [opts([[$t('從備份檔還原'), $t('這個網頁匯出的備份（.zip），在「設定」的「資料與備份」')], CLOUD_OK ? [$t('連結 Strava'), $t('手錶、車表的活動，最近 14 天和之後的會自己進來，在「設定」的「手錶與其他 App」')] : null, [$t('AI 應用程式'), $t('連上之後，把筆記本或 Excel 的紀錄貼給它，請它存起來')],
-        [$t('指令列工具'), [cmd($t('home-gym activities add 活動.json')), $t('、'), cmd($t('home-gym plans add 以前的訓練.json --done 日期'))]]].filter(Boolean)),
+        [$t('指令列工具'), [cmd($t('home-gym activities add 活動.json')), $t('、'), cmd($t('home-gym logs import 以前的訓練.json'))]]].filter(Boolean)),
         links(setLink('backup', $t('資料與備份')), CLOUD_OK ? setLink('watch', $t('手錶與其他 App')) : null, typeof startTour === 'function' ? h('a', { href: '#/about', onclick: e => { e.preventDefault(); startTour('import'); } }, $t('在新手教學裡做一次')) : null)], media: media('activities', $t('匯入以前的紀錄')) },
     CLOUD_OK ? { k: 'connect', tab: $t('連接 AI'), ic: 'f_link', h: $t('連接 AI 應用程式'), line: $t('把這個網址加到 AI 應用程式裡，之後直接請它排課表、記訓練。'), cls: 'ab-connect',
       body: [h('div', { class: 'ab-addr' }, cmd(addr), B('btn-line', $t('複製網址'), async () => toast(await copyText(addr) ? $t('網址已經複製了') : $t('複製失敗，請手動選起來複製'), 'ok'))), aboutWays(addr),

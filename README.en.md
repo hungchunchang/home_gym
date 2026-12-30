@@ -84,6 +84,7 @@ The common ones:
 | `plans check file` | only checks the plan's format; writes nothing |
 | `plans add file [--date 2026-12-12=1] [--done 2026-12-02=1]` | adds the plan to your account. `--date` also puts it on that day; `--done` says it was already done that day and records it as a finished workout (`=1` is the plan's first session). Exercises are matched to ones already in the library by name, so no duplicates appear |
 | `logs add plan-name --date 2026-12-02=1` | records days already done for a plan you already have |
+| `logs import file` | saves past workouts straight into the records, without adding a plan |
 | `plans assign file --room classroom --to name` | a coach assigns a plan to students in a classroom |
 | `plans list`, `plans show name` | look at plans |
 | `logs [--who name] [--days 14]` | workout records |
