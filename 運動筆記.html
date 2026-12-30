@@ -20371,7 +20371,10 @@ function savedMark(stay = false) {
   return { el, show() { setKids(el, icon('check', 15, 3.2), $t('已儲存')); clearTimeout(t); if (!stay) t = setTimeout(() => setKids(el), 2500); } };
 }
 /* 每一組都刪光、也沒有筆記和影片的紀錄：什麼都沒剩，整筆拿掉。留著空的看不到，可是那一天會算成「已經有這次訓練的紀錄了」（新手測試裡有人把重複的那一筆一組一組刪） */
+const bareW = new Map();   // 改紀錄的時候有動作刪光了、等那一格離開畫面再收的那幾筆（log.id → 計時器）。一筆只等一個：那一格中間會重畫（整天變成沒有運動、按了「復原」），本來每畫一次各等各的，「改好了」只關得到最後畫的那一格的，前面的會在按「復原」以後才跑，把放回來的紀錄裡空的動作又拿掉（log_edit E18 有時候過、有時候不過）
+const bareStop = id => { const w = bareW.get(id); if (w) { clearInterval(w.t); bareW.delete(id); } };
 async function dropBare(log) {
+  bareStop(log.id);   // 現在就收，不用再等（「改好了」「收起修改」、練完那一頁的「好了」都走這裡）
   /* 其中一個動作每一組都刪光了：自己加的（addHere、addItems）、本來就沒有課表的，那個動作整個拿掉；課表裡的留著，寫「沒有做」 */
   const own = !log.planId || log.free, keep = log.items.filter(i => !(own || i.extra) || i.sets.length || i.note || i.actId || (i.videoIds || []).length);
   if (log.status !== 'active' && !logAct(log) && keep.length && keep.length < log.items.length) { log.items = keep; log.cursor = Math.min(log.cursor || 0, keep.length - 1); await persist('logs', log); }
@@ -20399,8 +20402,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
       only ? null : h('span', { class: 'muted small nowrap lc-tog', 'aria-hidden': 'true' }, isOpen ? $t('▲ 收起') : $t('▼ 展開')));
   }
   /* 沒有按「改好了」「收起修改」，按上一頁或換到別頁離開的，一樣收好。新手測試第四十七輪有 1 位這樣離開，紀錄裡留下一個空的動作 */
-  let bareT = null;
-  const watchBare = () => { if (!bareT) bareT = setInterval(async () => { if (card.isConnected || document.querySelector(`.logcard[data-log="${log.id}"]`)) return; clearInterval(bareT); bareT = null; const n = log.items.length; if (S.logs.get(log.id) === log && (await dropBare(log) || log.items.length < n)) onLate(); }, 400); };
+  const watchBare = () => { const id = log.id, w = bareW.get(id) || { t: setInterval(async () => { if (document.querySelector(`.logcard[data-log="${id}"]`)) return; bareStop(id); const l = w.log, n = l.items.length; if (S.logs.get(id) === l && (await dropBare(l) || l.items.length < n)) w.late(); }, 400) }; bareW.set(id, Object.assign(w, { log, late: onLate })); };
   /* 漏記的動作直接加在這一筆：先帶平常的組數和下數，再自己改。新手測試裡有人打開「修改」找可以加動作的地方，找不到，只好另外再記一筆 */
   const addItems = () => openExercisePicker(async exs => {
     const at = log.endedAt || log.startedAt, bare = !log.planId || log.free;
@@ -20438,7 +20440,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
     ln.value = log.note || '';
     addKids(b, h('div', { class: 'field', style: 'margin-top:.4rem' }, h('label', null, $t('整體筆記')), ln),
       h('div', { class: 'row', style: 'margin-top:.8rem' },
-        onDone ? B('btn-primary', $t('改好了'), async () => { clearInterval(bareT); bareT = null;   /* 這裡自己收，不要等 watchBare：不然按了「復原」以後它才跑，會把放回來的紀錄裡空的動作又拿掉（有時候有、有時候沒有） */ if (await dropBare(log)) onChange(true); onDone(); }) : null,
+        onDone ? B('btn-primary', $t('改好了'), async () => { if (await dropBare(log)) onChange(true); onDone(); }) : null,
         log.status === 'active' && !noPlan(log) ? h('a', { class: 'btn btn-line', href: '#/train/' + log.id }, $t('繼續這次訓練')) : null,
         B('btn-ghost danger right', $t('刪除這筆紀錄'), async () => {
           const unk = unkOf(log.items).length;
