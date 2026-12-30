@@ -5,7 +5,7 @@ import { load, problems } from '../../standards/check.mjs';
 import { overview } from '../../standards/build.mjs';
 import { fromHeight, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip } from '../../standards/model.mjs';
 import { POSES, GENERAL, SQUAT_LOAD, fullBody, angle } from '../../standards/poses.mjs';
-import { PAGE, blockSpan, blockText } from '../../standards/embed.mjs';
+import { PAGE, blockSpan, blockText, pageData } from '../../standards/embed.mjs';
 
 test('動作標準：格式、出處、打分數的條件都對', () => assert.deepEqual(problems(load()), []));
 
@@ -21,6 +21,34 @@ test('動作標準：沒有出處、沒讀全文、公式沒驗證的不能打�
   assert.ok(problems(d).some(p => p.includes('沒有出處')));
   const e = load(); e.sources.straub2024.read = 'abstract';
   assert.ok(problems(e).some(p => p.includes('至少要有一篇讀過全文')));
+});
+
+test('出處的連結：有 DOI 的要是 doi.org、沒有的連到 PubMed Central，其他的要寫是哪一種；動作以外的標準也要有出處', () => {
+  const d = load(); d.sources.straub2024.url = 'https://example.org/squat';
+  assert.ok(problems(d).some(p => p.includes('straub2024') && p.includes('doi.org')));
+  d.sources.straub2024.kind = 'guide';
+  assert.ok(!problems(d).some(p => p.includes('straub2024')));
+  const e = load(); e.sources.larsen2024.pub = 'https://example.org/x'; e.sources.otago2024.kind = 'blog';
+  assert.ok(problems(e).some(p => p.includes('larsen2024') && p.includes('pub')) && problems(e).some(p => p.includes('otago2024') && p.includes('kind')));
+  const f = load(); f.extra[0].refs = [];
+  assert.ok(problems(f).some(p => p.includes(`extra.json ${f.extra[0].id}：沒有出處`)));
+  const g = load(); g.extra[0].refs = [{ src: 'nobody2000', says: 'x' }];
+  assert.ok(problems(g).some(p => p.includes('nobody2000')));
+});
+
+test('網頁拿到的資料：每一項標準、每一條教學重點帶著它自己的出處；出處有作者、年、篇名，沒讀全文和不是期刊論文的有標', () => {
+  const d = load(), p = pageData(d), ids = x => [...new Set((x.refs || []).map(r => r.src))];
+  for (const m of d.moves) {
+    const pm = p.moves.find(x => x.id === m.id);
+    m.checks.forEach((c, i) => assert.deepEqual(pm.checks[i].src, ids(c).length ? ids(c) : undefined, `${m.id} ${c.id}`));
+    assert.deepEqual(pm.tsrc, (m.teach || []).map(ids), m.id);
+    assert.deepEqual([...pm.src].sort(), [...new Set([...pm.checks.flatMap(c => c.src || []), ...pm.tsrc.flat()])].sort(), m.id);
+  }
+  assert.deepEqual(Object.keys(p.extra), d.extra.map(e => e.id));
+  for (const [id, s] of Object.entries(d.sources)) {
+    const x = p.sources[id];
+    assert.deepEqual([x.t, x.url, x.a, x.y, x.ti, x.r, x.k, x.pub], [`${s.authors} ${s.year}`, s.url, s.authors, s.year, s.title, s.read === 'full' ? undefined : s.read, s.kind, s.pub], id);
+  }
 });
 
 test('深蹲前傾的公式：跟身高無關、大腿長或腳踝緊會更前傾、蹲不到是 null', () => {

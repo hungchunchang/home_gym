@@ -77,7 +77,7 @@ const START = async P => {
     puGood: __score('pushup', __rep('pushup', { elbow: 88, line: 176 })), puSag: __score('pushup', __rep('pushup', { elbow: 88, line: 145 })), puShort: __score('pushup', __rep('pushup', { elbow: 80, line: 176 }, { elbow: 154, line: 178 })),
     dlGood: __score('deadlift', __rep('deadlift', { shin: 12, knee: 125, trunk: 75 })), dl95: __score('deadlift', __rep('deadlift', { shin: 20, knee: 95, trunk: 70 })), dlSquat: __score('deadlift', __rep('deadlift', { shin: 35, knee: 70, trunk: 50 })),
   }), { good, high, bent });
-  const near = (a, b) => Math.abs(a - b) <= 2;
+  const near = (a, b) => Math.abs(a - b) <= 2; const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('F1 a squat to 85° with the torso 6° beyond the shin scores 100 on every rep, and the mean angles are kept', r.good.reps === 2 && r.good.res.s === 100 && JSON.stringify(r.good.res.r) === '[100,100]' && near(r.good.res.a.knee, 85) && near(r.good.res.a.lean, 6), r.good);
   check('F2 too high (105° against 90°): 5° free, then 4 points a degree → 60', near(r.high.res.a.knee, 105) && Math.abs(r.high.res.s - 60) <= 6, r.high);
   check('F3 torso folded 30° beyond the shin: the lean is kept to show, it costs no points', near(r.bent.res.a.lean, 30) && r.bent.res.s === 100, r.bent);
@@ -142,8 +142,19 @@ const START = async P => {
   r = await ev(g => { const x = __score('squat', __rep('squat', g)); setFormStd('squat', 'knee', null); return { x, back: S.settings.formStd, longest: Object.entries(FORM).flatMap(([, cs]) => cs.map(c => `${c.key}=${c.hi}`)).join(';').length }; }, { shin: 30, knee: 90, trunk: 36 });
   check('G2 the changed standard is used (90° against 80° loses points) and kept with the score; the suggested value comes back', r.x.res.s < 100 && r.x.res.std.knee === 80 && r.back === null, r);
   check('G3 every standard changed at once still fits what the server accepts for one setting', r.longest <= 80, r.longest);
-  r = await ev(async () => { const c = document.querySelector('#form-card'); [...c.querySelectorAll('.fs-two .btn')][1].click(); await __t.frames(2); const l = [...document.querySelectorAll('.modal a')].map(a => [a.textContent, a.href]); document.querySelector('.modal-x').click(); return l; });
-  check('G4 "建議值的來源" lists the papers with links', r.length === 5 && r.every(x => /^https:/.test(x[1])), r);
+  r = await ev(async () => { const c = document.querySelector('#form-card'), out = {}, urls = l => l.map(s => STD.SOURCES[s].url), tabTo = async name => { [...c.querySelectorAll('.seg button')].find(x => x.textContent === name).click(); await __t.frames(2); };
+    for (const [tab, name] of [['squat', '深蹲'], ['pushup', '伏地挺身'], ['deadlift', '硬舉']]) {
+      await tabTo(name); const cs = STD.MOVES.find(m => m.id === FORM_MOVE[tab]).checks.filter(k => k.use === 'score' && k.unit === 'deg');
+      const hints = [...c.querySelectorAll('.cfg-row')].filter(row => row.querySelector('.stepper')).map(row => { const e = row.querySelector('.set-lbl .muted'); return !e ? null : e.querySelector('a') ? [...e.querySelectorAll('a')].map(a => a.getAttribute('href')) : e.textContent; });
+      [...c.querySelectorAll('.fs-two .btn')][1].click(); await __t.frames(2); const m = document.querySelector('.modal');
+      out[tab] = { hints, wantHints: cs.map(k => k.src ? urls(k.src) : '依動作定義'), t: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.sd-item')].map(i => [...[...i.querySelector('.sd-row').children].map(x => x.textContent), i.querySelector('.sd-by').textContent]),
+        list: [...m.querySelectorAll('.src-l li')].map(li => [li.dataset.src, li.querySelector('a').getAttribute('href'), li.querySelector('a').target]), wantList: [...new Set(cs.flatMap(k => k.src || []))].map(s => [s, STD.SOURCES[s].url, '_blank']), over: m.scrollWidth - m.clientWidth };
+      document.querySelector('.modal-x').click(); await __t.frames(2);
+    }
+    await tabTo('深蹲'); return out; });
+  check('G4 settings: under each standard is the paper it comes from (a link) or "依動作定義"; "建議值的來源" lists each standard with its papers, then the full references with a link to the paper (doi.org when it has a DOI)',
+    ['squat', 'pushup', 'deadlift'].every(k => same(r[k].hints, r[k].wantHints) && r[k].t === '建議值的來源' && same(r[k].list, r[k].wantList) && r[k].over <= 0) && same(r.squat.rows, [['蹲到底・膝蓋', '90°以下', 'Straub & Powers 2024']]) && same(r.squat.list, [['straub2024', 'https://doi.org/10.26603/001c.94600', '_blank']])
+      && same(r.pushup.list.map(x => x[0]), ['fitnessgram2007', 'sanjuan2015']) && same(r.deadlift.rows.map(x => x[2]), ['Lee et al. 2018', 'Lee et al. 2018Hanen et al. 2025', '依動作定義', '依動作定義']), r);
 
   // ---------- 3. 做一組 ----------
   await ev(START, PLAN);
@@ -155,6 +166,9 @@ const START = async P => {
   await p.shot(path.join(OUT, 'set.png'));
   r = await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); return { ...__st(), f: __it().sets[0].form, reps: __it().sets[0].reps }; });
   check('H3 the rest screen shows the set score and each angle against its standard; it is saved with the set', r.reps === 2 && r.f && r.f.k === 'squat' && r.f.r.length === 2 && r.row.startsWith(r.f.s + ' 分') && /≤ 90°/.test(r.row) && !/≤ 10°/.test(r.row) && /前傾\d+°$/.test(r.row) && r.f.a.lean != null, r);
+  r = await ev(async () => { const b = document.querySelector('#main .fs-row .fs-by'), was = { tag: b && b.tagName, txt: b && b.textContent, n: document.querySelectorAll('#main .fs-row .fs-by').length, phase: __it().phase }; b.click(); await __t.frames(3);
+    const m = document.querySelector('.modal'), out = { ...was, t: m && m.querySelector('h2').textContent, links: m ? [...m.querySelectorAll('.src-l a')].map(a => a.getAttribute('href')) : [], still: __it().phase }; document.querySelector('.modal-x').click(); await __t.frames(3); return { ...out, closed: !document.querySelector('.modal') }; });
+  check('H3b the standard beside the angle is a button (only the scored item has one): it opens "建議值的來源" with the paper and its DOI link; the rest goes on behind it', r.tag === 'BUTTON' && r.txt === '≤ 90°' && r.n === 1 && r.t === '建議值的來源' && same(r.links, ['https://doi.org/10.26603/001c.94600']) && r.phase === 'rest' && r.still === 'rest' && r.closed, r);
   r = await ev(async () => { S.settings.formOn = false; document.querySelector('#main .big-btn').click(); await __t.until(() => document.querySelector('#main .ac-n') && document.querySelector('#main .ac-cam video').videoWidth, 8000); await __t.sleep(300);
     await __play('squat', __rep('squat', { shin: 30, knee: 85, trunk: 36 })); const a = __st(); document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase !== 'set', 3000); S.settings.formOn = true; return { a, form: __it().sets[1].form || null, reps: __it().sets[1].reps }; });
   check('H4 turned off in settings: counted, no score on screen or in the record', r.reps === 1 && r.a.form === null && r.form === null, r);

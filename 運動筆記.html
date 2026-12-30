@@ -594,11 +594,26 @@ a.chip { text-decoration: none; }
 .ps-t { fill: var(--pose-mark); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fbe6c6; stroke-width: 7px; stroke-linejoin: round; }
 .sd-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; flex: 1 1 100%; }
 .sd-seg .btn { padding-inline: .4rem; }
-.sd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.4rem; gap: .7rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.sd-item { padding: .7rem 0 .2rem; border-bottom: 1px solid var(--line); }   /* 一項標準：上面是名稱、數字、用途，下面是出處 */
+.sd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.4rem; gap: .7rem; align-items: center; }
+.sd-row.two { grid-template-columns: minmax(0, 1fr) auto; }
 .sd-row b { font-size: 1.35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sd-row .chip { justify-content: center; white-space: nowrap; }
-.sd-src { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
-.sd-src a { display: inline-flex; align-items: center; min-height: 2rem; }
+.sd-by { display: flex; align-items: center; min-height: 2rem; font-size: .85rem; color: var(--ink-2); }
+/* 出處。短的（.src-s）：作者和年，跟在一項標準、一條教學重點後面；完整的（.src-l）：作者、年、篇名、DOI。連結直接開那一篇的網頁 */
+.src-s { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; font-size: .85rem; line-height: 1.4; vertical-align: middle; }
+.src-s > span { display: inline-flex; align-items: center; gap: .35rem; }
+.src-s a { display: inline-flex; align-items: center; min-height: 2rem; }
+.src-tag { display: inline-block; padding: 0 .4rem; border: 1px solid var(--line-strong, var(--line)); border-radius: .5rem; font-size: .75rem; line-height: 1.5; color: var(--ink-2); white-space: nowrap; }
+.src-l, .ex-how ul.src-l { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; font-size: .9rem; line-height: 1.55; }
+.src-l li { min-width: 0; overflow-wrap: anywhere; }
+.src-l .src-tag { margin-left: .4rem; }
+.src-l .src-pub { display: block; }   /* 期刊版自己一行：手機上 DOI 很長 */
+.sd-srcm { display: flex; flex-direction: column; }
+/* 前面有一句話、後面接短出處的那一行（遊戲卡片的目標步頻、我的身材的估計依據）：一起排、放不下再換行 */
+.gm-by, .bd-by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; font-size: .85rem; color: var(--ink-2); }
+.gm-by .src-s, .bd-by .src-s { display: contents; }
+.sd-srcm > .src-l { margin-top: 1rem; }
 .bd { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 1.2rem; align-items: center; }
 .bd-fig { --pose: var(--primary); --pose-wall: #fbe6c6; --pose-mark: #1f4fbf; }
 .bd-fig { background: linear-gradient(#f9d9a8 88%, #d98f56 88%); border-radius: 1rem; overflow: hidden; }
@@ -1077,7 +1092,9 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 .fs-set > .seg.eq { display: grid; }
 .fs-two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .fs-two > .btn { width: 100%; }
-.fs-src { flex: 0 0 7rem; }
+/* 評分列上的標準（≤ 90°）：點了看這個建議值是哪一篇。字和原來一樣大，可以點的範圍往上下多一點 */
+.fs-by { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fs-by::after { content: ''; position: absolute; inset: -.3rem -.25rem; }
 .ac-chip { position: absolute; left: 1rem; top: 1rem; display: flex; gap: .45rem; align-items: center; font-weight: 800; padding: .4rem 1rem; border-radius: 1.3rem; white-space: nowrap; max-width: calc(100% - 8rem); overflow: hidden; text-overflow: ellipsis; }
 .ac-chip.ok { background: #7CFFB2; color: #10301f; }
 .ac-chip.wait { background: #f5c451; color: #1d1d1d; }
@@ -4004,14 +4021,15 @@ en: {
 "手肘伸直": "Elbow, straight",
 "髖伸直": "Hip, extended",
 "{n} 分": "{n} pts",
+"建議值的來源": "Where these come from",
 "深蹲": "Squat",
 "伏地挺身": "Push-up",
 "硬舉": "Deadlift",
 "做動作時評分": "Score while exercising",
 "改回建議值": "Reset to suggested",
+"依動作定義": "By definition of the move",
 "最多": "At most",
 "最少": "At least",
-"建議值的來源": "Where these come from",
 "動作評分": "Form score",
 "未辨識的動作 {n}": "Unrecognized exercise {n}",
 "直接開始": "Just start",
@@ -4034,6 +4052,7 @@ en: {
 "怎麼數步": "Step counting",
 "{n} 分鐘": "{n} min",
 "最多 {n} 步": "Most {n} steps",
+"目標 {n} 步／分": "Target {n} steps/min",
 "{n} 步": "{n} steps",
 "{n} 下": "{n} reps",
 "步頻 {n}": "Cadence {n}",
@@ -4044,7 +4063,6 @@ en: {
 "結束": "End",
 "步": "steps",
 "得分": "pts",
-"目標 {n} 步／分": "Target {n} steps/min",
 "連續 {n}": "Streak {n}",
 "蹲！": "Squat!",
 "跳！": "Jump!",
@@ -4592,6 +4610,18 @@ en: {
 "做法說明": "Instructions",
 "教學重點": "Coaching points",
 "動作庫代號：": "Library ID: ",
+"只讀摘要": "Abstract only",
+"只讀到別人的整理": "Via another source",
+"預印本": "Preprint",
+"研討會論文": "Conference paper",
+"碩士論文": "Master's thesis",
+"手冊": "Manual",
+"書": "Book",
+"期刊版": "Journal version",
+"{v}以上": "{v}+",
+"{v}以下": "up to {v}",
+"有做到": "Yes",
+"倍": "×",
 "大腿長": "Thigh",
 "小腿長": "Lower leg",
 "上身長": "Torso",
@@ -4607,12 +4637,9 @@ en: {
 "身高": "Height",
 "用鏡頭量": "Measure by camera",
 "我的身材": "My build",
+"估計的依據：": "Estimates based on: ",
 "手機立直": "Stand the phone upright",
 "重拍": "Retake",
-"{v}以上": "{v}+",
-"{v}以下": "up to {v}",
-"有做到": "Yes",
-"倍": "×",
 "約 {v}": "about {v}",
 "打分數": "Scored",
 "參考": "Guide",
@@ -6504,14 +6531,15 @@ ja: {
 "手肘伸直": "肘・伸ばし",
 "髖伸直": "股関節・伸ばし",
 "{n} 分": "{n} 点",
+"建議值的來源": "推奨値の出典",
 "深蹲": "スクワット",
 "伏地挺身": "腕立て伏せ",
 "硬舉": "デッドリフト",
 "做動作時評分": "動作中に採点",
 "改回建議值": "推奨値に戻す",
+"依動作定義": "動作の定義より",
 "最多": "最大",
 "最少": "最小",
-"建議值的來源": "推奨値の出典",
 "動作評分": "フォームの採点",
 "未辨識的動作 {n}": "未認識の動作 {n}",
 "直接開始": "すぐに始める",
@@ -6534,6 +6562,7 @@ ja: {
 "怎麼數步": "歩数の数え方",
 "{n} 分鐘": "{n} 分",
 "最多 {n} 步": "最多 {n} 歩",
+"目標 {n} 步／分": "目標 {n} 歩／分",
 "{n} 步": "{n} 歩",
 "{n} 下": "{n} 回",
 "步頻 {n}": "ピッチ {n}",
@@ -6544,7 +6573,6 @@ ja: {
 "結束": "終了",
 "步": "歩",
 "得分": "点",
-"目標 {n} 步／分": "目標 {n} 歩／分",
 "連續 {n}": "連続 {n}",
 "蹲！": "しゃがめ！",
 "跳！": "跳べ！",
@@ -7092,6 +7120,18 @@ ja: {
 "做法說明": "やり方",
 "教學重點": "ポイント",
 "動作庫代號：": "ライブラリの ID：",
+"只讀摘要": "要旨のみ",
+"只讀到別人的整理": "二次資料より",
+"預印本": "プレプリント",
+"研討會論文": "学会論文",
+"碩士論文": "修士論文",
+"手冊": "マニュアル",
+"書": "書籍",
+"期刊版": "雑誌掲載版",
+"{v}以上": "{v}以上",
+"{v}以下": "{v}以下",
+"有做到": "できている",
+"倍": "倍",
 "大腿長": "太もも",
 "小腿長": "すね",
 "上身長": "上体",
@@ -7107,12 +7147,9 @@ ja: {
 "身高": "身長",
 "用鏡頭量": "カメラで測る",
 "我的身材": "自分の体格",
+"估計的依據：": "推定の根拠：",
 "手機立直": "スマホをまっすぐ立てる",
 "重拍": "撮り直す",
-"{v}以上": "{v}以上",
-"{v}以下": "{v}以下",
-"有做到": "できている",
-"倍": "倍",
 "約 {v}": "約 {v}",
 "打分數": "採点",
 "參考": "参考",
@@ -14103,7 +14140,7 @@ function repCounter(kind) {
    at 是什麼時候量：low 是離開「算一下」那一頭最遠的時候（蹲到底、引體向上手放到底），top 是算一下的那一頭（站直、拉到頂）。
    彎起來那一頭量的是最彎那一格的角度；伸直那一頭「至少幾度」的項目取那一段裡最直的。
    深蹲、伏地挺身、硬舉的標準設定頁可以改（FORM：std 是建議值，存在 S.settings.formStd），改了也算在同一種的其他動作上（高腳杯深蹲、跪姿伏地挺身）。
-   FORM 的建議值的來源（FORM_SRC）：
+   FORM 的建議值的來源（每一項是哪一篇寫在 standards/，畫面上的連結從那裡來：openStdSrc）：
    ・深蹲 knee：大腿平行地面大約是膝蓋彎 90–110°（夾角 90–70°）；lean：上身比小腿多前傾幾度，是偏用髖還是偏用膝，不是對錯，所以只顯示（show），不打分數、設定頁也沒有標準（Straub & Powers 2024）。
    ・伏地挺身 elbow：彎到 90°；line：頭到腳一直線（FitnessGram 的規則；身體大約 180° 也見 San Juan 2015），留 15° 給鏡頭的誤差；top：手推直，量到最直大約是 160°（San Juan 2015）。
    ・硬舉 hip、knee：最低點髖大約 89°、膝蓋大約 95°（Lee 2018，傳統硬舉），各留一點給個人差異；hipTop、kneeTop：站直，一樣留 15°。
@@ -14124,13 +14161,6 @@ const FORM = {
     { id: 'hipTop', key: 'dt', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('站直・髖'), short: () => $t('髖站直') },
     { id: 'kneeTop', key: 'du', at: 'top', std: 165, lo: 120, hi: 180, label: () => $t('站直・膝蓋'), short: () => $t('膝站直') }],
 };
-const FORM_SRC = [
-  ['squat', 'Straub & Powers 2024', 'https://doi.org/10.26603/001c.94600'],
-  ['pushup', 'FitnessGram 90° Push-Up', 'https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf'],
-  ['pushup', 'San Juan et al. 2015', 'https://doi.org/10.1186/s12891-015-0486-5'],
-  ['deadlift', 'Lee et al. 2018', 'https://doi.org/10.1016/j.jesf.2018.08.001'],
-  ['deadlift', 'Hanen et al. 2025', 'https://doi.org/10.3389/fbioe.2025.1597209'],
-];
 const FORM_MOVE = { squat: 'squat', pushup: 'push-up', deadlift: 'deadlift', split: 'split-squat', sitstand: 'sit-to-stand', rdl: 'rdl', hipthrust: 'hip-thrust', press: 'overhead-press', pullup: 'pull-up', dip: 'dip', triceps: 'triceps-pushdown', curl: 'biceps-curl' };
 const FORM_ANG = { knee: 'knee', kneeTop: 'knee', hip: 'hip', hipTop: 'hip', elbow: 'elbow', top: 'elbow', elbowTop: 'elbow', elbowLow: 'elbow', elbowStart: 'elbow', elbowEnd: 'elbow', line: 'line', lean: 'lean' };
 /* 評分列和鏡頭畫面上的短名稱：量的是哪裡（FORM_SHORT）；kneeTop、hipTop、elbowTop、elbowLow 這種「伸直那一頭至少幾度」的寫成站直、伸直（FORM_STRAIGHT） */
@@ -14237,16 +14267,17 @@ function formScorer(kind, ex) {
   return F;
 }
 const formTone = s => s >= 80 ? 'ok' : 'low';
-/* 一組的評分列：幾分，和每一項平均幾度、標準幾度（以前的紀錄沒有記是哪一類：照那一種最常見的那一類） */
+/* 一組的評分列：幾分，和每一項平均幾度、標準幾度（以前的紀錄沒有記是哪一類：照那一種最常見的那一類）。標準點了看建議值是哪一篇 */
 function formRow(f) {
   const P = f && f.a && POSE_KINDS[f.k] ? formPlan(f.k, null, f.m || FORM_MOVE[f.k]) : null;
   if (!P) return null;
   const sd = f.std || {};
   return h('div', { class: 'fs-row' }, h('div', { class: 'fs-s ' + formTone(f.s) }, h('b', null, $t('{n} 分', { n: f.s }))),
     h('ul', { class: 'fs-cs' }, P.list.filter(c => f.a[c.id] != null).map(c => { const show = c.show || sd[c.id] == null, ok = show || formPts(c, f.a[c.id], sd[c.id]) === 100;
-      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`), h('small', null, show ? '' : `${c.max ? '≤' : '≥'} ${sd[c.id]}°`)); })));
+      return h('li', { class: ok ? 'ok' : 'low' }, h('span', null, c.short()), h('b', null, `${f.a[c.id]}°`),
+        h('small', null, show ? '' : h('button', { class: 'fs-by', type: 'button', title: $t('建議值的來源'), onclick: e => { e.stopPropagation(); openStdSrc(P.move); } }, `${c.max ? '≤' : '≥'} ${sd[c.id]}°`))); })));
 }
-/* 設定頁「動作評分」：開關、三種動作各自的標準（±1 度，也可以直接打）、改回建議值、建議值的來源 */
+/* 設定頁「動作評分」：開關、三種動作各自的標準（±1 度，也可以直接打；名稱下面是建議值的出處）、改回建議值、建議值的來源（完整的出處） */
 let formTab = 'squat';
 function formCard(line, onoff) {
   const body = h('div', { class: 'stack fs-set' }), names = [['squat', $t('深蹲')], ['pushup', $t('伏地挺身')], ['deadlift', $t('硬舉')]];
@@ -14255,17 +14286,14 @@ function formCard(line, onoff) {
     const back = B('btn-line', $t('改回建議值'), () => { for (const c of FORM[formTab]) setFormStd(formTab, c.id, null); draw(); });
     const mark = () => { const e = formEdits(); back.disabled = !formScored(formTab).some(c => e[c.key] != null); };
     mark();
+    const mv = STD.MOVES.find(m => m.id === FORM_MOVE[formTab]), by = c => { const x = mv.checks.find(k => k.id === c.id); return x ? (x.src ? srcShort(x.src) : $t('依動作定義')) : null; };
     setKids(body, line($t('做動作時評分'), null, onoff('formOn', draw)), segEq(Seg(names, formTab, v => { formTab = v; draw(); })),
-      h('div', null, formScored(formTab).map(c => line(c.label(), null, h('div', { class: 'fs-std' }, h('span', { class: 'muted' }, c.max ? $t('最多') : $t('最少')),
+      h('div', null, formScored(formTab).map(c => line(c.label(), by(c), h('div', { class: 'fs-std' }, h('span', { class: 'muted' }, c.max ? $t('最多') : $t('最少')),
         Stepper({ value: formStd(formTab)[c.id], step: 1, min: c.lo, max: c.hi, unit: '°', label: c.label(), onChange: v => { setFormStd(formTab, c.id, v); mark(); } }))))),
-      h('div', { class: 'fs-two' }, back, B('btn-line', $t('建議值的來源'), openFormSrc)));
+      h('div', { class: 'fs-two' }, back, B('btn-line', $t('建議值的來源'), () => openStdSrc(FORM_MOVE[formTab]))));
   };
   draw();
   return h('div', { class: 'card sec', id: 'form-card' }, h('h2', null, $t('動作評分')), body);
-}
-function openFormSrc() {
-  const name = { squat: $t('深蹲'), pushup: $t('伏地挺身'), deadlift: $t('硬舉') };
-  openModal({ title: $t('建議值的來源'), body: h('div', { class: 'fin-list' }, FORM_SRC.map(([k, t, u]) => h('div', { class: 'fin-row' }, h('strong', { class: 'fs-src' }, name[k]), h('a', { class: 'rlink', href: u, target: '_blank', rel: 'noopener' }, t)))) });
 }
 /* 直接開始（D54）：還不知道在做什麼動作的時候，三種計次一起數，邊數邊認（只認深蹲、伏地挺身、硬舉；自己挑了動作就照那個動作的數法，lock）。
    身體一直是橫的（肩膀到髖比較平，2.5 秒都沒有站直過）就只看伏地挺身；站著的話膝蓋彎下去數到兩下是深蹲，膝蓋沒怎麼彎、髖彎下去數到兩下是硬舉。
@@ -14572,6 +14600,7 @@ function viewGame(root) {
   const jogCard = h('div', { class: 'card room-card gm-card-l', 'data-game': 'jog' }, art('jog'),
     h('div', { class: 'rc-top' }, h('h2', null, jog.name)),
     h('div', { class: 'rc-n gm-best' }, $t('最多 {n} 步', { n: gameBest('jog') })),
+    h('div', { class: 'gm-by' }, h('span', null, $t('目標 {n} 步／分', { n: JOG_TARGET })), srcShort(STD.EXTRA.jog)),   // 一分鐘 180 步是哪兩篇
     jogSel,
     h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode(), onclick: () => { if (jogBeatOn()) beatUnlock(); } }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
   setKids(root, h('div', { class: 'page-head' }, h('h1', null, $t('遊戲'))),
@@ -17080,7 +17109,7 @@ function planGuide() {
       h('p', { class: 'fref' }, $t('參考：美國運動醫學會運動處方的六個項目（FITT-VP）、'), pageLink('https://doi.org/10.1136/bjsports-2016-096651', $t('CERT 運動計畫報告清單（Slade 等，2016）')))),
     h('div', null, h('h3', null, $t('長輩的課表')),
       kv([[$t('肌力'), $t('每週 2–3 天，每個動作 1–3 組、每組 8–12 下；從輕的開始，慢慢加')], [$t('平衡'), $t('每週 1–7 天，慢慢加難度，旁邊要有東西可以扶')], [$t('心肺'), $t('每週 3–7 天，每次 20–60 分鐘；「有點喘但還能講話」')]]),
-      h('p', { class: 'fref' }, $t('參考：'), pageLink('https://pmc.ncbi.nlm.nih.gov/articles/PMC12369211/', $t('ICFSR 高齡者運動建議（2021）')), $t('、'), pageLink('https://www.who.int/publications/i/item/9789240015128', $t('世界衛生組織身體活動指引（2020）'))))];
+      h('p', { class: 'fref' }, $t('參考：'), pageLink('https://doi.org/10.1007/s12603-021-1665-8', $t('ICFSR 高齡者運動建議（2021）')), $t('、'), pageLink('https://www.who.int/publications/i/item/9789240015128', $t('世界衛生組織身體活動指引（2020）'))))];
 }
 /* 「還缺 N 項」那一塊（planGaps 的結果）。onGo：按「去改」的連結時要做的事；匯入課表時還沒存，不放連結。
    draw(gaps)：重畫；全部補好就整塊藏起來 */
@@ -17766,151 +17795,157 @@ const POSES = {
 };
 
 const MOVES = [
-{"id":"squat","keys":["ex_41a4ea47d3","ex_9eb4ce985a"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score"},{"id":"lean","zh":"蹲到底・上身比小腿前傾","at":"low","unit":"deg","max":10,"use":"show","fn":"squatLean","ok":false,"me":"蹲到底・上身前傾"}],"teach":["蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。","大腿比較長的人可以站寬一點。","腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。"],"src":["straub2024","fuglsang2017","schoenfeld2020","demers2018"]},
-{"id":"front-squat","keys":["ex_666249934c","ex_e51071f994"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score"}],"teach":["重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。"],"src":["straub2024"]},
-{"id":"split-squat","keys":["ex_c57087c137","ex_9130b4935c"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","at":"low","unit":"deg","max":90,"use":"score"},{"id":"step","zh":"前後腳距離是腿長的","at":"setup","unit":"ratio","min":1,"max":1.2,"use":"show","fn":"splitStep","ok":true,"me":"前後腳距離"}],"teach":["步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。","上身稍微前傾不算錯，但下背會多出力。"],"src":["song2023","bezerra2021","arakawa2025"]},
-{"id":"deadlift","keys":["ex_56438487fa"],"checks":[{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":100,"use":"score"},{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":90,"use":"score"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"離地・上身前傾","at":"low","unit":"deg","min":67,"max":73,"use":"show"}],"teach":["下背不可能完全不動，重點是不要越拉越彎。","重量越重下背的壓力越大，次數多的時候重量要保守。","選傳統還是相撲，不要用手腳長度決定。"],"src":["lee2018","hanen2025","ramirez2022","bengtsson2022","cholewa2019"]},
-{"id":"sumo-deadlift","keys":["ex_fb5d966c1c"],"checks":[{"id":"trunk","zh":"離地・上身前傾","at":"low","unit":"deg","min":57,"max":66,"use":"show"},{"id":"foot","zh":"腳尖外開","at":"setup","unit":"deg","min":34,"max":50,"use":"show"}],"teach":["比傳統硬舉多用膝蓋和大腿內側，少用一點髖。"],"src":["ramirez2022","escamilla2000","hanen2025"]},
-{"id":"rdl","keys":["ex_4437fe926a"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":145,"use":"score"},{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":100,"use":"show"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。"],"src":["lee2018"]},
-{"id":"hip-thrust","keys":["ex_04eb7e65c2"],"checks":[{"id":"hipTop","zh":"頂端・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"頂端・膝蓋","at":"top","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳放遠一點，大腿後側會用得比較多。","最吃力的是剛離開底部，不是頂端。","頂端不要用下背往上頂。"],"src":["contreras2011","krause2019","brazil2021"]},
-{"id":"bench-press","keys":["ex_39a19ae274"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["肩胛骨往後夾。","握得越窄，手肘自然越靠近身體。"],"src":["noteboom2024","larsen2021"]},
-{"id":"push-up","keys":["ex_71e137e016"],"checks":[{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"score"},{"id":"top","zh":"推起來・手肘","at":"top","unit":"deg","min":160,"use":"score"},{"id":"line","zh":"最低點・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["做不到標準的可以先跪著做。"],"src":["sanjuan2015"]},
-{"id":"overhead-press","keys":["ex_e3bb928b90","ex_1306b84222"],"checks":[{"id":"elbowTop","zh":"推到頂・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","at":"low","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。"],"src":["dicus2018","coratella2022"]},
-{"id":"row","keys":["ex_bbe4de17e6","ex_b0f4016026"],"checks":[],"teach":["下背不舒服的人，反式划船比俯身划船輕鬆。"],"src":["fenwick2009"]},
-{"id":"pull-up","keys":["ex_0e9a74cdde"],"camera":"front","checks":[{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","at":"top","unit":"yes","min":1,"use":"show"},{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距"}],"teach":["握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。"],"src":["snarr2017","prinold2016"]},
-{"id":"plank","keys":["ex_e5e158a918"],"checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。"],"src":["schoenfeld2014"]},
-{"id":"sit-to-stand","keys":["ex_993155e277"],"checks":[{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"起身・上身前傾","at":"low","unit":"deg","min":29,"max":39,"use":"show"}],"teach":["椅子低於 40 公分會明顯變難；太吃力就先墊高。","測驗用的是沒有扶手、約 43 公分高的椅子，雙手抱胸。","還站不起來，先用兩手撐，再一手，最後不用手。"],"src":["tsekoura2020","bohannon2010","yoshioka2014","otago2024"]},
-{"id":"wall-sit","keys":["ex_0388f273dc"],"checks":[{"id":"knee","zh":"膝蓋","at":"low","unit":"deg","min":95,"max":135,"use":"show"}],"teach":["膝蓋彎得越多越吃力，用角度調強度。","背貼牆、小腿垂直地面、雙腳與肩同寬。","研究的做法是每次撐 2 分鐘、休息 2 分鐘，做 4 次。"],"src":["wiles2018"]},
-{"id":"bulgarian-split-squat","keys":["ex_486283395b"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","at":"low","unit":"deg","max":90,"use":"score"}],"teach":["後腳墊在大約膝蓋高的椅子上。","和背蹲舉比，膝蓋彎得比較少、髖出的力比例比較高。"],"src":["mackey2021","arakawa2025"]},
-{"id":"step-up","keys":["ex_0cc1fb82d6"],"checks":[{"id":"kneeTop","zh":"站上去・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"knee","zh":"踩上去・膝蓋","at":"low","unit":"deg","min":97,"max":109,"use":"show"}],"teach":["階越高膝蓋彎越多；先從矮的開始。","側著踩上去，膝蓋和腳踝彎得比往前踩多。","練臀部兩側，側踩比前踩稍微多一點。"],"src":["wang2003","boren2011"]},
-{"id":"calf-raise","keys":["ex_8d3aee9c82"],"checks":[{"id":"knee","zh":"膝蓋","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["想練小腿肚（腓腸肌）要站著、膝蓋打直做；坐著做主要練到比目魚肌。","腳跟放到最低的那一半比踮到最高的那一半更有用。","怕不穩先扶著椅子，再進階到不扶。"],"src":["kinoshita2023","kassiano2023","otago2024"]},
-{"id":"leg-press","keys":["ex_185dd89a1f"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["腳踩高一點臀部用得多，踩低一點大腿前側用得多。","兩腳踩多寬，肌肉用力差不多，選舒服的就好。"],"src":["martinfuentes2020a"]},
-{"id":"leg-extension","keys":["ex_af6441130f"],"checks":[{"id":"kneeTop","zh":"踢直・膝蓋","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["椅背往後躺一點，大腿正中間那條（股直肌）長得比較多。"],"src":["larsen2024"]},
-{"id":"leg-curl","keys":["ex_305da19012"],"checks":[{"id":"knee","zh":"彎到底・膝蓋","at":"low","unit":"deg","max":90,"use":"show"}],"teach":["有得選的話，坐著做比趴著做長得多。"],"src":["maeo2021"]},
-{"id":"trap-bar-deadlift","keys":["ex_45553e1184"],"checks":[{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["比直槓硬舉少吃下背、多吃膝蓋。","通常可以拉得比直槓重一點。"],"src":["swinton2011","martinfuentes2020b","lake2017"]},
-{"id":"stiff-leg-deadlift","keys":["ex_873e04e98b"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["和羅馬尼亞硬舉比，臀部多用一點、大腿後側內側少用一點。","大腿後側內側（半腱肌）出力比外側（股二頭肌）多。"],"src":["coratella2022b","martinfuentes2020b"]},
-{"id":"good-morning","keys":["ex_efc771fbf7"],"checks":[{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":110,"use":"show"},{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":150,"use":"show"},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["重量越重膝蓋會彎越多，這是正常的。","和硬舉不同，膝蓋幾乎不出力，全靠髖和背。"],"src":["vigotsky2015","schellenberg2013"]},
-{"id":"kettlebell-swing","keys":["ex_95ef6c2150"],"checks":[{"id":"hipTop","zh":"盪到頂・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"盪到頂・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":105,"use":"show"}],"teach":["新手常常沒把髖頂直就往下盪。","壺鈴盪到胸口高就好。","下背受的力方向和一般舉重不同：壓力不大，但往後的剪力比較明顯。"],"src":["mcgill2012","vangelder2015"]},
-{"id":"kettlebell-snatch","keys":["ex_747d1eda20"],"checks":[{"id":"elbowTop","zh":"舉到頂・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hipTop","zh":"舉到頂・髖","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["連續做很吃握力。","下半段和擺盪一樣是髖在出力。"],"src":["ross2017","mcgill2012"]},
-{"id":"farmer-walk","keys":["ex_48e908ddb0"],"checks":[],"teach":["拿重的時候步伐自然會變小、變快，上身稍微前傾。","從地上拿起來時，上身比硬舉直。"],"src":["winwood2014"]},
-{"id":"knee-push-up","keys":["ex_6334dce058"],"checks":[{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"score"},{"id":"line","zh":"最低點・肩髖膝一直線","at":"low","unit":"deg","min":165,"use":"score"},{"id":"top","zh":"推起來・手肘","at":"top","unit":"deg","min":160,"use":"show"}],"teach":["跪著做，手撐的重量大約少體重的兩成。"],"src":["sanjuan2015","ebben2011","mier2014"]},
-{"id":"wall-push-up","keys":["ex_acfead1cef"],"checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":["手撐得越高越輕；站得離牆越遠越重。"],"src":["ebben2011"]},
-{"id":"close-grip-bench","keys":["ex_d28c354b22"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":0.95,"max":1,"use":"show","fn":"narrowGrip","ok":true,"me":"握距"}],"teach":["能推的重量會比一般握距少一點。","胸和肩的用力和一般握距差不多，二頭用得比較少。"],"src":["lockie2017","saeterbakken2017"]},
-{"id":"floor-press","keys":["ex_90c1d3848f"],"checks":[{"id":"arm","zh":"最低點・上臂碰到地板","at":"low","unit":"yes","min":1,"use":"show"}],"teach":[],"src":[]},
-{"id":"chest-fly","keys":["ex_ce434a444c"],"checks":[{"id":"elbow","zh":"手肘","at":"low","unit":"deg","min":150,"max":160,"use":"show"}],"teach":["放到啞鈴和胸口差不多高就好。","練胸的效果不會比臥推好；當成補充。"],"src":["solstad2020"]},
-{"id":"dip","keys":["ex_98922b9253"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","min":57,"max":74,"use":"show"},{"id":"trunk","zh":"最低點・上身前傾","at":"low","unit":"deg","min":27,"max":47,"use":"show"}],"teach":["最低點肩膀往後伸得很多，接近自己能伸的極限；剛開始不用勉強降到最低。","做到累了，深度不會變，只是肌肉更用力。"],"src":["mckenzie2022b","mckenzie2022a"]},
-{"id":"bench-dip","keys":["ex_8efd565c03"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["最低點肩膀往後伸到極限，比雙槓還多；不用硬降到最低。","三頭肌的用力比雙槓撐體少。","研究的作者不建議把它當成固定的訓練動作，建議改練雙槓撐體。"],"src":["mckenzie2022a"]},
-{"id":"lateral-raise","keys":["ex_bf490aa3bc"],"camera":"front","checks":[{"id":"arm","zh":"舉到頂・手臂和身體","at":"top","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["大拇指朝前（手掌朝下）最能練到三角肌中間那一束。","大拇指朝下會變成練後三角肌和斜方肌上部。"],"src":["coratella2020"]},
-{"id":"triceps-pushdown","keys":["ex_12512cdc7c"],"checks":[{"id":"elbowLow","zh":"壓到底・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","at":"setup","unit":"deg","max":90,"use":"show"}],"teach":["想讓三頭肌長更多，可以加手舉過頭的三頭肌伸展。"],"src":["maeo2022"]},
-{"id":"triceps-extension","keys":["ex_2d2df4f2cd"],"checks":[{"id":"elbowTop","zh":"伸直・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"show"}],"teach":["手舉過頭做，三頭肌長得比手放身體旁邊做多。"],"src":["maeo2022"]},
-{"id":"chin-up","keys":["ex_7255c54863"],"camera":"front","checks":[{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","at":"top","unit":"yes","min":1,"use":"show"}],"teach":["反手和正手練背的效果差不多。"],"src":["snarr2017","edelburg2017"]},
-{"id":"lat-pulldown","keys":["ex_887ad5d6e8"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":2,"use":"show","fn":"pulldownGrip","ok":true,"me":"握距"}],"teach":["握寬握窄、正手反手，背闊肌的用力都差不多，選順手的。","上身往後躺會多用到後三角肌。"],"src":["buonsenso2025","andersen2014","lehman2004"]},
-{"id":"seated-row","keys":["ex_e22009f2bc"],"checks":[{"id":"elbowEnd","zh":"拉到底・手肘","at":"top","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["拉到底時把肩胛骨往中間夾，中斜方肌和菱形肌用得比較多。","練背闊肌不輸滑輪下拉，還多練到肩胛骨中間。"],"src":["lehman2004","edelburg2017"]},
-{"id":"dumbbell-row","keys":["ex_1c692938cd"],"checks":[],"teach":["單手拉的時候身體會被帶著轉一點。"],"src":["fenwick2009"]},
-{"id":"face-pull","keys":["ex_081e4f7cbf"],"checks":[],"teach":["手肘抬到肩膀高、往後拉時夾肩胛骨，比手肘放低更能練到下斜方肌和肩膀後側的小肌肉。","這些肌肉很容易就用到很大力，重量從很輕開始。"],"src":["nakamura2016"]},
-{"id":"biceps-curl","keys":["ex_4f1737e738"],"checks":[{"id":"elbowLow","zh":"放到底・手肘","at":"low","unit":"deg","min":160,"use":"score"},{"id":"elbowTop","zh":"彎到頂・手肘","at":"top","unit":"deg","max":50,"use":"show"}],"teach":["手快伸直的那一半最重要，不要只做上半段。","上臂在身體前面或後面做，二頭肌長得差不多。"],"src":["attarieh2025","pedrosa2023"]},
-{"id":"side-plank","keys":["ex_e509362452"],"camera":"front","checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["太難可以先用膝蓋撐地。","上面那隻腳往上抬，臀部兩側會很用力。"],"src":["brumitt2013","escamilla2016","boren2011"]},
-{"id":"bridge","keys":["ex_1e39af311a"],"checks":[{"id":"hipTop","zh":"頂端・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["腳跟拉近屁股，大腿後側就不會搶著出力，比較練得到臀部。","兩腳太輕鬆就換單腳。"],"src":["lehecka2017","colonna2025","boren2011"]},
-{"id":"bird-dog","keys":["ex_7e0b40750f"],"checks":[{"id":"hipTop","zh":"抬腿・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"arm","zh":"抬手・手臂和身體","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["先只抬手，再只抬腿，最後手腳一起。","它是輕度的穩定練習，不是練力量的。","下背不舒服可以先只抬腿，脊椎受的壓力比較小。"],"src":["dafkou2021","stevens2007","kelly2016","mcgill1998"]},
-{"id":"dead-bug","keys":["ex_06d602d0fa"],"checks":[{"id":"hip","zh":"起始・髖","at":"setup","unit":"deg","min":80,"max":100,"use":"show"},{"id":"knee","zh":"起始・膝蓋","at":"setup","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["主要是腳的動作在練肚子；只動手幾乎沒有練到。","做快一點肚子更用力，但要先能保持下背不離地。"],"src":["yun2017"]},
-{"id":"superman","keys":["ex_abdbb0525e"],"checks":[],"teach":["下背肌肉的用力比鳥狗式大很多。","脊椎受的壓力也大，下背有狀況的人改做鳥狗式。"],"src":["kelly2016","dafkou2021","mcgill1998"]},
-{"id":"crunch","keys":["ex_972dec2df6"],"checks":[{"id":"lift","zh":"肩胛骨離地","at":"top","unit":"yes","min":1,"use":"show"}],"teach":["捲到肩胛骨離地就夠了，不用整個坐起來。"],"src":["hildenbrand2004","konrad2001","escamilla2016"]},
-{"id":"sit-up","keys":["ex_0ebba5d326"],"checks":[],"teach":["整個坐起來，後半段主要是髖的肌肉在拉，不是肚子。","腰椎受的壓力不小，彎膝蓋也不會比較少。"],"src":["konrad2001","escamilla2016","mcgill1998"]},
-{"id":"straight-leg-raise","keys":["ex_0a0811e7f6"],"checks":[{"id":"knee","zh":"膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"hip","zh":"抬到頂・髖","at":"top","unit":"deg","min":120,"max":150,"use":"show"}],"teach":["抬越高，髖深處的肌肉（腰大肌、髂肌）越用力；大腿前側則差不多。"],"src":["yamane2019"]},
-{"id":"clamshell","keys":["ex_5bd68b5942"],"checks":[{"id":"hip","zh":"起始・髖","at":"setup","unit":"deg","min":125,"max":145,"use":"show"},{"id":"knee","zh":"起始・膝蓋","at":"setup","unit":"deg","min":80,"max":100,"use":"show"}],"teach":["它練臀部兩側的效果普通；練得動之後換側躺抬腿。","做的時候大腿前面也很容易用力。","有比較難的做法可以進階。"],"src":["mcbeth2012","distefano2009","boren2011"]},
-{"id":"single-leg-stand","keys":["ex_b87f2d5d59"],"camera":"front","checks":[{"id":"hold","zh":"站多久","at":"top","unit":"sec","min":10,"use":"show"}],"teach":["一般人睜眼能站多久：60 幾歲約 32 秒、70 幾歲約 22 秒、80 歲以上約 9 秒。","閉眼會難很多。","怕跌倒先扶著椅子或桌子。"],"src":["otago2024","springer2007"]},
-{"id":"tandem-walk","keys":["ex_2ec63b31a4"],"checks":[],"teach":["先扶著走 10 步，穩了再不扶。","走之前可以先練腳跟接腳尖站 10 秒。"],"src":["otago2024"]},
-{"id":"march","keys":["ex_b182017814"],"checks":[{"id":"knee","zh":"膝蓋抬到大腿一半高","at":"top","unit":"yes","min":1,"use":"show"}],"teach":["怕不穩可以扶著牆或桌子。"],"src":["rikli1999"]},
-{"id":"jumping-jack","keys":["ex_59dac007d7"],"camera":"front","checks":[],"teach":["小孩量到的落地衝擊約體重的 3.5 倍，比一般往上跳小。","常拿來當暖身。"],"src":["mckay2005","archila2021"]},
-{"id":"mountain-climber","keys":["ex_c0243db23c"],"checks":[{"id":"line","zh":"撐地的腳・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":[],"src":[]},
-{"id":"burpee","keys":["ex_65fcfc2427"],"checks":[{"id":"hipTop","zh":"跳起來・髖","at":"top","unit":"deg","min":165,"use":"show"},{"id":"line","zh":"撐地・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":["研究常用的是不加伏地挺身的版本：蹲下、腳往後跳成棒式、跳回來、往上跳。","很喘是正常的，強度和跑步間歇差不多或更高。"],"src":["bellissimo2022","archila2021"]}
+{"id":"squat","keys":["ex_41a4ea47d3","ex_9eb4ce985a"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score","src":["straub2024"]},{"id":"lean","zh":"蹲到底・上身比小腿前傾","at":"low","unit":"deg","max":10,"use":"show","fn":"squatLean","ok":false,"me":"蹲到底・上身前傾","src":["straub2024","fuglsang2017"]}],"teach":["蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。","大腿比較長的人可以站寬一點。","腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。"],"tsrc":[["schoenfeld2020"],["demers2018"],["straub2024"]],"src":["straub2024","fuglsang2017","schoenfeld2020","demers2018"]},
+{"id":"front-squat","keys":["ex_666249934c","ex_e51071f994"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score","src":["straub2024"]}],"teach":["重量在身體前面，上身通常比背蹲舉直，膝蓋的負擔比例比較高。"],"tsrc":[["straub2024"]],"src":["straub2024"]},
+{"id":"split-squat","keys":["ex_c57087c137","ex_9130b4935c"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","at":"low","unit":"deg","max":90,"use":"score","src":["song2023"]},{"id":"step","zh":"前後腳距離是腿長的","at":"setup","unit":"ratio","min":1,"max":1.2,"use":"show","fn":"splitStep","ok":true,"me":"前後腳距離","src":["song2023"]}],"teach":["步伐大一點臀部和大腿後側用得多，步伐小一點膝蓋彎得多。","上身稍微前傾不算錯，但下背會多出力。"],"tsrc":[["song2023"],["bezerra2021","arakawa2025"]],"src":["song2023","bezerra2021","arakawa2025"]},
+{"id":"deadlift","keys":["ex_56438487fa"],"checks":[{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":100,"use":"score","src":["lee2018"]},{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":90,"use":"score","src":["lee2018","hanen2025"]},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"trunk","zh":"離地・上身前傾","at":"low","unit":"deg","min":67,"max":73,"use":"show","src":["ramirez2022"]}],"teach":["下背不可能完全不動，重點是不要越拉越彎。","重量越重下背的壓力越大，次數多的時候重量要保守。","選傳統還是相撲，不要用手腳長度決定。"],"tsrc":[["bengtsson2022"],["ramirez2022"],["cholewa2019"]],"src":["lee2018","hanen2025","ramirez2022","bengtsson2022","cholewa2019"]},
+{"id":"sumo-deadlift","keys":["ex_fb5d966c1c"],"checks":[{"id":"trunk","zh":"離地・上身前傾","at":"low","unit":"deg","min":57,"max":66,"use":"show","src":["ramirez2022","escamilla2000"]},{"id":"foot","zh":"腳尖外開","at":"setup","unit":"deg","min":34,"max":50,"use":"show","src":["escamilla2000"]}],"teach":["比傳統硬舉多用膝蓋和大腿內側，少用一點髖。"],"tsrc":[["hanen2025"]],"src":["ramirez2022","escamilla2000","hanen2025"]},
+{"id":"rdl","keys":["ex_4437fe926a"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":145,"use":"score","src":["lee2018"]},{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":100,"use":"show","src":["lee2018"]},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["膝蓋微彎後就固定，靠髖往後推；彎到大腿後側緊了就起來，不用碰地。"],"tsrc":[["lee2018"]],"src":["lee2018"]},
+{"id":"hip-thrust","keys":["ex_04eb7e65c2"],"checks":[{"id":"hipTop","zh":"頂端・髖","at":"top","unit":"deg","min":165,"use":"score","src":["contreras2011"]},{"id":"kneeTop","zh":"頂端・膝蓋","at":"top","unit":"deg","min":80,"max":100,"use":"show","src":["contreras2011","krause2019"]}],"teach":["腳放遠一點，大腿後側會用得比較多。","最吃力的是剛離開底部，不是頂端。","頂端不要用下背往上頂。"],"tsrc":[["krause2019"],["brazil2021"],["contreras2011"]],"src":["contreras2011","krause2019","brazil2021"]},
+{"id":"bench-press","keys":["ex_39a19ae274"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距","src":["noteboom2024"]}],"teach":["肩胛骨往後夾。","握得越窄，手肘自然越靠近身體。"],"tsrc":[["noteboom2024"],["larsen2021"]],"src":["noteboom2024","larsen2021"]},
+{"id":"push-up","keys":["ex_71e137e016"],"checks":[{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"score","src":["fitnessgram2007","sanjuan2015"]},{"id":"top","zh":"推起來・手肘","at":"top","unit":"deg","min":160,"use":"score","src":["sanjuan2015"]},{"id":"line","zh":"最低點・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score","src":["sanjuan2015","fitnessgram2007"]}],"teach":["做不到標準的可以先跪著做。"],"tsrc":[["sanjuan2015"]],"src":["fitnessgram2007","sanjuan2015"]},
+{"id":"overhead-press","keys":["ex_e3bb928b90","ex_1306b84222"],"checks":[{"id":"elbowTop","zh":"推到頂・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbowStart","zh":"起點・手肘","at":"low","unit":"deg","min":80,"max":100,"use":"show","src":["dicus2018"]}],"teach":["頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。"],"tsrc":[["coratella2022"]],"src":["dicus2018","coratella2022"]},
+{"id":"row","keys":["ex_bbe4de17e6","ex_b0f4016026"],"checks":[],"teach":["下背不舒服的人，反式划船比俯身划船輕鬆。"],"tsrc":[["fenwick2009"]],"src":["fenwick2009"]},
+{"id":"pull-up","keys":["ex_0e9a74cdde"],"camera":"front","checks":[{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","at":"top","unit":"yes","min":1,"use":"show","src":["snarr2017"]},{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":1.5,"use":"show","fn":"benchGrip","ok":true,"me":"握距","src":["snarr2017"]}],"teach":["握太寬或反手，肩膀轉的角度比較極端；肩膀不舒服的人先用正手、約肩寬。"],"tsrc":[["prinold2016"]],"src":["snarr2017","prinold2016"]},
+{"id":"plank","keys":["ex_e5e158a918"],"checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score"}],"teach":["覺得太輕鬆，可以把手肘往前放、屁股夾緊骨盆後傾，腹部會更用力。"],"tsrc":[["schoenfeld2014"]],"src":["schoenfeld2014"]},
+{"id":"sit-to-stand","keys":["ex_993155e277"],"checks":[{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score","src":["tsekoura2020","bohannon2010"]},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score","src":["bohannon2010"]},{"id":"trunk","zh":"起身・上身前傾","at":"low","unit":"deg","min":29,"max":39,"use":"show","src":["yoshioka2014"]}],"teach":["椅子低於 40 公分會明顯變難；太吃力就先墊高。","測驗用的是沒有扶手、約 43 公分高的椅子，雙手抱胸。","還站不起來，先用兩手撐，再一手，最後不用手。"],"tsrc":[["yoshioka2014"],["bohannon2010"],["otago2024"]],"src":["tsekoura2020","bohannon2010","yoshioka2014","otago2024"]},
+{"id":"wall-sit","keys":["ex_0388f273dc"],"checks":[{"id":"knee","zh":"膝蓋","at":"low","unit":"deg","min":95,"max":135,"use":"show","src":["wiles2018"]}],"teach":["膝蓋彎得越多越吃力，用角度調強度。","背貼牆、小腿垂直地面、雙腳與肩同寬。","研究的做法是每次撐 2 分鐘、休息 2 分鐘，做 4 次。"],"tsrc":[["wiles2018"],["wiles2018"],["wiles2018"]],"src":["wiles2018"]},
+{"id":"bulgarian-split-squat","keys":["ex_486283395b"],"checks":[{"id":"knee","zh":"蹲到底・前腳膝蓋","at":"low","unit":"deg","max":90,"use":"score","src":["mackey2021","arakawa2025"]}],"teach":["後腳墊在大約膝蓋高的椅子上。","和背蹲舉比，膝蓋彎得比較少、髖出的力比例比較高。"],"tsrc":[["mackey2021","arakawa2025"],["mackey2021"]],"src":["mackey2021","arakawa2025"]},
+{"id":"step-up","keys":["ex_0cc1fb82d6"],"checks":[{"id":"kneeTop","zh":"站上去・膝蓋","at":"top","unit":"deg","min":165,"use":"score"},{"id":"knee","zh":"踩上去・膝蓋","at":"low","unit":"deg","min":97,"max":109,"use":"show","src":["wang2003"]}],"teach":["階越高膝蓋彎越多；先從矮的開始。","側著踩上去，膝蓋和腳踝彎得比往前踩多。","練臀部兩側，側踩比前踩稍微多一點。"],"tsrc":[["wang2003"],["wang2003"],["boren2011"]],"src":["wang2003","boren2011"]},
+{"id":"calf-raise","keys":["ex_8d3aee9c82"],"checks":[{"id":"knee","zh":"膝蓋","at":"top","unit":"deg","min":165,"use":"show","src":["kinoshita2023"]}],"teach":["想練小腿肚（腓腸肌）要站著、膝蓋打直做；坐著做主要練到比目魚肌。","腳跟放到最低的那一半比踮到最高的那一半更有用。","怕不穩先扶著椅子，再進階到不扶。"],"tsrc":[["kinoshita2023"],["kassiano2023"],["otago2024"]],"src":["kinoshita2023","kassiano2023","otago2024"]},
+{"id":"leg-press","keys":["ex_185dd89a1f"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":80,"max":100,"use":"show","src":["martinfuentes2020a"]}],"teach":["腳踩高一點臀部用得多，踩低一點大腿前側用得多。","兩腳踩多寬，肌肉用力差不多，選舒服的就好。"],"tsrc":[["martinfuentes2020a"],["martinfuentes2020a"]],"src":["martinfuentes2020a"]},
+{"id":"leg-extension","keys":["ex_af6441130f"],"checks":[{"id":"kneeTop","zh":"踢直・膝蓋","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["椅背往後躺一點，大腿正中間那條（股直肌）長得比較多。"],"tsrc":[["larsen2024"]],"src":["larsen2024"]},
+{"id":"leg-curl","keys":["ex_305da19012"],"checks":[{"id":"knee","zh":"彎到底・膝蓋","at":"low","unit":"deg","max":90,"use":"show","src":["maeo2021"]}],"teach":["有得選的話，坐著做比趴著做長得多。"],"tsrc":[["maeo2021"]],"src":["maeo2021"]},
+{"id":"trap-bar-deadlift","keys":["ex_45553e1184"],"checks":[{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"},{"id":"kneeTop","zh":"站直・膝蓋","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["比直槓硬舉少吃下背、多吃膝蓋。","通常可以拉得比直槓重一點。"],"tsrc":[["swinton2011","martinfuentes2020b"],["lake2017","swinton2011"]],"src":["swinton2011","martinfuentes2020b","lake2017"]},
+{"id":"stiff-leg-deadlift","keys":["ex_873e04e98b"],"checks":[{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":165,"use":"score","src":["coratella2022b"]},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score","src":["coratella2022b"]}],"teach":["和羅馬尼亞硬舉比，臀部多用一點、大腿後側內側少用一點。","大腿後側內側（半腱肌）出力比外側（股二頭肌）多。"],"tsrc":[["coratella2022b"],["martinfuentes2020b"]],"src":["coratella2022b","martinfuentes2020b"]},
+{"id":"good-morning","keys":["ex_efc771fbf7"],"checks":[{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":110,"use":"show","src":["vigotsky2015","schellenberg2013"]},{"id":"knee","zh":"最低點・膝蓋","at":"low","unit":"deg","min":150,"use":"show","src":["vigotsky2015","schellenberg2013"]},{"id":"hipTop","zh":"站直・髖","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["重量越重膝蓋會彎越多，這是正常的。","和硬舉不同，膝蓋幾乎不出力，全靠髖和背。"],"tsrc":[["vigotsky2015"],["schellenberg2013"]],"src":["vigotsky2015","schellenberg2013"]},
+{"id":"kettlebell-swing","keys":["ex_95ef6c2150"],"checks":[{"id":"hipTop","zh":"盪到頂・髖","at":"top","unit":"deg","min":165,"use":"score","src":["mcgill2012"]},{"id":"kneeTop","zh":"盪到頂・膝蓋","at":"top","unit":"deg","min":165,"use":"score","src":["mcgill2012"]},{"id":"hip","zh":"最低點・髖","at":"low","unit":"deg","max":105,"use":"show","src":["mcgill2012","vangelder2015"]}],"teach":["新手常常沒把髖頂直就往下盪。","壺鈴盪到胸口高就好。","下背受的力方向和一般舉重不同：壓力不大，但往後的剪力比較明顯。"],"tsrc":[["vangelder2015"],["mcgill2012"],["mcgill2012"]],"src":["mcgill2012","vangelder2015"]},
+{"id":"kettlebell-snatch","keys":["ex_747d1eda20"],"checks":[{"id":"elbowTop","zh":"舉到頂・手肘","at":"top","unit":"deg","min":165,"use":"score","src":["ross2017","mcgill2012"]},{"id":"hipTop","zh":"舉到頂・髖","at":"top","unit":"deg","min":165,"use":"show"}],"teach":["連續做很吃握力。","下半段和擺盪一樣是髖在出力。"],"tsrc":[["ross2017"],["mcgill2012"]],"src":["ross2017","mcgill2012"]},
+{"id":"farmer-walk","keys":["ex_48e908ddb0"],"checks":[],"teach":["拿重的時候步伐自然會變小、變快，上身稍微前傾。","從地上拿起來時，上身比硬舉直。"],"tsrc":[["winwood2014"],["winwood2014"]],"src":["winwood2014"]},
+{"id":"knee-push-up","keys":["ex_6334dce058"],"checks":[{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"score","src":["sanjuan2015"]},{"id":"line","zh":"最低點・肩髖膝一直線","at":"low","unit":"deg","min":165,"use":"score","src":["sanjuan2015"]},{"id":"top","zh":"推起來・手肘","at":"top","unit":"deg","min":160,"use":"show","src":["sanjuan2015"]}],"teach":["跪著做，手撐的重量大約少體重的兩成。"],"tsrc":[["sanjuan2015","ebben2011","mier2014"]],"src":["sanjuan2015","ebben2011","mier2014"]},
+{"id":"wall-push-up","keys":["ex_acfead1cef"],"checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":["手撐得越高越輕；站得離牆越遠越重。"],"tsrc":[["ebben2011"]],"src":["ebben2011"]},
+{"id":"close-grip-bench","keys":["ex_d28c354b22"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":0.95,"max":1,"use":"show","fn":"narrowGrip","ok":true,"me":"握距","src":["lockie2017","saeterbakken2017"]}],"teach":["能推的重量會比一般握距少一點。","胸和肩的用力和一般握距差不多，二頭用得比較少。"],"tsrc":[["lockie2017","saeterbakken2017"],["saeterbakken2017"]],"src":["lockie2017","saeterbakken2017"]},
+{"id":"floor-press","keys":["ex_90c1d3848f"],"checks":[{"id":"arm","zh":"最低點・上臂碰到地板","at":"low","unit":"yes","min":1,"use":"show"}],"teach":[],"tsrc":[],"src":[]},
+{"id":"chest-fly","keys":["ex_ce434a444c"],"checks":[{"id":"elbow","zh":"手肘","at":"low","unit":"deg","min":150,"max":160,"use":"show","src":["solstad2020"]}],"teach":["放到啞鈴和胸口差不多高就好。","練胸的效果不會比臥推好；當成補充。"],"tsrc":[["solstad2020"],["solstad2020"]],"src":["solstad2020"]},
+{"id":"dip","keys":["ex_98922b9253"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","at":"top","unit":"deg","min":165,"use":"score"},{"id":"elbow","zh":"最低點・手肘","at":"low","unit":"deg","min":57,"max":74,"use":"show","src":["mckenzie2022b"]},{"id":"trunk","zh":"最低點・上身前傾","at":"low","unit":"deg","min":27,"max":47,"use":"show","src":["mckenzie2022b"]}],"teach":["最低點肩膀往後伸得很多，接近自己能伸的極限；剛開始不用勉強降到最低。","做到累了，深度不會變，只是肌肉更用力。"],"tsrc":[["mckenzie2022a"],["mckenzie2022b"]],"src":["mckenzie2022b","mckenzie2022a"]},
+{"id":"bench-dip","keys":["ex_8efd565c03"],"checks":[{"id":"elbowTop","zh":"撐直・手肘","at":"top","unit":"deg","min":165,"use":"score"}],"teach":["最低點肩膀往後伸到極限，比雙槓還多；不用硬降到最低。","三頭肌的用力比雙槓撐體少。","研究的作者不建議把它當成固定的訓練動作，建議改練雙槓撐體。"],"tsrc":[["mckenzie2022a"],["mckenzie2022a"],["mckenzie2022a"]],"src":["mckenzie2022a"]},
+{"id":"lateral-raise","keys":["ex_bf490aa3bc"],"camera":"front","checks":[{"id":"arm","zh":"舉到頂・手臂和身體","at":"top","unit":"deg","min":80,"max":100,"use":"show","src":["coratella2020"]}],"teach":["大拇指朝前（手掌朝下）最能練到三角肌中間那一束。","大拇指朝下會變成練後三角肌和斜方肌上部。"],"tsrc":[["coratella2020"],["coratella2020"]],"src":["coratella2020"]},
+{"id":"triceps-pushdown","keys":["ex_12512cdc7c"],"checks":[{"id":"elbowLow","zh":"壓到底・手肘","at":"top","unit":"deg","min":165,"use":"score","src":["maeo2022"]},{"id":"elbowStart","zh":"起點・手肘","at":"setup","unit":"deg","max":90,"use":"show","src":["maeo2022"]}],"teach":["想讓三頭肌長更多，可以加手舉過頭的三頭肌伸展。"],"tsrc":[["maeo2022"]],"src":["maeo2022"]},
+{"id":"triceps-extension","keys":["ex_2d2df4f2cd"],"checks":[{"id":"elbowTop","zh":"伸直・手肘","at":"top","unit":"deg","min":165,"use":"score","src":["maeo2022"]},{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","max":90,"use":"show","src":["maeo2022"]}],"teach":["手舉過頭做，三頭肌長得比手放身體旁邊做多。"],"tsrc":[["maeo2022"]],"src":["maeo2022"]},
+{"id":"chin-up","keys":["ex_7255c54863"],"camera":"front","checks":[{"id":"elbowLow","zh":"最低點・手肘","at":"low","unit":"deg","min":165,"use":"score"},{"id":"chin","zh":"下巴到槓的高度","at":"top","unit":"yes","min":1,"use":"show","src":["snarr2017"]}],"teach":["反手和正手練背的效果差不多。"],"tsrc":[["edelburg2017"]],"src":["snarr2017","edelburg2017"]},
+{"id":"lat-pulldown","keys":["ex_887ad5d6e8"],"checks":[{"id":"grip","zh":"握距是肩寬的","at":"setup","unit":"ratio","min":1,"max":2,"use":"show","fn":"pulldownGrip","ok":true,"me":"握距","src":["buonsenso2025","andersen2014"]}],"teach":["握寬握窄、正手反手，背闊肌的用力都差不多，選順手的。","上身往後躺會多用到後三角肌。"],"tsrc":[["buonsenso2025","lehman2004"],["buonsenso2025"]],"src":["buonsenso2025","andersen2014","lehman2004"]},
+{"id":"seated-row","keys":["ex_e22009f2bc"],"checks":[{"id":"elbowEnd","zh":"拉到底・手肘","at":"top","unit":"deg","min":80,"max":100,"use":"show","src":["lehman2004"]}],"teach":["拉到底時把肩胛骨往中間夾，中斜方肌和菱形肌用得比較多。","練背闊肌不輸滑輪下拉，還多練到肩胛骨中間。"],"tsrc":[["lehman2004"],["lehman2004","edelburg2017"]],"src":["lehman2004","edelburg2017"]},
+{"id":"dumbbell-row","keys":["ex_1c692938cd"],"checks":[],"teach":["單手拉的時候身體會被帶著轉一點。"],"tsrc":[["fenwick2009"]],"src":["fenwick2009"]},
+{"id":"face-pull","keys":["ex_081e4f7cbf"],"checks":[],"teach":["手肘抬到肩膀高、往後拉時夾肩胛骨，比手肘放低更能練到下斜方肌和肩膀後側的小肌肉。","這些肌肉很容易就用到很大力，重量從很輕開始。"],"tsrc":[["nakamura2016"],["nakamura2016"]],"src":["nakamura2016"]},
+{"id":"biceps-curl","keys":["ex_4f1737e738"],"checks":[{"id":"elbowLow","zh":"放到底・手肘","at":"low","unit":"deg","min":160,"use":"score","src":["attarieh2025","pedrosa2023"]},{"id":"elbowTop","zh":"彎到頂・手肘","at":"top","unit":"deg","max":50,"use":"show","src":["attarieh2025"]}],"teach":["手快伸直的那一半最重要，不要只做上半段。","上臂在身體前面或後面做，二頭肌長得差不多。"],"tsrc":[["pedrosa2023"],["attarieh2025"]],"src":["attarieh2025","pedrosa2023"]},
+{"id":"side-plank","keys":["ex_e509362452"],"camera":"front","checks":[{"id":"line","zh":"肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"score","src":["brumitt2013"]}],"teach":["太難可以先用膝蓋撐地。","上面那隻腳往上抬，臀部兩側會很用力。"],"tsrc":[["escamilla2016"],["boren2011"]],"src":["brumitt2013","escamilla2016","boren2011"]},
+{"id":"bridge","keys":["ex_1e39af311a"],"checks":[{"id":"hipTop","zh":"頂端・髖","at":"top","unit":"deg","min":165,"use":"score","src":["lehecka2017","colonna2025"]}],"teach":["腳跟拉近屁股，大腿後側就不會搶著出力，比較練得到臀部。","兩腳太輕鬆就換單腳。"],"tsrc":[["lehecka2017"],["colonna2025","boren2011"]],"src":["lehecka2017","colonna2025","boren2011"]},
+{"id":"bird-dog","keys":["ex_7e0b40750f"],"checks":[{"id":"hipTop","zh":"抬腿・髖","at":"top","unit":"deg","min":165,"use":"score","src":["dafkou2021","stevens2007"]},{"id":"arm","zh":"抬手・手臂和身體","at":"top","unit":"deg","min":165,"use":"show","src":["dafkou2021","stevens2007"]}],"teach":["先只抬手，再只抬腿，最後手腳一起。","它是輕度的穩定練習，不是練力量的。","下背不舒服可以先只抬腿，脊椎受的壓力比較小。"],"tsrc":[["dafkou2021"],["stevens2007","kelly2016"],["mcgill1998"]],"src":["dafkou2021","stevens2007","kelly2016","mcgill1998"]},
+{"id":"dead-bug","keys":["ex_06d602d0fa"],"checks":[{"id":"hip","zh":"起始・髖","at":"setup","unit":"deg","min":80,"max":100,"use":"show","src":["yun2017"]},{"id":"knee","zh":"起始・膝蓋","at":"setup","unit":"deg","min":80,"max":100,"use":"show","src":["yun2017"]}],"teach":["主要是腳的動作在練肚子；只動手幾乎沒有練到。","做快一點肚子更用力，但要先能保持下背不離地。"],"tsrc":[["yun2017"],["yun2017"]],"src":["yun2017"]},
+{"id":"superman","keys":["ex_abdbb0525e"],"checks":[],"teach":["下背肌肉的用力比鳥狗式大很多。","脊椎受的壓力也大，下背有狀況的人改做鳥狗式。"],"tsrc":[["kelly2016","dafkou2021"],["mcgill1998"]],"src":["kelly2016","dafkou2021","mcgill1998"]},
+{"id":"crunch","keys":["ex_972dec2df6"],"checks":[{"id":"lift","zh":"肩胛骨離地","at":"top","unit":"yes","min":1,"use":"show","src":["hildenbrand2004","konrad2001"]}],"teach":["捲到肩胛骨離地就夠了，不用整個坐起來。"],"tsrc":[["escamilla2016","konrad2001"]],"src":["hildenbrand2004","konrad2001","escamilla2016"]},
+{"id":"sit-up","keys":["ex_0ebba5d326"],"checks":[],"teach":["整個坐起來，後半段主要是髖的肌肉在拉，不是肚子。","腰椎受的壓力不小，彎膝蓋也不會比較少。"],"tsrc":[["konrad2001","escamilla2016"],["mcgill1998"]],"src":["konrad2001","escamilla2016","mcgill1998"]},
+{"id":"straight-leg-raise","keys":["ex_0a0811e7f6"],"checks":[{"id":"knee","zh":"膝蓋","at":"top","unit":"deg","min":165,"use":"score","src":["yamane2019"]},{"id":"hip","zh":"抬到頂・髖","at":"top","unit":"deg","min":120,"max":150,"use":"show","src":["yamane2019"]}],"teach":["抬越高，髖深處的肌肉（腰大肌、髂肌）越用力；大腿前側則差不多。"],"tsrc":[["yamane2019"]],"src":["yamane2019"]},
+{"id":"clamshell","keys":["ex_5bd68b5942"],"checks":[{"id":"hip","zh":"起始・髖","at":"setup","unit":"deg","min":125,"max":145,"use":"show","src":["mcbeth2012"]},{"id":"knee","zh":"起始・膝蓋","at":"setup","unit":"deg","min":80,"max":100,"use":"show","src":["mcbeth2012"]}],"teach":["它練臀部兩側的效果普通；練得動之後換側躺抬腿。","做的時候大腿前面也很容易用力。","有比較難的做法可以進階。"],"tsrc":[["mcbeth2012","distefano2009"],["mcbeth2012"],["boren2011"]],"src":["mcbeth2012","distefano2009","boren2011"]},
+{"id":"single-leg-stand","keys":["ex_b87f2d5d59"],"camera":"front","checks":[{"id":"hold","zh":"站多久","at":"top","unit":"sec","min":10,"use":"show","src":["otago2024"]}],"teach":["一般人睜眼能站多久：60 幾歲約 32 秒、70 幾歲約 22 秒、80 歲以上約 9 秒。","閉眼會難很多。","怕跌倒先扶著椅子或桌子。"],"tsrc":[["springer2007"],["springer2007"],["otago2024"]],"src":["otago2024","springer2007"]},
+{"id":"tandem-walk","keys":["ex_2ec63b31a4"],"checks":[],"teach":["先扶著走 10 步，穩了再不扶。","走之前可以先練腳跟接腳尖站 10 秒。"],"tsrc":[["otago2024"],["otago2024"]],"src":["otago2024"]},
+{"id":"march","keys":["ex_b182017814"],"checks":[{"id":"knee","zh":"膝蓋抬到大腿一半高","at":"top","unit":"yes","min":1,"use":"show","src":["rikli1999"]}],"teach":["怕不穩可以扶著牆或桌子。"],"tsrc":[["rikli1999"]],"src":["rikli1999"]},
+{"id":"jumping-jack","keys":["ex_59dac007d7"],"camera":"front","checks":[],"teach":["小孩量到的落地衝擊約體重的 3.5 倍，比一般往上跳小。","常拿來當暖身。"],"tsrc":[["mckay2005"],["archila2021"]],"src":["mckay2005","archila2021"]},
+{"id":"mountain-climber","keys":["ex_c0243db23c"],"checks":[{"id":"line","zh":"撐地的腳・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show"}],"teach":[],"tsrc":[],"src":[]},
+{"id":"burpee","keys":["ex_65fcfc2427"],"checks":[{"id":"hipTop","zh":"跳起來・髖","at":"top","unit":"deg","min":165,"use":"show","src":["bellissimo2022"]},{"id":"line","zh":"撐地・肩髖腳一直線","at":"low","unit":"deg","min":165,"use":"show","src":["bellissimo2022"]}],"teach":["研究常用的是不加伏地挺身的版本：蹲下、腳往後跳成棒式、跳回來、往上跳。","很喘是正常的，強度和跑步間歇差不多或更高。"],"tsrc":[["bellissimo2022","archila2021"],["bellissimo2022"]],"src":["bellissimo2022","archila2021"]}
 ];
 const SOURCES = {
-"straub2024": {"t":"Straub & Powers 2024","url":"https://doi.org/10.26603/001c.94600"},
-"fuglsang2017": {"t":"Fuglsang et al. 2017","url":"https://doi.org/10.1519/jsc.0000000000001872"},
-"demers2018": {"t":"Demers et al. 2018","url":"https://doi.org/10.70252/bwze8275"},
-"schoenfeld2020": {"t":"Schoenfeld & Grgic 2020","url":"https://doi.org/10.1177/2050312120901559"},
-"song2023": {"t":"Song et al. 2023","url":"https://doi.org/10.3389/fbioe.2023.1277493"},
-"arakawa2025": {"t":"Arakawa et al. 2025","url":"https://doi.org/10.70252/NEXQ5666"},
-"bezerra2021": {"t":"Bezerra et al. 2021","url":"https://doi.org/10.70252/IGJM9937"},
-"lee2018": {"t":"Lee et al. 2018","url":"https://doi.org/10.1016/j.jesf.2018.08.001"},
-"hanen2025": {"t":"Hanen et al. 2025","url":"https://doi.org/10.3389/fbioe.2025.1597209"},
-"escamilla2000": {"t":"Escamilla et al. 2000","url":"https://doi.org/10.1097/00005768-200007000-00013"},
-"ramirez2022": {"t":"Ramirez et al. 2022","url":"https://doi.org/10.1080/24725838.2021.2015642"},
-"bengtsson2022": {"t":"Bengtsson et al. 2022","url":"https://doi.org/10.26603/001c.37859"},
-"cholewa2019": {"t":"Cholewa et al. 2019","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6683626/"},
-"brazil2021": {"t":"Brazil et al. 2021","url":"https://doi.org/10.1371/journal.pone.0249307"},
-"krause2019": {"t":"Krause Neto et al. 2019","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6544005"},
-"contreras2011": {"t":"Contreras et al. 2011","url":"https://doi.org/10.1519/ssc.0b013e31822fa09d"},
-"noteboom2024": {"t":"Noteboom et al. 2024","url":"https://doi.org/10.3389/fphys.2024.1393235"},
-"larsen2021": {"t":"Larsen et al. 2021","url":"https://doi.org/10.3389/fspor.2020.637066"},
-"sanjuan2015": {"t":"San Juan et al. 2015","url":"https://doi.org/10.1186/s12891-015-0486-5"},
-"dicus2018": {"t":"Dicus et al. 2018","url":"https://doi.org/10.70252/CUDK5288"},
-"coratella2022": {"t":"Coratella et al. 2022","url":"https://doi.org/10.3389/fphys.2022.825880"},
-"fenwick2009": {"t":"Fenwick et al. 2009","url":"https://doi.org/10.1519/jsc.0b013e3181b07334"},
-"prinold2016": {"t":"Prinold & Bull 2016","url":"https://doi.org/10.1016/j.jsams.2015.08.002"},
-"snarr2017": {"t":"Snarr et al. 2017","url":"https://doi.org/10.1515/hukin-2017-0068"},
-"schoenfeld2014": {"t":"Schoenfeld et al. 2014","url":"https://doi.org/10.1080/14763141.2014.942355"},
-"mckenzie2022a": {"t":"McKenzie et al. 2022","url":"https://doi.org/10.3390/ijerph192013211"},
-"mckenzie2022b": {"t":"McKenzie et al. 2022","url":"https://doi.org/10.3390/ijerph192114390"},
-"ebben2011": {"t":"Ebben et al. 2011","url":"https://ojs.ub.uni-konstanz.de/cpa/article/view/4457"},
-"mier2014": {"t":"Mier et al. 2014","url":"https://doi.org/10.70252/TGVX7403"},
-"lockie2017": {"t":"Lockie et al. 2017","url":"https://doi.org/10.3390/sports5030046"},
-"saeterbakken2017": {"t":"Saeterbakken et al. 2017","url":"https://doi.org/10.1515/hukin-2017-0047"},
-"solstad2020": {"t":"Solstad et al. 2020","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/"},
-"coratella2020": {"t":"Coratella et al. 2020","url":"https://doi.org/10.3390/ijerph17176015"},
-"nakamura2016": {"t":"Nakamura et al. 2016","url":"https://doi.org/10.4085/1062-6050-51.4.10"},
-"lehman2004": {"t":"Lehman et al. 2004","url":"https://doi.org/10.1186/1476-5918-3-4"},
-"buonsenso2025": {"t":"Buonsenso et al. 2025","url":"https://doi.org/10.3390/jfmk10030345"},
-"andersen2014": {"t":"Andersen et al. 2014","url":"https://doi.org/10.1097/JSC.0000000000000232"},
-"edelburg2017": {"t":"Edelburg 2017","url":"https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download"},
-"yoshioka2014": {"t":"Yoshioka et al. 2014","url":"https://doi.org/10.1186/1475-925X-13-27"},
-"tsekoura2020": {"t":"Tsekoura et al. 2020","url":"https://doi.org/10.22540/JFSF-05-109"},
-"bohannon2010": {"t":"Bohannon et al. 2010","url":"https://doi.org/10.3233/IES-2010-0389"},
-"otago2024": {"t":"CDC & UNC 2024","url":"https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf"},
-"wiles2018": {"t":"Wiles et al. 2018","url":"https://doi.org/10.1097/MD.0000000000010105"},
-"mackey2021": {"t":"Mackey & Riemann 2021","url":"https://doi.org/10.70252/CIYT8956"},
-"wang2003": {"t":"Wang et al. 2003","url":"https://doi.org/10.1016/s0268-0033(02)00204-8"},
-"boren2011": {"t":"Boren et al. 2011","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/"},
-"martinfuentes2020a": {"t":"Martín-Fuentes et al. 2020","url":"https://doi.org/10.3390/ijerph17134626"},
-"maeo2021": {"t":"Maeo et al. 2021","url":"https://doi.org/10.1249/MSS.0000000000002523"},
-"larsen2024": {"t":"Larsen et al. 2024","url":"https://doi.org/10.51224/SRXIV.407"},
-"kinoshita2023": {"t":"Kinoshita et al. 2023","url":"https://doi.org/10.3389/fphys.2023.1272106"},
-"kassiano2023": {"t":"Kassiano et al. 2023","url":"https://doi.org/10.1519/JSC.0000000000004460"},
-"swinton2011": {"t":"Swinton et al. 2011","url":"https://doi.org/10.1519/JSC.0b013e3181e73f87"},
-"lake2017": {"t":"Lake et al. 2017","url":"https://doi.org/10.3390/sports5040082"},
-"martinfuentes2020b": {"t":"Martín-Fuentes et al. 2020","url":"https://doi.org/10.1371/journal.pone.0229507"},
-"coratella2022b": {"t":"Coratella et al. 2022","url":"https://doi.org/10.3390/ijerph19031903"},
-"vigotsky2015": {"t":"Vigotsky et al. 2015","url":"https://doi.org/10.7717/peerj.708"},
-"schellenberg2013": {"t":"Schellenberg et al. 2013","url":"https://doi.org/10.1186/2052-1847-5-27"},
-"mcgill2012": {"t":"McGill & Marshall 2012","url":"https://doi.org/10.1519/JSC.0b013e31823a4063"},
-"vangelder2015": {"t":"Van Gelder et al. 2015","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/"},
-"ross2017": {"t":"Ross et al. 2017","url":"https://doi.org/10.7717/peerj.3111"},
-"winwood2014": {"t":"Winwood et al. 2014","url":"https://doi.org/10.1260/1747-9541.9.5.1127"},
-"attarieh2025": {"t":"Attarieh et al. 2025","url":"https://doi.org/10.1002/ejsc.12279"},
-"pedrosa2023": {"t":"Pedrosa et al. 2023","url":"https://doi.org/10.3390/sports11020039"},
-"maeo2022": {"t":"Maeo et al. 2022","url":"https://doi.org/10.1080/17461391.2022.2100279"},
-"escamilla2016": {"t":"Escamilla et al. 2016","url":"https://doi.org/10.1177/1941738116653931"},
-"brumitt2013": {"t":"Brumitt et al. 2013","url":"https://doi.org/10.1177/1941738113502451"},
-"lehecka2017": {"t":"Lehecka et al. 2017","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5534144/"},
-"colonna2025": {"t":"Colonna et al. 2025","url":"https://doi.org/10.7759/cureus.80349"},
-"dafkou2021": {"t":"Dafkou et al. 2021","url":"https://doi.org/10.70252/PVLQ9812"},
-"stevens2007": {"t":"Stevens et al. 2007","url":"https://doi.org/10.1007/s00586-006-0181-1"},
-"kelly2016": {"t":"Kelly et al. 2016","url":"https://doi.org/10.1589/jpts.28.2950"},
-"mcgill1998": {"t":"McGill 1998","url":"https://doi.org/10.1093/ptj/78.7.754"},
-"konrad2001": {"t":"Konrad et al. 2001","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/"},
-"hildenbrand2004": {"t":"Hildenbrand & Noble 2004","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC385260/"},
-"yamane2019": {"t":"Yamane et al. 2019","url":"https://doi.org/10.2490/prm.20190007"},
-"mcbeth2012": {"t":"McBeth et al. 2012","url":"https://doi.org/10.4085/1062-6050-47.1.15"},
-"distefano2009": {"t":"Distefano et al. 2009","url":"https://doi.org/10.2519/jospt.2009.2796"},
-"yun2017": {"t":"Yun et al. 2017","url":"https://doi.org/10.14474/ptrs.2017.6.1.1"},
-"springer2007": {"t":"Springer et al. 2007","url":"https://doi.org/10.1519/00139143-200704000-00003"},
-"rikli1999": {"t":"Rikli & Jones 1999","url":"https://doi.org/10.1123/japa.7.2.129"},
-"bellissimo2022": {"t":"Bellissimo et al. 2022","url":"https://doi.org/10.3389/fphys.2022.824154"},
-"archila2021": {"t":"Archila et al. 2021","url":"https://doi.org/10.70252/WEQD2681"},
-"mckay2005": {"t":"McKay et al. 2005","url":"https://doi.org/10.1136/bjsm.2003.008615"}
+"straub2024": {"t":"Straub & Powers 2024","url":"https://doi.org/10.26603/001c.94600","a":"Straub & Powers","y":2024,"ti":"A Biomechanical Review of the Squat Exercise: Implications for Clinical Practice"},
+"fuglsang2017": {"t":"Fuglsang et al. 2017","url":"https://doi.org/10.1519/jsc.0000000000001872","a":"Fuglsang et al.","y":2017,"ti":"Effect of Ankle Mobility and Segment Ratios on Trunk Lean in the Barbell Back Squat","r":"secondary"},
+"demers2018": {"t":"Demers et al. 2018","url":"https://doi.org/10.70252/bwze8275","a":"Demers et al.","y":2018,"ti":"The Effect of Stance Width and Anthropometrics on Joint Range of Motion in the Lower Extremities during a Back Squat"},
+"schoenfeld2020": {"t":"Schoenfeld & Grgic 2020","url":"https://doi.org/10.1177/2050312120901559","a":"Schoenfeld & Grgic","y":2020,"ti":"Effects of range of motion on muscle development during resistance training interventions: A systematic review"},
+"song2023": {"t":"Song et al. 2023","url":"https://doi.org/10.3389/fbioe.2023.1277493","a":"Song et al.","y":2023,"ti":"Effects of step lengths on biomechanical characteristics of lower extremity during split squat movement"},
+"arakawa2025": {"t":"Arakawa et al. 2025","url":"https://doi.org/10.70252/NEXQ5666","a":"Arakawa et al.","y":2025,"ti":"Rear Leg-derived Moment Contributes to Resistance Against Hip Extension in Bulgarian Split Squats"},
+"bezerra2021": {"t":"Bezerra et al. 2021","url":"https://doi.org/10.70252/IGJM9937","a":"Bezerra et al.","y":2021,"ti":"Influence of Trunk Position during Three Lunge Exercises on Muscular Activation in Trained Women"},
+"lee2018": {"t":"Lee et al. 2018","url":"https://doi.org/10.1016/j.jesf.2018.08.001","a":"Lee et al.","y":2018,"ti":"An electromyographic and kinetic comparison of conventional and Romanian deadlifts"},
+"hanen2025": {"t":"Hanen et al. 2025","url":"https://doi.org/10.3389/fbioe.2025.1597209","a":"Hanen et al.","y":2025,"ti":"Biomechanical analysis of conventional and sumo deadlift"},
+"escamilla2000": {"t":"Escamilla et al. 2000","url":"https://doi.org/10.1097/00005768-200007000-00013","a":"Escamilla et al.","y":2000,"ti":"A three-dimensional biomechanical analysis of sumo and conventional style deadlifts","r":"abstract"},
+"ramirez2022": {"t":"Ramirez et al. 2022","url":"https://doi.org/10.1080/24725838.2021.2015642","a":"Ramirez et al.","y":2022,"ti":"Low Back Biomechanics during Repetitive Deadlifts: A Narrative Review"},
+"bengtsson2022": {"t":"Bengtsson et al. 2022","url":"https://doi.org/10.26603/001c.37859","a":"Bengtsson et al.","y":2022,"ti":"Thoracolumbar And Lumbopelvic Spinal Alignment During The Deadlift Exercise: A Comparison Between Men And Women"},
+"cholewa2019": {"t":"Cholewa et al. 2019","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6683626/","a":"Cholewa et al.","y":2019,"ti":"Anthropometrical Determinants of Deadlift Variant Performance"},
+"brazil2021": {"t":"Brazil et al. 2021","url":"https://doi.org/10.1371/journal.pone.0249307","a":"Brazil et al.","y":2021,"ti":"A comprehensive biomechanical analysis of the barbell hip thrust"},
+"krause2019": {"t":"Krause Neto et al. 2019","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6544005","a":"Krause Neto et al.","y":2019,"ti":"Barbell Hip Thrust, Muscular Activation and Performance: A Systematic Review"},
+"contreras2011": {"t":"Contreras et al. 2011","url":"https://doi.org/10.1519/ssc.0b013e31822fa09d","a":"Contreras et al.","y":2011,"ti":"Barbell Hip Thrust"},
+"noteboom2024": {"t":"Noteboom et al. 2024","url":"https://doi.org/10.3389/fphys.2024.1393235","a":"Noteboom et al.","y":2024,"ti":"Effects of bench press technique variations on musculoskeletal shoulder loads and potential injury risk"},
+"larsen2021": {"t":"Larsen et al. 2021","url":"https://doi.org/10.3389/fspor.2020.637066","a":"Larsen et al.","y":2021,"ti":"A Biomechanical Analysis of Wide, Medium, and Narrow Grip Width Effects on Kinematics, Horizontal Kinetics, and Muscle Activity on the Sticking Region in Recreationally Trained Males During 1-RM Bench Pressing"},
+"sanjuan2015": {"t":"San Juan et al. 2015","url":"https://doi.org/10.1186/s12891-015-0486-5","a":"San Juan et al.","y":2015,"ti":"The effects of exercise type and elbow angle on vertical ground reaction force and muscle activity during a push-up plus exercise"},
+"fitnessgram2007": {"t":"The Cooper Institute 2007","url":"https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf","a":"The Cooper Institute","y":2007,"ti":"FITNESSGRAM/ACTIVITYGRAM Test Administration Manual (4th ed.): 90° Push-Up","k":"guide"},
+"dicus2018": {"t":"Dicus et al. 2018","url":"https://doi.org/10.70252/CUDK5288","a":"Dicus et al.","y":2018,"ti":"Stability of Resistance Training Implement alters EMG Activity during the Overhead Press"},
+"coratella2022": {"t":"Coratella et al. 2022","url":"https://doi.org/10.3389/fphys.2022.825880","a":"Coratella et al.","y":2022,"ti":"Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training"},
+"fenwick2009": {"t":"Fenwick et al. 2009","url":"https://doi.org/10.1519/jsc.0b013e3181b07334","a":"Fenwick et al.","y":2009,"ti":"Comparison of Different Rowing Exercises: Trunk Muscle Activation and Lumbar Spine Motion, Load, and Stiffness"},
+"prinold2016": {"t":"Prinold & Bull 2016","url":"https://doi.org/10.1016/j.jsams.2015.08.002","a":"Prinold & Bull","y":2016,"ti":"Scapula kinematics of pull-up techniques: Avoiding impingement risk with training changes"},
+"snarr2017": {"t":"Snarr et al. 2017","url":"https://doi.org/10.1515/hukin-2017-0068","a":"Snarr et al.","y":2017,"ti":"Electromyographical Comparison of a Traditional, Suspension Device, and Towel Pull-Up"},
+"schoenfeld2014": {"t":"Schoenfeld et al. 2014","url":"https://doi.org/10.1080/14763141.2014.942355","a":"Schoenfeld et al.","y":2014,"ti":"An electromyographic comparison of a modified version of the plank with a long lever and posterior tilt versus the traditional plank exercise","r":"abstract"},
+"mckenzie2022a": {"t":"McKenzie et al. 2022","url":"https://doi.org/10.3390/ijerph192013211","a":"McKenzie et al.","y":2022,"ti":"Bench, Bar, and Ring Dips: Do Kinematics and Muscle Activity Differ?"},
+"mckenzie2022b": {"t":"McKenzie et al. 2022","url":"https://doi.org/10.3390/ijerph192114390","a":"McKenzie et al.","y":2022,"ti":"Fatigue Increases Muscle Activations but Does Not Change Maximal Joint Angles during the Bar Dip"},
+"ebben2011": {"t":"Ebben et al. 2011","url":"https://ojs.ub.uni-konstanz.de/cpa/article/view/4457","a":"Ebben et al.","y":2011,"ti":"Kinetic Analysis of Several Variations of Push-Ups","k":"conference","pub":"https://doi.org/10.1519/JSC.0b013e31820c8587"},
+"mier2014": {"t":"Mier et al. 2014","url":"https://doi.org/10.70252/TGVX7403","a":"Mier et al.","y":2014,"ti":"Differences between men and women in percentage of body weight supported during push-up exercise","r":"abstract"},
+"lockie2017": {"t":"Lockie et al. 2017","url":"https://doi.org/10.3390/sports5030046","a":"Lockie et al.","y":2017,"ti":"An Investigation of the Mechanics and Sticking Region of a One-Repetition Maximum Close-Grip Bench Press versus the Traditional Bench Press"},
+"saeterbakken2017": {"t":"Saeterbakken et al. 2017","url":"https://doi.org/10.1515/hukin-2017-0047","a":"Saeterbakken et al.","y":2017,"ti":"The Effects of Bench Press Variations in Competitive Athletes on Muscle Activity and Performance"},
+"solstad2020": {"t":"Solstad et al. 2020","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7675616/","a":"Solstad et al.","y":2020,"ti":"A Comparison of Muscle Activation between Barbell Bench Press and Dumbbell Flyes in Resistance-Trained Males"},
+"coratella2020": {"t":"Coratella et al. 2020","url":"https://doi.org/10.3390/ijerph17176015","a":"Coratella et al.","y":2020,"ti":"An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders"},
+"nakamura2016": {"t":"Nakamura et al. 2016","url":"https://doi.org/10.4085/1062-6050-51.4.10","a":"Nakamura et al.","y":2016,"ti":"Electromyographic Activity of Scapular Muscle Control in Free-Motion Exercise"},
+"lehman2004": {"t":"Lehman et al. 2004","url":"https://doi.org/10.1186/1476-5918-3-4","a":"Lehman et al.","y":2004,"ti":"Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study"},
+"buonsenso2025": {"t":"Buonsenso et al. 2025","url":"https://doi.org/10.3390/jfmk10030345","a":"Buonsenso et al.","y":2025,"ti":"Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation"},
+"andersen2014": {"t":"Andersen et al. 2014","url":"https://doi.org/10.1097/JSC.0000000000000232","a":"Andersen et al.","y":2014,"ti":"Effects of Grip Width on Muscle Strength and Activation in the Lat Pull-Down","r":"abstract"},
+"edelburg2017": {"t":"Edelburg 2017","url":"https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download","a":"Edelburg","y":2017,"ti":"Electromyographic analysis of the back muscles during various back exercises","k":"thesis"},
+"yoshioka2014": {"t":"Yoshioka et al. 2014","url":"https://doi.org/10.1186/1475-925X-13-27","a":"Yoshioka et al.","y":2014,"ti":"Peak hip and knee joint moments during a sit-to-stand movement are invariant to the change of seat height within the range of low to normal seat height"},
+"tsekoura2020": {"t":"Tsekoura et al. 2020","url":"https://doi.org/10.22540/JFSF-05-109","a":"Tsekoura et al.","y":2020,"ti":"What is most appropriate number of repetitions of the sit-to-stand test in older adults: a reliability study"},
+"bohannon2010": {"t":"Bohannon et al. 2010","url":"https://doi.org/10.3233/IES-2010-0389","a":"Bohannon et al.","y":2010,"ti":"Sit-to-stand test: Performance and determinants across the age-span"},
+"otago2024": {"t":"CDC & UNC 2024","url":"https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf","a":"CDC & UNC","y":2024,"ti":"Tools to Implement the Otago Exercise Program: A Program to Reduce Falls","k":"guide"},
+"wiles2018": {"t":"Wiles et al. 2018","url":"https://doi.org/10.1097/MD.0000000000010105","a":"Wiles et al.","y":2018,"ti":"The safety of isometric exercise: Rethinking the exercise prescription paradigm for those with stage 1 hypertension"},
+"mackey2021": {"t":"Mackey & Riemann 2021","url":"https://doi.org/10.70252/CIYT8956","a":"Mackey & Riemann","y":2021,"ti":"Biomechanical Differences Between the Bulgarian Split-Squat and Back Squat"},
+"wang2003": {"t":"Wang et al. 2003","url":"https://doi.org/10.1016/s0268-0033(02)00204-8","a":"Wang et al.","y":2003,"ti":"Lower-extremity biomechanics during forward and lateral stepping activities in older adults"},
+"boren2011": {"t":"Boren et al. 2011","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/","a":"Boren et al.","y":2011,"ti":"Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises"},
+"martinfuentes2020a": {"t":"Martín-Fuentes et al. 2020","url":"https://doi.org/10.3390/ijerph17134626","a":"Martín-Fuentes et al.","y":2020,"ti":"Evaluation of the Lower Limb Muscles' Electromyographic Activity during the Leg Press Exercise and Its Variants: A Systematic Review"},
+"maeo2021": {"t":"Maeo et al. 2021","url":"https://doi.org/10.1249/MSS.0000000000002523","a":"Maeo et al.","y":2021,"ti":"Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths"},
+"larsen2024": {"t":"Larsen et al. 2024","url":"https://doi.org/10.51224/SRXIV.407","a":"Larsen et al.","y":2024,"ti":"The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise","k":"preprint","pub":"https://doi.org/10.1080/02640414.2024.2444713"},
+"kinoshita2023": {"t":"Kinoshita et al. 2023","url":"https://doi.org/10.3389/fphys.2023.1272106","a":"Kinoshita et al.","y":2023,"ti":"Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training"},
+"kassiano2023": {"t":"Kassiano et al. 2023","url":"https://doi.org/10.1519/JSC.0000000000004460","a":"Kassiano et al.","y":2023,"ti":"Greater Gastrocnemius Muscle Hypertrophy After Partial Range of Motion Training Performed at Long Muscle Lengths","r":"abstract"},
+"swinton2011": {"t":"Swinton et al. 2011","url":"https://doi.org/10.1519/JSC.0b013e3181e73f87","a":"Swinton et al.","y":2011,"ti":"A Biomechanical Analysis of Straight and Hexagonal Barbell Deadlifts Using Submaximal Loads"},
+"lake2017": {"t":"Lake et al. 2017","url":"https://doi.org/10.3390/sports5040082","a":"Lake et al.","y":2017,"ti":"Effect of a Hexagonal Barbell on the Mechanical Demand of Deadlift Performance"},
+"martinfuentes2020b": {"t":"Martín-Fuentes et al. 2020","url":"https://doi.org/10.1371/journal.pone.0229507","a":"Martín-Fuentes et al.","y":2020,"ti":"Electromyographic activity in deadlift exercise and its variants. A systematic review"},
+"coratella2022b": {"t":"Coratella et al. 2022","url":"https://doi.org/10.3390/ijerph19031903","a":"Coratella et al.","y":2022,"ti":"An Electromyographic Analysis of Romanian, Step-Romanian, and Stiff-Leg Deadlift: Implication for Resistance Training"},
+"vigotsky2015": {"t":"Vigotsky et al. 2015","url":"https://doi.org/10.7717/peerj.708","a":"Vigotsky et al.","y":2015,"ti":"Effects of load on good morning kinematics and EMG activity"},
+"schellenberg2013": {"t":"Schellenberg et al. 2013","url":"https://doi.org/10.1186/2052-1847-5-27","a":"Schellenberg et al.","y":2013,"ti":"Kinetic and kinematic differences between deadlifts and goodmornings"},
+"mcgill2012": {"t":"McGill & Marshall 2012","url":"https://doi.org/10.1519/JSC.0b013e31823a4063","a":"McGill & Marshall","y":2012,"ti":"Kettlebell Swing, Snatch, and Bottoms-Up Carry: Back and Hip Muscle Activation, Motion, and Low Back Loads"},
+"vangelder2015": {"t":"Van Gelder et al. 2015","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/","a":"Van Gelder et al.","y":2015,"ti":"EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study"},
+"ross2017": {"t":"Ross et al. 2017","url":"https://doi.org/10.7717/peerj.3111","a":"Ross et al.","y":2017,"ti":"External kinetics of the kettlebell snatch in amateur lifters"},
+"winwood2014": {"t":"Winwood et al. 2014","url":"https://doi.org/10.1260/1747-9541.9.5.1127","a":"Winwood et al.","y":2014,"ti":"A Biomechanical Analysis of the Farmers Walk, and Comparison with the Deadlift and Unloaded Walk"},
+"attarieh2025": {"t":"Attarieh et al. 2025","url":"https://doi.org/10.1002/ejsc.12279","a":"Attarieh et al.","y":2025,"ti":"Comparison Between Shoulder Flexed and Extended Positions in Elbow Flexion Resistance Training on Regional Hypertrophy and Maximum Strength: Preacher versus Bayesian Cable Curls"},
+"pedrosa2023": {"t":"Pedrosa et al. 2023","url":"https://doi.org/10.3390/sports11020039","a":"Pedrosa et al.","y":2023,"ti":"Training in the Initial Range of Motion Promotes Greater Muscle Adaptations Than at Final in the Arm Curl"},
+"maeo2022": {"t":"Maeo et al. 2022","url":"https://doi.org/10.1080/17461391.2022.2100279","a":"Maeo et al.","y":2022,"ti":"Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position"},
+"escamilla2016": {"t":"Escamilla et al. 2016","url":"https://doi.org/10.1177/1941738116653931","a":"Escamilla et al.","y":2016,"ti":"Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball"},
+"brumitt2013": {"t":"Brumitt et al. 2013","url":"https://doi.org/10.1177/1941738113502451","a":"Brumitt et al.","y":2013,"ti":"Core Stabilization Exercise Prescription, Part I: Current Concepts in Assessment and Intervention"},
+"lehecka2017": {"t":"Lehecka et al. 2017","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5534144/","a":"Lehecka et al.","y":2017,"ti":"Building a better gluteal bridge: electromyographic analysis of hip muscle activity during modified single-leg bridges"},
+"colonna2025": {"t":"Colonna et al. 2025","url":"https://doi.org/10.7759/cureus.80349","a":"Colonna et al.","y":2025,"ti":"Supine Bridge Exercise: A Narrative Review of the Literature (Part I)"},
+"dafkou2021": {"t":"Dafkou et al. 2021","url":"https://doi.org/10.70252/PVLQ9812","a":"Dafkou et al.","y":2021,"ti":"Lumbar Multifidus Muscle Thickness During Graded Quadruped And Prone Exercises"},
+"stevens2007": {"t":"Stevens et al. 2007","url":"https://doi.org/10.1007/s00586-006-0181-1","a":"Stevens et al.","y":2007,"ti":"Electromyographic activity of trunk and hip muscles during stabilization exercises in four-point kneeling in healthy volunteers"},
+"kelly2016": {"t":"Kelly et al. 2016","url":"https://doi.org/10.1589/jpts.28.2950","a":"Kelly et al.","y":2016,"ti":"Comparison of electromyographic activities of lumbar iliocostalis and lumbar multifidus muscles during stabilization exercises in prone, quadruped, and sitting positions"},
+"mcgill1998": {"t":"McGill 1998","url":"https://doi.org/10.1093/ptj/78.7.754","a":"McGill","y":1998,"ti":"Low Back Exercises: Evidence for Improving Exercise Regimens"},
+"konrad2001": {"t":"Konrad et al. 2001","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/","a":"Konrad et al.","y":2001,"ti":"Neuromuscular Evaluation of Trunk-Training Exercises"},
+"hildenbrand2004": {"t":"Hildenbrand & Noble 2004","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC385260/","a":"Hildenbrand & Noble","y":2004,"ti":"Abdominal Muscle Activity While Performing Trunk-Flexion Exercises Using the Ab Roller, ABslide, FitBall, and Conventionally Performed Trunk Curls"},
+"yamane2019": {"t":"Yamane et al. 2019","url":"https://doi.org/10.2490/prm.20190007","a":"Yamane et al.","y":2019,"ti":"Understanding the Muscle Activity Pattern of the Hip Flexors during Straight Leg Raising in Healthy Subjects"},
+"mcbeth2012": {"t":"McBeth et al. 2012","url":"https://doi.org/10.4085/1062-6050-47.1.15","a":"McBeth et al.","y":2012,"ti":"Hip Muscle Activity During 3 Side-Lying Hip-Strengthening Exercises in Distance Runners"},
+"distefano2009": {"t":"Distefano et al. 2009","url":"https://doi.org/10.2519/jospt.2009.2796","a":"Distefano et al.","y":2009,"ti":"Gluteal Muscle Activation During Common Therapeutic Exercises","r":"abstract"},
+"yun2017": {"t":"Yun et al. 2017","url":"https://doi.org/10.14474/ptrs.2017.6.1.1","a":"Yun et al.","y":2017,"ti":"Changes in muscle activity of the abdominal muscles according to exercise method and speed during dead bug exercise"},
+"springer2007": {"t":"Springer et al. 2007","url":"https://doi.org/10.1519/00139143-200704000-00003","a":"Springer et al.","y":2007,"ti":"Normative Values for the Unipedal Stance Test with Eyes Open and Closed"},
+"rikli1999": {"t":"Rikli & Jones 1999","url":"https://doi.org/10.1123/japa.7.2.129","a":"Rikli & Jones","y":1999,"ti":"Development and Validation of a Functional Fitness Test for Community-Residing Older Adults","r":"secondary"},
+"bellissimo2022": {"t":"Bellissimo et al. 2022","url":"https://doi.org/10.3389/fphys.2022.824154","a":"Bellissimo et al.","y":2022,"ti":"The Acute Physiological and Perceptual Responses Between Bodyweight and Treadmill Running High-Intensity Interval Exercises"},
+"archila2021": {"t":"Archila et al. 2021","url":"https://doi.org/10.70252/WEQD2681","a":"Archila et al.","y":2021,"ti":"Simple Bodyweight Training Improves Cardiorespiratory Fitness With Minimal Time Commitment: A Contemporary Application of the 5BX Approach"},
+"mckay2005": {"t":"McKay et al. 2005","url":"https://doi.org/10.1136/bjsm.2003.008615","a":"McKay et al.","y":2005,"ti":"Ground reaction forces associated with an effective elementary school based jumping intervention","r":"abstract"},
+"hsieh2026": {"t":"Hsieh et al. 2026","url":"https://doi.org/10.1186/s13102-026-02126-5","a":"Hsieh et al.","y":2026,"ti":"Lower-extremity biomechanical differences between self-selected in-place running and 180-bpm ultra-slow jogging in middle-aged adults"},
+"zhang2026": {"t":"Zhang et al. 2026","url":"https://doi.org/10.1371/journal.pone.0363790","a":"Zhang et al.","y":2026,"ti":"Effects of step frequency during slow jogging at a constant treadmill speed on energy expenditure and substrate metabolism in overweight university students"},
+"winter2009": {"t":"Winter 2009","url":"https://doi.org/10.1002/9780470549148","a":"Winter","y":2009,"ti":"Biomechanics and Motor Control of Human Movement (4th ed.)","r":"secondary","k":"book"},
+"heinz2003": {"t":"Heinz et al. 2003","url":"https://doi.org/10.1080/10691898.2003.11910711","a":"Heinz et al.","y":2003,"ti":"Exploring Relationships in Body Dimensions"}
 };
-return { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
+const EXTRA = {"jog":["hsieh2026","zhang2026"],"build":["winter2009","heinz2003"]};
+return { MOVES, SOURCES, EXTRA, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
 })();
 /* 人物和力量：person/ 的 draw.mjs、strength.mjs 整份放進來（node person/embed.mjs），不要在這裡改 */
 const PERSON = (() => {
@@ -18238,6 +18273,27 @@ return { WHO, bend, side, front, figure, sitting, standing, ROOM, room, face, PA
 })();
 /* 這個動作屬於哪一類標準（動作同義詞表同一列的都算；沒有的話動作頁就沒有「標準」分頁） */
 const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && STD.MOVES.find(m => m.keys.includes(k))) || null; };
+/* 出處（每一項標準、每一條教學重點是哪一篇；資料在 standards/）：連結直接開那一篇的網頁，有 DOI 的是 doi.org。
+   沒讀全文的（r）、不是期刊論文的（k）要標出來；讀的是預印本或研討會論文、後來有期刊版的（pub）一起列 */
+const SRC_READ = { abstract: () => $t('只讀摘要'), secondary: () => $t('只讀到別人的整理') };
+const SRC_KIND = { preprint: () => $t('預印本'), conference: () => $t('研討會論文'), thesis: () => $t('碩士論文'), guide: () => $t('手冊'), book: () => $t('書') };
+const srcA = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text);
+const srcWhere = url => { const d = /^https:\/\/doi\.org\/(.+)$/.exec(url), pmc = /\/articles\/(PMC\d+)/.exec(url); return d ? 'doi:' + d[1] : pmc ? 'PubMed Central ' + pmc[1] : url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]; };
+const srcTag = t => h('small', { class: 'src-tag' }, t);
+const srcShort = ids => h('span', { class: 'src-s' }, ids.map(id => { const x = STD.SOURCES[id]; return h('span', null, srcA(x.url, x.t), x.r ? srcTag(SRC_READ[x.r]()) : null); }));   // 短的：作者 年
+const srcList = ids => h('ul', { class: 'src-l' }, ids.map(id => { const x = STD.SOURCES[id];   // 完整的：作者（年）。篇名。doi:…
+  return h('li', { 'data-src': id }, `${x.a} (${x.y}). ${x.ti}${/[.?!]$/.test(x.ti) ? '' : '.'} `, srcA(x.url, srcWhere(x.url)), x.k ? srcTag(SRC_KIND[x.k]()) : null, x.r ? srcTag(SRC_READ[x.r]()) : null,
+    x.pub ? h('span', { class: 'src-pub' }, $t('期刊版'), ' ', srcA(x.pub, srcWhere(x.pub))) : null); }));
+/* 一項標準寫成字（90°以下、165°以上、有做到）和它下面那一行出處；沒有文獻、照動作的定義訂的寫「依動作定義」 */
+const stdNum = (c, u) => c.min != null && c.max != null ? `${fmtNum(c.min)}–${fmtNum(c.max)}${u}` : c.min != null ? $t('{v}以上', { v: fmtNum(c.min) + u }) : $t('{v}以下', { v: fmtNum(c.max) + u });
+const stdVal = c => c.unit === 'yes' ? $t('有做到') : stdNum(c, c.unit === 'deg' ? '°' : ' ' + (c.unit === 'sec' ? $t('秒') : $t('倍')));
+const stdBy = c => h('div', { class: 'sd-by' }, c.src ? srcShort(c.src) : $t('依動作定義'));
+/* 這一類動作打分數的建議值是哪幾篇（評分列上的標準、設定的「建議值的來源」點了打開）：一項一列，下面是完整的出處 */
+function openStdSrc(moveId) {
+  const mv = STD.MOVES.find(m => m.id === moveId); if (!mv) return;
+  const cs = mv.checks.filter(c => c.use === 'score' && c.unit === 'deg'), ids = [...new Set(cs.flatMap(c => c.src || []))];
+  openModal({ title: $t('建議值的來源'), body: h('div', { class: 'sd-srcm' }, cs.map(c => h('div', { class: 'sd-item', 'data-c': c.id }, h('div', { class: 'sd-row two' }, h('span', null, $c(c.zh)), h('b', null, stdVal(c))), stdBy(c))), ids.length ? srcList(ids) : null) });
+}
 /* 常見、可是有照片的動作庫裡沒有的動作（跪姿伏地挺身、開合跳、鳥狗式…）：加動作、換動作、改名稱、動作頁的清單都跟動作庫的一起列，圖用上面「標準」的姿勢圖。
    加進來就是一個普通的動作（不記動作庫代號）；名稱在同義詞表裡，所以有「標準」分頁、鏡頭也認得。
    一列：[中文（同義詞表那一列的第一個）, 英文, 主要部位, 也會用到, 器材, 種類, 難度]，後三項沒寫是徒手、肌力、入門；日文照同義詞表 */
@@ -18372,7 +18428,7 @@ function openBuild(onDone) {
     BUILD_FIELDS.map(([k, label, min, max]) => row(k, label, min, max, cur[k], v => { cur[k] = v; if (BUILD_EST.includes(k)) est[v === buildGuess(hgt)[k] ? 'add' : 'delete'](k); sync(); })));
   sync();
   const cam = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? B('btn-line bd-cam', [icon('camera', 20, 2.2), $t('用鏡頭量')], () => openMeasure(hgt, v => { Object.assign(cur, v); est.clear(); sync(); })) : null;
-  const m = openModal({ title: $t('我的身材'), body: h('div', { class: 'bd' }, h('div', { class: 'bd-a' }, fig, cam), list),
+  const m = openModal({ title: $t('我的身材'), body: [h('div', { class: 'bd' }, h('div', { class: 'bd-a' }, fig, cam), list), h('p', { class: 'fref bd-by' }, $t('估計的依據：'), srcShort(STD.EXTRA.build))],   // 用身高估的那幾項是照哪兩篇
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('儲存'), () => {
       S.settings.build = [...BUILD_FIELDS.map(([k]) => cur[k]), hgt, BUILD_EST.reduce((n, k, i) => n + (est.has(k) ? 1 << i : 0), 0)].join(','); saveSettings(); m.close(); onDone();
     }, { 'data-focus': '' })] });
@@ -18541,13 +18597,12 @@ const stdMe = new Set();   // 這次打開網頁以來，哪些動作在看「�
 function drawStandard(pane, ex) {
   const move = stdOf(ex), redraw = () => drawStandard(pane, ex), mine = myBuild(), me = !!mine && stdMe.has(ex.id), body = me ? STD.fullBody(calcBuild(mine)) : STD.GENERAL;
   const useMe = () => { stdMe.add(ex.id); if (mine) redraw(); else openBuild(redraw); };
-  const num = (c, u) => c.min != null && c.max != null ? `${fmtNum(c.min)}–${fmtNum(c.max)}${u}` : c.min != null ? $t('{v}以上', { v: fmtNum(c.min) + u }) : $t('{v}以下', { v: fmtNum(c.max) + u });
   const row = c => {
-    let label = c.zh, val = c.unit === 'yes' ? $t('有做到') : num(c, c.unit === 'deg' ? '°' : ' ' + (c.unit === 'sec' ? $t('秒') : $t('倍')));
+    let label = c.zh, val = stdVal(c);
     if (c.fn === 'squatLean') { const r = STD.squatLean(body, body.ankle, STD.SQUAT_LOAD); label = c.me; val = r ? $t('約 {v}', { v: `${Math.round(r.trunk)}°` }) : '—'; }
     else if (c.fn && me) { const r = c.fn === 'splitStep' ? STD.splitStep(body.thigh + body.shank) : STD[c.fn](body.shoulders); label = c.me; val = `${Math.round(r.min)}–${Math.round(r.max)} ${$t('公分')}`; }
     const kind = c.use === 'score' ? $t('打分數') : c.fn && !c.ok ? $t('估計') : $t('參考');
-    return h('div', { class: 'sd-row', 'data-c': c.id }, h('span', null, $c(label)), h('b', null, val), h('span', { class: 'chip' + (c.use === 'score' ? '' : ' gray') }, kind));
+    return h('div', { class: 'sd-item' }, h('div', { class: 'sd-row', 'data-c': c.id }, h('span', null, $c(label)), h('b', null, val), h('span', { class: 'chip' + (c.use === 'score' ? '' : ' gray') }, kind)), stdBy(c));
   };
   const btn = (on, text, fn) => h('button', { class: 'btn ' + (on ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(on), onclick: fn }, text);
   setKids(pane, h('div', { class: 'ex-two' },
@@ -18555,9 +18610,9 @@ function drawStandard(pane, ex) {
       h('div', { class: 'ex-under' }, h('div', { class: 'sd-seg' }, btn(!me, $t('一般身材'), () => { stdMe.delete(ex.id); redraw(); }), btn(me, $t('我的身材'), useMe),
         h('button', { class: 'btn btn-line', type: 'button', onclick: () => openBuild(() => { stdMe.add(ex.id); redraw(); }) }, $t('改身材'))))),
     h('section', { class: 'card ex-how' },
-      move.teach.length ? [h('div', { class: 'ex-sh' }, h('h2', null, $t('教學重點'))), h('ul', null, move.teach.map(t => h('li', null, $c(t))))] : null,   // 先看怎麼做，再看幾度（新手測試）
+      move.teach.length ? [h('div', { class: 'ex-sh' }, h('h2', null, $t('教學重點'))), h('ul', null, move.teach.map((t, i) => h('li', null, $c(t), move.tsrc[i].length ? [' ', srcShort(move.tsrc[i])] : null)))] : null,   // 先看怎麼做，再看幾度（新手測試）
       h('div', { class: 'ex-sh' }, h('h2', null, stdTab())), move.checks.map(row),
-      move.src.length ? [h('h3', null, $t('出處')), h('div', { class: 'sd-src' }, move.src.map(id => h('a', { href: STD.SOURCES[id].url, target: '_blank', rel: 'noopener noreferrer' }, STD.SOURCES[id].t)))] : null)));
+      move.src.length ? [h('h3', null, $t('出處')), srcList(move.src)] : null)));
 }
 const stdTab = () => LANG === 'zh' ? '標準' : $t('動作標準');   // 「標準」在設定頁是字的大小，別的語言是另一個字
 
@@ -20316,7 +20371,10 @@ function savedMark(stay = false) {
   return { el, show() { setKids(el, icon('check', 15, 3.2), $t('已儲存')); clearTimeout(t); if (!stay) t = setTimeout(() => setKids(el), 2500); } };
 }
 /* 每一組都刪光、也沒有筆記和影片的紀錄：什麼都沒剩，整筆拿掉。留著空的看不到，可是那一天會算成「已經有這次訓練的紀錄了」（新手測試裡有人把重複的那一筆一組一組刪） */
+const bareW = new Map();   // 改紀錄的時候有動作刪光了、等那一格離開畫面再收的那幾筆（log.id → 計時器）。一筆只等一個：那一格中間會重畫（整天變成沒有運動、按了「復原」），本來每畫一次各等各的，「改好了」只關得到最後畫的那一格的，前面的會在按「復原」以後才跑，把放回來的紀錄裡空的動作又拿掉（log_edit E18 有時候過、有時候不過）
+const bareStop = id => { const w = bareW.get(id); if (w) { clearInterval(w.t); bareW.delete(id); } };
 async function dropBare(log) {
+  bareStop(log.id);   // 現在就收，不用再等（「改好了」「收起修改」、練完那一頁的「好了」都走這裡）
   /* 其中一個動作每一組都刪光了：自己加的（addHere、addItems）、本來就沒有課表的，那個動作整個拿掉；課表裡的留著，寫「沒有做」 */
   const own = !log.planId || log.free, keep = log.items.filter(i => !(own || i.extra) || i.sets.length || i.note || i.actId || (i.videoIds || []).length);
   if (log.status !== 'active' && !logAct(log) && keep.length && keep.length < log.items.length) { log.items = keep; log.cursor = Math.min(log.cursor || 0, keep.length - 1); await persist('logs', log); }
@@ -20344,8 +20402,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
       only ? null : h('span', { class: 'muted small nowrap lc-tog', 'aria-hidden': 'true' }, isOpen ? $t('▲ 收起') : $t('▼ 展開')));
   }
   /* 沒有按「改好了」「收起修改」，按上一頁或換到別頁離開的，一樣收好。新手測試第四十七輪有 1 位這樣離開，紀錄裡留下一個空的動作 */
-  let bareT = null;
-  const watchBare = () => { if (!bareT) bareT = setInterval(async () => { if (card.isConnected || document.querySelector(`.logcard[data-log="${log.id}"]`)) return; clearInterval(bareT); bareT = null; const n = log.items.length; if (S.logs.get(log.id) === log && (await dropBare(log) || log.items.length < n)) onLate(); }, 400); };
+  const watchBare = () => { const id = log.id, w = bareW.get(id) || { t: setInterval(async () => { if (document.querySelector(`.logcard[data-log="${id}"]`)) return; bareStop(id); const l = w.log, n = l.items.length; if (S.logs.get(id) === l && (await dropBare(l) || l.items.length < n)) w.late(); }, 400) }; bareW.set(id, Object.assign(w, { log, late: onLate })); };
   /* 漏記的動作直接加在這一筆：先帶平常的組數和下數，再自己改。新手測試裡有人打開「修改」找可以加動作的地方，找不到，只好另外再記一筆 */
   const addItems = () => openExercisePicker(async exs => {
     const at = log.endedAt || log.startedAt, bare = !log.planId || log.free;
@@ -20383,7 +20440,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
     ln.value = log.note || '';
     addKids(b, h('div', { class: 'field', style: 'margin-top:.4rem' }, h('label', null, $t('整體筆記')), ln),
       h('div', { class: 'row', style: 'margin-top:.8rem' },
-        onDone ? B('btn-primary', $t('改好了'), async () => { clearInterval(bareT); bareT = null;   /* 這裡自己收，不要等 watchBare：不然按了「復原」以後它才跑，會把放回來的紀錄裡空的動作又拿掉（有時候有、有時候沒有） */ if (await dropBare(log)) onChange(true); onDone(); }) : null,
+        onDone ? B('btn-primary', $t('改好了'), async () => { if (await dropBare(log)) onChange(true); onDone(); }) : null,
         log.status === 'active' && !noPlan(log) ? h('a', { class: 'btn btn-line', href: '#/train/' + log.id }, $t('繼續這次訓練')) : null,
         B('btn-ghost danger right', $t('刪除這筆紀錄'), async () => {
           const unk = unkOf(log.items).length;

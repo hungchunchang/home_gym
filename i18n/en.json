@@ -2496,5 +2496,15 @@
  "存成 1 份課表": "Save as 1 plan",
  "已存成 {n} 份課表": "Saved {n} plans",
  "已存成課表": "Saved as plan",
- "home-gym logs import 以前的訓練.json": "home-gym logs import past-workouts.json"
+ "home-gym logs import 以前的訓練.json": "home-gym logs import past-workouts.json",
+ "只讀摘要": "Abstract only",
+ "只讀到別人的整理": "Via another source",
+ "預印本": "Preprint",
+ "研討會論文": "Conference paper",
+ "碩士論文": "Master's thesis",
+ "手冊": "Manual",
+ "書": "Book",
+ "期刊版": "Journal version",
+ "依動作定義": "By definition of the move",
+ "估計的依據：": "Estimates based on: "
 }

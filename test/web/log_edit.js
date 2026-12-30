@@ -151,6 +151,15 @@ const J = JSON.stringify;
     o.gone = [S.logs.has('log-un'), !!await DB.get('logs', 'log-un'), document.querySelector('.rbig h1').textContent]; u.querySelector('button').click(); await __t.sleep(400); o.back = [S.logs.has('log-un'), ((await DB.get('logs', 'log-un')) || { items: [] }).items.map(x => x.sets.length), document.querySelector('.rbig h1').textContent, document.querySelectorAll('.rset').length, !!document.querySelector('.rdetail')];
     S.logs.delete('log-un'); await DB.del('logs', 'log-un'); return o; });
   check('E18 復原 also works after 改好了 (here the empty record was taken away altogether): the record is back, and the day behind shows it', J(r.gone.slice(0, 2)) === J([false, false]) && /沒有運動/.test(r.gone[2]) && r.back[0] && J(r.back[1]) === J([0, 1]) && !/沒有運動/.test(r.back[2]) && r.back[3] === 1 && !r.back[4], r);
+  /* 一按完「改好了」馬上按「復原」。那一格中間重畫過（整天變成沒有運動、按了復原都會重畫），本來每畫一次各自在背景等著收空的動作，「改好了」只關掉最後一個，
+     其他的在按了「復原」以後才跑，把放回來的紀錄裡空的動作又拿掉。上面 E18 等 300 毫秒才按，剛好卡在它要跑的那一下，所以有時候過、有時候不過；這裡不等，沒修好的話每次都不過 */
+  r = await ev(async () => { const L = await __mk('log-un2', -11, 0, 2), o = {}, undo = () => [...document.querySelectorAll('#toast-root .toast-undo:not(.out)')].pop(), len = async () => ((await DB.get('logs', 'log-un2')) || { items: [] }).items.map(x => x.sets.length);
+    await __form(-11); const del = (i, k) => document.querySelectorAll('.rdetail .log-item')[i].querySelector('button[aria-label="刪除第 ' + k + ' 組"]');
+    for (const [i, k] of [[0, 1], [0, 1], [0, 1], [1, 1], [1, 1]]) { del(i, k).click(); await __t.sleep(60); } await __t.sleep(200); undo().querySelector('button').click(); await __t.sleep(300); o.a = await len();
+    document.querySelector('.rdetail button[aria-label="刪除第 1 組"]').click(); await __t.sleep(100); const u = undo(); await __t.click('改好了'); await __t.until(() => !document.querySelector('.rdetail'), 3000); o.gone = S.logs.has('log-un2');
+    u.querySelector('button').click(); await __t.sleep(1000); o.back = [S.logs.has('log-un2'), await len(), L.items.map(x => x.sets.length)];
+    S.logs.delete('log-un2'); await DB.del('logs', 'log-un2'); document.querySelectorAll('#toast-root .toast').forEach(t => t.remove()); return o; });
+  check('E18b 復原 pressed right after 改好了: nothing left waiting in the background takes the empty exercise out of the record that was put back', J(r.a) === J([0, 1]) && r.gone === false && r.back[0] && J(r.back[1]) === J([0, 1]) && J(r.back[2]) === J([0, 1]), r);
 
   // ---------- 2c. 首頁：會錄影的前面一台攝影機，自己填的前面一支筆 ----------
   const homeB = () => ev(async () => { location.hash = '#/'; await __t.sleep(200); refresh(); await __t.frames(3); const CAM = ICONS.camera, PEN = ICONS.edit;
