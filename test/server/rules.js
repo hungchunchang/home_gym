@@ -575,6 +575,15 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
     pp({ v: 1, list: Array.from({ length: rulesM.PETS_MAX + 1 }, (_, i) => ({ ...P1, id: 'p' + i })), with: null, egg: null }),
     get(O, 'users/uS1/own/pets'), get(C, 'users/uS1/own/pets'), set(O, 'users/uS1/own/pets', { id: 'pets', d: JSON.stringify({ v: 1, list: [], with: null, egg: null }), _u: 8 })]);
   check('N19q anything else is refused (an unknown animal or coat, no name, a long name, the same pet twice, walking with a pet that is not there, extra fields, too many); nobody else reads or writes them', r.every(x => x.denied), r.map(x => x.st));
+  // own/shop（美幣和商店）：只有本人
+  const sp = d => set(S1, 'users/uS1/own/shop', { id: 'shop', d: JSON.stringify(d), _u: 7 });
+  const SH = { v: 1, earned: 125, last: '2026-12-30', own: ['shirt-blue', 'rug-green'], use: { shirt: 'shirt-blue' } };
+  r = [await sp({ v: 1, earned: 0, last: null, own: [], use: {} }), await sp(SH), await get(S1, 'users/uS1/own/shop')];
+  check('N19s a person keeps their own coins and what they bought and reads it back', r.every(x => x.ok), r.map(x => x.st));
+  r = await Promise.all([sp({ ...SH, earned: -1 }), sp({ ...SH, earned: 1.5 }), sp({ ...SH, earned: rulesM.COIN_TOP + 1 }), sp({ ...SH, last: 'today' }), sp({ ...SH, own: ['shirt-blue', 'shirt-blue'] }), sp({ ...SH, own: ['A b'] }),
+    sp({ ...SH, use: { shirt: 'shirt-red' } }), sp({ ...SH, use: { hat: 'shirt-blue' } }), sp({ ...SH, extra: 1 }), sp({ ...SH, own: Array.from({ length: rulesM.SHOP_MAX + 1 }, (_, i) => 'x' + i) }),
+    get(O, 'users/uS1/own/shop'), get(C, 'users/uS1/own/shop'), set(O, 'users/uS1/own/shop', { id: 'shop', d: JSON.stringify(SH), _u: 8 })]);
+  check('N19t anything else is refused (coins below zero, not a whole number or too many, a bad date, the same thing twice, using what was not bought, an unknown place, extra fields); nobody else reads or writes it', r.every(x => x.denied), r.map(x => x.st));
   // own/bests（自訂的個人最佳）：只有本人；只收 { v: 1, items: [...] }，跟 cli/lib/bests.mjs 的 customOf 一樣
   const bsM = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'bests.mjs')).href);
   const cb = (d, extra) => set(S1, 'users/uS1/own/bests', { id: 'bests', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 7, ...(extra || {}) });
