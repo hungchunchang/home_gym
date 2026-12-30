@@ -8,11 +8,11 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 (async () => {
-  const p = await open(FILE, 'add_ex', { media: true, plans: 0 }); const { ev } = p;
+  /* 不載入真的骨架模型：沒有顯示卡的電腦（GitHub）上它會自己印錯誤訊息 */
+  const p = await open(FILE, 'add_ex', { media: true, plans: 0, pre: 'window.__poseStub = { detect: () => null };' }); const { ev } = p;
   await p.size(390, 664);
   await ev(async () => {
     const q = s => document.querySelector(s), all = (s, e = document) => [...e.querySelectorAll(s)];
-    window.__poseStub = { detect: () => null };   // 不載入真的骨架模型：沒有顯示卡的電腦（GitHub）上它會自己印錯誤訊息
     Object.assign(S.settings, { camRec: false, freeCam: false, recCountdown: 0 }); await saveSettings();
     window.__pl = await commitPlanImport(validatePlan({ schema: 'workout-plan/v1', title: '週末快練', notes: '', weekOf: ymd(mondayOf(new Date())),
       exercises: [['ax_0', '測試深蹲'], ['ax_1', '測試划船'], ['ax_2', '測試棒式']].map(([id, name]) => ({ id, name, bodyParts: ['腿'], cues: [] })),

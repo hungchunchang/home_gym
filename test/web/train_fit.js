@@ -32,10 +32,10 @@ const HELP = () => {
   window.__big = async phase => { document.querySelector('#main .big-btn').click(); await __t.until(() => __it() && __it().phase === phase, 5000); await __t.sleep(phase === 'set' ? 900 : 300); await __t.frames(2); };
 };
 (async () => {
-  const p = await open(FILE, 'train_fit', { media: true, w: 390, h: 844 }), { ev } = p;
+  /* 不載入真的骨架模型：沒有顯示卡的電腦（GitHub）上它會自己印錯誤訊息。換語言會重新載入網頁，所以放在 pre */
+  const p = await open(FILE, 'train_fit', { media: true, w: 390, h: 844, pre: 'window.__poseStub = { detect: () => null };' }), { ev } = p;
   await ev(HELP);
-  await ev(async raw => { window.__poseStub = { detect: () => null };   // 不載入真的骨架模型：沒有顯示卡的電腦（GitHub）上它會自己印錯誤訊息
-    S.settings.recCountdown = 0; saveSettings(); raw.weekOf = ymd(mondayOf(new Date())); const v = validatePlan(raw); if (v.errors.length) throw new Error(v.errors.join('；'));
+  await ev(async raw => { S.settings.recCountdown = 0; saveSettings(); raw.weekOf = ymd(mondayOf(new Date())); const v = validatePlan(raw); if (v.errors.length) throw new Error(v.errors.join('；'));
     window.__pl = await commitPlanImport(v); for (const it of __pl.sessions[0].items) await __clip(it.exerciseId); }, PLAN);
   /* 每一種大小看一次；bad 是放不下的 */
   const each = async (state, shot) => { const out = {}; for (const [w, h] of SIZES) { await p.size(w, h); out[w + 'x' + h] = await ev(async () => { scrollTo(0, 0); await __t.frames(3); return __look(); }); if (shot && (w === 1024 || w === 844)) await p.shot(path.join(OUT, `${state}-${w}x${h}.png`)); } return out; };
