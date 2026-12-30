@@ -85,6 +85,7 @@ html { scrollbar-gutter: stable; }   /* 捲軸的位置一直留著：換到要�
   :root[data-fs="xl"] { --fs: 18px; }
 }
 /* 手機和窄螢幕：上面一條。左邊 ☰（點進去的頁面多一個「‹ 剛才那一頁」），中間是這一頁的名稱，右邊是帳號；選單從左邊滑出來 */
+html { overscroll-behavior-y: none; }   /* 捲到頂再往下拉：iPhone 會把整頁連上面這一條一起拉下來，露出一塊空的；關掉，那一條就固定在最上面 */
 #topbar { position: sticky; top: 0; z-index: 20; }
 .tb-in { height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; padding: 0 .35rem; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tb-l, .tb-r { display: flex; align-items: center; min-width: 0; }

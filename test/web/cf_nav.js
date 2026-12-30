@@ -172,6 +172,8 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F2 file, 1280×800', n);
   await NF.size(390, 844); n = await NF.ev(() => __nav());
   same('F3 file, 390×844: one row at the top (☰, the page name, nothing else here: no account on a plain file), 52px instead of the old 185px; the tabs wait in the closed menu, "說明" and "設定" last', n, n.bar[3] === 52 && n.titleText === '訓練計劃' && eq(n.shown.slice(-2), ['說明', '設定']) && !n.acctM && n.back === '');
+  const pull = await NF.ev(() => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorY, body: getComputedStyle(document.body).overscrollBehaviorY, pos: getComputedStyle(document.querySelector('#topbar')).position }));
+  check('F3a 390: pulling down at the top of the page does not drag the bar down with it (no overscroll on the page itself: it has to be on html, not body)', eq(pull, { html: 'none', body: 'auto', pos: 'sticky' }), pull);
   await NF.size(899, 800); n = await NF.ev(() => __nav());
   same('F3b file, 899 wide (just under the sidebar width): still the bar at the top', n, n.fs === '19px');
   await NF.size(900, 800); n = await NF.ev(() => __nav()); pinned('F3c file, 900×800 (narrowest sidebar)', n);
