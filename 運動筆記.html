@@ -3186,6 +3186,8 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .ry-m.sel { outline: 0; box-shadow: 0 0 0 3px var(--page), 0 0 0 6px #e0a63f; }
 /* 我的力量 */
 .me { display: grid; gap: 1.2rem; }
+.me-best { flex: none; align-self: stretch; width: 100%; max-width: 46rem; min-width: 0; display: grid; gap: .8rem; } .me-best > .me-head h2 { margin: 0; }   /* 紀錄頁「最佳」最上面那一段 */
+.me-src .src-s { display: inline-flex; flex-wrap: wrap; gap: .2rem .9rem; }
 .me-room { position: relative; overflow: hidden; background: linear-gradient(#f9d9a8 84%, #d98f56 84%); border-radius: 1.3rem; }
 .me-stage { position: relative; width: 100%; max-width: 40rem; margin: 0 auto; }
 .me-fig { display: block; width: 100%; }
@@ -5378,6 +5380,8 @@ en: {
 "4 級：健力比賽選手的中間；5 級：選手的前 10%。": "Level 4: middle of competitive powerlifters. Level 5: top 10% of them.",
 "深蹲和硬舉的 2、3 級是估計的；腿推的 4 級是一般人的前 10%。": "Levels 2 and 3 for squat and deadlift are estimates. Level 4 for leg press is the top 10% of the general public.",
 "跟自己第一次的紀錄比：變成兩倍是 3 級。": "Compared with your own first record: twice as much is level 3.",
+"五級的依據：": "Levels are based on: ",
+"消風的依據：": "Detraining is based on: ",
 "{parts}變壯了": "Stronger: {parts}",
 "升到第 {n} 級": "Up to level {n}",
 "設定與備份": "Settings & backup",
@@ -7888,6 +7892,8 @@ ja: {
 "4 級：健力比賽選手的中間；5 級：選手的前 10%。": "レベル4：パワーリフティング選手の真ん中。レベル5：選手の上位10%。",
 "深蹲和硬舉的 2、3 級是估計的；腿推的 4 級是一般人的前 10%。": "スクワットとデッドリフトのレベル2・3は推定です。レッグプレスのレベル4は一般の人の上位10%です。",
 "跟自己第一次的紀錄比：變成兩倍是 3 級。": "自分の最初の記録と比べます。2倍になるとレベル3です。",
+"五級的依據：": "5段階の根拠：",
+"消風的依據：": "休んだときの低下の根拠：",
 "{parts}變壯了": "{parts}がたくましくなりました",
 "升到第 {n} 級": "レベル{n}に",
 "設定與備份": "設定とバックアップ",
@@ -17942,9 +17948,16 @@ const SOURCES = {
 "hsieh2026": {"t":"Hsieh et al. 2026","url":"https://doi.org/10.1186/s13102-026-02126-5","a":"Hsieh et al.","y":2026,"ti":"Lower-extremity biomechanical differences between self-selected in-place running and 180-bpm ultra-slow jogging in middle-aged adults"},
 "zhang2026": {"t":"Zhang et al. 2026","url":"https://doi.org/10.1371/journal.pone.0363790","a":"Zhang et al.","y":2026,"ti":"Effects of step frequency during slow jogging at a constant treadmill speed on energy expenditure and substrate metabolism in overweight university students"},
 "winter2009": {"t":"Winter 2009","url":"https://doi.org/10.1002/9780470549148","a":"Winter","y":2009,"ti":"Biomechanics and Motor Control of Human Movement (4th ed.)","r":"secondary","k":"book"},
-"heinz2003": {"t":"Heinz et al. 2003","url":"https://doi.org/10.1080/10691898.2003.11910711","a":"Heinz et al.","y":2003,"ti":"Exploring Relationships in Body Dimensions"}
+"heinz2003": {"t":"Heinz et al. 2003","url":"https://doi.org/10.1080/10691898.2003.11910711","a":"Heinz et al.","y":2003,"ti":"Exploring Relationships in Body Dimensions"},
+"cooper2013": {"t":"The Cooper Institute 2013","url":"https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf","a":"The Cooper Institute","y":2013,"ti":"Physical Fitness Assessments and Norms for Adults and Law Enforcement","r":"secondary","k":"book"},
+"roitman2001": {"t":"Roitman (Ed.) 2001","url":"https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf","a":"Roitman (Ed.)","y":2001,"ti":"ACSM's Resource Manual for Guidelines for Exercise Testing and Prescription (4th ed.)","r":"secondary","k":"book"},
+"vandenhoek2024": {"t":"van den Hoek et al. 2024","url":"https://doi.org/10.1016/j.jsams.2024.07.005","a":"van den Hoek et al.","y":2024,"ti":"Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries","r":"abstract"},
+"mcmaster2013": {"t":"McMaster et al. 2013","url":"https://doi.org/10.1007/s40279-013-0031-3","a":"McMaster et al.","y":2013,"ti":"The development, retention and decay rates of strength and power in elite rugby union, rugby league and American football: A systematic review","r":"abstract"},
+"bosquet2013": {"t":"Bosquet et al. 2013","url":"https://doi.org/10.1111/sms.12047","a":"Bosquet et al.","y":2013,"ti":"Effect of training cessation on muscular performance: A meta-analysis","r":"abstract"},
+"yang2022": {"t":"Yang et al. 2022","url":"https://doi.org/10.1123/japa.2020-0493","a":"Yang et al.","y":2022,"ti":"Training session and detraining duration affect lower limb muscle strength maintenance in middle-aged and older adults: A systematic review and meta-analysis","r":"abstract"},
+"halonen2024": {"t":"Halonen et al. 2024","url":"https://doi.org/10.1111/sms.14739","a":"Halonen et al.","y":2024,"ti":"Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training","r":"abstract"}
 };
-const EXTRA = {"jog":["hsieh2026","zhang2026"],"build":["winter2009","heinz2003"]};
+const EXTRA = {"jog":["hsieh2026","zhang2026"],"build":["winter2009","heinz2003"],"levels":["cooper2013","roitman2001","vandenhoek2024"],"detrain":["mcmaster2013","bosquet2013","yang2022","halonen2024"]};
 return { MOVES, SOURCES, EXTRA, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
 })();
 /* 人物和力量：person/ 的 draw.mjs、strength.mjs 整份放進來（node person/embed.mjs），不要在這裡改 */
@@ -18161,15 +18174,6 @@ const face = (b, who = 'f') => ({ s: front(b, who, { wear: TANK }), y: b.shank +
 //   深蹲、硬舉的 2、3 級：沒有一般人的常模。3 用上面那份選手的第 10 百分位，2 是它的八成，這是自己估的
 // 改了要跑 node person/embed.mjs，寫進 運動筆記.html 的 const PERSON。
 const PARTS = ['leg', 'chest', 'back', 'arm'];
-const NORM_SRC = [
-  ['Cooper Institute 2013', 'https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf'],
-  ['Roitman 2001', 'http://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf'],
-  ['van den Hoek et al. 2024', 'https://doi.org/10.1016/j.jsams.2024.07.005'],
-  ['McMaster et al. 2013', 'https://doi.org/10.1007/s40279-013-0031-3'],
-  ['Bosquet et al. 2013', 'https://doi.org/10.1111/sms.12047'],
-  ['Yang et al. 2022', 'https://doi.org/10.1123/japa.2020-0493'],
-  ['Halonen et al. 2024', 'https://doi.org/10.1111/sms.14739'],
-];
 /* 一般人：到幾歲（含）→ [第 2 級, 第 3 級, （腿推）第 4 級]，都是體重的幾倍 */
 const PEOPLE = {
   bench: { m: [[19, 1.125, 1.34], [29, 1.06, 1.32], [39, .93, 1.12], [49, .84, 1], [59, .75, .9], [200, .68, .82]], f: [[19, .615, .77], [29, .65, .8], [39, .57, .7], [49, .52, .62], [59, .46, .55], [200, .45, .54]] },
@@ -18269,7 +18273,7 @@ function strength({ logs, infoOf, sex, birth, kgAt, today }) {
 const muscle = st => Object.fromEntries(PARTS.map(p => [p, (st[p].score - 1) / 4]));
 /** 哪些部位長大了（兩次算出來的比）：[[部位, 以前幾級, 現在幾級], …] */
 const grown = (a, b) => PARTS.filter(p => b[p].score - a[p].score > .004).map(p => [p, a[p].level, b[p].level]);
-return { WHO, bend, side, front, figure, sitting, standing, ROOM, room, face, PARTS, NORM_SRC, levelsOf, scoreOf, selfScore, max1, KEEP_DAYS, kept, strength, muscle, grown };
+return { WHO, bend, side, front, figure, sitting, standing, ROOM, room, face, PARTS, levelsOf, scoreOf, selfScore, max1, KEEP_DAYS, kept, strength, muscle, grown };
 })();
 /* 這個動作屬於哪一類標準（動作同義詞表同一列的都算；沒有的話動作頁就沒有「標準」分頁） */
 const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && STD.MOVES.find(m => m.keys.includes(k))) || null; };
@@ -20675,7 +20679,8 @@ function Help(label, ...lines) {
 function fitPanels() {
   const wide = matchMedia('(min-width: 1180px)').matches, pad = parseFloat(getComputedStyle($('#main')).paddingBottom) || 0;
   for (const p of document.querySelectorAll('.rsplit > .rpanel')) {
-    const top = p.parentElement.getBoundingClientRect().top + window.scrollY;
+    let top = p.parentElement.getBoundingClientRect().top + window.scrollY;
+    if (top > window.innerHeight * .6 && document.querySelector('.rbody > .me-best')) top = 16;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
     p.style.height = wide ? Math.max(Math.min(560, window.innerHeight - 40), window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
   }
 }
@@ -20948,6 +20953,7 @@ function viewStats(root) {
   if (!DS.logs.size && !actList().length) {
     const stu = ro && coachRoomOf(statsState.who) ? statsState.who : null;   // 教練看自己教室裡還沒有紀錄的學生：可以幫他記（D48）
     if (whoSel) addKids(root, h('div', { class: 'rtop' }, whoSel));
+    if (!ro && statsState.tab === 'best') { const me = h('div', { class: 'me-best sec' }); root.append(me); viewMe(me, true); }   // 從首頁點人物進來、還沒有紀錄：先選人物
     addKids(root, emptyState($t('還沒有訓練紀錄'), null, stu ? [B('btn-primary btn-lg', $t('幫{name}記訓練', { name: personName(stu) }), () => openCoachLog(stu, ymd(), null))]
       : ro ? null : [h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, $t('回到訓練計劃'))]));
     return () => { DS = S; };
@@ -21704,6 +21710,7 @@ function viewStats(root) {
      一列是一項，點了只有右邊那一欄換成那一次的紀錄，左邊什麼都不動。沒有另外選的話是第一列。
      「5 公里最快」那幾列是從整次活動估的，怎麼估收在每一段標題旁邊的「?」裡 */
   function drawBest() {
+    if (!ro) { const me = h('div', { class: 'me-best sec' }); body.append(me); viewMe(me, true); }   // 自己的最佳：最上面是人物和四個部位的力量（還沒有個人最佳也有：第一次要在這裡選人物、填出生年和體重）
     const { b } = bests(), actBy = new Map(actAll().map(a => [a.id, a]));
     const thisYear = today.getFullYear(), dateText = v => { const d = toDate(v); return d.getFullYear() === thisYear ? fmtDate(v) : `${fmtYMDs(d)}`; };
     const HOW = {
@@ -22453,9 +22460,11 @@ function nextText(part, o) {
   return t.kind === 'reps' ? $t('再多 {n} 下，{part}到第 {k} 級', { n: gap, ...to }) : $t('再多 {n}，{part}到第 {k} 級', { n: fmtSpan(gap), ...to });
 }
 let mePart = null;
-function viewMe(root) {
+/* 「我的力量」不是獨立的一頁，是紀錄頁「最佳」最上面那一段（使用者 12-30：「我的力量就是訓練紀錄的最佳紀錄view，不要分開的一頁」）；#/me 只是轉過去 */
+function viewMeGo() { statsState.tab = 'best'; location.replace('#/stats'); }
+function viewMe(root, inner) {
   const wrap = h('div', { class: 'me' }), whoSlot = h('div'), line = (label, hint, ctl) => h('div', { class: 'field me-f' }, h('span', null, label), ctl);
-  addKids(root, h('div', { class: 'page-head me-head' }, h('h1', null, $t('我的力量')), whoSlot), wrap);
+  addKids(root, h('div', { class: 'me-head' + (inner ? '' : ' page-head') }, h(inner ? 'h2' : 'h1', null, $t('我的力量')), whoSlot), wrap);
   const edit = () => { const m = openModal({ title: $t('人物'), body: h('div', { class: 'me-form' }, meFields(line, draw)), actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())] }); };
   function draw() {
     strNow = null;
@@ -22477,7 +22486,7 @@ function viewMe(root) {
           h('div', { class: 'me-ticks' }, scale.slice(0, 4).map((v, i) => h('span', { style: `left:${(i + 1) * 20}%` }, t.kind === 'weight' ? fmtNum(round(wFromKg(v), v < 20 ? 1 : 0)) : String(Math.ceil(v))))),
           h('div', { class: 'me-foot' }, h('p', { class: 'me-next' + (restText(mePart, o) ? ' rest' : '') }, restText(mePart, o) || nextText(mePart, o) || ''), Help($t('五級是什麼'), $t('超過三週沒練的部位會慢慢消風，再練到那個重量就長回來。'), ...(t && t.norm ? [$t('跟同年齡、同性別的人比，照體重算。'), $t('2 級：一般人的中間；3 級：一般人的前 20%。'), $t('4 級：健力比賽選手的中間；5 級：選手的前 10%。'), $t('深蹲和硬舉的 2、3 級是估計的；腿推的 4 級是一般人的前 10%。')] : [$t('跟自己第一次的紀錄比：變成兩倍是 3 級。')])))),
         h('div', { class: 'card me-list' }, parts.map(k => h('button', { type: 'button', class: 'me-row' + (k === mePart ? ' on' : ''), 'aria-pressed': String(k === mePart), onclick: () => pick(k) }, h('b', null, PART_ZH[k]), h('span', null, st[k].top ? st[k].top.name : '—'), h('span', { class: 'me-n' }, st[k].top ? topVal(st[k].top) : ''), bars(st[k].level)))),
-        h('p', { class: 'me-src small muted' }, $t('出處'), PERSON.NORM_SRC.map(([a, u]) => h('a', { href: u, target: '_blank', rel: 'noopener' }, a)))));
+        h('p', { class: 'me-src small muted' }, $t('五級的依據：'), srcShort(STD.EXTRA.levels)), h('p', { class: 'me-src small muted' }, $t('消風的依據：'), srcShort(STD.EXTRA.detrain))   /* 每個標準都附原始文獻（使用者 12-30），寫法跟「我的身材」一樣 */));
   }
   draw();
 }
@@ -22641,7 +22650,7 @@ const ROUTES = [
   [/^#\/about$/, 'about', viewAbout, $t('說明')],
   [/^#\/welcome$/, 'welcome', viewLanding, $t('HomeGym家裡健身')],
   [/^#\/settings$/, 'settings', viewSettings, $t('設定')],
-  [/^#\/me$/, 'stats', viewMe, $t('我的力量')],
+  [/^#\/me$/, 'stats', viewMeGo, $t('紀錄')],
 ];
 let viewCleanup = null;
 /* =====================================================================

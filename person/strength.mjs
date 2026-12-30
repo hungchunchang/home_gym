@@ -9,15 +9,6 @@
 //   深蹲、硬舉的 2、3 級：沒有一般人的常模。3 用上面那份選手的第 10 百分位，2 是它的八成，這是自己估的
 // 改了要跑 node person/embed.mjs，寫進 運動筆記.html 的 const PERSON。
 export const PARTS = ['leg', 'chest', 'back', 'arm'];
-export const NORM_SRC = [
-  ['Cooper Institute 2013', 'https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf'],
-  ['Roitman 2001', 'http://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf'],
-  ['van den Hoek et al. 2024', 'https://doi.org/10.1016/j.jsams.2024.07.005'],
-  ['McMaster et al. 2013', 'https://doi.org/10.1007/s40279-013-0031-3'],
-  ['Bosquet et al. 2013', 'https://doi.org/10.1111/sms.12047'],
-  ['Yang et al. 2022', 'https://doi.org/10.1123/japa.2020-0493'],
-  ['Halonen et al. 2024', 'https://doi.org/10.1111/sms.14739'],
-];
 /* 一般人：到幾歲（含）→ [第 2 級, 第 3 級, （腿推）第 4 級]，都是體重的幾倍 */
 const PEOPLE = {
   bench: { m: [[19, 1.125, 1.34], [29, 1.06, 1.32], [39, .93, 1.12], [49, .84, 1], [59, .75, .9], [200, .68, .82]], f: [[19, .615, .77], [29, .65, .8], [39, .57, .7], [49, .52, .62], [59, .46, .55], [200, .45, .54]] },

@@ -79,7 +79,7 @@ const TOOLS = () => {
   /* 畫面上每一塊在哪裡（整頁的座標） */
   window.__geom = sel => JSON.stringify([...document.querySelectorAll(sel)].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top + scrollY), Math.round(b.width), Math.round(b.height)]; }));
   window.__panelInfo = () => { const pn = document.querySelector('.rsplit > .rpanel'), first = document.querySelector('.rmain > :first-child').getBoundingClientRect(), a = pn.getBoundingClientRect(), sc = pn.querySelector('.rpanel-scroll');
-    return { top: Math.round(a.top - first.top), bottom: Math.round(innerHeight - a.bottom), oy: getComputedStyle(sc).overflowY, fixed: pn.style.height, cols: getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length }; };
+    return { top: Math.round(a.top - first.top), bottom: Math.round(innerHeight - (document.querySelector('.rbody > .me-best') ? 16 + a.height : a.bottom)),   /* 「最佳」上面有「我的力量」：捲下來黏在最上面（top 1rem）的時候到不到底 */ oy: getComputedStyle(sc).overflowY, fixed: pn.style.height, cols: getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length }; };
 };
 
 (async () => {

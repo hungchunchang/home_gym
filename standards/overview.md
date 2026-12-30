@@ -1084,6 +1084,8 @@
 
 - 超慢跑的目標步頻：一分鐘 180 步（[Hsieh et al. 2026](https://doi.org/10.1186/s13102-026-02126-5)：原地超慢跑就是跟著每分鐘 180 下的節拍跑；實際跑出平均 178 步／分，髖、膝、踝每一步受到的垂直壓力比照自己速度的原地跑小 6–17%；[Zhang et al. 2026](https://doi.org/10.1371/journal.pone.0363790)：比 162、180、198 步／分：180 的脂肪氧化比 162 多約 26%，心跳和吃力程度比 198 低）
 - 用身高估大腿、小腿、上身、肩寬（[Winter 2009](https://doi.org/10.1002/9780470549148)（只讀到別人的整理）：各段長度占身高的比例：大腿 0.245、小腿 0.246、肩到髖 0.288；[Heinz et al. 2003](https://doi.org/10.1080/10691898.2003.11910711)：肩寬（兩邊肩峰之間）平均女 36.5、男 41.2 公分；占身高的比例是用論文附的資料算的）
+- 力量五級：推估最大重量除以體重，跟同年齡、同性別的人比（[The Cooper Institute 2013](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf)（只讀到別人的整理）：臥推第 2、3 級：一般人第 50、80 百分位；[Roitman (Ed.) 2001](https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf)（只讀到別人的整理）：腿推第 2、3、4 級：一般人第 40 和 60 百分位的中間、第 80、第 90 百分位；沒有第 5 級；[van den Hoek et al. 2024](https://doi.org/10.1016/j.jsams.2024.07.005)（只讀摘要）：第 4、5 級：健力選手第 50、90 百分位；深蹲和硬舉沒有一般人的常模，第 3 級借用選手第 10 百分位，第 2 級是它的八成（自己定的））
+- 停練會消風：整個部位超過 3 週沒練才開始掉，之後每週剩 96.3%，不低於自己第一次的紀錄（[McMaster et al. 2013](https://doi.org/10.1007/s40279-013-0031-3)（只讀摘要）：停練 3 週以內力量維持得住，之後掉得變快；平均停 7.2 週掉 14.5%。每週 96.3% 是用這兩個數字推的，不是論文裡的公式；[Bosquet et al. 2013](https://doi.org/10.1111/sms.12047)（只讀摘要）：停越久掉越多；65 歲以上掉得比較多（摘要沒有數字，這裡沒有照年齡另外算）；[Yang et al. 2022](https://doi.org/10.1123/japa.2020-0493)（只讀摘要）：停練後的力量仍然比訓練前高；[Halonen et al. 2024](https://doi.org/10.1111/sms.14739)（只讀摘要）：停 10 週掉的，重新訓練的前 5 週很快長回來）
 
 ## 出處
 
@@ -1175,3 +1177,10 @@
 - Zhang et al. 2026. [Effects of step frequency during slow jogging at a constant treadmill speed on energy expenditure and substrate metabolism in overweight university students](https://doi.org/10.1371/journal.pone.0363790)。32 位體重過重的大學生，跑步機時速 5 公里，三種步頻各跑 10 分鐘（隨機交叉）。全文。
 - Winter 2009. [Biomechanics and Motor Control of Human Movement (4th ed.)](https://doi.org/10.1002/9780470549148)〔書〕。生物力學教科書；各段長度占身高的比例是書裡引用 Drillis & Contini 1966 的圖，沒有讀原書。只讀到別人的整理。
 - Heinz et al. 2003. [Exploring Relationships in Body Dimensions](https://doi.org/10.1080/10691898.2003.11910711)。507 位常運動的成人（247 男、260 女）量了 21 個身體尺寸，整份資料附在論文後面。全文。
+- The Cooper Institute 2013. [Physical Fitness Assessments and Norms for Adults and Law Enforcement](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf)〔書〕。臥推最大重量除以體重的常模，分性別、每十歲一組；沒有讀原書，連結是 ACE 轉載的評估表。只讀到別人的整理。
+- Roitman (Ed.) 2001. [ACSM's Resource Manual for Guidelines for Exercise Testing and Prescription (4th ed.)](https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf)〔書〕。腿推最大重量除以體重的常模，分性別和年齡；沒有讀原書，連結是一份運動生理學實驗講義轉載的表。只讀到別人的整理。
+- van den Hoek et al. 2024. [Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries](https://doi.org/10.1016/j.jsams.2024.07.005)。不穿裝備、有藥檢的健力比賽 809,986 筆成績，照性別、年齡層、量級列出深蹲、臥推、硬舉第 10 到 90 百分位。只讀摘要。
+- McMaster et al. 2013. [The development, retention and decay rates of strength and power in elite rugby union, rugby league and American football: A systematic review](https://doi.org/10.1007/s40279-013-0031-3)。27 篇、1,015 位橄欖球和美式足球選手的系統性回顧。只讀摘要。
+- Bosquet et al. 2013. [Effect of training cessation on muscular performance: A meta-analysis](https://doi.org/10.1111/sms.12047)。103 篇研究的統合分析。只讀摘要。
+- Yang et al. 2022. [Training session and detraining duration affect lower limb muscle strength maintenance in middle-aged and older adults: A systematic review and meta-analysis](https://doi.org/10.1123/japa.2020-0493)。15 篇隨機對照試驗、383 位中高齡者的統合分析。只讀摘要。
+- Halonen et al. 2024. [Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training](https://doi.org/10.1111/sms.14739)。隨機對照試驗，42 位沒有訓練經驗的成人：練 10 週、停 10 週、再練 10 週。只讀摘要。

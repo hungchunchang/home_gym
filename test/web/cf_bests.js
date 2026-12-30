@@ -127,8 +127,8 @@ const TOOLS = () => {
   let e0 = await E.ev(async () => { await __stats({ tab: 'best' }); return { empty: (document.querySelector('#main .empty h2') || {}).textContent || null, tabs: document.querySelectorAll('.rtab').length }; });
   await E.ev(async (logs, exs) => { await __seed({ exercises: exs, logs }); }, [LOGS[3]], EXS);
   let e1 = await E.ev(async () => { await __stats({ tab: 'best' }); const b = __best(); return { ...b, body: [...document.querySelector('.rbody').children].map(c => c.className), text: document.querySelector('.rbody').textContent.trim() }; });
-  check('B1 a device with no records keeps the page\'s own empty state; with only an unfinished workout the tab says there are no bests yet, in one short line and nothing else',
-    e0.empty === '還沒有訓練紀錄' && e0.tabs === 0 && e1.on === '最佳' && e1.title === '還沒有個人最佳' && e1.groups.length === 0 && e1.panel === null && same(e1.body, ['rbig']) && e1.text === '還沒有個人最佳', { e0, e1: { title: e1.title, body: e1.body, text: e1.text, groups: e1.groups.length } });
+  check('B1 a device with no records keeps the page\'s own empty state; with only an unfinished workout the tab says there are no bests yet, in one short line under 我的力量 and nothing else',
+    e0.empty === '還沒有訓練紀錄' && e0.tabs === 0 && e1.on === '最佳' && e1.title === '還沒有個人最佳' && e1.groups.length === 0 && e1.panel === null && same(e1.body, ['me-best sec', 'rbig']) && e1.text.endsWith('還沒有個人最佳')   /* 上面多了「我的力量」那一段 */, { e0, e1: { title: e1.title, body: e1.body, text: e1.text, groups: e1.groups.length } });
 
   // ---------- B2 第六個標籤，排在肌群後面 ----------
   await L.ev(async (d) => { await __seed(d); }, { exercises: EXS, logs: LOGS, activities: ACTS });
@@ -180,7 +180,7 @@ const TOOLS = () => {
   check('B5c a timed exercise shows seconds, and the star is on the longest hold', p7.h2 === '45 秒' && same(p7.sets.map(s => [s.t, s.star]), [['第 1 組|30 秒|', false], ['第 2 組|45 秒|', true]]) && same(p7.secs, ['這一次的每一組']), p7);
   const g1 = await L.ev(async () => { const out = []; for (const k of ['a:cycling:mostClimb', 's:bx-march', 'a:walking:longestTime', 'a:running:longestDistance']) { await __row(k); out.push(__geom()); } return out; });
   check('B5d switching rows moves nothing: tabs, heading, every section and row, the panel\'s place and size and the page height are identical after each pick', g1.every(g => g === g0), { g0, diff: g1.map(g => g === g0) });
-  const fixed = await L.ev(() => { const p = document.querySelector('.rsplit > .rpanel'), r = p.getBoundingClientRect(); return { sticky: getComputedStyle(p).position, bottomGap: Math.round(innerHeight - r.bottom), scroll: getComputedStyle(p.querySelector('.rpanel-scroll')).overflowY, cols: getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length }; });
+  const fixed = await L.ev(async () => { const p = document.querySelector('.rsplit > .rpanel'); document.querySelector('.rsplit').scrollIntoView({ block: 'start' }); await __t.frames(2);   /* 上面多了「我的力量」那一段：先捲到個人最佳再量 */ const r = p.getBoundingClientRect(); scrollTo(0, 0); return { sticky: getComputedStyle(p).position, bottomGap: Math.round(innerHeight - r.bottom), scroll: getComputedStyle(p.querySelector('.rpanel-scroll')).overflowY, cols: getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length }; });
   check('B5e two columns; the panel is fixed to the bottom of the window and scrolls inside', fixed.cols === 2 && fixed.sticky === 'sticky' && fixed.scroll === 'auto' && fixed.bottomGap >= 15 && fixed.bottomGap <= 100, fixed);
 
   // ---------- B6 「?」：怎麼估的收在這裡，畫面上沒有說明句 ----------

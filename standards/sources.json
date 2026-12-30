@@ -710,5 +710,63 @@
   "url": "https://doi.org/10.1080/10691898.2003.11910711",
   "read": "full",
   "about": "507 位常運動的成人（247 男、260 女）量了 21 個身體尺寸，整份資料附在論文後面"
+ },
+ "cooper2013": {
+  "authors": "The Cooper Institute",
+  "year": 2013,
+  "title": "Physical Fitness Assessments and Norms for Adults and Law Enforcement",
+  "url": "https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf",
+  "read": "secondary",
+  "about": "臥推最大重量除以體重的常模，分性別、每十歲一組；沒有讀原書，連結是 ACE 轉載的評估表",
+  "kind": "book"
+ },
+ "roitman2001": {
+  "authors": "Roitman (Ed.)",
+  "year": 2001,
+  "title": "ACSM's Resource Manual for Guidelines for Exercise Testing and Prescription (4th ed.)",
+  "url": "https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf",
+  "read": "secondary",
+  "about": "腿推最大重量除以體重的常模，分性別和年齡；沒有讀原書，連結是一份運動生理學實驗講義轉載的表",
+  "kind": "book"
+ },
+ "vandenhoek2024": {
+  "authors": "van den Hoek et al.",
+  "year": 2024,
+  "title": "Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries",
+  "url": "https://doi.org/10.1016/j.jsams.2024.07.005",
+  "read": "abstract",
+  "about": "不穿裝備、有藥檢的健力比賽 809,986 筆成績，照性別、年齡層、量級列出深蹲、臥推、硬舉第 10 到 90 百分位"
+ },
+ "mcmaster2013": {
+  "authors": "McMaster et al.",
+  "year": 2013,
+  "title": "The development, retention and decay rates of strength and power in elite rugby union, rugby league and American football: A systematic review",
+  "url": "https://doi.org/10.1007/s40279-013-0031-3",
+  "read": "abstract",
+  "about": "27 篇、1,015 位橄欖球和美式足球選手的系統性回顧"
+ },
+ "bosquet2013": {
+  "authors": "Bosquet et al.",
+  "year": 2013,
+  "title": "Effect of training cessation on muscular performance: A meta-analysis",
+  "url": "https://doi.org/10.1111/sms.12047",
+  "read": "abstract",
+  "about": "103 篇研究的統合分析"
+ },
+ "yang2022": {
+  "authors": "Yang et al.",
+  "year": 2022,
+  "title": "Training session and detraining duration affect lower limb muscle strength maintenance in middle-aged and older adults: A systematic review and meta-analysis",
+  "url": "https://doi.org/10.1123/japa.2020-0493",
+  "read": "abstract",
+  "about": "15 篇隨機對照試驗、383 位中高齡者的統合分析"
+ },
+ "halonen2024": {
+  "authors": "Halonen et al.",
+  "year": 2024,
+  "title": "Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training",
+  "url": "https://doi.org/10.1111/sms.14739",
+  "read": "abstract",
+  "about": "隨機對照試驗，42 位沒有訓練經驗的成人：練 10 週、停 10 週、再練 10 週"
  }
 }
