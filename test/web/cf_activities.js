@@ -373,11 +373,11 @@ const TOOLS = () => {
     await __t.go('#/settings'); const line = [...document.querySelectorAll('#main p')].map(p => p.textContent).find(t => t.startsWith('目前有：'));
     return { err, r, acts: S.activities.size, db: (await DB.all('activities')).length, plans: S.plans.size, logs: S.logs.size, line }; });
   check('T10c a backup made before activities existed still restores, and leaves the activities on this device alone; settings count them', bk.err === null && bk.r.activities === 0 && bk.r.plans === 3 && bk.acts === 3 && bk.db === 3 && /訓練紀錄 \d+ 筆、其他運動 3 筆、影片 1 段/.test(bk.line), bk);
-  const fold = await L.ev(async () => { await __t.go('#/settings'); await __t.click('選擇資料夾'); await __t.until(() => __toasts.includes('影片改存在資料夾了'), 10000); await vdirSave();
+  const fold = await L.ev(async () => { await __t.sec('folder'); await __t.click('選擇資料夾'); await __t.until(() => __toasts.includes('影片改存在資料夾了'), 10000); await vdirSave();
     let data = null; try { const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('ACT'); data = JSON.parse(await (await (await root.getFileHandle(FS_DATA)).getFile()).text()); } catch (e) { data = { err: String(e) }; }
     return { state: vdir.state, acts: (data.activities || []).map(a => a.id).sort(), logs: (data.logs || []).length, err: data.err || null }; });
   check('T10d with a video folder chosen, the copy of the records kept in the folder includes the activities', fold.state === 'ok' && same(fold.acts, three.map(a => a.id).sort()) && fold.logs >= 4, fold);
-  const clr = await L.ev(async () => { await __t.go('#/settings'); await __t.click('清除全部資料…'); await __t.until(() => __t.modal()); const m = __t.modal(), msg = m.querySelector('.modal-msg').textContent; m.querySelector('input').value = '全部刪除'; await __t.click('永久刪除', m); await __t.until(() => __toasts.includes('已清除全部資料'), 10000);
+  const clr = await L.ev(async () => { await __t.sec('wipe'); await __t.click('清除全部資料…'); await __t.until(() => __t.modal()); const m = __t.modal(), msg = m.querySelector('.modal-msg').textContent; m.querySelector('input').value = '全部刪除'; await __t.click('永久刪除', m); await __t.until(() => __toasts.includes('已清除全部資料'), 10000);
     return { msg, acts: S.activities.size, db: (await DB.all('activities')).length, logs: (await DB.all('logs')).length, toast: __toasts.includes('已清除全部資料') }; });
   check('T10e "clear all data" says how many activities will go and clears them with everything else', /3 筆其他運動、/.test(clr.msg) && clr.acts === 0 && clr.db === 0 && clr.toast, clr);
 

@@ -1,5 +1,5 @@
 // 回到上一步：訓練中不小心按了「做完這一組」「結束這個動作」「下一個動作」「跳過」「完成今天的訓練」，都可以回到按之前的樣子；
-// 做完的那一組拿掉、時間和鏡頭數到的下數接著算；中間改過的東西不會不見；離開過再回來也退得回去；大按鈕連點兩下只算一下。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
+// 做完的那一組拿掉、時間和鏡頭數到的下數接著算；中間改過的東西不會不見；離開過再回來也退得回去；在外面收掉的也救得回來；大按鈕連點兩下只算一下。偵測身體的點用假的（__poseStub），相機是 Chrome 假的那一組。
 //   node test/web/step_back.js      SITE_DIR（沒給就自己準備一份）  OUT_DIR=截圖放哪裡  SHOTS=1 三種寬度都截圖，L=en、L=ja 換語言（只為了截圖：檢查看的是中文的字）
 const path = require('path');
 const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
@@ -151,7 +151,33 @@ const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
     const good = a => eq(a.map(x => x.phase), ['set', 'rest', 'wrap', 'ready', 'set', 'rest']) && eq(a.map(x => x.n), [0, 1, 1, 1, 0, 1]) && a.every(x => x.hit && x.over === 0) && [2, 3, 5].every(i => Math.abs(a[i].box[0] - a[1].box[0]) <= 1 && Math.abs(a[i].box[1] - a[1].box[1]) <= 1 && a[i].box[2] === a[1].box[2]) && a[1].box[0] < 50 && a[1].box[1] < 20;
     check('B19 phone and laptop: on every page (rest, "做完了", the next exercise, the rest of 直接開始) the button is in the same spot in the top left corner; during a set that corner is empty', good(o[390]) && good(o[1280]), o);
   }
-  check('B20 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
+  // ---------- 7. 在外面收掉（訓練計劃最上面那一條）：按錯了也回得去（第十七輪的新手：一組做到一半，按了就整次不見） ----------
+  const out = () => ev(async () => { location.hash = '#/'; await __t.until(() => document.querySelector('.home > .banner .btn-line'), 4000); await __t.frames(2); const b = document.querySelector('.home > .banner .btn-line'), t = b.textContent.trim(); b.click(); return t; });
+  await start(0);
+  await ev(async () => { await __big(); __it().setStartedAt -= 20000; await __big(); __it().sets[0].reps = 7; });
+  r = [await out()];
+  r.push(await ev(async () => { await __t.until(() => document.querySelector('.fin-back .tr-back1'), 4000); const a = __st(), b = await __back(); await __t.sleep(200); const d = await DB.get('logs', __id); return { a, b, reps: __it().sets[0].reps, db: [d.status, d.items[0].phase, d.items[0].sets.length] }; }));
+  check('B20 ended from the notice on the training plan by mistake, one set done: the finish page has "回到上一步" too; back to the same rest, open again and saved so, the set and its number stay', r[0] === '不做了，直接結束' && r[1].a.status === 'done' && r[1].a.back === 1 && r[1].b.status === 'active' && r[1].b.phase === 'rest' && r[1].b.train && eq(r[1].b.sets, [1, 0]) && r[1].reps === 7 && eq(r[1].db, ['active', 'rest', 1]), r);
+  await ev(async () => { await endLog(__log(), nowISO()); location.hash = '#/'; await __t.sleep(200); });
+  await start(0);
+  await ev(async () => { await __big(); __it().setStartedAt -= 20000; __it().note = '膝蓋有點緊'; await persist('logs', __log()); });
+  r = [await out()];
+  r.push(await ev(async () => { const q = s => document.querySelector(s); await __t.until(() => q('.home > .ban-gone'), 4000); await __t.sleep(200); const gone = [S.logs.has(__id), !!(await DB.get('logs', __id)), !!q('.home > .banner:not(.ban-gone)')], text = q('.home > .ban-gone').textContent; route(); await __t.sleep(100); const stays = !!q('.home > .ban-gone'); q('.home > .ban-gone .btn').click(); await __t.until(() => q('.home > .banner:not(.ban-gone)'), 4000); await __t.sleep(200);
+    const d = await DB.get('logs', __id), kept = [d.status, d.items[0].phase, d.items[0].note]; document.querySelector('.home > .banner .btn-primary').click(); await __t.until(() => document.querySelector('#main .do-timer'), 4000); await __t.frames(2); return { gone, text, stays, kept, st: __st() }; }));
+  check('B21 the same in the middle of the first set: nothing is left of the workout, but the notice itself turns into "已取消這次訓練｜復原" (it stays while you are on the page) and "復原" brings the workout back as it was; "繼續訓練" opens the set with its clock going on', r[0] === '不做了，直接結束' && eq(r[1].gone, [false, false, false]) && r[1].text === '已取消這次訓練復原' && r[1].stays && eq(r[1].kept, ['active', 'set', '膝蓋有點緊']) && r[1].st.phase === 'set' && /^0:2\d$/.test(r[1].st.timer), r);
+  await ev(async () => { await __big(); await endLog(__log(), nowISO()); location.hash = '#/'; await __t.sleep(200); startFree(); await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2); __id = [...S.logs.values()].find(l => l.status === 'active' && l.free).id; await __big(); });
+  r = [await out()];
+  r.push(await ev(async () => { await __t.until(() => document.querySelector('.fin-back .tr-back1'), 4000); const a = __st(), pl = __it().planned, b = await __back(); return [a, pl, b, !!__it().planned]; }));
+  check('B22 直接開始, ended from the notice by mistake: back to the rest, and the training can go on', r[0] === '結束這次訓練' && r[1][0].status === 'done' && r[1][0].back === 1 && r[1][1] === null && r[1][2].status === 'active' && r[1][2].phase === 'rest' && r[1][3], r);
+  r = await ev(async () => { const it = __it(), n = S.videos.size, sets = it.sets.length; Object.assign(it, { exerciseId: 'sb_sq', name: '深蹲', bodyParts: ['腿'] }); delete it.unnamed;
+    document.querySelector('#main .big-btn.dark').click(); await __t.until(() => __it().phase === 'set', 3000); await __t.sleep(700); document.querySelector('#main .tr-ctl .btn').click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);
+    const bs = [...__t.modal().querySelectorAll('.fr-stop .btn')], btn = bs.map(b => b.textContent.trim()), w = bs.map(b => Math.round(b.getBoundingClientRect().width)); bs[1].click(); await __t.until(() => __log().cursor === 1, 6000); await __t.sleep(300);
+    const a = __st(); await __t.click('按錯了，取消這一組', document.querySelector('#main')); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(2); return { btn, w, sets, a, b: __st(), vids: S.videos.size - n }; });
+  check('B22b they pressed "再做一組" and then want another exercise: "全部動作" offers "結束今天的訓練｜這一組不算，換下一個動作" (the same width); that set is dropped and the next exercise starts; "按錯了，取消這一組" there goes back to the rest of the one before',
+    eq(r.btn, ['結束今天的訓練', '這一組不算，換下一個動作']) && Math.abs(r.w[0] - r.w[1]) <= 1 && r.sets === 1 && r.a.cursor === 1 && r.a.phase === 'set' && eq(r.a.sets, [1, 0]) && eq(r.a.done, [true, false]) && r.b.cursor === 0 && r.b.phase === 'rest' && r.b.sets[0] === 1 && r.vids === 0, r);
+  r = await ev(async () => { await endLog(__log(), nowISO()); await __t.go('#/'); await __t.go('#/train/' + __id); await __t.frames(3); return document.querySelectorAll('.fin-back').length; });
+  check('B23 opening a finished workout later has no "回到上一步"', r === 0, r);
+  check('B24 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await p.close();
   process.exit(fail ? 1 : 0);

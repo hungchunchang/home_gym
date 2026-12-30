@@ -28,7 +28,7 @@ const HELP = () => {
 
   await A.ev(() => __signIn('st1', 'st@example.com', '小安'));
   r = await A.ev(async () => { await __t.go('#/about'); await __t.go('#/settings'); await __t.quiet(); await __t.sleep(400); await __t.quiet(); return __row(); });
-  check('T2 signed in: 「手錶與其他 App」 has 「iPhone 健康 App」 with 「設定」', r && r.h2 === '手錶與其他 App' && r.label === 'iPhone 健康 App' && r.hint === '步數（含小米手環）' && JSON.stringify(r.btn) === '["設定"]', r);
+  check('T2 signed in: 「手錶與其他 App」 has a row for steps from the iPhone Health app with 「設定」', r && r.h2 === '手錶與其他 App' && r.label === '步數' && r.hint === '從 iPhone 健康 App 進來（含小米手環）' && JSON.stringify(r.btn) === '["設定"]', r);
 
   r = await A.ev(async () => {
     window.__copied = null; copyText = async t => { window.__copied = t; return true; };

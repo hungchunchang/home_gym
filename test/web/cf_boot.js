@@ -124,7 +124,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await B2.close();
 
   // ---------- T7 開網頁的時候連不上、上次有登入：畫面照上次的樣子留著 ----------
-  await A.ev(() => { __t.find('用 Google 帳號登入').click(); }); await landed(A); await help(A);
+  await A.ev(async () => { await __t.sec('acct'); __t.find('用 Google 帳號登入').click(); }); await landed(A); await help(A);
   // 準備一個看得到別人的教室：另一個人直接叫雲端（不經過網頁）
   await A.ev(async () => { await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   const rid = await A.ev(() => cloud.rooms[0].id), bao = await be.as('b1', 'bao@example.com', '阿寶');
@@ -137,7 +137,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await A.reload('#/rooms/' + rid); await A.ev(HELP0); await A.ev(HELP); await sleep(2500);
   f = await first(A); let off = await A.ev(() => ({ ...__now(), dis: [...document.querySelectorAll('#main button:not(.fam-main), #main input')].every(b => b.disabled) }));
   await A.shot(path.join(OUT, 'cf-offline-rooms-1728.png'));
-  const offSet = await A.ev(async id => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('button, input')].every(b => b.disabled) }; await __t.go('#/rooms/' + id, 400); return out; }, rid);
+  const offSet = await A.ev(async id => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('.set-b button, .set-b input')].every(b => b.disabled) }; await __t.go('#/rooms/' + id, 400); return out; }, rid);
   check('T7 offline when the page opens, having been signed in before: the page stays as it was last time (my name on the button, the classroom and its cards), nothing can be pressed, nothing turns into an error or moves',
     j1.status === 200 && online.cards === 2 && online.state === 'in' && f.state === 'loading' && f.chip === '小安' && f.cards === 2 && off.state === 'loading' && off.down === true && off.chip === '小安' && off.chipDis === true && off.cards === 2 && off.dis
     && off.h === online.h && off.tabs === online.tabs && off.roomTop === online.roomTop && off.mainTop === online.mainTop && /an@example\.com/.test(offSet.card) && /連線中…/.test(offSet.card) && offSet.dis, { j1: j1.status, online, f, off, offSet });

@@ -159,7 +159,8 @@ const PLAN = { schema: 'workout-plan/v1', title: '自動計次測試', notes: ''
   r = await ev(async () => { window.__tall = true; const n = __gums.length; document.querySelector('#main .ac-flip').click(); await __t.until(() => __gums.length > n && document.querySelector('#main .ac-view.tall'), 8000); await __t.sleep(200); return __tr(); });
   check('P4 an upright camera picture (phone standing up): the frame turns upright (3:4) and shows the whole picture (no cropping); front camera mirrored again', r.tall && r.stage && r.stage[1] > r.stage[0] && !r.back && r.over === 0, r);
   await p.shot(path.join(OUT, 'auto-tall-1728.png'));
-  r = await ev(async () => { window.__tall = false; const n = __gums.length; document.querySelector('#main .ac-flip').click(); await __t.until(() => __gums.length > n && document.querySelector('#main .ac-view') && !document.querySelector('#main .ac-view.tall') && document.querySelector('#main .ac-cam video').videoWidth, 8000); return __tr(); });
+  r = await ev(async () => { window.__tall = false; const n = __gums.length; document.querySelector('#main .ac-flip').click(); await __t.until(() => __gums.length > n && document.querySelector('#main .ac-view') && !document.querySelector('#main .ac-view.tall') && document.querySelector('#main .ac-cam video').videoWidth
+    && (b => b.width > b.height)(document.querySelector('#main .tr-media .vp-stage').getBoundingClientRect()), 8000); return __tr(); });   // 影片的大小先知道，框要等 loadedmetadata 才跟著變：等框真的變回橫的
   check('P5 back to a landscape picture: the frame is 16:9 again', !r.tall && r.stage && r.stage[0] > r.stage[1], r);
   r = await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click();
     await __t.until(() => document.querySelector('#main .sw-rec.live') && document.querySelector('#main .ac-cam video').videoWidth, 8000); window.__pose = __body('squat', 170); await __t.until(() => window.__calls > 2, 4000); await __t.sleep(200); return __tr(); });

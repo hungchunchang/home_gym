@@ -188,7 +188,7 @@ const HELP = () => {
   check('P1 "換下一個動作": exercise 2 starts set 1 at once, unknown again (未辨識的動作 1 inside)', r.cursor === 1 && !r.top && r.phase === 'set' && r.unnamed === 1 && r.kicker === '第 2 個動作', r);
   r = await ev(async () => { const m = await __menu(); __t.modal().querySelector('.modal-x').click(); await __t.frames(2); return { m, first: __log().items[0].name, ...__tr() }; });
   check('P1b "全部動作" lists what was done and the exercise being done now as "第 2 個動作" (not "未辨識的動作 1", no "0 組 × 0 下") with a "選動作" button; closing it leaves the set running and unnamed',
-    JSON.stringify(r.m.rows.map(x => [x[0], x[1], x[3]])) === JSON.stringify([['1. ' + r.first, null, ''], ['第 2 個動作', '現在在這裡', '選動作']]) && /^做了 4 組/.test(r.m.rows[0][2]) && r.m.rows[1][2] === null && !/未辨識|0 組/.test(r.m.all) && r.phase === 'set' && r.unnamed === 1, r);
+    JSON.stringify(r.m.rows.map(x => [x[0], x[1], x[3]])) === JSON.stringify([['1. ' + r.first, null, ''], ['第 2 個動作', '現在在這裡', '選動作']]) && /^做了 4 組/.test(r.m.rows[0][2]) && r.m.rows[1][2] === null && !/未辨識|0 組|換下一個動作/.test(r.m.all) && r.phase === 'set' && r.unnamed === 1, r);
   r = await ev(async () => {
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
     const menu = (await __menu()).rows; __t.modal().querySelector('.modal-x').click(); await __t.frames(2);
@@ -215,13 +215,16 @@ const HELP = () => {
   // ---------- 5. 結束 ----------
   r = await ev(async () => {
     window.__pose = null; document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000);
-    await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 2 && document.querySelector('#main .sw-rec.live'), 6000); await __t.sleep(1200);
+    await __menu(); const foot = [...__t.modal().querySelectorAll('.fr-stop .btn')].map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top)]);   // 這次從「全部動作」換
+    await __t.click('換下一個動作', __t.modal()); await __t.until(() => __log().cursor === 2 && document.querySelector('#main .sw-rec.live'), 6000); const closed = !__t.modal(); await __t.sleep(1200);
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {});
     const l = __log(), nv = S.videos.size; await __end(); await __t.until(() => __t.modal(), 3000).catch(() => {}); const m = __t.modal(), asked = m ? (m.querySelector('.modal-head h2') || {}).textContent : null;
     if (m) await __t.click('取消', m);
     await __t.until(() => l.status === 'done' && document.querySelector('#main .page-head'), 4000); await __t.frames(2);
-    return { asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
+    return { foot, closed, asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
   });
+  check('P5 on the rest screen "全部動作" also has "換下一個動作" (beside "結束今天的訓練", the same width, one row): it closes the list and starts exercise 3; people looking for the next exercise open this list first',
+    JSON.stringify(r.foot.map(x => x[0])) === JSON.stringify(['結束今天的訓練', '換下一個動作']) && Math.abs(r.foot[0][1] - r.foot[1][1]) <= 1 && r.foot[0][2] === r.foot[1][2] && r.closed && r.n === 3, r);
   check('E1 "結束這次訓練" with the last exercise unnamed and recorded asks once which exercise it was; cancelling still saves the record without a plan: 3 exercises (the third unnamed for renaming later, its recording not kept), planned is null, finish page shown',
     r.asked === '剛剛做的是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
 
@@ -240,6 +243,7 @@ const HELP = () => {
       items: [{ ...freeItem({ items: [] }), exerciseId: ex.id, name: exName(ex.id), unnamed: false, phase: 'rest', startedAt: new Date(t0 - 10 * 60000).toISOString(), sets: Array.from({ length: n }, (_, k) => set(t0 - (n - 1 - k) * 60000)) }] }; S.logs.set(id, l); return [l, exName(ex.id)]; };
     const banner = async () => { homeSel.date = ymd(); await __t.go('#/settings'); await __t.go('#/'); await __t.frames(3); const b = document.querySelector('#main .banner'); return b ? { t: b.querySelector('strong').textContent, s: b.querySelector('strong').nextSibling.textContent, btns: [...b.querySelectorAll('.btn')].map(x => x.textContent.trim()) } : null; };
     const o = {}; let [a, nm] = mk('idle-a', 1 * H, 2); o.nm = nm; o.near = await banner(); o.nearSt = a.status;
+    a.items[0].unnamed = 1; o.noname = (await banner()).s; a.items[0].unnamed = false;
     a.pausedAt = null; a.startedAt = new Date(Date.now() - 5 * H).toISOString(); a.items[0].startedAt = a.startedAt; a.items[0].sets.forEach((x, k) => { x.endedAt = new Date(Date.now() - 4 * H + k * 60000).toISOString(); }); o.wantEnd = a.items[0].sets[1].endedAt;
     a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「等一下繼續」：還留著
     a.pausedAt = null; o.gone = await banner(); o.a = [a.status, a.endedAt === o.wantEnd, a.items.length, a.items[0].sets.length, a.items[0].planned];
@@ -247,8 +251,8 @@ const HELP = () => {
     o.b = [b.status, __log().id !== b.id, __log().date === ymd()]; const id = __log().id; await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); o.clean = !S.logs.has(id);
     for (const x of ['idle-a', 'idle-b']) S.logs.delete(x); return o;
   });
-  check('E2b an unfinished "直接開始" on the home page: "有一次訓練還沒結束", the day and what was done so far, 結束這次訓練｜繼續訓練',
-    r.nearSt === 'active' && r.near && r.near.t === '有一次訓練還沒結束' && r.near.s.endsWith('　' + r.nm + ' 2 組') && JSON.stringify(r.near.btns) === JSON.stringify(['結束這次訓練', '繼續訓練']), r);
+  check('E2b an unfinished "直接開始" on the home page: "有一次訓練還沒結束", the day and what was done so far (an exercise without a name: "第 1 個動作 2 組", as on the training screen), 結束這次訓練｜繼續訓練',
+    r.nearSt === 'active' && r.noname.endsWith('　第 1 個動作 2 組') && r.near && r.near.t === '有一次訓練還沒結束' && r.near.s.endsWith('　' + r.nm + ' 2 組') && JSON.stringify(r.near.btns) === JSON.stringify(['結束這次訓練', '繼續訓練']), r);
   check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
   check('E2d 直接開始 the next day starts a new record of today instead of adding to yesterday\'s', JSON.stringify(r.b) === '["done",true,true]' && r.clean, r);
 

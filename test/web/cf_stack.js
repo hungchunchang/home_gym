@@ -114,6 +114,16 @@ const SEED = async () => {
   check('S1b with a stack selected the panel is that session: its name, 09:30 – 10:18・N 個動作・K 組, the plan name, then one row per exercise',
     v.panel.h2 === D.s0 && v.panel.sub[0] === `09:30 – 10:18・${D.n0} 個動作・${D.sets0} 組` && v.panel.sub[1] === D.plan && same(v.panel.rows, D.names0), v.panel);
 
+  /* ---------- S1c 練完那一頁按「看紀錄」：選好剛剛做完的那一次，不是今天最早的那一次；之前停在看年也會回到這一天 ---------- */
+  const fin = await P.ev(async () => {
+    await __stats({ tab: 'year' }); location.hash = '#/train/st-b'; await __t.until(() => document.querySelector('#main .fin-did'), 4000);
+    const rows = [...document.querySelectorAll('#main .fin-did .fin-row')].map(r => [__txt(r.querySelector('strong')), __txt(r.querySelector('.fin-sets'))]);
+    await __t.click('看紀錄', document.querySelector('#main')); await __t.until(() => location.hash === '#/stats' && document.querySelector('.rmain .rdone')); await __calm(); return { rows, v: __day() };
+  });
+  check('S1c "看紀錄" on the finish page of the second session opens that day with the second session selected and its exercises listed (even when the records page was left on 年)',
+    same(fin.rows.map(r => r[0]), D.names1) && fin.rows.every(r => /組/.test(r[1])) && same(fin.v.kids.map(k => k.kind), ['stack', 'stack', 'act']) && !fin.v.kids[0].sel && fin.v.kids[1].sel && fin.v.panel.h2 === D.s1 && same(fin.v.panel.rows, D.names1), fin);
+  await P.ev(() => __stats({}));
+
   /* ---------- S2 點第二疊：在原地攤開 ---------- */
   const before = v.kids[0].box;
   await P.ev(n => __clickStack(n), D.s1);

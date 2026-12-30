@@ -9,7 +9,7 @@ const PRE = `(() => { if (location.protocol !== 'http:') return;
   window.__first = {};
   new MutationObserver(() => { const f = window.__first, st = typeof cloud !== 'undefined' ? cloud.state : null;
     const tabs = document.querySelector('.rtabs'); if (tabs && f.tabsTop === undefined) { f.tabsTop = tabs.getBoundingClientRect().top; f.who = !!document.querySelector('.rwho'); f.state = st; }
-    const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state2 = st; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.acct = c ? c.textContent : null; f.dis = c ? [...c.querySelectorAll('button, input')].every(b => b.disabled) : null; }
+    const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state2 = st; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.acct = c ? c.textContent : null; f.dis = c ? [...c.querySelectorAll('.set-b button, .set-b input')].every(b => b.disabled) : null; }
     const h1 = document.querySelector('#main h1'); if (h1 && location.hash.startsWith('#/rooms/') && document.querySelector('#main .room') && f.fam === undefined) { f.fam = document.querySelectorAll('.fam-card').length; f.state3 = st; }
     if (document.querySelector('#main > *') && f.data === undefined && typeof S !== 'undefined' && typeof dbAcct !== 'undefined') f.data = { logs: S.logs.size, plans: S.plans.size, db: dbAcct.name, state: st };   // 第一個畫面畫的是哪一份資料
     const chip = document.querySelector('#acct-d'), m1 = document.querySelector('#main > *'); if (chip && m1 && !document.querySelector('#acct-d').hidden && f.chip === undefined) { f.chip = chip.textContent; f.chipDis = chip.disabled; f.mainTop = m1.getBoundingClientRect().top; f.chipState = st; }
@@ -65,7 +65,7 @@ const HELP = () => {
   st = await A.ev(() => __fam());
   const wkDays = await A.ev(() => { const mon = mondayOf(new Date()); const w = new Set(Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i)))); return new Set([...S.logs.values()].filter(logHasWork).map(l => l.date).filter(d => w.has(d))).size; });
   check('C1c the classroom page says there is no classroom yet, with no cards and no list of any kind', st.cards.length === 0 && st.h.includes('還沒有學生') && st.list.length === 0 && !st.h.some(x => /名單/.test(x)), st);
-  set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { text: c.textContent, name: c.querySelector('input').value, sync: c.querySelector('#cloud-sync').textContent, btns: [...c.querySelectorAll('button')].map(b => b.textContent) }; });
+  set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); return { text: c.textContent, name: c.querySelector('input').value, sync: c.querySelector('#cloud-sync').textContent, btns: [...c.querySelectorAll('.set-b button')].map(b => b.textContent) }; });
   check('C1d settings show the account, the name others see, when the records were last synced, and a sign-out button', /an@example\.com/.test(set.text) && set.name === '小安' && /^\d{4}\/\d+\/\d+ /.test(set.sync) && set.btns.join('|') === '登出', set);
   await A.shot(path.join(OUT, 'cloud-settings-in-1728.png'));
   const chipIn = await A.ev(async () => { const d = document.querySelector('#acct-d'); const a = { text: d.textContent, out: d.classList.contains('out') }; d.click(); const m = await __modal(); a.modal = m ? m.textContent : null; a.btns = m ? [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) : []; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return a; });
@@ -242,7 +242,7 @@ const HELP = () => {
   // ---------- C13 清除全部資料：雲端的不動；再登入就回來 ----------
   await B.ev(async () => { await cloudAuth(cloud.user); await __settle(); });
   const bBefore = await B.ev(() => ({ ...__cloud(), logs: S.logs.size, plans: S.plans.size }));
-  await B.ev(async () => { await __nav('#/settings'); await __t.click('清除全部資料…'); await __modal(); });
+  await B.ev(async () => { await __nav('#/settings'); await __t.sec('wipe'); await __t.click('清除全部資料…'); await __modal(); });
   const warn = await B.ev(() => __t.modal().textContent);
   await B.ev(async () => { const m = __t.modal(); const i = m.querySelector('input'); i.value = '全部刪除'; const n0 = __toasts.length; await __t.click('永久刪除', m); await __t.until(() => __toasts.slice(n0).includes('已清除全部資料'), 15000); });   // 清完會說一聲（網頁不會重新載入）
   await B.ev(HELP); await B.ev(() => __settle());

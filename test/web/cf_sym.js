@@ -20,15 +20,19 @@ const TOOLS = () => {
     const out = { over: [] }, over = at => { const o = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (o > 0) out.over.push(at + ':' + o); };
     /* 設定 */
     await __go('#/settings');
-    const ctl = [...document.querySelectorAll('#main .card:not(.ai-set) > .cfg-row.wide')].map(r => { const c = r.lastElementChild, a = R(c), b = R(r); return { l: Math.round(a.left), r: Math.round(a.right), rl: Math.round(b.left), rr: Math.round(b.right) }; });
+    const ctl = []; out.segs = []; out.segClip = 0; out.btnGroups = [];   // 一格一格打開來量（收起來的看不到）
+    for (const b of [...document.querySelectorAll('#main .set-h')]) {
+      if (b.getAttribute('aria-expanded') !== 'true') b.click(); await __calm(); const sec = b.closest('.set-sec'), body = sec.querySelector('.set-b');
+      if (!body.classList.contains('ai-set')) {
+        ctl.push(...[...body.querySelectorAll(':scope > .cfg-row.wide')].map(r => { const c = r.lastElementChild, a = R(c), b = R(r); return { l: Math.round(a.left), r: Math.round(a.right), rl: Math.round(b.left), rr: Math.round(b.right) }; }));
+        out.segs.push(...[...body.querySelectorAll('.seg')].filter(vis).map(s => spread([...s.children])).filter(x => x > 1)); out.segClip += clipped([...body.querySelectorAll('.seg > button')]);
+      }
+      out.btnGroups.push(...[...body.querySelectorAll('.set-btns')].map(g => spread([...g.children].filter(vis)))); over('settings-' + sec.dataset.set);
+    }
     out.ctlN = ctl.length;
     out.ctlLeft = new Set(ctl.map(c => c.l)).size; out.ctlRight = new Set(ctl.map(c => c.r)).size;
     out.ctlFill = ctl.every(c => Math.abs(c.l - c.rl) <= 1 && Math.abs(c.r - c.rr) <= 1);
     out.ctlRightEdge = ctl.every(c => Math.abs(c.r - c.rr) <= 1);
-    out.segs = [...document.querySelectorAll('#main .card:not(.ai-set) .seg')].filter(vis).map(s => spread([...s.children])).filter(x => x > 1);
-    out.segClip = clipped([...document.querySelectorAll('#main .card:not(.ai-set) .seg > button')]);
-    out.btnGroups = [...document.querySelectorAll('#main .set-btns')].map(g => spread([...g.children].filter(vis)));
-    over('settings');
     /* 紀錄：每日 */
     Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', sub: null, day: null, week: null, month: null, detail: false, list: false });
     await __go('#/stats');

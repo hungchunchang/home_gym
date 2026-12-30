@@ -175,7 +175,7 @@ const START = async P => {
     for (const w of [1728, 1280, 390]) {
       await p.size(w, w === 390 ? 844 : 1000);
       const settle = async f => { await sleep(300); await ev(() => document.querySelectorAll('.toast').forEach(t => t.remove())); await p.shot(path.join(OUT, `${f}-${lang}-${w}.png`)); const o = await ev(() => __st().over); check(`S ${f} ${lang} ${w}: no sideways overflow`, o === 0, o); };
-      await ev(async t => { window.__tall = t; location.hash = '#/settings'; await __t.until(() => document.querySelector('#form-card .stepper'), 5000); await __t.sleep(300); document.querySelector('#form-card').scrollIntoView({ block: 'center' }); }, w === 390); await settle('settings');
+      await ev(async t => { window.__tall = t; await __t.sec('form'); await __t.until(() => document.querySelector('#form-card .stepper'), 5000); await __t.sleep(300); document.querySelector('#form-card').scrollIntoView({ block: 'center' }); }, w === 390); await settle('settings');
       await ev(START, PLAN);
       await ev(async g => { document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => document.querySelector('#main .ac-n') && document.querySelector('#main .ac-cam video').videoWidth, 8000); await __t.sleep(300);
         const ar = window.__tall ? 9 / 16 : 16 / 9, S0 = window.__side; window.__side = (k, o, wd) => S0(k, o, wd, ar);

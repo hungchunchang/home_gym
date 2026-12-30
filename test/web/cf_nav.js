@@ -94,10 +94,10 @@ const NAVHELP = () => {
     return { from, y0, ys, ...__where() };
   };
   window.__where = () => {
-    const c = document.querySelector('#main .ab-connect'), hd = c && c.querySelector('h2'), tb = document.querySelector('#topbar'), sticky = getComputedStyle(tb).position === 'sticky';
+    const c = document.querySelector('#main .ab-connect'), row = document.querySelector('#ab-b-connect'), fold = !!row && row.offsetParent !== null, hd = c && (fold ? row : c.querySelector('h2')), tb = document.querySelector('#topbar'), sticky = getComputedStyle(tb).position === 'sticky';
     const hr = hd && hd.getBoundingClientRect(), cr = c && c.getBoundingClientRect();
-    return { hash: location.hash, modal: !!__t.modal(), has: !!c, head: hd ? hd.textContent : null, focus: !!hd && document.activeElement === hd, tabindex: hd ? hd.getAttribute('tabindex') : null,
-      hTop: hr ? Math.round(hr.top) : null, hBottom: hr ? Math.round(hr.bottom) : null, cTop: cr ? Math.round(cr.top) : null, bar: sticky ? Math.round(tb.getBoundingClientRect().bottom) : 0, sticky,
+    return { hash: location.hash, modal: !!__t.modal(), has: !!c, head: c ? c.querySelector('h2').textContent : null, focus: !!hd && document.activeElement === hd, tabindex: fold ? '-1' : hd ? hd.getAttribute('tabindex') : null, fold,
+      hTop: hr ? Math.round(hr.top) : null, hBottom: hr ? Math.round(hr.bottom) : null, cTop: fold ? Math.round(hr.top) + 16 : cr ? Math.round(cr.top) : null, bar: sticky ? Math.round(tb.getBoundingClientRect().bottom) : 0, sticky,
       vh: innerHeight, y: Math.round(scrollY), maxY: Math.round(document.documentElement.scrollHeight - innerHeight), on: [...document.querySelectorAll('#tabs .tab.on')].map(t => t.dataset.tab).join(','),
       over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, back: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length };
   };
@@ -210,7 +210,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('F6c keyboard at 390: Enter on ☰ opens the menu with the focus on the page you are on; Tab runs down the tabs in order and stays in the menu; Esc shuts it and puts the focus back on ☰',
     kOpen.exp === 'true' && kOpen.act && kOpen.act.tab === 'home' && kOpen.act.inDrawer && seq.length === 10 && eq(seq.slice(0, 6).map(a => a.text), SIX.slice(1)) && seq.slice(0, 6).every((a, i) => i === 0 || a.top > seq[i - 1].top) && kShut.exp === 'false' && !kShut.open && kShut.act && kShut.act.id === 'menu-btn', { kOpen, seq: seq.map(a => a.text + '@' + a.top), kShut });
   // 手機的選單：從左邊滑出來、灰色的那一層、按旁邊或選了一頁就收回去
-  const before = await NF.ev(async () => { await __t.go('#/'); await __t.go('#/settings'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
+  const before = await NF.ev(async () => { await __t.go('#/'); await __t.sec('needs'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
   await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
   let dw = await NF.ev(() => __drawer()), mid = await NF.ev(() => __nav());
   await NF.shot(path.join(OUT, 'menu-390.png'));
@@ -261,7 +261,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     bk0.back === '' && !bk0.backD && bk1.back === '課表' && !!bk1.backD && bk1.backD[0] <= bk1.strip[0] + 50 && bk1.backD[1] >= bk1.strip[1] && bk1.backD[1] + bk1.backD[3] <= bk1.strip[1] + bk1.strip[3] && eq(bk1.main.slice(0, 3), bk0.main.slice(0, 3)) && eq(bk1.strip, bk0.strip) && eq(bk1.tabs, bk0.tabs) && bk2.back === '' && eq(bk2.main.slice(0, 3), bk0.main.slice(0, 3)),
     { bk0: [bk0.back, bk0.main, bk0.strip], bk1: [bk1.back, bk1.backD, bk1.main, bk1.strip], bk2: bk2.back });
   // 捲軸的位置一直留著：短的頁面和長的頁面，內容一樣寬
-  const gut = await NF.ev(async () => { const w = () => [Math.round(document.querySelector('#main').getBoundingClientRect().width), document.documentElement.clientWidth, document.documentElement.scrollHeight > innerHeight]; await __t.go('#/settings'); const long = w(); const m = document.querySelector('#main'); m.style.display = 'none'; await __t.frames(2); const short = w(); m.style.display = ''; await __t.frames(2); return { css: [...document.styleSheets].filter(ss => !(ss.ownerNode && ss.ownerNode.dataset && ss.ownerNode.dataset.test)).flatMap(ss => { try { return [...ss.cssRules]; } catch (e) { return []; } }).filter(r => r.selectorText === 'html' && r.style && r.style.scrollbarGutter).map(r => r.style.scrollbarGutter).pop() || null, long, short }; });
+  const gut = await NF.ev(async () => { const w = () => [Math.round(document.querySelector('#main').getBoundingClientRect().width), document.documentElement.clientWidth, document.documentElement.scrollHeight > innerHeight]; await __t.go('#/settings'); const m = document.querySelector('#main'); m.style.minHeight = '200vh'; await __t.frames(2); const long = w(); m.style.minHeight = ''; m.style.display = 'none'; await __t.frames(2); const short = w(); m.style.display = ''; await __t.frames(2); return { css: [...document.styleSheets].filter(ss => !(ss.ownerNode && ss.ownerNode.dataset && ss.ownerNode.dataset.test)).flatMap(ss => { try { return [...ss.cssRules]; } catch (e) { return []; } }).filter(r => r.selectorText === 'html' && r.style && r.style.scrollbarGutter).map(r => r.style.scrollbarGutter).pop() || null, long, short }; });
   check('G1 the scrollbar\'s place is always kept (the page\'s own style sheet says html { scrollbar-gutter: stable }): the page is exactly as wide whether it scrolls or not, so nothing moves sideways between a long page and a short one', gut.css === 'stable' && gut.long[2] && !gut.short[2] && gut.long[1] === gut.short[1], gut);
   // 現在在哪一頁
   const act = []; for (const hsh of ['#/about', '#/settings', '#/plans']) { const a = await NF.ev(async x => { await __t.go(x); return __nav(); }, hsh); act.push([hsh, a.on, a.cur]); }
@@ -332,7 +332,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('H5 not signed in: the dialog starts with "請 AI 排課表", which holds only "先登入"; under it the other ways — "先試一個動作" first, then the three (the local AI one is "本機 AI"); the name "MCP" is not shown; no notes among the ways',
     !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['先登入']) && eq(ways(dn), [WAY_B, ...WAY3C]) && eq(dn.top3, TOP3) && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0 && dialogOk(dn), { aip: dn.aip, ways: ways(dn) });
   await N.ev(() => __closeModal());
-  const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
+  const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && (x.fold || x.ring === 'none')   // 手機：焦點在那一列的按鈕上，有框是對的
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && (x.ys[1] > 0 || x.maxY === 0) && x.back === 0;
   let j;
 
@@ -369,7 +369,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
       near(dn.mid, dn.vh / 2, 1) && dn.fits && dn.innerX <= 0 && dn.over === 0 && dn.footSeen && dn.aip.seen && (capped ? near(dn.box[3], dn.maxH, 0.6) : dn.rows.every(r => r.seen)), { box: dn.box, maxH: dn.maxH, mid: dn.mid, vh: dn.vh, inner: dn.inner, fits: dn.fits, aip: dn.aip.seen });
     if (w !== 1280) await N.shot(path.join(OUT, `addplan-ai-${w}.png`));
     await N.ev(() => __closeModal());
-    await N.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings', 450); await __t.until(() => __howBtn(), 3000); __howBtn().scrollIntoView({ block: 'center' }); await __t.idle(300, 100); });
+    await N.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); __howBtn().scrollIntoView({ block: 'center' }); await __t.idle(300, 100); });
     if (w === 1280) {   // 用鍵盤選
       const f = await N.ev(() => { const b = __howBtn(); b.focus(); window.__ys = []; window.addEventListener('hashchange', () => requestAnimationFrame(() => window.__ys.push(Math.round(scrollY))), { once: true }); return document.activeElement === b; });
       await key(N, 'Enter', 13); await N.ev(async () => { await __t.until(() => window.__ys.length, 800, 15); await __t.idle(800, 100); });
@@ -387,7 +387,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   }
   await N.size(1728, 1000);
   // 從課表過去「說明」、再回來：說明是選單上的頁面，沒有「‹ 上一頁」；瀏覽器的上一頁照樣回得去
-  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
+  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
   check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to settings, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/settings' && !bk.modal && bk.now === 0, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });

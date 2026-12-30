@@ -10,7 +10,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   for (let i = 0; i < 120 && same < 2; i++) { await fr(); const k = [innerWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, (document.querySelector('#main') || document.body).getBoundingClientRect().height].join(); same = innerWidth === w && k === last ? same + 1 : 0; last = k; } }, w);
 /* 記下設定頁「第一次畫出來」的樣子（還在連線的時候），用來確認連上之後版面沒有跳 */
 const PRE = `(() => { if (location.protocol !== 'http:' || !/^\\/(index\\.html)?$/.test(location.pathname)) return; window.__first = {};
-  new MutationObserver(() => { const f = window.__first; const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state = typeof cloud !== 'undefined' ? cloud.state : null; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); f.rows = c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : []; f.dis = c ? [...c.querySelectorAll('button, input')].every(b => b.disabled) : null; } }).observe(document, { childList: true, subtree: true }); })();`;
+  new MutationObserver(() => { const f = window.__first; const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state = typeof cloud !== 'undefined' ? cloud.state : null; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); f.rows = c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : []; f.dis = c ? [...c.querySelectorAll('.set-b button, .set-b input')].every(b => b.disabled) : null; } }).observe(document, { childList: true, subtree: true }); })();`;
 const HELP = () => {
   /* 換到某一頁：等 hashchange 把畫面換掉（不是固定等幾百毫秒），再等兩個畫面讓版面算好；網址沒變的話不會換，也就不用等 */
   window.__to = async hash => { const old = document.querySelector('#main > *'), was = location.hash; location.hash = hash; if (location.hash !== was) await __t.until(() => document.querySelector('#main > *') !== old); await __t.frames(2); };
@@ -21,9 +21,9 @@ const HELP = () => {
   window.__cli = async q => { await __to('#/settings'); await __to('#/cli' + q); return { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), text: document.querySelector('#main').textContent, btns: [...document.querySelectorAll('#main button')].map(b => b.textContent).join('|'), tabOn: [...document.querySelectorAll('#tabs .tab.active')].map(a => a.textContent).join() }; };
   /* 設定頁「連接的 AI」那一格：每一列的字、每一列有哪些按鈕 */
   /* 設定頁一畫出來就會去讀連上的東西（cloudLinksBusy），讀好了有不一樣就重畫 */
-  window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
+  window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.sec('ai'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
     const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'), h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾');
-    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, btns: c ? [...c.querySelectorAll('.set-line')].map(l => [...l.querySelectorAll('button')].map(b => b.textContent).join('|')) : null, top: h2.getBoundingClientRect().top + scrollY, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0 }; };
+    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, btns: c ? [...c.querySelectorAll('.set-line')].map(l => [...l.querySelectorAll('button')].map(b => b.textContent).join('|')) : null, top: h2.getBoundingClientRect().top + scrollY, overflow: __t.overflow(), p: c ? c.querySelectorAll('p:not(.set-ttl)').length : 0 }; };
 };
 (async () => {
   const be = await backend(PORT);
@@ -84,7 +84,7 @@ const HELP = () => {
   acct = await A.ev(() => __acct());
   check('K8 allowing a second time gives a second, different token and a second row', /^hgp_/.test(token2) && token2 !== token && acct.rows.length === 5 && acct.rows.slice(3).every(r => /^指令列工具/.test(r)) && await be.count('tokens') === 2, acct.rows);
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); c.scrollIntoView({ block: 'center' }); await __still(); const line = c.querySelectorAll('.set-line')[3], b = line.querySelector('button').getBoundingClientRect(), cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: b.right <= cr.right + 0.5 && b.left >= cr.left, rows: x.rows.length }; });
+    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); c.scrollIntoView({ block: 'center' }); await __still(); const line = c.querySelectorAll('.set-line')[3], b = line.querySelector('button').getBoundingClientRect(), cr = c.querySelector('.set-b').getBoundingClientRect(); return { overflow: x.overflow, inside: b.right <= cr.right + 0.5 && b.left >= cr.left, rows: x.rows.length }; });
     await A.shot(path.join(OUT, `cf-settings-links-${w}.png`));
     check(`K9 the rows fit at ${w}px: no sideways scrolling, the "remove" button stays inside the card`, a.overflow <= 0 && a.inside && a.rows === 5, a);
   }

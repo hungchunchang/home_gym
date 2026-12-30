@@ -270,7 +270,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   st = await ev(() => ({ banner: !!document.querySelector('.banner'), btn: document.querySelector('.home .btn-start').textContent }));
   check('I2 back on the plan: the unfinished-session notice and "continue" are shown', st.banner && st.btn === '繼續訓練', st);
   await ev(async () => { await __t.click('不做了，直接結束'); await __t.idle(400); });
-  check('I3 ending it without doing anything removes the empty record', (await ev(() => S.logs.size)) === 4 && !(await ev(() => !!document.querySelector('.banner'))));
+  check('I3 ending it without doing anything removes the empty record', (await ev(() => S.logs.size)) === 4 && !(await ev(() => !!document.querySelector('.banner:not(.ban-gone)'))));
 
   // ---------- J. 寬度：1728／1280／390 都不會橫向溢出 ----------
   await ev(async d => { await assignTraining(d, [...S.plans.values()].find(x => x.title === __T.T3), [...S.plans.values()].find(x => x.title === __T.T3).sessions[0]); }, SAT);
