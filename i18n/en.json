@@ -2454,5 +2454,7 @@
  "照樣指派": "Assign anyway",
  "選日子": "Choose a day",
  "{date} 已經排了「{title}」，會換掉": "{date} already has “{title}”; it will be replaced",
- "「{title}」會換掉": "“{title}” will be replaced"
+ "「{title}」會換掉": "“{title}” will be replaced",
+ "已加入「{names}」，做完這一組就可以換過去": "Added \"{names}\". Finish this set, then you can go to it",
+ "已加入「{names}」": "Added \"{names}\""
 }
