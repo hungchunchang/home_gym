@@ -3099,6 +3099,15 @@ h1, .btn-start, .me-val b { -webkit-text-stroke: .025em currentColor; }   /* 圓
 h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family: Huninn, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; font-weight: 400 !important; }
 .btn-start.btn-start-alt { background: #fbe6c6; border-color: transparent; }
 .hroom { display: block; overflow: hidden; background: linear-gradient(#f9d9a8 74.78%, #d98f56 74.78%); }
+.ph-room { position: relative; isolation: isolate; overflow: hidden; min-height: 6.4rem; padding: .9rem 8.4rem .9rem 1.2rem; border-radius: 1.2rem; align-items: center; }
+.ph-room > .hroom { position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, #d98f56 1.614rem, #f9d9a8 1.614rem); }
+.ph-room > .hroom > svg { position: absolute; right: 0; bottom: 0; width: auto; height: 6.4rem; aspect-ratio: 39 / 23; }
+.ph-room .lamp { display: none; }   /* 小房間不放燈：標題長的語言會壓到 */
+@media (max-width: 700px) { .ph-room { padding-right: 6.6rem; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: .5rem; } }
+.fin-hero { position: relative; isolation: isolate; overflow: hidden; align-items: flex-start; min-height: 13.5rem; padding: 1.1rem 1.3rem; border-radius: 1.3rem; }
+.fin-hero > .hroom { position: absolute; z-index: -1; inset: 0; }
+.fin-hero > div { max-width: 62%; } .fin-hero .muted { color: #5a3f2e; }
+@media (max-width: 700px) { .fin-hero { min-height: 6.4rem; padding: .8rem 6.6rem .8rem 1rem; border-radius: 1.2rem; } .fin-hero > .hroom { background: linear-gradient(to top, #d98f56 1.614rem, #f9d9a8 1.614rem); } .fin-hero > .hroom > svg { position: absolute; right: 0; bottom: 0; width: auto; height: 6.4rem; aspect-ratio: 39 / 23; } .fin-hero .lamp { display: none; } .fin-hero > div { max-width: none; } }
 .hroom.night { background: linear-gradient(transparent 74.78%, #222b57 74.78%); }
 .hroom > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .home-head { position: relative; isolation: isolate; }
@@ -3182,6 +3191,12 @@ body.rest-mode :focus-visible { outline-color: #fff6e0; }
 button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no-repeat, linear-gradient(#e0a63f, #e0a63f) 50% 100% / 2px 24% no-repeat, linear-gradient(#e0a63f, #e0a63f) 0 50% / 22% 2px no-repeat, linear-gradient(#e0a63f, #e0a63f) 100% 50% / 22% 2px no-repeat, #ffd98a; color: #24305e; font-weight: 800; }
 .rcal-d.today { box-shadow: 0 0 0 2px #fff6e0; }
 .rcal-d.sel { box-shadow: 0 0 0 2px #2b3566, 0 0 0 5px #fff6e0; }
+/* 「有做」的記號都是亮燈的窗，跟月曆的房子同一套（整個網頁同一套樣子，使用者 12-30） */
+.rdot, .fam-day > i, .en-ok { border-radius: 32% 32% 14% 14%; }
+.rdot, .fam-day.on > i, .en-ok.on { background: #ffd98a; color: #24305e; border: 0; box-shadow: inset 0 0 0 2px #e0a63f; }
+.rdot { box-shadow: inset 0 0 0 3px #e0a63f; } .rdot.ract { background: var(--act); color: #fff; box-shadow: none; } .rdot.off { background: var(--cell-empty); box-shadow: none; }
+.fam-day > i, .en-ok { border-color: #e3d3b6; background: #f6ead3; }
+.rdone-it.sel .rdot { outline-color: #2b3566; }
 .ry-m, button.ry-m { background: #2b3566; color: #fff6e0; border-color: #2b3566; }
 .ry-m .ry-h > span { color: #cdd5f5; }
 .ry-cal i, .ry-legend i { background: #1b2450; } .ry-m .ry-cal i.future { background: #242e5c; border: 0; box-shadow: none; outline: 0; } .ry-cal i.pad { background: none; }
@@ -12493,7 +12508,7 @@ function stuToday(rooms, meUid, who) {
 }
 function viewSocial(root, jid) {
   const live = cloud.state === 'in' && cloud.member, v = cloudView();
-  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('社群')))));
+  addKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('社群'))))));
   if (cloudGate(root, true)) return;
   if (jid && (!live || famLink.id !== jid || !famLink.x)) {
     if (live && famLink.id !== jid) famLinkLoad(jid);
@@ -14612,7 +14627,7 @@ function viewGame(root) {
     h('div', { class: 'gm-by' }, h('span', null, $t('目標 {n} 步／分', { n: JOG_TARGET })), srcShort(STD.EXTRA.jog)),   // 一分鐘 180 步是哪兩篇
     jogSel,
     h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode(), onclick: () => { if (jogBeatOn()) beatUnlock(); } }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
-  setKids(root, h('div', { class: 'page-head' }, h('h1', null, $t('遊戲'))),
+  setKids(root, litHead(h('div', { class: 'page-head' }, h('h1', null, $t('遊戲')))),
     h('div', { class: 'room-grid gm-list' }, card(GAMES[0], art('balloon')), card(GAMES[1], art('bar')), card(race, art('race'), sel), jogCard));
 }
 
@@ -16610,6 +16625,7 @@ function viewPlans(root, forDate) {
     : h('div', null, h('h1', null, $t('課表'))),
     B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan)));
   if (!pickDate) root.lastElementChild.style.alignItems = 'center';
+  litHead(root.lastElementChild);
   const plans = [...S.plans.values()].sort((a, b) => (b.weekOf + b.importedAt).localeCompare(a.weekOf + a.importedAt));
   for (const id of [...planSel]) if (!S.plans.has(id)) planSel.delete(id);
   if (!plans.length) planEdit = false;
@@ -17427,6 +17443,7 @@ function viewLibrary(root) {
   addKids(root, h('div', { class: 'page-head' },
     h('div', null, h('h1', null, $t('動作與影片'))),
     B('btn-line', $t('＋ 新增動作'), () => openExerciseEdit(null, ex => { location.hash = '#/exercise/' + ex.id; }))));
+  litHead(root.lastElementChild);
   const rows = libRows();
   if (!rows.length) { addKids(root, emptyState($t('動作庫是空的'), null, [B('btn-primary btn-lg', $t('匯入課表'), () => openImportDialog()), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan())])); return; }
   const TABS = [['all', $t('全部'), () => true], ['done', $t('做過'), r => r.n > 0], ['todo', $t('沒做過'), r => r.n === 0], ['video', $t('有影片筆記'), r => r.vids > 0]];
@@ -18373,6 +18390,8 @@ const HOLD_KEY = { ex_e51071f994: 'goblet', ex_9eb4ce985a: 'none' };
 const holdOf = ex => (ex && HOLD_KEY[EXN.keyOf(ex)]) || '';
 const figOf = (move, ex) => PERSON.figure(move.id, STD.POSES[move.id](STD.GENERAL), STD.GENERAL, who(), { m: myM(), hold: holdOf(ex) });
 /* 房間：牆和地板是底色，裡面的東西和人靠右（電腦上左邊留給標題和按鈕） */
+// 各頁標題右邊的小房間：整個網頁同一套樣子（使用者 12-30）
+const litHead = (head, sit) => { head.classList.remove('ph-line'); head.classList.add('ph-room'); head.prepend(Room(sit ? PERSON.sitting(STD.GENERAL, who(), myM()) : PERSON.standing(STD.GENERAL, who(), myM()))); return head; };
 const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, o)));
 /* 姿勢圖：關節的位置從 STD.POSES 來（公分、往上是正的），人是同一個人物（PERSON.figure），這裡放大縮小到剛好放進框裡 */
 function poseSvg(move, body, { cm = false, mini = false, ex = null } = {}) {   // mini：清單裡的小圖，不畫角度和字；ex：這個動作（同一個標準、手裡拿的不一樣）
@@ -20267,7 +20286,7 @@ function viewTrain(root, logId) {
     repaint = () => { clearTimeout(wait); if (typing()) { wait = setTimeout(() => { if (repaint) repaint(); }, 700); return; }
       const now = [tiles(), grewCard(log), didCard(), reelLine(log.date)]; parts.forEach((x, i) => x.replaceWith(now[i])); parts = now; };
     setKids(root, back.length ? h('div', { class: 'fin-back' }, backBtn()) : null,
-      h('div', { class: 'page-head' }, h('div', null,
+      h('div', { class: 'page-head fin-hero' }, Room(PERSON.standing(STD.GENERAL, who(), myM())), h('div', null,   // 做完了：白天的房間，人物站著（整個網頁同一套樣子，使用者 12-30）
         h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) }).replace(/ – /g, '\u00a0–\u00a0')),
         h('h1', null, setsShort(log.items) ? $t('今天做了 {n} 組，辛苦了！', { n: setsDid(log.items) }) : $t('訓練完成，辛苦了！')), h('p', null, logTitle(log)))),
       parts,
@@ -22518,7 +22537,7 @@ function grewCard(log) {
   return slot;
 }
 function viewSettings(root) {
-  addKids(root, h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('設定與備份')))));
+  addKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('設定與備份')))), true));
   const set = (k, v) => { S.settings[k] = v; saveSettings(); applySettings(); };
   const wideCtl = c => !!(c && c.classList && (c.classList.contains('seg') || c.classList.contains('input') || c.classList.contains('set-pair')));
   const line = (label, hint, ctl) => h('div', { class: 'set-line cfg-row' + (wideCtl(ctl) ? ' wide' : '') }, h('div', { class: 'set-lbl' }, h('div', { class: 'label', style: 'font-size:1rem' }, label), hint ? h('div', { class: 'muted small' }, hint) : null), ctl);
