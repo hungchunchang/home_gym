@@ -6,6 +6,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9671), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -60,7 +61,7 @@ const HELP = () => {
     const f = await __mkfile(); const put = await fetch(vidApi('cnv1'), { method: 'PUT', headers: { 'content-type': f.type }, body: f });
     const v = { id: 'cnv1', exerciseId: ex.id, logId: log.id, recordedAt: at, durationSec: 1, thumb: null, mime: f.type, size: f.size, cloud: true, source: 'record' };
     const { doc, setDoc, serverTimestamp } = cloud.fb; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'cnv1'), { id: 'cnv1', d: JSON.stringify(v), _u: Date.now(), _s: serverTimestamp() });
-    await cloudSync(); await __settle(); return put.ok ? date : null;
+    await __sync(); return put.ok ? date : null;
   });
   check('CN0 setup: the student\'s video is in the cloud', !!DAY, DAY);
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
@@ -95,17 +96,41 @@ const HELP = () => {
     const day = async x => { homeSel.date = x; if (location.hash === '#/' || !location.hash) refresh(); else await __t.go('#/'); await __t.until(() => document.querySelector('#main .home .hx-row')); await __t.frames(3); };
     const said = () => [...document.querySelectorAll('#main .hx-row .hx-said')].map(x => x.textContent), news = () => [...document.querySelectorAll('#main .news-row')].map(x => x.textContent);
     await commitPlanImport(validatePlan(textPlan('下肢練習\n椅子深蹲 3x10').raw));   // 一份課表都沒有的首頁不列每一天
-    await cloudSync(); await __settle(); await __t.go('#/plans'); await day(d); const o = { news0: news(), said0: said() };
+    await __sync(); await __t.go('#/plans'); await day(d); const o = { news0: news(), said0: said() };
     document.querySelector('#main .news-row').click(); o.a = await see();
     await day(d); o.news1 = news(); o.said1 = said(); o.over = __t.overflow();
     document.querySelector('#main .hx-said').click(); o.b = await see(); return o; }, DAY);
   check('CN5b a tap on the coach\'s words at the top of the home page shows that very note on the screen, marked for a moment',
     r.news0.length === 1 && /王教練/.test(r.news0[0]) && /第二組膝蓋往內夾/.test(r.news0[0]) && r.said0.length === 0 && r.a.hit && r.a.inView && /第二組膝蓋往內夾/.test(r.a.text), r);
   check('CN5c once seen it is gone from the top but stays under that exercise on that day; a tap there shows the same note again', r.news1.length === 0 && JSON.stringify(r.said1) === JSON.stringify(['王教練第二組膝蓋往內夾']) && r.over <= 0 && r.b.hit && r.b.inView && /第二組膝蓋往內夾/.test(r.b.text), r);
+
+  // ---------- 2c 還沒捲到教練的話就不算看過；動作頁的筆記也列；下次練這個動作，開始之前看得到 ----------
+  await S.size(390, 560);
+  r = await S.ev(async d => {
+    localStorage.removeItem('hgNews:' + cloud.user.uid); const o = { h: innerHeight };
+    Object.assign(statsState, { who: null, tab: 'today', unit: 'ex', day: d, pick: 0, jump: false, detail: false, list: false, showEdit: false, dopen: null, dsel: null });
+    await __t.go('#/plans'); await __t.go('#/stats'); await __t.until(() => document.querySelector('.rsplit > .rpanel .cn-from')); scrollTo(0, 0); await __t.sleep(1300);
+    const c = document.querySelector('.rsplit > .rpanel .cn-from'); o.top = Math.round(c.getBoundingClientRect().top); o.before = coachNews().length;
+    c.scrollIntoView({ block: 'center' }); await __t.sleep(300); o.glance = coachNews().length; await __t.sleep(1200); o.after = coachNews().length; return o; }, DAY);
+  check('CN5d words that are still below the screen do not count as seen; they do once they have been on the screen for a moment', r.top > r.h && r.before === 1 && r.glance === 1 && r.after === 0, r);
+  r = await S.ev(async () => {
+    localStorage.removeItem('hgNews:' + cloud.user.uid); exTabNext = 'notes'; await __t.go('#/exercise/cn-squat'); await __t.until(() => document.querySelectorAll('.exn-r').length === 3); const o = { tab: document.querySelector('#ext-notes').textContent };
+    o.rows = [...document.querySelectorAll('.exn-r')].map(x => [x.dataset.k, (x.querySelector('.exn-star') || {}).textContent || '', x.querySelector('.exn-rt > span').textContent]);
+    const row = [...document.querySelectorAll('.exn-r')].find(x => /第二組膝蓋往內夾/.test(x.textContent)); row.click(); await __t.frames(3);
+    o.view = [document.querySelector('.exn-view .nt-text').textContent, document.querySelector('.exn-view .ex-src span').textContent, document.querySelector('.exn-view .ex-links').textContent]; document.querySelector('.exn-view').scrollIntoView({ block: 'center' }); await __t.sleep(1500); o.news = coachNews().length; o.over = __t.overflow();
+    document.querySelector('#ext-rec').click(); await __t.frames(2); o.rec = [...document.querySelectorAll('.ex-nb')].map(b => b.getAttribute('aria-label')); return o; });
+  check('CN5e the exercise page lists the coach\'s words with the coach\'s name; they can be read but not changed or deleted there, and the record beside them counts them', /3$/.test(r.tab) && r.rows.some(x => x[0] === 'text' && x[1] === '王教練' && x[2] === '第二組膝蓋往內夾') && JSON.stringify(r.view) === JSON.stringify(['第二組膝蓋往內夾', '王教練・第 2 組', '']) && r.news === 0 && r.over <= 0 && r.rec.includes('文字 1'), r);
+  await S.size(390, 664);
+  r = await S.ev(async () => {
+    const p = { id: 'cn-plan', title: '在家練', weekOf: ymd(mondayOf(new Date())), importedAt: nowISO(), notes: '', sessions: [{ id: 's1', title: '訓練', day: '', items: [{ exerciseId: 'cn-squat', sets: 2, reps: 10, durationSec: null, perSide: false, weightKg: 0, restSec: 60, note: '' }] }] };
+    S.settings.rec = { ...(S.settings.rec || {}), on: false }; S.plans.set(p.id, p); startSession(p, p.sessions[0]); await __t.until(() => /^#\/train\//.test(location.hash) && document.querySelector('.big-btn')); await __t.sleep(400);
+    const s = [...document.querySelectorAll('.nt-strip, .nt-in')].filter(x => x.offsetParent), b = document.querySelector('.big-btn').getBoundingClientRect(), o = { said: s.map(x => [x.querySelector('.nt-by') && x.querySelector('.nt-by').textContent, x.querySelector('p').textContent]), btn: b.bottom <= innerHeight, over: __t.overflow() };
+    const id = location.hash.split('/')[2]; location.hash = '#/plans'; await __t.quiet(); S.logs.delete(id); await DB.del('logs', id); S.plans.delete(p.id); await DB.del('plans', p.id); await __t.quiet(); return o; });
+  check('CN5f the next time that exercise is trained, the coach\'s words (with the name) are on the screen before the set starts', r.said.length === 1 && r.said[0][0] === '王教練' && /第二組膝蓋往內夾/.test(r.said[0][1]) && r.over <= 0, r);
   await S.size(1280, 900);
 
   // ---------- 3 阿寶看得到、刪不掉 ----------
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); const n = __notes();
+  r = await S.ev(async d => { await __sync(); await __day(null, d); const n = __notes();
     let gone; try { const { doc, deleteDoc } = cloud.fb; await deleteDoc(doc(cloud.db, 'users', cloud.user.uid, 'cnotes', [...cloud.cnotes.keys()][0])); gone = 'allowed'; } catch (e) { gone = e.code || String(e); }
     return { n, gone }; }, DAY);
   check('CN6 after syncing, the student\'s own day lists 王教練・第 2 組 next to the student\'s own note (阿寶) under 影片和筆記, not editable; the student cannot delete it',
@@ -129,7 +154,7 @@ const HELP = () => {
     await __t.click('刪除', __t.modal()); await __t.until(() => !__t.modal(), 8000); await __t.quiet(); return { msg, n: __notes() }; });
   const docs3 = await be.admin(`users/${uidS}/cnotes`);
   check('CN9 deleting asks first (「阿寶那邊也會看不到。」) and removes it', r.msg === '阿寶那邊也會看不到。' && docs3.length === 0 && r.n.edits === 0, { r, n: docs3.length });
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); return __notes(); }, DAY);
+  r = await S.ev(async d => { await __sync(); await __day(null, d); return __notes(); }, DAY);
   check('CN10 after syncing the student no longer has it', r && r.title === '影片和筆記' && JSON.stringify(r.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]), r);
 
   for (const [p, n] of [[C, 'coach'], [S, 'student']]) await p.shot(`${OUT}/${n}.png`);

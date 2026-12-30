@@ -61,7 +61,7 @@ const HELP = () => {
     return { hash: location.hash, toasts: [...document.querySelectorAll('.toast')].map(t => t.textContent), view: __view() }; });
   check('V3 back from Strava: on the settings page with a clean address, 「已連結 Strava」 said, the card shows the Strava name, when the latest one came in, and 「解除連結」',
     r.hash === '#/settings' && r.toasts.includes('已連結 Strava') && r.view && r.view.label === '跑步、單車、游泳' && /^Strava・小 安\n.*接到最新一筆\n家人和教練看不到$/.test(r.view.hint) && JSON.stringify(r.view.btn) === '["解除連結"]', r);
-  r = await A.ev(async () => { await cloudSync(); await __settle(); return __strava(); });
+  r = await A.ev(async () => { await __sync(); return __strava(); });
   check('V4 the recent run from Strava is in the records after syncing', r.length === 1 && r[0].title === '河濱慢跑' && r[0].type === 'running' && r[0].date === new Date(Date.now() - 86400000).toLocaleDateString('sv'), r);
   if (SHOTS) for (const [lang, ws] of [['zh', [1728, 1280, 390]], ['en', [1280, 390]], ['ja', [1280, 390]]]) {
     await A.ev(l => { setLang(l); }, lang).catch(() => {}); await sleep(1500); await A.inject(); await help(); await A.ev(async () => { await __t.go('#/about'); await __t.go('#/settings'); await __t.quiet(); await __t.sleep(300); await __t.quiet(); });
@@ -79,7 +79,7 @@ const HELP = () => {
   check('V5 「解除連結」 asks first, offering to also delete the activities from Strava (with how many)',
     /解除 Strava 連結/.test(r.title) && r.msg === '之後 Strava 的新活動不會再自動接進來。' && r.check === '也刪掉從 Strava 來的 1 筆活動', r);
   r = await A.ev(async () => { const m = document.querySelector('.modal'); m.querySelector('label.check input').click(); [...m.querySelectorAll('button')].find(b => b.textContent === '解除連結').click();
-    for (let i = 0; i < 200 && !(window.__toasts || []).includes('已解除連結'); i++) await __t.sleep(25); await __t.quiet(); await cloudSync(); await __settle(); return { view: __view(), left: __strava() }; });
+    for (let i = 0; i < 200 && !(window.__toasts || []).includes('已解除連結'); i++) await __t.sleep(25); await __t.quiet(); await __sync(); return { view: __view(), left: __strava() }; });
   check('V6 after unlinking with delete: the card offers 「連結 Strava」 again and the activities from Strava are gone from this device too',
     r.view && JSON.stringify(r.view.btn) === '["連結 Strava"]' && r.left.length === 0, r);
 

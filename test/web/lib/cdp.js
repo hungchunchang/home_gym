@@ -74,7 +74,7 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
       until: async (fn, ms = 4000, step = 40) => { const t0 = Date.now(); let v; for (;;) { try { v = await fn(); } catch (e) { v = undefined; } if (v || Date.now() - t0 >= ms) return v; await sl(step); } },
       // 等畫面畫完兩次（DOM 改完、版面算好），比固定等 300 毫秒快很多
       frames: (n = 2) => new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(n); }),
-      find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text),
+      find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => text instanceof RegExp ? text.test(b.textContent.trim()) : b.textContent.trim() === text),
       // 按下去之後：等網頁做完這一下引起的事（網路、資料庫、短的計時器、畫面變動、動畫），最多 300 毫秒
       click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); const t0 = performance.now(); b.click(); await idle(300, t0); },
       modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; },

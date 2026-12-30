@@ -7,6 +7,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9701), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -37,7 +38,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   await C.ev(async () => {
     const at = nowISO(), e = { id: 'ra-c-sq', name: '椅子深蹲', bodyParts: ['大腿前側'], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: at }; S.exercises.set(e.id, e); await persist('exercises', e);
     const plan = { id: 'ra-cplan', title: '教練的課', weekOf: ymd(mondayOf(new Date())), importedAt: at, sessions: [{ id: 'c1', title: '陪練', day: null, items: [{ exerciseId: 'ra-c-sq', sets: 3, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' }] }] };
-    S.plans.set(plan.id, plan); await persist('plans', plan); await cloudSync(); await __settle();
+    S.plans.set(plan.id, plan); await persist('plans', plan); await __sync();
   });
   // 阿寶自己的課表：昨天做了第 2 次，今天排了第 1 次
   await S.ev(async (YEST, TODAY) => {
@@ -48,7 +49,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
     S.plans.set(plan.id, plan); await persist('plans', plan);
     await addPastLog(plan, plan.sessions[1], YEST);
     await assignTraining(TODAY, plan, plan.sessions[0]);
-    await cloudSync(); await __settle();
+    await __sync();
   }, YEST, TODAY);
   for (const p of [C, S]) await p.ev(async () => { await cloudPeople(); await __settle(); });
 
@@ -77,7 +78,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('R6 阿寶 gets it: still one plan, next Wednesday now has session 2, today unchanged', r.got === 1 && r.n0 === 1 && r.n === 1 && r.sched[WED] === 'ra-plan/s2' && r.sched[TODAY] === 'ra-plan/s1' && r.toast === '王教練指派了課表「高齡居家負重」' && !r.from, r);
 
   // ---------- R7 今天的拿掉：教練看到「今天沒有排課表」「下次 …」 ----------
-  await S.ev(async t => { S.schedule.delete(t); await saveSchedule(); await cloudSync(); await __settle(); }, TODAY);
+  await S.ev(async t => { S.schedule.delete(t); await saveSchedule(); await __sync(); }, TODAY);
   const wedLabel = await C.ev(d => fmtDate(d), WED);
   r = await C.ev(async () => { cloud.planPeek.clear(); await __t.go('#/rooms/r1'); await __t.until(() => document.querySelector('#main .fam-plan'), 15000); await __t.frames(2); return __cards(); });
   check('R7 nothing today: dashed 今天沒有排課表 with the next day', JSON.stringify(r) === JSON.stringify([['阿寶', ['今天沒有排課表', '下次 ' + wedLabel]]]) && await C.ev(() => document.querySelector('#main .fam-plan').classList.contains('none')), r);
@@ -88,6 +89,23 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
     const out = { val: sel.value, groups: [...sel.querySelectorAll('optgroup')].map(g => g.label), who: [...m.querySelectorAll('.asg-who label')].map(l => [l.textContent, l.querySelector('input').checked, l.querySelector('input').disabled]) };
     sel.value = 'o:ra-plan'; sel.dispatchEvent(new Event('change')); await __t.frames(2); out.who2 = [...m.querySelectorAll('.asg-who label')].map(l => [l.textContent, l.querySelector('input').disabled]); m.querySelector('.modal-x, [aria-label="關閉"]') ? m.querySelector('.modal-x, [aria-label="關閉"]').click() : modalStack[modalStack.length - 1].close(); await __t.frames(2); return out; });
   check('R8 the card\'s 指派課表: my plan first, 阿寶\'s listed too; picking his locks it to him', r.val === 'm:ra-cplan' && r.groups.join('|') === '阿寶的課表|我的課表' && JSON.stringify(r.who) === '[["阿寶",true,false]]' && JSON.stringify(r.who2) === '[["阿寶",true]]', r);
+
+  // ---------- R9 教練自己排的課表（只有一次、預設叫「訓練」）：學生首頁的大字是課表的名稱，旁邊寫是誰指派的 ----------
+  await C.ev(async u => {
+    const plan = { id: 'ra-own', title: '阿寶今天在家練', weekOf: ymd(mondayOf(new Date())), importedAt: nowISO(), sessions: [{ id: 's1', title: '訓練', day: '', items: [{ exerciseId: 'ra-c-sq', sets: 2, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60, note: '' }] }] };
+    S.plans.set(plan.id, plan); await persist('plans', plan); await cloudPeople(); await cloudAssign(cloud.rooms.find(x => x.coach === cloud.user.uid), [u], plan, [[ymd(), 0]]); await __settle();
+  }, uidS);
+  const home = () => S.ev(async () => { await __t.go('#/plans'); await __t.go('#/'); await __t.until(() => document.querySelector('#main .home-title')); await __t.frames(2);
+    return { h1: document.querySelector('.home h1').textContent, meta: [...document.querySelector('.home-meta').childNodes].map(x => x.textContent) }; });
+  await S.ev(async t => { await cloudInbox(); await __settle(); await __t.until(() => trainingOn(t), 8000); }, TODAY);
+  r = await home();
+  check('R9 a plan the coach put together by hand: the student\'s home shows the plan\'s name (not just 訓練) and who gave it', r.h1 === '阿寶今天在家練' && /^1 個動作，大約 \d+ 分鐘$/.test(r.meta[0]) && r.meta[1] === '王教練指派', r);
+  await S.shot(`${OUT}/home-given.png`);
+  r = await C.ev(async () => { cloud.planPeek.clear(); await __t.go('#/plans'); await __t.go('#/rooms/r1'); await __t.until(() => document.querySelector('#main .fam-plan b'), 15000); await __t.frames(2); return __cards(); });
+  check('R10 the coach\'s card says that name once', JSON.stringify(r) === JSON.stringify([['阿寶', ['今天：阿寶今天在家練']]]), r);
+  await S.ev(async t => { const p = trainingOn(t).plan; p.title = weekTitle(p.weekOf); await persist('plans', p); }, TODAY);
+  r = await home();
+  check('R11 the plan still has its ready-made name too: the heading stays 訓練', r.h1 === '訓練' && /這一週的課表・1 個動作，大約 \d+ 分鐘$/.test(r.meta[0]) && r.meta[1] === '王教練指派', r);
 
   const errs = [...C.errs, ...S.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));
   check('Z no unexpected errors in any page', errs.length === 0, errs);

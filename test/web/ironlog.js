@@ -54,10 +54,10 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const p = await open(FILE, 'ilrm', { w: 1280, h: 900 });
     await p.ev(txt); await p.ev(SEED, 'zh');
     const st = () => p.ev(() => ({ set: __x(document.querySelector('.tr-set')), tg: [...document.querySelectorAll('.tr-target')].map(__n), sets: [...document.querySelectorAll('.tr-sets span')].map(x => x.textContent + (x.classList.contains('cur') ? '*' : '')),
-      hist: __x(document.querySelector('.tr-hist')), big: __x(document.querySelector('.big-btn')), on: [...document.querySelectorAll('.tr-plan .seg button')].map(b => b.getAttribute('aria-pressed')), phase: (() => { const l = [...S.logs.values()].find(x => x.status === 'active'); return l ? l.items[l.cursor].phase : null; })() }));
+      hist: __x(document.querySelector('.tr-hist')), last: __x(document.querySelector('.tr-last')), big: __x(document.querySelector('.big-btn')), on: [...document.querySelectorAll('.tr-plan .seg button')].map(b => b.getAttribute('aria-pressed')), phase: (() => { const l = [...S.logs.values()].find(x => x.status === 'active'); return l ? l.items[l.cursor].phase : null; })() }));
     await p.ev(async () => { await startSession(__pl, __pl.sessions[0]); await __t.idle(300); });
     let a = await st();
-    check('R1 上次最好的一組和估計最大：60 × 6 → 72', a.hist === '上次 60 公斤 × 6 下·估計最大 72 公斤', a.hist);
+    check('R1 上次做的每一組，和照最好的一組估計的最大重量：60 × 6 → 72', a.hist === '估計最大 72 公斤' && /^上次（.+）\d+ 組：.+公斤$/.test(a.last), [a.last, a.hist]);
     check('R2 照課表：四組 60×6，第一組框起來', eq(a.sets, ['60×6*', '60×6', '60×6', '60×6']) && eq(a.on, ['true', 'false', 'false']), a);
     await p.ev(async () => { document.querySelectorAll('.tr-plan .seg button')[1].click(); await __t.idle(200); }); a = await st();
     check('R3 反向金字塔：每組少 8%、多 2 下', eq(a.sets, ['60×6*', '55×8', '50×10', '45×12']), a.sets);

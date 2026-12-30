@@ -215,6 +215,16 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     const cam = document.querySelector('#main .rs-refl-cam').getBoundingClientRect(), ta = document.querySelector('#main .rs-refl textarea').getBoundingClientRect(); return { stacked: ta.top >= cam.bottom - 1, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   check('R25 390: on the finish page the reflection box and the text box stack, nothing sticks out', r.stacked && r.over === 0, r);
   await jpg('rec-finish-390');
+  /* 手機開著鏡頭：這個動作最近的一句話，開始這一組之前在鏡頭畫面正下方，做的時候讓給鏡頭畫面；整頁一個畫面放得下（本來這一句藏起來，鏡頭畫面卻照樣縮小、下面空一塊） */
+  await p.size(390, 664);
+  r = await ev(async id => { const plan = S.plans.get(id), n = await addTextNote(S.exercises.get(plan.sessions[0].items[0].exerciseId), '坐下時數到 3 再站起來');
+    startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('#main .tr.cam .big-btn'), 5000); await __t.frames(3);
+    const look = () => { const s = document.querySelector('#main .nt-strip'), st = document.querySelector('#main .vp-stage').getBoundingClientRect(), b = document.querySelector('#main .big-btn').getBoundingClientRect(), on = !!(s && s.offsetParent);
+      return { text: on ? s.innerText.trim() : null, gap: on ? Math.round(s.getBoundingClientRect().top - st.bottom) : null, stage: Math.round(st.height), btn: b.bottom <= innerHeight, scroll: document.documentElement.scrollHeight - innerHeight }; };
+    const ready = look(); document.querySelector('#main .big-btn').click(); await __t.until(() => __it() && __it().phase === 'set' && document.querySelector('#main .tr.cam .do-timer'), 5000); await __t.frames(3); const doing = look();
+    await endLog(__log(), nowISO()); await delTextNote(n); await __t.go('#/'); return { ready, doing }; }, ids.plan);
+  check('R25b 390×664 with the camera on: the exercise\'s latest note is right under the camera picture before the set and gone while the set is done; the page never scrolls',
+    r.ready.text === '坐下時數到 3 再站起來' && r.ready.gap >= 0 && r.ready.gap < 20 && r.ready.btn && r.ready.scroll <= 0 && r.doing.text === null && r.doing.btn && r.doing.scroll <= 0, r);
   /* 手機開著鏡頭，這個動作有 YouTube 示範、自己之前也錄過：鏡頭畫面照樣佔滿那一格（本來高度是 0，整塊空白） */
   await p.size(390, 844);
   r = await ev(async id => { const plan = S.plans.get(id), ex = S.exercises.get(plan.sessions[0].items[0].exerciseId), had = ex.yt; ex.yt = { id: 'AbCdEfGhIjK', title: '示範' };
@@ -224,6 +234,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     await endLog(__log(), nowISO()); if (had) ex.yt = had; else delete ex.yt; await __t.go('#/'); return { ready, doing }; }, ids.plan);
   check('R25c 390 with the camera on, an exercise with a demo video and an earlier recording of mine: the camera picture fills the box before and during the set (it used to be an empty box)',
     [r.ready, r.doing].every(x => x.two && x.cam && x.cam[0] > 200 && x.cam[1] > 200 && x.btn), r);
+  await p.size(390, 844);
   r = await ev(() => [...document.querySelectorAll('#main .seg button, #main button')].length >= 0 && (() => { location.hash = '#/settings'; return true; })());
   r = await ev(async () => { await __t.until(() => /最長錄影時間/.test(document.querySelector('#main').textContent), 3000); const row = [...document.querySelectorAll('#main *')].find(e => e.children.length && /^最長錄影時間/.test(e.textContent.trim()) && e.querySelector('.seg'));
     return row ? [...row.querySelectorAll('.seg button')].map(b => b.textContent) : null; });

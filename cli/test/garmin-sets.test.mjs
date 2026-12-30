@@ -213,6 +213,16 @@ test('改成同一個動作的兩段：兩段都算（做了一次、6 組），
   assert.equal(exerciseIn(half, 'db-row').sets.length, 3);
 });
 
+test('照課表練到一半自己加的動作（extra）：不是課表排的，不寫計畫；課表裡的照樣寫', () => {
+  const p = { sets: 2, reps: 10, durationSec: null, perSide: false, weightKg: null, restSec: 60 }, set = { reps: 10, durationSec: null, weightKg: 0 };
+  const log = { id: 'l1', date: '2026-12-05', startedAt: '2026-12-05T01:00:00.000Z', status: 'done', planId: 'p1', planTitle: '週末快練', sessionId: 's1', sessionTitle: '週末快練', items: [
+    { exerciseId: 'squat', name: '深蹲', planned: p, sets: [set, set], note: '' }, { exerciseId: 'push', name: '伏地挺身', planned: { ...p, sets: 1 }, extra: true, sets: [set], note: '' }] };
+  assert.deepEqual(logOut(log).items.map(i => i.planned && i.planned.sets), [2, null]);
+  const rows = logTextLocal(log).split('\n');
+  assert.match(rows[1], /深蹲：計畫 2 組.*；實際 2 組/); assert.match(rows[2], /伏地挺身：實際 1 組/);
+  assert.deepEqual(summaryOut([log], { weeks: 1, today: '2026-12-06' }).exercises.map(e => [e.exerciseId, !!e.lastPlanned]).sort(), [['push', false], ['squat', true]]);
+});
+
 test('上次匯入到哪裡：有每一組資料的 Garmin 紀錄（還在的和刪掉的）最新的代號；刪掉的列出來', () => {
   assert.deepEqual(G.garminImportState([], []), { lastId: null, lastDate: null, logs: 0, deleted: [] });
   const logs = [

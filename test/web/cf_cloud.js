@@ -19,6 +19,7 @@ const HELP = () => {
   /* 換到某一頁：等那一頁真的畫出來（#main 裡換成新的東西）；本來就在那一頁的話不用等 */
   window.__nav = async hash => { const m = document.querySelector('#main'), old = m.firstElementChild; if (location.hash === hash) return; location.hash = hash; await __t.until(() => m.firstElementChild && m.firstElementChild !== old); await __t.frames(2); };
   window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); return __t.modal(); };   // 等（另一個）視窗打開
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);   // 模擬器偶爾會卡住一次寫入：等網頁自己重試成功
     await __t.quiet(); };
@@ -101,7 +102,7 @@ const HELP = () => {
   // ---------- C4 點卡片：用紀錄頁看那個人 ----------
   await A.ev(async () => { await __fam(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); });
   let pk = await A.ev(async () => { const tabs = [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '月').click(); await __t.frames();
-    const h1 = document.querySelector('.rbig h1').textContent, exp = document.querySelector('.rtop .rexp-b'); const links = document.querySelectorAll('#main a[href^="#/exercise/"]').length, edit = !!__t.find('修改這一天的紀錄'), rows = document.querySelectorAll('.rplist > *').length;
+    const h1 = document.querySelector('.rbig h1').textContent, exp = document.querySelector('.rtop .rexp-b'); const links = document.querySelectorAll('#main a[href^="#/exercise/"]').length, edit = !!__t.find(/^修改.+的紀錄$/), rows = document.querySelectorAll('.rplist > *').length;
     [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '日').click(); await __t.frames();
     const balls = document.querySelectorAll('.rdone button.rdone-it').length, sec = [...document.querySelectorAll('.rpanel .rsec > h3')].map(x => x.textContent), vid = !!document.querySelector('.rpanel video, .rpanel .vp-stage');
     return { hash: location.hash, tabs, h1, exp: exp.textContent + '/' + getComputedStyle(exp).visibility + '/' + exp.disabled, links, edit, rows, balls, sec, vid, who: statsState.who, ds: DS === S, n: DS.logs.size, overflow: __t.overflow() }; });
@@ -118,23 +119,23 @@ const HELP = () => {
   const nowA = await A.ev(() => ({ logs: S.logs.size, plans: S.plans.size, ex: S.exercises.size, sched: S.schedule.size }));
   check('C5a signing in on an empty second device brings everything down (records, plans, exercises, scheduled days) without creating duplicates in the cloud', d2.sync && d2.logs === nowA.logs && d2.plans === nowA.plans && d2.ex === nowA.ex && d2.sched === nowA.sched && (await admin(`users/${uidA}/logs`)).length === nowA.logs, { d2, nowA });
   const newLog = await A2.ev(async () => { const plan = [...S.plans.values()].find(x => x.title === '測試課表：本週三個新動作'); const log = await addPastLog(plan, plan.sessions[1], ymd(addDays(new Date(), -3))); await __settle(); return log.id; });
-  await A.ev(async () => { await __nav('#/stats'); await cloudSync(); await __settle(); });
+  await A.ev(async () => { await __nav('#/stats'); await __sync(); });
   let s1 = await A.ev(id => ({ has: S.logs.has(id), n: S.logs.size, inDb: DB.has('logs', id) }), newLog);
   s1.inDb = await A.ev(id => DB.has('logs', id), newLog);
   check('C5b a record added on the second device appears on the first after its next sync (in memory and in its own storage)', s1.has && s1.inDb && s1.n === nowA.logs + 1, s1);
   await A.ev(async id => { const l = S.logs.get(id); S.logs.delete(id); await DB.del('logs', id); await __settle(); }, newLog);
-  await A2.ev(async () => { await cloudSync(); await __settle(); });
+  await A2.ev(async () => { await __sync(); });
   let s2 = await A2.ev(id => DB.has('logs', id).then(inDb => ({ has: S.logs.has(id), inDb, n: S.logs.size })), newLog);
   check('C5c deleting it on the first device removes it from the second, and from the cloud', !s2.has && !s2.inDb && s2.n === nowA.logs && (await admin(`users/${uidA}/logs`)).length === nowA.logs && (await admin(`users/${uidA}/gone`)).length === 1, s2);
   const anyLog = await A.ev(() => [...S.logs.keys()][0]);
   await A.ev(async id => { const l = S.logs.get(id); l.items[0].note = '第一台寫的'; await persist('logs', l); }, anyLog);
   await sleep(300);   // 真的要隔一點時間：兩台改的時間要有先後，才看得出「留後來的那一份」
   await A2.ev(async id => { const l = S.logs.get(id); l.items[0].note = '第二台後來寫的'; await persist('logs', l); }, anyLog);
-  await A.ev(() => __settle()); await A2.ev(() => __settle()); await A.ev(async () => { await cloudSync(); await __settle(); }); await A2.ev(async () => { await cloudSync(); await __settle(); });
+  await A.ev(() => __settle()); await A2.ev(() => __settle()); await A.ev(async () => { await __sync(); }); await A2.ev(async () => { await __sync(); });
   const n1 = await A.ev(id => S.logs.get(id).items[0].note, anyLog), n2 = await A2.ev(id => S.logs.get(id).items[0].note, anyLog);
   check('C5d both devices changed the same record: both end up with the later change', n1 === '第二台後來寫的' && n2 === '第二台後來寫的', { n1, n2 });
   const sch = await A2.ev(async () => { const d = ymd(addDays(new Date(), 9)); const plan = [...S.plans.values()][0]; S.schedule.set(d, { planId: plan.id, sessionId: plan.sessions[0].id }); await saveSchedule(); await __settle(); return d; });
-  await A.ev(async () => { await cloudSync(); await __settle(); });
+  await A.ev(async () => { await __sync(); });
   check('C5e a day scheduled on one device shows up on the other', await A.ev(d => S.schedule.has(d), sch));
 
   // ---------- C6 改名字 ----------
@@ -258,7 +259,7 @@ const HELP = () => {
   const upd0 = (await admin(`users/${uidA}`))[0].v;
   await A.reload('#/stats'); await A.ev(HELP); await A.ev(() => __settle());
   const upd1 = (await admin(`users/${uidA}`))[0].v;
-  const quiet = await A.ev(async id => { document.querySelector('#main').firstElementChild.__mark = 1; const l = S.logs.get(id); l.items[0].note = '只改筆記'; await persist('logs', l); await __settle(); await cloudSync(); await __settle(); await cloudSync(); await __settle();
+  const quiet = await A.ev(async id => { document.querySelector('#main').firstElementChild.__mark = 1; const l = S.logs.get(id); l.items[0].note = '只改筆記'; await persist('logs', l); await __settle(); await __sync(); await __sync();
     return { kept: document.querySelector('#main').firstElementChild.__mark === 1, err: cloud.err && cloud.err.message, dirty: cloud.dirty.size }; }, anyLog);
   const noteUp = JSON.parse((await admin(`users/${uidA}/logs`)).find(d => d.data.id === anyLog).data.d).items[0].note;
   check('C14 reopening the page writes nothing to the cloud when nothing changed; my own change is uploaded, and getting it back on the next sync does not redraw the page', upd0 === upd1 && quiet.kept && !quiet.err && quiet.dirty === 0 && noteUp === '只改筆記', { upd0, upd1, quiet, noteUp });

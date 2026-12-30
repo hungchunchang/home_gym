@@ -51,13 +51,14 @@ const TOOLS = () => {
     logact: [...document.querySelectorAll('.rmain .rlogact')].map(txt), rest: txt(document.querySelector('.rmain p.rrest:not(.rlogact)')), panel: window.__panel() });
   window.__ball = async n => { document.querySelectorAll('.rmain .rdone-it')[n].click(); await sl(250); };
   window.__card = title => [...document.querySelectorAll('.rdetail .logcard, .stack .logcard')].find(c => txt(c.querySelector('.logcard-head strong')) === title) || null;
-  window.__item = (card, name) => [...card.querySelectorAll('.log-item')].find(x => txt(x.querySelector(':scope > .row > b, :scope > .row > a')) === name) || null;
+  window.__item = (card, name) => [...card.querySelectorAll('.log-item')].find(x => txt(x.querySelector(':scope > .row > .lc-nm')) === name) || null;
   window.__cardInfo = title => { const c = window.__card(title); if (!c) return null;
     return { head: txt(c.querySelector('.logcard-head strong')), act: txt(c.querySelector('.logcard-head .rlogact')), line: txt(c.querySelector('.logcard-head .muted.small')), text: c.innerText,
-      items: [...c.querySelectorAll('.log-item')].map(x => ({ name: txt(x.querySelector(':scope > .row > b, :scope > .row > a')), link: !!x.querySelector(':scope > .row > a'), rn: !!x.querySelector('.rn-b'), plan: [...x.querySelectorAll(':scope > .row > .muted')].map(txt),
-        sets: [...x.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.stepper')].map(s => [...s.querySelectorAll('input, .st-unit')].map(e => e.tagName === 'INPUT' ? e.value : txt(e)).join(' ')).join(' / ')), add: !!x.querySelector('button[aria-label$="加一組"]') })),
+      items: [...c.querySelectorAll('.log-item')].map(x => ({ name: txt(x.querySelector(':scope > .row > .lc-nm')), link: !!x.querySelector(':scope > .row a'), swap: x.querySelector(':scope > .row > .lc-nm').tagName === 'BUTTON', rn: txt(x.querySelector('.rn-b:not(.lc-nm)')), plan: [...x.querySelectorAll(':scope > .row > .muted')].map(txt),
+        sets: [...x.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.stepper')].map(s => [...s.querySelectorAll('input, .st-unit')].map(e => e.tagName === 'INPUT' ? e.value || e.placeholder : txt(e)).join(' ')).join(' / ')), add: !!x.querySelector('button[aria-label$="加一組"]') })),
       cont: [...c.querySelectorAll('a')].some(a => txt(a) === '繼續這次訓練') }; };
   window.__press = async (card, name, label) => { const it = window.__item(card, name), b = it && it.querySelector(`button[aria-label="${label}"]`); if (!b) throw new Error('找不到按鈕：' + name + ' ' + label); b.click(); await sl(350); };
+  window.__put = async (card, name, label, v) => { const it = window.__item(card, name), i = it && it.querySelector(`input[aria-label="${label}"]`); if (!i) throw new Error('找不到格子：' + name + ' ' + label); i.value = String(v); i.dispatchEvent(new Event('change')); await sl(350); };   // 打數字進去
   window.__modalInfo = () => { const m = __t.modal(); if (!m) return null; const r = m.getBoundingClientRect(), g = m.querySelector('.pick-grid');
     return { title: txt(m.querySelector('.modal-head h2')), also: [...m.querySelectorAll('.rn-also label')].map(l => ({ t: txt(l), on: l.querySelector('input').checked })), search: !!m.querySelector('input[type=search]'),
       picks: [...m.querySelectorAll('.pick-grid .pick-it')].map(b => txt(b.querySelector(':scope > b')) + '|' + txt(b.querySelector(':scope > span'))), empty: txt(m.querySelector('.pick-grid > p')), foot: [...m.querySelectorAll('.modal-foot button')].map(txt),
@@ -69,7 +70,6 @@ const TOOLS = () => {
   window.__pick = async name => { const b = [...__t.modal().querySelectorAll('.pick-grid .pick-it')].find(x => txt(x.querySelector('b')) === name); if (!b) throw new Error('沒有這個動作：' + name); b.click(); await sl(600); };
   window.__best = () => ({ rows: [...document.querySelectorAll('.rbest-row')].map(r => ({ k: r.dataset.best, label: txt(r.querySelector('b')), text: txt(r.querySelector('.rbest-v')), date: txt(r.querySelector('.rbest-d')) })), panel: window.__panel() });
   window.__row = async k => { const r = document.querySelector(`.rbest-row[data-best="${k}"]`); if (!r) throw new Error('沒有這一列：' + k); r.click(); await sl(250); };
-  window.__sync = async () => { await cloudSync(); await window.__settle(); };
   /* 截圖前把那一塊捲到上面（窄螢幕上面有一條固定的導航列，不要被它蓋住） */
   window.__show = el => { const top = el.getBoundingClientRect().top + scrollY, bar = innerWidth < 700 ? 200 : 16; window.scrollTo(0, Math.max(0, top - bar)); };
   window.__mem = id => JSON.parse(JSON.stringify(S.logs.get(id) || null));
@@ -257,20 +257,20 @@ const TOOLS = () => {
 
   /* ---------- 修改這一天：沒有課表的那一筆 ---------- */
   let card = await A.ev(async d => { await __stats({ day: d, detail: true }); return __cardInfo('早上重訓（Garmin）'); }, D1);
-  check('G7a edit view of the Garmin log: title "早上重訓（Garmin）", the watch line in the header, no "計畫 …" and no "繼續這次訓練"; unknown runs have "改名稱"; each set edits seconds or reps on its own',
+  check('G7a edit view of the Garmin log: title "早上重訓（Garmin）", the watch line in the header, no "計畫 …" and no "繼續這次訓練"; unknown runs have "改名稱", on the others the name itself is the button that changes the exercise (no link away from the page); each set edits seconds or reps on its own, no weight is shown as —',
     card && card.head === '早上重訓（Garmin）' && /^40 分鐘・平均心率 112・最大心率 141・236 大卡$/.test(card.act || '') && !/計畫|undefined|NaN/.test(card.text) && !card.cont &&
-    same(card.items.map(i => i.rn), [false, true, false, false, true]) && same(card.items.map(i => i.link), [true, false, true, true, false]) && card.items.every(i => !i.plan.length && i.add) &&
-    same(card.items[3].sets, ['10 下 / 0 公斤', '12 下 / 0 公斤', '0 分 45 秒 / 0 公斤']) && same(card.items[2].sets, ['0 分 30 秒 / 0 公斤', '0 分 40 秒 / 0 公斤']), card);
+    same(card.items.map(i => i.rn), [null, '改名稱', null, null, '改名稱']) && same(card.items.map(i => i.swap), [true, false, true, true, false]) && !card.items.some(i => i.link) && card.items.every(i => !i.plan.length && i.add) &&
+    same(card.items[3].sets, ['10 下 / — 公斤', '12 下 / — 公斤', '0 分 45 秒 / — 公斤']) && same(card.items[2].sets, ['0 分 30 秒 / — 公斤', '0 分 40 秒 / — 公斤']), card);
   const L1id = L1.id;
   const ed = await A.ev(async id => { const c = __card('早上重訓（Garmin）');
-    await __press(c, '伏地挺身', '第 1 組下數 增加'); await __press(c, '伏地挺身', '第 3 組時間 增加');
+    await __put(c, '伏地挺身', '第 1 組下數', 11); await __put(c, '伏地挺身', '第 3 組時間（秒）', 50);
     await __press(c, '伏地挺身', '伏地挺身 加一組'); await __press(c, '伏地挺身', '刪除第 2 組');
-    await __press(c, '平板支撐', '第 2 組時間 減少');
+    await __put(c, '平板支撐', '第 2 組時間（秒）', 35);
     await __t.sleep(300);
     const pick = l => l.items.filter(i => ['garmin-push-up', 'garmin-plank'].includes(i.exerciseId)).map(i => i.sets.map(x => [x.reps, x.durationSec, x.weightKg]));
     return { mem: pick(__mem(id)), db: pick(await __db('logs', id)), text: setsText(S.logs.get(id).items[3]), ui: __cardInfo('早上重訓（Garmin）').items[3].sets, bad: __bad(), sub: __day().sub }; }, L1id);
-  check('G7b editing sets in the plan-less log: +1 rep, +5 s on the timed set, "加一組" copies the last (timed) set, deleting a set works; kept per set as reps or seconds in memory and in the local DB',
-    same(ed.mem, [[[null, 30, 0], [null, 35, 0]], [[11, null, 0], [null, 50, 0], [null, 50, 0]]]) && same(ed.db, ed.mem) && ed.text === '3 組：11 下、50、50 秒' && same(ed.ui, ['11 下 / 0 公斤', '0 分 50 秒 / 0 公斤', '0 分 50 秒 / 0 公斤']) && !ed.bad.length,
+  check('G7b editing sets in the plan-less log: 11 reps, 50 s on the timed set, "加一組" copies the last (timed) set, deleting a set works; kept per set as reps or seconds in memory and in the local DB',
+    same(ed.mem, [[[null, 30, 0], [null, 35, 0]], [[11, null, 0], [null, 50, 0], [null, 50, 0]]]) && same(ed.db, ed.mem) && ed.text === '3 組：11 下、50、50 秒' && same(ed.ui, ['11 下 / — 公斤', '0 分 50 秒 / — 公斤', '0 分 50 秒 / — 公斤']) && !ed.bad.length,
     ed);
   await A.ev(() => __sync());
   c1 = await cloudLog(L1id);
@@ -338,9 +338,9 @@ const TOOLS = () => {
   const l3 = await A.ev(async id => ({ mem: __mem(id), db: await __db('logs', id) }), L3.id), it3 = l3.mem.items[1];
   check('G9a only unknown run in its log: no "一起改" list; nothing matches the typed name, so the only row is "用這個名稱"; "新增動作" still opens the normal new-exercise dialog with that name filled in',
     nw.a.title === '未辨識的動作 1｜改成哪個動作' && nw.a.also.length === 0 && same(nw.b.picks, ['彈力帶外旋|用這個名稱']) && nw.title === '新增動作' && nw.pre === '彈力帶外旋', { a: nw.a.also, b: nw.b.picks, title: nw.title, pre: nw.pre });
-  check('G9b saving creates the exercise (as the page normally does) and renames the item to it, body parts included; both dialogs close and the card redraws without the rename button',
+  check('G9b saving creates the exercise (as the page normally does) and renames the item to it, body parts included; both dialogs close and in the redrawn card the name itself is the button instead of "改名稱"',
     nw.ex && /^custom-/.test(nw.ex.id) && same(nw.ex.bodyParts, ['肩膀']) && nw.modals === 0 && same(nw.toasts, ['已儲存', '已改成「彈力帶外旋」']) && it3.exerciseId === nw.ex.id && it3.name === '彈力帶外旋' && same(it3.bodyParts, ['肩膀']) && !('unnamed' in it3) && it3.garmin === 'UNKNOWN' &&
-    same(l3.db, l3.mem) && nw.card.items[1].name === '彈力帶外旋' && !nw.card.items[1].rn && nw.card.items[1].link && !nw.bad.length, { ex: nw.ex, it3, toasts: nw.toasts, card: nw.card && nw.card.items });
+    same(l3.db, l3.mem) && nw.card.items[1].name === '彈力帶外旋' && !nw.card.items[1].rn && nw.card.items[1].swap && !nw.bad.length, { ex: nw.ex, it3, toasts: nw.toasts, card: nw.card && nw.card.items });
   await A.ev(() => __sync());
   const c3 = await cloudLog(L3.id), cx = nw.ex ? await cloudEx(nw.ex.id) : null;
   check('G9c the new exercise and the renamed log both sync', !!c3 && c3.items[1].exerciseId === (nw.ex && nw.ex.id) && !!cx && cx.name === '彈力帶外旋' && await A.ev(() => cloud.dirty.size) === 0, { c3: c3 && c3.items.map(i => i.exerciseId), cx });

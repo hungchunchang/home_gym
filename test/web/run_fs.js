@@ -92,6 +92,18 @@ const HELP = () => {
   tree = await ev(() => __tree('A'));
   check('F6b when the last video of an exercise is deleted, its empty sub-folder goes too', !tree.includes(names[2] + '/') && okTree(tree).length === 2, tree);
 
+  // ---------- F6c 直接開始、還沒選名稱的動作錄的 ----------
+  await ev(async () => {
+    const at = nowISO(), log = { id: 'log_uk', planId: null, planTitle: '', sessionId: null, sessionTitle: '', date: ymd(), startedAt: at, endedAt: at, status: 'done', free: true, cursor: 0, startMode: 'auto', by: 'auto',
+      items: [{ exerciseId: 'free-unknown', name: '未辨識的動作 1', unnamed: 1, bodyParts: [], planned: null, startedAt: at, endedAt: at, videoIds: [], note: '', skipped: false, confirmed: true, sets: [{ reps: 8, weightKg: null, durationSec: null, doneAt: at }] }] };
+    S.logs.set(log.id, log); await persist('logs', log); });
+  const uv = await ev(async () => { const v = await addVideo(UNK_DIR, new Blob([new Uint8Array(3000)], { type: 'video/webm' }), { source: 'camera', durationSec: 1, logId: 'log_uk' }); S.logs.get('log_uk').items[0].videoIds.push(v.id); await persist('logs', S.logs.get('log_uk')); await vdirSave();
+    const got = { id: v.id, file: v.file, tree: await __tree('A') };
+    await DB.del('videos', v.id); S.videos.delete(v.id);   // 像另一個瀏覽器：紀錄有同步過來，影片還不認得
+    got.gone = !S.videos.has(v.id); await vdirSync(); got.back = !!S.videos.get(v.id) && S.videos.get(v.id).file === v.file;
+    await deleteVideo(v.id); await DB.del('logs', 'log_uk'); S.logs.delete('log_uk'); await vdirSave(); got.after = await __tree('A'); return got; });
+  check('F6c a recording of an exercise without a name yet goes into its own sub-folder "還沒有名稱的動作"; another browser that has the record finds it there', uv.file.startsWith('還沒有名稱的動作/') && uv.tree.some(x => x === uv.file + ':3000') && uv.gone && uv.back && !uv.after.some(x => x.startsWith('還沒有名稱的動作')), uv);
+
   // ---------- F7 重新打開網頁 ----------
   await p.reload(); await help(); await plans3();
   fsS = await ev(() => __fs());

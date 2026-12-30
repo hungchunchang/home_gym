@@ -60,7 +60,7 @@ const HELP = () => {
       title: (q('#main .rest-title') || {}).textContent || null, restB: ((q('#main .rest-card > b') || {}).firstChild || {}).textContent || null,
       row: row.map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]),
       rec: q('#main .sw-rec') ? { text: q('#main .sw-rec').textContent.trim(), on: q('#main .sw-rec').getAttribute('aria-checked') === 'true' } : null,
-      nm: q('#main .fr-name b') ? q('#main .fr-name b').textContent : null, edit: q('#main .fr-edit') ? q('#main .fr-edit').getAttribute('aria-label') : null,
+      nm: q('#main .fr-name b') ? q('#main .fr-name b').textContent : null, edit: q('#main .fr-edit') ? q('#main .fr-edit').getAttribute('aria-label') : null, who: q('#main .fr-who') ? q('#main .fr-who').textContent : null,
       clip: !!q('#main .rs-clip video, #main .rs-two video'),
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
@@ -120,6 +120,15 @@ const HELP = () => {
     await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); return { before, after, was, on: poseOn, left: !!__log() };
   });
   check('F0 while the counting model is still loading the camera view says "準備中" and the reps read "—" instead of 0; once it has looked at the first frame the numbers appear', JSON.stringify(r.before) === JSON.stringify(['準備中', null, '—']) && JSON.stringify(r.after) === JSON.stringify([null, '0', '0']) && r.on && !r.left, r);
+  /* 鏡頭看了一陣子一下都沒數到（彎舉、站著不動）：不要一直寫 0。第三十一輪有人以為會記成 0 下，還沒做完就離開了 */
+  r = await ev(async () => {
+    const see = () => { const w = document.querySelector('#main .ac-wait'), n = document.querySelector('#main .ac-n'); return [w && !w.hidden ? w.textContent : null, n && !n.hidden ? n.textContent : null, document.querySelector('#main .tr-target b').textContent]; };
+    const was = NO_COUNT.ms, o = { was }; NO_COUNT.ms = 900; window.__pose = __body('squat', 170); startFree(); await __t.until(() => { const n = document.querySelector('#main .ac-n'); return n && !n.hidden; }, 8000); o.first = see();
+    await __t.until(() => see()[0], 4000).catch(() => {}); o.none = see(); const w = document.querySelector('#main .ac-wait').getBoundingClientRect(), v = document.querySelector('#main .ac-view').getBoundingClientRect(); o.inside = w.left >= v.left && w.right <= v.right && w.height < 60;
+    await __play('squat', __reps(2)); await __t.frames(2); o.counted = see(); NO_COUNT.ms = was;
+    await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); return { ...o, left: !!__log() };
+  });
+  check('F0b nothing counted for a while: the "0" turns into "做完再填" and "—"; as soon as something is counted the numbers are back', r.was === 12000 && JSON.stringify(r.first) === JSON.stringify([null, '0', '0']) && JSON.stringify(r.none) === JSON.stringify(['做完再填', null, '—']) && r.inside && r.counted[0] === null && +r.counted[1] >= 1 && r.counted[1] === r.counted[2] && !r.left, r);
   r = await ev(async () => {
     window.__pose = __body('squat', 170);
     await __t.click('直接開始'); await __t.until(() => __it() && document.querySelector('#main .ac-view'), 8000); await __ready();
@@ -192,15 +201,15 @@ const HELP = () => {
   r = await ev(async () => {
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.frames(3); const rest = __tr();
     const menu = (await __menu()).rows; __t.modal().querySelector('.modal-x').click(); await __t.frames(2);
-    document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
+    document.querySelector('#main .fr-who').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
     const mtitle = (m.querySelector('.modal-head h2') || {}).textContent; const also = !!m.querySelector('.rn-also');
     const inp = m.querySelector('input[type=search]'); inp.value = '划船'; inp.dispatchEvent(new Event('input')); await __t.frames(2);
     const pick = [...m.querySelectorAll('.pick-it')].find(b => !b.classList.contains('pick-new')); const want = pick.querySelector('b').textContent; pick.click();
     await __t.until(() => !__it().unnamed, 3000); await __t.until(() => __it().sets[0].videoId, 5000).catch(() => {}); await __t.frames(3); return { ...__tr(), rest, menu, mtitle, also, want, vid: !!__it().sets[0].videoId };
   });
   check('P1c on the rest screen of a set without a name, "全部動作" says how much was done and the button is "改名稱" (naming what was done), not "選動作" (choosing what to do)', JSON.stringify(r.menu[1]) === JSON.stringify(['第 2 個動作', '現在在這裡', r.menu[1][2], '改名稱']) && /^做了 1 組/.test(r.menu[1][2]), r.menu);
-  check('P2 nothing guessed: the rest screen reads "還沒有名稱" with the pencil; the picker (my exercises and the catalog) is titled "剛剛做的是哪個動作" (a set already done, not the next one) without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
-    r.rest.nm === '還沒有名稱' && r.rest.edit && r.mtitle === '剛剛做的是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && r.nm === r.want && r.vid && r.phase === 'rest', r);
+  check('P2 nothing guessed: where the name goes, the rest screen asks "剛剛做的是哪個動作？" (one button, no name and no separate pencil); the picker (my exercises and the catalog) is titled "剛剛做的是哪個動作" (a set already done, not the next one) without the "一起改" list; picking a row names this exercise (not guessed) and saves its recording',
+    r.rest.who === '剛剛做的是哪個動作？' && !r.rest.nm && !r.rest.edit && r.edit === '改動作名稱' && !r.who && r.mtitle === '剛剛做的是哪個動作' && !r.also && r.name === r.want && !r.unnamed && !r.guessed && r.nm === r.want && r.vid && r.phase === 'rest', r);
   r = await ev(async () => { document.querySelector('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && document.querySelector('#main .ac-view'), 6000); await __ready(); await __play('squat', __reps(2)); return { ...__tr(), guess: __it().guess || null }; });
   check('P3 after picking an exercise the camera cannot count, squatting does not rename it or count', r.name !== '深蹲' && !r.guessed && !r.guess && r.n === '0', r);
 
@@ -218,15 +227,15 @@ const HELP = () => {
     await __menu(); const foot = [...__t.modal().querySelectorAll('.fr-stop .btn')].map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top)]);   // 這次從「全部動作」換
     await __t.click('換下一個動作', __t.modal()); await __t.until(() => __log().cursor === 2 && document.querySelector('#main .sw-rec.live'), 6000); const closed = !__t.modal(); await __t.sleep(1200);
     document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.until(() => document.querySelector('#main .rs-clip video'), 4000).catch(() => {});
-    const l = __log(), nv = S.videos.size; await __end(); await __t.until(() => __t.modal(), 3000).catch(() => {}); const m = __t.modal(), asked = m ? (m.querySelector('.modal-head h2') || {}).textContent : null;
+    const l = __log(); await __end(); await __t.until(() => __t.modal(), 3000).catch(() => {}); const m = __t.modal(), asked = m ? (m.querySelector('.modal-head h2') || {}).textContent : null;
     if (m) await __t.click('取消', m);
     await __t.until(() => l.status === 'done' && document.querySelector('#main .page-head'), 4000); await __t.frames(2);
-    return { foot, closed, asked, nv: S.videos.size - nv, status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
+    await __t.until(() => l.items[2].videoIds.length, 4000); await __t.frames(3); return { foot, closed, asked, rec: l.items[2].videoIds.map(id => (S.videos.get(id) || {}).exerciseId), see: [...document.querySelectorAll('.fin-row')].map(x => [...x.querySelectorAll('.btn')].filter(b => /^看影片/.test(b.textContent.trim())).length), status: l.status, n: l.items.length, planned: l.items.map(i => i.planned), unnamed: l.items.map(i => !!i.unnamed), free: l.free, planId: l.planId, sets: l.items.map(i => i.sets.length), h1: (document.querySelector('#main h1') || {}).textContent };
   });
   check('P5 on the rest screen "全部動作" also has "換下一個動作" (beside "結束今天的訓練", the same width, one row): it closes the list and starts exercise 3; people looking for the next exercise open this list first',
     JSON.stringify(r.foot.map(x => x[0])) === JSON.stringify(['結束今天的訓練', '換下一個動作']) && Math.abs(r.foot[0][1] - r.foot[1][1]) <= 1 && r.foot[0][2] === r.foot[1][2] && r.closed && r.n === 3, r);
-  check('E1 "結束這次訓練" with the last exercise unnamed and recorded asks once which exercise it was; cancelling still saves the record without a plan: 3 exercises (the third unnamed for renaming later, its recording not kept), planned is null, finish page shown',
-    r.asked === '剛剛做的是哪個動作' && r.nv === 0 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
+  check('E1 "結束這次訓練" with the last exercise unnamed and recorded asks once which exercise it was; cancelling still saves the record without a plan: 3 exercises (the third unnamed for renaming later, its recording kept with it), planned is null, finish page shown',
+    r.asked === '剛剛做的是哪個動作' && JSON.stringify(r.rec) === '["free-unknown"]' && r.see[2] === 1 && r.status === 'done' && r.n === 3 && r.planned.every(x => x === null) && JSON.stringify(r.unnamed) === '[false,false,true]' && r.free && r.planId === null && JSON.stringify(r.sets) === '[4,2,1]' && r.h1 === '訓練完成，辛苦了！', r);
 
   r = await ev(async () => {
     await __t.go('#/'); homeSel.date = ymd(); route(); await __t.frames(2);
@@ -254,7 +263,7 @@ const HELP = () => {
     const o = {}; let [a, nm] = mk('idle-a', 1 * H, 2); o.nm = nm; o.near = await banner(); o.nearSt = a.status;
     a.items[0].unnamed = 1; o.noname = (await banner()).s; a.items[0].unnamed = false;
     a.pausedAt = null; a.startedAt = new Date(Date.now() - 5 * H).toISOString(); a.items[0].startedAt = a.startedAt; a.items[0].sets.forEach((x, k) => { x.endedAt = new Date(Date.now() - 4 * H + k * 60000).toISOString(); }); o.wantEnd = a.items[0].sets[1].endedAt;
-    a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「等一下繼續」：還留著
+    a.pausedAt = new Date(Date.now() - 1 * H).toISOString(); await banner(); o.paused = a.status;   // 一小時前才按「先離開，等一下繼續」：還留著
     a.pausedAt = null; o.gone = await banner(); o.a = [a.status, a.endedAt === o.wantEnd, a.items.length, a.items[0].sets.length, a.items[0].planned];
     const [b] = mk('idle-b', 20 * H, 1); homeSel.date = ymd(); startFree(); await __t.until(() => __log() && __log().id !== 'idle-b' && document.querySelector('#main .tr-panel .big-btn'), 4000);
     o.b = [b.status, __log().id !== b.id, __log().date === ymd()]; const id = __log().id; await __t.click('按錯了，取消這一組'); await __t.until(() => location.hash === '#/' || location.hash === '', 3000); o.clean = !S.logs.has(id);
@@ -262,14 +271,14 @@ const HELP = () => {
   });
   check('E2b an unfinished "直接開始" on the home page: "有一次訓練還沒結束", the day and what was done so far (an exercise without a name: "第 1 個動作 2 組", as on the training screen), 結束這次訓練｜繼續訓練',
     r.nearSt === 'active' && r.noname.endsWith('　第 1 個動作 2 組') && r.near && r.near.t === '有一次訓練還沒結束' && r.near.s.endsWith('　' + r.nm + ' 2 組') && JSON.stringify(r.near.btns) === JSON.stringify(['結束這次訓練', '繼續訓練']), r);
-  check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
+  check('E2c left alone for 3 hours it ends by itself, at the time of the last set, with every set kept; 先離開，等一下繼續 starts the 3 hours again', r.paused === 'active' && r.gone === null && JSON.stringify(r.a) === '["done",true,1,2,null]', r);
   check('E2d 直接開始 the next day starts a new record of today instead of adding to yesterday\'s', JSON.stringify(r.b) === '["done",true,true]' && r.clean, r);
 
   // 動作名稱自己打：清單裡沒有一模一樣的，第一格就是「用這個名稱」，按 Enter 也可以
   r = await ev(async () => {
     startFree(); await __t.until(() => __log() && document.querySelector('#main .tr-panel .big-btn'), 4000);
-    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest' && document.querySelector('#main .fr-edit'), 3000);
-    document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
+    document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest' && document.querySelector('#main .fr-who'), 3000);
+    document.querySelector('#main .fr-who').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal();
     const inp = m.querySelector('input[type=search]'), type = async v => { inp.value = v; inp.dispatchEvent(new Event('input')); await __t.frames(2); };
     const first = () => { const b = m.querySelector('.pick-grid .pick-it'); return b ? [b.classList.contains('pick-new'), b.querySelector('b').textContent, (b.querySelector(':scope > span') || {}).textContent] : null; };
     const exName = [...S.exercises.values()].find(e => !e.follow).name;
@@ -297,6 +306,67 @@ const HELP = () => {
   });
   check('E3b choosing the exercise during the set ("全部動作" → "選動作"): the same set goes on with the camera and the recording, the name appears on the screen, only that exercise is counted from then on, and the recording is saved on it',
     r.before.unnamed === 1 && r.title === '這一組是哪個動作' && r.mid.same && r.mid.phase === 'set' && r.mid.name === r.want && r.mid.kicker === r.want && r.mid.top === '第 1 個動作' && r.mid.view && r.mid.badge && r.sq === r.mid.n && Number(r.pu) - Number(r.sq) === 3 && r.end.phase === 'rest' && r.end.nm === r.want && r.vid === true && r.menu.length === 1 && r.menu[0][0] === '1. ' + r.want && r.menu[0][3] === '', r);
+
+  // 第 1 組鏡頭沒認出來（還沒準備好、角度不對）、第 2 組認出來了：休息畫面問一次第 1 組是不是同一個動作。
+  // 本來不問、直接算成同一個：新手測試有兩輪 16 位裡 15 位做了兩個動作，紀錄上只剩一個
+  const twoSets = () => ev(async () => {
+    const q = x => document.querySelector(x), done = async () => { q('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); };
+    window.__pose = null; startFree(); await __t.until(() => q('#main .sw-rec.live'), 8000); await __t.sleep(700); await done(); await __t.sleep(500); const one = { who: __tr().who, ask: !!q('#main .fr-ask') };
+    q('#main .fr-two > .big-btn').click(); await __t.until(() => __it().phase === 'set' && q('#main .sw-rec.live'), 8000); await __ready(); await __play('pushup', [170, 170, ...__reps(3)]); await done(); await __t.until(() => !__it().unnamed, 4000); await __t.sleep(700);
+    const a = q('#main .fr-ask'); return { one, ...__tr(), ask: a && [a.querySelector('span').textContent, ...[...a.querySelectorAll('.btn')].map(b => b.textContent)], w: a && [...a.querySelectorAll('.btn')].map(b => Math.round(b.getBoundingClientRect().width)), tall: document.documentElement.scrollHeight - innerHeight, saved: __it().videoIds.length };
+  });
+  const what = () => ev(async () => { await __t.sleep(500); const l = __log(); return { items: l.items.map(x => [x.name, x.unnamed || 0, x.sets.map(y => y.reps), x.sets.map(y => { const v = S.videos.get(y.videoId); return !!v && v.exerciseId === x.exerciseId; }), x.videoIds.length, x.done, x.asks || 0]), cursor: l.cursor, phase: __it().phase, ask: !!document.querySelector('#main .fr-ask'), title: __tr().title, modal: !!__t.modal() }; });
+  const drop = () => ev(async () => { const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000); const o = l.items.map(x => 'asks' in x); S.logs.delete(l.id); return o; });
+  await p.size(390, 664);
+  r = await twoSets(); const PU = r.name;   // 鏡頭認出來的那個動作（範例資料裡是「推牆伏地挺身」）
+  check('E3d set 1 not recognised, set 2 recognised (a push-up): the rest screen asks "第 1 組也是「…伏地挺身」嗎？" 是｜不是 (same width); nothing to ask after set 1; still no scrolling on a small phone (390×664)',
+    r.one.who === '剛剛做的是哪個動作？' && !r.one.ask && /伏地挺身/.test(PU) && r.nm === PU && JSON.stringify(r.ask) === JSON.stringify([`第 1 組也是「${PU}」嗎？`, '是', '不是']) && r.w[0] === r.w[1] && r.tall === 0 && r.over === 0, r);
+  r = await ev(async () => { const no = () => [...document.querySelectorAll('#main .fr-ask .btn')].pop().click(); no(); await __t.until(() => __t.modal(), 3000); const t = __t.modal().querySelector('h2').textContent; await __t.click('取消', __t.modal()); await __t.frames(3);
+    const kept = [!!document.querySelector('#main .fr-ask'), __log().items.length, __it().sets.length]; no(); await __t.until(() => __t.modal(), 3000); const m = __t.modal(), i = m.querySelector('input[type=search]'); i.value = '徒手深蹲'; i.dispatchEvent(new Event('input')); await __t.frames(2);
+    [...m.querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === '徒手深蹲' && !b.classList.contains('pick-new')).click(); await __t.until(() => !__t.modal(), 3000); return { t, kept }; });
+  let w2 = await what();
+  check('E3e "不是" asks "第 1 組是哪個動作" (closing it changes nothing, it is asked again); picking one makes two exercises, each with its own set and its own recording; the rest screen goes on with the second one, set 1',
+    r.t === '第 1 組是哪個動作' && JSON.stringify(r.kept) === '[true,1,2]' && JSON.stringify(w2.items) === JSON.stringify([['徒手深蹲', 0, [0], [true], 1, true, 0], [PU, 0, [3], [true], 1, false, 0]]) && w2.cursor === 1 && w2.phase === 'rest' && !w2.ask && w2.title === '第 1 組做完了', { r, w2 });
+  r = await ev(async PU => { document.querySelector('#main .fr-edit').click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal(), row = () => { const b = m.querySelector('.pick-it'); return [b.querySelector('b').textContent, b.querySelector(':scope > span').textContent, b.classList.contains('on')]; }, first = row(), i = m.querySelector('input[type=search]');
+    i.value = PU; i.dispatchEvent(new Event('input')); await __t.frames(2); const typed = row(), n = S.exercises.size; m.querySelector('.pick-it').click(); await __t.until(() => !__t.modal(), 3000); return { first, typed, same: S.exercises.size === n, nm: __it().name, guessed: __it().guessed }; }, PU);
+  check('E3f the pencil: the exercise it is now leads the list, marked "現在是這個", also when its own name is typed (it used to be missing, and people added it a second time); pressing it just closes the window',
+    JSON.stringify(r.first) === JSON.stringify([PU, '現在是這個', true]) && JSON.stringify(r.typed) === JSON.stringify(r.first) && r.same && r.nm === PU && r.guessed === 'pushup', r);
+  r = await ev(async () => { document.querySelector('#main .tr-back1').click(); await __t.until(() => __it().phase === 'set', 3000); await __t.sleep(300); return { items: __log().items.map(x => [x.name, x.sets.length]), cursor: __log().cursor }; });
+  check('E3g "回到上一步" after that goes back into the push-up set; the squat set stays', JSON.stringify(r) === JSON.stringify({ items: [['徒手深蹲', 1], [PU, 0]], cursor: 1 }), r);
+  await ev(async () => { document.querySelector('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); }); let ends = await drop();
+  r = await twoSets(); await ev(() => document.querySelector('#main .fr-ask .btn').click()); w2 = await what();
+  check('E3h "是" keeps them as one exercise with two sets; both recordings are saved on it and the question is gone', r.ask && JSON.stringify(w2.items) === JSON.stringify([[PU, 0, [0, 3], [true, true], 2, false, 0]]) && !w2.ask && w2.title === '第 2 組做完了', { r, w2 }); ends = ends.concat(await drop());
+  r = await twoSets(); await ev(async () => { await __t.click('換下一個動作'); await __t.until(() => __log().cursor === 1, 4000); }); w2 = await what();
+  check('E3i not answering counts as the same exercise: going on to the next one asks nothing more, both recordings are on it; nothing about the question is left in a finished record',
+    r.ask && r.saved === 2 && !w2.modal && JSON.stringify(w2.items[0]) === JSON.stringify([PU, 0, [0, 3], [true, true], 2, true, 0]) && w2.items.length === 2 && ends.every(x => !x), { r, w2, ends }); await ev(async () => { const l = __log(); await __end(); await __t.until(() => l.status === 'done', 4000).catch(() => {}); S.logs.delete(l.id); });
+  // 鏡頭一下都沒數到的那一組：不知道做了幾下，問「做了幾下？」，不要當成 0 下。新手測試 8 位有 6 位沒發現記成 0 下
+  const missed = () => ev(async () => { const q = x => document.querySelector(x); window.__pose = null; startFree(); await __t.until(() => q('#main .sw-rec.live'), 8000); await __t.sleep(700); q('#main .tr-panel .big-btn').click(); await __t.until(() => __it().phase === 'rest', 3000); await __t.sleep(500);
+    window.__card = () => { const c = q('#main .rest-card'), i = c.querySelector('.st-in'); return { lab: c.querySelector('b').firstChild.textContent, saved: !!c.querySelector('.rc-ok'), ask: c.classList.contains('ask'), v: i.value, ph: i.placeholder, reps: __it().sets.map(x => x.reps) }; };
+    window.__set = (i, v) => { i.value = v; i.dispatchEvent(new Event('change')); }; window.__move = async (m, n) => { const i = m.querySelector('input[type=search]'); i.value = n; i.dispatchEvent(new Event('input')); await __t.frames(2); [...m.querySelectorAll('.pick-it')].find(b => b.querySelector('b').textContent === n && !b.classList.contains('pick-new')).click(); await __t.until(() => !__t.modal(), 3000); }; return { ...__card(), tall: document.documentElement.scrollHeight - innerHeight }; });
+  r = await missed();
+  w2 = await ev(() => { const i = () => document.querySelector('#main .rest-card .st-in'); __set(i(), '8'); const a = __card(); __set(i(), ''); const b = __card(); [...document.querySelectorAll('#main .rest-card .st-btn')][1].click(); return { a, b, c: __card() }; });
+  check('E4a the camera counted nothing: the rest card asks "做了幾下？" with an empty box (—) and does not say 已儲存; a number (typed, or +) is saved at once and the card reads "剛剛這一組做了 已儲存"; emptied, it asks again; no scrolling on a small phone',
+    r.lab === '做了幾下？' && r.ask && !r.saved && r.v === '' && r.ph === '—' && r.tall === 0 && w2.a.lab === '剛剛這一組做了' && w2.a.saved && !w2.a.ask && JSON.stringify(w2.a.reps) === '[8]' && w2.b.ask && w2.b.lab === '做了幾下？' && w2.b.v === '' && JSON.stringify(w2.c.reps) === '[1]' && !w2.c.ask, { r, w2 });
+  await drop(); r = await missed();
+  w2 = await ev(async () => { await __t.click('換下一個動作'); await __t.until(() => __t.modal(), 4000); await __t.sleep(400); const m = __t.modal(), hd = m.querySelector('.rn-done'), v = hd.querySelector('video');
+    const o = { t: m.querySelector('h2').textContent, first: hd === m.querySelector('.modal-body .stack').firstElementChild, vid: [v.readyState > 1, v.muted, v.paused], ask: hd.querySelector('b').textContent, box: hd.querySelector('.st-in').value };
+    __set(hd.querySelector('.st-in'), '8'); await __move(m, '徒手深蹲'); o.toast = __t.lastToast(); await __t.until(() => __log().cursor === 1, 3000); await __t.sleep(400);
+    const x = __log().items[0]; return { ...o, item: [x.name, x.sets.map(y => y.reps), x.sets.map(y => S.videos.has(y.videoId))] }; });
+  check('E4b "換下一個動作" with no name yet: the window "剛剛做的是哪個動作" starts with that set\'s recording playing (muted) and asks "做了幾下？" too; both answers are kept, and the message says what was saved ("剛剛做的記成…", not the next one)',
+    w2.t === '剛剛做的是哪個動作' && w2.first && JSON.stringify(w2.vid) === '[true,true,false]' && w2.ask === '做了幾下？' && w2.box === '' && w2.toast === '剛剛做的記成「徒手深蹲」' && JSON.stringify(w2.item) === JSON.stringify(['徒手深蹲', [8], [true]]), w2);
+  await drop(); r = await missed();
+  w2 = await ev(async () => { const l = __log(); await __t.click('換下一個動作'); await __t.until(() => __t.modal(), 4000); await __move(__t.modal(), '徒手深蹲'); await __t.until(() => __log().cursor === 1, 4000); await __t.sleep(300); await __end(); await __t.until(() => l.status === 'done' && document.querySelector('.fin-did'), 5000); await __t.frames(3);
+    const one = () => document.querySelector('.fin-row'), row = () => { const x = one(), k = x.querySelector('.fin-ask'); return [x.querySelector('strong').textContent, x.querySelector('.fin-sets').textContent, k ? k.querySelector('b').textContent : '', k ? k.querySelector('.st-in').value : null, !!k && k.classList.contains('ok')]; }, a = row();
+    const ring = getComputedStyle(one().querySelector('.fin-ask .stepper')).boxShadow, box = one().querySelector('.fin-ask'), up = () => [...one().querySelectorAll('.fin-ask .st-btn')].pop(); for (let i = 0; i < 7; i++) up().click(); const b = row(), kept = one().querySelector('.fin-ask') === box;
+    __set(box.querySelector('.st-in'), '8'); const c = row(), db = (await DB.get('logs', l.id)).items[0].sets[0].reps, modal = !!__t.modal(); await __t.go('#/'); await __t.go('#/train/' + l.id); await __t.until(() => one(), 4000); await __t.frames(2); return { a, ring, b, kept, c, db, modal, again: row(), id: l.id }; });
+  check('E4c still not filled in at the end: the finish page writes "1 組", not "0 下", and asks "做了幾下？" right there (an empty box with a blue ring, no window); every press of + is saved at once and the box stays; the line reads "1 組：8 下" with 已儲存; opened again later there is nothing left to ask',
+    JSON.stringify(w2.a) === JSON.stringify(['徒手深蹲', '1 組', '做了幾下？', '', false]) && /rgb\(31, 79, 191\)/.test(w2.ring) && JSON.stringify(w2.b) === JSON.stringify(['徒手深蹲', '1 組：7 下', '已儲存', '7', true]) && w2.kept && JSON.stringify(w2.c) === JSON.stringify(['徒手深蹲', '1 組：8 下', '已儲存', '8', true]) && w2.db === 8 && !w2.modal && JSON.stringify(w2.again) === JSON.stringify(['徒手深蹲', '1 組：8 下', '', null, false]), w2);
+  r = await ev(async id => { const l = S.logs.get(id), it = l.items[0], ex = it.exerciseId; it.sets[0].reps = 0; const show = setsShow(it), rx = defaultRx(ex); it.sets.push({ ...it.sets[0], reps: 12 }); const two = setsShow(it), rx2 = defaultRx(ex);
+    const bad = await commitPlanImport(validatePlan(textPlan('空的\n徒手深蹲 3x8').raw)); const pi = bad.sessions[0].items[0]; pi.exerciseId = ex; pi.reps = null; const rx3 = defaultRx(ex); pi.reps = 8; const rx4 = defaultRx(ex); await deletePlans([bad.id]); S.logs.delete(id);
+    return { show, two, rx: [rx.sets, rx.reps], rx2: [rx2.sets, rx2.reps], rx3: [rx3.sets, rx3.reps], rx4: [rx4.sets, rx4.reps] }; }, w2.id);
+  check('E4d a set with an unknown count reads "— 下" elsewhere, and is never used as "0 下" when the exercise is put in a plan (another set of that day, or 10); a plan item without a count is passed over too',
+    r.show === '1 組：— 下' && r.two === '2 組：—、12 下' && JSON.stringify([r.rx, r.rx2, r.rx3, r.rx4]) === '[[1,10],[2,12],[2,12],[3,8]]', r);
+  await p.size(1728, 1080);
 
   // 最上面一行：左上角「回到上一步」（正在做的時候空著），右上角「全部動作｜暫停或結束」，一樣寬、同一排，字沒有被切掉（做的時候、休息的時候）
   {

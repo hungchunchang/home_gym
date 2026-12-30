@@ -41,7 +41,7 @@ const HELP = () => {
     const m = __t.modal(), its = [...m.querySelectorAll('.cl-it')], n = its[0].querySelectorAll('input[type=number]'); n[0].value = '4'; n[1].value = '7'; n[2].value = '6.5';
     its[1].querySelector('input[type=checkbox]').click(); const oks = [__ok()];
     await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); const inPlan = new Set([...S.plans.values()].flatMap(x => x.sessions.flatMap(se => se.items.map(i => exName(i.exerciseId)))));
-    const pick = [...__t.modal().querySelectorAll('.pick-it')].find(b => !inPlan.has(b.querySelector('b').textContent)), name = pick.querySelector('b').textContent; pick.click(); await __t.until(() => __t.modal() === m && m.querySelectorAll('.cl-it').length > its.length);
+    const pick = [...__t.modal().querySelectorAll('.pick-it')].find(b => !inPlan.has(b.querySelector('b').textContent)), name = pick.querySelector('b').textContent; pick.click(); await __t.click('都選好了（1 個）', __t.modal()); await __t.until(() => __t.modal() === m && m.querySelectorAll('.cl-it').length > its.length);
     m.querySelector('textarea').value = '公園做的'; const f = __form(); oks.push(f.ok); await __save(); const l = [...S.logs.values()][0];
     return { name, oks, last: f.names[f.names.length - 1], n: S.logs.size, open: !!__t.modal(), l, noPlan: noPlan(l), tick: !!document.querySelector('.wk-btn.on svg'), title: document.querySelector('.home h1').textContent, head: (await __home(l.date)) };
   });
@@ -50,6 +50,10 @@ const HELP = () => {
   check('P3 changed numbers are saved: 4 sets of 7 with 6.5 kg, a done record on that date with the note', r.n === 1 && !r.open && L.date === D.y && L.status === 'done' && L.backfilled && L.planId === D.id && L.note === '公園做的' && L.items[0].sets.length === 4 && L.items[0].sets.every(s => (s.reps === 7 || s.durationSec === 7) && s.weightKg === 6.5), L);
   check('P4 the unticked exercise is kept as not done, the added one comes last; the plan itself is not changed', L.items[1].sets.length === 0 && L.items[1].skipped && !L.items[1].done && r.last === r.name && L.items[L.items.length - 1].name === r.name && L.items.length === D.items.length + 1 && !r.noPlan, { L, name: r.name });
   check('P5 back on that day it is ticked as done, and 新增紀錄 moves to the links below', r.tick && r.title === D.s1 && r.head.btns.join() === '再做一次' && r.head.foot.includes('新增紀錄'), r.head);
+
+  /* 新手測試第四十六輪：昨天沒有排課表，打開來課表的動作都勾好了，8 位有 2 位沒拿掉，多記了沒做的 */
+  r = await ev(async D => { await __home(D.rest); const a = await __open('新增紀錄'), m = __t.modal(), sel = m.querySelector('select'); sel.value = D.id; sel.dispatchEvent(new Event('change')); await __t.frames(2); const b = __form(); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return { a, b }; }, D);
+  check('P2d a day without a planned session starts empty ("不照課表"); a plan can still be chosen there', r.a.date === D.rest && r.a.sel === '不照課表' && !r.a.names.length && r.a.ok === '記下來' && r.b.sel === D.title && r.b.names.length > 1, r);
 
   // ---------- 3 檢查 ----------
   r = await ev(async D => {
@@ -67,7 +71,7 @@ const HELP = () => {
 
   // ---------- 4 不照課表 ----------
   r = await ev(async D => {
-    const m = __t.modal(); await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); __t.modal().querySelector('.pick-it').click(); await __t.until(() => __t.modal() === m && m.querySelector('.cl-it')); await __save();
+    const m = __t.modal(); await __t.click('＋ 加入動作', m); await __t.until(() => __t.modal() !== m); __t.modal().querySelector('.pick-it').click(); await __t.click('都選好了（1 個）', __t.modal()); await __t.until(() => __t.modal() === m && m.querySelector('.cl-it')); await __save();
     const l = [...S.logs.values()].find(x => x.date === D.rest); const day = homeSel.date; await __t.go('#/train/' + l.id); await __t.frames(3);
     return { l, day, err: !document.querySelector('#main .page-head') };
   }, D);

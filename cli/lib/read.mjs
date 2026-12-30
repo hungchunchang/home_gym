@@ -127,12 +127,13 @@ export function pickLogs(logs, { since, until, days, work = true, today = ymd() 
   return logs.filter(l => l && l.date && (!from || l.date >= from) && (!until || l.date <= until) && (!work || logHasWork(l)))
     .sort((a, b) => String(a.date + (a.startedAt || '')).localeCompare(String(b.date + (b.startedAt || ''))));
 }
-/** 一筆紀錄整理過的樣子：留下訓練的內容，網頁畫面用的狀態（做到第幾個、倒數到哪）不列 */
+/** 一筆紀錄整理過的樣子：留下訓練的內容，網頁畫面用的狀態（做到第幾個、倒數到哪）不列。
+    extra 是當天自己加的動作（不在課表裡），不寫計畫 */
 export function logOut(l) {
   return { id: l.id, date: l.date, weekday: '週' + WD[parseYmd(l.date).getDay()], planId: l.planId, planTitle: l.planTitle, sessionId: l.sessionId, sessionTitle: l.sessionTitle, status: l.status,
     startedAt: l.startedAt, endedAt: l.endedAt, ...(l.backfilled ? { backfilled: true } : {}), ...(l.source ? { source: l.source, sourceId: l.sourceId } : {}), ...(l.activityId ? { activityId: l.activityId } : {}), ...(l.note ? { note: l.note } : {}),
     items: (l.items || []).map(it => ({ exerciseId: it.exerciseId, name: it.name, ...(it.unnamed ? { unnamed: true } : {}), ...(it.loggedAs ? { loggedAs: it.loggedAs } : {}), ...(it.bodyParts && it.bodyParts.length ? { bodyParts: it.bodyParts } : {}),
-      planned: it.planned ? { sets: it.planned.sets, ...(it.planned.durationSec != null ? { durationSec: it.planned.durationSec } : { reps: it.planned.reps }), ...(it.planned.perSide ? { perSide: true } : {}), ...(it.planned.weightKg ? { weightKg: it.planned.weightKg } : {}) } : null,
+      planned: it.planned && !it.extra ? { sets: it.planned.sets, ...(it.planned.durationSec != null ? { durationSec: it.planned.durationSec } : { reps: it.planned.reps }), ...(it.planned.perSide ? { perSide: true } : {}), ...(it.planned.weightKg ? { weightKg: it.planned.weightKg } : {}) } : null,
       sets: (it.sets || []).map(x => ({ ...(x.durationSec != null && x.reps == null ? { durationSec: x.durationSec } : { reps: x.reps }), ...(x.weightKg ? { weightKg: x.weightKg } : {}), ...(x.elapsedSec ? { elapsedSec: x.elapsedSec } : {}), ...(x.restSec ? { restSec: x.restSec } : {}) })),
       ...(it.skipped ? { skipped: true } : {}), ...(it.note ? { note: it.note } : {}) })) };
 }
@@ -141,7 +142,7 @@ export const logTitle = l => (!l.planId && l.planTitle && l.sessionTitle && l.pl
 /** 一筆紀錄的文字版（跟網頁「給 AI 的提示詞」裡列紀錄的寫法一樣） */
 export function logTextLocal(l) {
   const head = `- ${l.date}（週${WD[parseYmd(l.date).getDay()]}）${logTitle(l) || ''}`;
-  const rows = (l.items || []).map(it => `  - ${it.exerciseId} ${it.name}：${it.planned ? `計畫 ${rxText(it.planned)}；` : ''}實際 ${setsText(it)}${it.note ? `；筆記：${String(it.note).replace(/\s+/g, ' ')}` : ''}`);
+  const rows = (l.items || []).map(it => `  - ${it.exerciseId} ${it.name}：${it.planned && !it.extra ? `計畫 ${rxText(it.planned)}；` : ''}實際 ${setsText(it)}${it.note ? `；筆記：${String(it.note).replace(/\s+/g, ' ')}` : ''}`);
   return [head, ...rows, l.note ? `  - 整體筆記：${String(l.note).replace(/\s+/g, ' ')}` : null].filter(Boolean).join('\n');
 }
 
@@ -170,7 +171,7 @@ export function summaryOut(logs, { weeks = 4, today = ymd() } = {}) {
     if (!it) continue;
     const e = ex.get(id) || { exerciseId: id, name: it.name, times: 0, lastDate: '', last: '', lastPlanned: '', lastNote: '' };
     e.times++;
-    if (l.date >= e.lastDate) { e.lastDate = l.date; e.name = it.name; e.last = setsText(it); e.lastPlanned = rxText(it.planned); e.lastNote = it.note || ''; }
+    if (l.date >= e.lastDate) { e.lastDate = l.date; e.name = it.name; e.last = setsText(it); e.lastPlanned = it.extra ? '' : rxText(it.planned); e.lastNote = it.note || ''; }
     ex.set(id, e);
   }
   const exercises = [...ex.values()].sort((a, b) => b.times - a.times || String(a.name).localeCompare(String(b.name), 'zh-Hant')).map(e => { const { lastNote, ...rest } = e; return lastNote ? { ...rest, lastNote } : rest; });
