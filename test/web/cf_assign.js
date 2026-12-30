@@ -9,6 +9,10 @@ let admin = null;   // 直接看資料庫裡的文件（開了後端才有）
 const HELP = () => {
   window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); await __t.frames(); return __t.modal(); };   // 等（另一個）視窗打開、畫好
   window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
+  /* 網頁自己也會同步（改過東西的兩秒後、每五分鐘），順便就把教練指派的收走了。教練指派之前先 __hold(true)，
+     要看信箱裡有什麼、要自己叫它收（數得到收了幾份）都做完，再 __hold(false) 放開，那時候會真的同步一次 */
+  const sync0 = cloudSync; window.cloudSync = () => (window.__held ? Promise.resolve() : sync0());
+  window.__hold = async on => { window.__held = on; while (cloud.busy) await cloud.busy; if (!on) await window.__sync(); };
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -77,6 +81,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   let r = await C.ev(async () => { const el = __t.modal(), ck = el.querySelector('.asg-who input'); ck.click(); await __t.click('指派', el); const a = { open: !!__t.modal(), toast: __t.lastToast() }; ck.click(); return a; });
   check('A4 with nobody ticked it does not assign and says so', r.open && r.toast === '請選要給誰', r);
   // 星期三選了但沒按「排進去」，直接按指派：一起算進去
+  await St.ev(() => __hold(true));
   r = await C.ev(async wed => { const el = __t.modal(), date = el.querySelector('input[type=date]'); date.value = wed; date.dispatchEvent(new Event('change')); await __t.frames(); await __t.click('指派', el); await __t.until(() => !__t.modal(), 10000); await __t.frames(); return { open: !!__t.modal(), toast: __t.lastToast() }; }, WED);
   let inbox = await admin(`users/${uidS}/inbox`);
   const f = inbox[0] ? inbox[0].data : {}, body = f.d ? JSON.parse(f.d) : {};
@@ -93,11 +98,12 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('B3 the plans page was redrawn in place and shows the "assigned by" mark; the person stays on the page they were on', r.hash === '#/plans' && r.badge.some(b => b[0] === '王教練指派' && /badge blue/.test(b[1])), { hash: r.hash, badge: r.badge });
   const head = await St.ev(async id => { await __t.go('#/plan/' + id); return [...document.querySelectorAll('.page-head .badge')].map(b => b.textContent); }, got.id);
   check('B4 the plan\'s own page shows the same mark under its title', head.join('|') === '王教練指派', head);
-  await St.ev(() => __settle());
+  await St.ev(() => __hold(false));
   const cloudPlans = await admin(`users/${uidS}/plans`);
   check('B5 the received plan is saved to the student\'s own cloud records like any other plan', cloudPlans.length === 1 && JSON.parse(cloudPlans[0].data.d).from.name === '王教練', cloudPlans.length);
 
   // ---------- C 再收一次、同時叫兩次 ----------
+  await St.ev(() => __hold(true));
   await C.ev(async (r, u, id) => { await cloudAssign(r, [u], S.plans.get(id), []); }, ROOM, uidS, idP2);
   r = await St.ev(async () => { const t0 = __toasts.length; const [a, b] = await Promise.all([cloudInbox(), cloudInbox()]); const c = await cloudInbox(); await __t.quiet(); return { a, b, c, plans: __plans().map(p => p.title).sort(), toasts: __toasts.slice(t0), sched: Object.keys(__sched()).length }; });
   check('C1 calling the inbox twice at once takes the plan in once (one new plan, one message); calling it again finds nothing; a plan sent without dates schedules nothing', r.a === 1 && r.b === 1 && r.c === 0 && r.plans.length === 2 && r.toasts.length === 1 && r.toasts[0] === `王教練指派了課表「${P2.title}」` && r.sched === 2, r);
@@ -122,7 +128,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('E3 after all of this the plan the person had as "current" is still the same one', act === r0Active(pre, got), { act, first: got.id });
 
   // ---------- D2 「幫某一天選課表」：有學生的教練分成「排給自己」「排給學生」 ----------
-  await St.ev(async () => { await __sync(); });
+  await St.ev(() => __hold(false));
   const schedC = await C.ev(async () => { await cloudPeople(); await __settle(); return __sched(); });   // 教室是直接寫進雲端的，重讀一次名單
   r = await C.ev(async on => { await __t.go('#/plans/for/' + on); const row = [...document.querySelectorAll('#main .plan-row')].find(x => /週六班/.test(x.textContent));
     const btns = [...row.querySelectorAll('.btn')].map(b => b.textContent), link = row.querySelector('a[href^="#/plan/"]'); await __t.click('排給學生', row); const el = await __modal();
@@ -130,6 +136,7 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
     return { btns, link: !!link, title: el.querySelector('h2').textContent, plan: el.querySelector('select').selectedOptions[0].textContent, date: el.querySelector('input[type=date]').value, sess: on2 && on2.textContent, who: [...el.querySelectorAll('.asg-who label')].map(l => l.textContent) }; }, WED);
   check('D2 choosing a plan for a day as a coach: each plan has 排給自己 and 排給學生 (its title opens it); 排給學生 opens the assign window with that plan, that day and the session of that weekday already filled in',
     r.btns.join('|') === '排給自己|排給學生' && r.link && r.title === '指派課表' && r.plan === P1.title && r.date === WED && r.sess === 'B 上肢' && r.who.length === 1, r);
+  await St.ev(() => __hold(true));
   r = await C.ev(async () => { const el = __t.modal(); const ck = el.querySelector('.asg-who input'); if (!ck.checked) ck.click(); await __t.click('指派', el); await __t.until(() => !__t.modal(), 10000); await __t.frames(); return { toast: __t.lastToast(), sched: __sched() }; });
   inbox = await admin(`users/${uidS}/inbox`);
   const dayBody = inbox[0] ? JSON.parse(inbox[0].data.d) : {};
@@ -162,14 +169,15 @@ const nextDow = (dow, from = 1) => { const d = new Date(); d.setHours(12, 0, 0, 
   check('G3 a room with no students yet: no window, just a message', !r.open && r.toast.join() === '這個教室還沒有學生', r);
 
   // ---------- H 同一個帳號的兩台裝置同時收到：只會是同一份 ----------
-  await St.ev(async () => { await __sync(); });
+  await St.ev(() => __hold(false));
   await St2.ev(() => __signIn('s1', 'bao@example.com', '阿寶'));
   const P3 = { ...P2, title: '第三份：平衡', exercises: [{ id: 'as-one-leg', name: '單腳站（教練版）', bodyParts: ['平衡'] }], sessions: [{ title: '平衡', day: 'sat', items: [{ exerciseId: 'as-one-leg', sets: 3, durationSec: 20, restSec: 20 }] }] };
   const idP3 = await C.ev(raw => __import(raw), P3);
   const two0 = await St2.ev(() => ({ sync: cloud.sync, plans: S.plans.size }));
+  for (const p of [St, St2]) await p.ev(() => __hold(true));
   await C.ev(async (r, u, id, sat) => { await cloudAssign(r, [u], S.plans.get(id), [[sat, 0]]); }, ROOM, uidS, idP3, SAT);
   const [h1, h2] = await Promise.all([St.ev(() => cloudInbox()), St2.ev(() => cloudInbox())]);
-  for (const p of [St, St2]) await p.ev(async () => { await __sync(); });
+  for (const p of [St, St2]) await p.ev(() => __hold(false));
   for (const p of [St, St2]) await p.ev(async () => { await __sync(); });
   const a = await St.ev(t => ({ ids: __plans().filter(p => p.title === t).map(p => p.id), n: S.plans.size, sched: __sched() }), P3.title), b = await St2.ev(t => ({ ids: __plans().filter(p => p.title === t).map(p => p.id), n: S.plans.size, sched: __sched() }), P3.title);
   const inCloud = (await admin(`users/${uidS}/plans`)).filter(d => JSON.parse(d.data.d).title === P3.title);
