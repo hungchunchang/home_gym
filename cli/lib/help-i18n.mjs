@@ -34,6 +34,8 @@ Write
                                     as a coach, assign the plan to students in a classroom (they get it the next time they open the page; family members cannot assign)
   logs add <id or name of my plan> --date date[=session] ...
                                     record that this plan was already done on those days (as finished workouts with the sets in the plan)
+  logs import <file or -> [--dry-run]
+                                    save past workouts straight into the records, without adding a plan; at most 60 workouts at once
   logs note [--date date] [--note text] [--item exercise=text ...] [--replace]
                                     write notes on the workout finished that day (today if not given); --item is a note on one exercise
   exercises alias <exercise id or name> [--add name ...] [--remove name ...] [--same-as exercise | --not-same]
@@ -146,6 +148,7 @@ Examples
 `,
   logs: `home-gym logs [--who person] [--since date] [--until date] [--days N] [--all] [--text]
 home-gym logs add <id or name of my plan> --date date[=session] ...
+home-gym logs import <file or -> [--dry-run]
 home-gym logs note [--date date] [--note text] [--item exercise=text ...] [--replace] [--log which]
 
 Workout records, oldest first. Each has the date, the plan and session, what was planned and what was actually done in each set of each exercise, and the notes.
@@ -158,6 +161,11 @@ add     record workouts done earlier but not recorded on the web page at the tim
         Days still to come, and days that already have that session, are skipped and listed in skipped
         --room classroom --to name[,name…|all]  a coach records them for students in the classroom (from my plan, straight into their records; not for family)
         When the plan is not in the account yet, use plans add <file> --done date to add the plan and record it at once
+
+import  save past workouts (a notebook, a spreadsheet, another app) straight into the records, without adding a plan. The file is JSON, at most 60 workouts at once:
+        [{ "date": "2026-11-03", "title": "Lower body", "items": [{ "exercise": "Squat", "sets": [{ "reps": 10, "weightKg": 40, "count": 2 }, { "reps": 6, "weightKg": 50 }] }] }]
+        Each set has reps or durationSec (seconds); count is how many sets in a row were the same; title and note may be left out
+        A workout already recorded that day with the same sets is skipped and listed in skipped; --dry-run only checks and saves nothing
 
 note    write notes on one of your own finished workouts (how it went, what hurt, what to change next time). They can be changed later under Records on the web page.
         --date 2026-12-09      the day of the workout; today if not given
@@ -311,6 +319,8 @@ const JA = `HomeGym おうちで運動 コマンドラインツール（home-gym
                                     コーチがメニューを教室の生徒に割り当てます（相手が次にページを開いたときに届きます。家族は割り当てられません）
   logs add <自分のメニューの ID か名前> --date 日付[=何回目] ...
                                     このメニューをその日にもう行ったことを記録します（メニューのセット数で、終えたトレーニングとして記録）
+  logs import <ファイル または -> [--dry-run]
+                                    以前のトレーニングを、メニューを増やさずに記録として保存します。一度に 60 回分まで
   logs note [--date 日付] [--note 文章] [--item 種目=文章 ...] [--replace]
                                     その日（指定しなければ今日）に終えたトレーニングにメモを書きます。--item は種目ごとのメモです
   exercises alias <種目の ID か名前> [--add 名前 ...] [--remove 名前 ...] [--same-as 種目 | --not-same]
@@ -423,6 +433,7 @@ assign  （コーチのみ）自分の教室に参加した生徒に割り当て
 `,
   logs: `home-gym logs [--who 人] [--since 日付] [--until 日付] [--days N] [--all] [--text]
 home-gym logs add <自分のメニューの ID か名前> --date 日付[=何回目] ...
+home-gym logs import <ファイル または -> [--dry-run]
 home-gym logs note [--date 日付] [--note 文章] [--item 種目=文章 ...] [--replace] [--log どれ]
 
 トレーニングの記録（古い順）。各記録：日付、どのメニューの何回目か、各種目の予定と、実際に行った各セット、メモ。
@@ -435,6 +446,11 @@ add     以前に行ったのに、そのときウェブページで記録しな
         まだ来ていない日や、その日にその回をもう記録している日は飛ばし、skipped に表示します
         --room クラス --to 名前[,名前…|all]  コーチがクラスの生徒の分を記録します（自分のメニューで、生徒の記録に直接入ります。家族はできません）
         メニューがまだアカウントにない場合は、plans add <ファイル> --done 日付 で、メニューの追加と記録を一度に行えます
+
+import  以前のトレーニング（ノート、Excel、ほかのアプリ）を、メニューを増やさずに記録として保存します。ファイルは JSON で、一度に 60 回分まで：
+        [{ "date": "2026-11-03", "title": "下半身", "items": [{ "exercise": "スクワット", "sets": [{ "reps": 10, "weightKg": 40, "count": 2 }, { "reps": 6, "weightKg": 50 }] }] }]
+        各セットに reps（回数）か durationSec（秒数）を書きます。count は同じセットが続いた数。title と note は省けます
+        その日に同じ記録がすでにあれば飛ばし、skipped に表示します。--dry-run は確認だけで、保存しません
 
 note    自分の終えたトレーニングにメモを書きます（感想、痛いところ、次に変えたいところ）。あとでウェブページの記録で変更できます。
         --date 2026-12-09      どの日のトレーニングか。書かなければ今日です

@@ -103,7 +103,7 @@ async function unit(D) {
   let clock = null;
   const calls = []; let actionError = null, actionResult = null;
   const actions = {};
-  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'insights', 'athleteSet', 'exerciseAlias', 'needsSave', 'notesList', 'noteAdd', 'exerciseDemo', 'exerciseGuide']) {
+  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'recordsAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'insights', 'athleteSet', 'exerciseAlias', 'needsSave', 'notesList', 'noteAdd', 'exerciseDemo', 'exerciseGuide']) {
     actions[name] = async (session, opts) => {
       calls.push({ name, session, opts, today: session.today() });
       if (actionError) { const e = actionError; actionError = null; throw e; }
@@ -377,8 +377,8 @@ async function unit(D) {
   check('P5 a method this server does not have is "method not found"; GET and DELETE on the tool address are 405 with POST allowed', r.status === 200 && r.j.error.code === -32601 && get.status === 405 && /POST/.test(get.h.get('allow')) && dele.status === 405, [r.j, get.status, dele.status]);
   r = await rpc(A, { jsonrpc: '2.0', id: 5, method: 'tools/list' });
   const tools = r.j.result.tools, byName = Object.fromEntries(tools.map(x => [x.name, x]));
-  const READS = ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_guide', 'set_exercise_demo'];
-  check('P6 twenty-four tools: thirteen that only read and eleven that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
+  const READS = ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_records', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_guide', 'set_exercise_demo'];
+  check('P6 twenty-five tools: thirteen that only read and twelve that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
   check('P7 every tool has a title, a description written as plain instructions (no shouting), an object schema with typed fields, hints saying whether it reads or writes, and the sign-in marker; nothing internal leaks into the list',
     tools.every(x => x.title && x.description.length > 40 && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(x.description) && x.inputSchema.type === 'object' && typeof x.inputSchema.properties === 'object' && eq(x.securitySchemes, [{ type: 'oauth2', scopes: [] }]) && !('run' in x) && !('say' in x) && !('fails' in x)
       && Object.values(x.inputSchema.properties).every(p => typeof p.type === 'string' && p.description))
@@ -437,8 +437,8 @@ async function unit(D) {
     : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fourteen new tools and the activity schema are additions',
-    oldB.length === 10 && newB.length === 24 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fifteen new tools and the activity schema are additions',
+    oldB.length === 10 && newB.length === 25 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
@@ -463,6 +463,7 @@ async function unit(D) {
     ['assign_plan', { plan_name: '第 1 週', room: '家人', to: ['all'] }, 'planAssign', { plan: '第 1 週', room: '家人', to: 'all' }],
     ['assign_plan', { plan_name: '第 1 週', room: '家人', to: '阿寶, 小美' }, 'planAssign', { plan: '第 1 週', room: '家人', to: ['阿寶', '小美'] }],
     ['add_past_workouts', { plan: '第 1 週', done: [{ date: '2026-12-01', session: 1 }] }, 'logAdd', { plan: '第 1 週', dates: [{ date: '2026-12-01', session: 1 }] }],
+    ['add_workout_records', { records: [{ date: '2026-12-01', items: [{ exercise: '深蹲', sets: [{ reps: 10 }] }] }], dry_run: 'true' }, 'recordsAdd', { records: [{ date: '2026-12-01', items: [{ exercise: '深蹲', sets: [{ reps: 10 }] }] }], dryRun: true }],
     ['get_day', {}, 'day', {}],
     ['get_day', { date: '2026-12-01', who: '阿寶' }, 'day', { date: '2026-12-01', who: '阿寶' }],
     ['add_workout_note', { note: '今天精神不錯' }, 'logNote', { note: '今天精神不錯', replace: false }],
@@ -672,7 +673,7 @@ async function e2e(D) {
   check('E1 a person goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
     refusedReg.status === 400 && loc.startsWith(O + '/#/connect?req=hgq_') && A.al.status === 200 && A.tok.status === 200 && /^hgt_/.test(A.access) && /^hgr_/.test(A.refresh) && wrongProof.status === 400, [A.al.status, A.tok.status, wrongProof.status]);
   const ini = await rpc(A.access, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), ready = await rpc(A.access, { jsonrpc: '2.0', method: 'notifications/initialized' }), tl = await rpc(A.access, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty-four tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 24 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
+  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty-five tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 25 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
   const eIcons = await iconsServed(ini.j.result.serverInfo, path.join(REPO, 'icons'));
   check('E2b on this server the introduction points at its own address, and each icon it names is really there: 200, the right type, the same bytes as the repo\'s icons/ (the site\'s favicon set)',
     infoOk(ini.j.result.serverInfo, O, D.VERSION) && eIcons.length === 3 && eIcons.every(x => x.status === 200 && (x.type || '').split(';')[0] === x.want && x.same), eIcons);
@@ -762,6 +763,23 @@ async function e2e(D) {
   const past = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-9), session: 1 }] }), n1 = (await list(an, `users/${an.uid}/logs`)).length;
   const twice = await run(A.access, 'add_past_workouts', { plan: plan.title, done: [{ date: day(-9), session: 1 }] }), n2 = (await list(an, `users/${an.uid}/logs`)).length;
   check('E8 add_past_workouts records another finished day for a plan that is already there, and does not record the same day twice', !past.err && n1 === 3 && n2 === 3 && (await list(an, `users/${an.uid}/logs`)).map(rec).some(l => l.date === day(-9) && l.status === 'done'), [past.text, twice.text, n1, n2]);
+  /* 以前的訓練直接存成紀錄：不多一份課表，每一組各自的數字；另一個帳號做，免得後面的筆數要跟著改 */
+  const IM = await connect(mei), cnt = async st => (await list(mei, `users/${mei.uid}/${st}`)).map(rec), imp = (records, more = {}) => run(IM.access, 'add_workout_records', { records, ...more });
+  const two = [{ date: '2023-03-03', title: '下肢', note: '很累', items: [{ exercise: '匯入測試蹲', new: true, bodyParts: ['大腿前側'], sets: [{ reps: 10, weightKg: 40, count: 2 }, { reps: 6, weightKg: 50 }] }, { exercise: '匯入測試撐', new: true, note: '手肘痠', sets: [{ durationSec: 30 }] }] },
+    { date: '2023-03-06', items: [{ exercise: '匯入測試蹲', sets: [{ reps: 8, weightKg: 45 }] }] }];
+  const plans0 = (await cnt('plans')).length, logs0 = (await cnt('logs')).length;
+  const iDry = await imp(two, { dry_run: true }), dryLogs = (await cnt('logs')).length, i1 = await imp(two), im = (await cnt('logs')).filter(l => /^2023-03/.test(l.date)).sort((a, b) => a.date.localeCompare(b.date)), imEx = (await cnt('exercises')).filter(x => /^匯入測試/.test(x.name));
+  const i2 = await imp(two), logs2 = (await cnt('logs')).length;
+  check('E8f add_workout_records puts past workouts straight into the records: one record a workout, each set with its own numbers, no plan and nothing marked as planned; new exercises join the library once; a dry run writes nothing; the same workouts again are left out',
+    iDry.data.dryRun === true && dryLogs === logs0 && !i1.err && i1.text.startsWith("Saved: 2 workouts in the person's records (2023-03-03 下肢, 2023-03-06 訓練). No plan was made.") && (await cnt('plans')).length === plans0
+    && im.length === 2 && im.every(l => l.planId === null && l.sessionId === null && l.planTitle === '' && l.status === 'done' && l.backfilled && l.items.every(i => i.planned === null)) && im[0].note === '很累'
+    && eq(im[0].items[0].sets.map(x => [x.reps, x.weightKg]), [[10, 40], [10, 40], [6, 50]]) && im[0].items[1].sets[0].durationSec === 30 && im[0].items[1].sets[0].reps === null && im[0].items[1].note === '手肘痠'
+    && imEx.length === 2 && im[1].items[0].exerciseId === im[0].items[0].exerciseId && !i2.err && i2.text.startsWith('Nothing was saved. Left out: 2023-03-03') && logs2 === logs0 + 2, [iDry.text, i1.text, i2.text, im, imEx.map(x => x.name)]);
+  const iBad = await imp([{ date: '2023-02-30', items: [{ exercise: '匯入測試蹲', sets: [{ reps: 10, durationSec: 5 }] }] }, { date: day(2), items: [] }, { date: '2023-03-09', items: [{ exercise: '', sets: [{ reps: 1 }] }, { exercise: '匯入測試蹲', sets: [{ reps: 0 }, { reps: 5, weightKg: 900 }] }] }]);
+  const iMany = await imp(Array.from({ length: 61 }, () => two[0])), iAsk = await imp([{ date: '2023-03-10', items: [{ exercise: '單手匯入測試蹲', sets: [{ reps: 5 }] }] }]);
+  check('E8g add_workout_records refuses a batch with mistakes and lists each one, more than sixty at once, and a name that may be an exercise already there (with its key); nothing is written',
+    iBad.err && iBad.text.startsWith('Nothing was saved. ') && ['records[0].date', 'records[0].items[0].sets[0]', 'records[1].date', 'records[1].items', 'records[2].items[0].exercise', 'records[2].items[1].sets[0].reps', 'records[2].items[1].sets[1].weightKg'].every(t => iBad.text.includes(t))
+    && iMany.err && /60/.test(iMany.text) && iAsk.err && iAsk.text.includes('匯入測試蹲') && /key: ex_/.test(iAsk.text) && (await cnt('logs')).length === logs0 + 2, [iBad.text, iMany.text, iAsk.text]);
   /* 某一天、寫筆記 */
   const logDoc = async d => (await list(an, `users/${an.uid}/logs`)).find(x => rec(x).date === d);
   const gd0 = await run(A.access, 'get_day', {}), gd3 = await run(A.access, 'get_day', { date: day(3) }), gd2 = await run(A.access, 'get_day', { date: day(-2) }), gdBad = await run(A.access, 'get_day', { date: '12/01' });
@@ -1109,6 +1127,7 @@ async function e2e(D) {
     ['get_activities', {}], ['get_activities', { who: '阿寶', all: true }], ['get_bests', {}], ['get_bests', { who: '阿寶' }], ['get_bests', { type: 'running' }],
     ['add_plan', { plan: newPlan, dry_run: true }], ['add_plan', { plan: newPlan, schedule: [{ date: day(2), session: 1 }, { date: day(5), session: 2 }], done: [{ date: day(-3), session: 1 }, { date: day(-4), session: 2 }] }],
     ['add_plan', { plan: { ...newPlan, notes: '改過一次' } }], ['add_past_workouts', { plan: '第 3 週課表', done: [{ date: day(-80), session: 1 }, { date: day(-81), session: 2 }, { date: day(-82), session: 1 }] }],
+    ['add_workout_records', { records: Array.from({ length: 60 }, (_, i) => ({ date: day(-100 - i), title: '第 ' + i + ' 次', items: [{ exercise: '量測動作甲', sets: [{ reps: 10, weightKg: 20 + i }, { reps: 8, weightKg: 20 + i }] }, { exercise: '匯入量測 ' + (i % 10), new: true, sets: [{ durationSec: 30 }] }] })) }],
     ['add_workout_note', { date: day(-3), note: '今天精神不錯', exercise_notes: [{ exercise: newPlan.sessions[0].items[0].exerciseId, note: '最後一組很吃力' }] }],
     ['add_activities', { activities: [{ type: 'running', durationSec: 1800, distanceM: 5000 }] }],
     ['add_activities', { garmin: Array.from({ length: 100 }, (_, i) => ({ activityId: 92000000000 + i, activityName: '第 ' + i + ' 次', startTimeLocal: day(-1 - (i % 60)) + ' 06:00:00', activityType: { typeKey: i % 2 ? 'running' : 'cycling' }, distance: 5000 + i, duration: 1800 + i, averageHR: 140 })) }],
