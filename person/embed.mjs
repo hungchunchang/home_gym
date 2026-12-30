@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const file = f => fileURLToPath(new URL(f, import.meta.url)), PAGE = file('../運動筆記.html');
 const OPEN = '\nconst PERSON = (() => {\n', SHUT = '\n})();\n';
 const names = [], code = f => readFileSync(file(f), 'utf8').replace(/^export (?:const|function) (\w+)/gm, (m, n) => { names.push(n); return m.slice(7); }).replace(/\n+$/, '');
-const body = code('draw.mjs') + '\n\n' + code('strength.mjs');
+const body = code('draw.mjs') + '\n\n' + code('strength.mjs') + '\n\n' + code('pets.mjs');
 const text = `${OPEN}${body}\nreturn { ${names.join(', ')} };${SHUT}`;
 const html = readFileSync(PAGE, 'utf8'), i = html.indexOf(OPEN), j = html.indexOf(SHUT, i);
 if (i < 0 || j < 0) { console.error('網頁裡找不到 const PERSON'); process.exit(1); }

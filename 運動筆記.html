@@ -3241,6 +3241,10 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .me-row:first-child { border-top: 0; } .me-row.on b { color: var(--primary); } .me-row > span:nth-child(2) { color: var(--ink-2); } .me-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .me-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 1.5rem; } .me-bars i { width: .55rem; height: 30%; border-radius: 3px; background: #ecd6ae; } .me-bars i:nth-child(2) { height: 47%; } .me-bars i:nth-child(3) { height: 65%; } .me-bars i:nth-child(4) { height: 82%; } .me-bars i:nth-child(5) { height: 100%; } .me-bars i.on { background: var(--primary); }
 .me-src { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: 0; }
+.pet-pic { flex: none; width: 3rem; height: 2.9rem; } .pet-pic.big { width: 6rem; height: 5.75rem; }
+.pet-set { display: flex; align-items: center; gap: .5rem; }
+.pet-card { display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; margin: .9rem 0; background: #fbe6c6; border-color: #fbe6c6; } .pet-card > strong { flex: 1 1 auto; min-width: 0; }
+.pet-hatch:not([hidden]) { display: flex; align-items: center; gap: 1rem; background: #fbe6c6; border-color: #fbe6c6; } .pet-hatch h2 { margin-bottom: .6rem; text-wrap: balance; } .pet-name { width: 100%; max-width: 14rem; }
 .me-grew:not([hidden]) { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: #fbe6c6; border-color: #fbe6c6; } .me-grew > .grow { flex: 1 1 9rem; min-width: 0; } .me-grew h2 { margin-bottom: .6rem; text-wrap: balance; }
 .me-gfig { flex: none; width: 4.4rem; height: 8.6rem; } .me-gl { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; } .me-gl > span { display: inline-flex; align-items: center; gap: .5rem; } .me-grew .btn-line { background: #fff; border-color: transparent; }
 @media (min-width: 1000px) { .me { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
@@ -4651,6 +4655,23 @@ en: {
 "腿": "Legs",
 "胸肌": "Chest",
 "背": "Back",
+"三花貓": "Calico cat",
+"橘貓": "Orange cat",
+"虎斑貓": "Tabby cat",
+"黑貓": "Black cat",
+"白貓": "White cat",
+"黃狗": "Tan dog",
+"白狗": "White dog",
+"棕狗": "Brown dog",
+"白兔": "White rabbit",
+"灰兔": "Gray rabbit",
+"棕兔": "Brown rabbit",
+"小咪": "Mimi",
+"寵物的名字": "Pet's name",
+"寵物蛋": "Pet egg",
+"抽一顆": "Get one",
+"做完一次訓練就孵出來": "Finish one workout to hatch it",
+"{kind}孵出來了": "Your {kind} has hatched",
 "我的力量": "My strength",
 "公分": "cm",
 "姿勢圖": "Posture diagram",
@@ -5383,6 +5404,7 @@ en: {
 "出生年（西元）": "Birth year",
 "人物": "Character",
 "出生年的數字不對": "That birth year doesn't look right",
+"寵物": "Pet",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{n} weeks without training: {part} has slipped a little. It comes back fast.",
 "再 {n} {unit}，{part}到第 {k} 級": "{n} {unit} more to level {k}: {part}",
 "再 {n} {unit}，{part}又壯一點": "{n} {unit} more to grow a bit: {part}",
@@ -7162,6 +7184,23 @@ ja: {
 "腿": "脚",
 "胸肌": "胸筋",
 "背": "背中",
+"三花貓": "三毛猫",
+"橘貓": "茶トラ猫",
+"虎斑貓": "キジトラ猫",
+"黑貓": "黒猫",
+"白貓": "白猫",
+"黃狗": "茶色の犬",
+"白狗": "白い犬",
+"棕狗": "こげ茶の犬",
+"白兔": "白うさぎ",
+"灰兔": "グレーのうさぎ",
+"棕兔": "茶色のうさぎ",
+"小咪": "ミー",
+"寵物的名字": "ペットの名前",
+"寵物蛋": "ペットのたまご",
+"抽一顆": "ひく",
+"做完一次訓練就孵出來": "トレーニングを1回終えるとかえります",
+"{kind}孵出來了": "{kind}がかえりました",
 "我的力量": "自分の筋力",
 "公分": "cm",
 "姿勢圖": "姿勢の図",
@@ -7894,6 +7933,7 @@ ja: {
 "出生年（西元）": "生まれた年（西暦）",
 "人物": "キャラクター",
 "出生年的數字不對": "生まれた年の数字が正しくありません",
+"寵物": "ペット",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{part}を{n}週間休んで、少し落ちました。再開すればすぐ戻ります。",
 "再 {n} {unit}，{part}到第 {k} 級": "あと{n} {unit}で{part}がレベル{k}",
 "再 {n} {unit}，{part}又壯一點": "あと{n} {unit}で{part}がもう少したくましく",
@@ -8663,11 +8703,12 @@ function acctPaint() {
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
 const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, needs: null, ai: null };
-const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
+const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
   S.body = bodyOf(await DB.get('kv', 'body').catch(() => null));
-  S.bests = BESTS.customOf(await DB.get('kv', 'bests').catch(() => null));   // 自訂的個人最佳
+  S.bests = BESTS.customOf(await DB.get('kv', 'bests').catch(() => null));
+  S.pets = petsOf(await DB.get('kv', 'pets').catch(() => null));   // 寵物   // 自訂的個人最佳
   S.steps = stepsRecOf(await DB.get('kv', 'steps').catch(() => null));
   S.exercises = new Map(ex.map(x => [x.id, x]));
   S.plans = new Map(pl.map(x => [x.id, x]));
@@ -10516,7 +10557,7 @@ async function vdirBack(say) {
 let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
-const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests'];
+const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets'];
 /* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅、動作評分開不開和改過的標準、我的身材、人物、出生年）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
@@ -11373,7 +11414,7 @@ async function cloudPull() {
       if (id == null || (mine && mine.u >= x._u)) continue;   // 這裡改得比較晚：留這裡的，等一下會傳上去
       cloud.dirty.delete(key);
       let cur = st === 'kv' ? (id === 'schedule' ? Object.fromEntries(S.schedule) : id === 'steps' ? S.steps : undefined)
-        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : id === 'body' ? S.body : id === 'bests' ? S.bests : undefined)
+        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : id === 'body' ? S.body : id === 'bests' ? S.bests : id === 'pets' ? S.pets : undefined)
         : st === 'videos' ? (S.videos.has(id) ? devVideo(S.videos.get(id)) : undefined) : S[st].get(id);
       if (cur && x.nophoto && cur.photos) { const { photos, ...rest } = cur; cur = rest; }
       if (cur !== undefined && JSON.stringify(cur) === x.d) continue;   // 跟這裡的一模一樣（多半是自己剛傳上去的）：不用動
@@ -11391,6 +11432,7 @@ async function cloudPull() {
         else if (id === 'needs') { S.needs = needsOf(rec); await rawPut('kv', S.needs, 'needs'); }
         else if (id === 'body') { S.body = bodyOf(rec); await rawPut('kv', S.body, 'body'); }
         else if (id === 'bests') { S.bests = BESTS.customOf(rec); await rawPut('kv', S.bests, 'bests'); }
+        else if (id === 'pets') { S.pets = petsOf(rec); await rawPut('kv', S.pets, 'pets'); }
         else continue;
       } else if (st === 'videos') {   // 影片的資料：在這台電腦資料夾裡的位置留著
         const had = S.videos.get(id); if (had && had.file) rec.file = had.file;
@@ -11433,6 +11475,7 @@ async function cloudPush() {
     if (st === 'own' && id === 'selfCheck') rec = selfCheckOf(rec);   // 自我檢查只傳結果和日期
     if (rec && st === 'own' && id === 'needs') rec = needsOf(rec);
     if (rec && st === 'own' && id === 'body') rec = bodyOf(rec);
+    if (rec && st === 'own' && id === 'pets') rec = petsOf(rec);
     if (rec && st === 'own' && id === 'bests') rec = BESTS.customOf(rec);   // 只傳七項（全部刪掉的是 items 空的那一份，不是刪掉文件）
     if (rec && st === 'exercises' && rec.photos && JSON.stringify(rec).length > 700000) { const { photos, ...rest } = rec; rec = rest; nophoto = true; }   // 一份文件最多 1 MB：照片太大就不傳照片
     if (rec == null) {
@@ -15466,6 +15509,7 @@ async function endLog(log, endedAt) {
   }
   log.status = 'done'; log.endedAt = endedAt || last;
   await persist('logs', log);
+  petHatch(log.id);
   return 'done';
 }
 /* 「回到上一步」記的樣子：走到哪裡、每個動作在哪個階段。下數、名稱、筆記不在裡面，退回去的時候留著 */
@@ -15805,7 +15849,7 @@ function viewHome(root) {
     const none = emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', icB(filmIc(), $t('直接開始')), startFree),
       B('btn-line btn-lg', icB(penIc(), $t('新增紀錄')), () => openPastLog({ onDone: d => goRecord(d) }))]);
     none.classList.add('home-none'); none.prepend(Room(PERSON.standing(STD.GENERAL, who(), myM()), { href: '#/me' }));   // 一打開就是客廳，人物站在裡面
-    addKids(wrap, none);
+    addKids(wrap, none, petCard(() => route(true)));
     return;
   }
   const now = new Date(), today = ymd(now), thisMon = ymd(mondayOf(now));
@@ -15986,7 +16030,7 @@ function viewHome(root) {
           h('div', { class: 'hx-vid' }, nv ? $t('{nv} 段影片', { nv }) : $t('沒有影片')), told.map(saidLine));
       }), extras.map(extraRow)));   // 那天另外做的運動接在課表清單最後
   }
-  addKids(wrap, h('div', { class: 'wk-pin' }, nav, strip), detail, foot);   // 手機上換週的那一排和七天黏在上面，只有下面的課表在捲
+  addKids(wrap, h('div', { class: 'wk-pin' }, nav, strip), detail, petCard(() => route(true)), foot);   // 還沒有寵物：課表下面一張小卡片（放在最上面會把黏住的那一排往下推）   // 手機上換週的那一排和七天黏在上面，只有下面的課表在捲
   if (vdir.state === 'ask') addKids(wrap, h('p', { class: 'muted small' }, $t('影片資料夾還沒允許讀取。'), ' ', h('button', { class: 'date-link', type: 'button', onclick: async () => { if (await vdirAllow()) refresh(); } }, $t('允許'))));
   else if (vdir.state !== 'ok' && !(cloud.state === 'in' && cloud.sync) && (S.videos.size || S.logs.size)) {   // 有資料夾的話紀錄會自動存一份、登入的話都在雲端上，不用提醒
     const last = S.settings.lastBackupAt, days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
@@ -18292,7 +18336,45 @@ function strength({ logs, infoOf, sex, birth, kgAt, today }) {
 const muscle = st => Object.fromEntries(PARTS.map(p => [p, (st[p].score - 1) / 4]));
 /** 哪些部位長大了（兩次算出來的比）：[[部位, 以前幾級, 現在幾級], …] */
 const grown = (a, b) => PARTS.filter(p => b[p].score - a[p].score > .004).map(p => [p, a[p].level, b[p].level]);
-return { WHO, bend, side, front, figure, sitting, standing, ROOM, room, face, PARTS, levelsOf, scoreOf, selfScore, max1, KEEP_DAYS, kept, strength, muscle, grown };
+
+// 寵物：貓、狗、兔子，正面坐著。只算，回傳 SVG 的字。畫在 48×44 的格子裡（x −24～24，y −42～2，腳底在 y=0）。
+// 改了要跑 node person/embed.mjs。
+const PETS = {
+  cat: { calico: { a: '#fffaf0', b: '#e58a3c', c: '#3b2f2a' }, orange: { a: '#f2a65a', b: '#d98339', c: '#d98339' }, black: { a: '#3b3540', b: '#2a252e', c: '#2a252e' }, gray: { a: '#a9adb5', b: '#858a94', c: '#858a94' }, white: { a: '#fffaf0', b: '#efe6d6', c: '#efe6d6' } },
+  dog: { tan: { a: '#e3a765', b: '#fff3df', c: '#b97a3c' }, white: { a: '#fffaf0', b: '#fffaf0', c: '#e6dccb' }, brown: { a: '#8a5a3a', b: '#c99a73', c: '#6a4229' } },
+  rabbit: { white: { a: '#fffaf0', b: '#f7b9c4', c: '#efe6d6' }, gray: { a: '#b9b4b0', b: '#f7b9c4', c: '#9a948f' }, brown: { a: '#b98558', b: '#f7b9c4', c: '#9a6a41' } },
+};
+const PINK_ = '#2a1b16', peye = x => `<circle cx="${x}" cy="-24" r="2.1" fill="${PINK_}"></circle>`, pclip = (id, d) => `<clipPath id="${id}"><path d="${d}"></path></clipPath>`;
+const pmouth = y => `<path d="M-3.2 ${y}q1.6 2 3.2 0q1.6 2 3.2 0" stroke="${PINK_}" stroke-width="1.3" fill="none" stroke-linecap="round"></path>`;
+const pedge = s => s.replace(/ fill="#fffaf0"/g, ' fill="#fffaf0" stroke="#dccdb4" stroke-width=".8"');   // 白色的毛在淺色底上要有邊
+const pet = (kind = 'cat', coat = '') => pedge(pdraw(kind, coat));
+function pdraw(kind, coat) {
+  const set = PETS[kind] || PETS.cat, k = set[coat] ? coat : Object.keys(set)[0], c = set[k], uid = `pt-${kind}-${k}`;
+  if (kind === 'egg') return egg();
+  if (kind === 'dog') {
+    const head = 'M-13 -22c0 -9 6 -14 13 -14s13 5 13 14s-6 13 -13 13s-13 -4 -13 -13z';
+    return `<ellipse cx="0" cy="-7" rx="11" ry="8.5" fill="${c.a}"></ellipse><ellipse cx="0" cy="-5.5" rx="6" ry="6" fill="${c.b}"></ellipse><path d="M10 -6q9 -2 7 -11" stroke="${c.a}" stroke-width="4.4" fill="none" stroke-linecap="round"></path>`
+      + `<ellipse cx="-6.5" cy="-1.2" rx="4.4" ry="2.6" fill="${c.b}"></ellipse><ellipse cx="6.5" cy="-1.2" rx="4.4" ry="2.6" fill="${c.b}"></ellipse>`
+      + `<path d="M-12 -30q-7 2 -6 13q5 -1 8 -8z" fill="${c.c}"></path><path d="M12 -30q7 2 6 13q-5 -1 -8 -8z" fill="${c.c}"></path><path d="${head}" fill="${c.a}"></path>`
+      + `<ellipse cx="0" cy="-17.5" rx="7.4" ry="5.6" fill="${c.b}"></ellipse>${peye(-6)}${peye(6)}<ellipse cx="0" cy="-19.6" rx="2.4" ry="1.7" fill="${PINK_}"></ellipse>${pmouth(-17)}<path d="M-1.6 -14.6q1.6 3.4 3.2 0z" fill="#e8788a"></path>`;
+  }
+  if (kind === 'rabbit') {
+    return `<ellipse cx="0" cy="-7" rx="11" ry="8.5" fill="${c.a}"></ellipse><circle cx="11" cy="-5" r="3.6" fill="${c.c}"></circle><ellipse cx="-6" cy="-1.2" rx="4.6" ry="2.6" fill="${c.c}"></ellipse><ellipse cx="6" cy="-1.2" rx="4.6" ry="2.6" fill="${c.c}"></ellipse>`
+      + `<path d="M-8 -30q-5 -12 0 -12q5 0 3 13z" fill="${c.a}"></path><path d="M8 -30q5 -12 0 -12q-5 0 -3 13z" fill="${c.a}"></path><path d="M-6.4 -31q-2.4 -7.4 -.4 -8q2 0 1.4 8z" fill="${c.b}"></path><path d="M6.4 -31q2.4 -7.4 .4 -8q-2 0 -1.4 8z" fill="${c.b}"></path>`
+      + `<ellipse cx="0" cy="-22" rx="12.4" ry="11" fill="${c.a}"></ellipse>${peye(-5.6)}${peye(5.6)}<path d="M-1.4 -20.6h2.8l-1.4 1.6z" fill="#e8788a"></path>${pmouth(-18.4)}<circle cx="-9" cy="-19" r="2.2" fill="#f7b9c4" opacity=".7"></circle><circle cx="9" cy="-19" r="2.2" fill="#f7b9c4" opacity=".7"></circle>`;
+  }
+  const head = 'M-13 -21c0 -5 1 -8 2 -10l-1 -8l7 4q2.4 -.8 5 -.8t5 .8l7 -4l-1 8c1 2 2 5 2 10c0 8 -6 12 -13 12s-13 -4 -13 -12z', body = 'M-11 -7a11 8.5 0 0 1 22 0a11 8.5 0 0 1 -22 0z';
+  const spots = k === 'calico' ? `<g pclip-path="url(#${uid}-h)"><path d="M-14 -40h13l-2 13q-6 3 -11 -1z" fill="${c.b}"></path><path d="M3 -40h12v16q-7 2 -11 -4z" fill="${c.c}"></path></g><g pclip-path="url(#${uid}-b)"><ellipse cx="8" cy="-10" rx="6" ry="5" fill="${c.b}"></ellipse><ellipse cx="-9" cy="-4" rx="5" ry="4" fill="${c.c}"></ellipse></g>`
+    : k === 'gray' || k === 'orange' ? `<g pclip-path="url(#${uid}-h)" stroke="${c.b}" stroke-width="1.8" stroke-linecap="round"><path d="M0 -34v5M-4 -33.4v3.6M4 -33.4v3.6"></path></g>` : '';
+  return `<defs>${pclip(uid + '-h', head)}${pclip(uid + '-b', body)}</defs><path d="M10 -5q10 0 8 -13" stroke="${k === 'calico' ? c.c : c.a}" stroke-width="4" fill="none" stroke-linecap="round"></path><path d="${body}" fill="${c.a}"></path>`
+    + `<ellipse cx="-6" cy="-1.2" rx="4.2" ry="2.6" fill="${k === 'black' ? '#55505a' : '#fffaf0'}"></ellipse><ellipse cx="6" cy="-1.2" rx="4.2" ry="2.6" fill="${k === 'black' ? '#55505a' : '#fffaf0'}"></ellipse>`
+    + `<path d="${head}" fill="${c.a}"></path>${spots}<path d="M-10.6 -36.4l3.6 2l-3 2.6z" fill="#f7b9c4"></path><path d="M10.6 -36.4l-3.6 2l3 2.6z" fill="#f7b9c4"></path>`
+    + `${k === 'black' ? `<circle cx="-6" cy="-24" r="2.6" fill="#ffd98a"></circle><circle cx="6" cy="-24" r="2.6" fill="#ffd98a"></circle><circle cx="-6" cy="-24" r="1.3" fill="${PINK_}"></circle><circle cx="6" cy="-24" r="1.3" fill="${PINK_}"></circle>` : peye(-6) + peye(6)}<path d="M-1.4 -20.4h2.8l-1.4 1.6z" fill="#e8788a"></path>${pmouth(-18.2)}`
+    + `<path d="M-9 -19h-6M-9 -17l-5.4 1.4M9 -19h6M9 -17l5.4 1.4" stroke="${k === 'black' ? '#8a8490' : '#b9a58c'}" stroke-width=".8" stroke-linecap="round"></path>`;
+}
+/* 還沒孵出來的蛋 */
+const egg = () => '<path d="M0 -36c11 0 16 15 16 23a16 14 0 0 1 -32 0c0 -8 5 -23 16 -23z" fill="#fff6e0" stroke="#e0a63f" stroke-width="2"></path><circle cx="-5" cy="-19" r="3" fill="#ffd98a"></circle><circle cx="6" cy="-11" r="4" fill="#ffd98a"></circle><circle cx="-3" cy="-6" r="2" fill="#ffd98a"></circle>';
+return { WHO, bend, side, front, figure, sitting, standing, ROOM, room, face, PARTS, levelsOf, scoreOf, selfScore, max1, KEEP_DAYS, kept, strength, muscle, grown, PETS, pet, egg };
 })();
 /* 這個動作屬於哪一類標準（動作同義詞表同一列的都算；沒有的話動作頁就沒有「標準」分頁） */
 const stdOf = ex => { const k = ex.follow ? null : EXN.keyOf(ex); return (k && STD.MOVES.find(m => m.keys.includes(k))) || null; };
@@ -18389,9 +18471,48 @@ const HOLD_KEY = { ex_e51071f994: 'goblet', ex_9eb4ce985a: 'none' };
 const holdOf = ex => (ex && HOLD_KEY[EXN.keyOf(ex)]) || '';
 const figOf = (move, ex) => PERSON.figure(move.id, STD.POSES[move.id](STD.GENERAL), STD.GENERAL, who(), { m: myM(), hold: holdOf(ex) });
 /* 房間：牆和地板是底色，裡面的東西和人靠右（電腦上左邊留給標題和按鈕） */
+/* ---------- 寵物 ----------
+   一開始抽一顆蛋，做完一次訓練就孵出來（使用者 12-30：「一進入遊戲可以抽一個寵物 就用範例課程把這個新手寵物孵出來」）。
+   寵物是常見的動物：貓、狗、兔子；三花貓預設叫小咪。存在 kv 的 pets，登入的話同步到 own/pets：{ v: 1, list: [{ id, kind, coat, name, at, born }], with, egg: { kind, coat, at } }（規則在 server/lib/rules.mjs） */
+const PETS_MAX = 50;   // 跟 server/lib/rules.mjs 的 PETS_MAX 一樣
+const PET_POOL = [['cat', 'calico'], ['cat', 'orange'], ['cat', 'gray'], ['cat', 'black'], ['cat', 'white'], ['dog', 'tan'], ['dog', 'white'], ['dog', 'brown'], ['rabbit', 'white'], ['rabbit', 'gray'], ['rabbit', 'brown']];
+const PET_ZH = { cat: { calico: $t('三花貓'), orange: $t('橘貓'), gray: $t('虎斑貓'), black: $t('黑貓'), white: $t('白貓') }, dog: { tan: $t('黃狗'), white: $t('白狗'), brown: $t('棕狗') }, rabbit: { white: $t('白兔'), gray: $t('灰兔'), brown: $t('棕兔') } };
+const petKind = x => (PET_ZH[x.kind] && PET_ZH[x.kind][x.coat]) || '';
+function petsOf(v) {
+  const ok = x => x && typeof x === 'object' && PET_ZH[x.kind] && PET_ZH[x.kind][x.coat] && isYmd(x.at), raw = v && typeof v === 'object' && Array.isArray(v.list) ? v.list : [], ids = new Set();
+  const list = raw.filter(x => ok(x) && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x.id) && !ids.has(x.id) && ids.add(x.id)).slice(0, PETS_MAX)
+    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: [...String(x.name || '')].slice(0, 12).join('') || PET_ZH[x.kind][x.coat], at: x.at, ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}) }));
+  const egg = v && ok(v.egg) ? { kind: v.egg.kind, coat: v.egg.coat, at: v.egg.at } : null;
+  return { v: 1, list, with: v && ids.has(v.with) ? v.with : list.length ? list[0].id : null, egg };
+}
+const petsNow = () => S.pets;
+const petWith = () => { const p = petsNow(); return p.list.find(x => x.id === p.with) || p.list[0] || null; };
+const petSave = p => { S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
+const petSvg = (x, cls) => drawn({ viewBox: '-24 -44 48 46', class: cls || 'pet-pic', 'aria-hidden': 'true' }, x ? PERSON.pet(x.kind, x.coat) : PERSON.egg());
+function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.egg; const [kind, coat] = PET_POOL[Math.floor(Math.random() * PET_POOL.length)]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg; }
+function petHatch(logId) {   // 做完一次訓練：蛋孵出來，第一隻直接跟在身邊
+  const p = petsNow(); if (!p.egg) return null;
+  const x = { id: uid('pet'), kind: p.egg.kind, coat: p.egg.coat, name: p.egg.kind === 'cat' && p.egg.coat === 'calico' ? $t('小咪') : petKind(p.egg), at: ymd(), born: logId };
+  petSave({ list: [...p.list, x], with: p.with || x.id, egg: null }); return x;
+}
+const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, name } : y)) }); return name; };
+const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
+const petNameBox = x => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12 }); el.addEventListener('change', () => { el.value = petName(x, el.value); }); return el; };
+/* 首頁：還沒有寵物的時候一張小卡片，先抽蛋，再用「呼吸 1 分鐘」孵出來；有寵物以後不佔位子，寵物在房間裡 */
+function petCard(redraw) {
+  const p = petsNow(); if (p.list.length) return null;
+  if (!p.egg) return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('寵物蛋')), B('btn-primary', $t('抽一顆'), () => { petDraw(); redraw(); }));
+  return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('做完一次訓練就孵出來')), trainingOn(ymd()) ? null : B('btn-line', BREATH_TITLE, () => addBreathPlan()));
+}
+/* 做完那一頁：這一次孵出來的寵物，可以馬上取名字 */
+function hatchCard(log) {
+  const x = petsNow().list.find(y => y.born === log.id), slot = h('div', { class: 'pet-hatch card sec' }); if (!x) { slot.hidden = true; return slot; }
+  setKids(slot, petSvg(x, 'pet-pic big'), h('div', { class: 'grow' }, h('h2', null, $t('{kind}孵出來了', { kind: petKind(x) })), petNameBox(x)));
+  return slot;
+}
 // 各頁標題右邊的小房間：整個網頁同一套樣子（使用者 12-30）
 const litHead = (head, sit) => { head.classList.remove('ph-line'); head.classList.add('ph-room'); head.prepend(Room(sit ? PERSON.sitting(STD.GENERAL, who(), myM()) : PERSON.standing(STD.GENERAL, who(), myM()))); return head; };
-const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, o)));
+const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, o) + petInRoom()));
 /* 姿勢圖：關節的位置從 STD.POSES 來（公分、往上是正的），人是同一個人物（PERSON.figure），這裡放大縮小到剛好放進框裡 */
 function poseSvg(move, body, { cm = false, mini = false, ex = null } = {}) {   // mini：清單裡的小圖，不畫角度和字；ex：這個動作（同一個標準、手裡拿的不一樣）
   const p = STD.POSES[move.id](body), W = 800, H = 450, g = [], fig = PERSON.figure(move.id, p, body, who(), { m: myM(), hold: holdOf(ex) });
@@ -20278,12 +20399,12 @@ function viewTrain(root, logId) {
         const meta = await openRecorder(exOf(it), { logId: log.id });
         if (meta) { it.videoIds.push(meta.id); save(); renderFinish(); }
       }) : null); })));
-    let parts = [tiles(), grewCard(log), didCard(), reelLine(log.date)];
+    let parts = [tiles(), hatchCard(log), grewCard(log), didCard(), reelLine(log.date)];
     /* 從錄影數到了、影片存好了：只換這三塊，下面正在打的心得不動。正在打「做了幾下」的話等打完（離開那一格、手也放開了）再換 */
-    const typing = () => !!document.activeElement && document.activeElement.matches('.fin-ask input') && parts[2].contains(document.activeElement);
+    const typing = () => !!document.activeElement && document.activeElement.matches('.fin-ask input') && parts.some(x => x.classList.contains('fin-did') && x.contains(document.activeElement));
     let wait = 0;
     repaint = () => { clearTimeout(wait); if (typing()) { wait = setTimeout(() => { if (repaint) repaint(); }, 700); return; }
-      const now = [tiles(), grewCard(log), didCard(), reelLine(log.date)]; parts.forEach((x, i) => x.replaceWith(now[i])); parts = now; };
+      const now = [tiles(), hatchCard(log), grewCard(log), didCard(), reelLine(log.date)]; parts.forEach((x, i) => x.replaceWith(now[i])); parts = now; };
     setKids(root, back.length ? h('div', { class: 'fin-back' }, backBtn()) : null,
       h('div', { class: 'page-head fin-hero' }, Room(PERSON.standing(STD.GENERAL, who(), myM())), h('div', null,   // 做完了：白天的房間，人物站著（整個網頁同一套樣子，使用者 12-30）
         h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) }).replace(/ – /g, '\u00a0–\u00a0')),
@@ -22475,6 +22596,7 @@ function meFields(line, onChange = () => {}) {
       const at = ymd(), old = S.body.items.find(x => x.at === at) || {};
       await bodyPut({ v: 1, items: [...S.body.items.filter(x => x.at !== at), { ...old, at, kg: k }] }); onChange();
     })),
+    petWith() ? line($t('寵物'), null, h('span', { class: 'set-pair pet-set' }, petSvg(petWith()), petNameBox(petWith()))) : null,
   ];
 }
 function meFace(k) { const f = PERSON.face(STD.GENERAL, k); return drawn({ viewBox: `-19 ${-f.y - 22} 38 38`, class: 'me-face', 'aria-hidden': 'true' }, `<g transform="scale(1 -1)">${f.s}</g>`); }
