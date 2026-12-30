@@ -25,6 +25,23 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   check('B2 改名字會存（前後空白拿掉）；清空不會存；回首頁卡片不見了，寵物在房間裡', d.n1 === '花花' && d.n2 === '花花' && d.back === '花花' && !d.card && d.room === 1, d);
   const e = await ev(async () => { const l2 = { ...S.logs.get('L1'), id: 'L2', status: 'active' }; S.logs.set('L2', l2); await endLog(l2); return S.pets.list.length; });
   check('B3 沒有蛋的時候做完訓練不會多一隻', e === 1, e);
+  const f = await ev(async () => { petLuck = () => 0; S.shop = shopOf({ v: 1, earned: 100, last: null, own: [], use: {} }); S.logs.set('L3', { ...S.logs.get('L1'), id: 'L3', status: 'active' }); await endLog(S.logs.get('L3'));
+    const egg = S.pets.egg && { ...S.pets.egg }, got = S.shop.earned; petLuck = () => .9;
+    S.logs.set('L4', { ...S.logs.get('L1'), id: 'L4', status: 'active' }); await endLog(S.logs.get('L4')); const did1 = S.pets.egg && S.pets.egg.did, n1 = S.pets.list.length;
+    S.steps = { v: 1, days: { [ymd()]: 5200 }, at: null }; await __t.go('#/shop', 300); await __t.go('#/', 400); return { egg, got, did1, n1, n2: S.pets.list.length, egg2: S.pets.egg, chips: [...document.querySelectorAll('.home-chips .coin-chip')].map(x => x.getAttribute('href') + x.textContent) }; });
+  check('C1 有寵物以後做完訓練（一天一次）有機會撿到一顆蛋；這顆蛋做一次訓練不會孵（記成做了 1 次），走滿 5,000 步回到首頁就孵出來；首頁有美幣和寵物兩個小數字', f.egg && f.got === 125 && f.did1 === 1 && f.n1 === 1 && f.n2 === 2 && f.egg2 === null && JSON.stringify(f.chips) === JSON.stringify(['#/shop125', '#/pets2']), f);
+  const g = await ev(async () => { const d = new Date(); d.setDate(d.getDate() - 5); const old = ymd(d); S.pets = petsOf({ ...S.pets, list: S.pets.list.map((x, i) => (i ? x : { ...x, fed: old })) }); S.shop = shopOf({ ...S.shop, last: null, food: 0 });
+    S.logs.set('L5', { ...S.logs.get('L1'), id: 'L5', status: 'active' }); await endLog(S.logs.get('L5')); const hungry = S.shop.earned;
+    await __t.go('#/pets', 500); const rows = () => [...document.querySelectorAll('.pet-row')].map(r => [r.querySelector('.pet-name') && r.querySelector('.pet-name').value, r.querySelectorAll('.pet-bar .on').length, [...r.querySelectorAll('.btn')].map(b => b.textContent + (b.disabled ? '×' : '')).join(','), !!r.querySelector('.badge')]);
+    const a = rows(), food0 = document.querySelector('.pet-food strong').textContent; S.shop = shopOf({ ...S.shop, food: 2 }); await __t.go('#/', 200); await __t.go('#/pets', 500); const b0 = rows();
+    document.querySelector('.pet-row .btn').click(); await __t.sleep(200); const b = rows(), food1 = document.querySelector('.pet-food strong').textContent;
+    [...document.querySelectorAll('.pet-row .btn')].find(x => x.textContent === '帶牠').click(); await __t.sleep(200); const c = rows();
+    return { hungry, a, b0, b, c, food0, food1, with: S.pets.with === S.pets.list[1].id, over: document.documentElement.scrollWidth > innerWidth }; });
+  check('C2 帶著的寵物餓了（5 天沒餵）就沒有多的 5 個美幣；寵物頁每一隻有名字、吃飽幾格、「餵」和「帶牠」，沒有飼料時「餵」按不了；餵了變 4 格、飼料少一份；可以換另一隻跟著',
+    g.hungry === 145 && g.a.length === 2 && g.a[0][1] === 0 && g.a[0][2] === '餵×' && g.a[0][3] && g.a[1][2] === '餵×,帶牠' && g.food0 === '飼料 0 份' && g.b0[0][2] === '餵' && g.b[0][1] === 4 && g.food1 === '飼料 1 份' && g.c[1][3] && !g.c[0][3] && g.with && !g.over, g);
+  const k = await ev(async () => { await __t.go('#/shop', 500); const it = [...document.querySelectorAll('.shop-it')].find(x => x.textContent.includes('飼料 5 份')), bal = () => +document.querySelector('.shop-bal b').textContent, b0 = bal(); it.querySelector('.btn').click(); await __t.sleep(200);
+    return { d: b0 - bal(), food: S.shop.food, spent: S.shop.spent, go: document.querySelector('a.shop-go').getAttribute('href') }; });
+  check('C3 商店的「寵物」賣飼料：15 美幣 5 份；旁邊可以到寵物頁', k.d === 15 && k.food === 6 && k.spent === 15 && k.go === '#/pets', k);
   check('E1 網頁沒有錯誤', !P.errs.length, P.errs);
   console.log(`\n${pass}/${pass + fail} checks passed`); await P.close(); await web.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e.stack || e); process.exit(2); });

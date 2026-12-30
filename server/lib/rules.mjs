@@ -36,7 +36,7 @@ export const OWN = ['videos', 'own', 'owngone'];
 export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
-export const COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
+export const FOOD_TOP = 999, COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
 export const PETS_MAX = 50, PET_COATS = { cat: ['calico', 'orange', 'gray', 'black', 'white'], dog: ['tan', 'white', 'brown'], rabbit: ['white', 'gray', 'brown'] };   // 跟 運動筆記.html 的 PETS_MAX、PET_ZH 一樣
 export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
 export const BESTS_MAX = 50, BESTS_SPORTS = ['running', 'cycling', 'swimming', 'rowing', 'walking', 'hiking'];   // 跟 cli/lib/bests.mjs 的 CUSTOM_MAX、CUSTOM_SPORTS 一樣（test/server/rules.js 比對）
@@ -68,16 +68,17 @@ function ownShape(k, neu) {
       && (x.kg == null || (typeof x.kg === 'number' && x.kg >= 20 && x.kg <= 400)) && (x.fat == null || (typeof x.fat === 'number' && x.fat >= 2 && x.fat <= 70)));
   if (k.id === 'bests') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BESTS_MAX
     && d.items.every(bestItemOk) && new Set(d.items.map(x => x.id)).size === d.items.length;
-  if (k.id === 'shop') return Object.keys(d).sort().join(',') === 'earned,last,own,use,v' && d.v === 1 && Number.isInteger(d.earned) && d.earned >= 0 && d.earned <= COIN_TOP
+  if (k.id === 'shop') return ['earned,last,own,use,v', 'earned,food,last,own,spent,use,v'].includes(Object.keys(d).sort().join(',')) && d.v === 1
+    && (d.food === undefined || (Number.isInteger(d.food) && d.food >= 0 && d.food <= FOOD_TOP && Number.isInteger(d.spent) && d.spent >= 0 && d.spent <= COIN_TOP)) && Number.isInteger(d.earned) && d.earned >= 0 && d.earned <= COIN_TOP
     && (d.last === null || (typeof d.last === 'string' && YMD.test(d.last))) && Array.isArray(d.own) && d.own.length <= SHOP_MAX && d.own.every(x => typeof x === 'string' && SHOP_ID.test(x))
     && new Set(d.own).size === d.own.length && isMap(d.use) && Object.entries(d.use).every(([f, x]) => SHOP_SLOTS.includes(f) && d.own.includes(x));   // 美幣和商店：{ v: 1, earned, last, own, use }
   if (k.id === 'pets') {   // 寵物：{ v: 1, list, with, egg }
     const kindOk = x => isMap(x) && Array.isArray(PET_COATS[x.kind]) && PET_COATS[x.kind].includes(x.coat) && typeof x.at === 'string' && YMD.test(x.at);
     return Object.keys(d).sort().join(',') === 'egg,list,v,with' && d.v === 1 && Array.isArray(d.list) && d.list.length <= PETS_MAX
-      && d.list.every(x => kindOk(x) && okId(x.id) && typeof x.name === 'string' && x.name.length >= 1 && [...x.name].length <= 12 && (x.born === undefined || (typeof x.born === 'string' && x.born.length <= 64))
-        && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born'].includes(f)))
+      && d.list.every(x => kindOk(x) && okId(x.id) && typeof x.name === 'string' && x.name.length >= 1 && [...x.name].length <= 12 && (x.born === undefined || (typeof x.born === 'string' && x.born.length <= 64)) && (x.fed === undefined || (typeof x.fed === 'string' && YMD.test(x.fed)))
+        && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born', 'fed'].includes(f)))
       && new Set(d.list.map(x => x.id)).size === d.list.length && (d.with === null || d.list.some(x => x.id === d.with))
-      && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).sort().join(',') === 'at,coat,kind'));
+      && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).every(f => ['at', 'coat', 'kind', 'did'].includes(f)) && (d.egg.did === undefined || (Number.isInteger(d.egg.did) && d.egg.did >= 1 && d.egg.did <= 9))));
   }
   return false;   // own 裡沒有別的
 }

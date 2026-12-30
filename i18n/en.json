@@ -2555,5 +2555,15 @@
  "買{name}，{n} 美幣": "Buy {name}, {n} Meibi",
  "美幣": "Meibi",
  "服裝": "Clothes",
- "傢俱": "Furniture"
+ "傢俱": "Furniture",
+ "吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
+ "餵": "Feed",
+ "餵{name}": "Feed {name}",
+ "跟著我": "With me",
+ "帶牠": "Take along",
+ "帶{name}": "Take {name} along",
+ "飼料 {n} 份": "Pet food ×{n}",
+ "還要 {n} 步": "{n} steps to go",
+ "或再做 {n} 次訓練": "or {n} more workouts",
+ "我的寵物": "My pets"
 }
