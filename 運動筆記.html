@@ -995,7 +995,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
   .tr.cam .tr-split { flex: 1 1 0; min-height: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .55rem; padding-top: 0; padding-bottom: .7rem; }
   .tr.cam .tr-media { flex: 1 1 0; min-height: 0; gap: 0; }
   .tr.cam .tr-media > :not(.vp):not(.tr-two), .tr.cam .vp > :not(.vp-stage), .tr.cam .tr-two > .tr-pane:first-child, .tr.cam .tr-pane-h { display: none; }
-  .tr.cam .tr-media > .vp, .tr.cam .tr-two, .tr.cam .tr-two > .tr-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .tr.cam .tr-media > .vp, .tr.cam .tr-two, .tr.cam .tr-two > .tr-pane, .tr.cam .tr-pane > .vp { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
   .tr.cam .vp-stage, .tr.cam .vp-stage:has(.ac-view), .tr.cam .vp-stage:has(.ac-view.tall) { flex: 1 1 0; min-height: 0; aspect-ratio: auto; width: auto; max-height: none; margin: 0; }
   .tr.cam .rs-pip { aspect-ratio: auto; }
   .tr.cam .tr-panel { flex: 0 0 auto; gap: .45rem; }
@@ -18146,7 +18146,7 @@ function viewTrain(root, logId) {
   }
 
   function tick() {
-    if (log.status !== 'active') return;
+    if (log.status !== 'active' || !log.items.length) return;   // 第一組就按錯取消：整次正在收掉，已經沒有動作了
     const it = cur(), p = it.planned;
     if (it.phase === 'set' && elPip && cam && cam.state === 'recording') elPip.textContent = fmtClock((Date.now() - cam.t0) / 1000);
     if (it.phase === 'set' && elTimer) {
