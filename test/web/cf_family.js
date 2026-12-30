@@ -228,10 +228,18 @@ const FAM = () => {
   const hid = (await admin('users/b1'))[0].data.famHide;
   const seen = await A.ev(async () => { cloud.cache.clear(); const r = await __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', 'b1', 'notes'))); const p = await cloudPerson('b1'); return r + '/' + p.notes.size; });
   check('F9b "family can see": records always (fixed), notes and activities on by default, weight and video off (fixed); turning notes off is saved to my profile ("已儲存" says so) and family then reads no notes (without an error)',
-    eq(t.rows, ['訓練紀錄:1x', '筆記:1', '跑步、騎車等活動:1', '體重、體脂:0x', '影片:0x']) && eq(t.set, ['notes']) && t.toast === '已儲存' && eq(hid, ['notes']) && seen === 'allowed/0', { t, hid, seen });
+    eq(t.rows, ['人物、肌力、寵物:1x', '訓練紀錄:1x', '美幣和買的東西:0', '筆記:1', '跑步、騎車等活動:1', '體重、體脂:0x', '影片:0x']) && eq(t.set, ['notes']) && t.toast === '已儲存' && eq(hid, ['notes']) && seen === 'allowed/0', { t, hid, seen });
   const inSet = await B.ev(async () => { location.hash = '#/settings'; await __t.quiet(); const c = document.querySelector('#main .soc-share.in-set'); const out = c ? [c.closest('.set-sec').dataset.set, ...[...c.querySelectorAll('label')].map(l => l.textContent + ':' + (l.querySelector('input').checked ? 1 : 0))] : null; location.hash = '#/social'; await __t.quiet(); return out; });
-  check('F9c the same "family can see" is also in settings, under "who can see my records and videos", showing the same choice', eq(inSet, ['who', '訓練紀錄:1', '筆記:0', '跑步、騎車等活動:1', '體重、體脂:0', '影片:0']), inSet);
+  check('F9c the same "family can see" is also in settings, under "who can see my records and videos", showing the same choice', eq(inSet, ['who', '人物、肌力、寵物:1', '訓練紀錄:1', '美幣和買的東西:0', '筆記:0', '跑步、騎車等活動:1', '體重、體脂:0', '影片:0']), inSet);
   await B.ev(async () => { [...document.querySelectorAll('.soc-share label')].find(l => l.textContent === '筆記').querySelector('input').click(); await __t.until(() => !(cloud.people.find(p => p.uid === cloud.user.uid).famHide || []).includes('notes')); await __t.quiet(); });
+
+  // ---------- F9d 美幣和買的東西：預設朋友看不到，自己開了才看得到 ----------
+  const sc0 = await A.ev(async () => { cloud.cache.clear(); await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.querySelector('.fam-top').textContent)); return !!card.querySelector('.fam-coin'); });
+  await B.ev(async () => { S.shop = shopOf({ v: 1, earned: 100, last: null, own: ['shirt-blue'], use: { shirt: 'shirt-blue' } }); await __fam(); [...document.querySelectorAll('.soc-share label')].find(l => l.textContent === '美幣和買的東西').querySelector('input').click(); await __t.until(() => { const m = cloud.people.find(p => p.uid === cloud.user.uid); return m && m.show && typeof m.show.coin === 'number'; }); await __t.quiet(); });
+  const sc1 = await A.ev(async () => { cloud.cache.clear(); await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.querySelector('.fam-top').textContent)); const x = card.querySelector('.fam-coin'); return x ? x.textContent : null; });
+  const sc2 = await B.ev(async () => { [...document.querySelectorAll('.soc-share label')].find(l => l.textContent === '美幣和買的東西').querySelector('input').click(); await __t.until(() => { const m = cloud.people.find(p => p.uid === cloud.user.uid); return m && m.show && m.show.coin === undefined; }); await __t.quiet(); return { set: S.settings.shareCoin, bad: showOf({ show: { coin: 1e9, own: -3 } }) }; });
+  check('F9d coins and bought things are hidden from family by default; once I turn it on my card shows them to family ("40 美幣・買了 1 樣"), and turning it off takes them out of my profile again; odd numbers from someone else are clamped',
+    sc0 === false && sc1 === "40 美幣・買了 1 樣" && sc2.set === false && sc2.bad.coin === 9999999 && sc2.bad.own === 0, { sc0, sc1, sc2 });
 
   // ---------- F10 移除：網頁自己的確認視窗；兩邊馬上看不到 ----------
   t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /爸爸/.test(c.textContent)); await __t.click('移除', card); await __t.quiet(); const m = __t.modal();
