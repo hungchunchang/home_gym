@@ -10649,7 +10649,7 @@ async function cloudLinksRun() {
    Strava 的條款：從 Strava 來的活動只有本人看得到（家人、教練讀不到，伺服器濾掉） */
 const STRAVA_KEY = 'hgStrava';
 let stravaAt = 0;
-let setOpen = null, setNav = null, setWant = null;   // 設定頁現在打開哪一格、是哪一次進來的、下次畫的時候要打開哪一格（看 setList）
+let setOpen = null, setNav = null, setWant = null, setTail = 0;   // 設定頁現在打開哪一格、是哪一次進來的、下次畫的時候要打開哪一格、清單下面留多高的空白（看 setList）
 function stravaOf() {
   const id = cloud.state === 'in' ? cloud.user.uid : cloud.state === 'loading' && cloud.seen ? cloud.seen.uid : null;
   let v = null; try { v = JSON.parse(localStorage.getItem(STRAVA_KEY) || 'null'); } catch (e) { /* 讀不到就當沒有 */ }
@@ -22358,7 +22358,7 @@ const SET_ROWS = [
   ['wipe', 'trash', null],
 ];
 function setList(root, cards) {
-  if (setWant) { setOpen = setWant; setWant = null; } else if (setNav !== navIdx) setOpen = null;
+  if (setWant) { setOpen = setWant; setWant = null; setTail = 0; } else if (setNav !== navIdx) { setOpen = null; setTail = 0; }
   setNav = navIdx;
   const rows = SET_ROWS.filter(r => cards[r[0]]).map(([key, ic, val]) => {
     const el = cards[key], h2 = el.firstElementChild, title = h2.textContent, body = h('div', { class: 'set-b', id: 'set-b-' + key }), v = h('span', { class: 'set-v', id: 'set-v-' + key });
@@ -22374,19 +22374,28 @@ function setList(root, cards) {
   const vals = () => { for (const r of rows) { const t = r.val ? r.val() : ''; if (r.v.textContent !== t) r.v.textContent = t; } };
   let two = setTwo();
   const paint = () => { box.classList.toggle('two', two); const cur = setOpen || (two ? rows[0].key : null); for (const r of rows) { const on = r.key === cur; r.el.classList.toggle('on', on); r.btn.setAttribute('aria-expanded', String(on)); } };
+  /* 收起一格以後整頁變短，剩下的不夠捲到現在的位置，按的那一行就會往下跳。清單下面補一塊空白，剛好夠它留在原地；往回捲的時候，空白跟著收掉（收的都是畫面外面的） */
+  const tail = h('div', { 'aria-hidden': 'true' });
+  const setTailTo = n => { setTail = n; tail.style.height = n + 'px'; };
+  const trimTail = y => { if (setTail) setTailTo(Math.min(setTail, Math.max(0, Math.ceil(y + innerHeight - (document.documentElement.scrollHeight - setTail))))); };
+  const onScroll = () => trimTail(window.scrollY);
   function toggle(key) {
     const r = rows.find(x => x.key === key), was = r.btn.getBoundingClientRect().top;
     setOpen = setOpen === key && !two ? null : key;
     paint();
-    window.scrollBy(0, r.btn.getBoundingClientRect().top - was);   // 上面那一格收起來的時候，按的那一行留在原地
+    if (!two) setTailTo(Math.ceil(window.scrollY + innerHeight));   // 先留夠高，整頁變短的時候瀏覽器才不會自己往回捲
+    const y = window.scrollY + r.btn.getBoundingClientRect().top - was;
+    trimTail(y);
+    window.scrollTo({ top: y, behavior: 'instant' });   // 不管是上面那一格收起來、還是收起自己這一格，按的那一行都留在原地
     if (setOpen && !two) setInView(r.el);
   }
   const box = h('div', { class: 'setl', style: `--n:${rows.length}` }, rows.map(r => r.el));
   for (const ev of ['click', 'change']) box.addEventListener(ev, () => setTimeout(vals, 0));   // 在裡面改了什麼，那一行的值跟著換
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; paint(); } }) : null;   // 視窗、字的大小、左邊選單變了
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; if (two) setTailTo(0); paint(); } }) : null;   // 視窗、字的大小、左邊選單變了
   if (ro) ro.observe($('#main'));
-  vals(); paint(); addKids(root, box);
-  return () => { if (ro) ro.disconnect(); };
+  vals(); setTailTo(two ? 0 : setTail); paint(); addKids(root, box, tail);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => { window.removeEventListener('scroll', onScroll); if (ro) ro.disconnect(); };
 }
 /* 打開的那一格在畫面外面的話捲進來：最多捲到它的名稱貼著上面那一條（內容不在 el 裡面的話，end 是內容） */
 function setInView(el, now, end = el) {
