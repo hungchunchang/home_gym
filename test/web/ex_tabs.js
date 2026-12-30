@@ -122,9 +122,9 @@ const SEED = async P => {
   let r = await go(ids.sq);
   check('X1 the exercise page: the name and its parts, a "⋯" (更多) on the right, and the tabs 示範｜標準｜我的筆記 4｜紀錄 3 次 (坐到站 has a standard) — 示範 first',
     r.h1 === '椅子坐站' && eq(r.tabs, ['示範', '標準', '我的筆記 4', '紀錄 3 次']) && r.on === '示範' && r.sel === 'true,false,false,false' && await ev(() => !!document.querySelector('#main .exh .mm-btn[aria-label="更多"]')), r);
-  check('X2 示範: one big frame with the YouTube demo (not loaded: a poster with the segment it repeats and "YouTube・title"), a row of small pictures under it (the video and the two photos) and 改示範; 怎麼做 on the right (with 目標肌群 from the body parts)',
+  check('X2 示範: one big frame with the YouTube demo (not loaded: a poster with the segment it repeats and "YouTube・title"), a row of small pictures under it (the video and the two photos) and 改示範; 怎麼做 on the right (with 目標肌群 from the body parts, and the 聲音設定 row with its own 改 at the bottom)',
     r.frame && r.frame.poster && r.frame.tag === '0:12–0:47' && r.frame.cap === 'YouTube・椅子坐站示範' && eq(r.strip, ['yt*', 'photo', 'photo']) && eq(r.under.slice(-1), ['改示範'])
-    && r.how && eq(r.how.h, ['怎麼做', '目標肌群', '動作要點', '器材']) && eq(r.how.btns, ['改']) && await ev(() => __yt.frames.length === 0), r);
+    && r.how && eq(r.how.h, ['怎麼做', '目標肌群', '動作要點', '器材']) && eq(r.how.btns, ['改', '改']) && await ev(() => __yt.frames.length === 0), r);
   const demoR = r.frame.r;
   await shots('x1-demo');
   r = await ev(async () => { document.querySelectorAll('#main .exd-tb')[1].click(); await __t.frames(3); return __ex(); });
@@ -246,8 +246,8 @@ const SEED = async P => {
 
   // ---------- 5. 新的動作：什麼都沒有 ----------
   r = await go(ids.nw);
-  check('X30 a new exercise: 示範 is an empty dashed frame with "＋ 加示範", 怎麼做 has only "寫怎麼做"; tabs 我的筆記 0, 紀錄 0 次',
-    r.on === '示範' && r.frame.cls === 'exf-empty' && eq(r.frame.btns, ['加示範']) && eq(r.how.btns, ['寫怎麼做']) && eq(r.how.h, ['怎麼做']) && eq(r.tabs, ['示範', '我的筆記 0', '紀錄 0 次']) && same(r.frame.r, demoR), r);
+  check('X30 a new exercise: 示範 is an empty dashed frame with "＋ 加示範", 怎麼做 has only "寫怎麼做" and the 聲音設定 row; tabs 我的筆記 0, 紀錄 0 次',
+    r.on === '示範' && r.frame.cls === 'exf-empty' && eq(r.frame.btns, ['加示範']) && eq(r.how.btns, ['寫怎麼做', '改']) && eq(r.how.h, ['怎麼做']) && eq(r.tabs, ['示範', '我的筆記 0', '紀錄 0 次']) && same(r.frame.r, demoR), r);
   await shots('x14-empty-demo');
   r = await ev(async () => { await __tab('我的筆記'); return __ex(); });
   check('X31 a new exercise, 我的筆記: the same empty frame, the three buttons on the right, no filter yet', r.frame.cls === 'exf-empty' && eq(r.list.add, ['錄影片', '寫字', '錄聲音']) && eq(r.list.filter, []) && r.list.rows.length === 0, r);
