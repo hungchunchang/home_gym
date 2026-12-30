@@ -113,14 +113,14 @@ const FAM = () => {
   });
   b = await B.ev(() => __fam());
   check('F4 accepting: nothing on the page moves or flashes "connecting" (the button stays put while it works; the title and the invite row stay where they are), the invitation goes, my own card comes first',
-    eq(t.before, t.after) && t.btn && !t.st.some(x => /連線中/.test(x)) && t.toast === '已和小安成為家人' && t.first === '媽媽（我）' && b.invites.length === 0 && !b.n && eq(b.cards, ['媽媽（我）', '小安+移除']), { t, b });
+    eq(t.before, t.after) && t.btn && !t.st.some(x => /連線中/.test(x)) && t.toast === '已和小安成為家人' && t.first === '媽媽（我）' && b.invites.length === 0 && !b.n && eq(b.cards, ['媽媽（我）', '小安+一起練+移除']), { t, b });
   const pairs = async () => (await Promise.all(['a1', 'b1', 'c1', 'd1'].map(async u => [u, await ids(`users/${u}/fam`)]))).filter(x => x[1].length).map(x => x[0] + ':' + x[1].join(','));
   check('F4b in the cloud: both sides written, the invitation used up', eq(await pairs(), ['a1:b1', 'b1:a1']) && (await admin('faminv')).length === 0, await pairs());
   den = await B.ev(() => __see('a1'));
   a = await A.ev(() => __fam());
   const denA = await A.ev(() => __see('b1'));
   check('F5 both see each other\'s records at once; the inviter\'s page shows the family card with "assign a plan" and "remove" and no pending chip',
-    den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+移除']) && a.chips.length === 0, { den, denA, a });
+    den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+一起練+移除']) && a.chips.length === 0, { den, denA, a });
   t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent)); await __t.click('看紀錄', card); await __t.until(() => location.hash === '#/stats'); await __t.quiet();
     const out = { hash: location.hash, who: statsState.who, on: [...document.querySelectorAll('.rtop .rwho-s option:checked')].map(b => b.textContent) }; await __who('我'); location.hash = '#/social'; await __t.quiet(); return out; });
   check('F5b every family card (mine too) has a "see records" button; on someone else\'s card it opens the records page on that person', a.see && t.hash === '#/stats' && t.who === 'b1' && eq(t.on, ['媽媽']), t);
@@ -154,7 +154,24 @@ const FAM = () => {
   // ---------- F7 家人不能互相指派課表（只有教練可以，在「教室」那一頁）----------
   t = await A.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent));
     return { btns: [...card.querySelectorAll(':scope > .soc-act button')].map(b => b.textContent), any: [...document.querySelectorAll('#main button')].some(b => b.textContent === '指派課表') }; });
-  check('F7a a family card has no "assign a plan" button (only "see records" and remove), and the family page has none anywhere', eq(t.btns, ['看紀錄', '移除']) && !t.any, t);
+  check('F7a a family card has no "assign a plan" button (only "see records" and remove), and the family page has none anywhere', eq(t.btns, ['看紀錄', '一起練', '移除']) && !t.any, t);
+  // ---------- F7p 朋友看得到人物、肌力、寵物；一起練的夥伴和連續天數 ----------
+  await A.ev(async () => { S.pets = petsOf({ v: 1, list: [{ id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: ymd() }], with: 'p1', egg: null }); S.shop = shopOf({ v: 1, earned: 100, last: null, own: ['shirt-blue'], use: { shirt: 'shirt-blue' } }); shopApply(); cloud.profiled = false; await cloudProfile(); });
+  t = await B.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.querySelector('.fam-top').textContent)), mine = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.querySelector('.fam-top').textContent));
+    return { lv: [...card.querySelectorAll('.fam-lv .badge')].map(x => x.textContent), fig: card.querySelector('.fam-fig > svg').innerHTML.includes('#2f62cf'), pet: !!card.querySelector('.fam-fig .pet-pic'), mine: !!mine.querySelector('.fam-show'), bad: showOf({ show: { who: 'x', m: { leg: 9 }, lv: { leg: 99 }, use: ['nope', 'shirt-blue'], pet: { kind: 'dragon', coat: 'x', name: 'y' } } }) }; });
+  check('F7p a family member sees my character (in the top I bought), my four strength levels and the pet with me; my own card shows mine too; odd data from someone else is cleaned up',
+    eq(t.lv.slice(0, 4).map(x => x.replace(/ \d$/, '')), ['腿', '胸肌', '背', '手臂']) && t.lv[4] === '小咪' && t.fig && t.pet && t.mine && t.bad.who === 'f' && t.bad.m.leg === 1 && t.bad.lv.leg === 5 && t.bad.pet === null && t.bad.look.shirt === '#2f62cf', t);
+  t = await A.ev(async () => { await __fam(); const card = () => [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.querySelector('.fam-top').textContent)); [...card().querySelectorAll('.soc-act button')].find(b => b.textContent === '一起練').click(); await __t.quiet(); await __fam();
+    return { st: card().querySelector('.fam-streak').textContent, btns: [...card().querySelectorAll(':scope > .soc-act button')].map(b => b.textContent), set: S.settings.buddy, chip: !!buddyNow() }; });
+  check('F7q "一起練" picks a partner: until they pick me back the card says "等媽媽也選你" and nothing shows on the home page', t.st === '等媽媽也選你' && eq(t.btns, ['看紀錄', '不一起練了', '移除']) && t.set === 'b1' && !t.chip, t);
+  await B.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /小安/.test(c.querySelector('.fam-top').textContent)); [...card.querySelectorAll('.soc-act button')].find(b => b.textContent === '一起練').click(); await __t.quiet(); });
+  t = await A.ev(async () => { await __fam(); const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.querySelector('.fam-top').textContent)), st = card.querySelector('.fam-streak').textContent; location.hash = '#/'; await __t.quiet();
+    const d = n => ymd(addDays(new Date(), -n)), P = (sched, days) => ({ sched: sched.map(d), days: days.map(d) });
+    return { st, chips: [...document.querySelectorAll('.home-chips .coin-chip')].map(x => x.getAttribute('href')), bud: document.querySelectorAll('.home-head .hroom .room-buddy, .home-none .hroom .room-buddy').length,
+      s: [buddyStreak(P([0, 2, 4], [0, 2, 4]), P([1, 3], [1, 3])), buddyStreak(P([0, 2, 4], [2, 4]), P([1, 3], [1, 3])), buddyStreak(P([0, 2, 4], [0, 4]), P([1, 3], [1, 3])), buddyStreak(P([1, 5], [1, 5]), P([1, 5], [1])), buddyStreak(P([], [0]), P([], []))] }; });
+  check('F7r once both picked each other: the card shows "一起連續 n 天", the home room has the partner standing in it and a streak number; the streak counts the days either had training planned and everyone who had did it, rest days do not break it, today not done yet does not break it, a missed planned day resets it',
+    /^一起連續 \d+ 天$/.test(t.st) && t.chips.includes('#/social') && t.bud === 1 && eq(t.s, [5, 4, 2, 1, 0]), t);
+  await A.ev(async () => { S.settings.buddy = null; await saveSettings(); cloud.profiled = false; await cloudProfile(); }); await B.ev(async () => { S.settings.buddy = null; await saveSettings(); cloud.profiled = false; await cloudProfile(); });
   t = await A.ev(async () => { window.__toasts = []; openRoomAssign({ id: '_fam', name: '家人' }, [{ uid: 'b1', name: '媽媽' }], ['b1']); await __t.quiet(); return { modal: !!__t.modal(), toast: __t.lastToast() }; });
   check('F7b even if the assign window is asked for with family, it does not open and says only a coach can assign', !t.modal && t.toast === '只有教練可以指派課表', t);
   t = await A.ev(async () => __denied((fb, db) => fb.setDoc(fb.doc(fb.collection(db, 'users', 'b1', 'inbox')), { from: 'a1', fromName: '小安', room: '_fam', d: '{}', _u: 1, _s: fb.serverTimestamp() })));
@@ -188,7 +205,7 @@ const FAM = () => {
   for (const [w, h] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, h); a = await A.ev(() => __fam()); const l = await A.ev(() => __lay());
     check(`F9 family page at ${w} with an invitation, two family members and a pending invitation: all there, nothing sticks out or is cut off, the cards are the same width`,
-      eq(a.invites, [{ name: '小琪', email: 'qi@example.com', btns: '接受|不要' }]) && eq(a.cards, ['小安（我）', ...zh(['媽媽', '爸爸']).map(x => x + '+移除')]) && eq(a.chips.map(x => x.split('|')[0]), ['ken@example.com・還沒接受'])
+      eq(a.invites, [{ name: '小琪', email: 'qi@example.com', btns: '接受|不要' }]) && eq(a.cards, ['小安（我）', ...zh(['媽媽', '爸爸']).map(x => x + '+一起練+移除')]) && eq(a.chips.map(x => x.split('|')[0]), ['ken@example.com・還沒接受'])
       && a.n === '1' && l.over === 0 && !l.outside.length && !l.clipped.length && l.sameW, { a, l });
     if (w === 1728) await A.shot(path.join(OUT, `family-${w}.png`)); else if (w === 390) await fullShot(A, path.join(OUT, `family-${w}.png`));
   }
@@ -241,7 +258,7 @@ const FAM = () => {
   let e = await as2('e2');
   const roomsTab = await E.ev(async () => { location.hash = '#/social'; await __t.quiet(); return [...document.querySelectorAll('.room-card h2')].map(h => h.textContent); });
   check('F11a someone in the old family classroom signs in: they write their own side toward everyone in it; on the page those people are family, and the old classroom is not listed as a classroom',
-    eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq((await admin('users/e2/fam/e1'))[0].data.room, 'family') && eq(e.cards, ['阿美（我）', ...zh(['阿宏', '阿傑']).map(x => x + '+移除')]) && eq(roomsTab, []) && (await admin('rooms/family')).length === 1, { e, roomsTab });
+    eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq((await admin('users/e2/fam/e1'))[0].data.room, 'family') && eq(e.cards, ['阿美（我）', ...zh(['阿宏', '阿傑']).map(x => x + '+一起練+移除')]) && eq(roomsTab, []) && (await admin('rooms/family')).length === 1, { e, roomsTab });
   e = await as2('e3');
   check('F11b the second one writes theirs; with the coach\'s side still missing they stay in the classroom (so nobody loses sight of anyone)', eq(await ids('users/e3/fam'), ['e1', 'e2']) && eq((await admin('rooms/family'))[0].data.members, ['e2', 'e3']), (await admin('rooms/family'))[0].data);
   e = await as2('e1');
@@ -255,7 +272,7 @@ const FAM = () => {
   const seeAll = await E.ev(async () => [await __see('e2'), await __see('e3')]);
   check('F11e the coach then deletes the old classroom; everyone is family with everyone, and everybody\'s records are all still there',
     (await admin('rooms/family')).length === 0 && eq(await ids('users/e1/fam'), ['e2', 'e3']) && eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq(await ids('users/e3/fam'), ['e1', 'e2'])
-    && seeAll.every(x => x === 'allowed/allowed') && (await Promise.all(['e1', 'e2', 'e3'].map(k => ids(`users/${k}/logs`)))).every(x => eq(x, ['old1'])) && eq(e.cards, ['阿宏（我）', ...zh(['阿傑', '阿美']).map(x => x + '+移除')]), { seeAll, e });
+    && seeAll.every(x => x === 'allowed/allowed') && (await Promise.all(['e1', 'e2', 'e3'].map(k => ids(`users/${k}/logs`)))).every(x => eq(x, ['old1'])) && eq(e.cards, ['阿宏（我）', ...zh(['阿傑', '阿美']).map(x => x + '+一起練+移除')]), { seeAll, e });
   const vs = async () => (await Promise.all(['e1', 'e2', 'e3'].map(k => admin(`users/${k}/fam`)))).flat().map(d => d.path + '@' + d.v).sort();
   const v0 = await vs(); for (const k of ['e2', 'e3', 'e1']) await as2(k); const v1 = await vs();
   check('F11f running it again changes nothing (the same documents, untouched)', eq(v0, v1) && v0.length === 6, { v0, v1 });

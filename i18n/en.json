@@ -2671,5 +2671,10 @@
  "適中": "Normal",
  "大聲": "Loud",
  "聲音設定": "Sound",
- "聲音設定｜{name}": "Sound | {name}"
+ "聲音設定｜{name}": "Sound | {name}",
+ "不一起練了": "Stop pairing",
+ "一起練": "Train together",
+ "一起連續 {n} 天": "{n}-day streak together",
+ "等{name}也選你": "Waiting for {name} to pick you",
+ "和{name}一起連續 {n} 天": "{n}-day streak with {name}"
 }

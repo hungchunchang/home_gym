@@ -33,7 +33,7 @@ export const OWN = ['videos', 'own', 'owngone'];
  *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
  *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
-export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'voice', 'musicVol'];
+export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'voice', 'musicVol'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
 export const FOOD_TOP = 999, COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
