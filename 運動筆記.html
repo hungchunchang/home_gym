@@ -924,6 +924,8 @@ html[lang^="en"] .tr-last > span:first-child { margin-right: .5em; }
 .bb-sub { max-width: 100%; font-size: .62em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bb-at { display: flex; } .bb-at > span { flex: none; white-space: pre; } .bb-at > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* 名稱太長先縮名稱，第幾組留著 */
 .nb { display: inline-block; }
+.tr-links .tr-snd { padding-left: .5rem; padding-right: .5rem; }
+.tr-links:has(.tr-snd) { gap: .1rem .7rem; }
 .do-breath { font-size: 1.7rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
 .sd { gap: .9rem; }
 .sd-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
@@ -20435,7 +20437,7 @@ function viewTrain(root, logId) {
             [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? kgTile() : null]),
           lastLine(it), status, tog && !two(it) ? h('div', { class: 'rs-row' }, main, tog) : main,   // 兩個開關疊在鏡頭畫面上，不另外佔一排
-          h('div', { class: 'tr-links' }, free && it.unnamed ? null : B('btn-ghost', $t('看文字說明'), openHelp), it.unnamed || !S.exercises.has(it.exerciseId) ? null : B('btn-ghost', $t('聲音設定'), () => openSound(exOf(it), () => { if (cur() === it) tick(); })), under)))));
+          h('div', { class: 'tr-links' }, free && it.unnamed ? null : B('btn-ghost', $t('看文字說明'), openHelp), it.unnamed || !S.exercises.has(it.exerciseId) ? null : B('btn-ghost tr-snd', icon('sound', 22, 2.2), () => openSound(exOf(it), () => { if (cur() === it) tick(); }), { 'aria-label': $t('聲音設定') }), under)))));
     /* 做的時候（有開「錄這一組」）：影片框左下角是這個動作的重點，右下角是自己的鏡頭畫面（手機上整個框都是）；相機沒有打開就換成「改用手機拍好的影片檔」 */
     paintRec = () => {
       paintTog(it);
