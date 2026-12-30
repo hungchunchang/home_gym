@@ -19644,6 +19644,7 @@ async function dropBare(log) {
   if (log.status === 'active' || logDone(log) || logAct(log) || log.note || reflOf(log.id) || log.items.some(i => i.note || (i.videoIds || []).some(id => S.videos.has(id)))) return false;
   S.logs.delete(log.id); await DB.del('logs', log.id); toast($t('紀錄已刪除')); return true;
 }
+const emptied = new WeakSet();   // 改紀錄的時候，每一組都刪光的動作
 function LogCard(log, { open = false, only = false, day = false, onChange = () => {}, onDone = null, onMove = null, onSee = goRecord, onLate = () => { if (/^(#\/?)?$|^#\/stats/.test(location.hash)) refresh(); } } = {}) {   // only：只有這一筆，一直開著，沒有要收起來的；day：最上面寫是哪一天；onDone：最下面多一顆「改好了」；onMove(哪一天)：最上面多一行日期，可以整筆改到別天；onLate：關掉以後才按「復原」
   let isOpen = open || only;
   const flip = () => { isOpen = !isOpen; draw(); if (isOpen && card.getBoundingClientRect().bottom > innerHeight) card.scrollIntoView({ block: 'start', behavior: 'smooth' }); };   // 打開的那一筆捲上來：新手測試裡有 2 位只看到動作的名稱，沒看到下面每一組的格子
@@ -19663,7 +19664,9 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
       log.status === 'active' ? h('span', { class: 'badge warn' }, $t('還沒做完')) : null,
       only ? null : h('span', { class: 'muted small nowrap lc-tog', 'aria-hidden': 'true' }, isOpen ? $t('▲ 收起') : $t('▼ 展開')));
   }
-  const emptied = new Set();   // 這次打開以後，每一組都刪光的動作
+  /* 沒有按「改好了」「收起修改」，按上一頁或換到別頁離開的，一樣收好。新手測試第四十七輪有 1 位這樣離開，紀錄裡留下一個空的動作 */
+  let bareT = null;
+  const watchBare = () => { if (!bareT) bareT = setInterval(async () => { if (card.isConnected || document.querySelector(`.logcard[data-log="${log.id}"]`)) return; clearInterval(bareT); bareT = null; const n = log.items.length; if (S.logs.get(log.id) === log && (await dropBare(log) || log.items.length < n)) onLate(); }, 400); };
   /* 漏記的動作直接加在這一筆：先帶平常的組數和下數，再自己改。新手測試裡有人打開「修改」找可以加動作的地方，找不到，只好另外再記一筆 */
   const addItems = () => openExercisePicker(async exs => {
     const at = log.endedAt || log.startedAt, bare = !log.planId || log.free;
@@ -19686,7 +19689,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
         if (it.sets.length && !log.items.includes(it)) log.items.splice(Math.min(n, log.items.length), 0, it);   // 已經收好、整個動作拿掉了才按「復原」
         if (!card.isConnected) { S.logs.set(log.id, log); persist('logs', log); onLate(); return; }   // 這一格已經收起來了才按「復原」：放回去，後面那一頁重畫
         persist('logs', log); saved.show(); drawHead(); onChange();
-        if (!it.sets.length) emptied.add(it);
+        if (!it.sets.length) { emptied.add(it); watchBare(); }
         if (!it.sets.length || !ed.isConnected) draw();   // 每一組都刪光了：換成寫著「這個動作拿掉了」「沒有做」的那一行；復原的時候那一行再換回來
       } }) : null;
       addKids(b, h('div', { class: 'log-item', 'data-at': `${log.id}|${n}` },
