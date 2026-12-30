@@ -151,6 +151,15 @@
   "read": "full",
   "about": "22 位健康成人"
  },
+ "fitnessgram2007": {
+  "authors": "The Cooper Institute",
+  "year": 2007,
+  "title": "FITNESSGRAM/ACTIVITYGRAM Test Administration Manual (4th ed.): 90° Push-Up",
+  "url": "https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf",
+  "read": "full",
+  "about": "體適能測驗手冊裡 90° 伏地挺身那一頁（美國一所小學放在網路上的節錄）；是測驗的規定，不是研究",
+  "kind": "guide"
+ },
  "dicus2018": {
   "authors": "Dicus et al.",
   "year": 2018,
@@ -221,7 +230,9 @@
   "title": "Kinetic Analysis of Several Variations of Push-Ups",
   "url": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4457",
   "read": "full",
-  "about": "23 人、六種伏地挺身的地面反作用力；讀的是研討會論文，同一個研究後來刊在 J Strength Cond Res 2011"
+  "about": "23 人、六種伏地挺身的地面反作用力；讀的是研討會論文，同一個研究後來刊在 J Strength Cond Res 2011",
+  "kind": "conference",
+  "pub": "https://doi.org/10.1519/JSC.0b013e31820c8587"
  },
  "mier2014": {
   "authors": "Mier et al.",
@@ -301,7 +312,8 @@
   "title": "Electromyographic analysis of the back muscles during various back exercises",
   "url": "https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download",
   "read": "full",
-  "about": "碩士論文（沒有經過期刊審查）；19 位有訓練的男性，八種背部動作"
+  "about": "碩士論文（沒有經過期刊審查）；19 位有訓練的男性，八種背部動作",
+  "kind": "thesis"
  },
  "yoshioka2014": {
   "authors": "Yoshioka et al.",
@@ -333,7 +345,8 @@
   "title": "Tools to Implement the Otago Exercise Program: A Program to Reduce Falls",
   "url": "https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf",
   "read": "full",
-  "about": "給年長者防跌的居家運動手冊，不是研究"
+  "about": "給年長者防跌的居家運動手冊，不是研究",
+  "kind": "guide"
  },
  "wiles2018": {
   "authors": "Wiles et al.",
@@ -389,7 +402,9 @@
   "title": "The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise",
   "url": "https://doi.org/10.51224/SRXIV.407",
   "read": "full",
-  "about": "22 位沒練過的男性；讀的是預印本，後來刊在 J Sports Sci"
+  "about": "22 位沒練過的男性；讀的是預印本，後來刊在 J Sports Sci",
+  "kind": "preprint",
+  "pub": "https://doi.org/10.1080/02640414.2024.2444713"
  },
  "kinoshita2023": {
   "authors": "Kinoshita et al.",
@@ -662,5 +677,38 @@
   "url": "https://doi.org/10.1136/bjsm.2003.008615",
   "read": "abstract",
   "about": "70 位 8–12 歲的小孩"
+ },
+ "hsieh2026": {
+  "authors": "Hsieh et al.",
+  "year": 2026,
+  "title": "Lower-extremity biomechanical differences between self-selected in-place running and 180-bpm ultra-slow jogging in middle-aged adults",
+  "url": "https://doi.org/10.1186/s13102-026-02126-5",
+  "read": "full",
+  "about": "25 位中年人（平均 51 歲）原地跑：照自己的速度、跟著每分鐘 180 下的節拍各跑一次，順序固定"
+ },
+ "zhang2026": {
+  "authors": "Zhang et al.",
+  "year": 2026,
+  "title": "Effects of step frequency during slow jogging at a constant treadmill speed on energy expenditure and substrate metabolism in overweight university students",
+  "url": "https://doi.org/10.1371/journal.pone.0363790",
+  "read": "full",
+  "about": "32 位體重過重的大學生，跑步機時速 5 公里，三種步頻各跑 10 分鐘（隨機交叉）"
+ },
+ "winter2009": {
+  "authors": "Winter",
+  "year": 2009,
+  "title": "Biomechanics and Motor Control of Human Movement (4th ed.)",
+  "url": "https://doi.org/10.1002/9780470549148",
+  "read": "secondary",
+  "about": "生物力學教科書；各段長度占身高的比例是書裡引用 Drillis & Contini 1966 的圖，沒有讀原書",
+  "kind": "book"
+ },
+ "heinz2003": {
+  "authors": "Heinz et al.",
+  "year": 2003,
+  "title": "Exploring Relationships in Body Dimensions",
+  "url": "https://doi.org/10.1080/10691898.2003.11910711",
+  "read": "full",
+  "about": "507 位常運動的成人（247 男、260 女）量了 21 個身體尺寸，整份資料附在論文後面"
  }
 }

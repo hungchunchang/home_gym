@@ -225,9 +225,9 @@
 
 | 項目 | 標準 | 用途 | 依據 |
 |---|---|---|---|
-| 最低點・手肘 | ≤ 90° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：胸口降到離地 10 公分的方塊，手肘彎到約 100°，也就是夾角 80° |
+| 最低點・手肘 | ≤ 90° | 打分數 | 研究規定的做法。[The Cooper Institute 2007](https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf)：手肘彎到 90°、上臂跟地面平行才算一下。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：胸口降到離地 10 公分的方塊，手肘彎到約 100°，也就是夾角 80° |
 | 推起來・手肘 | ≥ 160° | 打分數 | 研究量到的。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：每個人都沒有完全打直，最直還彎約 20°，也就是夾角約 160° |
-| 最低點・肩髖腳一直線 | ≥ 165° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：要求上半身和下半身約 180°。180° 留 15° 給鏡頭的誤差（我們自己定的） |
+| 最低點・肩髖腳一直線 | ≥ 165° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：要求上半身和下半身約 180°。[The Cooper Institute 2007](https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf)：背從頭到腳趾要保持一直線。180° 留 15° 給鏡頭的誤差（我們自己定的） |
 
 教學重點：
 
@@ -1080,6 +1080,11 @@
 
 - 沒有讀到好的研究量波比跳的關節角度和落地衝擊。
 
+## 動作以外的標準
+
+- 超慢跑的目標步頻：一分鐘 180 步（[Hsieh et al. 2026](https://doi.org/10.1186/s13102-026-02126-5)：原地超慢跑就是跟著每分鐘 180 下的節拍跑；實際跑出平均 178 步／分，髖、膝、踝每一步受到的垂直壓力比照自己速度的原地跑小 6–17%；[Zhang et al. 2026](https://doi.org/10.1371/journal.pone.0363790)：比 162、180、198 步／分：180 的脂肪氧化比 162 多約 26%，心跳和吃力程度比 198 低）
+- 用身高估大腿、小腿、上身、肩寬（[Winter 2009](https://doi.org/10.1002/9780470549148)（只讀到別人的整理）：各段長度占身高的比例：大腿 0.245、小腿 0.246、肩到髖 0.288；[Heinz et al. 2003](https://doi.org/10.1080/10691898.2003.11910711)：肩寬（兩邊肩峰之間）平均女 36.5、男 41.2 公分；占身高的比例是用論文附的資料算的）
+
 ## 出處
 
 - Straub & Powers 2024. [A Biomechanical Review of the Squat Exercise: Implications for Clinical Practice](https://doi.org/10.26603/001c.94600)。深蹲的整理文章，不是系統性回顧。全文。
@@ -1101,6 +1106,7 @@
 - Noteboom et al. 2024. [Effects of bench press technique variations on musculoskeletal shoulder loads and potential injury risk](https://doi.org/10.3389/fphys.2024.1393235)。10 位有經驗的人，16 公斤空槓，用電腦模型算肩膀的力。全文。
 - Larsen et al. 2021. [A Biomechanical Analysis of Wide, Medium, and Narrow Grip Width Effects on Kinematics, Horizontal Kinetics, and Muscle Activity on the Sticking Region in Recreationally Trained Males During 1-RM Bench Pressing](https://doi.org/10.3389/fspor.2020.637066)。14 位有訓練的男性，1RM，三種握距。全文。
 - San Juan et al. 2015. [The effects of exercise type and elbow angle on vertical ground reaction force and muscle activity during a push-up plus exercise](https://doi.org/10.1186/s12891-015-0486-5)。22 位健康成人。全文。
+- The Cooper Institute 2007. [FITNESSGRAM/ACTIVITYGRAM Test Administration Manual (4th ed.): 90° Push-Up](https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf)〔手冊〕。體適能測驗手冊裡 90° 伏地挺身那一頁（美國一所小學放在網路上的節錄）；是測驗的規定，不是研究。全文。
 - Dicus et al. 2018. [Stability of Resistance Training Implement alters EMG Activity during the Overhead Press](https://doi.org/10.70252/CUDK5288)。21 位學生，單手肩推，壺鈴和啞鈴。全文。
 - Coratella et al. 2022. [Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training](https://doi.org/10.3389/fphys.2022.825880)。8 位健美選手，頸前、頸後、機械式肩推。全文。
 - Fenwick et al. 2009. [Comparison of Different Rowing Exercises: Trunk Muscle Activation and Lumbar Spine Motion, Load, and Stiffness](https://doi.org/10.1519/jsc.0b013e3181b07334)。7 位男性，反式划船、俯身划船、單手滑輪划船。全文。
@@ -1109,7 +1115,7 @@
 - Schoenfeld et al. 2014. [An electromyographic comparison of a modified version of the plank with a long lever and posterior tilt versus the traditional plank exercise](https://doi.org/10.1080/14763141.2014.942355)。19 人，四種棒式。只讀摘要。
 - McKenzie et al. 2022. [Bench, Bar, and Ring Dips: Do Kinematics and Muscle Activity Differ?](https://doi.org/10.3390/ijerph192013211)。13 位有經驗的男性，深度自己選。全文。
 - McKenzie et al. 2022. [Fatigue Increases Muscle Activations but Does Not Change Maximal Joint Angles during the Bar Dip](https://doi.org/10.3390/ijerph192114390)。15 位男性做雙槓撐體到力竭，深度自己選。全文。
-- Ebben et al. 2011. [Kinetic Analysis of Several Variations of Push-Ups](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)。23 人、六種伏地挺身的地面反作用力；讀的是研討會論文，同一個研究後來刊在 J Strength Cond Res 2011。全文。
+- Ebben et al. 2011. [Kinetic Analysis of Several Variations of Push-Ups](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)〔研討會論文〕。23 人、六種伏地挺身的地面反作用力；讀的是研討會論文，同一個研究後來刊在 J Strength Cond Res 2011。全文。期刊版：<https://doi.org/10.1519/JSC.0b013e31820c8587>。
 - Mier et al. 2014. [Differences between men and women in percentage of body weight supported during push-up exercise](https://doi.org/10.70252/TGVX7403)。37 位男女，標準和跪姿伏地挺身。只讀摘要。
 - Lockie et al. 2017. [An Investigation of the Mechanics and Sticking Region of a One-Repetition Maximum Close-Grip Bench Press versus the Traditional Bench Press](https://doi.org/10.3390/sports5030046)。27 位有訓練的人（21 男 6 女）。全文。
 - Saeterbakken et al. 2017. [The Effects of Bench Press Variations in Competitive Athletes on Muscle Activity and Performance](https://doi.org/10.1515/hukin-2017-0047)。12 位臥推選手，三種握距。全文。
@@ -1119,18 +1125,18 @@
 - Lehman et al. 2004. [Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study](https://doi.org/10.1186/1476-5918-3-4)。12 位男性，量的是停在定點時的肌肉活動。全文。
 - Buonsenso et al. 2025. [Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation](https://doi.org/10.3390/jfmk10030345)。40 位男性，七種握法。全文。
 - Andersen et al. 2014. [Effects of Grip Width on Muscle Strength and Activation in the Lat Pull-Down](https://doi.org/10.1097/JSC.0000000000000232)。15 位男性，三種握距。只讀摘要。
-- Edelburg 2017. [Electromyographic analysis of the back muscles during various back exercises](https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download)。碩士論文（沒有經過期刊審查）；19 位有訓練的男性，八種背部動作。全文。
+- Edelburg 2017. [Electromyographic analysis of the back muscles during various back exercises](https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download)〔碩士論文〕。碩士論文（沒有經過期刊審查）；19 位有訓練的男性，八種背部動作。全文。
 - Yoshioka et al. 2014. [Peak hip and knee joint moments during a sit-to-stand movement are invariant to the change of seat height within the range of low to normal seat height](https://doi.org/10.1186/1475-925X-13-27)。8 位年輕人，椅子 10–60 公分。全文。
 - Tsekoura et al. 2020. [What is most appropriate number of repetitions of the sit-to-stand test in older adults: a reliability study](https://doi.org/10.22540/JFSF-05-109)。年長者的坐到站測驗。全文。
 - Bohannon et al. 2010. [Sit-to-stand test: Performance and determinants across the age-span](https://doi.org/10.3233/IES-2010-0389)。14–85 歲，五次坐到站。全文。
-- CDC & UNC 2024. [Tools to Implement the Otago Exercise Program: A Program to Reduce Falls](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)。給年長者防跌的居家運動手冊，不是研究。全文。
+- CDC & UNC 2024. [Tools to Implement the Otago Exercise Program: A Program to Reduce Falls](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)〔手冊〕。給年長者防跌的居家運動手冊，不是研究。全文。
 - Wiles et al. 2018. [The safety of isometric exercise: Rethinking the exercise prescription paradigm for those with stage 1 hypertension](https://doi.org/10.1097/MD.0000000000010105)。26 位第一期高血壓的男性，靠牆坐。全文。
 - Mackey & Riemann 2021. [Biomechanical Differences Between the Bulgarian Split-Squat and Back Squat](https://doi.org/10.70252/CIYT8956)。20 位有訓練的男性。全文。
 - Wang et al. 2003. [Lower-extremity biomechanics during forward and lateral stepping activities in older adults](https://doi.org/10.1016/s0268-0033(02)00204-8)。21 位 70–85 歲的人，21 公分的階。全文。
 - Boren et al. 2011. [Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/)。24 位健康的人，量臀中肌和臀大肌。全文。
 - Martín-Fuentes et al. 2020. [Evaluation of the Lower Limb Muscles' Electromyographic Activity during the Leg Press Exercise and Its Variants: A Systematic Review](https://doi.org/10.3390/ijerph17134626)。腿推的系統性回顧。全文。
 - Maeo et al. 2021. [Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths](https://doi.org/10.1249/MSS.0000000000002523)。坐姿和俯臥腿彎舉各練 12 週。全文。
-- Larsen et al. 2024. [The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise](https://doi.org/10.51224/SRXIV.407)。22 位沒練過的男性；讀的是預印本，後來刊在 J Sports Sci。全文。
+- Larsen et al. 2024. [The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise](https://doi.org/10.51224/SRXIV.407)〔預印本〕。22 位沒練過的男性；讀的是預印本，後來刊在 J Sports Sci。全文。期刊版：<https://doi.org/10.1080/02640414.2024.2444713>。
 - Kinoshita et al. 2023. [Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training](https://doi.org/10.3389/fphys.2023.1272106)。14 位沒練過的人，站姿和坐姿提踵各練 12 週。全文。
 - Kassiano et al. 2023. [Greater Gastrocnemius Muscle Hypertrophy After Partial Range of Motion Training Performed at Long Muscle Lengths](https://doi.org/10.1519/JSC.0000000000004460)。42 位年輕女性練 8 週。只讀摘要。
 - Swinton et al. 2011. [A Biomechanical Analysis of Straight and Hexagonal Barbell Deadlifts Using Submaximal Loads](https://doi.org/10.1519/JSC.0b013e3181e73f87)。19 位健力選手。全文。
@@ -1165,3 +1171,7 @@
 - Bellissimo et al. 2022. [The Acute Physiological and Perceptual Responses Between Bodyweight and Treadmill Running High-Intensity Interval Exercises](https://doi.org/10.3389/fphys.2022.824154)。12 位成人，徒手間歇和跑步機間歇。全文。
 - Archila et al. 2021. [Simple Bodyweight Training Improves Cardiorespiratory Fitness With Minimal Time Commitment: A Contemporary Application of the 5BX Approach](https://doi.org/10.70252/WEQD2681)。少動的成人，每次 11 分鐘的徒手課表。全文。
 - McKay et al. 2005. [Ground reaction forces associated with an effective elementary school based jumping intervention](https://doi.org/10.1136/bjsm.2003.008615)。70 位 8–12 歲的小孩。只讀摘要。
+- Hsieh et al. 2026. [Lower-extremity biomechanical differences between self-selected in-place running and 180-bpm ultra-slow jogging in middle-aged adults](https://doi.org/10.1186/s13102-026-02126-5)。25 位中年人（平均 51 歲）原地跑：照自己的速度、跟著每分鐘 180 下的節拍各跑一次，順序固定。全文。
+- Zhang et al. 2026. [Effects of step frequency during slow jogging at a constant treadmill speed on energy expenditure and substrate metabolism in overweight university students](https://doi.org/10.1371/journal.pone.0363790)。32 位體重過重的大學生，跑步機時速 5 公里，三種步頻各跑 10 分鐘（隨機交叉）。全文。
+- Winter 2009. [Biomechanics and Motor Control of Human Movement (4th ed.)](https://doi.org/10.1002/9780470549148)〔書〕。生物力學教科書；各段長度占身高的比例是書裡引用 Drillis & Contini 1966 的圖，沒有讀原書。只讀到別人的整理。
+- Heinz et al. 2003. [Exploring Relationships in Body Dimensions](https://doi.org/10.1080/10691898.2003.11910711)。507 位常運動的成人（247 男、260 女）量了 21 個身體尺寸，整份資料附在論文後面。全文。

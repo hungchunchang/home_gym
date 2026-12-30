@@ -343,9 +343,11 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   }
   check('M1 the removed explanations are gone from the page code, and no page has a description paragraph under its title', st.src.length === 0 && Object.values(st.pages).every(a => a.length === 0), st);
   // 「排課表之前要知道的事」那一區每一行下面是日期（還沒存過是空的）、身體狀況那一行是「運動前自我檢查」（M14 樣品），不是說明句子
-  st = await ev(async () => { await __t.go('#/settings'); return { hints: [...document.querySelectorAll('.set-line .muted.small')].filter(x => !x.closest('#needs-card')).map(x => x.textContent),
+  // 「動作評分」每一項標準下面是它的出處（連到那一篇的連結；沒有文獻的寫「依動作定義」），也不是說明句子
+  st = await ev(async () => { await __t.go('#/settings'); const cite = x => !!x.closest('#form-card') && (x.textContent === '依動作定義' || (x.querySelectorAll('a').length > 0 && [...x.querySelectorAll('a')].every(a => /^https:\/\//.test(a.getAttribute('href'))) && x.textContent === [...x.querySelectorAll('.src-s > span')].map(e => e.textContent).join('')));
+    return { hints: [...document.querySelectorAll('.set-line .muted.small')].filter(x => !x.closest('#needs-card') && !cite(x)).map(x => x.textContent), cites: [...document.querySelectorAll('#form-card .set-line .muted.small')].filter(cite).length,
     needs: [...document.querySelectorAll('#needs-card .set-line .muted.small')].map(x => x.textContent).filter(t => !/^(\u00a0|\d+ 月 \d+ 日( 超過 3 個月)?|運動前自我檢查)$/.test(t)), lines: document.querySelectorAll('.set-line').length }; });
-  check('M2 settings: the rows keep their labels and controls, without a sentence under each (the planning-needs rows only show their date)', st.hints.length === 0 && st.needs.length === 0 && st.lines >= 5, st);
+  check('M2 settings: the rows keep their labels and controls, without a sentence under each (the planning-needs rows only show their date; the form-score rows only the paper each standard comes from)', st.hints.length === 0 && st.needs.length === 0 && st.cites >= 1 && st.lines >= 5, st);
 
   // ---------- N. 紀錄頁：今天（左邊球、右邊細節）、右邊固定高度、肌群 ----------
   await ev(async () => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/stats'); __go17('每日'); await __t.idle(400); });

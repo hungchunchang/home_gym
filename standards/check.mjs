@@ -9,12 +9,14 @@ const json = f => JSON.parse(readFileSync(dir + f, 'utf8'));
 export const BASIS = { measured: '研究量到的', review: '回顧文章的分類', protocol: '研究規定的做法', expert: '技術文章', definition: '動作的定義' };
 const CAN_SCORE = ['measured', 'review', 'protocol', 'definition'];
 export const READ = { full: '全文', abstract: '只讀摘要', secondary: '只讀到別人的整理' };
+/* 不是期刊論文的出處要標是哪一種（kind）；讀的是預印本、研討會論文，同一個研究後來有期刊版的，期刊版的 DOI 寫在 pub */
+export const KIND = { preprint: '預印本', conference: '研討會論文', thesis: '碩士論文', guide: '手冊', book: '書' };
 
 export function load() {
-  return { sources: json('sources.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
+  return { sources: json('sources.json'), extra: json('extra.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
 }
 
-export function problems({ sources, moves }) {
+export function problems({ sources, moves, extra = [] }) {
   const out = [], used = new Set(), seen = new Set();
   const refs = (at, list) => (list || []).forEach(r => {
     used.add(r.src);
@@ -25,6 +27,10 @@ export function problems({ sources, moves }) {
     if (!s.authors || !s.year || !s.title || !s.about) out.push(`出處 ${id}：authors、year、title、about 要寫齊`);
     if (!/^https:\/\//.test(s.url || '')) out.push(`出處 ${id}：url 要是 https`);
     if (!READ[s.read]) out.push(`出處 ${id}：read 要是 ${Object.keys(READ).join('、')}`);
+    if (s.kind != null && !KIND[s.kind]) out.push(`出處 ${id}：kind 要是 ${Object.keys(KIND).join('、')}`);
+    if (s.pub != null && !/^https:\/\/doi\.org\/10\./.test(s.pub)) out.push(`出處 ${id}：pub（期刊版）要是 https://doi.org/ 的連結`);
+    /* 連結要直接開那一篇：有 DOI 的寫 https://doi.org/…；期刊沒給 DOI 的連到 PubMed Central；兩種都不是的（手冊、碩士論文、研討會論文）要寫 kind，畫面上才會標出來 */
+    if (!/^https:\/\/doi\.org\/10\.\d{4,9}\/\S+$/.test(s.url || '') && !/^https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC\d+\/?$/.test(s.url || '') && !s.kind) out.push(`出處 ${id}：url 要是 https://doi.org/…（期刊沒給 DOI 的連到 PubMed Central）；不是期刊論文的要寫 kind`);
   }
   for (const m of moves) {
     const at = m.file;
@@ -51,6 +57,12 @@ export function problems({ sources, moves }) {
       }
       if (c.personal && (typeof model[c.personal.fn] !== 'function' || !c.personal.inputs || !c.personal.why)) out.push(`${w}：personal 的 fn 要在 model.mjs 裡，inputs、why 要寫`);
     }
+  }
+  /* extra.json：動作以外、畫面上也有寫出來的標準（超慢跑的步頻、用身高估身材），一樣要有出處 */
+  for (const e of extra) {
+    if (!e.id || !e.zh) out.push(`extra.json ${e.id || '?'}：id、zh 要寫`);
+    refs(`extra.json ${e.id}`, e.refs);
+    if (!(e.refs || []).length) out.push(`extra.json ${e.id}：沒有出處`);
   }
   for (const id of Object.keys(sources)) if (!used.has(id)) out.push(`出處 ${id}：沒有動作用到`);
   return out;
