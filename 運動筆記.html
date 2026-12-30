@@ -871,6 +871,7 @@ html[lang^="en"] .tr-last > span:first-child { margin-right: .5em; }
 .big-btn.two { flex-direction: column; gap: .1rem; }
 .bb-main { display: flex; align-items: center; gap: .6rem; }
 .bb-sub { max-width: 100%; font-size: .62em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-at { display: flex; } .bb-at > span { flex: none; white-space: pre; } .bb-at > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* 名稱太長先縮名稱，第幾組留著 */
 .nb { display: inline-block; }
 .tr-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1rem 1.2rem; }
 .fin-back { margin-bottom: .4rem; }
@@ -2385,6 +2386,7 @@ div.fam-card:has(.fam-main:hover) { border-color: var(--ink); }
 .cl-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .cl-it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .8rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); }
 .cl-add { padding-top: .6rem; border-top: 1px solid var(--line); }
+.fin-left { color: var(--ink); white-space: nowrap; }
 .logcard-body > .cl-add { padding-bottom: .7rem; }
 .cl-list:empty + .cl-add { border-top: 0; padding-top: 0; }
 .cl-nums { display: grid; grid-template-columns: repeat(3, auto); gap: .4rem .9rem; }
@@ -3486,7 +3488,7 @@ en: {
 "重量": "Weight",
 "只有教練可以幫學生記訓練": "Only a coach can log workouts for students",
 "還沒有可以用的課表": "No plan to use yet",
-"備註": "Caption",
+"備註": "Note",
 "不能選還沒到的日子": "You can't choose a day that hasn't come yet",
 "請至少勾一個動作": "Tick at least one exercise",
 "組數、下數要填": "Fill in the sets and reps",
@@ -4576,6 +4578,7 @@ en: {
 "上次（{date}）做了 {item}": "Last time ({date}): {item}",
 "{sessionTitle}｜全部動作": "{sessionTitle} | all exercises",
 "做了 ": "Did ",
+"，還有 {n} 組": ", {n} sets left",
 "跳過了": "Skipped",
 "還沒做：": "Not done yet: ",
 "跟著影片做 {planned} 分鐘": "Follow a video for {planned} min",
@@ -4665,6 +4668,7 @@ en: {
 "這個動作的文字筆記": "Text note for this exercise",
 "{name} 的文字筆記": "Text note for {name}",
 "計畫 ": "Planned ",
+"這個動作拿掉了": "Exercise removed",
 "這次錄的影片（{time}）": "Video recorded this time ({time})",
 "這次訓練的整體筆記": "Note for the whole workout",
 "整體筆記": "Overall note",
@@ -7036,6 +7040,7 @@ ja: {
 "上次（{date}）做了 {item}": "前回（{date}）：{item}",
 "{sessionTitle}｜全部動作": "{sessionTitle}｜すべての動作",
 "做了 ": "実施 ",
+"，還有 {n} 組": "、あと {n} セット",
 "跳過了": "スキップしました",
 "還沒做：": "まだ：",
 "跟著影片做 {planned} 分鐘": "動画に合わせて {planned} 分",
@@ -7125,6 +7130,7 @@ ja: {
 "這個動作的文字筆記": "この動作のテキストノート",
 "{name} 的文字筆記": "{name} のテキストノート",
 "計畫 ": "予定 ",
+"這個動作拿掉了": "この動作は外しました",
 "這次錄的影片（{time}）": "今回撮った動画（{time}）",
 "這次訓練的整體筆記": "このトレーニング全体のノート",
 "整體筆記": "全体のノート",
@@ -15066,6 +15072,8 @@ async function addBreath(date) {
 }
 /* 做了幾組；照課表還差幾組（沒有課表的沒有差） */
 const setsDid = items => sum(items.map(i => i.sets.filter(x => !x.warm).length));
+/* 做到一半的動作還差幾組：自己結束的、跳過的、還沒開始的都不算 */
+const setsLeft = i => i.done || i.skipped || i.phase === 'wrap' || i.actId || i.follow || !i.planned || !i.sets.length ? 0 : Math.max(0, (Number(i.planned.sets) || 0) - i.sets.filter(x => !x.warm).length);
 const setsShort = items => sum(items.map(i => i.actId || !i.planned || i.follow ? 0 : Math.max(0, (Number(i.planned.sets) || 0) - i.sets.filter(x => !x.warm).length)));
 async function endLog(log, endedAt) {
   for (const i of log.items) if (i.had) { if (i.phase === 'set') i.sets.push(i.had); delete i.had; }   // 做完一組、按了「回到上一步」就離開的：照退回去之前的算（goBack），不然那一組和錄的影片都不見
@@ -15679,7 +15687,7 @@ function aiMessages({ request, ref, withLogs, exList }) {
     const logs = logsByNewest().filter(l => logHasWork(l) && !l.backfilled).slice(0, 2).reverse();
     L.push('', $t('## 最近實際做的紀錄'));
     if (!logs.length) L.push($t('（還沒有用這個網頁記錄過實際做的組數）'));
-    for (const l of logs) { L.push(`- ${l.date} ${logTitle(l)}`); for (const it of l.items) L.push($t('  - {exerciseId} {name}：{2}實際 {it}{4}', { exerciseId: it.exerciseId, name: it.name, 2: it.planned ? $t('計畫 {planned}；', { planned: rxText(it.planned) }) : '', it: setsText(it), 4: it.note ? $t('；筆記：{0}', { 0: it.note.replace(/\s+/g, ' ') }) : '' })); }
+    for (const l of logs) { L.push(`- ${l.date} ${logTitle(l)}`); for (const it of l.items) L.push($t('  - {exerciseId} {name}：{2}實際 {it}{4}', { exerciseId: it.exerciseId, name: it.name, 2: it.planned && !it.extra ? $t('計畫 {planned}；', { planned: rxText(it.planned) }) : '', it: setsText(it), 4: it.note ? $t('；筆記：{0}', { 0: it.note.replace(/\s+/g, ' ') }) : '' })); }
   }
   const needs = needsDefaults(), prof = NEED_FIELDS.filter(([k]) => k !== 'freq' && k !== 'change' && str(needs[k]));
   if (prof.length) { L.push('', $t('## 運動的人和條件')); for (const [k, label] of prof) L.push($t('- {label}：{1}', { label, 1: str(needs[k]).replace(/\s*\n\s*/g, $t('；')) })); }
@@ -16410,8 +16418,7 @@ function openPastLog({ plan = null, se = null, date = null, onDone }) {
   const stus = myStudents(); let who = null;
   const stuLogs = () => { if (!who) return S.logs.values(); const x = cloud.cache.get(who); return x ? x.logs.values() : []; }, okText = () => logOkText(ok, [...rows, ...extra], !stus.length ? null : who ? $t('記給{name}', { name: personName(who) }) : $t('記給自己'));
   const whoF = whoField($t('誰的紀錄'), stus, u => { who = u; okText(); had.draw(); if (u) cloudPerson(u).then(() => { if (who === u) had.draw(); }).catch(e => console.error(e)); });
-  if (!plan) { const cur = currentPlan(); plan = cur && plans.includes(cur) ? cur : plans[0] || null; }
-  if (plan && !se) se = pickSe(plan);
+  if (plan && !se) se = pickSe(plan);   // 沒有指定課表的（那一天沒有排、或已經做完了）從空的開始。本來先放現在的課表、每一個都勾好：新手測試裡 8 位要補一個漏記的動作，6 位得一個一個拿掉，2 位沒拿掉，多記了沒做的
   let rows = [], busy = false;
   const extra = [];   // 自己加的動作
   const list = h('div', { class: 'cl-list', onchange: () => okText() }), segBox = h('div'), segField = F($t('哪一次訓練'), segBox);
@@ -18999,7 +19006,7 @@ function viewTrain(root, logId) {
       body: h('div', { class: 'stack' },
         h('div', { class: 'fin-list' }, free ? log.items.map(freeRow) : log.items.map((x, i) => h('div', { class: 'fin-row' },
           h('div', { class: 'grow' }, h('strong', null, `${i + 1}. ${x.name}`),
-            h('div', { class: 'muted small' }, x.sets.length ? $t('做了 ') + setsShow(x) : x.actId ? $t('做完了') : x.skipped ? $t('跳過了') : $t('還沒做：') + (x.follow ? $t('跟著影片做 {planned} 分鐘', { planned: followMin(x.planned) }) : rxShow(x.planned)))),
+            h('div', { class: 'muted small' }, x.sets.length ? [$t('做了 ') + setsShow(x), setsLeft(x) ? h('b', { class: 'fin-left' }, $t('，還有 {n} 組', { n: setsLeft(x) })) : null] : x.actId ? $t('做完了') : x.skipped ? $t('跳過了') : $t('還沒做：') + (x.follow ? $t('跟著影片做 {planned} 分鐘', { planned: followMin(x.planned) }) : rxShow(x.planned)))),
           i === log.cursor ? h('span', { class: 'badge blue' }, $t('現在在這裡')) : B('btn-line btn-sm', $t('換到這個動作'), () => { m.close(); goTo(i); }))),
           free ? null : h('div', { class: 'cl-add' }, B('btn-line', $t('＋ 加入動作'), () => { m.close(); addHere(); }))),
         free && cur().phase === 'rest'   // 直接開始的休息：要換動作的人常常先來這裡找（新手測試 8 位有 5 位），這裡也換得到
@@ -19216,7 +19223,7 @@ function viewTrain(root, logId) {
         h('div', { class: 'row' }, B('btn-line', $t('再多做一組'), () => { m.close(); startSet(); })));
     }
     const big = nxt >= 0
-      ? h('button', { class: 'big-btn two', type: 'button', onclick: goNext }, h('span', { class: 'bb-main' }, $t('下一個動作'), icon('right', 30, 3)), h('span', { class: 'bb-sub' }, log.items[nxt].name))
+      ? h('button', { class: 'big-btn two', type: 'button', onclick: goNext }, h('span', { class: 'bb-main' }, $t('下一個動作'), icon('right', 30, 3)), setsLeft(log.items[nxt]) ? h('span', { class: 'bb-sub bb-at' }, h('span', null, log.items[nxt].name), h('span', null, $t('{name}・第 {n} 組', { name: '', n: log.items[nxt].sets.length + 1 }))) : h('span', { class: 'bb-sub' }, log.items[nxt].name))
       : h('button', { class: 'big-btn', type: 'button', onclick: goNext }, $t('完成今天的訓練'), icon('right', 30, 3));
     /* 還有下一個動作：先休息（這個動作的組間休息），倒數完直接開始下一個動作的第一組；按大按鈕就不等了 */
     const resting = nxt >= 0 && it.restEndsAt > Date.now() && !log.items[nxt].follow;
@@ -19225,7 +19232,7 @@ function viewTrain(root, logId) {
       resting ? h('div', { class: 'wr-rest' }, h('span', null, $t('休息')), elRestNum, restAdj(it, -15), restAdj(it, 15), h('div', { class: 'rest-bar' }, elRestBar)) : null, formRow((it.sets[it.sets.length - 1] || {}).form), noteQuick(it, 'end'));
     /* 後面還有動作：「下一個動作」旁邊放一樣寬的「結束訓練」。新手測試裡做完兩組想收工的人，12 位有 6 位看到「做完了」就停在這一頁，紀錄一直是進行中 */
     const row = nxt >= 0 && !free ? h('div', { class: 'rs-row wr-two' }, big, h('button', { class: 'big-btn line', type: 'button', onclick: endNow, 'data-end': '' }, $t('結束訓練'))) : big;
-    const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, h('div', { class: 'tr-links' }, fixB));
+    const panel = h('div', { class: 'tr-panel rs-pin' }, top, row, h('div', { class: 'tr-links' }, it.extra ? B('btn-ghost', $t('再做一組'), startSet) : null, fixB));
     pinPanel(top, panel);
     let media;
     if (c) media = clipMedia(it, c);
@@ -19266,7 +19273,7 @@ function viewTrain(root, logId) {
       if (lastRemain != null && !over && left <= 5 && left !== lastBeep) { lastBeep = left; beep(880, 0.12); }
       if (lastRemain != null && lastRemain > 0 && over) { whistle(); restGo = true; }
       lastRemain = remain;
-      if (free) restGo = false;   // 直接開始：不知道接下來要做哪個，不自己開始
+      if (free || it.extra && it.phase === 'wrap') restGo = false;   // 直接開始、臨時加的：不知道接下來要不要再做一組，不自己開始
       if (restGo && !modalStack.length && !(document.activeElement && document.activeElement.matches('input, textarea, select'))) {
         restGo = false;
         if (it.phase === 'rest') startSet(true);
@@ -19384,7 +19391,8 @@ function viewTrain(root, logId) {
   }
   function endItemEarly() { const it = cur(); back.push(stepNow()); it.phase = 'wrap'; it.restEndsAt = null; it.endedAt = nowISO(); save(); drawItem(); }
   function nextIndex() {
-    const n = log.items.length;
+    const n = log.items.length, more = i => i < n && !log.items[i].done && !log.items[i].skipped;
+    if (cur().extra && !(log.cursor + 1 < n && log.items[log.cursor + 1].extra && more(log.cursor + 1))) { let b = log.cursor; while (b > 0 && log.items[b].extra) b--; if (!log.items[b].extra && more(b)) return b; }   // 臨時加的（addHere）做完了：先回去做到一半的那一個，它就在前面。本來接著往下走，新手測試裡 8 位有 4 位漏掉深蹲的第 2 組就結束了
     for (let k = 1; k < n; k++) { const i = (log.cursor + k) % n, x = log.items[i]; if (!x.done && !x.skipped) return i; }
     return -1;
   }
@@ -19405,7 +19413,7 @@ function viewTrain(root, logId) {
     openExercisePicker(exs => {
       if (gone || log.status !== 'active') return;
       const open = x => !x.done && !x.skipped && !x.sets.length, have = exs.map(e => log.items.find(x => x.exerciseId === e.id && open(x))), st = stepNow();   // 今天本來就有、還沒做的：換到那一個就好，不要多一個一樣的
-      const add = exs.filter((e, k) => !have[k]).map(e => ({ ...newLogItem({ ...defaultRx(e.id), exerciseId: e.id }), extra: true }));
+      const add = exs.filter((e, k) => !have[k]).map(e => ({ ...newLogItem({ ...defaultRx(e.id), exerciseId: e.id, sets: 1 }), extra: true }));   // 想做幾組不知道：先一組，做完了可以「再做一組」。本來帶平常的 2 組，只想做一組的人又多做了一組
       log.items.splice(log.cursor + 1, 0, ...add);
       const to = add[0] || have.find(Boolean);
       if (cur().phase === 'set') { save(); if (add.length) toast($t('已加入「{names}」，做完這一組就可以換過去', { names: add.map(x => x.name).join($t('、')) })); else goTo(log.items.indexOf(to)); return; }
@@ -19655,6 +19663,7 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
       log.status === 'active' ? h('span', { class: 'badge warn' }, $t('還沒做完')) : null,
       only ? null : h('span', { class: 'muted small nowrap lc-tog', 'aria-hidden': 'true' }, isOpen ? $t('▲ 收起') : $t('▼ 展開')));
   }
+  const emptied = new Set();   // 這次打開以後，每一組都刪光的動作
   /* 漏記的動作直接加在這一筆：先帶平常的組數和下數，再自己改。新手測試裡有人打開「修改」找可以加動作的地方，找不到，只好另外再記一筆 */
   const addItems = () => openExercisePicker(async exs => {
     const at = log.endedAt || log.startedAt, bare = !log.planId || log.free;
@@ -19673,12 +19682,17 @@ function LogCard(log, { open = false, only = false, day = false, onChange = () =
       const note = h('textarea', { class: 'input', rows: it.note ? 2 : 1, style: 'min-height:2.8rem', placeholder: $t('這個動作的文字筆記'), 'aria-label': $t('{name} 的文字筆記', { name: it.name }), onchange: () => { it.note = note.value.trim(); persist('logs', log); saved.show(); } });
       note.value = it.note || '';
       const vids = (it.videoIds || []).filter(id => S.videos.has(id)), saved = savedMark(true);   // 在「加一組」右邊、留著不收：新手測試裡有人改完一直往下找存檔的按鈕
+      const ed = it.sets.length ? SetsEditor(it, { allowDelete: true, allowAdd: true, line: true, tail: saved.el, onChange: () => {
+        if (it.sets.length && !log.items.includes(it)) log.items.splice(Math.min(n, log.items.length), 0, it);   // 已經收好、整個動作拿掉了才按「復原」
+        if (!card.isConnected) { S.logs.set(log.id, log); persist('logs', log); onLate(); return; }   // 這一格已經收起來了才按「復原」：放回去，後面那一頁重畫
+        persist('logs', log); saved.show(); drawHead(); onChange();
+        if (!it.sets.length) emptied.add(it);
+        if (!it.sets.length || !ed.isConnected) draw();   // 每一組都刪光了：換成寫著「這個動作拿掉了」「沒有做」的那一行；復原的時候那一行再換回來
+      } }) : null;
       addKids(b, h('div', { class: 'log-item', 'data-at': `${log.id}|${n}` },
         h('div', { class: 'row' }, it.unnamed || it.sets.length ? renameBtn(log, it, () => { draw(); onChange(); }) : h('b', { class: 'lc-nm' }, it.name),
-          it.planned ? h('span', { class: 'muted small' }, $t('計畫 ') + rxShow(it.planned)) : null, !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? $t('跳過') : $t('沒有做')) : null),
-        it.sets.length ? SetsEditor(it, { allowDelete: true, allowAdd: true, line: true, tail: saved.el, onChange: () => {
-          if (!card.isConnected) { S.logs.set(log.id, log); persist('logs', log); onLate(); return; }   // 這一格已經收起來了才按「復原」：放回去，後面那一頁重畫
-          persist('logs', log); saved.show(); drawHead(); onChange(); } }) : null,
+          it.planned && !it.extra ? h('span', { class: 'muted small' }, $t('計畫 ') + rxShow(it.planned)) : null, !it.sets.length ? h('span', { class: 'badge gray' }, it.skipped ? $t('跳過') : emptied.has(it) && (it.extra || !log.planId || log.free) ? $t('這個動作拿掉了') : $t('沒有做')) : null),
+        ed,
         vids.length ? h('div', { class: 'row' }, vids.map(id => B('btn-soft btn-sm', $t('這次錄的影片（{time}）', { time: fmtTime(S.videos.get(id).recordedAt) }), () => openVideoModal(id, () => { draw(); onChange(); })))) : null,
         it.sets.length ? note : null));
     }
@@ -20245,6 +20259,7 @@ function viewStats(root) {
      「改好了」「收起修改」走的也是同一步：回到剛才按「修改」的地方（那一塊的數字已經是改過的）；從訓練計劃那一天過來的，就是那一天 */
   const openEdit = (at, patch = null) => { if (!st.detail) { navStep(); Object.assign(st, { step: navIdx, back: false }); } Object.assign(st, { detail: true, showEdit: at }, patch); draw(); };
   let going = false;   // 正在走回去：這時候又按了一次的不算，不然會多走一步
+  const shutEdit = async logs => { for (const l of logs) if (S.logs.has(l.id)) await dropBare(l); editDone(); };   // 收起修改：每一組都刪光的動作一樣收好（跟「改好了」一樣）
   const editDone = () => {
     if (going) return;
     if (navIdx > 0 && (st.back || st.step === navIdx)) { going = true; setTimeout(() => { going = false; }, 1000); history.back(); return; }
@@ -20443,7 +20458,7 @@ function viewStats(root) {
     const nav = dayNav(date);
     fill();
     addKids(body, split([h('div', { class: 'rday-box' }, nav), head, pic, h('div', { class: 'rlinks' },
-      !ro && logs.length ? more(st.detail ? $t('收起修改') : editDayText(date), () => { if (st.detail) editDone(); else openEdit(seen || true); }) : null,
+      !ro && logs.length ? more(st.detail ? $t('收起修改') : editDayText(date), () => { if (st.detail) shutEdit(logs); else openEdit(seen || true); }) : null,
       !ro && !work.length && isToday ? h('a', { class: 'rlink', href: '#/' }, $t('回到訓練計劃開始訓練')) : null,
       !ro && dayPlanItems(date).items.length ? more($t('存成課表'), () => openSaveDayPlan(date)) : null,
       none && before ? more($t('上一次運動：{date}', { date: fmtDate(before) }), () => setDay(before)) : null,
@@ -20599,7 +20614,7 @@ function viewStats(root) {
     drawSum();
     const kids = [h('div', { class: 'rpanel-top' }, h('div', { class: 'rbig-eye' }, dayText), sumTop),
       h('div', { class: 'rpanel-scroll' }, sumBox,
-        h('div', { class: 'rlinks' }, more($t('到每日看這一天'), () => dive({ tab: 'today', day: date, pick: 0 })), ro || !dayLogs().length ? null : more(st.detail ? $t('收起修改') : editDayText(date), () => { if (st.detail) editDone(); else openEdit(true); })),
+        h('div', { class: 'rlinks' }, more($t('到每日看這一天'), () => dive({ tab: 'today', day: date, pick: 0 })), ro || !dayLogs().length ? null : more(st.detail ? $t('收起修改') : editDayText(date), () => { if (st.detail) shutEdit(dayLogs()); else openEdit(true); })),
         !ro && st.detail ? editCards(dayLogs(), st.wopen && st.wopen.date === date ? st.wopen.id : null, drawSum) : null)];
     const aside = h('aside', { class: 'rpanel', 'aria-label': $t('{date}做了什麼', { date: fmtMD(d) }) }, kids);
     return aside;

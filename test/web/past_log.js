@@ -51,6 +51,10 @@ const HELP = () => {
   check('P4 the unticked exercise is kept as not done, the added one comes last; the plan itself is not changed', L.items[1].sets.length === 0 && L.items[1].skipped && !L.items[1].done && r.last === r.name && L.items[L.items.length - 1].name === r.name && L.items.length === D.items.length + 1 && !r.noPlan, { L, name: r.name });
   check('P5 back on that day it is ticked as done, and 新增紀錄 moves to the links below', r.tick && r.title === D.s1 && r.head.btns.join() === '再做一次' && r.head.foot.includes('新增紀錄'), r.head);
 
+  /* 新手測試第四十六輪：昨天沒有排課表，打開來課表的動作都勾好了，8 位有 2 位沒拿掉，多記了沒做的 */
+  r = await ev(async D => { await __home(D.rest); const a = await __open('新增紀錄'), m = __t.modal(), sel = m.querySelector('select'); sel.value = D.id; sel.dispatchEvent(new Event('change')); await __t.frames(2); const b = __form(); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return { a, b }; }, D);
+  check('P2d a day without a planned session starts empty ("不照課表"); a plan can still be chosen there', r.a.date === D.rest && r.a.sel === '不照課表' && !r.a.names.length && r.a.ok === '記下來' && r.b.sel === D.title && r.b.names.length > 1, r);
+
   // ---------- 3 檢查 ----------
   r = await ev(async D => {
     const out = {}; await __home(D.y); __toasts.length = 0; await __open('新增紀錄'); const m = __t.modal(), sel = m.querySelector('select');

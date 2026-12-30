@@ -962,7 +962,7 @@
  "找不到聲音檔": "Can't find the audio file",
  "找不到影片檔": "Can't find the video file",
  "_聲音": "_voice",
- "備註": "Caption",
+ "備註": "Note",
  "例如：教練說的重點": "For example: what the coach pointed out",
  "例如：教練在場": "For example: coach was there",
  "備註｜{name}": "Caption | {name}",
@@ -2456,5 +2456,7 @@
  "{date} 已經排了「{title}」，會換掉": "{date} already has “{title}”; it will be replaced",
  "「{title}」會換掉": "“{title}” will be replaced",
  "已加入「{names}」，做完這一組就可以換過去": "Added \"{names}\". Finish this set, then you can go to it",
- "已加入「{names}」": "Added \"{names}\""
+ "已加入「{names}」": "Added \"{names}\"",
+ "，還有 {n} 組": ", {n} sets left",
+ "這個動作拿掉了": "Exercise removed"
 }

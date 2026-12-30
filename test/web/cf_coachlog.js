@@ -122,17 +122,18 @@ const HELP = () => {
     window.__foot = () => [...__t.modal().querySelectorAll('.modal-foot button')].map(b => b.textContent);
     window.__pick = async n => { [...__t.modal().querySelectorAll('.who-f .rwho-b')].find(b => b.textContent === n).click(); await __t.sleep(50); };
     window.__add = async () => { statsState.who = null; await __t.go('#/'); await __t.quiet(); await __t.click('新增紀錄'); await __t.until(() => __t.modal() && __t.modal().querySelector('.cl-list')); await __t.frames(2); return __t.modal(); };
+    window.__plan = m => { const s = m.querySelector('select'); s.value = s.options[0].value; s.dispatchEvent(new Event('change')); };   // 那一天沒有排課表的，打開來是「不照課表」：自己選課表
     window.__date = (m, d) => { const i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); };
   });
   r = await C.ev(async () => {
-    const m = await __add(), had = m.querySelector('.cl-had'), o = { label: m.querySelector('.who-f label').textContent, who: __who(), foot: __foot(), had: had.hidden };
+    const m = await __add(), had = m.querySelector('.cl-had'), o = { label: m.querySelector('.who-f label').textContent, who: __who(), empty: __foot()[1], had: had.hidden }; __plan(m); o.foot = __foot();
     await __pick('小美'); await __t.until(() => !had.hidden, 8000); Object.assign(o, { who2: __who(), foot2: __foot(), had2: had.textContent });
     const bs = [...m.querySelectorAll('.modal-foot button')].map(b => b.getBoundingClientRect()); o.eq = Math.abs(bs[0].width - bs[1].width) < 1;
     await __pick('我自己'); Object.assign(o, { foot3: __foot()[1], had3: had.hidden }); m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return o; });
   check('CL14 新增紀錄 on the coach\'s own page first asks whose record: 我自己 (chosen) or one of the students; the button says for whom, and what is already recorded that day is that person\'s',
-    r.label === '誰的紀錄' && r.who.join('|') === '我自己*|小美|阿寶' && r.foot.join('|') === '取消|記給自己（3 個動作）' && r.had && r.who2.join('|') === '我自己|小美*|阿寶' && r.foot2[1] === '記給小美（3 個動作）' && r.had2 === '這一天已經記了：椅子深蹲 1 組' && r.eq && r.foot3 === '記給自己（3 個動作）' && r.had3, r);
+    r.label === '誰的紀錄' && r.who.join('|') === '我自己*|小美|阿寶' && r.empty === '記給自己' && r.foot.join('|') === '取消|記給自己（3 個動作）' && r.had && r.who2.join('|') === '我自己|小美*|阿寶' && r.foot2[1] === '記給小美（3 個動作）' && r.had2 === '這一天已經記了：椅子深蹲 1 組' && r.eq && r.foot3 === '記給自己（3 個動作）' && r.had3, r);
   r = await C.ev(async d => {
-    const n = S.logs.size, m = await __add(); await __pick('小美'); await __t.sleep(400); __date(m, d); await __t.click(__foot()[1], m); await __t.sleep(200); const o = { dup: __toasts[__toasts.length - 1], open: __t.modal() === m };
+    const n = S.logs.size, m = await __add(); __plan(m); await __pick('小美'); await __t.sleep(400); __date(m, d); await __t.click(__foot()[1], m); await __t.sleep(200); const o = { dup: __toasts[__toasts.length - 1], open: __t.modal() === m };
     const d2 = ymd(addDays(parseYmd(d), -1)); __date(m, d2); [...m.querySelectorAll('.cl-it')].slice(1).forEach(x => x.querySelector('.cl-nm input').click()); o.ok = __foot()[1]; await __t.click(o.ok, m); await __t.until(() => !__t.modal(), 15000); await __t.until(() => location.hash === '#/stats' && document.querySelector('#main .rdone-it'), 8000); await __t.quiet();
     Object.assign(o, { toast: __toasts[__toasts.length - 1], own: S.logs.size - n, who: statsState.who, day: statsState.day === d2, head: __head(), balls: [...document.querySelectorAll('#main .rdone-it')].map(b => b.innerText.replace(/\s+/g, ' ').trim()) });
     history.back(); await __t.until(() => location.hash === '#/' || !location.hash, 5000); o.back = location.hash; return o; }, DAY);
