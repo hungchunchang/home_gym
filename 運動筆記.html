@@ -1101,6 +1101,7 @@ body.rest-mode .rs-tog.on { background: var(--danger-soft); }
 .fr-out { text-align: center; }
 .fr-stop > .btn { flex: 1 1 0; min-width: 0; padding-inline: .6rem; text-wrap: balance; }   /* 手機上「結束這次訓練」本來會斷成「結束這次訓／練」 */
 .fr-stop > .btn:lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }   /* 放不下一行的在逗號後面斷：「先離開，／等一下繼續」 */
+@media (max-width: 400px) { .fr-stop > .btn-lg:not(:lang(zh)) { font-size: 1rem; } }   /* 英文、日文字長：窄的手機上小一點，兩行放得下 */
 .fr-name { display: flex; align-items: center; gap: .5rem; min-width: 0; text-align: left; }
 .fr-name b { font-size: 1.5rem; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
 .fr-edit { flex: 0 0 auto; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -2214,7 +2215,7 @@ body.modal-open { overflow: hidden; }
 .modal-x { border: 0; background: var(--page); width: 2.6rem; height: 2.6rem; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: 0 0 auto; }
 .modal-body { padding: .4rem 1.25rem 1.1rem; overflow-y: auto; }
 .modal-foot { display: flex; justify-content: flex-end; gap: .7rem; flex-wrap: wrap; padding: .8rem 1.25rem 1.1rem; border-top: 1px solid var(--line); }
-.modal-foot > .btn { text-wrap: balance; }   /* 放不下一行的時候兩行差不多長，不要只掉一個字 */
+.modal-foot:not(.eqf) > .btn { text-wrap: balance; }   /* 放不下一行的時候兩行差不多長，不要只掉一個字。.eqf 的不能加：text-wrap 會蓋掉 nowrap，eqFit 就量不出放不下 */
 .modal-msg { font-size: 1.05rem; white-space: pre-line; }
 #toast-root { position: fixed; left: 0; right: 0; bottom: 1.5rem; z-index: 90; display: flex; flex-direction: column; gap: .5rem; align-items: center; pointer-events: none; }
 .toast { background: #191919; color: #fff; padding: .7rem 1.2rem; border-radius: .8rem; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: opacity .35s, transform .35s; max-width: 90vw; }
