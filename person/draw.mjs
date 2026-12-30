@@ -181,12 +181,13 @@ export function sitting(b, who = 'f', m = null) {
   const r = side({ ankle: [2, 0], knee: kn, hip: hp, shoulder: sh, hand: hd, elbow: bend(sh, hd, b.upper, b.fore, -1) }, b, who, { look: -8, m, wear: TANK }), C = '#7a4324';
   return { s: rect(hp[0] - 20, hp[1] - 15, 44, 6.4, 3, C) + rect(hp[0] - 15, -3.4, 5, hp[1] - 8, 2, C) + rect(hp[0] + 14, -3.4, 5, hp[1] - 8, 2, C) + r.far + r.near + r.neck + r.torso + r.head + r.arm, box: [hp[0] - 24, -4, 30, r.hc[1] + 16] };
 }
-export const standing = (b, who = 'f', m = null) => ({ s: front(b, who, { m, wear: TANK }), box: [-36, -4, 36, b.shank + b.thigh + b.trunk + 34] });
+export const standing = (b, who = 'f', m = null, look = null) => ({ s: front(b, who, { m, wear: look ? { ...WHO[who], ...look, ...TANK } : TANK }),   // look：別人的衣服（朋友、夥伴），不給就是自己現在穿的
+  box: [-36, -4, 36, b.shank + b.thigh + b.trunk + 34] });
 
 /* ---------- 房間 ----------
    牆和地板是網頁的底色（可以一直往左右延長），這裡畫裡面的東西。390 × 230，地板從 172 開始，人站在 y = 212 */
 export const ROOM = { w: 390, h: 230, floor: 172, foot: 212 };
-export function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC = '', shade = '', plant: plantK = '' } = {}) {   // rug、shade：地墊和燈罩的顏色；plant：'big' 大盆栽、'cactus' 仙人掌（商店買的）
+export function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC = '', shade = '', plant: plantK = '', buddy = null } = {}) {   // buddy：一起練的夥伴（standing() 畫的），站在左邊   // rug、shade：地墊和燈罩的顏色；plant：'big' 大盆栽、'cactus' 仙人掌（商店買的）
   const sky = night ? '#141d42' : '#8ec5f0', w = 5;
   const win = rect(292, 18, 88, 74, 8, '#fff') + rect(299, 25, 74, 60, 2, sky)
     + (night ? '<circle cx="320" cy="50" r="12" fill="#ffe9a8"></circle><circle cx="314.5" cy="46" r="10.5" fill="#141d42"></circle><circle cx="358" cy="42" r="1.8" fill="#ffe9a8"></circle><circle cx="350" cy="68" r="1.5" fill="#ffe9a8"></circle>'
@@ -200,7 +201,8 @@ export function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC 
   const lampS = `<g class="lamp">${light}<path d="M${L} 188v-62" stroke="#7a4324" stroke-width="5"></path><path d="M${L - 17} 126l9 -34h16l9 34z" fill="${shade || '#ffd98a'}"></path>${rect(L - 15, 184, 30, 6, 3, '#7a4324')}</g>`;
   const bx = fig.box, mid = (bx[0] + bx[2]) / 2, K = Math.min(k, 226 / (bx[2] - bx[0]), 192 / (bx[3] + 2));
   const rug = `<ellipse cx="${x}" cy="211" rx="${f(Math.min(128, Math.max(86, (bx[2] - bx[0]) * K * .62)))}" ry="15" fill="${rugC || (night ? '#4f5fae' : '#2f62cf')}"></ellipse>`;
-  return `${win}${plant}${lampS}${rug}<g transform="translate(${f(x - mid * K)} ${ROOM.foot}) scale(${f(K)} ${f(-K)})">${fig.s}</g>`;
+  const bud = buddy ? `<g class="room-buddy" transform="translate(${f(x - 92)} ${ROOM.foot - 4}) scale(${f(Math.min(K, 118 / (buddy.box[3] + 2)) * .94)} ${f(-Math.min(K, 118 / (buddy.box[3] + 2)) * .94)})">${buddy.s}</g>` : '';
+  return `${win}${plant}${lampS}${rug}${bud}<g transform="translate(${f(x - mid * K)} ${ROOM.foot}) scale(${f(K)} ${f(-K)})">${fig.s}</g>`;
 }
 /* 頭像：正面的頭和肩膀 */
 export const face = (b, who = 'f') => ({ s: front(b, who, { wear: TANK }), y: b.shank + b.thigh + b.trunk + 18 });
