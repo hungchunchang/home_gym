@@ -3254,6 +3254,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .shop-it > .btn, .shop-it > .badge { min-height: 2.2rem; } .shop-it > .btn { width: 100%; }
 .shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; }
 .home-chips { display: flex; gap: .4rem; pointer-events: none; } .home-chips > * { pointer-events: auto; }
+.me-dots { display: flex; gap: .5rem; flex-wrap: wrap; } .me-dot { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--c); cursor: pointer; padding: 0; } .me-dot.on { outline: 3px solid var(--primary); outline-offset: 2px; }
 .fam-show { display: flex; align-items: flex-end; gap: .8rem; } .fam-fig { display: flex; align-items: flex-end; gap: .2rem; flex: none; } .fam-fig > svg:first-child { height: 5.4rem; width: auto; }
 .fam-lv { display: flex; flex-wrap: wrap; gap: .3rem; } .fam-streak { display: flex; align-items: center; gap: .35rem; }
 @media (max-width: 700px) { .home-sky > .home-chips.tri { flex-direction: column; align-items: flex-start; gap: .25rem; } }   /* 手機：夥伴站在旁邊的時候，三個小數字直排，不要蓋到夥伴的頭 */
@@ -5479,6 +5480,21 @@ en: {
 "男生": "Man",
 "出生年（西元）": "Birth year",
 "人物": "Character",
+"膚色": "Skin",
+"膚色 1": "Skin 1",
+"膚色 2": "Skin 2",
+"膚色 3": "Skin 3",
+"膚色 4": "Skin 4",
+"膚色 5": "Skin 5",
+"髮型": "Hairstyle",
+"包頭": "Bun",
+"短髮": "Short",
+"髮色": "Hair colour",
+"黑色": "Black",
+"深棕色": "Dark brown",
+"淺棕色": "Light brown",
+"紅棕色": "Auburn",
+"灰色": "Gray",
 "出生年的數字不對": "That birth year doesn't look right",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{n} weeks without training: {part} has slipped a little. It comes back fast.",
 "再 {n} {unit}，{part}到第 {k} 級": "{n} {unit} more to level {k}: {part}",
@@ -8058,6 +8074,21 @@ ja: {
 "男生": "男性",
 "出生年（西元）": "生まれた年（西暦）",
 "人物": "キャラクター",
+"膚色": "肌の色",
+"膚色 1": "肌の色 1",
+"膚色 2": "肌の色 2",
+"膚色 3": "肌の色 3",
+"膚色 4": "肌の色 4",
+"膚色 5": "肌の色 5",
+"髮型": "髪型",
+"包頭": "おだんご",
+"短髮": "ショート",
+"髮色": "髪の色",
+"黑色": "黒",
+"深棕色": "こげ茶",
+"淺棕色": "明るい茶",
+"紅棕色": "赤茶",
+"灰色": "グレー",
 "出生年的數字不對": "生まれた年の数字が正しくありません",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{part}を{n}週間休んで、少し落ちました。再開すればすぐ戻ります。",
 "再 {n} {unit}，{part}到第 {k} 級": "あと{n} {unit}で{part}がレベル{k}",
@@ -10689,7 +10720,7 @@ const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets',
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -18197,14 +18228,15 @@ function tube(pts) {
 }
 const line = (d, c, o, w = 1.3) => o > .02 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${f(Math.min(1, o))}"></path>` : '';
 const fist = (c, r, fill, x = '') => circ(c, r, fill, x);
+const bunOf = (who, w) => (w.do || (who === 'f' ? 'bun' : 'short')) === 'bun';   // 髮型：包頭或短髮；沒選就照人物原本的（女包頭、男短髮）
 /* 頭（側面）：u 往頭頂、fr 往臉的方向 */
 function head(c, u, fr, who, w, R = 10.2) {
   const band = () => w.band ? `<path d="M${q(4.6, 8.7)}C${q(5, 3)} ${q(3.4, -5)} ${q(1.4, -10)}" fill="none" stroke="${w.band}" stroke-width="${f(R * .3)}"></path>` : '';
   const q = (a, b) => P(at(c, u, a * R / 10, fr, b * R / 10)), r = v => f(v * R / 10);
   let s = '';
-  if (who === 'f') s += circ(at(c, u, (fr[1] > .5 ? 13 : 9.4) * R / 10, fr, (fr[1] > .5 ? -1 : -9.6) * R / 10), R * .5, w.hair);
+  if (bunOf(who, w)) s += circ(at(c, u, (fr[1] > .5 ? 13 : 9.4) * R / 10, fr, (fr[1] > .5 ? -1 : -9.6) * R / 10), R * .5, w.hair);
   s += path(`M${q(9.6, 0)}C${q(9.6, 6)} ${q(6, 8.6)} ${q(2.6, 8.8)}C${q(1.4, 9)} ${q(-.6, 10.8)} ${q(-1.6, 10.6)}C${q(-2.6, 10.4)} ${q(-2.6, 9)} ${q(-3.6, 8.8)}C${q(-6, 8.6)} ${q(-8.6, 8.2)} ${q(-9.4, 5.2)}C${q(-10, 2)} ${q(-9, -4)} ${q(-6, -7.6)}C${q(-2, -11)} ${q(9.6, -10)} ${q(9.6, 0)}Z`, w.skin);
-  s += who === 'f'
+  s += bunOf(who, w)
     ? path(`M${q(3.6, 8.6)}C${q(12, 8)} ${q(13.4, -3)} ${q(9, -8)}C${q(5, -12)} ${q(-4, -11.4)} ${q(-6.4, -7)}C${q(-3, -7)} ${q(-1, -5)} ${q(0, -2.6)}C${q(4, -2.4)} ${q(5.6, 3)} ${q(3.6, 8.6)}Z`, w.hair)
     : path(`M${q(4.8, 9.2)}C${q(11, 10.4)} ${q(13.6, 1)} ${q(11, -5)}C${q(8, -11.6)} ${q(-1, -12)} ${q(-4.4, -8.6)}C${q(-3, -6)} ${q(-1, -4.6)} ${q(-.6, -2.4)}L${q(2.6, -1.6)}C${q(3, 1)} ${q(4, 3)} ${q(6, 4)}C${q(6.4, 6)} ${q(5.6, 8)} ${q(4.8, 9.2)}Z`, w.hair);
   s += circ(at(c, u, -1.4 * R / 10, fr, -3 * R / 10), R * .2, w.skin2) + circ(at(c, u, .3 * R / 10, fr, 5.6 * R / 10), R * .1, '#2a1b16');
@@ -18213,10 +18245,10 @@ function head(c, u, fr, who, w, R = 10.2) {
 }
 function headFront(c, who, w, R = 10.2, flip = 1) {
   const q = (a, b) => `${f(c[0] + b * R / 10)} ${f(c[1] + a * flip * R / 10)}`; let s = '';
-  if (who === 'f') s += circ([c[0], c[1] + 11.5 * flip * R / 10], R * .46, w.hair) + path(`M${q(4, -10.4)}C${q(14, -9)} ${q(14, 9)} ${q(4, 10.4)}L${q(-3, 9.6)}L${q(-3, -9.6)}Z`, w.hair);
+  if (bunOf(who, w)) s += circ([c[0], c[1] + 11.5 * flip * R / 10], R * .46, w.hair) + path(`M${q(4, -10.4)}C${q(14, -9)} ${q(14, 9)} ${q(4, 10.4)}L${q(-3, 9.6)}L${q(-3, -9.6)}Z`, w.hair);
   s += circ([c[0] - R * .92, c[1] - 1 * flip], R * .18, w.skin2) + circ([c[0] + R * .92, c[1] - 1 * flip], R * .18, w.skin2);
   s += path(`M${q(8, 0)}C${q(8, 12)} ${q(-10.6, 10)} ${q(-10.6, 0)}C${q(-10.6, -10)} ${q(8, -12)} ${q(8, 0)}Z`, w.skin);
-  s += who === 'f' ? path(`M${q(1, -9.2)}C${q(12, -11)} ${q(13, 11)} ${q(1, 9.2)}C${q(5, 6)} ${q(6, 0)} ${q(7, -3)}C${q(5, -6)} ${q(4, -8)} ${q(1, -9.2)}Z`, w.hair) : path(`M${q(1.6, -9.6)}C${q(14.6, -12)} ${q(14.6, 12)} ${q(1.6, 9.6)}C${q(4, 8)} ${q(5, 6)} ${q(5, 4)}C${q(6.4, 0)} ${q(5, -4)} ${q(5.4, -7)}C${q(4, -8)} ${q(3, -9)} ${q(1.6, -9.6)}Z`, w.hair);
+  s += bunOf(who, w) ? path(`M${q(1, -9.2)}C${q(12, -11)} ${q(13, 11)} ${q(1, 9.2)}C${q(5, 6)} ${q(6, 0)} ${q(7, -3)}C${q(5, -6)} ${q(4, -8)} ${q(1, -9.2)}Z`, w.hair) : path(`M${q(1.6, -9.6)}C${q(14.6, -12)} ${q(14.6, 12)} ${q(1.6, 9.6)}C${q(4, 8)} ${q(5, 6)} ${q(5, 4)}C${q(6.4, 0)} ${q(5, -4)} ${q(5.4, -7)}C${q(4, -8)} ${q(3, -9)} ${q(1.6, -9.6)}Z`, w.hair);
   s += circ([c[0] - R * .36, c[1] - .6 * flip], R * .1, '#2a1b16') + circ([c[0] + R * .36, c[1] - .6 * flip], R * .1, '#2a1b16') + `<path d="M${q(-5.4, -2)}Q${q(-7, 0)} ${q(-5.4, 2)}" stroke="#8a4a34" stroke-width="${f(R * .09)}" fill="none" stroke-linecap="round"></path>`;
   return s + (w.band ? `<path d="M${q(3.6, -9.9)}Q${q(6.4, 0)} ${q(3.6, 9.9)}" fill="none" stroke="${w.band}" stroke-width="${f(R * .3)}"></path>` : '');
 }
@@ -18670,12 +18702,12 @@ const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim
 const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
 const petNameBox = x => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12 }); el.addEventListener('change', () => { el.value = petName(x, el.value); }); return el; };
 /* 朋友看得到的樣子（使用者 12-30：「人物外觀肌力和寵物等都應該要是最基本可以看得到的」）：寫在自己的簡介 users/{uid} 的 show；讀別人的要先整理（showOf） */
-const showMine = () => { const st = myStr(), m = myM(), w = petWith(); return { who: who(), m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round((m[k] || 0) * 100) / 100])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, st[k].level])), use: Object.values(S.shop.use), pet: w ? { kind: w.kind, coat: w.coat, name: w.name } : null }; };
+const showMine = () => { const st = myStr(), m = myM(), w = petWith(); return { who: who(), m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round((m[k] || 0) * 100) / 100])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, st[k].level])), use: Object.values(S.shop.use), skin: S.settings.skin || null, hair: S.settings.hair || null, hairdo: S.settings.hairdo || null, pet: w ? { kind: w.kind, coat: w.coat, name: w.name } : null }; };
 function showOf(p) {
   const v = p && p.show; if (!v || typeof v !== 'object') return null;
   const num = (x, lo, hi) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : lo), pet = v.pet && typeof v.pet === 'object' && PET_ZH[v.pet.kind] && PET_ZH[v.pet.kind][v.pet.coat] ? { kind: v.pet.kind, coat: v.pet.coat, name: [...String(v.pet.name || '')].slice(0, 12).join('') } : null;
   return { who: v.who === 'm' ? 'm' : 'f', m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, num(v.m && v.m[k], 0, 1)])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round(num(v.lv && v.lv[k], 1, 5))])),
-    look: Object.assign({}, ...(Array.isArray(v.use) ? v.use : []).slice(0, 12).map(id => (SHOP_BY.has(id) && SHOP_BY.get(id).look) || {})), pet };
+    look: Object.assign(bodyLook(v), ...(Array.isArray(v.use) ? v.use : []).slice(0, 12).map(id => (SHOP_BY.has(id) && SHOP_BY.get(id).look) || {})), pet };
 }
 const showFig = v => PERSON.standing(STD.GENERAL, v.who, v.m, v.look);
 function showStrip(p) {
@@ -18759,12 +18791,17 @@ function shopOf(v) {
 }
 const shopSave = p => { cloud.profiled = false; S.shop = shopOf(p); shopApply(); return DB.put('kv', S.shop, 'shop').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
 const coinsNow = () => Math.max(0, S.shop.earned - S.shop.spent - sum(S.shop.own.map(id => SHOP_BY.get(id).price)));
-function shopApply() { PERSON.setLook(Object.assign({}, ...Object.values(S.shop.use).map(id => SHOP_BY.get(id).look || {}))); }
+/* 自己調的外型（使用者 12-30：「乾脆角色外型可以自訂」「膚色髮型」）：膚色、髮色、髮型，存在設定裡（skin、hair、hairdo），跟著帳號；沒選就照人物原本的 */
+const SKINS = { s1: ['#f8d9c2', '#e0b497'], s2: ['#eeb08b', '#d08e69'], s3: ['#d99a6c', '#b97a4f'], s4: ['#b9794f', '#955c38'], s5: ['#8a5636', '#6b3f25'] };
+const HAIRS = { black: '#241a17', brown: '#5a3a24', light: '#a06a3c', red: '#b5462f', gray: '#9a948f' };
+const HAIRDOS = ['bun', 'short'];
+const bodyLook = v => ({ ...(SKINS[v.skin] ? { skin: SKINS[v.skin][0], skin2: SKINS[v.skin][1] } : {}), ...(HAIRS[v.hair] ? { hair: HAIRS[v.hair] } : {}), ...(HAIRDOS.includes(v.hairdo) ? { do: v.hairdo } : {}) });
+function shopApply() { PERSON.setLook(Object.assign(bodyLook(S.settings), ...Object.values(S.shop.use).map(id => SHOP_BY.get(id).look || {}))); }
 const shopRoom = () => Object.assign({}, ...Object.values(S.shop.use).map(id => SHOP_BY.get(id).room || {}));
 const coinGot = new Map();   // 這次開著網頁做完的訓練各拿到多少（做完那一頁用）
 function coinEarn(log) {   // 做完一次訓練：今天還沒拿過才給
   const p = S.shop, today = ymd(); if (p.last === today || !log.items.some(i => i.sets.length)) return 0;
-  const n = COIN_DAY + (petWith() && petFull(petWith()) > 0 ? COIN_PET : 0); coinGot.set(log.id, n); shopSave({ ...p, earned: p.earned + n, last: today }); petFind(); return n;   // 帶著的寵物沒餓著才有加成
+  const n = COIN_DAY + (petWith() && petFull(petWith()) > 0 ? COIN_PET : 0); coinGot.set(log.id, n); shopSave({ ...p, earned: p.earned + n, last: today }); if (!petsNow().list.some(x => x.born === log.id)) petFind(); return n;   // 這一次剛孵出一隻的話不會又撿到蛋   // 帶著的寵物沒餓著才有加成
 }
 const coinIc = (size = 18) => drawn({ viewBox: '0 0 20 20', class: 'coin-ic', width: size, height: size, 'aria-hidden': 'true' }, '<circle cx="10" cy="10" r="9" fill="#e0a63f"></circle><circle cx="10" cy="10" r="6.4" fill="#ffd98a"></circle><path d="M10 6.2l1.2 2.5l2.7 .3l-2 1.9l.5 2.7l-2.4 -1.3l-2.4 1.3l.5 -2.7l-2 -1.9l2.7 -.3z" fill="#e0a63f"></path>');
 const coinChip = () => h('a', { class: 'coin-chip', href: '#/shop', 'aria-label': $t('商店，{n} 美幣', { n: coinsNow() }) }, coinIc(), h('b', null, String(coinsNow())));
@@ -22881,11 +22918,15 @@ function whoCard(live) {
 const PERSON_ZH = { f: $t('女生'), m: $t('男生') };
 const meAge = () => { const n = new Date().getFullYear() - S.settings.birth; return S.settings.birth && n >= 5 && n <= 110 ? n : 0; };
 function meFields(line, onChange = () => {}) {
-  const put = (k, v) => { S.settings[k] = v; saveSettings(); onChange(); }, y = new Date().getFullYear(), kg = kgAt(ymd()), kgShow = kg ? fmtNum(round(wFromKg(kg), 1)) : '';
+  const put = (k, v) => { S.settings[k] = v; saveSettings(); shopApply(); cloud.profiled = false; onChange(); }, y = new Date().getFullYear(),
+    dots = (key, map, names) => h('div', { class: 'me-dots', role: 'group' }, Object.keys(map).map(id => h('button', { type: 'button', class: 'me-dot' + (S.settings[key] === id ? ' on' : ''), style: `--c:${Array.isArray(map[id]) ? map[id][0] : map[id]}`, 'aria-label': names[id], 'aria-pressed': String(S.settings[key] === id), onclick: e => { put(key, S.settings[key] === id ? null : id); for (const b of e.currentTarget.parentElement.children) { const on = b === e.currentTarget && S.settings[key] === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } } }))), kg = kgAt(ymd()), kgShow = kg ? fmtNum(round(wFromKg(kg), 1)) : '';
   const box = (label, value, ph, fn) => { const el = h('input', { class: 'input me-in', inputmode: 'decimal', 'aria-label': label, placeholder: ph, value }); el.addEventListener('change', () => fn(el.value.trim() ? Number(el.value.replace(',', '.')) : null, el)); return el; };
   const birth = $t('出生年（西元）'), weight = $t('體重（{0}）', { 0: wUnitText() });
   return [
     line($t('人物'), null, segEq(Seg(['f', 'm'].map(k => [k, h('span', { class: 'me-pick' }, meFace(k), PERSON_ZH[k])]), S.settings.person, v => put('person', v)))),
+    line($t('膚色'), null, dots('skin', SKINS, { s1: $t('膚色 1'), s2: $t('膚色 2'), s3: $t('膚色 3'), s4: $t('膚色 4'), s5: $t('膚色 5') })),
+    line($t('髮型'), null, segEq(Seg([['bun', $t('包頭')], ['short', $t('短髮')]], HAIRDOS.includes(S.settings.hairdo) ? S.settings.hairdo : who() === 'f' ? 'bun' : 'short', v => put('hairdo', v)))),
+    line($t('髮色'), null, dots('hair', HAIRS, { black: $t('黑色'), brown: $t('深棕色'), light: $t('淺棕色'), red: $t('紅棕色'), gray: $t('灰色') })),
     line(birth, null, box(birth, S.settings.birth || '', '1990', (v, el) => {
       if (v != null && !(Number.isInteger(v) && v >= y - 110 && v <= y - 5)) { toast($t('出生年的數字不對'), 'err'); el.value = S.settings.birth || ''; return; }
       put('birth', v);
