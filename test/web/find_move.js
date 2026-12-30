@@ -25,7 +25,7 @@ const TOOLS = () => {
     const all = bs => [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...bs.map(b => b[i])));
     const img = e => { const [l, t, r, b] = box(e), k = Math.min((r - l) / e.naturalWidth, (b - t) / e.naturalHeight), w = e.naturalWidth * k, h = e.naturalHeight * k; return [(l + r - w) / 2, (t + b - h) / 2, (l + r + w) / 2, (t + b + h) / 2]; };
     const svg = q('.vp-pose svg'), imgs = [...document.querySelectorAll('.tr .vp-illus-imgs img')].filter(e => e.naturalWidth), off = q('.rs-pip.off'), st = box(q('.vp-stage'));
-    const m = { no: q('.rs-nocam'), sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('.ps-b, .ps-b2, .ps-arm, circle')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
+    const m = { no: q('.rs-nocam'), sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('g path, g circle')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
     for (const k in m) if (m[k]) p[k] = box(m[k]);
     const ks = Object.keys(p).filter(k => p[k]), bad = ks.flatMap((a, i) => ks.slice(i + 1).filter(b => hit(p[a], p[b])).map(b => a + '+' + b)).concat(ks.filter(k => p[k][0] < st[0] - 1 || p[k][1] < st[1] - 1 || p[k][2] > st[2] + 1 || p[k][3] > st[3] + 1).map(k => k + ' out'));
     return { pic: !!p.pic, two: !!m.sw, high: p.pic ? Math.round(p.pic[3] - p.pic[1]) : 0, bad };

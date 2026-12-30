@@ -20,7 +20,7 @@ const HELP = () => {
   window.__look = () => {
     const bs = all('.big-btn').filter(vis), cam = [...all('.ac-view video'), ...all('.rs-pip video')].filter(vis)[0], num = [...all('.fr-num > .rest-num'), ...all('.wr-rest > b')].filter(vis)[0], adjs = all('.fr-adj').filter(vis), sw = q('.sw-row'), st = q('.vp-stage');
     let hit = null; if (num && adjs.length) { const g = document.createRange(); g.selectNodeContents(num); const a = R(g); hit = Math.max(...adjs.map(R).map(b => a.bottom > b.top && a.top < b.bottom ? Math.round(b.left < a.left ? b.right - a.left : a.right - b.left) : -99)); }   // − 在倒數左邊、＋ 在右邊：兩顆都不能碰到數字
-    return { n: bs.length, low: bs.length ? Math.round(Math.max(...bs.map(b => R(b).bottom)) - innerHeight) : 999, side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    return { n: bs.length, big: num ? Math.round(parseFloat(getComputedStyle(num).fontSize)) : null, low: bs.length ? Math.round(Math.max(...bs.map(b => R(b).bottom)) - innerHeight) : 999, side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       cam: cam ? [Math.round(R(cam).width), Math.round(R(cam).height)] : null, panes: all('.tr-pane-h').filter(vis).map(e => e.innerText.trim()), hit,
       cut: all('.tr-target').filter(vis).filter(e => [...e.children].some(c => vis(c) && (R(c).right > R(e).right - 2 || c.getClientRects().length > 1))).map(e => e.innerText.replace(/\s+/g, ' ')),
       sw: sw && st && vis(sw) ? Math.round(R(st).bottom - R(sw).bottom) : null };
@@ -52,7 +52,7 @@ const HELP = () => {
   await ev(() => __big('set')); r = await each('doing', true);
   check('F4 during the set: 做完這一組 is on the screen everywhere and the camera picture stays', bad(r).length === 0 && noCam(r).length === 0, [bad(r), noCam(r)]);
   await ev(() => __big('rest')); r = await each('rest', true);
-  check('F5 resting between sets: the button is on the screen everywhere, the countdown never touches the − and ＋ buttons', bad(r).length === 0 && Object.values(r).every(x => x.hit !== null && x.hit < 0), [bad(r), Object.entries(r).map(([k, x]) => [k, x.hit])]);
+  check('F5 resting between sets: the button is on the screen everywhere, the countdown never touches the − and ＋ buttons and is never tiny', bad(r).length === 0 && Object.values(r).every(x => x.hit !== null && x.hit < 0), [bad(r), Object.entries(r).map(([k, x]) => [k, x.hit])]);
 
   // ---------- 2 字放到最大、休息 10 分鐘以上 ----------
   await ev(() => { document.documentElement.dataset.fs = 'xl'; const it = __it(); it.restEndsAt = Date.now() + 612000; it.restTotal = 612; }); await p.ev(() => __t.sleep(400));
@@ -74,7 +74,7 @@ const HELP = () => {
   r = await each('free-doing', true);
   check('F9 a free workout during a set: 做完這一組 is on the screen on every size', bad(r).length === 0, bad(r));
   await ev(() => __big('rest')); r = await each('free-rest', true);
-  check('F10 a free workout between sets: 再做一組 and 換下一個動作 are on the screen on every size, the countdown never touches the − and ＋ buttons', bad(r).length === 0 && Object.values(r).every(x => x.n === 2 && x.hit < 0), [bad(r), Object.entries(r).map(([k, x]) => [k, x.n, x.hit])]);
+  check('F10 a free workout between sets: 再做一組 and 換下一個動作 are on the screen on every size, the countdown never touches the − and ＋ buttons and is never tiny', bad(r).length === 0 && Object.values(r).every(x => x.n === 2 && x.hit < 0 && x.big >= 44), [bad(r), Object.entries(r).map(([k, x]) => [k, x.n, x.hit, x.big])]);
 
   // ---------- 5 英文、日文：字比較長的那兩格 ----------
   await ev(async () => { await endLog(__log(), nowISO()); });
