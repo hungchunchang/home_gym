@@ -103,7 +103,7 @@ async function unit(D) {
   let clock = null;
   const calls = []; let actionError = null, actionResult = null;
   const actions = {};
-  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'recordsAdd', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'insights', 'athleteSet', 'exerciseAlias', 'needsSave', 'notesList', 'noteAdd', 'exerciseDemo', 'exerciseGuide']) {
+  for (const name of ['people', 'exercises', 'plansList', 'planShow', 'logs', 'summary', 'guide', 'planAdd', 'planAssign', 'logAdd', 'recordsAdd', 'recordsChange', 'day', 'logNote', 'activities', 'activityAdd', 'bests', 'insights', 'athleteSet', 'exerciseAlias', 'needsSave', 'notesList', 'noteAdd', 'exerciseDemo', 'exerciseGuide']) {
     actions[name] = async (session, opts) => {
       calls.push({ name, session, opts, today: session.today() });
       if (actionError) { const e = actionError; actionError = null; throw e; }
@@ -377,12 +377,12 @@ async function unit(D) {
   check('P5 a method this server does not have is "method not found"; GET and DELETE on the tool address are 405 with POST allowed', r.status === 200 && r.j.error.code === -32601 && get.status === 405 && /POST/.test(get.h.get('allow')) && dele.status === 405, [r.j, get.status, dele.status]);
   r = await rpc(A, { jsonrpc: '2.0', id: 5, method: 'tools/list' });
   const tools = r.j.result.tools, byName = Object.fromEntries(tools.map(x => [x.name, x]));
-  const READS = ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_records', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_guide', 'set_exercise_demo'];
-  check('P6 twenty-five tools: thirteen that only read and twelve that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
+  const READS = ['get_guide', 'list_people', 'list_exercises', 'find_exercises', 'list_plans', 'get_plan', 'get_logs', 'get_summary', 'get_day', 'get_activities', 'get_bests', 'get_notes', 'get_insights'], WRITES = ['add_plan', 'assign_plan', 'add_past_workouts', 'add_workout_records', 'change_workout_records', 'add_workout_note', 'add_exercise_note', 'add_activities', 'set_athlete_profile', 'set_exercise_names', 'save_plan_needs', 'set_exercise_guide', 'set_exercise_demo'];
+  check('P6 twenty-six tools: thirteen that only read and thirteen that write', eq(tools.map(x => x.name), [...READS, ...WRITES]), tools.map(x => x.name));
   check('P7 every tool has a title, a description written as plain instructions (no shouting), an object schema with typed fields, hints saying whether it reads or writes, and the sign-in marker; nothing internal leaks into the list',
     tools.every(x => x.title && x.description.length > 40 && !/\b(MUST|CRITICAL|IMPORTANT|ALWAYS|NEVER)\b/.test(x.description) && x.inputSchema.type === 'object' && typeof x.inputSchema.properties === 'object' && eq(x.securitySchemes, [{ type: 'oauth2', scopes: [] }]) && !('run' in x) && !('say' in x) && !('fails' in x)
       && Object.values(x.inputSchema.properties).every(p => typeof p.type === 'string' && p.description))
-    && READS.every(n => byName[n].annotations.readOnlyHint === true && byName[n].annotations.destructiveHint === false) && WRITES.every(n => byName[n].annotations.readOnlyHint === false && byName[n].annotations.destructiveHint === false && byName[n].annotations.openWorldHint === false),
+    && READS.every(n => byName[n].annotations.readOnlyHint === true && byName[n].annotations.destructiveHint === false) && WRITES.every(n => byName[n].annotations.readOnlyHint === false && byName[n].annotations.destructiveHint === (n === 'change_workout_records') && byName[n].annotations.openWorldHint === false),
     tools.filter(x => !x.title || /\b(MUST|CRITICAL)\b/.test(x.description)).map(x => x.name));
   const ps = byName.add_plan.inputSchema, plan = ps.properties.plan, item = plan.properties.sessions.items.properties.items.items;
   check('P8 add_plan spells out the plan format with the same limits the web app checks: title and sessions required, weekday as a fixed list, sets 1–20, reps 1–500, seconds 1–3600, weight 0–500, rest 0–900, ids in lowercase',
@@ -438,7 +438,7 @@ async function unit(D) {
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
   check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fifteen new tools and the activity schema are additions',
-    oldB.length === 10 && newB.length === 25 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
+    oldB.length === 10 && newB.length === 26 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
     && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
@@ -463,6 +463,7 @@ async function unit(D) {
     ['assign_plan', { plan_name: '第 1 週', room: '家人', to: ['all'] }, 'planAssign', { plan: '第 1 週', room: '家人', to: 'all' }],
     ['assign_plan', { plan_name: '第 1 週', room: '家人', to: '阿寶, 小美' }, 'planAssign', { plan: '第 1 週', room: '家人', to: ['阿寶', '小美'] }],
     ['add_past_workouts', { plan: '第 1 週', done: [{ date: '2026-12-01', session: 1 }] }, 'logAdd', { plan: '第 1 週', dates: [{ date: '2026-12-01', session: 1 }] }],
+    ['change_workout_records', { changes: [{ record: 'log_1', exercises: [{ exercise: '深蹲', to: [{ sets: [{ reps: 10 }] }] }] }], dry_run: 'true' }, 'recordsChange', { changes: [{ record: 'log_1', exercises: [{ exercise: '深蹲', to: [{ sets: [{ reps: 10 }] }] }] }], dryRun: true }],
     ['add_workout_records', { records: [{ date: '2026-12-01', items: [{ exercise: '深蹲', sets: [{ reps: 10 }] }] }], dry_run: 'true' }, 'recordsAdd', { records: [{ date: '2026-12-01', items: [{ exercise: '深蹲', sets: [{ reps: 10 }] }] }], dryRun: true }],
     ['get_day', {}, 'day', {}],
     ['get_day', { date: '2026-12-01', who: '阿寶' }, 'day', { date: '2026-12-01', who: '阿寶' }],
@@ -673,7 +674,7 @@ async function e2e(D) {
   check('E1 a person goes through the whole flow over real HTTP: register, be sent to the page\'s connect screen, allow, exchange the code with the right proof (a wrong one is refused; an address outside the allowed list cannot register)',
     refusedReg.status === 400 && loc.startsWith(O + '/#/connect?req=hgq_') && A.al.status === 200 && A.tok.status === 200 && /^hgt_/.test(A.access) && /^hgr_/.test(A.refresh) && wrongProof.status === 400, [A.al.status, A.tok.status, wrongProof.status]);
   const ini = await rpc(A.access, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), ready = await rpc(A.access, { jsonrpc: '2.0', method: 'notifications/initialized' }), tl = await rpc(A.access, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty-five tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 25 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
+  check('E2 signed in, it speaks MCP: it introduces itself, accepts the "ready" notice, and lists its twenty-six tools, each marked read-only or not', ini.j.result.serverInfo.name === 'home-gym' && ready.status === 202 && tl.j.result.tools.length === 26 && tl.j.result.tools.every(x => typeof x.annotations.readOnlyHint === 'boolean'), [ini.status, ready.status]);
   const eIcons = await iconsServed(ini.j.result.serverInfo, path.join(REPO, 'icons'));
   check('E2b on this server the introduction points at its own address, and each icon it names is really there: 200, the right type, the same bytes as the repo\'s icons/ (the site\'s favicon set)',
     infoOk(ini.j.result.serverInfo, O, D.VERSION) && eIcons.length === 3 && eIcons.every(x => x.status === 200 && (x.type || '').split(';')[0] === x.want && x.same), eIcons);
@@ -780,6 +781,23 @@ async function e2e(D) {
   check('E8g add_workout_records refuses a batch with mistakes and lists each one, more than sixty at once, and a name that may be an exercise already there (with its key); nothing is written',
     iBad.err && iBad.text.startsWith('Nothing was saved. ') && ['records[0].date', 'records[0].items[0].sets[0]', 'records[1].date', 'records[1].items', 'records[2].items[0].exercise', 'records[2].items[1].sets[0].reps', 'records[2].items[1].sets[1].weightKg'].every(t => iBad.text.includes(t))
     && iMany.err && /60/.test(iMany.text) && iAsk.err && iAsk.text.includes('匯入測試蹲') && /key: ex_/.test(iAsk.text) && (await cnt('logs')).length === logs0 + 2, [iBad.text, iMany.text, iAsk.text]);
+  /* 改已經存好的紀錄：只改組數、拆成好幾個動作；沒提到的不動 */
+  const fix = (changes, more = {}) => run(IM.access, 'change_workout_records', { changes, ...more }), getLog = async id => (await cnt('logs')).find(l => l.id === id), sq = im[0].items[0].exerciseId;
+  await run(IM.access, 'add_workout_note', { date: '2023-03-06', exercise_notes: [{ exercise: sq, note: '原文 45*8, 50*5' }] });
+  const fxC0 = await getLog(im[0].id), fxD0 = await getLog(im[1].id);
+  const chg = [{ record: im[0].id, exercises: [{ exercise: '匯入測試蹲', to: [{ sets: [{ reps: 10, weightKg: 40 }, { reps: 8, weightKg: 45 }] }] }] },
+    { record: im[1].id, exercises: [{ exercise: sq, to: [{ exercise: '匯入測試推', new: true, note: '拆出來的', sets: [{ durationSec: 60, count: 2 }] }, { exercise: '匯入測試蹲', sets: [{ reps: 8, weightKg: 45 }, { reps: 5, weightKg: 50 }] }] }] }];
+  const fDry = await fix(chg, { dry_run: true }), cDry = await getLog(im[0].id), fxF1 = await fix(chg), fxC1 = await getLog(im[0].id), fxD1 = await getLog(im[1].id), fxF2 = await fix([chg[0]]);
+  check('E8h change_workout_records replaces the sets of one exercise, or splits it into several; the other exercises, the day, the workout\'s note and the exercise\'s own note stay; a dry run writes nothing; the same again changes nothing; no record is added',
+    fDry.data.dryRun === true && eq(cDry, fxC0) && !fxF1.err && fxF1.text.startsWith('Saved: changed 2 records (2023-03-03 下肢, 2023-03-06 訓練).') && eq(fxC1.items[0].sets.map(x => [x.reps, x.weightKg]), [[10, 40], [8, 45]])
+    && eq({ ...fxC1, items: fxC1.items.slice(1) }, { ...fxC0, items: fxC0.items.slice(1) }) && fxD1.items.length === 2 && fxD1.items[0].name === '匯入測試推' && fxD1.items[0].note === '拆出來的' && eq(fxD1.items[0].sets.map(x => [x.reps, x.durationSec]), [[null, 60], [null, 60]])
+    && fxD1.items[1].exerciseId === sq && fxD1.items[1].note === '原文 45*8, 50*5' && eq(fxD1.items[1].sets.map(x => [x.reps, x.weightKg]), [[8, 45], [5, 50]]) && fxD1.date === fxD0.date && fxF1.data.created.length === 1
+    && !fxF2.err && fxF2.text.startsWith('Nothing was changed.') && (await cnt('logs')).length === logs0 + 2, [fDry.text, fxF1.text, fxF2.text, fxC1, fxD1]);
+  const fBad = await fix([{ record: 'log_none', exercises: [] }, { record: im[0].id, exercises: [{ exercise: '沒有這個', to: [{ sets: [{ reps: 1 }] }] }, { exercise: sq, to: [{ sets: [{ reps: 0 }] }] }, { exercise: '匯入測試撐', to: [] }] }, { record: im[0].id, exercises: [{ exercise: sq, to: [{ sets: [{ reps: 1 }] }] }] }]);
+  const fOther = await run(A.access, 'change_workout_records', { changes: chg }), fMany = await fix(Array.from({ length: 61 }, () => chg[0])), fAsk = await fix([{ record: im[0].id, exercises: [{ exercise: sq, to: [{ exercise: '單手匯入測試蹲', sets: [{ reps: 5 }] }] }] }]);
+  check('E8i change_workout_records refuses the whole batch and lists each mistake; another person\'s record is not found; more than sixty at once and a doubtful name are refused; nothing is written',
+    fBad.err && fBad.text.startsWith('Nothing was saved. ') && ['changes[0].record', 'changes[1].exercises[0].exercise', 'changes[1].exercises[1].to[0].sets[0].reps', 'changes[1].exercises[2].to', 'changes[2].record'].every(t => fBad.text.includes(t))
+    && fOther.err && fMany.err && /60/.test(fMany.text) && fAsk.err && /key: ex_/.test(fAsk.text) && eq(await getLog(im[0].id), fxC1), [fBad.text, fOther.text, fMany.text, fAsk.text]);
   /* 某一天、寫筆記 */
   const logDoc = async d => (await list(an, `users/${an.uid}/logs`)).find(x => rec(x).date === d);
   const gd0 = await run(A.access, 'get_day', {}), gd3 = await run(A.access, 'get_day', { date: day(3) }), gd2 = await run(A.access, 'get_day', { date: day(-2) }), gdBad = await run(A.access, 'get_day', { date: '12/01' });
