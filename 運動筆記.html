@@ -2391,7 +2391,7 @@ body.in-game { overflow: hidden; }
 .fam-last b { color: var(--ink-2); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fam-last span { min-width: 0; overflow-wrap: anywhere; }
 .soc-act { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
-.soc-act .btn { width: 100%; }
+.soc-act .btn { width: 100%; } .soc-act:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .soc-act:has(> :nth-child(3)) .btn { padding-left: .3rem; padding-right: .3rem; }   /* 家人卡片三顆（看紀錄、一起練、移除）排一排 */
 .soc-share { margin-top: 1rem; }
 .soc-share h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
 .soc-share.in-set { margin-top: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
@@ -3254,6 +3254,9 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .shop-it > .btn, .shop-it > .badge { min-height: 2.2rem; } .shop-it > .btn { width: 100%; }
 .shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; }
 .home-chips { display: flex; gap: .4rem; pointer-events: none; } .home-chips > * { pointer-events: auto; }
+.fam-show { display: flex; align-items: flex-end; gap: .8rem; } .fam-fig { display: flex; align-items: flex-end; gap: .2rem; flex: none; } .fam-fig > svg:first-child { height: 5.4rem; width: auto; }
+.fam-lv { display: flex; flex-wrap: wrap; gap: .3rem; } .fam-streak { display: flex; align-items: center; gap: .35rem; }
+@media (max-width: 700px) { .home-sky > .home-chips.tri { flex-direction: column; align-items: flex-start; gap: .25rem; } }   /* 手機：夥伴站在旁邊的時候，三個小數字直排，不要蓋到夥伴的頭 */
 .pets { display: grid; gap: .6rem; margin-top: 1rem; max-width: 40rem; }
 .pet-food { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .pet-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; } .pet-row.on { border-color: var(--good); }
@@ -3888,6 +3891,10 @@ en: {
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "You won't see each other's records any more. Both of your own records and plans are kept.",
 "已把{name}從家人移除": "Removed {name} from your family",
 "看紀錄": "See records",
+"不一起練了": "Stop pairing",
+"一起練": "Train together",
+"一起連續 {n} 天": "{n}-day streak together",
+"等{name}也選你": "Waiting for {name} to pick you",
 "還沒有家人": "No family yet",
 "要邀請的家人的 email": "Email of the family member to invite",
 "已經是家人了": "Already family",
@@ -4691,6 +4698,7 @@ en: {
 "小咪": "Mimi",
 "寵物的名字": "Pet's name",
 "寵物": "Pet",
+"和{name}一起連續 {n} 天": "{n}-day streak with {name}",
 "吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
 "餵": "Feed",
 "餵{name}": "Feed {name}",
@@ -6457,6 +6465,10 @@ ja: {
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "お互いの記録が見られなくなります。二人それぞれの記録とメニューはそのまま残ります。",
 "已把{name}從家人移除": "{name}を家族から外しました",
 "看紀錄": "記録を見る",
+"不一起練了": "ペアをやめる",
+"一起練": "いっしょに",
+"一起連續 {n} 天": "いっしょに {n} 日連続",
+"等{name}也選你": "{name}さんの返事待ち",
 "還沒有家人": "まだ家族がいません",
 "要邀請的家人的 email": "招待する家族のメールアドレス",
 "已經是家人了": "すでに家族です",
@@ -7260,6 +7272,7 @@ ja: {
 "小咪": "ミー",
 "寵物的名字": "ペットの名前",
 "寵物": "ペット",
+"和{name}一起連續 {n} 天": "{name}さんと {n} 日連続",
 "吃飽 {n} 格，一共 {of} 格": "おなか {n}／{of}",
 "餵": "ごはん",
 "餵{name}": "{name}にごはんをあげる",
@@ -10666,7 +10679,7 @@ const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets',
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -11662,6 +11675,7 @@ async function cloudProfile() {
   const { doc, setDoc, serverTimestamp } = cloud.fb, u = cloud.user;
   const mine = { name: cloud.name, email: (u.email || '').toLowerCase(), photo: u.photoURL || null };
   if (cloud.sync) { mine.last = lastWorkout(); mine.famHide = FAM_HIDE.filter(k => (S.settings.famHide || []).includes(k)); }
+  if (cloud.sync) { mine.show = showMine(); mine.sched = schedDays(); mine.buddy = typeof S.settings.buddy === 'string' ? S.settings.buddy : null; }   // 朋友一定看得到的：人物、肌力、帶著的寵物；一起練的夥伴和排了訓練的日子（算連續天數）
   if (cloud.sync) mine.days = [...new Set([...[...S.logs.values()].filter(logHasWork).map(l => l.date), ...[...S.activities.values()].map(a => a && a.date).filter(isYmd)])].sort().slice(-200);   // 有做課表、或有其他運動的日子
   const at = cloud.people.find(p => p.uid === u.uid), cur = at && !at.fresh ? at : null;
   if (cur && Object.keys(mine).every(k => JSON.stringify(cur[k] === undefined ? null : cur[k]) === JSON.stringify(mine[k]))) { cloud.profiled = true; return false; }   // 跟雲端上的一樣：不用寫
@@ -12327,7 +12341,7 @@ function famCard(p, meUid, act, extra) {
     h('button', { class: 'fam-main', type: 'button', 'aria-label': $t('看{name}的紀錄', { name: p.name }), onclick: () => openPerson(p.uid) },
       h('div', { class: 'fam-top' }, h('strong', null, p.name, me ? h('span', { class: 'muted' }, $t('（我）')) : null), h('span', { class: 'fam-n' }, $t('這週 {n} 天', { n }))),
       h('div', { class: 'fam-week' }, week.map((d, i) => h('div', { class: 'fam-day' + (days.has(d) ? ' on' : '') + (d === today ? ' today' : '') }, h('span', null, WK[i]), h('i', null, days.has(d) ? icon('check', 15, 3.5) : null)))),
-      extra || null,
+      showStrip(p), extra || null,
       lastT ? h('div', { class: 'fam-last' }, h('b', null, fmtDate(p.last.d)), h('span', null, p.last.t.slice(0, 3).join('・') + (p.last.t.length > 3 ? $t('…等 {n} 項', { n: p.last.t.length }) : ''))) : null,
       h('div', { class: 'fam-foot' }, h('span', null, lastT && p.last.d === last ? '' : last ? $t('上次運動 {date}', { date: fmtDate(last) }) : $t('還沒有紀錄')), h('span', null, $t('這個月 {inMonth} 天', { inMonth })))),
     act || null);
@@ -12690,8 +12704,10 @@ function famPart(v, jid, live, meUid, who) {
   const openInv = () => { famInvOpen = true; invRow.hidden = false; inp.focus(); };
   const sec = h('section', { class: 'soc-sec soc-fam room' }, socHead('family', $t('家人'), B('btn-primary btn-lg', $t('＋ 邀請家人'), openInv))), me = who.get(meUid);
   const remove = async p => { if (await confirmDialog({ title: $t('把{name}從家人移除？', { name: p.name }), message: $t('你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。'), okText: $t('移除'), danger: true })) roomDo(() => famRemove(p), $t('已把{name}從家人移除', { name: p.name })); };
-  const acts = p => h('div', { class: 'soc-act' }, B('btn-line', $t('看紀錄'), () => openPerson(p.uid)), p.uid === meUid ? null : B('btn-line', $t('移除'), () => remove(p)));
-  if (fams.length) addKids(sec, h('div', { class: 'fam-grid' }, me ? famCard(me, meUid, acts(me)) : null, fams.map(p => famCard(p, meUid, acts(p)))));
+  const setBuddy = async uid => { S.settings.buddy = uid; await saveSettings(); cloud.profiled = false; await cloudProfile().catch(e => console.error(e)); cloudPaint(); };
+  const acts = p => h('div', { class: 'soc-act' }, B('btn-line', $t('看紀錄'), () => openPerson(p.uid)), p.uid === meUid ? null : S.settings.buddy === p.uid ? B('btn-line', $t('不一起練了'), () => setBuddy(null)) : B('btn-line', $t('一起練'), () => setBuddy(p.uid)), p.uid === meUid ? null : B('btn-line', $t('移除'), () => remove(p)));
+  const streak = p => (me && S.settings.buddy === p.uid ? h('div', { class: 'fam-streak' }, fireIc(), h('b', null, p.buddy === meUid ? $t('一起連續 {n} 天', { n: buddyStreak(me, p) }) : $t('等{name}也選你', { name: p.name }))) : null);
+  if (fams.length) addKids(sec, h('div', { class: 'fam-grid' }, me ? famCard(me, meUid, acts(me)) : null, fams.map(p => famCard(p, meUid, acts(p), streak(p)))));
   else addKids(sec, h('p', { class: 'muted', role: 'status' }, $t('還沒有家人')));
   // 加家人：跟教室頁的邀請列一樣（送出、還沒接受的放在上面，可以收回）
   const mine = (cloud.user && cloud.user.email || '').toLowerCase();
@@ -18315,12 +18331,13 @@ function sitting(b, who = 'f', m = null) {
   const r = side({ ankle: [2, 0], knee: kn, hip: hp, shoulder: sh, hand: hd, elbow: bend(sh, hd, b.upper, b.fore, -1) }, b, who, { look: -8, m, wear: TANK }), C = '#7a4324';
   return { s: rect(hp[0] - 20, hp[1] - 15, 44, 6.4, 3, C) + rect(hp[0] - 15, -3.4, 5, hp[1] - 8, 2, C) + rect(hp[0] + 14, -3.4, 5, hp[1] - 8, 2, C) + r.far + r.near + r.neck + r.torso + r.head + r.arm, box: [hp[0] - 24, -4, 30, r.hc[1] + 16] };
 }
-const standing = (b, who = 'f', m = null) => ({ s: front(b, who, { m, wear: TANK }), box: [-36, -4, 36, b.shank + b.thigh + b.trunk + 34] });
+const standing = (b, who = 'f', m = null, look = null) => ({ s: front(b, who, { m, wear: look ? { ...WHO[who], ...look, ...TANK } : TANK }),   // look：別人的衣服（朋友、夥伴），不給就是自己現在穿的
+  box: [-36, -4, 36, b.shank + b.thigh + b.trunk + 34] });
 
 /* ---------- 房間 ----------
    牆和地板是網頁的底色（可以一直往左右延長），這裡畫裡面的東西。390 × 230，地板從 172 開始，人站在 y = 212 */
 const ROOM = { w: 390, h: 230, floor: 172, foot: 212 };
-function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC = '', shade = '', plant: plantK = '' } = {}) {   // rug、shade：地墊和燈罩的顏色；plant：'big' 大盆栽、'cactus' 仙人掌（商店買的）
+function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC = '', shade = '', plant: plantK = '', buddy = null } = {}) {   // buddy：一起練的夥伴（standing() 畫的），站在左邊   // rug、shade：地墊和燈罩的顏色；plant：'big' 大盆栽、'cactus' 仙人掌（商店買的）
   const sky = night ? '#141d42' : '#8ec5f0', w = 5;
   const win = rect(292, 18, 88, 74, 8, '#fff') + rect(299, 25, 74, 60, 2, sky)
     + (night ? '<circle cx="320" cy="50" r="12" fill="#ffe9a8"></circle><circle cx="314.5" cy="46" r="10.5" fill="#141d42"></circle><circle cx="358" cy="42" r="1.8" fill="#ffe9a8"></circle><circle cx="350" cy="68" r="1.5" fill="#ffe9a8"></circle>'
@@ -18334,7 +18351,8 @@ function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC = '', s
   const lampS = `<g class="lamp">${light}<path d="M${L} 188v-62" stroke="#7a4324" stroke-width="5"></path><path d="M${L - 17} 126l9 -34h16l9 34z" fill="${shade || '#ffd98a'}"></path>${rect(L - 15, 184, 30, 6, 3, '#7a4324')}</g>`;
   const bx = fig.box, mid = (bx[0] + bx[2]) / 2, K = Math.min(k, 226 / (bx[2] - bx[0]), 192 / (bx[3] + 2));
   const rug = `<ellipse cx="${x}" cy="211" rx="${f(Math.min(128, Math.max(86, (bx[2] - bx[0]) * K * .62)))}" ry="15" fill="${rugC || (night ? '#4f5fae' : '#2f62cf')}"></ellipse>`;
-  return `${win}${plant}${lampS}${rug}<g transform="translate(${f(x - mid * K)} ${ROOM.foot}) scale(${f(K)} ${f(-K)})">${fig.s}</g>`;
+  const bud = buddy ? `<g class="room-buddy" transform="translate(${f(x - 92)} ${ROOM.foot - 4}) scale(${f(Math.min(K, 118 / (buddy.box[3] + 2)) * .94)} ${f(-Math.min(K, 118 / (buddy.box[3] + 2)) * .94)})">${buddy.s}</g>` : '';
+  return `${win}${plant}${lampS}${rug}${bud}<g transform="translate(${f(x - mid * K)} ${ROOM.foot}) scale(${f(K)} ${f(-K)})">${fig.s}</g>`;
 }
 /* 頭像：正面的頭和肩膀 */
 const face = (b, who = 'f') => ({ s: front(b, who, { wear: TANK }), y: b.shank + b.thigh + b.trunk + 18 });
@@ -18600,7 +18618,7 @@ function petsOf(v) {
 }
 const petsNow = () => S.pets;
 const petWith = () => { const p = petsNow(); return p.list.find(x => x.id === p.with) || p.list[0] || null; };
-const petSave = p => { S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
+const petSave = p => { cloud.profiled = false; S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
 const petSvg = (x, cls) => drawn({ viewBox: '-24 -44 48 46', class: cls || 'pet-pic', 'aria-hidden': 'true' }, x ? PERSON.pet(x.kind, x.coat) : PERSON.egg());
 function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.egg; const [kind, coat] = PET_POOL[Math.floor(Math.random() * PET_POOL.length)]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg; }
 /* 蛋怎麼孵：第一顆做完一次訓練就孵出來；之後的蛋走滿 EGG_STEPS 步（iPhone 捷徑送來的步數，從拿到蛋那天算起）或做完 EGG_TRAINS 次訓練 */
@@ -18624,9 +18642,32 @@ function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return fals
 const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, name } : y)) }); return name; };
 const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
 const petNameBox = x => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12 }); el.addEventListener('change', () => { el.value = petName(x, el.value); }); return el; };
+/* 朋友看得到的樣子（使用者 12-30：「人物外觀肌力和寵物等都應該要是最基本可以看得到的」）：寫在自己的簡介 users/{uid} 的 show；讀別人的要先整理（showOf） */
+const showMine = () => { const st = myStr(), m = myM(), w = petWith(); return { who: who(), m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round((m[k] || 0) * 100) / 100])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, st[k].level])), use: Object.values(S.shop.use), pet: w ? { kind: w.kind, coat: w.coat, name: w.name } : null }; };
+function showOf(p) {
+  const v = p && p.show; if (!v || typeof v !== 'object') return null;
+  const num = (x, lo, hi) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : lo), pet = v.pet && typeof v.pet === 'object' && PET_ZH[v.pet.kind] && PET_ZH[v.pet.kind][v.pet.coat] ? { kind: v.pet.kind, coat: v.pet.coat, name: [...String(v.pet.name || '')].slice(0, 12).join('') } : null;
+  return { who: v.who === 'm' ? 'm' : 'f', m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, num(v.m && v.m[k], 0, 1)])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round(num(v.lv && v.lv[k], 1, 5))])),
+    look: Object.assign({}, ...(Array.isArray(v.use) ? v.use : []).slice(0, 12).map(id => (SHOP_BY.has(id) && SHOP_BY.get(id).look) || {})), pet };
+}
+const showFig = v => PERSON.standing(STD.GENERAL, v.who, v.m, v.look);
+function showStrip(p) {
+  const v = showOf(p); if (!v) return null; const fig = showFig(v);
+  return h('div', { class: 'fam-show' }, h('div', { class: 'fam-fig' }, drawn({ viewBox: `${fig.box[0]} ${-fig.box[3]} ${fig.box[2] - fig.box[0]} ${fig.box[3] - fig.box[1]}`, 'aria-hidden': 'true' }, `<g transform="scale(1 -1)">${fig.s}</g>`), v.pet ? petSvg(v.pet, 'pet-pic') : null),
+    h('div', { class: 'fam-lv' }, Object.keys(PART_ZH).map(k => h('span', { class: 'badge blue' }, PART_ZH[k] + ' ' + v.lv[k])), v.pet && v.pet.name ? h('span', { class: 'badge gray' }, v.pet.name) : null));
+}
+/* 一起練的夥伴（使用者 12-30：兩個人各自排的訓練日都有做才延續，休息日不算中斷，有人漏掉排的那天就歸零）。今天還沒做的不算斷 */
+const schedDays = () => { const out = []; for (let i = 0; i < 200; i++) { const d = ymd(addDays(new Date(), -i)); if (trainingOn(d)) out.push(d); } return out.reverse(); };
+function buddyStreak(a, b) {
+  const A = [new Set(a.sched || []), new Set(a.days || [])], Bq = [new Set(b.sched || []), new Set(b.days || [])]; let n = 0;
+  for (let i = 0; i < 200; i++) { const d = ymd(addDays(new Date(), -i)), need = [A, Bq].filter(x => x[0].has(d)); if (!need.length) continue; if (need.every(x => x[1].has(d))) n++; else if (i) break; }
+  return n;
+}
+const buddyNow = () => { if (!CLOUD_OK || cloud.state !== 'in' || !S.settings.buddy) return null; const me = cloud.people.find(p => p.uid === cloud.user.uid), b = cloud.people.find(p => p.uid === S.settings.buddy); return me && b && b.buddy === me.uid ? { me, b, n: buddyStreak(me, b), show: showOf(b) } : null; };
+const fireIc = (size = 18) => drawn({ viewBox: '0 0 20 20', class: 'coin-ic', width: size, height: size, 'aria-hidden': 'true' }, '<path d="M10 1.5c.6 3.4 4.8 5 4.8 9.6a4.8 4.8 0 0 1 -9.6 0c0 -1.9 .9 -3 1.8 -4c.3 1.3 .9 2 1.6 2.3c-.4 -2.7 .2 -5.6 1.4 -7.9z" fill="#e0662f"></path><path d="M10 9.5c1 1.4 2.2 2.2 2.2 3.9a2.2 2.2 0 0 1 -4.4 0c0 -1.6 1.3 -2.4 2.2 -3.9z" fill="#ffd98a"></path>');
 const pawIc = (size = 18) => drawn({ viewBox: '0 0 20 20', class: 'coin-ic', width: size, height: size, 'aria-hidden': 'true' }, '<ellipse cx="10" cy="13.2" rx="4.6" ry="3.8" fill="#7a4324"></ellipse><circle cx="4.2" cy="8.6" r="2" fill="#7a4324"></circle><circle cx="8" cy="5.4" r="2" fill="#7a4324"></circle><circle cx="12.4" cy="5.4" r="2" fill="#7a4324"></circle><circle cx="15.9" cy="8.6" r="2" fill="#7a4324"></circle>');
 const petChip = () => (petsNow().list.length ? h('a', { class: 'coin-chip', href: '#/pets', 'aria-label': $t('寵物') }, pawIc(), h('b', null, String(petsNow().list.length))) : null);
-const homeChips = () => { petHatch(null); return h('div', { class: 'home-chips' }, coinChip(), petChip()); };   // 步數夠了的蛋，回到首頁就孵出來
+const homeChips = () => { petHatch(null); const b = buddyNow(); return h('div', { class: 'home-chips' + (b ? ' tri' : '') }, coinChip(), petChip(), b ? h('a', { class: 'coin-chip', href: '#/social', 'aria-label': $t('和{name}一起連續 {n} 天', { name: b.b.name, n: b.n }) }, fireIc(), h('b', null, String(b.n))) : null); };   // 步數夠了的蛋，回到首頁就孵出來
 /* 寵物頁：每一隻的名字、吃飽幾格、餵、帶哪一隻；蛋還要走幾步 */
 function viewPets(root) {
   const body = h('div', { class: 'pets' });
@@ -18687,7 +18728,7 @@ function shopOf(v) {
   const int = (x, top) => (Number.isInteger(x) && x > 0 ? Math.min(x, top) : 0);
   return { v: 1, earned: int(o.earned, COIN_TOP), last: isYmd(o.last) ? o.last : null, own, use, food: int(o.food, FOOD_TOP), spent: int(o.spent, COIN_TOP) };   // food：還有幾份飼料；spent：買用掉就沒有的東西（飼料）花了多少
 }
-const shopSave = p => { S.shop = shopOf(p); shopApply(); return DB.put('kv', S.shop, 'shop').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
+const shopSave = p => { cloud.profiled = false; S.shop = shopOf(p); shopApply(); return DB.put('kv', S.shop, 'shop').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
 const coinsNow = () => Math.max(0, S.shop.earned - S.shop.spent - sum(S.shop.own.map(id => SHOP_BY.get(id).price)));
 function shopApply() { PERSON.setLook(Object.assign({}, ...Object.values(S.shop.use).map(id => SHOP_BY.get(id).look || {}))); }
 const shopRoom = () => Object.assign({}, ...Object.values(S.shop.use).map(id => SHOP_BY.get(id).room || {}));
@@ -18740,7 +18781,7 @@ function viewShop(root) {
 }
 // 各頁標題右邊的小房間：整個網頁同一套樣子（使用者 12-30）
 const litHead = (head, sit) => { head.classList.remove('ph-line'); head.classList.add('ph-room'); head.prepend(Room(sit ? PERSON.sitting(STD.GENERAL, who(), myM()) : PERSON.standing(STD.GENERAL, who(), myM()))); return head; };
-const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, { ...shopRoom(), ...o }) + petInRoom()));
+const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, { ...shopRoom(), ...(o.href && !o.night && buddyNow() && buddyNow().show ? { buddy: showFig(buddyNow().show) } : {}), ...o }) + petInRoom()));   // 首頁的房間：夥伴站在旁邊
 /* 姿勢圖：關節的位置從 STD.POSES 來（公分、往上是正的），人是同一個人物（PERSON.figure），這裡放大縮小到剛好放進框裡 */
 function poseSvg(move, body, { cm = false, mini = false, ex = null } = {}) {   // mini：清單裡的小圖，不畫角度和字；ex：這個動作（同一個標準、手裡拿的不一樣）
   const p = STD.POSES[move.id](body), W = 800, H = 450, g = [], fig = PERSON.figure(move.id, p, body, who(), { m: myM(), hold: holdOf(ex) });

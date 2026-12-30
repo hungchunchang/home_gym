@@ -2565,5 +2565,10 @@
  "飼料 {n} 份": "Pet food ×{n}",
  "還要 {n} 步": "{n} steps to go",
  "或再做 {n} 次訓練": "or {n} more workouts",
- "我的寵物": "My pets"
+ "我的寵物": "My pets",
+ "不一起練了": "Stop pairing",
+ "一起練": "Train together",
+ "一起連續 {n} 天": "{n}-day streak together",
+ "等{name}也選你": "Waiting for {name} to pick you",
+ "和{name}一起連續 {n} 天": "{n}-day streak with {name}"
 }

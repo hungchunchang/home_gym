@@ -18,7 +18,7 @@ const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const CLAUDE = 'https://claude.ai/api/mcp/auth_callback';
 const form = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v != null));
 const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const day = n => { const [y, m, dd] = todayIn('Asia/Taipei').split('-').map(Number), d = new Date(y, m - 1, dd + n); return ymd(d); };   // 從台北的今天算（連接器照台北的日子判斷「還沒到」）；用機器的日子算的話，台北已經過午夜、機器還沒過的那幾個小時會差一天
 const todayIn = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 /** initialize 回的自我介紹：名字、標題、版本，加上 2025-11-25 版的 websiteUrl 和 icons（都用這一台自己的網址，沒有寫死的主機） */
