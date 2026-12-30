@@ -6,6 +6,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9671), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__bell = async () => { const b = [...document.querySelectorAll('.bell-b')].find(x => x.offsetParent); if (b && b.getAttribute('aria-expanded') !== 'true') { b.click(); await __t.frames(); } return !!b; };   // 打開右上角的通知
   window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
@@ -94,15 +95,15 @@ const HELP = () => {
   r = await S.ev(async d => {
     const see = async () => { await __t.until(() => location.hash === '#/stats' && document.querySelector('.rsplit > .rpanel .cn-from'), 6000); await __t.sleep(900); const c = document.querySelector('.rsplit > .rpanel .cn-from'), b = c.getBoundingClientRect(); return { hit: c.classList.contains('hit'), text: c.textContent, inView: b.top >= 0 && b.bottom <= innerHeight }; };
     const day = async x => { homeSel.date = x; if (location.hash === '#/' || !location.hash) refresh(); else await __t.go('#/'); await __t.until(() => document.querySelector('#main .home .hx-row')); await __t.frames(3); };
-    const said = () => [...document.querySelectorAll('#main .hx-row .hx-said')].map(x => x.textContent), news = () => [...document.querySelectorAll('#main .news-row')].map(x => x.textContent);
+    const said = () => [...document.querySelectorAll('#main .hx-row .hx-said')].map(x => x.textContent), news = async () => { await __bell(); return [...document.querySelectorAll('.bell-list:not([hidden]) .news-row')].map(x => x.textContent); };
     await commitPlanImport(validatePlan(textPlan('下肢練習\n椅子深蹲 3x10').raw));   // 一份課表都沒有的首頁不列每一天
-    await __sync(); await __t.go('#/plans'); await day(d); const o = { news0: news(), said0: said() };
-    document.querySelector('#main .news-row').click(); o.a = await see();
-    await day(d); o.news1 = news(); o.said1 = said(); o.over = __t.overflow();
+    await __sync(); await __t.go('#/plans'); await day(d); const o = { news0: await news(), said0: said(), main: document.querySelectorAll('#main .news-row').length };
+    document.querySelector('.bell-list:not([hidden]) .news-row').click(); o.a = await see();
+    await day(d); o.news1 = await news(); o.said1 = said(); o.over = __t.overflow();
     document.querySelector('#main .hx-said').click(); o.b = await see(); return o; }, DAY);
-  check('CN5b a tap on the coach\'s words at the top of the home page shows that very note on the screen, marked for a moment',
-    r.news0.length === 1 && /王教練/.test(r.news0[0]) && /第二組膝蓋往內夾/.test(r.news0[0]) && r.said0.length === 0 && r.a.hit && r.a.inView && /第二組膝蓋往內夾/.test(r.a.text), r);
-  check('CN5c once seen it is gone from the top but stays under that exercise on that day; a tap there shows the same note again', r.news1.length === 0 && JSON.stringify(r.said1) === JSON.stringify(['王教練第二組膝蓋往內夾']) && r.over <= 0 && r.b.hit && r.b.inView && /第二組膝蓋往內夾/.test(r.b.text), r);
+  check('CN5b a tap on the coach\'s words under the bell shows that very note on the screen, marked for a moment',
+    r.news0.length === 1 && /王教練/.test(r.news0[0]) && /第二組膝蓋往內夾/.test(r.news0[0]) && r.main === 0 && r.said0.length === 1 && r.a.hit && r.a.inView && /第二組膝蓋往內夾/.test(r.a.text), r);
+  check('CN5c once seen it is gone from the bell but stays under that exercise on that day; a tap there shows the same note again', r.news1.length === 0 && JSON.stringify(r.said1) === JSON.stringify(['王教練第二組膝蓋往內夾']) && r.over <= 0 && r.b.hit && r.b.inView && /第二組膝蓋往內夾/.test(r.b.text), r);
 
   // ---------- 2c 還沒捲到教練的話就不算看過；動作頁的筆記也列；下次練這個動作，開始之前看得到 ----------
   await S.size(390, 560);

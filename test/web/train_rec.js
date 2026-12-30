@@ -187,7 +187,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     r.a.tog.cls === 'rs-tog on' && r.a.tog.d.startsWith('M3 3l18 18') && r.b.phase === 'set' && r.b.band && r.b.band.nocam === '相機沒有打開改用手機拍好的影片檔' && r.b.band.off && !r.b.band.pip && r.c.phase === 'set' && /^0:0[1-9]$/.test(r.timer) && same(r.b.bigR, r.a.bigR), r);
   await jpg('rec-permission-refused-1728');
   r = await ev(async () => { await __press(__big()); return __wait(() => __it().phase === 'rest'); });
-  check('R22 without a clip the rest screen is the usual full countdown, with "錄這一組" beside "不等了，開始第 3 組"', r.rest && !r.split && r.big === '不等了，開始第 3 組' && r.tog && r.rowSame && r.over === 0, r);
+  check('R22 without a clip the rest screen is the usual full countdown, with "錄這一組" beside "直接開始第 3 組"', r.rest && !r.split && r.big === '直接開始第 3 組' && r.tog && r.rowSame && r.over === 0, r);
   await jpg('rec-rest-nocam-1728');
   await ev(() => { window.__deny = false; });
 

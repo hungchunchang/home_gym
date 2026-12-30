@@ -22,7 +22,7 @@ const [T1, T2, T3] = PLANS.map(p => p.title), NEWEST = PLANS[2].weekOf, FROZEN =
 const DONE = FIX.DONE_INBOX || [[0, -22], [1, -15], [1, -10], [2, -1]].map(([i, n]) => ({ title: PLANS[i].title, weekOf: PLANS[i].weekOf, session: '陪練', date: addN(NEWEST, n) }));
 const WDZ = '日一二三四五六', lab = d => { const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${WDZ[new Date(y, m - 1, dd).getDay()]}）`; };
 const doneOf = t => DONE.filter(r => r.title === t).map(r => r.date).sort().reverse();
-const DONE2 = doneOf(T2).map(lab).join('、'), DONE1 = doneOf(T1).map(lab).join('、'), D2_OLD = doneOf(T2)[doneOf(T2).length - 1];
+const D2_OLD = doneOf(T2)[doneOf(T2).length - 1];
 const MD2_OLD = D2_OLD.slice(5).split('-').map(Number);
 /* 網頁裡的時鐘：撥到 FROZEN 的中午，之後照常走 */
 const FREEZE = (() => { const [y, m, d] = FROZEN.split('-').map(Number), OFF = new Date(y, m - 1, d, 12, 0, 0).getTime() - Date.now();
@@ -128,7 +128,8 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     return { a, b, c }; });
   check('D1b pressing "edit" shows a checkbox on every plan plus "select all", "delete" and "done" (rows do not move up or down); "done" hides them and clears the ticks; leaving the page also ends editing', ed.a.cks === 6 && ed.a.del === true && ed.a.all && ed.a.btn === '完成' && !ed.a.moved && ed.b.cks === 0 && ed.b.btn === '編輯' && ed.b.sel === 0 && ed.c.cks === 0 && ed.c.edit === false, ed);
   const rowOf = t => pg.rows.find(r => r[0] === t);
-  check('D2 a plan lists the days it was done (two for the plan done twice) and where it is scheduled', rowOf(T2)[2].includes('做過 ' + DONE2) && rowOf(T2)[2].includes('還沒排日子') && /排在 /.test(rowOf(T3)[2]) && rowOf(T1)[2].includes('做過 ' + DONE1), pg.rows.map(r => r[2]));
+  const [cal1, cal2] = await ev(async () => { const cal = async t => { const b = [...document.querySelectorAll('.plan-row')].find(r => r.querySelector('a').textContent === t).querySelector('.cal-b'); if (!b) return null; b.click(); await __t.idle(150); const m = __t.modal(), o = { h: m.querySelector('h2').textContent, days: [...m.querySelectorAll('button.rcal-d')].map(x => +x.textContent) }; m.querySelector('.modal-x').click(); await __t.idle(100); return o; }; return [await cal(__T.T1), await cal(__T.T2)]; });
+  check('D2 a plan lists where it is scheduled; the days it was done are behind a calendar button beside its name (two for the plan done twice), not listed', !pg.rows.some(r => /做過/.test(r[2])) && rowOf(T2)[2].includes('還沒排日子') && /排在 /.test(rowOf(T3)[2]) && cal2 && cal2.h === '做過 2 天' && cal2.days.includes(Number(doneOf(T2)[0].slice(8))) && cal1.h === '做過 1 天', { rows: pg.rows.map(r => r[2]), cal1, cal2 });
   await p.shot(path.join(OUT, 'plans-1728.png'));
   await ev(async () => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); await __t.click('排到日期', row); });
   mt = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, date: m.querySelector('input[type=date]').value, min: m.querySelector('input[type=date]').min, seg: [...m.querySelectorAll('.seg button')].map(b => [b.textContent, b.classList.contains('on')]), body: m.querySelector('.modal-body').textContent }; });
@@ -156,13 +157,13 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('D9 clicking a scheduled date opens the training plan on that day', home.on === SAT2 && home.h1 === '陪練' && home.meta.includes(T2), home);
 
   // ---------- E. 做過的日子連到紀錄 ----------
-  await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); const b = [...row.querySelectorAll('.plan-days .date-link')].find(x => x.textContent === l); b.click(); await __t.idle(500); }, lab(D2_OLD));
+  await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); row.querySelector('.cal-b').click(); await __t.idle(150); const m = __t.modal(), at = () => m.querySelector('.dcal-top b').textContent; while (at() !== `${l[0]} 年 ${l[1]} 月`) m.querySelector('.dcal-top button').click(); [...m.querySelectorAll('button.rcal-d')].find(x => +x.textContent === l[2]).click(); await __t.idle(500); }, D2_OLD.split('-').map(Number));
   st = await ev(() => ({ hash: location.hash, tab: statsState.tab, day: statsState.day, panel: (document.querySelector('.rpanel') || document.querySelector('#main')).textContent.slice(0, 160), on: (document.querySelector('.rtab.on') || {}).textContent }));
-  check('E1 clicking a done date opens the records page on that day', st.hash === '#/stats' && st.tab === 'today' && st.day === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
+  check('E1 clicking a done date in that calendar opens the records page on that day', st.hash === '#/stats' && st.tab === 'today' && st.day === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
   await p.shot(path.join(OUT, 'stats-day-1728.png'));
   await ev(async () => { const pl = [...S.plans.values()].find(x => x.title === __T.T2); await __t.go('#/plan/' + pl.id); });
-  pg = await ev(() => ({ head: document.querySelector('.page-head .plan-days').textContent, rows: [...document.querySelectorAll('.day-row')].map(r => [r.querySelector('strong').textContent, r.querySelector('.plan-days').textContent, [...r.querySelectorAll('button.btn')].map(b => b.textContent).join('|')]), btns: [...document.querySelectorAll('.page-head .btn')].map(b => b.textContent.trim()) }));
-  check('E2 a plan\'s own page: scheduled and done days under the title and per session, with "assign to date" on each session', pg.head.includes('做過 ' + DONE2) && pg.rows.length === 2 && pg.rows[0][1].includes('做過 ' + lab(doneOf(T2)[0])) && pg.rows[1][1].includes('還沒做過') && pg.rows.every(r => r[2] === '排到日期|新增為訓練紀錄|開始訓練') && !pg.btns.includes('設為目前課表'), pg);
+  pg = await ev(() => ({ head: document.querySelector('.page-head .plan-days').textContent, rows: [...document.querySelectorAll('.day-row')].map(r => [r.querySelector('strong').textContent, r.querySelector('.plan-days').textContent, [...r.querySelectorAll('button.btn')].map(b => b.textContent).join('|'), !!r.querySelector('.cal-b')]), top: !!document.querySelector('.page-head .cal-b'), btns: [...document.querySelectorAll('.page-head .btn')].map(b => b.textContent.trim()) }));
+  check('E2 a plan\'s own page: scheduled days under the title and per session, a calendar button wherever there are done days, with "assign to date" on each session', pg.top && !/做過/.test(pg.head) && pg.rows.length === 2 && pg.rows[0][3] && !pg.rows[1][3] && pg.rows.every(r => r[2] === '排到日期|新增為訓練紀錄|開始訓練') && !pg.btns.includes('設為目前課表'), pg);
   await p.shot(path.join(OUT, 'plan-1728.png'));
 
   // ---------- F. 批次刪除 ----------

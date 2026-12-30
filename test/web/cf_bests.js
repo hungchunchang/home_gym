@@ -60,7 +60,7 @@ const TOOLS = () => {
         sw: sb ? Math.round(sb.width) : 0, sColor: st ? getComputedStyle(st).color : null, line1: txt(b.querySelector('span')), sIn: sb ? sb.left >= bb.left - 1 && sb.right <= bb.right + 1 : null, starPos: st ? getComputedStyle(st).position : null }; }),
     panel: window.__panel() });
   window.__tabsRow = () => { const t = [...document.querySelectorAll('.rtop .rtab')].map(e => e.getBoundingClientRect()), e = document.querySelector('.rtop .rexp-b').getBoundingClientRect();
-    return { n: t.length, rows: [...new Set(t.map(b => Math.round(b.top)))].length, perRow: t.filter(b => Math.round(b.top) === Math.round(t[0].top)).length, minW: Math.round(Math.min(...t.map(b => b.width))), expSameRow: Math.abs(e.top - t[0].top) < 2, expRight: e.left >= t[t.length - 1].right - 1, expEdge: Math.abs(e.right - document.querySelector('.rtop').getBoundingClientRect().right) < 2,
+    return { n: t.length, rows: [...new Set(t.map(b => Math.round(b.top)))].length, perRow: t.filter(b => Math.round(b.top) === Math.round(t[0].top)).length, minW: Math.round(Math.min(...t.map(b => b.width))), expSameRow: Math.abs(e.top - t[0].top) <= 2, expRight: e.left >= t[t.length - 1].right - 1, expEdge: Math.abs(e.right - document.querySelector('.rtop').getBoundingClientRect().right) < 2,
       clipped: [...document.querySelectorAll('.rtop .rtab')].filter(b => b.scrollWidth > b.clientWidth + 1).length }; };
 };
 
@@ -284,7 +284,7 @@ const TOOLS = () => {
   const bUid = (await (await be.as('b1', 'bao@example.com', '阿寶')).call('GET', '/api/me')).json.user.uid;
   const stored = { logs: (await admin(`users/${bUid}/logs`)).length, acts: (await admin(`users/${bUid}/activities`)).length };
   const peek = await A.ev(async uid => { cloud.cache.clear(); await __rooms(); await __t.until(() => cloud.people.some(p => p.uid === uid), 10000);
-    await openPerson(uid); await __t.until(() => document.querySelector('.rtop'), 10000); await __stats({ tab: 'best', who: uid }); const out = { who: [...document.querySelectorAll('.rwho-b.on')].map(x => x.textContent).join(), ds: DS !== S, mine: S.logs.size + S.activities.size, b: __best(), exp: getComputedStyle(document.querySelector('.rtop .rexp-b')).visibility };
+    await openPerson(uid); await __t.until(() => document.querySelector('.rtop'), 10000); await __stats({ tab: 'best', who: uid }); const out = { who: [...document.querySelectorAll('.rtop .rwho-s option:checked')].map(b => b.textContent).join(), ds: DS !== S, mine: S.logs.size + S.activities.size, b: __best(), exp: getComputedStyle(document.querySelector('.rtop .rexp-b')).visibility };
     await __row('s:bx-squat'); out.squat = __panel(); await __t.click('到每日看這一天', document.querySelector('.rsplit > .rpanel')); await __calm(); out.day = __day(); out.dayLinks = [...document.querySelectorAll('.rmain > .rlinks > *')].map(x => x.textContent);
     await __stats({ tab: 'best', who: uid }); await __row('a:cycling:longestDistance'); out.ride = __panel(); return out; }, bUid);
   const pk = Object.fromEntries(peek.b.groups.flatMap(g => g.rows.map(r => [r.k, r.text])));

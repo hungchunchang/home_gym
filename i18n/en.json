@@ -651,7 +651,6 @@
  " 等 {dates} 天": " and {dates} days in all",
  "排在 ": "Scheduled ",
  "還沒排日子": "Not scheduled yet",
- "做過 ": "Done ",
  "還沒做過": "Not done yet",
  "{msg}，排在 {date}": "{msg}, scheduled {date}",
  "{date} 是哪一次訓練？": "Which session on {date}?",
@@ -1040,7 +1039,6 @@
  "刪掉剛剛錄的這一段？": "Delete the clip you just recorded?",
  "刪掉之後就找不回來了。": "Once deleted, it can't be recovered.",
  "已經刪掉了": "Deleted",
- "不等了，": "Don't wait, ",
  "剛剛這一組做了": "The set you just did",
  "多休息 15 秒": "Rest 15 s more",
  "回到上一步": "Undo",
@@ -2458,5 +2456,13 @@
  "已加入「{names}」，做完這一組就可以換過去": "Added \"{names}\". Finish this set, then you can go to it",
  "已加入「{names}」": "Added \"{names}\"",
  "，還有 {n} 組": ", {n} sets left",
- "這個動作拿掉了": "Exercise removed"
+ "這個動作拿掉了": "Exercise removed",
+ "通知": "Notifications",
+ "通知（{n}）": "Notifications ({n})",
+ "做過的日子": "Days done",
+ "「{title}」做過的日子": "Days you did \"{title}\"",
+ "下個月": "Next month",
+ "看 {date} 的紀錄": "See the records of {date}",
+ "做過 {n} 天": "Done on {n} days",
+ "直接開始第 {0} 組": "Start set {0} now"
 }
