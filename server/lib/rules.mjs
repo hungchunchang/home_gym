@@ -28,12 +28,14 @@ export const OWN = ['videos', 'own', 'owngone'];
  *   needs：排課表之前要知道的事（連接器 save_plan_needs 存的，cli/lib/actions.mjs 的 needsSave）：d 只能是 { v: 1, items }，
  *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
  *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
+ *   pets：寵物（網頁的 petsOf）：d 只能是 { v: 1, list, with, egg }，list 最多 PETS_MAX 隻 { id, kind, coat, name（1–12 個字）, at, born? }，with 是 list 裡的一隻或 null，egg 是 { kind, coat, at } 或 null
  *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
  *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
 export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
+export const PETS_MAX = 50, PET_COATS = { cat: ['calico', 'orange', 'gray', 'black', 'white'], dog: ['tan', 'white', 'brown'], rabbit: ['white', 'gray', 'brown'] };   // 跟 運動筆記.html 的 PETS_MAX、PET_ZH 一樣
 export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
 export const BESTS_MAX = 50, BESTS_SPORTS = ['running', 'cycling', 'swimming', 'rowing', 'walking', 'hiking'];   // 跟 cli/lib/bests.mjs 的 CUSTOM_MAX、CUSTOM_SPORTS 一樣（test/server/rules.js 比對）
 const BEST_ID = /^[a-z0-9]{1,16}$/, num = (v, lo, hi, int) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
@@ -64,6 +66,14 @@ function ownShape(k, neu) {
       && (x.kg == null || (typeof x.kg === 'number' && x.kg >= 20 && x.kg <= 400)) && (x.fat == null || (typeof x.fat === 'number' && x.fat >= 2 && x.fat <= 70)));
   if (k.id === 'bests') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BESTS_MAX
     && d.items.every(bestItemOk) && new Set(d.items.map(x => x.id)).size === d.items.length;
+  if (k.id === 'pets') {   // 寵物：{ v: 1, list, with, egg }
+    const kindOk = x => isMap(x) && Array.isArray(PET_COATS[x.kind]) && PET_COATS[x.kind].includes(x.coat) && typeof x.at === 'string' && YMD.test(x.at);
+    return Object.keys(d).sort().join(',') === 'egg,list,v,with' && d.v === 1 && Array.isArray(d.list) && d.list.length <= PETS_MAX
+      && d.list.every(x => kindOk(x) && okId(x.id) && typeof x.name === 'string' && x.name.length >= 1 && [...x.name].length <= 12 && (x.born === undefined || (typeof x.born === 'string' && x.born.length <= 64))
+        && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born'].includes(f)))
+      && new Set(d.list.map(x => x.id)).size === d.list.length && (d.with === null || d.list.some(x => x.id === d.with))
+      && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).sort().join(',') === 'at,coat,kind'));
+  }
   return false;   // own 裡沒有別的
 }
 export const NEED = Symbol('還有文件沒讀進來');

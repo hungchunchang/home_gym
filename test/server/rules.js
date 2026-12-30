@@ -564,6 +564,17 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
     bd({ v: 1, items: Array.from({ length: rulesM.BODY_MAX + 1 }, (_, i) => ({ at: '2026-12-09', kg: 60 + i % 10 })) }), bd({ v: 1, items: [] }, { health: '右膝' })]);
   check('N19 body records are refused with no number, a bad date, a number out of range or as text, an extra field, the wrong shape or too many', r.every(x => x.denied), r.map(x => x.st));
 
+  // own/pets（寵物）：只有本人；只收 { v: 1, list, with, egg }
+  const pp = d => set(S1, 'users/uS1/own/pets', { id: 'pets', d: JSON.stringify(d), _u: 7 });
+  const P1 = { id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: '2026-12-30', born: 'log1' };
+  r = [await pp({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'tan', at: '2026-12-30' } }), await pp({ v: 1, list: [P1], with: 'p1', egg: null }), await get(S1, 'users/uS1/own/pets')];
+  check('N19p a person keeps their own pets (an egg, then a named pet that walks with them) and reads them back', r.every(x => x.ok), r.map(x => x.st));
+  r = await Promise.all([pp({ v: 1, list: [{ ...P1, kind: 'dragon' }], with: null, egg: null }), pp({ v: 1, list: [{ ...P1, coat: 'tan' }], with: null, egg: null }), pp({ v: 1, list: [{ ...P1, name: '' }], with: null, egg: null }),
+    pp({ v: 1, list: [{ ...P1, name: '一二三四五六七八九十一二三' }], with: null, egg: null }), pp({ v: 1, list: [P1, P1], with: null, egg: null }), pp({ v: 1, list: [P1], with: 'p9', egg: null }),
+    pp({ v: 1, list: [{ ...P1, coins: 9 }], with: null, egg: null }), pp({ v: 1, list: [], with: null, egg: { kind: 'cat', coat: 'calico', at: '2026-12-30', x: 1 } }), pp({ v: 1, list: [], with: null }),
+    pp({ v: 1, list: Array.from({ length: rulesM.PETS_MAX + 1 }, (_, i) => ({ ...P1, id: 'p' + i })), with: null, egg: null }),
+    get(O, 'users/uS1/own/pets'), get(C, 'users/uS1/own/pets'), set(O, 'users/uS1/own/pets', { id: 'pets', d: JSON.stringify({ v: 1, list: [], with: null, egg: null }), _u: 8 })]);
+  check('N19q anything else is refused (an unknown animal or coat, no name, a long name, the same pet twice, walking with a pet that is not there, extra fields, too many); nobody else reads or writes them', r.every(x => x.denied), r.map(x => x.st));
   // own/bests（自訂的個人最佳）：只有本人；只收 { v: 1, items: [...] }，跟 cli/lib/bests.mjs 的 customOf 一樣
   const bsM = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'bests.mjs')).href);
   const cb = (d, extra) => set(S1, 'users/uS1/own/bests', { id: 'bests', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 7, ...(extra || {}) });
