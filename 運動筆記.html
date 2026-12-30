@@ -3102,7 +3102,8 @@ h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family
 .ph-room { position: relative; isolation: isolate; overflow: hidden; min-height: 6.4rem; padding: .9rem 8.4rem .9rem 1.2rem; border-radius: 1.2rem; align-items: center; }
 .ph-room > .hroom { position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, #d98f56 1.614rem, #f9d9a8 1.614rem); }
 .ph-room > .hroom > svg { position: absolute; right: 0; bottom: 0; width: auto; height: 6.4rem; aspect-ratio: 39 / 23; }
-.ph-room .lamp { display: none; }   /* 小房間不放燈：標題長的語言會壓到 */
+.ph-room .lamp { display: none; }
+.lhero.ph-room { display: flex; padding-top: 1.1rem; padding-bottom: 2.2rem; } .lhero.ph-room .lline { color: #5a3f2e; }   /* 小房間不放燈：標題長的語言會壓到 */
 @media (max-width: 700px) { .ph-room { padding-right: 6.6rem; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: .5rem; } }
 .fin-hero { position: relative; isolation: isolate; overflow: hidden; align-items: flex-start; min-height: 13.5rem; padding: 1.1rem 1.3rem; border-radius: 1.3rem; }
 .fin-hero > .hroom { position: absolute; z-index: -1; inset: 0; }
@@ -22311,7 +22312,7 @@ function viewLanding(root) {
   const go = !using ? null : [goneBanner(), open.length ? open.map(openBanner) : h('section', { class: 'lcta lgo', 'aria-labelledby': 'ld-go-h' },
     h('h2', { id: 'ld-go-h' }, $t('今天要練什麼？')), h('a', { class: 'btn btn-primary', href: '#/' }, $t('看訓練計劃')))];
   addKids(root, h('div', { class: 'land' },
-    h('div', { class: 'lhero' }, h('div', null, h('h1', null, $t('HomeGym家裡健身')), h('p', { class: 'lline' }, $t('幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。')))),
+    litHead(h('div', { class: 'lhero' }, h('div', null, h('h1', null, $t('HomeGym家裡健身')), h('p', { class: 'lline' }, $t('幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。'))))),   // 介紹頁最上面也是同一個房間和人物
     go, band, h('div', { class: 'lsecs' }, secs), cta,
     h('footer', { class: 'lfoot' }, h('a', { href: '#/about' }, $t('說明')), CLOUD_OK ? [pageLink('/privacy', $t('隱私權政策')), pageLink('/terms', $t('服務條款'))] : null)));
   return () => { aboutShown = null; for (const v of root.querySelectorAll('video')) v.pause(); };
