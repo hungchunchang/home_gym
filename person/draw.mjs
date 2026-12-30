@@ -37,14 +37,15 @@ function tube(pts) {
 }
 const line = (d, c, o, w = 1.3) => o > .02 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${f(Math.min(1, o))}"></path>` : '';
 const fist = (c, r, fill, x = '') => circ(c, r, fill, x);
+const bunOf = (who, w) => (w.do || (who === 'f' ? 'bun' : 'short')) === 'bun';   // 髮型：包頭或短髮；沒選就照人物原本的（女包頭、男短髮）
 /* 頭（側面）：u 往頭頂、fr 往臉的方向 */
 function head(c, u, fr, who, w, R = 10.2) {
   const band = () => w.band ? `<path d="M${q(4.6, 8.7)}C${q(5, 3)} ${q(3.4, -5)} ${q(1.4, -10)}" fill="none" stroke="${w.band}" stroke-width="${f(R * .3)}"></path>` : '';
   const q = (a, b) => P(at(c, u, a * R / 10, fr, b * R / 10)), r = v => f(v * R / 10);
   let s = '';
-  if (who === 'f') s += circ(at(c, u, (fr[1] > .5 ? 13 : 9.4) * R / 10, fr, (fr[1] > .5 ? -1 : -9.6) * R / 10), R * .5, w.hair);
+  if (bunOf(who, w)) s += circ(at(c, u, (fr[1] > .5 ? 13 : 9.4) * R / 10, fr, (fr[1] > .5 ? -1 : -9.6) * R / 10), R * .5, w.hair);
   s += path(`M${q(9.6, 0)}C${q(9.6, 6)} ${q(6, 8.6)} ${q(2.6, 8.8)}C${q(1.4, 9)} ${q(-.6, 10.8)} ${q(-1.6, 10.6)}C${q(-2.6, 10.4)} ${q(-2.6, 9)} ${q(-3.6, 8.8)}C${q(-6, 8.6)} ${q(-8.6, 8.2)} ${q(-9.4, 5.2)}C${q(-10, 2)} ${q(-9, -4)} ${q(-6, -7.6)}C${q(-2, -11)} ${q(9.6, -10)} ${q(9.6, 0)}Z`, w.skin);
-  s += who === 'f'
+  s += bunOf(who, w)
     ? path(`M${q(3.6, 8.6)}C${q(12, 8)} ${q(13.4, -3)} ${q(9, -8)}C${q(5, -12)} ${q(-4, -11.4)} ${q(-6.4, -7)}C${q(-3, -7)} ${q(-1, -5)} ${q(0, -2.6)}C${q(4, -2.4)} ${q(5.6, 3)} ${q(3.6, 8.6)}Z`, w.hair)
     : path(`M${q(4.8, 9.2)}C${q(11, 10.4)} ${q(13.6, 1)} ${q(11, -5)}C${q(8, -11.6)} ${q(-1, -12)} ${q(-4.4, -8.6)}C${q(-3, -6)} ${q(-1, -4.6)} ${q(-.6, -2.4)}L${q(2.6, -1.6)}C${q(3, 1)} ${q(4, 3)} ${q(6, 4)}C${q(6.4, 6)} ${q(5.6, 8)} ${q(4.8, 9.2)}Z`, w.hair);
   s += circ(at(c, u, -1.4 * R / 10, fr, -3 * R / 10), R * .2, w.skin2) + circ(at(c, u, .3 * R / 10, fr, 5.6 * R / 10), R * .1, '#2a1b16');
@@ -53,10 +54,10 @@ function head(c, u, fr, who, w, R = 10.2) {
 }
 function headFront(c, who, w, R = 10.2, flip = 1) {
   const q = (a, b) => `${f(c[0] + b * R / 10)} ${f(c[1] + a * flip * R / 10)}`; let s = '';
-  if (who === 'f') s += circ([c[0], c[1] + 11.5 * flip * R / 10], R * .46, w.hair) + path(`M${q(4, -10.4)}C${q(14, -9)} ${q(14, 9)} ${q(4, 10.4)}L${q(-3, 9.6)}L${q(-3, -9.6)}Z`, w.hair);
+  if (bunOf(who, w)) s += circ([c[0], c[1] + 11.5 * flip * R / 10], R * .46, w.hair) + path(`M${q(4, -10.4)}C${q(14, -9)} ${q(14, 9)} ${q(4, 10.4)}L${q(-3, 9.6)}L${q(-3, -9.6)}Z`, w.hair);
   s += circ([c[0] - R * .92, c[1] - 1 * flip], R * .18, w.skin2) + circ([c[0] + R * .92, c[1] - 1 * flip], R * .18, w.skin2);
   s += path(`M${q(8, 0)}C${q(8, 12)} ${q(-10.6, 10)} ${q(-10.6, 0)}C${q(-10.6, -10)} ${q(8, -12)} ${q(8, 0)}Z`, w.skin);
-  s += who === 'f' ? path(`M${q(1, -9.2)}C${q(12, -11)} ${q(13, 11)} ${q(1, 9.2)}C${q(5, 6)} ${q(6, 0)} ${q(7, -3)}C${q(5, -6)} ${q(4, -8)} ${q(1, -9.2)}Z`, w.hair) : path(`M${q(1.6, -9.6)}C${q(14.6, -12)} ${q(14.6, 12)} ${q(1.6, 9.6)}C${q(4, 8)} ${q(5, 6)} ${q(5, 4)}C${q(6.4, 0)} ${q(5, -4)} ${q(5.4, -7)}C${q(4, -8)} ${q(3, -9)} ${q(1.6, -9.6)}Z`, w.hair);
+  s += bunOf(who, w) ? path(`M${q(1, -9.2)}C${q(12, -11)} ${q(13, 11)} ${q(1, 9.2)}C${q(5, 6)} ${q(6, 0)} ${q(7, -3)}C${q(5, -6)} ${q(4, -8)} ${q(1, -9.2)}Z`, w.hair) : path(`M${q(1.6, -9.6)}C${q(14.6, -12)} ${q(14.6, 12)} ${q(1.6, 9.6)}C${q(4, 8)} ${q(5, 6)} ${q(5, 4)}C${q(6.4, 0)} ${q(5, -4)} ${q(5.4, -7)}C${q(4, -8)} ${q(3, -9)} ${q(1.6, -9.6)}Z`, w.hair);
   s += circ([c[0] - R * .36, c[1] - .6 * flip], R * .1, '#2a1b16') + circ([c[0] + R * .36, c[1] - .6 * flip], R * .1, '#2a1b16') + `<path d="M${q(-5.4, -2)}Q${q(-7, 0)} ${q(-5.4, 2)}" stroke="#8a4a34" stroke-width="${f(R * .09)}" fill="none" stroke-linecap="round"></path>`;
   return s + (w.band ? `<path d="M${q(3.6, -9.9)}Q${q(6.4, 0)} ${q(3.6, 9.9)}" fill="none" stroke="${w.band}" stroke-width="${f(R * .3)}"></path>` : '');
 }
