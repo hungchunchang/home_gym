@@ -3096,6 +3096,10 @@ h1, .btn-start, .me-val b { -webkit-text-stroke: .025em currentColor; }   /* 圓
 h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family: Huninn, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; font-weight: 400 !important; }
 .btn-start.btn-start-alt { background: #fbe6c6; border-color: transparent; }
 .hroom { display: block; overflow: hidden; background: linear-gradient(#f9d9a8 74.78%, #d98f56 74.78%); }
+.fin-hero { position: relative; isolation: isolate; overflow: hidden; align-items: flex-start; min-height: 13.5rem; padding: 1.1rem 1.3rem; border-radius: 1.3rem; }
+.fin-hero > .hroom { position: absolute; z-index: -1; inset: 0; }
+.fin-hero > div { max-width: 62%; } .fin-hero .muted { color: #5a3f2e; }
+@media (max-width: 700px) { .fin-hero { display: block; min-height: 0; padding: 0; border-radius: 0; overflow: visible; } .fin-hero > .hroom { position: static; height: min(11rem, 46vw); margin: 0 0 .9rem; border-radius: 1.1rem; } .fin-hero > .hroom > svg { width: auto; aspect-ratio: 39 / 23; margin: 0 auto; } .fin-hero > div { max-width: none; } .fin-hero .muted { color: var(--muted); } }
 .hroom.night { background: linear-gradient(transparent 74.78%, #222b57 74.78%); }
 .hroom > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .home-head { position: relative; isolation: isolate; }
@@ -3179,6 +3183,12 @@ body.rest-mode :focus-visible { outline-color: #fff6e0; }
 button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no-repeat, linear-gradient(#e0a63f, #e0a63f) 50% 100% / 2px 24% no-repeat, linear-gradient(#e0a63f, #e0a63f) 0 50% / 22% 2px no-repeat, linear-gradient(#e0a63f, #e0a63f) 100% 50% / 22% 2px no-repeat, #ffd98a; color: #24305e; font-weight: 800; }
 .rcal-d.today { box-shadow: 0 0 0 2px #fff6e0; }
 .rcal-d.sel { box-shadow: 0 0 0 2px #2b3566, 0 0 0 5px #fff6e0; }
+/* 「有做」的記號都是亮燈的窗，跟月曆的房子同一套（整個網頁同一套樣子，使用者 12-30） */
+.rdot, .fam-day > i, .en-ok { border-radius: 32% 32% 14% 14%; }
+.rdot, .rdot.ract, .rpdot.ract, .fam-day.on > i, .en-ok.on { background: #ffd98a; color: #24305e; border: 0; box-shadow: inset 0 0 0 2px #e0a63f; }
+.rdot { box-shadow: inset 0 0 0 3px #e0a63f; } .rdot.off { background: var(--cell-empty); box-shadow: none; }
+.fam-day > i, .en-ok { border-color: #e3d3b6; background: #f6ead3; }
+.rdone-it.sel .rdot { outline-color: #2b3566; }
 .ry-m, button.ry-m { background: #2b3566; color: #fff6e0; border-color: #2b3566; }
 .ry-m .ry-h > span { color: #cdd5f5; }
 .ry-cal i, .ry-legend i { background: #1b2450; } .ry-m .ry-cal i.future { background: #242e5c; border: 0; box-shadow: none; outline: 0; } .ry-cal i.pad { background: none; }
@@ -20264,7 +20274,7 @@ function viewTrain(root, logId) {
     repaint = () => { clearTimeout(wait); if (typing()) { wait = setTimeout(() => { if (repaint) repaint(); }, 700); return; }
       const now = [tiles(), grewCard(log), didCard(), reelLine(log.date)]; parts.forEach((x, i) => x.replaceWith(now[i])); parts = now; };
     setKids(root, back.length ? h('div', { class: 'fin-back' }, backBtn()) : null,
-      h('div', { class: 'page-head' }, h('div', null,
+      h('div', { class: 'page-head fin-hero' }, Room(PERSON.standing(STD.GENERAL, who(), myM())), h('div', null,   // 做完了：白天的房間，人物站著（整個網頁同一套樣子，使用者 12-30）
         h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) }).replace(/ – /g, '\u00a0–\u00a0')),
         h('h1', null, setsShort(log.items) ? $t('今天做了 {n} 組，辛苦了！', { n: setsDid(log.items) }) : $t('訓練完成，辛苦了！')), h('p', null, logTitle(log)))),
       parts,
