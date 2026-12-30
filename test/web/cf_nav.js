@@ -211,6 +211,21 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const kShut = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded'), open: document.body.classList.contains('menu-open') }));
   check('F6c keyboard at 390: Enter on ☰ opens the menu with the focus on the page you are on; Tab runs down the tabs in order and stays in the menu; Esc shuts it and puts the focus back on ☰',
     kOpen.exp === 'true' && kOpen.act && kOpen.act.tab === 'home' && kOpen.act.inDrawer && seq.length === 10 && eq(seq.slice(0, 6).map(a => a.text), SIX.slice(1)) && seq.slice(0, 6).every((a, i) => i === 0 || a.top > seq[i - 1].top) && kShut.exp === 'false' && !kShut.open && kShut.act && kShut.act.id === 'menu-btn', { kOpen, seq: seq.map(a => a.text + '@' + a.top), kShut });
+  // 設定頁：收起一格，那一行留在原地（整頁變短也不會跳），捲回去以後不留空白
+  const setHold = await NF.ev(async () => {
+    const top = b => Math.round(b.getBoundingClientRect().top), q = k => document.querySelector(`#main [data-set="${k}"] .set-h`), doc = () => document.documentElement.scrollHeight, out = { rows: [] };
+    await __t.go('#/stats'); await __t.go('#/settings'); await __t.idle(300); out.doc0 = doc();
+    for (const k of [...document.querySelectorAll('#main [data-set]')].map(e => e.dataset.set)) {
+      await __t.sec(k); await __t.idle(700);
+      const a = top(q(k)); q(k).click(); const b = top(q(k)); await __t.idle(300); const c = top(q(k)); refresh(); await __t.idle(200);
+      out.rows.push([k, a, b, c, top(q(k)), q(k).getAttribute('aria-expanded')]);
+    }
+    await __t.sec('backup'); await __t.idle(700); window.scrollTo(0, top(q('backup')) + scrollY - 60); await __t.idle(200);
+    const a = top(q('backup')); q('backup').click(); await __t.idle(300); out.high = [a, top(q('backup')), Math.round(scrollY)];
+    window.scrollTo(0, 0); await __t.idle(300); out.doc1 = doc(); return out;
+  });
+  check('F7 390: closing a section on the settings page leaves its row exactly where it was on the screen, also when the page gets too short to stay scrolled there and when the page is drawn again; scrolling back up leaves no empty space at the bottom',
+    setHold.rows.length > 8 && setHold.rows.every(([, a, b, c, d, x]) => [b, c, d].every(v => Math.abs(v - a) <= 1) && x === 'false') && Math.abs(setHold.high[1] - setHold.high[0]) <= 1 && setHold.high[2] > 0 && setHold.doc1 === setHold.doc0, { high: setHold.high, doc: [setHold.doc0, setHold.doc1], bad: setHold.rows.filter(r => r.slice(2, 5).some(v => Math.abs(v - r[1]) > 1) || r[5] !== "false"), n: setHold.rows.length });
   // 手機的選單：從左邊滑出來、灰色的那一層、按旁邊或選了一頁就收回去
   const before = await NF.ev(async () => { await __t.go('#/'); await __t.sec('needs'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
   await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
@@ -389,6 +404,15 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   }
   await N.size(1728, 1000);
   // 從課表過去「說明」、再回來：說明是選單上的頁面，沒有「‹ 上一頁」；瀏覽器的上一頁照樣回得去
+  await N.size(390, 844);
+  const aiHold = await N.ev(async () => {
+    await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); await __t.idle(700);
+    const top = () => Math.round(document.querySelector('#main [data-set="ai"] .set-h').getBoundingClientRect().top);
+    window.scrollBy(0, top() - 70); await __t.idle(200); const a = top(); document.querySelector('#main [data-set="ai"] .set-h').click(); await __t.idle(400); return [a, top(), Math.round(scrollY)];
+  });
+  await N.shot(path.join(OUT, 'set-shut-390.png'));
+  check('F7b 390, signed in: shutting "連接的 AI" after scrolling down to it leaves that row where it was', Math.abs(aiHold[0] - aiHold[1]) <= 1 && aiHold[2] > 0, aiHold);
+  await N.size(1728, 1000);
   let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
   check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to settings, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/settings' && !bk.modal && bk.now === 0, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
