@@ -17,7 +17,7 @@ const HELP = () => {
   window.__it = () => __log().items[__log().cursor];
   window.__back = async () => { q('#main .tr-back1').click(); await __t.frames(2); return __st(); };
   window.__big = async () => { q('#main .big-btn:not(.dark)').click(); await __t.frames(2); return __st(); };
-  window.__link = async t => { all('#main .tr-links .btn').find(b => b.textContent.trim() === $t(t)).click(); await __t.frames(2); return __st(); };
+  window.__link = async t => { const b = all('#main .tr-links .btn').find(b => b.textContent.trim() === $t(t)); if (b) b.click(); else { document.querySelector('#main .tr-stop').click(); await __t.until(() => __t.modal(), 3000); [...__t.modal().querySelectorAll('.btn')].find(b => b.textContent.trim() === $t(t)).click(); }   /* 「結束這個動作」在「暫停或結束」裡 */ await __t.frames(2); return __st(); };
   window.__st = () => { const l = __log(), it = __it(), T = q('#main .do-timer');
     return { status: l.status, cursor: l.cursor, phase: it.phase, sets: l.items.map(i => i.sets.length), done: l.items.map(i => !!i.done), skipped: l.items.map(i => !!i.skipped),
       back: all('#main .tr-back1').length, big: (q('#main .big-btn') || { textContent: '' }).textContent.trim(), timer: T && T.textContent, rest: it.restEndsAt ? Math.round((it.restEndsAt - Date.now()) / 1000) : null,
@@ -220,12 +220,12 @@ const PLAN = { schema: 'workout-plan/v1', title: '回到上一步', notes: '',
   const seen = {};
   for (const l of ['zh', 'en', 'ja']) {
     if (l !== 'zh') { await ev(l => setLang(l), l).catch(() => {}); await sleep(1500); await p.inject(); await ev(HELP); }
-    const T = await ev(() => [$t('先離開，等一下繼續'), $t('結束這次訓練'), $t('結束今天的訓練'), $t('換下一個動作')]);
+    const T = await ev(() => [$t('先離開，等一下繼續'), $t('結束這次訓練'), $t('結束今天的訓練'), $t('換下一個動作'), $t('剩下的不做了，結束這個動作')]);   // 照課表、休息的時候「暫停或結束」多一顆「結束這個動作」（手機上三顆排成直的）
     for (const w of [360, 390, 1280]) { await p.size(w, w === 1280 ? 800 : 640); await go(freeId); const f = await wins(); await go(planId); seen[l + w] = { T, f, pl: await wins() }; }
   }
   const fits = a => a.every(b => b.n <= 2 && !b.cut), same = (a, b) => Math.abs(a.w - b.w) <= 1, ts = a => a.map(b => b.t);
   check('B29 zh, en, ja at 360, 390, 1280: "暫停或結束" is "先離開，等一下繼續｜結束這次訓練"; "全部動作" has the way out too, under "結束今天的訓練｜換下一個動作" while resting in 直接開始 and beside "結束今天的訓練" with a plan; buttons side by side are the same width, two lines at most (Chinese breaks after the comma), nothing cut off',
-    Object.values(seen).every(({ T: [out, end, end2, next], f, pl }) => eq(ts(f[0]), [end2, next, out]) && eq(ts(f[1]), [out, end]) && eq(ts(pl[0]), [out, end2]) && eq(ts(pl[1]), [out, end]) && [f[0].slice(0, 2), f[1], pl[0], pl[1]].every(a => same(a[0], a[1])) && [f, pl].flat().every(fits)) && ['zh360', 'zh390'].every(k => [seen[k].f[1][0], seen[k].pl[0][0], seen[k].pl[1][0]].every(b => b.l1 === '先離開，')), seen);
+    Object.values(seen).every(({ T: [out, end, end2, next, $t3], f, pl }) => eq(ts(f[0]), [end2, next, out]) && eq(ts(f[1]), [out, end]) && eq(ts(pl[0]), [out, end2]) && eq(ts(pl[1]), [out, $t3, end]) && [f[0].slice(0, 2), f[1], pl[0], pl[1], pl[1].slice(1)].every(a => same(a[0], a[1])) && [f, pl].flat().every(fits)) && ['zh360', 'zh390'].every(k => [seen[k].f[1][0], seen[k].pl[0][0]].every(b => b.l1 === '先離開，')), seen);
   r = await ev(async () => { document.querySelector('#main .tr-ctl .btn').click(); await __t.until(() => __t.modal(), 3000); __t.modal().querySelector('.fr-stop .btn').click(); await __t.until(() => document.querySelector('.home > .banner'), 4000); await __t.frames(2); return [__log().status, __t.modal() ? 1 : 0, document.body.classList.contains('in-train')]; });
   check('B30 the one in "全部動作" goes to the training plan with the workout still open', eq(r, ['active', 0, false]), r);
   check('B24 no page errors', p.errs.length === 0, p.errs.slice(0, 5));

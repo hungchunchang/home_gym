@@ -72,9 +72,11 @@ const HELP = () => {
     const w = root.querySelector('.aip-wait .btn-line'); if (w) add('wait', w.parentElement, btns(w.parentElement));
     for (const r of root.querySelectorAll('.plan-row, .item-row')) if (!r.lastElementChild.classList.contains('item-ctl')) add(r.className, r.lastElementChild, btns(r.lastElementChild));   // 編輯課表每個動作那一排是上移、下移的小圖示，不算
     for (const r of root.querySelectorAll('.day-row')) { const b = r.querySelector('.btn:not(.btn-ghost)'); if (b) add('day-row', b.parentElement, btns(b.parentElement)); }
-    for (const hd of root.querySelectorAll('.page-head')) add('page-head', hd, btns(hd, true));
+    for (const hd of root.querySelectorAll('.page-head')) add(hd.classList.contains('ph-line') ? 'page-line' : 'page-head', hd, btns(hd, true));   // ph-line：手機上標題和按鈕同一排，按鈕靠右
     const pa = root.querySelector('[data-add]'); if (pa) add('add', pa.parentElement, btns(pa.parentElement));
-    for (const g of groups) { const r = g.phone || /grid/.test(getComputedStyle(g.box).display) && g.name !== 'seg' ? __fill(g.box, g.els) : __same(g.els, g.name !== 'way'); if (!r.ok) bad.push({ g: g.name, ...r }); }
+    const line = g => { const b = R(g.box), t = R(g.box.firstElementChild), rs = g.els.map(R), last = rs[rs.length - 1];   // 右邊貼齊、和標題上下對齊、沒有疊到標題
+      return { ok: Math.abs(last.right - b.right) <= 1.5 && rs.every(r => Math.abs((r.top + r.bottom) / 2 - (t.top + t.bottom) / 2) <= 2 && r.left >= t.right - .5), n: rs.length, rows: [rs.map(x => [Math.round(x.left), Math.round(x.width)])], txt: g.els.map(e => e.textContent.trim()) }; };
+    for (const g of groups) { const r = g.phone && g.name === 'page-line' ? line(g) : g.phone || /grid/.test(getComputedStyle(g.box).display) && g.name !== 'seg' ? __fill(g.box, g.els) : __same(g.els, g.name !== 'way'); if (!r.ok) bad.push({ g: g.name, ...r }); }
     return bad; };
 };
 const steady = (p) => p.ev(async () => { const fr = () => new Promise(r => requestAnimationFrame(r)); let last = '', same = 0;

@@ -21,6 +21,14 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   let p; try { p = decodeURIComponent(url.pathname); } catch (err) { return; }
   if (SKIP.test(p)) return;
+  if (p.startsWith('/字型/')) {   // 字型檔不會變：存過就用存的（css 照樣先上網拿最新的）
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE), hit = await cache.match(req), css = p.endsWith('.css');
+      if (hit && !css) return hit;
+      try { const r = await fetch(req); if (r.ok) cache.put(req, r.clone()).catch(() => {}); return r; } catch (err) { if (hit) return hit; throw err; }
+    })());
+    return;
+  }
   const nav = req.mode === 'navigate';
   if (!nav && !SHELL.includes(p)) return;
   e.respondWith((async () => {

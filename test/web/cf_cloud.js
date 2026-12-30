@@ -8,7 +8,7 @@ const PRE = `(() => { if (location.protocol !== 'http:') return;
   /* 記下每個畫面「第一次畫出來」的樣子，用來確認連線的那一兩秒版面沒有跳 */
   window.__first = {};
   new MutationObserver(() => { const f = window.__first, st = typeof cloud !== 'undefined' ? cloud.state : null;
-    const tabs = document.querySelector('.rtabs'); if (tabs && f.tabsTop === undefined) { f.tabsTop = tabs.getBoundingClientRect().top; f.who = !!document.querySelector('.rwho'); f.state = st; }
+    const tabs = document.querySelector('.rtabs'); if (tabs && f.tabsTop === undefined) { f.tabsTop = tabs.getBoundingClientRect().top; f.who = !!document.querySelector('.rwho-s'); f.state = st; }
     const h2 = [...document.querySelectorAll('#main .card h2')].find(x => x.textContent === '影片資料夾'); if (h2 && f.folderTop === undefined) { f.folderTop = h2.getBoundingClientRect().top; f.state2 = st; const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); f.acct = c ? c.textContent : null; f.dis = c ? [...c.querySelectorAll('.set-b button, .set-b input')].every(b => b.disabled) : null; }
     const h1 = document.querySelector('#main h1'); if (h1 && location.hash.startsWith('#/rooms/') && document.querySelector('#main .room') && f.fam === undefined) { f.fam = document.querySelectorAll('.fam-card').length; f.state3 = st; }
     if (document.querySelector('#main > *') && f.data === undefined && typeof S !== 'undefined' && typeof dbAcct !== 'undefined') f.data = { logs: S.logs.size, plans: S.plans.size, db: dbAcct.name, state: st };   // 第一個畫面畫的是哪一份資料
@@ -28,6 +28,7 @@ const HELP = () => {
   window.__cloud = () => ({ state: cloud.state, member: cloud.member, owner: cloud.owner, sync: cloud.sync, uid: cloud.user && cloud.user.uid, name: cloud.name, people: cloud.people.map(p => [p.name, (p.days || []).length]), dirty: cloud.dirty.size, err: cloud.err && (cloud.err.code || cloud.err.message), emails: cloud.fam && cloud.fam.emails, ds: DS === S });
   window.__denied = async fn => { try { await fn(cloud.fb, cloud.db); return 'allowed'; } catch (e) { return e.code || String(e); } };
   /* 「教室」那一頁的卡片（家人名單已經沒有了：list 一定是空的） */
+  window.__who = async name => { const s = document.querySelector('.rtop .rwho-s'), o = [...s.options].find(x => x.textContent === name); if (!o) throw new Error('選單裡沒有：' + name); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); await __t.quiet(); };
   window.__fam = async () => { await __nav('#/settings'); let list = [], lh = [];
     const live = cloud.state === 'in' && cloud.member; if (live) cloud.peopleAt = 0;
     await __nav('#/rooms'); if (live) await __t.until(() => cloud.peopleAt !== 0); await __t.quiet();   // 重讀教室和人：等讀完、畫好
@@ -47,7 +48,7 @@ const HELP = () => {
 
   // ---------- C0 還沒登入 ----------
   let st = await A.ev(() => __fam()), cl = await A.ev(() => __cloud());
-  let set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); await __nav('#/stats'); return { card: c ? c.textContent : null, who: !!document.querySelector('.rwho') }; });
+  let set = await A.ev(async () => { await __nav('#/settings'); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); await __nav('#/stats'); return { card: c ? c.textContent : null, who: !!document.querySelector('.rwho-s') }; });
   check('C0 not signed in: the "family" tab is there with a sign-in button, settings have an account card, the records page is unchanged, and nothing has been sent to the cloud', cl.state === 'out' && st.tab && st.h.join('|') === '社群|還沒登入' && st.btns.includes('用 Google 帳號登入') && /還沒登入/.test(set.card) && !set.who && (await admin('users')).length === 0, { st, cl, set });
   await A.ev(() => __fam()); await A.shot(path.join(OUT, 'cloud-family-out-1728.png'));
   const chipOut = await A.ev(() => { const d = document.querySelector('#acct-d'), m = document.querySelector('#acct-m'), r = d.getBoundingClientRect(), main = document.querySelector('#main'), first = main.firstElementChild.getBoundingClientRect(), mr = main.getBoundingClientRect();
@@ -101,16 +102,16 @@ const HELP = () => {
 
   // ---------- C4 點卡片：用紀錄頁看那個人 ----------
   await A.ev(async () => { await __fam(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); });
-  let pk = await A.ev(async () => { const tabs = [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '月').click(); await __t.frames();
+  let pk = await A.ev(async () => { const tabs = [...document.querySelectorAll('.rtop .rwho-s option')].map(b => b.textContent + (b.selected ? '*' : '')); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '月').click(); await __t.frames();
     const h1 = document.querySelector('.rbig h1').textContent, exp = document.querySelector('.rtop .rexp-b'); const links = document.querySelectorAll('#main a[href^="#/exercise/"]').length, edit = !!__t.find(/^修改.+的紀錄$/), rows = document.querySelectorAll('.rplist > *').length;
     [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '日').click(); await __t.frames();
     const balls = document.querySelectorAll('.rdone button.rdone-it').length, sec = [...document.querySelectorAll('.rpanel .rsec > h3')].map(x => x.textContent), vid = !!document.querySelector('.rpanel video, .rpanel .vp-stage');
     return { hash: location.hash, tabs, h1, exp: exp.textContent + '/' + getComputedStyle(exp).visibility + '/' + exp.disabled, links, edit, rows, balls, sec, vid, who: statsState.who, ds: DS === S, n: DS.logs.size, overflow: __t.overflow() }; });
-  check('C4a clicking a card opens the records page on that person: a row of names on top with theirs selected, and the numbers are theirs (2 days this month)', pk.hash === '#/stats' && pk.tabs.join('|') === '我|阿寶*' && pk.who === uidB && !pk.ds && pk.n === 2 && pk.h1 === '這個月運動了 2 天' && pk.balls > 0, pk);
+  check('C4a clicking a card opens the records page on that person: the "whose records" menu on top has theirs selected, and the numbers are theirs (2 days this month)', pk.hash === '#/stats' && pk.tabs.join('|') === '我|阿寶*' && pk.who === uidB && !pk.ds && pk.n === 2 && pk.h1 === '這個月運動了 2 天' && pk.balls > 0, pk);
   check('C4b looking at someone else is read-only: no edit links, no links into my own exercise pages, the export button is hidden (its place is kept), the note section is just "notes" with no video', pk.links === 0 && !pk.edit && pk.rows > 0 && pk.exp === '匯出紀錄/hidden/true' && pk.sec.includes('筆記') && !pk.sec.includes('自己的筆記') && !pk.vid && pk.overflow <= 0, pk);
   await A.shot(path.join(OUT, 'cloud-peek-daily-1728.png'));
   await A.ev(async () => { [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === '肌群').click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === '週').click(); await __t.frames(); }); await A.shot(path.join(OUT, 'cloud-peek-muscle-1728.png'));
-  pk = await A.ev(async () => { await __t.click('我'); await __t.quiet(); const a = { who: statsState.who, n: DS.logs.size, mine: S.logs.size, tabs: [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), exp: getComputedStyle(document.querySelector('.rtop .rexp-b')).visibility }; await __t.click('阿寶'); await __t.quiet(); await __nav('#/'); return { ...a, dsAfterLeaving: DS === S, home: !!document.querySelector('.home') }; });
+  pk = await A.ev(async () => { await __who('我'); const a = { who: statsState.who, n: DS.logs.size, mine: S.logs.size, tabs: [...document.querySelectorAll('.rtop .rwho-s option')].map(b => b.textContent + (b.selected ? '*' : '')), exp: getComputedStyle(document.querySelector('.rtop .rexp-b')).visibility }; await __who('阿寶'); await __nav('#/'); return { ...a, dsAfterLeaving: DS === S, home: !!document.querySelector('.home') }; });
   check('C4c "me" switches back to my own records; leaving the records page while looking at someone else puts my own data back everywhere', pk.who === null && pk.n === pk.mine && pk.tabs.join('|') === '我*|阿寶' && pk.exp === 'visible' && pk.dsAfterLeaving && pk.home, pk);
 
   // ---------- C5 同一個人的第二台裝置 ----------
@@ -219,7 +220,7 @@ const HELP = () => {
   // ---------- C10 連線的那一兩秒：照上次的樣子畫，版面不跳 ----------
   await A.size(1728, 1000);
   await A.reload('#/stats'); let first = await A.ev(() => ({ ...window.__first })); await A.ev(HELP); await A.ev(() => __settle());
-  let now = await A.ev(() => ({ top: document.querySelector('.rtabs').getBoundingClientRect().top, names: [...document.querySelectorAll('.rwho-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'), state: cloud.state }));
+  let now = await A.ev(() => ({ top: document.querySelector('.rtabs').getBoundingClientRect().top, names: [...document.querySelectorAll('.rtop .rwho-s option')].map(b => b.textContent + (b.selected ? '*' : '')).join('|'), state: cloud.state }));
   check('C10a reopening the page on "records": the row of names is already there on the first paint (still connecting) and nothing moves once connected', first.state === 'loading' && first.who === true && first.tabsTop === now.top && now.names === '我*|爸爸' && now.state === 'in', { first, now });
   const chipNow = await A.ev(() => ({ text: document.querySelector('#acct-d').textContent, dis: document.querySelector('#acct-d').disabled, mainTop: document.querySelector('#main > *').getBoundingClientRect().top + scrollY }));
   check('C10d the top-right button already shows my name on the first paint (not clickable until connected) and the page below it does not move', first.chipState === 'loading' && first.chip === '小安' && first.chipDis === true && chipNow.text === '小安' && !chipNow.dis && first.mainTop === chipNow.mainTop, { first: { chip: first.chip, dis: first.chipDis, top: first.mainTop, st: first.chipState }, chipNow });
@@ -236,8 +237,8 @@ const HELP = () => {
 
   // ---------- C12 1280 寬 ----------
   await A.size(1280, 800);
-  const w1280 = await A.ev(async () => { await __fam(); const a = __t.overflow(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); const b = __t.overflow(), on = [...document.querySelectorAll('.rwho-b')].find(x => x.classList.contains('on')).textContent; await __t.click('我'); await __t.quiet(); return { a, b, on }; });
-  await A.ev(async () => { await __t.click('爸爸'); await __t.quiet(); }); await A.shot(path.join(OUT, 'cloud-peek-1280.png')); await A.ev(async () => { await __t.click('我'); await __t.quiet(); });
+  const w1280 = await A.ev(async () => { await __fam(); const a = __t.overflow(); document.querySelectorAll('.fam-card')[1].querySelector('.fam-main').click(); await __t.until(() => location.hash === '#/stats'); await __t.quiet(); const b = __t.overflow(), on = [...document.querySelectorAll('.rtop .rwho-s option:checked')].map(b => b.textContent)[0]; await __who('我'); return { a, b, on }; });
+  await A.ev(async () => { await __who('爸爸'); }); await A.shot(path.join(OUT, 'cloud-peek-1280.png')); await A.ev(async () => { await __who('我'); });
   check('C12 at 1280 wide neither the family page nor someone else\'s records overflow sideways', w1280.a <= 0 && w1280.b <= 0 && w1280.on === '爸爸', w1280);
 
   // ---------- C13 清除全部資料：雲端的不動；再登入就回來 ----------

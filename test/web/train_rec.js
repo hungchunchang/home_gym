@@ -101,7 +101,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     vids.ids.length === 1 && vids.set0 === vids.ids[0] && eq(vids.metas[0], [ids.sq, true, 'camera', true, true]), vids);
   check('R6 rest: the clip loops, muted, where the photo was, with the chip "剛剛・第 1 組"; "看影片" on it opens the window with 和上次比 (no earlier clip: greyed out), 慢動作, 刪掉; on the right the set card, the countdown, "開始第 2 組" with "錄這一組" beside it',
     r.phase === 'rest' && r.split && r.clip && !r.clip.two && eq(r.clip.chips, ['剛剛・第 1 組']) && eq(r.clip.srcs, ['blob']) && r.clip.muted && r.clip.loop && eq(r.acts.map(a => a[0]), ['和上次比', '慢動作', '刪掉']) && r.acts[0][1] === true && r.acts[2][1] === false && r.win.closed && r.win.open && r.win.back
-      && r.big === '開始第 2 組' && r.tog.cls === 'rs-tog on' && r.name === '錄影測試甲' && r.head === '第 1 組做完了' && eq(r.links, ['剩下的不做了，結束這個動作']), r);
+      && r.big === '開始第 2 組' && r.tog.cls === 'rs-tog on' && r.name === '錄影測試甲' && r.head === '第 1 組做完了' && eq(r.links, []), r);
   check('R7 the big button and "錄這一組" are in the same place as while doing the set; the video frame is the same size as the photo was; the row of buttons is not shown',
     same(r.bigR, doGeo.bigR) && same(r.togR, doGeo.togR) && same(r.stageR, doGeo.stageR) && r.over === 0, { big: [r.bigR, doGeo.bigR], tog: [r.togR, doGeo.togR], stage: [r.stageR, doGeo.stageR], cap: [r.capR, doGeo.capR] });
   await jpg('rec-rest-review-1728');
@@ -187,7 +187,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
     r.a.tog.cls === 'rs-tog on' && r.a.tog.d.startsWith('M3 3l18 18') && r.b.phase === 'set' && r.b.band && r.b.band.nocam === '相機沒有打開改用手機拍好的影片檔' && r.b.band.off && !r.b.band.pip && r.c.phase === 'set' && /^0:0[1-9]$/.test(r.timer) && same(r.b.bigR, r.a.bigR), r);
   await jpg('rec-permission-refused-1728');
   r = await ev(async () => { await __press(__big()); return __wait(() => __it().phase === 'rest'); });
-  check('R22 without a clip the rest screen is the usual full countdown, with "錄這一組" beside "不等了，開始第 3 組"', r.rest && !r.split && r.big === '不等了，開始第 3 組' && r.tog && r.rowSame && r.over === 0, r);
+  check('R22 without a clip the rest screen is the usual full countdown, with "錄這一組" beside "直接開始第 3 組"', r.rest && !r.split && r.big === '直接開始第 3 組' && r.tog && r.rowSame && r.over === 0, r);
   await jpg('rec-rest-nocam-1728');
   await ev(() => { window.__deny = false; });
 

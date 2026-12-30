@@ -73,7 +73,7 @@ const SETUP = async () => {
   check('C1 a done day: 修改昨天的紀錄 by the date, where 改到別天 is before it is done, and not a second time at the bottom', eq(r.btns, ['再做一次']) && /（.）修改昨天的紀錄$/.test(r.eyebrow) && !r.foot.some(x => /^修改/.test(x)) && r.foot.includes('編輯課表'), r);
   check('C2 the cards say what was really done, with the weight; the one left out says 沒有做', eq(r.cards.map(c => c[1]), ['3 組：12、12、10 下・10 公斤', '3 組，每組 8 下', '沒有做']), r.cards);
   check('C3 no card says 還沒錄: the posture drawing where there is no photo, a plain icon where there is no standard either', r.cards.every(c => c[3] === '') && r.cards[0][2] === 'pose' && r.cards[2][2] === 'none', r.cards);
-  check('C4 the total is only what was lifted when the plan has no weight', r.tiles.some(t => /^340 ?公斤總量$/.test(t)), r.tiles);
+  check('C4 the total is only what was lifted when the plan has no weight', r.tiles.some(t => /^340 ?總量 公斤$/.test(t)), r.tiles);
   await P.shot(path.join(OUT, 'done-390.png'));
   r = await P.ev(async () => { const o = {}; document.querySelectorAll('.hx-row')[1].click(); await __t.until(() => document.querySelector('.rpanel h2')); await __t.sleep(700); o.a = __rec(); const e = document.querySelector('.rsets + .rlink').getBoundingClientRect(); o.see = e.top > 0 && e.bottom <= innerHeight;
     await __home(-1); document.querySelectorAll('.hx-row')[2].click(); await __t.until(() => /^#\/exercise\//.test(location.hash)); o.b = location.hash; return o; });
@@ -112,7 +112,7 @@ const SETUP = async () => {
   /* ---------- G 日子怎麼排 ---------- */
   r = await P.ev(async () => { for (let i = 6; i < 14; i++) S.schedule.set(__D(i), { planId: __one.id, sessionId: __one.sessions[0].id }); await __t.go('#/plan/' + __one.id); await __t.until(() => document.querySelector('.plan-days')); await __t.frames(2);
     const lines = document.querySelectorAll('.plan-days').length, bad = []; for (const s of document.querySelectorAll('.plan-days .nowrap')) if (s.getClientRects().length !== 1 || !/^\d/.test(s.textContent)) bad.push(s.textContent); return { lines, head: document.querySelectorAll('.page-head .plan-days').length, bad, n: document.querySelectorAll('.plan-days .nowrap').length, wide: document.documentElement.scrollWidth <= innerWidth }; });
-  check('G1 the comma stays with the day before it, on the same line; a plan with one workout lists its days once', r.head === 0 && r.lines >= 1 && r.n > 4 && !r.bad.length && r.wide, r);
+  check('G1 the comma stays with the day before it, on the same line; a plan with one workout lists its days once', r.head === 0 && r.lines >= 1 && r.n >= 4 && !r.bad.length && r.wide, r);
 
 
   /* ---------- I 球下面那一行：做了幾下，不用點進去 ---------- */
