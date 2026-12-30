@@ -23,6 +23,9 @@ function shoe(ankle, toe, w, dim, F) {
   return path(`M${q(-7, -2)}L${q(-7, 2)}C${q(-7, h + 3)} ${q(5, h + 3.4)} ${q(6.5, h)}C${q(9, 3.6)} ${q(L - 2, 3.6)} ${q(L, -.4)}L${q(L, -2)}Z`, dim ? '#d6cfc4' : w.shoe) + path(`M${q(-7.4, -1.6)}L${q(L + .4, -1.6)}L${q(L, -3.4)}L${q(-7, -3.4)}Z`, dim ? '#b98a3a' : w.sole);
 }
 /* 肌肉：m = { leg, chest, back, arm }，0（剛開始）到 1（最壯）；女生長得少一點。沒給就是原本的樣子 */
+/* 商店買的衣服：整個網頁的人物（首頁、休息、示範）都穿同一套。setLook({ shirt, shirt2, shorts, shorts2, shoe }) */
+let LOOK = {};
+export const setLook = o => { LOOK = o || {}; };
 const grow = (m, who) => { const F = who === 'f' ? { leg: 1, chest: .5, back: .75, arm: .62 } : { leg: 1.1, chest: 1.1, back: 1.1, arm: 1.05 }, v = k => Math.pow((m && m[k]) || 0, 1.15) * F[k]; return { leg: v('leg'), chest: v('chest'), back: v('back'), arm: v('arm') }; };
 /* 一整條手或腳：中線的點和兩側的寬度，外輪廓一筆畫完，關節不會有折角 */
 function tube(pts) {
@@ -70,7 +73,7 @@ function withArms(p, body) {
 }
 export function side(p, body, who = 'f', { halo = '', look = 0, tilt = null, m = null, wear = null } = {}) {
   p = withArms(p, body);
-  const w = { ...WHO[who], ...wear }, k = w.k, g = grow(m, who), kl = k * (1 + .3 * g.leg), ka = k * (1 + .46 * g.arm), Q = c => ` stroke="${c}" stroke-width="1.1" stroke-linejoin="round"`, SK = Q(w.skin2), ST = Q(w.shirt2), SO = Q(w.shorts2);
+  const w = { ...WHO[who], ...LOOK, ...wear }, k = w.k, g = grow(m, who), kl = k * (1 + .3 * g.leg), ka = k * (1 + .46 * g.arm), Q = c => ` stroke="${c}" stroke-width="1.1" stroke-linejoin="round"`, SK = Q(w.skin2), ST = Q(w.shirt2), SO = Q(w.shorts2);
   const { ankle: A, knee: K, hip: Hp, shoulder: Sh } = p, F = body.foot, u = unit(sub(Sh, Hp)), fr = [u[1], -u[0]];
   const toe = p.toes ? [A[0] + (p.toes === true ? 1 : 1) * 4, -1] : p.foot || [A[0] + F * .72, A[1]];
   const leg = (h, kn, an, t, dim) => path(limb(kn, mid(kn, an, .93), 11 * kl, 7 * k, 1 + 1.6 * g.leg), dim ? w.skin2 : w.skin, SK) + (p.toes && !dim ? toeShoe(an) : dim && p.toes ? toeShoe(an, 1) : shoe(an, t, w, dim, F)) + path(limb(h, kn, 16.5 * kl, 11.4 * kl, .6 + g.leg), dim ? w.skin2 : w.skin, SK) + path(limb(h, mid(h, kn, .58), 17.6 * kl, 15.4 * kl, .4 + g.leg), dim ? w.shorts2 : w.shorts, SO);
@@ -90,7 +93,7 @@ export function side(p, body, who = 'f', { halo = '', look = 0, tilt = null, m =
 }
 /* 正面站著的人：給臀高、肩高、腳張開、手的關節 */
 export function front(b, who = 'f', { arms, legs, m = null, wear = null} = {}) {   // 給了 arms：手不是放下來的，手掌畫成拳頭
-  const w = { ...WHO[who], ...wear }, k = w.k, g = grow(m, who), kl = k * (1 + .3 * g.leg), ka = k * (1 + .5 * g.arm), hipY = b.shank + b.thigh, shY = hipY + b.trunk, s0 = b.shoulders / 2 * w.sh, s2 = s0 * (1 + .1 * g.back + .08 * g.chest); let s = '';
+  const w = { ...WHO[who], ...LOOK, ...wear }, k = w.k, g = grow(m, who), kl = k * (1 + .3 * g.leg), ka = k * (1 + .5 * g.arm), hipY = b.shank + b.thigh, shY = hipY + b.trunk, s0 = b.shoulders / 2 * w.sh, s2 = s0 * (1 + .1 * g.back + .08 * g.chest); let s = '';
   const free = !!arms;
   legs = legs || [-1, 1].map(d => [[d * (7 + 1.8 * g.leg), hipY], [d * (8 + 2.2 * g.leg), b.shank], [d * (8.6 + 1.6 * g.leg), 0]]);
   arms = arms || [-1, 1].map(d => [[d * (s2 - 1), shY - 2], [d * (s2 + 6 + 3 * g.arm + 2 * g.back), shY - 30], [d * (s2 + 8 + 4 * g.arm + 2 * g.back), shY - 57]]);
@@ -183,17 +186,20 @@ export const standing = (b, who = 'f', m = null) => ({ s: front(b, who, { m, wea
 /* ---------- 房間 ----------
    牆和地板是網頁的底色（可以一直往左右延長），這裡畫裡面的東西。390 × 230，地板從 172 開始，人站在 y = 212 */
 export const ROOM = { w: 390, h: 230, floor: 172, foot: 212 };
-export function room(fig, { night = false, x = 236, k = 1, lamp = 44 } = {}) {
+export function room(fig, { night = false, x = 236, k = 1, lamp = 44, rug: rugC = '', shade = '', plant: plantK = '' } = {}) {   // rug、shade：地墊和燈罩的顏色；plant：'big' 大盆栽、'cactus' 仙人掌（商店買的）
   const sky = night ? '#141d42' : '#8ec5f0', w = 5;
   const win = rect(292, 18, 88, 74, 8, '#fff') + rect(299, 25, 74, 60, 2, sky)
     + (night ? '<circle cx="320" cy="50" r="12" fill="#ffe9a8"></circle><circle cx="314.5" cy="46" r="10.5" fill="#141d42"></circle><circle cx="358" cy="42" r="1.8" fill="#ffe9a8"></circle><circle cx="350" cy="68" r="1.5" fill="#ffe9a8"></circle>'
       : '<circle cx="318" cy="46" r="11" fill="#fff3c4"></circle><path d="M299 85v-12q16 -13 34 -2q20 -13 40 2v12z" fill="#5fa06a"></path>')
     + rect(336 - w / 2, 22, w, 66, 0, '#fff') + rect(287, 89, 98, 8, 4, '#fff');
-  const plant = rect(346, 162, 30, 31, 5, '#c0532c') + '<path d="M361 164c-3 -27 -20 -31 -25 -39c15 0 23 9 25 20c0 -17 6 -27 18 -32c3 20 -7 31 -16 51z" fill="#2f7a52"></path>';
+  const leaf = '<path d="M361 164c-3 -27 -20 -31 -25 -39c15 0 23 9 25 20c0 -17 6 -27 18 -32c3 20 -7 31 -16 51z" fill="#2f7a52"></path>';
+  const plant = plantK === 'cactus' ? rect(346, 162, 30, 31, 5, '#c0532c') + '<path d="M354 164v-38a7 7 0 0 1 14 0v38z" fill="#4f9a63"></path><path d="M368 150h6v-12a4 4 0 0 1 8 0v14a6 6 0 0 1 -6 6h-8z" fill="#4f9a63"></path><path d="M354 156h-4a6 6 0 0 1 -6 -6v-8a4 4 0 0 1 8 0v6h2z" fill="#4f9a63"></path><circle cx="361" cy="120" r="4" fill="#f7b9c4"></circle>'
+    : plantK === 'big' ? rect(342, 158, 38, 35, 6, '#c0532c') + `<g transform="translate(361 164) scale(1.45) translate(-361 -164)">${leaf}<path d="M360 164c-9 -14 -20 -12 -27 -18c12 -4 22 2 27 18z" fill="#3c9163"></path></g>`
+    : rect(346, 162, 30, 31, 5, '#c0532c') + leaf;
   const L = lamp, light = night ? `<circle cx="${L}" cy="112" r="56" fill="#ffd98a" opacity=".1"></circle><circle cx="${L}" cy="112" r="36" fill="#ffd98a" opacity=".16"></circle>` : `<circle cx="${L}" cy="112" r="56" fill="#ffeec2" opacity=".55"></circle><circle cx="${L}" cy="112" r="35" fill="#fff3cf" opacity=".75"></circle>`;
-  const lampS = `<g class="lamp">${light}<path d="M${L} 188v-62" stroke="#7a4324" stroke-width="5"></path><path d="M${L - 17} 126l9 -34h16l9 34z" fill="#ffd98a"></path>${rect(L - 15, 184, 30, 6, 3, '#7a4324')}</g>`;
+  const lampS = `<g class="lamp">${light}<path d="M${L} 188v-62" stroke="#7a4324" stroke-width="5"></path><path d="M${L - 17} 126l9 -34h16l9 34z" fill="${shade || '#ffd98a'}"></path>${rect(L - 15, 184, 30, 6, 3, '#7a4324')}</g>`;
   const bx = fig.box, mid = (bx[0] + bx[2]) / 2, K = Math.min(k, 226 / (bx[2] - bx[0]), 192 / (bx[3] + 2));
-  const rug = `<ellipse cx="${x}" cy="211" rx="${f(Math.min(128, Math.max(86, (bx[2] - bx[0]) * K * .62)))}" ry="15" fill="${night ? '#4f5fae' : '#2f62cf'}"></ellipse>`;
+  const rug = `<ellipse cx="${x}" cy="211" rx="${f(Math.min(128, Math.max(86, (bx[2] - bx[0]) * K * .62)))}" ry="15" fill="${rugC || (night ? '#4f5fae' : '#2f62cf')}"></ellipse>`;
   return `${win}${plant}${lampS}${rug}<g transform="translate(${f(x - mid * K)} ${ROOM.foot}) scale(${f(K)} ${f(-K)})">${fig.s}</g>`;
 }
 /* 頭像：正面的頭和肩膀 */
