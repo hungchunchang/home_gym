@@ -19630,7 +19630,9 @@ function savedMark(stay = false) {
 }
 /* 每一組都刪光、也沒有筆記和影片的紀錄：什麼都沒剩，整筆拿掉。留著空的看不到，可是那一天會算成「已經有這次訓練的紀錄了」（新手測試裡有人把重複的那一筆一組一組刪） */
 async function dropBare(log) {
-  if (log.status !== 'active' && log.items.some(i => i.extra && !i.sets.length && !i.note && !(i.videoIds || []).length)) { log.items = log.items.filter(i => !i.extra || i.sets.length || i.note || (i.videoIds || []).length); await persist('logs', log); }   // 自己加的動作，每一組又刪掉了：不留一個空的
+  /* 其中一個動作每一組都刪光了：自己加的（addHere、addItems）、本來就沒有課表的，那個動作整個拿掉；課表裡的留著，寫「沒有做」 */
+  const own = !log.planId || log.free, keep = log.items.filter(i => !(own || i.extra) || i.sets.length || i.note || i.actId || (i.videoIds || []).length);
+  if (log.status !== 'active' && !logAct(log) && keep.length && keep.length < log.items.length) { log.items = keep; log.cursor = Math.min(log.cursor || 0, keep.length - 1); await persist('logs', log); }
   if (log.status === 'active' || logDone(log) || logAct(log) || log.note || reflOf(log.id) || log.items.some(i => i.note || (i.videoIds || []).some(id => S.videos.has(id)))) return false;
   S.logs.delete(log.id); await DB.del('logs', log.id); toast($t('紀錄已刪除')); return true;
 }

@@ -60,15 +60,18 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await ev(async () => { await __t.go('#/'); S.logs.delete(__id); await DB.del('logs', __id); startFree(); await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.frames(2); __id = [...S.logs.values()].filter(l => l.status === 'active').pop().id;
     await __set(); const add = [...document.querySelectorAll('#main button')].map(b => b.textContent.trim()); __it().exerciseId = 'ax_0'; __it().name = '測試深蹲'; __it().unnamed = 0; const live = LogCard(__log(), { only: true }); await __shut(); await __edit(); await __add('伏地挺身'); return { add, live: [...live.querySelectorAll('button')].some(b => b.textContent.trim() === '＋ 加入動作'), rows: __rows(), pl: (await DB.get('logs', __id)).items.map(x => x.planned) }; });
   check('A10 a record without a plan (直接開始): the added one has no "計畫" either; a training that is still going on has no such button in its record', eq(r.rows.map(x => x[0]), ['測試深蹲', '伏地挺身']) && r.rows.every(x => !/計畫/.test(x[2])) && eq(r.pl, [null, null]) && !r.live, r);
-  r = await ev(async () => { [...document.querySelectorAll('.rdetail .logcard-body button')].find(b => /刪除這筆/.test(b.textContent)); await __add('啞鈴深蹲'); const id = __id; S.logs.delete(id); await DB.del('logs', id); document.querySelector('.toast button').click(); await __t.sleep(300); return [S.logs.has(id), !!(await DB.get('logs', id))]; });
-  check('A11 "復原" after the record itself was deleted does not bring the record back', eq(r, [false, false]), r);
+  r = await ev(async () => { const x = document.querySelectorAll('.rdetail .log-item')[0]; for (let b; (b = x.querySelector('button[aria-label^="刪除第"]'));) { b.click(); await __t.frames(2); } await __t.click('改好了'); await __t.sleep(300); const a = (await DB.get('logs', __id)).items.map(x => x.name);
+    await __edit(); for (let b; (b = document.querySelector('.rdetail button[aria-label^="刪除第"]'));) { b.click(); await __t.frames(2); } const note = [...document.querySelectorAll('.rdetail textarea')].at(-1); note.value = '膝蓋有點痠'; note.dispatchEvent(new Event('change')); await __t.click('改好了'); await __t.sleep(300); const l = await DB.get('logs', __id); const o = { a, b: l && l.items.length, note: l && l.note }; await __edit(); await __add('伏地挺身'); return o; });
+  check('A11 without a plan, an exercise whose sets were all deleted is taken out of the record; the last one stays when there is still a note', eq(r, { a: ['伏地挺身'], b: 1, note: '膝蓋有點痠' }), r);
+  r = await ev(async () => { await __add('啞鈴深蹲'); const id = __id; S.logs.delete(id); await DB.del('logs', id); document.querySelector('.toast button').click(); await __t.sleep(300); return [S.logs.has(id), !!(await DB.get('logs', id))]; });
+  check('A12 "復原" after the record itself was deleted does not bring the record back', eq(r, [false, false]), r);
 
   // ---------- 4. 小手機 ----------
   for (const [w, h] of [[360, 640], [390, 664], [820, 1106]]) {
     await p.size(w, h);
     r = await ev(async () => { await __go(); await __set(); await __list(); const m = __t.modal(), b = __t.find('＋ 加入動作', m).getBoundingClientRect(), c = m.getBoundingClientRect(), o = { h: Math.round(b.height), in: b.left >= c.left && b.right <= c.right, over: m.scrollWidth - m.clientWidth }; m.querySelector('.modal-x').click(); await __t.sleep(200); const id = __id; await __t.go('#/'); S.logs.delete(id); await DB.del('logs', id); return o; });
-    check(`A12 ${w}: the button in the list is big enough to press and inside the window`, r.h >= 44 && r.in && r.over <= 0, r);
+    check(`A13 ${w}: the button in the list is big enough to press and inside the window`, r.h >= 44 && r.in && r.over <= 0, r);
   }
-  check('A13 no errors on the page', !p.errs.length, p.errs);
+  check('A14 no errors on the page', !p.errs.length, p.errs);
   await p.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e.stack || e); process.exit(2); });
