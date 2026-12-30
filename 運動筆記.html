@@ -3186,6 +3186,8 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .ry-m.sel { outline: 0; box-shadow: 0 0 0 3px var(--page), 0 0 0 6px #e0a63f; }
 /* 我的力量 */
 .me { display: grid; gap: 1.2rem; }
+.me-best { flex: none; align-self: stretch; width: 100%; max-width: 46rem; min-width: 0; display: grid; gap: .8rem; } .me-best > .me-head h2 { margin: 0; }   /* 紀錄頁「最佳」最上面那一段 */
+.me-src .src-s { display: inline-flex; flex-wrap: wrap; gap: .2rem .9rem; }
 .me-room { position: relative; overflow: hidden; background: linear-gradient(#f9d9a8 84%, #d98f56 84%); border-radius: 1.3rem; }
 .me-stage { position: relative; width: 100%; max-width: 40rem; margin: 0 auto; }
 .me-fig { display: block; width: 100%; }
@@ -20677,7 +20679,8 @@ function Help(label, ...lines) {
 function fitPanels() {
   const wide = matchMedia('(min-width: 1180px)').matches, pad = parseFloat(getComputedStyle($('#main')).paddingBottom) || 0;
   for (const p of document.querySelectorAll('.rsplit > .rpanel')) {
-    const top = p.parentElement.getBoundingClientRect().top + window.scrollY;
+    let top = p.parentElement.getBoundingClientRect().top + window.scrollY;
+    if (top > window.innerHeight * .6) top = 16;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
     p.style.height = wide ? Math.max(Math.min(560, window.innerHeight - 40), window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
   }
 }
@@ -20950,6 +20953,7 @@ function viewStats(root) {
   if (!DS.logs.size && !actList().length) {
     const stu = ro && coachRoomOf(statsState.who) ? statsState.who : null;   // 教練看自己教室裡還沒有紀錄的學生：可以幫他記（D48）
     if (whoSel) addKids(root, h('div', { class: 'rtop' }, whoSel));
+    if (!ro && statsState.tab === 'best') { const me = h('div', { class: 'me-best sec' }); root.append(me); viewMe(me, true); }   // 從首頁點人物進來、還沒有紀錄：先選人物
     addKids(root, emptyState($t('還沒有訓練紀錄'), null, stu ? [B('btn-primary btn-lg', $t('幫{name}記訓練', { name: personName(stu) }), () => openCoachLog(stu, ymd(), null))]
       : ro ? null : [h('a', { class: 'btn btn-primary btn-lg', href: '#/' }, $t('回到訓練計劃'))]));
     return () => { DS = S; };
@@ -21706,6 +21710,7 @@ function viewStats(root) {
      一列是一項，點了只有右邊那一欄換成那一次的紀錄，左邊什麼都不動。沒有另外選的話是第一列。
      「5 公里最快」那幾列是從整次活動估的，怎麼估收在每一段標題旁邊的「?」裡 */
   function drawBest() {
+    if (!ro) { const me = h('div', { class: 'me-best sec' }); body.append(me); viewMe(me, true); }   // 自己的最佳：最上面是人物和四個部位的力量（還沒有個人最佳也有：第一次要在這裡選人物、填出生年和體重）
     const { b } = bests(), actBy = new Map(actAll().map(a => [a.id, a]));
     const thisYear = today.getFullYear(), dateText = v => { const d = toDate(v); return d.getFullYear() === thisYear ? fmtDate(v) : `${fmtYMDs(d)}`; };
     const HOW = {
@@ -22455,9 +22460,11 @@ function nextText(part, o) {
   return t.kind === 'reps' ? $t('再多 {n} 下，{part}到第 {k} 級', { n: gap, ...to }) : $t('再多 {n}，{part}到第 {k} 級', { n: fmtSpan(gap), ...to });
 }
 let mePart = null;
-function viewMe(root) {
+/* 「我的力量」不是獨立的一頁，是紀錄頁「最佳」最上面那一段（使用者 12-30：「我的力量就是訓練紀錄的最佳紀錄view，不要分開的一頁」）；#/me 只是轉過去 */
+function viewMeGo() { statsState.tab = 'best'; location.replace('#/stats'); }
+function viewMe(root, inner) {
   const wrap = h('div', { class: 'me' }), whoSlot = h('div'), line = (label, hint, ctl) => h('div', { class: 'field me-f' }, h('span', null, label), ctl);
-  addKids(root, h('div', { class: 'page-head me-head' }, h('h1', null, $t('我的力量')), whoSlot), wrap);
+  addKids(root, h('div', { class: 'me-head' + (inner ? '' : ' page-head') }, h(inner ? 'h2' : 'h1', null, $t('我的力量')), whoSlot), wrap);
   const edit = () => { const m = openModal({ title: $t('人物'), body: h('div', { class: 'me-form' }, meFields(line, draw)), actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())] }); };
   function draw() {
     strNow = null;
@@ -22643,7 +22650,7 @@ const ROUTES = [
   [/^#\/about$/, 'about', viewAbout, $t('說明')],
   [/^#\/welcome$/, 'welcome', viewLanding, $t('HomeGym家裡健身')],
   [/^#\/settings$/, 'settings', viewSettings, $t('設定')],
-  [/^#\/me$/, 'stats', viewMe, $t('我的力量')],
+  [/^#\/me$/, 'stats', viewMeGo, $t('紀錄')],
 ];
 let viewCleanup = null;
 /* =====================================================================
