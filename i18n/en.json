@@ -2817,5 +2817,8 @@
  "基本": "General",
  "個人與帳號": "You & account",
  "這台裝置放不出這種影片格式": "This device can't play this video format",
- "影片讀不出畫面": "Couldn't read the video's picture"
+ "影片讀不出畫面": "Couldn't read the video's picture",
+ "讀不到影片清單": "Couldn't read the list of videos",
+ "有錄影，但找不到影片檔": "Recorded, but the video file can't be found",
+ "其他組有錄影，但找不到影片檔": "Other sets were recorded, but their video files can't be found"
 }

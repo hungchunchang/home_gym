@@ -35,7 +35,7 @@ const HELP = () => {
 (async () => {
   const be = await backend(PORT);
   const net = { bad: 0 };   // bad：接下來幾次拿 rcv2 的檔案回 503
-  const hook = async req => { if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
+  const hook = async (req, body) => { if (net.list > 0 && /\/videos\b/.test(String(body || '')) && req.url.startsWith('/api/read')) { net.list--; return { status: 503, body: {} }; } if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
   const srv = [await front(SITE, be.url, hook), await front(SITE, be.url), await front(SITE, be.url)];
   const C = await open(srv[0].url + '/', 'rcC', { plans: 0, w: 1280, h: 900 });   // 王教練
   const S = await open(srv[1].url + '/', 'rcS', { plans: 0, w: 1280, h: 900 });   // 學生阿寶
@@ -128,6 +128,23 @@ const HELP = () => {
     r = await phone(low);
     check(`${n} ${what}: both clips load, the video has both and they move`, r.strips >= 20 && !r.bad.length && r.shots === 4 && r.diff > 50, r);
   }
+  /* 影片清單沒讀到（12-31 奶奶的當日影片：十個動作全是藍底和字）：不能當成沒有錄 */
+  const rowsOf = () => C.ev(() => [...__t.modal().querySelectorAll('.rl-row')].map(x => ({ pic: x.classList.contains('pic'), on: x.querySelector('input[type=checkbox]').checked, note: (x.querySelector('.rl-wait') || {}).textContent || null })));
+  const shut = () => C.ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
+  await shut(); net.list = 2;
+  r = await C.ev(async (u, d) => { cloud.cache.delete(u); await openPerson(u); await __day(u, d); const none = cloud.cache.get(u).videos === null;
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.find('再試一次', __t.modal()), 15000); const m = __t.modal();
+    return { none, rows: m.querySelectorAll('.rl-row').length, text: m.querySelector('.vp-load').textContent, make: !!__t.find('做成影片', m) }; }, uidS, DAY);
+  check('W11 the list of videos cannot be read: it says so and does not offer a video of text cards', r.none && r.rows === 0 && !r.make && r.text.includes('讀不到影片清單'), r);
+  await C.ev(async () => { await __t.click('再試一次', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 30000); });
+  r = await rowsOf();
+  check('W12 trying again reads the list: both clips are in', r.length === 3 && r.filter(x => !x.pic && x.on).length === 2, r);
+  await shut();
+  await C.ev(async u => { const real = stuVideos; stuVideos = async () => { const m = new Map(); m.wait = new Set(); return m; }; cloud.cache.get(u).videos = null;
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 3, 15000); stuVideos = real; await __t.frames(2); }, uidS);
+  r = await rowsOf();
+  check('W13 recorded but the files are gone: the row says so and is left out', r.length === 3 && r.filter(x => x.note === '有錄影，但找不到影片檔' && !x.on).length === 2 && r.some(x => !x.note), r);
+  await shut();
   r = await C.ev(() => { wholeClear(); return wholes.size; });
   check('W7 changing accounts keeps none of the clips', r === 0, r);
   const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404|503/i.test(e));
