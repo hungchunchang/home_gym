@@ -85,7 +85,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const m = await p.ev(async d => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: d, pick: 0 }); await __t.go('#/stats'); await __t.idle(400);
       const b = [...document.querySelectorAll('.rlinks .rlink')].find(x => __x(x) === '存成課表'); if (!b) return null; b.click(); await __t.idle(200);
       return { title: __x(__t.modal().querySelector('h2, .modal-title')), name: __t.modal().querySelector('input').value, items: [...__t.modal().querySelectorAll('.day-items span')].map(__x), btns: [...__t.modal().querySelectorAll('.modal-foot button, footer button')].map(__x) }; }, d2);
-    const md = await p.ev(d => fmtMDs(parseYmd(d)), d2);
+    const md = await p.ev(d => { const x = parseYmd(d); return x.getFullYear() === new Date().getFullYear() ? fmtMDs(x) : fmtYMDs(x); }, d2);   // 前天是去年的話（一月一、二日），名稱裡的日期會帶年份
     check('T1 紀錄頁那一天有「存成課表」，名稱是「推日（日期 做的）」', m && m.name === `推日（${md} 做的）`, m);
     check('T2 列出那天實際做的：重量用那天的、下數用最多的', m && eq(m.items, ['槓鈴臥推 4×6・60 公斤', '站姿肩推 3×8・35 公斤', '側平舉 3×15・7 公斤', '三頭下壓 3×12・20 公斤']), m && m.items);
     const sv = await p.ev(async () => { __t.modal().querySelector('input').value = '我的推日'; [...__t.modal().querySelectorAll('button')].find(b => __x(b) === '存起來').click(); await __t.idle(300);
