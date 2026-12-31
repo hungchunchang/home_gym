@@ -1337,7 +1337,15 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
   .tr.cam .tr-links .btn { min-height: 2.4rem; }
   .tr.cam .ac-n b { font-size: 3.4rem; }
 }
+.rs-row.fr-two { flex-wrap: wrap; row-gap: .3rem; }
 .rs-row.fr-two > .big-btn { flex: 1 1 0; overflow-wrap: anywhere; }
+.rs-row.fr-two > .fr-end { flex: 1 1 100%; }
+@media (max-width: 559px), (max-width: 700px) and (min-height: 481px), (max-width: 1100px) and (orientation: portrait) {   /* 手機：兩顆大按鈕釘在最下面，這一行跟著在它們下面 */
+  .tr:not(.cam):has(.fr-end) { padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
+  .tr:not(.cam):has(.fr-end)::after { height: calc(7.7rem + env(safe-area-inset-bottom)); }
+  .tr:not(.cam) :is(.tr-panel, .tr-rest) > .rs-row.fr-two { bottom: calc(.25rem + env(safe-area-inset-bottom)); }
+  .rs-row.fr-two > .fr-end { min-height: 2.4rem; }
+}
 /* 一個動作做完那一頁的「下一個動作｜結束訓練」：寬的畫面上下排、一樣寬；手機並排（結束在左、下一個在右） */
 .rs-row.wr-two { flex-direction: column; }
 .rs-row.wr-two > .big-btn { flex: 0 0 auto; width: 100%; }
@@ -1631,6 +1639,7 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 }
 /* ---------- 新手導覽：暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡 ---------- */
 .tour-root { position: fixed; inset: 0; z-index: 5000; pointer-events: none; }
+body:has(.tour-bub[data-step="pet"]) #toast-root { z-index: 5001; }   /* 導覽裡幫寵物取名字：「名字存好了」不要被氣泡蓋住 */
 .tour-dim { position: fixed; inset: 0; background: rgba(15,20,32,.62); pointer-events: auto; }
 .tour-blk { position: fixed; pointer-events: auto; }
 .tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(255,255,255,.22), 0 0 0 9999px rgba(15,20,32,.62); pointer-events: none; }
@@ -6183,6 +6192,7 @@ en: {
 "指令列登入": "Command-line sign-in",
 "第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。": "First time here? Press where it lights up, and finish your first workout in five minutes.",
 "之後再說": "Later",
+"先打開新手禮包，裡面有一顆寵物蛋。": "First, open the starter pack: there is a pet egg inside.",
 "要做身體檢定嗎？五個動作，大約 5 分鐘。": "Do a quick body check? Five moves, about 5 minutes.",
 "你有以前的運動紀錄嗎？": "Do you have past exercise records?",
 "有": "Yes",
@@ -6192,6 +6202,7 @@ en: {
 "不用": "No thanks",
 "複製這個網址，貼到你用的 AI 的「連接器」設定。": "Copy this link and paste it into your AI's \"Connectors\" settings.",
 "選你用的 AI 照著做。連上以後，跟它說「幫我匯入紀錄」就好。": "Choose the AI you use and follow the steps. Once connected, just tell it \"Import my records\".",
+"練完一次，蛋就孵出來。": "Finish one workout and the egg hatches. ",
 "先排一份課表：按「課表」。": "First make a plan: press \"Plans\".",
 "按這裡新增一份課表。": "Press here to add a plan.",
 "先試最簡單的：呼吸 1 分鐘。": "Try the simplest one first: breathe for 1 minute.",
@@ -6206,6 +6217,7 @@ en: {
 "時間到了，按「做完這一組」。": "Time's up. Press \"Finish this set\".",
 "按「下一個動作」。": "Press \"Next exercise\".",
 "按「完成今天的訓練」。": "Press \"Finish today's workout\".",
+"蛋孵出來了！幫牠取個名字。": "The egg hatched! Give your pet a name.",
 "做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。": "Afterwards you can record a reflection about how today felt. To skip, press \"Next\".",
 "按「看紀錄」看看今天做的。": "Press \"See records\" to look at what you did today.",
 "以後的紀錄都在「紀錄」，按這裡看看。": "From now on your records are all in \"Records\"; press here to take a look.",
@@ -9041,6 +9053,7 @@ ja: {
 "指令列登入": "コマンドラインのログイン",
 "第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。": "はじめてですか？光っているところを押していけば、5 分で最初のトレーニングが終わります。",
 "之後再說": "あとで",
+"先打開新手禮包，裡面有一顆寵物蛋。": "まずスタートパックを開けましょう。ペットのたまごが入っています。",
 "要做身體檢定嗎？五個動作，大約 5 分鐘。": "からだチェックをしますか？5 つの動き、約 5 分です。",
 "你有以前的運動紀錄嗎？": "これまでの運動の記録はありますか？",
 "有": "ある",
@@ -9050,6 +9063,7 @@ ja: {
 "不用": "いらない",
 "複製這個網址，貼到你用的 AI 的「連接器」設定。": "この URL をコピーして、使っている AI の「コネクタ」設定に貼り付けます。",
 "選你用的 AI 照著做。連上以後，跟它說「幫我匯入紀錄」就好。": "使っている AI を選んで、手順どおりに進めます。接続したら「記録を取り込んで」と頼むだけです。",
+"練完一次，蛋就孵出來。": "トレーニングを1回終えると、たまごがかえります。",
 "先排一份課表：按「課表」。": "まずメニューを作ります：「メニュー表」を押してください。",
 "按這裡新增一份課表。": "ここを押してメニューを追加します。",
 "先試最簡單的：呼吸 1 分鐘。": "いちばん簡単なものから：1 分間の呼吸。",
@@ -9064,6 +9078,7 @@ ja: {
 "時間到了，按「做完這一組」。": "時間です。「このセットを終える」を押してください。",
 "按「下一個動作」。": "「次の動作」を押してください。",
 "按「完成今天的訓練」。": "「今日のトレーニングを終える」を押してください。",
+"蛋孵出來了！幫牠取個名字。": "たまごがかえりました！名前をつけてあげましょう。",
 "做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。": "終わったら、今日の感じをふりかえりとして撮れます。撮らないなら「次へ」を押してください。",
 "按「看紀錄」看看今天做的。": "「記録を見る」を押して、今日やったことを見てみましょう。",
 "以後的紀錄都在「紀錄」，按這裡看看。": "これからの記録はすべて「記録」にあります。ここを押して見てみましょう。",
@@ -20775,7 +20790,7 @@ function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return fals
 const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }).then(ok => { if (ok) toast($t('名字存好了：{name}', { name })); }); return name; };   // 存好了說一聲：新手測試裡取了名字的 7 位有 5 位不確定有沒有存到
 const petNamed = id => { const p = petsNow(); if (p.list.some(y => y.id === id && y.new)) petSave({ ...p, list: p.list.map(y => { if (y.id !== id) return y; const { new: _n, ...rest } = y; return rest; }) }); };   // 名字就用現在這個
 const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
-const petNameBox = (x, done) => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12, enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) el.blur(); } }); el.addEventListener('change', () => { const was = el.value.trim(); el.value = petName(x, el.value); if (done && was) done(); }); return el; };
+const petNameBox = (x, done) => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.new ? '' : x.name, placeholder: x.new ? x.name : null, maxlength: 12, enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) el.blur(); } }); el.addEventListener('change', () => { const was = el.value.trim(); el.value = petName(x, el.value); if (done && was) done(); }); return el; };
 /* 朋友看得到的樣子（使用者 12-30：「人物外觀肌力和寵物等都應該要是最基本可以看得到的」）：寫在自己的簡介 users/{uid} 的 show；讀別人的要先整理（showOf） */
 const showMine = () => { const st = myStr(), m = myM(), w = petWith(); return { who: who(), m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round((m[k] || 0) * 100) / 100])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, st[k].level])), use: Object.values(S.shop.use), skin: S.settings.skin || null, hair: S.settings.hair || null, hairdo: S.settings.hairdo || null, ...(S.settings.shareCoin === true ? { coin: coinsNow(), own: S.shop.own.length } : {}), pet: w ? { kind: w.kind, coat: w.coat, name: w.name } : null }; };
 function showOf(p) {
@@ -22872,7 +22887,8 @@ function viewTrain(root, logId) {
     const again = () => { elRestBtn.setAttribute('aria-label', it.unnamed ? $t('再做一組') : $t('再一組{name}', { name: it.name })); setKids(elRestBtn, h('span', { class: 'bb-main' }, $t('再做一組')), it.unnamed ? null : h('span', { class: 'bb-sub' }, it.name)); };   // 名稱小字放第二行：本來接在一起，手機上會斷成「再一組伏／地挺身」，英文要四行、蓋到倒數
     again();
     repaint = () => { const a = names(), q = askRow(it, n) || prevRow(it); nameRow.replaceWith(a); nameRow = a; if (ask) ask.remove(); ask = q; if (q) a.after(q); if (last) last.remove(); last = null; if (last) a.after(last); card = newCard(card, it, n); again(); };
-    const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: () => leaveItem(it, nextFree) }, $t('換下一個動作')));
+    /* 下面再放一次「暫停或結束」：新手測試裡做完想收工的人都往下找，只看到「換下一個動作」，有人按了三次、一直多出新的動作，沒有看到右上角那一顆 */
+    const row = h('div', { class: 'rs-row fr-two' }, elRestBtn, h('button', { class: 'big-btn', type: 'button', onclick: () => leaveItem(it, nextFree) }, $t('換下一個動作')), B('btn-ghost fr-end', $t('暫停或結束'), stopAsk));
     const numRow = h('div', { class: 'fr-num' }, restAdj(it, -15), elRestNum, restAdj(it, 15));
     if (!c) setKids(root, h('div', { class: 'tr' }, topBar(where()),
       h('div', { class: 'tr-rest' }, h('div', { class: 'rest-hero' }, nameRow, ask, last, elRestTitle, numRow, restRoom()), h('div', { class: 'rest-bar' }, elRestBar), card, row)));
@@ -25868,8 +25884,8 @@ const ROUTES = [
 let viewCleanup = null;
 /* =====================================================================
    新手導覽（第二版）：第一次登入自動開始。暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡，照著按就做完第一次訓練：
-   自我檢查 → 要不要做身體檢定 → 有沒有以前的紀錄（有：到「設定」匯入；手錶或其他 App 的，請 AI 搬，停在說明頁）→ 建立「呼吸 1 分鐘」→ 開始訓練、問要不要錄影、（一邊錄）一邊呼吸
-   → 完成頁的心得 → 紀錄頁的球 → 說明。
+   打開新手禮包（一顆寵物蛋）→ 自我檢查 → 要不要做身體檢定 → 有沒有以前的紀錄（有：到「設定」匯入；手錶或其他 App 的，請 AI 搬，停在說明頁）→ 建立「呼吸 1 分鐘」→ 開始訓練、問要不要錄影、（一邊錄）一邊呼吸
+   → 完成頁：蛋孵出來、取名字 → 心得 → 紀錄頁的球 → 說明。
    要按的那一步只有亮起來的地方按得到，按了（或畫面已經是下一步要的樣子）就往下；只看的那一步有「下一步」；每一步都可以「略過」（整個結束）。
    做完、略過、「之後再說」都記在這個帳號的那一份（kv 'tour'），之後不再自動開始；說明頁的「重新看新手教學」隨時可以再看
    ===================================================================== */
@@ -25885,8 +25901,12 @@ const tourText = (text, root) => () => [...document.querySelectorAll(`${root} bu
 const tourQ = sel => () => [...document.querySelectorAll(sel)].find(tourVis) || null;
 const tourLog = () => tour && tour.logId ? S.logs.get(tour.logId) || null : null;
 const tourItem = () => { const l = tourLog(); return l ? l.items[Math.min(Math.max(0, l.cursor | 0), l.items.length - 1)] : null; };
+const tourEgg = () => !!petsNow().egg && !petsNow().list.length;   // 手上是第一顆蛋：做完一次訓練就孵出來
 const TOUR_STEPS = [
-  { id: 'welcome', text: $t('第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。'), skip: false, buttons: [[$t('之後再說'), () => tourEnd('later')], [$t('開始'), () => tourGo('check'), true]] },
+  { id: 'welcome', text: $t('第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。'), skip: false, buttons: [[$t('之後再說'), () => tourEnd('later')], [$t('開始'), () => tourGo('gift'), true]] },
+  /* 先打開新手禮包：裡面有一顆蛋，等一下的「呼吸 1 分鐘」就把牠孵出來（使用者 12-30：「一進入遊戲可以抽一個寵物，就用範例課程把這個新手寵物孵出來」）。
+     本來導覽不提，新手測試裡照著走完的 8 位都沒有打開禮包，所以沒有蛋、什麼都沒孵出來。開過禮包、已經有蛋或寵物的就跳過 */
+  { id: 'gift', when: () => !tour.only && giftLeft() && !petsNow().egg && !petsNow().list.length, enter: () => { if (!tourAt(/^#\/?$/)) location.hash = '#/'; }, target: tourQ('#main .gift-card .btn'), text: $t('先打開新手禮包，裡面有一顆寵物蛋。'), done: () => !giftLeft() && !modalStack.length },
   { id: 'check', modal: () => openSelfCheck(null, () => { if (tour && tour.step === 'check') tourGo('mob'); }) },
   /* 身體檢定：自我檢查可以開始、還沒測過的才問；測完、關掉都接著往下 */
   { id: 'mob', when: () => selfCheckKind(selfCheckGet()) === 'ok' && !mobGet(), text: $t('要做身體檢定嗎？五個動作，大約 5 分鐘。'), skip: false, buttons: [[$t('之後再說'), () => tourGo('history')], [$t('開始'), () => { tour.mob = true; tourGo('mobdo'); }, true]] },
@@ -25899,7 +25919,7 @@ const TOUR_STEPS = [
   { id: 'aiUrl', seg: 'imp', when: () => CLOUD_OK, enter: () => goAboutTab('connect'), target: tourQ('#main .ab-addr'), text: $t('複製這個網址，貼到你用的 AI 的「連接器」設定。'), next: true },
   { id: 'aiApps', seg: 'imp', when: () => CLOUD_OK, target: [tourQ('#main .ab-seg'), tourQ('#main .ab-way')], pad: 10, text: $t('選你用的 AI 照著做。連上以後，跟它說「幫我匯入紀錄」就好。'), next: true },
   /* 課表：建立真的課表「呼吸 1 分鐘」，排在今天 */
-  { id: 'plans', seg: 'plans', when: () => !tour.only, target: tourNav('plans'), place: 'right', pad: 4, text: () => $t('先排一份課表：按「課表」。'), done: () => tourAt(/^#\/plans/) },
+  { id: 'plans', seg: 'plans', when: () => !tour.only, target: tourNav('plans'), place: 'right', pad: 4, text: () => (tourEgg() ? $t('練完一次，蛋就孵出來。') : '') + $t('先排一份課表：按「課表」。'), done: () => tourAt(/^#\/plans/) },
   { id: 'add', seg: 'plans', when: () => !tour.only, target: tourText($t('＋ 新增課表'), '#main .page-head'), text: $t('按這裡新增一份課表。'), done: () => breathBusy || (breathOn() && tourAt(/^#\/?$/)) || modalStack.some(m => m.el.getAttribute('aria-label') === $t('新增課表')) },
   { id: 'breath', seg: 'plans', when: () => !tour.only, target: tourText(BREATH_TITLE, '#modal-root'), text: $t('先試最簡單的：呼吸 1 分鐘。'),
     done: () => breathOn() && !breathBusy && tourAt(/^#\/?$/) && !modalStack.length, back: () => !modalStack.length && !breathBusy && !breathOn() && tourAt(/^#\/plans/) ? 'add' : null },
@@ -25912,7 +25932,9 @@ const TOUR_STEPS = [
     done: () => { const it = tourItem(); return !it || it.phase !== 'set' || it.planned.durationSec == null || (it.timedStage || 0) >= 3; } },
   { id: 'finish', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: $t('時間到了，按「做完這一組」。'), done: () => { const it = tourItem(); return !it || it.phase !== 'set'; } },
   { id: 'done', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: () => { const it = tourItem(), l = tourLog(); return l && it && l.items.some(x => x !== it && !x.done && !x.skipped) ? $t('按「下一個動作」。') : $t('按「完成今天的訓練」。'); },
-    done: () => { const l = tourLog(); return !l || l.status === 'done'; } },
+    done: () => { const l = tourLog(); return !l || (l.status === 'done' && (!!document.querySelector('#main .rs-refl-cam') || !tourAt(/^#\/train\//))); } },   // 完成頁畫好了才往下：蛋是結束的時候才孵的
+  /* 蛋孵出來了：取名字（不取也可以，按「下一步」） */
+  { id: 'pet', seg: 'train', when: () => !tour.only && !!tour.logId && petsNow().list.some(x => x.born === tour.logId), target: tourQ('#main .pet-hatch'), pad: 4, text: $t('蛋孵出來了！幫牠取個名字。'), next: true },
   { id: 'refl', seg: 'train', when: () => !tour.only, target: tourQ('#main .rs-refl-cam'), pad: 4, text: $t('做完可以錄一段心得，說說今天的感覺。不錄就按「下一步」。'), next: true },
   /* 紀錄：今天做的動作是一顆球（有錄影的有小相機） */
   { id: 'records', seg: 'rec', when: () => !tour.only, target: () => tourPhone() ? tourText($t('看紀錄'), '#main')() || tourNav('stats')() : tourNav('stats')(), place: 'right', pad: 4,
@@ -25928,14 +25950,14 @@ const tourStep = () => tour ? TOUR_STEPS.find(s => s.id === tour.step) || null :
 const tourAsksRec = () => !!tour && (tour.step === 'start' || tour.step === 'tog');
 function tourRec(on) { S.settings.camRec = on; saveSettings(); tourNext(); refresh(); }
 const tourSegs = () => tour.only ? ['imp'] : [...(tour.imp ? ['imp'] : []), 'plans', 'train', 'rec', 'about'];
-/* 開始：part 是 'first'（第一次登入，先問要不要）、'import'（只做匯入那一段）；沒給是整個重看（從自我檢查開始）。
+/* 開始：part 是 'first'（第一次登入，先問要不要）、'import'（只做匯入那一段）；沒給是整個重看（沒有歡迎；禮包開過了就從自我檢查開始）。
    首頁（介紹頁）的「先試試看」也是叫這裡：先跟沒有新手教學的時候一樣進到網頁裡（這台裝置記住），再從歡迎開始 */
 function startTour(part) {
   if (!part && document.body.classList.contains('landing')) { aboutSkip(); part = 'first'; }
   if (tour) tourEnd(null);
   tour = { step: null, imp: part === 'import', only: part === 'import' ? 'import' : null, logId: null, root: h('div', { class: 'tour-root', hidden: true }), raf: 0, mode: '', miss: 0, scrolled: false };
   document.body.append(tour.root);
-  tourGo(part === 'import' ? 'settings' : part === 'first' ? 'welcome' : 'check');
+  tourGo(part === 'import' ? 'settings' : part === 'first' ? 'welcome' : 'gift');
   tourFrame();
 }
 function tourEnd(how) {
