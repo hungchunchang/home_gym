@@ -111,6 +111,7 @@ export async function remindRoute(request, env, user, url) {
 }
 
 /* ---------- 通知的字和按下去要到哪裡 ---------- */
+const PLAIN = new Set(['', '訓練', 'Workout', 'トレーニング']);   // 只有一次、又沒取名字的那種課表：寫課表的名字（跟網頁的 seName 一樣）
 const TEXT = {
   zh: { plan: t => `今天排了：${t}`, moves: n => `${n} 個動作`, daily: '每日簡單操', jog: '每日超慢跑', yet: '今天還沒做', test: '收得到通知了' },
   en: { plan: t => `Today: ${t}`, moves: n => `${n} ${n === 1 ? 'exercise' : 'exercises'}`, daily: 'Daily easy moves', jog: 'Daily slow jog', yet: 'Not done yet today', test: 'Notifications are working' },
@@ -157,7 +158,7 @@ export async function dueInfo(db, r) {
     const kindOf = t => (Object.hasOwn(ACTIVITY_TABLE.types, String(t)) ? t : 'other');
     if ((await dayOf(db, r.uid, 'activities', date, since)).some(a => kindOf(a.type) === kindOf(se.sport))) return null;
   } else if ((await dayOf(db, r.uid, 'logs', date, since)).some(l => l.planId === planId && (sessionId === null || l.sessionId === sessionId) && worked(l))) return null;
-  const title = String((ses.length === 1 ? plan.title : se.title) || plan.title || '').slice(0, 80);
+  const title = String((ses.length === 1 && PLAIN.has(String(se.title || '').trim()) ? plan.title : se.title) || plan.title || '').slice(0, 80);
   return { title, n: Array.isArray(se.items) ? se.items.length : 0, ref: planId };
 }
 

@@ -94,13 +94,15 @@ try {
 
   // ---------- 時間到了 ----------
   const today = localOf(Date.now(), TZ).date;
-  const plan = (id, title, se) => ({ id, title, sessions: [{ id: 's1', title: 'A', items: [{ exerciseId: 'x' }, { exerciseId: 'y' }], ...se }] });
+  const plan = (id, title, se) => ({ id, title, sessions: [{ id: 's1', title: '訓練', items: [{ exerciseId: 'x' }, { exerciseId: 'y' }], ...se }] });
   await put(A, 'uA', 'plans', 'p1', plan('p1', '下肢日')); await put(A, 'uA', 'plans', 'pd', plan('pd', '每日簡單操')); await put(A, 'uA', 'plans', 'pr', plan('pr', '輕鬆跑', { items: [], sport: 'running', steps: [{}] }));
   let f = await fire('uA', 'plan');
   check('R1 a day with nothing planned: no notification, and the next time is moved on', f.due === 1 && f.sent === 0 && next('uA', 'plan') > Date.now(), f);
   await put(A, 'uA', 'kv', 'schedule', { [today]: { planId: 'p1', sessionId: 's1' } });
   f = await fire('uA', 'plan'); m = f.got[0] && await d1.open(f.got[0].body);
   check('R2 a planned day: the plan\'s name and how many exercises; only my own device gets it', f.sent === 1 && f.got.length === 1 && f.got[0].url === '/a1' && m.notification.title === '今天排了：下肢日' && m.notification.body === '2 個動作' && m.notification.navigate === MAIN + '/#/', { f: f.sent, m });
+  await put(A, 'uA', 'plans', 'p1', { ...plan('p1', '第 50 週'), sessions: [{ id: 's1', title: '推日', items: [{}] }] }); f = await fire('uA', 'plan'); m = await d1.open(f.got[0].body);
+  check('R2b a session that has its own name is called by that name', m.notification.title === '今天排了：推日', m); await put(A, 'uA', 'plans', 'p1', plan('p1', '下肢日'));
   got.length = 0; const again = await runReminders(env);
   check('R3 the next minute does not send it again', again.due === 0 && got.length === 0, again);
   force('uA', 'plan', Date.now() - 1000); got.length = 0; const both = await Promise.all([runReminders(env), runReminders(env)]);
