@@ -940,6 +940,21 @@ html[lang^="en"] .tr-last > span:first-child { margin-right: .5em; }
 .bb-sub { max-width: 100%; font-size: .62em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bb-at { display: flex; } .bb-at > span { flex: none; white-space: pre; } .bb-at > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* 名稱太長先縮名稱，第幾組留著 */
 .nb { display: inline-block; }
+.tr-links .tr-snd { padding-left: .5rem; padding-right: .5rem; }
+.tr-links:has(.tr-snd) { gap: .1rem .7rem; }
+.do-breath { font-size: 1.7rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+.sd { gap: .9rem; }
+.sd-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.sd-brs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.sd-br { display: grid; gap: .3rem; justify-items: center; font-weight: 700; }
+.sd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.sd-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 4.4rem; padding: .5rem .35rem; border: 0; border-radius: .85rem; background: #fdf1dc; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; }
+.sd-opt > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-opt.on { background: var(--primary); color: #fff; }
+.sd-del:empty { display: none; }
+.ex-snd { display: flex; align-items: center; gap: .7rem; margin-top: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.ex-snd .grow { display: grid; min-width: 0; line-height: 1.4; } .ex-snd .grow > span { color: var(--ink-2); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-br .stepper { width: 100%; justify-content: center; border-radius: .85rem; background: #fdf1dc; }
 .tr-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1rem 1.2rem; }
 .fin-back { margin-bottom: .4rem; }
 .fin-back .btn { padding-left: 0; }
@@ -3575,12 +3590,114 @@ en: {
 "確定": "OK",
 "取消": "Cancel",
 "開始下載：{name}": "Downloading {name}",
+"肩膀往下沉": "Shoulders down",
+"手肘往後彎": "Bend your elbows straight back",
+"肩胛往後夾緊": "Squeeze your shoulder blades",
+"慢慢放到胸口": "Lower slowly to your chest",
+"手肘貼著身體": "Elbows close to your body",
+"慢慢放下來": "Lower slowly",
+"腰不要塌下去": "Don't let your back sag",
+"手和腳慢慢伸直": "Reach out slowly",
+"夾緊屁股往上推": "Squeeze your glutes and push up",
+"腰不要拱起來": "Don't arch your back",
+"膝蓋對著腳尖": "Knees in line with your toes",
+"前腳踩穩": "Front foot planted",
+"撐地的時候身體打直": "Body straight when you plank",
+"落地輕一點": "Land softly",
+"踮到最高停一下": "Pause at the top",
+"手肘微彎不要動": "Keep a slight bend in your elbows",
+"慢慢打開": "Open slowly",
+"骨盆不要往後倒": "Don't roll your hips back",
+"腳跟靠在一起": "Heels together",
+"手肘靠近身體": "Elbows near your body",
+"下背貼著地板": "Lower back on the floor",
+"不要用手拉脖子": "Don't pull on your neck",
+"手和腳慢慢放下": "Lower slowly, arm and leg",
+"背打直": "Back straight",
+"槓貼著腿": "Bar close to your legs",
+"手肘往後拉": "Pull your elbows back",
+"往臉的方向拉": "Pull toward your face",
+"手肘抬高": "Elbows high",
+"抬頭挺胸": "Stand tall",
+"步伐小一點、走穩": "Small, steady steps",
+"上臂輕輕碰地": "Upper arms touch the floor gently",
+"手腕打直": "Wrists straight",
+"胸口挺起來": "Chest up",
+"屁股往後推": "Push your hips back",
+"下巴微收": "Chin slightly tucked",
+"膝蓋微彎": "Knees slightly bent",
+"用屁股的力量帶上來": "Drive it up with your hips",
+"用屁股的力量，不是用手": "Use your hips, not your arms",
+"肩膀到膝蓋一直線": "Straight line from shoulders to knees",
+"慢慢往下": "Go down slowly",
+"手肘往下拉": "Pull your elbows down",
+"抬到肩膀高就好": "Only up to shoulder height",
+"屁股不要離開墊子": "Hips stay on the pad",
+"慢慢放回去": "Return slowly",
+"踢直停一下": "Pause with your legs straight",
+"下背貼著椅背": "Lower back against the pad",
+"膝蓋抬高": "Knees up",
+"屁股不要翹高": "Keep your hips down",
+"手撐穩": "Hands steady",
+"肚子用力，腰不要往後仰": "Tighten your belly, don't lean back",
+"推到手伸直": "Press until your arms are straight",
+"肩膀、屁股、腳跟一直線": "Shoulders, hips and heels in one line",
+"肚子用力，不要憋氣": "Tighten your belly, keep breathing",
+"屁股抬高，不要掉下來": "Hips up, don't let them drop",
+"不要憋氣": "Keep breathing",
+"眼睛看前面一個點": "Look at one spot in front of you",
+"站不穩就扶一下": "Hold on to something if you wobble",
+"上身往前傾再站起來": "Lean forward, then stand up",
+"慢慢坐下": "Sit down slowly",
+"慢慢躺回去": "Lie back slowly",
+"身體直直往下": "Go straight down",
+"腳跟踩穩": "Heels planted",
+"整隻腳踩在台階上": "Whole foot on the step",
+"慢慢踩下來": "Step down slowly",
+"膝蓋打直": "Knee straight",
+"眼睛看地板": "Look at the floor",
+"手和腳慢慢抬": "Lift arms and legs slowly",
+"腳跟接著腳尖": "Heel to toe",
+"眼睛看前面": "Look ahead",
+"手肘不要往外開": "Don't let your elbows flare",
+"壓到手伸直": "Press down until your arms are straight",
+"身體一直線": "Body in one line",
+"慢慢靠近牆壁": "Move slowly toward the wall",
+"背貼著牆": "Back against the wall",
+"慢慢來，不要憋氣": "Take it slow, keep breathing",
+"吸氣": "Breathe in",
+"停住": "Hold",
+"吐氣": "Breathe out",
+"雨聲": "Rain",
+"海浪": "Waves",
+"和弦": "Chords",
+"琴聲": "Keys",
+"節奏": "Beat",
+"這個檔案不是音樂": "This file is not music",
+"檔案太大了，最多 {size}": "The file is too big; {size} at most",
+"音樂": "Music",
+"沒有存成功": "Not saved",
+"背景音樂": "Background music",
+"選自己的": "My own",
+"不放": "None",
+"刪掉「{name}」": "Delete “{name}”",
+"刪掉「{name}」？": "Delete “{name}”?",
+"刪掉": "Delete",
+"秒": "sec",
+"聲音設定｜{name}": "Sound | {name}",
+"語音提示": "Voice cues",
+"開": "On",
+"關": "Off",
+"音量": "Volume",
+"好了": "Done",
+"小聲": "Quiet",
+"適中": "Normal",
+"大聲": "Loud",
 "時間": "Time",
 "{name}（分）": "{name} (min)",
 "{name}（秒）": "{name} (sec)",
 "{name} 減少": "Decrease {name}",
 "分": "min",
-"秒": "sec",
 "{name} 增加": "Increase {name}",
 "{planTitle}（{sessionTitle}）": "{planTitle} ({sessionTitle})",
 "教練": "Coach",
@@ -3720,7 +3837,6 @@ en: {
 "上一步": "Back",
 "選擇檔案": "Choose a file",
 "填入範例課表": "Fill in the sample plan",
-"沒有存成功": "Not saved",
 "運動的人": "Who will train",
 "例如：78 歲，女性": "for example: 78 years old, female",
 "身體狀況、要注意的地方": "Health, and what to watch for",
@@ -3797,7 +3913,6 @@ en: {
 "從 iPhone 接步數": "Steps from iPhone",
 "1　通行碼": "1　Setup code",
 "2　捷徑": "2　Shortcut",
-"好了": "Done",
 "停止接步數？": "Stop receiving steps?",
 "之後捷徑送來的步數不會再收。": "Steps the shortcut sends after this will not be received.",
 "也刪掉已經收到的 {n} 天步數": "Also delete the steps already received ({n} days)",
@@ -5016,6 +5131,8 @@ en: {
 "YouTube 示範影片": "YouTube demo video",
 "示意照片 {0}": "Illustration {0}",
 "改示範": "Edit demo",
+"聲音設定": "Sound",
+"改聲音": "Change sound",
 "目標肌群": "Target muscles",
 "怎麼做": "How to do it",
 "我的補充": "My additions",
@@ -5163,7 +5280,6 @@ en: {
 "只看剛剛的": "Just the last set",
 "和示範比": "Compare with the demo",
 "和上次比": "Compare with last time",
-"刪掉": "Delete",
 "刪掉剛剛錄的這一段？": "Delete the clip you just recorded?",
 "刪掉之後就找不回來了。": "Once deleted, it can't be recovered.",
 "已經刪掉了": "Deleted",
@@ -5183,10 +5299,15 @@ en: {
 "下一個動作": "Next exercise",
 "完成今天的訓練": "Finish today's workout",
 "結束訓練": "End workout",
+"剩一半": "Halfway",
+"剩 10 秒": "10 seconds left",
+"休息 {time}": "Rest {time}",
+"下一個動作，{name}": "Next, {name}",
 "第一邊": "First side",
 "換邊，準備": "Switch sides, get ready",
 "第二邊": "Second side",
 "可以按「做完這一組」": "You can press \"Finish this set\"",
+"換邊": "Switch sides",
 "休息結束，可以開始了": "Rest's over; you can start",
 "回到上一步": "Undo",
 "請先按「做完這一組」，再換動作": "Press \"Finish this set\" first, then change exercises",
@@ -5197,6 +5318,7 @@ en: {
 "取消這次訓練": "Cancel this workout",
 "繼續做": "Keep going",
 "要結束今天的訓練嗎？": "End today's workout?",
+"今天的訓練完成了": "Workout done",
 "今天的心得（文字）": "Today's reflection (text)",
 "例如：今天精神不錯、哪裡不舒服、下次想調整的地方…": "For example: felt energetic today, anything uncomfortable, what to change next time…",
 "錄心得": "Record reflection",
@@ -5672,8 +5794,6 @@ en: {
 "標準": "Standard",
 "特大": "Extra large",
 "大": "Large",
-"開": "On",
-"關": "Off",
 "倒數 {0} 秒・最長 {1} 分鐘": "{0} s countdown · up to {1} min",
 "不倒數・最長 {0} 分鐘": "No countdown · up to {0} min",
 "已連接": "Connected",
@@ -5731,6 +5851,7 @@ en: {
 "字的大小": "Text size",
 "提示音": "Sound cues",
 "試聽": "Preview",
+"背景音樂的音量": "Music volume",
 "開始做動作時自動播放示範": "Play the demo automatically when an exercise starts",
 "超過一分鐘寫分鐘": "Minutes when over a minute",
 "都寫秒": "Always seconds",
@@ -6207,12 +6328,114 @@ ja: {
 "確定": "OK",
 "取消": "キャンセル",
 "開始下載：{name}": "ダウンロードを始めました：{name}",
+"肩膀往下沉": "肩を下げて",
+"手肘往後彎": "ひじは後ろに曲げて",
+"肩胛往後夾緊": "肩甲骨を寄せて",
+"慢慢放到胸口": "ゆっくり胸まで下ろして",
+"手肘貼著身體": "ひじは体につけて",
+"慢慢放下來": "ゆっくり下ろして",
+"腰不要塌下去": "腰を落とさないで",
+"手和腳慢慢伸直": "手足をゆっくり伸ばして",
+"夾緊屁股往上推": "お尻を締めて持ち上げて",
+"腰不要拱起來": "腰を反らさないで",
+"膝蓋對著腳尖": "ひざはつま先の向きに",
+"前腳踩穩": "前足をしっかり踏んで",
+"撐地的時候身體打直": "手をついたら体をまっすぐ",
+"落地輕一點": "やさしく着地して",
+"踮到最高停一下": "いちばん上で少し止めて",
+"手肘微彎不要動": "ひじは軽く曲げたまま",
+"慢慢打開": "ゆっくり開いて",
+"骨盆不要往後倒": "骨盤を後ろに倒さないで",
+"腳跟靠在一起": "かかとはつけたまま",
+"手肘靠近身體": "ひじは体の近くに",
+"下背貼著地板": "腰は床につけて",
+"不要用手拉脖子": "手で首を引っぱらないで",
+"手和腳慢慢放下": "手足をゆっくり下ろして",
+"背打直": "背中をまっすぐ",
+"槓貼著腿": "バーは脚の近くに",
+"手肘往後拉": "ひじを後ろに引いて",
+"往臉的方向拉": "顔に向かって引いて",
+"手肘抬高": "ひじを高く",
+"抬頭挺胸": "胸を張って",
+"步伐小一點、走穩": "小さな歩幅で安定して",
+"上臂輕輕碰地": "二の腕をそっと床に",
+"手腕打直": "手首をまっすぐ",
+"胸口挺起來": "胸を起こして",
+"屁股往後推": "お尻を後ろに引いて",
+"下巴微收": "あごを軽く引いて",
+"膝蓋微彎": "ひざを軽く曲げて",
+"用屁股的力量帶上來": "お尻の力で持ち上げて",
+"用屁股的力量，不是用手": "腕ではなくお尻の力で",
+"肩膀到膝蓋一直線": "肩からひざまで一直線",
+"慢慢往下": "ゆっくり下げて",
+"手肘往下拉": "ひじを下に引いて",
+"抬到肩膀高就好": "肩の高さまでで大丈夫",
+"屁股不要離開墊子": "お尻をパッドから離さないで",
+"慢慢放回去": "ゆっくり戻して",
+"踢直停一下": "伸ばしたら少し止めて",
+"下背貼著椅背": "腰は背もたれにつけて",
+"膝蓋抬高": "ひざを高く",
+"屁股不要翹高": "お尻を上げすぎないで",
+"手撐穩": "手でしっかり支えて",
+"肚子用力，腰不要往後仰": "お腹に力を入れて、腰を反らさないで",
+"推到手伸直": "腕が伸びるまで押して",
+"肩膀、屁股、腳跟一直線": "肩、お尻、かかとを一直線に",
+"肚子用力，不要憋氣": "お腹に力を入れて、息は止めないで",
+"屁股抬高，不要掉下來": "お尻を上げて、落とさないで",
+"不要憋氣": "息を止めないで",
+"眼睛看前面一個點": "前の一点を見て",
+"站不穩就扶一下": "ふらついたらつかまって",
+"上身往前傾再站起來": "体を前に倒してから立って",
+"慢慢坐下": "ゆっくり座って",
+"慢慢躺回去": "ゆっくり戻って",
+"身體直直往下": "まっすぐ下に下げて",
+"腳跟踩穩": "かかとをしっかりつけて",
+"整隻腳踩在台階上": "足全体を台にのせて",
+"慢慢踩下來": "ゆっくり下りて",
+"膝蓋打直": "ひざをまっすぐ",
+"眼睛看地板": "床を見て",
+"手和腳慢慢抬": "手足をゆっくり上げて",
+"腳跟接著腳尖": "かかととつま先をつけて",
+"眼睛看前面": "前を見て",
+"手肘不要往外開": "ひじを外に開かないで",
+"壓到手伸直": "腕が伸びるまで押し下げて",
+"身體一直線": "体を一直線に",
+"慢慢靠近牆壁": "ゆっくり壁に近づいて",
+"背貼著牆": "背中を壁につけて",
+"慢慢來，不要憋氣": "ゆっくり、息を止めないで",
+"吸氣": "吸って",
+"停住": "止めて",
+"吐氣": "吐いて",
+"雨聲": "雨の音",
+"海浪": "波の音",
+"和弦": "和音",
+"琴聲": "鍵盤",
+"節奏": "リズム",
+"這個檔案不是音樂": "音楽ファイルではありません",
+"檔案太大了，最多 {size}": "ファイルが大きすぎます（{size}まで）",
+"音樂": "音楽",
+"沒有存成功": "保存できませんでした",
+"背景音樂": "BGM",
+"選自己的": "自分の曲",
+"不放": "なし",
+"刪掉「{name}」": "「{name}」を削除",
+"刪掉「{name}」？": "「{name}」を削除しますか？",
+"刪掉": "削除",
+"秒": "秒",
+"聲音設定｜{name}": "サウンド｜{name}",
+"語音提示": "音声ガイド",
+"開": "オン",
+"關": "オフ",
+"音量": "音量",
+"好了": "完了",
+"小聲": "小さめ",
+"適中": "普通",
+"大聲": "大きめ",
 "時間": "時間",
 "{name}（分）": "{name}（分）",
 "{name}（秒）": "{name}（秒）",
 "{name} 減少": "{name}を減らす",
 "分": "分",
-"秒": "秒",
 "{name} 增加": "{name}を増やす",
 "{planTitle}（{sessionTitle}）": "{planTitle}（{sessionTitle}）",
 "教練": "コーチ",
@@ -6352,7 +6575,6 @@ ja: {
 "上一步": "戻る",
 "選擇檔案": "ファイルを選ぶ",
 "填入範例課表": "見本のメニューを入れる",
-"沒有存成功": "保存できませんでした",
 "運動的人": "運動する人",
 "例如：78 歲，女性": "例：78歳、女性",
 "身體狀況、要注意的地方": "体の状態、気をつけること",
@@ -6429,7 +6651,6 @@ ja: {
 "從 iPhone 接步數": "iPhone から歩数を受け取る",
 "1　通行碼": "1　設定コード",
 "2　捷徑": "2　ショートカット",
-"好了": "完了",
 "停止接步數？": "歩数の受信を停止しますか？",
 "之後捷徑送來的步數不會再收。": "これ以降、ショートカットから送られる歩数は受信しません。",
 "也刪掉已經收到的 {n} 天步數": "受信済みの {n} 日分の歩数も削除する",
@@ -7648,6 +7869,8 @@ ja: {
 "YouTube 示範影片": "YouTube のお手本動画",
 "示意照片 {0}": "イラスト写真 {0}",
 "改示範": "お手本を変える",
+"聲音設定": "サウンド",
+"改聲音": "音声を変更",
 "目標肌群": "鍛える筋肉",
 "怎麼做": "やり方",
 "我的補充": "自分のメモ",
@@ -7795,7 +8018,6 @@ ja: {
 "只看剛剛的": "さっきのだけ",
 "和示範比": "お手本と比べる",
 "和上次比": "前回と比べる",
-"刪掉": "削除",
 "刪掉剛剛錄的這一段？": "今撮った動画を削除しますか？",
 "刪掉之後就找不回來了。": "削除すると元に戻せません。",
 "已經刪掉了": "削除しました",
@@ -7815,10 +8037,15 @@ ja: {
 "下一個動作": "次の動作",
 "完成今天的訓練": "今日のトレーニングを終える",
 "結束訓練": "終了する",
+"剩一半": "あと半分",
+"剩 10 秒": "残り10秒",
+"休息 {time}": "休憩 {time}",
+"下一個動作，{name}": "次は、{name}",
 "第一邊": "片側目",
 "換邊，準備": "反対側へ、準備",
 "第二邊": "反対側",
 "可以按「做完這一組」": "「このセットを終える」を押せます",
+"換邊": "反対側へ",
 "休息結束，可以開始了": "休憩終わり。始められます",
 "回到上一步": "元に戻す",
 "請先按「做完這一組」，再換動作": "先に「このセットを終える」を押してから、動作を替えてください",
@@ -7829,6 +8056,7 @@ ja: {
 "取消這次訓練": "このトレーニングを取り消す",
 "繼續做": "続ける",
 "要結束今天的訓練嗎？": "今日のトレーニングを終えますか？",
+"今天的訓練完成了": "今日のトレーニングは完了です",
 "今天的心得（文字）": "今日のふりかえり（テキスト）",
 "例如：今天精神不錯、哪裡不舒服、下次想調整的地方…": "例：今日は元気だった、どこか気になるところ、次に変えたいこと…",
 "錄心得": "ふりかえりを撮る",
@@ -8304,8 +8532,6 @@ ja: {
 "標準": "標準",
 "特大": "特大",
 "大": "大",
-"開": "オン",
-"關": "オフ",
 "倒數 {0} 秒・最長 {1} 分鐘": "カウントダウン {0} 秒・最長 {1} 分",
 "不倒數・最長 {0} 分鐘": "カウントダウンなし・最長 {0} 分",
 "已連接": "接続済み",
@@ -8363,6 +8589,7 @@ ja: {
 "字的大小": "文字の大きさ",
 "提示音": "合図の音",
 "試聽": "試しに聞く",
+"背景音樂的音量": "BGMの音量",
 "開始做動作時自動播放示範": "動作を始めるときにお手本を自動再生",
 "超過一分鐘寫分鐘": "1 分を超えたら分で",
 "都寫秒": "いつも秒で",
@@ -8909,6 +9136,7 @@ const ICONS = {
   game: 'M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01',
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16', download: 'M12 4v12M6 10l6 6 6-6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  drop: 'M12 3.5c3.4 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.1-6 5.5-10z', wave: 'M3 9c2.2-2.4 4.4-2.4 6 0s3.8 2.4 6 0 4.2-2.4 6 0M3 16c2.2-2.4 4.4-2.4 6 0s3.8 2.4 6 0 4.2-2.4 6 0', chord: 'M4 8h16M4 12h16M4 16h16', tune: 'M9 18V5l10-2v13M9 18a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 0 1 5.4 0M19 16a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 0 1 5.4 0', beat: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',   /* 背景音樂 */
   bell: 'M6 16v-5.2a6 6 0 0 1 12 0V16l1.6 2.2H4.4zM10 21h4',
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   rooms: 'M4 5h16v10.5H4zM12 15.5v4M7.5 19.5h9M8 9h6M8 12h3.5',
@@ -9116,7 +9344,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, shop: { v: 1, earned: 0, last: null, own: [], use: {}, food: 0, spent: 0 }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -9315,6 +9543,242 @@ function whistle(short = false) {
     }).catch(() => { _whistle = null; if (short) beep(880, 0.15); else chime(); });
   } catch (e) { /* 沒有音效不影響使用 */ }
 }
+
+/* ---------- 語音提示：瀏覽器自己的聲音唸（不用連網路、不用錢），組數、動作要點、鏡頭數到幾下、吸氣吐氣、休息剩幾秒 ----------
+   設定頁「語音提示」是全部的開關；每個動作另外在自己的「聲音」裡可以關（ex.snd.voice === false）。沒有這種功能的瀏覽器就只有畫面上的字 */
+const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
+const voiceOn = ex => S.settings.voice !== false && !(ex && ex.snd && ex.snd.voice === false);
+if (TTS) try { TTS.getVoices(); } catch (e) { /* 有的瀏覽器第一次問是空的，先問過，要唸的時候就有了 */ }
+/* 要點可能是別種語言寫的：有假名的用日文唸，只有漢字的照介面（日文介面用日文，其他用臺灣華語），沒有漢字的英文介面用英文 */
+const sayLang = t => /[\u3040-\u30ff]/.test(t) ? 'ja-JP' : /[\u4e00-\u9fff]/.test(t) ? (LANG === 'ja' ? 'ja-JP' : 'zh-TW') : { zh: 'zh-TW', ja: 'ja-JP', en: 'en-US' }[LANG] || 'zh-TW';
+function sayVoice(tag) {
+  let vs = []; try { vs = TTS.getVoices() || []; } catch (e) { /* 照瀏覽器的 */ }
+  const n = v => String(v.lang || '').replace('_', '-').toLowerCase(), t = tag.toLowerCase();
+  const fit = vs.filter(v => n(v) === t || (t === 'zh-tw' && /^(zh|cmn)-hant(-tw)?$/.test(n(v))));
+  const near = fit.length || t === 'zh-tw' ? fit : vs.filter(v => n(v).startsWith(t.slice(0, 2)));   // 中文只用臺灣的聲音，沒有就交給瀏覽器照 zh-TW 挑
+  return near.find(v => v.localService) || near[0] || null;
+}
+let sayHold = null;   // 還在唸的那幾句（留著：有的瀏覽器會把唸到一半的收掉，就不會通知唸完了）
+function say(text, now = false) {   // now：前面還沒唸完的不唸了（數到幾下、吸氣吐氣要跟得上）
+  if (!TTS || !text) return;
+  try {
+    if (now && (TTS.speaking || TTS.pending)) { TTS.cancel(); sayHold = null; }
+    const u = new SpeechSynthesisUtterance(String(text)), tag = sayLang(String(text)), v = sayVoice(tag);
+    u.lang = tag; if (v) u.voice = v;
+    (sayHold = sayHold || new Set()).add(u);
+    u.onstart = () => musicDuck(true);
+    u.onend = u.onerror = () => { if (sayHold) { sayHold.delete(u); if (!sayHold.size) sayHold = null; } if (!sayHold) musicDuck(false); };
+    TTS.speak(u);
+  } catch (e) { /* 沒有聲音不影響使用 */ }
+}
+function sayStop() { sayHold = null; musicDuck(false); if (TTS) try { TTS.cancel(); } catch (e) { /* ignore */ } }
+/* 每個動作做的時候唸的要點。動作自己有寫「動作要點」就唸那些；沒寫的唸這裡的（照「標準」那一類，standards/moves） */
+const SAY_CUES = {
+  'bench-dip': () => [$t('肩膀往下沉'), $t('手肘往後彎')],
+  'bench-press': () => [$t('肩胛往後夾緊'), $t('慢慢放到胸口')],
+  'biceps-curl': () => [$t('手肘貼著身體'), $t('慢慢放下來')],
+  'bird-dog': () => [$t('腰不要塌下去'), $t('手和腳慢慢伸直')],
+  bridge: () => [$t('夾緊屁股往上推'), $t('腰不要拱起來')],
+  'bulgarian-split-squat': () => [$t('膝蓋對著腳尖'), $t('前腳踩穩')],
+  burpee: () => [$t('撐地的時候身體打直'), $t('落地輕一點')],
+  'calf-raise': () => [$t('踮到最高停一下'), $t('慢慢放下來')],
+  'chest-fly': () => [$t('手肘微彎不要動'), $t('慢慢打開')],
+  'chin-up': () => [$t('肩膀往下沉'), $t('慢慢放下來')],
+  clamshell: () => [$t('骨盆不要往後倒'), $t('腳跟靠在一起')],
+  'close-grip-bench': () => [$t('手肘靠近身體'), $t('慢慢放到胸口')],
+  crunch: () => [$t('下背貼著地板'), $t('不要用手拉脖子')],
+  'dead-bug': () => [$t('下背貼著地板'), $t('手和腳慢慢放下')],
+  deadlift: () => [$t('背打直'), $t('槓貼著腿')],
+  dip: () => [$t('肩膀往下沉'), $t('慢慢放下來')],
+  'dumbbell-row': () => [$t('背打直'), $t('手肘往後拉')],
+  'face-pull': () => [$t('往臉的方向拉'), $t('手肘抬高')],
+  'farmer-walk': () => [$t('抬頭挺胸'), $t('步伐小一點、走穩')],
+  'floor-press': () => [$t('上臂輕輕碰地'), $t('手腕打直')],
+  'front-squat': () => [$t('胸口挺起來'), $t('膝蓋對著腳尖')],
+  'good-morning': () => [$t('屁股往後推'), $t('背打直')],
+  'hip-thrust': () => [$t('夾緊屁股往上推'), $t('下巴微收')],
+  'jumping-jack': () => [$t('落地輕一點'), $t('膝蓋微彎')],
+  'kettlebell-snatch': () => [$t('用屁股的力量帶上來'), $t('背打直')],
+  'kettlebell-swing': () => [$t('屁股往後推'), $t('用屁股的力量，不是用手')],
+  'knee-push-up': () => [$t('肩膀到膝蓋一直線'), $t('慢慢往下')],
+  'lat-pulldown': () => [$t('肩膀往下沉'), $t('手肘往下拉')],
+  'lateral-raise': () => [$t('抬到肩膀高就好'), $t('慢慢放下來')],
+  'leg-curl': () => [$t('屁股不要離開墊子'), $t('慢慢放回去')],
+  'leg-extension': () => [$t('踢直停一下'), $t('慢慢放回去')],
+  'leg-press': () => [$t('膝蓋對著腳尖'), $t('下背貼著椅背')],
+  march: () => [$t('膝蓋抬高'), $t('抬頭挺胸')],
+  'mountain-climber': () => [$t('屁股不要翹高'), $t('手撐穩')],
+  'overhead-press': () => [$t('肚子用力，腰不要往後仰'), $t('推到手伸直')],
+  plank: () => [$t('肩膀、屁股、腳跟一直線'), $t('肚子用力，不要憋氣')],
+  'pull-up': () => [$t('肩膀往下沉'), $t('慢慢放下來')],
+  'push-up': () => [$t('肩膀、屁股、腳跟一直線'), $t('慢慢往下')],
+  rdl: () => [$t('屁股往後推'), $t('背打直')],
+  row: () => [$t('背打直'), $t('手肘往後拉')],
+  'seated-row': () => [$t('背打直'), $t('手肘往後拉')],
+  'side-plank': () => [$t('屁股抬高，不要掉下來'), $t('不要憋氣')],
+  'single-leg-stand': () => [$t('眼睛看前面一個點'), $t('站不穩就扶一下')],
+  'sit-to-stand': () => [$t('上身往前傾再站起來'), $t('慢慢坐下')],
+  'sit-up': () => [$t('不要用手拉脖子'), $t('慢慢躺回去')],
+  'split-squat': () => [$t('膝蓋對著腳尖'), $t('身體直直往下')],
+  squat: () => [$t('膝蓋對著腳尖'), $t('腳跟踩穩')],
+  'step-up': () => [$t('整隻腳踩在台階上'), $t('慢慢踩下來')],
+  'stiff-leg-deadlift': () => [$t('屁股往後推'), $t('背打直')],
+  'straight-leg-raise': () => [$t('膝蓋打直'), $t('慢慢放下來')],
+  'sumo-deadlift': () => [$t('膝蓋對著腳尖'), $t('背打直')],
+  superman: () => [$t('眼睛看地板'), $t('手和腳慢慢抬')],
+  'tandem-walk': () => [$t('腳跟接著腳尖'), $t('眼睛看前面')],
+  'trap-bar-deadlift': () => [$t('背打直'), $t('腳跟踩穩')],
+  'triceps-extension': () => [$t('手肘不要往外開'), $t('慢慢放下來')],
+  'triceps-pushdown': () => [$t('手肘貼著身體'), $t('壓到手伸直')],
+  'wall-push-up': () => [$t('身體一直線'), $t('慢慢靠近牆壁')],
+  'wall-sit': () => [$t('背貼著牆'), $t('不要憋氣')],
+};
+const sayCues = ex => {
+  const own = (ex.cues || []).map(c => String(c).trim()).filter(c => c && c.length <= 60).slice(0, 3);
+  if (own.length) return own;
+  const m = stdOf(ex), f = m && SAY_CUES[m.id];
+  return f ? f() : ex.id === FREE_UNKNOWN ? [] : [$t('慢慢來，不要憋氣')];
+};
+/* 呼吸練習（名稱裡有「呼吸」、算時間的）：照拍子唸「吸氣」「停住」「吐氣」。每一段幾秒可以在「聲音」裡改，沒改過是吸 4 秒、吐 6 秒 */
+const isBreath = ex => /呼吸|breath/i.test(ex.name || '') || ex.id === 'breathing';
+const breathOf = ex => { const b = ex.snd && ex.snd.breath; return Array.isArray(b) && b.length === 3 && b.every(x => Number.isFinite(x) && x >= 0 && x <= 20) && b[0] >= 1 && b[2] >= 1 ? b : [4, 0, 6]; };
+function breathAt(b, sec) {
+  const all = b[0] + b[1] + b[2], n = Math.floor(sec / all), x = sec - n * all, k = x < b[0] ? 0 : x < b[0] + b[1] ? 1 : 2;
+  return { k, key: n * 3 + k, left: Math.ceil((k === 0 ? b[0] : k === 1 ? b[0] + b[1] : all) - x) };
+}
+const breathWord = k => k === 0 ? $t('吸氣') : k === 1 ? $t('停住') : $t('吐氣');
+
+/* ---------- 背景音樂：每個動作可以自己選（ex.snd.music） ----------
+   內建的五種是這個網頁自己用程式做出來的（雜訊、正弦波、固定的和弦），沒有用任何人的錄音或曲子，所以沒有版權問題，也不用下載。
+   做法：用 OfflineAudioContext 做兩輪一樣的，只留第二輪，頭尾接得起來、可以一直放。
+   自己選的檔案（own:代號）只存在這台裝置（kv 的 songs 是清單、song:代號 是檔案），不上傳；換一台裝置就沒有，那個動作就安靜 */
+const MUSICS = [['rain', () => $t('雨聲')], ['sea', () => $t('海浪')], ['calm', () => $t('和弦')], ['piano', () => $t('琴聲')], ['beat', () => $t('節奏')]];
+const MUS_SR = 32000, MUS_LEN = { rain: 12, sea: 20, calm: 32, piano: 32, beat: 16 };   // beat：一分鐘 120 拍，32 拍
+const musBufs = new Map();   // 做好的（Promise<AudioBuffer>）
+function musBuild(id) {
+  const had = musBufs.get(id); if (had) return had;
+  const p = (async () => {
+    const L = MUS_LEN[id], OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OC(2, MUS_SR * L * 2, MUS_SR);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // 固定的亂數：每次做出來都一樣，兩輪也一樣
+    const out = c.createGain(); out.connect(c.destination);
+    const noise = () => { const b = c.createBuffer(2, MUS_SR * L, MUS_SR); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; } const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.start(0); return s; };
+    const filt = (type, f, q = 0.7) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
+    const gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
+    const chain = (...ns) => { ns.reduce((a, b) => { a.connect(b); return b; }); return ns[ns.length - 1]; };
+    const lfo = (period, depth, param, phase = 0) => { const n = 64, a = new Float32Array(n * 2 * (L / period) + 1), base = param.value; for (let i = 0; i < a.length; i++) a[i] = base + depth * Math.sin(2 * Math.PI * (i / n + phase)); param.setValueCurveAtTime(a, 0, L * 2); };
+    const twice = f => { f(0); f(L); };
+    /* 一個音：type 波形、f 頻率、t 開始、d 長度、v 大小、at 多久到最大聲；curve 是像撥弦那樣一下就變小 */
+    const tone = (type, f, t, d, v, at, to = out, pluck = false) => {
+      const go = t0 => { if (t0 >= L * 2) return; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0);
+        if (pluck) { g.gain.exponentialRampToValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); } else { g.gain.linearRampToValueAtTime(v, t0 + at); g.gain.setValueAtTime(v, t0 + Math.max(at, d - at)); g.gain.linearRampToValueAtTime(0.0001, t0 + d); }
+        o.connect(g); g.connect(to); o.start(t0); o.stop(t0 + d + 0.02); };
+      twice(k => go(t + k));
+    };
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    if (id === 'rain') {
+      const n = noise(); chain(n, filt('highpass', 500), filt('lowpass', 7000), gain(0.16), out); chain(n, filt('lowpass', 420), gain(0.22), out);
+      for (let i = 0; i < 90; i++) tone('sine', 900 + rnd() * 2600, rnd() * L, 0.03 + rnd() * 0.05, 0.015 + rnd() * 0.04, 0.003, out, true);   // 一滴一滴的
+    } else if (id === 'sea') {
+      const n = noise(), lp = filt('lowpass', 900), g = gain(0.34), hi = filt('highpass', 2200), g2 = gain(0.045);
+      lfo(10, 600, lp.frequency); lfo(10, 0.24, g.gain); lfo(10, 0.04, g2.gain, -0.08);
+      chain(n, lp, g, out); chain(n, hi, g2, out);
+    } else if (id === 'calm' || id === 'piano') {
+      const CH = [[48, 55, 64, 71, 74], [45, 52, 60, 67, 71], [41, 48, 57, 64, 67], [43, 50, 59, 62, 69]];   // 四個和弦，各 8 秒
+      if (id === 'calm') { const lp = filt('lowpass', 1100); lfo(16, 350, lp.frequency); chain(lp, out); CH.forEach((ns, k) => ns.forEach(m => { tone('triangle', hz(m) * 1.002, k * 8, 10.5, 0.075, 2.5, lp); tone('triangle', hz(m) * 0.998, k * 8, 10.5, 0.075, 2.5, lp); })); }
+      else {
+        const dl = c.createDelay(2), fb = gain(0.32), wet = gain(0.3), dry = gain(1), bus = gain(1); dl.delayTime.value = 0.75; bus.connect(dry); dry.connect(out); bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(out);
+        const seq = [0, 2, 3, 4, 3, 2, 4, 3];
+        CH.forEach((ns, k) => seq.forEach((j, i) => { const m = ns[j] + (i === 6 ? 12 : 0), t = k * 8 + i, v = i === 0 ? 0.2 : 0.13; tone('sine', hz(m), t, 3.6, v, 0.008, bus, true); tone('sine', hz(m) * 2, t, 1.8, v * 0.35, 0.006, bus, true); tone('sine', hz(m) * 3, t, 0.9, v * 0.12, 0.004, bus, true); }));
+      }
+    } else {
+      const B = 0.5, n = c.createBuffer(1, MUS_SR / 4, MUS_SR), nd = n.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1;
+      const kick = t => twice(k => { const o = c.createOscillator(), g = c.createGain(), t0 = t + k; o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.11); g.gain.setValueAtTime(0.55, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.3); });
+      const hit = (t, f, d, v) => twice(k => { const s = c.createBufferSource(), g = c.createGain(), t0 = t + k; s.buffer = n; g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); chain(s, filt('highpass', f), g, out); s.start(t0); s.stop(t0 + d + 0.01); });
+      const bass = filt('lowpass', 420), roots = [36, 33, 29, 31], st = [[60, 64, 67], [57, 60, 64], [57, 60, 65], [55, 59, 62]]; bass.connect(out);
+      for (let b = 0; b < 32; b++) { const t = b * B, k = Math.floor(b / 8); kick(t); hit(t + B / 2, 7000, 0.05, 0.13); if (b % 2) hit(t, 1500, 0.13, 0.16); tone('sawtooth', hz(roots[k]), t + B / 2, 0.24, 0.16, 0.01, bass, true);
+        if (b % 4 === 1 || b % 4 === 2) st[k].forEach(m => tone('triangle', hz(m), t + (b % 4 === 1 ? B / 2 : 0), 0.34, 0.055, 0.006, out, true)); }
+    }
+    const two = await new Promise((ok, no) => { c.oncomplete = e => ok(e.renderedBuffer); const r = c.startRendering(); if (r && r.then) r.then(ok, no); });
+    const n = MUS_SR * L, one = c.createBuffer(2, n, MUS_SR);
+    for (let ch = 0; ch < 2; ch++) one.getChannelData(ch).set(two.getChannelData(ch).subarray(n, n * 2));
+    let e = 0, pk = 0; const d0 = one.getChannelData(0); for (let i = 0; i < n; i++) { e += d0[i] * d0[i]; pk = Math.max(pk, Math.abs(d0[i])); }
+    const k = Math.min(0.09 / Math.sqrt(e / n), 0.9 / pk); for (let ch = 0; ch < 2; ch++) { const d = one.getChannelData(ch); for (let i = 0; i < n; i++) d[i] *= k; }   // 五種差不多大聲
+    return one;
+  })();
+  musBufs.set(id, p); p.catch(() => musBufs.delete(id));
+  return p;
+}
+const MUS = { key: null, out: null, stop: null, low: false };   // 現在在放的：key 是哪一首，stop() 停掉
+let musEl = null, musElOut = null, musUrl = null;   // 自己的檔案用同一個 <audio>：手機上按過一次才准播，換歌也用它
+const musVol = () => [0.3, 0.3, 0.55, 0.95][S.settings.musicVol] || 0.55;
+function musCtx() { try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state !== 'running') { const r = _ac.resume(); if (r && r.catch) r.catch(() => {}); } return _ac; } catch (e) { return null; } }
+function musLevel(sec = 0.25) { if (!MUS.out || !_ac) return; const g = MUS.out.gain, t = _ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(musVol() * (MUS.low ? 0.3 : 1), t, sec / 3); }
+function musicDuck(on) { if (MUS.low === on) return; MUS.low = on; musLevel(); }   // 在唸的時候音樂小聲一點
+function musicStop() { if (!MUS.key) return; const f = MUS.stop; MUS.key = MUS.stop = null; if (f) f(); MUS.out = null; }
+async function musicPlay(key) {
+  if (MUS.key === key) { if (_ac && _ac.state !== 'running') musCtx(); return; }   // 被來電、麥克風打斷過：再叫醒
+  musicStop();
+  const ctx = key ? musCtx() : null; if (!ctx) return;
+  MUS.key = key;
+  const mine = () => MUS.key === key && !MUS.stop;
+  try {
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    const fade = then => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.12); setTimeout(() => { try { then(); g.disconnect(); } catch (e) { /* 已經停了 */ } }, 600); };
+    if (key.startsWith('own:')) {
+      if (!musEl) { musEl = new Audio(); musEl.loop = true; musElOut = ctx.createMediaElementSource(musEl); musEl.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=='; musEl.play().catch(() => {}); }   // 還在手指按的那一下裡：先叫一次，等一下讀好檔案就放得出來
+      const f = await DB.get('kv', 'song:' + key.slice(4));
+      if (!mine()) return;
+      if (!f) { MUS.stop = () => {}; return; }   // 這台裝置沒有這首
+      musElOut.disconnect(); musElOut.connect(g); g.connect(ctx.destination);
+      if (musUrl) URL.revokeObjectURL(musUrl); musUrl = URL.createObjectURL(f); musEl.src = musUrl;
+      MUS.out = g; MUS.stop = () => { musEl.pause(); g.disconnect(); };
+      musLevel(0.8); await musEl.play();
+    } else {
+      const buf = await musBuild(key); if (!mine()) return;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(g); g.connect(ctx.destination); src.start();
+      MUS.out = g; MUS.stop = () => fade(() => src.stop()); musLevel(0.8);
+    }
+  } catch (e) { console.warn(e); if (MUS.key === key && !MUS.stop) MUS.key = null; }
+}
+const songsOf = async () => { const x = await DB.get('kv', 'songs').catch(() => null); return Array.isArray(x) ? x.filter(s => s && s.id && s.name) : []; };
+const SONG_MAX = 60 * 1024 * 1024;
+async function songAdd(file) {
+  if (!/^audio\//.test(file.type || '') && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(file.name || '')) { toast($t('這個檔案不是音樂'), 'err'); return null; }
+  if (file.size > SONG_MAX) { toast($t('檔案太大了，最多 {size}', { size: fmtSize(SONG_MAX) }), 'err'); return null; }
+  const s = { id: uid('song'), name: (file.name || '').replace(/\.[^.]+$/, '').slice(0, 80) || $t('音樂') };
+  try { await DB.put('kv', new Blob([await file.arrayBuffer()], { type: file.type || 'audio/mpeg' }), 'song:' + s.id); await DB.put('kv', [...await songsOf(), s], 'songs'); return s; } catch (e) { toast($t('沒有存成功'), 'err'); return null; }
+}
+async function songDel(id) { await DB.put('kv', (await songsOf()).filter(s => s.id !== id), 'songs'); await DB.del('kv', 'song:' + id); }
+
+/* ---------- 一個動作的「聲音」：語音提示、呼吸的拍子、背景音樂 ---------- */
+const sndName = async ex => { const k = ex.snd && ex.snd.music; if (!k) return ''; const b = MUSICS.find(m => m[0] === k); if (b) return b[1](); const s = (await songsOf()).find(s => 'own:' + s.id === k); return s ? s.name : ''; };
+let sndOpen = false;   // 「聲音」開著：正在試聽，訓練畫面先不管音樂
+function openSound(ex, onDone) {
+  const put = async o => { const n = { ...(ex.snd || {}), ...o }; for (const k of Object.keys(n)) if (n[k] == null) delete n[k]; if (Object.keys(n).length) ex.snd = n; else delete ex.snd; await persist('exercises', ex); };
+  const row = (label, ctl) => h('div', { class: 'sd-row' }, h('b', null, label), ctl);
+  const grid = h('div', { class: 'sd-grid', role: 'group', 'aria-label': $t('背景音樂') }), del = h('div', { class: 'sd-del' });
+  const pick = h('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.wav,.ogg', hidden: true });
+  const choose = async k => { if (k) musicPlay(k); else musicStop(); await put({ music: k || null }); draw(); };
+  async function draw() {
+    const songs = await songsOf(), at = (ex.snd && ex.snd.music) || '', tile = (k, ic, label, fn) => h('button', { class: 'sd-opt' + (k === at ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': String(k === at), onclick: fn || (() => choose(k)) }, icon(ic, 20, 2.3), h('span', null, label));
+    const add = h('button', { class: 'sd-opt add', type: 'button', onclick: () => pick.click() }, icon('upload', 20, 2.3), h('span', null, $t('選自己的')));
+    setKids(grid, tile('', 'x', $t('不放')), MUSICS.map(([k, t]) => tile(k, { rain: 'drop', sea: 'wave', calm: 'chord', piano: 'tune', beat: 'beat' }[k], t())), songs.map(s => tile('own:' + s.id, 'tune', s.name)), add);
+    const mine = songs.find(s => 'own:' + s.id === at);
+    setKids(del, mine ? B('btn-ghost danger', $t('刪掉「{name}」', { name: mine.name }), async () => { if (!await confirmDialog({ title: $t('刪掉「{name}」？', { name: mine.name }), okText: $t('刪掉'), danger: true })) return; musicStop(); await songDel(mine.id); await put({ music: null }); draw(); }) : null);
+  }
+  pick.addEventListener('change', async () => { const f = pick.files[0]; pick.value = ''; const s = f && await songAdd(f); if (s) choose('own:' + s.id); });
+  const br = isBreath(ex) ? breathOf(ex).slice() : null;
+  const brBox = (i, label, min) => h('div', { class: 'sd-br' }, h('span', null, label), Stepper({ value: br[i], min, max: 20, unit: $t('秒'), label, bare: true, onChange: v => { br[i] = Math.round(v); put({ breath: br.slice() }); } }));
+  sndOpen = true;
+  const m = openModal({ title: $t('聲音設定｜{name}', { name: ex.name }), body: h('div', { class: 'stack sd' },
+    TTS ? row($t('語音提示'), segEq(Seg([[true, $t('開')], [false, $t('關')]], !(ex.snd && ex.snd.voice === false), v => { put({ voice: v ? null : false }); if (v) { if (S.settings.voice === false) { S.settings.voice = true; saveSettings(); } say(br ? $t('吸氣') : sayCues(ex)[0], true); } else sayStop(); }))) : null,
+    br ? h('div', { class: 'sd-brs' }, brBox(0, $t('吸氣'), 1), brBox(1, $t('停住'), 0), brBox(2, $t('吐氣'), 1)) : null,
+    h('b', { class: 'sd-h' }, $t('背景音樂')), grid, pick, del,
+    row($t('音量'), musVolSeg())),
+    actions: [B('btn-primary btn-lg', $t('好了'), () => m.close())], onClose: () => { sndOpen = false; musicStop(); sayStop(); if (onDone) onDone(); } });
+  draw();
+}
+const musVolSeg = () => segEq(Seg([[1, $t('小聲')], [2, $t('適中')], [3, $t('大聲')]], S.settings.musicVol || 2, v => { S.settings.musicVol = v; saveSettings(); musLevel(); }));
 
 /* ---------- 共用元件 ---------- */
 function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).map(t => h('span', { class: 'chip' + (cls ? ' ' + cls : '') }, $c(t)))); }   // 部位這些：動作庫的分類名稱照語言換，自己寫的原樣
@@ -10989,7 +11453,7 @@ const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets',
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -20110,6 +20574,12 @@ function viewExercise(root, id) {
       h('div', { class: 'ex-col' }, frame, h('div', { class: 'ex-under' }, strip, (items.length || pose) && !ex.follow ? B('btn-line', pose ? $t('加示範') : $t('改示範'), openDemoEdit) : null)),
       howCard()));
   }
+  /* 「聲音」那一行：現在的語音提示和背景音樂，按「改」打開 */
+  function sndRow() {
+    const now = h('span'), paint = async () => { const m = await sndName(ex); now.textContent = [voiceOn(ex) && TTS ? $t('語音提示') : '', m].filter(Boolean).join($t('、')) || $t('關'); };
+    paint();
+    return h('div', { class: 'ex-snd' }, icon('sound', 22, 2.2), h('div', { class: 'grow' }, h('b', null, $t('聲音設定')), now), B('btn-line btn-sm', $t('改'), () => openSound(ex, paint), { 'aria-label': $t('改聲音') }));
+  }
   function howCard() {
     const edit = () => openExerciseEdit(ex, refresh);
     /* 分段（借鏡 Iron Log）：發力方向、說明、目標肌群（第一個是主要的，藍色）、動作要點（有編號）、常見錯誤、呼吸、器材。沒有的那一段不顯示；可以自己按「改」寫，或讓 AI 用連接器補（set_exercise_guide） */
@@ -20127,12 +20597,14 @@ function viewExercise(root, id) {
       h('div', { class: 'ex-sh' }, h('h2', null, $t('怎麼做'))),
       h('ol', { class: 'ex-sys', ...(sys.en ? { lang: 'en' } : {}) }, sys.steps.map(t => h('li', null, t))),
       partsEl, equipEl,
-      h('div', { class: 'ex-own' }, h('div', { class: 'ex-sh' }, h('h2', null, $t('我的補充')), B('btn-ghost', $t('改'), edit, { 'aria-label': $t('改我的補充') })), own, more));
+      h('div', { class: 'ex-own' }, h('div', { class: 'ex-sh' }, h('h2', null, $t('我的補充')), B('btn-ghost', $t('改'), edit, { 'aria-label': $t('改我的補充') })), own, more),
+      ex.follow ? null : sndRow());
     const has = !!(desc || cues.length || ex.equipment || ex.force || mist.length || ex.breathing);
     return h('section', { class: 'card ex-how' },
       h('div', { class: 'ex-sh' }, h('h2', null, $t('怎麼做')), has ? B('btn-ghost', $t('改'), edit, { 'aria-label': $t('改怎麼做') }) : null),
       has ? [own, partsEl, more, equipEl]
-        : h('div', { class: 'ex-blank' }, B('btn-line btn-lg', [icon('edit', 20, 2.4), $t('寫怎麼做')], edit)));
+        : h('div', { class: 'ex-blank' }, B('btn-line btn-lg', [icon('edit', 20, 2.4), $t('寫怎麼做')], edit)),
+      ex.follow ? null : sndRow());
   }
   /* 改示範：YouTube 影片、動作庫的照片、自己的照片（YouTube 和照片可以同時用：框下面一排小圖換著看）。
      YouTube 和動作庫按「連結／存好了」才存；自己的照片在它自己的視窗裡存 */
@@ -20944,7 +21416,7 @@ function viewTrain(root, logId) {
             [h('div', { class: 'tr-target' }, p.perSide ? h('span', null, $t('每邊')) : null, timed ? secParts(p.durationSec).map(([v, u]) => [h('b', null, v), h('span', null, u)]) : [h('b', null, reps + (tg && tg.plus ? '+' : '')), h('span', null, $t('下'))]),
             w ? kgTile() : null]),
           lastLine(it), status, tog && !two(it) ? h('div', { class: 'rs-row' }, main, tog) : main,   // 兩個開關疊在鏡頭畫面上，不另外佔一排
-          h('div', { class: 'tr-links' }, free && it.unnamed ? null : B('btn-ghost', $t('看文字說明'), openHelp), under)))));
+          h('div', { class: 'tr-links' }, free && it.unnamed ? null : B('btn-ghost', $t('看文字說明'), openHelp), it.unnamed || !S.exercises.has(it.exerciseId) ? null : B('btn-ghost tr-snd', icon('sound', 22, 2.2), () => openSound(exOf(it), () => { if (cur() === it) tick(); }), { 'aria-label': $t('聲音設定') }), under)))));
     /* 做的時候（有開「錄這一組」）：影片框左下角是這個動作的重點，右下角是自己的鏡頭畫面（手機上整個框都是）；相機沒有打開就換成「改用手機拍好的影片檔」 */
     paintRec = () => {
       paintTog(it);
@@ -21370,7 +21842,47 @@ function viewTrain(root, logId) {
     if (!modalStack.length) big.focus({ preventScroll: true });
   }
 
+  /* ---- 語音提示和背景音樂（一秒看四次） ----
+     vt 是這一段（做的這一組、或這一次休息）已經唸過的；重新打開這一頁、接著做的時候（已經過了兩秒）開頭那一句不補唸 */
+  let vt = null;
+  function sounds(it) {
+    if (gone || log.status !== 'active' || !it || sndOpen || document.querySelector('.vr-time')) { if (!sndOpen) { musicStop(); if (document.querySelector('.vr-time')) sayStop(); } return; }   // 正在錄聲音筆記：安靜
+    const ex = exOf(it), key = ex.snd && ex.snd.music, on = !it.follow && (it.phase === 'set' || it.phase === 'rest');
+    if (on && key) musicPlay(key); else musicStop();
+    if (!voiceOn(ex) || it.follow) return;
+    const p = it.planned, now = Date.now();
+    if (it.phase === 'set' && it.setStartedAt) {
+      const el = (now - it.setStartedAt) / 1000, n = it.sets.length, d = p.durationSec, tg = targetOf(it), br = d != null && !p.perSide && isBreath(ex) ? breathOf(ex) : null, cues = br ? [] : sayCues(ex);
+      const reps = ac && ac.it === it && ac.count ? acReps(ac) : 0;
+      if (!vt || vt.key !== it.setStartedAt) {
+        vt = { key: it.setStartedAt, cue: 0, at: el, reps, br: -1, half: false, ten: false };
+        if (el < 2 && !br) {
+          const what = d != null ? secText(d) : free ? '' : $t('{reps} 下', { reps: tg ? tg.reps : p.reps });
+          say([tg && tg.warm ? $t('熱身 {0}', { 0: (it.warmSets || []).length + 1 }) : $t('第 {0} 組', { 0: n + 1 }), it.unnamed ? '' : it.name, what].filter(Boolean).join($t('，')), true);
+          if (cues.length) say(cues[n % cues.length]);
+        }
+        vt.cue = n + 1;
+      }
+      if (br && el < d) { const b = breathAt(br, el); if (b.key !== vt.br) { vt.br = b.key; say(breathWord(b.k), true); } return; }
+      if (reps > vt.reps) { vt.reps = reps; vt.at = el; say(String(reps), true); }   // 鏡頭數到幾下就唸幾下
+      if (d != null) {
+        const side = p.perSide && el >= d + 5 ? el - d - 5 : el, left = d - side;
+        if (d >= 40 && !vt.half && left <= d / 2 && left > d / 2 - 1.5) { vt.half = true; vt.at = el; say($t('剩一半')); }
+        if (d >= 25 && !vt.ten && left <= 10.5 && left > 8.5) { vt.ten = true; vt.at = el; say($t('剩 10 秒')); }
+        if (p.perSide && left < 0) vt.half = vt.ten = false;   // 換邊以後再唸一次
+        if (left < 13 || el > (p.perSide ? 2 * d + 5 : d)) return;
+      }
+      if (cues.length && vt.cue < n + 3 && vt.cue - n < cues.length && el - vt.at >= 10) { vt.at = el; say(cues[vt.cue % cues.length]); vt.cue++; }   // 其他的要點隔 10 秒唸一句
+    } else if ((it.phase === 'rest' || it.phase === 'wrap') && it.restEndsAt) {
+      const left = (it.restEndsAt - now) / 1000, k = it.phase + it.sets.length, nxt = it.phase === 'wrap' ? nextIndex() : -1;
+      if (it.phase === 'wrap' && nxt < 0) return;
+      if (!vt || vt.key !== k) { vt = { key: k, ten: left < 9 }; if (it.restTotal - left < 2 && it.restTotal > 0) say($t('休息 {time}', { time: secText(it.restTotal) }), true); }
+      if (left > 11) vt.ten = false;   // 按了「多休息 15 秒」
+      else if (!vt.ten && left > 6) { vt.ten = true; if (it.restTotal >= 20) say([$t('剩 10 秒'), nxt >= 0 ? $t('下一個動作，{name}', { name: log.items[nxt].name }) : ''].filter(Boolean).join($t('，'))); }
+    }
+  }
   function tick() {
+    sounds(log.items.length ? cur() : null);
     if (log.status !== 'active' || !log.items.length) return;   // 第一組就按錯取消：整次正在收掉，已經沒有動作了
     const it = cur(), p = it.planned;
     if (it.phase === 'set' && elPip && cam && cam.state === 'recording') elPip.textContent = fmtClock((Date.now() - cam.t0) / 1000);
@@ -21383,9 +21895,11 @@ function viewTrain(root, logId) {
       else if (two && el < d + gap) { stage = 1; txt = fmtClock(Math.ceil(d + gap - el)); sub = $t('換邊，準備'); }
       else if (two && el < 2 * d + gap) { stage = 2; txt = fmtClock(Math.ceil(2 * d + gap - el)); sub = $t('第二邊'); }
       else { stage = 3; txt = $t('時間到'); sub = $t('可以按「做完這一組」'); }
+      if (stage === 0 && !two && isBreath(exOf(it))) { const b = breathAt(breathOf(exOf(it)), el); sub = `${breathWord(b.k)} ${b.left}`; elTimerSub.classList.add('do-breath'); } else elTimerSub.classList.remove('do-breath');
       elTimer.textContent = txt; elTimerSub.textContent = sub; elTimer.classList.toggle('over', stage === 3);
       if (stage > (it.timedStage || 0)) {
         it.timedStage = stage;
+        if (voiceOn(exOf(it))) say(stage === 1 ? $t('換邊') : stage === 2 ? $t('第二邊') : $t('時間到'), true);
         whistle(stage === 2);   // 第二邊開始是短哨；換邊、時間到是長哨
       }
     } else if ((it.phase === 'rest' || it.phase === 'wrap') && elRestNum) {
@@ -21429,7 +21943,7 @@ function viewTrain(root, logId) {
   }
   function cancelSet() {
     const it = cur(), n = it.sets.length; delete it.had;
-    it.setStartedAt = null;   // 先標成不在做了：相機停下來的時候不會又開始錄
+    it.setStartedAt = null; sayStop();   // 先標成不在做了：相機停下來的時候不會又開始錄
     if (cam && camFor === it) cam.stop();   // 按錯了：錄到的不要
     pending = null;
     if (free) {   // 直接開始：這個動作還沒做過就拿掉，回到上一個動作休息完的樣子；一個都沒有了就取消這次
@@ -21574,7 +22088,7 @@ function viewTrain(root, logId) {
     if (!auto && pendingN && !await confirmDialog({ title: $t('要結束今天的訓練嗎？'), message: $t('還有 {pendingN} 個動作沒做。', { pendingN }), okText: $t('結束訓練'), cancelText: $t('繼續做') })) return;
     back.push(st);
     await endLog(log, nowISO());
-    whistle();
+    whistle(); if (S.settings.voice !== false) say($t('今天的訓練完成了'), true);
     render(); window.scrollTo(0, 0);
   }
   /* 完成頁。「今天的心得」：左邊錄一段（前鏡頭，一次訓練一段；重錄的話新的存好了才換掉舊的），右邊照樣可以打字（AI 讀得到的是文字） */
@@ -21666,7 +22180,7 @@ function viewTrain(root, logId) {
   render();
   watchStart();
   return () => {
-    gone = true;
+    gone = true; musicStop(); if (log.status === 'active') sayStop();
     watchStop();
     clearInterval(iv); clearTimeout(noteTimer);
     repaint = null;
@@ -23924,6 +24438,8 @@ function viewSettings(root) {
   cards.show = h('div', { class: 'card sec' }, h('h2', null, $t('顯示與提示')),
     line($t('字的大小'), null, segEq(Seg([['m', $t('標準')], ['l', $t('大')], ['xl', $t('特大')]], S.settings.fontScale, v => set('fontScale', v)))),
     line($t('提示音'), null, h('div', { class: 'row set-pair' }, onoff('sound'), B('btn-line btn-sm', $t('試聽'), () => { const was = S.settings.sound; S.settings.sound = true; whistle(); S.settings.sound = was; }))),
+    TTS ? line($t('語音提示'), null, h('div', { class: 'row set-pair' }, onoff('voice', () => { if (S.settings.voice === false) sayStop(); }), B('btn-line btn-sm', $t('試聽'), () => say($t('第 {0} 組', { 0: 1 }) + $t('，') + $t('慢慢來，不要憋氣'), true)))) : null,
+    line($t('背景音樂的音量'), null, musVolSeg()),
     line($t('開始做動作時自動播放示範'), null, onoff('autoplayDemo')),
     line($t('時間'), null, segEq(Seg([['min', $t('超過一分鐘寫分鐘')], ['sec', $t('都寫秒')]], minUnit() ? 'min' : 'sec', v => set('timeUnit', v)))));
   cards.rec = h('div', { class: 'card sec' }, h('h2', null, $t('錄影')),

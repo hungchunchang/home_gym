@@ -11,6 +11,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   const b = await ev(async () => { await __t.click('抽一顆', document.querySelector('.pet-card')); await __t.sleep(300); const c = document.querySelector('.pet-card'), e = S.pets.egg; return { txt: c && c.textContent, egg: !!(e && PET_ZH[e.kind][e.coat]), room: document.querySelectorAll('.hroom .room-pet').length, list: S.pets.list.length }; });
   check('A2 抽了：卡片寫「做完一次訓練就孵出來」，旁邊是「呼吸 1 分鐘」；蛋出現在房間裡，再抽也只有一顆', b.txt === '做完一次訓練就孵出來呼吸 1 分鐘' && b.egg && b.room === 1 && b.list === 0 && await ev(() => { const e = JSON.stringify(S.pets.egg); petDraw(); return e === JSON.stringify(S.pets.egg); }), b);
   const c = await ev(async () => {
+    petLuck = () => .9;   // 這一次不要剛好又撿到一顆蛋（四次有一次），撿蛋在 C1 測
     S.pets = { v: 1, list: [], with: null, egg: { kind: 'cat', coat: 'calico', at: ymd() } };
     const ex = { id: 'p-sq', name: '深蹲', bodyParts: [], cues: [], createdAt: 1 }; S.exercises.set(ex.id, ex);
     const log = { schema: 'workout-log/v1', id: 'L1', date: ymd(), status: 'active', free: true, planTitle: '', sessionTitle: '', startedAt: new Date(Date.now() - 6e5).toISOString(), cursor: 0,
