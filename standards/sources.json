@@ -768,5 +768,45 @@
   "url": "https://doi.org/10.1111/sms.14739",
   "read": "abstract",
   "about": "隨機對照試驗，42 位沒有訓練經驗的成人：練 10 週、停 10 週、再練 10 週"
+ },
+ "juanrecio2025": {
+  "authors": "Juan-Recio et al.",
+  "year": 2025,
+  "title": "Effect of Body Position and Support Surface on the Postural Control Challenge During the Pallof Press Exercise: A Smartphone Accelerometer-Based Study",
+  "url": "https://doi.org/10.3390/medicina61020312",
+  "read": "full",
+  "about": "12 人，帕洛夫推撐著不動，用手機量骨盆晃動"
+ },
+ "biscarini2026": {
+  "authors": "Biscarini et al.",
+  "year": 2026,
+  "title": "The Neuromotor Exercise Progression: A Quantitative Framework for the Classification and Progression of Neuromotor Exercises",
+  "url": "https://doi.org/10.3390/jfmk11040476",
+  "read": "full",
+  "about": "作者提出的難度分級，還沒有驗證"
+ },
+ "deforest2014": {
+  "authors": "DeForest et al.",
+  "year": 2014,
+  "title": "Muscle Activity in Single- vs. Double-Leg Squats",
+  "url": "https://doi.org/10.70252/mxvz7653",
+  "read": "full",
+  "about": "9 位男性，同樣重量比背槓深蹲、分腿蹲、保加利亞分腿蹲"
+ },
+ "songk2023": {
+  "authors": "Song et al.",
+  "year": 2023,
+  "title": "Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises and Activities of Daily Living",
+  "url": "https://doi.org/10.1177/03635465231175160",
+  "read": "full",
+  "about": "20 位健康的人、35 種動作的髕骨關節受力（用模型估的）"
+ },
+ "saeterbakken2013": {
+  "authors": "Saeterbakken & Fimland",
+  "year": 2013,
+  "title": "Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses",
+  "url": "https://doi.org/10.1519/jsc.0b013e318276b873",
+  "read": "abstract",
+  "about": "15 位健康男性，坐姿和站姿、槓鈴和啞鈴肩推"
  }
 }
