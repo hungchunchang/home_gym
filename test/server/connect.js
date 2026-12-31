@@ -437,9 +437,9 @@ async function unit(D) {
     : FAMILY.includes(nameOf(b)) ? !newB.includes(b) && newB.some(n => nameOf(n) === nameOf(b) && famBare(n) === famBare(b)) : newB.includes(b));
   const noDesc = src => src.replace(/description: '(?:[^'\\\n]|\\.)*'/g, "description: ''"), newLines = new Set(head(newTools).split('\n'));
   const rewordedLines = head(oldTools).trimEnd().split('\n').filter(l => !newLines.has(l)).map(l => (l.trim().match(/^([A-Za-z]+):|^const ([A-Z_]+) =/) || []).slice(1).find(Boolean));
-  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from four reworded descriptions in the plan schema and the description of who; the fifteen new tools and the activity schema are additions',
+  check('P9b the ten tools the separate connector had are still defined word for word — apart from the reminder about AI-written plans appended to add_plan and assign_plan, the reworded descriptions of get_guide, list_exercises and add_plan (with the two lines that give add_plan its plain first line), and the family wording of list_people and assign_plan (assign_plan\'s room may be left out to send to family), and add_past_workouts taking a classroom and students for a coach — and so is everything that was above them (schemas, helpers), apart from six reworded descriptions in the plan schema (an exercise\'s description and cues say only how to do it, not the results of one workout) and the description of who; the fifteen new tools and the activity schema are additions',
     oldB.length === 10 && newB.length === 26 && oldB.every(sameTool) && eq(noted, ['add_plan', 'assign_plan']) && newB1.filter(b => b.includes('AI_PLAN_NOTE')).length === 2 && /\nconst AI_PLAN_NOTE = '[^'\n]+';\n+export const TOOLS = \[/.test(newTools)
-    && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'exerciseId']) && head(oldTools).length > 4000
+    && noDesc(head(newTools)).includes(noDesc(head(oldTools)).trimEnd()) && eq(rewordedLines, ['WHO', 'description', 'id', 'name', 'description', 'cues', 'exerciseId']) && head(oldTools).length > 4000
     && /^import \{ [A-Za-z_, ]+ \} from '\.\.\/\.\.\/cli\/lib\/activity-format\.mjs';$/.test(newTools.split('\n')[2]), [oldB.length, newB.length, noted, oldB.filter(b => !sameTool(b)).map(b => b.slice(0, 40)), rewordedLines]);
 
   /* 每個工具的參數有沒有對到動作 */
@@ -495,6 +495,7 @@ async function unit(D) {
     ['set_exercise_demo', { exercise: '椅子坐站', clear: 'true' }, 'exerciseDemo', { exercise: '椅子坐站', clear: true }],
     ['set_exercise_guide', { exercise: '深蹲', force: '往下坐再站起來', cues: ['膝蓋對準腳尖'], mistakes: ['膝蓋往內夾'], breathing: '下去吸氣、上來吐氣' }, 'exerciseGuide', { exercise: '深蹲', force: '往下坐再站起來', cues: ['膝蓋對準腳尖'], mistakes: ['膝蓋往內夾'], breathing: '下去吸氣、上來吐氣', clear: [] }],
     ['set_exercise_guide', { exercise: '深蹲', clear: 'breathing' }, 'exerciseGuide', { exercise: '深蹲', clear: ['breathing'] }],
+    ['set_exercise_guide', { exercise: '深蹲', description: '往下坐再站起來。', equipment: '槓鈴' }, 'exerciseGuide', { exercise: '深蹲', description: '往下坐再站起來。', equipment: '槓鈴', clear: [] }],
     ['save_plan_needs', { who: '78 歲，女性', gear: '椅子', health: '不該收' }, 'needsSave', { set: { who: '78 歲，女性', gear: '椅子' }, clear: [] }],
     ['save_plan_needs', { clear: ['all'] }, 'needsSave', { set: {}, clear: ['all'] }],
     ['save_plan_needs', { goal: '', clear: 'gear' }, 'needsSave', { set: { goal: '' }, clear: ['gear'] }],
