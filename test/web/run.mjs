@@ -23,7 +23,7 @@ const OUT = path.join(HERE, 'out');
 const WEIGHT = {
   mob: 30, boot: 15,
   main: 240, run: 240, cf_family: 60, cf_activities: 200, cf_activities_env: 200, cf_records: 120, cf_nav: 160, cf_about: 150, cf_records17: 120, cf_cloud: 110,
-  cf_bests: 100, cf_garmin: 70, cf_rooms: 90, cf_invite: 90, cf_boot: 80, cf_assign: 70, cf_coachv: 40, cf_cnotes: 40, cf_coachlog: 45, cf_reassign: 40, cf_live: 50, cf_reel: 40, cf_reelcoach: 50, run_fs: 60, cf_clipage: 40, cf_cloudvid: 130,
+  cf_bests: 100, cf_garmin: 70, cf_rooms: 90, cf_invite: 90, cf_boot: 80, cf_assign: 70, cf_coachv: 40, cf_switch: 45, cf_cnotes: 40, cf_coachlog: 45, cf_reassign: 40, cf_live: 50, cf_reel: 40, cf_reelcoach: 50, run_fs: 60, cf_clipage: 40, cf_cloudvid: 130,
   ex_tabs: 60, sys_how: 20, day_record: 12, cf_connectpage: 40, cf_prompt: 40, cf_prompt16: 40, run_web: 25, cf_pwa: 20, cf_remind: 25, cf_videos: 60, cf_tour: 90, train_rec: 60, notes: 70, cf_needs: 35, time_fmt: 40, i18n: 50, yt_video: 70, ai_plan: 90, plan_sym: 150, cf_names: 15, find_move: 10, ladder: 30, cf_endurance: 15, ironlog: 40, rest_timer: 40, cf_strava: 25, auto_count: 30, ready: 20, form_score: 30, free_log: 40, step_back: 40, past_log: 20, game: 45, game_start: 45, game_sim: 15, std: 45, person: 15,
 };
 
@@ -61,7 +61,11 @@ const dirs = prepare();
 fs.mkdirSync(OUT, { recursive: true });
 console.log(`要跑 ${picked.length} 個：${picked.join('、')}（同時 ${conc} 個）`);
 
-function runOne(name) {
+/* 離午夜不到 3 分鐘就等過了再開始：跑到一半換日，「今天」「昨天」會中途變掉（2027-01-01 00:00 的 which_day） */
+const toMidnight = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
+async function runOne(name) {
+  const left = toMidnight();
+  if (left < 180000) await new Promise(r => setTimeout(r, left + 1000));
   return new Promise(resolve => {
     const out = path.join(OUT, name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
     const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-cfg-'));
