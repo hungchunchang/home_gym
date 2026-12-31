@@ -3259,6 +3259,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-time b { color: var(--ink); } .rl-time span:last-child { text-align: right; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
+.modal-foot.rl-foot4 { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); justify-content: end; }
 .modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
 .modal-foot.rl-keep { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 14rem)); justify-content: end; }
 .rl-making { display: grid; grid-template-columns: minmax(0, 12rem); justify-content: center; gap: 1rem; padding: .5rem 0 1rem; }
@@ -3280,7 +3281,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .rl-strip { grid-template-columns: repeat(6, 1fr); height: 3rem; } .rl-strip img:nth-child(n+7) { display: none; }
   .rl-done { grid-template-columns: 1fr; gap: 1rem; } .rl-done > .rl-frame { width: min(15rem, 100%); justify-self: center; }
   .rl-story { gap: .35rem; } .rl-story .t { font-size: .7rem; }
-  .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modal-foot.rl-foot4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .modal-foot.rl-foot3 { grid-template-columns: 1fr; gap: .5rem; } .modal-foot.rl-foot3 .btn:first-child { order: 3; } .modal-foot.rl-foot3 .btn:last-child { order: -1; }
   .modal-foot.rl-foot1 { grid-template-columns: 1fr; }
   /* 重看當日影片：按鈕同一排，整支直式影片（和播放鍵）不用捲就看得到 */
@@ -4365,6 +4366,7 @@ en: {
 "訓練紀錄": "Workouts",
 "跑步、騎車等活動": "Runs, rides & other activities",
 "體重、體脂": "Weight & body fat",
+"不是影片檔": "Not a video file",
 "影片載入中…": "Loading video…",
 "影片載入中 {0}": "Loading video {0}",
 "影片載入失敗": "Couldn't load the video",
@@ -7215,6 +7217,7 @@ ja: {
 "訓練紀錄": "トレーニング記録",
 "跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
 "體重、體脂": "体重・体脂肪",
+"不是影片檔": "動画ファイルではありません",
 "影片載入中…": "動画を読み込み中…",
 "影片載入中 {0}": "動画を読み込み中 {0}",
 "影片載入失敗": "動画を読み込めませんでした",
@@ -14223,11 +14226,22 @@ async function wholeGet(w) {
       let got = 0;
       for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); got += value.length; if (total) { w.at = Math.min(1, got / total); for (const f of w.prog) f(w.at); } }
       if (total && got < total) throw new Error($t('連不上雲端'));
-      return new Blob(parts, { type });
+      return new Blob(parts, { type: vidKind(parts[0]) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
     } catch (e) { if (n >= 1 || (e.status >= 400 && e.status < 500)) throw e; }
     finally { clearTimeout(t); }
     await new Promise(r => setTimeout(r, 1000));
   }
+}
+/* 看檔案開頭幾個位元組是哪一種影片（認不出來是 null） */
+function vidKind(b) {
+  if (!b || b.length < 12) return null;
+  if (b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return String.fromCharCode(b[8], b[9]) === 'qt' ? 'video/quicktime' : 'video/mp4';
+  return b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3 ? 'video/webm' : null;
+}
+/* 打不開的時候寫在原因後面：哪一種檔、多大、瀏覽器怎麼說（下次看截圖就知道是哪一種問題） */
+function wholeAbout(src, err) {
+  const w = [...wholes.values()].find(x => x.src === src), b = w && w.blob;
+  return [b ? (b.type || '').replace('video/', '') || $t('不是影片檔') : null, b ? fmtSize(b.size) : null, err && err.message ? String(err.message).slice(0, 80) : null].filter(Boolean).join('・');
 }
 /* 回傳 blob: 的網址；拿不到就丟出錯誤（下次再叫會重新拿）。onProg(0–1)：拿到多少了 */
 function wholeVideo(url, onProg = null) {
@@ -14427,7 +14441,7 @@ async function reelVideo(url, at = 0) {
   if (!bad) await Promise.race([played, err, vsl(2000)]);
   v.pause();
   if (!bad && v.videoWidth) { const d = isFinite(v.duration) ? v.duration : 0; await Promise.race([reelSeek(v, Math.max(0, d ? Math.min(at, Math.max(0, d - .05)) : at)), err]); }
-  if (bad || !v.videoWidth) { reelWhy.set(url, bad && v.error && v.error.code >= 3 ? $t('這台裝置放不出這種影片格式') : $t('影片讀不出畫面')); reelDrop(v); return null; }
+  if (bad || !v.videoWidth) { { const more = wholeAbout(url, bad ? v.error : null); reelWhy.set(url, (bad && v.error && v.error.code >= 3 ? $t('這台裝置放不出這種影片格式') : $t('影片讀不出畫面')) + (more ? '（' + more + '）' : '')); } reelDrop(v); return null; }
   reelWhy.delete(url);
   return v;
 }
@@ -14696,7 +14710,8 @@ function reelRow(x) {
     chk.disabled = false;
     slot = await reelTurn();   // 手機同時開太多支影片會開不起來：一次兩支
     if (my !== token) { free(); done(); return; }
-    reelDrop(probe); probe = null; const got = await reelVideo(url, 0);
+    reelDrop(probe); probe = null; let got = await reelVideo(url, 0);
+    if (!got && c.url && url !== c.url && my === token) { const why = reelWhy.get(url); got = await reelVideo(c.url, 0); if (got) url = c.url; else reelWhy.set(url, why); }   // 整段拿下來的放不出來：直接從雲端放一次試試
     if (my !== token) { reelDrop(got); free(); done(); return; }
     probe = got;
     if (!probe) { bad(reelWhy.get(url)); return; }
@@ -14832,8 +14847,8 @@ function reelDone(date, items, out, info, who = null, kept = null, notes = []) {
     body: h('div', { class: 'rl-done' }, noteEl, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
     actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
-      sendBtn || (canShare ? B('btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null)] });
-  m.foot.classList.add(sendBtn || canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
+      canShare ? B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null, sendBtn] });
+  m.foot.classList.add(sendBtn && canShare ? 'rl-foot4' : sendBtn || canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
 /* 一次訓練的心得影片（kind: 'reflection'）：不屬於哪一個動作（exerciseId 是 null），用 logId 找；在影片資料夾裡放在「心得」 */
