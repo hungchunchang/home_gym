@@ -111,11 +111,10 @@ export const POSES = {
     const h = b.shank + 8, hip = [0, h], shoulder = go(hip, b.trunk, -8), knee = [b.thigh, h], ankle = [b.thigh + b.shank, h];
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + 3, h + 12], ...arm(b, shoulder, 178, 150), boxes: [[-10, 0, b.thigh - 8, h - 5]], marks: [mark('kneeTop', knee, ankle, hip)] };
   },
-  'leg-curl'(b) {
-    const y = 51, shoulder = [0, y], hip = [b.trunk, y], knee = [b.trunk + b.thigh, y], ankle = [knee[0], y + b.shank];
-    return { ankle, knee, hip, shoulder, foot: [ankle[0] - 11, ankle[1] + 3], boxes: [[-4, 0, knee[0] - 6, y - 6]], marks: [mark('knee', knee, hip, ankle)] };
+  'leg-curl'(b) {   // 趴著：頭在右邊，臉朝下
+    const y = 51, hip = [0, y], shoulder = [b.trunk, y], knee = [-b.thigh, y], ankle = [knee[0], y + b.shank];
+    return { ankle, knee, hip, shoulder, foot: [ankle[0] - 11, ankle[1] + 3], ...arm(b, shoulder, 120, 205), boxes: [[knee[0] + 6, 0, shoulder[0] + 4, y - 6]], marks: [mark('knee', knee, hip, ankle)] };
   },
-
   /* 髖主導 */
   'trap-bar-deadlift'(b) { const j = tall(b), hand = [3, j.shoulder[1] - b.upper - b.fore]; return { ...j, elbow: [1.5, j.shoulder[1] - b.upper], hand, plate: hand, marks: UP(j) }; },
   'stiff-leg-deadlift'(b) { const j = stand(b, -4, 174, 82), h = hang(b, j); return { ...j, ...h, plate: h.hand, marks: [mark('knee', j.knee, j.ankle, j.hip)] }; },
@@ -186,7 +185,7 @@ export const POSES = {
   /* 拉 */
   'lat-pulldown'(b) {
     const hip = [0, b.shank], knee = [b.thigh, b.shank], ankle = [b.thigh, 0], shoulder = go(hip, b.trunk, -8), hand = go(shoulder, (b.upper + b.fore) * .97, 6);
-    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, 1), bar: hand, ropes: [[hand, [hand[0], hand[1] + 30]]], boxes: [[-14, 0, b.thigh * .6, b.shank - 4]], marks: [] };
+    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), bar: hand, ropes: [[hand, [hand[0], hand[1] + 30]]], boxes: [[-14, 0, b.thigh * .6, b.shank - 4]], marks: [] };
   },
   'seated-row'(b) {
     const hip = [0, 18], knee = go(hip, b.thigh, 72), ankle = go(knee, b.shank, 112), shoulder = go(hip, b.trunk, 0), a = arm(b, shoulder, 190, 100);
@@ -222,9 +221,9 @@ export const POSES = {
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + 2, ankle[1] + 12], elbow: [0, 6 + b.upper], hand: [0, 6 + b.upper + b.fore], knee2, ankle2, toe2: [ankle2[0] + 3, ankle2[1] + 11], elbow2: a2.elbow, hand2: a2.hand,
       marks: [mark('hip', hip, shoulder, knee), mark('knee', knee, hip, ankle)] };
   },
-  superman(b) {
-    const hip = [0, 7], shoulder = go(hip, b.trunk, -72), knee = go(hip, b.thigh, 80), ankle = go(knee, b.shank, 80);
-    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, 75), ...arm(b, shoulder, -78, -78), marks: [] };
+  superman(b) {   // 趴著：頭在右邊，臉朝下
+    const hip = [0, 7], shoulder = go(hip, b.trunk, 72), knee = go(hip, b.thigh, -80), ankle = go(knee, b.shank, -80);
+    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, -75), ...arm(b, shoulder, 78, 78), marks: [] };
   },
   crunch(b) {
     const hip = [0, 6], shoulder = go(hip, b.trunk, -72);

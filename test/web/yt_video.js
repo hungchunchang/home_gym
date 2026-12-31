@@ -50,6 +50,7 @@ const HELP = () => {
       bad: b ? { role: b.getAttribute('role'), text: b.querySelector('b').textContent, shown: b.querySelector('b').innerText, go: a && a.href, target: a && a.target, rel: a && a.rel, big: !!(a && a.classList.contains('btn-lg')) } : null,
       fb: y.querySelectorAll('.yt-fb img').length, r: __r(y) };
   };
+  window.__rd = () => { const t = q('#main .rdp'); return t && { at: t.dataset.at, tabs: [...t.querySelectorAll('.rd-tabs button')].map(b => b.textContent), yt: __yv(t.querySelector('.rd-demo .yt')), over: __t.overflow() }; };
   window.__log = () => [...S.logs.values()].find(l => l.status === 'active') || null;
   window.__big = () => q('#main .tr-panel .big-btn') || q('#main .tr-rest .big-btn');
   window.__press = async sel => { const b = typeof sel === 'string' ? q(sel) : sel; if (!b) throw new Error('找不到 ' + sel); b.click(); await __t.frames(2); };
@@ -213,7 +214,7 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   await shot('follow-playing-1728');
   r = await ev(async () => {
     const n0 = S.activities.size, pl = __yt.last(); __big().click();
-    await __t.until(() => document.querySelector('#main .tr-two'), 4000); await __t.frames(2);
+    await __t.until(() => document.querySelector('#main .rdp .yt'), 4000); await __t.frames(2);
     const l = __log(), it0 = l.items[0], a = S.activities.get(it0.actId);
     return { n0, n1: S.activities.size, a, it0: { done: it0.done, sets: it0.sets.length }, cursor: l.cursor, gone: pl.gone, frames: document.querySelectorAll('iframe').length, today: ymd() };
   });
@@ -223,11 +224,11 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   const ACT = r.a && r.a.id;
 
   // ---------- 4. 有示範影片又有自己錄的：左右兩個框；自動播放示範不會自己載入 ----------
-  r = await ev(() => __two());
-  check('Y18 an exercise with a demo video and a video of my own: two boxes side by side — "示範" (the YouTube player, not loaded) and "我上次錄的・12 月 2 日" (my own video)',
-    r && eq(r.heads, ['示範', '我上次錄的・12 月 2 日']) && r.left.poster === '播放 YouTube 影片「椅子坐站示範」' && r.left.cap === 'YouTube・0:12–0:47' && r.right && Math.abs(r.rs[0][1] - r.rs[1][1]) <= 1 && r.rs[0][0] < r.rs[1][0] && r.over === 0, r);
-  const two = [await at(1728, 1000, 'demo-two-1728'), await ev(() => __two()), await at(1280, 900, 'demo-two-1280'), await at(390, 844, 'demo-two-390'), await ev(() => __two())];
-  check('Y19 the two boxes fit at 1728, 1280 and 390; on a phone they are stacked', two[0] === 0 && two[2] === 0 && two[3] === 0 && two[4].rs[1][1] > two[4].rs[0][1] && Math.abs(two[4].rs[0][0] - two[4].rs[1][0]) <= 1, two);
+  r = await ev(() => __rd());
+  check('Y18 an exercise with a demo video and a video of my own: before the set, two pages — "示範" (the YouTube player, not loaded) and "上次 12/2" (my own video)',
+    r && r.at === 'demo' && eq(r.tabs, ['示範', '上次 12/2']) && r.yt.poster === '播放 YouTube 影片「椅子坐站示範」' && r.yt.cap === 'YouTube・0:12–0:47' && r.over === 0, r);
+  const two = [await at(1728, 1000, 'demo-two-1728'), await at(1280, 900, 'demo-two-1280'), await at(390, 844, 'demo-two-390')];
+  check('Y19 that fits at 1728, 1280 and 390', eq(two, [0, 0, 0]), two);
   await at(1728, 1000);
   r = await ev(async () => {
     await __press('#main .rs-tog'); await __t.until(() => document.querySelector('#main .rs-tog.on'), 3000); const n0 = __yt.players.length, f0 = __yt.frames.length;
@@ -262,10 +263,10 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
     const big = async re => { await __t.until(() => __big() && re.test(__big().textContent), 8000); const b = __big(); if (!b || !re.test(b.textContent)) throw new Error('等不到「' + re.source + '」：' + document.querySelector('#main').innerText.slice(0, 300)); b.click(); await __t.frames(2); };
     await __press('#main .rs-tog'); await big(/開始第 2 組/); await big(/做完這一組/); await big(/下一個動作/);
     await __t.until(() => document.querySelector('#main .tr-media .vp-stage .yt'), 4000); await __t.frames(2);
-    return { v: __yv('#main .tr-media .vp-stage .yt'), cap: document.querySelector('#main .tr-media .vp-cap > span').textContent.trim(), stage: __r(document.querySelector('#main .tr-media .vp-stage')), capR: __r(document.querySelector('#main .tr-media .vp-cap')), two: !!document.querySelector('#main .tr-two') };
+    return { v: __yv('#main .tr-media .vp-stage .yt'), stage: __r(document.querySelector('#main .tr-media .vp-stage')), two: !!document.querySelector('#main .tr-two') };
   });
-  check('Y24 an exercise whose only video is the demo: it sits in the usual video box (no second box), a play button, and the line under it says "示範影片"',
-    PLR.v && PLR.v.poster === '播放 YouTube 影片「影片測試平板」' && PLR.v.cap === 'YouTube' && PLR.cap === '示範影片' && !PLR.two, PLR);
+  check('Y24 an exercise whose only video is the demo: it sits in the usual video box (no second box), a play button',
+    PLR.v && PLR.v.poster === '播放 YouTube 影片「影片測試平板」' && PLR.v.cap === 'YouTube' && !PLR.two, PLR);
   await shot('demo-train-1728');
   r = await ev(async () => {
     document.querySelector('#main .tr-ctl .btn').click(); await __t.until(() => __t.modal(), 2000); const m = __t.modal();
@@ -330,15 +331,15 @@ const frameOf = src => { try { const u = new URL(src); return { host: u.host, pa
   check('Y33 that fits at 1728 and 390', eq(overB, [0, 0]), overB);
   await at(1728, 1000);
   r = await ev(async () => {
-    await __t.click('跳過這個'); await __t.until(() => document.querySelector('#main .tr-two'), 3000); await __t.frames(2); const t = __two(), n = __yt.players.length;
+    await __t.click('跳過這個'); await __t.until(() => document.querySelector('#main .rdp .yt'), 3000); await __t.frames(2); const t = __rd(), n = __yt.players.length;
     await __t.click('跳過這個動作'); await __t.until(() => document.querySelector('#main .tr-media .vp-stage .yt'), 3000); await __t.frames(2);
     const y = document.querySelector('#main .tr-media .vp-stage .yt'); y.querySelector('.yt-poster').click(); await __t.until(() => y.querySelector('iframe'), 2000); __yt.fail(150); await __t.frames(3);
-    return { t, n, v: __yv(y), cap: document.querySelector('#main .tr-media .vp-cap > span').textContent.trim(), stage: __r(document.querySelector('#main .tr-media .vp-stage')), capR: __r(document.querySelector('#main .tr-media .vp-cap')) };
+    return { t, n, v: __yv(y), stage: __r(document.querySelector('#main .tr-media .vp-stage')) };
   });
   check('Y34 a demo already found not playable here is not tried again: the squat\'s demo box is straight away the strip and the photos',
-    r.t && r.t.left.cls === 'yt bad' && r.t.left.fb === 2 && r.t.left.bad.text === '這支影片不能在這裡播', r.t);
-  check('Y35 in training the box keeps its size when the demo cannot play: strip at the top, the photos under it, and the line under the box says "示意照片"',
-    r.v.cls === 'yt bad' && r.v.fb === 2 && r.cap === '示意照片' && same(r.stage, PLR.stage) && same(r.capR, PLR.capR), { v: r.v, cap: r.cap, stage: [r.stage, PLR.stage], capR: [r.capR, PLR.capR] });
+    r.t && r.t.yt.cls === 'yt bad' && r.t.yt.fb === 2 && r.t.yt.bad.text === '這支影片不能在這裡播', r.t);
+  check('Y35 in training the box keeps its size when the demo cannot play: strip at the top, the photos under it',
+    r.v.cls === 'yt bad' && r.v.fb === 2 && same(r.stage, PLR.stage), { v: r.v, stage: [r.stage, PLR.stage] });
   await shot('demo-bad-train-1728');
   r = await ev(() => ({ net: __ytNet(), other: __yt.other, frames: __yt.frames.map(s => new URL(s).host) }));
   check('Y36 all along the page asked nothing of YouTube or Google by itself: no script, image or request — only the frames built after pressing play (three since the page was reloaded), all on youtube-nocookie.com',

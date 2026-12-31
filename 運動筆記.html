@@ -1125,7 +1125,60 @@ body.rest-mode .btn-ghost { color: var(--rest-ink); }
 @media (max-width: 700px) { .sw { padding: .3rem .4rem .3rem .65rem; gap: .25rem; } .sw i { width: 2.6rem; } .sw.on i::after { left: 1.1rem; } }   /* 日文的「自動カウント」一行放得下 */
 @media (max-width: 380px) { .sw { padding: .3rem .35rem .3rem .55rem; gap: .2rem; font-size: .85rem; } .sw i { width: 2.4rem; } .sw.on i::after { left: .9rem; } }
 .tr-two .sw { padding: .3rem .4rem .3rem .65rem; gap: .25rem; } .tr-two .sw i { width: 2.6rem; } .tr-two .sw.on i::after { left: 1.1rem; }   /* 示範和鏡頭並排的時候框比較小：「自動計次」一行放得下 */
-.ac-view:has(.sw-row) .ac-lost { bottom: 4.4rem; }
+.ac-view:has(.sw-row) .ac-lost, .rdp:has(.sw-row) .ac-lost { bottom: 4.4rem; }
+/* 開始之前：「示範｜鏡頭｜上次」。電腦上名稱在框的上面，手機和直放的平板疊在框裡最上面 */
+.rdp { position: relative; }
+.rd-tabs { align-self: center; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); width: min(100%, calc(var(--n, 3) * 8rem)); padding: .2rem; border-radius: 1.4rem; background: #5b6170; }
+.rd-tabs button { min-width: 0; min-height: 2.3rem; padding: 0 .3rem; border: 0; border-radius: 1.2rem; background: none; color: #fff; font: inherit; font-size: .98rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.rd-tabs button.on { background: #fff; color: var(--ink); }
+.rdp.one .rd-tabs { display: none; }
+.vp-simple.rdp .vp-stage { aspect-ratio: 4 / 3; width: min(100%, calc((100dvh - 15rem) * 1.3333)); max-height: none; margin-inline: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.rdp.none .vp-stage { background: #fbe6c6; }
+.rd-page { position: absolute; inset: 0; z-index: 2; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: #252b38; transform: translateX(calc((var(--k) - var(--i)) * 100% + var(--dx, 0px))); transition: transform .24s ease-out; }
+.vp-stage.drag .rd-page { transition: none; }
+.rd-demo { background: #fbe6c6; }
+.rd-last > video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pm { box-sizing: border-box; min-width: 0; min-height: 0; overflow: hidden; padding: 1.2rem 1.2rem 4.4rem; }
+.pm svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pm-ill { position: relative; background: #fff; }
+.pm-ill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pm-ill.two img + img { animation: pm-two 2.8s steps(1) infinite; }
+@keyframes pm-two { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rd-page { transition: none; } .pm-ill.two img + img { animation: none; opacity: 0; } }
+/* 鏡頭不是正在看的那一頁：縮成右下角一小塊，看不到全身的時候外框變黃 */
+.rdp .vp-over { z-index: 1; }
+.rdp[data-at="demo"] .vp-over { z-index: 3; }
+.rdp[data-at="last"] :is(.ac-view, .rs-band, .sw-row) { visibility: hidden; }
+.rdp[data-at="demo"] .ac-view { inset: auto .75rem .75rem auto; height: 34%; aspect-ratio: var(--car, 16 / 9); border-radius: .8rem; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(0,0,0,.25); pointer-events: auto; cursor: pointer; }
+.rdp[data-at="demo"] .ac-view:has(.ac-lost:not([hidden])) { box-shadow: 0 0 0 4px #f5c451, 0 4px 14px rgba(0,0,0,.25); }
+.rdp[data-at="demo"] .ac-view > :not(.ac-cam) { display: none; }
+.rdp[data-at="demo"] .rs-band { inset: auto .75rem .75rem auto; width: 3.3rem; height: 2.9rem; padding: 0; background: none; pointer-events: auto; cursor: pointer; }   /* 相機沒有打開：角落一小塊畫著關掉的相機，按了到「鏡頭」那一頁 */
+.rdp[data-at="demo"] .rs-nocam, .rdp[data-at="cam"] .rs-pip.off { display: none; }
+.rdp[data-at="demo"] .rs-pip.off { display: grid; flex: 1 1 auto; width: 100%; height: 100%; aspect-ratio: auto; }
+.rdp .rs-pip.off { border-radius: .8rem; box-shadow: none; }
+.rdp .rs-pip.off .ic { width: 28px; height: 28px; }
+.rdp .sw-row { z-index: 4; }
+.vp-simple.rdp .vp-stage:has(> .rd-demo > .yt) { aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - 15rem) * 1.7778)); }
+.rd-demo:has(> .yt) { align-content: center; grid-template-rows: auto; background: #1b202c; }
+/* 示範是 YouTube 影片：開關放上面、角落那一小塊往上移，不蓋到影片下面的播放鍵 */
+.rdp[data-at="demo"] .vp-stage:has(> .rd-demo > .yt) > .sw-row { bottom: auto; top: .75rem; }
+.rdp[data-at="demo"] .vp-stage:has(> .rd-demo > .yt) :is(.ac-view, .rs-band) { bottom: 4.4rem; }
+.vp-stage:has(> .rd-page .pm.up):has(.ac-view) .pm.up { padding-right: calc(1.2rem + 14%); }
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
+  .rd-tabs { position: absolute; z-index: 5; top: .75rem; left: .75rem; right: .75rem; width: auto; max-width: 24rem; margin-inline: auto; background: rgba(20,27,43,.62); }
+  .rdp:not(.one) .pm { padding-top: 4.2rem; }
+  .rdp:not(.one) .pm-ill { margin-top: 3.8rem; }
+  .rdp:not(.one) :is(.ac-flip, .ac-wait) { top: 4.2rem; }
+  .vp-simple.rdp .vp-stage, .vp-simple.rdp .vp-stage:has(> .rd-demo > .yt) { width: 100%; }
+  .tr.cam .tr-media > .rdp:not(.one) > .rd-tabs { display: grid; }
+  .rdp[data-at="demo"] .ac-view:not(.tall) { height: auto; width: 42%; }
+  .rdp[data-at="demo"]:has(.sw-row) .ac-view { bottom: 4.4rem; }
+  .rdp:not(.one)[data-at="demo"] .vp-stage:has(> .rd-demo > .yt) > .sw-row { top: 4.2rem; }
+  .rdp[data-at="demo"] .rs-band { width: 2.8rem; right: .5rem; }
+  .rdp[data-at="demo"]:has(.rs-nocam) .sw-row { max-width: calc(100% - 4.3rem); }
+}
+@media (max-width: 559px) and (min-height: 800px) { .tr:not(.cam) .vp-simple.rdp .vp-stage:not(:has(> .rd-demo > .yt)) { aspect-ratio: 8 / 7; } }   /* 高的手機、沒開鏡頭：框高一點，人看得清楚 */
+@media (min-width: 560px) and (max-height: 480px) and (orientation: landscape) { .rdp[data-at="demo"] .ac-view:not(.tall) { width: 30%; } }
 .sw-rec.live i::after { animation: blink 1s steps(2) infinite; }
 .vp-compact { position: relative; }
 .vp.vp-compact.vp-simple:not(.in-modal) { background: none; box-shadow: none; overflow: visible; }
@@ -4753,6 +4806,7 @@ en: {
 "傢俱": "Furniture",
 "我的寵物": "My pets",
 "我的力量": "My strength",
+"{name}的示範": "{name}: how to do it",
 "公分": "cm",
 "姿勢圖": "Posture diagram",
 "估計": "Estimate",
@@ -4904,6 +4958,7 @@ en: {
 "錄影中": "Recording",
 "錄這一組": "Record this set",
 "自動計次": "Auto count",
+"上次": "Last",
 "我上次錄的": "My last recording",
 "我錄的": "My recording",
 "做完這一組": "Finish this set",
@@ -7350,6 +7405,7 @@ ja: {
 "傢俱": "家具",
 "我的寵物": "わたしのペット",
 "我的力量": "自分の筋力",
+"{name}的示範": "{name}のお手本",
 "公分": "cm",
 "姿勢圖": "姿勢の図",
 "估計": "推定",
@@ -7501,6 +7557,7 @@ ja: {
 "錄影中": "録画中",
 "錄這一組": "このセットを撮る",
 "自動計次": "自動カウント",
+"上次": "前回",
 "我上次錄的": "前回撮ったもの",
 "我錄的": "撮ったもの",
 "做完這一組": "このセットを終える",
@@ -17880,11 +17937,10 @@ const POSES = {
     const h = b.shank + 8, hip = [0, h], shoulder = go(hip, b.trunk, -8), knee = [b.thigh, h], ankle = [b.thigh + b.shank, h];
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + 3, h + 12], ...arm(b, shoulder, 178, 150), boxes: [[-10, 0, b.thigh - 8, h - 5]], marks: [mark('kneeTop', knee, ankle, hip)] };
   },
-  'leg-curl'(b) {
-    const y = 51, shoulder = [0, y], hip = [b.trunk, y], knee = [b.trunk + b.thigh, y], ankle = [knee[0], y + b.shank];
-    return { ankle, knee, hip, shoulder, foot: [ankle[0] - 11, ankle[1] + 3], boxes: [[-4, 0, knee[0] - 6, y - 6]], marks: [mark('knee', knee, hip, ankle)] };
+  'leg-curl'(b) {   // 趴著：頭在右邊，臉朝下
+    const y = 51, hip = [0, y], shoulder = [b.trunk, y], knee = [-b.thigh, y], ankle = [knee[0], y + b.shank];
+    return { ankle, knee, hip, shoulder, foot: [ankle[0] - 11, ankle[1] + 3], ...arm(b, shoulder, 120, 205), boxes: [[knee[0] + 6, 0, shoulder[0] + 4, y - 6]], marks: [mark('knee', knee, hip, ankle)] };
   },
-
   /* 髖主導 */
   'trap-bar-deadlift'(b) { const j = tall(b), hand = [3, j.shoulder[1] - b.upper - b.fore]; return { ...j, elbow: [1.5, j.shoulder[1] - b.upper], hand, plate: hand, marks: UP(j) }; },
   'stiff-leg-deadlift'(b) { const j = stand(b, -4, 174, 82), h = hang(b, j); return { ...j, ...h, plate: h.hand, marks: [mark('knee', j.knee, j.ankle, j.hip)] }; },
@@ -17955,7 +18011,7 @@ const POSES = {
   /* 拉 */
   'lat-pulldown'(b) {
     const hip = [0, b.shank], knee = [b.thigh, b.shank], ankle = [b.thigh, 0], shoulder = go(hip, b.trunk, -8), hand = go(shoulder, (b.upper + b.fore) * .97, 6);
-    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, 1), bar: hand, ropes: [[hand, [hand[0], hand[1] + 30]]], boxes: [[-14, 0, b.thigh * .6, b.shank - 4]], marks: [] };
+    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), bar: hand, ropes: [[hand, [hand[0], hand[1] + 30]]], boxes: [[-14, 0, b.thigh * .6, b.shank - 4]], marks: [] };
   },
   'seated-row'(b) {
     const hip = [0, 18], knee = go(hip, b.thigh, 72), ankle = go(knee, b.shank, 112), shoulder = go(hip, b.trunk, 0), a = arm(b, shoulder, 190, 100);
@@ -17991,9 +18047,9 @@ const POSES = {
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + 2, ankle[1] + 12], elbow: [0, 6 + b.upper], hand: [0, 6 + b.upper + b.fore], knee2, ankle2, toe2: [ankle2[0] + 3, ankle2[1] + 11], elbow2: a2.elbow, hand2: a2.hand,
       marks: [mark('hip', hip, shoulder, knee), mark('knee', knee, hip, ankle)] };
   },
-  superman(b) {
-    const hip = [0, 7], shoulder = go(hip, b.trunk, -72), knee = go(hip, b.thigh, 80), ankle = go(knee, b.shank, 80);
-    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, 75), ...arm(b, shoulder, -78, -78), marks: [] };
+  superman(b) {   // 趴著：頭在右邊，臉朝下
+    const hip = [0, 7], shoulder = go(hip, b.trunk, 72), knee = go(hip, b.thigh, -80), ankle = go(knee, b.shank, -80);
+    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, -75), ...arm(b, shoulder, 78, 78), marks: [] };
   },
   crunch(b) {
     const hip = [0, 6], shoulder = go(hip, b.trunk, -72);
@@ -18037,6 +18093,182 @@ const POSES = {
   },
   burpee(b) { const j = tall(b, 12); return { ...j, foot: [6, 1], ...arm(b, j.shoulder, 5, 0), marks: [mark('hipTop', j.hip, j.knee, j.shoulder)] }; },
 };
+
+const { MOTION, frames, secOf } = (() => {
+// 會動的示範：每個動作從起始姿勢做到標準的那個姿勢，再回來。姿勢的數字在 poses.mjs，這裡只寫另一頭和中間怎麼走。
+// MOTION[id](b, t)：t 從 0（一頭）到 1（另一頭），其中一頭就是 POSES[id](b)（cli/test/motion.test.mjs 會檢查）。
+// loop：一直往前走的（走路、波比跳），t 是一圈裡走到哪裡；alt：左右輪流；沒有列在這裡的是撐著不動的動作。
+
+const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
+const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+/* 兩段連起來從 a 到 b，中間那個關節在哪裡；s 選彎向哪一邊（跟 poses.mjs 的一樣） */
+const kink = (a, b, l1, l2, s) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, e = Math.min(d, l1 + l2 - .01), m = (l1 * l1 - l2 * l2 + e * e) / (2 * e), q = Math.sqrt(Math.max(0, l1 * l1 - m * m));
+  return [a[0] + (dx / d) * m - (dy / d) * q * s, a[1] + (dy / d) * m + (dx / d) * q * s];
+};
+const kneeOf = (b, ankle, hip) => kink(ankle, hip, b.shank, b.thigh, -1), knee2Of = (b, hip, ankle) => kink(hip, ankle, b.thigh, b.shank, 1);
+const elbowOf = (b, sh, hand, s) => kink(sh, hand, b.upper, b.fore, s);
+const up = b => { const y = b.shank + b.thigh; return { ankle: [0, 0], knee: [0, b.shank], hip: [0, y], shoulder: [0, y + b.trunk] }; };
+const bent = (b, a, k, tr, wide = 1) => { const ankle = [0, 0], knee = go(ankle, b.shank, a), hip = go(knee, b.thigh * wide, a - (180 - k)); return { ankle, knee, hip, shoulder: go(hip, b.trunk, tr) }; };
+const reach = (b, s, a1, a2, k = 1) => { const elbow = go(s, b.upper, a1); return { elbow, hand: go(elbow, b.fore * k, a2) }; };
+/* 兩個姿勢的中間：從 root 開始一段一段接，每一段轉角度，不會變短 */
+const BONES = [['ankle', 'knee'], ['knee', 'hip'], ['hip', 'shoulder'], ['shoulder', 'elbow'], ['elbow', 'hand'], ['hip', 'knee2'], ['knee2', 'ankle2'], ['ankle2', 'toe2'], ['shoulder', 'elbow2'], ['elbow2', 'hand2'], ['ankle', 'foot']];
+function tween(p, q, t, root = 'ankle') {
+  const r = { [root]: mixP(p[root], q[root], t) }, todo = [root];
+  while (todo.length) {
+    const a = todo.pop();
+    for (const e of BONES) {
+      const c = e[0] === a ? e[1] : e[1] === a ? e[0] : null;
+      if (!c || r[c] || !p[c] || !q[c]) continue;
+      const d1 = dirOf(p[a], p[c]); let d = dirOf(q[a], q[c]) - d1; d -= 360 * Math.round(d / 360);
+      r[c] = go(r[a], mix(far(p[a], p[c]), far(q[a], q[c]), t), d1 + d * t); todo.push(c);
+    }
+  }
+  return r;
+}
+/* 手往下拿著槓：離腳掌中間最近的地方，手打直 */
+const hang = (b, p, x) => { const s = p.shoulder, L = b.upper + b.fore, d = Math.max(-L * .9, Math.min(L * .9, x - s[0])), hand = [s[0] + d, s[1] - Math.sqrt(L * L - d * d)]; return { hand, elbow: go(s, b.upper, dirOf(s, hand)) }; };
+/* 站直 → 彎下去拿著槓（硬舉那幾個） */
+const pull = (id, wide = 1) => (b, t) => { const e = POSES[id](b), s = bent(b, 0, 180, 0, wide), p = tween(s, e, t), h = hang(b, p, e.hand[0]); return { ...e, ...p, ...h, plate: h.hand }; };
+/* 腳不動，臀部上下，兩條腿跟著彎 */
+const lunge = (id, top) => (b, t) => { const e = POSES[id](b), hip = mixP(top(b, e), e.hip, t); return { ...e, hip, knee: kneeOf(b, e.ankle, hip), knee2: knee2Of(b, hip, e.ankle2), shoulder: go(hip, b.trunk, mix(2, dirOf(e.hip, e.shoulder), t)) }; };
+/* 站著，上臂不動，前臂從 a 到 z */
+const fore = (id, a, k = 1) => (b, t) => { const { elbow2, hand2, ...e } = POSES[id](b), z = dirOf(e.elbow, e.hand); let d = z - a; d -= 360 * Math.round(d / 360); const hand = go(e.elbow, b.fore * k, a + d * t); return { ...e, hand, bar: hand, ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}) }; };
+/* 手從 a 到標準的位置（手肘自己彎） */
+const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = POSES[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
+/* 躺在椅子上從側面看的臥推：標準的圖是從上面看握距，看不出槓怎麼走 */
+const bench = () => (b, t) => {
+  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [9, y + 13], t);
+  return { ankle, knee: knee2Of(b, hip, ankle), hip, shoulder, hand, elbow: elbowOf(b, shoulder, hand, -1), bar: hand, boxes: [[-26, 0, hip[0] + 9, y - 8]], marks: [] };
+};
+const hang2 = id => (b, t) => ({ ...POSES[id](b), up: t });
+/* 走路：站著的那隻腳往後滑，另一隻抬起來往前跨 */
+const step = (b, u, len, lift) => { u -= Math.floor(u); if (u < .5) return [mix(len / 2, -len / 2, u * 2), 0]; const k = u * 2 - 1; return [mix(-len / 2, len / 2, (1 - Math.cos(Math.PI * k)) / 2), lift * Math.sin(Math.PI * k)]; };
+const walk = (id, len, lift, lean) => Object.assign((b, t) => {
+  const e = POSES[id](b), a = step(b, t, len, lift), c = step(b, t + .5, len, lift), L = b.thigh + b.shank - .5, hip = [2, Math.sqrt(L * L - (len / 2 + 2) ** 2) - .5], shoulder = go(hip, b.trunk, lean);
+  const toe = q => [q[0] + b.foot * .72, q[1] * .55], hands = reach(b, shoulder, dirOf(e.shoulder, e.elbow), dirOf(e.elbow, e.hand));
+  return { ...e, ankle: a, foot: toe(a), knee: kneeOf(b, a, hip), ankle2: c, toe2: toe(c), knee2: knee2Of(b, hip, c), hip, shoulder, ...hands, ...(e.bar ? { bar: add(hands.hand, 0, -5) } : {}) };
+}, { loop: true });
+const alt = f => Object.assign(f, { alt: true });
+/* 撐著地、身體一直線：以 root 為軸，往上往下 */
+const press = (id, root, more) => (b, t) => {
+  const e = POSES[id](b), len = far(e[root], e.shoulder), dx = e.shoulder[0] - e.hand[0], h = Math.sqrt(((b.upper + b.fore) * .985) ** 2 - dx * dx), a0 = 90 - Math.asin((h - e[root][1]) / len) / TAU, a = mix(a0, dirOf(e[root], e.shoulder), t);
+  const p = more(b, e, a), shoulder = go(e[root], len, a); return { ...e, ...p, shoulder, elbow: elbowOf(b, shoulder, e.hand, -1) };
+};
+/* 從正面看的手：上臂往外 a 度（0 是往下），前臂再往外 k 度 */
+const sideArm = (b, sh, d, a, k = 0) => { const el = [sh[0] + d * b.upper * Math.sin(a * TAU), sh[1] - b.upper * Math.cos(a * TAU)]; return [sh, el, [el[0] + d * b.fore * Math.sin((a + k) * TAU), el[1] - b.fore * Math.cos((a + k) * TAU)]]; };
+const isArm = l => l.cls === 'ps-arm';
+
+const MOTION = {
+  squat(b, t) { const e = POSES.squat(b), p = tween(up(b), e, t); return { ...e, ...p, bar: add(p.shoulder, -2.5, 3) }; },
+  'front-squat'(b, t) { const e = POSES['front-squat'](b), p = tween(up(b), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, t), bar = go(p.shoulder, 8, 80); return { ...e, ...p, elbow: go(p.shoulder, b.upper, 100), hand: bar, bar }; },
+  'split-squat': lunge('split-squat', (b, e) => { const x = e.ankle2[0] / 2, L = (b.thigh + b.shank) * .985; return [x, Math.min(Math.sqrt(L * L - x * x), 11 + Math.sqrt(L * L - x * x))]; }),
+  'bulgarian-split-squat': lunge('bulgarian-split-squat', b => [-6, (b.thigh + b.shank) * .985]),
+  deadlift: pull('deadlift'), 'sumo-deadlift': pull('sumo-deadlift', .94), rdl: pull('rdl'), 'stiff-leg-deadlift': pull('stiff-leg-deadlift'),
+  'trap-bar-deadlift'(b, t) { const e = POSES['trap-bar-deadlift'](b), p = tween(bent(b, 12, 100, 45), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, t), h = hang(b, p, p.shoulder[0] + 3 * t); return { ...e, ...p, ...h, plate: h.hand }; },
+  'good-morning'(b, t) { const e = POSES['good-morning'](b), p = tween(up(b), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, t), a = dirOf(p.hip, p.shoulder), bar = go(go(p.shoulder, -4, a), 5, a - 90); return { ...e, ...p, bar, hand: bar, elbow: elbowOf(b, p.shoulder, bar, 1) }; },
+  'hip-thrust'(b, t) { const e = POSES['hip-thrust'](b), a = mix(122, dirOf(e.shoulder, e.hip), t), hip = go(e.shoulder, b.trunk, a); return { ...e, hip, knee: kneeOf(b, e.ankle, hip), bar: add(hip, mix(6, 0, t), 10) }; },
+  bridge(b, t) { const e = POSES.bridge(b), a = mix(90, dirOf(e.shoulder, e.hip), t), hip = go(e.shoulder, b.trunk, a); return { ...e, hip, knee: kneeOf(b, e.ankle, hip) }; },
+  'kettlebell-swing'(b, t) { const e = POSES['kettlebell-swing'](b), s = bent(b, 4, 148, 62), p = tween({ ...s, ...reach(b, s.shoulder, 212, 212) }, e, t); return { ...e, ...p, bar: go(p.hand, 9, dirOf(p.elbow, p.hand)) }; },
+  'kettlebell-snatch'(b, t) {
+    const e = POSES['kettlebell-snatch'](b), p = tween(bent(b, 4, 148, 60), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, Math.min(1, t * 1.6)), a = mix(208, 3, t), h = reach(b, p.shoulder, a - 22 * Math.sin(Math.PI * t), mix(208, 0, t) + 22 * Math.sin(Math.PI * t));
+    return { ...e, ...p, ...h, bar: add(h.hand, -7, -3) };
+  },
+  'farmer-walk': walk('farmer-walk', 40, 9, 5), 'tandem-walk': walk('tandem-walk', 26, 7, 0),
+
+  'push-up': press('push-up', 'ankle', (b, e, a) => { const knee = go(e.ankle, b.shank, a); return { knee, hip: go(knee, b.thigh, a) }; }),
+  'knee-push-up': press('knee-push-up', 'knee', (b, e, a) => ({ hip: go(e.knee, b.thigh, a) })),
+  'wall-push-up'(b, t) { const e = POSES['wall-push-up'](b), a = mix(12.6, 18, t), knee = go(e.ankle, b.shank, a), hip = go(knee, b.thigh, a), shoulder = go(hip, b.trunk, a); return { ...e, knee, hip, shoulder, elbow: elbowOf(b, shoulder, e.hand, -1) }; },
+  'overhead-press': handTo('overhead-press', (b, e) => add(e.shoulder, 13, 3), -1),
+  'bench-press': bench(), 'close-grip-bench': bench(),
+  'floor-press': handTo('floor-press', (b, e) => add(e.shoulder, 1, (b.upper + b.fore) * .985), -1),
+  'chest-fly'(b, t) {
+    const e = POSES['chest-fly'](b), limbs = e.limbs.map(l => { if (!isArm(l)) return l; const [s, el, hd] = l.pts, d = Math.sign(s[0]); return { ...l, pts: [s, mixP([d * (Math.abs(s[0]) + 3), s[1] + 1], el, t), mixP([d * 9, s[1] + 2], hd, t)] }; });
+    return { ...e, limbs };
+  },
+  dip(b, t) { const e = POSES.dip(b), top = [e.hand[0] - 1, e.hand[1] + (b.upper + b.fore) * .985], d = mixP([top[0] - e.shoulder[0], top[1] - e.shoulder[1]], [0, 0], t), p = {}; for (const k of ['shoulder', 'hip', 'knee', 'ankle', 'foot']) p[k] = add(e[k], ...d); return { ...e, ...p, elbow: elbowOf(b, p.shoulder, e.hand, -1) }; },
+  'bench-dip'(b, t) { const e = POSES['bench-dip'](b), shoulder = mixP(add(e.shoulder, 5, -23), e.shoulder, t), hip = go(shoulder, b.trunk, 172); return { ...e, shoulder, hip, knee: knee2Of(b, hip, e.ankle), elbow: elbowOf(b, shoulder, e.hand, 1) }; },
+  'lateral-raise'(b, t) { const e = POSES['lateral-raise'](b); return { ...e, limbs: e.limbs.map(l => { if (!isArm(l)) return l; const s = l.pts[0], d = Math.sign(s[0]); return t === 1 ? l : { ...l, pts: sideArm(b, s, d, mix(10, 86.4, t), mix(2, -1.5, t)) }; }) }; },
+  'triceps-pushdown': fore('triceps-pushdown', 55), 'triceps-extension': fore('triceps-extension', -110),
+  'biceps-curl'(b, t) { const { elbow2, hand2, ...e } = POSES['biceps-curl'](b), hand = go(e.elbow, b.fore, mix(170, 38, t)); return { ...e, hand, bar: hand }; },
+
+  'pull-up': hang2('pull-up'), 'chin-up': hang2('chin-up'),
+  'lat-pulldown'(b, t) { const e = POSES['lat-pulldown'](b), hand = mixP(e.hand, add(e.shoulder, 15, -3), t), top = e.ropes[0][1]; return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, -1), bar: hand, ropes: [[hand, top]] }; },
+  row: handTo('row', (b, e) => add(e.shoulder, 1, -(b.upper + b.fore) * .985), -1),
+  'dumbbell-row': handTo('dumbbell-row', (b, e) => add(e.shoulder, 1, -(b.upper + b.fore) * .985), -1),
+  'seated-row': handTo('seated-row', (b, e) => add(e.shoulder, (b.upper + b.fore) * .96, -13), -1),
+  'face-pull': handTo('face-pull', (b, e) => add(e.shoulder, (b.upper + b.fore) * .97, 6), -1),
+
+  'sit-to-stand'(b, t) {
+    const e = POSES['sit-to-stand'](b), hip = mixP([-b.thigh * .93, 51], e.hip, t), shoulder = go(hip, b.trunk, mix(6, 0, t) + 34 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * .3));
+    return { ...e, hip, knee: kneeOf(b, e.ankle, hip), shoulder, ...reach(b, shoulder, 176 - .6 * dirOf(hip, shoulder), 25 + dirOf(hip, shoulder), .8) };
+  },
+  'step-up'(b, t) {
+    const e = POSES['step-up'](b), low = [-34, 0], k = Math.max(0, (t - .15) / .85), hip = mixP([-22, (b.thigh + b.shank) * .98], e.hip, t), ankle2 = t === 1 ? e.ankle2 : add(mixP(low, e.ankle2, k), 0, 9 * Math.sin(Math.PI * k)), shoulder = go(hip, b.trunk, 16 * (1 - t) + 8 * Math.sin(Math.PI * t));
+    return { ...e, hip, shoulder, knee: kneeOf(b, e.ankle, hip), ankle2, knee2: knee2Of(b, hip, ankle2), toe2: add(ankle2, mix(14, 9, k), mix(0, -4, k)), ...reach(b, shoulder, 176, 168) };
+  },
+  'calf-raise'(b, t) { const e = POSES['calf-raise'](b), p = {}; for (const k of ['ankle', 'knee', 'hip', 'shoulder', 'elbow', 'hand']) p[k] = add(e[k], 0, -8 * (1 - t)); return { ...e, ...p, foot: mixP([b.foot * .72, 0], e.foot, t) }; },
+  'leg-press'(b, t) {
+    const e = POSES['leg-press'](b), a = dirOf(e.hip, e.ankle), d = go([0, 0], ((b.thigh + b.shank) * .975 - far(e.hip, e.ankle)) * (1 - t), a), ankle = add(e.ankle, ...d);
+    return { ...e, ankle, knee: knee2Of(b, e.hip, ankle), foot: add(e.foot, ...d), limbs: [{ ...e.limbs[0], pts: e.limbs[0].pts.map(q => add(q, ...d)) }, e.limbs[1]] };
+  },
+  'leg-extension'(b, t) { const e = POSES['leg-extension'](b), a = mix(186, 90, t), ankle = go(e.knee, b.shank, a); return { ...e, ankle, foot: go(ankle, far(e.ankle, e.foot), a - 90 + dirOf(e.ankle, e.foot)) }; },
+  'leg-curl'(b, t) { const e = POSES['leg-curl'](b), a = mix(-92, 0, t), ankle = go(e.knee, b.shank, a); return { ...e, ankle, foot: go(ankle, far(e.ankle, e.foot), a + dirOf(e.ankle, e.foot)) }; },
+
+  'bird-dog': alt((b, t) => {
+    const e = POSES['bird-dog'](b), s = { hip: e.hip, shoulder: e.shoulder, knee: e.knee2, ankle: e.ankle2, foot: e.toe2, elbow: e.elbow2, hand: e.hand2 };
+    const { ankle, knee, foot, elbow, hand } = tween(s, { hip: e.hip, shoulder: e.shoulder, knee: e.knee, ankle: e.ankle, foot: e.foot, elbow: e.elbow, hand: e.hand }, t, 'hip'); return { ...e, ankle, knee, foot, elbow, hand };
+  }),
+  'dead-bug': alt((b, t) => {
+    const e = POSES['dead-bug'](b), mk = o => ({ hip: e.hip, shoulder: e.shoulder, knee2: o.k, ankle2: o.a, toe2: o.f, elbow2: o.e, hand2: o.h });
+    const { knee2, ankle2, toe2, elbow2, hand2 } = tween(mk({ k: e.knee, a: e.ankle, f: e.foot, e: e.elbow, h: e.hand }), mk({ k: e.knee2, a: e.ankle2, f: e.toe2, e: e.elbow2, h: e.hand2 }), t, 'hip'); return { ...e, knee2, ankle2, toe2, elbow2, hand2 };
+  }),
+  superman(b, t) { const e = POSES.superman(b), hip = e.hip, shoulder = go(hip, b.trunk, 90), knee = go(hip, b.thigh, -91), ankle = go(knee, b.shank, -91); return { ...e, ...tween({ hip, shoulder, knee, ankle, foot: go(ankle, 11, -86), ...reach(b, shoulder, 92, 92) }, e, t, 'hip') }; },
+  crunch(b, t) { const e = POSES.crunch(b), shoulder = go(e.hip, b.trunk, mix(-89, dirOf(e.hip, e.shoulder), t)); return { ...e, shoulder, elbow: add(shoulder, -4, 22), hand: add(shoulder, -12, 12) }; },
+  'sit-up'(b, t) { const e = POSES['sit-up'](b), a = mix(-89, 12, t), shoulder = go(e.hip, b.trunk, a); return { ...e, shoulder, ...reach(b, shoulder, a + 148, a - 2, .8) }; },
+  'straight-leg-raise'(b, t) { const e = POSES['straight-leg-raise'](b), a = mix(90, 45, t), knee = go(e.hip, b.thigh, a), ankle = go(knee, b.shank, a); return { ...e, knee, ankle, foot: go(ankle, 11, a - 85) }; },
+  clamshell(b, t) { return { ...POSES.clamshell(b), open: t }; },
+
+  march: alt((b, t) => {
+    const e = POSES.march(b), p = tween({ hip: e.hip, knee2: [0, b.shank], ankle2: [0, 0], toe2: [b.foot * .72, 0] }, { hip: e.hip, knee2: e.knee2, ankle2: e.ankle2, toe2: e.toe2 }, t, 'hip'), h = reach(b, e.shoulder, mix(178, 170, t), mix(170, 95, t));
+    return { ...e, ...p, ...h };
+  }),
+  'jumping-jack'(b, t) {
+    const e = POSES['jumping-jack'](b), hop = 7 * Math.sin(Math.PI * t), L = b.thigh + b.shank, legs = mix(8, 28, t), hipY = Math.sqrt(L * L - (legs - 6) ** 2) + hop, shY = hipY + b.trunk;
+    return { ...e, limbs: e.limbs.map(l => {
+      if (isArm(l)) { const d = Math.sign(l.pts[0][0]); return t === 1 ? l : { ...l, pts: sideArm(b, [l.pts[0][0], shY], d, mix(12, 140, t)) }; }
+      if (l.pts.length !== 4 || t === 1) return l;
+      const d = Math.sign(l.pts[2][0]); return { ...l, pts: [[d * 6, hipY], [d * (6 + (legs - 6) * b.thigh / L), hop + (hipY - hop) * b.shank / L], [d * legs, hop], [d * (legs + 7), hop - .6]] };
+    }) };
+  },
+  'mountain-climber': alt((b, t) => {
+    const e = POSES['mountain-climber'](b), p = tween({ hip: e.hip, knee2: e.knee, ankle2: e.ankle, toe2: [e.ankle[0] + 4, -1] }, { hip: e.hip, knee2: e.knee2, ankle2: e.ankle2, toe2: e.toe2 }, t, 'hip');
+    return { ...e, ...p, ankle2: [p.ankle2[0], Math.max(mix(7, e.ankle2[1], t), p.ankle2[1])] };
+  }),
+  burpee: Object.assign((b, t) => {   // 站 → 蹲下手撐地 → 腳往後跳 → 收回來 → 跳起來
+    const e = POSES.burpee(b), y = b.shank + b.thigh, stand = { ankle: [0, 0], knee: [0, b.shank], hip: [0, y], shoulder: [0, y + b.trunk], foot: [b.foot * .72, 0], ...reach(b, [0, y + b.trunk], 178, 170) };
+    const c = bent(b, 32, 52, 62), hand = [c.shoulder[0] + 8, 1], low = { ...c, foot: [b.foot * .72, 0], hand, elbow: elbowOf(b, c.shoulder, hand, -1) };
+    const m = POSES['mountain-climber'](b), dx = hand[0] - m.hand[0], mv = q => add(q, dx, 0), plank = { ankle: mv(m.ankle), knee: mv(m.knee), hip: mv(m.hip), shoulder: mv(m.shoulder), elbow: mv(m.elbow), hand: mv(m.hand), foot: add(mv(m.ankle), 5, -6) };
+    const K = [stand, low, plank, plank, low, stand, { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder, foot: e.foot, elbow: e.elbow, hand: e.hand }, stand], T = [0, .2, .36, .48, .62, .78, .88, 1];
+    const i = Math.max(0, Math.min(K.length - 2, T.findIndex(x => x > t) - 1)), k = (t - T[i]) / (T[i + 1] - T[i]), s = (1 - Math.cos(Math.PI * k)) / 2, p = tween(K[i], K[i + 1], t >= 1 ? 1 : s);
+    return { ...e, ...p };
+  }, { loop: true }),
+};
+/* 左右換邊（輪流的動作） */
+const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
+function flip(p) { const q = { ...p }; for (const [a, b] of PAIR) if (p[b]) { q[a] = p[b]; q[b] = p[a] || [p.ankle[0] + 18, p.ankle[1]]; } return q; }
+/* 一輪幾秒（沒寫的 3.4 秒；輪流的是左右各一次） */
+const SEC = { 'farmer-walk': 1.3, 'tandem-walk': 2, march: 3, 'jumping-jack': 1.6, 'mountain-climber': 2.4, burpee: 5.5, 'kettlebell-swing': 2.2, 'bird-dog': 7, 'dead-bug': 7 };
+const secOf = id => SEC[id] || 3.4;
+/* 一輪：n 格的姿勢。來回的動作兩頭各停一下；輪流的左右各做一次；撐著不動的只有一格 */
+function frames(id, b, n = 40) {
+  const f = MOTION[id];
+  if (!f) return POSES[id] ? [POSES[id](b)] : [];
+  if (f.loop) return Array.from({ length: n }, (_, i) => f(b, i / n));
+  const rep = Array.from({ length: n }, (_, i) => { const u = i / n, v = u < .5 ? u * 2 : 2 - u * 2, k = Math.max(0, Math.min(1, (v - .08) / .84)); return f(b, (1 - Math.cos(Math.PI * k)) / 2); });
+  return f.alt ? [...rep, ...rep.map(flip)] : rep;
+}
+return { MOTION, frames, secOf }; })();
 
 const MOVES = [
 {"id":"squat","keys":["ex_41a4ea47d3","ex_9eb4ce985a"],"checks":[{"id":"knee","zh":"蹲到底・膝蓋","at":"low","unit":"deg","max":90,"use":"score","src":["straub2024"]},{"id":"lean","zh":"蹲到底・上身比小腿前傾","at":"low","unit":"deg","max":10,"use":"show","fn":"squatLean","ok":false,"me":"蹲到底・上身前傾","src":["straub2024","fuglsang2017"]}],"teach":["蹲得深，臀部和大腿內側長得比較多；不用每個人都蹲到一樣深。","大腿比較長的人可以站寬一點。","腳踝比較緊的人，腳跟墊高會讓小腿更往前、膝蓋出力變多。"],"tsrc":[["schoenfeld2020"],["demers2018"],["straub2024"]],"src":["straub2024","fuglsang2017","schoenfeld2020","demers2018"]},
@@ -18196,7 +18428,7 @@ const SOURCES = {
 "halonen2024": {"t":"Halonen et al. 2024","url":"https://doi.org/10.1111/sms.14739","a":"Halonen et al.","y":2024,"ti":"Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training","r":"abstract"}
 };
 const EXTRA = {"jog":["hsieh2026","zhang2026"],"build":["winter2009","heinz2003"],"levels":["cooper2013","roitman2001","vandenhoek2024"],"detrain":["mcmaster2013","bosquet2013","yang2022","halonen2024"]};
-return { MOVES, SOURCES, EXTRA, POSES, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
+return { MOVES, SOURCES, EXTRA, POSES, MOTION, frames, secOf, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
 })();
 /* 人物和力量：person/ 的 draw.mjs、strength.mjs 整份放進來（node person/embed.mjs），不要在這裡改 */
 const PERSON = (() => {
@@ -18329,7 +18561,7 @@ const kettle = c => `<g transform="translate(${P(c)})"><path d="M-5 -4C-6 4 6 4 
 const dumb = c => rect(c[0] - 10, c[1] - 2, 20, 4, 1, INK) + rect(c[0] - 15, c[1] - 7.5, 8, 15, 2.6, INK) + rect(c[0] + 7, c[1] - 7.5, 8, 15, 2.6, INK);
 const dumbUp = (c, k = 1) => rect(c[0] - 3 * k, c[1] - 10 * k, 6 * k, 20 * k, 2, INK) + rect(c[0] - 8.5 * k, c[1] + 6 * k, 17 * k, 9 * k, 3, INK) + rect(c[0] - 8.5 * k, c[1] - 15 * k, 17 * k, 9 * k, 3, INK);
 const TANK = { tank: 1 };
-const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p' };
+const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p' };
 function things(p) {
   let s = '';
   for (const q of p.boxes || []) s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
@@ -18343,9 +18575,9 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
   const shY = b.shank + b.thigh + b.trunk, hipY = b.shank + b.thigh, s2 = b.shoulders / 2 * WHO[who].sh, o = { m, wear: TANK }, put = (dy, s) => `<g transform="translate(0 ${f(dy)})">${s}</g>`;
   const lying = [-1, 1].map(d => [[d * 8, hipY], [d * 13, hipY - 34], [d * 13.5, hipY - 48]]);
   if (p.front === 'hang') {
-    const mid = (p.grip[0] + p.grip[1]) / 4, r = p.upper + p.fore, dx = mid - b.shoulders / 2, bar = Math.sqrt(r * r - dx * dx), dy = -shY;
-    const arms = [-1, 1].map(d => { const a = [d * (s2 - 1), shY - 1], h = [d * mid, shY + bar]; return [a, [a[0] + (h[0] - a[0]) * .52, a[1] + (h[1] - a[1]) * .52], h]; });
-    return { s: ln([-mid - 30, bar], [mid + 30, bar], 4, INK) + put(dy, front(b, who, { ...o, arms })), box: [-mid - 34, dy - 6, mid + 34, bar + 6], top: true };
+    const mid = (p.grip[0] + p.grip[1]) / 4, r = p.upper + p.fore, dx = mid - b.shoulders / 2, bar = Math.sqrt(r * r - dx * dx), lift = (bar - 8) * (p.up || 0), dy = lift - shY;   // up：拉上去多少（會動的示範），1 是下巴過槓
+    const arms = [-1, 1].map(d => { const a = [d * (s2 - 1), shY - 1], h = [d * mid, shY + bar - lift]; if (p.up) return [a, bend(a, h, p.upper, p.fore, -d), h]; return [a, [a[0] + (h[0] - a[0]) * .52, a[1] + (h[1] - a[1]) * .52], h]; });
+    return { s: ln([-mid - 30, bar], [mid + 30, bar], 4, INK) + put(dy, front(b, who, { ...o, arms })), box: [-mid - 34, dy - 6, mid + 34, Math.max(bar + 6, lift + 34)], top: true };
   }
   if (p.front === 'bench') {
     const mid = (p.grip[0] + p.grip[1]) / 4, hi = p.grip[1] / 2, y = 14, dy = y - shY;
@@ -18357,7 +18589,7 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
     return { s: rect(-14, hipY + dy - 14, 28, b.trunk + 46, 5, WOOD) + L.map(q => dumbUp(q[2], .9)).join('') + put(dy, front(b, who, { ...o, arms, legs: lying })), box: [L[0][2][0] - 14, hipY + dy - 58, L[1][2][0] + 14, y + 42], top: true };
   }
   if (id === 'clamshell') {   // 側躺、臉朝著我們：正面的人轉 90 度，上面那條腿的膝蓋打開
-    const legs = [[[-7, hipY], [-13, hipY - 36], [-9, hipY - 66]], [[8, hipY], [30, hipY - 26], [2, hipY - 64]]];
+    const o1 = p.open ?? 1, legs = [[[-7, hipY], [-13, hipY - 36], [-9, hipY - 66]], [[8, hipY], [4 + 26 * o1, hipY - 35 + 9 * o1], [2, hipY - 64]]];   // open：上面的膝蓋打開多少
     const arms = [[[-(s2 - 1), shY - 2], [-(s2 - 2), shY + 26], [-(s2 - 6), shY + 48]], [[s2 - 1, shY - 2], [s2 + 9, shY - 28], [15, hipY + 6]]];
     return { s: `<g transform="translate(${f(shY)} ${f(s2 + 6)}) rotate(90)">${front(b, who, { ...o, arms, legs })}</g>`, box: [-58, -4, shY - hipY + 76, s2 * 2 + 18] };
   }
@@ -18863,6 +19095,22 @@ function viewShop(root) {
 // 各頁標題右邊的小房間：整個網頁同一套樣子（使用者 12-30）
 const litHead = (head, sit) => { head.classList.remove('ph-line'); head.classList.add('ph-room'); head.prepend(Room(sit ? PERSON.sitting(STD.GENERAL, who(), myM()) : PERSON.standing(STD.GENERAL, who(), myM()))); return head; };
 const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, { ...shopRoom(), ...(o.href && !o.night && buddyNow() && buddyNow().show ? { buddy: showFig(buddyNow().show) } : {}), ...o }) + petInRoom()));   // 首頁的房間：夥伴站在旁邊
+/* 會動的示範：同一個人物把這個動作做給你看（STD.frames：一格一格的姿勢），從 play() 開始一直重複，離開畫面就停。
+   撐著不動的動作只有一格；系統設定「減少動態效果」的人看到的是標準的那個姿勢 */
+function PoseMove(move, ex) {
+  const b = STD.GENERAL, still = matchMedia('(prefers-reduced-motion: reduce)').matches, SEC = STD.secOf(move.id), alt = STD.MOTION[move.id] && STD.MOTION[move.id].alt;
+  const ps = still ? [STD.POSES[move.id](b)] : STD.frames(move.id, b, Math.round(SEC * 30 / (alt ? 2 : 1))), hold = holdOf(ex), n = ps.length;
+  const fig = i => PERSON.figure(move.id, ps[i], b, who(), { m: myM(), hold });
+  const some = Array.from({ length: Math.min(n, 12) }, (_, i) => fig(Math.floor(i * n / Math.min(n, 12)))), box = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...some.map(f => f.box[k])));
+  const g = s('g', { transform: 'scale(1 -1)' }), w = box[2] - box[0] + 8, hh = box[3] - box[1] + 6, memo = [];
+  const el = h('div', { class: 'pm' + (w < hh * 1.05 ? ' up' : ''), role: 'img', 'aria-label': $t('{name}的示範', { name: ex.name }) },
+    s('svg', { viewBox: `${(box[0] - 4).toFixed(1)} ${(-box[3] - 4).toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}`, 'aria-hidden': 'true' }, some[0].top ? null : s('rect', { x: -2000, y: 2.5, width: 4000, height: 2000, class: 'ps-floor' }), g));
+  let at = -1, on = false, seen = false;
+  const put = i => { if (i === at) return; at = i; g.innerHTML = memo[i] || (memo[i] = fig(i).s); };
+  const tick = t => { if (!on) return; if (el.isConnected) seen = true; else if (seen) { on = false; return; } put(Math.floor(t / 1000 / SEC * n) % n); requestAnimationFrame(tick); };
+  put(0);
+  return { el, play() { if (n < 2 || on) return; on = true; seen = false; requestAnimationFrame(tick); }, stop() { on = false; } };
+}
 /* 姿勢圖：關節的位置從 STD.POSES 來（公分、往上是正的），人是同一個人物（PERSON.figure），這裡放大縮小到剛好放進框裡 */
 function poseSvg(move, body, { cm = false, mini = false, ex = null } = {}) {   // mini：清單裡的小圖，不畫角度和字；ex：這個動作（同一個標準、手裡拿的不一樣）
   const p = STD.POSES[move.id](body), W = 800, H = 450, g = [], fig = PERSON.figure(move.id, p, body, who(), { m: myM(), hold: holdOf(ex) });
@@ -19595,6 +19843,7 @@ function viewTrain(root, logId) {
   const save = () => persist('logs', log);
   let gone = false;   // 離開這一頁了：還在等存檔、等人回答的那一步回來時，不要再畫到別頁上面（手機的返回鍵會把問題關掉）
   let vp = null, vpFor = null, noteTimer = null, lastRemain = null, lastBeep = null, restGo = false;   // lastBeep：最後 5 秒上一次嗶的是第幾秒；restGo：休息倒數到了，等視窗關掉、不在打字就開始
+  let rd = null;   // 開始之前的框（示範、鏡頭、上次）
   let yp = null, ypFor = null;   // YouTube 的框：跟著影片做的那一支，或做動作時和自己的影片筆記並排的示範影片（換動作就換）
   const dropYp = () => { if (yp) yp.destroy(); yp = null; ypFor = null; };
   let elTimer = null, elTimerSub = null, elRestNum = null, elRestBar = null, elRestBtn = null, elRestTitle = null, restShort = false;
@@ -19701,6 +19950,7 @@ function viewTrain(root, logId) {
     document.body.classList.add('in-train'); acquireWake();
     document.body.classList.toggle('rest-mode', it.phase === 'rest');
     elTimer = elTimerSub = elRestNum = elRestBar = elRestBtn = elRestTitle = elPip = elTog = elFreeR = null; repaint = null; lastRemain = null; lastBeep = null; restGo = false; restShort = false; paintRec = () => {}; vcStop();
+    if (rd && (rd.it !== it || it.phase !== 'ready')) dropRd();
     if (vp && vpFor !== it) { vp.destroy(); vp = null; vpFor = null; }
     if (yp && ypFor !== it) dropYp();
     if (vp) vp.overlay();
@@ -19996,6 +20246,65 @@ function viewTrain(root, logId) {
     if (meta) { it.videoIds.push(meta.id); save(); }
   }
 
+  /* ---- 開始之前的框：「示範｜鏡頭｜上次」，左右滑或按上面的名稱換頁。先放示範（會動的人；自己設過示範影片就放那一支；都沒有就示意照片兩張輪流），
+     鏡頭開著的時候角落有一小塊，按了放大；上次是這個動作最近錄的那一段。沒有的那一頁不列，只剩一頁就不放名稱；示範和上次都沒有就回傳 null（用原本的框） ---- */
+  function readyBox(it, ex) {
+    const std = stdOf(ex), yt = ytDemo(ex), ill = illusSrcs(ex), prev = canRec(it) ? videosOf(it.exerciseId)[0] || null : null;
+    if (!yt && !std && !ill.length && !prev) return null;   // 沒有示範、也沒錄過：照舊的框（文字筆記、角落的鏡頭）
+    if (yt && (!yp || ypFor !== it)) { yp = YtPlayer(yt, { cap: ytCap(yt), loop: true, label: yt.title || ex.name, fallback: ill.length ? () => illusImgs(ill, $t('{name}的示意照片', { name: ex.name })) : null }); ypFor = it; }
+    const pm = !yt && std ? PoseMove(std, ex) : null;
+    const demo = yt ? yp.el : pm ? pm.el : ill.length ? h('div', { class: 'pm-ill' + (ill.length > 1 ? ' two' : '') }, ill.map((src, i) => h('img', { src, alt: i ? '' : $t('{name}的示意照片', { name: ex.name }) }))) : null;
+    const page = (k, kid) => h('div', { class: 'rd-page rd-' + k, 'data-k': k }, kid), pages = { demo: demo && page('demo', demo), last: prev && page('last', null) };
+    const cam = h('div', { class: 'vp-over' }), stage = h('div', { class: 'vp-stage' }, cam, pages.demo, pages.last), tabs = h('div', { class: 'rd-tabs', role: 'tablist' }), el = h('div', { class: 'vp vp-simple rdp' }, tabs, stage);
+    let at = null, keys = [], vid = null;
+    const go = k => {
+      if (!keys.includes(k)) return;
+      const moved = at !== k; at = k; el.dataset.at = k; stage.style.setProperty('--i', keys.indexOf(k));
+      for (const b of tabs.children) { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+      for (const x of ['demo', 'last']) if (pages[x]) pages[x].inert = x !== k;
+      if (pm) { if (k === 'demo') pm.play(); else pm.stop(); }
+      if (yt && k !== 'demo' && moved) yp.stop();
+      if (k === 'last') show(); else if (vid) vid.pause();
+    };
+    const show = async () => {
+      if (vid) { vid.play().catch(() => {}); return; }
+      vid = h('video', { playsinline: true, loop: true, preload: 'auto', onclick: () => { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); } }); vid.muted = true;
+      setKids(pages.last, vid);
+      const url = await videoUrl(prev.id);
+      if (!url) { setKids(pages.last, videoGone(prev, () => { vid = null; if (at === 'last') show(); })); return; }
+      vid.src = url; if (at === 'last') vid.play().catch(() => {});
+    };
+    /* 往旁邊滑：手指拖著走，超過 45px 就換頁；上下滑還是捲網頁 */
+    let x0 = null, y0 = 0, dx = 0, slid = false;
+    const end = () => { if (x0 == null) return; const d = dx; x0 = null; dx = 0; stage.classList.remove('drag'); stage.style.removeProperty('--dx'); const i = keys.indexOf(at) - Math.sign(d); if (Math.abs(d) > 45 && keys[i]) go(keys[i]); };
+    stage.addEventListener('pointerdown', e => { slid = false; if (keys.length < 2 || !e.isPrimary || e.button > 0) return; x0 = e.clientX; y0 = e.clientY; dx = 0; });
+    stage.addEventListener('pointermove', e => {
+      if (x0 == null) return;
+      const d = e.clientX - x0; if (!slid) { if (Math.abs(d) < 8 || Math.abs(d) < Math.abs(e.clientY - y0)) return; slid = true; stage.classList.add('drag'); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 已經放開了 */ } }
+      dx = d; stage.style.setProperty('--dx', (keys[keys.indexOf(at) - Math.sign(d)] ? d : d / 4) + 'px');
+    });
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    stage.addEventListener('click', e => { if (slid) { slid = false; e.preventDefault(); e.stopPropagation(); } }, true);   // 滑完放開不算按
+    stage.addEventListener('dragstart', e => e.preventDefault());
+    cam.addEventListener('click', e => { if (at !== 'cam' && e.target.closest('.ac-view, .rs-band')) go('cam'); });   // 角落那一小塊：按了放大
+    return {
+      it, el,
+      /* 鏡頭那一層換好了：band 是鏡頭畫面（或「相機沒有打開」），sw 是兩個開關 */
+      put(band, sw) {
+        setKids(cam, band); if (sw && sw.parentNode !== stage) stage.append(sw);
+        const now = ['demo', band ? 'cam' : null, 'last'].filter(k => k === 'cam' || pages[k]); el.classList.toggle('one', now.length < 2); el.classList.toggle('none', !now.length);
+        if (now.join() !== keys.join()) {
+          keys = now; for (const k of ['demo', 'last']) if (pages[k]) pages[k].style.setProperty('--k', keys.indexOf(k));
+          setKids(tabs, keys.length < 2 ? null : keys.map(k => h('button', { type: 'button', role: 'tab', 'data-k': k, onclick: () => go(k) }, k === 'demo' ? $t('示範') : k === 'cam' ? $t('鏡頭') : [$t('上次'), ' ', mdOf(prev.recordedAt)])));
+          tabs.style.setProperty('--n', keys.length);
+        }
+        go(keys.includes(at) ? at : keys[0]);
+      },
+      destroy() { if (pm) pm.stop(); if (vid) { vid.pause(); vid.removeAttribute('src'); } },
+    };
+  }
+  function dropRd() { if (rd) rd.destroy(); rd = null; }
+
   /* ---- 做動作：左邊影片，右邊「第幾組」和一個大按鈕，旁邊「錄這一組」 ---- */
   function drawDo() {
     const it = cur(), p = it.planned, ex = exOf(it), n = it.sets.length, doing = it.phase === 'set', timed = p.durationSec != null, w = weightOf(it);
@@ -20006,12 +20315,15 @@ function viewTrain(root, logId) {
     const demo = ytDemo(ex), mine = demo ? primaryVideo(ex) : null;
     if (demo && mine && !yp) { yp = YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: illusSrcs(ex).length ? () => illusImgs(illusSrcs(ex), $t('{name}的示意照片', { name: ex.name })) : null }); ypFor = it; }
     let media = vp.el;
-    if (demo && mine && yp) {
+    if (!doing && !free && !rd) rd = readyBox(it, ex);
+    if (!doing && !free && rd) media = rd.el;
+    else if (demo && mine && yp) {
       const d = new Date(mine.recordedAt), newest = videosOf(ex.id).every(v => v.recordedAt <= mine.recordedAt);
       media = h('div', { class: 'tr-two' }, h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, $t('示範')), yp.el),
         h('div', { class: 'tr-pane' }, h('div', { class: 'tr-pane-h' }, h('span', { class: 'pn-rec' }, `${newest ? $t('我上次錄的') : $t('我錄的')}・${fmtMD(d)}`), h('span', { class: 'pn-cam' }, $t('鏡頭'))), vp.el));
     }
     const strip = latestNotes(it);
+    if (rd && strip) strip.classList.remove('dup');
     let status, main, under;
     if (doing) {
       elTimer = h('span', { class: 'do-timer', role: 'timer' }, '0:00');
@@ -20068,7 +20380,7 @@ function viewTrain(root, logId) {
       }
       else if (!free && on && c && c.state === 'denied')
         band = h('div', { class: 'rs-band' }, h('div', { class: 'rs-nocam' }, h('b', null, $t('相機沒有打開')), B('btn-line', [icon('upload', 20), $t('改用手機拍好的影片檔')], () => uploadSet(it))), h('div', { class: 'rs-pip off' }, icon('camoff', 40, 2.3)));
-      else if (on && c && c.state !== 'off' && autoKind(it)) {   // 自動計次：整個框都是自己的鏡頭畫面和骨架（開始前就看得到，好架手機），做的時候右上角「7 / 10」，看不到整個人的時候下面黃色提示
+      else if (on && c && c.state !== 'off' && (autoKind(it) || rd)) {   // 自動計次：整個框都是自己的鏡頭畫面和骨架（開始前就看得到，好架手機），做的時候右上角「7 / 10」，看不到整個人的時候下面黃色提示
         const v = h('video', { playsinline: true, autoplay: true }); v.muted = true;
         if (c.stream) { v.srcObject = c.stream; v.play().catch(() => {}); }
         const cv = h('canvas', { class: 'ac-bones' });
@@ -20089,8 +20401,9 @@ function viewTrain(root, logId) {
           h('div', { class: 'rs-pip' + (c.facing === 'environment' ? ' back' : '') }, v, elPip ? h('span', { class: 'rs-live' }, h('i'), elPip) : null, flipBtn(c)));
         camShape(v);
       }
-      if (elTog && two(it)) { if (band && band.classList.contains('ac-view')) band.append(elTog); else band = h('div', { class: 'sw-only' }, band, elTog); }   // 兩個開關疊在畫面左下角（鏡頭關著的時候也在同一個地方）
-      if (band) vp.overlay(band); else vp.overlay();
+      if (rd) rd.put(band, elTog && two(it) ? elTog : null);
+      else if (elTog && two(it)) { if (band && band.classList.contains('ac-view')) band.append(elTog); else band = h('div', { class: 'sw-only' }, band, elTog); }   // 兩個開關疊在畫面左下角（鏡頭關著的時候也在同一個地方）
+      if (rd || !band) vp.overlay(); else vp.overlay(band);
       /* 有鏡頭畫面的時候整頁換成「鏡頭版」：鏡頭畫面整個看得到、其他東西縮小，一頁放得下（手機上） */
       const trEl = root.querySelector('.tr');
       if (trEl) trEl.classList.toggle('cam', !!(band && band.querySelector('video')));
@@ -20773,6 +21086,7 @@ function viewTrain(root, logId) {
     clearInterval(iv); clearTimeout(noteTimer);
     repaint = null;
     if (vp) vp.destroy();
+    dropRd();
     dropYp();
     dropCam(); dropClip();
     document.removeEventListener('visibilitychange', onVis);

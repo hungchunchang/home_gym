@@ -24,8 +24,8 @@ const TOOLS = () => {
     const q = s => document.querySelector('.tr ' + s), box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
     const all = bs => [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...bs.map(b => b[i])));
     const img = e => { const [l, t, r, b] = box(e), k = Math.min((r - l) / e.naturalWidth, (b - t) / e.naturalHeight), w = e.naturalWidth * k, h = e.naturalHeight * k; return [(l + r - w) / 2, (t + b - h) / 2, (l + r + w) / 2, (t + b + h) / 2]; };
-    const svg = q('.vp-pose svg'), imgs = [...document.querySelectorAll('.tr .vp-illus-imgs img')].filter(e => e.naturalWidth), off = q('.rs-pip.off'), st = box(q('.vp-stage'));
-    const m = { no: q('.rs-nocam'), sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('g path, g circle')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
+    const svg = q('.rd-demo .pm svg'), imgs = [...document.querySelectorAll('.tr .rd-demo .pm-ill img')].filter(e => e.naturalWidth), off = q('.rs-pip.off'), st = box(q('.vp-stage'));
+    const no = q('.rs-nocam'), m = { no: no && no.getClientRects().length ? no : null, sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('path, circle, ellipse')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
     for (const k in m) if (m[k]) p[k] = box(m[k]);
     const ks = Object.keys(p).filter(k => p[k]), bad = ks.flatMap((a, i) => ks.slice(i + 1).filter(b => hit(p[a], p[b])).map(b => a + '+' + b)).concat(ks.filter(k => p[k][0] < st[0] - 1 || p[k][1] < st[1] - 1 || p[k][2] > st[2] + 1 || p[k][3] > st[3] + 1).map(k => k + ' out'));
     return { pic: !!p.pic, two: !!m.sw, high: p.pic ? Math.round(p.pic[3] - p.pic[1]) : 0, bad };
@@ -119,7 +119,7 @@ async function chinese(url) {
     await P.size(w, h);
     r = await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .rs-nocam'), 9000); await __t.idle(300);
       return { ...__frame(), scroll: document.documentElement.scrollHeight - innerHeight }; }, id);
-    check(`P2 ${w}: no camera: the frame shows the drawing, the "camera is not on" box is clear of the two switches and nothing covers the picture; no scrolling`, r.pic && r.two && !r.bad.length && r.scroll <= 0, r);
+    check(`P2 ${w}: no camera: the frame shows the moving figure; the crossed-out camera in the corner and the two switches do not cover it or each other; no scrolling`, r.pic && r.two && !r.bad.length && r.scroll <= 0, r);
     await P.shot(path.join(OUT, `nocam-${w}.png`));
     await P.ev(() => __stop());
   }
@@ -142,7 +142,7 @@ async function wide(url, lang) {
     names = r.rows; const { rows, ...n } = r; if (Object.values(n).some(v => v > 1)) bad.push([w, n]);
   }
   check(`Q1 ${lang}: nothing sticks out at 390, 1280 and 1728`, !bad.length, bad);
-  check(`Q4 ${lang}: no camera, at all three widths, with the two switches (push-up; the photo in Chinese) and without them (bird dog): the notice and the switches never cover the picture`, !cover.length, cover);
+  check(`Q4 ${lang}: no camera, at all three widths, with the two switches (push-up; the photo in Chinese) and without them (bird dog): the crossed-out camera in the corner and the switches never cover the picture`, !cover.length, cover);
   check(`Q2 ${lang}: the two easier push-ups lead the list under their ${lang} names`, eq(names, { zh: ['扶牆伏地挺身', '跪姿伏地挺身'], en: ['Wall Push-Up', 'Knee Push-Up'], ja: ['壁腕立て伏せ', '膝つき腕立て伏せ'] }[lang]), names);
   const foot = [];
   for (const [w, h] of [[390, 664], [390, 844], [1280, 800]]) { await P.size(w, h);

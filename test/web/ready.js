@@ -1,0 +1,50 @@
+// 開始之前的框：「示範｜鏡頭｜上次」（會動的人、自己的鏡頭、這個動作最近錄的那一段）：先放示範、左右滑和按名稱換頁、鏡頭在角落、沒有的那一頁不列。
+const path = require('path'); const { open } = require('./lib/cdp.js'); const { prepare, outDir } = require('./lib/site.js');
+const { SITE_DIR } = prepare(); const OUT = outDir('ready');
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !ok ? '  ' + JSON.stringify(x) : '')); };
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const PLAN = { schema: 'workout-plan/v1', title: '開始前', notes: '', exercises: [{ id: 'rd_a', name: '深蹲', bodyParts: ['腿'], cues: [] }, { id: 'rd_b', name: '棒式', bodyParts: ['核心'], cues: [] }, { id: 'rd_c', name: '阿嬤的毛巾操', bodyParts: ['肩'], cues: [] }],
+  sessions: [{ title: '開始前', items: [{ exerciseId: 'rd_a', sets: 2, reps: 5, restSec: 30 }, { exerciseId: 'rd_b', sets: 1, durationSec: 20, restSec: 30 }, { exerciseId: 'rd_c', sets: 1, reps: 5, restSec: 30 }] }] };
+const HELP = () => {
+  const q = s => document.querySelector('#main ' + s);
+  window.__rd = () => { const b = q('.rdp'), s = q('.rdp .vp-stage'); if (!b) return null; const R = s.getBoundingClientRect();
+    const shown = [...s.querySelectorAll('.rd-page')].filter(p => { const r = p.getBoundingClientRect(); return r.left < R.right - 2 && r.right > R.left + 2; }).map(p => p.dataset.k), v = q('.ac-view'), c = v && getComputedStyle(v).visibility !== 'hidden' ? v.getBoundingClientRect() : null, l = q('.rd-last video');
+    return { at: b.dataset.at || null, tabs: [...b.querySelectorAll('.rd-tabs button')].map(x => x.textContent), on: [...b.querySelectorAll('.rd-tabs [aria-selected="true"]')].map(x => x.dataset.k), shown, cam: c ? Math.round(c.width / R.width * 100) / 100 : null, fig: !!q('.rd-demo .pm svg'), last: l ? { t: l.currentTime, play: !l.paused, src: !!l.src } : null, over: __t.overflow() }; };
+  window.__log = () => [...S.logs.values()].find(l => l.status === 'active');
+  window.__moves = async () => { const a = q('.rd-demo .pm').innerHTML; await __t.sleep(450); return q('.rd-demo .pm').innerHTML !== a; };
+  window.__to = async k => { q(`.rd-tabs [data-k="${k}"]`).click(); await __t.sleep(350); return __rd(); };
+  window.__clip = async (exId, days) => { const st = await navigator.mediaDevices.getUserMedia({ video: true }), rec = new MediaRecorder(st), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data); const done = new Promise(r => { rec.onstop = r; });
+    rec.start(); await __t.sleep(700); rec.stop(); await done; st.getTracks().forEach(t => t.stop());
+    return addVideo(S.exercises.get(exId), new Blob(ch, { type: 'video/webm' }), { source: 'camera', logId: 'before' + days, recordedAt: new Date(Date.now() - days * 864e5).toISOString() }); };
+};
+(async () => {
+  const p = await open(path.join(SITE_DIR, '運動筆記.html'), 'ready', { media: true, w: 390, h: 844, pre: 'window.__poseStub = { detect: () => null };' }), { ev } = p; await ev(HELP);
+  const md = await ev(async P => { P.weekOf = ymd(mondayOf(new Date())); P.sessions[0].day = dayKeyOf(ymd()); S.settings.recCountdown = 0; saveSettings(); window.__pl = await commitPlanImport(validatePlan(P)); const id = __pl.sessions[0].items[0].exerciseId;
+    await __clip(id, 9); await __clip(id, 3); startSession(__pl, __pl.sessions[0]); await __t.until(() => { const v = document.querySelector('#main .rdp .ac-view video'); return v && v.videoWidth; }, 9000); await __t.sleep(300); return mdOf(new Date(Date.now() - 3 * 864e5).toISOString()); }, PLAN);
+  let r = await ev(async () => ({ ...__rd(), moves: await __moves() }));
+  check('D1 before the set: the demonstration first (the drawn person, moving), the own camera small in the corner; the pages are 示範, 鏡頭 and 上次 with the date of the latest clip',
+    r.at === 'demo' && eq(r.shown, ['demo']) && r.fig && r.moves && r.cam > 0.2 && r.cam < 0.5 && eq(r.tabs, ['示範', '鏡頭', '上次 ' + md]) && r.over === 0, r);
+  await p.shot(path.join(OUT, 'demo-390.png'));
+  /* 用滑鼠拖著走，跟手指同一套（pointer 事件） */
+  const drag = async (dx, dy = 0) => { const b = await ev(() => { const r = document.querySelector('#main .rdp .vp-stage').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .42]; }), m = (type, x, y) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+    await m('mousePressed', b[0], b[1]); for (let i = 1; i <= 5; i++) await m('mouseMoved', b[0] + dx * i / 5, b[1] + dy * i / 5); await m('mouseReleased', b[0] + dx, b[1] + dy); return ev(async () => { await __t.sleep(350); return __rd(); }); };
+  r = await drag(-20); check('D2 a small drag springs back', r.at === 'demo' && eq(r.shown, ['demo']), r);
+  r = await drag(-140); check('D3 swiping left shows the own camera in the whole frame', r.at === 'cam' && eq(r.on, ['cam']) && r.cam === 1 && !r.shown.length, r);
+  r = await drag(-140); const t0 = r.last && r.last.t; await ev(() => __t.until(() => { const v = document.querySelector('#main .rd-last video'); return v && v.currentTime > 0; }, 4000)); r = await ev(() => __rd());
+  check('D4 swiping left again shows the latest clip of this exercise, playing; no camera over it', r.at === 'last' && eq(r.shown, ['last']) && r.last.src && r.last.play && r.cam === null, { ...r, t0 });
+  await p.shot(path.join(OUT, 'last-390.png'));
+  r = await drag(-140); check('D5 past the last page nothing changes', r.at === 'last', r);
+  r = await drag(140); const back = r.at; r = await drag(140); check('D6 swiping right goes back, page by page; the clip stops and the person moves again', back === 'cam' && r.at === 'demo' && !r.last.play && await ev(() => __moves()), [back, r]);
+  r = await ev(async () => { const a = await __to('last'), b = await __to('demo'); document.querySelector('#main .rdp .ac-view').click(); await __t.sleep(350); return [a.at, b.at, __rd().at]; });
+  check('D7 the names work too, and pressing the small camera picture makes it large', eq(r, ['last', 'demo', 'cam']), r);
+  r = await ev(async () => { await __to('demo'); for (const b of [...document.querySelectorAll('#main .sw.on')]) { document.querySelector('#main .sw.on').click(); await __t.frames(3); } return __rd(); });
+  check('D8 camera off: 示範 and 上次 are left', eq(r.tabs, ['示範', '上次 ' + md]) && r.cam === null && r.at === 'demo', r);
+  r = await ev(async () => { await __to('last'); document.querySelector('#main .big-btn').click(); await __t.until(() => __log().items[0].phase === 'set', 4000); await __t.frames(3); return { rd: __rd(), phase: __log().items[0].phase }; }).catch(e => String(e));
+  check('D9 開始第 1 組 from any page starts the set and the three pages are gone', r.phase === 'set' && r.rd === null, r);
+  const at = i => ev(async i => { const l = __log(); l.cursor = i; await persist('logs', l); location.hash = '#/plans'; await __t.sleep(200); location.hash = '#/train/' + l.id; await __t.until(() => document.querySelector('#main .rdp'), 4000); await __t.sleep(300); return __rd(); }, i);
+  r = await at(1); check('D10 a hold (plank) shows the person in position; with the camera off and no earlier clip there is only one page and no names', r.fig && r.at === 'demo' && !r.tabs.length, r);
+  r = await ev(async () => { const l = __log(); l.cursor = 2; await persist('logs', l); location.hash = '#/plans'; await __t.sleep(200); location.hash = '#/train/' + l.id; await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.sleep(300); return { rd: __rd(), box: !!document.querySelector('#main .tr-media .vp-stage'), over: __t.overflow() }; });
+  check('D11 an exercise the app does not know, no earlier clip: the usual box, no pages', r.rd === null && r.box && r.over === 0, r);
+  check('E no page errors', !p.errs.length, p.errs);
+  console.log(`\n${pass} passed, ${fail} failed`); await p.close(); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

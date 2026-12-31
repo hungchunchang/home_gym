@@ -127,7 +127,7 @@ const kettle = c => `<g transform="translate(${P(c)})"><path d="M-5 -4C-6 4 6 4 
 const dumb = c => rect(c[0] - 10, c[1] - 2, 20, 4, 1, INK) + rect(c[0] - 15, c[1] - 7.5, 8, 15, 2.6, INK) + rect(c[0] + 7, c[1] - 7.5, 8, 15, 2.6, INK);
 const dumbUp = (c, k = 1) => rect(c[0] - 3 * k, c[1] - 10 * k, 6 * k, 20 * k, 2, INK) + rect(c[0] - 8.5 * k, c[1] + 6 * k, 17 * k, 9 * k, 3, INK) + rect(c[0] - 8.5 * k, c[1] - 15 * k, 17 * k, 9 * k, 3, INK);
 const TANK = { tank: 1 };
-const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p' };
+const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p' };
 function things(p) {
   let s = '';
   for (const q of p.boxes || []) s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
@@ -141,9 +141,9 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
   const shY = b.shank + b.thigh + b.trunk, hipY = b.shank + b.thigh, s2 = b.shoulders / 2 * WHO[who].sh, o = { m, wear: TANK }, put = (dy, s) => `<g transform="translate(0 ${f(dy)})">${s}</g>`;
   const lying = [-1, 1].map(d => [[d * 8, hipY], [d * 13, hipY - 34], [d * 13.5, hipY - 48]]);
   if (p.front === 'hang') {
-    const mid = (p.grip[0] + p.grip[1]) / 4, r = p.upper + p.fore, dx = mid - b.shoulders / 2, bar = Math.sqrt(r * r - dx * dx), dy = -shY;
-    const arms = [-1, 1].map(d => { const a = [d * (s2 - 1), shY - 1], h = [d * mid, shY + bar]; return [a, [a[0] + (h[0] - a[0]) * .52, a[1] + (h[1] - a[1]) * .52], h]; });
-    return { s: ln([-mid - 30, bar], [mid + 30, bar], 4, INK) + put(dy, front(b, who, { ...o, arms })), box: [-mid - 34, dy - 6, mid + 34, bar + 6], top: true };
+    const mid = (p.grip[0] + p.grip[1]) / 4, r = p.upper + p.fore, dx = mid - b.shoulders / 2, bar = Math.sqrt(r * r - dx * dx), lift = (bar - 8) * (p.up || 0), dy = lift - shY;   // up：拉上去多少（會動的示範），1 是下巴過槓
+    const arms = [-1, 1].map(d => { const a = [d * (s2 - 1), shY - 1], h = [d * mid, shY + bar - lift]; if (p.up) return [a, bend(a, h, p.upper, p.fore, -d), h]; return [a, [a[0] + (h[0] - a[0]) * .52, a[1] + (h[1] - a[1]) * .52], h]; });
+    return { s: ln([-mid - 30, bar], [mid + 30, bar], 4, INK) + put(dy, front(b, who, { ...o, arms })), box: [-mid - 34, dy - 6, mid + 34, Math.max(bar + 6, lift + 34)], top: true };
   }
   if (p.front === 'bench') {
     const mid = (p.grip[0] + p.grip[1]) / 4, hi = p.grip[1] / 2, y = 14, dy = y - shY;
@@ -155,7 +155,7 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
     return { s: rect(-14, hipY + dy - 14, 28, b.trunk + 46, 5, WOOD) + L.map(q => dumbUp(q[2], .9)).join('') + put(dy, front(b, who, { ...o, arms, legs: lying })), box: [L[0][2][0] - 14, hipY + dy - 58, L[1][2][0] + 14, y + 42], top: true };
   }
   if (id === 'clamshell') {   // 側躺、臉朝著我們：正面的人轉 90 度，上面那條腿的膝蓋打開
-    const legs = [[[-7, hipY], [-13, hipY - 36], [-9, hipY - 66]], [[8, hipY], [30, hipY - 26], [2, hipY - 64]]];
+    const o1 = p.open ?? 1, legs = [[[-7, hipY], [-13, hipY - 36], [-9, hipY - 66]], [[8, hipY], [4 + 26 * o1, hipY - 35 + 9 * o1], [2, hipY - 64]]];   // open：上面的膝蓋打開多少
     const arms = [[[-(s2 - 1), shY - 2], [-(s2 - 2), shY + 26], [-(s2 - 6), shY + 48]], [[s2 - 1, shY - 2], [s2 + 9, shY - 28], [15, hipY + 6]]];
     return { s: `<g transform="translate(${f(shY)} ${f(s2 + 6)}) rotate(90)">${front(b, who, { ...o, arms, legs })}</g>`, box: [-58, -4, shY - hipY + 76, s2 * 2 + 18] };
   }

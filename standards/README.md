@@ -9,6 +9,7 @@
 | `extra.json` | 動作以外、畫面上也寫出來的標準（超慢跑的步頻、用身高估身材）和它們的出處 |
 | `model.mjs` | 照身材算的公式 |
 | `poses.mjs` | 姿勢圖：每個動作的關節位置，照身材算 |
+| `motion.mjs` | 會動的示範：從另一頭做到 `poses.mjs` 的姿勢、再回來；撐著不動的不用寫 |
 | `embed.mjs` | 把上面這些放進 `運動筆記.html` 的 `const STD`（不要直接改網頁裡那一段） |
 | `check.mjs` | 檢查（`npm test` 會跑） |
 | `overview.md` | 給人看的總表，由 `build.mjs` 做出來，不要直接改 |
@@ -21,8 +22,9 @@
 4. **決定用途**：`score` 會打分數，`show` 只顯示。
 5. **檢查**：`node standards/build.mjs`，再 `npm test`。
 6. **姿勢圖**：在 `poses.mjs` 加一個同名的姿勢。畫出來的角度要在標準裡面，測試會檢查。側面的圖給 `ankle`、`knee`、`hip`、`shoulder`，要的話加手（`elbow`、`hand`）、另一隻手腳（`elbow2`、`hand2`、`knee2`、`ankle2`、`toe2`）、離地的腳（`foot`）、椅子或牆（`boxes`）、繩索（`ropes`）；從正面看的或躺著的用 `free: true`，自己列每一條線（`limbs`）和圓點（`dots`）。網頁畫的時候每一段身體分開畫、每個關節一個圓點，這裡只要給關節的位置；`limbs` 裡三個點以上的線當成手或腳，起點和中間的點是關節。角度的字跟手腳疊在一起的時候，`mark()` 的第五、六個參數可以指定字放哪裡、靠哪一邊。
-7. **放進網頁**：`node standards/embed.mjs`，再 `node i18n/keys.mjs`，補 `i18n/en.json`、`i18n/ja.json`，最後 `node i18n/embed.mjs`。動作頁就會多出「標準」分頁（照 `keys` 認動作）。
-8. **看畫面**：1728、1280、390 三種寬和英文、日文都看過。用真人影片試過才開打分數。
+7. **會動的示範**：在 `motion.mjs` 加同名的一個 `(b, t)`，`t` 從 0 到 1，其中一頭要剛好是 `poses.mjs` 的姿勢（測試會檢查），腳、手撐著的地方不要滑動。
+8. **放進網頁**：`node standards/embed.mjs`，再 `node i18n/keys.mjs`，補 `i18n/en.json`、`i18n/ja.json`，最後 `node i18n/embed.mjs`。動作頁就會多出「標準」分頁（照 `keys` 認動作）。
+9. **看畫面**：1728、1280、390 三種寬和英文、日文都看過。用真人影片試過才開打分數。
 
 ## 什麼可以打分數
 
