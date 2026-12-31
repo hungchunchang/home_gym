@@ -2933,6 +2933,19 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 :not(.ai-set) > .cfg-row > .set-lbl { flex: 1 1 12rem; min-width: 0; }
 :not(.ai-set) > .cfg-row:not(.wide) > .set-lbl + * { margin-left: auto; text-align: right; }
 :not(.ai-set) > .cfg-row:not(.wide) > .set-lbl + .row { justify-content: flex-end; }   /* 擠成兩行時也靠右 */
+/* 設定的「定時提醒」：一種一行，名稱、時間、開關；每天的那兩種下面一排星期 */
+.rm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 7rem; gap: .6rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); }
+.rm-row:first-child { border-top: 0; }
+.rm-row > .label { font-size: 1rem; text-wrap: balance; }
+.rm-row > .seg { grid-column: 3; } .rm-row > .seg button { min-height: 2.75rem; padding: 0 .2rem; }
+.rm-wide { grid-column: 2 / -1; text-align: right; } .rm-row > .btn { grid-column: 1 / -1; }
+.rm-time { position: relative; display: grid; place-items: center; min-height: 2.75rem; padding: 0 .8rem; border-radius: .85rem; background: #fbe6c6; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rm-time input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.rm-time:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.rm-days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
+.rm-days button { border: 0; border-radius: .85rem; min-height: 2.75rem; padding: 0; font-size: .9rem; font-weight: 700; background: #fbe6c6; color: var(--ink); cursor: pointer; }
+.rm-days button.on { background: var(--primary); color: #fff; }
+.rm-how { margin: 0; padding-left: 1.4rem; display: grid; gap: .6rem; }
 .set-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .6rem; }
 .set-pair > .seg { display: grid; }
 @media (min-width: 701px) {
@@ -5787,6 +5800,29 @@ en: {
 "已經全部刪除": "Everything deleted",
 "{at}：{1}": "{at}: {1}",
 "排課表之前要知道的事": "What to know before making a plan",
+"每日簡單操": "Daily easy moves",
+"課表排的那天": "Planned workout days",
+"每日超慢跑": "Daily slow jog",
+"原地踏步": "March in place",
+"膝蓋抬到舒服的高度": "Lift your knees to a comfortable height",
+"慢慢坐下，再站直": "Sit down slowly, then stand up tall",
+"牆壁伏地挺身": "Wall push-up",
+"胸": "Chest",
+"身體保持一直線": "Keep your body in a straight line",
+"提踵": "Calf raise",
+"手扶牆或椅背": "Hold a wall or a chair back",
+"單腳站": "Single-leg stand",
+"{n} 個開著": "{n} on",
+"定時提醒": "Reminders",
+"加到主畫面才收得到通知": "Add to Home Screen to get notifications",
+"在 Safari 按「分享」": "In Safari, tap \"Share\"",
+"選「加入主畫面」": "Choose \"Add to Home Screen\"",
+"從主畫面的 HomeGym 打開，登入後再開提醒": "Open HomeGym from the Home Screen, sign in, then turn on reminders",
+"這台裝置收通知": "Notify this device",
+"怎麼開": "How to",
+"被瀏覽器擋住了": "Blocked by the browser",
+"這個瀏覽器沒有通知": "Not available in this browser",
+"傳一則試試": "Send a test",
 "{n} 歲": "{n} years old",
 "還沒選": "Not set",
 "只有你": "Only you",
@@ -6258,7 +6294,6 @@ en: {
 "加平衡動作": "Add a balance exercise",
 "{0}一組每邊 {1} 下，超過 15 下": "{0}: {1} reps per set on each side, more than 15",
 "{0}一組 {1} 下，超過 15 下": "{0}: {1} reps per set, more than 15",
-"胸": "Chest",
 "髖關節": "Hip joints",
 "大腿": "Thighs",
 "腳踝": "Ankles",
@@ -8525,6 +8560,29 @@ ja: {
 "已經全部刪除": "すべて削除しました",
 "{at}：{1}": "{at}：{1}",
 "排課表之前要知道的事": "メニューを作る前に知っておくこと",
+"每日簡單操": "毎日のかんたん体操",
+"課表排的那天": "メニューがある日",
+"每日超慢跑": "毎日のスロージョギング",
+"原地踏步": "その場足踏み",
+"膝蓋抬到舒服的高度": "ひざは楽な高さまで上げる",
+"慢慢坐下，再站直": "ゆっくり座り、まっすぐ立つ",
+"牆壁伏地挺身": "壁腕立て伏せ",
+"胸": "胸",
+"身體保持一直線": "体をまっすぐに保つ",
+"提踵": "カーフレイズ",
+"手扶牆或椅背": "壁かいすの背に手を添える",
+"單腳站": "片足立ち",
+"{n} 個開著": "{n} 件オン",
+"定時提醒": "リマインダー",
+"加到主畫面才收得到通知": "通知を受け取るにはホーム画面に追加",
+"在 Safari 按「分享」": "Safari で「共有」をタップ",
+"選「加入主畫面」": "「ホーム画面に追加」を選ぶ",
+"從主畫面的 HomeGym 打開，登入後再開提醒": "ホーム画面の HomeGym から開き、ログインしてリマインダーをオンにする",
+"這台裝置收通知": "この端末で通知を受け取る",
+"怎麼開": "オンにする方法",
+"被瀏覽器擋住了": "ブラウザーでブロックされています",
+"這個瀏覽器沒有通知": "このブラウザーでは使えません",
+"傳一則試試": "テスト送信",
 "{n} 歲": "{n}歳",
 "還沒選": "未選択",
 "只有你": "あなただけ",
@@ -8996,7 +9054,6 @@ ja: {
 "加平衡動作": "バランスの動作を追加",
 "{0}一組每邊 {1} 下，超過 15 下": "{0}：1 セット左右それぞれ {1} 回、15 回を超えています",
 "{0}一組 {1} 下，超過 15 下": "{0}：1 セット {1} 回、15 回を超えています",
-"胸": "胸",
 "髖關節": "股関節",
 "大腿": "太もも",
 "腳踝": "足首",
@@ -11936,6 +11993,7 @@ async function cloudAuth(u) {
   await cloudSync();
   if (g !== cloudGen) return;
   tourAuto().catch(e => console.error(e));   // 第一次登入：新手導覽
+  remBoot().catch(e => console.error(e));   // 這台裝置有開通知的話，跟伺服器對一次
   aiReopen();
   if (!cloud.profiled && await cloudProfile()) cloudPaint();
 }
@@ -12267,7 +12325,7 @@ function cloudSignIn() {
   try { sessionStorage.setItem('hgBack', JSON.stringify({ h: location.hash, t: Date.now() })); } catch (e) { /* 記不了就靠雲端帶回來 */ }
   location.href = '/auth/google/start?back=' + encodeURIComponent(full.length <= 500 ? full : here);
 }
-const cloudSignOut = () => cloud.fb.signOut(cloud.auth).catch(e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); });
+const cloudSignOut = () => pushOff().catch(e => console.error(e)).then(() => cloud.fb.signOut(cloud.auth)).catch(e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); });
 /* 同步：先把雲端比較新的拿下來，再把這裡改過的傳上去。訓練進行中只傳不拿（拿下來會重畫畫面） */
 function cloudSync() { return cloud.busy || (cloud.busy = cloudSyncRun().finally(() => { cloud.busy = null; })); }
 async function cloudSyncRun() {
@@ -24244,6 +24302,158 @@ function undoToast(msg, onUndo, ms = 10000) {
    以前十三張卡片一路排下去，手機上有六個螢幕長：新手測試裡要找備份的 8 位都捲到一半就走了。
    現在每一格收成一行（圖案、名稱、現在的值），整頁一眼看得完；按了在原地打開，一次開一格。寬的畫面左邊是這張清單、右邊是那一格。
    setOpen 是打開的那一格（null：都收著，寬的畫面先放第一格）。換到別頁再回來會收起來；同一頁重畫、按瀏覽器的上一頁回來都照舊 */
+/* ---------- 定時提醒 ----------
+   網頁關著的時候沒辦法自己定時，時間到了由伺服器推過來（server/lib/remind.mjs，每分鐘看一次）；sw.js 收到就顯示，按了回到這裡。
+   三種：排了課表的日子、每日簡單操、每日超慢跑。提醒跟著帳號，收不收通知是每一台裝置自己的（瀏覽器給的推送網址，rem.sub）。
+   iPhone、iPad 要從主畫面的圖示打開才有通知（Safari 的分頁裡沒有 PushManager）。
+   每日簡單操是一份一般的課表（可以自己改動作）：打開提醒的時候建立，提醒記著是哪一份（ref）；不排在日期上，因為一天只排得下一份課表 */
+const PUSH_KEY = 'hg-push';   // 這台裝置是誰開的通知（uid）
+const pushCan = () => CLOUD_OK && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushAsHome = () => !pushCan() && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !navigator.standalone;
+let remRev = 0;   // 改過幾次：讀到一半的時候改了，讀回來的是舊的，不能蓋掉
+const remFresh = uid => ({ uid, key: '', items: {}, sub: null, at: 0 });
+let rem = remFresh(null);
+const DAILY_TITLE = $t('每日簡單操');
+const REM_KINDS = [['plan', $t('課表排的那天'), '18:30'], ['daily', DAILY_TITLE, '08:00'], ['jog', $t('每日超慢跑'), '20:30']];
+const dailyPlan = () => ({ schema: APP.schema, title: DAILY_TITLE, weekOf: ymd(mondayOf(new Date())), notes: '',
+  exercises: [
+    { id: 'daily-march', name: $t('原地踏步'), bodyParts: [$t('腿')], cues: [$t('膝蓋抬到舒服的高度')] },
+    { id: 'daily-sit-stand', name: $t('椅子坐站'), bodyParts: [$t('腿')], cues: [$t('慢慢坐下，再站直')] },
+    { id: 'daily-wall-push', name: $t('牆壁伏地挺身'), bodyParts: [$t('胸')], cues: [$t('身體保持一直線')] },
+    { id: 'daily-calf', name: $t('提踵'), bodyParts: [$t('小腿')], cues: [$t('手扶牆或椅背')] },
+    { id: 'daily-one-leg', name: $t('單腳站'), bodyParts: [$t('腿')], cues: [$t('手扶牆或椅背')] }],
+  sessions: [{ title: $t('訓練'), items: [
+    { exerciseId: 'daily-march', sets: 1, durationSec: 60, restSec: 15 }, { exerciseId: 'daily-sit-stand', sets: 1, reps: 10, restSec: 15 },
+    { exerciseId: 'daily-wall-push', sets: 1, reps: 10, restSec: 15 }, { exerciseId: 'daily-calf', sets: 1, reps: 15, restSec: 15 },
+    { exerciseId: 'daily-one-leg', sets: 2, durationSec: 30, restSec: 10 }] }] });
+/* 每日簡單操是哪一份課表：提醒記著的那一份，沒有就找同名的，再沒有就建立 */
+async function dailyRef() {
+  const was = S.plans.get((rem.items.daily || {}).ref) || [...S.plans.values()].find(p => p.title === DAILY_TITLE);
+  if (was) return was.id;
+  const v = validatePlan(dailyPlan());
+  if (v.errors.length) throw new Error(v.errors.join('\n'));
+  return (await commitPlanImport(v)).id;
+}
+const remItem = k => { const x = rem.items[k], d = REM_KINDS.find(r => r[0] === k); return { on: !!x && x.on && (k !== 'daily' || S.plans.has(x.ref)), time: x ? x.time : d[2], days: x && x.days ? x.days : '1234567', ref: x ? x.ref : '' }; };
+const remOn = () => !!rem.sub && Notification.permission === 'granted';
+const remVal = () => { if (cloud.state !== 'in' || !rem.at) return ''; const n = pushCan() && remOn() ? REM_KINDS.filter(r => remItem(r[0]).on).length : 0; return n ? $t('{n} 個開著', { n }) : $t('關'); };
+const pushReg = () => cloudWait(navigator.serviceWorker.ready);
+const remSend = items => { remRev++; return cloudWait(cloudApi('POST', '/api/remind', { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, items })); };
+async function remLoad() {
+  const uid = cloudMe(), rev = remRev; if (!uid || cloud.state !== 'in') return;
+  const j = await cloudWait(cloudApi('GET', '/api/remind'));
+  const sub = pushCan() ? await pushReg().then(r => r.pushManager.getSubscription()).catch(() => null) : null;
+  if (cloudMe() !== uid || rev !== remRev) return;
+  Object.assign(rem, { uid, key: j.key, items: j.items || {}, sub: sub && pushFor() === uid ? sub : null, at: Date.now() });
+}
+const pushFor = () => { try { return localStorage.getItem(PUSH_KEY); } catch (e) { return null; } };
+const pushMark = uid => { try { if (uid) localStorage.setItem(PUSH_KEY, uid); else localStorage.removeItem(PUSH_KEY); } catch (e) { /* 存不了就算了 */ } };
+const pushTell = sub => cloudWait(cloudApi('POST', '/api/remind/device', { sub: sub.toJSON(), lang: LANG }));
+async function pushSub() {
+  const reg = await pushReg(), key = Uint8Array.from(atob(rem.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const sub = await cloudWait(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  await pushTell(sub); pushMark(rem.uid); rem.sub = sub; remRev++;
+}
+/* 打開這台裝置的通知。要在按下去的那一下就問（iPhone 規定），所以問之前不能先等別的 */
+async function pushOn() {
+  if (await Notification.requestPermission() !== 'granted') return false;
+  await pushSub(); return true;
+}
+async function pushOff() {
+  const sub = rem.sub || (pushCan() && pushFor() ? await pushReg().then(r => r.pushManager.getSubscription()) : null);
+  rem.sub = null; pushMark(null); remRev++;
+  if (!sub) return;
+  await cloudWait(cloudApi('POST', '/api/remind/device/stop', { endpoint: sub.endpoint }), 4000).catch(e => console.error(e));
+  await sub.unsubscribe();
+}
+/* 每次登入好：這台裝置有開通知的話跟伺服器對一次（瀏覽器可能換了推送網址、語言改了；iPhone 換掉的時候不會通知網頁），人到了別的時區也跟著換。
+   是別人開的（同一台裝置換了帳號）就關掉，不要把上一個人的提醒送到這裡 */
+async function remBoot() {
+  if (rem.uid !== cloudMe()) rem = remFresh(cloudMe());
+  if (!pushCan() || !pushFor()) return;
+  if (pushFor() !== cloudMe()) { await pushOff(); return; }
+  if (Notification.permission !== 'granted') return;
+  await remLoad(); if (!rem.key) return;
+  if (rem.sub) await pushTell(rem.sub); else await pushSub();
+  const on = Object.fromEntries(Object.entries(rem.items).filter(([, x]) => x.on));
+  if (Object.keys(on).length) rem.items = (await remSend(on)).items;
+}
+function remindCard() {
+  const box = h('div', { class: 'rm' }), card = h('div', { class: 'card sec', id: 'remind-card' }, h('h2', null, $t('定時提醒')), box);
+  const seg = (name, on, fn, off) => { const s = segEq(Seg([[true, $t('開')], [false, $t('關')]], on, fn)); s.setAttribute('aria-label', name); if (off) for (const b of s.children) b.disabled = true; return s; };
+  const row = (name, ...ctl) => h('div', { class: 'rm-row' }, h('div', { class: 'label' }, name), ctl);
+  if (cloud.state !== 'in') { setKids(box, row(cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'), h('div', { class: 'rm-wide' }, cloud.state === 'loading' ? null : B('btn-line btn-sm', $t('用 Google 帳號登入'), cloudSignIn)))); return card; }
+  if (rem.uid !== cloudMe()) rem = remFresh(cloudMe());
+  let busy = false;
+  const val = () => { const v = $('#set-v-remind'); if (v) v.textContent = remVal(); };
+  const run = async fn => {   // 一次做一件：做完照伺服器回的重畫；沒成功就畫回原來的樣子
+    if (busy) return; busy = true;
+    try { await fn(); } catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); }
+    busy = false; paint(); val();
+  };
+  const save = (k, x) => run(async () => {
+    if (x.on && !remItem(k).on) {   // 打開提醒：這台裝置還沒開通知的話一起開
+      if (pushCan() && !remOn() && !await pushOn()) return;
+      if (k === 'daily') x.ref = await dailyRef();
+    }
+    rem.items = (await remSend({ [k]: { ...remItem(k), ...x } })).items;
+  });
+  /* 時間、星期：先改畫面，停手一下再存（連按好幾天只送一次）；時間用打的時候不重畫，不然打到一半游標就不見 */
+  const later = {};
+  const soft = (k, x, draw) => {
+    rem.items = { ...rem.items, [k]: { ...remItem(k), ...x } }; if (draw) paint();
+    clearTimeout(later[k]); remRev++;
+    later[k] = setTimeout(() => remSend({ [k]: remItem(k) }).catch(async e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); await remLoad().catch(() => {}); paint(); }), 300);
+  };
+  const device = on => run(async () => {
+    if (!on) { await pushOff(); return; }
+    if (await pushOn() && !Object.keys(rem.items).length) rem.items = (await remSend({ plan: { ...remItem('plan'), on: true } })).items;   // 第一次開：先開課表的提醒
+  });
+  const howHome = () => { const m = openModal({ title: $t('加到主畫面才收得到通知'),
+    body: h('ol', { class: 'rm-how' }, [$t('在 Safari 按「分享」'), $t('選「加入主畫面」'), $t('從主畫面的 HomeGym 打開，登入後再開提醒')].map(t => h('li', null, t))),
+    actions: [B('btn-primary btn-lg', $t('知道了'), () => m.close())] }); };
+  const timeOf = (k, name) => {
+    const x = remItem(k), t = h('span', { 'aria-hidden': 'true' }, x.time);
+    const inp = h('input', { type: 'time', value: x.time, 'aria-label': `${name} ${$t('時間')}`, onclick: () => { try { inp.showPicker(); } catch (e) { /* 沒有的話用打的 */ } }, oninput: () => { if (inp.value) t.textContent = inp.value; },
+      onchange: () => { if (inp.value) soft(k, { time: inp.value }); else { inp.value = remItem(k).time; t.textContent = inp.value; } } });
+    return h('label', { class: 'rm-time' }, t, inp);
+  };
+  const daysOf = (k, name) => {
+    const x = remItem(k), mon = mondayOf(new Date());
+    return h('div', { class: 'rm-days', role: 'group', 'aria-label': name }, [...'1234567'].map(n => { const on = x.days.includes(n), d = addDays(mon, n - 1);
+      return h('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': wdLong(d), onclick: () => {
+        const days = [...'1234567'].filter(m => (m === n ? !on : x.days.includes(m))).join('');
+        if (days) soft(k, { days }, true); } }, wdOf(d)); }));
+  };
+  function paint() {
+    const ready = !!rem.at, blocked = pushCan() && Notification.permission === 'denied', dev = $t('這台裝置收通知');
+    setKids(box,
+      pushAsHome() ? row(dev, h('div', { class: 'rm-wide' }, B('btn-line btn-sm', $t('怎麼開'), howHome)))
+        : !pushCan() || blocked ? row(dev, h('div', { class: 'rm-wide muted' }, blocked ? $t('被瀏覽器擋住了') : $t('這個瀏覽器沒有通知')))
+        : row(dev, seg(dev, remOn(), device, !ready)),
+      REM_KINDS.map(([k, name]) => { const x = remItem(k); const r = row(name, timeOf(k, name), seg(name, x.on, on => save(k, { on }), !ready)); if (k !== 'plan' && x.on) r.append(daysOf(k, name)); return r; }),
+      pushCan() && remOn() ? h('div', { class: 'rm-row' }, B('btn-line', $t('傳一則試試'), () => run(async () => {
+        const r = await cloudWait(cloudApi('POST', '/api/remind/test', { endpoint: rem.sub.endpoint }));
+        if (r.gone) { await pushOff(); throw new Error('gone'); }
+        if (!r.ok) throw new Error('push');
+      }))) : null);
+  }
+  paint();
+  if (Date.now() - rem.at > 30000) remLoad().then(() => { if (box.isConnected && !busy && !box.contains(document.activeElement)) { paint(); val(); } }).catch(e => console.error(e));
+  return card;
+}
+/* 按了通知：網頁本來就開著的話，sw.js 叫它換到那一頁。訓練、遊戲做到一半的不換 */
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const go = e.data && e.data.go;
+  if (typeof go !== 'string' || !go.startsWith('#/') || modalStack.length || /^#\/(train\/|live\/|game\/[a-z]+)/.test(location.hash)) return;
+  if (location.hash === go) refresh(); else { if (go === '#/') fromToday('home'); location.hash = go; }
+});
+/* 每日超慢跑的通知：遊戲頁，直接捲到超慢跑那一張 */
+function viewGameGo(root, id) {
+  history.replaceState(history.state, '', '#/game'); viewGame(root);
+  setTimeout(() => { const c = root.querySelector(`[data-game="${id}"]`); if (c) c.scrollIntoView({ block: 'center', behavior: 'instant' }); }, 60);
+}
+
 /* 左右兩欄放不放得下：內容區的寬跟字的大小一起算（字「大」的時候大約是視窗 1100 寬），字調到特大、視窗又窄的，先用一欄 */
 const setTwo = () => { const m = $('#main'), c = getComputedStyle(m); return m.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) >= 39 * parseFloat(getComputedStyle(document.documentElement).fontSize); };
 const SET_ROWS = [
@@ -24252,6 +24462,7 @@ const SET_ROWS = [
   ['acct', 'user', () => { const a = cloud.state === 'in' ? { email: cloud.user.email, name: cloud.member ? cloud.name : '' } : cloud.state === 'loading' ? cloud.seen : null; return cloud.state === 'fail' ? $t('連不上雲端') : a ? a.name || a.email : cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'); }],
   ['who', 'eye', () => whoSees().join($t('、')) || $t('只有你')],
   ['show', 'text', () => $t('字：{0}・提示音：{1}', { 0: { m: $t('標準'), xl: $t('特大') }[S.settings.fontScale] || $t('大'), 1: S.settings.sound ? $t('開') : $t('關') })],
+  ['remind', 'bell', () => remVal()],
   ['rec', 'camera', () => S.settings.recCountdown ? $t('倒數 {0} 秒・最長 {1} 分鐘', { 0: S.settings.recCountdown, 1: recMax() / 60 }) : $t('不倒數・最長 {0} 分鐘', { 0: recMax() / 60 })],
   ['form', 'star', () => formOn() ? $t('開') : $t('關')],
   ['ai', 'f_link', () => { const l = cloudLinksOf(), on = l ? AI_APPS.filter(a => l.grants.some(x => aiKindOf(x) === a.k)).map(a => a.name) : []; return on.join($t('、')) || (l && (l.grants.length || l.tokens.some(x => x.label !== STEPS_LABEL)) ? $t('已連接') : $t('還沒連接')); }],
@@ -24467,6 +24678,7 @@ function viewSettings(root) {
   }); });
   /* 帳號（這個網址後面有雲端的時候才有）。還在連線的時候先照上次登入的樣子畫（按鈕先不能按），連上之後下面的卡片才不會移位 */
   if (CLOUD_OK) {
+    if (cloud.state !== 'fail') cards.remind = remindCard();
     const live = cloud.state === 'in', acct = live ? { email: cloud.user.email, member: cloud.member, name: cloud.name } : cloud.state === 'loading' ? cloud.seen : null;
     const off = b => { b.disabled = !live && cloud.state === 'loading'; return b; };
     const nameIn = h('input', { class: 'input', type: 'text', maxlength: 20, value: acct ? acct.name : '', 'aria-label': $t('家人看到的名字'),
@@ -24567,6 +24779,7 @@ const ROUTES = [
   [/^#\/train\/([^/]+)$/, 'home', viewTrain, $t('訓練')],
   [/^#\/stats$/, 'stats', viewStats, $t('紀錄')],
   [/^#\/game$/, 'game', viewGame, $t('遊戲')],
+  [/^#\/game\/go\/([a-z]+)$/, 'game', viewGameGo, $t('遊戲')],
   [/^#\/game\/([a-z]+)(?:\/([a-z]+))?$/, 'game', viewGamePlay, $t('遊戲')],
   [SOCIAL_RE, 'social', viewSocial, $t('社群')],
   [/^#\/family\/join\/([A-Za-z0-9_-]{1,64})$/, 'social', viewSocial, $t('社群')],

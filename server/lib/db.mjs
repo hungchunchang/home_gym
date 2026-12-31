@@ -3,6 +3,9 @@
 // 免費方案一個請求最多 50 次查詢（batch 裡的每一句都算），所以每個請求用到的句數要少，而且不能隨資料筆數變多。
 
 import { SCHEMA } from './schema.mjs';
+import { REMIND_SCHEMA } from './remind-schema.mjs';
+
+const TABLES = [...SCHEMA, ...REMIND_SCHEMA];
 
 const noTable = e => /no such table/i.test(String((e && e.message) || e));
 const prep = (db, sql, args) => (args.length ? db.prepare(sql).bind(...args) : db.prepare(sql));
@@ -10,7 +13,7 @@ async function run(db, fn) {
   try { return await fn(); }
   catch (e) {
     if (!noTable(e)) throw e;
-    await db.batch(SCHEMA.map(s => db.prepare(s)));
+    await db.batch(TABLES.map(s => db.prepare(s)));
     return fn();
   }
 }
@@ -24,4 +27,4 @@ export async function batch(db, list) {
   return (await run(db, () => db.batch(list.map(([sql, ...args]) => prep(db, sql, args))))).map(r => r.results || []);
 }
 /** 自己把資料表建好（平常用不到：第一次用到的時候會自己建） */
-export const createTables = db => db.batch(SCHEMA.map(s => db.prepare(s)));
+export const createTables = db => db.batch(TABLES.map(s => db.prepare(s)));

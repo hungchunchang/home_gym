@@ -18,6 +18,7 @@ const SUITES = [
   { name: 'cli', file: 'cli.js', what: '指令列工具（cli/home-gym.mjs）' },
   { name: 'strava', file: 'strava.mjs', what: '連結 Strava（假的 Strava）' },
   { name: 'steps', file: 'steps.mjs', what: '每天的步數（iPhone 捷徑送來的）' },
+  { name: 'remind', file: 'remind.mjs', what: '定時提醒（假的推送服務）' },
   { name: 'connect', file: 'connect.js', what: 'AI 連接器（OAuth、/mcp、每個工具）' },
   { name: 'workerd', file: 'workerd.js', what: '連接器在 workerd 裡（空的資料庫）' },
   { name: 'workerd-migrate', file: 'workerd.js', args: ['--migrate'], what: '連接器在 workerd 裡（先套 migrations）' },

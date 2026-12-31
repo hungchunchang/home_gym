@@ -16,6 +16,7 @@
 
 import { route } from './lib/api.mjs';
 import { connectRoute } from './lib/connect.mjs';
+import { runReminders } from './lib/remind.mjs';
 
 /* 連接器平台（Meta 的 Muse）要確認這個網站是我們的：/.well-known/muse-challenge/<代碼> 要回「muse-challenge=<代碼>」純文字、200、不轉址、不用登入。
    代碼放在 wrangler.toml 的 MUSE_CHALLENGE（逗號分開可以放好幾個）。不在清單上的代碼一律 404，別人不能拿這個網站去驗證他自己的連接器 */
@@ -33,4 +34,6 @@ export default {
   async fetch(request, env, ctx) {
     return museChallenge(request, env) || (await connectRoute(request, env, ctx)) || (await route(request, env, ctx)) || env.ASSETS.fetch(request);
   },
+  /* 每分鐘一次（wrangler.toml 的 triggers）：時間到了的提醒推給手機和電腦（server/lib/remind.mjs） */
+  async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env)); },
 };
