@@ -35,10 +35,10 @@ const HELP = () => {
 (async () => {
   const be = await backend(PORT);
   const net = { bad: 0 };   // bad：接下來幾次拿 rcv2 的檔案回 503
-  const hook = async req => { if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
+  const hook = async (req, body) => { if (net.put && req.method === 'PUT' && req.url.startsWith('/api/coachv/')) return { status: 507, body: {} }; if (net.list > 0 && /\/videos\b/.test(String(body || '')) && req.url.startsWith('/api/read')) { net.list--; return { status: 503, body: {} }; } if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
   const srv = [await front(SITE, be.url, hook), await front(SITE, be.url), await front(SITE, be.url)];
   const C = await open(srv[0].url + '/', 'rcC', { plans: 0, w: 1280, h: 900 });   // 王教練
-  const S = await open(srv[1].url + '/', 'rcS', { plans: 0, w: 1280, h: 900 });   // 學生阿寶
+  const S = await open(srv[1].url + '/', 'rcS', { plans: 0, w: 390, h: 844 });   // 學生阿寶
   const F = await open(srv[2].url + '/', 'rcF', { plans: 0, w: 1280, h: 900 });   // 阿寶的家人
   for (const p of [C, S, F]) { await p.ev(HELP); await p.ev(() => __settle()); }
   await C.ev(() => __signIn('c1', 'coach@example.com', '王教練'));
@@ -102,9 +102,87 @@ const HELP = () => {
     __t.modal().querySelector('.rl-frame video').click(); await __t.frames(2); return { st, back: !__t.modal().querySelector('.rl-frame video') }; });
   check('W6 tapping the small picture plays the selected seconds there; tapping again stops', r.st > 0 && r.back, r);
   await C.shot(`${OUT}/picker.png`);
+
+  // ---------- iPhone：沒叫過 play() 的影片不讀畫面（等不到 loadeddata）；低耗電模式還要在按下去的那一刻叫過才給放 ----------
+  const phone = low => C.ev(async low => {
+    if (__t.modal()) __t.modal().querySelector('.modal-x').click(); await __t.frames(2); if (typeof reelPool !== "undefined") reelPool.length = 0; wholeClear();
+    const P = HTMLMediaElement.prototype, add = P.addEventListener, play = P.play, ok = window.__ok = new WeakSet(); let gest = false; window.__no = 0;
+    const od = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onloadeddata'); window.__undo = () => { P.addEventListener = add; P.play = play; delete P.onloadeddata; };
+    Object.defineProperty(P, 'onloadeddata', { configurable: true, get: od.get, set(fn) { od.set.call(this, fn && function (e) { if (ok.has(this)) fn.call(this, e); }); } });
+    P.addEventListener = function (ev, fn, o) { return add.call(this, ev, ev === 'loadeddata' ? e => { if (ok.has(this)) fn(e); } : fn, o); };
+    P.play = function () { if (low === 'never' || (low && !gest && !ok.has(this))) { window.__no++; return Promise.reject(new DOMException('no', 'NotAllowedError')); } ok.add(this); return play.call(this); };
+    const press = async (text, root) => { const b = __t.find(text, root); gest = true; b.click(); gest = false; };
+    await press('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 25000);
+    const strips = __t.modal().querySelectorAll('.rl-strip img').length, bad = [...__t.modal().querySelectorAll('.vp-load')].map(x => x.textContent);
+    await press('做成影片', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000);
+    const v = __t.modal() && __t.modal().querySelector('.rl-done video'), out = { strips, bad, shots: __t.modal() ? __t.modal().querySelectorAll('.rl-done button').length : 0, no: window.__no };
+    window.__undo();
+    if (v) {   // 做出來的第一段有在動：方塊的位置不一樣
+      const p = document.createElement('video'); p.muted = true; p.src = v.src; await new Promise(r => { p.onloadeddata = r; }); const c = document.createElement('canvas'); c.width = 72; c.height = 128; const g = c.getContext('2d', { willReadFrequently: true });
+      const at = async t => { p.currentTime = t; await new Promise(r => { p.onseeked = r; }); g.drawImage(p, 0, 0, 72, 128); return [...g.getImageData(0, 30, 72, 60).data]; };
+      const a = await at(3.2), b = await at(4); out.diff = a.filter((x, i) => Math.abs(x - b[i]) > 60).length;
+    }
+    return out;
+  }, low);
+  for (const [n, low, what] of [['W8', false, 'on a phone that reads nothing before play()'], ['W9', true, 'in Low Power Mode (play() only when a finger is down)'], ['W10', 'never', 'where play() is never allowed (it steps through the frames)']]) {
+    r = await phone(low);
+    check(`${n} ${what}: both clips load, the video has both and they move`, r.strips >= 20 && !r.bad.length && r.shots === 4 && r.diff > 50, r);
+  }
+  /* 影片清單沒讀到（12-31 奶奶的當日影片：十個動作全是藍底和字）：不能當成沒有錄 */
+  const rowsOf = () => C.ev(() => [...__t.modal().querySelectorAll('.rl-row')].map(x => ({ pic: x.classList.contains('pic'), on: x.querySelector('input[type=checkbox]').checked, note: (x.querySelector('.rl-wait') || {}).textContent || null })));
+  const shut = () => C.ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
+  await shut(); net.list = 2;
+  r = await C.ev(async (u, d) => { cloud.cache.delete(u); await openPerson(u); await __day(u, d); const none = cloud.cache.get(u).videos === null;
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.find('再試一次', __t.modal()), 15000); const m = __t.modal();
+    return { none, rows: m.querySelectorAll('.rl-row').length, text: m.querySelector('.vp-load').textContent, make: !!__t.find('做成影片', m) }; }, uidS, DAY);
+  check('W11 the list of videos cannot be read: it says so and does not offer a video of text cards', r.none && r.rows === 0 && !r.make && r.text.includes('讀不到影片清單'), r);
+  await C.ev(async () => { await __t.click('再試一次', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 30000); });
+  r = await rowsOf();
+  check('W12 trying again reads the list: both clips are in', r.length === 3 && r.filter(x => !x.pic && x.on).length === 2, r);
+  await shut();
+  await C.ev(async u => { const real = stuVideos; stuVideos = async () => { const m = new Map(); m.wait = new Set(); return m; }; cloud.cache.get(u).videos = null;
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 3, 15000); stuVideos = real; await __t.frames(2); }, uidS);
+  r = await rowsOf();
+  check('W13 recorded but the files are gone: the row says so and is left out', r.length === 3 && r.filter(x => x.note === '有錄影，但找不到影片檔' && !x.on).length === 2 && r.some(x => !x.note), r);
+  await shut();
+  /* 每一步都可能失敗：都要寫出來、可以再試，不能少一段卻不說，也不能當成做好了 */
+  await C.ev(() => { cloud.cache.get(statsState.who).videos = null; window.__pick = async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.click('做成阿寶的當日影片'); };
+    window.__ready = () => __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 30000);
+    window.__done = () => __t.until(() => __t.modal() && (__t.modal().querySelector('.rl-done video') || __t.modal().querySelector('.rl-note')), 60000);
+    window.__say = () => { const m = __t.modal(); return { done: !!m.querySelector('.rl-done video'), note: [...m.querySelectorAll('.rl-note')].map(x => x.textContent), btn: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) }; }; });
+  net.bad = 2;
+  r = await C.ev(async () => { wholeClear(); await __pick(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-strip .vp-load button') && __t.modal().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    await __t.click('做成影片', __t.modal()); await __t.frames(3); const out = { still: !!__t.modal().querySelector('.rl-row'), toast: __t.lastToast() }; await __t.click('再試一次', __t.modal()); await __ready(); return out; });
+  check('W14 a ticked clip that did not load is named; the video is not made without it', r.still && /坐姿划船/.test(r.toast), r);
+  r = await C.ev(async () => { const real = reelVideo, u = __t.modal(); let n = 0; const row = wholes.get([...wholes.keys()].find(k => k.endsWith('rcv2'))).src;
+    reelVideo = async (url, at) => url === row ? (n++, null) : real(url, at); await __t.click('做成影片', u); await __done(); reelVideo = real; return { n, ...__say() }; });
+  check('W15 a clip that will not open while making is tried twice, then named on the finished screen', r.done && r.n === 2 && r.note.length === 1 && /坐姿划船/.test(r.note[0]), r);
+  r = await C.ev(async () => { await __pick(); await __ready(); const real = reelVideo; reelVideo = async () => null; await __t.click('做成影片', __t.modal()); await __done(); reelVideo = real; const a = __say(); await __t.click('再試一次', __t.modal()); await __ready(); return { ...a, rows: __t.modal().querySelectorAll('.rl-row').length }; });
+  check('W16 no clip opens: no video, the reason stays on the screen, trying again goes back to the picker', !r.done && /影片沒有做成功/.test(r.note[0]) && r.rows === 3, r);
+  r = await C.ev(async () => { await __t.click('做成影片', __t.modal()); await __t.until(() => /[1-9]/.test((__t.modal().querySelector('.rl-pct') || {}).textContent || ''), 20000);
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; await __done(); return __say(); });
+  check('W17 leaving the screen while it is made: says so instead of keeping a broken video', !r.done && /離開了這個畫面/.test(r.note[0]) && r.btn.includes('再試一次'), r);
+  r = await C.ev(async () => { await __t.click('再試一次', __t.modal()); await __ready(); const st = MediaRecorder.prototype.start; MediaRecorder.prototype.start = function (...a) { st.apply(this, a); setTimeout(() => this.stop(), 700); };
+    await __t.click('做成影片', __t.modal()); await __done(); MediaRecorder.prototype.start = st; return __say(); });
+  check('W18 the recorder stops by itself: says so', !r.done && /沒有錄出影片/.test(r.note[0]), r);
+  net.put = true;
+  r = await C.ev(async () => { await __t.click('再試一次', __t.modal()); await __ready(); await __t.click('做成影片', __t.modal()); await __done(); await __t.click('傳給阿寶', __t.modal()); await __t.until(() => __t.modal().querySelector('.rl-note'), 15000); const b = __t.find('傳給阿寶', __t.modal()); return { ...__say(), can: b && !b.disabled }; });
+  net.put = false;
+  check('W19 sending fails: the reason stays, the video is still there, it can be sent again', r.done && /沒有傳出去/.test(r.note[0]) && r.can, r);
+  await C.shot(`${OUT}/send-fail.png`); await shut();
+  r = await S.ev(async d => { await __sync(); await __day(null, d); const real = addVideo; await __t.click('做成當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    for (const x of __t.modal().querySelectorAll('.rl-row')) if (!x.querySelector('.rl-strip img')) { const c = x.querySelector('input[type=checkbox]'); if (c.checked) c.click(); }
+    addVideo = async () => { throw new DOMException('full', 'QuotaExceededError'); }; await __t.click('做成影片', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000); addVideo = real;
+    return [...__t.modal().querySelectorAll('.rl-note')].map(x => x.textContent); }, DAY);
+  check('W20 there is no room to keep it: the finished screen says it is not kept', r.length === 1 && /沒有留在紀錄裡/.test(r[0]), r);
+  await S.shot(`${OUT}/not-kept-390.png`);
+  await S.ev(async d => { while (modalStack.length) modalStack[modalStack.length - 1].close(); S.videos.get('rcv1').cloud = false; cloudVid.bad.set('rcv1', { n: 1, at: Date.now() + 6e5 }); await __day(null, d); document.querySelector('.rl-up').scrollIntoView({ block: 'center' }); }, DAY); await S.shot(`${OUT}/stuck-390.png`);
+  r = await S.ev(async d => { const v = S.videos.get('rcv1'); v.cloud = false; cloudVid.bad.set('rcv1', { n: 1, at: Date.now() + 6e5 }); await __day(null, d);
+    const el = document.querySelector('.rl-up'), a = { hid: el.hidden, t: el.textContent }; let ran = 0; const real = cloudVideos; cloudVideos = () => { ran++; }; __t.find('再試一次', el).click(); cloudVideos = real; v.cloud = true; reelPaint(); return { ...a, ran, bad: cloudVid.bad.size, after: el.hidden }; }, DAY);
+  check('W21 a clip of that day that will not upload is shown on the day, with a way to try again', !r.hid && /還有 1 段沒上傳/.test(r.t) && r.ran === 1 && !r.bad && r.after, r);
   r = await C.ev(() => { wholeClear(); return wholes.size; });
   check('W7 changing accounts keeps none of the clips', r === 0, r);
-  const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404|503/i.test(e));
+  const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404|503|507|影片載入失敗|離開了這個畫面|沒有錄出影片|雲端的影片空間滿了|QuotaExceeded|DOMException: full/i.test(e));
   check('Z no unexpected errors in any page', errs.length === 0, errs);
   console.log(`\n${pass}/${pass + fail} checks passed`);
   for (const p of [C, S, F]) await p.close(); for (const s of srv) await s.close(); await be.close();
