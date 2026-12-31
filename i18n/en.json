@@ -2734,7 +2734,6 @@
  "難一點": "Harder",
  "每日簡單操": "Daily easy moves",
  "課表排的那天": "Planned workout days",
- "每日超慢跑": "Daily slow jog",
  "原地踏步": "March in place",
  "膝蓋抬到舒服的高度": "Lift your knees to a comfortable height",
  "慢慢坐下，再站直": "Sit down slowly, then stand up tall",
@@ -2848,5 +2847,12 @@
  "看更早的": "See earlier",
  "幫你加油": "cheered you on",
  "動態": "Feed",
- "不是影片檔": "Not a video file"
+ "不是影片檔": "Not a video file",
+ "幾點提醒我": "Remind me at",
+ "選時間": "Choose a time",
+ "名字存好了：{name}": "Name saved: {name}",
+ "簡單操": "Easy moves",
+ "送出了，幾秒內會跳出通知": "Sent. The notification will appear in a few seconds",
+ "衣服": "Clothes",
+ "五個動作，大約 5 分鐘": "Five moves, about 5 minutes"
 }
