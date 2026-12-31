@@ -5,12 +5,20 @@ import { fileURLToPath } from 'node:url';
 import { PARTS, levelsOf, scoreOf, strength, muscle, grown, kept } from '../../person/strength.mjs';
 import { figure, sitting, standing, room } from '../../person/draw.mjs';
 import { GENERAL } from '../../standards/poses.mjs';
+import { readFileSync } from 'node:fs';
+import { TEXT } from '../../person/boot.mjs';
 
 const info = { bench: { group: 'bench', name: '槓鈴臥推', lift: 'bench', parts: [['chest', 1], ['arm', .5]] }, row: { group: 'row', name: '划船', parts: [['back', 1]] }, push: { group: 'push', name: '伏地挺身', parts: [['chest', 1]] } };
 const log = (date, id, reps, weightKg = 0, more = {}) => ({ date, status: 'done', items: [{ id, sets: [{ reps, weightKg }] }], ...more });
 const run = (logs, o = {}) => strength({ logs, infoOf: it => info[it.id], sex: 'f', birth: 1991, kgAt: () => 60, ...o });
 
 test('人物：網頁裡的 PERSON 跟 person/ 一樣（改完要跑 node person/embed.mjs）', () => { execFileSync(process.execPath, [fileURLToPath(new URL('../../person/embed.mjs', import.meta.url)), '--check']); });
+
+test('載入畫面：網頁裡的跟 person/boot.mjs 一樣（改完要跑 node person/boot.mjs），估的字數跟網頁差不多', () => {
+  execFileSync(process.execPath, [fileURLToPath(new URL('../../person/boot.mjs', import.meta.url)), '--check']);
+  const html = readFileSync(new URL('../../運動筆記.html', import.meta.url), 'utf8'), n = [...html.slice(html.indexOf('動作庫.js"></script>')).matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].reduce((a, m) => a + m[1].length, 0);
+  assert.ok(Math.abs(n / TEXT - 1) < .15, `網頁現在有 ${n} 個字，person/boot.mjs 的 TEXT 寫 ${TEXT}：改成差不多的再跑一次`);
+});
 
 test('力量五級：每個年齡、性別、動作的界線都一級比一級高', () => {
   for (const lift of ['bench', 'legpress', 'squat', 'deadlift']) for (const sex of ['f', 'm']) for (let age = 10; age <= 100; age++) {
