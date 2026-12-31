@@ -28,13 +28,25 @@ const J = JSON.stringify;
     return { a: a.slice(0, 5), b: b.slice(0, 5), c: c.slice(0, 5), d: d.slice(0, 5), bal: [b0, b1, b2], blue: [f1 !== f0 && f1.split('#2f62cf').length > f0.split('#2f62cf').length, f2 !== f0], kv: await DB.get('kv', 'shop'), over: document.documentElement.scrollWidth > innerWidth,
       h2: [...document.querySelectorAll('.shop h2')].map(x => x.textContent), n: document.querySelectorAll('.shop-it').length }; });
   check('S4 商店：用著的寫「用著」；買了扣美幣、馬上換上（房間裡的人物跟著換）；剩下的不夠的按不了；可以換回原本的；手機上不會往右超出去',
-    J(r.h2) === J(['服裝', '傢俱', '寵物']) && r.n === 24 && r.a[0][1] === 'on' && r.a[1][1] === '60' && J(r.bal) === J(['125', '65', '65']) && r.b[1][1] === 'on' && r.b[0][1] === '換這個' && r.c[4][1] === 'no' && r.d[0][1] === 'on' && r.d[1][1] === '換這個'
+    J(r.h2) === J(['服裝', '傢俱', '寵物', '蛋裡的寵物']) && r.n === 39 && r.a[0][1] === 'on' && r.a[1][1] === '60' && J(r.bal) === J(['125', '65', '65']) && r.b[1][1] === 'on' && r.b[0][1] === '換這個' && r.c[4][1] === 'no' && r.d[0][1] === 'on' && r.d[1][1] === '換這個'
     && r.blue[0] && !r.blue[1] && J(r.kv.own) === J(['shirt-blue']) && !r.kv.use.shirt && !r.over, r);
   r = await ev(async () => { __it('綠地墊').querySelector('.btn').click(); await __t.sleep(200); await __t.go('#/', 500);
     const c = document.querySelector('.coin-chip'), st = c.getBoundingClientRect(), hr = document.querySelector('.hroom').getBoundingClientRect();
     return { rug: document.querySelector('.hroom svg ellipse').getAttribute('fill'), n: c.textContent, inRoom: st.left >= hr.left && st.bottom <= hr.bottom + 1 && st.top >= hr.top, st: [st.left, st.top, st.bottom], hr: [hr.left, hr.top, hr.bottom],
       own: shopOf({ v: 1, earned: 5, own: ['nope', 'rug-green', 'rug-green'], use: { rug: 'rug-green', shirt: 'rug-green', hat: 'x' } }) }; });
-  check('S5 傢俱出現在首頁的房間裡（綠地墊），剩下的美幣在房間裡面；存的資料裡不認得的東西會被清掉', r.rug === '#5fa06a' && r.n === '15' && r.inRoom && J(r.own.own) === J(['rug-green']) && J(r.own.use) === J({ rug: 'rug-green' }), r);
+  check('S5 傢俱出現在首頁的房間裡（綠地墊），剩下的美幣在房間裡面；存的資料裡不認得的東西留著（別台裝置比較新，丟掉會把它從雲端洗掉），只是用不了、不算錢', r.rug === '#5fa06a' && r.n === '15' && r.inRoom && J(r.own.own) === J(['nope', 'rug-green']) && J(r.own.use) === J({ rug: 'rug-green' }), r);
+  r = await ev(async () => { S.shop = shopOf({ v: 1, earned: 130, last: null, own: [], use: {} }); S.pets = petsOf({ v: 1, list: [{ id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: ymd() }, { id: 'p2', kind: 'cat', coat: 'calico', name: '小花', at: ymd() }], with: 'p1', egg: null });
+    await __t.go('#/shop', 500); const tab = document.querySelector('#tabs .tab.on'), zoo = () => [...document.querySelectorAll('.shop-pet')].map(c => [c.querySelector('strong').textContent, c.querySelector('.badge').textContent, !!c.querySelector('svg path')]);
+    const z = zoo(), egg0 = __it('寵物蛋').querySelector('.btn'), e0 = egg0 && [egg0.textContent, egg0.disabled]; egg0.click(); await __t.sleep(200);
+    const e1 = __it('寵物蛋').textContent, bal = document.querySelector('.shop-bal b').textContent, egg = S.pets.egg, spent = S.shop.spent;
+    S.shop = shopOf({ ...S.shop, earned: 500 }); S.pets = petsOf({ ...S.pets, egg: null }); await __t.go('#/pets', 300); const tab2 = document.querySelector('#tabs .tab.on').dataset.tab; await __t.go('#/shop', 400); S.shop = shopOf({ ...S.shop, earned: S.shop.spent + 100 }); await __t.go('#/', 300); await __t.go('#/shop', 400);
+    return { tab: tab && tab.dataset.tab, lbl: tab && tab.textContent, tab2, n: z.length, have: z.filter(x => x[1] === '有了').map(x => x[0]), none: z.filter(x => x[1] === '還沒有').length, pics: z.every(x => x[2]), e0, e1, bal, egg: !!(egg && PET_ZH[egg.kind][egg.coat]), spent, poor: __it('寵物蛋').querySelector('.btn').disabled, over: document.documentElement.scrollWidth > innerWidth }; });
+  check('S6 選單有「商店」；商店裡看得到全部 14 種寵物，有的寫「有了」、其他寫「還沒有」；寵物蛋 120 美幣，買了變成「孵蛋中」（一次一顆），美幣不夠按不了；寵物頁也算在「商店」這一格',
+    r.tab === 'shop' && r.lbl === '商店' && r.tab2 === 'shop' && r.n === 14 && J(r.have) === J(['三花貓']) && r.none === 13 && r.pics && J(r.e0) === J(['120', false]) && r.e1 === '寵物蛋孵蛋中' && r.bal === '10' && r.egg && r.spent === 120 && r.poor && !r.over, r);
+  r = await ev(async () => { const a = shopMerge({ v: 1, earned: 20, last: '2026-12-30', own: ['rug-green'], use: { rug: 'rug-green' }, food: 2, spent: 15 }, { v: 1, earned: 120, last: '2026-12-31', own: ['shirt-blue'], use: { shirt: 'shirt-blue' }, food: 9, spent: 0 });
+    return { a, g: giftMerge({ v: 1, got: [] }, { v: 1, got: ['starter', 'x'] }), g0: giftOf(null) }; });
+  check('S7 兩台裝置各存一份：買過的東西合起來、賺的和花的取多的、飼料和現在用的照要留的那一份；禮包領過就是領過',
+    r.a.earned === 120 && r.a.spent === 15 && r.a.last === '2026-12-31' && J(r.a.own) === J(['rug-green', 'shirt-blue']) && J(r.a.use) === J({ rug: 'rug-green' }) && r.a.food === 2 && J(r.g.got) === J(['starter']) && J(r.g0.got) === J([]), r);
   check('E1 網頁沒有錯誤', !P.errs.length, P.errs);
   console.log(`\n${pass}/${pass + fail} checks passed`); await P.close(); await web.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e.stack || e); process.exit(2); });

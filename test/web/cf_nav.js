@@ -153,7 +153,7 @@ const same = (name, n, extra = true) => {
 /* 側欄的寬高、位置都量完之後，換頁前後：側欄收起來的時候，每一個分頁是一顆圖示（名字只給讀螢幕的人），在同一條中線上 */
 const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
   return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
-const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '社群', '說明', '設定'];
+const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '商店', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '商店', '社群', '說明', '設定']   // 12-31 多了「商店」（名稱照舊，數目是八個、九個）;
 const WAY3 = ['請自己電腦上的 AI 排=自己電腦上的 AI'], WAY_B = '先試一個動作=呼吸 1 分鐘';
 const WAY3C = WAY3, TOP3 = ['貼上我的課表', '請 AI 排', '自己加動作'];   // 最上面三個一樣大的按鈕
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
@@ -166,7 +166,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const NF = await open(path.join(SITE_DIR, '運動筆記.html'), 'navNF', { pre: PRE });
   await NF.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await NF.ev(NAVHELP);
   let n = await NF.ev(() => __nav());
-  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,social,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
+  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,shop,social,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
   let info = pinned('F1 file, 1728×1000', n);
   check('F1b at 1728×1000 there is real empty space between "紀錄" and "說明" (the two are pushed down, not just reordered)', info.free > 200, info);
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F2 file, 1280×800', n);
@@ -174,6 +174,15 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   same('F3 file, 390×844: one row at the top (☰, the page name, nothing else here: no account on a plain file), 52px instead of the old 185px; the tabs wait in the closed menu, "說明" and "設定" last', n, n.bar[3] === 52 && n.titleText === '訓練計劃' && eq(n.shown.slice(-2), ['說明', '設定']) && !n.acctM && n.back === '');
   const pull = await NF.ev(() => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorY, body: getComputedStyle(document.body).overscrollBehaviorY, pos: getComputedStyle(document.querySelector('#topbar')).position }));
   check('F3a 390: pulling down at the top of the page does not drag the bar down with it (no overscroll on the page itself: it has to be on html, not body)', eq(pull, { html: 'none', body: 'auto', pos: 'sticky' }), pull);
+  // 手機上畫面固定大小：viewport 鎖住、觸控的裝置只能捲不能縮放、iPhone 的兩指手勢擋掉；沒有觸控的電腦不受影響
+  const zoom = () => NF.ev(() => { const e = new Event('gesturestart', { bubbles: true, cancelable: true }); document.querySelector('#main').dispatchEvent(e);
+    return { ta: getComputedStyle(document.documentElement).touchAction, blocked: e.defaultPrevented, vp: document.querySelector('meta[name=viewport]').content }; });
+  const zPc = await zoom();
+  await NF.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await NF.send('Emulation.setEmulatedMedia', { features: [{ name: 'pointer', value: 'coarse' }] });
+  const zPh = await zoom();
+  await NF.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await NF.send('Emulation.setEmulatedMedia', { features: [] });
+  check('F3z on a phone the page keeps its size: viewport locked at 1, touch only scrolls (no pinch, no double-tap zoom), the iPhone pinch gesture is stopped; a computer without touch is left alone',
+    /maximum-scale=1\b/.test(zPh.vp) && /user-scalable=no/.test(zPh.vp) && zPh.ta === 'pan-x pan-y' && zPh.blocked && zPc.ta === 'auto' && !zPc.blocked, { zPc, zPh });
   await NF.size(899, 800); n = await NF.ev(() => __nav());
   same('F3b file, 899 wide (just under the sidebar width): still the bar at the top', n, n.fs === '19px');
   await NF.size(900, 800); n = await NF.ev(() => __nav()); pinned('F3c file, 900×800 (narrowest sidebar)', n);
@@ -210,7 +219,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   await key(NF, 'Escape', 27); await NF.ev(() => __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15));
   const kShut = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded'), open: document.body.classList.contains('menu-open') }));
   check('F6c keyboard at 390: Enter on ☰ opens the menu with the focus on the page you are on; Tab runs down the tabs in order and stays in the menu; Esc shuts it and puts the focus back on ☰',
-    kOpen.exp === 'true' && kOpen.act && kOpen.act.tab === 'home' && kOpen.act.inDrawer && seq.length === 10 && eq(seq.slice(0, 6).map(a => a.text), SIX.slice(1)) && seq.slice(0, 6).every((a, i) => i === 0 || a.top > seq[i - 1].top) && kShut.exp === 'false' && !kShut.open && kShut.act && kShut.act.id === 'menu-btn', { kOpen, seq: seq.map(a => a.text + '@' + a.top), kShut });
+    kOpen.exp === 'true' && kOpen.act && kOpen.act.tab === 'home' && kOpen.act.inDrawer && seq.length === 10 && eq(seq.slice(0, 7).map(a => a.text), SIX.slice(1)) && seq.slice(0, 7).every((a, i) => i === 0 || a.top > seq[i - 1].top) && kShut.exp === 'false' && !kShut.open && kShut.act && kShut.act.id === 'menu-btn', { kOpen, seq: seq.map(a => a.text + '@' + a.top), kShut });
   // 設定頁：收起一格，那一行留在原地（整頁變短也不會跳），捲回去以後不留空白
   const setHold = await NF.ev(async () => {
     const top = b => Math.round(b.getBoundingClientRect().top), q = k => document.querySelector(`#main [data-set="${k}"] .set-h`), doc = () => document.documentElement.scrollHeight, out = { rows: [] };

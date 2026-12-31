@@ -29,6 +29,7 @@ export const OWN = ['videos', 'own', 'owngone'];
  *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
  *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
  *   shop：美幣和商店（網頁的 shopOf）：d 只能是 { v: 1, earned（拿到過的美幣，整數）, last（最後一次拿到的日子或 null）, own（買過的東西的 id）, use（{ 位置: 買過的 id }）}
+ *   gift：領過哪些禮包（網頁的 giftOf）：d 只能是 { v: 1, got }，got 是 GIFTS 裡的名稱、不重複
  *   pets：寵物（網頁的 petsOf）：d 只能是 { v: 1, list, with, egg }，list 最多 PETS_MAX 隻 { id, kind, coat, name（1–12 個字）, at, born? }，with 是 list 裡的一隻或 null，egg 是 { kind, coat, at } 或 null
  *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
  *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
@@ -36,6 +37,7 @@ export const OWN = ['videos', 'own', 'owngone'];
 export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol', 'mob'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
+export const GIFTS = ['starter'];   // 跟 運動筆記.html 的 GIFTS 一樣
 export const FOOD_TOP = 999, COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
 export const PETS_MAX = 50, PET_COATS = { cat: ['calico', 'orange', 'gray', 'black', 'white'], dog: ['tan', 'white', 'brown', 'formosan'], bird: ['bulbul'], cow: ['holstein'], rabbit: ['white', 'gray', 'brown'] };   // 跟 運動筆記.html 的 PETS_MAX、PET_ZH 一樣
 export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
@@ -72,6 +74,7 @@ function ownShape(k, neu) {
     && (d.food === undefined || (Number.isInteger(d.food) && d.food >= 0 && d.food <= FOOD_TOP && Number.isInteger(d.spent) && d.spent >= 0 && d.spent <= COIN_TOP)) && Number.isInteger(d.earned) && d.earned >= 0 && d.earned <= COIN_TOP
     && (d.last === null || (typeof d.last === 'string' && YMD.test(d.last))) && Array.isArray(d.own) && d.own.length <= SHOP_MAX && d.own.every(x => typeof x === 'string' && SHOP_ID.test(x))
     && new Set(d.own).size === d.own.length && isMap(d.use) && Object.entries(d.use).every(([f, x]) => SHOP_SLOTS.includes(f) && d.own.includes(x));   // 美幣和商店：{ v: 1, earned, last, own, use }
+  if (k.id === 'gift') return Object.keys(d).sort().join(',') === 'got,v' && d.v === 1 && Array.isArray(d.got) && d.got.every(x => GIFTS.includes(x)) && new Set(d.got).size === d.got.length;   // 領過哪些禮包：{ v: 1, got: ['starter'] }
   if (k.id === 'pets') {   // 寵物：{ v: 1, list, with, egg }
     const kindOk = x => isMap(x) && Array.isArray(PET_COATS[x.kind]) && PET_COATS[x.kind].includes(x.coat) && typeof x.at === 'string' && YMD.test(x.at);
     return Object.keys(d).sort().join(',') === 'egg,list,v,with' && d.v === 1 && Array.isArray(d.list) && d.list.length <= PETS_MAX
