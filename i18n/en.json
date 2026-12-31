@@ -2805,5 +2805,7 @@
  "{a} 歲一般範圍": "Typical, ages {a}",
  "{a} 歲男性一般範圍": "Typical, men {a}",
  "{a} 歲女性一般範圍": "Typical, women {a}",
- "{date}的結果": "Results, {date}"
+ "{date}的結果": "Results, {date}",
+ "基本": "General",
+ "個人與帳號": "You & account"
 }

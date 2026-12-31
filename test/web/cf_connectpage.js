@@ -20,7 +20,7 @@ const HELP = () => {
   window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.sec('ai'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
     const card = t => [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === t), c = card('連接的 AI'), a = card('帳號');
     return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p:not(.set-ttl)').length : 0,
-      after: c && c.previousElementSibling ? c.previousElementSibling.querySelector('h2').textContent : null, acctRm: a ? [...a.querySelectorAll('button')].filter(b => b.textContent === '移除').length : -1 }; };
+      group: c && c.closest('.set-grp') ? c.closest('.set-grp').querySelector('.set-gt').textContent : null, first: !!c && !c.previousElementSibling, acctRm: a ? [...a.querySelectorAll('button')].filter(b => b.textContent === '移除').length : -1 }; };
 };
 const b64u = s => Buffer.from(s).toString('base64url');
 (async () => {
@@ -158,8 +158,8 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- 設定裡 AI 應用程式的那幾列 ----------
   await A.ev(() => cloudApi('POST', '/api/tokens', { label: '指令列工具' }));
   let acct = await A.ev(() => { cloud.linksAt = 0; return __acct(); });   // 這一組是測試直接跟雲端要的（不是從 #/cli 那一頁），所以叫設定頁重讀一次
-  check('N9 settings → "連接的 AI", after 動作評分 (the account card, now the second card, does not list them): Claude, ChatGPT, Gemini in that order — a connected one with the day it connected (and when it was last used), with "remove"; one not connected with "連接"; then the command-line tool; no explanatory text',
-    acct.after === '動作評分' && acct.acctRm === 0 && acct.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接移除$/.test(acct.rows[0]) && acct.rows[1] === 'ChatGPT連接' && /^Gemini\d+ 月 \d+ 日連接・(今天 \d\d:\d\d|\d+ 月 \d+ 日) 用過移除$/.test(acct.rows[2]) && /^指令列工具\d+ 月 \d+ 日連接移除$/.test(acct.rows[3]) && acct.p === 0, acct);
+  check('N9 settings → "連接的 AI", first in the group 「連接」 (the account card does not list them): Claude, ChatGPT, Gemini in that order — a connected one with the day it connected (and when it was last used), with "remove"; one not connected with "連接"; then the command-line tool; no explanatory text',
+    acct.group === '連接' && acct.first && acct.acctRm === 0 && acct.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接移除$/.test(acct.rows[0]) && acct.rows[1] === 'ChatGPT連接' && /^Gemini\d+ 月 \d+ 日連接・(今天 \d\d:\d\d|\d+ 月 \d+ 日) 用過移除$/.test(acct.rows[2]) && /^指令列工具\d+ 月 \d+ 日連接移除$/.test(acct.rows[3]) && acct.p === 0, acct);
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); c.scrollIntoView({ block: 'center' }); await __still(); const cr = c.querySelector('.set-b').getBoundingClientRect(); return { overflow: x.overflow, inside: [...c.querySelectorAll('.set-line button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= cr.right + 0.5 && r.left >= cr.left; }), rows: x.rows.length }; });
     await A.shot(path.join(OUT, `cf-settings-apps-${w}.png`));
