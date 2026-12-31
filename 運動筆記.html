@@ -3400,10 +3400,10 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .coin-card:not([hidden]) { display: flex; align-items: center; gap: .8rem; padding-top: .6rem; padding-bottom: .6rem; background: #fbe6c6; border-color: #fbe6c6; }
 .shop-bal { display: inline-flex; align-items: center; gap: .35rem; font-size: 1.05rem; } .shop-bal b { font-size: 1.3rem; }
 .shop h2 { margin: 1.2rem 0 .6rem; }
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .6rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .6rem; }
 .shop-it { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .5rem .4rem .45rem; text-align: center; font-size: .92rem; } .shop-it > strong { text-wrap: balance; } .shop-it.on { border-color: var(--good); }
 .shop-it > .btn, .shop-it > .badge { min-height: 2.2rem; } .shop-it > .btn { width: 100%; }
-.shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; }
+.shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; } .shop-pet:not(.on) > svg { opacity: .55; } .gift-got { grid-template-columns: repeat(3, 1fr); } .gift-card .gift-ic { flex: none; }
 .home-chips { display: flex; gap: .4rem; pointer-events: none; } .home-chips > * { pointer-events: auto; }
 .me-dots { display: flex; gap: .5rem; flex-wrap: wrap; } .me-dot { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--c); cursor: pointer; padding: 0; } .me-dot.on { outline: 3px solid var(--primary); outline-offset: 2px; }
 .fam-show { display: flex; align-items: flex-end; gap: .8rem; } .fam-fig { display: flex; align-items: flex-end; gap: .2rem; flex: none; } .fam-fig > svg:first-child { height: 5.4rem; width: auto; }
@@ -3453,6 +3453,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
       <a class="tab" data-tab="library" href="#/library"><span class="lbl">動作影片</span></a>
       <a class="tab" data-tab="stats" href="#/stats"><span class="lbl">紀錄</span></a>
       <a class="tab" data-tab="game" href="#/game"><span class="lbl">遊戲</span></a>
+      <a class="tab" data-tab="shop" href="#/shop"><span class="lbl">商店</span></a>
       <a class="tab" data-tab="social" href="#/social" hidden><span class="lbl">社群</span></a>
       <span class="tabs-sep" aria-hidden="true"></span>
       <a class="tab" data-tab="about" href="#/about"><span class="lbl">說明</span></a>
@@ -3598,6 +3599,7 @@ en: {
 "動作影片": "Exercises",
 "紀錄": "Records",
 "遊戲": "Games",
+"商店": "Shop",
 "社群": "Community",
 "說明": "Help",
 "設定": "Settings",
@@ -5079,7 +5081,6 @@ en: {
 "帶牠": "Take along",
 "帶{name}": "Take {name} along",
 "飼料 {n} 份": "Pet food ×{n}",
-"商店": "Shop",
 "還要 {n} 步": "{n} steps to go",
 "做完一次訓練就孵出來": "Finish one workout to hatch it",
 "或再做 {n} 次訓練": "or {n} more workouts",
@@ -5108,6 +5109,10 @@ en: {
 "藍地墊": "Blue mat",
 "黃立燈": "Yellow lamp",
 "小盆栽": "Small plant",
+"新手禮包": "Starter pack",
+"打開": "Open",
+"{n} 美幣": "{n} Meibi",
+"好": "OK",
 "商店，{n} 美幣": "Shop, {n} Meibi",
 "＋{n} 美幣": "+{n} Meibi",
 "用著": "In use",
@@ -5115,9 +5120,13 @@ en: {
 "換{name}": "Use {name}",
 "買{name}，{n} 美幣": "Buy {name}, {n} Meibi",
 "美幣": "Meibi",
+"孵蛋中": "Hatching",
+"有了": "Have it",
+"還沒有": "Not yet",
 "服裝": "Clothes",
 "傢俱": "Furniture",
 "我的寵物": "My pets",
+"蛋裡的寵物": "Pets in the eggs",
 "我的力量": "My strength",
 "{name}的示範": "{name}: how to do it",
 "公分": "cm",
@@ -6407,6 +6416,7 @@ ja: {
 "動作影片": "運動動画",
 "紀錄": "記録",
 "遊戲": "ゲーム",
+"商店": "ショップ",
 "社群": "コミュニティ",
 "說明": "ヘルプ",
 "設定": "設定",
@@ -7888,7 +7898,6 @@ ja: {
 "帶牠": "連れていく",
 "帶{name}": "{name}を連れていく",
 "飼料 {n} 份": "フード {n} 個",
-"商店": "ショップ",
 "還要 {n} 步": "あと {n} 歩",
 "做完一次訓練就孵出來": "トレーニングを1回終えるとかえります",
 "或再做 {n} 次訓練": "またはトレーニングあと {n} 回",
@@ -7917,6 +7926,10 @@ ja: {
 "藍地墊": "青いマット",
 "黃立燈": "黄色いランプ",
 "小盆栽": "小さな観葉植物",
+"新手禮包": "スタートパック",
+"打開": "開ける",
+"{n} 美幣": "{n} 美コイン",
+"好": "OK",
 "商店，{n} 美幣": "ショップ、{n} 美コイン",
 "＋{n} 美幣": "＋{n} 美コイン",
 "用著": "使用中",
@@ -7924,9 +7937,13 @@ ja: {
 "換{name}": "{name}にする",
 "買{name}，{n} 美幣": "{name}を買う、{n} 美コイン",
 "美幣": "美コイン",
+"孵蛋中": "ふ化中",
+"有了": "あり",
+"還沒有": "まだ",
 "服裝": "服",
 "傢俱": "家具",
 "我的寵物": "わたしのペット",
+"蛋裡的寵物": "たまごから生まれるペット",
 "我的力量": "自分の筋力",
 "{name}的示範": "{name}のお手本",
 "公分": "cm",
@@ -9326,6 +9343,7 @@ const ICONS = {
   check: 'M4 12l6 6L20 6', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', chevL: 'M15 5l-7 7 7 7', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
   sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+  shop: 'M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5',
   game: 'M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01',
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16', download: 'M12 4v12M6 10l6 6 6-6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
@@ -9538,13 +9556,14 @@ function acctPaint() {
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
 const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, mob: null, needs: null, ai: null };
-const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, shop: { v: 1, earned: 0, last: null, own: [], use: {}, food: 0, spent: 0 }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
+const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, gift: { v: 1, got: [] }, shop: { v: 1, earned: 0, last: null, own: [], use: {}, food: 0, spent: 0 }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
   S.body = bodyOf(await DB.get('kv', 'body').catch(() => null));
   S.bests = BESTS.customOf(await DB.get('kv', 'bests').catch(() => null));
   S.pets = petsOf(await DB.get('kv', 'pets').catch(() => null));
   S.shop = shopOf(await DB.get('kv', 'shop').catch(() => null)); shopApply();   // 美幣和商店買的東西
+  S.gift = giftOf(await DB.get('kv', 'gift').catch(() => null));   // 領過哪些禮包
     // 寵物   // 自訂的個人最佳
   S.steps = stepsRecOf(await DB.get('kv', 'steps').catch(() => null));
   S.exercises = new Map(ex.map(x => [x.id, x]));
@@ -11641,7 +11660,7 @@ async function vdirBack(say) {
 let CLOUD_OK = /^https?:$/.test(location.protocol);
 const CLOUD_STORES = ['exercises', 'plans', 'logs', 'activities', 'notes'];   // notes：文字筆記（家人、教練看得到，跟紀錄的備註一樣）
 /* 只有本人看得到的那幾樣（雲端上放在 users/{uid}/own）：這台裝置的 kv 裡的自我檢查結果、設定、排課表之前要知道的事 */
-const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets', 'shop'];
+const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets', 'shop', 'gift'];
 /* 設定裡跟著帳號走的只有這幾項（字的大小、聲音、示範影片、錄影、目前的課表、紀錄頁看幾週、時間怎麼寫、語言、公斤或磅、動作評分開不開和改過的標準、我的身材、人物、出生年）；伺服器也只收這幾項（server/lib/rules.mjs 的 SYNC_SETTINGS）。
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
@@ -12498,10 +12517,12 @@ async function cloudPull() {
       let rec; try { rec = JSON.parse(x.d); } catch (e) { continue; }
       const id = st === 'kv' || st === 'own' ? x.id : rec && rec.id, key = st + '/' + id, mine = cloud.dirty.get(key);
       if (id != null && st === 'own' && id === 'pets' && mine && mine.u >= x._u && rec && typeof rec === 'object') { const m = petsMerge(S.pets, rec); if (JSON.stringify(m) !== JSON.stringify(S.pets)) { S.pets = m; await rawPut('kv', S.pets, 'pets'); changed = true; } }   // 雲端那一份裡這裡沒有的寵物：補進來再傳
+      if (id != null && st === 'own' && id === 'shop' && mine && mine.u >= x._u && rec && typeof rec === 'object') { const m = shopMerge(S.shop, rec); if (JSON.stringify(m) !== JSON.stringify(S.shop)) { S.shop = m; shopApply(); await rawPut('kv', S.shop, 'shop'); changed = true; } }   // 買的東西、賺的美幣也一樣：雲端那一份裡有的補進來
+      if (id != null && st === 'own' && id === 'gift' && mine && mine.u >= x._u && rec && typeof rec === 'object') { const m = giftMerge(S.gift, rec); if (JSON.stringify(m) !== JSON.stringify(S.gift)) { S.gift = m; await rawPut('kv', S.gift, 'gift'); changed = true; } }
       if (id == null || (mine && mine.u >= x._u)) continue;   // 這裡改得比較晚：留這裡的，等一下會傳上去
       cloud.dirty.delete(key);
       let cur = st === 'kv' ? (id === 'schedule' ? Object.fromEntries(S.schedule) : id === 'steps' ? S.steps : undefined)
-        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : id === 'body' ? S.body : id === 'bests' ? S.bests : id === 'pets' ? S.pets : id === 'shop' ? S.shop : undefined)
+        : st === 'own' ? (id === 'settings' ? syncSettings(S.settings) : id === 'selfCheck' && S.selfCheck ? S.selfCheck : id === 'needs' ? S.needs : id === 'body' ? S.body : id === 'bests' ? S.bests : id === 'pets' ? S.pets : id === 'shop' ? S.shop : id === 'gift' ? S.gift : undefined)
         : st === 'videos' ? (S.videos.has(id) ? devVideo(S.videos.get(id)) : undefined) : S[st].get(id);
       if (cur && x.nophoto && cur.photos) { const { photos, ...rest } = cur; cur = rest; }
       if (cur !== undefined && JSON.stringify(cur) === x.d) continue;   // 跟這裡的一模一樣（多半是自己剛傳上去的）：不用動
@@ -12520,7 +12541,8 @@ async function cloudPull() {
         else if (id === 'body') { S.body = bodyOf(rec); await rawPut('kv', S.body, 'body'); }
         else if (id === 'bests') { S.bests = BESTS.customOf(rec); await rawPut('kv', S.bests, 'bests'); }
         else if (id === 'pets') { const c = petsOf(rec); S.pets = petsMerge(c, S.pets); await rawPut('kv', S.pets, 'pets'); if (JSON.stringify(S.pets) !== JSON.stringify(c)) { cloud.dirty.set('own/pets', { u: Date.now() }); cloudSoon(); } }   // 這台裝置上有、雲端那一份沒有的寵物留著，再傳上去
-        else if (id === 'shop') { S.shop = shopOf(rec); shopApply(); await rawPut('kv', S.shop, 'shop'); }
+        else if (id === 'shop') { const c = shopOf(rec); S.shop = shopMerge(c, S.shop); shopApply(); await rawPut('kv', S.shop, 'shop'); if (JSON.stringify(S.shop) !== JSON.stringify(c)) { cloud.dirty.set('own/shop', { u: Date.now() }); cloudSoon(); } }   // 這台裝置上買的、賺的，雲端那一份沒有的留著，再傳上去
+        else if (id === 'gift') { const c = giftOf(rec); S.gift = giftMerge(c, S.gift); await rawPut('kv', S.gift, 'gift'); if (JSON.stringify(S.gift) !== JSON.stringify(c)) { cloud.dirty.set('own/gift', { u: Date.now() }); cloudSoon(); } }
         else continue;
       } else if (st === 'videos') {   // 影片的資料：在這台電腦資料夾裡的位置留著
         const had = S.videos.get(id); if (had && had.file) rec.file = had.file;
@@ -12565,6 +12587,7 @@ async function cloudPush() {
     if (rec && st === 'own' && id === 'body') rec = bodyOf(rec);
     if (rec && st === 'own' && id === 'pets') rec = petsOf(rec);
     if (rec && st === 'own' && id === 'shop') rec = shopOf(rec);
+    if (rec && st === 'own' && id === 'gift') rec = giftOf(rec);
     if (rec && st === 'own' && id === 'bests') rec = BESTS.customOf(rec);   // 只傳七項（全部刪掉的是 items 空的那一份，不是刪掉文件）
     if (rec && st === 'exercises' && rec.photos && JSON.stringify(rec).length > 700000) { const { photos, ...rest } = rec; rec = rest; nophoto = true; }   // 一份文件最多 1 MB：照片太大就不傳照片
     if (rec == null) {
@@ -17086,7 +17109,7 @@ function viewHome(root) {
     const none = emptyState($t('還沒有課表'), null, [B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan()), B('btn-line btn-lg', icB(filmIc(), $t('直接開始')), startFree),
       B('btn-line btn-lg', icB(penIc(), $t('新增紀錄')), () => openPastLog({ onDone: d => goRecord(d) }))]);
     none.classList.add('home-none'); none.prepend(Room(PERSON.standing(STD.GENERAL, who(), myM()), { href: '#/me' }), homeChips());   // 一打開就是客廳，人物站在裡面
-    addKids(wrap, none, petCard(() => route(true)));
+    addKids(wrap, none, giftCard(() => route(true)), petCard(() => route(true)));
     return;
   }
   const now = new Date(), today = ymd(now), thisMon = ymd(mondayOf(now));
@@ -17268,7 +17291,7 @@ function viewHome(root) {
           h('div', { class: 'hx-vid' }, nv ? $t('{nv} 段影片', { nv }) : $t('沒有影片')), told.map(saidLine));
       }), extras.map(extraRow)));   // 那天另外做的運動接在課表清單最後
   }
-  addKids(wrap, h('div', { class: 'wk-pin' }, nav, strip), detail, petCard(() => route(true)), foot);   // 還沒有寵物：課表下面一張小卡片（放在最上面會把黏住的那一排往下推）   // 手機上換週的那一排和七天黏在上面，只有下面的課表在捲
+  addKids(wrap, h('div', { class: 'wk-pin' }, nav, strip), detail, giftCard(() => route(true)), petCard(() => route(true)), foot);   // 還沒有寵物：課表下面一張小卡片（放在最上面會把黏住的那一排往下推）   // 手機上換週的那一排和七天黏在上面，只有下面的課表在捲
   if (vdir.state === 'ask') addKids(wrap, h('p', { class: 'muted small' }, $t('影片資料夾還沒允許讀取。'), ' ', h('button', { class: 'date-link', type: 'button', onclick: async () => { if (await vdirAllow()) refresh(); } }, $t('允許'))));
   else if (vdir.state !== 'ok' && !(cloud.state === 'in' && cloud.sync) && (S.videos.size || S.logs.size)) {   // 有資料夾的話紀錄會自動存一份、登入的話都在雲端上，不用提醒
     const last = S.settings.lastBackupAt, days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
@@ -20126,7 +20149,8 @@ function petsMerge(main, other) {
 const petWith = () => { const p = petsNow(); return p.list.find(x => x.id === p.with) || p.list[0] || null; };
 const petSave = p => { cloud.profiled = false; S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
 const petSvg = (x, cls) => drawn({ viewBox: '-24 -44 48 46', class: cls || 'pet-pic', 'aria-hidden': 'true' }, x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg());
-function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.egg; const [kind, coat] = PET_POOL[Math.floor(Math.random() * PET_POOL.length)]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg; }
+function petEgg() { const p = petsNow(); if (p.egg) return null; const [kind, coat] = PET_POOL[Math.floor(Math.random() * PET_POOL.length)]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg; }   // 一顆新的蛋（手上已經有一顆就不給）
+function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.egg; return petEgg(); }
 /* 蛋怎麼孵：第一顆做完一次訓練就孵出來；之後的蛋走滿 EGG_STEPS 步（iPhone 捷徑送來的步數，從拿到蛋那天算起）或做完 EGG_TRAINS 次訓練 */
 const EGG_STEPS = 5000, EGG_TRAINS = 3, PET_FULL = 4;
 const eggSteps = e => sum(Object.entries(S.steps.days || {}).filter(([d]) => d >= e.at).map(([, n]) => +n || 0));
@@ -20200,7 +20224,7 @@ function viewPets(root) {
 function petCard(redraw) {
   const p = petsNow(), nw = p.list.find(x => x.new);
   if (nw) return h('div', { class: 'pet-card pet-new card' }, petSvg(nw), h('div', { class: 'grow' }, h('strong', null, $t('{kind}孵出來了', { kind: petKind(nw) || nw.name })), petNameBox(nw, redraw)), B('btn-line btn-sm', $t('好了'), () => { petNamed(nw.id); redraw(); }));   // 孵出來還沒取名字就離開了：下次回到首頁接著取
-  if (p.list.length) return null;
+  if (p.list.length || (!p.egg && giftLeft())) return null;   // 禮包還沒開：蛋在禮包裡，不另外放「抽一顆」
   if (!p.egg) return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('寵物蛋')), B('btn-primary', $t('抽一顆'), () => { petDraw(); redraw(); }));
   return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('做完一次訓練就孵出來')), trainingOn(ymd()) ? null : B('btn-line', BREATH_TITLE, () => addBreathPlan()));
 }
@@ -20236,13 +20260,39 @@ const SHOP = [
 const SHOP_BY = new Map(SHOP.map(x => [x.id, x]));
 const SHOP_BASE = { shirt: $t('原本的上衣'), shorts: $t('原本的短褲'), shoe: $t('白球鞋'), rug: $t('藍地墊'), lamp: $t('黃立燈'), plant: $t('小盆栽') };
 function shopOf(v) {
-  const o = v && typeof v === 'object' ? v : {}, own = [...new Set((Array.isArray(o.own) ? o.own : []).filter(id => SHOP_BY.has(id)))], use = {};
-  for (const k of SHOP_SLOTS) { const id = o.use && typeof o.use === 'object' ? o.use[k] : null; if (own.includes(id) && SHOP_BY.get(id).slot === k) use[k] = id; }
+  const o = v && typeof v === 'object' ? v : {}, own = [...new Set((Array.isArray(o.own) ? o.own : []).filter(id => typeof id === 'string' && /^[a-z0-9-]{1,32}$/.test(id)))].slice(0, 200), use = {};   // 這一版不認得的東西（別台裝置比較新）照樣留著：丟掉的話下次存檔會把它從雲端洗掉
+  for (const k of SHOP_SLOTS) { const id = o.use && typeof o.use === 'object' ? o.use[k] : null; if (own.includes(id) && SHOP_BY.has(id) && SHOP_BY.get(id).slot === k) use[k] = id; }
   const int = (x, top) => (Number.isInteger(x) && x > 0 ? Math.min(x, top) : 0);
   return { v: 1, earned: int(o.earned, COIN_TOP), last: isYmd(o.last) ? o.last : null, own, use, food: int(o.food, FOOD_TOP), spent: int(o.spent, COIN_TOP) };   // food：還有幾份飼料；spent：買用掉就沒有的東西（飼料）花了多少
 }
 const shopSave = p => { cloud.profiled = false; S.shop = shopOf(p); shopApply(); return DB.put('kv', S.shop, 'shop').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
-const coinsNow = () => Math.max(0, S.shop.earned - S.shop.spent - sum(S.shop.own.map(id => SHOP_BY.get(id).price)));
+const coinsNow = () => Math.max(0, S.shop.earned - S.shop.spent - sum(S.shop.own.map(id => (SHOP_BY.has(id) ? SHOP_BY.get(id).price : 0))));
+/* 兩台裝置各存了一份（整份文件誰晚存誰贏）：買的東西、賺的美幣不會因為這樣不見。main 是要留的那一份；買過的東西兩邊合起來，賺的、花的取多的那一邊，飼料和現在用的照 main */
+function shopMerge(main, other) { const a = shopOf(main), b = shopOf(other); return shopOf({ ...a, earned: Math.max(a.earned, b.earned), spent: Math.max(a.spent, b.spent), last: a.last && b.last ? (a.last > b.last ? a.last : b.last) : a.last || b.last, own: [...a.own, ...b.own] }); }
+/* 禮包（使用者 12-31：「對現在有的成員贈送新手禮包」）：每個人一份，首頁一張卡片，按「打開」才拿。領過的記在 kv 的 gift，登入的話同步到 own/gift：{ v: 1, got: ['starter'] }（規則在 server/lib/rules.mjs）。
+   另外放一份文件：比較舊的網頁不認得它、不會動它，領過的記號不會被洗掉 */
+const GIFTS = ['starter'], GIFT_COIN = 100, GIFT_FOOD = 5, EGG_PRICE = 120;   // GIFTS 跟 server/lib/rules.mjs 的一樣
+const giftOf = v => ({ v: 1, got: GIFTS.filter(k => v && typeof v === 'object' && Array.isArray(v.got) && v.got.includes(k)) });
+const giftMerge = (a, b) => giftOf({ got: [...giftOf(a).got, ...giftOf(b).got] });
+const giftLeft = () => !S.gift.got.includes('starter');
+function giftOpen() {   // 新手禮包：GIFT_COIN 美幣、GIFT_FOOD 份飼料，手上沒有蛋的話再一顆寵物蛋
+  if (!giftLeft()) return null;
+  S.gift = giftOf({ got: [...S.gift.got, 'starter'] }); DB.put('kv', S.gift, 'gift').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); });
+  shopSave({ ...S.shop, earned: S.shop.earned + GIFT_COIN, food: Math.min(FOOD_TOP, S.shop.food + GIFT_FOOD) });
+  const p = petsNow(), egg = !p.egg && p.list.length < PETS_MAX ? petEgg() : null;
+  return { coin: GIFT_COIN, food: GIFT_FOOD, egg };
+}
+const giftIc = (size = 34) => drawn({ viewBox: '0 0 48 42', class: 'gift-ic', width: size * 48 / 42, height: size, 'aria-hidden': 'true' }, '<rect x="8" y="17" width="32" height="21" rx="3" fill="#e0603f"></rect><rect x="6" y="11" width="36" height="8" rx="2.5" fill="#c94f31"></rect><rect x="21" y="11" width="6" height="27" fill="#ffd98a"></rect><path d="M24 11q-8 -9 -11 -5q-2 4 11 5zM24 11q8 -9 11 -5q2 4 -11 5z" fill="none" stroke="#ffd98a" stroke-width="2.6" stroke-linejoin="round"></path>');
+const FOOD_PIC = '<path d="M12 16h24l-3 22h-18z" fill="#e0a63f"></path><rect x="10" y="11" width="28" height="7" rx="3.5" fill="#b9832a"></rect><circle cx="24" cy="27" r="4.5" fill="#fff3cf"></circle>';
+function giftCard(redraw) {   // 首頁：還沒領的人一張小卡片
+  if (!giftLeft()) return null;
+  return h('div', { class: 'pet-card gift-card card' }, giftIc(), h('strong', null, $t('新手禮包')), B('btn-primary', $t('打開'), () => {
+    const g = giftOpen(); if (!g) return redraw();
+    const it = (pic, text) => h('div', { class: 'shop-it card' }, pic, h('strong', null, text));
+    openModal({ title: $t('新手禮包'), body: h('div', { class: 'shop-grid gift-got' }, it(coinIc(40), $t('{n} 美幣', { n: g.coin })), it(drawn({ viewBox: '0 0 48 42', class: 'shop-pic', 'aria-hidden': 'true' }, FOOD_PIC), $t('飼料 {n} 份', { n: g.food })), g.egg ? it(petSvg(null, 'shop-pic'), $t('寵物蛋')) : null),
+      actions: [h('a', { class: 'btn btn-line', href: '#/shop' }, $t('商店')), B('btn-primary', $t('好'), () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); })], onClose: redraw });
+  }));
+}
 /* 自己調的外型（使用者 12-30：「乾脆角色外型可以自訂」「膚色髮型」）：膚色、髮色、髮型，存在設定裡（skin、hair、hairdo），跟著帳號；沒選就照人物原本的 */
 const SKINS = { s1: ['#f8d9c2', '#e0b497'], s2: ['#eeb08b', '#d08e69'], s3: ['#d99a6c', '#b97a4f'], s4: ['#b9794f', '#955c38'], s5: ['#8a5636', '#6b3f25'] };
 const HAIRS = { black: '#241a17', brown: '#5a3a24', light: '#a06a3c', red: '#b5462f', gray: '#9a948f' };
@@ -20289,11 +20339,17 @@ function viewShop(root) {
   function draw() {
     setKids(bal, coinIc(22), h('b', null, String(coinsNow())), ' ', $t('美幣'));
     const hd = root.querySelector('.page-head'), old = hd.querySelector('.hroom'); if (old) old.replaceWith(Room(PERSON.standing(STD.GENERAL, who(), myM())));
-    const food = h('div', { class: 'shop-it card' }, drawn({ viewBox: '0 0 48 42', class: 'shop-pic', 'aria-hidden': 'true' }, '<path d="M12 16h24l-3 22h-18z" fill="#e0a63f"></path><rect x="10" y="11" width="28" height="7" rx="3.5" fill="#b9832a"></rect><circle cx="24" cy="27" r="4.5" fill="#fff3cf"></circle>'),
+    const food = h('div', { class: 'shop-it card' }, drawn({ viewBox: '0 0 48 42', class: 'shop-pic', 'aria-hidden': 'true' }, FOOD_PIC),
       h('strong', null, $t('飼料 {n} 份', { n: FOOD_PACK })), B('btn-line btn-sm', [coinIc(16), String(FOOD_PRICE)], () => { if (coinsNow() < FOOD_PRICE || S.shop.food + FOOD_PACK > FOOD_TOP) return; shopSave({ ...S.shop, food: S.shop.food + FOOD_PACK, spent: S.shop.spent + FOOD_PRICE }); draw(); },
         { 'aria-label': $t('買{name}，{n} 美幣', { name: $t('飼料 {n} 份', { n: FOOD_PACK }), n: FOOD_PRICE }), disabled: coinsNow() < FOOD_PRICE || S.shop.food + FOOD_PACK > FOOD_TOP }));
+    const p = petsNow(), has = k => p.list.filter(x => x.kind === k[0] && x.coat === k[1]).length;
+    const egg = h('div', { class: 'shop-it card' }, petSvg(null, 'shop-pic'), h('strong', null, $t('寵物蛋')),   // 一次只能有一顆：買了要走路或做訓練才孵得出來，孵出哪一種不一定
+      p.egg ? h('span', { class: 'badge blue' }, $t('孵蛋中')) : B('btn-line btn-sm', [coinIc(16), String(EGG_PRICE)], () => { if (coinsNow() < EGG_PRICE || petsNow().egg || petsNow().list.length >= PETS_MAX) return; shopSave({ ...S.shop, spent: S.shop.spent + EGG_PRICE }); petEgg(); draw(); },
+        { 'aria-label': $t('買{name}，{n} 美幣', { name: $t('寵物蛋'), n: EGG_PRICE }), disabled: coinsNow() < EGG_PRICE || p.list.length >= PETS_MAX }));
+    const zoo = PET_POOL.map(k => { const n = has(k); return h('div', { class: 'shop-it card shop-pet' + (n ? ' on' : '') }, petSvg({ kind: k[0], coat: k[1] }, 'shop-pic'), h('strong', null, PET_ZH[k[0]][k[1]]), n ? h('span', { class: 'badge good' }, icon('check', 14, 3), $t('有了')) : h('span', { class: 'badge gray' }, $t('還沒有'))); });
     setKids(body, group($t('服裝'), ['shirt', 'shorts', 'shoe']), group($t('傢俱'), ['rug', 'lamp', 'plant']),
-      h('h2', null, $t('寵物')), h('div', { class: 'shop-grid' }, food, h('a', { class: 'shop-it card shop-go', href: '#/pets' }, pawIc(34), h('strong', null, $t('我的寵物')), h('span', { class: 'badge blue' }, $t('飼料 {n} 份', { n: S.shop.food })))));
+      h('h2', null, $t('寵物')), h('div', { class: 'shop-grid' }, food, egg, h('a', { class: 'shop-it card shop-go', href: '#/pets' }, pawIc(34), h('strong', null, $t('我的寵物')), h('span', { class: 'badge blue' }, $t('飼料 {n} 份', { n: S.shop.food })))),
+      h('h2', null, $t('蛋裡的寵物')), h('div', { class: 'shop-grid' }, zoo));
   }
   bal.className = 'shop-bal';
   setKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('商店')), bal))), body);
@@ -25161,8 +25217,8 @@ const ROUTES = [
   [/^#\/welcome$/, 'welcome', viewLanding, $t('HomeGym家裡健身')],
   [/^#\/settings$/, 'settings', viewSettings, $t('設定')],
   [/^#\/me$/, 'stats', viewMeGo, $t('紀錄')],
-  [/^#\/shop$/, 'home', viewShop, $t('商店')],
-  [/^#\/pets$/, 'home', viewPets, $t('寵物')],
+  [/^#\/shop$/, 'shop', viewShop, $t('商店')],
+  [/^#\/pets$/, 'shop', viewPets, $t('寵物')],
 ];
 let viewCleanup = null;
 /* =====================================================================

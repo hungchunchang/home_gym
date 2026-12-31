@@ -569,6 +569,9 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   const P1 = { id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: '2026-12-30', born: 'log1' };
   r = [await pp({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'tan', at: '2026-12-30' } }), await pp({ v: 1, list: [P1], with: 'p1', egg: null }), await get(S1, 'users/uS1/own/pets')];
   check('N19p a person keeps their own pets (an egg, then a named pet that walks with them) and reads them back', r.every(x => x.ok), r.map(x => x.st));
+  const gg = d => set(S1, 'users/uS1/own/gift', { id: 'gift', d: JSON.stringify(d), _u: 7 });
+  r = [await gg({ v: 1, got: [] }), await gg({ v: 1, got: ['starter'] }), await gg({ v: 1, got: ['starter', 'starter'] }), await gg({ v: 1, got: ['other'] }), await gg({ v: 1, got: ['starter'], coins: 9 }), await get(S1, 'users/uS1/own/gift'), await get(O, 'users/uS1/own/gift'), await set(O, 'users/uS1/own/gift', { id: 'gift', d: JSON.stringify({ v: 1, got: [] }), _u: 8 })];
+  check('N19v a person keeps which gift packs they have opened (only known packs, each once, nothing else in it); nobody else reads or writes it', r[0].ok && r[1].ok && r[2].denied && r[3].denied && r[4].denied && r[5].ok && r[6].denied && r[7].denied, r.map(x => x.st));
   r = [await pp({ v: 1, list: [{ ...P1, new: true }], with: 'p1', egg: null }), await pp({ v: 1, list: [{ ...P1, new: false }], with: 'p1', egg: null }), await pp({ v: 1, list: [P1], with: 'p1', egg: null })];
   check('N19u a pet that has just hatched and has no name of its own yet is marked new: true (nothing else is accepted there)', r[0].ok && r[1].denied && r[2].ok, r.map(x => x.st));
   r = await Promise.all([pp({ v: 1, list: [{ ...P1, kind: 'dragon' }], with: null, egg: null }), pp({ v: 1, list: [{ ...P1, coat: 'tan' }], with: null, egg: null }), pp({ v: 1, list: [{ ...P1, name: '' }], with: null, egg: null }),
