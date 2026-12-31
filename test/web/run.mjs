@@ -61,7 +61,11 @@ const dirs = prepare();
 fs.mkdirSync(OUT, { recursive: true });
 console.log(`要跑 ${picked.length} 個：${picked.join('、')}（同時 ${conc} 個）`);
 
-function runOne(name) {
+/* 離午夜不到 3 分鐘就等過了再開始：跑到一半換日，「今天」「昨天」會中途變掉（2027-01-01 00:00 的 which_day） */
+const toMidnight = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
+async function runOne(name) {
+  const left = toMidnight();
+  if (left < 180000) await new Promise(r => setTimeout(r, left + 1000));
   return new Promise(resolve => {
     const out = path.join(OUT, name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
     const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'home-gym-cfg-'));
