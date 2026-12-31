@@ -2567,7 +2567,7 @@ body.in-game { overflow: hidden; }
 .fd-says { display: grid; gap: .5rem; padding: .7rem 1rem .9rem; border-top: 1px solid var(--line); } .fd-say { display: flex; gap: .55rem; } .fd-say p { flex: 1; min-width: 0; margin: 0; line-height: 1.45; padding-top: .1rem; overflow-wrap: anywhere; }
 .fd-x { flex: none; align-self: flex-start; display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
 .fd-write { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
-.card.fd-bad { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .fd-bad small { display: block; } .fd-more { display: grid; justify-content: center; }
+.card.fd-bad { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .fd-bad small { display: block; } .fd-bad > span { min-width: 0; overflow-wrap: anywhere; } .fd-bad .btn { flex: none; white-space: nowrap; } .fd-more { display: grid; justify-content: center; }
 @media (min-width: 900px) {
   .fd:has(> .fd-people) { grid-template-columns: minmax(0, 36rem) minmax(13rem, 20rem); gap: 1.6rem; align-items: start; } .fd:not(:has(> .fd-people)) > .fd-col { max-width: 36rem; }
   .fd-people + .fd-col { order: -1; } .fd-scene { height: 15rem; }
