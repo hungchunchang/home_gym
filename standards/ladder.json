@@ -39,7 +39,7 @@
   {"easy": "wall-push-up", "hard": "incline-push-up", "why": "load", "basis": "inferred", "refs": [{"src": "ebben2011", "says": "手墊得越高，手撐的越少；扶牆沒有直接量"}]},
   {"easy": "wall-push-up", "hard": "knee-push-up", "why": "load", "basis": "inferred", "refs": [{"src": "ebben2011", "says": "手墊高 61 公分撐體重的 41%、跪姿 49%；扶牆的手更高，沒有直接量"}]},
   {"easy": "incline-push-up", "hard": "push-up", "why": "load", "basis": "study", "refs": [{"src": "ebben2011", "says": "手墊高 61 公分撐體重的 41%、30 公分 55%、地板 64%"}]},
-  {"easy": "knee-push-up", "hard": "push-up", "why": "load", "basis": "study", "refs": [{"src": "ebben2011", "says": "跪姿撐體重的 49%、一般的 64%"}, {"src": "sanjuan2015", "says": "跪姿 53–58%、一般的 70–76%"}]},
+  {"easy": "knee-push-up", "hard": "push-up", "why": "load", "basis": "study", "refs": [{"src": "ebben2011", "says": "跪姿撐體重的 49%、一般的 64%"}, {"src": "sanjuan2015", "says": "跪姿 55–60%、一般的 70–76%"}]},
   {"easy": "push-up", "hard": "feet-up-push-up", "why": "load", "basis": "study", "refs": [{"src": "ebben2011", "says": "腳墊高的時候手撐的力最大"}]},
   {"easy": "feet-up-push-up", "hard": "handstand-push-up", "why": "load", "basis": "coach"},
   {"easy": "sit-to-stand", "hard": "bodyweight-squat", "why": "depth", "basis": "coach"},

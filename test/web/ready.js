@@ -11,7 +11,7 @@ const HELP = () => {
     const shown = [...s.querySelectorAll('.rd-page')].filter(p => { const r = p.getBoundingClientRect(); return r.left < R.right - 2 && r.right > R.left + 2; }).map(p => p.dataset.k), v = q('.ac-view'), c = v && getComputedStyle(v).visibility !== 'hidden' ? v.getBoundingClientRect() : null, l = q('.rd-last video');
     return { at: b.dataset.at || null, tabs: [...b.querySelectorAll('.rd-tabs button')].map(x => x.textContent), on: [...b.querySelectorAll('.rd-tabs [aria-selected="true"]')].map(x => x.dataset.k), shown, cam: c ? Math.round(c.width / R.width * 100) / 100 : null, fig: !!q('.rd-demo .pm svg'), last: l ? { t: l.currentTime, play: !l.paused, src: !!l.src } : null, over: __t.overflow() }; };
   window.__log = () => [...S.logs.values()].find(l => l.status === 'active');
-  window.__moves = async () => { const a = q('.rd-demo .pm').innerHTML; await __t.sleep(450); return q('.rd-demo .pm').innerHTML !== a; };
+  window.__moves = async () => { const a = q('.rd-demo .pm').innerHTML; for (let i = 0; i < 20; i++) { await __t.sleep(100); if (q('.rd-demo .pm').innerHTML !== a) return true; } return false; }; /* 蹲到底、站直會停一下：看兩秒，不要只看一次 */
   window.__to = async k => { q(`.rd-tabs [data-k="${k}"]`).click(); await __t.sleep(350); return __rd(); };
   window.__clip = async (exId, days) => { const st = await navigator.mediaDevices.getUserMedia({ video: true }), rec = new MediaRecorder(st), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data); const done = new Promise(r => { rec.onstop = r; });
     rec.start(); await __t.sleep(700); rec.stop(); await done; st.getTracks().forEach(t => t.stop());
