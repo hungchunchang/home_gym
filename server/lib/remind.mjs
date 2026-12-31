@@ -1,4 +1,4 @@
-// 定時提醒：課表排的那天、每日簡單操、每日超慢跑。網頁關著的時候沒辦法自己定時，所以時間到了由這裡推給手機和電腦。
+// 定時提醒：課表排的那天、簡單操、超慢跑（後兩種自己選星期幾）。網頁關著的時候沒辦法自己定時，所以時間到了由這裡推給手機和電腦。
 //
 //   GET  /api/remind               { key, items }：推送用的公鑰、這個人的提醒
 //   POST /api/remind               { tz, items: { plan: { on, time, days, ref }, daily: …, jog: … } }：存提醒（沒給的那一種不動）
@@ -113,9 +113,9 @@ export async function remindRoute(request, env, user, url) {
 /* ---------- 通知的字和按下去要到哪裡 ---------- */
 const PLAIN = new Set(['', '訓練', 'Workout', 'トレーニング']);   // 只有一次、又沒取名字的那種課表：寫課表的名字（跟網頁的 seName 一樣）
 const TEXT = {
-  zh: { plan: t => `今天排了：${t}`, moves: n => `${n} 個動作`, daily: '每日簡單操', jog: '每日超慢跑', yet: '今天還沒做', test: '收得到通知了' },
-  en: { plan: t => `Today: ${t}`, moves: n => `${n} ${n === 1 ? 'exercise' : 'exercises'}`, daily: 'Daily easy moves', jog: 'Daily slow jog', yet: 'Not done yet today', test: 'Notifications are working' },
-  ja: { plan: t => `今日のメニュー：${t}`, moves: n => `${n} 種目`, daily: '毎日のかんたん体操', jog: '毎日のスロージョギング', yet: '今日はまだです', test: '通知が届きました' },
+  zh: { plan: t => `今天排了：${t}`, moves: n => `${n} 個動作`, daily: '簡單操', jog: '超慢跑', yet: '今天還沒做', test: '收得到通知了' },
+  en: { plan: t => `Today: ${t}`, moves: n => `${n} ${n === 1 ? 'exercise' : 'exercises'}`, daily: 'Easy moves', jog: 'Super-slow jog', yet: 'Not done yet today', test: 'Notifications are working' },
+  ja: { plan: t => `今日のメニュー：${t}`, moves: n => `${n} 種目`, daily: 'かんたん体操', jog: 'スーパースロージョギング', yet: '今日はまだです', test: '通知が届きました' },
 };
 function message(kind, dev, info = {}) {
   const T = TEXT[dev.lang] || TEXT.zh;

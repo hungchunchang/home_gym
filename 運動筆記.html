@@ -3418,7 +3418,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .6rem; }
 .shop-it { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .5rem .4rem .45rem; text-align: center; font-size: .92rem; } .shop-it > strong { text-wrap: balance; } .shop-it.on { border-color: var(--good); }
 .shop-it > .btn, .shop-it > .badge { min-height: 2.2rem; } .shop-it > .btn { width: 100%; }
-.shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; } .shop-pet:not(.on) > svg { opacity: .55; } .gift-got { grid-template-columns: repeat(3, 1fr); } .gift-card .gift-ic { flex: none; }
+.shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; } .shop-pet:not(.on) > svg { opacity: .55; } .gift-got { grid-template-columns: repeat(3, 1fr); } .gift-card .gift-ic { flex: none; } .gift-card.sec { margin-bottom: 0; }
 .home-chips { display: flex; gap: .4rem; pointer-events: none; } .home-chips > * { pointer-events: auto; }
 .me-dots { display: flex; gap: .5rem; flex-wrap: wrap; } .me-dot { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--c); cursor: pointer; padding: 0; } .me-dot.on { outline: 3px solid var(--primary); outline-offset: 2px; }
 .fam-show { display: flex; align-items: flex-end; gap: .8rem; } .fam-fig { display: flex; align-items: flex-end; gap: .2rem; flex: none; } .fam-fig > svg:first-child { height: 5.4rem; width: auto; }
@@ -4789,6 +4789,8 @@ en: {
 "{date} 已經排了「{title}」的{title2}，排進去會換掉。": "{date} already has {title2} of \"{title}\"; scheduling this will replace it.",
 "已經排的日子": "Days already scheduled",
 "{date}　{title}": "{date} · {title}",
+"幾點提醒我": "Remind me at",
+"選時間": "Choose a time",
 "已經過去的日子不能排；做過的請用「新增為訓練紀錄」": "You can't schedule a day that has passed; for past workouts, use \"Add to my records\"",
 "已排到 {date}：{title}": "Scheduled on {date}: {title}",
 "排到日期｜{title}": "Schedule on dates | {title}",
@@ -5142,6 +5144,7 @@ en: {
 "棕兔": "Brown rabbit",
 "寵物": "Pet",
 "小咪": "Mimi",
+"名字存好了：{name}": "Name saved: {name}",
 "寵物的名字": "Pet's name",
 "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
 "和{name}一起連續 {n} 天": "{n}-day streak with {name}",
@@ -5261,6 +5264,7 @@ en: {
 "舉到最高，停住": "Reach up and hold",
 "坐好就開始": "Sit down to start",
 "還有 {n} 秒": "{n} s left",
+"上次 {0}": "Last: {0}",
 "先問過醫師，再開始": "Ask a doctor first, then start",
 "自我檢查有題目答「是」。問過醫師再做檢定。": "You answered “Yes” in the self-check. Ask a doctor before doing the body check.",
 "問過了，開始": "I asked, start",
@@ -5884,6 +5888,7 @@ en: {
 "用自己電腦上的模型（Ollama、LM Studio）": "Use a model on your own computer (Ollama, LM Studio)",
 "連上之後跟它說「幫我排下週的課表」": "Once connected, tell it \"Make me a plan for next week\"",
 "複製提示詞": "Copy a prompt",
+"定時提醒": "Reminders",
 "每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。": "Each exercise's demo, your videos and your notes are all on that exercise's page.",
 "在「動作影片」點一個動作": "In \"Exercises\", tap an exercise",
 "「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音": "\"Demo\" shows the demo video or photos; \"My notes\" lets you record video, write or record audio",
@@ -5971,7 +5976,7 @@ en: {
 "排課表之前要知道的事": "What to know before making a plan",
 "每日簡單操": "Daily easy moves",
 "課表排的那天": "Planned workout days",
-"每日超慢跑": "Daily slow jog",
+"簡單操": "Easy moves",
 "原地踏步": "March in place",
 "膝蓋抬到舒服的高度": "Lift your knees to a comfortable height",
 "慢慢坐下，再站直": "Sit down slowly, then stand up tall",
@@ -5981,7 +5986,6 @@ en: {
 "提踵": "Calf raise",
 "手扶牆或椅背": "Hold a wall or a chair back",
 "{n} 個開著": "{n} on",
-"定時提醒": "Reminders",
 "加到主畫面才收得到通知": "Add to Home Screen to get notifications",
 "在 Safari 按「分享」": "In Safari, tap \"Share\"",
 "選「加入主畫面」": "Choose \"Add to Home Screen\"",
@@ -5991,6 +5995,7 @@ en: {
 "被瀏覽器擋住了": "Blocked by the browser",
 "這個瀏覽器沒有通知": "Not available in this browser",
 "傳一則試試": "Send a test",
+"送出了，幾秒內會跳出通知": "Sent. The notification will appear in a few seconds",
 "基本": "General",
 "字：{0}・提示音：{1}": "Text: {0} · Sounds: {1}",
 "標準": "Standard",
@@ -6007,7 +6012,6 @@ en: {
 "已連接": "Connected",
 "還沒連接": "Not connected",
 "還沒連結": "Not linked",
-"上次 {0}": "Last: {0}",
 "還沒備份過": "Not backed up yet",
 "瀏覽器裡": "The browser",
 "同學": "Classmates",
@@ -6030,6 +6034,7 @@ en: {
 "淺棕色": "Light brown",
 "紅棕色": "Auburn",
 "灰色": "Gray",
+"衣服": "Clothes",
 "出生年的數字不對": "That birth year doesn't look right",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{n} weeks without training: {part} has slipped a little. It comes back fast.",
 "再 {n} {unit}，{part}到第 {k} 級": "{n} {unit} more to level {k}: {part}",
@@ -6054,6 +6059,7 @@ en: {
 "語言與單位": "Language & units",
 "重量單位": "Weight unit",
 "{date}的結果": "Results, {date}",
+"五個動作，大約 5 分鐘": "Five moves, about 5 minutes",
 "顯示與提示": "Display & sounds",
 "字的大小": "Text size",
 "提示音": "Sound cues",
@@ -7623,6 +7629,8 @@ ja: {
 "{date} 已經排了「{title}」的{title2}，排進去會換掉。": "{date}にはすでに「{title}」の{title2}が入っています。入れると置き換わります。",
 "已經排的日子": "すでに入っている日",
 "{date}　{title}": "{date}　{title}",
+"幾點提醒我": "お知らせの時刻",
+"選時間": "時刻を選ぶ",
 "已經過去的日子不能排；做過的請用「新增為訓練紀錄」": "過ぎた日には入れられません。やった分は「記録に追加」を使ってください",
 "已排到 {date}：{title}": "{date}に入れました：{title}",
 "排到日期｜{title}": "日付に入れる｜{title}",
@@ -7976,6 +7984,7 @@ ja: {
 "棕兔": "茶色のうさぎ",
 "寵物": "ペット",
 "小咪": "ミー",
+"名字存好了：{name}": "名前を保存しました：{name}",
 "寵物的名字": "ペットの名前",
 "{n} 美幣・買了 {k} 樣": "{n} 美コイン・{k} 点購入",
 "和{name}一起連續 {n} 天": "{name}さんと {n} 日連続",
@@ -8095,6 +8104,7 @@ ja: {
 "舉到最高，停住": "いちばん上で止めて",
 "坐好就開始": "座ると始まります",
 "還有 {n} 秒": "あと {n} 秒",
+"上次 {0}": "前回 {0}",
 "先問過醫師，再開始": "医師に相談してから始める",
 "自我檢查有題目答「是」。問過醫師再做檢定。": "自己チェックに「はい」がありました。医師に相談してから行ってください。",
 "問過了，開始": "相談した、始める",
@@ -8718,6 +8728,7 @@ ja: {
 "用自己電腦上的模型（Ollama、LM Studio）": "自分のパソコンのモデルを使う（Ollama、LM Studio）",
 "連上之後跟它說「幫我排下週的課表」": "接続したら「来週のメニューを作って」と頼む",
 "複製提示詞": "プロンプトをコピー",
+"定時提醒": "リマインダー",
 "每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。": "お手本、自分で撮った動画とノートは、どれもその運動のページにあります。",
 "在「動作影片」點一個動作": "「運動動画」で運動をひとつ選ぶ",
 "「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音": "「お手本」でお手本の動画や写真を見る。「自分のノート」で動画を撮る、書く、声を録る",
@@ -8805,7 +8816,7 @@ ja: {
 "排課表之前要知道的事": "メニューを作る前に知っておくこと",
 "每日簡單操": "毎日のかんたん体操",
 "課表排的那天": "メニューがある日",
-"每日超慢跑": "毎日のスロージョギング",
+"簡單操": "かんたん体操",
 "原地踏步": "その場足踏み",
 "膝蓋抬到舒服的高度": "ひざは楽な高さまで上げる",
 "慢慢坐下，再站直": "ゆっくり座り、まっすぐ立つ",
@@ -8815,7 +8826,6 @@ ja: {
 "提踵": "カーフレイズ",
 "手扶牆或椅背": "壁かいすの背に手を添える",
 "{n} 個開著": "{n} 件オン",
-"定時提醒": "リマインダー",
 "加到主畫面才收得到通知": "通知を受け取るにはホーム画面に追加",
 "在 Safari 按「分享」": "Safari で「共有」をタップ",
 "選「加入主畫面」": "「ホーム画面に追加」を選ぶ",
@@ -8825,6 +8835,7 @@ ja: {
 "被瀏覽器擋住了": "ブラウザーでブロックされています",
 "這個瀏覽器沒有通知": "このブラウザーでは使えません",
 "傳一則試試": "テスト送信",
+"送出了，幾秒內會跳出通知": "送信しました。数秒で通知が届きます",
 "基本": "基本",
 "字：{0}・提示音：{1}": "文字：{0}・合図の音：{1}",
 "標準": "標準",
@@ -8841,7 +8852,6 @@ ja: {
 "已連接": "接続済み",
 "還沒連接": "未接続",
 "還沒連結": "未連携",
-"上次 {0}": "前回 {0}",
 "還沒備份過": "未作成",
 "瀏覽器裡": "ブラウザー",
 "同學": "同じ教室の人",
@@ -8864,6 +8874,7 @@ ja: {
 "淺棕色": "明るい茶",
 "紅棕色": "赤茶",
 "灰色": "グレー",
+"衣服": "服",
 "出生年的數字不對": "生まれた年の数字が正しくありません",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{part}を{n}週間休んで、少し落ちました。再開すればすぐ戻ります。",
 "再 {n} {unit}，{part}到第 {k} 級": "あと{n} {unit}で{part}がレベル{k}",
@@ -8888,6 +8899,7 @@ ja: {
 "語言與單位": "言語と単位",
 "重量單位": "重さの単位",
 "{date}的結果": "{date}の結果",
+"五個動作，大約 5 分鐘": "5 つの動き、約 5 分",
 "顯示與提示": "表示と音",
 "字的大小": "文字の大きさ",
 "提示音": "合図の音",
@@ -17918,7 +17930,8 @@ function openAssign(plan, sess0, onDone) {
     const mine = planDates(plan).filter(x => x.date >= today);
     setKids(list, h('div', { class: 'label' }, $t('已經排的日子')), mine.length
       ? h('div', null, mine.map(x => h('div', { class: 'assign-row' }, h('span', { class: 'grow' }, $t('{date}　{title}', { date: fmtDate(x.date), title: x.sess.title })),
-        B('btn-ghost btn-sm', $t('拿掉'), async () => { await unassignTraining(x.date); changed = true; draw(); }))))
+        B('btn-ghost btn-sm', $t('拿掉'), async () => { await unassignTraining(x.date); changed = true; draw(); }))),
+        CLOUD_OK ? h('div', { class: 'assign-row' }, h('span', { class: 'grow' }, $t('幾點提醒我')), B('btn-ghost btn-sm', $t('選時間'), () => { m.close(); goSet('remind'); })) : null)   // 新手測試裡要設提醒的 16 位有 10 位先到課表找幾點
       : h('div', { class: 'muted' }, $t('還沒有。')));
   }
   const add = async () => {
@@ -20446,7 +20459,7 @@ function petsMerge(main, other) {
   return petsOf({ v: 1, list, with: a.with || b.with, egg });
 }
 const petWith = () => { const p = petsNow(); return p.list.find(x => x.id === p.with) || p.list[0] || null; };
-const petSave = p => { cloud.profiled = false; S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
+const petSave = p => { cloud.profiled = false; S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').then(() => true, e => { console.error(e); toast($t('沒有存成功'), 'err'); return false; }); };
 const petSvg = (x, cls) => drawn({ viewBox: '-24 -44 48 46', class: cls || 'pet-pic', 'aria-hidden': 'true' }, x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg());
 function petEgg() { const p = petsNow(); if (p.egg) return null; const [kind, coat] = PET_POOL[Math.floor(Math.random() * PET_POOL.length)]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg; }   // 一顆新的蛋（手上已經有一顆就不給）
 function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.egg; return petEgg(); }
@@ -20468,10 +20481,10 @@ function petFind() {   // 做完訓練（一天一次）：已經有寵物、沒
 }
 const petFull = x => Math.max(0, PET_FULL - Math.max(0, Math.round((parseYmd(ymd()) - parseYmd(x.fed || x.at)) / 864e5)));   // 吃飽 4 格，一天少一格；餓了只是沒有加成，不會生病或不見
 function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return false; const p = petsNow(); shopSave({ ...S.shop, food: S.shop.food - 1 }); petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); return true; }
-const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }); return name; };
+const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }).then(ok => { if (ok) toast($t('名字存好了：{name}', { name })); }); return name; };   // 存好了說一聲：新手測試裡取了名字的 7 位有 5 位不確定有沒有存到
 const petNamed = id => { const p = petsNow(); if (p.list.some(y => y.id === id && y.new)) petSave({ ...p, list: p.list.map(y => { if (y.id !== id) return y; const { new: _n, ...rest } = y; return rest; }) }); };   // 名字就用現在這個
 const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
-const petNameBox = (x, done) => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12 }); el.addEventListener('change', () => { const was = el.value.trim(); el.value = petName(x, el.value); if (done && was) done(); }); return el; };
+const petNameBox = (x, done) => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12, enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) el.blur(); } }); el.addEventListener('change', () => { const was = el.value.trim(); el.value = petName(x, el.value); if (done && was) done(); }); return el; };
 /* 朋友看得到的樣子（使用者 12-30：「人物外觀肌力和寵物等都應該要是最基本可以看得到的」）：寫在自己的簡介 users/{uid} 的 show；讀別人的要先整理（showOf） */
 const showMine = () => { const st = myStr(), m = myM(), w = petWith(); return { who: who(), m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round((m[k] || 0) * 100) / 100])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, st[k].level])), use: Object.values(S.shop.use), skin: S.settings.skin || null, hair: S.settings.hair || null, hairdo: S.settings.hairdo || null, ...(S.settings.shareCoin === true ? { coin: coinsNow(), own: S.shop.own.length } : {}), pet: w ? { kind: w.kind, coat: w.coat, name: w.name } : null }; };
 function showOf(p) {
@@ -20583,10 +20596,11 @@ function giftOpen() {   // 新手禮包：GIFT_COIN 美幣、GIFT_FOOD 份飼料
 }
 const giftIc = (size = 34) => drawn({ viewBox: '0 0 48 42', class: 'gift-ic', width: size * 48 / 42, height: size, 'aria-hidden': 'true' }, '<rect x="8" y="17" width="32" height="21" rx="3" fill="#e0603f"></rect><rect x="6" y="11" width="36" height="8" rx="2.5" fill="#c94f31"></rect><rect x="21" y="11" width="6" height="27" fill="#ffd98a"></rect><path d="M24 11q-8 -9 -11 -5q-2 4 11 5zM24 11q8 -9 11 -5q2 4 -11 5z" fill="none" stroke="#ffd98a" stroke-width="2.6" stroke-linejoin="round"></path>');
 const FOOD_PIC = '<path d="M12 16h24l-3 22h-18z" fill="#e0a63f"></path><rect x="10" y="11" width="28" height="7" rx="3.5" fill="#b9832a"></rect><circle cx="24" cy="27" r="4.5" fill="#fff3cf"></circle>';
-function giftCard(redraw) {   // 首頁：還沒領的人一張小卡片
+function giftCard(redraw, log) {   // 還沒領的人一張小卡片：首頁，和做完訓練的那一頁（log：剛做完的這一次，禮包裡的蛋直接算它，馬上孵出來）
   if (!giftLeft()) return null;
-  return h('div', { class: 'pet-card gift-card card' }, giftIc(), h('strong', null, $t('新手禮包')), B('btn-primary', $t('打開'), () => {
+  return h('div', { class: 'pet-card gift-card card' + (log ? ' sec' : '') }, giftIc(), h('strong', null, $t('新手禮包')), B('btn-primary', $t('打開'), () => {
     const g = giftOpen(); if (!g) return redraw();
+    if (log && g.egg) petHatch(log.id);
     const it = (pic, text) => h('div', { class: 'shop-it card' }, pic, h('strong', null, text));
     openModal({ title: $t('新手禮包'), body: h('div', { class: 'shop-grid gift-got' }, it(coinIc(40), $t('{n} 美幣', { n: g.coin })), it(drawn({ viewBox: '0 0 48 42', class: 'shop-pic', 'aria-hidden': 'true' }, FOOD_PIC), $t('飼料 {n} 份', { n: g.food })), g.egg ? it(petSvg(null, 'shop-pic'), $t('寵物蛋')) : null),
       actions: [h('a', { class: 'btn btn-line', href: '#/shop' }, $t('商店')), B('btn-primary', $t('好'), () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); })], onClose: redraw });
@@ -20861,7 +20875,7 @@ function openMob(onClose, { result = false } = {}) {
   m.foot.classList.add('foot-2');
   const put = (kids, acts) => { if (stop) stop(); stop = null; setKids(body, ...kids); setKids(m.foot, ...acts); m.foot.classList.toggle('one', acts.length < 2); body.parentNode.scrollTop = 0; };
   const line = (label, hint, ctl) => h('div', { class: 'field me-f' }, h('span', null, label), ctl);
-  const intro = () => { const f = meFields(line); put([h('div', { class: 'me-form' }, f[0], f[4])], [B('btn-line btn-lg', $t('略過'), () => page(0)), B('btn-primary btn-lg', $t('下一步'), () => page(0))]); };   // meFields 的第 1、5 列：人物、出生年
+  const intro = () => { const f = meFields(line); put([h('div', { class: 'me-form' }, f[0], f[5])], [B('btn-line btn-lg', $t('略過'), () => page(0)), B('btn-primary btn-lg', $t('下一步'), () => page(0))]); };   // meFields 的第 1、6 列：人物、出生年
   const next = i => i + 1 < tests.length ? page(i + 1) : finish();
   function page(i) {
     const t = tests[i], ks = mobKeys(t), step = {};
@@ -20989,7 +21003,8 @@ function mobCam(kind, onDone) {
   window.addEventListener('keydown', onKey, true); document.body.append(el); err.hidden = true; flipB.hidden = true; live.classList.add('one');
   open(); tick(); loadPose().then(p => { pose = p; }).catch(e => { console.error(e); bad = true; });
 }
-/* 設定頁的「身體檢定」：做過的打開結果；自我檢查有答「是」的先提醒 */
+/* 設定頁的「身體檢定」：做過的打開結果；自我檢查有答「是」的先提醒。mobWhen：那一行右邊寫的 */
+const mobWhen = () => { const r = mobGet(); return r ? $t('上次 {0}', { 0: fmtMD(parseYmd(r.at)) }) : $t('還沒做'); };
 async function goMob(done) {
   const r = mobGet();
   if (!r && selfCheckKind(selfCheckGet()) === 'see' && !await confirmDialog({ title: $t('先問過醫師，再開始'), message: $t('自我檢查有題目答「是」。問過醫師再做檢定。'), okText: $t('問過了，開始') })) return;
@@ -22943,12 +22958,13 @@ function viewTrain(root, logId) {
         const meta = await openRecorder(exOf(it), { logId: log.id });
         if (meta) { it.videoIds.push(meta.id); save(); renderFinish(); }
       }) : null); })));
-    let parts = [tiles(), hatchCard(log), grewCard(log), didCard(), coinCard(log), reelLine(log.date)];
+    const giftSlot = () => giftCard(() => { if (gone) return; repaint(); const x = root.querySelector('.pet-hatch:not([hidden])'); if (x) x.scrollIntoView({ block: 'center' }); }, log) || h('div', { hidden: true });
+    let parts = [tiles(), hatchCard(log), grewCard(log), didCard(), giftSlot(), coinCard(log), reelLine(log.date)];
     /* 從錄影數到了、影片存好了：只換這三塊，下面正在打的心得不動。正在打「做了幾下」的話等打完（離開那一格、手也放開了）再換 */
     const typing = () => !!document.activeElement && document.activeElement.matches('.fin-ask input') && parts.some(x => x.classList.contains('fin-did') && x.contains(document.activeElement));
     let wait = 0;
     repaint = () => { clearTimeout(wait); if (typing()) { wait = setTimeout(() => { if (repaint) repaint(); }, 700); return; }
-      const now = [tiles(), hatchCard(log), grewCard(log), didCard(), coinCard(log), reelLine(log.date)]; parts.forEach((x, i) => x.replaceWith(now[i])); parts = now; };
+      const now = [tiles(), hatchCard(log), grewCard(log), didCard(), giftSlot(), coinCard(log), reelLine(log.date)]; parts.forEach((x, i) => x.replaceWith(now[i])); parts = now; };
     setKids(root, back.length ? h('div', { class: 'fin-back' }, backBtn()) : null,
       h('div', { class: 'page-head fin-hero' }, Room(PERSON.standing(STD.GENERAL, who(), myM())), h('div', null,   // 做完了：白天的房間，人物站著（整個網頁同一套樣子，使用者 12-30）
         h('p', { class: 'muted' }, $t('{date}　{time} – {time2}', { date: fmtDateLong(log.date), time: fmtTime(log.startedAt), time2: fmtTime(log.endedAt) }).replace(/ – /g, '\u00a0–\u00a0')),
@@ -24859,11 +24875,11 @@ function aboutFeats(addr, copyPrompt) {
   const F = [   // 照左側欄的順序（D42 A）
     { k: 'train', tab: $t('照課表訓練'), ic: 'f_train', h: $t('照課表訓練'), line: $t('一組一組照著做，組間休息會倒數，做完自動記下來。'),
       body: [fsteps([$t('在「訓練計劃」選好今天的課表，按「開始訓練」'), $t('每做完一組按「做完這一組」，休息倒數完再做下一組'), $t('做完一個動作可以錄一段自己的影片；下次先看上次錄的')]),
-        links(h('a', { href: '#/' }, $t('看今天的訓練')), h('a', { href: '#/library' }, $t('動作影片')))], media: media('train', $t('照課表訓練')) },
+        links(h('a', { href: '#/' }, $t('看今天的訓練')), h('a', { href: '#/library' }, $t('動作影片')), setLink('mob', $t('身體檢定')))], media: media('train', $t('照課表訓練')) },
     { k: 'plans', tab: $t('排課表'), ic: 'plans', h: $t('排課表'), line: $t('在「課表」按右上的「新增課表」，選一種方式。'),
       body: [opts([[$t('貼上我的課表'), $t('一行一個動作就讀得懂，AI 的回覆也可以'), 'import'], [$t('請 AI 排'), $t('填一張表（運動的人、身體狀況、目標…），整份複製貼給 ChatGPT、Claude 或 Gemini')], [$t('自己加動作'), $t('從空白開始，也可以複製現有的')],
         [$t('請自己電腦上的 AI 排'), $t('用自己電腦上的模型（Ollama、LM Studio）')], [$t('讓 AI 直接存進來'), $t('連上之後跟它說「幫我排下週的課表」')]]),
-        links(B('btn-line', $t('複製提示詞'), copyPrompt), B('btn-line', $t('貼上課表'), () => openImportDialog())), ], media: media('import', $t('排課表')),
+        links(B('btn-line', $t('複製提示詞'), copyPrompt), B('btn-line', $t('貼上課表'), () => openImportDialog()), CLOUD_OK ? setLink('remind', $t('定時提醒')) : null), ], media: media('import', $t('排課表')),
       extra: planGuide() },
     { k: 'library', tab: $t('動作影片'), ic: 'library', h: $t('動作影片'), line: $t('每個動作的示範、你錄的影片和筆記，都在那個動作的頁面。'),
       body: [fsteps([$t('在「動作影片」點一個動作'), $t('「示範」看示範影片或照片；「我的筆記」錄影片、寫字、錄聲音'), $t('「紀錄」看這個動作做過的每一次，和那時候錄的影片')]),
@@ -25034,7 +25050,7 @@ function undoToast(msg, onUndo, ms = 10000) {
    setOpen 是打開的那一格（null：都收著，寬的畫面先放第一格）。換到別頁再回來會收起來；同一頁重畫、按瀏覽器的上一頁回來都照舊 */
 /* ---------- 定時提醒 ----------
    網頁關著的時候沒辦法自己定時，時間到了由伺服器推過來（server/lib/remind.mjs，每分鐘看一次）；sw.js 收到就顯示，按了回到這裡。
-   三種：排了課表的日子、每日簡單操、每日超慢跑。提醒跟著帳號，收不收通知是每一台裝置自己的（瀏覽器給的推送網址，rem.sub）。
+   三種：排了課表的日子、簡單操、超慢跑（這兩種自己選星期幾）。提醒跟著帳號，收不收通知是每一台裝置自己的（瀏覽器給的推送網址，rem.sub）。
    iPhone、iPad 要從主畫面的圖示打開才有通知（Safari 的分頁裡沒有 PushManager）。
    每日簡單操是一份一般的課表（可以自己改動作）：打開提醒的時候建立，提醒記著是哪一份（ref）；不排在日期上，因為一天只排得下一份課表 */
 const PUSH_KEY = 'hg-push';   // 這台裝置是誰開的通知（uid）
@@ -25044,7 +25060,7 @@ let remRev = 0;   // 改過幾次：讀到一半的時候改了，讀回來的�
 const remFresh = uid => ({ uid, key: '', items: {}, sub: null, at: 0 });
 let rem = remFresh(null);
 const DAILY_TITLE = $t('每日簡單操');
-const REM_KINDS = [['plan', $t('課表排的那天'), '18:30'], ['daily', DAILY_TITLE, '08:00'], ['jog', $t('每日超慢跑'), '20:30']];
+const REM_KINDS = [['plan', $t('課表排的那天'), '18:30'], ['daily', $t('簡單操'), '08:00'], ['jog', $t('超慢跑'), '20:30']];   // 不寫「每日」：星期幾自己選，新手測試裡有人想要一三五，看到「每日」打開了又關掉
 const dailyPlan = () => ({ schema: APP.schema, title: DAILY_TITLE, weekOf: ymd(mondayOf(new Date())), notes: '',
   exercises: [
     { id: 'daily-march', name: $t('原地踏步'), bodyParts: [$t('腿')], cues: [$t('膝蓋抬到舒服的高度')] },
@@ -25128,6 +25144,21 @@ function remindCard() {
     }
     rem.items = (await remSend({ [k]: { ...remItem(k), ...x } })).items;
   });
+  /* 還關著就按星期幾：只選那一天、一起打開。畫面先換，問通知、存的時候可以接著按別天（按完停一下再存一次） */
+  const start = (k, days) => {
+    if (busy) return;
+    const was = rem.items;
+    run(async () => {
+      try {
+        const ask = pushCan() && !remOn() ? pushOn() : true;   // iPhone 要在按下去的那一下就問
+        rem.items = { ...was, [k]: { ...remItem(k), days, on: true } }; paint();
+        if (!await ask) { clearTimeout(later[k]); rem.items = was; return; }
+        if (k === 'daily') { const ref = await dailyRef(); rem.items = { ...rem.items, [k]: { ...remItem(k), ref, on: true } }; }
+        const rev = remRev + 1, j = await remSend({ [k]: { ...rem.items[k] } });
+        if (remRev === rev) rem.items = j.items;
+      } catch (e) { clearTimeout(later[k]); rem.items = was; throw e; }
+    });
+  };
   /* 時間、星期：先改畫面，停手一下再存（連按好幾天只送一次）；時間用打的時候不重畫，不然打到一半游標就不見 */
   const later = {};
   const soft = (k, x, draw) => {
@@ -25148,10 +25179,11 @@ function remindCard() {
       onchange: () => { if (inp.value) soft(k, { time: inp.value }); else { inp.value = remItem(k).time; t.textContent = inp.value; } } });
     return h('label', { class: 'rm-time' }, t, inp);
   };
-  const daysOf = (k, name) => {
+  const daysOf = (k, name, off) => {   // 關著的時候也看得到（都沒選）：看不到就不知道星期幾可以自己選
     const x = remItem(k), mon = mondayOf(new Date());
-    return h('div', { class: 'rm-days', role: 'group', 'aria-label': name }, [...'1234567'].map(n => { const on = x.days.includes(n), d = addDays(mon, n - 1);
-      return h('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': wdLong(d), onclick: () => {
+    return h('div', { class: 'rm-days', role: 'group', 'aria-label': name }, [...'1234567'].map(n => { const on = x.on && x.days.includes(n), d = addDays(mon, n - 1);
+      return h('button', { type: 'button', class: on ? 'on' : '', disabled: off, 'aria-pressed': String(on), 'aria-label': wdLong(d), onclick: () => {
+        if (!x.on) { start(k, n); return; }
         const days = [...'1234567'].filter(m => (m === n ? !on : x.days.includes(m))).join('');
         if (days) soft(k, { days }, true); } }, wdOf(d)); }));
   };
@@ -25161,11 +25193,12 @@ function remindCard() {
       pushAsHome() ? row(dev, h('div', { class: 'rm-wide' }, B('btn-line btn-sm', $t('怎麼開'), howHome)))
         : !pushCan() || blocked ? row(dev, h('div', { class: 'rm-wide muted' }, blocked ? $t('被瀏覽器擋住了') : $t('這個瀏覽器沒有通知')))
         : row(dev, seg(dev, remOn(), device, !ready)),
-      REM_KINDS.map(([k, name]) => { const x = remItem(k); const r = row(name, timeOf(k, name), seg(name, x.on, on => save(k, { on }), !ready)); if (k !== 'plan' && x.on) r.append(daysOf(k, name)); return r; }),
+      REM_KINDS.map(([k, name]) => { const x = remItem(k); const r = row(name, timeOf(k, name), seg(name, x.on, on => save(k, { on }), !ready)); if (k !== 'plan') r.append(daysOf(k, name, !ready)); return r; }),
       pushCan() && remOn() ? h('div', { class: 'rm-row' }, B('btn-line', $t('傳一則試試'), () => run(async () => {
         const r = await cloudWait(cloudApi('POST', '/api/remind/test', { endpoint: rem.sub.endpoint }));
         if (r.gone) { await pushOff(); throw new Error('gone'); }
         if (!r.ok) throw new Error('push');
+        toast($t('送出了，幾秒內會跳出通知'));
       }))) : null);
   }
   paint();
@@ -25194,6 +25227,7 @@ const SET_GROUPS = [
   ]],
   [() => $t('個人與帳號'), [
     ['me', 'act-strength', () => [PERSON_ZH[S.settings.person], meAge() ? $t('{n} 歲', { n: meAge() }) : ''].filter(Boolean).join($t('・')) || $t('還沒選')],
+    ['mob', 'act-yoga', () => mobWhen()],
     ['needs', 'plans', () => { const n = Object.keys(S.needs.items).length; return n ? $t('{n} 項', { n }) : $t('還沒填'); }],
     ['acct', 'user', () => { const a = cloud.state === 'in' ? { email: cloud.user.email, name: cloud.member ? cloud.name : '' } : cloud.state === 'loading' ? cloud.seen : null; return cloud.state === 'fail' ? $t('連不上雲端') : a ? a.name || a.email : cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'); }],
     ['who', 'eye', () => whoSees().join($t('、')) || $t('只有你')],
@@ -25307,6 +25341,7 @@ function meFields(line, onChange = () => {}) {
     line($t('膚色'), null, dots('skin', SKINS, { s1: $t('膚色 1'), s2: $t('膚色 2'), s3: $t('膚色 3'), s4: $t('膚色 4'), s5: $t('膚色 5') })),
     line($t('髮型'), null, segEq(Seg([['bun', $t('包頭')], ['short', $t('短髮')]], HAIRDOS.includes(S.settings.hairdo) ? S.settings.hairdo : who() === 'f' ? 'bun' : 'short', v => put('hairdo', v)))),
     line($t('髮色'), null, dots('hair', HAIRS, { black: $t('黑色'), brown: $t('深棕色'), light: $t('淺棕色'), red: $t('紅棕色'), gray: $t('灰色') })),
+    line($t('衣服'), null, h('a', { class: 'btn btn-line btn-sm', href: '#/shop', onclick: () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); } }, $t('商店'))),   // 想換衣服的人都先點自己的人物
     line(birth, null, box(birth, S.settings.birth || '', '1990', (v, el) => {
       if (v != null && !(Number.isInteger(v) && v >= y - 110 && v <= y - 5)) { toast($t('出生年的數字不對'), 'err'); el.value = S.settings.birth || ''; return; }
       put('birth', v);
@@ -25388,8 +25423,9 @@ function viewSettings(root) {
   cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
     line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))));
-  const mobB = B('btn-line btn-sm', '', () => goMob(mobPaint)), mobPaint = () => { const r = mobGet(); mobB.textContent = r ? $t('{date}的結果', { date: fmtMD(parseYmd(r.at)) }) : $t('開始'); }; mobPaint();
-  cards.me = h('div', { class: 'card sec' }, h('h2', null, $t('人物')), meFields(line), line($t('身體檢定'), null, mobB));
+  const mobB = B('btn-line btn-sm', '', () => goMob(mobPaint)), mobPaint = () => { const r = mobGet(), v = $('#set-v-mob'); mobB.textContent = r ? $t('{date}的結果', { date: fmtMD(parseYmd(r.at)) }) : $t('開始'); if (v) v.textContent = mobWhen(); }; mobPaint();
+  cards.me = h('div', { class: 'card sec' }, h('h2', null, $t('人物')), meFields(line));
+  cards.mob = h('div', { class: 'card sec' }, h('h2', null, $t('身體檢定')), line($t('五個動作，大約 5 分鐘'), null, mobB));   // 自己一行：本來在「人物」的最後一行，新手測試裡 16 位沒有人找到
   cards.show = h('div', { class: 'card sec' }, h('h2', null, $t('顯示與提示')),
     line($t('字的大小'), null, segEq(Seg([['m', $t('標準')], ['l', $t('大')], ['xl', $t('特大')]], S.settings.fontScale, v => set('fontScale', v)))),
     line($t('提示音'), null, h('div', { class: 'row set-pair' }, onoff('sound'), B('btn-line btn-sm', $t('試聽'), () => { const was = S.settings.sound; S.settings.sound = true; whistle(); S.settings.sound = was; }))),
