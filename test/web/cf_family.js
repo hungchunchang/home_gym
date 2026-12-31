@@ -24,7 +24,7 @@ const FAM = () => {
   window.__who = async name => { const s = document.querySelector('.rtop .rwho-s'), o = [...s.options].find(x => x.textContent === name); if (!o) throw new Error('選單裡沒有：' + name); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); await __t.quiet(); };
   window.__bell = async () => { const b = [...document.querySelectorAll('.bell-b')].find(x => x.offsetParent); if (b && b.getAttribute('aria-expanded') !== 'true') { b.click(); await __t.frames(); } return !!b; };   // 打開右上角的通知
   window.__fam = async () => {
-    if (cloud.state === 'in') await cloudPeople(); location.hash = '#/settings'; await __t.quiet(); location.hash = '#/social'; await __t.quiet();
+    if (cloud.state === 'in') await cloudPeople(); location.hash = '#/settings'; await __t.quiet(); location.hash = '#/family'; await __t.quiet();
     const tab = document.querySelector('#tabs [data-tab="social"]'), row = document.querySelector('.room-inv .row');
     return { tab: !tab.hidden, n: tab.dataset.n || null, h1: document.querySelector('#main h1').textContent, status: [...document.querySelectorAll('#main [role=status], #main .empty h2')].filter(x => !x.closest('.soc-rooms')).map(x => x.textContent).join('|'),   // 社群頁下面教室那一段的不算
       invites: [...document.querySelectorAll('.room-invs .set-line')].filter(l => !/教室/.test(l.querySelector('.soc-tag').textContent)).map(l => ({ name: l.querySelector('.label').textContent, email: (l.querySelector('.muted') || {}).textContent || '', btns: [...l.querySelectorAll('button')].map(b => b.textContent).join('|') })),
@@ -66,8 +66,8 @@ const FAM = () => {
   // ---------- F1 登入、還沒有家人 ----------
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   a = await A.ev(() => __fam());
-  check('F1 signed in with no family: "no family yet" (no "family can see" card yet; family comes before classrooms when I coach none), then the email box with "invite" and "share an invite link"; no cards, no invitations; no family list was created',
-    a.tab && a.status === '還沒有家人' && !a.share && a.order === 'fam,rooms' && a.cards.length === 0 && a.invites.length === 0 && a.row === '邀請|分享邀請連結' && a.ph === 'Google 帳號的 email' && (await admin('family/main')).length === 0, a);
+  check('F1 signed in with no family: "no family yet" (no "family can see" card yet; the classes are in their own tab), then the email box with "invite" and "share an invite link"; no cards, no invitations; no family list was created',
+    a.tab && a.status === '還沒有家人' && !a.share && a.order === 'fam' && a.cards.length === 0 && a.invites.length === 0 && a.row === '邀請|分享邀請連結' && a.ph === 'Google 帳號的 email' && (await admin('family/main')).length === 0, a);
   for (const [w, h] of [[1728, 1000], [390, 844]]) { await A.size(w, h); await A.ev(() => __fam()); const l = await A.ev(() => __lay()); check(`F1b empty page at ${w}: nothing sticks out`, l.over === 0 && !l.outside.length && !l.clipped.length, l); await A.shot(path.join(OUT, `family-empty-${w}.png`)); }
   await A.size(1728, 1000);
 
@@ -122,7 +122,7 @@ const FAM = () => {
   check('F5 both see each other\'s records at once; the inviter\'s page shows the family card with "assign a plan" and "remove" and no pending chip',
     den === 'allowed/allowed' && denA === 'allowed/allowed' && eq(a.cards, ['小安（我）', '媽媽+一起練+移除']) && a.chips.length === 0, { den, denA, a });
   t = await A.ev(async () => { const card = [...document.querySelectorAll('.fam-card')].find(c => /媽媽/.test(c.textContent)); await __t.click('看紀錄', card); await __t.until(() => location.hash === '#/stats'); await __t.quiet();
-    const out = { hash: location.hash, who: statsState.who, on: [...document.querySelectorAll('.rtop .rwho-s option:checked')].map(b => b.textContent) }; await __who('我'); location.hash = '#/social'; await __t.quiet(); return out; });
+    const out = { hash: location.hash, who: statsState.who, on: [...document.querySelectorAll('.rtop .rwho-s option:checked')].map(b => b.textContent) }; await __who('我'); location.hash = '#/family'; await __t.quiet(); return out; });
   check('F5b every family card (mine too) has a "see records" button; on someone else\'s card it opens the records page on that person', a.see && t.hash === '#/stats' && t.who === 'b1' && eq(t.on, ['媽媽']), t);
 
   // ---------- F6 邀請連結 ----------
@@ -140,7 +140,7 @@ const FAM = () => {
   await C.shot(path.join(OUT, 'family-link-1728.png'));
   t = await C.ev(async () => { await __t.click('接受'); await __t.quiet(); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
   check('F6b opening the link: not signed in it asks to sign in; after signing in the invitation is at the top of the family page; accepting makes them family and lands on the family page',
-    c.h1 === '社群' && c.status === '還沒登入' && eq(c2.invites, ['小安|an@example.com']) && t.hash === '#/social' && t.toast === '已和小安成為家人' && eq(t.cards, ['爸爸（我）', '小安']) && (await admin('faminv/' + lid)).length === 0, { c, c2, t });
+    c.h1 === '社群' && c.status === '還沒登入' && eq(c2.invites, ['小安|an@example.com']) && t.hash === '#/family' && t.toast === '已和小安成為家人' && eq(t.cards, ['爸爸（我）', '小安']) && (await admin('faminv/' + lid)).length === 0, { c, c2, t });
   check('F6c not passed on: 媽媽 and 爸爸 are both family of 小安 but cannot see each other', (await B.ev(() => __see('c1'))) === 'permission-denied/permission-denied' && (await C.ev(() => __see('b1'))) === 'permission-denied/permission-denied');
   await B.ev(() => __signIn('d1', 'qi@example.com', '小琪'));   // 小琪（別台裝置）拿到同一個連結
   const openLink = id => B.ev(async x => { window.__toasts = []; location.hash = '#/family/join/' + x; await __t.quiet(); return { hash: location.hash, toasts: window.__toasts.slice(), cards: document.querySelectorAll('.fam-card').length }; }, id);
@@ -148,7 +148,7 @@ const FAM = () => {
   const exp = await be.as('a1', 'an@example.com', '小安'), oldLink = 'L' + 'x'.repeat(23);
   await exp.commit([{ set: 'faminv/' + oldLink, data: { from: 'a1', fromName: '小安', fromEmail: 'an@example.com', exp: Date.now() + 1500, _s: T } }]); await new Promise(r => setTimeout(r, 2000));
   const t2 = await openLink(oldLink);
-  check('F6d a used link and an expired one: says so, goes to the family page, nothing is added', t.hash === '#/social' && t.toasts.includes('這個邀請連結已經用過或過期了') && t2.hash === '#/social' && t2.toasts.includes('這個邀請連結已經用過或過期了') && t2.cards === 0 && eq(await ids('users/d1/fam'), []), { t, t2 });
+  check('F6d a used link and an expired one: says so, goes to the family page, nothing is added', t.hash === '#/family' && t.toasts.includes('這個邀請連結已經用過或過期了') && t2.hash === '#/family' && t2.toasts.includes('這個邀請連結已經用過或過期了') && t2.cards === 0 && eq(await ids('users/d1/fam'), []), { t, t2 });
   await B.ev(() => __signIn('b1', 'mom@example.com', '媽媽'));
 
   // ---------- F7 家人不能互相指派課表（只有教練可以，在「教室」那一頁）----------
@@ -170,7 +170,7 @@ const FAM = () => {
     return { st, chips: [...document.querySelectorAll('.home-chips .coin-chip')].map(x => x.getAttribute('href')), bud: document.querySelectorAll('.home-head .hroom .room-buddy, .home-none .hroom .room-buddy').length,
       s: [buddyStreak(P([0, 2, 4], [0, 2, 4]), P([1, 3], [1, 3])), buddyStreak(P([0, 2, 4], [2, 4]), P([1, 3], [1, 3])), buddyStreak(P([0, 2, 4], [0, 4]), P([1, 3], [1, 3])), buddyStreak(P([1, 5], [1, 5]), P([1, 5], [1])), buddyStreak(P([], [0]), P([], []))] }; });
   check('F7r once both picked each other: the card shows "一起連續 n 天", the home room has the partner standing in it and a streak number; the streak counts the days either had training planned and everyone who had did it, rest days do not break it, today not done yet does not break it, a missed planned day resets it',
-    /^一起連續 \d+ 天$/.test(t.st) && t.chips.includes('#/social') && t.bud === 1 && eq(t.s, [5, 4, 2, 1, 0]), t);
+    /^一起連續 \d+ 天$/.test(t.st) && t.chips.includes('#/family') && t.bud === 1 && eq(t.s, [5, 4, 2, 1, 0]), t);
   await A.ev(async () => { S.settings.buddy = null; await saveSettings(); cloud.profiled = false; await cloudProfile(); }); await B.ev(async () => { S.settings.buddy = null; await saveSettings(); cloud.profiled = false; await cloudProfile(); });
   t = await A.ev(async () => { window.__toasts = []; openRoomAssign({ id: '_fam', name: '家人' }, [{ uid: 'b1', name: '媽媽' }], ['b1']); await __t.quiet(); return { modal: !!__t.modal(), toast: __t.lastToast() }; });
   check('F7b even if the assign window is asked for with family, it does not open and says only a coach can assign', !t.modal && t.toast === '只有教練可以指派課表', t);
@@ -229,7 +229,7 @@ const FAM = () => {
   const seen = await A.ev(async () => { cloud.cache.clear(); const r = await __denied((fb, db) => fb.getDocs(fb.collection(db, 'users', 'b1', 'notes'))); const p = await cloudPerson('b1'); return r + '/' + p.notes.size; });
   check('F9b "family can see": records always (fixed), notes and activities on by default, weight and video off (fixed); turning notes off is saved to my profile ("已儲存" says so) and family then reads no notes (without an error)',
     eq(t.rows, ['人物、肌力、寵物:1x', '訓練紀錄:1x', '美幣和買的東西:0', '筆記:1', '跑步、騎車等活動:1', '體重、體脂:0x', '影片:0x']) && eq(t.set, ['notes']) && t.toast === '已儲存' && eq(hid, ['notes']) && seen === 'allowed/0', { t, hid, seen });
-  const inSet = await B.ev(async () => { location.hash = '#/settings'; await __t.quiet(); const c = document.querySelector('#main .soc-share.in-set'); const out = c ? [c.closest('.set-sec').dataset.set, ...[...c.querySelectorAll('label')].map(l => l.textContent + ':' + (l.querySelector('input').checked ? 1 : 0))] : null; location.hash = '#/social'; await __t.quiet(); return out; });
+  const inSet = await B.ev(async () => { location.hash = '#/settings'; await __t.quiet(); const c = document.querySelector('#main .soc-share.in-set'); const out = c ? [c.closest('.set-sec').dataset.set, ...[...c.querySelectorAll('label')].map(l => l.textContent + ':' + (l.querySelector('input').checked ? 1 : 0))] : null; location.hash = '#/family'; await __t.quiet(); return out; });
   check('F9c the same "family can see" is also in settings, under "who can see my records and videos", showing the same choice', eq(inSet, ['who', '人物、肌力、寵物:1', '訓練紀錄:1', '美幣和買的東西:0', '筆記:0', '跑步、騎車等活動:1', '體重、體脂:0', '影片:0']), inSet);
   await B.ev(async () => { [...document.querySelectorAll('.soc-share label')].find(l => l.textContent === '筆記').querySelector('input').click(); await __t.until(() => !(cloud.people.find(p => p.uid === cloud.user.uid).famHide || []).includes('notes')); await __t.quiet(); });
 
@@ -264,7 +264,7 @@ const FAM = () => {
   for (const k of ['e1', 'e2', 'e3']) await as[k].commit([{ set: `users/${k}`, data: { name: P[k][2], email: P[k][1], photo: '', days: [], _s: T } }, { set: `users/${k}/logs/old1`, data: { id: 'old1', d: JSON.stringify(LOG), _u: 1, _s: T } }]);
   const as2 = async k => { await E.ev((s, e, n) => __signIn(s, e, n), ...P[k]); return E.ev(() => __fam()); };
   let e = await as2('e2');
-  const roomsTab = await E.ev(async () => { location.hash = '#/social'; await __t.quiet(); return [...document.querySelectorAll('.room-card h2')].map(h => h.textContent); });
+  const roomsTab = await E.ev(async () => { location.hash = '#/rooms'; await __t.quiet(); return [...document.querySelectorAll('.room-card h2')].map(h => h.textContent); });
   check('F11a someone in the old family classroom signs in: they write their own side toward everyone in it; on the page those people are family, and the old classroom is not listed as a classroom',
     eq(await ids('users/e2/fam'), ['e1', 'e3']) && eq((await admin('users/e2/fam/e1'))[0].data.room, 'family') && eq(e.cards, ['阿美（我）', ...zh(['阿宏', '阿傑']).map(x => x + '+一起練+移除')]) && eq(roomsTab, []) && (await admin('rooms/family')).length === 1, { e, roomsTab });
   e = await as2('e3');
@@ -288,7 +288,7 @@ const FAM = () => {
   check('F11g the person who was invited to the old classroom but never joined finds a family invitation from the coach', eq(e.invites, [{ name: '阿宏', email: 'hung@example.com', btns: '接受|不要' }]) && e.n === '1', e);
   t = await homeInv(E);
   const t11 = await E.ev(async () => { await __t.click('接受', document.querySelector('.bell-list:not([hidden]) .news-row')); await __t.quiet(); return { hash: location.hash, toast: __t.lastToast(), cards: [...document.querySelectorAll('.fam-card .fam-top strong')].map(s => s.textContent) }; });
-  check('F11h accepting under the bell makes them family and goes to the family page', t.length === 1 && t[0].text === '阿宏邀請你當家人' && t11.hash === '#/social' && t11.toast === '已和阿宏成為家人' && eq(t11.cards, ['阿琳（我）', '阿宏']) && eq(await ids('users/e4/fam'), ['e1']) && (await admin('faminv')).every(d => d.data.to !== 'lin@example.com'), { t, t11 });
+  check('F11h accepting under the bell makes them family and goes to the family page', t.length === 1 && t[0].text === '阿宏邀請你當家人' && t11.hash === '#/family' && t11.toast === '已和阿宏成為家人' && eq(t11.cards, ['阿琳（我）', '阿宏']) && eq(await ids('users/e4/fam'), ['e1']) && (await admin('faminv')).every(d => d.data.to !== 'lin@example.com'), { t, t11 });
   check('F12 no errors on any page', [A, B, C, E].every(p => !p.errs.length), [A, B, C, E].map(p => p.errs));
 
   for (const p of [A, B, C, E]) await p.close();

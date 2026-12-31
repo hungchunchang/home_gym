@@ -1,5 +1,5 @@
 // 文件的讀和寫。資料長得跟原本放在 Firestore 的一樣：用路徑找的 JSON 文件
-//   family/main、rooms/{id}、faminv/{id}、users/{uid}、users/{uid}/{exercises|plans|logs|kv|gone|sees|inbox|fam}/{id}
+//   family/main、rooms/{id}、faminv/{id}、users/{uid}、users/{uid}/{exercises|plans|logs|kv|gone|sees|inbox|fam|feed}/{id}
 // 每一次讀、每一筆寫都先過存取規則（rules.mjs）。
 //
 // 一個請求用到的資料庫查詢次數是固定的幾次，不會隨著讀幾份、寫幾筆變多（免費方案一個請求最多 50 次）：
@@ -110,7 +110,7 @@ export async function read(env, user, ops) {
   for (const op of list) {
     if (op.get) seed.push(op.get);
     const k = op.get ? docKind(op.get) : collKind(op.list);
-    if ((k.kind === 'profile' || k.kind === 'store') && rules.uid && k.uid !== rules.uid && okId(k.uid)) seed.push(`users/${rules.uid}/fam/${k.uid}`, `users/${k.uid}/fam/${rules.uid}`, `users/${rules.uid}/sees/${k.uid}`);
+    if ((k.kind === 'profile' || k.kind === 'store' || k.kind === 'feed') && rules.uid && k.uid !== rules.uid && okId(k.uid)) seed.push(`users/${rules.uid}/fam/${k.uid}`, `users/${k.uid}/fam/${rules.uid}`, `users/${rules.uid}/sees/${k.uid}`);
   }
   await snap.load(seed);
   const answers = await settle(snap, rules, () => {
@@ -283,6 +283,7 @@ export async function commit(env, user, writes) {
     if (w.kind === 'delete') continue;
     const k = docKind(w.path);
     if ((k.kind === 'inbox' || k.kind === 'coachv' || k.kind === 'cnote' || k.kind === 'watch') && okId(w.data.room) && w.data.room !== FAM_ROOM && w.data.room !== 'family') seed.push(`rooms/${w.data.room}`);   // 家人不能指派，不用讀
+    if (k.kind === 'feed' && user && okId(k.uid) && k.uid !== user.uid) seed.push(`users/${user.uid}/fam/${k.uid}`, `users/${k.uid}/fam/${user.uid}`, `users/${user.uid}/sees/${k.uid}`);
     if (k.kind === 'fam') {
       if (okId(k.id)) seed.push(`users/${k.id}/fam/${k.uid}`);
       if (okId(w.data.inv)) seed.push(`faminv/${w.data.inv}`);
