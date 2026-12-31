@@ -37,10 +37,11 @@ const HELP = () => {
 
   let r = await A.ev(async () => ({ rows: await __rmOpen(), v: __val(), over: __t.overflow(), asked: window.__asked || 0 }));
   check('R1 everything is off at first, with a time ready for each, and nothing has been asked', r.rows.length === 4 && r.rows.every(x => x.on === '關') && r.rows.map(x => x.time).join() === ',18:30,08:00,20:30' && r.v === '關' && r.over <= 0 && !r.asked, r);
+  check('R1b the easy moves and the jog already show the seven weekdays, none of them chosen; the plan has none', r.rows.map(x => x.days).join() === ',,0000000,0000000' && r.rows[2].t === '簡單操' && r.rows[3].t === '超慢跑', r.rows);
   r = await A.ev(async () => { await __rmSet(0, '開'); return { rows: __rm(), v: __val(), key: window.__subKey }; });
   check('R2 turning this device on also turns on the plan reminder, and offers a test', r.rows[0].on === '開' && r.rows[1].on === '開' && r.rows[4] && r.rows[4].btn === '傳一則試試' && r.v === '1 個開著' && r.key === 65, r);
   r = await A.ev(async () => { await __rmSet(4, '傳一則試試'); return document.querySelector('#toast-root').textContent; });
-  check('R3 the test goes out to this device', got.join() === '/dev1' && !/沒有成功/.test(r), { got, r });
+  check('R3 the test goes out to this device, and the page says it was sent', got.join() === '/dev1' && !/沒有成功/.test(r) && /送出了/.test(r), { got, r });
   r = await A.ev(async () => { await __rmSet(2, '開'); await __rmSet(3, '開'); await __sync(); const p = [...S.plans.values()]; return { rows: __rm(), n: p.length, title: p[0].title, items: p[0].sessions[0].items.length, sched: S.schedule.size, pose: p[0].sessions[0].items.filter(i => stdOf(S.exercises.get(i.exerciseId))).length }; });
   const rows = db("SELECT kind, time, days, tz, ref, next_at FROM reminders");
   check('R4 daily moves become one ordinary plan (5 moves, each with its own drawing), not put on a date', r.n === 1 && r.title === '每日簡單操' && r.items === 5 && r.pose === 5 && r.sched === 0 && r.rows[2].days === '1111111' && rows.length === 3 && rows.every(x => x.next_at > Date.now()) && rows.find(x => x.kind === 'daily').ref, { r, rows });
@@ -56,6 +57,13 @@ const HELP = () => {
     cloudApi = async (m, u, b) => { const j = await real(m, u, b); if (m === 'GET' && u === '/api/remind') await gate; return j; };
     const slow = remLoad(); await __t.sleep(200); await __rmSet(1, '關'); let1(); await slow; cloudApi = real; const off = remItem('plan').on; await __rmSet(1, '開'); return { off, on: remItem('plan').on }; });
   check('R6b an answer that was asked for before a change does not undo it on the screen', r.off === false && r.on === true, r);
+
+  r = await A.ev(async () => { const b = i => document.querySelectorAll('#set-b-remind .rm-row')[3].querySelectorAll('.rm-days button')[i]; await __rmSet(3, '關'); const off = __rm()[3]; b(0).click(); await __t.sleep(30); const now = __rm()[3]; b(2).click(); b(4).click(); await __t.sleep(1200); return { off, now, end: __rm()[3] }; });
+  const three = db("SELECT * FROM reminders WHERE kind = 'jog'")[0];
+  check('R5b with the reminder off, pressing a weekday turns it on for that day only; more days can be added right away', r.off.on === '關' && r.off.days === '0000000' && r.now.on === '開' && r.now.days === '1000000' && r.end.on === '開' && r.end.days === '1010100' && three.days === '135' && three.time === '19:05', { r, three });
+  r = await A.ev(async () => { const p = [...S.plans.values()][0], d = ymd(addDays(new Date(), 3)); openAssign(p, null, () => {}); await __t.sleep(100); const before = /幾點提醒我/.test(__t.modal().textContent); __t.modal().querySelector('.modal-x').click(); await assignTraining(d, p, p.sessions[0]);
+    openAssign(p, null, () => {}); await __t.sleep(100); await __t.click('選時間', __t.modal()); await __t.sleep(400); const out = { before, open: !!__t.modal(), hash: location.hash, on: (document.querySelector('#main .set-sec.on') || { dataset: {} }).dataset.set }; await unassignTraining(d); return out; });
+  check('R5c after a plan is put on a date, that dialog leads to where the reminder time is chosen', !r.before && !r.open && r.hash === '#/settings' && r.on === 'remind', r);
 
   await A.reload(); await A.inject(); await help(A);
   r = await A.ev(async () => { await __t.until(() => cloud.state === 'in' && rem.sub, 8000); return { rows: await __rmOpen(), asked: window.__asked || 0 }; });
@@ -77,8 +85,8 @@ const HELP = () => {
     const run = async (k, e) => { on[k]({ waitUntil: x => wait.push(x), ...e }); await Promise.all(wait); return out; };
     return { push: text => run('push', { data: { json: () => JSON.parse(text) } }), click: url => run('notificationclick', { notification: { data: { url }, close: () => { out.closed++; } } }) }; };
   const jogUrl = be.url + '/#/game/go/jog';
-  r = (await sw().push(JSON.stringify({ web_push: 8030, notification: { title: '每日超慢跑', body: '今天還沒做', tag: 'hg-jog', navigate: jogUrl } }))).shown;
-  check('R10 a pushed reminder is shown with its text and where it goes', r.length === 1 && r[0].t === '每日超慢跑' && r[0].body === '今天還沒做' && r[0].data.url === jogUrl, r);
+  r = (await sw().push(JSON.stringify({ web_push: 8030, notification: { title: '超慢跑', body: '今天還沒做', tag: 'hg-jog', navigate: jogUrl } }))).shown;
+  check('R10 a pushed reminder is shown with its text and where it goes', r.length === 1 && r[0].t === '超慢跑' && r[0].body === '今天還沒做' && r[0].data.url === jogUrl, r);
   r = (await sw().push('not json')).shown;
   check('R11 content that cannot be read still shows something (or the browser would cancel it)', r.length === 1 && r[0].t === 'HomeGym', r);
   const said = [], tab = { url: be.url + '/#/', postMessage: m => said.push(m), focus: async () => said.push('focus') }, c0 = await sw().click(jogUrl), c1 = await sw([tab]).click(jogUrl), c2 = await sw().click('https://example.com/x');
@@ -89,8 +97,8 @@ const HELP = () => {
   check('R12 signing out stops notifications on this device', db('SELECT count(*) AS n FROM push_devices')[0].n === 0 && r.sub === null && r.rows.length === 1 && /登入/.test(r.rows[0].btn), r);
 
   const B = await open(be.url + '/#/', 'remindB', { w: 390, h: 844, plans: 0, pre: STUB(HOST) + `;localStorage.setItem('t-ans', 'denied')` }); await help(B); await B.ev(() => __signIn('rb', 'rb@example.com', '小白'));
-  r = await B.ev(async () => { await __rmOpen(); await __rmSet(1, '開'); return __rm(); });
-  check('R13 saying no to the browser: it says so, and nothing is turned on', r[0].on === '' && r[1].on === '關' && r.length === 4 && db("SELECT count(*) AS n FROM reminders WHERE uid = 'rb'")[0].n === 0, r);
+  r = await B.ev(async () => { await __rmOpen(); document.querySelectorAll('#set-b-remind .rm-row')[3].querySelector('.rm-days button').click(); await __t.sleep(500); const day = __rm()[3]; localStorage.removeItem('t-perm'); await __rmSet(1, '開'); return [...__rm(), day]; });
+  check('R13 saying no to the browser: it says so, and nothing is turned on (not by a weekday either)', r[0].on === '' && r[1].on === '關' && r[4].on === '關' && r[4].days === '0000000' && r.length === 5 && db("SELECT count(*) AS n FROM reminders WHERE uid = 'rb'")[0].n === 0, r);
   await B.ev(() => { delete window.PushManager; Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)', configurable: true }); });
   r = await B.ev(async () => { location.hash = '#/'; await __t.sleep(300); const rows = await __rmOpen(); [...document.querySelectorAll('#set-b-remind .btn')].find(b => b.textContent === '怎麼開').click(); await __t.sleep(200); return { b: rows[0].btn, li: [...document.querySelectorAll('.modal li')].map(x => x.textContent) }; });
   check('R14 in an iPhone browser tab it says how to add the app to the Home Screen', r.b === '怎麼開' && r.li.length === 3, r);

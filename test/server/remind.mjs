@@ -113,7 +113,7 @@ try {
   await put(A, 'uA', 'logs', 'l1', log('l1', 'p1', [{ reps: 8 }])); f = await fire('uA', 'plan');
   check('R6 already training or done today: not reminded', f.due === 1 && f.sent === 0, f);
   f = await fire('uA', 'daily'); m = f.got[0] && await d1.open(f.got[0].body);
-  check('R7 the daily moves are separate from the plan, and open their own page', f.sent === 1 && m.notification.title === '每日簡單操' && m.notification.navigate === MAIN + '/#/plan/pd', m);
+  check('R7 the daily moves are separate from the plan, and open their own page', f.sent === 1 && m.notification.title === '簡單操' && m.notification.navigate === MAIN + '/#/plan/pd', m);
   await put(A, 'uA', 'logs', 'l2', log('l2', 'pd', [{ reps: 8 }]));
   check('R8 daily moves done today: not reminded', (await fire('uA', 'daily')).sent === 0);
   await put(A, 'uA', 'kv', 'schedule', { [today]: { planId: 'pr', sessionId: 's1' } });
@@ -121,7 +121,7 @@ try {
   check('R9 a planned run counts as done once there is a run that day', r9 === 1 && (await fire('uA', 'plan')).sent === 0);
   await post(B, '/api/remind', { tz: TZ, items: { jog: { on: true, time: '20:30' } } });
   f = await fire('uB', 'jog'); m = f.got[0] && await d2.open(f.got[0].body);
-  check('R10 slow jog, in the language of that device', f.sent === 1 && f.got[0].url === '/b1' && m.notification.title === '毎日のスロージョギング' && m.notification.navigate === MAIN + '/#/game/go/jog', m);
+  check('R10 slow jog, in the language of that device', f.sent === 1 && f.got[0].url === '/b1' && m.notification.title === 'スーパースロージョギング' && m.notification.navigate === MAIN + '/#/game/go/jog', m);
   await put(B, 'uB', 'activities', 'j1', { id: 'j1', date: today, type: 'running', game: { id: 'jog', score: 900 } });
   check('R11 jogged in the game today: not reminded', (await fire('uB', 'jog')).sent === 0);
   force('uB', 'jog', Date.now() - 3 * 3600000); const late = await runReminders(env);
