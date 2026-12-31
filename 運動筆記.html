@@ -3208,6 +3208,9 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #10131b; touch-action: none; }
 .rl-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rl-sets > .rl-wait { grid-column: 1 / -1; margin: 0; }
+.rl-note { margin: 0; padding: .7rem .9rem; border-radius: .7rem; background: var(--warn-soft); color: var(--warn-ink); font-weight: 700; overflow-wrap: anywhere; }
+.rl-done > .rl-notes { grid-column: 1 / -1; display: grid; gap: .5rem; } .rl-notes:empty { display: none; }
+.rl-up { display: flex; align-items: center; gap: .6rem; } .rl-up[hidden] { display: none; }
 .rl-list > .vp-load { min-height: 12rem; padding: 1rem; border-radius: 14px; }
 .rl-strip > .vp-load { grid-column: 1 / -1; grid-auto-flow: column; }
 #rl-host { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; overflow: hidden; opacity: .01; pointer-events: none; }
@@ -4063,6 +4066,7 @@ en: {
 "給誰": "To whom",
 "哪一天": "Which day",
 "排進去": "Schedule it",
+"讀不到影片清單": "Couldn't read the list of videos",
 "讀不到這個人的紀錄": "Can't load this person's records",
 "{label}（{n} 個邀請）": "{label} ({n} invitations)",
 "已經邀請過了": "Already invited",
@@ -4273,11 +4277,13 @@ en: {
 "影片讀不出畫面": "Couldn't read the video's picture",
 "個人最佳": "Personal bests",
 "總量": "volume",
+"做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "You left this screen while the video was being made, which would cut it short. Stay on this screen and make it again",
+"這台裝置沒有錄出影片": "This device didn't record the video",
 "{name}的當日影片": "{name}'s day video",
 "這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari": "This browser can't make videos. Please use the latest Chrome or Safari.",
-"讀不到影片清單": "Couldn't read the list of videos",
 "做成影片": "Make video",
 "影片載入中，還有 {n} 段": "Loading, {n} left",
+"還有影片沒載到，請按「再試一次」或不要勾：{names}": "Some videos didn't load. Press “Try again” or untick them: {names}",
 "至少要放一段影片": "Include at least one clip",
 "{name}：從第幾秒開始": "{name}: start time",
 "放進影片": "Include",
@@ -4288,10 +4294,15 @@ en: {
 "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet",
 "其他組的影片還在{name}的裝置上，還沒傳上雲端": "Videos of the other sets are still on {name}'s device and not in the cloud yet",
 "影片沒有做成功：": "The video couldn't be made: ",
-"有 {n} 段打不開，沒有放進影片": "{n} clips couldn't be opened and were left out",
+"這幾段打不開，沒有放進影片：{names}": "These clips couldn't be opened and were left out: {names}",
+"示意照片沒載到，只有字：{names}": "Demo photos didn't load, text only: {names}",
 "已留在 {date} 的紀錄": "Kept in your records for {date}",
+"沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
 "沒辦法分享：": "Couldn't share: ",
+"有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded",
 "做成當日影片": "Make a day video",
+"做好的影片在這台裝置上放不出來，請按「重做」": "The finished video won't play on this device. Press “Redo”",
+"沒有傳出去：{why}": "Not sent: {why}",
 "重做": "Redo",
 "存到這台裝置": "Save to this device",
 "分享": "Share",
@@ -6887,6 +6898,7 @@ ja: {
 "給誰": "誰に",
 "哪一天": "何日",
 "排進去": "入れる",
+"讀不到影片清單": "動画の一覧を読み込めませんでした",
 "讀不到這個人的紀錄": "この人の記録を読み込めません",
 "{label}（{n} 個邀請）": "{label}（招待 {n} 件）",
 "已經邀請過了": "すでに招待しています",
@@ -7097,11 +7109,13 @@ ja: {
 "影片讀不出畫面": "動画の映像を読み取れませんでした",
 "個人最佳": "自己ベスト",
 "總量": "総重量",
+"做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "作成中にこの画面を離れたため、動画が途切れます。この画面のまま、もう一度作ってください",
+"這台裝置沒有錄出影片": "この端末で動画を記録できませんでした",
 "{name}的當日影片": "{name}さんの1日の動画",
 "這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari": "このブラウザでは動画を作れません。最新の Chrome か Safari を使ってください。",
-"讀不到影片清單": "動画の一覧を読み込めませんでした",
 "做成影片": "動画を作る",
 "影片載入中，還有 {n} 段": "読み込み中、残り{n}本",
+"還有影片沒載到，請按「再試一次」或不要勾：{names}": "読み込めていない動画があります。「もう一度」を押すか、チェックを外してください：{names}",
 "至少要放一段影片": "少なくとも 1 本の動画を入れてください",
 "{name}：從第幾秒開始": "{name}：開始位置",
 "放進影片": "動画に入れる",
@@ -7112,10 +7126,15 @@ ja: {
 "影片還在{name}的裝置上，還沒傳上雲端": "動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
 "其他組的影片還在{name}的裝置上，還沒傳上雲端": "ほかのセットの動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
 "影片沒有做成功：": "動画を作れませんでした：",
-"有 {n} 段打不開，沒有放進影片": "開けなかった{n}本は動画に入れていません",
+"這幾段打不開，沒有放進影片：{names}": "開けなかったため、動画に入っていません：{names}",
+"示意照片沒載到，只有字：{names}": "見本の写真を読み込めず、文字だけです：{names}",
 "已留在 {date} 的紀錄": "{date}の記録に残しました",
+"沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "記録に残せませんでした。先に「この端末に保存」を押してください。{why}",
 "沒辦法分享：": "共有できませんでした：",
+"有 {n} 段影片超過 95 MB，傳不上雲端": "95 MB を超える動画が {n} 本あり、アップロードできません",
 "做成當日影片": "今日の動画を作る",
+"做好的影片在這台裝置上放不出來，請按「重做」": "できた動画をこの端末で再生できません。「作り直す」を押してください",
+"沒有傳出去：{why}": "送信できませんでした：{why}",
 "重做": "作り直す",
 "存到這台裝置": "この端末に保存",
 "分享": "共有",
@@ -12638,7 +12657,7 @@ async function cloudVideoDel(id) {
   if (res.status === 401) cloudAsk();
   if (!res.ok && res.status !== 404) throw cloudErr('unavailable', $t('雲端回應 {status}', { status: res.status }), res.status);
 }
-function cloudVideos() { return cloudVid.busy || (cloudVid.busy = cloudVideosRun().catch(e => console.error(e)).finally(() => { cloudVid.busy = null; cloudSyncText(); })); }
+function cloudVideos() { return cloudVid.busy || (cloudVid.busy = cloudVideosRun().catch(e => console.error(e)).finally(() => { cloudVid.busy = null; cloudSyncText(); reelPaint(); })); }
 async function cloudVideosRun() {
   if (cloud.state !== 'in' || !cloud.sync || dbAcct.moving) return;
   const me = cloud.user.uid, same = () => cloud.state === 'in' && !!cloud.user && cloud.user.uid === me && cloud.sync && !dbAcct.moving;
@@ -12734,7 +12753,7 @@ async function openPerson(uid) {
   if (cloud.state !== 'in' || !cloud.member) return;   // 還在連線
   if (uid === cloud.user.uid) statsState.who = null;
   else {
-    try { await cloudPerson(uid); } catch (e) { console.error(e); toast($t('讀不到這個人的紀錄'), 'err'); return; }
+    try { const p = await cloudPerson(uid); if (!p.videos && coachRoomOf(uid)) toast($t('讀不到影片清單'), 'err', 6000); } catch (e) { console.error(e); toast($t('讀不到這個人的紀錄'), 'err'); return; }
     statsState.who = uid;
   }
   Object.assign(statsState, { sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, pick: 0, day: null });
@@ -14118,7 +14137,7 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   canvas.width = REEL.w; canvas.height = REEL.h;
   /* 影片一段一段開：放這一段的時候先開下一段（手機上同時開太多支影片會不夠力） */
   const loads = parts.map(() => null), load = i => i < parts.length ? (loads[i] = loads[i] || (parts[i].photo ? reelImg(parts[i].img) : reelVideo(parts[i].url, parts[i].start))) : null;
-  load(0); let lost = 0;
+  load(0); const lost = [], pics = [];   // 打不開、沒有放進去的；示意照片沒載到的（位置）
   const segs = [{ kind: 'head', len: REEL.head }, ...parts.map((p, i) => ({ kind: 'clip', len: p.len, p, i })), { kind: 'tail', len: REEL.tail }];
   const total = sum(segs.map(s => s.len)), mime = reelMime(), shots = [];
   reelCard(ctx, 'head', info);
@@ -14126,17 +14145,25 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   const rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: REEL.bps });
   const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const stopped = new Promise(r => { rec.onstop = r; });
-  rec.start(500);
+  /* 做到一半斷掉（切到別的 App、鎖住螢幕，或瀏覽器自己停了）：後面會少掉或停住，不能當成做好了 */
+  let broke = null; const away = () => { if (document.hidden) broke = broke || $t('做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次'); };
+  rec.onerror = e => { console.error(e); broke = broke || (e && e.error && e.error.message) || $t('這台裝置沒有錄出影片'); };
+  const off = () => { if (!broke && rec.state === 'inactive') broke = $t('這台裝置沒有錄出影片'); return broke || stop(); };
+  document.addEventListener('visibilitychange', away); away();
   let doneSec = 0, cur = null;
   try {
+    rec.start(500);
     for (const s of segs) {
-      if (stop()) break;
+      if (off()) break;
       if (s.kind === 'clip') {
-        cur = await load(s.i); load(s.i + 1);
-        if (!cur && !s.p.photo) { lost++; doneSec += s.len; continue; }   // 這一段打不開：跳過
+        cur = await load(s.i);
+        if (!cur && !stop() && (!s.p.photo || s.p.img)) { loads[s.i] = null; cur = await load(s.i); }   // 沒打開：再試一次
+        load(s.i + 1);
+        if (!cur && s.p.photo && s.p.img) pics.push(s.i);
+        if (!cur && !s.p.photo) { lost.push(s.i); continue; }   // 還是打不開：跳過，做好的時候寫出來是哪一段
         if (!s.p.photo) await Promise.race([cur.play().catch(() => {}), vsl(2000)]);
       }
-      const t0 = performance.now(); let shot = false, last = -1, moved = t0, step = false;   // step：不給放（低耗電模式），自己一格一格跳
+      const t0 = performance.now(); let shot = false, last = -1, moved = t0, step = false, drew = 0;   // step：不給放（低耗電模式），自己一格一格跳
       for (;;) {
         const el = (performance.now() - t0) / 1000;
         if (s.kind === 'clip' && s.p.photo) {
@@ -14148,30 +14175,34 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
           const v = cur;
           if (v.videoWidth) reelFrame(ctx, v, v.videoWidth, v.videoHeight, s.p.cap);
           if (v.currentTime !== last) { last = v.currentTime; moved = performance.now(); }
+          if (v.videoWidth && !v.seeking) drew++;
           if (!step && (v.paused && !v.ended || performance.now() - moved > 700)) { step = true; v.pause(); }
           if (step) { if (!v.seeking) v.currentTime = s.p.start + Math.min(el, s.len); if (el >= s.len) break; }
           else if (v.currentTime >= s.p.start + s.len || v.ended || el > s.len + 2) break;
         } else { reelCard(ctx, s.kind, info); if (el >= s.len) break; }
         if (!shot && el >= Math.min(s.len / 2, 1.2)) { shot = true; try { shots.push({ at: doneSec, src: canvas.toDataURL('image/jpeg', .7) }); } catch (e) { shots.push({ at: doneSec, src: null }); } }
         onProg(Math.min(1, (doneSec + Math.min(el, s.len)) / total));
-        if (stop()) break;
-        await reelNext();
+        if (off()) break;
+        await Promise.race([reelNext(), vsl(1000)]);
       }
+      if (s.kind === 'clip' && !s.p.photo && !drew && !off()) lost.push(s.i);   // 開得起來、可是一格畫面都沒有
       if (s.kind === 'clip') { if (!s.p.photo) reelDrop(cur); cur = null; }
       doneSec += s.len;
     }
   } finally {
-    if (rec.state !== 'inactive') rec.stop();
-    await stopped;
+    document.removeEventListener('visibilitychange', away);
+    if (rec.state !== 'inactive') { rec.stop(); await Promise.race([stopped, vsl(10000)]); }
     stream.getTracks().forEach(t => t.stop());
     reelDrop(cur);
     loads.forEach((l, i) => { if (l && !parts[i].photo) l.then(reelDrop); });
   }
   if (stop()) return null;
-  if (lost && lost === parts.length) throw new Error($t('影片載入失敗'));
+  if (broke) throw new Error(broke);
+  if (lost.length && lost.length === parts.filter(p => !p.photo).length) throw new Error($t('影片載入失敗') + ((reelWhy.get(parts[lost[0]].url) || '') && '（' + reelWhy.get(parts[lost[0]].url) + '）'));   // 錄影一段都沒放進去：不要做成都是字的
+  if (!sum(chunks.map(c => c.size))) throw new Error($t('這台裝置沒有錄出影片'));
   onProg(1);
   const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
-  return { blob: new Blob(chunks, { type }), mime: type, shots, duration: total, lost };
+  return { blob: new Blob(chunks, { type }), mime: type, shots, duration: doneSec, lost, pics };
 }
 
 /* ---------- 挑片段的視窗 ---------- */
@@ -14204,10 +14235,16 @@ async function openDayReel(date, keep = null, who = null, was = null) {
         b.disabled = false; b.textContent = txt;
         if (closed) return;
       }
+      const no = items.findIndex(x => x.on && !x.url);
+      if (no >= 0) {   // 勾了、可是沒載到的：不要默默少掉那一段
+        toast($t('還有影片沒載到，請按「再試一次」或不要勾：{names}', { names: items.filter(x => x.on && !x.url).map(x => x.it.name).join('、') }), 'err', 8000);
+        rows[no].el.scrollIntoView({ block: 'center' }); return;
+      }
       const on = items.filter(x => x.on && x.url);
       if (!on.length) { toast($t('至少要放一段影片'), 'err'); return; }
+      wholePin++;   // 做的時候這些影片不能被清掉
       m.close();
-      reelRun(date, items, who, was);
+      reelRun(date, items, who, was).catch(err => { console.error(err); reelFail(date, items, who, was, err); }).finally(() => { wholePin--; });
     })] });
   m.foot.classList.add('rl-foot'); eqFit(m.foot);
 }
@@ -14291,6 +14328,12 @@ function reelRow(x) {
   return { el, drop: () => { token++; reelDrop(probe); probe = null; reelDrop(seen); seen = null; } };
 }
 /* ---------- 做影片中 → 做好了 ---------- */
+/* 沒做成功：寫原因，可以再試一次（回到挑片段的視窗，選好的都還在） */
+function reelFail(date, items, who, was, e) {
+  const m = openModal({ title: reelTitle(who), body: h('p', { class: 'rl-note', role: 'alert' }, $t('影片沒有做成功：') + ((e && e.message) || e)),
+    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('再試一次'), () => { m.close(); openDayReel(date, items, who, was); })] });
+  m.foot.classList.add('rl-foot'); eqFit(m.foot);
+}
 async function reelRun(date, items, who = null, was = null) {
   const on = items.filter(x => x.on && x.url);
   const sm = reelSummary(date, who);
@@ -14304,22 +14347,24 @@ async function reelRun(date, items, who = null, was = null) {
   try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { wake = null; }
   let out = null;
   try { out = await reelMake(parts, info, { canvas, stop: () => stopped, onProg: p => { const t = Math.round(p * 100) + '%'; bar.style.width = t; if (pct.textContent !== t) pct.textContent = t; } }); }
-  catch (e) { console.error(e); if (!stopped) toast($t('影片沒有做成功：') + ((e && e.message) || e), 'err', 6000); }
+  catch (e) { console.error(e); if (!stopped) { m.close(); reelFail(date, items, who, was, e); } return; }
   finally { try { if (wake) wake.release(); } catch (e) { /* 沒關係 */ } }
   m.close();
   if (!out || stopped) return;
-  if (out.lost) toast($t('有 {n} 段打不開，沒有放進影片', { n: out.lost }), 'err', 8000);
+  const names = a => a.map(i => on[i].it.name).join('、'), notes = [];   // 寫在做好的畫面上，不會自己消失
+  if (out.lost.length) notes.push($t('這幾段打不開，沒有放進影片：{names}', { names: names(out.lost) }));
+  if (out.pics.length) notes.push($t('示意照片沒載到，只有字：{names}', { names: names(out.pics) }));
   let kept = null;
   if (!who) {   // 自己的：做好就留在紀錄那一天；存不下的話還是可以存到裝置、分享
     try {
       const shot = out.shots[1] || out.shots[0];
       kept = await addVideo(null, out.blob, { source: 'reel', kind: 'reel', date, probe: { thumb: await cvThumb(shot && shot.src), duration: out.duration } });
-      if (was) await deleteVideo(was);
+      if (was) await deleteVideo(was).catch(e => console.error(e));   // 舊的刪不掉：新的還是存好了，兩支都在
       toast($t('已留在 {date} 的紀錄', { date: reelDateTxt(date) }));
-    } catch (e) { console.error(e); toast(storageErrText(e), 'err', 8000); }
+    } catch (e) { console.error(e); notes.push($t('沒有留在紀錄裡，請先按「存到這台裝置」。{why}', { why: storageErrText(e) })); }
     reelPaint();
   }
-  reelDone(date, items, out, info, who, kept ? kept.id : was);
+  reelDone(date, items, out, info, who, kept ? kept.id : was, notes);
 }
 /* 教練做好的：傳給學生（D52，跟教練傳的影片一樣：只有學生和這位教練看得到、算教練的空間、教練刪得掉） */
 async function reelSend(stu, date, out) {
@@ -14351,17 +14396,32 @@ function reelBox(date) {
   return el;
 }
 /* 卡片和「做成當日影片」同一排 */
+/* 那一天錄的影片傳不上雲端（教練、別台裝置就看不到）：寫出來，可以馬上再試。還在排隊、正在傳的不寫 */
+function reelUp(date) {
+  const el = h('div', { class: 'rl-up' });
+  el._paint = () => {
+    const ids = new Set([...S.logs.values()].filter(l => l.date === date).flatMap(l => l.items.flatMap(reelIds))), vs = [...ids].map(id => S.videos.get(id)).filter(v => v && !v.cloud);
+    const big = vs.filter(v => v.tooBig), bad = vs.filter(v => !v.tooBig && (cloudVid.full || cloudVid.bad.has(v.id))), on = cloud.state === 'in' && cloud.sync;
+    el.hidden = !on || !(big.length + bad.length);
+    setKids(el, el.hidden ? null : [h('span', { class: 'rl-note' }, cloudVid.full && bad.length ? $t('雲端的影片空間滿了，還有 {left} 段沒上傳', { left: bad.length }) : bad.length ? $t('影片還有 {left} 段沒上傳', { left: bad.length }) : $t('有 {n} 段影片超過 95 MB，傳不上雲端', { n: big.length })),
+      bad.length ? B('btn-line', $t('再試一次'), e => { e.currentTarget.disabled = true; cloudVid.bad.clear(); cloudVid.full = false; cloudVideos(); }) : null]);
+  };
+  el._paint(); reelBoxes.add(el);
+  return el;
+}
 function reelLine(date) {
-  return h('div', { class: 'rl-line' }, reelBox(date), reelItems(date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-line', $t('做成當日影片'), () => openDayReel(date))) : null);
+  return h('div', { class: 'rl-line' }, reelUp(date), reelBox(date), reelItems(date, null, true).length ? h('div', { class: 'rl-go' }, B('btn-line', $t('做成當日影片'), () => openDayReel(date))) : null);
 }
 function reelPaint() { for (const el of [...reelBoxes]) if (el.isConnected) el._paint(); else reelBoxes.delete(el); }
 async function openMyReel(id) {
   const v = S.videos.get(id); if (!v) return;
   return videoWin(v, { title: $t('{0}｜{recordedAt}', { 0: $t('當日影片'), recordedAt: fmtDate(v.date) }), label: $t('當日影片'), base: `HomeGym-${v.date}`, ask: fmtDateLong(v.date), gone: reelPaint, again: () => openMyReel(id), main: true });
 }
-function reelDone(date, items, out, info, who = null, kept = null) {
+function reelDone(date, items, out, info, who = null, kept = null, notes = []) {
+  const noteEl = h('div', { class: 'rl-notes', role: 'alert' }), say = t => { const p = h('p', { class: 'rl-note' }, t); addKids(noteEl, p); return p; }; notes.forEach(say); let sendNote = null;
   const url = URL.createObjectURL(out.blob), { name, file, canShare } = reelFile(out.blob, date, out.mime);
   const vid = h('video', { src: url, controls: true, playsinline: '', preload: 'metadata', 'aria-label': $t('當日影片') });
+  vid.onerror = () => { if (vid.getAttribute('src')) say($t('做好的影片在這台裝置上放不出來，請按「重做」')); };
   const marks = out.shots.map((s, i) => h('button', { type: 'button', 'aria-label': fmtClock(s.at), onclick: () => { vid.currentTime = s.at + .05; vid.play().catch(() => {}); } },
     h('div', { class: 'rl-frame' }, s.src ? h('img', { class: 'fg', src: s.src, alt: '' }) : null), h('div', { class: 't' }, fmtClock(s.at))));
   vid.ontimeupdate = () => { let k = 0; out.shots.forEach((s, i) => { if (vid.currentTime + .05 >= s.at) k = i; }); marks.forEach((b, i) => b.classList.toggle('on', i === k)); };
@@ -14369,13 +14429,13 @@ function reelDone(date, items, out, info, who = null, kept = null) {
   let sending = false;
   const send = async () => {
     if (sending) return;
-    sending = true; sendBtn.disabled = true;
+    sending = true; sendBtn.disabled = true; const txt = sendBtn.textContent; sendBtn.textContent = $t('傳送中…'); if (sendNote) { sendNote.remove(); sendNote = null; }
     try { await reelSend(who, date, out); m.close(); toast($t('已傳給{name}', { name: stuName })); refresh(); }
-    catch (e) { console.error(e); sending = false; sendBtn.disabled = false; toast((e && e.message) || String(e), 'err', 6000); }
+    catch (e) { console.error(e); sending = false; sendBtn.disabled = false; sendBtn.textContent = txt; sendNote = say($t('沒有傳出去：{why}', { why: (e && e.message) || String(e) })); }
   };
   const sendBtn = who ? B('btn-primary btn-lg', $t('傳給{name}', { name: stuName }), send) : null;
   const m = openModal({ title: reelTitle(who), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
-    body: h('div', { class: 'rl-done' }, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
+    body: h('div', { class: 'rl-done' }, noteEl, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
     actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
       sendBtn || (canShare ? B('btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null)] });

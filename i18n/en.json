@@ -2708,7 +2708,6 @@
  "影片載入中，還有 {n} 段": "Loading, {n} left",
  "播放選的這幾秒": "Play the selected seconds",
  "其他組的影片還在{name}的裝置上，還沒傳上雲端": "Videos of the other sets are still on {name}'s device and not in the cloud yet",
- "有 {n} 段打不開，沒有放進影片": "{n} clips couldn't be opened and were left out",
  "{0}（{1}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（{2}）沒有存進去，請記在紀錄或筆記裡。": "{0} ({1}): a description only says how to do the exercise. The sets, weights or results of one workout ({2}) were left out; keep them in records or notes.",
  "重量較輕": "Less weight",
  "重量較重": "More weight",
@@ -2820,5 +2819,14 @@
  "影片讀不出畫面": "Couldn't read the video's picture",
  "讀不到影片清單": "Couldn't read the list of videos",
  "有錄影，但找不到影片檔": "Recorded, but the video file can't be found",
- "其他組有錄影，但找不到影片檔": "Other sets were recorded, but their video files can't be found"
+ "其他組有錄影，但找不到影片檔": "Other sets were recorded, but their video files can't be found",
+ "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "You left this screen while the video was being made, which would cut it short. Stay on this screen and make it again",
+ "這台裝置沒有錄出影片": "This device didn't record the video",
+ "還有影片沒載到，請按「再試一次」或不要勾：{names}": "Some videos didn't load. Press “Try again” or untick them: {names}",
+ "這幾段打不開，沒有放進影片：{names}": "These clips couldn't be opened and were left out: {names}",
+ "示意照片沒載到，只有字：{names}": "Demo photos didn't load, text only: {names}",
+ "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
+ "做好的影片在這台裝置上放不出來，請按「重做」": "The finished video won't play on this device. Press “Redo”",
+ "沒有傳出去：{why}": "Not sent: {why}",
+ "有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded"
 }
