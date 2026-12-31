@@ -39,6 +39,15 @@ const card = async (p, ex) => p.ev(async ex => {
       });
       check('H7 an assigned plan keeps the description the student has and fills what is empty', eq(k.errors, []) && k.d === '我的寫法' && eq(k.c, ['教練的要點']) && k.q === '椅子', k);
       await card(p, { id: 'sumo-x', name: '相撲硬舉', description: '採用寬站距相撲站姿。', cues: ['膝蓋順著腳尖方向打開'] });
+      const L = await p.ev(async () => {
+        await __t.go('#/library'); await __t.frames(3);
+        const sel = document.querySelector('#main .lib-tools select'), opts = [...sel.options].map(o => o.textContent.replace(/ \d+$/, ''));
+        sel.value = 'own'; sel.dispatchEvent(new Event('change')); await __t.frames(3);
+        const cards = [...document.querySelectorAll('#main .ex-card')].map(c => [c.querySelector('h3').textContent, [...c.querySelectorAll('.chip.gray')].map(x => x.textContent).join()]);
+        return { opts, tabs: document.querySelectorAll('#main .rtabs').length, cards, n: +sel.selectedOptions[0].textContent.match(/\d+$/)[0] };
+      });
+      check('H7b the list: 全部／做過／沒做過／有影片筆記／自訂 is a dropdown next to the other two; 自訂 lists my exercises without a system explanation, each marked 自訂',
+        eq(L.opts, ['全部', '做過', '沒做過', '有影片筆記', '自訂']) && L.tabs === 0 && L.n === L.cards.length && L.cards.some(c => c[0] === '臥推、抓舉硬舉與抓舉RDL') && L.cards.every(c => c[1] === '自訂') && !L.cards.some(c => c[0] === '相撲硬舉' || c[0] === '負重椅上坐站'), L);
     }
     check(`H8 ${w}: nothing sticks out sideways`, !a.wide);
     await p.ev(async () => { window.scrollTo(0, 0); await __t.frames(2); });
