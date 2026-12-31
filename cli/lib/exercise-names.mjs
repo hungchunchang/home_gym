@@ -408,6 +408,11 @@ const THESAURUS = [
   { key: 'ex_8efd565c03', zh: ['板凳撐體', '椅子撐體'], en: ['bench dip', 'bench dips'], ja: ['ベンチディップス'] },
   { key: 'ex_2d2df4f2cd', zh: ['三頭肌伸展', '三頭伸展', '站姿啞鈴三頭肌伸展'], en: ['triceps extension', 'tricep extension', 'overhead triceps extension', 'standing dumbbell triceps extension'], ja: ['トライセプスエクステンション', 'スタンディング・ダンベル・トライセプスエクステンション'] },
   { key: 'ex_747d1eda20', zh: ['壺鈴抓舉', '單手壺鈴抓舉'], en: ['kettlebell snatch', 'one arm kettlebell snatch'], ja: ['ケトルベルスナッチ', 'ワンアーム・ケトルベルスナッチ'] },
+  { key: 'ex_65204c3c81', zh: ['單腳蹲', '單腿蹲', '單腳深蹲', '槍式深蹲'], en: ['single leg squat', 'one leg squat', 'pistol squat'], ja: ['片足スクワット', 'ピストルスクワット'] },
+  { key: 'ex_f214c320ef', zh: ['站姿划船', '站姿滑輪划船', '站姿繩索划船', '站姿彈力帶划船'], en: ['standing row', 'standing cable row', 'standing band row'], ja: ['スタンディングロー', 'スタンディングケーブルロー'] },
+  { key: 'ex_5045de635f', zh: ['雙膝跪姿帕洛夫推', '跪姿帕洛夫推'], en: ['tall kneeling pallof press', 'kneeling pallof press'], ja: ['パロフプレス（両ひざ立ち）', '両ひざ立ちパロフプレス'] },
+  { key: 'ex_a6c5b6acbe', zh: ['單膝跪姿帕洛夫推', '半跪姿帕洛夫推'], en: ['half kneeling pallof press'], ja: ['パロフプレス（片ひざ立ち）', '片ひざ立ちパロフプレス'] },
+  { key: 'ex_6a4a0e9bfc', zh: ['前後腳站帕洛夫推', '前後腳帕洛夫推'], en: ['tandem stance pallof press', 'split stance pallof press'], ja: ['パロフプレス（足を前後）', '足前後パロフプレス'] },
 ];
 export const KEY_OK = /^ex_[0-9a-f]{10}$/;
 const ROW_OF_KEY = new Map(THESAURUS.map(r => [r.key, { ...r, norm: [...r.zh, ...r.en, ...r.ja].map(normName) }]));
