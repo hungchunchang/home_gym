@@ -2999,7 +2999,10 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   :not(.ai-set) > .cfg-row.wide > .seg.eq { display: grid; }
 }
 /* 設定頁：每一格一行（圖案、名稱、現在的值），按了在原地打開；整排都按得到（.set-h 的 ::after 蓋住整排）。名稱和值放不下一行時，值換到名稱下面 */
-.setl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.setl, .set-grp { display: grid; grid-template-columns: minmax(0, 1fr); }
+.setl { gap: 1.15rem; }
+.set-gt { margin: 0; padding: 0 .95rem .35rem; color: var(--ink-2); font-size: .92rem; font-weight: 700; line-height: 1.4; }
+.set-gl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .card.set-sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; }
 .set-sec + .set-sec { border-top: 1px solid var(--line); }
 .set-top { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .35rem .95rem; }
@@ -3023,11 +3026,13 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 /* 寬的畫面（.two，setList 量過放得下才加）：左邊清單、右邊打開的那一格。最後一列是空的 1fr，右邊比較長的時候清單的列不會被撐開 */
 .set-sec.on > .set-top { background: var(--primary-soft); color: var(--primary-dark); }
 .setl:not(.two) .set-sec.on > .set-b { padding-top: .5rem; }
-.setl.two { display: grid; grid-template-columns: 19.5rem minmax(0, 42rem); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: 1.4rem; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-.setl.two .set-sec { display: contents; }
+.setl.two { display: grid; grid-template-columns: 19.5rem minmax(0, 42rem); grid-template-rows: repeat(var(--n), auto) 1fr; gap: 0 1.4rem; }
+.setl.two .set-grp, .setl.two .set-gl, .setl.two .set-sec { display: contents; }
+.setl.two .set-gt { grid-column: 1; padding: .8rem .8rem .15rem; }
+.setl.two .set-grp:first-child > .set-gt { padding-top: 0; }
 .setl.two .set-top { grid-column: 1; min-height: 2.5rem; padding: .2rem .8rem; border-radius: .7rem; }
 .setl.two .set-chev { display: none; }
-.setl.two .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.setl.two .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; position: sticky; top: 1rem; padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .setl.two .set-ttl { display: block; margin-bottom: .5rem; font-size: 1.25rem; font-weight: 800; }
 .setl.two .set-b > .cfg-row.wide > :last-child, .setl.two .set-b .fs-set > .cfg-row.wide > :last-child { flex-basis: min(22rem, 66%); width: min(22rem, 66%); }
 /* 打開的那一格比較窄的時候（1100 多寬、字調到特大）：名稱在上、整排寬的選擇在下，語言那三顆才放得下；一排兩顆的大按鈕改成一顆一排 */
@@ -5919,20 +5924,22 @@ en: {
 "被瀏覽器擋住了": "Blocked by the browser",
 "這個瀏覽器沒有通知": "Not available in this browser",
 "傳一則試試": "Send a test",
-"{n} 歲": "{n} years old",
-"還沒選": "Not set",
-"只有你": "Only you",
+"基本": "General",
 "字：{0}・提示音：{1}": "Text: {0} · Sounds: {1}",
 "標準": "Standard",
 "特大": "Extra large",
 "大": "Large",
+"個人與帳號": "You & account",
+"{n} 歲": "{n} years old",
+"還沒選": "Not set",
+"{n} 項": "{n} filled in",
+"還沒填": "Not filled in",
+"只有你": "Only you",
 "倒數 {0} 秒・最長 {1} 分鐘": "{0} s countdown · up to {1} min",
 "不倒數・最長 {0} 分鐘": "No countdown · up to {0} min",
 "已連接": "Connected",
 "還沒連接": "Not connected",
 "還沒連結": "Not linked",
-"{n} 項": "{n} filled in",
-"還沒填": "Not filled in",
 "上次 {0}": "Last: {0}",
 "還沒備份過": "Not backed up yet",
 "瀏覽器裡": "The browser",
@@ -8736,20 +8743,22 @@ ja: {
 "被瀏覽器擋住了": "ブラウザーでブロックされています",
 "這個瀏覽器沒有通知": "このブラウザーでは使えません",
 "傳一則試試": "テスト送信",
-"{n} 歲": "{n}歳",
-"還沒選": "未選択",
-"只有你": "あなただけ",
+"基本": "基本",
 "字：{0}・提示音：{1}": "文字：{0}・合図の音：{1}",
 "標準": "標準",
 "特大": "特大",
 "大": "大",
+"個人與帳號": "プロフィールとアカウント",
+"{n} 歲": "{n}歳",
+"還沒選": "未選択",
+"{n} 項": "{n} 項目",
+"還沒填": "未記入",
+"只有你": "あなただけ",
 "倒數 {0} 秒・最長 {1} 分鐘": "カウントダウン {0} 秒・最長 {1} 分",
 "不倒數・最長 {0} 分鐘": "カウントダウンなし・最長 {0} 分",
 "已連接": "接続済み",
 "還沒連接": "未接続",
 "還沒連結": "未連携",
-"{n} 項": "{n} 項目",
-"還沒填": "未記入",
 "上次 {0}": "前回 {0}",
 "還沒備份過": "未作成",
 "瀏覽器裡": "ブラウザー",
@@ -24881,27 +24890,38 @@ function viewGameGo(root, id) {
 
 /* 左右兩欄放不放得下：內容區的寬跟字的大小一起算（字「大」的時候大約是視窗 1100 寬），字調到特大、視窗又窄的，先用一欄 */
 const setTwo = () => { const m = $('#main'), c = getComputedStyle(m); return m.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) >= 39 * parseFloat(getComputedStyle(document.documentElement).fontSize); };
-const SET_ROWS = [
-  ['lang', 'globe', () => `${(LANG_NAMES.find(x => x[0] === LANG) || LANG_NAMES[0])[1]}・${wLb() ? $t('磅') : $t('公斤')}`],
-  ['me', 'act-strength', () => [PERSON_ZH[S.settings.person], meAge() ? $t('{n} 歲', { n: meAge() }) : ''].filter(Boolean).join($t('・')) || $t('還沒選')],
-  ['acct', 'user', () => { const a = cloud.state === 'in' ? { email: cloud.user.email, name: cloud.member ? cloud.name : '' } : cloud.state === 'loading' ? cloud.seen : null; return cloud.state === 'fail' ? $t('連不上雲端') : a ? a.name || a.email : cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'); }],
-  ['who', 'eye', () => whoSees().join($t('、')) || $t('只有你')],
-  ['show', 'text', () => $t('字：{0}・提示音：{1}', { 0: { m: $t('標準'), xl: $t('特大') }[S.settings.fontScale] || $t('大'), 1: S.settings.sound ? $t('開') : $t('關') })],
-  ['remind', 'bell', () => remVal()],
-  ['rec', 'camera', () => S.settings.recCountdown ? $t('倒數 {0} 秒・最長 {1} 分鐘', { 0: S.settings.recCountdown, 1: recMax() / 60 }) : $t('不倒數・最長 {0} 分鐘', { 0: recMax() / 60 })],
-  ['form', 'star', () => formOn() ? $t('開') : $t('關')],
-  ['ai', 'f_link', () => { const l = cloudLinksOf(), on = l ? AI_APPS.filter(a => l.grants.some(x => aiKindOf(x) === a.k)).map(a => a.name) : []; return on.join($t('、')) || (l && (l.grants.length || l.tokens.some(x => x.label !== STEPS_LABEL)) ? $t('已連接') : $t('還沒連接')); }],
-  ['watch', 'watch', () => [(stravaOf() || {}).linked ? 'Strava' : '', stepsTokens().length ? $t('步數') : ''].filter(Boolean).join($t('、')) || $t('還沒連結')],
-  ['needs', 'plans', () => { const n = Object.keys(S.needs.items).length; return n ? $t('{n} 項', { n }) : $t('還沒填'); }],
-  ['backup', 'f_import', () => { const d = S.settings.lastBackupAt ? new Date(S.settings.lastBackupAt) : null; return d && !isNaN(d) ? $t('上次 {0}', { 0: fmtMD(d) }) : $t('還沒備份過'); }],
-  ['folder', 'folder', () => vdir.h ? vdir.h.name : $t('瀏覽器裡')],
-  ['legal', 'f_lock', null],
-  ['wipe', 'trash', null],
+/* 一段一段：段名和裡面的格子 */
+const SET_GROUPS = [
+  [() => $t('基本'), [
+    ['lang', 'globe', () => `${(LANG_NAMES.find(x => x[0] === LANG) || LANG_NAMES[0])[1]}・${wLb() ? $t('磅') : $t('公斤')}`],
+    ['show', 'text', () => $t('字：{0}・提示音：{1}', { 0: { m: $t('標準'), xl: $t('特大') }[S.settings.fontScale] || $t('大'), 1: S.settings.sound ? $t('開') : $t('關') })],
+  ]],
+  [() => $t('個人與帳號'), [
+    ['me', 'act-strength', () => [PERSON_ZH[S.settings.person], meAge() ? $t('{n} 歲', { n: meAge() }) : ''].filter(Boolean).join($t('・')) || $t('還沒選')],
+    ['needs', 'plans', () => { const n = Object.keys(S.needs.items).length; return n ? $t('{n} 項', { n }) : $t('還沒填'); }],
+    ['acct', 'user', () => { const a = cloud.state === 'in' ? { email: cloud.user.email, name: cloud.member ? cloud.name : '' } : cloud.state === 'loading' ? cloud.seen : null; return cloud.state === 'fail' ? $t('連不上雲端') : a ? a.name || a.email : cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'); }],
+    ['who', 'eye', () => whoSees().join($t('、')) || $t('只有你')],
+  ]],
+  [() => $t('訓練'), [
+    ['remind', 'bell', () => remVal()],
+    ['rec', 'camera', () => S.settings.recCountdown ? $t('倒數 {0} 秒・最長 {1} 分鐘', { 0: S.settings.recCountdown, 1: recMax() / 60 }) : $t('不倒數・最長 {0} 分鐘', { 0: recMax() / 60 })],
+    ['form', 'star', () => formOn() ? $t('開') : $t('關')],
+  ]],
+  [() => $t('連接'), [
+    ['ai', 'f_link', () => { const l = cloudLinksOf(), on = l ? AI_APPS.filter(a => l.grants.some(x => aiKindOf(x) === a.k)).map(a => a.name) : []; return on.join($t('、')) || (l && (l.grants.length || l.tokens.some(x => x.label !== STEPS_LABEL)) ? $t('已連接') : $t('還沒連接')); }],
+    ['watch', 'watch', () => [(stravaOf() || {}).linked ? 'Strava' : '', stepsTokens().length ? $t('步數') : ''].filter(Boolean).join($t('、')) || $t('還沒連結')],
+  ]],
+  [() => $t('資料與隱私'), [
+    ['backup', 'f_import', () => { const d = S.settings.lastBackupAt ? new Date(S.settings.lastBackupAt) : null; return d && !isNaN(d) ? $t('上次 {0}', { 0: fmtMD(d) }) : $t('還沒備份過'); }],
+    ['folder', 'folder', () => vdir.h ? vdir.h.name : $t('瀏覽器裡')],
+    ['legal', 'f_lock', null],
+    ['wipe', 'trash', null],
+  ]],
 ];
 function setList(root, cards) {
   if (setWant) { setOpen = setWant; setWant = null; setTail = 0; } else if (setNav !== navIdx) { setOpen = null; setTail = 0; }
   setNav = navIdx;
-  const rows = SET_ROWS.filter(r => cards[r[0]]).map(([key, ic, val]) => {
+  const mk = ([key, ic, val]) => {
     const el = cards[key], h2 = el.firstElementChild, title = h2.textContent, body = h('div', { class: 'set-b', id: 'set-b-' + key }), v = h('span', { class: 'set-v', id: 'set-v-' + key });
     body.append(h('p', { class: 'set-ttl', 'aria-hidden': 'true' }, title), ...[...el.childNodes].slice(1));
     if (el.classList.contains('ai-set')) { el.classList.remove('ai-set'); body.classList.add('ai-set'); }   // 右邊一欄按鈕對齊的格線跟著裡面的列走
@@ -24910,7 +24930,8 @@ function setList(root, cards) {
     el.classList.remove('sec'); el.classList.add('set-sec'); el.dataset.set = key;
     setKids(el, h('div', { class: 'set-top' }, icon(ic, 22, 2.1), h('div', { class: 'set-nv' }, h2, v), h('span', { class: 'set-chev' }, icon('chevD', 20, 2.6))), body);
     return { key, el, btn, v, val };
-  });
+  };
+  const groups = SET_GROUPS.map(([name, list]) => [name(), list.filter(r => cards[r[0]]).map(mk)]).filter(g => g[1].length), rows = groups.flatMap(g => g[1]);
   if (!rows.some(r => r.key === setOpen)) setOpen = null;
   const vals = () => { for (const r of rows) { const t = r.val ? r.val() : ''; if (r.v.textContent !== t) r.v.textContent = t; } };
   let two = setTwo();
@@ -24920,8 +24941,9 @@ function setList(root, cards) {
     const r = rows.find(x => x.key === key);
     tail.hold(r.btn, () => { setOpen = setOpen === key && !two ? null : key; paint(); }, !two);
     if (setOpen && !two) setInView(r.el);
+    if (two) { const y = r.el.lastElementChild.getBoundingClientRect().top; if (y < 0) window.scrollBy({ top: y - 16, behavior: 'instant' }); }   // 按下面的格子：右邊的內容跟著捲（sticky）；內容比清單長、開頭在畫面上面的話捲回去
   }
-  const box = h('div', { class: 'setl', style: `--n:${rows.length}` }, rows.map(r => r.el));
+  const box = h('div', { class: 'setl', style: `--n:${rows.length + groups.length}` }, groups.map(([name, list], i) => h('div', { class: 'set-grp', role: 'group', 'aria-labelledby': 'set-g-' + i }, h('p', { class: 'set-gt', id: 'set-g-' + i }, name), h('div', { class: 'set-gl' }, list.map(r => r.el)))));
   for (const ev of ['click', 'change']) box.addEventListener(ev, () => setTimeout(vals, 0));   // 在裡面改了什麼，那一行的值跟著換
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const now = setTwo(); if (now !== two) { two = now; if (two) tail.set(0); paint(); } }) : null;   // 視窗、字的大小、左邊選單變了
   if (ro) ro.observe($('#main'));
@@ -25066,7 +25088,7 @@ function viewSettings(root) {
   const wideCtl = c => !!(c && c.classList && (c.classList.contains('seg') || c.classList.contains('input') || c.classList.contains('set-pair')));
   const line = (label, hint, ctl) => h('div', { class: 'set-line cfg-row' + (wideCtl(ctl) ? ' wide' : '') }, h('div', { class: 'set-lbl' }, h('div', { class: 'label', style: 'font-size:1rem' }, label), hint ? h('div', { class: 'muted small' }, hint) : null), ctl);
   const onoff = (k, then) => segEq(Seg([[true, $t('開')], [false, $t('關')]], !!S.settings[k], v => { set(k, v); if (then) then(); }));
-  const cards = {};   // 每一格先做好，最後照 SET_ROWS 的順序收成一行一行（setList）
+  const cards = {};   // 每一格先做好，最後照 SET_GROUPS 的順序收成一行一行（setList）
   cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
     line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))));
