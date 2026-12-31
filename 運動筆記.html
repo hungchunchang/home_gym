@@ -1743,6 +1743,9 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 /* 左邊是原本的畫面，右邊（窄螢幕是下面）是點開的那一天或那個動作 */
 .rtop { display: flex; align-items: stretch; gap: .6rem; flex-wrap: wrap; }
 .rtop > .rtabs { flex: 1 1 26rem; }
+.rbody > .empty { width: 100%; }
+.rwait { min-height: 16rem; display: flex; align-items: center; justify-content: center; gap: .7rem; font-size: 1.15rem; }
+.rwait .ac-spin { width: 1.5rem; height: 1.5rem; color: var(--primary); }
 .rtop > .btn { flex: 0 0 auto; }
 .rbig-h { position: relative; display: flex; align-items: center; gap: .9rem; }
 .rbig-h h1 { min-width: 0; }   /* 標題長（英文）就換行，不會壓到旁邊的「?」 */
@@ -4109,8 +4112,8 @@ en: {
 "給誰": "To whom",
 "哪一天": "Which day",
 "排進去": "Schedule it",
-"讀不到影片清單": "Couldn't read the list of videos",
 "讀不到這個人的紀錄": "Can't load this person's records",
+"讀不到影片清單": "Couldn't read the list of videos",
 "{label}（{n} 個邀請）": "{label} ({n} invitations)",
 "已經邀請過了": "Already invited",
 "學生": "Students",
@@ -5582,6 +5585,7 @@ en: {
 "個人最佳：{text}": "Personal best: {text}",
 "最佳": "Bests",
 "和": " and ",
+"載入中…": "Loading…",
 "選日期": "Choose a date",
 "前一天": "Previous day",
 "回到今天": "Back to today",
@@ -6942,8 +6946,8 @@ ja: {
 "給誰": "誰に",
 "哪一天": "何日",
 "排進去": "入れる",
-"讀不到影片清單": "動画の一覧を読み込めませんでした",
 "讀不到這個人的紀錄": "この人の記録を読み込めません",
+"讀不到影片清單": "動画の一覧を読み込めませんでした",
 "{label}（{n} 個邀請）": "{label}（招待 {n} 件）",
 "已經邀請過了": "すでに招待しています",
 "學生": "生徒",
@@ -8415,6 +8419,7 @@ ja: {
 "個人最佳：{text}": "自己ベスト：{text}",
 "最佳": "ベスト",
 "和": "と",
+"載入中…": "読み込み中…",
 "選日期": "日付を選ぶ",
 "前一天": "前の日",
 "回到今天": "今日に戻る",
@@ -11797,13 +11802,14 @@ function cloudClient() {
   const where = (field, op, value) => [field, op, value];
   const view = data => { const x = { ...data }; if (typeof x._s === 'number') x._s = Timestamp.fromMillis(x._s); return x; };
   const snap = (r, hit) => ({ id: r.id, ref: r, exists: () => !!hit, data: () => hit ? view(hit.data) : undefined });
-  const read = async op => ((await cloudApi('POST', '/api/read', { ops: [op] })).results || [])[0];
+  const readAll = async ops => (await cloudApi('POST', '/api/read', { ops })).results || [], read = async op => (await readAll([op]))[0];
   const getDoc = async r => snap(r, await read({ get: r.path }));
-  const getDocs = async q => {
-    const w = (q.where || []).map(([f, o, v]) => [f, o, v instanceof Timestamp ? v.toMillis() : v]);
-    const docs = ((await read(w.length ? { list: q.path, where: w } : { list: q.path })) || []).map(x => snap(ref(x.path || q.path + '/' + x.id), x));
-    return { docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn) };
+  /* 幾個集合一次問完（一趟），照順序回來；有一個不能讀就整個不給 */
+  const getDocsAll = async qs => {
+    const got = await readAll(qs.map(q => { const w = (q.where || []).map(([f, o, v]) => [f, o, v instanceof Timestamp ? v.toMillis() : v]); return w.length ? { list: q.path, where: w } : { list: q.path }; }));
+    return qs.map((q, i) => { const docs = (got[i] || []).map(x => snap(ref(x.path || q.path + '/' + x.id), x)); return { docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn) }; });
   };
+  const getDocs = async q => (await getDocsAll([q]))[0];
   /* 一次最多送 40 筆（後面的資料庫一次能做的事有上限）；超過就分幾次送，每一次各自全有或全無 */
   /* 剛好撞到別的地方同時在改同一份（aborted，整批沒有寫進去）：等一下再送一次 */
   const post = async part => { try { return await cloudApi('POST', '/api/commit', { writes: part }); } catch (e) { if (!e || e.code !== 'aborted') throw e; await new Promise(r => setTimeout(r, 250)); return cloudApi('POST', '/api/commit', { writes: part }); } };
@@ -11815,7 +11821,7 @@ function cloudClient() {
   const addDoc = async (c, data) => ref(c.path + '/' + ((await commit([{ add: c.path, data }])).ids || [])[0]);
   const writeBatch = () => { const w = [], b = { set: (r, data, o) => { w.push(wSet(r, data, o)); return b; }, update: (r, data) => { w.push({ update: r.path, data }); return b; }, delete: r => { w.push({ delete: r.path }); return b; }, commit: async () => { await commit(w.splice(0)); } }; return b; };
   const signOut = async () => { await cloudApi('POST', '/auth/logout', {}); cloud.links = null; rawDel('kv', 'cloudLinks').catch(() => {}); await cloudEnter(null); };
-  return { Timestamp, collection, doc, query, where, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, signOut,
+  return { Timestamp, collection, doc, query, where, getDoc, getDocs, getDocsAll, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, signOut,
     serverTimestamp: () => TIME, arrayUnion: (...a) => ({ $arrayUnion: a }), arrayRemove: (...a) => ({ $arrayRemove: a }) };
 }
 cloud.fb = cloudClient(); cloud.db = {}; cloud.auth = {};
@@ -12192,7 +12198,7 @@ async function cloudAuth(u) {
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
     sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map(), cnotes: new Map(), cnotesU: 0, planPeek: new Map() });
-  cloud.cache.clear(); cloud.live = null; statsState.who = null; cloudVid.mineAt = 0; cloudVid.drop.clear();
+  cloud.cache.clear(); personBusy.clear(); personBad.clear(); cloud.live = null; statsState.who = null; cloudVid.mineAt = 0; cloudVid.drop.clear();
   if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
   if (cloud.auto === u.uid) {
@@ -12774,36 +12780,71 @@ async function cloudProfile() {
   await cloudRemember();
   return true;   // 有寫：家人頁上自己那張卡片要跟著換
 }
-/* 一個人的紀錄和動作：點進去看的時候才讀，讀過的兩分鐘內不重讀 */
-async function cloudPerson(uid) {
-  const hit = cloud.cache.get(uid);
-  if (hit && Date.now() - hit.at < 120000) return hit;
-  const { collection, getDocs } = cloud.fb, out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map(), coachv: new Map(), cnotes: new Map(), videos: null };
-  for (const st of ['exercises', 'logs', 'activities', 'notes']) {
-    const snap = await cloudWait(getDocs(collection(cloud.db, 'users', uid, st)));
-    for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null) out[st].set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } }
-  }
-  // 我傳給他的影片（我是他的教練的話）。別人傳的、家人都看不到
-  if (coachRoomOf(uid)) try {
-    const { query, where } = cloud.fb, snap = await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'coachv'), where('from', '==', cloud.user.uid))));
-    for (const d of snap.docs) { const v = cvOf(d.id, d.data(), uid); if (v) out.coachv.set(v.id, v); }
-    const cn = await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'cnotes'), where('from', '==', cloud.user.uid))));   // 我寫給他的筆記（D50）
-    for (const d of cn.docs) { const n = cnOf(d.id, d.data(), uid); if (n) out.cnotes.set(n.id, n); }
-  } catch (e) { console.error(e); }
-  if (coachRoomOf(uid)) try { out.videos = await stuVideos(uid); vidLink(out.logs, out.videos); } catch (e) { console.error(e); out.at = 0; out.vidErr = (e && e.message) || String(e); }   // 他自己錄的影片（教練看得到，D50）。沒讀到（videos 是 null）不等於沒有影片：下次再讀
-  cloud.cache.set(uid, out);
-  return out;
+/* 一個人的紀錄和動作：點進去看的時候才讀，讀過的兩分鐘內不重讀。
+   personBusy：正在讀的人（uid → { base, all }）；base 是紀錄、動作這些（一趟問完，畫得出紀錄頁了），all 是連影片清單也到了。
+   base 給「跟上次讀的不一樣嗎」，all 給「影片清單跟剛才的不一樣嗎」。personBad：沒讀到、也沒有上次讀的可以看的人（uid → 原因） */
+const personBusy = new Map(), personBad = new Map();
+const personFresh = uid => { const hit = cloud.cache.get(uid); return !personBusy.has(uid) && hit && Date.now() - hit.at < 120000 ? hit : null; };
+function personLoad(uid) {
+  const on = personBusy.get(uid);
+  if (on) return on;
+  const { collection, getDocsAll, query, where } = cloud.fb, u = cloud.user, coach = !!coachRoomOf(uid), old = cloud.cache.get(uid), NAMES = ['exercises', 'logs', 'activities', 'notes'];
+  const out = { uid, at: Date.now(), logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map(), coachv: new Map(), cnotes: new Map(), videos: (old && old.videos) || null };
+  const col = name => collection(cloud.db, 'users', uid, name), vidKey = v => v ? JSON.stringify([[...v.keys()], [...v.wait], [...v.gone]]) : '';
+  const main = cloudWait(getDocsAll(NAMES.map(col)));
+  // 我傳給他的影片、我寫給他的筆記（D50；我是他的教練的話）。別人傳的、家人都看不到
+  const own = coach ? cloudWait(getDocsAll(['coachv', 'cnotes'].map(name => query(col(name), where('from', '==', u.uid))))).catch(e => { console.error(e); return null; }) : null;
+  const job = {}, end = () => { if (personBusy.get(uid) === job) personBusy.delete(uid); };
+  job.base = (async () => {
+    try {
+      const snaps = await main, mine = await own;
+      snaps.forEach((snap, i) => { for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null) out[NAMES[i]].set(r.id, r); } catch (e) { /* 壞掉的那一筆跳過 */ } } });
+      if (mine) {
+        for (const d of mine[0].docs) { const v = cvOf(d.id, d.data(), uid); if (v) out.coachv.set(v.id, v); }
+        for (const d of mine[1].docs) { const n = cnOf(d.id, d.data(), uid); if (n) out.cnotes.set(n.id, n); }
+      }
+      out.sig = JSON.stringify([...snaps.map(x => x.docs.map(d => { const t = d.data(); return [d.id, t._s ? t._s.toMillis() : t.d]; })), ...(mine || []).map(x => x.docs.map(d => [d.id, d.data()]))]);
+      if (out.videos) vidLink(out.logs, out.videos);
+      if (personBusy.get(uid) === job) { cloud.cache.set(uid, out); personBad.delete(uid); }   // 讀到一半換了帳號的不留
+      return !old || old.sig !== out.sig;
+    } catch (e) {
+      if (personBusy.get(uid) === job) { if (e && e.code === 'permission-denied') cloud.cache.delete(uid); if (!cloud.cache.has(uid)) personBad.set(uid, (e && e.message) || String(e)); }   // 不給看了：上次讀的也不留
+      end(); throw e;
+    }
+  })();
+  // 他自己錄的影片（教練看得到，D50）。這一份要一個一個檔案對，比較慢：紀錄到了才問，不跟紀錄搶，也不擋著它
+  job.all = job.base.then(async () => {
+    const was = vidKey(out.videos), v = coach ? await stuVideos(uid).catch(e => { console.error(e); return { err: (e && e.message) || String(e) }; }) : null;
+    if (v && v.err) { out.at = 0; out.vidErr = v.err; }   // 沒讀到（videos 是 null）不等於沒有影片：下次再讀
+    else if (v) { out.videos = v; vidLink(out.logs, v); }
+    end();
+    return vidKey(out.videos) !== was;
+  });
+  job.all.catch(() => {});
+  job.out = out; personBusy.set(uid, job);
+  return job;
 }
-/* 到紀錄頁看某個人（自己的話就是平常的紀錄頁） */
+async function cloudPerson(uid) {
+  const hit = personFresh(uid);
+  if (hit) return hit;
+  const job = personLoad(uid); await job.all;
+  return job.out;
+}
+/* 到紀錄頁看某個人（自己的話就是平常的紀錄頁）。馬上換過去：兩分鐘前讀過的先看上次的、後面重讀，沒讀過的先寫「載入中」（viewStats 的 wait） */
 async function openPerson(uid) {
   if (cloud.state !== 'in' || !cloud.member) return;   // 還在連線
-  if (uid === cloud.user.uid) statsState.who = null;
-  else {
-    try { const p = await cloudPerson(uid); if (!p.videos && coachRoomOf(uid)) toast($t('讀不到影片清單') + (p.vidErr ? '（' + p.vidErr + '）' : ''), 'err', 6000); } catch (e) { console.error(e); toast($t('讀不到這個人的紀錄'), 'err'); return; }
-    statsState.who = uid;
-  }
+  const me = uid === cloud.user.uid, had = cloud.cache.has(uid), job = me || personFresh(uid) ? null : personLoad(uid);
+  statsState.who = me ? null : uid;
   Object.assign(statsState, { sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, pick: 0, day: null });
   if (/^#\/stats$/.test(location.hash)) refresh(); else location.hash = '#/stats';
+  if (!job) return;
+  const here = () => statsState.who === uid && /^#\/stats$/.test(location.hash);   // 又換了別人、離開了紀錄頁：不要動畫面
+  /* 已經看得到紀錄、後來才到的：開著視窗、正在打字、正在看影片的時候先不重畫，等好了再畫 */
+  const later = () => { if (!here()) return; if (cloudCanPaint() && ![...document.querySelectorAll('#main video')].some(v => !v.paused)) refresh(); else setTimeout(later, 500); };
+  try { const changed = await job.base; if (!had) { if (here()) refresh(); } else if (changed) later(); }
+  catch (e) { console.error(e); if (here()) { if (cloud.cache.has(uid)) toast($t('讀不到這個人的紀錄'), 'err'); else refresh(); } return; }
+  if (await job.all) later();
+  if (job.out.vidErr && here()) toast($t('讀不到影片清單') + '（' + job.out.vidErr + '）', 'err', 6000);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloud.state === 'in' && cloud.sync) cloudSoon(300); });
 window.addEventListener('online', () => { cloudVid.bad.clear(); if (cloud.state === 'in' && cloud.sync) cloudSoon(300); });
@@ -23587,7 +23628,10 @@ ICONS.star = 'M12 3.4l2.7 5.5 6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6
 const starIcon = (size = 16) => s('svg', { class: 'ic', viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: ICONS.star }));
 function viewStats(root) {
   /* 看家人的時候（peek）：資料換成那個人的，所有會改東西、會連到自己動作頁的地方都收起來 */
-  const peek = statsState.who ? cloud.cache.get(statsState.who) || null : null, ro = !!peek;
+  const seen = statsState.who ? cloud.cache.get(statsState.who) || null : null;
+  /* 剛換過去、紀錄還沒到（或沒讀到）：上面那一排照樣在，下面寫「載入中」，不要還留著前一個人的 */
+  const wait = statsState.who && !seen ? (personBusy.has(statsState.who) ? 'load' : personBad.has(statsState.who) ? 'bad' : null) : null;
+  const peek = seen || (wait ? { logs: new Map(), exercises: new Map(), activities: new Map(), notes: new Map() } : null), ro = !!peek;
   if (!peek) statsState.who = null;
   DS = peek || S;
   const folks = cloudFolks(), meUid = cloudMe();
@@ -23596,7 +23640,7 @@ function viewStats(root) {
     h('option', { value: meUid }, $t('我')), cloudGroups().map(g => { const os = g.people.map(p => h('option', { value: p.uid }, p.name)); return g.label ? h('optgroup', { label: g.label }, os) : os; }));
   const nowUid = ro ? statsState.who : meUid;
   if (whoSel) whoSel.value = nowUid;
-  if (!DS.logs.size && !actList().length) {
+  if (!wait && !DS.logs.size && !actList().length) {
     const stu = ro && coachRoomOf(statsState.who) ? statsState.who : null;   // 教練看自己教室裡還沒有紀錄的學生：可以幫他記（D48）
     if (whoSel) addKids(root, h('div', { class: 'rtop' }, whoSel));
     if (!ro && statsState.tab === 'best') { const me = h('div', { class: 'me-best sec' }); root.append(me); viewMe(me, true); }   // 從首頁點人物進來、還沒有紀錄：先選人物
@@ -23695,6 +23739,8 @@ function viewStats(root) {
     spanSel.value = st.last; unitSel.value = st.unit; dropEl.classList.toggle('off', best);   // 看最佳的時候兩個選單淡一點（還是選得到，選了就離開最佳）
     dropVps(); hideTip();
     setKids(body);
+    if (wait) { addKids(body, wait === 'load' ? h('div', { class: 'card empty rwait', role: 'status' }, h('span', { class: 'ac-spin', 'aria-hidden': 'true' }), h('b', null, $t('載入中…')))
+      : emptyState($t('讀不到這個人的紀錄'), personBad.get(statsState.who), [B('btn-line btn-lg', $t('再試一次'), () => openPerson(statsState.who))])); return; }
     if (best) drawBest();
     else if (st.unit === 'part') drawMuscle(st.tab);
     else if (st.unit === 'type') drawType(st.tab);
