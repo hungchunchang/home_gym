@@ -1,7 +1,8 @@
 // 會動的示範（standards/motion.mjs）：一頭要是標準的姿勢、手腳不會變長變短、一格一格不會跳
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { POSES, GENERAL, fullBody } from '../../standards/poses.mjs';
+import { POSES as BASE, GENERAL, fullBody } from '../../standards/poses.mjs';
+import { VARIANTS } from '../../standards/variants.mjs';
 import { MOTION, frames } from '../../standards/motion.mjs';
 import { figure } from '../../person/draw.mjs';
 
@@ -11,6 +12,7 @@ const SIDE = ['bench-press', 'close-grip-bench'];   // 標準的圖是從上面�
 const LOOSE = ['floor-press', 'crunch', 'face-pull'];   // 標準的圖手肘往外張（看起來比較短），示範的手肘自己彎
 const b2 = fullBody({ thigh: 36, shank: 36, trunk: 46, shoulders: 34, ankle: 30 });
 
+const POSES = { ...BASE, ...VARIANTS };
 test('每個姿勢都會動，撐著不動的除外', () => { for (const id in POSES) assert.equal(!!MOTION[id], !HOLD.includes(id), id); for (const id in MOTION) assert.ok(POSES[id], id); });
 for (const [name, b] of [['一般身材', GENERAL], ['矮的人', b2]]) for (const id in MOTION) {
   test(`${id}（${name}）`, () => {

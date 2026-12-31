@@ -2,8 +2,10 @@
 // MOTION[id](b, t)：t 從 0（一頭）到 1（另一頭），其中一頭就是 POSES[id](b)（cli/test/motion.test.mjs 會檢查）。
 // loop：一直往前走的（走路、波比跳），t 是一圈裡走到哪裡；alt：左右輪流；沒有列在這裡的是撐著不動的動作。
 import { MID } from './model.mjs';
+import { VARIANTS } from './variants.mjs';
 import { POSES, go, leanFor } from './poses.mjs';
 
+const ALL = { ...POSES, ...VARIANTS };
 const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
 const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /* 兩段連起來從 a 到 b，中間那個關節在哪裡；s 選彎向哪一邊（跟 poses.mjs 的一樣） */
@@ -46,7 +48,7 @@ const lunge = (id, top) => (b, t) => { const e = POSES[id](b), hip = mixP(top(b,
 /* 站著，上臂不動，前臂從 a 到 z */
 const fore = (id, a, k = 1) => (b, t) => { const { elbow2, hand2, ...e } = POSES[id](b), z = dirOf(e.elbow, e.hand); let d = z - a; d -= 360 * Math.round(d / 360); const hand = go(e.elbow, b.fore * k, a + d * t); return { ...e, hand, bar: hand, ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}) }; };
 /* 手從 a 到標準的位置（手肘自己彎） */
-const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = POSES[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
+const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = ALL[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
 /* 躺在椅子上從側面看的臥推：標準的圖是從上面看握距，看不出槓怎麼走 */
 const bench = () => (b, t) => {
   const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [9, y + 13], t);
@@ -166,6 +168,14 @@ export const MOTION = {
     const i = Math.max(0, Math.min(K.length - 2, T.findIndex(x => x > t) - 1)), k = (t - T[i]) / (T[i + 1] - T[i]), s = (1 - Math.cos(Math.PI * k)) / 2, p = tween(K[i], K[i + 1], t >= 1 ? 1 : s);
     return { ...e, ...p };
   }, { loop: true }),
+
+  /* 只有圖的動作（variants.mjs） */
+  ...Object.fromEntries(['pallof-tall', 'pallof-half', 'pallof-tandem'].map(id => [id, handTo(id, (b, e) => add(e.shoulder, 13, -13), -1)])),
+  'standing-row': handTo('standing-row', (b, e) => add(e.shoulder, (b.upper + b.fore) * .94, -17), -1),
+  'single-leg-squat'(b, t) {
+    const e = ALL['single-leg-squat'](b), s = bent(b, 3, 178, 2), knee2 = go(s.hip, b.thigh, 150), p = tween({ ...s, knee2, ankle2: go(knee2, b.shank, 158), toe2: go(go(knee2, b.shank, 158), 13, 70), ...reach(b, s.shoulder, 150, 146) }, e, t);
+    return { ...e, ...p };
+  },
 };
 /* 左右換邊（輪流的動作） */
 const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
@@ -176,7 +186,7 @@ export const secOf = id => SEC[id] || 3.4;
 /* 一輪：n 格的姿勢。來回的動作兩頭各停一下；輪流的左右各做一次；撐著不動的只有一格 */
 export function frames(id, b, n = 40) {
   const f = MOTION[id];
-  if (!f) return POSES[id] ? [POSES[id](b)] : [];
+  if (!f) return ALL[id] ? [ALL[id](b)] : [];
   if (f.loop) return Array.from({ length: n }, (_, i) => f(b, i / n));
   const rep = Array.from({ length: n }, (_, i) => { const u = i / n, v = u < .5 ? u * 2 : 2 - u * 2, k = Math.max(0, Math.min(1, (v - .08) / .84)); return f(b, (1 - Math.cos(Math.PI * k)) / 2); });
   return f.alt ? [...rep, ...rep.map(flip)] : rep;

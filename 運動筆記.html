@@ -276,6 +276,7 @@ body:has(.gv-bar:not([hidden])) #toast-root { bottom: calc(var(--gvh, 3.9rem) + 
 
 /* ---------- generic blocks ---------- */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.page-head > div { min-width: 0; } .page-head h1 { overflow-wrap: anywhere; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; box-shadow: var(--shadow); }
 .card > h2 + *, .card > h3 + * { margin-top: .7rem; }
 .sec { margin-top: 1.6rem; }
@@ -601,6 +602,17 @@ a.chip { text-decoration: none; }
 .sd-row b { font-size: 1.35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sd-row .chip { justify-content: center; white-space: nowrap; }
 .sd-by { display: flex; align-items: center; min-height: 2rem; font-size: .85rem; color: var(--ink-2); }
+/* 換個難度：整列點了到那個動作（.ld-n::after 蓋滿整列），出處的連結在它上面 */
+.ld { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+.ld-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.ld h3 { font-size: .95rem; color: var(--ink-2); margin: 0 0 .3rem; }
+.ld-r { position: relative; display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) auto; column-gap: .9rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--line); }
+.ld-r > .ico, .ld-r > svg { color: var(--ink-2); }
+.ld-n { display: block; color: var(--ink); font-weight: 700; font-size: 1.08rem; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+.ld-n::after { content: ''; position: absolute; inset: 0; }
+.ld-m { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .7rem; margin-top: .3rem; font-size: .85rem; color: var(--ink-2); }
+.ld-m .src-s a { position: relative; z-index: 1; }
+@media (max-width: 760px) { .ld-two { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .ld-r { grid-template-columns: 5.4rem minmax(0, 1fr) auto; column-gap: .7rem; } }
 /* 出處。短的（.src-s）：作者和年，跟在一項標準、一條教學重點後面；完整的（.src-l）：作者、年、篇名、DOI。連結直接開那一篇的網頁 */
 .src-s { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; font-size: .85rem; line-height: 1.4; vertical-align: middle; }
 .src-s > span { display: inline-flex; align-items: center; gap: .35rem; }
@@ -3474,7 +3486,11 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 {"n":["側蹲"],"zh":["雙腳打開比肩寬很多，腳尖朝前，可以扶著椅背。","重心移到一邊，那一邊的膝蓋彎曲、臀部往後坐，另一腳伸直，膝蓋對準腳尖。","彎曲的那隻腳踩地推回中間，再換另一邊；蹲多深以不痛為準。"],"en":["Stand with feet much wider than the shoulders, toes forward, holding a chair back if you like.","Shift your weight to one side, bending that knee and sitting the hips back while the other leg stays straight; knee in line with the toes.","Push off the bent leg back to the middle and go to the other side; only as deep as is pain-free."],"ja":["足を肩幅よりかなり広く開き、つま先を前に向けます。椅子の背につかまっても構いません。","体重を片側に移し、その側の膝を曲げてお尻を後ろに引き、反対の脚は伸ばします。膝はつま先の向きに。","曲げた脚で床を押して中央に戻り、反対側へ。深さは痛みのない範囲で。"]},
 {"n":["啞鈴單手斜上推"],"zh":["站著或坐著，單手拿啞鈴放在肩膀前面，核心收緊。","把啞鈴往斜前上方推出去，手不超過頭頂，身體不要往後仰。","慢慢收回肩膀前面，做完次數再換手。"],"en":["Standing or seated, hold a dumbbell in front of one shoulder and brace the core.","Press it forward and up on a diagonal, hand staying below the top of the head, without leaning back.","Bring it back to the shoulder slowly, finish the reps and switch hands."],"ja":["立つか座り、片手のダンベルを肩の前に構えて体幹を締めます。","体を反らさずに、斜め前上へ押し出します。手は頭のてっぺんを越えません。","肩の前までゆっくり戻し、回数を終えたら手を替えます。"]},
 {"n":["單邊農夫走路"],"zh":["單手提著重物站直，肩膀放平，另一手自然垂放。","核心收緊，身體不歪向任何一邊，用平穩的步伐直線往前走。","走到指定的時間或距離，轉彎時放慢，換手再走一趟。"],"en":["Stand tall holding a weight in one hand, shoulders level, the other arm relaxed.","Brace so the body does not lean either way and walk in a straight line with steady steps.","Continue for the planned time or distance, slow down to turn, then switch hands and repeat."],"ja":["片手におもりを持ってまっすぐ立ち、両肩を水平に、反対の腕は自然に下ろします。","体が左右に傾かないよう体幹を締め、一定の歩幅でまっすぐ歩きます。","決めた時間か距離まで歩き、曲がる時はゆっくり。手を替えてもう一度。"]},
-{"n":["彈力帶螃蟹側走"],"zh":["把彈力帶套在膝蓋上方，雙腳與髖同寬，微蹲、臀部往後。","一腳往旁邊跨一步，另一腳跟上，但雙腳不完全併攏，帶子保持拉緊。","膝蓋不往內夾，往同一邊走完步數再往回走。"],"en":["Loop the band above the knees, feet hip-width apart, in a slight squat with the hips back.","Step one foot out to the side and follow with the other without bringing the feet together, keeping the band taut.","Do not let the knees cave in; finish the steps one way, then walk back."],"ja":["バンドを膝の上に巻き、腰幅で立って軽くしゃがみ、お尻を引きます。","片足を横に踏み出し、反対の足を寄せます。足は揃えきらず、バンドの張りを保ちます。","膝を内側に入れず、同じ方向に歩数を終えたら戻ります。"]}
+{"n":["彈力帶螃蟹側走"],"zh":["把彈力帶套在膝蓋上方，雙腳與髖同寬，微蹲、臀部往後。","一腳往旁邊跨一步，另一腳跟上，但雙腳不完全併攏，帶子保持拉緊。","膝蓋不往內夾，往同一邊走完步數再往回走。"],"en":["Loop the band above the knees, feet hip-width apart, in a slight squat with the hips back.","Step one foot out to the side and follow with the other without bringing the feet together, keeping the band taut.","Do not let the knees cave in; finish the steps one way, then walk back."],"ja":["バンドを膝の上に巻き、腰幅で立って軽くしゃがみ、お尻を引きます。","片足を横に踏み出し、反対の足を寄せます。足は揃えきらず、バンドの張りを保ちます。","膝を内側に入れず、同じ方向に歩数を終えたら戻ります。"]},
+{"n":["站姿划船","站姿滑輪划船","站姿繩索划船","站姿彈力帶划船","standing row","standing cable row","standing band row","スタンディングロー","スタンディングケーブルロー"],"zh":["面對滑輪或彈力帶站好，雙腳與髖同寬，膝蓋微彎，雙手往前握住握把。","上身不動，手肘往後拉，把握把拉到肚子前面。","慢慢把手往前伸直，回到起始姿勢。"],"en":["Stand facing the cable or band with feet hip-width apart and knees slightly bent, holding the handles in front of you.","Keep your torso still and pull your elbows back until the handles reach your stomach.","Slowly straighten your arms to return to the start."],"ja":["ケーブルかバンドに向かって立ちます。足は腰幅、ひざは軽く曲げ、両手を前に伸ばしてハンドルを握ります。","上体を動かさず、ひじを後ろに引いてハンドルをおなかの前まで引きます。","ゆっくり腕を伸ばして元の姿勢に戻ります。"]},
+{"n":["雙膝跪姿帕洛夫推","跪姿帕洛夫推","tall kneeling pallof press","kneeling pallof press","パロフプレス（両ひざ立ち）","両ひざ立ちパロフプレス"],"zh":["身體側面對著滑輪或彈力帶，雙膝跪在墊子上，上身挺直，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Kneel on both knees on a mat, side-on to the cable or band, torso upright, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、マットに両ひざをつきます。上体を起こし、ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]},
+{"n":["單膝跪姿帕洛夫推","半跪姿帕洛夫推","half kneeling pallof press","パロフプレス（片ひざ立ち）","片ひざ立ちパロフプレス"],"zh":["身體側面對著滑輪或彈力帶，單膝跪在墊子上，另一隻腳踩在前面，上身挺直，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Kneel on one knee on a mat, side-on to the cable or band, with the other foot in front and torso upright, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、マットに片ひざをつき、もう一方の足を前に出します。上体を起こし、ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]},
+{"n":["前後腳站帕洛夫推","前後腳帕洛夫推","tandem stance pallof press","split stance pallof press","パロフプレス（足を前後）","足前後パロフプレス"],"zh":["身體側面對著滑輪或彈力帶，前腳腳跟接著後腳腳尖站好，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Stand side-on to the cable or band with one foot directly in front of the other, heel to toe, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、前の足のかかとを後ろの足のつま先につけて立ちます。ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]}
 ]</script>
 <script>
 'use strict';
@@ -4841,6 +4857,29 @@ en: {
 "{v}以下": "up to {v}",
 "有做到": "Yes",
 "倍": "×",
+"重量較輕": "Less weight",
+"重量較重": "More weight",
+"比較穩": "Steadier",
+"比較不穩": "Less steady",
+"不用跪": "No kneeling",
+"要單膝跪": "On one knee",
+"不用轉體": "No rotation",
+"多了轉體": "Adds rotation",
+"下背負擔較小": "Less load on lower back",
+"下背負擔較大": "More load on lower back",
+"前腳負擔較小": "Less load on front leg",
+"前腳負擔較大": "More load on front leg",
+"膝蓋負擔較小": "Less load on knee",
+"膝蓋負擔較大": "More load on knee",
+"蹲得較淺": "Not as deep",
+"蹲得較深": "Deeper",
+"不用舉過頭": "Not overhead",
+"要舉過頭": "Overhead",
+"教練經驗": "Coach experience",
+"推算": "Estimated",
+"換個難度": "Change difficulty",
+"簡單一點": "Easier",
+"難一點": "Harder",
 "大腿長": "Thigh",
 "小腿長": "Lower leg",
 "上身長": "Torso",
@@ -7450,6 +7489,29 @@ ja: {
 "{v}以下": "{v}以下",
 "有做到": "できている",
 "倍": "倍",
+"重量較輕": "負荷が軽い",
+"重量較重": "負荷が重い",
+"比較穩": "安定しやすい",
+"比較不穩": "ぐらつきやすい",
+"不用跪": "ひざをつかない",
+"要單膝跪": "片ひざをつく",
+"不用轉體": "ひねりなし",
+"多了轉體": "ひねりが加わる",
+"下背負擔較小": "腰の負担が小さい",
+"下背負擔較大": "腰の負担が大きい",
+"前腳負擔較小": "前足の負担が小さい",
+"前腳負擔較大": "前足の負担が大きい",
+"膝蓋負擔較小": "ひざの負担が小さい",
+"膝蓋負擔較大": "ひざの負担が大きい",
+"蹲得較淺": "しゃがみが浅い",
+"蹲得較深": "しゃがみが深い",
+"不用舉過頭": "頭上に上げない",
+"要舉過頭": "頭上に上げる",
+"教練經驗": "コーチの経験",
+"推算": "推定",
+"換個難度": "難度を変える",
+"簡單一點": "やさしい",
+"難一點": "きつい",
 "大腿長": "太もも",
 "小腿長": "すね",
 "上身長": "上体",
@@ -9905,6 +9967,11 @@ const THESAURUS = [
   { key: 'ex_8efd565c03', zh: ['板凳撐體', '椅子撐體'], en: ['bench dip', 'bench dips'], ja: ['ベンチディップス'] },
   { key: 'ex_2d2df4f2cd', zh: ['三頭肌伸展', '三頭伸展', '站姿啞鈴三頭肌伸展'], en: ['triceps extension', 'tricep extension', 'overhead triceps extension', 'standing dumbbell triceps extension'], ja: ['トライセプスエクステンション', 'スタンディング・ダンベル・トライセプスエクステンション'] },
   { key: 'ex_747d1eda20', zh: ['壺鈴抓舉', '單手壺鈴抓舉'], en: ['kettlebell snatch', 'one arm kettlebell snatch'], ja: ['ケトルベルスナッチ', 'ワンアーム・ケトルベルスナッチ'] },
+  { key: 'ex_65204c3c81', zh: ['單腳蹲', '單腿蹲', '單腳深蹲', '槍式深蹲'], en: ['single leg squat', 'one leg squat', 'pistol squat'], ja: ['片足スクワット', 'ピストルスクワット'] },
+  { key: 'ex_f214c320ef', zh: ['站姿划船', '站姿滑輪划船', '站姿繩索划船', '站姿彈力帶划船'], en: ['standing row', 'standing cable row', 'standing band row'], ja: ['スタンディングロー', 'スタンディングケーブルロー'] },
+  { key: 'ex_5045de635f', zh: ['雙膝跪姿帕洛夫推', '跪姿帕洛夫推'], en: ['tall kneeling pallof press', 'kneeling pallof press'], ja: ['パロフプレス（両ひざ立ち）', '両ひざ立ちパロフプレス'] },
+  { key: 'ex_a6c5b6acbe', zh: ['單膝跪姿帕洛夫推', '半跪姿帕洛夫推'], en: ['half kneeling pallof press'], ja: ['パロフプレス（片ひざ立ち）', '片ひざ立ちパロフプレス'] },
+  { key: 'ex_6a4a0e9bfc', zh: ['前後腳站帕洛夫推', '前後腳帕洛夫推'], en: ['tandem stance pallof press', 'split stance pallof press'], ja: ['パロフプレス（足を前後）', '足前後パロフプレス'] },
 ];
 const KEY_OK = /^ex_[0-9a-f]{10}$/;
 const ROW_OF_KEY = new Map(THESAURUS.map(r => [r.key, { ...r, norm: [...r.zh, ...r.en, ...r.ja].map(normName) }]));
@@ -13630,7 +13697,7 @@ function VideoPanel(ex, opts = {}) {
   const ytp = demo ? YtPlayer(demo, { cap: ytCap(demo), loop: true, label: demo.title || ex.name, fallback: illus.length ? illusImgsEl : null, onBad: () => queueMicrotask(() => { if (!destroyed) drawBar(); }) }) : null;
   const empty = ytp ? ytp.el : illus.length
     ? h('div', { class: 'vp-illus' }, illusImgsEl(), h('div', { class: 'vp-illus-cap' }, h('strong', null, $t('示意照片')), $t('　還沒有自己的影片筆記')))
-    : h('div', { class: 'vp-empty' }, simple && stdOf(ex) ? h('div', { class: 'vp-pose' }, poseSvg(stdOf(ex), STD.GENERAL, { mini: true, ex })) : h('strong', null, $t('這個動作還沒有影片筆記')));
+    : h('div', { class: 'vp-empty' }, simple && poseOf(ex) ? h('div', { class: 'vp-pose' }, poseSvg(poseOf(ex), STD.GENERAL, { mini: true, ex })) : h('strong', null, $t('這個動作還沒有影片筆記')));
   const over = h('div', { class: 'vp-over' });   // 疊在畫面上的東西（訓練時錄影的重點和鏡頭畫面）：換影片也留著
   const stage = h('div', { class: 'vp-stage' }, empty, over);
   const versions = h('div', { class: 'vp-versions' });
@@ -15773,7 +15840,7 @@ function thumbOf(ex) {
   const count = n ? h('span', { class: 'thumb-n' }, $t('影片 {n} 段', { n })) : null;
   if (pv && pv.thumb) return h('div', { class: 'thumb' }, h('img', { src: pv.thumb, alt: '', loading: 'lazy' }), count);
   if (ph) return h('div', { class: 'thumb illus' }, h('img', { src: ph, alt: '', loading: 'lazy' }), count);
-  const std = ex ? stdOf(ex) : null;
+  const std = ex ? poseOf(ex) : null;
   if (std) return poseThumb(std, count, ex);   // 沒有影片也沒有照片：「標準」的姿勢圖
   return h('div', { class: 'thumb' }, h('span', null, n ? $t('影片') : $t('還沒有影片')), count);
 }
@@ -16515,7 +16582,7 @@ function viewHome(root) {
             h('div', { class: 'hx-vid' }, 'YouTube'));
         }
         /* 做完的那一天：寫實際做的（本來寫課表排的），點了到那一天的紀錄、直接看這個動作 */
-        const std = !pv && !nv && !ph && ex ? stdOf(ex) : null, rec = done && did;
+        const std = !pv && !nv && !ph && ex ? poseOf(ex) : null, rec = done && did;
         const told = rec ? said.filter(n => n.exerciseId === it.exerciseId && (n.logId == null || n.logId === String(done.id))) : [];
         return h('a', { class: 'hx-row', href: rec ? '#/stats' : '#/exercise/' + it.exerciseId, ...(rec ? { onclick: e => { e.preventDefault(); goRecItem(done, it.exerciseId, told.length ? told[0].id : null); } } : {}) },
           pv && pv.thumb ? h('div', { class: 'hx-thumb' }, h('img', { src: pv.thumb, alt: '', loading: 'lazy' })) : nv ? h('div', { class: 'hx-thumb' }, playIcon(20)) : ph ? h('div', { class: 'hx-thumb illus' }, h('img', { src: ph, alt: '', loading: 'lazy' })) : std ? h('div', { class: 'hx-thumb pose' }, poseSvg(std, STD.GENERAL, { mini: true, ex })) : h('div', { class: 'hx-thumb none' }, icon('act-strength', 26, 2.2)),   // 本來寫「還沒錄」：新手測試裡有 3 位以為是這個動作還沒記
@@ -18037,6 +18104,7 @@ function viewCatalog(root, id) {
       c.steps.length ? (st => h('details', null, h('summary', null, st === c.steps && LANG !== 'en' ? $t('做法說明（英文原文）') : $t('做法說明')), h('ol', { lang: st === c.steps ? 'en' : LANG_TAG[LANG], style: 'margin-top:.4rem' }, st.map(t => h('li', null, t)))))(catSteps(c)) : null,
       c.pose ? (c.pose.teach.length ? h('div', null, h('h3', null, $t('教學重點')), h('ul', { style: 'margin-top:.3rem' }, c.pose.teach.map(t => h('li', null, $c(t))))) : null)
         : h('div', { class: 'muted small' }, $t('動作庫代號：'), h('span', { class: 'mono' }, c.id)))));
+  addKids(root, ladderCard([...LADDER.values()].find(m => m.cat.id === c.id)));
 }
 
 /* ---------- 動作標準：角度、教學重點、出處、照身材算的公式、火柴人的姿勢 ----------
@@ -18366,11 +18434,39 @@ const POSES = {
   burpee(b) { const j = tall(b, 12); return { ...j, foot: [6, 1], ...arm(b, j.shoulder, 5, 0), marks: [mark('hipTop', j.hip, j.knee, j.shoulder)] }; },
 };
 
+// 只有圖、還沒有角度標準的動作（ladder.json 裡寫 pose 的）：關節的位置照身材算，座標和 poses.mjs 一樣。
+
+/* 帕洛夫推：兩手在胸口前面推直；繩子從身體側邊的牆上拉過來，從側面看就是手後面那一塊板子，不是在前面 */
+const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 12, y + 11]]], boxes: [[x + 3, y - 14, x + 21, y + 30]], marks: [] }; };
+const VARIANTS = {
+  'pallof-tall'(b) {
+    const knee = [0, 5], hip = [0, 5 + b.thigh], ankle = [-b.shank, 5];
+    return pallof(b, { ankle, knee, hip, shoulder: go(hip, b.trunk, 0), foot: [ankle[0] - 9, 0], knee2: [5, 5], ankle2: [5 - b.shank, 5], toe2: [-4 - b.shank, 0] });
+  },
+  'pallof-half'(b) {
+    const y = 5 + b.thigh, d = y - b.shank, knee = [0, b.shank], hip = [-Math.sqrt(b.thigh ** 2 - d * d), y], knee2 = [hip[0], 5], ankle2 = [hip[0] - b.shank, 5];
+    return pallof(b, { ankle: [0, 0], knee, hip, shoulder: go(hip, b.trunk, 0), knee2, ankle2, toe2: [ankle2[0] - 9, 0] });
+  },
+  'pallof-tandem'(b) {
+    const f = b.foot, L = b.thigh + b.shank - .3, ankle = [f, 0], hip = [f / 2, Math.sqrt(L * L - f * f / 4)], ankle2 = [0, 0];
+    return pallof(b, { ankle, knee: joint(ankle, hip, b.shank, b.thigh, -1), hip, shoulder: go(hip, b.trunk, 0), ankle2, knee2: joint(hip, ankle2, b.thigh, b.shank, -1), toe2: [f * .75, 0] });
+  },
+  'standing-row'(b) {
+    const j = stand(b, 8, 164, 0), a = arm(b, j.shoulder, 200, 88);
+    return { ...j, ...a, ropes: [[a.hand, [a.hand[0] + 62, a.hand[1] + 2]]], boxes: [[a.hand[0] + 62, 0, a.hand[0] + 68, a.hand[1] + 28]], marks: [] };
+  },
+  'single-leg-squat'(b) {
+    const j = stand(b, 32, 72, 38), knee2 = go(j.hip, b.thigh, 84), ankle2 = go(knee2, b.shank, 92);
+    return { ...j, knee2, ankle2, toe2: [ankle2[0] + 5, ankle2[1] + 12], ...arm(b, j.shoulder, 84, 82), marks: [] };
+  },
+};
+
 const { MOTION, frames, secOf } = (() => {
 // 會動的示範：每個動作從起始姿勢做到標準的那個姿勢，再回來。姿勢的數字在 poses.mjs，這裡只寫另一頭和中間怎麼走。
 // MOTION[id](b, t)：t 從 0（一頭）到 1（另一頭），其中一頭就是 POSES[id](b)（cli/test/motion.test.mjs 會檢查）。
 // loop：一直往前走的（走路、波比跳），t 是一圈裡走到哪裡；alt：左右輪流；沒有列在這裡的是撐著不動的動作。
 
+const ALL = { ...POSES, ...VARIANTS };
 const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
 const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /* 兩段連起來從 a 到 b，中間那個關節在哪裡；s 選彎向哪一邊（跟 poses.mjs 的一樣） */
@@ -18413,7 +18509,7 @@ const lunge = (id, top) => (b, t) => { const e = POSES[id](b), hip = mixP(top(b,
 /* 站著，上臂不動，前臂從 a 到 z */
 const fore = (id, a, k = 1) => (b, t) => { const { elbow2, hand2, ...e } = POSES[id](b), z = dirOf(e.elbow, e.hand); let d = z - a; d -= 360 * Math.round(d / 360); const hand = go(e.elbow, b.fore * k, a + d * t); return { ...e, hand, bar: hand, ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}) }; };
 /* 手從 a 到標準的位置（手肘自己彎） */
-const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = POSES[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
+const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = ALL[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
 /* 躺在椅子上從側面看的臥推：標準的圖是從上面看握距，看不出槓怎麼走 */
 const bench = () => (b, t) => {
   const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [9, y + 13], t);
@@ -18533,6 +18629,14 @@ const MOTION = {
     const i = Math.max(0, Math.min(K.length - 2, T.findIndex(x => x > t) - 1)), k = (t - T[i]) / (T[i + 1] - T[i]), s = (1 - Math.cos(Math.PI * k)) / 2, p = tween(K[i], K[i + 1], t >= 1 ? 1 : s);
     return { ...e, ...p };
   }, { loop: true }),
+
+  /* 只有圖的動作（variants.mjs） */
+  ...Object.fromEntries(['pallof-tall', 'pallof-half', 'pallof-tandem'].map(id => [id, handTo(id, (b, e) => add(e.shoulder, 13, -13), -1)])),
+  'standing-row': handTo('standing-row', (b, e) => add(e.shoulder, (b.upper + b.fore) * .94, -17), -1),
+  'single-leg-squat'(b, t) {
+    const e = ALL['single-leg-squat'](b), s = bent(b, 3, 178, 2), knee2 = go(s.hip, b.thigh, 150), p = tween({ ...s, knee2, ankle2: go(knee2, b.shank, 158), toe2: go(go(knee2, b.shank, 158), 13, 70), ...reach(b, s.shoulder, 150, 146) }, e, t);
+    return { ...e, ...p };
+  },
 };
 /* 左右換邊（輪流的動作） */
 const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
@@ -18543,7 +18647,7 @@ const secOf = id => SEC[id] || 3.4;
 /* 一輪：n 格的姿勢。來回的動作兩頭各停一下；輪流的左右各做一次；撐著不動的只有一格 */
 function frames(id, b, n = 40) {
   const f = MOTION[id];
-  if (!f) return POSES[id] ? [POSES[id](b)] : [];
+  if (!f) return ALL[id] ? [ALL[id](b)] : [];
   if (f.loop) return Array.from({ length: n }, (_, i) => f(b, i / n));
   const rep = Array.from({ length: n }, (_, i) => { const u = i / n, v = u < .5 ? u * 2 : 2 - u * 2, k = Math.max(0, Math.min(1, (v - .08) / .84)); return f(b, (1 - Math.cos(Math.PI * k)) / 2); });
   return f.alt ? [...rep, ...rep.map(flip)] : rep;
@@ -18729,10 +18833,67 @@ const SOURCES = {
 "mcmaster2013": {"t":"McMaster et al. 2013","url":"https://doi.org/10.1007/s40279-013-0031-3","a":"McMaster et al.","y":2013,"ti":"The development, retention and decay rates of strength and power in elite rugby union, rugby league and American football: A systematic review","r":"abstract"},
 "bosquet2013": {"t":"Bosquet et al. 2013","url":"https://doi.org/10.1111/sms.12047","a":"Bosquet et al.","y":2013,"ti":"Effect of training cessation on muscular performance: A meta-analysis","r":"abstract"},
 "yang2022": {"t":"Yang et al. 2022","url":"https://doi.org/10.1123/japa.2020-0493","a":"Yang et al.","y":2022,"ti":"Training session and detraining duration affect lower limb muscle strength maintenance in middle-aged and older adults: A systematic review and meta-analysis","r":"abstract"},
-"halonen2024": {"t":"Halonen et al. 2024","url":"https://doi.org/10.1111/sms.14739","a":"Halonen et al.","y":2024,"ti":"Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training","r":"abstract"}
+"halonen2024": {"t":"Halonen et al. 2024","url":"https://doi.org/10.1111/sms.14739","a":"Halonen et al.","y":2024,"ti":"Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training","r":"abstract"},
+"juanrecio2025": {"t":"Juan-Recio et al. 2025","url":"https://doi.org/10.3390/medicina61020312","a":"Juan-Recio et al.","y":2025,"ti":"Effect of Body Position and Support Surface on the Postural Control Challenge During the Pallof Press Exercise: A Smartphone Accelerometer-Based Study"},
+"biscarini2026": {"t":"Biscarini et al. 2026","url":"https://doi.org/10.3390/jfmk11040476","a":"Biscarini et al.","y":2026,"ti":"The Neuromotor Exercise Progression: A Quantitative Framework for the Classification and Progression of Neuromotor Exercises"},
+"deforest2014": {"t":"DeForest et al. 2014","url":"https://doi.org/10.70252/mxvz7653","a":"DeForest et al.","y":2014,"ti":"Muscle Activity in Single- vs. Double-Leg Squats"},
+"songk2023": {"t":"Song et al. 2023","url":"https://doi.org/10.1177/03635465231175160","a":"Song et al.","y":2023,"ti":"Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises and Activities of Daily Living"},
+"saeterbakken2013": {"t":"Saeterbakken & Fimland 2013","url":"https://doi.org/10.1519/jsc.0b013e318276b873","a":"Saeterbakken & Fimland","y":2013,"ti":"Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses","r":"abstract"}
 };
 const EXTRA = {"jog":["hsieh2026","zhang2026"],"build":["winter2009","heinz2003"],"levels":["cooper2013","roitman2001","vandenhoek2024"],"detrain":["mcmaster2013","bosquet2013","yang2022","halonen2024"]};
-return { MOVES, SOURCES, EXTRA, POSES, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
+const LADDER = { moves: {
+"pallof-tall": {"key":"ex_5045de635f","pose":"pallof-tall","also":["雙膝跪姿帕洛夫轉體"]},
+"pallof": {"cat":"Pallof_Press","zh":"帕洛夫推","also":["站姿帕洛夫推","站姿帕洛夫轉體","彈力帶帕洛夫推"]},
+"pallof-tandem": {"key":"ex_6a4a0e9bfc","pose":"pallof-tandem"},
+"pallof-half": {"key":"ex_a6c5b6acbe","pose":"pallof-half","also":["單膝跪姿帕洛夫轉體","半跪姿帕洛夫轉體"]},
+"pallof-rotation": {"cat":"Pallof_Press_With_Rotation","zh":"帕洛夫推轉體"},
+"seated-row": {"key":"ex_e22009f2bc","cat":"Seated_Cable_Rows"},
+"standing-row": {"key":"ex_f214c320ef","pose":"standing-row"},
+"bent-over-row": {"key":"ex_bbe4de17e6","cat":"Bent_Over_Barbell_Row"},
+"dumbbell-row": {"key":"ex_1c692938cd","cat":"One-Arm_Dumbbell_Row"},
+"wall-push-up": {"key":"ex_acfead1cef"},
+"incline-push-up": {"cat":"Incline_Push-Up","zh":"上斜伏地挺身"},
+"knee-push-up": {"key":"ex_6334dce058"},
+"push-up": {"key":"ex_71e137e016","cat":"Pushups"},
+"feet-up-push-up": {"cat":"Push-Ups_With_Feet_Elevated","zh":"腳墊高伏地挺身","also":["下斜伏地挺身","decline push up"]},
+"handstand-push-up": {"cat":"Handstand_Push-Ups","zh":"倒立伏地挺身"},
+"sit-to-stand": {"key":"ex_993155e277"},
+"bodyweight-squat": {"key":"ex_9eb4ce985a","cat":"Bodyweight_Squat"},
+"goblet-squat": {"key":"ex_e51071f994","cat":"Goblet_Squat"},
+"squat": {"key":"ex_41a4ea47d3","cat":"Barbell_Squat"},
+"split-squat": {"key":"ex_c57087c137","cat":"Split_Squats"},
+"bulgarian-split-squat": {"key":"ex_486283395b","also":["啞鈴保加利亞分腿蹲"]},
+"single-leg-squat": {"key":"ex_65204c3c81","pose":"single-leg-squat"},
+"incline-dumbbell-press": {"cat":"Incline_Dumbbell_Press","zh":"上斜啞鈴臥推","also":["上斜啞鈴胸推"]},
+"seated-dumbbell-press": {"key":"ex_1306b84222","cat":"Seated_Dumbbell_Press"},
+"standing-dumbbell-press": {"cat":"Standing_Dumbbell_Press","zh":"站姿啞鈴肩推"},
+"one-arm-press": {"cat":"Dumbbell_One-Arm_Shoulder_Press","zh":"單手啞鈴肩推","also":["單手肩推"]}
+}, steps: [
+{"easy":"pallof-tall","hard":"pallof","why":"balance","basis":"study","src":["juanrecio2025"]},
+{"easy":"pallof","hard":"pallof-tandem","why":"balance","basis":"study","src":["juanrecio2025"]},
+{"easy":"pallof","hard":"pallof-half","why":"kneel","basis":"coach"},
+{"easy":"pallof-tall","hard":"pallof-half","why":"balance","basis":"coach"},
+{"easy":"pallof","hard":"pallof-rotation","why":"rotate","basis":"coach"},
+{"easy":"seated-row","hard":"standing-row","why":"balance","basis":"study","src":["biscarini2026"]},
+{"easy":"standing-row","hard":"bent-over-row","why":"back","basis":"study","src":["fenwick2009"]},
+{"easy":"dumbbell-row","hard":"bent-over-row","why":"back","basis":"coach"},
+{"easy":"wall-push-up","hard":"incline-push-up","why":"load","basis":"inferred","src":["ebben2011"]},
+{"easy":"wall-push-up","hard":"knee-push-up","why":"load","basis":"inferred","src":["ebben2011"]},
+{"easy":"incline-push-up","hard":"push-up","why":"load","basis":"study","src":["ebben2011"]},
+{"easy":"knee-push-up","hard":"push-up","why":"load","basis":"study","src":["ebben2011","sanjuan2015"]},
+{"easy":"push-up","hard":"feet-up-push-up","why":"load","basis":"study","src":["ebben2011"]},
+{"easy":"feet-up-push-up","hard":"handstand-push-up","why":"load","basis":"coach"},
+{"easy":"sit-to-stand","hard":"bodyweight-squat","why":"depth","basis":"coach"},
+{"easy":"bodyweight-squat","hard":"goblet-squat","why":"load","basis":"definition"},
+{"easy":"goblet-squat","hard":"squat","why":"load","basis":"coach"},
+{"easy":"bodyweight-squat","hard":"split-squat","why":"balance","basis":"coach"},
+{"easy":"split-squat","hard":"bulgarian-split-squat","why":"front-leg","basis":"study","src":["deforest2014"]},
+{"easy":"bulgarian-split-squat","hard":"single-leg-squat","why":"knee","basis":"study","src":["songk2023"]},
+{"easy":"incline-dumbbell-press","hard":"seated-dumbbell-press","why":"overhead","basis":"coach"},
+{"easy":"seated-dumbbell-press","hard":"standing-dumbbell-press","why":"balance","basis":"study","src":["saeterbakken2013"]},
+{"easy":"standing-dumbbell-press","hard":"one-arm-press","why":"balance","basis":"coach"}
+] };
+return { MOVES, SOURCES, EXTRA, LADDER, POSES: { ...POSES, ...VARIANTS }, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
 })();
 /* 人物和力量：person/ 的 draw.mjs、strength.mjs 整份放進來（node person/embed.mjs），不要在這裡改 */
 const PERSON = (() => {
@@ -19139,6 +19300,9 @@ function openStdSrc(moveId) {
   const cs = mv.checks.filter(c => c.use === 'score' && c.unit === 'deg'), ids = [...new Set(cs.flatMap(c => c.src || []))];
   openModal({ title: $t('建議值的來源'), body: h('div', { class: 'sd-srcm' }, cs.map(c => h('div', { class: 'sd-item', 'data-c': c.id }, h('div', { class: 'sd-row two' }, h('span', null, $c(c.zh)), h('b', null, stdVal(c))), stdBy(c))), ids.length ? srcList(ids) : null) });
 }
+/* 只有圖、還沒有角度標準的動作（ladder.json 裡寫 pose 的）：沒有「標準」分頁，示範放它的圖。做法在 講解/extra.json（系統講解） */
+const POSE_ONLY = new Map(Object.values(STD.LADDER.moves).filter(m => m.pose).map(m => [m.key, { id: m.pose, keys: [m.key], checks: [], teach: [], tsrc: [], src: [] }]));
+const poseOf = ex => stdOf(ex) || (ex.follow ? null : POSE_ONLY.get(EXN.keyOf(ex))) || null;
 /* 常見、可是有照片的動作庫裡沒有的動作（跪姿伏地挺身、開合跳、鳥狗式…）：加動作、換動作、改名稱、動作頁的清單都跟動作庫的一起列，圖用上面「標準」的姿勢圖。
    加進來就是一個普通的動作（不記動作庫代號）；名稱在同義詞表裡，所以有「標準」分頁、鏡頭也認得。
    一列：[中文（同義詞表那一列的第一個）, 英文, 主要部位, 也會用到, 器材, 種類, 難度]，後三項沒寫是徒手、肌力、入門；日文照同義詞表 */
@@ -19160,10 +19324,45 @@ const COMMON = !CAT.ok ? [] : [
   ['壺鈴擺盪', 'Kettlebell Swing', 'hamstrings', 'glutes,lower back,shoulders', 'kettlebells', 'strength', 'intermediate'],
   ['開合跳', 'Jumping Jack', 'quadriceps', 'calves,shoulders', 'body only', 'cardio'],
   ['波比跳', 'Burpee', 'quadriceps', 'chest,shoulders,triceps', 'body only', 'cardio', 'intermediate'],
+  ['單腳蹲', 'Single-Leg Squat', 'quadriceps', 'calves,glutes,hamstrings', 'body only', 'strength', 'expert'],
+  ['站姿划船', 'Standing Row', 'middle back', 'biceps,lats,shoulders', 'cable'],
+  ['雙膝跪姿帕洛夫推', 'Tall-Kneeling Pallof Press', 'abdominals', 'glutes,shoulders', 'cable'],
+  ['單膝跪姿帕洛夫推', 'Half-Kneeling Pallof Press', 'abdominals', 'glutes,shoulders', 'cable'],
+  ['前後腳站帕洛夫推', 'Tandem Stance Pallof Press', 'abdominals', 'glutes,shoulders', 'cable'],
 ].map(([zh, en, pm, sm, eq = 'body only', cat = 'strength', lv = 'beginner']) => {
-  const key = EXN.keyOf({ name: zh });
-  return { id: en.toLowerCase().replace(/ /g, '-'), key, pose: STD.MOVES.find(m => m.keys.includes(key)), zh, en, ja: EXN.rowByKey(key).ja[0], pm: pm.split(','), sm: sm ? sm.split(',') : [], eq, cat, lv, steps: [] };
+  const key = EXN.keyOf({ name: zh }), how = HOWX.get(EXN.normName(zh));
+  return { id: en.toLowerCase().replace(/ /g, '-'), key, pose: STD.MOVES.find(m => m.keys.includes(key)) || POSE_ONLY.get(key), zh, en, ja: EXN.rowByKey(key).ja[0], pm: pm.split(','), sm: sm ? sm.split(',') : [], eq, cat, lv, ...(how && how.zh ? { zhSteps: how.zh, jaSteps: how.ja, steps: how.en } : { steps: [] }) };
 });
+/* ---------- 換個難度 ----------
+   這個動作簡單一點、難一點可以換成哪個（standards/ladder.json）：一列是那個動作、差在哪、出處（沒有研究的寫「教練經驗」）。
+   認動作：先看同義詞表的 key，再看動作庫的照片代號，最後看名稱（使用者自己取的，也比 also 裡的叫法；also 只在這裡用，不會讓個人最佳算在一起） */
+const LAD_WHY = {   // [簡單的那個怎麼樣, 難的那個怎麼樣]
+  load: [$t('重量較輕'), $t('重量較重')], balance: [$t('比較穩'), $t('比較不穩')], kneel: [$t('不用跪'), $t('要單膝跪')], rotate: [$t('不用轉體'), $t('多了轉體')], back: [$t('下背負擔較小'), $t('下背負擔較大')],
+  'front-leg': [$t('前腳負擔較小'), $t('前腳負擔較大')], knee: [$t('膝蓋負擔較小'), $t('膝蓋負擔較大')], depth: [$t('蹲得較淺'), $t('蹲得較深')], overhead: [$t('不用舉過頭'), $t('要舉過頭')] };
+const LADDER = !CAT.ok ? new Map() : new Map(Object.entries(STD.LADDER.moves).map(([id, m]) => {
+  const cat = m.cat ? CAT.byId.get(m.cat) : COMMON.find(c => c.key === m.key);
+  return [id, { id, key: m.key || null, cat, names: new Set([...(m.also || []), ...(m.key ? [] : catNames(cat))].map(EXN.normName)) }];
+}));
+function ladderOf(ex) {   // ex：我的動作
+  if (ex.follow) return null;
+  const k = EXN.keyOf(ex), c = CAT.ok ? catOf(ex) : null, all = [...LADDER.values()];
+  return (k && all.find(m => m.key === k)) || (c && all.find(m => m.cat.id === c.id)) || all.find(m => [ex.name, ...EXN.aliasesOf(ex)].some(n => m.names.has(EXN.normName(EXN.baseName(n))))) || null;
+}
+function ladderCard(me) {
+  if (!me) return null;
+  const mine = new Map();   // 我的動作裡已經有的：直接連過去，不用再加一次；算在別人底下的連到本尊
+  for (const e of S.exercises.values()) { const m = ladderOf(e); if (m && (!mine.has(m.id) || EXN.canonId(e.id, S.exercises) === e.id)) mine.set(m.id, e); }
+  const row = (st, hard) => {
+    const m = LADDER.get(hard ? st.hard : st.easy), e = mine.get(m.id);
+    return h('div', { class: 'ld-r', 'data-move': m.id }, e ? thumbOf(e) : catThumb(m.cat),
+      h('div', null, h('a', { class: 'ld-n', href: e ? '#/exercise/' + e.id : '#/catalog/' + m.cat.id }, e ? e.name : catName(m.cat)),
+        h('div', { class: 'ld-m' }, h('span', { class: 'chip gray' }, LAD_WHY[st.why][hard ? 1 : 0]), st.src ? h('span', { class: 'src-s' }, st.src.map(id => { const x = STD.SOURCES[id]; return h('span', null, srcA(x.url, x.t.replace(' et al.', '')), x.r ? srcTag(SRC_READ[x.r]()) : null); })) : h('span', null, st.basis === 'definition' ? $t('依動作定義') : $t('教練經驗')), st.basis === 'inferred' ? srcTag($t('推算')) : null)),
+      icon('right', 20, 2.6));
+  };
+  const col = (t, list, hard) => (list.length ? h('div', { 'data-k': hard ? 'hard' : 'easy' }, h('h3', null, t), list.map(st => row(st, hard))) : null);
+  return h('section', { class: 'card ld' }, h('div', { class: 'ex-sh' }, h('h2', null, $t('換個難度'))),
+    h('div', { class: 'ld-two' }, col($t('簡單一點'), STD.LADDER.steps.filter(x => x.hard === me.id), false), col($t('難一點'), STD.LADDER.steps.filter(x => x.easy === me.id), true)));
+}
 /* 「我的身材」：存在設定的 build（跟著帳號走，只有本人看得到），是一串短字「大腿,小腿,上身,肩寬,腳踝往前彎,身高,估計」（公分，腳踝那一個是度）。
    後面兩個是後來加的：只知道身高的時候四個長度照平均比例估（STD.byHeight），「估計」記的是哪幾個還是估的（BUILD_EST 的順序，大腿 1、小腿 2、上身 4、肩寬 8 加起來）。
    以前存的只有五個數字：都當成自己量的，身高從三段的長度推回去 */
@@ -19854,6 +20053,7 @@ function viewExercise(root, id) {
     setKids(tabsEl, ...tabList.map(([k, t]) => h('button', { class: 'rtab' + (tab === k ? ' on' : ''), type: 'button', role: 'tab', id: 'ext-' + k, 'aria-selected': String(tab === k), 'aria-controls': 'exp-' + k, onclick: () => go(k) },
       t, k === 'notes' ? h('small', null, String(n)) : k === 'rec' ? h('small', null, $t('{recs} 次', { recs: recs.length })) : null)));
     for (const [k, p] of Object.entries(panes)) p.hidden = k !== tab;
+    if (lad) lad.hidden = tab !== 'demo' && tab !== 'std';
   }
   function go(k) {
     if (k === tab) return;
@@ -19864,7 +20064,8 @@ function viewExercise(root, id) {
     if (k === 'notes' && !compose) drawView();
   }
   function pauseAll() { vcStop(); if (ytp) ytp.stop(); for (const v of root.querySelectorAll('video')) { try { v.pause(); } catch (e) { /* ignore */ } } }
-  addKids(root, tabsEl, panes.demo, panes.std, panes.notes, panes.rec);
+  const lad = ladderCard(ladderOf(ex));   // 示範、標準下面都看得到（沒有示範的動作一進來是「標準」）
+  addKids(root, tabsEl, panes.demo, panes.std, panes.notes, panes.rec, lad);
 
   /* ---------- 示範 ---------- */
   let demoSel = 0, ytp = null;
@@ -19874,8 +20075,10 @@ function viewExercise(root, id) {
     const items = demoItems(), srcs = illusSrcs(ex), alt = $t('{name}的示意照片', { name: ex.name });
     if (demoSel >= items.length) demoSel = 0;
     const cur = items[demoSel];
+    const pose = !cur && !std ? poseOf(ex) : null;   // 只有圖的動作：圖就是示範
     let frame;
-    if (!cur) frame = h('div', { class: 'exf exf-empty' }, ex.follow ? null : B('btn-primary btn-lg', [icon('plus', 20, 2.6), $t('加示範')], openDemoEdit));
+    if (pose) frame = h('div', { class: 'exf exf-pose' }, poseSvg(pose, STD.GENERAL, { mini: true, ex }));
+    else if (!cur) frame = h('div', { class: 'exf exf-empty' }, ex.follow ? null : B('btn-primary btn-lg', [icon('plus', 20, 2.6), $t('加示範')], openDemoEdit));
     else if (cur.yt) {
       ytp = YtPlayer(cur.yt, { cap: 'YouTube' + (cur.yt.title ? '・' + cur.yt.title : ''), tag: ytSeg(cur.yt), loop: true, label: cur.yt.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, alt) : null });
       frame = h('div', { class: 'exf exf-yt' }, ytp.el);
@@ -19886,7 +20089,7 @@ function viewExercise(root, id) {
       'aria-label': it.yt ? $t('YouTube 示範影片') : $t('示意照片 {0}', { 0: i - yt1 + 1 }), onclick: () => { if (i !== demoSel) { demoSel = i; drawDemo(); } } },
       it.yt ? h('span', { class: 'exd-pl' }, playIcon(12)) : h('img', { src: it.src, alt: '' })))) : h('div');
     setKids(panes.demo, h('div', { class: 'ex-two' },
-      h('div', { class: 'ex-col' }, frame, h('div', { class: 'ex-under' }, strip, items.length && !ex.follow ? B('btn-line', $t('改示範'), openDemoEdit) : null)),
+      h('div', { class: 'ex-col' }, frame, h('div', { class: 'ex-under' }, strip, (items.length || pose) && !ex.follow ? B('btn-line', pose ? $t('加示範') : $t('改示範'), openDemoEdit) : null)),
       howCard()));
   }
   function howCard() {
@@ -20612,7 +20815,7 @@ function viewTrain(root, logId) {
   /* ---- 開始之前的框：「示範｜鏡頭｜上次」，左右滑或按上面的名稱換頁。先放示範（會動的人；自己設過示範影片就放那一支；都沒有就示意照片兩張輪流），
      鏡頭開著的時候角落有一小塊，按了放大；上次是這個動作最近錄的那一段。沒有的那一頁不列，只剩一頁就不放名稱；示範和上次都沒有就回傳 null（用原本的框） ---- */
   function readyBox(it, ex) {
-    const std = stdOf(ex), yt = ytDemo(ex), ill = illusSrcs(ex), prev = canRec(it) ? videosOf(it.exerciseId)[0] || null : null;
+    const std = poseOf(ex), yt = ytDemo(ex), ill = illusSrcs(ex), prev = canRec(it) ? videosOf(it.exerciseId)[0] || null : null;
     if (!yt && !std && !ill.length && !prev) return null;   // 沒有示範、也沒錄過：照舊的框（文字筆記、角落的鏡頭）
     if (yt && (!yp || ypFor !== it)) { yp = YtPlayer(yt, { cap: ytCap(yt), loop: true, label: yt.title || ex.name, fallback: ill.length ? () => illusImgs(ill, $t('{name}的示意照片', { name: ex.name })) : null }); ypFor = it; }
     const pm = !yt && std ? PoseMove(std, ex) : null;
