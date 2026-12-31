@@ -133,14 +133,14 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const p = await open(FILE + (lang === 'zh' ? '' : '?lang=' + lang), 'ilhow' + lang, { w, h: w < 500 ? 844 : 900 });
     await p.ev(txt); await p.ev(SEED, lang);
     const how = () => p.ev(async () => { location.hash = '#/exercise/bench'; await __t.idle(400); const c = document.querySelector('.ex-how');
-      return { h3: [...c.querySelectorAll('h3')].map(__x), force: __x(c.querySelector('.ex-force')), chips: [...c.querySelectorAll('.ex-mus .chip')].map(x => [__x(x), x.classList.contains('gray')]), ol: [...c.querySelectorAll('ol li')].map(__x), mist: [...c.querySelectorAll('ul.ex-mist li')].map(__x), over: document.documentElement.scrollWidth > innerWidth }; });
-    const T = { zh: [['目標肌群'], ['目標肌群', '動作要點', '常見錯誤', '呼吸'], '發力方向'], en: [['Target muscles'], ['Target muscles', 'Key points', 'Common mistakes', 'Breathing'], 'Direction of force'], ja: [['鍛える筋肉'], ['鍛える筋肉', '動作のポイント', 'よくある間違い', '呼吸'], '力の向き'] }[lang];
+      return { h3: [...c.querySelectorAll('h3')].map(__x), force: __x(c.querySelector('.ex-force')), chips: [...c.querySelectorAll('.ex-mus .chip')].map(x => [__x(x), x.classList.contains('gray')]), ol: [...c.querySelectorAll('ol:not(.ex-sys) li')].map(__x), sys: c.querySelectorAll('.ex-sys li').length, own: [...c.querySelectorAll('.ex-own h2')].map(__x).length, mist: [...c.querySelectorAll('ul.ex-mist li')].map(__x), over: document.documentElement.scrollWidth > innerWidth }; });
+    const T = { zh: [['目標肌群', '器材'], ['目標肌群', '器材', '動作要點', '常見錯誤', '呼吸'], '發力方向'], en: [['Target muscles', 'Equipment'], ['Target muscles', 'Equipment', 'Key points', 'Common mistakes', 'Breathing'], 'Direction of force'], ja: [['鍛える筋肉', '器具'], ['鍛える筋肉', '器具', '動作のポイント', 'よくある間違い', '呼吸'], '力の向き'] }[lang];
     let a = await p.ev(async () => { const e = S.exercises.get('bench'); e.description = 'x'; e.bodyParts = [e.bodyParts[0], 'tri']; await persist('exercises', e); });
     a = await how();
-    check(`H1 ${lang} 只有說明和部位：沒有的段落不顯示；第一個部位綠色、其他灰色`, eq(a.h3, T[0]) && !a.force && a.chips.length === 2 && !a.chips[0][1] && a.chips[1][1], a);
+    check(`H1 ${lang} 臥推對得到動作庫：上面是系統的做法，自己寫的在「我的補充」；沒有的段落不顯示；第一個部位綠色、其他灰色`, eq(a.h3, T[0]) && a.sys > 2 && a.own === 1 && !a.force && a.chips.length === 2 && !a.chips[0][1] && a.chips[1][1], a);
     await p.ev(async () => { const e = S.exercises.get('bench'); Object.assign(e, { force: '水平推', cues: ['肩胛骨往後收', '槓落在胸口'], mistakes: ['屁股離開椅子'], breathing: '放下吸氣、推起吐氣' }); await persist('exercises', e); await __t.go('#/'); });
     a = await how();
-    check(`H2 ${lang} 每一段都有：發力方向在最上面、要點有編號、常見錯誤、呼吸；不超出畫面`, eq(a.h3, T[1]) && a.force === T[2] + '水平推' && eq(a.ol, ['肩胛骨往後收', '槓落在胸口']) && eq(a.mist, ['屁股離開椅子']) && !a.over, a);
+    check(`H2 ${lang} 每一段都有：發力方向在「我的補充」最上面、要點有編號、常見錯誤、呼吸；不超出畫面`, eq(a.h3, T[1]) && a.force === T[2] + '水平推' && eq(a.ol, ['肩胛骨往後收', '槓落在胸口']) && eq(a.mist, ['屁股離開椅子']) && !a.over, a);
     await p.shot(path.join(OUT, `how-${lang}-${w}.png`));
     if (lang === 'zh') {
       const e = await p.ev(async () => { [...document.querySelectorAll('.ex-how button')].find(b => __x(b) === '改').click(); await __t.idle(200); const m = __t.modal();
