@@ -63,9 +63,9 @@ const white = px => px.length > 0 && px.every(c => c.every(v => v >= 235));
   const noDoi = Object.values(doi.other);
   check('A7 有 DOI 的連到 doi.org、連結上的字就是 doi:…；沒有 DOI 的期刊論文連到 PubMed Central，其他的（研討會論文、碩士論文、手冊、沒有 DOI 的書）有標是哪一種', doi.doi > 70 && doi.doi + noDoi.length === doi.n && doi.badText.length === 0
     && Object.entries(doi.other).every(([id, t]) => /^PubMed Central PMC\d+$/.test(t) || (doi.tags[id] && ['研討會論文', '碩士論文', '手冊', '書'].includes(doi.tags[id][0]))) && noDoi.filter(t => /^PubMed Central/.test(t)).length === 8, doi);
-  check('A8 沒讀全文的標「只讀摘要」「只讀到別人的整理」（短的出處也標）；讀的是預印本、研討會論文而後來有期刊版的，期刊版的 DOI 也列出來', eq(doi.tags.escamilla2000, ['只讀摘要']) && eq(doi.tags.winter2009, ['書', '只讀到別人的整理'])
+  check('A8 畫面上不標讀了多少（使用者 12-31；核對用對讀表）；讀的是預印本、研討會論文而後來有期刊版的，期刊版的 DOI 也列出來', !doi.tags.escamilla2000 && eq(doi.tags.winter2009, ['書'])
     && eq(doi.tags.larsen2024, ['預印本', 'doi:10.1080/02640414.2024.2444713', 'https://doi.org/10.1080/02640414.2024.2444713']) && eq(doi.tags.ebben2011, ['研討會論文', 'doi:10.1519/JSC.0b013e31820c8587', 'https://doi.org/10.1519/JSC.0b013e31820c8587'])
-    && eq(doi.short, ['Straub & Powers 2024', 'Fuglsang et al. 2017只讀到別人的整理']), { tags: doi.tags, short: doi.short });
+    && eq(doi.short, ['Straub & Powers 2024', 'Fuglsang et al. 2017']), { tags: doi.tags, short: doi.short });
   const fig = await P.ev(ids => { const out = {}, was = S.settings.person;
     for (const id of ids) { const m = STD.MOVES.find(m => m.id === id), draw = who => { S.settings.person = who; return poseSvg(m, STD.GENERAL).innerHTML; }, f = draw('f'), g = draw('m'); S.settings.person = was;
       out[id] = [f.length > 1500, g.length > 1500, f !== g, !/NaN|undefined|Infinity/.test(f + g)]; }

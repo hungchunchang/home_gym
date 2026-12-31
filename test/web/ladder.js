@@ -26,7 +26,7 @@ async function logic(url) {
     easy: [['incline-push-up', '上斜伏地挺身', '重量較輕', 'Ebben 2011', '#/catalog/Incline_Push-Up'], ['knee-push-up', '膝蓋著地伏地挺身', '重量較輕', 'Ebben 2011San Juan 2015', '#/exercise/kp']],
     hard: [['feet-up-push-up', '腳墊高伏地挺身', '重量較重', 'Ebben 2011', '#/catalog/Push-Ups_With_Feet_Elevated']] }), r.demo);
   check('L2 the whole row opens the move, only the source opens the paper in a new tab', eq(r.hit, ['ld-n', 'ld-n', 'A']) && /^https:/.test(r.link[0]) && r.link[1] === '_blank', r);
-  check('L3 the card is under 示範 and 標準, not under 我的筆記 and 紀錄; a library move has it too', r.std && !r.notes && !r.rec && r.cat.hard[0][0] === 'push-up' && r.cat.easy[0][3] === '推算', r);
+  check('L3 the card is under 示範 and 標準, not under 我的筆記 and 紀錄; a library move has it too; a step inferred from a study shows only the source, with no reading-status tag', r.std && !r.notes && !r.rec && r.cat.hard[0][0] === 'push-up' && r.cat.easy[0][3] === 'Ebben 2011', r);
   r = await P.ev(async () => {
     const who = {}, names = ['單膝跪姿帕洛夫轉體', '站姿啞鈴肩推', '屈體划船', '深蹲 max', '單腳蹲', '帕洛夫推', '相撲硬舉', '臥推'];
     for (const n of names) who[n] = (ladderOf({ id: 'x', name: n }) || {}).id || null;

@@ -10,7 +10,7 @@ export const PAGE = file('../運動筆記.html');
 const code = f => readFileSync(file(f), 'utf8').replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/\n+$/, '');
 /* 網頁只要看得到的：標準、教學重點、出處（文獻說了什麼、還不知道什麼在 overview.md）。
    每一項標準、每一條教學重點是哪幾篇（checks[].src、tsrc，跟 teach 同一個順序）；
-   出處：t 短名稱、a 作者、y 年、ti 篇名、url（有 DOI 的是 https://doi.org/…）、r 沒讀全文的（abstract、secondary）、k 不是期刊論文的（check.mjs 的 KIND）、pub 期刊版的 DOI */
+   出處：t 短名稱、a 作者、y 年、ti 篇名、url（有 DOI 的是 https://doi.org/…）、k 不是期刊論文的（check.mjs 的 KIND）、pub 期刊版的 DOI */
 export function pageData({ sources, moves, extra = [], ladder = { moves: {}, steps: [] }, norms = [] }) {
   const ids = x => [...new Set((x.refs || []).map(r => r.src))];
   const used = m => [...new Set([...m.checks, ...(m.teach || [])].flatMap(ids))];
@@ -23,7 +23,7 @@ export function pageData({ sources, moves, extra = [], ladder = { moves: {}, ste
     extra: Object.fromEntries(extra.map(e => [e.id, ids(e)])),   // 動作以外的標準（extra.json）是哪幾篇
     norms: Object.fromEntries(norms.map(n => [n.id, { f: n.f, m: n.m }])),   // 身體檢定的常模（norms.json）
     ladder: { moves: ladder.moves, steps: ladder.steps.map(s => ({ easy: s.easy, hard: s.hard, why: s.why, basis: s.basis, ...(ids(s).length ? { src: ids(s) } : {}) })) },   // 簡單一點、難一點（ladder.json）
-    sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url, a: s.authors, y: s.year, ti: s.title, ...(s.read !== 'full' ? { r: s.read } : {}), ...(s.kind ? { k: s.kind } : {}), ...(s.pub ? { pub: s.pub } : {}) }])),
+    sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url, a: s.authors, y: s.year, ti: s.title, ...(s.kind ? { k: s.kind } : {}), ...(s.pub ? { pub: s.pub } : {}) }])),
   };
 }
 export function blockText(data = load()) {

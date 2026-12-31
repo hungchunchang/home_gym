@@ -48,7 +48,7 @@ test('網頁拿到的資料：每一項標準、每一條教學重點帶著它�
   assert.deepEqual(Object.keys(p.extra), d.extra.map(e => e.id));
   for (const [id, s] of Object.entries(d.sources)) {
     const x = p.sources[id];
-    assert.deepEqual([x.t, x.url, x.a, x.y, x.ti, x.r, x.k, x.pub], [`${s.authors} ${s.year}`, s.url, s.authors, s.year, s.title, s.read === 'full' ? undefined : s.read, s.kind, s.pub], id);
+    assert.deepEqual([x.t, x.url, x.a, x.y, x.ti, x.r, x.k, x.pub], [`${s.authors} ${s.year}`, s.url, s.authors, s.year, s.title, undefined, s.kind, s.pub], id);
   }
 });
 
