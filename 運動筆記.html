@@ -3420,10 +3420,10 @@ input[type=checkbox]:focus-visible { outline: 3px solid var(--primary); outline-
 .modal-foot:not(.eqf, .foot-2, .cv-foot):has(> .btn:first-child + .btn:last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 @media (max-width: 640px) { .modal-foot:not(.eqf, .foot-2, .cv-foot):has(> .btn:first-child + .btn:last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tb-title.dup { visibility: hidden; }
+.room-invs + .soc-tabs { margin-top: 1rem; }   /* 邀請那張卡片和下面的分頁不要貼在一起 */
 /* 狀態（用著、有了、還沒有、跟著我、孵蛋中）是字，不是按鈕：沒有底色、沒有框 */
 .shop-it > .badge, .pet-acts > .badge { padding: 0; border-radius: 0; background: none; font-size: .88rem; }
 .shop-it > .badge.good, .pet-acts > .badge.good { color: var(--ink); } .shop-it > .badge:not(.good) { color: var(--ink-2); font-weight: 600; }
-.shop-it.on, .pet-row.on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); }
 /* 輸入格、下拉選單：細框 */
 .input, textarea.input, select.input, .rx-ed .st-in, .sets.line .st-in, .share-text { border-width: 1px; }
 /* 其他「選到的」也是同一個顏色：分頁、小標籤、選星期、選誰 */
@@ -3540,7 +3540,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .shop-bal { display: inline-flex; align-items: center; gap: .35rem; font-size: 1.05rem; } .shop-bal b { font-size: 1.3rem; }
 .shop h2 { margin: 1.2rem 0 .6rem; }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .6rem; }
-.shop-it { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .5rem .4rem .45rem; text-align: center; font-size: .92rem; } .shop-it > strong { text-wrap: balance; } .shop-it.on { border-color: var(--good); }
+.shop-it { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .5rem .4rem .45rem; text-align: center; font-size: .92rem; } .shop-it > strong { text-wrap: balance; } .shop-it.on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); }
 .shop-it > .btn, .shop-it > .badge { min-height: 2.2rem; } .shop-it > .btn { width: 100%; }
 .shop-it > :last-child { margin-top: auto; } a.shop-go { color: inherit; text-decoration: none; } .shop-pet:not(.on) > svg { opacity: .55; } .gift-got { grid-template-columns: repeat(3, 1fr); } .gift-card .gift-ic { flex: none; }
 .home-chips { display: flex; gap: .4rem; pointer-events: none; } .home-chips > * { pointer-events: auto; }
@@ -3550,7 +3550,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 @media (max-width: 700px) { .home-sky > .home-chips.tri { flex-direction: column; align-items: flex-start; gap: .25rem; } }   /* 手機：夥伴站在旁邊的時候，三個小數字直排，不要蓋到夥伴的頭 */
 .pets { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1rem; max-width: 40rem; }   /* 那一欄可以比內容窄：字長的語言（英文的按鈕）不會把卡片撐出畫面 */
 .pet-food { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
-.pet-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; } .pet-row.on { border-color: var(--good); }
+.pet-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; } .pet-row.on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); }
 .pet-pic.mid { width: 4rem; height: 3.85rem; }
 .pet-row .pet-name { max-width: 11rem; min-height: 2.3rem; padding-top: .2rem; padding-bottom: .2rem; }
 .pet-meta { display: flex; align-items: center; gap: .6rem; margin-top: .3rem; color: var(--ink-2); font-size: .9rem; }
