@@ -45,3 +45,20 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+
+/* 定時提醒（server/lib/remind.mjs 推過來的）：顯示出來；按了就回到這個網站的那一頁（已經開著的話用那一個，沒有就打開） */
+self.addEventListener('push', e => {
+  let n = {}; try { n = e.data.json().notification || {}; } catch (err) { /* 看不懂的內容：還是要顯示一則，不然瀏覽器會取消這台裝置的通知 */ }
+  e.waitUntil(self.registration.showNotification(n.title || 'HomeGym', { body: n.body || '', lang: n.lang || '', tag: n.tag || 'hg', icon: '/icon-192.png', data: { url: n.navigate || '/' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  let url = new URL('/', self.location.origin);
+  try { const u = new URL(e.notification.data.url, url); if (u.origin === url.origin) url = u; } catch (err) { /* 沒有網址就到首頁 */ }
+  e.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window' })).find(c => new URL(c.url).pathname === '/');
+    if (!open) return self.clients.openWindow(url.href);
+    open.postMessage({ go: url.hash || '#/' });
+    return open.focus();
+  })());
+});
