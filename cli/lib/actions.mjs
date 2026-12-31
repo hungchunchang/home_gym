@@ -6,7 +6,7 @@
 import { fail, docId, autoId } from './store.mjs';
 import { loadPeople, findPerson, findRoom } from './people.mjs';
 import { ymd, parseYmd, isYmd, mondayOf, dayKeyOf, loadStore, loadSchedule, exercisesOut, plansList as plansListOut, findPlan, planShow as planShowOut, pickLogs, logOut, summaryOut } from './read.mjs';
-import { SCHEMA, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, recordLogWrites, planToJson, planMark, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
+import { SCHEMA, extractJson, plainHow, validatePlan, planWrites, scheduleWrites, pastLogWrites, recordLogWrites, planToJson, planMark, planGaps, logText, promptText, ytParse, ytWatch, clockSec } from './plan-format.mjs';
 import { ACTIVITY_TYPES, TYPE_NAMES, typeOf, activitiesFromText, validateActivities, activityWrites, pickActivities, activityOut, activityText, activitySummary } from './activity-format.mjs';
 import { bestsOf, customOf } from './bests.mjs';
 import { insightsOf, insightsText as insightsTextOf, validateProfile, profileOf } from './insights.mjs';
@@ -1006,27 +1006,30 @@ export async function exerciseAlias(session, { exercise, add, remove, sameAs, no
     ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}), ...(hints.length ? { similar: hints } : {}) };
 }
 
-/* ---------- 動作說明的分段（發力方向、動作要點、常見錯誤、呼吸） ---------- */
-export const GUIDE_MAX = { text: 200, items: 10 };
+/* ---------- 動作說明的分段（說明、發力方向、動作要點、常見錯誤、呼吸、器材） ---------- */
+export const GUIDE_MAX = { text: 200, items: 10, description: 600, equipment: 100 };
 /**
  * 補上或改掉我的動作庫裡一個動作的說明分段。網頁的「怎麼做」照分段顯示，沒有的那一段不顯示。只改那個動作自己那一筆。
- *   exercise   哪個動作：id 或名稱（其他名稱也可以）
- *   force      發力方向（一句話，最多 200 字）
- *   cues       動作要點（最多 10 點，一點一句）：給了就整份換掉
- *   mistakes   常見錯誤（最多 10 點）：給了就整份換掉
- *   breathing  呼吸（一句話）
- *   clear      要拿掉的分段：force、cues、mistakes、breathing 裡的幾個
+ *   exercise     哪個動作：id 或名稱（其他名稱也可以）
+ *   description  動作怎麼做（2 到 4 句，最多 600 字）
+ *   force        發力方向（一句話，最多 200 字）
+ *   cues         動作要點（最多 10 點，一點一句）：給了就整份換掉
+ *   mistakes     常見錯誤（最多 10 點）：給了就整份換掉
+ *   breathing    呼吸（一句話）
+ *   equipment    器材（最多 100 字）
+ *   clear        要拿掉的分段：description、force、cues、mistakes、breathing、equipment 裡的幾個
+ * 說明和要點只寫怎麼做：某一次訓練的組數、重量、成績不收（plainHow），那些記在紀錄或筆記裡。
  */
-export async function exerciseGuide(session, { exercise, force, cues, mistakes, breathing, clear } = {}, { cli = false } = {}) {
+export async function exerciseGuide(session, { exercise, description, force, cues, mistakes, breathing, equipment, clear } = {}, { cli = false } = {}) {
   const me = session.uid, ref = String(exercise == null ? '' : exercise).trim();
   if (!ref) throw fail('usage', '請寫是哪個動作（exercise：動作的 id 或名稱）。');
-  const FIELDS = ['force', 'cues', 'mistakes', 'breathing'], drop = (clear == null ? [] : Array.isArray(clear) ? clear : [clear]).map(x => String(x).trim()).filter(Boolean);
+  const FIELDS = ['description', 'force', 'cues', 'mistakes', 'breathing', 'equipment'], drop = (clear == null ? [] : Array.isArray(clear) ? clear : [clear]).map(x => String(x).trim()).filter(Boolean);
   const bad = drop.filter(x => !FIELDS.includes(x));
   if (bad.length) throw fail('usage', `${arg(cli, 'clear')} 只能寫 ${FIELDS.join('、')}（看不懂：${bad.join('、')}）。`);
-  const one = (v, name) => {
+  const one = (v, name, max = GUIDE_MAX.text) => {
     if (v == null) return undefined;
     const t = String(v).replace(/\s+/g, ' ').trim();
-    if ([...t].length > GUIDE_MAX.text) throw fail('invalid', `${arg(cli, name)} 太長了（最多 ${GUIDE_MAX.text} 個字）。`);
+    if ([...t].length > max) throw fail('invalid', `${arg(cli, name)} 太長了（最多 ${max} 個字）。`);
     return t;
   };
   const list = (v, name) => {
@@ -1036,19 +1039,21 @@ export async function exerciseGuide(session, { exercise, force, cues, mistakes, 
     if (a.some(x => [...x].length > GUIDE_MAX.text)) throw fail('invalid', `${arg(cli, name)} 每一點最多 ${GUIDE_MAX.text} 個字。`);
     return a;
   };
-  const set = { force: one(force, 'force'), cues: list(cues, 'cues'), mistakes: list(mistakes, 'mistakes'), breathing: one(breathing, 'breathing') };
+  const set = { description: one(description, 'description', GUIDE_MAX.description), force: one(force, 'force'), cues: list(cues, 'cues'), mistakes: list(mistakes, 'mistakes'), breathing: one(breathing, 'breathing'), equipment: one(equipment, 'equipment', GUIDE_MAX.equipment) };
+  const cut = [set.description, ...(set.cues || [])].flatMap(t => (t ? plainHow(t).cut : []));
+  if (cut.length) throw fail('invalid', `說明和要點只寫怎麼做：某一次訓練的組數、重量、成績（${cut.join('、')}）不要寫在這裡，請記在紀錄或筆記裡。`);
   const both = FIELDS.filter(k => set[k] !== undefined && drop.includes(k));
   if (both.length) throw fail('usage', `${both.join('、')} 不能同時給內容又拿掉。`);
-  if (FIELDS.every(k => set[k] === undefined) && !drop.length) throw fail('usage', '請至少給 force、cues、mistakes、breathing 其中一項，或用 clear 拿掉。');
+  if (FIELDS.every(k => set[k] === undefined) && !drop.length) throw fail('usage', `請至少給 ${FIELDS.join('、')} 其中一項，或用 clear 拿掉。`);
   const ex = await loadStore(session, me, 'exercises'), exMap = mapOf(ex.records);
   const cur = exMap.get(ref) || exMap.get(ref.toLowerCase().replace(/\s+/g, '-')) || findByName(ref, exMap);
   if (!cur) throw fail('not-found', `動作庫裡找不到「${ref}」。有的動作：${ex.records.filter(x => !x.follow).slice(0, 40).map(x => `${x.name}（${x.id}）`).join('、') || '（沒有）'}`);
   if (cur.follow) throw fail('invalid', `「${cur.name}」是課表裡「跟著影片做」的影片，不是一個動作。`);
-  const next = { ...cur };
+  const next = { ...cur }, KEEP = ['description', 'equipment', 'cues'];   // 這幾欄每個動作本來就有：拿掉是變成空的，不是整欄刪掉
   for (const k of FIELDS) {
     const v = drop.includes(k) ? null : set[k];
     if (v === undefined) continue;
-    if (v === null || !v.length) { if (k === 'cues') next.cues = []; else delete next[k]; } else next[k] = v;
+    if (v === null || !v.length) { if (KEEP.includes(k)) next[k] = k === 'cues' ? [] : ''; else delete next[k]; } else next[k] = v;
   }
   const changed = JSON.stringify(next) !== JSON.stringify(cur);
   if (changed) {

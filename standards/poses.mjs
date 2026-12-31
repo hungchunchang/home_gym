@@ -11,7 +11,7 @@ export const angle = (a, at, b) => {
   return d > 180 ? 360 - d : d;
 };
 /* 兩段連起來（l1、l2）從 a 到 b，中間那個關節在哪裡；side 選彎向哪一邊。搆不到就拉直 */
-const joint = (a, b, l1, l2, side) => {
+export const joint = (a, b, l1, l2, side) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, e = Math.min(d, l1 + l2 - 0.01), m = (l1 * l1 - l2 * l2 + e * e) / (2 * e), q = Math.sqrt(Math.max(0, l1 * l1 - m * m));
   return [a[0] + (dx / d) * m - (dy / d) * q * side, a[1] + (dy / d) * m + (dx / d) * q * side];
 };
@@ -27,7 +27,7 @@ export const GENERAL = fullBody({ ...fromHeight(170), shoulders: 38, ankle: 35 }
 export const SQUAT_LOAD = 0.5;
 
 /* 站著或蹲著的人：小腿往前 a 度、膝蓋的夾角 k、上身往前 t 度；wide：從側面看大腿變短多少（相撲站得開） */
-const stand = (b, a, k, t, wide = 1) => {
+export const stand = (b, a, k, t, wide = 1) => {
   const ankle = [0, 0], knee = go(ankle, b.shank, a), hip = go(knee, b.thigh * wide, a - (180 - k)), shoulder = go(hip, b.trunk, t);
   return { ankle, knee, hip, shoulder };
 };
@@ -41,7 +41,7 @@ const hang = (b, j) => { const s = j.shoulder, r = b.upper + b.fore, x = MID * b
 const tall = (b, dy = 0) => { const j = stand(b, 0, 180, 0); for (const k in j) j[k] = [j[k][0], j[k][1] + dy]; return j; };
 const UP = j => [mark('hipTop', j.hip, j.knee, j.shoulder), mark('kneeTop', j.knee, j.ankle, j.hip)];
 /* 手：上臂往 a1、前臂往 a2 */
-const arm = (b, s, a1, a2, k = 1) => { const elbow = go(s, b.upper, a1); return { elbow, hand: go(elbow, b.fore * k, a2) }; };
+export const arm = (b, s, a1, a2, k = 1) => { const elbow = go(s, b.upper, a1); return { elbow, hand: go(elbow, b.fore * k, a2) }; };
 /* 躺著、膝蓋彎起來腳踩地的腿 */
 const bentLegs = (b, hip) => { const ankle = [hip[0] + Math.hypot(b.thigh, b.shank) * 0.97, 0]; return { ankle, knee: joint(hip, ankle, b.thigh, b.shank, 1) }; };
 /* 從正面看站著的人：兩腳各往外 spread 公分。回傳畫圖用的線和點（free 的圖不畫側面的那一套） */
@@ -51,13 +51,21 @@ const frontBody = (b, spread = 8) => {
   return { limbs, dots: [{ at: [0, shY + 15], r: 7.4 }], shY, s2 };
 };
 
+/** 上身要前傾幾度，槓（從臀部沿著上身 up 公分、往前 fr 公分，負的是背後）才會在 x 的正上方 */
+export const leanFor = (hipX, up, fr, x) => (Math.asin(Math.max(-1, Math.min(1, (x - hipX) / Math.hypot(up, fr)))) - Math.atan2(fr, up)) / RAD;
+/* 背槓：槓在肩膀後面 6.3 公分，沿著背放高一點或低一點，讓它在腳掌中間（x）的正上方 */
+const onBack = (j, x) => {
+  const a = Math.atan2(j.shoulder[0] - j.hip[0], j.shoulder[1] - j.hip[1]), up = Math.max(-7, Math.min(4, (x - j.shoulder[0] + 6.3 * Math.cos(a)) / Math.sin(a)));
+  return [j.shoulder[0] + up * Math.sin(a) - 6.3 * Math.cos(a), j.shoulder[1] + up * Math.cos(a) + 6.3 * Math.sin(a)];
+};
+
 export const POSES = {
   squat(b) {
     const lean = squatLean(b, b.ankle, SQUAT_LOAD), j = stand(b, b.ankle, 90 - b.ankle, lean ? lean.trunk : 80);
-    return { ...j, bar: [j.shoulder[0] - 2.5, j.shoulder[1] + 3], plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip), ...(lean ? [trunkMark('lean', j)] : [])] };
+    return { ...j, bar: onBack(j, MID * b.foot), plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip), ...(lean ? [trunkMark('lean', j)] : [])] };
   },
   'front-squat'(b) {
-    const j = stand(b, b.ankle, 90 - b.ankle, 25), bar = go(j.shoulder, 8, 80);
+    const j = stand(b, b.ankle, 90 - b.ankle, 0), mid = MID * b.foot, a = leanFor(j.hip[0], b.trunk + 1, 8, mid), bar = go(go(j.hip, b.trunk + 1, a), 8, a + 90); j.shoulder = go(j.hip, b.trunk, a);   // 上身前傾到槓剛好在腳掌中間上面
     return { ...j, elbow: go(j.shoulder, b.upper, 100), hand: bar, bar, plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip)] };
   },
   'split-squat'(b) {
@@ -111,11 +119,10 @@ export const POSES = {
     const h = b.shank + 8, hip = [0, h], shoulder = go(hip, b.trunk, -8), knee = [b.thigh, h], ankle = [b.thigh + b.shank, h];
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + 3, h + 12], ...arm(b, shoulder, 178, 150), boxes: [[-10, 0, b.thigh - 8, h - 5]], marks: [mark('kneeTop', knee, ankle, hip)] };
   },
-  'leg-curl'(b) {
-    const y = 51, shoulder = [0, y], hip = [b.trunk, y], knee = [b.trunk + b.thigh, y], ankle = [knee[0], y + b.shank];
-    return { ankle, knee, hip, shoulder, foot: [ankle[0] - 11, ankle[1] + 3], boxes: [[-4, 0, knee[0] - 6, y - 6]], marks: [mark('knee', knee, hip, ankle)] };
+  'leg-curl'(b) {   // 趴著：頭在右邊，臉朝下
+    const y = 51, hip = [0, y], shoulder = [b.trunk, y], knee = [-b.thigh, y], ankle = [knee[0], y + b.shank];
+    return { ankle, knee, hip, shoulder, foot: [ankle[0] - 11, ankle[1] + 3], ...arm(b, shoulder, 120, 205), boxes: [[knee[0] + 6, 0, shoulder[0] + 4, y - 6]], marks: [mark('knee', knee, hip, ankle)] };
   },
-
   /* 髖主導 */
   'trap-bar-deadlift'(b) { const j = tall(b), hand = [3, j.shoulder[1] - b.upper - b.fore]; return { ...j, elbow: [1.5, j.shoulder[1] - b.upper], hand, plate: hand, marks: UP(j) }; },
   'stiff-leg-deadlift'(b) { const j = stand(b, -4, 174, 82), h = hang(b, j); return { ...j, ...h, plate: h.hand, marks: [mark('knee', j.knee, j.ankle, j.hip)] }; },
@@ -186,7 +193,7 @@ export const POSES = {
   /* 拉 */
   'lat-pulldown'(b) {
     const hip = [0, b.shank], knee = [b.thigh, b.shank], ankle = [b.thigh, 0], shoulder = go(hip, b.trunk, -8), hand = go(shoulder, (b.upper + b.fore) * .97, 6);
-    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, 1), bar: hand, ropes: [[hand, [hand[0], hand[1] + 30]]], boxes: [[-14, 0, b.thigh * .6, b.shank - 4]], marks: [] };
+    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), bar: hand, ropes: [[hand, [hand[0], hand[1] + 30]]], boxes: [[-14, 0, b.thigh * .6, b.shank - 4]], marks: [] };
   },
   'seated-row'(b) {
     const hip = [0, 18], knee = go(hip, b.thigh, 72), ankle = go(knee, b.shank, 112), shoulder = go(hip, b.trunk, 0), a = arm(b, shoulder, 190, 100);
@@ -222,9 +229,9 @@ export const POSES = {
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + 2, ankle[1] + 12], elbow: [0, 6 + b.upper], hand: [0, 6 + b.upper + b.fore], knee2, ankle2, toe2: [ankle2[0] + 3, ankle2[1] + 11], elbow2: a2.elbow, hand2: a2.hand,
       marks: [mark('hip', hip, shoulder, knee), mark('knee', knee, hip, ankle)] };
   },
-  superman(b) {
-    const hip = [0, 7], shoulder = go(hip, b.trunk, -72), knee = go(hip, b.thigh, 80), ankle = go(knee, b.shank, 80);
-    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, 75), ...arm(b, shoulder, -78, -78), marks: [] };
+  superman(b) {   // 趴著：頭在右邊，臉朝下
+    const hip = [0, 7], shoulder = go(hip, b.trunk, 72), knee = go(hip, b.thigh, -80), ankle = go(knee, b.shank, -80);
+    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, -75), ...arm(b, shoulder, 78, 78), marks: [] };
   },
   crunch(b) {
     const hip = [0, 6], shoulder = go(hip, b.trunk, -72);

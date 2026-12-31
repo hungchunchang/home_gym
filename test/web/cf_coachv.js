@@ -97,14 +97,14 @@ const HELP = () => {
 
   // ---------- 3 阿寶自己看得到、放得出來；家人拿不到 ----------
   r = await S.ev(async d => { await __sync(); await __day(null, d); const v = [...cloud.coachv.values()][0];
-    const sec = __sec(); const btn = document.querySelector('.rpanel-scroll .nt-th'); btn.click(); await __t.until(() => __t.modal()); await __t.frames(2);
-    const m = __t.modal(), out = { sec, n: cloud.coachv.size, play: await __play(cvApi(v.stu, v.id)), title: m.querySelector('h2').textContent, foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), src: m.querySelector('video').getAttribute('src') };
+    const sec = __sec(); const btn = document.querySelector('.rpanel-scroll .nt-th'); btn.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('video').getAttribute('src'), 10000); await __t.frames(2);
+    const m = __t.modal(), out = { from: [...wholes.keys()], sec, n: cloud.coachv.size, play: await __play(cvApi(v.stu, v.id)), title: m.querySelector('h2').textContent, foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), src: m.querySelector('video').getAttribute('src') };
     m.querySelector('.modal-x').click(); await __t.frames(2);
     const del = await fetch(cvApi(v.stu, v.id), { method: 'DELETE' }).then(x => x.status), still = await fetch(cvApi(v.stu, v.id)).then(x => x.status);
     let gone; try { const { doc, deleteDoc } = cloud.fb; await deleteDoc(doc(cloud.db, 'users', cloud.user.uid, 'coachv', v.id)); gone = 'allowed'; } catch (e) { gone = e.code || String(e); }
     return { ...out, del, still, gone }; }, DAY);
   check('CV7 after syncing, the student\'s own day shows 王教練・第 2 組 under 做了幾下, with no buttons', r.n === 1 && r.sec && r.sec.rows.join('|') === '王教練・第 2 組' && r.sec.btns.length === 0 && r.sec.after === '做了幾下', r.sec);
-  check('CV8 the student plays it from the cloud (portrait 90×160), in a window with no 刪除; the student cannot delete the file or the document', r.play.ok === true && r.play.w === 90 && r.play.h === 160 && r.foot.length === 0 && /^\/api\/coachv\//.test(r.src || '') && r.still === 200 && r.gone === 'permission-denied', r);
+  check('CV8 the student plays it from the cloud (portrait 90×160), in a window with no 刪除; the student cannot delete the file or the document', r.play.ok === true && r.play.w === 90 && r.play.h === 160 && r.foot.length === 0 && /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/coachv/')) && r.still === 200 && r.gone === 'permission-denied', r);
   const vid = docs[0].id;
   r = await F.ev(async (u, id) => { let meta; try { const { doc, getDoc } = cloud.fb; await getDoc(doc(cloud.db, 'users', u, 'coachv', id)); meta = 'allowed'; } catch (e) { meta = e.code || String(e); }
     return { file: await fetch(cvApi(u, id)).then(x => x.status), meta, cache: (cloud.cache.get(u) || {}).coachv ? cloud.cache.get(u).coachv.size : null }; }, uidS, vid);

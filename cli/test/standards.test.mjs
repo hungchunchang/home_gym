@@ -5,6 +5,7 @@ import { load, problems } from '../../standards/check.mjs';
 import { overview } from '../../standards/build.mjs';
 import { fromHeight, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip } from '../../standards/model.mjs';
 import { POSES, GENERAL, SQUAT_LOAD, fullBody, angle } from '../../standards/poses.mjs';
+import { VARIANTS } from '../../standards/variants.mjs';
 import { PAGE, blockSpan, blockText, pageData } from '../../standards/embed.mjs';
 
 test('動作標準：格式、出處、打分數的條件都對', () => assert.deepEqual(problems(load()), []));
@@ -88,4 +89,20 @@ test('姿勢圖：每個動作都有，畫出來的角度在標準裡面，腳�
 test('深蹲的圖：重心公式算的上身角度就是圖上的角度', () => {
   const p = POSES.squat(GENERAL), k = p.marks.find(x => x.id === 'lean');
   assert.ok(Math.abs(angle(k.from, k.at, k.to) - squatLean(GENERAL, GENERAL.ankle, SQUAT_LOAD).trunk) < 0.01);
+});
+
+test('簡單一點、難一點（ladder.json）：沒有出處的不能寫成研究、不能繞一圈；只有圖的動作畫得出來，腳和身體不會跑到地面下', () => {
+  const d = load(), i = d.ladder.steps.findIndex(s => s.basis === 'study');
+  d.ladder.steps[i] = { ...d.ladder.steps[i], refs: [] };
+  assert.ok(problems(d).some(p => p.startsWith('ladder.json') && p.includes('沒有出處')));
+  const e = load(), a = e.ladder.steps[0]; e.ladder.steps.push({ easy: a.hard, hard: a.easy, why: a.why, basis: 'coach' });
+  assert.ok(problems(e).some(p => p.includes('會繞回來')));
+  const { moves } = load().ladder, only = Object.values(moves).filter(m => m.pose), small = fullBody({ thigh: 36, shank: 36, trunk: 46, shoulders: 34, ankle: 30 });
+  assert.deepEqual(only.map(m => m.pose).sort(), Object.keys(VARIANTS).sort());
+  for (const b of [GENERAL, small]) for (const [id, f] of Object.entries(VARIANTS)) {
+    assert.ok(!POSES[id], id);
+    const p = f(b), far = (x, y) => Math.hypot(p[x][0] - p[y][0], p[x][1] - p[y][1]);
+    for (const [k, q] of Object.entries(p)) if (!['marks', 'boxes', 'ropes'].includes(k)) assert.ok(q.every(Number.isFinite) && q[1] >= -4, `${id} ${k} ${q}`);
+    for (const [x, y, l] of [['ankle', 'knee', b.shank], ['knee', 'hip', b.thigh], ['hip', 'shoulder', b.trunk], ['shoulder', 'elbow', b.upper], ['elbow', 'hand', b.fore]]) assert.ok(Math.abs(far(x, y) - l) < 1, `${id} ${x}–${y} ${far(x, y)}`);
+  }
 });

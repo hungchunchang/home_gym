@@ -17,11 +17,14 @@ const HELP = () => {
   const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', all = s => [...document.querySelectorAll('#main ' + s)], q = s => document.querySelector('#main ' + s), R = e => e.getBoundingClientRect();
   window.__log = () => [...S.logs.values()].find(l => l.status === 'active') || null;
   window.__it = () => { const l = __log(); return l ? l.items[l.cursor] : null; };
+  /* 名稱、角落的鏡頭、開關：哪兩個互相蓋到 */
+  const over = ss => { const b = ss.map(s => q('.rdp ' + s)).filter(vis).map(R), out = []; b.forEach((x, i) => b.slice(i + 1).forEach((y, j) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(i + '+' + (i + 1 + j)); })); return out; };
   window.__look = () => {
     const bs = all('.big-btn').filter(vis), cam = [...all('.ac-view video'), ...all('.rs-pip video')].filter(vis)[0], num = [...all('.fr-num > .rest-num'), ...all('.wr-rest > b')].filter(vis)[0], adjs = all('.fr-adj').filter(vis), sw = q('.sw-row'), st = q('.vp-stage');
     let hit = null; if (num && adjs.length) { const g = document.createRange(); g.selectNodeContents(num); const a = R(g); hit = Math.max(...adjs.map(R).map(b => a.bottom > b.top && a.top < b.bottom ? Math.round(b.left < a.left ? b.right - a.left : a.right - b.left) : -99)); }   // − 在倒數左邊、＋ 在右邊：兩顆都不能碰到數字
     return { n: bs.length, big: num ? Math.round(parseFloat(getComputedStyle(num).fontSize)) : null, low: bs.length ? Math.round(Math.max(...bs.map(b => R(b).bottom)) - innerHeight) : 999, side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       cam: cam ? [Math.round(R(cam).width), Math.round(R(cam).height)] : null, panes: all('.tr-pane-h').filter(vis).map(e => e.innerText.trim()), hit,
+      tabs: all('.rd-tabs button').filter(vis).map(e => e.innerText.trim()), at: (q('.rdp') || { dataset: {} }).dataset.at || null, over: over(['.rd-tabs', '.ac-view', '.sw-row']),
       cut: all('.tr-target').filter(vis).filter(e => [...e.children].some(c => vis(c) && (R(c).right > R(e).right - 2 || c.getClientRects().length > 1))).map(e => e.innerText.replace(/\s+/g, ' ')),
       sw: sw && st && vis(sw) ? Math.round(R(st).bottom - R(sw).bottom) : null };
   };
@@ -44,11 +47,12 @@ const HELP = () => {
 
   // ---------- 1 照課表練：有重量、有示範影片、也有自己上次錄的 ----------
   await ev(async () => { startSession(__pl, __pl.sessions[0]); await __t.until(() => document.querySelector('#main .tr.cam .big-btn'), 6000); await __t.sleep(500); });
-  let r = await each('ready', true);
+  let r = await each('ready', true); const page = k => ev(k => { const b = document.querySelector(`#main .rd-tabs [data-k="${k}"]`); b.click(); }, k);
   check('F1 before a set, on every screen size: the start button is on the screen, nothing sticks out sideways, reps and weight are whole', bad(r).length === 0, bad(r));
+  check('F3 before the set the three pages 示範｜鏡頭｜上次 are named on every size, 示範 first, with the camera picture small in the corner; the switches are clear of the player\'s own buttons at the bottom (3 rem or more above the edge)',
+    Object.values(r).every(x => /^示範\|鏡頭\|上次 \d+\/\d+$/.test(x.tabs.join('|')) && x.at === 'demo' && x.cam && x.cam[1] >= 60 && x.sw > 48 && !x.over.length), Object.entries(r).map(([k, x]) => [k, x.tabs, x.at, x.cam, x.sw, x.over]));
+  await page('cam'); r = await each('ready-cam', true);
   check('F2 the camera picture is there on every size, also for an exercise with a demo video and an earlier recording of mine (it used to be an empty box on phones)', noCam(r).length === 0, noCam(r));
-  check('F3 on a wide screen the demo and the camera stand side by side and the camera is not called 「我上次錄的」; on phones and tablets only the camera shows',
-    r['1728x1000'].panes.join('|') === '示範|鏡頭' && ['390x844', '844x390', '768x1024', '1024x768'].every(k => r[k].panes.length === 0), Object.entries(r).map(([k, x]) => [k, x.panes]));
   await ev(() => __big('set')); r = await each('doing', true);
   check('F4 during the set: 做完這一組 is on the screen everywhere and the camera picture stays', bad(r).length === 0 && noCam(r).length === 0, [bad(r), noCam(r)]);
   await ev(() => __big('rest')); r = await each('rest', true);
@@ -66,7 +70,7 @@ const HELP = () => {
   check('F7 「每邊 10 下」 next to 「102.5 公斤」 fits on every size', bad(r).length === 0, bad(r));
   await ev(async () => { for (let i = 0; i < 3; i++) { const b = document.querySelector('#main .sw.on'); if (!b) break; b.click(); await __t.frames(3); } await __t.sleep(200); });
   r = await each('camoff');
-  check('F8 camera off with a video in the box: the two switches sit at the top, clear of the player\'s own buttons at the bottom (3 rem or more above the edge)', bad(r).length === 0 && Object.values(r).every(x => x.sw === null || x.sw > 48) && r['390x844'].sw > 48, [bad(r), Object.entries(r).map(([k, x]) => [k, x.sw])]);
+  check('F8 camera off: 示範 and 上次 are left, the switches stay in the frame, nothing covers anything', bad(r).length === 0 && Object.values(r).every(x => x.sw > 0 && x.tabs.length === 2 && x.at === 'demo' && !x.over.length), [bad(r), Object.entries(r).map(([k, x]) => [k, x.sw, x.tabs, x.over])]);
 
   // ---------- 4 直接開始 ----------
   await p.size(1024, 768);

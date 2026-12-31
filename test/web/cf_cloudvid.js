@@ -1,0 +1,112 @@
+// 教練看學生傳上雲端的影片（12-31 奶奶的影片放不出來）：影片整段拿一次、從這台裝置放，不讓瀏覽器一小段一小段去問；
+// 檔案在雲端但「傳好了」沒記上去的也放得出來；拿不到的寫明、可以再試一次；做當日影片會等影片載好。帳號和資料都是假的；瀏覽器是靜音的。
+const { open } = require('./lib/cdp.js'); const { backend, front } = require('./lib/env.js');
+const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = prepare(); const OUT = outDir('cf_cloudvid');
+const PORT = +(process.env.CF_PORT || 9763), SITE = DEPLOY_DIR;
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
+const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
+  window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
+    for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
+    await __t.quiet(); };
+  window.__signIn = async (sub, email, name) => { const r = await fetch('/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub, email, name }) }); if (!r.ok) throw new Error('login ' + r.status);
+    const me = await cloudHello(); await cloudEnter(cloudUserOf(me.user)); await window.__settle(); };
+  window.__toasts = window.__toasts || []; const t0 = window.toast; window.toast = (msg, ...a) => { window.__toasts.push(String(msg)); return t0(msg, ...a); };
+  // 錄一段直式、真的放得出來的影片（sec 秒）
+  window.__mkfile = async (sec, hue) => {
+    const c = document.createElement('canvas'); c.width = 90; c.height = 160; const g = c.getContext('2d'); let n = 0;
+    const t = setInterval(() => { n++; g.fillStyle = `hsl(${hue},40%,30%)`; g.fillRect(0, 0, 90, 160); g.fillStyle = '#fff'; g.fillRect(30, 60 + Math.sin(n / 5) * 40, 30, 30); }, 33);
+    const rec = new MediaRecorder(c.captureStream(30)); const parts = []; rec.ondataavailable = e => parts.push(e.data);
+    const done = new Promise(r => { rec.onstop = r; }); rec.start(); await new Promise(r => setTimeout(r, sec * 1000)); rec.stop(); await done; clearInterval(t);
+    return new File(parts, 'clip.webm', { type: (rec.mimeType || 'video/webm').split(';')[0] });
+  };
+  window.__play = async src => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = src; document.body.append(v);
+    const ok = await new Promise(r => { v.onloadeddata = () => r(true); v.onerror = () => r(false); setTimeout(() => r(null), 10000); });
+    const out = { ok, w: v.videoWidth, h: v.videoHeight }; v.remove(); return out; };
+  window.__day = async (who, date) => {
+    Object.assign(statsState, { who, tab: 'today', unit: 'ex', last: 'today', sub: date, day: date, pick: 0, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false });
+    if (location.hash !== '#/stats') await __t.go('#/stats'); else refresh();
+    await __t.until(() => document.querySelector('.rpanel-top h2')); await __t.frames(2);
+  };
+  window.__head = () => { const rc = b => b.getBoundingClientRect(), bs = [...document.querySelectorAll('.cl-row button')];
+    return { cl: bs.map(b => b.textContent), clEq: bs.length > 1 && bs.every(b => Math.abs(rc(b).width - rc(bs[0]).width) < 1), go: [...document.querySelectorAll('.rl-go button')].map(b => b.textContent),
+      cards: [...document.querySelectorAll('.rl-card')].map(c => c.querySelector('b').textContent), cardImg: document.querySelectorAll('.rl-card img').length }; };
+};
+(async () => {
+  const be = await backend(PORT);
+  const net = { bad: 0 };   // bad：接下來幾次拿 rcv2 的檔案回 503
+  const hook = async req => { if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
+  const srv = [await front(SITE, be.url, hook), await front(SITE, be.url), await front(SITE, be.url)];
+  const C = await open(srv[0].url + '/', 'rcC', { plans: 0, w: 1280, h: 900 });   // 王教練
+  const S = await open(srv[1].url + '/', 'rcS', { plans: 0, w: 1280, h: 900 });   // 學生阿寶
+  const F = await open(srv[2].url + '/', 'rcF', { plans: 0, w: 1280, h: 900 });   // 阿寶的家人
+  for (const p of [C, S, F]) { await p.ev(HELP); await p.ev(() => __settle()); }
+  await C.ev(() => __signIn('c1', 'coach@example.com', '王教練'));
+  await S.ev(() => __signIn('s1', 'bao@example.com', '阿寶'));
+  await F.ev(() => __signIn('f1', 'mom@example.com', '阿寶媽'));
+  const uidC = await C.ev(() => cloud.user.uid), uidS = await S.ev(() => cloud.user.uid), uidF = await F.ev(() => cloud.user.uid);
+  await be.put(`users/${uidS}/fam/${uidF}`, { inv: 'e1' }); await be.put(`users/${uidF}/fam/${uidS}`, { inv: 'e1' });
+  await C.ev(async () => { const { doc, setDoc } = cloud.fb; await setDoc(doc(cloud.db, 'rooms', 'r1'), { name: '週六班', coach: cloud.user.uid, coachName: '王教練', open: true, invited: ['bao@example.com'], members: [] }); });
+  await S.ev(async () => { const { doc, updateDoc, arrayUnion, arrayRemove } = cloud.fb; await updateDoc(doc(cloud.db, 'rooms', 'r1'), { members: arrayUnion(cloud.user.uid), invited: arrayRemove('bao@example.com') }); });
+  // 阿寶的一次訓練：啞鈴肩推三組（6、8、10 公斤，第 3 組錄了影片、傳上雲端），椅子深蹲兩組（沒有錄）
+  const DAY = await S.ev(async () => {
+    const date = ymd(addDays(new Date(), -1)), at = date + 'T04:00:00.000Z';
+    const mkEx = (id, name) => ({ id, name, bodyParts: ['肩膀'], description: '', cues: [], equipment: '', primaryVideoId: null, createdAt: at, updatedAt: at });
+    const e1 = mkEx('rc-press', '啞鈴肩推'), e2 = mkEx('rc-squat', '椅子深蹲'), e3 = mkEx('rc-row', '坐姿划船');
+    const set = (w, v) => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: 8, durationSec: null, weightKg: w, ...(v ? { videoId: v } : {}) });
+    const item = (ex, sets, vids) => ({ exerciseId: ex.id, name: ex.name, bodyParts: ex.bodyParts.slice(), planned: { sets: sets.length, reps: 8, durationSec: null, perSide: false, weightKg: 0, restSec: 60, note: '' }, phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0,
+      startedAt: at, endedAt: at, done: true, skipped: false, sets, note: '', videoIds: vids });
+    const log = { id: 'rc-log1', planId: null, sessionId: null, planTitle: '', sessionTitle: '上肢', date, startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true,
+      items: [item(e1, [set(6), set(8), set(10, 'rcv1')], ['rcv1']), item(e2, [set(0), set(0)], []), item(e3, [set(5, 'rcv2')], ['rcv2'])] };
+    for (const e of [e1, e2, e3]) { S.exercises.set(e.id, e); await persist('exercises', e); }
+    S.logs.set(log.id, log); await persist('logs', log);
+    const f = await __mkfile(5, 160); const put = await fetch(vidApi('rcv1'), { method: 'PUT', headers: { 'content-type': f.type }, body: f });
+    const v = { id: 'rcv1', exerciseId: e1.id, logId: log.id, recordedAt: at, durationSec: 5, thumb: null, mime: f.type, size: f.size, cloud: true, source: 'record' };
+    const { doc, setDoc, serverTimestamp } = cloud.fb; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'rcv1'), { id: 'rcv1', d: JSON.stringify(v), _u: Date.now(), _s: serverTimestamp() });
+    // 坐姿划船錄了一段，還在阿寶的瀏覽器裡、沒傳上雲端
+    const v2 = { ...v, id: 'rcv2', exerciseId: e3.id, cloud: false }; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'rcv2'), { id: 'rcv2', d: JSON.stringify(v2), _u: Date.now(), _s: serverTimestamp() });
+    await fetch(vidApi('rcv2'), { method: 'PUT', headers: { 'content-type': f.type }, body: f });   // 檔案在雲端了，「傳好了」還沒記上去
+    await __sync(); return put.ok ? date : null;
+  });
+  check('R0 setup: the student\'s video is in the cloud', !!DAY, DAY);
+  for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
+
+  const gets = id => srv[0].seen.filter(x => x.method === 'GET' && x.url.endsWith('/' + id)).length;
+  await C.ev(async (u, d) => { await openPerson(u); await __day(u, d); }, uidS, DAY);
+  let r = await C.ev(u => { const v = cloud.cache.get(u).videos; return { has: [...v.keys()].sort(), wait: [...v.wait] }; }, uidS);
+  check('W1 a clip whose file is in the cloud but was never marked as uploaded is there for the coach', r.has.join() === 'rcv1,rcv2' && !r.wait.length, r);
+
+  r = await C.ev(async u => {
+    openStuVideo(u, cloud.cache.get(u).videos.get('rcv1')); await __t.until(() => __t.modal() && __t.modal().querySelector('.vp-load')); const load = __t.modal().querySelector('.vp-load').textContent;
+    const v = __t.modal().querySelector('video'); await __t.until(() => v.videoWidth > 0 && v.currentTime > .3, 15000); await __t.until(() => isFinite(v.duration), 8000);
+    const out = { load, src: v.src.slice(0, 5), t: v.currentTime, d: v.duration, left: !!__t.modal().querySelector('.vp-load') }; __t.modal().querySelector('.modal-x').click(); await __t.frames(2); return out;
+  }, uidS);
+  check('W2 one set: 影片載入中 first, then it plays from this device with its full length', /^影片載入中/.test(r.load) && r.src === 'blob:' && r.d > 4 && !r.left && gets('rcv1') === 1, { r, n: gets('rcv1') });
+
+  net.bad = 2;   // 自己會再試一次；兩次都不行才寫出來
+  r = await C.ev(async () => {
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 3);
+    const row = [...__t.modal().querySelectorAll('.rl-row')].find(x => x.querySelector('h3').textContent === '坐姿划船');
+    await __t.until(() => /影片載入失敗/.test(row.textContent), 15000); const out = { on: row.querySelector('input[type=checkbox]').checked, btn: !!row.querySelector('.vp-load button') };
+    const bb = row.querySelector('.vp-load button'); if (bb) bb.click(); return out; });
+  check('W3 a clip the cloud would not give says 影片載入失敗 with 再試一次, and stays ticked', r.on && r.btn, r);
+  r = await C.ev(async () => {   // 還在載入就按「做成影片」：等載好再做
+    const b = [...__t.modal().querySelectorAll('.modal-foot button')].pop(); b.click(); await __t.frames(1); const txt = b.textContent;
+    await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000); return { txt, shots: __t.modal().querySelectorAll('.rl-done button').length, toasts: __toasts.filter(x => /打不開/.test(x)) }; });
+  check('W4 making the video while a clip is still loading waits for it: both clips are in (opening, 2 clips, ending)', /^影片載入中，還有 1 段/.test(r.txt) && r.shots === 4 && !r.toasts.length, r);
+  check('W5 the clip already played was not fetched again', gets('rcv1') === 1 && gets('rcv2') === 3, [gets('rcv1'), gets('rcv2')]);
+
+  r = await C.ev(async () => {
+    await __t.click('重做', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 20000); const see = __t.modal().querySelector('.rl-see'); see.click();
+    await __t.until(() => { const v = __t.modal().querySelector('.rl-frame video'); return v && v.currentTime > 1; }, 8000); const st = __t.modal().querySelector('.rl-frame video').currentTime;
+    __t.modal().querySelector('.rl-frame video').click(); await __t.frames(2); return { st, back: !__t.modal().querySelector('.rl-frame video') }; });
+  check('W6 tapping the small picture plays the selected seconds there; tapping again stops', r.st > 0 && r.back, r);
+  await C.shot(`${OUT}/picker.png`);
+  r = await C.ev(() => { wholeClear(); return wholes.size; });
+  check('W7 changing accounts keeps none of the clips', r === 0, r);
+  const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404|503/i.test(e));
+  check('Z no unexpected errors in any page', errs.length === 0, errs);
+  console.log(`\n${pass}/${pass + fail} checks passed`);
+  for (const p of [C, S, F]) await p.close(); for (const s of srv) await s.close(); await be.close();
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('CRASH', e); process.exit(2); });

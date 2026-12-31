@@ -43,6 +43,19 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   const k = await ev(async () => { await __t.go('#/shop', 500); const it = [...document.querySelectorAll('.shop-it')].find(x => x.textContent.includes('飼料 5 份')), bal = () => +document.querySelector('.shop-bal b').textContent, b0 = bal(); it.querySelector('.btn').click(); await __t.sleep(200);
     return { d: b0 - bal(), food: S.shop.food, spent: S.shop.spent, go: document.querySelector('a.shop-go').getAttribute('href') }; });
   check('C3 商店的「寵物」賣飼料：15 美幣 5 份；旁邊可以到寵物頁', k.d === 15 && k.food === 6 && k.spent === 15 && k.go === '#/pets', k);
+  const n = await ev(async () => {   // 孵出來還沒取名字就離開
+    S.pets = petsOf({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'formosan', at: ymd() } }); await DB.put('kv', S.pets, 'pets');
+    S.logs.set('L9', { ...S.logs.get('L1'), id: 'L9', status: 'active' }); await endLog(S.logs.get('L9')); await __t.go('#/train/L9', 400); const fin = !!document.querySelector('.pet-hatch:not([hidden]) .pet-name');
+    await __t.go('#/', 400); const c = document.querySelector('.pet-card.pet-new'); return { fin, txt: c && c.querySelector('strong').textContent, name: c && c.querySelector('.pet-name').value, btn: c && [...c.querySelectorAll('.btn')].map(b => b.textContent), isNew: S.pets.list[0].new, room: document.querySelectorAll('.hroom .room-pet').length }; });
+  await P.reload('#/'); await ev(() => __t.until(() => document.querySelector('#main > *'), 4000, 15));
+  const n2 = await ev(async () => { await __t.go('#/', 400); const c = document.querySelector('.pet-card.pet-new'), had = !!c, saved = (await DB.get('kv', 'pets')).list[0];
+    const i = c.querySelector('.pet-name'); i.value = '阿土'; i.dispatchEvent(new Event('change')); await __t.sleep(400);
+    return { had, saved, name: S.pets.list[0].name, isNew: S.pets.list[0].new, card: !!document.querySelector('.pet-card'), keep: petsOf({ v: 1, list: [{ id: 'z1', kind: 'dragon', coat: 'gold', name: '小龍', at: ymd() }], with: 'z1', egg: null }).list.length }; });
+  check('N1 孵出來沒取名字就離開：寵物還在，首頁有一張卡片「台灣土狗孵出來了」、名字的格子和「好了」；重新開網頁還在；取了名字卡片就收起來。這一版不認得的種類也留著',
+    n.fin && n.txt === '台灣土狗孵出來了' && n.name === '台灣土狗' && n.btn.join() === '好了' && n.isNew === true && n.room === 1 && n2.had && n2.saved.kind === 'dog' && n2.saved.new === true && n2.name === '阿土' && n2.isNew === undefined && !n2.card && n2.keep === 1, { n, n2 });
+  const n3 = await ev(async () => { S.pets = petsOf({ v: 1, list: [{ id: 'q1', kind: 'cow', coat: 'holstein', name: '乳牛', at: ymd(), new: true }], with: 'q1', egg: null }); await __t.go('#/pets', 300); await __t.go('#/', 400);
+    await __t.click('好了', document.querySelector('.pet-card.pet-new')); await __t.sleep(300); return { isNew: S.pets.list[0].new, name: S.pets.list[0].name, card: !!document.querySelector('.pet-card') }; });
+  check('N2 不想改名字就按「好了」：名字照舊，卡片收起來', n3.isNew === undefined && n3.name === '乳牛' && !n3.card, n3);
   check('E1 網頁沒有錯誤', !P.errs.length, P.errs);
   console.log(`\n${pass}/${pass + fail} checks passed`); await P.close(); await web.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e.stack || e); process.exit(2); });

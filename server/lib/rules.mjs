@@ -33,7 +33,7 @@ export const OWN = ['videos', 'own', 'owngone'];
  *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
  *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
-export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'voice', 'musicVol'];
+export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
 export const FOOD_TOP = 999, COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
@@ -76,7 +76,7 @@ function ownShape(k, neu) {
     const kindOk = x => isMap(x) && Array.isArray(PET_COATS[x.kind]) && PET_COATS[x.kind].includes(x.coat) && typeof x.at === 'string' && YMD.test(x.at);
     return Object.keys(d).sort().join(',') === 'egg,list,v,with' && d.v === 1 && Array.isArray(d.list) && d.list.length <= PETS_MAX
       && d.list.every(x => kindOk(x) && okId(x.id) && typeof x.name === 'string' && x.name.length >= 1 && [...x.name].length <= 12 && (x.born === undefined || (typeof x.born === 'string' && x.born.length <= 64)) && (x.fed === undefined || (typeof x.fed === 'string' && YMD.test(x.fed)))
-        && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born', 'fed'].includes(f)))
+        && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born', 'fed', 'new'].includes(f)) && (x.new === undefined || x.new === true))
       && new Set(d.list.map(x => x.id)).size === d.list.length && (d.with === null || d.list.some(x => x.id === d.with))
       && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).every(f => ['at', 'coat', 'kind', 'did'].includes(f)) && (d.egg.did === undefined || (Number.isInteger(d.egg.did) && d.egg.did >= 1 && d.egg.did <= 9))));
   }

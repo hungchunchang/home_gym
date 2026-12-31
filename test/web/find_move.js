@@ -24,8 +24,8 @@ const TOOLS = () => {
     const q = s => document.querySelector('.tr ' + s), box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
     const all = bs => [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...bs.map(b => b[i])));
     const img = e => { const [l, t, r, b] = box(e), k = Math.min((r - l) / e.naturalWidth, (b - t) / e.naturalHeight), w = e.naturalWidth * k, h = e.naturalHeight * k; return [(l + r - w) / 2, (t + b - h) / 2, (l + r + w) / 2, (t + b + h) / 2]; };
-    const svg = q('.vp-pose svg'), imgs = [...document.querySelectorAll('.tr .vp-illus-imgs img')].filter(e => e.naturalWidth), off = q('.rs-pip.off'), st = box(q('.vp-stage'));
-    const m = { no: q('.rs-nocam'), sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('g path, g circle')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
+    const svg = q('.rd-demo .pm svg'), imgs = [...document.querySelectorAll('.tr .rd-demo .pm-ill img')].filter(e => e.naturalWidth), off = q('.rs-pip.off'), st = box(q('.vp-stage'));
+    const no = q('.rs-nocam'), m = { no: no && no.getClientRects().length ? no : null, sw: q('.sw-row'), dark: off && off.getClientRects().length ? off : null }, p = { pic: svg ? all([...svg.querySelectorAll('path, circle, ellipse')].map(box)) : imgs.length ? all(imgs.map(img)) : null };
     for (const k in m) if (m[k]) p[k] = box(m[k]);
     const ks = Object.keys(p).filter(k => p[k]), bad = ks.flatMap((a, i) => ks.slice(i + 1).filter(b => hit(p[a], p[b])).map(b => a + '+' + b)).concat(ks.filter(k => p[k][0] < st[0] - 1 || p[k][1] < st[1] - 1 || p[k][2] > st[2] + 1 || p[k][3] > st[3] + 1).map(k => k + ' out'));
     return { pic: !!p.pic, two: !!m.sw, high: p.pic ? Math.round(p.pic[3] - p.pic[1]) : 0, bad };
@@ -49,7 +49,7 @@ async function chinese(url) {
     r.ja[0] === 'プッシュアップ（腕立て伏せ）' && r.jaAll[0] === 'プッシュアップ（腕立て伏せ）' && ![...r.en, ...r.sq, ...r.zh].some(n => /[（(]/.test(n)), r);
   r = await P.ev(() => ({ n: COMMON.length, bad: COMMON.filter(c => !c.pose || !c.key || [c.zh, c.en, c.ja].some(x => EXN.keyOf({ name: x }) !== c.key) || [...c.pm, ...c.sm].some(m => !CAT.muscle[m]) || !CAT.equipment[c.eq] || !CAT.level[c.lv] || !CAT.category[c.cat] || CAT.byId.has(c.id) || CAT.items.some(x => x.zh === c.zh || x.en === c.en)).map(c => c.zh),
     left: EXN.thesaurusRows().filter((row, i) => ![...COMMON, ...CAT.items].some(c => synAt(catNames(c)) === i)).map(row => row.zh[0]), ids: new Set(COMMON.map(c => c.id)).size }));
-  check('F3 the common moves without a library photo: each has a drawing, a key in all three languages, known labels, its own id, and is not in the library; no row of the table is left without a move', r.n === 17 && r.ids === 17 && eq(r.bad, []) && eq(r.left, []), r);
+  check('F3 the common moves without a library photo: each has a drawing, a key in all three languages, known labels, its own id, and is not in the library; no row of the table is left without a move', r.n === 22 && r.ids === 22 && eq(r.bad, []) && eq(r.left, []), r);
   r = await P.ev(() => { const TEN = { 前蹲舉: ['槓鈴前蹲舉', 'Front Barbell Squat'], 臥推: ['中握槓鈴臥推', 'Barbell Bench Press - Medium Grip'], 肩推: ['站姿軍式肩推', 'Standing Military Press'], 滑輪下拉: ['寬握背闊肌下拉', 'Wide-Grip Lat Pulldown'], 俯身划船: ['俯身槓鈴划船', 'Bent Over Barbell Row'],
       橋式: ['橋式抬臀', 'Butt Lift (Bridge)'], 直腿硬舉: ['槓鈴直腿硬舉', 'Stiff-Legged Barbell Deadlift'], 窄臥推: ['窄握槓鈴臥推', 'Close-Grip Barbell Bench Press'], 三頭肌伸展: ['站姿啞鈴三頭肌伸展', 'Standing Dumbbell Triceps Extension'], 壺鈴抓舉: ['單手壺鈴抓舉', 'One-Arm Kettlebell Snatch'] };
     const bad = [], lib = catFree(); for (const n in TEN) { const mine = lib.filter(c => c.zh === n); if (mine.length !== 1 || mine[0].pose || !CAT.byId.has(mine[0].id) || lib.some(c => TEN[n].includes(c.zh) || TEN[n].includes(c.en))) bad.push([n, mine.length]); for (const w of [n, ...TEN[n]]) if ((found(lib, w, catNames)[0] || {}).zh !== n) bad.push([w, (found(lib, w, catNames)[0] || {}).zh]); }
@@ -119,7 +119,7 @@ async function chinese(url) {
     await P.size(w, h);
     r = await P.ev(async id => { startSession(S.plans.get(id), S.plans.get(id).sessions[0]); await __t.until(() => document.querySelector('.tr .rs-nocam'), 9000); await __t.idle(300);
       return { ...__frame(), scroll: document.documentElement.scrollHeight - innerHeight }; }, id);
-    check(`P2 ${w}: no camera: the frame shows the drawing, the "camera is not on" box is clear of the two switches and nothing covers the picture; no scrolling`, r.pic && r.two && !r.bad.length && r.scroll <= 0, r);
+    check(`P2 ${w}: no camera: the frame shows the moving figure; the crossed-out camera in the corner and the two switches do not cover it or each other; no scrolling`, r.pic && r.two && !r.bad.length && r.scroll <= 0, r);
     await P.shot(path.join(OUT, `nocam-${w}.png`));
     await P.ev(() => __stop());
   }
@@ -142,7 +142,7 @@ async function wide(url, lang) {
     names = r.rows; const { rows, ...n } = r; if (Object.values(n).some(v => v > 1)) bad.push([w, n]);
   }
   check(`Q1 ${lang}: nothing sticks out at 390, 1280 and 1728`, !bad.length, bad);
-  check(`Q4 ${lang}: no camera, at all three widths, with the two switches (push-up; the photo in Chinese) and without them (bird dog): the notice and the switches never cover the picture`, !cover.length, cover);
+  check(`Q4 ${lang}: no camera, at all three widths, with the two switches (push-up; the photo in Chinese) and without them (bird dog): the crossed-out camera in the corner and the switches never cover the picture`, !cover.length, cover);
   check(`Q2 ${lang}: the two easier push-ups lead the list under their ${lang} names`, eq(names, { zh: ['扶牆伏地挺身', '跪姿伏地挺身'], en: ['Wall Push-Up', 'Knee Push-Up'], ja: ['壁腕立て伏せ', '膝つき腕立て伏せ'] }[lang]), names);
   const foot = [];
   for (const [w, h] of [[390, 664], [390, 844], [1280, 800]]) { await P.size(w, h);
@@ -151,7 +151,7 @@ async function wide(url, lang) {
       const o = { cut: bs.some(b => b.scrollWidth > b.clientWidth + 1), same: Math.abs(R[0].width - R[1].width) <= 1 && Math.abs(R[0].top - R[1].top) <= 1, scroll: body.scrollHeight - body.clientHeight, ck: ck.right <= it.right && ck.left > it.left && ck.width > 20, over: m.scrollWidth - m.clientWidth }; m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal()); return o; });
     if (r.cut || !r.same || r.scroll > 1 || !r.ck || r.over > 1) foot.push([w, h, r]); }
   check(`Q5 ${lang}: ticking several exercises: the two buttons have the same width and nothing cut off, the tick is inside its row, only the list scrolls (390×664, 390×844, 1280×800)`, !foot.length, foot);
-  const std = await P.ev(async () => { const bad = [], all = catFree().filter(c => synAt(catNames(c)) >= 0); for (const c of all) { const e = await adoptCatalog(c); if (!stdOf(e) || !stdOf(e).keys.includes(SYN_ROWS[synAt(catNames(c))].key)) bad.push(e.name); S.exercises.delete(e.id); await DB.del('exercises', e.id); } return { n: all.length, bad }; });
+  const std = await P.ev(async () => { const bad = [], all = catFree().filter(c => synAt(catNames(c)) >= 0); for (const c of all) { const e = await adoptCatalog(c); if (!poseOf(e) || !poseOf(e).keys.includes(SYN_ROWS[synAt(catNames(c))].key)) bad.push(e.name); S.exercises.delete(e.id); await DB.del('exercises', e.id); } return { n: all.length, bad }; });
   check(`Q3 ${lang}: every common move added from the lists has its 標準, also when the library uses another name (Pushups, 坐姿滑輪划船)`, std.n >= 60 && !std.bad.length, std);
   check(`Z1 ${lang}: no errors on the page`, !P.errs.length, P.errs);
   await P.close();

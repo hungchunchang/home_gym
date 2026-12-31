@@ -1087,6 +1087,34 @@
 - 力量五級：推估最大重量除以體重，跟同年齡、同性別的人比（[The Cooper Institute 2013](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf)（只讀到別人的整理）：臥推第 2、3 級：一般人第 50、80 百分位；[Roitman (Ed.) 2001](https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf)（只讀到別人的整理）：腿推第 2、3、4 級：一般人第 40 和 60 百分位的中間、第 80、第 90 百分位；沒有第 5 級；[van den Hoek et al. 2024](https://doi.org/10.1016/j.jsams.2024.07.005)（只讀摘要）：第 4、5 級：健力選手第 50、90 百分位；深蹲和硬舉沒有一般人的常模，第 3 級借用選手第 10 百分位，第 2 級是它的八成（自己定的））
 - 停練會消風：整個部位超過 3 週沒練才開始掉，之後每週剩 96.3%，不低於自己第一次的紀錄（[McMaster et al. 2013](https://doi.org/10.1007/s40279-013-0031-3)（只讀摘要）：停練 3 週以內力量維持得住，之後掉得變快；平均停 7.2 週掉 14.5%。每週 96.3% 是用這兩個數字推的，不是論文裡的公式；[Bosquet et al. 2013](https://doi.org/10.1111/sms.12047)（只讀摘要）：停越久掉越多；65 歲以上掉得比較多（摘要沒有數字，這裡沒有照年齡另外算）；[Yang et al. 2022](https://doi.org/10.1123/japa.2020-0493)（只讀摘要）：停練後的力量仍然比訓練前高；[Halonen et al. 2024](https://doi.org/10.1111/sms.14739)（只讀摘要）：停 10 週掉的，重新訓練的前 5 週很快長回來）
 
+## 簡單一點、難一點
+
+| 簡單一點 | 難一點 | 差在哪 | 依據 |
+|---|---|---|---|
+| 雙膝跪姿帕洛夫推 | 帕洛夫推 | 平衡 | 研究。[Juan-Recio et al. 2025](https://doi.org/10.3390/medicina61020312)：骨盆晃動：跪姿 0.17、雙腳併攏站 0.22 m/s²；沒寫是單膝還是雙膝跪，這一組的差別是否顯著沒確認到 |
+| 帕洛夫推 | 前後腳站帕洛夫推 | 平衡 | 研究。[Juan-Recio et al. 2025](https://doi.org/10.3390/medicina61020312)：骨盆晃動：雙腳併攏站 0.22、前後腳站 0.31 m/s²；這兩種站姿的差別不顯著 |
+| 帕洛夫推 | 單膝跪姿帕洛夫推 | 要跪 | 教練經驗 |
+| 雙膝跪姿帕洛夫推 | 單膝跪姿帕洛夫推 | 平衡 | 教練經驗 |
+| 帕洛夫推 | 帕洛夫推轉體 | 多了轉體 | 教練經驗 |
+| 坐姿划船 | 站姿划船 | 平衡 | 研究。[Biscarini et al. 2026](https://doi.org/10.3390/jfmk11040476)：平衡分級坐姿 0、雙腳站 0.5；分級本身還沒驗證 |
+| 站姿划船 | 俯身划船 | 下背負擔 | 研究。[Fenwick et al. 2009](https://doi.org/10.1519/jsc.0b013e3181b07334)：反式划船、俯身划船、站姿單手滑輪划船三種裡，俯身划船的下背負擔最大 |
+| 單臂啞鈴划船 | 俯身划船 | 下背負擔 | 教練經驗 |
+| 扶牆伏地挺身 | 上斜伏地挺身 | 重量 | 照研究推算。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊得越高，手撐的越少；扶牆沒有直接量 |
+| 扶牆伏地挺身 | 跪姿伏地挺身 | 重量 | 照研究推算。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊高 61 公分撐體重的 41%、跪姿 49%；扶牆的手更高，沒有直接量 |
+| 上斜伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊高 61 公分撐體重的 41%、30 公分 55%、地板 64% |
+| 跪姿伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：跪姿撐體重的 49%、一般的 64%。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：跪姿 53–58%、一般的 70–76% |
+| 伏地挺身 | 腳墊高伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：腳墊高的時候手撐的力最大 |
+| 腳墊高伏地挺身 | 倒立伏地挺身 | 重量 | 教練經驗 |
+| 坐到站 | 徒手深蹲 | 蹲的深度 | 教練經驗 |
+| 徒手深蹲 | 高腳杯深蹲 | 重量 | 依動作定義 |
+| 高腳杯深蹲 | 深蹲 | 重量 | 教練經驗 |
+| 徒手深蹲 | 分腿蹲 | 平衡 | 教練經驗 |
+| 分腿蹲 | 保加利亞分腿蹲 | 前腳負擔 | 研究。[DeForest et al. 2014](https://doi.org/10.70252/mxvz7653)：同樣重量，前腳的力 1,199 和 1,412 N |
+| 保加利亞分腿蹲 | 單腳蹲 | 膝蓋負擔 | 研究。[Song et al. 2023](https://doi.org/10.1177/03635465231175160)：髕骨關節受力是體重的 4.7 倍和 6.9 倍 |
+| 上斜啞鈴臥推 | 啞鈴肩推 | 舉過頭 | 教練經驗 |
+| 啞鈴肩推 | 站姿啞鈴肩推 | 平衡 | 研究。[Saeterbakken & Fimland 2013](https://doi.org/10.1519/jsc.0b013e318276b873)（只讀摘要）：站姿最大重量比坐姿少約 10% |
+| 站姿啞鈴肩推 | 單手啞鈴肩推 | 平衡 | 教練經驗 |
+
 ## 出處
 
 - Straub & Powers 2024. [A Biomechanical Review of the Squat Exercise: Implications for Clinical Practice](https://doi.org/10.26603/001c.94600)。深蹲的整理文章，不是系統性回顧。全文。
@@ -1184,3 +1212,8 @@
 - Bosquet et al. 2013. [Effect of training cessation on muscular performance: A meta-analysis](https://doi.org/10.1111/sms.12047)。103 篇研究的統合分析。只讀摘要。
 - Yang et al. 2022. [Training session and detraining duration affect lower limb muscle strength maintenance in middle-aged and older adults: A systematic review and meta-analysis](https://doi.org/10.1123/japa.2020-0493)。15 篇隨機對照試驗、383 位中高齡者的統合分析。只讀摘要。
 - Halonen et al. 2024. [Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training](https://doi.org/10.1111/sms.14739)。隨機對照試驗，42 位沒有訓練經驗的成人：練 10 週、停 10 週、再練 10 週。只讀摘要。
+- Juan-Recio et al. 2025. [Effect of Body Position and Support Surface on the Postural Control Challenge During the Pallof Press Exercise: A Smartphone Accelerometer-Based Study](https://doi.org/10.3390/medicina61020312)。12 人，帕洛夫推撐著不動，用手機量骨盆晃動。全文。
+- Biscarini et al. 2026. [The Neuromotor Exercise Progression: A Quantitative Framework for the Classification and Progression of Neuromotor Exercises](https://doi.org/10.3390/jfmk11040476)。作者提出的難度分級，還沒有驗證。全文。
+- DeForest et al. 2014. [Muscle Activity in Single- vs. Double-Leg Squats](https://doi.org/10.70252/mxvz7653)。9 位男性，同樣重量比背槓深蹲、分腿蹲、保加利亞分腿蹲。全文。
+- Song et al. 2023. [Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises and Activities of Daily Living](https://doi.org/10.1177/03635465231175160)。20 位健康的人、35 種動作的髕骨關節受力（用模型估的）。全文。
+- Saeterbakken & Fimland 2013. [Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses](https://doi.org/10.1519/jsc.0b013e318276b873)。15 位健康男性，坐姿和站姿、槓鈴和啞鈴肩推。只讀摘要。

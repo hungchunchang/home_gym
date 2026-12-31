@@ -122,9 +122,9 @@ const SEED = async P => {
   let r = await go(ids.sq);
   check('X1 the exercise page: the name and its parts, a "⋯" (更多) on the right, and the tabs 示範｜標準｜我的筆記 4｜紀錄 3 次 (坐到站 has a standard) — 示範 first',
     r.h1 === '椅子坐站' && eq(r.tabs, ['示範', '標準', '我的筆記 4', '紀錄 3 次']) && r.on === '示範' && r.sel === 'true,false,false,false' && await ev(() => !!document.querySelector('#main .exh .mm-btn[aria-label="更多"]')), r);
-  check('X2 示範: one big frame with the YouTube demo (not loaded: a poster with the segment it repeats and "YouTube・title"), a row of small pictures under it (the video and the two photos) and 改示範; 怎麼做 on the right (with 目標肌群 from the body parts, and the 聲音設定 row with its own 改 at the bottom)',
+  check('X2 示範: one big frame with the YouTube demo (not loaded: a poster with the segment it repeats and "YouTube・title"), a row of small pictures under it (the video and the two photos) and 改示範; 怎麼做 on the right (the system steps, 目標肌群 from the body parts, and own cues under 我的補充, and the 聲音設定 row with its own 改)',
     r.frame && r.frame.poster && r.frame.tag === '0:12–0:47' && r.frame.cap === 'YouTube・椅子坐站示範' && eq(r.strip, ['yt*', 'photo', 'photo']) && eq(r.under.slice(-1), ['改示範'])
-    && r.how && eq(r.how.h, ['怎麼做', '目標肌群', '動作要點', '器材']) && eq(r.how.btns, ['改', '改']) && await ev(() => __yt.frames.length === 0), r);
+    && r.how && eq(r.how.h, ['怎麼做', '目標肌群', '器材', '我的補充', '動作要點']) && eq(r.how.btns, ['改', '改']) && await ev(() => __yt.frames.length === 0), r);
   const demoR = r.frame.r;
   await shots('x1-demo');
   r = await ev(async () => { document.querySelectorAll('#main .exd-tb')[1].click(); await __t.frames(3); return __ex(); });
