@@ -174,6 +174,15 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   same('F3 file, 390×844: one row at the top (☰, the page name, nothing else here: no account on a plain file), 52px instead of the old 185px; the tabs wait in the closed menu, "說明" and "設定" last', n, n.bar[3] === 52 && n.titleText === '訓練計劃' && eq(n.shown.slice(-2), ['說明', '設定']) && !n.acctM && n.back === '');
   const pull = await NF.ev(() => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorY, body: getComputedStyle(document.body).overscrollBehaviorY, pos: getComputedStyle(document.querySelector('#topbar')).position }));
   check('F3a 390: pulling down at the top of the page does not drag the bar down with it (no overscroll on the page itself: it has to be on html, not body)', eq(pull, { html: 'none', body: 'auto', pos: 'sticky' }), pull);
+  // 手機上畫面固定大小：viewport 鎖住、觸控的裝置只能捲不能縮放、iPhone 的兩指手勢擋掉；沒有觸控的電腦不受影響
+  const zoom = () => NF.ev(() => { const e = new Event('gesturestart', { bubbles: true, cancelable: true }); document.querySelector('#main').dispatchEvent(e);
+    return { ta: getComputedStyle(document.documentElement).touchAction, blocked: e.defaultPrevented, vp: document.querySelector('meta[name=viewport]').content }; });
+  const zPc = await zoom();
+  await NF.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await NF.send('Emulation.setEmulatedMedia', { features: [{ name: 'pointer', value: 'coarse' }] });
+  const zPh = await zoom();
+  await NF.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await NF.send('Emulation.setEmulatedMedia', { features: [] });
+  check('F3z on a phone the page keeps its size: viewport locked at 1, touch only scrolls (no pinch, no double-tap zoom), the iPhone pinch gesture is stopped; a computer without touch is left alone',
+    /maximum-scale=1\b/.test(zPh.vp) && /user-scalable=no/.test(zPh.vp) && zPh.ta === 'pan-x pan-y' && zPh.blocked && zPc.ta === 'auto' && !zPc.blocked, { zPc, zPh });
   await NF.size(899, 800); n = await NF.ev(() => __nav());
   same('F3b file, 899 wide (just under the sidebar width): still the bar at the top', n, n.fs === '19px');
   await NF.size(900, 800); n = await NF.ev(() => __nav()); pinned('F3c file, 900×800 (narrowest sidebar)', n);
