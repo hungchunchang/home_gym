@@ -646,6 +646,43 @@ a.chip { text-decoration: none; }
 .bd-l > [data-k="height"] { padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
 .bd-a { display: grid; gap: .8rem; min-width: 0; }
 .bd-cam { width: 100%; }
+/* 身體檢定：上面是做到第幾項，左邊圖、右邊數字；結果一項一列，淡藍色是同年齡的一般範圍 */
+.mb { display: grid; gap: 1rem; }
+.mb-seg { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; }
+.mb-seg span { border-top: .3rem solid var(--line-strong); padding-top: .35rem; font-weight: 700; font-size: .9rem; color: var(--ink-2); text-align: center; }
+.mb-seg .on, .mb-seg .was { border-color: var(--primary); } .mb-seg .on { color: var(--primary); }
+.mb-now { display: none; }
+.mb-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+.mb-fig { background: linear-gradient(#f9d9a8 86%, #d98f56 86%); border-radius: 1rem; overflow: hidden; }
+.mb-fig.cam { background: linear-gradient(#56657c 86%, #3b4657 86%); }
+.mb-fig svg { display: block; width: 100%; height: 17rem; }
+.mb-r { display: grid; gap: .8rem; } .mb-r p { margin: 0; font-weight: 700; line-height: 1.45; }
+.mb-nums { display: grid; gap: .8rem; }
+.mb-in { display: grid; justify-items: start; gap: .3rem; } .mb-in > span { font-weight: 700; }
+.mb-lab { font-size: .9rem; color: var(--ink-2); }
+.mb-big { font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mb-tm { font-variant-numeric: tabular-nums; } .mb-tm.run { min-height: 5rem; font-size: 1.6rem; }
+.mb-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 7rem; gap: .1rem 1rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--line); }
+.mb-row:first-child { border-top: 0; }
+.mb-row strong { font-size: 1.05rem; } .mb-row > .chip { justify-self: end; margin: 0; } .mb-row .chip.t { background: #fbe6c6; color: #6b4310; }
+.mb-bar { position: relative; height: 2.3rem; } .mb-bar i { position: absolute; top: 1.55rem; height: .5rem; border-radius: 9px; }
+.mb-bar .all { left: 0; right: 0; background: var(--line); } .mb-bar .mid { background: #9db8ee; }
+.mb-bar b { position: absolute; top: 0; transform: translateX(-50%); font-size: .95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mb-bar b::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: .8rem; height: .8rem; margin-left: -.4rem; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--surface); }
+.mb-bar b.l { transform: translateX(calc(-100% + .4rem)); } .mb-bar b.l::after { left: auto; right: 0; margin: 0; }
+.mb-bar b.r { transform: translateX(-.4rem); } .mb-bar b.r::after { left: 0; margin: 0; }
+.mb-peer { display: inline-flex; align-items: center; gap: .4rem; } .mb-peer::before { content: ''; flex: none; width: 1.1rem; height: .5rem; border-radius: 9px; background: #9db8ee; }
+.mb-src { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .55rem; font-size: .85rem; color: var(--ink-2); }
+.mb .src-s a { min-height: 1.6rem; }
+.mb-adj { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; } .mb-adj .check { align-items: center; font-weight: 700; }
+.mb-tip { color: var(--warn-ink); }
+.modal-foot.foot-2.one { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) {
+  .mb-segs { display: grid; gap: .4rem; } .mb-seg span { font-size: 0; padding: 0; }
+  .mb-now { display: flex; justify-content: space-between; font-weight: 700; color: var(--primary); } .mb-now i { font-style: normal; color: var(--ink-2); }
+  .mb-two { grid-template-columns: minmax(0, 1fr); gap: .9rem; } .mb-fig svg { height: 13.5rem; } .mb-in { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .mb-row { grid-template-columns: minmax(0, 1fr) auto; padding: .25rem 0; } .mb-bar { grid-column: 1 / 3; grid-row: 2; } .mb-src { grid-column: 1 / 3; }
+}
 /* 用鏡頭量身材：鏡頭畫面用遊戲那一套（.gm），拍下來那一張（.shot）上面一排數字、中間是可以拖點的圖 */
 .ms.shot .gm-v, .ms.shot .gm-cv { display: none; }
 .ms-rv { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 6.6rem; }
@@ -5092,6 +5129,63 @@ en: {
 "用鏡頭量": "Measure by camera",
 "我的身材": "My build",
 "估計的依據：": "Estimates based on: ",
+"腳踝": "Ankles",
+"腳跟貼地，膝蓋碰得到牆的最遠距離": "Heel down, knee still touching the wall, as far back as you can",
+"腳尖到牆": "Toe to wall",
+"腳跟墊高": "Raise your heels",
+"肩膀": "Shoulders",
+"側面對鏡頭，手臂往前舉到最高": "Side to the camera, raise your arm forward as high as it goes",
+"肩推": "Overhead press",
+"推到腰不會拱起來的高度就好": "Press only as high as you can without arching your back",
+"大腿後側": "Back of thighs",
+"坐椅子前緣，一腳伸直，手往腳尖伸": "Sit at the front of a chair, one leg straight, reach for your toes",
+"腳底貼牆，膝蓋打直，手往前伸": "Soles on the wall, knees straight, reach forward",
+"手指超過腳尖": "Fingers past toes",
+"羅馬尼亞硬舉": "Romanian deadlift",
+"降到膝蓋下面就好": "Lower to just below the knee",
+"坐站": "Sit to stand",
+"雙手抱胸，30 秒內站起來再坐下": "Arms crossed, stand up and sit down for 30 seconds",
+"30 秒做了": "In 30 seconds",
+"坐到站": "Sit to stand",
+"椅子墊高": "Use a higher seat",
+"單腳站": "Single-leg stand",
+"旁邊放椅子，睜眼單腳站，最多 45 秒": "Chair beside you, eyes open, stand on one leg, up to 45 seconds",
+"扶著椅背站": "Hold the back of a chair",
+"身體檢定": "Body check",
+"略過": "Skip",
+"下一步": "Next",
+"左腳": "Left",
+"右腳": "Right",
+"用鏡頭數": "Count with camera",
+"略過這一項": "Skip",
+"下一項": "Next",
+"左": "L",
+"右": "R",
+"一般": "Typical",
+"比較少": "Low",
+"比較緊": "Tight",
+"右腳比較短": "Right low",
+"右腳比較緊": "Right tight",
+"左腳比較短": "Left low",
+"左腳比較緊": "Left tight",
+"{a} 歲一般範圍": "Typical, ages {a}",
+"{a} 歲男性一般範圍": "Typical, men {a}",
+"{a} 歲女性一般範圍": "Typical, women {a}",
+"{move}：{text}": "{move}: {text}",
+"重測": "Redo",
+"照這樣調整": "Apply",
+"計時：右腳": "Time right leg",
+"計時：左腳": "Time left leg",
+"停（{n} 秒）": "Stop ({n} s)",
+"側面對鏡頭": "Turn side-on",
+"手肘打直": "Straighten your elbow",
+"退後一點，手舉高也要在畫面裡": "Step back so your raised hand fits",
+"舉到最高，停住": "Reach up and hold",
+"坐好就開始": "Sit down to start",
+"還有 {n} 秒": "{n} s left",
+"先問過醫師，再開始": "Ask a doctor first, then start",
+"自我檢查有題目答「是」。問過醫師再做檢定。": "You answered “Yes” in the self-check. Ask a doctor before doing the body check.",
+"問過了，開始": "I asked, start",
 "手機立直": "Stand the phone upright",
 "重拍": "Retake",
 "約 {v}": "about {v}",
@@ -5394,10 +5488,8 @@ en: {
 "{name}，上一次是{days}，{r}。按一下看這個動作的紀錄": "{name}, last done {days}, {r}. Press to see this exercise's records",
 "上一次：{date}（{days}）": "Last time: {date} ({days})",
 "頸部": "Neck",
-"肩膀": "Shoulders",
 "前臂": "Forearms",
 "下背": "Lower back",
-"大腿後側": "Back of thighs",
 "大腿內側": "Inner thighs",
 "人形圖（{cap}）": "Body map ({cap})",
 "正面": "Front",
@@ -5679,7 +5771,6 @@ en: {
 "還有 {n} 題": "{n} left",
 "否": "No",
 "開始前，先看看身體狀況": "Before you start, check your health",
-"略過": "Skip",
 "可略過": "Optional",
 "示範影片：": "Demo video: ",
 "播放示範影片：": "Play the demo video: ",
@@ -5690,7 +5781,6 @@ en: {
 "自我檢查：可以開始": "Self-check: OK to start",
 "自我檢查：先問醫師": "Self-check: ask a doctor first",
 "可以開始，從輕的開始": "OK to start; begin gently",
-"先問過醫師，再開始": "Ask a doctor first, then start",
 "身體狀況變了，再做一次。": "If your health changes, do it again.",
 "做自我檢查": "Do the self-check",
 "開始檢查": "Start the check",
@@ -5811,7 +5901,6 @@ en: {
 "身體保持一直線": "Keep your body in a straight line",
 "提踵": "Calf raise",
 "手扶牆或椅背": "Hold a wall or a chair back",
-"單腳站": "Single-leg stand",
 "{n} 個開著": "{n} on",
 "定時提醒": "Reminders",
 "加到主畫面才收得到通知": "Add to Home Screen to get notifications",
@@ -5883,6 +5972,7 @@ en: {
 "設定與備份": "Settings & backup",
 "語言與單位": "Language & units",
 "重量單位": "Weight unit",
+"{date}的結果": "Results, {date}",
 "顯示與提示": "Display & sounds",
 "字的大小": "Text size",
 "提示音": "Sound cues",
@@ -5954,6 +6044,7 @@ en: {
 "指令列登入": "Command-line sign-in",
 "第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。": "First time here? Press where it lights up, and finish your first workout in five minutes.",
 "之後再說": "Later",
+"要做身體檢定嗎？五個動作，大約 5 分鐘。": "Do a quick body check? Five moves, about 5 minutes.",
 "你有以前的運動紀錄嗎？": "Do you have past exercise records?",
 "有": "Yes",
 "以前的紀錄從「設定」匯入，先按這裡。": "Past records are imported in \"Settings\"; press here first.",
@@ -5982,7 +6073,6 @@ en: {
 "今天做的動作變成一顆球；有小相機的，點進去看得到錄影。": "Each exercise you did today becomes a bubble; ones with a small camera have a recording you can open.",
 "其他功能都在這裡。": "All the other features are here.",
 "第 {0} 段，共 {segs} 段": "Part {0} of {segs}",
-"下一步": "Next",
 "新手導覽": "Tutorial",
 "先按 ☰ 打開選單。": "First press ☰ to open the menu.",
 "這個畫面出了點問題": "Something went wrong on this screen",
@@ -6296,7 +6386,6 @@ en: {
 "{0}一組 {1} 下，超過 15 下": "{0}: {1} reps per set, more than 15",
 "髖關節": "Hip joints",
 "大腿": "Thighs",
-"腳踝": "Ankles",
 "手腕": "Wrists",
 "握力": "Grip",
 "脖子": "Neck",
@@ -7852,6 +7941,63 @@ ja: {
 "用鏡頭量": "カメラで測る",
 "我的身材": "自分の体格",
 "估計的依據：": "推定の根拠：",
+"腳踝": "足首",
+"腳跟貼地，膝蓋碰得到牆的最遠距離": "かかとをつけたまま、ひざが壁に届くいちばん遠い距離",
+"腳尖到牆": "つま先から壁",
+"腳跟墊高": "かかとを上げる",
+"肩膀": "肩",
+"側面對鏡頭，手臂往前舉到最高": "カメラに横向き、腕を前からいちばん上まで",
+"肩推": "ショルダープレス",
+"推到腰不會拱起來的高度就好": "腰が反らない高さまで",
+"大腿後側": "太もも裏",
+"坐椅子前緣，一腳伸直，手往腳尖伸": "いすの前側に座り、片足を伸ばして、つま先へ手を伸ばす",
+"腳底貼牆，膝蓋打直，手往前伸": "足裏を壁に、ひざを伸ばして手を前へ",
+"手指超過腳尖": "指がつま先を越えた長さ",
+"羅馬尼亞硬舉": "ルーマニアンデッドリフト",
+"降到膝蓋下面就好": "ひざの少し下まで",
+"坐站": "立ち座り",
+"雙手抱胸，30 秒內站起來再坐下": "腕を胸で組み、30 秒間立って座るをくり返す",
+"30 秒做了": "30 秒の回数",
+"坐到站": "立ち座り",
+"椅子墊高": "いすを高くする",
+"單腳站": "片足立ち",
+"旁邊放椅子，睜眼單腳站，最多 45 秒": "横にいすを置き、目を開けて片足立ち、最長 45 秒",
+"扶著椅背站": "いすの背につかまる",
+"身體檢定": "からだチェック",
+"略過": "スキップ",
+"下一步": "次へ",
+"左腳": "左足",
+"右腳": "右足",
+"用鏡頭數": "カメラで数える",
+"略過這一項": "飛ばす",
+"下一項": "次へ",
+"左": "左",
+"右": "右",
+"一般": "ふつう",
+"比較少": "少なめ",
+"比較緊": "かため",
+"右腳比較短": "右が短め",
+"右腳比較緊": "右がかため",
+"左腳比較短": "左が短め",
+"左腳比較緊": "左がかため",
+"{a} 歲一般範圍": "{a} 歳のふつうの範囲",
+"{a} 歲男性一般範圍": "{a} 歳男性のふつうの範囲",
+"{a} 歲女性一般範圍": "{a} 歳女性のふつうの範囲",
+"{move}：{text}": "{move}：{text}",
+"重測": "測り直す",
+"照這樣調整": "調整する",
+"計時：右腳": "右足を計る",
+"計時：左腳": "左足を計る",
+"停（{n} 秒）": "止める（{n} 秒）",
+"側面對鏡頭": "カメラに横向きで",
+"手肘打直": "ひじを伸ばして",
+"退後一點，手舉高也要在畫面裡": "上げた手も入るまで下がって",
+"舉到最高，停住": "いちばん上で止めて",
+"坐好就開始": "座ると始まります",
+"還有 {n} 秒": "あと {n} 秒",
+"先問過醫師，再開始": "医師に相談してから始める",
+"自我檢查有題目答「是」。問過醫師再做檢定。": "自己チェックに「はい」がありました。医師に相談してから行ってください。",
+"問過了，開始": "相談した、始める",
 "手機立直": "スマホをまっすぐ立てる",
 "重拍": "撮り直す",
 "約 {v}": "約 {v}",
@@ -8154,10 +8300,8 @@ ja: {
 "{name}，上一次是{days}，{r}。按一下看這個動作的紀錄": "{name}、前回は{days}、{r}。押すとこの動作の記録を表示",
 "上一次：{date}（{days}）": "前回：{date}（{days}）",
 "頸部": "首",
-"肩膀": "肩",
 "前臂": "前腕",
 "下背": "腰",
-"大腿後側": "太もも裏",
 "大腿內側": "内もも",
 "人形圖（{cap}）": "人体図（{cap}）",
 "正面": "前",
@@ -8439,7 +8583,6 @@ ja: {
 "還有 {n} 題": "あと {n} 問",
 "否": "いいえ",
 "開始前，先看看身體狀況": "始める前に、体の状態をチェック",
-"略過": "スキップ",
 "可略過": "スキップ可",
 "示範影片：": "お手本動画：",
 "播放示範影片：": "お手本動画を再生：",
@@ -8450,7 +8593,6 @@ ja: {
 "自我檢查：可以開始": "セルフチェック：始めてよい",
 "自我檢查：先問醫師": "セルフチェック：先に医師に相談",
 "可以開始，從輕的開始": "始めてよい。軽めから",
-"先問過醫師，再開始": "医師に相談してから始める",
 "身體狀況變了，再做一次。": "体の状態が変わったら、もう一度行ってください。",
 "做自我檢查": "セルフチェックをする",
 "開始檢查": "チェックを始める",
@@ -8571,7 +8713,6 @@ ja: {
 "身體保持一直線": "体をまっすぐに保つ",
 "提踵": "カーフレイズ",
 "手扶牆或椅背": "壁かいすの背に手を添える",
-"單腳站": "片足立ち",
 "{n} 個開著": "{n} 件オン",
 "定時提醒": "リマインダー",
 "加到主畫面才收得到通知": "通知を受け取るにはホーム画面に追加",
@@ -8643,6 +8784,7 @@ ja: {
 "設定與備份": "設定とバックアップ",
 "語言與單位": "言語と単位",
 "重量單位": "重さの単位",
+"{date}的結果": "{date}の結果",
 "顯示與提示": "表示と音",
 "字的大小": "文字の大きさ",
 "提示音": "合図の音",
@@ -8714,6 +8856,7 @@ ja: {
 "指令列登入": "コマンドラインのログイン",
 "第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。": "はじめてですか？光っているところを押していけば、5 分で最初のトレーニングが終わります。",
 "之後再說": "あとで",
+"要做身體檢定嗎？五個動作，大約 5 分鐘。": "からだチェックをしますか？5 つの動き、約 5 分です。",
 "你有以前的運動紀錄嗎？": "これまでの運動の記録はありますか？",
 "有": "ある",
 "以前的紀錄從「設定」匯入，先按這裡。": "これまでの記録は「設定」から取り込みます。まずここを押してください。",
@@ -8742,7 +8885,6 @@ ja: {
 "今天做的動作變成一顆球；有小相機的，點進去看得到錄影。": "今日やった動作が球になります。小さなカメラが付いているものは、押すと録画が見られます。",
 "其他功能都在這裡。": "ほかの機能はすべてここにあります。",
 "第 {0} 段，共 {segs} 段": "パート {0} / {segs}",
-"下一步": "次へ",
 "新手導覽": "はじめてガイド",
 "先按 ☰ 打開選單。": "まず ☰ を押してメニューを開きます。",
 "這個畫面出了點問題": "この画面で問題が起きました",
@@ -9056,7 +9198,6 @@ ja: {
 "{0}一組 {1} 下，超過 15 下": "{0}：1 セット {1} 回、15 回を超えています",
 "髖關節": "股関節",
 "大腿": "太もも",
-"腳踝": "足首",
 "手腕": "手首",
 "握力": "握力",
 "脖子": "首",
@@ -9401,7 +9542,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, mob: null, needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, shop: { v: 1, earned: 0, last: null, own: [], use: {}, food: 0, spent: 0 }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -9842,17 +9983,17 @@ function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).m
 function emptyState(title, text, actions) {
   return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? eqFit(h('div', { class: 'row' }, actions)) : null);   // 按鈕一樣寬；放不下一排就兩欄
 }
-function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', time = false, blank = false, bare = false, onChange }) {   // blank：0 是「不知道」，格子空著、淡淡的寫「—」；bare：不放加減兩顆，只打數字
+function Stepper({ value, step = 1, min = 0, max = 999, unit = '', label = '', time = false, blank = false, empty = false, bare = false, onChange }) {   // empty：可以沒有值（null，格子空著寫「—」）；blank：0 是「不知道」，格子空著、淡淡的寫「—」；bare：不放加減兩顆，只打數字
   /* time：數的是秒。設定的「時間」是「超過一分鐘寫分鐘」的話分成「分」「秒」兩格（不到一分鐘也是兩格，按到一分鐘寬度不會變）；加減還是照 step 秒 */
   const clock = time && minUnit(), name = label || (time ? $t('時間') : unit);
   const box = (aria, v) => { const el = h('input', { type: 'number', class: 'st-in', inputmode: 'decimal', min: clock ? 0 : min, max: clock ? undefined : max, step: 'any', 'aria-label': aria, value: v });
-    el.addEventListener('change', () => commit(cur(true))); el.addEventListener('focus', () => el.select()); return el; };
+    el.addEventListener('change', () => { if (empty && !el.value.trim()) { last = null; onChange(null); } else commit(cur(true)); }); el.addEventListener('focus', () => el.select()); return el; };
   const num = el => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : NaN; };
   let input, mIn, sIn, last = value;   // last：至少要 1 的（幾組、幾下），清空了沒有打，就放回原來的，不要變成 1
-  const show = v => { if (clock) { const t = Math.round(v); mIn.value = String(Math.floor(t / 60)); sIn.value = String(t % 60); } else input.value = blank && !v ? '' : fmtNum(v); };
+  const show = v => { if (clock) { const t = Math.round(v); mIn.value = String(Math.floor(t / 60)); sIn.value = String(t % 60); } else input.value = v == null || blank && !v ? '' : fmtNum(v); };
   const cur = typed => { const a = (clock ? [mIn, sIn] : [input]).map(num), v = a.reduce((t, x) => t * 60 + (x || 0), 0); return typed && v < min && a.some(Number.isNaN) ? last : v; };
   const commit = v => { v = last = Math.min(max, Math.max(min, Math.round(v * 100) / 100)); show(v); onChange(v); };
-  if (clock) { mIn = box($t('{name}（分）', { name }), ''); sIn = box($t('{name}（秒）', { name }), ''); show(value); } else { input = box(name, ''); if (blank) input.placeholder = '—'; show(value); }
+  if (clock) { mIn = box($t('{name}（分）', { name }), ''); sIn = box($t('{name}（秒）', { name }), ''); show(value); } else { input = box(name, ''); if (blank || empty) input.placeholder = '—'; show(value); }
   return h('div', { class: 'stepper' + (clock ? ' clock' : '') },
     bare ? null : h('button', { class: 'st-btn', type: 'button', 'aria-label': $t('{name} 減少', { name }), onclick: () => commit(cur() - step) }, icon('minus', 20, 3)),
     clock ? [mIn, h('span', { class: 'st-unit' }, $t('分')), sIn, h('span', { class: 'st-unit' }, $t('秒'))] : [input, unit ? h('span', { class: 'st-unit' }, unit) : null],
@@ -11510,7 +11651,7 @@ const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets',
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol', 'mob'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -18251,7 +18392,7 @@ function viewPlan(root, id) {
       h('div', null,
         h('div', { class: 'row' }, h('strong', { style: 'font-size:1.1rem' }, `${i + 1}.\u00a0${exName(it.exerciseId)}`), newsTag(fresh, it.exerciseId), ex ? chipsOf(ex.bodyParts) : null),
         h('div', { class: 'rx' }, rxShow(it), h('span', { class: 'muted', style: 'font-weight:400' }, $t('・組間休息 {time}', { time: secText(it.restSec) }))),
-        it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null),
+        it.note ? h('div', { class: 'small', style: 'color:var(--warn-ink)' }, $t('提醒：') + it.note) : null, mobTipRow(ex)),
       eqFit(h('div', { class: 'row' },
         B('btn-line btn-sm', $t('調整'), () => openItemEdit(it, async out => { for (const t of targets) Object.assign(t.items[i], out); await persist('plans', plan); toast($t('已更新')); refresh(); }, { onSwap: () => swapItem(it, new Set(se.items.map(x => x.exerciseId)), async ex => { for (const t of targets) Object.assign(t.items[i], { exerciseId: ex.id, weightKg: null, note: '' }); await persist('plans', plan); refresh(); }) })),
         h('a', { class: 'btn btn-soft btn-sm', href: '#/exercise/' + it.exerciseId }, $t('看影片與說明')))));
@@ -19378,9 +19519,22 @@ const SOURCES = {
 "biscarini2026": {"t":"Biscarini et al. 2026","url":"https://doi.org/10.3390/jfmk11040476","a":"Biscarini et al.","y":2026,"ti":"The Neuromotor Exercise Progression: A Quantitative Framework for the Classification and Progression of Neuromotor Exercises"},
 "deforest2014": {"t":"DeForest et al. 2014","url":"https://doi.org/10.70252/mxvz7653","a":"DeForest et al.","y":2014,"ti":"Muscle Activity in Single- vs. Double-Leg Squats"},
 "songk2023": {"t":"Song et al. 2023","url":"https://doi.org/10.1177/03635465231175160","a":"Song et al.","y":2023,"ti":"Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises and Activities of Daily Living"},
-"saeterbakken2013": {"t":"Saeterbakken & Fimland 2013","url":"https://doi.org/10.1519/jsc.0b013e318276b873","a":"Saeterbakken & Fimland","y":2013,"ti":"Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses","r":"abstract"}
+"saeterbakken2013": {"t":"Saeterbakken & Fimland 2013","url":"https://doi.org/10.1519/jsc.0b013e318276b873","a":"Saeterbakken & Fimland","y":2013,"ti":"Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses","r":"abstract"},
+"mcbride2026": {"t":"McBride et al. 2026","url":"https://doi.org/10.1016/j.msksp.2026.103525","a":"McBride et al.","y":2026,"ti":"International normative values for the weight-bearing lunge test across age and sex in 899 healthy adults"},
+"gill2020": {"t":"Gill et al. 2020","url":"https://doi.org/10.1186/s12891-020-03665-9","a":"Gill et al.","y":2020,"ti":"Shoulder range of movement in the general population: age and gender stratified normative data using a community-based cohort"},
+"hoffmann2019": {"t":"Hoffmann et al. 2019","url":"https://doi.org/10.25318/82-003-x201901000002-eng","a":"Hoffmann et al.","y":2019,"ti":"Normative-referenced percentile values for physical fitness among Canadians"},
+"wang2024": {"t":"Wang et al. 2024","url":"https://doi.org/10.3390/healthcare12020213","a":"Wang et al.","y":2024,"ti":"Functional Fitness Norms of Community-Dwelling Older Adults in Southern Rural Taiwan: A Cross-Sectional Study"},
+"barros2025": {"t":"Barros-Poblete et al. 2025","url":"https://doi.org/10.4067/s0034-98872025000500329","a":"Barros-Poblete et al.","y":2025,"ti":"30 Seconds Sit-to-Stand Test: Reference Values for the Chilean Population","r":"abstract"},
+"pan2022": {"t":"Pan et al. 2022","url":"https://doi.org/10.1038/s41598-022-21736-w","a":"Pan et al.","y":2022,"ti":"Physical fitness and its correlation with handgrip strength in active community-dwelling older adults"}
 };
 const EXTRA = {"jog":["hsieh2026","zhang2026"],"build":["winter2009","heinz2003"],"levels":["cooper2013","roitman2001","vandenhoek2024"],"detrain":["mcmaster2013","bosquet2013","yang2022","halonen2024"]};
+const NORMS = {
+"ankle": {"f":[[18,29,9.8,12.8,"mcbride2026"],[30,39,9.8,13.8,"mcbride2026"],[40,49,8.6,13,"mcbride2026"],[50,59,7.5,11.5,"mcbride2026"],[60,69,7,9,"mcbride2026"],[70,79,5,8,"mcbride2026"],[80,null,5,6.2,"mcbride2026"]],"m":[[18,29,8,13.2,"mcbride2026"],[30,39,8.8,14,"mcbride2026"],[40,49,8,14,"mcbride2026"],[50,59,7.5,13.8,"mcbride2026"],[60,69,7,10.6,"mcbride2026"],[70,79,5.8,9.9,"mcbride2026"],[80,null,5,8,"mcbride2026"]]},
+"shoulder": {"f":[[20,24,160,174,"gill2020"],[25,29,155,180,"gill2020"],[30,34,156,173,"gill2020"],[35,39,158,180,"gill2020"],[40,44,156,176,"gill2020"],[45,49,150,170,"gill2020"],[50,54,150,170,"gill2020"],[55,59,149,170,"gill2020"],[60,64,140,163,"gill2020"],[65,69,144,162,"gill2020"],[70,74,131,162,"gill2020"],[75,79,136,152,"gill2020"],[80,84,120,150,"gill2020"],[85,null,80,160,"gill2020"]],"m":[[20,24,170,180,"gill2020"],[25,29,160,174,"gill2020"],[30,34,160,177,"gill2020"],[35,39,160,176,"gill2020"],[40,44,156,174,"gill2020"],[45,49,160,176,"gill2020"],[50,54,160,176,"gill2020"],[55,59,150,171,"gill2020"],[60,64,150,170,"gill2020"],[65,69,144,162,"gill2020"],[70,74,130,161,"gill2020"],[75,79,130,160,"gill2020"],[80,84,125,156,"gill2020"],[85,null,111,151,"gill2020"]]},
+"reach": {"f":[[55,59,3,14.1,"wang2024"],[60,64,4,14,"wang2024"],[65,69,3,13,"wang2024"],[70,74,2,10,"wang2024"],[75,79,2,9,"wang2024"],[80,84,0,6,"wang2024"],[85,89,-1,3,"wang2024"],[90,null,0,3.5,"wang2024"],[18,19,0.3,9.7,"hoffmann2019"],[20,24,0.1,10,"hoffmann2019"],[25,29,-0.2,10.2,"hoffmann2019"],[30,34,-0.6,10.4,"hoffmann2019"],[35,39,-1.2,10.2,"hoffmann2019"],[40,44,-1.8,9.9,"hoffmann2019"],[45,49,-2.5,9.4,"hoffmann2019"],[50,54,-3,8.9,"hoffmann2019"]],"m":[[55,59,-1,7,"wang2024"],[60,64,0.2,9,"wang2024"],[65,69,-1.6,7,"wang2024"],[70,74,-2,7,"wang2024"],[75,79,-2,4,"wang2024"],[80,84,-8.2,2,"wang2024"],[85,89,-10.7,2,"wang2024"],[90,null,-17.8,-3,"wang2024"],[18,19,-7.3,4.3,"hoffmann2019"],[20,24,-7.3,4.4,"hoffmann2019"],[25,29,-7.4,4.3,"hoffmann2019"],[30,34,-7.6,3.9,"hoffmann2019"],[35,39,-7.8,3.3,"hoffmann2019"],[40,44,-8.2,2.6,"hoffmann2019"],[45,49,-8.5,1.9,"hoffmann2019"],[50,54,-8.9,1.1,"hoffmann2019"]]},
+"sit": {"f":[[55,59,17,22,"wang2024"],[60,64,16,21,"wang2024"],[65,69,15,19,"wang2024"],[70,74,14,18,"wang2024"],[75,79,12,17,"wang2024"],[80,84,10,14.9,"wang2024"],[85,89,8.1,12,"wang2024"],[90,null,7.2,11,"wang2024"],[18,29,17,24,"barros2025"],[30,39,18,23,"barros2025"],[40,49,15,20,"barros2025"],[50,59,14,20,"barros2025"]],"m":[[55,59,18,24,"wang2024"],[60,64,16,23,"wang2024"],[65,69,16,22,"wang2024"],[70,74,15,20,"wang2024"],[75,79,13.7,20,"wang2024"],[80,84,12,17,"wang2024"],[85,89,10,14,"wang2024"],[90,null,7.4,12,"wang2024"],[18,29,16,24,"barros2025"],[30,39,18,27,"barros2025"],[40,49,15,24,"barros2025"],[50,59,16,21,"barros2025"]]},
+"leg": {"f":[[65,69,13,38,"pan2022"],[70,74,8.2,30,"pan2022"],[75,79,4.5,22.2,"pan2022"],[80,84,3.1,12.1,"pan2022"],[85,89,2.3,6.2,"pan2022"],[90,null,1.5,4.6,"pan2022"],[18,39,41.6,45,"springer2007"],[40,49,32,45,"springer2007"],[50,59,31,45,"springer2007"],[60,69,15.9,45,"springer2007"]],"m":[[65,69,13.9,41,"pan2022"],[70,74,10.5,36.7,"pan2022"],[75,79,5,30,"pan2022"],[80,84,3.1,16,"pan2022"],[85,89,2.5,14.1,"pan2022"],[90,null,2.6,5.4,"pan2022"],[18,39,41.6,45,"springer2007"],[40,49,32,45,"springer2007"],[50,59,31,45,"springer2007"],[60,69,15.9,45,"springer2007"]]}
+};
 const LADDER = { moves: {
 "pallof-tall": {"key":"ex_5045de635f","pose":"pallof-tall","also":["雙膝跪姿帕洛夫轉體"]},
 "pallof": {"cat":"Pallof_Press","zh":"帕洛夫推","also":["站姿帕洛夫推","站姿帕洛夫轉體","彈力帶帕洛夫推"]},
@@ -19433,7 +19587,7 @@ const LADDER = { moves: {
 {"easy":"seated-dumbbell-press","hard":"standing-dumbbell-press","why":"balance","basis":"study","src":["saeterbakken2013"]},
 {"easy":"standing-dumbbell-press","hard":"one-arm-press","why":"balance","basis":"coach"}
 ] };
-return { MOVES, SOURCES, EXTRA, LADDER, POSES: { ...POSES, ...VARIANTS }, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
+return { MOVES, SOURCES, EXTRA, NORMS, LADDER, POSES: { ...POSES, ...VARIANTS }, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };
 })();
 /* 人物和力量：person/ 的 draw.mjs、strength.mjs 整份放進來（node person/embed.mjs），不要在這裡改 */
 const PERSON = (() => {
@@ -20270,6 +20424,227 @@ function openBuild(onDone) {
       S.settings.build = [...BUILD_FIELDS.map(([k]) => cur[k]), hgt, BUILD_EST.reduce((n, k, i) => n + (est.has(k) ? 1 << i : 0), 0)].join(','); saveSettings(); m.close(); onDone();
     }, { 'data-focus': '' })] });
   m.foot.classList.add('foot-2'); pick('height');
+}
+/* ---------- 身體檢定 ----------
+   五項：腳踝（膝碰牆，左右各一）、肩膀（側面舉手）、大腿後側（坐姿前彎；55 歲以上坐椅子）、坐站 30 秒、單腳站（左右各一，最多 45 秒）。每一項都可以略過。
+   結果跟同年齡、同性別的一般範圍比（STD.NORMS，出處在 standards/norms.json）：低於範圍的寫「比較緊」「比較少」，做法跟著調整（mobTip）。不打總分，也不說會不會受傷。
+   存在設定的 mob，跟著帳號走：「日期;左踝;右踝;肩;前彎;坐站;左腳;右腳;要調整哪幾項」，沒做的空著；最後一格每一項一個位元，空的是還沒決定 */
+const MOB_KEYS = ['al', 'ar', 'shoulder', 'reach', 'sit', 'll', 'lr'], MOB_SEC = 45, MOB_SIT = 30, MOB_CHAIR = 55;
+function mobGet() {
+  const a = String(S.settings.mob || '').split(';'); if (a.length !== 9 || !isYmd(a[0])) return null;
+  const v = {}; MOB_KEYS.forEach((k, i) => { const x = a[i + 1]; v[k] = x === '' || !Number.isFinite(Number(x)) ? null : Number(x); });
+  return { at: a[0], v, on: a[8] === '' ? null : Number(a[8]) | 0 };
+}
+const mobPut = r => { S.settings.mob = [r.at, ...MOB_KEYS.map(k => r.v[k] == null ? '' : r.v[k]), r.on == null ? '' : r.on].join(';'); saveSettings(); };
+/* lo、hi：尺的兩端；sides：左右各一個數字；all：這一項的常模不分性別；tip：低於一般範圍的時候，哪些動作（is）改成怎麼做、依據哪一篇（沒有的是教練經驗） */
+const MOB = [
+  { id: 'ankle', sides: ['al', 'ar'], unit: () => $t('公分'), lo: 0, hi: 20, min: 0, max: 30, name: () => $t('腳踝'), how: () => $t('腳跟貼地，膝蓋碰得到牆的最遠距離'), ask: () => $t('腳尖到牆'),
+    tip: { move: () => $t('深蹲'), text: () => $t('腳跟墊高'), src: ['straub2024'], is: ex => exKind(ex) === 'squat' && (stdOf(ex) || {}).id !== 'wall-sit' } },
+  { id: 'shoulder', keys: ['shoulder'], unit: () => '°', lo: 80, hi: 180, name: () => $t('肩膀'), how: () => $t('側面對鏡頭，手臂往前舉到最高'),
+    tip: { move: () => $t('肩推'), text: () => $t('推到腰不會拱起來的高度就好'), is: ex => exKind(ex) === 'press' } },
+  { id: 'reach', keys: ['reach'], unit: () => $t('公分'), lo: -30, hi: 25, min: -50, max: 40, name: () => $t('大腿後側'), how: () => mobOld() ? $t('坐椅子前緣，一腳伸直，手往腳尖伸') : $t('腳底貼牆，膝蓋打直，手往前伸'), ask: () => $t('手指超過腳尖'),
+    tip: { move: () => $t('羅馬尼亞硬舉'), text: () => $t('降到膝蓋下面就好'), is: ex => exKind(ex) === 'rdl' } },
+  { id: 'sit', keys: ['sit'], unit: () => $t('下'), lo: 0, hi: 35, min: 0, max: 60, few: true, name: () => $t('坐站'), how: () => $t('雙手抱胸，30 秒內站起來再坐下'), ask: () => $t('30 秒做了'),
+    tip: { move: () => $t('坐到站'), text: () => $t('椅子墊高'), src: ['yoshioka2014'], is: ex => exKind(ex) === 'sitstand' } },
+  { id: 'leg', sides: ['ll', 'lr'], unit: () => $t('秒'), lo: 0, hi: MOB_SEC, min: 0, max: MOB_SEC, few: true, all: true, name: () => $t('單腳站'), how: () => $t('旁邊放椅子，睜眼單腳站，最多 45 秒'),
+    tip: { move: () => $t('單腳站'), text: () => $t('扶著椅背站'), src: ['otago2024'], is: ex => (stdOf(ex) || {}).id === 'single-leg-stand' } },
+];
+const mobOld = () => meAge() >= MOB_CHAIR;
+const mobKeys = t => t.sides || t.keys;
+/* 這個人的一般範圍：{ a, b（年齡從到，b 是 null 就是以上）, lo, hi, src }；沒填性別或出生年、論文沒有這個年齡的是 null */
+function mobNorm(t) {
+  const n = meAge(), x = S.settings.person, r = n && (x || t.all) ? STD.NORMS[t.id][x || 'f'].find(q => n >= q[0] && (q[1] == null || n <= q[1])) : null;
+  return r ? { a: r[0], b: r[1], lo: r[2], hi: r[3], src: r[4] } : null;
+}
+/* 哪幾邊低於一般範圍（mobKeys 的位置） */
+const mobLow = (t, v, n = mobNorm(t)) => n ? mobKeys(t).map((k, i) => v[k] != null && v[k] < n.lo ? i : -1).filter(i => i >= 0) : [];
+/* 動作的「提醒」：檢定說要調整、使用者也選了照著調整的那一項 */
+function mobTip(ex) {
+  const r = S.settings.mob && ex && !ex.follow ? mobGet() : null; if (!r || !r.on) return null;
+  const i = MOB.findIndex((t, k) => r.on >> k & 1 && mobLow(t, r.v).length && t.tip.is(ex));
+  return i < 0 ? null : MOB[i].tip.text();
+}
+const mobNote = ex => { const x = mobTip(ex); return x ? h('div', { class: 'home-note' }, h('strong', null, $t('提醒：')), x) : null; };
+const mobTipRow = ex => { const x = mobTip(ex); return x ? h('div', { class: 'small mb-tip' }, $t('提醒：') + x) : null; };
+/* 每一項的圖：人的關節位置（公分，跟 STD.POSES 一樣），back 畫在人後面（牆、椅子），over 畫在上面（量哪裡） */
+function mobFig(id) {
+  const b = STD.GENERAL, go = (p, l, d) => [p[0] + l * Math.sin(d * Math.PI / 180), p[1] + l * Math.cos(d * Math.PI / 180)];
+  const jt = (a, c, l1, l2, side) => { const dx = c[0] - a[0], dy = c[1] - a[1], d = Math.hypot(dx, dy), e = Math.min(d, l1 + l2 - .01), m = (l1 * l1 - l2 * l2 + e * e) / (2 * e), q = Math.sqrt(Math.max(0, l1 * l1 - m * m)); return [a[0] + dx / d * m - dy / d * q * side, a[1] + dy / d * m + dx / d * q * side]; };
+  const ln = (a, c, w = 3, col = '#1f4fbf') => `<path d="M${a.join(' ')}L${c.join(' ')}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`, box = (x, y, w, ht, c = '#8a5a30') => `<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="${c}"/>`;
+  const cross = sh => { const elbow = go(sh, b.upper, 140); return { elbow, hand: go(elbow, b.fore, -32) }; }, tall = [0, b.shank + b.thigh - .5];
+  const F = {
+    ankle() {
+      const knee = go([0, 0], b.shank, 40), hip = go(knee, b.thigh, -38), shoulder = go(hip, b.trunk, 6), a2 = [-52, 3], wall = knee[0] + 6, hand = [wall - 1, shoulder[1] - 6], toe = b.foot * .78;
+      return { p: { ankle: [0, 0], knee, hip, shoulder, ankle2: a2, knee2: jt(hip, a2, b.thigh, b.shank, -1), toe2: [-52 + b.foot * .7, 0], hand, elbow: jt(shoulder, hand, b.upper, b.fore, 1) }, back: box(wall, -6, 60, 190, '#c98b55'), over: ln([toe, -9], [wall, -9]) + ln([toe, -13], [toe, -5], 2) + ln([wall, -13], [wall, -5], 2), area: [-85, -24, 75, 150] };
+    },
+    shoulder() {
+      const hip = [0, b.shank + b.thigh], shoulder = go(hip, b.trunk, 0), elbow = go(shoulder, b.upper, 15), hand = go(elbow, b.fore, 15), at = d => go(shoulder, 22, d).map(v => v.toFixed(1)).join(' '), g = '#7CFFB2';
+      return { p: { ankle: [0, 0], knee: [0, b.shank], hip, shoulder, elbow, hand }, over: ln(hip, shoulder, 2.6, g) + ln(shoulder, elbow, 2.6, g) + ln(elbow, hand, 2.6, g) + `<path d="M${at(180)}A22 22 0 0 1 ${at(15)}" fill="none" stroke="#fff" stroke-width="2.4"/>` + [hip, shoulder, elbow, hand].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#fff"/>`).join(''), area: [-60, -12, 60, 205] };
+    },
+    reach() {
+      const hip = [0, 10], ankle = [b.thigh + b.shank, 8], wall = ankle[0] + 7, shoulder = go(hip, b.trunk, 48), hand = [wall - 13, 24], x = hand[0] + 6;
+      return { p: { ankle, knee: [b.thigh, 9], hip, shoulder, hand, elbow: jt(shoulder, hand, b.upper, b.fore, 1), foot: [ankle[0] + 3, 27] }, back: box(wall, -6, 60, 150, '#c98b55'), over: ln([x, 38], [wall, 38]) + ln([x, 34], [x, 42], 2) + ln([wall, 34], [wall, 42], 2), area: [-30, -12, 120, 88] };
+    },
+    chair() {
+      const y = 43, hip = [0, y + 7], L = b.thigh + b.shank, ankle = [Math.sqrt(L ** 2 - (y + 2) ** 2) - .5, 5], knee = [ankle[0] * b.thigh / L, hip[1] + (5 - hip[1]) * b.thigh / L], shoulder = go(hip, b.trunk, 62), hand = [ankle[0] - 8, 22], a2 = [30, 3];
+      return { p: { ankle, knee, hip, shoulder, hand, elbow: jt(shoulder, hand, b.upper, b.fore, 1), foot: [ankle[0] + 13, 22], ankle2: a2, knee2: jt(hip, a2, b.thigh, b.shank, 1), toe2: [48, 0] }, back: box(-38, y - 4, 46, 5) + box(-36, 0, 4, y) + box(2, 0, 4, y) + box(-38, y, 4, 42), over: '', area: [-50, -12, 110, 105] };
+    },
+    sit() {
+      const y = 43, hip = [-b.thigh * .93, y + 8], shoulder = go(hip, b.trunk, 8), s2 = go(tall, b.trunk, 0), x = hip[0], ax = 36, tip = (h1, d) => ln([ax - 6, h1 + d], [ax, h1]) + ln([ax + 6, h1 + d], [ax, h1]);
+      return { p: { ankle: [0, 0], knee: jt([0, 0], hip, b.shank, b.thigh, -1), hip, shoulder, ...cross(shoulder) }, ghost: { ankle: [0, 0], knee: jt([0, 0], tall, b.shank, b.thigh, 1), hip: tall, shoulder: s2, ...cross(s2) },
+        back: box(x - 20, y - 5, 40, 5) + box(x - 18, 0, 4, y) + box(x + 14, 0, 4, y) + box(x - 20, y, 4, 42), over: ln([ax, 62], [ax, 128]) + tip(128, -7) + tip(62, 7), area: [-85, -14, 75, 178] };
+    },
+    leg() {
+      const shoulder = go(tall, b.trunk, 0), knee2 = go(tall, b.thigh, 142), a2 = go(knee2, b.shank, -140);
+      return { p: { ankle: [0, 0], knee: jt([0, 0], tall, b.shank, b.thigh, 1), hip: tall, shoulder, ...cross(shoulder), knee2, ankle2: a2, toe2: [a2[0] + 9, a2[1] - 5] }, back: box(42, 39, 40, 5) + box(44, 0, 4, 90) + box(76, 0, 4, 40), over: '', area: [-75, -14, 95, 178] };
+    },
+  };
+  const d = F[id === 'reach' && mobOld() ? 'chair' : id](), a = d.area, man = p => PERSON.figure('squat', { ...p, marks: [] }, b, who(), { m: myM(), hold: 'none' }).s;
+  return h('div', { class: 'mb-fig' + (id === 'shoulder' ? ' cam' : '') }, drawn({ viewBox: `${a[0]} ${-a[3]} ${a[2] - a[0]} ${a[3] - a[1]}`, 'aria-hidden': 'true' }, `<g transform="scale(1 -1)">${(d.back || '') + (d.ghost ? `<g opacity=".32">${man(d.ghost)}</g>` : '') + man(d.p) + d.over}</g>`));
+}
+const canCam = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const mobVal = (t, x) => fmtNum(x).replace('-', '−') + (t.unit() === '°' ? '°' : ' ' + t.unit());
+/* 檢定的視窗：一個視窗從頭到尾，換裡面的內容。沒填過性別、出生年的先問（要跟同年齡的人比）。onClose：怎麼關掉的都會叫（新手教學接著往下） */
+function openMob(onClose, { result = false } = {}) {
+  const old = mobGet(), tests = MOB.filter(t => t.id !== 'shoulder' || canCam()), v = Object.fromEntries(MOB_KEYS.map(k => [k, null]));
+  let stop = null;   // 這一頁正在跑的（單腳站的計時）
+  const body = h('div', { class: 'mb' }), m = openModal({ title: $t('身體檢定'), body, actions: [h('span')], onClose: () => { if (stop) stop(); if (onClose) onClose(); } });
+  m.foot.classList.add('foot-2');
+  const put = (kids, acts) => { if (stop) stop(); stop = null; setKids(body, ...kids); setKids(m.foot, ...acts); m.foot.classList.toggle('one', acts.length < 2); body.parentNode.scrollTop = 0; };
+  const line = (label, hint, ctl) => h('div', { class: 'field me-f' }, h('span', null, label), ctl);
+  const intro = () => { const f = meFields(line); put([h('div', { class: 'me-form' }, f[0], f[4])], [B('btn-line btn-lg', $t('略過'), () => page(0)), B('btn-primary btn-lg', $t('下一步'), () => page(0))]); };   // meFields 的第 1、5 列：人物、出生年
+  const next = i => i + 1 < tests.length ? page(i + 1) : finish();
+  function page(i) {
+    const t = tests[i], ks = mobKeys(t), step = {};
+    const num = (k, label) => h('div', { class: 'mb-in' }, h('span', null, label), step[k] = Stepper({ value: v[k], empty: true, min: t.min, max: t.max, unit: t.unit(), label: `${t.name()} ${label}`, onChange: x => { v[k] = x; } }));
+    const rows = h('div', { class: 'mb-nums' }), nums = () => setKids(rows, t.sides ? [num(ks[0], $t('左腳')), num(ks[1], $t('右腳'))] : num(ks[0], t.ask()));
+    let extra = rows, end = null;
+    if (t.id === 'shoulder') {
+      const big = h('span', { class: 'mb-big', 'aria-live': 'polite' }), show = () => { big.textContent = v.shoulder == null ? '—' : v.shoulder + '°'; }; show();
+      extra = [big, B('btn-line', [icon('camera', 20, 2.2), $t('用鏡頭量')], () => mobCam('shoulder', x => { v.shoulder = x; show(); }))];
+    } else nums();
+    if (t.id === 'sit' && canCam()) extra = [rows, B('btn-line', [icon('camera', 20, 2.2), $t('用鏡頭數')], () => mobCam('sit', x => { v.sit = x; nums(); }))];
+    if (t.id === 'leg') { const tm = legTimer(v, nums); extra = [rows, tm.el]; end = tm.stop; }
+    put([h('div', { class: 'mb-segs' }, h('div', { class: 'mb-seg', style: `--n:${tests.length}`, 'aria-hidden': 'true' }, tests.map((x, j) => h('span', { class: j === i ? 'on' : j < i ? 'was' : null }, x.name()))), h('div', { class: 'mb-now' }, h('span', null, t.name()), h('i', null, `${i + 1}/${tests.length}`))),
+      h('div', { class: 'mb-two' }, mobFig(t.id), h('div', { class: 'mb-r' }, h('p', null, t.how()), t.id === 'ankle' ? h('span', { class: 'mb-lab' }, t.ask()) : null, extra))],
+    [B('btn-line btn-lg', $t('略過這一項'), () => { for (const k of ks) v[k] = null; next(i); }), B('btn-primary btn-lg', i + 1 < tests.length ? $t('下一項') : $t('好了'), () => next(i))]);
+    stop = end;
+  }
+  function finish() {
+    if (!MOB_KEYS.some(k => v[k] != null)) { m.close(); return; }   // 每一項都略過：不存，原本的結果留著
+    const r = { at: ymd(), v: { ...v }, on: null }; mobPut(r); show(r);
+  }
+  /* 結果：每一項一條尺，淡藍色是同年齡的一般範圍；低於範圍的下面寫做法怎麼改，勾著的才會改 */
+  function show(r) {
+    const picks = [], rows = MOB.map((t, i) => {
+      const ks = mobKeys(t), got = ks.filter(k => r.v[k] != null); if (!got.length) return null;
+      const n = mobNorm(t), low = mobLow(t, r.v, n), q = x => Math.max(0, Math.min(100, (x - t.lo) / (t.hi - t.lo) * 100)), LR = [$t('左'), $t('右')];
+      const word = !n ? null : !low.length ? $t('一般') : !t.sides || low.length === got.length && got.length === 2 ? (t.few ? $t('比較少') : $t('比較緊')) : low[0] ? (t.few ? $t('右腳比較短') : $t('右腳比較緊')) : t.few ? $t('左腳比較短') : $t('左腳比較緊');
+      const two = got.length === 2, flip = two && r.v[ks[0]] > r.v[ks[1]], same = two && r.v[ks[0]] === r.v[ks[1]];
+      const pts = (same ? [[r.v[ks[0]], `${LR[0]}${LR[1] === 'R' ? '/' : '、'}${LR[1]} ${mobVal(t, r.v[ks[0]])}`]] : got.map(k => { const s = ks.indexOf(k), left = two && (s === 0) !== flip; return [r.v[k], t.sides ? `${LR[s]} ${left ? fmtNum(r.v[k]) : mobVal(t, r.v[k])}` : mobVal(t, r.v[k]), two ? left ? 'l' : 'r' : null]; }))
+        .map(([x, s, c]) => ({ at: Math.max(1.5, Math.min(98.5, q(x))), s, c })).sort((a, b) => a.at - b.at);
+      /* 兩個點擠在尺的同一頭，字會疊在一起：兩個寫在一起，放在有空間的那一邊 */
+      if (pts.length > 1 && pts[1].at - pts[0].at < 27 && (pts[1].at > 80 || pts[0].at < 20)) { const w = `${pts[0].s} ${pts[1].s}`, end = pts[1].at > 80; pts[0].s = end ? w : ''; pts[1].s = end ? '' : w; }
+      const marks = pts.map(x => h('b', { class: x.at > 82 ? 'l' : x.at < 18 ? 'r' : x.c, style: `left:${x.at}%` }, x.s));
+      const on = low.length ? h('input', { type: 'checkbox', checked: r.on == null || !!(r.on >> i & 1) }) : null; if (on) picks.push([i, on]);
+      const years = n && (n.b == null ? `${n.a}+` : `${n.a}–${n.b}`);
+      return h('div', { class: 'mb-row', 'data-t': t.id }, h('strong', null, t.name()), h('div', { class: 'mb-bar' }, h('i', { class: 'all' }), n ? h('i', { class: 'mid', style: `left:${q(n.lo)}%;right:${100 - q(n.hi)}%` }) : null, marks), word ? h('span', { class: 'chip ' + (low.length ? 't' : 'gray') }, word) : h('span'),
+        n ? h('div', { class: 'mb-src' }, h('span', { class: 'mb-peer' }, t.all ? $t('{a} 歲一般範圍', { a: years }) : S.settings.person === 'm' ? $t('{a} 歲男性一般範圍', { a: years }) : $t('{a} 歲女性一般範圍', { a: years })), srcShort([n.src])) : null,
+        on ? h('div', { class: 'mb-adj' }, h('label', { class: 'check' }, on, h('span', null, $t('{move}：{text}', { move: t.tip.move(), text: t.tip.text() }))), t.tip.src ? srcShort(t.tip.src) : h('span', { class: 'src-s' }, $t('教練經驗'))) : null);
+    });
+    const save = () => { r.on = picks.reduce((s, [i, el]) => el.checked ? s | 1 << i : s, 0); mobPut(r); m.close(); refresh(); };
+    put([h('div', { class: 'mb-res' }, rows)], [B('btn-line btn-lg', $t('重測'), () => { for (const k of MOB_KEYS) v[k] = null; start(); }), picks.length ? B('btn-primary btn-lg', $t('照這樣調整'), save) : B('btn-primary btn-lg', $t('好了'), () => m.close())]);
+  }
+  const start = () => S.settings.person && meAge() ? page(0) : intro();
+  if (result && old) show(old); else start();
+  return m;
+}
+/* 單腳站的計時：倒數 3 秒、一直數到按下去或滿 45 秒。先左腳再右腳；一隻腳量幾次留最久的（論文是三次取最好的） */
+function legTimer(v, draw) {
+  let id = null, t0 = 0, foot = v.ll == null || v.lr != null ? 0 : 1, last = null;
+  const el = B('btn-line mb-tm', '', () => { if (!id) { t0 = performance.now() + 3000; last = null; id = setInterval(tick, 100); tick(); } else if (performance.now() < t0) { stop(); paint(); } else done(); });
+  const paint = () => { el.classList.toggle('run', !!id); el.textContent = foot ? $t('計時：右腳') : $t('計時：左腳'); };
+  const stop = () => { clearInterval(id); id = null; };
+  function done() {
+    const k = foot ? 'lr' : 'll', s = Math.min(MOB_SEC, Math.floor((performance.now() - t0) / 1000));
+    stop(); v[k] = Math.max(v[k] || 0, s); foot = 1 - foot; draw(); paint();
+  }
+  function tick() {
+    if (!el.isConnected && performance.now() > t0) { stop(); return; }
+    const d = (performance.now() - t0) / 1000, n = d < 0 ? Math.ceil(d) - 1 : Math.floor(d);
+    if (d >= MOB_SEC) { whistle(); done(); return; }
+    if (n !== last) { if (n < 0) beep(660, 0.12); else if (last == null || last < 0) beep(990, 0.3); last = n; }
+    el.classList.add('run'); el.textContent = d < 0 ? String(-n) : $t('停（{n} 秒）', { n });
+  }
+  paint();
+  return { el, stop };
+}
+/* 肩膀舉多高：髖–肩–手肘的角度，用看得比較清楚的那一邊；要側面（兩個肩膀在畫面上靠得近）、手肘打直 */
+function mobArm(lm, ar) {
+  if (!lm) return { why: 'see' };
+  const vis = i => lm[i] && lm[i].x > -.02 && lm[i].x < 1.02 && lm[i].y > -.02 && lm[i].y < 1.02 ? lm[i].visibility == null ? 1 : lm[i].visibility : 0, sides = [[23, 11, 13, 15], [24, 12, 14, 16]].map(s => [Math.min(...s.map(vis)), s]).sort((a, b) => b[0] - a[0]), [ok, s] = sides[0];
+  if (ok < .5) return { why: 'see' };
+  const q = i => [lm[i].x * ar, lm[i].y], [hip, sh, el, wr] = s.map(q);
+  if (Math.abs(lm[11].x - lm[12].x) * ar > Math.hypot(hip[0] - sh[0], hip[1] - sh[1]) * .45) return { why: 'side' };
+  return STD.angle(sh, el, wr) < 145 ? { why: 'bent' } : { deg: STD.angle(hip, sh, el) };
+}
+/* 用鏡頭量肩膀（舉到最高停 1.5 秒）或數坐站（坐好以後倒數 3 秒、數 30 秒）。畫面只在這台裝置上算，不上傳 */
+function mobCam(kind, onDone) {
+  const arm = kind === 'shoulder', video = h('video', { class: 'gm-v', playsinline: '', muted: '', autoplay: '' }), cv = h('canvas', { class: 'gm-cv', 'aria-hidden': 'true' }); video.muted = true;
+  const chip = h('div', { class: 'gm-chip' }), big = h('div', { class: 'gm-big', 'aria-live': 'polite' }), flipB = h('button', { class: 'big-btn line ms-flip', type: 'button', onclick: () => { facing = mirror() ? 'environment' : 'user'; S.settings.camFacing = facing; saveSettings(); reset(); open(); } }, icon('flip', 22, 2.4), $t('換鏡頭'));
+  const live = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn line', type: 'button', onclick: () => close() }, $t('取消')), flipB);
+  const err = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')), h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => open() }, $t('再試一次')), h('button', { class: 'btn btn-line', type: 'button', onclick: () => close() }, $t('取消')))));
+  const el = h('div', { class: 'gm ms', role: 'dialog', 'aria-modal': 'true', 'aria-label': arm ? $t('用鏡頭量') : $t('用鏡頭數') }, video, cv, h('div', { class: 'gm-ov' }, chip, big, live, err)), from = document.activeElement;
+  let stream = null, token = 0, raf = 0, dead = false, pose = null, bad = false, facing = S.settings.camFacing || 'user', hold = null, t0 = 0, C = null, beat = null;
+  const mirror = () => facing !== 'environment', reset = () => { hold = null; t0 = 0; C = null; beat = null; big.textContent = ''; };
+  const say = (s, ok) => { if (chip.textContent !== s) chip.textContent = s; chip.classList.toggle('ok', !!ok); };
+  async function open() {
+    const my = ++token; err.hidden = true;
+    if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+    let got; try { got = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) { if (my === token && !dead) err.hidden = false; return; }
+    if (my !== token || dead) { got.getTracks().forEach(t => t.stop()); return; }
+    stream = got; const tr = got.getVideoTracks()[0]; facing = (tr.getSettings && tr.getSettings().facingMode) || facing; el.classList.toggle('back', !mirror()); if (mirror()) camWidest(tr);
+    video.srcObject = got; video.play().catch(() => {});
+    let n = 0; try { n = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput').length; } catch (e) { /* 問不到就當一個 */ }
+    flipB.hidden = n < 2; live.classList.toggle('one', n < 2);
+  }
+  const done = x => { close(); onDone(x); };
+  function tick() {
+    if (dead) return;
+    raf = requestAnimationFrame(tick);
+    if (bad) { say($t('鏡頭辨識載入不了')); return; }
+    if (!pose || video.readyState < 2 || !video.videoWidth) { say($t('準備中')); return; }
+    const t = performance.now(), vw = video.videoWidth, vh = video.videoHeight, ar = vw / vh; let lm = null; try { lm = pose.detect(video, t); } catch (e) { lm = null; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = el.clientWidth, H = el.clientHeight, sc = Math.max(W / vw, H / vh), ox = (W - vw * sc) / 2, oy = (H - vh * sc) / 2, P = p => { const x = ox + p.x * vw * sc; return [mirror() ? W - x : x, oy + p.y * vh * sc]; };
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    if (lm) { c.lineCap = 'round'; c.strokeStyle = '#7CFFB2'; c.lineWidth = Math.max(3, Math.min(W, H) / 130); const vis = i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= .5); for (const [a, b] of POSE_BONES) if (vis(a) && vis(b)) { c.beginPath(); c.moveTo(...P(lm[a])); c.lineTo(...P(lm[b])); c.stroke(); } }
+    if (arm) {
+      const a = mobArm(lm, ar);
+      if (a.deg == null) { hold = null; big.textContent = ''; say(a.why === 'side' ? $t('側面對鏡頭') : a.why === 'bent' ? $t('手肘打直') : $t('退後一點，手舉高也要在畫面裡')); return; }
+      say($t('舉到最高，停住'), true); big.textContent = Math.round(a.deg) + '°';
+      if (a.deg < 70 || !hold || Math.abs(a.deg - hold.ref) > 5) hold = a.deg < 70 ? null : { ref: a.deg, t, sum: 0, n: 0 };
+      if (hold) { hold.sum += a.deg; hold.n++; if (t - hold.t >= 1500 && hold.n > 2) { beep(990, 0.3); done(Math.round(hold.sum / hold.n)); } }
+      return;
+    }
+    const see = (C || (C = repCounter('sitstand'))).push(lm, t, ar);
+    if (!t0) { const ok = see.seen && see.ang != null && see.ang < 120; if (!ok) { beat = null; say(see.seen ? $t('坐好就開始') : $t('整個人站進框裡')); return; } t0 = t + 3000; }
+    if (t < t0) { const n = Math.ceil((t0 - t) / 1000); if (n !== beat) { beat = n; beep(660, 0.12); } big.textContent = String(n); say($t('坐好就開始'), true); C = null; return; }   // 倒數的時候不數；開始那一刻從 0 數起
+    if (beat !== 0) { beat = 0; beep(990, 0.3); }
+    const left = Math.ceil((t0 + MOB_SIT * 1000 - t) / 1000);
+    if (left <= 0) { whistle(); done(see.reps); return; }
+    big.textContent = String(see.reps); say($t('還有 {n} 秒', { n: left }), true);
+  }
+  const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+  function close() { if (dead) return; dead = true; token++; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); window.removeEventListener('keydown', onKey, true); el.remove(); if (from && from.focus) from.focus(); }
+  window.addEventListener('keydown', onKey, true); document.body.append(el); err.hidden = true; flipB.hidden = true; live.classList.add('one');
+  open(); tick(); loadPose().then(p => { pose = p; }).catch(e => { console.error(e); bad = true; });
+}
+/* 設定頁的「身體檢定」：做過的打開結果；自我檢查有答「是」的先提醒 */
+async function goMob(done) {
+  const r = mobGet();
+  if (!r && selfCheckKind(selfCheckGet()) === 'see' && !await confirmDialog({ title: $t('先問過醫師，再開始'), message: $t('自我檢查有題目答「是」。問過醫師再做檢定。'), okText: $t('問過了，開始') })) return;
+  openMob(done, { result: !!r });
 }
 /* 用鏡頭量身材：人正面站直、整個人入鏡。肩、髖、膝、踝之間差多高，占「頭頂到腳底」的幾分之幾，乘上身高就是公分。
    頭頂沒有點：眼睛的高度是身高的 0.936（Drillis & Contini 1966），從眼睛往上推；腳底用腳跟。拍下來那一張可以把點和兩條線拖到對的位置再套用。
@@ -21464,7 +21839,7 @@ function viewTrain(root, logId) {
     const freeTargets = free && doing ? [h('div', { class: 'tr-target' }, elFreeR, h('span', null, $t('下'))), kgTile()] : null;
     setKids(root, h('div', { class: 'tr' }, topBar(nameless ? null : where()),
       h('div', { class: 'tr-split' },
-        h('div', { class: 'tr-media' }, media, p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null, strip),
+        h('div', { class: 'tr-media' }, media, p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null, mobNote(ex), strip),
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' },
             h('div', { class: 'tr-kicker' + (nameless ? ' no' : '') }, kicker),
@@ -21566,7 +21941,7 @@ function viewTrain(root, logId) {
     setKids(root, h('div', { class: 'tr' }, topBar(where()),
       h('div', { class: 'tr-split' },
         h('div', { class: 'tr-media' }, yp ? yp.el : null, fx ? h('div', { class: 'yt-under' }, ytGo('rlink', $t('到 YouTube 看'), fx.yt.id)) : null,
-          p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null),
+          p.note ? h('div', { class: 'home-note' }, h('strong', null, $t('這週的提醒：')), p.note) : null, mobNote(ex)),
         h('div', { class: 'tr-panel' },
           h('div', { class: 'tr-head3' }, h('div', { class: 'tr-kicker' }, $t('跟著影片做')), h('h1', { class: 'tr-set' }, $t('{min} 分鐘', { min })), h('div', { class: 'tr-of' }, it.name), atMark()),
           h('div', { class: 'do-status' }, ' '), main,
@@ -24645,7 +25020,8 @@ function viewSettings(root) {
   cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
     line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))));
-  cards.me = h('div', { class: 'card sec' }, h('h2', null, $t('人物')), meFields(line));
+  const mobB = B('btn-line btn-sm', '', () => goMob(mobPaint)), mobPaint = () => { const r = mobGet(); mobB.textContent = r ? $t('{date}的結果', { date: fmtMD(parseYmd(r.at)) }) : $t('開始'); }; mobPaint();
+  cards.me = h('div', { class: 'card sec' }, h('h2', null, $t('人物')), meFields(line), line($t('身體檢定'), null, mobB));
   cards.show = h('div', { class: 'card sec' }, h('h2', null, $t('顯示與提示')),
     line($t('字的大小'), null, segEq(Seg([['m', $t('標準')], ['l', $t('大')], ['xl', $t('特大')]], S.settings.fontScale, v => set('fontScale', v)))),
     line($t('提示音'), null, h('div', { class: 'row set-pair' }, onoff('sound'), B('btn-line btn-sm', $t('試聽'), () => { const was = S.settings.sound; S.settings.sound = true; whistle(); S.settings.sound = was; }))),
@@ -24797,7 +25173,7 @@ const ROUTES = [
 let viewCleanup = null;
 /* =====================================================================
    新手導覽（第二版）：第一次登入自動開始。暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡，照著按就做完第一次訓練：
-   自我檢查 → 有沒有以前的紀錄（有：到「設定」匯入；手錶或其他 App 的，請 AI 搬，停在說明頁）→ 建立「呼吸 1 分鐘」→ 開始訓練、問要不要錄影、（一邊錄）一邊呼吸
+   自我檢查 → 要不要做身體檢定 → 有沒有以前的紀錄（有：到「設定」匯入；手錶或其他 App 的，請 AI 搬，停在說明頁）→ 建立「呼吸 1 分鐘」→ 開始訓練、問要不要錄影、（一邊錄）一邊呼吸
    → 完成頁的心得 → 紀錄頁的球 → 說明。
    要按的那一步只有亮起來的地方按得到，按了（或畫面已經是下一步要的樣子）就往下；只看的那一步有「下一步」；每一步都可以「略過」（整個結束）。
    做完、略過、「之後再說」都記在這個帳號的那一份（kv 'tour'），之後不再自動開始；說明頁的「重新看新手教學」隨時可以再看
@@ -24816,7 +25192,10 @@ const tourLog = () => tour && tour.logId ? S.logs.get(tour.logId) || null : null
 const tourItem = () => { const l = tourLog(); return l ? l.items[Math.min(Math.max(0, l.cursor | 0), l.items.length - 1)] : null; };
 const TOUR_STEPS = [
   { id: 'welcome', text: $t('第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。'), skip: false, buttons: [[$t('之後再說'), () => tourEnd('later')], [$t('開始'), () => tourGo('check'), true]] },
-  { id: 'check', modal: () => openSelfCheck(null, () => { if (tour && tour.step === 'check') tourGo('history'); }) },
+  { id: 'check', modal: () => openSelfCheck(null, () => { if (tour && tour.step === 'check') tourGo('mob'); }) },
+  /* 身體檢定：自我檢查可以開始、還沒測過的才問；測完、關掉都接著往下 */
+  { id: 'mob', when: () => selfCheckKind(selfCheckGet()) === 'ok' && !mobGet(), text: $t('要做身體檢定嗎？五個動作，大約 5 分鐘。'), skip: false, buttons: [[$t('之後再說'), () => tourGo('history')], [$t('開始'), () => { tour.mob = true; tourGo('mobdo'); }, true]] },
+  { id: 'mobdo', when: () => tour.mob, modal: () => openMob(() => { if (tour && tour.step === 'mobdo') { tour.mob = false; tourGo('history'); } }) },
   { id: 'history', text: $t('你有以前的運動紀錄嗎？'), buttons: [[$t('沒有'), () => { tour.imp = false; tourGo('plans'); }], [$t('有'), () => { tour.imp = true; tourGo('settings'); }, true]] },
   /* 匯入：設定 → 從備份檔還原；手錶或其他 App 的紀錄請 AI 搬（說明頁的「讓 AI 直接連進來」，停在這裡，不走到「允許連接」） */
   { id: 'settings', seg: 'imp', target: tourNav('settings'), place: 'right', pad: 4, text: $t('以前的紀錄從「設定」匯入，先按這裡。'), done: () => tourAt(/^#\/settings/) },

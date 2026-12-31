@@ -1087,6 +1087,161 @@
 - 力量五級：推估最大重量除以體重，跟同年齡、同性別的人比（[The Cooper Institute 2013](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf)（只讀到別人的整理）：臥推第 2、3 級：一般人第 50、80 百分位；[Roitman (Ed.) 2001](https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf)（只讀到別人的整理）：腿推第 2、3、4 級：一般人第 40 和 60 百分位的中間、第 80、第 90 百分位；沒有第 5 級；[van den Hoek et al. 2024](https://doi.org/10.1016/j.jsams.2024.07.005)（只讀摘要）：第 4、5 級：健力選手第 50、90 百分位；深蹲和硬舉沒有一般人的常模，第 3 級借用選手第 10 百分位，第 2 級是它的八成（自己定的））
 - 停練會消風：整個部位超過 3 週沒練才開始掉，之後每週剩 96.3%，不低於自己第一次的紀錄（[McMaster et al. 2013](https://doi.org/10.1007/s40279-013-0031-3)（只讀摘要）：停練 3 週以內力量維持得住，之後掉得變快；平均停 7.2 週掉 14.5%。每週 96.3% 是用這兩個數字推的，不是論文裡的公式；[Bosquet et al. 2013](https://doi.org/10.1111/sms.12047)（只讀摘要）：停越久掉越多；65 歲以上掉得比較多（摘要沒有數字，這裡沒有照年齡另外算）；[Yang et al. 2022](https://doi.org/10.1123/japa.2020-0493)（只讀摘要）：停練後的力量仍然比訓練前高；[Halonen et al. 2024](https://doi.org/10.1111/sms.14739)（只讀摘要）：停 10 週掉的，重新訓練的前 5 週很快長回來）
 
+## 身體檢定的常模
+
+### 腳踝：腳跟貼地、膝蓋碰得到牆，腳尖離牆幾公分
+
+一般範圍：第 25–75 百分位。
+
+| 性別 | 年齡 | 一般範圍（公分） | 出處 |
+|---|---|---|---|
+| 女 | 18–29 | 9.8 到 12.8 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 女 | 30–39 | 9.8 到 13.8 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 女 | 40–49 | 8.6 到 13 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 女 | 50–59 | 7.5 到 11.5 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 女 | 60–69 | 7 到 9 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 女 | 70–79 | 5 到 8 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 女 | 80 以上 | 5 到 6.2 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 18–29 | 8 到 13.2 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 30–39 | 8.8 到 14 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 40–49 | 8 到 14 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 50–59 | 7.5 到 13.8 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 60–69 | 7 到 10.6 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 70–79 | 5.8 到 9.9 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+| 男 | 80 以上 | 5 到 8 | [McBride et al. 2026](https://doi.org/10.1016/j.msksp.2026.103525) |
+
+### 肩膀：站著，手臂往前舉到最高，跟身體夾幾度
+
+一般範圍：第 25–75 百分位（右肩）。
+
+| 性別 | 年齡 | 一般範圍（°） | 出處 |
+|---|---|---|---|
+| 女 | 20–24 | 160 到 174 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 25–29 | 155 到 180 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 30–34 | 156 到 173 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 35–39 | 158 到 180 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 40–44 | 156 到 176 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 45–49 | 150 到 170 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 50–54 | 150 到 170 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 55–59 | 149 到 170 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 60–64 | 140 到 163 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 65–69 | 144 到 162 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 70–74 | 131 到 162 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 75–79 | 136 到 152 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 80–84 | 120 到 150 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 女 | 85 以上 | 80 到 160 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 20–24 | 170 到 180 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 25–29 | 160 到 174 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 30–34 | 160 到 177 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 35–39 | 160 到 176 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 40–44 | 156 到 174 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 45–49 | 160 到 176 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 50–54 | 160 到 176 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 55–59 | 150 到 171 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 60–64 | 150 到 170 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 65–69 | 144 到 162 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 70–74 | 130 到 161 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 75–79 | 130 到 160 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 80–84 | 125 到 156 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+| 男 | 85 以上 | 111 到 151 | [Gill et al. 2020](https://doi.org/10.1186/s12891-020-03665-9) |
+
+### 大腿後側：手指超過腳尖幾公分（55 歲以上坐在椅子上、一腳伸直）
+
+一般範圍：第 30–70 百分位。
+
+| 性別 | 年齡 | 一般範圍（公分） | 出處 |
+|---|---|---|---|
+| 女 | 55–59 | 3 到 14.1 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 60–64 | 4 到 14 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 65–69 | 3 到 13 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 70–74 | 2 到 10 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 75–79 | 2 到 9 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 80–84 | 0 到 6 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 85–89 | -1 到 3 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 90 以上 | 0 到 3.5 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 18–19 | 0.3 到 9.7 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 20–24 | 0.1 到 10 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 25–29 | -0.2 到 10.2 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 30–34 | -0.6 到 10.4 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 35–39 | -1.2 到 10.2 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 40–44 | -1.8 到 9.9 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 45–49 | -2.5 到 9.4 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 女 | 50–54 | -3 到 8.9 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 55–59 | -1 到 7 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 60–64 | 0.2 到 9 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 65–69 | -1.6 到 7 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 70–74 | -2 到 7 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 75–79 | -2 到 4 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 80–84 | -8.2 到 2 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 85–89 | -10.7 到 2 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 90 以上 | -17.8 到 -3 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 18–19 | -7.3 到 4.3 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 20–24 | -7.3 到 4.4 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 25–29 | -7.4 到 4.3 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 30–34 | -7.6 到 3.9 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 35–39 | -7.8 到 3.3 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 40–44 | -8.2 到 2.6 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 45–49 | -8.5 到 1.9 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+| 男 | 50–54 | -8.9 到 1.1 | [Hoffmann et al. 2019](https://doi.org/10.25318/82-003-x201901000002-eng) |
+
+### 坐站：雙手抱胸，30 秒站起來幾下
+
+一般範圍：55 歲以下第 25–75 百分位，55 歲以上第 30–70 百分位。
+
+| 性別 | 年齡 | 一般範圍（下） | 出處 |
+|---|---|---|---|
+| 女 | 55–59 | 17 到 22 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 60–64 | 16 到 21 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 65–69 | 15 到 19 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 70–74 | 14 到 18 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 75–79 | 12 到 17 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 80–84 | 10 到 14.9 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 85–89 | 8.1 到 12 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 90 以上 | 7.2 到 11 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 女 | 18–29 | 17 到 24 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 女 | 30–39 | 18 到 23 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 女 | 40–49 | 15 到 20 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 女 | 50–59 | 14 到 20 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 男 | 55–59 | 18 到 24 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 60–64 | 16 到 23 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 65–69 | 16 到 22 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 70–74 | 15 到 20 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 75–79 | 13.7 到 20 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 80–84 | 12 到 17 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 85–89 | 10 到 14 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 90 以上 | 7.4 到 12 | [Wang et al. 2024](https://doi.org/10.3390/healthcare12020213) |
+| 男 | 18–29 | 16 到 24 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 男 | 30–39 | 18 到 27 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 男 | 40–49 | 15 到 24 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+| 男 | 50–59 | 16 到 21 | [Barros-Poblete et al. 2025](https://doi.org/10.4067/s0034-98872025000500329)（只讀摘要） |
+
+### 單腳站：睜眼，最多 45 秒
+
+一般範圍：65 歲以上第 25–75 百分位；65 歲以下是平均減一個標準差以上（自己定的，論文沒有百分位）。Pan 等 2022 的 65–69 歲男性第 75 百分位印成 414.10（印錯），這裡用 41。
+
+| 性別 | 年齡 | 一般範圍（秒） | 出處 |
+|---|---|---|---|
+| 女 | 65–69 | 13 到 38 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 女 | 70–74 | 8.2 到 30 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 女 | 75–79 | 4.5 到 22.2 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 女 | 80–84 | 3.1 到 12.1 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 女 | 85–89 | 2.3 到 6.2 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 女 | 90 以上 | 1.5 到 4.6 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 女 | 18–39 | 41.6 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 女 | 40–49 | 32 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 女 | 50–59 | 31 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 女 | 60–69 | 15.9 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 男 | 65–69 | 13.9 到 41 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 男 | 70–74 | 10.5 到 36.7 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 男 | 75–79 | 5 到 30 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 男 | 80–84 | 3.1 到 16 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 男 | 85–89 | 2.5 到 14.1 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 男 | 90 以上 | 2.6 到 5.4 | [Pan et al. 2022](https://doi.org/10.1038/s41598-022-21736-w) |
+| 男 | 18–39 | 41.6 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 男 | 40–49 | 32 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 男 | 50–59 | 31 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+| 男 | 60–69 | 15.9 到 45 | [Springer et al. 2007](https://doi.org/10.1519/00139143-200704000-00003) |
+
 ## 簡單一點、難一點
 
 | 簡單一點 | 難一點 | 差在哪 | 依據 |
@@ -1217,3 +1372,9 @@
 - DeForest et al. 2014. [Muscle Activity in Single- vs. Double-Leg Squats](https://doi.org/10.70252/mxvz7653)。9 位男性，同樣重量比背槓深蹲、分腿蹲、保加利亞分腿蹲。全文。
 - Song et al. 2023. [Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises and Activities of Daily Living](https://doi.org/10.1177/03635465231175160)。20 位健康的人、35 種動作的髕骨關節受力（用模型估的）。全文。
 - Saeterbakken & Fimland 2013. [Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses](https://doi.org/10.1519/jsc.0b013e318276b873)。15 位健康男性，坐姿和站姿、槓鈴和啞鈴肩推。只讀摘要。
+- McBride et al. 2026. [International normative values for the weight-bearing lunge test across age and sex in 899 healthy adults](https://doi.org/10.1016/j.msksp.2026.103525)。加拿大、西班牙、伊朗 899 人，18 歲以上，照年齡和性別分；膝蓋碰牆量腳尖離牆幾公分。全文。
+- Gill et al. 2020. [Shoulder range of movement in the general population: age and gender stratified normative data using a community-based cohort](https://doi.org/10.1186/s12891-020-03665-9)。澳洲 2404 位 20 歲以上、肩膀不痛的人，站著自己把手舉高，用傾斜儀量。全文。
+- Hoffmann et al. 2019. [Normative-referenced percentile values for physical fitness among Canadians](https://doi.org/10.25318/82-003-x201901000002-eng)。加拿大全國調查 5188 人；坐姿前彎 26 公分是碰到腳尖。全文。
+- Wang et al. 2024. [Functional Fitness Norms of Community-Dwelling Older Adults in Southern Rural Taiwan: A Cross-Sectional Study](https://doi.org/10.3390/healthcare12020213)。嘉義 3332 位 55 歲以上的人，照年齡和性別分。全文。
+- Barros-Poblete et al. 2025. [30 Seconds Sit-to-Stand Test: Reference Values for the Chilean Population](https://doi.org/10.4067/s0034-98872025000500329)。智利 499 人，18–80 歲，照年齡和性別分。只讀摘要。
+- Pan et al. 2022. [Physical fitness and its correlation with handgrip strength in active community-dwelling older adults](https://doi.org/10.1038/s41598-022-21736-w)。宜蘭 2130 位 65 歲以上、有在活動的人；論文沒寫單腳站最多計幾秒、做幾次。全文。

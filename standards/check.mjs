@@ -13,14 +13,14 @@ export const READ = { full: '全文', abstract: '只讀摘要', secondary: '只�
 export const KIND = { preprint: '預印本', conference: '研討會論文', thesis: '碩士論文', guide: '手冊', book: '書' };
 
 export function load() {
-  return { sources: json('sources.json'), extra: json('extra.json'), ladder: json('ladder.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
+  return { sources: json('sources.json'), extra: json('extra.json'), ladder: json('ladder.json'), norms: json('norms.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
 }
 
 /* ladder.json：哪個動作比哪個簡單（easy → hard）、差在哪（why）、依據（basis）。study 要有出處；inferred 是照那篇的結果推的；definition 照動作定義；coach 是教練經驗 */
 export const WHY = { load: '重量', balance: '平衡', kneel: '要跪', rotate: '多了轉體', back: '下背負擔', 'front-leg': '前腳負擔', knee: '膝蓋負擔', depth: '蹲的深度', overhead: '舉過頭' };
 export const LADDER_BASIS = { study: '研究', inferred: '照研究推算', definition: '依動作定義', coach: '教練經驗' };
 
-export function problems({ sources, moves, extra = [], ladder = { moves: {}, steps: [] } }) {
+export function problems({ sources, moves, extra = [], ladder = { moves: {}, steps: [] }, norms = [] }) {
   const out = [], used = new Set(), seen = new Set();
   const refs = (at, list) => (list || []).forEach(r => {
     used.add(r.src);
@@ -67,6 +67,17 @@ export function problems({ sources, moves, extra = [], ladder = { moves: {}, ste
     if (!e.id || !e.zh) out.push(`extra.json ${e.id || '?'}：id、zh 要寫`);
     refs(`extra.json ${e.id}`, e.refs);
     if (!(e.refs || []).length) out.push(`extra.json ${e.id}：沒有出處`);
+  }
+  /* norms.json：身體檢定的常模。f、m 各一張表，一列是 [從幾歲, 到幾歲（null 是以上）, 一般範圍從, 到, 哪一篇]；兩張表重疊的年齡用前面那一列 */
+  for (const n of norms) {
+    if (!n.id || !n.zh || !n.unit || !n.band) out.push(`norms.json ${n.id || '?'}：id、zh、unit、band 要寫`);
+    for (const x of ['f', 'm']) for (const r of n[x] || [null]) {
+      const at = `norms.json ${n.id} ${x} ${r ? r[0] : ''}`;
+      if (!Array.isArray(r) || r.length !== 5) { out.push(`${at}：一列要有五格`); continue; }
+      if (!Number.isInteger(r[0]) || (r[1] !== null && !(r[1] > r[0]))) out.push(`${at}：年齡不對`);
+      if (!(r[2] < r[3])) out.push(`${at}：範圍不對`);
+      used.add(r[4]); if (!sources[r[4]]) out.push(`${at}：沒有這篇出處 ${r[4]}`);
+    }
   }
   /* ladder.json */
   const LM = ladder.moves, pair = new Set(), taken = new Set();

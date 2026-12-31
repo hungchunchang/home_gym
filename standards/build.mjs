@@ -10,7 +10,7 @@ export const range = c => {
   if (c.min != null && c.max != null) return `${c.min}–${c.max}${u}`;
   return c.min != null ? `≥ ${c.min}${u}` : c.max != null ? `≤ ${c.max}${u}` : '照身材算';
 };
-export function overview({ sources, moves, extra = [], ladder = { moves: {}, steps: [] } }) {
+export function overview({ sources, moves, extra = [], ladder = { moves: {}, steps: [] }, norms = [] }) {
   const cite = r => { const s = sources[r.src]; return `[${s.authors} ${s.year}](${s.url})${s.read === 'full' ? '' : `（${READ[s.read]}）`}`; };
   const says = r => `${cite(r)}：${r.says}`;
   const L = ['<!-- 這個檔案是 node standards/build.mjs 做出來的，不要直接改 -->', '# 各動作的標準和出處', '', '角度是關節的夾角，打直是 180°。「打分數」是鏡頭可以拿來算分的；「只顯示」是給人參考、不扣分。', '',
@@ -26,6 +26,11 @@ export function overview({ sources, moves, extra = [], ladder = { moves: {}, ste
     L.push('', '還不知道的：', '', ...m.gaps.map(g => `- ${g}`));
   }
   if (extra.length) L.push('', '## 動作以外的標準', '', ...extra.map(e => `- ${e.zh}（${e.refs.map(says).join('；')}）`));
+  if (norms.length) {
+    const u = { cm: '公分', deg: '°', reps: '下', sec: '秒' }, who = { f: '女', m: '男' };
+    L.push('', '## 身體檢定的常模');
+    for (const n of norms) L.push('', `### ${n.zh}`, '', `一般範圍：${n.band}。${n.note ? n.note + '。' : ''}`, '', `| 性別 | 年齡 | 一般範圍（${u[n.unit]}） | 出處 |`, '|---|---|---|---|', ...['f', 'm'].flatMap(x => n[x].map(r => `| ${who[x]} | ${r[1] ? `${r[0]}–${r[1]}` : r[0] + ' 以上'} | ${r[2]} 到 ${r[3]} | ${cite({ src: r[4] })} |`)));
+  }
   const nm = id => { const m = ladder.moves[id]; return m.zh || rowByKey(m.key).zh[0]; };
   if (ladder.steps.length) L.push('', '## 簡單一點、難一點', '', '| 簡單一點 | 難一點 | 差在哪 | 依據 |', '|---|---|---|---|', ...ladder.steps.map(s => `| ${nm(s.easy)} | ${nm(s.hard)} | ${WHY[s.why]} | ${[LADDER_BASIS[s.basis], ...(s.refs || []).map(says)].join('。')} |`));
   L.push('', '## 出處', '', ...Object.values(sources).map(s => `- ${s.authors} ${s.year}. [${s.title}](${s.url})${s.kind ? `〔${KIND[s.kind]}〕` : ''}。${s.about}。${READ[s.read]}。${s.pub ? `期刊版：<${s.pub}>。` : ''}`), '');
