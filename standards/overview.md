@@ -71,7 +71,7 @@
 | 項目 | 標準 | 用途 | 依據 |
 |---|---|---|---|
 | 蹲到底・膝蓋 | ≤ 90° | 打分數 | 回顧文章的分類。[Straub & Powers 2024](https://doi.org/10.26603/001c.94600)：大腿平行地面大約是膝蓋彎 90–110°，也就是夾角 90–70° |
-| 蹲到底・上身比小腿前傾 | ≤ 10° | 只顯示 | 回顧文章的分類。[Straub & Powers 2024](https://doi.org/10.26603/001c.94600)：差 10° 以內髖和膝出力平均；上身多前傾 10° 以上偏向用髖，小腿多前傾 10° 以上偏向用膝。這是在分用力的部位，不是在分對錯。[Fuglsang et al. 2017](https://doi.org/10.1519/jsc.0000000000001872)（只讀到別人的整理）：腳踝活動度解釋約 45% 的前傾差異，加上肢段比例只多約 15%。照身材算：大腿長、上身短、腳踝緊的人本來就會比較前傾；公式的趨勢和文獻一致，但還沒跟真人量到的角度對過 |
+| 蹲到底・上身比小腿前傾 | ≤ 10° | 只顯示 | 回顧文章的分類。[Straub & Powers 2024](https://doi.org/10.26603/001c.94600)：差 10° 以內髖和膝出力平均；上身多前傾 10° 以上偏向用髖，小腿多前傾 10° 以上偏向用膝。這是在分用力的部位，不是在分對錯。[Fuglsang et al. 2017](https://doi.org/10.1519/jsc.0000000000001872)（只讀到別人的整理）：11 位男性：腳踝往前彎的活動度越大，上身越直；肢段比例沒有找到關係。照身材算：大腿長、上身短、腳踝緊的人本來就會比較前傾；公式的趨勢和文獻一致，但還沒跟真人量到的角度對過 |
 
 教學重點：
 
@@ -225,9 +225,9 @@
 
 | 項目 | 標準 | 用途 | 依據 |
 |---|---|---|---|
-| 最低點・手肘 | ≤ 90° | 打分數 | 研究規定的做法。[The Cooper Institute 2007](https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf)：手肘彎到 90°、上臂跟地面平行才算一下。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：胸口降到離地 10 公分的方塊，手肘彎到約 100°，也就是夾角 80° |
+| 最低點・手肘 | ≤ 90° | 打分數 | 研究規定的做法。[Connecticut State Department of Education 2022](https://portal.ct.gov/-/media/SDE/Phys-Ed/CPFA-Manual-Fall-of-2022.pdf)：手肘彎到 90°、上臂跟地面平行才算一下。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：胸口降到離地 10 公分的方塊，手肘彎到約 100°，也就是夾角 80° |
 | 推起來・手肘 | ≥ 160° | 打分數 | 研究量到的。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：每個人都沒有完全打直，最直還彎約 20°，也就是夾角約 160° |
-| 最低點・肩髖腳一直線 | ≥ 165° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：要求上半身和下半身約 180°。[The Cooper Institute 2007](https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf)：背從頭到腳趾要保持一直線。180° 留 15° 給鏡頭的誤差（我們自己定的） |
+| 最低點・肩髖腳一直線 | ≥ 165° | 打分數 | 研究規定的做法。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：要求上半身和下半身約 180°。[Connecticut State Department of Education 2022](https://portal.ct.gov/-/media/SDE/Phys-Ed/CPFA-Manual-Fall-of-2022.pdf)：背從頭到腳趾要保持一直線。180° 留 15° 給鏡頭的誤差（我們自己定的） |
 
 教學重點：
 
@@ -461,8 +461,8 @@
 
 教學重點：
 
-- 比直槓硬舉少吃下背、多吃膝蓋。（[Swinton et al. 2011](https://doi.org/10.1519/JSC.0b013e3181e73f87)：很輕的重量時下背力矩：直槓 245、六角槓 209 N·m；膝的力矩六角槓較大（80% 最大重量時 183 比 96 N·m）；[Martín-Fuentes et al. 2020](https://doi.org/10.1371/journal.pone.0229507)：回顧：六角槓的股外側肌活動較高，股二頭肌和豎脊肌較低）
-- 通常可以拉得比直槓重一點。（[Lake et al. 2017](https://doi.org/10.3390/sports5040082)：11 位男性的最大重量：六角槓 194 公斤、直槓 183 公斤；槓走的距離一樣；[Swinton et al. 2011](https://doi.org/10.1519/JSC.0b013e3181e73f87)：六角槓的力量、速度、功率峰值都比較高）
+- 比直槓硬舉少吃下背、多吃膝蓋。（[Swinton et al. 2011](https://doi.org/10.1519/JSC.0b013e3181e73f87)：六角槓的下背、髖、腳踝力矩峰值比直槓小，膝的力矩較大；[Martín-Fuentes et al. 2020](https://doi.org/10.1371/journal.pone.0229507)：回顧：六角槓的股外側肌活動較高，股二頭肌和豎脊肌較低）
+- 通常可以拉得比直槓重一點。（[Lake et al. 2017](https://doi.org/10.3390/sports5040082)：11 位男性的最大重量：六角槓 194 公斤、直槓 183 公斤；槓走的距離一樣；[Swinton et al. 2011](https://doi.org/10.1519/JSC.0b013e3181e73f87)：最大重量：六角槓 265、直槓 245 公斤；六角槓的力量、速度、功率峰值也比較高）
 
 還不知道的：
 
@@ -605,7 +605,7 @@
 
 教學重點：
 
-- 能推的重量會比一般握距少一點。（[Lockie et al. 2017](https://doi.org/10.3390/sports5030046)：最大重量少約 5%（83.0 比 87.4 公斤），但速度和功率峰值較高；[Saeterbakken et al. 2017](https://doi.org/10.1515/hukin-2017-0047)：寬握的 6 下最大重量比中、窄握高 6–11%）
+- 能推的重量會比一般握距少一點。（[Lockie et al. 2017](https://doi.org/10.3390/sports5030046)：最大重量少約 5%（83.0 比 87.4 公斤），但速度和功率峰值較高；[Saeterbakken et al. 2017](https://doi.org/10.1515/hukin-2017-0047)：中握和寬握的 6 下最大重量都比窄握高 6–11%）
 - 胸和肩的用力和一般握距差不多，二頭用得比較少。（[Saeterbakken et al. 2017](https://doi.org/10.1515/hukin-2017-0047)：窄握的二頭肌活動低 26–31%；胸大肌、前後三角肌沒有顯著差別）
 
 還不知道的：
@@ -781,7 +781,7 @@
 
 教學重點：
 
-- 拉到底時把肩胛骨往中間夾，中斜方肌和菱形肌用得比較多。（[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：夾肩胛骨時中斜方肌／菱形肌 36%、不夾 30% 最大用力；背闊肌 37% 比 30%）
+- 坐姿划船練得到中斜方肌和菱形肌；拉到底時刻意夾肩胛骨，用力沒有差多少。（[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：中斜方肌／菱形肌：夾肩胛骨 36%、不夾 30% 最大用力，差別不顯著；作者的結論是夾不夾沒有影響）
 - 練背闊肌不輸滑輪下拉，還多練到肩胛骨中間。（[Lehman et al. 2004](https://doi.org/10.1186/1476-5918-3-4)：背闊肌：坐姿划船 30–37%、下拉 22–26% 最大用力；[Edelburg 2017](https://minds.wisc.edu/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/download)：背闊肌：坐姿划船 90%、下拉 88%；中斜方肌 99% 比 61%（碩士論文））
 
 還不知道的：
@@ -809,7 +809,7 @@
 教學重點：
 
 - 手肘抬到肩膀高、往後拉時夾肩胛骨，比手肘放低更能練到下斜方肌和肩膀後側的小肌肉。（[Nakamura et al. 2016](https://doi.org/10.4085/1062-6050-51.4.10)：類似的動作（不是面拉）：手肘抬到肩膀高時，下斜方肌、棘下肌等的活動比手肘放低時高）
-- 這些肌肉很容易就用到很大力，重量從很輕開始。（[Nakamura et al. 2016](https://doi.org/10.4085/1062-6050-51.4.10)：只拿體重的 7%，棘下肌就到最大用力的 76%；作者建議從體重的 3% 以下開始）
+- 這些肌肉很容易就用到很大力，重量從很輕開始。（[Nakamura et al. 2016](https://doi.org/10.4085/1062-6050-51.4.10)：坐著拉體重 7% 的重量，棘下肌就到最大用力的 76%；作者建議站著、手肘抬到肩膀高時不要超過體重的 3%）
 
 還不知道的：
 
@@ -1084,7 +1084,7 @@
 
 - 超慢跑的目標步頻：一分鐘 180 步（[Hsieh et al. 2026](https://doi.org/10.1186/s13102-026-02126-5)：原地超慢跑就是跟著每分鐘 180 下的節拍跑；實際跑出平均 178 步／分，髖、膝、踝每一步受到的垂直壓力比照自己速度的原地跑小 6–17%；[Zhang et al. 2026](https://doi.org/10.1371/journal.pone.0363790)：比 162、180、198 步／分：180 的脂肪氧化比 162 多約 26%，心跳和吃力程度比 198 低）
 - 用身高估大腿、小腿、上身、肩寬（[Winter 2009](https://doi.org/10.1002/9780470549148)（只讀到別人的整理）：各段長度占身高的比例：大腿 0.245、小腿 0.246、肩到髖 0.288；[Heinz et al. 2003](https://doi.org/10.1080/10691898.2003.11910711)：肩寬（兩邊肩峰之間）平均女 36.5、男 41.2 公分；占身高的比例是用論文附的資料算的）
-- 力量五級：推估最大重量除以體重，跟同年齡、同性別的人比（[The Cooper Institute 2013](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf)（只讀到別人的整理）：臥推第 2、3 級：一般人第 50、80 百分位；[Roitman (Ed.) 2001](https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf)（只讀到別人的整理）：腿推第 2、3、4 級：一般人第 40 和 60 百分位的中間、第 80、第 90 百分位；沒有第 5 級；[van den Hoek et al. 2024](https://doi.org/10.1016/j.jsams.2024.07.005)（只讀摘要）：第 4、5 級：健力選手第 50、90 百分位；深蹲和硬舉沒有一般人的常模，第 3 級借用選手第 10 百分位，第 2 級是它的八成（自己定的））
+- 力量五級：推估最大重量除以體重，跟同年齡、同性別的人比（[The Cooper Institute 2013](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/38_Bench-Press_Assessment_Protocol.pdf)（只讀到別人的整理）：臥推第 2、3 級：一般人第 40 和 60 百分位的中間、第 80 百分位；[Roitman (Ed.) 2001](https://www.professortrujillo.com/uploads/1/8/2/4/18248683/powers6_lab_04-1.pdf)（只讀到別人的整理）：腿推第 2、3、4 級：一般人第 40 和 60 百分位的中間、第 80、第 90 百分位；沒有第 5 級；[van den Hoek et al. 2024](https://doi.org/10.1016/j.jsams.2024.07.005)（只讀摘要）：第 4、5 級：健力選手第 50、90 百分位；深蹲和硬舉沒有一般人的常模，第 3 級借用選手第 10 百分位，第 2 級是它的八成（自己定的））
 - 停練會消風：整個部位超過 3 週沒練才開始掉，之後每週剩 96.3%，不低於自己第一次的紀錄（[McMaster et al. 2013](https://doi.org/10.1007/s40279-013-0031-3)（只讀摘要）：停練 3 週以內力量維持得住，之後掉得變快；平均停 7.2 週掉 14.5%。每週 96.3% 是用這兩個數字推的，不是論文裡的公式；[Bosquet et al. 2013](https://doi.org/10.1111/sms.12047)（只讀摘要）：停越久掉越多；65 歲以上掉得比較多（摘要沒有數字，這裡沒有照年齡另外算）；[Yang et al. 2022](https://doi.org/10.1123/japa.2020-0493)（只讀摘要）：停練後的力量仍然比訓練前高；[Halonen et al. 2024](https://doi.org/10.1111/sms.14739)（只讀摘要）：停 10 週掉的，重新訓練的前 5 週很快長回來）
 
 ## 身體檢定的常模
@@ -1291,7 +1291,7 @@
 - Noteboom et al. 2024. [Effects of bench press technique variations on musculoskeletal shoulder loads and potential injury risk](https://doi.org/10.3389/fphys.2024.1393235)。10 位有經驗的人，16 公斤空槓，用電腦模型算肩膀的力。全文。
 - Larsen et al. 2021. [A Biomechanical Analysis of Wide, Medium, and Narrow Grip Width Effects on Kinematics, Horizontal Kinetics, and Muscle Activity on the Sticking Region in Recreationally Trained Males During 1-RM Bench Pressing](https://doi.org/10.3389/fspor.2020.637066)。14 位有訓練的男性，1RM，三種握距。全文。
 - San Juan et al. 2015. [The effects of exercise type and elbow angle on vertical ground reaction force and muscle activity during a push-up plus exercise](https://doi.org/10.1186/s12891-015-0486-5)。22 位健康成人。全文。
-- The Cooper Institute 2007. [FITNESSGRAM/ACTIVITYGRAM Test Administration Manual (4th ed.): 90° Push-Up](https://leesylvaniaes.pwcs.edu/userfiles/servers/server_408074/file/physical-education/fitnessgram-pushup00e3.pdf)〔手冊〕。體適能測驗手冊裡 90° 伏地挺身那一頁（美國一所小學放在網路上的節錄）；是測驗的規定，不是研究。全文。
+- Connecticut State Department of Education 2022. [Connecticut Physical Fitness Assessment Test Administrator's Manual: 90° Push-Up](https://portal.ct.gov/-/media/SDE/Phys-Ed/CPFA-Manual-Fall-of-2022.pdf)〔手冊〕。美國康乃狄克州體適能測驗手冊裡 90° 伏地挺身那兩頁（PDF 第 26–27 頁）；是測驗的規定，不是研究。全文。
 - Dicus et al. 2018. [Stability of Resistance Training Implement alters EMG Activity during the Overhead Press](https://doi.org/10.70252/CUDK5288)。21 位學生，單手肩推，壺鈴和啞鈴。全文。
 - Coratella et al. 2022. [Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training](https://doi.org/10.3389/fphys.2022.825880)。8 位健美選手，頸前、頸後、機械式肩推。全文。
 - Fenwick et al. 2009. [Comparison of Different Rowing Exercises: Trunk Muscle Activation and Lumbar Spine Motion, Load, and Stiffness](https://doi.org/10.1519/jsc.0b013e3181b07334)。7 位男性，反式划船、俯身划船、單手滑輪划船。全文。

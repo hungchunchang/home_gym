@@ -154,7 +154,7 @@ const START = async P => {
     await tabTo('深蹲'); return out; });
   check('G4 settings: under each standard is the paper it comes from (a link) or "依動作定義"; "建議值的來源" lists each standard with its papers, then the full references with a link to the paper (doi.org when it has a DOI)',
     ['squat', 'pushup', 'deadlift'].every(k => same(r[k].hints, r[k].wantHints) && r[k].t === '建議值的來源' && same(r[k].list, r[k].wantList) && r[k].over <= 0) && same(r.squat.rows, [['蹲到底・膝蓋', '90°以下', 'Straub & Powers 2024']]) && same(r.squat.list, [['straub2024', 'https://doi.org/10.26603/001c.94600', '_blank']])
-      && same(r.pushup.list.map(x => x[0]), ['fitnessgram2007', 'sanjuan2015']) && same(r.deadlift.rows.map(x => x[2]), ['Lee et al. 2018', 'Lee et al. 2018Hanen et al. 2025', '依動作定義', '依動作定義']), r);
+      && same(r.pushup.list.map(x => x[0]), ['ctfitness2022', 'sanjuan2015']) && same(r.deadlift.rows.map(x => x[2]), ['Lee et al. 2018', 'Lee et al. 2018Hanen et al. 2025', '依動作定義', '依動作定義']), r);
 
   // ---------- 3. 做一組 ----------
   await ev(START, PLAN);

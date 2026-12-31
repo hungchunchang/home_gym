@@ -18,7 +18,7 @@
    "basis": "protocol",
    "refs": [
     {
-     "src": "fitnessgram2007",
+     "src": "ctfitness2022",
      "says": "手肘彎到 90°、上臂跟地面平行才算一下"
     },
     {
@@ -56,7 +56,7 @@
      "says": "要求上半身和下半身約 180°"
     },
     {
-     "src": "fitnessgram2007",
+     "src": "ctfitness2022",
      "says": "背從頭到腳趾要保持一直線"
     }
    ],
