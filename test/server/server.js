@@ -644,6 +644,18 @@ function forgeFlow(o) {
   check('CN3 the coach edits the text; the room cannot change; the student and family cannot change or delete it', JSON.stringify(cnEd) === '[200,"permission-denied","permission-denied","permission-denied","permission-denied"]', cnEd);
   const cnDel = [await post(VS, '/api/commit', { cookie: vC, body: { writes: [{ delete: 'users/vO/cnotes/n1' }] } }).then(x => x.code || x.status), await vRead(vO, { get: 'users/vO/cnotes/n1' }).then(x => x.status === 200 ? x.j.results[0] : x.code)];
   check('CN4 the coach deletes it; then it is gone for the student too', cnDel[0] === 200 && cnDel[1] === null, cnDel);
+  // 動態貼文的加油和留言：users/{主人}/feed/{id}；看得到主人紀錄的人讀寫，寫的人和主人刪得掉，誰都不能改
+  const fdOn = 'logs/l1', fdC = u => 'c_' + u + '_logs%2Fl1', fdDoc = (from, o = {}) => ({ kind: 'cheer', from, fromName: from, on: fdOn, at: '2026-12-06T10:00:00.000Z', _s: STAMP, ...o }), fdSay = (from, o = {}) => fdDoc(from, { kind: 'say', text: '好厲害', ...o });
+  const fdSend = (c, w) => post(VS, '/api/commit', { cookie: c, body: { writes: [w] } }).then(x => x.code || x.status), fdSet = (c, id, data) => fdSend(c, { set: 'users/vO/feed/' + id, data }), NOPE = 'permission-denied';
+  const fdW = [await fdSet(vF, fdC('vF'), fdDoc('vF')), await fdSet(vC, 's1', fdSay('vC')), await fdSet(vO, 's2', fdSay('vO')), await fdSet(vF, 's3', fdSay('vF'))];
+  check('FD1 family, the coach and the owner can cheer and comment on the owner\'s post', JSON.stringify(fdW) === '[200,200,200,200]', fdW);
+  const fdNo = [await fdSet(vX, fdC('vX'), fdDoc('vX')), await fdSet(vX, 's9', fdSay('vX')), await fdSet(vF, 's9', fdSay('vC')), await fdSet(vF, 'c_vF_x', fdDoc('vF')), await fdSet(vF, 's9', fdDoc('vF')), await fdSet(vF, 's9', fdSay('vF', { text: ' ' })), await fdSet(vF, 's9', fdSay('vF', { text: 'x'.repeat(501) })),
+    await fdSet(vF, 's9', fdSay('vF', { on: 'videos/v1' })), await fdSet(vF, 's9', fdSay('vF', { extra: 1 })), await fdSet(vF, 's9', fdSay('vF', { at: 'now' })), await fdSet(vF, 's3', fdSay('vF', { text: '改掉' })), await fdSet(vF, fdC('vF'), fdDoc('vF'))];
+  check('FD2 a stranger, writing as someone else, a second cheer, an empty or too long comment, another kind of post, extra fields and edits are refused', JSON.stringify(fdNo) === JSON.stringify(Array(12).fill(NOPE)), fdNo);
+  const fdL = await Promise.all([vO, vC, vF, vX].map(c => vRead(c, { list: 'users/vO/feed' }).then(x => x.status === 200 ? x.j.results[0].length : x.code)));
+  check('FD3 everyone who sees the owner\'s records reads them all; a stranger reads none', JSON.stringify(fdL) === JSON.stringify([4, 4, 4, NOPE]), fdL);
+  const fdDel = [await fdSend(vC, { delete: 'users/vO/feed/s3' }), await fdSend(vX, { delete: 'users/vO/feed/s3' }), await fdSend(vF, { delete: 'users/vO/feed/' + fdC('vF') }), await fdSend(vO, { delete: 'users/vO/feed/s1' }), await fdSend(vF, { delete: 'users/vO/feed/s3' })];
+  check('FD4 only the writer and the owner of the post can delete one', JSON.stringify(fdDel) === JSON.stringify([NOPE, NOPE, 200, 200, 200]), fdDel);
   const vmod = await import(pathToFileURL(path.join(ROOT, 'server', 'lib', 'videos.mjs')).href);
   check('V13 the real limits: 95 MB per video, 20 GB per account; wrangler.toml binds the bucket as VIDEOS', vmod.VIDEO_MAX === 95 * 1024 * 1024 && vmod.VIDEO_CAP === 20 * 1024 ** 3
     && /\[\[r2_buckets\]\]\nbinding = "VIDEOS"\nbucket_name = "home-gym-videos"\n/.test(fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')), [vmod.VIDEO_MAX, vmod.VIDEO_CAP]);

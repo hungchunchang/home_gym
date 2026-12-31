@@ -35,10 +35,15 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   flags.push(...more);
   if (process.env.CI) flags.push('--no-sandbox', '--disable-dev-shm-usage');
   if (process.env.CHROME_FLAGS) flags.push(...process.env.CHROME_FLAGS.split(' ').filter(Boolean));
-  const proc = spawn(chrome(), [...flags, 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANG: 'zh_TW.UTF-8' } });
-  process.on('exit', () => { try { proc.kill(); } catch (e) {} });
-  const exited = new Promise(r => { if (proc.exitCode !== null || proc.signalCode !== null) r(); else proc.once('exit', r); });
-  let port = 0; for (let i = 0; i < 1500 && !port; i++) { await sleep(20); try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
+  /* 開瀏覽器。機器剛開機、好幾個一起開的時候，偶爾 30 秒還沒開起來（GitHub 上遇過）：關掉再開一次；兩次都不行才算失敗 */
+  let proc, exited, port = 0;
+  for (let n = 0; n < 2 && !port; n++) {
+    if (proc) { try { proc.kill('SIGKILL'); } catch (e) {} await Promise.race([exited, sleep(3000)]); fs.rmSync(path.join(prof, 'SingletonLock'), { force: true }); }
+    const pr = proc = spawn(chrome(), [...flags, 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANG: 'zh_TW.UTF-8' } });
+    process.on('exit', () => { try { pr.kill(); } catch (e) {} });
+    let gone = false; exited = new Promise(r => pr.once('exit', () => { gone = true; r(); }));
+    for (let i = 0; i < 1500 && !port && !gone; i++) { await sleep(20); try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
+  }
   if (!port) throw new Error('Chrome 沒有開起來（' + chrome() + '）');
   const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page');
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
