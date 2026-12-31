@@ -51,13 +51,21 @@ const frontBody = (b, spread = 8) => {
   return { limbs, dots: [{ at: [0, shY + 15], r: 7.4 }], shY, s2 };
 };
 
+/** 上身要前傾幾度，槓（從臀部沿著上身 up 公分、往前 fr 公分，負的是背後）才會在 x 的正上方 */
+export const leanFor = (hipX, up, fr, x) => (Math.asin(Math.max(-1, Math.min(1, (x - hipX) / Math.hypot(up, fr)))) - Math.atan2(fr, up)) / RAD;
+/* 背槓：槓在肩膀後面 6.3 公分，沿著背放高一點或低一點，讓它在腳掌中間（x）的正上方 */
+const onBack = (j, x) => {
+  const a = Math.atan2(j.shoulder[0] - j.hip[0], j.shoulder[1] - j.hip[1]), up = Math.max(-7, Math.min(4, (x - j.shoulder[0] + 6.3 * Math.cos(a)) / Math.sin(a)));
+  return [j.shoulder[0] + up * Math.sin(a) - 6.3 * Math.cos(a), j.shoulder[1] + up * Math.cos(a) + 6.3 * Math.sin(a)];
+};
+
 export const POSES = {
   squat(b) {
     const lean = squatLean(b, b.ankle, SQUAT_LOAD), j = stand(b, b.ankle, 90 - b.ankle, lean ? lean.trunk : 80);
-    return { ...j, bar: [j.shoulder[0] - 2.5, j.shoulder[1] + 3], plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip), ...(lean ? [trunkMark('lean', j)] : [])] };
+    return { ...j, bar: onBack(j, MID * b.foot), plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip), ...(lean ? [trunkMark('lean', j)] : [])] };
   },
   'front-squat'(b) {
-    const j = stand(b, b.ankle, 90 - b.ankle, 25), bar = go(j.shoulder, 8, 80);
+    const j = stand(b, b.ankle, 90 - b.ankle, 0), mid = MID * b.foot, a = leanFor(j.hip[0], b.trunk + 1, 8, mid), bar = go(go(j.hip, b.trunk + 1, a), 8, a + 90); j.shoulder = go(j.hip, b.trunk, a);   // 上身前傾到槓剛好在腳掌中間上面
     return { ...j, elbow: go(j.shoulder, b.upper, 100), hand: bar, bar, plumb: MID * b.foot, marks: [mark('knee', j.knee, j.ankle, j.hip)] };
   },
   'split-squat'(b) {

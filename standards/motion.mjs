@@ -1,7 +1,8 @@
 // 會動的示範：每個動作從起始姿勢做到標準的那個姿勢，再回來。姿勢的數字在 poses.mjs，這裡只寫另一頭和中間怎麼走。
 // MOTION[id](b, t)：t 從 0（一頭）到 1（另一頭），其中一頭就是 POSES[id](b)（cli/test/motion.test.mjs 會檢查）。
 // loop：一直往前走的（走路、波比跳），t 是一圈裡走到哪裡；alt：左右輪流；沒有列在這裡的是撐著不動的動作。
-import { POSES, go } from './poses.mjs';
+import { MID } from './model.mjs';
+import { POSES, go, leanFor } from './poses.mjs';
 
 const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
 const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -34,6 +35,12 @@ function tween(p, q, t, root = 'ankle') {
 const hang = (b, p, x) => { const s = p.shoulder, L = b.upper + b.fore, d = Math.max(-L * .9, Math.min(L * .9, x - s[0])), hand = [s[0] + d, s[1] - Math.sqrt(L * L - d * d)]; return { hand, elbow: go(s, b.upper, dirOf(s, hand)) }; };
 /* 站直 → 彎下去拿著槓（硬舉那幾個） */
 const pull = (id, wide = 1) => (b, t) => { const e = POSES[id](b), s = bent(b, 0, 180, 0, wide), p = tween(s, e, t), h = hang(b, p, e.hand[0]); return { ...e, ...p, ...h, plate: h.hand }; };
+/* 扛著槓蹲下去、彎下去：小腿和膝蓋從站直彎到標準的角度，上身跟著前傾，讓槓一直在同一條鉛直線上（標準圖上腳掌中間的那條虛線） */
+const overFoot = (id, more = () => ({}), x0) => (b, t) => {   // x0：站直的時候槓在哪裡（早安式彎下去槓會往前，不是直上直下）
+  const e = POSES[id](b), a1 = dirOf(e.ankle, e.knee), k1 = 180 - (a1 - dirOf(e.knee, e.hip)), tr = dirOf(e.hip, e.shoulder), u = go([0, 0], 1, tr), d = [e.bar[0] - e.hip[0], e.bar[1] - e.hip[1]], along = d[0] * u[0] + d[1] * u[1], fr = d[0] * u[1] - d[1] * u[0];
+  const knee = go(e.ankle, b.shank, mix(3, a1, t)), hip = go(knee, b.thigh, mix(3, a1, t) - (180 - mix(179, k1, t))), a = leanFor(hip[0], along, fr, x0 == null ? e.bar[0] : mix(x0 * b.foot, e.bar[0], t)), p = { knee, hip, shoulder: go(hip, b.trunk, a), bar: go(go(hip, along, a), fr, a + 90) };
+  return { ...e, ...p, ...more(b, p) };
+};
 /* 腳不動，臀部上下，兩條腿跟著彎 */
 const lunge = (id, top) => (b, t) => { const e = POSES[id](b), hip = mixP(top(b, e), e.hip, t); return { ...e, hip, knee: kneeOf(b, e.ankle, hip), knee2: knee2Of(b, hip, e.ankle2), shoulder: go(hip, b.trunk, mix(2, dirOf(e.hip, e.shoulder), t)) }; };
 /* 站著，上臂不動，前臂從 a 到 z */
@@ -56,7 +63,9 @@ const walk = (id, len, lift, lean) => Object.assign((b, t) => {
 const alt = f => Object.assign(f, { alt: true });
 /* 撐著地、身體一直線：以 root 為軸，往上往下 */
 const press = (id, root, more) => (b, t) => {
-  const e = POSES[id](b), len = far(e[root], e.shoulder), dx = e.shoulder[0] - e.hand[0], h = Math.sqrt(((b.upper + b.fore) * .985) ** 2 - dx * dx), a0 = 90 - Math.asin((h - e[root][1]) / len) / TAU, a = mix(a0, dirOf(e[root], e.shoulder), t);
+  const e = POSES[id](b), len = far(e[root], e.shoulder), L = (b.upper + b.fore) * .994; let a0 = dirOf(e[root], e.shoulder), lo = a0 - 40;   // a0：手推直的時候身體幾度
+  for (let i = 0; i < 40; i++) { const m = (a0 + lo) / 2; if (far(go(e[root], len, m), e.hand) > L) lo = m; else a0 = m; }
+  const a = mix(a0, dirOf(e[root], e.shoulder), t);
   const p = more(b, e, a), shoulder = go(e[root], len, a); return { ...e, ...p, shoulder, elbow: elbowOf(b, shoulder, e.hand, -1) };
 };
 /* 從正面看的手：上臂往外 a 度（0 是往下），前臂再往外 k 度 */
@@ -64,13 +73,13 @@ const sideArm = (b, sh, d, a, k = 0) => { const el = [sh[0] + d * b.upper * Math
 const isArm = l => l.cls === 'ps-arm';
 
 export const MOTION = {
-  squat(b, t) { const e = POSES.squat(b), p = tween(up(b), e, t); return { ...e, ...p, bar: add(p.shoulder, -2.5, 3) }; },
-  'front-squat'(b, t) { const e = POSES['front-squat'](b), p = tween(up(b), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, t), bar = go(p.shoulder, 8, 80); return { ...e, ...p, elbow: go(p.shoulder, b.upper, 100), hand: bar, bar }; },
+  squat: overFoot('squat'),
+  'front-squat': overFoot('front-squat', (b, p) => ({ elbow: go(p.shoulder, b.upper, 100), hand: p.bar })),
   'split-squat': lunge('split-squat', (b, e) => { const x = e.ankle2[0] / 2, L = (b.thigh + b.shank) * .985; return [x, Math.min(Math.sqrt(L * L - x * x), 11 + Math.sqrt(L * L - x * x))]; }),
   'bulgarian-split-squat': lunge('bulgarian-split-squat', b => [-6, (b.thigh + b.shank) * .985]),
   deadlift: pull('deadlift'), 'sumo-deadlift': pull('sumo-deadlift', .94), rdl: pull('rdl'), 'stiff-leg-deadlift': pull('stiff-leg-deadlift'),
   'trap-bar-deadlift'(b, t) { const e = POSES['trap-bar-deadlift'](b), p = tween(bent(b, 12, 100, 45), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, t), h = hang(b, p, p.shoulder[0] + 3 * t); return { ...e, ...p, ...h, plate: h.hand }; },
-  'good-morning'(b, t) { const e = POSES['good-morning'](b), p = tween(up(b), { ankle: e.ankle, knee: e.knee, hip: e.hip, shoulder: e.shoulder }, t), a = dirOf(p.hip, p.shoulder), bar = go(go(p.shoulder, -4, a), 5, a - 90); return { ...e, ...p, bar, hand: bar, elbow: elbowOf(b, p.shoulder, bar, 1) }; },
+  'good-morning': overFoot('good-morning', (b, p) => ({ hand: p.bar, elbow: elbowOf(b, p.shoulder, p.bar, 1) }), MID),
   'hip-thrust'(b, t) { const e = POSES['hip-thrust'](b), a = mix(122, dirOf(e.shoulder, e.hip), t), hip = go(e.shoulder, b.trunk, a); return { ...e, hip, knee: kneeOf(b, e.ankle, hip), bar: add(hip, mix(6, 0, t), 10) }; },
   bridge(b, t) { const e = POSES.bridge(b), a = mix(90, dirOf(e.shoulder, e.hip), t), hip = go(e.shoulder, b.trunk, a); return { ...e, hip, knee: kneeOf(b, e.ankle, hip) }; },
   'kettlebell-swing'(b, t) { const e = POSES['kettlebell-swing'](b), s = bent(b, 4, 148, 62), p = tween({ ...s, ...reach(b, s.shoulder, 212, 212) }, e, t); return { ...e, ...p, bar: go(p.hand, 9, dirOf(p.elbow, p.hand)) }; },
@@ -90,7 +99,7 @@ export const MOTION = {
     const e = POSES['chest-fly'](b), limbs = e.limbs.map(l => { if (!isArm(l)) return l; const [s, el, hd] = l.pts, d = Math.sign(s[0]); return { ...l, pts: [s, mixP([d * (Math.abs(s[0]) + 3), s[1] + 1], el, t), mixP([d * 9, s[1] + 2], hd, t)] }; });
     return { ...e, limbs };
   },
-  dip(b, t) { const e = POSES.dip(b), top = [e.hand[0] - 1, e.hand[1] + (b.upper + b.fore) * .985], d = mixP([top[0] - e.shoulder[0], top[1] - e.shoulder[1]], [0, 0], t), p = {}; for (const k of ['shoulder', 'hip', 'knee', 'ankle', 'foot']) p[k] = add(e[k], ...d); return { ...e, ...p, elbow: elbowOf(b, p.shoulder, e.hand, -1) }; },
+  dip(b, t) { const e = POSES.dip(b), top = [e.hand[0] - 1, e.hand[1] + (b.upper + b.fore) * .995], d = mixP([top[0] - e.shoulder[0], top[1] - e.shoulder[1]], [0, 0], t), p = {}; for (const k of ['shoulder', 'hip', 'knee', 'ankle', 'foot']) p[k] = add(e[k], ...d); return { ...e, ...p, elbow: elbowOf(b, p.shoulder, e.hand, -1) }; },
   'bench-dip'(b, t) { const e = POSES['bench-dip'](b), shoulder = mixP(add(e.shoulder, 5, -23), e.shoulder, t), hip = go(shoulder, b.trunk, 172); return { ...e, shoulder, hip, knee: knee2Of(b, hip, e.ankle), elbow: elbowOf(b, shoulder, e.hand, 1) }; },
   'lateral-raise'(b, t) { const e = POSES['lateral-raise'](b); return { ...e, limbs: e.limbs.map(l => { if (!isArm(l)) return l; const s = l.pts[0], d = Math.sign(s[0]); return t === 1 ? l : { ...l, pts: sideArm(b, s, d, mix(10, 86.4, t), mix(2, -1.5, t)) }; }) }; },
   'triceps-pushdown': fore('triceps-pushdown', 55), 'triceps-extension': fore('triceps-extension', -110),

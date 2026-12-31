@@ -29,3 +29,27 @@ for (const [name, b] of [['一般身材', GENERAL], ['矮的人', b2]]) for (con
     }
   });
 }
+
+/* ---------- 跟評分的標準對 ---------- */
+const { load } = await import('../../standards/check.mjs');
+const { measure, inside, lines, whatOf } = await import('../../standards/track.mjs');
+const moves = load().moves;
+test('示範做到該量的那一頭，每一項都在標準裡面', () => {
+  const bad = [];
+  for (const [who, b] of [['一般身材', GENERAL], ['矮的人', b2]]) for (const m of moves) {
+    const js = frames(m.id, b, 60).map(p => figure(m.id, p, b).j);
+    for (const c of m.checks.filter(c => whatOf(m.id, c))) {
+      const v = js.map(j => measure(whatOf(m.id, c), j)?.deg);
+      if (!v.some(x => x != null && inside(c, x))) bad.push(`${who} ${m.id} ${c.id}（${c.use}）${c.min ?? ''}–${c.max ?? ''}：${Math.min(...v).toFixed(0)}–${Math.max(...v).toFixed(0)}`);
+    }
+    if (js.some(j => lines(j).flat(2).some(x => !Number.isFinite(x)))) bad.push(`${m.id} 追蹤線畫不出來`);
+  }
+  assert.deepEqual(bad, []);
+});
+test('深蹲、前蹲舉的槓一直在腳掌中間的正上方，一路往下不往回', () => {
+  for (const b of [GENERAL, b2]) for (const id of ['squat', 'front-squat']) {
+    const ps = Array.from({ length: 31 }, (_, i) => MOTION[id](b, i / 30));
+    for (const p of ps) assert.ok(Math.abs(p.bar[0] - p.plumb) < .6, `${id} 槓離線 ${(p.bar[0] - p.plumb).toFixed(1)} 公分`);
+    for (let i = 1; i < ps.length; i++) assert.ok(ps[i].bar[1] < ps[i - 1].bar[1], `${id} 第 ${i} 格槓往上`);
+  }
+});
