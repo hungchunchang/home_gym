@@ -3269,7 +3269,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .shop-pic { width: 3.2rem; height: 2.8rem; }
 .pet-pic { flex: none; width: 3rem; height: 2.9rem; } .pet-pic.big { width: 6rem; height: 5.75rem; }
 .pet-set { display: flex; align-items: center; gap: .5rem; }
-.pet-card { display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; margin: .9rem 0; background: #fbe6c6; border-color: #fbe6c6; } .pet-card > strong { flex: 1 1 auto; min-width: 0; }
+.pet-card { display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; margin: .9rem 0; background: #fbe6c6; border-color: #fbe6c6; } .pet-card > strong { flex: 1 1 auto; min-width: 0; } .pet-new > .btn { flex: none; white-space: nowrap; } .pet-new .grow { flex: 1 1 auto; min-width: 0; display: grid; gap: .35rem; } .pet-new .pet-name { min-height: 2.3rem; padding-top: .2rem; padding-bottom: .2rem; }
 .pet-hatch:not([hidden]) { display: flex; align-items: center; gap: 1rem; background: #fbe6c6; border-color: #fbe6c6; } .pet-hatch h2 { margin-bottom: .6rem; text-wrap: balance; } .pet-name { width: 100%; max-width: 14rem; }
 .me-grew:not([hidden]) { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: #fbe6c6; border-color: #fbe6c6; } .me-grew > .grow { flex: 1 1 9rem; min-width: 0; } .me-grew h2 { margin-bottom: .6rem; text-wrap: balance; }
 .me-gfig { flex: none; width: 4.4rem; height: 8.6rem; } .me-gl { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; } .me-gl > span { display: inline-flex; align-items: center; gap: .5rem; } .me-grew .btn-line { background: #fff; border-color: transparent; }
@@ -4701,10 +4701,10 @@ en: {
 "白兔": "White rabbit",
 "灰兔": "Gray rabbit",
 "棕兔": "Brown rabbit",
+"寵物": "Pet",
 "小咪": "Mimi",
 "寵物的名字": "Pet's name",
 "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
-"寵物": "Pet",
 "和{name}一起連續 {n} 天": "{n}-day streak with {name}",
 "吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
 "餵": "Feed",
@@ -4717,9 +4717,9 @@ en: {
 "還要 {n} 步": "{n} steps to go",
 "做完一次訓練就孵出來": "Finish one workout to hatch it",
 "或再做 {n} 次訓練": "or {n} more workouts",
+"{kind}孵出來了": "Your {kind} has hatched",
 "寵物蛋": "Pet egg",
 "抽一顆": "Get one",
-"{kind}孵出來了": "Your {kind} has hatched",
 "藍上衣": "Blue top",
 "黃上衣": "Yellow top",
 "紫上衣": "Purple top",
@@ -7298,10 +7298,10 @@ ja: {
 "白兔": "白うさぎ",
 "灰兔": "グレーのうさぎ",
 "棕兔": "茶色のうさぎ",
+"寵物": "ペット",
 "小咪": "ミー",
 "寵物的名字": "ペットの名前",
 "{n} 美幣・買了 {k} 樣": "{n} 美コイン・{k} 点購入",
-"寵物": "ペット",
 "和{name}一起連續 {n} 天": "{name}さんと {n} 日連続",
 "吃飽 {n} 格，一共 {of} 格": "おなか {n}／{of}",
 "餵": "ごはん",
@@ -7314,9 +7314,9 @@ ja: {
 "還要 {n} 步": "あと {n} 歩",
 "做完一次訓練就孵出來": "トレーニングを1回終えるとかえります",
 "或再做 {n} 次訓練": "またはトレーニングあと {n} 回",
+"{kind}孵出來了": "{kind}がかえりました",
 "寵物蛋": "ペットのたまご",
 "抽一顆": "ひく",
-"{kind}孵出來了": "{kind}がかえりました",
 "藍上衣": "青いトップス",
 "黃上衣": "黄色いトップス",
 "紫上衣": "紫のトップス",
@@ -11575,6 +11575,7 @@ async function cloudPull() {
       bump(st, x._s);
       let rec; try { rec = JSON.parse(x.d); } catch (e) { continue; }
       const id = st === 'kv' || st === 'own' ? x.id : rec && rec.id, key = st + '/' + id, mine = cloud.dirty.get(key);
+      if (id != null && st === 'own' && id === 'pets' && mine && mine.u >= x._u && rec && typeof rec === 'object') { const m = petsMerge(S.pets, rec); if (JSON.stringify(m) !== JSON.stringify(S.pets)) { S.pets = m; await rawPut('kv', S.pets, 'pets'); changed = true; } }   // 雲端那一份裡這裡沒有的寵物：補進來再傳
       if (id == null || (mine && mine.u >= x._u)) continue;   // 這裡改得比較晚：留這裡的，等一下會傳上去
       cloud.dirty.delete(key);
       let cur = st === 'kv' ? (id === 'schedule' ? Object.fromEntries(S.schedule) : id === 'steps' ? S.steps : undefined)
@@ -11596,7 +11597,7 @@ async function cloudPull() {
         else if (id === 'needs') { S.needs = needsOf(rec); await rawPut('kv', S.needs, 'needs'); }
         else if (id === 'body') { S.body = bodyOf(rec); await rawPut('kv', S.body, 'body'); }
         else if (id === 'bests') { S.bests = BESTS.customOf(rec); await rawPut('kv', S.bests, 'bests'); }
-        else if (id === 'pets') { S.pets = petsOf(rec); await rawPut('kv', S.pets, 'pets'); }
+        else if (id === 'pets') { const c = petsOf(rec); S.pets = petsMerge(c, S.pets); await rawPut('kv', S.pets, 'pets'); if (JSON.stringify(S.pets) !== JSON.stringify(c)) { cloud.dirty.set('own/pets', { u: Date.now() }); cloudSoon(); } }   // 這台裝置上有、雲端那一份沒有的寵物留著，再傳上去
         else if (id === 'shop') { S.shop = shopOf(rec); shopApply(); await rawPut('kv', S.shop, 'shop'); }
         else continue;
       } else if (st === 'videos') {   // 影片的資料：在這台電腦資料夾裡的位置留著
@@ -18680,16 +18681,26 @@ const PET_POOL = [['cat', 'calico'], ['cat', 'orange'], ['cat', 'gray'], ['cat',
 const PET_ZH = { cat: { calico: $t('三花貓'), orange: $t('橘貓'), gray: $t('虎斑貓'), black: $t('黑貓'), white: $t('白貓') }, dog: { tan: $t('黃狗'), white: $t('白狗'), brown: $t('棕狗'), formosan: $t('台灣土狗') }, bird: { bulbul: $t('紅嘴黑鵯') }, cow: { holstein: $t('乳牛') }, rabbit: { white: $t('白兔'), gray: $t('灰兔'), brown: $t('棕兔') } };
 const petKind = x => (PET_ZH[x.kind] && PET_ZH[x.kind][x.coat]) || '';
 function petsOf(v) {
-  const ok = x => x && typeof x === 'object' && PET_ZH[x.kind] && PET_ZH[x.kind][x.coat] && isYmd(x.at), raw = v && typeof v === 'object' && Array.isArray(v.list) ? v.list : [], ids = new Set();
+  const ok = x => x && typeof x === 'object' && /^[a-z]{1,20}$/.test(x.kind) && /^[a-z]{1,20}$/.test(x.coat) && isYmd(x.at),   // 這一版不認得的種類（別台裝置比較新）照樣留著，畫成一顆蛋：丟掉的話下次存檔會把牠從雲端洗掉
+  raw = v && typeof v === 'object' && Array.isArray(v.list) ? v.list : [], ids = new Set();
   const list = raw.filter(x => ok(x) && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x.id) && !ids.has(x.id) && ids.add(x.id)).slice(0, PETS_MAX)
-    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: [...String(x.name || '')].slice(0, 12).join('') || PET_ZH[x.kind][x.coat], at: x.at, ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
+    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: [...String(x.name || '')].slice(0, 12).join('') || petKind(x) || $t('寵物'), at: x.at, ...(x.new === true ? { new: true } : {}), ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
   const egg = v && ok(v.egg) ? { kind: v.egg.kind, coat: v.egg.coat, at: v.egg.at, ...(Number.isInteger(v.egg.did) && v.egg.did > 0 && v.egg.did <= 9 ? { did: v.egg.did } : {}) } : null;
   return { v: 1, list, with: v && ids.has(v.with) ? v.with : list.length ? list[0].id : null, egg };
 }
 const petsNow = () => S.pets;
+/* 兩台裝置各存了一份（整份文件誰晚存誰贏）：寵物不會因為這樣不見。main 是要留的那一份，other 裡 main 沒有的寵物補回來；
+   蛋：main 的蛋如果在 other 裡已經孵出來了（同一種、日期不比蛋早、main 沒有的那一隻）就不留；main 沒有蛋、other 有，而且 main 沒有多出 other 沒有的寵物才把蛋補回來 */
+function petsMerge(main, other) {
+  const a = petsOf(main), b = petsOf(other), ia = new Set(a.list.map(x => x.id)), ib = new Map(b.list.map(x => [x.id, x]));
+  const list = [...a.list.map(x => { const y = ib.get(x.id); return y && y.fed && (!x.fed || y.fed > x.fed) ? { ...x, fed: y.fed } : x; }), ...b.list.filter(x => !ia.has(x.id))];
+  const hatched = (e, mine, theirs) => theirs.some(x => !mine.has(x.id) && x.kind === e.kind && x.coat === e.coat && x.at >= e.at);   // 這顆蛋在另一份裡已經孵出來了
+  const egg = a.egg ? (hatched(a.egg, ia, b.list) ? null : a.egg) : b.egg && a.list.every(x => ib.has(x.id)) ? b.egg : null;
+  return petsOf({ v: 1, list, with: a.with || b.with, egg });
+}
 const petWith = () => { const p = petsNow(); return p.list.find(x => x.id === p.with) || p.list[0] || null; };
 const petSave = p => { cloud.profiled = false; S.pets = petsOf(p); return DB.put('kv', S.pets, 'pets').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
-const petSvg = (x, cls) => drawn({ viewBox: '-24 -44 48 46', class: cls || 'pet-pic', 'aria-hidden': 'true' }, x ? PERSON.pet(x.kind, x.coat) : PERSON.egg());
+const petSvg = (x, cls) => drawn({ viewBox: '-24 -44 48 46', class: cls || 'pet-pic', 'aria-hidden': 'true' }, x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg());
 function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.egg; const [kind, coat] = PET_POOL[Math.floor(Math.random() * PET_POOL.length)]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg; }
 /* 蛋怎麼孵：第一顆做完一次訓練就孵出來；之後的蛋走滿 EGG_STEPS 步（iPhone 捷徑送來的步數，從拿到蛋那天算起）或做完 EGG_TRAINS 次訓練 */
 const EGG_STEPS = 5000, EGG_TRAINS = 3, PET_FULL = 4;
@@ -18699,7 +18710,7 @@ function petHatch(logId) {   // 做完一次訓練（logId）或步數夠了（�
   const p = petsNow(); if (!p.egg) return null;
   const did = (p.egg.did || 0) + (logId ? 1 : 0);
   if (!eggReady(p, did)) { if (logId) petSave({ ...p, egg: { ...p.egg, did } }); return null; }
-  const x = { id: uid('pet'), kind: p.egg.kind, coat: p.egg.coat, name: p.egg.kind === 'cat' && p.egg.coat === 'calico' && !p.list.some(y => y.name === $t('小咪')) ? $t('小咪') : petKind(p.egg), at: ymd(), fed: ymd(), ...(logId ? { born: logId } : {}) };
+  const x = { id: uid('pet'), kind: p.egg.kind, coat: p.egg.coat, name: p.egg.kind === 'cat' && p.egg.coat === 'calico' && !p.list.some(y => y.name === $t('小咪')) ? $t('小咪') : petKind(p.egg), at: ymd(), fed: ymd(), new: true, ...(logId ? { born: logId } : {}) };   // new：還沒取名字（首頁那張卡片留著，取了或按「好了」才收起來）
   petSave({ list: [...p.list, x], with: p.with || x.id, egg: null }); return x;
 }
 let petLuck = () => Math.random();   // 測試會換掉
@@ -18709,9 +18720,10 @@ function petFind() {   // 做完訓練（一天一次）：已經有寵物、沒
 }
 const petFull = x => Math.max(0, PET_FULL - Math.max(0, Math.round((parseYmd(ymd()) - parseYmd(x.fed || x.at)) / 864e5)));   // 吃飽 4 格，一天少一格；餓了只是沒有加成，不會生病或不見
 function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return false; const p = petsNow(); shopSave({ ...S.shop, food: S.shop.food - 1 }); petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); return true; }
-const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, name } : y)) }); return name; };
-const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
-const petNameBox = x => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12 }); el.addEventListener('change', () => { el.value = petName(x, el.value); }); return el; };
+const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }); return name; };
+const petNamed = id => { const p = petsNow(); if (p.list.some(y => y.id === id && y.new)) petSave({ ...p, list: p.list.map(y => { if (y.id !== id) return y; const { new: _n, ...rest } = y; return rest; }) }); };   // 名字就用現在這個
+const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
+const petNameBox = (x, done) => { const el = h('input', { class: 'input pet-name', 'aria-label': $t('寵物的名字'), value: x.name, maxlength: 12 }); el.addEventListener('change', () => { const was = el.value.trim(); el.value = petName(x, el.value); if (done && was) done(); }); return el; };
 /* 朋友看得到的樣子（使用者 12-30：「人物外觀肌力和寵物等都應該要是最基本可以看得到的」）：寫在自己的簡介 users/{uid} 的 show；讀別人的要先整理（showOf） */
 const showMine = () => { const st = myStr(), m = myM(), w = petWith(); return { who: who(), m: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, Math.round((m[k] || 0) * 100) / 100])), lv: Object.fromEntries(Object.keys(PART_ZH).map(k => [k, st[k].level])), use: Object.values(S.shop.use), skin: S.settings.skin || null, hair: S.settings.hair || null, hairdo: S.settings.hairdo || null, ...(S.settings.shareCoin === true ? { coin: coinsNow(), own: S.shop.own.length } : {}), pet: w ? { kind: w.kind, coat: w.coat, name: w.name } : null }; };
 function showOf(p) {
@@ -18761,7 +18773,9 @@ function viewPets(root) {
 }
 /* 首頁：還沒有寵物的時候一張小卡片，先抽蛋，再用「呼吸 1 分鐘」孵出來；有寵物以後不佔位子，寵物在房間裡 */
 function petCard(redraw) {
-  const p = petsNow(); if (p.list.length) return null;
+  const p = petsNow(), nw = p.list.find(x => x.new);
+  if (nw) return h('div', { class: 'pet-card pet-new card' }, petSvg(nw), h('div', { class: 'grow' }, h('strong', null, $t('{kind}孵出來了', { kind: petKind(nw) || nw.name })), petNameBox(nw, redraw)), B('btn-line btn-sm', $t('好了'), () => { petNamed(nw.id); redraw(); }));   // 孵出來還沒取名字就離開了：下次回到首頁接著取
+  if (p.list.length) return null;
   if (!p.egg) return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('寵物蛋')), B('btn-primary', $t('抽一顆'), () => { petDraw(); redraw(); }));
   return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('做完一次訓練就孵出來')), trainingOn(ymd()) ? null : B('btn-line', BREATH_TITLE, () => addBreathPlan()));
 }
