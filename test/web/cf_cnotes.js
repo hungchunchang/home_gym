@@ -73,8 +73,8 @@ const HELP = () => {
   check('CN1 the coach opens the student\'s day: 影片和筆記 lists the student\'s own set-1 video (阿寶・第 1 組) and note (阿寶), with 寫筆記給阿寶 on top; the ball has the video mark',
     r.n && r.n.title === '影片和筆記' && JSON.stringify(r.n.rows) === JSON.stringify([['阿寶・第 1 組', 'video'], ['阿寶', '大腿很酸']]) && r.top === '寫筆記給阿寶' && r.mark, r);
   check('CN2 the coach plays the student\'s video from the cloud (/api/sv/)', r.play.ok === true && r.play.w === 90 && r.play.h === 160, r.play);
-  r = await C.ev(async () => { document.querySelector('.rpanel-scroll .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2); const m = __t.modal(); const out = { src: m.querySelector('video').getAttribute('src'), foot: m.querySelectorAll('.modal-foot button').length }; m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
-  check('CN3 clicking it opens a player on /api/sv/ with no delete button', /^\/api\/sv\//.test(r.src || '') && r.foot === 0, r);
+  r = await C.ev(async () => { document.querySelector('.rpanel-scroll .nt-th').click(); await __t.until(() => __t.modal() && __t.modal().querySelector('video').getAttribute('src'), 10000); await __t.frames(2); const m = __t.modal(); const out = { src: m.querySelector('video').getAttribute('src'), from: [...wholes.keys()], foot: m.querySelectorAll('.modal-foot button').length }; m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
+  check('CN3 clicking it opens a player with the whole file from /api/sv/, with no delete button', /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/sv/')) && r.foot === 0, r);
 
   // ---------- 2 教練寫筆記（第 2 組） ----------
   r = await C.ev(async () => {

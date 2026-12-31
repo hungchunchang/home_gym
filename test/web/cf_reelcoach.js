@@ -115,12 +115,12 @@ const HELP = () => {
 
   // ---------- 4 阿寶看得到、放得出來、刪不掉；家人拿不到 ----------
   r = await S.ev(async d => { await __sync(); await __day(null, d); const head = __head();
-    document.querySelector('.rl-card').click(); await __t.until(() => __t.modal()); await __t.frames(2);
-    const m = __t.modal(), out = { head, title: m.querySelector('h2').textContent, foot: m.querySelectorAll('.modal-foot button').length, src: m.querySelector('video').getAttribute('src') };
+    document.querySelector('.rl-card').click(); await __t.until(() => __t.modal() && __t.modal().querySelector('video').getAttribute('src'), 10000); await __t.frames(2);
+    const m = __t.modal(), out = { from: [...wholes.keys()], head, title: m.querySelector('h2').textContent, foot: m.querySelectorAll('.modal-foot button').length, src: m.querySelector('video').getAttribute('src') };
     out.play = await __play(out.src); m.querySelector('.modal-x').click(); await __t.frames(2);
     return out; }, DAY);
   check('R8 after syncing, the student\'s day shows 王教練做的當日影片 under the heading', r.head.cards.join() === '王教練做的當日影片' && r.head.cardImg === 1, r.head);
-  check('R9 the student plays it from the cloud (720×1280) in a window titled 當日影片｜date with no 刪除', /^當日影片｜/.test(r.title) && r.foot === 0 && /^\/api\/coachv\//.test(r.src || '') && r.play.ok === true && r.play.w === 720 && r.play.h === 1280, r);
+  check('R9 the student plays it from the cloud (720×1280) in a window titled 當日影片｜date with no 刪除', /^當日影片｜/.test(r.title) && r.foot === 0 && /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/coachv/')) && r.play.ok === true && r.play.w === 720 && r.play.h === 1280, r);
   r = await F.ev(async (u, id) => ({ file: await fetch(cvApi(u, id)).then(x => x.status) }), uidS, reel.id);
   check('R10 family gets "no such video" for the file', r.file === 404, r);
 

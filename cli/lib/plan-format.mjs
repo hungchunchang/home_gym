@@ -351,7 +351,9 @@ function validatePlan(raw) {
 }
 /* </page:validatePlan> */
 /* <page:commitPlanImport> */
-function commitPlanImport(v, { overwriteDefs = false } = {}) {
+function commitPlanImport(v, { overwriteDefs = false, keepHow = false } = {}) {
+  /* keepHow：教練指派的課表不換掉學生已經有的說明、要點、器材（空的才填）；「怎麼做」看的是系統講解 */
+  const over = k => overwriteDefs && !(keepHow && (k === 'description' || k === 'equipment' || k === 'cues'));
   for (const d of v.defs.values()) {
     const id = v.idMap.get(d.id);
     const ex = S.exercises.get(id);
@@ -363,8 +365,8 @@ function commitPlanImport(v, { overwriteDefs = false } = {}) {
       S.exercises.set(id, n); persist('exercises', n);
     } else {
       let changed = false;
-      for (const k of ['name', 'description', 'equipment']) if (d[k] && (overwriteDefs || !ex[k]) && ex[k] !== d[k]) { ex[k] = d[k]; changed = true; }
-      for (const k of ['bodyParts', 'cues']) if (d[k].length && (overwriteDefs || !(ex[k] && ex[k].length))) { ex[k] = d[k]; changed = true; }
+      for (const k of ['name', 'description', 'equipment']) if (d[k] && (over(k) || !ex[k]) && ex[k] !== d[k]) { ex[k] = d[k]; changed = true; }
+      for (const k of ['bodyParts', 'cues']) if (d[k].length && (over(k) || !(ex[k] && ex[k].length))) { ex[k] = d[k]; changed = true; }
       if (d.catalogId && (overwriteDefs || ex.catalogId == null) && ex.catalogId !== d.catalogId) { ex.catalogId = d.catalogId; changed = true; }
       if (d.yt && (overwriteDefs || !ex.yt) && JSON.stringify(ex.yt) !== JSON.stringify(d.yt)) { ex.yt = d.yt; changed = true; }
       if (d.follow && !ex.follow) { ex.follow = d.follow; changed = true; }
