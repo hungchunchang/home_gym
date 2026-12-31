@@ -45,6 +45,10 @@ DEV_LOGIN = "1"
 VIDEO_MAX = "100000"
 VIDEO_CAP = "250000"
 MUSE_CHALLENGE = "abc123def456abc789, 0123456789abcdef0123"
+PUSH_TEST_HOST = "127.0.0.1:${PORT + 2}"
+
+[triggers]
+crons = ["* * * * *"]
 `);
 const STATE = path.join(WK, MIGRATE ? 'state-migrated' : 'state');
 let pass = 0, fail = 0;
@@ -72,7 +76,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     for (let i = 0; i < 180 && !up && child.exitCode === null; i++) { try { up = (await fetch(S.url + '/.well-known/oauth-protected-resource', { signal: AbortSignal.timeout(3000) })).status === 200; } catch (e) { /* 還沒起來 */ } if (!up) await wait(500); }
     if (!up) throw new Error('wrangler dev 沒有起來：\n' + log.join('').slice(-3000));
     const c = client(S), O = c.O, { call, rpc, run } = c;
-    if (MIGRATE) check('W-M the two migration files apply cleanly with wrangler\'s own migration runner', /0001_init\.sql/.test(applied) && /0002_connect\.sql/.test(applied) && !/error/i.test(applied), applied.slice(-600));
+    if (MIGRATE) check('W-M the three migration files apply cleanly with wrangler\'s own migration runner', /0001_init\.sql/.test(applied) && /0002_connect\.sql/.test(applied) && /0003_remind\.sql/.test(applied) && !/error/i.test(applied), applied.slice(-600));
 
     const page = await call('GET', '/'), meta = await call('GET', '/.well-known/oauth-authorization-server'), res = await call('GET', '/.well-known/oauth-protected-resource/mcp'), no = await rpc(null, { jsonrpc: '2.0', id: 1, method: 'tools/list' }), getMcp = await call('GET', '/mcp'), pre = await call('OPTIONS', '/mcp', { origin: 'https://inspector.example' });
     check('W0 in workerd one address serves the page, the discovery documents and the tool endpoint (401 with the pointer; GET is 405; a preflight is answered)',
@@ -176,6 +180,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       && vTail.status === 206 && vTail.b.equals(vid.subarray(89995)) && vBao.status === 404 && vPat.status === 404 && vConn.status === 401 && vBig.status === 413 && v2.status === 200 && vFull.status === 507
       && vDel.status === 200 && vGone.status === 404 && v3.status === 200, [vPut.status, vGet.status, vRange.status, vRange.h.get('content-range'), vTail.status, vBao.status, vPat.status, vConn.status, vBig.status, v2.status, vFull.status, vDel.status, vGone.status, v3.status, String(vPut.b).slice(0, 200)]);
     const errs = log.join('').split('\n').filter(l => /\b(error|exception|uncaught)\b/i.test(l) && !/compatibility date|update available/i.test(l));
+    { const got = [], fake = require('http').createServer((q, z) => { let n = 0; q.on('data', d => { n += d.length; }); q.on('end', () => { got.push([q.url, q.headers['content-encoding'], /^vapid t=/.test(q.headers.authorization || ''), n]); z.writeHead(201).end(); }); });
+      await new Promise(z => fake.listen(PORT + 2, '127.0.0.1', z));
+      const sub = { endpoint: `http://127.0.0.1:${PORT + 2}/w`, keys: { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' } }, post = (p, body) => call('POST', p, { body, cookie: an.cookie, origin: O });
+      const d = await post('/api/remind/device', { sub, lang: 'zh' }), t = await post('/api/remind/test', { endpoint: sub.endpoint }), it = await post('/api/remind', { tz: 'Asia/Taipei', items: { jog: { on: true, time: '20:30', days: '1234567' } } }), cron = await fetch(S.url + '/cdn-cgi/handler/scheduled?cron=*+*+*+*+*');
+      check('W11 reminders there: a device is saved, a test is encrypted, signed and sent, the next time is worked out, and the every-minute run works', d.status === 200 && t.status === 200 && t.j.ok === true && got.length === 1 && got[0][1] === 'aes128gcm' && got[0][2] && got[0][3] > 150 && it.status === 200 && it.j.items.jog.on && cron.status === 200, [d.status, t.status, t.text, got, it.status, cron.status]);
+      fake.closeAllConnections(); fake.close(); }
+
     check('W9 the runtime logged no errors while all of that ran', errs.length === 0, errs.slice(0, 6));
   } catch (err) { fail++; console.log('FAIL the run stopped: ' + (err && err.stack || err)); }
   await stop();
