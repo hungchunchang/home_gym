@@ -21,6 +21,7 @@
   --page: #fffaf0;
   --surface: #ffffff;
   --ink: #33241c;
+  --sel: #33241c; --sel-ink: #fffaf0;   /* 選到的那一格（分段選擇、分頁、小標籤）：深咖啡色，跟選單、日期列一樣；藍色留給主要按鈕 */
   --ink-2: #6b4e3c;
   --line: #ecdcc0;
   --line-strong: #a98f6d;
@@ -3006,10 +3007,11 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 /* 設定：選項和輸入框都在同一欄（一樣寬、左右對齊）；手機上放在名稱下面、整排寬；單一顆按鈕和狀態字靠右 */
 :not(.ai-set) > .cfg-row { --set-ctl: 26rem; }
 :not(.ai-set) > .cfg-row > .set-lbl { flex: 1 1 12rem; min-width: 0; }
+:not(.ai-set) > .cfg-row:has(> .tog, > .set-pair > .tog) > .set-lbl { flex-basis: 5rem; }   /* 開關很小，名稱不用先佔一大格，兩個排同一行 */
 :not(.ai-set) > .cfg-row:not(.wide) > .set-lbl + * { margin-left: auto; text-align: right; }
 :not(.ai-set) > .cfg-row:not(.wide) > .set-lbl + .row { justify-content: flex-end; }   /* 擠成兩行時也靠右 */
 /* 設定的「定時提醒」：一種一行，名稱、時間、開關；每天的那兩種下面一排星期 */
-.rm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 7rem; gap: .6rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); }
+.rm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.25rem; gap: .6rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); }
 .rm-row:first-child { border-top: 0; }
 .rm-row > .label { font-size: 1rem; text-wrap: balance; }
 .rm-row > .seg { grid-column: 3; } .rm-row > .seg button { min-height: 2.75rem; padding: 0 .2rem; }
@@ -3023,6 +3025,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rm-how { margin: 0; padding-left: 1.4rem; display: grid; gap: .6rem; }
 .set-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .6rem; }
 .set-pair > .seg { display: grid; }
+.set-pair:has(> .tog) { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; } .set-pair > .seg.tog { display: inline-block; order: 2; }
 @media (min-width: 701px) {
   :not(.ai-set) > .cfg-row.wide { flex-wrap: nowrap; }
   :not(.ai-set) > .cfg-row.wide > :last-child { flex: 0 0 min(var(--set-ctl), 58%); width: min(var(--set-ctl), 58%); }
@@ -3342,8 +3345,8 @@ h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family
 }
 .home-none { overflow: hidden; padding-top: 0; } .home-none > .hroom { height: min(16rem, 49vw); margin: 0 -1.25rem 1.4rem; } .home-none > .hroom > svg { width: auto; aspect-ratio: 39 / 23; margin: 0 auto; }
 /* 休息：晚上。.tr 裡面的顏色整組換掉；影片那一塊照白天的（字在白底上） */
-body.rest-mode .tr { --page: #2b3566; --surface: #3a4680; --ink: #fff6e0; --ink-2: #cdd5f5; --line: #55639f; --line-strong: #8d99d3; --primary: #ffd98a; --primary-dark: #ffd98a; --primary-soft: #46539a; --good: #ffd98a; --good-soft: #46539a; --cell-empty: #46539a; color: var(--ink); }
-body.rest-mode .tr .tr-media { --page: #fffaf0; --surface: #fff; --ink: #33241c; --ink-2: #6b4e3c; --line: #ecdcc0; --line-strong: #a98f6d; --primary: #1f4fbf; --primary-dark: #163a8f; --primary-soft: #e4ecfb; }
+body.rest-mode .tr { --sel: #ffd98a; --sel-ink: #2b3566; --page: #2b3566; --surface: #3a4680; --ink: #fff6e0; --ink-2: #cdd5f5; --line: #55639f; --line-strong: #8d99d3; --primary: #ffd98a; --primary-dark: #ffd98a; --primary-soft: #46539a; --good: #ffd98a; --good-soft: #46539a; --cell-empty: #46539a; color: var(--ink); }
+body.rest-mode .tr .tr-media { --sel: #33241c; --sel-ink: #fffaf0; --page: #fffaf0; --surface: #fff; --ink: #33241c; --ink-2: #6b4e3c; --line: #ecdcc0; --line-strong: #a98f6d; --primary: #1f4fbf; --primary-dark: #163a8f; --primary-soft: #e4ecfb; }
 body.rest-mode .tr .tr-media > .vp > .vp-cap { color: #cdd5f5; }
 body.rest-mode .tr .big-btn { background: #46539a; color: #fff6e0; }
 body.rest-mode .tr :is(.big-btn.dark, .btn-primary) { background: #ffd98a; color: #24305e; }
@@ -3354,6 +3357,93 @@ body.rest-mode .tr :is(.big-btn.dark, .btn-primary) { background: #ffd98a; color
 :is(.btn-line, .btn-soft, .st-btn, .fr-adj):hover { background: #f5dcb4; filter: none; }
 .card .card :is(.btn-line, .st-btn), .modal :is(.btn-line, .st-btn) { background: #fbe6c6; }
 .btn-ghost, .rlink, .date-link { font-weight: 500; text-underline-offset: 3px; }
+/* 分段選擇（視覺測試 12-31）：淺色的底、沒有框；選到的那一格是深咖啡色（跟選單、日期列選到的一樣），藍色留給主要按鈕 */
+.seg { gap: 2px; padding: 3px; border: 0; border-radius: .9rem; background: #f6e3c4; overflow: visible; }
+.seg button { background: transparent; border-radius: .7rem; min-height: 2.55rem; color: #5a3f2e; }
+.seg button.on { background: var(--sel); color: var(--sel-ink); }
+.seg button:disabled { opacity: .5; cursor: default; }
+body.rest-mode .tr .seg { background: rgba(255, 255, 255, .13); } body.rest-mode .tr .seg button { color: #fff6e0; } body.rest-mode .tr .seg button.on { color: var(--sel-ink); }
+body.rest-mode .tr .tr-media .seg { background: #f6e3c4; } body.rest-mode .tr .tr-media .seg button:not(.on) { color: #5a3f2e; }
+/* 換日期的按鈕（上一週、上個月、去年、月曆的箭頭）到處都是次要按鈕的樣子：淺色填滿、沒有框（原本有粗框的、藍字的、光一個箭頭的共四種） */
+.rnav-b { border: 0; background: #fbe6c6; color: var(--ink); }
+.rnav-b:hover { background: #f5dcb4; }
+.rnav-b[disabled] { opacity: .35; }
+@media (max-width: 700px) { .rnav-b, .rnav-b:hover { min-height: 2.75rem; padding: 0; gap: .5rem; background: none; color: var(--ink); } .rnav-b > svg { box-sizing: content-box; width: 20px; height: 20px; padding: .65rem; border-radius: 50%; background: #fbe6c6; } .rnav-b:hover > svg { background: #f5dcb4; } }   /* 手機：跟首頁一樣是圓的箭頭，旁邊寫去哪裡；兩邊各佔一半、一樣寬 */
+@media (min-width: 701px) { @container rmain (max-width: 36rem) { .rnav-b { min-width: 7.5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; justify-self: start; } .rnav-b:last-child { justify-self: end; } } }   /* 一樣寬：換週、月、年的時候兩顆都在同一個位置 */
+.dcal-top > .bar-btn { border-radius: 999px; background: #fbe6c6; } .dcal-top > .bar-btn:hover { background: #f5dcb4; }
+/* 剩下有框的小按鈕、小標籤：都拿掉框。會按的是次要按鈕的淺色；不會按的（名字、動作）是更淡的標籤 */
+.help-b, .rbest-h .help-b { border: 0; background: #fbe6c6; color: var(--ink); } .help-b:hover, .help.open .help-b { background: #f5dcb4; }
+.vchip, .gm-k, .rwho-b, .rbest-b, .icon-btn, .wb-tog, .land .wb-tog { border: 0; background: #fbe6c6; color: var(--ink); }
+:is(.vchip, .gm-k, .rwho-b, .rbest-b, .icon-btn, .wb-tog):hover { background: #f5dcb4; }
+:is(.vchip, .gm-k, .rwho-b, .rbest-b).on { background: var(--sel); color: var(--sel-ink); }
+.rc-av { border: 0; background: #f6ead2; color: var(--ink-2); } .rc-av.more { background: none; }
+.wb-stat.none { border: 0; background: none; padding-inline: 0; }
+/* 遊戲卡片上面那張圖：家裡的牆和地板（原本是黑底螢光色，跟整個 App 不像同一個地方） */
+.gm-art { background: linear-gradient(to top, #d98f56 1.5rem, #f9d9a8 1.5rem); }
+.gm-art-n { inset: 0 0 1.5rem; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: center; color: var(--ink); }
+.gm-bal { box-shadow: inset -9px -11px 0 rgba(51, 36, 28, .14); } .gm-bal::after { background: rgba(51, 36, 28, .4); }
+.gm-bar { background: repeating-linear-gradient(45deg, #e0662f 0 24px, #ffd98a 24px 48px); box-shadow: 0 3px 0 rgba(51, 36, 28, .16); }
+.gm-bar.far { opacity: .6; }
+/* 紀錄頁（電腦）右邊那一欄：白色卡片只包到內容（高度在 --fill，panelFill 算的）；內容要捲的時候下緣淡出，不是硬生生切掉半行字 */
+@media (min-width: 1180px) {
+  .rsplit > .rpanel { background: none; border-color: transparent; box-shadow: none; isolation: isolate; }
+  .rsplit > .rpanel::before { content: ''; position: absolute; z-index: -1; inset: -1px -1px auto; height: var(--fill, calc(100% + 2px)); box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); pointer-events: none; }
+  .rsplit > .rpanel > .rpanel-scroll { padding-bottom: 1.3rem; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.3rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.3rem), transparent); }
+}
+/* 紀錄的「運動類型」：長條圖從上面排下來，不要在按鈕和長條中間空一大塊 */
+.rnav > .rtypes { justify-content: flex-start; }
+/* 日文的完成畫面（手機）：標題小一點，「トレーニング完了。」「たくましくなりました」放得下一行，不在詞中間斷開 */
+@media (max-width: 700px) { .fin-hero h1:lang(ja) { font-size: 1.25rem; line-height: 1.4; } .me-grew h2:lang(ja) { font-size: 1.02rem; } }
+/* 手機首頁：檯燈站到美幣和人物中間、小一點，美幣那一排不會蓋在燈罩上 */
+@media (max-width: 700px) { .home-head .lamp { transform: translate(73.5px, 56px) scale(.7); } }
+/* 「練過了」到處都是亮燈的黃（跟月曆的窗戶一樣）：這一週的圓圈、清單前面的勾、家人和同學的名字、首頁日期列。藍色留給主要按鈕 */
+.rdot, .rpdot, .fam-day.on > i, .hx-dot.done { background: #ffd98a; border-color: #f0c877; color: var(--ink); }
+.rc-av.on { background: #ffd98a; color: var(--ink); }
+.wk-btn.did:not(.on) { background: #ffedc4; border-color: #f3d28f; }
+@media (max-width: 899.98px) { .wk-pin .wk-btn.did .dot { background: #e9a92c; } .wk-pin .wk-btn.on.did .dot { background: #ffd98a; } }
+/* 小標籤都是同一個形狀：圓角到底、沒有框、一樣大的字。分類（部位、星期）是淺藍，狀態是暖色 */
+.badge { padding: .1rem .65rem; border-radius: 999px; font-size: .84rem; font-weight: 600; }
+.badge.gray { background: #f1e5cc; }
+.badge.good { background: #ffedc4; color: var(--ink); }
+/* 勾選格：跟整個 App 同一套顏色（原本是瀏覽器預設的藍和灰） */
+input[type=checkbox] { -webkit-appearance: none; appearance: none; display: inline-grid; place-content: center; width: 1.4rem; height: 1.4rem; margin: 0; flex: 0 0 auto; border: 1.5px solid var(--line-strong); border-radius: .4rem; background: var(--surface); cursor: pointer; vertical-align: middle; }
+input[type=checkbox]::after { content: ''; width: .72rem; height: .4rem; border: solid transparent; border-width: 0 0 2.5px 2.5px; transform: translateY(-.08rem) rotate(-45deg); }
+input[type=checkbox]:checked { background: var(--sel); border-color: var(--sel); }
+input[type=checkbox]:checked::after { border-color: var(--sel-ink); }
+input[type=checkbox]:disabled { cursor: default; opacity: .55; }
+input[type=checkbox]:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+/* 誰看得到：改不了的那幾列不是灰色的勾選格，是「✓ 看得到」「— 看不到」的記號 */
+.soc-share .check input:disabled { opacity: 1; border-color: transparent; background: none; }
+.soc-share .check input:disabled:checked::after { border-color: var(--ink-2); }
+.soc-share .check input:disabled:not(:checked)::after { width: .7rem; height: 0; border-width: 0 0 2px; border-color: #c2ae8c; transform: none; }
+/* 視窗底部剛好兩顆按鈕：一樣寬（手機上合起來整排寬，電腦靠右） */
+.modal-foot:not(.eqf, .foot-2, .cv-foot):has(> .btn:first-child + .btn:last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
+@media (max-width: 640px) { .modal-foot:not(.eqf, .foot-2, .cv-foot):has(> .btn:first-child + .btn:last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tb-title.dup { visibility: hidden; }
+/* 狀態（用著、有了、還沒有、跟著我、孵蛋中）是字，不是按鈕：沒有底色、沒有框 */
+.shop-it > .badge, .pet-acts > .badge { padding: 0; border-radius: 0; background: none; font-size: .88rem; }
+.shop-it > .badge.good, .pet-acts > .badge.good { color: var(--ink); } .shop-it > .badge:not(.good) { color: var(--ink-2); font-weight: 600; }
+.shop-it.on, .pet-row.on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); }
+/* 輸入格、下拉選單：細框 */
+.input, textarea.input, select.input, .rx-ed .st-in, .sets.line .st-in, .share-text { border-width: 1px; }
+/* 其他「選到的」也是同一個顏色：分頁、小標籤、選星期、選誰 */
+.rtab.on, .vchip.on, .sd-opt.on, .rwho-b.on, .rbest-b.on, .gm-k.on, .rm-days button.on, .me-chip.on, .sd-seg .btn.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
+.rtop > .rtabs.rspan, .rtabs.ex-tabs { gap: 2px; padding: 3px; border: 0; border-radius: .9rem; background: #f6e3c4; overflow: visible; }
+.rspan > .rtab, .ex-tabs .rtab { border: 0; border-radius: .7rem; background: transparent; color: #5a3f2e; }
+.rspan > .rtab { min-height: calc(var(--rh) - 6px); }
+.rspan > .rtab.on, .ex-tabs .rtab.on { background: var(--sel); color: var(--sel-ink); }
+/* 開和關：滑動開關。裡面還是「開」「關」兩顆（讀螢幕的人、測試都照舊），沒選到的那一顆蓋滿整個開關、看不到字，按哪裡都是換到另一邊 */
+.seg.tog { position: relative; display: inline-block; flex: none; justify-self: end; width: 4.25rem; max-width: 4.25rem; height: 2.75rem; padding: 0; background: none; border-radius: 0; }
+.seg.tog::before { content: ''; position: absolute; left: 0; right: 0; top: .375rem; height: 2rem; border-radius: 99px; background: #e6d2ae; transition: background .15s; }
+.seg.tog::after { content: ''; position: absolute; top: .5625rem; left: .1875rem; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(51, 36, 28, .3); transition: left .15s; pointer-events: none; }
+.seg.tog:has(> button:first-child.on)::before { background: var(--primary); }
+.seg.tog:has(> button:first-child.on)::after { left: 2.4375rem; }
+.seg.tog > button { position: absolute; inset: 0; z-index: 1; min-height: 0; padding: 0 .5rem; border-radius: 99px; background: none; font-size: .8rem; line-height: 1; white-space: nowrap; }
+.seg.tog > button.on { z-index: 0; pointer-events: none; background: none; color: #5a3f2e; text-align: right; }
+.seg.tog > button:first-child.on { color: #fff; text-align: left; }
+.seg.tog > button:not(.on) { color: transparent; }
+.seg.tog:has(> button:disabled) { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .seg.tog::before, .seg.tog::after { transition: none; } }
 body.rest-mode .tr :is(.btn-line, .st-btn, .fr-adj) { background: rgba(255, 255, 255, .13); border-color: transparent; color: #fff6e0; }
 body.rest-mode .tr :is(.btn-line, .st-btn, .fr-adj):hover { background: rgba(255, 255, 255, .2); }
 /* 訓練畫面最上面那一排（上一步、全部動作、暫停或結束）不是主角：沒有框、沒有底、字小一點、顏色淡（使用者 12-30：「這三個按鈕不覺得很突兀嗎？」） */
@@ -3412,7 +3502,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .me-fig { display: block; width: 100%; }
 .me-chip, .me-who { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; padding: .2rem .8rem; border: 0; border-radius: .9rem; background: #fff; color: var(--ink); font: inherit; font-size: 1.1rem; cursor: pointer; }
 .me-chip { position: absolute; min-width: 21%; transform: translateY(-50%); }
-.me-chip.on { background: var(--primary); color: #fff; }
+.me-chip.on { background: var(--sel); color: var(--sel-ink); }
 .me-chip b { font-size: 1.25rem; }
 .me-back { top: 18.3%; right: 2%; } .me-chest { top: 40%; right: 2%; } .me-arm { top: 27.5%; left: 2%; } .me-leg { top: 62.5%; left: 2%; }
 .me-who { font-size: 1rem; background: #fbe6c6; border-color: transparent; } .me-who > span { display: flex; gap: .6rem; } .me-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
@@ -10144,7 +10234,7 @@ function openSound(ex, onDone) {
   const brBox = (i, label, min) => h('div', { class: 'sd-br' }, h('span', null, label), Stepper({ value: br[i], min, max: 20, unit: $t('秒'), label, bare: true, onChange: v => { br[i] = Math.round(v); put({ breath: br.slice() }); } }));
   sndOpen = true;
   const m = openModal({ title: $t('聲音設定｜{name}', { name: ex.name }), body: h('div', { class: 'stack sd' },
-    TTS ? row($t('語音提示'), segEq(Seg([[true, $t('開')], [false, $t('關')]], !(ex.snd && ex.snd.voice === false), v => { put({ voice: v ? null : false }); if (v) { if (S.settings.voice === false) { S.settings.voice = true; saveSettings(); } say(br ? $t('吸氣') : sayCues(ex)[0], true); } else sayStop(); }))) : null,
+    TTS ? row($t('語音提示'), segTog(Seg([[true, $t('開')], [false, $t('關')]], !(ex.snd && ex.snd.voice === false), v => { put({ voice: v ? null : false }); if (v) { if (S.settings.voice === false) { S.settings.voice = true; saveSettings(); } say(br ? $t('吸氣') : sayCues(ex)[0], true); } else sayStop(); }))) : null,
     br ? h('div', { class: 'sd-brs' }, brBox(0, $t('吸氣'), 1), brBox(1, $t('停住'), 0), brBox(2, $t('吐氣'), 1)) : null,
     h('b', { class: 'sd-h' }, $t('背景音樂')), grid, pick, del,
     row($t('音量'), musVolSeg())),
@@ -10180,6 +10270,7 @@ function Seg(options, value, onChange) {
   draw(); return el;
 }
 const segEq = el => { el.classList.add('eq'); return el; };   // 每一格一樣寬（最寬的那一格那麼寬）
+const segTog = el => { el.classList.add('tog'); return el; };   // 開和關兩格：畫成滑動開關
 function rxText(p, secF) {   // secF：畫面上秒數怎麼寫（secShowF）；沒給就照舊寫「90 秒」（給 AI、指令列的都是這樣）
   const per = p.durationSec != null ? (secF ? secF(p.durationSec) : `${p.durationSec} 秒`) : `${p.reps} 下`;
   let t = `${p.sets} 組 × ${p.perSide ? '每邊 ' : ''}${per}`;
@@ -14151,7 +14242,7 @@ function stuToday(rooms, meUid, who) {
 }
 function viewSocial(root, jid) {
   const live = cloud.state === 'in' && cloud.member, v = cloudView();
-  addKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('社群'))))));
+  addKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('社群')))), 'march'));
   if (cloudGate(root, true)) return;
   if (jid && (!live || famLink.id !== jid || !famLink.x)) {
     if (live && famLink.id !== jid) famLinkLoad(jid);
@@ -14165,7 +14256,7 @@ function viewSocial(root, jid) {
     h('div', null, h('div', { class: 'soc-inv-n' }, h('div', { class: 'label', style: 'font-size:1.1rem' }, r.name), socTag($t('教室'), 'blue')), h('div', { class: 'muted small' }, $t('教練：{coachName}', { coachName: r.coachName }))),
     h('div', { class: 'row' }, B('btn-primary', $t('加入'), () => roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))), B('btn-ghost', $t('不要'), () => roomDo(() => roomDecline(r))))));
   if (inv.length || rinv.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), inv, rinv));
-  const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)), stuToday(rooms, meUid, who),
+  const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-line', $t('＋ 開一個教室'), openRoomNew)), stuToday(rooms, meUid, who),
     rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有學生')));
   addKids(root, h('div', { class: 'seg soc-tabs', role: 'group', 'aria-label': $t('社群') }, [['social', $t('動態')], ['family', $t('家人')], ['rooms', $t('教室')]].map(([k, l]) => h('button', { type: 'button', class: k === at ? 'on' : null, 'aria-pressed': String(k === at), onclick: () => { if (k !== at || jid) location.hash = '#/' + k; } }, l))));
   if (at === 'social') return feedView(root);
@@ -16478,10 +16569,10 @@ function viewGame(root) {
     h('div', { class: 'rc-top' }, h('h2', null, g.name)),
     h('div', { class: 'rc-n gm-best' }, g.kinds ? $t('最高 {n} 下', { n: gameBest(g.id, gameRaceKind) }) : $t('最高 {n} 分', { n: gameBest(g.id) })),
     extra || h('div', { class: 'rc-ppl' }, g.moves.map(x => h('span', { class: 'rc-av' }, x))),
-    h('a', { class: 'btn btn-primary gm-go', href: '#/game/' + g.id + (g.kinds ? '/' + gameRaceKind : '') }, icon('camera', 20), $t('開始')));
+    h('a', { class: 'btn btn-line gm-go', href: '#/game/' + g.id + (g.kinds ? '/' + gameRaceKind : '') }, icon('camera', 20), $t('開始')));
   const art = k => {
     const d = h('div', { class: 'gm-art', 'aria-hidden': 'true' });
-    if (k === 'balloon') [['#ff5a7a', 18, 30, 54], ['#3fb6ff', 48, 12, 46], ['#ffd23f', 72, 38, 50], ['#7CFFB2', 34, 58, 40]].forEach(([c, x, y, s]) => d.append(h('span', { class: 'gm-bal', style: `left:${x}%;top:${y}%;width:${s}px;height:${s * 1.18}px;background:${c}` })));
+    if (k === 'balloon') [['#e8674a', 18, 22, 54], ['#2f62cf', 48, 8, 46], ['#f2b33d', 72, 26, 50], ['#5e9e6b', 34, 44, 40]].forEach(([c, x, y, s]) => d.append(h('span', { class: 'gm-bal', style: `left:${x}%;top:${y}%;width:${s}px;height:${s * 1.18}px;background:${c}` })));
     if (k === 'bar') d.append(h('span', { class: 'gm-bar far', style: 'top:28%' }), h('span', { class: 'gm-bar', style: 'top:58%' }));
     if (k === 'race') d.append(h('span', { class: 'gm-art-n' }, '60'));
     if (k === 'jog') d.append(h('span', { class: 'gm-art-n' }, h('span', null, String(JOG_TARGET)), h('small', null, $t('步／分'))));
@@ -16498,8 +16589,8 @@ function viewGame(root) {
     h('div', { class: 'rc-n gm-best' }, $t('最多 {n} 步', { n: gameBest('jog') })),
     h('div', { class: 'gm-by' }, h('span', null, $t('目標 {n} 步／分', { n: JOG_TARGET })), srcShort(STD.EXTRA.jog)),   // 一分鐘 180 步是哪兩篇
     jogSel,
-    h('a', { class: 'btn btn-primary gm-go', href: '#/game/jog/' + jogMode(), onclick: () => { if (jogBeatOn()) beatUnlock(); } }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
-  setKids(root, litHead(h('div', { class: 'page-head' }, h('h1', null, $t('遊戲')))),
+    h('a', { class: 'btn btn-line gm-go', href: '#/game/jog/' + jogMode(), onclick: () => { if (jogBeatOn()) beatUnlock(); } }, icon(jogMode() === 'motion' ? 'phone' : 'camera', 20), $t('開始')));
+  setKids(root, litHead(h('div', { class: 'page-head' }, h('h1', null, $t('遊戲'))), 'jumping-jack'),
     h('div', { class: 'room-grid gm-list' }, card(GAMES[0], art('balloon')), card(GAMES[1], art('bar')), card(race, art('race'), sel), jogCard));
 }
 
@@ -17736,7 +17827,7 @@ function viewHome(root) {
     setKids(strip, DAY_KEYS.map((k, i) => {
       const date = ymd(addDays(mon, i)), d = parseYmd(date), info = dayInfo(date), on = date === sel, isToday = date === today;
       const moved = !info && dayExtras(date, null).length > 0;   // 沒有課表、但那天有運動：「✓ 有運動」，不是灰色的休息
-      return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info || moved ? ' has' : ' rest') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
+      return h('button', { type: 'button', class: 'wk-btn' + (on ? ' on' : '') + (info || moved ? ' has' : ' rest') + ((info && (info.done || info.act)) || moved ? ' did' : '') + (isToday ? ' today' : ''), 'aria-pressed': String(on), 'data-date': date,
         title: info ? `${info.plan.title}・${info.sess.title}` : moved ? $t('有運動') : $t('休息'), onclick: () => { homeSel.date = date; draw(); },
         'aria-label': $t('{0}{date}（{wd}），{3}', { 0: isToday ? $t('今天，') : '', date: fmtMD(d), wd: wdOf(d), 3: info ? info.sess.title + (info.done || info.act ? $t('，做過了') : '') : moved ? $t('有運動') : $t('休息') }) },
         h('span', { class: 'd' }, `${isToday ? $t('今天') : wdOf(d)}・${fmtMDs(d)}`),
@@ -18519,7 +18610,7 @@ function viewPlans(root, forDate) {
     : h('div', null, h('h1', null, $t('課表'))),
     B('btn-primary btn-lg', $t('＋ 新增課表'), openAddPlan)));
   if (!pickDate) root.lastElementChild.style.alignItems = 'center';
-  litHead(root.lastElementChild);
+  litHead(root.lastElementChild, 'squat');
   const plans = [...S.plans.values()].sort((a, b) => (b.weekOf + b.importedAt).localeCompare(a.weekOf + a.importedAt));
   for (const id of [...planSel]) if (!S.plans.has(id)) planSel.delete(id);
   if (!plans.length) planEdit = false;
@@ -18960,7 +19051,7 @@ function viewPlan(root, id) {
   addKids(root, h('div', { class: 'page-head ph-stack' },
     h('div', null, h('div', { class: 'cal-h' }, h('h1', null, plan.title), plan.sessions.length > 1 ? doneCal(plan) : null), planFromBadge(plan) || planByBadge(plan) ? h('div', { class: 'row' }, planFromBadge(plan), planByBadge(plan)) : null, plan.sessions.length > 1 ? planDayLine(plan, null, false) : null),   // 只有一次訓練：下面那一格就寫了
     h('div', { class: 'row ph-act' },
-      coachRooms().length && plan.sessions.length ? B('btn-primary', to ? $t('指派給{name}', { name: to.name }) : $t('指派給學生'), () => { if (to) giveTo(plan); else openAssignRoom(plan, sawDay(plan)); }, { 'data-asg': '' }) : null,
+      coachRooms().length && plan.sessions.length ? B(to ? 'btn-primary' : 'btn-line', to ? $t('指派給{name}', { name: to.name }) : $t('指派給學生'), () => { if (to) giveTo(plan); else openAssignRoom(plan, sawDay(plan)); }, { 'data-asg': '' }) : null,
       eqFit(h('div', { class: 'row' }, h('a', { class: 'btn btn-line', href: `#/plan/${plan.id}/edit` }, icon('edit', 18, 2.2), $t('編輯課表')),
         B('btn-line', $t('匯出課表檔'), () => downloadBlob(jsonBlob(planToJson(plan)), $t('課表_{weekOf}.json', { weekOf: plan.weekOf }))))),
       B('btn-ghost danger', $t('刪除課表'), async () => {
@@ -18983,13 +19074,15 @@ function viewPlan(root, id) {
     setKids(this.el, h('h2', null, $t('學生')), h('div', null, rows.map(x => { const go = x.old ? B('btn-primary btn-sm', $t('換成新的'), () => askGiveNew(plan, [x])) : null;
       return h('div', { class: 'assign-row' }, h('span', { class: 'grow gv' }, h('b', null, x.name), h('span', null, givenDays(x)), x.old ? h('span', { class: 'badge warn' }, $t('還是舊的')) : x.sent ? h('span', { class: 'badge blue' }, $t('已送出')) : null), go); })));
   }));
+  /* 一個畫面只有一顆主要按鈕：正在幫學生排的是「指派給他」；不然是接下來要練的那一次（排了日子的最近那一次，沒排就今天星期幾的那一次，再沒有就第一次） */
+  const upNext = planDates(plan).find(x => x.date >= today), mainSe = to || plan.aiDraft ? null : (upNext ? upNext.sess : sessFor(plan, today) || plan.sessions.find(se => !Array.isArray(se.steps)) || null);
   const dayRow = se => h('div', { class: 'day-row' },
     h('span', { class: 'chip' + (se.day ? '' : ' gray') }, se.day ? dayName(se.day) : $t('不固定星期幾')),
     h('div', { class: 'grow' }, h('div', { class: 'cal-h' }, h('strong', null, se.title), doneCal(plan, se)), planDayLine(plan, se, plan.sessions.length > 1)),
     eqFit(h('div', { class: 'row day-act' }, B('btn-line', $t('排到日期'), () => openAssign(plan, se, refresh)),
       Array.isArray(se.steps) ? null : B('btn-line', $t('新增為訓練紀錄'), () => openPastLog({ plan, se, onDone: refresh })),   // 耐力課：做完了是記成活動（手錶、匯入或那一天按「記成做完了」），不用補記、不用照著練
-      Array.isArray(se.steps) ? null : !se.items.length ? h('a', { class: 'btn btn-primary', href: `#/plan/${plan.id}/edit` }, $t('去加動作'))   // 還沒有動作：按了沒用的「開始訓練」換成「去加動作」（首頁也是這樣）
-        : B('btn-primary', $t('開始訓練'), () => startSession(plan, se)))));
+      Array.isArray(se.steps) ? null : !se.items.length ? h('a', { class: 'btn ' + (se === mainSe ? 'btn-primary' : 'btn-line'), href: `#/plan/${plan.id}/edit` }, $t('去加動作'))   // 還沒有動作：按了沒用的「開始訓練」換成「去加動作」（首頁也是這樣）
+        : B(se === mainSe ? 'btn-primary' : 'btn-line', $t('開始訓練'), () => startSession(plan, se)))));
   const itemRows = (se, targets, fresh = planNews(plan, se)) => Array.isArray(se.steps) ? h('div', { class: 'en-list' }, stepsGraph(se.steps), stepsList(se.steps, null)) : !se.items.length ? h('p', { class: 'muted' }, $t('還沒有動作。')) : h('div', null, se.items.map((it, i) => {
     const ex = S.exercises.get(it.exerciseId), fx = followOf(it.exerciseId);
     if (fx) return followRow(it, i, fx, eqFit(h('div', { class: 'row' },
@@ -19337,7 +19430,7 @@ function viewLibrary(root) {
   addKids(root, h('div', { class: 'page-head' },
     h('div', null, h('h1', null, $t('動作與影片'))),
     B('btn-line', $t('＋ 新增動作'), () => openExerciseEdit(null, ex => { location.hash = '#/exercise/' + ex.id; }))));
-  litHead(root.lastElementChild);
+  litHead(root.lastElementChild, 'overhead-press');
   const rows = libRows();
   if (!rows.length) { addKids(root, emptyState($t('動作庫是空的'), null, [B('btn-primary btn-lg', $t('匯入課表'), () => openImportDialog()), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan())])); return; }
   const TABS = [['all', $t('全部'), () => true], ['done', $t('做過'), r => r.n > 0], ['todo', $t('沒做過'), r => r.n === 0], ['video', $t('有影片筆記'), r => r.vids > 0], ['own', $t('自訂'), r => r.own]];   // 自訂：我的動作裡沒有系統講解的（名稱是自己取的，講解看自己寫的）
@@ -20807,7 +20900,7 @@ function viewPets(root) {
         p.list.length ? h('div', { class: 'pet-meta' }, h('span', null, $t('或再做 {n} 次訓練', { n: EGG_TRAINS - (e.did || 0) }))) : null)) : null,
       !p.list.length && !e ? petCard(draw) : null);
   }
-  setKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('寵物'))))), body);
+  setKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('寵物')))), true), body);
   draw();
 }
 /* 首頁：還沒有寵物的時候一張小卡片，先抽蛋，再用「呼吸 1 分鐘」孵出來；有寵物以後不佔位子，寵物在房間裡 */
@@ -20946,7 +21039,18 @@ function viewShop(root) {
   draw();
 }
 // 各頁標題右邊的小房間：整個網頁同一套樣子（使用者 12-30）
-const litHead = (head, sit) => { head.classList.remove('ph-line'); head.classList.add('ph-room'); head.prepend(Room(sit ? PERSON.sitting(STD.GENERAL, who(), myM()) : PERSON.standing(STD.GENERAL, who(), myM()))); return head; };
+/* 各頁橫幅裡的人物：pose 是 true 就坐著，是動作的名稱（STD.POSES 裡的）就擺那個姿勢，沒給就站著。每一頁不一樣，才不會每個橫幅都長同一個樣子（視覺測試 12-31） */
+const roomFig = pose => pose === true ? PERSON.sitting(STD.GENERAL, who(), myM()) : pose && STD.POSES[pose] ? PERSON.figure(pose, STD.POSES[pose](STD.GENERAL), STD.GENERAL, who(), { m: myM() }) : PERSON.standing(STD.GENERAL, who(), myM());
+const litHead = (head, pose) => { head.classList.remove('ph-line'); head.classList.add('ph-room'); head.prepend(Room(roomFig(pose))); requestAnimationFrame(tbTitleSync); return head; };
+/* 手機最上面那一條的頁名：橫幅裡已經有同一個頁名的時候先不寫，橫幅捲出畫面了才出現（不然同一個詞上下各寫一次） */
+let tbIO = null;
+function tbTitleSync() {
+  if (tbIO) { tbIO.disconnect(); tbIO = null; }
+  const t = $('#tb-title'), h1 = document.querySelector('#main .ph-room h1'); t.classList.remove('dup');
+  if (!h1 || typeof IntersectionObserver !== 'function') return;
+  tbIO = new IntersectionObserver(es => t.classList.toggle('dup', es[es.length - 1].isIntersecting), { rootMargin: '-56px 0px 0px 0px' });
+  tbIO.observe(h1);
+}
 const Room = (fig, o = {}) => h(o.href ? 'a' : 'div', { class: 'hroom' + (o.night ? ' night' : ''), ...(o.href ? { href: o.href, 'aria-label': $t('我的力量') } : { 'aria-hidden': 'true' }) }, drawn({ viewBox: `0 0 ${PERSON.ROOM.w} ${PERSON.ROOM.h}`, preserveAspectRatio: o.night ? 'xMidYMax meet' : 'xMaxYMax meet' }, PERSON.room(fig, { ...shopRoom(), ...(o.href && !o.night && buddyNow() && buddyNow().show ? { buddy: showFig(buddyNow().show) } : {}), ...o }) + petInRoom()));   // 首頁的房間：夥伴站在旁邊
 /* 會動的示範：同一個人物把這個動作做給你看（STD.frames：一格一格的姿勢），從 play() 開始一直重複，離開畫面就停。
    撐著不動的動作只有一格；系統設定「減少動態效果」的人看到的是標準的那個姿勢 */
@@ -21456,7 +21560,7 @@ function drawStandard(pane, ex) {
     const kind = c.use === 'score' ? $t('打分數') : c.fn && !c.ok ? $t('估計') : $t('參考');
     return h('div', { class: 'sd-item' }, h('div', { class: 'sd-row', 'data-c': c.id }, h('span', null, $c(label)), h('b', null, val), h('span', { class: 'chip' + (c.use === 'score' ? '' : ' gray') }, kind)), stdBy(c));
   };
-  const btn = (on, text, fn) => h('button', { class: 'btn ' + (on ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(on), onclick: fn }, text);
+  const btn = (on, text, fn) => h('button', { class: 'btn btn-line' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on), onclick: fn }, text);
   setKids(pane, h('div', { class: 'ex-two' },
     h('div', { class: 'ex-col' }, h('div', { class: 'exf exf-pose' }, poseSvg(move, body, { cm: me, ex })),
       h('div', { class: 'ex-under' }, h('div', { class: 'sd-seg' }, btn(!me, $t('一般身材'), () => { stdMe.delete(ex.id); redraw(); }), btn(me, $t('我的身材'), useMe),
@@ -23660,7 +23764,21 @@ function fitPanels() {
     let top = p.parentElement.getBoundingClientRect().top + window.scrollY;
     if (top > window.innerHeight * .6 && document.querySelector('.rbody > .me-best')) top = 16;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
     p.style.height = wide ? Math.max(Math.min(560, window.innerHeight - 40), window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
+    if (!panelSeen.has(p)) {   // 裡面換內容（點別的動作、別的一天）、影片圖片載好：白色卡片重新包一次
+      panelSeen.add(p); let q = 0; const again = () => { if (!q) q = requestAnimationFrame(() => { q = 0; panelFill(p); }); };
+      new MutationObserver(again).observe(p, { childList: true, subtree: true, characterData: true }); p.addEventListener('load', again, true); p.addEventListener('loadedmetadata', again, true);
+    }
+    panelFill(p);
   }
+}
+/* 右邊那一欄的高度是固定的（換一天、換動作，版面不會跳）；內容很短的時候，白色卡片只畫到內容下面，不要留一大片空白的卡片（視覺測試 12-31）。
+   .rpanel 自己的大小不變，白底是 ::before 畫的，高度寫在 --fill */
+const panelSeen = new WeakSet();
+function panelFill(p) {
+  const sc = p.querySelector(':scope > .rpanel-scroll'), box = sc || p, kids = [...box.children].filter(e => e.offsetParent !== null), last = kids[kids.length - 1];
+  if (!last || (sc && sc.scrollHeight > sc.clientHeight + 1)) { p.style.removeProperty('--fill'); return; }
+  const cs = getComputedStyle(p), top = p.getBoundingClientRect().top, need = last.getBoundingClientRect().bottom - top + (parseFloat(cs.paddingBottom) || 0) + 1;
+  if (need >= p.offsetHeight - 2) p.style.removeProperty('--fill'); else p.style.setProperty('--fill', Math.ceil(need) + 'px');
 }
 window.addEventListener('resize', fitPanels);
 /* ---------- 個人最佳 ----------
@@ -25401,7 +25519,7 @@ async function remBoot() {
 }
 function remindCard() {
   const box = h('div', { class: 'rm' }), card = h('div', { class: 'card sec', id: 'remind-card' }, h('h2', null, $t('定時提醒')), box);
-  const seg = (name, on, fn, off) => { const s = segEq(Seg([[true, $t('開')], [false, $t('關')]], on, fn)); s.setAttribute('aria-label', name); if (off) for (const b of s.children) b.disabled = true; return s; };
+  const seg = (name, on, fn, off) => { const s = segTog(Seg([[true, $t('開')], [false, $t('關')]], on, fn)); s.setAttribute('aria-label', name); if (off) for (const b of s.children) b.disabled = true; return s; };
   const row = (name, ...ctl) => h('div', { class: 'rm-row' }, h('div', { class: 'label' }, name), ctl);
   if (cloud.state !== 'in') { setKids(box, row(cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'), h('div', { class: 'rm-wide' }, cloud.state === 'loading' ? null : B('btn-line btn-sm', $t('用 Google 帳號登入'), cloudSignIn)))); return card; }
   if (rem.uid !== cloudMe()) rem = remFresh(cloudMe());
@@ -25666,15 +25784,15 @@ function grewCard(log) {
   if (!up.length || !rest.some(l => l.status === 'done')) { slot.hidden = true; return slot; }
   setKids(slot, drawn({ viewBox: '-44 -172 88 178', class: 'me-gfig', 'aria-hidden': 'true' }, `<g transform="scale(1 -1)">${PERSON.standing(STD.GENERAL, who(), PERSON.muscle(now)).s}</g>`),
     h('div', { class: 'grow' }, h('h2', null, $t('{parts}變壯了', { parts: up.map(([p]) => PART_ZH[p]).join($t('、')) })), h('div', { class: 'me-gl' }, up.map(([p, a, b]) => h('span', null, h('b', null, PART_ZH[p]), bars(b), b > a ? h('span', { class: 'badge good' }, $t('升到第 {n} 級', { n: b })) : null)))),
-    h('a', { class: 'btn btn-line', href: '#/me' }, $t('我的力量')));
+    h('a', { class: 'btn btn-ghost', href: '#/me' }, $t('我的力量')));   // 卡片本身就是淺橘色：次要按鈕的淺色放上去看不出來，原本另外做成白的，變成第四種按鈕；這裡用只有字的
   return slot;
 }
 function viewSettings(root) {
   addKids(root, litHead(h('div', { class: 'page-head' }, h('div', null, h('h1', null, $t('設定與備份')))), true));
   const set = (k, v) => { S.settings[k] = v; saveSettings(); applySettings(); };
-  const wideCtl = c => !!(c && c.classList && (c.classList.contains('seg') || c.classList.contains('input') || c.classList.contains('set-pair')));
+  const wideCtl = c => !!(c && c.classList && ((c.classList.contains('seg') && !c.classList.contains('tog')) || c.classList.contains('input') || (c.classList.contains('set-pair') && !c.querySelector(':scope > .tog'))));   // 開關很小：跟名稱同一行、靠右
   const line = (label, hint, ctl) => h('div', { class: 'set-line cfg-row' + (wideCtl(ctl) ? ' wide' : '') }, h('div', { class: 'set-lbl' }, h('div', { class: 'label', style: 'font-size:1rem' }, label), hint ? h('div', { class: 'muted small' }, hint) : null), ctl);
-  const onoff = (k, then) => segEq(Seg([[true, $t('開')], [false, $t('關')]], !!S.settings[k], v => { set(k, v); if (then) then(); }));
+  const onoff = (k, then) => segTog(Seg([[true, $t('開')], [false, $t('關')]], !!S.settings[k], v => { set(k, v); if (then) then(); }));
   const cards = {};   // 每一格先做好，最後照 SET_GROUPS 的順序收成一行一行（setList）
   cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
@@ -26071,7 +26189,7 @@ function route(keepScroll) {
   document.body.classList.toggle('pg-about', view === viewAbout);
   qhelpPaint(land ? '' : hit[1]);
   pageTitle = land ? $t('HomeGym家裡健身') : hit[3];
-  $('#tb-title').textContent = pageTitle;
+  $('#tb-title').textContent = pageTitle; $('#tb-title').classList.remove('dup'); if (tbIO) { tbIO.disconnect(); tbIO = null; }
   menuOpen(false);
   hideRailTip();
   document.querySelectorAll('#tabs .tab').forEach(a => {

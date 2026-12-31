@@ -60,7 +60,7 @@ const TOOLS = () => {
         sw: sb ? Math.round(sb.width) : 0, sColor: st ? getComputedStyle(st).color : null, line1: txt(b.querySelector('span')), sIn: sb ? sb.left >= bb.left - 1 && sb.right <= bb.right + 1 : null, starPos: st ? getComputedStyle(st).position : null }; }),
     panel: window.__panel() });
   window.__tabsRow = () => { const t = [...document.querySelectorAll('.rtop .rtab')].map(e => e.getBoundingClientRect()), e = document.querySelector('.rtop .rexp-b').getBoundingClientRect();
-    return { n: t.length, rows: [...new Set(t.map(b => Math.round(b.top)))].length, perRow: t.filter(b => Math.round(b.top) === Math.round(t[0].top)).length, minW: Math.round(Math.min(...t.map(b => b.width))), expSameRow: Math.abs(e.top - t[0].top) <= 2, expRight: e.left >= t[t.length - 1].right - 1, expEdge: Math.abs(e.right - document.querySelector('.rtop').getBoundingClientRect().right) < 2,
+    return { n: t.length, rows: [...new Set(t.map(b => Math.round(b.top)))].length, perRow: t.filter(b => Math.round(b.top) === Math.round(t[0].top)).length, minW: Math.round(Math.min(...t.map(b => b.width))), expSameRow: Math.abs(e.top - t[0].top) <= 4,   /* 分段選擇有 3px 的底：裡面的格子比旁邊的按鈕低 3px */ expRight: e.left >= t[t.length - 1].right - 1, expEdge: Math.abs(e.right - document.querySelector('.rtop').getBoundingClientRect().right) < 2,
       clipped: [...document.querySelectorAll('.rtop .rtab')].filter(b => b.scrollWidth > b.clientWidth + 1).length }; };
 };
 
