@@ -97,10 +97,11 @@ const HELP = () => {
     const rows = [...document.querySelectorAll('#main .lv-vids .nt-rpi')].map(x => x.querySelector('.nt-rpw').textContent), img = !!document.querySelector('#main .lv-vids .nt-th img');
     const below = (() => { const a = document.querySelector('#main .lv-vids'), b = document.querySelector('#main .lv-btns'); return !!(a && b && a.getBoundingClientRect().bottom <= b.getBoundingClientRect().top); })();
     document.querySelector('#main .lv-vids .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2);
-    const m = __t.modal(), out = { rows, img, below, src: (m.querySelector('video') || { getAttribute: () => '' }).getAttribute('src'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), live: __live() };
+    await __t.until(() => __t.modal().querySelector('video').getAttribute('src'), 10000);
+    const m = __t.modal(), out = { from: [...wholes.keys()], rows, img, below, src: (m.querySelector('video') || { getAttribute: () => '' }).getAttribute('src'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), live: __live() };
     m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
   check('L9b right away the live page lists what the coach sent for this exercise (王教練・第 1 組 with a thumbnail, above the buttons); tapping plays it, with 刪除',
-    r.rows.join('|') === '王教練・第 1 組' && r.img && r.below && /^\/api\/coachv\//.test(r.src || '') && r.foot.join('|') === '刪除' && r.live.btns.length === 3, r);
+    r.rows.join('|') === '王教練・第 1 組' && r.img && r.below && /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/coachv/')) && r.foot.join('|') === '刪除' && r.live.btns.length === 3, r);
 
   // ---------- 5 家人看不到 ----------
   r = await F.ev(async u => { await __t.go('#/rooms'); await __t.sleep(300); const onRooms = !!document.querySelector('#main a[href^="#/live/"]');
