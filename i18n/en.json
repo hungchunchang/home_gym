@@ -2595,5 +2595,6 @@
  "灰色": "Gray",
  "人物、肌力、寵物": "Character, strength, pet",
  "美幣和買的東西": "Meibi and things bought",
- "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought"
+ "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
+ "{0}（{1}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（{2}）沒有存進去，請記在紀錄或筆記裡。": "{0} ({1}): a description only says how to do the exercise. The sets, weights or results of one workout ({2}) were left out; keep them in records or notes."
 }
