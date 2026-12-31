@@ -667,6 +667,7 @@ a.chip { text-decoration: none; }
 .mb-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 7rem; gap: .1rem 1rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--line); }
 .mb-row:first-child { border-top: 0; }
 .mb-who { padding: .8rem 1rem; margin-bottom: .8rem; border-radius: .9rem; background: var(--page); border: 1px solid var(--line); }
+.me-f.miss > :last-child { outline: 3px solid var(--warn); outline-offset: 2px; }   /* 比得出結果要填的那一格還沒填 */
 .mb-row strong { font-size: 1.05rem; } .mb-row > .chip { justify-self: end; margin: 0; } .mb-row .chip.t { background: #fbe6c6; color: #6b4310; }
 .mb-bar { position: relative; height: 2.3rem; } .mb-bar i { position: absolute; top: 1.55rem; height: .5rem; border-radius: 9px; }
 .mb-bar .all { left: 0; right: 0; background: var(--line); } .mb-bar .mid { background: #9db8ee; }
@@ -5318,7 +5319,7 @@ en: {
 "{a} 歲男性一般範圍": "Typical, men {a}",
 "{a} 歲女性一般範圍": "Typical, women {a}",
 "{move}：{text}": "{move}: {text}",
-"跟同年齡的人比": "Compare with people your age",
+"填這兩項，看哪裡比較緊": "Fill these in to see what is tight",
 "重測": "Redo",
 "照這樣調整": "Apply",
 "計時：右腳": "Time right leg",
@@ -8184,7 +8185,7 @@ ja: {
 "{a} 歲男性一般範圍": "{a} 歳男性のふつうの範囲",
 "{a} 歲女性一般範圍": "{a} 歳女性のふつうの範囲",
 "{move}：{text}": "{move}：{text}",
-"跟同年齡的人比": "同じ年代の人と比べる",
+"填這兩項，看哪裡比較緊": "この 2 つを入れると、硬いところがわかります",
 "重測": "測り直す",
 "照這樣調整": "調整する",
 "計時：右腳": "右足を計る",
@@ -21194,7 +21195,10 @@ function openMob(onClose, { result = false } = {}) {
   m.foot.classList.add('foot-2');
   const put = (kids, acts) => { if (stop) stop(); stop = null; setKids(body, ...kids); setKids(m.foot, ...acts); m.foot.classList.toggle('one', acts.length < 2); body.parentNode.scrollTop = 0; };
   const line = (label, hint, ctl) => h('div', { class: 'field me-f' }, h('span', null, label), ctl);
-  const intro = () => { const f = meFields(line); put([h('div', { class: 'me-form' }, f[0], f[5])], [B('btn-line btn-lg', $t('略過'), () => page(0)), B('btn-primary btn-lg', $t('下一步'), () => page(0))]); };   // meFields 的第 1、6 列：人物、出生年
+  /* 性別、出生年（meFields 的第 1、6 列）：兩格都有才比得出來。mark(true) 把沒填的那一格框起來，回傳還缺哪一格 */
+  const both = done => { const f = meFields(line, () => { mark(shown); if (S.settings.person && meAge()) done(); }), rows = [f[0], f[5]]; let shown = false;
+    const mark = on => { shown = on; const miss = [!S.settings.person, !meAge()]; rows.forEach((x, i) => x.classList.toggle('miss', on && miss[i])); return rows[miss.indexOf(true)] || null; }; return { rows, mark }; };
+  const intro = () => { const w = both(() => {}); put([h('div', { class: 'me-form' }, w.rows)], [B('btn-line btn-lg', $t('略過'), () => page(0)), B('btn-primary btn-lg', $t('下一步'), () => { const x = w.mark(true); if (x) x.querySelector('button, input').focus(); else page(0); })]); };
   const next = i => i + 1 < tests.length ? page(i + 1) : finish();
   function page(i) {
     const t = tests[i], ks = mobKeys(t), step = {};
@@ -21236,8 +21240,8 @@ function openMob(onClose, { result = false } = {}) {
     });
     const save = () => { r.on = picks.reduce((s, [i, el]) => el.checked ? s | 1 << i : s, 0); mobPut(r); m.close(); refresh(); };
     /* 沒填性別或出生年：比不出來，也就沒有做法的建議。放在結果上面，兩格都填了就照著重畫（新手測試裡有人前面按「略過」，結果只看到數字） */
-    const f = S.settings.person && meAge() ? null : meFields(line, () => { if (S.settings.person && meAge()) show(r); });
-    put([f ? h('div', { class: 'me-form mb-who' }, h('strong', null, $t('跟同年齡的人比')), f[0], f[5]) : null, h('div', { class: 'mb-res' }, rows)], [B('btn-line btn-lg', $t('重測'), () => { for (const k of MOB_KEYS) v[k] = null; start(); }), picks.length ? B('btn-primary btn-lg', $t('照這樣調整'), save) : B('btn-primary btn-lg', $t('好了'), () => m.close())]);
+    const w = S.settings.person && meAge() ? null : both(() => show(r)); if (w) w.mark(true);
+    put([w ? h('div', { class: 'me-form mb-who' }, h('strong', null, $t('填這兩項，看哪裡比較緊')), w.rows) : null, h('div', { class: 'mb-res' }, rows)], [B('btn-line btn-lg', $t('重測'), () => { for (const k of MOB_KEYS) v[k] = null; start(); }), picks.length ? B('btn-primary btn-lg', $t('照這樣調整'), save) : B('btn-primary btn-lg', $t('好了'), () => m.close())]);
   }
   const start = () => S.settings.person && meAge() ? page(0) : intro();
   if (result && old) show(old); else start();
