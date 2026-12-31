@@ -99,13 +99,13 @@ export function openBucket(dir) {
     if (!dir) return mem.get(key) || null;
     try { return { body: fs.readFileSync(fileOf(key)), ...JSON.parse(fs.readFileSync(fileOf(key) + '.json', 'utf8')) }; } catch (e) { return null; }
   };
-  const meta = (key, o) => ({ key, size: o.body.length, httpEtag: `"${o.etag}"`, etag: o.etag, httpMetadata: { contentType: o.type }, uploaded: new Date(o.at) });
+  const meta = (key, o) => ({ key, size: o.body.length, httpEtag: `"${o.etag}"`, etag: o.etag, httpMetadata: { contentType: o.type }, customMetadata: o.custom || {}, uploaded: new Date(o.at) });
   const keys = () => (dir ? fs.readdirSync(dir).filter(f => !f.endsWith('.json')).map(decodeURIComponent) : [...mem.keys()]).sort();
   return {
     async put(key, value, opts = {}) {
       const body = value == null ? Buffer.alloc(0) : value instanceof ReadableStream ? Buffer.from(await new Response(value).arrayBuffer()) : Buffer.from(value instanceof ArrayBuffer ? new Uint8Array(value) : value);
-      const o = { body, type: (opts.httpMetadata && opts.httpMetadata.contentType) || 'application/octet-stream', etag: String(Date.now()) + body.length, at: Date.now() };
-      if (dir) { fs.writeFileSync(fileOf(key), body); fs.writeFileSync(fileOf(key) + '.json', JSON.stringify({ type: o.type, etag: o.etag, at: o.at })); } else mem.set(key, o);
+      const o = { body, type: (opts.httpMetadata && opts.httpMetadata.contentType) || 'application/octet-stream', etag: String(Date.now()) + body.length, at: Date.now(), custom: opts.customMetadata || {} };
+      if (dir) { fs.writeFileSync(fileOf(key), body); fs.writeFileSync(fileOf(key) + '.json', JSON.stringify({ type: o.type, etag: o.etag, at: o.at, custom: o.custom })); } else mem.set(key, o);
       return meta(key, o);
     },
     async head(key) { const o = load(key); return o ? meta(key, o) : null; },
@@ -115,9 +115,9 @@ export function openBucket(dir) {
       return { ...meta(key, o), range: r || undefined, body: new Response(part).body, arrayBuffer: async () => part.buffer.slice(part.byteOffset, part.byteOffset + part.length) };
     },
     async delete(key) { for (const k of [].concat(key)) { if (dir) { fs.rmSync(fileOf(k), { force: true }); fs.rmSync(fileOf(k) + '.json', { force: true }); } else mem.delete(k); } },
-    async list({ prefix = '', cursor, limit = 1000 } = {}) {
-      const all = keys().filter(k => k.startsWith(prefix)), from = cursor ? Number(cursor) : 0, page = all.slice(from, from + limit);
-      const objects = page.map(k => meta(k, load(k)));
+    async list({ prefix = '', cursor, limit = 1000, delimiter, include = [] } = {}) {   // include 沒寫的那幾種資料不給，跟真的 R2 一樣
+      const all = keys().filter(k => k.startsWith(prefix) && !(delimiter && k.slice(prefix.length).includes(delimiter))), from = cursor ? Number(cursor) : 0, page = all.slice(from, from + limit);
+      const objects = page.map(k => { const o = meta(k, load(k)); for (const x of ['httpMetadata', 'customMetadata']) if (!include.includes(x)) delete o[x]; return o; });
       return { objects, truncated: from + limit < all.length, cursor: from + limit < all.length ? String(from + limit) : undefined, delimitedPrefixes: [] };
     },
   };

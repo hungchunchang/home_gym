@@ -9,11 +9,13 @@
 //   讀：學生本人和傳的教練（照那份文件，規則跟文件一樣）；刪：只有傳的教練（刪自己資料夾裡的那一段，不用看文件）
 // 學生自己錄的影片給教練看（/api/sv/{學生}/{id}）：只有 GET、HEAD；照規則讀得到 users/{學生}/videos/{id} 那份文件（學生本人、那個教室的教練）才拿得到 u/{學生}/{id}。
 //   聲音筆記（mime 是 audio/…）不給；教練不能放、不能刪（空間是學生的）
+//   GET /api/sv/{學生}：列出他有哪些影片。以 R2 上實際有的檔案為準，文件只是補充（哪個動作、哪一次）；檔案在、文件不見了的照樣列出來、照樣拿得到
 // 影片的其他資料（哪個動作、什麼時候錄的、縮圖）是一般的文件 users/{uid}/videos/{id}，跟紀錄一起同步，規則只給本人（rules.mjs）。
 // 上限可以用環境變數改（測試用）：VIDEO_MAX（一段最大，位元組）、VIDEO_CAP（一個帳號全部加起來最大）。
 
 import { err, json } from './util.mjs';
 import { okId } from './rules.mjs';
+import { all } from './db.mjs';
 
 export const VIDEO_MAX = 95 * 1024 * 1024;         // 一段最大 95 MB（Workers 一個請求最多 100 MB）
 export const VIDEO_CAP = 20 * 1024 * 1024 * 1024;  // 一個帳號最多 20 GB
@@ -44,6 +46,11 @@ export function rangeOf(header, size) {
   return { offset: a, length: b - a + 1 };
 }
 
+const ABOUT = ['exerciseId', 'logId', 'recordedAt', 'kind', 'date', 'durationSec', 'source'];
+function aboutOf(text) {
+  if (!text || text.length > 3000) return null;
+  try { const o = JSON.parse(decodeURIComponent(text)), out = {}; for (const k of ABOUT) if ((typeof o[k] === 'string' && o[k].length <= 200) || Number.isFinite(o[k])) out[k] = o[k]; return encodeURIComponent(JSON.stringify(out)); } catch (e) { return null; }
+}
 /** /api/videos/{id}。user 是已經登入的那個人（api.mjs 確認過是網頁的 cookie） */
 export async function videoRoute(request, env, user, id, key = keyOf(user.uid, id)) {   // key：要放在哪裡（教練傳給學生的另外給；空間一律算 user 的）
   const bucket = env && env.VIDEOS;
@@ -60,7 +67,8 @@ export async function videoRoute(request, env, user, id, key = keyOf(user.uid, i
     if (len > max) throw err('too-large', `一段影片最大 ${Math.floor(max / 1048576)} MB，這一段只存在這台裝置。`);
     if (await usedBy(bucket, user.uid, key) + len > cap) throw err('resource-exhausted', '雲端的影片空間滿了。');
     const type = request.headers.get('content-type') || '';
-    await bucket.put(key, request.body, { httpMetadata: { contentType: TYPE.test(type) ? type : 'video/mp4' } });
+    const about = aboutOf(request.headers.get('x-video-about'));   // 哪個動作、哪一次、什麼時候錄的：跟檔案放在一起，文件不見了也知道是哪一段
+    await bucket.put(key, request.body, { httpMetadata: { contentType: TYPE.test(type) ? type : 'video/mp4' }, ...(about ? { customMetadata: { about } } : {}) });
     return json({ ok: true, size: len });
   }
   if (method === 'DELETE') { await bucket.delete(key); return json({ ok: true }); }
@@ -92,11 +100,51 @@ export async function coachVideoRoute(request, env, user, student, id, ask) {
 }
 
 /** /api/sv/{student}/{id}：學生自己錄的影片（教練看）。ask(路徑)：照規則讀那份文件（讀不到、沒有都是 null） */
-export async function studentVideoRoute(request, env, user, student, id, ask) {
+export async function studentVideoRoute(request, env, user, student, id, ask, may) {
   if (!okId(student) || !okId(id)) throw err('invalid-argument', '影片的代號不對。');
   if (request.method !== 'GET' && request.method !== 'HEAD') throw err('not-found', '沒有這個網址。');
   const doc = await ask(`users/${student}/videos/${id}`);
   let meta = null; try { meta = doc && JSON.parse(doc.d); } catch (e) { /* 下面當成沒有 */ }
-  if (!meta || /^audio\//i.test(String(meta.mime || ''))) throw err('not-found', '沒有這段影片。');   // 聲音筆記只給本人
+  const none = () => err('not-found', '沒有這段影片。');
+  if (meta && /^audio\//i.test(String(meta.mime || ''))) throw none();   // 聲音筆記只給本人
+  if (!meta) {   // 文件不見了、檔案還在：看得到這個人的影片的人照樣拿得到（聲音看檔案本身的種類和代號）
+    if (/^voi/.test(id) || !env.VIDEOS || !await may(student)) throw none();
+    const head = await env.VIDEOS.head(keyOf(student, id));
+    if (!head || isAudio(head)) throw none();
+  }
   return videoRoute(request, env, user, id, keyOf(student, id));
+}
+const isAudio = o => /^audio\//i.test(String((o.httpMetadata && o.httpMetadata.contentType) || ''));
+/**
+ * GET /api/sv/{student}：這個人有哪些影片。回傳 { videos: [{ id, size, type, at, about, d }], lost: [{ id, d }] }
+ *   videos：R2 上實際有的檔案；d 是那份文件（不含縮圖，沒有文件是 null），about 是跟檔案放在一起的說明（以前傳的沒有）
+ *   lost：有文件、沒有檔案（還在他的裝置上，或不見了）
+ * 縮圖一張幾十 KB、全部加起來好幾 MB，手機上會等到逾時：不放在這裡，要的時候再一份一份讀文件
+ */
+export async function studentVideoList(env, user, student, may) {
+  if (!okId(student) || !await may(student)) throw err('not-found', '沒有這段影片。');
+  const bucket = env && env.VIDEOS; if (!bucket) throw err('unavailable', '雲端還沒有放影片的地方。');
+  const files = async () => {
+    const out = [], prefix = `u/${student}/`; let cursor;
+    for (let i = 0; i < 1000; i++) {
+      const page = await bucket.list({ prefix, delimiter: '/', cursor, limit: 1000, include: ['httpMetadata', 'customMetadata'] });   // delimiter：他當教練傳給學生的（cv/…）不算
+      out.push(...page.objects);
+      if (!page.truncated) break;
+      cursor = page.cursor;
+    }
+    return out.map(o => ({ o, id: o.key.slice(prefix.length) }));
+  };
+  const [objs, rows, gone] = await Promise.all([files(),
+    all(env.DB, `SELECT id, CASE WHEN json_valid(json_extract(data, '$.d')) THEN json_remove(json_extract(data, '$.d'), '$.thumb') END AS d FROM docs WHERE parent = ?1`, `users/${student}/videos`),
+    all(env.DB, `SELECT json_extract(data, '$.id') AS id FROM docs WHERE parent = ?1 AND json_extract(data, '$.st') = 'videos'`, `users/${student}/owngone`)]);
+  const docs = new Map(), drop = new Set(gone.map(r => r.id));   // drop：他刪掉的
+  for (const r of rows) { try { const d = JSON.parse(r.d); if (d && d.id != null) docs.set(String(d.id), d); } catch (e) { /* 壞掉的那一份跳過 */ } }
+  const voice = d => /^audio\//i.test(String((d && d.mime) || '')), videos = [], have = new Set();
+  for (const { o, id } of objs) {
+    const d = docs.get(id) || null; have.add(id);
+    if (voice(d) || isAudio(o) || (!d && (/^voi/.test(id) || drop.has(id)))) continue;   // 聲音筆記只給本人
+    let about = null; try { about = JSON.parse(decodeURIComponent(o.customMetadata.about)); } catch (e) { /* 以前傳的沒有 */ }
+    videos.push({ id, size: o.size, type: (o.httpMetadata && o.httpMetadata.contentType) || 'video/mp4', at: new Date(o.uploaded).getTime(), about, d });
+  }
+  return json({ videos, lost: [...docs].filter(([id, d]) => !have.has(id) && !voice(d)).map(([id, d]) => ({ id, d })) });
 }

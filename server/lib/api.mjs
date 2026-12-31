@@ -4,7 +4,7 @@
 import { authenticate, openSession, closeSession, createToken, listTokens, deleteToken, SESSION_COOKIE } from './auth.mjs';
 import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
-import { videoRoute, coachVideoRoute, studentVideoRoute } from './videos.mjs';
+import { videoRoute, coachVideoRoute, studentVideoRoute, studentVideoList } from './videos.mjs';
 import { stravaRoute } from './strava.mjs';
 import { stepsRoute } from './steps.mjs';
 import { remindRoute } from './remind.mjs';
@@ -65,10 +65,13 @@ async function dispatch(request, env, url, ctx) {
     }
     if (path.startsWith('/api/coachv/') || path.startsWith('/api/sv/')) {   // 教練傳給學生的影片：/api/coachv/{學生}/{id}；學生自己錄的（教練看）：/api/sv/{學生}/{id}（見 videos.mjs）
       const sv = path.startsWith('/api/sv/'), p = path.slice(sv ? '/api/sv/'.length : '/api/coachv/'.length).split('/');
-      if (p.length !== 2) throw notFound();
-      let student, id; try { student = decodeURIComponent(p[0]); id = decodeURIComponent(p[1]); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
+      /* 看得到這個人的影片嗎（本人、那個教室的教練）：問一份不存在的，照規則不行的話會說沒有權限 */
+      const may = async who => { try { await read(env, user, [{ get: `users/${who}/videos/none` }]); return true; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return false; throw e; } };
+      if (p.length !== 2 && !(sv && p.length === 1 && method === 'GET')) throw notFound();
+      let student, id; try { student = decodeURIComponent(p[0]); id = decodeURIComponent(p[1] || ''); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
       const ask = async docPath => { try { const [r] = await read(env, user, [{ get: docPath }]); return r ? JSON.parse(r.raw) : null; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return null; throw e; } };
-      return (sv ? studentVideoRoute : coachVideoRoute)(request, env, user, student, id, ask);
+      if (p.length === 1) return studentVideoList(env, user, student, may);
+      return (sv ? studentVideoRoute : coachVideoRoute)(request, env, user, student, id, ask, may);
     }
     let id; try { id = decodeURIComponent(path.slice('/api/videos/'.length)); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
     return videoRoute(request, env, user, id);
