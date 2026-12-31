@@ -1,5 +1,6 @@
 // 首頁（介紹頁，#/welcome；還沒登入的人打開網站先看到的也是它）：上面只有名稱和登入，沒有導航、沒有上一頁、寬螢幕也不是左側欄；
 // 名稱、一句話、風險提醒、六個功能（圖和字左右交錯；手機上圖在上、字在下，不包卡片、用細線分段），最下面「想開始用了嗎？」和兩顆按鈕，再下面是頁尾。
+// 已經在用的人（登入了，或這台裝置按過「先試試看」）：最上面多一格回訓練計劃的路；練到一半的話，那一格是「有一次訓練還沒做完」。
 // 接本機的後端（server/dev.mjs；資料庫是這一次新開的暫存檔）。帳號和資料都是假的；瀏覽器是靜音的。
 const path = require('path'), fs = require('fs'); const { open } = require('./lib/cdp.js'); const { backend, HELP: HELP0 } = require('./lib/env.js');
 const { prepare, outDir } = require('./lib/site.js'); const { SITE_DIR, DEPLOY_DIR } = prepare(); const OUT = outDir('cf_landing');
@@ -26,7 +27,7 @@ const HELP = () => {
       bar: [...tb.querySelectorAll('a, button')].filter(shown).map(e => e.textContent.trim()), tabsOn: all('#tabs .tab.on').length, tabs: shown(q('#tabs')), back: all('.back-link').some(shown), side: shown(q('#acctbar')),
       top: r(tb), pos: getComputedStyle(tb).position, brandR: r(q('.brand')), chip: shown(slot) ? { r: r(slot.querySelector('.acct')), text: slot.querySelector('.acct').textContent.trim(), icon: shown(slot.querySelector('.acct .ic')) } : null,
       h1: (q('.land h1') || {}).textContent, line: (q('.land .lline') || {}).textContent,
-      order: m ? [...m.children].map(e => ['lhero', 'wb', 'lsecs', 'lcta', 'lfoot'].find(c => e.classList.contains(c)) || e.className).join('|') : '',
+      order: m ? [...m.children].map(e => ['lhero', 'wb', 'lsecs', 'lgo', 'banner', 'lcta', 'lfoot'].find(c => e.classList.contains(c)) || e.className).join('|') : '',
       wb: q('.land .wb') ? { open: q('.land .wb').classList.contains('open'), li: all('.land .wb-more li').length, h3: (q('.land .wb-check h3') || {}).textContent, what: shown(q('.land .wb-check h3 + p')) ? q('.land .wb-check h3 + p').textContent : null,
         res: shown(q('.land .wb-check .res')) ? q('.land .wb-check .res').textContent : null, btn: (q('.land .wb-check .btn') || {}).textContent, stat: q('.land .wb-stat').textContent, border: getComputedStyle(q('.land .wb')).borderTopWidth, r: r(q('.land .wb')) } : null,
       secs: secs.map(s => { const v = s.querySelector('video'), src = v && v.querySelector('source'), pl = s.querySelector('.fplay'), t = s.querySelector('.ltext'), md = s.querySelector('.lmedia'), num = s.querySelector('.lnum'), cs = getComputedStyle(s);
@@ -34,8 +35,9 @@ const HELP = () => {
           link: [...s.querySelectorAll('.flinks a')].map(a => a.textContent + '→' + a.getAttribute('href')).join('|'),
           v: v ? { poster: v.getAttribute('poster'), src: src && src.getAttribute('src'), pre: v.getAttribute('preload'), muted: v.muted && v.hasAttribute('muted'), inline: v.hasAttribute('playsinline'), auto: v.autoplay, controls: v.controls, play: pl && pl.getAttribute('aria-label') } : null,
           icon: !!s.querySelector('.lmedia.noclip svg'), text: r(t), media: r(md), num: r(num), bg: cs.backgroundColor, bTop: cs.borderTopWidth, bLeft: cs.borderLeftWidth }; }),
-      cta: q('.lcta') ? { h2: q('.lcta h2').textContent, p: (q('.lcta p') || {}).textContent, btns: all('.lcta-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), btnR: all('.lcta-acts .btn').map(r),
-        note: q('.lcta .sign-note') ? q('.lcta .sign-note').textContent : null, links: all('.lcta .sign-note a').map(a => [a.textContent, a.getAttribute('href'), a.target].join(',')).join('|'), r: r(q('.lcta')) } : null,
+      go: all('.land > .lgo, .land > .banner').map(e => [(e.querySelector('h2, strong') || {}).textContent, ...[...e.querySelectorAll('.btn')].map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : ''))].join('|')).join(' / '),
+      cta: q('.lcta:not(.lgo)') ? { h2: q('.lcta:not(.lgo) h2').textContent, p: (q('.lcta:not(.lgo) p') || {}).textContent, btns: all('.lcta-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), btnR: all('.lcta-acts .btn').map(r),
+        note: q('.lcta .sign-note') ? q('.lcta .sign-note').textContent : null, links: all('.lcta .sign-note a').map(a => [a.textContent, a.getAttribute('href'), a.target].join(',')).join('|'), r: r(q('.lcta:not(.lgo)')) } : null,
       foot: all('.lfoot a').map(a => [a.textContent, a.getAttribute('href'), a.target].join(',')).join('|'),
       w: innerWidth, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, docH: document.documentElement.scrollHeight, main: r(q('#main')),
       out: all('#main *').filter(e => shown(e) && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5)).length,
@@ -62,7 +64,7 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   check('L2 the bar at the top holds only the name and "登入" (with its icon): no tabs, no back button, no sidebar, no second account button; the name is marked as the current page and leads to #/welcome',
     eq(a.bar, [NAME, '登入']) && !a.tabs && !a.back && !a.side && a.tabsOn === 0 && a.chip && a.chip.text === '登入' && a.chip.icon && a.brand === NAME && a.brandHref === '#/welcome' && a.brandCur === 'page', a);
   check('L3 from the top: the name as the heading and one sentence, the risk notice (folded, four sentences inside), the six features, "想開始用了嗎？", the footer',
-    a.h1 === NAME && a.line === '幫自己、家人或學生排課表，照著做，每次做了什麼都記下來。' && a.order === 'lhero|wb|lsecs|lcta|lfoot' && !a.wb.open && a.wb.li === 4 && a.wb.h3 === '開始之前，先做自我檢查' &&
+    a.h1 === NAME && a.line === undefined && a.order === 'lhero|wb|lsecs|lcta|lfoot' && a.go === '' && !a.wb.open && a.wb.li === 4 && a.wb.h3 === '開始之前，先做自我檢查' &&
     a.wb.btn === '做自我檢查', { order: a.order, wb: a.wb });
   check('L4 the six features in order, numbered 1–6, each a section named by its heading with one sentence and "在說明裡看" (to #/about), every other one flipped',
     eq(a.secs.map(s => [s.k, s.n, s.h, s.labelled === s.h, s.flip, s.link]), FEATS.map(([k, h], i) => [k, String(i + 1), h, true, i % 2 === 1, '在說明裡看→#/about'])) && a.secs.every(s => s.p.length > 10), a.secs.map(s => [s.k, s.n, s.h, s.flip, s.link]));
@@ -114,23 +116,36 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
 
   // ---------- 先試試看：首頁換成訓練計劃，這台裝置記住；名稱還是到介紹頁 ----------
   r = await L.ev(async () => { await __to('#/'); await __t.click('先試試看'); await __t.until(() => document.querySelector('#main .home')); await __t.until(() => __t.find('之後再說')); const tw = tour && tour.step; __t.find('之後再說').click(); await __t.frames(2); const a1 = __land(); await __to('#/welcome'); const a2 = __land(); await __to('#/'); const a3 = __land();
-    return { tw, a1: [a1.view, a1.hash, a1.body, a1.tabs, a1.skip], kv: await DB.get('kv', 'aboutSkip'), a2: [a2.view, a2.body, a2.cta && a2.cta.btns], a3: [a3.view, a3.body] }; });
-  check('L17 "先試試看" goes to the training page with the nav (the device remembers it) and starts the tutorial (its welcome); the name still opens the landing page (still offering to sign in), and the home address stays the training page',
-    r.tw === 'welcome' && eq(r.a1, ['home', '#/', false, true, true]) && r.kv === true && eq(r.a2, ['landing', true, '用 Google 帳號登入|先試試看']) && eq(r.a3, ['home', false]), r);
+    return { tw, a1: [a1.view, a1.hash, a1.body, a1.tabs, a1.skip], kv: await DB.get('kv', 'aboutSkip'), a2: [a2.view, a2.body, a2.cta && a2.cta.btns, a2.go], a3: [a3.view, a3.body] }; });
+  check('L17 "先試試看" goes to the training page with the nav (the device remembers it) and starts the tutorial (its welcome); the name still opens the landing page (still offering to sign in at the bottom, now with the way back to the training page right under the heading), and the home address stays the training page',
+    r.tw === 'welcome' && eq(r.a1, ['home', '#/', false, true, true]) && r.kv === true && eq(r.a2, ['landing', true, '用 Google 帳號登入|先試試看', '今天要練什麼？|看訓練計劃→#/']) && eq(r.a3, ['home', false]), r);
   await L.reload(''); await help(L); f = await L.ev(() => ({ ...window.__first }));
   check('L18 opening the site again on that device: the training page, the landing page is never painted', eq(f.views, ['home']), f);
 
   // =====================================================================
-  // 二、登入之後：名稱還是到介紹頁；最下面不是登入的按鈕，是回到訓練計劃
+  // 二、登入之後：名稱還是到介紹頁；沒有登入的按鈕，最上面（名稱下面）是回到訓練計劃，練到一半的話直接接著練
   // =====================================================================
   await L.ev(() => __signIn('g-lin', 'lin@example.com', '小林'));
-  r = await L.ev(async () => { await __to('#/welcome'); await __t.quiet(); const x = __land(); return { view: x.view, body: x.body, bar: x.bar, chip: x.chip && x.chip.text, cta: x.cta, state: x.state, tabs: x.tabs, back: x.back }; });
-  check('L19 signed in, the name opens the same landing page: still no nav, the account button shows the name; at the bottom "今天要練什麼？" with one button to the training page instead of the sign-in buttons',
-    r.view === 'landing' && r.body && r.state === 'in' && eq(r.bar, [NAME, '小林']) && !r.tabs && !r.back && r.cta && r.cta.h2 === '今天要練什麼？' && r.cta.btns === '看訓練計劃→#/' && r.cta.note === null, r);
+  r = await L.ev(async () => { await __to('#/welcome'); await __t.quiet(); const x = __land(); return { view: x.view, body: x.body, bar: x.bar, chip: x.chip && x.chip.text, go: x.go, cta: x.cta, order: x.order, state: x.state, tabs: x.tabs, back: x.back }; });
+  check('L19 signed in, the name opens the same landing page: still no nav, the account button shows the name; right under the heading "今天要練什麼？" with one button to the training page, and no sign-in box at the bottom',
+    r.view === 'landing' && r.body && r.state === 'in' && eq(r.bar, [NAME, '小林']) && !r.tabs && !r.back && r.go === '今天要練什麼？|看訓練計劃→#/' && r.cta === null && r.order === 'lhero|lgo|wb|lsecs|lfoot', r);
   for (const w of [1728, 390]) { await L.size(w, w > 600 ? 1000 : 844); await steady(L, w); await L.ev(() => window.scrollTo(0, 0)); await full(L, path.join(OUT, `landing-in-${w}.png`)); }
   await L.size(1728, 1000);
   r = await L.ev(async () => { await __t.click('看訓練計劃'); await __t.until(() => document.querySelector('#main .home')); await __t.frames(2); const x = __land(); return [x.view, x.hash, x.body, x.tabs]; });
   check('L20 "看訓練計劃" goes to the training page with the nav back', eq(r, ['home', '#/', false, true]), r);
+  /* 練到一半按了名稱：最上面是還沒做完的那一次（跟訓練計劃上的同一條），可以接著練，也可以直接收掉。以前這裡沒有路回去 */
+  r = await L.ev(async () => { const plan = await commitPlanImport(validatePlan(textPlan('居家下肢\n深蹲 3x8\n伏地挺身 3x8').raw)); startSession(plan, plan.sessions[0]); await __t.until(() => /^#\/train\//.test(location.hash) && document.querySelector('#main .big-btn')); const id = location.hash.slice(8);
+    await __to('#/'); const home = document.querySelector('.home > .banner'); const h0 = home && home.textContent; await __to('#/welcome'); const a = __land(), b = document.querySelector('.land > .banner'), same = b && b.textContent === h0;
+    window.scrollTo(0, 900); await __t.frames(2); const y0 = scrollY; [...document.querySelectorAll('.brand')].find(e => e.getClientRects().length).click(); await __t.frames(2); const y1 = scrollY;
+    await __t.click('繼續訓練'); await __t.until(() => document.querySelector('#main .big-btn')); const on = location.hash;
+    await __to('#/welcome'); await __t.click('不做了，直接結束'); await __t.until(() => document.querySelector('.land > .lgo')); const z = __land(); return { id, go: a.go, order: a.order, same, y: [y0 > 100, y1], on, left: [...S.logs.values()].filter(l => l.status === 'active').length, hash: z.hash, after: z.go }; });
+  check('L20b with a workout left half-way, the same notice as on the training page is right under the heading: "繼續訓練" goes straight back to it; "不做了，直接結束" ends it (nothing done: the empty record goes away): the notice says so in the same place, with "復原", and the way to the training page comes under it',
+    r.go === '有一次訓練還沒做完|不做了，直接結束|繼續訓練→#/train/' + r.id && r.order === 'lhero|banner|wb|lsecs|lfoot' && r.same && r.on === '#/train/' + r.id && r.left === 0 && r.hash === '#/welcome' && r.after === '已取消這次訓練|復原 / 今天要練什麼？|看訓練計劃→#/', r);
+  check('L20c pressing the name while already on the landing page goes back to its top', eq(r.y, [true, 0]), r.y);
+  r = await L.ev(async () => { const plan = [...S.plans.values()].pop(); startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('#main .big-btn')); const id = location.hash.slice(8); await __to('#/welcome'); document.querySelectorAll('#toast-root > *').forEach(t => t.remove());
+    await __t.click('不做了，直接結束'); await __t.until(() => document.querySelector('.land > .lgo')); const g = document.querySelector('.land > .ban-gone'), text = g && g.textContent; g.querySelector('.btn').click(); await __t.until(() => document.querySelector('.land > .banner:not(.ban-gone)')); const back = [location.hash, S.logs.has(id) && S.logs.get(id).status, __land().go];
+    document.querySelector('.land > .banner .btn-line').click(); await __t.until(() => document.querySelector('.land > .lgo')); return { id, text, back, left: S.logs.has(id) }; });
+  check('L20d ended by mistake: the notice itself turns into "已取消這次訓練｜復原", and "復原" brings the workout and its notice back on the same page', r.text === '已取消這次訓練復原' && eq(r.back, ['#/welcome', 'active', '有一次訓練還沒做完|不做了，直接結束|繼續訓練→#/train/' + r.id]) && r.left === false, r);
   r = await L.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __to('#/welcome'); await __t.quiet(); const x = __land(); return { state: x.state, cta: x.cta && x.cta.btns, chip: x.chip && x.chip.text }; });
   check('L21 signing out while on it brings the sign-in buttons back at the bottom', r.state === 'out' && r.cta === '用 Google 帳號登入|先試試看' && r.chip === '登入', r);
 
@@ -143,10 +158,17 @@ const steady = (p, w) => p.ev(async w => { const fr = () => new Promise(r => req
   const posters = await F.ev(() => Promise.all([...document.querySelectorAll('.lmedia video')].map(v => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = v.poster; }))));
   check('L22 the file opened directly: the home page is the training page as before; the name opens the landing page with the four features that work there (no family and classes, no AI connector), the posters load from the 示範 folder, no sign-in, the footer only links 說明',
     eq(f.views, ['home']) && r.home === 'home' && r.view === 'landing' && r.ok === false && eq(r.secs.map(s => s.k), ['plans', 'train', 'records', 'import']) && eq(r.secs.map(s => s.n), ['1', '2', '3', '4']) && posters.length === 3 && posters.every(x => x > 0) &&
-    eq(r.bar, [NAME]) && r.cta && r.cta.btns === '看訓練計劃→#/' && r.foot === '說明,#/about,', { f, home: r.home, view: r.view, secs: r.secs.map(s => s.k), posters, bar: r.bar, cta: r.cta, foot: r.foot });
+    eq(r.bar, [NAME]) && r.go === '今天要練什麼？|看訓練計劃→#/' && r.cta === null && r.foot === '說明,#/about,', { f, home: r.home, view: r.view, secs: r.secs.map(s => s.k), posters, bar: r.bar, go: r.go, cta: r.cta, foot: r.foot });
   const fo = []; for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await F.size(w, hh); await steady(F, w); fo.push(await F.ev(() => [__land().over, __land().out])); }
   check('L23 …no sideways scrolling at the three widths', fo.every(x => x[0] === 0 && x[1] === 0), fo);
   await F.close();
+  /* 平板和小筆電的寬度：風險提醒那句話以前被擠成一個字一行（說明頁 900 寬的日文高 1,990 點） */
+  const nar = await Promise.all(['zh', 'en', 'ja'].map(async lang => { const G = await open(path.join(SITE_DIR, '運動筆記.html') + '?lang=' + lang, 'landingG' + lang), out = [];
+    for (const hash of ['#/welcome', '#/about']) { await G.ev(async h => { location.hash = h; await new Promise(r => setTimeout(r, 300)); }, hash);
+      for (const w of [701, 768, 900, 1000, 1024, 1280]) { await G.size(w, 900); await steady(G, w); out.push([hash, w, ...(await G.ev(() => { const b = document.querySelector('.wb').getBoundingClientRect(), s = document.querySelector('.wb-short').getBoundingClientRect(), t = [...document.querySelectorAll('.btabs .rtab')].filter(e => { const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(), y = e.getBoundingClientRect(); return x.left < y.left - .5 || x.right > y.right + .5; }).length;
+        return [Math.round(b.height), Math.round(s.width), t, document.documentElement.scrollWidth - innerWidth]; }))]); } }
+    await G.close(); return { lang, bad: out.filter(x => x[2] > 230 || x[3] < 260 || x[4] || x[5] > 0), out }; }));
+  check('L24 zh, en, ja between 701 and 1280 wide (landing page and "說明"): the sentence of the risk notice keeps at least 260px, the notice stays under 230px high, no tab label sticks out of its button', nar.every(x => !x.bad.length), nar.map(x => [x.lang, x.bad]));
 
   const errs = L.errs.filter(e => !/404|403|401|Failed to load resource|permission-denied|unauthenticated/.test(e));
   check('Z no script errors', errs.length === 0, errs);

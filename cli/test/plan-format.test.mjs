@@ -20,6 +20,7 @@ const SPEC = {
   fmtNum: { at: 'const fmtNum = n => { ', lines: 1 },   // 「最佳」那一段（bests.mjs 的副本）也有一個 fmtNum，這裡要的是網頁本身的那一個
   week: { at: 'const mondayOf = ', lines: 2 },              // mondayOf、addDays
   text: { at: 'const str = ', lines: 3 },                   // str、strList、intOf
+  plainHow: { at: 'function plainHow(', until: '\n}' },      // 說明、要點裡某一次訓練的成績不收
   ytLink: { at: 'const clockSec = ', until: '\n}' },          // clockSec、ytWatch、ytParse（YouTube 的網址）
   rxText: { at: 'function rxText(', until: '\n}' },
   setsText: { at: 'function setsText(', until: '\n}' },
@@ -33,6 +34,7 @@ const SPEC = {
   validatePlan: { at: 'function validatePlan(', until: '\n}' },
   commitPlanImport: { at: 'async function commitPlanImport(', until: '\n}', sync: true },
   planToJson: { at: 'function planToJson(', until: '\n}' },
+  planMark: { at: 'const asgHash = ', lines: 5 },             // asgHash、planMark（一份課表內容的記號，指派的時候跟著送）
   estMinutes: { at: 'function estMinutes(', until: '\n}' },   // 一次訓練大約幾分鐘（planGaps 用）
   planGaps: { at: 'function planGaps(', until: '\n}' },       // 一份課表還缺什麼（M15）
   days: { at: 'const DAY_KEYS = ', lines: 4 },              // DAY_KEYS、isYmd、dayKeyOf、sessOf
@@ -71,7 +73,7 @@ if (process.env.UPDATE_PAGE_BLOCKS === '1' && hasPage) {
   if (updated.length) { writeFileSync(MOD, src); console.log('已經照網頁更新：' + updated.join('、')); }
 }
 const PF = await import(pathToFileURL(MOD).href + (updated.length ? '?t=' + Date.now() : ''));
-const { SCHEMA, PROMPT_HEAD, extractJson, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } = PF;
+const { SCHEMA, PROMPT_HEAD, extractJson, plainHow, validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJson, logText, promptText } = PF;
 /* 抄過來的每一段的原文（名稱 → 原文）：直接讀 plan-format.mjs 這個檔案，照標記切出來（那個檔案自己不讀檔，才能放到沒有檔案系統的環境） */
 const PAGE_BLOCKS = (() => {
   const out = {};
@@ -441,4 +443,32 @@ test('課表 JSON：youtube（示範影片）和 followAs（跟著影片做）�
   const have = [{ id: 'sit', name: '坐站', bodyParts: [], description: '', cues: [], equipment: '', primaryVideoId: null, yt: { id: 'OldOldOld12' } }];
   assert.deepEqual(planWrites(validatePlan(raw, have), { exercises: have, now: NOW }).exercisesChanged.filter(e => e.id === 'sit'), []);
   assert.deepEqual(planWrites(validatePlan(raw, have), { exercises: have, now: NOW, overwriteDefs: true }).exercisesChanged.find(e => e.id === 'sit').yt.id, 'AbCdEfGhIjK');
+});
+
+/* ---------- 說明裡不收某一次訓練的成績 ---------- */
+test('plainHow：說明只留怎麼做；括號裡的組數重量拿掉括號，整句在講成績的拿掉那一句；平常的說明（幾公斤的重物、停幾秒、幾度）不動', () => {
+  assert.deepEqual(plainHow('採用寬站距相撲站姿，保持背部平直。下蹲握緊槓鈴後拉起至站直。此筆紀錄為 easy max 190 kg。'), { text: '採用寬站距相撲站姿，保持背部平直。下蹲握緊槓鈴後拉起至站直。', cut: ['此筆紀錄為 easy max 190 kg。'] });
+  assert.deepEqual(plainHow('仰躺於地面進行地板臥推（5x5，55 kg），大臂觸地停頓後推起。'), { text: '仰躺於地面進行地板臥推，大臂觸地停頓後推起。', cut: ['（5x5，55 kg）'] });
+  assert.equal(plainHow('單手進行肩推訓練（3x10，10/12/16 kg），核心收緊。').text, '單手進行肩推訓練，核心收緊。');
+  assert.equal(plainHow('進行地板臥推 easy max（60 kg）與頸前借力推（8x3，50 kg）。').text, '');
+  assert.equal(plainHow('仰臥拉舉。此筆紀錄為總量 50 下，未填入重量。').text, '仰臥拉舉。');
+  assert.equal(plainHow('Stand tall. This record was an easy max of 190 kg.').text, 'Stand tall.');
+  for (const t of ['雙腳與肩同寬，雙手在胸前抱著 5 公斤重物。用臀部與腿部力量站起，再平穩慢速坐回椅面。', '往斜前上方推出去（像地雷管肩推的方向），手不超過頭頂。', '每個部位停留約 30–45 秒並保持自然呼吸。',
+    '以約 75–85 RPM 的舒適節奏踩踏 10 分鐘。', '背部打直微前傾約 30 度。', '坐下時花約 3 秒慢速控制', '下背貼穩地面，吸氣 4 秒、吐氣 6 秒', '']) assert.deepEqual(plainHow(t), { text: t, cut: [] }, t);
+});
+test('validatePlan：動作的說明、要點裡某一次訓練的成績不存進去，提醒裡說拿掉了什麼；其他照常', () => {
+  const raw = { schema: 'workout-plan/v1', title: '舊紀錄', weekOf: '2026-12-07', exercises: [
+    { id: 'sumo-deadlift', name: '相撲硬舉', description: '寬站距握住槓鈴，拉起至站直。此筆紀錄為 easy max 190 kg。', cues: ['膝蓋順著腳尖打開', '這次 5x5 130'] },
+    { id: 'chair-stand', name: '負重椅上坐站', description: '雙手在胸前抱著 5 公斤重物，站起再慢慢坐回。', cues: ['坐下時花約 3 秒'] }],
+    sessions: [{ title: '一', items: [{ exerciseId: 'sumo-deadlift', sets: 3, reps: 5 }, { exerciseId: 'chair-stand', sets: 3, reps: 8 }] }] };
+  const v = validatePlan(raw, new Map());
+  assert.deepEqual(v.errors, []);
+  const w = planWrites(v, { exercises: new Map(), plans: [], now: new Date('2026-12-07T00:00:00Z') }), by = Object.fromEntries(w.exercisesNew.map(e => [e.id, e]));
+  assert.equal(by['sumo-deadlift'].description, '寬站距握住槓鈴，拉起至站直。');
+  assert.deepEqual(by['sumo-deadlift'].cues, ['膝蓋順著腳尖打開']);
+  assert.equal(by['chair-stand'].description, '雙手在胸前抱著 5 公斤重物，站起再慢慢坐回。');
+  assert.deepEqual(by['chair-stand'].cues, ['坐下時花約 3 秒']);
+  const hit = v.warnings.filter(x => /的說明只寫怎麼做/.test(x));
+  assert.equal(hit.length, 1);
+  assert.ok(hit[0].includes('相撲硬舉') && hit[0].includes('此筆紀錄為 easy max 190 kg。') && hit[0].includes('這次 5x5 130'), hit[0]);
 });

@@ -1,0 +1,84 @@
+{
+ "id": "good-morning",
+ "order": 24,
+ "zh": "早安式",
+ "en": "Good morning",
+ "keys": [
+  "ex_efc771fbf7"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "hip",
+   "zh": "最低點・髖",
+   "at": "low",
+   "unit": "deg",
+   "max": 110,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "vigotsky2015",
+     "says": "各種重量髖都彎約 75°，也就是夾角約 105°"
+    },
+    {
+     "src": "schellenberg2013",
+     "says": "髖最多彎 75°（±9°）"
+    }
+   ]
+  },
+  {
+   "id": "knee",
+   "zh": "最低點・膝蓋",
+   "at": "low",
+   "unit": "deg",
+   "min": 150,
+   "use": "show",
+   "basis": "measured",
+   "refs": [
+    {
+     "src": "vigotsky2015",
+     "says": "膝蓋彎 17°（輕）到 25°（重），也就是夾角 163–155°"
+    },
+    {
+     "src": "schellenberg2013",
+     "says": "膝蓋幾乎不彎，最多約 5°"
+    }
+   ]
+  },
+  {
+   "id": "hipTop",
+   "zh": "站直・髖",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "definition",
+   "refs": [],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  }
+ ],
+ "teach": [
+  {
+   "zh": "重量越重膝蓋會彎越多，這是正常的。",
+   "refs": [
+    {
+     "src": "vigotsky2015",
+     "says": "從 50% 加到 90% 最大重量，膝蓋從彎 17° 變成 25°，髖的角度沒變"
+    }
+   ]
+  },
+  {
+   "zh": "和硬舉不同，膝蓋幾乎不出力，全靠髖和背。",
+   "refs": [
+    {
+     "src": "schellenberg2013",
+     "says": "早安式的膝蓋幾乎打直、沒有彎曲力矩；硬舉膝蓋彎到約 108°"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "Vigotsky 2015 量到下背彎了 25–28°，但沒有研究說幾度以內才算好。"
+ ]
+}

@@ -558,3 +558,21 @@ test('set_exercise_names：自動算在一起的按 not_same 標成分開算；�
   r = await A.exerciseAlias(s2, { exercise: 'squat', sameAs: 'bs' });
   assert.deepEqual(r.exercise.sameAs, { id: 'bs', name: '背蹲舉' });
 });
+
+test('exerciseGuide：也可以改說明和器材（clear 是變成空的）；說明、要點裡有某一次訓練的成績就不收，什麼都不寫', async () => {
+  const s = fakeSession({ exercises: LIB() });
+  let r = await A.exerciseGuide(s, { exercise: 'squat', description: ' 雙腳與肩同寬，\n往下坐再站起來。 ', equipment: '槓鈴、深蹲架' });
+  assert.equal(r.changed, true);
+  assert.equal(r.exercise.description, '雙腳與肩同寬， 往下坐再站起來。');
+  assert.equal(r.exercise.equipment, '槓鈴、深蹲架');
+  const n = s.commits.length;
+  for (const bad of [{ description: '往下坐再站起來。此筆紀錄為 easy max 190 kg。' }, { description: '進行深蹲（5x5，80 kg）。' }, { cues: ['背打直', '上次 3RM 120'] }])
+    await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', ...bad }), e => e.code === 'invalid' && /只寫怎麼做/.test(e.message));
+  assert.equal(s.commits.length, n);
+  await assert.rejects(A.exerciseGuide(s, { exercise: 'squat', description: 'x'.repeat(601) }), e => e.code === 'invalid');
+  r = await A.exerciseGuide(s, { exercise: 'squat', clear: ['description', 'equipment'] });
+  assert.equal(r.changed, true);
+  assert.ok(!('description' in r.exercise) && !('equipment' in r.exercise));
+  const last = s.commits[s.commits.length - 1][0].data;
+  assert.equal(last.description === '' || (last.d && JSON.parse(last.d).description === ''), true);
+});

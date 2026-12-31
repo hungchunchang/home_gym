@@ -42,8 +42,8 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   if (!port) throw new Error('Chrome 沒有開起來（' + chrome() + '）');
   const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page');
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
-  let seq = 0; const pend = new Map(); const errs = [];
-  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.text + ' ' + ((d.params.exceptionDetails.exception || {}).description || '').slice(0, 300)); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push('console.error: ' + d.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300)); };
+  let seq = 0; const pend = new Map(); const errs = [], subs = new Map();
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.text + ' ' + ((d.params.exceptionDetails.exception || {}).description || '').slice(0, 300)); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push('console.error: ' + d.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300)); else if (subs.has(d.method)) subs.get(d.method)(d.params); };
   const send = (method, params = {}) => new Promise(res => { const id = ++seq; pend.set(id, res); ws.send(JSON.stringify({ id, method, params })); });
   const ev = async (fn, ...a) => { const r = (await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(a)})`, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text); return r.result.value; };
   // 網頁靜下來就往下（最多等 cap 毫秒，跟以前固定等的一樣久）；網頁裡沒有 __idle（例如換到別的網站）就等滿。
@@ -74,12 +74,14 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
       until: async (fn, ms = 4000, step = 40) => { const t0 = Date.now(); let v; for (;;) { try { v = await fn(); } catch (e) { v = undefined; } if (v || Date.now() - t0 >= ms) return v; await sl(step); } },
       // 等畫面畫完兩次（DOM 改完、版面算好），比固定等 300 毫秒快很多
       frames: (n = 2) => new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(n); }),
-      find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => b.textContent.trim() === text),
+      find: (text, root) => [...(root || document).querySelectorAll('button, a')].filter(b => b.offsetParent !== null || b.getClientRects().length).find(b => text instanceof RegExp ? text.test(b.textContent.trim()) : b.textContent.trim() === text),
       // 按下去之後：等網頁做完這一下引起的事（網路、資料庫、短的計時器、畫面變動、動畫），最多 300 毫秒
       click: async (text, root) => { const b = window.__t.find(text, root); if (!b) throw new Error('找不到按鈕：' + text); const t0 = performance.now(); b.click(); await idle(300, t0); },
       modal: () => { const all = document.querySelectorAll('#modal-root .modal'); return all[all.length - 1] || null; },
       // 換頁：等 hashchange 真的發生（網址沒變就不會發生），再等網頁靜下來，全部最多 ms 毫秒（沒給就是 350）
       go: async (hash, ms = 350) => { const t0 = performance.now(); const changed = new Promise(r => { addEventListener('hashchange', () => r(), { once: true }); sl(ms).then(r); }); const before = location.href; location.hash = hash; if (location.href !== before) await changed; await idle(ms, t0); },
+      // 設定頁的某一格：到設定頁，那一格收著的話按它的名稱打開（SET_ROWS 的代號：acct、ai、rec、backup…）
+      sec: async (key, ms = 350) => { if (location.hash !== '#/settings') await window.__t.go('#/settings', ms); const b = document.querySelector(`#main [data-set="${key}"] .set-h`); if (!b) throw new Error('設定頁沒有這一格：' + key); if (b.getAttribute('aria-expanded') !== 'true') { const t0 = performance.now(); b.click(); await idle(ms, t0); } },
       // 等網頁靜下來（最多 ms 毫秒）：取代「做了什麼之後固定等一下」
       idle: (ms = 300, quiet) => idle(ms, performance.now(), quiet),
       // 按了會連到後端的東西之後用：等網頁靜下來（網路和回應內容、本機資料庫、1.5 秒以內的計時器（撞到別人同時在改、0.25 秒後重送也算）、畫面變動），
@@ -97,6 +99,7 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   // 關完等 Chrome 真的結束了（最多 1 秒，還沒結束就砍掉），再刪掉暫時的設定檔
   const close = async () => { try { await Promise.race([send('Browser.close'), exited, sleep(3000)]); } catch (e) {} try { ws.close(); } catch (e) {} await Promise.race([exited, sleep(1000)]); try { proc.kill(); } catch (e) {} await Promise.race([exited, sleep(1000)]); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
   // inject：整頁換到別的地方再回來之後（例如登入），把 __t 這組小工具裝回去
-  return { ev, shot, close, errs, size, send, reload, inject };
+  // on：DevTools 的事件（錄示範短片用：Page.screencastFrame）
+  return { ev, shot, close, errs, size, send, reload, inject, on: (m, f) => subs.set(m, f) };
 }
 module.exports = { open, sleep, chrome };

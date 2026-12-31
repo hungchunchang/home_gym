@@ -25,7 +25,7 @@ const HELP = () => {
     feats: all('.btabs [role=tab]').map(b => b.textContent).join('|'), feat: typeof aboutTab === 'string' ? aboutTab : null,
     direct: q('.ab-connect') ? q('.ab-connect h2').textContent : null, addr: (q('.ab-addr code') || {}).textContent, ways: all('.ab-seg [role=tab], .ab-way').length,
     risk: q('#main .wb') ? { h: q('#main .wb h2').textContent, icon: !!q('#main .wb h2 svg'), li: all('#main .wb-more li').map(x => x.textContent), short: q('#main .wb-short').textContent, open: q('#main .wb').classList.contains('open'), bg: getComputedStyle(q('#main .wb')).backgroundColor, border: getComputedStyle(q('#main .wb')).borderTopWidth } : null,
-    acts: all('.ab-acts .btn, .lcta-acts .btn, .sign-dlg .sign-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
+    acts: all('.ab-acts .btn, .lcta-acts .btn, .sign-dlg .sign-acts .btn').map(b => b.textContent + (b.tagName === 'A' ? '→' + b.getAttribute('href') : '')).join('|'), foot: all('#ab-f-data .flinks a[target]').map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|'), heroNote: __note(q('.ab-hero')),
     state: cloud.state, ok: CLOUD_OK, uid: cloud.user && cloud.user.uid, chip: (q('#acct-d') || {}).textContent, tabs: all('#tabs .tab').filter(a => !a.hidden).map(a => a.textContent).join('|'), skip: cloud.skip, intro: homeIntro }; };
   /* 版面：有沒有橫向捲動、名稱那一格、第一個分頁標籤、主要內容的位置；分頁標籤排了幾排；帳號按鈕的字有沒有被截掉；手機上面那一條（☰、這一頁的名稱、帳號）是不是一排 */
   window.__lay = () => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, br = q('#drawer .brand'), sp = [...br.children].map(x => x.getBoundingClientRect()), vis = all('#tabs .tab').filter(a => !a.hidden);
@@ -50,19 +50,18 @@ const HELP = () => {
       extraH: [...c.querySelectorAll('.fextra h3')].map(x => x.textContent).join('|'), gem: [...c.querySelectorAll('.fextra > div:first-child li')].map(x => x.textContent), say: [...c.querySelectorAll('.fextra > div:last-child li')].map(x => x.textContent),
       docs: [...c.querySelectorAll('.flinks a')].map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel].join(',')).join('|') }; };
   window.__way = async i => { all('.ab-seg [role=tab]')[i].click(); await new Promise(r => setTimeout(r, 120)); };
-  /* 功能分頁：選一個（寬螢幕按分頁；手機上打開下拉選單再選）；現在看的是哪一個、版面在哪裡 */
-  window.__feat = async k => { const t = q('#ab-t-' + k); if (t && t.getClientRects().length) t.click(); else { q('.bdd-btn').click(); await new Promise(r => setTimeout(r, 80)); q(`.bdd-list [data-feat="${k}"]`).click(); } await new Promise(r => setTimeout(r, 150)); };
+  /* 功能分頁：選一個（寬螢幕按分頁；手機上按那一列，在原地打開）；現在看的是哪一個、版面在哪裡 */
+  window.__feat = async k => { const t = q('#ab-t-' + k); const f = q('#ab-b-' + k); if (t && t.getClientRects().length) t.click(); else if (f.getAttribute('aria-expanded') !== 'true') f.click(); await new Promise(r => setTimeout(r, 150)); };
   window.__pan = () => { const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top + scrollY), Math.round(b.width), Math.round(b.height)]; };
     const vis = e => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0, tabs = all('.btabs [role=tab]'), cells = all('.bpanels > .fsec'), shown = cells.filter(vis), p = shown[0];
     return { feat: aboutTab, sel: tabs.filter(b => b.getAttribute('aria-selected') === 'true').map(b => b.textContent).join('|'), tabstops: tabs.filter(b => b.tabIndex === 0).map(b => b.textContent).join('|'), focus: document.activeElement && document.activeElement.getAttribute('role') === 'tab' ? document.activeElement.textContent : null,
       shown: shown.map(x => x.id).join('|'), hidden: cells.filter(x => x.getAttribute('aria-hidden') === 'true' && !vis(x)).length, labelled: p ? (document.getElementById(p.getAttribute('aria-labelledby')) || {}).textContent : null, h: p ? p.querySelector('.fh').textContent : null,
       row: r(q('.btabs')), rows: new Set(tabs.filter(b => b.getClientRects().length).map(b => Math.round(b.getBoundingClientRect().top))).size, cut: tabs.filter(b => b.getClientRects().length && b.scrollWidth > b.clientWidth + 1).length,
-      dd: r(q('.bdd')), ddLabel: q('.bdd-btn .grow').textContent, ddOpen: q('.bdd').classList.contains('open'), ddExp: q('.bdd-btn').getAttribute('aria-expanded'),
-      opts: all('.bdd-list [role=option]').map(o => o.textContent + (o.getAttribute('aria-selected') === 'true' ? '*' : '') + (o.querySelector('.ddok svg') ? '✓' : '')).join('|'), list: r(q('.bdd-list')),
-      panels: r(q('.bpanels')), cells: [...new Set(cells.map(x => r(x).join(',')))].length, top: r(q('#topbar')), hero: r(q('.ab-hero')), band: r(q('#main .wb')), docH: document.documentElement.scrollHeight, y: Math.round(scrollY),
+      folds: all('.ab-fb').filter(vis).map(b => { const x = r(b); return { t: b.textContent, open: b.getAttribute('aria-expanded') === 'true', x: x[0], y: x[1], w: x[2], h: x[3], cut: b.scrollWidth > b.clientWidth + 1 }; }), box: p ? r(p) : null,
+      panels: r(q('.bpanels')), cells: [...new Set(cells.map(x => String(r(x))))].length, top: r(q('#topbar')), hero: r(q('.ab-hero')), band: r(q('#main .wb')), docH: document.documentElement.scrollHeight, y: Math.round(scrollY),
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth, out: p ? [...p.querySelectorAll('*')].filter(e => vis(e) && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5)).length : -1 }; };
-  /* 捲到分頁那一排（手機上是下拉選單）在畫面最上面（讓開黏在上面的導航列） */
-  window.__toRow = async () => { const t = [...document.querySelectorAll('.btabs, .bdd')].find(e => e.getClientRects().length), tb = q('#topbar'), off = getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0; window.scrollTo(0, Math.round(t.getBoundingClientRect().top + scrollY - off - 16)); await new Promise(r => setTimeout(r, 150)); };
+  /* 捲到分頁那一排（手機上是第一列）在畫面最上面（讓開黏在上面的導航列） */
+  window.__toRow = async () => { const t = [...document.querySelectorAll('.btabs, .ab-fb')].find(e => e.getClientRects().length), tb = q('#topbar'), off = getComputedStyle(tb).position === 'sticky' ? tb.getBoundingClientRect().height : 0; window.scrollTo(0, Math.round(t.getBoundingClientRect().top + scrollY - off - 16)); await new Promise(r => setTimeout(r, 150)); };
   /* 風險提醒那一格：打開了沒有、按鈕上的字和位置、一句話和自我檢查的結果看不看得到 */
   window.__wb = () => { const b = q('#main .wb'), tog = b.querySelector('.wb-tog'), tr = tog.getBoundingClientRect(), shown = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
     return { open: b.classList.contains('open'), tog: tog.textContent, exp: tog.getAttribute('aria-expanded'), ctl: tog.getAttribute('aria-controls'), arrow: !!tog.querySelector('svg'), togR: Math.round(tr.right), togT: Math.round(tr.top - b.getBoundingClientRect().top), short: shown(b.querySelector('.wb-short')), stat: shown(b.querySelector('.wb-stat')) ? b.querySelector('.wb-stat').textContent : null,
@@ -72,7 +71,7 @@ const HELP = () => {
   window.__pq = () => { const m = [...document.querySelectorAll('#modal-root .modal')].pop(); if (!m || !m.querySelector('.pq')) return null; const w = m.querySelector('.pq-warn');
     return { title: m.querySelector('.modal-head h2').textContent, label: m.getAttribute('aria-label'), tag: (m.querySelector('.pq-tag') || {}).textContent, qs: [...m.querySelectorAll('.pq-q')].map(x => x.textContent), groups: [...m.querySelectorAll('.pq-row .seg')].map(g => g.getAttribute('role') + ':' + (document.getElementById(g.getAttribute('aria-labelledby')) || {}).textContent).length,
       pressed: [...m.querySelectorAll('.pq-row')].map(r => [...r.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? b.textContent : '').join('') || '-').join(''), warn: getComputedStyle(w).visibility === 'visible' ? w.textContent : null, warnH: Math.round(w.getBoundingClientRect().height),
-      rowTops: [...m.querySelectorAll('.pq-row')].map(r => Math.round(r.getBoundingClientRect().top)), done: (() => { const b = [...m.querySelectorAll('.modal-foot button')].find(x => x.textContent === '好了'); return b ? !b.disabled : null; })(), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
+      rowTops: [...m.querySelectorAll('.pq-row')].map(r => Math.round(r.getBoundingClientRect().top)), done: (() => { const b = [...m.querySelectorAll('.modal-foot button')].find(x => x.textContent === '好了'); return b ? !b.disabled : null; })(), miss: m.querySelectorAll('.pq-row.miss').length, foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   window.__ans = async (i, yes) => { const m = [...document.querySelectorAll('#modal-root .modal')].pop(); m.querySelectorAll('.pq-row')[i].querySelectorAll('button')[yes ? 0 : 1].click(); await new Promise(r => setTimeout(r, 60)); };
   /* 等捲動停下來（不是固定等幾百毫秒） */
   window.__still = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
@@ -151,19 +150,20 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('A5 the risk notice is one block in warning colours with a border, an icon and a heading (not colour alone); "展開" opens it with the four sentences on the left and, on the right, the pre-exercise self-check (not done yet on this device, a button to start it, the two references in a new tab)',
     a.risk && a.risk.h === '風險提醒' && a.risk.icon && eq(a.risk.li, RISKS) && a.risk.bg === 'rgb(255, 241, 227)' && a.risk.border === '2px' && a.risk.short === SHORT && wb.open && wb.exp === 'true' && wb.tog === '收起' && wb.arrow && wb.ctl === 'ab-wb-more' && wb.more && wb.li === 4 && !wb.short && wb.stat === null &&
     wb.check && wb.check.h === '運動前自我檢查' && wb.check.res === '還沒做過' && wb.check.again === null && wb.check.btn === '開始檢查' && wb.check.ref === REF, { risk: a.risk, wb });
-  check('A6 the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener)', a.foot === FOOT, { foot: a.foot });
-  check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|家人|教室|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
+  const inn = await A.ev(() => [...document.querySelectorAll('#ab-f-data .flinks a:not([target])')].map(x => x.textContent + '→' + x.getAttribute('href')).join('|'));
+  check('A6 the "資料與隱私" panel links the privacy policy and the terms (new tab, noopener), and before them "資料與備份" of the settings', a.foot === FOOT && inn === '資料與備份→#/settings', { foot: a.foot, inn });
+  check('A7 the nav has one more item "說明", last before settings, highlighted here; on the landing page (first screen) no item is highlighted', a.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|社群|說明|設定' && f.tabs === a.tabs && a.on === '說明' && f.on === undefined, { tabs: a.tabs, on: a.on, f });
   // 版面：三種寬度
-  let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'),  risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bdd', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
+  let lay = await A.ev(() => ({ ...__lay(), name: __inView('#main h1'), lead: __inView('.about .ab-hero p'),  risk: __inView('#main .wb'), tabs9: __inView('.btabs'), order: [...document.querySelectorAll('.about > *')].map(e => ['ab-hero', 'wb', 'btabs', 'bpanels'].find(c => e.classList.contains(c)) || e.className).join('|') }));
   check('A8 1728×1000: no sideways scrolling; the brand is on one line inside the left nav, beside ☰; the name, the sentence, the open risk notice and the row of feature tabs are all on the first screen without scrolling',
-    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.tabs9 && lay.chipFit && lay.rows === 9 && lay.order === 'ab-hero|wb|btabs|bdd|bpanels', lay);
+    lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.name && lay.lead && lay.risk && lay.tabs9 && lay.chipFit && lay.rows === 8 && lay.order === 'ab-hero|wb|btabs|bpanels', lay);
   await A.shot(path.join(OUT, 'about-out-1728.png'));
   await A.size(1280, 800); lay = await A.ev(() => __lay());
   check('A9 1280: no sideways scrolling; the brand is on one line inside the left nav', lay.over === 0 && lay.brandFit && lay.oneLine && lay.brandIn && lay.chipFit, lay);
   await A.shot(path.join(OUT, 'about-out-1280.png'));
   await A.size(390, 844); lay = await A.ev(() => __lay());
   check('A10 390: no sideways scrolling; the top bar is one row 52px high: ☰ at the left, the page name in the middle, the sign-in button whole at the right; the brand and the tabs are in the menu, which is shut, with nothing cut',
-    lay.over === 0 && lay.barH === 52 && lay.oneRow && lay.menu[0] <= 8 && Math.abs(lay.titleMid) <= 1 && lay.chipFit && lay.chipIn && lay.shut && lay.brandFit && lay.oneLine && lay.tabsFit && lay.rows === 9, lay);
+    lay.over === 0 && lay.barH === 52 && lay.oneRow && lay.menu[0] <= 8 && Math.abs(lay.titleMid) <= 1 && lay.chipFit && lay.chipIn && lay.shut && lay.brandFit && lay.oneLine && lay.tabsFit && lay.rows === 8, lay);
   await A.shot(path.join(OUT, 'about-out-390.png'));
   await A.ev(async () => { window.scrollTo(0, 99999); await __t.sleep(200); }); await A.shot(path.join(OUT, 'about-out-390-bottom.png'));
   // 字放到最大（設定裡的「特大」）
@@ -195,13 +195,17 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---------- 運動前自我檢查：七題，「是」只提醒、不擋；答案只在這台裝置 ----------
   await A.ev(async () => { await __t.click('開始檢查', document.querySelector('.wb-check')); await __t.sleep(150); });
   let pq = await A.ev(() => __pq());
-  check('S1 "開始檢查" opens the self-check dialog: "開始前，先看看身體狀況" with the small "可略過" tag, the seven yes/no questions in order (each pair a group named by its question), nothing answered, no warning shown (its place is kept), "好了" not pressable yet, "略過" beside it',
-    pq && pq.title === '開始前，先看看身體狀況可略過' && pq.label === '開始前，先看看身體狀況' && pq.tag === '可略過' && eq(pq.qs, PQ) && pq.groups === 7 && pq.pressed === '-------' && pq.warn === null && pq.warnH > 20 && pq.done === false && pq.foot === '略過|好了' && pq.over === 0, pq);
+  check('S1 "開始檢查" opens the self-check dialog: "開始前，先看看身體狀況" with the small "可略過" tag, the seven yes/no questions in order (each pair a group named by its question), nothing answered, no warning shown (its place is kept), "好了" can be pressed from the start (it is not grey) and no question is marked yet, "略過" beside it',
+    pq && pq.title === '開始前，先看看身體狀況可略過' && pq.label === '開始前，先看看身體狀況' && pq.tag === '可略過' && eq(pq.qs, PQ) && pq.groups === 7 && pq.pressed === '-------' && pq.warn === null && pq.warnH > 20 && pq.done === true && pq.miss === 0 && pq.foot === '略過|好了' && pq.over === 0, pq);
   await A.shot(path.join(OUT, 'about-check-1728.png'));
   const tops0 = pq.rowTops; await A.ev(() => __ans(0, true)); pq = await A.ev(() => __pq());
-  check('S2 answering "是" to the first question shows at the top "有一題答「是」：開始運動前，先問過醫師。" — the questions do not move down (that place was already kept)', pq.warn === '有一題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是------' && eq(pq.rowTops, tops0) && pq.done === false, { pq, tops0 });
+  check('S2 answering "是" to the first question shows at the top "有一題答「是」：開始運動前，先問過醫師。" — the questions do not move down (that place was already kept)', pq.warn === '有一題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是------' && eq(pq.rowTops, tops0) && pq.miss === 0, { pq, tops0 });
+  // 還沒答完就按「好了」：不存、不關，沒答的六題框起來，跳到第一題沒答的（原本「好了」是灰的，新手測試裡有人按了三次沒反應就放棄）
+  const early = await A.ev(async () => { const go = __t.modal().querySelector('.pq-done'), w0 = go.getBoundingClientRect().width; await __t.click('好了', __t.modal()); await __t.sleep(150); const m = __t.modal(), rows = [...m.querySelectorAll('.pq-row')], a = document.activeElement, r = a && a.closest('.pq-row'), box = rows[1].getBoundingClientRect(), mb = m.getBoundingClientRect();
+    return { open: !!m.querySelector('.pq'), btn: go.textContent, dw: Math.round(go.getBoundingClientRect().width - w0), miss: rows.map(x => x.classList.contains('miss') ? 'x' : '-').join(''), focus: r ? rows.indexOf(r) + ':' + a.textContent : null, seen: box.top >= mb.top && box.bottom <= mb.bottom, outline: getComputedStyle(rows[1].querySelector('.seg')).outlineStyle, clean: getComputedStyle(rows[0].querySelector('.seg')).outlineStyle, kv: (await DB.get('kv', 'selfCheck').catch(() => 'err')) || null }; });
+  check('S2b pressing "好了" before every question is answered saves nothing and keeps the dialog open: the six unanswered questions are outlined, the first of them gets the focus, in view, and the button says how many are left without changing its width', early.open && early.btn === '還有 6 題' && early.dw === 0 && early.miss === '-xxxxxx' && early.focus === '1:是' && early.seen && early.outline === 'solid' && early.clean === 'none' && early.kv === null, early);
   await A.ev(async () => { await __ans(2, true); for (const i of [1, 3, 4, 5, 6]) await __ans(i, false); }); pq = await A.ev(() => __pq());
-  check('S3 two "是" say so ("有兩題…"); with all seven answered "好了" can be pressed — a "是" never blocks', pq.warn === '有兩題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是否是否否否否' && pq.done === true, pq);
+  check('S3 two "是" say so ("有兩題…"); with all seven answered nothing is outlined any more and "好了" goes through — a "是" never blocks', pq.warn === '有兩題答「是」：開始運動前，先問過醫師。' && pq.pressed === '是否是否否否否' && pq.done === true && pq.miss === 0, pq);
   await A.shot(path.join(OUT, 'about-check-yes-1728.png'));
   await A.ev(async () => { await __t.click('好了', __t.modal()); await __t.sleep(200); });
   const today = await A.ev(() => { const d = new Date(); return `${d.getMonth() + 1} 月 ${d.getDate()} 日：`; });
@@ -211,7 +215,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.shot(path.join(OUT, 'about-check-result-1728.png'));
   await A.ev(async () => { await __t.click('再做一次', document.querySelector('.wb-check')); await __t.sleep(150); }); pq = await A.ev(() => __pq());
   await A.ev(async () => { await __ans(0, false); await __t.click('略過', __t.modal()); await __t.sleep(150); }); sc = await A.ev(() => ({ wb: __wb(), modal: !!__t.modal() }));
-  check('S5 "再做一次" starts from blank (nothing pressed, no warning, "好了" not pressable); "略過" leaves the earlier result as it was', pq.pressed === '-------' && pq.warn === null && pq.done === false && !sc.modal && sc.wb.check.res === today + '先問過醫師，再開始', { pq, wb: sc.wb.check });
+  check('S5 "再做一次" starts from blank (nothing pressed, no warning, nothing outlined); "略過" leaves the earlier result as it was', pq.pressed === '-------' && pq.warn === null && pq.miss === 0 && !sc.modal && sc.wb.check.res === today + '先問過醫師，再開始', { pq, wb: sc.wb.check });
   await A.ev(async () => { await __t.click('再做一次', document.querySelector('.wb-check')); for (let i = 0; i < 7; i++) await __ans(i, false); await __t.click('好了', __t.modal()); await __t.sleep(150); document.querySelector('#main .wb-tog').click(); await __t.sleep(150); });
   sc = await A.ev(() => __wb());
   check('S6 all "否" → "可以開始，從輕的開始"; folded, the line shows "自我檢查：可以開始"', sc.stat === '自我檢查：可以開始' && !sc.open, sc);
@@ -221,29 +225,31 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // ---------- 功能分頁：換哪一個，分頁那一排、下面那一格和整頁的長度都不動 ----------
   const stable = [];
-  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
+  for (const [w, hh] of [[1728, 1000], [1280, 800]]) {
     await A.size(w, hh); await A.ev(async () => { await __feat('train'); await __toRow(); }); const row = [];
     for (const [k, t, hd] of FEATS) { const x = await A.ev(async k => { await __feat(k); return __pan(); }, k); row.push({ k, t, hd, x }); await A.shot(path.join(OUT, `about-tab-${k}-${w}.png`)); }
-    const g = row[0].x; stable.push({ w, ok: row.every(({ k, t, hd, x }) => x.feat === k && x.shown === 'ab-f-' + k && x.hidden === 9 && x.h === hd && (w === 390 ? x.ddLabel === t && !x.ddOpen : x.sel === t && x.tabstops === t && x.labelled === t)),
-      same: row.every(({ x }) => eq(x.row, g.row) && eq(x.dd, g.dd) && eq(x.panels, g.panels) && eq(x.top, g.top) && eq(x.hero, g.hero) && x.docH === g.docH && x.y === g.y && x.cells === 1),
-      over: row.map(r => r.x.over), out: row.map(r => r.x.out), cut: g.cut, rows: g.rows, dd: !!g.dd, tabs: !!g.row, bad: row.filter(({ k, t, hd, x }) => !(x.feat === k && x.shown === 'ab-f-' + k)).map(r => r.k) });
+    const g = row[0].x; stable.push({ w, ok: row.every(({ k, t, hd, x }) => x.feat === k && x.shown === 'ab-f-' + k && x.hidden === 9 && x.h === hd && x.sel === t && x.tabstops === t && x.labelled === t && !x.folds.length),
+      same: row.every(({ x }) => eq(x.row, g.row) && eq(x.panels, g.panels) && eq(x.top, g.top) && eq(x.hero, g.hero) && x.docH === g.docH && x.y === g.y && x.cells === 1),
+      over: row.map(r => r.x.over), out: row.map(r => r.x.out), cut: g.cut, rows: g.rows, tabs: !!g.row, bad: row.filter(({ k, t, hd, x }) => !(x.feat === k && x.shown === 'ab-f-' + k)).map(r => r.k) });
   }
   check('T1 1728: the ten tabs on one row; choosing each one shows just its panel (heading named by the tab, it alone is the tab stop) and the tab row, the panel area and the length of the page stay exactly where they were, the page does not scroll by itself; nothing scrolls sideways or sticks out',
-    stable[0].ok && stable[0].same && stable[0].rows === 1 && stable[0].cut === 0 && stable[0].tabs && !stable[0].dd && stable[0].over.every(x => x === 0) && stable[0].out.every(x => x === 0), stable[0]);
+    stable[0].ok && stable[0].same && stable[0].rows === 1 && stable[0].cut === 0 && stable[0].tabs && stable[0].over.every(x => x === 0) && stable[0].out.every(x => x === 0), stable[0]);
   check('T2 1280: the same, the tabs in two rows (five and five), nothing cut', stable[1].ok && stable[1].same && stable[1].rows === 2 && stable[1].cut === 0 && stable[1].over.every(x => x === 0) && stable[1].out.every(x => x === 0), stable[1]);
-  check('T3 390: the tab row is replaced by one drop-down; choosing each feature from it shows that panel, the drop-down says which one, it closes again, and the bar at the top, the name, the drop-down and the panel area stay where they were; nothing scrolls sideways or sticks out',
-    stable[2].ok && stable[2].same && !stable[2].tabs && stable[2].dd && stable[2].over.every(x => x === 0) && stable[2].out.every(x => x === 0), stable[2]);
-  // 手機的下拉選單
-  r = await A.ev(async () => { await __feat('train'); await __toRow(); const b = __pan(); document.querySelector('.bdd-btn').click(); await __t.sleep(150); const o = __pan(), focus = document.activeElement && document.activeElement.textContent; return { b, o, focus }; });
-  check('T4 390: pressing the drop-down lists the ten features in order over the page (nothing below it moves), the current one marked (selected, with a tick) and focused',
-    r.o.ddOpen && r.o.ddExp === 'true' && r.o.opts === '照課表訓練*✓|排課表|動作影片|紀錄|其他運動|家人與教室|匯入紀錄|連接 AI|指令列|資料與隱私' && eq(r.o.panels, r.b.panels) && r.o.docH >= r.b.docH && r.o.y === r.b.y && r.focus === '照課表訓練' && r.o.list && r.o.list[1] >= r.b.dd[1] + r.b.dd[3], r);
-  await A.shot(path.join(OUT, 'about-menu-390.png'));
-  const kd = async (k, vk) => { for (const type of ['keyDown', 'keyUp']) await A.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await sleep(120); };
-  await kd('ArrowDown', 40); await kd('ArrowDown', 40); const fk = await A.ev(() => document.activeElement.textContent); await kd('Escape', 27);
-  r = await A.ev(() => ({ p: __pan(), focus: document.activeElement && document.activeElement.className, modal: !!__t.modal() }));
-  check('T5 in the open list the arrow keys move through the features; Escape closes it without choosing and gives the focus back to the drop-down', fk === '動作影片' && !r.p.ddOpen && r.p.ddExp === 'false' && r.p.feat === 'train' && r.focus === 'bdd-btn' && !r.modal, { fk, r });
-  r = await A.ev(async () => { document.querySelector('.bdd-btn').click(); await __t.sleep(100); const o1 = __pan().ddOpen; document.querySelector('#main h1').click(); await __t.sleep(100); return { o1, o2: __pan().ddOpen, feat: aboutTab }; });
-  check('T6 a tap anywhere else closes the list too, without choosing', r.o1 && !r.o2 && r.feat === 'train', r);
+  // 手機：每個功能一列，按了在原地打開
+  await A.size(390, 844); await A.ev(async () => { await __t.go('#/stats'); await __t.go('#/about'); await __t.sleep(100); });
+  r = await A.ev(() => __pan());
+  check('T3 390: instead of the tab row there are ten rows in the order of the left nav, one right under the other, the same width, at least 44px high and nothing cut; coming from the menu they are all folded and no panel shows',
+    r.row === null && r.folds.map(f => f.t).join('|') === NINE && r.folds.every((f, i, z) => !f.open && !f.cut && f.h >= 44 && f.w === z[0].w && f.x === z[0].x && (!i || Math.abs(f.y - z[i - 1].y - z[i - 1].h) <= 1)) && r.shown === '' && r.over === 0, r);
+  await A.shot(path.join(OUT, 'about-list-390.png'));
+  const opened = []; for (const [k, t, hd] of FEATS) { opened.push({ t, hd, k, x: await A.ev(async k => { document.querySelector('#ab-b-' + k).click(); await __t.sleep(200); const p = __pan(), b = document.querySelector('#ab-b-' + k).getBoundingClientRect(), tb = document.querySelector('#topbar').getBoundingClientRect(); return { ...p, seen: b.top >= tb.bottom - 1 && b.bottom <= innerHeight, focusable: document.querySelector('#ab-b-' + k).tabIndex }; }, k) }); await A.shot(path.join(OUT, `about-tab-${k}-390.png`)); }
+  check('T4 390: pressing a row opens that feature right under it (one open at a time, the row says so to screen readers) and the row stays in view; nothing scrolls sideways or sticks out',
+    opened.every(({ k, t, hd, x }) => { const f = x.folds.find(z => z.t === t); return x.feat === k && x.shown === 'ab-f-' + k && x.h === hd && x.folds.filter(z => z.open).map(z => z.t).join() === t && Math.abs(x.box[1] - f.y - f.h) <= 1 && x.seen && x.over === 0 && x.out === 0; }), opened.map(({ t, x }) => [t, x.shown, x.seen, x.over, x.out, x.box, x.folds.filter(z => z.open).map(z => [z.t, z.y, z.h])]));
+  const kd = async (k, vk, text) => { for (const type of ['keyDown', 'keyUp']) await A.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, ...(text && type === 'keyDown' ? { text } : {}) }); await sleep(150); };
+  r = await A.ev(async () => { document.querySelector('#ab-b-data').click(); await __t.sleep(150); const p = __pan(); document.querySelector('#ab-b-library').focus(); return { shown: p.shown, open: p.folds.filter(z => z.open).length }; });
+  await kd('Enter', 13, '\r'); const en = await A.ev(() => ({ p: __pan().folds.filter(z => z.open).map(z => z.t).join(), focus: document.activeElement.id }));
+  check('T5 pressing the open row folds it again (nothing left open); with a keyboard Enter opens the row that has the focus, and the focus stays on it', r.shown === '' && r.open === 0 && en.p === '動作影片' && en.focus === 'ab-b-library', { r, en });
+  r = await A.ev(async () => { await __t.go('#/stats'); await __t.go('#/about'); await __t.sleep(100); const a = __pan().folds.filter(z => z.open).length; document.querySelector('#ab-b-plans').click(); await __t.sleep(100); route(); await __t.sleep(100); return { a, b: __pan().folds.filter(z => z.open).map(z => z.t).join() }; });
+  check('T6 coming back from another page the rows are folded again; the page drawn anew while you are on it keeps the one you opened', r.a === 0 && r.b === '排課表', r);
   await A.size(1728, 1000); await A.ev(async () => { await __feat('train'); window.scrollTo(0, 0); document.querySelector('#ab-t-train').focus(); });
   const tk = []; for (const [k, vk] of [['ArrowRight', 39], ['ArrowRight', 39], ['End', 35], ['ArrowRight', 39], ['ArrowLeft', 37], ['Home', 36]]) { await kd(k, vk); tk.push(await A.ev(() => { const p = __pan(); return [p.sel, p.focus, p.tabstops, p.shown].join(','); })); }
   const wantK = [['排課表', 'plans'], ['動作影片', 'library'], ['資料與隱私', 'data'], ['照課表訓練', 'train'], ['資料與隱私', 'data'], ['照課表訓練', 'train']].map(([n, k]) => [n, n, n, 'ab-f-' + k].join(','));
@@ -251,10 +257,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await A.ev(async () => { await __feat('records'); await __t.go('#/plans'); await __t.go('#/about'); const k = aboutTab, p = __pan(); await __feat('train'); return [k, p.shown, p.sel].join(','); });
   check('T8 the chosen feature is kept while the site stays open: leave the page and come back, it is still that one', r === 'records,ab-f-records,紀錄', r);
 
-  r = await A.ev(async () => { await __feat('rooms'); const p = document.querySelector('#ab-f-rooms'), d = ICONS.family; const out = { line: p.querySelector('.fline').textContent, fam: p.querySelector('.ffam') && p.querySelector('.ffam').textContent, steps: [...p.querySelectorAll('ol.fsteps > li')].map(li => li.textContent.replace(/^\d+/, '')), icons: [...p.querySelectorAll('svg path'), ...document.querySelectorAll('#ab-t-rooms svg path, .bdd-list [data-feat="rooms"] svg path')].filter(x => !x.closest('.ddok')).every(x => x.getAttribute('d') === d),
+  r = await A.ev(async () => { await __feat('rooms'); const p = document.querySelector('#ab-f-rooms'), d = ICONS.family; const out = { line: p.querySelector('.fline').textContent, fam: p.querySelector('.ffam') && p.querySelector('.ffam').textContent, steps: [...p.querySelectorAll('ol.fsteps > li')].map(li => li.textContent.replace(/^\d+/, '')), icons: [...p.querySelectorAll('svg path'), ...document.querySelectorAll('#ab-t-rooms svg path, #ab-b-rooms > svg path')].every(x => x.getAttribute('d') === d),
     famLink: [...document.querySelectorAll('#main .about a[href="#/family"]')].length, list: /家人名單|名單/.test(document.querySelector('#main .about').textContent) }; await __feat('train'); document.querySelector('.wb-check button').click(); await __t.sleep(150); out.pq = /家人|名單/.test(__t.modal().textContent); while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.sleep(100); return out; });
   check('R1 "家人與教室": how a classroom works today (open one, invite by email and share the invitation, the other person signs in and joins, the coach decides who sees whom) and one line for family ("家人之間互相看得到彼此的進度。") without saying how to add family; the people icon as in the mockup; nothing on the page or in the self-check points to the family page or a family list',
-    eq(r.steps, ['在「教室」按「＋ 開一個教室」，填對方的 email 按「邀請」，再按「分享邀請」用 LINE 或電子郵件傳給對方', '對方用自己的 Google 帳號登入，在「教室」按「加入」', '教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」']) && r.line === '開一個教室，邀請一起運動的人。' && r.fam === '家人之間互相看得到彼此的進度。' && r.icons && r.famLink === 0 && !r.list && !r.pq, r);
+    eq(r.steps, ['在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方', '對方用自己的 Google 帳號登入，在「社群」按「加入」', '教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」']) && r.line === '開一個教室，邀請一起運動的人。' && r.fam === '家人之間互相看得到彼此的進度。' && r.icons && r.famLink === 0 && !r.list && !r.pq, r);
   // ---------- 示範影片：五段先只放第一個畫面，按了才載入；靜音、在頁面裡播 ----------
   const VIDS = { train: 'train', plans: 'import', import: 'activities', records: 'records', connect: 'connect' };
   r = await A.ev(() => [...document.querySelectorAll('.bpanels > .fsec')].map(p => { const v = p.querySelector('.fmedia video'), s = v && v.querySelector('source'), pl = p.querySelector('.fplay');
@@ -296,6 +302,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const fixed = [];
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
     await A.size(w, hh); await steady(A, w); const row = [];
+    if (w === 390) await A.ev(async () => { const b = document.querySelector('#ab-b-connect'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); await __still(); });   // 手機：先打開「連接 AI」那一列
     for (const [i, k] of WAYS.entries()) { row.push(await A.ev(async i => { await __way(i); const c = document.querySelector('.ab-connect'); window.scrollTo(0, c.getBoundingClientRect().top + scrollY - (innerWidth < 900 ? document.querySelector('#topbar').getBoundingClientRect().height + 8 : 16)); await __still(); return __ways(); }, i)); await A.shot(path.join(OUT, `about-connect-${k}-${w}.png`)); }
     const g = row[0]; fixed.push({ w, same: row.every(x => x.waysH === g.waysH && x.below === g.below && x.sayTop === g.sayTop && x.cardH === g.cardH && x.docH === g.docH && x.y === g.y), tallest: row.every(x => x.fits && x.each.every(e => e === x.waysH)), over: row.map(x => x.over), out: row.map(x => x.out), cut: row.map(x => x.cut), segRows: g.segRows, waysH: g.waysH, sayTop: g.sayTop, docH: g.docH });
   }
@@ -356,7 +363,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r.a1.view === 'about' && r.a1.hash === '#/about' && r.a1.on === '說明' && r.a1.acts === '' && !r.m1 && r.a1.addr === be.url + '/mcp' && r.a1.foot === FOOT && r.a2.acts === '用 Google 帳號登入', { a1: { v: r.a1.view, h: r.a1.hash, on: r.a1.on, acts: r.a1.acts }, m1: r.m1, a2: r.a2.acts });
 
   // 別的地方的那一行
-  r = await A.ev(async () => { await __t.go('#/settings'); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2') && c.querySelector('h2').textContent === '帳號'); const row = card.querySelector('.sign-note').closest('.set-line');
+  r = await A.ev(async () => { await __t.go('#/settings'); await __t.sec('acct'); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2') && c.querySelector('h2').textContent === '帳號'); const row = card.querySelector('.sign-note').closest('.set-line');
     card.scrollIntoView({ block: 'center' }); await __still(); return { note: __note(card), btn: !!__t.find('用 Google 帳號登入', row), status: row.querySelector('[role=status]').textContent, over: __t.overflow() }; });
   check('A21 settings, account card (signed out): beside the sign-in button, one small line "by signing in you have read the risk notice, the privacy policy and the terms" with the three links (#/about; /privacy and /terms in a new tab)',
     r.note && r.note.text === NOTE && r.note.links === '風險提醒,#/about,,|' + FOOT && r.note.small && r.btn && r.status === '還沒登入' && r.over === 0, r);
@@ -389,7 +396,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('B2 a signed-in person opening the site: the training page from the first paint, no intro at any moment, and the first paint does not wait for the server', eq(f.views, ['home']) && eq(f.acts, []) && a.view === 'home' && a.state === 'in', { f, a: { view: a.view, state: a.state } });
   r = await B.ev(async () => { await __t.click('說明'); const a1 = __ab(), note = !!document.querySelector('#main .sign-note'), hero = document.querySelectorAll('.ab-hero > *').length; await __feat('connect'); const w = __ways(); await __feat('train'); await __t.click('看今天的訓練', document.querySelector('#ab-f-train')); return { a1, note, hero, w, a2: __ab() }; });
   check('B3 signed in, "說明" shows the same page without the sign-in buttons and their line (only "重新看新手教學" beside the name); the nine features, the connector address and the two links are still there, and "看今天的訓練" in the first panel goes home',
-    r.a1.view === 'about' && r.a1.on === '說明' && r.a1.acts === ONE && !r.note && r.hero === 2 && r.a1.foot === FOOT && r.a1.addr === be.url + '/mcp' && eq(r.a1.risk.li, RISKS) && r.a1.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|家人|教室|說明|設定' && r.a1.feats === NINE && r.a2.view === 'home' && r.a2.hash === '#/' &&
+    r.a1.view === 'about' && r.a1.on === '說明' && r.a1.acts === ONE && !r.note && r.hero === 2 && r.a1.foot === FOOT && r.a1.addr === be.url + '/mcp' && eq(r.a1.risk.li, RISKS) && r.a1.tabs === '訓練計劃|課表|動作影片|紀錄|遊戲|社群|說明|設定' && r.a1.feats === NINE && r.a2.view === 'home' && r.a2.hash === '#/' &&
     r.a1.direct === '連接 AI 應用程式' && r.w.tabs === 'Gemini|Claude|ChatGPT|指令列' && r.w.sel === 'Gemini' && r.w.shown === 1 && r.w.say.length === 3, { a1: { acts: r.a1.acts, foot: r.a1.foot, tabs: r.a1.tabs, feats: r.a1.feats, direct: r.a1.direct }, hero: r.hero, w: { tabs: r.w.tabs, sel: r.w.sel }, a2: r.a2.view });
   r = await B.ev(async () => { await __t.go('#/about'); const calls = [], real = window.startTour; window.startTour = (...a) => calls.push(a.join(',') || 'all'); route(); await __t.sleep(150); const b = __t.find('重新看新手教學'), h1 = document.querySelector('#main h1').getBoundingClientRect(), br = b && b.getBoundingClientRect();
     b && b.click(); await __feat('import'); const lk = __t.find('在新手教學裡做一次'); lk && lk.click(); const out = { btn: !!b, icon: !!(b && b.querySelector('svg')), side: !!br && br.left > h1.right && br.top < h1.bottom + 60, link: !!lk, calls: calls.slice() };
@@ -423,17 +430,21 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('Q5 390: "?" sits in the top bar just left of the account button (the desktop one is not shown); it points at "動作影片"', r.m && !r.d && r.feat === 'library' && r.at[0] + r.at[2] <= r.acct[0] && r.at[0] + r.at[2] > r.acct[0] - 16 && Math.abs((r.at[1] + r.at[3] / 2) - (r.acct[1] + r.acct[3] / 2)) <= 1, r);
   await B.shot(path.join(OUT, 'qhelp-library-390.png'));
   r = await B.ev(eval('(async () => (' + QGO + ')())'));
-  check('Q6 …and opens "說明" on "動作影片" (the drop-down says so)', r.feat === 'library' && r.shown === 'ab-f-library' && await B.ev(() => document.querySelector('.bdd-btn .grow').textContent) === '動作影片', r);
+  const q6 = await B.ev(() => { const b = document.querySelector('#ab-b-library').getBoundingClientRect(); return { open: __pan().folds.filter(z => z.open).map(z => z.t).join(), top: Math.round(b.top - document.querySelector('#topbar').getBoundingClientRect().bottom), end: scrollY + innerHeight >= document.documentElement.scrollHeight - 1 }; });
+  check('Q6 …and opens "說明" with "動作影片" already open, its row right under the top bar (or as high as the page can go)', r.feat === 'library' && r.shown === 'ab-f-library' && q6.open === '動作影片' && q6.top >= 0 && (q6.top <= 24 || q6.end), { r, q6 });
   await B.shot(path.join(OUT, 'about-library-390.png'));
-  // 白色那一格一直到畫面下緣，整頁不捲，只有那一格裡面捲
+  // 白色那一格一直到畫面下緣，整頁不捲，只有那一格裡面捲（手機不這樣：格子裡再捲一層，看不出下面還有）
   const fill = [];
-  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
+  for (const [w, hh] of [[1728, 1000], [1280, 800]]) {
     await B.size(w, hh);
     fill.push(await B.ev(async w => { localStorage.setItem('exercise-notes-about-warn', 'closed'); await __t.go('#/stats'); await __t.go('#/about'); await __feat('connect'); await __t.sleep(100); const p = document.querySelector('#ab-f-connect'), b = p.getBoundingClientRect(), y0 = scrollY; p.scrollTop = 300; await __t.sleep(60);
       return { w, docH: document.documentElement.scrollHeight, vh: innerHeight, bottom: Math.round(b.bottom), scrolls: p.scrollHeight > p.clientHeight, inner: p.scrollTop, y: scrollY - y0, over: __t.overflow() }; }, w));
     await B.ev(() => { document.querySelector('#ab-f-connect').scrollTop = 0; }); await B.shot(path.join(OUT, `about-fill-${w}.png`));
   }
-  check('Q7 at 1728, 1280 and 390 (risk notice folded) the page itself does not scroll: the feature box reaches down to just above the bottom of the window and a long feature ("連接 AI") scrolls inside the box',
+  await B.size(390, 844);
+  r = await B.ev(async () => { await __t.go('#/stats'); await __t.go('#/about'); await __t.sleep(100); const a = { docH: document.documentElement.scrollHeight, vh: innerHeight }; await __feat('connect'); const p = document.querySelector('#ab-f-connect'); return { a, inner: p.scrollHeight - p.clientHeight, docH: document.documentElement.scrollHeight, over: __t.overflow() }; });
+  check('Q8 390 (risk notice folded): all ten rows fit on one screen; an open feature is as long as it needs to be and the page scrolls, nothing scrolls inside it', r.a.docH <= r.a.vh && r.inner <= 1 && r.docH > r.a.vh && r.over === 0, r);
+  check('Q7 at 1728 and 1280 (risk notice folded) the page itself does not scroll: the feature box reaches down to just above the bottom of the window and a long feature ("連接 AI") scrolls inside the box',
     fill.every(x => x.docH <= x.vh && x.bottom <= x.vh && x.bottom >= x.vh - 40 && x.scrolls && x.inner > 0 && x.y === 0 && x.over === 0), fill);
   await B.size(1728, 1000); await B.ev(async () => { localStorage.setItem('exercise-notes-about-warn', 'open'); await __feat('train'); await __t.go('#/'); });
   await B.ev(() => __t.go('#/about'));
@@ -445,7 +456,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   }
   await B.size(1728, 1000); await B.ev(() => window.scrollTo(0, 0));
   await B.size(390, 844); lay = await B.ev(() => __lay());
-  check('B4 390, the person who manages the family list (sees every tab, nine of them): the bar is still one row (☰, page name, the round initial), the nine tabs are in the menu with nothing cut, no sideways scrolling', lay.rows === 9 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.barH === 52 && lay.oneRow && lay.shut && Math.abs(lay.titleMid) <= 1, lay);
+  check('B4 390, the person who manages the family list (sees every tab, nine of them): the bar is still one row (☰, page name, the round initial), the nine tabs are in the menu with nothing cut, no sideways scrolling', lay.rows === 8 && lay.tabsFit && lay.over === 0 && lay.chipFit && lay.chipIn && lay.barH === 52 && lay.oneRow && lay.shut && Math.abs(lay.titleMid) <= 1, lay);
   await B.shot(path.join(OUT, 'about-in-390.png')); await B.size(1728, 1000); await steady(B, 1728);
   await B.reload('#/about'); f = await first(B); await help(B);
   check('B5 a signed-in person reloading on "說明": the two signed-out buttons never show, not even for a moment (only "重新看新手教學")', eq(f.views, ['about']) && eq(f.acts, [ONE]), f);
@@ -533,8 +544,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('E2 compared with the same page carrying the old short name and no 說明 tab, at 1728, 1280 and 390: the first tab, the content area and (on the phone) ☰ and the page name in the bar are exactly where they were (the longer name pushed nothing), and nothing scrolls sideways',
     moved.every(m => m.same && m.row && m.over === 0 && m.fit), moved);
   const e3 = [];
-  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await E.ev(() => __t.go('#/about')); e3.push({ w, over: (await E.ev(() => __lay())).over, pan: await E.ev(() => { const p = __pan(); return { rows: p.rows, cut: p.cut, out: p.out, tabs: !!p.row }; }) }); await E.shot(path.join(OUT, `about-plain-${w}.png`)); }
-  check('E3 "說明" on a plain host: the seven tabs on one row at 1728, two rows (four and three) at 1280, a drop-down on the phone; nothing cut, nothing scrolls sideways', e3.every(x => x.over === 0 && x.pan.cut === 0 && x.pan.out === 0) && e3[0].pan.rows === 1 && e3[1].pan.rows === 2 && !e3[2].pan.tabs, e3);
+  for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) { await E.size(w, hh); await E.ev(() => __t.go('#/about')); e3.push({ w, over: (await E.ev(() => __lay())).over, pan: await E.ev(() => { const p = __pan(); return { rows: p.rows, cut: p.cut, out: p.out, tabs: !!p.row, folds: p.folds.length, foldCut: p.folds.some(f => f.cut), open: p.folds.filter(f => f.open).length }; }) }); await E.shot(path.join(OUT, `about-plain-${w}.png`)); }
+  check('E3 "說明" on a plain host: the seven tabs on one row at 1728, two rows (four and three) at 1280, a list of seven shut rows on the phone; nothing cut, nothing scrolls sideways', e3.every(x => x.over === 0 && x.pan.cut === 0) && e3[0].pan.out === 0 && e3[1].pan.out === 0 && e3[0].pan.rows === 1 && e3[1].pan.rows === 2 && !e3[2].pan.tabs && e3[2].pan.folds === 7 && !e3[2].pan.foldCut && e3[2].pan.open === 0, e3);
   await E.close(); plain.close();
   const F = await open(path.join(SITE, '運動筆記.html'), 'aboutF', { pre: PRE });
   await F.ev(HELP); f = await first(F); a = await ab(F);

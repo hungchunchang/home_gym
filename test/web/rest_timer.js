@@ -21,7 +21,7 @@ const HELP = () => {
   window.beep = (f, d) => { const it = __it(); __snd.push(['beep', it && it.restEndsAt ? Math.ceil((it.restEndsAt - Date.now()) / 1000) : null]); };
   window.whistle = short => { __snd.push([short ? 'short' : 'long']); };
   window.__tr = () => { const it = __it(), l = __log(); return { cursor: l && l.cursor, phase: it && it.phase, sets: it && it.sets.length, big: __big() ? __big().textContent.trim() : null, head: (q('#main .rest-title') || q('#main .rs-done-h') || q('#main .tr-set') || {}).textContent || null,
-    wr: q('#main .wr-rest') ? q('#main .wr-rest').textContent : null, links: all('#main .tr-links .btn').map(b => b.textContent.trim()), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
+    adj: all('#main .fr-adj').map(b => b.getAttribute('aria-label')), wr: q('#main .wr-rest') ? q('#main .wr-rest').textContent : null, links: all('#main .tr-links .btn').map(b => b.textContent.trim()), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; };
   /* 語音辨識：假的，開始之後陸續聽到兩句 */
   window.__sr = [];
   window.SpeechRecognition = window.webkitSpeechRecognition = function () {
@@ -42,7 +42,7 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
   const ids = await ev(async P => {
     P.weekOf = ymd(mondayOf(new Date())); P.sessions[0].day = dayKeyOf(ymd());
     const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；'));
-    const plan = await commitPlanImport(v); S.settings.sound = true; saveSettings();
+    const plan = await commitPlanImport(v); S.settings.sound = true; S.settings.camRec = false; saveSettings();   // 這裡不錄每一組（預設是錄的，那個在 train_rec 測）
     return { plan: plan.id, a: v.idMap.get('rt_a'), b: v.idMap.get('rt_b') };
   }, PLAN);
   await ev(async id => { const plan = S.plans.get(id); startSession(plan, plan.sessions[0]); await __t.until(() => __big(), 4000); await __t.frames(2); }, ids.plan);
@@ -56,18 +56,18 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
 
   // ---------- 2. 最後一組做完：做完了那一頁倒數，到了直接開始下一個動作 ----------
   r = await ev(async () => { __snd = []; await __press(__big()); return __tr(); });
-  check('T3 the last set of an exercise: "做完了" with a rest countdown under it, the big "下一個動作" button, and 多休息 15 秒 beside 修改這幾組',
-    r.phase === 'wrap' && r.head === '做完了' && /^休息0:0[67]$/.test(r.wr) && r.big === '下一個動作休息測試乙' && eq(r.links, ['修改這幾組', '多休息 15 秒']) && r.over === 0, r);
+  check('T3 the last set of an exercise: "做完了" with a rest countdown under it, the big "下一個動作" button, and − / + 15 seconds beside the countdown',
+    r.phase === 'wrap' && r.head === '做完了' && /^休息0:0[67]$/.test(r.wr) && r.big === '下一個動作休息測試乙' && eq(r.links, ['修改這幾組']) && eq(r.adj, ['少休息 15 秒', '多休息 15 秒']) && r.over === 0, r);
   await p.shot(path.join(OUT, 'wrap-rest-zh-1728.png'));
   r = await ev(async () => { await __t.until(() => __log().cursor === 1 && __it().phase === 'set', 10000, 50); await __t.frames(2); return { snd: __snd.slice(), tr: __tr(), a: __log().items[0] }; });
   check('T4 when it runs out: beeps for the last 5 seconds, one long whistle, and the next exercise\'s first set is already going',
     eq(r.snd, [['beep', 5], ['beep', 4], ['beep', 3], ['beep', 2], ['beep', 1], ['long']]) && r.tr.cursor === 1 && r.tr.phase === 'set' && r.tr.head === '第 1 組' && r.a.done === true && r.a.restEndsAt === null, r);
 
   // ---------- 3. 不等了、多休息 15 秒、視窗開著的時候 ----------
-  r = await ev(async () => { await __press(__big()); __snd = []; await __press(__t.find('多休息 15 秒')); const it = __it(), left = Math.round((it.restEndsAt - Date.now()) / 1000); await __press(__big()); return { left, snd: __snd.slice(), tr: __tr() }; });
-  check('T5 多休息 15 秒 adds 15 seconds; "不等了，開始第 2 組" starts at once with one short whistle', r.left >= 20 && r.left <= 22 && eq(r.snd, [['short']]) && r.tr.phase === 'set' && r.tr.head === '第 2 組', r);
+  r = await ev(async () => { await __press(__big()); __snd = []; const adj = document.querySelectorAll('#main .fr-adj'), free0 = S.settings.freeRest; await __press(adj[1]); const it = __it(), left = Math.round((it.restEndsAt - Date.now()) / 1000), kept = [it.restSec - it.planned.restSec, S.settings.freeRest === free0, S.plans.get(__log().planId).sessions[0].items[__log().cursor].restSec === it.planned.restSec]; await __press(__big()); return { left, kept, snd: __snd.slice(), tr: __tr() }; });
+  check('T5 + beside the countdown adds 15 seconds, for this exercise in this training only (the plan and the "直接開始" rest stay); "直接開始第 2 組" starts at once with one short whistle', r.left >= 20 && r.left <= 22 && eq(r.kept, [15, true, true]) && eq(r.snd, [['short']]) && r.tr.phase === 'set' && r.tr.head === '第 2 組', r);
   r = await ev(async () => { await __press(__big()); __snd = []; await __t.sleep(400); return __tr(); });
-  check('T6 the last exercise\'s last set has no next exercise to rest for: "做完了" with no countdown and no 多休息 15 秒', r.phase === 'wrap' && r.cursor === 1 && r.wr === null && eq(r.links, ['修改這幾組']) && r.big === '完成今天的訓練', r);
+  check('T6 the last exercise\'s last set has no next exercise to rest for: "做完了" with no countdown and no − / +', r.phase === 'wrap' && r.cursor === 1 && r.wr === null && !r.adj.length && eq(r.links, ['修改這幾組']) && r.big === '完成今天的訓練', r);
 
   // ---------- 4. 聲音筆記轉成文字 ----------
   r = await ev(async exId => {
@@ -112,6 +112,30 @@ const PLAN = { schema: 'workout-plan/v1', title: '休息測試', notes: '',
     return { soon, done, saved: !!(meta && S.videos.get(meta.id)) };
   }, ids.a);
   check('T8c "停" when the recorder never reports that it stopped: the page finishes by itself after about a second and the sound is kept', !r.soon && r.done && r.saved, r);
+
+  // ---------- 休息畫面：幾下和公斤同一排、放得下，手機（Safari 有網址列的高度）不用捲 ----------
+  for (const lang of ['zh', 'en', 'ja']) {
+    await ev(l => localStorage.setItem('homegym-lang', l), lang);
+    await p.reload();
+    await ev(HELP);
+    for (const timed of [false, true]) {
+      await ev(async timed => { const l = __log(); l.cursor = 0; const it = l.items[0], x = it.sets[0]; it.planned = timed ? { sets: 3, durationSec: 90 } : { sets: 3, reps: 10 }; Object.assign(x, timed ? { reps: null, durationSec: 90 } : { reps: 10, durationSec: null }, { weightKg: 22.5 });
+        it.sets = [x]; it.phase = 'rest'; it.done = false; it.restTotal = 90; it.restEndsAt = Date.now() + 75000; await persist('logs', l); await __t.go('#/'); await __t.go('#/train/' + l.id); await __t.until(() => document.querySelector('#main .rest-card'), 4000); }, timed);
+      for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 664], [360, 640]]) {
+        await p.size(w, hh); await ev(() => __t.frames(3));
+        const o = await ev(() => { const d = document.documentElement, c = document.querySelector('.rest-card').getBoundingClientRect(), s = [...document.querySelectorAll('.rest-card .stepper')].map(e => e.getBoundingClientRect());
+          return { n: s.length, dy: Math.round(s[1].top - s[0].top), dw: Math.round(s[1].width - s[0].width), out: s[1].right > c.right, cut: [...document.querySelectorAll('.rest-card .st-in')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.value), mark: (m => m.width > 0 && m.left >= c.left && m.right <= c.right && (m.bottom <= s[0].top || m.right <= s[0].left))(document.querySelector('.rest-card .rc-ok').getBoundingClientRect()), over: d.scrollWidth - d.clientWidth, scroll: d.scrollHeight - innerHeight }; });
+        check(`T10 ${lang} ${w}px ${timed ? 'seconds' : 'reps'}: what you did and the weight sit in one row, same width, numbers not cut off, 已儲存 fits above or beside them, and the rest screen does not scroll`,
+          o.n === 2 && o.dy === 0 && o.dw === 0 && !o.out && !o.cut.length && o.mark && o.over === 0 && o.scroll <= 0, o);
+      }
+      if (lang === 'zh') {
+        const o = await ev(async () => { const l = __log(), x = l.items[0].sets[0], v = x.durationSec || x.reps, m = document.querySelector('.rest-card .rc-ok'), was = m.classList.contains('hit'); document.querySelectorAll('.rest-card .stepper')[0].querySelectorAll('.st-btn')[1].click(); await __t.until(async () => { const y = (await DB.get('logs', l.id)).items[0].sets[0]; return (y.durationSec || y.reps) > v; }, 3000);
+          return { text: m.textContent, was, hit: m.classList.contains('hit'), same: m === document.querySelector('.rest-card .rc-ok') }; });
+        check(`T10b ${timed ? 'seconds' : 'reps'}: beside the title it says 已儲存; pressing + is kept at once and the mark moves for a moment`, o.text === '已儲存' && !o.was && o.hit && o.same, o);
+      }
+    }
+    await p.size(1728, 1000);
+  }
 
   // ---------- 5. 截圖：做完了、還在休息（三種寬 × 三種語言） ----------
   for (const lang of ['zh', 'en', 'ja']) {

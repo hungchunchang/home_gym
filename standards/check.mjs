@@ -9,12 +9,18 @@ const json = f => JSON.parse(readFileSync(dir + f, 'utf8'));
 export const BASIS = { measured: '研究量到的', review: '回顧文章的分類', protocol: '研究規定的做法', expert: '技術文章', definition: '動作的定義' };
 const CAN_SCORE = ['measured', 'review', 'protocol', 'definition'];
 export const READ = { full: '全文', abstract: '只讀摘要', secondary: '只讀到別人的整理' };
+/* 不是期刊論文的出處要標是哪一種（kind）；讀的是預印本、研討會論文，同一個研究後來有期刊版的，期刊版的 DOI 寫在 pub */
+export const KIND = { preprint: '預印本', conference: '研討會論文', thesis: '碩士論文', guide: '手冊', book: '書' };
 
 export function load() {
-  return { sources: json('sources.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
+  return { sources: json('sources.json'), extra: json('extra.json'), ladder: json('ladder.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
 }
 
-export function problems({ sources, moves }) {
+/* ladder.json：哪個動作比哪個簡單（easy → hard）、差在哪（why）、依據（basis）。study 要有出處；inferred 是照那篇的結果推的；definition 照動作定義；coach 是教練經驗 */
+export const WHY = { load: '重量', balance: '平衡', kneel: '要跪', rotate: '多了轉體', back: '下背負擔', 'front-leg': '前腳負擔', knee: '膝蓋負擔', depth: '蹲的深度', overhead: '舉過頭' };
+export const LADDER_BASIS = { study: '研究', inferred: '照研究推算', definition: '依動作定義', coach: '教練經驗' };
+
+export function problems({ sources, moves, extra = [], ladder = { moves: {}, steps: [] } }) {
   const out = [], used = new Set(), seen = new Set();
   const refs = (at, list) => (list || []).forEach(r => {
     used.add(r.src);
@@ -25,6 +31,10 @@ export function problems({ sources, moves }) {
     if (!s.authors || !s.year || !s.title || !s.about) out.push(`出處 ${id}：authors、year、title、about 要寫齊`);
     if (!/^https:\/\//.test(s.url || '')) out.push(`出處 ${id}：url 要是 https`);
     if (!READ[s.read]) out.push(`出處 ${id}：read 要是 ${Object.keys(READ).join('、')}`);
+    if (s.kind != null && !KIND[s.kind]) out.push(`出處 ${id}：kind 要是 ${Object.keys(KIND).join('、')}`);
+    if (s.pub != null && !/^https:\/\/doi\.org\/10\./.test(s.pub)) out.push(`出處 ${id}：pub（期刊版）要是 https://doi.org/ 的連結`);
+    /* 連結要直接開那一篇：有 DOI 的寫 https://doi.org/…；期刊沒給 DOI 的連到 PubMed Central；兩種都不是的（手冊、碩士論文、研討會論文）要寫 kind，畫面上才會標出來 */
+    if (!/^https:\/\/doi\.org\/10\.\d{4,9}\/\S+$/.test(s.url || '') && !/^https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC\d+\/?$/.test(s.url || '') && !s.kind) out.push(`出處 ${id}：url 要是 https://doi.org/…（期刊沒給 DOI 的連到 PubMed Central）；不是期刊論文的要寫 kind`);
   }
   for (const m of moves) {
     const at = m.file;
@@ -52,6 +62,32 @@ export function problems({ sources, moves }) {
       if (c.personal && (typeof model[c.personal.fn] !== 'function' || !c.personal.inputs || !c.personal.why)) out.push(`${w}：personal 的 fn 要在 model.mjs 裡，inputs、why 要寫`);
     }
   }
+  /* extra.json：動作以外、畫面上也有寫出來的標準（超慢跑的步頻、用身高估身材），一樣要有出處 */
+  for (const e of extra) {
+    if (!e.id || !e.zh) out.push(`extra.json ${e.id || '?'}：id、zh 要寫`);
+    refs(`extra.json ${e.id}`, e.refs);
+    if (!(e.refs || []).length) out.push(`extra.json ${e.id}：沒有出處`);
+  }
+  /* ladder.json */
+  const LM = ladder.moves, pair = new Set(), taken = new Set();
+  for (const [id, m] of Object.entries(LM)) {
+    if (!m.key && !m.cat) out.push(`ladder.json ${id}：key、cat 至少要有一個`);
+    if (m.key && !rowByKey(m.key)) out.push(`ladder.json ${id}：同義詞表沒有 ${m.key}`);
+    if (!m.key && !m.zh) out.push(`ladder.json ${id}：沒有 key 的要寫 zh`);
+    for (const k of [m.key, m.cat].filter(Boolean)) { if (taken.has(k)) out.push(`ladder.json ${id}：${k} 已經在別的動作裡`); taken.add(k); }
+    if (!ladder.steps.some(s => s.easy === id || s.hard === id)) out.push(`ladder.json ${id}：沒有接到別的動作`);
+  }
+  for (const s of ladder.steps) {
+    const at = `ladder.json ${s.easy} → ${s.hard}`, study = s.basis === 'study' || s.basis === 'inferred';
+    if (!LM[s.easy] || !LM[s.hard] || s.easy === s.hard) out.push(`${at}：兩個動作都要在 moves 裡`);
+    if (!WHY[s.why]) out.push(`${at}：why 要是 ${Object.keys(WHY).join('、')}`);
+    if (!LADDER_BASIS[s.basis]) out.push(`${at}：basis 要是 ${Object.keys(LADDER_BASIS).join('、')}`);
+    if (study !== !!(s.refs || []).length) out.push(`${at}：${study ? '沒有出處' : '有出處的 basis 要寫 study 或 inferred'}`);
+    if (pair.has(s.easy + ' ' + s.hard)) out.push(`${at}：寫了兩次`); pair.add(s.easy + ' ' + s.hard);
+    refs(at, s.refs);
+  }
+  const harder = (id, seen = []) => ladder.steps.filter(s => s.easy === id).some(s => seen.includes(s.hard) || harder(s.hard, [...seen, s.hard]));
+  for (const id of Object.keys(LM)) if (harder(id, [id])) { out.push(`ladder.json ${id}：一路往難的走會繞回來`); break; }
   for (const id of Object.keys(sources)) if (!used.has(id)) out.push(`出處 ${id}：沒有動作用到`);
   return out;
 }

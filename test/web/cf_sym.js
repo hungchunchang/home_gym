@@ -20,15 +20,19 @@ const TOOLS = () => {
     const out = { over: [] }, over = at => { const o = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (o > 0) out.over.push(at + ':' + o); };
     /* 設定 */
     await __go('#/settings');
-    const ctl = [...document.querySelectorAll('#main .card:not(.ai-set) > .cfg-row.wide')].map(r => { const c = r.lastElementChild, a = R(c), b = R(r); return { l: Math.round(a.left), r: Math.round(a.right), rl: Math.round(b.left), rr: Math.round(b.right) }; });
+    const ctl = []; out.segs = []; out.segClip = 0; out.btnGroups = [];   // 一格一格打開來量（收起來的看不到）
+    for (const b of [...document.querySelectorAll('#main .set-h')]) {
+      if (b.getAttribute('aria-expanded') !== 'true') b.click(); await __calm(); const sec = b.closest('.set-sec'), body = sec.querySelector('.set-b');
+      if (!body.classList.contains('ai-set')) {
+        ctl.push(...[...body.querySelectorAll(':scope > .cfg-row.wide')].map(r => { const c = r.lastElementChild, a = R(c), b = R(r); return { l: Math.round(a.left), r: Math.round(a.right), rl: Math.round(b.left), rr: Math.round(b.right) }; }));
+        out.segs.push(...[...body.querySelectorAll('.seg')].filter(vis).map(s => spread([...s.children])).filter(x => x > 1)); out.segClip += clipped([...body.querySelectorAll('.seg > button')]);
+      }
+      out.btnGroups.push(...[...body.querySelectorAll('.set-btns')].map(g => spread([...g.children].filter(vis)))); over('settings-' + sec.dataset.set);
+    }
     out.ctlN = ctl.length;
     out.ctlLeft = new Set(ctl.map(c => c.l)).size; out.ctlRight = new Set(ctl.map(c => c.r)).size;
     out.ctlFill = ctl.every(c => Math.abs(c.l - c.rl) <= 1 && Math.abs(c.r - c.rr) <= 1);
     out.ctlRightEdge = ctl.every(c => Math.abs(c.r - c.rr) <= 1);
-    out.segs = [...document.querySelectorAll('#main .card:not(.ai-set) .seg')].filter(vis).map(s => spread([...s.children])).filter(x => x > 1);
-    out.segClip = clipped([...document.querySelectorAll('#main .card:not(.ai-set) .seg > button')]);
-    out.btnGroups = [...document.querySelectorAll('#main .set-btns')].map(g => spread([...g.children].filter(vis)));
-    over('settings');
     /* 紀錄：每日 */
     Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', sub: null, day: null, week: null, month: null, detail: false, list: false });
     await __go('#/stats');
@@ -51,7 +55,9 @@ const TOOLS = () => {
     /* 動作影片：篩選 */
     await __go('#/library');
     const lt = document.querySelector('#main .lib-tools'), search = lt.querySelector('input'), sels = [...lt.querySelectorAll('select')];
-    out.lib = { spread: spread(sels), sameRow: Math.abs(R(sels[0]).top - R(sels[1]).top) < 2, left: Math.round(R(sels[0]).left - R(search).left), right: Math.round(R(search).right - R(sels[1]).right) };
+    const cells = [search, ...sels];
+    out.lib = { n: cells.length, spread: spread(cells), sameRow: Math.abs(R(cells[0]).top - R(cells[1]).top) < 2 && Math.abs(R(cells[2]).top - R(cells[3]).top) < 2 && R(cells[2]).top > R(cells[0]).bottom,
+      left: Math.round(R(cells[2]).left - R(cells[0]).left), right: Math.round(R(cells[1]).right - R(cells[3]).right) };
     /* 自我檢查 */
     openSelfCheck(() => {}); await __t.until(() => __t.modal()); await __calm();
     const m = __t.modal(), h2 = m.querySelector('.modal-head h2'), tag = h2.querySelector('.pq-tag'), first = document.createRange();
@@ -116,7 +122,7 @@ const DOCS = () => {
   T('Y4 records: 前一天／後一天 and 上一週／下一週 are one width, nothing clipped', v => v.dayNav <= 1 && v.dayClip === 0 && v.weekNav <= 1 && v.weekClip === 0, v => [v.dayNav, v.dayClip, v.weekNav, v.weekClip]);
   T('Y5 family: 邀請 and 分享邀請連結 side by side, one width, their outer edges on the edges of the email box; nothing clipped',
     v => v.inv && v.inv.n === 2 && v.inv.spread <= 1 && v.inv.sameRow && Math.abs(v.inv.left) <= 1 && Math.abs(v.inv.right) <= 1 && v.inv.clip === 0, v => v.inv);
-  T('Y6 exercise library on a phone: 全部部位 and 全部器材 side by side, one width, edges on the search box edges', (v, w) => w > 900 || (v.lib.spread <= 1 && v.lib.sameRow && Math.abs(v.lib.left) <= 1 && Math.abs(v.lib.right) <= 1), v => v.lib);
+  T('Y6 exercise library on a phone: search｜全部 and 全部部位｜全部器材 in two rows of two, one width, edges lined up', (v, w) => w > 900 || (v.lib.n === 4 && v.lib.spread <= 1 && v.lib.sameRow && Math.abs(v.lib.left) <= 1 && Math.abs(v.lib.right) <= 1), v => v.lib);
   T('Y7 self-check: 是／否 equal; 「可略過」 stays on the title line or starts a new line flush left (never indented)', v => v.pqSegs.length === 0 && v.pqTag !== 'indented', v => [v.pqSegs, v.pqTag]);
   T('Y8 改示範: 取消 and 存好了 one width, side by side; on a phone 拿掉示範 has its own line above them; nothing clipped',
     (v, w) => v.demoFoot.spread <= 1 && v.demoFoot.sameRow && v.demoFoot.clip === 0 && (w > 900 || v.demoFoot.ghostAbove !== false), v => v.demoFoot);

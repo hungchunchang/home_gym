@@ -61,7 +61,7 @@ const TOOLS = () => {
     eye: txt(document.querySelector('.home-eyebrow')), h1: txt(document.querySelector('.home h1')), meta: (document.querySelector('.home-meta') || {}).textContent || null,
     btn: txt([...document.querySelectorAll('.home .btn-start')].pop() || null), btns: [...document.querySelectorAll('.home .btn-start')].map(txt), footHidden: document.querySelector('.home-foot').hidden,
     rows: [...document.querySelectorAll('.home .hx-row')].map(r => ({ extra: r.classList.contains('hx-extra'), ic: r.querySelector('.hx-thumb.hx-ic') ? (r.querySelector('.hx-thumb.act') ? 'act' : 'strength') : null, name: txt(r.querySelector('.hx-name b')), sub: txt(r.querySelector('.hx-name span')), rx: txt(r.querySelector('.hx-rx')), hr: txt(r.querySelector('.hx-hr')), end: txt(r.querySelector('.hx-vid')) })),
-    geom: { nav: box(document.querySelector('.wk-nav')), strip: box(document.querySelector('.wk')), eye: box(document.querySelector('.home-eyebrow')), h1: box(document.querySelector('.home h1')), meta: box(document.querySelector('.home-meta')) },
+    geom: { nav: box(document.querySelector('.wk-nav')), strip: box(document.querySelector('.wk')), eye: box(document.querySelector('.home-eyebrow')), h1: box(document.querySelector('.home h1')), meta: box(document.querySelector('.home-meta')), head: box(document.querySelector('.home-head')) },
   });
 };
 
@@ -113,6 +113,16 @@ const SEED = async () => {
     && v.kids[1].name === D.s1 && v.kids[1].line === `19:05・${D.nB} 個動作` && !v.kids[1].sel && v.kids[2].name === '散步' && v.opens === 0, v.kids);
   check('S1b with a stack selected the panel is that session: its name, 09:30 – 10:18・N 個動作・K 組, the plan name, then one row per exercise',
     v.panel.h2 === D.s0 && v.panel.sub[0] === `09:30 – 10:18・${D.n0} 個動作・${D.sets0} 組` && v.panel.sub[1] === D.plan && same(v.panel.rows, D.names0), v.panel);
+
+  /* ---------- S1c 練完那一頁按「看紀錄」：選好剛剛做完的那一次，不是今天最早的那一次；之前停在看年也會回到這一天 ---------- */
+  const fin = await P.ev(async () => {
+    await __stats({ tab: 'year' }); location.hash = '#/train/st-b'; await __t.until(() => document.querySelector('#main .fin-did'), 4000);
+    const rows = [...document.querySelectorAll('#main .fin-did .fin-row')].map(r => [__txt(r.querySelector('strong')), __txt(r.querySelector('.fin-sets'))]);
+    await __t.click('看紀錄', document.querySelector('#main')); await __t.until(() => location.hash === '#/stats' && document.querySelector('.rmain .rdone')); await __calm(); return { rows, v: __day() };
+  });
+  check('S1c "看紀錄" on the finish page of the second session opens that day with the second session selected and its exercises listed (even when the records page was left on 年)',
+    same(fin.rows.map(r => r[0]), D.names1) && fin.rows.every(r => /組/.test(r[1])) && same(fin.v.kids.map(k => k.kind), ['stack', 'stack', 'act']) && !fin.v.kids[0].sel && fin.v.kids[1].sel && fin.v.panel.h2 === D.s1 && same(fin.v.panel.rows, D.names1), fin);
+  await P.ev(() => __stats({}));
 
   /* ---------- S2 點第二疊：在原地攤開 ---------- */
   const before = v.kids[0].box;
@@ -194,13 +204,13 @@ const SEED = async () => {
   await P.ev(d => __home(d), D.mon);
   let hm = await P.ev(() => __homeView());
   check('H2 that day: 這一天有運動, 一共 1 小時 10 分, one row per exercise (watch strength: 名稱（Garmin）, 5 個動作・10 組, 40 分鐘, 平均心率 112, 看紀錄; run: 4 公里・30 分鐘, 平均心率 135), no plan links',
-    hm.h1 === '這一天有運動' && hm.meta === '一共 1 小時 10 分' && hm.btn === '新增紀錄' && hm.footHidden
+    /^(昨天|前天|這一天)有運動$/.test(hm.h1) && hm.meta === '一共 1 小時 10 分' && hm.btn === '新增紀錄' && hm.footHidden
     && same(hm.rows, [{ extra: true, ic: 'strength', name: '早上重訓（Garmin）', sub: '5 個動作・10 組', rx: '40 分鐘', hr: '平均心率 112', end: '看紀錄' }, { extra: true, ic: 'act', name: '傍晚慢跑', sub: '跑步', rx: '4 公里・30 分鐘', hr: '平均心率 135', end: '看紀錄' }]), hm);
-  const at = g => Object.fromEntries(Object.entries(g).map(([k, b]) => [k, k === 'nav' || k === 'strip' ? b : [b[0], b[1], b[3]]]));   // 字的寬度跟著內容；左上角和高度不變
+  const at = g => Object.fromEntries(Object.entries(g).map(([k, b]) => [k, k === 'nav' || k === 'strip' || k === 'head' ? b : k === 'meta' ? [b[0], b[1]] : [b[0], b[1], b[3]]]));   // 字的寬度（和說明那一行的高度）跟著內容；左上角和整塊的大小不變
   check('H3 the week row, the strip, the date, the big title and the line under it are exactly where they are on a rest day', same(at(hm.geom), at(rest.geom)), { rest: rest.geom, moved: hm.geom });
   await P.ev(async () => { document.querySelector('.home .hx-extra').click(); await __t.until(() => document.querySelector('.rtop')); await __calm(); });
-  const to = await P.ev(() => ({ hash: location.hash, tab: statsState.tab, sub: statsState.sub }));
-  check('H4 tapping a row opens the records page on that day', to.hash === '#/stats' && to.tab === 'week' && to.sub === D.mon, to);
+  const to = await P.ev(() => ({ hash: location.hash, tab: statsState.tab, day: statsState.day }));
+  check('H4 tapping a row opens the records page on that day', to.hash === '#/stats' && to.tab === 'today' && to.day === D.mon, to);
 
   /* ---------- H5 排了課表的今天：另外做的運動接在最後 ---------- */
   await P.ev(d => __home(d), D.today);

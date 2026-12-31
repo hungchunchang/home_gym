@@ -37,8 +37,8 @@ const PLAN = {
           id: { type: 'string', pattern: '^[a-z0-9][a-z0-9_-]*$', description: 'An id in lowercase letters, digits and hyphens, for example "chair-sit-to-stand". It ties the items below to this definition. Any id will do for an exercise you have not looked up: when the name matches one in the library, that exercise and its own id are used.' },
           name: { type: 'string', description: 'Name of the exercise in the user\'s language. Give it for every exercise: the name is how an exercise already in the library is recognised.' },
           bodyParts: { type: 'array', items: { type: 'string' }, description: 'Body parts trained, for example ["大腿前側", "臀部"].' },
-          description: { type: 'string', description: 'How to do it, in two to four plain sentences.' },
-          cues: { type: 'array', items: { type: 'string' }, description: 'Short form cues, one sentence each (optional).' },
+          description: { type: 'string', description: 'How to do it, in two to four plain sentences that hold for anyone doing the exercise. Never the sets, weights, dates or results of a particular workout ("5x5 at 55 kg", "easy max 190 kg"): the description travels with the exercise, also to a coach\'s students, so such text is left out and reported. Results go in records (add_workout_records) or notes (add_exercise_note).' },
+          cues: { type: 'array', items: { type: 'string' }, description: 'Short form cues, one sentence each (optional). General cues only, no results of a particular workout.' },
           equipment: { type: 'string', description: 'Equipment needed (optional).' },
         },
       },
@@ -103,6 +103,47 @@ function planArg(plan) {
 }
 const text = v => (v == null || v === '' ? undefined : String(v));
 const int = v => (v == null || v === '' ? undefined : Number(v));
+
+/* 直接存成紀錄的一次訓練（add_workout_records） */
+const RECORD = {
+  type: 'object',
+  required: ['date', 'items'],
+  properties: {
+    date: { type: 'string', pattern: YMD, description: 'The day it was done, YYYY-MM-DD; today or earlier.' },
+    title: { type: 'string', maxLength: 100, description: 'A short name for the workout, for example "下肢". Leave the date out of it (optional).' },
+    note: { type: 'string', maxLength: 2000, description: 'A note on the whole workout (optional).' },
+    items: {
+      type: 'array',
+      minItems: 1,
+      description: 'The exercises done, in order.',
+      items: {
+        type: 'object',
+        required: ['exercise', 'sets'],
+        properties: {
+          exercise: { type: 'string', description: 'Name of the exercise in the person\'s language, or its id in their library.' },
+          key: { type: 'string', pattern: '^ex_[0-9a-f]{10}$', description: 'The row of the shared exercise table, when an earlier answer listed candidates and one of them is right (optional).' },
+          new: { type: 'boolean', description: 'True only when the person confirms this is a different exercise from the candidates listed (optional).' },
+          bodyParts: { type: 'array', items: { type: 'string' }, description: 'Body parts trained, for an exercise that is not in the library yet (optional).' },
+          note: { type: 'string', maxLength: 2000, description: 'A note on this exercise (optional). When the repetitions are for each side, say so here.' },
+          sets: {
+            type: 'array',
+            minItems: 1,
+            description: 'The sets in order, each with its own numbers.',
+            items: {
+              type: 'object',
+              properties: {
+                reps: { type: 'integer', minimum: 1, maximum: 500, description: 'Repetitions. Give either reps or durationSec.' },
+                durationSec: { type: 'integer', minimum: 1, maximum: 3600, description: 'Seconds, for a timed set.' },
+                weightKg: { type: 'number', minimum: 0, maximum: 500, description: 'Weight in kilograms; 0 or left out for bodyweight. Convert pounds.' },
+                count: { type: 'integer', minimum: 1, maximum: 50, description: 'How many sets in a row were exactly like this one; 1 when left out.' },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
 
 /* 課表以外的運動（activity/v1）：每一種運動收哪些數字，照 cli/lib/activity-format.mjs 的那張表列出來 */
 const ACTIVITY_KINDS = ACTIVITY_TYPES.map(t => `${t} (${ACTIVITY_TABLE.types[t].label})`).join(', ');
@@ -223,6 +264,19 @@ function planSaid(r, x) {
   const gaps = gapsSaid(o.gaps, true);
   if (gaps) out.push(gaps);
   return out.join(' ');
+}
+function recordsSaid(r, x) {
+  const o = r && typeof r === 'object' ? r : {}, n = (o.recorded || []).length, many = k => `${k} workout${k === 1 ? '' : 's'}`;
+  const skip = o.skipped && o.skipped.length ? ` Left out: ${pairs(o.skipped)}.` : '';
+  if (o.dryRun === true) return `Nothing was saved: this was only a check (dry_run); ${many(n)} can be recorded. Call add_workout_records again without dry_run to save.${skip}`;
+  if (!n) return `Nothing was saved.${skip}`;
+  return `Saved: ${many(n)} in the person's records (${pairs(o.recorded)}). No plan was made.${skip}`;
+}
+function changesSaid(r, x) {
+  const o = r && typeof r === 'object' ? r : {}, n = (o.changed || []).length, many = k => `${k} record${k === 1 ? '' : 's'}`;
+  const same = o.unchanged && o.unchanged.length ? ` Already that way: ${o.unchanged.map(v => v.join(' ')).join(', ')}.` : '';
+  if (o.dryRun === true) return `Nothing was saved: this was only a check (dry_run); ${many(n)} would change. Call change_workout_records again without dry_run to save.${same}`;
+  return n ? `Saved: changed ${many(n)} (${o.changed.map(v => v.join(' ')).join(', ')}).${same}` : `Nothing was changed.${same}`;
 }
 function namesSaid(r) {
   const e = r && r.exercise ? r.exercise : null;
@@ -408,7 +462,7 @@ export const TOOLS = [
   {
     name: 'add_plan',
     title: 'Add a workout plan',
-    description: 'Saves a workout plan to the signed-in person\'s account; it appears in the app the next time it syncs. It can be the first and only call: no other tool has to be called before it. Define each exercise the plan uses in plan.exercises with its name (and, for a new one, its body parts and how to do it); names are matched to the exercises already in the person\'s library, so an existing exercise is reused instead of added twice, and the answer lists which were matched and which were created. A new name that may be an exercise the person already has (another name of one in the same row of the shared exercise table, or a name containing one) is not added on a guess: nothing is saved and the answer lists the candidates with their keys; ask the person if unsure, then call again with the key of the right one in that exercise\'s definition, or with new set to true if it really is a different exercise. Use this to turn free-form workout notes into a structured plan as they were written. When you design or change a plan yourself, first make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed, and ask the person for whatever is missing instead of making it up; when their health or symptoms call for it, say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check). Put days still to come in schedule and days already done in done. The answer begins with one line saying whether the plan was saved. When the plan has mistakes nothing is saved and the answer lists what to fix; correct those and call again. Set dry_run to check without saving. ' + AI_PLAN_NOTE,
+    description: 'Saves a workout plan to the signed-in person\'s account; it appears in the app the next time it syncs. It can be the first and only call: no other tool has to be called before it. Define each exercise the plan uses in plan.exercises with its name (and, for a new one, its body parts and how to do it); names are matched to the exercises already in the person\'s library, so an existing exercise is reused instead of added twice, and the answer lists which were matched and which were created. A new name that may be an exercise the person already has (another name of one in the same row of the shared exercise table, or a name containing one) is not added on a guess: nothing is saved and the answer lists the candidates with their keys; ask the person if unsure, then call again with the key of the right one in that exercise\'s definition, or with new set to true if it really is a different exercise. Use this to turn free-form workout notes into a structured plan as they were written. When you design or change a plan yourself, first make sure you know who will train, their health and what to watch for, their goal, how often and how long they train, the equipment at hand, what to avoid and what they want changed, and ask the person for whatever is missing instead of making it up; when their health or symptoms call for it, say plainly that a doctor or physiotherapist should clear exercise first (get_guide lists what to check). Put days still to come in schedule and days this plan was already done in done; to bring in records of past training use add_workout_records instead, so that they do not become plans. The answer begins with one line saying whether the plan was saved. When the plan has mistakes nothing is saved and the answer lists what to fix; correct those and call again. Set dry_run to check without saving. ' + AI_PLAN_NOTE,
     inputSchema: obj({ plan: PLAN, schedule: SCHEDULE, done: DONE, dry_run: { type: 'boolean', description: 'Check the plan and report problems without saving anything.' } }, ['plan']),
     annotations: WRITE,
     say: planSaid,
@@ -442,7 +496,7 @@ export const TOOLS = [
   {
     name: 'add_past_workouts',
     title: 'Record workouts already done',
-    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For a plan that is not saved yet, use add_plan with done instead. A coach can also record them for students who have joined one of the coach\'s classrooms (give room and to; see myStudents in list_people), for example after a class the coach ran: the plan is one of the coach\'s own, its exercises are matched by name to each student\'s library (ones the student does not have are added), and the records go straight into each student\'s records, marked as recorded by the coach. The student and that coach can change or delete them later. Family members cannot record for each other.',
+    description: 'Records that sessions of a plan already in the account were done on past days. Each day becomes a completed workout with the sets and reps written in the plan. For past training that did not follow a saved plan, use add_workout_records instead; do not make a plan just to hold records. A coach can also record them for students who have joined one of the coach\'s classrooms (give room and to; see myStudents in list_people), for example after a class the coach ran: the plan is one of the coach\'s own, its exercises are matched by name to each student\'s library (ones the student does not have are added), and the records go straight into each student\'s records, marked as recorded by the coach. The student and that coach can change or delete them later. Family members cannot record for each other.',
     inputSchema: obj({
       plan: { type: 'string', description: 'The plan\'s id or title (for students: one of my own plans).' },
       done: { ...DONE, minItems: 1 },
@@ -459,9 +513,52 @@ export const TOOLS = [
     },
   },
   {
+    name: 'add_workout_records',
+    title: 'Bring in records of past workouts',
+    description: 'Saves workouts the person already did straight into their records, without making a plan. Use it whenever they give you past training to keep: a notebook, a spreadsheet, a screenshot of another strength app, or what they tell you they did. One record is one workout on one day, with the repetitions and weight of each set as they were, so sets of 10, 8 and 6 stay three different sets. Send many workouts in one call (at most 60) and the rest in further calls. Nothing is added to the plans; the person can later save any record as a plan in the app. Exercises are matched by name to the person\'s library, and new ones are added to it; when a name may be an exercise they already have, nothing is saved and the answer lists the candidates with their keys, as add_plan does. Keep names and notes in the person\'s language and do not make up dates or numbers: ask when a day is unclear. What was done on a day (sets, weights, a max) goes in the sets and the note of that record, never in an exercise\'s description, which only says how the exercise is done. A workout already recorded on that day with the same sets is not recorded twice. For sessions done from a plan in the account use add_past_workouts; for runs, rides and swims use add_activities.',
+    inputSchema: obj({
+      records: { type: 'array', minItems: 1, maxItems: 60, description: 'The workouts, one object for each.', items: RECORD },
+      dry_run: { type: 'boolean', description: 'Check the records and report problems without saving anything.' },
+    }, ['records']),
+    annotations: WRITE,
+    say: recordsSaid,
+    fails: 'Nothing was saved. ',
+    run: (a, s, x) => {
+      if (!Array.isArray(x.records) || !x.records.length) throw bad('records is required: a list of workouts, each with date and items.');
+      return a.recordsAdd(s, { records: x.records, dryRun: x.dry_run === true || x.dry_run === 'true' });
+    },
+  },
+  {
+    name: 'change_workout_records',
+    title: 'Correct saved workout records',
+    description: 'Corrects the sets of workouts already in the signed-in person\'s records. Use it when a record does not match what was done: wrong repetitions or weights, sets that were not all alike, or several exercises written as one. Name the record by its id from get_logs, then for each exercise to correct give what should stand in its place: one entry without exercise keeps the same exercise and changes only its sets, and several entries split it into separate exercises. The sets given replace all sets of that exercise, so send every set. Exercises not mentioned, the date and the workout\'s own note stay as they are. Exercises are matched by name as in add_workout_records. Send up to 60 records in one call. When anything is wrong nothing is saved and the answer lists what to fix. The earlier numbers are not kept, so change only what the person asked for, and use dry_run to check a large batch first. It does not delete records.',
+    inputSchema: obj({
+      changes: { type: 'array', minItems: 1, maxItems: 60, description: 'The records to correct, one object for each.', items: {
+        type: 'object', required: ['record', 'exercises'], properties: {
+          record: { type: 'string', description: 'The record\'s id, from get_logs or get_day.' },
+          exercises: { type: 'array', minItems: 1, description: 'The exercises of that record to correct.', items: {
+            type: 'object', required: ['exercise', 'to'], properties: {
+              exercise: { type: 'string', description: 'The exercise as it is in the record now: its id or name.' },
+              to: { type: 'array', minItems: 1, description: 'What stands in its place, in order.', items: {
+                type: 'object', required: ['sets'], properties: { ...RECORD.properties.items.items.properties,
+                  exercise: { type: 'string', description: 'Name or id of the exercise. Leave out to keep the same one.' },
+                  note: { type: 'string', maxLength: 2000, description: 'A note on this exercise. When left out, the note already there stays (after a split, with the first entry or the one that keeps the exercise).' } } } },
+            } } },
+        } } },
+      dry_run: { type: 'boolean', description: 'Check the changes and report problems without saving anything.' },
+    }, ['changes']),
+    annotations: { ...WRITE, destructiveHint: true },
+    say: changesSaid,
+    fails: 'Nothing was saved. ',
+    run: (a, s, x) => {
+      if (!Array.isArray(x.changes) || !x.changes.length) throw bad('changes is required: a list of { record, exercises }.');
+      return a.recordsChange(s, { changes: x.changes, dryRun: x.dry_run === true || x.dry_run === 'true' });
+    },
+  },
+  {
     name: 'add_workout_note',
     title: 'Write notes on a finished workout',
-    description: 'Saves a reflection on one of the signed-in person\'s finished workouts: a note for the whole workout and, when useful, notes for single exercises. It shows in the app\'s records the next time it syncs. Use it after talking the workout over with the person, and write what they told you in their own language, in short plain sentences: how it felt, what was hard, any discomfort, what to change next time. The text is added after notes that are already there, unless replace is true. The day needs a finished workout record (see get_day); when there is none, record it first with add_past_workouts.',
+    description: 'Saves a reflection on one of the signed-in person\'s finished workouts: a note for the whole workout and, when useful, notes for single exercises. It shows in the app\'s records the next time it syncs. Use it after talking the workout over with the person, and write what they told you in their own language, in short plain sentences: how it felt, what was hard, any discomfort, what to change next time. The text is added after notes that are already there, unless replace is true. The day needs a finished workout record (see get_day); when there is none, record it first with add_workout_records, or add_past_workouts when it followed a plan.',
     inputSchema: obj({
       date: { type: 'string', pattern: YMD, description: 'The day of the workout, YYYY-MM-DD. Today when left out.' },
       note: { type: 'string', maxLength: 2000, description: 'Note for the whole workout.' },
@@ -481,7 +578,7 @@ export const TOOLS = [
       if (!text(x.note) && !items) throw bad('Give note (for the whole workout) or exercise_notes.');
       try { return await a.logNote(s, { date: text(x.date), note: text(x.note), items, replace: x.replace === true || x.replace === 'true', log: text(x.session_title) }); }
       catch (e) {
-        if (e && e.code === 'not-found' && e.what === 'log') e.message += ' Record that day\'s workout first with add_past_workouts (or add_plan with done), then call add_workout_note again.';
+        if (e && e.code === 'not-found' && e.what === 'log') e.message += ' Record that day\'s workout first with add_workout_records (or add_past_workouts when it followed a plan), then call add_workout_note again.';
         throw e;
       }
     },
@@ -594,22 +691,24 @@ export const TOOLS = [
   {
     name: 'set_exercise_guide',
     title: 'Fill in how to do an exercise',
-    description: 'Adds or replaces parts of how to do one exercise in the signed-in person\'s own exercise library: the direction of force, the key points, common mistakes and breathing. The app shows each part under "How to do it" and hides the parts that are empty. Write in the person\'s language, one short sentence per point, for this exercise only; keep to safe, general form cues and do not give medical advice. Give only the parts to change; a list you give replaces the whole list. Use clear to take parts off.',
+    description: 'Adds or replaces parts of how to do one exercise in the signed-in person\'s own exercise library: the description, the direction of force, the key points, common mistakes, breathing and equipment. The app shows each part under "How to do it" and hides the parts that are empty. Write in the person\'s language, one short sentence per point, for this exercise only; keep to safe, general form cues and do not give medical advice. Write only what holds for anyone doing the exercise: the sets, weights, dates or results of a particular workout are refused here, because they belong in records (add_workout_records) or notes (add_exercise_note). Give only the parts to change; a list you give replaces the whole list. Use clear to take parts off.',
     inputSchema: obj({
       exercise: { type: 'string', description: 'The exercise to change: its id or any of its names.' },
+      description: { type: 'string', maxLength: 600, description: 'How to do the exercise, in two to four plain sentences (optional). No results of a particular workout.' },
       force: { type: 'string', maxLength: 200, description: 'Direction of force in one sentence, for example "Push the bar straight up from the chest" (optional).' },
       cues: { type: 'array', maxItems: 10, items: { type: 'string', maxLength: 200 }, description: 'Key points in order, one short sentence each; replaces the current key points (optional).' },
       mistakes: { type: 'array', maxItems: 10, items: { type: 'string', maxLength: 200 }, description: 'Common mistakes, one short sentence each; replaces the current list (optional).' },
       breathing: { type: 'string', maxLength: 200, description: 'When to breathe in and out, in one sentence (optional).' },
-      clear: { type: 'array', items: { type: 'string', enum: ['force', 'cues', 'mistakes', 'breathing'] }, description: 'Parts to take off (optional).' },
+      equipment: { type: 'string', maxLength: 100, description: 'Equipment needed, for example "Dumbbell" (optional).' },
+      clear: { type: 'array', items: { type: 'string', enum: ['description', 'force', 'cues', 'mistakes', 'breathing', 'equipment'] }, description: 'Parts to take off (optional).' },
     }, ['exercise']),
     annotations: WRITE,
-    say: r => { const e = r && r.exercise; if (!e) return ''; if (!r.changed) return `Nothing changed: "${e.name}" already was that way.`; const has = ['force', 'cues', 'mistakes', 'breathing'].filter(k => e[k]); return `Saved: "${e.name}" now shows ${has.length ? has.join(', ') : 'no extra parts'} under "How to do it".`; },
+    say: r => { const e = r && r.exercise; if (!e) return ''; if (!r.changed) return `Nothing changed: "${e.name}" already was that way.`; const has = ['description', 'force', 'cues', 'mistakes', 'breathing', 'equipment'].filter(k => e[k]); return `Saved: "${e.name}" now shows ${has.length ? has.join(', ') : 'no extra parts'} under "How to do it".`; },
     run: (a, s, x) => {
       if (!text(x.exercise)) throw bad('exercise is required: the id or a name of the exercise.');
       const clear = x.clear == null || x.clear === '' ? [] : Array.isArray(x.clear) ? x.clear : [x.clear];
-      if (x.force == null && x.cues == null && x.mistakes == null && x.breathing == null && !clear.length) throw bad('Give at least one of force, cues, mistakes, breathing, or clear.');
-      return a.exerciseGuide(s, { exercise: text(x.exercise), force: x.force, cues: x.cues, mistakes: x.mistakes, breathing: x.breathing, clear });
+      if (x.description == null && x.force == null && x.cues == null && x.mistakes == null && x.breathing == null && x.equipment == null && !clear.length) throw bad('Give at least one of description, force, cues, mistakes, breathing, equipment, or clear.');
+      return a.exerciseGuide(s, { exercise: text(x.exercise), description: x.description, force: x.force, cues: x.cues, mistakes: x.mistakes, breathing: x.breathing, equipment: x.equipment, clear });
     },
   },
   {

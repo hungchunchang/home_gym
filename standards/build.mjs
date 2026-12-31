@@ -1,15 +1,16 @@
 // 從 sources.json 和 moves/*.json 做出 overview.md（給人看的總表）。改完資料跑一次：node standards/build.mjs
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { load, problems, BASIS, READ } from './check.mjs';
+import { rowByKey } from '../cli/lib/exercise-names.mjs';
+import { load, problems, BASIS, READ, KIND, WHY, LADDER_BASIS } from './check.mjs';
 
 export const range = c => {
-  const u = { deg: '°', ratio: ' 倍', yes: '' }[c.unit] ?? '';
+  const u = { deg: '°', ratio: ' 倍', sec: ' 秒', yes: '' }[c.unit] ?? '';
   if (c.unit === 'yes') return '有做到';
   if (c.min != null && c.max != null) return `${c.min}–${c.max}${u}`;
   return c.min != null ? `≥ ${c.min}${u}` : c.max != null ? `≤ ${c.max}${u}` : '照身材算';
 };
-export function overview({ sources, moves }) {
+export function overview({ sources, moves, extra = [], ladder = { moves: {}, steps: [] } }) {
   const cite = r => { const s = sources[r.src]; return `[${s.authors} ${s.year}](${s.url})${s.read === 'full' ? '' : `（${READ[s.read]}）`}`; };
   const says = r => `${cite(r)}：${r.says}`;
   const L = ['<!-- 這個檔案是 node standards/build.mjs 做出來的，不要直接改 -->', '# 各動作的標準和出處', '', '角度是關節的夾角，打直是 180°。「打分數」是鏡頭可以拿來算分的；「只顯示」是給人參考、不扣分。', '',
@@ -24,7 +25,10 @@ export function overview({ sources, moves }) {
     if (m.teach?.length) L.push('', '教學重點：', '', ...m.teach.map(t => `- ${t.zh}${t.refs?.length ? `（${t.refs.map(says).join('；')}）` : ''}`));
     L.push('', '還不知道的：', '', ...m.gaps.map(g => `- ${g}`));
   }
-  L.push('', '## 出處', '', ...Object.values(sources).map(s => `- ${s.authors} ${s.year}. [${s.title}](${s.url})。${s.about}。${READ[s.read]}。`), '');
+  if (extra.length) L.push('', '## 動作以外的標準', '', ...extra.map(e => `- ${e.zh}（${e.refs.map(says).join('；')}）`));
+  const nm = id => { const m = ladder.moves[id]; return m.zh || rowByKey(m.key).zh[0]; };
+  if (ladder.steps.length) L.push('', '## 簡單一點、難一點', '', '| 簡單一點 | 難一點 | 差在哪 | 依據 |', '|---|---|---|---|', ...ladder.steps.map(s => `| ${nm(s.easy)} | ${nm(s.hard)} | ${WHY[s.why]} | ${[LADDER_BASIS[s.basis], ...(s.refs || []).map(says)].join('。')} |`));
+  L.push('', '## 出處', '', ...Object.values(sources).map(s => `- ${s.authors} ${s.year}. [${s.title}](${s.url})${s.kind ? `〔${KIND[s.kind]}〕` : ''}。${s.about}。${READ[s.read]}。${s.pub ? `期刊版：<${s.pub}>。` : ''}`), '');
   return L.join('\n');
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

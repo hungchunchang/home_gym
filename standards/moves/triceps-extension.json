@@ -1,0 +1,57 @@
+{
+ "id": "triceps-extension",
+ "order": 37,
+ "zh": "三頭肌伸展",
+ "en": "Triceps extension",
+ "keys": [
+  "ex_2d2df4f2cd"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "elbowTop",
+   "zh": "伸直・手肘",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "maeo2022",
+     "says": "每一下從手肘彎 90° 做到完全伸直"
+    }
+   ],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "elbowLow",
+   "zh": "最低點・手肘",
+   "at": "low",
+   "unit": "deg",
+   "max": 90,
+   "use": "show",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "maeo2022",
+     "says": "最低點是手肘彎 90°"
+    }
+   ]
+  }
+ ],
+ "teach": [
+  {
+   "zh": "手舉過頭做，三頭肌長得比手放身體旁邊做多。",
+   "refs": [
+    {
+     "src": "maeo2022",
+     "says": "練 12 週：長頭 +28.5% 比 +19.6%，整塊 +19.9% 比 +13.9%（21 人，滑輪）"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "研究用的是滑輪；啞鈴或躺著做有沒有一樣的效果沒有讀到。"
+ ]
+}

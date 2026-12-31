@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const TMP = process.env.HOME_GYM_TEST_TMP || path.join(os.tmpdir(), 'home-gym-web');
 fs.mkdirSync(TMP, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.md': 'text/markdown; charset=utf-8' };
+const MIME = { '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.md': 'text/markdown; charset=utf-8' };
 
 async function backend(port, { site, env } = {}) {
   const dev = path.join(ROOT, 'server', 'dev.mjs');
@@ -98,6 +98,8 @@ const HELP = () => {
     await idle(700, 100); for (let i = 0; i < 1200; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(25); }
     for (let i = 0; i < 2800 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(25);
     await idle(900, 100); };
+  // 再同步一次。有一次正在跑的話 cloudSync() 只會回那一次，而它可能已經拿過了（拿不到剛剛在別的地方記的）：先等它做完，再真的跑一次
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };
   window.__signIn = async (sub, email, name) => {
     const r = await fetch('/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub, email, name }) });
     if (!r.ok) throw new Error('測試登入沒有成功：' + r.status);

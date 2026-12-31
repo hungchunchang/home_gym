@@ -8,6 +8,10 @@ const COM = { hat: 0.626, thigh: 0.433, shank: 0.433 };
 export const MID = 0.25; // 腳踝到腳掌中間的水平距離，占腳長
 
 export const fromHeight = h => Object.fromEntries(Object.entries(HEIGHT_RATIO).map(([k, v]) => [k, v * h]));
+// 肩寬（兩邊肩峰之間）占身高的比例：Heinz 等 2003 量的 507 位成人，女 0.222、男 0.232，這裡不分男女取整體的平均。
+export const SHOULDER_RATIO = 0.227;
+/** 只知道身高：「我的身材」那四個長度照平均比例估。同身高的人大腿、小腿各差 1.5 公分上下（Simon 等 2023），所以只是估計；角度跟一般身材算出來一樣，會變的只有公分數 */
+export const byHeight = h => ({ thigh: HEIGHT_RATIO.thigh * h, shank: HEIGHT_RATIO.shank * h, trunk: HEIGHT_RATIO.trunk * h, shoulders: SHOULDER_RATIO * h });
 
 const solve = (f, lo, hi) => {
   let a = f(lo);
@@ -34,3 +38,9 @@ export const splitStep = leg => ({ min: leg, max: leg * 1.2, std: leg });
 
 /* 臥推握距：肩寬（兩邊肩峰的距離）的 1 倍以上、1.5 倍以下（Noteboom 2024） */
 export const benchGrip = shoulders => ({ min: shoulders, max: shoulders * 1.5 });
+
+/* 窄握臥推：肩寬的 0.95–1 倍（Lockie 2017、Saeterbakken 2017 用的握距） */
+export const narrowGrip = shoulders => ({ min: shoulders * 0.95, max: shoulders });
+
+/* 滑輪下拉：肩寬的 1–2 倍，背闊肌的用力差不多（Buonsenso 2025、Andersen 2014） */
+export const pulldownGrip = shoulders => ({ min: shoulders, max: shoulders * 2 });

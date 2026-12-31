@@ -8,21 +8,26 @@ import { load, problems } from './check.mjs';
 const file = f => fileURLToPath(new URL(f, import.meta.url));
 export const PAGE = file('../運動筆記.html');
 const code = f => readFileSync(file(f), 'utf8').replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/\n+$/, '');
-/* 網頁只要看得到的：標準、教學重點、出處（文獻說了什麼、還不知道什麼在 overview.md） */
-export function pageData({ sources, moves }) {
-  const used = m => [...new Set([...m.checks, ...(m.teach || [])].flatMap(x => (x.refs || []).map(r => r.src)))];
+/* 網頁只要看得到的：標準、教學重點、出處（文獻說了什麼、還不知道什麼在 overview.md）。
+   每一項標準、每一條教學重點是哪幾篇（checks[].src、tsrc，跟 teach 同一個順序）；
+   出處：t 短名稱、a 作者、y 年、ti 篇名、url（有 DOI 的是 https://doi.org/…）、r 沒讀全文的（abstract、secondary）、k 不是期刊論文的（check.mjs 的 KIND）、pub 期刊版的 DOI */
+export function pageData({ sources, moves, extra = [], ladder = { moves: {}, steps: [] } }) {
+  const ids = x => [...new Set((x.refs || []).map(r => r.src))];
+  const used = m => [...new Set([...m.checks, ...(m.teach || [])].flatMap(ids))];
   return {
     moves: moves.map(m => ({
-      id: m.id, keys: m.keys || [],
-      checks: m.checks.map(c => ({ id: c.id, zh: c.zh, unit: c.unit, min: c.min, max: c.max, use: c.use, ...(c.personal ? { fn: c.personal.fn, ok: c.personal.ok, me: c.personal.zh } : {}) })),
-      teach: (m.teach || []).map(t => t.zh), src: used(m),
+      id: m.id, keys: m.keys || [], ...(m.camera === 'front' ? { camera: 'front' } : {}),   // camera：鏡頭評分要從正面拍的（沒寫是側面）
+      checks: m.checks.map(c => ({ id: c.id, zh: c.zh, at: c.at, unit: c.unit, min: c.min, max: c.max, use: c.use, ...(c.personal ? { fn: c.personal.fn, ok: c.personal.ok, me: c.personal.zh } : {}), ...(ids(c).length ? { src: ids(c) } : {}) })),
+      teach: (m.teach || []).map(t => t.zh), tsrc: (m.teach || []).map(ids), src: used(m),
     })),
-    sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url }])),
+    extra: Object.fromEntries(extra.map(e => [e.id, ids(e)])),   // 動作以外的標準（extra.json）是哪幾篇
+    ladder: { moves: ladder.moves, steps: ladder.steps.map(s => ({ easy: s.easy, hard: s.hard, why: s.why, basis: s.basis, ...(ids(s).length ? { src: ids(s) } : {}) })) },   // 簡單一點、難一點（ladder.json）
+    sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url, a: s.authors, y: s.year, ti: s.title, ...(s.read !== 'full' ? { r: s.read } : {}), ...(s.kind ? { k: s.kind } : {}), ...(s.pub ? { pub: s.pub } : {}) }])),
   };
 }
 export function blockText(data = load()) {
   const d = pageData(data), row = o => JSON.stringify(o);
-  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nreturn { MOVES, SOURCES, POSES, GENERAL, SQUAT_LOAD, fullBody, angle, squatLean, splitStep, benchGrip };\n})();\n`;
+  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\n${code('variants.mjs')}\n\nconst { MOTION, frames, secOf } = (() => {\n${code('motion.mjs')}\nreturn { MOTION, frames, secOf }; })();\n\nconst TRACK = (() => {\n${code('track.mjs')}\nreturn { lines, measure, inside, whatOf }; })();\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nconst EXTRA = ${row(d.extra)};\nconst LADDER = { moves: {\n${Object.entries(d.ladder.moves).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n}, steps: [\n${d.ladder.steps.map(row).join(',\n')}\n] };\nreturn { MOVES, SOURCES, EXTRA, LADDER, POSES: { ...POSES, ...VARIANTS }, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };\n})();\n`;
 }
 /* 網頁裡那一段的位置：從 const STD = 到它自己的 })(); */
 export function blockSpan(html) {

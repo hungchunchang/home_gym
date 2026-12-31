@@ -6,6 +6,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9741), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -63,7 +64,7 @@ const HELP = () => {
     const { doc, setDoc, serverTimestamp } = cloud.fb; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'rcv1'), { id: 'rcv1', d: JSON.stringify(v), _u: Date.now(), _s: serverTimestamp() });
     // 坐姿划船錄了一段，還在阿寶的瀏覽器裡、沒傳上雲端
     const v2 = { ...v, id: 'rcv2', exerciseId: e3.id, cloud: false }; await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', 'rcv2'), { id: 'rcv2', d: JSON.stringify(v2), _u: Date.now(), _s: serverTimestamp() });
-    await cloudSync(); await __settle(); return put.ok ? date : null;
+    await __sync(); return put.ok ? date : null;
   });
   check('R0 setup: the student\'s video is in the cloud', !!DAY, DAY);
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
@@ -113,13 +114,13 @@ const HELP = () => {
   check('R7 the day video is not listed under one exercise\'s 教練的影片 (椅子深蹲 still has just the one clip)', r === 1, r);
 
   // ---------- 4 阿寶看得到、放得出來、刪不掉；家人拿不到 ----------
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); const head = __head();
-    document.querySelector('.rl-card').click(); await __t.until(() => __t.modal()); await __t.frames(2);
-    const m = __t.modal(), out = { head, title: m.querySelector('h2').textContent, foot: m.querySelectorAll('.modal-foot button').length, src: m.querySelector('video').getAttribute('src') };
+  r = await S.ev(async d => { await __sync(); await __day(null, d); const head = __head();
+    document.querySelector('.rl-card').click(); await __t.until(() => __t.modal() && __t.modal().querySelector('video').getAttribute('src'), 10000); await __t.frames(2);
+    const m = __t.modal(), out = { from: [...wholes.keys()], head, title: m.querySelector('h2').textContent, foot: m.querySelectorAll('.modal-foot button').length, src: m.querySelector('video').getAttribute('src') };
     out.play = await __play(out.src); m.querySelector('.modal-x').click(); await __t.frames(2);
     return out; }, DAY);
   check('R8 after syncing, the student\'s day shows 王教練做的當日影片 under the heading', r.head.cards.join() === '王教練做的當日影片' && r.head.cardImg === 1, r.head);
-  check('R9 the student plays it from the cloud (720×1280) in a window titled 當日影片｜date with no 刪除', /^當日影片｜/.test(r.title) && r.foot === 0 && /^\/api\/coachv\//.test(r.src || '') && r.play.ok === true && r.play.w === 720 && r.play.h === 1280, r);
+  check('R9 the student plays it from the cloud (720×1280) in a window titled 當日影片｜date with no 刪除', /^當日影片｜/.test(r.title) && r.foot === 0 && /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/coachv/')) && r.play.ok === true && r.play.w === 720 && r.play.h === 1280, r);
   r = await F.ev(async (u, id) => ({ file: await fetch(cvApi(u, id)).then(x => x.status) }), uidS, reel.id);
   check('R10 family gets "no such video" for the file', r.file === 404, r);
 

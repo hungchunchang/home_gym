@@ -63,9 +63,9 @@ const NAVHELP = () => {
       const img = new Image(); const ok = await new Promise(res => { img.onload = () => res(true); img.onerror = () => res(false); img.src = l.href; });
       let px = null;
       if (ok) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 64, 64); const at = (x, y) => [...g.getImageData(x, y, 1, 1).data];
-        const all = g.getImageData(0, 0, 64, 64).data; let green = 0, white = 0, opaque = 0;
-        for (let i = 0; i < all.length; i += 4) { if (all[i + 3] === 255) opaque++; if (Math.abs(all[i] - 15) <= 3 && Math.abs(all[i + 1] - 107) <= 3 && Math.abs(all[i + 2] - 88) <= 3 && all[i + 3] === 255) green++; if (all[i] >= 250 && all[i + 1] >= 250 && all[i + 2] >= 250 && all[i + 3] === 255) white++; }
-        px = { corner: at(1, 1), tile: at(32, 5), house: at(32, 20), bar: at(32, 40), green: green / 4096, white: white / 4096, opaque: opaque === 4096 }; }
+        const all = g.getImageData(0, 0, 64, 64).data; let blue = 0, white = 0, opaque = 0;
+        for (let i = 0; i < all.length; i += 4) { if (all[i + 3] === 255) opaque++; if (Math.abs(all[i] - 31) <= 3 && Math.abs(all[i + 1] - 79) <= 3 && Math.abs(all[i + 2] - 191) <= 3 && all[i + 3] === 255) blue++; if (all[i] >= 250 && all[i + 1] >= 250 && all[i + 2] >= 250 && all[i + 3] === 255) white++; }
+        px = { corner: at(1, 1), tile: at(32, 5), house: at(32, 20), bar: at(32, 40), blue: blue / 4096, white: white / 4096, opaque: opaque === 4096 }; }
       out.push({ rel: l.rel, type: l.type, sizes: l.getAttribute('sizes'), inline: l.href.startsWith('data:'), href: l.href, ok, w: img.naturalWidth, h: img.naturalHeight, px });
     }
     return out;
@@ -94,16 +94,15 @@ const NAVHELP = () => {
     return { from, y0, ys, ...__where() };
   };
   window.__where = () => {
-    const c = document.querySelector('#main .ab-connect'), hd = c && c.querySelector('h2'), tb = document.querySelector('#topbar'), sticky = getComputedStyle(tb).position === 'sticky';
+    const c = document.querySelector('#main .ab-connect'), row = document.querySelector('#ab-b-connect'), fold = !!row && row.offsetParent !== null, hd = c && (fold ? row : c.querySelector('h2')), tb = document.querySelector('#topbar'), sticky = getComputedStyle(tb).position === 'sticky';
     const hr = hd && hd.getBoundingClientRect(), cr = c && c.getBoundingClientRect();
-    return { hash: location.hash, modal: !!__t.modal(), has: !!c, head: hd ? hd.textContent : null, focus: !!hd && document.activeElement === hd, tabindex: hd ? hd.getAttribute('tabindex') : null,
-      hTop: hr ? Math.round(hr.top) : null, hBottom: hr ? Math.round(hr.bottom) : null, cTop: cr ? Math.round(cr.top) : null, bar: sticky ? Math.round(tb.getBoundingClientRect().bottom) : 0, sticky,
+    return { hash: location.hash, modal: !!__t.modal(), has: !!c, head: c ? c.querySelector('h2').textContent : null, focus: !!hd && document.activeElement === hd, tabindex: fold ? '-1' : hd ? hd.getAttribute('tabindex') : null, fold,
+      hTop: hr ? Math.round(hr.top) : null, hBottom: hr ? Math.round(hr.bottom) : null, cTop: fold ? Math.round(hr.top) + 16 : cr ? Math.round(cr.top) : null, bar: sticky ? Math.round(tb.getBoundingClientRect().bottom) : 0, sticky,
       vh: innerHeight, y: Math.round(scrollY), maxY: Math.round(document.documentElement.scrollHeight - innerHeight), on: [...document.querySelectorAll('#tabs .tab.on')].map(t => t.dataset.tab).join(','),
       over: __t.overflow(), ring: hd ? getComputedStyle(hd).outlineStyle : null, feat: typeof aboutTab === 'string' ? aboutTab : null, vis: c ? getComputedStyle(c).visibility : null, back: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length };
   };
 };
-/* 側欄收起來記在 localStorage：用 P.reload（先到 about:blank 再回來）的話，換了一個 renderer，還沒交出去的那一筆寫入有時候會掉（同時跑很多個 Chrome 的時候），
-   第二次打開就變成展開的（不是網頁的問題）。這裡用瀏覽器自己的「重新載入」，同一個 renderer，寫進去的一定讀得到 */
+/* 側欄收起來記在 localStorage：不用 P.reload（先到 about:blank 再回來），用瀏覽器自己的「重新載入」，跟人按的一樣 */
 const softReload = async (P, hash) => {
   await P.ev(h => { history.replaceState(null, '', h); }, hash); await P.send('Page.reload', {}); await sleep(150);
   for (let i = 0; i < 200; i++) { if (await P.ev(() => typeof S !== 'undefined' && !!S.plans && !!document.querySelector('#main > *') && !!document.querySelector('#menu-btn svg')).catch(() => false)) break; await sleep(25); }
@@ -154,7 +153,7 @@ const same = (name, n, extra = true) => {
 /* 側欄的寬高、位置都量完之後，換頁前後：側欄收起來的時候，每一個分頁是一顆圖示（名字只給讀螢幕的人），在同一條中線上 */
 const railOk = n => { const T = Object.values(n.tabs).filter(Boolean), fs = parseFloat(n.fs);
   return n.rail && near(n.topbar[2], Math.round(4.6 * fs * 10) / 10, 1) && T.every(t => near(t[2], Math.round(3.2 * fs * 10) / 10, 1) && near(t[0] + t[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5)) && !n.brand && near(n.side[0] + n.side[2] / 2, n.topbar[0] + n.topbar[2] / 2 - 0.5, 1.5) && n.main[0] >= n.topbar[0] + n.topbar[2] - 0.6 && near(n.strip[0], n.topbar[0] + n.topbar[2], 0.6); };
-const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '家人', '教室', '說明', '設定'];
+const SIX = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '說明', '設定'], EIGHT = ['訓練計劃', '課表', '動作影片', '紀錄', '遊戲', '社群', '說明', '設定'];
 const WAY3 = ['請自己電腦上的 AI 排=自己電腦上的 AI'], WAY_B = '先試一個動作=呼吸 1 分鐘';
 const WAY3C = WAY3, TOP3 = ['貼上我的課表', '請 AI 排', '自己加動作'];   // 最上面三個一樣大的按鈕
 const ways = d => d ? d.rows.map(w => w.title + '=' + w.btns.join('|')) : null;
@@ -167,12 +166,14 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const NF = await open(path.join(SITE_DIR, '運動筆記.html'), 'navNF', { pre: PRE });
   await NF.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await NF.ev(NAVHELP);
   let n = await NF.ev(() => __nav());
-  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,family,rooms,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
+  check('F0 opened as a plain file: no cloud, six tabs, "說明" is one of them, title unchanged', n.cloud === false && eq(n.shown, SIX) && n.dom === 'home,plans,library,stats,game,social,about,settings' && await NF.ev(() => document.title) === 'HomeGym家裡健身', { shown: n.shown, dom: n.dom });
   let info = pinned('F1 file, 1728×1000', n);
   check('F1b at 1728×1000 there is real empty space between "紀錄" and "說明" (the two are pushed down, not just reordered)', info.free > 200, info);
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); pinned('F2 file, 1280×800', n);
   await NF.size(390, 844); n = await NF.ev(() => __nav());
   same('F3 file, 390×844: one row at the top (☰, the page name, nothing else here: no account on a plain file), 52px instead of the old 185px; the tabs wait in the closed menu, "說明" and "設定" last', n, n.bar[3] === 52 && n.titleText === '訓練計劃' && eq(n.shown.slice(-2), ['說明', '設定']) && !n.acctM && n.back === '');
+  const pull = await NF.ev(() => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorY, body: getComputedStyle(document.body).overscrollBehaviorY, pos: getComputedStyle(document.querySelector('#topbar')).position }));
+  check('F3a 390: pulling down at the top of the page does not drag the bar down with it (no overscroll on the page itself: it has to be on html, not body)', eq(pull, { html: 'none', body: 'auto', pos: 'sticky' }), pull);
   await NF.size(899, 800); n = await NF.ev(() => __nav());
   same('F3b file, 899 wide (just under the sidebar width): still the bar at the top', n, n.fs === '19px');
   await NF.size(900, 800); n = await NF.ev(() => __nav()); pinned('F3c file, 900×800 (narrowest sidebar)', n);
@@ -210,8 +211,34 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const kShut = await NF.ev(() => ({ act: __active(), exp: document.querySelector('#menu-btn').getAttribute('aria-expanded'), open: document.body.classList.contains('menu-open') }));
   check('F6c keyboard at 390: Enter on ☰ opens the menu with the focus on the page you are on; Tab runs down the tabs in order and stays in the menu; Esc shuts it and puts the focus back on ☰',
     kOpen.exp === 'true' && kOpen.act && kOpen.act.tab === 'home' && kOpen.act.inDrawer && seq.length === 10 && eq(seq.slice(0, 6).map(a => a.text), SIX.slice(1)) && seq.slice(0, 6).every((a, i) => i === 0 || a.top > seq[i - 1].top) && kShut.exp === 'false' && !kShut.open && kShut.act && kShut.act.id === 'menu-btn', { kOpen, seq: seq.map(a => a.text + '@' + a.top), kShut });
+  // 設定頁：收起一格，那一行留在原地（整頁變短也不會跳），捲回去以後不留空白
+  const setHold = await NF.ev(async () => {
+    const top = b => Math.round(b.getBoundingClientRect().top), q = k => document.querySelector(`#main [data-set="${k}"] .set-h`), doc = () => document.documentElement.scrollHeight, out = { rows: [] };
+    await __t.go('#/stats'); await __t.go('#/settings'); await __t.idle(300); out.doc0 = doc();
+    for (const k of [...document.querySelectorAll('#main [data-set]')].map(e => e.dataset.set)) {
+      await __t.sec(k); await __t.idle(700);
+      const a = top(q(k)); q(k).click(); const b = top(q(k)); await __t.idle(300); const c = top(q(k)); refresh(); await __t.idle(200);
+      out.rows.push([k, a, b, c, top(q(k)), q(k).getAttribute('aria-expanded')]);
+    }
+    await __t.sec('backup'); await __t.idle(700); window.scrollTo(0, top(q('backup')) + scrollY - 60); await __t.idle(200);
+    const a = top(q('backup')); q('backup').click(); await __t.idle(300); out.high = [a, top(q('backup')), Math.round(scrollY)];
+    window.scrollTo(0, 0); await __t.idle(300); out.doc1 = doc(); return out;
+  });
+  check('F7 390: closing a section on the settings page leaves its row exactly where it was on the screen, also when the page gets too short to stay scrolled there and when the page is drawn again; scrolling back up leaves no empty space at the bottom',
+    setHold.rows.length > 8 && setHold.rows.every(([, a, b, c, d, x]) => [b, c, d].every(v => Math.abs(v - a) <= 1) && x === 'false') && Math.abs(setHold.high[1] - setHold.high[0]) <= 1 && setHold.high[2] > 0 && setHold.doc1 === setHold.doc0, { high: setHold.high, doc: [setHold.doc0, setHold.doc1], bad: setHold.rows.filter(r => r.slice(2, 5).some(v => Math.abs(v - r[1]) > 1) || r[5] !== "false"), n: setHold.rows.length });
+  const abHold = await NF.ev(async () => {
+    const q = id => document.getElementById(id), top = b => Math.round(b.getBoundingClientRect().top), doc = () => document.documentElement.scrollHeight, rows = [];
+    await __t.go('#/stats'); await __t.go('#/about'); await __t.idle(300); const doc0 = doc();
+    for (const id of [...document.querySelectorAll('.ab-fb')].map(b => b.id)) {
+      q(id).click(); await __t.idle(500); window.scrollBy(0, top(q(id)) - 70); await __t.idle(100);
+      const a = top(q(id)); q(id).click(); const b = top(q(id)); await __t.idle(200); refresh(); await __t.idle(200); rows.push([id, a, b, top(q(id)), Math.round(scrollY)]);
+    }
+    window.scrollTo(0, 0); await __t.idle(300); return { rows, doc: [doc0, doc()] };
+  });
+  check('F7c 390: the same on "說明": closing a feature leaves its row where it was, and no empty space stays once you scroll back up',
+    abHold.rows.length > 5 && abHold.rows.every(([, a, b, c]) => Math.abs(a - b) <= 1 && Math.abs(a - c) <= 1) && abHold.rows.some(r => r[4] > 0) && abHold.doc[0] === abHold.doc[1], abHold);
   // 手機的選單：從左邊滑出來、灰色的那一層、按旁邊或選了一頁就收回去
-  const before = await NF.ev(async () => { await __t.go('#/'); await __t.go('#/settings'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
+  const before = await NF.ev(async () => { await __t.go('#/'); await __t.sec('needs'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
   await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
   let dw = await NF.ev(() => __drawer()), mid = await NF.ev(() => __nav());
   await NF.shot(path.join(OUT, 'menu-390.png'));
@@ -238,14 +265,20 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   await NF.size(1280, 800); n = await NF.ev(() => __nav()); check('R1c rail at 1280×800 too', railOk(n) && n.docOver === 0, { side: n.topbar, main: n.main }); pinned('R1d rail, 1280×800', n);
   await NF.size(390, 844); n = await NF.ev(() => __nav()); same('R1e with the sidebar folded, the phone bar is unchanged (the fold is a desktop thing)', n, n.bar[3] === 52 && !n.side);
   await NF.size(1728, 1000);
-  await softReload(NF, '#/plans'); await NF.ev(NAVHELP);
-  let fp = await NF.ev(() => window.__firstPaint); n = await NF.ev(() => __nav());
-  check('R2 remembered on this device: opened again, the sidebar is already folded on the very first paint (no wide-then-narrow jump)', fp && fp.rail && fp.side === 87 && n.rail && railOk(n), { fp, rail: n.rail });
   await NF.ev(async () => { document.querySelector('#side-btn').click(); await __t.frames(2); });
   n = await NF.ev(() => __nav());
   check('R3 ☰ again unfolds it, exactly as wide as before, and the button says "收起側欄"', !n.rail && eq(n.topbar, wide.topbar) && eq(n.tabs, wide.tabs) && eq(n.main, wide.main) && (await NF.ev(() => document.querySelector('#side-btn').getAttribute('aria-label'))) === '收起側欄', { side: n.topbar, was: wide.topbar });
-  await softReload(NF, '#/plans'); await NF.ev(NAVHELP); fp = await NF.ev(() => window.__firstPaint);
+  /* 記不記得住：用 http 開的網站試（大家用的就是這一種）。直接開檔案的話，電腦很忙的時候剛開的 Chrome 重新載入會讀到空的 localStorage，不是網頁的問題：
+     12-29 同時開 7 個 Chrome 量過，檔案 42 次有 13 次忘記，http 42 次都記得 */
+  const srvR = await front(DEPLOY_DIR), NR = await open(srvR.url + '/', 'navNR', { pre: PRE, plans: 0 });
+  await NR.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await NR.ev(NAVHELP); await NR.ev(() => __t.go('#/plans'));
+  const foldNR = () => NR.ev(async () => { document.querySelector('#side-btn').click(); await __t.frames(2); });
+  await foldNR(); await softReload(NR, '#/plans'); await NR.ev(NAVHELP);
+  let fp = await NR.ev(() => window.__firstPaint); n = await NR.ev(() => __nav());
+  check('R2 remembered on this device: opened again, the sidebar is already folded on the very first paint (no wide-then-narrow jump)', fp && fp.rail && fp.side === 87 && n.rail && railOk(n), { fp, rail: n.rail });
+  await foldNR(); await softReload(NR, '#/plans'); await NR.ev(NAVHELP); fp = await NR.ev(() => window.__firstPaint);
   check('R3b and that too is remembered', fp && !fp.rail && fp.side > 250, fp);
+  await NR.close(); await srvR.close();
   // 上一頁：只在點進去的頁面
   const bk0 = await NF.ev(async () => { await __t.go('#/'); await __t.go('#/plans'); return __nav(); });
   const pid = await NF.ev(() => [...S.plans.values()][0].id);
@@ -256,7 +289,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     bk0.back === '' && !bk0.backD && bk1.back === '課表' && !!bk1.backD && bk1.backD[0] <= bk1.strip[0] + 50 && bk1.backD[1] >= bk1.strip[1] && bk1.backD[1] + bk1.backD[3] <= bk1.strip[1] + bk1.strip[3] && eq(bk1.main.slice(0, 3), bk0.main.slice(0, 3)) && eq(bk1.strip, bk0.strip) && eq(bk1.tabs, bk0.tabs) && bk2.back === '' && eq(bk2.main.slice(0, 3), bk0.main.slice(0, 3)),
     { bk0: [bk0.back, bk0.main, bk0.strip], bk1: [bk1.back, bk1.backD, bk1.main, bk1.strip], bk2: bk2.back });
   // 捲軸的位置一直留著：短的頁面和長的頁面，內容一樣寬
-  const gut = await NF.ev(async () => { const w = () => [Math.round(document.querySelector('#main').getBoundingClientRect().width), document.documentElement.clientWidth, document.documentElement.scrollHeight > innerHeight]; await __t.go('#/settings'); const long = w(); const m = document.querySelector('#main'); m.style.display = 'none'; await __t.frames(2); const short = w(); m.style.display = ''; await __t.frames(2); return { css: [...document.styleSheets].filter(ss => !(ss.ownerNode && ss.ownerNode.dataset && ss.ownerNode.dataset.test)).flatMap(ss => { try { return [...ss.cssRules]; } catch (e) { return []; } }).filter(r => r.selectorText === 'html' && r.style && r.style.scrollbarGutter).map(r => r.style.scrollbarGutter).pop() || null, long, short }; });
+  const gut = await NF.ev(async () => { const w = () => [Math.round(document.querySelector('#main').getBoundingClientRect().width), document.documentElement.clientWidth, document.documentElement.scrollHeight > innerHeight]; await __t.go('#/settings'); const m = document.querySelector('#main'); m.style.minHeight = '200vh'; await __t.frames(2); const long = w(); m.style.minHeight = ''; m.style.display = 'none'; await __t.frames(2); const short = w(); m.style.display = ''; await __t.frames(2); return { css: [...document.styleSheets].filter(ss => !(ss.ownerNode && ss.ownerNode.dataset && ss.ownerNode.dataset.test)).flatMap(ss => { try { return [...ss.cssRules]; } catch (e) { return []; } }).filter(r => r.selectorText === 'html' && r.style && r.style.scrollbarGutter).map(r => r.style.scrollbarGutter).pop() || null, long, short }; });
   check('G1 the scrollbar\'s place is always kept (the page\'s own style sheet says html { scrollbar-gutter: stable }): the page is exactly as wide whether it scrolls or not, so nothing moves sideways between a long page and a short one', gut.css === 'stable' && gut.long[2] && !gut.short[2] && gut.long[1] === gut.short[1], gut);
   // 現在在哪一頁
   const act = []; for (const hsh of ['#/about', '#/settings', '#/plans']) { const a = await NF.ev(async x => { await __t.go(x); return __nav(); }, hsh); act.push([hsh, a.on, a.cur]); }
@@ -269,14 +302,14 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   const ico32 = (ents.find(e => e.w === 32) || {}).data;
   const iconFiles = { png: ico32, svg: fs.readFileSync(path.join(ICONS, 'icon.svg'), 'utf8').trim(), touch: fs.readFileSync(path.join(ICONS, 'apple-touch-icon.png')) };
   const dataOf = href => Buffer.from(href.slice(href.indexOf(',') + 1), 'base64');
-  const green = p => p && near(p[0], 15, 3) && near(p[1], 107, 3) && near(p[2], 88, 3) && p[3] === 255, white = p => p && p[0] >= 250 && p[1] >= 250 && p[2] >= 250 && p[3] === 255;
+  const blue = p => p && near(p[0], 31, 3) && near(p[1], 79, 3) && near(p[2], 191, 3) && p[3] === 255, white = p => p && p[0] >= 250 && p[1] >= 250 && p[2] >= 250 && p[3] === 255;
   const iconCheck = async (P, name) => {
     const ic = await P.ev(() => __icons()); const [png, svg, touch] = ic;
     check(name + ' three icon links, all written inside the file and all decode: PNG 32×32, SVG, and a 180×180 one for the phone home screen',
       ic.length === 3 && ic.every(i => i.inline && i.ok) && png.rel === 'icon' && png.type === 'image/png' && png.sizes === '32x32' && png.w === 32 && png.h === 32 && svg.rel === 'icon' && svg.type === 'image/svg+xml' && svg.w > 0 && touch.rel === 'apple-touch-icon' && touch.w === 180 && touch.h === 180,
       ic.map(i => ({ rel: i.rel, type: i.type, sizes: i.sizes, inline: i.inline, ok: i.ok, w: i.w, h: i.h })));
-    check(name + ' the drawing: a rounded green tile with a white house and a green dumbbell; the tab icons have transparent corners, the home-screen one is opaque on the page colour with the same green and white in it',
-      [png, svg].every(i => i.px && i.px.corner[3] === 0 && green(i.px.tile) && white(i.px.house) && green(i.px.bar)) && touch.px && touch.px.opaque && eq(touch.px.corner, [243, 244, 239, 255]) && white(touch.px.house) && touch.px.green > 0.1 && touch.px.white > 0.05, ic.map(i => i.px));
+    check(name + ' the drawing: a rounded blue tile with a white house and a blue dumbbell; the tab icons have transparent corners, the home-screen one is opaque on the page colour with the same blue and white in it',
+      [png, svg].every(i => i.px && i.px.corner[3] === 0 && blue(i.px.tile) && white(i.px.house) && blue(i.px.bar)) && touch.px && touch.px.opaque && eq(touch.px.corner, [243, 245, 249, 255]) && white(touch.px.house) && touch.px.blue > 0.1 && touch.px.white > 0.05, ic.map(i => i.px));
     check(name + ' the three are byte for byte the repository files: the 32×32 picture inside icons/favicon.ico, icons/icon.svg and icons/apple-touch-icon.png',
       !!iconFiles.png && dataOf(png.href).equals(iconFiles.png) && dataOf(svg.href).toString('utf8') === iconFiles.svg && dataOf(touch.href).equals(iconFiles.touch), { png: dataOf(png.href).length, svg: dataOf(svg.href).length, touch: dataOf(touch.href).length });
   };
@@ -287,8 +320,8 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
     && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-192.png'))), [192, 192, 6]) && eq(pngSize(fs.readFileSync(path.join(ICONS, 'icon-512.png'))), [512, 512, 6]) && eq(pngSize(iconFiles.touch), [180, 180, 2]), { ents: ents.map(e => [e.w, e.h, pngSize(e.data)]) });
   // 新增課表（沒有雲端：沒有連接器，所以沒有那一排）
   let dn = await NF.ev(() => __openAdd('#/plans'));
-  check('F10 file: "新增課表" has the three big ways on top, then the other ways ("照做過的一天" first, since there are past workouts); no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
-    eq(ways(dn), ['照做過的一天=選一天', WAY_B, ...WAY3]) && eq(dn.top3, TOP3) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));   // 這裡有做過的紀錄：多「照做過的一天」
+  check('F10 file: "新增課表" has the three big ways on top, then the other ways ("從紀錄存成課表" first, since there are past workouts); no connector row (a plain file has no connector to point to), no sample row; no notes in the dialog',
+    eq(ways(dn), ['從紀錄存成課表=選紀錄', WAY_B, ...WAY3]) && eq(dn.top3, TOP3) && dn.title === '新增課表' && dn.notes === 0 && eq(dn.foot, ['關閉']), ways(dn));   // 這裡有做過的紀錄：多「照做過的一天」
   check('F10b file: the dialog is centred and inside the window; its rows run top to bottom without overlapping, all the same width, and at this width the last button of every row on the same right edge', dialogOk(dn) && dn.rows.every(w => w.right === dn.rows[0].right), { box: dn.box, vw: dn.vw, rows: dn.rows.map(w => [w.at, w.right]) });
   let imp = await NF.ev(async () => { await __t.click('貼上我的課表', __t.modal()); const md = __t.modal(); const o = { title: md ? md.querySelector('h2').textContent : null, count: document.querySelectorAll('#modal-root .modal').length }; if (md) md.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 1000, 15); await __t.idle(200); return o; });
   check('F10c "貼上我的課表" opens "貼上課表"', imp.title === '貼上課表' && imp.count === 1, imp);
@@ -312,7 +345,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   pinned('H1b not signed in, 1728×1000', n); await N.shot(path.join(OUT, 'nav-out-1728.png'));
   await N.size(1280, 800); n = await N.ev(() => __nav()); pinned('H1c not signed in, 1280×800', n);
   await N.size(390, 844); n = await N.ev(() => __nav());
-  same('H1d not signed in, 390×844: one row at the top (☰, the page name, the green "登入" whole at the right), the tabs in the closed menu', n, n.bar[3] === 52 && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM && (await N.ev(() => document.querySelector('#acct-m').textContent)) === '登入'); await N.shot(path.join(OUT, 'nav-out-390.png'));
+  same('H1d not signed in, 390×844: one row at the top (☰, the page name, the blue "登入" whole at the right), the tabs in the closed menu', n, n.bar[3] === 52 && eq(n.shown.slice(-2), ['說明', '設定']) && !!n.acctM && (await N.ev(() => document.querySelector('#acct-m').textContent)) === '登入'); await N.shot(path.join(OUT, 'nav-out-390.png'));
   await N.size(1728, 1000);
   await iconCheck(N, 'H2 on the site:');
   let ab = await N.ev(async () => { await __t.click('說明', document.querySelector('#tabs')); return { ...__nav(), has: !!document.querySelector('#main .ab-connect'), login: !!__t.find('用 Google 帳號登入') }; });
@@ -327,7 +360,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('H5 not signed in: the dialog starts with "請 AI 排課表", which holds only "先登入"; under it the other ways — "先試一個動作" first, then the three (the local AI one is "本機 AI"); the name "MCP" is not shown; no notes among the ways',
     !!dn.aip && dn.aip.head === '請 AI 排課表' && eq(dn.aip.btns, ['先登入']) && eq(ways(dn), [WAY_B, ...WAY3C]) && eq(dn.top3, TOP3) && !/MCP|mcp/.test(dn.bodyText) && dn.notes === 0 && dialogOk(dn), { aip: dn.aip, ways: ways(dn) });
   await N.ev(() => __closeModal());
-  const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && x.ring === 'none'
+  const landed = (x) => x.hash === '#/about' && !x.modal && x.has && x.head === '連接 AI 應用程式' && x.feat === 'connect' && x.vis === 'visible' && x.focus && x.tabindex === '-1' && x.on === 'about' && x.over === 0 && (x.fold || x.ring === 'none')   // 手機：焦點在那一列的按鈕上，有框是對的
     && x.hTop >= x.bar && x.hBottom <= x.vh && (near(x.cTop, x.bar + 16, 1.5) || x.y === x.maxY) && x.ys.length === 2 && x.ys[0] === x.ys[1] && (x.ys[1] > 0 || x.maxY === 0) && x.back === 0;
   let j;
 
@@ -364,7 +397,7 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
       near(dn.mid, dn.vh / 2, 1) && dn.fits && dn.innerX <= 0 && dn.over === 0 && dn.footSeen && dn.aip.seen && (capped ? near(dn.box[3], dn.maxH, 0.6) : dn.rows.every(r => r.seen)), { box: dn.box, maxH: dn.maxH, mid: dn.mid, vh: dn.vh, inner: dn.inner, fits: dn.fits, aip: dn.aip.seen });
     if (w !== 1280) await N.shot(path.join(OUT, `addplan-ai-${w}.png`));
     await N.ev(() => __closeModal());
-    await N.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings', 450); await __t.until(() => __howBtn(), 3000); __howBtn().scrollIntoView({ block: 'center' }); await __t.idle(300, 100); });
+    await N.ev(async () => { await __t.go('#/stats'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); __howBtn().scrollIntoView({ block: 'center' }); await __t.idle(300, 100); });
     if (w === 1280) {   // 用鍵盤選
       const f = await N.ev(() => { const b = __howBtn(); b.focus(); window.__ys = []; window.addEventListener('hashchange', () => requestAnimationFrame(() => window.__ys.push(Math.round(scrollY))), { once: true }); return document.activeElement === b; });
       await key(N, 'Enter', 13); await N.ev(async () => { await __t.until(() => window.__ys.length, 800, 15); await __t.idle(800, 100); });
@@ -382,7 +415,16 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   }
   await N.size(1728, 1000);
   // 從課表過去「說明」、再回來：說明是選單上的頁面，沒有「‹ 上一頁」；瀏覽器的上一頁照樣回得去
-  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
+  await N.size(390, 844);
+  const aiHold = await N.ev(async () => {
+    await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); await __t.idle(700);
+    const top = () => Math.round(document.querySelector('#main [data-set="ai"] .set-h').getBoundingClientRect().top);
+    window.scrollBy(0, top() - 70); await __t.idle(200); const a = top(); document.querySelector('#main [data-set="ai"] .set-h').click(); await __t.idle(400); return [a, top(), Math.round(scrollY)];
+  });
+  await N.shot(path.join(OUT, 'set-shut-390.png'));
+  check('F7b 390, signed in: shutting "連接的 AI" after scrolling down to it leaves that row where it was', Math.abs(aiHold[0] - aiHold[1]) <= 1 && aiHold[2] > 0, aiHold);
+  await N.size(1728, 1000);
+  let bk = await N.ev(async () => { await __t.go('#/'); await __t.go('#/settings', 450); await __t.sec('ai'); await __t.until(() => __howBtn(), 3000); const a = await __jump(); history.back(); await __t.until(() => location.hash === '#/settings', 1000, 15); await __t.idle(300); return { there: a.hash, link: a.back, back: location.hash, modal: !!__t.modal(), now: [...document.querySelectorAll('.back-link')].filter(b => !b.hidden).length }; });
   check('A7 "說明" is a menu page, so landing there shows no back link; the browser\'s back right after landing returns to settings, with no dialog left open', bk.there === '#/about' && bk.link === 0 && bk.back === '#/settings' && !bk.modal && bk.now === 0, bk);
   // 從某一天過來選課表的那個視窗（沒有範例那一排）
   const day = await N.ev(() => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); });

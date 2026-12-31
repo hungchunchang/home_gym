@@ -33,8 +33,8 @@ const HELP = () => {
   window.__modal = async old => { await __t.until(() => __t.modal() && __t.modal() !== old); await __t.frames(); return __t.modal(); };   // 等（另一個）視窗打開
   /* 按了之後等網頁說「好了」（那一句跳出來，網頁也已經重畫好） */
   window.__done = async (fn, text, ms = 15000) => { const n0 = __toasts.length; await fn(); await __t.until(() => __toasts.slice(n0).includes(text), ms); await __t.frames(); };
-  window.__settings = async () => { await __nav('#/settings'); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '影片資料夾');
-    return { where: card.querySelector('#fs-where').textContent, btns: [...card.querySelectorAll('button')].map(b => b.textContent.trim()), saved: (card.querySelector('#fs-saved') || {}).textContent || null, text: card.textContent, note: (document.querySelector('#main .note-box') || {}).textContent || null }; };
+  window.__settings = async () => { await __nav('#/settings'); await __t.sec('folder'); const card = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '影片資料夾');
+    return { where: card.querySelector('#fs-where').textContent, btns: [...card.querySelectorAll('.set-b button')].map(b => b.textContent.trim()), saved: (card.querySelector('#fs-saved') || {}).textContent || null, text: card.textContent, note: (document.querySelector('#main .note-box') || {}).textContent || null }; };
   window.__home = async () => { await __nav('#/'); const p = [...document.querySelectorAll('.home p.muted.small')].map(x => x.textContent); return p; };
 };
 (async () => {
@@ -91,6 +91,18 @@ const HELP = () => {
   await ev(async id => { await deleteVideo(id); await vdirSave(); }, v1.ida);
   tree = await ev(() => __tree('A'));
   check('F6b when the last video of an exercise is deleted, its empty sub-folder goes too', !tree.includes(names[2] + '/') && okTree(tree).length === 2, tree);
+
+  // ---------- F6c 直接開始、還沒選名稱的動作錄的 ----------
+  await ev(async () => {
+    const at = nowISO(), log = { id: 'log_uk', planId: null, planTitle: '', sessionId: null, sessionTitle: '', date: ymd(), startedAt: at, endedAt: at, status: 'done', free: true, cursor: 0, startMode: 'auto', by: 'auto',
+      items: [{ exerciseId: 'free-unknown', name: '未辨識的動作 1', unnamed: 1, bodyParts: [], planned: null, startedAt: at, endedAt: at, videoIds: [], note: '', skipped: false, confirmed: true, sets: [{ reps: 8, weightKg: null, durationSec: null, doneAt: at }] }] };
+    S.logs.set(log.id, log); await persist('logs', log); });
+  const uv = await ev(async () => { const v = await addVideo(UNK_DIR, new Blob([new Uint8Array(3000)], { type: 'video/webm' }), { source: 'camera', durationSec: 1, logId: 'log_uk' }); S.logs.get('log_uk').items[0].videoIds.push(v.id); await persist('logs', S.logs.get('log_uk')); await vdirSave();
+    const got = { id: v.id, file: v.file, tree: await __tree('A') };
+    await DB.del('videos', v.id); S.videos.delete(v.id);   // 像另一個瀏覽器：紀錄有同步過來，影片還不認得
+    got.gone = !S.videos.has(v.id); await vdirSync(); got.back = !!S.videos.get(v.id) && S.videos.get(v.id).file === v.file;
+    await deleteVideo(v.id); await DB.del('logs', 'log_uk'); S.logs.delete('log_uk'); await vdirSave(); got.after = await __tree('A'); return got; });
+  check('F6c a recording of an exercise without a name yet goes into its own sub-folder "還沒有名稱的動作"; another browser that has the record finds it there', uv.file.startsWith('還沒有名稱的動作/') && uv.tree.some(x => x === uv.file + ':3000') && uv.gone && uv.back && !uv.after.some(x => x.startsWith('還沒有名稱的動作')), uv);
 
   // ---------- F7 重新打開網頁 ----------
   await p.reload(); await help(); await plans3();
@@ -163,7 +175,7 @@ const HELP = () => {
   // ---------- F15 清除全部資料 ----------
   await ev(async () => { window.__pickName = 'C'; await __settings(); await __done(() => __t.click('選擇資料夾'), '影片改存在資料夾了'); });
   const treeC = await ev(() => __tree('C'));
-  await ev(async () => { await __t.click('清除全部資料…'); await __modal(); });
+  await ev(async () => { await __t.sec('wipe'); await __t.click('清除全部資料…'); await __modal(); });
   dlg = await ev(() => __t.modal().querySelector('.modal-msg').textContent);
   await ev(async () => { const m = __t.modal(); const i = m.querySelector('input'); i.value = '全部刪除'; await __done(() => __t.click('永久刪除', m), '已清除全部資料'); });
   c = await ev(async () => ({ ...__fs(), tree: await __tree('C'), kv: !!(await DB.get('kv', 'videoDir')), plans: S.plans.size }));

@@ -45,8 +45,8 @@ const TOOLS = () => {
     return { tabs: tabs.map(txt), on: tabs.filter(b => b.classList.contains('on')).map(txt), sel: tabs.filter(b => b.getAttribute('aria-selected') === 'true').map(txt), role: document.querySelector('.rtop .rspan').getAttribute('role'),
       segs: segs.map(txt), segOn: segs.filter(b => b.classList.contains('on')).map(txt), segPressed: segs.filter(b => b.getAttribute('aria-pressed') === 'true').map(txt),
       best: txt(best), bestOn: best.classList.contains('on'), bestPressed: best.getAttribute('aria-pressed'), exp: txt(exp), expVis: getComputedStyle(exp).visibility, order: kids.map(k => k.className.split(' ').filter(c => ['rspan', 'runit', 'rdrop', 'rbest-b'].includes(c))[0] || txt(k)),
-      rows: [...new Set(V([...tabs, document.querySelector('.rtop .runit'), ...sels, best, exp]).map(e => Math.round(r(e).top)))].length, tabRows: [...new Set(V(tabs).map(e => Math.round(r(e).top)))].length,
-      sameH: new Set(V([tabs[0], document.querySelector('.rtop .runit'), best, exp]).map(e => Math.round(r(e).height))).size === 1,
+      rows: [...new Set(V([document.querySelector('.rtop .rspan'), document.querySelector('.rtop .runit'), ...sels, best, exp]).map(e => Math.round(r(e).top)))].length, tabRows: [...new Set(V(tabs).map(e => Math.round(r(e).top)))].length,
+      sameH: new Set(V([document.querySelector('.rtop .rspan'), document.querySelector('.rtop .runit'), best, exp]).map(e => Math.round(r(e).height))).size === 1,
       clipped: V([...tabs, ...segs, ...sels, best, exp]).filter(b => b.scrollWidth > b.clientWidth + 1).length, minW: Math.round(Math.min(...V(tabs).map(b => r(b).width))),
       drop: { vis: vis(drop), tabsVis: V(tabs).length, segVis: vis(document.querySelector('.rtop .runit')), labels: [...drop.querySelectorAll('label > span')].map(txt), aria: sels.map(x => x.getAttribute('aria-label')),
         opts: sels.map(x => [...x.options].map(o => o.textContent)), val: sels.map(x => x.options[x.selectedIndex].textContent), off: drop.classList.contains('off'), font: sels.map(x => parseFloat(getComputedStyle(x).fontSize)),
@@ -79,7 +79,7 @@ const TOOLS = () => {
   /* 畫面上每一塊在哪裡（整頁的座標） */
   window.__geom = sel => JSON.stringify([...document.querySelectorAll(sel)].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top + scrollY), Math.round(b.width), Math.round(b.height)]; }));
   window.__panelInfo = () => { const pn = document.querySelector('.rsplit > .rpanel'), first = document.querySelector('.rmain > :first-child').getBoundingClientRect(), a = pn.getBoundingClientRect(), sc = pn.querySelector('.rpanel-scroll');
-    return { top: Math.round(a.top - first.top), bottom: Math.round(innerHeight - a.bottom), oy: getComputedStyle(sc).overflowY, fixed: pn.style.height, cols: getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length }; };
+    return { top: Math.round(a.top - first.top), bottom: Math.round(innerHeight - (document.querySelector('.rbody > .me-best') ? 16 + a.height : a.bottom)),   /* 「最佳」上面有「我的力量」：捲下來黏在最上面（top 1rem）的時候到不到底 */ oy: getComputedStyle(sc).overflowY, fixed: pn.style.height, cols: getComputedStyle(document.querySelector('.rsplit')).gridTemplateColumns.split(' ').length }; };
 };
 
 (async () => {
@@ -261,9 +261,9 @@ const TOOLS = () => {
   const legacy = await L.ev(async () => { const out = {}; await __stats({ tab: 'muscle', unit: undefined }); out.mus = { ...__view(), ...__top() }; await __stats({ tab: 'exercise', unit: 'part' }); out.ex = { ...__view(), ...__top() };
     await __stats({ tab: 'nonsense', last: 'nonsense' }); out.bad = { ...__view(), ...__top() };
     await __stats({ unit: 'part', tab: 'year' }); await __t.go('#/'); await __t.until(() => !document.querySelector('.rtop')); goRecord(ymd()); await __t.until(() => document.querySelector('.rtop')); await __calm(); out.home = { ...__view(), ...__top(), sub: statsState.sub }; return out; });
-  check('R10 the old tab names still land on their place in the new grid (各個動作 → 全部 × 動作, 肌群 → 週 × 肌群); an unknown one falls back to 日; a day clicked on the home page opens 週 × 動作 even if 肌群 was showing',
+  check('R10 the old tab names still land on their place in the new grid (各個動作 → 全部 × 動作, 肌群 → 週 × 肌群); an unknown one falls back to 日; a day clicked on the home page opens 日 × 動作 on that day even if 肌群 was showing',
     legacy.mus.kind === 'body' && same(legacy.mus.on, ['週']) && same(legacy.mus.segOn, ['肌群']) && legacy.ex.kind === 'bubbles' && same(legacy.ex.on, ['全部']) && same(legacy.ex.segOn, ['動作']) && legacy.bad.kind === 'day' && same(legacy.bad.on, ['日'])
-    && legacy.home.kind === 'week' && same(legacy.home.on, ['週']) && same(legacy.home.segOn, ['動作']) && legacy.home.sub === TODAY, Object.fromEntries(Object.entries(legacy).map(([k, x]) => [k, [x.kind, x.on, x.segOn]])));
+    && legacy.home.kind === 'day' && same(legacy.home.on, ['日']) && same(legacy.home.segOn, ['動作']) && legacy.home.date === TODAY, Object.fromEntries(Object.entries(legacy).map(([k, x]) => [k, [x.kind, x.on, x.segOn]])));
 
   /* ---------- R11 看家人的時候（唯讀） ---------- */
   const ro = await L.ev(async () => { cloud.cache.set('rx-peek', { uid: 'rx-peek', at: Date.now(), logs: new Map(S.logs), exercises: new Map(S.exercises), activities: new Map(S.activities) });
@@ -320,9 +320,9 @@ const TOOLS = () => {
   const wideOk = w => Object.values(W[w].views).every(x => x.over <= 0 && (!x.panel || (x.panel.top === 0 && x.panel.bottom >= 0 && x.panel.oy === 'auto' && x.panel.fixed !== '' && x.panel.cols === 2)));
   check('R12 no sideways overflow on any of the sixteen views at 1728, 1280 and 390', [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => x.over <= 0)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, x.over]))])));
   check('R12b at 1728 and 1280: two columns, the panel level with the top of the left column, fixed to the window and scrolling inside', wideOk(1728) && wideOk(1280), Object.fromEntries([1728, 1280].map(w => [w, W[w].views])));
-  check('R12c at 1280 tabs, not dropdowns: the time tabs and 動作｜肌群｜運動類型 on the first line, 最佳｜匯出紀錄 beside them or on the next line at the right edge; at 390 the tabs and 動作｜肌群｜運動類型 are replaced by two dropdowns (時間, 看什麼) side by side on the first line, 最佳 and 匯出紀錄 on the second (one width), nothing clipped',
-    W[1280].top.rows <= 2 && W[1280].top.tabRows === 1 && W[1280].top.endEdge && W[1280].top.clipped === 0 && !W[1280].top.drop.vis && W[390].top.drop.vis && W[390].top.drop.tabsVis === 0 && !W[390].top.drop.segVis && W[390].top.drop.sameTop && W[390].top.drop.w.length === 2 && W[390].top.drop.w.every(x => x >= 140)
-    && W[390].top.rows === 2 && W[390].top.clipped === 0 && W[390].top.eqW.every(x => x <= 1) && W[1280].top.eqW.every(x => x <= 1), { 1280: W[1280].top, 390: W[390].top });
+  check('R12c at 1280 tabs, not dropdowns: the time tabs, 動作｜肌群｜運動類型 and 最佳｜匯出紀錄 (small icons here) all on one line, up to the right edge; at 390 the tabs and 動作｜肌群｜運動類型 are replaced by two dropdowns (時間, 看什麼) side by side, and 最佳 and 匯出紀錄 as two small icons of one width on the same line, nothing clipped',
+    W[1280].top.rows === 1 && W[1280].top.tabRows === 1 && W[1280].top.endEdge && W[1280].top.clipped === 0 && !W[1280].top.drop.vis && W[390].top.drop.vis && W[390].top.drop.tabsVis === 0 && !W[390].top.drop.segVis && W[390].top.drop.sameTop && W[390].top.drop.w.length === 2 && W[390].top.drop.w[0] >= 44 && W[390].top.drop.w[1] >= 130
+    && W[390].top.rows === 1 && W[390].top.clipped === 0 && W[390].top.eqW.every(x => x <= 1) && W[1280].top.eqW.every(x => x <= 1), { 1280: W[1280].top, 390: W[390].top });
   check('R12e at 1728×1000 none of the views makes the page itself scroll (except 全部 × 動作: the bubble chart was already 55 px too tall on the page before this change); the month headings of the year never break inside a word', Object.entries(W[1728].views).every(([k, x]) => k === '全部動作' || !(x.down > 0)) && [1728, 1280, 390].every(w => Object.values(W[w].views).every(x => !x.yearHead)), Object.fromEntries([1728, 1280, 390].map(w => [w, Object.fromEntries(Object.entries(W[w].views).map(([k, x]) => [k, [x.down, x.yearHead]]))])));
   check('R12d at 390 the panel goes below at its natural height', Object.values(W[390].views).every(x => !x.panel || (x.panel.cols === 1 && x.panel.fixed === '')), W[390].views);
 

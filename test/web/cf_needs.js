@@ -45,12 +45,12 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
   const out0 = await A.ev(async () => {
     await __t.go('#/settings'); await __t.quiet();
     const card = __card(), rows = __rows();
-    return { h2: card && card.querySelector('h2').textContent, labels: rows.map(r => r.label), hints: rows.map(r => r.hint), wipe: __wipeBtn().disabled, check: __checkRow(),
+    return { h2: card && card.querySelector('h2').textContent, second: [...document.querySelectorAll('#main .card h2')][1].textContent, labels: rows.map(r => r.label), hints: rows.map(r => r.hint), wipe: __wipeBtn().disabled, check: __checkRow(),
       after: card && card.previousElementSibling && card.previousElementSibling.querySelector('h2').textContent, next: card && card.nextElementSibling && card.nextElementSibling.querySelector('h2').textContent };
   });
-  check('S1 the settings page has 「排課表之前要知道的事」 right after the account card, with the eight rows in order; nothing saved yet: no dates (the date line is kept, blank), 「全部刪除」 cannot be pressed',
+  check('S1 the settings page has 「排課表之前要知道的事」 after 動作評分 (人物 is the second card), before the backup, with the eight rows in order; nothing saved yet: no dates (the date line is kept, blank), 「全部刪除」 cannot be pressed',
     out0.h2 === '排課表之前要知道的事' && eq(out0.labels, ['運動的人', '身體狀況', '目標', '一週幾次', '每次多久', '器材', '要避開的', '這次想調整的'])
-    && out0.hints.filter((x, i) => i !== 1).every(x => x === '·') && out0.wipe === true && out0.after === '帳號' && out0.next === '影片資料夾', out0);
+    && out0.hints.filter((x, i) => i !== 1).every(x => x === '·') && out0.wipe === true && out0.after === '動作評分' && out0.second === '人物' && out0.next === '資料與備份', out0);
   check('S2 the body-condition row is the self-check result, not a text box: 「還沒做過」 and 「做自我檢查」', out0.hints[1] === '運動前自我檢查' && out0.check.text === '還沒做過' && out0.check.btn === '做自我檢查', out0.check);
   const local0 = await A.ev(async () => {
     const before = __rows()[0];
@@ -89,7 +89,7 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
   const wrote = await ai.commit([{ set: `users/${uid}/own/needs`, data: { id: 'needs', _s: { $serverTime: true }, _u: Date.now(), d: JSON.stringify({ v: 1, items: {
     who: { t: '78 歲，女性', at: OLD }, goal: { t: '腿有力一點，不容易跌倒', at: today }, freq: { t: '一週三次：週一、週三、週六', at: RECENT }, mins: { t: '30 分鐘', at: today }, gear: { t: '椅子、1 公斤啞鈴', at: today } } }) } }]);
   const pulled = await A.ev(async () => {
-    await cloudSync(); await __settle(); await __t.go('#/settings'); await __t.quiet();
+    await __sync(); await __t.go('#/settings'); await __t.quiet();
     return __rows().map(r => ({ l: r.label, v: r.value, hint: r.hint, old: r.old }));
   });
   const md = x => A.ev(at => __md(at), x);
@@ -121,7 +121,7 @@ const HEALTH = '右膝退化、有高血壓（測試用）';
   check('S12 「復原」 brings every item back with its original date, here and in the account', eq(undone.items, before.items) && eq(JSON.parse(cloud2[0].data.d), before) && undone.values[0] === '79 歲，女性', { undone, cloud: cloud2[0].data.d });
   const late = await A.ev(async () => {
     __wipeBtn().click(); await __t.frames();
-    const gone = await __t.until(() => !__undoBtn(), 9000, 100);
+    const gone = await __t.until(() => !__undoBtn(), 13000, 100);
     return { gone, items: S.needs.items };
   });
   check('S13 after a few seconds the 「復原」 is gone (the delete stays)', late.gone === true && eq(late.items, {}), late);

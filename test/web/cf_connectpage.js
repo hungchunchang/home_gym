@@ -17,9 +17,9 @@ const HELP = () => {
   window.__remove = async btn => { btn.click(); await __t.until(() => __t.modal()); const m = __t.modal(), title = m.querySelector('h2').textContent, n = window.__toasts.length; await __t.click('移除', m); await __t.until(() => window.__toasts.length > n && !__t.modal(), 10000); return title; };
   window.__cn = async q => { await __to('#/settings'); await __to('#/connect' + q); return { h: [...document.querySelectorAll('#main h1, #main h2')].map(x => x.textContent).join('|'), text: document.querySelector('#main').textContent, btns: [...document.querySelectorAll('#main button')].map(b => b.textContent + (b.disabled ? '(x)' : '')).join('|') }; };
   /* 設定頁一畫出來就會去讀連上的東西（cloudLinksBusy），讀好了有不一樣就重畫 */
-  window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
+  window.__acct = async () => { await __to('#/stats'); await __to('#/settings'); await __t.sec('ai'); await __t.until(() => typeof cloudLinksBusy === 'undefined' || !cloudLinksBusy, 3000); await __t.frames(2);
     const card = t => [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === t), c = card('連接的 AI'), a = card('帳號');
-    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p').length : 0,
+    return { rows: c ? [...c.querySelectorAll('.set-line')].map(l => l.textContent) : null, overflow: __t.overflow(), p: c ? c.querySelectorAll('p:not(.set-ttl)').length : 0,
       after: c && c.previousElementSibling ? c.previousElementSibling.querySelector('h2').textContent : null, acctRm: a ? [...a.querySelectorAll('button')].filter(b => b.textContent === '移除').length : -1 }; };
 };
 const b64u = s => Buffer.from(s).toString('base64url');
@@ -158,10 +158,10 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- 設定裡 AI 應用程式的那幾列 ----------
   await A.ev(() => cloudApi('POST', '/api/tokens', { label: '指令列工具' }));
   let acct = await A.ev(() => { cloud.linksAt = 0; return __acct(); });   // 這一組是測試直接跟雲端要的（不是從 #/cli 那一頁），所以叫設定頁重讀一次
-  check('N9 settings → "連接的 AI", right after the account card (which no longer lists them): Claude, ChatGPT, Gemini in that order — a connected one with the day it connected (and when it was last used), with "remove"; one not connected with "連接"; then the command-line tool; no explanatory text',
-    acct.after === '帳號' && acct.acctRm === 0 && acct.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接移除$/.test(acct.rows[0]) && acct.rows[1] === 'ChatGPT連接' && /^Gemini\d+ 月 \d+ 日連接・(今天 \d\d:\d\d|\d+ 月 \d+ 日) 用過移除$/.test(acct.rows[2]) && /^指令列工具\d+ 月 \d+ 日連接移除$/.test(acct.rows[3]) && acct.p === 0, acct);
+  check('N9 settings → "連接的 AI", after 動作評分 (the account card, now the second card, does not list them): Claude, ChatGPT, Gemini in that order — a connected one with the day it connected (and when it was last used), with "remove"; one not connected with "連接"; then the command-line tool; no explanatory text',
+    acct.after === '動作評分' && acct.acctRm === 0 && acct.rows.length === 4 && /^Claude\d+ 月 \d+ 日連接移除$/.test(acct.rows[0]) && acct.rows[1] === 'ChatGPT連接' && /^Gemini\d+ 月 \d+ 日連接・(今天 \d\d:\d\d|\d+ 月 \d+ 日) 用過移除$/.test(acct.rows[2]) && /^指令列工具\d+ 月 \d+ 日連接移除$/.test(acct.rows[3]) && acct.p === 0, acct);
   for (const [w, hh] of [[1728, 1000], [1280, 800], [390, 844]]) {
-    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); c.scrollIntoView({ block: 'center' }); await __still(); const cr = c.getBoundingClientRect(); return { overflow: x.overflow, inside: [...c.querySelectorAll('.set-line button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= cr.right + 0.5 && r.left >= cr.left; }), rows: x.rows.length }; });
+    await A.size(w, hh); await steady(A, w); const a = await A.ev(async () => { const x = await __acct(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '連接的 AI'); c.scrollIntoView({ block: 'center' }); await __still(); const cr = c.querySelector('.set-b').getBoundingClientRect(); return { overflow: x.overflow, inside: [...c.querySelectorAll('.set-line button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= cr.right + 0.5 && r.left >= cr.left; }), rows: x.rows.length }; });
     await A.shot(path.join(OUT, `cf-settings-apps-${w}.png`));
     check(`N10 the rows fit at ${w}px`, a.overflow <= 0 && a.inside && a.rows === 4, a);
   }

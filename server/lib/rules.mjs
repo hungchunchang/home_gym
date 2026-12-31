@@ -16,6 +16,7 @@
 
 import { deepEqual, has, isMap } from './util.mjs';
 
+export const FAM_HIDE = ['notes', 'activities'];   // 家人看得到的，每個人自己可以關掉的（簡介的 famHide）；紀錄一定看得到，體重和影片本來就只有自己（影片多給教練）
 export const STORES = ['exercises', 'plans', 'logs', 'activities', 'notes', 'kv', 'gone', 'sees'];   // activities：課表以外的運動（跑步、單車…），規則跟 logs 一樣；notes：文字筆記（只收 noteShape 那幾欄）
 /** 只有本人讀得到、寫得進的：videos（影片和聲音筆記的資料；檔案本體在 R2）、own（自我檢查的結果、設定、排課表之前要知道的事 own/needs）、owngone（這兩種刪掉了哪些）。家人、教室、教練都看不到 */
 export const OWN = ['videos', 'own', 'owngone'];
@@ -27,12 +28,16 @@ export const OWN = ['videos', 'own', 'owngone'];
  *   needs：排課表之前要知道的事（連接器 save_plan_needs 存的，cli/lib/actions.mjs 的 needsSave）：d 只能是 { v: 1, items }，
  *     items 只能有 NEED_KEYS 這七項，每一項是 { t: 最多 NEED_MAX 個字, at: 'YYYY-MM-DD' }。身體狀況不在裡面
  *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
+ *   shop：美幣和商店（網頁的 shopOf）：d 只能是 { v: 1, earned（拿到過的美幣，整數）, last（最後一次拿到的日子或 null）, own（買過的東西的 id）, use（{ 位置: 買過的 id }）}
+ *   pets：寵物（網頁的 petsOf）：d 只能是 { v: 1, list, with, egg }，list 最多 PETS_MAX 隻 { id, kind, coat, name（1–12 個字）, at, born? }，with 是 list 裡的一隻或 null，egg 是 { kind, coat, at } 或 null
  *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
  *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
-export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build'];
+export const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin'];
 export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'change'];   // 跟 cli/lib/actions.mjs 的 NEED_KEYS、NEED_MAX 一樣（test/server/rules.js 比對）
 export const NEED_MAX = 300;
+export const FOOD_TOP = 999, COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
+export const PETS_MAX = 50, PET_COATS = { cat: ['calico', 'orange', 'gray', 'black', 'white'], dog: ['tan', 'white', 'brown', 'formosan'], bird: ['bulbul'], cow: ['holstein'], rabbit: ['white', 'gray', 'brown'] };   // 跟 運動筆記.html 的 PETS_MAX、PET_ZH 一樣
 export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
 export const BESTS_MAX = 50, BESTS_SPORTS = ['running', 'cycling', 'swimming', 'rowing', 'walking', 'hiking'];   // 跟 cli/lib/bests.mjs 的 CUSTOM_MAX、CUSTOM_SPORTS 一樣（test/server/rules.js 比對）
 const BEST_ID = /^[a-z0-9]{1,16}$/, num = (v, lo, hi, int) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
@@ -63,6 +68,18 @@ function ownShape(k, neu) {
       && (x.kg == null || (typeof x.kg === 'number' && x.kg >= 20 && x.kg <= 400)) && (x.fat == null || (typeof x.fat === 'number' && x.fat >= 2 && x.fat <= 70)));
   if (k.id === 'bests') return Object.keys(d).sort().join(',') === 'items,v' && d.v === 1 && Array.isArray(d.items) && d.items.length <= BESTS_MAX
     && d.items.every(bestItemOk) && new Set(d.items.map(x => x.id)).size === d.items.length;
+  if (k.id === 'shop') return ['earned,last,own,use,v', 'earned,food,last,own,spent,use,v'].includes(Object.keys(d).sort().join(',')) && d.v === 1
+    && (d.food === undefined || (Number.isInteger(d.food) && d.food >= 0 && d.food <= FOOD_TOP && Number.isInteger(d.spent) && d.spent >= 0 && d.spent <= COIN_TOP)) && Number.isInteger(d.earned) && d.earned >= 0 && d.earned <= COIN_TOP
+    && (d.last === null || (typeof d.last === 'string' && YMD.test(d.last))) && Array.isArray(d.own) && d.own.length <= SHOP_MAX && d.own.every(x => typeof x === 'string' && SHOP_ID.test(x))
+    && new Set(d.own).size === d.own.length && isMap(d.use) && Object.entries(d.use).every(([f, x]) => SHOP_SLOTS.includes(f) && d.own.includes(x));   // 美幣和商店：{ v: 1, earned, last, own, use }
+  if (k.id === 'pets') {   // 寵物：{ v: 1, list, with, egg }
+    const kindOk = x => isMap(x) && Array.isArray(PET_COATS[x.kind]) && PET_COATS[x.kind].includes(x.coat) && typeof x.at === 'string' && YMD.test(x.at);
+    return Object.keys(d).sort().join(',') === 'egg,list,v,with' && d.v === 1 && Array.isArray(d.list) && d.list.length <= PETS_MAX
+      && d.list.every(x => kindOk(x) && okId(x.id) && typeof x.name === 'string' && x.name.length >= 1 && [...x.name].length <= 12 && (x.born === undefined || (typeof x.born === 'string' && x.born.length <= 64)) && (x.fed === undefined || (typeof x.fed === 'string' && YMD.test(x.fed)))
+        && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born', 'fed', 'new'].includes(f)) && (x.new === undefined || x.new === true))
+      && new Set(d.list.map(x => x.id)).size === d.list.length && (d.with === null || d.list.some(x => x.id === d.with))
+      && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).every(f => ['at', 'coat', 'kind', 'did'].includes(f)) && (d.egg.did === undefined || (Number.isInteger(d.egg.did) && d.egg.did >= 1 && d.egg.did <= 9))));
+  }
   return false;   // own 裡沒有別的
 }
 export const NEED = Symbol('還有文件沒讀進來');
@@ -270,8 +287,8 @@ export function makeRules(user, lookup, now = Date.now()) {
   /* ---------- 每個人的資料 ----------
      家人：兩邊都在就看得到（上面）。教室：得先在自己這邊寫一張「我透過哪個教室看他」的字條 users/{我}/sees/{他} = { room }，
      每次讀的時候都拿那個教室現在的內容來核對，所以字條亂寫沒有用，被移出教室或關掉開關就馬上看不到 */
-  function canSee(b) {
-    if (famPair(b)) return true;
+  function canSee(b) { return famPair(b) || roomSee(b); }
+  function roomSee(b) {
     const note = doc(`users/${uid}/sees/${b}`);
     if (!note) return false;
     const id = has(note, 'room') ? note.room : '';
@@ -280,6 +297,15 @@ export function makeRules(user, lookup, now = Date.now()) {
     return !!r && inRoom(r, uid) && inRoom(r, b) && (r.coach === uid || r.open === true);
   }
   const canRead = b => signedIn && (uid === b || canSee(b));
+  /** 家人看得到哪些（社群頁「家人看得到」）：b 在自己的簡介 users/{b} 的 famHide 關掉的集合（筆記、活動），
+      只靠家人看得到 b 的人讀到的是空的（讀得進來、拿不到東西，網頁和 AI 都不會出錯）；也透過教室看得到的，照教室 */
+  function famHidden(path, isList) {
+    const k = isList ? collKind(path) : docKind(path);
+    if (k.kind !== 'store' || !FAM_HIDE.includes(k.coll) || !signedIn || uid === k.uid || !okId(k.uid)) return false;
+    const p = doc(`users/${k.uid}`);
+    if (!p || !Array.isArray(p.famHide) || !p.famHide.includes(k.coll)) return false;
+    return !roomSee(k.uid);
+  }
   /** 我是 b 的教練：透過字條上的教室（我開的、b 已經加入）。教練看得到學生自己錄的影片和聲音（videos），家人、同學看不到 */
   function iCoach(b) {
     if (!signedIn || !okId(b) || b === uid) return false;
@@ -464,5 +490,5 @@ export function makeRules(user, lookup, now = Date.now()) {
       default: return false;
     }
   }
-  return { uid, email, signedIn, missing, canGet, canList, canWrite, mayKnowMissing };
+  return { uid, email, signedIn, missing, canGet, canList, canWrite, mayKnowMissing, famHidden };
 }

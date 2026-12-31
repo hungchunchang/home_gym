@@ -7,6 +7,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9681), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -96,10 +97,11 @@ const HELP = () => {
     const rows = [...document.querySelectorAll('#main .lv-vids .nt-rpi')].map(x => x.querySelector('.nt-rpw').textContent), img = !!document.querySelector('#main .lv-vids .nt-th img');
     const below = (() => { const a = document.querySelector('#main .lv-vids'), b = document.querySelector('#main .lv-btns'); return !!(a && b && a.getBoundingClientRect().bottom <= b.getBoundingClientRect().top); })();
     document.querySelector('#main .lv-vids .nt-th').click(); await __t.until(() => __t.modal()); await __t.frames(2);
-    const m = __t.modal(), out = { rows, img, below, src: (m.querySelector('video') || { getAttribute: () => '' }).getAttribute('src'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), live: __live() };
+    await __t.until(() => __t.modal().querySelector('video').getAttribute('src'), 10000);
+    const m = __t.modal(), out = { from: [...wholes.keys()], rows, img, below, src: (m.querySelector('video') || { getAttribute: () => '' }).getAttribute('src'), foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), live: __live() };
     m.querySelector('.modal-x').click(); await __t.frames(2); return out; });
   check('L9b right away the live page lists what the coach sent for this exercise (王教練・第 1 組 with a thumbnail, above the buttons); tapping plays it, with 刪除',
-    r.rows.join('|') === '王教練・第 1 組' && r.img && r.below && /^\/api\/coachv\//.test(r.src || '') && r.foot.join('|') === '刪除' && r.live.btns.length === 3, r);
+    r.rows.join('|') === '王教練・第 1 組' && r.img && r.below && /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/coachv/')) && r.foot.join('|') === '刪除' && r.live.btns.length === 3, r);
 
   // ---------- 5 家人看不到 ----------
   r = await F.ev(async u => { await __t.go('#/rooms'); await __t.sleep(300); const onRooms = !!document.querySelector('#main a[href^="#/live/"]');
@@ -121,7 +123,7 @@ const HELP = () => {
   r = await S.ev(async () => { await __t.until(() => __chip() === '', 15000); return { chip: __chip() }; });
   const w = await be.admin(`users/${uidS}/watch`);
   check('L12 when the coach leaves the live page, the mark is removed and 王教練在看 disappears from the student\'s screen', r.chip === '' && w.length === 0, { r, w });
-  await S.ev(async () => { const l = [...S.logs.values()].find(x => x.status === 'active'); await endLog(l); await cloudSync(); await __settle(); });
+  await S.ev(async () => { const l = [...S.logs.values()].find(x => x.status === 'active'); await endLog(l); await __sync(); });
   r = await C.ev(async u => { await __t.go('#/live/' + u); await __t.until(() => document.querySelector('#main .lv-none'), 12000); return __live(); }, uidS);
   check('L13 once the workout is finished, the live page says 沒有在訓練', r.badge === '沒有在訓練' && r.none === '阿寶現在沒有在訓練', r);
 

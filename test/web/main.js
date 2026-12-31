@@ -22,7 +22,7 @@ const [T1, T2, T3] = PLANS.map(p => p.title), NEWEST = PLANS[2].weekOf, FROZEN =
 const DONE = FIX.DONE_INBOX || [[0, -22], [1, -15], [1, -10], [2, -1]].map(([i, n]) => ({ title: PLANS[i].title, weekOf: PLANS[i].weekOf, session: '陪練', date: addN(NEWEST, n) }));
 const WDZ = '日一二三四五六', lab = d => { const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${WDZ[new Date(y, m - 1, dd).getDay()]}）`; };
 const doneOf = t => DONE.filter(r => r.title === t).map(r => r.date).sort().reverse();
-const DONE2 = doneOf(T2).map(lab).join('、'), DONE1 = doneOf(T1).map(lab).join('、'), D2_OLD = doneOf(T2)[doneOf(T2).length - 1];
+const D2_OLD = doneOf(T2)[doneOf(T2).length - 1];
 const MD2_OLD = D2_OLD.slice(5).split('-').map(Number);
 /* 網頁裡的時鐘：撥到 FROZEN 的中午，之後照常走 */
 const FREEZE = (() => { const [y, m, d] = FROZEN.split('-').map(Number), OFF = new Date(y, m - 1, d, 12, 0, 0).getTime() - Date.now();
@@ -45,12 +45,12 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('A2 first run puts the newest plan\'s coming Wednesday session on its date (Saturday session done 2 days ago is not repeated)', st.v === 1 && Object.keys(st.sched).length === 1 && st.sched[WED] === T3 + '/自主訓練', st.sched);
   let home = await ev(() => ({ nav: [...document.querySelectorAll('.wk-nav > *')].map(x => x.textContent.trim()), days: [...document.querySelectorAll('.wk-btn')].map(b => b.textContent.trim()), on: document.querySelector('.wk-btn.on').dataset.date, h1: document.querySelector('.home h1').textContent, btn: [...document.querySelectorAll('.home .btn-start')].map(b => b.textContent).join('|'), footHidden: document.querySelector('.home-foot').hidden }));
   check('A3 today is selected and shows a rest day with three buttons: just start (D54), choose a plan and add a finished workout', home.on === TODAY && home.h1 === '休息日' && home.btn === '直接開始|選這一天的課表|新增紀錄' && !home.footHidden && home.days.length === 7, home);
-  const rectsRest = await ev(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), start: (b => [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)])([...document.querySelectorAll('.home .btn-start')].pop().getBoundingClientRect()) }; });
+  const rectsRest = await ev(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), start: (b => [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)])(document.querySelector('.home .btn-start').getBoundingClientRect()) }; });
   await ev(async d => { document.querySelector(`.wk-btn[data-date="${d}"]`).click(); await __t.idle(250); }, WED);
   home = await ev(() => ({ h1: document.querySelector('.home h1').textContent, meta: document.querySelector('.home-meta').textContent, btn: document.querySelector('.home .btn-start').textContent, foot: [...document.querySelectorAll('.home-foot > *')].map(x => x.textContent), rows: document.querySelectorAll('.hx-row').length, eyebrow: document.querySelector('.home-eyebrow').textContent }));
   check('A4 the Wednesday shows the scheduled session, its plan name, the start button and five footer links', home.h1 === '自主訓練' && home.meta.includes(T3) && home.btn === '開始訓練' && home.rows === 12 && home.foot.filter(x => x !== '不照課表，直接開始').join('|') === '查看整份課表|編輯課表|換一份課表|這一天不練了|新增課表', home);
-  const rectsTrain = await ev(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), start: (b => [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)])([...document.querySelectorAll('.home .btn-start')].pop().getBoundingClientRect()) }; });
-  check('A5 nothing above the list moves between a rest day and a training day (week row, day strip, big button top/right edge)', JSON.stringify(rectsRest.nav) === JSON.stringify(rectsTrain.nav) && JSON.stringify(rectsRest.strip) === JSON.stringify(rectsTrain.strip) && JSON.stringify(rectsRest.head) === JSON.stringify(rectsTrain.head) && rectsRest.start[1] === rectsTrain.start[1] && rectsRest.start[3] === rectsTrain.start[3] && Math.abs(rectsRest.start[0] + rectsRest.start[2] - rectsTrain.start[0] - rectsTrain.start[2]) <= 1, { rectsRest, rectsTrain });
+  const rectsTrain = await ev(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { nav: r('.wk-nav'), strip: r('.wk'), head: r('.home-head'), start: (b => [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)])(document.querySelector('.home .btn-start').getBoundingClientRect()) }; });
+  check('A5 nothing above the list moves between a rest day and a training day (week row, day strip, first button top/left edge)', JSON.stringify(rectsRest.nav) === JSON.stringify(rectsTrain.nav) && JSON.stringify(rectsRest.strip) === JSON.stringify(rectsTrain.strip) && JSON.stringify(rectsRest.head) === JSON.stringify(rectsTrain.head) && rectsRest.start[1] === rectsTrain.start[1] && rectsRest.start[3] === rectsTrain.start[3] && rectsRest.start[0] === rectsTrain.start[0], { rectsRest, rectsTrain });
   await p.shot(path.join(OUT, 'home-train-1728.png'));
   await ev(async () => { await __t.click('上一週'); });
   home = await ev(() => ({ range: document.querySelector('.wk-range').textContent, days: [...document.querySelectorAll('.wk-btn')].map(b => [b.dataset.date, b.textContent.trim(), !!b.querySelector('svg')]), on: document.querySelector('.wk-btn.on').dataset.date, back: !!__t.find('回到這一週') }));
@@ -95,8 +95,9 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   let mt = await ev(() => document.querySelectorAll('#modal-root .modal').length + '|' + __t.modal().textContent);
   check('C1 choosing "manual" closes the chooser and opens the new-plan dialog, whose title says it will be put on that day', mt.startsWith('1|手動新增課表，排在') && !mt.includes('建立後就用這份課表') && !mt.includes('選那一週裡的任何一天'), mt.slice(0, 200));
   await ev(async () => { await __t.click('建立，開始排動作', __t.modal()); await __t.idle(400); });
-  st = await ev(d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId); return { hash: location.hash, title: pl && pl.title, sess: pl && pl.sessions.find(x => x.id === e.sessionId).title, plans: S.plans.size, toast: __t.lastToast() }; }, SAT);
-  check('C2 the new plan is created, blank (it no longer copies another plan by itself), scheduled on that Saturday, and opens for editing', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '訓練' && st.plans === 4 && st.toast.includes('排在'), st);
+  st = await ev(async d => { const e = S.schedule.get(d), pl = e && S.plans.get(e.planId), m = __t.modal(), out = { hash: location.hash, title: pl && pl.title, sess: pl && pl.sessions.find(x => x.id === e.sessionId).title, plans: S.plans.size, toast: __t.lastToast(), picker: m && m.querySelector('h2').textContent };
+    if (m) { m.querySelector('.modal-x').click(); await __t.until(() => !__t.modal(), 2000); } out.left = !!__t.modal(); return out; }, SAT);
+  check('C2 the new plan is created, blank (it no longer copies another plan by itself), scheduled on that Saturday, and opens for editing with the exercise list already open (a blank plan has nothing else to do first)', /^#\/plan\/.+\/edit$/.test(st.hash) && st.sess === '訓練' && st.plans === 4 && st.toast.includes('排在') && st.picker === '加入動作' && !st.left, st);
   const NEWID = await ev(() => location.hash.split('/')[2]);
 
   // ---------- C'. 從日期過來，用匯入的 ----------
@@ -127,24 +128,25 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     return { a, b, c }; });
   check('D1b pressing "edit" shows a checkbox on every plan plus "select all", "delete" and "done" (rows do not move up or down); "done" hides them and clears the ticks; leaving the page also ends editing', ed.a.cks === 6 && ed.a.del === true && ed.a.all && ed.a.btn === '完成' && !ed.a.moved && ed.b.cks === 0 && ed.b.btn === '編輯' && ed.b.sel === 0 && ed.c.cks === 0 && ed.c.edit === false, ed);
   const rowOf = t => pg.rows.find(r => r[0] === t);
-  check('D2 a plan lists the days it was done (two for the plan done twice) and where it is scheduled', rowOf(T2)[2].includes('做過 ' + DONE2) && rowOf(T2)[2].includes('還沒排日子') && /排在 /.test(rowOf(T3)[2]) && rowOf(T1)[2].includes('做過 ' + DONE1), pg.rows.map(r => r[2]));
+  const [cal1, cal2] = await ev(async () => { const cal = async t => { const b = [...document.querySelectorAll('.plan-row')].find(r => r.querySelector('a').textContent === t).querySelector('.cal-b'); if (!b) return null; b.click(); await __t.idle(150); const m = __t.modal(), o = { h: m.querySelector('h2').textContent, days: [...m.querySelectorAll('button.rcal-d')].map(x => +x.textContent) }; m.querySelector('.modal-x').click(); await __t.idle(100); return o; }; return [await cal(__T.T1), await cal(__T.T2)]; });
+  check('D2 a plan lists where it is scheduled; the days it was done are behind a calendar button beside its name (two for the plan done twice), not listed', !pg.rows.some(r => /做過/.test(r[2])) && rowOf(T2)[2].includes('還沒排日子') && /排在 /.test(rowOf(T3)[2]) && cal2 && cal2.h === '做過 2 天' && cal2.days.includes(Number(doneOf(T2)[0].slice(8))) && cal1.h === '做過 1 天', { rows: pg.rows.map(r => r[2]), cal1, cal2 });
   await p.shot(path.join(OUT, 'plans-1728.png'));
   await ev(async () => { const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); await __t.click('排到日期', row); });
   mt = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, date: m.querySelector('input[type=date]').value, min: m.querySelector('input[type=date]').min, seg: [...m.querySelectorAll('.seg button')].map(b => [b.textContent, b.classList.contains('on')]), body: m.querySelector('.modal-body').textContent }; });
   const SAT2 = add(SAT, 7);   // 這個週六已經排了 C 的新課表，所以預設跳到下一個週六
   check('D3 assign dialog: defaults to the first session and its next free usual weekday', mt.title.startsWith('排到日期') && mt.min === TODAY && mt.date === SAT2 && mt.seg.find(x => x[1])[0] === '陪練' && mt.body.includes('還沒有。'), mt);
   await p.shot(path.join(OUT, 'assign-1728.png'));
-  await ev(async () => { await __t.click('排進去', __t.modal()); });
+  await ev(async () => { await __t.click('排進去', __t.modal()); await __t.until(() => __t.modal().querySelectorAll('.assign-row').length === 1); });   // 存好才會列出來：等畫面更新，不要讀太快
   mt = await ev(() => { const m = __t.modal(); return { date: m.querySelector('input[type=date]').value, seg: [...m.querySelectorAll('.seg button')].find(b => b.classList.contains('on')).textContent, rows: [...m.querySelectorAll('.assign-row')].map(r => r.textContent) }; });
   const WED2 = nextDow(add(SAT2, 1), 2);
   check('D4 after assigning, it lists the day and moves on to the other session on its usual weekday after that', mt.rows.length === 1 && mt.rows[0].includes('陪練') && mt.seg === '自主訓練' && mt.date === WED2, mt);
   await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); }, SAT);
   mt = await ev(() => { const m = __t.modal(); return { note: m.querySelector('.modal-body .muted.small').textContent, seg: [...m.querySelectorAll('.seg button')].find(b => b.classList.contains('on')).textContent }; });
   check('D5 choosing a day that already has another plan warns that it will be replaced, and the session follows the weekday', mt.note.includes('排進去會換掉') && mt.seg === '陪練', mt);
-  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); await __t.click('排進去', m); }, WED2);
+  await ev(async d => { const m = __t.modal(), i = m.querySelector('input[type=date]'); i.value = d; i.dispatchEvent(new Event('change')); await __t.idle(200); await __t.click('排進去', m); await __t.until(() => __t.modal().querySelectorAll('.assign-row').length === 2); }, WED2);
   mt = await ev(() => [...__t.modal().querySelectorAll('.assign-row')].map(r => r.textContent));
   check('D6 second session assigned; both days listed', mt.length === 2 && mt[1].includes('自主訓練'), mt);
-  await ev(async () => { await __t.click('拿掉', __t.modal().querySelectorAll('.assign-row')[1]); });
+  await ev(async () => { await __t.click('拿掉', __t.modal().querySelectorAll('.assign-row')[1]); await __t.until(() => __t.modal().querySelectorAll('.assign-row').length === 1); });
   mt = await ev(d => ({ rows: __t.modal().querySelectorAll('.assign-row').length, has: S.schedule.has(d) }), WED2);
   check('D7 a scheduled day can be removed from the dialog', mt.rows === 1 && mt.has === false, mt);
   await ev(async () => { await __t.click('關閉', __t.modal()); await __t.idle(300); });
@@ -155,13 +157,13 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   check('D9 clicking a scheduled date opens the training plan on that day', home.on === SAT2 && home.h1 === '陪練' && home.meta.includes(T2), home);
 
   // ---------- E. 做過的日子連到紀錄 ----------
-  await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); const b = [...row.querySelectorAll('.plan-days .date-link')].find(x => x.textContent === l); b.click(); await __t.idle(500); }, lab(D2_OLD));
-  st = await ev(() => ({ hash: location.hash, tab: statsState.tab, sub: statsState.sub, panel: (document.querySelector('.rpanel') || document.querySelector('#main')).textContent.slice(0, 160), on: (document.querySelector('.rtab.on') || {}).textContent }));
-  check('E1 clicking a done date opens the records page on that day', st.hash === '#/stats' && st.tab === 'week' && st.sub === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
+  await ev(async l => { await __t.go('#/plans'); const row = [...document.querySelectorAll('.plan-row')].find(r => r.textContent.includes(__T.T2)); row.querySelector('.cal-b').click(); await __t.idle(150); const m = __t.modal(), at = () => m.querySelector('.dcal-top b').textContent; while (at() !== `${l[0]} 年 ${l[1]} 月`) m.querySelector('.dcal-top button').click(); [...m.querySelectorAll('button.rcal-d')].find(x => +x.textContent === l[2]).click(); await __t.idle(500); }, D2_OLD.split('-').map(Number));
+  st = await ev(() => ({ hash: location.hash, tab: statsState.tab, day: statsState.day, panel: (document.querySelector('.rpanel') || document.querySelector('#main')).textContent.slice(0, 160), on: (document.querySelector('.rtab.on') || {}).textContent }));
+  check('E1 clicking a done date in that calendar opens the records page on that day', st.hash === '#/stats' && st.tab === 'today' && st.day === D2_OLD && (st.panel.includes(`${MD2_OLD[0]}/${MD2_OLD[1]}`) || st.panel.includes(`${MD2_OLD[0]} 月 ${MD2_OLD[1]}`)), st);
   await p.shot(path.join(OUT, 'stats-day-1728.png'));
   await ev(async () => { const pl = [...S.plans.values()].find(x => x.title === __T.T2); await __t.go('#/plan/' + pl.id); });
-  pg = await ev(() => ({ head: document.querySelector('.page-head .plan-days').textContent, rows: [...document.querySelectorAll('.day-row')].map(r => [r.querySelector('strong').textContent, r.querySelector('.plan-days').textContent, [...r.querySelectorAll('button.btn')].map(b => b.textContent).join('|')]), btns: [...document.querySelectorAll('.page-head .btn')].map(b => b.textContent.trim()) }));
-  check('E2 a plan\'s own page: scheduled and done days under the title and per session, with "assign to date" on each session', pg.head.includes('做過 ' + DONE2) && pg.rows.length === 2 && pg.rows[0][1].includes('做過 ' + lab(doneOf(T2)[0])) && pg.rows[1][1].includes('還沒做過') && pg.rows.every(r => r[2] === '排到日期|新增為訓練紀錄|開始訓練') && !pg.btns.includes('設為目前課表'), pg);
+  pg = await ev(() => ({ head: document.querySelector('.page-head .plan-days').textContent, rows: [...document.querySelectorAll('.day-row')].map(r => [r.querySelector('strong').textContent, r.querySelector('.plan-days').textContent, [...r.querySelectorAll('button.btn')].map(b => b.textContent).join('|'), !!r.querySelector('.cal-b')]), top: !!document.querySelector('.page-head .cal-b'), btns: [...document.querySelectorAll('.page-head .btn')].map(b => b.textContent.trim()) }));
+  check('E2 a plan\'s own page: scheduled days under the title and per session, a calendar button wherever there are done days, with "assign to date" on each session', pg.top && !/做過/.test(pg.head) && pg.rows.length === 2 && pg.rows[0][3] && !pg.rows[1][3] && pg.rows.every(r => r[2] === '排到日期|新增為訓練紀錄|開始訓練') && !pg.btns.includes('設為目前課表'), pg);
   await p.shot(path.join(OUT, 'plan-1728.png'));
 
   // ---------- F. 批次刪除 ----------
@@ -266,10 +268,10 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   st = await ev(() => ({ hash: location.hash, intrain: document.body.classList.contains('in-train'), log: [...S.logs.values()].filter(l => l.status === 'active').map(l => [l.sessionTitle, l.date, l.items.length]) }));
   check('I1 starting the scheduled session opens the training screen', /^#\/train\//.test(st.hash) && st.log.length === 1 && st.log[0][0] === '自主訓練' && st.log[0][2] === 12, st);
   await ev(async () => { await __t.go('#/'); });
-  st = await ev(() => ({ banner: !!document.querySelector('.banner'), btn: document.querySelector('.home .btn-start').textContent }));
-  check('I2 back on the plan: the unfinished-session notice and "continue" are shown', st.banner && st.btn === '繼續訓練', st);
+  st = await ev(() => ({ on: document.querySelector('.wk-btn.on').dataset.date, btns: [...document.querySelectorAll('.banner button, .banner a')].map(x => x.textContent.trim()) }));
+  check('I2 back on the plan: today is shown (not the day the session was planned for), with the unfinished-session notice and "continue" on top', st.on === TODAY && st.btns.includes('繼續訓練'), st);
   await ev(async () => { await __t.click('不做了，直接結束'); await __t.idle(400); });
-  check('I3 ending it without doing anything removes the empty record', (await ev(() => S.logs.size)) === 4 && !(await ev(() => !!document.querySelector('.banner'))));
+  check('I3 ending it without doing anything removes the empty record', (await ev(() => S.logs.size)) === 4 && !(await ev(() => !!document.querySelector('.banner:not(.ban-gone)'))));
 
   // ---------- J. 寬度：1728／1280／390 都不會橫向溢出 ----------
   await ev(async d => { await assignTraining(d, [...S.plans.values()].find(x => x.title === __T.T3), [...S.plans.values()].find(x => x.title === __T.T3).sessions[0]); }, SAT);
@@ -320,11 +322,11 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async () => { await __t.go('#/settings'); await __t.go('#/plans'); });
   st = await ev(() => { const hd = document.querySelector('#main .page-head'), h1 = hd.querySelector('h1').getBoundingClientRect(), b = hd.querySelector(':scope > .btn'), r = b.getBoundingClientRect(), hr = hd.getBoundingClientRect();
     return { h1: hd.querySelector('h1').textContent, btn: b.textContent, dy: Math.round(Math.abs((h1.top + h1.bottom) / 2 - (r.top + r.bottom) / 2)), right: Math.round(hr.right - r.right), leftOf: r.left > h1.right, p: hd.querySelectorAll('p').length, ways: document.querySelectorAll('#main .way-row').length, h2: [...document.querySelectorAll('#main h2')].map(x => x.textContent) }; });
-  check('L1 plans page: "add plan" is one button on the same line as the title, at the right; no description under the title and no option rows on the page', st.h1 === '課表' && st.btn === '＋ 新增課表' && st.dy <= 2 && st.right === 0 && st.leftOf && st.p === 0 && st.ways === 0 && st.h2.length === 1 && st.h2[0].startsWith('所有課表'), st);
+  check('L1 plans page: "add plan" is one button on the same line as the title, at the right (just left of the little room); no description under the title and no option rows on the page', st.h1 === '課表' && st.btn === '＋ 新增課表' && st.dy <= 2 && st.right > 100 && st.right < 170 && st.leftOf && st.p === 0 && st.ways === 0 && st.h2.length === 1 && st.h2[0].startsWith('所有課表'), st);
   await p.shot(path.join(OUT, 'plans-1728.png'));
   await ev(async () => { await __t.click('＋ 新增課表'); });
   st = await ev(() => { const m = __t.modal(); return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.way-row')].map(r => r.querySelector('strong').textContent + '=' + [...r.querySelectorAll('.btn')].map(b => b.textContent).join('|')) }; });
-  check('L2 the button opens a dialog with the other ways under the three big buttons, "照做過的一天" first; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '照做過的一天=選一天;先試一個動作=呼吸 1 分鐘;請自己電腦上的 AI 排=自己電腦上的 AI', st);
+  check('L2 the button opens a dialog with the other ways under the three big buttons, "從紀錄存成課表" first; no sample-plan row', st.title === '新增課表' && st.rows.join(';') === '從紀錄存成課表=選紀錄;先試一個動作=呼吸 1 分鐘;請自己電腦上的 AI 排=自己電腦上的 AI', st);
   await p.shot(path.join(OUT, 'plans-add-1728.png'));
   await ev(async () => { await __t.click('關閉', __t.modal()); });
   const opened = [];
@@ -342,9 +344,11 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   }
   check('M1 the removed explanations are gone from the page code, and no page has a description paragraph under its title', st.src.length === 0 && Object.values(st.pages).every(a => a.length === 0), st);
   // 「排課表之前要知道的事」那一區每一行下面是日期（還沒存過是空的）、身體狀況那一行是「運動前自我檢查」（M14 樣品），不是說明句子
-  st = await ev(async () => { await __t.go('#/settings'); return { hints: [...document.querySelectorAll('.set-line .muted.small')].filter(x => !x.closest('#needs-card')).map(x => x.textContent),
+  // 「動作評分」每一項標準下面是它的出處（連到那一篇的連結；沒有文獻的寫「依動作定義」），也不是說明句子
+  st = await ev(async () => { await __t.go('#/settings'); const cite = x => !!x.closest('#form-card') && (x.textContent === '依動作定義' || (x.querySelectorAll('a').length > 0 && [...x.querySelectorAll('a')].every(a => /^https:\/\//.test(a.getAttribute('href'))) && x.textContent === [...x.querySelectorAll('.src-s > span')].map(e => e.textContent).join('')));
+    return { hints: [...document.querySelectorAll('.set-line .muted.small')].filter(x => !x.closest('#needs-card') && !cite(x)).map(x => x.textContent), cites: [...document.querySelectorAll('#form-card .set-line .muted.small')].filter(cite).length,
     needs: [...document.querySelectorAll('#needs-card .set-line .muted.small')].map(x => x.textContent).filter(t => !/^(\u00a0|\d+ 月 \d+ 日( 超過 3 個月)?|運動前自我檢查)$/.test(t)), lines: document.querySelectorAll('.set-line').length }; });
-  check('M2 settings: the rows keep their labels and controls, without a sentence under each (the planning-needs rows only show their date)', st.hints.length === 0 && st.needs.length === 0 && st.lines >= 5, st);
+  check('M2 settings: the rows keep their labels and controls, without a sentence under each (the planning-needs rows only show their date; the form-score rows only the paper each standard comes from)', st.hints.length === 0 && st.needs.length === 0 && st.cites >= 1 && st.lines >= 5, st);
 
   // ---------- N. 紀錄頁：今天（左邊球、右邊細節）、右邊固定高度、肌群 ----------
   await ev(async () => { window.__go17 = t => { const M = { '每日': ['日', '動作'], '這一週': ['週', '動作'], '這個月': ['月', '動作'], '各個動作': ['全部', '動作'], '肌群': ['週', '肌群'] }; if (t === '最佳') { const b = document.querySelector('.rtop .rbest-b'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return; } const [s, u] = M[t]; [...document.querySelectorAll('.rtop .runit button')].find(x => x.textContent.trim() === u).click(); [...document.querySelectorAll('.rtop .rspan .rtab')].find(x => x.textContent.trim() === s).click(); }; await __t.go('#/stats'); __go17('每日'); await __t.idle(400); });
@@ -376,7 +380,7 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
     return { tabs: [...document.querySelectorAll('.rtab')].map(x => x.textContent.trim()), balls: [...document.querySelectorAll('.rdone button.rdone-it')].map(b => b.querySelector('b').textContent), sel: [...document.querySelectorAll('.rdone-it.sel b')].map(b => b.textContent), rest: (document.querySelector('.rrest') || {}).textContent, h2: pn.querySelector('h2').textContent,
       secs: [...pn.querySelectorAll('.rsec > h3')].map(x => x.textContent), note: (pn.querySelector('.nt-rp .nt-rpi p') || {}).textContent, sets: pn.querySelectorAll('.rset').length, tick: getComputedStyle(document.querySelector('.rdone-it .rdot')).color }; });
   let pi = await panelInfo();
-  check('N1 today: only the done exercises are balls on the left (first one selected), the not-done ones are one line of names; the right side shows that exercise: sets, demo, own notes, muscles', st.tabs.join('|') === '日|週|月|年|全部' && st.balls.join('|') === info.names.slice(0, 5).join('|') && st.sel.join() === info.names[0] && st.rest === '沒有做：' + info.names.slice(5).join('、') && st.h2 === info.names[0] && st.secs.join('|') === '做了幾下|示範|自己的筆記|訓練到的肌群' && st.note === '測試筆記：轉小圈一點' && st.sets === info.sets[0] && st.tick === 'rgb(255, 255, 255)', st);
+  check('N1 today: only the done exercises are balls on the left (first one selected), the not-done ones are one line of names; the right side shows that exercise: sets, own notes (there is one, so it comes before the demo), demo, muscles', st.tabs.join('|') === '日|週|月|年|全部' && st.balls.join('|') === info.names.slice(0, 5).join('|') && st.sel.join() === info.names[0] && st.rest === '沒有做：' + info.names.slice(5).join('、') && st.h2 === info.names[0] && st.secs.join('|') === '做了幾下|自己的筆記|示範|訓練到的肌群' && st.note === '測試筆記：轉小圈一點' && st.sets === info.sets[0] && st.tick === 'rgb(36, 48, 94)', st);
   check('N2 the side panel starts level with the title, ends inside the window, and its content scrolls inside it (the page itself does not scroll)', pi.top === 0 && pi.bottom >= 0 && pi.oy === 'auto' && pi.scrollH > pi.clientH && pi.pageScroll <= 0 && pi.inLeft, pi);
   await p.shot(path.join(OUT, 'rec-today-1728.png'));
   const leftBefore = await rectsOf('.rbig, .rdone-it, .rrest, .rlinks, .rsplit > .rpanel');
@@ -463,12 +467,12 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   await ev(async () => { await __t.click('前一天'); await __t.idle(300); });
   dy = await dayState();
   const yest = add(TODAY, -1), prevWork = await ev(d => [...new Set([...S.logs.values()].filter(logHasWork).map(l => l.date))].filter(k => k < d).sort().pop(), yest);
-  check('O2 previous day: shows that day (no training → says so, no balls, no panel, links to the trainings before and after); the date row, the title line and the line under it stay where they were', dy.date === yest && dy.h1 === '這一天沒有運動' && dy.balls === 0 && dy.panel === 0 && dy.btns.join('|') === '前一天|後一天' && dy.mid.endsWith('回到今天') && dy.links.some(t => t.startsWith('上一次運動：')) && dy.links.some(t => t.startsWith('下一次運動：')) && (await navRects()) === navA && dy.h1Top === topA && dy.subH === subA, dy);
+  check('O2 previous day: shows that day (no training → says so, no balls, no panel, links to the trainings before and after); the date row, the title line and the line under it stay where they were', dy.date === yest && /^(昨天|前天|這一天)沒有運動$/.test(dy.h1) && dy.balls === 0 && dy.panel === 0 && dy.btns.join('|') === '前一天|後一天' && dy.mid.endsWith('回到今天') && dy.links.some(t => t.startsWith('上一次運動：')) && dy.links.some(t => t.startsWith('下一次運動：')) && (await navRects()) === navA && dy.h1Top === topA && dy.subH === subA, dy);
   await p.shot(path.join(OUT, 'rec-daily-empty-1728.png'));
   await ev(async () => { [...document.querySelectorAll('.rmain > .rlinks > *')].find(x => x.textContent.startsWith('上一次運動：')).click(); await __t.idle(400); });
   dy = await dayState();
   const prevN = await ev(d => [...S.logs.values()].filter(l => l.date === d).flatMap(l => l.items).filter(i => i.sets.length).length, prevWork);
-  check('O3 "previous training" jumps to that day: its balls and its side panel appear, the date row has not moved', dy.date === prevWork && dy.balls === prevN && prevN > 0 && dy.panel === 1 && dy.h1 === '這一天有運動' && (await navRects()) === navA && dy.h1Top === topA, { dy, prevWork, prevN });
+  check('O3 "previous training" jumps to that day: its balls and its side panel appear, the date row has not moved', dy.date === prevWork && dy.balls === prevN && prevN > 0 && dy.panel === 1 && /^(昨天|前天|這一天)有運動$/.test(dy.h1) && (await navRects()) === navA && dy.h1Top === topA, { dy, prevWork, prevN });
   await p.shot(path.join(OUT, 'rec-daily-past-1728.png'));
   await ev(async d => { const i = document.querySelector('.rday-date'); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); await __t.idle(400); }, D2_OLD);
   dy = await dayState();
@@ -483,20 +487,24 @@ if (doneOf(T2).length !== 2 || doneOf(T1).length !== 1) throw new Error('做過�
   // ---------- P. 動作連到詳細資訊、上一頁 ----------
   await tab('這個月');
   st = await ev(() => { const pn = document.querySelector('.rsplit > .rpanel'); const rows = [...pn.querySelectorAll('.rplist > *')];
-    return { n: rows.length, links: rows.filter(r => r.tagName === 'A').length, href: rows[0].getAttribute('href'), id: [...S.logs.values()].find(l => l.date === statsState.sub || l.date === ymd()).items[0].exerciseId, arrows: pn.querySelectorAll('.rplist a.rpitem > svg').length, eye: pn.querySelector('.rbig-eye').textContent, more: [...pn.querySelectorAll('.rlinks > *')].map(x => x.textContent) }; });
-  check('P1 in the day panel every exercise row (done or not) is a link to that exercise', st.n === 12 && st.links === 12 && st.arrows === 12 && /^#\/exercise\/.+/.test(st.href) && st.more.join('|') === '到每日看這一天|修改這一天的紀錄', st);
+    return { n: rows.length, links: rows.filter(r => r.tagName === 'A').length, btns: rows.map((r, i) => (r.tagName === 'BUTTON' ? i : null)).filter(i => i !== null).join(), says: rows[0].getAttribute('aria-label'), href: (rows.find(r => r.tagName === 'A') || rows[0]).getAttribute('href'), id: [...S.logs.values()].find(l => l.date === statsState.sub || l.date === ymd()).items[0].exerciseId, arrows: pn.querySelectorAll('.rplist .rpitem > svg').length, eye: pn.querySelector('.rbig-eye').textContent, more: [...pn.querySelectorAll('.rlinks > *')].map(x => x.textContent) }; });
+  check('P1 in the day panel the done exercises (the first five) open that day\'s record, and the not-done ones are links to that exercise', st.n === 12 && st.links === 7 && st.btns === '0,1,2,3,4' && st.arrows === 12 && st.says.startsWith(info.names[0] + '，') && st.says.endsWith('，看這一天的紀錄') && /^#\/exercise\/.+/.test(st.href) && /^到每日看這一天\|修改(今天|昨天|前天| \d+\/\d+ )的紀錄$/.test(st.more.join('|')), st);
   const eyeBefore = st.eye;
   await ev(async () => { document.querySelector('.rsplit > .rpanel .rplist').scrollIntoView(); const sc = document.querySelector('.rpanel-scroll'); sc.scrollTop = 0; document.querySelectorAll('.rplist a.rpitem')[2].click(); await __t.idle(500); });
   st = await ev(() => { const b = document.querySelector('#back-d'), cs = getComputedStyle(b), r = b.getBoundingClientRect(), bar = document.querySelector('#acctbar').getBoundingClientRect();
     return { hash: location.hash, h1: document.querySelector('#main h1').textContent, shown: !b.hidden && r.width > 0, label: b.textContent.trim(), aria: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), tab: (document.querySelector('#tabs .tab.on') || {}).textContent,
       border: cs.borderTopWidth, bg: cs.backgroundColor, small: parseFloat(cs.fontSize) < parseFloat(getComputedStyle(document.body).fontSize), oneLine: r.height <= parseFloat(cs.lineHeight || 0) * 1.5 || r.height <= 2.8 * parseFloat(getComputedStyle(document.documentElement).fontSize), inBar: r.top >= bar.top && r.bottom <= bar.bottom, left: Math.round(r.left - bar.left), mainTop: Math.round(document.querySelector('#main').getBoundingClientRect().top), phone: !document.querySelector('#back-m').hidden && document.querySelector('#back-m').getClientRects().length > 0 }; });
-  check('P2 clicking a row opens that exercise\'s page, and "‹ 紀錄" (the page it came from) shows at the top left of the content: one line of small link text, no box, no border', st.hash === '#/exercise/' + info.ids[2] && st.h1 === info.names[2] && st.shown && st.label === '紀錄' && st.aria === '回到紀錄' && st.svg && st.border === '0px' && st.bg === 'rgba(0, 0, 0, 0)' && st.small && st.oneLine && st.inBar && st.left <= 50 && !st.phone && st.tab === '動作影片', st);
+  check('P2 clicking a not-done row opens that exercise\'s page, and "‹ 紀錄" (the page it came from) shows at the top left of the content: one line of small link text, no box, no border', st.hash === '#/exercise/' + info.ids[7] && st.h1 === info.names[7] && st.shown && st.label === '紀錄' && st.aria === '回到紀錄' && st.svg && st.border === '0px' && st.bg === 'rgba(0, 0, 0, 0)' && st.small && st.oneLine && st.inBar && st.left <= 50 && !st.phone && st.tab === '動作影片', st);
   const mainNoBack = await ev(async () => { await __t.go('#/library'); const o = { top: Math.round(document.querySelector('#main').getBoundingClientRect().top), back: !document.querySelector('#back-d').hidden }; history.back(); await __t.until(() => /^#\/exercise\//.test(location.hash), 2000, 15); await __t.idle(300); return o; });
   check('P2b the back link takes no room of its own: the content starts at the same height on a menu page without it', !mainNoBack.back && mainNoBack.top === st.mainTop, { mainNoBack, withBack: st.mainTop });
   await p.shot(path.join(OUT, 'exercise-back-1728.png'));
   await ev(async () => { history.back(); await __t.until(() => location.hash === '#/stats', 2000, 15); await __t.idle(600); });
   st = await ev(() => ({ hash: location.hash, tab: statsState.tab, on: document.querySelector('.rtab.on').textContent.trim(), eye: (document.querySelector('.rsplit > .rpanel .rbig-eye') || {}).textContent }));
   check('P3 "back" returns to the records page exactly as it was (same view, same day in the panel)', st.hash === '#/stats' && st.tab === 'month' && st.on === '月' && st.eye === eyeBefore, st);
+  await ev(async () => { document.querySelectorAll('.rsplit > .rpanel .rplist button.rpitem')[2].click(); await __t.idle(500); });
+  st = await ev(() => ({ hash: location.hash, tab: statsState.tab, on: document.querySelector('.rtab.on').textContent.trim(), h2: document.querySelector('.rsplit > .rpanel h2').textContent, sel: [...document.querySelectorAll('.rdone-it.sel b')].map(b => b.textContent).join(), sets: document.querySelectorAll('.rsplit > .rpanel .rset').length }));
+  check('P3b clicking a done row shows that exercise on that day (its ball selected, its sets on the right)', st.hash === '#/stats' && st.tab === 'today' && st.on === '日' && st.h2 === info.names[2] && st.sel === info.names[2] && st.sets === info.sets[2], st);
+  await tab('這個月');
   await ev(async () => { await __t.click('到每日看這一天'); await __t.idle(400); });
   dy = await dayState();
   check('P4 "see this day in the daily view" opens the daily view on that day', (await ev(() => statsState.tab)) === 'today' && eyeBefore.includes(`${+FROZEN.slice(5, 7)} 月`) && dy.balls > 0 && dy.panel === 1, dy);

@@ -6,6 +6,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9671), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
     await __t.quiet(); };
@@ -60,7 +61,7 @@ const HELP = () => {
       startedAt: at, endedAt: at, done: true, skipped: false, sets: [set, set, set], note: '', videoIds: [] };
     const log = { id: 'cv-log1', planId: null, sessionId: null, planTitle: '', sessionTitle: '下肢', date, startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true, items: [item] };
     S.exercises.set(ex.id, ex); await persist('exercises', ex); S.logs.set(log.id, log); await persist('logs', log);
-    await cloudSync(); await __settle(); return date;
+    await __sync(); return date;
   });
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
 
@@ -95,15 +96,15 @@ const HELP = () => {
   check('CV6 the coach sees it at once under 教練的影片: 第 2 組 with a thumbnail shown whole (contain), buttons still there', r.sec && r.sec.rows.join('|') === '第 2 組' && r.sec.thumbs === 1 && r.sec.fit === 'contain' && r.sec.btns.length === 2, r.sec);
 
   // ---------- 3 阿寶自己看得到、放得出來；家人拿不到 ----------
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); const v = [...cloud.coachv.values()][0];
-    const sec = __sec(); const btn = document.querySelector('.rpanel-scroll .nt-th'); btn.click(); await __t.until(() => __t.modal()); await __t.frames(2);
-    const m = __t.modal(), out = { sec, n: cloud.coachv.size, play: await __play(cvApi(v.stu, v.id)), title: m.querySelector('h2').textContent, foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), src: m.querySelector('video').getAttribute('src') };
+  r = await S.ev(async d => { await __sync(); await __day(null, d); const v = [...cloud.coachv.values()][0];
+    const sec = __sec(); const btn = document.querySelector('.rpanel-scroll .nt-th'); btn.click(); await __t.until(() => __t.modal() && __t.modal().querySelector('video').getAttribute('src'), 10000); await __t.frames(2);
+    const m = __t.modal(), out = { from: [...wholes.keys()], sec, n: cloud.coachv.size, play: await __play(cvApi(v.stu, v.id)), title: m.querySelector('h2').textContent, foot: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent), src: m.querySelector('video').getAttribute('src') };
     m.querySelector('.modal-x').click(); await __t.frames(2);
     const del = await fetch(cvApi(v.stu, v.id), { method: 'DELETE' }).then(x => x.status), still = await fetch(cvApi(v.stu, v.id)).then(x => x.status);
     let gone; try { const { doc, deleteDoc } = cloud.fb; await deleteDoc(doc(cloud.db, 'users', cloud.user.uid, 'coachv', v.id)); gone = 'allowed'; } catch (e) { gone = e.code || String(e); }
     return { ...out, del, still, gone }; }, DAY);
   check('CV7 after syncing, the student\'s own day shows 王教練・第 2 組 under 做了幾下, with no buttons', r.n === 1 && r.sec && r.sec.rows.join('|') === '王教練・第 2 組' && r.sec.btns.length === 0 && r.sec.after === '做了幾下', r.sec);
-  check('CV8 the student plays it from the cloud (portrait 90×160), in a window with no 刪除; the student cannot delete the file or the document', r.play.ok === true && r.play.w === 90 && r.play.h === 160 && r.foot.length === 0 && /^\/api\/coachv\//.test(r.src || '') && r.still === 200 && r.gone === 'permission-denied', r);
+  check('CV8 the student plays it from the cloud (portrait 90×160), in a window with no 刪除; the student cannot delete the file or the document', r.play.ok === true && r.play.w === 90 && r.play.h === 160 && r.foot.length === 0 && /^blob:/.test(r.src || '') && r.from.some(u => u.startsWith('/api/coachv/')) && r.still === 200 && r.gone === 'permission-denied', r);
   const vid = docs[0].id;
   r = await F.ev(async (u, id) => { let meta; try { const { doc, getDoc } = cloud.fb; await getDoc(doc(cloud.db, 'users', u, 'coachv', id)); meta = 'allowed'; } catch (e) { meta = e.code || String(e); }
     return { file: await fetch(cvApi(u, id)).then(x => x.status), meta, cache: (cloud.cache.get(u) || {}).coachv ? cloud.cache.get(u).coachv.size : null }; }, uidS, vid);
@@ -117,7 +118,7 @@ const HELP = () => {
   const keys2 = be.r2.keys().filter(k => k.includes('/cv/')), docs2 = await be.admin(`users/${uidS}/coachv`);
   check('CV10 the coach\'s play window has 刪除; confirming (「阿寶那邊也會看不到。」) removes the file and the document; the section is back to just the buttons',
     r.foot.join('|') === '刪除' && r.msg === '阿寶那邊也會看不到。' && keys2.length === 0 && docs2.length === 0 && r.sec && r.sec.rows.length === 0 && r.sec.btns.length === 2, { r, keys2, docs2: docs2.length });
-  r = await S.ev(async d => { await cloudSync(); await __settle(); await __day(null, d); return { n: cloud.coachv.size, sec: __sec() }; }, DAY);
+  r = await S.ev(async d => { await __sync(); await __day(null, d); return { n: cloud.coachv.size, sec: __sec() }; }, DAY);
   check('CV11 after syncing the student no longer has it', r.n === 0 && r.sec === null, r);
 
   // ---------- 5 縮圖：直式的整張看得到 ----------

@@ -36,13 +36,13 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const s0 = await p.ev(() => ({ tiles: [...document.querySelectorAll('.home-tile')].map(e => [__n(e.querySelector('b')), __x(e.querySelector('span'))]), chips: [...document.querySelectorAll('.home-meta .home-mus .chip')].map(__x),
       over: document.documentElement.scrollWidth > innerWidth, same: (() => { const r = [...document.querySelectorAll('.home-tile')].map(e => Math.round(e.getBoundingClientRect().width)); return r.every(x => Math.abs(x - r[0]) <= 1); })() }));
     const U = { zh: ['個動作', '組做完', '總量', '公斤', ['胸部', '肩膀', '手臂']], en: ['exercises', 'sets done', 'volume', 'kg', ['Chest', 'Shoulders', 'Arms']], ja: ['種目', 'セット完了', '総重量', 'kg', ['胸', '肩', '腕']] }[lang];
-    check(`S1 ${tag} 三格：4 個動作、0 / 13 組、0 / 3,270 總量`, eq(s0.tiles, [['4', U[0]], ['0/13', U[1]], [`0/3,270${U[3]}`, U[2]]]), s0.tiles);
+    check(`S1 ${tag} 三格：4 個動作、0 / 13 組、0 / 3,270 總量`, eq(s0.tiles, [['4', U[0]], ['0/13', U[1]], ['0/3,270', `${U[2]} ${U[3]}`]]), s0.tiles);
     check(`S2 ${tag} 標題旁邊練到的部位（不重複）`, eq(s0.chips, U[4]), s0.chips);
     check(`S3 ${tag} 三格一樣寬、不超出畫面`, s0.same && !s0.over, s0);
     /* S4 做完兩組：1 組臥推 60×6 → 做完 1 組、360 */
     const s1 = await p.ev(async () => { await startSession(__pl, __pl.sessions[0]); await __t.idle(300); document.querySelector('.big-btn').click(); await __t.idle(200); document.querySelector('.big-btn').click(); await __t.idle(200);
       await __t.go('#/'); await __t.idle(300); return [...document.querySelectorAll('.home-tile b')].map(__n); });
-    check(`S4 ${tag} 做了一組：1 / 13、360 / 3,270`, eq(s1.slice(1), ['1/13', `360/3,270${U[3]}`]), s1);
+    check(`S4 ${tag} 做了一組：1 / 13、360 / 3,270`, eq(s1.slice(1), ['1/13', `360/3,270`]), s1);
     await p.shot(path.join(OUT, `sum-${lang}-${w}.png`));
     /* S5 紀錄頁那一天：副標多「總量 3,270」 */
     const sub = await p.ev(async () => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: ymd(addDays(new Date(), -2)), pick: 0 }); await __t.go('#/stats'); await __t.idle(400); return __x(document.querySelector('.rbig-sub')); });
@@ -54,10 +54,10 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const p = await open(FILE, 'ilrm', { w: 1280, h: 900 });
     await p.ev(txt); await p.ev(SEED, 'zh');
     const st = () => p.ev(() => ({ set: __x(document.querySelector('.tr-set')), tg: [...document.querySelectorAll('.tr-target')].map(__n), sets: [...document.querySelectorAll('.tr-sets span')].map(x => x.textContent + (x.classList.contains('cur') ? '*' : '')),
-      hist: __x(document.querySelector('.tr-hist')), big: __x(document.querySelector('.big-btn')), on: [...document.querySelectorAll('.tr-plan .seg button')].map(b => b.getAttribute('aria-pressed')), phase: (() => { const l = [...S.logs.values()].find(x => x.status === 'active'); return l ? l.items[l.cursor].phase : null; })() }));
+      hist: __x(document.querySelector('.tr-hist')), last: __x(document.querySelector('.tr-last')), big: __x(document.querySelector('.big-btn')), on: [...document.querySelectorAll('.tr-plan .seg button')].map(b => b.getAttribute('aria-pressed')), phase: (() => { const l = [...S.logs.values()].find(x => x.status === 'active'); return l ? l.items[l.cursor].phase : null; })() }));
     await p.ev(async () => { await startSession(__pl, __pl.sessions[0]); await __t.idle(300); });
     let a = await st();
-    check('R1 上次最好的一組和估計最大：60 × 6 → 72', a.hist === '上次 60 公斤 × 6 下·估計最大 72 公斤', a.hist);
+    check('R1 上次做的每一組，和照最好的一組估計的最大重量：60 × 6 → 72', a.hist === '估計最大 72 公斤' && /^上次（.+）\d+ 組：.+公斤$/.test(a.last), [a.last, a.hist]);
     check('R2 照課表：四組 60×6，第一組框起來', eq(a.sets, ['60×6*', '60×6', '60×6', '60×6']) && eq(a.on, ['true', 'false', 'false']), a);
     await p.ev(async () => { document.querySelectorAll('.tr-plan .seg button')[1].click(); await __t.idle(200); }); a = await st();
     check('R3 反向金字塔：每組少 8%、多 2 下', eq(a.sets, ['60×6*', '55×8', '50×10', '45×12']), a.sets);
@@ -74,7 +74,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     await p.ev(async () => { document.querySelector('.big-btn').click(); await __t.idle(200); }); a = await st();
     check('R8 第 2 組照反向金字塔：55 公斤 × 8 下', a.set === '第 2 組' && eq(a.tg, ['8下', '重量55公斤']), a);
     const t = await p.ev(async () => { await __t.go('#/'); await __t.idle(300); return [...document.querySelectorAll('.home-tile b')].map(__n); });
-    check('R9 熱身組不算組數、總量', eq(t.slice(1), ['1/13', '360/3,270公斤']), t);
+    check('R9 熱身組不算組數、總量', eq(t.slice(1), ['1/13', '360/3,270']), t);
     await p.close();
   }
   /* T：存成課表、照做過的一天 */
@@ -110,7 +110,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     let b = await p.ev(async () => { Object.assign(statsState, { tab: 'today', unit: 'ex', last: 'today', day: null }); await __t.go('#/stats'); await __t.idle(300); [...document.querySelectorAll('.runit button')].find(x => __x(x) === '身體').click(); await __t.idle(300); return null; });
     b = await view();
     check('B1 紀錄頁「看什麼」多「身體」；還沒有紀錄', b.segs.includes('身體') && b.h === '還沒有身體紀錄' && !b.rows.length, b);
-    const put = (d, k, f) => p.ev(async (d, k, f) => { const q = s => document.querySelector(s); const [di, ki, fi] = q('.body-in').querySelectorAll('input'); di.value = d; ki.value = k; fi.value = f; [...q('.body-in').querySelectorAll('button')].find(x => __x(x) === '記下來').click(); await __t.idle(250); }, d, k, f);
+    const put = (d, k, f) => p.ev(async (d, k, f) => { const q = s => document.querySelector(s), form = q('.body-in'); const [di, ki, fi] = q('.body-in').querySelectorAll('input'); di.value = d; ki.value = k; fi.value = f; [...q('.body-in').querySelectorAll('button')].find(x => __x(x) === '記下來').click(); if (k || f) await __t.until(() => !form.isConnected, 8000); await __t.idle(250); }, d, k, f);
     const D = await p.ev(() => [ymd(addDays(new Date(), -6)), ymd(addDays(new Date(), -3)), ymd()]);
     await put(D[0], '72.4', '24.1'); await put(D[1], '71.6', ''); await put(D[2], '70.9', '23.5');
     b = await view();
@@ -119,7 +119,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     check('B3 同一天再記一次就換掉那一天的', b.rows.length === 3 && eq(b.rows[1].slice(1), ['71.5 公斤', '23.9 %']), b.rows);
     await put(D[2], '', ''); b = await view();
     check('B4 兩個都沒填：不存', b.store.length === 3, b.store);
-    await p.ev(async () => { document.querySelectorAll('.body-del')[2].click(); await __t.idle(200); [...__t.modal().querySelectorAll('button')].find(x => __x(x) === '刪掉').click(); await __t.idle(300); }); b = await view();
+    await p.ev(async () => { const form = document.querySelector('.body-in'); document.querySelectorAll('.body-del')[2].click(); await __t.idle(200); [...__t.modal().querySelectorAll('button')].find(x => __x(x) === '刪掉').click(); await __t.until(() => !form.isConnected, 8000); await __t.idle(300); }); b = await view();
     check('B5 ✕ 問過再刪掉那一筆', b.rows.length === 2 && b.store.every(x => x.at !== D[0]), b.rows);
     const kv = await p.ev(async () => { await new Promise(r => setTimeout(r, 300)); return DB.get('kv', 'body'); });
     check('B6 存在這台裝置（kv 的 body），一天一筆、公斤', kv && kv.v === 1 && kv.items.length === 2 && kv.items[1].kg === 70.9 && kv.items[1].fat === 23.5, kv);
@@ -133,14 +133,14 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const p = await open(FILE + (lang === 'zh' ? '' : '?lang=' + lang), 'ilhow' + lang, { w, h: w < 500 ? 844 : 900 });
     await p.ev(txt); await p.ev(SEED, lang);
     const how = () => p.ev(async () => { location.hash = '#/exercise/bench'; await __t.idle(400); const c = document.querySelector('.ex-how');
-      return { h3: [...c.querySelectorAll('h3')].map(__x), force: __x(c.querySelector('.ex-force')), chips: [...c.querySelectorAll('.ex-mus .chip')].map(x => [__x(x), x.classList.contains('gray')]), ol: [...c.querySelectorAll('ol li')].map(__x), mist: [...c.querySelectorAll('ul.ex-mist li')].map(__x), over: document.documentElement.scrollWidth > innerWidth }; });
-    const T = { zh: [['目標肌群'], ['目標肌群', '動作要點', '常見錯誤', '呼吸'], '發力方向'], en: [['Target muscles'], ['Target muscles', 'Key points', 'Common mistakes', 'Breathing'], 'Direction of force'], ja: [['鍛える筋肉'], ['鍛える筋肉', '動作のポイント', 'よくある間違い', '呼吸'], '力の向き'] }[lang];
+      return { h3: [...c.querySelectorAll('h3')].map(__x), force: __x(c.querySelector('.ex-force')), chips: [...c.querySelectorAll('.ex-mus .chip')].map(x => [__x(x), x.classList.contains('gray')]), ol: [...c.querySelectorAll('ol:not(.ex-sys) li')].map(__x), sys: c.querySelectorAll('.ex-sys li').length, own: [...c.querySelectorAll('.ex-own h2')].map(__x).length, mist: [...c.querySelectorAll('ul.ex-mist li')].map(__x), over: document.documentElement.scrollWidth > innerWidth }; });
+    const T = { zh: [['目標肌群', '器材'], ['目標肌群', '器材', '動作要點', '常見錯誤', '呼吸'], '發力方向'], en: [['Target muscles', 'Equipment'], ['Target muscles', 'Equipment', 'Key points', 'Common mistakes', 'Breathing'], 'Direction of force'], ja: [['鍛える筋肉', '器具'], ['鍛える筋肉', '器具', '動作のポイント', 'よくある間違い', '呼吸'], '力の向き'] }[lang];
     let a = await p.ev(async () => { const e = S.exercises.get('bench'); e.description = 'x'; e.bodyParts = [e.bodyParts[0], 'tri']; await persist('exercises', e); });
     a = await how();
-    check(`H1 ${lang} 只有說明和部位：沒有的段落不顯示；第一個部位綠色、其他灰色`, eq(a.h3, T[0]) && !a.force && a.chips.length === 2 && !a.chips[0][1] && a.chips[1][1], a);
+    check(`H1 ${lang} 臥推對得到動作庫：上面是系統的做法，自己寫的在「我的補充」；沒有的段落不顯示；第一個部位綠色、其他灰色`, eq(a.h3, T[0]) && a.sys > 2 && a.own === 1 && !a.force && a.chips.length === 2 && !a.chips[0][1] && a.chips[1][1], a);
     await p.ev(async () => { const e = S.exercises.get('bench'); Object.assign(e, { force: '水平推', cues: ['肩胛骨往後收', '槓落在胸口'], mistakes: ['屁股離開椅子'], breathing: '放下吸氣、推起吐氣' }); await persist('exercises', e); await __t.go('#/'); });
     a = await how();
-    check(`H2 ${lang} 每一段都有：發力方向在最上面、要點有編號、常見錯誤、呼吸；不超出畫面`, eq(a.h3, T[1]) && a.force === T[2] + '水平推' && eq(a.ol, ['肩胛骨往後收', '槓落在胸口']) && eq(a.mist, ['屁股離開椅子']) && !a.over, a);
+    check(`H2 ${lang} 每一段都有：發力方向在「我的補充」最上面、要點有編號、常見錯誤、呼吸；不超出畫面`, eq(a.h3, T[1]) && a.force === T[2] + '水平推' && eq(a.ol, ['肩胛骨往後收', '槓落在胸口']) && eq(a.mist, ['屁股離開椅子']) && !a.over, a);
     await p.shot(path.join(OUT, `how-${lang}-${w}.png`));
     if (lang === 'zh') {
       const e = await p.ev(async () => { [...document.querySelectorAll('.ex-how button')].find(b => __x(b) === '改').click(); await __t.idle(200); const m = __t.modal();
@@ -156,7 +156,7 @@ const txt = () => { window.__x = e => e ? e.textContent.replace(/\s+/g, ' ').tri
     const p = await open(FILE, 'illb', { w: 1280, h: 900 });
     await p.ev(txt); await p.ev(SEED, 'zh');
     const t = await p.ev(async () => { S.settings.wUnit = 'lb'; await saveSettings(); await __t.go('#/settings'); await __t.go('#/'); await __t.idle(300); return __n([...document.querySelectorAll('.home-tile b')][2]); });
-    check('S6 設成磅：總量換成磅', /^0\/7,209磅$/.test(t || ''), t);
+    check('S6 設成磅：總量換成磅', /^0\/7,209$/.test(t || ''), t);
     await p.close();
   }
   console.log(`\n${pass} 項通過，${fail} 項沒過`);

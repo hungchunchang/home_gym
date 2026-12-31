@@ -21,9 +21,9 @@ const TOOLS = () => {
   const txt = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
   window.__txt = txt;
   window.__calm = async () => { await __t.frames(2); let y = NaN; await __t.until(async () => { if (scrollY === y) return true; y = scrollY; await __t.frames(1); return false; }, 2000, 0); };
-  window.__settings = async () => { await __t.go('#/settings'); await __t.until(() => document.querySelector('#lang-card .seg')); await __calm(); };
+  window.__settings = async () => { await __t.go('#/settings'); await __t.until(() => document.querySelector('#lang-card .seg')); await __t.sec('lang'); await __calm(); };
   window.__card = () => { const c = document.querySelector('#lang-card'); const segs = [...c.querySelectorAll('.seg')];
-    return { first: document.querySelector('#main .card') === c, h2: [...document.querySelectorAll('#main .card > h2')].slice(0, 2).map(txt), labels: [...c.querySelectorAll('.set-line .label')].map(txt),
+    return { first: document.querySelector('#main .card') === c, h2: [...document.querySelectorAll('#main .card h2')].slice(0, 2).map(txt), labels: [...c.querySelectorAll('.set-line .label')].map(txt),
       segs: segs.map(s => [...s.children].map(b => txt(b) + (b.classList.contains('on') ? '*' : ''))), langs: [...segs[0].children].map(b => b.lang) }; };
   /* 換語言會整頁重新載入：先回來，再按 */
   window.__pickLang = label => { const b = [...document.querySelectorAll('#lang-card .seg')[0].children].find(x => txt(x) === label); setTimeout(() => b.click(), 30); return !!b; };
@@ -108,8 +108,8 @@ const STATE = () => ({ LANG, html: document.documentElement.lang, saved: localSt
   /* ---------- 設定：語言與單位 ---------- */
   await P.ev(() => __settings());
   let card = await P.ev(() => __card());
-  check('S1 settings start with 「語言與單位」 (before 顯示與提示): 語言 繁體中文 / English / 日本語 (each written in its own language) and 重量單位 公斤 / 磅, set to 繁體中文 and 公斤',
-    card.first && same(card.h2, ['語言與單位', '顯示與提示']) && same(card.labels, ['語言', '重量單位']) && same(card.segs, [['繁體中文*', 'English', '日本語'], ['公斤*', '磅']]) && same(card.langs, ['zh-Hant', 'en', 'ja']), card);
+  check('S1 settings start with 「語言與單位」, then 「人物」: 語言 繁體中文 / English / 日本語 (each written in its own language) and 重量單位 公斤 / 磅, set to 繁體中文 and 公斤',
+    card.first && same(card.h2, ['語言與單位', '人物']) && same(card.labels, ['語言', '重量單位']) && same(card.segs, [['繁體中文*', 'English', '日本語'], ['公斤*', '磅']]) && same(card.langs, ['zh-Hant', 'en', 'ja']), card);
   const sync = await P.ev(() => [SYNC_SETTINGS.includes('lang'), SYNC_SETTINGS.includes('wUnit'), DEFAULT_SETTINGS.lang, DEFAULT_SETTINGS.wUnit]);
   check('S2 language and weight unit follow the account (in the synced settings); by default no language is chosen (the browser decides) and the unit is 公斤', same(sync, [true, true, null, 'kg']), sync);
 

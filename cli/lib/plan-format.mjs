@@ -46,6 +46,16 @@ const str = v => v == null ? '' : String(v).trim();
 const strList = v => Array.isArray(v) ? v.map(str).filter(Boolean) : str(v) ? str(v).split(/[,，、\n]/).map(str).filter(Boolean) : [];
 const intOf = v => { const n = Number(v); return (v === '' || v == null || typeof v === 'boolean' || !Number.isInteger(n)) ? NaN : n; };
 /* </page:text> */
+/* <page:plainHow> */
+function plainHow(text) {
+  const REC = /[此這本該]筆紀錄|[這本此]次紀錄|原紀錄|原始紀錄|原本的紀錄|重量標示|未填入|總量\s*\d|個人最佳|個人紀錄|自己ベスト|この記録|personal (?:best|record)|easy\s*max|\bmax\b|\d\s*RM\b|\d+\s*[x×*＊]\s*\d+|\d{4}-\d{1,2}-\d{1,2}|\d+\s*(?:reps?|attempts?)\b/i;
+  const bare = t => /\d/.test(t) && !t.replace(/[\d\s.,，、:：\/／x×*＊@%+\-–~～]|kg|公斤|lbs?|磅|下|組|秒|分鐘|reps?|sets?/gi, '');
+  const cut = [];
+  let t = str(text).replace(/\s*[（(]([^（()）]*)[)）]/g, (m, inner) => REC.test(inner) || bare(inner) ? (cut.push(m.trim()), '') : m);
+  t = t.split(/(?<=[。！？!?；;\n]|\.\s)/).filter(x => !REC.test(x) || (cut.push(x.trim()), false)).join('').trim();
+  return { text: t, cut };
+}
+/* </page:plainHow> */
 /* <page:ytLink> */
 const clockSec = v => { const t = String(v == null ? '' : v).trim().replace(/：/g, ':'); if (!t) return null; if (/^\d+$/.test(t)) return Number(t); const m = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(t); return !m ? NaN : m[3] != null ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : Number(m[1]) * 60 + Number(m[2]); };
 const ytWatch = (id, from) => `https://www.youtube.com/watch?v=${id}${from ? `&t=${from}s` : ''}`;
@@ -156,7 +166,7 @@ exercises 裡的每個動作
 - id：動作的固定代號（必填）。只能用英文小寫、數字和連字號，例如 "chair-sit-to-stand"。同一個動作永遠用同一個 id —— 網頁靠 id 找出以前錄的影片筆記和訓練紀錄。
 - name：動作的中文名稱（必填）。
 - bodyParts：訓練部位（字串陣列），例如 ["大腿前側", "臀部"]。
-- description：動作怎麼做。用高齡者看得懂的白話文，2 到 4 句。
+- description：動作怎麼做。用高齡者看得懂的白話文，2 到 4 句。只寫每個人做都一樣的做法；不要寫某一次訓練的組數、重量、日期或成績（那些寫在 items，或記在紀錄裡）。
 - cues：動作要點（字串陣列，選填），每點一句短句。
 - equipment：需要的器材（選填）。
 
@@ -285,7 +295,10 @@ function validatePlan(raw) {
     }
     const followAs = ['hiit', 'yoga', 'stretch', 'other'].includes(str(e.followAs)) && yt ? str(e.followAs) : '';
     if (followAs && yt) { delete yt.from; delete yt.to; }
-    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: str(e.description), cues: strList(e.cues), equipment: str(e.equipment), catalogId: str(e.catalogId), ...(yt ? { yt } : {}), ...(followAs ? { follow: { as: followAs } } : {}) });
+    /* 說明、要點裡某一次訓練的成績不收（plainHow）：只留怎麼做 */
+    const how = plainHow(e.description), cueHow = strList(e.cues).map(plainHow), cut = [...how.cut, ...cueHow.flatMap(c => c.cut)];
+    if (cut.length) warnings.push(`${p}（${name}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（${cut.join('、')}）沒有存進去，請記在紀錄或筆記裡。`);
+    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: how.text, cues: cueHow.map(c => c.text).filter(Boolean), equipment: str(e.equipment), catalogId: str(e.catalogId), ...(yt ? { yt } : {}), ...(followAs ? { follow: { as: followAs } } : {}) });
   });
   for (const d of defs.values()) {
     if (S.exercises.has(d.id)) { idMap.set(d.id, d.id); continue; }
@@ -338,7 +351,9 @@ function validatePlan(raw) {
 }
 /* </page:validatePlan> */
 /* <page:commitPlanImport> */
-function commitPlanImport(v, { overwriteDefs = false } = {}) {
+function commitPlanImport(v, { overwriteDefs = false, keepHow = false } = {}) {
+  /* keepHow：教練指派的課表不換掉學生已經有的說明、要點、器材（空的才填）；「怎麼做」看的是系統講解 */
+  const over = k => overwriteDefs && !(keepHow && (k === 'description' || k === 'equipment' || k === 'cues'));
   for (const d of v.defs.values()) {
     const id = v.idMap.get(d.id);
     const ex = S.exercises.get(id);
@@ -350,8 +365,8 @@ function commitPlanImport(v, { overwriteDefs = false } = {}) {
       S.exercises.set(id, n); persist('exercises', n);
     } else {
       let changed = false;
-      for (const k of ['name', 'description', 'equipment']) if (d[k] && (overwriteDefs || !ex[k]) && ex[k] !== d[k]) { ex[k] = d[k]; changed = true; }
-      for (const k of ['bodyParts', 'cues']) if (d[k].length && (overwriteDefs || !(ex[k] && ex[k].length))) { ex[k] = d[k]; changed = true; }
+      for (const k of ['name', 'description', 'equipment']) if (d[k] && (over(k) || !ex[k]) && ex[k] !== d[k]) { ex[k] = d[k]; changed = true; }
+      for (const k of ['bodyParts', 'cues']) if (d[k].length && (over(k) || !(ex[k] && ex[k].length))) { ex[k] = d[k]; changed = true; }
       if (d.catalogId && (overwriteDefs || ex.catalogId == null) && ex.catalogId !== d.catalogId) { ex.catalogId = d.catalogId; changed = true; }
       if (d.yt && (overwriteDefs || !ex.yt) && JSON.stringify(ex.yt) !== JSON.stringify(d.yt)) { ex.yt = d.yt; changed = true; }
       if (d.follow && !ex.follow) { ex.follow = d.follow; changed = true; }
@@ -377,6 +392,13 @@ function planToJson(plan) {
   };
 }
 /* </page:planToJson> */
+/* <page:planMark> */
+const asgHash = t => { let a = 0, b = 0; for (let i = 0; i < t.length; i++) { a = (a * 31 + t.charCodeAt(i)) | 0; b = (b * 131 + t.charCodeAt(t.length - 1 - i)) | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+/* 一份課表內容的記號（名稱、提醒、每一次訓練的動作和數字）。指派的時候跟著送，學生那一份記著（from.sig）；教練之後改了自己這一份，記號就不一樣，看得出學生那邊還是舊的。
+   動作照名稱算：兩邊動作庫的代號不一樣。cli/lib/plan-format.mjs 抄過去 */
+const planMark = p => asgHash(JSON.stringify([p.title, p.notes || '', p.sessions.map(se => [se.title, se.day || '', Array.isArray(se.steps) ? [se.sport || '', se.steps]
+  : se.items.map(i => [(S.exercises.get(i.exerciseId) || { name: i.exerciseId }).name, i.sets, i.reps, i.durationSec, !!i.perSide, i.weightKg || 0, i.restSec, i.note || ''])])]));
+/* </page:planMark> */
 /* <page:estMinutes> */
 function estMinutes(sess) {
   if (Array.isArray(sess.steps)) { const t = stepsTotal(sess.steps).sec; return t ? Math.max(1, Math.round(t / 60)) : 0; }   // 耐力課：照步驟寫的時間加起來（只寫距離的不算）
@@ -529,6 +551,11 @@ function planToJsonWith(plan, exercises) {
   S.exercises = toMap(exercises);
   try { return planToJson(plan); } finally { clear(); }
 }
+/* 一份課表內容的記號：教練指派的時候跟著送，之後改了課表，網頁看得出學生那邊還是舊的 */
+function planMarkWith(plan, exercises) {
+  S.exercises = toMap(exercises);
+  try { return planMark(plan); } finally { clear(); }
+}
 
 /* 紀錄的名稱：沒有課表的（Garmin 匯入的）是「活動名稱（Garmin）」（跟網頁的 logTitle 一樣） */
 const logTitle = l => !l.planId && l.planTitle && l.sessionTitle && l.planTitle !== l.sessionTitle ? `${l.planTitle}（${l.sessionTitle}）` : l.sessionTitle;
@@ -584,8 +611,26 @@ function pastLogWrites(plan, days, { exercises, logs = [], today = ymd(new Date(
   } finally { clear(); }
 }
 
+/* 以前的訓練直接存成紀錄，不經過課表：planId、每個動作的 planned 都是 null（跟網頁「新增紀錄」選「不照課表」、Garmin 匯入的一樣）。
+   list：[{ date, title, note, items: [{ exerciseId, note, sets: [{ reps, durationSec, weightKg }] }] }]，已經檢查過的 */
+function recordLogWrites(list, { exercises }) {
+  const lib = toMap(exercises);
+  return list.map(r => {
+    const at = new Date(parseYmd(r.date).getTime() + 12 * 3600 * 1000).toISOString();
+    return {
+      id: uid('log'), planId: null, sessionId: null, planTitle: '', sessionTitle: r.title, date: r.date, startedAt: at, endedAt: at, status: 'done', note: r.note || '', cursor: 0, backfilled: true,
+      items: r.items.map(it => {
+        const ex = lib.get(it.exerciseId);
+        return { exerciseId: it.exerciseId, name: ex ? ex.name : it.exerciseId, bodyParts: ex ? (ex.bodyParts || []).slice() : [], planned: null,
+          phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: at, endedAt: at, done: true, skipped: false,
+          sets: it.sets.map(x => ({ startedAt: at, endedAt: at, elapsedSec: 0, reps: x.reps, durationSec: x.durationSec, weightKg: x.weightKg })), note: it.note || '', videoIds: [] };
+      }),
+    };
+  });
+}
+
 export {
-  SCHEMA, PROMPT_HEAD, extractJson, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, planToJsonWith as planToJson, planGapsWith as planGaps, logText, promptText,
+  SCHEMA, PROMPT_HEAD, extractJson, plainHow, validatePlanWith as validatePlan, planWrites, scheduleWrites, pastLogWrites, recordLogWrites, planToJsonWith as planToJson, planMarkWith as planMark, planGapsWith as planGaps, logText, promptText,
   // 順便給指令列工具用的小工具（都是網頁那一份）
   DAYS, ymd, parseYmd, isYmd, mondayOf, addDays, sessFor, rxText, setsText, logHasWork,
   // YouTube 的網址（示範影片、跟著影片做）

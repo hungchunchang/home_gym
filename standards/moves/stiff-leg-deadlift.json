@@ -1,0 +1,68 @@
+{
+ "id": "stiff-leg-deadlift",
+ "order": 23,
+ "zh": "直腿硬舉",
+ "en": "Stiff-leg deadlift",
+ "keys": [
+  "ex_873e04e98b"
+ ],
+ "camera": "side",
+ "checks": [
+  {
+   "id": "knee",
+   "zh": "最低點・膝蓋",
+   "at": "low",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "coratella2022b",
+     "says": "整個動作膝蓋都保持伸直；羅馬尼亞硬舉才是膝蓋微彎"
+    }
+   ],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  },
+  {
+   "id": "hipTop",
+   "zh": "站直・髖",
+   "at": "top",
+   "unit": "deg",
+   "min": 165,
+   "use": "score",
+   "basis": "protocol",
+   "refs": [
+    {
+     "src": "coratella2022b",
+     "says": "每一下結束在膝蓋和髖完全伸直"
+    }
+   ],
+   "note": "打直是 180°，留 15° 給鏡頭的誤差（我們自己定的）"
+  }
+ ],
+ "teach": [
+  {
+   "zh": "和羅馬尼亞硬舉比，臀部多用一點、大腿後側內側少用一點。",
+   "refs": [
+    {
+     "src": "coratella2022b",
+     "says": "直腿的臀大肌活動較高（起身時），羅馬尼亞的半腱肌較高"
+    }
+   ]
+  },
+  {
+   "zh": "大腿後側內側（半腱肌）出力比外側（股二頭肌）多。",
+   "refs": [
+    {
+     "src": "martinfuentes2020b",
+     "says": "回顧：直腿硬舉的半腱肌活動高於股二頭肌，豎脊肌最高"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  "槓要放到多低、髖彎幾度，沒有讀到數字。",
+  "下背有沒有拱起來，側面拍的關節點看不出來。"
+ ]
+}

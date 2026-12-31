@@ -9,7 +9,7 @@ import { PAGE, ZH, DATA, mainScript, holes } from './keys.mjs';
 export const LANGS = ['en', 'ja'];
 export const TABLE = lang => fileURLToPath(new URL(`./${lang}.json`, import.meta.url));
 /* 這幾個英文故意是空的：品牌的第二段（英文只寫 HomeGym）、量詞（英文的數字後面不加） */
-export const EMPTY_OK = { en: new Set(['家裡健身', ' 日', '個', '則', '都']), ja: new Set() };
+export const EMPTY_OK = { en: new Set(['家裡健身', ' 日', '都']), ja: new Set() };
 
 /* 翻譯有沒有問題：缺的、多的、空的、{名稱} 不一樣的 */
 export function problems(keys, tables) {

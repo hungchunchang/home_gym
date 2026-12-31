@@ -56,7 +56,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   let f = await first(S), n = await S.ev(() => __now());
   let more = await S.ev(async () => { const card = await __card(); await __t.go('#/rooms', 500); return { card, hash: location.hash, host: await DB.get('kv', 'cloudHost'), dirty: cloud.dirty.size }; });
   check('T1 on a plain file host (no /api, answers 404) the page behaves like the local file: no account button at any moment, no classroom / family tabs, no account card in settings, the classroom address goes home',
-    n.ok === false && n.state === 'off' && f.bar.every(x => x === false) && f.barAtPaint === false && f.after.length === 0 && !/教室|家人/.test(n.tabs) && more.card === null && more.hash === '#/' && more.host === 'off', { f, n, more });
+    n.ok === false && n.state === 'off' && f.bar.every(x => x === false) && f.barAtPaint === false && f.after.length === 0 && !/社群|家人|教室/.test(n.tabs) && more.card === null && more.hash === '#/' && more.host === 'off', { f, n, more });
   await S.reload('#/stats'); await help(S); f = await first(S); n = await S.ev(() => __now());
   check('T1b the next time it is opened there, likewise (and nothing waits for the network before the first paint)', n.state === 'off' && f.bar.every(x => x === false) && f.state === 'off', { f, st: n.state });
   await S.close(); plain.close();
@@ -64,7 +64,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   const spa = await front(DEPLOY, null, async req => ({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: '<!doctype html><title>x</title>' }));
   const S2 = await open(spa.url + '/', 'cfbootS2', { pre: PRE, plans: 0 });
   await help(S2); f = await first(S2); n = await S2.ev(() => __now());
-  check('T2 a host that answers every unknown path with a web page (200, not JSON) is treated the same way', n.ok === false && n.state === 'off' && f.bar.every(x => x === false) && !/教室/.test(n.tabs), { f, n });
+  check('T2 a host that answers every unknown path with a web page (200, not JSON) is treated the same way', n.ok === false && n.state === 'off' && f.bar.every(x => x === false) && !/社群/.test(n.tabs), { f, n });
   await S2.close(); await spa.close();
 
   // ---------- T3 後端自己放網頁（正式的樣子）：第一次來就有帳號按鈕 ----------
@@ -72,8 +72,8 @@ const b64u = s => Buffer.from(s).toString('base64url');
   const D = await open(be2.url + '/', 'cfbootD', { pre: PRE, plans: 0 });
   await help(D); f = await first(D); n = await D.ev(() => __now());
   more = await D.ev(async () => ({ host: await DB.get('kv', 'cloudHost'), card: await __card() }));
-  check('T3 served by the backend itself, first visit: the "sign in" button is there with the very first paint (it never appears late or flickers), the classroom and family tabs are there, settings has the account card with a sign-in button',
-    n.ok && n.state === 'out' && f.barAtPaint === true && f.after.length === 0 && f.chip === '登入' && /教室/.test(f.tabs) && /家人/.test(f.tabs) && n.chip === '登入' && !n.chipDis && f.mainTop === n.mainTop && more.host === 'on' && /還沒登入/.test(more.card) && /用 Google 帳號登入/.test(more.card), { f, n, more });
+  check('T3 served by the backend itself, first visit: the "sign in" button is there with the very first paint (it never appears late or flickers), the community tab is there, settings has the account card with a sign-in button',
+    n.ok && n.state === 'out' && f.barAtPaint === true && f.after.length === 0 && f.chip === '登入' && /社群/.test(f.tabs) && n.chip === '登入' && !n.chipDis && f.mainTop === n.mainTop && more.host === 'on' && /還沒登入/.test(more.card) && /用 Google 帳號登入/.test(more.card), { f, n, more });
   await D.close(); await be2.close();
 
   // ---------- T4 登入是整頁換過去、再回到原來那一頁 ----------
@@ -88,7 +88,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   const start = srv.seen.find(x => x.url.startsWith('/auth/google/start')) || {}, au = G.auths[0] || {};
   check('T4 "sign in" on the classroom page leaves for the sign-in address carrying where to come back to (path and what follows the #), opens no window, and comes back to the same page signed in',
     start.url === '/auth/google/start?back=' + encodeURIComponent('/#/rooms') && au.prompt === 'select_account' && au.redirect_uri === srv.url + '/auth/google/callback' && f.opens === 0
-    && n.hash === '#/rooms' && n.state === 'in' && n.uid === 'g-an' && n.member && n.chip === '小安' && n.h.startsWith('教室') && !/login=/.test(n.hash), { start: start.url, au: { p: au.prompt, r: au.redirect_uri }, n });
+    && n.hash === '#/rooms' && n.state === 'in' && n.uid === 'g-an' && n.member && n.chip === '小安' && n.h.startsWith('社群') && !/login=/.test(n.hash), { start: start.url, au: { p: au.prompt, r: au.redirect_uri }, n });
   // 帳號按鈕（右上角）也是同一條路
   await A.ev(async () => { await cloud.fb.signOut(cloud.auth); await __settle(); await __t.go('#/stats', 300); });
   n = await A.ev(() => __now());
@@ -124,7 +124,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await B2.close();
 
   // ---------- T7 開網頁的時候連不上、上次有登入：畫面照上次的樣子留著 ----------
-  await A.ev(() => { __t.find('用 Google 帳號登入').click(); }); await landed(A); await help(A);
+  await A.ev(async () => { await __t.sec('acct'); __t.find('用 Google 帳號登入').click(); }); await landed(A); await help(A);
   // 準備一個看得到別人的教室：另一個人直接叫雲端（不經過網頁）
   await A.ev(async () => { await roomCreate('家人', true); await cloudPeople(); await roomUpdate(cloud.rooms[0], { invited: ['bao@example.com'] }); await cloudPeople(); });
   const rid = await A.ev(() => cloud.rooms[0].id), bao = await be.as('b1', 'bao@example.com', '阿寶');
@@ -137,7 +137,7 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await A.reload('#/rooms/' + rid); await A.ev(HELP0); await A.ev(HELP); await sleep(2500);
   f = await first(A); let off = await A.ev(() => ({ ...__now(), dis: [...document.querySelectorAll('#main button:not(.fam-main), #main input')].every(b => b.disabled) }));
   await A.shot(path.join(OUT, 'cf-offline-rooms-1728.png'));
-  const offSet = await A.ev(async id => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('button, input')].every(b => b.disabled) }; await __t.go('#/rooms/' + id, 400); return out; }, rid);
+  const offSet = await A.ev(async id => { const card = await __card(); const c = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('h2').textContent === '帳號'); const out = { card, dis: [...c.querySelectorAll('.set-b button, .set-b input')].every(b => b.disabled) }; await __t.go('#/rooms/' + id, 400); return out; }, rid);
   check('T7 offline when the page opens, having been signed in before: the page stays as it was last time (my name on the button, the classroom and its cards), nothing can be pressed, nothing turns into an error or moves',
     j1.status === 200 && online.cards === 2 && online.state === 'in' && f.state === 'loading' && f.chip === '小安' && f.cards === 2 && off.state === 'loading' && off.down === true && off.chip === '小安' && off.chipDis === true && off.cards === 2 && off.dis
     && off.h === online.h && off.tabs === online.tabs && off.roomTop === online.roomTop && off.mainTop === online.mainTop && /an@example\.com/.test(offSet.card) && /連線中…/.test(offSet.card) && offSet.dis, { j1: j1.status, online, f, off, offSet });
@@ -152,10 +152,10 @@ const b64u = s => Buffer.from(s).toString('base64url');
   await N.ev(HELP0); await N.ev(HELP); await N.ev(async () => { await __t.go('#/rooms', 400); await __t.until(() => cloud.state === 'fail' && /連不上雲端/.test(document.querySelector('#main').textContent), 3000, 25); await __t.idle(300); });
   f = await first(N); off = await N.ev(async () => { const a = __now(); document.querySelector('#acct-d').click(); await __t.until(() => __t.lastToast(), 1000, 15); a.toast = __t.lastToast(); a.card = await __card(); return a; });
   check('T8 offline on a device where nobody has signed in: the button says "sign in" (pressing it says the cloud cannot be reached), the classroom page and settings say so with "try again"',
-    off.state === 'fail' && off.chip === '登入' && off.h === '教室|連不上雲端' && off.btns === '再試一次' && off.toast === '連不上雲端' && /連不上雲端/.test(off.card) && /再試一次/.test(off.card) && f.barAtPaint === true && f.after.length === 0, { f, off });
+    off.state === 'fail' && off.chip === '登入' && off.h === '社群|連不上雲端' && off.btns === '再試一次' && off.toast === '連不上雲端' && /連不上雲端/.test(off.card) && /再試一次/.test(off.card) && f.barAtPaint === true && f.after.length === 0, { f, off });
   net.drop = false;
   off = await N.ev(async () => { await __t.go('#/rooms', 300); const t0 = Date.now(), tries = cloud.tries; await __t.until(() => cloud.state !== 'fail', 12000, 25); await __t.until(() => /還沒登入/.test(document.querySelector('#main').textContent), 1000, 15); await __t.idle(500); return { ...__now(), waited: Date.now() - t0, tries }; });
-  check('T8b it tries again by itself a few seconds later (no reload, no event from the browser) and turns into the ordinary signed-out page', off.state === 'out' && off.h === '教室|還沒登入' && off.btns === '用 Google 帳號登入' && off.tries === 1 && off.waited < 9000, off);
+  check('T8b it tries again by itself a few seconds later (no reload, no event from the browser) and turns into the ordinary signed-out page', off.state === 'out' && off.h === '社群|還沒登入' && off.btns === '用 Google 帳號登入' && off.tries === 1 && off.waited < 9000, off);
   await N.close();
 
   // ---------- T11 一次寫超過 40 筆：分成幾次送，每一次都成功 ----------
@@ -178,10 +178,10 @@ const b64u = s => Buffer.from(s).toString('base64url');
   // ---------- T10 這個網址後面的雲端不見了／又有了（網站換地方放）----------
   net.gone = true;
   await A.reload('#/rooms'); await help(A); f = await first(A); n = await A.ev(async () => ({ ...__now(), host: await DB.get('kv', 'cloudHost') }));
-  check('T10 a site that used to have the cloud and no longer does: the account button and the classroom tab go away and the page carries on with this device\'s data', n.ok === false && n.state === 'off' && !n.bar && !/教室/.test(n.tabs) && n.hash === '#/' && n.host === 'off', { f, n });
+  check('T10 a site that used to have the cloud and no longer does: the account button and the classroom tab go away and the page carries on with this device\'s data', n.ok === false && n.state === 'off' && !n.bar && !/社群/.test(n.tabs) && n.hash === '#/' && n.host === 'off', { f, n });
   net.gone = false;
   await A.reload('#/'); await help(A); f = await first(A); n = await A.ev(async () => ({ ...__now(), host: await DB.get('kv', 'cloudHost') }));
-  check('T10b and when it is there again the button and the tab come back', f.barAtPaint === false && n.ok === true && n.state === 'out' && n.bar && /教室/.test(n.tabs) && n.host === 'on', { f, n });
+  check('T10b and when it is there again the button and the tab come back', f.barAtPaint === false && n.ok === true && n.state === 'out' && n.bar && /社群/.test(n.tabs) && n.host === 'on', { f, n });
 
   const errs = A.errs.filter(e => !/unavailable|unauthenticated|401|404|Failed to load resource|ERR_EMPTY_RESPONSE/.test(e));
   check('TZ no unexpected page errors', errs.length === 0, errs);

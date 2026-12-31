@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="docs.html?lang=en">
 <link rel="alternate" hreflang="ja" href="docs.ja.html">
 <style>
-:root { color-scheme: light; --page: #f3f4ef; --surface: #ffffff; --ink: #17211d; --ink-2: #55615b; --line: #d9ddd3; --primary: #0f6b58; --code: #eef1ea; }
+:root { color-scheme: light; --page: #f3f5f9; --surface: #ffffff; --ink: #141b2b; --ink-2: #525b6b; --line: #d6dbe4; --primary: #1f4fbf; --code: #eceff5; }
 * { box-sizing: border-box; }
 html { font-size: 18px; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; line-height: 1.7; }
@@ -43,7 +43,7 @@ td:first-child { white-space: nowrap; }
 .rw { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 1rem; padding: 0 .5rem; white-space: nowrap; }
 h1, h2, h3 { text-wrap: balance; }
 p, li, td { text-wrap: pretty; }
-.rw.r { background: #e4f0ec; color: #0f5546; }
+.rw.r { background: #e4ecfb; color: #163a8f; }
 .rw.w { background: #f6ead6; color: #7a4a06; }
 .zh { font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
@@ -120,13 +120,15 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <tr><td><code>add_plan</code></td><td><span class="rw w">書き込み</span></td><td>トレーニングメニューを保存します。最初で唯一の呼び出しでもかまいません。<code>schedule</code> の日はカレンダーに入り、<code>done</code> の日は終えたトレーニングになります。メニューには保存したアプリの印が付きます（ウェブアプリでは、たとえば Claude が作ったと表示されます）。</td><td><b><code>plan</code></b>、<code>schedule</code>、<code>done</code>、<code>dry_run</code></td></tr>
 <tr><td><code>assign_plan</code></td><td><span class="rw w">書き込み</span></td><td>コーチが、自分の教室に参加した生徒にメニューを送ります。家族どうしでは割り当てられません。</td><td><b><code>room</code></b>、<b><code>to</code></b>、<code>plan</code> または <code>plan_name</code>、<code>schedule</code></td></tr>
 <tr><td><code>add_past_workouts</code></td><td><span class="rw w">書き込み</span></td><td>保存したメニューの回を、過去の日に、メニューに書かれたセット数と回数で行ったことを記録します。</td><td><b><code>plan</code></b>、<b><code>done</code></b></td></tr>
+<tr><td><code>add_workout_records</code></td><td><span class="rw w">書き込み</span></td><td>以前のトレーニング（ノート、表計算、ほかのアプリの記録）を、セットごとの回数と重さのまま、記録に直接保存します。メニューは作りません。1回の呼び出しで 60 回分まで。同じ記録をもう一度送っても増えません。</td><td><b><code>records</code></b>、<code>dry_run</code></td></tr>
+<tr><td><code>change_workout_records</code></td><td><span class="rw w">書き込み</span></td><td>保存済みの記録のセットを直します。セットごとに正しい回数と重さにしたり、ひとつにまとめて書かれた種目を分けたりできます。日付、ほかの種目、メモはそのまま残ります。1回の呼び出しで 60 件まで。記録は削除しません。</td><td><b><code>changes</code></b>、<code>dry_run</code></td></tr>
 <tr><td><code>add_workout_note</code></td><td><span class="rw w">書き込み</span></td><td>終えたトレーニングの感想を保存します：トレーニング全体のメモと、必要なら種目ごとのメモ。</td><td><code>date</code>、<code>note</code>、<code>exercise_notes</code>、<code>replace</code>、<code>session_title</code></td></tr>
 <tr><td><code>add_exercise_note</code></td><td><span class="rw w">書き込み</span></td><td>ご本人のライブラリの種目に、ある日（既定は今日）のテキストメモを1つ追加します。コネクタからメモを変更・削除することはできません。</td><td><b><code>exercise</code></b>、<b><code>text</code></b>、<code>date</code></td></tr>
 <tr><td><code>add_activities</code></td><td><span class="rw w">書き込み</span></td><td>メニュー以外の活動を記録します。ご本人の話、ほかのアプリのスクリーンショット、または Garmin Connect の活動オブジェクトをそのまま渡したものから。同じ <code>sourceId</code> をもう一度送ると、前の記録を置き換えます。</td><td><code>activities</code> または <code>garmin</code>、<code>dry_run</code></td></tr>
 <tr><td><code>set_athlete_profile</code></td><td><span class="rw w">書き込み</span></td><td><code>get_insights</code> が使う個人の数値（最大・安静時・LT1・閾値の心拍数、基準心拍数、閾値ペース）をご本人のアカウントに保存します。指定した項目だけを変更します。</td><td><code>hrMax</code>、<code>hrRest</code>、<code>lt1Hr</code>、<code>lthr</code>、<code>refHr</code>、<code>thresholdPaceSecPerKm</code>、<code>clear</code></td></tr>
 <tr><td><code>set_exercise_names</code></td><td><span class="rw w">書き込み</span></td><td>ある種目に別の名前があること、またはライブラリの2つの種目が同じ種目であること（たとえば 背蹲舉 と 深蹲）を記録します。</td><td><b><code>exercise</code></b>、<code>add</code>、<code>remove</code>、<code>same_as</code>、<code>not_same</code></td></tr>
 <tr><td><code>save_plan_needs</code></td><td><span class="rw w">書き込み</span></td><td>メニューを作る前に知っておくことについてご本人が話した内容を、ご本人のアカウントに保存し、もう一度聞かなくてすむようにします。体の状態は保存しません。保存するのは、アプリで行ったセルフチェックの通過・不通過の結果だけです。</td><td><code>who</code>、<code>goal</code>、<code>freq</code>、<code>mins</code>、<code>gear</code>、<code>avoid</code>、<code>change</code>、<code>clear</code></td></tr>
-<tr><td><code>set_exercise_guide</code></td><td><span class="rw w">書き込み</span></td><td>種目のやり方を部分ごとに書き込みます：力の向き、ポイント、よくある間違い、呼吸。アプリは「やり方」にそれぞれを表示し、空の部分は表示しません。</td><td><b><code>exercise</code></b>, <code>force</code>, <code>cues</code>, <code>mistakes</code>, <code>breathing</code>, <code>clear</code></td></tr>
+<tr><td><code>set_exercise_guide</code></td><td><span class="rw w">書き込み</span></td><td>種目のやり方を部分ごとに書き込みます：説明、力の向き、ポイント、よくある間違い、呼吸、器具。アプリは「やり方」にそれぞれを表示し、空の部分は表示しません。書けるのはやり方だけで、ある日のセット数・重さ・記録は受け付けません（記録かメモに残します）。</td><td><b><code>exercise</code></b>, <code>description</code>, <code>force</code>, <code>cues</code>, <code>mistakes</code>, <code>breathing</code>, <code>clear</code></td></tr>
 <tr><td><code>set_exercise_demo</code></td><td><span class="rw w">書き込み</span></td><td>YouTube の動画、またはその一部を、種目のお手本動画としてリンクするか、外します。アプリが YouTube を読み込むのは、ご本人が再生を押したときだけです。</td><td><b><code>exercise</code></b>、<code>url</code>、<code>from</code>、<code>to</code>、<code>clear</code></td></tr>
 </table></div>
 <p>活動の種類：<code>running</code>、<code>cycling</code>、<code>swimming</code>、<code>rowing</code>、<code>walking</code>、<code>hiking</code>、<code>strength</code>、<code>cardio</code>、<code>yoga</code>、<code>other</code>。日付はご本人の現地時間の <code>YYYY-MM-DD</code> です。</p>

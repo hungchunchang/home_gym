@@ -28,6 +28,7 @@ function prepare() {
   fs.copyFileSync(path.join(ROOT, '運動筆記.html'), path.join(SITE_DIR, '運動筆記.html'));
   fs.cpSync(path.join(ROOT, '圖示'), path.join(SITE_DIR, '圖示'), { recursive: true });
   fs.cpSync(path.join(ROOT, '示範'), path.join(SITE_DIR, '示範'), { recursive: true });
+  fs.cpSync(path.join(ROOT, '字型'), path.join(SITE_DIR, '字型'), { recursive: true });
   fs.cpSync(path.join(__dirname, '..', 'fixtures', '課表'), path.join(SITE_DIR, '課表'), { recursive: true });
   locked(() => {
     execFileSync(path.join(ROOT, '部署.sh'), ['--no-deploy'], { cwd: ROOT, stdio: 'ignore' });

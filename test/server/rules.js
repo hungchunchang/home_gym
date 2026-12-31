@@ -423,6 +423,24 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   no('M23 nor use their own link to write the other person\'s side', await commit(X, [{ delete: `faminv/${'x'.repeat(24)}` }, { set: 'users/uF1/fam/uX', data: { inv: 'x'.repeat(24) } }, { set: 'users/uX/fam/uF1', data: { inv: 'x'.repeat(24) } }]));
   putDoc('users/uX/fam/uF1', {});
   check('M24 one side alone gives nothing (put there directly)', await blind(X, 'uF1') && await blind(F1, 'uX'));
+  // 家人看得到哪些（社群頁）：自己的簡介 famHide 關掉的筆記、活動，只靠家人看得到的人拿到空的；紀錄照樣看得到；也透過教室看得到的照教室
+  const delDoc = p => sql.prepare('DELETE FROM docs WHERE path = ?').run(p);
+  const rec = (id, o = {}) => ({ id, d: JSON.stringify({ id, ...o }), _u: 1 });
+  putDoc('users/uF3/notes/n1', rec('n1', { exerciseId: 'squat', date: '2026-12-01', at: '2026-12-01T10:00:00Z', text: '膝蓋有點緊' }));
+  putDoc('users/uF3/activities/a1', rec('a1', { date: '2026-12-01', sport: 'run' }));
+  putDoc('users/uF3/logs/l1', rec('l1', { date: '2026-12-01', items: [] }));
+  const peek = async () => { const q = await read(F2, { list: 'users/uF3/notes' }), w = await read(F2, { list: 'users/uF3/activities' }), g = await read(F2, { get: 'users/uF3/notes/n1' }), l = await read(F2, { list: 'users/uF3/logs' });
+    return [q, w, g, l].map(x => (x.ok ? (Array.isArray(x.body.results[0]) ? x.body.results[0].length : x.body.results[0] === null ? 'null' : 'doc') : x.st)).join(); };
+  check('M24b family reads notes and activities by default', (r = await peek()) === '1,1,doc,1', r);
+  yes('M24c someone turns notes off for family in their own profile', await set(F3, 'users/uF3', { name: 'uF3', famHide: ['notes'] }));
+  check('M24d family then gets no notes (empty, not an error) but still activities and records', (r = await peek()) === '0,1,null,1', r);
+  yes('M24e activities off too', await set(F3, 'users/uF3', { name: 'uF3', famHide: ['notes', 'activities'] }));
+  check('M24f family gets neither, records still there; the owner still reads their own', (r = await peek()) === '0,0,null,1' && (await read(F3, { list: 'users/uF3/notes' })).body.results[0].length === 1, r);
+  putDoc('rooms/rmh', { name: '班', coach: 'uF2', coachName: '小美', open: false, members: ['uF3'], invited: [] }); putDoc('users/uF2/sees/uF3', { room: 'rmh' });
+  check('M24g someone who is also their coach (through a classroom) still reads them', (r = await peek()) === '1,1,doc,1', r);
+  delDoc('users/uF2/sees/uF3'); delDoc('rooms/rmh');
+  yes('M24h turned back on', await set(F3, 'users/uF3', { name: 'uF3', famHide: [] }));
+  check('M24i family reads them again', (r = await peek()) === '1,1,doc,1', r);
   // 指派課表
   const fbox = (o = {}) => ({ from: 'uF2', fromName: '小美', room: '_fam', d: '{"schema":"workout-plan/v1"}', _u: 1765000000000, _s: STAMP, ...o });
   // 家人不能互相指派課表，只有教練可以（透過自己的教室）
@@ -546,6 +564,28 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
     bd({ v: 1, items: Array.from({ length: rulesM.BODY_MAX + 1 }, (_, i) => ({ at: '2026-12-09', kg: 60 + i % 10 })) }), bd({ v: 1, items: [] }, { health: '右膝' })]);
   check('N19 body records are refused with no number, a bad date, a number out of range or as text, an extra field, the wrong shape or too many', r.every(x => x.denied), r.map(x => x.st));
 
+  // own/pets（寵物）：只有本人；只收 { v: 1, list, with, egg }
+  const pp = d => set(S1, 'users/uS1/own/pets', { id: 'pets', d: JSON.stringify(d), _u: 7 });
+  const P1 = { id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: '2026-12-30', born: 'log1' };
+  r = [await pp({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'tan', at: '2026-12-30' } }), await pp({ v: 1, list: [P1], with: 'p1', egg: null }), await get(S1, 'users/uS1/own/pets')];
+  check('N19p a person keeps their own pets (an egg, then a named pet that walks with them) and reads them back', r.every(x => x.ok), r.map(x => x.st));
+  r = [await pp({ v: 1, list: [{ ...P1, new: true }], with: 'p1', egg: null }), await pp({ v: 1, list: [{ ...P1, new: false }], with: 'p1', egg: null }), await pp({ v: 1, list: [P1], with: 'p1', egg: null })];
+  check('N19u a pet that has just hatched and has no name of its own yet is marked new: true (nothing else is accepted there)', r[0].ok && r[1].denied && r[2].ok, r.map(x => x.st));
+  r = await Promise.all([pp({ v: 1, list: [{ ...P1, kind: 'dragon' }], with: null, egg: null }), pp({ v: 1, list: [{ ...P1, coat: 'tan' }], with: null, egg: null }), pp({ v: 1, list: [{ ...P1, name: '' }], with: null, egg: null }),
+    pp({ v: 1, list: [{ ...P1, name: '一二三四五六七八九十一二三' }], with: null, egg: null }), pp({ v: 1, list: [P1, P1], with: null, egg: null }), pp({ v: 1, list: [P1], with: 'p9', egg: null }),
+    pp({ v: 1, list: [{ ...P1, coins: 9 }], with: null, egg: null }), pp({ v: 1, list: [], with: null, egg: { kind: 'cat', coat: 'calico', at: '2026-12-30', x: 1 } }), pp({ v: 1, list: [], with: null }),
+    pp({ v: 1, list: Array.from({ length: rulesM.PETS_MAX + 1 }, (_, i) => ({ ...P1, id: 'p' + i })), with: null, egg: null }),
+    get(O, 'users/uS1/own/pets'), get(C, 'users/uS1/own/pets'), set(O, 'users/uS1/own/pets', { id: 'pets', d: JSON.stringify({ v: 1, list: [], with: null, egg: null }), _u: 8 })]);
+  check('N19q anything else is refused (an unknown animal or coat, no name, a long name, the same pet twice, walking with a pet that is not there, extra fields, too many); nobody else reads or writes them', r.every(x => x.denied), r.map(x => x.st));
+  // own/shop（美幣和商店）：只有本人
+  const sp = d => set(S1, 'users/uS1/own/shop', { id: 'shop', d: JSON.stringify(d), _u: 7 });
+  const SH = { v: 1, earned: 125, last: '2026-12-30', own: ['shirt-blue', 'rug-green'], use: { shirt: 'shirt-blue' } };
+  r = [await sp({ v: 1, earned: 0, last: null, own: [], use: {} }), await sp(SH), await sp({ ...SH, food: 5, spent: 15 }), await pp({ v: 1, list: [{ ...P1, fed: '2026-12-30' }], with: 'p1', egg: { kind: 'dog', coat: 'tan', at: '2026-12-30', did: 2 } }), await get(S1, 'users/uS1/own/shop')];
+  check('N19s a person keeps their own coins and what they bought and reads it back', r.every(x => x.ok), r.map(x => x.st));
+  r = await Promise.all([sp({ ...SH, food: 1000, spent: 0 }), sp({ ...SH, food: 5 }), sp({ ...SH, food: 5, spent: -1 }), pp({ v: 1, list: [{ ...P1, fed: 'x' }], with: null, egg: null }), pp({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'tan', at: '2026-12-30', did: 10 } }), sp({ ...SH, earned: -1 }), sp({ ...SH, earned: 1.5 }), sp({ ...SH, earned: rulesM.COIN_TOP + 1 }), sp({ ...SH, last: 'today' }), sp({ ...SH, own: ['shirt-blue', 'shirt-blue'] }), sp({ ...SH, own: ['A b'] }),
+    sp({ ...SH, use: { shirt: 'shirt-red' } }), sp({ ...SH, use: { hat: 'shirt-blue' } }), sp({ ...SH, extra: 1 }), sp({ ...SH, own: Array.from({ length: rulesM.SHOP_MAX + 1 }, (_, i) => 'x' + i) }),
+    get(O, 'users/uS1/own/shop'), get(C, 'users/uS1/own/shop'), set(O, 'users/uS1/own/shop', { id: 'shop', d: JSON.stringify(SH), _u: 8 })]);
+  check('N19t anything else is refused (coins below zero, not a whole number or too many, a bad date, the same thing twice, using what was not bought, an unknown place, extra fields); nobody else reads or writes it', r.every(x => x.denied), r.map(x => x.st));
   // own/bests（自訂的個人最佳）：只有本人；只收 { v: 1, items: [...] }，跟 cli/lib/bests.mjs 的 customOf 一樣
   const bsM = await import(pathToFileURL(path.join(ROOT, 'cli', 'lib', 'bests.mjs')).href);
   const cb = (d, extra) => set(S1, 'users/uS1/own/bests', { id: 'bests', d: typeof d === 'string' ? d : JSON.stringify(d), _u: 7, ...(extra || {}) });
