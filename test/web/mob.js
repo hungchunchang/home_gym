@@ -84,6 +84,13 @@ const fill = async (p, vals) => p.ev(async v => { openMob(); await __t.sleep(60)
     const t0 = b().textContent; await run(12.2); const a = [vals(), b().textContent]; await run(50); const c = [vals(), b().textContent]; await run(8.1); const d = vals(); b().click(); b().click(); const e = vals(); performance.now = real; __t.modal().querySelector('.modal-x').click(); return { t0, a, c, d, e };
   });
   check('G3 單腳站計時：先左腳 12 秒、再右腳滿 45 秒自己停；再量一次比較短的不會蓋掉；倒數的時候按了是取消', r.t0 === '計時：左腳' && same(r.a, [['12', ''], '計時：右腳']) && same(r.c, [['12', '45'], '計時：左腳']) && same(r.d, ['12', '45']) && same(r.e, r.d), r);
+  r = await ev(async () => {
+    __m.who(null, null); mobPut({ at: ymd(), v: { al: 4, ar: 6, shoulder: null, reach: -6, sit: 13, ll: 20, lr: 30 }, on: null }); openMob(null, { result: true }); await __t.sleep(80);
+    const see = () => ({ who: [...__t.modal().querySelectorAll('.mb-who .me-f > span')].map(x => x.textContent), peers: __m.rows().filter(x => x[2]).length, adj: __t.modal().querySelectorAll('.mb-adj').length, foot: __m.now().foot }), a = see();
+    __t.modal().querySelector('.mb-who .seg button').click(); await __t.sleep(60); const b = see(), i = __t.modal().querySelector('.mb-who input'); i.value = '1500'; i.dispatchEvent(new Event('change')); await __t.sleep(60); const bad = see();
+    const j = __t.modal().querySelector('.mb-who input'); j.value = String(new Date().getFullYear() - 43); j.dispatchEvent(new Event('change')); await __t.sleep(60); const c = see(), set = [S.settings.person, meAge()]; __t.modal().querySelector('.modal-x').click(); return { a, b, bad, c, set };
+  });
+  check('H1 沒填性別、出生年的人打開結果：最上面可以直接填，填完兩項馬上看得到一般範圍和做法的建議；只填一項、填錯年份的時候還留著', same(r.a.who, ['人物', '出生年（西元）']) && !r.a.peers && !r.a.adj && same(r.a.foot, ['重測', '好了']) && r.b.who.length === 2 && r.bad.who.length === 2 && !r.bad.peers && !r.c.who.length && r.c.peers === 4 && r.c.adj >= 2 && same(r.c.foot, ['重測', '照這樣調整']) && same(r.set, ['f', 43]), r);
   check('Z1 網頁沒有錯誤', !p.errs.length, p.errs);
   console.log(`\n${pass}/${pass + fail} checks passed`); await p.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e.stack || e); process.exit(2); });

@@ -666,6 +666,7 @@ a.chip { text-decoration: none; }
 .mb-tm { font-variant-numeric: tabular-nums; } .mb-tm.run { min-height: 5rem; font-size: 1.6rem; }
 .mb-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 7rem; gap: .1rem 1rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--line); }
 .mb-row:first-child { border-top: 0; }
+.mb-who { padding: .8rem 1rem; margin-bottom: .8rem; border-radius: .9rem; background: var(--page); border: 1px solid var(--line); }
 .mb-row strong { font-size: 1.05rem; } .mb-row > .chip { justify-self: end; margin: 0; } .mb-row .chip.t { background: #fbe6c6; color: #6b4310; }
 .mb-bar { position: relative; height: 2.3rem; } .mb-bar i { position: absolute; top: 1.55rem; height: .5rem; border-radius: 9px; }
 .mb-bar .all { left: 0; right: 0; background: var(--line); } .mb-bar .mid { background: #9db8ee; }
@@ -2715,6 +2716,7 @@ body.pg-about .bpanels > .fsec { min-height: 0; height: 100%; overflow-y: auto; 
 }
 .wb-check { display: flex; flex-direction: column; gap: .55rem; padding: 1rem 1.1rem; border-radius: .9rem; background: rgba(255, 255, 255, .7); border: 1px solid rgba(194, 87, 15, .35); }
 .wb-check h3 { font-size: 1.12rem; }
+.wb-col { display: grid; gap: .8rem; align-content: start; }
 .wb-check .res { display: flex; align-items: center; gap: .45rem; font-weight: 800; }
 .wb-check .res.ok { color: var(--primary-dark); }
 .wb-check .ref { font-size: .8rem; }
@@ -3020,9 +3022,9 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 /* 設定的「定時提醒」：一種一行，名稱、時間、開關；每天的那兩種下面一排星期 */
 .rm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 7rem; gap: .6rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); }
 .rm-row:first-child { border-top: 0; }
-.rm-row > .label { font-size: 1rem; text-wrap: balance; }
+.rm-row > .label { font-size: 1rem; text-wrap: balance; } .rm-row > .label small { display: block; }
 .rm-row > .seg { grid-column: 3; } .rm-row > .seg button { min-height: 2.75rem; padding: 0 .2rem; }
-.rm-wide { grid-column: 2 / -1; text-align: right; } .rm-row > .btn { grid-column: 1 / -1; }
+.rm-wide { grid-column: 2 / -1; text-align: right; } .rm-row > .btn { grid-column: 1 / -1; } .rm-lost { grid-template-columns: minmax(0, 1fr) auto; } .rm-lost > .btn { grid-column: 2; }
 .rm-time { position: relative; display: grid; place-items: center; min-height: 2.75rem; padding: 0 .8rem; border-radius: .85rem; background: #fbe6c6; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rm-time input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
 .rm-time:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -3030,6 +3032,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rm-days button { border: 0; border-radius: .85rem; min-height: 2.75rem; padding: 0; font-size: .9rem; font-weight: 700; background: #fbe6c6; color: var(--ink); cursor: pointer; }
 .rm-days button.on { background: var(--primary); color: #fff; }
 .rm-how { margin: 0; padding-left: 1.4rem; display: grid; gap: .6rem; }
+.rm-saved { display: flex; justify-content: center; min-height: 1.6rem; } .rm-saved > .saved-mark { margin: 0; }
 .set-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .6rem; }
 .set-pair > .seg { display: grid; }
 @media (min-width: 701px) {
@@ -3427,8 +3430,8 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .me-who { font-size: 1rem; background: #fbe6c6; border-color: transparent; } .me-who > span { display: flex; gap: .6rem; } .me-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .me-side { display: grid; gap: 1rem; align-content: start; min-width: 0; }
 .me-form { display: grid; gap: .8rem; }
-.me-f { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; }
-.me-f > :last-child { flex: none; } .me-pick { white-space: nowrap; }
+.me-f { display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin: 0; }
+.me-f > :first-child { flex: 1 1 0; min-width: min-content; } .me-f > :last-child { flex: none; max-width: 100%; margin-left: auto; } .me-pick { white-space: nowrap; }   /* 左邊的字先自己折行；連最長的一個字都放不下（英文的 Character 配「Woman｜Man」），右邊才換到下一行，不要超出卡片 */
 .me-in { width: 7rem; text-align: right; }
 .me-pick { vertical-align: middle; display: inline-flex; align-items: center; gap: .4rem; }
 .me-face { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #ffe2a6; }
@@ -5315,6 +5318,7 @@ en: {
 "{a} 歲男性一般範圍": "Typical, men {a}",
 "{a} 歲女性一般範圍": "Typical, women {a}",
 "{move}：{text}": "{move}: {text}",
+"跟同年齡的人比": "Compare with people your age",
 "重測": "Redo",
 "照這樣調整": "Apply",
 "計時：右腳": "Time right leg",
@@ -5918,6 +5922,8 @@ en: {
 "可略過": "Optional",
 "示範影片：": "Demo video: ",
 "播放示範影片：": "Play the demo video: ",
+"{date}的結果": "Results, {date}",
+"五個動作，大約 5 分鐘": "Five moves, about 5 minutes",
 "{SELF_Q} 個是非題，大約 2 分鐘。有一題是「是」，就先請醫師或物理治療師看過。": "{SELF_Q} yes/no questions, about 2 minutes. If any answer is \"yes\", have a doctor or physical therapist look first.",
 "{date}：": "{date}: ",
 "還沒做自我檢查": "Self-check not done yet",
@@ -6047,15 +6053,18 @@ en: {
 "提踵": "Calf raise",
 "手扶牆或椅背": "Hold a wall or a chair back",
 "{n} 個開著": "{n} on",
+"連不上雲端，請再試一次": "Can't reach the cloud. Please try again",
 "加到主畫面才收得到通知": "Add to Home Screen to get notifications",
 "在 Safari 按「分享」": "In Safari, tap \"Share\"",
 "選「加入主畫面」": "Choose \"Add to Home Screen\"",
 "從主畫面的 HomeGym 打開，登入後再開提醒": "Open HomeGym from the Home Screen, sign in, then turn on reminders",
 "這台裝置收通知": "Notify this device",
+"讀不到提醒的設定": "Couldn't load your reminders",
 "怎麼開": "How to",
 "被瀏覽器擋住了": "Blocked by the browser",
 "這個瀏覽器沒有通知": "Not available in this browser",
 "傳一則試試": "Send a test",
+"這台裝置的通知失效了，請再打開一次": "Notifications on this device have expired. Please turn them on again",
 "送出了，幾秒內會跳出通知": "Sent. The notification will appear in a few seconds",
 "基本": "General",
 "字：{0}・提示音：{1}": "Text: {0} · Sounds: {1}",
@@ -6080,6 +6089,8 @@ en: {
 "男生": "Man",
 "出生年（西元）": "Birth year",
 "人物": "Character",
+"衣服": "Clothes",
+"換一件": "Change",
 "膚色": "Skin",
 "膚色 1": "Skin 1",
 "膚色 2": "Skin 2",
@@ -6095,7 +6106,6 @@ en: {
 "淺棕色": "Light brown",
 "紅棕色": "Auburn",
 "灰色": "Gray",
-"衣服": "Clothes",
 "出生年的數字不對": "That birth year doesn't look right",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{n} weeks without training: {part} has slipped a little. It comes back fast.",
 "再 {n} {unit}，{part}到第 {k} 級": "{n} {unit} more to level {k}: {part}",
@@ -6119,8 +6129,6 @@ en: {
 "設定與備份": "Settings & backup",
 "語言與單位": "Language & units",
 "重量單位": "Weight unit",
-"{date}的結果": "Results, {date}",
-"五個動作，大約 5 分鐘": "Five moves, about 5 minutes",
 "顯示與提示": "Display & sounds",
 "字的大小": "Text size",
 "提示音": "Sound cues",
@@ -6206,7 +6214,7 @@ en: {
 "先排一份課表：按「課表」。": "First make a plan: press \"Plans\".",
 "按這裡新增一份課表。": "Press here to add a plan.",
 "先試最簡單的：呼吸 1 分鐘。": "Try the simplest one first: breathe for 1 minute.",
-"排好了，就在今天。按「開始訓練」。": "It's scheduled for today. Press \"Start workout\".",
+"排好了，就在今天。按「開始訓練」，要不要錄影等一下再選。": "It's scheduled for today. Press \"Start workout\"; you choose whether to record in a moment.",
 "做的時候要錄影嗎？要錄的話，瀏覽器會問能不能用相機，請按「允許」。": "Do you want to record yourself? If so, the browser will ask whether it can use the camera: press \"Allow\".",
 "不錄": "Don't record",
 "要錄": "Record",
@@ -8176,6 +8184,7 @@ ja: {
 "{a} 歲男性一般範圍": "{a} 歳男性のふつうの範囲",
 "{a} 歲女性一般範圍": "{a} 歳女性のふつうの範囲",
 "{move}：{text}": "{move}：{text}",
+"跟同年齡的人比": "同じ年代の人と比べる",
 "重測": "測り直す",
 "照這樣調整": "調整する",
 "計時：右腳": "右足を計る",
@@ -8779,6 +8788,8 @@ ja: {
 "可略過": "スキップ可",
 "示範影片：": "お手本動画：",
 "播放示範影片：": "お手本動画を再生：",
+"{date}的結果": "{date}の結果",
+"五個動作，大約 5 分鐘": "5 つの動き、約 5 分",
 "{SELF_Q} 個是非題，大約 2 分鐘。有一題是「是」，就先請醫師或物理治療師看過。": "はい・いいえで答える質問が {SELF_Q} 問、約 2 分です。1 つでも「はい」があれば、先に医師か理学療法士に見てもらってください。",
 "{date}：": "{date}：",
 "還沒做自我檢查": "セルフチェックはまだです",
@@ -8908,15 +8919,18 @@ ja: {
 "提踵": "カーフレイズ",
 "手扶牆或椅背": "壁かいすの背に手を添える",
 "{n} 個開著": "{n} 件オン",
+"連不上雲端，請再試一次": "クラウドにつながりません。もう一度試してください",
 "加到主畫面才收得到通知": "通知を受け取るにはホーム画面に追加",
 "在 Safari 按「分享」": "Safari で「共有」をタップ",
 "選「加入主畫面」": "「ホーム画面に追加」を選ぶ",
 "從主畫面的 HomeGym 打開，登入後再開提醒": "ホーム画面の HomeGym から開き、ログインしてリマインダーをオンにする",
 "這台裝置收通知": "この端末で通知を受け取る",
+"讀不到提醒的設定": "リマインダーの設定を読み込めません",
 "怎麼開": "オンにする方法",
 "被瀏覽器擋住了": "ブラウザーでブロックされています",
 "這個瀏覽器沒有通知": "このブラウザーでは使えません",
 "傳一則試試": "テスト送信",
+"這台裝置的通知失效了，請再打開一次": "この端末の通知は使えなくなりました。もう一度オンにしてください",
 "送出了，幾秒內會跳出通知": "送信しました。数秒で通知が届きます",
 "基本": "基本",
 "字：{0}・提示音：{1}": "文字：{0}・合図の音：{1}",
@@ -8941,6 +8955,8 @@ ja: {
 "男生": "男性",
 "出生年（西元）": "生まれた年（西暦）",
 "人物": "キャラクター",
+"衣服": "服",
+"換一件": "着替える",
 "膚色": "肌の色",
 "膚色 1": "肌の色 1",
 "膚色 2": "肌の色 2",
@@ -8956,7 +8972,6 @@ ja: {
 "淺棕色": "明るい茶",
 "紅棕色": "赤茶",
 "灰色": "グレー",
-"衣服": "服",
 "出生年的數字不對": "生まれた年の数字が正しくありません",
 "{n} 週沒練{part}，消了一點。練回來很快。": "{part}を{n}週間休んで、少し落ちました。再開すればすぐ戻ります。",
 "再 {n} {unit}，{part}到第 {k} 級": "あと{n} {unit}で{part}がレベル{k}",
@@ -8980,8 +8995,6 @@ ja: {
 "設定與備份": "設定とバックアップ",
 "語言與單位": "言語と単位",
 "重量單位": "重さの単位",
-"{date}的結果": "{date}の結果",
-"五個動作，大約 5 分鐘": "5 つの動き、約 5 分",
 "顯示與提示": "表示と音",
 "字的大小": "文字の大きさ",
 "提示音": "合図の音",
@@ -9067,7 +9080,7 @@ ja: {
 "先排一份課表：按「課表」。": "まずメニューを作ります：「メニュー表」を押してください。",
 "按這裡新增一份課表。": "ここを押してメニューを追加します。",
 "先試最簡單的：呼吸 1 分鐘。": "いちばん簡単なものから：1 分間の呼吸。",
-"排好了，就在今天。按「開始訓練」。": "今日に入りました。「トレーニングを始める」を押してください。",
+"排好了，就在今天。按「開始訓練」，要不要錄影等一下再選。": "今日に入りました。「トレーニングを始める」を押してください。録画するかどうかは、このあと選べます。",
 "做的時候要錄影嗎？要錄的話，瀏覽器會問能不能用相機，請按「允許」。": "運動しているところを録画しますか？録画するなら、ブラウザーがカメラを使ってよいか聞くので、「許可」を押してください。",
 "不錄": "録画しない",
 "要錄": "録画する",
@@ -21222,7 +21235,9 @@ function openMob(onClose, { result = false } = {}) {
         on ? h('div', { class: 'mb-adj' }, h('label', { class: 'check' }, on, h('span', null, $t('{move}：{text}', { move: t.tip.move(), text: t.tip.text() }))), t.tip.src ? srcShort(t.tip.src) : h('span', { class: 'src-s' }, $t('教練經驗'))) : null);
     });
     const save = () => { r.on = picks.reduce((s, [i, el]) => el.checked ? s | 1 << i : s, 0); mobPut(r); m.close(); refresh(); };
-    put([h('div', { class: 'mb-res' }, rows)], [B('btn-line btn-lg', $t('重測'), () => { for (const k of MOB_KEYS) v[k] = null; start(); }), picks.length ? B('btn-primary btn-lg', $t('照這樣調整'), save) : B('btn-primary btn-lg', $t('好了'), () => m.close())]);
+    /* 沒填性別或出生年：比不出來，也就沒有做法的建議。放在結果上面，兩格都填了就照著重畫（新手測試裡有人前面按「略過」，結果只看到數字） */
+    const f = S.settings.person && meAge() ? null : meFields(line, () => { if (S.settings.person && meAge()) show(r); });
+    put([f ? h('div', { class: 'me-form mb-who' }, h('strong', null, $t('跟同年齡的人比')), f[0], f[5]) : null, h('div', { class: 'mb-res' }, rows)], [B('btn-line btn-lg', $t('重測'), () => { for (const k of MOB_KEYS) v[k] = null; start(); }), picks.length ? B('btn-primary btn-lg', $t('照這樣調整'), save) : B('btn-primary btn-lg', $t('好了'), () => m.close())]);
   }
   const start = () => S.settings.person && meAge() ? page(0) : intro();
   if (result && old) show(old); else start();
@@ -25118,6 +25133,13 @@ function aboutSkip() {
   cloud.skip = true; homeIntro = false; rawPut('kv', true, 'aboutSkip').catch(e => console.error(e));
   if (ROUTES[0][0].test(location.hash)) route(false); else location.hash = '#/';
 }
+/* 說明頁「運動前自我檢查」下面的身體檢定：新手測試裡找身體檢定的人先按「?」，打開自我檢查做完還是找不到（只在設定裡） */
+function mobBox() {
+  const res = h('p', { class: 'res' }), go = B('btn-line', '', () => goMob(paint));
+  const paint = () => { const r = mobGet(); res.textContent = mobWhen(); go.textContent = r ? $t('{date}的結果', { date: fmtMD(parseYmd(r.at)) }) : $t('開始'); };
+  paint();
+  return h('div', { class: 'wb-check wb-mob' }, h('h3', null, $t('身體檢定')), h('p', null, $t('五個動作，大約 5 分鐘')), res, go);
+}
 /* 風險提醒那一格（說明頁和首頁都有）：可以收起來（記在這台裝置）；右邊是自我檢查的結果。
    pre：這一格裡的 id 開頭；land：首頁的寫法（還沒做過的時候先說是什麼、要多久，按鈕叫「做自我檢查」）。
    一開始都是收起來的（首頁原本打開，新手測試裡把網頁是做什麼的擠到下面去，改成收起來）；按過「收起／展開」就照按過的那樣（記 open／closed） */
@@ -25138,8 +25160,9 @@ function riskBand(pre, land) {
   const band = h('section', { class: 'wb', 'aria-labelledby': pre + '-wb-h' },
     h('div', { class: 'wb-bar' }, h('div', { class: 'wb-hs' }, h('h2', { id: pre + '-wb-h' }, icon('warn', 24, 2.3), $t('風險提醒')), stat), h('p', { class: 'wb-short' }, $t('AI 排的課表可能有錯，也可能不適合你；運動中不舒服，馬上停下來。')), tog),
     h('div', { class: 'wb-more', id: pre + '-wb-more' }, h('div', null, riskList()),
-      h('div', { class: 'wb-check' }, h('h3', null, land ? $t('開始之前，先做自我檢查') : $t('運動前自我檢查')), what, res, again, redo,
-        h('p', { class: 'ref' }, $t('參考：'), pageLink('https://eparmedx.com/', $t('PAR-Q+ 運動前自我檢查問卷（官方表格）')), $t('、'), pageLink('https://doi.org/10.1249/MSS.0000000000000664', $t('美國運動醫學會運動前健康篩檢（2015）'))))));
+      h('div', { class: 'wb-col' }, h('div', { class: 'wb-check' }, h('h3', null, land ? $t('開始之前，先做自我檢查') : $t('運動前自我檢查')), what, res, again, redo,
+        h('p', { class: 'ref' }, $t('參考：'), pageLink('https://eparmedx.com/', $t('PAR-Q+ 運動前自我檢查問卷（官方表格）')), $t('、'), pageLink('https://doi.org/10.1249/MSS.0000000000000664', $t('美國運動醫學會運動前健康篩檢（2015）')))),
+        land ? null : mobBox())));
   function setWarn(open) {
     band.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open));
     tog.replaceChildren(open ? $t('收起') : $t('展開'), icon(open ? 'chevU' : 'chevD', 20, 2.6));
@@ -25437,24 +25460,33 @@ function remindCard() {
   const row = (name, ...ctl) => h('div', { class: 'rm-row' }, h('div', { class: 'label' }, name), ctl);
   if (cloud.state !== 'in') { setKids(box, row(cloud.state === 'loading' ? $t('連線中…') : $t('還沒登入'), h('div', { class: 'rm-wide' }, cloud.state === 'loading' ? null : B('btn-line btn-sm', $t('用 Google 帳號登入'), cloudSignIn)))); return card; }
   if (rem.uid !== cloudMe()) rem = remFresh(cloudMe());
-  let busy = false;
+  let busy = false, lost = '';   // lost：讀不到設定的原因
   const val = () => { const v = $('#set-v-remind'); if (v) v.textContent = remVal(); };
+  const mark = savedMark(true), unsaved = () => setKids(mark.el);   // 最下面的「✓ 已儲存」：一改就拿掉，存到了再寫。新手測試裡 8 位都設對，5 位往下找「儲存」的按鈕、不確定存了沒有
+  const oops = e => { console.error(e); unsaved(); toast(e && (e.say || (e.code === 'unavailable' || e.message === $t('連不上雲端')) && $t('連不上雲端，請再試一次')) || $t('沒有成功，請再試一次'), 'err'); };
   const run = async fn => {   // 一次做一件：做完照伺服器回的重畫；沒成功就畫回原來的樣子
     if (busy) return; busy = true;
-    try { await fn(); } catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); }
+    try { if (await fn() === true) mark.show(); } catch (e) { oops(e); }
     busy = false; paint(); val();
   };
+  /* 讀這個人的設定。讀不到就在最上面寫原因、可以再試（本來整張灰的、什麼都沒說） */
+  const load = () => {
+    if (!rem.at) { lost = ''; paint(); }
+    const draw = () => { if (box.isConnected && !busy && !box.contains(document.activeElement)) { paint(); val(); } };
+    remLoad().then(() => { lost = ''; draw(); }, e => { console.error(e); lost = e.message; draw(); });
+  };
   const save = (k, x) => run(async () => {
+    unsaved();
     if (x.on && !remItem(k).on) {   // 打開提醒：這台裝置還沒開通知的話一起開
       if (pushCan() && !remOn() && !await pushOn()) return;
       if (k === 'daily') x.ref = await dailyRef();
     }
-    rem.items = (await remSend({ [k]: { ...remItem(k), ...x } })).items;
+    rem.items = (await remSend({ [k]: { ...remItem(k), ...x } })).items; return true;
   });
   /* 還關著就按星期幾：只選那一天、一起打開。畫面先換，問通知、存的時候可以接著按別天（按完停一下再存一次） */
   const start = (k, days) => {
     if (busy) return;
-    const was = rem.items;
+    const was = rem.items; unsaved();
     run(async () => {
       try {
         const ask = pushCan() && !remOn() ? pushOn() : true;   // iPhone 要在按下去的那一下就問
@@ -25463,6 +25495,7 @@ function remindCard() {
         if (k === 'daily') { const ref = await dailyRef(); rem.items = { ...rem.items, [k]: { ...remItem(k), ref, on: true } }; }
         const rev = remRev + 1, j = await remSend({ [k]: { ...rem.items[k] } });
         if (remRev === rev) rem.items = j.items;
+        return true;
       } catch (e) { clearTimeout(later[k]); rem.items = was; throw e; }
     });
   };
@@ -25470,12 +25503,14 @@ function remindCard() {
   const later = {};
   const soft = (k, x, draw) => {
     rem.items = { ...rem.items, [k]: { ...remItem(k), ...x } }; if (draw) paint();
-    clearTimeout(later[k]); remRev++;
-    later[k] = setTimeout(() => remSend({ [k]: remItem(k) }).catch(async e => { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); await remLoad().catch(() => {}); paint(); }), 300);
+    clearTimeout(later[k]); remRev++; unsaved();
+    later[k] = setTimeout(() => remSend({ [k]: remItem(k) }).then(() => mark.show(), async e => { oops(e); await remLoad().catch(() => {}); paint(); }), 300);
   };
   const device = on => run(async () => {
-    if (!on) { await pushOff(); return; }
-    if (await pushOn() && !Object.keys(rem.items).length) rem.items = (await remSend({ plan: { ...remItem('plan'), on: true } })).items;   // 第一次開：先開課表的提醒
+    unsaved(); if (!on) { await pushOff(); return true; }
+    if (!await pushOn()) return;
+    if (!Object.keys(rem.items).length) rem.items = (await remSend({ plan: { ...remItem('plan'), on: true } })).items;   // 第一次開：先開課表的提醒
+    return true;
   });
   const howHome = () => { const m = openModal({ title: $t('加到主畫面才收得到通知'),
     body: h('ol', { class: 'rm-how' }, [$t('在 Safari 按「分享」'), $t('選「加入主畫面」'), $t('從主畫面的 HomeGym 打開，登入後再開提醒')].map(t => h('li', null, t))),
@@ -25497,19 +25532,21 @@ function remindCard() {
   function paint() {
     const ready = !!rem.at, blocked = pushCan() && Notification.permission === 'denied', dev = $t('這台裝置收通知');
     setKids(box,
+      lost ? h('div', { class: 'rm-row rm-lost', role: 'status' }, h('div', { class: 'label' }, $t('讀不到提醒的設定'), h('small', { class: 'muted' }, lost)), B('btn-line btn-sm', $t('再試一次'), e => { e.currentTarget.blur(); load(); })) : null,
       pushAsHome() ? row(dev, h('div', { class: 'rm-wide' }, B('btn-line btn-sm', $t('怎麼開'), howHome)))
         : !pushCan() || blocked ? row(dev, h('div', { class: 'rm-wide muted' }, blocked ? $t('被瀏覽器擋住了') : $t('這個瀏覽器沒有通知')))
         : row(dev, seg(dev, remOn(), device, !ready)),
       REM_KINDS.map(([k, name]) => { const x = remItem(k); const r = row(name, timeOf(k, name), seg(name, x.on, on => save(k, { on }), !ready)); if (k !== 'plan') r.append(daysOf(k, name, !ready)); return r; }),
       pushCan() && remOn() ? h('div', { class: 'rm-row' }, B('btn-line', $t('傳一則試試'), () => run(async () => {
         const r = await cloudWait(cloudApi('POST', '/api/remind/test', { endpoint: rem.sub.endpoint }));
-        if (r.gone) { await pushOff(); throw new Error('gone'); }
+        if (r.gone) { await pushOff(); throw Object.assign(new Error('gone'), { say: $t('這台裝置的通知失效了，請再打開一次') }); }
         if (!r.ok) throw new Error('push');
         toast($t('送出了，幾秒內會跳出通知'));
-      }))) : null);
+      }))) : null,
+      h('div', { class: 'rm-saved' }, ready || lost ? mark.el : h('span', { class: 'muted' }, $t('連線中…'))));
   }
   paint();
-  if (Date.now() - rem.at > 30000) remLoad().then(() => { if (box.isConnected && !busy && !box.contains(document.activeElement)) { paint(); val(); } }).catch(e => console.error(e));
+  if (Date.now() - rem.at > 30000) load();
   return card;
 }
 /* 按了通知：網頁本來就開著的話，sw.js 叫它換到那一頁。訓練、遊戲做到一半的不換 */
@@ -25645,10 +25682,10 @@ function meFields(line, onChange = () => {}) {
   const birth = $t('出生年（西元）'), weight = $t('體重（{0}）', { 0: wUnitText() });
   return [
     line($t('人物'), null, segEq(Seg(['f', 'm'].map(k => [k, h('span', { class: 'me-pick' }, meFace(k), PERSON_ZH[k])]), S.settings.person, v => put('person', v)))),
+    line($t('衣服'), null, h('a', { class: 'btn btn-line btn-sm', href: '#/shop', onclick: () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); } }, $t('換一件'))),   // 到商店。想換衣服的人都先點自己的人物；本來在髮色下面、按鈕寫「商店」，8 位裡 6 位沒看到
     line($t('膚色'), null, dots('skin', SKINS, { s1: $t('膚色 1'), s2: $t('膚色 2'), s3: $t('膚色 3'), s4: $t('膚色 4'), s5: $t('膚色 5') })),
     line($t('髮型'), null, segEq(Seg([['bun', $t('包頭')], ['short', $t('短髮')]], HAIRDOS.includes(S.settings.hairdo) ? S.settings.hairdo : who() === 'f' ? 'bun' : 'short', v => put('hairdo', v)))),
     line($t('髮色'), null, dots('hair', HAIRS, { black: $t('黑色'), brown: $t('深棕色'), light: $t('淺棕色'), red: $t('紅棕色'), gray: $t('灰色') })),
-    line($t('衣服'), null, h('a', { class: 'btn btn-line btn-sm', href: '#/shop', onclick: () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); } }, $t('商店'))),   // 想換衣服的人都先點自己的人物
     line(birth, null, box(birth, S.settings.birth || '', '1990', (v, el) => {
       if (v != null && !(Number.isInteger(v) && v >= y - 110 && v <= y - 5)) { toast($t('出生年的數字不對'), 'err'); el.value = S.settings.birth || ''; return; }
       put('birth', v);
@@ -25924,7 +25961,7 @@ const TOUR_STEPS = [
   { id: 'breath', seg: 'plans', when: () => !tour.only, target: tourText(BREATH_TITLE, '#modal-root'), text: $t('先試最簡單的：呼吸 1 分鐘。'),
     done: () => breathOn() && !breathBusy && tourAt(/^#\/?$/) && !modalStack.length, back: () => !modalStack.length && !breathBusy && !breathOn() && tourAt(/^#\/plans/) ? 'add' : null },
   /* 訓練：先問要不要錄影，再跟著呼吸 1 分鐘 */
-  { id: 'start', seg: 'train', when: () => !tour.only, target: tourQ('#main .btn-start'), text: $t('排好了，就在今天。按「開始訓練」。'),
+  { id: 'start', seg: 'train', when: () => !tour.only, target: tourQ('#main .btn-start'), text: $t('排好了，就在今天。按「開始訓練」，要不要錄影等一下再選。'),
     done: () => { const m = /^#\/train\/(.+)$/.exec(location.hash); if (m && S.logs.has(m[1])) { tour.logId = m[1]; return true; } return false; } },
   { id: 'tog', seg: 'train', when: () => !tour.only, text: $t('做的時候要錄影嗎？要錄的話，瀏覽器會問能不能用相機，請按「允許」。'), skip: false, buttons: [[$t('不錄'), () => tourRec(false)], [$t('要錄'), () => tourRec(true), true]], done: () => { const it = tourItem(); return !it || it.phase !== 'ready'; } },
   { id: 'set', seg: 'train', when: () => !tour.only, target: tourQ('#main .tr-panel .big-btn'), text: () => S.settings.camRec === false ? $t('按下去，跟著慢慢呼吸 1 分鐘。') : $t('按下去，跟著慢慢呼吸 1 分鐘，一邊錄。'), done: () => { const it = tourItem(); return !it || it.phase !== 'ready'; } },

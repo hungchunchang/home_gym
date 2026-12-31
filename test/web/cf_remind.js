@@ -25,6 +25,7 @@ const HELP = () => {
   window.__rmOpen = async () => { goSet('remind'); await __t.quiet(); await __t.until(() => rem.at, 5000); await __t.quiet(); return __rm(); };
   window.__rmSet = async (i, text) => { [...document.querySelectorAll('#set-b-remind .rm-row')[i].querySelectorAll('button')].find(b => b.textContent === text).click(); await __t.sleep(300); await __t.quiet(); await __t.sleep(300); };
   window.__val = () => document.querySelector('#set-v-remind').textContent;
+  window.__saved = () => document.querySelector('#set-b-remind .rm-saved').textContent;
 };
 
 (async () => {
@@ -50,6 +51,23 @@ const HELP = () => {
   const jog = db("SELECT * FROM reminders WHERE kind = 'jog'")[0];
   check('R5 weekdays and the time can be changed and are saved', r.row.days === '1111100' && r.row.time === '19:05' && r.over <= 0 && jog.days === '12345' && jog.time === '19:05', { r, jog });
   await A.shot(path.join(OUT, 'set-390.png'));
+  const e0 = A.errs.length;
+  r = await A.ev(async () => {
+    const real = cloudApi, day = i => document.querySelectorAll('#set-b-remind .rm-row')[3].querySelectorAll('.rm-days button')[i], toast1 = () => document.querySelector('#toast-root').textContent; const a = __saved();
+    day(5).click(); await __t.sleep(30); const now = __saved(); await __t.sleep(900); const b = __saved(); day(5).click(); await __t.sleep(900);
+    cloudApi = async (m, u, x) => { if (m === 'POST') throw cloudErr('unavailable', $t('連不上雲端')); return real(m, u, x); };
+    day(6).click(); await __t.sleep(1200); const c = { saved: __saved(), days: __rm()[3].days, toast: toast1() }; await __rmSet(1, '關'); const d = { saved: __saved(), on: __rm()[1].on }; cloudApi = real; return { a, now, b, c, d };
+  });
+  check('R5e the card says "已儲存" once a change is kept (not while it is on its way); when it could not be kept it says why, drops that word and shows what was there before', r.a === '已儲存' && r.now === '' && r.b === '已儲存' && r.c.saved === '' && r.c.days === '1111100' && /連不上雲端，請再試一次/.test(r.c.toast) && r.d.saved === '' && r.d.on === '開', r);
+  r = await A.ev(async () => {
+    const real = cloudApi, was = rem; rem = remFresh(cloudMe()); let ok = false, n = 0; cloudApi = async (m, u, x) => { if (m === 'GET' && u === '/api/remind') { n++; await __t.sleep(150); if (!ok) throw cloudErr('unavailable', $t('連不上雲端')); } return real(m, u, x); };
+    const box = () => document.querySelector('#set-b-remind .rm'), grey = () => [...box().querySelectorAll('.seg button, .rm-days button')].every(b => b.disabled);
+    refresh(); await __t.sleep(60); await __t.sec('remind'); const a = { txt: __saved(), grey: grey() }; await __t.until(() => /讀不到/.test(box().textContent), 3000); const b = { row: box().firstElementChild.textContent, grey: grey(), saved: __saved(), over: __t.overflow() };
+    ok = true; [...box().querySelectorAll('button')].find(x => x.textContent === '再試一次').click(); await __t.until(() => rem.at, 3000); await __t.sleep(100); const c = { row: box().firstElementChild.textContent, grey: grey(), days: __rm()[3].days, n }; cloudApi = real; return { a, b, c, had: !!was.at };
+  });
+  check('R5f when the settings cannot be read, the card says so with the reason and a button to try again; that brings them back', r.a.txt === '連線中…' && r.a.grey && /讀不到提醒的設定/.test(r.b.row) && /連不上雲端/.test(r.b.row) && /再試一次/.test(r.b.row) && r.b.grey && r.b.saved === '' && r.b.over <= 0 && /這台裝置收通知/.test(r.c.row) && !r.c.grey && r.c.days === '1111100' && r.c.n === 2, r);
+  await A.ev(() => __t.sleep(100)); const mine = A.errs.splice(e0);   // 上面兩項故意弄出來的：兩次沒存到、一次讀不到，網頁會記在 console；別的錯誤照樣算在最後的 E
+  check('R5g those failures are also in the console, and nothing else is', mine.length === 3 && mine.every(e => /連不上雲端（unavailable）/.test(e)), mine);
   r = await A.ev(async () => { await __rmSet(2, '關'); await __rmSet(2, '開'); return S.plans.size; });
   check('R6 turning daily moves off and on again keeps the same plan', r === 1, r);
 

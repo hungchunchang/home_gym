@@ -93,7 +93,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await step(A, 'plans', 'T9 second part: "課表" in the side bar, dot 2 of 5', t => t.hit === '課表' && eq(t.dots, [5, 2]) && t.text === '練完一次，蛋就孵出來。先排一份課表：按「課表」。', 'tap', 'tour2-d03a-plans-nav-1728');
   await step(A, 'add', 'T10 on 課表: the hole is on "＋ 新增課表"', t => t.hit === '＋ 新增課表', 'tap', 'tour2-d03b-add-1728');
   await step(A, 'breath', 'T11 in the dialog the hole is on "呼吸 1 分鐘" (the dialog\'s first row, "先試一個動作")', t => t.hit === '呼吸 1 分鐘' && t.text === '先試最簡單的：呼吸 1 分鐘。', 'tap', 'tour2-d03c-breath-1728');
-  t = await step(A, 'start', 'T12 that really makes the plan and puts it on today: back on 訓練計劃 the hole is on "開始訓練"', t => t.hit === '開始訓練' && t.text === '排好了，就在今天。按「開始訓練」。' && eq(t.dots, [5, 3]), null, 'tour2-d04a-start-1728');
+  t = await step(A, 'start', 'T12 that really makes the plan and puts it on today: back on 訓練計劃 the hole is on "開始訓練"', t => t.hit === '開始訓練' && t.text === '排好了，就在今天。按「開始訓練」，要不要錄影等一下再選。' && eq(t.dots, [5, 3]), null, 'tour2-d04a-start-1728');
   r = await A.ev(() => { const tr = trainingOn(ymd()), p = tr && tr.plan, it = p && p.sessions[0].items[0]; return { title: p && p.title, n: [...S.plans.values()].length, it: it && [it.exerciseId, it.sets, it.durationSec, it.restSec], ex: (S.exercises.get('breathing') || {}).name, cues: (S.exercises.get('breathing') || {}).cues }; });
   check('T13 the plan is real: "呼吸 1 分鐘", one exercise 呼吸, 1 set of 60 seconds, scheduled today; it stays like any plan', r.title === '呼吸 1 分鐘' && r.n === 1 && eq(r.it, ['breathing', 1, 60, 0]) && r.ex === '呼吸' && r.cues.length === 2, r);
   await tap(A, t.tap);
