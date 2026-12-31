@@ -572,6 +572,14 @@ function forgeFlow(o) {
   svNo.push(await svreq(vC, 'GET', 'vO/voi2')); await vreq(vO, 'DELETE', 'voi2');
   check('SV2 no video document is "no such video"; the coach cannot put or delete it (the file stays); a personal access code gets nothing; a voice note is not given to the coach',
     svNo.every(x => x.status === 404) && (await vreq(vO, 'GET', 'v1')).b.equals(vid), svNo.map(x => x.status));
+  /* 以 R2 上實際有的檔案為準的清單 */
+  await vreq(vO, 'PUT', 'vid_nodoc', { body: Buffer.alloc(30, 2), headers: { ...VT, 'x-video-about': encodeURIComponent(JSON.stringify({ exerciseId: 'e9', logId: 'l9', junk: 'x' })) } }); await vreq(vO, 'PUT', 'voi_nodoc', { body: Buffer.alloc(30, 2), headers: VT });
+  await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ set: 'users/vO/videos/vlost', data: { id: 'vlost', d: JSON.stringify({ id: 'vlost', mime: 'video/mp4', cloud: true, thumb: 'data:x' }), _u: 1, _s: STAMP } }] } });
+  const svL = await Promise.all([vC, vO, vF, vX].map(c => svreq(c, 'GET', 'vO'))), L = JSON.parse(svL[0].b), svND = await Promise.all([vC, vF].map(c => svreq(c, 'GET', 'vO/vid_nodoc'))), svVoi = await svreq(vC, 'GET', 'vO/voi_nodoc');
+  check('SV4 the list is what is really in the bucket: a file without a document is listed (with what it was stored with) and can be got, a document without a file is under lost, no pictures, no voice notes; family and others get nothing',
+    svL[0].status === 200 && svL[1].status === 200 && svL[2].status === 404 && svL[3].status === 404 && L.videos.map(x => x.id).sort().join() === 'v1,vid_nodoc' && JSON.stringify(L.videos.find(x => x.id === 'vid_nodoc').about) === '{"exerciseId":"e9","logId":"l9"}'
+    && L.videos.find(x => x.id === 'v1').d.id === 'v1' && L.lost.length === 1 && L.lost[0].id === 'vlost' && !('thumb' in L.lost[0].d) && svND[0].status === 200 && svND[1].status === 404 && svVoi.status === 404, [svL.map(x => x.status), String(svL[0].b), svND.map(x => x.status), svVoi.status]);
+  await vreq(vO, 'DELETE', 'vid_nodoc'); await vreq(vO, 'DELETE', 'voi_nodoc'); await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/videos/vlost' }] } });
   vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: [] });
   const svOut = [(await svreq(vC, 'GET', 'vO/v1')).status, await vRead(vC, { list: 'users/vO/videos' }).then(x => x.code || x.status)];
   vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: ['vO'] });

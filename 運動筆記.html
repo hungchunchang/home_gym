@@ -11753,7 +11753,7 @@ const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
 /* 影片的檔案本體上傳到雲端的情形：left 還有幾段沒上傳（這台裝置上有的）、big 太大只留在這台裝置的、full 雲端的影片空間滿了 */
-const cloudVid = { busy: null, left: 0, big: 0, full: false, known: false, bad: new Map(), retryT: null };   // known：這個帳號的 left、big 算過了；bad：這次開著網頁時傳失敗過的（id → { n 幾次, at 什麼時候再試 }）
+const cloudVid = { busy: null, left: 0, big: 0, full: false, known: false, bad: new Map(), retryT: null, mineAt: 0, drop: new Set() };   // known：這個帳號的 left、big 算過了；bad：這次開著網頁時傳失敗過的（id → { n 幾次, at 什麼時候再試 }）
 /* state：off 沒有啟用／loading 連線中／fail 連不上／out 還沒登入／in 已登入。sync：這台裝置的紀錄要不要跟這個帳號同步 */
 const cloud = { state: CLOUD_OK ? 'loading' : 'off', fb: null, auth: null, db: null, user: null, fam: null, member: false, owner: false, sync: false, name: '',
   people: [], peopleAt: 0, rooms: [], invites: [], fams: [], famIn: [], famOut: [], famPair: new Set(), oldFam: null, sees: null, loaded: false, roomsErr: null, auto: null, cache: new Map(), dirty: new Map(), cursor: {}, pushT: null, saveT: null, busy: null, lastSync: null, err: null, profiled: false, seen: null, tries: 0, retryT: null, hello: null, host: null, down: false, links: null, linksAt: 0, peek: null, skip: false };
@@ -12048,7 +12048,7 @@ function cloudMark(st, k, v, del) {
   const key = CLOUD_STORES.includes(st) || st === 'videos' ? st + '/' + (v && v.id != null ? v.id : k) : st === 'kv' && k === 'schedule' ? 'kv/schedule' : st === 'kv' && CLOUD_OWN_KV.includes(k) ? 'own/' + k : null;
   if (!key) return;
   if (key === 'own/settings') { const t = JSON.stringify(syncSettings(v)); if (t === cloudSetSeen) return; cloudSetSeen = t; }   // 只改了只留在這台裝置的那幾項（給 AI 的需求、鏡頭、上次備份…）：不用傳
-  cloud.dirty.set(key, del ? { u: Date.now(), del: true } : { u: Date.now() });
+  cloud.dirty.set(key, del ? { u: Date.now(), del: true } : { u: Date.now() }); if (del && st === 'videos') cloudVid.drop.add(k);
   clearTimeout(cloud.saveT); cloud.saveT = setTimeout(cloudSaveState, 300);
   cloudSoon(key.startsWith('logs/') && document.body.classList.contains('in-train') ? 1000 : 2000);   // 訓練中：快一點傳上去，教練即時看的畫面跟得上
 }
@@ -12189,7 +12189,7 @@ async function cloudAuth(u) {
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
     sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map(), cnotes: new Map(), cnotesU: 0, planPeek: new Map() });
-  cloud.cache.clear(); cloud.live = null; statsState.who = null;
+  cloud.cache.clear(); cloud.live = null; statsState.who = null; cloudVid.mineAt = 0; cloudVid.drop.clear();
   if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
   if (cloud.auto === u.uid) {
@@ -12581,7 +12581,7 @@ async function cloudSyncRun() {
     cloud.lastSync = nowISO(); cloud.err = null; cloud.tries = 0;
     if (changed) folderSoon();
     if ((changed || wrote.profile) && cloudCanPaint() && (changed || (SOCIAL_RE.test(location.hash) || /^#\/rooms\//.test(location.hash)))) refresh();
-    cloudVideos();   // 影片的檔案本體在背景一段一段傳，不擋同步
+    if (training) cloudVideos(); else cloudMine().catch(e => console.error(e)).then(cloudVideos);   // 影片的檔案本體在背景一段一段傳，不擋同步；先跟雲端實際有的對一次
   } catch (e) { console.error(e); cloud.err = e; cloudRetry(() => { cloudSync().catch(() => {}); }); }
   cloudSyncText();
   if (cloud.dirty.size && !cloud.err) cloudSoon();
@@ -12590,7 +12590,7 @@ async function cloudPull() {
   const { collection, query, where, getDocs, Timestamp } = cloud.fb, uid = cloud.user.uid;
   const since = name => { const c = cloud.cursor[name]; return new Timestamp(c ? c[0] : 0, c ? c[1] : 0); };
   const bump = (name, ts) => { const c = cloud.cursor[name]; if (ts && (!c || ts.seconds > c[0] || (ts.seconds === c[0] && ts.nanoseconds > c[1]))) cloud.cursor[name] = [ts.seconds, ts.nanoseconds]; };
-  const fetchNew = async name => (await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, name), where('_s', '>', since(name)))))).docs.map(d => d.data());
+  const fetchNew = async name => (await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, name), where('_s', '>', since(name)))), name === 'videos' ? 90000 : 20000)).docs.map(d => d.data());
   let changed = false;
   const names = [...CLOUD_STORES, 'kv', 'videos', 'own'], got = await Promise.all([...names, 'gone', 'owngone'].map(fetchNew));
   for (let i = 0; i < names.length; i++) {
@@ -12658,7 +12658,7 @@ async function cloudPull() {
 }
 async function cloudPush() {
   const { doc, writeBatch, serverTimestamp } = cloud.fb, uid = cloud.user.uid;
-  let n = 0, logs = false;
+  let n = 0, logs = false, bad = null;
   for (const [key, m] of [...cloud.dirty]) {
     const i = key.indexOf('/'), st = key.slice(0, i), id = key.slice(i + 1), docId = cloudDocId(id), own = st === 'own' || st === 'videos', kv = st === 'kv' || st === 'own';
     const ref = doc(cloud.db, 'users', uid, st, docId), gone = doc(cloud.db, 'users', uid, own ? 'owngone' : 'gone', st + '_' + docId), b = writeBatch(cloud.db);
@@ -12679,12 +12679,13 @@ async function cloudPush() {
       b.delete(ref); b.set(gone, { st, id, _u: m.u, _s: serverTimestamp() });
     }
     else { b.set(ref, { id, d: JSON.stringify(rec), _u: m.u, _s: serverTimestamp(), ...(nophoto ? { nophoto: true } : {}) }); if (!kv) b.delete(gone); }
-    await cloudWait(b.commit());
+    try { await cloudWait(b.commit()); } catch (e) { if (!e || !['invalid-argument', 'permission-denied', 'too-large'].includes(e.code)) throw e; console.error(key, e); bad = bad || e; continue; }   // 這一筆伺服器不收：後面的照樣傳，不要全部卡住
     if (cloud.dirty.get(key) === m) cloud.dirty.delete(key);
     if (st === 'logs' || st === 'activities') logs = true;
     n++;
   }
   if (n) await cloudSaveState();
+  if (bad) throw bad;
   if (cloud.actsIn) { logs = true; cloud.actsIn = false; }
   return { n, profile: logs || !cloud.profiled ? await cloudProfile() : false };
 }
@@ -12718,7 +12719,7 @@ async function cloudVideosRun() {
     const blob = await videoBlob(v.id).catch(() => null);
     if (!blob || !same() || !S.videos.has(v.id)) continue;
     let res;
-    try { res = await fetch(vidApi(v.id), { method: 'PUT', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': v.mime || blob.type || 'video/mp4' }, body: blob }); }
+    try { res = await fetch(vidApi(v.id), { method: 'PUT', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': v.mime || blob.type || 'video/mp4', 'x-video-about': encodeURIComponent(JSON.stringify({ exerciseId: v.exerciseId, logId: v.logId, recordedAt: v.recordedAt, kind: v.kind, date: v.date, durationSec: v.durationSec, source: v.source })) }, body: blob }); }
     catch (e) { console.warn('影片沒有傳上去', v.id, e); if (!same()) return; if (fail(v)) break; continue; }   // 連不上，或這一段的檔案讀不出來
     if (!same()) return;
     if (res.status === 401) { cloudAsk(); break; }
@@ -12786,7 +12787,7 @@ async function cloudPerson(uid) {
     const cn = await cloudWait(getDocs(query(collection(cloud.db, 'users', uid, 'cnotes'), where('from', '==', cloud.user.uid))));   // 我寫給他的筆記（D50）
     for (const d of cn.docs) { const n = cnOf(d.id, d.data(), uid); if (n) out.cnotes.set(n.id, n); }
   } catch (e) { console.error(e); }
-  if (coachRoomOf(uid)) try { out.videos = await stuVideos(uid); } catch (e) { console.error(e); out.at = 0; }   // 他自己錄的影片（教練看得到，D50）。沒讀到（videos 是 null）不等於沒有影片：下次再讀
+  if (coachRoomOf(uid)) try { out.videos = await stuVideos(uid); vidLink(out.logs, out.videos); } catch (e) { console.error(e); out.at = 0; out.vidErr = (e && e.message) || String(e); }   // 他自己錄的影片（教練看得到，D50）。沒讀到（videos 是 null）不等於沒有影片：下次再讀
   cloud.cache.set(uid, out);
   return out;
 }
@@ -12795,7 +12796,7 @@ async function openPerson(uid) {
   if (cloud.state !== 'in' || !cloud.member) return;   // 還在連線
   if (uid === cloud.user.uid) statsState.who = null;
   else {
-    try { const p = await cloudPerson(uid); if (!p.videos && coachRoomOf(uid)) toast($t('讀不到影片清單'), 'err', 6000); } catch (e) { console.error(e); toast($t('讀不到這個人的紀錄'), 'err'); return; }
+    try { const p = await cloudPerson(uid); if (!p.videos && coachRoomOf(uid)) toast($t('讀不到影片清單') + (p.vidErr ? '（' + p.vidErr + '）' : ''), 'err', 6000); } catch (e) { console.error(e); toast($t('讀不到這個人的紀錄'), 'err'); return; }
     statsState.who = uid;
   }
   Object.assign(statsState, { sub: null, week: null, month: null, year: null, ym: null, exId: null, detail: false, list: false, pick: 0, day: null });
@@ -12974,14 +12975,73 @@ function openStuVideo(stu, v) {
   wholeInto(video, svApi(stu, v.id), stage, true);
 }
 /* 學生自己錄的影片的資料（教練才讀得到）：Map(id → 影片的資料)。只留已經傳上雲端的（cloud: true）；聲音筆記不給教練（/api/sv 也不給） */
-async function stuVideos(stu, ms = 20000) {
-  const { collection, getDocs } = cloud.fb, out = new Map(), lost = [];
+async function stuVideos(stu, ms = 30000) {
+  const out = new Map(); out.at = Date.now();
   out.wait = new Set();   // 錄了、還沒傳上雲端的（還在他的裝置上）：教練拿不到，只知道有
-  const snap = await cloudWait(getDocs(collection(cloud.db, 'users', stu, 'videos')), ms);
-  for (const d of snap.docs) { try { const r = JSON.parse(d.data().d); if (r && r.id != null && !isVoice(r)) { if (r.cloud) out.set(r.id, r); else { out.wait.add(r.id); lost.push(r); } } } catch (e) { /* 壞掉的那一筆跳過 */ } }
-  /* 檔案其實已經在雲端、只是「傳好了」還沒記上去（剛傳完他就把網頁關掉）：問一下檔案在不在，在的話照樣放得出來 */
-  await Promise.all(lost.map(async r => { try { const res = await cloudWait(fetch(svApi(stu, r.id), { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' }), 8000); if (res.ok) { out.set(r.id, r); out.wait.delete(r.id); } } catch (e) { /* 連不上：當成還沒傳 */ } }));
+  out.gone = new Set();   // 記著「傳好了」、雲端卻沒有檔案的
+  const j = await cloudWait(cloudApi('GET', '/api/sv/' + encodeURIComponent(stu)), ms);   // 以雲端實際有的檔案為準（server/lib/videos.mjs）；縮圖另外拿（stuThumbs）
+  for (const x of j.videos || []) {
+    const v = x.d ? { ...x.d, cloud: true } : { exerciseId: null, logId: null, durationSec: null, thumb: null, ...(x.about || {}), id: x.id, mime: x.type, size: x.size, cloud: true, bare: true };   // bare：檔案在，資料那一份不見了
+    if (!v.recordedAt) v.recordedAt = new Date(vidTime(v.id) || x.at).toISOString();
+    if (!isVoice(v)) out.set(v.id, v);
+  }
+  for (const x of j.lost || []) if (!isVoice(x.d)) (x.d.cloud ? out.gone : out.wait).add(x.id);
   return out;
+}
+/* 影片的代號前面是錄好的時間（uid('vid')） */
+function vidTime(id) { const m = /^vid_([0-9a-z]{8})/.exec(id), t = m ? parseInt(m[1], 36) : 0; return t > 1.6e12 && t < Date.now() + 864e5 ? t : 0; }
+/* 紀錄上沒記到的影片接回那一次的那一組：資料裡有 logId 的照它；資料不見了的（bare）照錄好的時間（一組做完就錄好）。
+   自己從動作頁上傳的（沒有 logId）、心得、當日影片不接。回傳接上的 [{ v, log, it }] */
+function vidLink(logs, vids) {
+  const used = new Set(), out = []; for (const l of logs.values()) for (const it of l.items) for (const id of reelIds(it)) used.add(id);
+  const ms = t => new Date(t || 0).getTime() || 0;
+  for (const v of vids.values()) {
+    if (used.has(v.id) || isVoice(v) || isRefl(v) || isReel(v) || (!v.logId && !v.bare)) continue;
+    const t = ms(v.recordedAt), log = (v.logId && logs.get(v.logId)) || (v.bare ? [...logs.values()].find(l => !l.backfilled && ms(l.startedAt) && t >= ms(l.startedAt) && t <= (ms(l.endedAt) || ms(l.startedAt) + 108e5) + 6e5) : null);
+    if (!log || log.status === 'active') continue;
+    let best = null;   // 這一段錄好之前最後做完的那一組
+    for (const it of log.items) if (!v.exerciseId || it.exerciseId === v.exerciseId) it.sets.forEach(s => { const e = ms(s.endedAt); if (e && e <= t + 3000 && (!best || e > best.e)) best = { it, s, e }; });
+    const it = best ? best.it : v.exerciseId ? log.items.find(x => x.exerciseId === v.exerciseId && x.sets.length) : null;
+    if (!it) continue;
+    (it.videoIds = it.videoIds || []).push(v.id); if (best && !best.s.videoId) best.s.videoId = v.id;
+    if (!v.exerciseId) v.exerciseId = it.exerciseId;
+    if (!v.logId) v.logId = log.id;
+    out.push({ v, log, it });
+  }
+  return out;
+}
+/* 要看到的那幾段才拿縮圖（一張幾十 KB）。有拿到新的回傳 true */
+async function stuThumbs(stu, vids, ids) {
+  const want = [...new Set(ids)].map(id => vids.get(id)).filter(v => v && !v.thumb && !v.bare && !v.asked); let got = false;
+  for (const v of want) v.asked = true;
+  for (let i = 0; i < want.length; i += 6) {
+    const part = want.slice(i, i + 6);
+    try {
+      const j = await cloudWait(cloudApi('POST', '/api/read', { ops: part.map(v => ({ get: `users/${stu}/videos/${cloudDocId(v.id)}` })) }));
+      part.forEach((v, k) => { const x = (j.results || [])[k]; try { v.thumb = JSON.parse(x.data.d).thumb || null; if (v.thumb) got = true; } catch (e) { /* 這一份沒有縮圖 */ } });
+    } catch (e) { console.warn(e); for (const v of part) v.asked = false; }   // 沒拿到：照樣放得出來，下次再拿
+  }
+  return got;
+}
+/* 自己的：這台裝置上的影片資料跟雲端實際有的檔案對一次（打開網頁後第一次同步，和做當日影片之前）。
+   檔案在、資料不見的補回來並接回那一組；其實已經傳好的記上去；記著傳好了、雲端卻沒有的，這台還有就再傳一次 */
+async function cloudMine(force = false) {
+  if (cloud.state !== 'in' || !cloud.sync || dbAcct.moving || (!force && cloudVid.mineAt)) return;
+  const me = cloud.user.uid, same = () => cloud.state === 'in' && !!cloud.user && cloud.user.uid === me && cloud.sync && !dbAcct.moving;
+  const vs = await stuVideos(me); if (!same()) return;
+  cloudVid.mineAt = Date.now(); let n = 0;
+  const skip = id => cloud.dirty.has('videos/' + id) || cloudVid.drop.has(id);   // 正要刪、剛刪掉、正要傳的不動
+  const add = [...vs.values()].filter(v => !v.bare && !S.videos.has(v.id) && !skip(v.id));
+  await stuThumbs(me, vs, add.map(v => v.id));
+  for (const v of add) { if (!same()) return; if (S.videos.has(v.id) || skip(v.id)) continue; delete v.asked; await rawPut('videos', v); S.videos.set(v.id, v); n++; }
+  for (const v of vs.values()) { const cur = S.videos.get(v.id); if (cur && !cur.cloud && !skip(v.id)) { cur.cloud = true; delete cur.tooBig; await persist('videos', cur); n++; } }
+  for (const id of vs.gone) { const cur = S.videos.get(id); if (cur && cur.cloud && !skip(id) && await DB.has('blobs', id).catch(() => false)) { if (!same()) return; cur.cloud = false; await persist('videos', cur); n++; } }
+  if (!same()) return;
+  const pool = new Map([...S.videos].filter(([, v]) => v.cloud)); for (const v of vs.values()) if (v.bare && !S.videos.has(v.id) && !skip(v.id) && Date.now() - new Date(v.recordedAt) > 36e5) pool.set(v.id, v);   // 剛錄好的先等別台裝置把資料傳上來
+  const hit = vidLink(S.logs, pool);
+  for (const { v } of hit) if (v.bare) { delete v.bare; S.videos.set(v.id, v); await persist('videos', v); }
+  for (const l of new Set(hit.map(x => x.log))) await persist('logs', l);
+  if ((n || hit.length) && cloudCanPaint()) refresh();
 }
 /* 縮圖縮小一點（放在文件裡，直式的也是整張） */
 function cvThumb(src) {
@@ -14003,13 +14063,14 @@ const reelMiss = (src, it) => reelIds(it).some(id => !src.videos.has(id) && !(sr
 /* 做之前先確定影片清單是齊的：缺了就重讀一次（學生的）或先同步（自己的）。讀不到就丟出錯誤，不能當成沒有錄 */
 function reelStale(date, who) {
   const src = reelSrc(who), its = reelLogs(src, date).flatMap(l => l.items);
-  if (!who) return cloud.state === 'in' && !!cloud.sync && its.some(it => reelMiss(src, it));
+  if (!who) return cloud.state === 'in' && !!cloud.sync && (!cloudVid.mineAt || its.some(it => reelMiss(src, it)));
+  if (Date.now() - (src.videos.at || 0) > 60000) return true;   // 雲端現在有什麼：問一次，很快
   return its.some(it => reelIds(it).some(id => !src.videos.has(id)));   // 還沒傳上來的也再問一次：可能剛剛傳好了
 }
 async function reelFresh(who) {
-  if (!who) { await cloudWait(cloudSync(), 20000).catch(e => console.warn(e)); return; }   // 同步順便傳影片會比較久：等 20 秒，還是缺的話那一列會寫
+  if (!who) { await cloudWait(cloudSync(), 20000).catch(e => console.warn(e)); await cloudMine(true); return; }   // 同步順便傳影片會比較久：等 20 秒，還是缺的話那一列會寫
   const vs = await stuVideos(who, 60000), p = cloud.cache.get(who);
-  if (p) p.videos = vs;
+  if (p) { p.videos = vs; vidLink(p.logs, vs); }
 }
 /* lite：只要知道有沒有（按鈕要不要出來），不算個人最佳 */
 function reelItems(date, who = null, lite = false) {
@@ -14289,6 +14350,7 @@ async function openDayReel(date, keep = null, who = null, was = null) {
       reelRun(date, items, who, was).catch(err => { console.error(err); reelFail(date, items, who, was, err); }).finally(() => { wholePin--; });
     })] });
   m.foot.classList.add('rl-foot'); eqFit(m.foot);
+  const vs = who && (cloud.cache.get(who) || {}).videos; if (vs) stuThumbs(who, vs, items.flatMap(x => x.vids.map(c => c.v.id))).then(ok => { if (ok && !closed) rows.forEach(r => r.still()); });
 }
 /* 排隊：一次兩個，輪到了回傳「好了」要叫的函式 */
 const reelLine2 = []; let reelBusy = 0;
@@ -14367,7 +14429,7 @@ function reelRow(x) {
     reelDrop(probe); probe = null; free();
   };
   paint();
-  return { el, drop: () => { token++; reelDrop(probe); probe = null; reelDrop(seen); seen = null; } };
+  return { el, still: () => { if (!seen) still(); }, drop: () => { token++; reelDrop(probe); probe = null; reelDrop(seen); seen = null; } };
 }
 /* ---------- 做影片中 → 做好了 ---------- */
 /* 沒做成功：寫原因，可以再試一次（回到挑片段的視窗，選好的都還在） */
@@ -23696,6 +23758,7 @@ function viewStats(root) {
       const byCoach = [...new Set(work.filter(l => l.coach).map(logCoachName))];   // 教練幫忙記的（D48）：標題下面那一行後面標出來
       setKids(head, big('', title, byCoach.length ? [sub, ' ', ...byCoach.map(n => h('span', { class: 'badge blue' }, $t('{name}記的', { name: n })))] : sub), coachLogRow(date, work),
         reelCards(date), ro ? null : reelLine(date));
+      if (ro && peek.videos) stuThumbs(statsState.who, peek.videos, work.flatMap(l => l.items.flatMap(reelIds))).then(ok => { if (ok && head.isConnected) stay(fill); });
       /* 球：先是課表裡做過的動作，後面接這一天的其他運動（藍色、各有各的圖示）。st.pick 是第幾顆 */
       const n0 = did.length, at = Math.min(Math.max(0, st.pick || 0), n0 + acts.length - 1), sel = at < n0 ? did[at] || null : null, selAct = at >= n0 ? acts[at - n0] || null : null;
       const ball = (n, cls, extra, dot, name, line) => h('button', { class: 'rdone-it' + cls + (n === at ? ' sel' : ''), type: 'button', 'aria-pressed': String(n === at), ...extra,

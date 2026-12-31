@@ -35,7 +35,7 @@ const HELP = () => {
 (async () => {
   const be = await backend(PORT);
   const net = { bad: 0 };   // bad：接下來幾次拿 rcv2 的檔案回 503
-  const hook = async (req, body) => { if (net.put && req.method === 'PUT' && req.url.startsWith('/api/coachv/')) return { status: 507, body: {} }; if (net.list > 0 && /\/videos\b/.test(String(body || '')) && req.url.startsWith('/api/read')) { net.list--; return { status: 503, body: {} }; } if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
+  const hook = async (req, body) => { if (net.put && req.method === 'PUT' && req.url.startsWith('/api/coachv/')) return { status: 507, body: {} }; if (net.list > 0 && /^\/api\/sv\/[^/]+$/.test(req.url)) { net.list--; return { status: 503, body: {} }; } if (req.method !== 'GET' || !req.url.startsWith('/api/sv/')) return null; await new Promise(r => setTimeout(r, 400)); return net.bad > 0 && req.url.endsWith('rcv2') ? (net.bad--, { status: 503, body: {} }) : null; };
   const srv = [await front(SITE, be.url, hook), await front(SITE, be.url), await front(SITE, be.url)];
   const C = await open(srv[0].url + '/', 'rcC', { plans: 0, w: 1280, h: 900 });   // 王教練
   const S = await open(srv[1].url + '/', 'rcS', { plans: 0, w: 390, h: 844 });   // 學生阿寶
@@ -145,6 +145,26 @@ const HELP = () => {
   r = await rowsOf();
   check('W13 recorded but the files are gone: the row says so and is left out', r.length === 3 && r.filter(x => x.note === '有錄影，但找不到影片檔' && !x.on).length === 2 && r.some(x => !x.note), r);
   await shut();
+  /* 以雲端實際有的檔案為準（12-31：雲端有檔案、網頁卻說找不到）：資料那一份不見、紀錄上也沒記到代號，照樣接回那一組 */
+  const t0 = Date.now() - 50 * 36e5, bareId = 'vid_' + (t0 + 65e3).toString(36) + 'abcdef';
+  r = await S.ev(async (t0, id) => { const iso = t => new Date(t).toISOString(), f = await __mkfile(5, 90), l0 = S.logs.get('rc-log1'), date = ymd(new Date(t0));
+    const log = JSON.parse(JSON.stringify(l0)); Object.assign(log, { id: 'rc-log2', date, startedAt: iso(t0), endedAt: iso(t0 + 3e5), backfilled: false }); log.items = log.items.slice(0, 2);
+    log.items.forEach((it, i) => { it.videoIds = []; it.sets = it.sets.slice(0, 2).map((s, k) => { const { videoId, ...x } = s; return { ...x, startedAt: iso(t0 + i * 12e4 + k * 6e4), endedAt: iso(t0 + i * 12e4 + k * 6e4 + 6e4) }; }); });
+    S.logs.set(log.id, log); await persist('logs', log); await __sync();
+    const put = await fetch(vidApi(id), { method: 'PUT', headers: { 'content-type': f.type }, body: f }), voi = await fetch(vidApi('voi_x1'), { method: 'PUT', headers: { 'content-type': 'audio/webm' }, body: f }); return { ok: put.ok && voi.ok, date, has: S.videos.has(id) }; }, t0, bareId);
+  const D2 = r.date;
+  r = await C.ev(async (u, d, id) => { cloud.cache.delete(u); await openPerson(u); await __day(u, d); const p = cloud.cache.get(u), it = p.logs.get('rc-log2').items[0];
+    const voi = (await fetch(svApi(u, 'voi_x1'))).status; await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    return { sets: it.sets.map(s => s.videoId || null), voi, inList: p.videos.has('voi_x1'), rows: [...__t.modal().querySelectorAll('.rl-row:not(.pic)')].map(x => x.querySelector('.rl-sets').textContent) }; }, uidS, D2, bareId);
+  check('W22 the file is in the cloud but its details and the link are gone: the coach still gets it, on the set it was recorded after; voice notes stay private', r.sets[0] === bareId && r.voi === 404 && !r.inList && r.rows.length === 1 && /第 1 組/.test(r.rows[0]), r);
+  await shut();
+  r = await S.ev(async id => { await cloudMine(true); await __sync(); const v = S.videos.get(id), l = S.logs.get('rc-log2'); return { ex: v && v.exerciseId, log: v && v.logId, set: l.items[0].sets[0].videoId }; }, bareId);
+  const healed = (await be.admin(`users/${uidS}/videos`)).some(d => d.id === bareId);
+  check('W23 the student\'s own app puts the missing details and link back', r.ex === 'rc-press' && r.log === 'rc-log2' && r.set === bareId && healed, [r, healed]);
+  r = await C.ev(async u => { const j = await (await fetch('/api/sv/' + u)).json(); return { n: j.videos.length, thumb: JSON.stringify(j).includes('thumb":"data') }; }, uidS);
+  const fam = await F.ev(async u => (await fetch('/api/sv/' + u)).status, uidS);
+  check('W24 the list has no pictures in it; family gets none of it', r.n >= 3 && !r.thumb && fam === 404, [r, fam]);
+  await C.ev(async (u, d) => { await __day(u, d); }, uidS, DAY);
   /* 每一步都可能失敗：都要寫出來、可以再試，不能少一段卻不說，也不能當成做好了 */
   await C.ev(() => { cloud.cache.get(statsState.who).videos = null; window.__pick = async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.click('做成阿寶的當日影片'); };
     window.__ready = () => __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 30000);
