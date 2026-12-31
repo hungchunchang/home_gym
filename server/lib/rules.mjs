@@ -103,6 +103,7 @@ export function docKind(path) {
   if (p.length === 4 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'coachv') return { kind: 'coachv', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'cnotes') return { kind: 'cnote', uid: p[1], id: p[3] };
+  if (p.length === 4 && p[0] === 'users' && p[2] === 'feed') return { kind: 'feed', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'watch') return { kind: 'watch', uid: p[1], id: p[3] };
   if (p.length === 4 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1], id: p[3] };
   if (p.length === 2 && p[0] === 'faminv') return { kind: 'faminv', id: p[1] };
@@ -117,6 +118,7 @@ export function collKind(path) {
   if (p.length === 3 && p[0] === 'users' && p[2] === 'inbox') return { kind: 'inbox', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'coachv') return { kind: 'coachv', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'cnotes') return { kind: 'cnote', uid: p[1] };
+  if (p.length === 3 && p[0] === 'users' && p[2] === 'feed') return { kind: 'feed', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'watch') return { kind: 'watch', uid: p[1] };
   if (p.length === 3 && p[0] === 'users' && p[2] === 'fam') return { kind: 'fam', uid: p[1] };
   if (p.length === 1 && p[0] === 'faminv') return { kind: 'faminv' };
@@ -183,6 +185,23 @@ function cnoteD(s) {
   if (has(d, 'logId') && (typeof d.logId !== 'string' || !sizeIn(d.logId, 1, 120))) return false;
   if (has(d, 'set') && !num(d.set, 1, 99, true)) return false;
   return !has(d, 'editedAt') || (typeof d.editedAt === 'string' && ISO.test(d.editedAt));
+}
+/**
+ * 動態貼文的加油和留言：users/{貼文的主人}/feed/{id} = { kind, from, fromName, on, at, text?, _s }。
+ *   on：哪一則貼文，'logs/{訓練紀錄的 id}' 或 'activities/{活動的 id}'；at：什麼時候（ISO）
+ *   kind 'cheer'（加油）：沒有 text，文件代號一定是 c_{誰}_{on 換掉斜線和點}，一個人對一則貼文只有一個
+ *   kind 'say'（留言）：text 1 到 SAY_MAX 個字
+ * 看得到主人紀錄的人（家人、教練、互相看得到的同學）和主人自己都讀得到、寫得進；不能改；寫的人和主人刪得掉
+ */
+export const SAY_MAX = 500;
+const FEED_KEYS = ['kind', 'from', 'fromName', 'on', 'at', '_s'];
+const FEED_ON = /^(?:logs|activities)\/[^\u0000-\u001f]{1,120}$/;
+export const cheerId = (from, on) => `c_${from}_${encodeURIComponent(on).replace(/\./g, '%2E')}`;
+function feedShape(k, neu) {
+  if (!hasAll(neu, FEED_KEYS) || typeof neu.on !== 'string' || !FEED_ON.test(neu.on) || typeof neu.at !== 'string' || !ISO.test(neu.at)) return false;
+  if (typeof neu.fromName !== 'string' || !sizeIn(neu.fromName, 0, 60)) return false;
+  if (neu.kind === 'cheer') return hasOnly(neu, FEED_KEYS) && k.id === cheerId(neu.from, neu.on);
+  return neu.kind === 'say' && okId(k.id) && !k.id.startsWith('c_') && hasOnly(neu, [...FEED_KEYS, 'text']) && typeof neu.text === 'string' && !!neu.text.trim() && sizeIn(neu.text, 1, SAY_MAX);
 }
 /** 教練正在即時看學生訓練（users/{學生}/watch/{教練}）：{ room, name, _s }。學生的訓練畫面照這個顯示「{教練}在看」 */
 const WATCH_KEYS = ['room', 'name', '_s'];
@@ -325,7 +344,7 @@ export function makeRules(user, lookup, now = Date.now()) {
     switch (k.kind) {
       case 'family': return signedIn && (family() === null || onList() || isOwner());
       case 'room': { if (!signedIn) return false; const r = doc(path); return r === null || roomVisible(r); }   // 還沒有這個教室：讓登入的人問得到「沒有」
-      case 'profile': case 'store': return canRead(k.uid);
+      case 'profile': case 'store': case 'feed': return canRead(k.uid);
       case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && iCoach(k.uid)));   // 只有本人；影片（和聲音）多給那個教室的教練看（家人、同學不行）
       case 'inbox': case 'coachv': case 'cnote': { if (!signedIn) return false; if (uid === k.uid) return true; const d = doc(path); return !!d && d.from === uid; }   // 教練傳的影片也一樣：只有學生本人和傳的教練（家人、同學都不行）
       case 'watch': return signedIn && (uid === k.uid || uid === k.id);   // 學生本人和那位教練
@@ -341,7 +360,7 @@ export function makeRules(user, lookup, now = Date.now()) {
     switch (k.kind) {
       // 教室要照三種身分各查一次：我教的、我加入的、邀請我的
       case 'rooms': return signedIn && (asks('coach', '==', uid) || asks('members', 'array-contains', uid) || asks('invited', 'array-contains', email));
-      case 'store': return canRead(k.uid);
+      case 'store': case 'feed': return canRead(k.uid);
       case 'own': return signedIn && (uid === k.uid || (k.coll === 'videos' && iCoach(k.uid)));
       // 指派的課表：本人可以整個列出來；放的人只能查自己放的（where from == 我）
       case 'inbox': case 'coachv': case 'cnote': return signedIn && (uid === k.uid || asks('from', '==', uid));
@@ -471,6 +490,10 @@ export function makeRules(user, lookup, now = Date.now()) {
         const r = doc(`rooms/${neu.room}`);
         return !!r && r.coach === uid && inList(r.members, k.uid);
       }
+      case 'feed':   // 加油、留言（看上面 feedShape）
+        if (!signedIn) return false;
+        if (op === 'delete') return uid === k.uid || (old !== null && old.from === uid);
+        return op === 'create' && neu.from === uid && isTime('_s') && feedShape(k, neu) && canRead(k.uid);
       case 'fam':
         if (!signedIn) return false;
         if (op === 'delete') return uid === k.uid || uid === k.id;   // 兩個人都可以拆掉任何一邊
@@ -489,7 +512,7 @@ export function makeRules(user, lookup, now = Date.now()) {
     switch (k.kind) {
       case 'family': return signedIn;
       case 'room': return signedIn;
-      case 'profile': case 'store': case 'own': case 'inbox': case 'coachv': case 'cnote': case 'fam': case 'watch': return signedIn && uid === k.uid;
+      case 'profile': case 'store': case 'own': case 'inbox': case 'coachv': case 'cnote': case 'feed': case 'fam': case 'watch': return signedIn && uid === k.uid;
       default: return false;
     }
   }

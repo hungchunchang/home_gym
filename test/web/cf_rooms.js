@@ -66,15 +66,15 @@ const HELP = () => {
   await A.ev(() => __signIn('a1', 'an@example.com', '小安'));
   const uidA = await A.ev(() => cloud.user.uid);
   a = await A.ev(() => __rooms());
-  check('R1a signed in with no classroom yet: says so (no family either), offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有家人|還沒有學生' && a.headBtn === '＋ 邀請家人|＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
+  check('R1a signed in with no classroom yet: says so, offers "open a classroom"; the "community" tab is there; no classroom and no family list were created on their own', a.status === '還沒有學生' && a.headBtn === '＋ 開一個教室' && a.famTab && a.rooms.length === 0 && (await admin('rooms')).length === 0 && (await admin('family/main')).length === 0, a);
 
   // ---------- R2 開教室、邀請 ----------
   let m = await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); const out = { title: md.querySelector('h2').textContent, text: md.querySelector('.modal-body').textContent, btns: [...md.querySelectorAll('.modal-foot button')].map(b => b.textContent).join('|'), open: md.querySelector('input[type=checkbox]').checked, fields: [...md.querySelectorAll('.field')].map(f => f.querySelector('label').textContent + ':' + f.querySelector('input').type + ':' + f.querySelector('input').placeholder).join('|') };
-    await __t.click('建立', md); out.toast = __t.lastToast(); out.still = !!__t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.quiet(); out.closed = !__t.modal(); out.toast2 = __t.lastToast(); return out; });
-  check('R2a "open a classroom" asks for a name, a student to invite (an email; it can stay empty) and whether students can see each other (off by default); an empty name is refused', m.title === '開一個教室' && m.fields === '名稱:text:|邀請學生:email:Google 帳號的 email' && /學生可以互相看進度/.test(m.text) && m.btns === '取消|建立' && m.open === false && m.toast === '請輸入教室名稱' && m.still && m.closed && m.toast2 === '已開了「週六班」', m);
+    await __t.click('建立', md); out.toast = __t.lastToast(); out.still = !!__t.modal(); md.querySelector('input.input').value = '週六班'; md.querySelector('input[type=checkbox]').click(); await __t.click('建立', md); await __t.quiet(); out.closed = !__t.modal(); out.toast2 = __t.lastToast(); return out; });
+  check('R2a "open a classroom" asks for a name, a student to invite (an email; it can stay empty) and whether students can see each other (on by default; this one is turned off); an empty name is refused', m.title === '開一個教室' && m.fields === '名稱:text:|邀請學生:email:Google 帳號的 email' && /學生可以互相看進度/.test(m.text) && m.btns === '取消|建立' && m.open === true && m.toast === '請輸入教室名稱' && m.still && m.closed && m.toast2 === '已開了「週六班」', m);
   a = await A.ev(() => __rooms());
   let docs = (await admin('rooms')).map(plain);
-  check('R2b the classroom shows up with me as coach, "no students yet", an invite box and settings; in the cloud it has no members; on the community page classrooms now come before family (I coach one)', a.order === 'rooms,fam' && a.rooms.length === 1 && a.rooms[0].name === '週六班' && a.rooms[0].badges === '我是教練|只有教練看得到進度' && a.rooms[0].btns === '設定' && a.rooms[0].note === '還沒有學生' && a.rooms[0].inv && docs.length === 1 && docs[0].coach === uidA && docs[0].coachName === '小安' && docs[0].open === false && docs[0].members.length === 0 && docs[0].invited.length === 0, { a, docs });
+  check('R2b the classroom shows up with me as coach, "no students yet", an invite box and settings; in the cloud it has no members; the tab has only classrooms', a.order === 'rooms' && a.rooms.length === 1 && a.rooms[0].name === '週六班' && a.rooms[0].badges === '我是教練|只有教練看得到進度' && a.rooms[0].btns === '設定' && a.rooms[0].note === '還沒有學生' && a.rooms[0].inv && docs.length === 1 && docs[0].coach === uidA && docs[0].coachName === '小安' && docs[0].open === false && docs[0].members.length === 0 && docs[0].invited.length === 0, { a, docs });
   let inv = await A.ev(async () => { const out = {}; await __invite('週六班', 'abc'); out.bad = __t.lastToast(); await __invite('週六班', 'an@example.com'); out.self = __t.lastToast(); await __invite('週六班', 'bao@example.com'); out.ok = __t.lastToast(); return out; });
   a = await A.ev(() => __rooms());
   check('R2c inviting: a bad email and my own are refused; a listed account is invited and shown as "not joined yet"', inv.bad === '請輸入完整的 email' && inv.self === '這是你自己的帳號' && inv.ok === '已邀請 bao@example.com' && a.rooms[0].chips.join() === 'bao@example.com・還沒加入', { inv, chips: a.rooms[0].chips });
@@ -93,7 +93,7 @@ const HELP = () => {
   await B.ev(async () => { await __t.click('加入'); await __t.quiet(); });
   b = await B.ev(() => __rooms());
   docs = (await admin('rooms')).map(plain);
-  check('R3b after "join" (a student, coaching none: family stays first) the invitation is gone, the classroom is listed with the coach\'s name and "only the coach sees progress", no cards; the cloud has me as a member and no longer invited', b.order === 'fam,rooms' && b.n === null && b.invites.length === 0 && b.rooms.length === 1 && b.rooms[0].badges === '教練：小安|只有教練看得到進度' && b.rooms[0].btns === '' && b.rooms[0].leave && b.rooms[0].cards.length === 0 && !b.rooms[0].inv && docs[0].members.join() === uidB && docs[0].invited.join() === 'chi@example.com', { b, docs });
+  check('R3b after "join" the invitation is gone, the classroom is listed with the coach\'s name and "only the coach sees progress", no cards; the cloud has me as a member and no longer invited', b.order === 'rooms' && b.n === null && b.invites.length === 0 && b.rooms.length === 1 && b.rooms[0].badges === '教練：小安|只有教練看得到進度' && b.rooms[0].btns === '' && b.rooms[0].leave && b.rooms[0].cards.length === 0 && !b.rooms[0].inv && docs[0].members.join() === uidB && docs[0].invited.join() === 'chi@example.com', { b, docs });
   await C.ev(() => __signIn('c1', 'chi@example.com', '小琪'));
   const uidC = await C.ev(() => cloud.user.uid);
   await C.ev(async () => { await __rooms(); await __t.click('加入'); await __t.quiet(); });
@@ -142,7 +142,7 @@ const HELP = () => {
   a = await A.ev(() => __rooms()); let c = await C.ev(() => __rooms());
   den = await C.ev(u => __denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), uidA);
   let sees2 = (await admin(`users/${uidA}/sees`)).map(d => d.id);
-  check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有家人|還沒有學生' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
+  check('R8a the coach removes a student (asked first): the student no longer has the classroom or any access, and the coach no longer lists or points at them', m.title === '把小琪移出「週六班」？' && m.closed && a.rooms[0].cards.join() === '小安（我）,阿寶+指派課表' && c.rooms.length === 0 && c.status === '還沒有學生' && den === 'permission-denied' && sees2.join() === uidB, { m, a: a.rooms[0], c, den, sees2 });
   m = await B.ev(async () => { await __rooms(); await __room('週六班'); await __t.click('退出教室'); const md = await __modal(); const out = { title: md.querySelector('h2').textContent }; await __t.click('退出', md); await __t.quiet(); return out; });
   b = await B.ev(() => __rooms()); a = await A.ev(() => __rooms());
   check('R8b a student leaves (asked first): gone on both sides', m.title === '退出「週六班」？' && b.rooms.length === 0 && a.rooms[0].cards.length === 1 && a.rooms[0].cards[0] === '小安（我）', { m, b, a: a.rooms[0] });
@@ -152,7 +152,7 @@ const HELP = () => {
   const b2 = await B.ev(() => __rooms()); docs = (await admin('rooms')).map(plain);
   check('R8c declining an invitation removes it', b.invites.length === 1 && b2.invites.length === 0 && b2.n === null && docs[0].invited.length === 0, { b2, docs });
   // 學生自己也可以開教室，也可以邀請任何 Google 帳號（家人名單不再擋人）
-  m = await B.ev(async () => { await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '阿寶的班'; md.querySelector('input[type=checkbox]').click(); await __t.click('建立', md); await __t.quiet(); await __rooms(); await __invite('阿寶的班', 'nobody@example.com'); const t1 = __t.lastToast(); await __invite('阿寶的班', 'an@example.com'); return { t1, t2: __t.lastToast() }; });
+  m = await B.ev(async () => { await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '阿寶的班'; await __t.click('建立', md); await __t.quiet(); await __rooms(); await __invite('阿寶的班', 'nobody@example.com'); const t1 = __t.lastToast(); await __invite('阿寶的班', 'an@example.com'); return { t1, t2: __t.lastToast() }; });
   a = await A.ev(() => __rooms());
   check('R8d anyone can open a classroom of their own (one person can coach several and be a student elsewhere) and invite any Google account, on the family list or not', m.t1 === '已邀請 nobody@example.com' && m.t2 === '已邀請 an@example.com' && a.invites.length === 1 && /阿寶的班/.test(a.invites[0]) && a.n === '1', { m, a });
   await A.ev(async () => { await __t.click('加入'); await __t.quiet(); await __t.click('＋ 開一個教室'); const md = await __modal(); md.querySelector('input.input').value = '平日班'; await __t.click('建立', md); await __t.quiet(); });
@@ -181,7 +181,7 @@ const HELP = () => {
   check('R9b this happens once: after the invitations are taken back they are not sent again', await sent() === '');
 
   // ---------- R10 舊的家人名單不再擋人：把阿寶從名單拿掉，教室照舊 ----------
-  await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; md.querySelector('input[type=checkbox]').click(); await __t.click('建立', md); await __t.quiet(); await __rooms(); await __invite('週六班', 'bao@example.com'); });
+  await A.ev(async () => { await __t.go('#/rooms'); await __t.click('＋ 開一個教室'); const md = __t.modal(); md.querySelector('input.input').value = '週六班'; await __t.click('建立', md); await __t.quiet(); await __rooms(); await __invite('週六班', 'bao@example.com'); });
   await B.ev(async () => { await __rooms(); await __t.click('加入'); await __t.quiet(); });
   await asA.commit([{ set: 'family/main', data: { owner: uidA, emails: ['an@example.com', 'chi@example.com'] } }]);
   den = await B.ev(u => Promise.all([__denied((fb, db) => fb.getDoc(fb.doc(db, 'users', u))), __denied((fb, db) => fb.getDocs(fb.query(fb.collection(db, 'rooms'), fb.where('members', 'array-contains', cloud.user.uid))))]), uidA);

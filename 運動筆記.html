@@ -2530,6 +2530,39 @@ body.in-game { overflow: hidden; }
 .soc-act { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
 .soc-act .btn { width: 100%; } .soc-act:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .soc-act:has(> :nth-child(3)) .btn { padding-left: .3rem; padding-right: .3rem; }   /* 家人卡片三顆（看紀錄、一起練、移除）排一排 */
 .soc-share { margin-top: 1rem; }
+/* 社群的三格和動態貼文 */
+.seg.soc-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 27rem); margin: 0 0 1rem; border: 0; background: #fbe6c6; padding: .25rem; gap: .25rem; border-radius: .95rem; }
+.seg.soc-tabs button { background: none; border-radius: .75rem; min-height: 2.6rem; padding: .3rem .4rem; color: var(--ink); } .seg.soc-tabs button.on { background: var(--ink); color: #fff; }
+.soc-tabs + .soc-sec { margin-top: 0; }
+.fd, .fd-col { display: grid; gap: 1rem; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.fd-col > .card { margin: 0; }
+.fd-face { display: block; flex: none; width: 2.7rem; height: 2.7rem; border-radius: 50%; overflow: hidden; background: #f9d9a8; } .fd-face svg { display: block; width: 100%; height: 100%; } .fd-face.sm { width: 1.8rem; height: 1.8rem; }
+.fd-people { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; padding: .2rem 0; }
+.fd-people button { flex: 0 0 4.3rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .25rem; border: 0; background: none; font: inherit; color: inherit; padding: .2rem 0; border-radius: .8rem; cursor: pointer; }
+.fd-people .fd-face { width: 3.1rem; height: 3.1rem; border: 3px solid var(--page); outline: 3px solid var(--line); margin: 3px; } .fd-people .lit .fd-face { outline-color: #e0a63f; } .fd-people .on { background: #fbe6c6; }
+.fd-pn { max-width: 100%; font-size: .85rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fd-wk { display: none; }
+.card.fd-post { padding: 0; overflow: hidden; scroll-margin-top: 4.2rem; }
+.fd-top { display: flex; align-items: center; gap: .7rem; padding: .9rem 1rem .5rem; } .fd-top .small { line-height: 1.3; } .fd-top .grow { min-width: 0; } .fd-top .badge { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fd-who { font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+.fd-title { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.35; } .fd-title button { display: block; width: 100%; padding: 0 1rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .fd-title button:hover { text-decoration: underline; }
+.fd-note { margin: .15rem 0 0; padding: 0 1rem; white-space: pre-line; overflow-wrap: anywhere; }
+.fd-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; padding: .55rem 1rem .8rem; } .fd-stats span { display: block; font-size: .8rem; color: var(--ink-2); line-height: 1.3; } .fd-stats span::first-letter { text-transform: uppercase; } .fd-stats b { font-size: 1.3rem; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; } .fd-stats small { font-size: .8rem; font-weight: 600; margin: 0 .2rem; }
+.fd-scene { height: 12.2rem; overflow: hidden; } .hroom.fd-scene.night { background: linear-gradient(#2b3566 74.78%, #222b57 74.78%); } .fd-scene > svg { display: block; width: 100%; height: 100%; overflow: visible; } .fd-out { background: #a9d6f5; }
+.fd-best { display: inline-flex; align-items: center; gap: .35rem; max-width: calc(100% - 2rem); margin: .8rem 1rem 0; padding: .3rem .7rem; border-radius: 1rem; background: #ffd98a; color: #33241c; font-weight: 700; font-size: .88rem; } .fd-best .ic { flex: none; }
+.fd-list { list-style: none; margin: 0; padding: .5rem 1rem .2rem; } .fd-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; } .fd-list span { min-width: 0; overflow-wrap: anywhere; } .fd-list b { font-weight: 600; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.fd .linklike { border: 0; background: none; padding: .2rem 0; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; justify-self: start; }
+.fd-acts { display: grid; grid-template-columns: 1fr 1fr; margin: .4rem 1rem 0; border-top: 1px solid var(--line); } .fd-scene + .fd-foot > .fd-acts { margin-top: 0; border-top: 0; }
+.fd-acts button { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.9rem; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; } .fd-acts button.on { color: var(--primary); }
+.fd-says { display: grid; gap: .5rem; padding: .7rem 1rem .9rem; border-top: 1px solid var(--line); } .fd-say { display: flex; gap: .55rem; } .fd-say p { flex: 1; min-width: 0; margin: 0; line-height: 1.45; padding-top: .1rem; overflow-wrap: anywhere; }
+.fd-x { flex: none; align-self: flex-start; display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.fd-write { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
+.card.fd-bad { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .fd-bad small { display: block; } .fd-more { display: grid; justify-content: center; }
+@media (min-width: 900px) {
+  .fd:has(> .fd-people) { grid-template-columns: minmax(0, 36rem) minmax(13rem, 20rem); gap: 1.6rem; align-items: start; } .fd:not(:has(> .fd-people)) > .fd-col { max-width: 36rem; }
+  .fd-people + .fd-col { order: -1; } .fd-scene { height: 15rem; }
+  .fd-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: .4rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: visible; }
+  .fd-people button { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; justify-items: start; padding: .5rem .6rem; } .fd-people .fd-face { width: 2.3rem; height: 2.3rem; } .fd-pn { font-size: 1rem; }
+  .fd-wk { display: flex; gap: .2rem; } .fd-wk i { width: .72rem; height: .85rem; border-radius: .3rem .3rem .15rem .15rem; background: var(--cell-empty); } .fd-wk i.on { background: #ffd98a; box-shadow: inset 0 0 0 1.5px #e0a63f; }
+}
 .soc-share h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
 .soc-share.in-set { margin-top: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
 .soc-share .check { justify-content: flex-start; gap: .8rem; flex-wrap: nowrap; padding: .65rem 0; cursor: pointer; }
@@ -4279,13 +4312,38 @@ en: {
 "這個邀請連結已經用過或過期了": "This invitation link has been used or has expired",
 "這是你自己的邀請連結": "This is your own invitation link",
 "你們已經是家人了": "You're already family",
+"{names} 等 {n} 個動作": "{names} and more ({n} exercises)",
+"動作": "Exercises",
+"總量": "volume",
+"第 {0} 個動作": "Exercise {0}",
+"還有 {n} 個動作": "{n} more exercises",
+"留言沒有送出去，請再試一次": "Comment not sent. Please try again.",
+"刪除這則留言？": "Delete this comment?",
+"加油（{names}）": "Cheer ({names})",
+"加油": "Cheer",
+"留言": "Comment",
+"留言給{name}": "Comment to {name}",
+"大家": "everyone",
+"送出": "Send",
+"看全部 {n} 則留言": "View all {n} comments",
+"刪除{name}的留言": "Delete the comment by {name}",
+"看{name}的「{title}」": "View “{title}” by {name}",
+"個人最佳": "Personal bests",
+"看誰的動態": "Whose posts to show",
+"我": "Me",
+"讀不到{names}的紀錄": "Couldn’t load records for {names}",
+"還沒有家人": "No family yet",
+"＋ 邀請家人": "＋ Invite family",
+"最近沒有紀錄": "No recent records",
+"看更早的": "See earlier",
+"幫你加油": "cheered you on",
 "今天練過的學生": "Trained today",
 "加入": "Join",
 "已加入「{name}」": "Joined \"{name}\"",
 "＋ 開一個教室": "＋ Start a class",
+"動態": "Feed",
 "接受": "Accept",
 "已和{0}成為家人": "You and {0} are now family",
-"＋ 邀請家人": "＋ Invite family",
 "把{name}從家人移除？": "Remove {name} from your family?",
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "You won't see each other's records any more. Both of your own records and plans are kept.",
 "已把{name}從家人移除": "Removed {name} from your family",
@@ -4294,7 +4352,6 @@ en: {
 "一起練": "Train together",
 "一起連續 {n} 天": "{n}-day streak together",
 "等{name}也選你": "Waiting for {name} to pick you",
-"還沒有家人": "No family yet",
 "要邀請的家人的 email": "Email of the family member to invite",
 "已經是家人了": "Already family",
 "最多同時邀請 30 個人": "You can invite up to 30 people at a time",
@@ -4322,8 +4379,6 @@ en: {
 "・總量 {vol}": " · {vol} volume",
 "這台裝置放不出這種影片格式": "This device can't play this video format",
 "影片讀不出畫面": "Couldn't read the video's picture",
-"個人最佳": "Personal bests",
-"總量": "volume",
 "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "You left this screen while the video was being made, which would cut it short. Stay on this screen and make it again",
 "這台裝置沒有錄出影片": "This device didn't record the video",
 "{name}的當日影片": "{name}'s day video",
@@ -4523,7 +4578,6 @@ en: {
 "最高 {n} 分": "Best {n} pts",
 "開始": "Start",
 "步／分": "spm",
-"動作": "Exercises",
 "怎麼數步": "Step counting",
 "{n} 分鐘": "{n} min",
 "最多 {n} 步": "Most {n} steps",
@@ -4666,7 +4720,6 @@ en: {
 "，做過了": ", done",
 "{0}{selD}（{wd}）": "{0}{selD} ({wd})",
 "改到別天": "Move to another day",
-"還有 {n} 個動作": "{n} more exercises",
 "{0} 個動作・{1} 組": "{0} exercises · {1} sets",
 "平均心率 {hr}": "Avg heart rate {hr}",
 "課表做完了": "Plan finished",
@@ -4916,7 +4969,6 @@ en: {
 "＋ 加入動作": "＋ Add exercise",
 "請先加入動作": "Add an exercise first",
 "已補記 {date} 的「{title}」": "Logged \"{title}\" on {date}",
-"第 {0} 個動作": "Exercise {0}",
 "{name} {n} 組": "{name} {n} sets",
 "輸入動作名稱，中文、英文都可以": "Type an exercise name",
 "搜尋動作": "Search exercises",
@@ -5573,7 +5625,6 @@ en: {
 "正面": "Front",
 "背面": "Back",
 "看誰的紀錄": "Whose records",
-"我": "Me",
 "還沒有訓練紀錄": "No workout records yet",
 "日": "Day",
 "週": "Week",
@@ -5902,7 +5953,7 @@ en: {
 "同一筆傳兩次不會變兩筆": "Uploading the same one twice won't make two entries",
 "家人與教室": "Family & classes",
 "開一個教室，邀請一起運動的人。": "Start a class and invite people to exercise with.",
-"在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方": "In \"Community\", press \"＋ Start a class\", enter a name and the other person's email, then press \"Share the invitation\" to send it by LINE or email",
+"在「社群」的「教室」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方": "Under \"Classes\" in \"Community\", press \"＋ Start a class\", enter a name and the other person's email, then press \"Share the invitation\" to send it by LINE or email",
 "對方用自己的 Google 帳號登入，在「社群」按「加入」": "They sign in with their own Google account and press \"Join\" in \"Community\"",
 "教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」": "The coach sees everyone's progress and can assign plans; whether classmates see each other is set by the coach in \"Settings\": \"Everyone sees each other's progress\" or \"Only the coach sees progress\"",
 "家人之間互相看得到彼此的進度。": "Family members see each other's progress.",
@@ -7113,13 +7164,38 @@ ja: {
 "這個邀請連結已經用過或過期了": "この招待リンクは使用済みか期限切れです",
 "這是你自己的邀請連結": "これはあなた自身の招待リンクです",
 "你們已經是家人了": "すでに家族です",
+"{names} 等 {n} 個動作": "{names}など{n}種目",
+"動作": "動作",
+"總量": "総重量",
+"第 {0} 個動作": "{0} つめの動作",
+"還有 {n} 個動作": "ほか {n} 種目",
+"留言沒有送出去，請再試一次": "コメントを送れませんでした。もう一度お試しください",
+"刪除這則留言？": "このコメントを削除しますか？",
+"加油（{names}）": "応援（{names}）",
+"加油": "応援",
+"留言": "コメント",
+"留言給{name}": "{name}さんへコメント",
+"大家": "みんな",
+"送出": "送信",
+"看全部 {n} 則留言": "コメント{n}件をすべて見る",
+"刪除{name}的留言": "{name}さんのコメントを削除",
+"看{name}的「{title}」": "{name}さんの「{title}」を見る",
+"個人最佳": "自己ベスト",
+"看誰的動態": "誰の投稿を見るか",
+"我": "自分",
+"讀不到{names}的紀錄": "{names}さんの記録を読み込めません",
+"還沒有家人": "まだ家族がいません",
+"＋ 邀請家人": "＋ 家族を招待",
+"最近沒有紀錄": "最近の記録はありません",
+"看更早的": "もっと前を見る",
+"幫你加油": "応援しています",
 "今天練過的學生": "今日運動した生徒",
 "加入": "参加",
 "已加入「{name}」": "「{name}」に参加しました",
 "＋ 開一個教室": "＋ 教室を作る",
+"動態": "フィード",
 "接受": "受ける",
 "已和{0}成為家人": "{0}と家族になりました",
-"＋ 邀請家人": "＋ 家族を招待",
 "把{name}從家人移除？": "{name}を家族から外しますか？",
 "你們之後都看不到對方的紀錄。兩個人自己的紀錄和課表都會保留。": "お互いの記録が見られなくなります。二人それぞれの記録とメニューはそのまま残ります。",
 "已把{name}從家人移除": "{name}を家族から外しました",
@@ -7128,7 +7204,6 @@ ja: {
 "一起練": "いっしょに",
 "一起連續 {n} 天": "いっしょに {n} 日連続",
 "等{name}也選你": "{name}さんの返事待ち",
-"還沒有家人": "まだ家族がいません",
 "要邀請的家人的 email": "招待する家族のメールアドレス",
 "已經是家人了": "すでに家族です",
 "最多同時邀請 30 個人": "同時に招待できるのは 30 人までです",
@@ -7156,8 +7231,6 @@ ja: {
 "・總量 {vol}": "・総重量 {vol}",
 "這台裝置放不出這種影片格式": "この端末ではこの形式の動画を再生できません",
 "影片讀不出畫面": "動画の映像を読み取れませんでした",
-"個人最佳": "自己ベスト",
-"總量": "総重量",
 "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "作成中にこの画面を離れたため、動画が途切れます。この画面のまま、もう一度作ってください",
 "這台裝置沒有錄出影片": "この端末で動画を記録できませんでした",
 "{name}的當日影片": "{name}さんの1日の動画",
@@ -7357,7 +7430,6 @@ ja: {
 "最高 {n} 分": "最高 {n} 点",
 "開始": "始める",
 "步／分": "歩/分",
-"動作": "動作",
 "怎麼數步": "歩数の数え方",
 "{n} 分鐘": "{n} 分",
 "最多 {n} 步": "最多 {n} 歩",
@@ -7500,7 +7572,6 @@ ja: {
 "，做過了": "、実施済み",
 "{0}{selD}（{wd}）": "{0}{selD}（{wd}）",
 "改到別天": "別の日に変える",
-"還有 {n} 個動作": "ほか {n} 種目",
 "{0} 個動作・{1} 組": "{0} 種目・{1} セット",
 "平均心率 {hr}": "平均心拍数 {hr}",
 "課表做完了": "メニューが終わりました",
@@ -7750,7 +7821,6 @@ ja: {
 "＋ 加入動作": "＋ 動作を追加",
 "請先加入動作": "先に動作を追加してください",
 "已補記 {date} 的「{title}」": "{date}の「{title}」を記録しました",
-"第 {0} 個動作": "{0} つめの動作",
 "{name} {n} 組": "{name} {n} セット",
 "輸入動作名稱，中文、英文都可以": "動作の名前を入力",
 "搜尋動作": "動作を検索",
@@ -8407,7 +8477,6 @@ ja: {
 "正面": "前",
 "背面": "後ろ",
 "看誰的紀錄": "誰の記録を見るか",
-"我": "自分",
 "還沒有訓練紀錄": "まだトレーニング記録がありません",
 "日": "日",
 "週": "週",
@@ -8736,7 +8805,7 @@ ja: {
 "同一筆傳兩次不會變兩筆": "同じものを 2 回送っても 2 件にはなりません",
 "家人與教室": "家族と教室",
 "開一個教室，邀請一起運動的人。": "教室を作って、一緒に運動する人を招待します。",
-"在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方": "「コミュニティ」で「＋ 教室を作る」を押し、名前と相手のメールアドレスを入れてから、「招待を共有」で LINE かメールで送る",
+"在「社群」的「教室」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方": "「コミュニティ」の「教室」で「＋ 教室を作る」を押し、名前と相手のメールアドレスを入れてから、「招待を共有」で LINE かメールで送る",
 "對方用自己的 Google 帳號登入，在「社群」按「加入」": "相手は自分の Google アカウントでログインし、「コミュニティ」で「参加」を押す",
 "教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」": "コーチは全員の進み具合が見られ、メニューを割り当てられます。生徒どうしで見られるかは、コーチが「設定」で「お互いの進み具合が見られます」か「進み具合を見られるのはコーチだけ」を選びます",
 "家人之間互相看得到彼此的進度。": "家族どうしでお互いの進み具合が見られます。",
@@ -12197,7 +12266,7 @@ async function cloudAuth(u) {
   const was = u && cloud.seen && cloud.seen.uid === u.uid ? cloud.seen : null;   // 同一個人：家人先沿用上次看到的，讀到新的再換
   Object.assign(cloud, { user: u, fam: null, member: false, owner: false, sync: false, people: was ? was.people : [], peopleAt: 0, err: null, profiled: false, name: was ? was.name : '',
     rooms: was ? was.rooms || [] : [], invites: was ? was.invites || [] : [], fams: was ? was.fams || [] : [], famIn: was ? was.famIn || [] : [], famOut: was ? was.famOut || [] : [], famPair: new Set(), oldFam: null,
-    sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map(), cnotes: new Map(), cnotesU: 0, planPeek: new Map() });
+    sees: null, loaded: !!(was && Array.isArray(was.rooms)), roomsErr: null, coachv: new Map(), cnotes: new Map(), feedNews: [], cnotesU: 0, planPeek: new Map() });
   cloud.cache.clear(); personBusy.clear(); personBad.clear(); cloud.live = null; statsState.who = null; cloudVid.mineAt = 0; cloudVid.drop.clear();
   if (!u) { cloud.state = 'out'; await cloudRemember(); if (moved) acctPaint(); else cloudPaint(); return; }
   /* 以前的家人名單（family/main）不再用了：只有從還沒有教室的版本換過來的那台裝置讀一次（管理名單的人把名單上的人換成家人的邀請，見 cloudPeople）。讀不到不影響使用 */
@@ -12585,6 +12654,7 @@ async function cloudSyncRun() {
     const got = training ? 0 : await cloudInbox().catch(e => { console.error(e); return 0; });   // 教練指派過來的課表
     const cv = training ? false : await cloudCoachv().catch(e => { console.error(e); return false; });   // 教練傳過來的影片
     const cn = training ? false : await cloudCnotes().catch(e => { console.error(e); return false; });   // 教練寫的筆記
+    if (!training) await cloudFeedNews().catch(e => console.error(e));   // 別人的加油、留言
     const changed = pulled || got > 0 || cv || cn;
     const wrote = await cloudPush();
     cloud.lastSync = nowISO(); cloud.err = null; cloud.tries = 0;
@@ -12769,7 +12839,7 @@ async function cloudProfile() {
   if (dbAcct.moving) return false;
   const { doc, setDoc, serverTimestamp } = cloud.fb, u = cloud.user;
   const mine = { name: cloud.name, email: (u.email || '').toLowerCase(), photo: u.photoURL || null };
-  if (cloud.sync) { mine.last = lastWorkout(); mine.famHide = FAM_HIDE.filter(k => (S.settings.famHide || []).includes(k)); }
+  if (cloud.sync) { mine.last = lastWorkout(); mine.famHide = FAM_HIDE.filter(k => (S.settings.famHide || []).includes(k)); mine.best = feedBests(); }
   if (cloud.sync) { mine.show = showMine(); mine.sched = schedDays(); mine.buddy = typeof S.settings.buddy === 'string' ? S.settings.buddy : null; }   // 朋友一定看得到的：人物、肌力、帶著的寵物；一起練的夥伴和排了訓練的日子（算連續天數）
   if (cloud.sync) mine.days = [...new Set([...[...S.logs.values()].filter(logHasWork).map(l => l.date), ...[...S.activities.values()].map(a => a && a.date).filter(isYmd)])].sort().slice(-200);   // 有做課表、或有其他運動的日子
   const at = cloud.people.find(p => p.uid === u.uid), cur = at && !at.fresh ? at : null;
@@ -13360,7 +13430,7 @@ function watchStop() { watchers.on = false; clearTimeout(watchers.t); watchers.n
 function viewLive(root, stu) {
   if (cloudGate(root, true)) return;
   const room = coachRoomOf(stu), name = personName(stu) || $t('學生');
-  if (!room) { addKids(root, emptyState($t('看不到這個人的訓練'), null, [h('a', { class: 'btn btn-line btn-lg', href: '#/social' }, $t('回到教室'))])); return; }
+  if (!room) { addKids(root, emptyState($t('看不到這個人的訓練'), null, [h('a', { class: 'btn btn-line btn-lg', href: '#/rooms' }, $t('回到教室'))])); return; }
   let vidsAt = Date.now(), stop = false, said = 0, pollT = null, tickT = null, since = Date.now() - LIVE_FRESH - 600000, log = null, person = null, shown = '', elT = null, elBar = null, drawn = null;
   const box = h('div', { class: 'tr lv' });
   addKids(root, box);
@@ -13570,7 +13640,7 @@ function roomCard(r, meUid, who) {
 /* 點進去的一個教室：上面是名稱、教練、誰看得到進度和按鈕；下面是看得到的人（點了看那個人的紀錄）；教練另外有邀請 */
 function viewRoom(root, id) {
   const v = cloudView(), r = v && (v.rooms || []).find(x => x.id === id);
-  if (!r && cloud.state === 'in' && cloud.member && cloud.loaded) { location.replace('#/social'); return; }   // 已經退出、刪掉，或沒有這個教室：回到教室
+  if (!r && cloud.state === 'in' && cloud.member && cloud.loaded) { location.replace('#/rooms'); return; }   // 已經退出、刪掉，或沒有這個教室：回到教室
   const meUid = cloudMe(), mine = !!r && r.coach === meUid;
   addKids(root, h('div', { class: 'page-head room-head' }, h('div', null, h('h1', null, r ? r.name : $t('教室')),
     r ? h('div', { class: 'room-badges' }, h('span', { class: 'badge ' + (mine ? 'blue' : 'gray') }, mine ? $t('我是教練') : $t('教練：{coachName}', { coachName: r.coachName })),
@@ -13689,7 +13759,7 @@ function openInviteShare({ title, text, subject, to, key }) {
 }
 function openRoomNew() {
   if (cloud.state !== 'in' || !cloud.member) return;
-  const name = h('input', { class: 'input', maxlength: 40, 'data-focus': '', 'aria-label': $t('教室名稱') }), open = h('input', { type: 'checkbox' });
+  const name = h('input', { class: 'input', maxlength: 40, 'data-focus': '', 'aria-label': $t('教室名稱') }), open = h('input', { type: 'checkbox', checked: true });   // 預設互相看得到（使用者 12-31：好友預設要看得到紀錄），不要的自己拿掉
   /* 開教室的時候順便邀請第一位學生（可以不填，之後在教室裡再邀請）。新手測試裡教練看不出「開一個教室」和「加學生」有關：5 位有 3 位沒把學生加進教室，其中 2 位跑去「家人」邀請 */
   const mail = h('input', { class: 'input', type: 'email', placeholder: $t('Google 帳號的 email'), autocomplete: 'off', 'aria-label': $t('邀請學生') });
   const go = async () => {
@@ -13843,11 +13913,228 @@ async function famLinkLoad(id) {
   try { const sn = await cloudWait(cloud.fb.getDoc(cloud.fb.doc(cloud.db, 'faminv', id))); x = sn.exists() ? sn.data() : null; } catch (e) { console.error(e); bad = $t('讀不到這個邀請連結，請再試一次'); }
   if (famLink.id !== id || cloud.state !== 'in') return;
   if (!bad) bad = !x || typeof x.exp !== 'number' || x.exp <= Date.now() ? $t('這個邀請連結已經用過或過期了') : x.from === cloud.user.uid ? $t('這是你自己的邀請連結') : cloud.famPair.has(x.from) ? $t('你們已經是家人了') : null;
-  if (bad) { famLink.id = null; toast(bad, 'err', 6000); if (location.hash === '#/family/join/' + id) location.replace('#/social'); return; }
+  if (bad) { famLink.id = null; toast(bad, 'err', 6000); if (location.hash === '#/family/join/' + id) location.replace('#/family'); return; }
   famLink.x = { id, from: x.from, name: String(x.fromName || ''), email: String(x.fromEmail || ''), link: true };
   if (location.hash === '#/family/join/' + id && cloudCanPaint()) refresh();
 }
-/* 社群：家人和教室放在同一頁。最上面是收到的邀請（家人的、教室的放在一起，每一列標是哪一種），下面先家人、再教室 */
+/* ---------- 動態 ----------
+   社群頁的第一格（使用者 12-31：像 Strava 那樣，用貼文列出每個家人、好友的紀錄）：我和我看得到的人最近做的訓練、其他運動，新的在上面，一則一張卡片。
+   紀錄照平常的規則讀（家人、教練、互相看得到的同學；雲端擋）；只讀最近這段日子改過的（_s），不用把每個人的紀錄整份讀下來。
+   加油和留言在 users/{貼文的主人}/feed/{id} = { kind: 'cheer' | 'say', from, fromName, on: 'logs/{id}' | 'activities/{id}', at, text?, _s }（server/lib/rules.mjs 的 feedShape）。
+   讀不到某個人的時候寫出是誰、可以再試，不當作他沒有運動 */
+const FEED_DAYS = 14, FEED_PAGE = 20, SAY_MAX = 500, FEED_ALIVE = 30000;
+const FEED0 = () => ({ uid: null, days: FEED_DAYS, show: FEED_PAGE, at: 0, data: new Map(), who: null, busy: null, jump: null, drafts: new Map(), open: new Set(), all: new Set(), full: new Set() });
+let feed = FEED0();
+const cheerId = (from, on) => `c_${from}_${cloudDocId(on)}`;
+const feedSince = (n = feed.days) => ymd(addDays(new Date(), -n));
+const feedRe = (id, x) => x && typeof x.on === 'string' && typeof x.from === 'string' && (x.kind === 'cheer' || (x.kind === 'say' && typeof x.text === 'string' && x.text.trim())) ? { id, kind: x.kind, from: x.from, name: str(x.fromName).slice(0, 60), on: x.on, at: str(x.at), text: x.kind === 'say' ? x.text.slice(0, SAY_MAX * 2) : '' } : null;
+/* 讀一個人的：紀錄、其他運動、加油和留言。自己的紀錄這台裝置上就有，只讀加油和留言 */
+async function feedOne(p, since) {
+  const at = ['_s', '>', parseYmd(since).getTime()], mine = p.uid === cloud.user.uid, L = c => ({ list: `users/${p.uid}/${c}`, where: [at] });
+  const j = await cloudWait(cloudApi('POST', '/api/read', { ops: mine ? [L('feed')] : [L('feed'), L('logs'), L('activities')] })), [re, logs = [], acts = []] = j.results || [];
+  const recs = list => list.map(x => { try { return JSON.parse(x.data.d); } catch (e) { return null; } }).filter(r => r && r.id != null && isYmd(r.date));   // 壞掉的那一筆跳過
+  return { re: new Map((re || []).map(x => [x.id, feedRe(x.id, x.data)]).filter(x => x[1])), logs: recs(logs).filter(l => Array.isArray(l.items) && l.items.every(i => i && Array.isArray(i.sets))), acts: recs(acts), err: null };
+}
+function feedLoad() {
+  if (cloud.state !== 'in' || !cloud.member || !cloud.loaded) return Promise.resolve(false);
+  if (feed.busy) return feed.busy;
+  const f = feed, since = feedSince(), folks = [...cloud.people], out = new Map(), old = f.data;
+  const work = async () => { for (let p; (p = folks.shift());) {
+    if (p.uid !== cloud.user.uid && !(p.days || []).some(d => d >= since)) { out.set(p.uid, { re: new Map(), logs: [], acts: [], err: null }); continue; }   // 簡介上這段日子沒有運動：不用問
+    try { out.set(p.uid, await feedOne(p, since)); } catch (e) { console.error(e); out.set(p.uid, { ...(old.get(p.uid) || { re: new Map(), logs: [], acts: [] }), err: e }); }
+  } };
+  return f.busy = Promise.all(Array.from({ length: 6 }, work)).then(() => { if (feed !== f) return false; f.data = out; f.at = Date.now(); return true; }).finally(() => { f.busy = null; });
+}
+/* 每一則：誰的、哪一筆。key 是主人＋那一筆，on 是加油、留言記的那一筆 */
+function feedPosts() {
+  const me = cloudMe(), since = feedSince(), top = ymd(addDays(new Date(), 1)), out = [], fams = new Set(cloud.fams || []);
+  for (const p of cloud.people) {
+    const mine = p.uid === me, x = feed.data.get(p.uid); if (!x || (feed.who && feed.who !== p.uid)) continue;
+    const logs = (mine ? [...S.logs.values()] : x.logs).filter(l => l.status !== 'active' && l.date >= since && l.date <= top && logHasWork(l)), ids = new Set(logs.map(l => l.id));
+    const acts = (mine ? [...S.activities.values()] : x.acts).filter(a => a && isYmd(a.date) && a.date >= since && a.date <= top && !(a.logId != null && ids.has(a.logId)));
+    const room = mine || fams.has(p.uid) ? null : (cloud.rooms || []).find(r => roomSees(r, me).includes(p.uid)) || null;
+    const add = (rec, kind) => { const t = !rec.backfilled && rec.startedAt && !isNaN(new Date(rec.startedAt)) ? new Date(rec.startedAt) : null, on = kind + '/' + rec.id; out.push({ p, mine, room, rec, kind, on, key: p.uid + '|' + on, t, sort: rec.date + (t ? fmtTime(t) : '') }); };
+    for (const l of logs) add(l, 'logs'); for (const a of acts) add(a, 'activities');
+  }
+  return out.sort((a, b) => b.sort.localeCompare(a.sort) || a.key.localeCompare(b.key));
+}
+/* 還有更早的：簡介上（自己的看這台裝置）有這段日子以前的運動 */
+const feedMore = () => { const since = feedSince(), me = cloudMe(); return cloud.people.some(p => (!feed.who || feed.who === p.uid) && (p.uid === me ? [...S.logs.values()].some(l => l.date < since && logHasWork(l)) || [...S.activities.values()].some(a => a && isYmd(a.date) && a.date < since) : (p.days || []).some(d => d < since))); };
+const feedName = (uid, name) => { const p = cloud.people.find(x => x.uid === uid); return (p && p.name) || name || $t('家人'); };
+/* 用那個人的膚色、髮型、衣服畫；畫完換回自己的 */
+function feedShow(p) { return showOf(p && p.uid === cloudMe() ? { show: showMine() } : p) || { who: 'f', m: null, look: {}, pet: null }; }
+function feedDraw(v, draw) { PERSON.setLook(v.look || {}); try { return draw(v); } finally { shopApply(); } }
+function feedFace(p, cls) { const f = feedDraw(feedShow(p), v => PERSON.face(STD.GENERAL, v.who)); return h('span', { class: 'fd-face' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, drawn({ viewBox: `-19 ${-f.y - 20} 38 38` }, `<g transform="scale(1 -1)">${f.s}</g>`)); }
+/* 大圖：那個人在自己的房間做那一次的動作（晚上練的是晚上的房間）；走路、跑步、健行、單車在戶外 */
+const FEED_OUT = '<circle cx="318" cy="52" r="22" fill="#fff3c4"></circle><path d="M-300 150q90 -62 190 -20q80 -50 190 -6q90 -52 180 4q110 -50 230 12q90 -30 200 0v90h-990z" fill="#8cc08a"></path><path d="M-300 176q160 -34 330 -8q180 -30 360 4q150 -22 300 0v60h-990z" fill="#5fa06a"></path>'
+  + '<g fill="#2f7a52"><circle cx="62" cy="128" r="22"></circle><circle cx="82" cy="142" r="17"></circle></g><path d="M66 146h6v34h-6z" fill="#7a4324"></path><path d="M-300 230v-26q300 -14 990 0v26z" fill="#f0d9ae"></path>';
+function feedPic(x, did) {
+  const v = feedShow(x.p), hr = x.t ? x.t.getHours() : 12, night = hr >= 18 || hr < 6, kind = x.kind === 'activities' ? actKind(x.rec) : '', out = ['running', 'walking', 'hiking', 'cycling'].includes(kind);
+  const best = x.best && did.find(i => i.name === x.best.n), exOf = i => (x.mine && S.exercises.get(i.exerciseId)) || { id: i.exerciseId, name: i.name }, hit = [best, ...did].filter(Boolean).map(exOf).find(ex => { const m = poseOf(ex); return m && STD.POSES[m.id]; });
+  const pose = hit ? poseOf(hit).id : out && kind !== 'cycling' ? 'march' : null;
+  const fig = feedDraw(v, () => { if (pose) try { return PERSON.figure(pose, STD.POSES[pose](STD.GENERAL), STD.GENERAL, v.who, { m: v.m, hold: hit ? holdOf(hit) : '' }); } catch (e) { console.error(e); } return PERSON.standing(STD.GENERAL, v.who, v.m); });
+  const pet = (px, py) => (v.pet ? `<g transform="translate(${px} ${py}) scale(1.1)">${PERSON.pet(v.pet.kind, v.pet.coat)}</g>` : '');
+  if (out) { const b = fig.box, K = Math.min(1, 150 / b[3]); return h('div', { class: 'fd-scene fd-out', 'aria-hidden': 'true' }, drawn({ viewBox: '0 0 390 230', preserveAspectRatio: 'xMidYMax slice' }, `${FEED_OUT}<g transform="translate(${190 - (b[0] + b[2]) / 2 * K} 214) scale(${K} ${-K})">${fig.s}</g>${pet(270, 216)}`)); }
+  const use = x.mine ? shopRoom() : Object.assign({}, ...(x.p.show && Array.isArray(x.p.show.use) ? x.p.show.use : []).slice(0, 12).map(id => (SHOP_BY.has(id) && SHOP_BY.get(id).room) || {}));
+  return h('div', { class: 'hroom fd-scene' + (night ? ' night' : ''), 'aria-hidden': 'true' }, drawn({ viewBox: '0 0 390 230', preserveAspectRatio: 'xMidYMax meet' }, PERSON.room(fig, { ...use, night, x: 190 }) + pet(312, 214)));
+}
+/* 「3,120 公斤」：數字大、單位小 */
+const feedNum = text => h('b', null, String(text).split(/(\d[\d.,:]*)/).filter(t => t.trim()).map(t => (/^\d/.test(t) ? t : h('small', null, t.trim()))));
+/* 標題：有課表的寫課表的那一次；沒有名稱的（直接開始、補記的）寫做了哪些動作 */
+function feedTitle(x, did) {
+  if (x.kind === 'activities') return actName(x.rec);
+  const l = x.rec, t = String(logTitle(l) || '').trim(); if (l.planId && t) return t;
+  const n = [...new Set(did.filter(i => !i.unnamed).map(i => i.name))]; if (!n.length) return t || $t('訓練');
+  return n.length > 2 ? $t('{names} 等 {n} 個動作', { names: n.slice(0, 2).join($t('、')), n: new Set(did.map(exKey)).size }) : n.join($t('、'));
+}
+function feedStats(x, did) {
+  if (x.kind === 'activities') { const a = x.rec, rows = actRows(a), key = [$t('距離'), $t('時間')], d = ACTIVITY_TABLE.types[actKind(a)].derived, want = [...key, d ? $c(d.label) : null, $t('卡路里')]; return want.map(k => rows.find(r => r[0] === k)).filter(Boolean).slice(0, 3); }
+  const l = x.rec, sets = did.flatMap(i => i.sets).filter(s => !s.warm), vol = volOf(sets), sec = l.endedAt && !l.backfilled ? (new Date(l.endedAt) - new Date(l.startedAt)) / 1000 : 0;
+  return [[$t('動作'), String(new Set(did.map(exKey)).size)], [$t('組數'), String(sets.length)], vol ? [$t('總量'), `${volNum(vol)} ${wUnitText()}`] : null, sec > 0 ? [$t('時間'), fmtSpan(sec)] : null].filter(Boolean);
+}
+const feedSets = it => { const w = it.sets.filter(s => !s.warm).map(s => Number(s.weightKg) || 0), hi = Math.max(0, ...w), lo = Math.min(...w); return [hi ? (lo === hi || !lo ? fmtW(hi) : `${fmtNum(wFromKg(lo))}–${fmtW(hi)}`) : null, ballText(it)].filter(Boolean).join('・'); };
+/* 個人最佳：以前做過這個動作、這一次做得最好的才算（第一次做的不算）。寫在簡介的 best 裡，看得到簡介的人不用讀整份紀錄就知道 */
+let feedBestMemo = { sig: '', v: [] };
+function feedBests() {
+  const logs = [...S.logs.values()].filter(l => l.status !== 'active' && logHasWork(l)), sig = logs.length + '|' + logs.reduce((n, l) => (n * 31 + sum(l.items.flatMap(i => i.sets.map(s => (Number(s.reps) || 0) * 7 + (Number(s.weightKg) || 0) * 13 + (Number(s.durationSec) || 0))))) % 1e9, 7) + '|' + (logs.length ? logs.map(l => l.date).sort().pop() : '');
+  if (feedBestMemo.sig === sig) return feedBestMemo.v;
+  const since = feedSince(60), first = new Map(); let v = [];
+  for (const l of logs) for (const i of l.items) if (i.sets.length) { const d = first.get(i.exerciseId); if (!d || l.date < d) first.set(i.exerciseId, l.date); }
+  try {
+    v = BESTS.bestsOf({ logs: canonLogs(logs), activities: [], exercises: S.exercises, groupOf: EXN.bestGroupOf(S.exercises) }).strength
+      .filter(b => b.date >= since && [b.exerciseId, ...(b.ids || [])].some(id => first.has(id) && first.get(id) < b.date)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20)
+      .map(b => ({ l: String(b.logId), n: String(b.name).slice(0, 60), k: b.kind, v: b.value, ...(b.reps != null ? { r: b.reps } : {}), ...(b.durationSec != null ? { s: b.durationSec } : {}) }));
+  } catch (e) { console.error(e); }
+  feedBestMemo = { sig, v }; return v;
+}
+function feedBestOf(x) {
+  if (x.kind !== 'logs') return null;
+  const list = x.mine ? feedBests() : Array.isArray(x.p.best) ? x.p.best : [];
+  return list.find(b => b && b.l === String(x.rec.id) && typeof b.n === 'string' && ['weight', 'reps', 'time'].includes(b.k) && Number(b.v) > 0) || null;
+}
+/* 到紀錄頁看那一次 */
+function feedGo(x) {
+  if (x.mine) { goRecord(x.rec.date, x.kind === 'logs' ? x.rec : null, x.kind === 'logs' ? null : x.rec); return; }
+  const hit = cloud.cache.get(x.p.uid); if (hit && !hit[x.kind].has(x.rec.id)) cloud.cache.delete(x.p.uid);   // 剛剛讀過的是這一次之前的：重讀
+  openPerson(x.p.uid);   // 馬上換過去，讀的時候寫「載入中」；讀不到也由它說
+  goStuDay(x.p.uid, x.kind === 'logs' ? x.rec : { date: x.rec.date, id: null });
+}
+const FEED_IC = { clap: 'M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM7 11l4-8a2.6 2.6 0 0 1 2.6 2.6V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.6 20H7', talk: 'M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z' };
+const feedIc = (k, on) => s('svg', { class: 'ic', viewBox: '0 0 24 24', width: 22, height: 22, fill: on ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: FEED_IC[k] }));
+function feedPost(x) {
+  const did = x.kind === 'logs' ? sessDid(x.rec) : [], hideNote = !x.mine && !x.room && Array.isArray(x.p.famHide) && x.p.famHide.includes('notes'), note = hideNote ? '' : String(x.rec.note || '').trim();
+  x.best = feedBestOf(x);
+  const when = [(dayPre(x.rec.date) || fmtDate(x.rec.date) + '・').replace(/[\s・·]+$/, ''), x.t ? fmtTime(x.t) : null].filter(Boolean).join(' '), title = feedTitle(x, did);
+  const listEl = h('ul', { class: 'fd-list' }), foot = h('div', { class: 'fd-foot' });
+  const drawList = () => { const full = feed.full.has(x.key) || did.length <= 5, show = full ? did : did.slice(0, 4);
+    setKids(listEl, show.map(i => h('li', null, h('span', null, i.unnamed ? $t('第 {0} 個動作', { 0: x.rec.items.indexOf(i) + 1 }) : i.name), h('b', null, feedSets(i)))),
+      full ? null : h('li', null, h('button', { class: 'linklike', type: 'button', onclick: () => { feed.full.add(x.key); drawList(); } }, $t('還有 {n} 個動作', { n: did.length - 4 })))); };
+  drawList();
+  const box = () => { let d = feed.data.get(x.p.uid); if (!d) feed.data.set(x.p.uid, d = { re: new Map(), logs: [], acts: [], err: null }); return d.re; };
+  const ref = id => cloud.fb.doc(cloud.db, 'users', x.p.uid, 'feed', id), base = () => ({ from: cloud.user.uid, fromName: cloudMyName().slice(0, 60), on: x.on, at: nowISO() });
+  let busy = false;
+  const cheer = async () => {
+    if (busy) return; busy = true;
+    const re = box(), id = cheerId(cloud.user.uid, x.on), was = re.get(id), data = { kind: 'cheer', ...base() };
+    if (was) re.delete(id); else re.set(id, feedRe(id, data)); drawFoot('cheer');   // 先畫，沒送成再換回來
+    try { await cloudWait(was ? cloud.fb.deleteDoc(ref(id)) : cloud.fb.setDoc(ref(id), { ...data, _s: cloud.fb.serverTimestamp() })); }
+    catch (e) { console.error(e); const now = box(); if (was) now.set(id, was); else now.delete(id); toast($t('沒有成功，請再試一次'), 'err'); }
+    busy = false; if (foot.isConnected) drawFoot(document.activeElement === document.body || foot.contains(document.activeElement) ? 'keep' : null);
+  };
+  const say = async (inp, btn) => {
+    const text = inp.value.trim(); if (!text || btn.disabled) { inp.focus(); return; }
+    btn.disabled = inp.disabled = true;
+    const id = uid('s'), data = { kind: 'say', ...base(), text: [...text].slice(0, SAY_MAX).join('') };
+    try { await cloudWait(cloud.fb.setDoc(ref(id), { ...data, _s: cloud.fb.serverTimestamp() })); }
+    catch (e) { console.error(e); btn.disabled = inp.disabled = false; toast($t('留言沒有送出去，請再試一次'), 'err'); return; }   // 打的字留著
+    box().set(id, feedRe(id, data)); feed.drafts.delete(x.key); feed.open.delete(x.key); feed.all.add(x.key); if (foot.isConnected) drawFoot('say');
+  };
+  const drop = async r => {
+    if (!await confirmDialog({ title: $t('刪除這則留言？'), message: r.text, okText: $t('刪除'), danger: true })) return;
+    try { await cloudWait(cloud.fb.deleteDoc(ref(r.id))); } catch (e) { console.error(e); toast($t('沒有成功，請再試一次'), 'err'); return; }
+    box().delete(r.id); toast($t('已刪除')); if (foot.isConnected) drawFoot();
+  };
+  function drawFoot(focus) {
+    const me = cloudMe(), all = [...box().values()].filter(r => r.on === x.on), ch = all.filter(r => r.kind === 'cheer'), says = all.filter(r => r.kind === 'say').sort((a, b) => a.at.localeCompare(b.at)), on = ch.some(r => r.from === me);
+    const names = ch.map(r => feedName(r.from, r.name)).join($t('、')), show = feed.all.has(x.key) || says.length <= 3 ? says : says.slice(-2);
+    const bC = h('button', { type: 'button', class: on ? 'on' : null, 'aria-pressed': String(on), 'aria-label': names ? $t('加油（{names}）', { names }) : $t('加油'), title: names || null, onclick: cheer }, feedIc('clap', on), $t('加油'), ch.length ? h('b', null, String(ch.length)) : null);
+    const bS = h('button', { type: 'button', 'aria-expanded': String(feed.open.has(x.key)), onclick: () => { if (feed.open.has(x.key)) feed.open.delete(x.key); else feed.open.add(x.key); drawFoot('write'); } }, feedIc('talk'), $t('留言'), says.length ? h('b', null, String(says.length)) : null);
+    let inp = null, form = null;
+    if (feed.open.has(x.key)) {
+      inp = h('input', { class: 'input', type: 'text', maxlength: SAY_MAX, value: feed.drafts.get(x.key) || '', placeholder: $t('留言給{name}', { name: x.mine ? $t('大家') : x.p.name }), 'aria-label': $t('留言') });
+      const btn = B('btn-line', $t('送出'), () => say(inp, btn));
+      inp.addEventListener('input', () => feed.drafts.set(x.key, inp.value)); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) say(inp, btn); });
+      form = h('div', { class: 'fd-write' }, inp, btn);
+    }
+    setKids(foot, h('div', { class: 'fd-acts' }, bC, bS),
+      show.length || form ? h('div', { class: 'fd-says' }, show.length < says.length ? h('button', { class: 'linklike', type: 'button', onclick: () => { feed.all.add(x.key); drawFoot(); } }, $t('看全部 {n} 則留言', { n: says.length })) : null,
+        show.map(r => h('div', { class: 'fd-say' }, feedFace(cloud.people.find(p => p.uid === r.from), 'sm'), h('p', null, h('strong', null, feedName(r.from, r.name)), ' ', r.text),
+          r.from === me || x.mine ? h('button', { class: 'fd-x', type: 'button', 'aria-label': $t('刪除{name}的留言', { name: feedName(r.from, r.name) }), onclick: () => drop(r) }, icon('x', 16, 2.4)) : null)), form) : null);
+    if (focus === 'write' && inp) inp.focus({ preventScroll: true }); else if (focus === 'say' || focus === 'write') bS.focus({ preventScroll: true }); else if (focus === 'cheer' || focus === 'keep') bC.focus({ preventScroll: true });
+    if (x.mine && all.some(r => r.from !== me)) seenHere(foot, all.filter(r => r.from !== me).map(r => 'f' + r.id));   // 別人的加油、留言看到了：通知收掉
+  }
+  drawFoot();
+  return h('article', { class: 'card fd-post', 'data-post': x.key }, h('div', { class: 'fd-top' }, feedFace(x.p), h('div', { class: 'grow' }, h('strong', { class: 'fd-who' }, x.p.name), h('div', { class: 'muted small' }, when)), x.room ? h('span', { class: 'badge blue' }, x.room.name) : null),
+    h('h2', { class: 'fd-title' }, h('button', { type: 'button', 'aria-label': $t('看{name}的「{title}」', { name: x.p.name, title }), onclick: () => feedGo(x) }, title)), note ? h('p', { class: 'fd-note' }, note) : null,
+    h('div', { class: 'fd-stats' }, feedStats(x, did).map(([l, v]) => h('div', null, h('span', null, l), feedNum(v)))), feedPic(x, did),
+    x.best ? h('span', { class: 'fd-best' }, starIcon(15), `${x.best.n} ${bestShow({ kind: x.best.k, value: x.best.v, reps: x.best.r, durationSec: x.best.s })}・${$t('個人最佳')}`) : null, did.length ? listEl : null, foot);
+}
+/* 上面（電腦在右邊）一排人：今天練過的亮起來，電腦上多這一週的燈；點一個人只看他的，再點一次看全部 */
+function feedPeople(draw) {
+  const today = ymd(), mon = mondayOf(new Date()), week = Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i))), me = cloudMe(), last = p => [...(p.days || [])].sort().pop() || '';
+  return h('div', { class: 'fd-people', role: 'group', 'aria-label': $t('看誰的動態') }, [...cloud.people].sort((a, b) => (b.uid === me) - (a.uid === me) || last(b).localeCompare(last(a)) || byPersonName(a, b)).map(p => { const days = new Set(p.days || []), on = feed.who === p.uid;
+    return h('button', { type: 'button', class: [days.has(today) ? 'lit' : '', on ? 'on' : ''].filter(Boolean).join(' ') || null, 'aria-pressed': String(on), onclick: () => { feed.who = on ? null : p.uid; feed.show = FEED_PAGE; draw(p.uid); }, 'data-who': p.uid }, feedFace(p), h('span', { class: 'fd-pn' }, p.uid === me ? $t('我') : p.name),
+      h('span', { class: 'fd-wk', role: 'img', 'aria-label': $t('這週 {n} 天', { n: week.filter(d => days.has(d)).length }) }, week.map(d => h('i', { class: days.has(d) ? 'on' : null })))); }));
+}
+function feedView(root) {
+  if (feed.uid !== cloudMe()) feed = Object.assign(FEED0(), { uid: cloudMe() });   // 換人登入：前一個人看到的不留
+  const box = h('div', { class: 'fd' }); addKids(root, box);
+  const typing = () => box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+  const wait = () => setKids(box, h('p', { class: 'muted', role: 'status' }, $t('連線中…')));
+  if (cloud.state !== 'in' || !cloud.member || !cloud.loaded) { wait(); return; }
+  const reload = async () => { const f = feed; await feedLoad(); if (feed === f && box.isConnected && !typing()) draw(); };
+  let more = false;
+  async function older() {
+    if (more) return; more = true;
+    const n = feedPosts().length; feed.show += FEED_PAGE;
+    if (feed.show > n) { const f = feed; draw(); do { if (f.busy) await f.busy; f.days *= 2; await feedLoad(); } while (feed === f && feedPosts().length <= n && feedMore() && ![...f.data.values()].some(d => d.err)); }
+    more = false; if (box.isConnected && !typing()) draw();
+  }
+  function draw(focusWho) {
+    const sx = box.querySelector('.fd-people') ? box.querySelector('.fd-people').scrollLeft : 0;
+    if (feed.who && !cloud.people.some(p => p.uid === feed.who)) feed.who = null;
+    const posts = feedPosts(), bad = cloud.people.filter(p => (feed.data.get(p.uid) || {}).err), alone = cloud.people.length < 2, left = posts.length > feed.show || feedMore();
+    const people = alone ? null : feedPeople(draw);
+    setKids(box, people, h('div', { class: 'fd-col' },
+      bad.length ? h('div', { class: 'card fd-bad', role: 'status' }, h('span', null, $t('讀不到{names}的紀錄', { names: bad.map(p => (p.uid === cloudMe() ? $t('我') : p.name)).join($t('、')) }), h('small', { class: 'muted' }, (feed.data.get(bad[0].uid).err || {}).message || '')), B('btn-line', $t('再試一次'), e => { e.currentTarget.disabled = true; reload(); })) : null,
+      alone ? emptyState($t('還沒有家人'), null, [h('a', { class: 'btn btn-primary btn-lg', href: '#/family' }, $t('＋ 邀請家人'))]) : null,
+      posts.slice(0, feed.show).map(feedPost),
+      !posts.length && !bad.length && !alone ? h('p', { class: 'muted', role: 'status' }, left ? $t('最近沒有紀錄') : $t('還沒有紀錄')) : null,
+      left ? h('div', { class: 'fd-more' }, B('btn-line', more ? $t('連線中…') : $t('看更早的'), older, { disabled: more })) : null));
+    if (people) people.scrollLeft = sx;
+    if (focusWho) { const b = [...box.querySelectorAll('.fd-people button')].find(x => x.dataset.who === focusWho); if (b) b.focus({ preventScroll: true }); }
+    if (feed.jump) { const el = [...box.querySelectorAll('.fd-post')].find(x => x.dataset.post === feed.jump); if (el) { feed.jump = null; requestAnimationFrame(() => el.scrollIntoView({ block: 'start' })); } }
+  }
+  if (feed.at) draw(); else wait();
+  if (Date.now() - feed.at > FEED_ALIVE || cloud.people.some(p => !feed.data.has(p.uid))) reload().catch(e => console.error(e));
+  const t = setInterval(() => { if (document.visibilityState === 'visible' && cloud.state === 'in' && !modalStack.length && !more) reload().catch(e => console.error(e)); }, 60000);
+  return () => clearInterval(t);
+}
+/* 別人在我的貼文加油、留言：七天內的列在右上角的通知（同一則貼文的加油合成一列），看過的不列。同步的時候讀 */
+async function cloudFeedNews() {
+  if (cloud.state !== 'in' || !cloud.member) return;
+  const u = cloud.user, j = await cloudWait(cloudApi('POST', '/api/read', { ops: [{ list: `users/${u.uid}/feed`, where: [['_s', '>', Date.now() - 7 * 86400000]] }] }));
+  if (cloud.user !== u) return;
+  cloud.feedNews = ((j.results || [])[0] || []).map(x => feedRe(x.id, x.data)).filter(r => r && r.from !== u.uid); bellPaint();
+}
+function feedNewsRows() {
+  const seen = newsSeen(), rec = on => { const i = on.indexOf('/'); return S[on.slice(0, i)].get(on.slice(i + 1)); }, list = (cloud.feedNews || []).filter(r => !seen.has('f' + r.id) && rec(r.on)), by = new Map();
+  for (const r of list) { const k = r.kind === 'cheer' ? r.on : r.id; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  return [...by.values()].map(rs => ({ rs, at: rs.map(r => r.at).sort().pop() })).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20).map(({ rs }) => { const r = rs[0], x = rec(r.on), names = [...new Set(rs.map(y => feedName(y.from, y.name)))].join($t('、'));
+    return h('button', { class: 'news-row', type: 'button', onclick: () => { coachNewsSeen(rs.map(y => 'f' + y.id)); feed.who = null; feed.jump = cloudMe() + '|' + r.on; feed.at = 0; const n = daysAgo(x.date) + 1; while (feed.days < n) feed.days *= 2; feed.show = Math.max(feed.show, 200); if (/^#\/social$/.test(location.hash)) refresh(); else location.hash = '#/social'; } },
+      h('span', { class: 'news-ic' }, feedIc(r.kind === 'cheer' ? 'clap' : 'talk')), h('span', { class: 'news-t' }, h('b', null, names), h('span', null, r.kind === 'cheer' ? $t('幫你加油') : r.text), h('small', null, [r.on.startsWith('logs/') ? feedTitle({ kind: 'logs', rec: x }, sessDid(x)) : actName(x), fmtDate(x.date)].join('・'))), icon('right', 20, 2.5)); });
+}
+/* 社群：三格「動態｜家人｜教室」（#/social、#/family、#/rooms）。最上面是收到的邀請（家人的、教室的放在一起，每一列標是哪一種），哪一格都看得到 */
 const SOCIAL_RE = /^#\/(?:social|family|rooms)$/;
 const socTag = (txt, cls) => h('span', { class: 'badge soc-tag ' + cls }, txt);
 const socHead = (ic, t, btn) => h('div', { class: 'page-head soc-head' }, h('h2', null, icon(ic, 26, 2.2), t), btn || null);
@@ -13870,6 +14157,7 @@ function viewSocial(root, jid) {
     addKids(root, h('p', { class: 'muted', role: 'status' }, $t('連線中…'))); return;
   }
   roomsNow();
+  const at = jid || /^#\/family/.test(location.hash) ? 'family' : /^#\/rooms/.test(location.hash) ? 'rooms' : 'social';
   const meUid = cloudMe(), who = new Map((v.people || []).map(p => [p.uid, p])), rooms = v.rooms || [];
   const { inv, sec } = famPart(v, jid, live, meUid, who);
   const rinv = (v.invites || []).map(r => h('div', { class: 'set-line' },
@@ -13878,7 +14166,9 @@ function viewSocial(root, jid) {
   if (inv.length || rinv.length) addKids(root, h('div', { class: 'card room-invs' }, h('h2', null, $t('邀請')), inv, rinv));
   const rsec = h('section', { class: 'soc-sec soc-rooms' }, socHead('rooms', $t('教室'), B('btn-primary btn-lg', $t('＋ 開一個教室'), openRoomNew)), stuToday(rooms, meUid, who),
     rooms.length ? h('div', { class: 'room-grid' }, rooms.map(r => roomCard(r, meUid, who))) : h('p', { class: 'muted', role: 'status' }, $t('還沒有學生')));
-  if (rooms.some(r => r.coach === meUid)) addKids(root, rsec, sec); else addKids(root, sec, rsec);   // 自己開了教室（教練）：教室放前面
+  addKids(root, h('div', { class: 'seg soc-tabs', role: 'group', 'aria-label': $t('社群') }, [['social', $t('動態')], ['family', $t('家人')], ['rooms', $t('教室')]].map(([k, l]) => h('button', { type: 'button', class: k === at ? 'on' : null, 'aria-pressed': String(k === at), onclick: () => { if (k !== at || jid) location.hash = '#/' + k; } }, l))));
+  if (at === 'social') return feedView(root);
+  addKids(root, at === 'rooms' ? rsec : sec);
   if (!live) for (const el of root.querySelectorAll('button:not(.fam-main), input')) el.disabled = true;   // 還在連線：先照上次的樣子畫，按鈕等連上再開（卡片照樣點得進去）
 }
 /* 社群頁的家人那一段：收到的邀請（放到最上面那張）、每一位家人的卡片（看紀錄、移除）、家人看得到什麼、加家人 */
@@ -13886,7 +14176,7 @@ function famPart(v, jid, live, meUid, who) {
   const byName = (x, y) => String(x.name).localeCompare(String(y.name), 'zh-Hant');
   const fams = (v.fams || []).map(x => who.get(x)).filter(Boolean).sort(byName);
   const received = [...(jid ? [famLink.x] : []), ...(v.famIn || [])], out = v.famOut || [];
-  const leave = () => { famLink.id = null; famLink.x = null; if (jid) location.replace('#/social'); };
+  const leave = () => { famLink.id = null; famLink.x = null; if (jid) location.replace('#/family'); };
   // 收到的邀請放最上面（要處理的事先看到），跟教室頁的「邀請」同一種卡片
   const inv = received.map(x => h('div', { class: 'set-line' },
     h('div', null, h('div', { class: 'soc-inv-n' }, h('div', { class: 'label', style: 'font-size:1.1rem' }, x.name || x.email), socTag($t('家人'), 'gray')), x.email && x.name ? h('div', { class: 'muted small' }, x.email) : null),
@@ -17341,13 +17631,13 @@ function newsRows() {
   return [
     ...fam.map(x => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('family', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{0}邀請你當家人', { 0: x.name || x.email })), x.name && x.email ? h('small', null, x.email) : null),
       h('div', { class: 'row news-acts' }, B('btn-line', $t('不要'), async () => { if (await roomDo(() => famDecline(x))) { bellPaint(); if (cloudCanPaint()) refresh(); } }, { 'data-stay': '' }),
-        B('btn-primary', $t('接受'), async () => { if (await roomDo(() => famAccept(x), $t('已和{0}成為家人', { 0: x.name || x.email }))) location.hash = '#/social'; })))),
+        B('btn-primary', $t('接受'), async () => { if (await roomDo(() => famAccept(x), $t('已和{0}成為家人', { 0: x.name || x.email }))) location.hash = '#/family'; })))),
     ...inv.map(r => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('rooms', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{coachName}邀請你加入「{name}」', { coachName: r.coachName, name: r.name }))),
       h('div', { class: 'row news-acts' }, B('btn-line', $t('不要'), async () => { if (await roomDo(() => roomDecline(r))) { bellPaint(); if (cloudCanPaint()) refresh(); } }, { 'data-stay': '' }),
         B('btn-primary', $t('加入'), async () => { if (await roomDo(() => roomJoin(r), $t('已加入「{name}」', { name: r.name }))) location.hash = '#/rooms/' + encodeURIComponent(r.id); })))),
     ...todo.map(p => h('div', { class: 'news-row' }, h('span', { class: 'news-ic' }, icon('plans', 22, 2.2)), h('span', { class: 'news-t' }, h('b', null, $t('{0}指派了課表「{1}」', { 0: p.from.name, 1: p.title })), h('small', null, $t('還沒排日期'))),
       h('div', { class: 'row news-acts' }, h('a', { class: 'btn btn-line', href: '#/plan/' + p.id }, $t('看課表')), B('btn-primary', $t('選日子'), () => openAssign(p, null, refresh))))),
-    ...news.map(newsRow)];
+    ...(v ? feedNewsRows() : []), ...news.map(newsRow)];
 }
 /* 鈴鐺：電腦在帳號那一條、手機在上面那一條，都在頭像左邊；沒有通知就不出現。按了在下面展開，按「不要」留著繼續看下一則，其他的按了就收起來 */
 const bells = [];
@@ -20499,7 +20789,7 @@ const buddyNow = () => { if (!CLOUD_OK || cloud.state !== 'in' || !S.settings.bu
 const fireIc = (size = 18) => drawn({ viewBox: '0 0 20 20', class: 'coin-ic', width: size, height: size, 'aria-hidden': 'true' }, '<path d="M10 1.5c.6 3.4 4.8 5 4.8 9.6a4.8 4.8 0 0 1 -9.6 0c0 -1.9 .9 -3 1.8 -4c.3 1.3 .9 2 1.6 2.3c-.4 -2.7 .2 -5.6 1.4 -7.9z" fill="#e0662f"></path><path d="M10 9.5c1 1.4 2.2 2.2 2.2 3.9a2.2 2.2 0 0 1 -4.4 0c0 -1.6 1.3 -2.4 2.2 -3.9z" fill="#ffd98a"></path>');
 const pawIc = (size = 18) => drawn({ viewBox: '0 0 20 20', class: 'coin-ic', width: size, height: size, 'aria-hidden': 'true' }, '<ellipse cx="10" cy="13.2" rx="4.6" ry="3.8" fill="#7a4324"></ellipse><circle cx="4.2" cy="8.6" r="2" fill="#7a4324"></circle><circle cx="8" cy="5.4" r="2" fill="#7a4324"></circle><circle cx="12.4" cy="5.4" r="2" fill="#7a4324"></circle><circle cx="15.9" cy="8.6" r="2" fill="#7a4324"></circle>');
 const petChip = () => (petsNow().list.length ? h('a', { class: 'coin-chip', href: '#/pets', 'aria-label': $t('寵物') }, pawIc(), h('b', null, String(petsNow().list.length))) : null);
-const homeChips = () => { petHatch(null); const b = buddyNow(); return h('div', { class: 'home-chips' + (b ? ' tri' : '') }, coinChip(), petChip(), b ? h('a', { class: 'coin-chip', href: '#/social', 'aria-label': $t('和{name}一起連續 {n} 天', { name: b.b.name, n: b.n }) }, fireIc(), h('b', null, String(b.n))) : null); };   // 步數夠了的蛋，回到首頁就孵出來
+const homeChips = () => { petHatch(null); const b = buddyNow(); return h('div', { class: 'home-chips' + (b ? ' tri' : '') }, coinChip(), petChip(), b ? h('a', { class: 'coin-chip', href: '#/family', 'aria-label': $t('和{name}一起連續 {n} 天', { name: b.b.name, n: b.n }) }, fireIc(), h('b', null, String(b.n))) : null); };   // 步數夠了的蛋，回到首頁就孵出來
 /* 寵物頁：每一隻的名字、吃飽幾格、餵、帶哪一隻；蛋還要走幾步 */
 function viewPets(root) {
   const body = h('div', { class: 'pets' });
@@ -24875,7 +25165,7 @@ function aboutFeats(addr, copyPrompt) {
       body: [fsteps([CLOUD_OK ? $t('在「設定」的「手錶與其他 App」連結 Strava，手錶、車表記的活動會自己進來') : null, $t('跟連上的 AI 說「今天跑了 5 公里、30 分鐘」，也可以直接貼 Strava、Garmin 的截圖'), [$t('從 Garmin Connect 匯出的檔案，用指令列工具放進來：'), cmd($t('home-gym activities add 檔案'))], $t('同一筆傳兩次不會變兩筆')].filter(Boolean)),
         CLOUD_OK ? links(setLink('watch', $t('手錶與其他 App'))) : null], media: noclip('f_act') },
     CLOUD_OK ? { k: 'rooms', tab: $t('家人與教室'), ic: 'family', h: $t('家人與教室'), line: $t('開一個教室，邀請一起運動的人。'),
-      body: [fsteps([$t('在「社群」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方'), $t('對方用自己的 Google 帳號登入，在「社群」按「加入」'),
+      body: [fsteps([$t('在「社群」的「教室」按「＋ 開一個教室」，寫名稱和對方的 email，再按「分享邀請」用 LINE 或電子郵件傳給對方'), $t('對方用自己的 Google 帳號登入，在「社群」按「加入」'),
         $t('教練看得到每個人的進度，可以指派課表；同學之間看不看得到，教練在「設定」選「大家互相看得到進度」或「只有教練看得到進度」')]),
         h('p', { class: 'ffam' }, $t('家人之間互相看得到彼此的進度。'))], media: noclip('family') } : null,
     { k: 'import', tab: $t('匯入紀錄'), ic: 'f_import', h: $t('匯入以前的紀錄'), line: $t('以前的紀錄放進來，紀錄頁和個人最佳就從那時候開始算。'),
