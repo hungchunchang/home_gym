@@ -5718,6 +5718,7 @@ en: {
 "\"{0}\" 重複定義了": "\"{0}\" is defined twice",
 "必填，請寫動作名稱": "Required: write the exercise name",
 "{0}.youtube 不是一支 YouTube 影片的網址，先忽略。": "{0}.youtube isn't a YouTube video link; ignoring it for now.",
+"{0}（{1}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（{2}）沒有存進去，請記在紀錄或筆記裡。": "{0} ({1}): a description only says how to do the exercise. The sets, weights or results of one workout ({2}) were left out; keep them in records or notes.",
 "「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。": "\"{0}\" ({1}) has the same name as {2} in your exercises; it will be treated as the same exercise and keep its video notes.",
 "必填，至少要有一次訓練": "Required: at least one session",
 "{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。": "{0}.day \"{1}\" isn't understood (use mon/tue/wed/thu/fri/sat/sun); ignoring it for now.",
@@ -8315,6 +8316,7 @@ ja: {
 "\"{0}\" 重複定義了": "\"{0}\" が重複して定義されています",
 "必填，請寫動作名稱": "必須：動作の名前を書いてください",
 "{0}.youtube 不是一支 YouTube 影片的網址，先忽略。": "{0}.youtube は YouTube 動画の URL ではないため、ひとまず無視します。",
+"{0}（{1}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（{2}）沒有存進去，請記在紀錄或筆記裡。": "{0}（{1}）：説明にはやり方だけを書きます。ある日のセット数・重さ・記録（{2}）は保存していません。記録かメモに残してください。",
 "「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。": "「{0}」（{1}）は動作ライブラリの {2} と同じ名前なので、同じ動作として扱い、これまでの動画ノートを引き継ぎます。",
 "必填，至少要有一次訓練": "必須：トレーニングを少なくとも 1 回入れてください",
 "{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。": "{0}.day \"{1}\" が読み取れません（mon/tue/wed/thu/fri/sat/sun を使います）。ひとまず無視します。",
@@ -8545,7 +8547,7 @@ ja: {
 "柔軟度": "柔軟性"
 }
 };
-const I18N_PAT = ["配速的 min、max（或 value）寫 \"5:30\" 或秒數（每公里），必須在 {0} 到 {1} 秒之間，min 不能比 max 大","找不到動作 \"{0}\"。請在 exercises 裡定義它（id、name、bodyParts、description）。","{0} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。","{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。","{0} 同時寫了 reps 和 durationSec，會以 durationSec（計時）為準。","min、max（或 value）必須在 {0} 到 {1} 之間，min 不能比 max 大","{0} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。","「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。","{0}.youtube 不是一支 YouTube 影片的網址，先忽略。","schema 應該是 \"{0}\"（目前是 {1}），仍會照這個格式檢查。","{0}.sport \"{1}\" 看不懂（要用 {2}），先當成 other。","{0}.type \"{1}\" 看不懂（要用 {2}），先當成 other。","\"{0}\" 不是 YYYY-MM-DD 格式的日期","一週只排了 {0} 天肌力（建議 2–3 天）","沒有寫 weekOf，先當作本週（{0}）。","{0} 個動作都沒寫用多重，或做完該有多累","\"{0}\" 只能用英文小寫、數字、連字號","「{0}」大約 {1} 分鐘，超過 60 分鐘","{0}一組每邊 {1} 下，超過 15 下","{0}一組{1} {2} 下，超過 15 下","{0}沒寫用多重，或做完該有多累","{0}一組 {1} 下，超過 15 下","{0}排了 {1} 組，超過 3 組","JSON 語法有錯：{0}","（還有 {0} 個動作）","{0}（還有 {1} 個動作）","{0} 公斤 × {1} 下","\"{0}\" 重複定義了","「{0}」還沒排星期幾","{0} 公斤 × {1} {2}","{0} 公斤最多幾下","第 {0} 次訓練","（也算：{0}）","{0} 下最重","- {0}　{1}　{2}","- {0} {1}　{2}","- {0}{1}　{2}　{3}","沒有{0}動作","{0} 公里","{0} 公尺","{0} 公斤","要用 {0}","加{0}動作","{0}最快","{0} 下","{0}　{1}","{0}：{1}"];
+const I18N_PAT = ["配速的 min、max（或 value）寫 \"5:30\" 或秒數（每公里），必須在 {0} 到 {1} 秒之間，min 不能比 max 大","找不到動作 \"{0}\"。請在 exercises 裡定義它（id、name、bodyParts、description）。","{0} 同時寫了 durationSec 和 distanceM，會以 durationSec（計時）為準。","{0}.day \"{1}\" 看不懂（要用 mon/tue/wed/thu/fri/sat/sun），先忽略。","{0} 同時寫了 reps 和 durationSec，會以 durationSec（計時）為準。","{0}（{1}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（{2}）沒有存進去，請記在紀錄或筆記裡。","min、max（或 value）必須在 {0} 到 {1} 之間，min 不能比 max 大","{0} 有 steps，items 先忽略（一次訓練是重訓或耐力課，只能選一種）。","「{0}」（{1}）和動作庫裡的 {2} 同名，會當成同一個動作，沿用原本的影片筆記。","{0}.youtube 不是一支 YouTube 影片的網址，先忽略。","schema 應該是 \"{0}\"（目前是 {1}），仍會照這個格式檢查。","{0}.sport \"{1}\" 看不懂（要用 {2}），先當成 other。","{0}.type \"{1}\" 看不懂（要用 {2}），先當成 other。","\"{0}\" 不是 YYYY-MM-DD 格式的日期","一週只排了 {0} 天肌力（建議 2–3 天）","沒有寫 weekOf，先當作本週（{0}）。","{0} 個動作都沒寫用多重，或做完該有多累","\"{0}\" 只能用英文小寫、數字、連字號","「{0}」大約 {1} 分鐘，超過 60 分鐘","{0}一組每邊 {1} 下，超過 15 下","{0}一組{1} {2} 下，超過 15 下","{0}沒寫用多重，或做完該有多累","{0}一組 {1} 下，超過 15 下","{0}排了 {1} 組，超過 3 組","JSON 語法有錯：{0}","（還有 {0} 個動作）","{0}（還有 {1} 個動作）","{0} 公斤 × {1} 下","\"{0}\" 重複定義了","「{0}」還沒排星期幾","{0} 公斤 × {1} {2}","{0} 公斤最多幾下","第 {0} 次訓練","（也算：{0}）","{0} 下最重","- {0}　{1}　{2}","- {0} {1}　{2}","- {0}{1}　{2}　{3}","沒有{0}動作","{0} 公里","{0} 公尺","{0} 公斤","要用 {0}","加{0}動作","{0}最快","{0} 下","{0}　{1}","{0}：{1}"];
 function $t(key, p) {
   let s = LANG !== 'zh' && I18N[LANG][key] != null ? I18N[LANG][key] : key;
   if (p) { s = s.replace(/\{([\w$]+)\}/g, (m, k) => (k in p ? String(p[k]) : m)); if (LANG === 'en') s = enOne(s); }
@@ -8731,6 +8733,16 @@ const nowISO = () => new Date().toISOString();
 const str = v => v == null ? '' : String(v).trim();
 const strList = v => Array.isArray(v) ? v.map(str).filter(Boolean) : str(v) ? str(v).split(/[,，、\n]/).map(str).filter(Boolean) : [];
 const intOf = v => { const n = Number(v); return (v === '' || v == null || typeof v === 'boolean' || !Number.isInteger(n)) ? NaN : n; };
+/* 動作的說明、要點只寫「怎麼做」，每個人看都一樣；某一次訓練的組數、重量、成績（「5x5，55 kg」「此筆紀錄為 easy max 190 kg」）不放在這裡，那是紀錄和筆記的事
+   （教練指派課表的時候，動作的說明會跟著送給學生）。括號裡只有成績的，拿掉括號；整句在講成績的，拿掉那一句。回傳 { text, cut }：cut 是拿掉的那幾段 */
+function plainHow(text) {
+  const REC = /[此這本該]筆紀錄|[這本此]次紀錄|原紀錄|原始紀錄|原本的紀錄|重量標示|未填入|總量\s*\d|個人最佳|個人紀錄|自己ベスト|この記録|personal (?:best|record)|easy\s*max|\bmax\b|\d\s*RM\b|\d+\s*[x×*＊]\s*\d+|\d{4}-\d{1,2}-\d{1,2}|\d+\s*(?:reps?|attempts?)\b/i;
+  const bare = t => /\d/.test(t) && !t.replace(/[\d\s.,，、:：\/／x×*＊@%+\-–~～]|kg|公斤|lbs?|磅|下|組|秒|分鐘|reps?|sets?/gi, '');
+  const cut = [];
+  let t = str(text).replace(/\s*[（(]([^（()）]*)[)）]/g, (m, inner) => REC.test(inner) || bare(inner) ? (cut.push(m.trim()), '') : m);
+  t = t.split(/(?<=[。！？!?；;\n]|\.\s)/).filter(x => !REC.test(x) || (cut.push(x.trim()), false)).join('').trim();
+  return { text: t, cut };
+}
 /* YouTube 的網址：時間（12、1:30、1:02:03；寫不成時間是 NaN、空的是 null）、看影片的網址、從網址認出是哪一支影片 */
 const clockSec = v => { const t = String(v == null ? '' : v).trim().replace(/：/g, ':'); if (!t) return null; if (/^\d+$/.test(t)) return Number(t); const m = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(t); return !m ? NaN : m[3] != null ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : Number(m[1]) * 60 + Number(m[2]); };
 const ytWatch = (id, from) => `https://www.youtube.com/watch?v=${id}${from ? `&t=${from}s` : ''}`;
@@ -9931,7 +9943,7 @@ exercises 裡的每個動作
 - id：動作的固定代號（必填）。只能用英文小寫、數字和連字號，例如 "chair-sit-to-stand"。同一個動作永遠用同一個 id —— 網頁靠 id 找出以前錄的影片筆記和訓練紀錄。
 - name：動作的中文名稱（必填）。
 - bodyParts：訓練部位（字串陣列），例如 ["大腿前側", "臀部"]。
-- description：動作怎麼做。用高齡者看得懂的白話文，2 到 4 句。
+- description：動作怎麼做。用高齡者看得懂的白話文，2 到 4 句。只寫每個人做都一樣的做法；不要寫某一次訓練的組數、重量、日期或成績（那些寫在 items，或記在紀錄裡）。
 - cues：動作要點（字串陣列，選填），每點一句短句。
 - equipment：需要的器材（選填）。
 
@@ -10085,7 +10097,10 @@ function validatePlan(raw) {
     }
     const followAs = ['hiit', 'yoga', 'stretch', 'other'].includes(str(e.followAs)) && yt ? str(e.followAs) : '';
     if (followAs && yt) { delete yt.from; delete yt.to; }
-    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: str(e.description), cues: strList(e.cues), equipment: str(e.equipment), catalogId: str(e.catalogId), ...(yt ? { yt } : {}), ...(followAs ? { follow: { as: followAs } } : {}) });
+    /* 說明、要點裡某一次訓練的成績不收（plainHow）：只留怎麼做 */
+    const how = plainHow(e.description), cueHow = strList(e.cues).map(plainHow), cut = [...how.cut, ...cueHow.flatMap(c => c.cut)];
+    if (cut.length) warnings.push(`${p}（${name}）的說明只寫怎麼做：某一次訓練的組數、重量、成績（${cut.join('、')}）沒有存進去，請記在紀錄或筆記裡。`);
+    defs.set(id, { id, name, bodyParts: strList(e.bodyParts != null ? e.bodyParts : e.bodyPart), description: how.text, cues: cueHow.map(c => c.text).filter(Boolean), equipment: str(e.equipment), catalogId: str(e.catalogId), ...(yt ? { yt } : {}), ...(followAs ? { follow: { as: followAs } } : {}) });
   });
   for (const d of defs.values()) {
     if (S.exercises.has(d.id)) { idMap.set(d.id, d.id); continue; }
