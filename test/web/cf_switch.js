@@ -13,7 +13,8 @@ const PORT = +(process.env.CF_PORT || 9676), LAG = 150;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const MORE = () => {
-  window.__now = () => ({ who: statsState.who, sel: (document.querySelector('.rtop .rwho-s') || {}).value || null, wait: !!document.querySelector('.rbody .rwait'), txt: document.querySelector('.rbody') ? document.querySelector('.rbody').textContent : '', over: __t.overflow() });
+  window.__now = () => ({ who: statsState.who, sel: (document.querySelector('.rtop .rwho-s') || {}).value || null, wait: !!document.querySelector('.rbody .rwait'), txt: document.querySelector('.rbody') ? document.querySelector('.rbody').textContent : '', over: __t.overflow(),
+    full: (c => !c || c.getBoundingClientRect().width > document.querySelector('.rbody').clientWidth * .9)(document.querySelector('.rbody > .empty')) });
   /* 換人，記下畫面什麼時候開始不一樣、什麼時候看得到 text */
   window.__pickWho = async (uid, text) => {
     const s = document.querySelector('.rtop .rwho-s'), t0 = performance.now(), ms = () => Math.round(performance.now() - t0);
@@ -77,7 +78,7 @@ const MORE = () => {
     if (w === 1728 && lang !== 'zh') { net.lag = 0; await C.ev(l => { localStorage.setItem('homegym-lang', l); S.settings.lang = l; return saveSettings(); }, lang); await C.reload('#/stats'); await C.ev(HELP); await C.ev(MORE); await C.ev(() => __settle()); }
     await C.size(w, h); net.lag = 2500;
     r = await C.ev(async a => { await __t.until(() => !personBusy.size, 15000); cloud.cache.delete(a); openPerson(a); await __t.frames(2); return __now(); }, uA);
-    check(`K7 ${lang} ${w}: 載入中 fits`, r.wait && r.over === 0 && r.txt === { zh: '載入中…', en: 'Loading…', ja: '読み込み中…' }[lang], r);
+    check(`K7 ${lang} ${w}: 載入中 fits`, r.wait && r.full && r.over === 0 && r.txt === { zh: '載入中…', en: 'Loading…', ja: '読み込み中…' }[lang], r);
     await C.shot(path.join(OUT, `wait-${lang}-${w}.png`));
   }
   console.log(`\n${pass} passed, ${fail} failed`);
