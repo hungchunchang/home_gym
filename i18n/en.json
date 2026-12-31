@@ -2829,5 +2829,6 @@
  "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
  "做好的影片在這台裝置上放不出來，請按「重做」": "The finished video won't play on this device. Press “Redo”",
  "沒有傳出去：{why}": "Not sent: {why}",
- "有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded"
+ "有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded",
+ "不是影片檔": "Not a video file"
 }
