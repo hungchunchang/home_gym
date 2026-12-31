@@ -808,5 +808,53 @@
   "url": "https://doi.org/10.1519/jsc.0b013e318276b873",
   "read": "abstract",
   "about": "15 位健康男性，坐姿和站姿、槓鈴和啞鈴肩推"
+ },
+ "mcbride2026": {
+  "authors": "McBride et al.",
+  "year": 2026,
+  "title": "International normative values for the weight-bearing lunge test across age and sex in 899 healthy adults",
+  "url": "https://doi.org/10.1016/j.msksp.2026.103525",
+  "read": "full",
+  "about": "加拿大、西班牙、伊朗 899 人，18 歲以上，照年齡和性別分；膝蓋碰牆量腳尖離牆幾公分"
+ },
+ "gill2020": {
+  "authors": "Gill et al.",
+  "year": 2020,
+  "title": "Shoulder range of movement in the general population: age and gender stratified normative data using a community-based cohort",
+  "url": "https://doi.org/10.1186/s12891-020-03665-9",
+  "read": "full",
+  "about": "澳洲 2404 位 20 歲以上、肩膀不痛的人，站著自己把手舉高，用傾斜儀量"
+ },
+ "hoffmann2019": {
+  "authors": "Hoffmann et al.",
+  "year": 2019,
+  "title": "Normative-referenced percentile values for physical fitness among Canadians",
+  "url": "https://doi.org/10.25318/82-003-x201901000002-eng",
+  "read": "full",
+  "about": "加拿大全國調查 5188 人；坐姿前彎 26 公分是碰到腳尖"
+ },
+ "wang2024": {
+  "authors": "Wang et al.",
+  "year": 2024,
+  "title": "Functional Fitness Norms of Community-Dwelling Older Adults in Southern Rural Taiwan: A Cross-Sectional Study",
+  "url": "https://doi.org/10.3390/healthcare12020213",
+  "read": "full",
+  "about": "嘉義 3332 位 55 歲以上的人，照年齡和性別分"
+ },
+ "barros2025": {
+  "authors": "Barros-Poblete et al.",
+  "year": 2025,
+  "title": "30 Seconds Sit-to-Stand Test: Reference Values for the Chilean Population",
+  "url": "https://doi.org/10.4067/s0034-98872025000500329",
+  "read": "abstract",
+  "about": "智利 499 人，18–80 歲，照年齡和性別分"
+ },
+ "pan2022": {
+  "authors": "Pan et al.",
+  "year": 2022,
+  "title": "Physical fitness and its correlation with handgrip strength in active community-dwelling older adults",
+  "url": "https://doi.org/10.1038/s41598-022-21736-w",
+  "read": "full",
+  "about": "宜蘭 2130 位 65 歲以上、有在活動的人；論文沒寫單腳站最多計幾秒、做幾次"
  }
 }

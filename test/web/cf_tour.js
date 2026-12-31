@@ -71,6 +71,9 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   check('T2 "開始" opens the self-check first — the page\'s own dialog ("開始前，先看看身體狀況"); the tour gets out of the way while it is open', r.title === '開始前，先看看身體狀況' && r.hidden, r);
   await shot(A, 'tour2-d00b-check-1728');
   await A.ev(async () => { const m = __t.modal(); for (const g of m.querySelectorAll('.pq-row .seg')) g.querySelectorAll('button')[1].click(); await __t.frames(1); await __t.click('好了', m); });
+  await step(A, 'mob', 'T2b every answer "否" and no body check yet: "要做身體檢定嗎？", centred, with 之後再說 and 開始', t => t.c && t.text === '要做身體檢定嗎？五個動作，大約 5 分鐘。' && eq(t.btns, ['之後再說', '開始']) && !t.skip, '開始', 'tour2-d00c-mob-1728');
+  r = await A.ev(async () => { await __t.until(() => __t.modal(), 3000); const m = __t.modal(), title = m.querySelector('h2').firstChild.textContent; m.querySelector('.modal-head button').click(); return { title }; });
+  check('T2c "開始" opens 身體檢定; closing it goes on with the tour', r.title === '身體檢定', r);
   await step(A, 'history', 'T3 after the self-check: "你有以前的運動紀錄嗎？" centred, with 略過, 沒有 and 有', t => t.c && t.text === '你有以前的運動紀錄嗎？' && eq(t.btns, ['沒有', '有']) && t.skip, '有', 'tour2-d01-history-1728');
   await step(A, 'settings', 'T4 "有": the hole is on "設定" in the side bar, the bubble to its right; five dots, the first one on; only "略過" (it has to be pressed)',
     t => t.text === '以前的紀錄從「設定」匯入，先按這裡。' && eq(t.dots, [5, 1]) && t.btns.length === 0 && t.skip && t.hit === '設定' && t.bub[0] >= t.hole[2], 'tap', 'tour2-d02a-settings-1728');
@@ -117,6 +120,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   r = await A.ev(async () => { await __t.go('#/about'); await __t.click('重新看新手教學'); await __t.until(() => __t.modal(), 3000); const m = __t.modal(); const o = { title: m.querySelector('h2').firstChild.textContent, step: tour && tour.step };
     await __t.click('略過', m); return o; });
   check('T28 "重新看新手教學" starts again from the self-check (no welcome)', r.title === '開始前，先看看身體狀況' && r.step === 'check', r);
+  await step(A, 'mob', 'T28b still no body check: asked again', t => t.c, '之後再說');
   await step(A, 'history', 'T29 then the history question', t => t.c, '沒有');
   await step(A, 'plans', 'T30 "沒有" skips the import part: four dots, the first one on', t => eq(t.dots, [4, 1]), null);
   r = await A.ev(async () => { document.querySelector('.tour-bub .tour-skip').click(); await __t.frames(2); return { tour: !!tour, root: !!document.querySelector('.tour-root'), kv: await __tourKv() }; });
