@@ -97,6 +97,7 @@ html { overscroll-behavior-y: none; }   /* 捲到頂再往下拉：iPhone 會把
 /* 上一頁：只在點進去的頁面出現；一行小小的字，寫的是剛才那一頁的名稱 */
 .back-link { display: inline-flex; align-items: center; min-width: 0; min-height: 2.75rem; padding: 0 .4rem 0 .1rem; border: 0; background: none; color: var(--primary); font: inherit; font-size: .92rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .back-link > span { overflow: hidden; text-overflow: ellipsis; }
+.back-link.tight { min-width: 2.75rem; justify-content: center; padding: 0; } .back-link.tight > span { display: none; }   /* 字放不下（日文「メニュー表」）：只留箭頭，不切成「メニ…」 */
 .back-link:hover > span { text-decoration: underline; text-underline-offset: 3px; }
 .brand { font-weight: 900; font-size: 1.05rem; letter-spacing: .02em; text-decoration: none; color: var(--ink); white-space: nowrap; }
 .tb-brand { display: none; }   /* 介紹頁的那一條才有（沒有選單，名稱放在上面這一條） */
@@ -3298,7 +3299,7 @@ h1, .btn-start, .me-val b { -webkit-text-stroke: .025em currentColor; }   /* 圓
 h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family: Huninn, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; font-weight: 400 !important; }
 .btn-start.btn-start-alt { background: #fbe6c6; border-color: transparent; }
 .hroom { display: block; overflow: hidden; background: linear-gradient(#f9d9a8 74.78%, #d98f56 74.78%); }
-.ph-room { position: relative; isolation: isolate; overflow: hidden; min-height: 6.4rem; padding: .9rem 8.4rem .9rem 1.2rem; border-radius: 1.2rem; align-items: center; }
+.ph-room { position: relative; isolation: isolate; overflow: hidden; min-height: 6.4rem; padding: .9rem 8.4rem 2.1rem 1.2rem; border-radius: 1.2rem; align-items: center; }   /* 下面留到地板線以上：兩行的標題、美幣、按鈕都放在牆上，不壓到牆和地板的交界線 */
 .ph-room > .hroom { position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, #d98f56 1.614rem, #f9d9a8 1.614rem); }
 .ph-room > .hroom > svg { position: absolute; right: 0; bottom: 0; width: auto; height: 6.4rem; aspect-ratio: 39 / 23; }
 .ph-room .lamp { display: none; }
@@ -3306,8 +3307,8 @@ h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family
 @media (max-width: 700px) { .ph-room { padding-right: 6.6rem; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: .5rem; } }
 .fin-hero { position: relative; isolation: isolate; overflow: hidden; align-items: flex-start; min-height: 13.5rem; padding: 1.1rem 1.3rem; border-radius: 1.3rem; }
 .fin-hero > .hroom { position: absolute; z-index: -1; inset: 0; }
-.fin-hero > div { max-width: 62%; } .fin-hero .muted { color: #5a3f2e; }
-@media (max-width: 700px) { .fin-hero { min-height: 6.4rem; padding: .8rem 6.6rem .8rem 1rem; border-radius: 1.2rem; } .fin-hero > .hroom { background: linear-gradient(to top, #d98f56 1.614rem, #f9d9a8 1.614rem); } .fin-hero > .hroom > svg { position: absolute; right: 0; bottom: 0; width: auto; height: 6.4rem; aspect-ratio: 39 / 23; } .fin-hero .lamp { display: none; } .fin-hero > div { max-width: none; } }
+.fin-hero > div:not(.hroom) { max-width: 62%; } .fin-hero .muted { color: #5a3f2e; }   /* 房間本身也是 div：不可以跟著縮成 62% 寬 */
+@media (max-width: 700px) { .fin-hero { min-height: 6.4rem; padding: .8rem 6.6rem 2.1rem 1rem; border-radius: 1.2rem; } .fin-hero > .hroom { background: linear-gradient(to top, #d98f56 1.614rem, #f9d9a8 1.614rem); } .fin-hero > .hroom > svg { position: absolute; right: 0; bottom: 0; width: auto; height: 6.4rem; aspect-ratio: 39 / 23; } .fin-hero .lamp { display: none; } .fin-hero > div:not(.hroom) { max-width: none; } }
 .hroom.night { background: linear-gradient(transparent 74.78%, #222b57 74.78%); }
 .hroom > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .home-head { position: relative; isolation: isolate; }
@@ -3335,7 +3336,7 @@ h1, .rest-num, .do-timer, .big-btn, .btn-start, .tr-set, .me-val b { font-family
   .home-head { --rh: min(13.2rem, 58.97vw); display: block; margin: -1.05rem -1.7rem 0; padding: 0 1.7rem; }
   .home-head > .hroom { inset: 0 0 auto; height: var(--rh); border-radius: 0; }
   .home-sky { min-height: var(--rh); padding: .8rem 0 0; }
-  .home-sky .home-eyebrow { max-width: 78%; font-size: .85rem; } .home-sky .home-when { margin-left: .5rem; } .home-head .lamp { transform: translate(9px, 39px) scale(.79); }
+  .home-sky .home-eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; max-width: 78%; font-size: .85rem; } .home-sky .home-when { margin-left: 0; }   /* 連結放不下換到下一行（英文）：跟上一行的左邊對齊 */ .home-head .lamp { transform: translate(9px, 39px) scale(.79); }
   .home-sky h1 { max-width: 58%; margin-top: .1rem; font-size: 1.95rem; line-height: 1.15; }
   .home-head .home-meta { padding: .6rem 0 .8rem; }
 }
@@ -3457,7 +3458,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .fam-show { display: flex; align-items: flex-end; gap: .8rem; } .fam-fig { display: flex; align-items: flex-end; gap: .2rem; flex: none; } .fam-fig > svg:first-child { height: 5.4rem; width: auto; }
 .fam-lv { display: flex; flex-wrap: wrap; gap: .3rem; } .fam-streak { display: flex; align-items: center; gap: .35rem; } .fam-coin { display: inline-flex; align-items: center; gap: .25rem; }
 @media (max-width: 700px) { .home-sky > .home-chips.tri { flex-direction: column; align-items: flex-start; gap: .25rem; } }   /* 手機：夥伴站在旁邊的時候，三個小數字直排，不要蓋到夥伴的頭 */
-.pets { display: grid; gap: .6rem; margin-top: 1rem; max-width: 40rem; }
+.pets { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1rem; max-width: 40rem; }   /* 那一欄可以比內容窄：字長的語言（英文的按鈕）不會把卡片撐出畫面 */
 .pet-food { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .pet-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; } .pet-row.on { border-color: var(--good); }
 .pet-pic.mid { width: 4rem; height: 3.85rem; }
@@ -4707,7 +4708,7 @@ en: {
 "今天做了 {n} 組": "{n} sets today",
 "{date} 做了 {n} 組": "{date}: {n} sets",
 "＋ 新增課表": "＋ New plan",
-"新增紀錄": "Log past workout",
+"新增紀錄": "Past workout",
 "這一週的訓練": "This week's workouts",
 "上一週": "Previous week",
 " 日": "",
@@ -20812,7 +20813,7 @@ function viewPets(root) {
 /* 首頁：還沒有寵物的時候一張小卡片，先抽蛋，再用「呼吸 1 分鐘」孵出來；有寵物以後不佔位子，寵物在房間裡 */
 function petCard(redraw) {
   const p = petsNow(), nw = p.list.find(x => x.new);
-  if (nw) return h('div', { class: 'pet-card pet-new card' }, petSvg(nw), h('div', { class: 'grow' }, h('strong', null, $t('{kind}孵出來了', { kind: petKind(nw) || nw.name })), petNameBox(nw, redraw)), B('btn-line btn-sm', $t('好了'), () => { petNamed(nw.id); redraw(); }));   // 孵出來還沒取名字就離開了：下次回到首頁接著取
+  if (nw) return h('div', { class: 'pet-card pet-new card' }, petSvg(nw), h('div', { class: 'grow' }, h('strong', null, $t('{kind}孵出來了', { kind: petKind(nw) || nw.name })), petNameBox(nw, redraw)), B('btn-primary', $t('好了'), () => { petNamed(nw.id); redraw(); }));   // 孵出來還沒取名字就離開了：下次回到首頁接著取
   if (p.list.length || (!p.egg && giftLeft())) return null;   // 禮包還沒開：蛋在禮包裡，不另外放「抽一顆」
   if (!p.egg) return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('寵物蛋')), B('btn-primary', $t('抽一顆'), () => { petDraw(); redraw(); }));
   return h('div', { class: 'pet-card card' }, petSvg(null), h('strong', null, $t('做完一次訓練就孵出來')), trainingOn(ymd()) ? null : B('btn-line', BREATH_TITLE, () => addBreathPlan()));
@@ -26132,7 +26133,17 @@ function syncBack() {
     b.lastElementChild.textContent = from;
     if (from) b.setAttribute('aria-label', $t('回到{from}', { from })); else b.removeAttribute('aria-label');
   }
+  fitBack();
 }
+/* 上一頁的字被切掉的話（手機、字長的語言）只留箭頭；畫面變寬放得下了再放回來 */
+function fitBack() {
+  for (const b of document.querySelectorAll('.back-link')) {
+    b.classList.remove('tight'); const t = b.lastElementChild;
+    if (!b.hidden && t.scrollWidth > t.clientWidth + 1) b.classList.add('tight');
+  }
+}
+window.addEventListener('resize', fitBack);
+if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => fitBack()); for (const b of document.querySelectorAll('.back-link')) ro.observe(b.lastElementChild); }   // 旁邊多了鈴鐺、標題變長：字被擠到的時候也看一次
 try { history.scrollRestoration = 'manual'; } catch (e) { /* 舊瀏覽器沒有 */ }
 window.addEventListener('hashchange', () => {
   navTyped(); navLeave();
