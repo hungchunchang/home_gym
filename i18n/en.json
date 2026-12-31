@@ -2593,5 +2593,12 @@
  "灰色": "Gray",
  "人物、肌力、寵物": "Character, strength, pet",
  "美幣和買的東西": "Meibi and things bought",
- "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought"
+ "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
+ "影片載入中…": "Loading video…",
+ "影片載入中 {0}": "Loading video {0}",
+ "影片載入失敗": "Couldn't load the video",
+ "影片載入中，還有 {n} 段": "Loading, {n} left",
+ "播放選的這幾秒": "Play the selected seconds",
+ "其他組的影片還在{name}的裝置上，還沒傳上雲端": "Videos of the other sets are still on {name}'s device and not in the cloud yet",
+ "有 {n} 段打不開，沒有放進影片": "{n} clips couldn't be opened and were left out"
 }
