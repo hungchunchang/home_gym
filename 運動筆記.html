@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1f4fbf">
 <meta name="build" content="">
 <title>HomeGym家裡健身</title>
@@ -86,6 +86,7 @@ html { scrollbar-gutter: stable; }   /* 捲軸的位置一直留著：換到要�
 }
 /* 手機和窄螢幕：上面一條。左邊 ☰（點進去的頁面多一個「‹ 剛才那一頁」），中間是這一頁的名稱，右邊是帳號；選單從左邊滑出來 */
 html { overscroll-behavior-y: none; }   /* 捲到頂再往下拉：iPhone 會把整頁連上面這一條一起拉下來，露出一塊空的；關掉，那一條就固定在最上面 */
+@media (pointer: coarse) { html { touch-action: pan-x pan-y; } }   /* 手機、平板：只能捲，不能用兩指或連點兩下縮放（iPhone 會不理 viewport 的 user-scalable=no）；字的大小在設定裡調 */
 #topbar { position: sticky; top: 0; z-index: 20; }
 .tb-in { height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; padding: 0 .35rem; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tb-l, .tb-r { display: flex; align-items: center; min-width: 0; }
@@ -25520,6 +25521,8 @@ $('#drawer').addEventListener('click', e => { const a = e.target.closest('a[href
   if (siteVer.next && !(e.ctrlKey || e.metaKey || e.shiftKey)) verLoad();   // 網站有新的一版：到了那一頁就換
   if (!/^(home|stats)$/.test(a.dataset.tab || '') || e.ctrlKey || e.metaKey || e.shiftKey) return;
   fromToday(a.dataset.tab); if ((location.hash || '#/') === a.getAttribute('href')) route(false); });   // 已經在這一頁：網址沒變，自己重畫
+/* iPhone、iPad 兩指縮放：viewport 寫了不能縮放它也可能不理，在開始的時候擋掉（Mac 的觸控板不擋） */
+document.addEventListener('gesturestart', e => { if (navigator.maxTouchPoints > 0) e.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open') && !modalStack.length) { e.preventDefault(); menuOpen(false); } });
 /* 選單打開的時候 Tab 只在選單裡轉：最後一個再往下回到第一個（Shift+Tab 反過來）。不靠瀏覽器自己繞回來（有的瀏覽器會跳到網址列） */
 document.addEventListener('keydown', e => {
