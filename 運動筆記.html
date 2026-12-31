@@ -2214,8 +2214,8 @@ textarea.input.imp-text { min-height: 13rem; font-size: 1.05rem; line-height: 1.
 
 /* ---------- 動作庫與示意照片 ---------- */
 .lib-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0 1.1rem; }
-.lib-tools .input { flex: 1 1 15rem; max-width: 24rem; }
-.lib-tools select.input { flex: 0 1 12rem; }
+.lib-tools .input { flex: 1 1 12rem; max-width: 24rem; }
+.lib-tools select.input { flex: 0 1 9.5rem; }
 .thumb.illus { background: #f3e2c2; } .thumb.illus img, .hx-thumb.illus img { filter: sepia(.2) saturate(.78); }   /* 照片調暖、淡一點，跟畫的人物放在一起不會跳出來 */
 .thumb.illus img { position: absolute; inset: 0; object-fit: contain; }
 .ex-en { font-size: .8rem; color: var(--ink-2); line-height: 1.3; margin-top: -.25rem; }
@@ -3031,10 +3031,10 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .foot-eq > :nth-last-child(2) { grid-column: 1; }
   .foot-eq > :last-child { grid-column: 2; }
 }
-/* 動作影片：手機上搜尋一排，「全部部位」「全部器材」下面兩格一樣寬 */
+/* 動作影片：手機上兩排兩格一樣寬：搜尋｜全部，全部部位｜全部器材 */
 @media (max-width: 700px) {
   .lib-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lib-tools > .input:first-child { grid-column: 1 / -1; max-width: none; }
+  .lib-tools > .input:first-child { max-width: none; }
 }
 /* 動作頁（手機）：三個分頁的次數放在名稱下面；「錄影片／寫字／錄聲音」圖示在字上面，三顆一樣寬不會擠出去；改示範的三個來源名稱可以換行 */
 @media (max-width: 700px) {
@@ -4761,6 +4761,7 @@ en: {
 "做過": "Done",
 "沒做過": "Not done",
 "有影片筆記": "Has video notes",
+"自訂": "Custom",
 "要看哪些動作": "Which exercises to show",
 "搜尋動作名稱…": "Search exercise names…",
 "做過 {n} 次・上次 {date}": "Done {n} times · last {date}",
@@ -5411,7 +5412,6 @@ en: {
 "{what}的個人最佳": "Personal bests for {what}",
 "{name}的個人最佳": "Personal best for {name}",
 "{name}的最佳怎麼算": "How the best for {name} is worked out",
-"自訂": "Custom",
 "新增": "Add",
 "訓練動作": "Training exercises",
 "看單獨一組。": "From a single set.",
@@ -7391,6 +7391,7 @@ ja: {
 "做過": "やった",
 "沒做過": "やっていない",
 "有影片筆記": "動画ノートあり",
+"自訂": "カスタム",
 "要看哪些動作": "どの動作を表示するか",
 "搜尋動作名稱…": "動作の名前で検索…",
 "做過 {n} 次・上次 {date}": "{n} 回実施・前回 {date}",
@@ -8041,7 +8042,6 @@ ja: {
 "{what}的個人最佳": "{what}の自己ベスト",
 "{name}的個人最佳": "{name}の自己ベスト",
 "{name}的最佳怎麼算": "{name}のベストの決め方",
-"自訂": "カスタム",
 "新增": "追加",
 "訓練動作": "トレーニングの動作",
 "看單獨一組。": "1 セットごとに見ます。",
@@ -17969,7 +17969,7 @@ function libRows() {
     if (top(e.id) !== e.id) continue;
     const names = [...exNames(e), ...[...S.exercises.values()].filter(x => x !== e && top(x.id) === e.id).flatMap(x => [x.name, ...EXN.aliasesOf(x)])];
     const c = catOf(e), d = done.get(e.id), eqs = eqLabels.filter(t => (e.equipment || '').includes(t));
-    rows.push({ mine: e, cat: c, name: e.name, sub: '', names: [...names, ...(c ? catNames(c) : [])], href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
+    rows.push({ mine: e, own: !sysHow(e), cat: c, name: e.name, sub: '', names: [...names, ...(c ? catNames(c) : [])], href: '#/exercise/' + e.id, parts: e.bodyParts.length ? e.bodyParts : (c ? catParts(c) : []),
       partKeys: [...new Set([...e.bodyParts, ...(c ? catParts(c) : [])])], eqs: eqs.length ? eqs : [e.equipment ? OTHER : NONE], n: d ? d.n : 0, last: d ? d.last : '', vids: nVid.get(e.id) || 0 });
   }
   for (const c of catFree()) rows.push({ mine: null, cat: c, at: synAt(catNames(c)), name: catName(c), sub: catSub(c), names: catNames(c), href: '#/catalog/' + c.id, parts: catParts(c), partKeys: catParts(c), eqs: [catEquip(c)], n: 0, last: '', vids: 0 });
@@ -17984,13 +17984,14 @@ function viewLibrary(root) {
   litHead(root.lastElementChild);
   const rows = libRows();
   if (!rows.length) { addKids(root, emptyState($t('動作庫是空的'), null, [B('btn-primary btn-lg', $t('匯入課表'), () => openImportDialog()), B('btn-line btn-lg', BREATH_TITLE, () => addBreathPlan())])); return; }
-  const TABS = [['all', $t('全部'), () => true], ['done', $t('做過'), r => r.n > 0], ['todo', $t('沒做過'), r => r.n === 0], ['video', $t('有影片筆記'), r => r.vids > 0]];
+  const TABS = [['all', $t('全部'), () => true], ['done', $t('做過'), r => r.n > 0], ['todo', $t('沒做過'), r => r.n === 0], ['video', $t('有影片筆記'), r => r.vids > 0], ['own', $t('自訂'), r => r.own]];   // 自訂：我的動作裡沒有系統講解的（名稱是自己取的，講解看自己寫的）
   const countBy = key => { const m = new Map(); for (const r of rows) for (const k of r[key]) m.set(k, (m.get(k) || 0) + 1); return m; };
   const partN = countBy('partKeys'), eqN = countBy('eqs');
   const parts = [...partN.keys()].sort((a, b) => partN.get(b) - partN.get(a)), eqs = [...new Set([...Object.values(CAT.equipment), ...eqN.keys()])].filter(k => eqN.has(k));
   if (!partN.has(libFilter.part)) libFilter.part = '';
   if (!eqN.has(libFilter.eq)) libFilter.eq = '';
-  const tabsEl = h('div', { class: 'rtabs', role: 'tablist', 'aria-label': $t('要看哪些動作') }), grid = h('div', { class: 'ex-grid' }), moreEl = h('div', { class: 'row', style: 'justify-content:center;margin-top:1.2rem' });
+  /* 全部／做過／沒做過／有影片筆記／自訂：下拉選單，跟部位、器材排在一起（使用者 12-31：「這也做成下拉選單好了」）；選項後面是個數 */
+  const tabsEl = h('select', { class: 'input', 'aria-label': $t('要看哪些動作'), onchange: () => { libFilter.tab = tabsEl.value; libFilter.shown = 60; draw(); } }), grid = h('div', { class: 'ex-grid' }), moreEl = h('div', { class: 'row', style: 'justify-content:center;margin-top:1.2rem' });
   const search = h('input', { class: 'input', type: 'search', placeholder: $t('搜尋動作名稱…'), value: libFilter.q, 'aria-label': $t('搜尋動作'), oninput: () => { libFilter.q = search.value; libFilter.shown = 60; draw(); } });
   const pick = (key, all, opts) => {
     const sel = h('select', { class: 'input', 'aria-label': all, onchange: () => { libFilter[key] = sel.value; libFilter.shown = 60; draw(); } }, h('option', { value: '' }, all), opts.map(o => h('option', { value: o }, $c(o))));
@@ -18000,19 +18001,19 @@ function viewLibrary(root) {
   const card = r => h('a', { class: 'card ex-card', href: r.href },
     r.mine ? thumbOf(r.mine) : catThumb(r.cat),
     h('div', { class: 'ex-body' }, h('h3', null, r.mine ? askedAs(r.name, libFilter.q, [r.name], r.names.filter(n => n !== r.mine.id)) : catAsked(libFilter.q, r.cat)), r.sub ? h('div', { class: 'ex-en' }, r.sub) : null,
-      h('div', { class: 'chips' }, r.parts.slice(0, 3).map(t => h('span', { class: 'chip' }, $c(t))), r.mine ? null : h('span', { class: 'chip gray' }, $c(r.eqs[0]))),
+      h('div', { class: 'chips' }, r.parts.slice(0, 3).map(t => h('span', { class: 'chip' }, $c(t))), r.mine ? (r.own ? h('span', { class: 'chip gray' }, $t('自訂')) : null) : h('span', { class: 'chip gray' }, $c(r.eqs[0]))),
       h('div', { class: 'muted small' }, r.n ? $t('做過 {n} 次・上次 {date}', { n: r.n, date: fmtDate(r.last) }) : $t('還沒做過'))));
   function draw() {
     const base = found(rows.filter(r => (!libFilter.part || r.partKeys.includes(libFilter.part)) && (!libFilter.eq || r.eqs.includes(libFilter.eq))), libFilter.q, r => r.names)
       .sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));   // 我的動作在前
-    setKids(tabsEl, ...TABS.map(([k, label, f]) => h('button', { class: 'rtab' + (libFilter.tab === k ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(libFilter.tab === k),
-      onclick: () => { libFilter.tab = k; libFilter.shown = 60; draw(); } }, label, h('small', null, String(base.filter(f).length)))));
+    setKids(tabsEl, ...TABS.map(([k, label, f]) => h('option', { value: k }, `${label} ${base.filter(f).length}`)));
+    tabsEl.value = libFilter.tab;
     const list = base.filter(TABS.find(t => t[0] === libFilter.tab)[2]);
     setKids(grid, ...list.slice(0, libFilter.shown).map(card));
     if (!list.length) addKids(grid, h('p', { class: 'muted' }, $t('沒有符合的動作。')));
     setKids(moreEl, list.length > libFilter.shown ? B('btn-line btn-lg', $t('再顯示 60 個（還有 {0} 個）', { 0: list.length - libFilter.shown }), () => { libFilter.shown += 60; draw(); }) : null);
   }
-  addKids(root, tabsEl, h('div', { class: 'lib-tools' }, search, pick('part', $t('全部部位'), parts), pick('eq', $t('全部器材'), eqs)), grid, moreEl);
+  addKids(root, h('div', { class: 'lib-tools' }, search, tabsEl, pick('part', $t('全部部位'), parts), pick('eq', $t('全部器材'), eqs)), grid, moreEl);
   draw();
 }
 /* 動作庫裡單一個動作：兩張示意照片、部位、器材；按「加進我的動作」之後才會有影片筆記和紀錄 */
