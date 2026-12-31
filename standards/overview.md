@@ -231,7 +231,7 @@
 
 教學重點：
 
-- 做不到標準的可以先跪著做。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 53–58%）
+- 做不到標準的可以先跪著做。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 55–60%）
 
 還不知道的：
 
@@ -572,7 +572,7 @@
 
 教學重點：
 
-- 跪著做，手撐的重量大約少體重的兩成。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 53–58%；[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：標準約 64%，跪姿約 49%；[Mier et al. 2014](https://doi.org/10.70252/TGVX7403)（只讀摘要）：停在最低點：標準 70–75%，跪姿 57–60%）
+- 跪著做，手撐的重量大約少體重的兩成。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 55–60%；[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：標準約 64%，跪姿約 49%；[Mier et al. 2014](https://doi.org/10.70252/TGVX7403)（只讀摘要）：停在最低點：標準 70–75%，跪姿 57–60%）
 
 還不知道的：
 
@@ -1257,7 +1257,7 @@
 | 扶牆伏地挺身 | 上斜伏地挺身 | 重量 | 照研究推算。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊得越高，手撐的越少；扶牆沒有直接量 |
 | 扶牆伏地挺身 | 跪姿伏地挺身 | 重量 | 照研究推算。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊高 61 公分撐體重的 41%、跪姿 49%；扶牆的手更高，沒有直接量 |
 | 上斜伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊高 61 公分撐體重的 41%、30 公分 55%、地板 64% |
-| 跪姿伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：跪姿撐體重的 49%、一般的 64%。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：跪姿 53–58%、一般的 70–76% |
+| 跪姿伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：跪姿撐體重的 49%、一般的 64%。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：跪姿 55–60%、一般的 70–76% |
 | 伏地挺身 | 腳墊高伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：腳墊高的時候手撐的力最大 |
 | 腳墊高伏地挺身 | 倒立伏地挺身 | 重量 | 教練經驗 |
 | 坐到站 | 徒手深蹲 | 蹲的深度 | 教練經驗 |
