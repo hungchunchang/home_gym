@@ -102,6 +102,32 @@ const HELP = () => {
     __t.modal().querySelector('.rl-frame video').click(); await __t.frames(2); return { st, back: !__t.modal().querySelector('.rl-frame video') }; });
   check('W6 tapping the small picture plays the selected seconds there; tapping again stops', r.st > 0 && r.back, r);
   await C.shot(`${OUT}/picker.png`);
+
+  // ---------- iPhone：沒叫過 play() 的影片不讀畫面（等不到 loadeddata）；低耗電模式還要在按下去的那一刻叫過才給放 ----------
+  const phone = low => C.ev(async low => {
+    if (__t.modal()) __t.modal().querySelector('.modal-x').click(); await __t.frames(2); if (typeof reelPool !== "undefined") reelPool.length = 0; wholeClear();
+    const P = HTMLMediaElement.prototype, add = P.addEventListener, play = P.play, ok = window.__ok = new WeakSet(); let gest = false; window.__no = 0;
+    const od = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onloadeddata'); window.__undo = () => { P.addEventListener = add; P.play = play; delete P.onloadeddata; };
+    Object.defineProperty(P, 'onloadeddata', { configurable: true, get: od.get, set(fn) { od.set.call(this, fn && function (e) { if (ok.has(this)) fn.call(this, e); }); } });
+    P.addEventListener = function (ev, fn, o) { return add.call(this, ev, ev === 'loadeddata' ? e => { if (ok.has(this)) fn(e); } : fn, o); };
+    P.play = function () { if (low === 'never' || (low && !gest && !ok.has(this))) { window.__no++; return Promise.reject(new DOMException('no', 'NotAllowedError')); } ok.add(this); return play.call(this); };
+    const press = async (text, root) => { const b = __t.find(text, root); gest = true; b.click(); gest = false; };
+    await press('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 25000);
+    const strips = __t.modal().querySelectorAll('.rl-strip img').length, bad = [...__t.modal().querySelectorAll('.vp-load')].map(x => x.textContent);
+    await press('做成影片', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000);
+    const v = __t.modal() && __t.modal().querySelector('.rl-done video'), out = { strips, bad, shots: __t.modal() ? __t.modal().querySelectorAll('.rl-done button').length : 0, no: window.__no };
+    window.__undo();
+    if (v) {   // 做出來的第一段有在動：方塊的位置不一樣
+      const p = document.createElement('video'); p.muted = true; p.src = v.src; await new Promise(r => { p.onloadeddata = r; }); const c = document.createElement('canvas'); c.width = 72; c.height = 128; const g = c.getContext('2d', { willReadFrequently: true });
+      const at = async t => { p.currentTime = t; await new Promise(r => { p.onseeked = r; }); g.drawImage(p, 0, 0, 72, 128); return [...g.getImageData(0, 30, 72, 60).data]; };
+      const a = await at(3.2), b = await at(4); out.diff = a.filter((x, i) => Math.abs(x - b[i]) > 60).length;
+    }
+    return out;
+  }, low);
+  for (const [n, low, what] of [['W8', false, 'on a phone that reads nothing before play()'], ['W9', true, 'in Low Power Mode (play() only when a finger is down)'], ['W10', 'never', 'where play() is never allowed (it steps through the frames)']]) {
+    r = await phone(low);
+    check(`${n} ${what}: both clips load, the video has both and they move`, r.strips >= 20 && !r.bad.length && r.shots === 4 && r.diff > 50, r);
+  }
   r = await C.ev(() => { wholeClear(); return wholes.size; });
   check('W7 changing accounts keeps none of the clips', r === 0, r);
   const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404|503/i.test(e));

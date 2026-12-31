@@ -3209,6 +3209,8 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rl-sets > .rl-wait { grid-column: 1 / -1; margin: 0; }
 .rl-strip > .vp-load { grid-column: 1 / -1; grid-auto-flow: column; }
+#rl-host { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; overflow: hidden; opacity: .01; pointer-events: none; }
+#rl-host > video { width: 2px; height: 2px; display: block; }
 .rl-see { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; }
 .rl-see > * { filter: drop-shadow(0 1px 4px rgba(0,0,0,.7)); }
 .rl-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,245,249,.62); pointer-events: none; }
@@ -4266,6 +4268,8 @@ en: {
 "{sets} 組{1}": "{sets} sets{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
 "・總量 {vol}": " · {vol} volume",
+"這台裝置放不出這種影片格式": "This device can't play this video format",
+"影片讀不出畫面": "Couldn't read the video's picture",
 "個人最佳": "Personal bests",
 "總量": "volume",
 "{name}的當日影片": "{name}'s day video",
@@ -7085,6 +7089,8 @@ ja: {
 "{sets} 組{1}": "{sets} セット{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
 "・總量 {vol}": "・総重量 {vol}",
+"這台裝置放不出這種影片格式": "この端末ではこの形式の動画を再生できません",
+"影片讀不出畫面": "動画の映像を読み取れませんでした",
 "個人最佳": "自己ベスト",
 "總量": "総重量",
 "{name}的當日影片": "{name}さんの1日の動画",
@@ -13832,7 +13838,7 @@ const wholeClear = () => { for (const u of [...wholes.keys()]) wholeDrop(u); };
 function vidWait() {
   const t = h('span', null, $t('影片載入中…')), el = h('div', { class: 'vp-load', role: 'status' }, t);
   return { el, prog: p => { t.textContent = p > 0 ? $t('影片載入中 {0}', { 0: Math.round(p * 100) + '%' }) : $t('影片載入中…'); },
-    fail: retry => setKids(el, h('span', null, $t('影片載入失敗')), B('btn-line btn-sm', $t('再試一次'), retry)) };
+    fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), B('btn-line btn-sm', $t('再試一次'), retry)) };
 }
 /* 別人的影片（教練看學生的、學生看教練的）：框先放好，整段拿到就開始放 */
 function wholeInto(video, url, stage, play = false) {
@@ -13901,6 +13907,7 @@ function probeVideo(blob) {
     };
     v.onerror = finish;
     v.src = url;
+    v.play().then(() => v.pause(), () => {});   // iPhone 要叫過 play() 才會去讀畫面（見 reelVideo）
   });
 }
 /* =====================================================================
@@ -13966,18 +13973,29 @@ function reelSummary(date, who = null) {
   return { vol, sub: $t('做了 {0} 個動作、{1} 組{2}{3}{4}', { 0: new Set(did.map(exKey)).size, 1: sum(did.map(i => i.sets.filter(x => !x.warm).length)), 2: vol ? $t('・總量 {vol}', { vol: `${volNum(vol)} ${wUnitText()}` }) : '', 3: '', 4: '' }) };
 }
 const reelDateTxt = date => { const d = toDate(date); return LANG === 'zh' ? `${d.getMonth() + 1}/${d.getDate()}（${wdWeek(d)}）` : intlDate(d, { month: 'numeric', day: 'numeric', weekday: 'short' }); };
-/* 影片載好、跳到 at 秒（拿不到就 null） */
-function reelVideo(url, at = 0) {
-  return new Promise(res => {
-    const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    let done = false; const end = ok => { if (done) return; done = true; clearTimeout(t); res(ok ? v : null); };
-    const t = setTimeout(() => end(false), 15000);
-    v.onloadeddata = () => { const d = isFinite(v.duration) ? v.duration : 0; const a = Math.max(0, Math.min(at, Math.max(0, d - .05))); if (Math.abs(v.currentTime - a) < .01) end(true); else v.currentTime = a; };
-    v.onseeked = () => end(true);
-    v.onerror = () => end(false);
-    v.src = url;
-  });
+const vsl = ms => new Promise(r => setTimeout(r, ms));
+/* iPhone 上的 <video> 要叫過 play() 才真的去讀畫面：只設 src、preload 的話等不到 loadeddata。所以一律先靜音放一下，讀到了再停。
+   低耗電模式、關掉「自動播放影片」的時候，連靜音的 play() 都要在手指按下去的那一刻叫過才行：按「做成當日影片」「做成影片」的時候先準備好幾個（reelBless），後面都用這幾個；
+   還是不給放的話，跳到那一秒也畫得出來（reelMake 會一格一格跳）。放在頁面的角落（看不到），不在頁面上的影片 iPhone 可能不更新畫面 */
+const reelPool = [], reelWhy = new Map();   // reelWhy：影片的網址 → 為什麼打不開
+const reelHost = () => document.getElementById('rl-host') || (() => { const el = h('div', { id: 'rl-host', 'aria-hidden': 'true' }); addKids(document.body, el); return el; })();
+function reelEl() { const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); return v; }
+function reelBless(n) { while (reelPool.length < n) { const v = reelEl(); try { v.load(); v.play().catch(() => {}); } catch (e) { /* 沒關係 */ } reelPool.push(v); } }
+/* 影片載好、跳到 at 秒（拿不到就 null，原因記在 reelWhy） */
+async function reelVideo(url, at = 0) {
+  const v = reelPool.pop() || reelEl(); let bad = false;
+  addKids(reelHost(), v);
+  const on = ev => new Promise(r => v.addEventListener(ev, r, { once: true }));
+  const err = on('error').then(() => { bad = !!v.getAttribute('src'); }), data = on('loadeddata'), meta = on('loadedmetadata').then(() => vsl(1500));   // 知道大小了、畫面還沒來：等 1.5 秒就直接跳過去要
+  v.src = url; v.load();
+  const played = v.play().then(() => true, () => false);
+  await Promise.race([data, meta, err, vsl(15000)]);
+  if (!bad) await Promise.race([played, err, vsl(2000)]);
+  v.pause();
+  if (!bad && v.videoWidth) { const d = isFinite(v.duration) ? v.duration : 0; await Promise.race([reelSeek(v, Math.max(0, d ? Math.min(at, Math.max(0, d - .05)) : at)), err]); }
+  if (bad || !v.videoWidth) { reelWhy.set(url, bad && v.error && v.error.code >= 3 ? $t('這台裝置放不出這種影片格式') : $t('影片讀不出畫面')); reelDrop(v); return null; }
+  reelWhy.delete(url);
+  return v;
 }
 /* 示意照片（動作庫的照片可能在別的網站：要能畫進畫布，拿不到就 null，改畫字卡） */
 function reelImg(url) {
@@ -13989,8 +14007,14 @@ function reelImg(url) {
     im.src = url;
   });
 }
-const reelSeek = (v, at) => new Promise(res => { if (Math.abs(v.currentTime - at) < .01) return res(); const t = setTimeout(res, 4000); v.onseeked = () => { clearTimeout(t); res(); }; v.currentTime = at; });
-function reelDrop(v) { if (!v) return; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* 沒關係 */ } }
+const reelSeek = (v, at, ms = 4000) => new Promise(res => {
+  if (Math.abs(v.currentTime - at) < .01 && v.readyState >= 2 && !v.seeking) return res();
+  const t = setTimeout(res, ms), end = () => { clearTimeout(t); res(); };
+  let shown = !v.requestVideoFrameCallback; if (!shown) v.requestVideoFrameCallback(() => { shown = true; });
+  v.onseeked = () => { if (shown) end(); else { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(end); setTimeout(end, 120); } };   // Safari 說跳到了，畫面可能還沒好：等那一格真的出來（最多 0.12 秒）
+  v.currentTime = at;
+});
+function reelDrop(v) { if (!v || reelPool.includes(v)) return; try { v.pause(); v.onclick = v.ontimeupdate = v.onended = v.onseeked = null; v.removeAttribute('src'); v.load(); v.remove(); reelPool.push(v); } catch (e) { /* 沒關係 */ } }
 
 /* ---------- 畫布上畫一格 ---------- */
 const reelFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
@@ -14088,9 +14112,9 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
       if (s.kind === 'clip') {
         cur = await load(s.i); load(s.i + 1);
         if (!cur && !s.p.photo) { lost++; doneSec += s.len; continue; }   // 這一段打不開：跳過
-        if (!s.p.photo) try { await cur.play(); } catch (e) { /* 放不了就畫停住的那一格 */ }
+        if (!s.p.photo) await Promise.race([cur.play().catch(() => {}), vsl(2000)]);
       }
-      const t0 = performance.now(); let shot = false;
+      const t0 = performance.now(); let shot = false, last = -1, moved = t0, step = false;   // step：不給放（低耗電模式），自己一格一格跳
       for (;;) {
         const el = (performance.now() - t0) / 1000;
         if (s.kind === 'clip' && s.p.photo) {
@@ -14101,7 +14125,10 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
         } else if (s.kind === 'clip') {
           const v = cur;
           if (v.videoWidth) reelFrame(ctx, v, v.videoWidth, v.videoHeight, s.p.cap);
-          if (v.currentTime >= s.p.start + s.len || v.ended || el > s.len + 2) break;
+          if (v.currentTime !== last) { last = v.currentTime; moved = performance.now(); }
+          if (!step && (v.paused && !v.ended || performance.now() - moved > 700)) { step = true; v.pause(); }
+          if (step) { if (!v.seeking) v.currentTime = s.p.start + Math.min(el, s.len); if (el >= s.len) break; }
+          else if (v.currentTime >= s.p.start + s.len || v.ended || el > s.len + 2) break;
         } else { reelCard(ctx, s.kind, info); if (el >= s.len) break; }
         if (!shot && el >= Math.min(s.len / 2, 1.2)) { shot = true; try { shots.push({ at: doneSec, src: canvas.toDataURL('image/jpeg', .7) }); } catch (e) { shots.push({ at: doneSec, src: null }); } }
         onProg(Math.min(1, (doneSec + Math.min(el, s.len)) / total));
@@ -14132,10 +14159,11 @@ async function openDayReel(date, keep = null, who = null, was = null) {
   const items = keep || reelItems(date, who);
   if (!items.length) return;
   if (!reelOk()) { toast($t('這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari'), 'err', 6000); return; }
-  let closed = false; wholePin++;
+  let closed = false; wholePin++; reelBless(4);
   const rows = items.map(x => reelRow(x));
   const m = openModal({ title: reelTitle(who), wide: true, body: h('div', null, rows.map(r => r.el)), onClose: () => { closed = true; wholePin--; rows.forEach(r => r.drop()); },
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('做成影片'), async e => {
+      reelBless(3);
       const b = e.currentTarget, left = () => items.filter(x => x.on && x.busy).length;
       if (left()) {   // 要放的還沒載好：等一下，載好自己開始做
         const txt = b.textContent; b.disabled = true;
@@ -14150,6 +14178,9 @@ async function openDayReel(date, keep = null, who = null, was = null) {
     })] });
   m.foot.classList.add('rl-foot'); eqFit(m.foot);
 }
+/* 排隊：一次兩個，輪到了回傳「好了」要叫的函式 */
+const reelLine2 = []; let reelBusy = 0;
+const reelTurn = () => new Promise(res => { const go = () => { reelBusy++; let end = false; res(() => { if (end) return; end = true; reelBusy--; const n = reelLine2.shift(); if (n) n(); }); }; if (reelBusy < 2) go(); else reelLine2.push(go); });
 function reelRow(x) {
   const pv = h('div', { class: 'rl-frame' }), strip = h('div', { class: 'rl-strip' }), win = h('div', { class: 'rl-win' });
   const tm = h('b'), tEnd = h('span'), sets = h('div', { class: 'rl-sets' });
@@ -14190,16 +14221,20 @@ function reelRow(x) {
     const w = vidWait(); setKids(strip, w.el);
     x.dur = x.dur || Number(c.v.durationSec) || null; place();
     let ready; const busy = x.busy = new Promise(r => { ready = r; }), done = () => { if (x.busy === busy) x.busy = null; ready(); };
-    const bad = () => { w.fail(paint); done(); };   // 這一段先不放；再試一次、或換一組就好
-    let url = null;
-    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); url = null; }
+    let slot = null; const free = () => { if (slot) { slot(); slot = null; } };
+    const bad = why => { free(); w.fail(paint, why); done(); };   // 這一段先不放；再試一次、或換一組就好
+    let url = null, why = null;
+    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); why = e && e.message; url = null; }
     if (my !== token) { done(); return; }
-    if (!url) { if (c.url || c.v.cloud) bad(); else { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); setKids(strip); done(); } return; }
+    if (!url) { if (c.url || c.v.cloud) bad(why ? $t('影片載入失敗') + '（' + why + '）' : null); else { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); setKids(strip); done(); } return; }
     chk.disabled = false;
-    reelDrop(probe); probe = await reelVideo(url, 0);
-    if (my !== token) { done(); return; }
-    if (!probe) { bad(); return; }
-    if (!isFinite(probe.duration)) { await reelSeek(probe, 1e7); await reelSeek(probe, 0); if (my !== token) { done(); return; } }   // 瀏覽器錄的 webm 一開始不知道多長：跳到最後一次就知道了
+    slot = await reelTurn();   // 手機同時開太多支影片會開不起來：一次兩支
+    if (my !== token) { free(); done(); return; }
+    reelDrop(probe); probe = null; const got = await reelVideo(url, 0);
+    if (my !== token) { reelDrop(got); free(); done(); return; }
+    probe = got;
+    if (!probe) { bad(reelWhy.get(url)); return; }
+    if (!isFinite(probe.duration)) { await reelSeek(probe, 1e7); await reelSeek(probe, 0); if (my !== token) { free(); done(); return; } }   // 瀏覽器錄的 webm 一開始不知道多長：跳到最後一次就知道了
     const d = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : x.dur || REEL.seg;
     x.dur = d;
     if (x.start == null) x.start = Math.max(0, d / 2 - REEL.seg / 2);
@@ -14209,13 +14244,13 @@ function reelRow(x) {
     const cw = 96, ch = Math.round(cw * (probe.videoHeight || 16) / (probe.videoWidth || 9)) || 96, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const imgs = [];
     for (let i = 0; i < 10; i++) {
-      await reelSeek(probe, Math.min(d - .05, (i + .5) * d / 10));
-      if (my !== token) return;
+      await reelSeek(probe, Math.min(d - .05, (i + .5) * d / 10), 1500);
+      if (my !== token) { free(); return; }
       try { cv.getContext('2d').drawImage(probe, 0, 0, cw, ch); imgs.push(h('img', { src: cv.toDataURL('image/jpeg', .6), alt: '' })); } catch (e) { imgs.push(h('img', { alt: '' })); }
       setKids(strip, imgs, win, range);
     }
     if (!c.v.thumb) { c.shot = imgs[4] && imgs[4].getAttribute('src'); if (!seen) still(); }
-    reelDrop(probe); probe = null;
+    reelDrop(probe); probe = null; free();
   };
   paint();
   return { el, drop: () => { token++; reelDrop(probe); probe = null; reelDrop(seen); seen = null; } };
