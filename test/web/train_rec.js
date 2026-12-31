@@ -230,10 +230,11 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   r = await ev(async id => { const plan = S.plans.get(id), ex = S.exercises.get(plan.sessions[0].items[0].exerciseId), had = ex.yt; ex.yt = { id: 'AbCdEfGhIjK', title: '示範' };
     startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('#main .tr.cam .big-btn'), 5000); await __t.frames(3);
     const look = () => { const v = [...document.querySelectorAll('#main .rs-pip video, #main .ac-view video')].find(x => x.getClientRects().length), b = document.querySelector('#main .big-btn').getBoundingClientRect(); return { two: !!document.querySelector('#main .tr-two'), cam: v ? [Math.round(v.getBoundingClientRect().width), Math.round(v.getBoundingClientRect().height)] : null, btn: b.bottom <= innerHeight }; };
+    document.querySelector('#main .rd-tabs [data-k="cam"]').click(); await __t.frames(2);
     const ready = look(); document.querySelector('#main .big-btn').click(); await __t.until(() => __it() && __it().phase === 'set' && document.querySelector('#main .tr.cam .do-timer'), 5000); await __t.frames(3); const doing = look();
     await endLog(__log(), nowISO()); if (had) ex.yt = had; else delete ex.yt; await __t.go('#/'); return { ready, doing }; }, ids.plan);
-  check('R25c 390 with the camera on, an exercise with a demo video and an earlier recording of mine: the camera picture fills the box before and during the set (it used to be an empty box)',
-    [r.ready, r.doing].every(x => x.two && x.cam && x.cam[0] > 200 && x.cam[1] > 200 && x.btn), r);
+  check('R25c 390 with the camera on, an exercise with a demo video and an earlier recording of mine: before the set 「鏡頭」 fills the box with the camera picture, and so does the set (it used to be an empty box)',
+    !r.ready.two && r.doing.two && [r.ready, r.doing].every(x => x.cam && x.cam[0] > 200 && x.cam[1] > 200 && x.btn), r);
   await p.size(390, 844);
   r = await ev(() => [...document.querySelectorAll('#main .seg button, #main button')].length >= 0 && (() => { location.hash = '#/settings'; return true; })());
   r = await ev(async () => { await __t.until(() => /最長錄影時間/.test(document.querySelector('#main').textContent), 3000); const row = [...document.querySelectorAll('#main *')].find(e => e.children.length && /^最長錄影時間/.test(e.textContent.trim()) && e.querySelector('.seg'));

@@ -61,8 +61,8 @@ const BUSY = fixed => `(() => {
     const SA = Element.prototype.setAttribute;
     Element.prototype.setAttribute = function (k, v) { const r = SA.call(this, k, v); if (this instanceof HTMLImageElement && String(k).toLowerCase() === 'src') watchImg(this); return r; };
   }
-  /* 提示框（#toast-root）自己會在幾秒後淡出、拿掉，跟測試做的事無關：它的變動和動畫都不算 */
-  const toasty = n => { const el = n && (n.nodeType === 1 ? n : n.parentElement); return !!(el && el.closest && el.closest('#toast-root')); };
+  /* 提示框（#toast-root）自己會在幾秒後淡出、拿掉，開始前示範動作的人（.pm）一直在動，都跟測試做的事無關：它們的變動和動畫都不算 */
+  const toasty = n => { const el = n && (n.nodeType === 1 ? n : n.parentElement); return !!(el && el.closest && el.closest('#toast-root, .pm')); };
   try { new MutationObserver(rs => { for (const r of rs) if (!toasty(r.target)) { B.mut = now(); return; } }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) {}
   addEventListener('scroll', () => { B.mut = now(); }, true);
   const frame = () => new Promise(r => { const t = ST(r, 100); requestAnimationFrame(() => { CT(t); r(); }); });
