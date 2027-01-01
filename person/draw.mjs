@@ -170,8 +170,8 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
   const dy = L[0][0][1] - shY, arms = L.map(q => q.map((a, i) => [i ? a[0] : Math.sign(a[0]) * (s2 - 1), a[1] - dy - (i ? 0 : 1)])), legs = G.map(q => q.map((a, i) => [a[0], i === 2 ? 0 : a[1] - dy]));
   return { s: put(dy, front(b, who, { ...o, arms, legs })) + (id === 'lateral-raise' ? L.map(q => dumbUp([q[2][0], q[2][1] - 1], .72)).join('') : ''), box: [-side, -4, side, top], j: jointsOf(arms, legs, down(dy)) };
 }
-/* 同一個動作、手裡的東西不一樣（standards/catalog.json 的冒號後面）：p 槓鈴、P 大槓片、d 啞鈴、k 壺鈴、n 空手、cl 前面低滑輪的繩索、ch 前面高滑輪、cb 後面低滑輪、cf 踩在腳下的彈力帶 */
-export const HOLDS = ['p', 'P', 'd', 'k', 'n', 'cl', 'ch', 'cb', 'cf'];
+/* 同一個動作、手裡的東西不一樣（standards/catalog.json 的冒號後面）：p 槓鈴、P 大槓片、d 啞鈴、k 壺鈴、n 空手、cl 前面低滑輪的繩索、ch 前面高滑輪、cb 後面低滑輪、cf 踩在腳下的彈力帶、B 槓鈴扛在肩膀後面 */
+export const HOLDS = ['p', 'P', 'd', 'k', 'n', 'cl', 'ch', 'cb', 'cf', 'B'];
 const pulleyOf = (p, b, k) => k === 'ch' ? [p.ankle[0] + 58, b.shank + b.thigh + b.trunk + 42] : k === 'cf' ? [p.ankle[0] - 1, 1] : [p.ankle[0] + (k === 'cb' ? -62 : 78), 5];
 export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   // hold：'goblet' 抱著啞鈴、'none' 徒手（標準是同一個，手裡的東西不一樣）；其他的見 HOLDS
   if (p.front || p.free) return facing(id, p, b, who, m);
@@ -179,8 +179,9 @@ export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   //
   if (hold === 'none' && p.bar) { const hand = [p.shoulder[0] + (b.upper + b.fore) * .92, p.shoulder[1] + 3]; p = { ...p, bar: null, hand, elbow: bend(p.shoulder, hand, b.upper, b.fore, -1) }; }
   if (goblet) { const hand = [p.shoulder[0] + 21, p.shoulder[1] - 13]; p = { ...p, bar: null, hand, elbow: bend(p.shoulder, hand, b.upper, b.fore, -1) }; }
   const own = HOLDS.includes(hold) ? hold : '', cable = own[0] === 'c' ? pulleyOf(p, b, own) : null;
-  if (own && p.plate) p = { ...p, plate: null };   // 地上的大槓片換成手裡拿的
-  const r = side(p, b, who, { m, wear: TANK }), k = goblet ? 'g' : own ? (cable ? 'c' : own) : HOLD[id], hand = r.p.hand, grip = own ? hand || p.bar : p.bar;
+  if (own && p.plate) p = { ...p, plate: null };
+  if (own === 'B') { const u = unit(sub(p.shoulder, p.hip)), bar = at(p.shoulder, u, -1.5, [u[1], -u[0]], -6.3), { elbow, hand, elbow2, hand2, ...rest } = p; p = { ...rest, bar }; }   // 手回去扶著槓（side() 的 withArms）   // 地上的大槓片換成手裡拿的
+  const r = side(p, b, who, { m, wear: TANK }), k = goblet ? 'g' : own === 'B' ? 'p' : own ? (cable ? 'c' : own) : HOLD[id], hand = r.p.hand, grip = own === 'B' ? p.bar : own ? hand || p.bar : p.bar;
   let back = '';
   if (id === 'leg-press') { const S = p.shoulder, H = p.hip, l = len(sub(S, H)), d = unit(sub(S, H)), n0 = [d[1], -d[0]], n = n0[1] < 0 ? n0 : [-n0[0], -n0[1]]; back = ln(at(H, d, 0, n, 13), at(S, d, l * .5, n, 13), 8, WOOD); }
   const held = k === 'g' ? dumbUp([p.hand[0] + 2, p.hand[1] + 1], .82) : !grip || k === 'n' ? '' : own === 'cf' ? circ(grip, 3.4, INK) : k === 'c' ? ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324') + circ(grip, 3.4, INK) : k === 'p' ? plate(grip, 13) : k === 'P' ? plate(grip, 20) : k === 'k' ? kettle(hand, own && hand[1] > p.shoulder[1] - 6 ? 100 : 0) : k === 'd' ? dumb(hand) : circ(grip, 4.2, INK);
