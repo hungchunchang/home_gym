@@ -51,7 +51,7 @@ const fore = (id, a, k = 1) => (b, t) => { const { elbow2, hand2, ...e } = POSES
 const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = ALL[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
 /* 躺在椅子上從側面看的臥推：標準的圖是從上面看握距，看不出槓怎麼走 */
 const bench = () => (b, t) => {
-  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [9, y + 13], t);
+  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [15, y + 13], t);   // 槓放到胸口，不是脖子
   return { ankle, knee: knee2Of(b, hip, ankle), hip, shoulder, hand, elbow: elbowOf(b, shoulder, hand, -1), bar: hand, boxes: [[-26, 0, hip[0] + 9, y - 8]], marks: [] };
 };
 const hang2 = id => (b, t) => ({ ...POSES[id](b), up: t });
