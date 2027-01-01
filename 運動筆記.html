@@ -752,6 +752,10 @@ a.chip { text-decoration: none; }
 .exd-tb.on { border-color: var(--primary); }
 .exd-tb.dark { background: #252b38; }
 .exd-tb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.exd-tb.still { background: #fbe6c6; width: 7.4rem; }
+.still2 { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+.exd-tb.still svg { width: 100%; height: 100%; display: block; }
+.still2 > div { aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--pose-wall); }
 .exd-pl { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; }
 .exd-pl .ic { margin-left: 2px; }
 .ex-how { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
@@ -846,6 +850,7 @@ a.chip { text-decoration: none; }
   .exf-mic { width: 3rem; height: 3rem; }
   .exf-voice .exf-vin { gap: .6rem; }
   .exd-tb { width: 4.4rem; }
+  .exd-tb.still { width: 6.2rem; }
   .exf .yt-cap { font-size: .82rem; }
   .dm-use { width: 1.3rem; height: 1.3rem; }
   .ex-under:has(> div:only-child:empty), .ex-links:empty { display: none; }
@@ -4571,6 +4576,7 @@ en: {
 "訓練紀錄": "Workouts",
 "跑步、騎車等活動": "Runs, rides & other activities",
 "體重、體脂": "Weight & body fat",
+"這一段錄影沒有存完整，放不出來": "This recording wasn't saved in full and can't be played",
 "不是影片檔": "Not a video file",
 "影片載入中…": "Loading video…",
 "影片載入中 {0}": "Loading video {0}",
@@ -5358,6 +5364,7 @@ en: {
 "動作庫裡找不到這個動作。": "This exercise isn't in the library.",
 "已把「{name}」加進我的動作": "Added \"{name}\" to my exercises",
 "難度：": "Level: ",
+"{name}的示意圖": "Drawing of {name}",
 "{zh}的示意照片": "Illustration of {zh}",
 "已經在我的動作：": "Already in my exercises: ",
 "加進我的動作": "Add to my exercises",
@@ -5601,6 +5608,7 @@ en: {
 "換示範": "Change demo",
 "YouTube 示範影片": "YouTube demo video",
 "示意照片 {0}": "Illustration {0}",
+"示意圖 {0}": "Drawing {0}",
 "改示範": "Edit demo",
 "聲音設定": "Sound",
 "改聲音": "Change sound",
@@ -5741,6 +5749,7 @@ en: {
 "結束今天的訓練": "End today's workout",
 "換下一個動作": "Next exercise",
 "這一組不算，換下一個動作": "Skip this set, next exercise",
+"第 {n} 組的錄影沒有存下來": "The recording of set {n} wasn't saved",
 "剛剛那一段沒有存起來：": "The last clip wasn't saved: ",
 "{name}・第 {n} 組": "{name} · set {n}",
 "看影片": "View clip",
@@ -7463,6 +7472,7 @@ ja: {
 "訓練紀錄": "トレーニング記録",
 "跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
 "體重、體脂": "体重・体脂肪",
+"這一段錄影沒有存完整，放不出來": "この録画は最後まで保存されておらず、再生できません",
 "不是影片檔": "動画ファイルではありません",
 "影片載入中…": "動画を読み込み中…",
 "影片載入中 {0}": "動画を読み込み中 {0}",
@@ -8250,6 +8260,7 @@ ja: {
 "動作庫裡找不到這個動作。": "動作ライブラリにこの動作がありません。",
 "已把「{name}」加進我的動作": "「{name}」を自分の動作に追加しました",
 "難度：": "難しさ：",
+"{name}的示意圖": "{name}のイラスト",
 "{zh}的示意照片": "{zh}のイラスト写真",
 "已經在我的動作：": "すでに自分の動作にあります：",
 "加進我的動作": "自分の動作に追加",
@@ -8493,6 +8504,7 @@ ja: {
 "換示範": "お手本を替える",
 "YouTube 示範影片": "YouTube のお手本動画",
 "示意照片 {0}": "イラスト写真 {0}",
+"示意圖 {0}": "イラスト {0}",
 "改示範": "お手本を変える",
 "聲音設定": "サウンド",
 "改聲音": "音声を変更",
@@ -8633,6 +8645,7 @@ ja: {
 "結束今天的訓練": "トレーニングを終える",
 "換下一個動作": "次の動作へ",
 "這一組不算，換下一個動作": "このセットは数えず次の種目へ",
+"第 {n} 組的錄影沒有存下來": "第 {n} セットの録画は保存されませんでした",
 "剛剛那一段沒有存起來：": "さっきの動画は保存されませんでした：",
 "{name}・第 {n} 組": "{name}・{n} セット目",
 "看影片": "動画を見る",
@@ -11971,7 +11984,7 @@ function videoGone(v, retry) {
     if (retry) vdir.waiters.add(retry);
     return h('div', { class: 'vp-empty' }, h('strong', null, $t('還沒允許讀取影片資料夾')), B('btn-primary', $t('允許'), () => vdirAllow()));
   }
-  return h('div', { class: 'vp-empty' }, h('strong', null, $t('找不到這段影片的檔案')));
+  return h('div', { class: 'vp-empty' }, h('strong', null, v && vidCuts.has(v.id) ? CUT_MSG() : $t('找不到這段影片的檔案')));
 }
 /* 整理資料夾：（一）資料夾裡有、這個瀏覽器還不認得的影片，認回來；（二）還在瀏覽器裡的影片，搬進資料夾；（三）把紀錄存一份 */
 function vdirSync(say) { return vdir.busy || (vdir.busy = vdirSyncRun(say).finally(() => { vdir.busy = null; })); }
@@ -14551,12 +14564,26 @@ async function wholeGet(w) {
       let got = 0;
       for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); got += value.length; if (total) { w.at = Math.min(1, got / total); for (const f of w.prog) f(w.at); } }
       if (total && got < total) throw new Error($t('連不上雲端'));
+      if (/^video\//.test(type) && vidCut(parts[0])) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
       return new Blob(parts, { type: vidKind(parts[0]) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
     } catch (e) { if (n >= 1 || (e.status >= 400 && e.status < 500)) throw e; }
     finally { clearTimeout(t); }
     await new Promise(r => setTimeout(r, 1000));
   }
 }
+/* 只剩後面一小段的錄影（2027-1-1 以前手機錄的「最後一組」）：開頭不是影片的開頭。
+   自己選檔案放進來的可能是別種影片（很舊的 .mov 開頭是 moov、mdat、wide…，還有 AVI、MPEG、WMV、FLV、Ogg），那些不算 */
+const CUT_MSG = () => $t('這一段錄影沒有存完整，放不出來');
+const vidCuts = new Set();   // 已經知道是這樣的影片 id
+function vidCut(b) {
+  if (!b || b.length < 12) return !!b && b.length > 0;
+  if (vidKind(b)) return false;
+  const at = (i, n) => String.fromCharCode(...b.slice(i, i + n));
+  if (['moov', 'mdat', 'wide', 'free', 'skip', 'pnot'].includes(at(4, 4)) || ['RIFF', 'OggS'].includes(at(0, 4)) || at(0, 3) === 'FLV') return false;
+  if (b[0] === 0x47 || (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] >= 0xb0) || (b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xb2 && b[3] === 0x75)) return false;   // MPEG-TS、MPEG、WMV
+  return true;
+}
+async function blobCut(blob) { try { return !!blob && /^video\//.test(blob.type || 'video/') && vidCut(new Uint8Array(await blob.slice(0, 12).arrayBuffer())); } catch (e) { return false; } }
 /* 看檔案開頭幾個位元組是哪一種影片（認不出來是 null） */
 function vidKind(b) {
   if (!b || b.length < 12) return null;
@@ -14595,7 +14622,7 @@ const wholeClear = () => { for (const u of [...wholes.keys()]) wholeDrop(u); };
 function vidWait() {
   const t = h('span', null, $t('影片載入中…')), el = h('div', { class: 'vp-load', role: 'status' }, t);
   return { el, prog: p => { t.textContent = p > 0 ? $t('影片載入中 {0}', { 0: Math.round(p * 100) + '%' }) : $t('影片載入中…'); },
-    fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), B('btn-line btn-sm', $t('再試一次'), retry)) };
+    fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), retry ? B('btn-line btn-sm', $t('再試一次'), retry) : null) };   // retry 是 null：再試也一樣的（錄影沒有存完整）
 }
 /* 別人的影片（教練看學生的、學生看教練的）：框先放好，整段拿到就開始放 */
 function wholeInto(video, url, stage, play = false) {
@@ -14606,17 +14633,19 @@ function wholeInto(video, url, stage, play = false) {
       if (!stage.isConnected) return;   // 等的時候關掉了
       if (!video.getAttribute('src')) video.addEventListener('loadedmetadata', () => { if (!isFinite(video.duration)) fixInfDuration(video); }, { once: true });
       video.src = src; w.el.remove(); if (play) video.play().catch(() => { /* 瀏覽器不讓自動播：按播放鍵就好 */ });
-    } catch (e) { console.warn(e); if (stage.isConnected) w.fail(go); }
+    } catch (e) { console.warn(e); if (stage.isConnected) w.fail(e && e.cut ? null : go, e && e.cut ? e.message : null); }
   };
   go();
 }
 async function videoUrl(id, onProg = null) {
   if (urlCache.has(id)) return urlCache.get(id);
+  if (vidCuts.has(id)) return null;
   const blob = await videoBlob(id);
+  if (blob && (S.videos.get(id) || {}).source === 'camera' && await blobCut(blob)) { vidCuts.add(id); return null; }   // 用這個 App 錄的、只剩後面一小段：放不出來（videoGone 會寫原因）
   if (!blob) {   // 這台裝置上沒有（別台裝置錄的，或瀏覽器被清掉了）：傳上雲端的就從雲端放
     const v = S.videos.get(id);
     if (!v || !v.cloud || !CLOUD_OK || !cloudMe()) return null;
-    if (!/webm/.test(v.mime || '')) try { return await wholeVideo(vidApi(id), onProg); } catch (e) { console.warn(e); if (e.status) return null; }
+    if (!/webm/.test(v.mime || '')) try { return await wholeVideo(vidApi(id), onProg); } catch (e) { console.warn(e); if (e.cut) vidCuts.add(id); if (e.status) return null; }
     const u = vidApi(id); urlCache.set(id, u); return u;
   }
   const u = URL.createObjectURL(blob);
@@ -15322,9 +15351,10 @@ function reelRow(x, onPaint = () => {}, cover = null) {
     let ready; const busy = x.busy = new Promise(r => { ready = r; }), done = () => { if (x.busy === busy) x.busy = null; ready(); };
     let slot = null; const free = () => { if (slot) { slot(); slot = null; } };
     const bad = why => { free(); w.fail(paint, why); done(); };   // 這一段先不放；再試一次、或換一組就好
-    let url = null, why = null;
-    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); why = e && e.message; url = null; }
+    let url = null, why = null, cut = false;
+    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); why = e && e.message; cut = !!(e && e.cut); url = null; }
     if (my !== token) { done(); return; }
+    if (!url && (cut || (c.v && vidCuts.has(c.v.id)))) { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); free(); w.fail(null, CUT_MSG()); done(); return; }   // 這一段只剩後面一小段：不放進影片，也不用再試
     if (!url) { if (c.url || c.v.cloud) bad(why ? $t('影片載入失敗') + '（' + why + '）' : null); else { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); setKids(strip); done(); } return; }
     chk.disabled = false;
     slot = await reelTurn();   // 手機同時開太多支影片會開不起來：一次兩支
@@ -15918,7 +15948,7 @@ async function videoWin(v, { title, label, base, ask, gone, again, main = false 
   const late = async () => {
     const w = vidWait(); for (const x of stage.querySelectorAll('.vp-load')) x.remove(); addKids(stage, w.el);
     url = await videoUrl(v.id, w.prog); if (!stage.isConnected) return;
-    if (url) { vid.src = url; w.el.remove(); } else w.fail(late);
+    if (url) { vid.src = url; w.el.remove(); } else if (vidCuts.has(v.id)) w.fail(null, CUT_MSG()); else w.fail(late);
   };
   if (wait) late();
 }
@@ -16388,7 +16418,7 @@ const recMax = () => Math.min(180, S.settings.recMaxSec || 180);
    state：off、init（等相機）、ready（相機開著，還沒錄）、recording、denied（沒有允許或打不開）。
    stop() 回傳 { blob, dur }（沒錄到是 null）；存起來交給 addVideo，跟其他影片一樣 */
 function createSetCam(onChange) {
-  let stream = null, rec = null, chunks = [], token = 0, capT = null, pending = null;
+  let stream = null, rec = null, token = 0, capT = null, pending = null, fin = null;   // fin：剛停下來的那一段收好了沒（收好之前鏡頭先不關）
   const C = { state: 'off', t0: 0, stream: null, held: false };   // held：這一組錄好的那一段還沒拿走（到了最長的時間自己停下來的也算）
   const set = st => { C.state = st; onChange(C); };
   C.open = async () => {
@@ -16423,7 +16453,7 @@ function createSetCam(onChange) {
   /* 換前、後鏡頭：記在這台裝置，關掉再用另一個打開。錄到一半換的話，換之前那一段不要（通常是剛開始發現拍錯邊），換好之後重新開始錄這一組 */
   C.flip = () => {
     if (C.state === 'init') return;
-    if (C.state === 'recording') { clearTimeout(capT); if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } } rec = null; pending = null; chunks = []; C.held = false; }
+    if (C.state === 'recording') { clearTimeout(capT); if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } } rec = null; pending = null; fin = null; C.held = false; }
     S.settings.camFacing = C.facing === 'environment' ? 'user' : 'environment'; saveSettings();
     token++; if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; C.stream = null; C.state = 'off';
@@ -16432,16 +16462,19 @@ function createSetCam(onChange) {
   C.record = () => {
     if (!stream || C.state !== 'ready') return false;
     if (!stream.getVideoTracks().some(t => t.readyState === 'live')) { lost(); C.open(); return false; }   // 鏡頭已經斷了：重新打開，好了就開始錄（onCam）
-    chunks = [];
     const mime = pickRecMime();
     try { rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }); }
     catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { return false; } }
-    const r = rec, t0 = Date.now();
-    pending = new Promise(res => {
-      r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      r.onstop = () => { const blob = new Blob(chunks, { type: ((r.mimeType || 'video/webm').split(';')[0]) }); chunks = []; res(blob.size ? { blob, dur: Math.max(1, Math.round((Date.now() - t0) / 1000)) } : null); };
-      r.onerror = () => res(null);
+    /* mine：這一段自己的資料。手機的錄影是一秒交一小段，停下來之後最後一小段才到；以前幾段共用一個陣列，
+       最後一組做完馬上關相機（或接著錄下一段）就把前面的清掉，存下來的只剩最後不到一秒、也放不出來（2027-1-1，奶奶的影片）。
+       現在關相機、換鏡頭、錄下一段都碰不到它 */
+    const r = rec, t0 = Date.now(), mine = [];
+    const p = pending = new Promise(res => {
+      r.ondataavailable = e => { if (e.data && e.data.size) mine.push(e.data); };
+      r.onstop = () => { const blob = new Blob(mine, { type: ((r.mimeType || 'video/webm').split(';')[0]) }); res(blob.size ? { blob, dur: Math.max(1, Math.round((Date.now() - t0) / 1000)) } : null); };
+      r.onerror = e => { console.error(e); setTimeout(() => res(null), 1500); };   // 出錯之後通常還會收尾一次：已經錄到的照樣留著，等不到才算沒有
     });
+    fin = p; p.then(() => { if (fin === p) fin = null; });
     try { r.start(1000); } catch (e) { console.error(e); rec = null; pending = null; lost(); return false; }
     C.t0 = t0; C.held = true;
     capT = setTimeout(() => { if (r.state !== 'inactive') r.stop(); if (C.state === 'recording') set('ready'); }, recMax() * 1000);   // 到了最長的時間就停（這一組照樣在算）
@@ -16457,9 +16490,9 @@ function createSetCam(onChange) {
   };
   C.close = () => {
     token++; clearTimeout(capT);
-    if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } }
-    rec = null; pending = null; chunks = []; C.held = false;
-    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } fin = null; }
+    rec = null; pending = null; C.held = false;
+    if (stream) { const st = stream, off = () => st.getTracks().forEach(t => t.stop()); if (fin) Promise.race([fin, new Promise(r => setTimeout(r, 3000))]).then(off); else off(); }   // 剛停下來的那一段還在收：收好再關鏡頭（最多等 3 秒）
     stream = null; C.stream = null; C.state = 'off';
   };
   return C;
@@ -20057,7 +20090,7 @@ function viewCatalog(root, id) {
     h('div', null, h('h1', null, catName(c)), catSub(c) ? h('div', { class: 'muted' }, catSub(c)) : null,
       h('div', { class: 'row', style: 'margin-top:.4rem' }, chipsOf(catParts(c)), h('span', { class: 'chip gray' }, $c(catEquip(c))), h('span', { class: 'chip gray' }, $t('難度：') + $c(CAT.level[c.lv] || c.lv))))));
   addKids(root, h('div', { class: 'ex-detail' },
-    h('div', { class: 'stack' }, c.pose ? [h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)), NEAR_PH.get(c.key) ? illusImgs([0, 1].map(i => catImg(NEAR_PH.get(c.key), i)), $t('{zh}的示意照片', { zh: catName(c) })) : null] : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
+    h('div', { class: 'stack' }, c.pose ? [!NEAR_PH.get(c.key) && poseStills(c.pose, null).length > 1 ? h('div', { class: 'still2', role: 'img', 'aria-label': $t('{name}的示意圖', { name: catName(c) }) }, poseStills(c.pose, null).map(mk => h('div', { class: 'exf-pose' }, mk()))) : h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)), NEAR_PH.get(c.key) ? illusImgs([0, 1].map(i => catImg(NEAR_PH.get(c.key), i)), $t('{zh}的示意照片', { zh: catName(c) })) : null] : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
       mine.length
         ? h('div', { class: 'note-box' }, $t('已經在我的動作：'), h('a', { href: '#/exercise/' + mine[0].id }, mine[0].name))
         : h('div', { class: 'row' }, B('btn-primary btn-lg', $t('加進我的動作'), add))),
@@ -20221,7 +20254,7 @@ const POSES = {
   'sit-to-stand'(b) { const j = tall(b); return { ...j, ...arm(b, j.shoulder, 176, 25, .8), boxes: [[-b.thigh - 6, 0, -9, 43]], marks: UP(j) }; },
   'wall-sit'(b) {
     const ankle = [0, 0], knee = go(ankle, b.shank, 0), hip = go(knee, b.thigh, -74), shoulder = go(hip, b.trunk, 0);
-    return { ankle, knee, hip, shoulder, ...arm(b, shoulder, 172, 150), boxes: [[hip[0] - 13, 0, hip[0] - 6, shoulder[1] + 24]], marks: [mark('knee', knee, ankle, hip)] };
+    return { ankle, knee, hip, shoulder, ...arm(b, shoulder, 172, 150), boxes: [[hip[0] - 13, 0, hip[0] - 6, shoulder[1] + 24]], wall: true, marks: [mark('knee', knee, ankle, hip)] };
   },
   'bulgarian-split-squat'(b) {
     const j = stand(b, 15, 84, 12), ankle2 = [-(b.thigh + b.shank) * 0.85, b.shank];
@@ -20269,7 +20302,7 @@ const POSES = {
   },
   'wall-push-up'(b) {
     const ankle = [0, 0], knee = go(ankle, b.shank, 18), hip = go(knee, b.thigh, 18), shoulder = go(hip, b.trunk, 18), hand = [shoulder[0] + (b.upper + b.fore) * .75, shoulder[1] - 4];
-    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), boxes: [[hand[0] + 1.5, 0, hand[0] + 8, shoulder[1] + 30]], marks: [mark('line', hip, ankle, shoulder)] };
+    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), boxes: [[hand[0] + 1.5, 0, hand[0] + 8, shoulder[1] + 30]], wall: true, marks: [mark('line', hip, ankle, shoulder)] };
   },
   'floor-press'(b) {
     const shoulder = [0, 6], hip = [b.trunk, 6], elbow = [5, 3], hand = [5, 3 + b.fore];
@@ -20402,7 +20435,7 @@ const POSES = {
 const VRAD = Math.PI / 180;
 
 /* 帕洛夫推：兩手在胸口前面推直；繩子從身體側邊的牆上拉過來，從側面看就是手後面那一塊板子，不是在前面 */
-const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 12, y + 11]]], boxes: [[x + 3, y - 14, x + 21, y + 30]], marks: [] }; };
+const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 34, y + 11]]], boxes: [[x + 28, y - 14, x + 46, y + 30]], marks: [] }; };
 const VARIANTS = {
   'pallof-tall'(b) {
     const knee = [0, 5], hip = [0, 5 + b.thigh], ankle = [-b.shank, 5];
@@ -21043,7 +21076,11 @@ const TANK = { tank: 1 };
 const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p', 'incline-dumbbell-press': 'd', 'standing-dumbbell-press': 'd', 'one-arm-press': 'd' };
 function things(p) {
   let s = '';
-  for (const q of p.boxes || []) s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
+  for (const q of p.boxes || []) {
+    if (p.wall && p.hip) {   // 靠牆的動作（wall: true）：牆畫成一整面到圖的邊（不然像一根柱子）
+      const left = q[2] <= p.hip[0]; s += rect(left ? q[2] - 3000 : q[0], 0, 3000, 3000, 0, '#d8a776') + ln([left ? q[2] : q[0], 0], [left ? q[2] : q[0], 3000], 1.6, WOOD);
+    } else s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
+  }
   if (p.bench) s += rect(p.bench[0], -3.4, p.bench[1] - p.bench[0], p.bench[2] + 3.4, 2.5, WOOD);
   for (const [a, b] of p.ropes || []) { s += ln(a, b, 1.6, INK); const o = Math.max(Math.abs(a[0]), a[1]) > Math.max(Math.abs(b[0]), b[1]) ? a : b; if (o[1] > 60) s += circ(o, 5, '#7a4324'); }
   if (!p.free) for (const l of p.limbs || []) for (let i = 1; i < l.pts.length; i++) s += ln(l.pts[i - 1], l.pts[i], Math.max(l.w, 4), WOOD);
@@ -21071,7 +21108,7 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
     return { s: rect(-14, hipY + dy - 14, 28, b.trunk + 46, 5, WOOD) + L.map(q => dumbUp(q[2], .9)).join('') + put(dy, front(b, who, { ...o, arms, legs: lying })), box: [L[0][2][0] - 14, hipY + dy - 58, L[1][2][0] + 14, y + 42], top: true, j: jointsOf(arms, lying, down(dy)) };
   }
   if (id === 'clamshell') {   // 側躺、臉朝著我們：正面的人轉 90 度，上面那條腿的膝蓋打開
-    const o1 = p.open ?? 1, legs = [[[-7, hipY], [-13, hipY - 36], [-9, hipY - 66]], [[8, hipY], [4 + 26 * o1, hipY - 35 + 9 * o1], [2, hipY - 64]]];   // open：上面的膝蓋打開多少
+    const o1 = p.open ?? 1, legs = [[[-5, hipY], [-13, hipY - 31], [-11, hipY - 57]], [[6, hipY], [-3 + 31 * o1, hipY - 31 + 7 * o1], [-6, hipY - 56]]];   // 兩條腿疊在一起、膝蓋彎著（看起來短一點），才看得出是側躺不是仰躺   // open：上面的膝蓋打開多少
     const arms = [[[-(s2 - 1), shY - 2], [-(s2 - 2), shY + 26], [-(s2 - 6), shY + 48]], [[s2 - 1, shY - 2], [s2 + 9, shY - 28], [15, hipY + 6]]];
     return { s: `<g transform="translate(${f(shY)} ${f(s2 + 6)}) rotate(90)">${front(b, who, { ...o, arms, legs })}</g>`, box: [-58, -4, shY - hipY + 76, s2 * 2 + 18], j: jointsOf(arms, legs, q => [shY - q[1], s2 + 6 + q[0]]) };
   }
@@ -21749,6 +21786,23 @@ function PoseMove(move, ex) {
   new ResizeObserver(() => { const r = svg.getBoundingClientRect(), k = Math.min(r.width / w, r.height / hh); if (k > 0) { px = k; room = Math.max(0, (r.width / k - w) / 2) + 14 / k; const i = at; at = -1; put(i); } }).observe(svg);
   return { el, play() { if (n < 2 || on) return; on = true; seen = false; requestAnimationFrame(tick); }, stop() { on = false; } };
 }
+/* 畫出來的示意圖：沒有照片的動作，拿會動的示範裡「開始」和「做到底」那兩格當兩張圖（撐著不動的動作只有一張）。
+   兩張用同一個範圍，換圖的時候人不會忽大忽小 */
+function poseStills(move, ex) {
+  const b = STD.GENERAL, N = 24, ps = STD.frames(move.id, b, N), hold = holdOf(ex), fig = p => PERSON.figure(move.id, p, b, who(), { m: myM(), hold });
+  if (!ps.length) return [];
+  const gap = (f, g) => Object.keys(g.j).reduce((t, k) => { const d = Array.isArray(f.j[k]) && Array.isArray(g.j[k]) ? Math.hypot(f.j[k][0] - g.j[k][0], f.j[k][1] - g.j[k][1]) : 0; return t + (d > 0 ? d : 0); }, 0);
+  const f0 = fig(ps[0]), list = [f0], loop = STD.MOTION[move.id] && STD.MOTION[move.id].loop;
+  if (ps.length > 1) {
+    const fs = loop ? ps.map(fig) : [fig(ps[N / 2])], best = min => fs.map((f, i) => [Math.min(...list.map(g => gap(f, g))), i]).sort((x, y) => y[0] - x[0]).filter(x => x[0] > min)[0];
+    const a = best(6); if (a) { list.push(fs[a[1]]); list.at = [0, a[1]]; }
+    const c = a && loop ? best(150) : null;   // 一圈裡有好幾段的動作（波比跳：站、蹲、撐）多一張，照先後排
+    if (c) { list.push(fs[c[1]]); const o = [[0, f0], [a[1], fs[a[1]]], [c[1], fs[c[1]]]].sort((x, y) => x[0] - y[0]); list.splice(0, 3, ...o.map(x => x[1])); }
+  }
+  const W = Math.max(...list.map(f => f.box[2] - f.box[0])) + 12, H = Math.max(...list.map(f => f.box[3])) - Math.min(...list.map(f => f.box[1])) + 10, top = Math.max(...list.map(f => f.box[3])) + 6;
+  return list.map(f => () => { const g = s('g', { transform: 'scale(1 -1)' }); g.innerHTML = f.s;   // 每一張的人放在正中間、同一個大小、地板同一個高度
+    return s('svg', { viewBox: `${((f.box[0] + f.box[2]) / 2 - W / 2).toFixed(1)} ${(-top).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`, 'aria-hidden': 'true' }, f.top ? null : s('rect', { x: -2000, y: 2.5, width: 4000, height: 2000, class: 'ps-floor' }), g); });
+}
 /* 示範上要標的角度：這個動作評分的項目（設定頁改過標準的照改過的）；沒有評分的動作標只顯示的那幾項 */
 function demoChecks(move, ex) {
   const kind = exKind(ex), P = kind && POSE_KINDS[kind] ? formPlan(kind, ex) : null, all = move.checks.filter(c => STD.TRACK.whatOf(move.id, c)), sc = all.filter(c => c.use === 'score');
@@ -22388,16 +22442,18 @@ function viewExercise(root, id) {
   addKids(root, tabsEl, panes.demo, panes.std, panes.notes, panes.rec, lad);
 
   /* ---------- 示範 ---------- */
-  let demoSel = 0, ytp = null;
+  let demoSel = 0, stillSel = 0, ytp = null;
   const demoItems = () => { const yt = demoYt(); return [...(yt ? [{ yt }] : []), ...demoSrcs(ex).map(src => ({ src }))]; };
   function drawDemo() {
     if (ytp) { ytp.destroy(); ytp = null; }
     const items = demoItems(), srcs = demoSrcs(ex), alt = $t('{name}的示意照片', { name: ex.name });
     if (demoSel >= items.length) demoSel = 0;
     const cur = items[demoSel];
-    const pose = !cur && !std ? poseOf(ex) : null;   // 只有圖的動作：圖就是示範
+    const pose = !cur ? demoOf(ex) : null, st = pose ? poseStills(pose, ex) : [];   // 沒有照片、影片：畫出來的示意圖（開始、做到底）
+    if (stillSel >= st.length) stillSel = 0;
     let frame;
-    if (pose) frame = h('div', { class: 'exf exf-pose' }, poseSvg(pose, STD.GENERAL, { mini: true, ex }));
+    if (pose && st.length) frame = h('div', { class: 'exf exf-pose exf-still', role: 'img', 'aria-label': $t('{name}的示意圖', { name: ex.name }) }, st[stillSel]());
+    else if (pose) frame = h('div', { class: 'exf exf-pose' }, poseSvg(pose, STD.GENERAL, { mini: true, ex }));
     else if (!cur) frame = h('div', { class: 'exf exf-empty' }, ex.follow ? null : B('btn-primary btn-lg', [icon('plus', 20, 2.6), $t('加示範')], openDemoEdit));
     else if (cur.yt) {
       ytp = YtPlayer(cur.yt, { cap: 'YouTube' + (cur.yt.title ? '・' + cur.yt.title : ''), tag: ytSeg(cur.yt), loop: true, label: cur.yt.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, alt) : null });
@@ -22407,7 +22463,9 @@ function viewExercise(root, id) {
     const strip = items.length > 1 ? h('div', { class: 'exd-strip', role: 'group', 'aria-label': $t('換示範') }, items.map((it, i) => h('button', {
       class: 'exd-tb' + (it.yt ? ' dark' : '') + (i === demoSel ? ' on' : ''), type: 'button', 'aria-pressed': String(i === demoSel),
       'aria-label': it.yt ? $t('YouTube 示範影片') : $t('示意照片 {0}', { 0: i - yt1 + 1 }), onclick: () => { if (i !== demoSel) { demoSel = i; drawDemo(); } } },
-      it.yt ? h('span', { class: 'exd-pl' }, playIcon(12)) : h('img', { src: it.src, alt: '' })))) : h('div');
+      it.yt ? h('span', { class: 'exd-pl' }, playIcon(12)) : h('img', { src: it.src, alt: '' }))))
+      : st.length > 1 ? h('div', { class: 'exd-strip', role: 'group', 'aria-label': $t('換示範') }, st.map((mk, i) => h('button', { class: 'exd-tb still' + (i === stillSel ? ' on' : ''), type: 'button', 'aria-pressed': String(i === stillSel),
+        'aria-label': $t('示意圖 {0}', { 0: i + 1 }), onclick: () => { if (i !== stillSel) { stillSel = i; drawDemo(); } } }, mk()))) : h('div');
     setKids(panes.demo, h('div', { class: 'ex-two' },
       h('div', { class: 'ex-col' }, frame, h('div', { class: 'ex-under' }, strip, (items.length || pose) && !ex.follow ? B('btn-line', pose ? $t('加示範') : $t('改示範'), openDemoEdit) : null)),
       howCard()));
@@ -23470,7 +23528,8 @@ function viewTrain(root, logId) {
     dropClip();
     const c = clip = { it, n, set: it.sets[n - 1], url: null, id: null, kept: false, cmp: false, slow: false, gone: false, paint: null };
     c.done = take.then(async res => {
-      if (!res) { if (clip === c) { clip = null; if (cur() === it && log.status === 'active') drawItem(); } return; }
+      if (res && await blobCut(res.blob)) { console.error('錄到的影片開頭不對', res.blob.type, res.blob.size); res = null; }   // 開頭不是影片：存了也放不出來
+      if (!res) { toast($t('第 {n} 組的錄影沒有存下來', { n }), 'err', 6000); if (clip === c) { clip = null; if (cur() === it && log.status === 'active') drawItem(); } return; }
       if (clip === c) { c.url = URL.createObjectURL(res.blob); if (c.paint) c.paint(true); }
       if (again) { looks.push({ ...again, url: URL.createObjectURL(res.blob) }); if (repaint) repaint(); lookOn(); }
       taped.add(it); saveClip(it, n, c, res);

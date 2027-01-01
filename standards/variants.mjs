@@ -3,7 +3,7 @@ import { stand, arm, joint, go } from './poses.mjs';
 const VRAD = Math.PI / 180;
 
 /* 帕洛夫推：兩手在胸口前面推直；繩子從身體側邊的牆上拉過來，從側面看就是手後面那一塊板子，不是在前面 */
-const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 12, y + 11]]], boxes: [[x + 3, y - 14, x + 21, y + 30]], marks: [] }; };
+const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 34, y + 11]]], boxes: [[x + 28, y - 14, x + 46, y + 30]], marks: [] }; };
 export const VARIANTS = {
   'pallof-tall'(b) {
     const knee = [0, 5], hip = [0, 5 + b.thigh], ankle = [-b.shank, 5];

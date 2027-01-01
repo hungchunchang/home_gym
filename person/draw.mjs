@@ -130,7 +130,11 @@ const TANK = { tank: 1 };
 const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p', 'incline-dumbbell-press': 'd', 'standing-dumbbell-press': 'd', 'one-arm-press': 'd' };
 function things(p) {
   let s = '';
-  for (const q of p.boxes || []) s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
+  for (const q of p.boxes || []) {
+    if (p.wall && p.hip) {   // 靠牆的動作（wall: true）：牆畫成一整面到圖的邊（不然像一根柱子）
+      const left = q[2] <= p.hip[0]; s += rect(left ? q[2] - 3000 : q[0], 0, 3000, 3000, 0, '#d8a776') + ln([left ? q[2] : q[0], 0], [left ? q[2] : q[0], 3000], 1.6, WOOD);
+    } else s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
+  }
   if (p.bench) s += rect(p.bench[0], -3.4, p.bench[1] - p.bench[0], p.bench[2] + 3.4, 2.5, WOOD);
   for (const [a, b] of p.ropes || []) { s += ln(a, b, 1.6, INK); const o = Math.max(Math.abs(a[0]), a[1]) > Math.max(Math.abs(b[0]), b[1]) ? a : b; if (o[1] > 60) s += circ(o, 5, '#7a4324'); }
   if (!p.free) for (const l of p.limbs || []) for (let i = 1; i < l.pts.length; i++) s += ln(l.pts[i - 1], l.pts[i], Math.max(l.w, 4), WOOD);
@@ -158,7 +162,7 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
     return { s: rect(-14, hipY + dy - 14, 28, b.trunk + 46, 5, WOOD) + L.map(q => dumbUp(q[2], .9)).join('') + put(dy, front(b, who, { ...o, arms, legs: lying })), box: [L[0][2][0] - 14, hipY + dy - 58, L[1][2][0] + 14, y + 42], top: true, j: jointsOf(arms, lying, down(dy)) };
   }
   if (id === 'clamshell') {   // 側躺、臉朝著我們：正面的人轉 90 度，上面那條腿的膝蓋打開
-    const o1 = p.open ?? 1, legs = [[[-7, hipY], [-13, hipY - 36], [-9, hipY - 66]], [[8, hipY], [4 + 26 * o1, hipY - 35 + 9 * o1], [2, hipY - 64]]];   // open：上面的膝蓋打開多少
+    const o1 = p.open ?? 1, legs = [[[-5, hipY], [-13, hipY - 31], [-11, hipY - 57]], [[6, hipY], [-3 + 31 * o1, hipY - 31 + 7 * o1], [-6, hipY - 56]]];   // 兩條腿疊在一起、膝蓋彎著（看起來短一點），才看得出是側躺不是仰躺   // open：上面的膝蓋打開多少
     const arms = [[[-(s2 - 1), shY - 2], [-(s2 - 2), shY + 26], [-(s2 - 6), shY + 48]], [[s2 - 1, shY - 2], [s2 + 9, shY - 28], [15, hipY + 6]]];
     return { s: `<g transform="translate(${f(shY)} ${f(s2 + 6)}) rotate(90)">${front(b, who, { ...o, arms, legs })}</g>`, box: [-58, -4, shY - hipY + 76, s2 * 2 + 18], j: jointsOf(arms, legs, q => [shY - q[1], s2 + 6 + q[0]]) };
   }
