@@ -1032,7 +1032,6 @@
  "現在在這裡": "You are here",
  "換到這個動作": "Go to this exercise",
  "結束今天的訓練": "End today's workout",
- "剛剛那一段沒有存起來：": "The last clip wasn't saved: ",
  "剛剛・第 {n} 組": "Just now · set {n}",
  "上次・": "Last time · ",
  "左邊放什麼": "What to show on the left",
@@ -2906,5 +2905,15 @@
  "正確名稱在前": "Anatomical name first",
  "也會用到": "Also works",
  "這一段錄影沒有存完整，放不出來": "This recording wasn't saved in full and can't be played",
- "第 {n} 組的錄影沒有存下來": "The recording of set {n} wasn't saved"
+ "第 {n} 組的錄影沒有存下來": "The recording of set {n} wasn't saved",
+ "鏡頭沒有錄到畫面": "The camera didn't record anything",
+ "第 {n} 組錄好了": "Set {n} recorded",
+ "第 {n} 組沒錄到": "Set {n} was not recorded",
+ "錄好了": "Recorded",
+ "整個人站進畫面": "Step back until your whole body is in the picture",
+ "頭": "Head",
+ "腳": "Feet",
+ "站進畫面": "Step in",
+ "沒錄到": "Not recorded",
+ "再錄這一組": "Record this set again"
 }
