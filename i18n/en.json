@@ -2892,5 +2892,13 @@
  "沒找到完整動作，先用中間 {n} 秒": "No full rep found. Using the middle {n} seconds",
  "設為封面": "Use as cover",
  "{name}：到第幾秒結束": "{name}: end time",
- "{name}：這一段往前往後移": "{name}: move this part earlier or later"
+ "{name}：這一段往前往後移": "{name}: move this part earlier or later",
+ "配樂": "Music",
+ "這台裝置沒辦法把音樂放進影片": "This device can't put music in the video",
+ "這台裝置沒有這首音樂": "This track isn't on this device",
+ "這個音樂檔讀不出來": "This music file can't be read",
+ "配樂讀不到": "Can't load the music",
+ "配樂讀不到，請換一首或選「不放」": "Can't load the music. Pick another track or “None”",
+ "這台裝置沒有把配樂錄進去，影片沒有聲音": "This device didn't record the music, so the video has no sound",
+ "這台裝置現在不讓網頁出聲音，配樂放不進去。請再做一次，或配樂選「不放」": "This device isn't letting the page make sound right now, so the music can't go in. Make it again, or set the music to “None”"
 }

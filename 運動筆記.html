@@ -3291,7 +3291,12 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-cov { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: .2rem .85rem .2rem .7rem; border: 0; border-radius: 99px; background: #f6e3c4; color: #5a3f2e; font: inherit; font-weight: 700; font-size: .95rem; white-space: nowrap; cursor: pointer; }
 .rl-cov[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); } .rl-cov:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .rl-row.cov > .rl-frame { outline: 3px solid var(--sel); outline-offset: 2px; }
-.rl-cover .rl-head { justify-content: flex-start; align-items: baseline; } .rl-cover .rl-head span { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+:is(.rl-cover, .rl-music) .rl-head { justify-content: flex-start; align-items: baseline; } :is(.rl-cover, .rl-music) .rl-head span { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+/* 配樂那一列：電腦上標題和選到的名字放左邊那一欄（上面幾列放小圖的地方），格子跟影片條左邊切齊；格子比聲音設定的矮 */
+.rl-music { grid-template-rows: auto auto; } .rl-part.rl-music > .rl-head { grid-column: 1; grid-row: 1 / 3; flex-direction: column; align-items: flex-start; gap: .2rem; } .rl-music .rl-head span { font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rl-mus { grid-template-columns: repeat(auto-fill, 6.2rem); }
+.rl-mus .sd-opt { min-height: 3.5rem; gap: .15rem; padding: .3rem .35rem; } .rl-mus .sd-opt.own { grid-column: span 2; flex-direction: row; justify-content: flex-start; gap: .5rem; padding: .3rem .85rem; } .rl-mus .sd-opt.own > span { min-width: 0; } .rl-mus .sd-opt.own > svg { flex: none; }
+.rl-mus .sd-opt.add { background: none; color: #5a3f2e; }
 .rl-covrow { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; } .rl-covrow > .rl-strip { flex: 1 1 16rem; height: 3rem; }
 .rl-head h3 { margin: 0; font-size: 1.15rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 /* 選哪一組：淺色的小膠囊，寬度跟著字走，選到的是深咖啡色的框；只有一組就只是字（視覺審美員 2027-01-01） */
@@ -3386,6 +3391,8 @@ a.sh-item:focus-visible, .sh-x:focus-visible { outline: 2px solid var(--sel); ou
   :is(.rl-row, .rl-part) > .rl-sets, :is(.rl-row, .rl-part) > .rl-strip, :is(.rl-row, .rl-part) > .rl-time, :is(.rl-row, .rl-part) > .rl-wait { grid-column: 1 / -1; }
   .rl-cover { grid-template-rows: auto 1fr; } .rl-cover > .rl-frame { grid-row: 1 / 3; } .rl-end { grid-template-columns: 4.6rem minmax(0, 1fr); }
   .rl-pick { width: 2.5rem; } .rl-covrow > .rl-strip { height: 2.75rem; }
+  .rl-part.rl-music > *, .rl-part.rl-music > .rl-head { grid-column: 1 / -1; grid-row: auto; } .rl-part.rl-music > .rl-head { flex-direction: row; align-items: baseline; gap: .8rem; margin-bottom: .5rem; } .rl-music .rl-head span { font-size: inherit; display: block; white-space: nowrap; text-overflow: ellipsis; }
+  .rl-mus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .rl-row > .rl-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; } .rl-opts { flex-direction: column; align-items: flex-start; gap: .1rem; } .rl-opts .check { align-items: center; min-height: 2.75rem; } .rl-opts .check input { margin-top: 0; } .rl-cov { min-height: 2.75rem; order: 2; }
   .rl-strip { height: 3.4rem; }
   .rl-done { grid-template-columns: 1fr; gap: 1rem; } .rl-done > .rl-frame { width: min(15rem, 100%); justify-self: center; }
@@ -4587,6 +4594,7 @@ en: {
 "・總量 {vol}": " · {vol} volume",
 "這台裝置放不出這種影片格式": "This device can't play this video format",
 "影片讀不出畫面": "Couldn't read the video's picture",
+"這台裝置現在不讓網頁出聲音，配樂放不進去。請再做一次，或配樂選「不放」": "This device isn't letting the page make sound right now, so the music can't go in. Make it again, or set the music to “None”",
 "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "You left this screen while the video was being made, which would cut it short. Stay on this screen and make it again",
 "這台裝置沒有錄出影片": "This device didn't record the video",
 "載入太久": "loading took too long",
@@ -4598,6 +4606,12 @@ en: {
 "封面沒有載到，請再選一次": "The cover didn't load. Please pick it again",
 "還有影片沒載到，請按「再試一次」或不要勾：{names}": "Some videos didn't load. Press “Try again” or untick them: {names}",
 "至少要放一段影片": "Include at least one clip",
+"配樂讀不到，請換一首或選「不放」": "Can't load the music. Pick another track or “None”",
+"這台裝置沒辦法把音樂放進影片": "This device can't put music in the video",
+"這台裝置沒有這首音樂": "This track isn't on this device",
+"這個音樂檔讀不出來": "This music file can't be read",
+"配樂": "Music",
+"配樂讀不到": "Can't load the music",
 "訓練總結": "Workout summary",
 "放進影片": "Include",
 "封面用第幾秒的畫面": "Which second of the clip to use as the cover",
@@ -4621,6 +4635,7 @@ en: {
 "影片沒有做成功：": "The video couldn't be made: ",
 "這幾段打不開，沒有放進影片：{names}": "These clips couldn't be opened and were left out: {names}",
 "示意照片沒載到，只有字：{names}": "Demo photos didn't load, text only: {names}",
+"這台裝置沒有把配樂錄進去，影片沒有聲音": "This device didn't record the music, so the video has no sound",
 "已留在 {date} 的紀錄": "Kept in your records for {date}",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
 "沒辦法分享：": "Couldn't share: ",
@@ -7483,6 +7498,7 @@ ja: {
 "・總量 {vol}": "・総重量 {vol}",
 "這台裝置放不出這種影片格式": "この端末ではこの形式の動画を再生できません",
 "影片讀不出畫面": "動画の映像を読み取れませんでした",
+"這台裝置現在不讓網頁出聲音，配樂放不進去。請再做一次，或配樂選「不放」": "この端末では今ページから音を出せないため、BGM を入れられません。もう一度作るか、BGM を「なし」にしてください",
 "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "作成中にこの画面を離れたため、動画が途切れます。この画面のまま、もう一度作ってください",
 "這台裝置沒有錄出影片": "この端末で動画を記録できませんでした",
 "載入太久": "読み込みに時間がかかりすぎました",
@@ -7494,6 +7510,12 @@ ja: {
 "封面沒有載到，請再選一次": "表紙を読み込めませんでした。もう一度選んでください",
 "還有影片沒載到，請按「再試一次」或不要勾：{names}": "読み込めていない動画があります。「もう一度」を押すか、チェックを外してください：{names}",
 "至少要放一段影片": "少なくとも 1 本の動画を入れてください",
+"配樂讀不到，請換一首或選「不放」": "BGM を読み込めません。別の曲にするか「なし」を選んでください",
+"這台裝置沒辦法把音樂放進影片": "この端末では動画に音楽を入れられません",
+"這台裝置沒有這首音樂": "この曲はこの端末にありません",
+"這個音樂檔讀不出來": "この音楽ファイルは読み込めません",
+"配樂": "BGM",
+"配樂讀不到": "BGM を読み込めません",
 "訓練總結": "トレーニングのまとめ",
 "放進影片": "動画に入れる",
 "封面用第幾秒的畫面": "表紙に使う場面（秒）",
@@ -7517,6 +7539,7 @@ ja: {
 "影片沒有做成功：": "動画を作れませんでした：",
 "這幾段打不開，沒有放進影片：{names}": "開けなかったため、動画に入っていません：{names}",
 "示意照片沒載到，只有字：{names}": "見本の写真を読み込めず、文字だけです：{names}",
+"這台裝置沒有把配樂錄進去，影片沒有聲音": "この端末では BGM が録音されず、動画に音がありません",
 "已留在 {date} 的紀錄": "{date}の記録に残しました",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "記録に残せませんでした。先に「この端末に保存」を押してください。{why}",
 "沒辦法分享：": "共有できませんでした：",
@@ -9803,6 +9826,7 @@ const ICONS = {
   game: 'M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01',
   camera: 'M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z', upload: 'M12 16V4M6 10l6-6 6 6M4 20h16', download: 'M12 4v12M6 10l6 6 6-6M4 20h16',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  mute: 'M4 9.5h3.5l5-4v13l-5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5', keys: 'M4 5.5h16v13H4zM9.33 13v5.5M14.67 13v5.5M8 5.5V13h2.67V5.5M13.33 5.5V13H16V5.5',
   drop: 'M12 3.5c3.4 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.1-6 5.5-10z', wave: 'M3 9c2.2-2.4 4.4-2.4 6 0s3.8 2.4 6 0 4.2-2.4 6 0M3 16c2.2-2.4 4.4-2.4 6 0s3.8 2.4 6 0 4.2-2.4 6 0', chord: 'M4 8h16M4 12h16M4 16h16', tune: 'M9 18V5l10-2v13M9 18a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 0 1 5.4 0M19 16a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 0 1 5.4 0', beat: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',   /* 背景音樂 */
   bell: 'M6 16v-5.2a6 6 0 0 1 12 0V16l1.6 2.2H4.4zM10 21h4',
   home: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', plans: 'M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 11.5h6M9 15.5h6', library: 'M4 5h16v14H4zM10 9l5 3-5 3z',
@@ -14701,7 +14725,7 @@ function probeVideo(blob) {
    串成一支直式短片：片頭是封面（自己選：日期字卡、影片裡的一格、照片）加日期和那一天做了什麼，每段上面是動作名稱、下面是第幾組和重量 × 下數（保持個人最佳的多一個黃標），片尾是訓練總結（總量，可以不放）。
    全部在這台裝置上做：影片照時間放到畫布上，畫布再錄成影片（MediaRecorder，跟錄影一樣的格式），不上傳、不經過伺服器。
    ===================================================================== */
-const REEL = { w: 720, h: 1280, fps: 30, seg: 4, min: 1, max: 15, pic: 2.5, head: 2.5, tail: 3, bps: 4000000 };   // pic：沒有影片的動作，用示意照片放幾秒
+const REEL = { w: 720, h: 1280, fps: 30, seg: 4, min: 1, max: 15, musIn: 1.2, musOwn: .7, pic: 2.5, head: 2.5, tail: 3, bps: 4000000 };   // pic：沒有影片的動作，用示意照片放幾秒
 const reelSetTxt = s => {
   if (!(s.reps > 0) && !(s.durationSec > 0)) return s.weightKg ? fmtW(s.weightKg) : '';   // 不知道幾下的：影片上不寫「0 下」
   const per = s.reps == null && s.durationSec != null ? secText(s.durationSec) : $t('{reps} 下', { reps: s.reps });
@@ -14895,9 +14919,19 @@ function reelCard(ctx, kind, info) {
     reelText(ctx, 'HomeGym', W / 2, H * .94, 34, { weight: 800, shadow: false, color: 'rgba(255,255,255,.75)' });
   }
 }
-function reelMime() {
-  const cands = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-  return cands.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+function reelMime(sound = false) {
+  const ok = t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } };
+  /* 有配樂：聲音的格式也要講明。只講影像的話，有的瀏覽器（沒有 AAC 的 Chromium）會錄成 MP4 卻沒有聲音 */
+  const snd = sound ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'].find(ok) : null;
+  return snd || ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(ok) || '';
+}
+/* 做好的影片裡有沒有聲音：放一下看有沒有解到聲音。看不出來（瀏覽器沒有這個數字、不給放）回傳 null */
+async function reelHasSound(blob) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+  if (!('webkitAudioDecodedByteCount' in v)) return null;
+  const url = URL.createObjectURL(blob);
+  try { v.src = url; await Promise.race([v.play(), vsl(3000)]); for (let i = 0; i < 20 && !v.webkitAudioDecodedByteCount && !(v.currentTime > .8); i++) await vsl(100); return v.paused && !v.currentTime ? null : v.webkitAudioDecodedByteCount > 0; }
+  catch (e) { return null; } finally { v.pause(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
 }
 const reelOk = () => typeof MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream;
 const reelNext = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -14909,10 +14943,21 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   const loads = parts.map(() => null), load = i => i < parts.length ? (loads[i] = loads[i] || (parts[i].photo ? reelImg(parts[i].img) : reelVideo(parts[i].url, parts[i].start))) : null;
   load(0); const lost = [], pics = [];   // 打不開、沒有放進去的；示意照片沒載到的（位置）
   const segs = [{ kind: 'head', len: REEL.head }, ...parts.map((p, i) => ({ kind: 'clip', len: p.len, p, i })), ...(info.tail === false ? [] : [{ kind: 'tail', len: REEL.tail }])];
-  const total = sum(segs.map(s => s.len)), mime = reelMime(), shots = [];
+  const total = sum(segs.map(s => s.len)), mime = reelMime(!!info.music), shots = [];
   reelCard(ctx, 'head', info);
   const stream = canvas.captureStream(REEL.fps);
-  const rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: REEL.bps });
+  /* 配樂：接到錄影的那條聲音上（不接喇叭）。比影片短的一直重複；開頭半秒淡入，最後一段淡出 */
+  let mus = null;
+  if (info.music) {
+    const buf = await reelMusBuf(info.music), ac = musCtx();
+    if (ac.state !== 'running') await Promise.race([ac.resume().catch(() => {}), vsl(1500)]);
+    if (ac.state !== 'running') throw new Error($t('這台裝置現在不讓網頁出聲音，配樂放不進去。請再做一次，或配樂選「不放」'));   // 聲音沒在跑的話，錄出來會是空的
+    const src = ac.createBufferSource(), g = ac.createGain(), to = ac.createMediaStreamDestination();
+    src.buffer = buf; src.loop = true; g.gain.value = 0.0001; src.connect(g); g.connect(to);
+    for (const t of to.stream.getAudioTracks()) stream.addTrack(t);
+    mus = { ac, src, g, to, vol: info.music.startsWith('own:') ? REEL.musOwn : REEL.musIn };   // 內建的做得比較小聲（最大也不會破音），自己的歌本來就大聲
+  }
+  const rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: REEL.bps, ...(mus ? { audioBitsPerSecond: 128000 } : {}) });
   const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const stopped = new Promise(r => { rec.onstop = r; });
   /* 做到一半斷掉（切到別的 App、鎖住螢幕，或瀏覽器自己停了）：後面會少掉或停住，不能當成做好了 */
@@ -14923,8 +14968,10 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   let doneSec = 0, cur = null;
   try {
     rec.start(500);
+    if (mus) { const t = mus.ac.currentTime; mus.src.start(); mus.g.gain.setValueAtTime(0.0001, t); mus.g.gain.linearRampToValueAtTime(mus.vol, t + .5); }
     for (const s of segs) {
       if (off()) break;
+      if (mus && s === segs[segs.length - 1]) { const t = mus.ac.currentTime, f = Math.min(1.5, s.len / 2); mus.g.gain.cancelScheduledValues(t); mus.g.gain.setValueAtTime(mus.vol, t + s.len - f); mus.g.gain.linearRampToValueAtTime(0.0001, t + s.len); }
       if (s.kind === 'clip') {
         cur = await load(s.i);
         if (!cur && !stop() && (!s.p.photo || s.p.img)) { loads[s.i] = null; cur = await load(s.i); }   // 沒打開：再試一次
@@ -14963,6 +15010,7 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
     document.removeEventListener('visibilitychange', away);
     if (rec.state !== 'inactive') { rec.stop(); await Promise.race([stopped, vsl(10000)]); }
     stream.getTracks().forEach(t => t.stop());
+    if (mus) { try { mus.src.stop(); } catch (e) { /* 還沒開始 */ } mus.g.disconnect(); }
     reelDrop(cur);
     loads.forEach((l, i) => { if (l && !parts[i].photo) l.then(reelDrop); });
   }
@@ -15165,9 +15213,9 @@ async function openDayReel(date, keep = null, who = null, was = null) {
   const items = keep || reelItems(date, who);
   if (!items.length) return;
   let closed = false; wholePin++; reelBless(4);
-  const cut = items.cut = items.cut || { cover: { kind: 'card' }, tail: reelTailOn() };   // 封面、要不要訓練總結：跟著 items，按「重做」還在
-  let rows = []; const cover = reelCover(date, items, who, cut, () => rows.forEach(r => r.sync())); rows = items.map(x => reelRow(x, () => cover.paint(x), cover));
-  const m = openModal({ title: reelTitle(who), wide: true, body: h('div', null, cover.el, rows.map(r => r.el), reelTail(date, items, who, cut)), onClose: () => { closed = true; wholePin--; cover.drop(); rows.forEach(r => r.drop()); },
+  const cut = items.cut = items.cut || { cover: { kind: 'card' }, tail: reelTailOn(), music: reelMusOn() };   // 封面、要不要訓練總結、配樂：跟著 items，按「重做」還在
+  let rows = []; const cover = reelCover(date, items, who, cut, () => rows.forEach(r => r.sync())); rows = items.map(x => reelRow(x, () => cover.paint(x), cover)); const music = reelMusic(cut);
+  const m = openModal({ title: reelTitle(who), wide: true, body: h('div', null, cover.el, rows.map(r => r.el), reelTail(date, items, who, cut), music.el), onClose: () => { closed = true; wholePin--; cover.drop(); music.drop(); rows.forEach(r => r.drop()); },
     actions: [B('btn-primary btn-lg', $t('做成影片'), async e => {
       reelBless(3);
       const b = e.currentTarget, left = () => items.filter(x => x.on && x.busy).length;
@@ -15192,6 +15240,11 @@ async function openDayReel(date, keep = null, who = null, was = null) {
       }
       const on = items.filter(x => x.on && x.url);
       if (!on.length) { toast($t('至少要放一段影片'), 'err'); return; }
+      if (cut.music) {   // 配樂讀不到：不要默默做成沒有聲音的
+        musicStop(); b.disabled = true; let bad = null; try { await reelMusBuf(cut.music); } catch (er) { bad = er; } b.disabled = false;
+        if (closed) return;
+        if (bad) { toast($t('配樂讀不到，請換一首或選「不放」') + '（' + ((bad && bad.message) || bad) + '）', 'err', 8000); music.el.scrollIntoView({ block: 'center' }); return; }
+      }
       wholePin++;   // 做的時候這些影片不能被清掉
       m.close();
       reelRun(date, items, who, was).catch(err => { console.error(err); reelFail(date, items, who, was, err); }).finally(() => { wholePin--; });
@@ -15203,8 +15256,46 @@ async function openDayReel(date, keep = null, who = null, was = null) {
 const reelLine2 = []; let reelBusy = 0;
 const reelTurn = () => new Promise(res => { const go = () => { reelBusy++; let end = false; res(() => { if (end) return; end = true; reelBusy--; const n = reelLine2.shift(); if (n) n(); }); }; if (reelBusy < 2) go(); else reelLine2.push(go); });
 const reelTailOn = () => { try { return localStorage.getItem('hg-reel-tail') !== '0'; } catch (e) { return true; } };   // 上次選的（這台裝置）
-const reelInfo = (date, items, who, cut) => { const sm = reelSummary(date, who); return { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: items.filter(x => x.on && x.best).length, cover: cut.cover.kind === 'card' ? null : cut.cover.img || null, tail: cut.tail }; };
+const reelInfo = (date, items, who, cut) => { const sm = reelSummary(date, who); return { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: items.filter(x => x.on && x.best).length, cover: cut.cover.kind === 'card' ? null : cut.cover.img || null, tail: cut.tail, music: cut.music || '' }; };
 const reelSheet = (kind, info, w = REEL.w / 3) => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * REEL.h / REEL.w); const g = c.getContext('2d'); g.scale(c.width / REEL.w, c.height / REEL.h); reelCard(g, kind, info); return c; };
+/* ---------- 配樂 ----------
+   跟每個動作的背景音樂用同一批：內建五種（這個網頁自己用程式做的，沒有版權問題）和自己選的檔案（只在這台裝置，kv 的 songs、song:代號）。
+   做影片的時候把音樂接到錄影的那條聲音上（不從喇叭放出來），開頭淡入、最後淡出；影片原本的聲音不放。選了哪一首記在這台裝置（hg-reel-music） */
+const reelMusOn = () => { try { return localStorage.getItem('hg-reel-music') || ''; } catch (e) { return ''; } };
+const reelMusBufs = new Map();
+function reelMusBuf(key) {   // 這一首的聲音（AudioBuffer）；讀不到會丟出錯誤，訊息是原因
+  if (reelMusBufs.has(key)) return reelMusBufs.get(key);
+  const p = (async () => {
+    const ctx = musCtx(); if (!ctx || !ctx.createMediaStreamDestination) throw new Error($t('這台裝置沒辦法把音樂放進影片'));
+    if (!key.startsWith('own:')) return musBuild(key);
+    const f = await DB.get('kv', 'song:' + key.slice(4)).catch(() => null);
+    if (!f) throw new Error($t('這台裝置沒有這首音樂'));
+    try { return await ctx.decodeAudioData(await f.arrayBuffer()); } catch (e) { console.warn(e); throw new Error($t('這個音樂檔讀不出來')); }
+  })();
+  reelMusBufs.set(key, p); p.catch(() => reelMusBufs.delete(key));
+  return p;
+}
+/* 「配樂」那一列：不放、內建五種、自己選的；按一下就選、順便試聽，讀不到的寫在下面 */
+function reelMusic(cut) {
+  const grid = h('div', { class: 'sd-grid rl-mus', role: 'group', 'aria-label': $t('配樂') }), note = h('p', { class: 'muted rl-wait', role: 'status', hidden: true }), name = h('span');
+  const pick = h('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.wav,.ogg', hidden: true });
+  const el = h('div', { class: 'rl-part rl-music' }, h('div', { class: 'rl-head' }, h('h3', null, $t('配樂')), name), grid, note, pick);
+  const say = (t, again) => { setKids(note, t ? [t, again ? B('btn-line btn-sm', $t('再試一次'), again) : null] : null); note.hidden = !t; };
+  const check = k => { say(null); if (k) reelMusBuf(k).catch(e => { if (cut.music === k) say($t('配樂讀不到') + '（' + ((e && e.message) || e) + '）', () => check(k)); }); };
+  const choose = (k, play = true) => { cut.music = k; try { localStorage.setItem('hg-reel-music', k); } catch (e) { /* 記不住：下次是不放 */ } if (k && play) musicPlay(k); else musicStop(); check(k); draw(); };
+  async function draw() {
+    const songs = await songsOf();
+    if (cut.music && cut.music.startsWith('own:') && !songs.some(s => 'own:' + s.id === cut.music)) { cut.music = ''; say(null); }   // 上次選的那首刪掉了
+    const at = cut.music || '', tile = (k, ic, label, cls = '') => h('button', { class: 'sd-opt' + cls + (k === at ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': String(k === at), title: label, onclick: () => choose(k) }, icon(ic, 20, 2.3), h('span', null, label));
+    /* 音符只給自己的歌（佔兩格、名字一行），「不放」是劃掉的喇叭，「選自己的」是去選檔案、不是選項，所以最輕、排最後（視覺審美員 2027-01-01） */
+    setKids(grid, tile('', 'mute', $t('不放')), MUSICS.map(([k, t]) => tile(k, { rain: 'drop', sea: 'wave', calm: 'chord', piano: 'keys', beat: 'beat' }[k], t())), songs.map(s => tile('own:' + s.id, 'tune', s.name, ' own')),
+      h('button', { class: 'sd-opt add', type: 'button', onclick: () => pick.click() }, icon('upload', 20, 2.3), h('span', null, $t('選自己的'))));
+    const b = MUSICS.find(m => m[0] === at), mine = songs.find(s => 'own:' + s.id === at); name.textContent = b ? b[1]() : mine ? mine.name : '';
+  }
+  pick.addEventListener('change', async () => { const f = pick.files[0]; pick.value = ''; const s = f && await songAdd(f); if (s) choose('own:' + s.id); });
+  check(cut.music); draw();
+  return { el, drop: () => musicStop() };
+}
 /* 最後一列：訓練總結（片尾），要不要放 */
 function reelTail(date, items, who, cut) {
   const chk = h('input', { type: 'checkbox', checked: cut.tail });
@@ -15414,6 +15505,7 @@ async function reelRun(date, items, who = null, was = null) {
   const names = a => a.map(i => on[i].it.name).join('、'), notes = [];   // 寫在做好的畫面上，不會自己消失
   if (out.lost.length) notes.push($t('這幾段打不開，沒有放進影片：{names}', { names: names(out.lost) }));
   if (out.pics.length) notes.push($t('示意照片沒載到，只有字：{names}', { names: names(out.pics) }));
+  if (info.music && await reelHasSound(out.blob) === false) notes.push($t('這台裝置沒有把配樂錄進去，影片沒有聲音'));
   let kept = null;
   if (!who) {   // 自己的：做好就留在紀錄那一天；存不下的話還是可以存到裝置、分享
     try {

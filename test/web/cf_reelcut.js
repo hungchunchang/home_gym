@@ -50,12 +50,14 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
   if (process.env.SHOTS) {
     fs.mkdirSync(process.env.SHOTS, { recursive: true }); const real = (process.env.CLIPS || '').split(',').filter(Boolean).map(f => fs.readFileSync(f).toString('base64'));
     for (const [lang, ws] of (process.env.SHOT_RUNS || 'zh:1728,zh:1280,zh:390,en:1280,en:390,ja:1280,ja:390').split(',').map(x => x.split(':'))) {
-      const w = +ws, hh = w < 500 ? 844 : w > 1500 ? 1080 : 900, p = await open(fr.url + '/' + encodeURIComponent('運動筆記.html') + (lang !== 'zh' ? '?lang=' + lang : ''), 'cut' + lang + w, { w, h: hh, plans: 1 });
+      const w = +ws, hh = w < 500 ? 844 : w > 1500 ? 1080 : 900, p = await open(fr.url + '/' + encodeURIComponent('運動筆記.html') + (lang !== 'zh' ? '?lang=' + lang : ''), 'cut' + lang + w, { w, h: hh, plans: 1, flags: ['--autoplay-policy=no-user-gesture-required'] });
       const shot = n => p.shot(path.join(process.env.SHOTS, `${n}-${lang}-${w}.png`));
       await p.ev(setup, real.length ? { 640: LM[200], ...LM, 720: LM[180], 1080: LM[200] } : LM, real, process.env.POSE_URL || null); await p.ev(pick); await p.ev(scanned); await p.ev(() => { document.activeElement.blur(); document.querySelectorAll('.toast').forEach(t => t.remove()); });
       await shot('edit');
       await p.ev(async () => { document.querySelector('.rl-row .rl-cov').click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1200); document.activeElement.blur(); document.querySelector('.modal-body').scrollTop = 0; }); await shot('cover');
-      await p.ev(async () => { const b = document.querySelector('.modal-body'); b.scrollTop = b.scrollHeight; await __t.frames(2); }); await shot('end');
+      await p.ev(async () => { await songAdd(new File([new Uint8Array(200)], (LANG === 'en' ? 'Morning run' : LANG === 'ja' ? '朝ランの曲' : '晨跑的歌') + '.mp3', { type: 'audio/mpeg' }));   // 配樂：有一首自己的，選了「琴聲」
+        document.querySelector('.rl-music .sd-opt[data-k=piano]').click(); await __t.until(() => document.querySelectorAll('.rl-music .sd-opt').length === 8 && document.querySelector('.rl-music .sd-opt[data-k=piano]').ariaPressed === 'true'); musicStop(); document.activeElement.blur();
+        const b = document.querySelector('.modal-body'); b.scrollTop = b.scrollHeight; await __t.frames(2); }); await shot('end');
       if (process.env.REEL_OUT) {   // 真的做一支，存成檔案
         const b64 = await p.ev(async () => { __t.find('做成影片', __t.modal()).click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 90000, 200); document.querySelectorAll('.toast').forEach(t => t.remove());
           const b = await (await fetch(__t.modal().querySelector('.rl-done video').src)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); }); });
@@ -65,7 +67,7 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
     }
     process.exit(0);
   }
-  const p = await open(fr.url + '/' + encodeURIComponent('運動筆記.html'), 'reelcut', { w: 1280, h: 900, plans: 1 }); const { ev } = p;
+  const p = await open(fr.url + '/' + encodeURIComponent('運動筆記.html'), 'reelcut', { w: 1280, h: 900, plans: 1, flags: ['--autoplay-policy=no-user-gesture-required'] }); const { ev } = p;   // 配樂要 AudioContext 真的在跑（瀏覽器還是靜音的）
   /* A. 規則 */
   const rule = (fm, kind, done, go) => ev((fm, kind, done, go) => { const ps = []; for (const x of fm) { ps.push(scanPose(x.lm, x.t / 1000, x.ar)); const r = go ? scanSpan(ps, true, 99, x.t / 1000) : scanPick(ps, kind, false); if (r) return { ...r, seenTo: x.t / 1000 }; } return done ? scanPick(ps, kind, true) : null; }, fm, kind, !!done, !!go);
   for (const az of [45, 90]) {
@@ -102,8 +104,9 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
   await ev(async () => { __t.find('做成影片', __t.modal()).click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000, 200); });
   st = await ev(async D => { const v = __t.modal().querySelector('.rl-done video'); await __t.until(() => v.readyState >= 1, 8000); if (!isFinite(v.duration)) { v.currentTime = 1e6; await __t.until(() => isFinite(v.duration), 8000); }
     const k = reelsOf(D)[0], im = await reelImg(k.thumb), c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
-    return { dur: v.duration, n: __t.modal().querySelectorAll('.rl-story button').length, th: [...c.getContext('2d').getImageData(c.width / 2, c.height * .3, 1, 1).data].slice(0, 3) }; }, D);
-  check('B6 the video: cover 2.5 s + the rep + 3 s + 4 s, no summary at the end', st.n === 4 && Math.abs(st.dur - (2.5 + 2.7 + 3 + 4)) < 1.8, st);
+    let aud = 'none'; try { const b = await new AudioContext().decodeAudioData(await (await fetch(v.src)).arrayBuffer()); aud = b.duration; } catch (e) { /* 沒有聲音 */ }
+    return { dur: v.duration, aud, n: __t.modal().querySelectorAll('.rl-story button').length, th: [...c.getContext('2d').getImageData(c.width / 2, c.height * .3, 1, 1).data].slice(0, 3) }; }, D);
+  check('B6 the video: cover 2.5 s + the rep + 3 s + 4 s, no summary at the end, no sound', st.aud === 'none' && st.n === 4 && Math.abs(st.dur - (2.5 + 2.7 + 3 + 4)) < 1.8, st);
   check('B7 the cover is the thumbnail on that day', st.th[1] > st.th[0] && st.th[1] >= st.th[2] && st.th[2] < 120, st);
   st = await ev(async () => { const n = __poseStub.n; __t.find('重做', __t.modal()).click(); await __t.until(() => document.querySelectorAll('.modal .rl-row .rl-strip.full').length >= 3, 20000); await __t.frames(2);
     return { scans: __poseStub.n - n, tail: document.querySelector('.rl-end input').checked, on: [...document.querySelectorAll('.rl-row .rl-cov')].findIndex(b => b.getAttribute('aria-pressed') === 'true'), at: +document.querySelector('.rl-cover .rl-range').value, start: +document.querySelector('.modal .rl-row .rl-range').value }; });
@@ -144,7 +147,42 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
     const n3 = await again(); return { n1, n2, n3, rows, kept }; }, String(pick), String(scanned));
   check('B14 what was found is kept on this device: opening again does not look at the clips again (an older way of finding is looked at again)',
     st.n2 === st.n1 && st.n3 > st.n2 && Math.abs(st.rows[0].v - 3.85) < .5 && /沒找到完整動作/.test(st.rows[2].note) && st.kept === 'none,rep,span', st);
-  check('B12 no errors in the page', p.errs.length === 0, p.errs);
+  /* 配樂：內建的、自己的檔案；做出來的影片裡真的有聲音，開頭和最後是淡的；讀不到的寫出來、不做 */
+  const sound = `async () => { const v = __t.modal().querySelector('.rl-done video'), b = await new AudioContext().decodeAudioData(await (await fetch(v.src)).arrayBuffer()), d = b.getChannelData(0), sr = b.sampleRate;
+    const rms = (a, z) => { let q = 0, n = 0; for (let i = Math.max(0, Math.floor(a * sr)); i < Math.min(d.length, Math.floor(z * sr)); i++) { q += d[i] * d[i]; n++; } return Math.sqrt(q / (n || 1)); };
+    return { dur: b.duration, head: rms(0, .08), mid: rms(b.duration / 2 - .7, b.duration / 2 + .7), end: rms(b.duration - .08, b.duration) }; }`;
+  const tilesOf = `() => [...document.querySelectorAll('.modal .rl-music .sd-opt')]`, make = `async () => { __t.find('做成影片', __t.modal()).click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 90000, 200); }`;
+  st = await ev(async (tilesOf, make, sound) => { const tiles = (0, eval)(tilesOf), out = { n: tiles().length, on0: tiles().findIndex(b => b.getAttribute('aria-pressed') === 'true') };
+    tiles().find(b => b.dataset.k === 'beat').click(); await __t.until(() => (tiles().find(b => b.dataset.k === 'beat') || {}).ariaPressed === 'true'); await __t.sleep(300);
+    Object.assign(out, { name: document.querySelector('.rl-music .rl-head span').textContent, ls: localStorage.getItem('hg-reel-music'), trying: MUS.key });
+    [...document.querySelectorAll('.modal .rl-row .rl-head input')].slice(1).forEach(c => c.click());   // 只留第一段，做快一點
+    await (0, eval)(make)(); out.after = MUS.key; out.snd = await (0, eval)(sound)(); return out; }, tilesOf, make, sound);
+  check('B15 music: none by default, five built-in ones and "your own"; choosing one plays it and is remembered; the video has that music in it, faded in and out',
+    st.n === 7 && st.on0 === 0 && st.name === '節奏' && st.ls === 'beat' && st.trying === 'beat' && !st.after && st.snd.dur > 4 && st.snd.mid > .05 && st.snd.head < st.snd.mid / 3 && st.snd.end < st.snd.mid / 3, st);
+  const redo = `async () => { __t.find('重做', __t.modal()).click(); await __t.until(() => document.querySelectorAll('.modal .rl-row .rl-strip.full').length >= 3, 20000); await __t.frames(2); }`;
+  st = await ev(async (tilesOf, make, sound, redo) => { const tiles = (0, eval)(tilesOf); await (0, eval)(redo)(); const out = { kept: (tiles().find(b => b.ariaPressed === 'true') || {}).dataset.k };
+    const sr = 8000, n = sr * 1, wav = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((c, i) => wav.setUint8(o + i, c.charCodeAt(0)));   // 一秒 440 Hz 的聲音
+    w(0, 'RIFF'); wav.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, sr, true); wav.setUint32(28, sr * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); w(36, 'data'); wav.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) wav.setInt16(44 + i * 2, Math.round(Math.sin(i / sr * 2 * Math.PI * 440) * 12000), true);
+    const give = f => { const i = document.querySelector('.modal .rl-music input[type=file]'), dt = new DataTransfer(); dt.items.add(f); i.files = dt.files; i.dispatchEvent(new Event('change')); };
+    give(new File([wav.buffer], '我的歌.wav', { type: 'audio/wav' })); await __t.until(() => tiles().some(b => b.ariaPressed === 'true' && /^own:/.test(b.dataset.k)), 8000); await __t.sleep(300);
+    Object.assign(out, { n: tiles().length, name: document.querySelector('.rl-music .rl-head span').textContent, note: !document.querySelector('.rl-music .rl-wait').hidden });
+    await (0, eval)(make)(); out.snd = await (0, eval)(sound)(); await (0, eval)(redo)();
+    give(new File([new Uint8Array(3000).fill(7)], '壞掉.mp3', { type: 'audio/mpeg' })); await __t.until(() => !document.querySelector('.rl-music .rl-wait').hidden, 8000);
+    out.bad = document.querySelector('.rl-music .rl-wait').textContent; __toasts.length = 0; __t.find('做成影片', __t.modal()).click(); await __t.until(() => __toasts.length, 8000); await __t.sleep(300);
+    out.toast = __toasts.join(); out.still = !!document.querySelector('.modal .rl-music') && !document.querySelector('.rl-making');
+    tiles()[0].click(); await __t.until(() => tiles()[0].ariaPressed === 'true'); await __t.sleep(200); out.off = [document.querySelector('.rl-music .rl-wait').hidden, localStorage.getItem('hg-reel-music'), MUS.key]; return out; }, tilesOf, make, sound, redo);
+  check('B16 your own file as the music: it is added, chosen and is in the video (a short one repeats); "redo" keeps the choice',
+    st.kept === 'beat' && st.n === 8 && st.name === '我的歌' && !st.note && st.snd.dur > 4 && st.snd.mid > .05, st);
+  check('B17 a music file that cannot be read: the row says so with "try again", the video is not made without it; "none" clears it',
+    /配樂讀不到（這個音樂檔讀不出來）/.test(st.bad) && /再試一次/.test(st.bad) && /配樂讀不到，請換一首/.test(st.toast) && st.still && st.off[0] && st.off[1] === '' && !st.off[2], st);
+  st = await ev(async tilesOf => { const tiles = (0, eval)(tilesOf), ac = musCtx(), real = ac.resume; await ac.suspend(); ac.resume = () => Promise.resolve();   // 這台裝置不讓網頁出聲音
+    tiles().find(b => b.dataset.k === 'rain').click(); await __t.until(() => (tiles().find(b => b.dataset.k === 'rain') || {}).ariaPressed === 'true'); __t.find('做成影片', __t.modal()).click();
+    await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-note'), 15000); const note = __t.modal().querySelector('.rl-note').textContent; ac.resume = real; await ac.resume();
+    __t.find('再試一次', __t.modal()).click(); await __t.until(() => document.querySelectorAll('.modal .rl-row .rl-strip.full').length >= 3, 20000); const kept = (tiles().find(b => b.ariaPressed === 'true') || {}).dataset.k; tiles()[0].click(); await __t.sleep(300); return { note, kept }; }, tilesOf);
+  check('B18 the device will not let the page make sound: no silent video, the reason is on the screen, "try again" goes back with the music still chosen', /影片沒有做成功/.test(st.note) && /不讓網頁出聲音/.test(st.note) && st.kept === 'rain', st);
+  const errs = p.errs.filter(e => !/不讓網頁出聲音/.test(e));   // B18 故意的那一個
+  check('B12 no errors in the page', errs.length === 0, errs);
   await p.close(); await fr.close(); await be.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
