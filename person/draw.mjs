@@ -172,7 +172,7 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
 }
 /* 同一個動作、手裡的東西不一樣（standards/catalog.json 的冒號後面）：p 槓鈴、P 大槓片、d 啞鈴、k 壺鈴、n 空手、cl 前面低滑輪的繩索、ch 前面高滑輪、cb 後面低滑輪、cf 踩在腳下的彈力帶、B 槓鈴扛在肩膀後面、h 機器的握把。姿勢寫 both: true 的，另一隻手也拿著 */
 export const HOLDS = ['p', 'P', 'd', 'k', 'n', 'cl', 'ch', 'cb', 'cf', 'B', 'h'];
-const pulleyOf = (p, b, k) => k === 'ch' ? [p.ankle[0] + 58, b.shank + b.thigh + b.trunk + 42] : k === 'cf' ? [p.ankle[0] + b.foot * .3, 1] : [p.ankle[0] + (k === 'cb' ? -62 : 78), 5];
+const pulleyOf = (p, b, k) => p.pulley ? p.pulley : k === 'ch' ? [p.ankle[0] + 58, b.shank + b.thigh + b.trunk + 42] : k === 'cf' ? [p.ankle[0] + b.foot * .3, 1] : [p.ankle[0] + (k === 'cb' ? -62 : 78), 5];
 export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   // hold：'goblet' 抱著啞鈴、'none' 徒手（標準是同一個，手裡的東西不一樣）；其他的見 HOLDS
   if (p.front || p.free) return facing(id, p, b, who, m);
   const goblet = hold === 'goblet';
