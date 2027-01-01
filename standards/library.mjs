@@ -65,10 +65,10 @@ const crunchBody = (b, up) => { const hip = [0, 6], ankle = [b.thigh * .9, 0]; r
    arms 左右各一個：[a, k] 手臂從垂著（0）往外抬 a 度、手肘再彎 k 度，或 { pts: [手肘, 手] }；legs 可以自己給四個點。
    lines 畫繩子、彈力帶（c: 'band'）、椅子（c: 'wood'）；pulleys 滑輪；dumb 哪幾隻手拿啞鈴（0 左、1 右）。 */
 const RADF = Math.PI / 180;
-const frontPose = (b, { spread = 8, drop = 0, out = 0, up = 0, arms, legs = [], ...more }) => {
-  const L = b.thigh + b.shank, hipY = Math.sqrt(L * L - (spread - 6) ** 2) - drop + up, shY = hipY + b.trunk, s2 = b.shoulders / 2;
+const frontPose = (b, { spread = 8, drop = 0, out = 0, up = 0, sit = false, arms, legs = [], ...more }) => {   // sit：坐著（大腿朝著我們，看起來短）
+  const L = b.thigh + b.shank, hipY = sit ? b.shank + 5 : Math.sqrt(L * L - (spread - 6) ** 2) - drop + up, shY = hipY + b.trunk, s2 = b.shoulders / 2;
   const limbs = [{ pts: [[0, hipY], [0, shY]], w: 9.2 }, { pts: [[-s2, shY], [s2, shY]], w: 7 }], hands = [];
-  [-1, 1].forEach((d, i) => limbs.push({ pts: legs[i] || [[d * 6, hipY], [d * (6 + (spread - 6) * b.thigh / L + out), up + (hipY - up) * b.shank / L], [d * spread, up], [d * (spread + 7), up - .6]], w: 6.5 }));
+  [-1, 1].forEach((d, i) => limbs.push({ pts: legs[i] || (sit ? [[d * 6, hipY], [d * spread, hipY - 5], [d * spread, 0], [d * (spread + 7), -.6]] : 0) || [[d * 6, hipY], [d * (6 + (spread - 6) * b.thigh / L + out), up + (hipY - up) * b.shank / L], [d * spread, up], [d * (spread + 7), up - .6]], w: 6.5 }));
   [-1, 1].forEach((d, i) => {
     const sh = [d * s2, shY], q = arms[i]; let el, hd;
     if (q.pts) [el, hd] = q.pts; else { const [a, k = 0] = q; el = [sh[0] + d * b.upper * Math.sin(a * RADF), sh[1] - b.upper * Math.cos(a * RADF)]; hd = [el[0] + d * b.fore * Math.sin((a + k) * RADF), el[1] - b.fore * Math.cos((a + k) * RADF)]; }
@@ -77,6 +77,7 @@ const frontPose = (b, { spread = 8, drop = 0, out = 0, up = 0, arms, legs = [], 
   return { free: true, air: true, limbs, dots: [{ at: [0, shY + 15], r: 7.4 }], marks: [], hands, shY, hipY, ...more };
 };
 const armPts = (b, shY, d, a, k = 0) => { const sh = [d * b.shoulders / 2, shY], el = [sh[0] + d * b.upper * Math.sin(a * RADF), sh[1] - b.upper * Math.cos(a * RADF)]; return [el, [el[0] + d * b.fore * Math.sin((a + k) * RADF), el[1] - b.fore * Math.cos((a + k) * RADF)]]; };
+const sitY = b => b.shank + 5 + b.trunk, stool = (b, w = 17) => [{ pts: [[-w, b.shank - 3], [w, b.shank - 3]], c: 'wood', w: 6 }, { pts: [[-w + 4, b.shank - 6], [-w + 4, 0]], c: 'wood', w: 3 }, { pts: [[w - 4, b.shank - 6], [w - 4, 0]], c: 'wood', w: 3 }];
 const standY = b => b.thigh + b.shank - .03 + b.trunk;   // 兩腳站 8 公分寬時肩膀的高度（差不多）
 /* 手從一個位置到另一個位置（兩邊對稱） */
 const armsTo = (b, shY, from, to, t) => [-1, 1].map(d => { const A = from(d), Z = to(d); return { pts: [mixP(A[0], Z[0], t), mixP(A[1], Z[1], t)] }; });
@@ -442,6 +443,36 @@ export const LIB_MOVES = {
     const [l, r] = p.hands, rope = Array.from({ length: 13 }, (_, i) => { const x = mix(l[0], r[0], i / 12), k = 1 - (x / r[0]) ** 2; return [x, l[1] + (c >= 0 ? y + 36 - l[1] : l[1] + 3) * c * k - 9 * Math.abs(Math.sin(2 * Math.PI * t)) * k]; });
     return { ...p, lines: [{ pts: rope, w: 1.8 }] };
   }, { loop: true }),
+
+  /* ---------- 第七批：正面看的機器和滑輪 ---------- */
+  'seated-lateral-raise'(b, t) { const a = mix(8, 90, t); return frontPose(b, { sit: true, spread: 9, arms: [[a, 4], [a, 4]], dumb: [0, 1], lines: stool(b), back: true }); },
+  'thigh-abductor'(b, t) {   // 坐著，膝蓋外側頂著墊子，兩腿往外打開
+    const sp = mix(9, 31, t), y = b.shank + 5; return frontPose(b, { sit: true, spread: sp, arms: [[14, 6], [14, 6]], back: true, lines: [...stool(b, 20), ...[-1, 1].map(d => ({ pts: [[d * (sp + 7), y - 14], [d * (sp + 7), y + 3]], w: 4.5 }))] });
+  },
+  'thigh-adductor'(b, t) {   // 坐著兩腿張開，膝蓋內側頂著墊子，往中間夾
+    const sp = mix(31, 12, t), y = b.shank + 5; return frontPose(b, { sit: true, spread: sp, arms: [[14, 6], [14, 6]], back: true, lines: [...stool(b, 20), ...[-1, 1].map(d => ({ pts: [[d * (sp - 7), y - 14], [d * (sp - 7), y + 3]], w: 4.5 }))] });
+  },
+  'pec-deck'(b, t) {   // 蝴蝶機：手肘彎著張在身體兩邊 → 前臂頂著墊子往前面夾在一起
+    const y = sitY(b), s2 = b.shoulders / 2, arms = armsTo(b, y, d => [[d * (s2 + b.upper - 3), y - 4], [d * (s2 + b.upper - 3), y + b.fore - 8]], d => [[d * 6, y - 9], [d * 6, y + b.fore - 14]], t);
+    return frontPose(b, { sit: true, spread: 11, arms, over: t >= .55, back: true, lines: [...stool(b), ...arms.map((a, i) => ({ pts: a.pts.map(q => [q[0] + (i ? 5 : -5) * (1 - t), q[1]]), w: 4 }))] });
+  },
+  'reverse-pec-deck'(b, t) {   // 反向飛鳥機：手伸直在前面握著把手 → 往兩邊往後張開
+    const y = sitY(b), arms = armsTo(b, y, d => [[d * (b.shoulders / 2 + 2), y - 14], [d * 5, y - 9]], d => armPts(b, y, d, 94, 2), t);
+    return withLines(frontPose(b, { sit: true, spread: 11, arms, over: t < .4, back: true }), h => ({ lines: [...stool(b), ...h.map(q => ({ pts: [[q[0], q[1] - 9], [q[0], q[1] + 9]], w: 3.6 }))] }));
+  },
+  'high-cable-curl'(b, t) {   // 站在兩個高滑輪中間，手臂往兩邊平舉，彎手肘把握把拉到頭旁邊
+    const y = standY(b), P = [[-104, y + 26], [104, y + 26]], k = mix(-8, 128, t);
+    return withLines(frontPose(b, { arms: [[96, k], [96, k]], pulleys: P, back: true }), h => ({ lines: [{ pts: [h[0], P[0]] }, { pts: [h[1], P[1]] }] }));
+  },
+  'single-cable-crossover'(b, t) {   // 單手：從斜上方張開往下往中間拉到身體前面，另一隻手扠腰
+    const y = standY(b), P = [106, y + 50], A = armPts(b, y, 1, 112, 10), Z = [[b.shoulders / 2 + 4, y - 21], [1, y - 36]];
+    return withLines(frontPose(b, { arms: [{ pts: [[-(b.shoulders / 2 + 13), y - 24], [-(b.shoulders / 2 - 1), y - 44]] }, { pts: [mixP(A[0], Z[0], t), mixP(A[1], Z[1], t)] }], pulleys: [P], back: t < .55, over: t >= .55 }), h => ({ lines: [{ pts: [h[1], P] }] }));
+  },
+  'cable-rear-delt-fly'(b, t) {   // 兩條繩子交叉握：手在臉前面交叉 → 手肘微彎往兩邊往後拉開到跟肩膀一樣高
+    const y = standY(b), P = [[-104, y + 46], [104, y + 46]], arms = armsTo(b, y, d => [[d * (b.shoulders / 2 + 1), y - 12], [-d * 6, y - 6]], d => armPts(b, y, d, 92, 6), t);
+    return withLines(frontPose(b, { arms, pulleys: P, back: true, over: t < .4 }), h => ({ lines: [{ pts: [h[0], P[1]] }, { pts: [h[1], P[0]] }] }));
+  },
+  'machine-chest-press'(b, t) { const j = seat(b, -4, true), s = j.shoulder, a = reach(b, s, mixP(add(s, 11, -7), add(s, (b.upper + b.fore) * .97, -7), t)); return { ...j, ...a, limbs: [...j.limbs, { pts: [add(a.hand, 0, -6), add(a.hand, 0, 6)], w: 3.5 }, { pts: [a.hand, add(s, 28, 30)], w: 3 }] }; },   // 機器的推桿從頭上面的軸垂下來
 };
 export const LIB_LOOSE = ['upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
 export const LIBRARY = Object.fromEntries(Object.entries(LIB_MOVES).map(([id, f]) => [id, b => f(b, 1)]));
