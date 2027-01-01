@@ -10,8 +10,8 @@
  "standing-dumbbell-press": ["Standing_Palms-In_Dumbbell_Press"],
  "standing-dumbbell-press:k": ["Two-Arm_Kettlebell_Military_Press", "Kettlebell_Arnold_Press"],
  "one-arm-press": ["Standing_Palm-In_One-Arm_Dumbbell_Press"],
- "squat": ["Narrow_Stance_Squats", "Wide_Stance_Barbell_Squat", "Squat_with_Bands", "Squat_with_Chains", "Reverse_Band_Power_Squat", "Smith_Machine_Squat", "Speed_Squats", "Barbell_Full_Squat"],
- "deadlift": ["Deadlift_with_Bands", "Deadlift_with_Chains", "Reverse_Band_Deadlift", "Axle_Deadlift", "Clean_Deadlift"],
+ "squat": ["Narrow_Stance_Squats", "Wide_Stance_Barbell_Squat", "Squat_with_Bands", "Squat_with_Chains", "Reverse_Band_Power_Squat", "Smith_Machine_Squat", "Speed_Squats", "Barbell_Full_Squat", "Olympic_Squat"],
+ "deadlift": ["Deadlift_with_Bands", "Deadlift_with_Chains", "Reverse_Band_Deadlift", "Axle_Deadlift", "Clean_Deadlift", "Snatch_Deadlift"],
  "sumo-deadlift": ["Sumo_Deadlift_with_Bands", "Sumo_Deadlift_with_Chains", "Reverse_Band_Sumo_Deadlift"],
  "stiff-leg-deadlift": ["Smith_Machine_Stiff-Legged_Deadlift", "Wide_Stance_Stiff_Legs"],
  "stiff-leg-deadlift:d": ["Stiff-Legged_Dumbbell_Deadlift"],
@@ -211,5 +211,14 @@
  "forearm-wall-calf-stretch": ["Calf_Stretch_Elbows_Against_Wall"],
  "scissor-kick": ["Scissor_Kick"],
  "toe-touchers": ["Toe_Touchers"],
- "frog-hops": ["Frog_Hops"]
+ "frog-hops": ["Frog_Hops"],
+ "snatch:P": ["Power_Snatch"],
+ "hang-clean:P": ["Hang_Clean"],
+ "hang-snatch:P": ["Hang_Snatch", "Muscle_Snatch"],
+ "jerk:P": ["Power_Jerk"],
+ "jerk:k": ["Two-Arm_Kettlebell_Jerk", "Double_Kettlebell_Jerk", "One-Arm_Kettlebell_Jerk"],
+ "split-jerk:P": ["Split_Jerk"],
+ "split-jerk:k": ["One-Arm_Kettlebell_Split_Jerk"],
+ "jerk-dip:P": ["Jerk_Dip_Squat"],
+ "overhead-squat:P": ["Overhead_Squat"]
 }
