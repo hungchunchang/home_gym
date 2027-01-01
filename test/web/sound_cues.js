@@ -10,7 +10,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const PRE = `window.__said = [];
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speaking: false, pending: false, getVoices: () => [{ lang: 'zh-CN', localService: true, name: 'cn' }, { lang: 'zh_TW', localService: true, name: 'tw' }, { lang: 'en-US', localService: true, name: 'us' }],
-    speak(u) { __said.push([u.text, u.lang, u.voice && u.voice.name]); setTimeout(() => { u.onstart && u.onstart(); u.onend && u.onend(); }, 0); }, cancel() {} } });
+    speak(u) { if (u.volume === 0) { window.__primed = (window.__primed || 0) + 1; return; } __said.push([u.text, u.lang, u.voice && u.voice.name]); setTimeout(() => { u.onstart && u.onstart(); u.onend && u.onend(); }, 0); }, cancel() {} } });
   window.SpeechSynthesisUtterance = function (t) { this.text = t; };`;
 const HELP = () => {
   window.__log = () => [...S.logs.values()].find(l => l.status === 'active') || null;
@@ -67,6 +67,20 @@ const PLAN = { schema: 'workout-plan/v1', title: '聲音測試', notes: '',
   check('S10 leaving the training stops the music', eq(r, ['rain', null]), r);
   r = await ev(() => { const f = id => { const m = STD.MOVES.find(m => m.id === id); return m && SAY_CUES[id] ? SAY_CUES[id]().length : 0; }; return STD.MOVES.map(m => m.id).filter(id => f(id) < 2); });
   check('S11 every kind of exercise in the standards has spoken key points', r.length === 0, r);
+  // ---------- 4. 呼吸練習沒選過音樂也有配樂；算下數的也照拍子唸；手指按一下先把聲音叫醒 ----------
+  r = await ev(() => [musicOf({ name: '腹式呼吸' }), musicOf({ id: 'breathing', name: 'Breathing' }), musicOf({ name: '深蹲' }), musicOf({ name: '呼吸', snd: { music: 'off' } }), musicOf({ name: '呼吸', snd: { music: 'rain' } }), musicOf({ name: '深蹲', snd: { music: 'beat' } })]);
+  check('S13 a breathing exercise plays 海浪 unless another track or 不放 was chosen; other exercises stay silent by default', eq(r, ['sea', 'sea', '', '', 'rain', 'beat']), r);
+  r = await ev(async () => { const l = __log(); if (l) await endLog(l); await __t.frames(3);
+    const P = { schema: 'workout-plan/v1', title: '呼吸測試', notes: '', exercises: [{ id: 'sc_d', name: '鼻子呼吸', bodyParts: ['全身'] }], sessions: [{ title: '呼吸', items: [{ exerciseId: 'sc_d', sets: 1, reps: 3, restSec: 30 }] }] };
+    P.weekOf = ymd(mondayOf(new Date())); P.sessions[0].day = dayKeyOf(ymd()); const v = validatePlan(P); if (v.errors.length) throw new Error(v.errors.join('；')); const pl = await commitPlanImport(v);
+    window.__primed = 0; sayPrimed = false; __said = []; startSession(pl, pl.sessions[0]); await __t.until(() => document.querySelector('#main .tr-panel .big-btn'), 4000); await __t.frames(3);
+    const b = document.querySelector('#main .tr-panel .big-btn'); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); b.click(); await __t.until(() => MUS.stop, 5000); await __t.sleep(400);
+    const a = __words(), n = Date.now; Date.now = () => n() + 4200; await __t.sleep(500); const c = __words(); Date.now = () => n() + 31000; await __t.sleep(500); const d = __words().length; Date.now = n;
+    return { a, c, d, key: MUS.key, primed: __primed, ctx: _ac && _ac.state, id: v.idMap.get('sc_d') }; });
+  check('S14 breathing counted in reps: the tap wakes the voice once, then 吸氣、吐氣 are said for that many breaths and 海浪 plays without choosing it', eq(r.a.slice(-1), ['吸氣']) && eq(r.c.slice(-1), ['吐氣']) && r.d === r.c.length && r.key === 'sea' && r.primed === 1, r);
+  r = await ev(async id => { const ex = S.exercises.get(id); openSound(ex); await __t.until(() => document.querySelector('.sd-opt[data-k=sea].on'), 3000); document.querySelector('.sd-opt[data-k=""]').click(); await __t.until(() => ex.snd && ex.snd.music === 'off', 3000); await __t.click('好了', __t.modal()); await __t.sleep(600);
+    return { snd: (await DB.get('exercises', id)).snd, key: MUS.key, of: musicOf(ex) }; }, r.id);
+  check('S15 choosing 不放 on a breathing exercise is remembered and the music stays off', eq(r.snd, { music: 'off' }) && r.key === null && r.of === '', r);
   check('S12 no page errors', !p.errs.length, p.errs);
   await p.close();
   console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

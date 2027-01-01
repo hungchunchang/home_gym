@@ -10325,6 +10325,14 @@ function sayVoice(tag) {
   const near = fit.length || t === 'zh-tw' ? fit : vs.filter(v => n(v).startsWith(t.slice(0, 2)));   // 中文只用臺灣的聲音，沒有就交給瀏覽器照 zh-TW 挑
   return near.find(v => v.localService) || near[0] || null;
 }
+/* 手機（尤其 iPhone）要在手指按下去的那一下裡先出過聲，之後計時器才唸得出來、音樂才放得出來。
+   訓練畫面的語音和音樂都是計時器叫的，所以每次在畫面上按一下就先叫醒：語音唸一句空的（只做一次），音效的開關叫起來 */
+let sayPrimed = false;
+function soundPrime() {
+  if (TTS && !sayPrimed && S.settings.voice !== false) try { if (!TTS.speaking && !TTS.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = sayLang(''); TTS.speak(u); } sayPrimed = true; } catch (e) { /* 沒有聲音不影響使用 */ }
+  if (_ac ? _ac.state !== 'running' : /^#\/train\//.test(location.hash)) musCtx();
+}
+for (const n of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(n, soundPrime, { capture: true, passive: true });
 let sayHold = null;   // 還在唸的那幾句（留著：有的瀏覽器會把唸到一半的收掉，就不會通知唸完了）
 function say(text, now = false) {   // now：前面還沒唸完的不唸了（數到幾下、吸氣吐氣要跟得上）
   if (!TTS || !text) return;
@@ -10413,6 +10421,9 @@ function breathAt(b, sec) {
   const all = b[0] + b[1] + b[2], n = Math.floor(sec / all), x = sec - n * all, k = x < b[0] ? 0 : x < b[0] + b[1] ? 1 : 2;
   return { k, key: n * 3 + k, left: Math.ceil((k === 0 ? b[0] : k === 1 ? b[0] + b[1] : all) - x) };
 }
+/* 這個動作放哪一首：自己選過的照選的（'off' 是選了「不放」）；沒選過的，呼吸練習放海浪（使用者 01-01：「呼吸練習還是沒有配樂」），其他動作不放 */
+const BREATH_MUSIC = 'sea';
+const musicOf = ex => { const k = ex && ex.snd && ex.snd.music; return k === 'off' ? '' : k || (ex && isBreath(ex) ? BREATH_MUSIC : ''); };
 const breathWord = k => k === 0 ? $t('吸氣') : k === 1 ? $t('停住') : $t('吐氣');
 
 /* ---------- 背景音樂：每個動作可以自己選（ex.snd.music） ----------
@@ -10518,20 +10529,20 @@ async function songAdd(file) {
 async function songDel(id) { await DB.put('kv', (await songsOf()).filter(s => s.id !== id), 'songs'); await DB.del('kv', 'song:' + id); }
 
 /* ---------- 一個動作的「聲音」：語音提示、呼吸的拍子、背景音樂 ---------- */
-const sndName = async ex => { const k = ex.snd && ex.snd.music; if (!k) return ''; const b = MUSICS.find(m => m[0] === k); if (b) return b[1](); const s = (await songsOf()).find(s => 'own:' + s.id === k); return s ? s.name : ''; };
+const sndName = async ex => { const k = musicOf(ex); if (!k) return ''; const b = MUSICS.find(m => m[0] === k); if (b) return b[1](); const s = (await songsOf()).find(s => 'own:' + s.id === k); return s ? s.name : ''; };
 let sndOpen = false;   // 「聲音」開著：正在試聽，訓練畫面先不管音樂
 function openSound(ex, onDone) {
   const put = async o => { const n = { ...(ex.snd || {}), ...o }; for (const k of Object.keys(n)) if (n[k] == null) delete n[k]; if (Object.keys(n).length) ex.snd = n; else delete ex.snd; await persist('exercises', ex); };
   const row = (label, ctl) => h('div', { class: 'sd-row' }, h('b', null, label), ctl);
   const grid = h('div', { class: 'sd-grid', role: 'group', 'aria-label': $t('背景音樂') }), del = h('div', { class: 'sd-del' });
   const pick = h('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.wav,.ogg', hidden: true });
-  const choose = async k => { if (k) musicPlay(k); else musicStop(); await put({ music: k || null }); draw(); };
+  const choose = async k => { if (k) musicPlay(k); else musicStop(); await put({ music: k || (isBreath(ex) ? 'off' : null) }); draw(); };
   async function draw() {
-    const songs = await songsOf(), at = (ex.snd && ex.snd.music) || '', tile = (k, ic, label, fn) => h('button', { class: 'sd-opt' + (k === at ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': String(k === at), onclick: fn || (() => choose(k)) }, icon(ic, 20, 2.3), h('span', null, label));
+    const songs = await songsOf(), at = musicOf(ex), tile = (k, ic, label, fn) => h('button', { class: 'sd-opt' + (k === at ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': String(k === at), onclick: fn || (() => choose(k)) }, icon(ic, 20, 2.3), h('span', null, label));
     const add = h('button', { class: 'sd-opt add', type: 'button', onclick: () => pick.click() }, icon('upload', 20, 2.3), h('span', null, $t('選自己的')));
     setKids(grid, tile('', 'x', $t('不放')), MUSICS.map(([k, t]) => tile(k, { rain: 'drop', sea: 'wave', calm: 'chord', piano: 'tune', beat: 'beat' }[k], t())), songs.map(s => tile('own:' + s.id, 'tune', s.name)), add);
     const mine = songs.find(s => 'own:' + s.id === at);
-    setKids(del, mine ? B('btn-ghost danger', $t('刪掉「{name}」', { name: mine.name }), async () => { if (!await confirmDialog({ title: $t('刪掉「{name}」？', { name: mine.name }), okText: $t('刪掉'), danger: true })) return; musicStop(); await songDel(mine.id); await put({ music: null }); draw(); }) : null);
+    setKids(del, mine ? B('btn-ghost danger', $t('刪掉「{name}」', { name: mine.name }), async () => { if (!await confirmDialog({ title: $t('刪掉「{name}」？', { name: mine.name }), okText: $t('刪掉'), danger: true })) return; musicStop(); await songDel(mine.id); await put({ music: isBreath(ex) ? 'off' : null }); draw(); }) : null);
   }
   pick.addEventListener('change', async () => { const f = pick.files[0]; pick.value = ''; const s = f && await songAdd(f); if (s) choose('own:' + s.id); });
   const br = isBreath(ex) ? breathOf(ex).slice() : null;
@@ -24105,12 +24116,12 @@ function viewTrain(root, logId) {
   let vt = null;
   function sounds(it) {
     if (gone || log.status !== 'active' || !it || sndOpen || document.querySelector('.vr-time')) { if (!sndOpen) { musicStop(); if (document.querySelector('.vr-time')) sayStop(); } return; }   // 正在錄聲音筆記：安靜
-    const ex = exOf(it), key = ex.snd && ex.snd.music, on = !it.follow && (it.phase === 'set' || it.phase === 'rest');
+    const ex = exOf(it), key = musicOf(ex), on = !it.follow && (it.phase === 'set' || it.phase === 'rest');
     if (on && key) musicPlay(key); else musicStop();
     if (!voiceOn(ex) || it.follow) return;
     const p = it.planned, now = Date.now();
     if (it.phase === 'set' && it.setStartedAt) {
-      const el = (now - it.setStartedAt) / 1000, n = it.sets.length, d = p.durationSec, tg = targetOf(it), br = d != null && !p.perSide && isBreath(ex) ? breathOf(ex) : null, cues = br ? [] : sayCues(ex);
+      const el = (now - it.setStartedAt) / 1000, n = it.sets.length, d = p.durationSec, tg = targetOf(it), br = !p.perSide && isBreath(ex) ? breathOf(ex) : null, brEnd = br ? (d != null ? d : (p.reps || 0) * (br[0] + br[1] + br[2]) || Infinity) : 0, cues = br ? [] : sayCues(ex);
       const reps = ac && ac.it === it && ac.count ? acReps(ac) : 0;
       if (!vt || vt.key !== it.setStartedAt) {
         vt = { key: it.setStartedAt, cue: 0, at: el, reps, br: -1, half: false, ten: false };
@@ -24121,7 +24132,7 @@ function viewTrain(root, logId) {
         }
         vt.cue = n + 1;
       }
-      if (br && el < d) { const b = breathAt(br, el); if (b.key !== vt.br) { vt.br = b.key; say(breathWord(b.k), true); } return; }
+      if (br && el < brEnd) { const b = breathAt(br, el); if (b.key !== vt.br) { vt.br = b.key; say(breathWord(b.k), true); } return; }
       if (reps > vt.reps) { vt.reps = reps; vt.at = el; say(String(reps), true); }   // 鏡頭數到幾下就唸幾下
       if (d != null) {
         const side = p.perSide && el >= d + 5 ? el - d - 5 : el, left = d - side;
