@@ -217,3 +217,51 @@ test('動作關係圖：資料庫建得起來，七種線都查得到，幾個�
   assert.throws(() => db.exec("UPDATE evidence SET scale = 100 WHERE id = (SELECT id FROM evidence WHERE unit = '%MVIC' LIMIT 1)"), /CHECK/);
   assert.throws(() => db.exec("UPDATE studies SET crossref = 'unchecked' WHERE id = (SELECT id FROM studies LIMIT 1)"), /CHECK/);
 });
+
+/* ── App 裡的那一小塊（STD.graph）：standards/graph/app.mjs ── */
+import { appGraph, appGraphText, levels, firstAuthor, REGIONS, REFS } from '../../standards/graph/app.mjs';
+import { blockText, PAGE as APP_PAGE } from '../../standards/embed.mjs';
+
+test('App 的關係圖（STD.graph）：第幾階是最長的前置鏈，跳階的不算；繞一圈會說', () => {
+  const ms = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id }));
+  const lv = levels(ms, [{ easy: 'a', hard: 'b' }, { easy: 'b', hard: 'c' }, { easy: 'a', hard: 'c' }, { easy: 'a', hard: 'd', skip: true }, { easy: 'c', hard: 'd' }]);
+  assert.deepEqual([...lv], [['a', 0], ['b', 1], ['c', 2], ['d', 3], ['e', 0]]);
+  assert.equal(levels(ms, [{ easy: 'a', hard: 'b' }, { easy: 'a', hard: 'd', skip: true }]).get('d'), 0, '只有跳階連過來的還是第一階');
+  assert.throws(() => levels(ms, [{ easy: 'a', hard: 'b' }, { easy: 'b', hard: 'a' }]), /繞了一圈/);
+  const g = appGraph(), by = new Map(g.moves.map(m => [m.id, m]));
+  for (const s of g.steps) if (!s.skip) assert.ok(by.get(s.hard).level > by.get(s.easy).level, `${s.easy} → ${s.hard}`);
+  assert.equal(by.get('push-up').level, 2);
+  assert.equal(Math.max(...g.moves.map(m => m.level)), 6, '最多七階');
+});
+
+test('App 的關係圖（STD.graph）：只放畫面用到的欄位；出處最多兩篇、不重複、只有 https 的，寫成「第一作者 年份」', () => {
+  const g = appGraph(), d = load();
+  assert.deepEqual(g.regions, REGIONS);
+  assert.equal(g.moves.length, 192); assert.equal(g.muscles.length, 29); assert.equal(g.steps.length, d.steps.length);
+  const keys = list => [...new Set(list.flatMap(o => Object.keys(o)))].sort();
+  assert.deepEqual(keys(g.moves), ['assist', 'en', 'gear', 'id', 'key', 'level', 'lib', 'main', 'pose', 'zh']);
+  assert.deepEqual(keys(g.muscles), ['en', 'id', 'region', 'zh']);
+  assert.deepEqual(keys(g.steps), ['easy', 'hard', 'refs', 'skip', 'why']);
+  assert.equal(g.moves.filter(m => m.key || m.lib).length, 160, '192 個裡對得到 App 動作的有 160 個');
+  const mus = new Map(g.muscles.map(u => [u.id, u]));
+  for (const m of g.moves) assert.ok(REGIONS.includes(mus.get(m.main[0]).region), m.id);
+  const used = new Set();
+  for (const s of g.steps) { assert.ok(s.why in WHYS); const r = s.refs || []; assert.ok(r.length <= REFS && new Set(r).size === r.length, `${s.easy} → ${s.hard}`); for (const id of r) { assert.ok(g.studies[id], id); used.add(id); } }
+  assert.deepEqual(Object.keys(g.studies).sort(), [...used].sort(), '只放畫面上列得到的研究');
+  for (const [label, url] of Object.values(g.studies)) { assert.match(url, /^https:\/\//); assert.match(label, /^\S.* \d{4}$/); }
+  assert.deepEqual(['Kim & Jeon', 'Burnett A, Beard A, Netto K', 'Scattone Silva et al.', 'San Juan JG'].map(firstAuthor), ['Kim', 'Burnett', 'Scattone Silva', 'San Juan']);
+  /* 網址不是 https 的研究不放，那一階的出處就少一篇 */
+  const st = d.steps.find(s => (s.refs || []).length), id = st.refs[0].study;
+  const bad = appGraph({ ...d, studies: d.studies.map(x => (x.id === id ? { ...x, url: 'http://example.com/' } : x)) });
+  assert.ok(!(id in bad.studies)); assert.ok(!bad.steps.some(s => (s.refs || []).includes(id)));
+  assert.throws(() => appGraph({ ...d, steps: [...d.steps, { id: 'x', easy: 'push-up', hard: 'nope', why: 'load' }] }), /沒有「nope」這個動作/);
+});
+
+test('App 的關係圖（STD.graph）：寫在網頁裡的就是這一塊（一列一筆），沒有別的欄位混進去', () => {
+  const text = appGraphText(), html = readFileSync(APP_PAGE, 'utf8');
+  assert.ok(blockText().includes(`const GRAPH = ${text};`));
+  assert.ok(html.includes(`const GRAPH = ${text};`), '網頁裡的 STD.graph 跟 standards/graph/ 不一樣：跑 node standards/embed.mjs');
+  assert.deepEqual(Function(`return ${text}`)(), appGraph());
+  assert.ok(text.length < 80000, `這一塊有 ${text.length} 個字，太大了`);
+  for (const w of ['"basis"', '"quote"', '"doi"', '"authors"', '"groupZh"', '"note"']) assert.ok(!text.includes(w), w);
+});

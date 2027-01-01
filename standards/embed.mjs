@@ -1,9 +1,12 @@
 // 把動作標準放進 運動筆記.html 的 const STD（網頁從硬碟直接打開也要能用，所以整份放在網頁裡）。
+// 關係圖要用的那一小塊（standards/graph/app.mjs）也在裡面：STD.graph。
 //   node standards/embed.mjs           先檢查資料，沒問題就寫進網頁
 //   node standards/embed.mjs --check   網頁裡的跟 standards/ 不一樣就結束碼 1
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { load, problems } from './check.mjs';
+import { load as graphLoad, problems as graphProblems } from './graph/build.mjs';
+import { appGraph, appGraphText } from './graph/app.mjs';
 
 const file = f => fileURLToPath(new URL(f, import.meta.url));
 export const PAGE = file('../運動筆記.html');
@@ -27,9 +30,9 @@ export function pageData({ sources, moves, extra = [], ladder = { moves: {}, ste
     sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { t: `${s.authors} ${s.year}`, url: s.url, a: s.authors, y: s.year, ti: s.title, ...(s.kind ? { k: s.kind } : {}), ...(s.pub ? { pub: s.pub } : {}) }])),
   };
 }
-export function blockText(data = load()) {
+export function blockText(data = load(), graph = appGraph()) {
   const d = pageData(data), row = o => JSON.stringify(o);
-  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\n${code('variants.mjs')}\n\nconst { LIBRARY, LIB_MOVES } = (() => {\n${code('library.mjs')}\nreturn { LIBRARY, LIB_MOVES }; })();\n\nconst { MOTION, frames, secOf } = (() => {\n${code('motion.mjs')}\nreturn { MOTION, frames, secOf }; })();\n\nconst TRACK = (() => {\n${code('track.mjs')}\nreturn { lines, measure, inside, whatOf }; })();\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nconst EXTRA = ${row(d.extra)};\nconst NORMS = {\n${Object.entries(d.norms).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nconst LADDER = { moves: {\n${Object.entries(d.ladder.moves).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n}, steps: [\n${d.ladder.steps.map(row).join(',\n')}\n] };\nconst CATALOG = ${row(d.catalog)};\nreturn { MOVES, SOURCES, EXTRA, NORMS, LADDER, CATALOG, POSES: { ...POSES, ...VARIANTS, ...LIBRARY }, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };\n})();\n`;
+  return `const STD = (() => {\n${code('model.mjs')}\n\n${code('poses.mjs')}\n\n${code('variants.mjs')}\n\nconst { LIBRARY, LIB_MOVES } = (() => {\n${code('library.mjs')}\nreturn { LIBRARY, LIB_MOVES }; })();\n\nconst { MOTION, frames, secOf } = (() => {\n${code('motion.mjs')}\nreturn { MOTION, frames, secOf }; })();\n\nconst TRACK = (() => {\n${code('track.mjs')}\nreturn { lines, measure, inside, whatOf }; })();\n\nconst MOVES = [\n${d.moves.map(row).join(',\n')}\n];\nconst SOURCES = {\n${Object.entries(d.sources).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nconst EXTRA = ${row(d.extra)};\nconst NORMS = {\n${Object.entries(d.norms).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n};\nconst LADDER = { moves: {\n${Object.entries(d.ladder.moves).map(([k, v]) => `${row(k)}: ${row(v)}`).join(',\n')}\n}, steps: [\n${d.ladder.steps.map(row).join(',\n')}\n] };\nconst CATALOG = ${row(d.catalog)};\nconst GRAPH = ${appGraphText(graph)};\nreturn { MOVES, SOURCES, EXTRA, NORMS, LADDER, CATALOG, graph: GRAPH, POSES: { ...POSES, ...VARIANTS, ...LIBRARY }, MOTION, frames, secOf, TRACK, GENERAL, SQUAT_LOAD, fullBody, byHeight, angle, squatLean, splitStep, benchGrip, narrowGrip, pulldownGrip };\n})();\n`;
 }
 /* 網頁裡那一段的位置：從 const STD = 到它自己的 })(); */
 export function blockSpan(html) {
@@ -38,7 +41,7 @@ export function blockSpan(html) {
   return [i, j + '\n})();\n'.length];
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const d = load(), bad = problems(d);
+  const d = load(), bad = [...problems(d), ...graphProblems(graphLoad())];
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
   const html = readFileSync(PAGE, 'utf8'), [i, j] = blockSpan(html), text = blockText(d);
   if (process.argv.includes('--check')) {
@@ -47,5 +50,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(same ? 0 : 1);
   }
   writeFileSync(PAGE, html.slice(0, i) + text + html.slice(j));
-  console.log(`寫好網頁裡的動作標準：${d.moves.length} 個動作`);
+  console.log(`寫好網頁裡的動作標準：${d.moves.length} 個動作；關係圖：${appGraph().moves.length} 個動作`);
 }

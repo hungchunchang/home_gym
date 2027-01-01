@@ -24,6 +24,7 @@ h1 svg{width:20px;height:20px;color:#d98f57}
 .seg button[aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
 .seg button:not([aria-pressed=true]):hover{background:rgba(51,36,28,.08)}
 .seg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.seg i.all{background:conic-gradient(#ba0329 0 25%,#cf6f19 0 50%,#038e98 0 75%,#6f53c5 0)}
 .seg button[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--sel-ink)}
 #rel .s{display:none}
 .find{position:relative;flex:1 1 170px;max-width:280px}
@@ -47,18 +48,22 @@ h1 svg{width:20px;height:20px;color:#d98f57}
 
 main{grid-column:1;grid-row:3;display:flex;flex-direction:column;min-height:0;padding:0 16px 16px}
 #stage{position:relative;flex:1 1 0;min-height:0;border-radius:18px;background:var(--stage);overflow:hidden}
-#scroll{position:absolute;inset:0 0 50px 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--axis) transparent;cursor:grab}
+#scroll{position:absolute;inset:0 0 var(--foot,50px) 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;cursor:grab;--ft:0px;--fb:0px;--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent),linear-gradient(to right,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(to bottom,transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent),linear-gradient(to right,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+#scroll::-webkit-scrollbar{display:none}
 #scroll.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 #sizer{position:relative}
 #canvas{position:absolute;transform-origin:0 0}
 .wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .e{color:var(--edge)}
-.e .ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.e .ln{fill:none;stroke:currentColor;stroke-width:calc(var(--w,1.4)*1px);stroke-linecap:round;stroke-linejoin:round}
 .e .ah{fill:currentColor;stroke:none}
 .e .hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
 .e.spoke .ln{opacity:.6}
 .e.lo{opacity:.16}
-.e.on{color:var(--ink)}.e.on .ln{opacity:1;stroke-width:2.4px}
+.e.on{color:var(--ink)}.e.on .ln{opacity:1;stroke-width:calc(var(--w,1.4)*1px + 1px)}
+.soft .e .ln{opacity:.5}.soft .e.on .ln{opacity:1}.soft .e.lo{opacity:.3}
+.e.far{display:none}.e.far.on{display:inline}
+.pl.two{line-height:1.15}.pl .bd{flex:none;margin-left:8px;font-size:14px;font-weight:700;color:var(--ink-2)}.pl.sel .bd{color:var(--sel-ink)}
 .tread{fill:none;stroke:var(--tread);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .mk{position:absolute;white-space:nowrap;font-size:14px;line-height:18px;color:var(--ink-2);font-weight:500}
 .mk.b{font-weight:700;color:var(--ink)}
@@ -86,13 +91,14 @@ button.hub:hover{background:#fff}
 .zoom{position:absolute;right:8px;bottom:5px;display:flex;gap:6px}
 .zoom button{width:var(--ctl);height:var(--ctl);border-radius:50%;background:var(--soft);display:grid;place-content:center}
 .zoom svg{width:14px;height:14px}
-#note{position:absolute;inset:0 0 50px 0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;pointer-events:none}
+#note{position:absolute;inset:0 0 var(--foot,50px) 0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;pointer-events:none}
 #note p{margin:0;max-width:34em;overflow-wrap:anywhere}
 #note.bad p{color:var(--warn);font-weight:600}
 
 #drawer{flex:none;height:min(290px,44%);margin-top:12px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.dh{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;flex:none}
-.dh .cnt{color:var(--ink-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.dh{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;flex:none}
+.dh h2{margin:0;font-size:16px;line-height:1.3;white-space:nowrap}
+.dh .cnt{color:var(--ink-2);font-size:14px;flex:1;display:flex;flex-wrap:wrap;gap:0 .9em}.dh .cnt span{white-space:nowrap}
 .xb{width:var(--ctl);height:var(--ctl);border-radius:50%;display:grid;place-content:center;color:var(--ink-2);flex:none}
 .xb:hover{background:var(--soft)}.xb svg{width:15px;height:15px}
 #tsql{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,44%);grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;padding:0 12px 12px}
@@ -161,7 +167,7 @@ a.cite:hover{color:var(--ink);text-decoration-color:var(--ink)}
 .tx:hover{color:var(--ink)}
 .tx svg,.evh>svg{width:12px;height:12px;transition:transform .15s}
 [aria-expanded=true]>svg{transform:rotate(180deg)}
-.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 0;border-top:1px solid #f6ecd9}
+.ev{display:grid;grid-template-columns:minmax(0,1fr);padding:8px 0;border-top:1px solid #f6ecd9}
 .ev:first-of-type{border-top:0}
 .evh{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:start;text-align:left;border-radius:8px;padding:2px 4px;margin:-2px -4px}
 .evh:hover{background:var(--page)}
@@ -174,8 +180,7 @@ a.cite:hover{color:var(--ink);text-decoration-color:var(--ink)}
 .open>.evh .cond{display:block}
 .says{grid-column:1;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .vs{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-bottom:3px;font-weight:700}
-.src{grid-column:2;grid-row:1;padding-top:2px;max-width:10.5em;display:flex;justify-content:flex-end;align-items:flex-start}
-.src .cites{justify-content:flex-end}
+.src{grid-column:1;padding-top:3px;display:flex;align-items:flex-start}
 .more{grid-column:1/-1;margin:8px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;font-size:14px;line-height:1.55}
 .more dt{color:var(--ink-2);font-weight:700;white-space:nowrap}
 .more dd{margin:0;overflow-wrap:anywhere}
@@ -207,11 +212,11 @@ a.cite:hover{color:var(--ink);text-decoration-color:var(--ink)}
  .seg button{height:44px}
  #rel{order:9;width:100%}#rel button{flex:1 1 auto;padding:0 3px;font-size:14px}
  .ctl{padding:8px 12px;gap:8px;min-height:0}
- #part{width:100%;gap:0}#part button{flex:1 1 0;min-width:44px;padding:0;gap:3px;font-size:14px}.seg i{width:8px;height:8px}
+ #part{width:100%;gap:0}#part button{flex:1 1 0;min-width:0;height:50px;padding:0;flex-direction:column;gap:4px;font-size:14px;line-height:16px}#part i{width:8px;height:8px;margin:1.5px}
  #opt{width:100%}#opt select{flex:1}
  main{padding:0 12px 12px}
  .pl{font-size:15px;border-radius:12px;padding:0 12px 0 20px}.pl .sp{width:9px;border-radius:6px 2px 2px 6px}.pl .sp i{width:9px}
- .lg{left:12px;right:108px;max-width:none;font-size:13px;gap:0 12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;pointer-events:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.lg::-webkit-scrollbar{display:none}.lg>span{flex:none}.lg>span:last-child{padding-right:22px}
+ .lg{left:12px;right:108px;max-width:none;height:auto;min-height:50px;padding:6px 0;font-size:13px;line-height:20px;gap:0 12px;overflow:visible}.lg .n{display:none}
  #panel{position:fixed;left:0;right:0;bottom:0;z-index:20;width:auto;height:56dvh;margin:0;border:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(51,36,28,.24);transition:height .2s}
  #panel.tall{height:92dvh}
  .grab{display:block;flex:none;width:100%;height:44px;margin-bottom:-34px;position:relative}.ph .xb{position:relative;z-index:1}
@@ -219,15 +224,17 @@ a.cite:hover{color:var(--ink);text-decoration-color:var(--ink)}
  .ph{padding:10px 6px 8px 16px}.ph h2{font-size:21px}
  #pbody{padding:0 16px 32px}
  .mp{min-height:44px}.tx{min-height:44px}.bar{min-height:44px}.cite,.ntc{min-height:44px}.ntc{padding:0 12px}.evh{min-height:44px}
- .src{grid-column:1;grid-row:auto;max-width:none;justify-content:flex-start;padding:0}
- .ev{grid-template-columns:minmax(0,1fr)}
+ .src{padding:0}
  #drawer{position:fixed;left:0;right:0;bottom:0;z-index:21;height:auto;max-height:78dvh;margin:0;border:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(51,36,28,.24)}
- .dh .cnt{white-space:normal;font-size:13px;line-height:1.35}
+ #drawer.tall{height:92dvh;max-height:none}#drawer .grab{margin-bottom:-36px}.dh{padding:10px 6px 6px 16px;position:relative;pointer-events:none}.dh>*{pointer-events:auto}.dh h2{font-size:18px}.dh .xb{z-index:1}
  #tsql{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}#sql{height:176px;font-size:16px}
  .exs{grid-row:auto;grid-column:1;flex-wrap:nowrap;overflow:auto;padding-bottom:4px;max-height:none}
  .exs button{min-height:44px;white-space:nowrap;border-radius:22px;padding:0 14px}
  .runrow{flex-wrap:wrap}#err{flex-basis:100%;max-height:4.5em}
- #ttab td button{min-height:44px;min-width:44px;text-align:left}#ttab td a{display:inline-flex;align-items:center;min-height:44px}
+ #ttab th{padding:6px 8px}#ttab td{padding:4px 8px;white-space:normal;overflow-wrap:anywhere;max-width:12em;vertical-align:middle;line-height:1.35}
+ #ttab td .c{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:2.5em}
+ #ttab td button{min-height:44px;min-width:44px;text-align:left}#ttab td a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+ #drawer.tall #tsql{flex:1;grid-template-rows:minmax(0,1fr) auto auto}#drawer.tall #sql{height:100%}
 }
 </style></head><body>
 <div id="app">
@@ -243,7 +250,8 @@ a.cite:hover{color:var(--ink);text-decoration-color:var(--ink)}
   <div class="zoom"><button id="zout" aria-label="縮小"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7h10"/></svg></button><button id="zin" aria-label="放大"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7h10M7 2v10"/></svg></button></div>
   <div id="note" hidden></div></section>
  <section id="drawer" hidden aria-label="SQL 和數字表">
-  <div class="dh"><div class="seg" role="group"><button id="dsql" aria-pressed="true">SQL</button><button id="dtab" aria-pressed="false">數字表</button></div><span class="cnt" id="cnt"></span><button class="xb" id="dx" aria-label="收起來"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <button class="grab" id="dgrab" aria-label="拉高或放低"></button>
+  <div class="dh"><h2 id="dttl"></h2><span class="cnt" id="cnt"></span><button class="xb" id="dx" aria-label="收起來"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
   <div id="tsql"><textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL"></textarea><div class="exs" id="exs" role="group" aria-label="範例"></div><div class="runrow"><p id="err" role="alert"></p><button id="run">畫圖</button></div></div>
   <div id="ttab" hidden></div>
  </section>
@@ -270,7 +278,7 @@ const PARTS=[['chest','胸','#ba0329'],['shoulder','肩','#cf6f19'],['back','背
 const RC={'頸':'#8a7a6a'},BYCODE={},CODE={};PARTS.forEach(p=>{RC[p.zh]=p.c;BYCODE[p.code]=p;CODE[p.zh]=p.code});
 const RELS=[['region','同一個部位','部位'],['muscle','同一條肌肉','肌肉'],['step','進退階','進退階'],['more','研究說誰練得多','誰練得多'],['study','同一篇研究量過','同篇研究'],['similar','練的肌肉像不像','像不像']];
 const ZH={measure:{emg:'肌電',growth:'肌肉變大',load:'重量',moment:'力矩',force:'受力',sway:'晃動'},stat:{mean:'平均',peak:'峰值',unknown:'沒寫是平均或峰值'},phase:{whole:'整個動作',con:'向心',ecc:'離心',iso:'撐著不動'},
- kind:{correction:'更正',corrigendum:'勘誤','author-correction':'作者更正'},design:{emg:'肌電研究',hypertrophy:'肌肉變大的研究',biomech:'生物力學研究',review:'回顧',other:'其他'},unit:{'%other':'%（別的基準）',ratio:'（比例）'},rb:{emg:'照肌電研究標的',anatomy:'照動作的做法標的'},audit:{ok:'對過原文，沒問題',fix:'對原文的時候改過',adj:'對過原文以後補進來的'}};
+ kind:{correction:'更正',corrigendum:'勘誤','author-correction':'作者更正'},design:{emg:'肌電研究',hypertrophy:'肌肉變大的研究',biomech:'生物力學研究',review:'回顧',other:'其他'},unit:{'%other':'%（別的基準）',ratio:'（比例）'},rb:{emg:'照肌電研究標的',anatomy:'照動作的做法標的'},role:{main:'主要',assist:'協助'},audit:{ok:'對過原文，沒問題',fix:'對原文的時候改過',adj:'對過原文以後補進來的'}};
 const EXAMPLES=[
  ['有研究依據的進退階',"SELECT a, b, why, basis FROM edge_step\nWHERE basis IN ('study', 'inferred') AND skip = 0"],
  ['練胸的動作，同一條肌肉的連起來',"SELECT a, b, muscle FROM edge_muscle\nWHERE region = '胸'"],
@@ -377,10 +385,10 @@ function normalize(){
 /* ───────── 控制列 ───────── */
 function controls(){
  $('rel').append(...RELS.map(([k,zh,s])=>h('button',{'data-k':k,'aria-label':zh,onclick:()=>{S.rel=k;lastPreset=k;S.mus='';S.min='';run(true)}},h('span',{class:'f'},zh),h('span',{class:'s'},s))));
- $('part').append(h('button',{'data-k':'all',onclick:()=>setPart('all')},'全部'),...PARTS.map(p=>h('button',{'data-k':p.code,onclick:()=>setPart(p.code)},h('i',{style:{'--c':p.c}}),p.zh)));
+ $('part').append(h('button',{'data-k':'all',onclick:()=>setPart('all')},h('i',{class:'all'}),'全部'),...PARTS.map(p=>h('button',{'data-k':p.code,onclick:()=>setPart(p.code)},h('i',{style:{'--c':p.c}}),p.zh)));
  $('exs').append(...EXAMPLES.map(([t,q])=>h('button',{onclick:()=>{$('sql').value=q;runCustom()}},t)));
  $('bsql').onclick=()=>setDrawer(S.tab==='sql'?'':'sql',true);$('btab').onclick=()=>setDrawer(S.tab==='table'?'':'table',true);
- $('dsql').onclick=()=>setDrawer('sql',true);$('dtab').onclick=()=>setDrawer('table',true);$('dx').onclick=()=>setDrawer('',true);
+ $('dx').onclick=()=>setDrawer('',true);$('dgrab').onclick=()=>$('drawer').classList.toggle('tall');
  $('run').onclick=runCustom;
  $('sql').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCustom()}});
  $('zin').onclick=()=>zoomBy(1.15);$('zout').onclick=()=>zoomBy(1/1.15);
@@ -401,9 +409,9 @@ function syncControls(){
  const t=thresholds();
  if(t)opt.append(h('label',{},t.label),h('div',{class:'seg',role:'group','aria-label':t.label},t.opts.map(([v,s])=>h('button',{'aria-pressed':String(S.min===v),onclick:()=>{S.min=v;run(true)}},s))));
 }
-function setDrawer(tab,user){S.tab=tab||'';const d=$('drawer');d.hidden=!S.tab;
+function setDrawer(tab,user){S.tab=tab||'';const d=$('drawer');d.hidden=!S.tab;if(!S.tab)d.classList.remove('tall');
  $('bsql').setAttribute('aria-pressed',S.tab==='sql');$('btab').setAttribute('aria-pressed',S.tab==='table');
- $('dsql').setAttribute('aria-pressed',S.tab==='sql');$('dtab').setAttribute('aria-pressed',S.tab==='table');
+ $('dttl').textContent=S.tab==='table'?'數字表':'SQL';
  $('tsql').hidden=S.tab!=='sql';$('ttab').hidden=S.tab!=='table';
  if(S.tab==='table')renderTable();
  if(user){if(S.tab&&isMob()&&S.move)select('');writeHash()}}
@@ -423,7 +431,7 @@ function run(reset,res){
  if(S.tab==='table')renderTable();
  redraw(reset);writeHash();
  if(S.move)panel()}
-function counts(){if(!RES)return'';const n=RES.rows.length;let s=`共 ${n.toLocaleString('en')} 列`;if(n>500)s+='，只列出前 500 列';if(G&&G.mode)s=`${G.nMoves} 個動作・${G.nLines} 條線・`+s;return s}
+function counts(){const a=[];if(RES){const n=RES.rows.length;if(G&&G.mode)a.push(`${G.nMoves} 個動作`,`${G.nLines} 條線`);a.push(`共 ${n.toLocaleString('en')} 列`);if(n>500)a.push('只列出前 500 列')}$('cnt').replaceChildren(...a.map(t=>h('span',{},t)))}
 
 /* ───────── 從結果做出圖：有 a、b 兩欄才畫 ───────── */
 function build(res,spec){
@@ -464,15 +472,15 @@ function components(ids,ed){const p=new Map(ids.map(i=>[i,i])),f=x=>{while(p.get
  for(const e of ed)p.set(f(e.a),f(e.b));const c=new Map();
  for(const i of ids){const r=f(i);if(!c.has(r))c.set(r,{ids:[],edges:[]});c.get(r).ids.push(i)}
  for(const e of ed)c.get(f(e.a)).edges.push(e);return[...c.values()]}
-function lineStyle(g,e){let w=1.4,dash=null;
+function lineStyle(g,e){let w=0,dash=null;
  for(const o of e.rows){let x=1.4,d=null;
   if(g.style==='step'){if(o.basis==='study')x=2.4;else if(o.basis==='inferred')x=1.4;else{x=1.4;d='5 4'}}
-  else if(g.style==='score'){const s=+o.score||0;x=s>=.95?2.6:s>=.85?1.7:1.1}
+  else if(g.style==='score'){const s=+o.score||0;x=s>=.95?2.2:s>=.85?1.4:.9}
   else if(g.style==='studies')x=+o.studies>=2?2.4:1.3;
-  else if(g.style==='n'){const n=+o.n||1;x=n>=4?2.6:n>=2?1.6:1}
-  if(x>w||(x===w&&!d)){w=x;dash=d}else if(e.rows.length===1)dash=d}
- return{w,dash}}
-function legend(g){const L={step:[[2.4,'研究直接比過'],[1.4,'照研究數字推的'],[1.4,'照動作定義、教練常規','5 4']],score:[[1.1,'不到 0.85'],[1.7,'0.85 以上'],[2.6,'0.95 以上']],studies:[[1.3,'1 篇'],[2.4,'2 篇以上']],n:g.spec.unit?[[1,'1 篇'],[1.6,'2、3 篇'],[2.6,'4 篇以上']]:[[1,'n = 1'],[1.6,'n = 2、3'],[2.6,'n ≥ 4']]}[g.mode==='hub'?'':g.style]||[];
+  else if(g.style==='n'){const n=+o.n||1;x=n>=4?2.2:n>=2?1.4:.9}
+  if(x>w||(x===w&&!d)){w=x;dash=d}}
+ return{w:w||1.4,dash}}
+function legend(g){const L={step:[[2.4,'研究直接比過'],[1.4,'照研究數字推的'],[1.4,'照動作定義、教練常規','5 4']],score:[[.9,'不到 0.85'],[1.4,'0.85 以上'],[2.2,'0.95 以上']],studies:[[1.3,'1 篇'],[2.4,'2 篇以上']],n:g.spec.unit?[[.9,'1 篇'],[1.4,'2、3 篇'],[2.2,'4 篇以上']]:[[.9,'n = 1'],[1.4,'n = 2、3'],[2.2,'n ≥ 4']]}[g.mode==='hub'?'':g.style]||[];
  return L}
 function edgeTitle(g,e){const nm=id=>g.info(id).label,out=[nm(e.a)+(g.directed?(e.both?' ⇄ ':' → '):' — ')+nm(e.b)];
  for(const o of e.rows.slice(0,4)){const p=[];for(const k in o){if(k==='a'||k==='b'||o[k]==null)continue;const v=o[k];
@@ -502,8 +510,10 @@ function ladder(g,P,pw,L,comps,seq,axis,wrapW){
   const rows=[],walk=(id,d)=>{rows.push({id,d});kids.get(id).sort((p,q)=>L.get(p)-L.get(q)||seq(p)-seq(q)).forEach(k=>walk(k,d+1))};
   c.ids.filter(i=>!par.has(i)).sort((p,q)=>seq(p)-seq(q)).forEach(r=>walk(r,0));
   const at=new Map(),row=new Map();let RW=0;
-  rows.forEach((r,i)=>{const x=r.d*ST,w=pw(r.id),o={x,y:y+i*pitch,w,cy:y+i*pitch+P.h/2};at.set(r.id,o);row.set(r.id,i);plates.push({id:r.id,x,y:o.y,w,h:P.h});RW=Math.max(RW,x+w)});
-  const tree=new Set(par.values()),extra=c.edges.filter(e=>!tree.has(e)).sort((p,q)=>Math.abs(row.get(p.u)-row.get(p.v))-Math.abs(row.get(q.u)-row.get(q.v)));
+  /* 樹以外的線先不畫，牌子尾巴寫還有幾條；選到那個動作才畫 */
+  const tree=new Set(par.values()),nx=new Map();c.edges.forEach(e=>{if(!tree.has(e))for(const k of[e.u,e.v])nx.set(k,(nx.get(k)||0)+1)});
+  rows.forEach((r,i)=>{const x=r.d*ST,k=nx.get(r.id),badge=k?'+'+k:null,w=pw(r.id)+(k?Math.ceil(tw(badge,14,700))+8:0),o={x,y:y+i*pitch,w,cy:y+i*pitch+P.h/2};at.set(r.id,o);row.set(r.id,i);plates.push({id:r.id,x,y:o.y,w,h:P.h,badge});RW=Math.max(RW,x+w)});
+  const extra=c.edges.filter(e=>!tree.has(e)).sort((p,q)=>Math.abs(row.get(p.u)-row.get(p.v))-Math.abs(row.get(q.u)-row.get(q.v)));
   for(const e of tree){const u=at.get(e.u),v=at.get(e.v),tx=u.x+8,hA=e.rev||e.both,hB=!e.rev||e.both,heads=[];
    let d=`M${tx} ${u.y+P.h+(hA?7:-3)}V${v.cy-5}Q${tx} ${v.cy} ${tx+5} ${v.cy}`;if(!hB)d+=`H${v.x}`;
    if(hB)heads.push(`M${v.x-.5} ${v.cy}l-8 -4v8z`);if(hA)heads.push(`M${tx} ${u.y+P.h+.5}l-4 8h8z`);
@@ -511,12 +521,12 @@ function ladder(g,P,pw,L,comps,seq,axis,wrapW){
   ports(extra,'u','v',row,P.h);let mx=0;const RX=RW+12;
   for(const e of extra){const u=at.get(e.u),v=at.get(e.v),yu=f1(u.cy+e.ou),yv=f1(v.cy+e.ov),b=Math.min(clamp(wrapW-RX-4,34,60),12+9.5*Math.log2(1+Math.abs(row.get(e.u)-row.get(e.v)))),k=f1(RX+b/.75),hA=e.rev||e.both,hB=!e.rev||e.both,heads=[];mx=Math.max(mx,b);
    if(hB)heads.push(`M${v.x+v.w+.5} ${yv}l8 -4v8z`);if(hA)heads.push(`M${u.x+u.w+.5} ${yu}l8 -4v8z`);
-   paths.push({d:`M${u.x+u.w+(hA?7:0)} ${yu}H${RX}C${k} ${yu} ${k} ${yv} ${RX} ${yv}H${v.x+v.w+(hB?7:0)}`,a:e.a,b:e.b,heads,...lineStyle(g,e),title:edgeTitle(g,e)})}
+   paths.push({d:`M${u.x+u.w+(hA?7:0)} ${yu}H${RX}C${k} ${yu} ${k} ${yv} ${RX} ${yv}H${v.x+v.w+(hB?7:0)}`,a:e.a,b:e.b,heads,cls:'far',...lineStyle(g,e),title:edgeTitle(g,e)})}
   W=Math.max(W,extra.length?RX+mx+4:RW);y+=rows.length*pitch-P.gap+24}
  if(!axis)return{W,H:y-24,plates,paths,hubs:[],marks:[],deco:''};
  const t=axis==='more'?['比較多','比較少']:['比較簡單','比較難'],x1=tw(t[0],14,700)+8;
  return{W:Math.max(W,x1+44+tw(t[1],14,700)),H:y-24,plates,paths,hubs:[],marks:[{x:0,y:2,text:t[0],cls:'b'},{x:x1+36,y:2,text:t[1],cls:'b'}],deco:`M${f1(x1)} 11h28m-7 -4l7 4l-7 4`}}
-function layLayer(g,P,pw,wrapW){
+function layLayer(g,P,pw,view){
  const ed=g.E,nodes=g.ids,seq=id=>g.info(id).seq,L=new Map();
  const useLv=g.style==='step'&&nodes.every(n=>LV[n]!=null)&&ed.every(e=>!e.both&&LV[e.a]<LV[e.b]);
  if(useLv){nodes.forEach(n=>L.set(n,LV[n]));ed.forEach(e=>{e.u=e.a;e.v=e.b;e.rev=false})}
@@ -531,18 +541,18 @@ function layLayer(g,P,pw,wrapW){
   nodes.forEach(n=>{if(!L.has(n))L.set(n,0)});
   for(const n of src){const s=succ.get(n);if(s.length)L.set(n,Math.min(...s.map(v=>L.get(v)))-1)}}
  const comps=components(nodes,ed).sort((x,y)=>seq(x.ids[0])-seq(y.ids[0]));
- if(P.mob)return ladder(g,P,pw,L,comps,seq,g.style==='step'?'step':g.spec.rel==='more'?'more':'',wrapW);
- const used=[...new Set(nodes.map(n=>L.get(n)))].sort((a,b)=>a-b),lo=used[0],hi=used[used.length-1];
- const Wc=[],segN=[];for(let l=lo;l<=hi;l++){Wc[l-lo]=0;segN[l-lo]=0}
- nodes.forEach(n=>{const i=L.get(n)-lo;Wc[i]=Math.max(Wc[i],Math.min(pw(n),P.mob?230:216))});
- const sepOf=(p,q)=>(p.h+q.h)/2+(p.dummy||q.dummy?(p.dummy&&q.dummy?4:7):P.gap+2);
- const avg=a=>a.reduce((s,x)=>s+x.y,0)/a.length;
- const top=useLv||g.spec.rel==='more'?38:0;let yOff=top;const laid=[];
- for(const c of comps){
+ const more=g.spec.rel==='more';
+ if(P.mob)return ladder(g,P,pw,L,comps,seq,g.style==='step'?'step':more?'more':'',view.wrapW);
+ const used=[...new Set(nodes.map(n=>L.get(n)))].sort((a,b)=>a-b),lo=used[0],nL=used[used.length-1]-lo+1,segN=Array(nL).fill(0);
+ /* 名稱很長、後面有括號的，括號那一段放第二行，牌子才不會撐寬整欄 */
+ const box=id=>{const lab=g.info(id).label,m=lab.length>=9&&lab.match(/^(.+?)(（.+）)$/);
+  return m?{two:[m[1],m[2]],pw:Math.ceil(Math.max(tw(m[1],P.fs,500),tw(m[2],P.fs,500)))+P.pl+P.pr+1,ph:P.h+8}:{pw:Math.min(pw(id),216),ph:P.h}};
+ /* 每一群：分層、補中繼點、排順序（少交叉）。這一步跟方向無關 */
+ const laid=comps.map(c=>{
   const layers=new Map(),N=new Map(),put=n=>{if(!layers.has(n.l))layers.set(n.l,[]);layers.get(n.l).push(n)};
-  c.ids.forEach(id=>{const n={id,l:L.get(id),h:P.h,up:[],dn:[],pos:0,y:0,s:seq(id),ins:[],outs:[]};N.set(id,n);put(n)});
-  c.edges.forEach(e=>{let prev=N.get(e.u);const ch=[prev];for(let l=prev.l+1;l<L.get(e.v);l++){const d={dummy:true,l,h:8,up:[prev],dn:[],pos:0,y:0,s:prev.s+.5};put(d);prev.dn.push(d);prev=d;ch.push(d)}
-   const v=N.get(e.v);prev.dn.push(v);v.up.push(prev);ch.push(v);e.chain=ch;N.get(e.u).outs.push(e);v.ins.push(e)});
+  c.ids.forEach(id=>{const n={id,l:L.get(id)-lo,...box(id),up:[],dn:[],pos:0,u:0,s:seq(id),ins:[],outs:[]};N.set(id,n);put(n)});
+  c.edges.forEach(e=>{let prev=N.get(e.u);const ch=[prev],end=N.get(e.v);for(let l=prev.l+1;l<end.l;l++){const d={dummy:true,l,up:[prev],dn:[],pos:0,u:0,s:prev.s+.5};put(d);prev.dn.push(d);prev=d;ch.push(d)}
+   prev.dn.push(end);end.up.push(prev);ch.push(end);e.chain=ch;N.get(e.u).outs.push(e);end.ins.push(e)});
   const ls=[...layers.keys()].sort((a,b)=>a-b).map(k=>layers.get(k));
   ls.forEach(a=>{a.sort((x,y)=>x.s-y.s);a.forEach((n,i)=>n.pos=i)});
   const reorder=(a,k)=>{const key=a.map(n=>n[k].length?n[k].reduce((s,x)=>s+x.pos,0)/n[k].length:n.pos);const ix=a.map((_,i)=>i).sort((i,j)=>key[i]-key[j]||i-j),na=ix.map(i=>a[i]);na.forEach((n,i)=>{a[i]=n;n.pos=i})};
@@ -550,33 +560,64 @@ function layLayer(g,P,pw,wrapW){
   let best=ls.map(a=>a.slice()),bc=cross();
   for(let it=0;it<16&&bc;it++){if(it%2===0)for(let i=1;i<ls.length;i++)reorder(ls[i],'up');else for(let i=ls.length-2;i>=0;i--)reorder(ls[i],'dn');const x=cross();if(x<bc){bc=x;best=ls.map(a=>a.slice())}}
   best.forEach((a,i)=>{ls[i]=a;a.forEach((n,k)=>n.pos=k)});
-  ls.forEach(a=>{let y=0;a.forEach((n,i)=>{if(i)y+=sepOf(a[i-1],n);n.y=y})});
-  for(let it=0;it<28;it++){const fwd=it%2===0,order=fwd?ls:ls.slice().reverse();
-   for(const a of order){const d=a.map(n=>{const nb=it<20?(fwd?n.up:n.dn):n.up.concat(n.dn);return nb.length?avg(nb):n.y});
-    const y=pava(d,a.slice(1).map((n,i)=>sepOf(a[i],n)),a.map(n=>n.dummy?3:1));a.forEach((n,i)=>n.y=y[i])}}
-  let top=Infinity,bot=-Infinity;ls.forEach(a=>a.forEach(n=>{top=Math.min(top,n.y-n.h/2);bot=Math.max(bot,n.y+n.h/2)}));
-  ls.forEach(a=>a.forEach(n=>{n.y=n.y-top+yOff}));
-  for(let i=0;i<ls.length-1;i++){let k=0;for(const n of ls[i])k+=n.dn.length;segN[ls[i][0].l-lo]=Math.max(segN[ls[i][0].l-lo],k)}
-  laid.push({c,N});yOff+=bot-top+(P.mob?22:24)}
- const X=[];let x=0;for(let i=0;i<Wc.length;i++){X[i]=x;x+=Wc[i]+clamp(40+segN[i]*2.2,P.mob?46:60,120)}
- const W=X[X.length-1]+Wc[Wc.length-1],plates=[],paths=[];
- const port=(k,i,hh)=>k<2?0:(i-(k-1)/2)*Math.min(7,(hh-14)/(k-1));
+  for(const a of ls){let k=0;for(const n of a)k+=n.dn.length;segN[a[0].l]=Math.max(segN[a[0].l],k)}
+  return{c,N,ls}});
+ /* 方向：lr 是左到右（一層一欄），tb 是上到下（一層一列）。u 是同一層裡排開的方向，v 是一層一層往前的方向 */
+ const sz=(n,o)=>n.dummy?(o==='lr'?8:10):o==='lr'?n.ph:n.pw,avg=a=>a.reduce((s,x)=>s+x.u,0)/a.length;
+ const place=(o,ug)=>{const base=(o==='lr'?P.gap+2:12)+ug,cg=(o==='lr'?24:34)+ug*1.5;let off=0;
+  const sep=(p,q)=>(sz(p,o)+sz(q,o))/2+(p.dummy||q.dummy?(p.dummy&&q.dummy?4:7):base);
+  for(const{ls}of laid){
+   ls.forEach(a=>{let u=0;a.forEach((n,i)=>{if(i)u+=sep(a[i-1],n);n.u=u})});
+   for(let it=0;it<28;it++){const fwd=it%2===0,order=fwd?ls:ls.slice().reverse();
+    for(const a of order){const d=a.map(n=>{const nb=it<20?(fwd?n.up:n.dn):n.up.concat(n.dn);return nb.length?avg(nb):n.u});
+     const u=pava(d,a.slice(1).map((n,i)=>sep(a[i],n)),a.map(n=>n.dummy?3:1));a.forEach((n,i)=>n.u=u[i])}}
+   let a0=Infinity,a1=-Infinity;ls.forEach(a=>a.forEach(n=>{a0=Math.min(a0,n.u-sz(n,o)/2);a1=Math.max(a1,n.u+sz(n,o)/2)}));
+   ls.forEach(a=>a.forEach(n=>n.u+=off-a0));off+=a1-a0+cg}
+  return off-cg};
+ const{sw,sh,PAD}=view,xh=view.extraH||0;
+ const offs=o=>o==='lr'?{u:useLv?38:more?34:0,v:0}:{u:more?62:0,v:0};
+ const plan=o=>{const eU=place(o,0),T=Array(nL).fill(0);for(const{N}of laid)for(const n of N.values())T[n.l]=Math.max(T[n.l],o==='lr'?n.pw:n.ph);
+  const gr=segN.slice(0,nL-1).map(k=>o==='lr'?[clamp(24+k*1.3,34,62),clamp(36+k*2.2,54,112)]:[clamp(26+k*.9,30,50),clamp(34+k*1.4,42,76)]);
+  const sT=T.reduce((s,x)=>s+x,0),v0=sT+gr.reduce((s,x)=>s+x[0],0),v1=sT+gr.reduce((s,x)=>s+x[1],0),f=offs(o);
+  const aU=Z=>(o==='lr'?sh:sw)/Z-2*PAD-f.u-(o==='lr'?xh:0),aV=Z=>(o==='lr'?sw:sh)/Z-2*PAD-f.v-(o==='lr'?0:xh);
+  const tOf=Z=>v1>v0?clamp((aV(Z)-v0)/(v1-v0),0,1):1;let fit=null;
+  for(let Z=1.15;Z>ZMIN-.001;Z-=.01){if(v0>aV(Z)||eU>aU(Z))continue;const t=tOf(Z);if(Z>1.001&&t<1)continue;const sc=Z+.14*t;if(!fit||sc>fit.sc+1e-9)fit={sc,Z,t}}
+  return{o,eU,T,gr,v0,v1,aU,aV,tOf,fit,f}};
+ let pl;
+ if(g.orient)pl=plan(g.orient);
+ else{const ps=(g.style==='step'?['lr']:['lr','tb']).map(plan);
+  pl=ps.filter(p=>p.fit).sort((a,b)=>b.fit.sc-a.fit.sc)[0]||ps.find(p=>p.o==='lr'&&p.v0<=p.aV(ZMIN))||ps.find(p=>p.o==='tb'&&p.eU<=p.aU(ZMIN))||ps[0];g.orient=pl.o}
+ const o=pl.o,lr=o==='lr',T=pl.T,f=pl.f;let Z,t,ug=0,eU;
+ if(pl.fit){Z=pl.fit.Z;t=pl.fit.t;eU=place(o,0);const room=pl.aU(Z);
+  if(eU<room*.8){const e1=place(o,8),k=(e1-eU)/8;if(k>.01)ug=clamp((room*.9-eU)/k,0,lr?14:30)}
+  if(ug)eU=place(o,ug)}
+ else if(lr){if(pl.v0<=pl.aV(ZMIN)){let b=null;for(let z=1;z>ZMIN-.001;z-=.01){if(pl.v0>pl.aV(z))continue;const s=z+.14*pl.tOf(z);if(!b||s>b.s+1e-9)b={s,z}}Z=b.z;t=pl.tOf(Z)}else{Z=1;t=.5}eU=place(o,0)}
+ else{eU=place(o,0);if(eU<=pl.aU(ZMIN)){Z=ZMIN;for(let z=1;z>ZMIN-.001;z-=.01)if(eU<=pl.aU(z)){Z=z;break}}else Z=1;t=.6}
+ const V=[];let v=0;for(let i=0;i<nL;i++){V[i]=v;v+=T[i]+(i<nL-1?pl.gr[i][0]+t*(pl.gr[i][1]-pl.gr[i][0]):0)}let eV=V[nL-1]+T[nL-1];
+ /* 一屏放不完的時候：不讓牌子卡在邊上露一半。同一層裡的往後推開，整層的推到邊界外面 */
+ const uF=(lr?sh:sw)/Z-PAD-f.u,vF=(lr?sw:sh)/Z-PAD-f.v;
+ if(!pl.fit){
+  if(eU>uF-8){let Lb=Infinity;for(const{N}of laid)for(const n of N.values()){const a=n.u-sz(n,o)/2;if(a+sz(n,o)>uF-8)Lb=Math.min(Lb,a)}
+   if(Lb<uF+12){const D=uF+12-Lb;for(const{ls}of laid)for(const a of ls)for(const n of a)if((n.dummy?n.u:n.u-sz(n,o)/2)>=Lb-.01)n.u+=D;eU+=D}}
+  if(eV>vF-8){const k=V.findIndex((x,i)=>x+T[i]>vF-8);if(k>0&&V[k]<vF+12){const D=vF+12-V[k];for(let j=k;j<nL;j++)V[j]+=D;eV+=D}}}
+ const plates=[],paths=[],ox=lr?0:f.u,oy=lr?f.u:0,pt=(u,w)=>lr?f1(w)+' '+f1(u+oy):f1(u+ox)+' '+f1(w);
+ const port=(k,i,s,mx)=>k<2?0:(i-(k-1)/2)*Math.min(mx,(s-14)/(k-1));
  for(const{c,N}of laid){
-  for(const n of N.values()){const i=n.l-lo;plates.push({id:n.id,x:X[i],y:n.y-P.h/2,w:Wc[i],h:P.h});
-   n.ins.sort((a,b)=>a.chain[a.chain.length-2].y-b.chain[b.chain.length-2].y);n.outs.sort((a,b)=>a.chain[1].y-b.chain[1].y);
-   n.ins.forEach((e,k)=>e.py1=n.y+port(n.ins.length,k,P.h));n.outs.forEach((e,k)=>e.py0=n.y+port(n.outs.length,k,P.h))}
-  for(const e of c.edges){const ch=e.chain,n0=ch[0],nk=ch[ch.length-1],headA=e.rev||e.both,headB=!e.rev||e.both;
-   const x0=X[n0.l-lo]+Wc[n0.l-lo]+(headA?7:0),xk=X[nk.l-lo]-(headB?7:0);let px=x0,py=e.py0,d=`M${f1(px)} ${f1(py)}`;
-   for(let i=1;i<ch.length;i++){const q=ch[i],last=i===ch.length-1,qx=last?xk:X[q.l-lo],qy=last?e.py1:q.y,gx=(qx-px)*.5;
-    d+=`C${f1(px+gx)} ${f1(py)} ${f1(qx-gx)} ${f1(qy)} ${f1(qx)} ${f1(qy)}`;if(q.dummy){px=qx+Wc[q.l-lo];d+=`H${f1(px)}`}py=qy}
-   const heads=[];if(headB)heads.push(`M${f1(xk+6.5)} ${f1(e.py1)}l-8 -4v8z`);if(headA)heads.push(`M${f1(x0-6.5)} ${f1(e.py0)}l8 -4v8z`);
+  for(const n of N.values()){plates.push(lr?{id:n.id,x:V[n.l],y:n.u-n.ph/2+oy,w:n.pw,h:n.ph,two:n.two}:{id:n.id,x:n.u-n.pw/2+ox,y:V[n.l],w:n.pw,h:n.ph,two:n.two});
+   n.ins.sort((a,b)=>a.chain[a.chain.length-2].u-b.chain[b.chain.length-2].u);n.outs.sort((a,b)=>a.chain[1].u-b.chain[1].u);
+   const s=sz(n,o),mx=lr?7:11;n.ins.forEach((e,k)=>e.p1=n.u+port(n.ins.length,k,s,mx));n.outs.forEach((e,k)=>e.p0=n.u+port(n.outs.length,k,s,mx))}
+  for(const e of c.edges){const ch=e.chain,n0=ch[0],nk=ch[ch.length-1],hA=e.rev||e.both,hB=!e.rev||e.both;
+   const w0=V[n0.l]+(lr?n0.pw:n0.ph),wk=V[nk.l],st=w0+(hA?7:0);let pu=e.p0,pv=Math.max(V[n0.l]+T[n0.l],st),d='M'+pt(pu,st)+(pv>st+.5?'L'+pt(pu,pv):'');
+   for(let i=1;i<ch.length;i++){const q=ch[i],last=i===ch.length-1,qv=last?wk-(hB?7:0):V[q.l],qu=last?e.p1:q.u,gg=(qv-pv)*.5;
+    d+='C'+pt(pu,pv+gg)+' '+pt(qu,qv-gg)+' '+pt(qu,qv);if(q.dummy){pv=V[q.l]+T[q.l];d+='L'+pt(qu,pv)}pu=qu}
+   const heads=[];if(hB)heads.push('M'+pt(e.p1,wk-.5)+'L'+pt(e.p1-4,wk-8.5)+'L'+pt(e.p1+4,wk-8.5)+'Z');if(hA)heads.push('M'+pt(e.p0,w0+.5)+'L'+pt(e.p0-4,w0+8.5)+'L'+pt(e.p0+4,w0+8.5)+'Z');
    paths.push({d,a:e.a,b:e.b,heads,...lineStyle(g,e),title:edgeTitle(g,e)})}}
- /* 上面的軸：進退階寫第幾階，往右一階高一點 */
- const marks=[];let deco='';
- if(top){
-  if(useLv){let d=`M0 30`,yy=30;for(let i=0;i<Wc.length;i++){if(i){const gx=X[i]-(X[i]-X[i-1]-Wc[i-1])/2;yy-=3;d+=`H${f1(gx)}V${yy}`}marks.push({x:X[i],y:yy-24,text:`第 ${i+lo+1} 階`,cls:i===0||i===Wc.length-1?'b':''})}d+=`H${W}`;deco=d}
-  else{marks.push({x:0,y:4,text:'比較多',cls:'b'},{x:W-43,y:4,text:'比較少',cls:'b'});deco=`M56 14H${W-62}m-7 -4l7 4l-7 4`}}
- return{W,H:yOff-(P.mob?22:24),plates,paths,hubs:[],marks,deco}}
+ /* 軸：進退階寫第幾階、往右一階高一點；誰練得多只寫兩頭 */
+ const marks=[];let deco='';const W=lr?eV:eU+ox,H=lr?eU+oy:eV;
+ if(lr&&useLv){let d=`M0 30`,yy=30;for(let i=0;i<nL;i++){if(i){const gx=V[i]-(V[i]-V[i-1]-T[i-1])/2;yy-=3;d+=`H${f1(gx)}V${yy}`}marks.push({x:V[i],y:yy-24,text:`第 ${i+lo+1} 階`,cls:i===0||i===nL-1?'b':''})}d+=`H${f1(eV)}`;deco=d}
+ else if(more&&lr){const x1=tw('比較多',14,700)+8;marks.push({x:0,y:2,text:'比較多',cls:'b'},{x:x1+36,y:2,text:'比較少',cls:'b'});deco=`M${f1(x1)} 11h28m-7 -4l7 4l-7 4`}
+ else if(more){const yE=pl.fit?H:Math.min(H,vF-10);marks.push({x:0,y:0,text:'比較多',cls:'b'},{x:0,y:yE-18,text:'比較少',cls:'b'});deco=`M21 26V${f1(yE-26)}m-4 -7l4 7l4 -7`}
+ return{W,H,plates,paths,hubs:[],marks,deco,base:Z}}
 
 /* ───────── 排法二：圍成一團（沒有方向的關係）。牌子圍在外面，線都走裡面 ───────── */
 function arrange(ids,edges,seq){const n=ids.length;if(n<3)return ids.slice();
@@ -595,46 +636,55 @@ function arrange(ids,edges,seq){const n=ids.length;if(n<3)return ids.slice();
 function hubBox(hb,mob){let lines=[hb.label];if(hb.kind==='region'){const d=mob?56:62;return{lines,w:d,h:d,round:true}}
  if(hb.label.length>5){const m=hb.label.match(/^(.+?)(（.+）)$/)||hb.label.match(/^(.+?、)(.+)$/);if(m)lines=[m[1],m[2]]}
  return{lines,w:Math.ceil(Math.max(...lines.map(s=>tw(s,14,700))))+28,h:lines.length*17+14+18,round:false}}
-function sun(ids,hub,edges,P,pw,g){
- const n=ids.length,R=n>(hub?34:44)?2:1,left=[],right=[];
+function sun(ids,hub,edges,P,pw,g,lim){
+ const n=ids.length,left=[],right=[];
  if(hub){const half=Math.ceil(n/2);ids.forEach((id,i)=>(i<half?left:right).push(id))}else ids.forEach((id,i)=>(i%2?right:left).push(id));
+ /* 一圈放不下（太多，或畫面不夠高）就排兩圈 */
+ const k1=Math.max(left.length,right.length),R0=n>(hub?34:44)||(k1-1)*(P.h+P.gap)+P.h>lim.maxH?2:1;
+ /* 兩圈比畫面寬、一圈放得進寬度：改排一圈，往下捲 */
+ let o=make(R0);if(R0===2&&o.w>lim.maxW){const o1=make(1);if(o1.w<=lim.maxW)o=o1}return o;
+ function make(R){
  const pitch=R===2?P.h+12:P.h+P.gap;
  const sideH=k=>!k?0:R===2?(Math.ceil(k/2)-1)*pitch+(k>1&&k%2===0?pitch/2:0)+P.h:(k-1)*pitch+P.h;
  const yS=s=>P.h/2+(R===2?(s>>1)*pitch+(s%2?pitch/2:0):s*pitch);
- const H=Math.max(sideH(left.length),sideH(right.length),hub?hub.h+8:0),rows=Math.ceil(Math.max(left.length,right.length)/R),hw=hub?hub.w/2:0;
- const g1=hub?hw+Math.min(170,48+rows*7):clamp(20+rows*13+(edges.length>n*1.5?24:0),34,190),g0=hub?hw+26:Math.min(g1,28),yc=H/2,span=H/2+pitch;
- const hg=y=>g0+(g1-g0)*Math.sqrt(Math.max(0,1-((y-yc)/span)**2));
- const plates=[],paths=[];let minX=-hw,maxX=hw;
- const put=(arr,side)=>{const off=(H-sideH(arr.length))/2,inner=Math.max(0,...arr.filter((_,s)=>R===1||s%2===0).map(pw)),ys=arr.map((_,s)=>yS(s)+off);
-  arr.forEach((id,s)=>{const y=ys[s],outer=R===2&&s%2===1,w=pw(id),gx=hg(y);let e=gx;
-   if(outer)e=Math.max(gx,hg(ys[s-1]),s+1<arr.length?hg(ys[s+1]):0)+inner+14;
-   const ex=side*e,x=side<0?ex-w:ex;plates.push({id,x,y:y-P.h/2,w,h:P.h,mir:side<0,ax:side*gx,ay:y,ex,side});minX=Math.min(minX,x);maxX=Math.max(maxX,x+w)})};
- put(left,-1);put(right,1);const cx=-minX;for(const p of plates){p.x+=cx;p.ax+=cx;p.ex+=cx}
- const out={w:maxX-minX,h:H,plates,paths,hubs:[]};
- if(hub){out.hubs.push({...hub,x:cx-hub.w/2,y:yc-hub.h/2,n});
-  for(const p of plates){const dx=p.ax-cx,dy=p.ay-yc,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
-   const t=hub.round?hub.w/2+3:Math.min(Math.abs(ux)>1e-6?(hub.w/2+3)/Math.abs(ux):1e9,Math.abs(uy)>1e-6?(hub.h/2+3)/Math.abs(uy):1e9);
-   const sx=cx+ux*t,sy=yc+uy*t;let d;
-   if(p.ex!==p.ax){const k=Math.min(12,len*.2);d=`M${f1(sx)} ${f1(sy)}L${f1(p.ax-ux*k)} ${f1(p.ay-uy*k)}Q${f1(p.ax)} ${f1(p.ay)} ${f1(p.ax+p.side*k)} ${f1(p.ay)}H${f1(p.ex)}`}
-   else d=`M${f1(sx)} ${f1(sy)}L${f1(p.ax)} ${f1(p.ay)}`;
-   paths.push({d,a:p.id,b:hub.id,cls:'spoke',color:hub.color,w:1.3,title:g.info(p.id).label+' — '+hub.label})}
+ const H=Math.max(sideH(left.length),sideH(right.length),hub?hub.h+8:0),rows=Math.ceil(k1/R),hw=hub?hub.w/2:0;
+ const g0=hub?hw+26:28,gN=hub?hw+Math.min(170,48+rows*7):clamp(20+rows*13+(edges.length>n*1.5?24:0),34,190),yc=H/2,span=H/2+pitch;
+ const geo=sq=>{const g1=Math.max(Math.min(gN,g0+16),gN-sq),ga=hub?g0:Math.min(g1,g0),hg=y=>ga+(g1-ga)*Math.sqrt(Math.max(0,1-((y-yc)/span)**2));
+  const plates=[];let minX=-hw,maxX=hw;
+  const put=(arr,side)=>{const off=(H-sideH(arr.length))/2,inner=Math.max(0,...arr.filter((_,s)=>R===1||s%2===0).map(pw)),ys=arr.map((_,s)=>yS(s)+off);
+   arr.forEach((id,s)=>{const y=ys[s],outer=R===2&&s%2===1,w=pw(id),gx=hg(y);let e=gx;
+    if(outer)e=Math.max(gx,hg(ys[s-1]),s+1<arr.length?hg(ys[s+1]):0)+inner+14;
+    const ex=side*e,x=side<0?ex-w:ex;plates.push({id,x,y:y-P.h/2,w,h:P.h,mir:side<0,ax:side*gx,ay:y,ex,side});minX=Math.min(minX,x);maxX=Math.max(maxX,x+w)})};
+  put(left,-1);put(right,1);return{plates,minX,maxX}};
+ let G0=geo(0);if(G0.maxX-G0.minX>lim.maxW)G0=geo((G0.maxX-G0.minX-lim.maxW)/2+1);
+ const plates=G0.plates,cx=-G0.minX;for(const p of plates){p.x+=cx;p.ax+=cx;p.ex+=cx}
+ const out={w:G0.maxX-G0.minX,h:H,plates,hubs:[],cx};
+ if(hub){const hb={...hub,x:cx-hub.w/2,y:yc-hub.h/2,n};out.hubs.push(hb);
+  out.wire=()=>{const paths=[],hx=hb.x+hb.w/2,hy=hb.y+hb.h/2;
+   for(const p of plates){const dx=p.ax-hx,dy=p.ay-hy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+    const t=hub.round?hub.w/2+3:Math.min(Math.abs(ux)>1e-6?(hub.w/2+3)/Math.abs(ux):1e9,Math.abs(uy)>1e-6?(hub.h/2+3)/Math.abs(uy):1e9);
+    const sx=hx+ux*t,sy=hy+uy*t;let d;
+    if(p.ex!==p.ax){const k=Math.min(12,len*.2);d=`M${f1(sx)} ${f1(sy)}L${f1(p.ax-ux*k)} ${f1(p.ay-uy*k)}Q${f1(p.ax)} ${f1(p.ay)} ${f1(p.ax+p.side*k)} ${f1(p.ay)}H${f1(p.ex)}`}
+    else d=`M${f1(sx)} ${f1(sy)}L${f1(p.ax)} ${f1(p.ay)}`;
+    paths.push({d,a:p.id,b:hub.id,cls:'spoke',color:hub.color,w:1.3,title:g.info(p.id).label+' — '+hub.label})}
+   return paths};
   return out}
- const at=new Map(plates.map(p=>[p.id,p]));
- /* 同一個牌子接好幾條線：接點上下錯開一點 */
- const deg=new Map(),used=new Map();for(const e of edges){deg.set(e.a,(deg.get(e.a)||0)+1);deg.set(e.b,(deg.get(e.b)||0)+1)}
- const hit=(pts,A,B)=>{for(const q of plates){if(q===A||q===B)continue;for(const[x,y]of pts)if(x>q.x-3&&x<q.x+q.w+3&&y>q.y-3&&y<q.y+q.h+3)return true}return false};
- const bez=(p0,p1,p2,p3)=>{const pts=[];for(let i=1;i<24;i++){const t=i/24,u=1-t;pts.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}return pts};
- const sorted=edges.slice().sort((x,y)=>Math.abs(at.get(x.a).ay-at.get(x.b).ay)-Math.abs(at.get(y.a).ay-at.get(y.b).ay));
- const portY=(p)=>{const k=deg.get(p.id),i=used.get(p.id)||0;used.set(p.id,i+1);return p.ay+(k<2||p.ex!==p.ax?0:(i-(k-1)/2)*Math.min(5,(P.h-16)/(k-1)))};
- for(const e of sorted){const A=at.get(e.a),B=at.get(e.b),ya=portY(A),yb=portY(B);let d,ok=false;
-  for(let boost=1,tries=0;tries<4&&!ok;tries++,boost*=1.5){let c1,c2;
-   if(A.side===B.side){const dir=-A.side,dy=Math.abs(ya-yb),lim=Math.min(Math.abs(A.ax-cx),Math.abs(B.ax-cx))*1.7,b=Math.min(lim,(16+dy*.3)*boost);c1=[A.ax+dir*b,ya];c2=[B.ax+dir*b,yb]}
-   else{const k=Math.max(18,Math.abs(B.ax-A.ax)*.45*boost);c1=[A.ax-A.side*k,ya];c2=[B.ax-B.side*k,yb]}
-   ok=!hit(bez([A.ax,ya],c1,c2,[B.ax,yb]),A,B);
-   d=(A.ex!==A.ax?`M${f1(A.ex)} ${f1(ya)}H${f1(A.ax)}`:`M${f1(A.ax)} ${f1(ya)}`)+`C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(B.ax)} ${f1(yb)}`+(B.ex!==B.ax?`H${f1(B.ex)}`:'')}
-  if(!ok)out.bad=(out.bad||0)+1;
-  paths.push({d,a:e.a,b:e.b,...lineStyle(g,e),title:edgeTitle(g,e)})}
- return out}
+ out.wire=()=>{const paths=[],mid=out.cx,at=new Map(plates.map(p=>[p.id,p]));
+  /* 同一個牌子接好幾條線：接點上下錯開一點 */
+  const deg=new Map(),used=new Map();for(const e of edges){deg.set(e.a,(deg.get(e.a)||0)+1);deg.set(e.b,(deg.get(e.b)||0)+1)}
+  const hit=(pts,A,B)=>{for(const q of plates){if(q===A||q===B)continue;for(const[x,y]of pts)if(x>q.x-3&&x<q.x+q.w+3&&y>q.y-3&&y<q.y+q.h+3)return true}return false};
+  const bez=(p0,p1,p2,p3)=>{const pts=[];for(let i=1;i<24;i++){const t=i/24,u=1-t;pts.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}return pts};
+  const sorted=edges.slice().sort((x,y)=>Math.abs(at.get(x.a).ay-at.get(x.b).ay)-Math.abs(at.get(y.a).ay-at.get(y.b).ay));
+  const portY=(p)=>{const k=deg.get(p.id),i=used.get(p.id)||0;used.set(p.id,i+1);return p.ay+(k<2||p.ex!==p.ax?0:(i-(k-1)/2)*Math.min(5,(P.h-16)/(k-1)))};
+  for(const e of sorted){const A=at.get(e.a),B=at.get(e.b),ya=portY(A),yb=portY(B);let d,ok=false;
+   for(let boost=1,tries=0;tries<4&&!ok;tries++,boost*=1.5){let c1,c2;
+    if(A.side===B.side){const dir=-A.side,dy=Math.abs(ya-yb),lm=Math.min(Math.abs(A.ax-mid),Math.abs(B.ax-mid))*1.7,b=Math.min(lm,(16+dy*.3)*boost);c1=[A.ax+dir*b,ya];c2=[B.ax+dir*b,yb]}
+    else{const k=Math.max(18,Math.abs(B.ax-A.ax)*.45*boost);c1=[A.ax-A.side*k,ya];c2=[B.ax-B.side*k,yb]}
+    ok=!hit(bez([A.ax,ya],c1,c2,[B.ax,yb]),A,B);
+    d=(A.ex!==A.ax?`M${f1(A.ex)} ${f1(ya)}H${f1(A.ax)}`:`M${f1(A.ax)} ${f1(ya)}`)+`C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(B.ax)} ${f1(yb)}`+(B.ex!==B.ax?`H${f1(B.ex)}`:'')}
+   paths.push({d,a:e.a,b:e.b,...lineStyle(g,e),title:edgeTitle(g,e)})}
+  return paths};
+ return out}}
 /* 手機：一個中心一條藤，牌子一個一個掛在下面 */
 function vine(ids,hub,P,pw,g,wrapW){const tx=Math.min(hub.w/2,28),px=tx+26,plates=[],paths=[];let y=hub.h+12,last=0,w=hub.w;
  for(const id of ids){const pwid=Math.min(pw(id),wrapW-px),cy=y+P.h/2;plates.push({id,x:px,y,w:pwid,h:P.h});
@@ -642,34 +692,50 @@ function vine(ids,hub,P,pw,g,wrapW){const tx=Math.min(hub.w/2,28),px=tx+26,plate
  paths.push({d:`M${tx} ${hub.h}V${last-14}`,a:'',b:hub.id,cls:'spoke',color:hub.color,w:1.6});
  return{w,h:y-P.gap,plates,paths,hubs:[{...hub,x:0,y:0,n:ids.length}]}}
 /* 手機：牌子排成一欄，線是右邊的弧 */
-function arcs(ord,edges,P,pw,g,wrapW){const W0=Math.min(Math.max(...ord.map(pw)),wrapW-92),chan=wrapW-W0,pitch=P.h+P.gap,pos=new Map(ord.map((id,i)=>[id,i])),plates=[],paths=[];
- ord.forEach((id,i)=>plates.push({id,x:0,y:i*pitch,w:W0,h:P.h}));
+function arcs(ord,edges,P,pw,g,wrapW){const pos=new Map(ord.map((id,i)=>[id,i])),far=e=>Math.abs(pos.get(e.a)-pos.get(e.b))>3,nx=new Map();
+ /* 隔了好幾個動作的長線先不畫，牌子上寫 +N，選到那個動作才畫 */
+ for(const e of edges)if(far(e))for(const k of[e.a,e.b])nx.set(k,(nx.get(k)||0)+1);
+ const bd=id=>nx.has(id)?'+'+nx.get(id):null,bw=id=>nx.has(id)?Math.ceil(tw(bd(id),14,700))+8:0;
+ const W0=Math.min(Math.max(...ord.map(id=>pw(id)+bw(id))),wrapW-92),chan=wrapW-W0,pitch=P.h+P.gap,plates=[],paths=[];
+ ord.forEach((id,i)=>plates.push({id,x:0,y:i*pitch,w:W0,h:P.h,badge:bd(id)}));
  ports(edges,'a','b',pos,P.h);
  let mx=0;const sorted=edges.slice().sort((x,y)=>Math.abs(pos.get(x.a)-pos.get(x.b))-Math.abs(pos.get(y.a)-pos.get(y.b)));
  for(const e of sorted){const ya=pos.get(e.a)*pitch+P.h/2+e.oa,yb=pos.get(e.b)*pitch+P.h/2+e.ob,b=Math.min(chan-8,18+Math.abs(ya-yb)*.3),c=b/.75;mx=Math.max(mx,b);
-  paths.push({d:`M${W0} ${f1(ya)}C${f1(W0+c)} ${f1(ya)} ${f1(W0+c)} ${f1(yb)} ${W0} ${f1(yb)}`,a:e.a,b:e.b,...lineStyle(g,e),title:edgeTitle(g,e)})}
+  paths.push({d:`M${W0} ${f1(ya)}C${f1(W0+c)} ${f1(ya)} ${f1(W0+c)} ${f1(yb)} ${W0} ${f1(yb)}`,a:e.a,b:e.b,...(far(e)?{cls:'far'}:{}),...lineStyle(g,e),title:edgeTitle(g,e)})}
  return{w:W0+mx+4,h:ord.length*pitch-P.gap,plates,paths,hubs:[]}}
-function layRings(g,P,pw,wrapW){const seq=id=>g.info(id).seq,cl=[];
- if(g.mode==='hub')for(const hb of g.hubs){const ids=[...hb.members].sort((x,y)=>seq(x)-seq(y)),box={...hb,...hubBox(hb,P.mob)};cl.push(P.mob?vine(ids,box,P,pw,g,wrapW):sun(ids,box,[],P,pw,g))}
- else for(const c of g.comps){const ord=arrange(c.ids,c.edges,seq);cl.push(P.mob?arcs(ord,c.edges,P,pw,g,wrapW):sun(ord,null,c.edges,P,pw,g))}
+function layRings(g,P,pw,view){const seq=id=>g.info(id).seq,cl=[],wrapW=view.wrapW,lim={maxH:view.sh/ZMIN-2*view.PAD-(view.extraH||0),maxW:view.sw/ZMIN-2*view.PAD};
+ if(g.mode==='hub')for(const hb of g.hubs){const ids=[...hb.members].sort((x,y)=>seq(x)-seq(y)),box={...hb,...hubBox(hb,P.mob)};cl.push(P.mob?vine(ids,box,P,pw,g,wrapW):sun(ids,box,[],P,pw,g,lim))}
+ else for(const c of g.comps){const ord=arrange(c.ids,c.edges,seq);cl.push(P.mob?arcs(ord,c.edges,P,pw,g,wrapW):sun(ord,null,c.edges,P,pw,g,lim))}
  const GX=P.mob?0:44,GY=P.mob?26:36,rows=[[]];let x=0;
  for(const c of cl){if(x>0&&x+c.w>wrapW){rows.push([]);x=0}rows[rows.length-1].push(c);x+=c.w+GX}
- const W=Math.max(0,...rows.map(r=>r.reduce((s,c)=>s+c.w,0)+GX*(r.length-1)));let y=0;const out={W,H:0,plates:[],paths:[],hubs:[],marks:[],deco:'',bad:0};
+ const W=Math.max(0,...rows.map(r=>r.reduce((s,c)=>s+c.w,0)+GX*(r.length-1)));let y=0;const out={W,H:0,plates:[],hubs:[],marks:[],deco:''};
  for(const r of rows){if(!r.length)continue;const rw=r.reduce((s,c)=>s+c.w,0)+GX*(r.length-1),rh=Math.max(...r.map(c=>c.h));let cx=P.mob?0:(W-rw)/2;
-  for(const c of r){const oy=y+(rh-c.h)/2;shift(c,cx,oy);out.plates.push(...c.plates);out.paths.push(...c.paths);out.hubs.push(...c.hubs);out.bad+=c.bad||0;cx+=c.w+GX}y+=rh+GY}
- out.H=Math.max(0,y-GY);return out}
-function shift(c,dx,dy){for(const p of c.plates){p.x+=dx;p.y+=dy}for(const hb of c.hubs){hb.x+=dx;hb.y+=dy}for(const p of c.paths)p.tr=`translate(${f1(dx)} ${f1(dy)})`}
+  for(const c of r){const oy=y+(rh-c.h)/2;shift(c,cx,oy);out.plates.push(...c.plates);out.hubs.push(...c.hubs);cx+=c.w+GX}y+=rh+GY}
+ out.H=Math.max(0,y-GY);out.wire=()=>cl.flatMap(c=>c.wire?c.wire():c.paths);return out}
+function shift(c,dx,dy){for(const p of c.plates){p.x+=dx;p.y+=dy;if(p.ax!=null){p.ax+=dx;p.ay+=dy;p.ex+=dx}}for(const hb of c.hubs){hb.x+=dx;hb.y+=dy}if(c.cx!=null)c.cx+=dx;if(c.paths)for(const p of c.paths)p.tr=`translate(${f1(dx)} ${f1(dy)})`}
+/* 一屏放不完的時候，壓在下緣的牌子連同它下面的全部往下推，第一屏不會有露一半的牌子 */
+function breakY(items,yF){let Lb=Infinity;for(const b of items)if(b.y+b.h>yF-8)Lb=Math.min(Lb,b.y);if(Lb===Infinity||Lb>=yF+12)return 0;const D=yF+12-Lb;for(const b of items)if(b.y>=Lb-.01){b.y+=D;if(b.ay!=null)b.ay+=D}return D}
 
 function layout(){
  const mob=isMob(),P=mob?{mob,h:44,fs:15,gap:6,pl:21,pr:13}:{mob,h:32,fs:14,gap:6,pl:18,pr:10};
  const pw=id=>Math.ceil(tw(G.info(id).label,P.fs,500))+(M.has(id)?P.pl:13)+P.pr+1;
- const sw=$('scroll').clientWidth,PAD=mob?12:26,wrapW=Math.max(300,sw-PAD*2-(mob?0:8));
- let L=G.mode==='layer'?layLayer(G,P,pw,wrapW):layRings(G,P,pw,wrapW);
- /* 範圍裡沒有這種關係的動作，排在下面 */
- if(G.singles.length){let y=L.H?L.H+(mob?26:34):0;const fw=Math.max(L.W,Math.min(wrapW,mob?wrapW:980));
+ const sc=$('scroll'),sw=sc.clientWidth,sh=sc.clientHeight,PAD=mob?12:20,wrapW=Math.max(300,sw-PAD*2-(mob?0:8));
+ /* 範圍裡沒有這種關係的動作，排在下面；先算它要多高 */
+ const sRows=fw=>{const rows=[[]];let x=0;for(const id of G.singles){const w=Math.min(pw(id),fw);if(x>0&&x+w>fw){rows.push([]);x=0}rows[rows.length-1].push({id,x,w});x+=w+8}return rows};
+ const sGap=mob?26:34,sW0=mob?wrapW:Math.min(wrapW,980),sH=G.singles.length?sGap+28+sRows(sW0).length*(P.h+8)-8:0;
+ const view={sw,sh,PAD,wrapW,extraH:sH};
+ const L=G.mode==='layer'?layLayer(G,P,pw,view):layRings(G,P,pw,view);
+ const visW=L.base==null?sw/ZMIN-PAD*2:sw/L.base-PAD*2,fw=G.singles.length?(L.W<=visW+1?Math.max(L.W,sW0):sW0):L.W,rows=G.singles.length?sRows(fw):[],tot=(L.H?L.H+sGap:0)+(rows.length?28+rows.length*(P.h+8)-8:0);
+ const TW=Math.max(L.W,fw)+PAD*2,TH=(rows.length?tot:L.H)+PAD*2;
+ if(mob)L.base=1;
+ else if(L.base==null){const a=sw/TW,b=Math.min(a,sh/TH);L.base=b>=1?Math.min(1.3,b):b>=ZMIN?b:a>=ZMIN?Math.min(1,a):1}
+ const yF=!mob&&TH*L.base>sh+1?sh/L.base-PAD:Infinity;
+ if(yF<Infinity&&L.wire)L.H+=breakY([...L.plates,...L.hubs],yF);
+ if(L.wire)L.paths=L.wire();
+ if(rows.length){let y=L.H?L.H+sGap:0;if(y+28+P.h>yF-8&&y<yF+12)y=yF+12;
   L.marks.push({x:0,y,text:`沒有線的 ${G.singles.length} 個`,cls:'b'});y+=28;
-  let x=0;for(const id of G.singles){const w=Math.min(pw(id),fw);if(x>0&&x+w>fw){x=0;y+=P.h+8}L.plates.push({id,x,y,w,h:P.h,single:true});x+=w+8}
-  L.H=y+P.h;L.W=Math.max(L.W,fw)}
+  for(const r of rows){if(y+P.h>yF-8&&y<yF+12)y=yF+12;for(const s of r)L.plates.push({id:s.id,x:s.x,y,w:s.w,h:P.h,single:true});y+=P.h+8}
+  L.H=y-8;L.W=Math.max(L.W,fw)}
  L.PAD=PAD;L.W=Math.ceil(L.W+PAD*2);L.H=Math.ceil(L.H+PAD*2);return L}
 
 /* ───────── 畫到畫面上 ───────── */
@@ -677,34 +743,35 @@ function spine(m,H){const nm=m.mainR.length||1,na=m.assistR.length,av=H-6-(nm+na
  return h('span',{class:'sp'},m.mainR.map((r,k)=>h('i',{style:{'--c':RC[r],height:hm+(k?0:ex)+'px'}})),m.assistR.map(r=>h('i',{class:'a',style:{'--c':RC[r],height:ha+'px'}})))}
 function paintNote(msg,bad){const n=$('note');n.hidden=!msg;n.className=bad?'bad':'';n.replaceChildren(msg?h('p',{},msg):'');if(msg){$('canvas').replaceChildren();$('lg').replaceChildren();EDGES=[];PLATES=[];CUR=null;$('sizer').style.width=$('sizer').style.height='0'}}
 function redraw(reset){
- $('cnt').textContent=counts();
+ counts();
  if(!G)return;
  if(G.none){paintNote(G.none,false);if(G.table&&S.tab!=='table')setDrawer('table');return}
  paintNote('');
  const sc=$('scroll'),keep=!reset&&CUR?[(sc.scrollLeft+sc.clientWidth/2)/Z,(sc.scrollTop+sc.clientHeight/2)/Z]:null;
  const L=CUR=layout(),cv=$('canvas'),PAD=L.PAD;cv.replaceChildren();cv.style.width=L.W+'px';cv.style.height=L.H+'px';
- const svg=sv('svg',{class:'wires',width:L.W,height:L.H}),root=sv('g',{transform:`translate(${PAD} ${PAD})`});svg.append(root);
+ const svg=sv('svg',{class:'wires'+(G.mode==='chord'?' soft':''),width:L.W,height:L.H}),root=sv('g',{transform:`translate(${PAD} ${PAD})`});svg.append(root);
  if(L.deco)root.append(sv('path',{class:'tread',d:L.deco}));
  EDGES=[];
  for(const p of L.paths){const ge=sv('g',{class:'e'+(p.cls?' '+p.cls:''),transform:p.tr,'data-a':p.a||null,'data-b':p.b||null});if(p.color)ge.style.color=p.color;
-  ge.append(sv('path',{class:'ln',d:p.d,'stroke-width':p.w,'stroke-dasharray':p.dash}));for(const hd of p.heads||[])ge.append(sv('path',{class:'ah',d:hd}));
+  ge.style.setProperty('--w',p.w);ge.append(sv('path',{class:'ln',d:p.d,'stroke-dasharray':p.dash}));for(const hd of p.heads||[])ge.append(sv('path',{class:'ah',d:hd}));
   if(p.title){const hit=sv('path',{class:'hit',d:p.d});hit.append(sv('title',{},p.title));ge.append(hit)}
-  root.append(ge);EDGES.push({g:ge,a:p.a,b:p.b,spoke:!!p.cls})}
+  root.append(ge);EDGES.push({g:ge,a:p.a,b:p.b,spoke:p.cls==='spoke'})}
  cv.append(svg);
  for(const m of L.marks)cv.append(h('div',{class:'mk '+(m.cls||''),style:{left:m.x+PAD+'px',top:m.y+PAD+'px'}},m.text));
  for(const hb of L.hubs){const click=hb.kind==='region'&&CODE[hb.id]&&S.rel!=='sql'?()=>setPart(CODE[hb.id]):hb.kind==='muscle'&&S.rel==='muscle'?()=>{S.mus=S.mus===hb.id?'':hb.id;run(true)}:null;
   cv.append(h(click?'button':'div',{class:'hub'+(hb.round?'':' m'),style:{left:hb.x+PAD+'px',top:hb.y+PAD+'px',width:hb.w+'px',height:hb.h+'px','--c':hb.color},onclick:click},hb.lines.map(s=>h('span',{},s)),h('small',{},hb.n)))}
  PLATES=[];
- for(const p of L.plates){const m=M.get(p.id),el=h(m?'button':'div',{class:'pl'+(m?'':' x')+(p.mir?' mir':''),'data-id':p.id,style:{left:f1(p.x+PAD)+'px',top:f1(p.y+PAD)+'px',width:f1(p.w)+'px',height:p.h+'px'}},m&&spine(m,p.h),h('span',{class:'nm'},G.info(p.id).label));
+ for(const p of L.plates){const m=M.get(p.id),el=h(m?'button':'div',{class:'pl'+(m?'':' x')+(p.mir?' mir':'')+(p.two?' two':''),'data-id':p.id,style:{left:f1(p.x+PAD)+'px',top:f1(p.y+PAD)+'px',width:f1(p.w)+'px',height:p.h+'px'}},m&&spine(m,p.h),h('span',{class:'nm'},p.two?[p.two[0],h('br'),p.two[1]]:G.info(p.id).label),p.badge&&h('span',{class:'bd'},p.badge));
   cv.append(el);PLATES.push({el,id:p.id,p})}
  /* 圖例：只有線或色塊的樣子加名稱 */
  const lg=$('lg');lg.replaceChildren(h('span',{class:'n'},`${G.nMoves} 個動作`));
  for(const[w,t,dash]of legend(G)){const s=sv('svg',{width:26,height:8,viewBox:'0 0 26 8'});s.append(sv('path',{d:'M1 4H25',stroke:'#b59a78','stroke-width':w,'stroke-dasharray':dash,'stroke-linecap':'round'}));lg.append(h('span',{},s,t))}
  lg.append(h('span',{},h('i'),'主要練到'),h('span',{},h('i',{class:'a'}),'也會用到'));
+ $('stage').style.setProperty('--foot',(isMob()?Math.max(50,lg.offsetHeight):50)+'px');
  fit();if(keep)sc.scrollTo(keep[0]*Z-sc.clientWidth/2,keep[1]*Z-sc.clientHeight/2);else sc.scrollTo(0,0);
- light();if(reset&&S.move)reveal(S.move)}
+ light();fades();if(reset&&S.move)reveal(S.move)}
 function fit(){const L=CUR;if(!L)return;const sc=$('scroll'),sw=sc.clientWidth,sh=sc.clientHeight,mob=isMob();
- const fw=sw/L.W,fa=Math.min(fw,sh/L.H);BASE=mob?1:fa>=1?Math.min(1.3,fa):fa>=ZMIN?fa:fw<1&&fw>=ZMIN?fw:1;Z=clamp(BASE*ZU,ZMIN,ZMAX);
+ BASE=L.base||1;Z=clamp(BASE*ZU,ZMIN,ZMAX);
  const w=L.W*Z,hh=L.H*Z,extra=mob&&S.move?innerHeight*.56:0,sz=$('sizer'),cv=$('canvas');
  sz.style.width=Math.max(sw,Math.ceil(w))+'px';sz.style.height=Math.max(sh,Math.ceil(hh+extra))+'px';
  cv.style.transform=`scale(${Z})`;cv.style.left=(mob?0:Math.max(0,(sw-w)/2))+'px';cv.style.top=(hh<sh&&!mob&&G.mode!=='layer'?(sh-hh)/2:0)+'px'}
@@ -728,7 +795,10 @@ function stageEvents(){const sc=$('scroll'),cv=$('canvas');let drag=null,moved=f
  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;sc.classList.add('drag');sc.scrollLeft=drag.l-dx;sc.scrollTop=drag.t-dy});
  addEventListener('pointerup',()=>{if(drag){drag=null;sc.classList.remove('drag');setTimeout(()=>moved=false,0)}});
  sc.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1)}},{passive:false});
- let tm=0,lw=0,lh=0;new ResizeObserver(()=>{const w=sc.clientWidth,hh=sc.clientHeight;if(w===lw&&hh===lh)return;const wc=w!==lw;lw=w;lh=hh;clearTimeout(tm);tm=setTimeout(()=>{if(!G||!G.mode)return;if(wc)redraw(false);else fit();if(S.move)reveal(S.move)},60)}).observe(sc)}
+ let tm=0,lw=0,lh=0;new ResizeObserver(()=>{const w=sc.clientWidth,hh=sc.clientHeight;if(w===lw&&hh===lh)return;const wc=w!==lw;lw=w;lh=hh;clearTimeout(tm);tm=setTimeout(()=>{if(!G||!G.mode)return;if(wc||!isMob()){redraw(false);sc.scrollTo(0,0)}else fit();fades();if(S.move)reveal(S.move)},60)}).observe(sc);
+ sc.addEventListener('scroll',fades,{passive:true})}
+/* 還捲得動的那一邊淡出去 */
+function fades(){const sc=$('scroll'),st=sc.style,on=v=>v?'22px':'0px';st.setProperty('--ft',on(sc.scrollTop>2));st.setProperty('--fb',on(sc.scrollTop+sc.clientHeight<sc.scrollHeight-2));st.setProperty('--fl',on(sc.scrollLeft>2));st.setProperty('--fr',on(sc.scrollLeft+sc.clientWidth<sc.scrollWidth-2))}
 
 /* ───────── 找動作 ───────── */
 function finder(){const inp=$('find'),ul=$('hits');let list=[],cur=0;
@@ -744,14 +814,21 @@ function finder(){const inp=$('find'),ul=$('hits');let list=[],cur=0;
   else if(e.key==='Enter'){e.preventDefault();if(list[cur])pick(list[cur])}else if(e.key==='Escape'){e.stopPropagation();close()}})}
 
 /* ───────── 數字表 ───────── */
-function renderTable(){const box=$('ttab');$('cnt').textContent=counts();if(S.tab!=='table')return;
+function renderTable(){const box=$('ttab');counts();if(S.tab!=='table')return;
  if(!RES||!RES.cols.length){box.replaceChildren(h('p',{class:'sub',style:{padding:'0 14px'}},RES?'沒有結果。':'這段 SQL 沒有跑出結果。'));return}
  const{cols,rows}=RES,num=cols.map((_,i)=>rows.length>0&&rows.slice(0,50).every(r=>r[i]==null||typeof r[i]==='number'));
- box.replaceChildren(h('table',{},h('thead',{},h('tr',{},cols.map(c=>h('th',{scope:'col'},c)))),h('tbody',{},rows.slice(0,500).map(r=>h('tr',{},r.map((v,i)=>{
-  if(v==null)return h('td',{},h('i',{},'NULL'));const s=v instanceof Uint8Array?'（二進位）':String(v);
-  if(typeof v==='string'&&M.has(v))return h('td',{title:M.get(v).zh},h('button',{onclick:()=>select(v,{reveal:true})},s));
-  if(typeof v==='string'&&httpsOnly(v))return h('td',{},h('a',{href:v,target:'_blank',rel:'noopener'},s));
-  return h('td',{class:num[i]?'num':null,title:s.length>40?s:null},s)}))))));box.scrollTop=0}
+ /* 代號換成中文顯示（滑過去看得到原來的代號），表頭留原來的欄名 */
+ const dict=cols.map(c=>({why:WHY,basis:BASIS,measure:ZH.measure,stat:ZH.stat,phase:ZH.phase,design:ZH.design,audit:ZH.audit,kind:ZH.kind,roles_basis:ZH.rb,role:ZH.role})[c.toLowerCase()]);
+ const cell=(v,i)=>{if(v==null)return h('td',{},h('i',{},'NULL'));const s=v instanceof Uint8Array?'（二進位）':String(v);
+  if(typeof v==='string'){
+   if(M.has(v))return h('td',{title:v},h('button',{onclick:()=>select(v,{reveal:true})},M.get(v).zh));
+   if(U.has(v))return h('td',{title:v},U.get(v).zh);
+   if(dict[i]&&dict[i][v])return h('td',{title:v},dict[i][v]);
+   if(ST.has(v))return h('td',{title:v},cite(v));
+   if(httpsOnly(v))return h('td',{},h('a',{href:v,target:'_blank',rel:'noopener'},s));
+   if(v.includes(',')){const ks=v.split(',');if(ks.every(k=>U.has(k)||M.has(k)))return h('td',{title:v},h('span',{class:'c'},ks.map(k=>(U.get(k)||M.get(k)).zh).join('、')))}}
+  return h('td',{class:num[i]?'num':null,title:s.length>40?s:null},h('span',{class:'c'},s))};
+ box.replaceChildren(h('table',{},h('thead',{},h('tr',{},cols.map(c=>h('th',{scope:'col'},c)))),h('tbody',{},rows.slice(0,500).map(r=>h('tr',{},r.map(cell))))));box.scrollTop=0}
 
 /* ───────── 點一個動作：資料庫裡它的全部 ───────── */
 function shortAuthors(a){if(a.length<=26)return a;const c=a.split(/[,，、]/)[0].trim();return(c.length>26?c.slice(0,24)+'…':c)+' 等'}
@@ -783,7 +860,7 @@ function cmpRow(c,me){const box=h('div',{class:'ev','data-cmp':c.id}),more=h('dl
  const vs=h('div',{class:'vs'},c.rel==='='?'和':'比',mp(other),c.rel==='='?'沒有差別':c.hi===me?'多':'少',c.measure!=='emg'&&h('span',{class:'how'},ZH.measure[c.measure]));
  const btn=h('button',{class:'evh','aria-expanded':'false'},h('span',{class:'says'},c.says),icon('chev'));
  toggleRow(box,btn,more,()=>[quoteBox(c.quote,null,null),details([['條件',c.cond],['位置',c.place],['原文的肌肉名',c.part],['疑問',c.doubt,'warn'],['核對',ZH.audit[c.audit]],['研究',studyLine(c.study)]])]);
- box.append(h('div',{style:{gridColumn:'1'}},vs,btn),h('div',{class:'src'},cite(c.study)),more);return box}
+ box.append(vs,btn,h('div',{class:'src'},cite(c.study)),more);return box}
 function group(title,rows,make,show,key){const body=h('div',{}),rest=rows.slice(show);rows.slice(0,show).forEach(r=>body.append(make(r)));
  const out=[h('h4',{id:key,tabindex:-1},title,h('small',{},rows.length+' 筆')),body];
  if(rest.length){const b=h('button',{class:'tx','aria-expanded':'false','data-more':key},`其餘 ${rest.length} 筆`,icon('chev'));let open=false,made=null;
