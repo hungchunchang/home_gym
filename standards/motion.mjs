@@ -4,8 +4,9 @@
 import { MID } from './model.mjs';
 import { VARIANTS } from './variants.mjs';
 import { POSES, go, leanFor } from './poses.mjs';
+import { LIBRARY, LIB_MOVES } from './library.mjs';
 
-const ALL = { ...POSES, ...VARIANTS };
+const ALL = { ...POSES, ...VARIANTS, ...LIBRARY };
 const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
 const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /* 兩段連起來從 a 到 b，中間那個關節在哪裡；s 選彎向哪一邊（跟 poses.mjs 的一樣） */
@@ -187,6 +188,8 @@ export const MOTION = {
     const e = ALL['single-leg-squat'](b), s = bent(b, 3, 178, 2), knee2 = go(s.hip, b.thigh, 150), p = tween({ ...s, knee2, ankle2: go(knee2, b.shank, 158), toe2: go(go(knee2, b.shank, 158), 13, 70), ...reach(b, s.shoulder, 150, 146) }, e, t);
     return { ...e, ...p };
   },
+  /* 動作庫另外畫的（library.mjs） */
+  ...LIB_MOVES,
 };
 /* 左右換邊（輪流的動作） */
 const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
