@@ -2902,5 +2902,7 @@
  "肌肉名稱": "Muscle names",
  "俗名在前": "Everyday name first",
  "正確名稱在前": "Anatomical name first",
- "也會用到": "Also works"
+ "也會用到": "Also works",
+ "這一段錄影沒有存完整，放不出來": "This recording wasn't saved in full and can't be played",
+ "第 {n} 組的錄影沒有存下來": "The recording of set {n} wasn't saved"
 }
