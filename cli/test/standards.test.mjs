@@ -106,3 +106,16 @@ test('簡單一點、難一點（ladder.json）：沒有出處的不能寫成研
     for (const [x, y, l] of [['ankle', 'knee', b.shank], ['knee', 'hip', b.thigh], ['hip', 'shoulder', b.trunk], ['shoulder', 'elbow', b.upper], ['elbow', 'hand', b.fore]]) assert.ok(Math.abs(far(x, y) - l) < 1, `${id} ${x}–${y} ${far(x, y)}`);
   }
 });
+
+test('動作庫用哪個示範（catalog.json）：代號都在動作庫裡、只寫一次、姿勢和手裡拿的都有、每一格畫得出來', async () => {
+  const { frames } = await import('../../standards/motion.mjs'), { figure, HOLDS } = await import('../../person/draw.mjs');
+  globalThis.window = {}; await import('../../圖示/動作庫.js');
+  const ids = new Set(window.EX_CATALOG.items.map(x => x.id)), { catalog, ladder } = load(), taken = new Set(Object.values(ladder.moves).filter(m => m.cat && m.pose).map(m => m.cat)), seen = new Set();
+  assert.ok(Object.keys(catalog).length > 100);
+  for (const [id, v] of Object.entries(catalog)) {
+    assert.ok(ids.has(id), `動作庫沒有 ${id}`); assert.ok(!v.includes('|'), `${id} 寫了兩次：${v}`); assert.ok(!taken.has(id), `${id} 在 ladder.json 已經有示範`);
+    const [pose, hold = ''] = v.split(':'); assert.ok({ ...POSES, ...VARIANTS }[pose], `${id}：沒有 ${pose} 這個姿勢`); assert.ok(!hold || HOLDS.includes(hold), `${id}：手裡拿的 ${hold} 不認得`);
+    if (seen.has(v)) continue; seen.add(v);
+    for (const p of frames(pose, GENERAL, 12)) { const f = figure(pose, p, GENERAL, 'f', { hold }); assert.ok(!/NaN|undefined|Infinity/.test(f.s) && f.box.every(Number.isFinite), `${v} 畫不出來`); }
+  }
+});

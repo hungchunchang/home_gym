@@ -170,16 +170,21 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
   const dy = L[0][0][1] - shY, arms = L.map(q => q.map((a, i) => [i ? a[0] : Math.sign(a[0]) * (s2 - 1), a[1] - dy - (i ? 0 : 1)])), legs = G.map(q => q.map((a, i) => [a[0], i === 2 ? 0 : a[1] - dy]));
   return { s: put(dy, front(b, who, { ...o, arms, legs })) + (id === 'lateral-raise' ? L.map(q => dumbUp([q[2][0], q[2][1] - 1], .72)).join('') : ''), box: [-side, -4, side, top], j: jointsOf(arms, legs, down(dy)) };
 }
-export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   // hold：'goblet' 抱著啞鈴、'none' 徒手（標準是同一個，手裡的東西不一樣）
+/* 同一個動作、手裡的東西不一樣（standards/catalog.json 的冒號後面）：p 槓鈴、P 大槓片、d 啞鈴、k 壺鈴、n 空手、cl 前面低滑輪的繩索（或踩在腳下的彈力帶）、ch 前面高滑輪、cb 後面低滑輪 */
+export const HOLDS = ['p', 'P', 'd', 'k', 'n', 'cl', 'ch', 'cb'];
+const pulleyOf = (p, b, k) => k === 'ch' ? [p.ankle[0] + 58, b.shank + b.thigh + b.trunk + 42] : [p.ankle[0] + (k === 'cb' ? -62 : 78), 5];
+export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   // hold：'goblet' 抱著啞鈴、'none' 徒手（標準是同一個，手裡的東西不一樣）；其他的見 HOLDS
   if (p.front || p.free) return facing(id, p, b, who, m);
   const goblet = hold === 'goblet';
   if (hold === 'none' && p.bar) { const hand = [p.shoulder[0] + (b.upper + b.fore) * .92, p.shoulder[1] + 3]; p = { ...p, bar: null, hand, elbow: bend(p.shoulder, hand, b.upper, b.fore, -1) }; }
   if (goblet) { const hand = [p.shoulder[0] + 21, p.shoulder[1] - 13]; p = { ...p, bar: null, hand, elbow: bend(p.shoulder, hand, b.upper, b.fore, -1) }; }
-  const r = side(p, b, who, { m, wear: TANK }), k = goblet ? 'g' : HOLD[id];
+  const own = HOLDS.includes(hold) ? hold : '', cable = own[0] === 'c' ? pulleyOf(p, b, own) : null;
+  if (own && p.plate) p = { ...p, plate: null };   // 地上的大槓片換成手裡拿的
+  const r = side(p, b, who, { m, wear: TANK }), k = goblet ? 'g' : own ? (cable ? 'c' : own) : HOLD[id], hand = r.p.hand, grip = own ? hand || p.bar : p.bar;
   let back = '';
   if (id === 'leg-press') { const S = p.shoulder, H = p.hip, l = len(sub(S, H)), d = unit(sub(S, H)), n0 = [d[1], -d[0]], n = n0[1] < 0 ? n0 : [-n0[0], -n0[1]]; back = ln(at(H, d, 0, n, 13), at(S, d, l * .5, n, 13), 8, WOOD); }
-  const held = k === 'g' ? dumbUp([p.hand[0] + 2, p.hand[1] + 1], .82) : !p.bar ? '' : k === 'p' ? plate(p.bar, 13) : k === 'P' ? plate(p.bar, 20) : k === 'k' ? kettle(p.hand) : k === 'd' ? dumb(p.hand) : circ(p.bar, 4.2, INK);
-  const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]],
+  const held = k === 'g' ? dumbUp([p.hand[0] + 2, p.hand[1] + 1], .82) : !grip || k === 'n' ? '' : k === 'c' ? ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324') + circ(grip, 3.4, INK) : k === 'p' ? plate(grip, 13) : k === 'P' ? plate(grip, 20) : k === 'k' ? kettle(hand) : k === 'd' ? dumb(hand) : circ(grip, 4.2, INK);
+  const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]], cable, (k === 'd' || k === 'k') && hand && [hand[0] + 6, hand[1] - 24], (k === 'p' || k === 'P') && grip && [grip[0], grip[1] + (k === 'P' ? 14 : 7)],
     ...(p.boxes || []).flatMap(x => [[x[0], x[1]], [x[2], x[3]]]), p.bench && [p.bench[0], 0], ...(p.ropes || []).flat(), ...(p.limbs || []).flatMap(l => l.pts)];
   return { s: back + things(p) + r.far + r.near + r.neck + r.torso + r.head + (k ? held + r.arm : r.arm + held), box: boxOf(q), j: r.p };
 }

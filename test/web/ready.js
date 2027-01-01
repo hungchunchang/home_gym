@@ -62,6 +62,15 @@ const HELP = () => {
   });
   check('D12 the 8 library moves with a drawn demonstration move before the set and keep their photos; a common move without photos borrows the closest library photos on its own page only',
     r.n === 8 && !r.bad.length && r.near === 2 && r.thumb === 0 && r.own === 0 && r.plain === 0 && r.img === true, r);
+  /* 動作庫裡只有照片的動作（standards/catalog.json）：跟畫好的示範同一個動作的，開始前也是會動的人，手裡拿的照那一筆的器材 */
+  r = await ev(async () => {
+    const mk = c => ({ id: 'x_' + c.id, name: catName(c), cues: [], catalogId: c.id }), all = CAT.items.filter(c => STD.CATALOG[c.id]), bad = all.filter(c => { const d = demoOf(mk(c)); return !d || !STD.frames(d.id, STD.GENERAL, 12).length || !illusSrcs(mk(c)).length; }).map(c => c.id);
+    const curl = CAT.byId.get('Barbell_Curl'), named = { id: 'x_n', name: curl.zh, cues: [] }, cable = mk(CAT.byId.get('Standing_Biceps_Cable_Curl'));
+    const el = PoseMove(demoOf(cable), cable).el; document.body.append(el); const rope = el.querySelectorAll('svg line').length; el.remove();
+    return { n: all.length, total: CAT.items.filter(c => demoOf(mk(c))).length, bad, hold: [holdOf(mk(curl)), holdOf(named), holdOf(cable), holdOf({ id: 'z', name: '深蹲' })], pose: [demoOf(named).id, demoOf(cable).id], std: !!stdOf(mk(curl)), rope };
+  });
+  check('D13 library moves that are the same movement as a drawn demonstration move before the set too, holding what that entry uses (barbell, cable); no angle standard is claimed for them',
+    r.n > 100 && r.total >= r.n && !r.bad.length && eq(r.hold, ['p', 'p', 'cl', '']) && eq(r.pose, ['biceps-curl', 'biceps-curl']) && r.rope >= 1, r);
   check('E no page errors', !p.errs.length, p.errs);
   console.log(`\n${pass} passed, ${fail} failed`); await p.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
