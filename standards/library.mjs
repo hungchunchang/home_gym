@@ -234,7 +234,7 @@ export const LIB_MOVES = {
     const ankle = [-b.shank, 4], knee = [0, 4], hip = go(knee, b.thigh, mix(0, -70, t)), shoulder = go(hip, b.trunk, mix(84, 99, t)), hx = go([0, 4 + b.thigh], b.trunk, 84)[0], hand = [mix(hx, hx + 26, t), 2];
     return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, 1), foot: [ankle[0] - 10, 2] };
   },
-  'toe-touch'(b, t) { const j = stand(b, mix(0, -5, t), 178, mix(0, 120, t)); return { ...j, ...arm(b, j.shoulder, 180, 180) }; },
+  'toe-touch'(b, t) { const j = stand(b, mix(0, -5, t), 178, mix(0, 112, t)); return { ...j, ...arm(b, j.shoulder, 180, 180) }; },
   'knees-to-chest'(b, t) {   // 仰躺，兩手抱著膝蓋後面，把膝蓋拉向胸口
     const j = supine(b), knee = go(j.hip, b.thigh, mix(38, -40, t)), ankle = go(knee, b.shank, mix(150, 96, t)), hand = mixP([b.upper + b.fore - 3, 3], add(knee, 3, -5), ease(t, 0, .5));
     return { ...j, knee, ankle, foot: go(ankle, 11, mix(80, 10, t)), ...reach(b, j.shoulder, hand, 1) };
