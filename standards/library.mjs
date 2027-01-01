@@ -83,6 +83,7 @@ const standY = b => b.thigh + b.shank - .03 + b.trunk;   // 兩腳站 8 公分�
 const armsTo = (b, shY, from, to, t) => [-1, 1].map(d => { const A = from(d), Z = to(d); return { pts: [mixP(A[0], Z[0], t), mixP(A[1], Z[1], t)] }; });
 const withLines = (p, f) => ({ ...p, ...f(p.hands, p) });
 
+const overTop = (b, s, from, top, q) => { const A = reach(b, s, from), Z = reach(b, s, top); return { elbow: mixP(A.elbow, Z.elbow, q), hand: mixP(A.hand, Z.hand, q) }; };
 /* ---------- 動作 ---------- */
 export const LIB_MOVES = {
   /* 彎舉 */
@@ -501,6 +502,30 @@ export const LIB_MOVES = {
     const air = airOf(t, .25, .75), j = shift(squatTo(b, 1 - .7 * air, 34, 70, 10), 0, 15 * air), s = j.shoulder;
     return { ...j, elbow: add(s, -2, 7), hand: add(s, -4, 15) };
   }, { loop: true }),
+
+  /* ---------- 第九批：舉重 ---------- */
+  /* 手從身體前面翻到頭上：手肘跟著慢慢轉過去，不要突然跳到另一邊 */
+  snatch(b, t) {   // 抓舉：從地上一口氣拉到頭上，手臂伸直
+    const j = stand(b, mix(26, 2, t), mix(96, 176, t), mix(62, 2, t)), s = j.shoulder, low = arm(b, s, 180, 178).hand, top = [s[0] + 1, s[1] + (b.upper + b.fore) * .97];
+    return { ...j, ...overTop(b, s, mixP(low, add(s, 6, -12), ease(t, .25, .65)), top, ease(t, .6, 1)) };
+  },
+  'hang-clean'(b, t) {   // 站著槓在大腿前面 → 屁股往後讓槓滑到膝蓋 → 伸直把槓拉到肩膀前面接住
+    const d = ease(t, 0, .35) - ease(t, .35, .75), j = stand(b, mix(2, 12, d), mix(176, 142, d), mix(2, 40, d)), s = j.shoulder, low = arm(b, s, 180, 178).hand;
+    return { ...j, ...reach(b, s, mixP(low, add(s, 13, -11), ease(t, .45, 1))) };
+  },
+  'hang-snatch'(b, t) {   // 站著槓在大腿前面 → 屁股往後讓槓滑到膝蓋 → 伸直一口氣拉到頭上
+    const d = ease(t, 0, .3) - ease(t, .3, .65), j = stand(b, mix(2, 12, d), mix(176, 142, d), mix(2, 40, d)), s = j.shoulder, low = arm(b, s, 180, 178).hand, top = [s[0] + 1, s[1] + (b.upper + b.fore) * .97];
+    return { ...j, ...overTop(b, s, mixP(low, add(s, 6, -12), ease(t, .38, .68)), top, ease(t, .62, 1)) };
+  },
+  jerk: Object.assign((b, t) => {   // 挺舉：槓在肩膀前面 → 膝蓋微彎借力往上頂 → 再蹲一點鑽到槓下面手伸直接住 → 站直 → 放回肩膀
+    const d = ease(t, 0, .14) - ease(t, .14, .26) + ease(t, .26, .38) - ease(t, .46, .6), p = ease(t, .22, .4) - ease(t, .76, .96), j = stand(b, mix(0, 13, d), mix(178, 140, d), 2), s = j.shoulder;
+    return { ...j, ...reach(b, s, mixP(add(s, 13, -11), [s[0] + 2, s[1] + (b.upper + b.fore) * .97], p)) };
+  }, { loop: true }),
+  'split-jerk'(b, t) {   // 分腿挺舉：槓在肩膀前面 → 往上頂的同時一腳往前、一腳往後分開，手伸直接住
+    const j = LIB_MOVES.lunge(b, .5 * ease(t, .2, 1)), s = j.shoulder;
+    return { ...j, ...reach(b, s, mixP(mixP(add(s, 13, -11), add(s, 19, 22), ease(t, .12, .5)), [s[0] + 2, s[1] + (b.upper + b.fore) * .97], ease(t, .45, .9))) };   // 槓從臉前面繞上去，不擋臉
+  },
+  'jerk-dip'(b, t) { const j = stand(b, mix(0, 11, t), mix(178, 146, t), 2), s = j.shoulder; return { ...j, ...reach(b, s, add(s, 13, -11)) }; },   // 槓在肩膀前面，上身挺直，膝蓋彎下去一點再站直
 };
-export const LIB_LOOSE = ['elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
+export const LIB_LOOSE = ['snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
 export const LIBRARY = Object.fromEntries(Object.entries(LIB_MOVES).map(([id, f]) => [id, b => f(b, 1)]));
