@@ -2878,5 +2878,7 @@
  "用飼料（{n} 份）": "Use food ({n} left)",
  "餵牠": "Feed",
  "分享到": "Share to",
- "影片已存到這台裝置，請在 {name} 選它上傳": "Video saved to this device. Pick it in {name} to upload"
+ "影片已存到這台裝置，請在 {name} 選它上傳": "Video saved to this device. Pick it in {name} to upload",
+ "這一段錄影沒有存完整，放不出來": "This recording wasn't saved in full and can't be played",
+ "第 {n} 組的錄影沒有存下來": "The recording of set {n} wasn't saved"
 }
