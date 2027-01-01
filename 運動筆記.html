@@ -14511,8 +14511,9 @@ async function wholeGet(w) {
       let got = 0;
       for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); got += value.length; if (total) { w.at = Math.min(1, got / total); for (const f of w.prog) f(w.at); } }
       if (total && got < total) throw new Error($t('連不上雲端'));
-      if (/^video\//.test(type) && vidCut(parts[0])) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
-      return new Blob(parts, { type: vidKind(parts[0]) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
+      const head = new Uint8Array(await new Blob(parts).slice(0, 12).arrayBuffer());   // 整個檔案最前面 12 個位元組（網路送來的第一塊可能比這個短，不能只看第一塊）
+      if (/^video\//.test(type) && vidCut(head)) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
+      return new Blob(parts, { type: vidKind(head) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
     } catch (e) { if (n >= 1 || (e.status >= 400 && e.status < 500)) throw e; }
     finally { clearTimeout(t); }
     await new Promise(r => setTimeout(r, 1000));
