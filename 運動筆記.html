@@ -19563,7 +19563,7 @@ function openExercisePicker(onPick, { inPlan = new Set(), title = null, like = n
     if (picked.size && !q) rows = [...picked.values()].concat(rows.filter(x => !picked.has(keyOf(x))));
     const MAX = 48;
     if (base && !q) {
-      const near = ps => (ps || []).some(x => parts.has(x)), NEAR = 12, free = e => e.id !== base.id && !inPlan.has(e.id);
+      const near = ps => (ps || []).some(x => parts.has(x)), NEAR = 15, free = e => e.id !== base.id && !inPlan.has(e.id);
       const mineName = mine.filter(e => free(e) && named([flat(e.name)])), mineNear = mine.filter(e => free(e) && !mineName.includes(e) && near(partsOf(e))), mineRest = mine.filter(e => free(e) && !mineName.includes(e) && !mineNear.includes(e));
       const score = new Map(cat.map(c => [c, (catKeys(c).some(k => baseKeys.some(b => k.includes(b))) ? 4 : 0) + (baseCat && c.cat === baseCat.cat ? 2 : 0) + (c.eq === baseEq ? 1 : 0)]));   // 名稱裡有原本那個動作的 4 分，同一種 2 分，器材一樣 1 分
       const hard = c => ({ intermediate: 1, expert: 2 }[c.lv] || 0) + (/\b(decline|elevated|handstand|plyo|jump|weighted|(one|single)[- ](arm|leg))/i.test(c.en) ? .5 : 0);   // 動作庫寫的難度；同一級裡，腳墊高、單手、跳的再往後
