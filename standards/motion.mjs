@@ -4,8 +4,9 @@
 import { MID } from './model.mjs';
 import { VARIANTS, onThigh, quad, crawl, crab, saw, pot, hindu, cat, frontStand, sit9090, archer, wiper, haloFig, passFig, jeff } from './variants.mjs';
 import { POSES, go, leanFor } from './poses.mjs';
+import { LIBRARY, LIB_MOVES } from './library.mjs';
 
-const ALL = { ...POSES, ...VARIANTS };
+const ALL = { ...POSES, ...VARIANTS, ...LIBRARY };
 const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
 const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /* 兩段連起來從 a 到 b，中間那個關節在哪裡；s 選彎向哪一邊（跟 poses.mjs 的一樣） */
@@ -51,7 +52,7 @@ const fore = (id, a, k = 1) => (b, t) => { const { elbow2, hand2, ...e } = POSES
 const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = ALL[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
 /* 躺在椅子上從側面看的臥推：標準的圖是從上面看握距，看不出槓怎麼走 */
 const bench = () => (b, t) => {
-  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [9, y + 13], t);
+  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [15, y + 13], t);   // 槓放到胸口，不是脖子
   return { ankle, knee: knee2Of(b, hip, ankle), hip, shoulder, hand, elbow: elbowOf(b, shoulder, hand, -1), bar: hand, boxes: [[-26, 0, hip[0] + 9, y - 8]], marks: [] };
 };
 const hang2 = id => (b, t) => ({ ...POSES[id](b), up: t });
@@ -261,6 +262,8 @@ export const MOTION = {
     const e = ALL['single-leg-squat'](b), s = bent(b, 3, 178, 2), knee2 = go(s.hip, b.thigh, 150), p = tween({ ...s, knee2, ankle2: go(knee2, b.shank, 158), toe2: go(go(knee2, b.shank, 158), 13, 70), ...reach(b, s.shoulder, 150, 146) }, e, t);
     return { ...e, ...p };
   },
+  /* 動作庫另外畫的（library.mjs） */
+  ...LIB_MOVES,
 };
 /* 左右換邊（輪流的動作） */
 const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];

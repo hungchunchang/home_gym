@@ -12,8 +12,10 @@ export const READ = { full: '全文', abstract: '只讀摘要', secondary: '只�
 /* 不是期刊論文的出處要標是哪一種（kind）；讀的是預印本、研討會論文，同一個研究後來有期刊版的，期刊版的 DOI 寫在 pub */
 export const KIND = { preprint: '預印本', conference: '研討會論文', thesis: '碩士論文', guide: '手冊', book: '書' };
 
+/* catalog.json：動作庫（圖示/動作庫.js）裡跟已經畫好的示範是同一個動作的。寫成「姿勢」或「姿勢:手裡拿的」→ 動作庫的代號；這裡攤平成 代號 → 姿勢:手裡拿的 */
+export const catalogOf = raw => { const o = {}; for (const [v, ids] of Object.entries(raw)) for (const id of ids) o[id] = o[id] ? o[id] + '|' + v : v; return o; };
 export function load() {
-  return { sources: json('sources.json'), extra: json('extra.json'), ladder: json('ladder.json'), norms: json('norms.json'), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
+  return { sources: json('sources.json'), extra: json('extra.json'), ladder: json('ladder.json'), norms: json('norms.json'), catalog: catalogOf(json('catalog.json')), moves: readdirSync(dir + 'moves').filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...json('moves/' + f) })).sort((a, b) => a.order - b.order) };
 }
 
 /* ladder.json：哪個動作比哪個簡單（easy → hard）、差在哪（why）、依據（basis）。study 要有出處；inferred 是照那篇的結果推的；definition 照動作定義；coach 是教練經驗 */
