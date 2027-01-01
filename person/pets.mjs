@@ -1,11 +1,11 @@
-// 寵物：貓、狗（含台灣土狗）、兔子、紅嘴黑鵯、乳牛，正面坐著。只算，回傳 SVG 的字。畫在 48×44 的格子裡（x −24～24，y −42～2，腳底在 y=0）。
+// 寵物：貓、狗（含台灣土狗）、垂耳兔、紅嘴黑鵯、乳牛，正面坐著。只算，回傳 SVG 的字。畫在 48×44 的格子裡（x −24～24，y −42～2，腳底在 y=0）。
 // 改了要跑 node person/embed.mjs。
 export const PETS = {
   cat: { calico: { a: '#fffaf0', b: '#e58a3c', c: '#3b2f2a' }, orange: { a: '#f2a65a', b: '#d98339', c: '#d98339' }, black: { a: '#3b3540', b: '#2a252e', c: '#2a252e' }, gray: { a: '#a9adb5', b: '#858a94', c: '#858a94' }, white: { a: '#fffaf0', b: '#efe6d6', c: '#efe6d6' } },
   dog: { tan: { a: '#e3a765', b: '#fff3df', c: '#b97a3c' }, white: { a: '#fffaf0', b: '#fffaf0', c: '#e6dccb' }, brown: { a: '#8a5a3a', b: '#c99a73', c: '#6a4229' }, formosan: { a: '#3a3634', b: '#4c4744', c: '#2a2726' } },   // formosan：台灣土狗，黑的、耳朵立著
   bird: { bulbul: { a: '#2f2d33', b: '#e2452f', c: '#45424a' } },   // 紅嘴黑鵯：全身黑、嘴和腳是紅的、頭上有冠羽
   cow: { holstein: { a: '#fffaf0', b: '#2f2b2a', c: '#f7b9c4' } },   // 乳牛：白底黑斑
-  rabbit: { white: { a: '#fffaf0', b: '#f7b9c4', c: '#efe6d6' }, gray: { a: '#b9b4b0', b: '#f7b9c4', c: '#9a948f' }, brown: { a: '#b98558', b: '#f7b9c4', c: '#9a6a41' } },
+  rabbit: { brown: { a: '#b98558', b: '#f7b9c4', c: '#9a6a41' }, pink: { a: '#f9c9d3', b: '#fde4e9', c: '#ee9fb1' }, white: { a: '#fffaf0', b: '#f7b9c4', c: '#efe6d6' }, gray: { a: '#b9b4b0', b: '#f7b9c4', c: '#9a948f' } },   // 垂耳兔（使用者 2027-01-01：棕色、粉紅）；white、gray 是以前的兔子，已經有的留著，不再給
 };
 const PINK_ = '#2a1b16', peye = x => `<circle cx="${x}" cy="-24" r="2.1" fill="${PINK_}"></circle>`, pclip = (id, d) => `<clipPath id="${id}"><path d="${d}"></path></clipPath>`;
 const pmouth = y => `<path d="M-3.2 ${y}q1.6 2 3.2 0q1.6 2 3.2 0" stroke="${PINK_}" stroke-width="1.3" fill="none" stroke-linecap="round"></path>`;
@@ -34,10 +34,11 @@ function pdraw(kind, coat) {
       + (k === 'formosan' ? `<path d="M-12.4 -27l1.4 -11l7 5z" fill="${c.c}"></path><path d="M12.4 -27l-1.4 -11l-7 5z" fill="${c.c}"></path>` : `<path d="M-12 -30q-7 2 -6 13q5 -1 8 -8z" fill="${c.c}"></path><path d="M12 -30q7 2 6 13q-5 -1 -8 -8z" fill="${c.c}"></path>`) + `<path d="${head}" fill="${c.a}"></path>`
       + `<ellipse cx="0" cy="-17.5" rx="7.4" ry="5.6" fill="${c.b}"></ellipse>${k === 'formosan' ? `<circle cx="-6" cy="-24" r="2.5" fill="#c98a3c"></circle><circle cx="6" cy="-24" r="2.5" fill="#c98a3c"></circle><circle cx="-6" cy="-24" r="1.3" fill="#141110"></circle><circle cx="6" cy="-24" r="1.3" fill="#141110"></circle>` : peye(-6) + peye(6)}<ellipse cx="0" cy="-19.6" rx="2.4" ry="1.7" fill="${k === 'formosan' ? '#141110' : PINK_}"></ellipse>${k === 'formosan' ? pmouth(-17).replace(PINK_, '#141110') : pmouth(-17)}<path d="M-1.6 -14.6q1.6 3.4 3.2 0z" fill="#e8788a"></path>`;
   }
-  if (kind === 'rabbit') {
+  if (kind === 'rabbit') {   // 垂耳兔：耳朵從頭頂兩邊垂下來，蓋在臉的兩側
+    const ear = d => `<path d="M${d * 6.4} -32.4q${d * 7.6} -1.6 ${d * 10.2} 6.4q${d * 2.6} 9 ${d * -.2} 14.6q${d * -2.4} 3.6 ${d * -5.2} .6q${d * -1.6} -4.4 ${d * -1.4} -10.6q${d * -.2} -6.4 ${d * -3.4} -11z" fill="${c.c}"></path>`;
     return `<ellipse cx="0" cy="-7" rx="11" ry="8.5" fill="${c.a}"></ellipse><circle cx="11" cy="-5" r="3.6" fill="${c.c}"></circle><ellipse cx="-6" cy="-1.2" rx="4.6" ry="2.6" fill="${c.c}"></ellipse><ellipse cx="6" cy="-1.2" rx="4.6" ry="2.6" fill="${c.c}"></ellipse>`
-      + `<path d="M-8 -30q-5 -12 0 -12q5 0 3 13z" fill="${c.a}"></path><path d="M8 -30q5 -12 0 -12q-5 0 -3 13z" fill="${c.a}"></path><path d="M-6.4 -31q-2.4 -7.4 -.4 -8q2 0 1.4 8z" fill="${c.b}"></path><path d="M6.4 -31q2.4 -7.4 .4 -8q-2 0 -1.4 8z" fill="${c.b}"></path>`
-      + `<ellipse cx="0" cy="-22" rx="12.4" ry="11" fill="${c.a}"></ellipse>${peye(-5.6)}${peye(5.6)}<path d="M-1.4 -20.6h2.8l-1.4 1.6z" fill="#e8788a"></path>${pmouth(-18.4)}<circle cx="-9" cy="-19" r="2.2" fill="#f7b9c4" opacity=".7"></circle><circle cx="9" cy="-19" r="2.2" fill="#f7b9c4" opacity=".7"></circle>`;
+      + `<ellipse cx="0" cy="-22" rx="12.4" ry="11" fill="${c.a}"></ellipse>${ear(-1)}${ear(1)}<path d="M-3.4 -32.6q3.4 -2.6 6.8 0q-3.4 1.6 -6.8 0z" fill="${c.c}"></path>`
+      + `${peye(-5.2)}${peye(5.2)}<path d="M-1.4 -20.6h2.8l-1.4 1.6z" fill="#e8788a"></path>${pmouth(-18.4)}<circle cx="-7.6" cy="-18.4" r="2" fill="${k === 'pink' ? '#f08aa0' : '#f7b9c4'}" opacity=".7"></circle><circle cx="7.6" cy="-18.4" r="2" fill="${k === 'pink' ? '#f08aa0' : '#f7b9c4'}" opacity=".7"></circle>`;
   }
   const head = 'M-13 -21c0 -5 1 -8 2 -10l-1 -8l7 4q2.4 -.8 5 -.8t5 .8l7 -4l-1 8c1 2 2 5 2 10c0 8 -6 12 -13 12s-13 -4 -13 -12z', body = 'M-11 -7a11 8.5 0 0 1 22 0a11 8.5 0 0 1 -22 0z';
   const spots = k === 'calico' ? `<g clip-path="url(#${uid}-h)"><path d="M-14 -40h13l-2 13q-6 3 -11 -1z" fill="${c.b}"></path><path d="M3 -40h12v16q-7 2 -11 -4z" fill="${c.c}"></path></g><g clip-path="url(#${uid}-b)"><ellipse cx="8" cy="-10" rx="6" ry="5" fill="${c.b}"></ellipse><ellipse cx="-9" cy="-4" rx="5" ry="4" fill="${c.c}"></ellipse></g>`
