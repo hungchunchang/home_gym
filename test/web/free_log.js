@@ -56,7 +56,7 @@ const HELP = () => {
       targets: tg.map(x => x.textContent.replace(/\s+/g, '')),
       chip: chip ? { text: chip.textContent.trim(), cls: chip.className } : null, n: n && !n.hidden ? n.textContent.trim() : null, view: !!q('#main .ac-view'), badge: !!q('#main .sw-rec.live'),
       tog: tog ? { text: tog.textContent.trim(), cls: tog.className } : null,
-      links: [...document.querySelectorAll('#main .tr-links .btn')].map(b => b.textContent.trim()),
+      links: [...document.querySelectorAll('#main .tr-links .btn')].map(b => b.textContent.trim()), end: (q('#main .fr-two > .fr-end') || {}).textContent || null,
       title: (q('#main .rest-title') || {}).textContent || null, restB: ((q('#main .rest-card > b') || {}).firstChild || {}).textContent || null,
       row: row.map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width)]),
       rec: q('#main .sw-rec') ? { text: q('#main .sw-rec').textContent.trim(), on: q('#main .sw-rec').getAttribute('aria-checked') === 'true' } : null,
@@ -150,8 +150,11 @@ const HELP = () => {
     const it = __it(), v = S.videos.get(it.sets[0].videoId); return { ...__tr(), vid: v ? [v.exerciseId === it.exerciseId, v.logId === __log().id, v.source] : null }; });
   check('F5a finishing the set fills in the camera\'s guess: on the rest screen the name (a squat exercise of mine) has a pencil button beside it, the title is "第 1 組做完了", the set just recorded plays and is saved on that exercise',
     !r.unnamed && r.guessed === 'squat' && /深蹲|squat/i.test(r.name) && r.nm === r.name && r.edit === '改動作名稱' && r.title === '第 1 組做完了' && r.clip && r.vid && r.vid[0] && r.vid[1] && r.vid[2] === 'camera' && r.over === 0, r);
-  check('F6 two buttons of the same width: "再做一組" with the name on a line of its own｜"換下一個動作"; no links under them ("結束這次訓練" is behind "暫停或結束")',
-    r.row.length === 2 && r.row[0][0] === '再做一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length, r);
+  check('F6 two buttons of the same width: "再做一組" with the name on a line of its own｜"換下一個動作"; under them only "暫停或結束" (people who wanted to stop looked here and kept pressing "換下一個動作"), "結束這次訓練" is behind it',
+    r.row.length === 2 && r.row[0][0] === '再做一組' + r.name && r.row[1][0] === '換下一個動作' && Math.abs(r.row[0][1] - r.row[1][1]) <= 1 && !r.links.length && r.end === '暫停或結束', r);
+  r = await ev(async () => { const e = document.querySelector('#main .fr-end'), b = e.getBoundingClientRect(), bs = [...document.querySelectorAll('#main .fr-two > .big-btn')].map(x => x.getBoundingClientRect()), o = { under: bs.every(x => x.bottom <= b.top + 1), seen: b.bottom <= innerHeight };
+    e.click(); await __t.until(() => __t.modal(), 3000); const m = __t.modal(); o.title = m.querySelector('h2').textContent; o.acts = [...m.querySelectorAll('.fr-stop .btn')].map(x => x.textContent.trim()); m.querySelector('.modal-x').click(); await __t.frames(2); o.phase = __it().phase; return o; });
+  check('F6e it is right under the two buttons, on the screen, and asks the same as the one at the top right: 先離開，等一下繼續｜結束這次訓練; closing it stays on the rest screen', r.under && r.seen && r.title === '暫停或結束' && r.acts.join('|') === '先離開，等一下繼續|結束這次訓練' && r.phase === 'rest', r);
   r = await ev(async () => {
     const vis = e => !!e && e.checkVisibility({ visibilityProperty: true }), q = x => document.querySelector(x);
     const acts0 = vis(q('#main .rs-acts')), open = q('#main .rs-open'); open.click(); await __t.until(() => __t.modal(), 3000); await __t.frames(2);

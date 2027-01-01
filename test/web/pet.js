@@ -25,9 +25,9 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
       items: [{ exerciseId: ex.id, name: ex.name, bodyParts: [], planned: { sets: 1, reps: 10, weightKg: null }, videoIds: [], phase: 'rest', sets: [{ reps: 10, weightKg: null, elapsedSec: 30, startedAt: new Date(Date.now() - 5e5).toISOString(), endedAt: new Date(Date.now() - 4e5).toISOString() }] }] };
     S.logs.set(log.id, log); const r = await endLog(log); await __t.go('#/train/' + log.id, 500);
     const card = document.querySelector('.pet-hatch:not([hidden])'), x = S.pets.list[0];
-    return { r, h2: card && card.querySelector('h2').textContent, name: card && card.querySelector('.pet-name').value, pic: card && card.querySelectorAll('svg path').length, x, with: S.pets.with, egg: S.pets.egg };
+    return { r, h2: card && card.querySelector('h2').textContent, name: card && card.querySelector('.pet-name').placeholder, typed: card && card.querySelector('.pet-name').value, pic: card && card.querySelectorAll('svg path').length, x, with: S.pets.with, egg: S.pets.egg };
   });
-  check('B1 做完一次訓練：蛋孵出來，做完那一頁有「三花貓孵出來了」，名字先叫小咪，直接跟在身邊', c.r === 'done' && c.h2 === '三花貓孵出來了' && c.name === '小咪' && c.pic > 5 && c.x && c.x.born === 'L1' && c.with === c.x.id && c.egg === null, c);
+  check('B1 做完一次訓練：蛋孵出來，做完那一頁有「三花貓孵出來了」，名字先叫小咪（格子裡淡淡的，不用先刪掉，直接打），直接跟在身邊', c.r === 'done' && c.h2 === '三花貓孵出來了' && c.name === '小咪' && c.typed === '' && c.x.name === '小咪' && c.pic > 5 && c.x && c.x.born === 'L1' && c.with === c.x.id && c.egg === null, c);
   const d = await ev(async () => { const i = document.querySelector('.pet-hatch .pet-name'); const said = () => [...document.querySelectorAll('#toast-root .toast')].map(x => x.textContent); i.value = '  花花  '; i.dispatchEvent(new Event('change')); await __t.sleep(100); const n1 = S.pets.list[0].name, t1 = said(); i.value = ''; i.dispatchEvent(new Event('change')); await __t.sleep(100); const t2 = said();
     await __t.go('#/', 400); return { t1, t2, n1, n2: S.pets.list[0].name, back: i.value, card: !!document.querySelector('.pet-card'), room: document.querySelectorAll('.hroom .room-pet').length }; });
   check('B2 改名字會存（前後空白拿掉），存好了畫面會說；清空不會存；回首頁卡片不見了，寵物在房間裡', d.t1.filter(x => x === '名字存好了：花花').length === 1 && d.t2.length === d.t1.length && d.n1 === '花花' && d.n2 === '花花' && d.back === '花花' && !d.card && d.room === 1, d);
@@ -63,7 +63,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   const n = await ev(async () => {   // 孵出來還沒取名字就離開
     S.pets = petsOf({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'formosan', at: ymd() } }); await DB.put('kv', S.pets, 'pets');
     S.logs.set('L9', { ...S.logs.get('L1'), id: 'L9', status: 'active' }); await endLog(S.logs.get('L9')); await __t.go('#/train/L9', 400); const fin = !!document.querySelector('.pet-hatch:not([hidden]) .pet-name');
-    await __t.go('#/', 400); const c = document.querySelector('.pet-card.pet-new'); return { fin, txt: c && c.querySelector('strong').textContent, name: c && c.querySelector('.pet-name').value, btn: c && [...c.querySelectorAll('.btn')].map(b => b.textContent), isNew: S.pets.list[0].new, room: document.querySelectorAll('.hroom .room-pet').length }; });
+    await __t.go('#/', 400); const c = document.querySelector('.pet-card.pet-new'); return { fin, txt: c && c.querySelector('strong').textContent, name: c && c.querySelector('.pet-name').placeholder, btn: c && [...c.querySelectorAll('.btn')].map(b => b.textContent), isNew: S.pets.list[0].new, room: document.querySelectorAll('.hroom .room-pet').length }; });
   await P.reload('#/'); await ev(() => __t.until(() => document.querySelector('#main > *'), 4000, 15));
   const n2 = await ev(async () => { await __t.go('#/', 400); const c = document.querySelector('.pet-card.pet-new'), had = !!c, saved = (await DB.get('kv', 'pets')).list[0];
     const i = c.querySelector('.pet-name'); i.value = '阿土'; i.dispatchEvent(new Event('change')); await __t.sleep(400);

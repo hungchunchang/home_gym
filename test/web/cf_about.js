@@ -222,6 +222,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await A.ev(async () => { document.querySelector('#main .wb-tog').click(); await __t.sleep(150); }); sc = await A.ev(() => __wb());
   check('S6b …and open, the box says it with the date', sc.check.res === today + '可以開始，從輕的開始' && /\bok\b/.test(sc.check.cls) && sc.check.btn === '再做一次', sc.check);
   await A.ev(() => window.scrollTo(0, 0)); await A.shot(path.join(OUT, 'about-open-ok-1728.png'));
+  const mb = await A.ev(async () => { const two = [...document.querySelectorAll('#main .wb-more .wb-check')], b = two[1], a = two[0].getBoundingClientRect(), r = b && b.getBoundingClientRect(); if (!b) return { n: two.length };
+    const o = { n: two.length, txt: [...b.children].map(x => x.textContent).join('|'), below: r.top >= a.bottom && Math.abs(r.left - a.left) < 1 && Math.abs(r.width - a.width) < 1 }; b.querySelector('.btn').click(); await __t.sleep(200); o.title = __t.modal() && __t.modal().querySelector('.modal-head h2').textContent; __t.modal().querySelector('.modal-x').click(); await __t.sleep(100); return o; });
+  check('S7 under the self-check, the same width, is the body check: what it is, whether it was done, and a button that opens it (testers looking for it came here first)', mb.n === 2 && mb.txt === '身體檢定|五個動作，大約 5 分鐘|還沒做|開始' && mb.below && mb.title === '身體檢定', mb);
 
   // ---------- 功能分頁：換哪一個，分頁那一排、下面那一格和整頁的長度都不動 ----------
   const stable = [];

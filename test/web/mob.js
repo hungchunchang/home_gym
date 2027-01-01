@@ -48,8 +48,11 @@ const fill = async (p, vals) => p.ev(async v => { openMob(); await __t.sleep(60)
     process.exit(0);
   }
   const p = await open(FILE, 'mob', { w: 390, h: 844, media: true, pre: PRE }), { ev } = p; await ev(HELP);
-  let r = await ev(async () => { __m.who(null, null); openMob(); await __t.sleep(60); const lab = [...__t.modal().querySelectorAll('.me-f > span')].map(x => x.textContent); __m.go(); const a = __m.now(); __t.modal().querySelector('.modal-x').click(); return { lab, a, saved: S.settings.mob }; });
-  check('B1 沒填過性別、出生年的先問這兩項，再開始第 1 項；中途關掉不存', same(r.lab, ['人物', '出生年（西元）']) && r.a.n === '1/5' && !r.saved, r);
+  let r = await ev(async () => { __m.who(null, null); openMob(); await __t.sleep(60); const lab = [...__t.modal().querySelectorAll('.me-f > span')].map(x => x.textContent), miss = () => [...__t.modal().querySelectorAll('.me-f')].map(x => x.classList.contains('miss') ? 'x' : '-').join('');
+    const m0 = miss(); __m.go(); const m1 = miss(), at1 = document.activeElement.textContent; __t.modal().querySelector('.me-f .seg button').click(); await __t.sleep(30); const m2 = miss(); __m.go(); const m3 = miss(), at3 = document.activeElement.tagName, still = !!__t.modal().querySelector('.me-form');
+    __m.skip(); const a = __m.now(); __t.modal().querySelector('.modal-x').click(); return { lab, m0, m1, at1, m2, m3, at3, still, a, saved: S.settings.mob }; });
+  check('B1 沒填過性別、出生年的先問這兩項，按「略過」開始第 1 項；中途關掉不存', same(r.lab, ['人物', '出生年（西元）']) && r.a.n === '1/5' && !r.saved, r);
+  check('B1b 少填一格就按「下一步」：不往下走，沒填的那一格框起來、游標停在那裡；填了框就拿掉', r.m0 === '--' && r.m1 === 'xx' && r.at1 === '女生' && r.m2 === '-x' && r.m3 === '-x' && r.at3 === 'INPUT' && r.still, r);
   r = await ev(async () => { __m.who('f', 43); openMob(); await __t.sleep(60); const seen = []; for (let i = 0; i < 5; i++) { seen.push(__m.now()); __m.skip(); } return { seen, open: !!__t.modal(), saved: S.settings.mob }; });
   check('B2 填過就直接從腳踝開始，五項照順序：腳踝、肩膀、大腿後側、坐站、單腳站；全部略過就關掉，不存', r.seen.map(x => x.n).join() === '1/5,2/5,3/5,4/5,5/5' && r.seen[4].foot.join() === '略過這一項,好了' && /牆的最遠/.test(r.seen[0].how) && /雙手抱胸/.test(r.seen[3].how) && !r.open && !r.saved, r);
   await fill(p, [7, 9, null, -6, 13, 33, 45]);
@@ -84,6 +87,14 @@ const fill = async (p, vals) => p.ev(async v => { openMob(); await __t.sleep(60)
     const t0 = b().textContent; await run(12.2); const a = [vals(), b().textContent]; await run(50); const c = [vals(), b().textContent]; await run(8.1); const d = vals(); b().click(); b().click(); const e = vals(); performance.now = real; __t.modal().querySelector('.modal-x').click(); return { t0, a, c, d, e };
   });
   check('G3 單腳站計時：先左腳 12 秒、再右腳滿 45 秒自己停；再量一次比較短的不會蓋掉；倒數的時候按了是取消', r.t0 === '計時：左腳' && same(r.a, [['12', ''], '計時：右腳']) && same(r.c, [['12', '45'], '計時：左腳']) && same(r.d, ['12', '45']) && same(r.e, r.d), r);
+  r = await ev(async () => {
+    __m.who(null, null); mobPut({ at: ymd(), v: { al: 4, ar: 6, shoulder: null, reach: -6, sit: 13, ll: 20, lr: 30 }, on: null }); openMob(null, { result: true }); await __t.sleep(80);
+    const a0 = __t.modal().querySelector('.mb-who strong').textContent + '|' + [...__t.modal().querySelectorAll('.mb-who .me-f')].map(x => x.classList.contains('miss') ? 'x' : '-').join('');
+    const see = () => ({ miss: [...__t.modal().querySelectorAll('.mb-who .me-f')].map(x => x.classList.contains('miss') ? 'x' : '-').join(''), who: [...__t.modal().querySelectorAll('.mb-who .me-f > span')].map(x => x.textContent), peers: __m.rows().filter(x => x[2]).length, adj: __t.modal().querySelectorAll('.mb-adj').length, foot: __m.now().foot }), a = see();
+    __t.modal().querySelector('.mb-who .seg button').click(); await __t.sleep(60); const b = see(), i = __t.modal().querySelector('.mb-who input'); i.value = '1500'; i.dispatchEvent(new Event('change')); await __t.sleep(60); const bad = see();
+    const j = __t.modal().querySelector('.mb-who input'); j.value = String(new Date().getFullYear() - 43); j.dispatchEvent(new Event('change')); await __t.sleep(60); const c = see(), set = [S.settings.person, meAge()]; __t.modal().querySelector('.modal-x').click(); return { a, b, bad, c, set, h: a0 };
+  });
+  check('H1 沒填性別、出生年的人打開結果：最上面可以直接填，填完兩項馬上看得到一般範圍和做法的建議；只填一項、填錯年份的時候還留著', same(r.a.who, ['人物', '出生年（西元）']) && !r.a.peers && !r.a.adj && same(r.a.foot, ['重測', '好了']) && r.b.who.length === 2 && r.bad.who.length === 2 && !r.bad.peers && !r.c.who.length && r.c.peers === 4 && r.c.adj >= 2 && same(r.c.foot, ['重測', '照這樣調整']) && same(r.set, ['f', 43]) && r.h === '填這兩項，看哪裡比較緊|xx' && r.b.miss === '-x', r);
   check('Z1 網頁沒有錯誤', !p.errs.length, p.errs);
   console.log(`\n${pass}/${pass + fail} checks passed`); await p.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e.stack || e); process.exit(2); });
