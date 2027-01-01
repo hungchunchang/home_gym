@@ -64,6 +64,9 @@ async function open(file, name, { w = 1728, h = 1000, plans = 3, pre = null, med
   await send('Page.addScriptToEvaluateOnNewDocument', { source: BUSY });
   if (!tour) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('exercise-notes-tour-auto', 'off'); } catch (e) {}` });
   if (pre) await send('Page.addScriptToEvaluateOnNewDocument', { source: pre });
+  /* 「站定才開始」（鏡頭開著的時候，按了開始先等整個人站進畫面、倒數才開始這一組）：測試裡假的鏡頭看不到人，預設關掉，
+     要測它的那幾個檔在 pre 裡寫 window.__soloGate = true（train_solo.js） */
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'if (window.__soloGate === undefined) window.__soloGate = false;' });
   const url = /^https?:/.test(file) ? file : 'file://' + encodeURI(file);
   // 等網頁開好：課表讀進來、畫面和導航列畫好（每 30 毫秒看一次，最多 30 秒），再等網頁靜下來（最多 400 毫秒）
   const waitReady = async () => { for (let i = 0; i < 1000; i++) { await sleep(30); if (await ev(ready, plans).catch(() => false)) break; } await idle(400, 80); loaded = true; };
