@@ -20408,7 +20408,7 @@ const LIB_MOVES = {
   'front-raise'(b, t) { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)); return { ...j, ...a }; },
   'front-raise-alt': Object.assign((b, t) => { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)), o = arm(b, j.shoulder, 176, 172); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand }; }, { alt: true }),
   'front-raise-high'(b, t) { const j = tall(b), a = arm(b, j.shoulder, mix(176, 6, t), mix(172, 4, t)); return { ...j, ...a }; },
-  shrug(b, t) { const j = tall(b), s = add(j.shoulder, 0, 3.2 * t), a = arm(b, s, 178, 176); return { ...j, shoulder: s, ...a }; },
+  shrug(b, t) { const j = tall(b), s = add(j.shoulder, 0, 3.4 * t), a = arm(b, s, 178, 176); return { ...j, shoulder: s, ...a }; },
   'upright-row'(b, t) {   // 手肘往兩邊抬高，從側面看上臂變短
     const j = tall(b), s = j.shoulder, hand = [s[0] + 7, mix(s[1] - (b.upper + b.fore) * .97, s[1] - 7, t)];
     return { ...j, elbow: [s[0] + mix(2, 4, t), mix(s[1] - b.upper, s[1] + 5, t)], hand };
@@ -21123,7 +21123,7 @@ function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   // hold�
   let back = '';
   if (id === 'leg-press') { const S = p.shoulder, H = p.hip, l = len(sub(S, H)), d = unit(sub(S, H)), n0 = [d[1], -d[0]], n = n0[1] < 0 ? n0 : [-n0[0], -n0[1]]; back = ln(at(H, d, 0, n, 13), at(S, d, l * .5, n, 13), 8, WOOD); }
   const held = k === 'g' ? dumbUp([p.hand[0] + 2, p.hand[1] + 1], .82) : !grip || k === 'n' ? '' : own === 'cf' ? circ(grip, 3.4, INK) : k === 'c' ? ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324') + circ(grip, 3.4, INK) : k === 'p' ? plate(grip, 13) : k === 'P' ? plate(grip, 20) : k === 'k' ? kettle(hand, own && hand[1] > p.shoulder[1] - 6 ? 100 : 0) : k === 'd' ? dumb(hand) : circ(grip, 4.2, INK);
-  const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]], cable, (k === 'd' || k === 'k') && hand && [hand[0] + 6, hand[1] - 24], k === 'k' && own && hand && [hand[0] + 14, hand[1] + 8], (k === 'p' || k === 'P') && grip && [grip[0], grip[1] + (k === 'P' ? 14 : 7)],
+  const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]], cable, (k === 'd' || k === 'k') && hand && [hand[0] + 6, hand[1] - 24], k === 'k' && own && hand && [hand[0] + 14, hand[1] + 8], ...((k === 'p' || k === 'P') && own && grip ? [[grip[0] + (k === 'P' ? 12 : 5), grip[1] + (k === 'P' ? 17 : 10)], [grip[0] - (k === 'P' ? 12 : 5), grip[1] - (k === 'P' ? 17 : 10)]] : []),
     ...(p.boxes || []).flatMap(x => [[x[0], x[1]], [x[2], x[3]]]), p.bench && [p.bench[0], 0], ...(p.ropes || []).flat(), ...(p.limbs || []).flatMap(l => l.pts)];
   if (own === 'cf' && grip) back += ln(grip, cable, 2.6, '#2f62cf');   // 彈力帶從腳跟後面拉上來，畫在人的後面，不擋臉
   const turned = k === 'k' && own && hand[1] > p.shoulder[1] - 6;   // 舉起來的壺鈴畫在手的前面，才看得到把手

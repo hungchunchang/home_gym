@@ -70,7 +70,7 @@ export const LIB_MOVES = {
   'front-raise'(b, t) { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)); return { ...j, ...a }; },
   'front-raise-alt': Object.assign((b, t) => { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)), o = arm(b, j.shoulder, 176, 172); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand }; }, { alt: true }),
   'front-raise-high'(b, t) { const j = tall(b), a = arm(b, j.shoulder, mix(176, 6, t), mix(172, 4, t)); return { ...j, ...a }; },
-  shrug(b, t) { const j = tall(b), s = add(j.shoulder, 0, 3.2 * t), a = arm(b, s, 178, 176); return { ...j, shoulder: s, ...a }; },
+  shrug(b, t) { const j = tall(b), s = add(j.shoulder, 0, 3.4 * t), a = arm(b, s, 178, 176); return { ...j, shoulder: s, ...a }; },
   'upright-row'(b, t) {   // 手肘往兩邊抬高，從側面看上臂變短
     const j = tall(b), s = j.shoulder, hand = [s[0] + 7, mix(s[1] - (b.upper + b.fore) * .97, s[1] - 7, t)];
     return { ...j, elbow: [s[0] + mix(2, 4, t), mix(s[1] - b.upper, s[1] + 5, t)], hand };
