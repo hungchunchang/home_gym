@@ -9,7 +9,7 @@ import { figure } from '../../person/draw.mjs';
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), J = ['ankle', 'knee', 'hip', 'shoulder', 'elbow', 'hand', 'knee2', 'ankle2'];
 const HOLD = ['plank', 'side-plank', 'wall-sit', 'single-leg-stand'];   // 撐著不動
 const SIDE = ['bench-press', 'close-grip-bench'];   // 標準的圖是從上面看，示範從側面看
-const LOOSE = ['floor-press', 'crunch', 'face-pull'];   // 標準的圖手肘往外張（看起來比較短），示範的手肘自己彎
+const LOOSE = ['floor-press', 'crunch', 'face-pull', 'pallof-rotation'];   // 標準的圖手肘往外張（看起來比較短），示範的手肘自己彎；帕洛夫推轉體是身體轉開，從側面看手臂變短
 const b2 = fullBody({ thigh: 36, shank: 36, trunk: 46, shoulders: 34, ankle: 30 });
 
 const POSES = { ...BASE, ...VARIANTS };

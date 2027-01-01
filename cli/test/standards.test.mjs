@@ -102,7 +102,7 @@ test('簡單一點、難一點（ladder.json）：沒有出處的不能寫成研
   for (const b of [GENERAL, small]) for (const [id, f] of Object.entries(VARIANTS)) {
     assert.ok(!POSES[id], id);
     const p = f(b), far = (x, y) => Math.hypot(p[x][0] - p[y][0], p[x][1] - p[y][1]);
-    for (const [k, q] of Object.entries(p)) if (!['marks', 'boxes', 'ropes'].includes(k)) assert.ok(q.every(Number.isFinite) && q[1] >= -4, `${id} ${k} ${q}`);
+    for (const [k, q] of Object.entries(p)) if (!['marks', 'boxes', 'ropes', 'limbs'].includes(k)) assert.ok(q.every(Number.isFinite) && q[1] >= -4, `${id} ${k} ${q}`);
     for (const [x, y, l] of [['ankle', 'knee', b.shank], ['knee', 'hip', b.thigh], ['hip', 'shoulder', b.trunk], ['shoulder', 'elbow', b.upper], ['elbow', 'hand', b.fore]]) assert.ok(Math.abs(far(x, y) - l) < 1, `${id} ${x}–${y} ${far(x, y)}`);
   }
 });
