@@ -956,7 +956,7 @@ process.stdout.write(JSON.stringify(out === undefined ? null : out));`;
     && eFull.code === 1 && eFull.ej.code === 'invalid' && /最多 20 個其他名稱（現在有 1 個）/.test(eFull.ej.error) && eOut.code === 1 && eOut.out === '' && eOut.ej.code === 'not-found'
     && errWrites === 0 && eq(sqAfter.rec.aliases, ['後蹲'])
     && sim.code === 1 && sim.out === '' && sim.ej.code === 'invalid' && /有 2 個動作要先確定是哪一個，沒有存/.test(sim.ej.error) && /"new": true/.test(sim.ej.error)
-    && eq(sim.ej.details, [`「平板支撐」對不到動作庫裡的動作，可能是：「棒式」(id: plank, key: ${KEY('棒式')}), 「側棒式 / 側平板 / 側平板支撐 / side plank / サイドプランク」(key: ${KEY('side plank')})`, `「Back Squat」對不到動作庫裡的動作，可能是：「背蹲舉」(id: back-squat, key: ${KEY('深蹲')}), 「深蹲」(id: squat, key: ${KEY('深蹲')})`])
+    && eq(sim.ej.details, [`「平板支撐」對不到動作庫裡的動作，可能是：「棒式」(id: plank, key: ${KEY('棒式')}), 「側棒式 / 側平板 / 側平板支撐 / side plank / サイドプランク」(key: ${KEY('side plank')}), 「反向棒式 / 反向平板 / 仰式棒式 / 反向平板支撐 / reverse plank / リバースプランク」(key: ${KEY('reverse plank')})`, `「Back Squat」對不到動作庫裡的動作，可能是：「背蹲舉」(id: back-squat, key: ${KEY('深蹲')}), 「深蹲」(id: squat, key: ${KEY('深蹲')})`])
     && simT.code === 1 && simT.ej.code === 'invalid' && JSON.stringify(simT.ej).includes('no-such-id') && !JSON.stringify(simT.ej).includes('彈力帶划船')
     && simT2.code === 0 && eq(simT2.json.created.map(x => x.name), ['彈力帶划船']) && /^ex_[0-9a-f]{10}$/.test(simT2.json.created[0].key) && simT2.json.warnings.some(w => w.startsWith('「彈力帶划船」只有名稱'))
     && (await exIds()).length === 6
