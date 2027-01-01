@@ -24298,6 +24298,7 @@ function viewTrain(root, logId) {
   function soloPaint() {
     const trEl = root.querySelector('.tr'); if (!trEl) return;
     const it = cur(), c = camFor === it ? cam : null, g = gate && gate.it === it ? gate : null;
+    if (!it) { for (const el of trEl.querySelectorAll('.so-live')) el.remove(); return; }   // 動作都收掉了、計時還在跑（直接開始）：沒有框要畫（GitHub 上 free_log E2b 偶爾會撞到）
     const st = g ? g.st : it.phase === 'set' && c && c.state === 'recording' && soloOn(it) ? 'rec' : '';
     for (const el of trEl.querySelectorAll('.so-live')) el.remove();
     if (g) g.els = null;
