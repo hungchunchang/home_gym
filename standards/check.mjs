@@ -88,7 +88,7 @@ export function problems({ sources, moves, extra = [], ladder = { moves: {}, ste
     if (m.key && !rowByKey(m.key)) out.push(`ladder.json ${id}：同義詞表沒有 ${m.key}`);
     if (!m.key && !m.zh) out.push(`ladder.json ${id}：沒有 key 的要寫 zh`);
     for (const k of [m.key, m.cat].filter(Boolean)) { if (taken.has(k)) out.push(`ladder.json ${id}：${k} 已經在別的動作裡`); taken.add(k); }
-    if (!ladder.steps.some(s => s.easy === id || s.hard === id)) out.push(`ladder.json ${id}：沒有接到別的動作`);
+    if (m.alone ? !(m.key && m.pose) : !ladder.steps.some(s => s.easy === id || s.hard === id)) out.push(m.alone ? `ladder.json ${id}：alone（只有圖和示範、沒有接到別的動作）要有 key 和 pose` : `ladder.json ${id}：沒有接到別的動作`);   // alone：別的清單常收的基本動作，只在這裡登記它的圖
   }
   for (const s of ladder.steps) {
     const at = `ladder.json ${s.easy} → ${s.hard}`, study = s.basis === 'study' || s.basis === 'inferred';

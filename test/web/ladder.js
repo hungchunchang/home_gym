@@ -46,7 +46,7 @@ async function wide(url, lang) {
   const P = await open(url + '/?lang=' + lang, 'ladder-' + lang, { plans: 0 }); await P.ev(TOOLS); const bad = [];
   for (const [w, h] of [[390, 844], [1280, 800], [1728, 1000]]) { await P.size(w, h);
     const r = await P.ev(async () => { const out = [];
-      for (const m of LADDER.values()) { await __t.go('#/catalog/' + m.cat.id); const c = document.querySelector('.ld'); if (!c) { out.push([m.id, 'no card']); continue; }
+      for (const m of LADDER.values()) { if (STD.LADDER.moves[m.id].alone) continue; await __t.go('#/catalog/' + m.cat.id); const c = document.querySelector('.ld'); if (!c) { out.push([m.id, 'no card']); continue; }
         const B = c.getBoundingClientRect(), cut = [...c.querySelectorAll('.ld-r, .ld-n, .ld-m > *, .ld-r > svg, .ld-r .thumb > svg')   /* 只量最外面那個 svg：裡面那層量到的是畫的東西（牆畫到圖外面、被框切掉的部分也算進去），不是看得到的範圍 */].filter(e => { const b = e.getBoundingClientRect(); return b.right > B.right + 1 || b.left < B.left - 1; }).length, cols = c.querySelectorAll('[data-k]').length;
         if (cut || document.documentElement.scrollWidth > innerWidth || (LANG !== 'zh' && /[\u4e00-\u9fff]/.test(LANG === 'en' ? c.textContent : ''))) out.push([m.id, cut, cols]); }
       return out; });
