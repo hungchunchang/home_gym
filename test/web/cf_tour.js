@@ -1,7 +1,7 @@
 // 新手導覽（第二版）：第一次登入自動開始；暗幕挖一個洞亮出要按的地方，旁邊一個小氣泡。按的是真的滑鼠（CDP 的滑鼠事件），所以洞外面按不到、洞裡面按得到。
-//   歡迎 → 自我檢查（網頁本身的對話框）→ 有沒有以前的紀錄（有：設定 → 從備份檔還原 → 說明的連接 AI；沒有：跳過）→ 課表 → 新增課表 → 呼吸 1 分鐘（真的建立、排在今天）
-//   → 開始訓練 → 問要不要錄影（答了才開鏡頭；電腦選「要錄」、手機選「不錄」各走一次）→ 開始第 1 組 → （一邊錄）一邊倒數 → 做完這一組 → 完成今天的訓練 → 心得 → 紀錄 → 球 → 說明（完成）。
-//   之後再說、略過、做完都記在這個帳號，不再自動開始；說明頁「重新看新手教學」從自我檢查開始；「在新手教學裡做一次」只做匯入那一段；手機（390）也走一次。
+//   歡迎 → 打開新手禮包（一顆寵物蛋）→ 自我檢查（網頁本身的對話框）→ 有沒有以前的紀錄（有：設定 → 從備份檔還原 → 說明的連接 AI；沒有：跳過）→ 課表 → 新增課表 → 呼吸 1 分鐘（真的建立、排在今天）
+//   → 開始訓練 → 問要不要錄影（答了才開鏡頭；電腦選「要錄」、手機選「不錄」各走一次）→ 開始第 1 組 → （一邊錄）一邊倒數 → 做完這一組 → 完成今天的訓練 → 蛋孵出來、取名字 → 心得 → 紀錄 → 球 → 說明（完成）。
+//   之後再說、略過、做完都記在這個帳號，不再自動開始；說明頁「重新看新手教學」從自我檢查開始（禮包開過了）；「在新手教學裡做一次」只做匯入那一段；手機（390）也走一次。
 // 接本機的後端（server/dev.mjs，資料庫是這一次新開的暫存檔），帳號和資料都是假的。瀏覽器是靜音的無頭 Chrome，相機和麥克風是 Chrome 假的那一組（不會碰到真的相機）。
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
 const { open } = require('./lib/cdp.js'); const { backend, front, HELP: HELP0 } = require('./lib/env.js');
@@ -43,6 +43,12 @@ const HELP = () => {
 };
 /* 真的滑鼠：在畫面上 (x, y) 按一下（剛換畫面的 0.6 秒，訓練畫面的大按鈕不收，人也不會按那麼快） */
 const tap = async (p, [x, y]) => { await new Promise(r => setTimeout(r, 650)); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); };
+/* 新手禮包：亮的是「打開」，真的按下去；視窗開著的時候導覽讓開，按「好」就往下。回傳視窗裡的字和手上的蛋 */
+const gift = async (p, tapAt) => {
+  await tap(p, tapAt);
+  return p.ev(async () => { await __t.until(() => __t.modal(), 3000); await __t.frames(3); const m = __t.modal(), o = { title: m.querySelector('h2').firstChild.textContent, got: [...m.querySelectorAll('.shop-it strong')].map(x => x.textContent), hidden: document.querySelector('.tour-root').hidden, step: tour.step };
+    await __t.click('好', m); o.egg = !!S.pets.egg; o.left = giftLeft(); return o; });
+};
 const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.through && t.blocked && t.clear);
 
 (async () => {
@@ -67,8 +73,11 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   let r = await A.ev(async () => { const before = !!tour; await __signIn('g-tour', 'tour@example.com', '小途'); return { before, hash: location.hash }; });
   let t = await step(A, 'welcome', 'T1 first sign-in on a new account: the tour starts by itself — centred over a dim layer: "第一次來嗎？…", 之後再說 / 開始, no 略過 and no dots; nothing behind it can be pressed',
     t => !r.before && t.c && t.text === '第一次來嗎？跟著亮起來的地方按，五分鐘做完第一次訓練。' && eq(t.btns, ['之後再說', '開始']) && !t.skip && !t.dots, '開始', 'tour2-d00-welcome-1728');
-  r = await A.ev(async () => { await __t.until(() => __t.modal(), 3000); await __t.frames(2); const m = __t.modal(); return { title: m.querySelector('h2').firstChild.textContent, hidden: document.querySelector('.tour-root').hidden }; });
-  check('T2 "開始" opens the self-check first — the page\'s own dialog ("開始前，先看看身體狀況"); the tour gets out of the way while it is open', r.title === '開始前，先看看身體狀況' && r.hidden, r);
+  t = await step(A, 'gift', 'T1b first the starter pack on the home page: the hole is on its "打開" ("先打開新手禮包，裡面有一顆寵物蛋。"), no dots, only 略過', t => t.hit === '打開' && t.text === '先打開新手禮包，裡面有一顆寵物蛋。' && !t.dots && !t.btns.length && t.skip, null, 'tour2-d00a-gift-1728');
+  r = await gift(A, t.tap);
+  check('T1c pressing it really opens the pack (coins, food and an egg), the tour out of the way while the window is open', r.title === '新手禮包' && r.got.length === 3 && r.got[2] === '寵物蛋' && r.hidden && r.step === 'gift' && r.egg && !r.left, r);
+  r = await A.ev(async () => { await __t.until(() => __t.modal() && tour.step === 'check', 3000); await __t.frames(2); const m = __t.modal(); return { title: m.querySelector('h2').firstChild.textContent, hidden: document.querySelector('.tour-root').hidden }; });
+  check('T2 "好" goes on to the self-check — the page\'s own dialog ("開始前，先看看身體狀況"); the tour gets out of the way while it is open', r.title === '開始前，先看看身體狀況' && r.hidden, r);
   await shot(A, 'tour2-d00b-check-1728');
   await A.ev(async () => { const m = __t.modal(); for (const g of m.querySelectorAll('.pq-row .seg')) g.querySelectorAll('button')[1].click(); await __t.frames(1); await __t.click('好了', m); });
   await step(A, 'mob', 'T2b every answer "否" and no body check yet: "要做身體檢定嗎？", centred, with 之後再說 and 開始', t => t.c && t.text === '要做身體檢定嗎？五個動作，大約 5 分鐘。' && eq(t.btns, ['之後再說', '開始']) && !t.skip, '開始', 'tour2-d00c-mob-1728');
@@ -81,10 +90,10 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await step(A, 'aiAbout', 'T6 then "說明" in the side bar, for watches and other apps: "不用" or press it', t => t.hit === '說明' && eq(t.btns, ['不用']) && /^手錶或其他 App/.test(t.text), 'tap', 'tour2-d02c-ai-about-1728');
   t = await step(A, 'aiUrl', 'T7 on 說明, the connector part is opened for you and the hole is on the address and its "複製網址"', t => t.hit === '複製網址' && eq(t.btns, ['下一步']), '下一步', 'tour2-d02d-ai-url-1728');
   await step(A, 'aiApps', 'T8 then the four AI tabs and the steps under them, together', t => eq(t.btns, ['下一步']) && /幫我匯入紀錄/.test(t.text) && t.hole[3] - t.hole[1] > 150, '下一步', 'tour2-d02e-ai-apps-1728');
-  await step(A, 'plans', 'T9 second part: "課表" in the side bar, dot 2 of 5', t => t.hit === '課表' && eq(t.dots, [5, 2]) && t.text === '先排一份課表：按「課表」。', 'tap', 'tour2-d03a-plans-nav-1728');
+  await step(A, 'plans', 'T9 second part: "課表" in the side bar, dot 2 of 5', t => t.hit === '課表' && eq(t.dots, [5, 2]) && t.text === '練完一次，蛋就孵出來。先排一份課表：按「課表」。', 'tap', 'tour2-d03a-plans-nav-1728');
   await step(A, 'add', 'T10 on 課表: the hole is on "＋ 新增課表"', t => t.hit === '＋ 新增課表', 'tap', 'tour2-d03b-add-1728');
   await step(A, 'breath', 'T11 in the dialog the hole is on "呼吸 1 分鐘" (the dialog\'s first row, "先試一個動作")', t => t.hit === '呼吸 1 分鐘' && t.text === '先試最簡單的：呼吸 1 分鐘。', 'tap', 'tour2-d03c-breath-1728');
-  t = await step(A, 'start', 'T12 that really makes the plan and puts it on today: back on 訓練計劃 the hole is on "開始訓練"', t => t.hit === '開始訓練' && t.text === '排好了，就在今天。按「開始訓練」。' && eq(t.dots, [5, 3]), null, 'tour2-d04a-start-1728');
+  t = await step(A, 'start', 'T12 that really makes the plan and puts it on today: back on 訓練計劃 the hole is on "開始訓練"', t => t.hit === '開始訓練' && t.text === '排好了，就在今天。按「開始訓練」，要不要錄影等一下再選。' && eq(t.dots, [5, 3]), null, 'tour2-d04a-start-1728');
   r = await A.ev(() => { const tr = trainingOn(ymd()), p = tr && tr.plan, it = p && p.sessions[0].items[0]; return { title: p && p.title, n: [...S.plans.values()].length, it: it && [it.exerciseId, it.sets, it.durationSec, it.restSec], ex: (S.exercises.get('breathing') || {}).name, cues: (S.exercises.get('breathing') || {}).cues }; });
   check('T13 the plan is real: "呼吸 1 分鐘", one exercise 呼吸, 1 set of 60 seconds, scheduled today; it stays like any plan', r.title === '呼吸 1 分鐘' && r.n === 1 && eq(r.it, ['breathing', 1, 60, 0]) && r.ex === '呼吸' && r.cues.length === 2, r);
   await tap(A, t.tap);
@@ -103,6 +112,11 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await A.ev(async () => { await __t.sleep(1200); const l = S.logs.get(tour.logId), it = l.items[l.cursor]; it.setStartedAt -= 59000; });   // 一分鐘：測試不用真的等
   await step(A, 'finish', 'T18 time up: the bubble moves to "做完這一組" by itself', t => t.hit === '做完這一組' && t.text === '時間到了，按「做完這一組」。', 'tap', 'tour2-d04e-finish-1728');
   await step(A, 'done', 'T20 the clip just recorded plays where the photo was; the hole is on "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit) && t.text === '按「完成今天的訓練」。', 'tap', 'tour2-d04g-done-1728');
+  t = await step(A, 'pet', 'T20b the finish page: the egg has hatched, the hole is on its card with the name box, "蛋孵出來了！幫牠取個名字。"', t => t.text === '蛋孵出來了！幫牠取個名字。' && eq(t.btns, ['下一步']) && eq(t.dots, [5, 3]), null, 'tour2-d04g2-pet-1728');
+  r = await A.ev(() => { const b = document.querySelector('#main .pet-hatch .pet-name').getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { at: [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2)], through: !!e && e.classList.contains('pet-name') && !e.value && e.placeholder === S.pets.list[0].name }; });
+  await tap(A, r.at); await A.send('Input.insertText', { text: '豆豆' }); await A.ev(() => __tbtn('下一步'));
+  r = Object.assign(r, await A.ev(async () => { document.activeElement.blur(); await __t.frames(3); return { pets: S.pets.list.map(x => [x.name, x.born === [...S.logs.keys()][0], !!x.new]), egg: S.pets.egg, toast: [...document.querySelectorAll('.toast')].map(x => x.textContent).join('|') }; }));
+  check('T20c the name box only hints at the kind (nothing to erase first) and can be typed in through the hole; the pet from this very workout is called 豆豆', r.through && eq(r.pets, [['豆豆', true, false]]) && !r.egg && /名字存好了：豆豆/.test(r.toast), r);
   await step(A, 'refl', 'T21 the finish page: the hole is on the reflection box ("錄心得" / "只錄聲音"), with "下一步" (no need to record)', t => /錄心得.*只錄聲音/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d04h-reflection-1728');
   await step(A, 'records', 'T22 fourth part: "紀錄" in the side bar', t => t.hit === '紀錄' && eq(t.dots, [5, 4]), 'tap', 'tour2-d05a-records-nav-1728');
   await step(A, 'ball', 'T23 on 紀錄 the hole is on today\'s ball, 呼吸, with its small camera', t => /^呼吸/.test(t.hit) && eq(t.btns, ['下一步']), '下一步', 'tour2-d05b-ball-1728');
@@ -156,7 +170,8 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   r = await D.ev(async () => { await __t.until(() => document.body.classList.contains('landing'), 5000); const land = document.body.classList.contains('landing'); await __t.click('先試試看'); return { land, state: cloud.state }; });
   t = await step(D, 'welcome', 'T40 signed out, "先試試看" at the bottom of the landing page goes into the page (the nav is back) and starts the tutorial with its welcome',
     t => t.c && eq(t.btns, ['之後再說', '開始']) && r.land && r.state === 'out', '開始');
-  await D.ev(async () => { await __t.until(() => __t.modal(), 3000); await __t.click('略過', __t.modal()); });
+  t = await step(D, 'gift', 'T40b signed out there is a starter pack too', t => t.hit === '打開', null); await gift(D, t.tap);
+  await D.ev(async () => { await __t.until(() => __t.modal() && tour.step === 'check', 3000); await __t.click('略過', __t.modal()); });
   await step(D, 'history', 'T41 then the self-check and the history question, as on first sign-in', t => t.c, '沒有');
   await step(D, 'plans', 'T42 "課表" in the side bar (the landing page is gone), four dots', t => t.hit === '課表' && eq(t.dots, [4, 1]), null);
   r = await D.ev(async () => { document.querySelector('.tour-bub .tour-skip').click(); await __t.frames(2); return { tour: !!tour, kv: await __tourKv(), skip: await DB.get('kv', 'aboutSkip'), land: document.body.classList.contains('landing') }; });
@@ -170,12 +185,14 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   const C = await boot('tourC', 390, 844);
   await C.ev(() => __signIn('g-phone', 'phone@example.com', '小機'));
   await step(C, 'welcome', 'P1 390: the welcome is centred and fits', t => t.c && t.bub[0] >= 12 && t.bub[2] <= 378, '開始', 'tour2-p00-welcome-390');
-  await C.ev(async () => { await __t.until(() => __t.modal(), 3000); await __t.frames(2); });
+  t = await step(C, 'gift', 'P1b the starter pack: scrolled into view, the hole is on "打開"', t => t.hit === '打開' && t.text === '先打開新手禮包，裡面有一顆寵物蛋。', null, 'tour2-p00a-gift-390');
+  r = await gift(C, t.tap); check('P1c the pack opens and there is an egg', r.got.length === 3 && r.egg && !r.left && r.hidden, r);
+  await C.ev(async () => { await __t.until(() => __t.modal() && tour.step === 'check', 3000); await __t.frames(2); });
   await shot(C, 'tour2-p00b-check-390');
   await C.ev(async () => { await __t.click('略過', __t.modal()); });
   await step(C, 'history', 'P2 the history question (略過 on the self-check also goes on)', t => t.c, '沒有', 'tour2-p01-history-390');
   await step(C, 'plans', 'P3 the menu is shut on a phone, so the hole is on ☰ first: "先按 ☰ 打開選單。", four dots', t => t.menu && t.text === '先按 ☰ 打開選單。' && eq(t.dots, [4, 1]), 'tap', 'tour2-p03a-menu-390');
-  await step(C, 'plans', 'P3b the menu slides open: now the hole is on "課表" inside it, with the step\'s own words', t => t.hit === '課表' && t.text === '先排一份課表：按「課表」。' && eq(t.dots, [4, 1]), 'tap', 'tour2-p03a-plans-390');
+  await step(C, 'plans', 'P3b the menu slides open: now the hole is on "課表" inside it, with the step\'s own words', t => t.hit === '課表' && t.text === '練完一次，蛋就孵出來。先排一份課表：按「課表」。' && eq(t.dots, [4, 1]), 'tap', 'tour2-p03a-plans-390');
   await step(C, 'add', 'P4 "＋ 新增課表"', t => t.hit === '＋ 新增課表', 'tap', 'tour2-p03b-add-390');
   await step(C, 'breath', 'P5 "呼吸 1 分鐘" in the dialog', t => t.hit === '呼吸 1 分鐘', 'tap', 'tour2-p03c-breath-390');
   await step(C, 'start', 'P6 "開始訓練"', t => t.hit === '開始訓練' && eq(t.dots, [4, 2]), 'tap', 'tour2-p04a-start-390');
@@ -191,6 +208,7 @@ const good = t => t.shown && t.inView && t.over === 0 && (t.c ? t.blocked : t.th
   await C.ev(async () => { await __t.sleep(1200); const l = S.logs.get(tour.logId), it = l.items[l.cursor]; it.setStartedAt -= 59000; });
   await step(C, 'finish', 'P10 "做完這一組"', t => t.hit === '做完這一組', 'tap', 'tour2-p04e-finish-390');
   await step(C, 'done', 'P12 "完成今天的訓練"', t => /^完成今天的訓練/.test(t.hit), 'tap', 'tour2-p04g-done-390');
+  await step(C, 'pet', 'P12b the pet that hatched, with its name box; "下一步" keeps the name it has', t => t.text === '蛋孵出來了！幫牠取個名字。' && eq(t.btns, ['下一步']), '下一步', 'tour2-p04g2-pet-390');
   await step(C, 'refl', 'P13 the reflection box', t => /錄心得.*只錄聲音/.test(t.hit), '下一步', 'tour2-p04h-reflection-390');
   r = await C.ev(() => [...S.logs.values()].map(l => [l.status, l.items[0].sets.length, !!l.items[0].sets[0].videoId]));
   check('P13b the set is in the record, with no video', eq(r, [['done', 1, false]]), r);
