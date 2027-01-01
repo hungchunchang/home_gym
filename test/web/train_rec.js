@@ -272,7 +272,86 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   });
   check('R29 the camera cut off in the middle of a set: what was recorded is kept, 錄影中 goes off, and the next sets open the camera again and record', eq(r, { live: [false, true, true], vids: [true, true, true] }), r);
   check('R27 no page errors', p.errs.length === 0, p.errs.slice(0, 5));
-  console.log(`\n${pass} passed, ${fail} failed`);
   await p.close();
+
+  /* ---------- 手機的錄影是一秒交一小段（電腦 Chrome 的 MP4 是停下來才一次交出來，所以上面的檢查看不出來）。
+     這裡不讓 Chrome 用 MP4，改用也是一秒交一段的 WebM：每個動作的最後一組做完馬上關相機，那一段還是要完整、放得出來 ---------- */
+  const q = await open(FILE, 'train_rec_chunks', { media: true, pre: 'const sup0 = MediaRecorder.isTypeSupported.bind(MediaRecorder); MediaRecorder.isTypeSupported = t => !/mp4/.test(t) && sup0(t);' });
+  await q.ev(HELP);
+  const id2 = await q.ev(async P => {
+    P.weekOf = ymd(mondayOf(new Date())); P.sessions[0].day = dayKeyOf(ymd());
+    const v = validatePlan(P); const plan = await commitPlanImport(v); S.settings.recCountdown = 0; saveSettings(); return plan.id;
+  }, PLAN);
+  r = await q.ev(async id => {
+    const plan = S.plans.get(id); startSession(plan, plan.sessions[0]); await __t.until(() => document.querySelector('#main .tr-panel .big-btn'), 4000);
+    await __wait(() => window.__gum > 0 && document.querySelector('#main .rs-pip video'));
+    const live = () => !!document.querySelector('#main .rs-live'), setDone = n => __t.until(() => { const l = __lastLog(), s = l.items[0].sets[n - 1]; return s && s.videoId && S.videos.get(s.videoId); }, 12000);
+    for (let n = 1; n <= 3; n++) {   // 甲：三組，每組錄 2.4 秒左右（至少交過兩小段）
+      await __press(__big()); await __t.until(live, 5000); await __t.sleep(2400); await __press(__big()); await setDone(n);
+      if (n < 3) await __t.until(() => /直接開始|開始第/.test((__big() || {}).textContent || ''), 4000);
+    }
+    const phase = __it().phase;
+    await __press(__big()); await __t.until(() => __log().cursor === 1 && __big(), 4000);   // 下一個動作：平板 3 秒、只有一組（第一組就是最後一組）
+    await __press(__big()); await __t.until(live, 5000); await __t.sleep(2400);
+    if (__it().phase === 'set') await __press(__big());
+    await __t.until(() => { const s = __log().items[1].sets[0]; return s && s.videoId && S.videos.get(s.videoId); }, 12000);
+    const look = async vid => {
+      const b = await videoBlob(vid), head = new Uint8Array(await b.slice(0, 12).arrayBuffer()), v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(b);
+      const ok = await new Promise(res => { v.onloadedmetadata = () => res(true); v.onerror = () => res(false); setTimeout(() => res(false), 5000); });
+      return { kind: vidKind(head), cut: vidCut(head), size: b.size, plays: ok, w: v.videoWidth, dur: S.videos.get(vid).durationSec };
+    };
+    const l = __log(), out = [];
+    for (const s of [...l.items[0].sets, ...l.items[1].sets]) out.push(await look(s.videoId));
+    return { phase, clips: out, toast: __t.lastToast() };
+  }, id2);
+  const big = Math.max(...r.clips.map(c => c.size));
+  check('R30 a recorder that hands over a piece every second (like the phones): the last set of an exercise is closed at once, and its clip is still whole — starts like a video, plays, about as big as the other sets (not just the last second)',
+    r.phase === 'wrap' && r.clips.length === 4 && r.clips.every(c => c.kind === 'video/webm' && !c.cut && c.plays && c.w > 0) && r.clips.slice(0, 3).every(c => c.size > big * .5) && r.clips[3].size > 40000, r);
+  r = await q.ev(async () => {   // 停下來馬上錄下一段、停下來馬上關：兩段都要完整
+    const c = createSetCam(() => {}); c.open(); await __t.until(() => c.state === 'ready', 8000);
+    c.record(); await __t.sleep(2300); const a = c.stop(); c.record(); await __t.sleep(2300); const b = c.stop(); c.close();
+    const st = c.stream, ra = await a, rb = await b, head = async x => vidKind(new Uint8Array(await x.blob.slice(0, 12).arrayBuffer()));
+    await __t.sleep(200);
+    return { a: [await head(ra), ra.blob.size, ra.dur], b: [await head(rb), rb.blob.size, rb.dur], closed: c.state === 'off' && !st, camOff: (window.__stream ? window.__stream.getTracks() : []).every(t => t.readyState === 'ended') };
+  });
+  check('R31 stopping and recording the next one right away, then closing right away: both clips are whole, and the camera is switched off once the last one is in',
+    r.a[0] === 'video/webm' && r.b[0] === 'video/webm' && r.a[1] > 40000 && r.b[1] > 40000 && r.closed && r.camOff, r);
+  r = await q.ev(async () => {   // 以前存壞的（只剩後面一小段）：寫清楚，不叫人再試
+    const ex = [...S.exercises.values()][0], good = await videoBlob([...S.videos.values()].find(v => v.durationSec).id), tail = good.slice(good.size - 30000, good.size, 'video/webm');
+    const m = await addVideo(ex, tail, { source: 'camera', durationSec: 41, logId: 'log_cut' });
+    const url = await videoUrl(m.id), gone = videoGone(m).textContent, w = vidWait(); w.fail(null, CUT_MSG());
+    return { url, cut: vidCuts.has(m.id), gone, retry: !!w.el.querySelector('button'), text: w.el.textContent };
+  });
+  check('R32 a clip saved broken before the fix (only its last piece): no player, it says "這一段錄影沒有存完整，放不出來", and there is no "再試一次"',
+    r.url === null && r.cut && r.gone === '這一段錄影沒有存完整，放不出來' && !r.retry && r.text === '這一段錄影沒有存完整，放不出來', r);
+  r = await q.ev(async () => {   // 剩下的那一小段開頭剛好像舊的 .mov（mdat）：用這個 App 錄的一樣算壞掉；自己選檔案放進來的不算
+    const ex = [...S.exercises.values()][0], junk = new Uint8Array(120000); junk.set([0, 1, 0xc4, 0x20, 0x6d, 0x64, 0x61, 0x74]); for (let i = 8; i < junk.length; i++) junk[i] = (i * 31) % 251;
+    const mk = () => new Blob([junk], { type: 'video/mp4' });
+    const cam = await addVideo(ex, mk(), { source: 'camera', durationSec: 75, logId: 'log_cut' }), up = await addVideo(ex, mk(), { source: 'upload', durationSec: 75 });
+    const a = await videoUrl(cam.id), b = await videoUrl(up.id);
+    return { cam: a, camCut: vidCuts.has(cam.id), gone: videoGone(cam).textContent, up: String(b).slice(0, 5), upCut: vidCuts.has(up.id), fresh: await blobCut(mk(), { source: 'camera' }), head: [vidCutFor({ source: 'camera' }, junk.slice(0, 12)), vidCutFor({ source: 'upload', durationSec: 75 }, junk.slice(0, 12), 120000), vidCutFor({ durationSec: 75 }, junk.slice(0, 12), 120000), vidCutFor({ durationSec: 75 }, junk.slice(0, 12), 9e6), vidCutFor(null, junk.slice(0, 12))] };
+  });
+  check('R32b what is left starts like an old .mov (mdat): a clip this app recorded is still "沒有存完整" (奶奶的側蹲, 116 KB); a file the user picked themselves is left alone; unknown origin goes by size against length',
+    r.cam === null && r.camCut && r.gone === '這一段錄影沒有存完整，放不出來' && r.up === 'blob:' && !r.upCut && r.fresh === true && JSON.stringify(r.head) === '[true,false,true,false,false]', r);
+  r = await q.ev(async () => {   // 自己的當日影片清單：放不出來的那一段有「刪掉」，按了就刪（不再問一次），紀錄上不再指著它
+    const ex = [...S.exercises.values()][0], date = '2026-11-20', at = date + 'T04:00:00.000Z', junk = new Uint8Array(90000); junk.set([0, 1, 0xc4, 0x20, 0x6d, 0x64, 0x61, 0x74]); for (let i = 8; i < junk.length; i++) junk[i] = (i * 17) % 251;
+    const log = { id: 'log_cutdel', planId: null, sessionId: null, planTitle: '', sessionTitle: '下肢', date, startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true, items: [{ exerciseId: ex.id, name: ex.name, bodyParts: (ex.bodyParts || []).slice(),
+      planned: { sets: 1, reps: 6, durationSec: null, perSide: false, weightKg: 0, restSec: 60, note: '' }, phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: at, endedAt: at, done: true, skipped: false, sets: [{ startedAt: at, endedAt: at, elapsedSec: 41, reps: 6, durationSec: null, weightKg: 0 }], note: '', videoIds: [] }] };
+    S.logs.set(log.id, log); await persist('logs', log);
+    const v = await addVideo(ex, new Blob([junk], { type: 'video/mp4' }), { source: 'camera', durationSec: 41, logId: log.id });
+    log.items[0].sets[0].videoId = v.id; log.items[0].videoIds = [v.id]; await persist('logs', log);
+    while (modalStack.length) modalStack[modalStack.length - 1].close();
+    openDayReel(date); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-row.cut .cut-del'), 15000);
+    const row = __t.modal().querySelector('.rl-row'), chk = row.querySelector('input[type=checkbox]');
+    const before = { text: row.querySelector('.rl-strip > p').textContent, cam: !!row.querySelector('.rl-frame .cut-cam'), on: chk.checked, dis: chk.disabled, off: row.classList.contains('off'), asks: 0 };
+    row.querySelector('.cut-del').click(); await __t.until(() => !row.classList.contains('cut'), 15000); await __t.frames(2);
+    const l = S.logs.get(log.id).items[0];
+    return { before, dialogs: document.querySelectorAll('.modal').length, toast: __t.lastToast(), has: S.videos.has(v.id), blob: !!(await DB.get('blobs', v.id)), ref: [l.sets[0].videoId || '', (l.videoIds || []).join()], cls: row.className, dis: chk.disabled, on: chk.checked, del: !!row.querySelector('.cut-del') };
+  });
+  check('R32c 刪掉 on one\'s own broken clip in the day-video list: one press deletes it (no second question) from this device and from the record; the row becomes a picture row that can be ticked',
+    r.before.text === '這一段錄影沒有存完整，放不出來' && r.before.cam && !r.before.on && r.before.dis && !r.before.off && r.dialogs === 1 && r.toast === '影片已刪除' && !r.has && !r.blob && r.ref.join('|') === '|' && /\bpic\b/.test(r.cls) && !/\bcut\b/.test(r.cls) && !r.dis && !r.on && !r.del, r);
+  check('R33 no page errors there either', q.errs.length === 0, q.errs.slice(0, 5));
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await q.close();
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(1); });

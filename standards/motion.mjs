@@ -4,8 +4,9 @@
 import { MID } from './model.mjs';
 import { VARIANTS } from './variants.mjs';
 import { POSES, go, leanFor } from './poses.mjs';
+import { LIBRARY, LIB_MOVES } from './library.mjs';
 
-const ALL = { ...POSES, ...VARIANTS };
+const ALL = { ...POSES, ...VARIANTS, ...LIBRARY };
 const TAU = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, mixP = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], add = (a, x, y) => [a[0] + x, a[1] + y];
 const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / TAU, far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /* 兩段連起來從 a 到 b，中間那個關節在哪裡；s 選彎向哪一邊（跟 poses.mjs 的一樣） */
@@ -51,7 +52,7 @@ const fore = (id, a, k = 1) => (b, t) => { const { elbow2, hand2, ...e } = POSES
 const handTo = (id, from, s, more = () => ({})) => (b, t) => { const e = ALL[id](b), hand = mixP(from(b, e), e.hand, t); return { ...e, hand, elbow: elbowOf(b, e.shoulder, hand, s), ...(e.bar ? { bar: hand } : {}), ...(e.plate ? { plate: hand } : {}), ...(e.ropes ? { ropes: [[hand, e.ropes[0][1]]] } : {}), ...more(b, e, hand, t) }; };
 /* 躺在椅子上從側面看的臥推：標準的圖是從上面看握距，看不出槓怎麼走 */
 const bench = () => (b, t) => {
-  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [9, y + 13], t);
+  const y = 50, shoulder = [0, y], hip = [b.trunk, y], ankle = [hip[0] + b.thigh * .8, 0], hand = mixP([1, y + (b.upper + b.fore) * .985], [15, y + 13], t);   // 槓放到胸口，不是脖子
   return { ankle, knee: knee2Of(b, hip, ankle), hip, shoulder, hand, elbow: elbowOf(b, shoulder, hand, -1), bar: hand, boxes: [[-26, 0, hip[0] + 9, y - 8]], marks: [] };
 };
 const hang2 = id => (b, t) => ({ ...POSES[id](b), up: t });
@@ -65,7 +66,7 @@ const walk = (id, len, lift, lean) => Object.assign((b, t) => {
 const alt = f => Object.assign(f, { alt: true });
 /* 撐著地、身體一直線：以 root 為軸，往上往下 */
 const press = (id, root, more) => (b, t) => {
-  const e = POSES[id](b), len = far(e[root], e.shoulder), L = (b.upper + b.fore) * .994; let a0 = dirOf(e[root], e.shoulder), lo = a0 - 40;   // a0：手推直的時候身體幾度
+  const e = ALL[id](b), len = far(e[root], e.shoulder), L = (b.upper + b.fore) * .994; let a0 = dirOf(e[root], e.shoulder), lo = a0 - 40;   // a0：手推直的時候身體幾度
   for (let i = 0; i < 40; i++) { const m = (a0 + lo) / 2; if (far(go(e[root], len, m), e.hand) > L) lo = m; else a0 = m; }
   const a = mix(a0, dirOf(e[root], e.shoulder), t);
   const p = more(b, e, a), shoulder = go(e[root], len, a); return { ...e, ...p, shoulder, elbow: elbowOf(b, shoulder, e.hand, -1) };
@@ -170,18 +171,31 @@ export const MOTION = {
   }, { loop: true }),
 
   /* 只有圖的動作（variants.mjs） */
-  ...Object.fromEntries(['pallof-tall', 'pallof-half', 'pallof-tandem'].map(id => [id, handTo(id, (b, e) => add(e.shoulder, 13, -13), -1)])),
+  ...Object.fromEntries(['pallof-tall', 'pallof-half', 'pallof-tandem', 'pallof'].map(id => [id, handTo(id, (b, e) => add(e.shoulder, 13, -13), -1)])),
+  'pallof-rotation': Object.assign((b, t) => {   // 手從胸口推直 → 身體轉開（從側面看手往身體靠）→ 轉回來 → 收回胸口
+    const e = ALL['pallof-rotation'](b), near = add(e.shoulder, 13, -13), u = x => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, x)))) / 2, out = t < .5 ? u(t / .22) : u((1 - t) / .22), turn = u(1 - Math.abs(t - .5) / .24);
+    const h0 = mixP(near, e.hand, out), el0 = elbowOf(b, e.shoulder, h0, -1), k = Math.cos(turn * 58 * TAU), sq = q => [e.shoulder[0] + (q[0] - e.shoulder[0]) * k, q[1]], hand = sq(h0);
+    return { ...e, hand, elbow: sq(el0), ropes: [[hand, e.ropes[0][1]]] };
+  }, { loop: true }),
+  'incline-push-up': press('incline-push-up', 'ankle', (b, e, a) => { const knee = go(e.ankle, b.shank, a); return { knee, hip: go(knee, b.thigh, a) }; }),
+  'feet-up-push-up': press('feet-up-push-up', 'ankle', (b, e, a) => { const knee = go(e.ankle, b.shank, a); return { knee, hip: go(knee, b.thigh, a) }; }),
+  'handstand-push-up'(b, t) { const e = ALL['handstand-push-up'](b), d = (e.shoulder[1] - 31) * (1 - t), p = {}; for (const k of ['shoulder', 'hip', 'knee', 'ankle', 'foot']) p[k] = add(e[k], 0, -d); return { ...e, ...p, elbow: elbowOf(b, p.shoulder, e.hand, 1) }; },
+  'incline-dumbbell-press': handTo('incline-dumbbell-press', (b, e) => add(e.shoulder, 12, 10), -1),
+  'standing-dumbbell-press': handTo('standing-dumbbell-press', (b, e) => add(e.shoulder, 13, 3), -1),
+  'one-arm-press': handTo('one-arm-press', (b, e) => add(e.shoulder, 13, 3), -1),
   'standing-row': handTo('standing-row', (b, e) => add(e.shoulder, (b.upper + b.fore) * .94, -17), -1),
   'single-leg-squat'(b, t) {
     const e = ALL['single-leg-squat'](b), s = bent(b, 3, 178, 2), knee2 = go(s.hip, b.thigh, 150), p = tween({ ...s, knee2, ankle2: go(knee2, b.shank, 158), toe2: go(go(knee2, b.shank, 158), 13, 70), ...reach(b, s.shoulder, 150, 146) }, e, t);
     return { ...e, ...p };
   },
+  /* 動作庫另外畫的（library.mjs） */
+  ...LIB_MOVES,
 };
 /* 左右換邊（輪流的動作） */
 const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
 export function flip(p) { const q = { ...p }; for (const [a, b] of PAIR) if (p[b]) { q[a] = p[b]; q[b] = p[a] || [p.ankle[0] + 18, p.ankle[1]]; } return q; }
 /* 一輪幾秒（沒寫的 3.4 秒；輪流的是左右各一次） */
-const SEC = { 'farmer-walk': 1.3, 'tandem-walk': 2, march: 3, 'jumping-jack': 1.6, 'mountain-climber': 2.4, burpee: 5.5, 'kettlebell-swing': 2.2, 'bird-dog': 7, 'dead-bug': 7 };
+const SEC = { 'farmer-walk': 1.3, 'tandem-walk': 2, march: 3, 'jumping-jack': 1.6, 'mountain-climber': 2.4, burpee: 5.5, 'pallof-rotation': 6, 'kettlebell-swing': 2.2, 'bird-dog': 7, 'dead-bug': 7 };
 export const secOf = id => SEC[id] || 3.4;
 /* 一輪：n 格的姿勢。來回的動作兩頭各停一下；輪流的左右各做一次；撐著不動的只有一格 */
 export function frames(id, b, n = 40) {

@@ -247,19 +247,20 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   check('F7c 390: the same on "說明": closing a feature leaves its row where it was, and no empty space stays once you scroll back up',
     abHold.rows.length > 5 && abHold.rows.every(([, a, b, c]) => Math.abs(a - b) <= 1 && Math.abs(a - c) <= 1) && abHold.rows.some(r => r[4] > 0) && abHold.doc[0] === abHold.doc[1], abHold);
   // 手機的選單：從左邊滑出來、灰色的那一層、按旁邊或選了一頁就收回去
-  const before = await NF.ev(async () => { await __t.go('#/'); await __t.sec('needs'); window.scrollTo(0, 300); await __t.frames(2); return { ...__nav(), y: Math.round(scrollY) }; });
+  // 剛打開那一格，裡面的東西晚一點才排好的話，瀏覽器會自己把捲動位置挪 1px（GitHub 的機器上發生過：300 變 301）。所以捲完等版面不動了才量，之後都跟這個量到的位置比
+  const before = await NF.ev(async () => { await __t.go('#/'); await __t.sec('needs'); window.scrollTo(0, 300); await __t.idle(250); return { ...__nav(), y: Math.round(scrollY) }; });
   await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible' && document.querySelector('#drawer').getBoundingClientRect().left === 0, 1000, 15); await __t.idle(100); });
   let dw = await NF.ev(() => __drawer()), mid = await NF.ev(() => __nav());
   await NF.shot(path.join(OUT, 'menu-390.png'));
   check('M1 390: ☰ opens the menu from the left: full height, most of the width, over a grey layer that covers the page; the brand and ✕ on its top row; the six tabs one under the other, "說明" and "設定" at the bottom under a line; the page behind can not be used',
     dw.left === 0 && dw.top === 0 && dw.h === 844 && dw.w >= 280 && dw.w <= 332 && eq(dw.scrim, [0, 0, 390, 844]) && dw.scrimOn && dw.vis === 'visible' && dw.inert && eq(dw.names, SIX) && dw.col && dw.sepAbove && dw.bottom <= 844 && dw.bottom >= 800 && dw.head.sameRow && dw.head.brandLeft <= 24 && dw.head.xRight <= 16 && dw.expanded === 'true', dw);
-  check('M1b opening the menu moves nothing on the page: the bar, the content and the scroll position stay where they were', dw.y === before.y && before.y === 300 && eq(mid.bar, before.bar) && eq(mid.main, before.main) && eq(mid.menu, before.menu) && eq(mid.title, before.title), { y: [before.y, dw.y], bar: [before.bar, mid.bar], main: [before.main, mid.main] });
+  check('M1b opening the menu moves nothing on the page: the bar, the content and the scroll position stay where they were', dw.y === before.y && Math.abs(before.y - 300) <= 1 && eq(mid.bar, before.bar) && eq(mid.main, before.main) && eq(mid.menu, before.menu) && eq(mid.title, before.title), { y: [before.y, dw.y], bar: [before.bar, mid.bar], main: [before.main, mid.main] });
   let shutA = await NF.ev(async () => { document.querySelector('#scrim').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15); return { ...__nav(), y: Math.round(scrollY), hash: location.hash }; });
   let shutB = await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15); document.querySelector('#tabs [data-tab="stats"]').click(); await __t.until(() => location.hash === '#/stats' && getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1500, 15); await __t.idle(200); return { ...__nav(), hash: location.hash }; });
   let shutC = await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15); document.querySelector('#tabs [data-tab="stats"]').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15); return { ...__nav(), hash: location.hash }; });
   let shutD = await NF.ev(async () => { document.querySelector('#menu-btn').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'visible', 1000, 15); document.querySelector('#drawer-x').click(); await __t.until(() => getComputedStyle(document.querySelector('#drawer')).visibility === 'hidden', 1000, 15); return __nav(); });
   check('M2 the menu shuts when you tap the grey layer (staying on the page, same scroll), when you choose a page (it goes there, the page name in the bar changes, no back link), when you choose the page you are already on, and with ✕',
-    shutA.shut && !shutA.open && shutA.hash === '#/settings' && shutA.y === 300 && shutA.expanded === 'false' && shutB.shut && shutB.hash === '#/stats' && shutB.titleText === '紀錄' && shutB.back === '' && shutB.on === 'stats' && shutC.shut && shutC.hash === '#/stats' && shutD.shut && !shutD.open,
+    shutA.shut && !shutA.open && shutA.hash === '#/settings' && shutA.y === before.y && shutA.expanded === 'false' && shutB.shut && shutB.hash === '#/stats' && shutB.titleText === '紀錄' && shutB.back === '' && shutB.on === 'stats' && shutC.shut && shutC.hash === '#/stats' && shutD.shut && !shutD.open,
     { a: [shutA.shut, shutA.hash, shutA.y], b: [shutB.shut, shutB.hash, shutB.titleText, shutB.back], c: [shutC.shut, shutC.hash], d: shutD.shut });
   await NF.size(1728, 1000);
   // 電腦：☰ 把側欄收成一排圖示，記在這台裝置上
@@ -443,6 +444,17 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   // 已經在說明頁的時候（視窗不會在那一頁開，但函式自己要撐得住）
   let direct = await N.ev(async () => { await __t.go('#/about'); window.scrollTo(0, 0); goAboutConnect(); await __t.idle(300, 100); return { ys: [1, 1], ...__where() }; });
   check('A10 called while already on "說明": scrolls and focuses just the same, without adding a history step', direct.has && direct.focus && direct.hTop >= 0 && direct.hBottom <= direct.vh && direct.hash === '#/about', direct);
+  // 電腦：內容上面那一條（?、語言、帳號）固定在最上面，不跟著頁面捲走；設定頁右邊那一格黏在它下面，不會被蓋住
+  await N.size(1280, 800);
+  const pin = await N.ev(async () => { await __t.go('#/library'); await __t.quiet(); window.scrollTo(0, 0); await __t.frames(2);
+    const b = document.querySelector('#acctbar'), r0 = b.getBoundingClientRect(), line0 = document.body.classList.contains('scrolled');
+    window.scrollTo(0, 900); await __t.sleep(120); const r1 = b.getBoundingClientRect(), y = window.scrollY, line1 = document.body.classList.contains('scrolled');
+    const hit = document.elementFromPoint(r1.right - 60, r1.top + r1.height / 2), onTop = !!(hit && hit.closest('#acctbar'));
+    await __t.go('#/settings'); await __t.quiet(); window.scrollTo(0, 9999); await __t.sleep(120);
+    const sb = document.querySelector('.setl.two .set-b'), bb = b.getBoundingClientRect();
+    return { top0: r0.top, top1: r1.top, y, line0, line1, onTop, setY: window.scrollY, setTop: sb ? Math.round(sb.getBoundingClientRect().top) : null, barBottom: Math.round(bb.bottom), barTop: bb.top }; });
+  check('P1 computer: the strip with "?", the language and the account stays at the top when the page scrolls (a line under it only once scrolled), and on "設定" the open section sticks below it, not under it',
+    pin.top0 === 0 && pin.top1 === 0 && pin.y > 500 && !pin.line0 && pin.line1 && pin.onTop && pin.barTop === 0 && (pin.setY < 2 || (pin.setTop !== null && pin.setTop >= pin.barBottom)), pin);
   check('Z1 no errors on the site page', N.errs.length === 0, N.errs);
   await N.close(); await srvN.close(); await be.close();
   console.log(`\n${pass}/${pass + fail} checks passed`);

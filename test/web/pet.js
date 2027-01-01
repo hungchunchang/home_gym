@@ -38,6 +38,19 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
     const old = petsOf({ v: 1, list: [cat('a', '三花貓', { new: true }), cat('b', '三花貓'), cat('c', ''), cat('d', '花花', { new: true }), { id: 'e', kind: 'cat', coat: 'orange', name: '橘貓', at, new: true }], with: 'a', egg: null }).list.map(y => y.name);
     await petSave(keep); return { x: x && x.name, two, old }; });
   check('B4 三花貓每一隻預設都叫小咪：已經有一隻小咪也一樣；以前孵出來還沒取名字的也改叫小咪，取好的名字和其他寵物不動', e2.x === '小咪' && e2.two.join() === '小咪,小咪' && e2.old.join() === '小咪,三花貓,小咪,花花,橘貓', e2);
+  const e3 = await ev(async () => { const keep = S.pets, logs = new Map(S.logs), t = ymd(), cat = { id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: t };
+    const back = (id, date, more) => ({ ...logs.get('L1'), id, date, status: 'done', backfilled: true, free: false, ...more }), egg = more => ({ kind: 'dog', coat: 'tan', at: '2026-01-01', ...more }), put = (e, list) => { S.pets = petsOf({ v: 1, list: list || [cat], with: list ? null : 'p1', egg: e }); };
+    for (const id of [...S.logs.keys()]) S.logs.delete(id);   // 前面幾次是在 App 裡練的，先拿開
+    S.logs.set('O1', back('O1', '2026-12-01')); S.logs.set('O2', back('O2', '2026-12-02')); S.logs.set('O3', back('O3', '2026-12-03')); put(egg()); petHatch(null); const old = S.pets.egg.did || 0;
+    S.logs.set('T1', back('T1', t)); S.logs.set('T2', back('T2', t, { backfilled: false, source: 'garmin' })); petHatch(null); const one = S.pets.egg.did, day = S.pets.egg.day === t; petHatch(null); petHatch(null); const again = S.pets.egg.did;
+    put(egg({ did: 2, day: '2026-12-31' })); const born = petHatch(null), n = S.pets.list.length;   // 前一天算過的，今天的補登再算一次：第三次，孵出來
+    put(egg({ did: 1 })); petHatch('LIVE'); const live = S.pets.egg.did; petHatch(null); const after = S.pets.egg.did;   // 今天先在 App 裡練完，再補登的不多算
+    put(egg(), []); const first = petHatch(null);   // 第一顆蛋：今天補登一筆就孵出來
+    put(null); petLuck = () => 0; petFind(); petLuck = () => .9; petHatch(null); const found = S.pets.egg && (S.pets.egg.did || 0);   // 今天撿到的蛋：今天的補登不算
+    for (const id of [...S.logs.keys()]) S.logs.delete(id); for (const [k, v] of logs) S.logs.set(k, v); await petSave(keep);
+    return { old, one, day, again, born: !!born, n, live, after, first: !!first, found }; });
+  check('B5 補登、匯入的紀錄：日期是以前的不算；今天的算一次、一天最多一次（補登兩筆、看幾次都一樣）；隔天再補登再算，滿三次孵出來；今天在 App 裡練過了再補登不多算；第一顆蛋今天補登一筆就孵；今天撿到的蛋不算今天的補登',
+    e3.old === 0 && e3.one === 1 && e3.day && e3.again === 1 && e3.born && e3.n === 2 && e3.live === 2 && e3.after === 2 && e3.first && e3.found === 0, e3);
   const f = await ev(async () => { petLuck = () => 0; S.shop = shopOf({ v: 1, earned: 100, last: null, own: [], use: {} }); S.logs.set('L3', { ...S.logs.get('L1'), id: 'L3', status: 'active' }); await endLog(S.logs.get('L3'));
     const egg = S.pets.egg && { ...S.pets.egg }, got = S.shop.earned; petLuck = () => .9;
     S.logs.set('L4', { ...S.logs.get('L1'), id: 'L4', status: 'active' }); await endLog(S.logs.get('L4')); const did1 = S.pets.egg && S.pets.egg.did, n1 = S.pets.list.length;
@@ -47,11 +60,11 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
     S.logs.set('L5', { ...S.logs.get('L1'), id: 'L5', status: 'active' }); await endLog(S.logs.get('L5')); const hungry = S.shop.earned;
     await __t.go('#/pets', 500); const rows = () => [...document.querySelectorAll('.pet-row')].map(r => [r.querySelector('.pet-name') && r.querySelector('.pet-name').value, r.querySelectorAll('.pet-bar .on').length, [...r.querySelectorAll('.btn')].map(b => b.textContent + (b.disabled ? '×' : '')).join(','), !!r.querySelector('.badge')]);
     const a = rows(), food0 = document.querySelector('.pet-food strong').textContent; S.shop = shopOf({ ...S.shop, food: 2 }); await __t.go('#/', 200); await __t.go('#/pets', 500); const b0 = rows();
-    document.querySelector('.pet-row .btn').click(); await __t.sleep(200); const b = rows(), food1 = document.querySelector('.pet-food strong').textContent;
+    document.querySelector('.pet-row .btn').click(); await __t.sleep(300); const ask = __t.modal() && __t.modal().querySelector('h2').textContent; await __t.click('用飼料（2 份）', __t.modal()); await __t.sleep(200); const b = rows(), food1 = document.querySelector('.pet-food strong').textContent;
     [...document.querySelectorAll('.pet-row .btn')].find(x => x.textContent === '帶牠').click(); await __t.sleep(200); const c = rows();
-    return { hungry, a, b0, b, c, food0, food1, with: S.pets.with === S.pets.list[1].id, over: document.documentElement.scrollWidth > innerWidth }; });
-  check('C2 帶著的寵物餓了（5 天沒餵）就沒有多的 5 個美幣；寵物頁每一隻有名字、吃飽幾格、「餵」和「帶牠」，沒有飼料時「餵」按不了；餵了變 4 格、飼料少一份；可以換另一隻跟著',
-    g.hungry === 145 && g.a.length === 2 && g.a[0][1] === 0 && g.a[0][2] === '餵×' && g.a[0][3] && g.a[1][2] === '餵×,帶牠' && g.food0 === '飼料 0 份' && g.b0[0][2] === '餵' && g.b[0][1] === 4 && g.food1 === '飼料 1 份' && g.c[1][3] && !g.c[0][3] && g.with && !g.over, g);
+    return { hungry, a, b0, b, c, ask, food0, food1, with: S.pets.with === S.pets.list[1].id, over: document.documentElement.scrollWidth > innerWidth }; });
+  check('C2 帶著的寵物餓了（5 天沒餵）就沒有多的 5 個美幣；寵物頁每一隻有名字、吃飽幾格、「餵牠」和「帶牠」，吃飽的那一隻「餵牠」按不了；按「餵牠」出視窗，用一份飼料餵了變 4 格、飼料少一份（做動作餵的在 feed.js）；可以換另一隻跟著',
+    g.hungry === 145 && g.a.length === 2 && g.a[0][1] === 0 && g.a[0][2] === '餵牠' && g.a[0][3] && g.a[1][2] === '餵牠×,帶牠' && g.food0 === '飼料 0 份' && g.b0[0][2] === '餵牠' && /^餵/.test(g.ask || '') && g.b[0][1] === 4 && g.food1 === '飼料 1 份' && g.c[1][3] && !g.c[0][3] && g.with && !g.over, g);
   const k = await ev(async () => { await __t.go('#/shop', 500); const it = [...document.querySelectorAll('.shop-it')].find(x => x.textContent.includes('飼料 5 份')), bal = () => +document.querySelector('.shop-bal b').textContent, b0 = bal(); it.querySelector('.btn').click(); await __t.sleep(200);
     return { d: b0 - bal(), food: S.shop.food, spent: S.shop.spent, go: document.querySelector('a.shop-go').getAttribute('href') }; });
   check('C3 商店的「寵物」賣飼料：15 美幣 5 份；旁邊可以到寵物頁', k.d === 15 && k.food === 6 && k.spent === 15 && k.go === '#/pets', k);

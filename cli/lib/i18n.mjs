@@ -50,6 +50,7 @@ export const MESSAGES = [
   ['這個瀏覽器給的推送網址不能用。', 'The push address from this browser cannot be used.', 'このブラウザーのプッシュ通知用アドレスは使えません。'],
   ['這台裝置還沒有開通知。', 'Notifications are not turned on for this device.', 'この端末ではまだ通知がオンになっていません。'],
   ['沒有這段影片。', 'There is no such video.', 'この動画はありません。'],
+  ['這段影片放得出來，只有本人可以刪。', 'This video plays, so only its owner can delete it.', 'この動画は再生できるので、本人だけが削除できます。'],
   ['這個請求不是從 HomeGym家裡健身 的網頁送出來的。', 'This request was not sent from the HomeGym website.', 'このリクエストは HomeGym おうちで運動 のウェブページから送られたものではありません。'],
   ['內容要是影片或聲音（Content-Type: video/… 或 audio/…）。', 'The content must be video or audio (Content-Type: video/… or audio/…).', '内容は動画か音声にしてください（Content-Type: video/… または audio/…）。'],
   ['影片的代號不對。', 'The video id is not valid.', '動画の ID が正しくありません。'],
