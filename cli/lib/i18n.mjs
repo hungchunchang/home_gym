@@ -54,6 +54,8 @@ export const MESSAGES = [
   ['這個請求不是從 HomeGym家裡健身 的網頁送出來的。', 'This request was not sent from the HomeGym website.', 'このリクエストは HomeGym おうちで運動 のウェブページから送られたものではありません。'],
   ['內容要是影片或聲音（Content-Type: video/… 或 audio/…）。', 'The content must be video or audio (Content-Type: video/… or audio/…).', '内容は動画か音声にしてください（Content-Type: video/… または audio/…）。'],
   ['影片的代號不對。', 'The video id is not valid.', '動画の ID が正しくありません。'],
+  ['要給動作種類（kind）、算法第幾版（v）、怎麼找到的（how）和第幾秒開始、多長（start、len）。', 'Give the kind of exercise (kind), the version of the method (v), how it was found (how) and where it starts and how long it is (start, len).', '種目の種類（kind）、方法のバージョン（v）、見つけ方（how）、開始位置と長さ（start、len）を指定してください。'],
+  ['這段影片記的動作種類太多了。', 'Too many kinds of exercise are stored for this video.', 'この動画に記録された種目の種類が多すぎます。'],
   ['label 要是文字。', 'label must be text.', 'label は文字列にしてください。'],
   ['個人通行碼只能刪掉自己這一組。', 'A personal access token can only delete itself.', '個人用アクセストークンで削除できるのは、そのトークン自身だけです。'],
   ['要有 sub 和 email。', 'sub and email are required.', 'sub と email が必要です。'],

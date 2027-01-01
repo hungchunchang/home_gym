@@ -5,6 +5,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9763), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__poseStub = { detect: () => null };   // 假影片裡沒有人：當日影片用中間 4 秒
   window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
@@ -71,7 +72,7 @@ const HELP = () => {
   check('R0 setup: the student\'s video is in the cloud', !!DAY, DAY);
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
 
-  const gets = id => srv[0].seen.filter(x => x.method === 'GET' && x.url.endsWith('/' + id)).length;
+  const gets = id => srv[0].seen.filter(x => x.method === 'GET' && x.url.endsWith('/' + id) && !x.url.includes('/api/vcut/')).length;
   await C.ev(async (u, d) => { await openPerson(u); await __day(u, d); }, uidS, DAY);
   let r = await C.ev(u => { const v = cloud.cache.get(u).videos; return { has: [...v.keys()].sort(), wait: [...v.wait] }; }, uidS);
   check('W1 a clip whose file is in the cloud but was never marked as uploaded is there for the coach', r.has.join() === 'rcv1,rcv2' && !r.wait.length, r);
@@ -94,10 +95,18 @@ const HELP = () => {
     const b = [...__t.modal().querySelectorAll('.modal-foot button')].pop(); b.click(); await __t.frames(1); const txt = b.textContent;
     await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000); return { txt, shots: __t.modal().querySelectorAll('.rl-done button').length, toasts: __toasts.filter(x => /打不開/.test(x)) }; });
   check('W4 making the video while a clip is still loading waits for it: both clips are in (opening, 2 clips, ending)', /^影片載入中，還有 1 段/.test(r.txt) && r.shots === 4 && !r.toasts.length, r);
+  /* 找到的那幾秒記在雲端：教練看過一次，阿寶自己打開就不用再看一次影片 */
+  const cutC = await C.ev(async u => { const j = await (await fetch('/api/vcut/sv/' + u + '/rcv1')).json(); return Object.entries(j.cut || {}).map(([k, v]) => k + ':' + v.how + ':' + v.v); }, uidS);
+  const cutS = await S.ev(async d => {
+    window.__poseStub = { n: 0, detect: () => { __poseStub.n++; return null; } }; localStorage.removeItem('hg-cut'); scanMemo.clear();
+    openDayReel(d); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 3);
+    const row = [...__t.modal().querySelectorAll('.rl-row')].find(x => x.querySelector('h3').textContent === '啞鈴肩推'); await __t.until(() => /沒找到完整動作/.test(row.textContent), 30000);
+    const out = { n: __poseStub.n, here: Object.keys(JSON.parse(localStorage.getItem('hg-cut') || '{}')) }; while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); return out; }, DAY);
+  check('W4b what the coach\'s device found in a clip is kept in the cloud: the student opening the same clip does not look at it again', cutC.length === 1 && /^[a-z-]+:none:1$/.test(cutC[0]) && cutS.n === 0 && cutS.here.join() === 'rcv1|' + cutC[0].split(':')[0], [cutC, cutS]);
   check('W5 the clip already played was not fetched again', gets('rcv1') === 1 && gets('rcv2') === 3, [gets('rcv1'), gets('rcv2')]);
 
   r = await C.ev(async () => {
-    await __t.click('重做', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 20000); const see = __t.modal().querySelector('.rl-see'); see.click();
+    await __t.click('重做', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip.full').length >= 2, 20000); const see = __t.modal().querySelector('.rl-see'); see.click();
     await __t.until(() => { const v = __t.modal().querySelector('.rl-frame video'); return v && v.currentTime > 1; }, 8000); const st = __t.modal().querySelector('.rl-frame video').currentTime;
     __t.modal().querySelector('.rl-frame video').click(); await __t.frames(2); return { st, back: !__t.modal().querySelector('.rl-frame video') }; });
   check('W6 tapping the small picture plays the selected seconds there; tapping again stops', r.st > 0 && r.back, r);
@@ -112,7 +121,7 @@ const HELP = () => {
     P.addEventListener = function (ev, fn, o) { return add.call(this, ev, ev === 'loadeddata' ? e => { if (ok.has(this)) fn(e); } : fn, o); };
     P.play = function () { if (low === 'never' || (low && !gest && !ok.has(this))) { window.__no++; return Promise.reject(new DOMException('no', 'NotAllowedError')); } ok.add(this); return play.call(this); };
     const press = async (text, root) => { const b = __t.find(text, root); gest = true; b.click(); gest = false; };
-    await press('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 25000);
+    await press('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip.full').length >= 2, 25000);
     const strips = __t.modal().querySelectorAll('.rl-strip img').length, bad = [...__t.modal().querySelectorAll('.vp-load')].map(x => x.textContent);
     await press('做成影片', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000);
     const v = __t.modal() && __t.modal().querySelector('.rl-done video'), out = { strips, bad, shots: __t.modal() ? __t.modal().querySelectorAll('.rl-done button').length : 0, no: window.__no };
@@ -136,7 +145,7 @@ const HELP = () => {
     await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.find('再試一次', __t.modal()), 15000); const m = __t.modal();
     return { none, rows: m.querySelectorAll('.rl-row').length, text: m.querySelector('.vp-load').textContent, make: !!__t.find('做成影片', m) }; }, uidS, DAY);
   check('W11 the list of videos cannot be read: it says so and does not offer a video of text cards', r.none && r.rows === 0 && !r.make && r.text.includes('讀不到影片清單'), r);
-  await C.ev(async () => { await __t.click('再試一次', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 30000); });
+  await C.ev(async () => { await __t.click('再試一次', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip.full').length >= 2, 30000); });
   r = await rowsOf();
   check('W12 trying again reads the list: both clips are in', r.length === 3 && r.filter(x => !x.pic && x.on).length === 2, r);
   await shut();
@@ -154,7 +163,7 @@ const HELP = () => {
     const put = await fetch(vidApi(id), { method: 'PUT', headers: { 'content-type': f.type }, body: f }), voi = await fetch(vidApi('voi_x1'), { method: 'PUT', headers: { 'content-type': 'audio/webm' }, body: f }); return { ok: put.ok && voi.ok, date, has: S.videos.has(id) }; }, t0, bareId);
   const D2 = r.date;
   r = await C.ev(async (u, d, id) => { cloud.cache.delete(u); await openPerson(u); await __day(u, d); const p = cloud.cache.get(u), it = p.logs.get('rc-log2').items[0];
-    const voi = (await fetch(svApi(u, 'voi_x1'))).status; await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    const voi = (await fetch(svApi(u, 'voi_x1'))).status; await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip.full').length >= 1, 30000);
     return { sets: it.sets.map(s => s.videoId || null), voi, inList: p.videos.has('voi_x1'), rows: [...__t.modal().querySelectorAll('.rl-row:not(.pic)')].map(x => x.querySelector('.rl-sets').textContent) }; }, uidS, D2, bareId);
   check('W22 the file is in the cloud but its details and the link are gone: the coach still gets it, on the set it was recorded after; voice notes stay private', r.sets[0] === bareId && r.voi === 404 && !r.inList && r.rows.length === 1 && /第 1 組/.test(r.rows[0]), r);
   await shut();
@@ -167,11 +176,11 @@ const HELP = () => {
   await C.ev(async (u, d) => { await __day(u, d); }, uidS, DAY);
   /* 每一步都可能失敗：都要寫出來、可以再試，不能少一段卻不說，也不能當成做好了 */
   await C.ev(() => { cloud.cache.get(statsState.who).videos = null; window.__pick = async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.click('做成阿寶的當日影片'); };
-    window.__ready = () => __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 20, 30000);
+    window.__ready = () => __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip.full').length >= 2, 30000);
     window.__done = () => __t.until(() => __t.modal() && (__t.modal().querySelector('.rl-done video') || __t.modal().querySelector('.rl-note')), 60000);
     window.__say = () => { const m = __t.modal(); return { done: !!m.querySelector('.rl-done video'), note: [...m.querySelectorAll('.rl-note')].map(x => x.textContent), btn: [...m.querySelectorAll('.modal-foot button')].map(b => b.textContent) }; }; });
   net.bad = 2;
-  r = await C.ev(async () => { wholeClear(); await __pick(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-strip .vp-load button') && __t.modal().querySelectorAll('.rl-strip img').length >= 10, 30000);
+  r = await C.ev(async () => { wholeClear(); await __pick(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-strip .vp-load button') && __t.modal().querySelectorAll('.rl-strip.full').length >= 1, 30000);
     await __t.click('做成影片', __t.modal()); await __t.frames(3); const out = { still: !!__t.modal().querySelector('.rl-row'), toast: __t.lastToast() }; await __t.click('再試一次', __t.modal()); await __ready(); return out; });
   check('W14 a ticked clip that did not load is named; the video is not made without it', r.still && /坐姿划船/.test(r.toast), r);
   r = await C.ev(async () => { const real = reelVideo, u = __t.modal(); let n = 0; const row = wholes.get([...wholes.keys()].find(k => k.endsWith('rcv2'))).src;
@@ -190,7 +199,7 @@ const HELP = () => {
   net.put = false;
   check('W19 sending fails: the reason stays, the video is still there, it can be sent again', r.done && /沒有傳出去/.test(r.note[0]) && r.can, r);
   await C.shot(`${OUT}/send-fail.png`); await shut();
-  r = await S.ev(async d => { await __sync(); await __day(null, d); const real = addVideo; await __t.click('做成當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip img').length >= 10, 30000);
+  r = await S.ev(async d => { await __sync(); await __day(null, d); const real = addVideo; await __t.click('做成當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-strip.full').length >= 1, 30000);
     for (const x of __t.modal().querySelectorAll('.rl-row')) if (!x.querySelector('.rl-strip img')) { const c = x.querySelector('input[type=checkbox]'); if (c.checked) c.click(); }
     addVideo = async () => { throw new DOMException('full', 'QuotaExceededError'); }; await __t.click('做成影片', __t.modal()); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000); addVideo = real;
     return [...__t.modal().querySelectorAll('.rl-note')].map(x => x.textContent); }, DAY);
@@ -228,7 +237,7 @@ const HELP = () => {
     const see = () => { const e = row(), c = e.querySelector('input[type=checkbox]'), bs = [...e.querySelectorAll('.rl-sets button')];
       return { on: c.checked, dis: c.disabled, off: e.classList.contains('off'), cut: e.classList.contains('cut'), sel: bs.findIndex(b => b.getAttribute('aria-pressed') === 'true'), sets: bs.map(b => b.firstChild.textContent),
         text: (e.querySelector('.rl-strip > p') || e.querySelector('.vp-load') || {}).textContent || null, retry: !!e.querySelector('.vp-load button'), imgs: e.querySelectorAll('.rl-strip img').length,
-        del: [...e.querySelectorAll('.rl-strip .cut-del')].map(b => b.textContent + (b.disabled ? '(off)' : '')).join(), cam: !!e.querySelector('.rl-frame .cut-cam'), time: getComputedStyle(e.querySelector('.rl-time')).display === 'none', miss: !!e.querySelector('.rl-wait') }; };
+        del: [...e.querySelectorAll('.rl-strip .cut-del')].map(b => b.textContent + (b.disabled ? '(off)' : '')).join(), cam: !!e.querySelector('.rl-frame .cut-cam'), time: getComputedStyle(e.querySelector('.rl-time')).display === 'none', miss: /找不到影片檔/.test(e.textContent) }; };   // 這一列本來就有一行放「沒找到完整動作」（平常藏著），看字才準
     await __t.until(() => row() && row().querySelectorAll('.rl-strip img').length >= 10, 30000);
     const a = see();
     row().querySelectorAll('.rl-sets button')[1].click(); await __t.until(() => /沒有存完整/.test(row().textContent), 15000); const b = see();

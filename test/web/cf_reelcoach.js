@@ -6,6 +6,7 @@ const { prepare, outDir } = require('./lib/site.js'); const { DEPLOY_DIR } = pre
 const PORT = +(process.env.CF_PORT || 9741), SITE = DEPLOY_DIR;
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined && (!ok || process.env.V) ? '  ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
 const HELP = () => {
+  window.__poseStub = { detect: () => null };   // 假影片裡沒有人：當日影片用中間 4 秒
   window.__sync = async () => { while (cloud.busy) await cloud.busy; await cloudSync(); await window.__settle(); };   // 正在跑的那一次可能已經拿過了：等它做完再真的跑一次（lib/env.js 同一個）
   window.__settle = async () => { await __t.quiet(); for (let i = 0; i < 600; i++) { if (cloud.state !== 'loading' && !cloud.busy && (cloud.state !== 'in' || !cloud.member || !cloud.sync || cloud.dirty.size === 0)) break; await __t.sleep(50); }
     for (let i = 0; i < 1400 && cloud.state === 'in' && cloud.member && (cloud.err || cloud.busy || (cloud.sync && (!cloud.lastSync || cloud.dirty.size))); i++) await __t.sleep(50);
@@ -82,7 +83,7 @@ const HELP = () => {
 
   // ---------- 2 挑片段 ----------
   r = await C.ev(async () => {
-    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length && [...__t.modal().querySelectorAll('.rl-strip img')].length >= 20, 30000); await __t.frames(2);
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length && [...__t.modal().querySelectorAll('.rl-strip.full')].length >= 2, 30000); await __t.frames(2);
     const m = __t.modal();
     return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.rl-row')].map(x => ({ name: x.querySelector('h3').textContent, sets: [...x.querySelectorAll('.rl-sets button')].map(b => [...b.children].map(s => s.textContent).join('/')), on: x.querySelector('input[type=checkbox]').checked,
       pic: x.classList.contains('pic'), wait: (x.querySelector('.rl-wait') || {}).textContent || null })) };
@@ -131,7 +132,7 @@ const HELP = () => {
     const foot = [...__t.modal().querySelectorAll('.modal-foot button')].map(b => b.textContent); await __t.click('刪除', __t.modal());
     await __t.until(() => __t.modal() && __t.modal().querySelector('h2').textContent === '刪除這段影片？'); await __t.click('刪除', __t.modal()); await __t.until(() => !__t.modal(), 8000); await __t.quiet(); await __t.frames(2);
     return { foot, head: __head() }; });
-  const docs2 = await be.admin(`users/${uidS}/coachv`), keys2 = be.r2.keys().filter(k => k.includes('/cv/'));
+  const docs2 = await be.admin(`users/${uidS}/coachv`), keys2 = be.r2.keys().filter(k => k.includes('/cv/') && !k.startsWith('cut/'));   // cut/…：找到的那幾秒（跟著影片，影片刪了才刪）
   check('R11 the coach deletes it from its window: the file and document are gone, the card too', r.foot.join('|') === '刪除' && docs2.length === 1 && keys2.length === 1 && r.head.cards.length === 0, { r, docs2: docs2.length, keys2 });
 
   const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));

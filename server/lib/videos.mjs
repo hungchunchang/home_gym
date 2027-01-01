@@ -10,6 +10,9 @@
 // 學生自己錄的影片給教練看（/api/sv/{學生}/{id}）：只有 GET、HEAD；照規則讀得到 users/{學生}/videos/{id} 那份文件（學生本人、那個教室的教練）才拿得到 u/{學生}/{id}。
 //   聲音筆記（mime 是 audio/…）不給；教練不能放、不能刪（空間是學生的）
 //   GET /api/sv/{學生}：列出他有哪些影片。以 R2 上實際有的檔案為準，文件只是補充（哪個動作、哪一次）；檔案在、文件不見了的照樣列出來、照樣拿得到
+// 當日影片「第一個完整動作在哪幾秒」（/api/vcut/videos/{id}、/api/vcut/sv/{學生}/{id}、/api/vcut/coachv/{學生}/{id}）：GET 讀、PUT 記一筆。
+//   是打開的人那台裝置用鏡頭模型看影片算出來的；第一個人算完記在這裡，之後打開的人（本人、教練）不用再算一次。
+//   拿得到那段影片的人才讀得到、記得進去；放在 cut/{影片的位置}（不在 u/{uid}/ 下面，不算空間、不會被當成影片列出來），影片刪掉就一起刪。
 // 影片的其他資料（哪個動作、什麼時候錄的、縮圖）是一般的文件 users/{uid}/videos/{id}，跟紀錄一起同步，規則只給本人（rules.mjs）。
 // 上限可以用環境變數改（測試用）：VIDEO_MAX（一段最大，位元組）、VIDEO_CAP（一個帳號全部加起來最大）。
 
@@ -71,7 +74,7 @@ export async function videoRoute(request, env, user, id, key = keyOf(user.uid, i
     await bucket.put(key, request.body, { httpMetadata: { contentType: TYPE.test(type) ? type : 'video/mp4' }, ...(about ? { customMetadata: { about } } : {}) });
     return json({ ok: true, size: len });
   }
-  if (method === 'DELETE') { await bucket.delete(key); return json({ ok: true }); }
+  if (method === 'DELETE') { await bucket.delete([key, CUT + key]); return json({ ok: true }); }
   if (method !== 'GET' && method !== 'HEAD') throw err('not-found', '沒有這個網址。');
 
   const head = await bucket.head(key);
@@ -98,11 +101,23 @@ export async function coachVideoRoute(request, env, user, student, id, ask) {
   if (method === 'PUT' || method === 'GET' || method === 'HEAD') return videoRoute(request, env, user, id, coachKey(d.from, student, id));
   throw err('not-found', '沒有這個網址。');
 }
+/** 教練傳給學生的那一段放在哪裡（照那份文件：學生本人和傳的教練才問得到） */
+export async function coachVideoKey(student, id, ask) {
+  if (!okId(student) || !okId(id)) throw err('invalid-argument', '影片的代號不對。');
+  const d = await ask(`users/${student}/coachv/${id}`);
+  if (!d || typeof d.from !== 'string' || !okId(d.from)) throw err('not-found', '沒有這段影片。');
+  return coachKey(d.from, student, id);
+}
 
 /** /api/sv/{student}/{id}：學生自己錄的影片（教練看）。ask(路徑)：照規則讀那份文件（讀不到、沒有都是 null） */
 export async function studentVideoRoute(request, env, user, student, id, ask, may) {
   if (!okId(student) || !okId(id)) throw err('invalid-argument', '影片的代號不對。');
   if (request.method !== 'GET' && request.method !== 'HEAD') throw err('not-found', '沒有這個網址。');
+  return videoRoute(request, env, user, id, await studentVideoKey(env, student, id, ask, may));
+}
+/** 學生自己錄的那一段放在哪裡；這個人拿不到（不是本人、不是教練、是聲音筆記）就是「沒有這段影片」 */
+export async function studentVideoKey(env, student, id, ask, may) {
+  if (!okId(student) || !okId(id)) throw err('invalid-argument', '影片的代號不對。');
   const doc = await ask(`users/${student}/videos/${id}`);
   let meta = null; try { meta = doc && JSON.parse(doc.d); } catch (e) { /* 下面當成沒有 */ }
   const none = () => err('not-found', '沒有這段影片。');
@@ -112,7 +127,43 @@ export async function studentVideoRoute(request, env, user, student, id, ask, ma
     const head = await env.VIDEOS.head(keyOf(student, id));
     if (!head || isAudio(head)) throw none();
   }
-  return videoRoute(request, env, user, id, keyOf(student, id));
+  return keyOf(student, id);
+}
+export const ownVideoKey = (uid, id) => { if (!okId(id)) throw err('invalid-argument', '影片的代號不對。'); return keyOf(uid, id); };
+
+const CUT = 'cut/', CUT_KINDS = 12, CUT_HOW = ['rep', 'span', 'none'];
+const sec = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 86400 ? Math.round(n * 100) / 100 : null;
+/** 一筆「完整一次在哪幾秒」：{ v 算法第幾版, how rep 一次來回｜span 一段時間｜none 沒找到, start, len }；不合的是 null */
+function cutOf(o) {
+  if (!o || typeof o !== 'object' || !Number.isInteger(o.v) || o.v < 1 || o.v > 999 || !CUT_HOW.includes(o.how)) return null;
+  if (o.how === 'none') return { v: o.v, how: 'none' };
+  const start = sec(o.start), len = sec(o.len);
+  return start == null || !len ? null : { v: o.v, how: o.how, start, len };
+}
+async function cutRead(bucket, key) {
+  const out = {}; let o = null;
+  try { const f = await bucket.get(CUT + key); o = f ? JSON.parse(await new Response(f.body).text()) : null; } catch (e) { /* 壞掉的當成沒有 */ }
+  if (o && typeof o === 'object') for (const k of Object.keys(o).slice(0, CUT_KINDS)) { const c = /^[a-z0-9_-]{1,40}$/i.test(k) ? cutOf(o[k]) : null; if (c) out[k] = c; }
+  return out;
+}
+/**
+ * /api/vcut/…。key 是那段影片放在哪裡（api.mjs 照讀影片的規矩確認過這個人拿得到）。
+ *   GET → { cut: { 動作種類: { v, how, start, len } } }（沒有人算過是空的）
+ *   PUT { kind, v, how, start, len } → 記這個動作種類的一筆（同一種的換掉），回傳全部。影片不在雲端的不記
+ */
+export async function cutRoute(request, env, key, body) {
+  const bucket = env && env.VIDEOS;
+  if (!bucket) throw err('unavailable', '雲端還沒有放影片的地方。');
+  if (request.method === 'GET') return json({ cut: await cutRead(bucket, key) });
+  if (request.method !== 'PUT') throw err('not-found', '沒有這個網址。');
+  const kind = body && body.kind, one = cutOf(body);
+  if (typeof kind !== 'string' || !/^[a-z0-9_-]{1,40}$/i.test(kind) || !one) throw err('invalid-argument', '要給動作種類（kind）、算法第幾版（v）、怎麼找到的（how）和第幾秒開始、多長（start、len）。');
+  if (!await bucket.head(key)) throw err('not-found', '沒有這段影片。');
+  const all = await cutRead(bucket, key);
+  if (!(kind in all) && Object.keys(all).length >= CUT_KINDS) throw err('resource-exhausted', '這段影片記的動作種類太多了。');
+  all[kind] = one;
+  await bucket.put(CUT + key, JSON.stringify(all), { httpMetadata: { contentType: 'application/json' } });
+  return json({ ok: true, cut: all });
 }
 const isAudio = o => /^audio\//i.test(String((o.httpMetadata && o.httpMetadata.contentType) || ''));
 /**
