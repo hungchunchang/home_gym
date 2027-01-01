@@ -237,11 +237,17 @@ body:has(.gv-bar:not([hidden])) #toast-root { bottom: calc(var(--gvh, 3.9rem) + 
   nav.tabs { gap: .3rem; }
   .tab { min-height: 3.1rem; padding: 0 .8rem; gap: .8rem; font-size: 1.08rem; }
   .tab[data-tab="about"], .tab[data-tab="about"][hidden] + .tab { margin-top: auto; }
-  #acctbar { display: flex; align-items: center; gap: .4rem; height: 3.2rem; max-width: 100rem; margin-left: var(--side); padding: 0 2.4rem; }
+  /* 內容上面那一條（上一頁、?、語言、帳號）固定在最上面，不跟著頁面捲走；捲下去之後下面多一條線。高度記在 --abar，其他要黏在上面的東西從它下面開始 */
+  body { --abar: 3.2rem; }
+  body:not(.has-acct) { --abar: 1.7rem; }
+  body.landing, body.in-train { --abar: 0rem; }
+  html { scroll-padding-top: var(--abar); }
+  #acctbar { position: sticky; top: 0; z-index: 19; display: flex; align-items: center; gap: .4rem; height: var(--abar); max-width: 100rem; margin-left: var(--side); padding: 0 2.4rem; background: var(--page); box-shadow: 0 1px 0 transparent; transition: box-shadow .15s; }
+  body.scrolled #acctbar { box-shadow: 0 1px 0 var(--line); }
   #acctbar .back-link { font-size: .95rem; }
   #acct-d { margin-left: auto; }
   #main { max-width: 100rem; margin: 0 0 0 var(--side); padding: .7rem 2.4rem 4rem; }
-  body:not(.has-acct) #acctbar { height: 1.7rem; }   /* 沒有帳號按鈕（只放檔案的網站）：那一條只放上一頁，內容的位置跟以前一樣 */
+  body:not(.has-acct) #acctbar { height: var(--abar); }   /* 沒有帳號按鈕（只放檔案的網站）：那一條只放上一頁，內容的位置跟以前一樣 */
   body:not(.has-acct) #main { padding-top: 0; }
   body:not(.has-acct) #acctbar .back-link { min-height: 1.7rem; }
   body.in-train #main { margin: 0; }
@@ -1832,7 +1838,7 @@ button.rcal-d { background: var(--primary); color: #fff; font-weight: 900; curso
 @media (min-width: 1180px) {
   .rsplit .rbig h1 { font-size: clamp(1.9rem, 3.2vw, 3.5rem); text-wrap: balance; }
   .rsplit .rbig-sub { font-size: clamp(1rem, 1.75vw, 1.4rem); }
-  .rsplit > .rpanel { position: sticky; top: 1rem; }
+  .rsplit > .rpanel { position: sticky; top: calc(var(--abar, 0rem) + .3rem); }
   .rsplit > .rpanel > .rpanel-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; margin-right: -.7rem; padding-right: .7rem; border-top: 1px solid var(--line); padding-top: .8rem; }
 }
 /* 一排人名（指派給誰、今天有練的學生） */
@@ -3117,7 +3123,7 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .setl.two .set-grp:first-child > .set-gt { padding-top: 0; }
 .setl.two .set-top { grid-column: 1; min-height: 2.5rem; padding: .2rem .8rem; border-radius: .7rem; }
 .setl.two .set-chev { display: none; }
-.setl.two .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; position: sticky; top: 1rem; padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.setl.two .set-b { grid-column: 2; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(var(--abar, 0rem) + .3rem); padding: 1.15rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .setl.two .set-ttl { display: block; margin-bottom: .5rem; font-size: 1.25rem; font-weight: 800; }
 .setl.two .set-b > .cfg-row.wide > :last-child, .setl.two .set-b .fs-set > .cfg-row.wide > :last-child { flex-basis: min(22rem, 66%); width: min(22rem, 66%); }
 /* 打開的那一格比較窄的時候（1100 多寬、字調到特大）：名稱在上、整排寬的選擇在下，語言那三顆才放得下；一排兩顆的大按鈕改成一顆一排 */
@@ -10098,7 +10104,8 @@ function placeTip(x, y) {
 }
 function showTip(node, x, y) { setKids(tipEl, node); tipEl.hidden = false; placeTip(x, y); }
 function hideTip() { tipEl.hidden = true; }
-addEventListener('scroll', () => { if (!tipEl.hidden) hideTip(); }, { passive: true, capture: true });   // 捲動了，那根長條已經不在原來的地方（手機點了長條再往下滑，黑框會一直蓋在畫面上）
+addEventListener('scroll', () => { if (!tipEl.hidden) hideTip(); }, { passive: true, capture: true });
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 2), { passive: true });   // 電腦：捲下去之後，固定在上面的那一條下面畫一條線   // 捲動了，那根長條已經不在原來的地方（手機點了長條再往下滑，黑框會一直蓋在畫面上）
 function tipNode(value, ...lines) { return h('div', null, h('b', null, value), lines.filter(Boolean).map(l => h('span', null, l))); }
 function bindTip(el, make) {
   el.addEventListener('pointerenter', e => showTip(make(), e.clientX, e.clientY));
@@ -14513,8 +14520,9 @@ async function wholeGet(w) {
       let got = 0;
       for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); got += value.length; if (total) { w.at = Math.min(1, got / total); for (const f of w.prog) f(w.at); } }
       if (total && got < total) throw new Error($t('連不上雲端'));
-      if (/^video\//.test(type) && vidCut(parts[0])) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
-      return new Blob(parts, { type: vidKind(parts[0]) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
+      const head = new Uint8Array(await new Blob(parts).slice(0, 12).arrayBuffer());   // 整個檔案最前面 12 個位元組（網路送來的第一塊可能比這個短，不能只看第一塊）
+      if (/^video\//.test(type) && vidCut(head)) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
+      return new Blob(parts, { type: vidKind(head) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
     } catch (e) { if (n >= 1 || (e.status >= 400 && e.status < 500)) throw e; }
     finally { clearTimeout(t); }
     await new Promise(r => setTimeout(r, 1000));
@@ -24144,7 +24152,7 @@ function fitPanels() {
   const wide = matchMedia('(min-width: 1180px)').matches, pad = parseFloat(getComputedStyle($('#main')).paddingBottom) || 0;
   for (const p of document.querySelectorAll('.rsplit > .rpanel')) {
     let top = p.parentElement.getBoundingClientRect().top + window.scrollY;
-    if (top > window.innerHeight * .6 && document.querySelector('.rbody > .me-best')) top = 16;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
+    if (top > window.innerHeight * .6 && document.querySelector('.rbody > .me-best')) top = ($('#acctbar').offsetHeight || 0) + 5;   // 上面有很高的一段（「最佳」上面的「我的力量」）：要捲下來才看得到，那時候它黏在最上面，高度照整個視窗算
     p.style.height = wide ? Math.max(Math.min(560, window.innerHeight - 40), window.innerHeight - top - Math.max(20, pad)) + 'px' : '';
     if (!panelSeen.has(p)) {   // 裡面換內容（點別的動作、別的一天）、影片圖片載好：白色卡片重新包一次
       panelSeen.add(p); let q = 0; const again = () => { if (!q) q = requestAnimationFrame(() => { q = 0; panelFill(p); }); };
