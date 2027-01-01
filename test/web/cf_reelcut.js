@@ -1,7 +1,7 @@
 // 當日影片自動截完整動作、選封面、選要不要訓練總結（2027-01-01）。
 // A：找完整動作的規則（scanPose、scanPick、scanSpan）直接餵立體人形的點（lib/pose3d.js）；B：真的走一次「做成當日影片」。
 // 影片是網頁裡用畫布錄的假影片，身體的點用假的（__poseStub 照影片放到第幾秒給人形的點），瀏覽器是靜音的。
-// SHOTS=資料夾：只截圖（SHOT_RUNS=zh:390,en:1280…；CLIPS=a.webm,b.webm,c.webm 換成真的影片）
+// SHOTS=資料夾：只截圖（SHOT_RUNS=zh:390,en:1280…；CLIPS=a.webm,b.webm,c.webm 換成真的影片；POSE_URL=放著 MediaPipe 程式和模型的網址，用真的模型看；REEL_OUT=檔名開頭，真的做一支存下來）
 const path = require('path'), fs = require('fs');
 const { open } = require('./lib/cdp.js'); const { backend, front } = require('./lib/env.js'); const P3 = require('./lib/pose3d.js');
 const { prepare, outDir } = require('./lib/site.js'); const { SITE_DIR } = prepare(); const OUT = outDir('cf_reelcut');
@@ -14,8 +14,9 @@ const cam = az => P3.camera({ az, dist: 3, hc: 1, vfov: 50, ar: 9 / 16 });
 const film = (mv, az, T, fps = 12) => P3.film(mv, cam(az), { T, fps, noise: .003, seed: 5 });
 
 /* 昨天的一次訓練：深蹲兩組（第 2 組最重）、農夫走路（計時）、平板支撐沒錄、沒有人的一段。who 的點照影片的寬分 */
-const setup = async (films, real = []) => {
-  window.__poseStub = { n: 0, detect: v => { __poseStub.n++; const f = films[v.videoWidth]; return f ? f[Math.min(f.length - 1, Math.floor(v.currentTime * 12))] : null; } };
+const setup = async (films, real = [], pose = null) => {
+  if (pose) window.__poseSrc = { lib: pose + '/package/vision_bundle.mjs', wasm: pose + '/package/wasm', model: pose + '/pose.task' };   // 真的模型（POSE_URL）
+  else window.__poseStub = { n: 0, detect: v => { __poseStub.n++; const f = films[v.videoWidth]; return f ? f[Math.min(f.length - 1, Math.floor(v.currentTime * 12))] : null; } };
   const mk = async (w, h, sec, hue) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); let t0 = performance.now();
     const t = setInterval(() => { const n = (performance.now() - t0) / 1000; g.fillStyle = `hsl(${hue},40%,30%)`; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '40px sans-serif'; g.fillText(n.toFixed(1), 50, 60); g.beginPath(); g.arc(w / 2, h / 2 + Math.sin(n * 2.6) * h / 4, Math.min(w, h) / 8, 0, 7); g.fill(); }, 33);
@@ -41,7 +42,7 @@ const setup = async (films, real = []) => {
   await __t.go('#/stats'); await __t.until(() => document.querySelector('#main .rl-go')); return D;
 };
 const pick = async () => { document.querySelector('.rl-go button').click(); await __t.until(() => { const r = [...document.querySelectorAll('.modal .rl-row')]; return r.length === 3 && r.every(x => x.querySelector('.rl-strip.full')); }, 20000); };
-const scanned = async () => { await __t.until(() => [...document.querySelectorAll('.modal .rl-row .rl-time b')].every(b => /\d:\d\d/.test(b.textContent)), 30000); await __t.frames(2); };
+const scanned = async () => { await __t.until(() => [...document.querySelectorAll('.modal .rl-row .rl-time b')].every(b => /\d:\d\d/.test(b.textContent)), 90000); await __t.frames(2); };
 const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.pose(t) : walk.pose(t - 2) }, 60, 7) }, LM = Object.fromEntries(Object.entries(films).map(([k, f]) => [k, f.map(x => x.lm)]));
 
 (async () => {
@@ -51,10 +52,15 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
     for (const [lang, ws] of (process.env.SHOT_RUNS || 'zh:1728,zh:1280,zh:390,en:1280,en:390,ja:1280,ja:390').split(',').map(x => x.split(':'))) {
       const w = +ws, hh = w < 500 ? 844 : w > 1500 ? 1080 : 900, p = await open(fr.url + '/' + encodeURIComponent('運動筆記.html') + (lang !== 'zh' ? '?lang=' + lang : ''), 'cut' + lang + w, { w, h: hh, plans: 1 });
       const shot = n => p.shot(path.join(process.env.SHOTS, `${n}-${lang}-${w}.png`));
-      await p.ev(setup, real.length ? { 640: LM[200], ...LM, 720: LM[180], 1080: LM[200] } : LM, real); await p.ev(pick); await p.ev(scanned); await p.ev(() => { document.activeElement.blur(); document.querySelectorAll('.toast').forEach(t => t.remove()); });
+      await p.ev(setup, real.length ? { 640: LM[200], ...LM, 720: LM[180], 1080: LM[200] } : LM, real, process.env.POSE_URL || null); await p.ev(pick); await p.ev(scanned); await p.ev(() => { document.activeElement.blur(); document.querySelectorAll('.toast').forEach(t => t.remove()); });
       await shot('edit');
       await p.ev(async () => { document.querySelectorAll('.rl-pick')[1].click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1200); document.activeElement.blur(); document.querySelector('.modal-body').scrollTop = 0; }); await shot('cover');
       await p.ev(async () => { const b = document.querySelector('.modal-body'); b.scrollTop = b.scrollHeight; await __t.frames(2); }); await shot('end');
+      if (process.env.REEL_OUT) {   // 真的做一支，存成檔案
+        const b64 = await p.ev(async () => { __t.find('做成影片', __t.modal()).click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 90000, 200); document.querySelectorAll('.toast').forEach(t => t.remove());
+          const b = await (await fetch(__t.modal().querySelector('.rl-done video').src)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); }); });
+        fs.writeFileSync(`${process.env.REEL_OUT}-${lang}-${w}.webm`, Buffer.from(b64, 'base64')); await p.ev(() => __t.frames(3)); await shot('done');
+      }
       console.log(lang, w, await p.ev(() => { const b = document.querySelector('.modal-body'); return b.scrollWidth - b.clientWidth; }), p.errs); await p.close();
     }
     process.exit(0);
