@@ -99,7 +99,7 @@ export const POSES = {
   'sit-to-stand'(b) { const j = tall(b); return { ...j, ...arm(b, j.shoulder, 176, 25, .8), boxes: [[-b.thigh - 6, 0, -9, 43]], marks: UP(j) }; },
   'wall-sit'(b) {
     const ankle = [0, 0], knee = go(ankle, b.shank, 0), hip = go(knee, b.thigh, -74), shoulder = go(hip, b.trunk, 0);
-    return { ankle, knee, hip, shoulder, ...arm(b, shoulder, 172, 150), boxes: [[hip[0] - 13, 0, hip[0] - 6, shoulder[1] + 24]], marks: [mark('knee', knee, ankle, hip)] };
+    return { ankle, knee, hip, shoulder, ...arm(b, shoulder, 172, 150), boxes: [[hip[0] - 13, 0, hip[0] - 6, shoulder[1] + 24]], wall: true, marks: [mark('knee', knee, ankle, hip)] };
   },
   'bulgarian-split-squat'(b) {
     const j = stand(b, 15, 84, 12), ankle2 = [-(b.thigh + b.shank) * 0.85, b.shank];
@@ -147,7 +147,7 @@ export const POSES = {
   },
   'wall-push-up'(b) {
     const ankle = [0, 0], knee = go(ankle, b.shank, 18), hip = go(knee, b.thigh, 18), shoulder = go(hip, b.trunk, 18), hand = [shoulder[0] + (b.upper + b.fore) * .75, shoulder[1] - 4];
-    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), boxes: [[hand[0] + 1.5, 0, hand[0] + 8, shoulder[1] + 30]], marks: [mark('line', hip, ankle, shoulder)] };
+    return { ankle, knee, hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), boxes: [[hand[0] + 1.5, 0, hand[0] + 8, shoulder[1] + 30]], wall: true, marks: [mark('line', hip, ankle, shoulder)] };
   },
   'floor-press'(b) {
     const shoulder = [0, 6], hip = [b.trunk, 6], elbow = [5, 3], hand = [5, 3 + b.fore];
