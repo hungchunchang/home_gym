@@ -204,5 +204,12 @@
  "cable-rear-delt-fly": ["Cable_Rear_Delt_Fly"],
  "machine-chest-press:h": ["Machine_Bench_Press", "Leverage_Chest_Press"],
  "one-arm-press:k": ["One-Arm_Kettlebell_Para_Press", "One-Arm_Kettlebell_Military_Press_To_The_Side"],
- "lateral-raise": ["Dumbbell_Scaption"]
+ "lateral-raise": ["Dumbbell_Scaption"],
+ "shoulder-stretch": ["Shoulder_Stretch"],
+ "standing-biceps-stretch": ["Standing_Biceps_Stretch"],
+ "elbows-back": ["Elbows_Back"],
+ "forearm-wall-calf-stretch": ["Calf_Stretch_Elbows_Against_Wall"],
+ "scissor-kick": ["Scissor_Kick"],
+ "toe-touchers": ["Toe_Touchers"],
+ "frog-hops": ["Frog_Hops"]
 }
