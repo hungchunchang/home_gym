@@ -3279,8 +3279,35 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-time b { color: var(--ink); } .rl-time span:last-child { text-align: right; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
-.sh-to { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; } .sh-to .btn { width: 100%; }
-@media (max-width: 560px) { .sh-to { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 「分享到」的小選單（shareMenu）：從「分享」按鈕長出來，跟它同寬、右邊切齊；四周變暗的顏色是 .sh-spot 的外圈畫的，所以按鈕那一塊是亮的 */
+.sh-back { position: fixed; inset: 0; z-index: 55; overflow: hidden; }
+.sh-spot { position: absolute; border-radius: .85rem; box-shadow: 0 0 0 200vmax rgba(51,36,28,.34); pointer-events: none; }
+.sh-back.low { background: rgba(51,36,28,.34); } .sh-back.low .sh-spot { display: none; }
+.sh-menu { position: fixed; z-index: 56; padding: 6px 8px 14px; background: var(--page); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 12px 32px rgba(51,36,28,.24); }
+.sh-menu::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -9px; width: 16px; height: 16px; margin-left: -8px; background: var(--page);
+  border: solid var(--line); border-width: 0 1px 1px 0; border-bottom-right-radius: 4px; transform: rotate(45deg); }
+.sh-menu.dn::after { bottom: auto; top: -9px; transform: rotate(225deg); }
+.sh-menu.free { overflow-y: auto; } .sh-menu.free::after, .sh-menu.low::after { display: none; }
+.sh-head { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 6px 0 10px; margin-bottom: 4px; }
+.sh-head h2 { font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.sh-x { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; margin-right: -4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }   /* 看得到的圓是 36，可以按的是 44 */
+.sh-x span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }   /* 平常沒有圓底（有的話像第七個平台），指到才有 */
+.sh-x:hover span, .sh-x:focus-visible span { background: #fbe6c6; }
+.sh-x svg { display: block; width: 14px; height: 14px; }
+.sh-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+a.sh-item { display: flex; align-items: center; gap: 12px; min-width: 0; height: 48px; padding: 0 10px; border-radius: 12px; color: var(--ink); font-size: 1.05rem; font-weight: 700; line-height: 1.25;
+  text-decoration: none; white-space: nowrap; cursor: pointer; }
+.sh-dot { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fbe6c6; color: var(--ink); }
+.sh-dot svg { display: block; width: 24px; height: 24px; fill: currentColor; } .sh-dot svg.sm { width: 21px; height: 21px; }   /* X 的圖是滿版的，縮一點看起來才一樣重 */
+a.sh-item:hover, a.sh-item:focus-visible { background: #fbe6c6; }
+a.sh-item:hover .sh-dot, a.sh-item:focus-visible .sh-dot { background: var(--sel); color: var(--sel-ink); }
+a.sh-item:focus-visible, .sh-x:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; }
+/* 手機（幾乎不會出現：手機有系統的分享選單）：貼著底、滿寬，三格一排，圖在上字在下 */
+.sh-menu.low { left: 0; right: 0; bottom: 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 1.4rem 1.4rem 0 0; box-shadow: 0 -8px 28px rgba(51,36,28,.2); max-height: calc(100vh - 2rem); overflow-y: auto; }
+.sh-menu.low .sh-head { padding: 0 4px 0 8px; }
+.sh-menu.low .sh-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.sh-menu.low a.sh-item { flex-direction: column; justify-content: center; gap: 6px; height: 94px; padding: 0; font-size: 1rem; text-align: center; }
+.sh-menu.low .sh-dot { width: 48px; height: 48px; } .sh-menu.low .sh-dot svg { width: 26px; height: 26px; } .sh-menu.low .sh-dot svg.sm { width: 23px; height: 23px; }
 .modal-foot.rl-foot4 { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); justify-content: end; }
 .modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
 .modal-foot.rl-keep { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 14rem)); justify-content: end; }
@@ -4507,15 +4534,15 @@ en: {
 "已留在 {date} 的紀錄": "Kept in your records for {date}",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
 "沒辦法分享：": "Couldn't share: ",
-"分享到": "Share to",
 "影片已存到這台裝置，請在 {name} 選它上傳": "Video saved to this device. Pick it in {name} to upload",
+"分享到": "Share to",
 "有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded",
 "做成當日影片": "Make a day video",
 "做好的影片在這台裝置上放不出來，請按「重做」": "The finished video won't play on this device. Press “Redo”",
 "沒有傳出去：{why}": "Not sent: {why}",
+"分享": "Share",
 "重做": "Redo",
 "存到這台裝置": "Save to this device",
-"分享": "Share",
 "還沒有名稱的動作": "Exercise without a name",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "Can't write to the video folder; this clip is kept in the browser for now",
 "要把這段設為「主要影片」嗎？": "Make this the main video?",
@@ -7375,15 +7402,15 @@ ja: {
 "已留在 {date} 的紀錄": "{date}の記録に残しました",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "記録に残せませんでした。先に「この端末に保存」を押してください。{why}",
 "沒辦法分享：": "共有できませんでした：",
-"分享到": "共有先",
 "影片已存到這台裝置，請在 {name} 選它上傳": "動画をこの端末に保存しました。{name} で選んでアップロードしてください",
+"分享到": "共有先",
 "有 {n} 段影片超過 95 MB，傳不上雲端": "95 MB を超える動画が {n} 本あり、アップロードできません",
 "做成當日影片": "今日の動画を作る",
 "做好的影片在這台裝置上放不出來，請按「重做」": "できた動画をこの端末で再生できません。「作り直す」を押してください",
 "沒有傳出去：{why}": "送信できませんでした：{why}",
+"分享": "共有",
 "重做": "作り直す",
 "存到這台裝置": "この端末に保存",
-"分享": "共有",
 "還沒有名稱的動作": "名前のない動作",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "動画フォルダーに書き込めないため、この動画はひとまずブラウザーに保存します",
 "要把這段設為「主要影片」嗎？": "この動画を「メイン動画」にしますか？",
@@ -14971,13 +14998,51 @@ function shareFile(blob, base, mime) {
 }
 const reelFile = (blob, date, mime) => shareFile(blob, `HomeGym-${date}`, mime);
 const reelShare = async file => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } };
-/* 這台裝置沒有分享選單（電腦上的 Chrome）：列出幾個平台，選了就把影片存下來、開那個平台的上傳頁（網頁沒辦法把檔案直接送進別的平台） */
-const SHARE_TO = [['Instagram', 'https://www.instagram.com/'], ['Facebook', 'https://www.facebook.com/'], ['Threads', 'https://www.threads.net/'], ['YouTube', 'https://www.youtube.com/upload'], ['TikTok', 'https://www.tiktok.com/upload'], ['X', 'https://x.com/compose/post']];
-function shareMenu(blob, name) {
-  const m = openModal({ title: $t('分享到'), body: h('div', { class: 'sh-to' }, SHARE_TO.map(([n, u]) => B('btn-line btn-lg', n, () => {
-    downloadBlob(blob, name); try { window.open(u, '_blank', 'noopener'); } catch (e) { console.warn(e); }
-    m.close(); toast($t('影片已存到這台裝置，請在 {name} 選它上傳', { name: n }), 'ok', 8000); }))) });
-  return m;
+/* 這台裝置沒有分享選單（電腦上的 Chrome）：從「分享」那顆按鈕長出一張小選單，列出平台；選了就把影片存下來、開那個平台的網頁（網頁沒辦法把檔案直接送進別的平台）。
+   樣子是視覺審美員設計、另外三位評審選的（2027-1-1）：跟按鈕同寬、右邊切齊，四周變暗、按鈕留在亮的地方；手機是從底下上來的一片、三格一排。
+   每一列是真的連結（不是 window.open），瀏覽器不會擋；商標是 Simple Icons 的單色圖（CC0），顏色一律深咖啡色 */
+const SHARE_TO = [
+  ['Instagram', 'https://www.instagram.com/', 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077'],
+  ['Facebook', 'https://www.facebook.com/', 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z'],
+  ['Threads', 'https://www.threads.com/', 'M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z'],
+  ['YouTube', 'https://www.youtube.com/upload', 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
+  ['TikTok', 'https://www.tiktok.com/upload', 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z'],
+  ['X', 'https://x.com/compose/post', 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z']];
+function shareMenu(blob, name, by) {
+  const api = { closed: false, dismissable: true };
+  const spot = h('div', { class: 'sh-spot' }), back = h('div', { class: 'sh-back', onclick: () => api.close() }, spot);
+  const rows = SHARE_TO.map(([n, u, d]) => h('a', { class: 'sh-item', href: u, target: '_blank', rel: 'noopener', onclick: () => {
+    downloadBlob(blob, name, true); setTimeout(() => api.close(), 0);
+    const say = () => toast($t('影片已存到這台裝置，請在 {name} 選它上傳', { name: n }), 'ok', 8000);   // 新分頁會蓋住這一頁：等回到這一頁才說
+    setTimeout(() => (document.hidden ? document.addEventListener('visibilitychange', say, { once: true }) : say()), 400);
+  } }, h('span', { class: 'sh-dot' }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: n === 'X' ? 'sm' : null }, s('path', { d }))), h('span', { class: 'sh-name' }, n)));
+  const x = h('button', { class: 'sh-x', type: 'button', 'aria-label': $t('關閉'), onclick: () => api.close() },
+    h('span', null, s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, s('path', { d: 'M2 2 12 12M12 2 2 12', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }))));
+  const box = h('div', { class: 'sh-menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': $t('分享到') }, h('div', { class: 'sh-head' }, h('h2', null, $t('分享到')), x), h('div', { class: 'sh-list' }, rows));
+  const put = () => {   // 每次都量按鈕現在在哪裡（視窗大小會變、底下的視窗會捲）
+    const r = by && by.isConnected ? by.getBoundingClientRect() : null, W = innerWidth, H = innerHeight, low = W <= 560 || !r || !r.width;
+    box.classList.toggle('low', low); back.classList.toggle('low', low);
+    if (low) { box.style.cssText = ''; spot.style.cssText = ''; box.classList.remove('dn', 'free'); return; }
+    Object.assign(spot.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const w = Math.min(Math.max(r.width, 250), W - 16), left = Math.min(Math.max(r.right - w, 8), W - w - 8), gap = 20;
+    Object.assign(box.style, { width: w + 'px', left: left + 'px', maxHeight: H - 16 + 'px' });
+    const hh = box.offsetHeight, up = r.top - gap - hh >= 8, dn = !up && r.bottom + gap + hh <= H - 8;   // 上面放不下放下面；都放不下就貼著上緣、自己捲
+    box.classList.toggle('dn', dn); box.classList.toggle('free', !up && !dn);
+    box.style.top = (up ? r.top - gap - hh : dn ? r.bottom + gap : 8) + 'px';
+    box.style.setProperty('--ax', Math.min(Math.max(r.left + r.width / 2 - left, 24), w - 24) + 'px');
+  };
+  api.el = box;
+  api.close = () => {
+    if (api.closed) return;
+    api.closed = true; back.remove(); box.remove(); removeEventListener('resize', put); removeEventListener('scroll', put, true);
+    const i = modalStack.indexOf(api); if (i >= 0) modalStack.splice(i, 1);
+    document.body.classList.toggle('modal-open', modalStack.length > 0);
+    if (by && by.isConnected) by.focus({ preventScroll: true });
+  };
+  $('#modal-root').append(back, box); modalStack.push(api); document.body.classList.add('modal-open');
+  put(); addEventListener('resize', put); addEventListener('scroll', put, true);
+  setTimeout(() => { if (!api.closed) rows[0].focus({ preventScroll: true }); }, 40);
+  return api;
 }
 /* 留在那一天的當日影片：每一支一張卡片（紀錄頁那一天、練完的畫面），點了重看 */
 const reelBoxes = new Set();
@@ -15031,11 +15096,12 @@ function reelDone(date, items, out, info, who = null, kept = null, notes = []) {
     catch (e) { console.error(e); sending = false; sendBtn.disabled = false; sendBtn.textContent = txt; sendNote = say($t('沒有傳出去：{why}', { why: (e && e.message) || String(e) })); }
   };
   const sendBtn = who ? B('btn-primary btn-lg', $t('傳給{name}', { name: stuName }), send) : null;
+  const shareBtn = B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => (canShare ? reelShare(file) : shareMenu(out.blob, name, shareBtn)));
   const m = openModal({ title: reelTitle(who), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
     body: h('div', { class: 'rl-done' }, noteEl, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
     actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
-      B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => (canShare ? reelShare(file) : shareMenu(out.blob, name))), sendBtn] });
+      shareBtn, sendBtn] });
   m.foot.classList.add(sendBtn ? 'rl-foot4' : 'rl-foot3'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
@@ -15416,7 +15482,7 @@ function takeWin(v, { title, body, base, ask, gone, onClose, main = false, has =
   const voice = isVoice(v), what = voice ? $t('聲音') : $t('影片'), pack = blob => shareFile(blob, base, v.mime), can = pack(new Blob(['0'], { type: v.mime })).canShare;
   let blob = null, f = null;
   const save = B((main && !can && voice ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || blob, f.name), { disabled: true });
-  const share = can || (main && !voice) ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => (can ? reelShare(f.file) : shareMenu(f.file || blob, f.name)), { disabled: true }) : null;
+  const share = can || (main && !voice) ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => (can ? reelShare(f.file) : shareMenu(f.file || blob, f.name, share)), { disabled: true }) : null;
   const del = async () => {
     if (!await confirmDialog({ title: voice ? $t('刪除這段{what}？', { what }) : $t('刪除這段影片？'), message: ask, okText: $t('刪除'), danger: true })) return;
     if (!await vdirNeed([v])) return;
