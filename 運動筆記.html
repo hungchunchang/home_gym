@@ -2527,6 +2527,33 @@ body.in-game { overflow: hidden; }
   .gm[data-game] .gm-chip { left: .8rem; top: .8rem; transform: none; max-width: 9.4rem; white-space: normal; text-align: center; border-radius: 1.2rem; }
 }
 @media (max-width: 380px) { .gm-two { grid-template-columns: 1fr; } }
+.gm-two.one { grid-template-columns: 1fr; }
+/* 餵寵物的小遊戲：上面是鏡頭（或「做了一下」那一顆），下面一條是房間的地板，寵物和碗在那裡；每做一下掉一顆飼料 */
+.gm[data-game="feed"] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.gm-scene { grid-area: 2 / 1; position: relative; height: clamp(7rem, 21vh, 10.5rem); display: flex; align-items: flex-end; justify-content: center; gap: clamp(1.2rem, 7vw, 3.5rem); padding-bottom: clamp(.7rem, 2.4vh, 1.3rem); background: linear-gradient(to top, #d98f56 44%, #f9d9a8 44%); overflow: hidden; }
+.gm-scene .feed-pet { width: auto; height: clamp(4.4rem, 13vh, 6.6rem); aspect-ratio: 48 / 46; transform-origin: 50% 100%; }
+.gm-scene .feed-bowl { width: clamp(6rem, 26vw, 8.5rem); height: auto; aspect-ratio: 64 / 34; flex: none; }
+.gm-scene .feed-pet.hop { animation: feed-hop .32s ease-out; }
+.feed-drop { position: absolute; top: 0; width: .8rem; height: .8rem; border-radius: 50%; background: #7a4324; animation: feed-drop .45s cubic-bezier(.5, 0, 1, .6) both; }
+@keyframes feed-hop { 40% { transform: translateY(-14%) scale(1.04, .97); } }
+@keyframes feed-drop { from { transform: translateY(-1rem); } to { transform: translateY(var(--fall, 5rem)); } }
+@media (prefers-reduced-motion: reduce) { .gm-scene .feed-pet.hop { animation: none; } .feed-drop { display: none; } }
+.gm-big small { font-size: .34em; font-weight: 700; opacity: .85; margin-left: .15em; }
+.gm[data-game="feed"] .gm-t { visibility: hidden; }
+.gm[data-game="feed"].motion .gm-big.race, .gm[data-game="feed"].motion .gm-ring { right: 50%; bottom: auto; top: clamp(5rem, 16%, 8rem); transform: translateX(50%); }
+.gm-tap { position: absolute; left: 50%; bottom: clamp(1.2rem, 6vh, 3rem); transform: translateX(-50%); width: min(calc(100% - 2.4rem), 24rem); }
+.feed-end { align-items: center; text-align: center; }
+.feed-end .pet-bar > i { width: 2.2rem; height: .7rem; }
+.feed-end .gm-two { align-self: stretch; }
+.feed-end .gm-ok { text-align: left; }
+.feed-end .gm-warn { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; justify-content: center; color: var(--warn-ink, #8a4b0c); font-weight: 700; }
+.feed-ask { display: grid; gap: .7rem; }
+.feed-ask h3 { font-size: 1.05rem; }
+@media (max-height: 520px) and (orientation: landscape) {   /* 手機橫放：下面那一條矮一點；自己數的時候數字在左、「做了一下」在右 */
+  .gm-scene { height: 5rem; padding-bottom: .4rem; } .gm-scene .feed-pet { height: 3.6rem; } .gm-scene .feed-bowl { width: 4.6rem; }
+  .gm[data-game="feed"].motion .gm-big.race, .gm[data-game="feed"].motion .gm-ring { right: auto; left: 27%; top: 54%; bottom: auto; transform: translate(-50%, -50%); width: min(11rem, 52vh); height: auto; aspect-ratio: 1; font-size: min(4.5rem, 22vh); }
+  .gm-tap { left: auto; right: 1.2rem; bottom: 46%; transform: translateY(50%); width: min(44%, 22rem); }
+}
 /* 教室、家人：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」（家人的卡片是「指派課表」和「移除」） */
 .room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
 .page-head + .room { margin-top: 0; }
@@ -3566,7 +3593,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .pet-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; } .pet-row.on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); }
 .pet-pic.mid { width: 4rem; height: 3.85rem; }
 .pet-row .pet-name { max-width: 11rem; min-height: 2.3rem; padding-top: .2rem; padding-bottom: .2rem; }
-.pet-meta { display: flex; align-items: center; gap: .6rem; margin-top: .3rem; color: var(--ink-2); font-size: .9rem; }
+.pet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; margin-top: .3rem; color: var(--ink-2); font-size: .9rem; }   /* 種類名稱長的（英文 Formosan dog）：吃飽那幾格換到下一行，不要鑽到按鈕下面 */
 .pet-bar { display: inline-flex; gap: 3px; } .pet-bar > i { width: .9rem; height: .5rem; border-radius: 3px; background: #ecdcc2; } .pet-bar > i.on { background: #e0a63f; }
 .pet-acts { display: grid; gap: .35rem; justify-items: stretch; text-align: center; } .pet-acts > .badge { justify-content: center; min-height: 2.2rem; }
 .shop-pic { width: 3.2rem; height: 2.8rem; }
@@ -4674,6 +4701,7 @@ en: {
 "跳": "Jump",
 "60 秒挑戰": "60-second Challenge",
 "超慢跑": "Super-slow jog",
+"餵寵物": "Feed your pet",
 "鏡頭": "Camera",
 "手機感應": "Phone sensor",
 "弓箭步": "Lunge",
@@ -4686,6 +4714,7 @@ en: {
 "{n} 分鐘": "{n} min",
 "最多 {n} 步": "Most {n} steps",
 "目標 {n} 步／分": "Target {n} steps/min",
+"餵{name}": "Feed {name}",
 "{n} 步": "{n} steps",
 "{n} 下": "{n} reps",
 "步頻 {n}": "Cadence {n}",
@@ -4705,7 +4734,17 @@ en: {
 "看到了": "Got you",
 "手機感應沒有打開": "The phone's motion sensor isn't on",
 "相機沒有打開": "Camera is off",
+"自己數": "Count myself",
 "換一個遊戲": "Another game",
+"做了一下": "Did one",
+"{name}吃飽了": "{name} is full",
+"還差 {n} 下": "{n} more to go",
+"吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
+"{name}還沒吃到，沒有存成功": "{name} hasn't been fed: couldn't save",
+"{what}，記到今天的紀錄": "{what}, saved to today's log",
+"這幾下沒有記到紀錄": "These reps weren't saved to your log",
+"再做一次": "Do it again",
+"回寵物頁": "Back to pets",
 "打破氣球": "Balloons popped",
 "躲過": "Dodged",
 "沒躲過": "Missed",
@@ -4851,7 +4890,6 @@ en: {
 "{items} 個動作，大約 {se} 分鐘": "{items} exercises, about {se} min",
 "做過了": "Done",
 "今天做完了": "Done for today",
-"再做一次": "Do it again",
 "開始訓練": "Start workout",
 "跟著影片做：{name}": "Follow a video: {name}",
 "做完 {did} 組，共 {sets} 組": "{did} of {sets} sets done",
@@ -5298,15 +5336,17 @@ en: {
 "白兔": "White rabbit",
 "灰兔": "Gray rabbit",
 "棕兔": "Brown rabbit",
-"寵物": "Pet",
 "小咪": "Mimi",
+"寵物": "Pet",
+"做哪一個？": "Which one?",
+"怎麼數": "How to count",
+"用鏡頭數": "Count with camera",
+"用飼料（{n} 份）": "Use food ({n} left)",
 "名字存好了：{name}": "Name saved: {name}",
 "寵物的名字": "Pet's name",
 "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
 "和{name}一起連續 {n} 天": "{n}-day streak with {name}",
-"吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
-"餵": "Feed",
-"餵{name}": "Feed {name}",
+"餵牠": "Feed",
 "跟著我": "With me",
 "帶牠": "Take along",
 "帶{name}": "Take {name} along",
@@ -5393,7 +5433,6 @@ en: {
 "下一步": "Next",
 "左腳": "Left",
 "右腳": "Right",
-"用鏡頭數": "Count with camera",
 "略過這一項": "Skip",
 "下一項": "Next",
 "左": "L",
@@ -7540,6 +7579,7 @@ ja: {
 "跳": "ジャンプ",
 "60 秒挑戰": "60 秒チャレンジ",
 "超慢跑": "スーパースロージョギング",
+"餵寵物": "ペットにごはん",
 "鏡頭": "カメラ",
 "手機感應": "スマホのセンサー",
 "弓箭步": "ランジ",
@@ -7552,6 +7592,7 @@ ja: {
 "{n} 分鐘": "{n} 分",
 "最多 {n} 步": "最多 {n} 歩",
 "目標 {n} 步／分": "目標 {n} 歩／分",
+"餵{name}": "{name}にごはんをあげる",
 "{n} 步": "{n} 歩",
 "{n} 下": "{n} 回",
 "步頻 {n}": "ピッチ {n}",
@@ -7571,7 +7612,17 @@ ja: {
 "看到了": "見えました",
 "手機感應沒有打開": "スマホのモーションセンサーがオンになっていません",
 "相機沒有打開": "カメラはオフです",
+"自己數": "自分で数える",
 "換一個遊戲": "ほかのゲーム",
+"做了一下": "1回できた",
+"{name}吃飽了": "{name}はおなかいっぱい",
+"還差 {n} 下": "あと {n} 回",
+"吃飽 {n} 格，一共 {of} 格": "おなか {n}／{of}",
+"{name}還沒吃到，沒有存成功": "{name}はまだ食べていません。保存できませんでした",
+"{what}，記到今天的紀錄": "{what}、今日の記録に保存しました",
+"這幾下沒有記到紀錄": "この回数は記録に保存できませんでした",
+"再做一次": "もう一度やる",
+"回寵物頁": "ペットのページへ",
 "打破氣球": "割った風船",
 "躲過": "よけた",
 "沒躲過": "よけられなかった",
@@ -7717,7 +7768,6 @@ ja: {
 "{items} 個動作，大約 {se} 分鐘": "{items} 種目、約 {se} 分",
 "做過了": "実施済み",
 "今天做完了": "今日は完了",
-"再做一次": "もう一度やる",
 "開始訓練": "トレーニングを始める",
 "跟著影片做：{name}": "動画に合わせて：{name}",
 "做完 {did} 組，共 {sets} 組": "{sets} セット中 {did} セット完了",
@@ -8164,15 +8214,17 @@ ja: {
 "白兔": "白うさぎ",
 "灰兔": "グレーのうさぎ",
 "棕兔": "茶色のうさぎ",
-"寵物": "ペット",
 "小咪": "ミー",
+"寵物": "ペット",
+"做哪一個？": "どれをやる？",
+"怎麼數": "数え方",
+"用鏡頭數": "カメラで数える",
+"用飼料（{n} 份）": "フードを使う（残り {n}）",
 "名字存好了：{name}": "名前を保存しました：{name}",
 "寵物的名字": "ペットの名前",
 "{n} 美幣・買了 {k} 樣": "{n} 美コイン・{k} 点購入",
 "和{name}一起連續 {n} 天": "{name}さんと {n} 日連続",
-"吃飽 {n} 格，一共 {of} 格": "おなか {n}／{of}",
-"餵": "ごはん",
-"餵{name}": "{name}にごはんをあげる",
+"餵牠": "ごはん",
 "跟著我": "いっしょ",
 "帶牠": "連れていく",
 "帶{name}": "{name}を連れていく",
@@ -8259,7 +8311,6 @@ ja: {
 "下一步": "次へ",
 "左腳": "左足",
 "右腳": "右足",
-"用鏡頭數": "カメラで数える",
 "略過這一項": "飛ばす",
 "下一項": "次へ",
 "左": "左",
@@ -16415,11 +16466,17 @@ function drawPose(cv, lm, r) {
    運動遊戲：用鏡頭找到的身體點玩（打氣球、躲橫桿、60 秒挑戰、超慢跑；超慢跑也可以用手機的動作感應數步）。身體的點在這台裝置上算，畫面不上傳、不錄影。
    玩完記成一筆其他運動（source 'game'，game：{ id, kind, score, reps, … }），各遊戲的最高分從這些紀錄算
    ===================================================================== */
+/* 餵寵物的小遊戲（使用者 12-31：「餵食寵物可以做成訓練小遊戲」；2027-01-01 選「兩種都留」：做動作可以餵，商店買的飼料也可以餵）。
+   選一個動作做滿下數，每做一下掉一顆飼料，做完那一隻就吃飽（不用飼料），這幾下記成一筆其他運動（source 'game'，game.id 'feed'）。
+   FEED_N：哪個動作做幾下；feedCtx：餵哪一隻、做哪個動作、鏡頭數（cam）還是自己數（self） */
+const FEED_N = { squat: 10, jack: 20, knee: 20 };
+let feedCtx = { pet: null, kind: 'squat', mode: 'cam' };
 const GAMES = [
   { id: 'balloon', name: $t('打氣球'), sec: 120, moves: [$t('手'), $t('深蹲'), $t('開合跳')] },
   { id: 'bar', name: $t('躲橫桿'), sec: 60, moves: [$t('深蹲'), $t('跳')] },
   { id: 'race', name: $t('60 秒挑戰'), sec: 60, kinds: ['squat', 'pushup', 'jack', 'lunge', 'knee'] },
   { id: 'jog', name: $t('超慢跑'), sec: 600, modes: ['cam', 'motion'], mins: [5, 10, 20, 30] },
+  { id: 'feed', name: $t('餵寵物'), sec: 900, feeds: FEED_N },   // 不在遊戲頁，從寵物頁的「餵牠」進來
 ];
 const GAME_MODE = { cam: $t('鏡頭'), motion: $t('手機感應') };
 const JOG_TARGET = 180;   // 超慢跑的步頻：一分鐘 180 步左右，小步、腳前掌著地
@@ -16605,6 +16662,7 @@ function camWidest(track) {
 const bodySeen = lm => !!lm && GAME_BODY.every(i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5) && lm[i].y > -0.02 && lm[i].y < 1.02);
 const BALLOON_COLORS = ['#ff5a7a', '#3fb6ff', '#ffd23f', '#7CFFB2', '#c38bff'];
 
+const gmPick = (label, list, on, name, set) => h('div', { class: 'gm-sel', role: 'group', 'aria-label': label, style: `--n:${list.length}` }, list.map(k => h('button', { type: 'button', class: 'gm-k' + (k === on ? ' on' : ''), 'aria-pressed': String(k === on), onclick: () => set(k) }, name(k))));
 function viewGame(root) {
   const card = (g, art, extra) => h('div', { class: 'card room-card gm-card-l', 'data-game': g.id }, art,
     h('div', { class: 'rc-top' }, h('h2', null, g.name)),
@@ -16620,7 +16678,7 @@ function viewGame(root) {
     return d;
   };
   const race = GAMES[2], jog = GAMES[3];
-  const pick = (label, list, on, name, set) => h('div', { class: 'gm-sel', role: 'group', 'aria-label': label, style: `--n:${list.length}` }, list.map(k => h('button', { type: 'button', class: 'gm-k' + (k === on ? ' on' : ''), 'aria-pressed': String(k === on), onclick: () => { set(k); refresh(); } }, name(k))));
+  const pick = (label, list, on, name, set) => gmPick(label, list, on, name, k => { set(k); refresh(); });
   const sel = pick($t('動作'), race.kinds, gameRaceKind, k => GAME_KIND[k], k => { gameRaceKind = k; });
   const jogSel = h('div', { class: 'gm-sels' },
     pick($t('怎麼數步'), jog.modes, jogMode(), k => GAME_MODE[k], k => { S.settings.jogMode = k; saveSettings(); }),
@@ -16641,13 +16699,19 @@ function viewGamePlay(root, id, kind) {
   if (g.kinds) { kind = g.kinds.includes(kind) ? kind : 'squat'; gameRaceKind = kind; }
   if (g.modes) kind = g.modes.includes(kind) ? kind : 'cam';
   const jog = id === 'jog', motion = jog && kind === 'motion';   // motion：不開鏡頭，用手機的動作感應數步
+  const feed = id === 'feed', tap = feed && feedCtx.mode === 'self', nocam = motion || tap;   // 餵寵物：做滿 NEED 下就結束；tap：不開鏡頭，自己做一下按一下
+  if (feed) { kind = g.feeds[kind] ? kind : g.feeds[feedCtx.kind] ? feedCtx.kind : 'squat'; feedCtx.kind = kind; }
+  const fpet = feed ? feedPet() : null, NEED = feed ? g.feeds[kind] : 0, HOME = feed ? '#/pets' : '#/game';
+  if (feed && !fpet) { location.hash = HOME; return null; }   // 沒有寵物可以餵
+  if (feed) viewPets(root); else
   viewGame(root);
   const SEC = window.__gameSec || (jog ? jogMin() * 60 : g.sec);
   const video = h('video', { class: 'gm-v', playsinline: '', muted: '', autoplay: '' });
   video.muted = true;
   const cv = h('canvas', { class: 'gm-cv', 'aria-hidden': 'true' });
   const ov = h('div', { class: 'gm-ov' });
-  const el = h('div', { class: 'gm' + (motion ? ' motion' : ''), 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': g.name }, video, cv, ov);
+  const scene = feed ? feedScene(fpet, NEED) : null;
+  const el = h('div', { class: 'gm' + (nocam ? ' motion' : ''), 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': feed ? $t('餵{name}', { name: fpet.name }) : g.name }, video, cv, ov, scene && scene.el);
   document.body.append(el);
   document.body.classList.add('in-game');
   let stream = null, token = 0, raf = 0, dead = false, pose = null, poseErr = false, facing = S.settings.camFacing || 'user', flips = false, camErr = false;
@@ -16710,7 +16774,7 @@ function viewGamePlay(root, id, kind) {
   const V = { x: 0, y: 0, w: 0, h: 0 }, F = { x: 0, y: 0, w: 0, h: 0 };
   function layout() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = el.clientWidth; H = el.clientHeight;
+    W = (feed ? ov : el).clientWidth; H = (feed ? ov : el).clientHeight;   // 餵寵物：下面那一條是寵物和碗，鏡頭只占上面那一格
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     vw = video.videoWidth; vh = video.videoHeight;
     if (!vw || !vh) [vw, vh] = lying() ? [4, 3] : PHONE_MIC ? [9, 16] : [16, 9];   // 相機還沒打開：先照等一下會拿到的比例排，框才不會打開以後又跳一下
@@ -16738,8 +16802,11 @@ function viewGamePlay(root, id, kind) {
   function reset() {
     Object.assign(G, { headY: null, state: 'ready', auto: false, score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
     seenAt = 0; lostAt = 0;   // 再玩一次：重新站好 AUTO_MS 才開始
-    cs = jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
+    cs = feed ? { [kind]: tap ? { reps: 0, push() {} } : gameCounter(kind) } : jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
     base = null; nextSpawn = 0; lastReps = 0;
+    Object.assign(G, { fedOk: null, act: null });
+    if (scene) scene.set(0);
+    if (tap) { G.state = 'play'; G.t0 = now(); }   // 自己數：不用站進框裡，直接開始
     paint();
   }
   function start(auto) {   // auto === true：站進框裡自己開始的（不是按的）
@@ -16761,33 +16828,41 @@ function viewGamePlay(root, id, kind) {
   }
   function stop() {
     if (G.state === 'play') finish();
-    else location.hash = '#/game';
+    else location.hash = HOME;
   }
   async function finish() {
     if (G.state !== 'play') return;
     G.state = 'end'; G.end = now();
     if (!jog) for (const k in cs) G.reps[k] = cs[k].reps;
-    if (id === 'race') G.score = cs[kind].reps;
+    if (id === 'race' || feed) G.score = cs[kind].reps;
     if (jog) { G.score = cs.step.reps; beat.stop(); window.removeEventListener('devicemotion', onMotion); if (lock) { lock.release().catch(() => {}); lock = null; } }
     const dur = Math.max(1, Math.round((G.end - G.t0) / 1000));
     if (jog) G.avgCad = Math.round(G.score * 60 / dur);
     G.best = gameBest(id, id === 'race' ? kind : null);
     paint();
-    if (dur < 5) return;   // 才剛開始就結束：不記
+    const full = feed && G.score >= NEED;
+    if (full) { G.fedOk = await petFeedFree(fpet); paint(); }   // 做滿了：這一隻吃飽（不扣飼料）。沒存成功的話結果卡片上寫出來、可以再試
+    if (feed ? !G.score || (!full && dur < 5) : dur < 5) return;   // 才剛開始就結束：不記（餵寵物做滿了就記）
     const t0 = new Date(Date.now() - dur * 1000), aid = uid('act');
-    const parts = [jog ? $t('{n} 步', { n: G.score }) : id === 'race' ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
+    const parts = [jog ? $t('{n} 步', { n: G.score }) : id === 'race' || feed ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
     if (jog) parts.push($t('步頻 {n}', { n: G.avgCad }), GAME_MODE[kind]);
     if (id === 'balloon') parts.push($t('打破氣球 {n}', { n: G.popped || 0 }));
     if (id === 'bar') parts.push($t('躲過 {n}', { n: G.passed }));
-    for (const k in G.reps) if (G.reps[k] && !(id === 'race') && !jog) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
+    for (const k in G.reps) if (G.reps[k] && !(id === 'race') && !jog && !feed) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
     const a = { id: aid, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: jog ? 'running' : 'cardio',
-      title: id === 'race' ? `${g.name}・${GAME_KIND[kind]}` : g.name, durationSec: dur, note: parts.join('・'), source: 'game', sourceId: `${id}.${aid}`, addedAt: nowISO(),
+      title: id === 'race' ? `${g.name}・${GAME_KIND[kind]}` : feed ? `${$t('餵{name}', { name: fpet.name })}・${GAME_KIND[kind]}` : g.name, durationSec: dur, note: parts.join('・'), source: 'game', sourceId: `${id}.${aid}`, addedAt: nowISO(),
       ...(jog ? { steps: G.score, avgCadence: G.avgCad } : {}),
-      game: { id, ...(id === 'race' || jog ? { kind } : {}), score: G.score, ...(jog ? {} : { reps: { ...G.reps } }), ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
+      game: { id, ...(id === 'race' || jog || feed ? { kind } : {}), score: G.score, ...(jog ? {} : { reps: { ...G.reps } }), ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
+    G.act = a;
+    await keep();
+  }
+  async function keep() {   // 把這一次記到紀錄；沒存成功 G.saved 是 false，結果卡片上可以再試
+    const a = G.act; if (!a) return;
     try { S.activities.set(a.id, a); await persist('activities', a); G.saved = a.id; }
-    catch (e) { console.error(e); G.saved = false; }
+    catch (e) { console.error(e); S.activities.delete(a.id); G.saved = false; G.tries = (G.tries || 0) + 1; }
     paint();
   }
+  async function feedAgain() { G.fedOk = null; paint(); G.fedOk = await petFeedFree(fpet); G.tries = (G.tries || 0) + 1; paint(); }
 
   /* ---- 每一格 ---- */
   function tick() {
@@ -16796,7 +16871,7 @@ function viewGamePlay(root, id, kind) {
     layout();
     const t = now();
     let lm = null;
-    if (pose && !motion && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
+    if (pose && !nocam && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
     G.lm = lm;
     const whole = bodySeen(lm);
     G.seen = whole && (G.state !== 'ready' || inFrame(lm));   // 開始之前還要站在框裡
@@ -16804,20 +16879,21 @@ function viewGamePlay(root, id, kind) {
     /* 站好了：開始算時間。看不到超過 0.4 秒才算走掉（辨識偶爾閃一下不算）；已經在倒數就等 1 秒，不要動不動就取消 */
     if (G.seen) { if (!seenAt) seenAt = t; lostAt = 0; }
     else if (seenAt) { if (!lostAt) lostAt = t; if (t - lostAt > (G.state === 'count' ? 1000 : 400)) seenAt = 0; }
-    G.hold = G.state === 'ready' && seenAt && pose && !motion ? Math.min(1, (t - seenAt) / AUTO_MS) : 0;
+    G.hold = G.state === 'ready' && seenAt && pose && !nocam ? Math.min(1, (t - seenAt) / AUTO_MS) : 0;
     if (G.state === 'ready' && G.hold >= 1 && G.seen) { start(true); if (G.state === 'count') G.t0 = t + 3000; }   // 滿了、而且這一格真的看得到人；倒數從這一格的時間算（不然第一格會閃一下「4」）
     else if (G.state === 'count' && G.auto && !seenAt) { G.state = 'ready'; G.auto = false; paint(); }   // 自己開始的倒數：人走出去就取消
     if (G.state === 'count' && t >= G.t0) { G.state = 'play'; G.t0 = t; nextSpawn = t + 400; if (jog && jogBeatOn()) beat.start(); }
     if (G.state === 'play') {
-      if (!motion) for (const k in cs) cs[k].push(lm, t, ar);
+      if (!nocam) for (const k in cs) cs[k].push(lm, t, ar);
       const rep = Object.values(cs).reduce((a, r) => a + r.reps, 0);
       if (rep > lastReps) { G.streak = t - G.lastRep < 3500 || !G.lastRep ? G.streak + (rep - lastReps) : rep - lastReps; G.lastRep = t; lastReps = rep; }
       else if (id === 'race' && G.lastRep && t - G.lastRep > 3500) G.streak = 0;
       if (id === 'balloon') stepBalloons(lm, t);
       if (id === 'bar') stepBars(lm, t);
-      if (id === 'race') G.score = cs[kind].reps;
+      if (id === 'race' || feed) G.score = cs[kind].reps;
       if (jog) { G.score = cs.step.reps; G.cad = cadenceOf(cs.step.at, t); }
-      if (t - G.t0 >= SEC * 1000) finish();
+      if (feed) scene.set(G.score);
+      if (t - G.t0 >= SEC * 1000 || (feed && G.score >= NEED)) finish();
     }
     draw(lm, t);
     hud(t);
@@ -16926,26 +17002,28 @@ function viewGamePlay(root, id, kind) {
   let lastHud = '';
   function hud(t) {
     const left = G.state === 'play' ? Math.max(0, SEC - (t - G.t0) / 1000) : G.state === 'end' ? 0 : SEC;
-    const race = id === 'race';
+    const race = id === 'race' || feed;   // 餵寵物的版面跟 60 秒挑戰一樣：左上是名稱，右下一個大數字和一圈
     const key = [G.state, G.score, G.cad, motErr, jogBeatOn(), Math.ceil(left), G.streak, G.seen, G.hold > 0, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
     if (key === lastHud) return;
     lastHud = key;
     const playing = G.state === 'play' || G.state === 'count';
     hudEl.hidden = !playing;
-    q('.gm-sc b').textContent = race ? GAME_KIND[kind] : String(G.score);
-    q('.gm-sc span').textContent = race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : jog ? $t('步') : $t('得分');
+    q('.gm-sc b').textContent = feed ? $t('餵{name}', { name: fpet.name }) : race ? GAME_KIND[kind] : String(G.score);
+    q('.gm-sc span').textContent = feed ? `${GAME_KIND[kind]} ${$t('{n} 下', { n: NEED })}` : race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : jog ? $t('步') : $t('得分');
     hudEl.classList.toggle('race', race);
     q('.gm-t').textContent = fmtClock(Math.ceil(left));
-    q('.gm-flip').hidden = !flips || motion;
+    q('.gm-flip').hidden = !flips || nocam;
     q('.gm-beatb').hidden = !jog;
     q('.gm-beatb').classList.toggle('on', jogBeatOn());
     q('.gm-beatb').setAttribute('aria-pressed', String(jogBeatOn()));
     bigEl.hidden = !(G.state === 'count' || (race && G.state === 'play'));
     bigEl.classList.toggle('race', race && G.state === 'play');
-    bigEl.textContent = G.state === 'count' ? String(Math.max(1, Math.ceil((G.t0 - t) / 1000))) : String(G.score);
+    if (feed && G.state === 'play') bigEl.replaceChildren(String(G.score), h('small', null, '/ ' + NEED));   // 做了幾下／要做幾下
+    else bigEl.textContent = G.state === 'count' ? String(Math.max(1, Math.ceil((G.t0 - t) / 1000))) : String(G.score);
     ring.style.display = race && G.state === 'play' ? '' : 'none';
-    ring.querySelector('.gm-ring-on').setAttribute('stroke-dashoffset', String(289 * (1 - left / SEC)));
-    comboEl.hidden = !(G.state === 'play' && G.streak >= 3) || jog;
+    ring.querySelector('.gm-ring-on').setAttribute('stroke-dashoffset', String(289 * (1 - (feed ? Math.min(1, G.score / NEED) : left / SEC))));
+    comboEl.hidden = !(G.state === 'play' && G.streak >= 3) || jog || feed;
+    tapEl.hidden = !(tap && G.state === 'play');
     jogEl.hidden = !jog || G.state === 'end' || G.state === 'count' || (G.state === 'ready' && !motion);
     if (jog) {
       const cad = G.state === 'play' ? G.cad || 0 : 0;
@@ -16958,34 +17036,50 @@ function viewGamePlay(root, id, kind) {
     const nb = id === 'bar' && G.state === 'play' ? G.bars.filter(b => !b.ok).sort((a, b) => a.at - b.at)[0] : null;
     cueEl.hidden = !nb;
     if (nb) cueEl.textContent = nb.kind === 'low' ? $t('蹲！') : $t('跳！');
-    chipEl.hidden = (!(G.state === 'ready' && !camErr) && !poseErr) || motion;
+    chipEl.hidden = (!(G.state === 'ready' && !camErr) && !poseErr) || nocam;
     chipEl.textContent = poseErr ? $t('鏡頭辨識載入不了') : !pose ? $t('準備中') : $t('整個人站進框裡');
     chipEl.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
     if (G.state === 'ready' && G.seen && pose) chipEl.textContent = $t('看到了');
     foot.hidden = G.state !== 'ready' || camErr || motErr;
-    frame.hidden = G.state !== 'ready' || camErr || motion;
+    frame.hidden = G.state !== 'ready' || camErr || nocam;
     frame.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
-    q('.gm-start').disabled = !pose && !motion;
+    q('.gm-start').disabled = !pose && !nocam;
     q('.gm-start').classList.toggle('auto', G.hold > 0);
-    q('.gm-flip2').hidden = !flips || motion;
-    foot.classList.toggle('one', !flips || motion);
-    errEl.hidden = !camErr && !motErr;
-    errEl.querySelector('h2').textContent = motErr ? $t('手機感應沒有打開') : $t('相機沒有打開');
+    q('.gm-flip2').hidden = !flips || nocam;
+    foot.classList.toggle('one', !flips || nocam);
+    const poseBad = feed && poseErr && !camErr && G.state !== 'end';   // 餵寵物：辨識載入不了也出這張卡片（可以再試，或改成自己數）
+    errEl.hidden = !camErr && !motErr && !poseBad;
+    errEl.querySelector('h2').textContent = motErr ? $t('手機感應沒有打開') : poseBad ? $t('鏡頭辨識載入不了') : $t('相機沒有打開');
     paintEnd();
   }
   const frame = h('div', { class: 'gm-frame', 'aria-hidden': 'true' });
   const foot = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn gm-start', type: 'button', onclick: () => start() }, $t('開始')),
     h('button', { class: 'big-btn line gm-flip2', type: 'button', onclick: flip }, icon('flip', 22, 2.4), $t('換鏡頭')));
   const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
-    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else open(); } }, $t('再試一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else if (poseErr && !camErr) getPose(); else open(); } }, $t('再試一次')),
+      feed ? B('btn-line', $t('自己數'), () => { feedCtx.mode = 'self'; refresh(); }) : h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+  const tapEl = h('button', { class: 'big-btn gm-tap', type: 'button', hidden: true, onclick: () => { if (G.state === 'play') cs[kind].reps++; } }, $t('做了一下'));
+  const getPose = () => { poseErr = false; paint(); loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); }); };
   const endEl = h('div', { class: 'gm-res gm-end' });
   let endKey = null;
   function paintEnd() {
-    const key = G.state === 'end' ? [G.score, G.saved, G.best].join('|') : '';
+    const key = G.state === 'end' ? [G.score, G.saved, G.best, G.fedOk, G.tries].join('|') : '';
     if (key === endKey) return;
     endKey = key;
     endEl.hidden = G.state !== 'end';
     if (G.state !== 'end') return;
+    if (feed) {   // 餵寵物：吃飽了（或還差幾下），這幾下有沒有記到紀錄；沒存成功的寫出來、可以再試
+      const full = G.score >= NEED, name = fpet.name, warn = (text, fn) => h('div', { class: 'gm-warn' }, h('span', null, text), B('btn-line btn-sm', $t('再試一次'), fn));
+      setKids(endEl, h('div', { class: 'gm-card feed-end' },
+        h('h2', null, full ? $t('{name}吃飽了', { name }) : $t('還差 {n} 下', { n: NEED - G.score })),
+        full && G.fedOk !== false ? petBar(PET_FULL, PET_FULL, $t('吃飽 {n} 格，一共 {of} 格', { n: PET_FULL, of: PET_FULL })) : null,
+        full && G.fedOk === false ? warn($t('{name}還沒吃到，沒有存成功', { name }), feedAgain) : null,
+        G.saved ? h('div', { class: 'gm-ok' }, icon('check', 20, 3), $t('{what}，記到今天的紀錄', { what: `${GAME_KIND[kind]} ${$t('{n} 下', { n: G.score })}` })) : null,
+        G.saved === false ? warn($t('這幾下沒有記到紀錄'), keep) : null,
+        full ? h('div', { class: 'gm-two one' }, h('a', { class: 'btn btn-primary', href: HOME }, $t('好了')))
+          : h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再做一次')), h('a', { class: 'btn btn-line', href: HOME }, $t('回寵物頁')))));
+      return;
+    }
     const race = id === 'race', dur = Math.round((G.end - G.t0) / 1000);
     const rows = [];
     if (id === 'balloon') rows.push([$t('打破氣球'), String(G.popped || 0)]);
@@ -17002,13 +17096,10 @@ function viewGamePlay(root, id, kind) {
       h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再玩一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
   }
   const jogEl = h('div', { class: 'gm-jog' }, h('span', { class: 'gm-beat', 'aria-hidden': 'true' }), h('b'), h('span', { class: 'u' }));
-  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, foot, endEl, errEl);
+  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, tapEl, foot, endEl, errEl);
   function paint() { lastHud = ''; hud(now()); }
   reset();
-  if (!motion) {
-    open();
-    loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
-  }
+  if (!nocam) { open(); getPose(); }
   raf = requestAnimationFrame(tick);
   return () => {
     dead = true; token++; cancelAnimationFrame(raf); clearTimeout(turnT);
@@ -20894,6 +20985,37 @@ function petFind() {   // 做完訓練（一天一次）：已經有寵物、沒
   const [kind, coat] = PET_POOL[Math.floor(petLuck() * PET_POOL.length) % PET_POOL.length]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg;
 }
 const petFull = x => Math.max(0, PET_FULL - Math.max(0, Math.round((parseYmd(ymd()) - parseYmd(x.fed || x.at)) / 864e5)));   // 吃飽 4 格，一天少一格；餓了只是沒有加成，不會生病或不見
+const petFeedFree = x => { const p = petsNow(); return petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); };   // 做動作餵的（餵寵物的小遊戲做滿了）：吃飽，不扣飼料。回傳有沒有存成功
+const feedPet = () => petsNow().list.find(x => x.id === feedCtx.pet) || petWith();   // 小遊戲在餵哪一隻（重新載入過就餵跟著的那一隻）
+const petBar = (n, of, label) => h('span', { class: 'pet-bar', role: 'img', 'aria-label': label }, Array.from({ length: of }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
+/* 小遊戲下面那一條：寵物和碗。set(n)：做了 n 下，碗裡的飼料跟著變多（滿了是 10 顆），每多一下掉一顆、寵物跳一下 */
+function feedScene(x, need) {
+  const pet = petSvg(x, 'pet-pic feed-pet'), bowl = drawn({ viewBox: '0 0 64 34', class: 'feed-bowl' }, '');
+  const el = h('div', { class: 'gm-scene', 'aria-hidden': 'true' }, pet, bowl);
+  const SPOT = [[12.5, 13.6], [20.3, 14.4], [28.1, 14.7], [35.9, 14.7], [43.7, 14.4], [51.5, 13.6], [20.3, 9.4], [28.1, 8.7], [35.9, 8.7], [43.7, 9.4]];   // 先排滿下面一排六顆，再疊上面四顆
+  let shown = -1;
+  const paint = n => { const k = n > 0 ? Math.max(1, Math.min(SPOT.length, Math.round(n / need * SPOT.length))) : 0;
+    bowl.innerHTML = '<ellipse cx="32" cy="16" rx="28" ry="5.5" fill="#f6d891"></ellipse>' + SPOT.slice(0, k).map(([cx, cy], i) => `<circle cx="${cx}" cy="${cy}" r="3.7" fill="${i % 2 ? '#8b5230' : '#7a4324'}"></circle>`).join('')
+      + '<path d="M4 16.5c6 3.4 50 3.4 56 0c0 10 -10.5 16.5 -28 16.5s-28 -6.5 -28 -16.5z" fill="#e0a63f"></path>'; el.dataset.n = String(n); };
+  const drop = () => { const b = bowl.getBoundingClientRect(), r = el.getBoundingClientRect(), d = h('i', { class: 'feed-drop' });
+    d.style.left = (b.left - r.left + b.width * (.3 + Math.random() * .4)) + 'px'; d.style.setProperty('--fall', Math.max(20, b.top - r.top) + 'px');
+    d.addEventListener('animationend', () => d.remove()); el.append(d); setTimeout(() => d.remove(), 900);
+    pet.classList.remove('hop'); void pet.getBoundingClientRect(); pet.classList.add('hop'); };
+  return { el, set(n) { if (n === shown) return; if (shown >= 0 && n > shown) drop(); shown = n; paint(n); } };
+}
+/* 寵物頁的「餵牠」：選做哪個動作、怎麼數，「開始」進小遊戲；也可以用一份飼料直接餵（使用者選「兩種都留」） */
+function feedAsk(x, redraw) {
+  feedCtx.pet = x.id;
+  const body = h('div', { class: 'feed-ask' });
+  const draw = () => setKids(body, h('h3', null, $t('做哪一個？')),
+    gmPick($t('做哪一個？'), Object.keys(FEED_N), feedCtx.kind, k => `${GAME_KIND[k]} ${$t('{n} 下', { n: FEED_N[k] })}`, k => { feedCtx.kind = k; draw(); }),
+    gmPick($t('怎麼數'), ['cam', 'self'], feedCtx.mode, k => (k === 'cam' ? $t('用鏡頭數') : $t('自己數')), k => { feedCtx.mode = k; draw(); }));
+  draw();
+  const m = openModal({ title: $t('餵{name}', { name: x.name }), body, actions: [
+    B('btn-line', $t('用飼料（{n} 份）', { n: S.shop.food }), () => { if (petFeed(x)) { m.close(); redraw(); } }, { disabled: S.shop.food < 1 }),
+    B('btn-primary', $t('開始'), () => { m.close(); location.hash = '#/game/feed/' + feedCtx.kind; })] });
+  return m;
+}
 function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return false; const p = petsNow(); shopSave({ ...S.shop, food: S.shop.food - 1 }); petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); return true; }
 const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }).then(ok => { if (ok) toast($t('名字存好了：{name}', { name })); }); return name; };   // 存好了說一聲：新手測試裡取了名字的 7 位有 5 位不確定有沒有存到
 const petNamed = id => { const p = petsNow(); if (p.list.some(y => y.id === id && y.new)) petSave({ ...p, list: p.list.map(y => { if (y.id !== id) return y; const { new: _n, ...rest } = y; return rest; }) }); };   // 名字就用現在這個
@@ -20930,12 +21052,12 @@ const homeChips = () => { petHatch(null); const b = buddyNow(); return h('div', 
 /* 寵物頁：每一隻的名字、吃飽幾格、餵、帶哪一隻；蛋還要走幾步 */
 function viewPets(root) {
   const body = h('div', { class: 'pets' });
-  const bar = (n, of, label) => h('span', { class: 'pet-bar', role: 'img', 'aria-label': label }, Array.from({ length: of }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
+  const bar = petBar;
   function draw() {
     petHatch(null); const p = petsNow(), w = petWith();
     const row = x => h('div', { class: 'pet-row card' + (w && x.id === w.id ? ' on' : '') }, petSvg(x, 'pet-pic mid'),
       h('div', { class: 'grow' }, petNameBox(x), h('div', { class: 'pet-meta' }, h('span', null, petKind(x)), bar(petFull(x), PET_FULL, $t('吃飽 {n} 格，一共 {of} 格', { n: petFull(x), of: PET_FULL })))),
-      h('div', { class: 'pet-acts' }, B('btn-line btn-sm', $t('餵'), () => { if (petFeed(x)) draw(); }, { disabled: S.shop.food < 1 || petFull(x) >= PET_FULL, 'aria-label': $t('餵{name}', { name: x.name }) }),
+      h('div', { class: 'pet-acts' }, B((w && x.id === w.id && petFull(x) < PET_FULL ? 'btn-primary' : 'btn-line') + ' btn-sm', $t('餵牠'), () => feedAsk(x, draw), { disabled: petFull(x) >= PET_FULL, 'aria-label': $t('餵{name}', { name: x.name }) }),   // 吃飽了就不用餵；跟著的那一隻餓了，那一顆是這一頁的主要按鈕
         w && x.id === w.id ? h('span', { class: 'badge good' }, icon('check', 14, 3), $t('跟著我')) : B('btn-line btn-sm', $t('帶牠'), () => { petSave({ ...petsNow(), with: x.id }); draw(); }, { 'aria-label': $t('帶{name}', { name: x.name }) })));
     const e = p.egg, st = e ? Math.min(EGG_STEPS, eggSteps(e)) : 0;
     setKids(body, h('div', { class: 'pet-food' }, h('strong', null, $t('飼料 {n} 份', { n: S.shop.food })), h('a', { class: 'btn btn-line btn-sm', href: '#/shop' }, coinIc(16), $t('商店'))), p.list.map(row),
