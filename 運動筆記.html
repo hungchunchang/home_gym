@@ -292,6 +292,18 @@ body:has(.gv-bar:not([hidden])) #toast-root { bottom: calc(var(--gvh, 3.9rem) + 
 .sec > h2 { margin-bottom: .75rem; }
 .chip { display: inline-flex; align-items: center; padding: .1rem .65rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: .84rem; font-weight: 600; white-space: nowrap; }
 .chip.gray { background: #f1e5cc; color: var(--ink-2); }
+/* 肌肉的兩個名字（俗名、正確名稱）：前面的粗；一條細直線；後面的輕一點。放不下時後面的整個掉到下一行，細線畫在它左邊、往左多伸 1px，被 overflow 切掉，不會孤零零留在行頭 */
+.mn { display: inline-flex; flex-wrap: wrap; align-items: baseline; min-width: 0; max-width: 100%; overflow: hidden; vertical-align: bottom; --g: .5rem; --rule: var(--line-strong); }
+.mn-a { margin-right: var(--g); white-space: nowrap; }
+.mn-b { margin-left: -1px; padding-left: calc(var(--g) + 1px); min-width: 0; font-weight: 400; background: linear-gradient(var(--rule), var(--rule)) 0 .36em / 1px .85em no-repeat; }
+.chip.pair { max-width: 100%; white-space: normal; font-weight: 700; border-radius: 1rem; }
+.chip.pair .mn { --g: .4rem; --rule: color-mix(in srgb, var(--primary-dark) 45%, transparent); }
+.chip.pair .mn-b { font-weight: 500; }
+.mparts { display: flex; flex-direction: column; gap: .05rem; margin-top: .3rem; }
+.mparts .mn-a { font-weight: 400; } .mparts .main .mn-a { font-weight: 700; }
+.mparts .mn-b { font-size: .95rem; }
+.mparts .also { margin-top: .35rem; font-size: .88rem; color: var(--ink-2); }
+.mrow-h > b.mn .mn-b { font-size: .95rem; }
 .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
 .badge { display: inline-flex; align-items: center; gap: .25rem; padding: .08rem .6rem; border-radius: .5rem; font-size: .82rem; font-weight: 700; white-space: nowrap; }
 .badge.good { background: var(--good-soft); color: var(--good); }
@@ -5333,7 +5345,7 @@ en: {
 "{zh}的示意照片": "Illustration of {zh}",
 "已經在我的動作：": "Already in my exercises: ",
 "加進我的動作": "Add to my exercises",
-"（也會用到：{0}）": "(also uses: {0})",
+"也會用到": "Also works",
 "類型": "Type",
 "{0}・難度{1}": "{0} · level {1}",
 "做法說明（英文原文）": "Instructions (original English)",
@@ -5830,6 +5842,27 @@ en: {
 "前臂": "Forearms",
 "下背": "Lower back",
 "大腿內側": "Inner thighs",
+"股四頭肌": "Quadriceps",
+"膕旁肌群": "Hamstrings",
+"內收肌群": "Adductors",
+"臀大肌": "Gluteus maximus",
+"臀中肌": "Gluteus medius",
+"腓腸肌、比目魚肌": "Gastrocnemius, soleus",
+"胸大肌": "Pectoralis major",
+"三角肌": "Deltoids",
+"肱二頭肌": "Biceps brachii",
+"肱三頭肌": "Triceps brachii",
+"肱二頭肌、肱三頭肌": "Biceps, triceps brachii",
+"腹直肌、腹斜肌": "Rectus abdominis, obliques",
+"腹直肌、腹斜肌、腹橫肌": "Rectus abdominis, obliques, transversus",
+"背闊肌": "Latissimus dorsi",
+"菱形肌、斜方肌": "Rhomboids, trapezius",
+"斜方肌上部": "Upper trapezius",
+"豎脊肌": "Erector spinae",
+"髂腰肌": "Iliopsoas",
+"背闊肌、斜方肌、菱形肌": "Latissimus dorsi, trapezius, rhomboids",
+"臀大肌、臀中肌": "Gluteus maximus, medius",
+"{0}（{1}）": "{0} ({1})",
 "人形圖（{cap}）": "Body map ({cap})",
 "正面": "Front",
 "背面": "Back",
@@ -6320,6 +6353,9 @@ en: {
 "設定與備份": "Settings & backup",
 "語言與單位": "Language & units",
 "重量單位": "Weight unit",
+"肌肉名稱": "Muscle names",
+"俗名在前": "Everyday name first",
+"正確名稱在前": "Anatomical name first",
 "顯示與提示": "Display & sounds",
 "字的大小": "Text size",
 "提示音": "Sound cues",
@@ -8218,7 +8254,7 @@ ja: {
 "{zh}的示意照片": "{zh}のイラスト写真",
 "已經在我的動作：": "すでに自分の動作にあります：",
 "加進我的動作": "自分の動作に追加",
-"（也會用到：{0}）": "（ほかに使う部位：{0}）",
+"也會用到": "補助で使う",
 "類型": "種類",
 "{0}・難度{1}": "{0}・難しさ {1}",
 "做法說明（英文原文）": "やり方（英語の原文）",
@@ -8715,6 +8751,27 @@ ja: {
 "前臂": "前腕",
 "下背": "腰",
 "大腿內側": "内もも",
+"股四頭肌": "大腿四頭筋",
+"膕旁肌群": "ハムストリングス",
+"內收肌群": "内転筋群",
+"臀大肌": "大臀筋",
+"臀中肌": "中臀筋",
+"腓腸肌、比目魚肌": "腓腹筋、ヒラメ筋",
+"胸大肌": "大胸筋",
+"三角肌": "三角筋",
+"肱二頭肌": "上腕二頭筋",
+"肱三頭肌": "上腕三頭筋",
+"肱二頭肌、肱三頭肌": "上腕二頭筋、上腕三頭筋",
+"腹直肌、腹斜肌": "腹直筋、腹斜筋",
+"腹直肌、腹斜肌、腹橫肌": "腹直筋、腹斜筋、腹横筋",
+"背闊肌": "広背筋",
+"菱形肌、斜方肌": "菱形筋、僧帽筋",
+"斜方肌上部": "僧帽筋上部",
+"豎脊肌": "脊柱起立筋",
+"髂腰肌": "腸腰筋",
+"背闊肌、斜方肌、菱形肌": "広背筋、僧帽筋、菱形筋",
+"臀大肌、臀中肌": "大臀筋、中臀筋",
+"{0}（{1}）": "{0}（{1}）",
 "人形圖（{cap}）": "人体図（{cap}）",
 "正面": "前",
 "背面": "後ろ",
@@ -9205,6 +9262,9 @@ ja: {
 "設定與備份": "設定とバックアップ",
 "語言與單位": "言語と単位",
 "重量單位": "重さの単位",
+"肌肉名稱": "筋肉の名前",
+"俗名在前": "ふだんの呼び方を先に",
+"正確名稱在前": "正式な名前を先に",
 "顯示與提示": "表示と音",
 "字的大小": "文字の大きさ",
 "提示音": "合図の音",
@@ -9966,7 +10026,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, mob: null, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', musName: 'pop', formOn: true, formStd: null, build: null, person: null, birth: null, mob: null, needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, gift: { v: 1, got: [] }, shop: { v: 1, earned: 0, last: null, own: [], use: {}, food: 0, spent: 0 }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -10405,7 +10465,7 @@ function openSound(ex, onDone) {
 const musVolSeg = () => segEq(Seg([[1, $t('小聲')], [2, $t('適中')], [3, $t('大聲')]], S.settings.musicVol || 2, v => { S.settings.musicVol = v; saveSettings(); musLevel(); }));
 
 /* ---------- 共用元件 ---------- */
-function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).map(t => h('span', { class: 'chip' + (cls ? ' ' + cls : '') }, $c(t)))); }   // 部位這些：動作庫的分類名稱照語言換，自己寫的原樣
+function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).map(t => { const n = musPair(t); return h('span', { class: 'chip' + (cls ? ' ' + cls : '') + (typeof n === 'string' ? '' : ' pair') }, n); })); }   // 部位這些：動作庫的分類名稱照語言換，自己寫的原樣
 function emptyState(title, text, actions) {
   return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? eqFit(h('div', { class: 'row' }, actions)) : null);   // 按鈕一樣寬；放不下一排就兩欄
 }
@@ -12078,7 +12138,7 @@ const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets',
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol', 'mob'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol', 'mob', 'musName'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -19800,7 +19860,8 @@ function viewCatalog(root, id) {
         ? h('div', { class: 'note-box' }, $t('已經在我的動作：'), h('a', { href: '#/exercise/' + mine[0].id }, mine[0].name))
         : h('div', { class: 'row' }, B('btn-primary btn-lg', $t('加進我的動作'), add))),
     h('div', { class: 'card stack' },
-      h('div', null, h('h3', null, $t('訓練部位')), h('p', { style: 'margin-top:.3rem' }, catParts(c).map($c).join($t('、')) || '—', c.sm.length ? $t('（也會用到：{0}）', { 0: c.sm.map(m => $c(CAT.muscle[m] || m)).join($t('、')) }) : '')),
+      h('div', null, h('h3', null, $t('訓練部位')), h('div', { class: 'mparts' }, catParts(c).length ? catParts(c).map(t => h('div', { class: 'main' }, musPair(t))) : h('div', null, '—'),
+        c.sm.length ? [h('div', { class: 'also' }, $t('也會用到')), c.sm.map(m => h('div', null, musPair(CAT.muscle[m] || m)))] : null)),
       h('div', null, h('h3', null, $t('器材')), h('p', { style: 'margin-top:.3rem' }, $c(catEquip(c)))),
       h('div', null, h('h3', null, $t('類型')), h('p', { style: 'margin-top:.3rem' }, $t('{0}・難度{1}', { 0: $c(CAT.category[c.cat] || c.cat), 1: $c(CAT.level[c.lv] || c.lv) }))),
       c.steps.length ? (st => h('details', null, h('summary', null, st === c.steps && LANG !== 'en' ? $t('做法說明（英文原文）') : $t('做法說明')), h('ol', { lang: st === c.steps ? 'en' : LANG_TAG[LANG], style: 'margin-top:.4rem' }, st.map(t => h('li', null, t)))))(catSteps(c)) : null,
@@ -24127,6 +24188,27 @@ const MUSCLES = [
   ['calf', $t('小腿'), /小腿|踝|腓|脛|\bcalf|calves|ankle|shin|ふくらはぎ|足首|すね/i],
 ];
 const MUSCLE_ZH = Object.fromEntries(MUSCLES.map(m => [m[0], m[1]]));
+/* 俗名 → 正確名稱。畫面上兩個一起放（musPair），看久了就記得。左邊是動作庫的分類名稱和人形圖的部位名稱（中文原文），自己打的字剛好一樣也算；
+   正確名稱跟動作關係圖（standards/graph 的肌肉名單）用同一套字。MUS_SCI_KEY 是人形圖的那一格（一格比較大，寫得比較全） */
+const MUS_SCI = { '大腿前側': $t('股四頭肌'), '大腿後側': $t('膕旁肌群'), '大腿內側': $t('內收肌群'), '臀部': $t('臀大肌'), '臀部外側': $t('臀中肌'), '小腿': $t('腓腸肌、比目魚肌'), '胸部': $t('胸大肌'), '肩膀': $t('三角肌'),
+  '上臂前側': $t('肱二頭肌'), '上臂後側': $t('肱三頭肌'), '手臂': $t('肱二頭肌、肱三頭肌'), '腹部': $t('腹直肌、腹斜肌'), '核心': $t('腹直肌、腹斜肌、腹橫肌'), '背部': $t('背闊肌'), '上背': $t('菱形肌、斜方肌'),
+  '肩頸': $t('斜方肌上部'), '下背': $t('豎脊肌'), '髖部': $t('髂腰肌') };
+const MUS_SCI_KEY = { shoulder: MUS_SCI['肩膀'], chest: MUS_SCI['胸部'], arm: MUS_SCI['手臂'], core: MUS_SCI['核心'], upperback: $t('背闊肌、斜方肌、菱形肌'), lowerback: MUS_SCI['下背'], hip: MUS_SCI['髖部'],
+  glute: $t('臀大肌、臀中肌'), quad: MUS_SCI['大腿前側'], hamstring: MUS_SCI['大腿後側'], adductor: MUS_SCI['大腿內側'], calf: MUS_SCI['小腿'] };
+const musSci = (label, key) => (key && MUS_SCI_KEY[key]) || MUS_SCI[String(label == null ? '' : label).trim()] || null;
+/* 一個部位的兩個名字。沒有正確名稱的（頸部、心肺、自己寫的字）、或兩個名字其實一樣的（英文的 Biceps）只回一個字串。
+   設定「肌肉名稱」選正確名稱在前，就把兩個對調（前面的永遠是粗的） */
+function musNames(label, key) {
+  const pop = $c(label), sci = musSci(label, key);
+  if (!sci || sci.toLowerCase().includes(String(pop).toLowerCase())) return [sci || pop];
+  return S.settings.musName === 'sci' ? [sci, pop] : [pop, sci];
+}
+function musPair(label, key, tag) {
+  const n = musNames(label, key);
+  if (n.length < 2) return tag ? h(tag, null, n[0]) : n[0];
+  return h(tag || 'span', { class: 'mn' }, h('span', { class: 'mn-a' }, n[0]), h('span', { class: 'mn-b' }, n[1]));
+}
+const musText = (label, key) => { const n = musNames(label, key); return n.length < 2 ? n[0] : $t('{0}（{1}）', { 0: n[0], 1: n[1] }); };
 const muscleKeys = label => MUSCLES.filter(m => m[2].test(String(label || '').trim())).map(m => m[0]);
 /* 一個動作練到哪些部位：keys 是人形圖上的部位，other 是歸不進去的寫法，labels 是原本寫的字 */
 function musclesOf(exId, item) {
@@ -24793,7 +24875,7 @@ function viewStats(root) {
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
           !yd && !srcs.length && !ownDesc(ex) && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, $t('還沒有示範')) : null),
         notes.length ? null : noteSec(),
-        sec($t('訓練到的肌群'), mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? $t('，有練到') : '') }).el, chipsOf(mu.labels))
+        sec($t('訓練到的肌群'), mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => musText(MUSCLE_ZH[k], k) + (mu.keys.includes(k) ? $t('，有練到') : '') }).el, chipsOf(mu.labels))
           : h('p', { class: 'muted' }, $t('沒有寫訓練部位'))))];
   }
 
@@ -25121,12 +25203,12 @@ function viewStats(root) {
     const sub = !logs.length ? ' ' : miss.length ? $t('還有 {miss} 個部位沒練到', { miss: miss.length }) : $t('每個部位都練到了');
     const rows = new Map();
     const pick = k => { map.select(k); for (const [x, el] of rows) el.classList.toggle('sel', x === k); const r = rows.get(k); if (r && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = Math.max(0, r.offsetTop - scroller.offsetTop - 8); };
-    const map = BodyMap({ fill: color, onPick: pick, label: k => $t('{0}，{1}', { 0: MUSCLE_ZH[k], 1: tot.get(k).sets ? tot.get(k).sets + $t(' 組') : $t('沒練到') }),
-      tip: k => { const r = tot.get(k); return r.sets ? tipNode($t('{sets} 組', { sets: r.sets }), MUSCLE_ZH[k], ...exList(k)) : tipNode($t('沒練到'), MUSCLE_ZH[k]); } });
+    const map = BodyMap({ fill: color, onPick: pick, label: k => $t('{0}，{1}', { 0: musText(MUSCLE_ZH[k], k), 1: tot.get(k).sets ? tot.get(k).sets + $t(' 組') : $t('沒練到') }),
+      tip: k => { const r = tot.get(k); return r.sets ? tipNode($t('{sets} 組', { sets: r.sets }), musText(MUSCLE_ZH[k], k), ...exList(k)) : tipNode($t('沒練到'), musText(MUSCLE_ZH[k], k)); } });
     const row = m => {
       const k = m[0], r = tot.get(k);
       const el = h('button', { class: 'mrow' + (r.sets ? '' : ' off'), type: 'button', onclick: () => pick(k) },
-        h('span', { class: 'mrow-h' }, h('b', null, m[1]), h('span', null, r.sets ? $t('{sets} 組', { sets: r.sets }) : $t('沒練到'))),
+        h('span', { class: 'mrow-h' }, musPair(m[1], k, 'b'), h('span', null, r.sets ? $t('{sets} 組', { sets: r.sets }) : $t('沒練到'))),
         r.sets ? h('span', { class: 'mrow-bar' }, h('i', { style: `width:${(100 * r.sets / max).toFixed(1)}%;background:${color(k)}` })) : null,
         r.sets ? h('span', { class: 'mrow-ex' }, exList(k).join($t('、'))) : null);
       rows.set(k, el);
@@ -26271,7 +26353,8 @@ function viewSettings(root) {
   const cards = {};   // 每一格先做好，最後照 SET_GROUPS 的順序收成一行一行（setList）
   cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
-    line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))));
+    line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))),
+    line($t('肌肉名稱'), null, segEq(Seg([['pop', $t('俗名在前')], ['sci', $t('正確名稱在前')]], S.settings.musName === 'sci' ? 'sci' : 'pop', v => set('musName', v)))));
   const mobB = B('btn-line btn-sm', '', () => goMob(mobPaint)), mobPaint = () => { const r = mobGet(), v = $('#set-v-mob'); mobB.textContent = r ? $t('{date}的結果', { date: fmtMD(parseYmd(r.at)) }) : $t('開始'); if (v) v.textContent = mobWhen(); }; mobPaint();
   cards.me = h('div', { class: 'card sec' }, h('h2', null, $t('人物')), meFields(line));
   cards.mob = h('div', { class: 'card sec' }, h('h2', null, $t('身體檢定')), line($t('五個動作，大約 5 分鐘'), null, mobB));   // 自己一行：本來在「人物」的最後一行，新手測試裡 16 位沒有人找到
