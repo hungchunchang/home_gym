@@ -168,14 +168,6 @@
   "read": "full",
   "about": "21 位學生，單手肩推，壺鈴和啞鈴"
  },
- "coratella2022": {
-  "authors": "Coratella et al.",
-  "year": 2022,
-  "title": "Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training",
-  "url": "https://doi.org/10.3389/fphys.2022.825880",
-  "read": "full",
-  "about": "8 位健美選手，頸前、頸後、機械式肩推"
- },
  "fenwick2009": {
   "authors": "Fenwick et al.",
   "year": 2009,
@@ -776,14 +768,6 @@
   "url": "https://doi.org/10.3390/medicina61020312",
   "read": "full",
   "about": "12 人，帕洛夫推撐著不動，用手機量骨盆晃動"
- },
- "biscarini2026": {
-  "authors": "Biscarini et al.",
-  "year": 2026,
-  "title": "The Neuromotor Exercise Progression: A Quantitative Framework for the Classification and Progression of Neuromotor Exercises",
-  "url": "https://doi.org/10.3390/jfmk11040476",
-  "read": "full",
-  "about": "作者提出的難度分級，還沒有驗證"
  },
  "deforest2014": {
   "authors": "DeForest et al.",

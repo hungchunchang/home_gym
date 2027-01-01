@@ -231,7 +231,7 @@
 
 教學重點：
 
-- 做不到標準的可以先跪著做。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 55–60%）
+- 做不到標準的可以先跪著做。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 53–58%）
 
 還不知道的：
 
@@ -246,12 +246,9 @@
 | 推到頂・手肘 | ≥ 165° | 打分數 | 動作的定義。打直是 180°，留 15° 給鏡頭的誤差（我們自己定的） |
 | 起點・手肘 | 80–100° | 只顯示 | 研究規定的做法。[Dicus et al. 2018](https://doi.org/10.70252/CUDK5288)：單手肩推從手肘 90°、前臂垂直地面開始 |
 
-教學重點：
-
-- 頸前和頸後練到的部位不太一樣，頸後會多用側面和後面的三角肌。（[Coratella et al. 2022](https://doi.org/10.3389/fphys.2022.825880)：頸後槓鈴肩推的側、後三角肌活動較高；這篇沒有量關節角度，也沒有比受傷風險）
-
 還不知道的：
 
+- 頸前、頸後練到的部位差在哪：原本引的 Coratella 2022 在 2026-12-11 被期刊發關切聲明（原始數據無法查證），先拿掉。
 - 沒找到量真人肩推時上身後仰幾度的研究，所以後仰不給標準。
 - 起點 90° 來自啞鈴和壺鈴的單手肩推，槓鈴可能不同，只給參考。
 
@@ -572,7 +569,7 @@
 
 教學重點：
 
-- 跪著做，手撐的重量大約少體重的兩成。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 55–60%；[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：標準約 64%，跪姿約 49%；[Mier et al. 2014](https://doi.org/10.70252/TGVX7403)（只讀摘要）：停在最低點：標準 70–75%，跪姿 57–60%）
+- 跪著做，手撐的重量大約少體重的兩成。（[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：手撐的重量：標準約體重 70–76%，跪姿約 53–58%；[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：標準約 64%，跪姿約 49%；[Mier et al. 2014](https://doi.org/10.70252/TGVX7403)（只讀摘要）：停在最低點：標準 70–75%，跪姿 57–60%）
 
 還不知道的：
 
@@ -1246,18 +1243,18 @@
 
 | 簡單一點 | 難一點 | 差在哪 | 依據 |
 |---|---|---|---|
-| 雙膝跪姿帕洛夫推 | 帕洛夫推 | 平衡 | 研究。[Juan-Recio et al. 2025](https://doi.org/10.3390/medicina61020312)：骨盆晃動：跪姿 0.17、雙腳併攏站 0.22 m/s²；沒寫是單膝還是雙膝跪，這一組的差別是否顯著沒確認到 |
-| 帕洛夫推 | 前後腳站帕洛夫推 | 平衡 | 研究。[Juan-Recio et al. 2025](https://doi.org/10.3390/medicina61020312)：骨盆晃動：雙腳併攏站 0.22、前後腳站 0.31 m/s²；這兩種站姿的差別不顯著 |
+| 雙膝跪姿帕洛夫推 | 帕洛夫推 | 平衡 | 照研究推算。[Juan-Recio et al. 2025](https://doi.org/10.3390/medicina61020312)：作者的結論是站著做比跪著做難穩住；骨盆晃動跪姿 0.17、雙腳併攏站 0.22 m/s²，但正文明寫顯著的只有「前後腳站大於跪姿」，跪姿對雙腳併攏站這一對沒有寫 |
+| 帕洛夫推 | 前後腳站帕洛夫推 | 平衡 | 教練經驗 |
 | 帕洛夫推 | 單膝跪姿帕洛夫推 | 要跪 | 教練經驗 |
 | 雙膝跪姿帕洛夫推 | 單膝跪姿帕洛夫推 | 平衡 | 教練經驗 |
 | 帕洛夫推 | 帕洛夫推轉體 | 多了轉體 | 教練經驗 |
-| 坐姿划船 | 站姿划船 | 平衡 | 研究。[Biscarini et al. 2026](https://doi.org/10.3390/jfmk11040476)：平衡分級坐姿 0、雙腳站 0.5；分級本身還沒驗證 |
-| 站姿划船 | 俯身划船 | 下背負擔 | 研究。[Fenwick et al. 2009](https://doi.org/10.1519/jsc.0b013e3181b07334)：反式划船、俯身划船、站姿單手滑輪划船三種裡，俯身划船的下背負擔最大 |
+| 坐姿划船 | 站姿划船 | 平衡 | 依動作定義 |
+| 站姿划船 | 俯身划船 | 下背負擔 | 研究。[Fenwick et al. 2009](https://doi.org/10.1519/jsc.0b013e3181b07334)：腰椎壓力：俯身划船 3576 牛頓，顯著高於站姿單手滑輪划船的 2457 牛頓（這篇的站姿划船是單手拉） |
 | 單臂啞鈴划船 | 俯身划船 | 下背負擔 | 教練經驗 |
 | 扶牆伏地挺身 | 上斜伏地挺身 | 重量 | 照研究推算。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊得越高，手撐的越少；扶牆沒有直接量 |
 | 扶牆伏地挺身 | 跪姿伏地挺身 | 重量 | 照研究推算。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊高 61 公分撐體重的 41%、跪姿 49%；扶牆的手更高，沒有直接量 |
 | 上斜伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：手墊高 61 公分撐體重的 41%、30 公分 55%、地板 64% |
-| 跪姿伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：跪姿撐體重的 49%、一般的 64%。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：跪姿 55–60%、一般的 70–76% |
+| 跪姿伏地挺身 | 伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：跪姿撐體重的 49%、一般的 64%。[San Juan et al. 2015](https://doi.org/10.1186/s12891-015-0486-5)：跪姿 53–58%、一般的 70–76% |
 | 伏地挺身 | 腳墊高伏地挺身 | 重量 | 研究。[Ebben et al. 2011](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457)：腳墊高的時候手撐的力最大 |
 | 腳墊高伏地挺身 | 倒立伏地挺身 | 重量 | 教練經驗 |
 | 坐到站 | 徒手深蹲 | 蹲的深度 | 教練經驗 |
@@ -1293,7 +1290,6 @@
 - San Juan et al. 2015. [The effects of exercise type and elbow angle on vertical ground reaction force and muscle activity during a push-up plus exercise](https://doi.org/10.1186/s12891-015-0486-5)。22 位健康成人。全文。
 - Connecticut State Department of Education 2022. [Connecticut Physical Fitness Assessment Test Administrator's Manual: 90° Push-Up](https://portal.ct.gov/-/media/SDE/Phys-Ed/CPFA-Manual-Fall-of-2022.pdf)〔手冊〕。美國康乃狄克州體適能測驗手冊裡 90° 伏地挺身那兩頁（PDF 第 26–27 頁）；是測驗的規定，不是研究。全文。
 - Dicus et al. 2018. [Stability of Resistance Training Implement alters EMG Activity during the Overhead Press](https://doi.org/10.70252/CUDK5288)。21 位學生，單手肩推，壺鈴和啞鈴。全文。
-- Coratella et al. 2022. [Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training](https://doi.org/10.3389/fphys.2022.825880)。8 位健美選手，頸前、頸後、機械式肩推。全文。
 - Fenwick et al. 2009. [Comparison of Different Rowing Exercises: Trunk Muscle Activation and Lumbar Spine Motion, Load, and Stiffness](https://doi.org/10.1519/jsc.0b013e3181b07334)。7 位男性，反式划船、俯身划船、單手滑輪划船。全文。
 - Prinold & Bull 2016. [Scapula kinematics of pull-up techniques: Avoiding impingement risk with training changes](https://doi.org/10.1016/j.jsams.2015.08.002)。11 位男性，正握、寬握、反握引體向上。全文。
 - Snarr et al. 2017. [Electromyographical Comparison of a Traditional, Suspension Device, and Towel Pull-Up](https://doi.org/10.1515/hukin-2017-0068)。15 位有訓練的人。全文。
@@ -1368,7 +1364,6 @@
 - Yang et al. 2022. [Training session and detraining duration affect lower limb muscle strength maintenance in middle-aged and older adults: A systematic review and meta-analysis](https://doi.org/10.1123/japa.2020-0493)。15 篇隨機對照試驗、383 位中高齡者的統合分析。只讀摘要。
 - Halonen et al. 2024. [Does taking a break matter—Adaptations in muscle strength and size between continuous and periodic resistance training](https://doi.org/10.1111/sms.14739)。隨機對照試驗，42 位沒有訓練經驗的成人：練 10 週、停 10 週、再練 10 週。只讀摘要。
 - Juan-Recio et al. 2025. [Effect of Body Position and Support Surface on the Postural Control Challenge During the Pallof Press Exercise: A Smartphone Accelerometer-Based Study](https://doi.org/10.3390/medicina61020312)。12 人，帕洛夫推撐著不動，用手機量骨盆晃動。全文。
-- Biscarini et al. 2026. [The Neuromotor Exercise Progression: A Quantitative Framework for the Classification and Progression of Neuromotor Exercises](https://doi.org/10.3390/jfmk11040476)。作者提出的難度分級，還沒有驗證。全文。
 - DeForest et al. 2014. [Muscle Activity in Single- vs. Double-Leg Squats](https://doi.org/10.70252/mxvz7653)。9 位男性，同樣重量比背槓深蹲、分腿蹲、保加利亞分腿蹲。全文。
 - Song et al. 2023. [Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises and Activities of Daily Living](https://doi.org/10.1177/03635465231175160)。20 位健康的人、35 種動作的髕骨關節受力（用模型估的）。全文。
 - Saeterbakken & Fimland 2013. [Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses](https://doi.org/10.1519/jsc.0b013e318276b873)。15 位健康男性，坐姿和站姿、槓鈴和啞鈴肩推。只讀摘要。
