@@ -4543,6 +4543,7 @@ en: {
 "訓練紀錄": "Workouts",
 "跑步、騎車等活動": "Runs, rides & other activities",
 "體重、體脂": "Weight & body fat",
+"這一段錄影沒有存完整，放不出來": "This recording wasn't saved in full and can't be played",
 "不是影片檔": "Not a video file",
 "影片載入中…": "Loading video…",
 "影片載入中 {0}": "Loading video {0}",
@@ -5701,6 +5702,7 @@ en: {
 "結束今天的訓練": "End today's workout",
 "換下一個動作": "Next exercise",
 "這一組不算，換下一個動作": "Skip this set, next exercise",
+"第 {n} 組的錄影沒有存下來": "The recording of set {n} wasn't saved",
 "剛剛那一段沒有存起來：": "The last clip wasn't saved: ",
 "{name}・第 {n} 組": "{name} · set {n}",
 "看影片": "View clip",
@@ -7423,6 +7425,7 @@ ja: {
 "訓練紀錄": "トレーニング記録",
 "跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
 "體重、體脂": "体重・体脂肪",
+"這一段錄影沒有存完整，放不出來": "この録画は最後まで保存されておらず、再生できません",
 "不是影片檔": "動画ファイルではありません",
 "影片載入中…": "動画を読み込み中…",
 "影片載入中 {0}": "動画を読み込み中 {0}",
@@ -8581,6 +8584,7 @@ ja: {
 "結束今天的訓練": "トレーニングを終える",
 "換下一個動作": "次の動作へ",
 "這一組不算，換下一個動作": "このセットは数えず次の種目へ",
+"第 {n} 組的錄影沒有存下來": "第 {n} セットの録画は保存されませんでした",
 "剛剛那一段沒有存起來：": "さっきの動画は保存されませんでした：",
 "{name}・第 {n} 組": "{name}・{n} セット目",
 "看影片": "動画を見る",
@@ -11918,7 +11922,7 @@ function videoGone(v, retry) {
     if (retry) vdir.waiters.add(retry);
     return h('div', { class: 'vp-empty' }, h('strong', null, $t('還沒允許讀取影片資料夾')), B('btn-primary', $t('允許'), () => vdirAllow()));
   }
-  return h('div', { class: 'vp-empty' }, h('strong', null, $t('找不到這段影片的檔案')));
+  return h('div', { class: 'vp-empty' }, h('strong', null, v && vidCuts.has(v.id) ? CUT_MSG() : $t('找不到這段影片的檔案')));
 }
 /* 整理資料夾：（一）資料夾裡有、這個瀏覽器還不認得的影片，認回來；（二）還在瀏覽器裡的影片，搬進資料夾；（三）把紀錄存一份 */
 function vdirSync(say) { return vdir.busy || (vdir.busy = vdirSyncRun(say).finally(() => { vdir.busy = null; })); }
@@ -14498,12 +14502,26 @@ async function wholeGet(w) {
       let got = 0;
       for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); got += value.length; if (total) { w.at = Math.min(1, got / total); for (const f of w.prog) f(w.at); } }
       if (total && got < total) throw new Error($t('連不上雲端'));
+      if (/^video\//.test(type) && vidCut(parts[0])) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
       return new Blob(parts, { type: vidKind(parts[0]) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
     } catch (e) { if (n >= 1 || (e.status >= 400 && e.status < 500)) throw e; }
     finally { clearTimeout(t); }
     await new Promise(r => setTimeout(r, 1000));
   }
 }
+/* 只剩後面一小段的錄影（2027-1-1 以前手機錄的「最後一組」）：開頭不是影片的開頭。
+   自己選檔案放進來的可能是別種影片（很舊的 .mov 開頭是 moov、mdat、wide…，還有 AVI、MPEG、WMV、FLV、Ogg），那些不算 */
+const CUT_MSG = () => $t('這一段錄影沒有存完整，放不出來');
+const vidCuts = new Set();   // 已經知道是這樣的影片 id
+function vidCut(b) {
+  if (!b || b.length < 12) return !!b && b.length > 0;
+  if (vidKind(b)) return false;
+  const at = (i, n) => String.fromCharCode(...b.slice(i, i + n));
+  if (['moov', 'mdat', 'wide', 'free', 'skip', 'pnot'].includes(at(4, 4)) || ['RIFF', 'OggS'].includes(at(0, 4)) || at(0, 3) === 'FLV') return false;
+  if (b[0] === 0x47 || (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] >= 0xb0) || (b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xb2 && b[3] === 0x75)) return false;   // MPEG-TS、MPEG、WMV
+  return true;
+}
+async function blobCut(blob) { try { return !!blob && /^video\//.test(blob.type || 'video/') && vidCut(new Uint8Array(await blob.slice(0, 12).arrayBuffer())); } catch (e) { return false; } }
 /* 看檔案開頭幾個位元組是哪一種影片（認不出來是 null） */
 function vidKind(b) {
   if (!b || b.length < 12) return null;
@@ -14542,7 +14560,7 @@ const wholeClear = () => { for (const u of [...wholes.keys()]) wholeDrop(u); };
 function vidWait() {
   const t = h('span', null, $t('影片載入中…')), el = h('div', { class: 'vp-load', role: 'status' }, t);
   return { el, prog: p => { t.textContent = p > 0 ? $t('影片載入中 {0}', { 0: Math.round(p * 100) + '%' }) : $t('影片載入中…'); },
-    fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), B('btn-line btn-sm', $t('再試一次'), retry)) };
+    fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), retry ? B('btn-line btn-sm', $t('再試一次'), retry) : null) };   // retry 是 null：再試也一樣的（錄影沒有存完整）
 }
 /* 別人的影片（教練看學生的、學生看教練的）：框先放好，整段拿到就開始放 */
 function wholeInto(video, url, stage, play = false) {
@@ -14553,17 +14571,19 @@ function wholeInto(video, url, stage, play = false) {
       if (!stage.isConnected) return;   // 等的時候關掉了
       if (!video.getAttribute('src')) video.addEventListener('loadedmetadata', () => { if (!isFinite(video.duration)) fixInfDuration(video); }, { once: true });
       video.src = src; w.el.remove(); if (play) video.play().catch(() => { /* 瀏覽器不讓自動播：按播放鍵就好 */ });
-    } catch (e) { console.warn(e); if (stage.isConnected) w.fail(go); }
+    } catch (e) { console.warn(e); if (stage.isConnected) w.fail(e && e.cut ? null : go, e && e.cut ? e.message : null); }
   };
   go();
 }
 async function videoUrl(id, onProg = null) {
   if (urlCache.has(id)) return urlCache.get(id);
+  if (vidCuts.has(id)) return null;
   const blob = await videoBlob(id);
+  if (blob && (S.videos.get(id) || {}).source === 'camera' && await blobCut(blob)) { vidCuts.add(id); return null; }   // 用這個 App 錄的、只剩後面一小段：放不出來（videoGone 會寫原因）
   if (!blob) {   // 這台裝置上沒有（別台裝置錄的，或瀏覽器被清掉了）：傳上雲端的就從雲端放
     const v = S.videos.get(id);
     if (!v || !v.cloud || !CLOUD_OK || !cloudMe()) return null;
-    if (!/webm/.test(v.mime || '')) try { return await wholeVideo(vidApi(id), onProg); } catch (e) { console.warn(e); if (e.status) return null; }
+    if (!/webm/.test(v.mime || '')) try { return await wholeVideo(vidApi(id), onProg); } catch (e) { console.warn(e); if (e.cut) vidCuts.add(id); if (e.status) return null; }
     const u = vidApi(id); urlCache.set(id, u); return u;
   }
   const u = URL.createObjectURL(blob);
@@ -14975,9 +14995,10 @@ function reelRow(x) {
     let ready; const busy = x.busy = new Promise(r => { ready = r; }), done = () => { if (x.busy === busy) x.busy = null; ready(); };
     let slot = null; const free = () => { if (slot) { slot(); slot = null; } };
     const bad = why => { free(); w.fail(paint, why); done(); };   // 這一段先不放；再試一次、或換一組就好
-    let url = null, why = null;
-    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); why = e && e.message; url = null; }
+    let url = null, why = null, cut = false;
+    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); why = e && e.message; cut = !!(e && e.cut); url = null; }
     if (my !== token) { done(); return; }
+    if (!url && (cut || (c.v && vidCuts.has(c.v.id)))) { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); free(); w.fail(null, CUT_MSG()); done(); return; }   // 這一段只剩後面一小段：不放進影片，也不用再試
     if (!url) { if (c.url || c.v.cloud) bad(why ? $t('影片載入失敗') + '（' + why + '）' : null); else { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); setKids(strip); done(); } return; }
     chk.disabled = false;
     slot = await reelTurn();   // 手機同時開太多支影片會開不起來：一次兩支
@@ -15569,7 +15590,7 @@ async function videoWin(v, { title, label, base, ask, gone, again, main = false 
   const late = async () => {
     const w = vidWait(); for (const x of stage.querySelectorAll('.vp-load')) x.remove(); addKids(stage, w.el);
     url = await videoUrl(v.id, w.prog); if (!stage.isConnected) return;
-    if (url) { vid.src = url; w.el.remove(); } else w.fail(late);
+    if (url) { vid.src = url; w.el.remove(); } else if (vidCuts.has(v.id)) w.fail(null, CUT_MSG()); else w.fail(late);
   };
   if (wait) late();
 }
@@ -16039,7 +16060,7 @@ const recMax = () => Math.min(180, S.settings.recMaxSec || 180);
    state：off、init（等相機）、ready（相機開著，還沒錄）、recording、denied（沒有允許或打不開）。
    stop() 回傳 { blob, dur }（沒錄到是 null）；存起來交給 addVideo，跟其他影片一樣 */
 function createSetCam(onChange) {
-  let stream = null, rec = null, chunks = [], token = 0, capT = null, pending = null;
+  let stream = null, rec = null, token = 0, capT = null, pending = null, fin = null;   // fin：剛停下來的那一段收好了沒（收好之前鏡頭先不關）
   const C = { state: 'off', t0: 0, stream: null, held: false };   // held：這一組錄好的那一段還沒拿走（到了最長的時間自己停下來的也算）
   const set = st => { C.state = st; onChange(C); };
   C.open = async () => {
@@ -16074,7 +16095,7 @@ function createSetCam(onChange) {
   /* 換前、後鏡頭：記在這台裝置，關掉再用另一個打開。錄到一半換的話，換之前那一段不要（通常是剛開始發現拍錯邊），換好之後重新開始錄這一組 */
   C.flip = () => {
     if (C.state === 'init') return;
-    if (C.state === 'recording') { clearTimeout(capT); if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } } rec = null; pending = null; chunks = []; C.held = false; }
+    if (C.state === 'recording') { clearTimeout(capT); if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } } rec = null; pending = null; fin = null; C.held = false; }
     S.settings.camFacing = C.facing === 'environment' ? 'user' : 'environment'; saveSettings();
     token++; if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; C.stream = null; C.state = 'off';
@@ -16083,16 +16104,19 @@ function createSetCam(onChange) {
   C.record = () => {
     if (!stream || C.state !== 'ready') return false;
     if (!stream.getVideoTracks().some(t => t.readyState === 'live')) { lost(); C.open(); return false; }   // 鏡頭已經斷了：重新打開，好了就開始錄（onCam）
-    chunks = [];
     const mime = pickRecMime();
     try { rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }); }
     catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { return false; } }
-    const r = rec, t0 = Date.now();
-    pending = new Promise(res => {
-      r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      r.onstop = () => { const blob = new Blob(chunks, { type: ((r.mimeType || 'video/webm').split(';')[0]) }); chunks = []; res(blob.size ? { blob, dur: Math.max(1, Math.round((Date.now() - t0) / 1000)) } : null); };
-      r.onerror = () => res(null);
+    /* mine：這一段自己的資料。手機的錄影是一秒交一小段，停下來之後最後一小段才到；以前幾段共用一個陣列，
+       最後一組做完馬上關相機（或接著錄下一段）就把前面的清掉，存下來的只剩最後不到一秒、也放不出來（2027-1-1，奶奶的影片）。
+       現在關相機、換鏡頭、錄下一段都碰不到它 */
+    const r = rec, t0 = Date.now(), mine = [];
+    const p = pending = new Promise(res => {
+      r.ondataavailable = e => { if (e.data && e.data.size) mine.push(e.data); };
+      r.onstop = () => { const blob = new Blob(mine, { type: ((r.mimeType || 'video/webm').split(';')[0]) }); res(blob.size ? { blob, dur: Math.max(1, Math.round((Date.now() - t0) / 1000)) } : null); };
+      r.onerror = e => { console.error(e); setTimeout(() => res(null), 1500); };   // 出錯之後通常還會收尾一次：已經錄到的照樣留著，等不到才算沒有
     });
+    fin = p; p.then(() => { if (fin === p) fin = null; });
     try { r.start(1000); } catch (e) { console.error(e); rec = null; pending = null; lost(); return false; }
     C.t0 = t0; C.held = true;
     capT = setTimeout(() => { if (r.state !== 'inactive') r.stop(); if (C.state === 'recording') set('ready'); }, recMax() * 1000);   // 到了最長的時間就停（這一組照樣在算）
@@ -16108,9 +16132,9 @@ function createSetCam(onChange) {
   };
   C.close = () => {
     token++; clearTimeout(capT);
-    if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } }
-    rec = null; pending = null; chunks = []; C.held = false;
-    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (e) { /* ignore */ } fin = null; }
+    rec = null; pending = null; C.held = false;
+    if (stream) { const st = stream, off = () => st.getTracks().forEach(t => t.stop()); if (fin) Promise.race([fin, new Promise(r => setTimeout(r, 3000))]).then(off); else off(); }   // 剛停下來的那一段還在收：收好再關鏡頭（最多等 3 秒）
     stream = null; C.stream = null; C.state = 'off';
   };
   return C;
@@ -23121,7 +23145,8 @@ function viewTrain(root, logId) {
     dropClip();
     const c = clip = { it, n, set: it.sets[n - 1], url: null, id: null, kept: false, cmp: false, slow: false, gone: false, paint: null };
     c.done = take.then(async res => {
-      if (!res) { if (clip === c) { clip = null; if (cur() === it && log.status === 'active') drawItem(); } return; }
+      if (res && await blobCut(res.blob)) { console.error('錄到的影片開頭不對', res.blob.type, res.blob.size); res = null; }   // 開頭不是影片：存了也放不出來
+      if (!res) { toast($t('第 {n} 組的錄影沒有存下來', { n }), 'err', 6000); if (clip === c) { clip = null; if (cur() === it && log.status === 'active') drawItem(); } return; }
       if (clip === c) { c.url = URL.createObjectURL(res.blob); if (c.paint) c.paint(true); }
       if (again) { looks.push({ ...again, url: URL.createObjectURL(res.blob) }); if (repaint) repaint(); lookOn(); }
       taped.add(it); saveClip(it, n, c, res);
