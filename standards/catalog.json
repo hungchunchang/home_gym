@@ -220,5 +220,12 @@
  "split-jerk:P": ["Split_Jerk"],
  "split-jerk:k": ["One-Arm_Kettlebell_Split_Jerk"],
  "jerk-dip:P": ["Jerk_Dip_Squat"],
- "overhead-squat:P": ["Overhead_Squat"]
+ "overhead-squat:P": ["Overhead_Squat"],
+ "treadmill-walk": ["Walking_Treadmill"],
+ "treadmill-run": ["Jogging_Treadmill", "Running_Treadmill"],
+ "stationary-bike": ["Bicycling_Stationary"],
+ "tuck-crunch": ["Tuck_Crunch"],
+ "air-bike": ["Air_Bike"],
+ "seated-good-morning:B": ["Seated_Good_Mornings"],
+ "kneeling-squat:B": ["Kneeling_Squat"]
 }
