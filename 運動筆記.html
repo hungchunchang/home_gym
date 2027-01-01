@@ -3279,6 +3279,8 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-time b { color: var(--ink); } .rl-time span:last-child { text-align: right; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
+.sh-to { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; } .sh-to .btn { width: 100%; }
+@media (max-width: 560px) { .sh-to { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .modal-foot.rl-foot4 { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); justify-content: end; }
 .modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
 .modal-foot.rl-keep { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 14rem)); justify-content: end; }
@@ -4505,6 +4507,8 @@ en: {
 "已留在 {date} 的紀錄": "Kept in your records for {date}",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
 "沒辦法分享：": "Couldn't share: ",
+"分享到": "Share to",
+"影片已存到這台裝置，請在 {name} 選它上傳": "Video saved to this device. Pick it in {name} to upload",
 "有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded",
 "做成當日影片": "Make a day video",
 "做好的影片在這台裝置上放不出來，請按「重做」": "The finished video won't play on this device. Press “Redo”",
@@ -5298,8 +5302,8 @@ en: {
 "白兔": "White rabbit",
 "灰兔": "Gray rabbit",
 "棕兔": "Brown rabbit",
-"寵物": "Pet",
 "小咪": "Mimi",
+"寵物": "Pet",
 "名字存好了：{name}": "Name saved: {name}",
 "寵物的名字": "Pet's name",
 "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
@@ -7371,6 +7375,8 @@ ja: {
 "已留在 {date} 的紀錄": "{date}の記録に残しました",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "記録に残せませんでした。先に「この端末に保存」を押してください。{why}",
 "沒辦法分享：": "共有できませんでした：",
+"分享到": "共有先",
+"影片已存到這台裝置，請在 {name} 選它上傳": "動画をこの端末に保存しました。{name} で選んでアップロードしてください",
 "有 {n} 段影片超過 95 MB，傳不上雲端": "95 MB を超える動画が {n} 本あり、アップロードできません",
 "做成當日影片": "今日の動画を作る",
 "做好的影片在這台裝置上放不出來，請按「重做」": "できた動画をこの端末で再生できません。「作り直す」を押してください",
@@ -8164,8 +8170,8 @@ ja: {
 "白兔": "白うさぎ",
 "灰兔": "グレーのうさぎ",
 "棕兔": "茶色のうさぎ",
-"寵物": "ペット",
 "小咪": "ミー",
+"寵物": "ペット",
 "名字存好了：{name}": "名前を保存しました：{name}",
 "寵物的名字": "ペットの名前",
 "{n} 美幣・買了 {k} 樣": "{n} 美コイン・{k} 点購入",
@@ -14965,6 +14971,14 @@ function shareFile(blob, base, mime) {
 }
 const reelFile = (blob, date, mime) => shareFile(blob, `HomeGym-${date}`, mime);
 const reelShare = async file => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } };
+/* 這台裝置沒有分享選單（電腦上的 Chrome）：列出幾個平台，選了就把影片存下來、開那個平台的上傳頁（網頁沒辦法把檔案直接送進別的平台） */
+const SHARE_TO = [['Instagram', 'https://www.instagram.com/'], ['Facebook', 'https://www.facebook.com/'], ['Threads', 'https://www.threads.net/'], ['YouTube', 'https://www.youtube.com/upload'], ['TikTok', 'https://www.tiktok.com/upload'], ['X', 'https://x.com/compose/post']];
+function shareMenu(blob, name) {
+  const m = openModal({ title: $t('分享到'), body: h('div', { class: 'sh-to' }, SHARE_TO.map(([n, u]) => B('btn-line btn-lg', n, () => {
+    downloadBlob(blob, name); try { window.open(u, '_blank', 'noopener'); } catch (e) { console.warn(e); }
+    m.close(); toast($t('影片已存到這台裝置，請在 {name} 選它上傳', { name: n }), 'ok', 8000); }))) });
+  return m;
+}
 /* 留在那一天的當日影片：每一支一張卡片（紀錄頁那一天、練完的畫面），點了重看 */
 const reelBoxes = new Set();
 function reelBox(date) {
@@ -15021,8 +15035,8 @@ function reelDone(date, items, out, info, who = null, kept = null, notes = []) {
     body: h('div', { class: 'rl-done' }, noteEl, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
     actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
-      canShare ? B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null, sendBtn] });
-  m.foot.classList.add(sendBtn && canShare ? 'rl-foot4' : sendBtn || canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
+      B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => (canShare ? reelShare(file) : shareMenu(out.blob, name))), sendBtn] });
+  m.foot.classList.add(sendBtn ? 'rl-foot4' : 'rl-foot3'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
 /* 一次訓練的心得影片（kind: 'reflection'）：不屬於哪一個動作（exerciseId 是 null），用 logId 找；在影片資料夾裡放在「心得」 */
@@ -15401,8 +15415,8 @@ function vpFit(video) {
 function takeWin(v, { title, body, base, ask, gone, onClose, main = false, has = true }) {
   const voice = isVoice(v), what = voice ? $t('聲音') : $t('影片'), pack = blob => shareFile(blob, base, v.mime), can = pack(new Blob(['0'], { type: v.mime })).canShare;
   let blob = null, f = null;
-  const save = B((main && !can ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || blob, f.name), { disabled: true });
-  const share = can ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => reelShare(f.file), { disabled: true }) : null;
+  const save = B((main && !can && voice ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || blob, f.name), { disabled: true });
+  const share = can || (main && !voice) ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => (can ? reelShare(f.file) : shareMenu(f.file || blob, f.name)), { disabled: true }) : null;
   const del = async () => {
     if (!await confirmDialog({ title: voice ? $t('刪除這段{what}？', { what }) : $t('刪除這段影片？'), message: ask, okText: $t('刪除'), danger: true })) return;
     if (!await vdirNeed([v])) return;
