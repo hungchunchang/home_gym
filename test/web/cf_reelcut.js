@@ -54,7 +54,7 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
       const shot = n => p.shot(path.join(process.env.SHOTS, `${n}-${lang}-${w}.png`));
       await p.ev(setup, real.length ? { 640: LM[200], ...LM, 720: LM[180], 1080: LM[200] } : LM, real, process.env.POSE_URL || null); await p.ev(pick); await p.ev(scanned); await p.ev(() => { document.activeElement.blur(); document.querySelectorAll('.toast').forEach(t => t.remove()); });
       await shot('edit');
-      await p.ev(async () => { document.querySelectorAll('.rl-pick')[1].click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1200); document.activeElement.blur(); document.querySelector('.modal-body').scrollTop = 0; }); await shot('cover');
+      await p.ev(async () => { document.querySelector('.rl-row .rl-cov').click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1200); document.activeElement.blur(); document.querySelector('.modal-body').scrollTop = 0; }); await shot('cover');
       await p.ev(async () => { const b = document.querySelector('.modal-body'); b.scrollTop = b.scrollHeight; await __t.frames(2); }); await shot('end');
       if (process.env.REEL_OUT) {   // 真的做一支，存成檔案
         const b64 = await p.ev(async () => { __t.find('做成影片', __t.modal()).click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 90000, 200); document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -86,13 +86,17 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
   check('B1 squat: the blue frame is on the first full rep (about 3.8–6.5 s)', Math.abs(st[0].start - 3.85) < .5 && st[0].w / 100 * 12 > 2 && st[0].w / 100 * 12 < 3.3 && !st[0].note, st[0]);
   check('B2 farmer\'s walk: 3 seconds of walking', st[1].start > .8 && st[1].start < 2.4 && Math.abs(st[1].w / 100 * 7 - 3) < .2 && !st[1].note, st[1]);
   check('B3 nobody in the clip: the middle 4 seconds, and it says so', Math.abs(st[2].start - 1.5) < .5 && /沒找到完整動作/.test(st[2].note), st[2]);
-  st = await ev(() => ({ picks: document.querySelectorAll('.rl-pick').length, on: [...document.querySelectorAll('.rl-pick')].findIndex(b => b.classList.contains('on')), strip: document.querySelector('.rl-cover .rl-strip').hidden, tail: document.querySelector('.rl-end input').checked }));
-  check('B4 cover: the date card (chosen), one per clip, your own photo; the workout summary is ticked', st.picks === 5 && st.on === 0 && st.strip && st.tail, st);
+  st = await ev(() => ({ picks: document.querySelectorAll('.rl-pick').length, on: [...document.querySelectorAll('.rl-pick')].findIndex(b => b.classList.contains('on')), strip: document.querySelector('.rl-cover .rl-strip').hidden, tail: document.querySelector('.rl-end input').checked,
+    cov: [...document.querySelectorAll('.rl-row .rl-cov')].map(l => !l.hidden && l.getAttribute('aria-pressed') === 'false') }));
+  check('B4 cover: the date card (chosen) or your own photo; every clip row has "use as cover", unticked; the workout summary is ticked', st.picks === 2 && st.on === 0 && st.strip && st.tail && st.cov.join() === 'true,true,true', st);
   const mid = () => ev(() => { const c = document.querySelector('.rl-cover .rl-frame canvas'), d = c.getContext('2d').getImageData(c.width / 2, c.height * .3, 1, 1).data; return [...d].slice(0, 3); });
   const blue = await mid();
-  await ev(async () => { document.querySelectorAll('.rl-pick')[1].click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1000); });
+  await ev(async () => { document.querySelector('.rl-row .rl-cov').click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1000); });
   const g1 = await mid(), at1 = await ev(() => +document.querySelector('.rl-cover .rl-range').value);
-  check('B5 picking a clip: its picture becomes the cover (middle of the rep) and the frame can be chosen', g1.join() !== blue.join() && g1[1] > g1[0] && at1 > 4.3 && at1 < 6, { blue, g1, at1 });
+  check('B5 "use as cover" on an exercise: its picture becomes the cover (middle of the rep) and the frame can be chosen', g1.join() !== blue.join() && g1[1] > g1[0] && at1 > 4.3 && at1 < 6, { blue, g1, at1 });
+  st = await ev(async () => { const c = [...document.querySelectorAll('.rl-row .rl-cov')], P = () => c.map(x => x.getAttribute('aria-pressed') === 'true'); c[1].click(); await __t.sleep(800); const a = P(), cells = document.querySelectorAll('.rl-pick').length, name = document.querySelector('.rl-cover .rl-head span').textContent, framed = document.querySelectorAll('.rl-row.cov').length; c[1].click(); await __t.frames(2); const b = P(), on = [...document.querySelectorAll('.rl-pick')].findIndex(x => x.classList.contains('on'));
+    c[0].click(); await __t.until(() => !document.querySelector('.rl-cover .rl-strip').hidden); await __t.sleep(1000); return { a, b, on, cells, name, framed }; });
+  check('B5b only one exercise is the cover at a time; unticking it goes back to the date card', st.a.join() === 'false,true,false' && st.b.join() === 'false,false,false' && st.on === 0 && st.cells === 3 && /農夫走路/.test(st.name) && st.framed === 1, st);
   await ev(async () => { const i = document.querySelector('.rl-cover .rl-range'); i.value = '1'; i.dispatchEvent(new Event('input')); document.querySelector('.rl-end input').click(); });
   await p.shot(path.join(OUT, 'edit.png'));
   await ev(async () => { __t.find('做成影片', __t.modal()).click(); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000, 200); });
@@ -102,12 +106,12 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
   check('B6 the video: cover 2.5 s + the rep + 3 s + 4 s, no summary at the end', st.n === 4 && Math.abs(st.dur - (2.5 + 2.7 + 3 + 4)) < 1.8, st);
   check('B7 the cover is the thumbnail on that day', st.th[1] > st.th[0] && st.th[1] >= st.th[2] && st.th[2] < 120, st);
   st = await ev(async () => { const n = __poseStub.n; __t.find('重做', __t.modal()).click(); await __t.until(() => document.querySelectorAll('.modal .rl-row .rl-strip.full').length >= 3, 20000); await __t.frames(2);
-    return { scans: __poseStub.n - n, tail: document.querySelector('.rl-end input').checked, on: [...document.querySelectorAll('.rl-pick')].findIndex(b => b.classList.contains('on')), at: +document.querySelector('.rl-cover .rl-range').value, start: +document.querySelector('.modal .rl-row .rl-range').value }; });
-  check('B8 "redo" keeps the cover, the summary choice and the cuts, without looking again', st.scans === 0 && !st.tail && st.on === 1 && Math.abs(st.at - 1) < .11 && Math.abs(st.start - 3.85) < .5, st);
+    return { scans: __poseStub.n - n, tail: document.querySelector('.rl-end input').checked, on: [...document.querySelectorAll('.rl-row .rl-cov')].findIndex(b => b.getAttribute('aria-pressed') === 'true'), at: +document.querySelector('.rl-cover .rl-range').value, start: +document.querySelector('.modal .rl-row .rl-range').value }; });
+  check('B8 "redo" keeps the cover, the summary choice and the cuts, without looking again', st.scans === 0 && !st.tail && st.on === 0 && Math.abs(st.at - 1) < .11 && Math.abs(st.start - 3.85) < .5, st);
   /* 自己的照片 */
   st = await ev(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#e02020'; g.fillRect(0, 0, 300, 400); const b = await new Promise(r => c.toBlob(r, 'image/png'));
     const i = document.querySelector('.rl-cover input[type=file]'), dt = new DataTransfer(); dt.items.add(new File([b], 'a.png', { type: 'image/png' })); i.files = dt.files; i.dispatchEvent(new Event('change'));
-    await __t.until(() => document.querySelector('.rl-cover .rl-pick:last-child.on'), 5000); await __t.frames(2); return 1; });
+    await __t.until(() => document.querySelector('.rl-cover .rl-pick:last-child.on'), 5000); if (document.querySelector('.rl-row.cov')) throw new Error('still framed'); await __t.frames(2); return 1; });
   const red = await mid(); check('B9 your own photo as the cover', red[0] > 180 && red[1] < 80, red);
   /* 模型沒載到：寫出來、可以再試一次；自己拖了就不再動 */
   st = await ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); scanMemo.clear(); const ok = window.__poseStub; window.__poseStub = { then: (a, b) => b(new Error('offline')) };

@@ -2871,5 +2871,6 @@
  "封面": "Cover",
  "找完整動作中…": "Finding a full rep…",
  "動作辨識沒有載入，先用中間 {n} 秒": "Motion detection didn't load. Using the middle {n} seconds",
- "沒找到完整動作，先用中間 {n} 秒": "No full rep found. Using the middle {n} seconds"
+ "沒找到完整動作，先用中間 {n} 秒": "No full rep found. Using the middle {n} seconds",
+ "設為封面": "Use as cover"
 }
