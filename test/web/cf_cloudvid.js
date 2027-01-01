@@ -212,6 +212,30 @@ const HELP = () => {
       return new Response(new ReadableStream({ start(c) { c.enqueue(all.slice(0, 5)); c.enqueue(all.slice(5)); c.close(); } }), { status: 200, headers: { 'content-type': 'video/mp4', 'content-length': String(all.length) } }); };
     try { const src = await wholeVideo(url), b = await (await real(src)).blob(); return { ok: true, t: b.type, cut, plays: !!(await reelVideo(src)) }; } catch (e) { return { ok: false, cut, why: e && e.message, isCut: !!(e && e.cut) }; } finally { window.fetch = real; wholeClear(); } }, uidS);
   check('W25c the first piece from the network is only 5 bytes: the start of the whole file is what counts — the clip is still a video and plays', r.ok && r.cut >= 1 && r.t === 'video/webm' && r.plays, r);
+  /* 預設挑的那一組（最重的）只剩後面一小段，開頭又剛好像舊的 .mov（mdat）：換成放得出來的那一組；自己點壞掉的那一組才看到「沒有存完整」（2027-1-1 奶奶的側蹲） */
+  r = await S.ev(async () => {
+    const log = S.logs.get('rc-log1'), it = log.items[0], f = await __mkfile(3, 40);
+    it.sets[1].videoId = 'rcv5'; it.videoIds = ['rcv1', 'rcv5']; await persist('logs', log);
+    const junk = new Uint8Array(118000); junk.set([0, 1, 0xc4, 0x20, 0x6d, 0x64, 0x61, 0x74]); for (let i = 8; i < junk.length; i++) junk[i] = (i * 31) % 251;
+    const a = await fetch(vidApi('rcv5'), { method: 'PUT', headers: { 'content-type': f.type }, body: f }), b = await fetch(vidApi('rcv1'), { method: 'PUT', headers: { 'content-type': 'video/mp4' }, body: new Blob([junk], { type: 'video/mp4' }) });
+    const { doc, setDoc, serverTimestamp } = cloud.fb, base = { exerciseId: it.exerciseId, logId: log.id, recordedAt: log.startedAt, thumb: null, cloud: true, source: 'camera' };
+    for (const v of [{ ...base, id: 'rcv5', durationSec: 3, mime: f.type, size: f.size }, { ...base, id: 'rcv1', durationSec: 75, mime: 'video/mp4', size: junk.length }]) await setDoc(doc(cloud.db, 'users', cloud.user.uid, 'videos', v.id), { id: v.id, d: JSON.stringify(v), _u: Date.now(), _s: serverTimestamp() });
+    await __sync(); return a.ok && b.ok;
+  });
+  const r27 = await C.ev(async (u, d) => {
+    wholeClear(); vidCuts.clear(); cloud.cache.delete(u); await openPerson(u); await __day(u, d); await __pick();
+    const row = () => __t.modal() && [...__t.modal().querySelectorAll('.rl-row')].find(x => x.querySelector('h3').textContent === '啞鈴肩推');
+    const see = () => { const e = row(), c = e.querySelector('input[type=checkbox]'), bs = [...e.querySelectorAll('.rl-sets button')];
+      return { on: c.checked, dis: c.disabled, off: e.classList.contains('off'), sel: bs.findIndex(b => b.getAttribute('aria-pressed') === 'true'), sets: bs.map(b => b.firstChild.textContent), text: (e.querySelector('.vp-load') || {}).textContent || null, retry: !!e.querySelector('.vp-load button'), imgs: e.querySelectorAll('.rl-strip img').length }; };
+    await __t.until(() => row() && row().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    const a = see();
+    row().querySelectorAll('.rl-sets button')[1].click(); await __t.until(() => /沒有存完整/.test(row().textContent), 15000); const b = see();
+    row().querySelectorAll('.rl-sets button')[0].click(); await __t.until(() => row().querySelectorAll('.rl-strip img').length >= 10, 30000); const c = see();
+    return { a, b, c };
+  }, uidS, DAY);
+  check('W27 the set picked by default (the heaviest) is a recording of which only the end is left: the row starts on the set that plays, still ticked; picking the broken set oneself shows "沒有存完整" with nothing to retry and cannot be ticked; back on the good set it is ticked again',
+    r && r27.a.sets.join() === '第 2 組,第 3 組' && r27.a.sel === 0 && r27.a.on && !r27.a.dis && !r27.a.off && !r27.a.text && r27.b.sel === 1 && r27.b.text === '這一段錄影沒有存完整，放不出來' && !r27.b.retry && !r27.b.on && r27.b.dis && r27.c.sel === 0 && r27.c.on && !r27.c.dis && !r27.c.off, r27);
+  await shut();
   r = await C.ev(async () => { const n = navigator; n.canShare = () => true; let shared = 0; n.share = async () => { shared++; }; const out = { blob: new Blob(['x'], { type: 'video/mp4' }), mime: 'video/mp4', shots: [], duration: 3 };
     reelDone(ymd(), [], out, {}, statsState.who); await __t.frames(3); const bs = [...__t.modal().querySelectorAll('.modal-foot button')], rc = bs.map(b => b.getBoundingClientRect()); __t.find('分享', __t.modal()).click(); await __t.frames(2);
     return { t: bs.map(b => b.textContent), eq: rc.every(x => Math.abs(x.width - rc[0].width) < 1 && Math.abs(x.top - rc[0].top) < 1), shared }; });
