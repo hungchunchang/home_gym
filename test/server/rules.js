@@ -567,7 +567,7 @@ const no = (name, r) => check(name, r.denied, { st: r.st, msg: r.msg });
   // own/pets（寵物）：只有本人；只收 { v: 1, list, with, egg }
   const pp = d => set(S1, 'users/uS1/own/pets', { id: 'pets', d: JSON.stringify(d), _u: 7 });
   const P1 = { id: 'p1', kind: 'cat', coat: 'calico', name: '小咪', at: '2026-12-30', born: 'log1' };
-  r = [await pp({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'tan', at: '2026-12-30' } }), await pp({ v: 1, list: [P1], with: 'p1', egg: null }), await get(S1, 'users/uS1/own/pets')];
+  r = [await pp({ v: 1, list: [], with: null, egg: { kind: 'dog', coat: 'tan', at: '2026-12-30' } }), await pp({ v: 1, list: [P1, { id: 'p2', kind: 'rabbit', coat: 'pink', name: '粉紅垂耳兔', at: '2027-01-01' }, { id: 'p3', kind: 'rabbit', coat: 'white', name: '雪球', at: '2026-12-30' }], with: 'p1', egg: null }), await pp({ v: 1, list: [P1], with: 'p1', egg: null }), await get(S1, 'users/uS1/own/pets')];
   check('N19p a person keeps their own pets (an egg, then a named pet that walks with them) and reads them back', r.every(x => x.ok), r.map(x => x.st));
   const gg = d => set(S1, 'users/uS1/own/gift', { id: 'gift', d: JSON.stringify(d), _u: 7 });
   r = [await gg({ v: 1, got: [] }), await gg({ v: 1, got: ['starter'] }), await gg({ v: 1, got: ['starter', 'starter'] }), await gg({ v: 1, got: ['other'] }), await gg({ v: 1, got: ['starter'], coins: 9 }), await get(S1, 'users/uS1/own/gift'), await get(O, 'users/uS1/own/gift'), await set(O, 'users/uS1/own/gift', { id: 'gift', d: JSON.stringify({ v: 1, got: [] }), _u: 8 })];

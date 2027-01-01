@@ -536,6 +536,7 @@ function forgeFlow(o) {
   check('V0 the owner writes, reads and lists the video details, the self-check, the settings and the deleted-video list (a missing one is just "none")', r.status === 200 && ownMeta.every(x => x.status === 200)
     && ownMeta[0].j.results[0].data.id === 'v1' && ownMeta[1].j.results[0].length === 1 && ownMeta[2].j.results[0].length === 2 && ownMeta[3].j.results[0].length === 1 && ownMeta[4].j.results[0] === null, [r.text, ownMeta.map(x => x.text.slice(0, 120))]);
   const vid = Buffer.alloc(3000); for (let i = 0; i < vid.length; i++) vid[i] = i % 251;
+  vid.set([0x1a, 0x45, 0xdf, 0xa3], 0);   // 開頭是 WebM 的開頭：伺服器現在會看檔案是不是放得出來的影片（videogone.mjs）
   const vreq = (c, m, id, o = {}) => fetch(VS + '/api/videos/' + id, { method: m, headers: { ...(c ? { cookie: c } : {}), ...(o.headers || {}) }, body: o.body }).then(async x => ({ status: x.status, h: x.headers, b: Buffer.from(await x.arrayBuffer()) }));
   const VT = { 'content-type': 'video/webm;codecs=vp9' };
   let v = await vreq(vO, 'PUT', 'v1', { body: vid, headers: VT });
@@ -570,8 +571,28 @@ function forgeFlow(o) {
   await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ set: 'users/vO/videos/voi2', data: { id: 'voi2', d: JSON.stringify({ id: 'voi2', mime: 'audio/webm', cloud: true }), _u: 1, _s: STAMP } }] } });
   await vreq(vO, 'PUT', 'voi2', { body: Buffer.alloc(40, 1), headers: { 'content-type': 'audio/webm' } });
   svNo.push(await svreq(vC, 'GET', 'vO/voi2')); await vreq(vO, 'DELETE', 'voi2');
-  check('SV2 no video document is "no such video"; the coach cannot put or delete it (the file stays); a personal access code gets nothing; a voice note is not given to the coach',
-    svNo.every(x => x.status === 404) && (await vreq(vO, 'GET', 'v1')).b.equals(vid), svNo.map(x => x.status));
+  check('SV2 no video document is "no such video"; the coach cannot put or delete it (the file stays; a video that plays is the owner\'s to delete: 403); a personal access code gets nothing; a voice note is not given to the coach',
+    svNo.map(x => x.status).join() === '404,404,403,404,404' && (await vreq(vO, 'GET', 'v1')).b.equals(vid), svNo.map(x => x.status));
+  /* 放不出來的錄影（只剩後面一小段，videogone.mjs）：看得到的人（本人、那個教室的教練）可以刪；伺服器自己看檔案，放得出來的不給刪 */
+  const tail = Buffer.alloc(200); for (let i = 0; i < tail.length; i++) tail[i] = (i * 7 + 3) % 251;   // 完全不像影片
+  const mdat = Buffer.from(tail); mdat.set([0, 0, 0x20, 0, 0x6d, 0x64, 0x61, 0x74], 0);                  // 開頭像很舊的 .mov（mdat）
+  const VM = { 'content-type': 'video/mp4' }, cutDoc = (id, d) => ({ set: 'users/vO/videos/' + id, data: { id, d: JSON.stringify({ id, mime: 'video/mp4', cloud: true, ...d }), _u: 1, _s: STAMP } });
+  for (const [id, body] of [['vcut1', tail], ['vcut2', mdat], ['vcut3', mdat], ['vcut4', mdat], ['vcut5', mdat], ['vcut7', tail]]) await vreq(vO, 'PUT', id, { body, headers: VM });
+  await vreq(vO, 'PUT', 'vcut6', { body: mdat, headers: { ...VM, 'x-video-about': encodeURIComponent(JSON.stringify({ exerciseId: 'e9', logId: 'l9', source: 'camera' })) } });   // 文件不見了：看跟檔案放在一起的說明
+  await post(VS, '/api/commit', { cookie: vO, body: { writes: [cutDoc('vcut1', { source: 'camera', durationSec: 60 }), cutDoc('vcut2', { source: 'camera', durationSec: 60 }), cutDoc('vcut3', { source: 'upload', durationSec: 60 }),
+    cutDoc('vcut4', { durationSec: 60 }), cutDoc('vcut5', { durationSec: 0.3 }), cutDoc('vcut7', { source: 'camera' })] } });
+  const cutNo = [await svreq(vF, 'DELETE', 'vO/vcut1'), await svreq(vX, 'DELETE', 'vO/vcut1'), await svreq(null, 'DELETE', 'vO/vcut1'),
+    await svreq(null, 'DELETE', 'vO/vcut1', { headers: { authorization: 'Bearer ' + (await post(VS, '/api/tokens', { cookie: vC, body: { label: 'cli' } })).j.token } }), await svreq(vC, 'DELETE', 'vO/vcut1', { headers: { origin: 'http://evil.example' } }),
+    await svreq(vC, 'DELETE', 'vO/vcut3'), await svreq(vC, 'DELETE', 'vO/vcut5'), await svreq(vC, 'DELETE', 'vO/v404')];
+  check('SV2b a recording of which only the end is left: family, someone else, nobody, a personal access code and another site cannot delete it; a video that may well play (uploaded in an old format, or too short to tell) is not the coach\'s to delete; nothing is gone',
+    cutNo.map(x => x.status).join() === '404,404,401,404,403,403,403,404' && ['vcut1', 'vcut2', 'vcut3', 'vcut4', 'vcut5', 'vcut6', 'vcut7'].every(id => files().includes('u/vO/' + id)), [cutNo.map(x => x.status), files()]);
+  const cutYes = [await svreq(vC, 'DELETE', 'vO/vcut1'), await svreq(vC, 'DELETE', 'vO/vcut2'), await svreq(vC, 'DELETE', 'vO/vcut4'), await svreq(vC, 'DELETE', 'vO/vcut6'), await svreq(vO, 'DELETE', 'vO/vcut7'), await svreq(vC, 'DELETE', 'vO/vcut1')];
+  const cutL = JSON.parse((await svreq(vC, 'GET', 'vO')).b), cutDocs = (await vRead(vO, { list: 'users/vO/videos' })).j.results[0].map(x => x.id).sort().join(), cutGone = (await vRead(vO, { list: 'users/vO/owngone' })).j.results[0];
+  check('SV2c …the coach (and the owner) deletes the ones the server itself finds unplayable — not a video at all, recorded by the app but starting like an old format, far too small for its length, or without a document: the file and the document go, a "deleted" mark is left for the owner\'s devices, and the list tells the coach they are gone',
+    cutYes.map(x => x.status).join() === '200,200,200,200,200,404' && JSON.parse(cutYes[0].b).by === 'coach' && JSON.parse(cutYes[4].b).by === 'self' && files().filter(f => /vcut/.test(f)).join() === 'u/vO/vcut3,u/vO/vcut5' && cutDocs === 'v1,vcut3,vcut5,voi2'
+    && ['vcut1', 'vcut2', 'vcut4', 'vcut6', 'vcut7'].every(id => cutGone.some(g => g.id === 'videos_' + id && g.data.st === 'videos' && g.data.id === id && g.data._s > 0) && cutL.gone.includes(id))
+    && cutL.videos.map(x => x.id).sort().join() === 'v1,vcut3,vcut5' && cutL.lost.length === 0 && !cutL.gone.includes('vcut3'), [cutYes.map(x => x.status), files(), cutDocs, cutGone.map(g => g.id), cutL.gone, cutL.videos.map(x => x.id), cutL.lost]);
+  await vreq(vO, 'DELETE', 'vcut3'); await vreq(vO, 'DELETE', 'vcut5'); await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/videos/vcut3' }, { delete: 'users/vO/videos/vcut5' }] } });
   /* 以 R2 上實際有的檔案為準的清單 */
   await vreq(vO, 'PUT', 'vid_nodoc', { body: Buffer.alloc(30, 2), headers: { ...VT, 'x-video-about': encodeURIComponent(JSON.stringify({ exerciseId: 'e9', logId: 'l9', junk: 'x' })) } }); await vreq(vO, 'PUT', 'voi_nodoc', { body: Buffer.alloc(30, 2), headers: VT });
   await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ set: 'users/vO/videos/vlost', data: { id: 'vlost', d: JSON.stringify({ id: 'vlost', mime: 'video/mp4', cloud: true, thumb: 'data:x' }), _u: 1, _s: STAMP } }] } });
@@ -582,17 +603,17 @@ function forgeFlow(o) {
   /* 當日影片「第一個完整動作在哪幾秒」：第一個人算完記在雲端，拿得到那段影片的人都讀得到、記得進去 */
   const cut = (c, m, p, body, o = {}) => fetch(VS + '/api/vcut/' + p, { method: m, headers: { ...(c ? { cookie: c } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...(o.headers || {}) }, body: body ? JSON.stringify(body) : undefined }).then(async x => ({ status: x.status, j: await x.json().catch(() => null) }));
   const C1 = { kind: 'squat', v: 1, how: 'rep', start: 1.234, len: 2.8, junk: 'x' };
-  const cutA = [await cut(vC, 'GET', 'sv/vO/vid_nodoc'), await cut(vC, 'PUT', 'sv/vO/vid_nodoc', C1), await cut(vO, 'GET', 'videos/vid_nodoc'), await cut(vO, 'PUT', 'videos/vid_nodoc', { kind: 'generic', v: 1, how: 'none' }), await cut(vC, 'GET', 'sv/vO/vid_nodoc')];
+  const vcA = [await cut(vC, 'GET', 'sv/vO/vid_nodoc'), await cut(vC, 'PUT', 'sv/vO/vid_nodoc', C1), await cut(vO, 'GET', 'videos/vid_nodoc'), await cut(vO, 'PUT', 'videos/vid_nodoc', { kind: 'generic', v: 1, how: 'none' }), await cut(vC, 'GET', 'sv/vO/vid_nodoc')];
   check('SV5 where the first whole rep is: the coach works it out once and stores it, the student reads it (and the other way round); only the known fields are kept, one entry per kind of exercise',
-    JSON.stringify(cutA.map(x => x.status)) === '[200,200,200,200,200]' && JSON.stringify(cutA[0].j.cut) === '{}' && JSON.stringify(cutA[2].j.cut) === '{"squat":{"v":1,"how":"rep","start":1.23,"len":2.8}}'
-    && JSON.stringify(cutA[4].j.cut) === '{"squat":{"v":1,"how":"rep","start":1.23,"len":2.8},"generic":{"v":1,"how":"none"}}', cutA);
-  const cutNo = [await cut(vF, 'GET', 'sv/vO/vid_nodoc'), await cut(vX, 'GET', 'sv/vO/vid_nodoc'), await cut(vF, 'PUT', 'sv/vO/vid_nodoc', C1), await cut(vX, 'PUT', 'videos/vid_nodoc', C1), await cut(vC, 'PUT', 'sv/vO/v404', C1), await cut(vC, 'GET', 'sv/vO/voi_nodoc'),
+    JSON.stringify(vcA.map(x => x.status)) === '[200,200,200,200,200]' && JSON.stringify(vcA[0].j.cut) === '{}' && JSON.stringify(vcA[2].j.cut) === '{"squat":{"v":1,"how":"rep","start":1.23,"len":2.8}}'
+    && JSON.stringify(vcA[4].j.cut) === '{"squat":{"v":1,"how":"rep","start":1.23,"len":2.8},"generic":{"v":1,"how":"none"}}', vcA);
+  const vcNo = [await cut(vF, 'GET', 'sv/vO/vid_nodoc'), await cut(vX, 'GET', 'sv/vO/vid_nodoc'), await cut(vF, 'PUT', 'sv/vO/vid_nodoc', C1), await cut(vX, 'PUT', 'videos/vid_nodoc', C1), await cut(vC, 'PUT', 'sv/vO/v404', C1), await cut(vC, 'GET', 'sv/vO/voi_nodoc'),
     await cut(null, 'GET', 'videos/vid_nodoc', null, { headers: { authorization: 'Bearer ' + (await post(VS, '/api/tokens', { cookie: vO, body: { label: 'cli' } })).j.token } }), await cut(null, 'GET', 'videos/vid_nodoc'), await cut(vO, 'PUT', 'videos/vid_nodoc', C1, { headers: { origin: 'http://evil.example' } }),
     await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, kind: 'a/b' }), await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, start: -1 }), await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, how: 'x' }), await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, junk: 'x'.repeat(3000) }), await cut(vO, 'DELETE', 'videos/vid_nodoc')];
-  const cutL = JSON.parse((await svreq(vC, 'GET', 'vO')).b).videos.map(x => x.id).sort().join(), cutF = files().filter(f => f.startsWith('cut/')).join();
+  const vcL = JSON.parse((await svreq(vC, 'GET', 'vO')).b).videos.map(x => x.id).sort().join(), vcF = files().filter(f => f.startsWith('cut/')).join();
   await vreq(vO, 'DELETE', 'vid_nodoc');
   check('SV6 …family, someone else, personal access codes, another site, a video that is not there and voice notes get nothing; bad values are refused; it is not listed as a video and goes when the video is deleted',
-    JSON.stringify(cutNo.map(x => x.status)) === '[404,404,404,404,404,404,404,401,403,400,400,400,400,404]' && cutL === 'v1,vid_nodoc' && cutF === 'cut/u/vO/vid_nodoc' && !files().some(f => f.startsWith('cut/')), [cutNo.map(x => x.status), cutL, cutF, files()]);
+    JSON.stringify(vcNo.map(x => x.status)) === '[404,404,404,404,404,404,404,401,403,400,400,400,400,404]' && vcL === 'v1,vid_nodoc' && vcF === 'cut/u/vO/vid_nodoc' && !files().some(f => f.startsWith('cut/')), [vcNo.map(x => x.status), vcL, vcF, files()]);
   await vreq(vO, 'DELETE', 'voi_nodoc'); await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/videos/vlost' }] } });
   vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: [] });
   const svOut = [(await svreq(vC, 'GET', 'vO/v1')).status, await vRead(vC, { list: 'users/vO/videos' }).then(x => x.code || x.status)];

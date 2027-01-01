@@ -444,6 +444,17 @@ const dialogOk = d => d.fits && d.innerX <= 0 && near(d.box[0] + d.box[2] / 2, d
   // 已經在說明頁的時候（視窗不會在那一頁開，但函式自己要撐得住）
   let direct = await N.ev(async () => { await __t.go('#/about'); window.scrollTo(0, 0); goAboutConnect(); await __t.idle(300, 100); return { ys: [1, 1], ...__where() }; });
   check('A10 called while already on "說明": scrolls and focuses just the same, without adding a history step', direct.has && direct.focus && direct.hTop >= 0 && direct.hBottom <= direct.vh && direct.hash === '#/about', direct);
+  // 電腦：內容上面那一條（?、語言、帳號）固定在最上面，不跟著頁面捲走；設定頁右邊那一格黏在它下面，不會被蓋住
+  await N.size(1280, 800);
+  const pin = await N.ev(async () => { await __t.go('#/library'); await __t.quiet(); window.scrollTo(0, 0); await __t.frames(2);
+    const b = document.querySelector('#acctbar'), r0 = b.getBoundingClientRect(), line0 = document.body.classList.contains('scrolled');
+    window.scrollTo(0, 900); await __t.sleep(120); const r1 = b.getBoundingClientRect(), y = window.scrollY, line1 = document.body.classList.contains('scrolled');
+    const hit = document.elementFromPoint(r1.right - 60, r1.top + r1.height / 2), onTop = !!(hit && hit.closest('#acctbar'));
+    await __t.go('#/settings'); await __t.quiet(); window.scrollTo(0, 9999); await __t.sleep(120);
+    const sb = document.querySelector('.setl.two .set-b'), bb = b.getBoundingClientRect();
+    return { top0: r0.top, top1: r1.top, y, line0, line1, onTop, setY: window.scrollY, setTop: sb ? Math.round(sb.getBoundingClientRect().top) : null, barBottom: Math.round(bb.bottom), barTop: bb.top }; });
+  check('P1 computer: the strip with "?", the language and the account stays at the top when the page scrolls (a line under it only once scrolled), and on "設定" the open section sticks below it, not under it',
+    pin.top0 === 0 && pin.top1 === 0 && pin.y > 500 && !pin.line0 && pin.line1 && pin.onTop && pin.barTop === 0 && (pin.setY < 2 || (pin.setTop !== null && pin.setTop >= pin.barBottom)), pin);
   check('Z1 no errors on the site page', N.errs.length === 0, N.errs);
   await N.close(); await srvN.close(); await be.close();
   console.log(`\n${pass}/${pass + fail} checks passed`);

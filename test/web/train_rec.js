@@ -324,6 +324,32 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   });
   check('R32 a clip saved broken before the fix (only its last piece): no player, it says "這一段錄影沒有存完整，放不出來", and there is no "再試一次"',
     r.url === null && r.cut && r.gone === '這一段錄影沒有存完整，放不出來' && !r.retry && r.text === '這一段錄影沒有存完整，放不出來', r);
+  r = await q.ev(async () => {   // 剩下的那一小段開頭剛好像舊的 .mov（mdat）：用這個 App 錄的一樣算壞掉；自己選檔案放進來的不算
+    const ex = [...S.exercises.values()][0], junk = new Uint8Array(120000); junk.set([0, 1, 0xc4, 0x20, 0x6d, 0x64, 0x61, 0x74]); for (let i = 8; i < junk.length; i++) junk[i] = (i * 31) % 251;
+    const mk = () => new Blob([junk], { type: 'video/mp4' });
+    const cam = await addVideo(ex, mk(), { source: 'camera', durationSec: 75, logId: 'log_cut' }), up = await addVideo(ex, mk(), { source: 'upload', durationSec: 75 });
+    const a = await videoUrl(cam.id), b = await videoUrl(up.id);
+    return { cam: a, camCut: vidCuts.has(cam.id), gone: videoGone(cam).textContent, up: String(b).slice(0, 5), upCut: vidCuts.has(up.id), fresh: await blobCut(mk(), { source: 'camera' }), head: [vidCutFor({ source: 'camera' }, junk.slice(0, 12)), vidCutFor({ source: 'upload', durationSec: 75 }, junk.slice(0, 12), 120000), vidCutFor({ durationSec: 75 }, junk.slice(0, 12), 120000), vidCutFor({ durationSec: 75 }, junk.slice(0, 12), 9e6), vidCutFor(null, junk.slice(0, 12))] };
+  });
+  check('R32b what is left starts like an old .mov (mdat): a clip this app recorded is still "沒有存完整" (奶奶的側蹲, 116 KB); a file the user picked themselves is left alone; unknown origin goes by size against length',
+    r.cam === null && r.camCut && r.gone === '這一段錄影沒有存完整，放不出來' && r.up === 'blob:' && !r.upCut && r.fresh === true && JSON.stringify(r.head) === '[true,false,true,false,false]', r);
+  r = await q.ev(async () => {   // 自己的當日影片清單：放不出來的那一段有「刪掉」，按了就刪（不再問一次），紀錄上不再指著它
+    const ex = [...S.exercises.values()][0], date = '2026-11-20', at = date + 'T04:00:00.000Z', junk = new Uint8Array(90000); junk.set([0, 1, 0xc4, 0x20, 0x6d, 0x64, 0x61, 0x74]); for (let i = 8; i < junk.length; i++) junk[i] = (i * 17) % 251;
+    const log = { id: 'log_cutdel', planId: null, sessionId: null, planTitle: '', sessionTitle: '下肢', date, startedAt: at, endedAt: at, status: 'done', note: '', cursor: 0, backfilled: true, items: [{ exerciseId: ex.id, name: ex.name, bodyParts: (ex.bodyParts || []).slice(),
+      planned: { sets: 1, reps: 6, durationSec: null, perSide: false, weightKg: 0, restSec: 60, note: '' }, phase: 'wrap', setStartedAt: null, restEndsAt: null, restTotal: 0, startedAt: at, endedAt: at, done: true, skipped: false, sets: [{ startedAt: at, endedAt: at, elapsedSec: 41, reps: 6, durationSec: null, weightKg: 0 }], note: '', videoIds: [] }] };
+    S.logs.set(log.id, log); await persist('logs', log);
+    const v = await addVideo(ex, new Blob([junk], { type: 'video/mp4' }), { source: 'camera', durationSec: 41, logId: log.id });
+    log.items[0].sets[0].videoId = v.id; log.items[0].videoIds = [v.id]; await persist('logs', log);
+    while (modalStack.length) modalStack[modalStack.length - 1].close();
+    openDayReel(date); await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-row.cut .cut-del'), 15000);
+    const row = __t.modal().querySelector('.rl-row'), chk = row.querySelector('input[type=checkbox]');
+    const before = { text: row.querySelector('.rl-strip > p').textContent, cam: !!row.querySelector('.rl-frame .cut-cam'), on: chk.checked, dis: chk.disabled, off: row.classList.contains('off'), asks: 0 };
+    row.querySelector('.cut-del').click(); await __t.until(() => !row.classList.contains('cut'), 15000); await __t.frames(2);
+    const l = S.logs.get(log.id).items[0];
+    return { before, dialogs: document.querySelectorAll('.modal').length, toast: __t.lastToast(), has: S.videos.has(v.id), blob: !!(await DB.get('blobs', v.id)), ref: [l.sets[0].videoId || '', (l.videoIds || []).join()], cls: row.className, dis: chk.disabled, on: chk.checked, del: !!row.querySelector('.cut-del') };
+  });
+  check('R32c 刪掉 on one\'s own broken clip in the day-video list: one press deletes it (no second question) from this device and from the record; the row becomes a picture row that can be ticked',
+    r.before.text === '這一段錄影沒有存完整，放不出來' && r.before.cam && !r.before.on && r.before.dis && !r.before.off && r.dialogs === 1 && r.toast === '影片已刪除' && !r.has && !r.blob && r.ref.join('|') === '|' && /\bpic\b/.test(r.cls) && !/\bcut\b/.test(r.cls) && !r.dis && !r.on && !r.del, r);
   check('R33 no page errors there either', q.errs.length === 0, q.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await q.close();
