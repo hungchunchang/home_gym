@@ -8,6 +8,7 @@ import { videoRoute, coachVideoRoute, studentVideoRoute, studentVideoList } from
 import { stravaRoute } from './strava.mjs';
 import { stepsRoute } from './steps.mjs';
 import { remindRoute } from './remind.mjs';
+import { brokenVideoDelete } from './videogone.mjs';
 import { HttpError, err, json, jsonText, errorResponse, internalError, requestLang, readJson, checkSameSite, cookiesOf, secureFor, isLoopback } from './util.mjs';
 
 const publicUser = u => ({ uid: u.uid, email: u.email, name: u.name, photo: u.photo });
@@ -71,6 +72,7 @@ async function dispatch(request, env, url, ctx) {
       let student, id; try { student = decodeURIComponent(p[0]); id = decodeURIComponent(p[1] || ''); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
       const ask = async docPath => { try { const [r] = await read(env, user, [{ get: docPath }]); return r ? JSON.parse(r.raw) : null; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return null; throw e; } };
       if (p.length === 1) return studentVideoList(env, user, student, may);
+      if (sv && method === 'DELETE') return brokenVideoDelete(env, user, student, id, may);   // 放不出來的錄影（只剩後面一小段）：看得到的人可以刪，見 videogone.mjs
       return (sv ? studentVideoRoute : coachVideoRoute)(request, env, user, student, id, ask, may);
     }
     let id; try { id = decodeURIComponent(path.slice('/api/videos/'.length)); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }

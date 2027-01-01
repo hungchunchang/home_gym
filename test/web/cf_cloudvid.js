@@ -226,16 +226,38 @@ const HELP = () => {
     wholeClear(); vidCuts.clear(); cloud.cache.delete(u); await openPerson(u); await __day(u, d); await __pick();
     const row = () => __t.modal() && [...__t.modal().querySelectorAll('.rl-row')].find(x => x.querySelector('h3').textContent === '啞鈴肩推');
     const see = () => { const e = row(), c = e.querySelector('input[type=checkbox]'), bs = [...e.querySelectorAll('.rl-sets button')];
-      return { on: c.checked, dis: c.disabled, off: e.classList.contains('off'), sel: bs.findIndex(b => b.getAttribute('aria-pressed') === 'true'), sets: bs.map(b => b.firstChild.textContent), text: (e.querySelector('.vp-load') || {}).textContent || null, retry: !!e.querySelector('.vp-load button'), imgs: e.querySelectorAll('.rl-strip img').length }; };
+      return { on: c.checked, dis: c.disabled, off: e.classList.contains('off'), cut: e.classList.contains('cut'), sel: bs.findIndex(b => b.getAttribute('aria-pressed') === 'true'), sets: bs.map(b => b.firstChild.textContent),
+        text: (e.querySelector('.rl-strip > p') || e.querySelector('.vp-load') || {}).textContent || null, retry: !!e.querySelector('.vp-load button'), imgs: e.querySelectorAll('.rl-strip img').length,
+        del: [...e.querySelectorAll('.rl-strip .cut-del')].map(b => b.textContent + (b.disabled ? '(off)' : '')).join(), cam: !!e.querySelector('.rl-frame .cut-cam'), time: getComputedStyle(e.querySelector('.rl-time')).display === 'none', miss: !!e.querySelector('.rl-wait') }; };
     await __t.until(() => row() && row().querySelectorAll('.rl-strip img').length >= 10, 30000);
     const a = see();
     row().querySelectorAll('.rl-sets button')[1].click(); await __t.until(() => /沒有存完整/.test(row().textContent), 15000); const b = see();
     row().querySelectorAll('.rl-sets button')[0].click(); await __t.until(() => row().querySelectorAll('.rl-strip img').length >= 10, 30000); const c = see();
-    return { a, b, c };
+    /* 「刪掉」：伺服器不給刪的時候寫原因、可以再按；刪掉以後這一列只剩放得出來的那一組 */
+    row().querySelectorAll('.rl-sets button')[1].click(); await __t.until(() => row().querySelector('.cut-del'), 15000);
+    const real = window.fetch; window.fetch = (url, o) => (o && o.method === 'DELETE' ? Promise.resolve(new Response(JSON.stringify({ error: { code: 'permission-denied', message: '這段影片放得出來，只有本人可以刪。' } }), { status: 403, headers: { 'content-type': 'application/json' } })) : real(url, o));
+    row().querySelector('.cut-del').click(); await __t.until(() => /沒有刪掉/.test(__t.lastToast()), 10000); window.fetch = real;
+    const no = { toast: __t.lastToast(), ...see(), file: (await fetch(svApi(u, 'rcv1'), { method: 'HEAD' })).status };
+    row().querySelector('.cut-del').click(); await __t.until(() => row().querySelectorAll('.rl-sets button').length === 1 && row().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    const vs = cloud.cache.get(u).videos, yes = { toast: __t.lastToast(), ...see(), file: (await fetch(svApi(u, 'rcv1'), { method: 'HEAD' })).status, has: vs.has('rcv1'), dead: vs.dead.has('rcv1') };
+    /* 學生的紀錄還指著那一段（他的裝置還沒同步）：重新打開，不會寫「找不到影片檔」 */
+    cloud.cache.delete(u); await openPerson(u); await __day(u, d); await __pick(); await __t.until(() => row() && row().querySelectorAll('.rl-strip img').length >= 10, 30000);
+    const again = { ...see(), ref: cloud.cache.get(u).logs.get('rc-log1').items[0].sets.map(x => x.videoId || '').join() };
+    return { a, b, c, no, yes, again };
   }, uidS, DAY);
-  check('W27 the set picked by default (the heaviest) is a recording of which only the end is left: the row starts on the set that plays, still ticked; picking the broken set oneself shows "沒有存完整" with nothing to retry and cannot be ticked; back on the good set it is ticked again',
-    r && r27.a.sets.join() === '第 2 組,第 3 組' && r27.a.sel === 0 && r27.a.on && !r27.a.dis && !r27.a.off && !r27.a.text && r27.b.sel === 1 && r27.b.text === '這一段錄影沒有存完整，放不出來' && !r27.b.retry && !r27.b.on && r27.b.dis && r27.c.sel === 0 && r27.c.on && !r27.c.dis && !r27.c.off, r27);
+  check('W27 the set picked by default (the heaviest) is a recording of which only the end is left: the row starts on the set that plays, still ticked; picking the broken set oneself shows "沒有存完整" with 刪掉 (an unlit window, no time row, nothing to retry, cannot be ticked, the set button not faded); back on the good set it is ticked again',
+    r && r27.a.sets.join() === '第 2 組,第 3 組' && r27.a.sel === 0 && r27.a.on && !r27.a.dis && !r27.a.off && !r27.a.cut && !r27.a.text && r27.b.sel === 1 && r27.b.text === '這一段錄影沒有存完整，放不出來' && r27.b.del === '刪掉' && r27.b.cut && r27.b.cam && r27.b.time && !r27.b.off
+    && !r27.b.retry && !r27.b.on && r27.b.dis && r27.c.sel === 0 && r27.c.on && !r27.c.dis && !r27.c.off && !r27.c.cut && !r27.c.del && !r27.c.time, { a: r27.a, b: r27.b, c: r27.c });
+  check('W28 刪掉 on the coach\'s side: when the server refuses, the reason is shown and nothing changes (the button can be pressed again); when it works the clip is gone from the cloud and from the row, which is back on the set that plays, ticked',
+    /^沒有刪掉（這段影片放得出來，只有本人可以刪。/.test(r27.no.toast) && r27.no.cut && r27.no.del === '刪掉' && r27.no.file === 200 && r27.yes.toast === '影片已刪除' && r27.yes.sets.join() === '第 2 組' && r27.yes.on && !r27.yes.dis && !r27.yes.cut && !r27.yes.off
+    && r27.yes.file === 404 && !r27.yes.has && r27.yes.dead, { no: r27.no, yes: r27.yes });
+  check('W29 …the student\'s record still points at it until their device syncs: opened again, the row has only the set that plays and does not say a file is missing',
+    r27.again.sets.join() === '第 2 組' && r27.again.on && !r27.again.miss && /rcv1/.test(r27.again.ref), r27.again);
   await shut();
+  r = await S.ev(async () => { const had = S.videos.has('rcv1'); await __sync(); const it = S.logs.get('rc-log1').items[0]; await __sync(); return { had, has: S.videos.has('rcv1'), sets: it.sets.map(x => x.videoId || '').join(), ids: (it.videoIds || []).join(), blob: !!(await DB.get('blobs', 'rcv1')) }; });
+  const r30 = await C.ev(async u => { cloud.cache.delete(u); await openPerson(u); return cloud.cache.get(u).logs.get('rc-log1').items[0].sets.map(x => x.videoId || '').join(); }, uidS);
+  check('W30 …when the student\'s device syncs, that clip goes from it and the record no longer points at it (the other clip stays); the coach then sees the record without it',
+    r.had && !r.has && r.sets === ',rcv5,' && r.ids === 'rcv5' && !r.blob && r30 === ',rcv5,', { r, r30 });
   r = await C.ev(async () => { const n = navigator; n.canShare = () => true; let shared = 0; n.share = async () => { shared++; }; const out = { blob: new Blob(['x'], { type: 'video/mp4' }), mime: 'video/mp4', shots: [], duration: 3 };
     reelDone(ymd(), [], out, {}, statsState.who); await __t.frames(3); const bs = [...__t.modal().querySelectorAll('.modal-foot button')], rc = bs.map(b => b.getBoundingClientRect()); __t.find('分享', __t.modal()).click(); await __t.frames(2);
     return { t: bs.map(b => b.textContent), eq: rc.every(x => Math.abs(x.width - rc[0].width) < 1 && Math.abs(x.top - rc[0].top) < 1), shared }; });
