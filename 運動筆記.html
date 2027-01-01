@@ -884,6 +884,30 @@ a.chip { text-decoration: none; }
 .vp-empty { display: grid; place-content: center; justify-items: center; gap: .3rem; text-align: center; background: #f3e2c2; color: var(--ink); padding: 1rem; }
 .vp-load { display: grid; place-content: center; justify-items: center; align-items: center; gap: .6rem; text-align: center; color: #fff; background: #151515; font-weight: 700; font-variant-numeric: tabular-nums; }
 .vp-video + .vp-load, .rd-page > video + .vp-load { position: absolute; inset: 0; }
+/* 放不出來的錄影（只剩後面一小段）：沒點燈的窗＋同一個淺杏色的一條，那句話後面接「刪掉」（只有字，比「取消」「做成影片」輕）。
+   三位審美員設計、三位評審選的（2027-1-1）：「第 1 組」照舊是藍的（選的是這一組），那一排時間拿掉，不再問一次要不要刪 */
+.cut-cam { display: block; width: 2.5rem; height: 2.5rem; color: #8a6a4c; }
+.cut-del { flex: 0 0 auto; min-height: 44px; min-width: 64px; padding: .3rem .6rem; font-size: 1rem; white-space: nowrap; }
+.rl-row.cut { grid-template-rows: auto auto auto; }
+.rl-row.cut > .rl-frame { grid-row: 1 / 4; align-self: stretch; aspect-ratio: auto; display: grid; place-items: center; background: #fdf1dd; }
+.rl-row.cut > .rl-strip { display: flex; align-items: center; gap: 1.5rem; height: auto; min-height: 3.6rem; padding: .4rem .7rem .4rem 1.1rem; background: #fdf1dd; box-shadow: none; overflow: visible; touch-action: auto; }
+.rl-row.cut > .rl-strip > p { margin: 0; min-width: 0; color: var(--ink); font-weight: 500; line-height: 1.4; }
+.cut-msg { text-wrap: balance; } .cut-msg > span { display: inline-block; }   /* 放不下要換行的時候，先在逗號後面換（最後一行不要只剩兩個字） */
+.rl-row.cut > .rl-time { display: none; }
+.rl-row.cut .check { cursor: default; color: var(--ink-2); }
+.rl-row.cut .check input:disabled { opacity: 1; background: #fffaf0; border-color: #cdb994; }
+.vp-cut { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1rem; text-align: center; background: #fdf1dd; color: var(--ink); font-weight: 500; line-height: 1.4; }
+.vp-cut p { margin: 0; }
+.vp-stage.fit:has(> .vp-cut) { aspect-ratio: auto; width: 100%; min-height: 15rem; background: #fdf1dd; }   /* 沒有畫面可以看：不用留一整個影片那麼大 */
+.vp-stage:has(> .vp-cut) > .vp-video { display: none; }   /* 影片的黑底會從圓角邊緣透出一圈深色的線 */
+@media (max-width: 560px) {
+  .rl-row.cut { grid-template-rows: auto; }
+  .rl-row.cut > .rl-frame { grid-row: 1; align-self: start; aspect-ratio: 9 / 16; }
+  .rl-row.cut > .rl-frame .cut-cam { width: 2rem; height: 2rem; }
+  .rl-row.cut > .rl-strip { justify-content: space-between; gap: .5rem; padding: 12px 2px 12px 12px; }
+  .rl-row.cut > .rl-strip > .cut-del { justify-content: flex-end; padding-right: 10px; }   /* 字的右邊跟那句話的左邊一樣離邊 12px；按得到的範圍照舊 */
+  .rl-row.cut > .rl-strip > p { flex: 1 1 auto; }
+}
 .vp-empty-ic { font-size: 2.4rem; line-height: 1; }
 .vp-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .vp-versions { display: flex; gap: .35rem; overflow-x: auto; padding: .15rem; }
@@ -4572,6 +4596,8 @@ en: {
 "影片載入中 {0}": "Loading video {0}",
 "影片載入失敗": "Couldn't load the video",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "The browser is out of storage. Export a backup in \"Settings & backup\", then delete some old videos.",
+"沒有刪掉": "Could not delete",
+"{what}已刪除": "{what} deleted",
 "{sets} 組{1}": "{sets} sets{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "Did {0} exercises, {1} sets{2}{3}{4}",
 "・總量 {vol}": " · {vol} volume",
@@ -4665,7 +4691,6 @@ en: {
 "_聲音": "_voice",
 "{recordedAt} 錄的{what}會永久刪除，無法復原。": "The {what} recorded {recordedAt} will be permanently deleted; this can't be undone.",
 "刪除這段{what}？": "Delete this {what}?",
-"{what}已刪除": "{what} deleted",
 "做了幾下的紀錄會留著。": "Your sets and reps stay in the record.",
 "影片處理中，請稍等…": "Processing the video, please wait…",
 "影片已加入": "Video added",
@@ -7475,12 +7500,14 @@ ja: {
 "訓練紀錄": "トレーニング記録",
 "跑步、騎車等活動": "ラン・ライドなどのアクティビティ",
 "體重、體脂": "体重・体脂肪",
-"這一段錄影沒有存完整，放不出來": "この録画は最後まで保存されておらず、再生できません",
+"這一段錄影沒有存完整，放不出來": "この録画は保存が不完全で、再生できません",
 "不是影片檔": "動画ファイルではありません",
 "影片載入中…": "動画を読み込み中…",
 "影片載入中 {0}": "動画を読み込み中 {0}",
 "影片載入失敗": "動画を読み込めませんでした",
 "瀏覽器的儲存空間不夠了。請到「設定與備份」匯出備份，再刪掉一些舊影片。": "ブラウザーの保存容量が足りません。「設定とバックアップ」でバックアップを書き出してから、古い動画をいくつか削除してください。",
+"沒有刪掉": "削除できませんでした",
+"{what}已刪除": "{what}を削除しました",
 "{sets} 組{1}": "{sets} セット{1}",
 "做了 {0} 個動作、{1} 組{2}{3}{4}": "{0} 種目・{1} セット実施{2}{3}{4}",
 "・總量 {vol}": "・総重量 {vol}",
@@ -7574,7 +7601,6 @@ ja: {
 "_聲音": "_音声",
 "{recordedAt} 錄的{what}會永久刪除，無法復原。": "{recordedAt}に撮った{what}は完全に削除され、元に戻せません。",
 "刪除這段{what}？": "この{what}を削除しますか？",
-"{what}已刪除": "{what}を削除しました",
 "做了幾下的紀錄會留著。": "回数の記録は残ります。",
 "影片處理中，請稍等…": "動画を処理しています。少々お待ちください…",
 "影片已加入": "動画を追加しました",
@@ -13035,7 +13061,7 @@ async function cloudPull() {
     const key = 'videos/' + x.id, mine = cloud.dirty.get(key);
     if (x.st !== 'videos' || (mine && !mine.del && mine.u > x._u)) continue;
     cloud.dirty.delete(key);
-    if (S.videos.has(x.id)) { await videoDropHere(x.id); changed = true; }
+    if (S.videos.has(x.id)) { const had = S.videos.get(x.id); await videoDropHere(x.id); await videoUnlink(x.id, had && had.exerciseId); changed = true; }   // 教練刪掉放不出來的那一段時，紀錄還指著它：這裡拿掉
   }
   if (cloud.setIn) { cloud.setIn = false; applySettings(); }
   for (const x of got[names.length]) {
@@ -13392,20 +13418,21 @@ function openCnote(stu, room, log, it, old = null, cur = null) {
   m.foot.classList.add('cv-foot'); if (old) m.foot.classList.add('cn-foot3');
   setTimeout(() => ta.focus(), 50);
 }
-/* 學生自己錄的影片（教練看）：/api/sv/{學生}/{id}，只拿得到、不能刪 */
+/* 學生自己錄的影片（教練看）：/api/sv/{學生}/{id}，只拿得到、不能刪；例外是放不出來的那幾段（cutDelete） */
 const svApi = (stu, id) => '/api/sv/' + encodeURIComponent(stu) + '/' + encodeURIComponent(id);
 function openStuVideo(stu, v) {
   const ex = (cloud.cache.get(stu) || { exercises: new Map() }).exercises.get(v.exerciseId);
   const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true }), stage = vpFit(video);
-  openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true, body: stage,
+  const m = openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true, body: stage,
     onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
-  wholeInto(video, svApi(stu, v.id), stage, true, v);
+  wholeInto(video, svApi(stu, v.id), stage, true, v, cutDelBtn(v, stu, () => { m.close(); refresh(); }));
 }
 /* 學生自己錄的影片的資料（教練才讀得到）：Map(id → 影片的資料)。只留已經傳上雲端的（cloud: true）；聲音筆記不給教練（/api/sv 也不給） */
 async function stuVideos(stu, ms = 30000) {
   const out = new Map(); out.at = Date.now();
   out.wait = new Set();   // 錄了、還沒傳上雲端的（還在他的裝置上）：教練拿不到，只知道有
   out.gone = new Set();   // 記著「傳好了」、雲端卻沒有檔案的
+  out.dead = new Set();   // 刪掉了的（他的紀錄可能還指著：那台裝置還沒同步到）。不算「找不到影片檔」
   const j = await cloudWait(cloudApi('GET', '/api/sv/' + encodeURIComponent(stu)), ms);   // 以雲端實際有的檔案為準（server/lib/videos.mjs）；縮圖另外拿（stuThumbs）
   for (const x of j.videos || []) {
     const v = x.d ? { ...x.d, cloud: true } : { exerciseId: null, logId: null, durationSec: null, thumb: null, ...(x.about || {}), id: x.id, mime: x.type, size: x.size, cloud: true, bare: true };   // bare：檔案在，資料那一份不見了
@@ -13413,6 +13440,7 @@ async function stuVideos(stu, ms = 30000) {
     if (!isVoice(v)) out.set(v.id, v);
   }
   for (const x of j.lost || []) if (!isVoice(x.d)) (x.d.cloud ? out.gone : out.wait).add(x.id);
+  for (const id of j.gone || []) out.dead.add(id);
   return out;
 }
 /* 影片的代號前面是錄好的時間（uid('vid')） */
@@ -14669,7 +14697,7 @@ function vidWait() {
     fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), retry ? B('btn-line btn-sm', $t('再試一次'), retry) : null) };   // retry 是 null：再試也一樣的（錄影沒有存完整）
 }
 /* 別人的影片（教練看學生的、學生看教練的）：框先放好，整段拿到就開始放 */
-function wholeInto(video, url, stage, play = false, v = null) {
+function wholeInto(video, url, stage, play = false, v = null, del = null) {   // del：放不出來的那一段旁邊的「刪掉」（教練看學生的才有）
   const go = async () => {
     const w = vidWait(); for (const x of stage.querySelectorAll('.vp-load')) x.remove(); addKids(stage, w.el);
     try {
@@ -14677,7 +14705,11 @@ function wholeInto(video, url, stage, play = false, v = null) {
       if (!stage.isConnected) return;   // 等的時候關掉了
       if (!video.getAttribute('src')) video.addEventListener('loadedmetadata', () => { if (!isFinite(video.duration)) fixInfDuration(video); }, { once: true });
       video.src = src; w.el.remove(); if (play) video.play().catch(() => { /* 瀏覽器不讓自動播：按播放鍵就好 */ });
-    } catch (e) { console.warn(e); if (stage.isConnected) w.fail(e && e.cut ? null : go, e && e.cut ? e.message : null); }
+    } catch (e) {
+      console.warn(e); if (!stage.isConnected) return;
+      if (e && e.cut) { w.el.remove(); addKids(stage, h('div', { class: 'vp-cut', role: 'status' }, cutCam(), cutMsg(e.message), del)); }   // 再拿幾次都一樣：不給「再試一次」
+      else w.fail(go, null);
+    }
   };
   go();
 }
@@ -14763,7 +14795,7 @@ function reelSrc(who) {
 const reelLogs = (src, date) => [...src.logs.values()].filter(l => l.date === date && l.status === 'done' && logHasWork(l));
 /* 紀錄上說有錄、手上卻沒有資料的影片（清單沒讀到、還沒同步過來、或真的不見了）；還在學生裝置上的不算 */
 const reelIds = it => [...new Set([...it.sets.map(s => s.videoId), ...(it.videoIds || [])].filter(Boolean))];
-const reelMiss = (src, it) => reelIds(it).some(id => !src.videos.has(id) && !(src.videos.wait && src.videos.wait.has(id)));
+const reelMiss = (src, it) => reelIds(it).some(id => !src.videos.has(id) && !(src.videos.wait && src.videos.wait.has(id)) && !(src.videos.dead && src.videos.dead.has(id)));
 /* 做之前先確定影片清單是齊的：缺了就重讀一次（學生的）或先同步（自己的）。讀不到就丟出錯誤，不能當成沒有錄 */
 function reelStale(date, who) {
   const src = reelSrc(who), its = reelLogs(src, date).flatMap(l => l.items);
@@ -14809,10 +14841,54 @@ function reelItems(date, who = null, lite = false) {
   }
   const some = out.some(x => !x.photo);
   for (const x of out) if (x.photo && (some || x.wait || x.miss)) x.on = false;   // 有影片的日子：照片那幾段先不放，要的自己勾；有錄、只是拿不到的也是，不要默默做成一支都是字的影片
+  for (const x of out) x.who = who;   // 哪個人的（教練替學生做的時候是學生）：刪掉放不出來的那一段要知道
   return out;
 }
 /* 預設挑的那一段放不出來（只剩後面一小段、這台裝置打不開）：換成其他段裡面最重的那一組（2027-1-1 使用者：「如果一個動作有三段影片，預設去找可以正常播放的那一段」）。
    x.skip：已經知道放不出來的那幾段；每一段只自動跳過一次，之後自己點那一組就照樣給他看（要再試、要刪都在那裡）。沒有別段可以換就回傳 false */
+/* ---------- 放不出來的錄影（只剩後面一小段）：一句話＋「刪掉」 ---------- */
+/* 沒點燈的窗：劃掉的攝影機（斜線後面墊一條底色，才不會跟攝影機的線黏在一起） */
+const cutCam = () => s('svg', { class: 'cut-cam', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+  s('rect', { x: '2.5', y: '6', width: '13', height: '12', rx: '2.5' }), s('path', { d: 'M15.5 10.5l6-3.5v10l-6-3.5' }), s('path', { d: 'M4 3l16 18', stroke: '#fdf1dd', 'stroke-width': '5.4' }), s('path', { d: 'M4 3l16 18' }));
+/* 那句話：逗號後面可以換行 */
+const cutMsg = (t = CUT_MSG()) => h('p', { class: 'cut-msg' }, (String(t).match(/[^，、,]+[，、,]?\s*/g) || [String(t)]).map(x => h('span', null, x)));
+/* 刪掉 v 這一段。自己的：跟平常刪影片一樣（這台裝置、雲端、紀錄上指到它的地方）。
+   學生的（教練在看，who 是學生）：請伺服器刪；伺服器自己看過檔案、確定放不出來才刪（server/lib/videogone.mjs），他的裝置下次同步會把紀錄上指到它的地方拿掉。
+   刪不掉會丟出錯誤（訊息是原因）；回傳 false 是沒有刪（影片資料夾還沒允許） */
+async function cutDelete(v, who = null) {
+  if (!who) { if (!S.videos.has(v.id) || !await vdirNeed([v])) return false; await deleteVideo(v.id); }
+  else {
+    await cloudWait(cloudApi('DELETE', svApi(who, v.id)));
+    const vs = (cloud.cache.get(who) || {}).videos;
+    if (vs) { vs.delete(v.id); (vs.dead || (vs.dead = new Set())).add(v.id); }
+    wholeDrop(svApi(who, v.id));
+  }
+  vidCuts.delete(v.id);
+  return true;
+}
+/* 「刪掉」那一顆：不再問一次（本來就放不出來，刪了沒有損失；三位評審都這樣說）。按了先鎖住；刪不掉寫原因，可以再按。after()：刪掉以後畫面怎麼收 */
+function cutDelBtn(v, who, after) {
+  const b = B('btn-ghost danger cut-del', $t('刪掉'), async () => {
+    if (b.disabled) return; b.disabled = true;
+    try { if (!await cutDelete(v, who)) { b.disabled = false; return; } }
+    catch (e) { console.error(e); b.disabled = false; toast($t('沒有刪掉') + (e && e.message ? '（' + e.message + '）' : ''), 'err'); return; }
+    toast($t('{what}已刪除', { what: $t('影片') })); after();
+  });
+  return b;
+}
+/* 做當日影片的清單裡，x 這一列現在選的那一段是不是這種（小畫面放沒點燈的窗） */
+const reelCutNow = x => { const c = x.vids[x.pick]; return !!c && !c.photo && !!c.v && vidCuts.has(c.v.id); };
+/* 那一段刪掉了：從這一列拿掉；還有別段就換成最重的那一組，都沒有了就變成示意照片（先不勾，要放自己勾） */
+function reelCutGone(x, c) {
+  const cur = x.vids[x.pick], i = x.vids.indexOf(c); if (i >= 0) x.vids.splice(i, 1);
+  if (x.skip) x.skip.delete(c);
+  if (cur !== c && x.vids.includes(cur)) { x.pick = x.vids.indexOf(cur); return; }   // 等的時候已經換到別組：留在那一組
+  if (!x.vids.length) { const src = reelSrc(x.who), ex = src.exercises.get(x.it.exerciseId) || x.it; x.vids.push({ v: { id: 'pic', thumb: illusSrcs(ex)[0] || null }, n: null, photo: true }); x.photo = true; }
+  const score = y => { const s = y.n == null ? null : x.it.sets[y.n]; return s ? (Number(s.weightKg) || 0) * 1e4 + (Number(s.reps) || Number(s.durationSec) || 0) : -1; };
+  let pick = 0; x.vids.forEach((y, k) => { if (score(y) >= score(x.vids[pick])) pick = k; });
+  Object.assign(x, { pick, start: null, dur: null, len: null, mine: false });
+  if (x.photo) { x.was = null; x.on = false; }
+}
 function reelSwap(x) {
   const skip = x.skip || (x.skip = new Set()), cur = x.vids[x.pick];
   if (skip.has(cur)) return false;
@@ -15081,7 +15157,7 @@ function reelRow(x) {
     sets, strip, h('div', { class: 'rl-time' }, h('span', null, '0:00'), tm, tEnd));
   chk.onchange = () => { x.on = chk.checked; el.classList.toggle('off', !x.on); };
   let token = 0, probe = null, seen = null;
-  const still = () => { const c = x.vids[x.pick], t = c.v.thumb || c.shot; reelDrop(seen); seen = null; setKids(pv, t ? [h('img', { class: 'bg', src: t, alt: '' }), h('img', { class: 'fg', src: t, alt: '' })] : null, x.url && !x.photo ? h('button', { class: 'rl-see', type: 'button', 'aria-label': $t('播放選的這幾秒'), onclick: see }, playIcon(40)) : null); };
+  const still = () => { const c = x.vids[x.pick], t = c.v.thumb || c.shot; reelDrop(seen); seen = null; if (el.classList.toggle('cut', reelCutNow(x))) { setKids(pv, cutCam()); return; } setKids(pv, t ? [h('img', { class: 'bg', src: t, alt: '' }), h('img', { class: 'fg', src: t, alt: '' })] : null, x.url && !x.photo ? h('button', { class: 'rl-see', type: 'button', 'aria-label': $t('播放選的這幾秒'), onclick: see }, playIcon(40)) : null); };
   /* 點小畫面：放藍框裡的那幾秒 */
   const see = async () => {
     const my = token, st = x.start || 0, v = await reelVideo(x.url, st);
@@ -15115,12 +15191,15 @@ function reelRow(x) {
     let ready; const busy = x.busy = new Promise(r => { ready = r; }), done = () => { if (x.busy === busy) x.busy = null; ready(); };
     let slot = null; const free = () => { if (slot) { slot(); slot = null; } };
     const bad = why => { free(); w.fail(paint, why); done(); };   // 這一段先不放；再試一次、或換一組就好
-    let url = null, why = null, cut = false;
-    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeFor(url, c.v, w.prog); } catch (e) { console.warn(e); why = e && e.message; cut = !!(e && e.cut); url = null; }
+    let url = null, why = null, cut = reelCutNow(x);   // 已經知道放不出來的不用再拿一次
+    if (!cut) try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeFor(url, c.v, w.prog); } catch (e) { console.warn(e); why = e && e.message; cut = !!(e && e.cut); url = null; }
     if (my !== token) { done(); return; }
     if (!url && (cut || (c.v && vidCuts.has(c.v.id)))) {   // 這一段只剩後面一小段：有別段就換別段；沒有就不放進影片，也不用再試
-      free(); if (reelSwap(x)) { done(); paint(); return; }
-      if (x.was == null) x.was = x.on; x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); w.fail(null, CUT_MSG()); done(); return;
+      free(); vidCuts.add(c.v.id); if (reelSwap(x)) { done(); paint(); return; }
+      if (x.was == null) x.was = x.on; x.on = false; chk.checked = false; chk.disabled = true; el.classList.remove('off'); still();
+      /* 一句話後面接「刪掉」；教練傳的那幾段不是這個人的，只寫那句話 */
+      setKids(strip, cutMsg(), c.by ? null : cutDelBtn(c.v, x.who, () => { reelCutGone(x, c); if (x.photo) { chk.disabled = false; chk.checked = x.on; } el.classList.toggle('off', !x.on); paint(); }));
+      done(); return;
     }
     if (!url) { if (c.url || c.v.cloud) bad(why ? $t('影片載入失敗') + '（' + why + '）' : null); else { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); setKids(strip); done(); } return; }
     chk.disabled = false; if (x.was != null) { x.on = x.was; x.was = null; chk.checked = x.on; el.classList.toggle('off', !x.on); }   // 剛剛那一段壞掉才拿掉的勾：換到好的一段就勾回來
@@ -15358,11 +15437,18 @@ async function deleteVideo(id) {
   if (v.file) { vdir.dropped.add(id); if (vdir.state === 'ok') await fsRemove(vdir.h, v.file).catch(() => {}); }
   S.videos.delete(id); await DB.del('blobs', id); await DB.del('videos', id);
   const u = urlCache.get(id); if (u) { if (u.startsWith('blob:')) URL.revokeObjectURL(u); urlCache.delete(id); } wholeDrop(vidApi(id));
-  const ex = S.exercises.get(v.exerciseId);
+  await videoUnlink(id, v.exerciseId);
+}
+/* 影片刪掉了：動作的代表影片、紀錄上指到它的地方拿掉 */
+async function videoUnlink(id, exId = null) {
+  const ex = exId ? S.exercises.get(exId) : null;
   if (ex && ex.primaryVideoId === id) { const rest = videosOf(ex.id); ex.primaryVideoId = rest[0] ? rest[0].id : null; await persist('exercises', ex); }
   for (const l of S.logs.values()) for (const it of l.items) {
-    const i = (it.videoIds || []).indexOf(id);
-    if (i >= 0) { it.videoIds.splice(i, 1); for (const x of it.sets) if (x.videoId === id) delete x.videoId; await persist('logs', l); }
+    const i = (it.videoIds || []).indexOf(id), at = it.sets.some(x => x.videoId === id);
+    if (i < 0 && !at) continue;
+    if (i >= 0) it.videoIds.splice(i, 1);
+    for (const x of it.sets) if (x.videoId === id) delete x.videoId;
+    await persist('logs', l);
   }
 }
 async function setPrimary(ex, videoId) { ex.primaryVideoId = videoId; await persist('exercises', ex); }
