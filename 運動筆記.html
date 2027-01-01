@@ -20760,11 +20760,12 @@ const PETS_MAX = 50;   // 跟 server/lib/rules.mjs 的 PETS_MAX 一樣
 const PET_POOL = [['cat', 'calico'], ['cat', 'orange'], ['cat', 'gray'], ['cat', 'black'], ['cat', 'white'], ['dog', 'tan'], ['dog', 'white'], ['dog', 'brown'], ['dog', 'formosan'], ['bird', 'bulbul'], ['cow', 'holstein'], ['rabbit', 'white'], ['rabbit', 'gray'], ['rabbit', 'brown']];
 const PET_ZH = { cat: { calico: $t('三花貓'), orange: $t('橘貓'), gray: $t('虎斑貓'), black: $t('黑貓'), white: $t('白貓') }, dog: { tan: $t('黃狗'), white: $t('白狗'), brown: $t('棕狗'), formosan: $t('台灣土狗') }, bird: { bulbul: $t('紅嘴黑鵯') }, cow: { holstein: $t('乳牛') }, rabbit: { white: $t('白兔'), gray: $t('灰兔'), brown: $t('棕兔') } };
 const petKind = x => (PET_ZH[x.kind] && PET_ZH[x.kind][x.coat]) || '';
+const petFirst = x => (x.kind === 'cat' && x.coat === 'calico' ? $t('小咪') : petKind(x));   // 還沒取名字時叫什麼：三花貓每一隻都叫小咪（使用者 2027-01-01），其他的叫牠的種類
 function petsOf(v) {
   const ok = x => x && typeof x === 'object' && /^[a-z]{1,20}$/.test(x.kind) && /^[a-z]{1,20}$/.test(x.coat) && isYmd(x.at),   // 這一版不認得的種類（別台裝置比較新）照樣留著，畫成一顆蛋：丟掉的話下次存檔會把牠從雲端洗掉
   raw = v && typeof v === 'object' && Array.isArray(v.list) ? v.list : [], ids = new Set();
   const list = raw.filter(x => ok(x) && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x.id) && !ids.has(x.id) && ids.add(x.id)).slice(0, PETS_MAX)
-    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: [...String(x.name || '')].slice(0, 12).join('') || petKind(x) || $t('寵物'), at: x.at, ...(x.new === true ? { new: true } : {}), ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
+    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: (x.new === true && x.name === petKind(x) ? '' : [...String(x.name || '')].slice(0, 12).join('')) || petFirst(x) || $t('寵物'), at: x.at, ...(x.new === true ? { new: true } : {}), ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
   const egg = v && ok(v.egg) ? { kind: v.egg.kind, coat: v.egg.coat, at: v.egg.at, ...(Number.isInteger(v.egg.did) && v.egg.did > 0 && v.egg.did <= 9 ? { did: v.egg.did } : {}) } : null;
   return { v: 1, list, with: v && ids.has(v.with) ? v.with : list.length ? list[0].id : null, egg };
 }
@@ -20791,7 +20792,7 @@ function petHatch(logId) {   // 做完一次訓練（logId）或步數夠了（�
   const p = petsNow(); if (!p.egg) return null;
   const did = (p.egg.did || 0) + (logId ? 1 : 0);
   if (!eggReady(p, did)) { if (logId) petSave({ ...p, egg: { ...p.egg, did } }); return null; }
-  const x = { id: uid('pet'), kind: p.egg.kind, coat: p.egg.coat, name: p.egg.kind === 'cat' && p.egg.coat === 'calico' && !p.list.some(y => y.name === $t('小咪')) ? $t('小咪') : petKind(p.egg), at: ymd(), fed: ymd(), new: true, ...(logId ? { born: logId } : {}) };   // new：還沒取名字（首頁那張卡片留著，取了或按「好了」才收起來）
+  const x = { id: uid('pet'), kind: p.egg.kind, coat: p.egg.coat, name: petFirst(p.egg), at: ymd(), fed: ymd(), new: true, ...(logId ? { born: logId } : {}) };   // new：還沒取名字（首頁那張卡片留著，取了或按「好了」才收起來）
   petSave({ list: [...p.list, x], with: p.with || x.id, egg: null }); return x;
 }
 let petLuck = () => Math.random();   // 測試會換掉

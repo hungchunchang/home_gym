@@ -33,6 +33,11 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   check('B2 改名字會存（前後空白拿掉），存好了畫面會說；清空不會存；回首頁卡片不見了，寵物在房間裡', d.t1.filter(x => x === '名字存好了：花花').length === 1 && d.t2.length === d.t1.length && d.n1 === '花花' && d.n2 === '花花' && d.back === '花花' && !d.card && d.room === 1, d);
   const e = await ev(async () => { const l2 = { ...S.logs.get('L1'), id: 'L2', status: 'active' }; S.logs.set('L2', l2); await endLog(l2); return S.pets.list.length; });
   check('B3 沒有蛋的時候做完訓練不會多一隻', e === 1, e);
+  const e2 = await ev(async () => { const keep = S.pets, at = ymd(), cat = (id, name, more) => ({ id, kind: 'cat', coat: 'calico', name, at, ...more });
+    S.pets = petsOf({ v: 1, list: [cat('p1', '小咪')], with: 'p1', egg: { kind: 'cat', coat: 'calico', at, did: 2 } }); const x = petHatch('LX'), two = S.pets.list.map(y => y.name);
+    const old = petsOf({ v: 1, list: [cat('a', '三花貓', { new: true }), cat('b', '三花貓'), cat('c', ''), cat('d', '花花', { new: true }), { id: 'e', kind: 'cat', coat: 'orange', name: '橘貓', at, new: true }], with: 'a', egg: null }).list.map(y => y.name);
+    await petSave(keep); return { x: x && x.name, two, old }; });
+  check('B4 三花貓每一隻預設都叫小咪：已經有一隻小咪也一樣；以前孵出來還沒取名字的也改叫小咪，取好的名字和其他寵物不動', e2.x === '小咪' && e2.two.join() === '小咪,小咪' && e2.old.join() === '小咪,三花貓,小咪,花花,橘貓', e2);
   const f = await ev(async () => { petLuck = () => 0; S.shop = shopOf({ v: 1, earned: 100, last: null, own: [], use: {} }); S.logs.set('L3', { ...S.logs.get('L1'), id: 'L3', status: 'active' }); await endLog(S.logs.get('L3'));
     const egg = S.pets.egg && { ...S.pets.egg }, got = S.shop.earned; petLuck = () => .9;
     S.logs.set('L4', { ...S.logs.get('L1'), id: 'L4', status: 'active' }); await endLog(S.logs.get('L4')); const did1 = S.pets.egg && S.pets.egg.did, n1 = S.pets.list.length;
