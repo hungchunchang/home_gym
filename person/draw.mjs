@@ -131,7 +131,7 @@ const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust'
 function things(p) {
   let s = '';
   for (const q of p.boxes || []) {
-    if (p.hip && q[1] === 0 && q[2] - q[0] <= 8 && q[3] - q[1] > 90) {   // 又高又窄、立在地上的是牆：畫成一整面到圖的邊（不然像一根柱子）
+    if (p.wall && p.hip) {   // 靠牆的動作（wall: true）：牆畫成一整面到圖的邊（不然像一根柱子）
       const left = q[2] <= p.hip[0]; s += rect(left ? q[2] - 3000 : q[0], 0, 3000, 3000, 0, '#d8a776') + ln([left ? q[2] : q[0], 0], [left ? q[2] : q[0], 3000], 1.6, WOOD);
     } else s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
   }
