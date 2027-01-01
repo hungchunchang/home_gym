@@ -116,9 +116,10 @@ export async function studentVideoRoute(request, env, user, student, id, ask, ma
 }
 const isAudio = o => /^audio\//i.test(String((o.httpMetadata && o.httpMetadata.contentType) || ''));
 /**
- * GET /api/sv/{student}：這個人有哪些影片。回傳 { videos: [{ id, size, type, at, about, d }], lost: [{ id, d }] }
+ * GET /api/sv/{student}：這個人有哪些影片。回傳 { videos: [{ id, size, type, at, about, d }], lost: [{ id, d }], gone: [id] }
  *   videos：R2 上實際有的檔案；d 是那份文件（不含縮圖，沒有文件是 null），about 是跟檔案放在一起的說明（以前傳的沒有）
  *   lost：有文件、沒有檔案（還在他的裝置上，或不見了）
+ *   gone：刪掉了的（紀錄上可能還指著它：那台裝置還沒同步到）。教練那邊看到這些代號就知道不是「找不到影片檔」
  * 縮圖一張幾十 KB、全部加起來好幾 MB，手機上會等到逾時：不放在這裡，要的時候再一份一份讀文件
  */
 export async function studentVideoList(env, user, student, may) {
@@ -146,5 +147,5 @@ export async function studentVideoList(env, user, student, may) {
     let about = null; try { about = JSON.parse(decodeURIComponent(o.customMetadata.about)); } catch (e) { /* 以前傳的沒有 */ }
     videos.push({ id, size: o.size, type: (o.httpMetadata && o.httpMetadata.contentType) || 'video/mp4', at: new Date(o.uploaded).getTime(), about, d });
   }
-  return json({ videos, lost: [...docs].filter(([id, d]) => !have.has(id) && !voice(d)).map(([id, d]) => ({ id, d })) });
+  return json({ videos, lost: [...docs].filter(([id, d]) => !have.has(id) && !voice(d)).map(([id, d]) => ({ id, d })), gone: [...drop].filter(id => typeof id === 'string' && !docs.has(id) && !/^voi/.test(id)) });
 }
