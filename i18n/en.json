@@ -2862,5 +2862,14 @@
  "連不上雲端，請再試一次": "Can't reach the cloud. Please try again",
  "讀不到提醒的設定": "Couldn't load your reminders",
  "這台裝置的通知失效了，請再打開一次": "Notifications on this device have expired. Please turn them on again",
- "填這兩項，看哪裡比較緊": "Fill these in to see what is tight"
+ "填這兩項，看哪裡比較緊": "Fill these in to see what is tight",
+ "載入太久": "loading took too long",
+ "找完整動作中，還有 {n} 段": "Finding full reps, {n} left",
+ "封面沒有載到，請再選一次": "The cover didn't load. Please pick it again",
+ "訓練總結": "Workout summary",
+ "封面用第幾秒的畫面": "Which second of the clip to use as the cover",
+ "封面": "Cover",
+ "找完整動作中…": "Finding a full rep…",
+ "動作辨識沒有載入，先用中間 {n} 秒": "Motion detection didn't load. Using the middle {n} seconds",
+ "沒找到完整動作，先用中間 {n} 秒": "No full rep found. Using the middle {n} seconds"
 }

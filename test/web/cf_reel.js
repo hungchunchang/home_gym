@@ -11,6 +11,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   const be = await backend(PORT); const fr = await front(SITE_DIR, be.url);
   const p = await open(fr.url + '/' + encodeURIComponent('運動筆記.html'), 'reel', { w: 1280, h: 900, plans: 1 });
   const { ev } = p;
+  await ev(() => { window.__poseStub = { detect: () => null }; });   // 假影片裡沒有人：找不到完整動作，用中間 4 秒（找得到的在 cf_reelcut）
   // 昨天做完一次訓練：第一個有好幾組的動作，第 1、3 組錄了影片（第 3 組最重）；第二個動作有一段補錄的影片（不屬於哪一組）；其他動作沒有影片
   const D = await ev(async () => {
     const mk = async (w, h, sec, hue) => {

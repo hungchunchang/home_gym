@@ -3248,11 +3248,11 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-frame { position: relative; aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #10131b; container-type: inline-size; }
 .rl-frame > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(.55); transform: scale(1.2); }
 .rl-frame > .fg, .rl-frame > canvas, .rl-frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.rl-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
-.rl-row:first-child { border-top: 0; padding-top: .2rem; }
-.rl-row > .rl-frame { grid-row: 1 / 5; align-self: start; }
-.rl-row > :not(.rl-frame) { grid-column: 2; }
-.rl-row.off > :not(.rl-head) { opacity: .45; }
+:is(.rl-row, .rl-part) { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+:is(.rl-row, .rl-part):first-child { border-top: 0; padding-top: .2rem; }
+:is(.rl-row, .rl-part) > .rl-frame { grid-row: 1 / 5; align-self: start; }
+:is(.rl-row, .rl-part) > :not(.rl-frame) { grid-column: 2; }
+:is(.rl-row, .rl-part).off > :not(.rl-head) { opacity: .45; }
 .rl-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-width: 0; }
 .rl-head h3 { margin: 0; font-size: 1.15rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .rl-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0 .8rem; }
@@ -3261,6 +3261,12 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #10131b; touch-action: none; }
 .rl-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rl-sets > .rl-wait { grid-column: 1 / -1; margin: 0; }
+:is(.rl-row, .rl-part) > .rl-wait { margin: .5rem 0 0; } .rl-wait[hidden], .rl-strip[hidden] { display: none; } .rl-wait .btn { margin-left: .5rem; }
+.rl-covers { display: flex; flex-wrap: wrap; gap: .5rem; margin: .65rem 0 .8rem; }
+.rl-pick { width: 3.3rem; aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: .6rem; overflow: hidden; background: #f6e3c4; color: #5a3f2e; display: grid; place-items: center; cursor: pointer; }
+.rl-pick img { width: 100%; height: 100%; object-fit: cover; display: block; } .rl-pick.on { outline: 3px solid var(--sel); outline-offset: 2px; }
+.rl-pick:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.rl-win.rl-at { width: .5rem; min-width: 0; margin-left: -.25rem; border: 0; border-radius: .25rem; background: var(--primary); box-shadow: 0 0 0 2px #fff; } .rl-win.rl-at::before, .rl-win.rl-at::after { display: none; }
 .rl-note { margin: 0; padding: .7rem .9rem; border-radius: .7rem; background: var(--warn-soft); color: var(--warn-ink); font-weight: 700; overflow-wrap: anywhere; }
 .rl-done > .rl-notes { grid-column: 1 / -1; display: grid; gap: .5rem; } .rl-notes:empty { display: none; }
 .rl-up { display: flex; align-items: center; gap: .6rem; } .rl-up[hidden] { display: none; }
@@ -3293,12 +3299,12 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-story .on .rl-frame { outline: 3px solid var(--primary); outline-offset: 2px; }
 @media (max-width: 560px) {
   .rl-line { gap: .5rem; } .rl-line .rl-card { gap: .5rem; padding-right: .7rem; } .rl-line .rl-go .btn { padding-left: .8rem; padding-right: .8rem; }
-  .rl-row { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
-  .rl-row > .rl-frame { grid-row: 1; }
-  .rl-row > .rl-sets, .rl-row > .rl-strip, .rl-row > .rl-time { grid-column: 1 / -1; }
+  :is(.rl-row, .rl-part) { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
+  :is(.rl-row, .rl-part) > .rl-frame { grid-row: 1; }
+  :is(.rl-row, .rl-part) > .rl-sets, :is(.rl-row, .rl-part) > .rl-strip, :is(.rl-row, .rl-part) > .rl-time, :is(.rl-row, .rl-part) > .rl-covers, :is(.rl-row, .rl-part) > .rl-wait { grid-column: 1 / -1; }
   .rl-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; }
   .rl-sets .btn .s { font-size: .74rem; }
-  .rl-strip { grid-template-columns: repeat(6, 1fr); height: 3rem; } .rl-strip img:nth-child(n+7) { display: none; }
+  .rl-strip { height: 3rem; }
   .rl-done { grid-template-columns: 1fr; gap: 1rem; } .rl-done > .rl-frame { width: min(15rem, 100%); justify-self: center; }
   .rl-story { gap: .35rem; } .rl-story .t { font-size: .7rem; }
   .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modal-foot.rl-foot4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
@@ -4485,17 +4491,29 @@ en: {
 "影片讀不出畫面": "Couldn't read the video's picture",
 "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "You left this screen while the video was being made, which would cut it short. Stay on this screen and make it again",
 "這台裝置沒有錄出影片": "This device didn't record the video",
+"載入太久": "loading took too long",
 "{name}的當日影片": "{name}'s day video",
 "這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari": "This browser can't make videos. Please use the latest Chrome or Safari.",
 "做成影片": "Make video",
 "影片載入中，還有 {n} 段": "Loading, {n} left",
+"找完整動作中，還有 {n} 段": "Finding full reps, {n} left",
+"封面沒有載到，請再選一次": "The cover didn't load. Please pick it again",
 "還有影片沒載到，請按「再試一次」或不要勾：{names}": "Some videos didn't load. Press “Try again” or untick them: {names}",
 "至少要放一段影片": "Include at least one clip",
-"{name}：從第幾秒開始": "{name}: start time",
+"訓練總結": "Workout summary",
 "放進影片": "Include",
+"封面用第幾秒的畫面": "Which second of the clip to use as the cover",
+"封面": "Cover",
+"這張照片讀不出來，請換一張 JPG 或 PNG 的照片": "Can't read this photo; please choose a JPG or PNG photo",
+"日期": "Date",
+"選照片": "Choose a photo",
+"{name}：從第幾秒開始": "{name}: start time",
 "播放選的這幾秒": "Play the selected seconds",
+"找完整動作中…": "Finding a full rep…",
 "有錄影，但找不到影片檔": "Recorded, but the video file can't be found",
 "其他組有錄影，但找不到影片檔": "Other sets were recorded, but their video files can't be found",
+"動作辨識沒有載入，先用中間 {n} 秒": "Motion detection didn't load. Using the middle {n} seconds",
+"沒找到完整動作，先用中間 {n} 秒": "No full rep found. Using the middle {n} seconds",
 "{name}錄的": "By {name}",
 "影片還在{name}的裝置上，還沒傳上雲端": "The video is still on {name}'s device and not in the cloud yet",
 "其他組的影片還在{name}的裝置上，還沒傳上雲端": "Videos of the other sets are still on {name}'s device and not in the cloud yet",
@@ -4721,13 +4739,11 @@ en: {
 "內建的動作庫讀不出來": "Couldn't read the built-in exercise library",
 "{name}（{also}）": "{name} ({also})",
 "這張照片讀不出來": "Can't read this photo",
-"這張照片讀不出來，請換一張 JPG 或 PNG 的照片": "Can't read this photo; please choose a JPG or PNG photo",
 "照片存好了": "Photo saved",
 "已經拿掉自己的照片": "Removed your own photo",
 "第 {0} 張照片": "Photo {0}",
 "處理中…": "Processing…",
 "再加一張": "Add another",
-"選照片": "Choose a photo",
 "換一張": "Change",
 "自己的示意照片｜{name}": "Your own illustration photo | {name}",
 "影片 {n} 段": "{n} videos",
@@ -5298,8 +5314,8 @@ en: {
 "白兔": "White rabbit",
 "灰兔": "Gray rabbit",
 "棕兔": "Brown rabbit",
-"寵物": "Pet",
 "小咪": "Mimi",
+"寵物": "Pet",
 "名字存好了：{name}": "Name saved: {name}",
 "寵物的名字": "Pet's name",
 "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
@@ -5526,7 +5542,6 @@ en: {
 "筆記改好了": "Note updated",
 "還沒有做過這個動作。": "You haven't done this exercise yet.",
 "{label}（{unit}）": "{label} ({unit})",
-"日期": "Date",
 "實際完成": "Done",
 "最大重量": "Max weight",
 "總時間": "Total time",
@@ -7351,17 +7366,29 @@ ja: {
 "影片讀不出畫面": "動画の映像を読み取れませんでした",
 "做到一半離開了這個畫面，影片會斷掉。請停在這個畫面再做一次": "作成中にこの画面を離れたため、動画が途切れます。この画面のまま、もう一度作ってください",
 "這台裝置沒有錄出影片": "この端末で動画を記録できませんでした",
+"載入太久": "読み込みに時間がかかりすぎました",
 "{name}的當日影片": "{name}さんの1日の動画",
 "這個瀏覽器做不了影片，請改用最新版的 Chrome 或 Safari": "このブラウザでは動画を作れません。最新の Chrome か Safari を使ってください。",
 "做成影片": "動画を作る",
 "影片載入中，還有 {n} 段": "読み込み中、残り{n}本",
+"找完整動作中，還有 {n} 段": "1回分の動きを検出中、あと {n} 本",
+"封面沒有載到，請再選一次": "表紙を読み込めませんでした。もう一度選んでください",
 "還有影片沒載到，請按「再試一次」或不要勾：{names}": "読み込めていない動画があります。「もう一度」を押すか、チェックを外してください：{names}",
 "至少要放一段影片": "少なくとも 1 本の動画を入れてください",
-"{name}：從第幾秒開始": "{name}：開始位置",
+"訓練總結": "トレーニングのまとめ",
 "放進影片": "動画に入れる",
+"封面用第幾秒的畫面": "表紙に使う場面（秒）",
+"封面": "表紙",
+"這張照片讀不出來，請換一張 JPG 或 PNG 的照片": "この写真を読み込めません。JPG か PNG の写真を選んでください",
+"日期": "日付",
+"選照片": "写真を選ぶ",
+"{name}：從第幾秒開始": "{name}：開始位置",
 "播放選的這幾秒": "選んだ数秒を再生",
+"找完整動作中…": "1回分の動きを検出中…",
 "有錄影，但找不到影片檔": "録画はありますが、動画ファイルが見つかりません",
 "其他組有錄影，但找不到影片檔": "ほかのセットの録画はありますが、動画ファイルが見つかりません",
+"動作辨識沒有載入，先用中間 {n} 秒": "動きの検出を読み込めませんでした。中央の {n} 秒を使います",
+"沒找到完整動作，先用中間 {n} 秒": "1回分の動きが見つかりません。中央の {n} 秒を使います",
 "{name}錄的": "{name}が撮影",
 "影片還在{name}的裝置上，還沒傳上雲端": "動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
 "其他組的影片還在{name}的裝置上，還沒傳上雲端": "ほかのセットの動画はまだ{name}さんの端末にあり、クラウドに上がっていません",
@@ -7587,13 +7614,11 @@ ja: {
 "內建的動作庫讀不出來": "内蔵の動作ライブラリを読み込めません",
 "{name}（{also}）": "{name}（{also}）",
 "這張照片讀不出來": "この写真を読み込めません",
-"這張照片讀不出來，請換一張 JPG 或 PNG 的照片": "この写真を読み込めません。JPG か PNG の写真を選んでください",
 "照片存好了": "写真を保存しました",
 "已經拿掉自己的照片": "自分の写真を外しました",
 "第 {0} 張照片": "写真 {0}",
 "處理中…": "処理中…",
 "再加一張": "もう 1 枚追加",
-"選照片": "写真を選ぶ",
 "換一張": "替える",
 "自己的示意照片｜{name}": "自分のイラスト写真｜{name}",
 "影片 {n} 段": "動画 {n} 本",
@@ -8164,8 +8189,8 @@ ja: {
 "白兔": "白うさぎ",
 "灰兔": "グレーのうさぎ",
 "棕兔": "茶色のうさぎ",
-"寵物": "ペット",
 "小咪": "ミー",
+"寵物": "ペット",
 "名字存好了：{name}": "名前を保存しました：{name}",
 "寵物的名字": "ペットの名前",
 "{n} 美幣・買了 {k} 樣": "{n} 美コイン・{k} 点購入",
@@ -8392,7 +8417,6 @@ ja: {
 "筆記改好了": "ノートを変えました",
 "還沒有做過這個動作。": "この動作はまだやっていません。",
 "{label}（{unit}）": "{label}（{unit}）",
-"日期": "日付",
 "實際完成": "実施",
 "最大重量": "最大重量",
 "總時間": "合計時間",
@@ -9631,6 +9655,7 @@ function s(tag, attrs, ...kids) {
 }
 /* 小圖示：一律用線條畫的 SVG，不用表情符號 */
 const ICONS = {
+  image: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 2-2 5 5M15.5 8.5h.01',
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9s1.3-6.6 3.8-9',
   check: 'M4 12l6 6L20 6', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', chevL: 'M15 5l-7 7 7 7', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
   sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
@@ -14517,8 +14542,8 @@ function probeVideo(blob) {
   });
 }
 /* =====================================================================
-   當日影片（D51）：那一天每個有影片的動作挑一段（預設最重的那一組、影片中間 4 秒，可以換組、拖藍框），
-   串成一支直式短片：片頭是日期和那一天做了什麼，每段上面是動作名稱、下面是第幾組和重量 × 下數（保持個人最佳的多一個黃標），片尾是總量。
+   當日影片（D51）：那一天每個有影片的動作挑一段（預設最重的那一組、第一個做完的完整動作，可以換組、拖藍框），
+   串成一支直式短片：片頭是封面（自己選：日期字卡、影片裡的一格、照片）加日期和那一天做了什麼，每段上面是動作名稱、下面是第幾組和重量 × 下數（保持個人最佳的多一個黃標），片尾是訓練總結（總量，可以不放）。
    全部在這台裝置上做：影片照時間放到畫布上，畫布再錄成影片（MediaRecorder，跟錄影一樣的格式），不上傳、不經過伺服器。
    ===================================================================== */
 const REEL = { w: 720, h: 1280, fps: 30, seg: 4, pic: 2.5, head: 2.5, tail: 3, bps: 4000000 };   // pic：沒有影片的動作，用示意照片放幾秒
@@ -14579,7 +14604,7 @@ function reelItems(date, who = null, lite = false) {
     const score = x => { const s = x.n == null ? null : it.sets[x.n]; return s ? (Number(s.weightKg) || 0) * 1e4 + (Number(s.reps) || Number(s.durationSec) || 0) : -1; };
     let pick = 0; vids.forEach((x, i) => { if (score(x) >= score(vids[pick])) pick = i; });
     const best = hold.get(BESTS.strengthKey(l.id, EXN.canonId(it.exerciseId, S.exercises))) || null;
-    out.push({ log: l, it, vids, pick, start: null, dur: null, on: true, best: !!best, photo, wait: wait ? personName(who) || $t('學生') : null, miss: reelMiss(src, it) });
+    out.push({ log: l, it, ex: src.exercises.get(it.exerciseId) || null, vids, pick, start: null, dur: null, on: true, best: !!best, photo, wait: wait ? personName(who) || $t('學生') : null, miss: reelMiss(src, it) });
   }
   const some = out.some(x => !x.photo);
   for (const x of out) if (x.photo && (some || x.wait || x.miss)) x.on = false;   // 有影片的日子：照片那幾段先不放，要的自己勾；有錄、只是拿不到的也是，不要默默做成一支都是字的影片
@@ -14690,6 +14715,14 @@ function reelCapDraw(ctx, cap) {
 }
 function reelCard(ctx, kind, info) {
   const W = REEL.w, H = REEL.h, g = ctx.createLinearGradient(0, 0, W * .6, H);
+  if (kind === 'head' && info.cover) {   // 自己選的封面：整張圖，日期和做了什麼放在下面
+    reelFrame(ctx, info.cover, info.cover.width, info.cover.height, null);
+    const d = ctx.createLinearGradient(0, H * .55, 0, H); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = d; ctx.fillRect(0, H * .55, W, H * .45);
+    let px = 96; do { ctx.font = `900 ${px}px ${reelFont()}`; px -= 4; } while (px > 44 && ctx.measureText(info.date).width > W * .86);
+    const n = reelText(ctx, info.sub, W / 2, H * .93, 42, { weight: 700, max: W * .84, up: true });
+    reelText(ctx, info.date, W / 2, H * .93 - n - 26, px + 4, { weight: 900 });
+    return;
+  }
   g.addColorStop(0, '#1f4fbf'); g.addColorStop(1, '#163a8f'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (kind === 'plain') return;
   if (kind === 'head') {
@@ -14719,7 +14752,7 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   /* 影片一段一段開：放這一段的時候先開下一段（手機上同時開太多支影片會不夠力） */
   const loads = parts.map(() => null), load = i => i < parts.length ? (loads[i] = loads[i] || (parts[i].photo ? reelImg(parts[i].img) : reelVideo(parts[i].url, parts[i].start))) : null;
   load(0); const lost = [], pics = [];   // 打不開、沒有放進去的；示意照片沒載到的（位置）
-  const segs = [{ kind: 'head', len: REEL.head }, ...parts.map((p, i) => ({ kind: 'clip', len: p.len, p, i })), { kind: 'tail', len: REEL.tail }];
+  const segs = [{ kind: 'head', len: REEL.head }, ...parts.map((p, i) => ({ kind: 'clip', len: p.len, p, i })), ...(info.tail === false ? [] : [{ kind: 'tail', len: REEL.tail }])];
   const total = sum(segs.map(s => s.len)), mime = reelMime(), shots = [];
   reelCard(ctx, 'head', info);
   const stream = canvas.captureStream(REEL.fps);
@@ -14786,6 +14819,153 @@ async function reelMake(parts, info, { canvas, onProg, stop }) {
   return { blob: new Blob(chunks, { type }), mime: type, shots, duration: doneSec, lost, pics };
 }
 
+/* ---------- 掃過一段影片，找第一個做完的完整動作 ----------
+   用鏡頭計次的同一個模型（loadPose）把影片看過一遍，記下每一格的關節角度，再從角度的起伏找「從起點出發、到另一頭、再回到起點」的一趟：
+   深蹲是站著→蹲到底→站起來，彎舉是手放下→彎起來→放下。連著兩趟差不多的，前面那一趟就是第一下（走過來、彎腰拿啞鈴跟後面的動作不像，不會被當成第一下），找到就停，不用看完整段。
+   鏡頭不會數的動作：關節或上身的高低連著三趟差不多才算；走路、跑步、農夫走路取走動中的 3 秒；撐著不動、伸展這種沒有來回的取人在畫面裡的 3 秒。都沒有就是原本的影片中間 4 秒。
+   回傳 { start, len, how: 'rep' | 'span' } 或 null；是整段一起看的（不是一格一格即時數），所以不用 repCounter */
+const SCAN = { walk: 3, pre: .25, post: .3, min: .5, max: 12, hz: 12, wall: 60000, timed: 20 };
+const SCAN_GO = /(?<!弓箭?步.{0,3})走(?!.{0,3}弓)|跑|騎|衝刺|爬|農夫|雪橇|拖行|\b(?:run|jog|walk(?!ing lunge)|carry|carries|farmer|sprint|sled|crawl|bike|cycling)|ウォーク|ランニング|ジョギング|スプリント|キャリー|ファーマー|歩/i;
+/* 一格 → 各個關節的角度（畫面上的、立體的）、人在哪裡（x、y）、身體多大（size） */
+function scanPose(lm, t, ar) {
+  const ok = i => { const p = lm && lm[i]; return !!p && (p.visibility == null || p.visibility >= .5) && p.x > -.02 && p.x < 1.02 && p.y > -.02 && p.y < 1.02; };
+  const deg = (a, b, c, k, z) => { const u = [(a.x - b.x) * k, a.y - b.y, z ? a.z - b.z : 0], v = [(c.x - b.x) * k, c.y - b.y, z ? c.z - b.z : 0], d = Math.hypot(...u) * Math.hypot(...v); return d ? Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / d))) * 180 / Math.PI : null; };
+  const o = { t, seen: false, c: {} }, dist = (a, b) => Math.hypot((lm[a].x - lm[b].x) * ar, lm[a].y - lm[b].y);
+  if (!lm) return o;
+  for (const j in POSE_JOINTS) for (const side of [0, 1]) {
+    const [a, b, c] = POSE_JOINTS[j].map(i => i + side); if (!ok(a) || !ok(b) || !ok(c)) continue;
+    o.c[j + side] = deg(lm[a], lm[b], lm[c], ar, false); if (lm.w && lm.w[a] && lm.w[b] && lm.w[c]) o.c[j + side + 'w'] = deg(lm.w[a], lm.w[b], lm.w[c], 1, true);
+  }
+  for (const j in POSE_JOINTS) for (const w of ['', 'w']) { const d = [o.c[j + 0 + w], o.c[j + 1 + w]].filter(x => x != null); if (d.length) o.c[j + w] = j === 'knee' || j === 'hip' ? sum(d) / d.length : Math.min(...d); }   // 兩邊一起做的：腿看平均，手看比較彎的（跟 repCounter 一樣）
+  const body = [11, 12, 23, 24].filter(ok);
+  if (body.length >= 2) {
+    o.seen = true; o.x = sum(body.map(i => lm[i].x * ar)) / body.length; o.y = sum(body.map(i => lm[i].y)) / body.length; o.n = body.length;
+    o.size = Math.max(0, ...[[11, 23], [12, 24], [11, 12], [23, 25], [24, 26]].filter(x => ok(x[0]) && ok(x[1])).map(x => dist(...x)));
+    const sh = [11, 12].filter(ok); if (sh.length) o.sh = sum(sh.map(i => lm[i].y)) / sh.length;
+  }
+  return o;
+}
+/* 一條角度（sg 乘過，起點那一頭是小的）裡的每一趟：小→大→小，兩邊都至少 amp */
+function scanTrips(ps, get, sg, amp, move) {
+  const raw = ps.map((p, i) => ({ t: p.t, v: get(p), p })).filter(x => x.v != null);
+  const q = raw.map((x, i) => { const near = raw.slice(Math.max(0, i - 2), i + 3).filter(y => Math.abs(y.t - x.t) <= .2).map(y => y.v).sort((a, b) => a - b); return { t: x.t, v: sg * near[near.length >> 1], p: x.p }; });   // 前後幾格的中位數：一格認錯不會變成一趟
+  if (q.length < 5) return [];
+  const ex = []; let lo = 0, hi = 0, dir = 0;   // ex：一高一低輪流的轉折點
+  q.forEach((x, i) => {
+    if (i && x.t - q[i - 1].t > 1) { if (dir > 0) ex.push({ i: hi, up: true }); else if (dir < 0) ex.push({ i: lo, up: false }); ex.push(null); dir = 0; lo = hi = i; return; }   // 有一秒以上看不到人：前後不接在一起
+    if (x.v < q[lo].v) lo = i; if (x.v > q[hi].v) hi = i;
+    if (dir >= 0 && x.v <= q[hi].v - amp) { ex.push({ i: hi, up: true }); dir = -1; lo = i; }
+    else if (dir <= 0 && x.v >= q[lo].v + amp) { ex.push({ i: lo, up: false }); dir = 1; hi = i; }
+  });
+  const last = q.length - 1; if (dir > 0) ex.push({ i: hi, up: true }); else if (dir < 0) ex.push({ i: lo, up: false, open: q[last].t - q[lo].t < .4 });   // open：可能還在往回走
+  const out = [];
+  for (let k = 0; k + 2 < ex.length; k++) {
+    const [a, b, c] = [ex[k], ex[k + 1], ex[k + 2]]; if (!a || !b || !c || a.up || !b.up || c.up) continue;
+    const top = q[b.i].v, up = top - q[a.i].v, down = top - q[c.i].v; if (up < amp || down < Math.max(amp, .67 * up)) continue;
+    let i = b.i; while (i > a.i && q[i].v > q[a.i].v + .08 * up) i--;   // 起點：最後一次還停在那裡的時候
+    let j = b.i; while (j < c.i && q[j].v > q[c.i].v + .1 * down) j++;
+    const A = q[i], Z = q[j], len = Z.t - A.t; if (len < SCAN.min || len > SCAN.max) continue;
+    if (!move && A.p.seen && Z.p.seen && A.p.n === Z.p.n && Math.hypot(A.p.x - Z.p.x, A.p.y - Z.p.y) > .5 * Math.max(A.p.size, Z.p.size)) continue;   // 起點和終點不在同一個地方：是在走動、坐下躺下
+    out.push({ a: A.t, b: Z.t, amp: Math.min(up, down), open: !!c.open });
+  }
+  return out;
+}
+const scanLike = (x, y) => { const r = y.amp / x.amp, d = (y.b - y.a) / (x.b - x.a); return r > .65 && r < 1.55 && d > .4 && d < 2.5 && y.a - x.b < Math.max(4, 1.5 * (x.b - x.a)); };
+/* ps：看過的每一格；done：影片看完了（只有一趟也算）。沒找到是 null */
+function scanPick(ps, kind, done) {
+  const sets = [], K = kind && POSE_KINDS[kind];
+  if (K) {
+    const sg = kind === 'rdl' || !K.first ? (K.bend ? 1 : -1) : (K.bend ? -1 : 1);   // first 的從「還沒算一下」的那一頭出發；羅馬尼亞硬舉是站著開始的
+    for (const w of ['', 'w']) for (const s of K.each ? [0, 1] : ['']) sets.push({ T: scanTrips(ps, p => p.c[K.j + s + w], sg, K.amp || POSE_AMP, K.move), need: 2 });
+  }
+  if (!K || done) {   // 鏡頭不會數的（或照那一種找不到的）：哪個關節都看，連著三趟差不多才算
+    const size = ps.map(p => p.size).filter(Boolean).sort((a, b) => a - b), mid = size[size.length >> 1] || 1;
+    const gets = Object.keys(POSE_JOINTS).flatMap(j => [0, 1].map(s => p => p.c[j + s])).concat(p => p.sh == null ? null : -p.sh / mid * 300);   // 最後一個是肩膀的高低（提踵、聳肩、捲腹）：身體長度的 1/12 算 25
+    const first = ps.find(p => p.seen);
+    for (const g of gets) {
+      const up = scanTrips(ps, g, 1, 25), dn = scanTrips(ps, g, -1, 25), v0 = first && g(first), vs = ps.map(g).filter(v => v != null);
+      const low = v0 == null || v0 - Math.min(...vs) <= Math.max(...vs) - v0;   // 一開始停在哪一頭，就從哪一頭出發
+      sets.push({ T: low ? up : dn, need: 3 });
+    }
+  }
+  const runs = [];
+  for (const { T, need } of sets) for (let i = 0; i < T.length; i++) {
+    let k = 1; while (k < need && T[i + k] && scanLike(T[i + k - 1], T[i + k])) k++;
+    if (k >= need && !(need === 1 && T[i].open)) { runs.push({ ...T[i], need }); break; }
+  }
+  const by = n => runs.filter(r => r.need === n).sort((x, y) => y.amp - x.amp)[0];
+  let hit = by(2);
+  if (!hit && done && K) {   // 只做了一下、或每一下差很多：取幅度夠的第一趟
+    const T = sets.filter(s => s.need === 2).map(s => s.T).filter(T => T.length).sort((x, y) => Math.max(...y.map(r => r.amp)) - Math.max(...x.map(r => r.amp)))[0];
+    if (T) { const m = Math.max(...T.map(r => r.amp)); hit = T.find(r => r.amp >= .7 * m); }
+  }
+  return hit || by(3) || null;
+}
+/* 人在畫面裡的 3 秒：走路的要真的在動（膝蓋或手肘一直在變、或人在移動） */
+function scanSpan(ps, go, dur, now = dur) {   // now：看到第幾秒了
+  const L = Math.min(SCAN.walk, dur);
+  for (let i = 0; i < ps.length; i++) {
+    if (!ps[i].seen) continue;
+    const w = ps.filter(p => p.t >= ps[i].t && p.t <= ps[i].t + L); if (ps[i].t + L > now + .1) break;
+    if (w.length < 4 || w[w.length - 1].t - w[0].t < L * .8 || w.filter(p => p.seen).length < w.length * .9) continue;
+    if (go) {
+      const q = [], part = [0, 1, 2, 3].map(() => ({ mv: 0, sec: 0 }));   // 先每 0.25 秒平均一次：站著不動的時候點會抖，不能算在動
+      for (const p of w) { const b = Math.floor((p.t - w[0].t) / .25), g = q[q.length - 1]; if (!p.seen) continue; if (g && g.b === b) g.ps.push(p); else q.push({ b, ps: [p] }); }
+      const avg = (g, f) => { const d = g.ps.map(f).filter(x => x != null); return d.length ? sum(d) / d.length : null; };
+      for (let k = 1; k < q.length; k++) {
+        const a = q[k - 1], b = q[k], diff = f => { const x = avg(a, f), y = avg(b, f); return x == null || y == null ? 0 : Math.abs(x - y); }, size = avg(b, p => p.size) || 1, o = part[Math.min(3, Math.floor(b.b * .25 / L * 4))]; o.sec += (b.b - a.b) * .25;
+        o.mv += Math.max(...['knee0', 'knee1', 'hip0', 'hip1'].map(j => diff(p => p.c[j])), Math.hypot(diff(p => p.x), diff(p => p.y)) / size * 60, diff(p => p.size) / size * 60);
+      }
+      if (part.some(o => !o.sec || o.mv / o.sec < 25)) continue;   // 從頭到尾都要在走：前面站著準備的不算
+    }
+    return { start: ps[i].t, len: L, how: 'span' };
+  }
+  return null;
+}
+const scanMemo = new Map();   // 影片的 id＋動作 → 找到的那幾秒：重開視窗、換回同一組不用再看一次
+let scanOn = 0, scanTail = Promise.resolve();   // scanOn：正在看（直接開始「從錄影再數一次」要讓它，同一個模型一次只看一支）
+/* off()：不用看了（換了一組、關掉視窗、自己拖了）；丟出錯誤是模型沒載到、影片打不開。一次一支，照順序 */
+async function scanClip(url, { kind, name, timed, dur }, off) {
+  const P = await Promise.race([loadPose(), vsl(45000).then(() => { throw new Error($t('載入太久')); })]);
+  const go = scanTail.then(async () => {
+    if (off()) return null;
+    const free = await reelTurn(); let v = null; scanOn++;
+    try {
+      if (off()) return null;
+      v = await reelVideo(url, 0); if (!v) throw new Error(reelWhy.get(url) || $t('影片讀不出畫面'));
+      const ps = [], walk = !kind && SCAN_GO.test(name || ''), ar = v.videoWidth / v.videoHeight, end = Math.min(dur, timed ? SCAN.timed : dur);
+      const t0 = performance.now(); let at = -1, moved = t0, tick = t0, idle = 0, cost = 40, step = false, looked = t0, hit = null;
+      v.play().catch(() => { step = true; });
+      while (!off()) {
+        await Promise.race([reelNext(), vsl(1000)]);
+        const t = performance.now(); if (document.hidden || poseLive || t - tick > 900) { idle += t - tick; moved = t; }   // 切到別的地方、鏡頭正在用：不算停住
+        tick = t; if (document.hidden || poseLive) { if (!v.paused) v.pause(); continue; }
+        if (!step && v.paused && !v.ended) v.play().catch(() => { step = true; });
+        if (!step && !v.ended && t - moved > 1500) { step = true; v.pause(); }   // 不給放：一格一格跳
+        if (step) { const next = Math.max(0, at) + 1 / SCAN.hz; if (next >= end - .02) break; await reelSeek(v, next, 1500); if (v.currentTime <= at) { if (performance.now() - moved > 8000) break; continue; } }
+        const now = v.currentTime;
+        if (now > at && v.readyState >= 2 && v.videoWidth) {
+          at = now; moved = performance.now();
+          let lm = null; try { lm = P.detect(v, performance.now()); } catch (e) { /* 這一格沒算出來：當成沒看到 */ }
+          ps.push(scanPose(lm, now, ar));
+          cost += (performance.now() - moved - cost) * .2;
+          if (!step) { const rate = Math.max(.5, Math.min(3, 1000 / SCAN.hz / Math.max(17, cost + 8))); if (Math.abs(rate - v.playbackRate) > .25) v.playbackRate = rate; }
+          if (performance.now() - looked > 300 || step) { looked = performance.now(); hit = walk ? scanSpan(ps, true, dur, now) : scanPick(ps, kind, false); if (hit) break; }
+        }
+        if (v.ended || now >= end - .02 || performance.now() - t0 - idle > SCAN.wall) break;
+      }
+      if (off()) return null;
+      hit = hit || (walk ? null : scanPick(ps, kind, true)) || (kind ? null : (walk && scanSpan(ps, true, end)) || scanSpan(ps, false, end));
+      if (!hit) return { none: true };
+      if (hit.how) return { start: hit.start, len: hit.len, how: 'span' };
+      const a = Math.max(0, hit.a - SCAN.pre), b = Math.min(dur, hit.b + SCAN.post);
+      return { start: a, len: b - a, how: 'rep' };
+    } finally { scanOn--; if (v) { try { v.playbackRate = 1; } catch (e) { /* 沒關係 */ } reelDrop(v); } free(); }
+  });
+  scanTail = go.catch(() => {});
+  return go;
+}
+
 /* ---------- 挑片段的視窗 ---------- */
 const reelTitle = who => who ? $t('{name}的當日影片', { name: personName(who) || $t('學生') }) : $t('當日影片');
 /* was：「重做」的時候，剛剛做好、已經留在那一天的那一支；新的做好了才換掉它 */
@@ -14805,8 +14985,9 @@ async function openDayReel(date, keep = null, who = null, was = null) {
   const items = keep || reelItems(date, who);
   if (!items.length) return;
   let closed = false; wholePin++; reelBless(4);
-  const rows = items.map(x => reelRow(x));
-  const m = openModal({ title: reelTitle(who), wide: true, body: h('div', null, rows.map(r => r.el)), onClose: () => { closed = true; wholePin--; rows.forEach(r => r.drop()); },
+  const cut = items.cut = items.cut || { cover: { kind: 'card' }, tail: reelTailOn() };   // 封面、要不要訓練總結：跟著 items，按「重做」還在
+  const cover = reelCover(date, items, who, cut), rows = items.map(x => reelRow(x, () => cover.paint(x)));
+  const m = openModal({ title: reelTitle(who), wide: true, body: h('div', null, cover.el, rows.map(r => r.el), reelTail(date, items, who, cut)), onClose: () => { closed = true; wholePin--; cover.drop(); rows.forEach(r => r.drop()); },
     actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('做成影片'), async e => {
       reelBless(3);
       const b = e.currentTarget, left = () => items.filter(x => x.on && x.busy).length;
@@ -14816,6 +14997,14 @@ async function openDayReel(date, keep = null, who = null, was = null) {
         b.disabled = false; b.textContent = txt;
         if (closed) return;
       }
+      const finding = () => items.filter(x => x.on && x.scan);
+      if (finding().length || cut.cover.wait) {   // 還在找完整動作（自己拖了藍框的不用等）、封面那一格還沒拿到
+        const txt = b.textContent; b.disabled = true;
+        while (!closed && (finding().length || cut.cover.wait)) { const n = finding().length; b.textContent = n ? $t('找完整動作中，還有 {n} 段', { n }) : $t('影片載入中…'); await vsl(200); }
+        b.disabled = false; b.textContent = txt;
+        if (closed) return;
+      }
+      if (cut.cover.kind !== 'card' && !cut.cover.img) { toast($t('封面沒有載到，請再選一次'), 'err', 6000); cover.el.scrollIntoView({ block: 'start' }); return; }
       const no = items.findIndex(x => x.on && !x.url);
       if (no >= 0) {   // 勾了、可是沒載到的：不要默默少掉那一段
         toast($t('還有影片沒載到，請按「再試一次」或不要勾：{names}', { names: items.filter(x => x.on && !x.url).map(x => x.it.name).join('、') }), 'err', 8000);
@@ -14833,7 +15022,62 @@ async function openDayReel(date, keep = null, who = null, was = null) {
 /* 排隊：一次兩個，輪到了回傳「好了」要叫的函式 */
 const reelLine2 = []; let reelBusy = 0;
 const reelTurn = () => new Promise(res => { const go = () => { reelBusy++; let end = false; res(() => { if (end) return; end = true; reelBusy--; const n = reelLine2.shift(); if (n) n(); }); }; if (reelBusy < 2) go(); else reelLine2.push(go); });
-function reelRow(x) {
+const reelTailOn = () => { try { return localStorage.getItem('hg-reel-tail') !== '0'; } catch (e) { return true; } };   // 上次選的（這台裝置）
+const reelInfo = (date, items, who, cut) => { const sm = reelSummary(date, who); return { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: items.filter(x => x.on && x.best).length, cover: cut.cover.kind === 'card' ? null : cut.cover.img || null, tail: cut.tail }; };
+const reelSheet = (kind, info, w = REEL.w / 3) => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * REEL.h / REEL.w); const g = c.getContext('2d'); g.scale(c.width / REEL.w, c.height / REEL.h); reelCard(g, kind, info); return c; };
+/* 最後一列：訓練總結（片尾），要不要放 */
+function reelTail(date, items, who, cut) {
+  const chk = h('input', { type: 'checkbox', checked: cut.tail });
+  const el = h('div', { class: 'rl-part rl-end' + (cut.tail ? '' : ' off') }, h('div', { class: 'rl-frame' }, reelSheet('tail', reelInfo(date, items, who, cut))),
+    h('div', { class: 'rl-head' }, h('h3', null, $t('訓練總結')), h('label', { class: 'check' }, chk, h('span', null, $t('放進影片')))));
+  chk.onchange = () => { cut.tail = chk.checked; el.classList.toggle('off', !cut.tail); try { localStorage.setItem('hg-reel-tail', cut.tail ? '1' : '0'); } catch (e) { /* 記不住：下次是預設 */ } };
+  return el;
+}
+/* 第一列：封面（片頭，也是這支影片的縮圖）。日期字卡、任何一段影片裡的一格（下面那一條可以挑是哪一格）、自己的照片 */
+function reelCover(date, items, who, cut) {
+  const pv = h('div', { class: 'rl-frame' }), opts = h('div', { class: 'rl-covers' }), strip = h('div', { class: 'rl-strip' }), note = h('p', { class: 'muted rl-wait', role: 'status' });
+  const file = h('input', { type: 'file', accept: 'image/*', hidden: true }), win = h('div', { class: 'rl-win rl-at' });
+  const range = h('input', { class: 'rl-range', type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': $t('封面用第幾秒的畫面') });
+  const el = h('div', { class: 'rl-part rl-cover' }, pv, h('div', { class: 'rl-head' }, h('h3', null, $t('封面'))), opts, strip, note, file);
+  let token = 0, timer = 0;
+  const C = () => cut.cover, clips = () => items.filter(x => x.url && !x.photo && x.imgs);
+  const show = () => setKids(pv, reelSheet('head', reelInfo(date, items, who, cut)));
+  const say = (t, again) => { setKids(note, t ? [t, again ? B('btn-line btn-sm', $t('再試一次'), again) : null] : null); note.hidden = !t; };
+  const spot = () => { const c = C(); win.style.left = c.dur ? `${Math.min(1, c.at / c.dur) * 100}%` : '0'; };
+  /* 拿那一格的原圖 */
+  const grab = async () => {
+    const c = C(), my = ++token; c.wait = true; say(null);
+    const v = await reelVideo(c.url, c.at);
+    if (my !== token || C() !== c) { reelDrop(v); return; }
+    c.wait = false;
+    if (!v) { c.img = null; show(); say($t('影片載入失敗') + (reelWhy.get(c.url) ? '（' + reelWhy.get(c.url) + '）' : ''), grab); return; }
+    const k = Math.min(1, REEL.h / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+    cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); reelDrop(v); c.img = cv; show();
+  };
+  const fromClip = x => { const at = (x.start || 0) + (x.len || REEL.seg) / 2; clearTimeout(timer); cut.cover = { kind: 'clip', x, vid: x.vids[x.pick].v.id, url: x.url, dur: x.dur, at: Math.min(at, Math.max(0, x.dur - .05)), img: null }; paint(); grab(); };
+  const set = c => { clearTimeout(timer); token++; cut.cover = c; say(null); paint(); show(); };
+  range.oninput = () => { const c = C(); if (c.kind !== 'clip') return; c.at = Number(range.value) || 0; c.wait = true; token++; spot(); clearTimeout(timer); timer = setTimeout(grab, 180); };
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = ''; if (!f) return;
+    try { const im = await reelImg(await photoToDataUrl(f)); if (!im) throw new Error('image'); const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); set({ kind: 'photo', img: cv, src: im.src }); }
+    catch (e) { console.warn(e); say($t('這張照片讀不出來，請換一張 JPG 或 PNG 的照片')); }
+  };
+  const card = reelSheet('head', { ...reelInfo(date, items, who, cut), cover: null }, 120).toDataURL('image/jpeg', .8);
+  const paint = () => {
+    const c = C(), one = (on, label, src, fn, more) => h('button', { type: 'button', class: 'rl-pick' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': label, title: label, onclick: fn }, src ? h('img', { src, alt: '' }) : null, more || null);
+    setKids(opts, one(c.kind === 'card', $t('日期'), card, () => set({ kind: 'card' })),
+      clips().map(x => one(c.kind === 'clip' && c.x === x, x.it.name, x.imgs[x.len && x.dur ? Math.min(9, Math.floor((x.start + x.len / 2) / x.dur * 10)) : 4], () => fromClip(x))),
+      one(c.kind === 'photo', $t('選照片'), c.kind === 'photo' ? c.src : null, () => file.click(), c.kind === 'photo' ? null : icon('image', 24)));
+    const on = c.kind === 'clip' && c.x.imgs; strip.hidden = !on;
+    if (on) { range.max = String(Math.max(0, c.dur - .05)); range.value = String(c.at); setKids(strip, c.x.imgs.map(src => h('img', { src, alt: '' })), win, range); spot(); }
+  };
+  paint(); show(); say(null); if (C().kind === 'clip' && !C().img) grab();
+  /* 那一列的影片載好了、換了一組、找到完整動作了 */
+  return { el, drop: () => { clearTimeout(timer); token++; C().wait = false; },
+    paint: x => { const c = C(); if (c.kind === 'clip' && c.x === x && x.url && x.imgs && c.vid !== x.vids[x.pick].v.id) fromClip(x); else paint(); } };
+}
+function reelRow(x, onPaint = () => {}) {
+  const segOf = () => x.len || REEL.seg;
   const pv = h('div', { class: 'rl-frame' }), strip = h('div', { class: 'rl-strip' }), win = h('div', { class: 'rl-win' });
   const tm = h('b'), tEnd = h('span'), sets = h('div', { class: 'rl-sets' });
   const range = h('input', { class: 'rl-range', type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': $t('{name}：從第幾秒開始', { name: x.it.name }) });
@@ -14849,28 +15093,42 @@ function reelRow(x) {
     const my = token, st = x.start || 0, v = await reelVideo(x.url, st);
     if (!v || my !== token) { reelDrop(v); return; }
     seen = v; setKids(pv, v); v.onclick = still;
-    v.ontimeupdate = () => { if (v.currentTime >= st + REEL.seg) still(); }; v.onended = still;
+    v.ontimeupdate = () => { if (v.currentTime >= st + segOf()) still(); }; v.onended = still;
     v.play().catch(still);
   };
   const place = () => {
-    const d = x.dur || 0, len = Math.min(REEL.seg, d || REEL.seg), st = Math.max(0, Math.min(x.start || 0, Math.max(0, d - len)));
+    const d = x.dur || 0, len = Math.min(segOf(), d || segOf()), st = Math.max(0, Math.min(x.start || 0, Math.max(0, d - len)));
     if (x.start != null) x.start = st;
     win.style.left = d ? (st / d * 100) + '%' : '0'; win.style.width = d ? (len / d * 100) + '%' : '100%';
-    tm.textContent = `${fmtClock(st)} – ${fmtClock(st + len)}`; tEnd.textContent = fmtClock(d);
+    tm.textContent = x.scan ? $t('找完整動作中…') : `${fmtClock(st)} – ${fmtClock(st + len)}`; tEnd.textContent = fmtClock(d);
   };
-  range.oninput = () => { x.start = Number(range.value) || 0; place(); if (seen) still(); };
+  range.oninput = () => { x.start = Number(range.value) || 0; x.scan = null; x.mine = true; said(null); place(); if (seen) still(); };
   const missP = () => x.miss ? h('p', { class: 'muted rl-wait' }, x.photo ? $t('有錄影，但找不到影片檔') : $t('其他組有錄影，但找不到影片檔')) : null;
+  /* 找第一個完整的動作；自己拖過的（mine）不動 */
+  const found = h('p', { class: 'muted rl-wait', role: 'status' });
+  const said = (t, again) => { setKids(found, t ? [t, again ? B('btn-line btn-sm', $t('再試一次'), again) : null] : null); found.hidden = !t; };
+  const find = async () => {
+    const my = token, c = x.vids[x.pick], s = c.n != null ? x.it.sets[c.n] : null, kind = exKind(x.ex, x.it.name), key = c.v.id + '|' + kind, job = x.scan = {};
+    const off = () => my !== token || x.scan !== job;
+    said(null); place(); let r = scanMemo.get(key), why = null;
+    if (!r) try { r = await scanClip(x.url, { kind, name: x.it.name, timed: !!s && s.reps == null && s.durationSec != null, dur: x.dur }, off); if (r) scanMemo.set(key, r); } catch (e) { console.warn(e); why = (e && e.message) || String(e); }
+    if (off()) return;
+    x.scan = null;
+    if (r && !r.none) { x.start = r.start; x.len = Math.min(r.len, x.dur); range.max = String(Math.max(0, x.dur - x.len)); range.value = String(x.start); if (seen) still(); }
+    else said(why ? $t('動作辨識沒有載入，先用中間 {n} 秒', { n: REEL.seg }) + '（' + why + '）' : $t('沒找到完整動作，先用中間 {n} 秒', { n: REEL.seg }), why ? find : null);
+    place(); onPaint();
+  };
   const paint = async () => {
-    const my = ++token, c = x.vids[x.pick]; x.url = null; x.busy = null;
+    const my = ++token, c = x.vids[x.pick]; x.url = null; x.busy = null; x.scan = null; x.imgs = null;
     setKids(sets, x.vids.map((y, i) => {
       const s = y.n != null ? x.it.sets[y.n] : null;
-      return h('button', { class: 'btn ' + (i === x.pick ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(i === x.pick), onclick: () => { if (x.pick === i) return; x.pick = i; x.start = null; x.dur = null; paint(); } },
+      return h('button', { class: 'btn ' + (i === x.pick ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(i === x.pick), onclick: () => { if (x.pick === i) return; x.pick = i; x.start = null; x.len = null; x.mine = false; x.dur = null; paint(); } },
         h('span', null, y.by ? $t('{name}錄的', { name: y.by }) : y.n != null ? $t('第 {0} 組', { 0: y.n + 1 }) : fmtTime(y.v.recordedAt)),
         h('span', { class: 's' }, y.by && s ? $t('第 {0} 組', { 0: y.n + 1 }) : s ? reelSetTxt(s) : y.v.durationSec ? fmtClock(y.v.durationSec) : ' '));
     }));
     still();
     if (c.photo) { el.classList.add('pic'); setKids(sets, x.wait ? h('p', { class: 'muted rl-wait' }, $t('影片還在{name}的裝置上，還沒傳上雲端', { name: x.wait })) : null, missP()); setKids(strip); x.url = 'pic'; x.dur = REEL.pic; x.start = 0; tm.textContent = fmtClock(REEL.pic); tEnd.textContent = ''; return; }
-    addKids(sets, missP());
+    addKids(sets, missP(), found); said(null);
     if (x.wait) addKids(sets, h('p', { class: 'muted rl-wait' }, $t('其他組的影片還在{name}的裝置上，還沒傳上雲端', { name: x.wait })));
     const w = vidWait(); setKids(strip, w.el);
     x.dur = x.dur || Number(c.v.durationSec) || null; place();
@@ -14893,8 +15151,8 @@ function reelRow(x) {
     const d = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : x.dur || REEL.seg;
     x.dur = d;
     if (x.start == null) x.start = Math.max(0, d / 2 - REEL.seg / 2);
-    range.max = String(Math.max(0, d - Math.min(REEL.seg, d))); range.value = String(x.start); place();
-    x.url = url; setKids(strip, win, range); still(); done();
+    range.max = String(Math.max(0, d - Math.min(segOf(), d))); range.value = String(x.start);
+    x.url = url; setKids(strip, win, range); still(); if (!x.len && !x.mine) find(); else place(); done();
     /* 一條影片畫面：平均取 10 格 */
     const cw = 96, ch = Math.round(cw * (probe.videoHeight || 16) / (probe.videoWidth || 9)) || 96, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const imgs = [];
@@ -14904,6 +15162,7 @@ function reelRow(x) {
       try { cv.getContext('2d').drawImage(probe, 0, 0, cw, ch); imgs.push(h('img', { src: cv.toDataURL('image/jpeg', .6), alt: '' })); } catch (e) { imgs.push(h('img', { alt: '' })); }
       setKids(strip, imgs, win, range);
     }
+    x.imgs = imgs.map(i => i.getAttribute('src')).filter(Boolean); if (!x.imgs.length) x.imgs = null; onPaint();
     if (!c.v.thumb) { c.shot = imgs[4] && imgs[4].getAttribute('src'); if (!seen) still(); }
     reelDrop(probe); probe = null; free();
   };
@@ -14919,9 +15178,8 @@ function reelFail(date, items, who, was, e) {
 }
 async function reelRun(date, items, who = null, was = null) {
   const on = items.filter(x => x.on && x.url);
-  const sm = reelSummary(date, who);
-  const info = { date: reelDateTxt(date), sub: sm.sub, vol: sm.vol, pbs: on.filter(x => x.best).length };
-  const parts = on.map(x => x.photo ? { photo: true, img: x.vids[0].v.thumb, start: 0, len: REEL.pic, cap: reelCap(x) } : { url: x.url, start: x.start || 0, len: Math.min(REEL.seg, x.dur || REEL.seg), cap: reelCap(x) });
+  const cut = items.cut || { cover: { kind: 'card' }, tail: true }, info = reelInfo(date, on, who, cut);
+  const parts = on.map(x => x.photo ? { photo: true, img: x.vids[0].v.thumb, start: 0, len: REEL.pic, cap: reelCap(x) } : { url: x.url, start: x.start || 0, len: Math.min(x.len || REEL.seg, x.dur || REEL.seg), cap: reelCap(x) });
   const canvas = h('canvas', { 'aria-hidden': 'true' }), bar = h('i'), pct = h('div', { class: 'rl-pct', role: 'status' }, '0%');
   let stopped = false, wake = null;
   const m = openModal({ title: reelTitle(who), dismissable: false, body: h('div', { class: 'rl-making' }, h('div', { class: 'rl-frame' }, canvas), h('div', { class: 'rl-bar' }, bar), pct),
@@ -14940,7 +15198,7 @@ async function reelRun(date, items, who = null, was = null) {
   let kept = null;
   if (!who) {   // 自己的：做好就留在紀錄那一天；存不下的話還是可以存到裝置、分享
     try {
-      const shot = out.shots[1] || out.shots[0];
+      const shot = info.cover ? out.shots[0] : out.shots[1] || out.shots[0];   // 自己選了封面就是封面，日期字卡的話用第一段影片
       kept = await addVideo(null, out.blob, { source: 'reel', kind: 'reel', date, probe: { thumb: await cvThumb(shot && shot.src), duration: out.duration } });
       if (was) await deleteVideo(was).catch(e => console.error(e));   // 舊的刪不掉：新的還是存好了，兩支都在
       toast($t('已留在 {date} 的紀錄', { date: reelDateTxt(date) }));
@@ -22384,7 +22642,7 @@ function viewTrain(root, logId) {
       if (!lookOf(my)) { stop(); lookEnd(my, null); return; }
       if (my.kind !== kind) { if (g && g.cs[my.kind]) g.lock = my.kind; else { stop(); looking = null; lookOn(); return; } }   // 選的是沒有在數的那一種：從頭看
       requestAnimationFrame(step);
-      const t = performance.now(), busy = !!poseLive;   // 鏡頭開著、正在看別的畫面
+      const t = performance.now(), busy = !!poseLive || scanOn > 0;   // 鏡頭開著、正在看別的畫面（或當日影片正在找完整動作）
       if (busy || t - tick0 > 1000) moved = t;    // 這一頁剛剛在背景：不算停住
       tick0 = t;
       if (busy) { if (!v.paused) v.pause(); return; }
