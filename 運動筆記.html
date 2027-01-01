@@ -21632,7 +21632,7 @@ function petsOf(v) {
   raw = v && typeof v === 'object' && Array.isArray(v.list) ? v.list : [], ids = new Set();
   const list = raw.filter(x => ok(x) && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x.id) && !ids.has(x.id) && ids.add(x.id)).slice(0, PETS_MAX)
     .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: ((x.new === true && x.name === petKind(x)) || (x.kind === 'rabbit' && PET_WAS.includes(x.name)) ? '' : [...String(x.name || '')].slice(0, 12).join('')) || petFirst(x) || $t('寵物'), at: x.at, ...(x.new === true ? { new: true } : {}), ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
-  const egg = v && ok(v.egg) ? { kind: v.egg.kind, coat: v.egg.coat, at: v.egg.at, ...(Number.isInteger(v.egg.did) && v.egg.did > 0 && v.egg.did <= 9 ? { did: v.egg.did } : {}) } : null;
+  const egg = v && ok(v.egg) ? { kind: v.egg.kind, coat: v.egg.coat, at: v.egg.at, ...(Number.isInteger(v.egg.did) && v.egg.did > 0 && v.egg.did <= 9 ? { did: v.egg.did } : {}), ...(isYmd(v.egg.day) ? { day: v.egg.day } : {}) } : null;
   return { v: 1, list, with: v && ids.has(v.with) ? v.with : list.length ? list[0].id : null, egg };
 }
 const petsNow = () => S.pets;
@@ -21654,17 +21654,21 @@ function petDraw() { const p = petsNow(); if (p.egg || p.list.length) return p.e
 const EGG_STEPS = 5000, EGG_TRAINS = 3, PET_FULL = 4;
 const eggSteps = e => sum(Object.entries(S.steps.days || {}).filter(([d]) => d >= e.at).map(([, n]) => +n || 0));
 const eggReady = (p, did) => !p.list.length ? did >= 1 : did >= EGG_TRAINS || eggSteps(p.egg) >= EGG_STEPS;
-function petHatch(logId) {   // 做完一次訓練（logId）或步數夠了（沒有 logId）：蛋孵出來，第一隻直接跟在身邊
+/* 今天補登或匯入的紀錄（新增紀錄、教練代記、連接器、手錶）也算一次，一天最多一次（使用者 2027-01-01）：蛋的 day 記哪一天算過了。
+   在 App 裡練完的那一次也會記 day，所以同一天先練再補登不會多算；日期不是今天的舊紀錄不算 */
+const eggBack = e => { const t = ymd(); return e.day === t ? null : [...S.logs.values()].find(l => l.date === t && l.status === 'done' && (l.backfilled || l.source) && (l.items || []).some(i => (i.sets || []).length)) || null; };
+function petHatch(logId) {   // 做完一次訓練（logId）、今天有補登的紀錄或步數夠了（沒有 logId）：蛋孵出來，第一隻直接跟在身邊
   const p = petsNow(); if (!p.egg) return null;
+  if (!logId) { const l = eggBack(p.egg); if (l) logId = l.id; }
   const did = (p.egg.did || 0) + (logId ? 1 : 0);
-  if (!eggReady(p, did)) { if (logId) petSave({ ...p, egg: { ...p.egg, did } }); return null; }
+  if (!eggReady(p, did)) { if (logId) petSave({ ...p, egg: { ...p.egg, did, day: ymd() } }); return null; }
   const x = { id: uid('pet'), kind: p.egg.kind, coat: p.egg.coat, name: petFirst(p.egg), at: ymd(), fed: ymd(), new: true, ...(logId ? { born: logId } : {}) };   // new：還沒取名字（首頁那張卡片留著，取了或按「好了」才收起來）
   petSave({ list: [...p.list, x], with: p.with || x.id, egg: null }); return x;
 }
 let petLuck = () => Math.random();   // 測試會換掉
 function petFind() {   // 做完訓練（一天一次）：已經有寵物、沒有蛋的時候，四次裡大約一次撿到一顆蛋
   const p = petsNow(); if (p.egg || !p.list.length || p.list.length >= PETS_MAX || petLuck() >= .25) return null;
-  const [kind, coat] = PET_POOL[Math.floor(petLuck() * PET_POOL.length) % PET_POOL.length]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg;
+  const [kind, coat] = PET_POOL[Math.floor(petLuck() * PET_POOL.length) % PET_POOL.length]; petSave({ ...p, egg: { kind, coat, at: ymd(), day: ymd() } }); return S.pets.egg;   // day：今天這一次已經用來撿蛋了，今天再補登的不算
 }
 const petFull = x => Math.max(0, PET_FULL - Math.max(0, Math.round((parseYmd(ymd()) - parseYmd(x.fed || x.at)) / 864e5)));   // 吃飽 4 格，一天少一格；餓了只是沒有加成，不會生病或不見
 const petFeedFree = x => { const p = petsNow(); return petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); };   // 做動作餵的（餵寵物的小遊戲做滿了）：吃飽，不扣飼料。回傳有沒有存成功
