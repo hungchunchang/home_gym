@@ -752,6 +752,10 @@ a.chip { text-decoration: none; }
 .exd-tb.on { border-color: var(--primary); }
 .exd-tb.dark { background: #252b38; }
 .exd-tb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.exd-tb.still { background: #fbe6c6; width: 7.4rem; }
+.still2 { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+.exd-tb.still svg { width: 100%; height: 100%; display: block; }
+.still2 > div { aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--pose-wall); }
 .exd-pl { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; }
 .exd-pl .ic { margin-left: 2px; }
 .ex-how { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
@@ -846,6 +850,7 @@ a.chip { text-decoration: none; }
   .exf-mic { width: 3rem; height: 3rem; }
   .exf-voice .exf-vin { gap: .6rem; }
   .exd-tb { width: 4.4rem; }
+  .exd-tb.still { width: 6.2rem; }
   .exf .yt-cap { font-size: .82rem; }
   .dm-use { width: 1.3rem; height: 1.3rem; }
   .ex-under:has(> div:only-child:empty), .ex-links:empty { display: none; }
@@ -5317,6 +5322,7 @@ en: {
 "動作庫裡找不到這個動作。": "This exercise isn't in the library.",
 "已把「{name}」加進我的動作": "Added \"{name}\" to my exercises",
 "難度：": "Level: ",
+"{name}的示意圖": "Drawing of {name}",
 "{zh}的示意照片": "Illustration of {zh}",
 "已經在我的動作：": "Already in my exercises: ",
 "加進我的動作": "Add to my exercises",
@@ -5560,6 +5566,7 @@ en: {
 "換示範": "Change demo",
 "YouTube 示範影片": "YouTube demo video",
 "示意照片 {0}": "Illustration {0}",
+"示意圖 {0}": "Drawing {0}",
 "改示範": "Edit demo",
 "聲音設定": "Sound",
 "改聲音": "Change sound",
@@ -8197,6 +8204,7 @@ ja: {
 "動作庫裡找不到這個動作。": "動作ライブラリにこの動作がありません。",
 "已把「{name}」加進我的動作": "「{name}」を自分の動作に追加しました",
 "難度：": "難しさ：",
+"{name}的示意圖": "{name}のイラスト",
 "{zh}的示意照片": "{zh}のイラスト写真",
 "已經在我的動作：": "すでに自分の動作にあります：",
 "加進我的動作": "自分の動作に追加",
@@ -8440,6 +8448,7 @@ ja: {
 "換示範": "お手本を替える",
 "YouTube 示範影片": "YouTube のお手本動画",
 "示意照片 {0}": "イラスト写真 {0}",
+"示意圖 {0}": "イラスト {0}",
 "改示範": "お手本を変える",
 "聲音設定": "サウンド",
 "改聲音": "音声を変更",
@@ -19708,7 +19717,7 @@ function viewCatalog(root, id) {
     h('div', null, h('h1', null, catName(c)), catSub(c) ? h('div', { class: 'muted' }, catSub(c)) : null,
       h('div', { class: 'row', style: 'margin-top:.4rem' }, chipsOf(catParts(c)), h('span', { class: 'chip gray' }, $c(catEquip(c))), h('span', { class: 'chip gray' }, $t('難度：') + $c(CAT.level[c.lv] || c.lv))))));
   addKids(root, h('div', { class: 'ex-detail' },
-    h('div', { class: 'stack' }, c.pose ? [h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)), NEAR_PH.get(c.key) ? illusImgs([0, 1].map(i => catImg(NEAR_PH.get(c.key), i)), $t('{zh}的示意照片', { zh: catName(c) })) : null] : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
+    h('div', { class: 'stack' }, c.pose ? [!NEAR_PH.get(c.key) && poseStills(c.pose, null).length > 1 ? h('div', { class: 'still2', role: 'img', 'aria-label': $t('{name}的示意圖', { name: catName(c) }) }, poseStills(c.pose, null).map(mk => h('div', { class: 'exf-pose' }, mk()))) : h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)), NEAR_PH.get(c.key) ? illusImgs([0, 1].map(i => catImg(NEAR_PH.get(c.key), i)), $t('{zh}的示意照片', { zh: catName(c) })) : null] : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
       mine.length
         ? h('div', { class: 'note-box' }, $t('已經在我的動作：'), h('a', { href: '#/exercise/' + mine[0].id }, mine[0].name))
         : h('div', { class: 'row' }, B('btn-primary btn-lg', $t('加進我的動作'), add))),
@@ -20053,7 +20062,7 @@ const POSES = {
 const VRAD = Math.PI / 180;
 
 /* 帕洛夫推：兩手在胸口前面推直；繩子從身體側邊的牆上拉過來，從側面看就是手後面那一塊板子，不是在前面 */
-const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 12, y + 11]]], boxes: [[x + 3, y - 14, x + 21, y + 30]], marks: [] }; };
+const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 34, y + 11]]], boxes: [[x + 28, y - 14, x + 46, y + 30]], marks: [] }; };
 const VARIANTS = {
   'pallof-tall'(b) {
     const knee = [0, 5], hip = [0, 5 + b.thigh], ankle = [-b.shank, 5];
@@ -21400,6 +21409,23 @@ function PoseMove(move, ex) {
   new ResizeObserver(() => { const r = svg.getBoundingClientRect(), k = Math.min(r.width / w, r.height / hh); if (k > 0) { px = k; room = Math.max(0, (r.width / k - w) / 2) + 14 / k; const i = at; at = -1; put(i); } }).observe(svg);
   return { el, play() { if (n < 2 || on) return; on = true; seen = false; requestAnimationFrame(tick); }, stop() { on = false; } };
 }
+/* 畫出來的示意圖：沒有照片的動作，拿會動的示範裡「開始」和「做到底」那兩格當兩張圖（撐著不動的動作只有一張）。
+   兩張用同一個範圍，換圖的時候人不會忽大忽小 */
+function poseStills(move, ex) {
+  const b = STD.GENERAL, N = 24, ps = STD.frames(move.id, b, N), hold = holdOf(ex), fig = p => PERSON.figure(move.id, p, b, who(), { m: myM(), hold });
+  if (!ps.length) return [];
+  const gap = (f, g) => Object.keys(g.j).reduce((t, k) => { const d = Array.isArray(f.j[k]) && Array.isArray(g.j[k]) ? Math.hypot(f.j[k][0] - g.j[k][0], f.j[k][1] - g.j[k][1]) : 0; return t + (d > 0 ? d : 0); }, 0);
+  const f0 = fig(ps[0]), list = [f0], loop = STD.MOTION[move.id] && STD.MOTION[move.id].loop;
+  if (ps.length > 1) {
+    const fs = loop ? ps.map(fig) : [fig(ps[N / 2])], best = min => fs.map((f, i) => [Math.min(...list.map(g => gap(f, g))), i]).sort((x, y) => y[0] - x[0]).filter(x => x[0] > min)[0];
+    const a = best(6); if (a) { list.push(fs[a[1]]); list.at = [0, a[1]]; }
+    const c = a && loop ? best(150) : null;   // 一圈裡有好幾段的動作（波比跳：站、蹲、撐）多一張，照先後排
+    if (c) { list.push(fs[c[1]]); const o = [[0, f0], [a[1], fs[a[1]]], [c[1], fs[c[1]]]].sort((x, y) => x[0] - y[0]); list.splice(0, 3, ...o.map(x => x[1])); }
+  }
+  const W = Math.max(...list.map(f => f.box[2] - f.box[0])) + 12, H = Math.max(...list.map(f => f.box[3])) - Math.min(...list.map(f => f.box[1])) + 10, top = Math.max(...list.map(f => f.box[3])) + 6;
+  return list.map(f => () => { const g = s('g', { transform: 'scale(1 -1)' }); g.innerHTML = f.s;   // 每一張的人放在正中間、同一個大小、地板同一個高度
+    return s('svg', { viewBox: `${((f.box[0] + f.box[2]) / 2 - W / 2).toFixed(1)} ${(-top).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`, 'aria-hidden': 'true' }, f.top ? null : s('rect', { x: -2000, y: 2.5, width: 4000, height: 2000, class: 'ps-floor' }), g); });
+}
 /* 示範上要標的角度：這個動作評分的項目（設定頁改過標準的照改過的）；沒有評分的動作標只顯示的那幾項 */
 function demoChecks(move, ex) {
   const kind = exKind(ex), P = kind && POSE_KINDS[kind] ? formPlan(kind, ex) : null, all = move.checks.filter(c => STD.TRACK.whatOf(move.id, c)), sc = all.filter(c => c.use === 'score');
@@ -22039,16 +22065,18 @@ function viewExercise(root, id) {
   addKids(root, tabsEl, panes.demo, panes.std, panes.notes, panes.rec, lad);
 
   /* ---------- 示範 ---------- */
-  let demoSel = 0, ytp = null;
+  let demoSel = 0, stillSel = 0, ytp = null;
   const demoItems = () => { const yt = demoYt(); return [...(yt ? [{ yt }] : []), ...demoSrcs(ex).map(src => ({ src }))]; };
   function drawDemo() {
     if (ytp) { ytp.destroy(); ytp = null; }
     const items = demoItems(), srcs = demoSrcs(ex), alt = $t('{name}的示意照片', { name: ex.name });
     if (demoSel >= items.length) demoSel = 0;
     const cur = items[demoSel];
-    const pose = !cur && !std ? poseOf(ex) : null;   // 只有圖的動作：圖就是示範
+    const pose = !cur ? demoOf(ex) : null, st = pose ? poseStills(pose, ex) : [];   // 沒有照片、影片：畫出來的示意圖（開始、做到底）
+    if (stillSel >= st.length) stillSel = 0;
     let frame;
-    if (pose) frame = h('div', { class: 'exf exf-pose' }, poseSvg(pose, STD.GENERAL, { mini: true, ex }));
+    if (pose && st.length) frame = h('div', { class: 'exf exf-pose exf-still', role: 'img', 'aria-label': $t('{name}的示意圖', { name: ex.name }) }, st[stillSel]());
+    else if (pose) frame = h('div', { class: 'exf exf-pose' }, poseSvg(pose, STD.GENERAL, { mini: true, ex }));
     else if (!cur) frame = h('div', { class: 'exf exf-empty' }, ex.follow ? null : B('btn-primary btn-lg', [icon('plus', 20, 2.6), $t('加示範')], openDemoEdit));
     else if (cur.yt) {
       ytp = YtPlayer(cur.yt, { cap: 'YouTube' + (cur.yt.title ? '・' + cur.yt.title : ''), tag: ytSeg(cur.yt), loop: true, label: cur.yt.title || ex.name, fallback: srcs.length ? () => illusImgs(srcs, alt) : null });
@@ -22058,7 +22086,9 @@ function viewExercise(root, id) {
     const strip = items.length > 1 ? h('div', { class: 'exd-strip', role: 'group', 'aria-label': $t('換示範') }, items.map((it, i) => h('button', {
       class: 'exd-tb' + (it.yt ? ' dark' : '') + (i === demoSel ? ' on' : ''), type: 'button', 'aria-pressed': String(i === demoSel),
       'aria-label': it.yt ? $t('YouTube 示範影片') : $t('示意照片 {0}', { 0: i - yt1 + 1 }), onclick: () => { if (i !== demoSel) { demoSel = i; drawDemo(); } } },
-      it.yt ? h('span', { class: 'exd-pl' }, playIcon(12)) : h('img', { src: it.src, alt: '' })))) : h('div');
+      it.yt ? h('span', { class: 'exd-pl' }, playIcon(12)) : h('img', { src: it.src, alt: '' }))))
+      : st.length > 1 ? h('div', { class: 'exd-strip', role: 'group', 'aria-label': $t('換示範') }, st.map((mk, i) => h('button', { class: 'exd-tb still' + (i === stillSel ? ' on' : ''), type: 'button', 'aria-pressed': String(i === stillSel),
+        'aria-label': $t('示意圖 {0}', { 0: i + 1 }), onclick: () => { if (i !== stillSel) { stillSel = i; drawDemo(); } } }, mk()))) : h('div');
     setKids(panes.demo, h('div', { class: 'ex-two' },
       h('div', { class: 'ex-col' }, frame, h('div', { class: 'ex-under' }, strip, (items.length || pose) && !ex.follow ? B('btn-line', pose ? $t('加示範') : $t('改示範'), openDemoEdit) : null)),
       howCard()));
