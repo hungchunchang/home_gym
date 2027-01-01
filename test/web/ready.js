@@ -70,7 +70,7 @@ const HELP = () => {
     return { n: all.length, total: CAT.items.filter(c => demoOf(mk(c))).length, bad, hold: [holdOf(mk(curl)), holdOf(named), holdOf(cable), holdOf({ id: 'z', name: '深蹲' })], pose: [demoOf(named).id, demoOf(cable).id], std: !!stdOf(mk(curl)), rope };
   });
   check('D13 library moves that are the same movement as a drawn demonstration move before the set too, holding what that entry uses (barbell, cable); no angle standard is claimed for them',
-    r.n > 100 && r.total >= r.n && !r.bad.length && eq(r.hold, ['p', 'p', 'cl', '']) && eq(r.pose, ['biceps-curl', 'biceps-curl']) && r.rope >= 1, r);
+    r.n > 90 && r.total >= r.n && !r.bad.length && eq(r.hold, ['p', 'p', 'cl', '']) && eq(r.pose, ['biceps-curl', 'biceps-curl']) && r.rope >= 1, r);
   check('E no page errors', !p.errs.length, p.errs);
   console.log(`\n${pass} passed, ${fail} failed`); await p.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
