@@ -89,6 +89,38 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   check('V7 the finished video plays: 720×1280, about title + 4 s per clip + ending long, one thumbnail per part', st.w === 720 && st.h === 1280 && Math.abs(st.dur - want) < 1.6 && st.size > 20000 && st.shots === 4 && st.imgs === 4, st);
   check('V8 "redo", "save to this device" (and "share" where the browser can share files)', st.btns[0] === '重做' && st.btns[1] === '存到這台裝置' && st.btns.length >= 2, st.btns);
   await p.shot(path.join(OUT, 'done-1280.png'));
+  /* 電腦上沒有系統的分享選單：「分享」從按鈕長出一張小選單（視覺審美員設計的），選一個平台就存檔、開那個平台的網頁 */
+  const sh = await ev(async () => {
+    const m = __t.modal(), b = __t.find('分享', m), saved = [], click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.download) saved.push(this.download); else click.call(this); };
+    const stop = e => { if (e.target.closest && e.target.closest('.sh-item')) e.preventDefault(); }; document.addEventListener('click', stop, true);   // 測試裡不要真的開新分頁
+    const box = () => document.querySelector('#modal-root .sh-menu'), rc = el => el.getBoundingClientRect();
+    b.click(); await __t.frames(3);
+    const its = [...box().querySelectorAll('a.sh-item')], r = rc(box()), br = rc(b), spot = rc(document.querySelector('.sh-spot'));
+    const o = { names: its.map(a => a.textContent).join(), links: its.every(a => /^https:\/\//.test(a.href) && a.target === '_blank' && /noopener/.test(a.rel)), icons: its.every(a => a.querySelector('.sh-dot svg path')),
+      same: Math.abs(r.width - br.width) < 1 && Math.abs(r.right - br.right) < 1, above: r.bottom < br.top && r.top >= 8, lit: Math.abs(spot.left - br.left) < 1 && Math.abs(spot.top - br.top) < 1 && Math.abs(spot.width - br.width) < 1,
+      rows: its.every(a => rc(a).height >= 44 && Math.abs(rc(a).width - rc(its[0]).width) < 1 && a.scrollWidth <= a.clientWidth + 1), fs: its.every(a => parseFloat(getComputedStyle(a).fontSize) >= parseFloat(getComputedStyle(document.documentElement).fontSize)),
+      blue: box().querySelectorAll('.btn-primary').length, words: box().textContent.replace(/分享到|Instagram|Facebook|Threads|YouTube|TikTok|X/g, '') };
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await __t.frames(2); o.esc = !box() && __t.modal() === m && document.activeElement === b;
+    b.click(); await __t.frames(3); document.querySelector('.sh-back').click(); await __t.frames(2); o.out = !box() && __t.modal() === m;
+    b.click(); await __t.frames(3); box().querySelector('.sh-x').click(); await __t.frames(2); o.x = !box();
+    b.click(); await __t.frames(3); [...box().querySelectorAll('a.sh-item')][3].click(); await __t.until(() => [...document.querySelectorAll('#toast-root .toast')].some(t => /YouTube/.test(t.textContent)), 4000);
+    o.saved = saved.slice(); o.gone = !box() && __t.modal() === m; o.toast = [...document.querySelectorAll('#toast-root .toast')].map(t => t.textContent).join('|');
+    HTMLAnchorElement.prototype.click = click; document.removeEventListener('click', stop, true); return o;
+  });
+  check('V8b no share sheet on this computer: "share" opens a small menu that grows out of the button (same width, above it, the button stays lit), six platforms with icons, no other words, no second blue button',
+    sh.names === 'Instagram,Facebook,Threads,YouTube,TikTok,X' && sh.links && sh.icons && sh.same && sh.above && sh.lit && sh.rows && sh.fs && sh.blue === 0 && sh.words === '', sh);
+  check('V8c Esc, a click outside and the x close it (the finished video stays open); picking a platform saves the file and says so', sh.esc && sh.out && sh.x && sh.gone && sh.saved.length === 1 && /^HomeGym-/.test(sh.saved[0]) && /YouTube/.test(sh.toast), sh);
+  await p.size(390, 844);
+  const shp = await ev(async () => {
+    const b = __t.find('分享', __t.modal()); b.click(); await __t.frames(3);
+    const box = document.querySelector('#modal-root .sh-menu'), rc = el => el.getBoundingClientRect(), its = [...box.querySelectorAll('a.sh-item')], r = rc(box);
+    const o = { low: box.classList.contains('low'), in: r.left >= 0 && r.right <= innerWidth + .5 && r.top >= 0 && Math.abs(r.bottom - innerHeight) < 1, cols: rc(its[0]).top === rc(its[2]).top && rc(its[3]).top > rc(its[0]).top && rc(its[3]).left === rc(its[0]).left,
+      eq: its.every(a => Math.abs(rc(a).width - rc(its[0]).width) < 1 && rc(a).height >= 44 && a.scrollWidth <= a.clientWidth + 1) };
+    document.querySelector('.sh-back').click(); await __t.frames(2); o.closed = !document.querySelector('.sh-menu'); return o;
+  });
+  await p.size(1280, 900);
+  check('V8d on a narrow screen the menu is a sheet at the bottom: three equal tiles in a row, nothing off screen', shp.low && shp.in && shp.cols && shp.eq && shp.closed, shp);
   st = await ev(async () => { await __t.click('重做'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row:not(.pic)').length === 2, 5000);
     const r = __t.modal().querySelector('.rl-row:not(.pic)'); return /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent); });
   check('V9 "redo" goes back to the picker with the same choices', st);

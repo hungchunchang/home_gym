@@ -52,6 +52,16 @@ const HELP = () => {
   r = await at(1); check('D10 a hold (plank) shows the person in position; with the camera off and no earlier clip there is only one page and no names', r.fig && r.at === 'demo' && !r.tabs.length, r);
   r = await ev(async () => { const l = __log(); l.cursor = 2; await persist('logs', l); location.hash = '#/plans'; await __t.sleep(200); location.hash = '#/train/' + l.id; await __t.until(() => document.querySelector('#main .big-btn'), 4000); await __t.sleep(300); return { rd: __rd(), box: !!document.querySelector('#main .tr-media .vp-stage'), over: __t.overflow() }; });
   check('D11 an exercise the app does not know, no earlier clip: the usual box, no pages', r.rd === null && r.box && r.over === 0, r);
+  /* 動作庫裡有照片、也畫了會動的示範的動作（帕洛夫推、上斜伏地挺身…）：開始前放會動的人；COMMON 借來的照片只在動作頁 */
+  r = await ev(async () => {
+    const lad = Object.entries(STD.LADDER.moves).filter(([, m]) => m.pose && !m.key), bad = lad.filter(([, m]) => { const ex = { id: 'x', name: catName(CAT.byId.get(m.cat)), cues: [], catalogId: m.cat }, d = demoOf(ex); return !d || d.id !== m.pose || STD.frames(m.pose, STD.GENERAL, 30).length < 2 || poseOf(ex) || !illusSrcs(ex).length; }).map(x => x[0]);
+    const ex = { id: 'rd_near', name: '弓箭步', bodyParts: [], cues: [], createdAt: nowISO() }; S.exercises.set(ex.id, ex); await persist('exercises', ex);
+    const near = nearSrcs(ex).length, thumb = illusSrcs(ex).length, own = nearSrcs({ ...ex, catalogId: 'Barbell_Lunge' }).length, plain = nearSrcs({ id: 'z', name: '深蹲' }).length;
+    location.hash = '#/exercise/rd_near'; await __t.until(() => document.querySelector('#main .exf-photo img'), 4000); const img = document.querySelector('#main .exf-photo img');
+    return { n: lad.length, bad, near, thumb, own, plain, img: img ? decodeURIComponent(img.getAttribute('src')).includes('Dumbbell_Lunges') : null };
+  });
+  check('D12 the 8 library moves with a drawn demonstration move before the set and keep their photos; a common move without photos borrows the closest library photos on its own page only',
+    r.n === 8 && !r.bad.length && r.near === 2 && r.thumb === 0 && r.own === 0 && r.plain === 0 && r.img === true, r);
   check('E no page errors', !p.errs.length, p.errs);
   console.log(`\n${pass} passed, ${fail} failed`); await p.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

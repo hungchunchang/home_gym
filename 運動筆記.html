@@ -2527,6 +2527,33 @@ body.in-game { overflow: hidden; }
   .gm[data-game] .gm-chip { left: .8rem; top: .8rem; transform: none; max-width: 9.4rem; white-space: normal; text-align: center; border-radius: 1.2rem; }
 }
 @media (max-width: 380px) { .gm-two { grid-template-columns: 1fr; } }
+.gm-two.one { grid-template-columns: 1fr; }
+/* 餵寵物的小遊戲：上面是鏡頭（或「做了一下」那一顆），下面一條是房間的地板，寵物和碗在那裡；每做一下掉一顆飼料 */
+.gm[data-game="feed"] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.gm-scene { grid-area: 2 / 1; position: relative; height: clamp(7rem, 21vh, 10.5rem); display: flex; align-items: flex-end; justify-content: center; gap: clamp(1.2rem, 7vw, 3.5rem); padding-bottom: clamp(.7rem, 2.4vh, 1.3rem); background: linear-gradient(to top, #d98f56 44%, #f9d9a8 44%); overflow: hidden; }
+.gm-scene .feed-pet { width: auto; height: clamp(4.4rem, 13vh, 6.6rem); aspect-ratio: 48 / 46; transform-origin: 50% 100%; }
+.gm-scene .feed-bowl { width: clamp(6rem, 26vw, 8.5rem); height: auto; aspect-ratio: 64 / 34; flex: none; }
+.gm-scene .feed-pet.hop { animation: feed-hop .32s ease-out; }
+.feed-drop { position: absolute; top: 0; width: .8rem; height: .8rem; border-radius: 50%; background: #7a4324; animation: feed-drop .45s cubic-bezier(.5, 0, 1, .6) both; }
+@keyframes feed-hop { 40% { transform: translateY(-14%) scale(1.04, .97); } }
+@keyframes feed-drop { from { transform: translateY(-1rem); } to { transform: translateY(var(--fall, 5rem)); } }
+@media (prefers-reduced-motion: reduce) { .gm-scene .feed-pet.hop { animation: none; } .feed-drop { display: none; } }
+.gm-big small { font-size: .34em; font-weight: 700; opacity: .85; margin-left: .15em; }
+.gm[data-game="feed"] .gm-t { visibility: hidden; }
+.gm[data-game="feed"].motion .gm-big.race, .gm[data-game="feed"].motion .gm-ring { right: 50%; bottom: auto; top: clamp(5rem, 16%, 8rem); transform: translateX(50%); }
+.gm-tap { position: absolute; left: 50%; bottom: clamp(1.2rem, 6vh, 3rem); transform: translateX(-50%); width: min(calc(100% - 2.4rem), 24rem); }
+.feed-end { align-items: center; text-align: center; }
+.feed-end .pet-bar > i { width: 2.2rem; height: .7rem; }
+.feed-end .gm-two { align-self: stretch; }
+.feed-end .gm-ok { text-align: left; }
+.feed-end .gm-warn { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; justify-content: center; color: var(--warn-ink, #8a4b0c); font-weight: 700; }
+.feed-ask { display: grid; gap: .7rem; }
+.feed-ask h3 { font-size: 1.05rem; }
+@media (max-height: 520px) and (orientation: landscape) {   /* 手機橫放：下面那一條矮一點；自己數的時候數字在左、「做了一下」在右 */
+  .gm-scene { height: 5rem; padding-bottom: .4rem; } .gm-scene .feed-pet { height: 3.6rem; } .gm-scene .feed-bowl { width: 4.6rem; }
+  .gm[data-game="feed"].motion .gm-big.race, .gm[data-game="feed"].motion .gm-ring { right: auto; left: 27%; top: 54%; bottom: auto; transform: translate(-50%, -50%); width: min(11rem, 52vh); height: auto; aspect-ratio: 1; font-size: min(4.5rem, 22vh); }
+  .gm-tap { left: auto; right: 1.2rem; bottom: 46%; transform: translateY(50%); width: min(44%, 22rem); }
+}
 /* 教室、家人：一個教室一段；卡片上半部可以點（看那個人的紀錄），教練的卡片下面多一顆「指派課表」（家人的卡片是「指派課表」和「移除」） */
 .room { display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
 .page-head + .room { margin-top: 0; }
@@ -3297,6 +3324,35 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 .rl-time b { position: absolute; left: clamp(5.2rem, var(--at, 50%), 100% - 5.2rem); transform: translateX(-50%); color: var(--ink); white-space: nowrap; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
+/* 「分享到」的小選單（shareMenu）：從「分享」按鈕長出來，跟它同寬、右邊切齊；四周變暗的顏色是 .sh-spot 的外圈畫的，所以按鈕那一塊是亮的 */
+.sh-back { position: fixed; inset: 0; z-index: 55; overflow: hidden; }
+.sh-spot { position: absolute; border-radius: .85rem; box-shadow: 0 0 0 200vmax rgba(51,36,28,.34); pointer-events: none; }
+.sh-back.low { background: rgba(51,36,28,.34); } .sh-back.low .sh-spot { display: none; }
+.sh-menu { position: fixed; z-index: 56; padding: 6px 8px 14px; background: var(--page); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 12px 32px rgba(51,36,28,.24); }
+.sh-menu::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -9px; width: 16px; height: 16px; margin-left: -8px; background: var(--page);
+  border: solid var(--line); border-width: 0 1px 1px 0; border-bottom-right-radius: 4px; transform: rotate(45deg); }
+.sh-menu.dn::after { bottom: auto; top: -9px; transform: rotate(225deg); }
+.sh-menu.free { overflow-y: auto; } .sh-menu.free::after, .sh-menu.low::after { display: none; }
+.sh-head { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 6px 0 10px; margin-bottom: 4px; }
+.sh-head h2 { font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.sh-x { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; margin-right: -4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }   /* 看得到的圓是 36，可以按的是 44 */
+.sh-x span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }   /* 平常沒有圓底（有的話像第七個平台），指到才有 */
+.sh-x:hover span, .sh-x:focus-visible span { background: #fbe6c6; }
+.sh-x svg { display: block; width: 14px; height: 14px; }
+.sh-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+a.sh-item { display: flex; align-items: center; gap: 12px; min-width: 0; height: 48px; padding: 0 10px; border-radius: 12px; color: var(--ink); font-size: 1.05rem; font-weight: 700; line-height: 1.25;
+  text-decoration: none; white-space: nowrap; cursor: pointer; }
+.sh-dot { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fbe6c6; color: var(--ink); }
+.sh-dot svg { display: block; width: 24px; height: 24px; fill: currentColor; } .sh-dot svg.sm { width: 21px; height: 21px; }   /* X 的圖是滿版的，縮一點看起來才一樣重 */
+a.sh-item:hover, a.sh-item:focus-visible { background: #fbe6c6; }
+a.sh-item:hover .sh-dot, a.sh-item:focus-visible .sh-dot { background: var(--sel); color: var(--sel-ink); }
+a.sh-item:focus-visible, .sh-x:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; }
+/* 手機（幾乎不會出現：手機有系統的分享選單）：貼著底、滿寬，三格一排，圖在上字在下 */
+.sh-menu.low { left: 0; right: 0; bottom: 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 1.4rem 1.4rem 0 0; box-shadow: 0 -8px 28px rgba(51,36,28,.2); max-height: calc(100vh - 2rem); overflow-y: auto; }
+.sh-menu.low .sh-head { padding: 0 4px 0 8px; }
+.sh-menu.low .sh-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.sh-menu.low a.sh-item { flex-direction: column; justify-content: center; gap: 6px; height: 94px; padding: 0; font-size: 1rem; text-align: center; }
+.sh-menu.low .sh-dot { width: 48px; height: 48px; } .sh-menu.low .sh-dot svg { width: 26px; height: 26px; } .sh-menu.low .sh-dot svg.sm { width: 23px; height: 23px; }
 .modal-foot.rl-foot4 { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); justify-content: end; }
 .modal-foot.rl-foot1 { display: grid; grid-template-columns: minmax(0, 13rem); justify-content: end; }
 .modal-foot.rl-keep { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 14rem)); justify-content: end; }
@@ -3585,7 +3641,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 .pet-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; } .pet-row.on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); }
 .pet-pic.mid { width: 4rem; height: 3.85rem; }
 .pet-row .pet-name { max-width: 11rem; min-height: 2.3rem; padding-top: .2rem; padding-bottom: .2rem; }
-.pet-meta { display: flex; align-items: center; gap: .6rem; margin-top: .3rem; color: var(--ink-2); font-size: .9rem; }
+.pet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; margin-top: .3rem; color: var(--ink-2); font-size: .9rem; }   /* 種類名稱長的（英文 Formosan dog）：吃飽那幾格換到下一行，不要鑽到按鈕下面 */
 .pet-bar { display: inline-flex; gap: 3px; } .pet-bar > i { width: .9rem; height: .5rem; border-radius: 3px; background: #ecdcc2; } .pet-bar > i.on { background: #e0a63f; }
 .pet-acts { display: grid; gap: .35rem; justify-items: stretch; text-align: center; } .pet-acts > .badge { justify-content: center; min-height: 2.2rem; }
 .shop-pic { width: 3.2rem; height: 2.8rem; }
@@ -3719,7 +3775,7 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 {"n":["頸後借力推","頸後爆發推"],"cat":"Push_Press_-_Behind_the_Neck"},
 {"n":["髖外展"],"cat":"Thigh_Abductor"},
 {"n":["肩外展"],"cat":"Side_Lateral_Raise"},
-{"n":["弓步蹲","Lunge","ランジ"],"zh":["雙腳與髖同寬站好，上半身挺直，一腳往前跨一大步。","兩邊膝蓋一起彎，往下到前腳大腿接近水平，前腳膝蓋對準腳尖。","前腳踩地把身體推回原位，換邊或做完同一邊的次數。"],"en":["Stand with feet hip-width apart, torso upright, and take a long step forward with one leg.","Bend both knees and lower until the front thigh is close to level, front knee in line with the toes.","Push through the front foot to return to the start, then switch sides or finish the reps on one side."],"ja":["足を腰幅に開いて立ち、上体を起こしたまま片足を大きく前に踏み出します。","両膝を曲げ、前の太ももが床とほぼ平行になるまで下ろします。前膝はつま先と同じ向きに。","前足で床を押して元の位置に戻り、左右を替えるか同じ側を続けます。"]},
+{"n":["弓步蹲","Lunge","ランジ","弓箭步","弓步","lunges","フロントランジ"],"zh":["雙腳與髖同寬站好，上半身挺直，一腳往前跨一大步。","兩邊膝蓋一起彎，往下到前腳大腿接近水平，前腳膝蓋對準腳尖。","前腳踩地把身體推回原位，換邊或做完同一邊的次數。","上身挺直，腳步跨大一點臀部用得多，跨小一點膝蓋彎得多。"],"en":["Stand with feet hip-width apart, torso upright, and take a long step forward with one leg.","Bend both knees and lower until the front thigh is close to level, front knee in line with the toes.","Push through the front foot to return to the start, then switch sides or finish the reps on one side.","Keep your torso upright; a longer step works the hips more, a shorter step bends the knee more."],"ja":["足を腰幅に開いて立ち、上体を起こしたまま片足を大きく前に踏み出します。","両膝を曲げ、前の太ももが床とほぼ平行になるまで下ろします。前膝はつま先と同じ向きに。","前足で床を押して元の位置に戻り、左右を替えるか同じ側を続けます。","上体を起こしたまま行います。歩幅が広いとお尻を、狭いと膝をより使います。"]},
 {"n":["史密斯硬舉"],"zh":["史密斯機的槓放在低位，雙腳與髖同寬站在槓的正下方，握住槓。","背打直、核心收緊，臀部往後推再用髖和膝把槓拉到站直。","沿著軌道慢慢放回，臀部往後、背保持平直。"],"en":["Set the Smith bar low, stand with feet hip-width apart under the bar and take your grip.","Keep the back flat and the core tight, then stand up by extending hips and knees.","Lower along the track under control, pushing the hips back with a flat back."],"ja":["スミスマシンのバーを低い位置にセットし、バーの真下に腰幅で立って握ります。","背中をまっすぐ、体幹を締め、股関節と膝を伸ばして立ち上がります。","お尻を後ろに引きながら、背中をまっすぐ保ってレールに沿ってゆっくり下ろします。"]},
 {"n":["坐姿划船"],"zh":["坐穩，背打直、身體微微前傾，雙手握住把手、彈力帶或重物。","肩膀放低，手肘貼著身體往後拉，把手拉向肚臍，夾緊肩胛骨。","停一下，再慢慢放回到手臂伸直，身體不要跟著晃。"],"en":["Sit tall with a flat back and a slight forward lean, holding the handle, band or weight.","Keep the shoulders down and pull the elbows back close to the body toward the navel, squeezing the shoulder blades.","Pause, then return slowly until the arms are straight without rocking the torso."],"ja":["背すじを伸ばして座り、少し前傾してハンドル・バンド・おもりを握ります。","肩を下げ、ひじを体に沿わせておへそに向かって引き、肩甲骨を寄せます。","一瞬止めてから、上体を揺らさずに腕が伸びるまでゆっくり戻します。"]},
 {"n":["抓舉式划船"],"zh":["用比肩寬很多的抓舉握距握住槓鈴，膝蓋微彎，上半身前傾，背打直。","手肘往外往上帶，把槓鈴拉向下胸或上腹，夾緊肩胛骨。","慢慢放回到手臂伸直，前傾角度不變。"],"en":["Take a wide snatch grip on the bar, bend the knees slightly and hinge forward with a flat back.","Drive the elbows up and out, pulling the bar to the lower chest or upper abdomen and squeezing the shoulder blades.","Lower until the arms are straight, keeping the same torso angle."],"ja":["肩幅よりかなり広いスナッチグリップでバーを握り、膝を軽く曲げ、背中をまっすぐにして前傾します。","ひじを外・上に引き上げ、バーを胸の下からみぞおちに引き寄せ、肩甲骨を寄せます。","前傾の角度を変えずに、腕が伸びるまでゆっくり下ろします。"]},
@@ -3771,7 +3827,21 @@ button.rcal-d { background: linear-gradient(#e0a63f, #e0a63f) 50% 0 / 2px 24% no
 {"n":["站姿划船","站姿滑輪划船","站姿繩索划船","站姿彈力帶划船","standing row","standing cable row","standing band row","スタンディングロー","スタンディングケーブルロー"],"zh":["面對滑輪或彈力帶站好，雙腳與髖同寬，膝蓋微彎，雙手往前握住握把。","上身不動，手肘往後拉，把握把拉到肚子前面。","慢慢把手往前伸直，回到起始姿勢。"],"en":["Stand facing the cable or band with feet hip-width apart and knees slightly bent, holding the handles in front of you.","Keep your torso still and pull your elbows back until the handles reach your stomach.","Slowly straighten your arms to return to the start."],"ja":["ケーブルかバンドに向かって立ちます。足は腰幅、ひざは軽く曲げ、両手を前に伸ばしてハンドルを握ります。","上体を動かさず、ひじを後ろに引いてハンドルをおなかの前まで引きます。","ゆっくり腕を伸ばして元の姿勢に戻ります。"]},
 {"n":["雙膝跪姿帕洛夫推","跪姿帕洛夫推","tall kneeling pallof press","kneeling pallof press","パロフプレス（両ひざ立ち）","両ひざ立ちパロフプレス"],"zh":["身體側面對著滑輪或彈力帶，雙膝跪在墊子上，上身挺直，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Kneel on both knees on a mat, side-on to the cable or band, torso upright, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、マットに両ひざをつきます。上体を起こし、ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]},
 {"n":["單膝跪姿帕洛夫推","半跪姿帕洛夫推","half kneeling pallof press","パロフプレス（片ひざ立ち）","片ひざ立ちパロフプレス"],"zh":["身體側面對著滑輪或彈力帶，單膝跪在墊子上，另一隻腳踩在前面，上身挺直，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Kneel on one knee on a mat, side-on to the cable or band, with the other foot in front and torso upright, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、マットに片ひざをつき、もう一方の足を前に出します。上体を起こし、ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]},
-{"n":["前後腳站帕洛夫推","前後腳帕洛夫推","tandem stance pallof press","split stance pallof press","パロフプレス（足を前後）","足前後パロフプレス"],"zh":["身體側面對著滑輪或彈力帶，前腳腳跟接著後腳腳尖站好，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Stand side-on to the cable or band with one foot directly in front of the other, heel to toe, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、前の足のかかとを後ろの足のつま先につけて立ちます。ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]}
+{"n":["前後腳站帕洛夫推","前後腳帕洛夫推","tandem stance pallof press","split stance pallof press","パロフプレス（足を前後）","足前後パロフプレス"],"zh":["身體側面對著滑輪或彈力帶，前腳腳跟接著後腳腳尖站好，雙手把握把拿在胸口。","雙手往前推直，身體不要被拉過去轉向。","慢慢把手收回胸口。做完換邊。"],"en":["Stand side-on to the cable or band with one foot directly in front of the other, heel to toe, holding the handle at your chest.","Press your hands straight out without letting the cable turn your body.","Slowly bring your hands back to your chest. Then switch sides."],"ja":["ケーブルかバンドに体の横を向け、前の足のかかとを後ろの足のつま先につけて立ちます。ハンドルを胸の前で持ちます。","体が引っぱられて回らないようにしながら、両手をまっすぐ前に押し出します。","ゆっくり胸の前に戻します。終わったら反対側も行います。"]},
+{"n":["靠牆坐","靠牆蹲","靠牆深蹲","靠牆半蹲","wall sit","ウォールシット","空気椅子"],"zh":["背貼著牆站好，雙腳往前踏出大約兩個腳掌長，與肩同寬。","背沿著牆往下滑，到膝蓋彎成你要的角度，小腿垂直地面。","背和後腦貼著牆，腳跟踩穩，正常呼吸，撐到時間到。","雙手撐著牆，慢慢站起來。"],"en":["Stand with your back against a wall and step your feet about two foot-lengths forward, shoulder-width apart.","Slide down the wall until your knees reach the angle you want, shins vertical.","Keep your back and head on the wall, heels planted, and breathe normally for the set time.","Press your hands into the wall and stand up slowly."],"ja":["壁に背中をつけて立ち、足を足2つ分ほど前に出して肩幅に開きます。","壁に沿って背中を滑らせ、膝が目標の角度になるまで下ろします。すねは床と垂直に。","背中と頭を壁につけ、かかとで床を踏み、普通に呼吸しながら時間まで保ちます。","手で壁を押し、ゆっくり立ち上がります。"]},
+{"n":["保加利亞分腿蹲","後腳抬高分腿蹲","bulgarian split squat","ブルガリアンスクワット","ブルガリアンスプリットスクワット"],"zh":["背對一張大約膝蓋高的椅子站好，往前跨一步，把後腳的腳背放在椅子上。","上身挺直，前腳膝蓋對著腳尖，慢慢往下蹲到前腳大腿接近水平。","前腳整個腳掌踩地，把身體推回起始位置。","做完一邊的次數再換邊。"],"en":["Stand facing away from a chair about knee height, step forward and rest the top of your back foot on it.","Keep your torso upright and front knee in line with the toes, and lower until the front thigh is close to level.","Push through the whole front foot to return to the start.","Finish the reps on one side, then switch."],"ja":["膝くらいの高さの椅子に背を向けて立ち、一歩前に出て後ろ足の甲を椅子にのせます。","上体を起こし、前膝をつま先と同じ向きにして、前の太ももが床とほぼ平行になるまでゆっくり下ろします。","前足の足裏全体で床を押して元の位置に戻ります。","片側の回数を終えてから左右を替えます。"]},
+{"n":["登階","踏階","上階梯","step up","ステップアップ"],"zh":["面對台階站好，一隻腳整個腳掌踩在台階上。","上面那隻腳用力，把身體帶上去，站直，另一隻腳輕輕點在台階上。","同一隻腳留在台階上，另一隻腳慢慢踩回地面。","做完一邊的次數再換邊；站不穩可以扶著牆或扶手。"],"en":["Stand facing a step and place one whole foot on it.","Drive through that foot to lift your body, stand tall and lightly touch the other foot on the step.","Keep the same foot on the step and lower the other foot slowly back to the floor.","Finish the reps on one side, then switch; hold a wall or rail if you feel unsteady."],"ja":["台の前に立ち、片足の足裏全体を台にのせます。","のせた足で踏み込んで体を持ち上げ、まっすぐ立って反対の足を軽く台につけます。","同じ足を台に残したまま、反対の足をゆっくり床に下ろします。","片側の回数を終えてから左右を替えます。不安定なら壁や手すりにつかまります。"]},
+{"n":["跪姿伏地挺身","跪膝伏地挺身","膝蓋著地伏地挺身","knee push up","kneeling push up","膝つき腕立て伏せ","ニープッシュアップ"],"zh":["雙膝跪地，雙手撐在肩膀下方、比肩膀略寬，身體往前移到肩膀、臀部、膝蓋成一直線。","肚子收緊，彎手肘讓胸口慢慢靠近地面，手肘彎到大約 90 度。","手掌推地把身體撐回來，手肘伸直。","整個過程臀部不要翹起來，也不要塌下去。"],"en":["Kneel and place your hands under your shoulders, slightly wider than them, then shift forward until shoulders, hips and knees form a straight line.","Brace your stomach and bend your elbows to lower your chest toward the floor, to about 90 degrees at the elbow.","Push the floor away until your elbows are straight.","Do not let your hips pike up or sag at any point."],"ja":["両膝を床につき、手を肩の下、肩幅より少し広めに置いて、肩・腰・膝が一直線になるまで体を前に移します。","お腹に力を入れ、肘を曲げて胸をゆっくり床に近づけます。肘は約90度まで。","手のひらで床を押し、肘が伸びるまで体を押し上げます。","動作中、お尻を突き出したり腰を落としたりしません。"]},
+{"n":["扶牆伏地挺身","牆壁伏地挺身","牆上伏地挺身","推牆","wall push up","壁腕立て伏せ","ウォールプッシュアップ"],"zh":["面對牆壁站，離牆大約一個手臂長，雙手撐在牆上與肩同高、比肩膀略寬。","身體從頭到腳跟保持一直線，彎手肘讓胸口慢慢靠近牆壁。","手掌推牆，把身體推回手肘伸直。","覺得太輕就站遠一點，太重就站近一點。"],"en":["Stand facing a wall about an arm's length away and place your hands on it at shoulder height, slightly wider than your shoulders.","Keep a straight line from head to heels and bend your elbows to bring your chest slowly toward the wall.","Push the wall away until your elbows are straight.","Step farther back to make it harder, closer to make it easier."],"ja":["壁に向かって腕一本分ほど離れて立ち、肩の高さで肩幅より少し広めに手をつきます。","頭からかかとまで一直線を保ち、肘を曲げて胸をゆっくり壁に近づけます。","手のひらで壁を押し、肘が伸びるまで体を戻します。","軽すぎれば壁から離れ、きつければ近づきます。"]},
+{"n":["側棒式","側平板","側平板支撐","side plank","サイドプランク"],"zh":["側躺，手肘撐在肩膀正下方，兩腳上下疊好。","把臀部抬離地面，讓肩膀、臀部、腳踝成一直線。","肚子收緊，臀部不要往下掉也不要往後坐，正常呼吸，撐到時間到。","慢慢放下，換邊。"],"en":["Lie on your side with your elbow directly under your shoulder and your feet stacked.","Lift your hips off the floor so that shoulder, hip and ankle form a straight line.","Brace your stomach, do not let the hips drop or drift back, and breathe normally for the set time.","Lower slowly and switch sides."],"ja":["横向きに寝て、肘を肩の真下につき、両足を重ねます。","腰を床から持ち上げ、肩・腰・足首を一直線にします。","お腹に力を入れ、腰が落ちたり後ろに引けたりしないようにして、普通に呼吸しながら時間まで保ちます。","ゆっくり下ろし、左右を替えます。"]},
+{"n":["鳥狗式","鳥狗","bird dog","バードドッグ"],"zh":["四足跪姿，手在肩膀正下方，膝蓋在臀部正下方，背保持平的。","肚子收緊，一隻手往前伸、對側的腿往後伸，抬到跟身體差不多高。","停一下，骨盆不要轉、腰不要往下塌。","慢慢收回來，換另一邊的手和腳。"],"en":["Start on hands and knees, hands under shoulders and knees under hips, back flat.","Brace your stomach and reach one arm forward and the opposite leg back until they are about level with your body.","Pause briefly without rotating your pelvis or letting your lower back sag.","Return slowly and repeat with the other arm and leg."],"ja":["四つんばいになり、手を肩の真下、膝を腰の真下に置いて背中を平らにします。","お腹に力を入れ、片手を前に、反対側の脚を後ろに、体と同じくらいの高さまで伸ばします。","少し止めます。骨盤を回さず、腰を反らせません。","ゆっくり戻し、反対の手と脚で繰り返します。"]},
+{"n":["直腿抬高","仰臥直腿抬高","straight leg raise","ストレートレッグレイズ"],"zh":["仰躺，一腳彎起來踩地，另一腳伸直，雙手放在身體兩側。","伸直的那隻腳膝蓋打直、腳尖朝上，慢慢抬到跟另一邊大腿差不多高。","停一下，再慢慢放回地面，下背不要拱起來。","做完一邊的次數再換邊。"],"en":["Lie on your back with one knee bent and that foot on the floor, the other leg straight, arms by your sides.","Keep the straight leg's knee locked and toes pointing up, and raise it slowly to about the height of the other thigh.","Pause, then lower slowly to the floor without arching your lower back.","Finish the reps on one side, then switch."],"ja":["仰向けに寝て片膝を立て、反対の脚は伸ばし、両手は体の横に置きます。","伸ばした脚の膝を伸ばしたまま、つま先を上に向けて、反対の太ももと同じくらいの高さまでゆっくり上げます。","少し止めてからゆっくり床に戻します。腰を反らせません。","片側の回数を終えてから左右を替えます。"]},
+{"n":["蚌殼式","蚌式","clamshell","クラムシェル"],"zh":["側躺，兩腳疊好，髖和膝蓋都彎起來，頭枕在下面那隻手上。","腳跟互相貼著，上面的膝蓋像蚌殼一樣慢慢往上打開。","骨盆不要往後倒，開到骨盆快要跟著動就停。","慢慢合起來，做完一邊的次數再換邊。"],"en":["Lie on your side with feet stacked, hips and knees bent, head resting on your lower arm.","Keep your heels together and slowly open the top knee upward like a clamshell.","Do not let your pelvis roll back; stop just before it starts to move.","Close slowly, finish the reps on one side, then switch."],"ja":["横向きに寝て両足を重ね、股関節と膝を曲げ、頭を下の腕にのせます。","かかと同士をつけたまま、上の膝を貝のようにゆっくり開きます。","骨盤を後ろに倒さず、骨盤が動きそうになる手前で止めます。","ゆっくり閉じ、片側の回数を終えてから左右を替えます。"]},
+{"n":["單腳站","單腳站立","單足站立","金雞獨立","single leg stand","one leg stand","single leg balance","片足立ち"],"zh":["站在椅子或桌子旁邊，需要時隨時可以扶。","眼睛看前面一個點，一隻腳慢慢抬離地面，另一隻腳站穩。","身體站直，抬起來的腳不要靠在站著的那隻腳上，撐到時間到或快站不住。","腳放下，換邊。"],"en":["Stand next to a chair or table you can hold whenever you need to.","Look at a point in front of you and slowly lift one foot off the floor while the other stays planted.","Stand tall without resting the lifted foot on the standing leg, until the time is up or you start to lose balance.","Put the foot down and switch sides."],"ja":["いつでもつかまれるように、椅子や机の横に立ちます。","前の一点を見て、片足をゆっくり床から上げ、反対の足でしっかり立ちます。","体をまっすぐにし、上げた足を軸足にもたせかけずに、時間まで、またはふらつく手前まで保ちます。","足を下ろし、左右を替えます。"]},
+{"n":["腳跟接腳尖走","腳跟對腳尖走","一字步","tandem walk","heel to toe walk","継ぎ足歩行","タンデム歩行"],"zh":["沿著牆邊或桌邊站好，需要時可以扶。","眼睛看前面，一隻腳往前踩，腳跟剛好接在另一隻腳的腳尖前面。","換另一隻腳，一樣腳跟接腳尖，像走在一條直線上。","走完要走的步數，轉身再走回來。"],"en":["Stand beside a wall or table you can hold if needed.","Look ahead and step forward so that the heel lands just in front of the toes of the other foot.","Step with the other foot the same way, heel to toe, as if walking along a line.","Walk the planned number of steps, turn around and walk back."],"ja":["必要ならつかまれるように、壁や机に沿って立ちます。","前を見て一歩踏み出し、かかとを反対の足のつま先のすぐ前に置きます。","反対の足も同じようにかかととつま先をつけ、一本の線の上を歩くように進みます。","決めた歩数を歩いたら、向きを変えて戻ります。"]},
+{"n":["原地踏步","原地抬膝踏步","march in place","marching in place","その場足踏み","足踏み"],"zh":["站直，雙腳與髖同寬，需要時扶著牆或椅背。","一隻腳的膝蓋往上抬到大腿一半高，對側的手自然往前擺。","腳輕輕放下，換另一隻腳抬起來。","照自己的速度左右輪流，上身保持直的。"],"en":["Stand tall with feet hip-width apart, holding a wall or chair back if needed.","Lift one knee until the thigh is about halfway to level and let the opposite arm swing forward.","Set the foot down gently and lift the other knee.","Alternate sides at your own pace and keep your torso upright."],"ja":["足を腰幅に開いてまっすぐ立ち、必要なら壁や椅子の背につかまります。","片膝を太ももが半分ほど上がる高さまで上げ、反対の腕を自然に前に振ります。","足を静かに下ろし、反対の膝を上げます。","自分のペースで左右交互に行い、上体はまっすぐ保ちます。"]},
+{"n":["開合跳","jumping jack","jumping jacks","ジャンピングジャック"],"zh":["雙腳併攏站直，雙手放在身體兩側。","輕輕跳起來，雙腳往兩邊打開，同時雙手從兩側舉到頭上。","再跳一下，雙腳併回來，雙手放回身體兩側。","用前腳掌輕輕落地，膝蓋微彎，照固定的節奏連續做。"],"en":["Stand tall with feet together and arms by your sides.","Jump lightly, spreading your feet apart while raising your arms out to the sides and overhead.","Jump again to bring your feet together and your arms back down.","Land softly on the balls of your feet with knees slightly bent and keep a steady rhythm."],"ja":["両足をそろえてまっすぐ立ち、両手は体の横に置きます。","軽く跳び、両足を左右に開くと同時に、両手を横から頭の上に上げます。","もう一度跳んで両足をそろえ、両手を体の横に戻します。","膝を軽く曲げてつま先側で静かに着地し、一定のリズムで続けます。"]},
+{"n":["波比跳","立臥撐跳","burpee","burpees","バーピー","バーピージャンプ"],"zh":["站直，雙腳與肩同寬。","蹲下去，雙手撐在腳前面的地上。","雙腳往後跳成棒式，肩膀、臀部、腳踝成一直線。","雙腳跳回雙手後面，站起來往上跳，雙手舉過頭，落地後接下一下。"],"en":["Stand tall with feet shoulder-width apart.","Squat down and place your hands on the floor in front of your feet.","Jump your feet back into a plank, with shoulders, hips and ankles in a straight line.","Jump your feet back behind your hands, stand up and jump with arms overhead, then go straight into the next rep."],"ja":["足を肩幅に開いてまっすぐ立ちます。","しゃがんで、足の前の床に両手をつきます。","両足を後ろに跳ばしてプランクの姿勢になり、肩・腰・足首を一直線にします。","両足を手の後ろに跳んで戻し、立ち上がって両手を頭上に上げて跳び、着地したら次の1回に入ります。"]}
 ]</script>
 <script>
 'use strict';
@@ -4537,13 +4607,15 @@ en: {
 "已留在 {date} 的紀錄": "Kept in your records for {date}",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "Not kept in your records. Press “Save to this device” first. {why}",
 "沒辦法分享：": "Couldn't share: ",
+"影片已存到這台裝置，請在 {name} 選它上傳": "Video saved to this device. Pick it in {name} to upload",
+"分享到": "Share to",
 "有 {n} 段影片超過 95 MB，傳不上雲端": "{n} videos are over 95 MB and can't be uploaded",
 "做成當日影片": "Make a day video",
 "做好的影片在這台裝置上放不出來，請按「重做」": "The finished video won't play on this device. Press “Redo”",
 "沒有傳出去：{why}": "Not sent: {why}",
+"分享": "Share",
 "重做": "Redo",
 "存到這台裝置": "Save to this device",
-"分享": "Share",
 "還沒有名稱的動作": "Exercise without a name",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "Can't write to the video folder; this clip is kept in the browser for now",
 "要把這段設為「主要影片」嗎？": "Make this the main video?",
@@ -4706,6 +4778,7 @@ en: {
 "跳": "Jump",
 "60 秒挑戰": "60-second Challenge",
 "超慢跑": "Super-slow jog",
+"餵寵物": "Feed your pet",
 "鏡頭": "Camera",
 "手機感應": "Phone sensor",
 "弓箭步": "Lunge",
@@ -4718,6 +4791,7 @@ en: {
 "{n} 分鐘": "{n} min",
 "最多 {n} 步": "Most {n} steps",
 "目標 {n} 步／分": "Target {n} steps/min",
+"餵{name}": "Feed {name}",
 "{n} 步": "{n} steps",
 "{n} 下": "{n} reps",
 "步頻 {n}": "Cadence {n}",
@@ -4737,7 +4811,17 @@ en: {
 "看到了": "Got you",
 "手機感應沒有打開": "The phone's motion sensor isn't on",
 "相機沒有打開": "Camera is off",
+"自己數": "Count myself",
 "換一個遊戲": "Another game",
+"做了一下": "Did one",
+"{name}吃飽了": "{name} is full",
+"還差 {n} 下": "{n} more to go",
+"吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
+"{name}還沒吃到，沒有存成功": "{name} hasn't been fed: couldn't save",
+"{what}，記到今天的紀錄": "{what}, saved to today's log",
+"這幾下沒有記到紀錄": "These reps weren't saved to your log",
+"再做一次": "Do it again",
+"回寵物頁": "Back to pets",
 "打破氣球": "Balloons popped",
 "躲過": "Dodged",
 "沒躲過": "Missed",
@@ -4881,7 +4965,6 @@ en: {
 "{items} 個動作，大約 {se} 分鐘": "{items} exercises, about {se} min",
 "做過了": "Done",
 "今天做完了": "Done for today",
-"再做一次": "Do it again",
 "開始訓練": "Start workout",
 "跟著影片做：{name}": "Follow a video: {name}",
 "做完 {did} 組，共 {sets} 組": "{did} of {sets} sets done",
@@ -5330,13 +5413,15 @@ en: {
 "棕兔": "Brown rabbit",
 "小咪": "Mimi",
 "寵物": "Pet",
+"做哪一個？": "Which one?",
+"怎麼數": "How to count",
+"用鏡頭數": "Count with camera",
+"用飼料（{n} 份）": "Use food ({n} left)",
 "名字存好了：{name}": "Name saved: {name}",
 "寵物的名字": "Pet's name",
 "{n} 美幣・買了 {k} 樣": "{n} Meibi · {k} bought",
 "和{name}一起連續 {n} 天": "{n}-day streak with {name}",
-"吃飽 {n} 格，一共 {of} 格": "Fed {n} of {of}",
-"餵": "Feed",
-"餵{name}": "Feed {name}",
+"餵牠": "Feed",
 "跟著我": "With me",
 "帶牠": "Take along",
 "帶{name}": "Take {name} along",
@@ -5423,7 +5508,6 @@ en: {
 "下一步": "Next",
 "左腳": "Left",
 "右腳": "Right",
-"用鏡頭數": "Count with camera",
 "略過這一項": "Skip",
 "下一項": "Next",
 "左": "L",
@@ -7413,13 +7497,15 @@ ja: {
 "已留在 {date} 的紀錄": "{date}の記録に残しました",
 "沒有留在紀錄裡，請先按「存到這台裝置」。{why}": "記録に残せませんでした。先に「この端末に保存」を押してください。{why}",
 "沒辦法分享：": "共有できませんでした：",
+"影片已存到這台裝置，請在 {name} 選它上傳": "動画をこの端末に保存しました。{name} で選んでアップロードしてください",
+"分享到": "共有先",
 "有 {n} 段影片超過 95 MB，傳不上雲端": "95 MB を超える動画が {n} 本あり、アップロードできません",
 "做成當日影片": "今日の動画を作る",
 "做好的影片在這台裝置上放不出來，請按「重做」": "できた動画をこの端末で再生できません。「作り直す」を押してください",
 "沒有傳出去：{why}": "送信できませんでした：{why}",
+"分享": "共有",
 "重做": "作り直す",
 "存到這台裝置": "この端末に保存",
-"分享": "共有",
 "還沒有名稱的動作": "名前のない動作",
 "沒辦法寫進影片資料夾，這一段先存在瀏覽器裡": "動画フォルダーに書き込めないため、この動画はひとまずブラウザーに保存します",
 "要把這段設為「主要影片」嗎？": "この動画を「メイン動画」にしますか？",
@@ -7582,6 +7668,7 @@ ja: {
 "跳": "ジャンプ",
 "60 秒挑戰": "60 秒チャレンジ",
 "超慢跑": "スーパースロージョギング",
+"餵寵物": "ペットにごはん",
 "鏡頭": "カメラ",
 "手機感應": "スマホのセンサー",
 "弓箭步": "ランジ",
@@ -7594,6 +7681,7 @@ ja: {
 "{n} 分鐘": "{n} 分",
 "最多 {n} 步": "最多 {n} 歩",
 "目標 {n} 步／分": "目標 {n} 歩／分",
+"餵{name}": "{name}にごはんをあげる",
 "{n} 步": "{n} 歩",
 "{n} 下": "{n} 回",
 "步頻 {n}": "ピッチ {n}",
@@ -7613,7 +7701,17 @@ ja: {
 "看到了": "見えました",
 "手機感應沒有打開": "スマホのモーションセンサーがオンになっていません",
 "相機沒有打開": "カメラはオフです",
+"自己數": "自分で数える",
 "換一個遊戲": "ほかのゲーム",
+"做了一下": "1回できた",
+"{name}吃飽了": "{name}はおなかいっぱい",
+"還差 {n} 下": "あと {n} 回",
+"吃飽 {n} 格，一共 {of} 格": "おなか {n}／{of}",
+"{name}還沒吃到，沒有存成功": "{name}はまだ食べていません。保存できませんでした",
+"{what}，記到今天的紀錄": "{what}、今日の記録に保存しました",
+"這幾下沒有記到紀錄": "この回数は記録に保存できませんでした",
+"再做一次": "もう一度やる",
+"回寵物頁": "ペットのページへ",
 "打破氣球": "割った風船",
 "躲過": "よけた",
 "沒躲過": "よけられなかった",
@@ -7757,7 +7855,6 @@ ja: {
 "{items} 個動作，大約 {se} 分鐘": "{items} 種目、約 {se} 分",
 "做過了": "実施済み",
 "今天做完了": "今日は完了",
-"再做一次": "もう一度やる",
 "開始訓練": "トレーニングを始める",
 "跟著影片做：{name}": "動画に合わせて：{name}",
 "做完 {did} 組，共 {sets} 組": "{sets} セット中 {did} セット完了",
@@ -8206,13 +8303,15 @@ ja: {
 "棕兔": "茶色のうさぎ",
 "小咪": "ミー",
 "寵物": "ペット",
+"做哪一個？": "どれをやる？",
+"怎麼數": "数え方",
+"用鏡頭數": "カメラで数える",
+"用飼料（{n} 份）": "フードを使う（残り {n}）",
 "名字存好了：{name}": "名前を保存しました：{name}",
 "寵物的名字": "ペットの名前",
 "{n} 美幣・買了 {k} 樣": "{n} 美コイン・{k} 点購入",
 "和{name}一起連續 {n} 天": "{name}さんと {n} 日連続",
-"吃飽 {n} 格，一共 {of} 格": "おなか {n}／{of}",
-"餵": "ごはん",
-"餵{name}": "{name}にごはんをあげる",
+"餵牠": "ごはん",
 "跟著我": "いっしょ",
 "帶牠": "連れていく",
 "帶{name}": "{name}を連れていく",
@@ -8299,7 +8398,6 @@ ja: {
 "下一步": "次へ",
 "左腳": "左足",
 "右腳": "右足",
-"用鏡頭數": "カメラで数える",
 "略過這一項": "飛ばす",
 "下一項": "次へ",
 "左": "左",
@@ -15258,6 +15356,52 @@ function shareFile(blob, base, mime) {
 }
 const reelFile = (blob, date, mime) => shareFile(blob, `HomeGym-${date}`, mime);
 const reelShare = async file => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast($t('沒辦法分享：') + (e.message || e.name), 'err'); } };
+/* 這台裝置沒有分享選單（電腦上的 Chrome）：從「分享」那顆按鈕長出一張小選單，列出平台；選了就把影片存下來、開那個平台的網頁（網頁沒辦法把檔案直接送進別的平台）。
+   樣子是視覺審美員設計、另外三位評審選的（2027-1-1）：跟按鈕同寬、右邊切齊，四周變暗、按鈕留在亮的地方；手機是從底下上來的一片、三格一排。
+   每一列是真的連結（不是 window.open），瀏覽器不會擋；商標是 Simple Icons 的單色圖（CC0），顏色一律深咖啡色 */
+const SHARE_TO = [
+  ['Instagram', 'https://www.instagram.com/', 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077'],
+  ['Facebook', 'https://www.facebook.com/', 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z'],
+  ['Threads', 'https://www.threads.com/', 'M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z'],
+  ['YouTube', 'https://www.youtube.com/upload', 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
+  ['TikTok', 'https://www.tiktok.com/upload', 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z'],
+  ['X', 'https://x.com/compose/post', 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z']];
+function shareMenu(blob, name, by) {
+  const api = { closed: false, dismissable: true };
+  const spot = h('div', { class: 'sh-spot' }), back = h('div', { class: 'sh-back', onclick: () => api.close() }, spot);
+  const rows = SHARE_TO.map(([n, u, d]) => h('a', { class: 'sh-item', href: u, target: '_blank', rel: 'noopener', onclick: () => {
+    downloadBlob(blob, name, true); setTimeout(() => api.close(), 0);
+    const say = () => toast($t('影片已存到這台裝置，請在 {name} 選它上傳', { name: n }), 'ok', 8000);   // 新分頁會蓋住這一頁：等回到這一頁才說
+    setTimeout(() => (document.hidden ? document.addEventListener('visibilitychange', say, { once: true }) : say()), 400);
+  } }, h('span', { class: 'sh-dot' }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: n === 'X' ? 'sm' : null }, s('path', { d }))), h('span', { class: 'sh-name' }, n)));
+  const x = h('button', { class: 'sh-x', type: 'button', 'aria-label': $t('關閉'), onclick: () => api.close() },
+    h('span', null, s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, s('path', { d: 'M2 2 12 12M12 2 2 12', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }))));
+  const box = h('div', { class: 'sh-menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': $t('分享到') }, h('div', { class: 'sh-head' }, h('h2', null, $t('分享到')), x), h('div', { class: 'sh-list' }, rows));
+  const put = () => {   // 每次都量按鈕現在在哪裡（視窗大小會變、底下的視窗會捲）
+    const r = by && by.isConnected ? by.getBoundingClientRect() : null, W = innerWidth, H = innerHeight, low = W <= 560 || !r || !r.width;
+    box.classList.toggle('low', low); back.classList.toggle('low', low);
+    if (low) { box.style.cssText = ''; spot.style.cssText = ''; box.classList.remove('dn', 'free'); return; }
+    Object.assign(spot.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const w = Math.min(Math.max(r.width, 250), W - 16), left = Math.min(Math.max(r.right - w, 8), W - w - 8), gap = 20;
+    Object.assign(box.style, { width: w + 'px', left: left + 'px', maxHeight: H - 16 + 'px' });
+    const hh = box.offsetHeight, up = r.top - gap - hh >= 8, dn = !up && r.bottom + gap + hh <= H - 8;   // 上面放不下放下面；都放不下就貼著上緣、自己捲
+    box.classList.toggle('dn', dn); box.classList.toggle('free', !up && !dn);
+    box.style.top = (up ? r.top - gap - hh : dn ? r.bottom + gap : 8) + 'px';
+    box.style.setProperty('--ax', Math.min(Math.max(r.left + r.width / 2 - left, 24), w - 24) + 'px');
+  };
+  api.el = box;
+  api.close = () => {
+    if (api.closed) return;
+    api.closed = true; back.remove(); box.remove(); removeEventListener('resize', put); removeEventListener('scroll', put, true);
+    const i = modalStack.indexOf(api); if (i >= 0) modalStack.splice(i, 1);
+    document.body.classList.toggle('modal-open', modalStack.length > 0);
+    if (by && by.isConnected) by.focus({ preventScroll: true });
+  };
+  $('#modal-root').append(back, box); modalStack.push(api); document.body.classList.add('modal-open');
+  put(); addEventListener('resize', put); addEventListener('scroll', put, true);
+  setTimeout(() => { if (!api.closed) rows[0].focus({ preventScroll: true }); }, 40);
+  return api;
+}
 /* 留在那一天的當日影片：每一支一張卡片（紀錄頁那一天、練完的畫面），點了重看 */
 const reelBoxes = new Set();
 function reelBox(date) {
@@ -15310,12 +15454,13 @@ function reelDone(date, items, out, info, who = null, kept = null, notes = []) {
     catch (e) { console.error(e); sending = false; sendBtn.disabled = false; sendBtn.textContent = txt; sendNote = say($t('沒有傳出去：{why}', { why: (e && e.message) || String(e) })); }
   };
   const sendBtn = who ? B('btn-primary btn-lg', $t('傳給{name}', { name: stuName }), send) : null;
+  const shareBtn = B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => (canShare ? reelShare(file) : shareMenu(out.blob, name, shareBtn)));
   const m = openModal({ title: reelTitle(who), wide: true, onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000),
     body: h('div', { class: 'rl-done' }, noteEl, h('div', { class: 'rl-frame' }, vid), h('div', { class: 'rl-story' }, marks)),
     actions: [B('btn-line btn-lg', $t('重做'), () => { m.close(); openDayReel(date, items, who, kept); }),
       B('btn-line btn-lg', $t('存到這台裝置'), () => downloadBlob(out.blob, name)),
-      canShare ? B(sendBtn ? 'btn-line btn-lg' : 'btn-primary btn-lg', $t('分享'), () => reelShare(file)) : null, sendBtn] });
-  m.foot.classList.add(sendBtn && canShare ? 'rl-foot4' : sendBtn || canShare ? 'rl-foot3' : 'rl-foot'); eqFit(m.foot);
+      shareBtn, sendBtn] });
+  m.foot.classList.add(sendBtn ? 'rl-foot4' : 'rl-foot3'); eqFit(m.foot);
   if (marks[0]) marks[0].classList.add('on');
 }
 /* 一次訓練的心得影片（kind: 'reflection'）：不屬於哪一個動作（exerciseId 是 null），用 logId 找；在影片資料夾裡放在「心得」 */
@@ -15694,8 +15839,8 @@ function vpFit(video) {
 function takeWin(v, { title, body, base, ask, gone, onClose, main = false, has = true }) {
   const voice = isVoice(v), what = voice ? $t('聲音') : $t('影片'), pack = blob => shareFile(blob, base, v.mime), can = pack(new Blob(['0'], { type: v.mime })).canShare;
   let blob = null, f = null;
-  const save = B((main && !can ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || blob, f.name), { disabled: true });
-  const share = can ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => reelShare(f.file), { disabled: true }) : null;
+  const save = B((main && !can && voice ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('存到這台裝置'), () => downloadBlob(f.file || blob, f.name), { disabled: true });
+  const share = can || (main && !voice) ? B((main ? 'btn-primary' : 'btn-line') + ' btn-lg', $t('分享'), () => (can ? reelShare(f.file) : shareMenu(f.file || blob, f.name, share)), { disabled: true }) : null;
   const del = async () => {
     if (!await confirmDialog({ title: voice ? $t('刪除這段{what}？', { what }) : $t('刪除這段影片？'), message: ask, okText: $t('刪除'), danger: true })) return;
     if (!await vdirNeed([v])) return;
@@ -16708,11 +16853,17 @@ function drawPose(cv, lm, r) {
    運動遊戲：用鏡頭找到的身體點玩（打氣球、躲橫桿、60 秒挑戰、超慢跑；超慢跑也可以用手機的動作感應數步）。身體的點在這台裝置上算，畫面不上傳、不錄影。
    玩完記成一筆其他運動（source 'game'，game：{ id, kind, score, reps, … }），各遊戲的最高分從這些紀錄算
    ===================================================================== */
+/* 餵寵物的小遊戲（使用者 12-31：「餵食寵物可以做成訓練小遊戲」；2027-01-01 選「兩種都留」：做動作可以餵，商店買的飼料也可以餵）。
+   選一個動作做滿下數，每做一下掉一顆飼料，做完那一隻就吃飽（不用飼料），這幾下記成一筆其他運動（source 'game'，game.id 'feed'）。
+   FEED_N：哪個動作做幾下；feedCtx：餵哪一隻、做哪個動作、鏡頭數（cam）還是自己數（self） */
+const FEED_N = { squat: 10, jack: 20, knee: 20 };
+let feedCtx = { pet: null, kind: 'squat', mode: 'cam' };
 const GAMES = [
   { id: 'balloon', name: $t('打氣球'), sec: 120, moves: [$t('手'), $t('深蹲'), $t('開合跳')] },
   { id: 'bar', name: $t('躲橫桿'), sec: 60, moves: [$t('深蹲'), $t('跳')] },
   { id: 'race', name: $t('60 秒挑戰'), sec: 60, kinds: ['squat', 'pushup', 'jack', 'lunge', 'knee'] },
   { id: 'jog', name: $t('超慢跑'), sec: 600, modes: ['cam', 'motion'], mins: [5, 10, 20, 30] },
+  { id: 'feed', name: $t('餵寵物'), sec: 900, feeds: FEED_N },   // 不在遊戲頁，從寵物頁的「餵牠」進來
 ];
 const GAME_MODE = { cam: $t('鏡頭'), motion: $t('手機感應') };
 const JOG_TARGET = 180;   // 超慢跑的步頻：一分鐘 180 步左右，小步、腳前掌著地
@@ -16898,6 +17049,7 @@ function camWidest(track) {
 const bodySeen = lm => !!lm && GAME_BODY.every(i => lm[i] && (lm[i].visibility == null || lm[i].visibility >= 0.5) && lm[i].y > -0.02 && lm[i].y < 1.02);
 const BALLOON_COLORS = ['#ff5a7a', '#3fb6ff', '#ffd23f', '#7CFFB2', '#c38bff'];
 
+const gmPick = (label, list, on, name, set) => h('div', { class: 'gm-sel', role: 'group', 'aria-label': label, style: `--n:${list.length}` }, list.map(k => h('button', { type: 'button', class: 'gm-k' + (k === on ? ' on' : ''), 'aria-pressed': String(k === on), onclick: () => set(k) }, name(k))));
 function viewGame(root) {
   const card = (g, art, extra) => h('div', { class: 'card room-card gm-card-l', 'data-game': g.id }, art,
     h('div', { class: 'rc-top' }, h('h2', null, g.name)),
@@ -16913,7 +17065,7 @@ function viewGame(root) {
     return d;
   };
   const race = GAMES[2], jog = GAMES[3];
-  const pick = (label, list, on, name, set) => h('div', { class: 'gm-sel', role: 'group', 'aria-label': label, style: `--n:${list.length}` }, list.map(k => h('button', { type: 'button', class: 'gm-k' + (k === on ? ' on' : ''), 'aria-pressed': String(k === on), onclick: () => { set(k); refresh(); } }, name(k))));
+  const pick = (label, list, on, name, set) => gmPick(label, list, on, name, k => { set(k); refresh(); });
   const sel = pick($t('動作'), race.kinds, gameRaceKind, k => GAME_KIND[k], k => { gameRaceKind = k; });
   const jogSel = h('div', { class: 'gm-sels' },
     pick($t('怎麼數步'), jog.modes, jogMode(), k => GAME_MODE[k], k => { S.settings.jogMode = k; saveSettings(); }),
@@ -16934,13 +17086,19 @@ function viewGamePlay(root, id, kind) {
   if (g.kinds) { kind = g.kinds.includes(kind) ? kind : 'squat'; gameRaceKind = kind; }
   if (g.modes) kind = g.modes.includes(kind) ? kind : 'cam';
   const jog = id === 'jog', motion = jog && kind === 'motion';   // motion：不開鏡頭，用手機的動作感應數步
+  const feed = id === 'feed', tap = feed && feedCtx.mode === 'self', nocam = motion || tap;   // 餵寵物：做滿 NEED 下就結束；tap：不開鏡頭，自己做一下按一下
+  if (feed) { kind = g.feeds[kind] ? kind : g.feeds[feedCtx.kind] ? feedCtx.kind : 'squat'; feedCtx.kind = kind; }
+  const fpet = feed ? feedPet() : null, NEED = feed ? g.feeds[kind] : 0, HOME = feed ? '#/pets' : '#/game';
+  if (feed && !fpet) { location.hash = HOME; return null; }   // 沒有寵物可以餵
+  if (feed) viewPets(root); else
   viewGame(root);
   const SEC = window.__gameSec || (jog ? jogMin() * 60 : g.sec);
   const video = h('video', { class: 'gm-v', playsinline: '', muted: '', autoplay: '' });
   video.muted = true;
   const cv = h('canvas', { class: 'gm-cv', 'aria-hidden': 'true' });
   const ov = h('div', { class: 'gm-ov' });
-  const el = h('div', { class: 'gm' + (motion ? ' motion' : ''), 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': g.name }, video, cv, ov);
+  const scene = feed ? feedScene(fpet, NEED) : null;
+  const el = h('div', { class: 'gm' + (nocam ? ' motion' : ''), 'data-game': id, role: 'dialog', 'aria-modal': 'true', 'aria-label': feed ? $t('餵{name}', { name: fpet.name }) : g.name }, video, cv, ov, scene && scene.el);
   document.body.append(el);
   document.body.classList.add('in-game');
   let stream = null, token = 0, raf = 0, dead = false, pose = null, poseErr = false, facing = S.settings.camFacing || 'user', flips = false, camErr = false;
@@ -17003,7 +17161,7 @@ function viewGamePlay(root, id, kind) {
   const V = { x: 0, y: 0, w: 0, h: 0 }, F = { x: 0, y: 0, w: 0, h: 0 };
   function layout() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = el.clientWidth; H = el.clientHeight;
+    W = (feed ? ov : el).clientWidth; H = (feed ? ov : el).clientHeight;   // 餵寵物：下面那一條是寵物和碗，鏡頭只占上面那一格
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     vw = video.videoWidth; vh = video.videoHeight;
     if (!vw || !vh) [vw, vh] = lying() ? [4, 3] : PHONE_MIC ? [9, 16] : [16, 9];   // 相機還沒打開：先照等一下會拿到的比例排，框才不會打開以後又跳一下
@@ -17031,8 +17189,11 @@ function viewGamePlay(root, id, kind) {
   function reset() {
     Object.assign(G, { headY: null, state: 'ready', auto: false, score: 0, t0: 0, end: 0, balloons: [], pops: [], bars: [], passed: 0, missed: 0, streak: 0, lastRep: 0, reps: {}, saved: null, best: 0, flash: 0 });
     seenAt = 0; lostAt = 0;   // 再玩一次：重新站好 AUTO_MS 才開始
-    cs = jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
+    cs = feed ? { [kind]: tap ? { reps: 0, push() {} } : gameCounter(kind) } : jog ? { step: motion ? motionSteps() : stepCounter() } : id === 'race' ? { [kind]: gameCounter(kind) } : id === 'bar' ? { squat: repCounter('squat') } : { squat: repCounter('squat'), jack: jackCounter() };
     base = null; nextSpawn = 0; lastReps = 0;
+    Object.assign(G, { fedOk: null, act: null });
+    if (scene) scene.set(0);
+    if (tap) { G.state = 'play'; G.t0 = now(); }   // 自己數：不用站進框裡，直接開始
     paint();
   }
   function start(auto) {   // auto === true：站進框裡自己開始的（不是按的）
@@ -17054,33 +17215,41 @@ function viewGamePlay(root, id, kind) {
   }
   function stop() {
     if (G.state === 'play') finish();
-    else location.hash = '#/game';
+    else location.hash = HOME;
   }
   async function finish() {
     if (G.state !== 'play') return;
     G.state = 'end'; G.end = now();
     if (!jog) for (const k in cs) G.reps[k] = cs[k].reps;
-    if (id === 'race') G.score = cs[kind].reps;
+    if (id === 'race' || feed) G.score = cs[kind].reps;
     if (jog) { G.score = cs.step.reps; beat.stop(); window.removeEventListener('devicemotion', onMotion); if (lock) { lock.release().catch(() => {}); lock = null; } }
     const dur = Math.max(1, Math.round((G.end - G.t0) / 1000));
     if (jog) G.avgCad = Math.round(G.score * 60 / dur);
     G.best = gameBest(id, id === 'race' ? kind : null);
     paint();
-    if (dur < 5) return;   // 才剛開始就結束：不記
+    const full = feed && G.score >= NEED;
+    if (full) { G.fedOk = await petFeedFree(fpet); paint(); }   // 做滿了：這一隻吃飽（不扣飼料）。沒存成功的話結果卡片上寫出來、可以再試
+    if (feed ? !G.score || (!full && dur < 5) : dur < 5) return;   // 才剛開始就結束：不記（餵寵物做滿了就記）
     const t0 = new Date(Date.now() - dur * 1000), aid = uid('act');
-    const parts = [jog ? $t('{n} 步', { n: G.score }) : id === 'race' ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
+    const parts = [jog ? $t('{n} 步', { n: G.score }) : id === 'race' || feed ? $t('{n} 下', { n: G.score }) : $t('{n} 分', { n: G.score })];
     if (jog) parts.push($t('步頻 {n}', { n: G.avgCad }), GAME_MODE[kind]);
     if (id === 'balloon') parts.push($t('打破氣球 {n}', { n: G.popped || 0 }));
     if (id === 'bar') parts.push($t('躲過 {n}', { n: G.passed }));
-    for (const k in G.reps) if (G.reps[k] && !(id === 'race') && !jog) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
+    for (const k in G.reps) if (G.reps[k] && !(id === 'race') && !jog && !feed) parts.push(`${GAME_KIND[k]} ${$t('{n} 下', { n: G.reps[k] })}`);
     const a = { id: aid, date: ymd(t0), startedAt: `${ymd(t0)}T${pad(t0.getHours())}:${pad(t0.getMinutes())}:${pad(t0.getSeconds())}`, type: jog ? 'running' : 'cardio',
-      title: id === 'race' ? `${g.name}・${GAME_KIND[kind]}` : g.name, durationSec: dur, note: parts.join('・'), source: 'game', sourceId: `${id}.${aid}`, addedAt: nowISO(),
+      title: id === 'race' ? `${g.name}・${GAME_KIND[kind]}` : feed ? `${$t('餵{name}', { name: fpet.name })}・${GAME_KIND[kind]}` : g.name, durationSec: dur, note: parts.join('・'), source: 'game', sourceId: `${id}.${aid}`, addedAt: nowISO(),
       ...(jog ? { steps: G.score, avgCadence: G.avgCad } : {}),
-      game: { id, ...(id === 'race' || jog ? { kind } : {}), score: G.score, ...(jog ? {} : { reps: { ...G.reps } }), ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
+      game: { id, ...(id === 'race' || jog || feed ? { kind } : {}), score: G.score, ...(jog ? {} : { reps: { ...G.reps } }), ...(id === 'balloon' ? { popped: G.popped || 0 } : {}), ...(id === 'bar' ? { passed: G.passed, missed: G.missed } : {}) } };
+    G.act = a;
+    await keep();
+  }
+  async function keep() {   // 把這一次記到紀錄；沒存成功 G.saved 是 false，結果卡片上可以再試
+    const a = G.act; if (!a) return;
     try { S.activities.set(a.id, a); await persist('activities', a); G.saved = a.id; }
-    catch (e) { console.error(e); G.saved = false; }
+    catch (e) { console.error(e); S.activities.delete(a.id); G.saved = false; G.tries = (G.tries || 0) + 1; }
     paint();
   }
+  async function feedAgain() { G.fedOk = null; paint(); G.fedOk = await petFeedFree(fpet); G.tries = (G.tries || 0) + 1; paint(); }
 
   /* ---- 每一格 ---- */
   function tick() {
@@ -17089,7 +17258,7 @@ function viewGamePlay(root, id, kind) {
     layout();
     const t = now();
     let lm = null;
-    if (pose && !motion && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
+    if (pose && !nocam && video.readyState >= 2 && video.videoWidth) { try { lm = pose.detect(video, t); } catch (e) { lm = null; } }
     G.lm = lm;
     const whole = bodySeen(lm);
     G.seen = whole && (G.state !== 'ready' || inFrame(lm));   // 開始之前還要站在框裡
@@ -17097,20 +17266,21 @@ function viewGamePlay(root, id, kind) {
     /* 站好了：開始算時間。看不到超過 0.4 秒才算走掉（辨識偶爾閃一下不算）；已經在倒數就等 1 秒，不要動不動就取消 */
     if (G.seen) { if (!seenAt) seenAt = t; lostAt = 0; }
     else if (seenAt) { if (!lostAt) lostAt = t; if (t - lostAt > (G.state === 'count' ? 1000 : 400)) seenAt = 0; }
-    G.hold = G.state === 'ready' && seenAt && pose && !motion ? Math.min(1, (t - seenAt) / AUTO_MS) : 0;
+    G.hold = G.state === 'ready' && seenAt && pose && !nocam ? Math.min(1, (t - seenAt) / AUTO_MS) : 0;
     if (G.state === 'ready' && G.hold >= 1 && G.seen) { start(true); if (G.state === 'count') G.t0 = t + 3000; }   // 滿了、而且這一格真的看得到人；倒數從這一格的時間算（不然第一格會閃一下「4」）
     else if (G.state === 'count' && G.auto && !seenAt) { G.state = 'ready'; G.auto = false; paint(); }   // 自己開始的倒數：人走出去就取消
     if (G.state === 'count' && t >= G.t0) { G.state = 'play'; G.t0 = t; nextSpawn = t + 400; if (jog && jogBeatOn()) beat.start(); }
     if (G.state === 'play') {
-      if (!motion) for (const k in cs) cs[k].push(lm, t, ar);
+      if (!nocam) for (const k in cs) cs[k].push(lm, t, ar);
       const rep = Object.values(cs).reduce((a, r) => a + r.reps, 0);
       if (rep > lastReps) { G.streak = t - G.lastRep < 3500 || !G.lastRep ? G.streak + (rep - lastReps) : rep - lastReps; G.lastRep = t; lastReps = rep; }
       else if (id === 'race' && G.lastRep && t - G.lastRep > 3500) G.streak = 0;
       if (id === 'balloon') stepBalloons(lm, t);
       if (id === 'bar') stepBars(lm, t);
-      if (id === 'race') G.score = cs[kind].reps;
+      if (id === 'race' || feed) G.score = cs[kind].reps;
       if (jog) { G.score = cs.step.reps; G.cad = cadenceOf(cs.step.at, t); }
-      if (t - G.t0 >= SEC * 1000) finish();
+      if (feed) scene.set(G.score);
+      if (t - G.t0 >= SEC * 1000 || (feed && G.score >= NEED)) finish();
     }
     draw(lm, t);
     hud(t);
@@ -17219,26 +17389,28 @@ function viewGamePlay(root, id, kind) {
   let lastHud = '';
   function hud(t) {
     const left = G.state === 'play' ? Math.max(0, SEC - (t - G.t0) / 1000) : G.state === 'end' ? 0 : SEC;
-    const race = id === 'race';
+    const race = id === 'race' || feed;   // 餵寵物的版面跟 60 秒挑戰一樣：左上是名稱，右下一個大數字和一圈
     const key = [G.state, G.score, G.cad, motErr, jogBeatOn(), Math.ceil(left), G.streak, G.seen, G.hold > 0, G.down, G.up, G.state === 'count' ? Math.ceil((G.t0 - t) / 1000) : 0, G.bars.length && G.bars[0].kind, camErr, poseErr, flips].join('|');
     if (key === lastHud) return;
     lastHud = key;
     const playing = G.state === 'play' || G.state === 'count';
     hudEl.hidden = !playing;
-    q('.gm-sc b').textContent = race ? GAME_KIND[kind] : String(G.score);
-    q('.gm-sc span').textContent = race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : jog ? $t('步') : $t('得分');
+    q('.gm-sc b').textContent = feed ? $t('餵{name}', { name: fpet.name }) : race ? GAME_KIND[kind] : String(G.score);
+    q('.gm-sc span').textContent = feed ? `${GAME_KIND[kind]} ${$t('{n} 下', { n: NEED })}` : race ? $t('最高 {n} 下', { n: gameBest(id, kind) }) : jog ? $t('步') : $t('得分');
     hudEl.classList.toggle('race', race);
     q('.gm-t').textContent = fmtClock(Math.ceil(left));
-    q('.gm-flip').hidden = !flips || motion;
+    q('.gm-flip').hidden = !flips || nocam;
     q('.gm-beatb').hidden = !jog;
     q('.gm-beatb').classList.toggle('on', jogBeatOn());
     q('.gm-beatb').setAttribute('aria-pressed', String(jogBeatOn()));
     bigEl.hidden = !(G.state === 'count' || (race && G.state === 'play'));
     bigEl.classList.toggle('race', race && G.state === 'play');
-    bigEl.textContent = G.state === 'count' ? String(Math.max(1, Math.ceil((G.t0 - t) / 1000))) : String(G.score);
+    if (feed && G.state === 'play') bigEl.replaceChildren(String(G.score), h('small', null, '/ ' + NEED));   // 做了幾下／要做幾下
+    else bigEl.textContent = G.state === 'count' ? String(Math.max(1, Math.ceil((G.t0 - t) / 1000))) : String(G.score);
     ring.style.display = race && G.state === 'play' ? '' : 'none';
-    ring.querySelector('.gm-ring-on').setAttribute('stroke-dashoffset', String(289 * (1 - left / SEC)));
-    comboEl.hidden = !(G.state === 'play' && G.streak >= 3) || jog;
+    ring.querySelector('.gm-ring-on').setAttribute('stroke-dashoffset', String(289 * (1 - (feed ? Math.min(1, G.score / NEED) : left / SEC))));
+    comboEl.hidden = !(G.state === 'play' && G.streak >= 3) || jog || feed;
+    tapEl.hidden = !(tap && G.state === 'play');
     jogEl.hidden = !jog || G.state === 'end' || G.state === 'count' || (G.state === 'ready' && !motion);
     if (jog) {
       const cad = G.state === 'play' ? G.cad || 0 : 0;
@@ -17251,34 +17423,50 @@ function viewGamePlay(root, id, kind) {
     const nb = id === 'bar' && G.state === 'play' ? G.bars.filter(b => !b.ok).sort((a, b) => a.at - b.at)[0] : null;
     cueEl.hidden = !nb;
     if (nb) cueEl.textContent = nb.kind === 'low' ? $t('蹲！') : $t('跳！');
-    chipEl.hidden = (!(G.state === 'ready' && !camErr) && !poseErr) || motion;
+    chipEl.hidden = (!(G.state === 'ready' && !camErr) && !poseErr) || nocam;
     chipEl.textContent = poseErr ? $t('鏡頭辨識載入不了') : !pose ? $t('準備中') : $t('整個人站進框裡');
     chipEl.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
     if (G.state === 'ready' && G.seen && pose) chipEl.textContent = $t('看到了');
     foot.hidden = G.state !== 'ready' || camErr || motErr;
-    frame.hidden = G.state !== 'ready' || camErr || motion;
+    frame.hidden = G.state !== 'ready' || camErr || nocam;
     frame.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
-    q('.gm-start').disabled = !pose && !motion;
+    q('.gm-start').disabled = !pose && !nocam;
     q('.gm-start').classList.toggle('auto', G.hold > 0);
-    q('.gm-flip2').hidden = !flips || motion;
-    foot.classList.toggle('one', !flips || motion);
-    errEl.hidden = !camErr && !motErr;
-    errEl.querySelector('h2').textContent = motErr ? $t('手機感應沒有打開') : $t('相機沒有打開');
+    q('.gm-flip2').hidden = !flips || nocam;
+    foot.classList.toggle('one', !flips || nocam);
+    const poseBad = feed && poseErr && !camErr && G.state !== 'end';   // 餵寵物：辨識載入不了也出這張卡片（可以再試，或改成自己數）
+    errEl.hidden = !camErr && !motErr && !poseBad;
+    errEl.querySelector('h2').textContent = motErr ? $t('手機感應沒有打開') : poseBad ? $t('鏡頭辨識載入不了') : $t('相機沒有打開');
     paintEnd();
   }
   const frame = h('div', { class: 'gm-frame', 'aria-hidden': 'true' });
   const foot = h('div', { class: 'gm-foot' }, h('button', { class: 'big-btn gm-start', type: 'button', onclick: () => start() }, $t('開始')),
     h('button', { class: 'big-btn line gm-flip2', type: 'button', onclick: flip }, icon('flip', 22, 2.4), $t('換鏡頭')));
   const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
-    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else open(); } }, $t('再試一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+    h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else if (poseErr && !camErr) getPose(); else open(); } }, $t('再試一次')),
+      feed ? B('btn-line', $t('自己數'), () => { feedCtx.mode = 'self'; refresh(); }) : h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+  const tapEl = h('button', { class: 'big-btn gm-tap', type: 'button', hidden: true, onclick: () => { if (G.state === 'play') cs[kind].reps++; } }, $t('做了一下'));
+  const getPose = () => { poseErr = false; paint(); loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); }); };
   const endEl = h('div', { class: 'gm-res gm-end' });
   let endKey = null;
   function paintEnd() {
-    const key = G.state === 'end' ? [G.score, G.saved, G.best].join('|') : '';
+    const key = G.state === 'end' ? [G.score, G.saved, G.best, G.fedOk, G.tries].join('|') : '';
     if (key === endKey) return;
     endKey = key;
     endEl.hidden = G.state !== 'end';
     if (G.state !== 'end') return;
+    if (feed) {   // 餵寵物：吃飽了（或還差幾下），這幾下有沒有記到紀錄；沒存成功的寫出來、可以再試
+      const full = G.score >= NEED, name = fpet.name, warn = (text, fn) => h('div', { class: 'gm-warn' }, h('span', null, text), B('btn-line btn-sm', $t('再試一次'), fn));
+      setKids(endEl, h('div', { class: 'gm-card feed-end' },
+        h('h2', null, full ? $t('{name}吃飽了', { name }) : $t('還差 {n} 下', { n: NEED - G.score })),
+        full && G.fedOk !== false ? petBar(PET_FULL, PET_FULL, $t('吃飽 {n} 格，一共 {of} 格', { n: PET_FULL, of: PET_FULL })) : null,
+        full && G.fedOk === false ? warn($t('{name}還沒吃到，沒有存成功', { name }), feedAgain) : null,
+        G.saved ? h('div', { class: 'gm-ok' }, icon('check', 20, 3), $t('{what}，記到今天的紀錄', { what: `${GAME_KIND[kind]} ${$t('{n} 下', { n: G.score })}` })) : null,
+        G.saved === false ? warn($t('這幾下沒有記到紀錄'), keep) : null,
+        full ? h('div', { class: 'gm-two one' }, h('a', { class: 'btn btn-primary', href: HOME }, $t('好了')))
+          : h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再做一次')), h('a', { class: 'btn btn-line', href: HOME }, $t('回寵物頁')))));
+      return;
+    }
     const race = id === 'race', dur = Math.round((G.end - G.t0) / 1000);
     const rows = [];
     if (id === 'balloon') rows.push([$t('打破氣球'), String(G.popped || 0)]);
@@ -17295,13 +17483,10 @@ function viewGamePlay(root, id, kind) {
       h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再玩一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
   }
   const jogEl = h('div', { class: 'gm-jog' }, h('span', { class: 'gm-beat', 'aria-hidden': 'true' }), h('b'), h('span', { class: 'u' }));
-  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, foot, endEl, errEl);
+  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, tapEl, foot, endEl, errEl);
   function paint() { lastHud = ''; hud(now()); }
   reset();
-  if (!motion) {
-    open();
-    loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); });
-  }
+  if (!nocam) { open(); getPose(); }
   raf = requestAnimationFrame(tick);
   return () => {
     dead = true; token++; cancelAnimationFrame(raf); clearTimeout(turnT);
@@ -17490,6 +17675,12 @@ function illusSrcs(ex) {
   const c = catOf(ex);
   return c ? [catImg(c, 0), catImg(c, 1)] : [];
 }
+/* 動作庫裡沒有照片的常見動作（COMMON），有很像的那一筆就借它的照片放在動作頁（拿的東西可能不一樣：弓箭步借啞鈴弓箭步的）。
+   只在動作頁的示範用；清單的小圖、開始前的畫面還是畫出來的人。自己放了照片、選了動作庫照片的不借 */
+const NEAR_PH = new Map(!CAT.ok ? [] : [['弓箭步', 'Dumbbell_Lunges'], ['登階', 'Dumbbell_Step_Ups'], ['提踵', 'Standing_Dumbbell_Calf_Raise'], ['壺鈴擺盪', 'One-Arm_Kettlebell_Swings'], ['保加利亞分腿蹲', 'One_Leg_Barbell_Squat'], ['單腳蹲', 'Kettlebell_Pistol_Squat'], ['坐到站', 'Dumbbell_Squat_To_A_Bench']]
+  .map(([n, id]) => [EXN.keyOf({ name: n }), CAT.byId.get(id)]).filter(x => x[0] && x[1]));
+const nearSrcs = ex => { if (!ex || ex.follow || illusSrcs(ex).length) return []; const c = NEAR_PH.get(EXN.keyOf(ex)); return c ? [catImg(c, 0), catImg(c, 1)] : []; };
+const demoSrcs = ex => { const a = illusSrcs(ex); return a.length ? a : nearSrcs(ex); };
 const illusImgs = (srcs, alt) => h('div', { class: 'illus2' + (srcs.length === 1 ? ' one' : '') }, srcs.map((src, i) => h('img', { src, alt: i ? '' : alt, loading: 'lazy' })));
 /* 把選的照片檔縮小（長邊最多 1280）、轉成 JPEG；瀏覽器讀不出來的格式會丟出錯誤 */
 async function photoToDataUrl(file) {
@@ -19810,7 +20001,7 @@ function viewCatalog(root, id) {
     h('div', null, h('h1', null, catName(c)), catSub(c) ? h('div', { class: 'muted' }, catSub(c)) : null,
       h('div', { class: 'row', style: 'margin-top:.4rem' }, chipsOf(catParts(c)), h('span', { class: 'chip gray' }, $c(catEquip(c))), h('span', { class: 'chip gray' }, $t('難度：') + $c(CAT.level[c.lv] || c.lv))))));
   addKids(root, h('div', { class: 'ex-detail' },
-    h('div', { class: 'stack' }, c.pose ? h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)) : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
+    h('div', { class: 'stack' }, c.pose ? [h('div', { class: 'exf exf-pose' }, poseSvg(c.pose, STD.GENERAL)), NEAR_PH.get(c.key) ? illusImgs([0, 1].map(i => catImg(NEAR_PH.get(c.key), i)), $t('{zh}的示意照片', { zh: catName(c) })) : null] : illusImgs([catImg(c, 0), catImg(c, 1)], $t('{zh}的示意照片', { zh: catName(c) })),
       mine.length
         ? h('div', { class: 'note-box' }, $t('已經在我的動作：'), h('a', { href: '#/exercise/' + mine[0].id }, mine[0].name))
         : h('div', { class: 'row' }, B('btn-primary btn-lg', $t('加進我的動作'), add))),
@@ -20152,6 +20343,7 @@ const POSES = {
 };
 
 // 只有圖、還沒有角度標準的動作（ladder.json 裡寫 pose 的）：關節的位置照身材算，座標和 poses.mjs 一樣。
+const VRAD = Math.PI / 180;
 
 /* 帕洛夫推：兩手在胸口前面推直；繩子從身體側邊的牆上拉過來，從側面看就是手後面那一塊板子，不是在前面 */
 const pallof = (b, j) => { const a = arm(b, j.shoulder, 112, 88), [x, y] = a.hand; return { ...j, ...a, ropes: [[a.hand, [x + 12, y + 11]]], boxes: [[x + 3, y - 14, x + 21, y + 30]], marks: [] }; };
@@ -20176,6 +20368,31 @@ const VARIANTS = {
     const j = stand(b, 32, 72, 38), knee2 = go(j.hip, b.thigh, 84), ankle2 = go(knee2, b.shank, 92);
     return { ...j, knee2, ankle2, toe2: [ankle2[0] + 5, ankle2[1] + 12], ...arm(b, j.shoulder, 84, 82), marks: [] };
   },
+  /* 站著的帕洛夫推（雙腳與肩同寬）；轉體的那一種推直以後身體再轉開，從側面看手會往身體靠 */
+  pallof(b) { return pallof(b, stand(b, 2, 177, 0)); },
+  'pallof-rotation'(b) { return pallof(b, stand(b, 2, 177, 0)); },
+  /* 手撐在椅子上、腳墊在箱子上的伏地挺身：最低點，手肘在肩膀後面 */
+  'incline-push-up'(b) {
+    const H = 45, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], up = 90 - Math.asin((H + b.fore - 7) / len) / VRAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up), elbow = go(shoulder, b.upper, -90), hand = [elbow[0], H];
+    return { ankle, knee, hip, shoulder, elbow, hand, foot: [4, -1], boxes: [[hand[0] - 14, 0, hand[0] + 16, H - 2]], marks: [] };
+  },
+  'feet-up-push-up'(b) {
+    const H = 40, len = b.shank + b.thigh + b.trunk, ankle = [0, H + 7], up = 90 + Math.asin((H + 7 - b.fore) / len) / VRAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up), elbow = go(shoulder, b.upper, -90), hand = [elbow[0], 0];
+    return { ankle, knee, hip, shoulder, elbow, hand, foot: [4, H], boxes: [[-16, 0, 14, H - 2]], marks: [] };
+  },
+  /* 倒立伏地挺身：腳跟靠牆，最高點（手推直） */
+  'handstand-push-up'(b) {
+    const hand = [0, 0], elbow = go(hand, b.fore, -2), shoulder = go(elbow, b.upper, -2), hip = go(shoulder, b.trunk, -4), knee = go(hip, b.thigh, -4), ankle = go(knee, b.shank, -4);
+    return { ankle, knee, hip, shoulder, elbow, hand, foot: [ankle[0] + 4, ankle[1] + 12], boxes: [[ankle[0] - 13, 0, ankle[0] - 6, ankle[1] + 26]], marks: [] };
+  },
+  /* 上斜啞鈴臥推：椅背斜 35 度，最高點（手推直） */
+  'incline-dumbbell-press'(b) {
+    const hip = [0, 44], shoulder = go(hip, b.trunk, -55), ankle = [b.thigh * .82, 0], elbow = go(shoulder, b.upper, 3), hand = go(elbow, b.fore, 3), back = d => { const q = go(hip, d, -55); return [q[0] - 6.5, q[1] - 9.5]; };
+    return { ankle, knee: joint(hip, ankle, b.thigh, b.shank, 1), hip, shoulder, elbow, hand, bar: hand, limbs: [{ pts: [back(-8), back(b.trunk + 18)], w: 7 }], boxes: [[-10, 0, -3, 34], [-16, 30, 12, 37]], marks: [] };
+  },
+  /* 站著的啞鈴肩推、單手的啞鈴肩推：最高點 */
+  'standing-dumbbell-press'(b) { const j = stand(b, 0, 180, 0), a = arm(b, j.shoulder, 0, 0); return { ...j, ...a, bar: a.hand, marks: [] }; },
+  'one-arm-press'(b) { const j = stand(b, 0, 180, 0), a = arm(b, j.shoulder, 0, 0), o = arm(b, j.shoulder, 176, 168); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand, bar: a.hand, marks: [] }; },
 };
 
 const { MOTION, frames, secOf } = (() => {
@@ -20243,7 +20460,7 @@ const walk = (id, len, lift, lean) => Object.assign((b, t) => {
 const alt = f => Object.assign(f, { alt: true });
 /* 撐著地、身體一直線：以 root 為軸，往上往下 */
 const press = (id, root, more) => (b, t) => {
-  const e = POSES[id](b), len = far(e[root], e.shoulder), L = (b.upper + b.fore) * .994; let a0 = dirOf(e[root], e.shoulder), lo = a0 - 40;   // a0：手推直的時候身體幾度
+  const e = ALL[id](b), len = far(e[root], e.shoulder), L = (b.upper + b.fore) * .994; let a0 = dirOf(e[root], e.shoulder), lo = a0 - 40;   // a0：手推直的時候身體幾度
   for (let i = 0; i < 40; i++) { const m = (a0 + lo) / 2; if (far(go(e[root], len, m), e.hand) > L) lo = m; else a0 = m; }
   const a = mix(a0, dirOf(e[root], e.shoulder), t);
   const p = more(b, e, a), shoulder = go(e[root], len, a); return { ...e, ...p, shoulder, elbow: elbowOf(b, shoulder, e.hand, -1) };
@@ -20348,7 +20565,18 @@ const MOTION = {
   }, { loop: true }),
 
   /* 只有圖的動作（variants.mjs） */
-  ...Object.fromEntries(['pallof-tall', 'pallof-half', 'pallof-tandem'].map(id => [id, handTo(id, (b, e) => add(e.shoulder, 13, -13), -1)])),
+  ...Object.fromEntries(['pallof-tall', 'pallof-half', 'pallof-tandem', 'pallof'].map(id => [id, handTo(id, (b, e) => add(e.shoulder, 13, -13), -1)])),
+  'pallof-rotation': Object.assign((b, t) => {   // 手從胸口推直 → 身體轉開（從側面看手往身體靠）→ 轉回來 → 收回胸口
+    const e = ALL['pallof-rotation'](b), near = add(e.shoulder, 13, -13), u = x => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, x)))) / 2, out = t < .5 ? u(t / .22) : u((1 - t) / .22), turn = u(1 - Math.abs(t - .5) / .24);
+    const h0 = mixP(near, e.hand, out), el0 = elbowOf(b, e.shoulder, h0, -1), k = Math.cos(turn * 58 * TAU), sq = q => [e.shoulder[0] + (q[0] - e.shoulder[0]) * k, q[1]], hand = sq(h0);
+    return { ...e, hand, elbow: sq(el0), ropes: [[hand, e.ropes[0][1]]] };
+  }, { loop: true }),
+  'incline-push-up': press('incline-push-up', 'ankle', (b, e, a) => { const knee = go(e.ankle, b.shank, a); return { knee, hip: go(knee, b.thigh, a) }; }),
+  'feet-up-push-up': press('feet-up-push-up', 'ankle', (b, e, a) => { const knee = go(e.ankle, b.shank, a); return { knee, hip: go(knee, b.thigh, a) }; }),
+  'handstand-push-up'(b, t) { const e = ALL['handstand-push-up'](b), d = (e.shoulder[1] - 31) * (1 - t), p = {}; for (const k of ['shoulder', 'hip', 'knee', 'ankle', 'foot']) p[k] = add(e[k], 0, -d); return { ...e, ...p, elbow: elbowOf(b, p.shoulder, e.hand, 1) }; },
+  'incline-dumbbell-press': handTo('incline-dumbbell-press', (b, e) => add(e.shoulder, 12, 10), -1),
+  'standing-dumbbell-press': handTo('standing-dumbbell-press', (b, e) => add(e.shoulder, 13, 3), -1),
+  'one-arm-press': handTo('one-arm-press', (b, e) => add(e.shoulder, 13, 3), -1),
   'standing-row': handTo('standing-row', (b, e) => add(e.shoulder, (b.upper + b.fore) * .94, -17), -1),
   'single-leg-squat'(b, t) {
     const e = ALL['single-leg-squat'](b), s = bent(b, 3, 178, 2), knee2 = go(s.hip, b.thigh, 150), p = tween({ ...s, knee2, ankle2: go(knee2, b.shank, 158), toe2: go(go(knee2, b.shank, 158), 13, 70), ...reach(b, s.shoulder, 150, 146) }, e, t);
@@ -20359,7 +20587,7 @@ const MOTION = {
 const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
 function flip(p) { const q = { ...p }; for (const [a, b] of PAIR) if (p[b]) { q[a] = p[b]; q[b] = p[a] || [p.ankle[0] + 18, p.ankle[1]]; } return q; }
 /* 一輪幾秒（沒寫的 3.4 秒；輪流的是左右各一次） */
-const SEC = { 'farmer-walk': 1.3, 'tandem-walk': 2, march: 3, 'jumping-jack': 1.6, 'mountain-climber': 2.4, burpee: 5.5, 'kettlebell-swing': 2.2, 'bird-dog': 7, 'dead-bug': 7 };
+const SEC = { 'farmer-walk': 1.3, 'tandem-walk': 2, march: 3, 'jumping-jack': 1.6, 'mountain-climber': 2.4, burpee: 5.5, 'pallof-rotation': 6, 'kettlebell-swing': 2.2, 'bird-dog': 7, 'dead-bug': 7 };
 const secOf = id => SEC[id] || 3.4;
 /* 一輪：n 格的姿勢。來回的動作兩頭各停一下；輪流的左右各做一次；撐著不動的只有一格 */
 function frames(id, b, n = 40) {
@@ -20573,20 +20801,20 @@ const NORMS = {
 };
 const LADDER = { moves: {
 "pallof-tall": {"key":"ex_5045de635f","pose":"pallof-tall","also":["雙膝跪姿帕洛夫轉體"]},
-"pallof": {"cat":"Pallof_Press","zh":"帕洛夫推","also":["站姿帕洛夫推","站姿帕洛夫轉體","彈力帶帕洛夫推"]},
+"pallof": {"cat":"Pallof_Press","pose":"pallof","zh":"帕洛夫推","also":["站姿帕洛夫推","站姿帕洛夫轉體","彈力帶帕洛夫推"]},
 "pallof-tandem": {"key":"ex_6a4a0e9bfc","pose":"pallof-tandem"},
 "pallof-half": {"key":"ex_a6c5b6acbe","pose":"pallof-half","also":["單膝跪姿帕洛夫轉體","半跪姿帕洛夫轉體"]},
-"pallof-rotation": {"cat":"Pallof_Press_With_Rotation","zh":"帕洛夫推轉體"},
+"pallof-rotation": {"cat":"Pallof_Press_With_Rotation","pose":"pallof-rotation","zh":"帕洛夫推轉體"},
 "seated-row": {"key":"ex_e22009f2bc","cat":"Seated_Cable_Rows"},
 "standing-row": {"key":"ex_f214c320ef","pose":"standing-row"},
 "bent-over-row": {"key":"ex_bbe4de17e6","cat":"Bent_Over_Barbell_Row"},
 "dumbbell-row": {"key":"ex_1c692938cd","cat":"One-Arm_Dumbbell_Row"},
 "wall-push-up": {"key":"ex_acfead1cef"},
-"incline-push-up": {"cat":"Incline_Push-Up","zh":"上斜伏地挺身"},
+"incline-push-up": {"cat":"Incline_Push-Up","pose":"incline-push-up","zh":"上斜伏地挺身"},
 "knee-push-up": {"key":"ex_6334dce058"},
 "push-up": {"key":"ex_71e137e016","cat":"Pushups"},
-"feet-up-push-up": {"cat":"Push-Ups_With_Feet_Elevated","zh":"腳墊高伏地挺身","also":["下斜伏地挺身","decline push up"]},
-"handstand-push-up": {"cat":"Handstand_Push-Ups","zh":"倒立伏地挺身"},
+"feet-up-push-up": {"cat":"Push-Ups_With_Feet_Elevated","pose":"feet-up-push-up","zh":"腳墊高伏地挺身","also":["下斜伏地挺身","decline push up"]},
+"handstand-push-up": {"cat":"Handstand_Push-Ups","pose":"handstand-push-up","zh":"倒立伏地挺身"},
 "sit-to-stand": {"key":"ex_993155e277"},
 "bodyweight-squat": {"key":"ex_9eb4ce985a","cat":"Bodyweight_Squat"},
 "goblet-squat": {"key":"ex_e51071f994","cat":"Goblet_Squat"},
@@ -20594,10 +20822,10 @@ const LADDER = { moves: {
 "split-squat": {"key":"ex_c57087c137","cat":"Split_Squats"},
 "bulgarian-split-squat": {"key":"ex_486283395b","also":["啞鈴保加利亞分腿蹲"]},
 "single-leg-squat": {"key":"ex_65204c3c81","pose":"single-leg-squat"},
-"incline-dumbbell-press": {"cat":"Incline_Dumbbell_Press","zh":"上斜啞鈴臥推","also":["上斜啞鈴胸推"]},
+"incline-dumbbell-press": {"cat":"Incline_Dumbbell_Press","pose":"incline-dumbbell-press","zh":"上斜啞鈴臥推","also":["上斜啞鈴胸推"]},
 "seated-dumbbell-press": {"key":"ex_1306b84222","cat":"Seated_Dumbbell_Press"},
-"standing-dumbbell-press": {"cat":"Standing_Dumbbell_Press","zh":"站姿啞鈴肩推"},
-"one-arm-press": {"cat":"Dumbbell_One-Arm_Shoulder_Press","zh":"單手啞鈴肩推","also":["單手肩推"]}
+"standing-dumbbell-press": {"cat":"Standing_Dumbbell_Press","pose":"standing-dumbbell-press","zh":"站姿啞鈴肩推"},
+"one-arm-press": {"cat":"Dumbbell_One-Arm_Shoulder_Press","pose":"one-arm-press","zh":"單手啞鈴肩推","also":["單手肩推"]}
 }, steps: [
 {"easy":"pallof-tall","hard":"pallof","why":"balance","basis":"study","src":["juanrecio2025"]},
 {"easy":"pallof","hard":"pallof-tandem","why":"balance","basis":"study","src":["juanrecio2025"]},
@@ -20756,7 +20984,7 @@ const kettle = c => `<g transform="translate(${P(c)})"><path d="M-5 -4C-6 4 6 4 
 const dumb = c => rect(c[0] - 10, c[1] - 2, 20, 4, 1, INK) + rect(c[0] - 15, c[1] - 7.5, 8, 15, 2.6, INK) + rect(c[0] + 7, c[1] - 7.5, 8, 15, 2.6, INK);
 const dumbUp = (c, k = 1) => rect(c[0] - 3 * k, c[1] - 10 * k, 6 * k, 20 * k, 2, INK) + rect(c[0] - 8.5 * k, c[1] + 6 * k, 17 * k, 9 * k, 3, INK) + rect(c[0] - 8.5 * k, c[1] - 15 * k, 17 * k, 9 * k, 3, INK);
 const TANK = { tank: 1 };
-const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p' };
+const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p', 'incline-dumbbell-press': 'd', 'standing-dumbbell-press': 'd', 'one-arm-press': 'd' };
 function things(p) {
   let s = '';
   for (const q of p.boxes || []) s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
@@ -21030,8 +21258,11 @@ function openStdSrc(moveId) {
   openModal({ title: $t('建議值的來源'), body: h('div', { class: 'sd-srcm' }, cs.map(c => h('div', { class: 'sd-item', 'data-c': c.id }, h('div', { class: 'sd-row two' }, h('span', null, $c(c.zh)), h('b', null, stdVal(c))), stdBy(c))), ids.length ? srcList(ids) : null) });
 }
 /* 只有圖、還沒有角度標準的動作（ladder.json 裡寫 pose 的）：沒有「標準」分頁，示範放它的圖。做法在 講解/extra.json（系統講解） */
-const POSE_ONLY = new Map(Object.values(STD.LADDER.moves).filter(m => m.pose).map(m => [m.key, { id: m.pose, keys: [m.key], checks: [], teach: [], tsrc: [], src: [] }]));
+const POSE_ONLY = new Map(Object.values(STD.LADDER.moves).filter(m => m.pose && m.key).map(m => [m.key, { id: m.pose, keys: [m.key], checks: [], teach: [], tsrc: [], src: [] }]));
 const poseOf = ex => stdOf(ex) || (ex.follow ? null : POSE_ONLY.get(EXN.keyOf(ex))) || null;
+/* 動作庫裡有照片、也畫了會動的示範的動作（ladder.json 裡有 cat 又有 pose 的：帕洛夫推、上斜伏地挺身…）：清單和動作頁照舊放照片，開始前的畫面放會動的人 */
+const POSE_LAD = new Map(Object.entries(STD.LADDER.moves).filter(([, m]) => m.pose && !m.key).map(([id, m]) => [id, { id: m.pose, keys: [], checks: [], teach: [], tsrc: [], src: [] }]));
+const demoOf = ex => poseOf(ex) || (ex.follow ? null : (m => (m && POSE_LAD.get(m.id)) || null)(ladderOf(ex)));
 /* 常見、可是有照片的動作庫裡沒有的動作（跪姿伏地挺身、開合跳、鳥狗式…）：加動作、換動作、改名稱、動作頁的清單都跟動作庫的一起列，圖用上面「標準」的姿勢圖。
    加進來就是一個普通的動作（不記動作庫代號）；名稱在同義詞表裡，所以有「標準」分頁、鏡頭也認得。
    一列：[中文（同義詞表那一列的第一個）, 英文, 主要部位, 也會用到, 器材, 種類, 難度]，後三項沒寫是徒手、肌力、入門；日文照同義詞表 */
@@ -21187,6 +21418,37 @@ function petFind() {   // 做完訓練（一天一次）：已經有寵物、沒
   const [kind, coat] = PET_POOL[Math.floor(petLuck() * PET_POOL.length) % PET_POOL.length]; petSave({ ...p, egg: { kind, coat, at: ymd() } }); return S.pets.egg;
 }
 const petFull = x => Math.max(0, PET_FULL - Math.max(0, Math.round((parseYmd(ymd()) - parseYmd(x.fed || x.at)) / 864e5)));   // 吃飽 4 格，一天少一格；餓了只是沒有加成，不會生病或不見
+const petFeedFree = x => { const p = petsNow(); return petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); };   // 做動作餵的（餵寵物的小遊戲做滿了）：吃飽，不扣飼料。回傳有沒有存成功
+const feedPet = () => petsNow().list.find(x => x.id === feedCtx.pet) || petWith();   // 小遊戲在餵哪一隻（重新載入過就餵跟著的那一隻）
+const petBar = (n, of, label) => h('span', { class: 'pet-bar', role: 'img', 'aria-label': label }, Array.from({ length: of }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
+/* 小遊戲下面那一條：寵物和碗。set(n)：做了 n 下，碗裡的飼料跟著變多（滿了是 10 顆），每多一下掉一顆、寵物跳一下 */
+function feedScene(x, need) {
+  const pet = petSvg(x, 'pet-pic feed-pet'), bowl = drawn({ viewBox: '0 0 64 34', class: 'feed-bowl' }, '');
+  const el = h('div', { class: 'gm-scene', 'aria-hidden': 'true' }, pet, bowl);
+  const SPOT = [[12.5, 13.6], [20.3, 14.4], [28.1, 14.7], [35.9, 14.7], [43.7, 14.4], [51.5, 13.6], [20.3, 9.4], [28.1, 8.7], [35.9, 8.7], [43.7, 9.4]];   // 先排滿下面一排六顆，再疊上面四顆
+  let shown = -1;
+  const paint = n => { const k = n > 0 ? Math.max(1, Math.min(SPOT.length, Math.round(n / need * SPOT.length))) : 0;
+    bowl.innerHTML = '<ellipse cx="32" cy="16" rx="28" ry="5.5" fill="#f6d891"></ellipse>' + SPOT.slice(0, k).map(([cx, cy], i) => `<circle cx="${cx}" cy="${cy}" r="3.7" fill="${i % 2 ? '#8b5230' : '#7a4324'}"></circle>`).join('')
+      + '<path d="M4 16.5c6 3.4 50 3.4 56 0c0 10 -10.5 16.5 -28 16.5s-28 -6.5 -28 -16.5z" fill="#e0a63f"></path>'; el.dataset.n = String(n); };
+  const drop = () => { const b = bowl.getBoundingClientRect(), r = el.getBoundingClientRect(), d = h('i', { class: 'feed-drop' });
+    d.style.left = (b.left - r.left + b.width * (.3 + Math.random() * .4)) + 'px'; d.style.setProperty('--fall', Math.max(20, b.top - r.top) + 'px');
+    d.addEventListener('animationend', () => d.remove()); el.append(d); setTimeout(() => d.remove(), 900);
+    pet.classList.remove('hop'); void pet.getBoundingClientRect(); pet.classList.add('hop'); };
+  return { el, set(n) { if (n === shown) return; if (shown >= 0 && n > shown) drop(); shown = n; paint(n); } };
+}
+/* 寵物頁的「餵牠」：選做哪個動作、怎麼數，「開始」進小遊戲；也可以用一份飼料直接餵（使用者選「兩種都留」） */
+function feedAsk(x, redraw) {
+  feedCtx.pet = x.id;
+  const body = h('div', { class: 'feed-ask' });
+  const draw = () => setKids(body, h('h3', null, $t('做哪一個？')),
+    gmPick($t('做哪一個？'), Object.keys(FEED_N), feedCtx.kind, k => `${GAME_KIND[k]} ${$t('{n} 下', { n: FEED_N[k] })}`, k => { feedCtx.kind = k; draw(); }),
+    gmPick($t('怎麼數'), ['cam', 'self'], feedCtx.mode, k => (k === 'cam' ? $t('用鏡頭數') : $t('自己數')), k => { feedCtx.mode = k; draw(); }));
+  draw();
+  const m = openModal({ title: $t('餵{name}', { name: x.name }), body, actions: [
+    B('btn-line', $t('用飼料（{n} 份）', { n: S.shop.food }), () => { if (petFeed(x)) { m.close(); redraw(); } }, { disabled: S.shop.food < 1 }),
+    B('btn-primary', $t('開始'), () => { m.close(); location.hash = '#/game/feed/' + feedCtx.kind; })] });
+  return m;
+}
 function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return false; const p = petsNow(); shopSave({ ...S.shop, food: S.shop.food - 1 }); petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); return true; }
 const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }).then(ok => { if (ok) toast($t('名字存好了：{name}', { name })); }); return name; };   // 存好了說一聲：新手測試裡取了名字的 7 位有 5 位不確定有沒有存到
 const petNamed = id => { const p = petsNow(); if (p.list.some(y => y.id === id && y.new)) petSave({ ...p, list: p.list.map(y => { if (y.id !== id) return y; const { new: _n, ...rest } = y; return rest; }) }); };   // 名字就用現在這個
@@ -21223,12 +21485,12 @@ const homeChips = () => { petHatch(null); const b = buddyNow(); return h('div', 
 /* 寵物頁：每一隻的名字、吃飽幾格、餵、帶哪一隻；蛋還要走幾步 */
 function viewPets(root) {
   const body = h('div', { class: 'pets' });
-  const bar = (n, of, label) => h('span', { class: 'pet-bar', role: 'img', 'aria-label': label }, Array.from({ length: of }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
+  const bar = petBar;
   function draw() {
     petHatch(null); const p = petsNow(), w = petWith();
     const row = x => h('div', { class: 'pet-row card' + (w && x.id === w.id ? ' on' : '') }, petSvg(x, 'pet-pic mid'),
       h('div', { class: 'grow' }, petNameBox(x), h('div', { class: 'pet-meta' }, h('span', null, petKind(x)), bar(petFull(x), PET_FULL, $t('吃飽 {n} 格，一共 {of} 格', { n: petFull(x), of: PET_FULL })))),
-      h('div', { class: 'pet-acts' }, B('btn-line btn-sm', $t('餵'), () => { if (petFeed(x)) draw(); }, { disabled: S.shop.food < 1 || petFull(x) >= PET_FULL, 'aria-label': $t('餵{name}', { name: x.name }) }),
+      h('div', { class: 'pet-acts' }, B((w && x.id === w.id && petFull(x) < PET_FULL ? 'btn-primary' : 'btn-line') + ' btn-sm', $t('餵牠'), () => feedAsk(x, draw), { disabled: petFull(x) >= PET_FULL, 'aria-label': $t('餵{name}', { name: x.name }) }),   // 吃飽了就不用餵；跟著的那一隻餓了，那一顆是這一頁的主要按鈕
         w && x.id === w.id ? h('span', { class: 'badge good' }, icon('check', 14, 3), $t('跟著我')) : B('btn-line btn-sm', $t('帶牠'), () => { petSave({ ...petsNow(), with: x.id }); draw(); }, { 'aria-label': $t('帶{name}', { name: x.name }) })));
     const e = p.egg, st = e ? Math.min(EGG_STEPS, eggSteps(e)) : 0;
     setKids(body, h('div', { class: 'pet-food' }, h('strong', null, $t('飼料 {n} 份', { n: S.shop.food })), h('a', { class: 'btn btn-line btn-sm', href: '#/shop' }, coinIc(16), $t('商店'))), p.list.map(row),
@@ -22071,10 +22333,10 @@ function viewExercise(root, id) {
 
   /* ---------- 示範 ---------- */
   let demoSel = 0, ytp = null;
-  const demoItems = () => { const yt = demoYt(); return [...(yt ? [{ yt }] : []), ...illusSrcs(ex).map(src => ({ src }))]; };
+  const demoItems = () => { const yt = demoYt(); return [...(yt ? [{ yt }] : []), ...demoSrcs(ex).map(src => ({ src }))]; };
   function drawDemo() {
     if (ytp) { ytp.destroy(); ytp = null; }
-    const items = demoItems(), srcs = illusSrcs(ex), alt = $t('{name}的示意照片', { name: ex.name });
+    const items = demoItems(), srcs = demoSrcs(ex), alt = $t('{name}的示意照片', { name: ex.name });
     if (demoSel >= items.length) demoSel = 0;
     const cur = items[demoSel];
     const pose = !cur && !std ? poseOf(ex) : null;   // 只有圖的動作：圖就是示範
@@ -22825,7 +23087,7 @@ function viewTrain(root, logId) {
   /* ---- 開始之前的框：「示範｜鏡頭｜上次」，左右滑或按上面的名稱換頁。先放示範（會動的人；自己設過示範影片就放那一支；都沒有就示意照片兩張輪流），
      鏡頭開著的時候角落有一小塊，按了放大；上次是這個動作最近錄的那一段。沒有的那一頁不列，只剩一頁就不放名稱；示範和上次都沒有就回傳 null（用原本的框） ---- */
   function readyBox(it, ex) {
-    const std = poseOf(ex), yt = ytDemo(ex), ill = illusSrcs(ex), prev = canRec(it) ? videosOf(it.exerciseId)[0] || null : null;
+    const std = demoOf(ex), yt = ytDemo(ex), ill = illusSrcs(ex), prev = canRec(it) ? videosOf(it.exerciseId)[0] || null : null;
     if (!yt && !std && !ill.length && !prev) return null;   // 沒有示範、也沒錄過：照舊的框（文字筆記、角落的鏡頭）
     if (yt && (!yp || ypFor !== it)) { yp = YtPlayer(yt, { cap: ytCap(yt), loop: true, label: yt.title || ex.name, fallback: ill.length ? () => illusImgs(ill, $t('{name}的示意照片', { name: ex.name })) : null }); ypFor = it; }
     const pm = !yt && std ? PoseMove(std, ex) : null;

@@ -31,7 +31,8 @@ const J = JSON.stringify;
 
   // ---------- 1. 視窗長什麼樣 ----------
   for (const [w, h] of [[390, 664], [360, 640], [1280, 800]]) { await p.size(w, h);
-    const r = await ev(async () => { await __see(-1, { pick: 1 }); const m = await __open(__q('.rpanel .nt-th')), s = __q('.vp-stage', m).getBoundingClientRect(), f = __foot(m); __q('.modal-x', m).click(); await __t.until(() => !__t.modal(), 3000);
+    const r = await ev(async () => { await __see(-1, { pick: 1 }); const m = await __open(__q('.rpanel .nt-th')); await __t.until(() => __q('.vp-stage', m).getBoundingClientRect().height > 150, 3000);   /* 影片讀到尺寸、框排好了再量（慢的機器剛打開還沒排好） */
+      const s = __q('.vp-stage', m).getBoundingClientRect(), f = __foot(m); __q('.modal-x', m).click(); await __t.until(() => !__t.modal(), 3000);
       return { h2: __q('h2', m).textContent, f, seen: s.top >= 0 && s.bottom <= f[0].y + 1 && s.height > 150, over: document.documentElement.scrollWidth - innerWidth }; });
     check(`V1 ${w}: the window that plays a recording has 刪除 and 存到這台裝置 under the video, equally wide, on one row, on the screen together with the whole video`,
       r.h2.startsWith('測試伏地挺身｜') && J(r.f.map(x => x.t)) === J(['刪除', '存到這台裝置']) && new Set(r.f.map(x => x.w)).size === 1 && new Set(r.f.map(x => x.y)).size === 1 && r.f.every(x => x.in && !x.cut && !x.off) && r.seen && r.over <= 0, r); }

@@ -104,8 +104,8 @@ const HELP = () => {
   });
   const keys = be.r2.keys().filter(k => k.startsWith(`u/${uidC}/cv/${uidS}/`)), docs = await be.admin(`users/${uidS}/coachv`);
   const reel = docs.map(x => ({ id: x.id, ...x.data, d: JSON.parse(x.data.d) })).find(x => x.d.kind === 'reel');
-  check('R4 done window: 阿寶的當日影片, a 720×1280 video with four pictures (opening, two clips, ending), 重做 | 存到這台裝置 | 傳給阿寶 the same width on one row',
-    r.title === '阿寶的當日影片' && r.w === 720 && r.h === 1280 && r.shots === 4 && r.btns.join('|') === '重做|存到這台裝置|傳給阿寶' && r.eq, r);
+  check('R4 done window: 阿寶的當日影片, a 720×1280 video with four pictures (opening, two clips, ending), 重做 | 存到這台裝置 | 分享 | 傳給阿寶 the same width on one row',
+    r.title === '阿寶的當日影片' && r.w === 720 && r.h === 1280 && r.shots === 4 && r.btns.join('|') === '重做|存到這台裝置|分享|傳給阿寶' && r.eq, r);
   check('R5 sending stores the video in the coach\'s folder and a reel document on the student (that day, no exercise, a thumbnail, its length)',
     r.toast === '已傳給阿寶' && keys.length === 2 && docs.length === 2 && reel && reel.from === uidC && reel.room === 'r1' && reel.d.date === DAY && reel.d.exerciseId === '' && /^data:image\/jpeg/.test(reel.d.thumb || '') && reel.d.durationSec >= 12 && reel.d.durationSec <= 15,
     { toast: r.toast, keys, reel: reel && { ...reel, d: { ...reel.d, thumb: (reel.d.thumb || '').length } } });
