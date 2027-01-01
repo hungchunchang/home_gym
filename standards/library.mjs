@@ -41,7 +41,7 @@ const squatTo = (b, t, a, k, tr) => stand(b, mix(2, a, t), mix(178, k, t), mix(2
 export const LIB_MOVES = {
   /* 彎舉 */
   'seated-curl'(b, t) { const j = seat(b, 0), a = arm(b, j.shoulder, 180, mix(172, 36, t)); return { ...j, ...a }; },
-  'curl-alt': Object.assign((b, t) => { const j = tall(b), a = arm(b, j.shoulder, 180, mix(170, 38, t)), o = arm(b, j.shoulder, 180, 170); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand }; }, { alt: true }),
+  'curl-alt': Object.assign((b, t) => { const j = tall(b), a = arm(b, j.shoulder, 180, mix(170, 38, t)), o = arm(b, j.shoulder, 180, 170); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand, both: true }; }, { alt: true }),
   'incline-curl'(b, t) { const j = recline(b, 50), a = arm(b, j.shoulder, 180, mix(176, 42, t)); return { ...j, ...a }; },
   'preacher-curl'(b, t) {
     const j = seat(b, 14), s = j.shoulder, a = arm(b, s, 128, mix(124, 12, t)), pad = d => go(go(s, d, 128), 6.5, 218);
@@ -52,13 +52,13 @@ export const LIB_MOVES = {
 
   /* 肩推 */
   'seated-press'(b, t) { const j = seat(b, -4, true), s = j.shoulder, a = reach(b, s, mixP(add(s, 13, 3), add(s, 2, (b.upper + b.fore) * .985), t)); return { ...j, ...a }; },
-  'press-alt': Object.assign((b, t) => { const j = tall(b), s = j.shoulder, a = reach(b, s, mixP(add(s, 13, 3), add(s, 2, (b.upper + b.fore) * .985), t)), o = reach(b, s, add(s, 13, 3)); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand }; }, { alt: true }),
+  'press-alt': Object.assign((b, t) => { const j = tall(b), s = j.shoulder, a = reach(b, s, mixP(add(s, 13, 3), add(s, 2, (b.upper + b.fore) * .985), t)), o = reach(b, s, add(s, 13, 3)); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand, both: true }; }, { alt: true }),
   'press-behind-neck'(b, t) {   // 手肘往兩邊張開，從側面看上臂變短
     const j = tall(b), s = j.shoulder, top = add(s, -2, (b.upper + b.fore) * .985), hand = mixP(add(s, -7, 6), top, t);
     return { ...j, hand, elbow: mixP(add(s, -3, -16), go(s, b.upper, dirOf(s, top)), t) };
   },
   'push-press': Object.assign((b, t) => {   // 膝蓋微彎借力 → 站直把槓推過頭 → 放回肩膀
-    const dip = Math.sin(Math.PI * ease(t, 0, .3)), up = ease(t, .22, .5) - ease(t, .7, .95), j = stand(b, 14 * dip, 180 - 34 * dip, 2 * dip), s = j.shoulder, a = reach(b, s, mixP(add(s, 13, 3), add(s, 2, (b.upper + b.fore) * .985), up));
+    const dip = Math.sin(Math.PI * ease(t, 0, .44)), up = ease(t, .3, .56) - ease(t, .72, .95), j = stand(b, 20 * dip, 180 - 46 * dip, 3 * dip), s = j.shoulder, a = reach(b, s, mixP(add(s, 13, 3), add(s, 2, (b.upper + b.fore) * .985), up));
     return { ...j, ...a };
   }, { loop: true }),
   thruster: Object.assign((b, t) => {   // 蹲下去 → 站起來順勢推過頭
@@ -68,12 +68,12 @@ export const LIB_MOVES = {
 
   /* 平舉、聳肩、直立划船 */
   'front-raise'(b, t) { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)); return { ...j, ...a }; },
-  'front-raise-alt': Object.assign((b, t) => { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)), o = arm(b, j.shoulder, 176, 172); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand }; }, { alt: true }),
+  'front-raise-alt': Object.assign((b, t) => { const j = tall(b), a = arm(b, j.shoulder, mix(176, 88, t), mix(172, 86, t)), o = arm(b, j.shoulder, 176, 172); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand, both: true }; }, { alt: true }),
   'front-raise-high'(b, t) { const j = tall(b), a = arm(b, j.shoulder, mix(176, 6, t), mix(172, 4, t)); return { ...j, ...a }; },
   shrug(b, t) { const j = tall(b), s = add(j.shoulder, 0, 3.4 * t), a = arm(b, s, 178, 176); return { ...j, shoulder: s, ...a }; },
   'upright-row'(b, t) {   // 手肘往兩邊抬高，從側面看上臂變短
-    const j = tall(b), s = j.shoulder, hand = [s[0] + 7, mix(s[1] - (b.upper + b.fore) * .97, s[1] - 7, t)];
-    return { ...j, elbow: [s[0] + mix(2, 4, t), mix(s[1] - b.upper, s[1] + 5, t)], hand };
+    const j = tall(b), s = j.shoulder, hand = [s[0] + 8, mix(s[1] - (b.upper + b.fore) * .97, s[1] - 13, t)];
+    return { ...j, elbow: [s[0] + mix(2, 3, t), mix(s[1] - b.upper, s[1] + 8, t)], hand };
   },
 
   /* 三頭肌 */
@@ -83,29 +83,29 @@ export const LIB_MOVES = {
   'seated-triceps-extension'(b, t) { const j = seat(b, 0, true), a = arm(b, j.shoulder, 8, mix(-112, 12, t)); return { ...j, ...a }; },
 
   /* 腿 */
-  lunge: Object.assign((b, t) => {   // 站著 → 往前跨一步蹲下 → 推回來
-    const L = (b.thigh + b.shank) * .99, S = L * .62, k = ease(t, 0, 1), ankle = [S * k, 5 * Math.sin(Math.PI * t) * (t < 1 ? 1 : 0)], ankle2 = [0, 9 * k], hip = [S * .46 * k, mix(L, b.shank + 9, k)], shoulder = go(hip, b.trunk, 6 * k), a = arm(b, shoulder, 180, 178);
-    return { ankle, knee: kneeOf(b, ankle, hip), hip, shoulder, ankle2, knee2: knee2Of(b, hip, ankle2), toe2: [b.foot * .62, 0], ...a };
+  lunge: Object.assign((b, t) => {   // 站著 → 往前跨一大步蹲下（後腳跟抬起來、後膝快碰到地）→ 推回來
+    const L = (b.thigh + b.shank) * .99, S = L * .84, k = ease(t, 0, 1), ankle = [S * k, 5 * Math.sin(Math.PI * t) * (t < 1 ? 1 : 0)], ankle2 = [-3 * k, 22 * k], hip = [S * .5 * k, mix(L, b.thigh + 10, k)], shoulder = go(hip, b.trunk, 6 * k), a = arm(b, shoulder, 180, 178);
+    return { ankle, knee: kneeOf(b, ankle, hip), hip, shoulder, ankle2, knee2: knee2Of(b, hip, ankle2), toe2: [ankle2[0] + mix(b.foot * .72, 13, k), 0], ...a };
   }, { alt: true }),
-  'rear-lunge': Object.assign((b, t) => {   // 站著 → 往後跨一步蹲下 → 收回來
-    const L = (b.thigh + b.shank) * .99, S = L * .62, k = ease(t, 0, 1), ankle = [0, 0], ankle2 = [-S * k, 9 * k + 4 * Math.sin(Math.PI * t) * (t < 1 ? 1 : 0)], hip = [-S * .5 * k, mix(L, b.shank + 9, k)], shoulder = go(hip, b.trunk, 8 * k), a = arm(b, shoulder, 180, 178);
-    return { ankle, knee: kneeOf(b, ankle, hip), hip, shoulder, ankle2, knee2: knee2Of(b, hip, ankle2), toe2: [ankle2[0] + b.foot * .62, 9 * k * .1], ...a };
+  'rear-lunge': Object.assign((b, t) => {   // 站著 → 往後跨一大步蹲下 → 收回來
+    const L = (b.thigh + b.shank) * .99, S = L * .84, k = ease(t, 0, 1), ankle = [0, 0], ankle2 = [-S * k - 3 * k, 22 * k + 4 * Math.sin(Math.PI * t) * (t < 1 ? 1 : 0)], hip = [-S * .5 * k, mix(L, b.thigh + 10, k)], shoulder = go(hip, b.trunk, 8 * k), a = arm(b, shoulder, 180, 178);
+    return { ankle, knee: kneeOf(b, ankle, hip), hip, shoulder, ankle2, knee2: knee2Of(b, hip, ankle2), toe2: [ankle2[0] + mix(b.foot * .72, 13, k), 0], ...a };
   }, { alt: true }),
   'box-squat'(b, t) { const j = squatTo(b, t, 12, 88, 32), e = squatTo(b, 1, 12, 88, 32); return { ...j, boxes: [[e.hip[0] - 24, 0, e.hip[0] + 6, e.hip[1] - 9]] }; },
   'dumbbell-squat'(b, t) { const j = squatTo(b, t, 30, 78, 36), a = arm(b, j.shoulder, 180, 180); return { ...j, ...a }; },
   'bench-squat'(b, t) { const j = squatTo(b, t, 12, 88, 30), e = squatTo(b, 1, 12, 88, 30), a = arm(b, j.shoulder, 180, 180); return { ...j, ...a, boxes: [[e.hip[0] - 24, 0, e.hip[0] + 6, e.hip[1] - 9]] }; },
   'jump-squat': Object.assign((b, t) => {   // 蹲下 → 跳起來 → 落地
-    const down = ease(t, 0, .4) - ease(t, .4, .55) + .5 * (ease(t, .8, .9) - ease(t, .9, 1)), air = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - .52) / .3))), j = squatTo(b, down, 30, 82, 34), up = 16 * air, p = {};
+    const down = ease(t, 0, .4) - ease(t, .4, .55) + .5 * (ease(t, .8, .9) - ease(t, .9, 1)), air = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - .52) / .3))), j = squatTo(b, down, 30, 82, 34), up = 26 * air, p = {};
     for (const k in j) p[k] = add(j[k], 0, up);
-    return { ...p, foot: [p.ankle[0] + b.foot * .7, up * .45], ...swing(b, p.shoulder, [150, 120], [185, 178], 1 - down) };
+    return { ...p, foot: [p.ankle[0] + b.foot * .62, Math.max(0, up - 9)], ...swing(b, p.shoulder, [150, 120], [185, 178], 1 - down) };
   }, { loop: true }),
   'seated-calf-raise'(b, t) {
     const up = 7 * t, hip = [0, b.shank], ankle = [b.thigh - 3, up], knee = joint(hip, ankle, b.thigh, b.shank, 1), shoulder = go(hip, b.trunk, 4), hand = add(knee, -5, 6);
     return { ankle, knee, hip, shoulder, foot: [ankle[0] + b.foot * .7, 2], ...reach(b, shoulder, hand), boxes: [[-15, 0, b.thigh * .55, b.shank - 5], [ankle[0] + 6, 0, ankle[0] + 24, 2.5]] };
   },
   'seated-leg-curl'(b, t) {
-    const h = b.shank + 12, hip = [0, h], knee = [b.thigh, h], a = mix(96, 196, t), ankle = go(knee, b.shank, a), j = { ankle, knee, hip, shoulder: go(hip, b.trunk, -12) }, back = d => go(go(hip, d, -12), 8.5, -102);
-    return { ...j, foot: go(ankle, 11, a - 88), ...arm(b, j.shoulder, 170, 120), boxes: [[-15, 0, b.thigh * .7, h - 5]], limbs: [{ pts: [back(-4), back(b.trunk * .9)], w: 6 }] };
+    const h = b.shank + 12, hip = [0, h], knee = [b.thigh, h], a = mix(96, 214, t), ankle = go(knee, b.shank, a), roll = go(ankle, 7, a + 90), j = { ankle, knee, hip, shoulder: go(hip, b.trunk, -12) }, back = d => go(go(hip, d, -12), 8.5, -102);
+    return { ...j, foot: go(ankle, 11, a - 88), ...arm(b, j.shoulder, 170, 120), boxes: [[-15, 0, b.thigh * .7, h - 5]], limbs: [{ pts: [back(-4), back(b.trunk * .9)], w: 6 }, { pts: [add(roll, -.5, 0), add(roll, .5, 0)], w: 8 }] };
   },
 
   /* 臀、下背 */
@@ -118,9 +118,9 @@ export const LIB_MOVES = {
     const ankle = [0, 12], knee = go(ankle, b.shank, 42), hip = go(knee, b.thigh, 42), tr = mix(128, 44, t), shoulder = go(hip, b.trunk, tr), pad = go(hip, 9, 132);
     return { ankle, knee, hip, shoulder, foot: go(ankle, 12, 132), elbow: go(shoulder, b.upper * .8, tr + 150), hand: go(shoulder, 8, tr + 100), limbs: [{ pts: [go(pad, -16, 42), go(pad, 6, 42)], w: 7 }, { pts: [[ankle[0] - 8, 0], go(ankle, 5, 222)], w: 4 }], boxes: [[pad[0] - 3, 0, pad[0] + 4, pad[1] - 2]] };
   },
-  'glute-kickback'(b, t) {   // 四足跪姿，一隻腳往後往上踢
-    const e = POSES['bird-dog'](b), d = dirOf(e.hip, e.shoulder), knee = go(e.hip, b.thigh, mix(180, d + 182, t)), ankle = go(knee, b.shank, mix(-92, d + 150, t));
-    return { ...e, marks: [], knee, ankle, foot: go(ankle, 10, mix(-150, d + 210, t)), elbow: e.elbow2, hand: e.hand2 };
+  'glute-kickback'(b, t) {   // 四足跪姿，膝蓋保持彎著，一隻腳往上抬到大腿跟背一樣高
+    const e = POSES['bird-dog'](b), d = dirOf(e.hip, e.shoulder), th = mix(180, d + 180, t), knee = go(e.hip, b.thigh, th), ankle = go(knee, b.shank, th + 90);
+    return { ...e, marks: [], knee, ankle, foot: go(ankle, 10, th + mix(55, 90, t)), box: [add(ankle, -12, 8), add(ankle, -12, -4)], elbow: e.elbow2, hand: e.hand2 };
   },
   'pull-through'(b, t) {   // 背對低滑輪，繩子從兩腿中間往後拉：屁股往後坐再站直
     const j = stand(b, mix(6, 1, t), mix(150, 178, t), mix(62, 2, t)), hand = [j.hip[0] + mix(-9, 6, t), j.hip[1] - mix(16, 9, t)];

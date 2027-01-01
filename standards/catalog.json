@@ -45,18 +45,16 @@
  "bridge": ["Pelvic_Tilt_Into_Bridge"],
  "bulgarian-split-squat:d": ["Split_Squat_with_Dumbbells"],
  "seated-curl:d": ["Seated_Dumbbell_Curl", "Seated_Dumbbell_Inner_Biceps_Curl"],
- "curl-alt:d": ["Dumbbell_Alternate_Bicep_Curl", "Alternate_Hammer_Curl", "Cross_Body_Hammer_Curl"],
+ "curl-alt:d": ["Dumbbell_Alternate_Bicep_Curl", "Alternate_Hammer_Curl"],
  "incline-curl:d": ["Incline_Dumbbell_Curl", "Incline_Hammer_Curls", "Incline_Inner_Biceps_Curl", "Flexor_Incline_Dumbbell_Curls"],
  "preacher-curl:p": ["Preacher_Curl", "Reverse_Barbell_Preacher_Curls"],
  "preacher-curl:d": ["One_Arm_Dumbbell_Preacher_Curl", "Preacher_Hammer_Dumbbell_Curl", "Two-Arm_Dumbbell_Preacher_Curl", "Zottman_Preacher_Curl"],
  "preacher-curl:cl": ["Cable_Preacher_Curl"],
- "preacher-curl:n": ["Machine_Preacher_Curls", "Machine_Bicep_Curl"],
  "concentration-curl:d": ["Concentration_Curls"],
  "concentration-curl:p": ["Seated_Close-Grip_Concentration_Barbell_Curl"],
  "spider-curl:p": ["Spider_Curl", "Barbell_Curls_Lying_Against_An_Incline"],
  "spider-curl:d": ["Dumbbell_Prone_Incline_Curl"],
  "seated-press:p": ["Barbell_Shoulder_Press", "Smith_Machine_Overhead_Shoulder_Press"],
- "seated-press:n": ["Machine_Shoulder_Military_Press", "Leverage_Shoulder_Press"],
  "seated-press:d": ["Arnold_Dumbbell_Press"],
  "press-alt:d": ["Standing_Alternating_Dumbbell_Press", "See-Saw_Press_Alternating_Side_Press"],
  "press-alt:k": ["Alternating_Kettlebell_Press", "Kettlebell_Seesaw_Press"],
@@ -103,5 +101,7 @@
  "rack-pull": ["Rack_Pulls", "Rack_Pull_with_Bands"],
  "calf-raise:B": ["Standing_Barbell_Calf_Raise", "Smith_Machine_Calf_Raise"],
  "step-up:B": ["Barbell_Step_Ups"],
- "bulgarian-split-squat:B": ["One_Leg_Barbell_Squat", "Smith_Single-Leg_Split_Squat"]
+ "bulgarian-split-squat:B": ["One_Leg_Barbell_Squat", "Smith_Single-Leg_Split_Squat"],
+ "preacher-curl:h": ["Machine_Preacher_Curls", "Machine_Bicep_Curl"],
+ "seated-press:h": ["Machine_Shoulder_Military_Press", "Leverage_Shoulder_Press"]
 }
