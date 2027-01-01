@@ -16,6 +16,7 @@
 | `track.mjs` | 示範上的追蹤線和角度：每一項標準量的是哪個關節 |
 | `embed.mjs` | 把上面這些放進 `運動筆記.html` 的 `const STD`（不要直接改網頁裡那一段） |
 | `check.mjs` | 檢查（`npm test` 會跑） |
+| `graph/` | 動作關係圖的資料庫：練到的肌肉、研究數字、進退階（看裡面的 README） |
 | `overview.md` | 給人看的總表，由 `build.mjs` 做出來，不要直接改 |
 
 ## 加一個動作

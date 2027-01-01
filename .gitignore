@@ -40,3 +40,4 @@ client_secret*.json
 # 測試跑完留下的截圖和紀錄
 test/web/out/
 test/server/out/
+standards/graph/graph.sql
