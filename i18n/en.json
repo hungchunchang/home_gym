@@ -2874,5 +2874,7 @@
  "怎麼數": "How to count",
  "自己數": "Count myself",
  "用飼料（{n} 份）": "Use food ({n} left)",
- "餵牠": "Feed"
+ "餵牠": "Feed",
+ "分享到": "Share to",
+ "影片已存到這台裝置，請在 {name} 選它上傳": "Video saved to this device. Pick it in {name} to upload"
 }
