@@ -57,12 +57,12 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
 
   // 挑片段
   await day(D);
-  await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .rl-strip img').length >= 20, 15000); await __t.frames(2); });
+  await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .rl-strip.full').length >= 2, 15000); await __t.frames(2); });
   st = await ev(() => { const rows = [...__t.modal().querySelectorAll('.rl-row:not(.pic)')];
     return rows.map(r => ({ name: r.querySelector('h3').textContent, on: r.querySelector('.rl-sets .btn-primary') && r.querySelector('.rl-sets .btn-primary').textContent, sets: r.querySelectorAll('.rl-sets .btn').length,
       max: +r.querySelector('.rl-range').max, val: +r.querySelector('.rl-range').value, time: r.querySelector('.rl-time b').textContent, imgs: r.querySelectorAll('.rl-strip img').length })); });
-  check('V3 the picker: one row per exercise with clips, set 3 selected with its weight, a 10-frame strip, the 4-second window in the middle of the clip',
-    st.length === 2 && st[0].name === (await ev(() => __A)) && /第 3 組/.test(st[0].on) && /10 公斤 × 8 下/.test(st[0].on) && st[0].sets === 2 && st[0].imgs === 10 && Math.abs(st[0].max - (6.5 - 4)) < .6 && Math.abs(st[0].val - st[0].max / 2) < .4 && st[1].sets === 1, st);
+  check('V3 the picker: one row per exercise with clips, set 3 selected with its weight, a strip of frames, the 4-second window in the middle of the clip',
+    st.length === 2 && st[0].name === (await ev(() => __A)) && /第 3 組/.test(st[0].on) && /10 公斤 × 8 下/.test(st[0].on) && st[0].sets === 2 && st[0].imgs >= 10 && Math.abs(st[0].max - (6.5 - 4)) < .6 && Math.abs(st[0].val - st[0].max / 2) < .4 && st[1].sets === 1, st);
   await p.shot(path.join(OUT, 'edit-1280.png'));
   st = await ev(async () => { const r = __t.modal().querySelector('.rl-row:not(.pic)'), inp = r.querySelector('.rl-range'); inp.value = '0'; inp.dispatchEvent(new Event('input')); await __t.frames(1);
     const w = r.querySelector('.rl-win'); return { time: r.querySelector('.rl-time b').textContent, left: w.style.left }; });
@@ -93,7 +93,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
     const r = __t.modal().querySelector('.rl-row:not(.pic)'); return /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent); });
   check('V9 "redo" goes back to the picker with the same choices', st);
   // 取消勾選：兩個都不放就做不了
-  st = await ev(async () => { for (const c of __t.modal().querySelectorAll('.rl-head input')) { c.checked = false; c.dispatchEvent(new Event('change')); }
+  st = await ev(async () => { for (const c of __t.modal().querySelectorAll('.rl-row .rl-head input')) { c.checked = false; c.dispatchEvent(new Event('change')); }
     await __t.click('做成影片'); return { still: !!__t.modal().querySelector('.rl-row'), toast: __t.lastToast(), off: __t.modal().querySelectorAll('.rl-row.off').length, rows: __t.modal().querySelectorAll('.rl-row').length }; });
   check('V10 unticking every exercise: nothing is made, it says to include at least one clip', st.still && st.off === st.rows && st.toast === '至少要放一段影片', st);
   await ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });
@@ -123,12 +123,12 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   /* 做好的留在紀錄那一天（12-25）：重看、存到裝置、分享、刪除；「重做」換掉剛剛那一支，從那一天再做的是另外一支 */
   await ev(async () => { for (const v of [...S.videos.values()].filter(isReel)) await deleteVideo(v.id); reelPaint(); });
   await day(D);
-  const make = async () => { await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .rl-strip img').length >= 20, 15000); await __t.click('做成影片');
+  const make = async () => { await ev(async () => { await __t.click('做成當日影片'); await __t.until(() => document.querySelectorAll('.modal .rl-strip.full').length >= 2, 15000); await __t.click('做成影片');
     await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000, 200); }); };
   await make();
   st = await ev(async D => { const vs = reelsOf(D), v = vs[0], b = await videoBlob(v.id); return { n: vs.length, ex: v.exerciseId, date: v.date, thumb: !!v.thumb, dur: v.durationSec, blob: b && b.size, size: v.size, prim: [...S.exercises.values()].some(e => e.primaryVideoId === v.id) }; }, D);
   check('V13 a finished day video is kept by itself: a video of that day that belongs to no exercise, with a thumbnail, length and its file', st.n === 1 && st.ex === null && st.date === D && st.thumb && st.dur >= 10 && st.blob === st.size && !st.prim, st);
-  st = await ev(async D => { const was = reelsOf(D)[0].id; await __t.click('重做'); await __t.until(() => document.querySelectorAll('.modal .rl-strip img').length >= 20, 15000); const mid = reelsOf(D).map(v => v.id); await __t.click('做成影片');
+  st = await ev(async D => { const was = reelsOf(D)[0].id; await __t.click('重做'); await __t.until(() => document.querySelectorAll('.modal .rl-strip.full').length >= 2, 15000); const mid = reelsOf(D).map(v => v.id); await __t.click('做成影片');
     await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 40000, 200); return { was, mid, now: reelsOf(D).map(v => v.id), old: !!(await DB.get('blobs', was)) }; }, D);
   check('V14 "redo" replaces the one just made, and only once the new one is done', st.mid.join() === st.was && st.now.length === 1 && st.now[0] !== st.was && !st.old, st);
   await ev(() => { while (modalStack.length) modalStack[modalStack.length - 1].close(); });

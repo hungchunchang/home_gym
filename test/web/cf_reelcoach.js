@@ -83,7 +83,7 @@ const HELP = () => {
 
   // ---------- 2 挑片段 ----------
   r = await C.ev(async () => {
-    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length && [...__t.modal().querySelectorAll('.rl-strip img')].length >= 20, 30000); await __t.frames(2);
+    await __t.click('做成阿寶的當日影片'); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length && [...__t.modal().querySelectorAll('.rl-strip.full')].length >= 2, 30000); await __t.frames(2);
     const m = __t.modal();
     return { title: m.querySelector('h2').textContent, rows: [...m.querySelectorAll('.rl-row')].map(x => ({ name: x.querySelector('h3').textContent, sets: [...x.querySelectorAll('.rl-sets button')].map(b => [...b.children].map(s => s.textContent).join('/')), on: x.querySelector('input[type=checkbox]').checked,
       pic: x.classList.contains('pic'), wait: (x.querySelector('.rl-wait') || {}).textContent || null })) };

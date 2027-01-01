@@ -3255,14 +3255,18 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 :is(.rl-row, .rl-part).off > :not(.rl-head) { opacity: .45; }
 .rl-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-width: 0; }
 .rl-head h3 { margin: 0; font-size: 1.15rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.rl-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0 .8rem; }
-.rl-sets .btn { display: flex; flex-direction: column; gap: .1rem; padding: .45rem .3rem; min-height: 0; line-height: 1.2; }
+/* 選哪一組：淺色的小膠囊，寬度跟著字走，選到的是深咖啡色的框；只有一組就只是字（視覺審美員 2027-01-01） */
+.rl-sets { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 .7rem; }
+.rl-sets .btn, .rl-sets .btn:hover { display: inline-flex; align-items: baseline; gap: .6rem; padding: .3rem .9rem; min-height: 2.75rem; line-height: 1.2; align-content: center; background: #fbe6c6; color: var(--ink); border: 0; box-shadow: none; }
+.rl-sets .btn > span { align-self: center; } .rl-sets .btn.btn-primary { box-shadow: inset 0 0 0 2px var(--sel); }
+.rl-sets .btn:only-of-type, .rl-sets .btn:only-of-type:hover { background: none; box-shadow: none; padding: 0; min-height: 1.8rem; cursor: default; }
 .rl-sets .btn .s { font-size: .82rem; font-weight: 600; opacity: .85; }
-.rl-strip { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); height: 3.6rem; border-radius: .55rem; overflow: hidden; background: #10131b; touch-action: none; }
+.rl-strip { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 4.75rem; border-radius: .55rem; overflow: hidden; background: #10131b; touch-action: none; }
 .rl-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rl-sets > .rl-wait { grid-column: 1 / -1; margin: 0; }
+.rl-sets > .rl-wait { flex: 1 0 100%; margin: 0; }
 :is(.rl-row, .rl-part) > .rl-wait { margin: .5rem 0 0; } .rl-wait[hidden], .rl-strip[hidden] { display: none; } .rl-wait .btn { margin-left: .5rem; }
-.rl-covers { display: flex; flex-wrap: wrap; gap: .5rem; margin: .65rem 0 .8rem; }
+.rl-part { grid-template-rows: auto auto 1fr; } .rl-end { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: 1fr; } .rl-end > .rl-frame { grid-row: 1; }
+.rl-covers { display: flex; flex-wrap: wrap; gap: .55rem; margin: .5rem 0 .7rem; padding: 5px; margin-left: -5px; }
 .rl-pick { width: 3.3rem; aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: .6rem; overflow: hidden; background: #f6e3c4; color: #5a3f2e; display: grid; place-items: center; cursor: pointer; }
 .rl-pick img { width: 100%; height: 100%; object-fit: cover; display: block; } .rl-pick.on { outline: 3px solid var(--sel); outline-offset: 2px; }
 .rl-pick:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -3275,14 +3279,14 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
 #rl-host { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; overflow: hidden; opacity: .01; pointer-events: none; }
 #rl-host > video { width: 2px; height: 2px; display: block; }
 .rl-see { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; }
-.rl-see > * { filter: drop-shadow(0 1px 4px rgba(0,0,0,.7)); }
+.rl-see > * { box-sizing: content-box; width: 1.5rem; height: 1.5rem; padding: .45rem; border-radius: 50%; background: rgba(51, 36, 28, .6); }
 .rl-win { position: absolute; top: 0; bottom: 0; min-width: 2.2rem; border: 3px solid var(--primary); border-radius: .55rem; box-shadow: 0 0 0 999px rgba(243,245,249,.62); pointer-events: none; }
 .rl-win::before, .rl-win::after { content: ''; position: absolute; top: 50%; width: .4rem; height: 1.6rem; margin-top: -.8rem; border-radius: .2rem; background: var(--primary); }
 .rl-win::before { left: -.38rem; } .rl-win::after { right: -.38rem; }
 .rl-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .rl-strip:has(.rl-range:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
-.rl-time { display: grid; grid-template-columns: 1fr auto 1fr; font-size: .86rem; color: var(--ink-2); margin-top: .3rem; font-variant-numeric: tabular-nums; }
-.rl-time b { color: var(--ink); } .rl-time span:last-child { text-align: right; }
+.rl-time { position: relative; display: flex; justify-content: space-between; font-size: .86rem; color: var(--ink-2); margin-top: .3rem; font-variant-numeric: tabular-nums; }
+.rl-time b { position: absolute; left: clamp(5.2rem, var(--at, 50%), 100% - 5.2rem); transform: translateX(-50%); color: var(--ink); white-space: nowrap; }
 .modal-foot.rl-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); justify-content: end; }
 .modal-foot.rl-foot3 { display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); justify-content: end; }
 .modal-foot.rl-foot4 { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); justify-content: end; }
@@ -3301,10 +3305,11 @@ p, li, .mrow-ex, .fline { text-wrap: pretty; }
   .rl-line { gap: .5rem; } .rl-line .rl-card { gap: .5rem; padding-right: .7rem; } .rl-line .rl-go .btn { padding-left: .8rem; padding-right: .8rem; }
   :is(.rl-row, .rl-part) { grid-template-columns: 4.6rem minmax(0, 1fr); grid-template-rows: auto; column-gap: .9rem; }
   :is(.rl-row, .rl-part) > .rl-frame { grid-row: 1; }
-  :is(.rl-row, .rl-part) > .rl-sets, :is(.rl-row, .rl-part) > .rl-strip, :is(.rl-row, .rl-part) > .rl-time, :is(.rl-row, .rl-part) > .rl-covers, :is(.rl-row, .rl-part) > .rl-wait { grid-column: 1 / -1; }
-  .rl-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; }
-  .rl-sets .btn .s { font-size: .74rem; }
-  .rl-strip { height: 3rem; }
+  :is(.rl-row, .rl-part) > .rl-sets, :is(.rl-row, .rl-part) > .rl-strip, :is(.rl-row, .rl-part) > .rl-time, :is(.rl-row, .rl-part) > .rl-wait { grid-column: 1 / -1; }
+  .rl-cover { grid-template-rows: auto auto; } .rl-cover > .rl-frame { grid-row: 1 / 3; } .rl-cover > .rl-strip { margin-top: .6rem; } .rl-end { grid-template-columns: 4.6rem minmax(0, 1fr); }
+  .rl-covers { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1.25rem 0 -5px; padding-right: 1.25rem; scrollbar-width: none; } .rl-pick { flex: 0 0 2.9rem; }
+  .rl-row > .rl-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; }
+  .rl-strip { height: 3.4rem; }
   .rl-done { grid-template-columns: 1fr; gap: 1rem; } .rl-done > .rl-frame { width: min(15rem, 100%); justify-self: center; }
   .rl-story { gap: .35rem; } .rl-story .t { font-size: .7rem; }
   .modal-foot.rl-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modal-foot.rl-foot4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
@@ -14667,6 +14672,7 @@ function reelDrop(v) { if (!v || reelPool.includes(v)) return; try { v.pause(); 
 const reelFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 function reelLines(ctx, text, max) {
   if (ctx.measureText(text).width <= max) return [text];
+  if (/[・·]/.test(text)) return text.split(/\s*[・·]\s*/).flatMap(t => reelLines(ctx, t, max));   // 「做了 3 個動作、4 組・總量 560 公斤」：在中間換行，不要斷在數字和單位中間
   const words = /\s/.test(text.trim()) ? text.split(/(\s+)/) : [...text], out = [];
   let line = '';
   for (const w of words) { const t = line + w; if (line && ctx.measureText(t).width > max) { out.push(line.trim()); line = w.trimStart(); } else line = t; }
@@ -14935,6 +14941,9 @@ async function scanClip(url, { kind, name, timed, dur }, off) {
       v = await reelVideo(url, 0); if (!v) throw new Error(reelWhy.get(url) || $t('影片讀不出畫面'));
       const ps = [], walk = !kind && SCAN_GO.test(name || ''), ar = v.videoWidth / v.videoHeight, end = Math.min(dur, timed ? SCAN.timed : dur);
       const t0 = performance.now(); let at = -1, moved = t0, tick = t0, idle = 0, cost = 40, step = false, looked = t0, hit = null;
+      /* 模型看第一格要先暖機（一兩秒）：停在第一格等它好了再放，不然影片已經放過去，第一下就漏掉了 */
+      for (let i = 0; i < 2; i++) { const t = performance.now(); try { const lm = P.detect(v, t); if (i) { ps.push(scanPose(lm, v.currentTime, ar)); at = v.currentTime; } } catch (e) { /* 沒關係 */ } cost = performance.now() - t; await vsl(0); }
+      v.playbackRate = Math.max(.25, Math.min(3, 1000 / SCAN.hz / Math.max(17, cost + 8))); tick = moved = performance.now();
       v.play().catch(() => { step = true; });
       while (!off()) {
         await Promise.race([reelNext(), vsl(1000)]);
@@ -14949,7 +14958,7 @@ async function scanClip(url, { kind, name, timed, dur }, off) {
           let lm = null; try { lm = P.detect(v, performance.now()); } catch (e) { /* 這一格沒算出來：當成沒看到 */ }
           ps.push(scanPose(lm, now, ar));
           cost += (performance.now() - moved - cost) * .2;
-          if (!step) { const rate = Math.max(.5, Math.min(3, 1000 / SCAN.hz / Math.max(17, cost + 8))); if (Math.abs(rate - v.playbackRate) > .25) v.playbackRate = rate; }
+          if (!step) { const rate = Math.max(.25, Math.min(3, 1000 / SCAN.hz / Math.max(17, cost + 8))); if (Math.abs(rate / v.playbackRate - 1) > .25) v.playbackRate = rate; }
           if (performance.now() - looked > 300 || step) { looked = performance.now(); hit = walk ? scanSpan(ps, true, dur, now) : scanPick(ps, kind, false); if (hit) break; }
         }
         if (v.ended || now >= end - .02 || performance.now() - t0 - idle > SCAN.wall) break;
@@ -14988,7 +14997,7 @@ async function openDayReel(date, keep = null, who = null, was = null) {
   const cut = items.cut = items.cut || { cover: { kind: 'card' }, tail: reelTailOn() };   // 封面、要不要訓練總結：跟著 items，按「重做」還在
   const cover = reelCover(date, items, who, cut), rows = items.map(x => reelRow(x, () => cover.paint(x)));
   const m = openModal({ title: reelTitle(who), wide: true, body: h('div', null, cover.el, rows.map(r => r.el), reelTail(date, items, who, cut)), onClose: () => { closed = true; wholePin--; cover.drop(); rows.forEach(r => r.drop()); },
-    actions: [B('btn-line btn-lg', $t('取消'), () => m.close()), B('btn-primary btn-lg', $t('做成影片'), async e => {
+    actions: [B('btn-primary btn-lg', $t('做成影片'), async e => {
       reelBless(3);
       const b = e.currentTarget, left = () => items.filter(x => x.on && x.busy).length;
       if (left()) {   // 要放的還沒載好：等一下，載好自己開始做
@@ -15016,7 +15025,7 @@ async function openDayReel(date, keep = null, who = null, was = null) {
       m.close();
       reelRun(date, items, who, was).catch(err => { console.error(err); reelFail(date, items, who, was, err); }).finally(() => { wholePin--; });
     })] });
-  m.foot.classList.add('rl-foot'); eqFit(m.foot);
+  m.foot.classList.add('rl-foot1');   // 離開用右上角的 ✕
   const vs = who && (cloud.cache.get(who) || {}).videos; if (vs) stuThumbs(who, vs, items.flatMap(x => x.vids.map(c => c.v.id))).then(ok => { if (ok && !closed) rows.forEach(r => r.still()); });
 }
 /* 排隊：一次兩個，輪到了回傳「好了」要叫的函式 */
@@ -15062,11 +15071,11 @@ function reelCover(date, items, who, cut) {
     try { const im = await reelImg(await photoToDataUrl(f)); if (!im) throw new Error('image'); const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); set({ kind: 'photo', img: cv, src: im.src }); }
     catch (e) { console.warn(e); say($t('這張照片讀不出來，請換一張 JPG 或 PNG 的照片')); }
   };
-  const card = reelSheet('head', { ...reelInfo(date, items, who, cut), cover: null }, 120).toDataURL('image/jpeg', .8);
+  const card = reelSheet('head', { ...reelInfo(date, items, who, cut), cover: null, sub: '' }, 120).toDataURL('image/jpeg', .8);
   const paint = () => {
     const c = C(), one = (on, label, src, fn, more) => h('button', { type: 'button', class: 'rl-pick' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': label, title: label, onclick: fn }, src ? h('img', { src, alt: '' }) : null, more || null);
     setKids(opts, one(c.kind === 'card', $t('日期'), card, () => set({ kind: 'card' })),
-      clips().map(x => one(c.kind === 'clip' && c.x === x, x.it.name, x.imgs[x.len && x.dur ? Math.min(9, Math.floor((x.start + x.len / 2) / x.dur * 10)) : 4], () => fromClip(x))),
+      clips().map(x => one(c.kind === 'clip' && c.x === x, x.it.name, x.imgs[x.len && x.dur ? Math.min(x.imgs.length - 1, Math.floor((x.start + x.len / 2) / x.dur * x.imgs.length)) : x.imgs.length >> 1], () => fromClip(x))),
       one(c.kind === 'photo', $t('選照片'), c.kind === 'photo' ? c.src : null, () => file.click(), c.kind === 'photo' ? null : icon('image', 24)));
     const on = c.kind === 'clip' && c.x.imgs; strip.hidden = !on;
     if (on) { range.max = String(Math.max(0, c.dur - .05)); range.value = String(c.at); setKids(strip, c.x.imgs.map(src => h('img', { src, alt: '' })), win, range); spot(); }
@@ -15099,7 +15108,7 @@ function reelRow(x, onPaint = () => {}) {
   const place = () => {
     const d = x.dur || 0, len = Math.min(segOf(), d || segOf()), st = Math.max(0, Math.min(x.start || 0, Math.max(0, d - len)));
     if (x.start != null) x.start = st;
-    win.style.left = d ? (st / d * 100) + '%' : '0'; win.style.width = d ? (len / d * 100) + '%' : '100%';
+    win.style.left = d ? (st / d * 100) + '%' : '0'; win.style.width = d ? (len / d * 100) + '%' : '100%'; tm.style.setProperty('--at', d && !x.scan ? ((st + len / 2) / d * 100) + '%' : '50%');
     tm.textContent = x.scan ? $t('找完整動作中…') : `${fmtClock(st)} – ${fmtClock(st + len)}`; tEnd.textContent = fmtClock(d);
   };
   range.oninput = () => { x.start = Number(range.value) || 0; x.scan = null; x.mine = true; said(null); place(); if (seen) still(); };
@@ -15119,7 +15128,7 @@ function reelRow(x, onPaint = () => {}) {
     place(); onPaint();
   };
   const paint = async () => {
-    const my = ++token, c = x.vids[x.pick]; x.url = null; x.busy = null; x.scan = null; x.imgs = null;
+    const my = ++token, c = x.vids[x.pick]; x.url = null; x.busy = null; x.scan = null; x.imgs = null; strip.classList.remove('full');
     setKids(sets, x.vids.map((y, i) => {
       const s = y.n != null ? x.it.sets[y.n] : null;
       return h('button', { class: 'btn ' + (i === x.pick ? 'btn-primary' : 'btn-line'), type: 'button', 'aria-pressed': String(i === x.pick), onclick: () => { if (x.pick === i) return; x.pick = i; x.start = null; x.len = null; x.mine = false; x.dur = null; paint(); } },
@@ -15153,17 +15162,18 @@ function reelRow(x, onPaint = () => {}) {
     if (x.start == null) x.start = Math.max(0, d / 2 - REEL.seg / 2);
     range.max = String(Math.max(0, d - Math.min(segOf(), d))); range.value = String(x.start);
     x.url = url; setKids(strip, win, range); still(); if (!x.len && !x.mine) find(); else place(); done();
-    /* 一條影片畫面：平均取 10 格 */
+    /* 一條影片畫面：每格照影片的比例（看得到全身），放得下幾格就平均取幾格 */
     const cw = 96, ch = Math.round(cw * (probe.videoHeight || 16) / (probe.videoWidth || 9)) || 96, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-    const imgs = [];
-    for (let i = 0; i < 10; i++) {
-      await reelSeek(probe, Math.min(d - .05, (i + .5) * d / 10), 1500);
+    const imgs = [], n = Math.max(10, Math.min(24, Math.round(strip.clientWidth / (strip.clientHeight * cw / ch)) || 10));
+    for (let i = 0; i < n; i++) {
+      await reelSeek(probe, Math.min(d - .05, (i + .5) * d / n), 1500);
       if (my !== token) { free(); return; }
       try { cv.getContext('2d').drawImage(probe, 0, 0, cw, ch); imgs.push(h('img', { src: cv.toDataURL('image/jpeg', .6), alt: '' })); } catch (e) { imgs.push(h('img', { alt: '' })); }
       setKids(strip, imgs, win, range);
     }
+    strip.classList.add('full');   // 每一格都畫好了
     x.imgs = imgs.map(i => i.getAttribute('src')).filter(Boolean); if (!x.imgs.length) x.imgs = null; onPaint();
-    if (!c.v.thumb) { c.shot = imgs[4] && imgs[4].getAttribute('src'); if (!seen) still(); }
+    if (!c.v.thumb) { c.shot = imgs[n >> 1].getAttribute('src'); if (!seen) still(); }
     reelDrop(probe); probe = null; free();
   };
   paint();
