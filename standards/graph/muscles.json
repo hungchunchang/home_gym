@@ -18,13 +18,14 @@
 {"id":"abs","zh":"腹直肌","en":"Rectus abdominis","lib":"abdominals","region":"核心"},
 {"id":"oblique","zh":"腹斜肌","en":"External and internal obliques","lib":"abdominals","region":"核心"},
 {"id":"tva","zh":"腹橫肌","en":"Transversus abdominis","lib":"abdominals","region":"核心"},
-{"id":"hip-flexor","zh":"髖屈肌（髂腰肌）","en":"Iliopsoas and hip flexors","lib":"abdominals","region":"髖臀"},
+{"id":"hip-flexor","zh":"髂腰肌","en":"Iliopsoas and hip flexors","lib":"abdominals","region":"髖臀"},
 {"id":"glute-max","zh":"臀大肌","en":"Gluteus maximus","lib":"glutes","region":"髖臀"},
-{"id":"glute-med","zh":"臀中肌（含臀小肌）","en":"Gluteus medius and minimus","lib":"abductors","region":"髖臀"},
+{"id":"glute-med","zh":"臀中肌","en":"Gluteus medius and minimus","lib":"abductors","region":"髖臀"},
+{"id":"tfl","zh":"闊筋膜張肌","en":"Tensor fasciae latae","lib":"abductors","region":"髖臀"},
 {"id":"adductor","zh":"內收肌群","en":"Hip adductors","lib":"adductors","region":"髖臀"},
 {"id":"quad","zh":"股四頭肌","en":"Quadriceps","lib":"quadriceps","region":"腿"},
-{"id":"hamstring","zh":"大腿後側肌群","en":"Hamstrings","lib":"hamstrings","region":"腿"},
-{"id":"calf","zh":"小腿後側（腓腸肌、比目魚肌）","en":"Gastrocnemius and soleus","lib":"calves","region":"腿"},
+{"id":"hamstring","zh":"膕旁肌群","en":"Hamstrings","lib":"hamstrings","region":"腿"},
+{"id":"calf","zh":"腓腸肌、比目魚肌","en":"Gastrocnemius and soleus","lib":"calves","region":"腿"},
 {"id":"tibialis","zh":"脛前肌","en":"Tibialis anterior","lib":"calves","region":"腿"},
 {"id":"neck","zh":"頸部肌群","en":"Neck muscles","lib":"neck","region":"頸"}
 ]

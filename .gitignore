@@ -41,3 +41,4 @@ client_secret*.json
 test/web/out/
 test/server/out/
 standards/graph/graph.sql
+standards/graph/*.sqlite

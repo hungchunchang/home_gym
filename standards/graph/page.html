@@ -1,250 +1,837 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>動作關係圖</title>
-<meta name="claude:search" content="健身動作的關係圖和資料庫：節點是動作，線是一起練到的肌肉，箭頭是從簡單到難的進退階。可以切換部位、進退階、相似、同一篇研究四種關係，改 SQL 重畫，點動作看每塊肌肉的研究數字、原文和連結。exercise graph, progression map, muscle network.">
+<meta name="claude:search" content="健身動作的關係圖資料庫：192 個動作、29 條肌肉、560 篇研究。換一段 SQL 就換一張圖（同一個部位、同一條肌肉、進退階、研究說誰練得多、同一篇研究量過、練的肌肉像不像），點動作看每一筆研究數字、原文和文獻連結。exercise graph database, progression, EMG evidence.">
 <style>
-:root{color-scheme:light;--bg:#fffaf0;--card:#fff;--ink:#33241c;--mute:#7a665a;--line:#eadfce;--soft:#f6ecdd;--sel:#33241c;--blue:#1f4fbf}
+:root{color-scheme:light;--page:#fffaf0;--stage:#fbf1dc;--card:#fff;--ink:#33241c;--ink-2:#6b4e3c;--sel:#33241c;--sel-ink:#fffaf0;--line:#ecdcc0;--line-strong:#a98f6d;--soft:#f3e6cf;--seg:#f6e3c8;--lip:#dfc79d;--edge:#b59a78;--axis:#cdb995;--tread:#e3bd8b;--primary:#1f4fbf;--warn:#a8410a;--warn-soft:#fbe6d2;
+--font:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC",monospace;--ctl:40px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:grid;grid-template:auto minmax(0,1fr)/204px minmax(0,1fr);overflow:hidden}
-body.open{grid-template-columns:204px minmax(0,1fr) 372px}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--font);overflow:hidden;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer;padding:0}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-header{grid-column:1/-1;display:flex;align-items:center;gap:8px 20px;padding:10px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
-.rel{display:flex;gap:4px}
-.rel button{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:18px;color:var(--mute)}
-.rel button[aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:700}
-.rel svg{width:22px;height:10px;flex:none}
-.seg{display:flex;background:var(--soft);border-radius:18px;padding:3px}
-.seg button{height:30px;padding:0 13px;border-radius:15px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--sel);color:#fffaf0}
-#find{height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:0 14px;width:170px;font-size:16px}
-.end{margin-left:auto;display:flex;gap:4px;align-items:center}
-.txt{height:36px;padding:0 10px;color:var(--ink);border-radius:18px}.txt[aria-pressed=true]{background:var(--soft)}
-aside{overflow:auto;padding:12px 8px 24px 12px;border-right:1px solid var(--line)}
-aside h2{font-size:13px;margin:14px 0 2px;padding:0 8px;display:flex;align-items:center;gap:7px;font-weight:700}aside h2:first-child{margin-top:0}
-i{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
-aside button{display:flex;width:100%;text-align:left;padding:3px 8px;min-height:28px;align-items:center;border-radius:8px;font-size:14px;line-height:1.3;justify-content:space-between;gap:6px}
-aside button span:last-child{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-aside button:hover{background:var(--soft)}aside button[aria-pressed=true]{background:var(--sel);color:#fffaf0}aside button[aria-pressed=true] span:last-child{color:#e6d9c6}
-#pick{display:none;height:36px;border:1px solid var(--line);border-radius:18px;appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237a665a' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;padding:0 32px 0 14px;font-size:16px}
-main{display:flex;flex-direction:column;overflow:hidden;position:relative}
-#wrap{flex:1;min-height:0;position:relative}
-#stage{height:100%;overflow:auto;position:relative;overscroll-behavior:contain}
-#stage svg.g{display:block}
-.node{cursor:pointer}.node rect{fill:#fff;stroke:#dccdb8;stroke-width:1}.node text{font-size:13px;fill:var(--ink)}
-.node:hover rect{stroke:var(--ink)}.node.on rect{fill:var(--sel);stroke:var(--sel)}.node.on text{fill:#fffaf0}
-.node:focus{outline:none}.node:focus-visible rect{stroke:var(--blue);stroke-width:3}
-.node.off rect{fill:var(--lf,var(--bg));stroke:none}.node.off text{fill:#a8998a}.node.off circle{opacity:.35}
-.e{fill:none;stroke-opacity:.42}.e.x{stroke-opacity:.13;stroke-width:1}.e.dir{stroke-opacity:.85}.e.hi{stroke-opacity:.9;stroke-width:2}.part .e.dir{stroke-opacity:.5;stroke-width:1.3}.part .e.dir:not(.off):not(.hi){opacity:.75}.part .e.hi{stroke-opacity:.9;stroke-width:2}.e.off{opacity:.07}
-.lane{font-size:14px;font-weight:700;fill:var(--ink)}.lv{font-size:13px;fill:var(--mute)}
-.zoom{position:absolute;right:14px;bottom:14px;display:flex;background:var(--soft);border-radius:18px}.zoom button{width:38px;height:36px;font-size:18px}
-#sqlbox{border-top:1px solid var(--line);padding:12px 16px;display:none;gap:10px 14px;align-items:center;background:var(--bg);grid-template-columns:minmax(0,1fr) auto}
-#sqlbox.on{display:grid}
-#sql{width:100%;height:128px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:var(--card);grid-column:1/-1;display:block}
-#run{background:var(--blue);color:#fff;height:36px;border-radius:18px;padding:0 20px;font-weight:600}
-#say{font-size:13px;color:var(--mute);margin:0;overflow:auto;max-height:150px}#say.bad{color:#b3261e}
-#side{display:none;overflow:auto;border-left:1px solid var(--line);padding:0 18px 40px;background:var(--card)}
-.open #side{display:block}
-.top{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:10px;margin:0 -18px;padding:10px 18px;border-bottom:1px solid var(--line)}
-#side h2{font-size:20px;line-height:1.25;margin:0;flex:1}#side .sub{color:var(--mute);font-size:14px;margin:8px 0 0}
-#side h3{font-size:14px;margin:20px 0 6px}
-#x{flex:none;width:36px;height:36px;font-size:22px;border-radius:18px;background:var(--soft)}
-.bar{display:grid;grid-template-columns:104px minmax(0,1fr) 40px 36px;gap:6px;align-items:center;width:100%;text-align:left;font-size:14px;min-height:28px;line-height:1.25;border-radius:6px}
-button.bar:hover{background:var(--soft)}
-.bar b{display:block;height:10px;border-radius:0 4px 4px 0;min-width:2px}.bar em{font-style:normal;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bar strong{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}.minor b{height:6px}
-.step{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.step:last-child{border:0}
-.step button,.sim button{font-weight:600;color:var(--blue);min-height:28px}
-.step span{color:var(--mute);margin-left:8px}.step p,.ev p{margin:4px 0;font-size:13px;line-height:1.55;color:#5a463a}#side a{white-space:nowrap;text-decoration-color:#b9c8ea;text-underline-offset:3px}[data-m]{scroll-margin-top:60px}
-.sim{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}.sim span{color:var(--mute);font-weight:400}
-.ev{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.ev strong{font-variant-numeric:tabular-nums}
-.ev q{display:block;quotes:none;font-size:13px;color:var(--ink);background:var(--soft);border-radius:8px;padding:6px 9px;margin:4px 0;overflow-wrap:anywhere}
-a{color:var(--blue)}
-table{border-collapse:separate;border-spacing:0;font-size:13px}
-th,td{padding:0;height:27px}thead th{position:sticky;top:0;background:var(--bg);z-index:2;height:112px;vertical-align:bottom;font-weight:400;border-bottom:1px solid var(--line)}
-thead th span{display:block;line-height:15px;height:15px;text-align:center}thead th span:last-child{margin-bottom:8px}
-tbody th{position:sticky;left:0;background:var(--bg);z-index:1;text-align:left;padding:0 10px 0 14px;font-weight:400;white-space:nowrap}
-td{width:38px;min-width:38px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--bg);border-radius:5px}
-th button{min-height:26px}th button:hover{text-decoration:underline}
-#load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:var(--bg);z-index:5}#load progress{width:220px;accent-color:var(--blue)}#load button{color:var(--blue);height:44px}
-@media(max-width:820px){
- body,body.open{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}aside{display:none}#pick{display:block;flex:1}
- header{padding:8px 12px;gap:8px}h1{font-size:18px;flex:1}.end{margin:0}.rel{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rel button{height:44px;border-radius:22px;padding:0;gap:4px;font-size:14px;justify-content:center}.rel svg{width:16px}
- .seg{order:4}.seg button{height:38px;padding:0 11px;border-radius:19px}.seg{border-radius:22px}#pick{order:5;height:44px;border-radius:22px}#find{order:2;width:130px;height:44px;border-radius:22px}
- tbody th{width:140px;min-width:140px;max-width:140px;white-space:normal;line-height:1.2;padding:3px 6px 3px 10px}th button{text-align:left}
- .open #side{position:fixed;inset:auto 0 0 0;height:62%;border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 24px #33241c40;z-index:6}
- .zoom button{width:44px;height:44px}.zoom{border-radius:22px}#run{height:44px;border-radius:22px}#x{width:44px;height:44px;border-radius:22px}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg{display:block;flex:none}
+a{color:inherit}
+
+#app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}
+header{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:8px 14px;padding:12px 16px 0;z-index:8}
+h1{margin:0 4px 0 2px;font-size:20px;line-height:1.2;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+h1 svg{width:20px;height:20px;color:#d98f57}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:14px;background:var(--seg);flex:none}
+.seg button{height:calc(var(--ctl) - 6px);padding:0 13px;border-radius:11px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+.seg button:not([aria-pressed=true]):hover{background:rgba(51,36,28,.08)}
+.seg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.seg button[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--sel-ink)}
+#rel .s{display:none}
+.find{position:relative;flex:1 1 170px;max-width:280px}
+.find input{width:100%;height:var(--ctl);border:1px solid var(--line-strong);border-radius:12px;background:#fff;padding:0 12px 0 36px;font-size:16px;outline-offset:0}
+.find input::placeholder{color:#8d7564}
+.find input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0 -2px 0 6px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' fill='none' stroke='%236b4e3c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center no-repeat}
+.find>svg{position:absolute;left:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--ink-2);pointer-events:none}
+#hits{position:absolute;left:0;top:calc(100% + 6px);z-index:30;margin:0;padding:6px;list-style:none;width:max-content;min-width:100%;max-width:min(92vw,440px);background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(51,36,28,.22)}
+#hits li{display:flex;align-items:center;gap:9px;min-height:var(--ctl);padding:4px 10px;border-radius:10px;cursor:pointer}
+#hits li[aria-selected=true]{background:var(--soft)}
+#hits li span{color:var(--ink-2);font-size:14px}
+#hits li.no{cursor:default;color:var(--ink-2)}
+.tools{margin-left:auto;display:flex;gap:6px;flex:none}
+.tb{height:var(--ctl);padding:0 13px;border-radius:12px;background:var(--soft);font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.tb svg{width:16px;height:16px}
+.tb[aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+.ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:8px 16px 10px;min-height:calc(var(--ctl) + 18px)}
+#opt{display:flex;align-items:center;gap:8px;flex:none}
+#opt label{font-weight:700;color:var(--ink-2);white-space:nowrap}
+#opt select{height:var(--ctl);border:1px solid var(--line-strong);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b4e3c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;padding:0 34px 0 12px;font-size:16px;max-width:100%}
+
+main{grid-column:1;grid-row:3;display:flex;flex-direction:column;min-height:0;padding:0 16px 16px}
+#stage{position:relative;flex:1 1 0;min-height:0;border-radius:18px;background:var(--stage);overflow:hidden}
+#scroll{position:absolute;inset:0 0 50px 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--axis) transparent;cursor:grab}
+#scroll.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+#sizer{position:relative}
+#canvas{position:absolute;transform-origin:0 0}
+.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.e{color:var(--edge)}
+.e .ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.e .ah{fill:currentColor;stroke:none}
+.e .hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+.e.spoke .ln{opacity:.6}
+.e.lo{opacity:.16}
+.e.on{color:var(--ink)}.e.on .ln{opacity:1;stroke-width:2.4px}
+.tread{fill:none;stroke:var(--tread);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.mk{position:absolute;white-space:nowrap;font-size:14px;line-height:18px;color:var(--ink-2);font-weight:500}
+.mk.b{font-weight:700;color:var(--ink)}
+.pl{position:absolute;display:flex;align-items:center;border-radius:9px;background:#fff;box-shadow:0 1px 0 var(--lip);color:var(--ink);font-weight:500;font-size:14px;line-height:1.2;white-space:nowrap;text-align:left;padding:0 10px 0 18px;transition:opacity .15s}
+.pl .nm{overflow:hidden;text-overflow:ellipsis}
+.pl .sp{position:absolute;left:3px;top:3px;bottom:3px;width:8px;display:flex;flex-direction:column;gap:1px;border-radius:5px 2px 2px 5px;overflow:hidden}
+.pl .sp i{display:block;flex:none;width:8px;background:var(--c)}
+.pl .sp i.a{background:none;border:solid var(--c);border-width:1px 2px}
+.pl.mir{padding:0 18px 0 10px;justify-content:flex-end}
+.pl.mir .sp{left:auto;right:3px;border-radius:2px 5px 5px 2px}
+.pl.x{padding-left:12px;background:var(--page);box-shadow:inset 0 0 0 1px var(--lip);cursor:default}
+.pl:not(.x):hover,.pl.hv{box-shadow:0 0 0 1.5px var(--ink);z-index:2}
+.pl.sel{background:var(--sel);color:var(--sel-ink);box-shadow:none;z-index:3}
+.pl.sel .sp{box-shadow:0 0 0 1px var(--sel)}
+.pl.dim{opacity:.36}
+.hub{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--page);box-shadow:inset 0 0 0 4px var(--c);border-radius:999px;font-weight:700;font-size:15px;line-height:1.2;color:var(--ink);text-align:center;white-space:nowrap}
+.hub small{font-weight:500;font-size:14px;line-height:1.2;color:var(--ink-2)}
+.hub.m{border-radius:16px;box-shadow:inset 0 0 0 3px var(--c);font-size:14px}
+button.hub:hover{background:#fff}
+.lg{position:absolute;left:14px;bottom:0;height:50px;max-width:calc(100% - 120px);display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:0 16px;font-size:13px;line-height:20px;color:var(--ink);pointer-events:none;overflow:hidden}
+.lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg .n{color:var(--ink-2)}
+.lg i{display:inline-block;width:8px;height:14px;border-radius:3px;background:var(--ink-2)}
+.lg i.a{background:none;border:solid var(--ink-2);border-width:1px 2px}
+.zoom{position:absolute;right:8px;bottom:5px;display:flex;gap:6px}
+.zoom button{width:var(--ctl);height:var(--ctl);border-radius:50%;background:var(--soft);display:grid;place-content:center}
+.zoom svg{width:14px;height:14px}
+#note{position:absolute;inset:0 0 50px 0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;pointer-events:none}
+#note p{margin:0;max-width:34em;overflow-wrap:anywhere}
+#note.bad p{color:var(--warn);font-weight:600}
+
+#drawer{flex:none;height:min(290px,44%);margin-top:12px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dh{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;flex:none}
+.dh .cnt{color:var(--ink-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.xb{width:var(--ctl);height:var(--ctl);border-radius:50%;display:grid;place-content:center;color:var(--ink-2);flex:none}
+.xb:hover{background:var(--soft)}.xb svg{width:15px;height:15px}
+#tsql{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,44%);grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;padding:0 12px 12px}
+#sql{width:100%;height:100%;min-height:88px;border:1px solid var(--line-strong);border-radius:12px;padding:10px 12px;font:14px/1.6 var(--mono);resize:none;background:var(--page);outline-offset:0;white-space:pre;overflow:auto}
+.exs{grid-row:1/3;grid-column:2;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding-right:2px;scrollbar-width:thin}
+.exs button{flex:none;text-align:left;min-height:34px;padding:5px 12px;border-radius:17px;background:var(--soft);font-size:14px;line-height:1.35}
+.exs button:hover{background:#ecdcbd}
+.runrow{display:flex;align-items:center;gap:12px}
+#err{flex:1;margin:0;font-size:14px;line-height:1.45;color:var(--warn);font-weight:600;overflow-wrap:anywhere;max-height:3.1em;overflow:auto}
+#err:empty{display:none}
+#run{flex:none;margin-left:auto;height:var(--ctl);padding:0 22px;border-radius:12px;background:var(--primary);color:#fff;font-weight:700}
+#ttab{flex:1;min-height:0;overflow:auto;padding:0 0 4px;scrollbar-width:thin}
+#ttab table{border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.4;min-width:100%}
+#ttab th{position:sticky;top:0;background:#fff;text-align:left;font-weight:700;padding:6px 14px;border-bottom:1px solid var(--line);white-space:nowrap;font-family:var(--mono);z-index:1}
+#ttab td{padding:5px 14px;border-bottom:1px solid #f6ecd9;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#ttab td.num{text-align:right}
+#ttab td a{text-decoration-color:var(--axis);text-underline-offset:3px}
+#ttab td button{text-decoration:underline;text-decoration-color:var(--axis);text-underline-offset:3px}
+#ttab td button:hover{text-decoration-color:var(--ink)}
+#ttab td i{color:#9c8672;font-style:normal}
+
+#panel{grid-column:2;grid-row:3;display:none;flex-direction:column;width:452px;margin:0 16px 16px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.open #panel{display:flex}
+#pbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 18px 28px;scrollbar-width:thin;scrollbar-color:var(--axis) transparent}
+.ph{flex:none;display:flex;align-items:flex-start;gap:10px;padding:14px 10px 10px 18px}
+.ph h2{margin:0;font-size:22px;line-height:1.25;flex:1}
+.ph h2 small{display:block;font-size:14px;font-weight:500;color:var(--ink-2);margin-top:2px}
+.grab{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;white-space:nowrap}
+.chip.q{background:none;padding:0;color:var(--ink-2);font-weight:500}
+.mrow{display:flex;gap:10px;align-items:baseline;margin:4px 0}
+.mrow .k{flex:none;width:4.6em;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.mrow .v{display:flex;flex-wrap:wrap;gap:2px 14px}
+.mu{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.dot.ring{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+#pbody h3{margin:22px 0 6px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.3;display:flex;align-items:baseline;gap:8px}
+#pbody h3 small{font-size:14px;font-weight:500;color:var(--ink-2)}
+#pbody h4{margin:14px 0 2px;font-size:15px;line-height:1.3;display:flex;align-items:center;gap:7px;scroll-margin-top:8px}
+#pbody h4 small{font-size:14px;font-weight:500;color:var(--ink-2)}
+.sub{margin:6px 0 0;color:var(--ink-2);font-size:14px}
+.para{margin:6px 0 0;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:9.3em minmax(0,1fr) 3em 2.8em;align-items:center;gap:8px;width:100%;min-height:32px;text-align:left;border-radius:8px;padding:0 4px;margin:0 -4px}
+button.bar:hover{background:var(--page)}
+.bar .t{height:12px;border-radius:6px;background:#f6ecd9;overflow:hidden}
+.bar .t b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c) 0,var(--c) calc(100% - 16px),transparent);opacity:.82;min-width:20px}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.bar em{font-style:normal;color:var(--ink-2);font-size:14px;text-align:right;white-space:nowrap}
+.mp{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 11px 3px 9px;border-radius:9px;background:var(--soft);font-weight:600;font-size:14px;line-height:1.25;text-align:left;vertical-align:middle}
+.mp:hover{box-shadow:0 0 0 1.5px var(--ink)}
+.mp i{width:6px;align-self:stretch;min-height:16px;border-radius:3px;background:var(--c);flex:none}
+.st{padding:9px 0;border-top:1px solid #f6ecd9}
+.st:first-of-type{border-top:0}
+.st .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.st .why{font-weight:700}
+.st .bas{color:var(--ink-2)}
+.refs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:5px;font-size:14px}
+.cites{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+.cite{display:inline-flex;align-items:center;gap:4px;min-height:24px;font-size:14px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--axis);text-underline-offset:3px;white-space:nowrap}
+a.cite:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.cite svg{width:11px;height:11px}
+.ntc{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.ntc:hover{box-shadow:0 0 0 1.5px var(--warn)}
+.tx{display:inline-flex;align-items:center;gap:5px;min-height:28px;font-weight:700;font-size:14px;color:var(--ink-2)}
+.tx:hover{color:var(--ink)}
+.tx svg,.evh>svg{width:12px;height:12px;transition:transform .15s}
+[aria-expanded=true]>svg{transform:rotate(180deg)}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 0;border-top:1px solid #f6ecd9}
+.ev:first-of-type{border-top:0}
+.evh{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:start;text-align:left;border-radius:8px;padding:2px 4px;margin:-2px -4px}
+.evh:hover{background:var(--page)}
+.evh>svg{grid-column:2;grid-row:1;margin-top:7px;color:var(--ink-2)}
+.evh .l1{grid-column:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.val b{font-size:17px}
+.how{color:var(--ink-2);font-size:14px}
+.cond{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.open>.evh .cond{display:block}
+.says{grid-column:1;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.vs{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-bottom:3px;font-weight:700}
+.src{grid-column:2;grid-row:1;padding-top:2px;max-width:10.5em;display:flex;justify-content:flex-end;align-items:flex-start}
+.src .cites{justify-content:flex-end}
+.more{grid-column:1/-1;margin:8px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;font-size:14px;line-height:1.55}
+.more dt{color:var(--ink-2);font-weight:700;white-space:nowrap}
+.more dd{margin:0;overflow-wrap:anywhere}
+.more dd.warn{color:var(--warn)}
+.qq{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:10px;background:var(--stage);font-size:14px;line-height:1.6;overflow-wrap:anywhere;overflow-x:auto}
+.qq mark{background:#ffd98a;color:inherit;border-radius:3px;padding:0 2px}
+.qq table{border-collapse:collapse;font-size:14px;line-height:1.4}
+.qq th,.qq td{padding:3px 12px 3px 0;text-align:left;vertical-align:top;white-space:nowrap}
+.qq th{font-weight:500;color:var(--ink-2)}
+.qq .lab{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:2px}
+
+#load{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--page)}
+#load .t{font-weight:700;font-size:17px}
+#load .p{width:240px;height:8px;border-radius:4px;background:var(--seg);overflow:hidden}
+#load .p b{display:block;height:100%;width:0;border-radius:4px;background:var(--ink);transition:width .15s}
+#load .why{max-width:30em;color:var(--warn);font-weight:600;overflow-wrap:anywhere}
+.btn{height:44px;padding:0 20px;border-radius:12px;background:var(--soft);font-weight:700;pointer-events:auto}
+
+@media(min-width:1600px){#panel{width:500px}}
+@media(max-width:1180px){#rel .f{display:none}#rel .s{display:inline}}
+@media(max-width:760px){
+ :root{--ctl:44px}
+ #app{grid-template-columns:minmax(0,1fr)}
+ header{flex-wrap:wrap;padding:8px 12px 0;gap:8px}
+ h1{font-size:17px;gap:6px;margin:0}h1 svg{width:17px;height:17px}
+ .find{flex:1 1 90px;max-width:none}
+ #hits{position:fixed;left:12px;right:12px;top:58px;width:auto;min-width:0;max-width:none;max-height:calc(100dvh - 80px);overflow:auto}
+ .tools{margin:0;gap:4px}.tb{padding:0 11px;min-width:44px;justify-content:center}.tb .t{display:none}
+ .seg button{height:44px}
+ #rel{order:9;width:100%}#rel button{flex:1 1 auto;padding:0 3px;font-size:14px}
+ .ctl{padding:8px 12px;gap:8px;min-height:0}
+ #part{width:100%;gap:0}#part button{flex:1 1 0;min-width:44px;padding:0;gap:3px;font-size:14px}.seg i{width:8px;height:8px}
+ #opt{width:100%}#opt select{flex:1}
+ main{padding:0 12px 12px}
+ .pl{font-size:15px;border-radius:12px;padding:0 12px 0 20px}.pl .sp{width:9px;border-radius:6px 2px 2px 6px}.pl .sp i{width:9px}
+ .lg{left:12px;right:108px;max-width:none;font-size:13px;gap:0 12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;pointer-events:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.lg::-webkit-scrollbar{display:none}.lg>span{flex:none}.lg>span:last-child{padding-right:22px}
+ #panel{position:fixed;left:0;right:0;bottom:0;z-index:20;width:auto;height:56dvh;margin:0;border:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(51,36,28,.24);transition:height .2s}
+ #panel.tall{height:92dvh}
+ .grab{display:block;flex:none;width:100%;height:44px;margin-bottom:-34px;position:relative}.ph .xb{position:relative;z-index:1}
+ .grab::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--axis)}
+ .ph{padding:10px 6px 8px 16px}.ph h2{font-size:21px}
+ #pbody{padding:0 16px 32px}
+ .mp{min-height:44px}.tx{min-height:44px}.bar{min-height:44px}.cite,.ntc{min-height:44px}.ntc{padding:0 12px}.evh{min-height:44px}
+ .src{grid-column:1;grid-row:auto;max-width:none;justify-content:flex-start;padding:0}
+ .ev{grid-template-columns:minmax(0,1fr)}
+ #drawer{position:fixed;left:0;right:0;bottom:0;z-index:21;height:auto;max-height:78dvh;margin:0;border:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(51,36,28,.24)}
+ .dh .cnt{white-space:normal;font-size:13px;line-height:1.35}
+ #tsql{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}#sql{height:176px;font-size:16px}
+ .exs{grid-row:auto;grid-column:1;flex-wrap:nowrap;overflow:auto;padding-bottom:4px;max-height:none}
+ .exs button{min-height:44px;white-space:nowrap;border-radius:22px;padding:0 14px}
+ .runrow{flex-wrap:wrap}#err{flex-basis:100%;max-height:4.5em}
+ #ttab td button{min-height:44px;min-width:44px;text-align:left}#ttab td a{display:inline-flex;align-items:center;min-height:44px}
 }
 </style></head><body>
-<header><h1>動作關係圖</h1>
-<div class="rel" id="rel" role="group" aria-label="畫哪些關係"></div>
-<div class="seg" id="seg" role="group" aria-label="怎麼排"></div>
-<select id="pick" aria-label="肌肉"></select>
-<div class="end"><input id="find" type="search" placeholder="找動作" list="names" aria-label="找動作"><datalist id="names"></datalist><button class="txt" id="sqlbtn" aria-pressed="false">SQL</button></div></header>
-<aside id="mus"></aside>
-<main><div id="wrap"><div id="stage"></div><div class="zoom" id="zoom"><button id="out" aria-label="縮小">−</button><button id="in" aria-label="放大">＋</button></div></div>
-<div id="sqlbox"><textarea id="sql" spellcheck="false" aria-label="SQL"></textarea><p id="say"></p><button id="run">畫圖</button></div>
-<div id="load"><span id="loadt">載入資料庫</span><progress id="prog" max="1" value="0"></progress></div></main>
-<section id="side" aria-label="動作的資料"></section>
+<div id="app">
+<header>
+ <h1><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 14h4v-4h4V6h4V2"/></svg>動作關係圖</h1>
+ <div class="seg" id="rel" role="group" aria-label="畫哪一種關係"></div>
+ <div class="find"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="find" type="search" placeholder="找動作" autocomplete="off" spellcheck="false" aria-label="找動作" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
+ <div class="tools"><button class="tb" id="btab" aria-pressed="false" aria-label="數字表"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/></svg><span class="t">數字表</span></button><button class="tb" id="bsql" aria-pressed="false">SQL</button></div>
+</header>
+<div class="ctl"><div class="seg" id="part" role="group" aria-label="範圍"></div><div id="opt"></div></div>
+<main>
+ <section id="stage" aria-label="關係圖"><div id="scroll"><div id="sizer"><div id="canvas"></div></div></div><div class="lg" id="lg"></div>
+  <div class="zoom"><button id="zout" aria-label="縮小"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7h10"/></svg></button><button id="zin" aria-label="放大"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7h10M7 2v10"/></svg></button></div>
+  <div id="note" hidden></div></section>
+ <section id="drawer" hidden aria-label="SQL 和數字表">
+  <div class="dh"><div class="seg" role="group"><button id="dsql" aria-pressed="true">SQL</button><button id="dtab" aria-pressed="false">數字表</button></div><span class="cnt" id="cnt"></span><button class="xb" id="dx" aria-label="收起來"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <div id="tsql"><textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL"></textarea><div class="exs" id="exs" role="group" aria-label="範例"></div><div class="runrow"><p id="err" role="alert"></p><button id="run">畫圖</button></div></div>
+  <div id="ttab" hidden></div>
+ </section>
+</main>
+<aside id="panel" aria-label="動作的資料"></aside>
+</div>
+<div id="load"><span class="t" id="loadt">讀取資料庫</span><div class="p" id="loadp"><b></b></div></div>
 <script>
-{
-const $=i=>document.getElementById(i),SVG='http://www.w3.org/2000/svg';
-const el=(t,a={},...k)=>{const n=['svg','g','path','rect','text','circle','line','defs','marker'].includes(t)?document.createElementNS(SVG,t):document.createElement(t);for(const[q,v]of Object.entries(a)){if(q.startsWith('on'))n.addEventListener(q.slice(2),v);else if(v!=null&&v!==false)n.setAttribute(q,v)}n.append(...k.flat().filter(x=>x!=null&&x!==false));return n};
-const COL={胸:'#c93a2c',肩:'#dd9400',手臂:'#a94fa8',背:'#2a5bd0',核心:'#a8641c',髖臀:'#0a93a0',腿:'#7a9a10',頸:'#7a665a'},REG=Object.keys(COL);
-const BASIS={study:'研究比過',inferred:'照研究推算',definition:'依動作定義',coach:'教練經驗'};
-const RELS=[['muscle','部位'],['step','進退階'],['similar','相似'],['study','同篇研究']],LAY=[['level','照難度'],['part','照部位'],['table','數字表']];
-/* 每種關係就是一段 SQL：回傳 a、b（兩個動作的 id）；有 muscle 就用那塊肌肉的顏色，有 why 就畫箭頭 */
-const SQLS={
-muscle:m=>`SELECT a, b, muscle FROM (\n  SELECT e.a, e.b, e.muscle,\n    ROW_NUMBER() OVER (PARTITION BY e.a, e.muscle ORDER BY s.score DESC) AS i,\n    ROW_NUMBER() OVER (PARTITION BY e.b, e.muscle ORDER BY s.score DESC) AS j\n  FROM edge_muscle e JOIN edge_similar s ON s.a = e.a AND s.b = e.b${m?`\n  WHERE e.muscle = '${m}'`:''})\nWHERE i <= ${m?2:1} OR j <= ${m?2:1}`,
-step:m=>`SELECT a, b, why, basis FROM edge_step`+(m?`\nWHERE a IN (SELECT move FROM trains WHERE muscle = '${m}' AND strength > 1)\n  AND b IN (SELECT move FROM trains WHERE muscle = '${m}' AND strength > 1)`:''),
-similar:m=>`SELECT a, b, score FROM edge_similar\nWHERE score >= 0.85`+(m?`\n  AND a IN (SELECT move FROM trains WHERE muscle = '${m}' AND strength > 1)`:''),
-study:m=>m?`SELECT DISTINCT x.move AS a, y.move AS b, x.study\nFROM evidence x JOIN evidence y ON x.study = y.study AND x.muscle = y.muscle AND x.move < y.move\nWHERE x.muscle = '${m}'`:`SELECT a, b, COUNT(*) AS studies FROM edge_study\nGROUP BY a, b HAVING studies > 1`};
-let db,M=new Map(),U=new Map(),T=new Map(),S={rel:{muscle:1,step:1},lay:'level',mus:'',sel:'',z:1,custom:null},E=[],POS={},NODE={};
-const rows=(s,p)=>{const q=db.prepare(s);try{if(p)q.bind(p);const o=[];while(q.step())o.push(q.getAsObject());return o}finally{q.free()}};
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+/* 資料庫裡的字一律走這兩個函式：字串只會變成文字節點，不會被當成 HTML */
+function h(tag,a,...kids){const n=document.createElement(tag);setA(n,a);add(n,kids);return n}
+function sv(tag,a,...kids){const n=document.createElementNS(NS,tag);setA(n,a);add(n,kids);return n}
+function setA(n,a){if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')n.setAttribute('class',v);else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='style'){for(const q in v){if(q.startsWith('--'))n.style.setProperty(q,v[q]);else n.style[q]=v[q]}}else n.setAttribute(k,v===true?'':v)}}
+function add(n,kids){for(const c of kids.flat(9)){if(c==null||c===false||c==='')continue;n.append(c.nodeType?c:document.createTextNode(String(c)))}}
+const ICON={
+ x:'<path d="M2 2l10 10M12 2L2 12"/>',chev:'<path d="M2.5 5l4.5 4.5L11.5 5"/>',out:'<path d="M5 2.5H2.5v9h9V9M8 2.5h3.5V6M11.5 2.5L6 8"/>',
+ down:'<path d="M1.5 3h4v4h4v4h3"/>',up:'<path d="M1.5 11h4V7h4V3h3"/>'};
+const icon=k=>{const s=sv('svg',{width:14,height:14,viewBox:'0 0 14 14',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});s.innerHTML=ICON[k];return s};
+const FONT='"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif';
+const PARTS=[['chest','胸','#ba0329'],['shoulder','肩','#cf6f19'],['back','背','#6f53c5'],['arm','手臂','#c65b94'],['core','核心','#7c4607'],['hip','髖臀','#038e98'],['leg','腿','#45961f']].map(([code,zh,c])=>({code,zh,c}));
+const RC={'頸':'#8a7a6a'},BYCODE={},CODE={};PARTS.forEach(p=>{RC[p.zh]=p.c;BYCODE[p.code]=p;CODE[p.zh]=p.code});
+const RELS=[['region','同一個部位','部位'],['muscle','同一條肌肉','肌肉'],['step','進退階','進退階'],['more','研究說誰練得多','誰練得多'],['study','同一篇研究量過','同篇研究'],['similar','練的肌肉像不像','像不像']];
+const ZH={measure:{emg:'肌電',growth:'肌肉變大',load:'重量',moment:'力矩',force:'受力',sway:'晃動'},stat:{mean:'平均',peak:'峰值',unknown:'沒寫是平均或峰值'},phase:{whole:'整個動作',con:'向心',ecc:'離心',iso:'撐著不動'},
+ kind:{correction:'更正',corrigendum:'勘誤','author-correction':'作者更正'},design:{emg:'肌電研究',hypertrophy:'肌肉變大的研究',biomech:'生物力學研究',review:'回顧',other:'其他'},unit:{'%other':'%（別的基準）',ratio:'（比例）'},rb:{emg:'照肌電研究標的',anatomy:'照動作的做法標的'},audit:{ok:'對過原文，沒問題',fix:'對原文的時候改過',adj:'對過原文以後補進來的'}};
+const EXAMPLES=[
+ ['有研究依據的進退階',"SELECT a, b, why, basis FROM edge_step\nWHERE basis IN ('study', 'inferred') AND skip = 0"],
+ ['練胸的動作，同一條肌肉的連起來',"SELECT a, b, muscle FROM edge_muscle\nWHERE region = '胸'"],
+ ['跟伏地挺身最像的 10 個',"SELECT a, b, score FROM edge_similar\nWHERE 'push-up' IN (a, b)\nORDER BY score DESC LIMIT 10"],
+ ['至少 3 篇研究一起量過',"SELECT a, b, n FROM edge_study\nWHERE n >= 3"],
+ ['臀大肌：至少兩篇寫 a 的肌電比 b 高',"SELECT a, b, n, studies FROM edge_more\nWHERE muscle = 'glute-max' AND measure = 'emg' AND studies >= 2"],
+ ['一邊是動作、一邊是部位',"SELECT move AS a, region AS b, muscles FROM move_region\nWHERE role = 'main'"],
+ ['徒手的核心動作',"SELECT e.a, e.b, e.region FROM edge_region e\nJOIN moves x ON x.id = e.a JOIN moves y ON y.id = e.b\nWHERE e.region = '核心' AND x.gear = '徒手' AND y.gear = '徒手'"],
+ ['研究的結論打架的',"SELECT m.a, m.b, m.muscle, m.measure, m.studies, r.studies AS against FROM edge_more m\nJOIN edge_more r ON r.a = m.b AND r.b = m.a AND r.muscle IS m.muscle AND r.measure = m.measure\nWHERE m.a < m.b"],
+ ['槓鈴深蹲每條肌肉的肌電',"SELECT muscle, pct, n, lo, hi FROM emg\nWHERE move = 'squat'\nORDER BY pct DESC"],
+ ['伏地挺身的下一階和出處',"SELECT s.hard, w.zh AS why, b.zh AS basis, r.says, t.authors, t.year, t.url FROM steps s\nJOIN whys w ON w.id = s.why JOIN bases b ON b.id = s.basis\nLEFT JOIN step_refs r ON r.step = s.id LEFT JOIN studies t ON t.id = r.study\nWHERE s.easy = 'push-up'"]];
 
+let SQL,db;const M=new Map(),U=new Map(),ST=new Map(),REGS=new Map(),WHY={},BASIS={},LV={};let MORE=[],MAINS={};
+const S={rel:'region',part:'chest',mus:'',min:'',move:'',q:'',tab:''};
+const ZMIN=.86,ZMAX=1.8;let BASE=1;
+let RES=null,G=null,CUR=null,ZU=1,Z=1,HOVER='',EDGES=[],PLATES=[],lastPreset='region',curSql='';
+const isMob=()=>matchMedia('(max-width:760px)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const f1=v=>Math.round(v*10)/10;
+
+/* ───────── 讀檔、建資料庫 ───────── */
+const EST={'graph.txt':3300000,'sql-asm.js':1360000};
+async function getFile(u,got){
+ let r;try{r=await fetch(u,{cache:'no-cache'})}catch(e){throw Error(`${u} 連不上（${e.message}）`)}
+ if(!r.ok)throw Error(`${u} 讀不到（HTTP ${r.status}）`);
+ const total=+r.headers.get('content-length')||EST[u];
+ if(!r.body||!r.body.getReader){const t=await r.text();got(1);return t}
+ const rd=r.body.getReader(),chunks=[];let n=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);n+=value.length;got(Math.min(1,n/total))}
+ got(1);return new Blob(chunks).text()}
+function fail(msg){$('load').replaceChildren(h('span',{class:'t'},'資料庫讀不進來'),h('span',{class:'why'},msg),h('button',{class:'btn',onclick:()=>{$('load').replaceChildren(h('span',{class:'t',id:'loadt'},'讀取資料庫'),h('div',{class:'p',id:'loadp'},h('b')));boot()}},'再試一次'))}
 async function boot(){
- const L=$('load');
- try{
-  const got=async(u,a,b)=>{const r=await fetch(u);if(!r.ok)throw Error(`${u} 讀不到（${r.status}）`);const rd=r.body.getReader(),c=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;$('prog').value=a+(b-a)*Math.min(1,n/b0[u])}return new Blob(c).text()};
-  const b0={'graph.txt':900000,'sql-asm.js':1360000};
-  const[t,js]=await Promise.all([got('graph.txt',0,.45),got('sql-asm.js',.45,.9)]);
-  const s=el('script');s.textContent=js;document.head.append(s);
-  const Q=await initSqlJs();$('loadt').textContent='整理資料';await new Promise(r=>setTimeout(r,30));
-  db=new Q.Database();db.run('BEGIN');db.exec(t);db.run('COMMIT');
-  /* 相似度要兩兩比，先算好存起來，之後每次畫圖才快 */
-  db.exec('CREATE TEMP TABLE t1 AS SELECT * FROM trains;CREATE TEMP TABLE t2 AS SELECT * FROM edge_similar;CREATE INDEX t2i ON t2(a,b);DROP VIEW edge_similar;DROP VIEW edge_muscle;DROP VIEW trains;CREATE TEMP VIEW trains AS SELECT * FROM t1;CREATE TEMP VIEW edge_similar AS SELECT * FROM t2;CREATE TEMP TABLE edge_muscle AS SELECT a.move AS a,b.move AS b,a.muscle FROM t1 a JOIN t1 b ON a.muscle=b.muscle AND a.move<b.move WHERE a.strength=3 AND b.strength=3');
-  for(const u of rows('SELECT * FROM muscles'))U.set(u.id,u);
-  for(const m of rows('SELECT m.*,l.lv FROM moves m JOIN level l ON l.move=m.id'))M.set(m.id,{...m,t:[]});
-  for(const t of rows('SELECT * FROM trains ORDER BY strength DESC,pct DESC'))M.get(t.move).t.push(t);
-  const first=new Map(rows("SELECT move,muscle FROM roles WHERE role='main' ORDER BY rowid").reverse().map(r=>[r.move,r.muscle]));
-  for(const m of M.values())m.reg=U.get(first.get(m.id)).region;
-  controls();L.remove();go();
- }catch(e){L.replaceChildren(el('span',{},'資料庫讀不進來：'+e.message),el('button',{onclick:()=>location.reload()},'再試一次'))}
+ const pr=[0,0],upd=()=>{const b=$('loadp')&&$('loadp').firstChild;if(b)b.style.width=Math.round((pr[0]*.7+pr[1]*.3)*88)+'%'};
+ let text,js;
+ try{[text,js]=await Promise.all([getFile('graph.txt',v=>{pr[0]=v;upd()}),getFile('sql-asm.js',v=>{pr[1]=v;upd()})])}catch(e){return fail(e.message)}
+ try{if(typeof window.initSqlJs!=='function'){const s=document.createElement('script');s.textContent=js;document.head.append(s)}
+  if(typeof window.initSqlJs!=='function')throw Error('檔案內容不是 sql.js');SQL=await window.initSqlJs()}catch(e){return fail('資料庫程式 sql-asm.js 開不起來：'+e.message)}
+ $('loadt').textContent='建立資料庫';await new Promise(r=>setTimeout(r,30));
+ try{db=new SQL.Database();db.exec(text)}catch(e){return fail('graph.txt 建不成資料庫：'+e.message)}
+ $('loadp').firstChild.style.width='96%';await new Promise(r=>setTimeout(r,20));
+ try{prime()}catch(e){return fail('資料庫的內容讀不出來：'+e.message)}
+ controls();readHash();$('load').remove();
+ document.body.classList.toggle('open',!!S.move);setDrawer(S.tab);run(true);
 }
-function icon(k){const s=el('svg',{viewBox:'0 0 22 10'});const c='currentColor';
- if(k==='step')s.append(el('path',{d:'M1 5H18M14 1.5L19 5L14 8.5',stroke:c,'stroke-width':1.8,fill:'none'}));
- else s.append(el('path',{d:k==='muscle'?'M1 8Q11 -2 21 8':'M1 5H21',stroke:c,'stroke-width':k==='similar'?3:1.8,'stroke-dasharray':k==='study'?'2 3':null,fill:'none'}));return s}
+function all(sql,params){const st=db.prepare(sql);try{if(params)st.bind(params);const o=[];while(st.step())o.push(st.getAsObject());return o}finally{st.free()}}
+/* 跑一段 SQL，回傳最後一個有欄位的結果。包在 SAVEPOINT 裡，跑完就退回去，寫壞了也不會動到資料 */
+function query(sql){let cols=[],rows=[];db.exec('SAVEPOINT page');
+ try{for(const st of db.iterateStatements(sql)){const c=st.getColumnNames();if(!c.length){st.step();continue}const r=[];while(st.step())r.push(st.get());cols=c;rows=r}}
+ finally{try{db.exec('ROLLBACK TO page;RELEASE page')}catch(e){}}
+ return{cols,rows}}
+function prime(){
+ for(const r of all('SELECT id, seq FROM regions'))REGS.set(r.id,r.seq);
+ for(const r of all('SELECT * FROM muscles ORDER BY seq'))U.set(r.id,r);
+ for(const r of all('SELECT m.*, l.lv FROM moves m LEFT JOIN level l ON l.move = m.id ORDER BY m.seq')){M.set(r.id,{...r,main:[],assist:[]});LV[r.id]=r.lv}
+ for(const r of all('SELECT move, muscle, role FROM roles ORDER BY move, seq'))M.get(r.move)[r.role].push(r.muscle);
+ const uq=a=>[...new Set(a)],rs=a=>uq(a.map(u=>U.get(u).region)).sort((x,y)=>REGS.get(x)-REGS.get(y));
+ for(const m of M.values()){m.mainR=rs(m.main);m.assistR=rs(m.assist).filter(r=>!m.mainR.includes(r));m.home=m.main.length?U.get(m.main[0]).region:(m.assistR[0]||'')}
+ for(const r of all('SELECT * FROM whys'))WHY[r.id]=r.zh;
+ for(const r of all('SELECT * FROM bases'))BASIS[r.id]=r.zh;
+ for(const r of all('SELECT id, authors, year, title, url, n, who, design FROM studies'))ST.set(r.id,{...r,notices:[]});
+ for(const r of all('SELECT * FROM notices ORDER BY date')){const s=ST.get(r.study);if(s)s.notices.push(r)}
+ MORE=all('SELECT muscle, measure, COUNT(*) AS n FROM edge_more GROUP BY muscle, measure');
+ for(const r of all("SELECT muscle, COUNT(*) AS n FROM roles WHERE role = 'main' GROUP BY muscle"))MAINS[r.muscle]=r.n;
+}
+
+/* ───────── 狀態和網址 ───────── */
+function readHash(){const p=new URLSearchParams(location.hash.replace(/^#/,''));
+ const rel=p.get('rel');S.q=p.get('q')||'';
+ S.rel=RELS.some(r=>r[0]===rel)?rel:rel==='sql'&&S.q?'sql':'region';
+ const part=p.get('part');S.part=part==='all'||BYCODE[part]?part:'chest';
+ S.mus=p.get('mus')||'';S.min=p.get('min')||'';S.move=M.has(p.get('move'))?p.get('move'):'';
+ S.tab=['sql','table'].includes(p.get('tab'))?p.get('tab'):'';if(S.rel!=='sql')lastPreset=S.rel}
+function writeHash(){const a=['rel='+S.rel];if(S.rel==='sql')a.push('q='+encodeURIComponent(S.q));else{a.push('part='+S.part);if(S.mus)a.push('mus='+S.mus);if(S.min)a.push('min='+S.min)}
+ if(S.move)a.push('move='+S.move);if(S.tab)a.push('tab='+S.tab);const hs='#'+a.join('&');if(location.hash!==hs)history.replaceState(null,'',location.pathname+location.search+hs)}
+addEventListener('hashchange',()=>{if(!db)return;readHash();document.body.classList.toggle('open',!!S.move);setDrawer(S.tab);run(true)});
+
+/* ───────── 每一種關係就是一段 SQL ───────── */
+const partZh=()=>S.part==='all'?'':BYCODE[S.part].zh;
+const scopeSql=()=>`(SELECT move FROM move_region WHERE region = '${partZh()}' AND role = 'main')`;
+function musOptions(){const p=partZh(),us=[...U.values()].filter(u=>u.region!=='頸'&&(!p||u.region===p));
+ if(S.rel==='muscle')return{first:['',p?'這個部位的每一條':'每一條肌肉'],list:us.filter(u=>MAINS[u.id]>=2).map(u=>[u.id,u.zh,u.region]),extra:[]};
+ const has=(u,m)=>MORE.some(r=>r.muscle===u&&r.measure===m);
+ return{first:null,list:us.filter(u=>has(u.id,'emg')).map(u=>[u.id,u.zh,u.region]),extra:['growth','load','moment','force','sway'].map(m=>['m-'+m,ZH.measure[m]])}}
+function thresholds(){return S.rel==='study'?{label:'至少',opts:[['1','1 篇'],['2','2 篇'],['3','3 篇'],['5','5 篇']],def:S.part==='all'?'3':'2'}:S.rel==='similar'?{label:'相似度至少',opts:[['0.7','0.7'],['0.8','0.8'],['0.9','0.9'],['1','1']],def:S.part==='all'?'0.9':'0.8'}:null}
+function preset(){const p=partZh(),sc=p?scopeSql():'';let sql,directed=false,scope=true,unit='';
+ const k=S.rel;
+ if(k==='region')sql='SELECT a, b, region FROM edge_region'+(p?`\nWHERE region = '${p}'`:'');
+ else if(k==='muscle')sql='SELECT a, b, muscle FROM edge_muscle'+(S.mus?`\nWHERE muscle = '${S.mus}'`:p?`\nWHERE region = '${p}'`:'');
+ else if(k==='step'){directed=true;sql='SELECT a, b, why, basis, skip FROM edge_step'+(p?`\nWHERE a IN ${sc}\n   OR b IN ${sc}`:'')}
+ else if(k==='more'){directed=true;scope=false;
+  if(S.mus.startsWith('m-')){const m=S.mus.slice(2);sql=`SELECT a, b, muscle, measure, n, studies FROM edge_more\nWHERE measure = '${m}'`+(p?(m==='growth'?`\n  AND muscle IN (SELECT id FROM muscles WHERE region = '${p}')`:`\n  AND (a IN ${sc}\n    OR b IN ${sc})`):'')}
+  else sql=`SELECT a, b, muscle, measure, n, studies FROM edge_more\nWHERE muscle = '${S.mus}' AND measure = 'emg'`}
+ else if(k==='study'){unit='篇';sql=`SELECT a, b, n FROM edge_study\nWHERE n >= ${S.min}`+(p?`\n  AND a IN ${sc}\n  AND b IN ${sc}`:'')}
+ else{sql=`SELECT a, b, score FROM edge_similar\nWHERE score >= ${S.min}`+(p?`\n  AND a IN ${sc}\n  AND b IN ${sc}`:'')}
+ let ids=null;if(scope){if(k==='muscle'&&S.mus)ids=null;else ids=p?[...M.values()].filter(m=>m.mainR.includes(p)).map(m=>m.id):[...M.keys()]}
+ return{sql,directed,scope:ids,unit,rel:k}}
+function normalize(){
+ if(S.rel==='sql')return;
+ if(S.rel==='muscle'||S.rel==='more'){const o=musOptions(),ok=[...(o.first?[o.first]:[]),...o.list,...o.extra].map(x=>x[0]);
+  if(!ok.includes(S.mus))S.mus=ok[0]||''}
+ else S.mus='';
+ const t=thresholds();if(t){if(!t.opts.some(o=>o[0]===S.min))S.min=t.def}else S.min=''}
+
+/* ───────── 控制列 ───────── */
 function controls(){
- $('rel').append(...RELS.map(([k,n])=>el('button',{id:'r-'+k,onclick:()=>{S.rel[k]^=1;S.custom=null;if(S.lay==='table')S.lay='level';go()}},icon(k),n)));
- $('seg').append(...LAY.map(([k,n])=>el('button',{id:'l-'+k,onclick:()=>{S.lay=k;go();focus()}},n)));
- const n=Object.fromEntries(rows('SELECT muscle,COUNT(*) AS n FROM trains WHERE strength>1 GROUP BY muscle').map(r=>[r.muscle,r.n]));
- const pick=u=>{S.mus=S.mus===u?'':u;S.custom=null;select('');go();focus()};
- $('pick').append(el('option',{value:''},'全部肌肉'));
- for(const r of REG){const us=[...U.values()].filter(u=>u.region===r&&n[u.id]);if(!us.length)continue;
-  $('mus').append(el('h2',{},el('i',{style:'background:'+COL[r]}),r),...us.map(u=>el('button',{'data-u':u.id,onclick:()=>pick(u.id)},el('span',{},u.zh.replace(/（.*/,'')),el('span',{},n[u.id]))));
-  const g=el('optgroup',{label:r});g.append(...us.map(u=>el('option',{value:u.id},u.zh.replace(/（.*/,''))));$('pick').append(g)}
- $('pick').onchange=e=>{S.mus='';if(e.target.value)pick(e.target.value);else{go();focus()}};
- $('names').append(...[...M.values()].map(m=>el('option',{value:m.zh},m.en)));
- const find=()=>{const q=$('find').value.trim().toLowerCase();if(!q)return;const a=[...M.values()],m=a.find(m=>m.zh===q||m.en.toLowerCase()===q)||a.find(m=>m.zh.includes(q)||m.en.toLowerCase().includes(q));if(m)select(m.id,true)};
- $('find').onchange=find;$('find').onkeydown=e=>{if(e.key==='Enter')find()};
- $('sqlbtn').onclick=()=>{const o=$('sqlbox').classList.toggle('on');$('sqlbtn').setAttribute('aria-pressed',o)};
- $('run').onclick=()=>{S.custom=$('sql').value;S.mus='';select('');if(S.lay==='table')S.lay='level';go();focus()};
- $('in').onclick=()=>zoom(1.2);$('out').onclick=()=>zoom(1/1.2);
- addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel)select('')});
+ $('rel').append(...RELS.map(([k,zh,s])=>h('button',{'data-k':k,'aria-label':zh,onclick:()=>{S.rel=k;lastPreset=k;S.mus='';S.min='';run(true)}},h('span',{class:'f'},zh),h('span',{class:'s'},s))));
+ $('part').append(h('button',{'data-k':'all',onclick:()=>setPart('all')},'全部'),...PARTS.map(p=>h('button',{'data-k':p.code,onclick:()=>setPart(p.code)},h('i',{style:{'--c':p.c}}),p.zh)));
+ $('exs').append(...EXAMPLES.map(([t,q])=>h('button',{onclick:()=>{$('sql').value=q;runCustom()}},t)));
+ $('bsql').onclick=()=>setDrawer(S.tab==='sql'?'':'sql',true);$('btab').onclick=()=>setDrawer(S.tab==='table'?'':'table',true);
+ $('dsql').onclick=()=>setDrawer('sql',true);$('dtab').onclick=()=>setDrawer('table',true);$('dx').onclick=()=>setDrawer('',true);
+ $('run').onclick=runCustom;
+ $('sql').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCustom()}});
+ $('zin').onclick=()=>zoomBy(1.15);$('zout').onclick=()=>zoomBy(1/1.15);
+ finder();stageEvents();
+ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('hits').hidden)return;if(S.move)select('')}});
 }
-/* 要亮的動作：自己寫的 SQL 就是結果裡的，選了肌肉就是練得到它的，都沒有就是全部 */
-function lit(){const c=S.custom!=null&&new Set(E.flatMap(e=>[e.a,e.b]));return new Set([...M.values()].filter(m=>c&&c.size?c.has(m.id):!S.mus||m.t.some(t=>t.muscle===S.mus&&t.strength>1)).map(m=>m.id))}
-/* 換排法、換肌肉、畫完圖：照難度從左上角看起；照部位對準亮著的動作最多的地方，字不小於 12px */
-function focus(){const s=$('stage');if(S.lay!=='part'){S.z=1;size();return s.scrollTo(0,0)}
- const a=[...lit()].map(i=>POS.P[i]),W=s.clientWidth,H=s.clientHeight,lo=k=>Math.min(...a.map(k)),hi=k=>Math.max(...a.map(k)),x0=lo(p=>p.x),x1=hi(p=>p.x+p.w),y0=lo(p=>p.y-13),y1=hi(p=>p.y+13),f=Math.min((W-32)/(x1-x0),(H-32)/(y1-y0));
- S.z=Math.min(1.15,Math.max(12/13,f));size();let cx=(x0+x1)/2,cy=(y0+y1)/2;
- if(f<S.z){const w=W/S.z/2-16,h=H/S.z/2-16;let best=-1;for(const p of a){const X=p.x+p.w/2,n=a.filter(q=>q.x>X-w&&q.x+q.w<X+w&&Math.abs(q.y-p.y)<h).length;if(n>best){best=n;const g=a.filter(q=>q.x>X-w&&q.x+q.w<X+w&&Math.abs(q.y-p.y)<h);cx=g.length?(Math.min(...g.map(q=>q.x))+Math.max(...g.map(q=>q.x+q.w)))/2:X;cy=g.length?(Math.min(...g.map(q=>q.y))+Math.max(...g.map(q=>q.y)))/2:p.y}}}
- s.scrollTo(cx*S.z-W/2,cy*S.z-H/2)}
-function zoom(k){const s=$('stage'),o=S.z,cx=(s.scrollLeft+s.clientWidth/2)/o,cy=(s.scrollTop+s.clientHeight/2)/o;S.z=Math.min(2.2,Math.max(.35,o*k));size();s.scrollTo(cx*S.z-s.clientWidth/2,cy*S.z-s.clientHeight/2)}
-function size(){const g=$('stage').querySelector('svg.g');if(g){g.setAttribute('width',POS.w*S.z);g.setAttribute('height',POS.h*S.z)}}
-function go(){
- for(const[k]of RELS)$('r-'+k).setAttribute('aria-pressed',!!S.rel[k]&&!S.custom);
- for(const[k]of LAY)$('l-'+k).setAttribute('aria-pressed',S.lay===k);
- for(const b of $('mus').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.u===S.mus);$('pick').value=S.mus;
- $('zoom').style.display=S.lay==='table'?'none':'';
- const say=$('say');say.className='';
- const list=S.custom!=null?[S.custom]:RELS.filter(([k])=>S.rel[k]).map(([k])=>SQLS[k](S.mus));
- if(S.custom==null)$('sql').value=S.lay==='table'?'SELECT move, muscle, role, strength, pct, n FROM trains':list.join(';\n\n');
- E=[];
- try{const src=S.custom!=null?S.custom.split(/;\s*(?:\n|$)/).filter(s=>s.trim()):list;let other=null;
-  for(const q of src){const r=rows(q);if(!r.length)continue;if(!('a'in r[0]&&'b'in r[0])){other=r;continue}E.push(...r.filter(e=>M.has(e.a)&&M.has(e.b)))}
-  say.replaceChildren(other?grid(other):`${new Set(E.flatMap(e=>[e.a,e.b])).size} 個動作、${E.length} 條線`);
- }catch(e){say.className='bad';say.textContent='這段 SQL 跑不動：'+e.message}
- S.lay==='table'?table():draw();if(S.sel)detail();
+function setPart(code){if(S.rel==='sql')S.rel=lastPreset;S.part=code;S.mus='';S.min='';run(true)}
+function syncControls(){
+ for(const b of $('rel').children)b.setAttribute('aria-pressed',b.dataset.k===S.rel);
+ for(const b of $('part').children)b.setAttribute('aria-pressed',S.rel!=='sql'&&b.dataset.k===S.part);
+ const opt=$('opt');opt.replaceChildren();
+ if(S.rel==='muscle'||S.rel==='more'){const o=musOptions(),sel=h('select',{id:'mus','aria-label':S.rel==='muscle'?'哪一條肌肉':'比什麼',onchange:e=>{S.mus=e.target.value;run(true)}});
+  if(o.first)sel.append(h('option',{value:o.first[0]},o.first[1]));
+  if(S.part==='all'){for(const p of PARTS){const us=o.list.filter(x=>x[2]===p.zh);if(us.length)sel.append(h('optgroup',{label:p.zh},us.map(u=>h('option',{value:u[0]},u[1]))))}}
+  else sel.append(...o.list.map(u=>h('option',{value:u[0]},u[1])));
+  if(o.extra.length)sel.append(h('optgroup',{label:'不分肌肉'},o.extra.map(u=>h('option',{value:u[0]},u[1]))));
+  sel.value=S.mus;opt.append(h('label',{for:'mus'},S.rel==='muscle'?'肌肉':'比'),sel)}
+ const t=thresholds();
+ if(t)opt.append(h('label',{},t.label),h('div',{class:'seg',role:'group','aria-label':t.label},t.opts.map(([v,s])=>h('button',{'aria-pressed':String(S.min===v),onclick:()=>{S.min=v;run(true)}},s))));
 }
-function grid(r){const k=Object.keys(r[0]);return el('table',{},el('tbody',{},el('tr',{},k.map(x=>el('td',{style:'padding:0 10px;width:auto'},x))),r.slice(0,200).map(x=>el('tr',{},k.map(c=>el('td',{style:'padding:0 10px;width:auto;white-space:nowrap'},x[c]==null?'':String(x[c])))))))}
-const wid=m=>Math.max(64,[...m.zh].reduce((a,c)=>a+(c.charCodeAt(0)>255?13:7.4),0)+30);
-/* 照難度：橫的是階數（左邊簡單、右邊難），直的是部位 */
-function byLevel(){
- const on=lit(),all=[...M.values()].filter(m=>on.has(m.id)),l0=Math.min(...all.map(m=>m.lv)),l1=Math.max(...all.map(m=>m.lv));
- const P={},X=i=>30+(i-l0)*168,up={};for(const s of rows('SELECT easy,hard FROM steps'))(up[s.hard]||=[]).push(s.easy);
- let y=46;const lanes=[];
- for(const r of REG){const ms=all.filter(m=>m.reg===r);if(!ms.length)continue;
-  const used=new Set(),top=y;let rowsN=0;const row={};
-  const has=new Set(rows('SELECT easy AS m FROM steps UNION SELECT hard FROM steps').map(x=>x.m));
-  const kid=id=>ms.filter(m=>(up[m.id]||[]).includes(id)).length;
-  for(let l=0;l<9;l++){const c=ms.filter(m=>m.lv===l).map(m=>{const u=(up[m.id]||[]).filter(i=>i in row);return{m,w:u.length?u.reduce((a,i)=>a+row[i],0)/u.length:has.has(m.id)?50-kid(m.id):99}}).sort((a,b)=>a.w-b.w);
-   let n=0;for(const{m,w}of c){let t=w>=40?n:Math.round(w),d=0,k;for(;;d++){k=t+d;if(!used.has(l+','+k))break;k=t-d;if(k>=0&&!used.has(l+','+k))break}used.add(l+','+k);row[m.id]=k;n=Math.max(n,k+1);rowsN=Math.max(rowsN,k+1)}}
-  for(const m of ms)P[m.id]={x:X(m.lv),y:top+48+row[m.id]*33,w:wid(m)};
-  y=top+48+rowsN*33+4;lanes.push([r,top,y])}
- return{P,lanes,w:X(l1)+190,h:y+10}}
-/* 照部位：同一塊肌肉的靠在一起 */
-function byPart(){
- const ms=[...M.values()],R=REG.filter(r=>ms.some(m=>m.reg===r)),W=1560,H=1180,C={胸:[.2,.2],肩:[.5,.14],手臂:[.82,.2],背:[.83,.56],核心:[.48,.47],髖臀:[.55,.83],腿:[.17,.72]};
- const ix=new Map(ms.map((m,i)=>[m.id,i])),p=ms.map((m,i)=>{const c=C[m.reg]||[.5,.5],a=i*2.4,d=26*Math.sqrt(i%34);return{x:c[0]*W+Math.cos(a)*d*1.5,y:c[1]*H+Math.sin(a)*d,w:wid(m)+10,c}});
- const sp=rows('SELECT a,b,score FROM edge_similar WHERE score>=.6').map(e=>[ix.get(e.a),ix.get(e.b),e.score**2]).concat(rows('SELECT easy,hard FROM steps').map(e=>[ix.get(e.easy),ix.get(e.hard),2.2]));
- for(let t=0;t<260;t++){const k=1-t/260;
-  for(const[a,b,s]of sp){const A=p[a],B=p[b],dx=B.x-A.x,dy=B.y-A.y,f=.012*s*k;A.x+=dx*f;A.y+=dy*f;B.x-=dx*f;B.y-=dy*f}
-  for(const q of p){q.x+=(q.c[0]*W-q.x)*.02*k;q.y+=(q.c[1]*H-q.y)*.026*k}
-  for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const A=p[i],B=p[j],dx=B.x-A.x,dy=B.y-A.y,ox=(A.w+B.w)/2+10-Math.abs(dx),oy=40-Math.abs(dy);if(ox>0&&oy>0){if(ox<oy*2){const s=(dx<0?-1:1)*ox/2;A.x-=s;B.x+=s}else{const s=(dy<0?-1:1)*oy/2;A.y-=s;B.y+=s}}}}
- const x0=Math.min(...p.map(q=>q.x-q.w/2))-20,y0=Math.min(...p.map(q=>q.y))-40,P={};ms.forEach((m,i)=>P[m.id]={x:p[i].x-p[i].w/2-x0+5,y:p[i].y-y0,w:p[i].w-10});
- const lanes=[];return{P,lanes,w:Math.max(...Object.values(P).map(q=>q.x+q.w))+20,h:Math.max(...Object.values(P).map(q=>q.y))+40}}
-const memo={};
-function draw(){
- POS=S.lay==='level'?byLevel():memo.part||=byPart();const bg={};const{P,lanes,w,h}=POS,g=el('svg',{class:'g '+S.lay,viewBox:`0 0 ${w} ${h}`,role:'group','aria-label':'動作關係圖'});
- g.append(el('defs',{},el('marker',{id:'ar',viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:7,markerHeight:7,orient:'auto'},el('path',{d:'M0 .8L7.5 4L0 7.2z',fill:'#33241c'}))));
- if(lanes.length){lanes.forEach(([r,a,b],i)=>{bg[r]=i%2?'#fffaf0':'#fbf2e4';g.append(el('rect',{x:0,y:a,width:w,height:b-a,fill:i%2?'#fffaf0':'#fbf2e4'}),el('circle',{cx:22,cy:a+15,r:5,fill:COL[r]}),el('text',{x:34,y:a+20,class:'lane'},r))});
-  g.append(el('text',{x:30,y:28,class:'lv'},'簡單'),el('path',{d:`M68 23H${w-90}`,stroke:'#dccdb8','marker-end':'url(#ar)'}),el('text',{x:w-74,y:28,class:'lv'},'難'))}
- const mk=e=>{const A=P[e.a],B=P[e.b],dir='why'in e;let d;
-  if(dir){const x1=A.x+A.w,x2=B.x-3;if(lanes.length&&M.get(e.b).lv-M.get(e.a).lv>1&&x2-x1>70){const gy=A.y+(B.y>A.y?16.5:-16.5);d=`M${x1} ${A.y}C${x1+12} ${A.y} ${x1+8} ${gy} ${x1+22} ${gy}H${x2-34}C${x2-14} ${gy} ${x2-26} ${B.y} ${x2} ${B.y}`}else if(lanes.length&&x2>x1)d=`M${x1} ${A.y}C${x1+26} ${A.y} ${x2-30} ${B.y} ${x2} ${B.y}`;else{const ax=A.x+A.w/2,bx=B.x+B.w/2,dx=bx-ax,dy=B.y-A.y,k=Math.min(Math.abs(dx)>1?(B.w/2+4)/Math.abs(dx):9,Math.abs(dy)>1?17/Math.abs(dy):9,.9);d=`M${ax} ${A.y}L${bx-dx*k} ${B.y-dy*k}`}}
-  else{const ax=A.x+A.w/2,bx=B.x+B.w/2,q=Math.min(60,Math.hypot(bx-ax,B.y-A.y)*.22),same=Math.abs(bx-ax)<70;
-   d=same&&lanes.length?`M${A.x+8} ${A.y}C${A.x-22} ${A.y} ${B.x-22} ${B.y} ${B.x+8} ${B.y}`:`M${ax} ${A.y}Q${(ax+bx)/2+(B.y-A.y>0?q:-q)*.5} ${(A.y+B.y)/2-q*.5} ${bx} ${B.y}`}
-  const c=dir?'#33241c':e.muscle&&U.has(e.muscle)?COL[U.get(e.muscle).region]:'study'in e||'studies'in e?'#33241c':'#c08a5a';
-  const weak=dir&&['coach','definition'].includes(e.basis);
-  const n=el('path',{class:'e'+(dir?' dir':!S.mus&&M.get(e.a).reg!==M.get(e.b).reg?' x':''),d,stroke:c,'stroke-width':dir?1.6:'score'in e?2.4:1.3,'stroke-dasharray':weak?'5 4':'study'in e||'studies'in e?'1.5 4':null,'marker-end':dir?'url(#ar)':null});n.e=e;return n};
- const ge=el('g',{id:'edges'}),L=E.filter(e=>P[e.a]&&P[e.b]);ge.append(...L.filter(e=>!('why'in e)).map(mk),...L.filter(e=>'why'in e).map(mk));g.append(ge);
- NODE={};
- for(const m of M.values()){const q=P[m.id];if(!q)continue;const n=el('g',{class:'node',style:`--lf:${bg[m.reg]||'#fffaf0'}`,tabindex:0,role:'button','aria-label':m.zh,transform:`translate(${q.x} ${q.y-13})`,onclick:()=>select(S.sel===m.id?'':m.id),onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(m.id)}},onmouseenter:()=>S.sel||light(m.id),onmouseleave:()=>S.sel||light('')},el('rect',{width:q.w,height:26,rx:13}),el('circle',{cx:13,cy:13,r:4.5,fill:COL[m.reg]}),el('text',{x:23,y:17.5},m.zh));NODE[m.id]=n;g.append(n)}
- $('stage').replaceChildren(g);size();light(S.sel)}
-/* 沒選動作：選了肌肉就留練得到的；選了動作：留它和它直接連到的 */
-function light(id){
- const near=new Set;if(id){near.add(id);for(const e of E){if(e.a===id)near.add(e.b);if(e.b===id)near.add(e.a)}}
- const some=lit();
- for(const m of M.values()){const n=NODE[m.id];if(!n)continue;const ok=(id?near:some).has(m.id);n.classList.toggle('off',!ok);n.classList.toggle('on',id&&S.sel===m.id)}
- const ge=$('edges');if(ge)for(const p of ge.children){const mine=p.e.a===id||p.e.b===id;p.classList.toggle('off',!!id&&!mine);p.classList.toggle('hi',!!id&&mine)}}
-function select(id,jump){S.sel=id;if(id&&S.lay==='level'&&!NODE[id]){S.mus='';S.custom=null;go()}document.body.classList.toggle('open',!!id);if(S.lay!=='table')light(id);if(id){detail();$('side').scrollTop=0;if(jump||innerWidth<821){const q=POS.P&&S.lay!=='table'&&POS.P[id],s=$('stage');if(q)s.scrollTo({left:(q.x+q.w/2)*S.z-s.clientWidth/2,top:q.y*S.z-s.clientHeight*(innerWidth<821?.2:.5)})}}}
-const mv=id=>el('button',{onclick:()=>select(id,true)},M.get(id).zh);
-const cite=(s)=>el('a',{href:/^https:\/\//.test(s.url)?s.url:'#',target:'_blank',rel:'noopener'},`${s.authors} ${s.year}`);
-function detail(){
- const m=M.get(S.sel),box=$('side');
- const bar=t=>el(t.n?'button':'div',{class:t.role==='main'?'bar':'bar minor',onclick:t.n?()=>{const a=box.querySelector(`[data-m="${t.muscle}"]`);if(a)a.scrollIntoView({block:'start'})}:()=>{}},el('span',{},U.get(t.muscle).zh.replace(/（.*/,'')),t.pct!=null?el('b',{style:`width:${Math.min(100,t.pct)}%;background:${COL[U.get(t.muscle).region]}`}):el('span'),el('strong',{},t.pct!=null?Math.round(t.pct)+'%':'–'),el('em',{},t.n?t.n+' 篇':'')),
-  grp=(r,h)=>{const a=m.t.filter(t=>(t.role==='main')===r).sort((x,y)=>(y.pct??-1)-(x.pct??-1));return a.length?[el('h3',{},h),...a.map(bar)]:[]};
- const st=(q)=>rows(q,[m.id]).map(s=>el('div',{class:'step'},mv(s.o),el('span',{},[s.w,BASIS[s.basis]].join('・')),s.note&&el('p',{},s.note),rows('SELECT r.says,s.* FROM step_refs r JOIN studies s ON s.id=r.study WHERE r.step=?',[s.id]).map(r=>el('p',{},r.says+' ',cite(r)))));
- const A=st('SELECT s.id,easy AS o,w.zh AS w,basis,note FROM steps s JOIN whys w ON w.id=why WHERE hard=?'),B=st('SELECT s.id,hard AS o,w.zh AS w,basis,note FROM steps s JOIN whys w ON w.id=why WHERE easy=?');
- const sim=rows('SELECT CASE a WHEN ?1 THEN b ELSE a END AS o,score FROM edge_similar WHERE a=?1 OR b=?1 ORDER BY score DESC LIMIT 6',[m.id]);
- const ev=rows('SELECT e.*,s.authors,s.year,s.title,s.url,s.who,s.n AS ppl FROM evidence e JOIN studies s ON s.id=e.study WHERE move=? ORDER BY value DESC',[m.id]),by={};for(const e of ev)(by[e.muscle]||=[]).push(e);
- const KIND={emg:'用力',growth:'長大',moment:'力矩',force:'受力'};
- const order=[...new Set([...m.t.map(t=>t.muscle),...Object.keys(by)])].filter(u=>by[u]);
- box.replaceChildren(el('div',{class:'top'},el('h2',{},m.zh),el('button',{id:'x','aria-label':'關閉',onclick:()=>select('')},'×')),el('p',{class:'sub'},`${m.en}・${m.gear}`),
-  ...grp(true,'主要練到'),...grp(false,'也會用到'),
-  ...(A.length?[el('h3',{},'簡單一點'),...A]:[]),...(B.length?[el('h3',{},'難一點'),...B]:[]),...(m.alone?[el('h3',{},'沒有接進退階'),el('p',{class:'sub'},m.alone)]:[]),
-  el('h3',{},'練的地方最像'),el('div',{class:'sim'},sim.map(s=>el('div',{},mv(s.o),el('span',{},' '+Math.round(s.score*100)+'%')))),
-  ...(ev.length?[]:[el('h3',{},'研究'),el('p',{class:'sub'},m.gap||'還沒有找到數字')]),
-  ...order.flatMap(u=>[el('h3',{'data-m':u},U.get(u).zh),...by[u].map(e=>el('div',{class:'ev'},el('strong',{},`${e.value}${e.unit==='N'?' N':'%'}`),` ${KIND[e.measure]}${e.measure==='emg'?(e.unit==='%MVIC'?'（最大用力的 %）':'（跟別的動作比）'):''}${e.stat==='peak'?'・峰值':''}　`,cite(e),el('p',{},[e.cond,e.load,e.who&&`${e.who}${e.ppl?` ${e.ppl} 人`:''}`].filter(Boolean).join('・')),el('q',{lang:'en',title:e.head||''},e.head?el('span',{style:'color:var(--mute)'},e.head.replace(/\s*\|\s*/g,' | '),el('br')):null,e.quote.replace(/\s*\|\s*/g,' | ')),e.doubt&&el('p',{},'待確認：'+e.doubt)))]))}
-function table(){
- let us=REG.flatMap(r=>[...U.values()].filter(u=>u.region===r&&u.id!=='neck')),ms=REG.flatMap(r=>[...M.values()].filter(m=>m.reg===r).sort((a,b)=>a.lv-b.lv)).filter(m=>!S.mus||m.t.some(t=>t.muscle===S.mus&&t.strength>1));
- if(S.mus)ms.sort((a,b)=>{const f=m=>{const t=m.t.find(t=>t.muscle===S.mus);return t.pct??-1};return f(b)-f(a)});
- const e=new Map(rows('SELECT * FROM emg').map(x=>[x.move+' '+x.muscle,x]));
- if(S.mus){const c=Object.fromEntries(us.map(u=>[u.id,ms.filter(m=>e.has(m.id+' '+u.id)).length]));us=us.filter(u=>u.id===S.mus||c[u.id]).sort((a,b)=>(b.id===S.mus)-(a.id===S.mus)||c[b.id]-c[a.id])}
- $('stage').replaceChildren(el('table',{},el('thead',{},el('tr',{},el('th',{style:'left:0;z-index:3'}),us.map(u=>el('th',{scope:'col'},[...u.zh.replace(/（.*/,'')].map(c=>el('span',{},c)))))),
-  el('tbody',{},ms.map(m=>el('tr',{},el('th',{scope:'row'},el('button',{onclick:()=>select(m.id)},el('i',{style:`background:${COL[m.reg]};margin-right:7px`}),m.zh)),us.map(u=>{const x=e.get(m.id+' '+u.id),t=m.t.find(t=>t.muscle===u.id);const p=x&&Math.min(100,x.pct);return el('td',{title:x?`${m.zh}・${u.zh} ${x.pct}%（${x.n} 篇）`:null,style:x?`background:color-mix(in oklab,${COL[u.region]} ${Math.round(8+p*.77)}%,#fffaf0);color:${p>62?'#fff':'#33241c'}`:null},x?Math.round(x.pct):t?(t.role==='main'?'●':'·'):'')}))))))}
+function setDrawer(tab,user){S.tab=tab||'';const d=$('drawer');d.hidden=!S.tab;
+ $('bsql').setAttribute('aria-pressed',S.tab==='sql');$('btab').setAttribute('aria-pressed',S.tab==='table');
+ $('dsql').setAttribute('aria-pressed',S.tab==='sql');$('dtab').setAttribute('aria-pressed',S.tab==='table');
+ $('tsql').hidden=S.tab!=='sql';$('ttab').hidden=S.tab!=='table';
+ if(S.tab==='table')renderTable();
+ if(user){if(S.tab&&isMob()&&S.move)select('');writeHash()}}
+
+/* ───────── 跑 SQL ───────── */
+function runCustom(){const q=$('sql').value;if(S.rel!=='sql'&&q.trim()===curSql.trim())return run(true);
+ if(!q.trim()){$('err').textContent='還沒有寫 SQL。';return}
+ let res;try{res=query(q)}catch(e){$('err').textContent='這段 SQL 跑不動，資料庫說：'+e.message;return}
+ S.rel='sql';S.q=q;run(true,res)}
+function run(reset,res){
+ normalize();syncControls();let spec;
+ if(S.rel==='sql')spec={sql:S.q,directed:/\b(edge_step|edge_more|steps|compare)\b/i.test(S.q),scope:null,unit:'',rel:'sql'};else spec=preset();
+ curSql=spec.sql;$('sql').value=spec.sql;$('err').textContent='';
+ if(!res){try{res=query(spec.sql)}catch(e){RES=null;G=null;CUR=null;const msg='這段 SQL 跑不動，資料庫說：'+e.message;$('err').textContent=msg;paintNote(msg,true);renderTable();writeHash();return}}
+ RES=res;if(reset)ZU=1;
+ try{G=build(res,spec)}catch(e){G=null;paintNote('畫不出來：'+e.message,true)}
+ if(S.tab==='table')renderTable();
+ redraw(reset);writeHash();
+ if(S.move)panel()}
+function counts(){if(!RES)return'';const n=RES.rows.length;let s=`共 ${n.toLocaleString('en')} 列`;if(n>500)s+='，只列出前 500 列';if(G&&G.mode)s=`${G.nMoves} 個動作・${G.nLines} 條線・`+s;return s}
+
+/* ───────── 從結果做出圖：有 a、b 兩欄才畫 ───────── */
+function build(res,spec){
+ const{cols,rows}=res,ia=cols.indexOf('a'),ib=cols.indexOf('b');
+ if(ia<0||ib<0)return{none:rows.length?'結果沒有 a、b 兩欄，只列成數字表。':'沒有結果。',table:true};
+ const extra=new Map();let xs=0;
+ const info=id=>{if(M.has(id)){const m=M.get(id);return{kind:'move',label:m.zh,seq:m.seq}}if(REGS.has(id))return{kind:'region',label:id,seq:1e4+REGS.get(id),color:RC[id]};
+  if(U.has(id)){const u=U.get(id);return{kind:'muscle',label:u.zh,seq:2e4+u.seq,color:RC[u.region]}}if(!extra.has(id))extra.set(id,3e4+xs++);return{kind:'other',label:id,seq:extra.get(id),color:'#8a7a6a'}};
+ const isMove=id=>M.has(id);
+ const E=[],ids=new Set();
+ for(const r of rows){if(r[ia]==null||r[ib]==null)continue;const a=String(r[ia]),b=String(r[ib]);if(a===b)continue;const o={};cols.forEach((c,i)=>o[c]=r[i]);E.push({a,b,o});ids.add(a);ids.add(b)}
+ const g={spec,cols,info,style:cols.includes('basis')?'step':cols.includes('score')?'score':cols.includes('studies')?'studies':cols.includes('n')?'n':'',directed:spec.directed};
+ const singles=spec.scope?spec.scope.filter(id=>!ids.has(id)):[];
+ g.singles=singles;
+ if(!E.length){if(!singles.length)return{none:rows.length?'結果裡沒有可以連的線。':'沒有符合的線。',table:false};g.mode='chord';g.comps=[];g.has=new Set();g.nMoves=singles.length;g.nLines=0;return g}
+ /* 兩兩都相連的一整團（同一條肌肉、同一個部位）畫成一個中心加放射線；一邊是動作、一邊不是動作的也一樣 */
+ let hubs=null;
+ if(!spec.directed){
+  if(E.every(e=>isMove(e.a)!==isMove(e.b))){hubs=new Map();for(const e of E){const mv=isMove(e.a)?e.a:e.b,hb=mv===e.a?e.b:e.a;if(!hubs.has(hb))hubs.set(hb,{id:hb,members:new Set()});hubs.get(hb).members.add(mv)}}
+  else{const lc=cols.includes('muscle')?'muscle':cols.includes('region')?'region':null;
+   if(lc&&E.every(e=>e.o[lc]!=null&&isMove(e.a)&&isMove(e.b))){const gr=new Map();
+    for(const e of E){const k=String(e.o[lc]);let x=gr.get(k);if(!x)gr.set(k,x={id:k,members:new Set(),pairs:new Set()});x.members.add(e.a);x.members.add(e.b);x.pairs.add(e.a<e.b?e.a+'|'+e.b:e.b+'|'+e.a)}
+    if([...gr.values()].every(x=>x.pairs.size===x.members.size*(x.members.size-1)/2))hubs=gr}}}
+ if(hubs){g.mode='hub';g.hubs=[...hubs.values()].map(x=>({...x,...info(x.id)})).sort((x,y)=>x.seq-y.seq);
+  g.nMoves=new Set(g.hubs.flatMap(x=>[...x.members])).size+singles.length;g.nLines=g.hubs.reduce((s,x)=>s+x.members.size,0);g.has=new Set(g.hubs.flatMap(x=>[...x.members]));return g}
+ /* 其他：同一對動作的線合成一條 */
+ const P=new Map();
+ for(const e of E){const k=e.a+'\u0001'+e.b,r=e.b+'\u0001'+e.a;
+  if(P.has(k))P.get(k).rows.push(e.o);else if(P.has(r)){const x=P.get(r);x.rows.push(e.o);if(spec.directed)x.both=true}else P.set(k,{a:e.a,b:e.b,rows:[e.o],both:false})}
+ const ed=[...P.values()];
+ if(ed.length>1200)return{none:`線有 ${ed.length.toLocaleString('en')} 條，太多畫不開，只列成數字表。`,table:true};
+ g.E=ed;g.ids=[...ids].sort((x,y)=>info(x).seq-info(y).seq);g.has=ids;g.nMoves=ids.size+singles.length;g.nLines=ed.length;
+ g.near=new Map();for(const e of ed){for(const[x,y]of[[e.a,e.b],[e.b,e.a]]){if(!g.near.has(x))g.near.set(x,new Set());g.near.get(x).add(y)}}
+ g.mode=spec.directed?'layer':'chord';
+ if(g.mode==='chord')g.comps=components(g.ids,ed).sort((x,y)=>y.ids.length-x.ids.length||info(x.ids[0]).seq-info(y.ids[0]).seq);
+ return g}
+function components(ids,ed){const p=new Map(ids.map(i=>[i,i])),f=x=>{while(p.get(x)!==x){p.set(x,p.get(p.get(x)));x=p.get(x)}return x};
+ for(const e of ed)p.set(f(e.a),f(e.b));const c=new Map();
+ for(const i of ids){const r=f(i);if(!c.has(r))c.set(r,{ids:[],edges:[]});c.get(r).ids.push(i)}
+ for(const e of ed)c.get(f(e.a)).edges.push(e);return[...c.values()]}
+function lineStyle(g,e){let w=1.4,dash=null;
+ for(const o of e.rows){let x=1.4,d=null;
+  if(g.style==='step'){if(o.basis==='study')x=2.4;else if(o.basis==='inferred')x=1.4;else{x=1.4;d='5 4'}}
+  else if(g.style==='score'){const s=+o.score||0;x=s>=.95?2.6:s>=.85?1.7:1.1}
+  else if(g.style==='studies')x=+o.studies>=2?2.4:1.3;
+  else if(g.style==='n'){const n=+o.n||1;x=n>=4?2.6:n>=2?1.6:1}
+  if(x>w||(x===w&&!d)){w=x;dash=d}else if(e.rows.length===1)dash=d}
+ return{w,dash}}
+function legend(g){const L={step:[[2.4,'研究直接比過'],[1.4,'照研究數字推的'],[1.4,'照動作定義、教練常規','5 4']],score:[[1.1,'不到 0.85'],[1.7,'0.85 以上'],[2.6,'0.95 以上']],studies:[[1.3,'1 篇'],[2.4,'2 篇以上']],n:g.spec.unit?[[1,'1 篇'],[1.6,'2、3 篇'],[2.6,'4 篇以上']]:[[1,'n = 1'],[1.6,'n = 2、3'],[2.6,'n ≥ 4']]}[g.mode==='hub'?'':g.style]||[];
+ return L}
+function edgeTitle(g,e){const nm=id=>g.info(id).label,out=[nm(e.a)+(g.directed?(e.both?' ⇄ ':' → '):' — ')+nm(e.b)];
+ for(const o of e.rows.slice(0,4)){const p=[];for(const k in o){if(k==='a'||k==='b'||o[k]==null)continue;const v=o[k];
+   p.push(k==='why'?WHY[v]||v:k==='basis'?BASIS[v]||v:k==='muscle'?(U.has(v)?U.get(v).zh:v):k==='measure'?ZH.measure[v]||v:k==='skip'?(v?'跳階':null):k==='region'?v:`${k} ${v}`)}
+  out.push(p.filter(Boolean).join('・'))}
+ return out.filter(Boolean).join('\n')}
+
+/* ───────── 量字寬 ───────── */
+const mctx=document.createElement('canvas').getContext('2d'),mc=new Map();
+function tw(s,fs,wt){const k=fs+'|'+wt+'|'+s;let v=mc.get(k);if(v==null){mctx.font=`${wt} ${fs}px ${FONT}`;v=mctx.measureText(s).width;mc.set(k,v)}return v}
+
+/* ───────── 排法一：分階（有方向的關係），左到右 ───────── */
+function pava(d,sep,wt){const n=d.length,off=[0];for(let i=1;i<n;i++)off[i]=off[i-1]+sep[i-1];
+ const st=[];for(let i=0;i<n;i++){let b={s:(d[i]-off[i])*wt[i],w:wt[i],c:1};while(st.length&&st[st.length-1].s/st[st.length-1].w>b.s/b.w){const p=st.pop();b={s:p.s+b.s,w:p.w+b.w,c:p.c+b.c}}st.push(b)}
+ const y=[];let i=0;for(const b of st){const v=b.s/b.w;for(let k=0;k<b.c;k++,i++)y[i]=v+off[i]}return y}
+/* 一個牌子上接好幾條線的時候，線頭上下錯開，照另一頭的遠近排，免得一出門就交叉 */
+function ports(edges,ka,kb,row,H){const by=new Map();
+ for(const e of edges)for(const k of[ka,kb]){const id=e[k],dr=row.get(e[k===ka?kb:ka])-row.get(id);if(!by.has(id))by.set(id,[]);by.get(id).push({e,k,key:dr<0?-1e6-dr:1e6-dr})}
+ for(const a of by.values()){a.sort((p,q)=>p.key-q.key);const n=a.length,st=n<2?0:Math.min(8,(H-16)/(n-1));a.forEach((t,i)=>t.e['o'+t.k]=(i-(n-1)/2)*st)}}
+/* 手機的分階：一階一階往右下縮排，箭頭指向下一階；樹以外的線走右邊的弧 */
+function ladder(g,P,pw,L,comps,seq,axis,wrapW){
+ const ST=20,pitch=P.h+P.gap,plates=[],paths=[];let y=axis?34:0,W=0;
+ for(const c of comps){
+  const par=new Map(),kids=new Map(c.ids.map(i=>[i,[]])),inn=new Map(c.ids.map(i=>[i,[]]));
+  c.edges.forEach(e=>inn.get(e.v).push(e));
+  for(const id of c.ids){const es=inn.get(id);if(!es.length)continue;const e=es.slice().sort((p,q)=>L.get(q.u)-L.get(p.u)||seq(p.u)-seq(q.u))[0];par.set(id,e);kids.get(e.u).push(id)}
+  const rows=[],walk=(id,d)=>{rows.push({id,d});kids.get(id).sort((p,q)=>L.get(p)-L.get(q)||seq(p)-seq(q)).forEach(k=>walk(k,d+1))};
+  c.ids.filter(i=>!par.has(i)).sort((p,q)=>seq(p)-seq(q)).forEach(r=>walk(r,0));
+  const at=new Map(),row=new Map();let RW=0;
+  rows.forEach((r,i)=>{const x=r.d*ST,w=pw(r.id),o={x,y:y+i*pitch,w,cy:y+i*pitch+P.h/2};at.set(r.id,o);row.set(r.id,i);plates.push({id:r.id,x,y:o.y,w,h:P.h});RW=Math.max(RW,x+w)});
+  const tree=new Set(par.values()),extra=c.edges.filter(e=>!tree.has(e)).sort((p,q)=>Math.abs(row.get(p.u)-row.get(p.v))-Math.abs(row.get(q.u)-row.get(q.v)));
+  for(const e of tree){const u=at.get(e.u),v=at.get(e.v),tx=u.x+8,hA=e.rev||e.both,hB=!e.rev||e.both,heads=[];
+   let d=`M${tx} ${u.y+P.h+(hA?7:-3)}V${v.cy-5}Q${tx} ${v.cy} ${tx+5} ${v.cy}`;if(!hB)d+=`H${v.x}`;
+   if(hB)heads.push(`M${v.x-.5} ${v.cy}l-8 -4v8z`);if(hA)heads.push(`M${tx} ${u.y+P.h+.5}l-4 8h8z`);
+   paths.push({d,a:e.a,b:e.b,heads,...lineStyle(g,e),title:edgeTitle(g,e)})}
+  ports(extra,'u','v',row,P.h);let mx=0;const RX=RW+12;
+  for(const e of extra){const u=at.get(e.u),v=at.get(e.v),yu=f1(u.cy+e.ou),yv=f1(v.cy+e.ov),b=Math.min(clamp(wrapW-RX-4,34,60),12+9.5*Math.log2(1+Math.abs(row.get(e.u)-row.get(e.v)))),k=f1(RX+b/.75),hA=e.rev||e.both,hB=!e.rev||e.both,heads=[];mx=Math.max(mx,b);
+   if(hB)heads.push(`M${v.x+v.w+.5} ${yv}l8 -4v8z`);if(hA)heads.push(`M${u.x+u.w+.5} ${yu}l8 -4v8z`);
+   paths.push({d:`M${u.x+u.w+(hA?7:0)} ${yu}H${RX}C${k} ${yu} ${k} ${yv} ${RX} ${yv}H${v.x+v.w+(hB?7:0)}`,a:e.a,b:e.b,heads,...lineStyle(g,e),title:edgeTitle(g,e)})}
+  W=Math.max(W,extra.length?RX+mx+4:RW);y+=rows.length*pitch-P.gap+24}
+ if(!axis)return{W,H:y-24,plates,paths,hubs:[],marks:[],deco:''};
+ const t=axis==='more'?['比較多','比較少']:['比較簡單','比較難'],x1=tw(t[0],14,700)+8;
+ return{W:Math.max(W,x1+44+tw(t[1],14,700)),H:y-24,plates,paths,hubs:[],marks:[{x:0,y:2,text:t[0],cls:'b'},{x:x1+36,y:2,text:t[1],cls:'b'}],deco:`M${f1(x1)} 11h28m-7 -4l7 4l-7 4`}}
+function layLayer(g,P,pw,wrapW){
+ const ed=g.E,nodes=g.ids,seq=id=>g.info(id).seq,L=new Map();
+ const useLv=g.style==='step'&&nodes.every(n=>LV[n]!=null)&&ed.every(e=>!e.both&&LV[e.a]<LV[e.b]);
+ if(useLv){nodes.forEach(n=>L.set(n,LV[n]));ed.forEach(e=>{e.u=e.a;e.v=e.b;e.rev=false})}
+ else{/* 有繞圈的（不同研究結論相反）先把回頭的那條反過來排，畫的時候箭頭照原來的方向 */
+  const out=new Map(nodes.map(n=>[n,[]]));ed.forEach(e=>{e.rev=false;out.get(e.a).push(e)});
+  const st=new Map(),visit=n=>{st.set(n,1);for(const e of out.get(n)){const s=st.get(e.b)||0;if(s===1)e.rev=true;else if(!s)visit(e.b)}st.set(n,2)};
+  nodes.forEach(n=>{if(!st.get(n))visit(n)});
+  const inn=new Map(nodes.map(n=>[n,0])),succ=new Map(nodes.map(n=>[n,[]]));
+  ed.forEach(e=>{e.u=e.rev?e.b:e.a;e.v=e.rev?e.a:e.b;succ.get(e.u).push(e.v);inn.set(e.v,inn.get(e.v)+1)});
+  const src=nodes.filter(n=>!inn.get(n)),q=src.slice();q.forEach(n=>L.set(n,0));
+  for(let i=0;i<q.length;i++){const n=q[i];for(const v of succ.get(n)){L.set(v,Math.max(L.get(v)||0,L.get(n)+1));inn.set(v,inn.get(v)-1);if(!inn.get(v))q.push(v)}}
+  nodes.forEach(n=>{if(!L.has(n))L.set(n,0)});
+  for(const n of src){const s=succ.get(n);if(s.length)L.set(n,Math.min(...s.map(v=>L.get(v)))-1)}}
+ const comps=components(nodes,ed).sort((x,y)=>seq(x.ids[0])-seq(y.ids[0]));
+ if(P.mob)return ladder(g,P,pw,L,comps,seq,g.style==='step'?'step':g.spec.rel==='more'?'more':'',wrapW);
+ const used=[...new Set(nodes.map(n=>L.get(n)))].sort((a,b)=>a-b),lo=used[0],hi=used[used.length-1];
+ const Wc=[],segN=[];for(let l=lo;l<=hi;l++){Wc[l-lo]=0;segN[l-lo]=0}
+ nodes.forEach(n=>{const i=L.get(n)-lo;Wc[i]=Math.max(Wc[i],Math.min(pw(n),P.mob?230:216))});
+ const sepOf=(p,q)=>(p.h+q.h)/2+(p.dummy||q.dummy?(p.dummy&&q.dummy?4:7):P.gap+2);
+ const avg=a=>a.reduce((s,x)=>s+x.y,0)/a.length;
+ const top=useLv||g.spec.rel==='more'?38:0;let yOff=top;const laid=[];
+ for(const c of comps){
+  const layers=new Map(),N=new Map(),put=n=>{if(!layers.has(n.l))layers.set(n.l,[]);layers.get(n.l).push(n)};
+  c.ids.forEach(id=>{const n={id,l:L.get(id),h:P.h,up:[],dn:[],pos:0,y:0,s:seq(id),ins:[],outs:[]};N.set(id,n);put(n)});
+  c.edges.forEach(e=>{let prev=N.get(e.u);const ch=[prev];for(let l=prev.l+1;l<L.get(e.v);l++){const d={dummy:true,l,h:8,up:[prev],dn:[],pos:0,y:0,s:prev.s+.5};put(d);prev.dn.push(d);prev=d;ch.push(d)}
+   const v=N.get(e.v);prev.dn.push(v);v.up.push(prev);ch.push(v);e.chain=ch;N.get(e.u).outs.push(e);v.ins.push(e)});
+  const ls=[...layers.keys()].sort((a,b)=>a-b).map(k=>layers.get(k));
+  ls.forEach(a=>{a.sort((x,y)=>x.s-y.s);a.forEach((n,i)=>n.pos=i)});
+  const reorder=(a,k)=>{const key=a.map(n=>n[k].length?n[k].reduce((s,x)=>s+x.pos,0)/n[k].length:n.pos);const ix=a.map((_,i)=>i).sort((i,j)=>key[i]-key[j]||i-j),na=ix.map(i=>a[i]);na.forEach((n,i)=>{a[i]=n;n.pos=i})};
+  const cross=()=>{let x=0;for(const a of ls){const sg=[];for(const n of a)for(const d of n.dn)sg.push([n.pos,d.pos]);for(let i=0;i<sg.length;i++)for(let j=i+1;j<sg.length;j++)if((sg[i][0]-sg[j][0])*(sg[i][1]-sg[j][1])<0)x++}return x};
+  let best=ls.map(a=>a.slice()),bc=cross();
+  for(let it=0;it<16&&bc;it++){if(it%2===0)for(let i=1;i<ls.length;i++)reorder(ls[i],'up');else for(let i=ls.length-2;i>=0;i--)reorder(ls[i],'dn');const x=cross();if(x<bc){bc=x;best=ls.map(a=>a.slice())}}
+  best.forEach((a,i)=>{ls[i]=a;a.forEach((n,k)=>n.pos=k)});
+  ls.forEach(a=>{let y=0;a.forEach((n,i)=>{if(i)y+=sepOf(a[i-1],n);n.y=y})});
+  for(let it=0;it<28;it++){const fwd=it%2===0,order=fwd?ls:ls.slice().reverse();
+   for(const a of order){const d=a.map(n=>{const nb=it<20?(fwd?n.up:n.dn):n.up.concat(n.dn);return nb.length?avg(nb):n.y});
+    const y=pava(d,a.slice(1).map((n,i)=>sepOf(a[i],n)),a.map(n=>n.dummy?3:1));a.forEach((n,i)=>n.y=y[i])}}
+  let top=Infinity,bot=-Infinity;ls.forEach(a=>a.forEach(n=>{top=Math.min(top,n.y-n.h/2);bot=Math.max(bot,n.y+n.h/2)}));
+  ls.forEach(a=>a.forEach(n=>{n.y=n.y-top+yOff}));
+  for(let i=0;i<ls.length-1;i++){let k=0;for(const n of ls[i])k+=n.dn.length;segN[ls[i][0].l-lo]=Math.max(segN[ls[i][0].l-lo],k)}
+  laid.push({c,N});yOff+=bot-top+(P.mob?22:24)}
+ const X=[];let x=0;for(let i=0;i<Wc.length;i++){X[i]=x;x+=Wc[i]+clamp(40+segN[i]*2.2,P.mob?46:60,120)}
+ const W=X[X.length-1]+Wc[Wc.length-1],plates=[],paths=[];
+ const port=(k,i,hh)=>k<2?0:(i-(k-1)/2)*Math.min(7,(hh-14)/(k-1));
+ for(const{c,N}of laid){
+  for(const n of N.values()){const i=n.l-lo;plates.push({id:n.id,x:X[i],y:n.y-P.h/2,w:Wc[i],h:P.h});
+   n.ins.sort((a,b)=>a.chain[a.chain.length-2].y-b.chain[b.chain.length-2].y);n.outs.sort((a,b)=>a.chain[1].y-b.chain[1].y);
+   n.ins.forEach((e,k)=>e.py1=n.y+port(n.ins.length,k,P.h));n.outs.forEach((e,k)=>e.py0=n.y+port(n.outs.length,k,P.h))}
+  for(const e of c.edges){const ch=e.chain,n0=ch[0],nk=ch[ch.length-1],headA=e.rev||e.both,headB=!e.rev||e.both;
+   const x0=X[n0.l-lo]+Wc[n0.l-lo]+(headA?7:0),xk=X[nk.l-lo]-(headB?7:0);let px=x0,py=e.py0,d=`M${f1(px)} ${f1(py)}`;
+   for(let i=1;i<ch.length;i++){const q=ch[i],last=i===ch.length-1,qx=last?xk:X[q.l-lo],qy=last?e.py1:q.y,gx=(qx-px)*.5;
+    d+=`C${f1(px+gx)} ${f1(py)} ${f1(qx-gx)} ${f1(qy)} ${f1(qx)} ${f1(qy)}`;if(q.dummy){px=qx+Wc[q.l-lo];d+=`H${f1(px)}`}py=qy}
+   const heads=[];if(headB)heads.push(`M${f1(xk+6.5)} ${f1(e.py1)}l-8 -4v8z`);if(headA)heads.push(`M${f1(x0-6.5)} ${f1(e.py0)}l8 -4v8z`);
+   paths.push({d,a:e.a,b:e.b,heads,...lineStyle(g,e),title:edgeTitle(g,e)})}}
+ /* 上面的軸：進退階寫第幾階，往右一階高一點 */
+ const marks=[];let deco='';
+ if(top){
+  if(useLv){let d=`M0 30`,yy=30;for(let i=0;i<Wc.length;i++){if(i){const gx=X[i]-(X[i]-X[i-1]-Wc[i-1])/2;yy-=3;d+=`H${f1(gx)}V${yy}`}marks.push({x:X[i],y:yy-24,text:`第 ${i+lo+1} 階`,cls:i===0||i===Wc.length-1?'b':''})}d+=`H${W}`;deco=d}
+  else{marks.push({x:0,y:4,text:'比較多',cls:'b'},{x:W-43,y:4,text:'比較少',cls:'b'});deco=`M56 14H${W-62}m-7 -4l7 4l-7 4`}}
+ return{W,H:yOff-(P.mob?22:24),plates,paths,hubs:[],marks,deco}}
+
+/* ───────── 排法二：圍成一團（沒有方向的關係）。牌子圍在外面，線都走裡面 ───────── */
+function arrange(ids,edges,seq){const n=ids.length;if(n<3)return ids.slice();
+ const adj=new Map(ids.map(i=>[i,[]]));edges.forEach(e=>{adj.get(e.a).push(e.b);adj.get(e.b).push(e.a)});
+ const deg=i=>adj.get(i).length,start=ids.slice().sort((x,y)=>deg(x)-deg(y)||seq(x)-seq(y))[0];
+ const placed=[start],inP=new Set([start]),sc=new Map(ids.map(i=>[i,0]));adj.get(start).forEach(v=>sc.set(v,sc.get(v)+1));
+ while(placed.length<n){let b=null;for(const i of ids){if(inP.has(i))continue;if(b==null||sc.get(i)>sc.get(b)||(sc.get(i)===sc.get(b)&&(deg(i)<deg(b)||(deg(i)===deg(b)&&seq(i)<seq(b)))))b=i}
+  placed.push(b);inP.add(b);adj.get(b).forEach(v=>sc.set(v,sc.get(v)+1))}
+ const pos=new Map(placed.map((id,i)=>[id,i])),cost=id=>{let c=0;const p=pos.get(id);for(const v of adj.get(id))c+=Math.abs(p-pos.get(v));return c},tot=()=>{let c=0;for(const e of edges)c+=Math.abs(pos.get(e.a)-pos.get(e.b));return c};
+ for(let pass=0;pass<24;pass++){let imp=false;
+  for(let i=0;i<n-1;i++){const x=placed[i],y=placed[i+1],b=cost(x)+cost(y);pos.set(x,i+1);pos.set(y,i);if(cost(x)+cost(y)<b){placed[i]=y;placed[i+1]=x;imp=true}else{pos.set(x,i);pos.set(y,i+1)}}
+  for(const id of placed.slice()){const nb=adj.get(id).map(v=>pos.get(v)).sort((a,b)=>a-b);if(!nb.length)continue;const cur=pos.get(id),t=nb[(nb.length-1)>>1];if(Math.abs(t-cur)<2)continue;
+   const c0=tot();placed.splice(cur,1);placed.splice(t,0,id);placed.forEach((v,i)=>pos.set(v,i));if(tot()<c0)imp=true;else{placed.splice(t,1);placed.splice(cur,0,id);placed.forEach((v,i)=>pos.set(v,i))}}
+  if(!imp)break}
+ return placed}
+function hubBox(hb,mob){let lines=[hb.label];if(hb.kind==='region'){const d=mob?56:62;return{lines,w:d,h:d,round:true}}
+ if(hb.label.length>5){const m=hb.label.match(/^(.+?)(（.+）)$/)||hb.label.match(/^(.+?、)(.+)$/);if(m)lines=[m[1],m[2]]}
+ return{lines,w:Math.ceil(Math.max(...lines.map(s=>tw(s,14,700))))+28,h:lines.length*17+14+18,round:false}}
+function sun(ids,hub,edges,P,pw,g){
+ const n=ids.length,R=n>(hub?34:44)?2:1,left=[],right=[];
+ if(hub){const half=Math.ceil(n/2);ids.forEach((id,i)=>(i<half?left:right).push(id))}else ids.forEach((id,i)=>(i%2?right:left).push(id));
+ const pitch=R===2?P.h+12:P.h+P.gap;
+ const sideH=k=>!k?0:R===2?(Math.ceil(k/2)-1)*pitch+(k>1&&k%2===0?pitch/2:0)+P.h:(k-1)*pitch+P.h;
+ const yS=s=>P.h/2+(R===2?(s>>1)*pitch+(s%2?pitch/2:0):s*pitch);
+ const H=Math.max(sideH(left.length),sideH(right.length),hub?hub.h+8:0),rows=Math.ceil(Math.max(left.length,right.length)/R),hw=hub?hub.w/2:0;
+ const g1=hub?hw+Math.min(170,48+rows*7):clamp(20+rows*13+(edges.length>n*1.5?24:0),34,190),g0=hub?hw+26:Math.min(g1,28),yc=H/2,span=H/2+pitch;
+ const hg=y=>g0+(g1-g0)*Math.sqrt(Math.max(0,1-((y-yc)/span)**2));
+ const plates=[],paths=[];let minX=-hw,maxX=hw;
+ const put=(arr,side)=>{const off=(H-sideH(arr.length))/2,inner=Math.max(0,...arr.filter((_,s)=>R===1||s%2===0).map(pw)),ys=arr.map((_,s)=>yS(s)+off);
+  arr.forEach((id,s)=>{const y=ys[s],outer=R===2&&s%2===1,w=pw(id),gx=hg(y);let e=gx;
+   if(outer)e=Math.max(gx,hg(ys[s-1]),s+1<arr.length?hg(ys[s+1]):0)+inner+14;
+   const ex=side*e,x=side<0?ex-w:ex;plates.push({id,x,y:y-P.h/2,w,h:P.h,mir:side<0,ax:side*gx,ay:y,ex,side});minX=Math.min(minX,x);maxX=Math.max(maxX,x+w)})};
+ put(left,-1);put(right,1);const cx=-minX;for(const p of plates){p.x+=cx;p.ax+=cx;p.ex+=cx}
+ const out={w:maxX-minX,h:H,plates,paths,hubs:[]};
+ if(hub){out.hubs.push({...hub,x:cx-hub.w/2,y:yc-hub.h/2,n});
+  for(const p of plates){const dx=p.ax-cx,dy=p.ay-yc,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+   const t=hub.round?hub.w/2+3:Math.min(Math.abs(ux)>1e-6?(hub.w/2+3)/Math.abs(ux):1e9,Math.abs(uy)>1e-6?(hub.h/2+3)/Math.abs(uy):1e9);
+   const sx=cx+ux*t,sy=yc+uy*t;let d;
+   if(p.ex!==p.ax){const k=Math.min(12,len*.2);d=`M${f1(sx)} ${f1(sy)}L${f1(p.ax-ux*k)} ${f1(p.ay-uy*k)}Q${f1(p.ax)} ${f1(p.ay)} ${f1(p.ax+p.side*k)} ${f1(p.ay)}H${f1(p.ex)}`}
+   else d=`M${f1(sx)} ${f1(sy)}L${f1(p.ax)} ${f1(p.ay)}`;
+   paths.push({d,a:p.id,b:hub.id,cls:'spoke',color:hub.color,w:1.3,title:g.info(p.id).label+' — '+hub.label})}
+  return out}
+ const at=new Map(plates.map(p=>[p.id,p]));
+ /* 同一個牌子接好幾條線：接點上下錯開一點 */
+ const deg=new Map(),used=new Map();for(const e of edges){deg.set(e.a,(deg.get(e.a)||0)+1);deg.set(e.b,(deg.get(e.b)||0)+1)}
+ const hit=(pts,A,B)=>{for(const q of plates){if(q===A||q===B)continue;for(const[x,y]of pts)if(x>q.x-3&&x<q.x+q.w+3&&y>q.y-3&&y<q.y+q.h+3)return true}return false};
+ const bez=(p0,p1,p2,p3)=>{const pts=[];for(let i=1;i<24;i++){const t=i/24,u=1-t;pts.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}return pts};
+ const sorted=edges.slice().sort((x,y)=>Math.abs(at.get(x.a).ay-at.get(x.b).ay)-Math.abs(at.get(y.a).ay-at.get(y.b).ay));
+ const portY=(p)=>{const k=deg.get(p.id),i=used.get(p.id)||0;used.set(p.id,i+1);return p.ay+(k<2||p.ex!==p.ax?0:(i-(k-1)/2)*Math.min(5,(P.h-16)/(k-1)))};
+ for(const e of sorted){const A=at.get(e.a),B=at.get(e.b),ya=portY(A),yb=portY(B);let d,ok=false;
+  for(let boost=1,tries=0;tries<4&&!ok;tries++,boost*=1.5){let c1,c2;
+   if(A.side===B.side){const dir=-A.side,dy=Math.abs(ya-yb),lim=Math.min(Math.abs(A.ax-cx),Math.abs(B.ax-cx))*1.7,b=Math.min(lim,(16+dy*.3)*boost);c1=[A.ax+dir*b,ya];c2=[B.ax+dir*b,yb]}
+   else{const k=Math.max(18,Math.abs(B.ax-A.ax)*.45*boost);c1=[A.ax-A.side*k,ya];c2=[B.ax-B.side*k,yb]}
+   ok=!hit(bez([A.ax,ya],c1,c2,[B.ax,yb]),A,B);
+   d=(A.ex!==A.ax?`M${f1(A.ex)} ${f1(ya)}H${f1(A.ax)}`:`M${f1(A.ax)} ${f1(ya)}`)+`C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(B.ax)} ${f1(yb)}`+(B.ex!==B.ax?`H${f1(B.ex)}`:'')}
+  if(!ok)out.bad=(out.bad||0)+1;
+  paths.push({d,a:e.a,b:e.b,...lineStyle(g,e),title:edgeTitle(g,e)})}
+ return out}
+/* 手機：一個中心一條藤，牌子一個一個掛在下面 */
+function vine(ids,hub,P,pw,g,wrapW){const tx=Math.min(hub.w/2,28),px=tx+26,plates=[],paths=[];let y=hub.h+12,last=0,w=hub.w;
+ for(const id of ids){const pwid=Math.min(pw(id),wrapW-px),cy=y+P.h/2;plates.push({id,x:px,y,w:pwid,h:P.h});
+  paths.push({d:`M${tx} ${cy-14}Q${tx} ${cy} ${tx+14} ${cy}H${px}`,a:id,b:hub.id,cls:'spoke',color:hub.color,w:1.6,title:g.info(id).label+' — '+hub.label});w=Math.max(w,px+pwid);y+=P.h+P.gap;last=cy}
+ paths.push({d:`M${tx} ${hub.h}V${last-14}`,a:'',b:hub.id,cls:'spoke',color:hub.color,w:1.6});
+ return{w,h:y-P.gap,plates,paths,hubs:[{...hub,x:0,y:0,n:ids.length}]}}
+/* 手機：牌子排成一欄，線是右邊的弧 */
+function arcs(ord,edges,P,pw,g,wrapW){const W0=Math.min(Math.max(...ord.map(pw)),wrapW-92),chan=wrapW-W0,pitch=P.h+P.gap,pos=new Map(ord.map((id,i)=>[id,i])),plates=[],paths=[];
+ ord.forEach((id,i)=>plates.push({id,x:0,y:i*pitch,w:W0,h:P.h}));
+ ports(edges,'a','b',pos,P.h);
+ let mx=0;const sorted=edges.slice().sort((x,y)=>Math.abs(pos.get(x.a)-pos.get(x.b))-Math.abs(pos.get(y.a)-pos.get(y.b)));
+ for(const e of sorted){const ya=pos.get(e.a)*pitch+P.h/2+e.oa,yb=pos.get(e.b)*pitch+P.h/2+e.ob,b=Math.min(chan-8,18+Math.abs(ya-yb)*.3),c=b/.75;mx=Math.max(mx,b);
+  paths.push({d:`M${W0} ${f1(ya)}C${f1(W0+c)} ${f1(ya)} ${f1(W0+c)} ${f1(yb)} ${W0} ${f1(yb)}`,a:e.a,b:e.b,...lineStyle(g,e),title:edgeTitle(g,e)})}
+ return{w:W0+mx+4,h:ord.length*pitch-P.gap,plates,paths,hubs:[]}}
+function layRings(g,P,pw,wrapW){const seq=id=>g.info(id).seq,cl=[];
+ if(g.mode==='hub')for(const hb of g.hubs){const ids=[...hb.members].sort((x,y)=>seq(x)-seq(y)),box={...hb,...hubBox(hb,P.mob)};cl.push(P.mob?vine(ids,box,P,pw,g,wrapW):sun(ids,box,[],P,pw,g))}
+ else for(const c of g.comps){const ord=arrange(c.ids,c.edges,seq);cl.push(P.mob?arcs(ord,c.edges,P,pw,g,wrapW):sun(ord,null,c.edges,P,pw,g))}
+ const GX=P.mob?0:44,GY=P.mob?26:36,rows=[[]];let x=0;
+ for(const c of cl){if(x>0&&x+c.w>wrapW){rows.push([]);x=0}rows[rows.length-1].push(c);x+=c.w+GX}
+ const W=Math.max(0,...rows.map(r=>r.reduce((s,c)=>s+c.w,0)+GX*(r.length-1)));let y=0;const out={W,H:0,plates:[],paths:[],hubs:[],marks:[],deco:'',bad:0};
+ for(const r of rows){if(!r.length)continue;const rw=r.reduce((s,c)=>s+c.w,0)+GX*(r.length-1),rh=Math.max(...r.map(c=>c.h));let cx=P.mob?0:(W-rw)/2;
+  for(const c of r){const oy=y+(rh-c.h)/2;shift(c,cx,oy);out.plates.push(...c.plates);out.paths.push(...c.paths);out.hubs.push(...c.hubs);out.bad+=c.bad||0;cx+=c.w+GX}y+=rh+GY}
+ out.H=Math.max(0,y-GY);return out}
+function shift(c,dx,dy){for(const p of c.plates){p.x+=dx;p.y+=dy}for(const hb of c.hubs){hb.x+=dx;hb.y+=dy}for(const p of c.paths)p.tr=`translate(${f1(dx)} ${f1(dy)})`}
+
+function layout(){
+ const mob=isMob(),P=mob?{mob,h:44,fs:15,gap:6,pl:21,pr:13}:{mob,h:32,fs:14,gap:6,pl:18,pr:10};
+ const pw=id=>Math.ceil(tw(G.info(id).label,P.fs,500))+(M.has(id)?P.pl:13)+P.pr+1;
+ const sw=$('scroll').clientWidth,PAD=mob?12:26,wrapW=Math.max(300,sw-PAD*2-(mob?0:8));
+ let L=G.mode==='layer'?layLayer(G,P,pw,wrapW):layRings(G,P,pw,wrapW);
+ /* 範圍裡沒有這種關係的動作，排在下面 */
+ if(G.singles.length){let y=L.H?L.H+(mob?26:34):0;const fw=Math.max(L.W,Math.min(wrapW,mob?wrapW:980));
+  L.marks.push({x:0,y,text:`沒有線的 ${G.singles.length} 個`,cls:'b'});y+=28;
+  let x=0;for(const id of G.singles){const w=Math.min(pw(id),fw);if(x>0&&x+w>fw){x=0;y+=P.h+8}L.plates.push({id,x,y,w,h:P.h,single:true});x+=w+8}
+  L.H=y+P.h;L.W=Math.max(L.W,fw)}
+ L.PAD=PAD;L.W=Math.ceil(L.W+PAD*2);L.H=Math.ceil(L.H+PAD*2);return L}
+
+/* ───────── 畫到畫面上 ───────── */
+function spine(m,H){const nm=m.mainR.length||1,na=m.assistR.length,av=H-6-(nm+na-1),cap=H>=40?8:6,ha=na?Math.max(3,Math.min(cap,Math.floor(av*1.4/(2*nm+1.4*na)))):0,hm=Math.floor((av-ha*na)/nm),ex=av-ha*na-hm*nm;
+ return h('span',{class:'sp'},m.mainR.map((r,k)=>h('i',{style:{'--c':RC[r],height:hm+(k?0:ex)+'px'}})),m.assistR.map(r=>h('i',{class:'a',style:{'--c':RC[r],height:ha+'px'}})))}
+function paintNote(msg,bad){const n=$('note');n.hidden=!msg;n.className=bad?'bad':'';n.replaceChildren(msg?h('p',{},msg):'');if(msg){$('canvas').replaceChildren();$('lg').replaceChildren();EDGES=[];PLATES=[];CUR=null;$('sizer').style.width=$('sizer').style.height='0'}}
+function redraw(reset){
+ $('cnt').textContent=counts();
+ if(!G)return;
+ if(G.none){paintNote(G.none,false);if(G.table&&S.tab!=='table')setDrawer('table');return}
+ paintNote('');
+ const sc=$('scroll'),keep=!reset&&CUR?[(sc.scrollLeft+sc.clientWidth/2)/Z,(sc.scrollTop+sc.clientHeight/2)/Z]:null;
+ const L=CUR=layout(),cv=$('canvas'),PAD=L.PAD;cv.replaceChildren();cv.style.width=L.W+'px';cv.style.height=L.H+'px';
+ const svg=sv('svg',{class:'wires',width:L.W,height:L.H}),root=sv('g',{transform:`translate(${PAD} ${PAD})`});svg.append(root);
+ if(L.deco)root.append(sv('path',{class:'tread',d:L.deco}));
+ EDGES=[];
+ for(const p of L.paths){const ge=sv('g',{class:'e'+(p.cls?' '+p.cls:''),transform:p.tr,'data-a':p.a||null,'data-b':p.b||null});if(p.color)ge.style.color=p.color;
+  ge.append(sv('path',{class:'ln',d:p.d,'stroke-width':p.w,'stroke-dasharray':p.dash}));for(const hd of p.heads||[])ge.append(sv('path',{class:'ah',d:hd}));
+  if(p.title){const hit=sv('path',{class:'hit',d:p.d});hit.append(sv('title',{},p.title));ge.append(hit)}
+  root.append(ge);EDGES.push({g:ge,a:p.a,b:p.b,spoke:!!p.cls})}
+ cv.append(svg);
+ for(const m of L.marks)cv.append(h('div',{class:'mk '+(m.cls||''),style:{left:m.x+PAD+'px',top:m.y+PAD+'px'}},m.text));
+ for(const hb of L.hubs){const click=hb.kind==='region'&&CODE[hb.id]&&S.rel!=='sql'?()=>setPart(CODE[hb.id]):hb.kind==='muscle'&&S.rel==='muscle'?()=>{S.mus=S.mus===hb.id?'':hb.id;run(true)}:null;
+  cv.append(h(click?'button':'div',{class:'hub'+(hb.round?'':' m'),style:{left:hb.x+PAD+'px',top:hb.y+PAD+'px',width:hb.w+'px',height:hb.h+'px','--c':hb.color},onclick:click},hb.lines.map(s=>h('span',{},s)),h('small',{},hb.n)))}
+ PLATES=[];
+ for(const p of L.plates){const m=M.get(p.id),el=h(m?'button':'div',{class:'pl'+(m?'':' x')+(p.mir?' mir':''),'data-id':p.id,style:{left:f1(p.x+PAD)+'px',top:f1(p.y+PAD)+'px',width:f1(p.w)+'px',height:p.h+'px'}},m&&spine(m,p.h),h('span',{class:'nm'},G.info(p.id).label));
+  cv.append(el);PLATES.push({el,id:p.id,p})}
+ /* 圖例：只有線或色塊的樣子加名稱 */
+ const lg=$('lg');lg.replaceChildren(h('span',{class:'n'},`${G.nMoves} 個動作`));
+ for(const[w,t,dash]of legend(G)){const s=sv('svg',{width:26,height:8,viewBox:'0 0 26 8'});s.append(sv('path',{d:'M1 4H25',stroke:'#b59a78','stroke-width':w,'stroke-dasharray':dash,'stroke-linecap':'round'}));lg.append(h('span',{},s,t))}
+ lg.append(h('span',{},h('i'),'主要練到'),h('span',{},h('i',{class:'a'}),'也會用到'));
+ fit();if(keep)sc.scrollTo(keep[0]*Z-sc.clientWidth/2,keep[1]*Z-sc.clientHeight/2);else sc.scrollTo(0,0);
+ light();if(reset&&S.move)reveal(S.move)}
+function fit(){const L=CUR;if(!L)return;const sc=$('scroll'),sw=sc.clientWidth,sh=sc.clientHeight,mob=isMob();
+ const fw=sw/L.W,fa=Math.min(fw,sh/L.H);BASE=mob?1:fa>=1?Math.min(1.3,fa):fa>=ZMIN?fa:fw<1&&fw>=ZMIN?fw:1;Z=clamp(BASE*ZU,ZMIN,ZMAX);
+ const w=L.W*Z,hh=L.H*Z,extra=mob&&S.move?innerHeight*.56:0,sz=$('sizer'),cv=$('canvas');
+ sz.style.width=Math.max(sw,Math.ceil(w))+'px';sz.style.height=Math.max(sh,Math.ceil(hh+extra))+'px';
+ cv.style.transform=`scale(${Z})`;cv.style.left=(mob?0:Math.max(0,(sw-w)/2))+'px';cv.style.top=(hh<sh&&!mob&&G.mode!=='layer'?(sh-hh)/2:0)+'px'}
+function zoomBy(k){const sc=$('scroll'),o=Z,cx=(sc.scrollLeft+sc.clientWidth/2)/o,cy=(sc.scrollTop+sc.clientHeight/2)/o;ZU=clamp(ZU*k,ZMIN/BASE,ZMAX/BASE);fit();sc.scrollTo(cx*Z-sc.clientWidth/2,cy*Z-sc.clientHeight/2)}
+function reveal(id){const t=PLATES.find(x=>x.id===id);if(!t)return;const sc=$('scroll'),cv=$('canvas'),x=cv.offsetLeft+(t.p.x+CUR.PAD+t.p.w/2)*Z,y=cv.offsetTop+(t.p.y+CUR.PAD+t.p.h/2)*Z,mob=isMob();
+ const r=sc.getBoundingClientRect(),vh=mob&&S.move?Math.max(100,innerHeight*.44-r.top):sc.clientHeight;
+ if(x<sc.scrollLeft+40||x>sc.scrollLeft+sc.clientWidth-40||y<sc.scrollTop+30||y>sc.scrollTop+vh-30)sc.scrollTo({left:x-sc.clientWidth/2,top:y-vh/2})}
+/* 選到或滑過一個動作：它的線變深，沒有直接連到的退到後面 */
+function light(){const sel=S.move,f=HOVER||sel,inG=G&&G.mode&&G.has&&G.has.has(f),near=inG&&G.near?G.near.get(f):null;
+ for(const t of PLATES){t.el.classList.toggle('sel',t.id===sel);t.el.classList.toggle('hv',!!HOVER&&t.id===HOVER&&t.id!==sel);t.el.classList.toggle('dim',!!near&&t.id!==f&&!near.has(t.id))}
+ for(const e of EDGES){const on=!!f&&(e.a===f||(!e.spoke&&e.b===f));e.g.classList.toggle('on',on);e.g.classList.toggle('lo',!!near&&!on)}}
+function select(id,opt){const was=!!S.move;S.move=id||'';document.body.classList.toggle('open',!!S.move);if(S.move&&isMob()&&S.tab)setDrawer('');writeHash();
+ if(S.move)panel();else $('panel').replaceChildren();
+ light();if(isMob()){fit()}
+ if(S.move&&(opt&&opt.reveal||isMob()||was!==!!S.move))requestAnimationFrame(()=>requestAnimationFrame(()=>reveal(S.move)))}
+function stageEvents(){const sc=$('scroll'),cv=$('canvas');let drag=null,moved=false;
+ cv.addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.pl');if(b&&M.has(b.dataset.id))select(S.move===b.dataset.id?'':b.dataset.id)});
+ cv.addEventListener('mouseover',e=>{const b=e.target.closest('.pl');const id=b&&M.has(b.dataset.id)?b.dataset.id:'';if(id!==HOVER){HOVER=id;light()}});
+ cv.addEventListener('mouseleave',()=>{if(HOVER){HOVER='';light()}});
+ sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;drag={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};moved=false});
+ addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;sc.classList.add('drag');sc.scrollLeft=drag.l-dx;sc.scrollTop=drag.t-dy});
+ addEventListener('pointerup',()=>{if(drag){drag=null;sc.classList.remove('drag');setTimeout(()=>moved=false,0)}});
+ sc.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1)}},{passive:false});
+ let tm=0,lw=0,lh=0;new ResizeObserver(()=>{const w=sc.clientWidth,hh=sc.clientHeight;if(w===lw&&hh===lh)return;const wc=w!==lw;lw=w;lh=hh;clearTimeout(tm);tm=setTimeout(()=>{if(!G||!G.mode)return;if(wc)redraw(false);else fit();if(S.move)reveal(S.move)},60)}).observe(sc)}
+
+/* ───────── 找動作 ───────── */
+function finder(){const inp=$('find'),ul=$('hits');let list=[],cur=0;
+ const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false')};
+ const pick=m=>{inp.value='';close();inp.blur();if(S.rel==='sql')S.rel=lastPreset;S.part=CODE[m.home]||'all';S.mus='';S.min='';S.move=m.id;document.body.classList.add('open');if(isMob()&&S.tab)setDrawer('');run(true)};
+ const show=()=>{const q=inp.value.trim().toLowerCase();if(!q)return close();
+  const a=[...M.values()].filter(m=>m.zh.toLowerCase().includes(q)||m.en.toLowerCase().includes(q)||m.id.includes(q));
+  const rank=m=>m.zh.startsWith(q)||m.en.toLowerCase().startsWith(q)?0:1;list=a.sort((x,y)=>rank(x)-rank(y)||x.seq-y.seq).slice(0,8);cur=0;
+  ul.replaceChildren(...(list.length?list.map((m,i)=>h('li',{role:'option','aria-selected':String(i===0),onmousedown:e=>{e.preventDefault();pick(m)}},h('i',{class:'dot',style:{'--c':RC[m.home]}}),m.zh,h('span',{},m.en))):[h('li',{class:'no'},'找不到這個動作')]));
+  ul.hidden=false;inp.setAttribute('aria-expanded','true')};
+ inp.addEventListener('input',show);inp.addEventListener('focus',show);inp.addEventListener('blur',()=>setTimeout(close,120));
+ inp.addEventListener('keydown',e=>{if(ul.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!list.length)return;cur=(cur+(e.key==='ArrowDown'?1:list.length-1))%list.length;[...ul.children].forEach((li,i)=>li.setAttribute('aria-selected',String(i===cur)))}
+  else if(e.key==='Enter'){e.preventDefault();if(list[cur])pick(list[cur])}else if(e.key==='Escape'){e.stopPropagation();close()}})}
+
+/* ───────── 數字表 ───────── */
+function renderTable(){const box=$('ttab');$('cnt').textContent=counts();if(S.tab!=='table')return;
+ if(!RES||!RES.cols.length){box.replaceChildren(h('p',{class:'sub',style:{padding:'0 14px'}},RES?'沒有結果。':'這段 SQL 沒有跑出結果。'));return}
+ const{cols,rows}=RES,num=cols.map((_,i)=>rows.length>0&&rows.slice(0,50).every(r=>r[i]==null||typeof r[i]==='number'));
+ box.replaceChildren(h('table',{},h('thead',{},h('tr',{},cols.map(c=>h('th',{scope:'col'},c)))),h('tbody',{},rows.slice(0,500).map(r=>h('tr',{},r.map((v,i)=>{
+  if(v==null)return h('td',{},h('i',{},'NULL'));const s=v instanceof Uint8Array?'（二進位）':String(v);
+  if(typeof v==='string'&&M.has(v))return h('td',{title:M.get(v).zh},h('button',{onclick:()=>select(v,{reveal:true})},s));
+  if(typeof v==='string'&&httpsOnly(v))return h('td',{},h('a',{href:v,target:'_blank',rel:'noopener'},s));
+  return h('td',{class:num[i]?'num':null,title:s.length>40?s:null},s)}))))));box.scrollTop=0}
+
+/* ───────── 點一個動作：資料庫裡它的全部 ───────── */
+function shortAuthors(a){if(a.length<=26)return a;const c=a.split(/[,，、]/)[0].trim();return(c.length>26?c.slice(0,24)+'…':c)+' 等'}
+const httpsOnly=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:null;
+function cite(sid){const s=ST.get(sid);if(!s)return h('span',{class:'cite'},sid);const name=shortAuthors(s.authors)+' '+s.year,u=httpsOnly(s.url);
+ const out=[u?h('a',{class:'cite',href:u,target:'_blank',rel:'noopener',title:s.title},name,icon('out')):h('span',{class:'cite',title:s.title},name)];
+ for(const nt of s.notices){const nu=httpsOnly('https://doi.org/'+nt.doi),t=`${ZH.kind[nt.kind]||'更正'} ${String(nt.date).slice(0,4)}`;out.push(nu?h('a',{class:'ntc',href:nu,target:'_blank',rel:'noopener',title:'更正通知 '+nt.date},t):h('span',{class:'ntc'},t))}
+ return h('span',{class:'cites'},out)}
+const mu=(id,solid)=>{const u=U.get(id);return h('span',{class:'mu'},h('i',{class:'dot'+(solid?'':' ring'),style:{'--c':RC[u.region]}}),u.zh)};
+const mp=id=>{const m=M.get(id);return m?h('button',{class:'mp',onclick:()=>select(id,{reveal:true})},h('i',{style:{'--c':RC[m.home]}}),m.zh):h('span',{},id)};
+const fmt=v=>typeof v==='number'?String(Math.round(v*1000)/1000):String(v);
+function valueRe(v){try{const s=String(Math.abs(v));if(/e/i.test(s))return null;const[i,f='']=s.split('.');return new RegExp(`(?<![\\d.,])${i==='0'?'0?':i}${f?`[.,]${f}0*`:'(?:[.,]0+)?'}(?!\\d)`)}catch(e){return null}}
+function marked(text,re){const m=re&&re.exec(text);if(!m||!m[0])return[text];return[text.slice(0,m.index),h('mark',{},m[0]),text.slice(m.index+m[0].length)]}
+function quoteBox(quote,head,value){const re=value==null?null:valueRe(value),cells=s=>s.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(x=>x.trim());
+ const box=h('div',{class:'qq',lang:'en'});
+ if(quote.includes('|')){const qc=cells(quote);let hc=head?cells(head):null;if(hc){while(hc.length<qc.length)hc.unshift('');while(qc.length<hc.length)qc.push('')}
+  let done=false;box.append(h('table',{},hc&&h('thead',{},h('tr',{},hc.map(c=>h('th',{scope:'col'},c)))),h('tbody',{},h('tr',{},qc.map(c=>{const k=!done&&re&&re.test(c);if(k)done=true;return h('td',{},k?marked(c,re):c)})))))}
+ else{if(head)box.append(h('span',{class:'lab'},head));box.append(h('span',{},marked(quote,re)))}
+ return box}
+function studyLine(sid){const s=ST.get(sid);if(!s)return sid;return[h('span',{lang:'en',style:{display:'block'}},s.authors+'（'+s.year+'）'+s.title),h('span',{style:{display:'block',color:'var(--ink-2)'}},[ZH.design[s.design],s.n?s.n+' 人':null,s.who].filter(Boolean).join('・'))]}
+function details(rows){return rows.filter(Boolean).map(([k,v,cls])=>v==null||v===''?null:[h('dt',{},k),h('dd',{class:cls},v)])}
+function toggleRow(box,btn,more,fill){btn.addEventListener('click',()=>{const o=more.hidden;if(o&&!more.firstChild)add(more,[fill()]);more.hidden=!o;btn.setAttribute('aria-expanded',String(o));box.classList.toggle('open',o)})}
+function evRow(e){const box=h('div',{class:'ev','data-ev':e.id}),more=h('dl',{class:'more',hidden:true});
+ const how=[e.measure!=='emg'&&ZH.measure[e.measure],ZH.stat[e.stat],ZH.phase[e.phase]].filter(Boolean).join('・');
+ const btn=h('button',{class:'evh','aria-expanded':'false'},h('span',{class:'l1'},h('span',{class:'val'},h('b',{},fmt(e.value)),e.sd!=null&&` ± ${fmt(e.sd)}`,' ',ZH.unit[e.unit]||e.unit),h('span',{class:'how'},how)),icon('chev'),e.cond&&h('span',{class:'cond'},e.cond));
+ toggleRow(box,btn,more,()=>[quoteBox(e.quote,e.head,e.value),details([['位置',e.place],['原文的肌肉名',e.part],['負重',e.load],e.scale&&['換算','乘 '+fmt(e.scale)+' 才是百分比'],['疑問',e.doubt,'warn'],['核對',ZH.audit[e.audit]],['研究',studyLine(e.study)]])]);
+ box.append(btn,h('div',{class:'src'},cite(e.study)),more);return box}
+function cmpRow(c,me){const box=h('div',{class:'ev','data-cmp':c.id}),more=h('dl',{class:'more',hidden:true}),other=c.hi===me?c.lo:c.hi;
+ const vs=h('div',{class:'vs'},c.rel==='='?'和':'比',mp(other),c.rel==='='?'沒有差別':c.hi===me?'多':'少',c.measure!=='emg'&&h('span',{class:'how'},ZH.measure[c.measure]));
+ const btn=h('button',{class:'evh','aria-expanded':'false'},h('span',{class:'says'},c.says),icon('chev'));
+ toggleRow(box,btn,more,()=>[quoteBox(c.quote,null,null),details([['條件',c.cond],['位置',c.place],['原文的肌肉名',c.part],['疑問',c.doubt,'warn'],['核對',ZH.audit[c.audit]],['研究',studyLine(c.study)]])]);
+ box.append(h('div',{style:{gridColumn:'1'}},vs,btn),h('div',{class:'src'},cite(c.study)),more);return box}
+function group(title,rows,make,show,key){const body=h('div',{}),rest=rows.slice(show);rows.slice(0,show).forEach(r=>body.append(make(r)));
+ const out=[h('h4',{id:key,tabindex:-1},title,h('small',{},rows.length+' 筆')),body];
+ if(rest.length){const b=h('button',{class:'tx','aria-expanded':'false','data-more':key},`其餘 ${rest.length} 筆`,icon('chev'));let open=false,made=null;
+  b.addEventListener('click',()=>{open=!open;if(open&&!made){made=rest.map(make);body.append(...made)}made.forEach(x=>x.hidden=!open);b.setAttribute('aria-expanded',String(open));b.firstChild.textContent=open?'收起來':`其餘 ${rest.length} 筆`});out.push(b)}
+ return out}
+function stepRow(s,refs){const box=h('div',{class:'st'}),rs=refs.filter(r=>r.step===s.id),more=h('div',{hidden:true});
+ const sids=[...new Set(rs.map(r=>r.study))],has=rs.length||s.note||s.skip_note;
+ const b=has&&h('button',{class:'tx','aria-expanded':'false'},'說了什麼',icon('chev'));
+ if(b)b.addEventListener('click',()=>{const o=more.hidden;if(o&&!more.firstChild){for(const r of rs)more.append(h('div',{class:'ev'},h('div',{style:{gridColumn:'1'}},h('p',{class:'para',style:{margin:'0 0 6px'}},r.says),quoteBox(r.quote,null,null)),h('div',{class:'src'},cite(r.study))));if(s.note)more.append(h('p',{class:'para'},s.note));if(s.skip_note)more.append(h('p',{class:'para'},s.skip_note))}more.hidden=!o;b.setAttribute('aria-expanded',String(o))});
+ add(box,[h('div',{class:'top'},mp(s.o),h('span',{class:'why'},WHY[s.why]||s.why),h('span',{class:'bas'},BASIS[s.basis]||s.basis),s.skip?h('span',{class:'chip'},'跳階'):null),
+  (sids.length||b)&&h('div',{class:'refs'},sids.map(cite),b),more]);return box}
+function panel(){const m=M.get(S.move),box=$('panel');if(!m)return box.replaceChildren();const id=m.id;
+ const body=h('div',{id:'pbody'}),put=(...k)=>add(body,k);
+ try{
+ const sum=all('SELECT studies, evidence, compare FROM move_summary WHERE move = ?',[id])[0]||{};
+ const emg=all('SELECT muscle, pct, n, lo, hi FROM emg WHERE move = ? ORDER BY pct DESC',[id]);
+ const ev=all('SELECT * FROM evidence WHERE move = ?',[id]),cp=all('SELECT * FROM compare WHERE hi = ?1 OR lo = ?1',[id]);
+ const easier=all('SELECT id, easy AS o, why, basis, skip, skip_note, note FROM steps WHERE hard = ?',[id]),harder=all('SELECT id, hard AS o, why, basis, skip, skip_note, note FROM steps WHERE easy = ?',[id]);
+ const refs=all('SELECT r.step, r.seq, r.study, r.says, r.quote FROM step_refs r JOIN steps s ON s.id = r.step WHERE s.easy = ?1 OR s.hard = ?1 ORDER BY r.step, r.seq',[id]);
+ const gaps=all('SELECT say FROM gaps WHERE move = ? ORDER BY id',[id]);
+ const byLv=(a,b)=>(LV[a.o]??0)-(LV[b.o]??0)||M.get(a.o).seq-M.get(b.o).seq;easier.sort(byLv);harder.sort(byLv);
+ put(h('div',{class:'chips'},h('span',{class:'chip'},m.gear),h('span',{class:'chip'},m.pose),h('span',{class:'chip q'},`${sum.studies||0} 篇研究・${sum.evidence||0} 筆數字・${sum.compare||0} 句比較`)),
+  h('div',{class:'mrow'},h('span',{class:'k'},'主要練到'),h('span',{class:'v'},m.main.map(u=>mu(u,true)))),
+  m.assist.length?h('div',{class:'mrow'},h('span',{class:'k'},'也會用到'),h('span',{class:'v'},m.assist.map(u=>mu(u,false)))):null,
+  h('p',{class:'sub'},ZH.rb[m.roles_basis]));
+ if(emg.length){const mx=Math.max(100,...emg.map(e=>e.pct));
+  put(h('h3',{},'肌電',h('small',{},'各篇研究的中位數，%MVIC')),emg.map(e=>{const u=U.get(e.muscle);return h('button',{class:'bar','data-go':e.muscle,onclick:()=>goGroup('g-'+e.muscle)},h('span',{},u.zh),h('span',{class:'t'},h('b',{style:{width:clamp(e.pct/mx*100,4,100)+'%','--c':RC[u.region]}})),h('strong',{},Math.round(e.pct)+'%'),h('em',{},e.n+' 篇'))}))}
+ if(easier.length||harder.length||m.alone){put(h('h3',{},'進退階'));
+  if(easier.length)put(h('h4',{},icon('down'),'比較簡單'),easier.map(s=>stepRow(s,refs)));
+  if(harder.length)put(h('h4',{},icon('up'),'比較難'),harder.map(s=>stepRow(s,refs)));
+  if(m.alone)put(h('h4',{},'沒有接進退階'),h('p',{class:'para'},m.alone))}
+ /* 研究數字：照肌肉分組，這個動作標的肌肉排前面；每組先露 3 筆 */
+ const order=[...m.main,...m.assist],gk=e=>e.muscle||'m-'+e.measure,rank=k=>{const i=order.indexOf(k);return i>=0?i:k.startsWith('m-')?900:100};
+ const evG=new Map();for(const e of ev){const k=gk(e);if(!evG.has(k))evG.set(k,[]);evG.get(k).push(e)}
+ const mo=['emg','growth','load','moment','force','sway'],first=e=>e.measure==='emg'&&e.unit==='%MVIC'&&e.stat==='mean'?0:1;
+ const gtitle=k=>k.startsWith('m-')?[ZH.measure[k.slice(2)],h('small',{},'不分肌肉')]:[h('i',{class:'dot',style:{'--c':RC[U.get(k).region]}}),U.get(k).zh];
+ if(ev.length){put(h('h3',{},'研究數字',h('small',{},ev.length+' 筆')));
+  for(const k of[...evG.keys()].sort((a,b)=>rank(a)-rank(b)||evG.get(b).length-evG.get(a).length)){const rows=evG.get(k).sort((a,b)=>first(a)-first(b)||mo.indexOf(a.measure)-mo.indexOf(b.measure)||b.value-a.value);put(group(gtitle(k),rows,evRow,3,'g-'+k))}}
+ const gapBox=()=>gaps.length&&put(h('h3',{},ev.length?'找過、還不夠的地方':'沒有研究數字',h('small',{},ev.length?'':'找過什麼、沒找到什麼')),gaps.map(x=>h('p',{class:'para'},x.say)));
+ if(!ev.length)gapBox();
+ if(cp.length){put(h('h3',{},'作者寫的比較',h('small',{},cp.length+' 句')));const cG=new Map();for(const c of cp){const k=gk(c);if(!cG.has(k))cG.set(k,[]);cG.get(k).push(c)}
+  for(const k of[...cG.keys()].sort((a,b)=>rank(a)-rank(b)||cG.get(b).length-cG.get(a).length))put(group(gtitle(k),cG.get(k),c=>cmpRow(c,id),3,'c-'+k))}
+ if(ev.length)gapBox();
+ }catch(e){put(h('p',{class:'para',style:{color:'var(--warn)',fontWeight:600}},'這個動作的資料讀不出來：'+e.message),h('button',{class:'btn',onclick:panel},'再試一次'))}
+ const grab=h('button',{class:'grab','aria-label':'面板拉高或放低',onclick:()=>box.classList.toggle('tall')});
+ box.replaceChildren(grab,h('div',{class:'ph'},h('h2',{},m.zh,h('small',{lang:'en'},m.en)),h('button',{class:'xb','aria-label':'關閉',onclick:()=>select('')},icon('x'))),body)}
+function goGroup(key){const t=document.getElementById(key);if(!t)return;const b=$('pbody').querySelector(`[data-more="${key}"]`);if(b&&b.getAttribute('aria-expanded')==='false')b.click();t.scrollIntoView({block:'start'})}
+
 boot();
-}
+})();
 </script></body></html>
