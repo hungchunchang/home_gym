@@ -91,6 +91,7 @@ test('深蹲的圖：重心公式算的上身角度就是圖上的角度', () =>
   assert.ok(Math.abs(angle(k.from, k.at, k.to) - squatLean(GENERAL, GENERAL.ankle, SQUAT_LOAD).trunk) < 0.01);
 });
 
+const JOINTS = ['ankle', 'knee', 'hip', 'shoulder', 'elbow', 'hand', 'foot', 'knee2', 'ankle2', 'toe2', 'elbow2', 'hand2', 'bar'], FLAT = ['thread-needle'];   // FLAT：手朝著我們（看起來比較短）的姿勢
 test('簡單一點、難一點（ladder.json）：沒有出處的不能寫成研究、不能繞一圈；只有圖的動作畫得出來，腳和身體不會跑到地面下', () => {
   const d = load(), i = d.ladder.steps.findIndex(s => s.basis === 'study');
   d.ladder.steps[i] = { ...d.ladder.steps[i], refs: [] };
@@ -102,7 +103,8 @@ test('簡單一點、難一點（ladder.json）：沒有出處的不能寫成研
   for (const b of [GENERAL, small]) for (const [id, f] of Object.entries(VARIANTS)) {
     assert.ok(!POSES[id], id);
     const p = f(b), far = (x, y) => Math.hypot(p[x][0] - p[y][0], p[x][1] - p[y][1]);
-    for (const [k, q] of Object.entries(p)) if (!['marks', 'boxes', 'ropes', 'limbs'].includes(k)) assert.ok(q.every(Number.isFinite) && q[1] >= -4, `${id} ${k} ${q}`);
-    for (const [x, y, l] of [['ankle', 'knee', b.shank], ['knee', 'hip', b.thigh], ['hip', 'shoulder', b.trunk], ['shoulder', 'elbow', b.upper], ['elbow', 'hand', b.fore]]) assert.ok(Math.abs(far(x, y) - l) < 1, `${id} ${x}–${y} ${far(x, y)}`);
+    if (p.free) { assert.ok(p.fig && p.fig.box.every(Number.isFinite), id); for (const q of [...p.fig.arms, ...(p.fig.legs || [])].flat()) assert.ok(q.every(Number.isFinite), `${id} ${q}`); continue; }   // 正面的人：手腳的位置寫在 fig
+    for (const [k, q] of Object.entries(p)) if (JOINTS.includes(k)) assert.ok(q.every(Number.isFinite) && q[1] >= -4, `${id} ${k} ${q}`);
+    for (const [x, y, l] of [['ankle', 'knee', b.shank], ['knee', 'hip', b.thigh], ['hip', 'shoulder', b.trunk], ['shoulder', 'elbow', b.upper], ['elbow', 'hand', b.fore]]) if (!(FLAT.includes(id) && y !== 'knee' && y !== 'hip' && y !== 'shoulder')) assert.ok(Math.abs(far(x, y) - l) < 1, `${id} ${x}–${y} ${far(x, y)}`);
   }
 });

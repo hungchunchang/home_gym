@@ -71,7 +71,7 @@ test('similarTo：照同義詞表提醒可能是同一個動作；名稱已經�
 
 test('同義詞表：幾十組，每一組至少兩個名稱，一個名稱只在一組裡，中文英文都有', () => {
   const groups = N.synonymGroups(), where = new Map();
-  assert.ok(groups.length >= 36 && groups.length <= 80, String(groups.length));
+  assert.ok(groups.length >= 36 && groups.length <= 130, String(groups.length));
   groups.forEach((g, i) => {
     assert.ok(g.length >= 2, g.join('／'));
     assert.ok(g.some(n => /[一-鿿]/.test(n)) && g.some(n => /^[a-z ]+$/.test(n)), g.join('／'));
@@ -203,7 +203,7 @@ test('keyOf、rowByKey、ownKey、candidatesFor', () => {
   assert.notEqual(N.ownKey('彈力帶划船', new Set([N.ownKey('彈力帶划船')])), N.ownKey('彈力帶划船'));
   assert.ok(N.thesaurusRows().every(r => !N.rowByKey(N.ownKey(r.en[0])) || N.ownKey(r.en[0]) !== r.key));
   assert.deepEqual(N.candidatesFor('', LIB()), []);
-  assert.deepEqual(N.candidatesFor('平板支撐', LIB()).map(c => c.id || c.key), ['plank', N.rowOfName('side plank').key], '同一列的（動作庫裡有）排前面，名稱互相包含的那一列在後面');
+  assert.deepEqual(N.candidatesFor('平板支撐', LIB()).map(c => c.id || c.key), ['plank', N.rowOfName('side plank').key, N.rowOfName('reverse plank').key], '同一列的（動作庫裡有）排前面，名稱互相包含的那幾列在後面');
   assert.deepEqual(N.candidatesFor('完全不一樣', LIB()), []);
 });
 
