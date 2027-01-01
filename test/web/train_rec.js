@@ -324,6 +324,15 @@ const PLAN = { schema: 'workout-plan/v1', title: '錄影測試', notes: '',
   });
   check('R32 a clip saved broken before the fix (only its last piece): no player, it says "這一段錄影沒有存完整，放不出來", and there is no "再試一次"',
     r.url === null && r.cut && r.gone === '這一段錄影沒有存完整，放不出來' && !r.retry && r.text === '這一段錄影沒有存完整，放不出來', r);
+  r = await q.ev(async () => {   // 剩下的那一小段開頭剛好像舊的 .mov（mdat）：用這個 App 錄的一樣算壞掉；自己選檔案放進來的不算
+    const ex = [...S.exercises.values()][0], junk = new Uint8Array(120000); junk.set([0, 1, 0xc4, 0x20, 0x6d, 0x64, 0x61, 0x74]); for (let i = 8; i < junk.length; i++) junk[i] = (i * 31) % 251;
+    const mk = () => new Blob([junk], { type: 'video/mp4' });
+    const cam = await addVideo(ex, mk(), { source: 'camera', durationSec: 75, logId: 'log_cut' }), up = await addVideo(ex, mk(), { source: 'upload', durationSec: 75 });
+    const a = await videoUrl(cam.id), b = await videoUrl(up.id);
+    return { cam: a, camCut: vidCuts.has(cam.id), gone: videoGone(cam).textContent, up: String(b).slice(0, 5), upCut: vidCuts.has(up.id), fresh: await blobCut(mk(), { source: 'camera' }), head: [vidCutFor({ source: 'camera' }, junk.slice(0, 12)), vidCutFor({ source: 'upload', durationSec: 75 }, junk.slice(0, 12), 120000), vidCutFor({ durationSec: 75 }, junk.slice(0, 12), 120000), vidCutFor({ durationSec: 75 }, junk.slice(0, 12), 9e6), vidCutFor(null, junk.slice(0, 12))] };
+  });
+  check('R32b what is left starts like an old .mov (mdat): a clip this app recorded is still "沒有存完整" (奶奶的側蹲, 116 KB); a file the user picked themselves is left alone; unknown origin goes by size against length',
+    r.cam === null && r.camCut && r.gone === '這一段錄影沒有存完整，放不出來' && r.up === 'blob:' && !r.upCut && r.fresh === true && JSON.stringify(r.head) === '[true,false,true,false,false]', r);
   check('R33 no page errors there either', q.errs.length === 0, q.errs.slice(0, 5));
   console.log(`\n${pass} passed, ${fail} failed`);
   await q.close();

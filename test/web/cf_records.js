@@ -67,8 +67,8 @@ const TOOLS = () => {
       nav: [...document.querySelectorAll('.rmain button.rnav-b')].map(b => txt(b) + (b.disabled ? '(off)' : '')), panel: p ? { eye: txt(p.querySelector('.rpanel-top .rbig-eye')), h2: txt(p.querySelector('.rpanel-top h2')), sub: txt(p.querySelector('.rpanel-top p.muted')), label: p.getAttribute('aria-label') } : null,
       state: { tab: statsState.tab, unit: statsState.unit, last: statsState.last } };
   };
-  window.__mus = () => ({ rows: Object.fromEntries([...document.querySelectorAll('.mrow')].map(r => [txt(r.querySelector('b')), txt(r.querySelector('.mrow-h span'))])),
-    order: [...document.querySelectorAll('.mrow:not(.off) b')].map(txt), ex: Object.fromEntries([...document.querySelectorAll('.mrow:not(.off)')].map(r => [txt(r.querySelector('b')), txt(r.querySelector('.mrow-ex'))])),
+  window.__mus = () => ({ rows: Object.fromEntries([...document.querySelectorAll('.mrow')].map(r => [txt(r.querySelector('b .mn-a') || r.querySelector('b')), txt(r.querySelector('.mrow-h > span'))])),
+    order: [...document.querySelectorAll('.mrow:not(.off) b')].map(b => txt(b.querySelector('.mn-a') || b)), ex: Object.fromEntries([...document.querySelectorAll('.mrow:not(.off)')].map(r => [txt(r.querySelector('b .mn-a') || r.querySelector('b')), txt(r.querySelector('.mrow-ex'))])),
     other: [...document.querySelectorAll('.mother .mrow-h')].map(txt), on: [...new Set([...document.querySelectorAll('.rmain .bm-g.on')].map(g => MUSCLE_ZH[g.dataset.key]))].sort(),
     level: Object.fromEntries([...new Set([...document.querySelectorAll('.rmain .bm-g.on')].map(g => g.dataset.key))].map(k => [MUSCLE_ZH[k], (document.querySelector(`.rmain .bm-g[data-key="${k}"]`).style.fill.match(/seq-(\d)/) || [])[1]])),
     max: txt(document.querySelector('.bm-legend .bm-max')), maxVis: (e => e ? getComputedStyle(e).visibility : null)(document.querySelector('.bm-legend .bm-max')), help: [...document.querySelectorAll('.rmain .help-pop span')].map(txt) });

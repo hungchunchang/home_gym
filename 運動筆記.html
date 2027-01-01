@@ -292,6 +292,18 @@ body:has(.gv-bar:not([hidden])) #toast-root { bottom: calc(var(--gvh, 3.9rem) + 
 .sec > h2 { margin-bottom: .75rem; }
 .chip { display: inline-flex; align-items: center; padding: .1rem .65rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: .84rem; font-weight: 600; white-space: nowrap; }
 .chip.gray { background: #f1e5cc; color: var(--ink-2); }
+/* 肌肉的兩個名字（俗名、正確名稱）：前面的粗；一條細直線；後面的輕一點。放不下時後面的整個掉到下一行，細線畫在它左邊、往左多伸 1px，被 overflow 切掉，不會孤零零留在行頭 */
+.mn { display: inline-flex; flex-wrap: wrap; align-items: baseline; min-width: 0; max-width: 100%; overflow: hidden; vertical-align: bottom; --g: .5rem; --rule: var(--line-strong); }
+.mn-a { margin-right: var(--g); white-space: nowrap; }
+.mn-b { margin-left: -1px; padding-left: calc(var(--g) + 1px); min-width: 0; font-weight: 400; background: linear-gradient(var(--rule), var(--rule)) 0 .36em / 1px .85em no-repeat; }
+.chip.pair { max-width: 100%; white-space: normal; font-weight: 700; border-radius: 1rem; }
+.chip.pair .mn { --g: .4rem; --rule: color-mix(in srgb, var(--primary-dark) 45%, transparent); }
+.chip.pair .mn-b { font-weight: 500; }
+.mparts { display: flex; flex-direction: column; gap: .05rem; margin-top: .3rem; }
+.mparts .mn-a { font-weight: 400; } .mparts .main .mn-a { font-weight: 700; }
+.mparts .mn-b { font-size: .95rem; }
+.mparts .also { margin-top: .35rem; font-size: .88rem; color: var(--ink-2); }
+.mrow-h > b.mn .mn-b { font-size: .95rem; }
 .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
 .badge { display: inline-flex; align-items: center; gap: .25rem; padding: .08rem .6rem; border-radius: .5rem; font-size: .82rem; font-weight: 700; white-space: nowrap; }
 .badge.good { background: var(--good-soft); color: var(--good); }
@@ -5372,7 +5384,7 @@ en: {
 "{zh}的示意照片": "Illustration of {zh}",
 "已經在我的動作：": "Already in my exercises: ",
 "加進我的動作": "Add to my exercises",
-"（也會用到：{0}）": "(also uses: {0})",
+"也會用到": "Also works",
 "類型": "Type",
 "{0}・難度{1}": "{0} · level {1}",
 "做法說明（英文原文）": "Instructions (original English)",
@@ -5430,9 +5442,10 @@ en: {
 "台灣土狗": "Formosan dog",
 "紅嘴黑鵯": "Black bulbul",
 "乳牛": "Dairy cow",
-"白兔": "White rabbit",
-"灰兔": "Gray rabbit",
-"棕兔": "Brown rabbit",
+"棕色垂耳兔": "Brown lop rabbit",
+"粉紅垂耳兔": "Pink lop rabbit",
+"白色垂耳兔": "White lop rabbit",
+"灰色垂耳兔": "Gray lop rabbit",
 "小咪": "Mimi",
 "寵物": "Pet",
 "做哪一個？": "Which one?",
@@ -5877,6 +5890,27 @@ en: {
 "前臂": "Forearms",
 "下背": "Lower back",
 "大腿內側": "Inner thighs",
+"股四頭肌": "Quadriceps",
+"膕旁肌群": "Hamstrings",
+"內收肌群": "Adductors",
+"臀大肌": "Gluteus maximus",
+"臀中肌": "Gluteus medius",
+"腓腸肌、比目魚肌": "Gastrocnemius, soleus",
+"胸大肌": "Pectoralis major",
+"三角肌": "Deltoids",
+"肱二頭肌": "Biceps brachii",
+"肱三頭肌": "Triceps brachii",
+"肱二頭肌、肱三頭肌": "Biceps, triceps brachii",
+"腹直肌、腹斜肌": "Rectus abdominis, obliques",
+"腹直肌、腹斜肌、腹橫肌": "Rectus abdominis, obliques, transversus",
+"背闊肌": "Latissimus dorsi",
+"菱形肌、斜方肌": "Rhomboids, trapezius",
+"斜方肌上部": "Upper trapezius",
+"豎脊肌": "Erector spinae",
+"髂腰肌": "Iliopsoas",
+"背闊肌、斜方肌、菱形肌": "Latissimus dorsi, trapezius, rhomboids",
+"臀大肌、臀中肌": "Gluteus maximus, medius",
+"{0}（{1}）": "{0} ({1})",
 "人形圖（{cap}）": "Body map ({cap})",
 "正面": "Front",
 "背面": "Back",
@@ -6367,6 +6401,9 @@ en: {
 "設定與備份": "Settings & backup",
 "語言與單位": "Language & units",
 "重量單位": "Weight unit",
+"肌肉名稱": "Muscle names",
+"俗名在前": "Everyday name first",
+"正確名稱在前": "Anatomical name first",
 "顯示與提示": "Display & sounds",
 "字的大小": "Text size",
 "提示音": "Sound cues",
@@ -8265,7 +8302,7 @@ ja: {
 "{zh}的示意照片": "{zh}のイラスト写真",
 "已經在我的動作：": "すでに自分の動作にあります：",
 "加進我的動作": "自分の動作に追加",
-"（也會用到：{0}）": "（ほかに使う部位：{0}）",
+"也會用到": "補助で使う",
 "類型": "種類",
 "{0}・難度{1}": "{0}・難しさ {1}",
 "做法說明（英文原文）": "やり方（英語の原文）",
@@ -8323,9 +8360,10 @@ ja: {
 "台灣土狗": "台湾犬",
 "紅嘴黑鵯": "クロヒヨドリ",
 "乳牛": "乳牛",
-"白兔": "白うさぎ",
-"灰兔": "グレーのうさぎ",
-"棕兔": "茶色のうさぎ",
+"棕色垂耳兔": "茶色のロップイヤー",
+"粉紅垂耳兔": "ピンクのロップイヤー",
+"白色垂耳兔": "白いロップイヤー",
+"灰色垂耳兔": "グレーのロップイヤー",
 "小咪": "ミー",
 "寵物": "ペット",
 "做哪一個？": "どれをやる？",
@@ -8770,6 +8808,27 @@ ja: {
 "前臂": "前腕",
 "下背": "腰",
 "大腿內側": "内もも",
+"股四頭肌": "大腿四頭筋",
+"膕旁肌群": "ハムストリングス",
+"內收肌群": "内転筋群",
+"臀大肌": "大臀筋",
+"臀中肌": "中臀筋",
+"腓腸肌、比目魚肌": "腓腹筋、ヒラメ筋",
+"胸大肌": "大胸筋",
+"三角肌": "三角筋",
+"肱二頭肌": "上腕二頭筋",
+"肱三頭肌": "上腕三頭筋",
+"肱二頭肌、肱三頭肌": "上腕二頭筋、上腕三頭筋",
+"腹直肌、腹斜肌": "腹直筋、腹斜筋",
+"腹直肌、腹斜肌、腹橫肌": "腹直筋、腹斜筋、腹横筋",
+"背闊肌": "広背筋",
+"菱形肌、斜方肌": "菱形筋、僧帽筋",
+"斜方肌上部": "僧帽筋上部",
+"豎脊肌": "脊柱起立筋",
+"髂腰肌": "腸腰筋",
+"背闊肌、斜方肌、菱形肌": "広背筋、僧帽筋、菱形筋",
+"臀大肌、臀中肌": "大臀筋、中臀筋",
+"{0}（{1}）": "{0}（{1}）",
 "人形圖（{cap}）": "人体図（{cap}）",
 "正面": "前",
 "背面": "後ろ",
@@ -9260,6 +9319,9 @@ ja: {
 "設定與備份": "設定とバックアップ",
 "語言與單位": "言語と単位",
 "重量單位": "重さの単位",
+"肌肉名稱": "筋肉の名前",
+"俗名在前": "ふだんの呼び方を先に",
+"正確名稱在前": "正式な名前を先に",
 "顯示與提示": "表示と音",
 "字的大小": "文字の大きさ",
 "提示音": "合図の音",
@@ -10021,7 +10083,7 @@ function acctPaint() {
 }
 
 /* ---------- 記憶體中的狀態（影片檔本體除外） ---------- */
-const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', formOn: true, formStd: null, build: null, person: null, birth: null, mob: null, needs: null, ai: null };
+const DEFAULT_SETTINGS = { fontScale: 'l', sound: true, voice: true, musicVol: 2, autoplayDemo: true, loop: true, recCountdown: 5, recMaxSec: 180, activePlanId: null, cameraId: null, statsWeeks: 4, timeUnit: 'min', lang: null, wUnit: 'kg', musName: 'pop', formOn: true, formStd: null, build: null, person: null, birth: null, mob: null, needs: null, ai: null };
 const S = { exercises: new Map(), plans: new Map(), logs: new Map(), activities: new Map(), notes: new Map(), videos: new Map(), schedule: new Map(), settings: { ...DEFAULT_SETTINGS }, selfCheck: null, needs: { v: 1, items: {} }, body: { v: 1, items: [] }, bests: { v: 1, items: [] }, pets: { v: 1, list: [], with: null, egg: null }, gift: { v: 1, got: [] }, shop: { v: 1, earned: 0, last: null, own: [], use: {}, food: 0, spent: 0 }, steps: { v: 1, days: {}, at: null } };   // steps：iPhone 捷徑送來的每天步數（見 stepsRecOf）；activities：課表以外的運動（跑步、單車、游泳…）
 async function loadAll() {
   const [ex, pl, lg, vd, st, sc, ac, ck, nt, nd] = await Promise.all([DB.all('exercises'), DB.all('plans'), DB.all('logs'), DB.all('videos'), DB.get('kv', 'settings'), DB.get('kv', 'schedule'), DB.all('activities'), DB.get('kv', 'selfCheck'), DB.all('notes'), DB.get('kv', 'needs')]);
@@ -10460,7 +10522,7 @@ function openSound(ex, onDone) {
 const musVolSeg = () => segEq(Seg([[1, $t('小聲')], [2, $t('適中')], [3, $t('大聲')]], S.settings.musicVol || 2, v => { S.settings.musicVol = v; saveSettings(); musLevel(); }));
 
 /* ---------- 共用元件 ---------- */
-function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).map(t => h('span', { class: 'chip' + (cls ? ' ' + cls : '') }, $c(t)))); }   // 部位這些：動作庫的分類名稱照語言換，自己寫的原樣
+function chipsOf(list, cls) { return h('div', { class: 'chips' }, (list || []).map(t => { const n = musPair(t); return h('span', { class: 'chip' + (cls ? ' ' + cls : '') + (typeof n === 'string' ? '' : ' pair') }, n); })); }   // 部位這些：動作庫的分類名稱照語言換，自己寫的原樣
 function emptyState(title, text, actions) {
   return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, actions ? eqFit(h('div', { class: 'row' }, actions)) : null);   // 按鈕一樣寬；放不下一排就兩欄
 }
@@ -12133,7 +12195,7 @@ const CLOUD_OWN_KV = ['selfCheck', 'settings', 'needs', 'body', 'bests', 'pets',
    其他的都只留在這台裝置：給 AI 的需求表格裡自己打的身體狀況（needs.health；其他七項另外存在 kv 的 needs，跟著帳號走）、
    本機 AI 的位址和模型（ai）、用哪一個鏡頭（cameraId）、上次備份的時間（lastBackupAt）、這一份做過的一次性搬移（schedV），和以後新加的。
    影片在資料夾裡的位置（file）、影片資料夾本身（kv 的 videoDir）也不同步 */
-const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol', 'mob'];
+const SYNC_SETTINGS = ['fontScale', 'sound', 'autoplayDemo', 'loop', 'recCountdown', 'recMaxSec', 'activePlanId', 'statsWeeks', 'timeUnit', 'lang', 'wUnit', 'formOn', 'formStd', 'build', 'person', 'birth', 'buddy', 'skin', 'hair', 'hairdo', 'shareCoin', 'voice', 'musicVol', 'mob', 'musName'];
 const devVideo = v => { const { file, ...rest } = v || {}; return rest; };
 const syncSettings = st => Object.fromEntries(SYNC_SETTINGS.filter(k => st && k in st).map(k => [k, st[k]]));
 let cloudSetSeen = null;   // 設定裡跟著帳號走的那幾項，上次看到的樣子（JSON）：一樣的話不用傳
@@ -13394,7 +13456,7 @@ function openStuVideo(stu, v) {
   const video = h('video', { class: 'vp-video', controls: true, playsinline: true, autoplay: true }), stage = vpFit(video);
   openModal({ title: $t('{0}｜{recordedAt}', { 0: isRefl(v) ? $t('心得') : ex ? ex.name : $t('影片'), recordedAt: fmtDateTime(v.recordedAt) }), wide: true, body: stage,
     onClose: () => { try { video.pause(); } catch (e) { /* ignore */ } } });
-  wholeInto(video, svApi(stu, v.id), stage, true);
+  wholeInto(video, svApi(stu, v.id), stage, true, v);
 }
 /* 學生自己錄的影片的資料（教練才讀得到）：Map(id → 影片的資料)。只留已經傳上雲端的（cloud: true）；聲音筆記不給教練（/api/sv 也不給） */
 async function stuVideos(stu, ms = 30000) {
@@ -14576,7 +14638,7 @@ async function wholeGet(w) {
       for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); got += value.length; if (total) { w.at = Math.min(1, got / total); for (const f of w.prog) f(w.at); } }
       if (total && got < total) throw new Error($t('連不上雲端'));
       const head = new Uint8Array(await new Blob(parts).slice(0, 12).arrayBuffer());   // 整個檔案最前面 12 個位元組（網路送來的第一塊可能比這個短，不能只看第一塊）
-      if (/^video\//.test(type) && vidCut(head)) { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; throw e; }   // 再拿幾次都一樣：不重試
+      if (/^video\//.test(type) && vidCut(head)) throw cutErr();   // 完全不像影片的在這裡就擋掉；像舊格式的要知道是哪一段影片才分得出來（wholeFor）
       return new Blob(parts, { type: vidKind(head) || type });   // 檔案開頭說的才算：種類標錯的話 Safari 會直接說放不出來
     } catch (e) { if (n >= 1 || (e.status >= 400 && e.status < 500)) throw e; }
     finally { clearTimeout(t); }
@@ -14595,7 +14657,28 @@ function vidCut(b) {
   if (b[0] === 0x47 || (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] >= 0xb0) || (b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xb2 && b[3] === 0x75)) return false;   // MPEG-TS、MPEG、WMV
   return true;
 }
-async function blobCut(blob) { try { return !!blob && /^video\//.test(blob.type || 'video/') && vidCut(new Uint8Array(await blob.slice(0, 12).arrayBuffer())); } catch (e) { return false; } }
+/* v 這段影片是不是只剩後面一小段（head：檔案最前面 12 個位元組）。
+   用這個 App 錄出來的（訓練時錄的、遊戲、當日影片）開頭一定是 MP4 或 WebM 的開頭，不是就是壞的：
+   奶奶的側蹲那一段（116 KB）開頭剛好像舊 .mov 的一種，上面那個只看開頭的判斷放過了它，畫面還是寫「放不出這種影片格式」（2027-1-1）。
+   自己選檔案放進來的（upload）才放過那幾種舊格式；不知道怎麼來的，看大小跟長度：一分鐘只有一百多 KB 不會是完整的影片 */
+const MADE = ['camera', 'game', 'reel'];
+function vidCutFor(v, head, size = null) {
+  if (!head || !head.length || vidKind(head)) return false;
+  if (vidCut(head)) return true;
+  if (!v || v.source === 'upload') return false;
+  if (MADE.includes(v.source)) return true;
+  const d = Number(v.durationSec) || 0, n = Number(size != null ? size : v.size) || 0;
+  return d >= 5 && n > 0 && n < d * 4096;
+}
+const cutErr = () => { const e = new Error(CUT_MSG()); e.status = 422; e.cut = true; return e; };   // 再拿幾次都一樣：不重試
+async function blobCut(blob, v = null) { try { return !!blob && /^video\//.test(blob.type || 'video/') && vidCutFor(v, new Uint8Array(await blob.slice(0, 12).arrayBuffer()), blob.size); } catch (e) { return false; } }
+/* 不整段拿的（自己的 WebM 直接從雲端放）：先拿最前面 12 個位元組看一下。問不到就當成沒事，照原本的放 */
+async function headCut(url, v) {
+  try {
+    const res = await fetch(url, { headers: { range: 'bytes=0-11' }, credentials: 'same-origin', cache: 'no-store' }); if (!res.ok) return false;
+    return vidCutFor(v, new Uint8Array(await res.arrayBuffer()).slice(0, 12), Number((res.headers.get('content-range') || '').split('/')[1]) || null);
+  } catch (e) { return false; }
+}
 /* 看檔案開頭幾個位元組是哪一種影片（認不出來是 null） */
 function vidKind(b) {
   if (!b || b.length < 12) return null;
@@ -14622,6 +14705,12 @@ function wholeVideo(url, onProg = null) {
   if (onProg && !w.blob) { w.prog.add(onProg); onProg(w.at); }
   return w.p;
 }
+/* 整段拿下來，再照「這段影片是怎麼來的」看一次開頭（v 是那段影片的資料） */
+async function wholeFor(url, v, onProg = null) {
+  const src = await wholeVideo(url, onProg), w = wholes.get(url);
+  if (v && w && w.blob && await blobCut(w.blob, v)) throw cutErr();
+  return src;
+}
 function wholeDrop(url) { const w = wholes.get(url); if (!w) return; wholes.delete(url); if (w.src) URL.revokeObjectURL(w.src); }
 function wholeTrim(keep) {
   if (wholePin) return;
@@ -14637,11 +14726,11 @@ function vidWait() {
     fail: (retry, why = null) => setKids(el, h('span', null, why || $t('影片載入失敗')), retry ? B('btn-line btn-sm', $t('再試一次'), retry) : null) };   // retry 是 null：再試也一樣的（錄影沒有存完整）
 }
 /* 別人的影片（教練看學生的、學生看教練的）：框先放好，整段拿到就開始放 */
-function wholeInto(video, url, stage, play = false) {
+function wholeInto(video, url, stage, play = false, v = null) {
   const go = async () => {
     const w = vidWait(); for (const x of stage.querySelectorAll('.vp-load')) x.remove(); addKids(stage, w.el);
     try {
-      const src = await wholeVideo(url, w.prog);
+      const src = await wholeFor(url, v, w.prog);
       if (!stage.isConnected) return;   // 等的時候關掉了
       if (!video.getAttribute('src')) video.addEventListener('loadedmetadata', () => { if (!isFinite(video.duration)) fixInfDuration(video); }, { once: true });
       video.src = src; w.el.remove(); if (play) video.play().catch(() => { /* 瀏覽器不讓自動播：按播放鍵就好 */ });
@@ -14653,12 +14742,14 @@ async function videoUrl(id, onProg = null) {
   if (urlCache.has(id)) return urlCache.get(id);
   if (vidCuts.has(id)) return null;
   const blob = await videoBlob(id);
-  if (blob && (S.videos.get(id) || {}).source === 'camera' && await blobCut(blob)) { vidCuts.add(id); return null; }   // 用這個 App 錄的、只剩後面一小段：放不出來（videoGone 會寫原因）
+  if (blob && await blobCut(blob, S.videos.get(id))) { vidCuts.add(id); return null; }   // 只剩後面一小段：放不出來（videoGone 會寫原因）
   if (!blob) {   // 這台裝置上沒有（別台裝置錄的，或瀏覽器被清掉了）：傳上雲端的就從雲端放
     const v = S.videos.get(id);
     if (!v || !v.cloud || !CLOUD_OK || !cloudMe()) return null;
-    if (!/webm/.test(v.mime || '')) try { return await wholeVideo(vidApi(id), onProg); } catch (e) { console.warn(e); if (e.cut) vidCuts.add(id); if (e.status) return null; }
-    const u = vidApi(id); urlCache.set(id, u); return u;
+    if (!/webm/.test(v.mime || '')) try { return await wholeFor(vidApi(id), v, onProg); } catch (e) { console.warn(e); if (e.cut) vidCuts.add(id); if (e.status) return null; }
+    const u = vidApi(id);
+    if (await headCut(u, v)) { vidCuts.add(id); return null; }
+    urlCache.set(id, u); return u;
   }
   const u = URL.createObjectURL(blob);
   urlCache.set(id, u);
@@ -14776,6 +14867,18 @@ function reelItems(date, who = null, lite = false) {
   const some = out.some(x => !x.photo);
   for (const x of out) if (x.photo && (some || x.wait || x.miss)) x.on = false;   // 有影片的日子：照片那幾段先不放，要的自己勾；有錄、只是拿不到的也是，不要默默做成一支都是字的影片
   return out;
+}
+/* 預設挑的那一段放不出來（只剩後面一小段、這台裝置打不開）：換成其他段裡面最重的那一組（2027-1-1 使用者：「如果一個動作有三段影片，預設去找可以正常播放的那一段」）。
+   x.skip：已經知道放不出來的那幾段；每一段只自動跳過一次，之後自己點那一組就照樣給他看（要再試、要刪都在那裡）。沒有別段可以換就回傳 false */
+function reelSwap(x) {
+  const skip = x.skip || (x.skip = new Set()), cur = x.vids[x.pick];
+  if (skip.has(cur)) return false;
+  skip.add(cur);
+  const score = y => { const s = y.n == null ? null : x.it.sets[y.n]; return s ? (Number(s.weightKg) || 0) * 1e4 + (Number(s.reps) || Number(s.durationSec) || 0) : -1; };
+  let best = -1; x.vids.forEach((y, i) => { if (!y.photo && !skip.has(y) && (best < 0 || score(y) >= score(x.vids[best]))) best = i; });
+  if (best < 0) return false;
+  Object.assign(x, { pick: best, start: null, dur: null, len: null, mine: false });
+  return true;
 }
 const reelBigSet = it => { const ws = it.sets.filter(s => !s.warm); return ws.length ? ws.reduce((a, s) => ((Number(s.weightKg) || 0) > (Number(a.weightKg) || 0) ? s : a), ws[ws.length - 1]) : it.sets[it.sets.length - 1]; };
 /* 一段的字幕：上面動作名稱，下面兩行「第 3 組」「10 公斤 × 8 下」 */
@@ -15070,18 +15173,21 @@ function reelRow(x) {
     let slot = null; const free = () => { if (slot) { slot(); slot = null; } };
     const bad = why => { free(); w.fail(paint, why); done(); };   // 這一段先不放；再試一次、或換一組就好
     let url = null, why = null, cut = false;
-    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeVideo(url, w.prog); } catch (e) { console.warn(e); why = e && e.message; cut = !!(e && e.cut); url = null; }
+    try { url = c.url || await videoUrl(c.v.id, w.prog); if (url && !url.startsWith('blob:')) url = await wholeFor(url, c.v, w.prog); } catch (e) { console.warn(e); why = e && e.message; cut = !!(e && e.cut); url = null; }
     if (my !== token) { done(); return; }
-    if (!url && (cut || (c.v && vidCuts.has(c.v.id)))) { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); free(); w.fail(null, CUT_MSG()); done(); return; }   // 這一段只剩後面一小段：不放進影片，也不用再試
+    if (!url && (cut || (c.v && vidCuts.has(c.v.id)))) {   // 這一段只剩後面一小段：有別段就換別段；沒有就不放進影片，也不用再試
+      free(); if (reelSwap(x)) { done(); paint(); return; }
+      if (x.was == null) x.was = x.on; x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); w.fail(null, CUT_MSG()); done(); return;
+    }
     if (!url) { if (c.url || c.v.cloud) bad(why ? $t('影片載入失敗') + '（' + why + '）' : null); else { x.on = false; chk.checked = false; chk.disabled = true; el.classList.add('off'); setKids(pv, videoGone(c.v, paint)); setKids(strip); done(); } return; }
-    chk.disabled = false;
+    chk.disabled = false; if (x.was != null) { x.on = x.was; x.was = null; chk.checked = x.on; el.classList.toggle('off', !x.on); }   // 剛剛那一段壞掉才拿掉的勾：換到好的一段就勾回來
     slot = await reelTurn();   // 手機同時開太多支影片會開不起來：一次兩支
     if (my !== token) { free(); done(); return; }
     reelDrop(probe); probe = null; let got = await reelVideo(url, 0);
     if (!got && c.url && url !== c.url && my === token) { const why = reelWhy.get(url); got = await reelVideo(c.url, 0); if (got) url = c.url; else reelWhy.set(url, why); }   // 整段拿下來的放不出來：直接從雲端放一次試試
     if (my !== token) { reelDrop(got); free(); done(); return; }
     probe = got;
-    if (!probe) { bad(reelWhy.get(url)); return; }
+    if (!probe) { if (reelSwap(x)) { free(); done(); paint(); return; } bad(reelWhy.get(url)); return; }   // 這台裝置打不開這一段：有別段就先換別段
     if (!isFinite(probe.duration)) { await reelSeek(probe, 1e7); await reelSeek(probe, 0); if (my !== token) { free(); done(); return; } }   // 瀏覽器錄的 webm 一開始不知道多長：跳到最後一次就知道了
     const d = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : x.dur || REEL.seg;
     x.dur = d;
@@ -19811,7 +19917,8 @@ function viewCatalog(root, id) {
         ? h('div', { class: 'note-box' }, $t('已經在我的動作：'), h('a', { href: '#/exercise/' + mine[0].id }, mine[0].name))
         : h('div', { class: 'row' }, B('btn-primary btn-lg', $t('加進我的動作'), add))),
     h('div', { class: 'card stack' },
-      h('div', null, h('h3', null, $t('訓練部位')), h('p', { style: 'margin-top:.3rem' }, catParts(c).map($c).join($t('、')) || '—', c.sm.length ? $t('（也會用到：{0}）', { 0: c.sm.map(m => $c(CAT.muscle[m] || m)).join($t('、')) }) : '')),
+      h('div', null, h('h3', null, $t('訓練部位')), h('div', { class: 'mparts' }, catParts(c).length ? catParts(c).map(t => h('div', { class: 'main' }, musPair(t))) : h('div', null, '—'),
+        c.sm.length ? [h('div', { class: 'also' }, $t('也會用到')), c.sm.map(m => h('div', null, musPair(CAT.muscle[m] || m)))] : null)),
       h('div', null, h('h3', null, $t('器材')), h('p', { style: 'margin-top:.3rem' }, $c(catEquip(c)))),
       h('div', null, h('h3', null, $t('類型')), h('p', { style: 'margin-top:.3rem' }, $t('{0}・難度{1}', { 0: $c(CAT.category[c.cat] || c.cat), 1: $c(CAT.level[c.lv] || c.lv) }))),
       c.steps.length ? (st => h('details', null, h('summary', null, st === c.steps && LANG !== 'en' ? $t('做法說明（英文原文）') : $t('做法說明')), h('ol', { lang: st === c.steps ? 'en' : LANG_TAG[LANG], style: 'margin-top:.4rem' }, st.map(t => h('li', null, t)))))(catSteps(c)) : null,
@@ -20990,14 +21097,16 @@ const muscle = st => Object.fromEntries(PARTS.map(p => [p, (st[p].score - 1) / 4
 /** 哪些部位長大了（兩次算出來的比）：[[部位, 以前幾級, 現在幾級], …] */
 const grown = (a, b) => PARTS.filter(p => b[p].score - a[p].score > .004).map(p => [p, a[p].level, b[p].level]);
 
-// 寵物：貓、狗（含台灣土狗）、兔子、紅嘴黑鵯、乳牛，正面坐著。只算，回傳 SVG 的字。畫在 48×44 的格子裡（x −24～24，y −42～2，腳底在 y=0）。
+// 寵物：貓、狗（含台灣土狗）、垂耳兔、紅嘴黑鵯、乳牛，正面坐著。只算，回傳 SVG 的字。畫在 48×44 的格子裡（x −24～24，y −42～2，腳底在 y=0）。
 // 改了要跑 node person/embed.mjs。
 const PETS = {
   cat: { calico: { a: '#fffaf0', b: '#e58a3c', c: '#3b2f2a' }, orange: { a: '#f2a65a', b: '#d98339', c: '#d98339' }, black: { a: '#3b3540', b: '#2a252e', c: '#2a252e' }, gray: { a: '#a9adb5', b: '#858a94', c: '#858a94' }, white: { a: '#fffaf0', b: '#efe6d6', c: '#efe6d6' } },
   dog: { tan: { a: '#e3a765', b: '#fff3df', c: '#b97a3c' }, white: { a: '#fffaf0', b: '#fffaf0', c: '#e6dccb' }, brown: { a: '#8a5a3a', b: '#c99a73', c: '#6a4229' }, formosan: { a: '#3a3634', b: '#4c4744', c: '#2a2726' } },   // formosan：台灣土狗，黑的、耳朵立著
   bird: { bulbul: { a: '#2f2d33', b: '#e2452f', c: '#45424a' } },   // 紅嘴黑鵯：全身黑、嘴和腳是紅的、頭上有冠羽
   cow: { holstein: { a: '#fffaf0', b: '#2f2b2a', c: '#f7b9c4' } },   // 乳牛：白底黑斑
-  rabbit: { white: { a: '#fffaf0', b: '#f7b9c4', c: '#efe6d6' }, gray: { a: '#b9b4b0', b: '#f7b9c4', c: '#9a948f' }, brown: { a: '#b98558', b: '#f7b9c4', c: '#9a6a41' } },
+  // 垂耳兔（使用者 2027-01-01：棕色、粉紅）；white、gray 是以前的兔子，已經有的留著，不再給。樣子是審美員設計、評審選的（visual-tester/0101-lop）
+  rabbit: { brown: { a: '#b67e52', ear: '#a06a44', inner: '#e3b899', light: '#f5dfc5', paw: '#e3c09c', tail: '#e3c09c', blush: '#e09a84', nose: '#cf6675' }, pink: { a: '#f4bac5', ear: '#e9a0af', inner: '#fbdcdd', light: '#fff0ec', paw: '#fbdadd', tail: '#e9a0af', blush: '#ec93a5', nose: '#d4647b' },
+    white: { a: '#fffaf0', ear: '#efe6d6', inner: '#f7b9c4', light: '#fffdf6', paw: '#efe6d6', tail: '#efe6d6', blush: '#f7b9c4', nose: '#e8788a' }, gray: { a: '#b9b4b0', ear: '#9a948f', inner: '#f7b9c4', light: '#efeae4', paw: '#d8d3cd', tail: '#efeae4', blush: '#e8a9b0', nose: '#d4647b' } },
 };
 const PINK_ = '#2a1b16', peye = x => `<circle cx="${x}" cy="-24" r="2.1" fill="${PINK_}"></circle>`, pclip = (id, d) => `<clipPath id="${id}"><path d="${d}"></path></clipPath>`;
 const pmouth = y => `<path d="M-3.2 ${y}q1.6 2 3.2 0q1.6 2 3.2 0" stroke="${PINK_}" stroke-width="1.3" fill="none" stroke-linecap="round"></path>`;
@@ -21026,10 +21135,14 @@ function pdraw(kind, coat) {
       + (k === 'formosan' ? `<path d="M-12.4 -27l1.4 -11l7 5z" fill="${c.c}"></path><path d="M12.4 -27l-1.4 -11l-7 5z" fill="${c.c}"></path>` : `<path d="M-12 -30q-7 2 -6 13q5 -1 8 -8z" fill="${c.c}"></path><path d="M12 -30q7 2 6 13q-5 -1 -8 -8z" fill="${c.c}"></path>`) + `<path d="${head}" fill="${c.a}"></path>`
       + `<ellipse cx="0" cy="-17.5" rx="7.4" ry="5.6" fill="${c.b}"></ellipse>${k === 'formosan' ? `<circle cx="-6" cy="-24" r="2.5" fill="#c98a3c"></circle><circle cx="6" cy="-24" r="2.5" fill="#c98a3c"></circle><circle cx="-6" cy="-24" r="1.3" fill="#141110"></circle><circle cx="6" cy="-24" r="1.3" fill="#141110"></circle>` : peye(-6) + peye(6)}<ellipse cx="0" cy="-19.6" rx="2.4" ry="1.7" fill="${k === 'formosan' ? '#141110' : PINK_}"></ellipse>${k === 'formosan' ? pmouth(-17).replace(PINK_, '#141110') : pmouth(-17)}<path d="M-1.6 -14.6q1.6 3.4 3.2 0z" fill="#e8788a"></path>`;
   }
-  if (kind === 'rabbit') {
-    return `<ellipse cx="0" cy="-7" rx="11" ry="8.5" fill="${c.a}"></ellipse><circle cx="11" cy="-5" r="3.6" fill="${c.c}"></circle><ellipse cx="-6" cy="-1.2" rx="4.6" ry="2.6" fill="${c.c}"></ellipse><ellipse cx="6" cy="-1.2" rx="4.6" ry="2.6" fill="${c.c}"></ellipse>`
-      + `<path d="M-8 -30q-5 -12 0 -12q5 0 3 13z" fill="${c.a}"></path><path d="M8 -30q5 -12 0 -12q-5 0 -3 13z" fill="${c.a}"></path><path d="M-6.4 -31q-2.4 -7.4 -.4 -8q2 0 1.4 8z" fill="${c.b}"></path><path d="M6.4 -31q2.4 -7.4 .4 -8q-2 0 -1.4 8z" fill="${c.b}"></path>`
-      + `<ellipse cx="0" cy="-22" rx="12.4" ry="11" fill="${c.a}"></ellipse>${peye(-5.6)}${peye(5.6)}<path d="M-1.4 -20.6h2.8l-1.4 1.6z" fill="#e8788a"></path>${pmouth(-18.4)}<circle cx="-9" cy="-19" r="2.2" fill="#f7b9c4" opacity=".7"></circle><circle cx="9" cy="-19" r="2.2" fill="#f7b9c4" opacity=".7"></circle>`;
+  if (kind === 'rabbit') {   // 垂耳兔：頭是圓的（使用者：頭尖尖的很怪），耳朵從頭頂兩側往兩旁垂下來（上窄下寬），臉整個露出來；耳朵只比身體深一階
+    const ink = PINK_, both = f => f(-1) + f(1);
+    const ear = `<path d="M5 -31.6C9 -34.4 14.4 -32.6 16.6 -28C18.8 -23.6 21.4 -19 21.4 -14.4C21.4 -11 19.4 -9.4 17.3 -9.4C14.6 -9.4 13.4 -11.6 13.6 -15C13.8 -19.4 13 -23 9.4 -26.4z" fill="${c.ear}"></path><path d="M16.4 -22.6Q17 -23.6 17.6 -22.6Q18.8 -18.6 18.9 -15Q19 -12.6 17.6 -12.6Q16.3 -12.6 16.4 -15.2Q16.6 -19 16.4 -22.6z" fill="${c.inner}"></path>`;
+    return `<circle cx="12.8" cy="-5" r="3.2" fill="${c.tail}"></circle><ellipse cx="0" cy="-8" rx="11.6" ry="8.4" fill="${c.a}"></ellipse><ellipse cx="0" cy="-6.2" rx="5.6" ry="5.4" fill="${c.light}"></ellipse>`
+      + both(d => `<ellipse cx="${d * 5.8}" cy="-1.2" rx="4.3" ry="2.5" fill="${c.paw}"></ellipse>`) + `<g>${ear}</g><g transform="scale(-1 1)">${ear}</g>`
+      + `<ellipse cx="0" cy="-22" rx="12.8" ry="11.4" fill="${c.a}"></ellipse>`
+      + both(d => `<ellipse cx="${d * 1.9}" cy="-16.8" rx="2.6" ry="2.4" fill="${c.light}"></ellipse><ellipse cx="${d * 9}" cy="-17.8" rx="1.9" ry="1.4" fill="${c.blush}"></ellipse><circle cx="${d * 5.6}" cy="-23" r="2.1" fill="${ink}"></circle>`)
+      + `<g transform="translate(0 -4.2) scale(.8)"><path d="M0 -17.2v1.6M-2 -14.5Q-.5 -14.3 0 -15.6Q.5 -14.3 2 -14.5" stroke="${ink}" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M-1.6 -18.8Q0 -19.6 1.6 -18.8Q1.4 -17.4 0 -16.9Q-1.4 -17.4 -1.6 -18.8z" fill="${c.nose}"></path></g>`;
   }
   const head = 'M-13 -21c0 -5 1 -8 2 -10l-1 -8l7 4q2.4 -.8 5 -.8t5 .8l7 -4l-1 8c1 2 2 5 2 10c0 8 -6 12 -13 12s-13 -4 -13 -12z', body = 'M-11 -7a11 8.5 0 0 1 22 0a11 8.5 0 0 1 -22 0z';
   const spots = k === 'calico' ? `<g clip-path="url(#${uid}-h)"><path d="M-14 -40h13l-2 13q-6 3 -11 -1z" fill="${c.b}"></path><path d="M3 -40h12v16q-7 2 -11 -4z" fill="${c.c}"></path></g><g clip-path="url(#${uid}-b)"><ellipse cx="8" cy="-10" rx="6" ry="5" fill="${c.b}"></ellipse><ellipse cx="-9" cy="-4" rx="5" ry="4" fill="${c.c}"></ellipse></g>`
@@ -21181,17 +21294,18 @@ const figOf = (move, ex) => PERSON.figure(move.id, STD.POSES[move.id](STD.GENERA
 /* 房間：牆和地板是底色，裡面的東西和人靠右（電腦上左邊留給標題和按鈕） */
 /* ---------- 寵物 ----------
    一開始抽一顆蛋，做完一次訓練就孵出來（使用者 12-30：「一進入遊戲可以抽一個寵物 就用範例課程把這個新手寵物孵出來」）。
-   寵物是常見的動物：貓、狗、兔子；三花貓預設叫小咪。存在 kv 的 pets，登入的話同步到 own/pets：{ v: 1, list: [{ id, kind, coat, name, at, born }], with, egg: { kind, coat, at } }（規則在 server/lib/rules.mjs） */
+   寵物是常見的動物：貓、狗、垂耳兔；三花貓預設叫小咪。存在 kv 的 pets，登入的話同步到 own/pets：{ v: 1, list: [{ id, kind, coat, name, at, born }], with, egg: { kind, coat, at } }（規則在 server/lib/rules.mjs） */
 const PETS_MAX = 50;   // 跟 server/lib/rules.mjs 的 PETS_MAX 一樣
-const PET_POOL = [['cat', 'calico'], ['cat', 'orange'], ['cat', 'gray'], ['cat', 'black'], ['cat', 'white'], ['dog', 'tan'], ['dog', 'white'], ['dog', 'brown'], ['dog', 'formosan'], ['bird', 'bulbul'], ['cow', 'holstein'], ['rabbit', 'white'], ['rabbit', 'gray'], ['rabbit', 'brown']];
-const PET_ZH = { cat: { calico: $t('三花貓'), orange: $t('橘貓'), gray: $t('虎斑貓'), black: $t('黑貓'), white: $t('白貓') }, dog: { tan: $t('黃狗'), white: $t('白狗'), brown: $t('棕狗'), formosan: $t('台灣土狗') }, bird: { bulbul: $t('紅嘴黑鵯') }, cow: { holstein: $t('乳牛') }, rabbit: { white: $t('白兔'), gray: $t('灰兔'), brown: $t('棕兔') } };
+const PET_POOL = [['cat', 'calico'], ['cat', 'orange'], ['cat', 'gray'], ['cat', 'black'], ['cat', 'white'], ['dog', 'tan'], ['dog', 'white'], ['dog', 'brown'], ['dog', 'formosan'], ['bird', 'bulbul'], ['cow', 'holstein'], ['rabbit', 'brown'], ['rabbit', 'pink']];   // 兔子是垂耳兔，棕色和粉紅（使用者 2027-01-01）；以前的白兔、灰兔已經有的留著（PET_ZH 還認得），不再給
+const PET_ZH = { cat: { calico: $t('三花貓'), orange: $t('橘貓'), gray: $t('虎斑貓'), black: $t('黑貓'), white: $t('白貓') }, dog: { tan: $t('黃狗'), white: $t('白狗'), brown: $t('棕狗'), formosan: $t('台灣土狗') }, bird: { bulbul: $t('紅嘴黑鵯') }, cow: { holstein: $t('乳牛') }, rabbit: { brown: $t('棕色垂耳兔'), pink: $t('粉紅垂耳兔'), white: $t('白色垂耳兔'), gray: $t('灰色垂耳兔') } };
+const PET_WAS = ['白兔', '灰兔', '棕兔', 'White rabbit', 'Gray rabbit', 'Brown rabbit', '白うさぎ', 'グレーのうさぎ', '茶色のうさぎ'];   // 改成垂耳兔以前的種類名稱：沒另外取名字的兔子存的是這個，換成新的種類名稱
 const petKind = x => (PET_ZH[x.kind] && PET_ZH[x.kind][x.coat]) || '';
 const petFirst = x => (x.kind === 'cat' && x.coat === 'calico' ? $t('小咪') : petKind(x));   // 還沒取名字時叫什麼：三花貓每一隻都叫小咪（使用者 2027-01-01），其他的叫牠的種類
 function petsOf(v) {
   const ok = x => x && typeof x === 'object' && /^[a-z]{1,20}$/.test(x.kind) && /^[a-z]{1,20}$/.test(x.coat) && isYmd(x.at),   // 這一版不認得的種類（別台裝置比較新）照樣留著，畫成一顆蛋：丟掉的話下次存檔會把牠從雲端洗掉
   raw = v && typeof v === 'object' && Array.isArray(v.list) ? v.list : [], ids = new Set();
   const list = raw.filter(x => ok(x) && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x.id) && !ids.has(x.id) && ids.add(x.id)).slice(0, PETS_MAX)
-    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: (x.new === true && x.name === petKind(x) ? '' : [...String(x.name || '')].slice(0, 12).join('')) || petFirst(x) || $t('寵物'), at: x.at, ...(x.new === true ? { new: true } : {}), ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
+    .map(x => ({ id: x.id, kind: x.kind, coat: x.coat, name: ((x.new === true && x.name === petKind(x)) || (x.kind === 'rabbit' && PET_WAS.includes(x.name)) ? '' : [...String(x.name || '')].slice(0, 12).join('')) || petFirst(x) || $t('寵物'), at: x.at, ...(x.new === true ? { new: true } : {}), ...(typeof x.born === 'string' && x.born.length <= 64 ? { born: x.born } : {}), ...(isYmd(x.fed) ? { fed: x.fed } : {}) }));
   const egg = v && ok(v.egg) ? { kind: v.egg.kind, coat: v.egg.coat, at: v.egg.at, ...(Number.isInteger(v.egg.did) && v.egg.did > 0 && v.egg.did <= 9 ? { did: v.egg.did } : {}) } : null;
   return { v: 1, list, with: v && ids.has(v.with) ? v.with : list.length ? list[0].id : null, egg };
 }
@@ -23254,7 +23368,7 @@ function viewTrain(root, logId) {
     dropClip();
     const c = clip = { it, n, set: it.sets[n - 1], url: null, id: null, kept: false, cmp: false, slow: false, gone: false, paint: null, fresh: true };
     c.done = take.then(async res => {
-      if (res && await blobCut(res.blob)) { console.error('錄到的影片開頭不對', res.blob.type, res.blob.size); res = null; }   // 開頭不是影片：存了也放不出來
+      if (res && await blobCut(res.blob, { source: 'camera' })) { console.error('錄到的影片開頭不對', res.blob.type, res.blob.size); res = null; }   // 開頭不是影片：存了也放不出來
       if (!res) { clipLost(it, n, c, $t('鏡頭沒有錄到畫面')); return; }
       if (clip === c) { c.url = URL.createObjectURL(res.blob); if (c.paint) c.paint(true); }
       if (again) { looks.push({ ...again, url: URL.createObjectURL(res.blob) }); if (repaint) repaint(); lookOn(); }
@@ -24250,6 +24364,27 @@ const MUSCLES = [
   ['calf', $t('小腿'), /小腿|踝|腓|脛|\bcalf|calves|ankle|shin|ふくらはぎ|足首|すね/i],
 ];
 const MUSCLE_ZH = Object.fromEntries(MUSCLES.map(m => [m[0], m[1]]));
+/* 俗名 → 正確名稱。畫面上兩個一起放（musPair），看久了就記得。左邊是動作庫的分類名稱和人形圖的部位名稱（中文原文），自己打的字剛好一樣也算；
+   正確名稱跟動作關係圖（standards/graph 的肌肉名單）用同一套字。MUS_SCI_KEY 是人形圖的那一格（一格比較大，寫得比較全） */
+const MUS_SCI = { '大腿前側': $t('股四頭肌'), '大腿後側': $t('膕旁肌群'), '大腿內側': $t('內收肌群'), '臀部': $t('臀大肌'), '臀部外側': $t('臀中肌'), '小腿': $t('腓腸肌、比目魚肌'), '胸部': $t('胸大肌'), '肩膀': $t('三角肌'),
+  '上臂前側': $t('肱二頭肌'), '上臂後側': $t('肱三頭肌'), '手臂': $t('肱二頭肌、肱三頭肌'), '腹部': $t('腹直肌、腹斜肌'), '核心': $t('腹直肌、腹斜肌、腹橫肌'), '背部': $t('背闊肌'), '上背': $t('菱形肌、斜方肌'),
+  '肩頸': $t('斜方肌上部'), '下背': $t('豎脊肌'), '髖部': $t('髂腰肌') };
+const MUS_SCI_KEY = { shoulder: MUS_SCI['肩膀'], chest: MUS_SCI['胸部'], arm: MUS_SCI['手臂'], core: MUS_SCI['核心'], upperback: $t('背闊肌、斜方肌、菱形肌'), lowerback: MUS_SCI['下背'], hip: MUS_SCI['髖部'],
+  glute: $t('臀大肌、臀中肌'), quad: MUS_SCI['大腿前側'], hamstring: MUS_SCI['大腿後側'], adductor: MUS_SCI['大腿內側'], calf: MUS_SCI['小腿'] };
+const musSci = (label, key) => (key && MUS_SCI_KEY[key]) || MUS_SCI[String(label == null ? '' : label).trim()] || null;
+/* 一個部位的兩個名字。沒有正確名稱的（頸部、心肺、自己寫的字）、或兩個名字其實一樣的（英文的 Biceps）只回一個字串。
+   設定「肌肉名稱」選正確名稱在前，就把兩個對調（前面的永遠是粗的） */
+function musNames(label, key) {
+  const pop = $c(label), sci = musSci(label, key);
+  if (!sci || sci.toLowerCase().includes(String(pop).toLowerCase())) return [sci || pop];
+  return S.settings.musName === 'sci' ? [sci, pop] : [pop, sci];
+}
+function musPair(label, key, tag) {
+  const n = musNames(label, key);
+  if (n.length < 2) return tag ? h(tag, null, n[0]) : n[0];
+  return h(tag || 'span', { class: 'mn' }, h('span', { class: 'mn-a' }, n[0]), h('span', { class: 'mn-b' }, n[1]));
+}
+const musText = (label, key) => { const n = musNames(label, key); return n.length < 2 ? n[0] : $t('{0}（{1}）', { 0: n[0], 1: n[1] }); };
 const muscleKeys = label => MUSCLES.filter(m => m[2].test(String(label || '').trim())).map(m => m[0]);
 /* 一個動作練到哪些部位：keys 是人形圖上的部位，other 是歸不進去的寫法，labels 是原本寫的字 */
 function musclesOf(exId, item) {
@@ -24916,7 +25051,7 @@ function viewStats(root) {
           ex.cues && ex.cues.length ? h('ul', { class: 'rcues' }, ex.cues.map(c => h('li', null, c))) : null,
           !yd && !srcs.length && !ownDesc(ex) && !(ex.cues && ex.cues.length) ? h('p', { class: 'muted' }, $t('還沒有示範')) : null),
         notes.length ? null : noteSec(),
-        sec($t('訓練到的肌群'), mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => MUSCLE_ZH[k] + (mu.keys.includes(k) ? $t('，有練到') : '') }).el, chipsOf(mu.labels))
+        sec($t('訓練到的肌群'), mu.labels.length ? h('div', { class: 'rmus' }, BodyMap({ small: true, fill: k => mu.keys.includes(k) ? 'var(--series-1)' : null, label: k => musText(MUSCLE_ZH[k], k) + (mu.keys.includes(k) ? $t('，有練到') : '') }).el, chipsOf(mu.labels))
           : h('p', { class: 'muted' }, $t('沒有寫訓練部位'))))];
   }
 
@@ -25244,12 +25379,12 @@ function viewStats(root) {
     const sub = !logs.length ? ' ' : miss.length ? $t('還有 {miss} 個部位沒練到', { miss: miss.length }) : $t('每個部位都練到了');
     const rows = new Map();
     const pick = k => { map.select(k); for (const [x, el] of rows) el.classList.toggle('sel', x === k); const r = rows.get(k); if (r && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = Math.max(0, r.offsetTop - scroller.offsetTop - 8); };
-    const map = BodyMap({ fill: color, onPick: pick, label: k => $t('{0}，{1}', { 0: MUSCLE_ZH[k], 1: tot.get(k).sets ? tot.get(k).sets + $t(' 組') : $t('沒練到') }),
-      tip: k => { const r = tot.get(k); return r.sets ? tipNode($t('{sets} 組', { sets: r.sets }), MUSCLE_ZH[k], ...exList(k)) : tipNode($t('沒練到'), MUSCLE_ZH[k]); } });
+    const map = BodyMap({ fill: color, onPick: pick, label: k => $t('{0}，{1}', { 0: musText(MUSCLE_ZH[k], k), 1: tot.get(k).sets ? tot.get(k).sets + $t(' 組') : $t('沒練到') }),
+      tip: k => { const r = tot.get(k); return r.sets ? tipNode($t('{sets} 組', { sets: r.sets }), musText(MUSCLE_ZH[k], k), ...exList(k)) : tipNode($t('沒練到'), musText(MUSCLE_ZH[k], k)); } });
     const row = m => {
       const k = m[0], r = tot.get(k);
       const el = h('button', { class: 'mrow' + (r.sets ? '' : ' off'), type: 'button', onclick: () => pick(k) },
-        h('span', { class: 'mrow-h' }, h('b', null, m[1]), h('span', null, r.sets ? $t('{sets} 組', { sets: r.sets }) : $t('沒練到'))),
+        h('span', { class: 'mrow-h' }, musPair(m[1], k, 'b'), h('span', null, r.sets ? $t('{sets} 組', { sets: r.sets }) : $t('沒練到'))),
         r.sets ? h('span', { class: 'mrow-bar' }, h('i', { style: `width:${(100 * r.sets / max).toFixed(1)}%;background:${color(k)}` })) : null,
         r.sets ? h('span', { class: 'mrow-ex' }, exList(k).join($t('、'))) : null);
       rows.set(k, el);
@@ -26394,7 +26529,8 @@ function viewSettings(root) {
   const cards = {};   // 每一格先做好，最後照 SET_GROUPS 的順序收成一行一行（setList）
   cards.lang = h('div', { class: 'card', id: 'lang-card' }, h('h2', null, $t('語言與單位')),
     line($t('語言'), null, (() => { const sg = Seg(LANG_NAMES, LANG, v => setLang(v)); sg.classList.add('seg-lang'); for (const [i, b] of [...sg.children].entries()) b.lang = LANG_TAG[LANG_NAMES[i][0]]; return sg; })()),
-    line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))));
+    line($t('重量單位'), null, segEq(Seg([['kg', $t('公斤')], ['lb', $t('磅')]], wLb() ? 'lb' : 'kg', v => set('wUnit', v)))),
+    line($t('肌肉名稱'), null, segEq(Seg([['pop', $t('俗名在前')], ['sci', $t('正確名稱在前')]], S.settings.musName === 'sci' ? 'sci' : 'pop', v => set('musName', v)))));
   const mobB = B('btn-line btn-sm', '', () => goMob(mobPaint)), mobPaint = () => { const r = mobGet(), v = $('#set-v-mob'); mobB.textContent = r ? $t('{date}的結果', { date: fmtMD(parseYmd(r.at)) }) : $t('開始'); if (v) v.textContent = mobWhen(); }; mobPaint();
   cards.me = h('div', { class: 'card sec' }, h('h2', null, $t('人物')), meFields(line));
   cards.mob = h('div', { class: 'card sec' }, h('h2', null, $t('身體檢定')), line($t('五個動作，大約 5 分鐘'), null, mobB));   // 自己一行：本來在「人物」的最後一行，新手測試裡 16 位沒有人找到
