@@ -206,6 +206,12 @@ const HELP = () => {
   const r25 = await C.ev(async u => { wholeClear(); const src = await wholeVideo(svApi(u, 'rcv1')), t = (await (await fetch(src)).blob()).type; reelWhy.clear(); const bad = await wholeVideo(svApi(u, 'rcv2')), v = await reelVideo(bad); let cut = null; try { await wholeVideo(svApi(u, 'rcv3')); } catch (e) { cut = [!!e.cut, e.message]; } return { t, v: !!v, why: reelWhy.get(bad), cut }; }, uidS);
   check('W25 a file stored under the wrong type is played as what it really is; a broken one says what it is and how big', r && r25.t === 'video/webm' && !r25.v && /（.*KB.*）/.test(r25.why || ''), r25);
   check('W25b a file that does not start like a video (a recording of which only the last piece was kept): it says the recording was not saved in full, without trying again', !!r25.cut && r25.cut[0] === true && r25.cut[1] === '這一段錄影沒有存完整，放不出來', r25.cut);
+  /* 網路送來的第一塊很短（5 個位元組）：要看整個檔案的開頭，不能只看第一塊 */
+  r = await C.ev(async u => { wholeClear(); const real = window.fetch, url = svApi(u, 'rcv1'); let cut = 0;
+    window.fetch = async (a, b) => { const res = await real(a, b); if (String(a) !== url || !res.ok) return res; const all = new Uint8Array(await res.arrayBuffer()); cut++;
+      return new Response(new ReadableStream({ start(c) { c.enqueue(all.slice(0, 5)); c.enqueue(all.slice(5)); c.close(); } }), { status: 200, headers: { 'content-type': 'video/mp4', 'content-length': String(all.length) } }); };
+    try { const src = await wholeVideo(url), b = await (await real(src)).blob(); return { ok: true, t: b.type, cut, plays: !!(await reelVideo(src)) }; } catch (e) { return { ok: false, cut, why: e && e.message, isCut: !!(e && e.cut) }; } finally { window.fetch = real; wholeClear(); } }, uidS);
+  check('W25c the first piece from the network is only 5 bytes: the start of the whole file is what counts — the clip is still a video and plays', r.ok && r.cut >= 1 && r.t === 'video/webm' && r.plays, r);
   r = await C.ev(async () => { const n = navigator; n.canShare = () => true; let shared = 0; n.share = async () => { shared++; }; const out = { blob: new Blob(['x'], { type: 'video/mp4' }), mime: 'video/mp4', shots: [], duration: 3 };
     reelDone(ymd(), [], out, {}, statsState.who); await __t.frames(3); const bs = [...__t.modal().querySelectorAll('.modal-foot button')], rc = bs.map(b => b.getBoundingClientRect()); __t.find('分享', __t.modal()).click(); await __t.frames(2);
     return { t: bs.map(b => b.textContent), eq: rc.every(x => Math.abs(x.width - rc[0].width) < 1 && Math.abs(x.top - rc[0].top) < 1), shared }; });
