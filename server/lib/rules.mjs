@@ -30,7 +30,7 @@ export const OWN = ['videos', 'own', 'owngone'];
  *   body：身體紀錄（網頁紀錄頁的「身體」）：d 只能是 { v: 1, items }，items 最多 BODY_MAX 筆 { at: 'YYYY-MM-DD', kg?: 20–400, fat?: 2–70 }，kg、fat 至少一項
  *   shop：美幣和商店（網頁的 shopOf）：d 只能是 { v: 1, earned（拿到過的美幣，整數）, last（最後一次拿到的日子或 null）, own（買過的東西的 id）, use（{ 位置: 買過的 id }）}
  *   gift：領過哪些禮包（網頁的 giftOf）：d 只能是 { v: 1, got }，got 是 GIFTS 裡的名稱、不重複
- *   pets：寵物（網頁的 petsOf）：d 只能是 { v: 1, list, with, egg }，list 最多 PETS_MAX 隻 { id, kind, coat, name（1–12 個字）, at, born? }，with 是 list 裡的一隻或 null，egg 是 { kind, coat, at } 或 null
+ *   pets：寵物（網頁的 petsOf）：d 只能是 { v: 1, list, with, egg }，list 最多 PETS_MAX 隻 { id, kind, coat, name（1–12 個字）, at, born? }，with 是 list 裡的一隻或 null，egg 是 { kind, coat, at, did?, day? } 或 null
  *   bests：自訂的個人最佳（cli/lib/bests.mjs 的 customOf）：d 只能是 { v: 1, items }，items 最多 BESTS_MAX 項，id 不重複，每一項是
  *     { id, m: 'weightFor', ex, n: 1–100 的整數 }、{ id, m: 'repsAt', ex, n: 0.5–1000 }、{ id, m: 'volume', ex } 或 { id, m: 'fastest', sport, n: 100–500000 的整數 }
  */
@@ -81,7 +81,7 @@ function ownShape(k, neu) {
       && d.list.every(x => kindOk(x) && okId(x.id) && typeof x.name === 'string' && x.name.length >= 1 && [...x.name].length <= 12 && (x.born === undefined || (typeof x.born === 'string' && x.born.length <= 64)) && (x.fed === undefined || (typeof x.fed === 'string' && YMD.test(x.fed)))
         && Object.keys(x).every(f => ['id', 'kind', 'coat', 'name', 'at', 'born', 'fed', 'new'].includes(f)) && (x.new === undefined || x.new === true))
       && new Set(d.list.map(x => x.id)).size === d.list.length && (d.with === null || d.list.some(x => x.id === d.with))
-      && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).every(f => ['at', 'coat', 'kind', 'did'].includes(f)) && (d.egg.did === undefined || (Number.isInteger(d.egg.did) && d.egg.did >= 1 && d.egg.did <= 9))));
+      && (d.egg === null || (kindOk(d.egg) && Object.keys(d.egg).every(f => ['at', 'coat', 'kind', 'did', 'day'].includes(f)) && (d.egg.day === undefined || (typeof d.egg.day === 'string' && YMD.test(d.egg.day))) && (d.egg.did === undefined || (Number.isInteger(d.egg.did) && d.egg.did >= 1 && d.egg.did <= 9))));
   }
   return false;   // own 裡沒有別的
 }
