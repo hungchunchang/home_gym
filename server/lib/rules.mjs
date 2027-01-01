@@ -39,7 +39,7 @@ export const NEED_KEYS = ['who', 'goal', 'freq', 'mins', 'gear', 'avoid', 'chang
 export const NEED_MAX = 300;
 export const GIFTS = ['starter'];   // 跟 運動筆記.html 的 GIFTS 一樣
 export const FOOD_TOP = 999, COIN_TOP = 9999999, SHOP_MAX = 200, SHOP_SLOTS = ['shirt', 'shorts', 'shoe', 'rug', 'lamp', 'plant'], SHOP_ID = /^[a-z0-9-]{1,32}$/;   // 跟 運動筆記.html 的 COIN_TOP、SHOP_SLOTS 一樣
-export const PETS_MAX = 50, PET_COATS = { cat: ['calico', 'orange', 'gray', 'black', 'white'], dog: ['tan', 'white', 'brown', 'formosan'], bird: ['bulbul'], cow: ['holstein'], rabbit: ['white', 'gray', 'brown'] };   // 跟 運動筆記.html 的 PETS_MAX、PET_ZH 一樣
+export const PETS_MAX = 50, PET_COATS = { cat: ['calico', 'orange', 'gray', 'black', 'white'], dog: ['tan', 'white', 'brown', 'formosan'], bird: ['bulbul'], cow: ['holstein'], rabbit: ['brown', 'pink', 'white', 'gray'] };   // 跟 運動筆記.html 的 PETS_MAX、PET_ZH 一樣
 export const BODY_MAX = 1000;   // 跟 運動筆記.html 的 BODY_MAX 一樣
 export const BESTS_MAX = 50, BESTS_SPORTS = ['running', 'cycling', 'swimming', 'rowing', 'walking', 'hiking'];   // 跟 cli/lib/bests.mjs 的 CUSTOM_MAX、CUSTOM_SPORTS 一樣（test/server/rules.js 比對）
 const BEST_ID = /^[a-z0-9]{1,16}$/, num = (v, lo, hi, int) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
