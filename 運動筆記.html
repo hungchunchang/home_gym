@@ -24264,7 +24264,7 @@ function viewTrain(root, logId) {
   function soloPaint() {
     const trEl = root.querySelector('.tr'); if (!trEl) return;
     const it = cur(), c = camFor === it ? cam : null, g = gate && gate.it === it ? gate : null;
-    const st = g ? g.st : it.phase === 'set' && c && c.state === 'recording' && soloOn(it) ? 'rec' : '';
+    const st = g ? g.st : it && it.phase === 'set' && c && c.state === 'recording' && soloOn(it) ? 'rec' : '';   // 最後一個動作刪掉、正在存的時候沒有動作了
     for (const el of trEl.querySelectorAll('.so-live')) el.remove();
     if (g) g.els = null;
     const host = st ? trEl.querySelector('.tr-media .ac-view, .tr-media .rs-pip:not(.off)') : null;
