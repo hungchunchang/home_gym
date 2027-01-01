@@ -127,7 +127,7 @@ const kettle = c => `<g transform="translate(${P(c)})"><path d="M-5 -4C-6 4 6 4 
 const dumb = c => rect(c[0] - 10, c[1] - 2, 20, 4, 1, INK) + rect(c[0] - 15, c[1] - 7.5, 8, 15, 2.6, INK) + rect(c[0] + 7, c[1] - 7.5, 8, 15, 2.6, INK);
 const dumbUp = (c, k = 1) => rect(c[0] - 3 * k, c[1] - 10 * k, 6 * k, 20 * k, 2, INK) + rect(c[0] - 8.5 * k, c[1] + 6 * k, 17 * k, 9 * k, 3, INK) + rect(c[0] - 8.5 * k, c[1] - 15 * k, 17 * k, 9 * k, 3, INK);
 const TANK = { tank: 1 };
-const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p' };
+const HOLD = { squat: 'p', 'front-squat': 'p', 'good-morning': 'p', 'hip-thrust': 'P', 'overhead-press': 'p', 'kettlebell-swing': 'k', 'kettlebell-snatch': 'k', 'farmer-walk': 'd', 'dumbbell-row': 'd', 'biceps-curl': 'd', 'triceps-extension': 'd', 'floor-press': 'p', 'bench-press': 'p', 'close-grip-bench': 'p', 'incline-dumbbell-press': 'd', 'standing-dumbbell-press': 'd', 'one-arm-press': 'd' };
 function things(p) {
   let s = '';
   for (const q of p.boxes || []) s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
