@@ -67,15 +67,15 @@ export const VARIANTS = {
   /* 開書式：側躺（從上面往下看），上面那隻手從前面打開到背後 */
   'open-book'(b) {
     const shoulder = [0, 74], hip = [b.trunk, 74], knee = go(hip, b.thigh, 8), ankle = go(knee, b.shank, 96), a = arm(b, shoulder, 180, 180), o = arm(b, shoulder, 2, 2);
-    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, 20), ...a, elbow2: o.elbow, hand2: o.hand, top: true, look: -50, marks: [] };
+    return { ankle, knee, hip, shoulder, foot: go(ankle, 11, 20), ...a, elbow2: o.elbow, hand2: o.hand, top: true, look: -50, mat: [-36, 46, b.trunk + b.shank + 34, 110], marks: [] };
   },
   /* 穿針式：四足跪姿，一手從另一手和膝蓋中間穿過去，肩膀貼近地面 */
   'thread-needle'(b) {
-    const q = quad(b), hip = q.hip, shoulder = [hip[0] + Math.sqrt(b.trunk ** 2 - (hip[1] - 25) ** 2), 25], hand = [shoulder[0] - 34, 3], hand2 = q.hand2;
+    const q = quad(b), hip = q.hip, shoulder = [hip[0] + Math.sqrt(b.trunk ** 2 - (hip[1] - 25) ** 2), 25], hand = [shoulder[0] - 12, 2.5], hand2 = q.hand2;   // 手是橫著穿到身體另一邊（朝著我們），從側面看很短
     return { ...q, shoulder, hand, elbow: [(shoulder[0] + hand[0]) / 2 + 1, 10], elbow2: joint(shoulder, hand2, b.upper, b.fore, 1), look: -8, marks: [] };
   },
   /* 過頭繞肩：握著棍子，手打直從前面繞過頭頂到背後 */
-  'pass-through'(b) { const j = stand(b, 0, 180, 0), a = arm(b, j.shoulder, -152, -152); return { ...j, ...a, bar: a.hand, marks: [] }; },
+  'pass-through'(b) { return { free: true, fig: passFig(b, .5), marks: [] }; },   // 從正面看，才看得到整根棍子
   /* 90/90 髖轉換：坐在地上，兩邊膝蓋一起倒向同一邊 */
   'hip-90-90'(b) { return { free: true, fig: sit9090(b, 1), marks: [] }; },
   /* 反向棒式：臉朝上，手撐在肩膀下面，腳跟到肩膀一直線 */
@@ -107,7 +107,7 @@ export const VARIANTS = {
   'hindu-push-up'(b) { return hindu(b)[0]; },
   /* 偽俄式伏地挺身：手撐在腰旁邊、肩膀超過手，最低點 */
   'pseudo-planche-push-up'(b) {
-    const h = 23, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], up = 90 - Math.asin((h - 7) / len) / VRAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up), hand = [shoulder[0] - 24, 0];
+    const h = 23, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], up = 90 - Math.asin((h - 7) / len) / VRAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up), hand = [shoulder[0] - 38, 0];
     return { ankle, knee, hip, shoulder, elbow: joint(shoulder, hand, b.upper, b.fore, -1), hand, toes: true, marks: [] };
   },
   /* 棒式前後鋸：前臂撐著，整個人往前、往後滑 */
@@ -120,8 +120,8 @@ export const VARIANTS = {
   'overhead-carry'(b) { const j = stand(b, 0, 180, 0), a = arm(b, j.shoulder, 2, 2), o = arm(b, j.shoulder, 176, 168); return { ...j, ...a, elbow2: o.elbow, hand2: o.hand, bar: a.hand, marks: [] }; },
   /* 滑冰者單腳蹲：後腳懸空，膝蓋往下碰地，手往前伸 */
   'skater-squat'(b) {
-    const j = stand(b, 30, 74, 52), knee2 = [j.hip[0] - 2, 5], ankle2 = go(knee2, b.shank, -78);
-    return { ...j, knee2, ankle2, toe2: go(ankle2, 11, -150), ...arm(b, j.shoulder, 96, 88), marks: [] };
+    const j = stand(b, 30, 74, 52), knee2 = [j.hip[0] - 2, 5], ankle2 = go(knee2, b.shank, -52);   // 後腳的小腿翹起來，腳不碰地
+    return { ...j, knee2, ankle2, toe2: go(ankle2, 11, -128), ...arm(b, j.shoulder, 96, 88), marks: [] };
   },
   /* 蝦式單腳蹲：後腳往後勾、手抓著腳背，膝蓋往下碰地 */
   'shrimp-squat'(b) {
@@ -134,11 +134,7 @@ export const VARIANTS = {
     return { ankle, knee, hip, shoulder, foot: [ankle[0] - 9, 0], ...arm(b, shoulder, 100, 92), marks: [] };
   },
   /* 傑佛遜捲體：站在墊高的地方，拿著重物從頭開始一節一節往下捲 */
-  'jefferson-curl'(b) {
-    const H = 24, j = stand(b, -5, 180, 152), p = {}; for (const k in j) p[k] = [j[k][0], j[k][1] + H];
-    const a = arm(b, p.shoulder, 180, 180);
-    return { ...p, ...a, bar: a.hand, look: 38, boxes: [[-17, 0, 15, H - 2]], marks: [] };
-  },
+  'jefferson-curl'(b) { return jeff(b, 1); },
   /* 下犬式：手腳撐地、臀部推高，手到臀部一直線 */
   'downward-dog'(b) {
     const ankle = [0, 0], hip = go(ankle, b.shank + b.thigh, 33), knee = go(ankle, b.shank, 33), L = b.trunk + (b.upper + b.fore) * .99, hx = hip[0] + Math.sqrt(L * L - hip[1] ** 2), d = Math.atan2(hx - hip[0], -hip[1]) / VRAD, shoulder = go(hip, b.trunk, d);
@@ -154,17 +150,17 @@ export const VARIANTS = {
 
   /* 進階的徒手技巧 */
   /* L 型撐：手撐地、手打直，臀部離地，兩腿併攏往前伸直 */
-  'l-sit'(b) { const shoulder = [0, (b.upper + b.fore) * .99], hip = go(shoulder, b.trunk, 171), knee = go(hip, b.thigh, 90), ankle = go(knee, b.shank, 90); return { ankle, knee, hip, shoulder, elbow: [1, shoulder[1] - b.upper], hand: [2, 0], foot: [ankle[0] + 3, ankle[1] + 11], marks: [] }; },
-  /* V 型撐：手撐地，兩腿併攏舉高 */
-  'v-sit'(b) { const shoulder = [0, (b.upper + b.fore) * .99], hip = go(shoulder, b.trunk, 171), knee = go(hip, b.thigh, 40), ankle = go(knee, b.shank, 40); return { ankle, knee, hip, shoulder, elbow: [1, shoulder[1] - b.upper], hand: [2, 0], foot: go(ankle, 11, 36), marks: [] }; },
+  'l-sit'(b) { return lsit(b, 176, 90); },
+  /* V 型撐：手撐著，上身往後倒一點，兩腿併攏舉高 */
+  'v-sit'(b) { return lsit(b, 157, 22); },
   /* 前水平：吊在槓上，臉朝上，身體打直跟地面平行 */
   'front-lever'(b) {
-    const H = 158, L = (b.upper + b.fore) * .99, y = H - L * .955, shoulder = [0, y], hip = [b.trunk, y], knee = [hip[0] + b.thigh, y], ankle = [knee[0] + b.shank, y], hand = [Math.sqrt(L * L - (H - y) ** 2), H];
+    const H = 158, L = (b.upper + b.fore) * .99, y = H - L * .74, shoulder = [0, y], hip = [b.trunk, y], knee = [hip[0] + b.thigh, y], ankle = [knee[0] + b.shank, y], hand = [Math.sqrt(L * L - (H - y) ** 2), H];
     return { ankle, knee, hip, shoulder, elbow: go(shoulder, b.upper, Math.atan2(hand[0], H - y) / VRAD), hand, foot: [ankle[0] + 10, y + 3], bars: hangBar(hand), marks: [] };
   },
   /* 後水平：吊在槓上，臉朝下，手在背後，身體打直跟地面平行 */
   'back-lever'(b) {
-    const H = 158, L = (b.upper + b.fore) * .99, y = H - L * .955, shoulder = [0, y], hip = [-b.trunk, y], knee = [hip[0] - b.thigh, y], ankle = [knee[0] - b.shank, y], hand = [-Math.sqrt(L * L - (H - y) ** 2), H];
+    const H = 158, L = (b.upper + b.fore) * .99, y = H - L * .74, shoulder = [0, y], hip = [-b.trunk, y], knee = [hip[0] - b.thigh, y], ankle = [knee[0] - b.shank, y], hand = [-Math.sqrt(L * L - (H - y) ** 2), H];
     return { ankle, knee, hip, shoulder, elbow: go(shoulder, b.upper, Math.atan2(hand[0], H - y) / VRAD), hand, foot: [ankle[0] - 10, y - 3], bars: hangBar(hand), marks: [] };
   },
   /* 靠牆倒立：手撐地、手打直，腳跟靠牆 */
@@ -174,8 +170,8 @@ export const VARIANTS = {
   },
   /* 俄式撐：手撐地、手打直，肩膀往前超過手，整個人離地跟地面平行 */
   planche(b) {
-    const hand = [0, 0], shoulder = [17, Math.sqrt(((b.upper + b.fore) * .99) ** 2 - 17 * 17)], hip = go(shoulder, b.trunk, -88), knee = go(hip, b.thigh, -88), ankle = go(knee, b.shank, -88);
-    return { ankle, knee, hip, shoulder, elbow: go(shoulder, b.upper, Math.atan2(-17, -shoulder[1]) / VRAD), hand, foot: go(ankle, 11, -96), look: -14, marks: [] };
+    const X = 39, hand = [0, 0], shoulder = [X, Math.sqrt(((b.upper + b.fore) * .99) ** 2 - X * X)], hip = go(shoulder, b.trunk, -88), knee = go(hip, b.thigh, -88), ankle = go(knee, b.shank, -88);
+    return { ankle, knee, hip, shoulder, elbow: go(shoulder, b.upper, Math.atan2(-X, -shoulder[1]) / VRAD), hand, foot: go(ankle, 11, -96), look: -14, marks: [] };
   },
   /* 穿臂翻：吊在槓上，腿收起來從兩手中間往後翻過去，再翻回來 */
   'skin-the-cat'(b) { return cat(b)[0]; },
@@ -186,11 +182,11 @@ export const VARIANTS = {
   /* 攪鍋：前臂撐在抗力球上的棒式，前臂帶著球畫圈 */
   'stir-the-pot'(b) { return pot(b, 0); },
   /* 牆球：抱著藥球蹲下去，站起來的時候把球往牆上丟，接住再蹲 */
-  'wall-ball'(b) { const j = stand(b, 24, 82, 34), hand = [j.shoulder[0] + 15, j.shoulder[1] - 7]; return { ...j, hand, elbow: joint(j.shoulder, hand, b.upper, b.fore, -1), balls: [[hand[0] + 5, hand[1] + 9, 11]], wall: true, boxes: [[96, 0, 110, 250]], marks: [] }; },
+  'wall-ball'(b) { const j = stand(b, 24, 82, 34), hand = [j.shoulder[0] + 12, j.shoulder[1] - 21]; return { ...j, hand, elbow: joint(j.shoulder, hand, b.upper, b.fore, -1), balls: [[hand[0] + 5, hand[1] + 10, 14]], wall: true, boxes: [[80, 0, 94, 250]], marks: [] }; },
   /* 龍旗：躺在椅子上、手抓著頭後面的椅子，肩膀以下整個人打直舉起來，慢慢放低 */
   'dragon-flag'(b) {
-    const Y = 46, shoulder = [0, Y + 7], d = 64, hip = go(shoulder, b.trunk, d), knee = go(hip, b.thigh, d), ankle = go(knee, b.shank, d), hand = [-27, Y + 1];
-    return { ankle, knee, hip, shoulder, elbow: joint(shoulder, hand, b.upper, b.fore, -1), hand, foot: go(ankle, 11, d - 80), look: 90 - d, boxes: [[-36, 0, 118, Y - 2]], marks: [] };
+    const Y = 46, shoulder = [0, Y + 7], d = 64, hip = go(shoulder, b.trunk, d), knee = go(hip, b.thigh, d), ankle = go(knee, b.shank, d), hand = [-33, Y - 5];   // 手抓著頭後面的凳子邊
+    return { ankle, knee, hip, shoulder, elbow: joint(shoulder, hand, b.upper, b.fore, -1), hand, foot: go(ankle, 11, d - 80), look: 90 - d, boxes: [[-34, Y - 9, 156, Y - 2], [-24, 0, -18, Y - 9], [140, 0, 146, Y - 9]], marks: [] };
   },
 };
 /* ---- 上面那些姿勢用到的（function 宣告，寫在後面也可以用） ---- */
@@ -207,7 +203,7 @@ export function quad(b) {
 /* 熊爬：u 是一圈走到哪裡（0–1），手和對邊的腳一起往前 */
 export function crawl(b, u = null) {
   const sy = .95 * (b.upper + b.fore), hip = [0, sy - 1], shoulder = [Math.sqrt(b.trunk ** 2 - (sy - hip[1]) ** 2), sy], st = v => { if (u == null) return [0, 0]; v -= Math.floor(v); if (v < .5) return [9 - 36 * v, 0]; const k = v * 2 - 1; return [-9 + 18 * (1 - Math.cos(Math.PI * k)) / 2, 5 * Math.sin(Math.PI * k)]; };
-  const a = st(u), c = st(u == null ? 0 : u + .5), hand = [shoulder[0] + 4 + a[0], a[1]], hand2 = [shoulder[0] + 4 + c[0], c[1]], ankle = [-35 + c[0], 8 + c[1]], ankle2 = [-35 + a[0], 8 + a[1]];
+  const a = st(u), c = st(u == null ? 0 : u + .5), hand = [shoulder[0] + 4 + a[0], a[1]], hand2 = [shoulder[0] + 4 + c[0], c[1]], ankle = [-49 + c[0], 8 + c[1]], ankle2 = [-49 + a[0], 8 + a[1]];
   return { ankle, knee: joint(ankle, hip, b.shank, b.thigh, -1), hip, shoulder, hand, elbow: joint(shoulder, hand, b.upper, b.fore, 1), foot: [ankle[0] + 5, ankle[1] - 7], ankle2, knee2: joint(hip, ankle2, b.thigh, b.shank, 1), toe2: [ankle2[0] + 5, ankle2[1] - 7], hand2, elbow2: joint(shoulder, hand2, b.upper, b.fore, 1), look: -22, marks: [] };
 }
 /* 螃蟹走 */
@@ -223,9 +219,12 @@ export function saw(b, dx) {
 }
 /* 前臂撐在球上的棒式；u：畫圈畫到哪裡 */
 export function pot(b, u) {
-  const R = 27, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], sy = 2 * R + 3.7 + Math.sqrt(b.upper ** 2 - 1), up = 90 - Math.asin((sy - 7) / len) / VRAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up), shoulder = go(hip, b.trunk, up);
-  const dx = 6 * Math.sin(2 * Math.PI * u), dy = 1.2 * Math.cos(2 * Math.PI * u), elbow = [shoulder[0] + 1 + dx, 2 * R + 2.5 + dy], hand = go(elbow, b.fore, 98);
-  return { ankle, knee, hip, shoulder, elbow, hand, toes: true, balls: [[elbow[0] + 10, R, R, '#3f7fd6']], marks: [] };
+  const R = 27, len = b.shank + b.thigh + b.trunk, ankle = [0, 7], ey = 2 * R + 2.5, at = sy => { const up = 90 - Math.asin((sy - 7) / len) / VRAD, knee = go(ankle, b.shank, up), hip = go(knee, b.thigh, up); return { knee, hip, shoulder: go(hip, b.trunk, up) }; };
+  const s0 = at(ey + 1.2 + Math.sqrt(b.upper ** 2 - 1)), ex = s0.shoulder[0] + 1 + 13 * Math.sin(2 * Math.PI * u); let j = s0;   // 手肘帶著球畫圈；上臂長度不變，所以肩膀跟著高高低低
+  const elbow = [ex, ey + 1.6 * Math.cos(2 * Math.PI * u)];
+  for (let i = 0; i < 6; i++) j = at(elbow[1] + Math.sqrt(Math.max(1, b.upper ** 2 - (j.shoulder[0] - ex) ** 2)));
+  const hand = go(elbow, b.fore, 98);
+  return { ankle, ...j, elbow, hand, toes: true, balls: [[elbow[0] + 10, R, R, '#3f7fd6']], marks: [] };
 }
 /* 吊著的單槓：從側面看是一個圓點，上面一小段吊架 */
 export function hangBar(hand) { return [[[hand[0], hand[1] + 1], [hand[0], hand[1] + 26], 3], [[hand[0] - 1.5, hand[1]], [hand[0] + 1.5, hand[1]], 9]]; }
@@ -235,14 +234,14 @@ export function hindu(b) {
   const pike = { ankle: a0, knee: [a0[0] + (hipP[0] - a0[0]) * b.shank / leg, a0[1] + (hipP[1] - a0[1]) * b.shank / leg], hip: hipP, shoulder: shP, elbow: go(shP, b.upper, d), hand, foot: [4, -1], look: 18, marks: [] };
   const shL = [hand[0] - 14, 15], hipL = go(shL, b.trunk, -94), aL = [hipL[0] - Math.sqrt(leg * leg - (hipL[1] - 7) ** 2), 7];
   const low = { ankle: aL, knee: [aL[0] + (hipL[0] - aL[0]) * b.shank / leg, aL[1] + (hipL[1] - aL[1]) * b.shank / leg], hip: hipL, shoulder: shL, elbow: joint(shL, hand, b.upper, b.fore, 1), hand, foot: [aL[0] + 4, -1] };
-  const shU = [hand[0] - 8, Math.sqrt((A * .99) ** 2 - 64)], hipU = go(shU, b.trunk, -126), aU = [hipU[0] - Math.sqrt(leg * leg - (hipU[1] - 6) ** 2), 6];
+  const shU = [hand[0] - 8, Math.sqrt((A * .99) ** 2 - 64)], hipU = go(shU, b.trunk * .97, -146), aU = [hipU[0] - Math.sqrt(leg * leg - (hipU[1] - 6) ** 2), 6];
   const up = { ankle: aU, knee: [aU[0] + (hipU[0] - aU[0]) * b.shank / leg, aU[1] + (hipU[1] - aU[1]) * b.shank / leg], hip: hipU, shoulder: shU, elbow: go(shU, b.upper, Math.atan2(8, -shU[1]) / VRAD), hand, foot: [aU[0] - 9, 1] };
   return [pike, low, up];
 }
 /* 穿臂翻的幾個樣子：吊著、腿收到胸前、倒過來、翻到背後吊著 */
 export function cat(b) {
   const H = 214, hand = [0, H], A = (b.upper + b.fore) * .99, mk = (sh, tr, lg, kn = lg) => { const hip = go(sh, b.trunk, tr), knee = go(hip, b.thigh, lg), ankle = go(knee, b.shank, kn); return { shoulder: sh, hip, knee, ankle, foot: go(ankle, 11, kn - 75), hand, elbow: joint(sh, hand, b.upper, b.fore, 1) }; };
-  const K = [mk([0, H - A], 180, 180), mk([3, H - A + 1], 100, 35, 110), mk([2, H - A + 2], 52, -28, 20), mk([0, H - A + 2], 8, -95, -80), mk([-10, H - A + 1], -158, -172)];
+  const K = [mk([0, H - A], 180, 180), mk([1, H - A], 172, 58, 176), mk([2, H - A + 2], 52, -28, 20), mk([0, H - A + 2], 8, -95, -80), mk([-13, H - A + 5], -128, -140)];   // 吊著、膝蓋收到胸前、倒過來、腿往後放、手在背後斜斜吊著
   return K.map(p => ({ ...p, bars: hangBar(hand), marks: [] }));
 }
 /* ---- 正面的人（fig） ---- */
@@ -264,21 +263,21 @@ export function sit9090(b, k) {
 }
 /* 弓箭手伏地挺身（從上面往下看）：side -1 左、1 右、0 中間；down 往那一邊下去多少 */
 export function archer(b, side, down) {
-  const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, X = s2 + 47, cx = side * down * 17, hy = shY - 1;
-  const arm = d => { const sh = [d * (s2 - 1), shY - 2], h = [d * X - cx, hy], l = Math.hypot(h[0] - sh[0], h[1] - sh[1]), q = Math.sqrt(Math.max(0, ((b.upper + b.fore) / 2) ** 2 - (l / 2) ** 2)) * .8; return [sh, [(sh[0] + h[0]) / 2, (sh[1] + h[1]) / 2 - q], h]; };
-  return { arms: [arm(-1), arm(1)], at: [cx, 6], box: [-X - 12, 0, X + 12, shY + 40], back: true, top: true };
+  const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, X = s2 + 40, cx = side * down * 17, hy = shY - 1;
+  const arm = d => { const sh = [d * (s2 - 1), shY - 2], h = [d * X - cx, hy], l = Math.hypot(h[0] - sh[0], h[1] - sh[1]), q = Math.sqrt(Math.max(0, ((b.upper + b.fore) / 2) ** 2 - (l / 2) ** 2)) * .8 * (d === side ? down : 0); return [sh, [(sh[0] + h[0]) / 2, (sh[1] + h[1]) / 2 - q], h]; };   // 撐在上面的時候手是直的（從上面看比較短），往哪邊下去哪邊的手肘才彎
+  return { arms: [arm(-1), arm(1)], at: [cx, 6], box: [-X - 12, 0, X + 12, shY + 40], back: true, top: true, mat: [-33, 1, 33, shY + 39] };
 }
 /* 雨刷式（從上面往下看）：k 從 -1（腿倒向左）到 1（倒向右），0 是腿舉直 */
 export function wiper(b, k) {
   const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, L = hipY * .94, a = k * 78 * VRAD, c = Math.cos(a), s = Math.sin(a);
-  const leg = d => { const h = [d * 6, hipY - 2], e = [h[0] + L * s + d * 2 * (1 - Math.abs(s)), h[1] - 10 - L * .1 * c - 4 * Math.abs(s)]; return [h, [(h[0] + e[0]) / 2, (h[1] + e[1]) / 2], e]; };
+  const leg = d => { const h = [d * 6, hipY - 2], e = [h[0] + L * s + d * 2 * (1 - Math.abs(s)), h[1] - 10 - L * .3 * c - 4 * Math.abs(s)]; return [h, [(h[0] + e[0]) / 2, (h[1] + e[1]) / 2], e]; };
   const arms = [-1, 1].map(d => [[d * (s2 - 1), shY - 2], [d * (s2 + 28), shY - 5], [d * (s2 + 55), shY - 9]]);
-  return { arms, legs: [leg(-1), leg(1)], at: [0, 6 - (hipY - 40)], box: [-84, 0, 84, shY - hipY + 80], top: true, cut: hipY - 36 };
+  return { arms, legs: [leg(-1), leg(1)], at: [0, 6 - (hipY - 40)], box: [-84, 0, 84, shY - hipY + 80], top: true, cut: hipY - 36, mat: [-31, 1, 31, shY - hipY + 79] };
 }
 /* 繞頭：u 是繞到哪裡（0 在臉前面，順著轉一圈） */
 export function haloFig(b, u) {
-  const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, c = [0, shY + 15], a = 2 * Math.PI * u, h = [c[0] + 19 * Math.sin(a), c[1] - 15 * Math.cos(a) + 2], behind = Math.cos(a) < -.2;
-  const arm = d => { const sh = [d * (s2 - 1), shY - 2], g = [h[0] + d * 4, h[1]], l = Math.hypot(g[0] - sh[0], g[1] - sh[1]), q = Math.sqrt(Math.max(0, ((b.upper + b.fore) / 2) ** 2 - (l / 2) ** 2)) * .72, n = [(g[1] - sh[1]) / l, -(g[0] - sh[0]) / l]; return [sh, [(sh[0] + g[0]) / 2 + d * n[0] * q * Math.sign(n[0] * d || 1), (sh[1] + g[1]) / 2 + d * n[1] * q * Math.sign(n[0] * d || 1)], g]; };
+  const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, a = 2 * Math.PI * u, h = [19 * Math.sin(a), shY - 21 + 13.5 * (1 - Math.cos(a))], behind = Math.cos(a) < -.2;   // 水平繞頭一圈：前面在胸口，繞到後面在後腦勺（被頭擋住）
+  const arm = d => { const sh = [d * (s2 - 1), shY - 2], g = [h[0] + d * 4, h[1]], l = Math.hypot(g[0] - sh[0], g[1] - sh[1]), q = Math.sqrt(Math.max(0, ((b.upper + b.fore) / 2) ** 2 - (l / 2) ** 2)) * .7; return [sh, [(sh[0] + g[0]) / 2 + d * q * .9, (sh[1] + g[1]) / 2 - q * .35 + (behind ? q * .7 : 0)], g]; };   // 兩隻手都握著，手肘往外；繞到後面手肘朝上
   return { arms: [arm(-1), arm(1)], at: [0, 0], box: [-48, -4, 48, shY + 56], kettle: h, behind };
 }
 /* 人體旗：柱子在 x = 0，人打橫在右邊，臉朝我們 */
@@ -286,4 +285,23 @@ export function flag(b) {
   const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, py = shY + 50;
   const arms = [-1, 1].map(d => [[d * (s2 - 1), shY - 2], [d * (s2 + 9), shY + 24], [d * (s2 + 16), py]]);
   return { arms, at: [py, 112], rot: 90, box: [-12, -4, py + 16, 200], bars: [[[0, 0], [0, 196], 7]] };
+}
+
+/* 過頭繞肩（從正面看）：t 從 0（棍子在身體前面、大腿的高度）到 1（繞過頭頂放到背後） */
+export function passFig(b, t) {
+  const hipY = b.shank + b.thigh, shY = hipY + b.trunk, s2 = b.shoulders / 2 * .9, w = 25, v = Math.sqrt(((b.upper + b.fore) * .98) ** 2 - w * w), ph = (18 + 324 * t) * VRAD, y = shY - 2 - v * Math.cos(ph), x = s2 - 1 + w;
+  const arms = [-1, 1].map(d => [[d * (s2 - 1), shY - 2], [d * (s2 - 1 + w * .5), (shY - 2 + y) / 2], [d * x, y]]), bar = [[[-x - 12, y], [x + 12, y], 3.4]];
+  return { arms, at: [0, 0], box: [-x - 18, -4, x + 18, shY + v + 12], hands: true, ...(t > .5 ? { bars: bar } : { over: bar }) };
+}
+/* 傑佛遜捲體：站在墊高的地方，t 從 0（站直）到 1（整個背捲下去）；spine 是背彎的那一點 */
+export function jeff(b, t) {
+  const H = 24, leg = b.shank + b.thigh, ankle = [0, H], hip = [-7 * t, H + Math.sqrt(leg * leg - 49 * t * t)], knee = [hip[0] * b.shank / leg, H + (hip[1] - H) * b.shank / leg];
+  const d = 138 * t, c = b.trunk * (1 - .06 * t), shoulder = go(hip, c, d), m = go(hip, c / 2, d), k = 15 * t, spine = [m[0] - Math.cos(d * VRAD) * k, m[1] + Math.sin(d * VRAD) * k];
+  const a = arm(b, shoulder, 180, 180);
+  return { ankle, knee, hip, shoulder, spine, ...a, bar: a.hand, look: 26 * Math.min(1, t * 3) - 14 * t, boxes: [[-17, 0, 15, H - 2]], marks: [] };
+}
+/* 撐在兩個把手上的 L 型撐、V 型撐：tr 上身的方向、lg 腿的方向 */
+export function lsit(b, tr, lg) {
+  const H = 22, shoulder = [0, H + (b.upper + b.fore) * .99], hip = go(shoulder, b.trunk, tr), knee = go(hip, b.thigh, lg), ankle = go(knee, b.shank, lg);
+  return { ankle, knee, hip, shoulder, elbow: [1, shoulder[1] - b.upper], hand: [2, H], foot: go(ankle, 11, lg - 8), boxes: [[-2, 0, 6, H - 2], [-8, 0, 12, 3]], marks: [] };
 }

@@ -440,7 +440,7 @@ const THESAURUS = [
   { key: 'ex_d85a9dce0c', zh: ['反向北歐', '反向北歐式', '反向北歐腿伸'], en: ['reverse nordic', 'reverse nordic curl', 'reverse nordics'], ja: ['リバースノルディック', 'リバースノルディックカール'] },
   { key: 'ex_74f0e6e432', zh: ['傑佛遜捲體', '傑佛遜捲曲', '傑佛森彎舉'], en: ['jefferson curl', 'jefferson curls'], ja: ['ジェファーソンカール'] },
   { key: 'ex_099f597148', zh: ['下犬式', '下犬'], en: ['downward dog', 'downward facing dog', 'down dog'], ja: ['ダウンドッグ', '下向きの犬のポーズ'] },
-  { key: 'ex_0b43c10d8d', zh: ['戰士式', '戰士一式', '英雄式'], en: ['warrior pose', 'warrior one', 'warrior 1'], ja: ['戦士のポーズ', '戦士のポーズ1', 'ウォーリアポーズ'] },
+  { key: 'ex_0b43c10d8d', zh: ['戰士一式', '戰士式', '英雄式'], en: ['warrior one', 'warrior pose', 'warrior 1'], ja: ['戦士のポーズ1', '戦士のポーズ', 'ウォーリアポーズ'] },
   { key: 'ex_b21148a5e9', zh: ['螃蟹走', '仰面四足走', '蟹式爬行', '螃蟹爬'], en: ['crab walk', 'crab walks'], ja: ['クラブウォーク', 'カニ歩き'] },
   { key: 'ex_c1c59adad5', zh: ['L 型撐', 'L 撐', 'L 型支撐', 'L 坐'], en: ['l sit', 'l sit hold'], ja: ['Lシット', 'エルシット'] },
   { key: 'ex_bb6d252fbd', zh: ['前水平', '前槓桿', '前水平支撐'], en: ['front lever', 'front lever hold'], ja: ['フロントレバー'] },

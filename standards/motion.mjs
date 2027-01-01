@@ -2,7 +2,7 @@
 // MOTION[id](b, t)：t 從 0（一頭）到 1（另一頭），其中一頭就是 POSES[id](b)（cli/test/motion.test.mjs 會檢查）。
 // loop：一直往前走的（走路、波比跳），t 是一圈裡走到哪裡；alt：左右輪流；沒有列在這裡的是撐著不動的動作。
 import { MID } from './model.mjs';
-import { VARIANTS, onThigh, quad, crawl, crab, saw, pot, hindu, cat, frontStand, sit9090, archer, wiper, haloFig } from './variants.mjs';
+import { VARIANTS, onThigh, quad, crawl, crab, saw, pot, hindu, cat, frontStand, sit9090, archer, wiper, haloFig, passFig, jeff } from './variants.mjs';
 import { POSES, go, leanFor } from './poses.mjs';
 
 const ALL = { ...POSES, ...VARIANTS };
@@ -192,8 +192,8 @@ export const MOTION = {
     const d = 25, k = x => ease((u - x) / .25), R = 8.6 + d * (k(0) - k(.75)), Lf = -8.6 + d * (k(.25) - k(.5)), lift = x => u >= x && u < x + .25 ? 5 * Math.sin(Math.PI * (u - x) / .25) : 0;
     return { free: true, fig: frontStand(b, (R + Lf) / 2, -Lf, R, [lift(.25) + lift(.5), lift(0) + lift(.75)], Math.sin(2 * Math.PI * u)), marks: [] };
   }, { loop: true }),
-  'chin-tuck'(b, t) { const e = ALL['chin-tuck'](b); return { ...e, head: [0, mix(5.5, -3.4, t)] }; },
-  'scap-retraction'(b, t) { const e = ALL['scap-retraction'](b); return { ...e, ...reach(b, e.shoulder, 146 + 56 * t, mix(84, 78, t)) }; },
+  'chin-tuck'(b, t) { const e = ALL['chin-tuck'](b); return { ...e, head: [0, mix(8.5, -4, t)], look: mix(9, 0, t) }; },
+  'scap-retraction'(b, t) { const e = ALL['scap-retraction'](b); return { ...e, ...reach(b, e.shoulder, 174 + 28 * t, mix(86, 78, t)) }; },
   't-spine-rotation'(b, t) {   // 手肘從朝下轉到朝上；轉的時候手肘朝著我們，看起來比較短
     const e = ALL['t-spine-rotation'](b), a = mix(152, 28, t), elbow = go(e.shoulder, b.upper * (1 - .5 * Math.sin(Math.PI * t)), a), nape = add(e.shoulder, 9, 2);
     return { ...e, elbow, hand: mixP(nape, e.hand, t * t), look: mix(8, e.look, t) };
@@ -204,13 +204,13 @@ export const MOTION = {
   },
   'thread-needle'(b, t) {   // 手往上打開 → 放下來 → 從身體下面穿過去，肩膀跟著放低
     const e = ALL['thread-needle'](b), q = quad(b), L = b.upper + b.fore, shoulder = mixP(q.shoulder, e.shoulder, ease((t - .35) / .65)), z = dirOf(e.shoulder, e.hand) + 360, a = mix(-12, z, t);
-    const r = Math.min(L, mix(L, far(e.shoulder, e.hand), ease((t - .55) / .45)), Math.cos(a * TAU) < -.05 ? (shoulder[1] - 2.5) / -Math.cos(a * TAU) : L), hand = go(shoulder, r, a);
+    const r = Math.min(L, mix(L, far(e.shoulder, e.hand), ease((t - .08) / .4)), Math.cos(a * TAU) < -.05 ? (shoulder[1] - 2.5) / -Math.cos(a * TAU) : L), hand = go(shoulder, r, a);
     return { ...e, shoulder, hand, elbow: go(shoulder, r * b.upper / L, a), elbow2: elbowOf(b, shoulder, e.hand2, -1), look: mix(-42, e.look, t) };
   },
-  'pass-through'(b, t) { const e = ALL['pass-through'](b), a = mix(158, -152, t), hand = go(e.shoulder, b.upper + b.fore, a); return { ...e, elbow: go(e.shoulder, b.upper, a), hand, bar: hand }; },
+  'pass-through'(b, t) { return { free: true, fig: passFig(b, t), marks: [] }; },
   'hip-90-90': Object.assign((b, u) => ({ free: true, fig: sit9090(b, Math.cos(2 * Math.PI * u)), marks: [] }), { loop: true }),
   'reverse-plank'(b, t) {   // 坐著 → 臀部撐起來
-    const e = ALL['reverse-plank'](b), hip = mixP([e.hip[0] + 3, 9], e.hip, t), shoulder = go(hip, b.trunk, mix(-24, dirOf(e.hip, e.shoulder), t));
+    const e = ALL['reverse-plank'](b), L = b.thigh + b.shank, hip = mixP([e.ankle[0] - Math.sqrt(L * L - (9 - e.ankle[1]) ** 2) + .5, 9], e.hip, t), shoulder = go(hip, b.trunk, mix(-40, dirOf(e.hip, e.shoulder), t));   // 坐著的時候腿也是伸直的
     return { ...e, hip, shoulder, knee: knee2Of(b, hip, e.ankle), elbow: elbowOf(b, shoulder, e.hand, 1) };
   },
   'plank-shoulder-tap': alt((b, t) => { const e = ALL['plank-shoulder-tap'](b); return { ...e, hand: add(mixP(e.hand, add(e.shoulder, 4, -8), t), 0, 6 * Math.sin(Math.PI * t)), elbow: mixP(e.elbow, add(e.shoulder, -11, -27.5), t) }; }),
@@ -225,7 +225,7 @@ export const MOTION = {
     return { ...e, knee, hip, shoulder, hand, elbow: elbowOf(b, shoulder, hand, -1), ropes: [[hand, A]] };
   },
   'archer-push-up': Object.assign((b, u) => ({ free: true, fig: archer(b, u < .5 ? 1 : -1, Math.sin(Math.PI * (u < .5 ? u : u - .5) * 2) ** 2), marks: [] }), { loop: true }),
-  'hindu-push-up': Object.assign((b, u) => { const [pike, low, upd] = hindu(b), p = seq([pike, low, upd, pike], [0, .36, .66, 1], u, 'hand'); return { ...pike, ...p, look: u < .36 ? mix(18, 0, ease(u / .36)) : u < .66 ? mix(0, -24, ease((u - .36) / .3)) : mix(-24, 18, ease((u - .66) / .34)) }; }, { loop: true }),
+  'hindu-push-up': Object.assign((b, u) => { const [pike, low, upd] = hindu(b), p = seq([pike, low, upd, pike], [0, .36, .66, 1], u, 'hand'); const w = Math.max(0, 1 - Math.abs(u - .66) / .2), c = dirOf(p.hip, p.shoulder) * TAU; return { ...pike, ...p, ...(w ? { spine: [(p.hip[0] + p.shoulder[0]) / 2 + Math.cos(c) * 9 * w, (p.hip[1] + p.shoulder[1]) / 2 - Math.sin(c) * 9 * w] } : {}), look: u < .36 ? mix(18, 0, ease(u / .36)) : u < .66 ? mix(0, -24, ease((u - .36) / .3)) : mix(-24, 18, ease((u - .66) / .34)) }; }, { loop: true }),
   'pseudo-planche-push-up': press('pseudo-planche-push-up', 'ankle', (b, e, a) => { const knee = go(e.ankle, b.shank, a); return { knee, hip: go(knee, b.thigh, a) }; }),
   'body-saw'(b, t) { return saw(b, mix(-11, 8, t)); },
   'windshield-wiper': Object.assign((b, u) => ({ free: true, fig: wiper(b, Math.sin(2 * Math.PI * u)), marks: [] }), { loop: true }),
@@ -241,23 +241,19 @@ export const MOTION = {
     return { ...e, ...p, hand2: p.ankle2, elbow2: elbowOf(b, p.shoulder, p.ankle2, -1) };
   },
   'reverse-nordic'(b, t) { const e = ALL['reverse-nordic'](b), a = mix(2, 38, t), hip = go(e.knee, b.thigh, -a), shoulder = go(hip, b.trunk, -a); return { ...e, hip, shoulder, ...reach(b, shoulder, mix(130, 100, t), mix(100, 92, t)) }; },
-  'jefferson-curl'(b, t) {
-    const e = ALL['jefferson-curl'](b), H = e.ankle[1], s = { ankle: e.ankle, knee: add(e.ankle, 0, b.shank), hip: add(e.ankle, 0, b.shank + b.thigh), shoulder: add(e.ankle, 0, b.shank + b.thigh + b.trunk) };
-    const p = tween({ ...s, ...reach(b, s.shoulder, 176, 174) }, e, t);
-    return { ...e, ...p, bar: p.hand, look: mix(0, e.look, t) };
-  },
+  'jefferson-curl'(b, t) { return jeff(b, t); },
   warrior(b, t) {   // 前後腳站好 → 前腳彎下去、手舉過頭
     const e = ALL.warrior(b), L = b.thigh + b.shank - .4, mx = (e.ankle[0] + e.ankle2[0]) / 2, top = [mx - 4, Math.sqrt(L * L - (mx - 4 - e.ankle2[0]) ** 2) - 1], hip = mixP(top, e.hip, t), shoulder = go(hip, b.trunk, 0), a = mix(172, 1, t);
     return { ...e, hip, shoulder, knee: kneeOf(b, e.ankle, hip), knee2: knee2Of(b, hip, e.ankle2), ...reach(b, shoulder, a, a - 6 * Math.sin(Math.PI * t)) };
   },
   'crab-walk': Object.assign((b, u) => crab(b, u), { loop: true }),
-  'skin-the-cat'(b, t) { const K = cat(b), p = seq(K, [0, .26, .46, .66, 1], t, 'shoulder'); return { ...K[0], ...p, hand: K[0].hand, elbow: elbowOf(b, p.shoulder, K[0].hand, 1) }; },
+  'skin-the-cat': Object.assign((b, t) => { const K = cat(b), p = seq(K, [0, .14, .5, .72, 1], t, 'shoulder'); return { ...K[0], ...p, hand: K[0].hand, elbow: elbowOf(b, p.shoulder, K[0].hand, 1) }; }, { still: .5 }),   // still：示意圖的第二張拿做到一半（倒過來）那一格
   'stir-the-pot': Object.assign((b, u) => pot(b, u), { loop: true }),
   'wall-ball': Object.assign((b, u) => {   // 蹲下去 → 站起來把球丟到牆上 → 接住
-    const e = ALL['wall-ball'](b), s = { ...up(b), ...reach(b, up(b).shoulder, 118, 18) }, hi = { ...up(b), ...reach(b, up(b).shoulder, 24, 18) }, wx = e.boxes[0][0] - 11;
-    const p = u < .3 ? tween(s, e, ease(u / .3)) : u < .46 ? tween(e, hi, ease((u - .3) / .16)) : u < .86 ? hi : tween(hi, s, ease((u - .86) / .14));
-    const held = add(p.hand, 5, 9), rel = add(hi.hand, 5, 9), k = (u - .46) / .4, ball = u >= .46 && u < .86 ? [mix(rel[0], wx, Math.sin(Math.PI * k)), mix(rel[1], 214, Math.sin(Math.PI * k))] : held;
-    return { ...e, ...p, balls: [[ball[0], ball[1], 11]] };
+    const e = ALL['wall-ball'](b), sh = up(b).shoulder, h0 = add(sh, 12, -21), s = { ...up(b), hand: h0, elbow: elbowOf(b, sh, h0, -1) }, hi = { ...up(b), ...reach(b, up(b).shoulder, 24, 18) }, wx = e.boxes[0][0] - 14;
+    const p = u < .3 ? tween(s, e, ease(u / .3)) : u < .54 ? tween(e, hi, ease((u - .3) / .24)) : u < .86 ? hi : tween(hi, s, ease((u - .86) / .14));
+    const held = add(p.hand, 5, 10), rel = add(hi.hand, 5, 10), k = (u - .54) / .32, ball = u >= .54 && u < .86 ? [mix(rel[0], wx, Math.sin(Math.PI * k)), mix(rel[1], 214, Math.sin(Math.PI * k))] : held;
+    return { ...e, ...p, balls: [[ball[0], ball[1], 14]] };
   }, { loop: true }),
   'dragon-flag'(b, t) { const e = ALL['dragon-flag'](b), d = mix(13, 64, t), hip = go(e.shoulder, b.trunk, d), knee = go(hip, b.thigh, d), ankle = go(knee, b.shank, d); return { ...e, hip, knee, ankle, foot: go(ankle, 11, d - 80), look: 90 - d }; },
   'standing-row': handTo('standing-row', (b, e) => add(e.shoulder, (b.upper + b.fore) * .94, -17), -1),
