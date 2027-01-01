@@ -114,13 +114,36 @@ const films = { 180: film(late, 60, 12), 200: film({ pose: t => t < 2 ? still.po
     await __t.until(() => document.querySelector('.rl-cover .rl-pick:last-child.on'), 5000); if (document.querySelector('.rl-row.cov')) throw new Error('still framed'); await __t.frames(2); return 1; });
   const red = await mid(); check('B9 your own photo as the cover', red[0] > 180 && red[1] < 80, red);
   /* 模型沒載到：寫出來、可以再試一次；自己拖了就不再動 */
-  st = await ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); scanMemo.clear(); const ok = window.__poseStub; window.__poseStub = { then: (a, b) => b(new Error('offline')) };
+  st = await ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); scanMemo.clear(); localStorage.removeItem('hg-cut'); const ok = window.__poseStub; window.__poseStub = { then: (a, b) => b(new Error('offline')) };
     document.querySelector('.rl-go button').click(); await __t.until(() => /動作辨識沒有載入/.test((document.querySelector('.modal .rl-row') || {}).textContent || ''), 15000);
     const r = document.querySelector('.modal .rl-row'), t = r.querySelector('.rl-time b').textContent; window.__poseStub = ok; __t.find('再試一次', r).click(); await __t.until(() => !/動作辨識沒有載入|找完整/.test(r.textContent), 20000); return { t, start: +r.querySelector('.rl-range').value, tail: document.querySelector('.rl-end input').checked }; });
   check('B10 the model did not load: says so with "try again"; trying again finds the rep. The summary choice is remembered', /0:0\d – 0:0\d/.test(st.t) && Math.abs(st.start - 3.85) < .5 && !st.tail, st);
-  st = await ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); scanMemo.clear(); document.querySelector('.rl-go button').click(); await __t.until(() => /找完整動作中/.test((document.querySelector('.modal .rl-row .rl-time b') || {}).textContent || ''), 15000);
+  st = await ev(async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); scanMemo.clear(); localStorage.removeItem('hg-cut'); document.querySelector('.rl-go button').click(); await __t.until(() => /找完整動作中/.test((document.querySelector('.modal .rl-row .rl-time b') || {}).textContent || ''), 15000);
     const i = document.querySelector('.modal .rl-row .rl-range'); i.value = '0.5'; i.dispatchEvent(new Event('input')); await __t.until(() => [...document.querySelectorAll('.modal .rl-row .rl-time b')].every(b => /\d:\d\d/.test(b.textContent)), 30000); await __t.sleep(500); return { v: +i.value, t: document.querySelector('.modal .rl-row .rl-time b').textContent }; });
-  check('B11 dragging the frame while it is still looking: your choice stays', st.v === .5 && st.t === '0:00 – 0:04', st);
+  check('B11 dragging the frame while it is still looking: your choice stays', st.v === .5 && st.t === '4 秒0:01 – 0:05', st);
+  /* 藍框兩邊可以拖：改這一段多長 */
+  st = await ev(async () => {
+    const r = document.querySelector('.modal .rl-row'), [a, b] = ['.rl-grip.a', '.rl-grip.b'].map(q => r.querySelector(q)), i = r.querySelector('.rl-range'), strip = r.querySelector('.rl-strip');
+    const key = (g, k, n = 1, shift = true) => { for (let j = 0; j < n; j++) g.dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey: shift, bubbles: true })); };
+    const see = () => ({ v: +i.value, max: +i.max, t: r.querySelector('.rl-time b').textContent, w: Math.round(parseFloat(r.querySelector('.rl-win').style.width) / 100 * 12 * 10) / 10, now: [a, b].map(g => +g.getAttribute('aria-valuenow')) });
+    const out = {}; key(b, 'ArrowRight', 2); out.longer = see(); key(b, 'ArrowLeft', 1, false); out.fine = see();
+    const box = r.querySelector('.rl-track').getBoundingClientRect(), ab = a.getBoundingClientRect(), pe = (t, x) => a.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: box.top + 5, pointerId: 7, bubbles: true, button: 0 }));
+    pe('pointerdown', ab.left + 4); pe('pointermove', ab.left + 4 + box.width / 12); pe('pointerup', ab.left + 4 + box.width / 12); pe('pointermove', ab.left + 4 + box.width / 2); out.drag = see();   // 往右拖一秒：開頭晚一秒，結尾不動；放開之後再動不算
+    key(b, 'ArrowLeft', 30); out.min = see(); key(b, 'ArrowRight', 30); out.max = see(); key(a, 'ArrowLeft', 30); out.left = see(); key(b, 'ArrowRight', 30); out.cap = see();
+    out.hit = [a, b].map(g => { const q = g.getBoundingClientRect(); const sb = strip.getBoundingClientRect(); return [Math.round(q.width), q.left >= sb.left - .5 && q.right <= sb.right + .5]; }); out.names = [a, b, i].map(g => g.getAttribute('aria-label'));
+    key(b, 'ArrowLeft', 9); out.end = see(); return out; });
+  check('B13 the ends of the frame can be moved (keys or dragging): the part gets longer or shorter, 1 to 15 seconds, inside the clip; the time says how long',
+    st.longer.w === 6 && st.longer.t === '6 秒0:01 – 0:07' && Math.abs(st.longer.max - 5.94) < .1 && st.longer.v === .5 && st.fine.w === 5.9 && /^5\.9 秒/.test(st.fine.t)
+    && Math.abs(st.drag.v - 1.5) < .06 && Math.abs(st.drag.w - 4.9) < .06 && st.min.w === 1 && /^1 秒0:0/.test(st.min.t) && Math.abs(st.max.w - 10.45) < .15 && st.left.v === 0 && st.left.w === 12 && st.cap.w === 12
+    && st.hit.every(h => h[0] >= 44 && h[1]) && new Set(st.names).size === 3 && st.end.w === 3, st);
+  /* 找到的記在這台裝置：關掉再開、重新整理都不用再看一次 */
+  st = await ev(async (pick, scanned) => {
+    const again = async () => { while (modalStack.length) modalStack[modalStack.length - 1].close(); scanMemo.clear(); await (0, eval)('(' + pick + ')')(); await (0, eval)('(' + scanned + ')')(); return __poseStub.n; };
+    const n1 = await again(), n2 = await again(), rows = [...document.querySelectorAll('.modal .rl-row')].map(r => ({ v: +r.querySelector('.rl-range').value, note: [...r.querySelectorAll('.rl-wait')].filter(x => !x.hidden).map(x => x.textContent).join() }));
+    const kept = Object.values(JSON.parse(localStorage.getItem('hg-cut'))).map(x => x.how).sort().join(); localStorage.setItem('hg-cut', JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('hg-cut'))).map(([k, v]) => [k, { ...v, v: 0 }]))));
+    const n3 = await again(); return { n1, n2, n3, rows, kept }; }, String(pick), String(scanned));
+  check('B14 what was found is kept on this device: opening again does not look at the clips again (an older way of finding is looked at again)',
+    st.n2 === st.n1 && st.n3 > st.n2 && Math.abs(st.rows[0].v - 3.85) < .5 && /沒找到完整動作/.test(st.rows[2].note) && st.kept === 'none,rep,span', st);
   check('B12 no errors in the page', p.errs.length === 0, p.errs);
   await p.close(); await fr.close(); await be.close();
   console.log(`\n${pass} passed, ${fail} failed`);

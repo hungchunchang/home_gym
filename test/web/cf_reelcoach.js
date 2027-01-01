@@ -132,7 +132,7 @@ const HELP = () => {
     const foot = [...__t.modal().querySelectorAll('.modal-foot button')].map(b => b.textContent); await __t.click('刪除', __t.modal());
     await __t.until(() => __t.modal() && __t.modal().querySelector('h2').textContent === '刪除這段影片？'); await __t.click('刪除', __t.modal()); await __t.until(() => !__t.modal(), 8000); await __t.quiet(); await __t.frames(2);
     return { foot, head: __head() }; });
-  const docs2 = await be.admin(`users/${uidS}/coachv`), keys2 = be.r2.keys().filter(k => k.includes('/cv/'));
+  const docs2 = await be.admin(`users/${uidS}/coachv`), keys2 = be.r2.keys().filter(k => k.includes('/cv/') && !k.startsWith('cut/'));   // cut/…：找到的那幾秒（跟著影片，影片刪了才刪）
   check('R11 the coach deletes it from its window: the file and document are gone, the card too', r.foot.join('|') === '刪除' && docs2.length === 1 && keys2.length === 1 && r.head.cards.length === 0, { r, docs2: docs2.length, keys2 });
 
   const errs = [...C.errs, ...S.errs, ...F.errs].filter(e => !/permission|Failed to load resource|404/i.test(e));

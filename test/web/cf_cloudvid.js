@@ -72,7 +72,7 @@ const HELP = () => {
   check('R0 setup: the student\'s video is in the cloud', !!DAY, DAY);
   for (const p of [C, S, F]) await p.ev(async () => { await cloudPeople(); await __settle(); });
 
-  const gets = id => srv[0].seen.filter(x => x.method === 'GET' && x.url.endsWith('/' + id)).length;
+  const gets = id => srv[0].seen.filter(x => x.method === 'GET' && x.url.endsWith('/' + id) && !x.url.includes('/api/vcut/')).length;
   await C.ev(async (u, d) => { await openPerson(u); await __day(u, d); }, uidS, DAY);
   let r = await C.ev(u => { const v = cloud.cache.get(u).videos; return { has: [...v.keys()].sort(), wait: [...v.wait] }; }, uidS);
   check('W1 a clip whose file is in the cloud but was never marked as uploaded is there for the coach', r.has.join() === 'rcv1,rcv2' && !r.wait.length, r);
@@ -95,6 +95,14 @@ const HELP = () => {
     const b = [...__t.modal().querySelectorAll('.modal-foot button')].pop(); b.click(); await __t.frames(1); const txt = b.textContent;
     await __t.until(() => __t.modal() && __t.modal().querySelector('.rl-done video'), 60000); return { txt, shots: __t.modal().querySelectorAll('.rl-done button').length, toasts: __toasts.filter(x => /打不開/.test(x)) }; });
   check('W4 making the video while a clip is still loading waits for it: both clips are in (opening, 2 clips, ending)', /^影片載入中，還有 1 段/.test(r.txt) && r.shots === 4 && !r.toasts.length, r);
+  /* 找到的那幾秒記在雲端：教練看過一次，阿寶自己打開就不用再看一次影片 */
+  const cutC = await C.ev(async u => { const j = await (await fetch('/api/vcut/sv/' + u + '/rcv1')).json(); return Object.entries(j.cut || {}).map(([k, v]) => k + ':' + v.how + ':' + v.v); }, uidS);
+  const cutS = await S.ev(async d => {
+    window.__poseStub = { n: 0, detect: () => { __poseStub.n++; return null; } }; localStorage.removeItem('hg-cut'); scanMemo.clear();
+    openDayReel(d); await __t.until(() => __t.modal() && __t.modal().querySelectorAll('.rl-row').length === 3);
+    const row = [...__t.modal().querySelectorAll('.rl-row')].find(x => x.querySelector('h3').textContent === '啞鈴肩推'); await __t.until(() => /沒找到完整動作/.test(row.textContent), 30000);
+    const out = { n: __poseStub.n, here: Object.keys(JSON.parse(localStorage.getItem('hg-cut') || '{}')) }; while (modalStack.length) modalStack[modalStack.length - 1].close(); await __t.frames(2); return out; }, DAY);
+  check('W4b what the coach\'s device found in a clip is kept in the cloud: the student opening the same clip does not look at it again', cutC.length === 1 && /^[a-z-]+:none:1$/.test(cutC[0]) && cutS.n === 0 && cutS.here.join() === 'rcv1|' + cutC[0].split(':')[0], [cutC, cutS]);
   check('W5 the clip already played was not fetched again', gets('rcv1') === 1 && gets('rcv2') === 3, [gets('rcv1'), gets('rcv2')]);
 
   r = await C.ev(async () => {

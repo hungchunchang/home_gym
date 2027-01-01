@@ -579,7 +579,21 @@ function forgeFlow(o) {
   check('SV4 the list is what is really in the bucket: a file without a document is listed (with what it was stored with) and can be got, a document without a file is under lost, no pictures, no voice notes; family and others get nothing',
     svL[0].status === 200 && svL[1].status === 200 && svL[2].status === 404 && svL[3].status === 404 && L.videos.map(x => x.id).sort().join() === 'v1,vid_nodoc' && JSON.stringify(L.videos.find(x => x.id === 'vid_nodoc').about) === '{"exerciseId":"e9","logId":"l9"}'
     && L.videos.find(x => x.id === 'v1').d.id === 'v1' && L.lost.length === 1 && L.lost[0].id === 'vlost' && !('thumb' in L.lost[0].d) && svND[0].status === 200 && svND[1].status === 404 && svVoi.status === 404, [svL.map(x => x.status), String(svL[0].b), svND.map(x => x.status), svVoi.status]);
-  await vreq(vO, 'DELETE', 'vid_nodoc'); await vreq(vO, 'DELETE', 'voi_nodoc'); await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/videos/vlost' }] } });
+  /* 當日影片「第一個完整動作在哪幾秒」：第一個人算完記在雲端，拿得到那段影片的人都讀得到、記得進去 */
+  const cut = (c, m, p, body, o = {}) => fetch(VS + '/api/vcut/' + p, { method: m, headers: { ...(c ? { cookie: c } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...(o.headers || {}) }, body: body ? JSON.stringify(body) : undefined }).then(async x => ({ status: x.status, j: await x.json().catch(() => null) }));
+  const C1 = { kind: 'squat', v: 1, how: 'rep', start: 1.234, len: 2.8, junk: 'x' };
+  const cutA = [await cut(vC, 'GET', 'sv/vO/vid_nodoc'), await cut(vC, 'PUT', 'sv/vO/vid_nodoc', C1), await cut(vO, 'GET', 'videos/vid_nodoc'), await cut(vO, 'PUT', 'videos/vid_nodoc', { kind: 'generic', v: 1, how: 'none' }), await cut(vC, 'GET', 'sv/vO/vid_nodoc')];
+  check('SV5 where the first whole rep is: the coach works it out once and stores it, the student reads it (and the other way round); only the known fields are kept, one entry per kind of exercise',
+    JSON.stringify(cutA.map(x => x.status)) === '[200,200,200,200,200]' && JSON.stringify(cutA[0].j.cut) === '{}' && JSON.stringify(cutA[2].j.cut) === '{"squat":{"v":1,"how":"rep","start":1.23,"len":2.8}}'
+    && JSON.stringify(cutA[4].j.cut) === '{"squat":{"v":1,"how":"rep","start":1.23,"len":2.8},"generic":{"v":1,"how":"none"}}', cutA);
+  const cutNo = [await cut(vF, 'GET', 'sv/vO/vid_nodoc'), await cut(vX, 'GET', 'sv/vO/vid_nodoc'), await cut(vF, 'PUT', 'sv/vO/vid_nodoc', C1), await cut(vX, 'PUT', 'videos/vid_nodoc', C1), await cut(vC, 'PUT', 'sv/vO/v404', C1), await cut(vC, 'GET', 'sv/vO/voi_nodoc'),
+    await cut(null, 'GET', 'videos/vid_nodoc', null, { headers: { authorization: 'Bearer ' + (await post(VS, '/api/tokens', { cookie: vO, body: { label: 'cli' } })).j.token } }), await cut(null, 'GET', 'videos/vid_nodoc'), await cut(vO, 'PUT', 'videos/vid_nodoc', C1, { headers: { origin: 'http://evil.example' } }),
+    await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, kind: 'a/b' }), await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, start: -1 }), await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, how: 'x' }), await cut(vO, 'PUT', 'videos/vid_nodoc', { ...C1, junk: 'x'.repeat(3000) }), await cut(vO, 'DELETE', 'videos/vid_nodoc')];
+  const cutL = JSON.parse((await svreq(vC, 'GET', 'vO')).b).videos.map(x => x.id).sort().join(), cutF = files().filter(f => f.startsWith('cut/')).join();
+  await vreq(vO, 'DELETE', 'vid_nodoc');
+  check('SV6 …family, someone else, personal access codes, another site, a video that is not there and voice notes get nothing; bad values are refused; it is not listed as a video and goes when the video is deleted',
+    JSON.stringify(cutNo.map(x => x.status)) === '[404,404,404,404,404,404,404,401,403,400,400,400,400,404]' && cutL === 'v1,vid_nodoc' && cutF === 'cut/u/vO/vid_nodoc' && !files().some(f => f.startsWith('cut/')), [cutNo.map(x => x.status), cutL, cutF, files()]);
+  await vreq(vO, 'DELETE', 'voi_nodoc'); await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/videos/vlost' }] } });
   vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: [] });
   const svOut = [(await svreq(vC, 'GET', 'vO/v1')).status, await vRead(vC, { list: 'users/vO/videos' }).then(x => x.code || x.status)];
   vPut('rooms/vr', { name: '週六班', coach: 'vC', coachName: 'C', open: false, invited: [], members: ['vO'] });
@@ -622,11 +636,14 @@ function forgeFlow(o) {
   check('CV3 the student and the coach get the video and its details; family, someone else and personal access codes do not',
     cvGet[0].status === 200 && cvGet[0].b.equals(cv) && cvGet[1].status === 200 && cvGet[2].status === 404 && cvGet[3].status === 404 && cvTok.status === 404
     && JSON.stringify(cvMeta) === '[200,200,"permission-denied","permission-denied"]' && JSON.stringify(cvList) === '[1,1,"permission-denied",0]', { get: cvGet.map(x => x.status), tok: cvTok.status, cvMeta, cvList });
+  const cvCut = [await cut(vO, 'PUT', 'coachv/vO/cv1', C1), await cut(vC, 'GET', 'coachv/vO/cv1'), await cut(vF, 'GET', 'coachv/vO/cv1'), await cut(vX, 'PUT', 'coachv/vO/cv1', C1), await cut(vC, 'GET', 'coachv/vO/cv9')];
+  check('CV3b where the first whole rep is, for a video the coach sent: the student stores it, the coach reads it; family and someone else get nothing',
+    JSON.stringify(cvCut.map(x => x.status)) === '[200,200,404,404,404]' && cvCut[1].j.cut.squat.start === 1.23 && files().includes('cut/u/vC/cv/vO/cv1'), [cvCut.map(x => x.status), files()]);
   const cvKeep = [await cvreq(vO, 'DELETE', 'vO/cv1'), await cvreq(vO, 'GET', 'vO/cv1'), await post(VS, '/api/commit', { cookie: vO, body: { writes: [{ delete: 'users/vO/coachv/cv1' }] } }).then(x => x.code || x.status),
     await post(VS, '/api/commit', { cookie: vC, body: { writes: [{ set: 'users/vO/coachv/cv1', data: cvDoc({ fromName: 'D' }) }] } }).then(x => x.code || x.status)];
   check('CV4 the student cannot delete it (the file or the document) and nobody can change it', cvKeep[0].status === 200 && cvKeep[1].status === 200 && cvKeep[2] === 'permission-denied' && cvKeep[3] === 'permission-denied' && files().includes('u/vC/cv/vO/cv1'), [cvKeep[0].status, cvKeep[1].status, cvKeep[2], cvKeep[3]]);
   const cvDel = [await cvreq(vC, 'DELETE', 'vO/cv1'), await post(VS, '/api/commit', { cookie: vC, body: { writes: [{ delete: 'users/vO/coachv/cv1' }] } }).then(x => x.code || x.status), await cvreq(vO, 'GET', 'vO/cv1')];
-  check('CV5 the coach deletes the file and the document; then it is gone for the student too', cvDel[0].status === 200 && cvDel[1] === 200 && cvDel[2].status === 404 && !files().includes('u/vC/cv/vO/cv1'), [cvDel[0].status, cvDel[1], cvDel[2].status]);
+  check('CV5 the coach deletes the file and the document; then it is gone for the student too', cvDel[0].status === 200 && cvDel[1] === 200 && cvDel[2].status === 404 && !files().includes('u/vC/cv/vO/cv1') && !files().some(f => f.startsWith('cut/')), [cvDel[0].status, cvDel[1], cvDel[2].status]);
   // 教練寫在學生紀錄上的筆記（D50）：users/{學生}/cnotes/{id}；只有學生本人和寫的教練看得到，只有寫的教練改得了、刪得掉
   const cnD = (o = {}) => JSON.stringify({ exerciseId: 'e1', date: '2026-12-06', at: '2026-12-06T10:00:00.000Z', text: '膝蓋不要內夾', set: 2, logId: 'l1', ...o });
   const cnDoc = (o = {}) => ({ from: 'vC', fromName: 'C', room: 'vr', d: cnD(), _u: 1, _s: STAMP, ...o });

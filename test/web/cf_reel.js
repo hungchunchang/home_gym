@@ -66,7 +66,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; cons
   await p.shot(path.join(OUT, 'edit-1280.png'));
   st = await ev(async () => { const r = __t.modal().querySelector('.rl-row:not(.pic)'), inp = r.querySelector('.rl-range'); inp.value = '0'; inp.dispatchEvent(new Event('input')); await __t.frames(1);
     const w = r.querySelector('.rl-win'); return { time: r.querySelector('.rl-time b').textContent, left: w.style.left }; });
-  check('V4 dragging the window to the start changes the time to 0:00 – 0:04', st.time === '0:00 – 0:04' && st.left === '0%', st);
+  check('V4 dragging the window to the start changes the time to 0:00 – 0:04', st.time === '4 秒0:00 – 0:04' && st.left === '0%', st);
   st = await ev(async () => { const r = __t.modal().querySelectorAll('.rl-row:not(.pic)')[0]; r.querySelectorAll('.rl-sets .btn')[0].click(); await __t.until(() => r.querySelectorAll('.rl-strip img').length >= 10 && /第 1 組/.test(r.querySelector('.rl-sets .btn-primary').textContent), 10000); await __t.frames(1);
     return { on: r.querySelector('.rl-sets .btn-primary').textContent, val: +r.querySelector('.rl-range').value }; });
   check('V5 picking another set switches the clip (window back in the middle)', /第 1 組/.test(st.on) && st.val > 1, st);

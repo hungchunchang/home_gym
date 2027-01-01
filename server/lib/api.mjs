@@ -4,7 +4,7 @@
 import { authenticate, openSession, closeSession, createToken, listTokens, deleteToken, SESSION_COOKIE } from './auth.mjs';
 import { googleStart, googleCallback } from './signin.mjs';
 import { read, commit, resultsText } from './store.mjs';
-import { videoRoute, coachVideoRoute, studentVideoRoute, studentVideoList } from './videos.mjs';
+import { videoRoute, coachVideoRoute, studentVideoRoute, studentVideoList, cutRoute, ownVideoKey, studentVideoKey, coachVideoKey } from './videos.mjs';
 import { stravaRoute } from './strava.mjs';
 import { stepsRoute } from './steps.mjs';
 import { remindRoute } from './remind.mjs';
@@ -53,7 +53,8 @@ async function dispatch(request, env, url, ctx) {
   }
 
   // 影片的檔案本體（R2）：只給本人在網頁上（cookie）用，見 videos.mjs。通行碼（指令列工具、AI 應用程式）一律當作沒有這段影片
-  if (path.startsWith('/api/videos/') || path.startsWith('/api/coachv/') || path.startsWith('/api/sv/')) {
+  const cutApi = path.startsWith('/api/vcut/');   // 這段影片「第一個完整動作在哪幾秒」：後面跟著那段影片的網址（videos/{id}、sv/{學生}/{id}、coachv/{學生}/{id}），拿得到影片的人才讀得到、記得進去
+  if (cutApi || path.startsWith('/api/videos/') || path.startsWith('/api/coachv/') || path.startsWith('/api/sv/')) {
     const user = await authenticate(request, env);
     if (!user) throw err('unauthenticated', '還沒登入，或登入已經失效。');
     if (user.via !== 'cookie') throw err('not-found', '沒有這段影片。');
@@ -61,15 +62,24 @@ async function dispatch(request, env, url, ctx) {
     if (method !== 'GET' && method !== 'HEAD') {
       const origin = request.headers.get('origin');
       if (origin && origin !== url.origin) throw err('permission-denied', '這個請求不是從 HomeGym家裡健身 的網頁送出來的。');
-      if (method === 'PUT' && !/^(video|audio)\//i.test(request.headers.get('content-type') || '')) throw err('invalid-argument', '內容要是影片或聲音（Content-Type: video/… 或 audio/…）。');
+      if (method === 'PUT' && !cutApi && !/^(video|audio)\//i.test(request.headers.get('content-type') || '')) throw err('invalid-argument', '內容要是影片或聲音（Content-Type: video/… 或 audio/…）。');
+    }
+    /* 看得到這個人的影片嗎（本人、那個教室的教練）：問一份不存在的，照規則不行的話會說沒有權限 */
+    const may = async who => { try { await read(env, user, [{ get: `users/${who}/videos/none` }]); return true; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return false; throw e; } };
+    const ask = async docPath => { try { const [r] = await read(env, user, [{ get: docPath }]); return r ? JSON.parse(r.raw) : null; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return null; throw e; } };
+    if (cutApi) {
+      if (method !== 'GET' && method !== 'PUT') throw notFound();
+      let p; try { p = path.slice('/api/vcut/'.length).split('/').map(decodeURIComponent); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
+      const key = p[0] === 'videos' && p.length === 2 ? ownVideoKey(user.uid, p[1])
+        : p[0] === 'sv' && p.length === 3 ? await studentVideoKey(env, p[1], p[2], ask, may)
+        : p[0] === 'coachv' && p.length === 3 ? await coachVideoKey(p[1], p[2], ask) : null;
+      if (!key) throw notFound();
+      return cutRoute(request, env, key, method === 'PUT' ? await readJson(request, 2000) : null);
     }
     if (path.startsWith('/api/coachv/') || path.startsWith('/api/sv/')) {   // 教練傳給學生的影片：/api/coachv/{學生}/{id}；學生自己錄的（教練看）：/api/sv/{學生}/{id}（見 videos.mjs）
       const sv = path.startsWith('/api/sv/'), p = path.slice(sv ? '/api/sv/'.length : '/api/coachv/'.length).split('/');
-      /* 看得到這個人的影片嗎（本人、那個教室的教練）：問一份不存在的，照規則不行的話會說沒有權限 */
-      const may = async who => { try { await read(env, user, [{ get: `users/${who}/videos/none` }]); return true; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return false; throw e; } };
       if (p.length !== 2 && !(sv && p.length === 1 && method === 'GET')) throw notFound();
       let student, id; try { student = decodeURIComponent(p[0]); id = decodeURIComponent(p[1] || ''); } catch (e) { throw err('invalid-argument', '影片的代號不對。'); }
-      const ask = async docPath => { try { const [r] = await read(env, user, [{ get: docPath }]); return r ? JSON.parse(r.raw) : null; } catch (e) { if (e instanceof HttpError && e.code === 'permission-denied') return null; throw e; } };
       if (p.length === 1) return studentVideoList(env, user, student, may);
       return (sv ? studentVideoRoute : coachVideoRoute)(request, env, user, student, id, ask, may);
     }
