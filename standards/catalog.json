@@ -180,5 +180,18 @@
  "lying-curl:d": ["Lying_Supine_Dumbbell_Curl"],
  "rowing-machine": ["Rowing_Stationary"],
  "clean:P": ["Power_Clean"],
- "clean-press:P": ["Clean_and_Press"]
+ "clean-press:P": ["Clean_and_Press"],
+ "one-arm-lateral-raise": ["One-Arm_Side_Laterals"],
+ "band-lateral-raise": ["Lateral_Raise_-_With_Bands"],
+ "cable-lateral-raise": ["Standing_Low-Pulley_Deltoid_Raise"],
+ "cable-crossover": ["Cable_Crossover"],
+ "low-cable-crossover": ["Low_Cable_Crossover"],
+ "cable-iron-cross": ["Cable_Iron_Cross"],
+ "arm-circles": ["Arm_Circles"],
+ "dynamic-chest-stretch": ["Dynamic_Chest_Stretch"],
+ "band-pull-apart": ["Band_Pull_Apart"],
+ "plie-squat": ["Plie_Dumbbell_Squat"],
+ "side-leg-raise": ["Side_Leg_Raises"],
+ "star-jump": ["Star_Jump"],
+ "rope-jump": ["Rope_Jumping"]
 }
