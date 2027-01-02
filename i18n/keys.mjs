@@ -1,6 +1,7 @@
 // 網頁上所有要翻的字（i18n/zh.json）：繁體中文是原文，字本身就是 key（{name} 是要填進去的值）。
 // 從 運動筆記.html 收：程式裡 $t('…') 的字、<body> 裡寫死的選單字和按鈕說明、活動表的單位（畫面上 $t(d.unit)）。
-// 另外 i18n/data.json：從 cli 抄過來、一個字都不能改的那幾段（活動表、個人最佳、課表檢查）寫出來的中文，和動作庫的分類名稱；
+// 另外 i18n/data.json：從 cli 抄過來、一個字都不能改的那幾段（活動表、個人最佳、課表檢查）寫出來的中文、動作庫的分類名稱、
+// 動作標準的項目、動作關係圖的肌肉名稱和沒有對到 App 動作的動作名稱；
 // 畫面上用 $c() 換（整句查表；有填東西的照樣子拆開，見網頁的 $c）。翻譯都在 i18n/en.json、i18n/ja.json（embed.mjs 放進網頁）。
 //   node i18n/keys.mjs           重寫 i18n/zh.json、i18n/data.json
 //   node i18n/keys.mjs --check   不一樣就結束碼 1
@@ -101,6 +102,12 @@ export function dataKeys(html) {
   // 動作標準（const STD）：每個項目的名稱、教學重點（出處是人名和年份，不翻）
   const m0 = js.indexOf('\nconst MOVES = [', js.indexOf('\nconst STD = (() => {')), m1 = js.indexOf('\n];', m0);
   for (const m of JSON.parse(js.slice(js.indexOf('[', m0), m1 + 2))) found.push(...m.checks.flatMap(c => [c.zh, c.me].filter(Boolean)), ...m.teach);
+  // 動作關係圖（STD.graph，standards/graph/app.mjs 寫進網頁的）：資料只有中文、英文名，日文在翻譯表。
+  // 要翻的是每一塊肌肉的名稱，和沒有對到這個 App 動作的那幾個動作的名稱（對得到的用 App 自己的名稱，不用翻）
+  const g0 = js.indexOf('\nconst GRAPH = { regions: ', js.indexOf('\nconst STD = (() => {'));
+  if (g0 < 0) throw new Error('找不到動作關係圖（const GRAPH）');
+  const rows = name => { const i = js.indexOf(`${name}: [\n`, g0), j = js.indexOf('\n]', i); if (i < 0 || j < 0) throw new Error(`動作關係圖裡找不到 ${name}`); return JSON.parse(`[${js.slice(i + name.length + 4, j)}]`); };
+  found.push(...rows('muscles').map(u => u.zh), ...rows('moves').filter(m => !m.key && !(m.lib && m.lib.length)).map(m => m.zh));
   return [...new Set([...found, ...COPIED_EXTRA, ...COMMON_PARTS])];
 }
 export const holes = s => [...String(s).matchAll(/\{([\w$]+)\}/g)].map(m => m[1]).sort();
