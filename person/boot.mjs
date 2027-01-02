@@ -45,7 +45,7 @@ const css = `#boot { position: fixed; inset: 0; z-index: 9999; display: flex; fl
 /* ---------- 進度 ----------
    三段：動作庫（一個檔案，下載到哪裡瀏覽器不說，這一段是照時間估的，最多走到 .6）→ 網頁自己（照已經到的字數，到 .9）→ 打開資料、畫第一頁（init 叫 bootAt）。
    只會往前，不會倒退。第一頁畫好（或開不起來、畫出說明）叫 bootDone 收掉。太久沒有動靜、或程式出錯，放一顆重新載入。 */
-export const TEXT = 2.4e6;   // 動作庫後面那幾段 <script> 一共大約幾個字（多一點少一點沒關係，差太多測試會說）
+export const TEXT = 2.8e6;   // 動作庫後面那幾段 <script> 一共大約幾個字（多一點少一點沒關係，差太多測試會說）
 const js = `(() => {
   const el = document.getElementById('boot'), bar = el.querySelector('.bt-bar > i > i'), num = el.querySelector('b'), again = el.querySelector('button'), lights = el.querySelectorAll('.bt-on'), t0 = performance.now();
   let p = 0, real = 0, moved = t0;
