@@ -91,6 +91,8 @@ const gait = (b, t, { amp, bend, lean, arm: sw, elbow, air = 0 }) => {
   return { hip, shoulder, knee: T(k1), ankle: T(a1), knee2: T(k2), ankle2: T(a2), foot: add(T(a1), 11, 0), toe2: add(T(a2), b.foot * .72, 0), ...arm(b, shoulder, a, a - elbow), ...(q => ({ elbow2: q.elbow, hand2: q.hand }))(arm(b, shoulder, 360 - a, 360 - a - elbow)), boxes: [[-52, 0, 66, 7]], limbs: [{ pts: [[60, 7], [66, 104]], w: 4 }, { pts: [[66, 104], [50, 108]], w: 4 }] };
 };
 /* 背彎：下半段照 dir 的方向，上半段再多彎 curl 度（往前是正的）。回傳 spine（畫背用的中間那一點）和 shoulder */
+/* 上身要往前傾幾度，肩膀到 p 才剛好是上臂那麼長（手肘放在 p） */
+const leanTo = (b, hip, p) => { let best = 40, d = 1e9; for (let a = 20; a <= 75; a += .5) { const s = go(hip, b.trunk, a), e = Math.abs(Math.hypot(s[0] - p[0], s[1] - p[1]) - b.upper); if (e < d) { d = e; best = a; } } return best; };
 const bend = (b, hip, dir, curl) => { const h = Math.max(b.trunk * .495, (b.trunk - 3) / (2 * Math.cos(curl * Math.PI / 360))), spine = go(hip, h, dir); return { spine, shoulder: go(spine, h, dir + curl) }; };   // 兩段放長一點：畫出來的弧線比折線短，臀到肩膀的直線也才不會比身高量的短太多
 /* ---------- 動作 ---------- */
 export const LIB_MOVES = {
@@ -671,6 +673,28 @@ export const LIB_MOVES = {
   'lever-shrug'(b, t) {   // 站在機器兩根槓桿中間，握住上面的握把站直：肩膀往耳朵聳
     const j = tall(b), s = add(j.shoulder, 0, 3.3 * t), L = b.upper + b.fore, hand = add(s, 1, -L * .985);
     return { ...j, shoulder: s, hand, elbow: mixP(s, hand, b.upper / L), head: [0, -2.2 * t], limbs: [{ pts: [add(hand, -5, 0), add(hand, 5, 0)], w: 3.5 }, { pts: [hand, [-78, 44]], w: 3 }], boxes: [[-84, 0, -77, 48]] };
+  },
+
+  /* ---------- 第十三批：前臂 ---------- */
+  'seated-wrist-curl'(b, t) {   // 坐著往前傾，前臂放在大腿上、手腕伸出膝蓋外：只動手腕，把重量往上捲
+    const j0 = seat(b, 0), w = add(j0.knee, 6, 7), elbow = add(w, -(b.fore - 7), 0), lean = leanTo(b, j0.hip, elbow), j = seat(b, lean);
+    return { ...j, elbow, hand: w, grip: go(w, 7, mix(150, 42, t)) };   // grip：手裡的東西在哪（手腕到這裡畫手掌），前臂不動
+  },
+  'bench-wrist-curl'(b, t) {   // 跪在平椅前面，前臂放在椅面上、手腕伸出椅子外：只動手腕
+    const knee = [0, 3], ankle = [-b.shank, 3], hip = go(knee, b.thigh, 8), s = go(hip, b.trunk, 56), dy = s[1] - 47, elbow = [s[0] + Math.sqrt(Math.max(0, b.upper ** 2 - dy * dy)), 47], w = add(elbow, b.fore - 7, 0);
+    return { ankle, knee, hip, shoulder: s, foot: [ankle[0] - 10, 1], elbow, hand: w, grip: go(w, 7, mix(150, 42, t)), boxes: [[elbow[0] - 8, 0, w[0] - 3, 44]] };
+  },
+  'behind-back-wrist-curl'(b, t) {   // 站直，槓握在屁股後面：只動手腕，把槓往後上方捲
+    const j = tall(b), a = arm(b, j.shoulder, 193, 191), w = go(a.elbow, b.fore - 7, 191);
+    return { ...j, elbow: a.elbow, hand: w, grip: go(w, 7, mix(185, 262, t)) };
+  },
+  'wrist-roller'(b, t) {   // 站直、兩手往前平舉握著捲棒：轉手腕把繩子捲起來，重物往上升
+    const j = tall(b), a = arm(b, j.shoulder, 90, 90), h = a.hand, y = h[1] - mix(78, 26, t), at = [h[0], y - 7];
+    return { ...j, ...a, ropes: [[h, [h[0], y]]], limbs: [{ pts: Array.from({ length: 13 }, (_, i) => go(at, 4, i * 30)), w: 8, cls: 'ps-ink' }] };
+  },
+  'plate-hold'(b, t) {   // 站直，兩手各捏著一片槓片垂在身體旁邊：手指放鬆讓槓片往下滑一點，再捏回來
+    const j = tall(b), a = arm(b, j.shoulder, 180, 178);
+    return { ...j, ...a, grip: add(a.hand, 0, -10.5 + mix(-5, 0, t)) };   // 槓片掛在手指下面
   },
 };
 export const LIB_LOOSE = ['hack-squat', 'ab-crunch-machine', 'cat-stretch', 'standing-rope-crunch', 'seated-cable-crunch', 'ball-crunch', 'ball-legs-crunch', 'snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
