@@ -404,5 +404,18 @@
  "band-hip-flexion": ["Hip_Flexion_with_Band"],
  "band-skull-crusher": ["Band_Skull_Crusher"],
  "stepper": ["Stairmaster"],
- "elliptical": ["Elliptical_Trainer"]
+ "elliptical": ["Elliptical_Trainer"],
+ "backward-throw:b": ["Backward_Medicine_Ball_Throw", "Medicine_Ball_Scoop_Throw"],
+ "overhead-throw:b": ["Catch_and_Overhead_Throw", "Standing_Two-Arm_Overhead_Throw"],
+ "kneeling-chest-push:b": ["Chest_Push_multiple_response", "Chest_Push_single_response"],
+ "supine-chest-throw:b": ["Supine_Chest_Throw"],
+ "supine-overhead-throw:b": ["Supine_Two-Arm_Overhead_Throw", "Supine_One-Arm_Overhead_Throw"],
+ "cuban-press": ["Cuban_Press"],
+ "renegade-row:k": ["Alternating_Renegade_Row"],
+ "vertical-swing:d": ["Vertical_Swing"],
+ "kb-clean-jerk:k": ["One-Arm_Kettlebell_Clean_and_Jerk"],
+ "kb-snatch:k": ["Double_Kettlebell_Snatch"],
+ "stance-push:b": ["Return_Push_from_Stance"],
+ "staggered-slam:b": ["One-Arm_Medicine_Ball_Slam"],
+ "leg-over-press:k": ["Leg-Over_Floor_Press"]
 }
