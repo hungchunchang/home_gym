@@ -85,11 +85,13 @@ const withLines = (p, f) => ({ ...p, ...f(p.hands, p) });
 
 const overTop = (b, s, from, top, q) => { const A = reach(b, s, from), Z = reach(b, s, top); return { elbow: mixP(A.elbow, Z.elbow, q), hand: mixP(A.hand, Z.hand, q) }; };
 /* 原地走、跑（跑步機）：兩腿一前一後輪流，腳最低的地方剛好踩在跑帶上；air 跑的時候離地多高 */
-const gait = (b, t, { amp, bend, lean, arm: sw, elbow, air = 0 }) => {
-  const leg = f => { const ph = 2 * Math.PI * f, th = amp * Math.sin(ph), k = 6 + bend * Math.max(0, Math.cos(ph)) ** 1.5, knee = go([0, 0], b.thigh, 180 - th); return [knee, go(knee, b.shank, 180 - th + k)]; };
+const gait = (b, t, { amp, bend, lean, arm: sw, elbow, air = 0, back = 0 }) => {   // back：兩腿整個往後偏幾度（身體斜斜往前頂著東西推）
+  const leg = f => { const ph = 2 * Math.PI * f, th = amp * Math.sin(ph) - back, k = 6 + bend * Math.max(0, Math.cos(ph)) ** 1.5, knee = go([0, 0], b.thigh, 180 - th); return [knee, go(knee, b.shank, 180 - th + k)]; };
   const [k1, a1] = leg(t), [k2, a2] = leg(t + .5), up = 8 - Math.min(a1[1], a2[1]) + air * Math.abs(Math.sin(2 * Math.PI * t)) ** 2, hip = [0, up], shoulder = go(hip, b.trunk, lean), a = 180 + sw * Math.sin(2 * Math.PI * t), T = q => [q[0], q[1] + up];
   return { hip, shoulder, knee: T(k1), ankle: T(a1), knee2: T(k2), ankle2: T(a2), foot: add(T(a1), 11, 0), toe2: add(T(a2), b.foot * .72, 0), ...arm(b, shoulder, a, a - elbow), ...(q => ({ elbow2: q.elbow, hand2: q.hand }))(arm(b, shoulder, 360 - a, 360 - a - elbow)), boxes: [[-52, 0, 66, 7]], limbs: [{ pts: [[60, 7], [66, 104]], w: 4 }, { pts: [[66, 104], [50, 108]], w: 4 }] };
 };
+/* 在地上走（不是跑步機）：gait 去掉跑步機，腳踩在地上 */
+const walkOn = (b, t, o) => { const { boxes, limbs, ...j } = gait(b, t, o); return shift(j, 0, -8); };
 /* 背彎：下半段照 dir 的方向，上半段再多彎 curl 度（往前是正的）。回傳 spine（畫背用的中間那一點）和 shoulder */
 /* 上身要往前傾幾度，肩膀到 p 才剛好是上臂那麼長（手肘放在 p） */
 const leanTo = (b, hip, p) => { let best = 40, d = 1e9; for (let a = 20; a <= 75; a += .5) { const s = go(hip, b.trunk, a), e = Math.abs(Math.hypot(s[0] - p[0], s[1] - p[1]) - b.upper); if (e < d) { d = e; best = a; } } return best; };
@@ -680,7 +682,7 @@ export const LIB_MOVES = {
   },
   'lever-deadlift'(b, t) {   // 站在機器兩根槓桿中間，蹲低握住下面的握把 → 站直
     const j = squatTo(b, 1 - t, 26, 92, 42), s = j.shoulder, L = b.upper + b.fore, hand = add(s, 0, -L * .985);
-    return { ...j, hand, elbow: mixP(s, hand, b.upper / L), limbs: [{ pts: [add(hand, -5, 0), add(hand, 5, 0)], w: 3.5 }, { pts: [hand, [-78, 26]], w: 3 }], boxes: [[-84, 0, -77, 30]] };
+    return { ...j, hand, elbow: mixP(s, hand, b.upper / L), limbs: [{ pts: [add(hand, -5, 0), add(hand, 5, 0)], w: 3.5 }, { pts: [hand, [-78, 26]], w: 3 }], boxes: [[-84, 0, -77, 30]], balls: [[mix(hand[0], -78, .62), mix(hand[1], 26, .62), 10, '#3a2f2a']] };   // 槓桿上掛的重量
   },
   'lever-shrug'(b, t) {   // 站在機器兩根槓桿中間，握住上面的握把站直：肩膀往耳朵聳
     const j = tall(b), s = add(j.shoulder, 0, 3.3 * t), L = b.upper + b.fore, hand = add(s, 1, -L * .985);
@@ -763,6 +765,43 @@ export const LIB_MOVES = {
     const y = 52, hip = [0, y], s = [b.trunk, y], w = 13 * Math.sin(2 * Math.PI * t), leg = e => { const knee = go(hip, b.thigh, -90 + e); return [knee, go(knee, b.shank, -90 + e)]; }, [knee, ankle] = leg(4 + w), [knee2, ankle2] = leg(4 - w), hand = [s[0] - 1, y - 12];
     return { hip, shoulder: s, knee, ankle, foot: add(ankle, -3, -11), knee2, ankle2, toe2: add(ankle2, -3, -11), hand, elbow: add(s, 9, -14), boxes: [[-4, 0, s[0] - 4, y - 8]] };
   }, { loop: true }),
+
+  /* ---------- 第十六批：雪橇和大力士 ---------- */
+  'sled-push': Object.assign((b, t) => {   // 身體往前傾、兩手伸直撐著雪橇的握把，一步一步往前推
+    const j = walkOn(b, t, { amp: 22, bend: 50, lean: 50, arm: 0, elbow: 0, back: 24 }), s = j.shoulder, hand = add(s, (b.upper + b.fore) * .96, -10), x = hand[0] + 3;
+    return { ...j, hand, elbow: mixP(s, hand, .52), elbow2: null, hand2: null, boxes: [[x - 8, 0, x + 46, 7]], limbs: [{ pts: [[x, 7], [x, hand[1] + 8]], w: 4 }], balls: [[x + 24, 15, 8, '#3a2f2a']] };
+  }, { loop: true }),
+  'sled-drag': Object.assign((b, t) => {   // 腰上繫著帶子、背對雪橇，身體往前傾一步一步往前拖
+    const j = walkOn(b, t, { amp: 22, bend: 40, lean: 26, arm: 16, elbow: 40 }), x = -92;
+    return { ...j, ropes: [[add(j.hip, -6, 3), [x + 40, 8]]], boxes: [[x, 0, x + 44, 7]], balls: [[x + 20, 15, 8, '#3a2f2a']] };
+  }, { loop: true }),
+  'backward-drag': Object.assign((b, t) => {   // 面對雪橇、兩手拉著繩子，身體往後坐，小步倒退著走
+    const j = walkOn(b, 1 - t, { amp: 15, bend: 26, lean: -18, arm: 0, elbow: 0 }), s = j.shoulder, hand = go(s, (b.upper + b.fore) * .97, 128), x = 158;
+    return { ...j, hand, elbow: mixP(s, hand, .52), elbow2: null, hand2: null, ropes: [[hand, [x, 8]]], boxes: [[x - 2, 0, x + 42, 7]], balls: [[x + 20, 15, 8, '#3a2f2a']] };
+  }, { loop: true }),
+  'rickshaw-carry': Object.assign((b, t) => {   // 站在架子中間、兩手握著兩邊的握把把架子提起來，一步一步往前走
+    const j = walkOn(b, t, { amp: 18, bend: 28, lean: 4, arm: 0, elbow: 0 }), s = j.shoulder, hand = add(s, 2, -(b.upper + b.fore) * .97);
+    return { ...j, hand, elbow: mixP(s, hand, .52), elbow2: null, hand2: null, limbs: [{ pts: [[hand[0] - 70, 14], add(hand, 14, 3)], w: 3.5 }, { pts: [[hand[0] - 60, 30], [hand[0] - 36, 30]], w: 12 }], balls: [[hand[0] - 70, 12, 12, '#3a2f2a']] };   // 後面的輪子著地，架子斜上來到手，重量放在架子上
+  }, { loop: true }),
+  'yoke-walk': Object.assign((b, t) => {   // 橫桿扛在肩膀後面、兩邊的柱子吊著重量，挺直小步快走
+    const j = walkOn(b, t, { amp: 14, bend: 22, lean: 3, arm: 0, elbow: 0 }), s = j.shoulder, x = s[0] - 17, y = 13;
+    return { ...j, bars: [[[x, s[1] + 5], [x, y], 4], [[x, s[1] + 5], [s[0] - 2, s[1] + 5], 4]], limbs: [{ pts: [[x - 22, y], [x + 8, y]], w: 5 }, { pts: [[x - 20, y + 9], [x - 4, y + 9]], w: 10 }], hand: add(s, -13, -16), elbow: add(s, -3, -b.upper * .8) };   // 柱子在身體後面一點、底座離地，手扶著柱子
+  }, { loop: true }),
+  'atlas-stone'(b, t) {   // 彎腰抱住兩腳中間的大石球 → 抱到大腿上 → 站起來放上前面的台子
+    const k = ease(t, 0, .75), j = squatTo(b, 1 - k, 30, 84, 62), s = j.shoulder, plat = [64, b.shank + b.thigh * .95], hold = add(j.hip, 19, 20), at = t < .75 ? mixP([17, 17], hold, k) : mixP(hold, [plat[0] + 12, plat[1] + 17], ease(t, .75, 1)), hand = add(at, 9, -8),   // 手臂環抱著石球、貼在肚子前面
+       L = (b.upper + b.fore) * .97, d = Math.hypot(hand[0] - s[0], hand[1] - s[1]), h = d > L ? mixP(s, hand, L / d) : hand;
+    return { ...j, hand: h, elbow: joint(s, h, b.upper, b.fore, -1), balls: [[at[0], at[1], 17, '#8b8f94']], boxes: [[plat[0] - 6, 0, plat[0] + 30, plat[1]]] };
+  },
+  'tire-flip'(b, t) {   // 蹲低、手扣住輪胎下緣、胸口頂著輪胎 → 腿和髖一起伸直把輪胎掀起來推倒
+    const th = mix(0, 82, t) * Math.PI / 180, W = 100, piv = [112, 2], at = W * mix(1, .88, t), near = [piv[0] - at * Math.cos(th) - 6 * Math.sin(th), piv[1] + at * Math.sin(th) + (t < .2 ? 0 : 0)], q = shift(stand(b, mix(38, 18, t), mix(62, 152, t), mix(62, 36, t)), 44 * ease(t, .25, 1), 0), s = q.shoulder,   // 輪胎掀起來以後人跟上去、改成往前推
+       L = (b.upper + b.fore) * .97, d = Math.hypot(near[0] - s[0], near[1] - s[1]), h = d > L ? mixP(s, near, L / d) : near, n = [Math.sin(th) * 12, Math.cos(th) * 12], far = [piv[0] - W * Math.cos(th), piv[1] + W * Math.sin(th)];
+    return { ...q, hand: h, elbow: joint(s, h, b.upper, b.fore, -1), bars: [[add(far, n[0], n[1]), add(piv, n[0], n[1]), 24]] };
+  },
+  'sled-row'(b, t) {   // 面對雪橇、膝蓋微彎、兩手各握一個握把：把握把拉到身體兩側，雪橇被拉過來
+    const j = stand(b, 12, 150, 4), s = j.shoulder, hand = mixP(add(s, (b.upper + b.fore) * .9, -34), add(s, 8, -30), t), x = 170 - 22 * t;
+    return { ...j, hand, elbow: joint(s, hand, b.upper, b.fore, -1), ropes: [[hand, [x, 8]]], boxes: [[x - 2, 0, x + 42, 7]], balls: [[x + 20, 15, 8, '#3a2f2a']] };
+  },
+  crucifix(b, t) { return frontPose(b, { arms: [[mix(8, 90, t), 0], [mix(8, 90, t), 0]], dumb: [0, 1] }); },   // 兩手各拿重物往兩邊平舉，撐住不動
 };
-export const LIB_LOOSE = ['russian-twist', 'flutter-kicks', 'heel-touch', 'cross-crunch', 'bench-hyperextension', 'roll-upper-back', 'roll-lower-back', 'roll-glute', 'hack-squat', 'ab-crunch-machine', 'cat-stretch', 'standing-rope-crunch', 'seated-cable-crunch', 'ball-crunch', 'ball-legs-crunch', 'snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
+export const LIB_LOOSE = ['yoke-walk', 'sled-push', 'backward-drag', 'rickshaw-carry', 'russian-twist', 'flutter-kicks', 'heel-touch', 'cross-crunch', 'bench-hyperextension', 'roll-upper-back', 'roll-lower-back', 'roll-glute', 'hack-squat', 'ab-crunch-machine', 'cat-stretch', 'standing-rope-crunch', 'seated-cable-crunch', 'ball-crunch', 'ball-legs-crunch', 'snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
 export const LIBRARY = Object.fromEntries(Object.entries(LIB_MOVES).map(([id, f]) => [id, b => f(b, 1)]));
