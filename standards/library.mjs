@@ -110,6 +110,47 @@ const windmill = (b, t, kind) => {
 const armsTo = (b, shY, from, to, t) => [-1, 1].map(d => { const A = from(d), Z = to(d); return { pts: [mixP(A[0], Z[0], t), mixP(A[1], Z[1], t)] }; });
 const withLines = (p, f) => ({ ...p, ...f(p.hands, p) });
 
+/* ---------- 跳躍、跑步練習共用的 ---------- */
+const keys = (t, K) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const [a, p] = K[i], [z, q] = K[i + 1], k = ease(t, a, z), o = {}; for (const n in p) o[n] = Array.isArray(p[n]) ? mixP(p[n], q[n], k) : mix(p[n], q[n], k); return o; };   // 一串關鍵姿勢，中間慢慢接起來
+const SIDES = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow', 'elbow2'], ['hand', 'hand2']];
+const twoSides = (t, f, after = j => j) => { const j = f((t % .5) * 2); if (t < .5) return after(j); const q = { ...j }; for (const [a, z] of SIDES) { if (j[a]) q[z] = j[a]; if (j[z]) q[a] = j[z]; } return after(q); };   // 前半圈一邊、後半圈左右對調
+/* 兩腳各踩各的、兩手像跑步一樣擺：a1、a2 腳踝，sw 前面那隻手往前擺幾度；p1、p2 腳尖比腳踝低多少 */
+const runner = (b, hip, lean, a1, a2, sw, { p1 = 0, p2 = 0, ...more } = {}) => {
+  const L = (b.thigh + b.shank) * .992, near = a => { const d = Math.hypot(a[0] - hip[0], a[1] - hip[1]); return d > L ? mixP(hip, a, L / d) : a; }, A = near(a1), Z = near(a2), shoulder = go(hip, b.trunk, lean), toe = (a, p) => [a[0] + b.foot * .68, a[1] - p], e = arm(b, shoulder, 180 - sw, 180 - sw - 78), g = arm(b, shoulder, 180 + sw, 180 + sw - 78);
+  return { hip, shoulder, ankle: A, knee: kneeOf(b, A, hip), foot: toe(A, p1), ankle2: Z, knee2: knee2Of(b, hip, Z), toe2: toe(Z, p2), ...e, elbow2: g.elbow, hand2: g.hand, ...more };
+};
+const cone = x => [{ pts: [[x - 7, 0], [x, 19], [x + 7, 0]], w: 3.4 }];
+/* 正面的一條腿：腳踝在 a，膝蓋照比例、往外 out；kneeUp 膝蓋往我們這邊抬起來（大腿看起來短） */
+const legTo = (b, d, H, a, out = 0) => [[d * 6, H], [mix(d * 6, a[0], b.thigh / (b.thigh + b.shank)) + d * out, mix(H, a[1], b.thigh / (b.thigh + b.shank))], a, [a[0] + d * 7, a[1] - .6]];
+const kneeUp = (b, d, H, x, k = 1) => { const q = legTo(b, d, H, [d * 8, H - (b.thigh + b.shank) * .99]), z = [[d * 6, H], [d * x, H - 9], [d * (x - 1), H - 9 - b.shank * .86], [d * (x + 3), H - 15 - b.shank * .86]]; return q.map((p, i) => mixP(p, z[i], k)); };
+/* 正面：左右兩邊單腳跨步跳（X 左右各幾公分、h 跳多高、low 蹲多低、line 中間有沒有線） */
+const bound = (b, t, X, h, low, line) => {
+  const s = t < .5 ? 1 : -1, u = (t % .5) * 2, k = ease(u, .26, .76), x = s * X * (1 - 2 * k), air = airOf(u, .26, .76), L = b.thigh + b.shank, drop = low * (1 - .85 * (ease(u, .1, .3) - ease(u, .7, .9))) + 3, up = h * air, H = L - drop + up;
+  const push = [[-s * 6, H], 0, 0, 0], far = 17 * (ease(u, .12, .3) - ease(u, .36, .6)), a1 = [-s * (9 + far), up * (1 - .2 * air)], stand1 = legTo(b, -s, H, a1, drop * .34), free = kneeUp(b, s, H, 14, 1), land = legTo(b, s, H, [s * (9 + 12 * airOf(u, .4, .84)), up], drop * .34), g = ease(u, line ? .5 : .3, .76), A = free.map((p, i) => mixP(p, land[i], g)), q = ease(u, line ? .5 : .56, .94), B = stand1.map((p, i) => mixP(p, kneeUp(b, -s, H, 14, 1)[i], q));
+  const arms = s > 0 ? [[24 + 30 * air], [24 + 46 * air]] : [[24 + 46 * air], [24 + 30 * air]];
+  return frontPose(b, { drop: L, shYTo: H + b.trunk, lean: { tilt: s * 9 * (ease(u, .1, .3) - ease(u, .5, .8)), x: 0 }, legs: s > 0 ? [B, A] : [A, B], arms, lines: line ? [{ pts: [[x - 5, 0], [x, 12], [x + 5, 0]], c: 'wood', w: 3.4 }] : [-1, 1].map(i => ({ pts: [[x + i * (X + 8) - 13, 0], [x + i * (X + 8) + 13, 0]], c: 'wood', w: 5 })), back: true, pad: [[-70, 0], [70, 0]] });
+};
+/* 正面：一腳踩在箱子上往上跳；cross 落到箱子另一邊、換腳，不然落回原位；knee 另一邊膝蓋要不要抬 */
+const boxSide = (b, t, { cross, air: h, knee }) => {
+  const s = cross ? (t < .5 ? 1 : -1) : 1, u = cross ? (t % .5) * 2 : t, k = cross ? ease(u, .32, .72) : 0, air = airOf(u, .28, .76), L = b.thigh + b.shank, B = 28, drop = 8 * (ease(u, 0, .18) - ease(u, .18, .32)) + 10 * (ease(u, .72, .85) - ease(u, .86, 1)) + 3, H = L - drop + h * air, hx = s * mix(-23, 23, k), up = air * h;
+  const top = (d, x, v) => [[d * 6, H], [x + d * 3, Math.min(H - 7, v + b.shank * .96)], [x, v], [x + d * 6, v - .6]], flo = (d, x, v) => legTo(b, d, H, [x, v], drop * .3);
+  const c1 = cross ? mixP([-3 * s, B], [33 * s, 0], k) : [-3, B], c2 = cross ? mixP([-33 * s, 0], [3 * s, B], k) : [-33, 0], mixL = (p, q, n) => p.map((v, i) => mixP(v, q[i], n));
+  let a = mixL(top(s, c1[0] - hx, c1[1] + up), flo(s, c1[0] - hx, c1[1] + up), cross ? k : .85 * air), z = mixL(flo(-s, c2[0] - hx, c2[1] + up), top(-s, c2[0] - hx, c2[1] + up), k); if (knee) z = mixL(z, kneeUp(b, -s, H, 13, 1), airOf(u, .24, .8) ** .8);
+  const ar = 14 + 128 * (knee ? airOf(u, .2, .84) : .34 * air);
+  return frontPose(b, { drop: L, shYTo: H + b.trunk, legs: s > 0 ? [z, a] : [a, z], arms: [[ar], [ar]], lines: [{ pts: [[-hx - 21, 0], [-hx + 21, B]], sq: true, c: 'wood' }], back: true, pad: [[-62, 0], [62, 0]] });
+};
+/* 深跳：矮箱子（H1）落到地上、馬上彈起來跳上高箱子（H2），再一腳一腳往前走下來、踩上下一個矮箱子 */
+const depthJump = (b, t, H1, H2) => {
+  const L = b.thigh + b.shank, P = 250, X = 132, U = L * .985, q = keys(t, [[0, { h: [0, H1 + U], a: [0, H1], z: [0, H1], n: 2, r: 176 }], [.1, { h: [18, H1 + L * .95], a: [24, H1 + 3], z: [14, H1 + 1], n: 8, r: 190 }], [.24, { h: [46, L * .66], a: [62, 0], z: [62, 0], n: 32, r: 200 }], [.42, { h: [108, H2 + L * .8 + 12], a: [112, H2 + 16], z: [112, H2 + 16], n: 14, r: 108 }], [.53, { h: [X - 12, H2 + L * .74], a: [X, H2], z: [X, H2], n: 26, r: 120 }], [.63, { h: [X, H2 + U], a: [X, H2], z: [X, H2], n: 2, r: 174 }], [.78, { h: [158, L * .97], a: [176, 0], z: [X + 4, H2], n: 8, r: 170 }], [.9, { h: [206, L * 1.02], a: [180, 2], z: [P - 14, H1], n: 12, r: 180 }], [1, { h: [P, H1 + U], a: [P, H1], z: [P, H1], n: 2, r: 176 }]]), x = q.h[0], air = airOf(t, .06, .24) + airOf(t, .26, .52), j = runner(b, [0, q.h[1]], q.n, add(q.a, -x, 0), add(q.z, -x, 0), 0, { p1: 6 * air, p2: 6 * air });
+  const { elbow2, hand2, ...o } = j;
+  return { ...o, ...arm(b, j.shoulder, q.r, q.r - 12), boxes: [-1, 0, 1].flatMap(i => [[P * i - x - 14, 0, P * i - x + 26, H1 - .5], [P * i + X - x - 14, 0, P * i + X - x + 28, H2 - .5]]).filter(r => r[2] > -110 && r[0] < 130), box: [[-80, 0], [100, 0]] };
+};
+/* 伏地挺身的手換高度：腳踝在 A 高，手從 h0 換到 h1，每次落地都彎手肘接住再推；boxHand 器材是一開始撐的箱子（不然是後來撐的踏板） */
+const dropPush = (b, t, A, h0, h1, boxHand) => {
+  const L = (b.upper + b.fore) * .985, len = b.shank + b.thigh + b.trunk, ankle = [0, A + 7], at = h => 90 - Math.asin(Math.max(-1, Math.min(1, (h - A - 7) / len))) * 180 / Math.PI, k = ease(t, .24, .4) - ease(t, .7, .88), H = mix(h0, h1, k), air = airOf(t, .22, .42) + airOf(t, .68, .9), low = .75 * (ease(t, 0, .1) - ease(t, .12, .24)) + (boxHand ? .68 : .85) * (ease(t, .34, .5) - ease(t, .5, .68)) + .3 * (ease(t, .86, .93) - ease(t, .93, 1)), h = mix(H + L, H + 13, low) + 9 * air, up = at(h), X = go(ankle, len, at(mix(h0, h1, .5) + L * .85))[0], hand = [X, H + 12 * air], shoulder = go(ankle, len, up), e1 = joint(shoulder, hand, b.upper, b.fore, 1), e2 = joint(shoulder, hand, b.upper, b.fore, -1), top = boxHand ? h0 : h1;
+  return { ankle, knee: go(ankle, b.shank, up), hip: go(ankle, b.shank + b.thigh, up), shoulder, hand, elbow: e1[0] < e2[0] ? e1 : e2, ...(A ? { foot: [5, A + .5] } : { toes: true }), boxes: [[X - 11, 0, X + 11, top - 2.5], ...(A ? [[-16, 0, 16, A - .5]] : [])] };
+};
+
 const overTop = (b, s, from, top, q) => { const A = reach(b, s, from), Z = reach(b, s, top); return { elbow: mixP(A.elbow, Z.elbow, q), hand: mixP(A.hand, Z.hand, q) }; };
 /* 原地走、跑（跑步機）：兩腿一前一後輪流，腳最低的地方剛好踩在跑帶上；air 跑的時候離地多高 */
 const gait = (b, t, { amp, bend, lean, arm: sw, elbow, air = 0, back = 0 }) => {   // back：兩腿整個往後偏幾度（身體斜斜往前頂著東西推）
@@ -1433,6 +1474,91 @@ export const LIB_MOVES = {
   'monster-walk': Object.assign((b, t) => {   // 正面：兩腳踝、兩膝蓋各套一條彈力帶，腳保持跟肩膀一樣寬、膝蓋微彎，左右腳一小步一小步往前走
     const w = 2 * Math.PI * t, L = b.thigh + b.shank, H = L * .965, lift = [Math.max(0, Math.sin(w)) * 10, Math.max(0, -Math.sin(w)) * 10], leg = (d, i) => [[d * 6, H], [d * (15 + lift[i] * .15), H - b.thigh * .97 + lift[i] * .9], [d * 18, lift[i]], [d * 25, lift[i] - .6]], A = [leg(-1, 0), leg(1, 1)], k = 6 * Math.sin(w);
     return frontPose(b, { drop: L, shYTo: H + b.trunk, legs: A, arms: [[24 + k, -62], [24 - k, -62]], over: true, lines: [{ pts: [A[0][1], A[1][1]], c: 'band', w: 3.4 }, { pts: [add(A[0][2], 0, 6), add(A[1][2], 0, 6)], c: 'band', w: 3.4 }] });
+  }, { loop: true }),
+  'bench-sprint': Object.assign((b, t) => twoSides(t, u => {   // 一腳踩在椅子上：用上面那隻腳蹬起來，空中換腳，換另一腳踩上去
+    const H = 30, L = b.thigh + b.shank, k = ease(u, .3, .74), air = airOf(u, .28, .76), dip = ease(u, 0, .18) - ease(u, .18, .32) + .6 * (ease(u, .72, .86) - ease(u, .86, 1)), hip = [1, L * .96 - 8 * dip + 24 * air], a = 30 * (1 - 2 * k);
+    return runner(b, hip, 8 + 5 * dip, [mix(23, -14, k), mix(H, 0, k) + 20 * air], [mix(-14, 23, k), mix(0, H, k) + 20 * air], -a, { p1: 6 * air, p2: 6 * air, boxes: [[8, 0, 58, H - .5]] });
+  }), { loop: true }),
+  'scissors-jump': Object.assign((b, t) => twoSides(t, u => {   // 弓箭步蹲低 → 往上跳、空中前後腳交換 → 換邊落回弓箭步
+    const L = b.thigh + b.shank, k = ease(u, .36, .7), air = airOf(u, .32, .76), up = ease(u, .06, .32) - ease(u, .76, 1), F = b.thigh * .92, R = -40, hip = [0, mix(b.shank + 7, L * .9, up) + 26 * air];
+    return runner(b, hip, 6, [mix(F, R, k), mix(0, 7, k) + 30 * air], [mix(R, F, k), mix(7, 0, k) + 30 * air], 34 * (2 * k - 1), { p1: 7 * k, p2: 7 * (1 - k) });
+  }), { loop: true }),
+  'single-leg-butt-kick': Object.assign((b, t) => {   // 單腳站、另一腳膝蓋抬著：跳起來時用跳的那隻腳的腳跟去碰屁股，再落回來
+    const L = b.thigh + b.shank, dip = ease(t, 0, .2) - ease(t, .2, .32) + .7 * (ease(t, .8, .9) - ease(t, .9, 1)), air = airOf(t, .3, .8), hip = [0, L * .985 - 11 * dip + 32 * air], k = air ** 1.6, shoulder = go(hip, b.trunk, 4 + 10 * dip), st = kneeOf(b, [0, 0], [0, Math.min(hip[1], L * .985)]), d0 = dirOf([0, Math.min(hip[1], L * .985)], st), s0 = dirOf(st, [0, 0]), pos = a => a < 0 ? a + 360 : a, knee = go(hip, b.thigh, mix(pos(d0), 172, k)), ankle = go(knee, b.shank, mix(pos(s0), 330, k)), knee2 = go(hip, b.thigh, 104), ankle2 = go(knee2, b.shank, 184), a = 176 - 60 * air + 20 * dip;
+    return { hip, shoulder, knee, ankle, foot: go(ankle, 11, mix(90, 310, k)), knee2, ankle2, toe2: go(ankle2, 10, 96), ...arm(b, shoulder, a, a - 50), box: [[-58, 0], [44, 0]] };
+  }, { loop: true }),
+  'single-leg-hop': Object.assign((b, t) => {   // 單腳往前跳過一排角錐，用同一隻腳落地，馬上再跳下一個
+    const L = b.thigh + b.shank, P = 84, dip = ease(t, 0, .2) - ease(t, .2, .34) + .7 * (ease(t, .8, .9) - ease(t, .9, 1)), air = airOf(t, .32, .8), x = P * ease(t, .32, .8), hip = [3, L * .97 - 13 * dip + 28 * air], shoulder = go(hip, b.trunk, 8 + 12 * dip), ankle = [-8 * ease(t, .3, .42) + 20 * ease(t, .5, .74) - 12 * ease(t, .8, 1), 30 * air], knee2 = go(hip, b.thigh, 118 - 14 * air), ankle2 = go(knee2, b.shank, 196), a = 190 + 26 * dip - 100 * air;
+    return { hip, shoulder, ankle, knee: kneeOf(b, ankle, hip), foot: [ankle[0] + b.foot * .68, ankle[1] - 5 * air], knee2, ankle2, toe2: go(ankle2, 10, 110), ...arm(b, shoulder, a, a - 40), limbs: [-1, 0, 1, 2].flatMap(i => cone(P / 2 + P * i - x)), box: [[-60, 0], [110, 0]] };
+  }, { loop: true }),
+  'single-leg-lateral-hop': Object.assign((b, t) => {   // 單腳站在角錐旁邊，用同一隻腳往旁邊跳過去，落地馬上再跳回來
+    const u = t < .5 ? t / .5 : (t - .5) / .5, x = (t < .5 ? 1 : -1) * 26 * (1 - 2 * ease(u, .3, .8)), air = airOf(u, .3, .8), drop = 16 * (ease(u, 0, .2) - ease(u, .2, .34)) + 9 * (ease(u, .76, .87) - ease(u, .87, 1)), up = 25 * air, L = b.thigh + b.shank, H = L - drop + up, a = 18 + 36 * air;
+    return frontPose(b, { drop, up, spread: 6, legs: [legTo(b, -1, H, [-3, up], drop * .4), kneeUp(b, 1, H, 12)], arms: [[a], [a]], lines: [{ pts: [[x - 8, 0], [x, 19], [x + 8, 0]], c: 'wood', w: 4 }], back: true });
+  }, { loop: true }),
+  'lateral-box-jump': Object.assign((b, t) => {   // 站在箱子旁邊：往旁邊跳上箱子 → 跳下另一邊 → 再跳回來
+    const s = t < .5 ? 1 : -1, v = (t % .5) * 2, w = v < .5 ? v / .5 : (v - .5) / .5, k = ease(w, .28, .78), on = v < .5 ? k : 1 - k, x = s * (v < .5 ? 54 * (1 - k) : -54 * k), air = airOf(w, .28, .78), drop = 20 * (ease(w, 0, .18) - ease(w, .18, .32)) + 16 * (ease(w, .72, .86) - ease(w, .86, 1)) + 20 * air, H = 30, a = 16 + 40 * air;
+    return frontPose(b, { drop, out: drop * .4, up: H * on + 20 * air, arms: [[a], [a]], lines: [{ pts: [[x - 21, 0], [x + 21, H]], sq: true, c: 'wood' }], back: true, pad: [[-78, 0], [78, 0]] });
+  }, { loop: true }),
+  'lateral-bound': Object.assign((b, t) => bound(b, t, 52, 12, 30, false), { loop: true }),   // 半蹲，用外側腳往旁邊蹬，跳得越遠越好，另一腳落地後馬上跳回來
+  'diagonal-bound': Object.assign((b, t) => bound(b, t, 44, 22, 14, true), { loop: true }),   // 一腳蹬地、另一邊膝蓋往前往上抬高，左右跨過中間的線往前跳
+  'side-long-jump': Object.assign((b, t) => {   // 兩腳微蹲 → 身體往旁邊倒、手帶著往旁邊跳最遠 → 兩腳一起落地
+    const P = 100, k = ease(t, .3, .76), air = airOf(t, .3, .76), drop = 24 * (ease(t, 0, .18) - ease(t, .2, .34)) + 22 * (ease(t, .72, .84) - ease(t, .86, 1)) + 6, x = P * k, tl = 10 * (ease(t, .1, .34) - ease(t, .5, .78)), d = 12 * airOf(t, .3, .62), L = b.thigh + b.shank, up = 24 * air, H = Math.sqrt(L * L - 64) - drop + up;
+    return frontPose(b, { drop: drop - up, up: 0, lean: { tilt: -tl, x: 0 }, legs: [legTo(b, -1, H, [-13 + d, up], drop * .4), legTo(b, 1, H, [13 + d, up], drop * .4)], arms: [[16 + 56 * air], [16 + 20 * air]], lines: [-2, -1, 0, 1].map(i => ({ pts: [[P * i + x - 16, 0], [P * i + x + 16, 0]], c: 'wood', w: 5 })), back: true, pad: [[-70, 0], [70, 0]] });
+  }, { loop: true }),
+  'box-shuffle': Object.assign((b, t) => boxSide(b, t, { cross: true, air: 15, knee: 0 }), { loop: true }),   // 一腳踩在箱子中間，跳過箱子，換另一腳踩在箱子上，左右來回
+  'stride-jump-crossover': Object.assign((b, t) => boxSide(b, t, { cross: true, air: 27, knee: 1 }), { loop: true }),   // 內側腳踩箱子：往上跳最高、另一邊膝蓋抬起，落到箱子另一邊、換腳踩箱子
+  'single-leg-stride-jump': Object.assign((b, t) => boxSide(b, t, { cross: false, air: 27, knee: 1 }), { loop: true }),   // 內側腳踩箱子：往上跳最高、另一邊膝蓋抬起，落回原來的位置
+  'box-skip': Object.assign((b, t) => {   // 一腳蹬地跳上箱子、單腳落在箱子上 → 抬另一邊膝蓋跳下來、同一隻腳落地 → 跨一步再跳下一個
+    const L = b.thigh + b.shank, P = 200, q = keys(t, [[0, { h: [0, L * .94], a: [20, 12], z: [-14, 0], s: -24 }], [.14, { h: [8, L * .95], a: [40, 38], z: [-14, 0], s: 30 }], [.28, { h: [45, L + 34], a: [68, 44], z: [12, 34], s: 34 }], [.38, { h: [74, L * .88 + 30], a: [78, 30], z: [54, 42], s: 10 }], [.5, { h: [88, L * .96 + 30], a: [78, 30], z: [114, 70], s: -34 }], [.64, { h: [124, L + 26], a: [110, 30], z: [150, 54], s: -34 }], [.78, { h: [150, L * .88], a: [154, 0], z: [152, 30], s: -8 }], [.9, { h: [174, L * .94], a: [156, 0], z: [186, 0], s: 10 }], [1, { h: [P, L * .94], a: [P + 20, 12], z: [P - 14, 0], s: -24 }]]), x = q.h[0];
+    return runner(b, [0, q.h[1]], 8, add(q.a, -x, 0), add(q.z, -x, 0), q.s, { p1: 6 * (airOf(t, .16, .36) + airOf(t, .52, .76)), p2: Math.min(6, q.z[1] * .2), boxes: [-1, 0, 1].map(i => [58 + P * i - x, 0, 100 + P * i - x, 29.5]).filter(r => r[2] > -100 && r[0] < 130), box: [[-70, 0], [95, 0]] });
+  }, { loop: true }),
+  'quick-skip': Object.assign((b, t) => twoSides(t, u => {   // 快速墊步跳：同一隻腳踏一步、小跳一下，再換腳，腳離地很低
+    const L = b.thigh + b.shank, q = keys(u, [[0, { h: [0, L * .94], a: [-22, 20], z: [2, 0], s: 30 }], [.34, { h: [24, L * .97], a: [42, 34], z: [2, 0], s: -30 }], [.58, { h: [40, L * .97 + 6], a: [60, 38], z: [24, 9], s: -34 }], [.78, { h: [52, L * .94], a: [68, 14], z: [48, 0], s: -32 }], [1, { h: [70, L * .94], a: [72, 0], z: [48, 20], s: -30 }]]), x = q.h[0];
+    return runner(b, [0, q.h[1]], 8, add(q.a, -x, 0), add(q.z, -x, 0), q.s, { p1: Math.min(6, q.a[1] * .25), p2: Math.min(6, q.z[1] * .25) });
+  }), { loop: true }),
+  'bench-jump': Object.assign((b, t) => {   // 站在椅子前面：蹲一下、手往後擺 → 跳過椅子 → 落地膝蓋彎著接住
+    const P = 170, H = 30, x = P * ease(t, .28, .78), air = airOf(t, .28, .78), down = ease(t, 0, .18) - ease(t, .18, .32) + .8 * (ease(t, .72, .84) - ease(t, .86, 1)) + .85 * air, j = shift(squatTo(b, Math.min(1, down), 26, 92, 30), 0, 50 * air), a = 180 + 40 * (ease(t, 0, .16) - ease(t, .18, .34)) - 90 * airOf(t, .2, .86);
+    return { ...j, foot: [j.ankle[0] + b.foot * .68, Math.max(0, j.ankle[1] - 6 * air)], ...arm(b, j.shoulder, a, a - 10), boxes: [-1, 0, 1].flatMap(i => { const c = P / 2 + P * i - x; return [[c - 15, H - 7, c + 15, H], [c - 11, 0, c - 7, H - 7], [c + 7, 0, c + 11, H - 7]]; }).filter(r => r[2] > -110 && r[0] < 130), box: [[-70, 0], [100, 0]] };
+  }, { loop: true }),
+  'quick-leap': Object.assign((b, t) => {   // 跳上箱子、膝蓋彎著落穩 → 馬上整個人打直、手舉過頭往前跳下來 → 膝蓋彎著落地
+    const P = 190, H = 34, x = 62 * ease(t, .12, .36) + (P - 62) * ease(t, .5, .84), a1 = airOf(t, .12, .36), a2 = airOf(t, .5, .84), on = ease(t, .12, .34) - ease(t, .56, .84), down = .8 * ease(t, 0, .1) - .1 * a1 - .8 * ease(t, .42, .54) + .7 * (ease(t, .82, .92) - ease(t, .93, 1)) + .1 * ease(t, .3, .42) - .1 * ease(t, .42, .54), j = shift(squatTo(b, Math.max(0, Math.min(1, down)), 26, 98, 30), 0, H * on + 25 * a1 + 22 * a2), a = 176 + 30 * ease(t, 0, .1) - 60 * ease(t, .1, .34) + 50 * ease(t, .34, .44) - 160 * ease(t, .42, .64) + 140 * ease(t, .66, .98);
+    return { ...j, foot: [j.ankle[0] + b.foot * .68, Math.max(0, j.ankle[1] - 5 * Math.max(a1, a2))], ...arm(b, j.shoulder, a, a - 8), boxes: [-1, 0, 1].map(i => [P * i + 44 - x, 0, P * i + 92 - x, H - .5]).filter(r => r[2] > -120 && r[0] < 130), box: [[-70, 0], [100, 0]] };
+  }, { loop: true }),
+  'depth-jump-high': Object.assign((b, t) => depthJump(b, t, 34, 58), { loop: true }),   // 從矮箱子落地，兩腳馬上彈起來跳上前面比較高的箱子
+  'seated-box-jump': Object.assign((b, t) => {   // 坐在椅子上、啞鈴抱在胸前：往前傾站起來直接跳上箱子 → 一腳一腳往後踩下來、坐回去
+    const L = b.thigh + b.shank, H = 30, X = 62, B = -b.thigh * .94, sit = { h: [B, b.shank + 5], a: [0, 0], z: [0, 0], n: 4 }, up = { h: [X, H + L * .985], a: [X, H], z: [X, H], n: 2 }, q = keys(t, [[0, sit], [.12, { h: [B * .85, b.shank + 7], a: [0, 0], z: [0, 0], n: 38 }], [.25, { h: [2, L * .96], a: [0, 0], z: [0, 0], n: 14 }], [.37, { h: [34, L * .8 + 48], a: [36, 48], z: [36, 48], n: 20 }], [.47, { h: [X - 18, H + L * .62], a: [X, H], z: [X, H], n: 32 }], [.58, up], [.7, { h: [36, L * .96], a: [X, H], z: [18, 0], n: 12 }], [.8, { h: [8, L * .97], a: [2, 2], z: [6, 0], n: 8 }], [.85, { h: [0, L * .95], a: [0, 0], z: [0, 0], n: 14 }], [1, sit]]), S = b.shank - 4;
+    const { elbow2, hand2, ...j } = runner(b, q.h, q.n, q.a, q.z, 0), hand = go(go(j.shoulder, 17, q.n + 180), 19, q.n + 90);
+    return { ...j, hand, elbow: lowOf(b, j.shoulder, hand), boxes: [[B - 22, S - 7, B + 20, S], [B - 18, 0, B - 13, S - 7], [B + 11, 0, B + 16, S - 7], [X - 14, 0, X + 32, H - .5]] };
+  }, { loop: true }),
+  'kneeling-jump-squat': Object.assign((b, t) => {   // 跪坐在腳跟上 → 髖部用力往上跳，兩腳踩回地面變成深蹲 → 站起來 → 一腳一腳跪回去
+    const L = b.thigh + b.shank, S = [-b.shank, 4], kn = d => go([0, 5], b.thigh, d), sit = { h: kn(-77), a: S, z: S, n: 16, i: 0, o: 0 }, q = keys(t, [[0, sit], [.2, { h: kn(-3), a: S, z: S, n: 6, i: 0, o: 0 }], [.33, { h: [-14, b.thigh + 18], a: [0, 15], z: [0, 15], n: 24, i: 1, o: 1 }], [.41, { h: [-b.thigh * .72, b.shank * .86], a: [0, 0], z: [0, 0], n: 36, i: 1, o: 1 }], [.58, { h: [0, L * .985], a: [0, 0], z: [0, 0], n: 2, i: 1, o: 1 }], [.64, { h: [0, L * .985], a: [0, 0], z: [0, 0], n: 2, i: 1, o: 1 }], [.78, { h: kn(-1), a: [10, 0], z: S, n: 8, i: 1, o: 0 }], [.88, { h: kn(-3), a: S, z: S, n: 6, i: 0, o: 0 }], [1, sit]]), toe = (a, k) => [a[0] + mix(-9, b.foot * .68, k), Math.max(1, a[1] - 3 * (1 - k))];
+    const { elbow2, hand2, ...j } = runner(b, q.h, q.n, q.a, q.z, 0);
+    return { ...j, foot: toe(j.ankle, q.i), toe2: toe(j.ankle2, q.o), box: [[-b.shank - 20, 0], [40, 0]] };
+  }, { loop: true }),
+  'kneeling-arm-drill': Object.assign((b, t) => twoSides(t, u => {   // 單腳跪著，兩手像跑步一樣前後擺
+    const k = 2 * ease(u, 0, 1) - 1, hip = [0, b.thigh + 5], shoulder = go(hip, b.trunk, 3), a = 180 + 48 * k, z = 180 - 48 * k, B = v => 84 + 14 * (v - 180) / -48, A = arm(b, shoulder, a, a - B(a)), Z = arm(b, shoulder, z, z - B(z));
+    return { hip, shoulder, ...A, elbow2: Z.elbow, hand2: Z.hand };
+  }, j => ({ ...j, knee: [b.thigh * .97, b.shank * .99], ankle: [b.thigh * .97, 0], foot: [b.thigh * .97 + b.foot * .7, 0], knee2: [0, 5], ankle2: [-b.shank, 4], toe2: [-b.shank - 8, 1], box: [[-b.shank - 20, 0], [b.thigh * .97 + b.foot + 12, 0]] })), { loop: true }),
+  'wall-drill': Object.assign((b, t) => {   // 手撐著牆、身體斜成一直線，快速把一邊膝蓋抬高，再用力往下踩，左右輪流
+    const L = b.thigh + b.shank, A = 36, ankle = [0, 3], hip = go(ankle, L * .99, A), shoulder = go(hip, b.trunk, A), W = shoulder[0] + (b.upper + b.fore) * .86, hand = [W - 3, shoulder[1] + 6], knee2 = go(hip, b.thigh, mix(180 + A, 104, t)), ankle2 = go(knee2, b.shank, mix(180 + A, 206, t) + 52 * Math.sin(Math.PI * t));
+    return { hip, shoulder, ankle, knee: kneeOf(b, ankle, hip), foot: [b.foot * .62, 0], hand, elbow: lowOf(b, shoulder, hand), knee2, ankle2, toe2: go(ankle2, 11, mix(104, 120, t) + 30 * Math.sin(Math.PI * t)), boxes: [[W, 0, W + 9, shoulder[1] + 46]] };
+  }, { alt: true }),
+  'claw-run': Object.assign((b, t) => walkOn(b, t, { amp: 36, bend: 112, lean: 7, arm: 42, elbow: 88, air: 7 }), { loop: true }),   // 跑步：腳往後時腳跟勾到屁股，再往前抬、往下扒地
+  'carioca': Object.assign((b, t) => {   // 側著走：後面那隻腳抬高膝蓋、從後面跨過去，另一腳再往旁邊踏
+    const L = b.thigh + b.shank, P = 46, H = L * .97, q = keys(t, [[0, { h: [0, H], a: [-14, 0], k: [-12, b.shank], z: [14, 0], s: 0 }], [.26, { h: [10, H + 1], a: [30, b.thigh * .92], k: [29, H - 1], z: [14, 0], s: 1 }], [.52, { h: [22, H], a: [33, 0], k: [29, b.shank], z: [14, 0], s: .2 }], [.76, { h: [35, H], a: [33, 0], k: [34, b.shank], z: [42, 13], s: 0 }], [1, { h: [P, H], a: [P - 14, 0], k: [P - 12, b.shank], z: [P + 14, 0], s: 0 }]]), x = q.h[0], A = add(q.a, -x, 0), Z = add(q.z, -x, 0);
+    return frontPose(b, { drop: L, shYTo: q.h[1] + b.trunk, legs: [[[-6, q.h[1]], add(q.k, -x, 0), A, add(A, -4, -.6)], legTo(b, 1, q.h[1], Z, 2)], arms: [[62 + 20 * q.s, 40], [62 + 20 * q.s, 40]], lines: [-2, -1, 0, 1, 2].map(i => ({ pts: [[P * i - x - 7, 0], [P * i - x + 7, 0]], c: 'wood', w: 5 })), back: true });
+  }, { loop: true }),
+  'drop-push-up': Object.assign((b, t) => {   // 手撐在兩個矮箱子上 → 手離開箱子落到地上、手肘彎著接住 → 用力推起來、手回到箱子上
+    return dropPush(b, t, 0, 24, 2, true);
+  }, { loop: true }),
+  'incline-depth-push-up': Object.assign((b, t) => dropPush(b, t, 32, 2, 17, false), { loop: true }),   // 腳在箱子上、手撐地：放低後把身體推離地面，手落到兩旁的踏板上，再推回來
+  'sledgehammer': Object.assign((b, t) => {   // 前後腳站在輪胎前面：把大錘舉過頭 → 用力往下砸在輪胎上，再拉回來
+    const q = keys(t, [[0, { c: 0, h: 92, e: 8, s: 7, x: 0 }], [.3, { c: -8, h: 26, e: -38, s: 42, x: 0 }], [.42, { c: -8, h: 26, e: -38, s: 42, x: 0 }], [.56, { c: 20, h: 70, e: 34, s: 20, x: 0 }], [.69, { c: 52, h: 158, e: 97, s: 7, x: 0 }], [.76, { c: 52, h: 158, e: 96, s: 7, x: 0 }], [.86, { c: 34, h: 128, e: 80, s: 7, x: 0 }], [1, { c: 0, h: 92, e: 8, s: 7, x: 0 }]]), L = b.thigh + b.shank, hip = [-4 - q.c * .16, L * .95 - q.c * .32], shoulder = go(hip, b.trunk, q.c), R = b.upper + b.fore, hand = go(shoulder, R * .8, q.h), n = q.e, hand2 = go(hand, q.s, n), head = go(hand, 74, n), f2 = joint(shoulder, hand2, b.upper, b.fore, -1);
+    return { hip, shoulder, ankle: [18, 0], knee: kneeOf(b, [18, 0], hip), foot: [18 + b.foot * .7, 0], ankle2: [-20, 0], knee2: knee2Of(b, hip, [-20, 0]), toe2: [-20 + b.foot * .7, 0], hand, elbow: joint(shoulder, hand, b.upper, b.fore, -1), hand2, elbow2: f2, limbs: [{ pts: [go(hand, 6, n + 180), head], w: 3.4 }], bars: [[go(head, 9, n + 90), go(head, 9, n - 90), 9], [[92, 12], [158, 12], 24]], box: [[-40, 0], [170, 0], [-30, 210]] };
+  }, { loop: true }),
+  'battling-ropes': Object.assign((b, t) => {   // 膝蓋微彎、兩手各抓一條粗繩，左右輪流快速往上甩到肩膀高，繩子像波浪
+    const j = squatTo(b, .42, 24, 104, 24), w = 2 * Math.PI * (3 * t + .04), s = j.shoulder, R = b.upper + b.fore, at = p => { const k = .5 + .5 * Math.sin(w + p); return go(s, R * mix(.8, .9, k), mix(158, 96, k)); }, hand = at(0), hand2 = at(Math.PI), rope = (h, p) => Array.from({ length: 64 }, (_, i) => { const u = i / 63; return [mix(h[0], 250, u), mix(h[1], 3, Math.min(1, u * 1.5) ** .6) * (1 - u) + 3 * u + 15 * Math.sin(w + p - u * 20) * Math.min(1, u * 5) * (1 - u) + 6 * Math.min(1, u * 5) * (1 - u)]; }).map(q => [q[0], Math.max(2.5, q[1])]);
+    return { ...j, hand, elbow: lowOf(b, s, hand), hand2, elbow2: lowOf(b, s, hand2), limbs: [{ pts: rope(hand2, Math.PI), w: 4 }, { pts: rope(hand, 0), w: 4 }], box: [[250, 0]] };
   }, { loop: true }),
 };
 export const LIB_LOOSE = ['kb-clean-jerk', 'rear-delt-row', 'flat-prone-row', 'bradford-press', 'board-press', 'pin-press', 'block-squat-snatch', 'hang-snatch-low', 'split-snatch', 'groin-back-stretch', 'push-press-behind', 'snatch-balance', 'squat-snatch', 'block-snatch', 'scapular-pull-up', 'lying-rear-delt-raise', 'head-on-bench-rear-raise', 'tate-press', 'flat-fly', 'around-the-worlds', 'pulldown-behind-neck', 'cable-row-to-neck', 'cable-fly-flat', 'cable-fly-incline', 'neck-press', 'yoke-walk', 'sled-push', 'backward-drag', 'rickshaw-carry', 'russian-twist', 'flutter-kicks', 'heel-touch', 'cross-crunch', 'bench-hyperextension', 'roll-upper-back', 'roll-lower-back', 'roll-glute', 'hack-squat', 'ab-crunch-machine', 'cat-stretch', 'standing-rope-crunch', 'seated-cable-crunch', 'ball-crunch', 'ball-legs-crunch', 'snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
