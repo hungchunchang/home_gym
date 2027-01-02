@@ -196,7 +196,7 @@ const PAIR = [['knee', 'knee2'], ['ankle', 'ankle2'], ['foot', 'toe2'], ['elbow'
 export function flip(p) { const q = { ...p }; for (const [a, b] of PAIR) if (p[b]) { q[a] = p[b]; q[b] = p[a] || [p.ankle[0] + 18, p.ankle[1]]; } return q; }
 /* 一輪幾秒（沒寫的 3.4 秒；輪流的是左右各一次） */
 const SEC = { 'farmer-walk': 1.3, 'tandem-walk': 2, march: 3, 'jumping-jack': 1.6, 'mountain-climber': 2.4, burpee: 5.5, 'pallof-rotation': 6, 'kettlebell-swing': 2.2, 'bird-dog': 7, 'dead-bug': 7 };
-export const secOf = id => SEC[id] || 3.4;
+export const secOf = id => SEC[id] || MOTION[id]?.sec || 3.4;
 /* 一輪：n 格的姿勢。來回的動作兩頭各停一下；輪流的左右各做一次；撐著不動的只有一格 */
 export function frames(id, b, n = 40) {
   const f = MOTION[id];
