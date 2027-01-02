@@ -254,5 +254,13 @@
  "donkey-calf-raise": ["Donkey_Calf_Raises"],
  "reverse-calf-raise:B": ["Smith_Machine_Reverse_Calf_Raises"],
  "lever-deadlift": ["Leverage_Deadlift"],
- "lever-shrug": ["Leverage_Shrug"]
+ "lever-shrug": ["Leverage_Shrug"],
+ "seated-wrist-curl:p": ["Seated_Palm-Up_Barbell_Wrist_Curl", "Seated_Palms-Down_Barbell_Wrist_Curl"],
+ "seated-wrist-curl:d": ["Seated_Dumbbell_Palms-Up_Wrist_Curl", "Seated_Dumbbell_Palms-Down_Wrist_Curl", "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl", "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl"],
+ "seated-wrist-curl:cl": ["Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl", "Cable_Wrist_Curl"],
+ "bench-wrist-curl:p": ["Palms-Down_Wrist_Curl_Over_A_Bench", "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench"],
+ "bench-wrist-curl:d": ["Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench", "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench"],
+ "behind-back-wrist-curl:p": ["Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl"],
+ "wrist-roller": ["Wrist_Roller"],
+ "plate-hold:p": ["Standing_Olympic_Plate_Hand_Squeeze", "Plate_Pinch"]
 }

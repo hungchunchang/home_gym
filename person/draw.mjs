@@ -195,7 +195,7 @@ export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   //
   const own = HOLDS.includes(hold) ? hold : '', cable = own[0] === 'c' ? pulleyOf(p, b, own) : null;
   if (own && p.plate) p = { ...p, plate: null };
   if (own === 'B') { const u = unit(sub(p.shoulder, p.hip)), bar = at(p.shoulder, u, -1.5, [u[1], -u[0]], -6.3), { elbow, hand, elbow2, hand2, ...rest } = p; p = { ...rest, bar }; }   // 手回去扶著槓（side() 的 withArms）   // 地上的大槓片換成手裡拿的
-  const r = side(p, b, who, { m, wear: TANK }), k = goblet ? 'g' : own === 'B' ? 'p' : own ? (cable ? 'c' : own) : HOLD[id], hand = r.p.hand, grip = own === 'B' ? p.bar : own ? hand || p.bar : p.bar;
+  const r = side(p, b, who, { m, wear: TANK }), k = goblet ? 'g' : own === 'B' ? 'p' : own ? (cable ? 'c' : own) : HOLD[id], hand = own && p.grip ? p.grip : r.p.hand, palm = own && p.grip && len(sub(p.grip, r.p.hand)) < 10 ? ln(r.p.hand, p.grip, 5.2, WHO[who].skin) : '', grip = own === 'B' ? p.bar : own ? hand || p.bar : p.bar;
   let back = '';
   if (id === 'leg-press') { const S = p.shoulder, H = p.hip, l = len(sub(S, H)), d = unit(sub(S, H)), n0 = [d[1], -d[0]], n = n0[1] < 0 ? n0 : [-n0[0], -n0[1]]; back = ln(at(H, d, 0, n, 13), at(S, d, l * .5, n, 13), 8, WOOD); }
   const low = !!grip && grip[1] < p.shoulder[1] - 4, band = own === 'cf' && grip ? ln(grip, cable, 2.6, '#2f62cf') : '';   // 彈力帶：手在肩膀以下畫在身體前面，舉過頭畫在人後面（不擋臉）
@@ -206,7 +206,7 @@ export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   //
   if (own === 'cb' && grip) back += ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324');   // 後面的滑輪：繩子畫在人後面
   if (p.both && p.hand2 && (k === 'd' || k === 'k')) back += k === 'd' ? dumb(p.hand2) : kettle(p.hand2, p.hand2[1] > p.shoulder[1] - 6 ? 100 : 0);   // 另一隻手也拿著
   const turned = k === 'k' && own && hand[1] > p.shoulder[1] - 6;   // 舉起來的壺鈴畫在手的前面，才看得到把手
-  return { s: back + things(p) + r.far + r.near + r.neck + r.torso + r.head + (k && !turned ? held + r.arm : r.arm + held), box: boxOf(q), j: r.p };
+  return { s: back + things(p) + r.far + r.near + r.neck + r.torso + r.head + (k && !turned ? held + r.arm + palm : r.arm + palm + held), box: boxOf(q), j: r.p };
 }
 /* 坐在矮凳上休息，手肘放膝蓋 */
 export function sitting(b, who = 'f', m = null) {
