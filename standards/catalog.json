@@ -387,5 +387,22 @@
  "ghr-machine": ["Glute_Ham_Raise"],
  "board-press:p": ["Board_Press"],
  "pin-press:p": ["Pin_Presses"],
- "jm-press:p": ["JM_Press"]
+ "jm-press:p": ["JM_Press"],
+ "rear-delt-row:p": ["Barbell_Rear_Delt_Row"],
+ "flat-prone-row:p": ["Lying_Cambered_Barbell_Row"],
+ "bench-row:p": ["Straight_Bar_Bench_Mid_Rows"],
+ "prone-bench-curl:p": ["Lying_High_Bench_Barbell_Curl"],
+ "elevated-back-lunge:B": ["Elevated_Back_Lunge"],
+ "bench-rollout:p": ["Barbell_Rollout_from_Bench"],
+ "plank-rollout:p": ["Barbell_Ab_Rollout"],
+ "press-sit-up:p": ["Press_Sit-Up"],
+ "sissy-squat:P": ["Weighted_Sissy_Squat"],
+ "bradford-press:p": ["Standing_Bradford_Press"],
+ "anti-gravity-press:p": ["Anti-Gravity_Press"],
+ "seated-band-leg-curl": ["Seated_Band_Hamstring_Curl"],
+ "band-hip-extension": ["Hip_Extension_with_Bands"],
+ "band-hip-flexion": ["Hip_Flexion_with_Band"],
+ "band-skull-crusher": ["Band_Skull_Crusher"],
+ "stepper": ["Stairmaster"],
+ "elliptical": ["Elliptical_Trainer"]
 }

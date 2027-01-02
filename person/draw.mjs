@@ -139,6 +139,7 @@ function things(p) {
     } else s += rect(q[0], q[1], q[2] - q[0], q[3] - q[1], 2.5, WOOD);
   }
   if (p.bench) s += rect(p.bench[0], -3.4, p.bench[1] - p.bench[0], p.bench[2] + 3.4, 2.5, WOOD);
+  for (const [a, b] of p.bands || []) s += ln(a, b, 2.6, '#2f62cf');   // 彈力帶（藍色）
   for (const [a, b] of p.ropes || []) { s += ln(a, b, 1.6, INK); const o = Math.max(Math.abs(a[0]), a[1]) > Math.max(Math.abs(b[0]), b[1]) ? a : b; if (o[1] > 60) s += circ(o, 5, '#7a4324'); }
   if (!p.free) for (const l of p.limbs || []) for (let i = 1; i < l.pts.length; i++) s += ln(l.pts[i - 1], l.pts[i], Math.max(l.w, 4), WOOD);
   for (const [a, b, w = 5] of p.bars || []) s += ln(a, b, w, INK);   // 單槓、柱子
@@ -201,7 +202,7 @@ export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   //
   const low = !!grip && grip[1] < p.shoulder[1] - 4, band = own === 'cf' && grip ? ln(grip, cable, 2.6, '#2f62cf') : '';   // 彈力帶：手在肩膀以下畫在身體前面，舉過頭畫在人後面（不擋臉）
   const held = k === 'g' ? dumbUp([p.hand[0] + 2, p.hand[1] + 1], .82) : !grip || k === 'n' ? '' : own === 'cf' ? (low ? band : '') + circ(grip, 3.4, INK) : own === 'cb' ? circ(grip, 3.4, INK) : k === 'c' ? ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324') + circ(grip, 3.4, INK) : k === 'h' ? circ(grip, 4.2, INK) : k === 'b' ? circ(grip, 9.5, '#2f62cf') : k === 'p' ? plate(grip, own === 'p' ? 10.5 : 13) : k === 'P' ? plate(grip, 20) : k === 'k' ? kettle(hand, own && hand[1] > p.shoulder[1] - 6 ? 100 : 0) : k === 'd' ? dumb(hand) : circ(grip, 4.2, INK);
   const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]], cable, (k === 'd' || k === 'k') && hand && [hand[0] + 6, hand[1] - 24], k === 'd' && hand && [hand[0] - 8, hand[1] + 6], ...(p.box || []), k === 'k' && own && hand && [hand[0] + 14, hand[1] + 8], ...((k === 'p' || k === 'P') && own && grip ? [[grip[0] + (k === 'P' ? 12 : 5), grip[1] + (k === 'P' ? 17 : 10)], [grip[0] - (k === 'P' ? 12 : 5), grip[1] - (k === 'P' ? 17 : 10)]] : []),
-    ...(p.boxes || []).flatMap(x => [[x[0], x[1]], [x[2], x[3]]]), p.bench && [p.bench[0], 0], ...(p.ropes || []).flat(), ...(p.limbs || []).flatMap(l => l.pts), ...(p.bars || []).flatMap(x => [x[0], x[1]]), ...(p.mat ? [[p.mat[0], p.mat[1]], [p.mat[2], p.mat[3]]] : []), ...(p.balls || []).flatMap(x => [[x[0] - x[2], x[1] - x[2]], [x[0] + x[2], x[1] + x[2]]])];
+    ...(p.boxes || []).flatMap(x => [[x[0], x[1]], [x[2], x[3]]]), p.bench && [p.bench[0], 0], ...(p.ropes || []).flat(), ...(p.bands || []).flat(), ...(p.limbs || []).flatMap(l => l.pts), ...(p.bars || []).flatMap(x => [x[0], x[1]]), ...(p.mat ? [[p.mat[0], p.mat[1]], [p.mat[2], p.mat[3]]] : []), ...(p.balls || []).flatMap(x => [[x[0] - x[2], x[1] - x[2]], [x[0] + x[2], x[1] + x[2]]])];
   if (band && !low) back += band;
   if (own === 'cb' && grip) back += ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324');   // 後面的滑輪：繩子畫在人後面
   if (p.both && p.hand2 && (k === 'd' || k === 'k')) back += k === 'd' ? dumb(p.hand2) : kettle(p.hand2, p.hand2[1] > p.shoulder[1] - 6 ? 100 : 0);   // 另一隻手也拿著
