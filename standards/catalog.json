@@ -270,5 +270,12 @@
  "roll-lower-back": ["Lower_Back-SMR"],
  "roll-glute": ["Piriformis-SMR"],
  "foot-roll": ["Foot-SMR"],
- "shin-roll:h": ["Anterior_Tibialis-SMR"]
+ "shin-roll:h": ["Anterior_Tibialis-SMR"],
+ "decline-reverse-crunch": ["Decline_Reverse_Crunch"],
+ "bottoms-up": ["Bottoms_Up"],
+ "heel-touch": ["Alternate_Heel_Touchers"],
+ "cross-crunch": ["Cross-Body_Crunch"],
+ "russian-twist": ["Russian_Twist"],
+ "bench-hyperextension": ["Hyperextensions_With_No_Hyperextension_Bench"],
+ "flutter-kicks": ["Flutter_Kicks"]
 }
