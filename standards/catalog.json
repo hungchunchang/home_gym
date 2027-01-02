@@ -227,5 +227,14 @@
  "tuck-crunch": ["Tuck_Crunch"],
  "air-bike": ["Air_Bike"],
  "seated-good-morning:B": ["Seated_Good_Mornings"],
- "kneeling-squat:B": ["Kneeling_Squat"]
+ "kneeling-squat:B": ["Kneeling_Squat"],
+ "cat-stretch": ["Cat_Stretch"],
+ "standing-rope-crunch:ch": ["Standing_Rope_Crunch"],
+ "seated-cable-crunch:ch": ["Cable_Seated_Crunch"],
+ "ball-crunch": ["Exercise_Ball_Crunch"],
+ "ball-leg-curl": ["Ball_Leg_Curl"],
+ "ball-pull-in": ["Exercise_Ball_Pull-In"],
+ "ball-push-up": ["Push-Ups_With_Feet_On_An_Exercise_Ball"],
+ "ball-hip-bridge": ["Physioball_Hip_Bridge"],
+ "ball-legs-crunch": ["Crunch_-_Legs_On_Exercise_Ball"]
 }
