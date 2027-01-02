@@ -2574,6 +2574,9 @@ body.in-game { overflow: hidden; }
 .gm-ib { display: flex; gap: .6rem; justify-content: flex-end; }
 .gm-ib button { width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .gm-ib button:hover { background: rgba(255,255,255,.3); }
+/* 還沒開始（站進框裡、相機打不開）的時候左上角的「返回」：這時候上面那一排（分數、結束）還沒出來，手機上從主畫面打開又沒有瀏覽器的上一頁 */
+.gm-back { position: absolute; left: 1.2rem; top: 1rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #1d1d1d; display: grid; place-items: center; cursor: pointer; }   /* 白底：黑邊和鏡頭畫面上都看得到 */
+.gm-back:hover { background: #fff; }
 .gm-ib button.gm-beatb.on { background: #7CFFB2; color: #10301f; }
 .gm-cue { position: absolute; left: 50%; top: max(6rem, 12%); transform: translateX(-50%); font-size: clamp(2.4rem, 8vw, 4.5rem); text-shadow: 0 4px 20px rgba(0,0,0,.7); white-space: nowrap; }
 .gm-big { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: clamp(7rem, 24vw, 14rem); line-height: 1; text-shadow: 0 6px 30px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
@@ -2605,12 +2608,13 @@ body.in-game { overflow: hidden; }
 .gm-ok { display: flex; gap: .4rem; align-items: center; color: var(--good); font-weight: 700; }
 .gm-two { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .gm-two .btn { min-width: 0; }
-@media (max-width: 700px) { .gm-hud { padding: .7rem .8rem; gap: .5rem; } .gm-ib button { width: 2.8rem; height: 2.8rem; } }
+@media (max-width: 700px) { .gm-hud { padding: .7rem .8rem; gap: .5rem; } .gm-ib button, .gm-back { width: 2.8rem; height: 2.8rem; } .gm-back { left: .8rem; top: .7rem; } .gm[data-game] .gm-chip { max-width: calc(100% - 8rem); } }
 /* 手機橫放：高度不夠用，「開始｜換鏡頭」排到右邊、提示放左上角，不要蓋到人（placeFrame 的 side 用同一個條件） */
 @media (max-height: 520px) and (orientation: landscape) {
   .gm[data-game] .gm-foot { left: auto; right: 0; top: 0; width: 10rem; margin: 0; padding: .8rem; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .gm-back { left: .8rem; top: .8rem; }
   .gm[data-game] .gm-foot .big-btn { font-size: 1.1rem; min-height: 3.6rem; gap: .45rem; padding-inline: .4rem; }
-  .gm[data-game] .gm-chip { left: .8rem; top: .8rem; transform: none; max-width: 9.4rem; white-space: normal; text-align: center; border-radius: 1.2rem; }
+  .gm[data-game] .gm-chip { left: .8rem; top: 4.7rem; transform: none; max-width: 9.4rem; white-space: normal; text-align: center; border-radius: 1.2rem; }   /* 左上角是「返回」，提示放它下面 */
 }
 @media (max-width: 380px) { .gm-two { grid-template-columns: 1fr; } }
 .gm-two.one { grid-template-columns: 1fr; }
@@ -17859,6 +17863,7 @@ function viewGamePlay(root, id, kind) {
     chipEl.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
     if (G.state === 'ready' && G.seen && pose) chipEl.textContent = $t('看到了');
     foot.hidden = G.state !== 'ready' || camErr || motErr;
+    backEl.hidden = playing || G.state === 'end';   // 玩的時候右上角有「結束」，結束的卡片上有自己的按鈕
     frame.hidden = G.state !== 'ready' || camErr || nocam;
     frame.classList.toggle('ok', G.state === 'ready' && G.seen && !poseErr);
     q('.gm-start').disabled = !pose && !nocam;
@@ -17876,6 +17881,7 @@ function viewGamePlay(root, id, kind) {
   const errEl = h('div', { class: 'gm-res gm-err' }, h('div', { class: 'gm-card' }, h('h2', null, $t('相機沒有打開')),
     h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (motErr) { motErr = false; paint(); } else if (poseErr && !camErr) getPose(); else open(); } }, $t('再試一次')),
       feed ? B('btn-line', $t('自己數'), () => { feedCtx.mode = 'self'; refresh(); }) : h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
+  const backEl = h('button', { type: 'button', class: 'gm-back', 'aria-label': $t('返回'), title: $t('返回'), onclick: stop }, icon('chevL', 22, 2.6));
   const tapEl = h('button', { class: 'big-btn gm-tap', type: 'button', hidden: true, onclick: () => { if (G.state === 'play') cs[kind].reps++; } }, $t('做了一下'));
   const getPose = () => { poseErr = false; paint(); loadPose().then(p => { if (!dead) { pose = p; paint(); } }).catch(e => { console.error(e); poseErr = true; paint(); }); };
   const endEl = h('div', { class: 'gm-res gm-end' });
@@ -17914,7 +17920,7 @@ function viewGamePlay(root, id, kind) {
       h('div', { class: 'gm-two' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: reset }, $t('再玩一次')), h('a', { class: 'btn btn-line', href: '#/game' }, $t('換一個遊戲')))));
   }
   const jogEl = h('div', { class: 'gm-jog' }, h('span', { class: 'gm-beat', 'aria-hidden': 'true' }), h('b'), h('span', { class: 'u' }));
-  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, tapEl, foot, endEl, errEl);
+  ov.append(frame, hudEl, chipEl, ring, bigEl, comboEl, cueEl, jogEl, tapEl, foot, endEl, errEl, backEl);
   function paint() { lastHud = ''; hud(now()); }
   reset();
   if (!nocam) { open(); getPose(); }

@@ -193,6 +193,39 @@ const IPHONE = `Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozi
   await pj.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   r = await pj.ev(async () => { await __t.sleep(200); const acts = window.__acts; window.AudioContext = window.__real; beatCtx = null; location.hash = '#/game'; await __t.sleep(200); return acts; });
   check('A7 超慢跑 opened from its address: touching the screen with a finger opens the sound at the moment the browser accepts as a tap', r.length >= 2 && r[0] === true && r[1] === true, r);
+  // ---------- 3. 還沒開始的時候左上角有「戻る」（返回）：手機從主畫面打開沒有瀏覽器的上一頁 ----------
+  r = await pj.ev(async () => {
+    const q = x => document.querySelector(x), vis = e => !!e && !e.hidden && e.getClientRects().length > 0, box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], top = e => { const b = e.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); };
+    window.__gameAutoMs = 1e9; window.__pose = null;
+    location.hash = '#/game/balloon'; await __t.until(() => window.__game && q('.gm video').videoWidth && !q('.gm-start').disabled, 8000); await __t.sleep(200);
+    const bk = q('.gm-back'), a = { ready: vis(bk), label: bk.getAttribute('aria-label'), box: box(bk), chip: box(q('.gm-chip')), frame: box(q('.gm-frame')), onTop: bk.contains(top(bk)), inW: innerWidth };
+    a.clear = !hit(a.box, a.chip) && !hit(a.box, a.frame);
+    q('.gm-start').click(); await __t.until(() => __game.state === 'play', 6000); a.play = [vis(bk), vis(q('.gm-x'))];
+    q('.gm-x').click(); await __t.until(() => __game.state === 'end', 3000); await __t.sleep(100); a.end = vis(bk);
+    [...document.querySelectorAll('.gm-end button')][0].click(); await __t.sleep(200); a.again = [__game.state, vis(bk)];
+    bk.click(); await __t.until(() => !q('.gm') && location.hash === '#/game', 3000).catch(() => {}); a.back = [!q('.gm'), location.hash];
+    /* 相機打不開的卡片上面也按得到 */
+    const md = navigator.mediaDevices, gum = md.getUserMedia; md.getUserMedia = () => Promise.reject(new Error('NotAllowedError'));
+    location.hash = '#/game/bar'; await __t.until(() => vis(q('.gm-err')), 5000); await __t.sleep(100);
+    const b2 = q('.gm-back'); a.err = [vis(b2), b2.contains(top(b2)), !hit(box(b2), box(q('.gm-err .gm-card')))];
+    md.getUserMedia = gum; b2.click(); await __t.until(() => !q('.gm') && location.hash === '#/game', 3000).catch(() => {}); a.errBack = [!q('.gm'), location.hash];
+    return a;
+  });
+  check('K1 phone (Japanese) before the start: a round 戻る button is at the top left, inside the screen, not touching the hint or the frame, and nothing covers it',
+    r.ready && r.label === '戻る' && r.onTop && r.clear && r.box[0] >= 0 && r.box[1] >= 0 && r.box[2] <= r.inW / 2, r);
+  check('K2 it is hidden while playing (the 終了 button is there instead) and on the result card; after もう一度 it is back, and pressing it closes the game and returns to the games page',
+    r.play[0] === false && r.play[1] === true && r.end === false && r.again[0] === 'ready' && r.again[1] === true && r.back[0] && r.back[1] === '#/game', r);
+  check('K3 when the camera does not open the button is still there above the card, not on it, and goes back to the games page', r.err.every(Boolean) && r.errBack[0] && r.errBack[1] === '#/game', r);
+  await pj.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: false });
+  r = await pj.ev(async () => {
+    const q = x => document.querySelector(x), box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    location.hash = '#/game/balloon'; await __t.until(() => window.__game && q('.gm video').videoWidth && !q('.gm-start').disabled, 8000); await __t.sleep(700);
+    const a = { bk: box(q('.gm-back')), chip: box(q('.gm-chip')), frame: box(q('.gm-frame')), foot: box(q('.gm-foot')) };
+    a.clear = !hit(a.bk, a.chip) && !hit(a.bk, a.frame) && !hit(a.bk, a.foot) && !hit(a.chip, a.frame);
+    location.hash = '#/game'; await __t.sleep(200); return a;
+  });
+  check('K4 phone on its side: the button is at the top left with the hint below it; neither touches the frame or the buttons at the right', r.clear && r.chip[1] >= r.bk[3], r);
   check('E2 no page errors (phone)', !pj.errs.length, pj.errs);
   await pj.close();
 
