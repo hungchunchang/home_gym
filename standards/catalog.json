@@ -339,5 +339,20 @@
  "suspended-push-up": ["Suspended_Push-Up"],
  "suspended-pull-in": ["Suspended_Reverse_Crunch"],
  "suspended-fallout": ["Suspended_Fallout"],
- "svend-press:p": ["Svend_Press"]
+ "svend-press:p": ["Svend_Press"],
+ "hurdle-hop": ["Front_Cone_Hops_or_hurdle_hops", "Hurdle_Hops"],
+ "depth-jump": ["Linear_Depth_Jump"],
+ "single-leg-push-off": ["Single_Leg_Push-off"],
+ "plyo-push-up": ["Plyo_Push-up"],
+ "lateral-hop": ["Lateral_Cone_Hops", "Side_Hop-Sprint"],
+ "squat-clean:P": ["Clean"],
+ "squat-snatch:P": ["Snatch"],
+ "clean-and-jerk:P": ["Clean_and_Jerk"],
+ "block-clean:P": ["Power_Clean_from_Blocks"],
+ "block-snatch:P": ["Power_Snatch_from_Blocks"],
+ "push-press-behind:p": ["Push_Press_-_Behind_the_Neck"],
+ "frankenstein-squat:p": ["Frankenstein_Squat"],
+ "snatch-balance:p": ["Snatch_Balance", "Heaving_Snatch_Balance"],
+ "squat-jerk:p": ["Squat_Jerk"],
+ "deficit-rdl:P": ["Romanian_Deadlift_from_Deficit"]
 }
