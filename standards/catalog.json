@@ -145,7 +145,7 @@
  "triceps-stretch": ["Triceps_Stretch"],
  "leg-up-hamstring": ["Leg-Up_Hamstring_Stretch"],
  "ninety-hamstring": ["90_90_Hamstring"],
- "seated-hamstring-stretch": ["Seated_Floor_Hamstring_Stretch"],
+ "seated-hamstring-stretch": ["Seated_Floor_Hamstring_Stretch", "The_Straddle"],
  "front-leg-swing": ["Front_Leg_Raises"],
  "rear-leg-raise": ["Rear_Leg_Raises"],
  "elevated-quad-stretch": ["Standing_Elevated_Quad_Stretch"],
@@ -354,5 +354,18 @@
  "frankenstein-squat:p": ["Frankenstein_Squat"],
  "snatch-balance:p": ["Snatch_Balance", "Heaving_Snatch_Balance"],
  "squat-jerk:p": ["Squat_Jerk"],
- "deficit-rdl:P": ["Romanian_Deadlift_from_Deficit"]
+ "deficit-rdl:P": ["Romanian_Deadlift_from_Deficit"],
+ "chin-to-chest": ["Chin_To_Chest_Stretch"],
+ "groin-back-stretch": ["Groin_and_Back_Stretch"],
+ "kneeling-forearm-stretch": ["Kneeling_Forearm_Stretch"],
+ "looking-at-ceiling": ["Looking_At_Ceiling"],
+ "seated-calf-stretch": ["Seated_Calf_Stretch"],
+ "seated-belt-hamstring": ["Seated_Hamstring_and_Calf_Stretch"],
+ "standing-belt-calf-stretch": ["Standing_Hamstring_and_Calf_Stretch"],
+ "standing-gastroc-stretch": ["Standing_Gastrocnemius_Calf_Stretch"],
+ "upper-back-leg-grab": ["Upper_Back-Leg_Grab"],
+ "chair-upper-body-stretch": ["Chair_Upper_Body_Stretch"],
+ "belt-hamstring-stretch": ["Hamstring_Stretch"],
+ "groiners": ["Groiners"],
+ "shrug:n": ["Shoulder_Raise"]
 }
