@@ -52,13 +52,13 @@ function head(c, u, fr, who, w, R = 10.2) {
   s += `<path d="M${q(-5, 5.2)}Q${q(-6, 6.6)} ${q(-5.2, 7.8)}" stroke="#8a4a34" stroke-width="${r(.9)}" fill="none" stroke-linecap="round"></path>`;
   return s + band();
 }
-function headFront(c, who, w, R = 10.2, flip = 1) {
+function headFront(c, who, w, R = 10.2, flip = 1, face = 0) {   // face：臉轉向旁邊（-1 左、1 右）
   const q = (a, b) => `${f(c[0] + b * R / 10)} ${f(c[1] + a * flip * R / 10)}`; let s = '';
   if (bunOf(who, w)) s += circ([c[0], c[1] + 11.5 * flip * R / 10], R * .46, w.hair) + path(`M${q(4, -10.4)}C${q(14, -9)} ${q(14, 9)} ${q(4, 10.4)}L${q(-3, 9.6)}L${q(-3, -9.6)}Z`, w.hair);
   s += circ([c[0] - R * .92, c[1] - 1 * flip], R * .18, w.skin2) + circ([c[0] + R * .92, c[1] - 1 * flip], R * .18, w.skin2);
   s += path(`M${q(8, 0)}C${q(8, 12)} ${q(-10.6, 10)} ${q(-10.6, 0)}C${q(-10.6, -10)} ${q(8, -12)} ${q(8, 0)}Z`, w.skin);
   s += bunOf(who, w) ? path(`M${q(1, -9.2)}C${q(12, -11)} ${q(13, 11)} ${q(1, 9.2)}C${q(5, 6)} ${q(6, 0)} ${q(7, -3)}C${q(5, -6)} ${q(4, -8)} ${q(1, -9.2)}Z`, w.hair) : path(`M${q(1.6, -9.6)}C${q(14.6, -12)} ${q(14.6, 12)} ${q(1.6, 9.6)}C${q(4, 8)} ${q(5, 6)} ${q(5, 4)}C${q(6.4, 0)} ${q(5, -4)} ${q(5.4, -7)}C${q(4, -8)} ${q(3, -9)} ${q(1.6, -9.6)}Z`, w.hair);
-  s += circ([c[0] - R * .36, c[1] - .6 * flip], R * .1, '#2a1b16') + circ([c[0] + R * .36, c[1] - .6 * flip], R * .1, '#2a1b16') + `<path d="M${q(-5.4, -2)}Q${q(-7, 0)} ${q(-5.4, 2)}" stroke="#8a4a34" stroke-width="${f(R * .09)}" fill="none" stroke-linecap="round"></path>`;
+  s += circ([c[0] + R * (.42 * face - .36), c[1] - .6 * flip], R * .1, '#2a1b16') + circ([c[0] + R * (.42 * face + .36), c[1] - .6 * flip], R * .1, '#2a1b16') + `<path d="M${q(-5.4, 4 * face - 2)}Q${q(-7, 4 * face)} ${q(-5.4, 4 * face + 2)}" stroke="#8a4a34" stroke-width="${f(R * .09)}" fill="none" stroke-linecap="round"></path>`;
   return s + (w.band ? `<path d="M${q(3.6, -9.9)}Q${q(6.4, 0)} ${q(3.6, 9.9)}" fill="none" stroke="${w.band}" stroke-width="${f(R * .3)}"></path>` : '');
 }
 /* 側面的人。look：頭另外轉幾度（正的往臉的方向低頭） */
@@ -86,7 +86,7 @@ export function side(p, body, who = 'f', { halo = '', look = 0, tilt = null, m =
   if (p.elbow2) far += armOf(p.elbow2, p.hand2, 1); else if (p.elbow && !p.free) { const o = [2.2, 1.2]; far += `<g transform="translate(${o})">${armOf(p.elbow, p.hand, 1)}</g>`; }
   /* 上身：胸、背、腰。t 從臀往肩膀 */
   const L = len(sub(Sh, Hp)), q = !SP ? (a, b) => P(at(Hp, u, a, fr, b)) : (a, b) => { const t = a / L, c = Math.max(0, Math.min(1, t)), o = [0, 1].map(i => (1 - c) * (1 - c) * Hp[i] + 2 * c * (1 - c) * SP[i] + c * c * Sh[i]), g = unit([0, 1].map(i => 2 * (1 - c) * (SP[i] - Hp[i]) + 2 * c * (Sh[i] - SP[i]))); return P(at(o, g, (t - c) * L, [g[1], -g[0]], b)); }, W = (who === 'f' ? .92 : 1.08) * (1 + .2 * g.back), ch = (who === 'f' ? 10.6 : 10.8) * (1 + .26 * g.chest);
-  const torso = path(`M${q(-3, -8.4 * W)}C${q(L * .25, -8 * W)} ${q(L * .5, -9.4 * W)} ${q(L * .82, -8.6 * W)}C${q(L + 3.4, -7 * W)} ${q(L + 5.6, -2)} ${q(L + 4.6, 2)}C${q(L + 3.6, 5)} ${q(L * .9, ch * .8)} ${q(L * .74, ch * .92)}C${q(L * .56, ch)} ${q(L * .42, 7.2 * W)} ${q(L * .2, 7.4 * W)}C${q(L * .08, 7.8 * W)} ${q(-1, 8.4 * W)} ${q(-4, 7.6 * W)}Z`, w.shirt, ST);
+  const torso = path(`M${q(-3, -8.4 * W)}C${q(L * .25, -8 * W)} ${q(L * .5, -9.4 * W)} ${q(L * .82, -8.6 * W)}C${q(L + 3.4, -7 * W)} ${q(L + 5.6, -2)} ${q(L + 4.6, 2)}C${q(L + 3.6, 5)} ${q(L * .9, ch * .8)} ${q(L * .74, ch * .92)}C${q(L * .56, ch * (1 - .2 * (p.suck || 0)))} ${q(L * .42, 7.2 * W * (1 - .95 * (p.suck || 0)))} ${q(L * .2, 7.4 * W * (1 - .7 * (p.suck || 0)))}C${q(L * .08, 7.8 * W)} ${q(-1, 8.4 * W)} ${q(-4, 7.6 * W)}Z`, w.shirt, ST);
   const pr = Math.abs(u[1]) < .7 ? 7 : 0, a = (tilt ?? look) * Math.PI / 180, hu = unit([u[0] * Math.cos(a) + fr[0] * Math.sin(a), u[1] * Math.cos(a) + fr[1] * Math.sin(a)]), hf = [hu[1], -hu[0]];
   const lie = Math.max(0, fr[1]), nb = at(Sh, u, 1, fr, .4), hc = at(nb, hu, 16.5 - lie * 1.5 + hs[0], hf, 1.8 + lie * 3.4 + hs[1]), neck = path(limb(nb, at(nb, hu, 9, hf, .4 + hs[1] * .6), 8.4 * k, 7.6 * k), w.skin2);
   near = leg(Hp, K, A, toe);
@@ -94,15 +94,17 @@ export function side(p, body, who = 'f', { halo = '', look = 0, tilt = null, m =
   return { far, near, torso, neck, head: head(hc, hu, hf, who, w), arm, hc, p, all: far + near + neck + torso + head(hc, hu, hf, who, w) + arm };
 }
 /* 正面站著的人：給臀高、肩高、腳張開、手的關節 */
-export function front(b, who = 'f', { arms, legs, m = null, wear = null, over = false, back = false, hands = false, cut = 0, lean = null, nod = 0, duck = 0, dim = null } = {}) {   // lean：{ tilt 上半身往右側彎幾度, x 整個上半身往右移 }（手的關節要自己給彎完的位置）；nod 頭往右歪幾度；over：'head' 手臂畫在頭上面   // over：手在身體前面（夾胸、合掌），手臂畫在衣服上面   // 給了 arms：手不是放下來的，手掌畫成拳頭
+export function front(b, who = 'f', { arms, legs, m = null, wear = null, over = false, back = false, hands = false, cut = 0, lean = null, nod = 0, duck = 0, dim = null, up = [], face = 0 } = {}) {   // lean：{ tilt 上半身往右側彎幾度, x 整個上半身往右移 }（手的關節要自己給彎完的位置）；nod 頭往右歪幾度；over：'head' 手臂畫在頭上面   // over：手在身體前面（夾胸、合掌），手臂畫在衣服上面   // 給了 arms：手不是放下來的，手掌畫成拳頭
   const w = { ...WHO[who], ...LOOK, ...wear }, k = w.k, g = grow(m, who), kl = k * (1 + .3 * g.leg), ka = k * (1 + .5 * g.arm), hipY = b.shank + b.thigh, shY = hipY + b.trunk, s0 = b.shoulders / 2 * w.sh, s2 = s0 * (1 + .1 * g.back + .08 * g.chest); let s = '';
   const free = !!arms && !hands;   // hands：給了 arms 還是畫成放下來的手掌
   legs = legs || [-1, 1].map(d => [[d * (7 + 1.8 * g.leg), hipY], [d * (8 + 2.2 * g.leg), b.shank], [d * (8.6 + 1.6 * g.leg), 0]]);
   arms = arms || [-1, 1].map(d => [[d * (s2 - 1), shY - 2], [d * (s2 + 6 + 3 * g.arm + 2 * g.back), shY - 30], [d * (s2 + 8 + 4 * g.arm + 2 * g.back), shY - 57]]);
   const W = q => lean ? `<g transform="translate(${f(lean.x || 0)} 0) rotate(${f(-(lean.tilt || 0))} 0 ${f(hipY)})${lean.sx ? ` scale(${f(lean.sx)} 1)` : ''}">${q}</g>` : q, W0 = q => lean && lean.sx ? `<g transform="translate(${f(lean.x || 0)} 0) rotate(${f(-(lean.tilt || 0))} 0 ${f(hipY)})">${q}</g>` : W(q), sideOf = (v, i) => lean ? (i ? 1 : -1) : Math.sign(v);   // 上半身側彎
-  for (const [h, kn, an] of legs) { const d = sideOf(h[0], legs.findIndex(l => l[0] === h));
+  let topLegs = '';   // up：哪幾條腿畫在身體前面（躺著把膝蓋抬到肚子上）
+  for (const [h, kn, an] of legs) { const li = legs.findIndex(l => l[0] === h), d = sideOf(h[0], li), s0 = s;
     const io = (o, n) => d > 0 ? { a: o, b: n } : { a: n, b: o };
-    s += path(tube([{ c: [h[0], h[1] - 8], ...io(8 * kl, 8 * kl) }, { c: mid(h, kn, .45), ...io(8.3 * k + 3.4 * g.leg, 7.6 * k + 1.2 * g.leg) }, { c: mid(h, kn, .8), ...io(6.7 * k + 1.7 * g.leg, 6.6 * k + 1.9 * g.leg) }, { c: kn, ...io(5.5 * k + .5 * g.leg, 5.4 * k + .5 * g.leg) }, { c: mid(kn, an, .3), ...io(5.7 * k + 2.9 * g.leg, 5.3 * k + 2.2 * g.leg) }, { c: mid(kn, an, .65), ...io(4.5 * k + .8 * g.leg, 4.3 * k + .6 * g.leg) }, { c: [an[0], an[1] + 4], a: 3.5 * k, b: 3.5 * k }]), w.skin) + path(`M${f(an[0] - 6 + d)} ${f(an[1] - 2)}C${f(an[0] - 6.6 + d)} ${f(an[1] + 3)} ${f(an[0] - 4.8)} ${f(an[1] + 7)} ${f(an[0])} ${f(an[1] + 7)}C${f(an[0] + 4.8)} ${f(an[1] + 7)} ${f(an[0] + 6.6 + d)} ${f(an[1] + 3)} ${f(an[0] + 6 + d)} ${f(an[1] - 2)}Z`, w.shoe) + path(`M${f(an[0] - 6.3 + d)} ${f(an[1] - 1.8)}h12.6v-1.4q0 -1 -1 -1h-10.6q-1 0 -1 1z`, w.sole) + path(limb([h[0], h[1] - 7 * g.leg], mid(h, kn, .46), 17.6 * kl, 17 * k + 4.6 * g.leg), w.shorts); }
+    s += path(tube([{ c: up.includes(li) ? h : [h[0], h[1] - 8], ...io(8 * kl, 8 * kl) }, { c: mid(h, kn, .45), ...io(8.3 * k + 3.4 * g.leg, 7.6 * k + 1.2 * g.leg) }, { c: mid(h, kn, .8), ...io(6.7 * k + 1.7 * g.leg, 6.6 * k + 1.9 * g.leg) }, { c: kn, ...io(5.5 * k + .5 * g.leg, 5.4 * k + .5 * g.leg) }, { c: mid(kn, an, .3), ...io(5.7 * k + 2.9 * g.leg, 5.3 * k + 2.2 * g.leg) }, { c: mid(kn, an, .65), ...io(4.5 * k + .8 * g.leg, 4.3 * k + .6 * g.leg) }, { c: [an[0], an[1] + 4], a: 3.5 * k, b: 3.5 * k }]), w.skin) + path(`M${f(an[0] - 6 + d)} ${f(an[1] - 2)}C${f(an[0] - 6.6 + d)} ${f(an[1] + 3)} ${f(an[0] - 4.8)} ${f(an[1] + 7)} ${f(an[0])} ${f(an[1] + 7)}C${f(an[0] + 4.8)} ${f(an[1] + 7)} ${f(an[0] + 6.6 + d)} ${f(an[1] + 3)} ${f(an[0] + 6 + d)} ${f(an[1] - 2)}Z`, w.shoe) + path(`M${f(an[0] - 6.3 + d)} ${f(an[1] - 1.8)}h12.6v-1.4q0 -1 -1 -1h-10.6q-1 0 -1 1z`, w.sole) + path(limb([h[0], h[1] - 7 * g.leg], mid(h, kn, .46), 17.6 * kl, 17 * k + 4.6 * g.leg), w.shorts);   if (up.includes(li)) { topLegs += s.slice(s0.length); s = s0; }
+  }
   const ws = (who === 'f' ? .72 : .84) * s0 / s2, lat = .9 + .1 * g.back, ch = 1.6 * g.chest;
   let low = s; s = '';
   s += path(limb([0, shY - 1], [0, shY + 9], 9.4 * k * (1 + .16 * g.back), 8.2 * k), w.skin2);
@@ -121,10 +123,10 @@ export function front(b, who = 'f', { arms, legs, m = null, wear = null, over = 
   const neckline = w.tank ? `C${f(-nk + 3)} ${f(shY - 8)} ${f(-4)} ${f(shY - 9)} 0 ${f(shY - 9)}C4 ${f(shY - 9)} ${f(nk - 3)} ${f(shY - 8)} ${f(nk - 1)} ${f(top)}L${f(nk + 2)} ${f(top - .4)}C${f(nk + 2)} ${f(shY - 8)} ${f(pit - 1)} ${f(shY - 11)} ${f(s2 * lat + ch)} ${f(shY - 14)}` : `C${f(-6)} ${f(shY + 5)} ${f(-5)} ${f(shY + 1)} 0 ${f(shY + 1)}C5 ${f(shY + 1)} 6 ${f(shY + 5)} ${f(s2 - 3)} ${f(shY + 2.4)}C${f(s2)} ${f(shY - 5)} ${f(s2 * lat + ch)} ${f(shY - 9)} ${f(s2 * lat + ch)} ${f(shY - 14)}`;
   s += path(`M${f(w.tank ? -nk + 1 : -s2 + 3)} ${f(top)}${neckline}C${f(s2 * lat)} ${f(shY - 21)} ${f(s2 * ws + 1)} ${f(shY - 25)} ${f(s2 * ws)} ${f(shY - 31)}C${f(s2 * ws)} ${f(hipY + 8)} ${f(14.6 * k + 1.8 * g.leg)} ${f(hipY + 4)} ${f(15.2 * k + 2 * g.leg)} ${f(hipY - 3)}L${f(-15.2 * k - 2 * g.leg)} ${f(hipY - 3)}C${f(-14.6 * k - 1.8 * g.leg)} ${f(hipY + 4)} ${f(-s2 * ws)} ${f(hipY + 8)} ${f(-s2 * ws)} ${f(shY - 31)}C${f(-s2 * ws - 1)} ${f(shY - 25)} ${f(-s2 * lat)} ${f(shY - 21)} ${f(-s2 * lat - ch)} ${f(shY - 14)}${w.tank ? `C${f(-pit + 1)} ${f(shY - 11)} ${f(-nk - 2)} ${f(shY - 8)} ${f(-nk - 2)} ${f(top - .4)}Z` : `C${f(-s2 * lat - ch)} ${f(shY - 9)} ${f(-s2)} ${f(shY - 5)} ${f(-s2 + 3)} ${f(shY + 2.4)}Z`}`, w.shirt);
   s += line(`M${f(-s2 * .74)} ${f(shY - 17)}Q${f(-s2 * .4)} ${f(shY - 23.5)} -1.6 ${f(shY - 19)}M${f(s2 * .74)} ${f(shY - 17)}Q${f(s2 * .4)} ${f(shY - 23.5)} 1.6 ${f(shY - 19)}`, w.shirt2, who === 'f' ? 0 : (g.chest - .1) * 1.1, 1.5);
-  s = low + W(s);
+  s = low + W(s) + topLegs;
   const armsOver = over ? arms.map(armS).join('') : '', headS = q => W0((duck ? `<g transform="translate(0 ${f(-duck)})">` : '<g>') + (nod ? `<g transform="rotate(${f(-nod)} 0 ${f(shY + 5)})">${q}</g>` : q) + '</g>');   // duck：頭往下低幾公分（彎腰朝著我們）；lean.sx 上半身轉向旁邊、看起來變窄
   if (over && over !== 'head') s += armsOver;
-  return s + headS(headFront([0, shY + 17], who, w) + (back ? circ([0, shY + 17.6], 10.9, w.hair) + (bunOf(who, w) ? circ([0, shY + 29], 4.8, w.hair) : '') : '')) + (over === 'head' ? armsOver : '');   // back：趴著從上面看，看到的是後腦勺
+  return s + headS(headFront([0, shY + 17], who, w, 10.2, 1, face) + (back ? circ([0, shY + 17.6], 10.9, w.hair) + (bunOf(who, w) ? circ([0, shY + 29], 4.8, w.hair) : '') : '')) + (over === 'head' ? armsOver : '');   // back：趴著從上面看，看到的是後腦勺
 }
 
 /* ---------- 一個動作的樣子 ----------
@@ -149,15 +151,20 @@ function things(p) {
   for (const [a, b] of p.bands || []) s += ln(a, b, 2.6, '#2f62cf');   // 彈力帶（藍色）
   for (const [a, b] of p.ropes || []) { s += ln(a, b, 1.6, INK); const o = Math.max(Math.abs(a[0]), a[1]) > Math.max(Math.abs(b[0]), b[1]) ? a : b; if (o[1] > 60) s += circ(o, 5, '#7a4324'); }
   if (!p.free) for (const l of p.limbs || []) for (let i = 1; i < l.pts.length; i++) s += ln(l.pts[i - 1], l.pts[i], Math.max(l.w, 4), WOOD);
-  for (const [a, b, w = 5] of p.bars || []) s += ln(a, b, w, INK);   // 單槓、柱子
+  for (const [a, b, w = 5, c = INK] of p.bars || []) s += ln(a, b, w, c);   // 單槓、柱子
   for (const [x, y, r, c = '#c8553d'] of p.balls || []) s += circ([x, y], r, c) + `<path d="M${f(x - r * .8)} ${f(y + r * .25)}Q${f(x)} ${f(y + r * .62)} ${f(x + r * .8)} ${f(y + r * .25)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${f(Math.max(1.2, r * .09))}"></path>`;   // 藥球、抗力球
   return p.plate ? s + plate(p.plate, 22.5) : s;
 }
 const boxOf = (q, pad = 10) => { q = q.filter(Boolean); return [Math.min(...q.map(a => a[0])) - pad, Math.min(-4, ...q.map(a => a[1])), Math.max(...q.map(a => a[0])) + pad, Math.max(...q.map(a => a[1])) + 5]; };
 /* 正面的手腳變成關節的名字（右邊是主要的，左邊加 2）；mv：畫的時候整個人移到哪裡 */
+/* 一起做的夥伴：換一個人、換一套衣服。palSide 側面（p 是姿勢、flip 面朝左的鏡子軸）；palFront 正面或從上面看 */
+const PAL = { tank: 1, shirt: '#3f8079', shirt2: '#33675f', shorts: '#5b4a3f', shorts2: '#46382f' }, other = who => who === 'f' ? 'm' : 'f';
+const palSide = (q, b, who) => { const r = side(q.p, b, other(who), { wear: PAL }); return q.flip == null ? r.all : `<g transform="translate(${f(q.flip)} 0) scale(-1 1)">${r.all}</g>`; };
+const palBox = (q, x = v => q.flip == null ? v : q.flip - v) => q ? [q.p.ankle, q.p.knee, q.p.hip, q.p.hand, q.p.elbow, [q.p.ankle[0] + 26, 0], [q.p.ankle[0] - 16, 0], [q.p.shoulder[0] - 14, q.p.shoulder[1]], [q.p.shoulder[0] + 24, q.p.shoulder[1] + 32]].filter(Boolean).map(a => [x(a[0]), a[1]]) : [];
+const palFront = (q, b, who) => `<g transform="translate(${f(q.at[0])} ${f(q.at[1])}) rotate(${f(q.rot || 0)})">${front({ ...b, trunk: q.bt || b.trunk }, other(who), { wear: PAL, arms: q.arms, legs: q.legs, over: true, back: !!q.back })}</g>`;
 const jointsOf = (arms, legs, mv) => { const o = {}; arms.forEach((a, i) => { const x = i ? '' : '2'; [o['shoulder' + x], o['elbow' + x], o['hand' + x]] = a.map(mv); }); legs.forEach((a, i) => { const x = i ? '' : '2'; [o['hip' + x], o['knee' + x], o['ankle' + x]] = a.map(mv); }); return o; };
 function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾個動作：用正面的人，換手和腳
-  if (p.bt) b = { ...b, trunk: p.bt };   // bt：往我們這邊彎腰，上身看起來變短
+  const b0 = b; if (p.bt) b = { ...b, trunk: p.bt };   // bt：往我們這邊彎腰，上身看起來變短
   const shY = b.shank + b.thigh + b.trunk, hipY = b.shank + b.thigh, s2 = b.shoulders / 2 * WHO[who].sh, o = { m, wear: TANK }, put = (dy, s) => `<g transform="translate(0 ${f(dy)})">${s}</g>`;
   const stand = [-1, 1].map(d => [[d * 7, hipY], [d * 8, b.shank], [d * 8.6, 0]]), down = dy => q => [q[0], q[1] + dy];
   const lying = [-1, 1].map(d => [[d * 8, hipY], [d * 13, hipY - 34], [d * 13.5, hipY - 48]]);
@@ -165,8 +172,8 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
     const g = p.fig, [tx, ty] = g.at || [0, 0], r = (g.rot || 0) * Math.PI / 180, mv = q => [tx + q[0] * Math.cos(r) - q[1] * Math.sin(r), ty + q[0] * Math.sin(r) + q[1] * Math.cos(r)];
     const arms = g.arms || [-1, 1].map(d => [[d * (s2 - 1), shY - 2], [d * (s2 + 6), shY - 30], [d * (s2 + 8), shY - 57]]), legs = g.legs || stand;
     const ket = g.kettle ? `<g transform="translate(${P(mv(g.kettle))})"><path d="M-6.5 3C-7.5 -6.5 7.5 -6.5 6.5 3" fill="none" stroke="${INK}" stroke-width="3"></path><circle cx="0" cy="11" r="8.5" fill="#4b4468"></circle></g>` : '';
-    const body = `<g transform="translate(${f(tx)} ${f(ty)}) rotate(${f(g.rot || 0)})">${front(b, who, { ...o, arms, legs, back: g.back, hands: g.hands, lean: g.lean })}</g>`;
-    return { s: things(g) + (g.behind ? ket + body : body + ket) + (g.over ? things({ bars: g.over }) : '') + discsOf(g), box: g.box, top: !!g.top, j: jointsOf(arms, legs, mv) };
+    const body = `<g transform="translate(${f(tx)} ${f(ty)}) rotate(${f(g.rot || 0)})">${front(b, who, { ...o, arms, legs, back: g.back, hands: g.hands, lean: g.lean, up: g.up, face: g.face, over: !!g.armsOver })}</g>`, pal = g.pal ? palFront(g.pal, b0, who) : '';
+    return { s: things(g) + (g.pal && g.pal.under ? pal : '') + (g.behind ? ket + body : body + ket) + (g.pal && !g.pal.under ? pal : '') + (g.over ? things({ bars: g.over }) : '') + discsOf(g), box: g.box, top: !!g.top, j: jointsOf(arms, legs, mv) };
   }
   if (p.front === 'hang') {
     const mid = (p.grip[0] + p.grip[1]) / 4, r = p.upper + p.fore, dx = mid - b.shoulders / 2, bar = Math.sqrt(r * r - dx * dx), lift = (bar - 8) * (p.up || 0), dy = lift - shY;   // up：拉上去多少（會動的示範），1 是下巴過槓
@@ -187,11 +194,11 @@ function facing(id, p, b, who, m) {   // 正面（或從上面往下看）的幾
     const arms = [[[-(s2 - 1), shY - 2], [-(s2 - 2), shY + 26], [-(s2 - 6), shY + 48]], [[s2 - 1, shY - 2], [s2 + 9, shY - 28], [15, hipY + 6]]];
     return { s: `<g transform="translate(${f(shY)} ${f(s2 + 6)}) rotate(90)">${front(b, who, { ...o, arms, legs })}</g>`, box: [-58, -4, shY - hipY + 76, s2 * 2 + 18], j: jointsOf(arms, legs, q => [shY - q[1], s2 + 6 + q[0]]) };
   }
-  const L = (p.limbs || []).filter(l => l.cls === 'ps-arm').map(l => l.pts), G = (p.limbs || []).filter(l => l.pts.length === 4).map(l => l.pts.slice(0, 3)), X = [...(p.lines || []).flatMap(l => l.pts), ...(p.pad || [])], top = Math.max(shY + 40, L[0][0][1] + 38, ...L.map(q => q[2][1] + 6), ...X.map(q => q[1] + 6)), side = Math.max(...L.flat().map(q => Math.abs(q[0])), ...G.flat().map(q => Math.abs(q[0])), ...X.map(q => Math.abs(q[0]))) + 12;
+  const L = (p.limbs || []).filter(l => l.cls === 'ps-arm').map(l => l.pts), G = (p.limbs || []).filter(l => l.pts.length === 4).map(l => l.pts.slice(0, 3)), X = [...(p.lines || []).flatMap(l => l.pts), ...(p.pad || [])], top = Math.max(p.crop ? 0 : shY + 40, L[0][0][1] + 38, ...L.map(q => q[2][1] + 6), ...X.map(q => q[1] + 6)), side = Math.max(...L.flat().map(q => Math.abs(q[0])), ...G.flat().map(q => Math.abs(q[0])), ...X.map(q => Math.abs(q[0]))) + 12;
   const dy = (p.lean ? p.shY : L[0][0][1]) - shY, turn = p.lean && ((x, y) => { const r = (p.lean.tilt || 0) * Math.PI / 180; x *= p.lean.sx || 1; return [(p.lean.x || 0) + x * Math.cos(r) + (y - hipY) * Math.sin(r), hipY - x * Math.sin(r) + (y - hipY) * Math.cos(r)]; }), arms = L.map((q, n) => q.map((a, i) => !i && turn ? turn((n ? 1 : -1) * (s2 - 1), shY - 1) : [i ? a[0] : Math.sign(a[0]) * (s2 - 1), a[1] - dy - (i ? 0 : 1)])), legs = G.map(q => q.map((a, i) => [a[0], i === 2 && !p.air ? 0 : a[1] - dy]));   // air：腳的高度照姿勢給的（蹲、跳、抬腿）
   const seg = v => (p.lines || []).filter(l => !!l.behind === v).map(l => l.sq ? path(`M${f(l.pts[0][0])} ${f(l.pts[0][1])}H${f(l.pts[1][0])}V${f(l.pts[1][1])}H${f(l.pts[0][0])}Z`, WOOD) : l.pts.slice(1).map((q, i) => ln(l.pts[i], q, l.w || (l.c === 'band' ? 2.6 : 1.6), l.c === 'band' ? '#2f62cf' : l.c === 'wood' ? WOOD : INK)).join('')).join(''), ket = v => (p.kbs || []).filter(q => !!q[3] === v).map(q => kettle(q, q[2] || 0)).join(''), rear = seg(true) + ket(true), gear = seg(false) + (p.pulleys || []).map(q => circ(q, 5, '#7a4324')).join(''), held = (p.dumb || []).map(i => dumbUp([L[i][2][0], L[i][2][1] - 1], .72)).join('')
     + (p.kb || []).map(q => Array.isArray(q) ? q : [...L[q][2], L[q][2][1] > L[q][0][1] ? 1 : -1]).map(([x, y, v]) => `<path d="M${f(x - 5)} ${f(y + v * 5)}C${f(x - 6)} ${f(y - v * 4)} ${f(x + 6)} ${f(y - v * 4)} ${f(x + 5)} ${f(y + v * 5)}" fill="none" stroke="${INK}" stroke-width="2.8"></path>` + circ([x, y + v * 12], 8.2, INK)).join('');   // kb：哪隻手拿壺鈴，或 [x, y, -1] 放在地上的
-  return { s: rear + (p.back ? gear : '') + put(dy, front(b, who, { ...o, arms, legs, over: p.over === 'head' ? 'head' : !!p.over, lean: p.lean, nod: p.nod, duck: p.duck, dim: p.dim, back: !!p.rear })) + (p.back ? '' : gear) + held + discsOf(p) + ket(false) + (id === 'lateral-raise' ? L.map(q => dumbUp([q[2][0], q[2][1] - 1], .72)).join('') : ''), box: [-side, -4, side, top], j: jointsOf(arms, legs, down(dy)) };
+  return { s: rear + (p.back ? gear : '') + put(dy, front(b, who, { ...o, arms, legs, over: p.over === 'head' ? 'head' : !!p.over, lean: p.lean, nod: p.nod, duck: p.duck, dim: p.dim, back: !!p.rear, face: p.face, up: p.upLegs })) + (p.back ? '' : gear) + held + discsOf(p) + ket(false) + (id === 'lateral-raise' ? L.map(q => dumbUp([q[2][0], q[2][1] - 1], .72)).join('') : ''), box: [-side, -4, side, top], j: jointsOf(arms, legs, down(dy)) };
 }
 /* 畫在人前面的圓盤：[x, y, 半徑, 顏色]（槓片、大球） */
 const discsOf = p => (p.discs || []).map(([x, y, r, c]) => circ([x, y], r, c || '#4b4468') + (c ? '' : circ([x, y], r * .62, '#625a86') + circ([x, y], r * .16, '#2b2642'))).join('');
@@ -212,14 +219,14 @@ export function figure(id, p, b, who = 'f', { m = null, hold = '' } = {}) {   //
   if (id === 'leg-press') { const S = p.shoulder, H = p.hip, l = len(sub(S, H)), d = unit(sub(S, H)), n0 = [d[1], -d[0]], n = n0[1] < 0 ? n0 : [-n0[0], -n0[1]]; back = ln(at(H, d, 0, n, 13), at(S, d, l * .5, n, 13), 8, WOOD); }
   const low = !!grip && grip[1] < p.shoulder[1] - 4, band = own === 'cf' && grip ? ln(grip, cable, 2.6, '#2f62cf') : '';   // 彈力帶：手在肩膀以下畫在身體前面，舉過頭畫在人後面（不擋臉）
   const held = k === 'g' ? dumbUp([p.hand[0] + 2, p.hand[1] + 1], .82) : !grip || k === 'n' ? '' : own === 'cf' ? (low ? band : '') + circ(grip, 3.4, INK) : own === 'cb' ? circ(grip, 3.4, INK) : k === 'c' ? ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324') + circ(grip, 3.4, INK) : k === 'h' ? circ(grip, 4.2, INK) : k === 'b' ? circ(grip, 9.5, '#2f62cf') : k === 'p' ? plate(grip, own === 'p' ? 10.5 : 13) : k === 'P' ? plate(grip, 20) : k === 'k' ? kettle(hand, own && hand[1] > p.shoulder[1] - 6 ? 100 : 0) : k === 'd' ? dumb(hand) : circ(grip, 4.2, INK);
-  const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]], cable, (k === 'd' || k === 'k') && hand && [hand[0] + 6, hand[1] - 24], k === 'd' && hand && [hand[0] - 8, hand[1] + 6], ...(p.box || []), ...(p.discs || []).flatMap(q => [[q[0] - q[2], q[1] - q[2]], [q[0] + q[2], q[1] + q[2]]]), ...(p.kbs || []).flatMap(q => [[q[0] - 12, q[1] - 20], [q[0] + 12, q[1] + 8]]), k === 'k' && own && hand && [hand[0] + 14, hand[1] + 8], ...((k === 'p' || k === 'P') && own && grip ? [[grip[0] + (k === 'P' ? 12 : 5), grip[1] + (k === 'P' ? 17 : 10)], [grip[0] - (k === 'P' ? 12 : 5), grip[1] - (k === 'P' ? 17 : 10)]] : []),
+  const a = r.hc, q = [p.ankle, p.knee, p.hip, p.shoulder, p.hand, p.elbow, p.ankle2, p.toe2, p.knee2, p.hand2, p.elbow2, p.bar, [a[0], a[1] + 15], [a[0] - 15, a[1]], [a[0] + 13, a[1]], [p.ankle[0] + (p.foot ? 0 : b.foot * .8), 0], p.plate && [p.plate[0] + 23, 0], k === 'g' && [p.hand[0] + 10, p.hand[1]], cable, (k === 'd' || k === 'k') && hand && [hand[0] + 6, hand[1] - 24], k === 'd' && hand && [hand[0] - 8, hand[1] + 6], ...(p.box || []), ...palBox(p.pal), ...(p.discs || []).flatMap(q => [[q[0] - q[2], q[1] - q[2]], [q[0] + q[2], q[1] + q[2]]]), ...(p.kbs || []).flatMap(q => [[q[0] - 12, q[1] - 20], [q[0] + 12, q[1] + 8]]), k === 'k' && own && hand && [hand[0] + 14, hand[1] + 8], ...((k === 'p' || k === 'P') && own && grip ? [[grip[0] + (k === 'P' ? 12 : 5), grip[1] + (k === 'P' ? 17 : 10)], [grip[0] - (k === 'P' ? 12 : 5), grip[1] - (k === 'P' ? 17 : 10)]] : []),
     ...(p.boxes || []).flatMap(x => [[x[0], x[1]], [x[2], x[3]]]), p.bench && [p.bench[0], 0], ...(p.ropes || []).flat(), ...(p.bands || []).flat(), ...(p.limbs || []).flatMap(l => l.pts), ...[...(p.bars || []), ...(p.fore || [])].flatMap(x => [x[0], x[1]]), ...(p.mat ? [[p.mat[0], p.mat[1]], [p.mat[2], p.mat[3]]] : []), ...(p.balls || []).flatMap(x => [[x[0] - x[2], x[1] - x[2]], [x[0] + x[2], x[1] + x[2]]])];
   if (band && !low) back += band;
   if (own === 'cb' && grip) back += ln(grip, cable, 1.6, INK) + circ(cable, 5, '#7a4324');   // 後面的滑輪：繩子畫在人後面
   if (p.both && p.hand2 && (k === 'd' || k === 'k')) back += k === 'd' ? dumb(p.hand2) : kettle(p.hand2, p.hand2[1] > p.shoulder[1] - 6 ? 100 : 0);   // 另一隻手也拿著
   const turned = k === 'k' && own && hand[1] > p.shoulder[1] - 6;   // 舉起來的壺鈴畫在手的前面，才看得到把手
   const K = v => (p.kbs || []).filter(q => !!q[3] === v).map(q => kettle(q, q[2] || 0)).join('');   // kbs：[x, y, 轉幾度, 畫在人後面]，自己決定位置的壺鈴
-  return { s: K(true) + back + things(p) + r.far + r.near + r.neck + r.torso + r.head + (p.fore ? things({ bars: p.fore }) : '') + (k && !turned ? held + r.arm + palm : r.arm + palm + held) + discsOf(p) + K(false), box: boxOf(q), j: r.p };
+  return { s: K(true) + back + things(p) + (p.pal && p.pal.under ? palSide(p.pal, b, who) : '') + r.far + r.near + r.neck + r.torso + r.head + (p.fore ? things({ bars: p.fore }) : '') + (k && !turned ? held + r.arm + palm : r.arm + palm + held) + discsOf(p) + K(false) + (p.pal && !p.pal.under ? palSide(p.pal, b, who) : ''), box: boxOf(q), j: r.p };
 }
 /* 坐在矮凳上休息，手肘放膝蓋 */
 export function sitting(b, who = 'f', m = null) {
