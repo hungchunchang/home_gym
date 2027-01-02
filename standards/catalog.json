@@ -180,7 +180,7 @@
  "lying-curl:d": ["Lying_Supine_Dumbbell_Curl"],
  "rowing-machine": ["Rowing_Stationary"],
  "clean:P": ["Power_Clean"],
- "clean-press:P": ["Clean_and_Press"],
+ "clean-press:P": ["Clean_and_Press", "Log_Lift"],
  "one-arm-lateral-raise": ["One-Arm_Side_Laterals"],
  "band-lateral-raise": ["Lateral_Raise_-_With_Bands"],
  "cable-lateral-raise": ["Standing_Low-Pulley_Deltoid_Raise"],
@@ -253,7 +253,7 @@
  "lying-bar-leg-press": ["Smith_Machine_Leg_Press"],
  "donkey-calf-raise": ["Donkey_Calf_Raises"],
  "reverse-calf-raise:B": ["Smith_Machine_Reverse_Calf_Raises"],
- "lever-deadlift": ["Leverage_Deadlift"],
+ "lever-deadlift": ["Leverage_Deadlift", "Rickshaw_Deadlift", "Car_Deadlift"],
  "lever-shrug": ["Leverage_Shrug"],
  "seated-wrist-curl:p": ["Seated_Palm-Up_Barbell_Wrist_Curl", "Seated_Palms-Down_Barbell_Wrist_Curl"],
  "seated-wrist-curl:d": ["Seated_Dumbbell_Palms-Up_Wrist_Curl", "Seated_Dumbbell_Palms-Down_Wrist_Curl", "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl", "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl"],
@@ -277,5 +277,14 @@
  "cross-crunch": ["Cross-Body_Crunch"],
  "russian-twist": ["Russian_Twist"],
  "bench-hyperextension": ["Hyperextensions_With_No_Hyperextension_Bench"],
- "flutter-kicks": ["Flutter_Kicks"]
+ "flutter-kicks": ["Flutter_Kicks"],
+ "sled-push": ["Sled_Push", "Prowler_Sprint"],
+ "sled-drag": ["Sled_Drag_-_Harness"],
+ "backward-drag": ["Backward_Drag"],
+ "rickshaw-carry": ["Rickshaw_Carry"],
+ "yoke-walk": ["Yoke_Walk"],
+ "atlas-stone": ["Atlas_Stones"],
+ "tire-flip": ["Tire_Flip"],
+ "sled-row:h": ["Sled_Row"],
+ "crucifix": ["Crucifix"]
 }
