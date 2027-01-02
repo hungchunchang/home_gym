@@ -2621,12 +2621,11 @@ body.in-game { overflow: hidden; }
 /* 餵寵物的小遊戲：上面是鏡頭（或「做了一下」那一顆），下面一條是房間的地板，寵物和碗在那裡；每做一下掉一顆飼料 */
 .gm[data-game="feed"] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
 .gm-scene { grid-area: 2 / 1; position: relative; height: clamp(7rem, 21vh, 10.5rem); display: flex; align-items: flex-end; justify-content: center; gap: clamp(1.2rem, 7vw, 3.5rem); padding-bottom: clamp(.7rem, 2.4vh, 1.3rem); background: linear-gradient(to top, #d98f56 44%, #f9d9a8 44%); overflow: hidden; }
-.gm-scene .feed-pet { width: auto; height: clamp(4.4rem, 13vh, 6.6rem); aspect-ratio: 48 / 46; transform-origin: 50% 100%; }
+.gm-scene .feed-pet { width: clamp(4.6rem, 13.6vh, 6.9rem); height: clamp(4.4rem, 13vh, 6.6rem); transform-origin: 50% 100%; }   /* 寬高都寫明（48:46）：iPhone 上只給高度的 SVG 寬度會算錯 */
 .gm-scene .feed-bowl { width: clamp(6rem, 26vw, 8.5rem); height: auto; aspect-ratio: 64 / 34; flex: none; }
 .gm-scene .feed-pet.hop { animation: feed-hop .32s ease-out; }
-.feed-drop { position: absolute; top: 0; width: .8rem; height: .8rem; border-radius: 50%; background: #7a4324; animation: feed-drop .45s cubic-bezier(.5, 0, 1, .6) both; }
+.feed-drop { position: absolute; top: 0; width: .8rem; height: .8rem; border-radius: 50%; background: #7a4324; }   /* 掉下來是 feedScene 用 animate() 做的（掉多遠每次算），不靠樣式表裡的變數 */
 @keyframes feed-hop { 40% { transform: translateY(-14%) scale(1.04, .97); } }
-@keyframes feed-drop { from { transform: translateY(-1rem); } to { transform: translateY(var(--fall, 5rem)); } }
 @media (prefers-reduced-motion: reduce) { .gm-scene .feed-pet.hop { animation: none; } .feed-drop { display: none; } }
 .gm-big small { font-size: .34em; font-weight: 700; opacity: .85; margin-left: .15em; }
 .gm[data-game="feed"] .gm-t { visibility: hidden; }
@@ -2636,11 +2635,25 @@ body.in-game { overflow: hidden; }
 .feed-end .pet-bar > i { width: 2.2rem; height: .7rem; }
 .feed-end .gm-two { align-self: stretch; }
 .feed-end .gm-ok { text-align: left; }
-.feed-end .gm-warn { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; justify-content: center; color: var(--warn-ink, #8a4b0c); font-weight: 700; }
+.feed-end .gm-warn, .feed-ask .gm-warn { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; justify-content: center; color: var(--warn-ink, #8a4b0c); font-weight: 700; }
 .feed-ask { display: grid; gap: .7rem; }
 .feed-ask h3 { font-size: 1.05rem; }
+/* 「餵牠」的視窗最上面就是寵物和碗（跟小遊戲下面那一條同一個畫面）；用飼料餵的時候飼料掉進這個碗裡 */
+.feed-top { position: relative; border-radius: .9rem; overflow: hidden; }
+.feed-top .gm-scene { height: 6.8rem; padding-bottom: .65rem; gap: 1.6rem; }
+.feed-top .gm-scene .feed-pet { width: 4.6rem; height: 4.4rem; }
+.feed-top .gm-scene .feed-bowl { width: 6rem; }
+.feed-full { position: absolute; right: .6rem; top: .55rem; z-index: 1; display: inline-flex; padding: .32rem .5rem; border-radius: 999px; background: rgba(255, 250, 240, .92); }   /* 右上角（碗的上面）：放左邊的話寵物跳起來耳朵會頂到；飼料從它後面掉下來 */
+.feed-full .pet-bar > i { width: 1.3rem; height: .55rem; }
+.feed-opts { display: grid; gap: .7rem; }
+.feed-opts.busy { opacity: .5; pointer-events: none; }   /* 飼料正在掉：上面兩排跟下面兩顆一起先不能按 */
+.feed-opts .gm-k .nb { display: block; white-space: nowrap; }   /* 每一顆都是上面動作、下面次數；「10 下」「20 回」「20 reps」不拆開（日文、英文原本各斷各的） */
+.feed-opts .gm-sel[style*="--n:2"] { gap: .7rem; }   /* 兩顆那一排中間的縫跟下面「用飼料｜開始」一樣寬 */
+.feed-ask .gm-warn:empty { display: none; }
+.feed-done { font-size: 1.2rem; text-align: center; padding: .3rem 0 0; }
+@media (min-width: 701px) { .feed-top .gm-scene { height: 8.4rem; gap: 2.4rem; } .feed-top .gm-scene .feed-pet { width: 5.75rem; height: 5.5rem; } .feed-top .gm-scene .feed-bowl { width: 7.6rem; } }   /* 電腦上視窗比較寬，寵物和碗跟著大一點 */
 @media (max-height: 520px) and (orientation: landscape) {   /* 手機橫放：下面那一條矮一點；自己數的時候數字在左、「做了一下」在右 */
-  .gm-scene { height: 5rem; padding-bottom: .4rem; } .gm-scene .feed-pet { height: 3.6rem; } .gm-scene .feed-bowl { width: 4.6rem; }
+  .gm-scene { height: 5rem; padding-bottom: .4rem; } .gm-scene .feed-pet { height: 3.6rem; width: 3.76rem; } .gm-scene .feed-bowl { width: 4.6rem; }
   .gm[data-game="feed"].motion .gm-big.race, .gm[data-game="feed"].motion .gm-ring { right: auto; left: 27%; top: 54%; bottom: auto; transform: translate(-50%, -50%); width: min(11rem, 52vh); height: auto; aspect-ratio: 1; font-size: min(4.5rem, 22vh); }
   .gm-tap { left: auto; right: 1.2rem; bottom: 46%; transform: translateY(50%); width: min(44%, 22rem); }
 }
@@ -5094,6 +5107,7 @@ en: {
 "相機沒有打開": "Camera is off",
 "自己數": "Count myself",
 "換一個遊戲": "Another game",
+"返回": "Back",
 "做了一下": "Did one",
 "{name}吃飽了": "{name} is full",
 "還差 {n} 下": "{n} more to go",
@@ -5168,7 +5182,6 @@ en: {
 "照做過的一天": "Same as a day you did",
 "排到這一天": "Schedule on this day",
 "已把「{title}」排在 {date}": "Put \"{title}\" on {date}",
-"返回": "Back",
 "{date}已經排了「{title}」": "\"{title}\" is already scheduled on {date}",
 "要換成「{BREATH_TITLE}」嗎？原本那份課表還在，之後可以再排回來。": "Switch it to \"{BREATH_TITLE}\"? The original plan stays, and you can schedule it again later.",
 "換成呼吸 1 分鐘": "Switch to breathing for 1 minute",
@@ -8113,6 +8126,7 @@ ja: {
 "相機沒有打開": "カメラはオフです",
 "自己數": "自分で数える",
 "換一個遊戲": "ほかのゲーム",
+"返回": "戻る",
 "做了一下": "1回できた",
 "{name}吃飽了": "{name}はおなかいっぱい",
 "還差 {n} 下": "あと {n} 回",
@@ -8187,7 +8201,6 @@ ja: {
 "照做過的一天": "やった日と同じにする",
 "排到這一天": "この日に入れる",
 "已把「{title}」排在 {date}": "「{title}」を {date} に入れました",
-"返回": "戻る",
 "{date}已經排了「{title}」": "{date}にはすでに「{title}」が入っています",
 "要換成「{BREATH_TITLE}」嗎？原本那份課表還在，之後可以再排回來。": "「{BREATH_TITLE}」に替えますか？元のメニューは残るので、あとで入れ直せます。",
 "換成呼吸 1 分鐘": "1 分間の呼吸に替える",
@@ -23748,8 +23761,9 @@ const petFull = x => Math.max(0, PET_FULL - Math.max(0, Math.round((parseYmd(ymd
 const petFeedFree = x => { const p = petsNow(); return petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); };   // 做動作餵的（餵寵物的小遊戲做滿了）：吃飽，不扣飼料。回傳有沒有存成功
 const feedPet = () => petsNow().list.find(x => x.id === feedCtx.pet) || petWith();   // 小遊戲在餵哪一隻（重新載入過就餵跟著的那一隻）
 const petBar = (n, of, label) => h('span', { class: 'pet-bar', role: 'img', 'aria-label': label }, Array.from({ length: of }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
+const feedCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };   // 手機設了「減少動態效果」：飼料直接出現在碗裡，不掉、不跳
 /* 小遊戲下面那一條：寵物和碗。set(n)：做了 n 下，碗裡的飼料跟著變多（滿了是 10 顆），每多一下掉一顆、寵物跳一下 */
-function feedScene(x, need) {
+function feedScene(x, need, avoid) {   // avoid：飼料掉下來要閃開的東西（視窗裡右上角「吃飽幾格」的小膠囊）
   const pet = petSvg(x, 'pet-pic feed-pet'), bowl = drawn({ viewBox: '0 0 64 34', class: 'feed-bowl' }, '');
   const el = h('div', { class: 'gm-scene', 'aria-hidden': 'true' }, pet, bowl);
   const SPOT = [[12.5, 13.6], [20.3, 14.4], [28.1, 14.7], [35.9, 14.7], [43.7, 14.4], [51.5, 13.6], [20.3, 9.4], [28.1, 8.7], [35.9, 8.7], [43.7, 9.4]];   // 先排滿下面一排六顆，再疊上面四顆
@@ -23757,26 +23771,54 @@ function feedScene(x, need) {
   const paint = n => { const k = n > 0 ? Math.max(1, Math.min(SPOT.length, Math.round(n / need * SPOT.length))) : 0;
     bowl.innerHTML = '<ellipse cx="32" cy="16" rx="28" ry="5.5" fill="#f6d891"></ellipse>' + SPOT.slice(0, k).map(([cx, cy], i) => `<circle cx="${cx}" cy="${cy}" r="3.7" fill="${i % 2 ? '#8b5230' : '#7a4324'}"></circle>`).join('')
       + '<path d="M4 16.5c6 3.4 50 3.4 56 0c0 10 -10.5 16.5 -28 16.5s-28 -6.5 -28 -16.5z" fill="#e0a63f"></path>'; el.dataset.n = String(n); };
-  const drop = () => { const b = bowl.getBoundingClientRect(), r = el.getBoundingClientRect(), d = h('i', { class: 'feed-drop' });
-    d.style.left = (b.left - r.left + b.width * (.3 + Math.random() * .4)) + 'px'; d.style.setProperty('--fall', Math.max(20, b.top - r.top) + 'px');
-    d.addEventListener('animationend', () => d.remove()); el.append(d); setTimeout(() => d.remove(), 900);
+  const drop = () => { if (feedCalm()) return; const b = bowl.getBoundingClientRect(), r = el.getBoundingClientRect(), d = h('i', { class: 'feed-drop' });
+    let lo = b.left + b.width * .3, hi = b.left + b.width * .7; const a = avoid && avoid.getBoundingClientRect();
+    if (a && a.width && a.left - 22 < hi && a.right > lo) { hi = a.left - 22; lo = Math.min(lo, Math.max(b.left + b.width * .12, hi - b.width * .2)); }   // 不從小膠囊後面掉：改掉在碗的左半邊
+    d.style.left = (lo + Math.random() * Math.max(0, hi - lo) - r.left) + 'px'; el.append(d); setTimeout(() => d.remove(), 900);
+    try { d.animate([{ transform: 'translateY(-1rem)' }, { transform: `translateY(${Math.max(20, b.top - r.top)}px)` }], { duration: 450, easing: 'cubic-bezier(.5, 0, 1, .6)', fill: 'both' }).onfinish = () => d.remove(); } catch (e) { d.remove(); }
     pet.classList.remove('hop'); void pet.getBoundingClientRect(); pet.classList.add('hop'); };
   return { el, set(n) { if (n === shown) return; if (shown >= 0 && n > shown) drop(); shown = n; paint(n); } };
 }
-/* 寵物頁的「餵牠」：選做哪個動作、怎麼數，「開始」進小遊戲；也可以用一份飼料直接餵（使用者選「兩種都留」） */
+/* 寵物頁的「餵牠」：最上面是寵物和碗，下面選做哪個動作、怎麼數，「開始」進小遊戲；也可以用一份飼料直接餵（使用者選「兩種都留」），
+   飼料一顆一顆掉進碗裡、吃飽的格子補滿，才換成「吃飽了」。吃飽的寵物也開得了這個視窗（只能做動作，不用飼料），不然餵飽以後當天就進不了小遊戲。 */
+const FEED_DROPS = 10;
 function feedAsk(x, redraw) {
   feedCtx.pet = x.id;
-  const body = h('div', { class: 'feed-ask' });
-  const draw = () => setKids(body, h('h3', null, $t('做哪一個？')),
-    gmPick($t('做哪一個？'), Object.keys(FEED_N), feedCtx.kind, k => `${GAME_KIND[k]} ${$t('{n} 下', { n: FEED_N[k] })}`, k => { feedCtx.kind = k; draw(); }),
+  const now = () => petsNow().list.find(y => y.id === x.id) || x;
+  const fullBox = h('div', { class: 'feed-full' }), sc = feedScene(x, FEED_DROPS, fullBox), opts = h('div', { class: 'feed-opts' }), warn = h('div', { class: 'gm-warn', role: 'status' });
+  const bar = () => setKids(fullBox, petBar(petFull(now()), PET_FULL, $t('吃飽 {n} 格，一共 {of} 格', { n: petFull(now()), of: PET_FULL })));
+  const body = h('div', { class: 'feed-ask' }, h('div', { class: 'feed-top' }, sc.el, fullBox), opts, warn);
+  const draw = () => setKids(opts, h('h3', null, $t('做哪一個？')),
+    gmPick($t('做哪一個？'), Object.keys(FEED_N), feedCtx.kind, k => [h('span', null, GAME_KIND[k]), ' ', h('span', { class: 'nb' }, $t('{n} 下', { n: FEED_N[k] }))], k => { feedCtx.kind = k; draw(); }),
     gmPick($t('怎麼數'), ['cam', 'self'], feedCtx.mode, k => (k === 'cam' ? $t('用鏡頭數') : $t('自己數')), k => { feedCtx.mode = k; draw(); }));
-  draw();
-  const m = openModal({ title: $t('餵{name}', { name: x.name }), body, actions: [
-    B('btn-line', $t('用飼料（{n} 份）', { n: S.shop.food }), () => { if (petFeed(x)) { m.close(); redraw(); } }, { disabled: S.shop.food < 1 }),
-    B('btn-primary', $t('開始'), () => { m.close(); location.hash = '#/game/feed/' + feedCtx.kind; })] });
+  sc.set(0); bar(); draw();
+  const canFood = () => S.shop.food >= 1 && petFull(now()) < PET_FULL;
+  let busy = false;
+  const food = async () => {
+    if (busy || !canFood()) return; busy = true; foodBtn.disabled = goBtn.disabled = true; opts.classList.add('busy'); setKids(warn);
+    const ok = await petFeed(now());
+    if (m.closed) return;
+    if (!ok) { busy = false; goBtn.disabled = false; foodBtn.disabled = !canFood(); opts.classList.remove('busy');   // 沒存成功：寫出來、可以再試，不假裝吃飽
+      setKids(warn, h('span', null, $t('{name}還沒吃到，沒有存成功', { name: x.name })), B('btn-line btn-sm', $t('再試一次'), food)); return; }
+    redraw(); foodBtn.textContent = $t('用飼料（{n} 份）', { n: S.shop.food });
+    for (let i = 1; i <= FEED_DROPS; i++) { sc.set(i); if (!feedCalm()) await vsl(110); if (m.closed) return; }
+    bar(); opts.classList.remove('busy'); setKids(opts, h('strong', { class: 'feed-done', role: 'status' }, $t('{name}吃飽了', { name: x.name })));
+    m.foot.classList.add('one'); setKids(m.foot, B('btn-primary', $t('好了'), () => m.close()));
+  };
+  const foodBtn = B('btn-line', $t('用飼料（{n} 份）', { n: S.shop.food }), food, { disabled: !canFood() });
+  const goBtn = B('btn-primary', $t('開始'), () => { m.close(); location.hash = '#/game/feed/' + feedCtx.kind; });
+  const m = openModal({ title: $t('餵{name}', { name: x.name }), body, actions: [foodBtn, goBtn] });
+  m.foot.classList.add('foot-2');   // 兩顆各佔一半（電腦上也是），跟餵完那一顆「好了」同一個寬度
   return m;
 }
-function petFeed(x) { if (S.shop.food < 1 || petFull(x) >= PET_FULL) return false; const p = petsNow(); shopSave({ ...S.shop, food: S.shop.food - 1 }); petSave({ ...p, list: p.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }); return true; }
+/* 用一份飼料餵。回傳有沒有餵成功：沒有飼料、已經吃飽是 false；沒存成功也是 false，而且當作沒餵（飼料不扣、格子不變），畫面上可以再試 */
+async function petFeed(x) {
+  if (S.shop.food < 1 || petFull(x) >= PET_FULL) return false;
+  const shop0 = S.shop, pets0 = S.pets;
+  const ok = await petSave({ ...pets0, list: pets0.list.map(y => (y.id === x.id ? { ...y, fed: ymd() } : y)) }) && await shopSave({ ...shop0, food: shop0.food - 1 });
+  if (!ok) { S.pets = pets0; S.shop = shop0; shopApply(); DB.put('kv', pets0, 'pets').catch(() => {}); DB.put('kv', shop0, 'shop').catch(() => {}); }
+  return ok;
+}
 const petName = (x, v) => { const p = petsNow(), name = [...String(v || '').trim()].slice(0, 12).join(''); if (!name) return (p.list.find(y => y.id === x.id) || x).name; petSave({ ...p, list: p.list.map(y => { if (y.id !== x.id) return y; const { new: _n, ...rest } = y; return { ...rest, name }; }) }).then(ok => { if (ok) toast($t('名字存好了：{name}', { name })); }); return name; };   // 存好了說一聲：新手測試裡取了名字的 7 位有 5 位不確定有沒有存到
 const petNamed = id => { const p = petsNow(); if (p.list.some(y => y.id === id && y.new)) petSave({ ...p, list: p.list.map(y => { if (y.id !== id) return y; const { new: _n, ...rest } = y; return rest; }) }); };   // 名字就用現在這個
 const petInRoom = () => { const p = petsNow(), x = petWith(); return x || p.egg ? `<g class="room-pet" transform="translate(312 214) scale(1.1)">${x && petKind(x) ? PERSON.pet(x.kind, x.coat) : PERSON.egg()}</g>` : ''; };
@@ -23817,7 +23859,7 @@ function viewPets(root) {
     petHatch(null); const p = petsNow(), w = petWith();
     const row = x => h('div', { class: 'pet-row card' + (w && x.id === w.id ? ' on' : '') }, petSvg(x, 'pet-pic mid'),
       h('div', { class: 'grow' }, petNameBox(x), h('div', { class: 'pet-meta' }, h('span', null, petKind(x)), bar(petFull(x), PET_FULL, $t('吃飽 {n} 格，一共 {of} 格', { n: petFull(x), of: PET_FULL })))),
-      h('div', { class: 'pet-acts' }, B((w && x.id === w.id && petFull(x) < PET_FULL ? 'btn-primary' : 'btn-line') + ' btn-sm', $t('餵牠'), () => feedAsk(x, draw), { disabled: petFull(x) >= PET_FULL, 'aria-label': $t('餵{name}', { name: x.name }) }),   // 吃飽了就不用餵；跟著的那一隻餓了，那一顆是這一頁的主要按鈕
+      h('div', { class: 'pet-acts' }, B((w && x.id === w.id && petFull(x) < PET_FULL ? 'btn-primary' : 'btn-line') + ' btn-sm', $t('餵牠'), () => feedAsk(x, draw), { 'aria-label': $t('餵{name}', { name: x.name }) }),   // 跟著的那一隻餓了，那一顆是這一頁的主要按鈕；吃飽了也按得了（做動作的小遊戲隨時可以玩，只是不用飼料）
         w && x.id === w.id ? h('span', { class: 'badge good' }, icon('check', 14, 3), $t('跟著我')) : B('btn-line btn-sm', $t('帶牠'), () => { petSave({ ...petsNow(), with: x.id }); draw(); }, { 'aria-label': $t('帶{name}', { name: x.name }) })));
     const e = p.egg, st = e ? Math.min(EGG_STEPS, eggSteps(e)) : 0;
     setKids(body, h('div', { class: 'pet-food' }, h('strong', null, $t('飼料 {n} 份', { n: S.shop.food })), h('a', { class: 'btn btn-line btn-sm', href: '#/shop' }, coinIc(16), $t('商店'))), p.list.map(row),
@@ -23873,7 +23915,7 @@ function shopOf(v) {
   const int = (x, top) => (Number.isInteger(x) && x > 0 ? Math.min(x, top) : 0);
   return { v: 1, earned: int(o.earned, COIN_TOP), last: isYmd(o.last) ? o.last : null, own, use, food: int(o.food, FOOD_TOP), spent: int(o.spent, COIN_TOP) };   // food：還有幾份飼料；spent：買用掉就沒有的東西（飼料）花了多少
 }
-const shopSave = p => { cloud.profiled = false; S.shop = shopOf(p); shopApply(); return DB.put('kv', S.shop, 'shop').catch(e => { console.error(e); toast($t('沒有存成功'), 'err'); }); };
+const shopSave = p => { cloud.profiled = false; S.shop = shopOf(p); shopApply(); return DB.put('kv', S.shop, 'shop').then(() => true, e => { console.error(e); toast($t('沒有存成功'), 'err'); return false; }); };   // 回傳有沒有存成功
 const coinsNow = () => Math.max(0, S.shop.earned - S.shop.spent - sum(S.shop.own.map(id => (SHOP_BY.has(id) ? SHOP_BY.get(id).price : 0))));
 /* 兩台裝置各存了一份（整份文件誰晚存誰贏）：買的東西、賺的美幣不會因為這樣不見。main 是要留的那一份；買過的東西兩邊合起來，賺的、花的取多的那一邊，飼料和現在用的照 main */
 function shopMerge(main, other) { const a = shopOf(main), b = shopOf(other); return shopOf({ ...a, earned: Math.max(a.earned, b.earned), spent: Math.max(a.spent, b.spent), last: a.last && b.last ? (a.last > b.last ? a.last : b.last) : a.last || b.last, own: [...a.own, ...b.own] }); }
