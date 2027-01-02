@@ -286,5 +286,17 @@
  "atlas-stone": ["Atlas_Stones"],
  "tire-flip": ["Tire_Flip"],
  "sled-row:h": ["Sled_Row"],
- "crucifix": ["Crucifix"]
+ "crucifix": ["Crucifix"],
+ "long-bar-row": ["Bent_Over_Two-Arm_Long_Bar_Row", "One-Arm_Long_Bar_Row", "Bent_Over_One-Arm_Long_Bar_Row", "T-Bar_Row_with_Handle"],
+ "landmine-jammer": ["Landmine_Linear_Jammer", "Single-Arm_Linear_Jammer"],
+ "neck-press:p": ["Neck_Press", "Barbell_Guillotine_Bench_Press"],
+ "incline-shoulder-raise:p": ["Barbell_Incline_Shoulder_Raise", "Smith_Incline_Shoulder_Raise"],
+ "incline-shoulder-raise:d": ["Dumbbell_Incline_Shoulder_Raise"],
+ "prone-incline-raise:p": ["Straight_Raises_on_Incline_Bench"],
+ "incline-front-raise:d": ["Front_Incline_Dumbbell_Raise"],
+ "decline-pullover:p": ["Wide-Grip_Decline_Barbell_Pullover"],
+ "raise-pullover:p": ["Front_Raise_And_Pullover"],
+ "clean-pull:P": ["Clean_Pull", "Snatch_Pull"],
+ "deficit-deadlift:P": ["Deficit_Deadlift"],
+ "zercher-squat:p": ["Zercher_Squats"]
 }

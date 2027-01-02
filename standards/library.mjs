@@ -802,6 +802,51 @@ export const LIB_MOVES = {
     return { ...j, hand, elbow: joint(s, hand, b.upper, b.fore, -1), ropes: [[hand, [x, 8]]], boxes: [[x - 2, 0, x + 42, 7]], balls: [[x + 20, 15, 8, '#3a2f2a']] };
   },
   crucifix(b, t) { return frontPose(b, { arms: [[mix(8, 90, t), 0], [mix(8, 90, t), 0]], dumb: [0, 1] }); },   // 兩手各拿重物往兩邊平舉，撐住不動
+
+  /* ---------- 第十七批：槓鈴（長槓划船、地雷管、頸上臥推、上斜的舉、拉、赤字硬舉、澤奇深蹲） ---------- */
+  'long-bar-row'(b, t) {   // 槓的一頭固定在身後的地上，跨在槓上彎腰，把有槓片的那一頭拉向肚子
+    const j = stand(b, 10, 138, 66), s = j.shoulder, L = (b.upper + b.fore) * .97, hand = mixP(add(s, 2, -L), add(mixP(s, j.hip, .5), 4, -13), t), piv = [-150, 3], d = dirOf(piv, hand), at = go(hand, 9, d);
+    return { ...j, hand, elbow: joint(s, hand, b.upper, b.fore, -1), bars: [[piv, go(hand, 14, d), 3]], limbs: [{ pts: [go(at, 17, d + 90), go(at, 17, d - 90)], w: 5 }], box: [[-154, 0]] };
+  },
+  'landmine-jammer'(b, t) {   // 槓的一頭固定在前面的地上，另一頭握在肩膀前面：微蹲 → 腿和手一起把槓往前上方推出去，手推直
+    const pose = k => stand(b, mix(16, 3, k), mix(140, 176, k), mix(14, 24, k)), q = pose(t), s = q.shoulder, piv = [175, 3], h0 = add(pose(0).shoulder, 12, -3), v = [h0[0] - piv[0], h0[1] - piv[1]], L = (b.upper + b.fore) * .97;
+    const at = f => [piv[0] + v[0] * Math.cos(f) - v[1] * Math.sin(f), piv[1] + v[0] * Math.sin(f) + v[1] * Math.cos(f)], s1 = pose(1).shoulder;
+    let f1 = 0; while (f1 > -1 && Math.hypot(at(f1)[0] - s1[0], at(f1)[1] - s1[1]) < L) f1 -= .005;
+    const hand = at(f1 * ease(t, .15, 1)), d = Math.hypot(hand[0] - s[0], hand[1] - s[1]), h = d > L ? mixP(s, hand, L / d) : hand, c = mixP(hand, piv, .1), a = dirOf(hand, piv);
+    return { ...q, hand: h, elbow: joint(s, h, b.upper, b.fore, -1), bars: [[piv, hand, 3]], limbs: [{ pts: [go(c, 17, a + 90), go(c, 17, a - 90)], w: 5 }] };
+  },
+  'neck-press'(b, t) {   // 躺在平椅上，槓在脖子正上方：放到快碰到脖子，再推直
+    const j = lie(b), s = j.shoulder, hand = [s[0] + 3, mix(s[1] + 16, s[1] + (b.upper + b.fore) * .96, t)];
+    return { ...j, hand, elbow: [s[0] + mix(7, 1.5, t), mix(s[1] - 6, s[1] + b.upper * .96, t)] };
+  },
+  'incline-shoulder-raise'(b, t) {   // 靠在斜椅上，手打直把槓舉在正上方：手不彎，只把肩膀往上頂
+    const j = recline(b, 42), s = add(j.shoulder, 1.5 * t, 3 * t), L = b.upper + b.fore;
+    return { ...j, shoulder: s, elbow: add(s, 1, b.upper), hand: add(s, 2, L * .99) };
+  },
+  'prone-incline-raise'(b, t) {   // 趴在斜椅上，手打直垂著拿槓：手不彎，往前舉到跟身體一直線
+    const j = prone(b, 48), a = arm(b, j.shoulder, mix(180, 62, t), mix(180, 60, t)); return { ...j, ...a };
+  },
+  'incline-front-raise'(b, t) {   // 靠在斜椅上，手打直：從大腿旁邊往前舉到比肩膀高一點
+    const j = recline(b, 48), a = arm(b, j.shoulder, mix(122, 52, t), mix(114, 50, t)); return { ...j, ...a };
+  },
+  'decline-pullover'(b, t) {   // 躺在下斜椅上、腳勾住：槓從頭後面，手幾乎打直拉到胸口正上方
+    const j = decline(b), a = arm(b, j.shoulder, mix(-104, 0, t), mix(-112, 2, t)); return { ...j, ...a, balls: [[j.ankle[0] + 5, j.ankle[1] + 3, 4, ROLL]], box: [[j.foot[0] + 12, 0]] };
+  },
+  'raise-pullover'(b, t) {   // 躺在平椅上，槓放在大腿上：手幾乎打直，往上舉、越過頭頂放到頭後面
+    const j = lie(b), a = arm(b, j.shoulder, mix(97, -98, t), mix(100, -106, t)); return { ...j, ...a };
+  },
+  'clean-pull'(b, t) {   // 從地上把槓拉起來：腿和髖用力伸直、踮腳、聳肩，手不彎
+    const k = ease(t, 0, .78), up = ease(t, .7, 1), j = shift(squatTo(b, 1 - k, 26, 88, 55), 0, 6 * up), s = add(j.shoulder, 0, 3 * up), L = (b.upper + b.fore) * .985, hand = [s[0] + (7 - s[0]) * .5, s[1] - L];
+    return { ...j, shoulder: s, foot: [b.foot * .72, 0], hand, elbow: mixP(s, hand, b.upper / (b.upper + b.fore)) };
+  },
+  'deficit-deadlift'(b, t) {   // 站在墊高的板子上做硬舉：槓片還是在地上，所以要蹲得更低
+    const j = shift(squatTo(b, 1 - t, 31, 86, 68), 0, 13), s = j.shoulder, L = (b.upper + b.fore) * .985, hand = [s[0] + (7 - s[0]) * .5, s[1] - L];
+    return { ...j, foot: [j.ankle[0] + b.foot * .72, 13], hand, elbow: mixP(s, hand, b.upper / (b.upper + b.fore)), boxes: [[j.ankle[0] - 34, 0, j.ankle[0] + b.foot * .72 + 3, 12.5]] };
+  },
+  'zercher-squat'(b, t) {   // 槓夾在兩邊手肘彎裡、抱在肚子前面，蹲下再站起來
+    const j = squatTo(b, t, 28, 74, 34), s = j.shoulder, elbow = go(s, b.upper, 168 - 10 * t), hand = go(elbow, b.fore, 30);
+    return { ...j, elbow, hand, grip: add(elbow, 3, 1) };
+  },
 };
-export const LIB_LOOSE = ['yoke-walk', 'sled-push', 'backward-drag', 'rickshaw-carry', 'russian-twist', 'flutter-kicks', 'heel-touch', 'cross-crunch', 'bench-hyperextension', 'roll-upper-back', 'roll-lower-back', 'roll-glute', 'hack-squat', 'ab-crunch-machine', 'cat-stretch', 'standing-rope-crunch', 'seated-cable-crunch', 'ball-crunch', 'ball-legs-crunch', 'snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
+export const LIB_LOOSE = ['neck-press', 'yoke-walk', 'sled-push', 'backward-drag', 'rickshaw-carry', 'russian-twist', 'flutter-kicks', 'heel-touch', 'cross-crunch', 'bench-hyperextension', 'roll-upper-back', 'roll-lower-back', 'roll-glute', 'hack-squat', 'ab-crunch-machine', 'cat-stretch', 'standing-rope-crunch', 'seated-cable-crunch', 'ball-crunch', 'ball-legs-crunch', 'snatch', 'hang-snatch', 'elbows-back', 'frog-hops', 'upright-row', 'press-behind-neck', 'barbell-glute-bridge', 'hyperextension', 'incline-fly', 'decline-fly', 'seated-rear-delt-raise', 'prone-rear-delt-raise', 'decline-press', 'hanging-leg-raise', 'seated-hamstring-stretch', 'prone-chest-lift', 'inchworm', 'high-pull', 'butt-up'];
 export const LIBRARY = Object.fromEntries(Object.entries(LIB_MOVES).map(([id, f]) => [id, b => f(b, 1)]));
